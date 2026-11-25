@@ -518,6 +518,19 @@ planning and score changes, not from the earlier trade-only games.
 
 The Claude session wrote the index and the reviews, and built none of these changes. It changed no data file for them.
 
+## 0.1o The synergy pass of 2026-11-25: the build is yours
+
+The user, 2026-11-25: "Let's have astra build it because the credits are cheap. You can hand off now".
+
+- **The build index:** `docs/plans/synergy-changes-for-astra-2026-11-25.md`. It has 115 rows: 25 rule rows, 80 card rows, 8 buildings and charter technologies, and 2 for a god and the Temple. 97 are settled, 17 are defaults the builder may take, and 1 waits.
+- **The specification of record** is the user's words in `docs/plans/synergy-pass-2026-11-25.md`, section "The user's comments" (rows S1 to S110, and "Third round" T1 to T12, which outranks the rows above it). The index points at those rows.
+- **Start from** branch `decks`, save version 268. The index lists what the Claude session built today: The Twelve Tables counts seated cards; happiness and authority deficits cost 2% and 4% per point (`data/rules.json` `meters.deficit`) and the bots price them; The Working Court pays 20%; the bots hold growth at zero spare happiness.
+- **Three loose ends handed to you:** the pins in `test/sim/aiDigestPins.ts` need a new record after commit `eefaf138`; `test/sim/aiCardStamp.slow.test.ts` should record the last turn played, since the duel now ends near turn 117; a bot that captures a town ignores the happiness its citizens ask for.
+- **Not yours:** the quest list at the side of the screen and the separate display of charters and commissions in the statecraft screen (T7, T8) are UI work for the Claude session. Please supply the data a screen needs and say where to read it.
+- **Wait for a ruling:** the six items of `docs/plans/synergy-pass-2026-11-25-h.md` (three candidates each). The Claude session will add them to the index when the user rules.
+- **Wording rule:** no card says "costs X% less". Use "+X% production toward" and "your gold buys X% more".
+- **After the build** the Claude session runs six bot games again to measure Qin Shi Huang (`docs/flags.md`, "Qin Shi Huang: measure again after the synergy changes").
+
 ## 1. Who owns what
 
 | Area | Owner | Main folders |
