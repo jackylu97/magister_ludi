@@ -61,6 +61,7 @@ import { foldEmpireRates } from '../../../src/sim/yields/empire';
 import { explainCity, foldCity } from '../../../src/sim/yields/town';
 import { newGame } from '../newGameHelpers';
 import { keepTheRites } from '../statecraftHelpers';
+import { evenMeter } from '../meterHelpers';
 
 // --- the bench -----------------------------------------------------------------
 
@@ -579,6 +580,11 @@ describe('great cities', () => {
     raise(state, city, 'library');
     raise(state, city, 'university');
     raise(state, plain, 'monument');
+    // Two towns of six stand six points under the palace's happiness, and the
+    // slope below zero (the ruling of 2026-11-25) would take its share of the
+    // town's science at the empire stage, after the card has read it. The card
+    // is the subject, so the meter is even.
+    evenMeter(state, 0, 'happiness');
     const science = foldCity(state, city).science;
     expect(science).toBeGreaterThan(0);
     slot(state, 0, 'theHumanists');

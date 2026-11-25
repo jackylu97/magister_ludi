@@ -79,6 +79,7 @@ import { foldEmpireRates } from '../../../src/sim/yields/empire';
 import { explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
 import { productionModifiers } from '../../../src/sim/yields/town';
 import { at, bareState } from '../improvementHelpers';
+import { evenMeter } from '../meterHelpers';
 
 /** Puts a card in a chair for this seat, the way the reading sees it. */
 function slot(state: GameState, playerId: number, id: string): void {
@@ -291,9 +292,13 @@ describe('Commerce batch T1: the cards that pay something new', () => {
     slot(state, 0, 'theArtDealers');
     expect(goldMade(state)).toBe(made);
     expect(townPays(state, one, 'moneyAtWork', 'science')).toBe(helpings);
-    // A town that makes more gold raises every town's science.
+    // A town that makes more gold raises every town's science. Its forty more
+    // citizens would stand the empire forty points under zero, where the slope
+    // takes three quarters of the gold (the ruling of 2026-11-25), so the
+    // happiness is evened again as `earning` evens it.
     one.population = 85;
     bumpRevision(state);
+    evenMeter(state, 0, 'happiness');
     expect(goldMade(state)).toBeGreaterThan(made);
     expect(townPays(state, two, 'moneyAtWork', 'science')).toBe(Math.floor(goldMade(state) / 20));
   });
@@ -636,9 +641,11 @@ describe('Commerce batch T2: the percentages on a count', () => {
     playerById(state, 0)!.gold = 99999;
     bumpRevision(state);
     expect(townPercent(state, one, 'billsOfExchange', 'production')).toBe(percent);
-    // An income of three hundred gold and more reaches the cap.
+    // An income of three hundred gold and more reaches the cap. The happiness
+    // is evened again for the town's new citizens, as above.
     one.population = 400;
     bumpRevision(state);
+    evenMeter(state, 0, 'happiness');
     expect(goldMade(state)).toBeGreaterThanOrEqual(300);
     expect(townPercent(state, one, 'billsOfExchange', 'production')).toBe(30);
     for (const line of explainCardPercentYields(state, two).filter((l) => l.card === 'billsOfExchange')) {

@@ -350,7 +350,8 @@ describe('the writ and the borders', () => {
     expect(borderFreezePercent(1)).toBe(0);
     expect(borderFreezePercent(0)).toBe(0);
     expect(borderFreezePercent(-1)).toBe(-100);
-    // Well before the tier ladder's one malus rung, at −10.
+    // The tier ladder holds only bonus steps. The yields' loss below zero is
+    // the slope (`deficitPercent`), which also starts at the first point.
     expect(tierPercent(-1)).toBe(0);
     expect(tierPercent(-9)).toBe(0);
   });

@@ -121,6 +121,7 @@ import {
 import {
   type PricedMeter,
   VOICES,
+  deficitPointLoss,
   delayDiscount,
   delayTerm,
   explainLump,
@@ -2347,6 +2348,15 @@ interface MeterPrices {
  * nicety: the charge is the price times the shortfall, so reading the price off
  * the charged worth would be a fixed point nobody asked for — batch 1's one
  * honest pass, said again one currency over.
+ *
+ * **Below zero, a point is worth at least what the rule takes for it** (the
+ * user's ruling of 2026-11-25, `docs/flags.md`, "Deficits of happiness and
+ * authority: one slope each"). Each point of a meter below zero costs a share
+ * of the empire's yields every turn (`deficitPointLoss`, `prices.ts`), so that
+ * loss is a third reading inside the same `max`. It stays inside the band,
+ * because the band is what keeps a price a dial and not a jump. The founding
+ * itself is charged the loss in full by the expansion chain
+ * (`explainDeficitLoss`), so the town does not depend on this price.
  */
 export function meterPrices(chain: ExpansionChain | null, ctx: ValueContext): MeterPrices {
   const authority = meterPrice('authority', chain, ctx);
@@ -2367,13 +2377,22 @@ function meterPrice(
   const low = prior * ctx.ai.priorities.priceBandLow;
   const high = prior * ctx.ai.priorities.priceBandHigh;
   const short = chain === null ? 0 : chain.short[meter];
+  const deficit = deficitPointLoss(ctx, meter);
+  const marginal = short <= 0 ? 0 : chain!.payoff / short;
+  if (deficit > prior && deficit >= marginal) {
+    return {
+      price: Math.min(high, Math.max(low, deficit)),
+      note:
+        `the next point of ${meter} below zero would cost ${round(deficit)} a turn in lost yields` +
+        (deficit > high ? ', capped by the band' : ''),
+    };
+  }
   if (short <= 0) {
     return {
       price: Math.min(high, Math.max(low, prior)),
       note: `nothing this empire wants is over-spending its ${meter}`,
     };
   }
-  const marginal = chain!.payoff / short;
   const price = Math.min(high, Math.max(low, Math.max(prior, marginal)));
   const capped = marginal > high ? ', capped by the band' : marginal < prior ? ', under the table' : '';
   return {

@@ -331,9 +331,12 @@ banking (Entry XVIII.5).
   in its stated research ages. Each building's upkeep can be waived once.
 - **Happiness multipliers apply after the tier clamp and fixed increases.** They
   apply only when happiness gives a bonus.
-- **The happiness malus lowers gold, science, culture and faith** (−20% at −10
-  or below, `meterEffects`), one "Happiness" line a voice at the empire stage.
-  It never lowers production or food (the user's ruling of 2026-11-23).
+- **A meter below zero lowers yields on a slope** (`deficitPercent`,
+  `meterEffects`). Each point of happiness below zero takes 2% of gold,
+  science, culture and faith, and each point of authority takes 4% of
+  production, science and culture. Each loss stops at 75%. Each is one
+  "Happiness" or "Authority" line a voice at the empire stage. Happiness never
+  lowers production or food (the user's rulings of 2026-11-23 and 2026-11-25).
 - **The growth channel has two steps** (outside `foldCity`;
   `explainGrowthPercent`, folded by `foldGrowthFactor`). The difficulty line,
   the dry-town line and the cards sum into one percentage. Then the happiness

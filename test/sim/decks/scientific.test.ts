@@ -121,6 +121,7 @@ import {
 import { found, game } from '../statecraftHelpers';
 import { createGame } from '../newGameHelpers';
 import { expectSheetDoctrinesMatchData, sheetDoctrines } from './sortedSheets';
+import { evenMeter } from '../meterHelpers';
 
 /** The ids of `data/decks/scientific.json`, in file order. */
 const DECK: readonly OrderId[] = DECK_FILE_ORDERS.scientific;
@@ -994,6 +995,10 @@ describe('what the live rows do on a board', () => {
     city.buildings.push('library');
     city.population = 12;
     refreshCityDerived(g.state, city);
+    // Twelve citizens stand six points under the palace's happiness, and each
+    // point below zero now takes a share of science (the ruling of 2026-11-25).
+    // The card's two beakers are the subject, so the meter is even.
+    evenMeter(g.state, 0, 'happiness');
     const before = foldCity(g.state, city);
     slot(g.state, 0, 'scientificTheScribesHall');
     const after = foldCity(g.state, city);

@@ -109,6 +109,7 @@ import {
   expansionChain,
   expansionStepShare,
   explainNextTown,
+  foundingHoldBack,
   incumbentGoal,
   liveChains,
   raceTerm,
@@ -1223,10 +1224,18 @@ function settlerTerms(state: GameState, player: Player, city: City, ctx: ValueCo
     dangerous: false,
   });
   // Every settler already for a site is a town on its way, so the falloff
-  // prices this one as the town after them (`explainNextTown`).
+  // prices this one as the town after them (`explainNextTown`). Every settler
+  // the seat has standing, marching or queued spends its authority first, so
+  // the authority below zero is priced after all of theirs (the ruling of
+  // 2026-11-25), including a settler that has no site yet and waits.
   return [
     expansionShareTerm(
-      expansionChain(state, player, ctx, probe, { id: chain.settler, walking: false, coming: claims.length }),
+      expansionChain(state, player, ctx, probe, {
+        id: chain.settler,
+        walking: false,
+        coming: claims.length,
+        ahead: foundersOwnedAndQueued(state, player.id),
+      }),
     ),
   ];
 }
@@ -7389,15 +7398,25 @@ function settlerCommand(
   // floor, `marchToSite` proposes a walk only when something in reach beats it,
   // and founding is what "nowhere better" means.
   const legalHere = standing !== null && standing.legal === null;
+  // **A town founded only where it still pays** (the user's ruling of
+  // 2026-11-25, `docs/flags.md`, "Deficits of happiness and authority: one
+  // slope each"). Below zero each point of a meter takes a share of the
+  // empire's yields every turn, so a settler founds only where the town is
+  // worth more than that loss (`foundingHoldBack`, `chain.ts`). It is asked of
+  // the ground under the settler, or else of the seat's nearest site, since
+  // only a hill changes the price between sites. A seat whose meters stay at
+  // zero or above is never held back.
+  const asked = legalHere ? here! : (ctx.sites[0]?.tile ?? null);
+  const holdBack = asked === null ? null : foundingHoldBackAt(state, player, ctx, asked);
   // **A settler in danger does not march** (the user's notes, P3; §13.4 made it
   // one reading shared with the worker). What it does instead is *found where it
   // stands* — a mediocre town is worth more than a settler captured in the open,
   // and it is the one answer that cannot oscillate, because founding is terminal
-  // — and where the rules will not let it found, it runs for the nearest town of
-  // its own like any other civilian.
+  // — and where the rules will not let it found, or founding would not pay, it
+  // runs for the nearest town of its own like any other civilian.
   const danger = civilianDanger(state, player, unit, escorted);
   if (danger !== null) {
-    if (legalHere) {
+    if (legalHere && holdBack === null) {
       return foundHere(
         `There is ${danger}: founds on ${round1(standing!.appraisal.total)} ground rather than ` +
           'march unescorted.',
@@ -7406,6 +7425,7 @@ function settlerCommand(
     const flight = civilianFlight(state, player, unit, danger);
     if (flight !== null) return flight;
   }
+  if (holdBack !== null) return waitToFound(state, player, unit, holdBack, inTown, escorted);
   // **Its escort is on the way** (bot batch BP11): it waits in the town, which
   // is what the departure rule would answer to any march (`leaveTown`), so the
   // sites are not weighed again while it waits. The settler arm was 6.5% of a
@@ -7502,6 +7522,51 @@ function settlerCommand(
     );
   }
   return standDown(state, unit, 'Nowhere legal to found and nowhere better to walk.');
+}
+
+/**
+ * `foundingHoldBack` asked of one hex: the founding's own cost lines on both
+ * meters (`explainFoundingCost`), so a hill town's discount is counted.
+ */
+function foundingHoldBackAt(state: GameState, player: Player, ctx: ValueContext, tile: Tile): string | null {
+  const lines = explainFoundingCost(state, player.id, tile);
+  return foundingHoldBack(state, player, ctx, {
+    authority: -foldMeter(foundingCostLines(lines, 'authority')),
+    happiness: -foldMeter(foundingCostLines(lines, 'happiness')),
+  });
+}
+
+/**
+ * **A settler that does not found because it would not pay** (the ruling of
+ * 2026-11-25; see `foundingHoldBack`). The game has no order that joins a
+ * settler to a town, so it waits: in a town of its own it waits there
+ * (`waitInTown`). Alone in the field it goes back to the nearest town of its
+ * own (`civilianFlight`), as a settler with nowhere to walk does since bot
+ * batch BP11. With a soldier beside it, it stands down where it is. It is asked
+ * again each turn (`wakeIdleSettler`), so it founds once the town pays.
+ */
+function waitToFound(
+  state: GameState,
+  player: Player,
+  unit: Unit,
+  why: string,
+  inTown: boolean,
+  escorted: Unit | null,
+): UnitChoice | null {
+  const sentence = `Does not found: ${why}.`;
+  if (inTown) {
+    return waitInTown(
+      state,
+      player,
+      unit,
+      `${sentence} Waits in ${cityAt(state, unit.col, unit.row)?.name ?? 'its town'}.`,
+    );
+  }
+  if (escorted === null) {
+    const home = civilianFlight(state, player, unit, why);
+    if (home !== null) return { ...home, summary: `${sentence} ${home.summary}` };
+  }
+  return standDown(state, unit, sentence);
 }
 
 /**
@@ -12415,6 +12480,25 @@ function countRangers(state: GameState, playerId: number): number {
     const def = unitDef(id);
     if (!isExplorer(def) || !isCombatant(def)) continue;
     count += countOwnedAndQueued(state, playerId, id);
+  }
+  return count;
+}
+
+/**
+ * Every piece of the seat that founds a town, of any row, standing or marching,
+ * and every such row in its towns' queues. The settlers whose authority a new
+ * settler is priced after (`settlerTerms`).
+ */
+function foundersOwnedAndQueued(state: GameState, playerId: number): number {
+  let count = 0;
+  for (const unit of state.units) {
+    if (unit.ownerId === playerId && unitDef(unit.type).foundsCity === true) count += 1;
+  }
+  for (const city of state.cities) {
+    if (city.ownerId !== playerId) continue;
+    for (const item of city.queue) {
+      if (item.kind === 'unit' && unitDef(item.id).foundsCity === true) count += 1;
+    }
   }
   return count;
 }

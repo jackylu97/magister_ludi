@@ -263,14 +263,11 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     ring's base and what the age adds, then any card or building discount. The
     era term, the rounding and the surcharge for each hex bought before are
     gone. `Player.tilesPurchased` is still counted for the beads and the bots.
-  - **Unhappiness has two steps.** Below 0, towns grow 75% slower
-    (`meters.growthStifle`). At −10 or below, towns do not grow, and gold,
-    science, culture and faith are 20% lower: the one malus rung of
-    `meters.tiers`, which a happiness deficit now reads (`meterEffects`).
-    Production and food are not lowered (the follow-up ruling of the same
-    day); the writ's deficit still lowers production, science and culture.
-    The bonus steps stay (+10% at 5, +20% at 10), and the old −10% step at −5
-    is gone for both meters.
+  - **Unhappiness slows growth.** Below 0, towns grow 75% slower
+    (`meters.growthStifle`). At −10 or below, towns do not grow. The yield
+    loss below zero is a slope since 2026-11-25 (see "A meter below zero
+    costs a share for each point", below).
+    The bonus steps stay (+10% at 5, +20% at 10).
   - **The growth stifle is its own step.** `explainGrowthPercent` sums the
     difficulty, dry-town and card lines, and the happiness stifle (its line
     carries `ownStep`) then multiplies what is left (`foldGrowthFactor`). So a
@@ -279,6 +276,22 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     allowed this one break of the rule that percentages in one stage add.
   - **Debt lowers science and culture by 20%** (`rules.upkeep.debtPercent`,
     was 25%). Units still disband below −10 gold.
+- **A meter below zero costs a share for each point** (the user's ruling of
+  2026-11-25, `docs/flags.md`, "Deficits of happiness and authority: one slope
+  each"; schema 268). `deficitPercent` (`meters.ts`) reads
+  `rules.meters.deficit`, and `DEFICIT_YIELDS` says which yields fall:
+  - happiness: gold, science, culture and faith fall 2% for each point below
+    zero, in the whole empire;
+  - authority: production, science and culture fall 4% for each point below
+    zero;
+  - each loss stops at 75%. A meter at a fraction pays the same fraction of
+    the rate, rounded to a tenth of a percent.
+  - The loss is one "Happiness" or "Authority" line for each yield at the
+    empire stage (`meterEffects`, `empirePercents`), so the city panel, the
+    Ledger and the top bar print it. `meters.tiers` holds only the two bonus
+    steps now, and the −20% step at −10 is gone on both meters.
+  - Unchanged: the growth stifle, the border freeze and the bar on hex
+    purchases at any authority deficit, and the bonuses at +5 and +10.
 - **Purchases** (`purchase.ts`): `purchaseItem {cityId, item, currency}`, gated by
   `explainPurchaseCost` + `purchaseError`. A row naming its own bank sells only
   there; everything else sells for gold at `goldPerHammer` × the full production
@@ -1577,6 +1590,13 @@ Short-term arms keep local scoring and feel the system only through prices.
 chain, price and term lands in the candidates' folds, and the fold IS the
 computation. **The bot is not a balance instrument** — playtest is the judge; the
 arena is for regressions and floors.
+
+**The meters' deficits are priced off the rule** (2026-11-25). A new town is
+charged the yields the authority it puts below zero would take every turn,
+after the authority of every settler the seat already has. A settler founds
+only where the town is worth more than that loss, and waits in a town
+otherwise. Below zero, a point of either meter is priced at least at the loss
+it causes. The details are in `docs/bot-priorities.md`, "The deficit's price".
 
 **War is its own policy** (`diplomacy.ts` + `campaign.ts`, spec
 `docs/war-diplomacy.md` §13–14): a declaration weighs the **fielded** army ratio

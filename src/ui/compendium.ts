@@ -2825,6 +2825,18 @@ function ladderRows(steps: readonly { whenAtOrAbove?: number; whenAtOrBelow?: nu
   }));
 }
 
+/**
+ * A meter's deficit slope as two rows: what each point below zero costs, and
+ * where the loss stops (the user's ruling of 2026-11-25). Read off
+ * `rules.meters.deficit`, so a retuned slope rewrites the page.
+ */
+function deficitRows(rule: { percentPerPoint: number; limitPercent: number }): CompendiumRow[] {
+  return [
+    { label: 'Each point below zero', figures: percentFigure(-rule.percentPerPoint) },
+    { label: 'The loss stops at', figures: percentFigure(-rule.limitPercent) },
+  ];
+}
+
 // --- the Bead Race ----------------------------------------------------------
 
 /**
@@ -3111,10 +3123,14 @@ function meterEntries(): CompendiumEntry[] {
         },
         { label: 'Each citizen demands', figures: signedFigure(-happiness.demandPerPop) },
         ...ladderRows(RULES.meters.tiers),
+        ...deficitRows(RULES.meters.deficit.happiness),
       ],
       clauses: [
         {
-          text: 'Happiness is one figure for your whole empire: everything that supplies it, minus everything that demands it. When it is high enough your empire gets a percentage bonus to science and culture, and when it falls far enough below zero your gold, science, culture and faith fall instead, in the steps listed above.',
+          text: 'Happiness is one figure for your whole empire: everything that supplies it, minus everything that demands it. When it is high enough your empire gets a percentage bonus to science and culture, in the steps listed above.',
+        },
+        {
+          text: 'Below zero, each point of happiness lowers the gold, science, culture and faith of your whole empire by the figure above. The loss stops at the limit above, however far happiness falls. Production and food are not lowered.',
         },
         {
           text: `Every citizen in every city demands ${figure(happiness.demandPerPop)}.`,
@@ -3124,7 +3140,7 @@ function meterEntries(): CompendiumEntry[] {
         // the sentence: what a town asks for is what its citizens ask for, and
         // the book prints one rule where the ledger charges one line.
         {
-          text: `However far the steps above go, the bonus or penalty never passes ${percentFigure(RULES.meters.tierClamp)}.`,
+          text: `However far the steps above go, the bonus never passes ${percentFigure(RULES.meters.tierClamp)}.`,
         },
         {
           text: 'Negative happiness also slows growth, on steps of its own. It reduces a city’s spare food only, so even the worst step stops a city growing rather than starving it. A city without fresh water grows more slowly still, so an unhappy one may not grow at all.',
@@ -3148,10 +3164,14 @@ function meterEntries(): CompendiumEntry[] {
         { label: 'A city you founded costs', figures: signedFigure(-authority.foundedCity) },
         { label: 'A city you captured costs', figures: signedFigure(-authority.capturedCity) },
         ...ladderRows(RULES.meters.tiers),
+        ...deficitRows(RULES.meters.deficit.authority),
       ],
       clauses: [
         {
-          text: 'Authority is one figure for your whole empire: your capacity to govern, minus what your cities cost to govern. When it is high enough your empire gets a percentage bonus to production and to border growth, and when it falls far enough below zero your production, science and culture fall instead, in the steps listed above.',
+          text: 'Authority is one figure for your whole empire: your capacity to govern, minus what your cities cost to govern. When it is high enough your empire gets a percentage bonus to production and to border growth, in the steps listed above.',
+        },
+        {
+          text: 'Below zero, each point of authority lowers the production, science and culture of your whole empire by the figure above. The loss stops at the limit above, however far authority falls.',
         },
         {
           text: 'A city you founded costs the same on the coast as inland. A city you captured always counts as captured.',

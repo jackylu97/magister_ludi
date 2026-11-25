@@ -350,13 +350,19 @@
       {
         "whenAtOrAbove": 10,
         "percent": 20
-      },
-      {
-        "whenAtOrBelow": -10,
-        "percent": -20
       }
     ],
     "tierClamp": 20,
+    "deficit": {
+      "happiness": {
+        "percentPerPoint": 2,
+        "limitPercent": 75
+      },
+      "authority": {
+        "percentPerPoint": 4,
+        "limitPercent": 75
+      }
+    },
     "growthStifle": [
       {
         "whenBelow": 0,

@@ -35,8 +35,10 @@ import {
 } from '../../src/sim/map';
 import {
   type MeterEffect,
+  DEFICIT_YIELDS,
   agesAdvanced,
   authorityOf,
+  deficitPercent,
   explainAuthority,
   explainFoundingCost,
   explainHappiness,
@@ -279,31 +281,58 @@ describe('the ladders', () => {
     expect(tierPercent(5)).toBe(first);
     expect(tierPercent(9)).toBe(first);
     expect(tierPercent(10)).toBe(second);
-    // One malus rung since the user's ruling of 2026-11-23: nothing until −10,
-    // then the deep rung. The step at −5 is gone.
-    expect(tierPercent(-4)).toBe(0);
-    expect(tierPercent(-5)).toBe(0);
-    expect(tierPercent(-9)).toBe(0);
-    expect(tierPercent(-10)).toBe(-second);
+    // The ladder holds only the bonus steps since the ruling of 2026-11-25. A
+    // deficit is the slope (`deficitPercent`), never a rung.
+    expect(tierPercent(-1)).toBe(0);
+    expect(tierPercent(-10)).toBe(0);
+    expect(tierPercent(-100)).toBe(0);
   });
 
-  it('holds the ladders the 2026-11-23 ruling names', () => {
-    // `docs/flags.md`, "Eight simpler rules", item 2, pinned literally because
-    // the ruling is the number.
+  it('holds the ladders and the slopes the rulings name', () => {
+    // `docs/flags.md`, "Eight simpler rules", item 2 (2026-11-23), and
+    // "Deficits of happiness and authority: one slope each" (2026-11-25),
+    // pinned literally because the ruling is the number.
     expect(METERS.tiers).toEqual([
       { whenAtOrAbove: 5, percent: 10 },
       { whenAtOrAbove: 10, percent: 20 },
-      { whenAtOrBelow: -10, percent: -20 },
     ]);
+    expect(METERS.deficit).toEqual({
+      happiness: { percentPerPoint: 2, limitPercent: 75 },
+      authority: { percentPerPoint: 4, limitPercent: 75 },
+    });
     expect(METERS.growthStifle).toEqual([
       { whenBelow: 0, percent: -75 },
       { whenAtOrBelow: -10, percent: -100 },
     ]);
   });
 
-  it('clamps a tier however deep the value goes', () => {
+  it('clamps a tier however high the value goes', () => {
     expect(tierPercent(1000)).toBe(METERS.tierClamp);
-    expect(tierPercent(-1000)).toBe(-METERS.tierClamp);
+  });
+
+  it('takes a share for each point below zero, on each meter, up to the limit', () => {
+    for (const meter of ['happiness', 'authority'] as const) {
+      const { percentPerPoint, limitPercent } = METERS.deficit[meter];
+      // Nothing at or above zero: an empire in balance is balanced.
+      expect(deficitPercent(meter, 3)).toBe(0);
+      expect(deficitPercent(meter, 0)).toBe(0);
+      // The first point already costs the rate, and each point the same again.
+      expect(deficitPercent(meter, -1)).toBe(-percentPerPoint);
+      expect(deficitPercent(meter, -10)).toBe(-10 * percentPerPoint);
+      // A fraction of a point pays that fraction of the rate.
+      expect(deficitPercent(meter, -0.5)).toBe(-percentPerPoint / 2);
+      // The loss stops at the limit, however deep the meter goes.
+      const atLimit = limitPercent / percentPerPoint;
+      expect(deficitPercent(meter, -atLimit)).toBe(-limitPercent);
+      expect(deficitPercent(meter, -atLimit - 5)).toBe(-limitPercent);
+      expect(deficitPercent(meter, -1000)).toBe(-limitPercent);
+    }
+    // The two slopes the ruling names: authority is the harsher one.
+    expect(deficitPercent('happiness', -10)).toBe(-20);
+    expect(deficitPercent('authority', -10)).toBe(-40);
+    expect(deficitPercent('happiness', -38)).toBe(-75);
+    expect(deficitPercent('authority', -19)).toBe(-75);
+    expect(deficitPercent('authority', -18)).toBe(-72);
   });
 
   it('puts every growth-stifle boundary on its own steeper rung', () => {
@@ -637,38 +666,50 @@ describe('what the meters do to the economy', () => {
     expect(yieldFactor(effects, 'science')).toBe(1 + bonus.percent / 100);
   });
 
-  it('stifles growth and only growth while the deficit is shallow', () => {
+  it('slows growth and lowers yields by the slope while the deficit is shallow', () => {
+    // The user's ruling of 2026-11-25 (`docs/flags.md`, "Deficits of happiness
+    // and authority: one slope each"): every point below zero costs a share of
+    // gold, science, culture and faith, so a shallow deficit is no longer a
+    // growth problem alone.
     const state = empire(1);
     const city = state.cities[0]!;
     city.population = HAPPY.palace + 4;
     const happiness = happinessOf(state, 0);
-    expect(happiness).toBeLessThan(0);
-    expect(happiness).toBeGreaterThan(METERS.tiers[2]!.whenAtOrBelow!);
+    expect(happiness).toBe(-4);
 
     const effects = meterEffects(state, 0);
-    // **Re-aimed 2026-09-08 (ruling ddd — the writ).** The palace's six
-    // authority means a one-town empire is no longer short, so the fold is not
-    // happiness alone any more: the writ's own bonus rung stands beside it,
-    // paying hammers. The claim under test is what a happiness *deficit* does,
-    // so it is asked of the happiness lines; the other line is pinned by meter
-    // and by what it pays rather than assumed away.
+    // The palace's six authority leaves a one-town empire on the authority
+    // bonus rung, which pays hammers. The claim is what the happiness deficit
+    // does, so it is asked of the happiness lines.
     const unhappy = effects.filter((effect) => effect.meter === 'happiness');
     expect(effects.filter((effect) => effect.meter !== 'happiness').map((effect) => effect.yields))
       .toEqual([['production']]);
     expect(unhappy.filter((effect) => effect.growth)).toHaveLength(1);
-    // A shallow happiness deficit is a growth problem and nothing else.
+    const loss = unhappy.find((effect) => !effect.growth)!;
+    expect(loss.percent).toBe(-4 * METERS.deficit.happiness.percentPerPoint);
+    expect(loss.yields).toEqual([...DEFICIT_YIELDS.happiness]);
     expect(yieldFactor(unhappy, 'production')).toBe(1);
-    expect(yieldFactor(unhappy, 'science')).toBe(1);
-    expect(yieldFactor(unhappy, 'culture')).toBe(1);
+    expect(yieldFactor(unhappy, 'science')).toBeCloseTo(0.92, 10);
+    expect(yieldFactor(unhappy, 'gold')).toBeCloseTo(0.92, 10);
     expect(growthFactor(effects)).toBe(1 + METERS.growthStifle[0]!.percent / 100);
     expect(growthFactor(effects)).toBeCloseTo(0.25, 10);
+
+    // One point below zero already costs the rate.
+    city.population = HAPPY.palace + 1;
+    bumpRevision(state);
+    const first = meterEffects(state, 0).find((effect) => effect.meter === 'happiness' && !effect.growth)!;
+    expect(first.percent).toBe(-METERS.deficit.happiness.percentPerPoint);
+
+    // And at exactly zero there is no line at all.
+    city.population = HAPPY.palace;
+    bumpRevision(state);
+    expect(meterEffects(state, 0).filter((effect) => effect.meter === 'happiness')).toEqual([]);
   });
 
-  it('stops growth and lowers yields at −10 or below', () => {
-    // The user's ruling of 2026-11-23 (`docs/flags.md`, "Eight simpler rules",
-    // item 2): "Below 10, no growth, 20% reduction in yields". Its follow-up
-    // of the same day: "unhappiness should lower all yields except production
-    // and food". So the malus lowers gold, science, culture and faith.
+  it('stops growth at −10 or below, and the slope keeps going there', () => {
+    // The growth half of the 2026-11-23 ruling stands ("Below 10, no growth").
+    // The yield half is the slope since 2026-11-25, and at −10 it happens to
+    // take what the old step took: ten points at 2% each.
     const state = empire(1);
     const city = state.cities[0]!;
     city.population = HAPPY.palace + 10;
@@ -676,9 +717,9 @@ describe('what the meters do to the economy', () => {
 
     const effects = meterEffects(state, 0);
     const unhappy = effects.filter((effect) => effect.meter === 'happiness');
-    const malus = unhappy.find((effect) => !effect.growth)!;
-    expect(malus.percent).toBe(-20);
-    expect(malus.yields).toEqual(['gold', 'science', 'culture', 'faith']);
+    const loss = unhappy.find((effect) => !effect.growth)!;
+    expect(loss.percent).toBe(-20);
+    expect(loss.yields).toEqual(['gold', 'science', 'culture', 'faith']);
     expect(yieldFactor(unhappy, 'production')).toBe(1);
     expect(yieldFactor(unhappy, 'gold')).toBeCloseTo(0.8, 10);
     expect(yieldFactor(unhappy, 'science')).toBeCloseTo(0.8, 10);
@@ -694,12 +735,20 @@ describe('what the meters do to the economy', () => {
       expect(line).toMatchObject({ source: 'Happiness', percent: -20, stage: 'empire' });
     }
 
-    // One step shallower and the yields are whole again, and growth is slowed.
+    // One point shallower: growth is slowed rather than stopped, and the
+    // yields are one point's share less low.
     city.population = HAPPY.palace + 9;
     bumpRevision(state);
     const shallow = meterEffects(state, 0).filter((effect) => effect.meter === 'happiness');
-    expect(shallow.some((effect) => !effect.growth)).toBe(false);
+    expect(shallow.find((effect) => !effect.growth)!.percent).toBe(-18);
     expect(growthFactor(shallow)).toBeCloseTo(0.25, 10);
+
+    // Deep enough and the loss stops at the limit.
+    city.population = HAPPY.palace + 60;
+    bumpRevision(state);
+    const deep = meterEffects(state, 0).find((effect) => effect.meter === 'happiness' && !effect.growth)!;
+    expect(deep.percent).toBe(-METERS.deficit.happiness.limitPercent);
+    expect(yieldFactor([deep], 'science')).toBeCloseTo(0.25, 10);
   });
 
   it('takes the stifle out of the surplus and never out of the harvest', () => {
@@ -746,7 +795,7 @@ describe('what the meters do to the economy', () => {
     growTerritory(state, city);
     collectYields(state);
     expect(happinessOf(state, 0)).toBeLessThan(0);
-    expect(happinessOf(state, 0)).toBeGreaterThan(METERS.tiers[2]!.whenAtOrBelow!);
+    expect(happinessOf(state, 0)).toBeGreaterThan(METERS.growthStifle[1]!.whenAtOrBelow!);
 
     const lines = explainGrowthPercent(state, city);
     expect(lines).toEqual([
@@ -784,14 +833,42 @@ describe('what the meters do to the economy', () => {
     const good = meterEffects(state, 0).find((effect) => effect.meter === 'authority')!;
     expect(good.yields).toEqual(['production']);
 
-    // Seven towns: the writ's one malus rung starts at −10 (the ruling of
-    // 2026-11-23 removed the step at −5).
+    // Seven towns: well below zero, so the slope takes its share of every
+    // point (the ruling of 2026-11-25).
     const wide = empire(7);
-    expect(authorityOf(wide, 0)).toBeLessThanOrEqual(-10);
-    const bad = meterEffects(wide, 0).find((effect) => effect.meter === 'authority')!;
-    expect(bad.percent).toBeLessThan(0);
+    const authority = authorityOf(wide, 0);
+    expect(authority).toBeLessThanOrEqual(-10);
+    const bad = meterEffects(wide, 0).find((effect) => effect.meter === 'authority' && effect.yields.length > 0)!;
+    expect(bad.percent).toBe(
+      -Math.min(METERS.deficit.authority.limitPercent, -authority * METERS.deficit.authority.percentPerPoint),
+    );
     // Over-extension is the one thing in this game that taxes the whole economy.
     expect(bad.yields).toEqual(['production', 'science', 'culture']);
+    expect(bad.borders).toBe(false);
+  });
+
+  it('lowers production, science and culture at the first point of authority below zero', () => {
+    // The capital is free and each founded town costs three, so the palace's
+    // six cover two of them. A third founded town puts the meter three points
+    // under, which the old step at −10 left alone.
+    const state = empire(4);
+    const authority = authorityOf(state, 0);
+    expect(authority).toBe(WRIT.palaceCapacity - 3 * WRIT.foundedCity);
+    expect(authority).toBeLessThan(0);
+    const percent = authority * METERS.deficit.authority.percentPerPoint;
+    const effects = meterEffects(state, 0).filter((effect) => effect.meter === 'authority');
+    const loss = effects.find((effect) => effect.yields.length > 0)!;
+    expect(loss.percent).toBe(percent);
+    expect(loss.yields).toEqual([...DEFICIT_YIELDS.authority]);
+    // The freeze is still its own line.
+    expect(effects.some((effect) => effect.borders && effect.percent === -100)).toBe(true);
+    // Rule 5: one "Authority" line on each lowered yield, at the empire stage,
+    // and none on gold, faith or food.
+    const lines = cityYieldPercents(state, state.cities[0]!).filter((line) => line.meter === 'authority');
+    expect(lines.map((line) => line.yield)).toEqual(['production', 'science', 'culture']);
+    for (const line of lines) {
+      expect(line).toMatchObject({ source: 'Authority', percent, stage: 'empire' });
+    }
   });
 
   it('sums the two meters per yield and applies the sum once', () => {

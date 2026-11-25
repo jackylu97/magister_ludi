@@ -292,6 +292,26 @@ until the tuner's first run):
 - **The meter floors** (`meters.happinessFloor` / `authorityFloor`, `-999` =
   no floor): a founding that would sink a meter under the floor is **refused**
   in the expansion chain (`ExpansionChain.refused`), never priced.
+- **The deficit's price** (the ruling of 2026-11-25, `docs/flags.md`,
+  "Deficits of happiness and authority: one slope each"). No new knob: the
+  price is read off `rules.meters.deficit` and the empire's own books.
+  - The expansion chain charges a town the yields that the authority it puts
+    below zero would take every turn (`explainDeficitLoss`, `prices.ts`),
+    discounted for the walk like the town itself. This replaces the old
+    charge of the meter price for each point short.
+  - A settler raised in a town is priced after the authority of every settler
+    the seat already has standing, marching or queued (`settler.ahead` in
+    `expansionChain`, `foundersOwnedAndQueued` in `bot.ts`).
+  - Past the 75% limit the next point takes nothing more, so a change is
+    charged its share of the whole loss at the depth it reaches
+    (`deficitShare`). Inside the limit that is the rule's own slope.
+  - A settler founds only where the town's worth beats what the deficits of
+    both meters would take (`foundingHoldBack`, `chain.ts`). Otherwise it
+    waits in a town of its own. The game has no order to join a town.
+  - Below zero, the price of a point of either meter is at least what the
+    rule takes for it, inside the band (`meterPrice`, `wants.ts`). So a
+    building that adds authority, and a citizen's demand for happiness, are
+    priced at the loss.
 - **Retired** (the `weights.die` precedent — a live arena box that moved
   nothing): `military.huntRadius`, `score.nominalTiles`.
 

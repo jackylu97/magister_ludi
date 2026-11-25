@@ -104,6 +104,7 @@ import { explainCentreYield, foldCentre, foldCity, productionModifiers } from '.
 import { at, bareState } from '../improvementHelpers';
 import { createGame } from '../newGameHelpers';
 import { lendDoctrineEffects } from '../statecraftHelpers';
+import { evenMeter } from '../meterHelpers';
 
 /**
  * The rows built so far: the eleven of batch DT2, batch DT5's The Garden Peoples, the
@@ -576,6 +577,10 @@ describe('The Contented City', () => {
     });
     expect(route.ok, route.ok ? '' : route.error).toBe(true);
     bumpRevision(state);
+    // Two towns of six stand six points under the palace's happiness, and each
+    // point below zero now takes a share of the empire's gold income (the
+    // ruling of 2026-11-25). The halving is the subject, so the meter is even.
+    evenMeter(state, 0, 'happiness');
     return { state, capital, second, abroad };
   }
 

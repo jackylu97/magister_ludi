@@ -50,8 +50,10 @@ with no deeds in it (Q1; it was 20, which was priced for the decks).
   first lines are summed once; the stifle then multiplies the result as its
   own step (ruled 2026-11-23, `foldGrowthFactor`); the city panel prints the
   lines.
-- The happiness malus (−20% at −10 or below) lowers gold, science, culture and
-  faith, never production or food (ruled 2026-11-23).
+- A meter below zero lowers yields on a slope (ruled 2026-11-25): each point
+  of happiness below zero takes 2% of gold, science, culture and faith, and
+  each point of authority 4% of production, science and culture. Each loss
+  stops at 75%. Happiness never lowers production or food (ruled 2026-11-23).
 - One-time grants are modifier-immune windfalls (Entry XVIII): base + riders
   compose into ONE printed figure; everything pays through a
   `settle…Windfall`; the mutation register lives in CLAUDE.md.

@@ -22,6 +22,15 @@ import type { ValueContext } from './value';
 
 import type { BuildingId } from '../sim/buildingData';
 import { availableCopies, tileOwnerField } from '../sim/cities';
+import {
+  DEFICIT_YIELDS,
+  type ModifiedYield,
+  authorityOf,
+  deficitPercent,
+  happinessOf,
+  meterEffects,
+  yieldPercent,
+} from '../sim/meters';
 import { readCity, readEmpireRates } from '../sim/readings';
 import { RESOURCE_IDS, type ResourceId, resourceDef } from '../sim/resourceData';
 import { type City, type GameState, playerById } from '../sim/state';
@@ -958,6 +967,87 @@ export function explainMeterCall(
     });
   }
   return appraise(terms);
+}
+
+/**
+ * **The share of a meter's deficit loss that a change of the meter is charged**,
+ * in percent of the yields the deficit lowers (`DEFICIT_YIELDS`), or nought when
+ * the change puts no point below zero (the user's ruling of 2026-11-25,
+ * `docs/flags.md`, "Deficits of happiness and authority: one slope each").
+ *
+ * Inside the limit this is the rule's own slope: each point below zero takes
+ * `percentPerPoint` (`deficitPercent`, `meters.ts`). Past the limit the next
+ * point takes nothing more, and a bot that priced only that margin would found
+ * town after town once it got there, because each one would look free. So a
+ * change is charged its share of the whole loss at the depth it reaches: the
+ * points it puts below zero, over all the points below zero then, times the
+ * loss at that depth. Inside the limit the two readings are the same number.
+ */
+export function deficitShare(meter: PricedMeter, before: number, after: number): number {
+  const below = (value: number): number => Math.max(0, -value);
+  const added = below(after) - below(before);
+  if (added <= 0) return 0;
+  return (-deficitPercent(meter, after) * added) / below(after);
+}
+
+/** The per-turn rate the empire's books give each yield a deficit can lower. */
+const RATE_OF: Record<ModifiedYield, (rates: EmpireRates) => number | undefined> = {
+  production: (rates) => rates.productionPerTurn,
+  gold: (rates) => rates.goldPerTurn,
+  science: (rates) => rates.sciencePerTurn,
+  culture: (rates) => rates.culturePerTurn,
+  faith: (rates) => rates.faithPerTurn,
+};
+
+/**
+ * **What a meter falling from `before` to `after` costs this empire every
+ * turn** through the deficit rule, as one negative term for each yield the rule
+ * lowers, in the one currency. A flow and not a lump: the loss lasts as long as
+ * the deficit does, the way a town's worth lasts as long as the town. Empty
+ * when the change puts nothing below zero.
+ *
+ * Each yield loses `deficitShare`'s percent of what the empire's towns make
+ * before the meters' own percentages: the books (`ratesOf`) already carry the
+ * meters, so the rate is divided by `1 + the meters' percent on that yield`.
+ * `happinessTierBoost`'s reading in `value.ts` makes the same division.
+ */
+export function explainDeficitLoss(
+  ctx: ValueContext,
+  meter: PricedMeter,
+  before: number,
+  after: number,
+): Appraisal {
+  const percent = deficitShare(meter, before, after);
+  if (percent <= 0) return appraise([]);
+  const effects = meterEffects(ctx.state, ctx.playerId);
+  const rates = ratesOf(ctx);
+  const terms: ValueTerm[] = [];
+  for (const id of DEFICIT_YIELDS[meter]) {
+    const rate = Math.max(0, RATE_OF[id](rates) ?? 0);
+    if (rate <= 0) continue;
+    const base = (rate * 100) / Math.max(1, 100 + yieldPercent(effects, id));
+    const lost = (base * percent) / 100;
+    const weight = voiceWeight(ctx, id);
+    terms.push({
+      label:
+        `${id} ${signed(-lost)} a turn: ${round(percent)}% of the ${round(base)} the towns make ` +
+        `before the meters, × ${round(weight)} ${weightWords(ctx, id)}`,
+      value: -lost * weight,
+    });
+  }
+  return appraise(terms);
+}
+
+/**
+ * **What the next point of a meter would cost this empire every turn** under
+ * the deficit rule, as a positive number: nought while the meter stands at one
+ * or more. The floor of the meter's price below zero (`meterPrice`,
+ * `wants.ts`), so a point of authority or happiness is never priced under what
+ * the rule takes for it.
+ */
+export function deficitPointLoss(ctx: ValueContext, meter: PricedMeter): number {
+  const value = meter === 'authority' ? authorityOf(ctx.state, ctx.playerId) : happinessOf(ctx.state, ctx.playerId);
+  return Math.max(0, -explainDeficitLoss(ctx, meter, value, value - 1).total);
 }
 
 /**

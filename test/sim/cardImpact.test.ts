@@ -55,7 +55,7 @@ import { isCoastal } from '../../src/sim/water';
 import { terrainDef } from '../../src/sim/terrainData';
 import type { GameState } from '../../src/sim/state';
 import { snapshotState } from '../../src/sim/game';
-import { authorityOf, happinessOf, tierPercent } from '../../src/sim/meters';
+import { authorityOf, deficitPercent, happinessOf } from '../../src/sim/meters';
 import { renownPerTurn } from '../../src/sim/renown';
 import {
   type CardEffect,
@@ -132,8 +132,17 @@ function coastalTown(state: GameState) {
   throw new Error('the duel map has no coast');
 }
 
-/** The one town of a plain bench, grown so a percentage has something to bite. */
-function bench(population = 12) {
+/**
+ * The one town of a plain bench, grown so a percentage has something to bite.
+ *
+ * Six citizens against the palace's six happiness, so the meter stands at zero
+ * and moves no yield. It was twelve until the ruling of 2026-11-25 (`docs/flags.md`,
+ * "Deficits of happiness and authority: one slope each"): at −6 the old ladder
+ * did nothing, but the slope takes a share for every point, and every stamp on
+ * this bench would carry that meter's knock-on. A test that needs a deficit or a
+ * bigger town asks for its own population.
+ */
+function bench(population = 6) {
   const made = game();
   found(made.state, 0);
   const city = made.state.cities[0]!;
@@ -226,7 +235,7 @@ describe('a meter knock-on', () => {
    * is reported apart, under the meter's own name, so the interface can tag it.
    */
   it('is its own kind, named for the meter that moved', () => {
-    const { state, city } = bench();
+    const { state, city } = bench(12);
     // Scenery: houses of contentment, so the empire sits just below the tier
     // rather than far under it, and a Library so there is a beaker for the tier
     // to take a share of — the base beaker halved in batch D, and ten percent of
@@ -704,7 +713,7 @@ describe('the evaluator itself', () => {
 describe('a belief', () => {
   /** A faith founded by seat 0, and one of its two towns keeping it. */
   function faithful() {
-    const { state, city } = bench();
+    const { state, city } = bench(12);
     // A second town, deliberately outside the congregation: what a follower
     // belief must *not* pay is the whole of what this fixture is for.
     const other = coastalTown(state);
@@ -741,11 +750,11 @@ describe('a belief', () => {
     expect(other.population).toBe(14);
     const fold = foldCardImpact(explainCardImpact(state, 0, { kind: 'belief', id: 'choirs' }));
     // The congregation's three notes, less what the meter takes: two towns of
-    // this size leave the empire at −10 happiness or below, and since the
-    // ruling of 2026-11-23 that lowers culture by the tier's malus.
+    // this size leave the empire well below zero happiness, and since the
+    // ruling of 2026-11-25 each point below zero lowers culture by the slope.
     const happiness = happinessOf(state, 0);
     expect(happiness).toBeLessThanOrEqual(-10);
-    expect(fold.culture).toBeCloseTo(4 * (1 + tierPercent(happiness) / 100), 9);
+    expect(fold.culture).toBeCloseTo(4 * (1 + deficitPercent('happiness', happiness) / 100), 9);
   });
 
   /** And it is the difference the turn resolution would bank, drafted for real. */

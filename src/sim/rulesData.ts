@@ -1466,9 +1466,9 @@ interface AuthorityRules {
 /**
  * One rung of a percentage ladder, and the comparison that admits it.
  *
- * Three optional comparators rather than one, because the two ladders this game
- * has do not agree on their boundaries: the bonus/malus tiers are inclusive
- * (`≥ +5`, `≤ −10`) while the growth stifle's first rung is "any deficit at all",
+ * Three optional comparators rather than one, because the ladders this game
+ * has do not agree on their boundaries: the bonus tiers are inclusive (`≥ +5`)
+ * while the growth stifle's first rung is "any deficit at all",
  * which is `< 0` and is *not* `≤ 0` — a happiness of exactly zero is a balanced
  * empire, not a starving one. A rung applies when any comparator it declares is
  * satisfied; `stepPercent` takes the deepest rung that applies.
@@ -1481,18 +1481,36 @@ export interface MeterStep {
   percent: number;
 }
 
+/**
+ * One meter's deficit slope (the user's ruling of 2026-11-25, `docs/flags.md`,
+ * "Deficits of happiness and authority: one slope each").
+ */
+export interface MeterDeficitRule {
+  /** The percent of the lowered yields that each point below zero takes. */
+  percentPerPoint: number;
+  /** The most the deficit can take, in percent, however deep the meter goes. */
+  limitPercent: number;
+}
+
 interface MeterRules {
   happiness: HappinessRules;
   authority: AuthorityRules;
   /**
-   * The bonus/malus ladder both meters read: `≥ +5 → +10%`, `≥ +10 → +20%`, and
-   * one malus rung, `≤ −10 → −20%` (the user's ruling of 2026-11-23: the step at
-   * −5 went). *Which* yields each side of each meter moves is a design rule and
-   * lives in `meters.ts`; this is only how far.
+   * The bonus ladder both meters read: `≥ +5 → +10%`, `≥ +10 → +20%`. A
+   * deficit has no rung here since the ruling of 2026-11-25; it is `deficit`.
+   * *Which* yields each meter moves is a design rule and lives in `meters.ts`;
+   * this is only how far.
    */
   tiers: MeterStep[];
-  /** Magnitude cap on a tier, however deep the table grows. */
+  /** Magnitude cap on a bonus tier, however far the table grows. */
   tierClamp: number;
+  /**
+   * What each point below zero costs, for each meter: happiness 2% of gold,
+   * science, culture and faith, authority 4% of production, science and
+   * culture, and each loss stops at 75%. Read by `deficitPercent`
+   * (`meters.ts`), which also says which yields each meter lowers.
+   */
+  deficit: Record<'happiness' | 'authority', MeterDeficitRule>;
   /**
    * The growth stifle's own, steeper ladder (design ledger XIV.D.4, user
    * 2026-08-23: "actually impactful"). It deliberately does not share `tiers` —

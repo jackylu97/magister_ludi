@@ -431,7 +431,7 @@ export const TIPS: readonly TutorialTip[] = [
       {
         title: 'Your people are unhappy',
         body:
-          'Happiness has fallen below zero, so your cities grow more slowly. It is a cost, not a catastrophe. Luxury resources, certain buildings, and cards all raise it — hover the happiness number at the top of the screen to see exactly what is pulling it down.',
+          'Happiness has fallen below zero. Your cities grow more slowly, and each point below zero lowers your gold, science, culture and faith a little more. Luxury resources, certain buildings and cards all raise it. Hover the happiness number at the top of the screen to see what is pulling it down.',
       },
     ],
   },
@@ -442,9 +442,9 @@ export const TIPS: readonly TutorialTip[] = [
       {
         title: 'Your authority is stretched',
         body:
-          // Below zero, borders stop growing and land cannot be bought; the
-          // yield penalty starts further down (`meterEffects`, `src/sim/meters.ts`).
-          'You hold more cities than your authority can govern, so your borders stop growing and you cannot buy land until it recovers. Go further over and your production, science and culture drop too. Certain buildings raise it, and so does entering a new age — hover the authority number at the top of the screen for the full account.',
+          // Below zero, borders stop growing, land cannot be bought, and each
+          // point lowers yields (`deficitPercent`, `src/sim/meters.ts`).
+          'You hold more cities than your authority can govern. Your borders stop growing and you cannot buy land until it recovers, and each point below zero lowers your production, science and culture a little more. Certain buildings raise it, and so does entering a new age. Hover the authority number at the top of the screen for the full account.',
       },
     ],
   },

@@ -2016,10 +2016,12 @@ interface ShortOfChip {
  * - **Starving**: the food surplus is below nothing (`growthSurplus`, the same
  *   figure the Growth row prints). The Focus pane.
  * - **Unhappy**: the empire's happiness is below nothing, which slows every
- *   town's growth (`meterEffects`). The Growth row, where the slowing shows.
+ *   town's growth and lowers gold, science, culture and faith (`meterEffects`).
+ *   The Growth row, where the slowing shows.
  * - **Authority overdrawn**: the empire's authority is below nothing
- *   (`authorityOf`), which holds its towns back; the borders freeze first. The
- *   Borders row, where the freeze shows. The words are the ones the Borders
+ *   (`authorityOf`): the borders freeze, and each point below zero lowers
+ *   production, science and culture (`deficitPercent`). The Borders row,
+ *   where the freeze shows. The words are the ones the Borders
  *   row's hover and the tile gate already use ("authority is overdrawn").
  *
  * The chips are only these five (the user, 2026-11-20: "'Idle' is unneeded.
@@ -2077,8 +2079,9 @@ export function shortOfChips(state: GameState, city: City, quote: CityReading): 
       label: 'Unhappy',
       figure: null,
       why:
-        'Your empire is unhappy, so every town grows more slowly. Luxuries and buildings ' +
-        'that make people happy fix it.',
+        'Your empire is unhappy, so every town grows more slowly, and each point below zero ' +
+        'lowers its gold, science, culture and faith. Luxuries and buildings that make ' +
+        'people happy fix it.',
       target: 'growth',
     });
   }
@@ -2088,8 +2091,9 @@ export function shortOfChips(state: GameState, city: City, quote: CityReading): 
       label: 'Authority overdrawn',
       figure: null,
       why:
-        'Your empire uses more authority than it has, which holds its towns back: their ' +
-        'borders stop growing first. Buildings and cards that add authority fix it.',
+        'Your empire uses more authority than it has, so its borders stop growing, and each ' +
+        'point below zero lowers its production, science and culture. Buildings and cards ' +
+        'that add authority fix it.',
       target: 'borders',
     });
   }

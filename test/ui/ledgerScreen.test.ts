@@ -121,7 +121,7 @@ import {
 } from '../../src/sim/beadData';
 import type { City, GameState } from '../../src/sim/state';
 import { bumpRevision, playerById } from '../../src/sim/state';
-import { happinessOf, tierPercent } from '../../src/sim/meters';
+import { deficitPercent, happinessOf } from '../../src/sim/meters';
 import { RULES } from '../../src/sim/rulesData';
 import { found, game } from '../sim/statecraftHelpers';
 
@@ -619,7 +619,8 @@ describe('the gain, and who supplied it', () => {
     // stage, and the loss belongs to nobody a player could have built. Since
     // the ruling of 2026-11-23 that fifth alone no longer outweighs the deck's
     // quarter, so the town is also grown until happiness reaches −10, where the
-    // meter takes another fifth.
+    // meter's slope takes another fifth (ten points at 2%, the ruling of
+    // 2026-11-25).
     const { state, playerId } = bench();
     const town = state.cities.find((city) => city.ownerId === playerId)!;
     const player = playerById(state, playerId)!;
@@ -633,7 +634,7 @@ describe('the gain, and who supplied it', () => {
     const owing = explainLedger(state, playerId).find((voice) => voice.key === 'science')!;
     const weights = percentWeights(state, town, explainCity(state, town), 'science');
     expect(weights).toContainEqual({ into: 'other', percent: RULES.upkeep.debtPercent });
-    expect(weights).toContainEqual({ into: 'other', percent: tierPercent(happinessOf(state, playerId)) });
+    expect(weights).toContainEqual({ into: 'other', percent: deficitPercent('happiness', happinessOf(state, playerId)) });
     // The empire makes less science than it did, and the town now banks less
     // than its own flats — a **negative** gain, which the same-sign rule hands
     // whole to the lines that took it. The deck's +25% earns none of a loss.

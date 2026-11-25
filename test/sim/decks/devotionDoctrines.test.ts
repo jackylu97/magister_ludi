@@ -112,6 +112,7 @@ import { explainCity, productionModifiers } from '../../../src/sim/yields/town';
 import { at, bareState } from '../improvementHelpers';
 import { createGame } from '../newGameHelpers';
 import { lendDoctrineEffects } from '../statecraftHelpers';
+import { evenMeter } from '../meterHelpers';
 
 /** The rows built so far in this deck, each with the band its table gives it. */
 const ROWS: readonly (readonly [string, number])[] = [
@@ -283,6 +284,10 @@ describe('The Theoric Fund', () => {
     const first = town(state, 3, 5);
     const second = town(state, 12, 5);
     const third = town(state, 21, 5);
+    // Nine citizens stand three points under the palace's happiness, and each
+    // point below zero now takes a share of faith (the ruling of 2026-11-25).
+    // The helpings are the subject, so the meter is even.
+    evenMeter(state, 0, 'happiness');
     hold(state, 'theTheoricFund');
     addBuilding(state, first, 'shrine');
     addBuilding(state, first, 'bellTower');
@@ -1998,6 +2003,10 @@ describe('The Apostolic Camera (batch DT15)', () => {
     addBuilding(state, mine, 'temple');
     const faith = religionAt(state, mine, [mine, temple, plain]);
     teach(state, faith, ['cathedralsOfTheSky', 'choirs']);
+    // Seat 0's town of eight stands two points under the palace's happiness,
+    // and each point below zero now takes a share of the culture the camera
+    // banks (the ruling of 2026-11-25). The camera is the subject.
+    evenMeter(state, 0, 'happiness');
     return { state, mine, temple, plain, pagan, faith };
   }
 

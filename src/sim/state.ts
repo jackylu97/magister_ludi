@@ -676,7 +676,14 @@ import {
 // names strategic loans in the old shape, which the deal gate now refuses.
 // Nothing is migrated.
 // Version 267 records lifetime In play yields and optional wager milestones.
-export const SCHEMA_VERSION = 267;
+// Version 268: a meter below zero costs a share for each point (the user's
+// ruling of 2026-11-25, `docs/flags.md`, "Deficits of happiness and authority:
+// one slope each"). Each point of happiness below zero lowers gold, science,
+// culture and faith by 2%, and each point of authority lowers production,
+// science and culture by 4%, each up to 75% (`rules.meters.deficit`). The −20%
+// step at −10 is gone on both meters. No field joins or leaves the state. A
+// v267 log replays to different yields. Nothing is migrated.
+export const SCHEMA_VERSION = 268;
 
 /**
  * One effect that runs out — an augur's rite hanging on a city or a unit

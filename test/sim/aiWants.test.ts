@@ -132,6 +132,7 @@ import { type Tile, createMap, getTileAt, neighborTiles, tileHex, wrappedDistanc
 import { createGame, newGame } from './newGameHelpers';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { RESOURCE_IDS, type ResourceId, resourceDef } from '../../src/sim/resourceData';
+import { evenMeter } from './meterHelpers';
 
 /**
  * **The shelf, stocked for the file** (the decks rework, D1a): every
@@ -2711,6 +2712,10 @@ describe('batch X3 — the faith book prices the piece', () => {
   it('prices a following town’s Gurdwara by the five yields it would bank', () => {
     const { state, player } = keeping(2, 'divination', ['theOpenKitchen'], []);
     player.faithPool = 2000;
+    // Two towns of six stand six points under the palace's happiness, and each
+    // point below zero now takes a share of faith (the ruling of 2026-11-25).
+    // The row's own +3 is the subject, so the meter is put back to zero.
+    evenMeter(state, 0, 'happiness');
     const ctx = valueContext(state, player);
     const row = ctx.wants.faith.find((want) => want.label.startsWith('Gurdwara at '));
     expect(row).toBeDefined();

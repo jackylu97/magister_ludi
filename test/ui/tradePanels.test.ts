@@ -62,6 +62,7 @@ import {
 import { YIELD_GLYPH, type YieldKey } from '../../src/ui/figures';
 import { explainBuildingUpkeep, explainUnitUpkeep } from '../../src/sim/upkeep';
 import { at, bareState } from '../sim/improvementHelpers';
+import { evenMeter } from '../sim/meterHelpers';
 
 const SOURCES = import.meta.glob(
   [
@@ -395,6 +396,11 @@ describe('the treasury’s empire lines', () => {
     home.population = 6;
     partner.population = 8;
     for (let col = home.col; col <= partner.col; col++) at(state, col, 4).road = 0;
+    // Fourteen citizens stand eight points under the palace's happiness, and
+    // each point below zero now takes a share of the empire's gold income (the
+    // ruling of 2026-11-25). These tests are about the four lines, so the meter
+    // is even and the empire stage leaves gold whole.
+    evenMeter(state, 0, 'happiness');
     return state;
   }
 

@@ -85,6 +85,7 @@ import {
   type MeterEffect,
   type MeterId,
   type MeterStanding,
+  isDeficitEffect,
   meterEffects,
   meterStanding,
 } from '../sim/meters';
@@ -121,6 +122,7 @@ import { renownPerTurn, renownThreshold } from '../sim/renown';
 import { foldRenownLedger, renownLedgerRows, renownOddsNode, renownOddsReading } from './renownTab';
 import { TRIUMPH_IDS, type TriumphScope, triumphDef } from '../sim/triumphData';
 import { BEAD_RULES, anyBeadDef } from '../sim/beadData';
+import { RULES } from '../sim/rulesData';
 import { BEAD_FAMILY_MARK } from './beadsScreen';
 import { ABILITY_TECH, eraNumeral, highestAge, techDef } from '../sim/techData';
 import { hasAbility } from '../sim/tech';
@@ -310,15 +312,25 @@ const TRIUMPH_SCOPE_WORD: Record<TriumphScope, string> = {
  * its own channel and its own magnitude, never by the meter's total — the rung
  * lives in `rules.json` (`meters.borderFreeze`), and a softer table would
  * correctly stop producing this sentence.
+ *
+ * A deficit's loss also says its rule, read off `rules.meters.deficit` (the
+ * user's ruling of 2026-11-25): the figure alone does not tell a player that
+ * the next point below zero costs the same again.
  */
 function effectWords(effect: MeterEffect): string {
   if (effect.borders && effect.percent <= -100) return 'borders frozen · purchases barred';
   const names = effect.growth ? ['growth'] : effect.yields;
   const words = names.map((name) => `${name} ${percentFigure(effect.percent)}`);
-  // A writ that runs speeds the borders as well as the forges, and it says both
+  // Spare authority speeds the borders as well as production, and it says both
   // on the one line, because it is one fact about the empire.
   if (effect.borders) words.push(`borders ${percentFigure(effect.percent)}`);
-  return words.join(', ');
+  const text = words.join(', ');
+  if (!isDeficitEffect(effect)) return text;
+  const rule = RULES.meters.deficit[effect.meter];
+  return (
+    `${text} (${percentFigure(-rule.percentPerPoint)} for each point below zero, ` +
+    `at most ${percentFigure(-rule.limitPercent)})`
+  );
 }
 
 export interface CivYieldStrip {

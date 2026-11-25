@@ -29,6 +29,7 @@ import { readingAtRest } from '../../src/sim/statecraft/evaluator';
 import type { OrderId } from '../../src/sim/statecraftData';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
 import { at, bareState } from './improvementHelpers';
+import { evenMeter } from './meterHelpers';
 
 /** The sources the register below reads. */
 const SOURCES = import.meta.glob(
@@ -76,6 +77,11 @@ function realm(): { state: GameState; towns: City[] } {
   slot(state, 'marketDay');
   towns[0]!.population = 60;
   bumpRevision(state);
+  // Seventy-two citizens against the palace's six stand the empire sixty-six
+  // points under zero happiness, where the slope's limit takes three quarters
+  // of the gold (the ruling of 2026-11-25). The income is the subject, so the
+  // meter is even.
+  evenMeter(state, 0, 'happiness');
   return { state, towns };
 }
 
@@ -122,6 +128,9 @@ describe('the empireYield count at rest (bot batch BP9)', () => {
   it('remembers the fold inside the scope until the economy clock moves', () => {
     const { state, towns } = realm();
     const [capital, other] = [towns[0]!, towns[1]!];
+    // Happiness to spare for the hundred citizens the write below adds without
+    // announcing them, so the slope does not take the gold they make.
+    evenMeter(state, 0, 'happiness', 100);
     const before = readingAtRest(() => science(state, other));
     // A write that announces nothing, as one inside a handler might be: the
     // capital grows by a hundred citizens and no clock moves.

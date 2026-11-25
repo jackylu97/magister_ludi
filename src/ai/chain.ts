@@ -222,6 +222,7 @@ import {
   buildTurns,
   delayDiscount,
   delayTerm,
+  explainDeficitLoss,
   explainMeterCall,
   explainYields,
   wagerAppetiteTerm,
@@ -1536,12 +1537,15 @@ export interface SiteProbe {
  * source lands and never otherwise. So there is no number of turns to wait, and
  * pretending there was one would be a delay this bot could not derive from the
  * board. What an over-spent meter is instead is a **cost**: the town is founded,
- * the writ goes negative, borders freeze (`borderFreezePercent`) and the malus
- * tier bites every town in the empire. The chain charges that shortfall at the
- * meter's own price and prints it, and the same shortfall is what makes writ dear
- * to every other arm (`meterPrices`, `wants.ts`) — so an empire whose next town
- * is blocked on writ starts wanting the building that supplies it, which is the
- * behaviour `settlerAuthorityFloor` was refusing its way toward.
+ * authority goes negative, borders freeze (`borderFreezePercent`) and each point
+ * below zero takes a share of the production, science and culture of every
+ * town in the empire (`deficitPercent`, the user's ruling of 2026-11-25). The
+ * chain charges that loss as the rule takes it, off the rule's own numbers and
+ * the empire's books (`explainDeficitLoss`), and after the authority of the
+ * settlers ahead of this one (`settler.ahead`). The same shortfall is what makes
+ * authority dear to every other arm (`meterPrices`, `wants.ts`), so an empire
+ * whose next town is blocked on authority starts wanting the building that
+ * supplies it.
  *
  * Happiness is charged by the same clause and for the same reason: a town founded
  * into a deficit stifles the growth of every town that already stands. **And by a
@@ -1644,7 +1648,19 @@ export function expansionChain(
    * `coming` is the towns already on their way (`explainNextTown`), for a chain
    * priced for one more settler (bot batch BP10); nought for the seat's chain.
    */
-  settler: { id: UnitTypeId; walking: boolean; coming?: number },
+  settler: {
+    id: UnitTypeId;
+    walking: boolean;
+    coming?: number;
+    /**
+     * Towns this seat's other settlers will found before this one: those
+     * standing, marching or in a town's queue (`foundersOwnedAndQueued`,
+     * `bot.ts`). Their authority is spent first, so this town's loss is priced
+     * at the depth they leave (the ruling of 2026-11-25). Nought for the seat's
+     * own chain, whose town is the next to be founded.
+     */
+    ahead?: number;
+  },
 ): ExpansionChain {
   const def = unitDef(settler.id);
   // The live price — the size, the column and the ladder folded — not the base.
@@ -1715,18 +1731,38 @@ export function expansionChain(
   // otherwise scored exactly as it was.
   const wagered = wagerAppetiteTerm(ctx, 'city', 1, 'one more town');
   if (wagered !== null) terms.push(wagered);
+  const ahead = Math.max(0, settler.ahead ?? 0);
+  const authorityBefore = authorityOf(state, player.id) - ahead * probe.costs.authority;
   const short = {
-    authority: Math.max(0, probe.costs.authority - authorityOf(state, player.id)),
+    authority: Math.max(0, probe.costs.authority - authorityBefore),
     happiness: Math.max(0, probe.costs.happiness - happinessOf(state, player.id)),
   };
-  if (short.authority > 0 || short.happiness > 0) {
+  // **The authority below zero, at the rule's own price** (the ruling of
+  // 2026-11-25). Each point a town puts below zero takes a share of the
+  // empire's production, science and culture every turn from the turn it
+  // stands, so the loss is discounted for the walk exactly as the town is.
+  // Before the ruling each point was charged the meter price, 10 to 30, read
+  // only off the authority standing now.
+  const loss = explainDeficitLoss(ctx, 'authority', authorityBefore, authorityBefore - probe.costs.authority);
+  if (loss.terms.length > 0) {
+    const after =
+      ahead === 0
+        ? ''
+        : ahead === 1
+          ? ", after the town this empire's settler is already for"
+          : `, after the ${ahead} towns this empire's settlers are already for`;
+    terms.push(
+      nest(
+        `what the authority it puts below zero would cost every turn${after}`,
+        appraise([...loss.terms, discount]),
+      ),
+    );
+  }
+  if (short.happiness > 0) {
     terms.push(
       nest(
         'what founding there would over-spend, with no source in sight to supply it',
-        explainMeterCall(
-          { authority: short.authority, happiness: short.happiness },
-          ctx,
-        ),
+        explainMeterCall({ happiness: short.happiness }, ctx),
         'sub',
       ),
     );
@@ -1935,6 +1971,48 @@ function leastCopyRate(step: ChainStep): number {
  */
 export function expansionStepShare(chain: ExpansionChain): number {
   return chain.stepsRemaining === 0 ? 0 : chain.worth / chain.stepsRemaining;
+}
+
+/**
+ * **Does founding a town here and now still pay?** (the user's ruling of
+ * 2026-11-25, `docs/flags.md`, "Deficits of happiness and authority: one slope
+ * each": "make sure the bots price it appropriately"). `null` when it does,
+ * else the sentence the settler waits with.
+ *
+ * The town's worth with no walk left (`explainNextTown` and the engines it
+ * would join, the expansion chain's own payoff) against what the deficit rule
+ * would take for it every turn: the authority it puts below zero, and the
+ * happiness its first citizen demands below zero, both at the meters as they
+ * stand (`costs`, the founding's own lines). No other settler is counted: a
+ * town founded before this one is already on the meters when this one asks.
+ *
+ * Only the deficits are weighed, so a seat whose meters stay at zero or above
+ * founds exactly where it did before. The game has no order that joins a
+ * settler to a town, so a settler this refuses waits (`settlerCommand`,
+ * `bot.ts`).
+ */
+export function foundingHoldBack(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  costs: { authority: number; happiness: number },
+): string | null {
+  const authority = authorityOf(state, player.id);
+  const happiness = happinessOf(state, player.id);
+  const loss = appraise([
+    ...explainDeficitLoss(ctx, 'authority', authority, authority - costs.authority).terms,
+    ...explainDeficitLoss(ctx, 'happiness', happiness, happiness - costs.happiness).terms,
+  ]);
+  if (loss.terms.length === 0) return null;
+  const town = appraise([
+    nest('a town, before the engines it would join', explainNextTown(state, player, ctx, 0)),
+    nest('and the engines it would join', townChainShare(ctx)),
+  ]).total;
+  if (town + loss.total > 0) return null;
+  return (
+    `a town here would cost ${round(-loss.total)} a turn in yields lost below zero, ` +
+    `more than its worth of ${round(town)}`
+  );
 }
 
 /**

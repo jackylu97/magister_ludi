@@ -3809,3 +3809,28 @@ Options offered: 1. production only; 2. count seated Orders only; 3. move it to 
 
 - Today: "Your capital gains +2 production and +2 culture for each Order you hold, seated or not."
 - Ruled: the capital gains +2 production and +2 culture for each Order in a chair.
+
+### Authority deficit (ruled 2026-11-25)
+
+Bot games showed a seat at −13 authority with 23 towns. Today a deficit from −1 to −9 only stops border growth and hex purchases, and −10 or lower takes 20% of production, science and culture. The bot's floor is −999 (`data/ai.json` `meters.authorityFloor`) and it does not count settlers already built.
+
+The user, 2026-11-25: "authority should be quite punishing, and the bot behavior should be updated to reflect this. < 0 authority: borders stop growing, production and science and culture -20% empire wide. < -10 authority: same effect, -50%. Could you compare this with the current rules for happiness?"
+
+- Ruled: below 0 authority, borders stop growing and production, science and culture fall 20% in the whole empire. Below −10, the same at 50%.
+- Ruled: the bots must respect this. Bot work is Astra's (handoff).
+
+### Deficits of happiness and authority: one slope each (ruled 2026-11-25, replaces the steps above)
+
+The user asked for a second opinion ("i'm not sure about my changes"), then: "i'd like happiness and authority to have similar severity for going negative ... I think it makes sense for authority to be generally harsher, as you have more control over taking cities / settling new ones". The proposal below was offered, and the user ruled: "ok, i'm down for this. make sure the bots price it appropriately".
+
+| | Happiness | Authority |
+|---|---|---|
+| Each point below zero | −2% | −4% |
+| Yields that fall, in the whole empire | gold, science, culture, faith | production, science, culture |
+| Also, at any deficit | towns grow 75% slower (as before) | borders stop growing, no hex purchases (as before) |
+| Also, at −10 or lower | towns stop growing (as before) | nothing more |
+| The loss stops at | 75% | 75% |
+| Bonuses at +5 and +10 | as before | as before |
+
+- This replaces the −20% step at −10 on both meters (the happiness step was ruled on 2026-11-23) and the two-step authority ruling above.
+- The bots must price it: count the authority of settlers already built, do not found a town at any deficit only because the floor is −999, and value a town against the loss it causes.

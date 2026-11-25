@@ -958,17 +958,17 @@ export function stepPercent(
 }
 
 /**
- * The bonus/malus tier a meter total earns: +5 → +10%, +10 → +20%, and −10 or
- * below → −20%. The −10% step at −5 was removed on 2026-11-23 (`docs/flags.md`,
- * "Eight simpler rules"), so a deficit costs nothing until it reaches −10.
+ * The bonus tier a meter total earns: +5 → +10%, +10 → +20%. A total below
+ * zero earns nothing here. Since the user's ruling of 2026-11-25
+ * (`docs/flags.md`, "Deficits of happiness and authority: one slope each") a
+ * deficit costs a share for each point instead, which is `deficitPercent`.
  *
  * `boost` raises a **positive** rung by so many percentage points and is applied
  * *after* the clamp, which is the whole of amber's signature and the reason it
  * is a parameter rather than another entry in the ladder. Applied before the
- * clamp it would do nothing at all at the top rung — `tierClamp` is exactly the
- * top rung's magnitude — and applied to the malus rungs it would make an unhappy
- * empire *more* punished for owning amber, which is nobody's reading of "an
- * additional bonus for happy cities".
+ * clamp it would do nothing at all at the top rung, because `tierClamp` is the
+ * top rung's magnitude. It never touches a deficit: an unhappy empire is not
+ * punished more for owning amber.
  */
 export function tierPercent(value: number, boost = 0): number {
   const percent = stepPercent(METERS.tiers, value, METERS.tierClamp);
@@ -1015,12 +1015,35 @@ export function growthStiflePercent(value: number): number {
  * empire *growing*; authority owns the horizontal and stops an over-reached one
  * *spreading*. Same `< 0` boundary for the same reason: balance is balance.
  *
- * Separate from `tierPercent` because the two answer different questions. The
- * tier asks how well the writ runs; this asks whether it runs at all, and it
- * bites at any deficit, well before the malus rung at −10 does.
+ * Separate from `deficitPercent` because the two answer different questions.
+ * The slope says how much of the economy a deficit costs; this says whether
+ * borders move at all, and it is total at the first point below zero.
  */
 export function borderFreezePercent(value: number): number {
   return stepPercent(METERS.borderFreeze, value);
+}
+
+/**
+ * **What a meter below zero costs**, as a signed percent of the yields that
+ * meter's deficit lowers (`DEFICIT_YIELDS`). Each point below zero takes
+ * `percentPerPoint`, and the loss stops at `limitPercent` (the user's ruling of
+ * 2026-11-25, `docs/flags.md`, "Deficits of happiness and authority: one slope
+ * each"). Both numbers for each meter are in `rules.json` (`meters.deficit`).
+ *
+ * A slope and not a step, so the first point below zero already costs the rate
+ * and each further point costs the same again. Authority's slope is the steeper
+ * one: the user's reason is that a player chooses when to found or take a town.
+ *
+ * A meter can stand at a fraction (a luxury takes a tenth off what a citizen
+ * demands), so the points are not rounded: half a point below zero costs half
+ * the rate. The result is rounded to a tenth of a percent, so that sums of
+ * tenths do not print as 5.000000001%.
+ */
+export function deficitPercent(meter: MeterId, value: number): number {
+  if (!(value < 0)) return 0;
+  const rule = METERS.deficit[meter];
+  const loss = Math.min(Math.round(-value * rule.percentPerPoint * 10) / 10, rule.limitPercent);
+  return loss > 0 ? -loss : 0;
 }
 
 /**
@@ -1034,6 +1057,26 @@ export function borderFreezePercent(value: number): number {
 export type ModifiedYield = 'production' | 'gold' | 'science' | 'culture' | 'faith';
 
 export type MeterId = 'happiness' | 'authority';
+
+/**
+ * The yields each meter's deficit lowers, in the whole empire. Happiness spares
+ * production and food, because a town's growth already pays for unhappiness
+ * (the user's follow-up ruling of 2026-11-23). Authority spares gold and faith.
+ * Exported so the bots price the loss off the list the economy applies.
+ */
+export const DEFICIT_YIELDS: Readonly<Record<MeterId, readonly ModifiedYield[]>> = {
+  happiness: ['gold', 'science', 'culture', 'faith'],
+  authority: ['production', 'science', 'culture'],
+};
+
+/**
+ * True for the effect that is a meter's deficit slope: a loss on yields. The
+ * growth stifle moves no yield and the border freeze moves only the border
+ * channel, so neither is one. The hover card says the slope's rule beside it.
+ */
+export function isDeficitEffect(effect: MeterEffect): boolean {
+  return effect.percent < 0 && !effect.growth && effect.yields.length > 0;
+}
 
 /**
  * One thing a meter is currently doing to the economy.
@@ -1077,26 +1120,28 @@ export interface MeterEffect {
  * The asymmetry between the four cases is the design, not an oversight
  * (Entry XIV.D.4):
  *
- *   happiness ≥ +5   science and culture — contentment buys thought, not iron.
+ *   happiness ≥ +5   science and culture: contentment buys thought, not iron.
  *   happiness < 0    growth, on its own steep ladder, applied after every other
- *                    growth percentage (`explainGrowthPercent`).
- *   happiness ≤ −10  growth stops, and gold, science, culture and faith fall by
- *                    the tier's malus (the user's rulings of 2026-11-23,
- *                    `docs/flags.md`, "Eight simpler rules" and its
- *                    follow-ups). Production and food are not lowered. Before
- *                    those rulings an unhappy empire only grew more slowly.
- *   authority ≥ +5   production *and border growth* — a writ that runs is a writ
- *                    that builds and claims.
- *   authority < 0    borders freeze outright, well before the malus rung is
- *                    reached: land follows the writ (playable.md item 2), and
- *                    the same test bars buying land with gold.
- *   authority ≤ −10  production, science and culture together: over-extension
- *                    taxes the whole economy, because it is the only lawful
- *                    width tax (Entry I's third commitment).
+ *                    growth percentage (`explainGrowthPercent`). At −10 or
+ *                    below, towns stop growing.
+ *   happiness < 0    and gold, science, culture and faith fall by
+ *                    `deficitPercent`: 2% for each point below zero, up to 75%
+ *                    (the user's ruling of 2026-11-25, `docs/flags.md`,
+ *                    "Deficits of happiness and authority: one slope each").
+ *                    Production and food are not lowered.
+ *   authority ≥ +5   production *and border growth*: authority that is spare
+ *                    builds and claims.
+ *   authority < 0    borders freeze outright: land follows authority
+ *                    (playable.md item 2), and the same test bars buying land
+ *                    with gold.
+ *   authority < 0    and production, science and culture fall by
+ *                    `deficitPercent`: 4% for each point below zero, up to 75%.
+ *                    Over-extension taxes the whole economy, because it is the
+ *                    only lawful width tax (Entry I's third commitment).
  *
- * The two authority deficits are two separate entries and not one, because they
- * begin at different totals and mean different things — an empire at −2 is still
- * building and thinking at full rate, it has simply stopped growing outward.
+ * The freeze and the slope are separate entries because they are separate
+ * rules: the freeze is total at the first point below zero, and the slope grows
+ * with each point.
  */
 export function meterEffects(state: GameState, playerId: number): MeterEffect[] {
   // **Remembered on the economy clock** (batch M1, re-keyed by M2; `slate.ts`).
@@ -1138,7 +1183,7 @@ function meterEffectsOf(state: GameState, playerId: number): MeterEffect[] {
     ? Math.max(ladderBonus, uncappedTierPercent(happiness)) + points
     : tierPercent(happiness, points);
   // Scale the full positive bonus after the tier clamp and fixed increases.
-  const bonus = base > 0 ? (base * (100 + boost.percent)) / 100 : base;
+  const bonus = base > 0 ? (base * (100 + boost.percent)) / 100 : 0;
   if (bonus > 0) {
     effects.push({
       meter: 'happiness',
@@ -1148,18 +1193,19 @@ function meterEffectsOf(state: GameState, playerId: number): MeterEffect[] {
       growth: false,
       borders: false,
     });
-  } else if (bonus < 0) {
-    // **A deep deficit lowers yields too** (the user's ruling of 2026-11-23,
-    // `docs/flags.md`, "Eight simpler rules"). The tier's malus rung starts at
-    // −10. It lowers every yield except production and food: "unhappiness
-    // should lower all yields except production and food (growth already
-    // penalized)" (the user, "Follow-ups to the eight simpler rules"). The
-    // bonus above moves only science and culture.
+  }
+  // **Below zero, a share for each point** (the user's ruling of 2026-11-25,
+  // `docs/flags.md`, "Deficits of happiness and authority: one slope each"). It
+  // lowers every yield but production and food: "unhappiness should lower all
+  // yields except production and food (growth already penalized)" (the user,
+  // "Follow-ups to the eight simpler rules"). No card boost reaches it.
+  const unhappy = deficitPercent('happiness', happiness);
+  if (unhappy < 0) {
     effects.push({
       meter: 'happiness',
       value: happiness,
-      percent: bonus,
-      yields: ['gold', 'science', 'culture', 'faith'],
+      percent: unhappy,
+      yields: [...DEFICIT_YIELDS.happiness],
       growth: false,
       borders: false,
     });
@@ -1193,18 +1239,22 @@ function meterEffectsOf(state: GameState, playerId: number): MeterEffect[] {
       growth: false,
       borders: true,
     });
-  } else if (writ < 0) {
+  }
+  // **Below zero, a share for each point**, on production, science and
+  // culture (the ruling of 2026-11-25). Steeper than happiness's slope.
+  const overdrawn = deficitPercent('authority', authority);
+  if (overdrawn < 0) {
     effects.push({
       meter: 'authority',
       value: authority,
-      percent: writ,
-      yields: ['production', 'science', 'culture'],
+      percent: overdrawn,
+      yields: [...DEFICIT_YIELDS.authority],
       growth: false,
       borders: false,
     });
   }
-  // The freeze, after the tier and on its own line, because it is its own rule:
-  // it begins at any deficit at all rather than at −5, and it is the reason the
+  // The freeze, after the slope and on its own line, because it is its own
+  // rule: it is total at the first point below zero, and it is the reason the
   // panel can say "borders frozen" instead of printing a rate of zero and
   // leaving the player to guess. See `borderFreezePercent`.
   const freeze = borderFreezePercent(authority);

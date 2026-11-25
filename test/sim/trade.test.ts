@@ -101,6 +101,7 @@ import { runEndOfTurn } from '../../src/sim/turn';
 import { isCivilian, trades, unitDef } from '../../src/sim/unitData';
 import { at, bareState } from './improvementHelpers';
 import { createGame } from './newGameHelpers';
+import { evenMeter } from './meterHelpers';
 
 /**
  * Trade: the caravan, the road, the route's yields and the city connection
@@ -1817,6 +1818,10 @@ describe('the city connection', () => {
     const { state, partner } = tradeWorld();
     partner.population = 8;
     pave(state, 4, 3, 10);
+    // Nine citizens stand three points under the palace's happiness, and below
+    // zero each point now takes a share of the empire's gold (the ruling of
+    // 2026-11-25). The subject is the connection's fold, so the meter is even.
+    evenMeter(state, 0, 'happiness');
     const player = state.players[0]!;
     const before = player.gold;
     const expected = explainEmpireGold(state, 0).reduce((sum, line) => sum + line.gold, 0);
@@ -2543,6 +2548,11 @@ describe('international routes', () => {
     for (const world of [sent, idle]) {
       world.home.population = 12;
       world.partner.population = 10;
+      // Both seats stand under zero happiness at these sizes, and each point
+      // below zero now takes a share of what the route pays (the ruling of
+      // 2026-11-25). The subject is the route's two halves, so both are even.
+      evenMeter(world.state, 0, 'happiness');
+      evenMeter(world.state, 1, 'happiness');
     }
     expect(
       applyCommand(sent.state, send(0, sent.trader.id, sent.home.id, sent.partner.id)).ok,
