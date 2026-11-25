@@ -303,7 +303,7 @@ describe('a settler founds only where it still pays', () => {
 });
 
 describe('the price of a point below zero', () => {
-  it('is at least what the rule takes for it, inside the band', () => {
+  it('is at least what the rule takes for it, inside the band for authority', () => {
     const state = settled(5);
     const player = seat(state, 0);
     const ctx = valueContext(state, player);
@@ -315,7 +315,10 @@ describe('the price of a point below zero', () => {
       const floor = deficitPointLoss(ctx, meter);
       expect(floor).toBeGreaterThan(0);
       const price = meterPrices(null, ctx)[meter];
-      expect(price).toBeCloseTo(Math.min(high, Math.max(prior, floor)), 9);
+      // Happiness has no ceiling below zero (the ruling of 2026-11-25, "After
+      // the three-state bot comparison"); `aiHappinessHold.test.ts` pins it.
+      const ceiling = meter === 'authority' ? high : Infinity;
+      expect(price).toBeCloseTo(Math.min(ceiling, Math.max(prior, floor)), 9);
     }
   });
 

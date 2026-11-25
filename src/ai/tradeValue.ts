@@ -1,6 +1,6 @@
 import type { AiConfig } from './aiConfig';
 import { appraise, type Appraisal } from './decision';
-import { yieldWeight } from './prices';
+import { deficitLossAtTable, yieldWeight } from './prices';
 import { availableCopies, buildingProductionCost, unitProductionCost } from '../sim/cities';
 import { loanedCopies, type DealTerms } from '../sim/deals';
 import { happinessOf } from '../sim/meters';
@@ -96,8 +96,21 @@ export function tradeResourcePrices(state: GameState, playerId: number, ai: AiCo
     const next = economy(world);
     const direction = outgoing ? -1 : 1;
     const happiness = Math.max(0, direction * (next.happiness - base.happiness));
+    // **The points below zero are also priced at the loss they cause** (the
+    // user's ruling of 2026-11-25, "After the three-state bot comparison").
+    // Each point of happiness below zero takes a share of the empire's gold,
+    // science, culture and faith every turn, so a luxury that keeps the meter
+    // above zero, or that puts it below zero when lent away, is worth that
+    // loss for the turns of the deal (`deficitLossAtTable`, `prices.ts`). The
+    // comfort reading stays on every point: it stands for what the loss does
+    // not count, such as the slower growth below zero.
+    const higher = Math.max(base.happiness, next.happiness);
+    const lower = Math.min(base.happiness, next.happiness);
+    const deep = happiness > 0 ? Math.max(0, -lower) - Math.max(0, -higher) : 0;
     const comfort = Math.max(1, ai.war.luxuryComfort);
     const urgency = base.happiness < 0 ? 1 - base.happiness / comfort : 1 / (1 + base.happiness / comfort);
+    const loss = deep <= 0 ? 0 :
+      deficitLossAtTable(state, playerId, ai, age, 'happiness', higher, lower) / goldWeight;
     const parts = [{
       label: `${def.name}: value of spare copies`,
       value: copies * (def.kind === 'strategic' ? ai.war.strategicReserveGold :
@@ -105,6 +118,9 @@ export function tradeResourcePrices(state: GameState, playerId: number, ai: AiCo
     }, {
       label: `${def.name}: happiness at the current empire balance`,
       value: happiness * ai.war.happinessGoldValue * urgency,
+    }, {
+      label: `${def.name}: the yields lost below zero over the deal, ${Math.round(deep * 10) / 10} happiness`,
+      value: loss * dealIncomeValue(ai),
     }, {
       label: `${def.name}: change in flat resource yields over the deal`,
       value: Math.max(0, direction * (next.yields - base.yields)) * dealIncomeValue(ai),

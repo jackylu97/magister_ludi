@@ -1597,6 +1597,9 @@ after the authority of every settler the seat already has. A settler founds
 only where the town is worth more than that loss, and waits in a town
 otherwise. Below zero, a point of either meter is priced at least at the loss
 it causes. The details are in `docs/bot-priorities.md`, "The deficit's price".
+A seat with no spare happiness after this turn's growth moves its towns off
+the food sheets and holds back growth that would cost more than it brings
+(`happinessHoldCommand`, `docs/bot-priorities.md`, "No spare happiness").
 
 **War is its own policy** (`diplomacy.ts` + `campaign.ts`, spec
 `docs/war-diplomacy.md` §13–14): a declaration weighs the **fielded** army ratio

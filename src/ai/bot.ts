@@ -254,6 +254,7 @@ import {
   costOfUpkeep,
   delayDiscount,
   delayTerm,
+  explainDeficitLoss,
   explainUpkeepCost,
   explainYields,
   newResourceTerms,
@@ -268,7 +269,7 @@ import {
   yieldWeight,
   ageBand,
 } from './prices';
-import { citizenKeepTerm } from './citizen';
+import { citizenKeepTerm, happinessRoom, hasSpareHappiness } from './citizen';
 import {
   NO_WANTS,
   type BankCurrency,
@@ -2097,7 +2098,9 @@ function ask(name: string, arm: () => BotDecision | null): BotDecision | null {
  *   · **spending**: arrears first (`disbandCommand`: a seat under water stops
  *     paying a wage before it buys anything), then the banks (`spendCommand`).
  *   · **housekeeping**: a surplus soldier retired for a citizen, a town idling on
- *     a conversion, and where a town's people stand (`focusCommand`).
+ *     a conversion, a town held back from growth or let grow again when the seat
+ *     has no spare happiness (`happinessHoldCommand`), and where a town's people
+ *     stand (`focusCommand`).
  */
 function askPhase(
   phase: SittingPhase,
@@ -2144,6 +2147,8 @@ function askPhase(
       // after the loop, which answers an empty queue first, so it waits only
       // for a town the loop could not give a build. Before the phases the
       // empty queues were answered before the focus arm, for the same reason.
+      const held = ask('happinessHold', () => happinessHoldCommand(state, player, sitting));
+      if (held !== null) return held;
       if (townAwaitsItsBuild(state, player)) return null;
       return ask('focus', () => focusCommand(state, player, sitting));
     }
@@ -2570,6 +2575,11 @@ function housekeeping(
   // blocks nothing, so `firstBlocker` cannot see it, which is what makes it
   // housekeeping's; and it is last, because a focus is worth a hammer or two a
   // turn and everything above it is worth a building.
+  // **A seat with no spare happiness stops favouring food** (the ruling of
+  // 2026-11-25). Asked before the focus arm, which leaves such a seat's towns
+  // to it. See `happinessHoldCommand`.
+  const held = happinessHoldCommand(state, player, sitting);
+  if (held !== null) return held;
   const focus = focusCommand(state, player, sitting);
   if (focus !== null) return focus;
 
@@ -2643,6 +2653,173 @@ function reaimBeeline(
 }
 
 /**
+ * **A seat with no spare happiness stops favouring food** (the user's ruling of
+ * 2026-11-25, `docs/flags.md`, "After the three-state bot comparison": "the
+ * cities should de-prioritize food when there isn't spare happiness right?").
+ *
+ * It reads `happinessRoom` (`citizen.ts`): the meter less what the citizens due
+ * at the end of this turn will demand. It gives one order at a time, and every
+ * order is `setCitizenFocus`: the focus and the avoid-growth mark a player sets
+ * in the town's focus pane. There are three steps:
+ *
+ *   1. **Growth is held where the meter has no room for it.** When the room is
+ *      below nought, this turn's growth puts the meter below zero. A town due
+ *      to grow is told to avoid growth when its next citizen is worth less than
+ *      the loss it causes. The citizen's worth is the ground and the science it
+ *      brings (`explainCitizen` less its keep). The loss is what the deficit
+ *      rule takes for one more point below zero (`explainDeficitLoss`), with no
+ *      band. The town whose citizen is worth least is held first. A citizen
+ *      worth more than its loss still arrives.
+ *   2. **Food is not favoured.** While the room holds less than one more
+ *      citizen, every town on the balanced or the food sheet moves to the
+ *      production or the gold sheet, whichever scores higher at the seat's
+ *      prices (`nonFoodSheet`). A town that cannot feed itself on either keeps
+ *      its sheet.
+ *   3. **Growth resumes when there is room.** When the room holds one more
+ *      citizen, a held town may grow again, the most valuable citizen first. A
+ *      released town is due again, so the room falls as towns are released,
+ *      and the release stops when the room is used up. Its sheet is then the
+ *      focus arm's to choose (`focusCommand`).
+ *
+ * No town loses a citizen to this. Avoiding growth trims the food surplus
+ * toward nought and never below what the citizens eat (`capFoodSurplus`,
+ * `cities.ts`), and the simulation refuses a sheet that leaves a town short
+ * (`assignCitizens`). While there is no spare happiness, the focus arm leaves
+ * every town to this one. `driver.focusOrders` at nought turns both off.
+ */
+export function happinessHoldCommand(state: GameState, player: Player, sitting?: BotSitting): BotDecision | null {
+  if (aiFor(player).driver.focusOrders <= 0) return null;
+  const own = sitting !== undefined && sitting.playerId === player.id ? sitting : null;
+  const room = happinessRoom(state, player.id);
+  const free = (city: City): boolean =>
+    citizenFocusError(state, player.id, city) === null && !(own !== null && own.focused.has(city.id));
+  const order = (city: City, change: { focus?: CitizenFocus; avoidGrowth?: boolean }, summary: string,
+    candidates: BotCandidate[]): BotDecision => {
+    if (own !== null) own.focused.add(city.id);
+    return {
+      kind: 'focus',
+      command: { type: 'setCitizenFocus', playerId: player.id, cityId: city.id, ...change },
+      subject: townSubject(city),
+      summary,
+      candidates,
+      focus: { col: city.col, row: city.row },
+    };
+  };
+  if (hasSpareHappiness(room)) {
+    const held = citiesOf(state, player.id).filter((city) => city.avoidGrowth === true && free(city));
+    if (held.length === 0) return null;
+    const ctx = seatContext(state, player, sitting);
+    const priced = held.map((city) => ({ city, gain: citizenGain(state, city, ctx) }));
+    priced.sort((a, b) => b.gain - a.gain);
+    const best = priced[0]!;
+    return order(
+      best.city,
+      { avoidGrowth: false },
+      `${best.city.name} may grow again: after the citizens due this turn, the empire has ` +
+        `${round1(room.room)} happiness to spare.`,
+      [citizenCandidate(best, 'grow again', true)],
+    );
+  }
+  const ctx = seatContext(state, player, sitting);
+  if (room.room < 0) {
+    const loss = -explainDeficitLoss(ctx, 'happiness', room.room + room.citizen, room.room).total;
+    const priced = room.due
+      .filter((city) => city.avoidGrowth !== true && free(city))
+      .map((city) => ({ city, gain: citizenGain(state, city, ctx) }));
+    // Least valuable first. The sort is stable, so a tie keeps the order of
+    // `state.cities`.
+    priced.sort((a, b) => a.gain - b.gain);
+    const pick = priced.find((row) => row.gain < loss);
+    if (pick !== undefined) {
+      const sheet = leavesFood(cityFocus(pick.city)) ? nonFoodSheet(state, pick.city, ctx) : null;
+      return order(
+        pick.city,
+        sheet === null ? { avoidGrowth: true } : { focus: sheet.focus, avoidGrowth: true },
+        `${pick.city.name} stops growing: its next citizen is worth ${round1(pick.gain)} a turn, ` +
+          `less than the ${round1(loss)} a turn the next point of happiness below zero would cost.` +
+          (sheet === null ? '' : ` Its people move to the ${sheet.focus} sheet.`),
+        [citizenCandidate(pick, 'stop growing', true), ...(sheet === null ? [] : [sheet.candidate])],
+      );
+    }
+  }
+  for (const city of citiesOf(state, player.id)) {
+    if (!free(city)) continue;
+    if (own !== null) own.focused.add(city.id);
+    if (!leavesFood(cityFocus(city))) continue;
+    const sheet = nonFoodSheet(state, city, ctx);
+    if (sheet === null) continue;
+    return order(
+      city,
+      { focus: sheet.focus },
+      `${city.name} moves to the ${sheet.focus} sheet: the empire has no spare happiness, so its ` +
+        'towns do not favour food.',
+      [sheet.candidate],
+    );
+  }
+  return null;
+}
+
+/** True for the two sheets that do not favour food: the balanced sheet and the food sheet do. */
+function leavesFood(focus: CitizenFocus): boolean {
+  return focus === 'default' || focus === 'food';
+}
+
+/**
+ * What a town's next citizen brings, a turn: `explainCitizen` without its keep,
+ * so the happiness it demands can be weighed apart (`happinessHoldCommand`).
+ */
+function citizenGain(state: GameState, city: City, ctx: ValueContext): number {
+  const keep = citizenKeepTerm(ctx, city.population);
+  return explainCitizen(state, city, ctx).total - (keep?.value ?? 0);
+}
+
+/** One row of the hold's table: a town's next citizen and what it brings. */
+function citizenCandidate(row: { city: City; gain: number }, label: string, chosen: boolean): BotCandidate {
+  return {
+    label: `${row.city.name}: ${label}`,
+    score: row.gain,
+    chosen,
+    terms: [{ label: `what the next citizen of ${row.city.name} brings a turn, before its keep`, value: row.gain }],
+  };
+}
+
+/**
+ * **The better of the two sheets that do not favour food**, for a town of a
+ * seat with no spare happiness (`happinessHoldCommand`), or `null` when the
+ * town cannot feed itself on either.
+ *
+ * Each sheet is priced against the balanced one as the focus table prices it
+ * (`sheetTable`): the yields the people would make on the other hexes, and the
+ * hammer premium the change gains or gives up. The growth term is left out,
+ * because the reason to leave food is the meter and not the sheet. So is the
+ * gate that asks whether anything waits on hammers. A tie goes to production.
+ */
+function nonFoodSheet(
+  state: GameState,
+  city: City,
+  ctx: ValueContext,
+): { focus: CitizenLean; candidate: BotCandidate } | null {
+  const forecast = focusForecasts(state, city);
+  const plain = forecast('default');
+  let best: { focus: CitizenLean; candidate: BotCandidate } | null = null;
+  for (const focus of ['production', 'gold'] as const) {
+    const placement = forecast(focus);
+    if (placement.rejectedForFood || placement.food() < foodUpkeep(city)) continue;
+    const delta: YieldBag = {};
+    for (const voice of VOICES) delta[voice] = (placement.bag[voice] ?? 0) - (plain.bag[voice] ?? 0);
+    const terms: ValueTerm[] = [nest('what the people would make on the other hexes', explainYields(delta, ctx))];
+    const production = delta.production ?? 0;
+    const hammers = production > 0 ? hammerTerm(production, ctx) : lostHammerTerm(production, ctx);
+    if (hammers !== null) terms.push(hammers);
+    const score = foldTerms(terms);
+    if (best === null || score > best.candidate.score) {
+      best = { focus, candidate: { label: SHEET_LABELS[focus], score, chosen: true, terms } };
+    }
+  }
+  return best;
+}
+
+/**
  * **The bot points a town's citizens** — its first `setCitizenFocus`, and the
  * arm the chain-derivative hammer price exists for (batch 6 of
  * `docs/bot-priorities.md`).
@@ -2690,6 +2867,9 @@ function focusCommand(
   // `driver.focusOrders` at nought, and every town keeps the balanced ordering.
   const driver = aiFor(player).driver;
   if (driver.focusOrders <= 0) return null;
+  // **No spare happiness: the towns are the hold's** (the ruling of
+  // 2026-11-25). See `happinessHoldCommand`, which is asked before this arm.
+  if (!hasSpareHappiness(happinessRoom(state, player.id))) return null;
   // **A change only by a clear margin** (bot batch BP11): `driver.focusOrders`
   // 2. See `marginFocusCommand`.
   if (driver.focusOrders >= 2) return marginFocusCommand(state, player, driver.focusMargin, sitting);
@@ -2701,6 +2881,8 @@ function focusCommand(
     // and a seat that has ended its turn may not point anybody.
     if (citizenFocusError(state, player.id, city) !== null) continue;
     if (own !== null && own.focused.has(city.id)) continue;
+    // A town held back from growth is let go by the hold first.
+    if (city.avoidGrowth === true) continue;
     // **One choice a build** (bot batch BP10; the user, 2026-11-15: *"the bot
     // should simply just complete what it's working on without swapping focus
     // in cities"*). The focus is chosen when the town starts a build and kept
@@ -2794,6 +2976,7 @@ function marginFocusCommand(
     if (city.ownerId !== player.id) continue;
     if (citizenFocusError(state, player.id, city) !== null) continue;
     if (own !== null && own.focused.has(city.id)) continue;
+    if (city.avoidGrowth === true) continue;
     const table = focusTableFor(state, city, ctx);
     const now = cityFocus(city);
     let to: CitizenFocus | null = null;

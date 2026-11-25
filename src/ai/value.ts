@@ -11315,9 +11315,16 @@ function explainLevyCitizen(city: City, hammers: number, ctx: ValueContext): App
   // `citizen.ts` imports this module and cannot be imported back.
   const demand = happinessDemand(city.population) - happinessDemand(after);
   if (demand > 0) {
+    // **Read inside the band** (the ruling of 2026-11-25, "After the three-state
+    // bot comparison"). Below zero the happiness price has no ceiling, so it
+    // can be many times the table's figure, and at that price a town would
+    // spend its citizens on levies to make happiness. The ruling's fix is to
+    // hold growth back, not to lose citizens, so the relief stays where the
+    // band put it before.
+    const price = Math.min(meterWeight(ctx, 'happiness'), ctx.ai.weights.happiness * ctx.ai.priorities.priceBandHigh);
     terms.push({
-      label: `less the contentment it stops demanding: ${round(demand)} × ${meterWords(ctx, 'happiness')}, ${regrow}`,
-      value: demand * meterWeight(ctx, 'happiness') * share,
+      label: `less the contentment it stops demanding: ${round(demand)} × ${round(price)} the happiness price, at most the band's ceiling, ${regrow}`,
+      value: demand * price * share,
       op: 'sub',
     });
   }

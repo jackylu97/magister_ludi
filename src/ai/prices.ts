@@ -1019,13 +1019,8 @@ export function explainDeficitLoss(
 ): Appraisal {
   const percent = deficitShare(meter, before, after);
   if (percent <= 0) return appraise([]);
-  const effects = meterEffects(ctx.state, ctx.playerId);
-  const rates = ratesOf(ctx);
   const terms: ValueTerm[] = [];
-  for (const id of DEFICIT_YIELDS[meter]) {
-    const rate = Math.max(0, RATE_OF[id](rates) ?? 0);
-    if (rate <= 0) continue;
-    const base = (rate * 100) / Math.max(1, 100 + yieldPercent(effects, id));
+  for (const { id, base } of deficitBases(ctx.state, ctx.playerId, meter, ratesOf(ctx))) {
     const lost = (base * percent) / 100;
     const weight = voiceWeight(ctx, id);
     terms.push({
@@ -1039,14 +1034,66 @@ export function explainDeficitLoss(
 }
 
 /**
+ * Each yield the deficit rule lowers, with what the empire's towns make of it
+ * before the meters' own percentages (`explainDeficitLoss` says why the rate
+ * is divided). Yields the empire does not make are left out.
+ */
+function deficitBases(
+  state: GameState,
+  playerId: number,
+  meter: PricedMeter,
+  rates: EmpireRates,
+): { id: ModifiedYield; base: number }[] {
+  const effects = meterEffects(state, playerId);
+  const bases: { id: ModifiedYield; base: number }[] = [];
+  for (const id of DEFICIT_YIELDS[meter]) {
+    const rate = Math.max(0, RATE_OF[id](rates) ?? 0);
+    if (rate <= 0) continue;
+    bases.push({ id, base: (rate * 100) / Math.max(1, 100 + yieldPercent(effects, id)) });
+  }
+  return bases;
+}
+
+/**
+ * **`explainDeficitLoss` for an arm that holds no context**, as one positive
+ * number a turn: the yields lost at the weight table's own figures
+ * (`yieldWeight`) instead of the seat's live prices. The deal arm prices a
+ * luxury this way (`tradeResourcePrices`, `tradeValue.ts`), for itself and for
+ * the seat it bargains with, and it holds a context for neither.
+ */
+export function deficitLossAtTable(
+  state: GameState,
+  playerId: number,
+  ai: AiConfig,
+  age: TechAge,
+  meter: PricedMeter,
+  before: number,
+  after: number,
+): number {
+  const percent = deficitShare(meter, before, after);
+  if (percent <= 0) return 0;
+  let lost = 0;
+  for (const { id, base } of deficitBases(state, playerId, meter, readEmpireRates(state, playerId))) {
+    lost += ((base * percent) / 100) * yieldWeight(ai, id, age);
+  }
+  return lost;
+}
+
+/**
  * **What the next point of a meter would cost this empire every turn** under
  * the deficit rule, as a positive number: nought while the meter stands at one
  * or more. The floor of the meter's price below zero (`meterPrice`,
  * `wants.ts`), so a point of authority or happiness is never priced under what
  * the rule takes for it.
+ *
+ * `at` is the meter the point is taken from, the meter as it stands when it
+ * is left out. The happiness price passes the meter less the citizens due
+ * this turn (`happinessRoom`, `citizen.ts`), so a point is priced at the loss
+ * when this turn's growth leaves no spare happiness.
  */
-export function deficitPointLoss(ctx: ValueContext, meter: PricedMeter): number {
-  const value = meter === 'authority' ? authorityOf(ctx.state, ctx.playerId) : happinessOf(ctx.state, ctx.playerId);
+export function deficitPointLoss(ctx: ValueContext, meter: PricedMeter, at?: number): number {
+  const value =
+    at ?? (meter === 'authority' ? authorityOf(ctx.state, ctx.playerId) : happinessOf(ctx.state, ctx.playerId));
   return Math.max(0, -explainDeficitLoss(ctx, meter, value, value - 1).total);
 }
 

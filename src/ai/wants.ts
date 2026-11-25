@@ -97,6 +97,7 @@ import { type Appraisal, type ValueTerm, appraise, foldTerms, nest } from './dec
 // The soldier forecast (batch BP1): how many soldiers the seat's gold can pay
 // for, read the way the disband arm reads it. A leaf with no edge back here.
 import { type ArmySupport, soldiersCarried } from './armySupport';
+import { happinessRoom } from './citizen';
 import {
   type ExpansionChain,
   chainCompression,
@@ -2353,10 +2354,14 @@ interface MeterPrices {
  * user's ruling of 2026-11-25, `docs/flags.md`, "Deficits of happiness and
  * authority: one slope each"). Each point of a meter below zero costs a share
  * of the empire's yields every turn (`deficitPointLoss`, `prices.ts`), so that
- * loss is a third reading inside the same `max`. It stays inside the band,
- * because the band is what keeps a price a dial and not a jump. The founding
- * itself is charged the loss in full by the expansion chain
- * (`explainDeficitLoss`), so the town does not depend on this price.
+ * loss is a third reading inside the same `max`. For authority it stays inside
+ * the band. The founding itself is charged the loss in full by the expansion
+ * chain (`explainDeficitLoss`), so the town does not depend on this price.
+ *
+ * **For happiness the loss has no ceiling, and it is read after this turn's
+ * growth** (the ruling of 2026-11-25, "After the three-state bot comparison").
+ * A temple, a luxury or a card is worth the loss it saves, and that loss can
+ * be many times the table's figure in a large empire. See `meterPrice`.
  */
 export function meterPrices(chain: ExpansionChain | null, ctx: ValueContext): MeterPrices {
   const authority = meterPrice('authority', chain, ctx);
@@ -2377,14 +2382,27 @@ function meterPrice(
   const low = prior * ctx.ai.priorities.priceBandLow;
   const high = prior * ctx.ai.priorities.priceBandHigh;
   const short = chain === null ? 0 : chain.short[meter];
-  const deficit = deficitPointLoss(ctx, meter);
+  // **Happiness is read after this turn's growth, and is not capped** (the
+  // user's ruling of 2026-11-25, "After the three-state bot comparison": the
+  // towns of a seat with no spare happiness stop favouring food, and the seat
+  // values happiness against the real loss). The point is taken from the
+  // meter less the citizens due this turn (`happinessRoom`), so a seat whose
+  // growth is about to use up its spare happiness prices the next point as a
+  // point below zero. And the band's ceiling does not apply to that reading:
+  // late in the game a point below zero takes more from a large empire than
+  // three times the table's figure, and a temple capped at the band would be
+  // worth less than the loss it saves. Authority keeps the ceiling.
+  const room = meter === 'happiness' ? happinessRoom(ctx.state, ctx.playerId) : null;
+  const deficit = deficitPointLoss(ctx, meter, room === null ? undefined : room.room);
   const marginal = short <= 0 ? 0 : chain!.payoff / short;
   if (deficit > prior && deficit >= marginal) {
+    const capped = meter === 'authority' && deficit > high;
+    const after = room !== null && room.due.length > 0 ? ' after the citizens due this turn' : '';
     return {
-      price: Math.min(high, Math.max(low, deficit)),
+      price: capped ? high : Math.max(low, deficit),
       note:
-        `the next point of ${meter} below zero would cost ${round(deficit)} a turn in lost yields` +
-        (deficit > high ? ', capped by the band' : ''),
+        `the next point of ${meter} below zero${after} would cost ${round(deficit)} a turn in lost yields` +
+        (capped ? ', capped by the band' : ''),
     };
   }
   if (short <= 0) {

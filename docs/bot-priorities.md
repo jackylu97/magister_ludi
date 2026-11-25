@@ -309,9 +309,27 @@ until the tuner's first run):
     both meters would take (`foundingHoldBack`, `chain.ts`). Otherwise it
     waits in a town of its own. The game has no order to join a town.
   - Below zero, the price of a point of either meter is at least what the
-    rule takes for it, inside the band (`meterPrice`, `wants.ts`). So a
-    building that adds authority, and a citizen's demand for happiness, are
-    priced at the loss.
+    rule takes for it (`meterPrice`, `wants.ts`). So a building that adds
+    authority, and a citizen's demand for happiness, are priced at the loss.
+    Authority stays inside the band. Happiness has no ceiling, and its point
+    is read after the citizens due this turn (`happinessRoom`, `citizen.ts`).
+- **No spare happiness** (the ruling of 2026-11-25, `docs/flags.md`, "After the
+  three-state bot comparison"). No new knob. The room is the meter less what
+  the citizens due at the end of this turn demand (`happinessRoom`). While the
+  room holds less than one more citizen, `happinessHoldCommand` (`bot.ts`)
+  points the towns, through `setCitizenFocus`, and the focus arm waits:
+  - a town due to grow, while the room is below nought, avoids growth when its
+    next citizen brings less than the loss of one more point below zero, the
+    least valuable citizen first;
+  - every town on the balanced or the food sheet moves to the production or
+    the gold sheet, whichever scores higher (`nonFoodSheet`);
+  - when the room holds one more citizen, held towns may grow again, the most
+    valuable citizen first, until the room is used up.
+  - No town starves: avoiding growth never trims food below what the citizens
+    eat, and the simulation refuses a sheet that leaves a town short.
+  - A luxury in a deal is also priced at the loss its points below zero cause
+    over the deal (`deficitLossAtTable`, `tradeResourcePrices`), on top of the
+    comfort reading every point keeps (`war.happinessGoldValue`).
 - **Retired** (the `weights.die` precedent — a live arena box that moved
   nothing): `military.huntRadius`, `score.nominalTiles`.
 
