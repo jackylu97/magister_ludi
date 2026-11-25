@@ -96,7 +96,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Keepers of Wonders** | common | implemented | Each wonder you hold gives +2 happiness, and +1 food, production, science, culture and faith in its town. | Civic |
 | **The Ceremonial Guard** | common | implemented | Completing a wonder grants a melee unit and a ranged unit in its town. They cost no upkeep. | Military |
 | **The Unveiling** | uncommon | implemented | Completing a wonder deals you a free Order hand. | Civic |
-| **The Working Court** | rare | implemented | Towns with a Monument gain production equal to 30% of their culture. | Economic |
+| **The Working Court** | rare | implemented | Towns with a Monument gain production equal to 20% of their culture. | Economic |
 | **The Encyclopedia** | uncommon | implemented | Starts at +1 science and +1 culture for your empire. Gains +1 of each every time you gain an Order, complete a wonder or gain a great person. | Civic |
 | **Civic Granaries** | common | implemented | Culture buildings give +1 food and +2 production each. | Economic |
 | **Commission: The Eighth Wonder** | uncommon | implemented | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. | Civic |

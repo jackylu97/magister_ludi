@@ -749,7 +749,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Second Reading | 0 | ◆ | S | The first reroll of each hand is free. |
 | Commission: The Eighth Wonder | 1 | ◆ | S | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. |
 | The Laureate | 1 | ◆ | P | Towns working a great-person work gain +5 culture and +3 science. |
-| The Working Court | 1 | ○ | P | Towns with a Monument gain production equal to 30% of their culture. |
+| The Working Court | 1 | ○ | P | Towns with a Monument gain production equal to 20% of their culture. |
 | The Nomarchs | 1 | ◆ | P | +2 authority. Your capital gains +1 culture for each point of authority you have to spare. |
 | The Workshop at Olympia | 1 | ● | S | +3 renown a turn for each wonder you hold. |
 | The Overseers of Works | 1 | ◆ | S | Each time you gain a great person, your capital gains 100 production for each age you have reached. |

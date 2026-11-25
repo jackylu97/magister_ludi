@@ -1200,7 +1200,7 @@
       "type": "economic",
       "line": "none",
       "flavor": "Applause is pleasant; the scaffolding it pays for is better.",
-      "text": "Towns with a Monument gain production equal to 30% of their culture.",
+      "text": "Towns with a Monument gain production equal to 20% of their culture.",
       "effects": [
         {
           "kind": "pays",
@@ -1208,7 +1208,7 @@
           "basis": "share",
           "from": "culture",
           "to": "production",
-          "percent": 30,
+          "percent": 20,
           "scope": { "test": "hasBuilding", "building": "monument" }
         }
       ]
