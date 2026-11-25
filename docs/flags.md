@@ -3800,3 +3800,12 @@ The user, 2026-11-25, on Qin Shi Huang: "qin shi huang seems very strong in ever
 The user, 2026-11-25, on synergy: "i'd like to do a synergy pass. I'd like to modify the set of orders to have more synergy with each other. Could you go through each combination of decks and look at the synergies across both decks. Suggest some areas where we can have interactions between the two decks, and also provide some suggestions of themes that could unify the abilities where there are synergies missing."
 
 - Open: a review of all 15 deck pairs. Output in `docs/plans/synergy-pass-2026-11-25-{a,b,c}.md`. Nothing is built until the user rules on it.
+
+### The Twelve Tables (ruled 2026-11-25)
+
+Bot games (41 six-seat games, scratch results only) showed that The Twelve Tables, not Qin Shi Huang's abilities, drives the lead: seats with it seated at turn 60 reached 5.2 times the median production at turn 75, and holders won 16 of 18 games decided by turn 100. The proposed changes to Qin Shi Huang are dropped.
+
+Options offered: 1. production only; 2. count seated Orders only; 3. move it to Tier II. The user, 2026-11-25: "let's do #2."
+
+- Today: "Your capital gains +2 production and +2 culture for each Order you hold, seated or not."
+- Ruled: the capital gains +2 production and +2 culture for each Order in a chair.

@@ -165,7 +165,7 @@
           "where": "capital",
           "basis": "count",
           "to": "production",
-          "count": "ordersHeld",
+          "count": "slottedOrders",
           "amount": 2
         },
         {
@@ -173,13 +173,13 @@
           "where": "capital",
           "basis": "count",
           "to": "culture",
-          "count": "ordersHeld",
+          "count": "slottedOrders",
           "amount": 2
         }
       ],
       "rarity": "rare",
       "type": "civic",
-      "text": "Your capital gains +2 production and +2 culture for each Order you hold, seated or not.",
+      "text": "Your capital gains +2 production and +2 culture for each card you have seated.",
       "flavor": "A baker dusted the flour from her hands before tracing a line on the bronze."
     },
     "magisterialMasterMasons": {

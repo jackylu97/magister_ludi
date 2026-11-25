@@ -804,7 +804,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Lawgiver | 2 | ○ | S | On draft: gain a Doctrine offer. |
 | The Spirit Way | 2 | ◆ | S | Your wonders count as great-person works. |
 | The Friends of Khufu | 1 | ◆ | S | A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns. |
-| The Twelve Tables | 0 | ○ | E | Your capital gains +2 production and +2 culture for each Order you hold, seated or not. |
+| The Twelve Tables | 0 | ○ | E | Your capital gains +2 production and +2 culture for each card you have seated. |
 
 ### Cross-type
 

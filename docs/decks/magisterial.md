@@ -65,7 +65,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Second Reading** | uncommon | implemented | The first reroll of each hand is free. | Wildcard |
 | **The Heralds** | common | implemented | Founding a town grants 30 culture. | Civic |
 | **The Quarry Gangs** | common | implemented | Quarries give +1 production and +1 culture. | Economic |
-| **The Twelve Tables** | rare | implemented | Your capital gains +2 production and +2 culture for each Order you hold, seated or not. | Civic |
+| **The Twelve Tables** | rare | implemented | Your capital gains +2 production and +2 culture for each card you have seated. | Civic |
 
 **The Second Reading** is also dealt in Tier I (batch DS9, your comment of 2026-11-10). Its row carries Tier 0 and a last tier (`lastBand`), and it is counted once, in Tier 0.
 
