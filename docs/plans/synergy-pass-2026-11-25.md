@@ -12,7 +12,7 @@ Nothing here is ruled or built. The three parts are:
 - Part F, charters and commissions: `synergy-pass-2026-11-25-f.md`
 - Part G, rerolls: `synergy-pass-2026-11-25-g.md`
 
-Parts D to G were written after the user's comments on parts A to C and have no comments yet.
+Parts D to G were written after the user's comments on parts A to C. The user then left 63 more comment threads on parts D to G. They are recorded as rows S48 to S110 in "Second round, parts D to G" below.
 
 ## The user's comments
 
@@ -179,6 +179,269 @@ Part C:
 - **The Curators of Works** (Scientific, Tier 0: public works give +1 science and +1 happiness). Part C notes that it could give +1 authority in place of the happiness. It is not sized.
 - **Illuminated Treatises, the lower setting.** Part C offers a twentieth of the cost if a tenth is too much at Tier 0. The user accepted a tenth (S47).
 - **Rites in the large town (3.3 D) and gods and beliefs as things held (4.3 D).** Part C proposes no change for either.
+
+### Second round, parts D to G
+
+The user left 63 more comment threads on the review page on 2026-11-25, between 19:18 and 19:41. All 63 are on parts D, E, F and G. No new thread is on parts A, B or C. The page now has 110 threads: the 47 of rows S1 to S47 and these 63.
+
+No thread of rows S1 to S47 has a later comment. The newest comment on any of them is from 19:01 (S47).
+
+The table has one row for each new thread, in the order of parts D, E, F and G. The user's words are copied exactly, with their spelling. "Second comment" marks a second comment in the same thread. The readings are the same as in the first round.
+
+Counts: 63 threads, 63 rows. Accepted 42. Accepted with a change 12. Keep and add 0. Rejected 5. Open 4.
+
+| Part | Threads | Accepted | Accepted with a change | Rejected | Open |
+|---|---|---|---|---|---|
+| D, happiness | 17 | 11 | 4 | 2 | 0 |
+| E, purchases and citizens spent | 15 | 10 | 1 | 1 | 3 |
+| F, charters and commissions | 21 | 16 | 4 | 0 | 1 |
+| G, rerolls | 10 | 5 | 3 | 2 | 0 |
+| Total | 63 | 42 | 12 | 5 | 4 |
+
+#### The table, second round
+
+| Id | Part and section | Card (deck, tier) | Today | Proposed | The user's words | Reading |
+|---|---|---|---|---|---|---|
+| S48 | D, 2.1 Cards that take happiness away, row 1 (the thread is on the whole row) | Total War (Dominion, Tier III, rare, Military) | "While you are at war: your military units gain +4 strength and +1 movement, and every city demands +2 more happiness." | "While you are at war and your happiness is not below zero: your military units gain +6 strength and +1 movement." | "sure, let's say +3 strength, +6 is too much without the malice" | Accepted with a change: +3 strength, not +6. The drawback goes and the condition comes in. +3 is less than today's +4 (see "Open points and conflicts, second round", 4). |
+| S49 | D, 2.1, row 2 | The Gift of the River (Expansionist Doctrine, Tier I) | "Worked tiles beside a river gain +1 food and +1 production. Towns away from fresh water cost 3 more happiness." | The same, with "cost 1 more happiness". | "great" | Accepted. |
+| S50 | D, 2.1, row 3 | The Contented City (Expansionist Doctrine, Tier III) | "Your citizens ask 20% less happiness. Your gold income is halved." | "Your citizens ask 25% less happiness. Your towns make 25% less gold." | "great" | Accepted. |
+| S51 | D, 2.2 Cards that give too little when they are dealt, row 1 | The Market Writ (Commerce, Tier I, uncommon, Civic) | "+1 authority and +1 happiness for every two Markets in your empire." | "+1 happiness for each Market, and +1 authority for every two Markets." | "let's simplify the text. +2 happiness and +1 authority for every two markets" | Accepted with a change: "+2 happiness and +1 authority for every two Markets in your empire." |
+| S52 | D, 2.2, row 2 | The Deaconries (Devotion, Tier II, common, Civic) | "Devout towns gain +1 happiness for every four citizens." | "Devout towns gain +1 happiness for every three citizens." | "sure" | Accepted. |
+| S53 | D, 2.2, row 3 | Commission: The State Church (Devotion, Tier II, uncommon, Wildcard) | "Goal: hold six towns, all devout. Reward: +1 happiness for every two devout towns." | "Goal: hold six towns, all devout. Reward: +1 happiness for every devout town." | "great" | Accepted. It answers part D's question 3 and open point 15 of `card-changes-for-astra-2026-11-24.md`. |
+| S54 | D, 2.2, row 4 | The Two Swords (Devotion, Tier III, common, Civic) | "+1 happiness for every two points of spare authority." | "+1 happiness for each point of spare authority." | "sure" | Accepted. |
+| S55 | D, 2.2, row 5 | The Reading Rooms (Scientific, Tier I, common, Civic) | "Towns with a Library gain +1 happiness for every five citizens." | "Towns with a Library gain +1 happiness for every four citizens." | "sure" | Accepted. It replaces a number that is SETTLED in `card-changes-for-astra-2026-11-24.md`. |
+| S56 | D, 3, The fix with the fewest cards, row 1 | Stockpiles (Dominion, Tier II, common, Economic) | "Cities gain +8 food per defensive building." | "Cities gain +4 food and +1 happiness per defensive building." | "great" | Accepted. |
+| S57 | D, 3, The fix with the fewest cards, row 2 | Commission: The First Province (Dominion, Tier I, uncommon, Wildcard) | "Goal: capture a town. Reward: towns you captured gain +5 food and +5 gold." | "Goal: capture a town. Reward: towns you captured gain +5 gold and +2 happiness." | "great"<br>Second comment: "let's make it +6 gold and +3 happiness" | Accepted with a change: the reward is +6 gold and +3 happiness in each captured town. The food goes. |
+| S58 | D, 3, The fix with the fewest cards, row 3 | The Road Towns (Expansionist, Tier I, common, Economic) | "Towns joined to your capital by road gain +4 production." | "Towns joined to your capital by road gain +4 production and +1 happiness." | "great" | Accepted. |
+| S59 | D, 4. Cards that read spare happiness, row 1, the cell "Changed card. Existing shape." | Total War (Dominion, Tier III, rare, Military) | As S48. | As S48. | "see above" | Accepted with a change. The same card as S48: +3 strength. I read "above" as the thread of S48. |
+| S60 | D, 4, row 2, the cell "Changed card. New count." | Private Patronage (Commerce, Tier II, uncommon, Economic) | "Towns gain +25% gold." | "Towns gain +5% gold for each point of spare happiness." | "way too strong. let's keep the original" | Rejected. The card keeps today's text. The anchor words are also in row 3 of the same table. The anchor's row number tells the two threads apart. |
+| S61 | D, 4, row 3, the cell "Changed card. New count." | The Festival Calendar (shared by Devotion and Magisterial, Tier II, uncommon) | "Cities keeping a rite gain +30% food and +30% culture." | "Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness." | "sure" | Accepted. |
+| S62 | D, 4, row 4 | The Kermis (new card, Expansionist, Tier II, common, Economic) | New | "Each town gains +1 food and +1 production for each point of spare happiness." | "sure" | Accepted. |
+| S63 | D, 4, row 5 | The Breadbasket (Expansionist, Tier II, uncommon, Economic) | "A town told to stop growing adds its food surplus to its production." | "A town that is told to stop growing, or that cannot grow because your happiness is too low, adds its food surplus to its production." | "keep it the same, i dont like this change" | Rejected. The card keeps today's text. |
+| S64 | D, 4, row 6 | The Garden of Epicurus (Scientific, Tier III, rare) | "The bonus from spare happiness has no upper limit." | No change. | "reat" | Accepted. I read "reat" as "great". Nothing changes. |
+| S65 | E, The six changes I would make first, row 1 (the thread is on the Card cell) | The Oblates (new card, Devotion, Tier I, uncommon, Civic) | New. Devotion has no card that lets a town spend a citizen. | "Your holy city may spend a citizen for faith equal to ten times its citizens." | "sure" | Accepted. The same card as S75. |
+| S66 | E, The six changes I would make first, row 2 | The Wandering Scholars (new card, Scientific, Tier II, uncommon, Civic) | New. Scientific has no card that lets a town spend a citizen. | "Towns of twelve or more citizens may spend a citizen for science equal to ten times their citizens." | "lets give a more creative ability - science builds will tend to have lots of population, should provide utility and maybe science" | Open. The Proposed text is rejected as written. The user wants a more creative ability that gives utility and perhaps science. No text exists. The same card as S76. |
+| S67 | E, The six changes I would make first, row 3 | The Workers' Town (new card, Magisterial, Tier II, uncommon, Civic) | New. Magisterial has no card that rewards a citizen spent. | "Needs a levy. Each time a town spends a citizen, gain culture equal to five times its citizens." | "great" | Accepted. The same card as S77. |
+| S68 | E, The six changes I would make first, row 4 | The Soldiers' Households (new card, Dominion, Tier I, uncommon, Civic) | New. Dominion has no reward for a citizen spent. | "Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns." | "sure" | Accepted. The same card as S78. |
+| S69 | E, The six changes I would make first, row 5 | The Victor's Works (new card, Dominion, Tier II, uncommon, Economic) | New. Dominion has no card of its own that spends gold. | "In towns you captured, your gold buys 100% more." | "great" | Accepted. The same card as S72. |
+| S70 | E, The six changes I would make first, row 6 | One wording rule for five cards: The Spear Makers (Dominion, Tier 0: +40% production toward military units), The Land Hunger (Expansionist, Tier I: towns build settlers 50% faster), The City Architects (Scientific, Tier II: +30% production towards buildings and wonders of your current age), The Cornerstone (Magisterial, Tier 0: towns build wonders and culture buildings 25% faster), The Old Patterns (generic, Tier III: towns build buildings of earlier ages 40% faster) | Each says "+X% production toward" a kind of thing, or "build it X% faster". | Each says the thing "costs X% less to build and to buy". | "veto, i thought we've been over this" | Rejected. The same rule as S71, where the user allows a part of it. |
+| S71 | E, A2. Proposals, the heading "One wording rule, five existing cards" | The same five cards as S70. | As S70. | As S70. The five proposed texts are: "Military units cost 30% less to build and to buy." "Settlers cost a third less to build and to buy." "Buildings and wonders of your current age cost 25% less to build and to buy." "Wonders and culture buildings cost 20% less to build and to buy." "Buildings of earlier ages cost 30% less to build and to buy." | "Veto, this regresses an earlier ruling, i dont want discounts to stack. i'm down for the purchase effect to be added to these though, but make sure to keep the +X% modifier instead of a discount" | Accepted with a change: the "costs X% less" texts are rejected. Each card keeps its "+X%" text for building. A purchase effect may be added to each card, written as a "+X%" bonus and not as a lower price. The user gave no text and no number for the purchase effect (see "Open points and conflicts, second round", 1). It answers part E's question 1. |
+| S72 | E, A2. Proposals, Dominion, the Text row | The Victor's Works (new card, Dominion, Tier II, uncommon, Economic) | New | "In towns you captured, your gold buys 100% more." | "great" | Accepted. The same card as S69. |
+| S73 | E, A2. Proposals, Expansionist, the Text row | The Centuriation (new card, Expansionist, Tier I, uncommon, Economic) | New | "Hexes cost half as much gold." | "sure" | Accepted. The text is in the "costs less" form that the user ruled out for purchases (see "Open points and conflicts, second round", 2). |
+| S74 | E, A2. Proposals, Scientific, the Text row | The City Benefactors (new card, Scientific, Tier II, uncommon, Economic) | New | "In towns of ten or more citizens, your gold buys 50% more when buying buildings." | "great" | Accepted. |
+| S75 | E, B2. Proposals, Devotion, the Text row | The Oblates (new card, Devotion, Tier I, uncommon, Civic) | New | "Your holy city may spend a citizen for faith equal to ten times its citizens." | "sure" | Accepted. The same card as S65. |
+| S76 | E, B2. Proposals, Scientific, the Text row | The Wandering Scholars (new card, Scientific, Tier II, uncommon, Civic) | New | "Towns of twelve or more citizens may spend a citizen for science equal to ten times their citizens." | "see above" | Open. The same card as S66. I read "above" as the thread of S66. |
+| S77 | E, B2. Proposals, Magisterial, the Text row | The Workers' Town (new card, Magisterial, Tier II, uncommon, Civic) | New | "Needs a levy. Each time a town spends a citizen, gain culture equal to five times its citizens." | "cool" | Accepted. The same card as S67. |
+| S78 | E, B2. Proposals, Dominion, the Text row | The Soldiers' Households (new card, Dominion, Tier I, uncommon, Civic) | New | "Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns." | "Cool" | Accepted. The same card as S68. |
+| S79 | E, B2. Proposals, Commerce, the Text row | The Free Companies (new card, Commerce, Tier II, uncommon, Economic) | New | "Your capital may spend a citizen for gold equal to twenty times its citizens." | "This is boring too, lets make this more interesting than just giving gold" | Open. The Proposed text is rejected as written. The user wants a more interesting effect than gold. No text exists. It answers part E's question 3 in part. |
+| S80 | F, 3. Conversions, Dominion, row 1 (the thread is on the Shape cell) | The Citadel Works (Dominion, Tier II, common, Civic) | A seated card. "Citadels gain +8 science and +8 general renown." | A commission, Tier II, common. "Goal: hold two citadels. Reward: citadels gain +6 science and +6 general renown." | "Sure" | Accepted. I read the yes on the Shape cell as a yes to the row. It changes a card that S15 keeps "as is for now" (see "Open points and conflicts, second round", 5). |
+| S81 | F, 3. Conversions, Dominion, row 2 (Shape cell) | The Victory Mint (Dominion, Tier III, uncommon, Economic) | A seated card. "Capturing a city grants gold equal to sixty times its population." | A commission, Tier III, common. "Goal: hold three captured towns. Reward: capturing a city grants gold equal to forty times its population." | "great" | Accepted. I read the yes on the Shape cell as a yes to the row. |
+| S82 | F, 3. Conversions, Dominion, row 3 (Shape cell) | The Proconsuls (Dominion, Tier IV, uncommon, Economic) | A seated card. "Captured towns gain +25% production and +25% gold." | A commission, Tier IV, uncommon. "Goal: hold five captured towns. Reward: captured towns gain +20% production and +20% gold." | "great" | Accepted. I read the yes on the Shape cell as a yes to the row. |
+| S83 | F, 3. Conversions, Scientific, row 1 (Shape cell) | The Model Army (Scientific, Tier III, uncommon, Military) | A seated card. "Research upgrades your units even when you lack the strategic resource the new unit needs, and an upgrade heals the unit." | A charter, The Armourers' Charter. "Opens Pattern-Making: research upgrades your units even when you lack the strategic resource the new unit needs." The heal goes. | "i think with strategic trading in the game, this is not very strong. I think needs a rework" | Open. The user wants a rework, because empires can now trade strategic resources. No text exists. The user did not say if the card becomes a charter. |
+| S84 | F, 3. Conversions, Scientific, row 2 (Shape cell) | The Breaching Batteries (Scientific, Tier IV, uncommon, Military) | A seated card. "Each hit your siege units land on a city removes 5% of its Magnum Opus progress." | A charter, The Sappers' Charter, Tier IV, uncommon. "Opens Sapping: each hit your siege units land on a city removes 5% of its Magnum Opus progress." | "sure" | Accepted. I read the yes on the Shape cell as a yes to the row. It needs one charter technology of age 4 on the user's tree chart. |
+| S85 | F, 3. Conversions, Scientific, row 3 | The Sum of Knowledge (Scientific, Tier IV, uncommon, Economic) | A seated card. "The town raising your Magnum Opus gains +2 production for each technology you know." | A commission. "Goal: know every technology of the third age. Reward: the town raising your Magnum Opus gains +2 production for each technology you know." | "too easy to accomplish, lets say 'know all technologies prior to alchemy'" | Accepted with a change: the goal is "know all technologies prior to Alchemy". Alchemy is the technology that opens the Magnum Opus. The exact set of technologies is not defined (see "Open points and conflicts, second round", 10). |
+| S86 | F, 3. Conversions, Expansionist, row 1 | The Freedom of the City (Expansionist, Tier III, common, Economic) | A seated card. "The first time a town reaches 15 citizens, it gains production equal to forty times its population." | A commission. "Goal: hold three towns of 15 or more citizens. Reward: each of your towns of 15 or more citizens gains production equal to forty times its population." | "cool" | Accepted. |
+| S87 | F, 3. Conversions, Expansionist, row 2 | The Engineers' Yards (Expansionist, Tier III, common, Economic) | A seated card. "Improvements beside a manufactory gain +4 production." | A commission. "Goal: hold two manufactories. Reward: improvements beside a manufactory gain +3 production." | "cool" | Accepted. It conflicts with S27 (see "Open points and conflicts, second round", 3). |
+| S88 | F, 3. Conversions, Expansionist, row 3 | The Measure of the Land (Expansionist, Tier IV, uncommon, Civic) | A seated card. "Every town gains +1 science for every 25 hexes your empire owns, at most +10." | A commission. "Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns, at most +10." | "cool"<br>Second comment: "lets do no cap, it comes late anyways" | Accepted with a change: the reward has no limit. "Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns." |
+| S89 | F, 3. Conversions, Commerce, row 1 | The Customs Houses (Commerce, Tier II, uncommon, Civic) | A seated card. "Customs houses gain +8 science and +8 culture." | A commission. "Goal: hold two customs houses. Reward: customs houses gain +6 science and +6 culture." | "great" | Accepted. |
+| S90 | F, 3. Conversions, Commerce, row 2 | The Stipendium (Commerce, Tier III, common, Military) | A seated card. "Your units gain +1 strength for every 50 gold you make each turn, at most +8." | A commission. "Goal: make 200 gold each turn. Reward: your units gain +1 strength for every 75 gold you make each turn, at most +8." | "great" | Accepted, with the limit of +8 as written. |
+| S91 | F, 3. Conversions, Devotion, row 1 | The Parishes (Devotion, Tier II, common, Civic) | A seated card. "Each town you found starts out devout." | A commission, Tier II, common. "Goal: hold four devout towns. Reward: each town you found starts out devout." | "great" | Accepted. The card stays in Tier II, so S23 holds. |
+| S92 | F, 3. Conversions, Devotion, row 2 | The Mass Baptisms (Devotion, Tier III, uncommon, Civic) | A seated card. "The first time a foreign town turns to your religion, gain science and culture equal to twenty times its population." | A commission. "Goal: six foreign towns follow your religion. Reward: science and culture equal to twenty times the population of each foreign town that follows your religion." | "reat" | Accepted. I read "reat" as "great". |
+| S93 | F, 3. Conversions, Devotion, row 3 | The Host Restored (Devotion, Tier IV, uncommon, Military) | A seated card. "Your units heal an additional 20 in your towns keeping a rite." | A commission. "Goal: keep a rite in six towns at once. Reward: your units heal an additional 20 in your towns." | "let's make this 8 towns at once." | Accepted with a change: the goal is a rite kept in eight towns at once. The reward as written heals in every town of yours, not only in towns keeping a rite. |
+| S94 | F, 3. Conversions, Magisterial, row 1 | The Envious Eye (Magisterial, Tier II, uncommon, Economic) | A seated card. "When a rival finishes a wonder you were building, your production moves to the next item." | A commission. "Goal: complete two wonders. Reward: when a rival finishes a wonder you were building, your production moves to the next item." | "sure"<br>Second comment: "let's rephrase, "when a rival finishes a wonder you were building, your production is not lost and applied to the next item."" | Accepted with a change: the reward reads "when a rival finishes a wonder you were building, your production is not lost and applied to the next item." |
+| S95 | F, 4. New charters, row 1 (the thread is on the cell "What the building does") | The Instrument-Makers' Charter (new card, Scientific, Tier III, common, Civic) | New. The Orrery is in the data and no live card opens it. | "Opens Horology, which unlocks the Orrery." Orrery: +1 science, +2 scholar renown, and +10% science within two hexes of a mountain. One in each town. | "cool" | Accepted. I read the yes on the building as a yes to the charter. It needs one charter technology on the user's tree chart. |
+| S96 | F, 4. New charters, row 2 (building cell) | The Mint Charter (new card, Commerce, Tier II, uncommon, Economic) | New. The Coinworks is in the data and no live card opens it. | "Unlocks the Coinworks." Coinworks: +2 gold, +1 merchant renown, and its town gains culture equal to 10% of its gold. | "cool" | Accepted. |
+| S97 | F, 4. New charters, row 3 (building cell) | The Goldsmiths' Charter (new card, Commerce, Tier III, uncommon, Economic) | New. The Gilded Hall is in the data and no live card opens it. | "Unlocks the Gilded Hall, a building you buy with gold." Gilded Hall: +6 gold, +2 culture and +1 merchant renown. It cannot be built, only bought. | "cool" | Accepted. |
+| S98 | F, 4. New charters, row 4 (building cell) | The Almoners' Charter (new card, Devotion, Tier III, uncommon, Civic) | New. The Almshouse is in the data and no live card opens it. | "Unlocks the Almshouse." Almshouse: +1 culture, and its town may buy civilian units with faith. | "cool" | Accepted. |
+| S99 | F, 4. New charters, row 5 (building cell) | The Justices' Charter (new card, Magisterial, Tier III, uncommon, Civic) | New. The Assize Court is in the data and no live card opens it. | "Unlocks the Assize Court." Assize Court: its town demands less happiness (the data row gives 15). | "cool" | Accepted. |
+| S100 | F, 4. New charters, row 6 (building cell) | The Vizierate (new card, Magisterial, Tier II, uncommon, Economic) | New. The Vizier's Hall is in the data and no live card opens it. | "Unlocks The Vizier's Hall." The Vizier's Hall: +30% production while its town's queue holds two or more items, and +1 engineer renown. | "cool" | Accepted. |
+| S101 | G, 2. The shared Devotion and Magisterial card, Candidate A, the Text row | The Casting of Lots (new card, shared by Devotion and Magisterial, Tier II, uncommon, Civic) | New. The pair has no live reroll card. | "When you reroll a hand, gain culture equal to your faith each turn." | "this feels a bit too strong. What about gain some flat amount of renown instead, maybe 25 renown?" | Accepted with a change: "When you reroll a hand, gain 25 renown." The user wrote "maybe", so 25 is a first number. The kind of renown is not stated (see "Open points and conflicts, second round", 7). It answers part G's question 1. |
+| S102 | G, 2, Candidate B, the Text row | The Apocrypha (candidate card, shared by Devotion and Magisterial, Tier II, uncommon, Wildcard) | New | "A hand you reroll deals one extra card." | "lets make this a commission" | Accepted with a change: the card becomes a commission, and its reward is "A hand you reroll deals one extra card." The user gave no goal (see "Open points and conflicts, second round", 8). |
+| S103 | G, 2, Candidate C, the Text row | The Sibylline Books (candidate card, shared by Devotion and Magisterial, Tier III, rare, Wildcard) | New | "The price of a reroll does not rise within a draft." | "too strong, cut" | Rejected. No card is built. |
+| S104 | G, 3.1 | The Painted Chapels (shared by Devotion and Magisterial, Tier I, uncommon, Civic) | "Religious buildings give +3 culture each." | "Finishing or buying a faith building gives you one free reroll." | "sure" | Accepted. It closes the open row S45 and answers part G's question 2. |
+| S105 | G, 3.2 | The Votive Accounts (shared by Commerce and Devotion, Tier I, uncommon, Civic) | "Starts at +2 culture and +2 faith for your empire. Gains +1 of each every time you buy something with gold or faith, or start a rite, at most +20." | The same, and it also gains each time you reroll a hand. | "this is too many things, lets keep as is" | Rejected. The card keeps today's text. |
+| S106 | G, 3.3 | The First Offering (Devotion, Tier 0, common, Civic) | "On draft: gain 60 faith." | "On draft: gain 60 faith and three free rerolls." | "lets say, gain 20 faith and three free rereolls" | Accepted with a change: "On draft: gain 20 faith and three free rerolls." |
+| S107 | G, 3.4 | Oracle of the Crossroads (a god, open to every seat) | "Scouts and settlers gain +1 movement and +1 sight." | "Gain one free reroll every eight turns." | "oooo i like this, great" | Accepted. It reverses a "No change" line in `card-changes-for-astra-2026-11-24.md`. |
+| S108 | G, 3.5 One wording change, the paragraph | The Pilgrim Staff (Devotion, Tier I, common) | "Spending faith grants culture equal to a fourth of it." Its note does not say that rerolls count. | The text stays. The note says that rerolls count. | "cool" | Accepted. |
+| S109 | G, 4.1 | The Brokers' Redraw (shared by Commerce and Magisterial, Tier II, rare, Wildcard) | "You may reroll an Order hand with gold." | "You may reroll any hand with gold." | "great" | Accepted. |
+| S110 | G, 4.2 Option: the Temple gives a free reroll, for every seat | The Temple (a faith building of age 2; part G says the age is to check) | +2 faith | +2 faith, and one free reroll when it is finished | "thats interesting, lets add it" | Accepted. It answers part G's question 4. It changes a building, not a card. |
+
+Every anchor matched one row. Some anchor texts appear more than once in the parts, and the location of each thread tells them apart:
+
+- The five new cards of part E's summary table are also in sections A2 and B2. The user commented in both places on The Oblates (S65, S75), The Wandering Scholars (S66, S76), The Workers' Town (S67, S77), The Soldiers' Households (S68, S78) and The Victor's Works (S69, S72).
+- The wording rule has a thread on its summary row (S70) and one on its section heading (S71).
+- Total War's text is in part D's summary table, in section 2.1 and in section 4. The threads are in 2.1 (S48) and in 4 (S59).
+- "Changed card. New count." is the anchor of S60 and of S61. The anchors name rows 2 and 3 of the table in part D, section 4.
+- The texts of S101, S104, S105, S106 and S107 are also in part G's summary table. Those threads are located in sections 2 and 3.
+
+The summary tables at the top of parts D, F and G have no thread. Part E's summary table has six.
+
+#### New cards the user asked for, second round
+
+Cards that need a new text from us:
+
+1. **A Scientific card that spends a citizen, with a more creative ability** (S66, S76). The user: "science builds will tend to have lots of population, should provide utility and maybe science". It replaces The Wandering Scholars (proposed: towns of twelve or more citizens may spend a citizen for science equal to ten times their citizens). Missing: the text, and the user's yes to the name, Tier II, uncommon and Civic from the proposal.
+2. **A Commerce card that spends a citizen for something more interesting than gold** (S79). It replaces The Free Companies (proposed: the capital may spend a citizen for gold equal to twenty times its citizens). The user's "too" refers to the Scientific card of S66. Missing: the text, and the user's yes to the name, Tier II, uncommon and Economic from the proposal.
+3. **A rework of The Model Army** (S83). Today the card (Scientific, Tier III, uncommon, Military) reads: "Research upgrades your units even when you lack the strategic resource the new unit needs, and an upgrade heals the unit." The user: with trading of strategic resources in the game, this is not very strong. Missing: the text, and whether the card becomes the charter The Armourers' Charter or stays a seated card.
+4. **A commission from The Apocrypha** (S102). Reward to build: "A hand you reroll deals one extra card." Part G wrote it as shared by Devotion and Magisterial, Tier II, uncommon. Missing: the goal, a name in the "Commission: ..." form, and the user's yes to the deck, tier and rarity. A commission is a Wildcard card by the type rules.
+5. **The Casting of Lots with renown** (S101). Text to build: "When you reroll a hand, gain 25 renown." Shared by Devotion and Magisterial, Tier II, uncommon, Civic. Missing: the kind of renown, and a firm number (the user wrote "maybe 25").
+6. **A purchase effect on five speed cards** (S71). The five cards are named in row S70. Each keeps today's text. Missing: the text of the purchase effect and its number for each card. A text in the form the game uses is "Your gold buys X% more ..." for the same kind of thing.
+
+New cards from the parts that the user accepted as written. Nothing is missing for these:
+
+- **The Kermis** (S62). Expansionist, Tier II, common, Economic. "Each town gains +1 food and +1 production for each point of spare happiness."
+- **The Oblates** (S65, S75). Devotion, Tier I, uncommon, Civic. "Your holy city may spend a citizen for faith equal to ten times its citizens."
+- **The Workers' Town** (S67, S77). Magisterial, Tier II, uncommon, Civic. "Needs a levy. Each time a town spends a citizen, gain culture equal to five times its citizens."
+- **The Soldiers' Households** (S68, S78). Dominion, Tier I, uncommon, Civic. "Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns."
+- **The Victor's Works** (S69, S72). Dominion, Tier II, uncommon, Economic. "In towns you captured, your gold buys 100% more."
+- **The Centuriation** (S73). Expansionist, Tier I, uncommon, Economic. "Hexes cost half as much gold." The wording is an open point (2).
+- **The City Benefactors** (S74). Scientific, Tier II, uncommon, Economic. "In towns of ten or more citizens, your gold buys 50% more when buying buildings."
+- **Six charters** (S95 to S100): The Instrument-Makers' Charter (Scientific, Tier III, common: opens Horology, which unlocks the Orrery), The Mint Charter (Commerce, Tier II, uncommon: unlocks the Coinworks), The Goldsmiths' Charter (Commerce, Tier III, uncommon: unlocks the Gilded Hall, a building you buy with gold), The Almoners' Charter (Devotion, Tier III, uncommon: unlocks the Almshouse), The Justices' Charter (Magisterial, Tier III, uncommon: unlocks the Assize Court) and The Vizierate (Magisterial, Tier II, uncommon: unlocks The Vizier's Hall). Each building is described in its row.
+- **The Sappers' Charter** (S84). Scientific, Tier IV, uncommon. It replaces the seated card The Breaching Batteries and opens the charter technology Sapping: each hit your siege units land on a city removes 5% of its Magnum Opus progress.
+
+#### Rejected, second round
+
+- **S60, Private Patronage** (Commerce, Tier II: towns gain +25% gold). The new text (+5% gold for each point of spare happiness) is rejected. The user: "way too strong. let's keep the original".
+- **S63, The Breadbasket** (Expansionist, Tier II: a town told to stop growing adds its food surplus to its production). The wider condition (also a town that cannot grow because happiness is too low) is rejected. The user: "keep it the same, i dont like this change".
+- **S70, the wording rule "costs X% less to build and to buy"** on the five speed cards named in row S70. Rejected. The user: "veto, i thought we've been over this". S71 allows a purchase effect in the "+X%" form.
+- **S103, The Sibylline Books** (candidate: the price of a reroll does not rise within a draft). Rejected. The user: "too strong, cut".
+- **S105, The Votive Accounts** (shared by Commerce and Devotion, Tier I: gains +1 culture and +1 faith each time you buy with gold or faith, or start a rite, at most +20). The added reroll moment is rejected. The user: "this is too many things, lets keep as is".
+
+Three more proposed texts are rejected as written, and their rows are Open because the user wants a replacement: The Wandering Scholars (S66, S76), The Free Companies (S79) and The Armourers' Charter in place of The Model Army (S83).
+
+#### Answers to the parts' questions
+
+Part D:
+
+1. **Do you accept cards that pay for each point of spare happiness (Private Patronage, The Festival Calendar, The Kermis)?** Answered in part, card by card. The Festival Calendar: "sure" (S61). The Kermis: "sure" (S62). Private Patronage: "way too strong. let's keep the original" (S60). So the shape is accepted for culture and faith, and for food and production. It is refused for gold on Private Patronage because of its size.
+2. **Total War: the condition, or no drawback at all?** Answered: the condition, with a smaller number. "sure, let's say +3 strength, +6 is too much without the malice" (S48).
+3. **Commission: The State Church: is "+1 happiness for every devout town" the number?** Answered: yes. "great" (S53).
+
+Part E:
+
+1. **The wording rule for purchases: on five cards, on none, or on every speed card?** Answered: not in the proposed form. "Veto, this regresses an earlier ruling, i dont want discounts to stack. i'm down for the purchase effect to be added to these though, but make sure to keep the +X% modifier instead of a discount" (S71), and "veto, i thought we've been over this" (S70). The user did not answer "every speed card".
+2. **The Pyramid of the Sun with The Oblates: do the two rows add in one town?** Not answered. The user accepted The Oblates ("sure", S65 and S75) and did not comment on the question. The Pyramid of the Sun is a wonder of age 2 whose levy pays 5 faith, 5 science and 3 renown for each citizen the town had.
+3. **The Free Companies: build it with gold as a new bank on the levy, or let Commerce reach the levy only through its partner deck?** Answered in part. "This is boring too, lets make this more interesting than just giving gold" (S79). The user wants a Commerce card that spends a citizen, but not for plain gold. So the gold bank is not needed until a new text exists.
+
+Part F:
+
+1. **Should a commission still need a chair until its goal is met?** Not answered. No thread is on it.
+2. **Should The Ovation come back in Dominion?** (Cut on 2026-11-10: completing a commission gives every town +30% production for ten turns.) Not answered. No thread is on it.
+3. **May the six buildings come back?** Answered: yes, for all six. The user wrote "cool" on each building's cell: the Orrery (S95), the Coinworks (S96), the Gilded Hall (S97), the Almshouse (S98), the Assize Court (S99) and The Vizier's Hall (S100). Each building is described in its row.
+
+Part G:
+
+1. **The shared card: The Casting of Lots, or another candidate?** Answered. The Casting of Lots, with a new payout: "this feels a bit too strong. What about gain some flat amount of renown instead, maybe 25 renown?" (S101). The Apocrypha becomes a commission: "lets make this a commission" (S102). The Sibylline Books: "too strong, cut" (S103).
+2. **The Painted Chapels: the free reroll on a faith building, on a rite, or no change?** Answered: on a faith building. "sure" (S104).
+3. **Doctrine hands: raise the first reroll from 50 to 100?** Not answered. No thread is on section 6.
+4. **The Temple: should every Temple give a free reroll, for every seat?** Answered: yes. "thats interesting, lets add it" (S110).
+
+Earlier open questions:
+
+- **Why The Learned Leisure was cut, and whether cards may pay for each point of spare happiness.** (The Learned Leisure, cut: the capital gains +3 science for each point of spare happiness.) The user did not say why it was cut. The second half is answered by S61 and S62: two such cards are accepted. S60 refuses one for its size. No comment covers a card that pays science for each point.
+- **Whether commissions keep needing a chair until met.** Not answered. See part F, question 1.
+- **Whether The Ovation comes back.** Not answered. See part F, question 2.
+- **Whether the six unused buildings may come back as things charters open.** Answered: yes. See part F, question 3.
+- **The reroll prices (Order 25, Doctrine 100 or 50, great person 50).** Not answered. No thread is on part G, section 6. The numbers in `docs/flags.md` stay the default: Order 25, Doctrine 50, great person 50.
+- **The replacement for The Unequal Treaties** (routes doubled to empires previously at war, or routes doubled to captured cities). Not answered. The thread of S7 has no new comment.
+- **What "each promotion" means on Veteran Colonies, and whether its loop with The Citizen Phalanx stays.** (Veteran Colonies: a military unit in a town may retire, and the town gains citizens. The Citizen Phalanx, a Dominion Doctrine: a town spends a citizen for a melee unit.) Not answered. The thread of S6 has no new comment.
+
+#### Open points and conflicts, second round
+
+1. **The wording rule has two threads, and the second leaves the text open (S70, S71).**
+   - S70 is a plain veto. S71 vetoes the discount and allows "the purchase effect" in the "+X% modifier" form. I read the two together as: no "costs X% less" text, and a purchase bonus may be added.
+   - The "earlier ruling" is in `docs/flags.md`: "A purchase discount is 'gold buys more'" (2026-11-20), and the ruling of 2026-10-12 on stacked purchase discounts.
+   - The user gave no number. One reading keeps each card's own number for the purchase bonus. For The Spear Makers that is "+40% production toward military units. Your gold buys 40% more military units." The user must confirm the form and the numbers.
+   - Part E's rule said "to buy" means gold, faith or culture. The user's comment does not say which banks the bonus covers.
+2. **The Centuriation (S73) is accepted in the form that S71 rules out.** Its text is "Hexes cost half as much gold." By the ruling of 2026-11-20 it should read "Your gold buys 100% more hexes", which is the same price. The user said "sure" to the text as written. I recommend the "buys more" form.
+   - With Land Speculation as ruled in S20 (5 culture for each hex claimed by purchase, by an outpost or by founding a town), a hex bought for 15 gold pays 5 culture.
+3. **The Engineers' Yards has two rulings that do not agree (S27, S87).**
+   - S27, accepted: "Improvements beside a great-person work gain +4 production." It stays a seated card.
+   - S87, accepted ("cool"): a commission, "Goal: hold two manufactories. Reward: improvements beside a manufactory gain +3 production."
+   - Part F was written from the live card and does not use the text of S27. The user must choose: the commission reads manufactories only, or any great-person work.
+4. **Total War (S48, S59): +3 is less than today's +4.**
+   - Part D proposed +6 with the condition. The user said +3. The card then loses its drawback, gains a condition, and loses one point of strength.
+   - I read "the malice" as the card's drawback (every city demands +2 more happiness). The user should confirm that +3 is meant, and not +3 more.
+   - `docs/decks/deck-design.md` names Total War as the model of a card with a drawback. That line needs a new example.
+5. **The Citadel Works (S15, S80).** S15 says "Let's keep this as is for now" about the change from general renown to plain renown. S80 accepts the change to a commission with +6 science and +6 general renown. The renown stays general, so the reason of S15 holds. The card is no longer "as is".
+6. **The Painted Chapels and the Temple give two free rerolls together (S104, S110).**
+   - With both, a finished Temple gives two free rerolls. Part G says this is fine.
+   - S45 called a free reroll for each rite "way too strong" and asked for a "rarer interaction". S104 accepts a free reroll for each faith building finished or bought. A seat with five towns that builds a Shrine and a Temple in each gains ten from the card and five from the Temples.
+   - Part G's check stays: a Relic (a faith building an apostle leaves) must not count.
+7. **The Casting of Lots (S101) is a different card with renown.**
+   - The kind of renown is not stated. Renown is the currency that calls great people, and it is kept by family (general, scholar, merchant, engineer and others).
+   - "maybe 25 renown" is a first number.
+   - Part G's test for the shared card was that Devotion sets the size (faith each turn) and Magisterial sets the count. A flat payout removes Devotion's half. The card then reads rerolls only.
+   - A new loop: a reroll pays renown, renown calls a great person, and The Panegyric (Magisterial, Tier I: when one of your great people acts, you gain one free reroll) returns a free reroll. The build should check its size.
+   - Part G's strong combination 5 ("the draft that pays for itself") used the culture payout. It no longer exists.
+8. **The Apocrypha as a commission (S102) has no goal, and the pair now has two reroll cards.**
+   - The reward is a lasting rule. The goal is missing.
+   - Part G asked the user to choose one shared card. The user kept A (changed) and B (as a commission).
+   - Part G says the reward needs a new shape: the size of a hand read when a hand is dealt again.
+   - Officials by Merit (Magisterial, Tier III, rare: Order hands deal two extra cards, and you cannot reroll Order hands) already has a size rule. Part G says a hand never holds more than five cards.
+9. **The Votive Accounts (S105) and gold rerolls (S38).** S38 rules that gold paid for a reroll counts as a purchase with gold. The Votive Accounts gains each time you buy something with gold. So a gold reroll may still make the card gain, although the user refused "reroll a hand" on it. The user should say if a gold reroll counts for this card.
+10. **The Sum of Knowledge (S85): "all technologies prior to alchemy" is not defined.** It can mean every technology that Alchemy needs, or every technology in the columns before Alchemy. Both need a new goal figure. Part F's small extension was "every technology of a given age".
+11. **The Model Army (S83) waits for a rework.** Until a text exists, the card keeps today's text and stays a seated card. The charter technology Pattern-Making is not needed yet. `docs/flags.md` has the ruling the user refers to: "Strategic resources are traded in a quantity" (2026-11-23).
+12. **Two levy cards wait for a text (S66, S76, S79).** Until they exist, Scientific and Commerce have no card that spends a citizen. The Workers' Town and The Soldiers' Households say "Needs a levy", so a seat still needs a levy card from its own decks or from a wonder.
+13. **The First Offering (S106) loses 40 faith.** The card falls from 60 faith to 20 faith and gains three free rerolls. Part G notes that 60 faith buys one god. 20 faith does not.
+14. **Oracle of the Crossroads (S107) reverses a line in `card-changes-for-astra-2026-11-24.md`.** That file lists the god under "No change". The new ruling outranks it. The god no longer gives scouts and settlers +1 movement and +1 sight.
+15. **The Reading Rooms (S55) replaces a SETTLED number.** `card-changes-for-astra-2026-11-24.md` has "every five citizens". The new ruling is "every four".
+16. **The Host Restored (S93): the reward is wider than the settled text.** `card-changes-for-astra-2026-11-24.md` has the user's text: "Your units heal an additional 20 in towns keeping a rite." Part F's reward reads "in your towns". The user changed only the goal number. The build should confirm which towns heal.
+17. **The Victory Mint (S81) changes numbers that part E uses.** Part E sizes The Victor's Works (S69, S72) with a capture that pays sixty times the population. The commission pays forty times.
+18. **Private Patronage and The Breadbasket stay (S60, S63), so two readers are missing.** Part D gave each deck a card that reads spare happiness. Commerce now has none. Expansionist has The Kermis only.
+19. **The Soldiers' Households (S68, S78) meets part D.** Part E asks to keep only one card that pays happiness after a levy, if part D has one. Part D has none. Part E names Total War's drawback as the card's ceiling. That drawback goes with S48.
+20. **Requests beyond a card.**
+    - The Temple building changes for every seat (S110). Part G asks the build to check that the grant fires for an ordinary building and for one that is bought, and to check the Temple's age.
+    - A god's row changes (S107).
+    - The note on The Pilgrim Staff changes (S108).
+    - Six buildings come back (S95 to S100).
+    - Two charter technologies need a place on the user's tree chart: Sapping (S84) and Horology (S95). Part F says the placement is the user's.
+    - One new count, spare happiness, is needed for The Festival Calendar and The Kermis (S61, S62).
+    - A reroll must become a moment that pays (S101).
+    - The Measure of the Land loses its limit (S88). The Stipendium keeps its limit of +8 (S90).
+
+#### Proposals in parts D to G with no comment
+
+These got no thread. They are NOT accepted. They stay open.
+
+Part D:
+
+- Every card that part D proposes to change has a thread.
+- **The Seven Fat Years** (Expansionist, Tier II, uncommon: on draft, each of your towns gains a citizen) and **The Censors** (Expansionist Doctrine, Tier II: each town gains a citizen at a census). Part D notes that both now cost happiness and proposes no change.
+- **The Water Boards** (Expansionist, Tier III: your public works yield twice as much). Part D did not verify whether it also doubles happiness from public works.
+- **The retired happiness cards.** Part D does not recommend bringing them back.
+
+Part E:
+
+- **"A citizen spent" as one moment from any source.** A card that rewards it counts every levy and any citizen a card takes as a cost, and never famine. The settler under the Doctrine The Planted Towns (Expansionist, Tier III: training a settler costs its town a citizen) would count. The Workers' Town and The Soldiers' Households use this wording.
+- **Two rows of the same levy in one town add** (The Oblates with the wonder The Pyramid of the Sun). This is part E's question 2.
+- **Stacked purchase bonuses: add, or each applies to what is left.** `docs/flags.md` (2026-11-20) already says that the bonuses add inside one sum.
+- **The Terraces of Moray** (Expansionist, Tier II, uncommon: a levy also grants science equal to half its production). Part E leaves it, so it pays nothing on a levy that pays a bank.
+- **The loop of a bought unit and Veteran Colonies** (a military unit in a town may retire, and the town gains citizens). Part E asks the user to see it in play before any limit.
+- **The checks before building** in part E.
+
+Part F:
+
+- **Commission: The King's Peace** (new, Dominion, Tier III, common): "Goal: hold a garrison in six towns. Reward: each town with a garrison gains +2 happiness."
+- **Commission: The Lyceum** (new, Scientific, Tier II, common): "Goal: hold 6 spare happiness. Reward: choose a great scholar."
+- **Commission: The King's Highway** (new, Expansionist, Tier III, uncommon): "Goal: join six towns to your capital by road. Reward: towns joined to your capital by road gain +2 happiness."
+- **Commission: The Great Company** (new, Commerce, Tier IV, uncommon): "Goal: spend 4,000 gold buying things. Reward: your gold buys 25% more."
+- **The target counts** for charters and commissions in each deck (part F, section 2).
+- **The Ovation** (Dominion, cut: completing a commission gives every town +30% production for ten turns). Part F recommends that it comes back at Tier II.
+- **A commission needs a chair until its goal is met.** Part F recommends no change. It also names a possible rule: a commission whose goal is met when it is drafted pays at once.
+- **The Royal Annals** (a card every seat can be dealt, Tier II: +4% production and gold for each commission fulfilled, at most +28%). Part F says the user may want the limit raised or removed.
+- **One live Tier II commission made common** in each of Commerce, Magisterial and Expansionist. An option with no card named.
+- **A Tier IV charter for Devotion.** A suggestion with no text.
+- **The limit on The Stipendium** (+8 strength). Part F left it in and noted that the user may want it removed. The user said "great" to the row as written (S90).
+
+Part G:
+
+- **The Doctrine hand price.** Part G recommends 100 faith for the first reroll, not 50.
+- **The age multiplier.** Part G offers 1, 1, 2, 4 if every seat rerolls every hand in age 4.
+- **The three readings for the build of the new prices** (part G, section 5.4): a free reroll does not raise the price of the hand; a free hand is a new draft; the stock of free rerolls is spent before faith.
+- **The Revised Edition** (Magisterial, Tier II, uncommon: each draft you reroll while it is seated adds +2 culture and +2 gold, and rerolls cost 50% less faith). Part G proposes no change and says to watch it under the new prices.
+- **No new reroll discount.** Part G asks the build to check that The Offering Chests (Devotion, Tier II, rare: your faith buys 25% more) does not reach the reroll price.
+- **A hand held on the table.** Part G asks the build to check that a hand must be answered before End Turn, or that holding one gains nothing.
 
 ## Ratings
 
