@@ -3834,3 +3834,13 @@ The user asked for a second opinion ("i'm not sure about my changes"), then: "i'
 
 - This replaces the −20% step at −10 on both meters (the happiness step was ruled on 2026-11-23) and the two-step authority ruling above.
 - The bots must price it: count the authority of settlers already built, do not found a town at any deficit only because the floor is −999, and value a town against the loss it causes.
+
+### After the three-state bot comparison (2026-11-25)
+
+The user, 2026-11-25: "I think the working court could use a nerf, probably could just be +20% instead of 30%. How does the bot value happiness, the cities should de-prioritize food when there isn't spare happiness right? Could we look at the happiness cards that exist, and see if any of them need a buff? I think purchasing is a good theme, in that the other decks could get utility cards that aren't necessarily a main thread. I think spending citizens can also be more widely available. What about charters/comissions? Science should have the most charters and dominion should have the most commissions, but i think each deck could have a few more (some of the exsiting cards could be made weaker and turned into charters/commission bonuses) and that solves a problem in the late game where you have a committed direction and new cards don't help your empire."
+
+- Ruled: The Working Court (Magisterial: towns with a Monument gain production equal to 30% of their culture) pays 20%.
+- Ruled: a bot's towns should stop favouring food when the empire has no spare happiness. Check how the bot values happiness and fix it.
+- Open, design review `docs/plans/synergy-pass-2026-11-25-d.md`: the live happiness cards, which need a buff, and cards that read spare happiness (the user, same day: "i think happiness is a missing theme, similar to how we added more authority related interactions").
+- Open, design review `docs/plans/synergy-pass-2026-11-25-e.md`: purchases as utility cards outside Commerce and Devotion (not a main thread there), and spending citizens made more widely available.
+- Open, design review `docs/plans/synergy-pass-2026-11-25-f.md`: more charters and commissions in every deck, Scientific with the most charters and Dominion with the most commissions; some weak existing cards become weaker and gain a charter or commission. Purpose: late in the game a committed player still finds new cards that help.
