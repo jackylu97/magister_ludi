@@ -3789,3 +3789,14 @@ It holds:
 - four reviews the user asked for (Dominion, Commerce, Devotion, Scientific).
 
 No card data has changed.
+
+## Synergy pass across deck pairs, and Qin Shi Huang (2026-11-25)
+
+The user, 2026-11-25, on Qin Shi Huang: "qin shi huang seems very strong in every playtest i've done, why is that?" and then "lets try it. i'm wondering if the two decks are also too strong with each other."
+
+- Open: measure Qin Shi Huang in bot games before any number changes. Separate the leader's two abilities and unique unit from the Dominion and Magisterial pair.
+- Proposed and not ruled: The Registered Households from +1 production per three citizens to per four; the Qin Crossbowman priced as a Bowman-size unit.
+
+The user, 2026-11-25, on synergy: "i'd like to do a synergy pass. I'd like to modify the set of orders to have more synergy with each other. Could you go through each combination of decks and look at the synergies across both decks. Suggest some areas where we can have interactions between the two decks, and also provide some suggestions of themes that could unify the abilities where there are synergies missing."
+
+- Open: a review of all 15 deck pairs. Output in `docs/plans/synergy-pass-2026-11-25-{a,b,c}.md`. Nothing is built until the user rules on it.
