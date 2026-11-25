@@ -462,3 +462,22 @@ Part G:
 | Devotion + Scientific | Some. Seven shared cards, nearly all "a faith building gives science". | C |
 | Devotion + Magisterial | Strong | C |
 | Scientific + Magisterial | Strong | C |
+
+### Third round, in chat, 2026-11-25 (outranks the rows above where they differ)
+
+The user's words, answering a numbered list of conflicts and unanswered questions: "1. second round 2. second round 3. both is fine 4. doctrine at 100 is fine. routes pay double for captured cities is good. each promotion = each rank. I think it would be cool for commissions to not need a chair, and automatically show on the side as a quest. I'd also like for charters and commissions to show separately from your hand in the statecraft screen, as it can get cluttered quite quickly. The ovation is interesting, lets add it in for now. yeah lets cut the learned leisure, it seems boring. Let's have astra build it because the credits are cheap. You can hand off now, but run a design pass for the six cards in parallel"
+
+| id | Point | Ruling |
+|---|---|---|
+| T1 | The Engineers' Yards (Expansionist: improvements beside a manufactory gain +4 production). S27 against S87. | The second round stands (S87): it becomes a commission, reads a manufactory, +3. S27 is withdrawn. |
+| T2 | The Citadel Works (citadels gain +8 science and +8 general renown). S15 against S80. | The second round stands (S80): it becomes a commission, and the renown stays general. |
+| T3 | The Painted Chapels (a free reroll for each faith building finished or bought) together with "every Temple gives a free reroll". | "both is fine". A Temple gives two. |
+| T4 | Reroll prices. | An Order hand 25 faith, a Doctrine hand 100, a great-person hand 50. Each further reroll of the same hand costs double. The price starts again with each new draft. The age multiplier stays. (`docs/flags.md`, "Rerolls".) |
+| T5 | The replacement for The Unequal Treaties (S3, S7). | New card: trade route yields are doubled when sent to captured cities. Shared by Dominion and Commerce. Name, tier and rarity are the builder's, default Tier III uncommon. |
+| T6 | Veteran Colonies (S6). | "each promotion = each rank": the town gains 2 citizens, and a lasting +4 food and +4 production for each rank the unit holds. The loop with The Citizen Phalanx (spend a citizen for a melee unit) stays. |
+| T7 | Commissions and chairs. | A commission needs no chair. It counts toward its goal from the moment it is drafted, and it shows at the side of the screen as a quest. This replaces the orchestrator's default ("yes, keep the chair") and part F's premise. |
+| T8 | The statecraft screen. | Charters and commissions show apart from the hand of Orders. UI work for the orchestrator's session, after T7 is built. |
+| T9 | The Ovation (Dominion, cut 2026-11-10: a completed commission gives every town +30% production for ten turns). | It comes back, "for now". |
+| T10 | The Learned Leisure (capital gains +3 science for each point of spare happiness). | It stays cut: "it seems boring". The accepted per-point cards (The Festival Calendar, The Kermis) stand. |
+| T11 | Who builds. | Astra builds the whole accepted set. The index for Astra is `docs/plans/synergy-changes-for-astra-2026-11-25.md`. |
+| T12 | The six cards that still need text. | A design pass runs in parallel: `docs/plans/synergy-pass-2026-11-25-h.md`. Astra does not build those six until the user rules on them. |

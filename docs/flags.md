@@ -3861,3 +3861,7 @@ After the bots learned to hold growth at zero happiness (commit eefaf138), Qin S
 
 - Held: no further change to Qin Shi Huang or to his decks until the synergy changes are built.
 - Then: run the same six bot games again, with a breakdown of what pays the leading seat at turns 75 and 90, and one version where his bot uses a persona other than "wide", to separate the leader from the bot's style.
+
+### Synergy pass: third round of rulings and the handoff (2026-11-25)
+
+The user settled the conflicts and open questions of the synergy pass in chat. The words and the table T1 to T12 are in `docs/plans/synergy-pass-2026-11-25.md`, "Third round". In short: second-round readings stand for The Engineers' Yards and The Citadel Works; both free-reroll sources stay; a Doctrine reroll costs 100; routes pay double to captured cities; a promotion is a rank; commissions need no chair and show as quests; charters and commissions show apart from the hand; The Ovation returns; The Learned Leisure stays cut; Astra builds; a design pass writes the six cards that lack text.
