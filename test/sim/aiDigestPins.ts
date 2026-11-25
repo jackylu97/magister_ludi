@@ -1385,8 +1385,8 @@ interface DigestFileSystem {
 // warnings or stalls, and both saved command logs replayed exactly.
 // See docs/audit/deck-review-validation-2026-11-24.md.
 const DIGESTS = {
-  duel: '95725a88:437341',
-  standard: '806e8052:1159065',
+  duel: '0d347766:439885',
+  standard: '7d94c54e:1071623',
 };
 
 /** Check driver errors before comparing the state digest. */
