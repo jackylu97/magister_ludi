@@ -3854,3 +3854,10 @@ Today (`data/religion.json` `reroll`, `explainRerollCost` in `src/sim/religion.t
 - Ruled: the price depends on the kind of hand, rises with each reroll of the same hand, and starts again at the base with each new draft.
 - Numbers, the orchestrator's default until the user rules otherwise: an Order hand 25 faith, a Doctrine hand 50, a great-person hand 50; each further reroll of the same hand costs twice the one before; the age multiplier stays; a belief hand keeps its free first asking; the gold price stays three times the faith price (The Brokers' Redraw); free rerolls and discounts work as today.
 - Open, design review `docs/plans/synergy-pass-2026-11-25-g.md`: a shared Devotion and Magisterial card about rerolls, and more support for rerolls in the faith cards.
+
+### Qin Shi Huang: measure again after the synergy changes (2026-11-25)
+
+After the bots learned to hold growth at zero happiness (commit eefaf138), Qin Shi Huang ran away again in two of three bot games (22.8 and 10.2 times the median rival's production at turn 90). The user, 2026-11-25: "ok, i think qin shi huang might just be strong because he makes more cities than everyone else, lets run it again after we make all these new synergy changes".
+
+- Held: no further change to Qin Shi Huang or to his decks until the synergy changes are built.
+- Then: run the same six bot games again, with a breakdown of what pays the leading seat at turns 75 and 90, and one version where his bot uses a persona other than "wide", to separate the leader from the bot's style.
