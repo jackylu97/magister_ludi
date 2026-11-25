@@ -3844,3 +3844,13 @@ The user, 2026-11-25: "I think the working court could use a nerf, probably coul
 - Open, design review `docs/plans/synergy-pass-2026-11-25-d.md`: the live happiness cards, which need a buff, and cards that read spare happiness (the user, same day: "i think happiness is a missing theme, similar to how we added more authority related interactions").
 - Open, design review `docs/plans/synergy-pass-2026-11-25-e.md`: purchases as utility cards outside Commerce and Devotion (not a main thread there), and spending citizens made more widely available.
 - Open, design review `docs/plans/synergy-pass-2026-11-25-f.md`: more charters and commissions in every deck, Scientific with the most charters and Dominion with the most commissions; some weak existing cards become weaker and gain a charter or commission. Purpose: late in the game a committed player still finds new cards that help.
+
+### Rerolls: a price per kind of hand that resets each draft (ruled 2026-11-25)
+
+The user, 2026-11-25: "i think devotion/magisterial should have some shared card around rerolls, and i think faith is currently missing support for the reroll theme, which has become more important i think. We have wonders that add re-rolls, and faith is an important currency to reroll drafts for players that aren't playing for a religion. Could we have the cost for faith rerolls vary depending on the tier of the roll (orders, doctrines, great people, etc) and have the cost reset with each draft (a reroll costs more for each reroll within the draft, new drafts reset the cost)."
+
+Today (`data/religion.json` `reroll`, `explainRerollCost` in `src/sim/religion.ts`): 35 faith × the age multiplier (1, 1, 1.6, 2.2) × 1.35 for every reroll the empire has taken all game. A Doctrine or great-person hand costs twice that. The count never resets.
+
+- Ruled: the price depends on the kind of hand, rises with each reroll of the same hand, and starts again at the base with each new draft.
+- Numbers, the orchestrator's default until the user rules otherwise: an Order hand 25 faith, a Doctrine hand 50, a great-person hand 50; each further reroll of the same hand costs twice the one before; the age multiplier stays; a belief hand keeps its free first asking; the gold price stays three times the faith price (The Brokers' Redraw); free rerolls and discounts work as today.
+- Open, design review `docs/plans/synergy-pass-2026-11-25-g.md`: a shared Devotion and Magisterial card about rerolls, and more support for rerolls in the faith cards.
