@@ -88,6 +88,7 @@ import { figure } from './figures';
 import { element } from './dom';
 import { type WagerBoard, wagerFigure, wagerTrackFraction } from './wagerSheet';
 import type { CensusPage } from './censusSheet';
+import { noteSheetShown } from './modalShell';
 
 /**
  * The simulation's four bead families, in the look file's four scoring-family
@@ -566,6 +567,9 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
     if (open === next) return;
     open = next;
     overlay.hidden = !next;
+    // The Abacus is not on the shell, but it counts as a sheet for the pause
+    // on the endless animations behind it (`modalShell.ts`).
+    noteSheetShown(overlay, next);
     trigger.setAttribute('aria-expanded', String(next));
 
     if (!next) {
