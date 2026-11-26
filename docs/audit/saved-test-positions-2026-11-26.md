@@ -257,3 +257,41 @@ Remaining substantial costs are map/resource distribution sweeps, cache shadow
 checks, populated render checks, and cold module imports. These check behavior
 that a frozen state alone cannot establish. Future speed work should reduce
 repeated calculations inside these checks before removing their coverage.
+
+## Separate core and slow timings
+
+Measured on November 26 after the cleanup merged into `decks`. Both commands
+used the configured two-worker limit and ran sequentially. No fixture recorder
+or other test run from this task ran beside them. The code was the validated
+`4fb84fc0` tree, merged into `decks` by `3258fa07`.
+
+| Command | Elapsed time | Checks | Files | Result |
+|---|---:|---:|---:|---|
+| `npm run test` | 184.91 s (3m 05s) | 12,415 | 595 | Passed |
+| `npm run test:slow` | 269.41 s (4m 29s) | 175 | 48 | Passed |
+| Both tiers, run sequentially | 454.32 s (7m 34s) | 12,590 | 643 | Passed |
+
+Times use the shell's elapsed clock, including command startup. The combined
+figure is the sum of these two complete, disjoint runs. It is not a third
+measurement of `npm run test:all`. The previous validated production build took
+24.84 seconds. Fixture regeneration and optional diagnostics are separate.
+
+Remaining optimization candidates, in priority order:
+
+1. Replay commands in tests whose subject is simulation-cache invalidation,
+   rather than asking bots to plan the same commands. The empire-line check
+   currently spends about 19 seconds driving eight turns. Compare cached and
+   fresh answers after each relevant command. Keep fresh bot decisions in the
+   tests whose subject is bot planning.
+2. Share instrumented execution across overlapping cache checks and matching
+   bot-continuation inputs. Keep separate execution for worker/spectator parity
+   and independent command replay. The economy file took 100.38 seconds and
+   the policy baseline file 48.14 seconds in this run.
+3. Reuse continent, resource and start-position analyses within map sweeps.
+   The resource sweep took 28.01 seconds. Keep fresh generation and the same
+   seed/size coverage when map generation is the subject.
+
+The slow files sum to about 530 seconds of elapsed file work, against 269
+seconds for two workers. Scheduling appears well balanced in this run, so
+changing file priority alone is unlikely to save much. Cold-import checks
+remain useful: they catch failures that typecheck does not detect.
