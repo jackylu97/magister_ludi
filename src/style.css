@@ -263,25 +263,36 @@
   --face-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --face-num: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* --- the type scale (ruled 2026-11-25, `docs/flags.md`) -------------------
-     One modular scale: typescale.com's Major Second, a ratio of 1.125, from a
-     base of 16 px. Each step is the one below times the ratio, so the steps
-     are 11.24, 12.64, 14.22, 16, 18, 20.25, 22.78, 25.63, 28.83, 32.44, 36.49,
-     41.05 and 46.18 px. `--scale-0` is the base; `--scale-minus-N` and
-     `--scale-N` are N steps under and over it.
+  /* --- the type scale (ruled 2026-11-25 and 2026-11-26, `docs/flags.md`) ----
+     Two sets of sizes. The window's width alone decides which one is in
+     force, at the same width as `LARGE_WINDOW_MIN_WIDTH` in `councilLayout.ts`.
 
-     On a window 1600 px wide or more the base is 18 px (the media query after
-     this block), so every step, and every role on it, is one step larger.
-     Only `--scale-base` changes there.
+     The small set, under 1600 px wide, is the default here. The roles have
+     the sizes they had before commit 10d51025: 11, 12, 13, 14, 16, 20, 32 and
+     44 px for the note, label, interface, body, name, heading, title and
+     display. The user ruled on 2026-11-26 that only a large window needed
+     larger text.
 
-     The roles name what a size is for. The label and the interface size are
-     one step (12.64). The plate size (120 px) is a painting's caption and
-     stays outside the scale. The board named the roles `--type-*`; here they
-     are `--size-*`, because `--type-*` already names the four chair-type inks.
+     The large set, at 1600 px wide or more, is in the media query after this
+     block. There every role is a step of typescale.com's Major Second (a
+     ratio of 1.125) from a base of 18 px: 12.64, 14.22, 14.22, 16, 18, 22.78,
+     36.49 and 51.96 px. The label and the interface size are one step there.
 
-     The floors: no text under the smallest step, 11.24 px, at any window
-     size, and no sentence under 12.64 px. `test/ui/typeScale.test.ts` pins
-     the scale, the large-window step and the floors. */
+     The steps: `--scale-0` is `--scale-base` (16 px in the small set, 18 px in
+     the large set), and `--scale-minus-N` and `--scale-N` are N steps under
+     and over it. A rule that needs a size between the roles names a step. At
+     16 px the steps are 11.24, 12.64, 14.22, 16, 18, 20.25, 22.78, 25.63,
+     28.83, 32.44, 36.49, 41.05 and 46.18 px, near the plain sizes those rules
+     had before 10d51025 (18 for 17 to 19, 22.78 for 22 to 24, and so on).
+
+     The plate size (120 px) is a painting's caption and stays outside the
+     scale. The board named the roles `--type-*`; here they are `--size-*`,
+     because `--type-*` already names the four chair-type inks.
+
+     The floors: in the small set no text under 11 px and no sentence under
+     12 px; in the large set no text under 11.24 px and no sentence under
+     12.64 px. `--size-floor` is the floor of the set in force.
+     `test/ui/typeScale.test.ts` pins both sets and both floors. */
   --scale-base: 16px;
   --scale-ratio: 1.125;
   --scale-0: var(--scale-base);
@@ -298,19 +309,17 @@
   --scale-8: calc(var(--scale-7) * var(--scale-ratio));
   --scale-9: calc(var(--scale-8) * var(--scale-ratio));
   --size-plate: 120px;
-  --size-display: var(--scale-9);
-  --size-title: var(--scale-6);
-  --size-heading: var(--scale-2);
-  --size-name: var(--scale-0);
-  --size-body: var(--scale-minus-1);
-  --size-ui: var(--scale-minus-2);
-  --size-label: var(--scale-minus-2);
-  --size-note: var(--scale-minus-3);
-  /* The floor as a fixed size: the smallest step at the 16 px base, which does
-     not step up on a large window. A rule that sizes its text from a box (a
-     card, the government's banner) keeps it at this size or more with
-     `max()`. */
-  --size-floor: calc(16px / (1.125 * 1.125 * 1.125));
+  --size-display: 44px;
+  --size-title: 32px;
+  --size-heading: 20px;
+  --size-name: 16px;
+  --size-body: 14px;
+  --size-ui: 13px;
+  --size-label: 12px;
+  --size-note: 11px;
+  /* The floor as a fixed size. A rule that sizes its text from a box (a card,
+     the government's banner) keeps it at this size or more with `max()`. */
+  --size-floor: 11px;
 
   /* --- component recipe ------------------------------------------------- */
   /* Since batch SS1 the recipe has two halves (the Main and Ornament boards).
@@ -390,12 +399,22 @@
 }
 
 /* **A large window** (1600 px wide or more; the width alone decides): the
-   type scale's base is 18 px, so every step and every role is one step
-   larger, 12.5%. Nothing else changes here; text set in the tokens grows by
-   itself. `LARGE_WINDOW_MIN_WIDTH` in `councilLayout.ts` is the same width. */
+   large set of the type scale. The base is 18 px, every role is a step of the
+   Major Second from it, and the floor is the smallest step at 16 px (11.24 px).
+   Only the tokens change here, so the rules that name them need no query of
+   their own. `LARGE_WINDOW_MIN_WIDTH` in `councilLayout.ts` is the same width. */
 @media (min-width: 1600px) {
   :root {
     --scale-base: 18px;
+    --size-display: var(--scale-9);
+    --size-title: var(--scale-6);
+    --size-heading: var(--scale-2);
+    --size-name: var(--scale-0);
+    --size-body: var(--scale-minus-1);
+    --size-ui: var(--scale-minus-2);
+    --size-label: var(--scale-minus-2);
+    --size-note: var(--scale-minus-3);
+    --size-floor: calc(16px / (1.125 * 1.125 * 1.125));
   }
 }
 
@@ -1919,8 +1938,8 @@ body {
    script only names which one is in force.
 
    The steps on the figures are the interface size, then the note size, then
-   the fixed floor (`--size-floor`): 12.64, 11.24 and 11.24 px at the 16 px
-   base, and 14.22, 12.64 and 11.24 px on a large window. The icons are sized
+   the floor (`--size-floor`): 13, 11 and 11 px under 1600 px wide, and
+   14.22, 12.64 and 11.24 px on a large window. The icons are sized
    with them (they are `em` masks, so they follow their chip's own face), and
    the gaps close at both steps. Nothing goes under the floor, so on an
    ordinary window the second step closes the gaps only. Every figure stays

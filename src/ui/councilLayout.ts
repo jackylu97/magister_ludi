@@ -12,17 +12,22 @@
  * 176 px card for eleven chairs, the two compact forms of batch SS10 for small
  * windows, and the brief card of a crowded council.
  *
- * - `large` is the full face's width at the next step of the type scale
- *   (236 px, a text 12.5% larger) with a shorter picture, so that fifteen
- *   chairs in three rows still fit a 1728 by 1117 window with 123 px of the
- *   hand in view. Only a large window takes it (`LARGE_WINDOW_MIN_WIDTH`).
+ * - `large` is the card of a large window (`LARGE_WINDOW_MIN_WIDTH`). Its
+ *   text is the full face's at the next step of the type scale (drawn at
+ *   236 px, a text 12.5% larger), and its box is up to 12% wider again, so
+ *   the larger text wraps no sooner than the full face's (the user,
+ *   2026-11-26: "I think the width of elements needs to be slightly bigger
+ *   for 1728+"). The width here is the most it takes; the layout gives it
+ *   what the row's room allows, down to `LARGE_CARD.least` (`largeCard`).
+ *   Its picture is shorter, so that fifteen chairs in three rows of five
+ *   still fit a 1728 by 1117 window with 123 px of the hand in view.
  * - `brief` (ruled 2026-11-25, "the crowded council") shows the card's type,
  *   its name and what it pays now, and no rule text. Its height here is the
  *   most it takes: the layout computes the real height from the room, down to
  *   `BRIEF_CARD.least` (`CouncilLayout.card`).
  */
 export const COUNCIL_FORMS = {
-  large: { width: 236, height: 256, inset: 6 },
+  large: { width: 264, height: 256, inset: 6 },
   full: { width: 210, height: 258, inset: 6 },
   mid: { width: 176, height: 236, inset: 6 },
   compact: { width: 187, height: 180, inset: 4 },
@@ -36,12 +41,22 @@ export type CouncilForm = keyof typeof COUNCIL_FORMS;
 const FORM_ORDER: readonly CouncilForm[] = ['large', 'full', 'mid', 'compact', 'narrow'];
 
 /**
- * **A large window**: 1600 px wide or more. The type scale's base steps up
- * from 16 px to 18 px there (`style.css`, `--scale-base`), and the chairs may
- * take the large card. The width alone decides, as the stylesheet's media
- * query does; `test/ui/typeScale.test.ts` checks that the two agree.
+ * **A large window**: 1600 px wide or more. The type scale's large set is in
+ * force there (`style.css`, a base of 18 px), the chairs may take the large
+ * card, and the government's column is wider (`COUNCIL_FRAME.governmentLarge`).
+ * The width alone decides, as the stylesheet's media query does;
+ * `test/ui/typeScale.test.ts` checks that the two agree.
  */
 export const LARGE_WINDOW_MIN_WIDTH = 1600;
+
+/**
+ * **The large card's width**, in pixels. `most` is 12% wider than the face's
+ * drawn width of 236 px; `least` is that drawn width, so the card's text never
+ * has less room than the face was drawn for. Between the two the card takes
+ * what the row's room gives it: 264 px with eleven or fifteen chairs at 1728
+ * by 1117, and 249 px with eleven chairs at 1920 by 1080.
+ */
+export const LARGE_CARD = { least: 236, most: COUNCIL_FORMS.large.width } as const;
 
 /**
  * **The brief card's height**, in pixels. `least` holds the type line, a name
@@ -63,6 +78,12 @@ export const COUNCIL_FRAME = {
   side: 24,
   /** The government card: the full face, or the narrow card with the compact forms. */
   government: { wide: 200, narrow: 145 },
+  /**
+   * The government card on a large window (`LARGE_WINDOW_MIN_WIDTH`): each
+   * width 12% wider, so the Doctrine strips under it, whose text is a step
+   * larger there, keep their names and figures on as few lines as before.
+   */
+  governmentLarge: { wide: 224, narrow: 162 },
   columnGap: 25,
   /** From the head's rule to the top of the first chair: room for the chair labels. */
   chairsTop: 34,
@@ -180,7 +201,9 @@ export function councilLayout(window: { width: number; height: number }, chairs:
     for (let rows = fewest; rows <= most; rows += 1) {
       // A row count that leaves the columns as they were adds height and nothing else.
       if (rows > fewest && Math.ceil(count / (rows - 1)) === Math.ceil(count / rows)) continue;
-      const layout = placeChairs(window, count, form, COUNCIL_FORMS[form], rows, frame.fanMax);
+      const card = form === 'large' ? largeCard(window, count, rows) : COUNCIL_FORMS[form];
+      if (card === null) continue;
+      const layout = placeChairs(window, count, form, card, rows, frame.fanMax);
       if (layout.chairs.width > roomBeside(window, layout.government)) continue;
       // More rows are only taller.
       if (layout.fanView < frame.fanMin) break;
@@ -193,6 +216,30 @@ export function councilLayout(window: { width: number; height: number }, chairs:
 /** The width right of the government's column, where the chairs sit. */
 function roomBeside(window: { width: number }, government: number): number {
   return window.width - 2 * COUNCIL_FRAME.side - government - COUNCIL_FRAME.columnGap;
+}
+
+/**
+ * The large card's box for `rows` rows: `LARGE_CARD.most` wide where the row
+ * fits beside the government's column, else as wide as the room gives each
+ * chair, or null when that is under `LARGE_CARD.least`. The room keeps 4 px a
+ * chair for the hairline round each frame, as the cluster's width does.
+ */
+function largeCard(
+  window: { width: number },
+  count: number,
+  rows: number,
+): { width: number; height: number; inset: number } | null {
+  const base = COUNCIL_FORMS.large;
+  const cols = Math.ceil(count / rows);
+  const room = roomBeside(window, governmentWidths(window).wide) - cols * 4;
+  const each = Math.floor((room - (cols - 1) * COUNCIL_FRAME.slotGap) / cols) - 2 * base.inset;
+  const width = Math.min(LARGE_CARD.most, each);
+  return width >= LARGE_CARD.least ? { width, height: base.height, inset: base.inset } : null;
+}
+
+/** The government column's two widths on this window: the large ones on a large window. */
+export function governmentWidths(window: { width: number }): { wide: number; narrow: number } {
+  return window.width >= LARGE_WINDOW_MIN_WIDTH ? COUNCIL_FRAME.governmentLarge : COUNCIL_FRAME.government;
 }
 
 /**
@@ -213,7 +260,8 @@ function placeChairs(
   const cols = Math.ceil(count / rows);
   const width = cols * (card.width + 2 * card.inset) + (cols - 1) * frame.slotGap;
   const height = rows * (card.height + 2 * card.inset) + (rows - 1) * frame.rowGap;
-  const government = form === 'large' || form === 'full' || form === 'mid' ? frame.government.wide : frame.government.narrow;
+  const widths = governmentWidths(window);
+  const government = form === 'large' || form === 'full' || form === 'mid' ? widths.wide : widths.narrow;
   const left = window.height - frame.head - frame.chairsTop - height - frame.band;
   const fanView = Math.min(left, hand);
   const room = roomBeside(window, government);
@@ -252,7 +300,7 @@ function placeChairs(
 function briefLayout(window: { width: number; height: number }, count: number): CouncilLayout {
   const frame = COUNCIL_FRAME;
   const base = COUNCIL_FORMS.brief;
-  const room = roomBeside(window, frame.government.narrow);
+  const room = roomBeside(window, governmentWidths(window).narrow);
   const slot = base.width + 2 * base.inset;
   const fit = Math.max(1, Math.floor((room + frame.slotGap) / (slot + frame.slotGap)));
   const widest = count <= frame.cluster.most ? Math.min(fit, frame.cluster.cols) : fit;

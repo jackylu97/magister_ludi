@@ -35,6 +35,7 @@ import {
   COUNCIL_FORMS,
   COUNCIL_FRAME,
   DOCTRINE_STACK,
+  LARGE_CARD,
   LARGE_WINDOW_MIN_WIDTH,
   councilLayout,
   doctrineStackStep,
@@ -551,7 +552,7 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
   });
 
   it('takes the large card on a large window where there is room, and never under 1600 px wide', () => {
-    expect(COUNCIL_FORMS.large).toEqual({ width: 236, height: 256, inset: 6 });
+    expect(COUNCIL_FORMS.large).toEqual({ width: 264, height: 256, inset: 6 });
     const wide = councilLayout({ width: 1728, height: 1117 }, 15);
     expect([wide.form, wide.rows, wide.cols]).toEqual(['large', 3, 5]);
     expect(wide.fanView).toBeGreaterThanOrEqual(COUNCIL_FRAME.fanMin);
@@ -561,6 +562,72 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
         expect(councilLayout({ width: LARGE_WINDOW_MIN_WIDTH - 1, height }, chairs).form).not.toBe('large');
       }
     }
+  });
+
+  /**
+   * The user, 2026-11-26 (`docs/flags.md`, "Text sizes"): "I think the width
+   * of elements needs to be slightly bigger for 1728+". On a large window the
+   * chairs, the government's column, the hand's cards and the slips are about
+   * 12% wider than in commit 10d51025; under 1600 px wide nothing moves.
+   */
+  it('widens the Council’s parts by about 12% on a large window, and leaves a smaller window as it was', () => {
+    expect(LARGE_CARD).toEqual({ least: 236, most: 264 });
+    expect(COUNCIL_FRAME.government).toEqual({ wide: 200, narrow: 145 });
+    expect(COUNCIL_FRAME.governmentLarge).toEqual({ wide: 224, narrow: 162 });
+    // 1728 by 1117 with eleven and with fifteen chairs: the large card at its
+    // most, beside the wider government column, with the hand in view.
+    for (const [chairs, rows, cols] of [
+      [11, 3, 4],
+      [15, 3, 5],
+    ] as const) {
+      const layout = councilLayout({ width: 1728, height: 1117 }, chairs);
+      expect([layout.form, layout.rows, layout.cols, layout.card.width, layout.government], String(chairs)).toEqual([
+        'large',
+        rows,
+        cols,
+        264,
+        224,
+      ]);
+      expect(layout.fanView, String(chairs)).toBe(123);
+      expect(layout.bandTop + COUNCIL_FRAME.band + layout.fanView).toBe(1117);
+    }
+    // Where the row has less room the card gives up width, down to the face's
+    // own 236 px, before the chairs fall back to the full face.
+    const eleven = councilLayout({ width: 1920, height: 1080 }, 11);
+    expect([eleven.form, eleven.rows, eleven.cols, eleven.card.width]).toEqual(['large', 2, 6, 249]);
+    for (const width of [1600, 1728, 1920, 2560]) {
+      for (const height of [900, 1080, 1117, 1440]) {
+        for (let chairs = 1; chairs <= 18; chairs += 1) {
+          const layout = councilLayout({ width, height }, chairs);
+          if (layout.form !== 'large') continue;
+          const where = `${width}x${height}, ${chairs}`;
+          expect(layout.card.width, where).toBeGreaterThanOrEqual(LARGE_CARD.least);
+          expect(layout.card.width, where).toBeLessThanOrEqual(LARGE_CARD.most);
+          // The row as drawn, with the hairline round each frame, fits the room.
+          const room = width - 2 * COUNCIL_FRAME.side - layout.government - COUNCIL_FRAME.columnGap;
+          expect(layout.chairs.width + layout.cols * 4, where).toBeLessThanOrEqual(room);
+        }
+      }
+    }
+    // Under 1600 px wide the government column keeps its widths.
+    for (const chairs of [6, 8, 11, 15]) {
+      const layout = councilLayout({ width: 1440, height: 900 }, chairs);
+      expect(Object.values(COUNCIL_FRAME.government), String(chairs)).toContain(layout.government);
+    }
+    // The large face is drawn at 236 px in the box the layout gives it.
+    const face = style('orderFace.css');
+    expect(face).toContain(".order-face[data-large] {\n  --of-width: 236px;\n  --of-cord-y: 6.4em;\n  width: var(--council-card-w, 264px);");
+    // The hand's cards, the slips and the band's controls, in the large window's query.
+    const css = style('statecraftScreen.css');
+    const query = css.slice(css.indexOf('@media (min-width: 1600px) {'));
+    const block = query.slice(0, query.indexOf('\n}\n'));
+    expect(block).toContain('.council-fan .order-face,\n  .orders-fly.order-face {\n    width: 240px;');
+    expect(block).toContain('.council-slip {\n    width: 252px;');
+    expect(block).toContain(".council-shelf[data-form='grid'] .council-slip {\n    width: 276px;");
+    expect(block).toContain('.council-tab {\n    gap: 8px;\n    height: 38px;\n    padding: 0 14px;');
+    // A smaller window keeps the slips' widths from before.
+    expect(css).toContain('  width: 200px;\n  height: 100%;\n  padding: 5px 9px 5px 15px;');
+    expect(css).toContain(".council-shelf[data-form='grid'] .council-slip {\n  width: 220px;");
   });
 
   it('keeps the chairs where they were scrolled across a draw, and scrolls them under a card carried to the edge', () => {
@@ -588,7 +655,8 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
   });
 
   it('keeps every text at the type scale’s floor or more in the screen’s and the face’s rules', () => {
-    // No px size under the floor, 11.24 px, anywhere. The compact card takes
+    // No px size under the large set's floor, 11.24 px, anywhere: a plain size
+    // is drawn at every window size (`typeScale.test.ts`). The compact card takes
     // the full face's scale from its width variable, not from a font size.
     for (const tail of ['statecraftScreen.css', 'orderFace.css']) {
       const small = [...style(tail).matchAll(/font-size:\s*([\d.]+)px/g)].filter((match) => Number(match[1]) < 11.24);

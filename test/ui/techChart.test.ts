@@ -44,6 +44,7 @@ import {
   leastChartScale,
   packChart,
 } from '../../src/ui/techFit';
+import { LARGE_WINDOW_MIN_WIDTH } from '../../src/ui/councilLayout';
 import { techColumnCount } from '../../src/sim/techData';
 
 /**
@@ -775,13 +776,13 @@ describe('fitPacked', () => {
     expect(fit.overflow).toBeGreaterThan(0);
   });
 
-  it('never shrinks the chart’s smallest text under the type scale’s floor, and scrolls instead (ruled 2026-11-25)', () => {
-    // At the 16 px base the chart's smallest text is the floor itself, so the
-    // chart does not shrink at all and the whole overrun scrolls.
+  it('on a large window never shrinks the chart’s smallest text under the floor, and scrolls instead (ruled 2026-11-25)', () => {
+    // Text already at the floor: the chart does not shrink at all and the
+    // whole overrun scrolls.
     expect(leastChartScale(TEXT_FLOOR_PX)).toBe(1);
     expect(fitPacked(681, 1032, leastChartScale(TEXT_FLOOR_PX))).toEqual({ scale: 1, overflow: 1032 - 681 });
-    // A large window sets the type a step larger: the chart may shrink until
-    // that text is at the floor, and no further.
+    // The large set's smallest text is a step over the floor: the chart may
+    // shrink until that text is at the floor, and no further.
     const least = leastChartScale(TEXT_FLOOR_PX * 1.125);
     expect(least).toBeCloseTo(1 / 1.125, 9);
     const fit = fitPacked(681, 1032, least);
@@ -791,10 +792,17 @@ describe('fitPacked', () => {
     // when there is no text to keep.
     expect(leastChartScale(40)).toBe(CHART_SCALE_MIN);
     expect(leastChartScale(Number.POSITIVE_INFINITY)).toBe(CHART_SCALE_MIN);
-    // The page reads the chart's smallest text and passes it.
-    expect(uiSource('techTree.ts')).toContain(
-      'const fit = fitPacked(chart.clientHeight, content, leastChartScale(smallestTextPx(built)));',
-    );
+  });
+
+  it('shrinks to CHART_SCALE_MIN under 1600 px wide, as before 10d51025, and keeps the floor only on a large window (the user, 2026-11-26)', () => {
+    const source = uiSource('techTree.ts');
+    // The page asks the same width as the stylesheet's large-window query.
+    expect(source).toContain('const large = window.matchMedia(`(min-width: ${LARGE_WINDOW_MIN_WIDTH}px)`).matches;');
+    // Only a large window reads the chart's smallest text; a smaller one
+    // shrinks as far as CHART_SCALE_MIN, so the chart fits 1280 by 720.
+    expect(source).toContain('const least = large ? leastChartScale(smallestTextPx(built)) : CHART_SCALE_MIN;');
+    expect(source).toContain('const fit = fitPacked(chart.clientHeight, content, least);');
+    expect(LARGE_WINDOW_MIN_WIDTH).toBe(1600);
   });
 
   it('answers a stage nobody has laid out yet without dividing by zero', () => {

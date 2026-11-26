@@ -212,6 +212,7 @@ import { setYieldText } from './yieldMark';
 import { createInfoCard } from './infoCard';
 import { keywordNode, setDescriptorText } from './keywords';
 import {
+  CHART_SCALE_MIN,
   PACK_GAP_MAX,
   PACK_GAP_MIN,
   type PackCard,
@@ -224,6 +225,7 @@ import {
   packShelf,
   stackFields,
 } from './techFit';
+import { LARGE_WINDOW_MIN_WIDTH } from './councilLayout';
 import { BEAKER, researchProgress } from './researchProgress';
 import { resourceMarkNode } from './resourceMark';
 import { yieldElement as element } from './yieldMark';
@@ -2129,10 +2131,14 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     // sit in a pool of night it had just stopped using. The negative margins are
     // the layout box catching up with what is drawn.
     //
-    // The shrink stops where the chart's smallest text would go under the text
-    // floor (ruled 2026-11-25). That size is read from the page, because a
-    // large window sets the type a step larger; past it the chart scrolls.
-    const fit = fitPacked(chart.clientHeight, content, leastChartScale(smallestTextPx(built)));
+    // How far the chart may shrink (the user, 2026-11-26). Under 1600 px wide
+    // it shrinks as far as CHART_SCALE_MIN, as it did before commit 10d51025,
+    // so it fits a 1280 by 720 window. On a large window the shrink stops
+    // where the chart's smallest text, read from the page, would go under the
+    // text floor (ruled 2026-11-25); past that the chart scrolls.
+    const large = window.matchMedia(`(min-width: ${LARGE_WINDOW_MIN_WIDTH}px)`).matches;
+    const least = large ? leastChartScale(smallestTextPx(built)) : CHART_SCALE_MIN;
+    const fit = fitPacked(chart.clientHeight, content, least);
     if (fit.scale < 1) {
       const width = built.offsetWidth;
       built.style.transform = `scale(${fit.scale.toFixed(4)})`;

@@ -1,18 +1,22 @@
 /**
- * The type scale and its floors (ruled 2026-11-25, `docs/flags.md`, "Type
- * scale from typescale.com, and the crowded council").
+ * The type scale and its floors (ruled 2026-11-25 and 2026-11-26,
+ * `docs/flags.md`, "Type scale from typescale.com, and the crowded council"
+ * and "Text sizes").
  *
- * The scale is typescale.com's Major Second: a ratio of 1.125 from a base of
- * 16 px, so the steps are 11.24, 12.64, 14.22, 16, 18, 20.25, 22.78, 25.63,
- * 28.83, 32.44, 36.49, 41.05 and 46.18 px. On a window 1600 px wide or more
- * the base is 18 px, so every role is one step larger. The floors: no text
- * under the smallest step (11.24 px) at any window size, and no sentence under
- * 12.64 px. The tokens are named `--size-*` rather than the board's `--type-*`,
- * because `--type-*` already names the four chair-type inks.
+ * Two sets of sizes. Under 1600 px wide (the small set) the roles have the
+ * sizes they had before commit 10d51025: 11, 12, 13, 14, 16, 20, 32 and 44 px,
+ * with floors of 11 px for any text and 12 px for a sentence. At 1600 px wide
+ * or more (the large set) every role is a step of typescale.com's Major Second
+ * (a ratio of 1.125) from a base of 18 px, with floors of 11.24 and 12.64 px.
+ * The steps `--scale-*` are the Major Second from the base of the set in
+ * force: 16 px in the small set and 18 px in the large set. The tokens are
+ * named `--size-*` rather than the board's `--type-*`, because `--type-*`
+ * already names the four chair-type inks.
  *
- * This file reads the game's stylesheets as text and checks the tokens, the
- * large-window step, the floors and the labels' voice, so a rule written later
- * under the floor fails here and not in a player's eyes.
+ * This file reads the game's stylesheets as text and checks both sets, the
+ * media query that changes one into the other, the floors and the labels'
+ * voice, so a rule written later under a floor fails here and not in a
+ * player's eyes.
  *
  * Sizes in `em` or `%` are relative to a scaled thing (a card face, a tag
  * scaled to the board) and are not read here: only `px` and `rem` sizes, the
@@ -23,7 +27,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LARGE_WINDOW_MIN_WIDTH } from '../../src/ui/councilLayout';
 import { TEXT_FLOOR_PX } from '../../src/ui/techFit';
-import { scaleSizes, tokenSize } from './typeScaleHelpers';
+import { type SizeSet, largeQuery, scaleSizes, tokenSize } from './typeScaleHelpers';
 
 const SHEETS = import.meta.glob(
   ['../../src/style.css', '../../src/ui/*.css', '../../src/cardFaces.css', '../../src/displayFace.css'],
@@ -32,10 +36,17 @@ const SHEETS = import.meta.glob(
 
 const STYLE = Object.entries(SHEETS).find(([path]) => path.endsWith('/src/style.css'))![1];
 
-/** The smallest step, which is the floor for every text. */
-const FLOOR = 16 / 1.125 ** 3;
-/** The step a sentence may not go under. */
-const SENTENCE_FLOOR = 16 / 1.125 ** 2;
+/** The floor for any text in each set: the old 11 px, and the 16 px scale's smallest step. */
+const FLOOR: Record<SizeSet, number> = { small: 11, large: 16 / 1.125 ** 3 };
+/** The size a sentence may not go under in each set. */
+const SENTENCE_FLOOR: Record<SizeSet, number> = { small: 12, large: 16 / 1.125 ** 2 };
+/**
+ * The floor for a plain px size: it is drawn at every window size, so it must
+ * meet the higher of the two floors.
+ */
+const PLAIN_FLOOR = Math.max(FLOOR.small, FLOOR.large);
+const SETS: readonly SizeSet[] = ['small', 'large'];
+const ROLES = ['note', 'label', 'ui', 'body', 'name', 'heading', 'title', 'display'] as const;
 
 /** Every rule with a body and no nested block: the selector and its declarations. */
 function rules(css: string): { selector: string; body: string }[] {
@@ -85,7 +96,7 @@ function tokensIn(body: string): string[] {
 
 /**
  * The rules allowed under the floor, each with its reason. Anything else under
- * 11.24 px fails.
+ * a floor fails.
  */
 const UNDER_THE_FLOOR: Record<string, string> = {
   '.civ-yields.is-tight .civ-meter-icon': 'a drawn meter mark sized by the row it sits in, not text',
@@ -113,58 +124,72 @@ const UNDER_THE_FLOOR: Record<string, string> = {
  */
 const OLD_SCREEN_LABEL = (selector: string): boolean => selector.startsWith('.sc-');
 
-describe('the type scale (ruled 2026-11-25)', () => {
-  const sizes = scaleSizes(STYLE);
-  const steps = [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => sizes.get(n < 0 ? `--scale-minus-${-n}` : `--scale-${n}`)!);
+describe('the type scale (ruled 2026-11-25 and 2026-11-26)', () => {
+  const small = scaleSizes(STYLE, 'small');
+  const large = scaleSizes(STYLE, 'large');
+  const SIZES: Record<SizeSet, Map<string, number>> = { small, large };
+  const stepNames = [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (n < 0 ? `--scale-minus-${-n}` : `--scale-${n}`));
+  const roles = (set: SizeSet): Record<string, number> =>
+    Object.fromEntries(ROLES.map((role) => [role, Math.round(tokenSize(STYLE, role, set) * 100) / 100]));
 
-  it('is one Major Second scale, from one base and one ratio', () => {
+  it('keeps the small set, under 1600 px wide, at the sizes from before commit 10d51025 (the user, 2026-11-26)', () => {
+    expect(roles('small')).toEqual({ note: 11, label: 12, ui: 13, body: 14, name: 16, heading: 20, title: 32, display: 44 });
+    // The floor as a fixed size, for a rule that sizes its text from a box.
+    expect(tokenSize(STYLE, 'floor', 'small')).toBe(FLOOR.small);
+    // The plate size is a painting's caption, outside the scale, in both sets.
+    expect(tokenSize(STYLE, 'plate', 'small')).toBe(120);
+    expect(tokenSize(STYLE, 'plate', 'large')).toBe(120);
+  });
+
+  it('puts every role of the large set on a step of the Major Second from 18 px', () => {
+    expect(roles('large')).toEqual({
+      note: 12.64,
+      label: 14.22,
+      ui: 14.22,
+      body: 16,
+      name: 18,
+      heading: 22.78,
+      title: 36.49,
+      display: 51.96,
+    });
+    // Each role names a step, so it is exact, not a rounded number.
+    for (const role of ROLES) {
+      const step = stepNames.find((name) => Math.abs(large.get(name)! - large.get(`--size-${role}`)!) < 1e-9);
+      expect(step, role).toBeDefined();
+    }
+    // The large set is never smaller than the small set.
+    for (const role of ROLES) expect(large.get(`--size-${role}`)!, role).toBeGreaterThan(small.get(`--size-${role}`)!);
+    // The floor of the large set is the 16 px scale's smallest step, which the
+    // star chart keeps on a large window.
+    expect(tokenSize(STYLE, 'floor', 'large')).toBeCloseTo(FLOOR.large, 9);
+    expect(TEXT_FLOOR_PX).toBeCloseTo(FLOOR.large, 9);
+  });
+
+  it('keeps the steps on one Major Second scale, from one base and one ratio', () => {
     const root = STYLE.replace(/\/\*[\s\S]*?\*\//g, '');
     expect(root).toMatch(/--scale-base:\s*16px;/);
     expect(root).toMatch(/--scale-ratio:\s*1\.125;/);
-    // typescale.com's Major Second at 16 px, to two places.
-    expect(steps.map((step) => Math.round(step * 100) / 100)).toEqual([
-      11.24, 12.64, 14.22, 16, 18, 20.25, 22.78, 25.63, 28.83, 32.44, 36.49, 41.05, 46.18,
-    ]);
-    // Each step is the one below it times the ratio.
-    for (let index = 1; index < steps.length; index += 1) expect(steps[index]! / steps[index - 1]!).toBeCloseTo(1.125, 9);
-  });
-
-  it('puts every role on a step, with the label and the interface size on one', () => {
-    const role = (name: string): number => Math.round(tokenSize(STYLE, name) * 100) / 100;
-    expect({
-      note: role('note'),
-      label: role('label'),
-      ui: role('ui'),
-      body: role('body'),
-      name: role('name'),
-      heading: role('heading'),
-      title: role('title'),
-      display: role('display'),
-    }).toEqual({ note: 11.24, label: 12.64, ui: 12.64, body: 14.22, name: 16, heading: 20.25, title: 32.44, display: 46.18 });
-    // The plate size is a painting's caption, outside the scale.
-    expect(tokenSize(STYLE, 'plate')).toBe(120);
-    // The floor as a fixed size, for a rule that sizes its text from a box.
-    expect(tokenSize(STYLE, 'floor')).toBeCloseTo(FLOOR, 9);
-    expect(TEXT_FLOOR_PX).toBeCloseTo(FLOOR, 9);
-  });
-
-  it('steps every role up one step on a window 1600 px wide or more, by the base alone', () => {
-    // The media query changes the base and nothing else.
-    const query = /@media\s*\(min-width:\s*(\d+)px\)\s*\{\s*:root\s*\{([^{}]*)\}\s*\}/.exec(
-      STYLE.replace(/\/\*[\s\S]*?\*\//g, ''),
-    );
-    expect(query).not.toBeNull();
-    expect(Number(query![1])).toBe(LARGE_WINDOW_MIN_WIDTH);
-    expect(LARGE_WINDOW_MIN_WIDTH).toBe(1600);
-    expect(query![2]!.trim()).toBe('--scale-base: 18px;');
-    // At 18 px every role is the next step of the 16 px scale.
-    const large = scaleSizes(STYLE, 18);
-    for (const role of ['note', 'label', 'ui', 'body', 'name', 'heading', 'title', 'display']) {
-      expect(large.get(`--size-${role}`)!, role).toBeCloseTo(sizes.get(`--size-${role}`)! * 1.125, 9);
+    // typescale.com's Major Second at 16 px, to two places: the steps a rule
+    // names for a size between the roles in the small set.
+    const at16 = stepNames.map((name) => Math.round(small.get(name)! * 100) / 100);
+    expect(at16).toEqual([11.24, 12.64, 14.22, 16, 18, 20.25, 22.78, 25.63, 28.83, 32.44, 36.49, 41.05, 46.18]);
+    // Each step is the one below it times the ratio, and in the large set each
+    // step is one step of the 16 px scale larger.
+    for (let index = 1; index < stepNames.length; index += 1) {
+      expect(small.get(stepNames[index]!)! / small.get(stepNames[index - 1]!)!).toBeCloseTo(1.125, 9);
     }
-    expect(large.get('--size-note')!).toBeCloseTo(steps[1]!, 9);
-    // The fixed floor does not move.
-    expect(large.get('--size-floor')!).toBeCloseTo(FLOOR, 9);
+    for (const name of stepNames) expect(large.get(name)!, name).toBeCloseTo(small.get(name)! * 1.125, 9);
+  });
+
+  it('changes only the tokens on a window 1600 px wide or more, in one media query', () => {
+    const query = largeQuery(STYLE);
+    expect(query).not.toBeNull();
+    expect(query!.width).toBe(LARGE_WINDOW_MIN_WIDTH);
+    expect(LARGE_WINDOW_MIN_WIDTH).toBe(1600);
+    // The base, the eight roles and the floor, and nothing else.
+    const names = [...query!.body.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]!).sort();
+    expect(names).toEqual(['--scale-base', ...ROLES.map((role) => `--size-${role}`), '--size-floor'].sort());
+    expect(query!.body).toMatch(/--scale-base:\s*18px;/);
     // Every large-window query in the stylesheets is at the same width.
     for (const [path, css] of Object.entries(SHEETS)) {
       for (const match of css.matchAll(/@media[^{]*min-width:\s*(\d+)px/g)) {
@@ -174,14 +199,18 @@ describe('the type scale (ruled 2026-11-25)', () => {
     }
   });
 
-  it('sets no text under the floor, outside the stated exceptions', () => {
+  it('sets no text under the floor of either set, outside the stated exceptions', () => {
     const under: string[] = [];
     for (const [path, css] of Object.entries(SHEETS)) {
       for (const { selector, body } of rules(css)) {
         if (selector.startsWith('@')) continue;
-        const plain = sizesIn(body).some((size) => size < FLOOR - 0.005);
-        const floored = floorsIn(body).some((size) => size < FLOOR - 0.005);
-        const token = tokensIn(body).some((name) => (sizes.get(name) ?? FLOOR) < FLOOR - 0.005);
+        // A plain size is drawn at every window size, so it meets the higher floor.
+        const plain = sizesIn(body).some((size) => size < PLAIN_FLOOR - 0.005);
+        const floored = floorsIn(body).some((size) => size < PLAIN_FLOOR - 0.005);
+        // A token meets the floor of each set at its size in that set.
+        const token = SETS.some((set) =>
+          tokensIn(body).some((name) => (SIZES[set].get(name) ?? FLOOR[set]) < FLOOR[set] - 0.005),
+        );
         if ((plain || floored || token) && !(selector in UNDER_THE_FLOOR)) {
           under.push(`${path.replace('../../', '')}: ${selector}`);
         }
@@ -195,7 +224,7 @@ describe('the type scale (ruled 2026-11-25)', () => {
     for (const selector of Object.keys(UNDER_THE_FLOOR)) expect(selectors.has(selector), selector).toBe(true);
   });
 
-  it('sets a hint and the other sentences at the 12.64 px step or more', () => {
+  it('sets a hint and the other sentences at 12 px or more under 1600 px wide, and 12.64 px or more on a large window', () => {
     const sentences = [
       '.hint',
       '.help-list',
@@ -218,7 +247,9 @@ describe('the type scale (ruled 2026-11-25)', () => {
       expect(rule, selector).toBeDefined();
       const token = /font-size:\s*var\((--size-[a-z]+)\)/.exec(rule!.body)?.[1];
       expect(token, selector).toBeDefined();
-      expect(sizes.get(token!)!, selector).toBeGreaterThanOrEqual(SENTENCE_FLOOR - 0.005);
+      for (const set of SETS) {
+        expect(SIZES[set].get(token!)!, `${selector} (${set})`).toBeGreaterThanOrEqual(SENTENCE_FLOOR[set] - 0.005);
+      }
     }
   });
 

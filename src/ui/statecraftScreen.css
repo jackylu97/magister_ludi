@@ -1223,9 +1223,9 @@
 .council-slip {
   position: relative;
   flex: none;
-  /* 200 px at the type scale's 16 px base, and wider with the type on a
-     large window, so the slip's words keep their lines. */
-  width: calc(var(--scale-0) * 12.5);
+  /* 252 px on a large window, where the text is a step larger (the media
+     query at the end of this file). */
+  width: 200px;
   height: 100%;
   padding: 5px 9px 5px 15px;
   overflow: hidden;
@@ -1242,7 +1242,7 @@
 }
 
 .council-shelf[data-form='grid'] .council-slip {
-  width: calc(var(--scale-0) * 13.75);
+  width: 220px;
   height: auto;
   min-height: 138px;
 }
@@ -1725,7 +1725,16 @@
    in the hand, the card lifted on hover, the card that follows the pointer
    and the card that flies to the hand step up with it, from the 210 px face's
    text to the 236 px face's, which is 12.5% larger. The fan reads the card's
-   width from the page (`layFan`). */
+   width from the page (`layFan`).
+
+   The elements are also a little wider than their text grew (the user,
+   2026-11-26: "I think the width of elements needs to be slightly bigger for
+   1728+"), so the larger text wraps no sooner than the small set's. The
+   chairs and the government's column take their widths from the layout
+   (`LARGE_CARD`, `COUNCIL_FRAME.governmentLarge`); the rest are here, each
+   about 12% wider than in 10d51025: a hand card 214 to 240 px, a slip 225 to
+   252 px (248 to 276 px in the whole-hand layer), and a tab, Revert and
+   Confirm a little taller and wider. */
 @media (min-width: 1600px) {
   .council-fan,
   .orders-preview,
@@ -1736,7 +1745,31 @@
 
   .council-fan .order-face,
   .orders-fly.order-face {
-    width: 214px;
+    width: 240px;
+  }
+
+  .council-slip {
+    width: 252px;
+  }
+
+  .council-shelf[data-form='grid'] .council-slip {
+    width: 276px;
+  }
+
+  .council-tab {
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+  }
+
+  .orders-head-tools .orders-revert {
+    height: 38px;
+    padding: 0 18px;
+  }
+
+  .orders-head-tools .orders-confirm {
+    min-width: 212px;
+    height: 48px;
   }
 
   /* The whole-hand layer's ranks: the 104 by 162 card a step larger. */

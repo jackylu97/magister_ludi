@@ -238,9 +238,8 @@
   border: var(--of-rule) solid var(--of-ink-text);
   background: var(--of-paper);
   font-family: var(--face-card-title);
-  /* 11.25 px on the 210 px face, which holds the type scale's floor of
-     11.24 px. The board drew it at 11 px. */
-  font-size: 1.125em;
+  /* 11 px on the 210 px face, as the board drew it. */
+  font-size: 1.1em;
   letter-spacing: 0.14em;
   line-height: 1.4em;
   white-space: nowrap;
@@ -1442,12 +1441,15 @@
  * **The large card** (a large window, 1600 px wide or more): the full face
  * drawn at 236 px, so its text is one step of the type scale larger (12.5%),
  * with a picture as short as the 176 px card's, so fifteen chairs in three
- * rows still fit a 1728 by 1117 window. 236 by 256, the size
- * `COUNCIL_FORMS.large` lays out.
+ * rows still fit a 1728 by 1117 window. The box is wider than the face is
+ * drawn: up to 264 px, the width the Council's layout gives it
+ * (`--council-card-w`, `LARGE_CARD` in `councilLayout.ts`), so the larger
+ * text has room on each line (the user, 2026-11-26). 256 px tall.
  */
 .order-face[data-large] {
   --of-width: 236px;
   --of-cord-y: 6.4em;
+  width: var(--council-card-w, 264px);
   height: 256px;
 }
 
