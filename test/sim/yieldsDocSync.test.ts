@@ -419,12 +419,9 @@ describe('docs/yields.md mirrors the sequence the sim runs', () => {
     'periodic',
     'foundingRider',
     'offerRider',
-    'projectRider',
     'purchaseRider',
     'routeRider',
     'upkeepRebate',
-    'upkeepSurcharge',
-    'beadPerOccasion',
     'renown',
     'cityRenownPercent',
     // Batch L: a levy pays a town hammers once, through the production windfall.
@@ -442,18 +439,14 @@ describe('docs/yields.md mirrors the sequence the sim runs', () => {
     'effectAmplifier',
     // A door, not a yield (batch B1): a card opening an ability a technology
     // opens. Read by `hasAbility` alone.
-    'grantsAbility',
     'happiness',
     'happinessTierBoost',
     'metaRule',
     'meterRule',
     'pantheonSlots',
-    'landfall',
-    'periodicMuster',
     // Dominion batch D1: experience for units at the end of a turn. It pays no
     // voice; what a rank pays is a `windfallRider` on `rankEarned`.
     'drill',
-    'periodShorten',
     'pressure',
     'pressureRule',
     'rule',
@@ -474,10 +467,6 @@ describe('docs/yields.md mirrors the sequence the sim runs', () => {
     // beyond the borders pay nothing themselves: the works they open pay on the
     // hex, through the improvement table. The two cadence shapes move a hex or a
     // citizen, which pays no voice.
-    'unlocksImprovement',
-    'worksBeyond',
-    'encroach',
-    'migration',
     // Expansionist batch E9, Break the Sod's institution: a work counts as
     // older for the empire's cards. It pays no voice itself; the hex lines that
     // read a work's age pay at step 2.

@@ -1,3 +1,5 @@
+import { useFixtures } from './ledgerFoldFixtures';
+useFixtures();
 /**
  * **The deck, per card, and the lifetime tally** — batch S2 (`docs/flags.md`
  * (bbbbbb); the ruling: *"`PlayerStatecraft.tallies` per voice, one add a turn
@@ -76,7 +78,7 @@ function bench(): { state: GameState; playerId: number } {
   const wonder = BUILDING_IDS.find((id) => isWonder(id));
   if (wonder) city.buildings.push(wonder);
   const sc = playerById(state, 0)!.statecraft;
-  for (const order of ['weightsAndMeasures', 'theScriveners', 'theLampKeptLit'] as (typeof ORDER_IDS)[number][]) {
+  for (const order of ['commerceOpenMarket', 'commerceSaltTithes', 'travellersLetters'] as (typeof ORDER_IDS)[number][]) {
     if (!sc.orders.includes(order)) sc.orders.push(order);
     sc.slots.push({ card: order, sealedUntil: state.turn });
   }
@@ -108,10 +110,10 @@ describe('the deck, per card', () => {
   });
 
   it('credits a percentage-only card with a share of the gain, by its card', () => {
-    // The Lamp Kept Lit pays nothing but a quarter more science in the capital
+    // Rule input 3 pays nothing but a quarter more science in the capital
     // (ruling jj). Its line here is the gain it supplied, filed under *its* id.
     const { state, playerId } = bench();
-    const lamp = explainDeckLedger(state, playerId).find((line) => line.card === 'theLampKeptLit');
+    const lamp = explainDeckLedger(state, playerId).find((line) => line.card === 'travellersLetters');
     expect(lamp, 'the lamp has a line').toBeDefined();
     expect(lamp!.paid.science).toBeGreaterThan(0);
   });
@@ -216,10 +218,10 @@ describe('the lifetime tally', () => {
     const city = found(state, 0);
     createUnit(state, 0, 'warrior', city.col, city.row);
     const sc = playerById(state, 0)!.statecraft;
-    sc.slots.push({ card: 'theRecklessLevy', sealedUntil: state.turn });
+    sc.slots.push({ card: 'thePathfindersCompany', sealedUntil: state.turn });
     bumpRevision(state);
     recordDeckTally(state);
-    const row = sc.inPlayYieldTallies?.find((entry) => entry.card === 'theRecklessLevy');
+    const row = sc.inPlayYieldTallies?.find((entry) => entry.card === 'thePathfindersCompany');
     expect(row?.paid.gold).toBeLessThan(0);
   });
 
@@ -301,7 +303,7 @@ describe('renown, happiness and authority from sources in play', () => {
   function board() {
     const { state } = game();
     const city = found(state, 0);
-    city.buildings.push('templeOfArtemis', 'forbiddenCity', 'funeralGames', 'monument', 'library');
+    city.buildings.push('templeOfArtemis', 'forbiddenCity', 'cathedral', 'monument', 'library');
     const sc = playerById(state, 0)!.statecraft;
     if (!sc.orders.includes('localClerks')) sc.orders.push('localClerks');
     sc.slots.push({ card: 'localClerks', sealedUntil: state.turn });
@@ -319,9 +321,9 @@ describe('renown, happiness and authority from sources in play', () => {
     expect(row('forbiddenCity')).toEqual({ renown: 2, happiness: 0, authority: 5 });
     // Local Clerks: "Gain +3 authority".
     expect(row('localClerks')).toEqual({ renown: 0, happiness: 0, authority: 3 });
-    // The funeral games' happiness, the monument's authority and the library's
+    // The cathedral's happiness, the monument's authority and the library's
     // renown are an ordinary building's, as the six yield tallies read them.
-    for (const ordinary of ['funeralGames', 'monument', 'library']) expect(row(ordinary), ordinary).toBeUndefined();
+    for (const ordinary of ['cathedral', 'monument', 'library']) expect(row(ordinary), ordinary).toBeUndefined();
   });
 
   it('adds a level once for each turn it is held, and the score reads the sum', () => {
@@ -361,4 +363,3 @@ describe('renown, happiness and authority from sources in play', () => {
     }
   });
 });
-

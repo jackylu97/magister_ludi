@@ -224,14 +224,14 @@ describe('the recent worlds', () => {
   it('lists the newest four saves, newest first, each by its leader and its turn', () => {
     const storage = memorySaveStorage();
     shelve(storage, 'autosave', { name: 'Autosave', turn: 101, savedAt: 5000, leader: 'pachacuti' });
-    shelve(storage, 'named:one', { name: 'One', turn: 72, savedAt: 4000, leader: 'taizong' });
-    shelve(storage, 'named:two', { name: 'Two', turn: 30, savedAt: 1000, leader: 'modu' });
+    shelve(storage, 'named:one', { name: 'One', turn: 72, savedAt: 4000, leader: 'qinShiHuang' });
+    shelve(storage, 'named:two', { name: 'Two', turn: 30, savedAt: 1000, leader: 'joan' });
     shelve(storage, 'named:three', { name: 'Three', turn: 12, savedAt: 3000 });
     shelve(storage, 'quicksave', { name: 'Quicksave', turn: 200, savedAt: 2000, leader: 'pachacuti' });
     const worlds = recentWorlds(storage);
     expect(worlds.map((world) => [world.figure, world.slot.turn])).toEqual([
       ['Pachacuti', 101],
-      ['Emperor Taizong', 72],
+      ['Qin Shi Huang', 72],
       // A save with no leader is named by its own name.
       ['Three', 12],
       ['Pachacuti', 200],

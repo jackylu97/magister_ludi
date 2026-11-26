@@ -38,7 +38,6 @@ export const IN_PLAY_MARK_IDS = [
   'commission',
   'bead',
   'timed',
-  'malice',
   'door',
   'chair',
 ] as const;
@@ -94,12 +93,6 @@ export const IN_PLAY_MARKS: Record<InPlayMarkId, InPlayMarkDrawing> = {
     viewBox: '0 0 24 24',
     stroke: 1.5,
     shapes: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/>',
-  },
-  malice: {
-    note: 'a seal broken across: a malice a missed wager seated in a chair',
-    viewBox: '0 0 24 24',
-    stroke: 1.5,
-    shapes: '<path d="M12 3.5a8.5 8.5 0 1 0 0.01 0"/><path d="M9 6l3 5-2 3 3 5"/>',
   },
   door: {
     note: 'two cards, one laid over the other: the In play door in the corner panel',

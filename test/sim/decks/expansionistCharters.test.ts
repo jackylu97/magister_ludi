@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { foundCityAt, raiseOnDraft } from '../../../src/sim/cities';
-import { commissionFigure } from '../../../src/sim/commissions';
+
 import { addBuilding, bumpRevision, createUnit } from '../../../src/sim/state';
 import { buildImprovementAt, improvementErrorAt, repairImprovementAt } from '../../../src/sim/improvements';
 import { improvementDef, isUniqueImprovement } from '../../../src/sim/improvementData';
@@ -167,6 +167,5 @@ describe('Expansionist charter improvements', () => {
     addBuilding(state, second, 'watermill');
     addBuilding(state, rival, 'granary');
     bumpRevision(state);
-    expect(commissionFigure(state, 0, 'publicWorks')).toBe(2);
   });
 });

@@ -21,7 +21,6 @@ import { wagerIncome } from '../wagerMilestoneData';
 import { improvementFields, tileHasFreshWater } from '../improvementFields';
 import { atWar } from '../wars';
 import {
-  bestMeleeFor,
   bestOfClassFor,
   capitalCityOf,
   cityAt,
@@ -35,7 +34,6 @@ import {
   countedLuxuries,
   countedLuxuryCopies,
   isCoastalCity,
-  spendCitizen,
   nearestOwnedCity,
   ownedTiles,
   openedResource,
@@ -89,7 +87,7 @@ import {
   isUniqueImprovement,
   workForFamily,
 } from '../improvementData';
-import { type ProjectId, type ProjectPayout } from '../projectData';
+
 import { HEX_DIRECTIONS } from '../hex';
 import {
   type Tile,
@@ -196,7 +194,6 @@ import {
   type CardCombatLineEffect,
   type CardHappinessEffect,
   type CardId,
-  type CardLandfallEffect,
   type CardLevyEffect,
   type LevyUse,
   type CardPaysEffect,
@@ -222,7 +219,6 @@ import {
   type MeterRuleId,
   type OfferRuleId,
   type OnDraftWindfall,
-  type OrderBeadOccasion,
   type OrderId,
   type RateSource,
   type ChairType,
@@ -246,13 +242,12 @@ import {
   type RenownShareRows,
 } from '../statecraftData';
 import { type TerrainId, TILE_YIELD_KEYS, isWaterTerrain } from '../terrainData';
-import { type BeadGrantId, anyBeadDef, isBeadCardId } from '../beadData';
+import { anyBeadDef, isBeadCardId } from '../beadData';
 // Resource effects also read card effects. Both modules call each other only inside functions.
 import { unitHealthBonus } from '../resourceEffects';
 // A luxury's lines on one building, for the building's package (batch R2b).
 // The same function-level edge as the line above.
 import { resourceLinesOnBuilding } from '../resourceEffects';
-import { isMaliceId, maliceDef } from '../maliceData';
 // The figure's own table, a leaf, so the twelfth source of the law costs this
 // module no edge it did not already have. See `buildLiveEffects`.
 import {
@@ -262,7 +257,7 @@ import {
   leaderAbilityEffects,
   leaderDef,
 } from '../leaderData';
-import { beadCapEffects } from '../beads';
+
 // Copying the Enemy reads a technology's cost. Research also reads card effects.
 // Both modules defer these calls until a game is running.
 import { completeCurrentResearch, grantCapturedTechnology, explainTechCost, foldTechCost, techChainOf } from '../tech';
@@ -277,7 +272,6 @@ import { knowsMoreTechs, metRivals } from '../rivals';
 // asks it.
 import { techsGrant } from '../techData';
 import {
-  type AbilityId,
   type TechAge,
   type TechId,
   BUILDING_UNLOCK_TECH,
@@ -375,15 +369,6 @@ const CLASS_WORD = {
   bead: 'Bead',
   tech: 'Technology',
   /**
-   * **The malice** (batch G3, `docs/wager.md` §4) — a card a missed wager seats
-   * in one of your own chairs. One word, like every other class, because the
-   * whole design of the thing is that it is an Order with a bad face: the Ledger
-   * prints "Malice · The Lean Years" beside "Order · Silk Roads" and the reader
-   * needs no second vocabulary to know which is which. The *red* is the screen's
-   * business; the class is this table's.
-   */
-  malice: 'Malice',
-  /**
    * The Cathedral's patron (Entry LV). It is prefixed with the building's own
    * name on the line — "Cathedral · The Choir Loft" — because a player reading a
    * ledger has to know *which* stones are paying, and "Consecration · The Choir
@@ -467,37 +452,8 @@ function readCardDef(id: CardId): CardDefBase {
     const def = leaderDef(id);
     return { name: def.name, flavor: '', text: '', effects: leaderAbilityEffects(id) };
   }
-  // The **eleventh** class (batch G3): a malice. It is already written in this
-  // vocabulary on its own row, so the adaptation is one field — the row's `note`
-  // is its plain-words sentence, exactly as a technology's is — and the arm
-  // exists so that a breakdown line carrying a malice id resolves to a name and
-  // a `describeCard` like every other line.
-  if (isMaliceId(id)) {
-    const def = maliceDef(id);
-    return { name: def.name, flavor: def.flavor, effects: def.effects, note: def.note };
-  }
-  // The **seventh** class, and the one that walks: a great person's legacy is a
-  // list of effects in this vocabulary on a row of another table
-  // (`greatPeopleData.ts`), adapted into the card shape here rather than copied
-  // into a second table that could disagree with it. Asked *before* the building
-  // arm below, because the two id spaces are disjoint and the cheaper guard
-  // should not have to prove it. A row with an **empty** legacy is a name whose
-  // ratified text needs a shape that does not exist yet; it answers a
-  // card-shaped nothing, which is exactly what it is worth to this evaluator.
-  // The **eighth** class (the Bead Race): a bead's boon may carry a cap, and the
-  // row is adapted into the card shape here for the great person's reason
-  // exactly — one lookup, one label, one `describeCard`, rather than a parallel
-  // evaluator for a fourth table. Asked before the building arm for its reason:
-  // the id spaces are disjoint and the cheaper guard should not have to prove it.
   if (isBeadCardId(id)) {
-    const { def } = anyBeadDef(id);
-    const boon = 'boon' in def ? def.boon : undefined;
-    return {
-      name: def.name,
-      flavor: 'flavor' in def ? def.flavor : '',
-      effects: boon?.effects ?? [],
-      deferred: def.deferred,
-    };
+    return { name: anyBeadDef(id).def.name, flavor: '', effects: [] };
   }
   if (isGreatPersonId(id)) {
     const def = greatPersonDef(id);
@@ -882,32 +838,10 @@ export function forgetTheLaw(state: GameState): void {
 }
 
 /**
- * Every effect currently reaching this empire, in one fixed order: the
- * government's signature, then its Doctrines in the order they were taken, then
- * the slotted Orders in **slot order**, then the malices seated among them
- * (batch G3 — beside the chairs, for the reason the source itself states), then,
- * under Scutage, the yields of the Orders off their chairs (batch DT11), then
- * the pantheon's beliefs, then the
- * wonders this empire's cities hold, then the legacies of the great people it
- * has spent, then what it is carrying that runs out, then the caps its beads
- * pay, then **the technologies it holds** (the tenth source, the tree pass of
- * 2026-08-30 — a node's gift is sometimes a rule), then the religions whose holy
- * city it holds.
- *
- * **The** walk. Every reader below filters this and none of them repeats the
- * gating or the ordering — which is how "one evaluator" stays
- * true as the table grows. Slot order rather than collection order because a
- * slot is a position the player arranged, and a ledger that reordered itself
- * when a card was re-slotted would be a ledger that looks wrong for no reason.
- *
- * `conditionRule` is flattened *here*, so no reader ever sees one: a gated
- * clause either contributes its inner effects or contributes nothing, and it
- * carries its parent card's label either way.
- *
- * **The list is shared, and it is not yours to write to.** Since batch 10 it is
- * remembered per state and per seat (`liveReading`), so two readers a
- * microsecond apart get the same array rather than two builds of it; the type
- * says `readonly` because that is the only thing keeping the memo honest.
+ * Collect effects in a fixed order: government, Doctrines, seated Orders,
+ * off-chair Orders allowed by a rule, pantheon, buildings, legacies, timed
+ * effects, technologies, religion and leaders. Each source uses the same
+ * effect vocabulary. The result is cached by state revision and economy clock.
  */
 export function liveEffects(state: GameState, playerId: number): readonly LiveCardEffect[] {
   return liveReading(state, playerId).list;
@@ -1005,21 +939,6 @@ function buildLiveEffects(state: GameState, playerId: number): LiveCardEffect[] 
         readAgain(state, playerId, list, seated, label, orderDef(seated).effects, CHAIR_READS_ONCE);
       }
     }
-  }
-  // **The eleventh source** (batch G3, `docs/wager.md` §4): the malices a missed
-  // wager seated in this realm's chairs. Read off `Player.malices` in seating
-  // order, which is the order they were dealt.
-  //
-  // It is here, immediately after the Orders and not at the foot of the walk
-  // where every later source was added, and that is the one place this file
-  // departs from "each source last in turn". The reason is the chairs: a malice
-  // *occupies* one, the ledger beside it is a column of chairs, and a line
-  // printed forty rows below the council it sits in would divorce the punishment
-  // from the thing it costs. The order still never reshuffles itself — a malice
-  // arrives at a judgement and leaves at one, and nothing moves it in between.
-  for (const held of holder.malices) {
-    if (!isMaliceId(held.id)) continue;
-    push(held.id, CLASS_WORD.malice, maliceDef(held.id).effects);
   }
   // **The Orders off their chairs** (batch DT11, Scutage): a labelled copy of each
   // line a card off its chair pays, so every reader of `pays` works unchanged and
@@ -1160,27 +1079,6 @@ function buildLiveEffects(state: GameState, playerId: number): LiveCardEffect[] 
   // fact about a town and this is a fact about everybody.
   const seat = playerById(state, playerId);
   if (seat?.timed !== undefined) list.push(...timedLive(state, playerId, seat));
-  // **The ninth source** (the Bead Race, design ledger Entry VI): the *caps* a
-  // bead's boon granted — a permanent step in contentment, in authority
-  // capacity, in route capacity. Read off `Player.beads` every time rather than
-  // settled once when the bead was earned, which is what keeps a bead's cap an
-  // ordinary card effect in every ledger it reaches instead of a number
-  // somebody added to a meter. `beadCapEffects` answers `[]` for the
-  // overwhelmingly common seat holding no bead that pays one.
-  //
-  // Last, after the law, the gods, the stones, the dead and the bill, for the
-  // reason each of those is last in turn: it is the order they were acquired
-  // in, so no ledger reshuffles itself. A bead is `CardId`'s eighth class and
-  // is adapted here rather than in `anyCardDef` — a bead is not drafted and not
-  // slotted; like every card since 2026-09-04 it is exactly what its row says.
-  if (seat) {
-    for (const held of beadCapEffects(seat)) {
-      for (const effect of held.effects) {
-        if (effect.kind === 'conditionRule') continue;
-        list.push({ source: `${CLASS_WORD.bead} · ${held.name}`, card: held.id, effect });
-      }
-    }
-  }
   // **The tenth source** (the tree pass of 2026-08-30): *the technologies you
   // hold*. A node's gift is sometimes a rule rather than a thing — the fallen
   // become verse, a seized town costs one authority less, settlers come
@@ -8036,20 +7934,6 @@ function rebateReaches(
 }
 
 /**
- * **Does this empire's law make this piece free of upkeep?** True when a live
- * rebate row with `free` reaches it (Dominion batch D8). A free piece costs
- * nothing at all, so `cardUpkeepSurchargeLines` charges it nothing either: The
- * Marian Reforms' free soldiers pay no Centurions' coin (the user's ruling of
- * 2026-10-16 that this pair cancels; the triage's reading 71).
- */
-function freeByLaw(state: GameState, playerId: number, unit: Unit): boolean {
-  for (const { effect } of effectsOfKind(state, playerId, 'upkeepRebate')) {
-    if (effect.free === true && rebateReaches(state, playerId, effect, unit) > 0) return true;
-  }
-  return false;
-}
-
-/**
  * **Can this piece's upkeep tell where it stands?** `stepIsSeen` (`movement.ts`) asks
  * this when a step crosses the owner's border (`'border'`) or passes a town's gate
  * (`'gate'`), because `rebateReaches` and `cardUpkeepSurchargeLines` read a position
@@ -8064,7 +7948,7 @@ export function upkeepAsksWhere(state: GameState, unit: Unit, ask: 'border' | 'g
   const law = slateMemo(state, 'economy', 'upkeepWhere', String(unit.ownerId), () => {
     const wheres: (string | undefined)[] = [
       ...effectsOfKind(state, unit.ownerId, 'upkeepRebate').map(({ effect }) => effect.where),
-      ...effectsOfKind(state, unit.ownerId, 'upkeepSurcharge').map(({ effect }) => effect.where),
+
     ];
     return {
       border: wheres.includes('ownTerritory') || wheres.includes('foreignTerritory'),
@@ -8144,58 +8028,6 @@ export function cardUpkeepWaiverLines(
     }
   }
   return cards.map((card, i) => ({ card, source: timedSourceWords(card), gold: sums[i] ?? 0 }));
-}
-
-/**
- * What this empire's cards **add** to its payroll, piece by piece — The Reckless
- * Levy's coin a soldier.
- *
- * `cardUpkeepRebateLines`' twin, and every clause of that function's docblock
- * holds here with the sign turned round: `costOf` is handed in so the arrow to
- * `upkeep.ts` stays one-way, the filters are the same two readings, and one line
- * per card means two levies read as two reasons.
- *
- * The one difference is the clamp, and it is a rule rather than an oversight: a
- * rebate is floored at what a piece costs, because a card that paid more than
- * the army did would be a mint, and a **charge has no ceiling** — an empire that
- * cannot carry its own levy goes into arrears and the creditors take a piece,
- * which is a rule the game already has (`disbandCandidate`). A piece the empire
- * pays nothing for is charged nothing all the same: the three exemptions are
- * facts about what an army is, and a levy makes an army dearer rather than
- * making a settler a soldier.
- */
-export function cardUpkeepSurchargeLines(
-  state: GameState,
-  playerId: number,
-  costOf: (unit: Unit) => number,
-): CardUpkeepLine[] {
-  const list: CardUpkeepLine[] = [];
-  for (const { source, card, effect } of effectsOfKind(state, playerId, 'upkeepSurcharge')) {
-    const on = effect.amount;
-    if (on <= 0) continue;
-    let gold = 0;
-    for (const unit of state.units) {
-      if (unit.ownerId !== playerId) continue;
-      if (!unitMatches(unit.type, effect.class)) continue;
-      if (effect.where === 'ownTerritory') {
-        if (tileOwnerPlayerId(state, unit.col, unit.row) !== playerId) continue;
-      }
-      if (effect.where === 'foreignTerritory') {
-        if (tileOwnerPlayerId(state, unit.col, unit.row) === playerId) continue;
-      }
-      // Centurions (Dominion batch D8): only the pieces holding the rank.
-      if (effect.rank !== undefined && !holdsRank(unit, effect.rank)) continue;
-      // Already on the payroll, or the levy is not what made it cost anything.
-      if (costOf(unit) <= 0) continue;
-      // A piece the law makes free costs nothing at all, its surcharges
-      // included (Dominion batch D8, `freeByLaw`).
-      if (freeByLaw(state, playerId, unit)) continue;
-      gold += on;
-    }
-    if (gold <= 0) continue;
-    list.push({ card, source, gold });
-  }
-  return list;
 }
 
 /** One percentage a card puts on a named rule. */
@@ -9670,13 +9502,6 @@ export function unitMatches(type: UnitTypeId, filter?: UnitFilter, ownerAge?: nu
   }
   if (filter.category !== undefined && def.category !== filter.category) return false;
   if (filter.ranged !== undefined && (def.range !== undefined) !== filter.ranged) return false;
-  // "Religious units", asked of the roster's own marker. Absent on every type
-  // that digs, so `=== true` is the reading and `false` means "the ones that
-  // do not pray" — which is how the Pyramids reach the worker without reaching
-  // the augur standing beside it in the same `modelClass`.
-  if (filter.consecrates !== undefined && (def.consecrates === true) !== filter.consecrates) {
-    return false;
-  }
   // "Scouts", asked of the roster's own marker (`isExplorer`) rather than of a
   // name — Wolf-Runners reaches the commando a later age adds without its row
   // being touched, exactly as `consecrates` reaches the prophet.
@@ -9691,7 +9516,7 @@ export function unitMatches(type: UnitTypeId, filter?: UnitFilter, ownerAge?: nu
   // markers rather than of names — see `UnitFilter.religious`.
   if (filter.religious !== undefined) {
     const religious =
-      def.prophesies === true || def.proclaims === true || def.purges === true || def.consecrates === true;
+      def.prophesies === true || def.proclaims === true || def.purges === true;
     if (religious !== filter.religious) return false;
   }
   // The named row, asked last because it is the narrowest thing the filter can
@@ -11837,99 +11662,6 @@ export function slottedOrdersOfFlavour(
 }
 
 /**
- * **What this empire's law hangs on a piece that has just come ashore** —
- * Admiralty's three turns, and nothing else today (`CardLandfallEffect`).
- *
- * A reader like every other, so the *walk* that lands the piece
- * (`advanceAlongPath`, `movement.ts`) never touches a `CardEffect`: it asks what
- * the law gives a landing and stamps whatever comes back. The card is carried
- * out with each row because the stamp is labelled with it — a `TimedEffect`
- * names the card that hung it, which is how the ledger says "Admiralty · 2 turns
- * left" without this file being asked again.
- *
- * A row is returned whatever it carries, including nothing at all: the caller
- * skips an empty bag, which is the honest reading of a row that promises nothing
- * rather than an empty list written onto a soldier.
- */
-export function cardLandfallEffects(
-  state: GameState,
-  playerId: number,
-): { card: CardId; source: string; effect: CardLandfallEffect }[] {
-  const list: { card: CardId; source: string; effect: CardLandfallEffect }[] = [];
-  for (const { source, card, effect } of effectsOfKind(state, playerId, 'landfall')) {
-    list.push({ card, source, effect });
-  }
-  return list;
-}
-
-/**
- * Musters the pieces this empire's cards raise **on a cadence** — The Standing
- * Levy's spear, and nothing else today.
- *
- * A phase reads a list this file produced, the cadence is an absolute
- * `turn % every === 0` comparison, and the delivery goes through
- * `realiseItem` — the one routine that means "the city now has the thing" — so
- * a levied spearman is spawned by production's own convention and goes on no
- * payroll (`free`, exactly as a windfall's gift does).
- *
- * A seat with no capital, no buildable melee row, or nowhere to put the piece
- * simply raises nothing this turn. That is the same refusal a purchase and a
- * completion grant get, and it is silent for their reason: a town with a full
- * doorstep is not an error, it is a full doorstep.
- *
- * The wild is skipped for `runStatecraft`'s reason — it holds no cards — and
- * every sweep is in `realPlayers`, roster, then card order, so a replay
- * reproduces the musters in one fixed order.
- */
-export function musterPeriodicUnits(state: GameState): void {
-  for (const player of realPlayers(state)) {
-    for (const { card, effect } of effectsOfKind(state, player.id, 'periodicMuster')) {
-      const every = Math.floor(effect.every);
-      if (every <= 0 || state.turn % every !== 0) continue;
-      // Double Time (Dominion batch D7): an Order's muster happens twice, so
-      // each town raises two units (the triage's reading 3).
-      const times = turnEffectRepeats(state, player.id, card);
-      // The capital, or (The Nation in Arms) every town the scope admits, in
-      // founding order. The list is taken before anything is raised.
-      const capital = capitalCityOf(state, player.id);
-      const seats =
-        effect.where === 'city'
-          ? citiesOf(state, player.id).filter(
-              (city) => effect.scope === undefined || cityScopeAdmits(state, city, effect.scope),
-            )
-          : capital
-            ? [capital]
-            : [];
-      for (const seat of seats.flatMap((town) => Array.from({ length: times }, () => town))) {
-        const type = effect.unit === 'bestMelee' ? bestMeleeFor(state, player.id) : effect.unit;
-        if (type === null) continue;
-        const tile = spawnTileFor(state, seat, type);
-        if (!tile) continue;
-        // **For a citizen** (Dominion batch D5, Total Mobilisation): the town
-        // pays one, through the famine's and the levy's routine, before the
-        // unit is raised. A town of one citizen cannot pay and raises nothing.
-        // The town is re-seated, as a levy's is (`refreshCityDerived`).
-        if (effect.costsCitizen === true) {
-          if (spendCitizen(state, seat) === null) continue;
-          refreshCityDerived(state, seat);
-        }
-        // The row's own mark on the levy it raises — The Levée en Masse's point
-        // of movement, kept for the rest of that piece's life. Handed to
-        // `realiseItem` beside `free` and written by `createUnit`, the one
-        // writer of a stamp, so a mustered conscript is stamped exactly where a
-        // completed warrior is.
-        realiseItem(
-          state,
-          seat,
-          { kind: 'unit', id: type, tile },
-          { free: true, stamp: effect.stamp },
-        );
-      }
-    }
-  }
-}
-
-/**
  * **The drill phase** (Dominion batch D1): at the end of a turn, the units each
  * empire's `drill` effects reach gain experience — The Drill Grounds, The
  * Regimental Schools and The Tactica.
@@ -12313,10 +12045,7 @@ function periodOf(everyTurns: number, shorten: number): number {
 export function runPeriodicBoons(state: GameState): void {
   for (const player of realPlayers(state)) {
     const sc = player.statecraft;
-    let shorten = 0;
-    for (const { effect } of effectsOfKind(state, player.id, 'periodShorten')) {
-      shorten += Math.floor(effect.turns);
-    }
+    const shorten = 0;
     // The chairs first, in slot order — the stamped clock.
     const seated = new Set<CardId>();
     for (const [chair, slot] of sc.slots.entries()) {
@@ -13800,43 +13529,6 @@ export function spendableGold(state: GameState, playerId: number): number {
   return player.gold - cardSpendFloor(state, playerId);
 }
 
-/**
- * Which **glass beads** this empire's standing cards mint on this occasion.
- *
- * The card half of the four Æra V bead Orders, and the whole of what this module
- * knows about them: it answers *which rows*, and `awardOrderBeads` (`beads.ts`)
- * answers *how a bead is earned*, which is `awardBead` and nothing else. The
- * evaluator's one-switch rule is kept exactly — `beadPerOccasion` is read here
- * and nowhere else in the game.
- *
- * `count` is the empire's own running total of this occasion, the one the seam
- * already keeps. A row asking for a **rhythm** (`every`) is paid only on a
- * multiple of it, and paid nothing at all where the seam counts nothing: a card
- * that promises a bead for every second deed and was handed no tally would
- * otherwise pay on the first, which is the card lying about itself. A row with
- * no rhythm ignores `count` altogether.
- *
- * File order, like every other fold here, so two Orders minting on one occasion
- * always resolve the same way.
- */
-export function cardBeadOccasions(
-  state: GameState,
-  playerId: number,
-  occasion: OrderBeadOccasion,
-  count?: number,
-): BeadGrantId[] {
-  const minted: BeadGrantId[] = [];
-  for (const { effect } of effectsOfKind(state, playerId, 'beadPerOccasion')) {
-    if (effect.occasion !== occasion) continue;
-    const every = Math.max(1, Math.floor(effect.every ?? 1));
-    if (every > 1) {
-      if (count === undefined || count <= 0 || count % every !== 0) continue;
-    }
-    minted.push(effect.bead);
-  }
-  return minted;
-}
-
 // --- draft offers -----------------------------------------------------------
 
 /** Does this empire hold a card declaring this offer rule? */
@@ -14079,11 +13771,6 @@ export function cardUnlocksImprovement(
   playerId: number,
   improvement: ImprovementId,
 ): boolean {
-  // A seated card, through the live walk, so it opens the row only while it
-  // sits in a chair (the triage's reading 31).
-  for (const { effect } of effectsOfKind(state, playerId, 'unlocksImprovement')) {
-    if (effect.improvement === improvement) return true;
-  }
   // A charter is never seated, so the seat's whole collection is asked rather
   // than its live effects: a drafted card stays in `orders` for good.
   const seat = playerById(state, playerId);
@@ -14093,20 +13780,6 @@ export function cardUnlocksImprovement(
     if (charterImprovements(orderDef(id).charter).includes(improvement)) return true;
   }
   return false;
-}
-
-/**
- * **How far beyond this empire's borders its workers may lay a kind of work**
- * (Expansionist batch E4, The Garden Frontier's tended works): the largest
- * `reach` of the seated `worksBeyond` effects naming the kind, or nought. Read
- * by `improvementGroundError` (`improvements.ts`).
- */
-export function worksBeyondReach(state: GameState, playerId: number, works: 'tended'): number {
-  let reach = 0;
-  for (const { effect } of effectsOfKind(state, playerId, 'worksBeyond')) {
-    if (effect.works === works) reach = Math.max(reach, Math.floor(effect.reach));
-  }
-  return reach;
 }
 
 // --- what the whole collection holds ----------------------------------------
@@ -14223,51 +13896,6 @@ export function cardScopeOpensBuilding(
   return cardUnlockScopes(state, playerId, building).some((scope) =>
     cityScopeAdmits(state, city, scope, playerId),
   );
-}
-
-// --- verbs and units a card opens -------------------------------------------
-
-/**
- * Does one of this empire's cards hand over this **verb**? The Muses' Call's
- * one clause.
- *
- * `cardUnlocksBuilding`'s sibling in every respect, one register over: that one
- * is asked by `isUnlocked` for a shelf and this one by `hasAbility` (`tech.ts`)
- * for a verb, so a door has one answer whether it was the tree that opened it
- * or the empire's own law. `CardGrantsAbilityEffect`'s docblock is where the
- * design reason lives; `hasAbility` is the one reader of this function, exactly
- * as `isUnlocked` is the one reader of that one.
- */
-export function cardGrantsAbility(
-  state: GameState,
-  playerId: number,
-  ability: AbilityId,
-): boolean {
-  for (const { effect } of effectsOfKind(state, playerId, 'grantsAbility')) {
-    if (effect.ability === ability) return true;
-  }
-  return false;
-}
-
-/**
- * Does this **row** of effects hand over this verb? A question about a card's
- * printed clauses, asked of the data table and not of any seat.
- *
- * `riteTeachingCard` (`religion.ts`) asks it to name the Order that teaches a
- * card-taught rite. It lives here because this module is the one that reads
- * `CardEffect.kind`. It is not a second answer to "may this empire do that",
- * which stays `cardGrantsAbility`'s through `hasAbility`: a row naming a verb
- * says which card would teach it, not that anybody holds the card.
- *
- * A grant inside a `conditionRule` counts, because the card still teaches the
- * verb when its condition holds.
- */
-export function effectsGrantAbility(effects: readonly CardEffect[], ability: AbilityId): boolean {
-  for (const effect of effects) {
-    if (effect.kind === 'grantsAbility' && effect.ability === ability) return true;
-    if (effect.kind === 'conditionRule' && effectsGrantAbility(effect.then, ability)) return true;
-  }
-  return false;
 }
 
 /**
@@ -14478,33 +14106,6 @@ export function cardZocIgnored(
   piece: Unit,
 ): boolean {
   return cardRuleHolds(state, playerId, 'ignored', piece.type, piece);
-}
-
-/**
- * What this empire's cards add to one turn of one **project's** payout, summed
- * per voice — the Water Clock of Su Song's beakers on Scholarship.
- *
- * A bag rather than a list, because the consumer banks it into three pools and
- * there is no breakdown to print: the panel quotes a project's *rate*, and the
- * rate a rider changes is the rate the panel should quote (`projectRate` reads
- * this through `projectPays`). A flat addition to what comes out, never to the
- * hammers going in — see the shape's docblock for why that keeps Entry XXVI's
- * argument closed.
- */
-export function cardProjectPays(
-  state: GameState,
-  playerId: number,
-  project: ProjectId,
-): ProjectPayout {
-  const bag: ProjectPayout = {};
-  for (const { effect } of effectsOfKind(state, playerId, 'projectRider')) {
-    if (effect.project !== project) continue;
-    for (const key of ['gold', 'science', 'faith', 'culture'] as const) {
-      const amount = (effect.pays[key] ?? 0);
-      if (amount !== 0) bag[key] = (bag[key] ?? 0) + amount;
-    }
-  }
-  return bag;
 }
 
 // --- renown -----------------------------------------------------------------

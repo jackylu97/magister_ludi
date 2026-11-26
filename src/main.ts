@@ -120,6 +120,7 @@ import {
 } from './ui/savesPanel';
 /* The landing's three steps (batch L7, docs/flags.md (yyyy)). The step logic
    and every word it prints are `landingFlow.ts`; what is here is the wiring. */
+
 import {
   type LandingFlow,
   STEP_CRUMB,
@@ -264,7 +265,7 @@ import { type LeaderSheet, createLeaderSheet } from './ui/leaderSheet';
 import { type LeaderSelect, createLeaderSelect, seatLeaders } from './ui/leaderSelect';
 import { type CensusSheet, censusPage, createCensusSheet } from './ui/censusSheet';
 import { censusBlocker, lastCensus } from './sim/census';
-import { wagerBlocker } from './sim/wagers';
+import { milestonePickNeeded } from './sim/wagerMilestones';
 import { type UnitPanel, createUnitPanel, disbandPrompt } from './ui/unitPanel';
 import { YIELD_GLYPH, figure as countFigure } from './ui/figures';
 import type { HoverInfo, LensMode, MapView } from './ui/mapView';
@@ -4478,7 +4479,7 @@ async function boot(initial: Game | null): Promise<void> {
     if (pendingBeadAge !== null && wagerSheet) {
       pendingBeadAge = null;
       const seat = controls.localPlayerId();
-      if (wagerBlocker(game.state, seat) !== null) wagerSheet.open();
+      if (milestonePickNeeded(game.state, seat)) wagerSheet.open();
       return;
     }
     // **The census, last of the four** (batch C1, `docs/wager.md` §10). Raised
@@ -4744,8 +4745,6 @@ async function boot(initial: Game | null): Promise<void> {
           name: award.name,
           kind: award.kind,
           family: award.family,
-          // The settlement's own sentences, already banked and already plain.
-          boon: award.boon,
           rod: rods[index] ?? rod,
         });
       });
@@ -5272,9 +5271,9 @@ async function boot(initial: Game | null): Promise<void> {
     closeButton: requireElement('wager-close'),
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
-    stake: (index) => {
+    stake: (index, mark, age) => {
       const seat = controls.localPlayerId();
-      const result = send({ type: 'chooseWager', playerId: seat, index });
+      const result = send({ type: 'chooseWager', playerId: seat, index, mark, age });
       if (!result.ok) controls.guide(`☞ ${result.error}`);
       abacus?.refresh();
       return result.ok;
@@ -6221,15 +6220,6 @@ async function boot(initial: Game | null): Promise<void> {
     onPillage: () => {
       controls.pillage();
       updatePanel(null, renderer.getHover());
-    },
-    consecrateBlocker: () => controls.consecrateBlocker(),
-    onConsecrate: () => {
-      // The offer card is opened by `controls.consecrate` itself, through the
-      // `onOfferReligion` seam — the same one the End Turn blocker uses — so
-      // there is one path from "a god was drawn" to "the card is on screen".
-      controls.consecrate();
-      updatePanel(null, renderer.getHover());
-      religion?.refresh();
     },
     prophetRows: () => controls.prophetRows(),
     onProphetAct: (verb) => {

@@ -462,7 +462,6 @@ import type { CityScope, FirstKind } from './statecraftData';
 import { isOrderId } from './statecraftData';
 import { riteAbility } from './religionData';
 import {
-  cardGrantsAbility,
   cardLimitLifts,
   cardRulePercent,
   cardUnlockScopes,
@@ -537,8 +536,8 @@ import {
   traitsReaching,
 } from './techData';
 import { awardOccasion } from './triumphs';
-import { BEAD_RULES, isBeadEndeavourId } from './beadData';
-import { awardBeadGrant, awardOrderBeads, endeavourError, endeavourIsOffered } from './beads';
+import { BEAD_RULES } from './beadData';
+import { awardBeadGrant } from './beads';
 import { isProjectId, projectDef } from './projectData';
 import {
   type UnitTypeId,
@@ -601,7 +600,7 @@ export function hasAbility(state: GameState, playerId: number, ability: AbilityI
   for (const rite of player.charteredRites) {
     if (riteAbility(rite) === ability) return true;
   }
-  return cardGrantsAbility(state, playerId, ability);
+  return false;
 }
 
 /**
@@ -818,18 +817,6 @@ function unlockedFor(
     }
   }
   if (kind === 'building' && isBuildingId(id) && buildingDef(id).placed === true) return false;
-  // **A race project is asked of the table**, before the tree, for the clause
-  // above's reason exactly one kind over: an endeavour has no gate in the tree
-  // — no technology names it — so without this it would be offered from turn
-  // one, in every city, for ever. What gates it is the Bead Race (design ledger
-  // Entry VI): the card must be face up in its age's hand, unclaimed, and the
-  // empire must already have what the race asks for. Availability that can go
-  // *backwards* is the one thing this function otherwise never does, and it is
-  // deliberate here: a race somebody else has won is a row that must leave every
-  // build list in the world the instant they win it.
-  if (kind === 'project' && isBeadEndeavourId(id)) {
-    return endeavourIsOffered(state, playerId, id);
-  }
   // **A row the *world* opens is asked of the world** (Entry LVIII, the finish
   // line). The Magnum Opus has no gate in the tree — no node names it — so
   // without this it would be buildable from turn one, `unlockedByCard`'s failure
@@ -1283,15 +1270,6 @@ export function buildError(
   city?: City,
   options?: BuildGateOptions,
 ): string | null {
-  // **The endeavour's own sentence, before the tree's.** `isUnlocked` answers
-  // no for a race project that is off the table, already won or out of reach,
-  // and the tree's message ("needs a technology you do not have") would be a
-  // lie about all three. One rule asked twice — the panel greys the row with
-  // this sentence and the reducer refuses with it.
-  if (kind === 'project' && isBeadEndeavourId(id)) {
-    const why = endeavourError(state, playerId, id);
-    if (why !== null) return why;
-  }
   // **The world's own gate, before the tree's**, and the order is the message:
   // a player told "The Magnum Opus needs a technology you do not have" has been
   // told something false — they need nobody's technology, they need *somebody's*
@@ -2365,7 +2343,6 @@ export function settleResearch(state: GameState, player: Player): ResearchComple
   // A charter row of the last age is not one of its nodes (reading 1), so it
   // is no deed and its count would not move.
   if (techDef(plan.techId).age === LAST_TECH_AGE && !isCharterTech(plan.techId)) {
-    awardOrderBeads(state, player.id, 'lastAgeTechnology', lastAgeTechCount(player));
   }
   upgradeUnits(state, player);
   // The Lyceum's fifteen. Inside the one completion routine (Entry XVIII.1), so
@@ -2497,28 +2474,6 @@ export function completeCurrentResearch(state: GameState, player: Player): Resea
     bumpEconomy(state);
   }
   return settleResearchWindfall(state, player);
-}
-
-/**
- * How many nodes of the **last age** this empire has finished, the one just
- * pushed included. The Great Enquiry's rhythm is measured against it.
- *
- * Derived rather than counted, which is the whole reason the card needs no field
- * of its own: `techsResearched` is the record and the age is the node's own, so a
- * technology finished by beakers, by star tablets or by a ruin is the same one
- * deed however it arrived. `isTechId` guards the lookup for `state.ts`'s stated
- * reason — a hand-edited save is the one thing that can put an unknown id here.
- */
-function lastAgeTechCount(player: Player): number {
-  let count = 0;
-  for (const id of player.techsResearched) {
-    if (!isTechId(id)) continue;
-    // A charter row stands in its age's columns but is not one of its nodes
-    // (reading 1).
-    if (isCharterTech(id)) continue;
-    if (techDef(id).age === LAST_TECH_AGE) count += 1;
-  }
-  return count;
 }
 
 /**

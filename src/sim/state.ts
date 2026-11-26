@@ -700,10 +700,11 @@ import {
 // `DealProposal` carries `untilTurn`, an absolute turn, and the diplomacy
 // phase takes the offer off at the end of its last turn (`endLapsedProposals`).
 // A v270 log replays to different offers and bot choices. Nothing is migrated.
-export const SCHEMA_VERSION = 271;
+// Version 272 also removes retired content and its saved state. Start a fresh game.
+export const SCHEMA_VERSION = 272;
 
 /**
- * One effect that runs out — an augur's rite hanging on a city or a unit
+ * One effect that expires on a city or a unit
  * (ledger Entry XXVIII).
  *
  * **The whole subsystem is this type plus one comparison.** `expiresTurn` is an
@@ -1283,28 +1284,11 @@ export interface Player {
    */
   pantheon: PlayerPantheon;
   /**
-   * How many augurs this player has ever **bought with faith**.
-   *
-   * `unitsBuilt`'s twin one currency over, and the escalation in
-   * `explainPurchaseCost` (`religion.ts`): the second augur costs 15🕯 more than
-   * the first, so *when* to spend faith on a god rather than on three rites is a
-   * tempo decision against a climbing price.
-   *
-   * On the player because it can never be derived, for `unitsBuilt`'s reason
-   * exactly: an augur is *consumed* by consecrating or by its last rite, so
-   * counting the ones standing around would price the fourth like the first.
-   * Nothing lowers it, and a captured augur does not raise it — it was paid for
-   * by somebody else.
-   */
-  augursPurchased: number;
-  /**
    * How many prophets this player has ever **bought with faith**.
    *
-   * `augursPurchased`' twin, and a field of its own rather than one counter for
-   * both agents: the two climb separate ladders (40 +15 against 120 +60), so a
-   * shared counter would make the first prophet cost whatever the augurs had
-   * already run the price up to. Read in exactly one place (`purchasesMade`,
-   * `purchase.ts`), which is where the augur's is read.
+   * Stored separately because prophet prices depend on earlier purchases,
+   * including prophets that have since spent their charges. `purchasesMade`
+   * in `purchase.ts` reads it when pricing the next one.
    */
   prophetsPurchased: number;
   /**
@@ -1389,7 +1373,7 @@ export interface Player {
    * How many great people this empire has ever **recruited** — the ladder in
    * `renownThreshold` (`renown.ts`).
    *
-   * `unitsBuilt`'s and `augursPurchased`' third sibling, and on the player
+   * Stored on the player, like `unitsBuilt`,
    * for their reason exactly: a recruited person is *consumed* by its act or its
    * work, so counting the ones standing around would price the fourth like the
    * first. `legacies.length` is deliberately not the counter either — a person
@@ -1464,42 +1448,6 @@ export interface Player {
   citiesFounded: number;
   /** Cities taken by force, ever. `citiesFounded`' twin. Nothing lowers it. */
   citiesCaptured: number;
-  /**
-   * Faith spent on augurs and prophets, ever — The Hierophant's count.
-   *
-   * A *spend* is not a thing on the board and `faithPool` is a bank that moves
-   * both ways, so the only honest reading is a counter raised where the coin
-   * leaves (`purchaseItemAt`).
-   */
-  faithOnHolyOrders: number;
-  /** Gold banked from the Tithes project, ever. Raised in `payProject`. */
-  tithesGold: number;
-  /** Science banked from the Scholarship project, ever. `tithesGold`' twin. */
-  scholarshipScience: number;
-  /**
-   * Yields this empire's caravans carried **during the current age** — the
-   * Richest Roads' reckoning.
-   *
-   * The one counter that is **reset**, and it is reset in exactly one place
-   * (`openBeadAge` in `beads.ts`) at the moment the world's age turns over,
-   * because a reckoning of the age is a question about the age. A total that
-   * never reset would hand every later reckoning to whoever led the first one.
-   */
-  routeYieldsThisAge: number;
-  /** Great people called during the current age. `routeYieldsThisAge`' twin. */
-  greatPeopleThisAge: number;
-  /**
-   * **All the renown this empire has ever earned**, spent or not
-   * (`docs/wager.md` §3b, The Renowned).
-   *
-   * `renownPool` is a *purse* — it goes down when a name is called — so it can
-   * never answer "how much has this realm been worth this age". This is the
-   * lifetime total beside it, raised in the one place renown is granted
-   * (`settleRenownWindfall`, `renown.ts`) and never lowered, which is what makes
-   * a wager's flow over it one subtraction against a stamp rather than a counter
-   * anybody has to reset.
-   */
-  renownEarned: number;
   /**
    * Rivals' pieces this empire has killed, and its own that have fallen.
    *
@@ -1609,19 +1557,6 @@ export interface Player {
    */
   warLosses?: WarLoss[];
   /**
-   * **What this seat staked**, and in which age (`docs/wager.md` §2).
-   *
-   * An index into `WagerDeal.dealt`, never an id, because the three cards are
-   * the world's and a seat picks a *chair* at the table. Absent means this seat
-   * has not answered the deal on the table — which is what the End Turn blocker
-   * reads and what the `wagers` phase's default fills in for a seat that cannot.
-   *
-   * The pick is on the state and the **secrecy is a UI gate**, exactly as
-   * `localPlayerId` is: a replay must carry every seat's stake, and a sheet
-   * simply declines to print a rival's.
-   */
-  wager?: PlayerWager;
-  /**
    * **The figure this seat plays**, or absent for a seat that named none.
    *
    * The runtime copy of `PlayerSpec.leader`, written once in `newGame` and never
@@ -1679,40 +1614,6 @@ export interface Player {
    */
   charteredRites: RiteId[];
   /**
-   * The lifetime totals a **flow** wager subtracts against, one per accumulator
-   * (`WAGER_ACCUMULATORS`, `wagerData.ts`).
-   *
-   * Raised once a turn in the `wagers` phase by whatever that turn's reading
-   * was, so each entry only ever moves one way and the deal can simply write
-   * down where a seat stood. Nothing here ever resets: "this age" is
-   * `now − opening`, the `TimedEffect` discipline one system over.
-   *
-   * Iterated through `WAGER_ACCUMULATORS`, never through its own keys (hard
-   * rule 2).
-   */
-  wagerTotals: Record<string, number>;
-  /**
-   * Wagers this seat staked and did not keep — **the mark the malice deck reads**
-   * (`docs/wager.md` §4, batch G3).
-   *
-   * The judgement is complete without the deck: at the age's close a seat whose
-   * staked card is still unclaimed takes an entry here, append-only and
-   * age-stamped. G3 turns each entry into a card drawn from `data/malices.json`
-   * and seated in a chair; until it lands, the penalty is recorded and nothing
-   * is paid, which is the honest half of a batch boundary.
-   */
-  pendingMalices: PendingMalice[];
-  /**
-   * The malices seated in this realm's chairs, each until the age it names —
-   * **in seating order**, which is the order they were dealt (batch G3).
-   *
-   * At most `MALICE_RULES.stack` of them (§4: two); a third failure replaces the
-   * oldest rather than adding, which is why this is a list and the order is part
-   * of the state. It is written in exactly two places — the judgement's seating
-   * and an adoption's re-seating — and read as `liveEffects`' eleventh source.
-   */
-  malices: HeldMalice[];
-  /**
    * **The turn of the last census this seat has looked at** (`docs/wager.md`
    * §10, batch C1). Absent means none, which is what a fresh empire has read.
    *
@@ -1732,66 +1633,6 @@ export interface Player {
    * still up would be a save that had forgotten a player had read it.
    */
   censusSeen?: number;
-}
-
-/** One seat's stake on the table. See `Player.wager`. */
-interface PlayerWager {
-  /** The age the deal belongs to — a stake never carries over. */
-  age: number;
-  /** Which of the three dealt cards, 0-2. */
-  index: number;
-}
-
-/** A wager staked and missed, waiting for G3's deck. See `Player.pendingMalices`. */
-interface PendingMalice {
-  /** The age whose judgement wrote it. */
-  age: number;
-  /** The card that was staked and not kept — `WagerId`, kept as a string here. */
-  wager: string;
-}
-
-/**
- * A malice seated in a chair (batch G3, `docs/wager.md` §4).
- *
- * Written by the judgement (`seatPendingMalices`, `wagers.ts`) and re-written by
- * an adoption (`reseatMalices`, `statecraft/council.ts`), and by nothing else.
- */
-export interface HeldMalice {
-  /** The row in `data/malices.json`. */
-  id: string;
-  /**
-   * **The age it leaves at the judgement of.** Absolute, never a countdown —
-   * `TimedEffect`'s discipline and `SlottedOrder.sealedUntil`'s, one system over.
-   *
-   * §4's term is *"until the next age's wager is judged"*, so this is the age
-   * after the one that seated it: a seat that keeps that age's bar sheds every
-   * malice this far along, and a seat that misses again re-stamps its survivors
-   * to the age after *that*. Nothing ticks; the judgement compares.
-   *
-   * The last wagering age is the one that never comes round: a malice taken at
-   * Æra IV's judgement names an age the world never judges, so it stands for the
-   * rest of the game — which is what it should be, since there is no next wager
-   * to work it off against.
-   */
-  untilAge: number;
-  /**
-   * **Which chair it occupies**, an index into `PlayerStatecraft.slots` — or
-   * **absent**, which is the ninth chair nobody has.
-   *
-   * §4: a realm with no chair of the malice's flavour takes it in a wildcard, and
-   * a realm with no chair at all *still takes it* — the malice is never refused.
-   * So absence is a real state and it means exactly one thing: the punishment is
-   * paid in full and no Order was displaced, because there was nothing to
-   * displace. The slots array is **not** grown for it; a government's spread is a
-   * fact about the government, and a longer array would be a chair the player
-   * could one day put an Order in.
-   *
-   * The chair a malice holds is stored rather than derived because it is a
-   * *placement*: the same malice re-seated after an adoption may land somewhere
-   * else, and a screen that recomputed it per repaint would disagree with the
-   * reducer's refusal on the turn a spread changed.
-   */
-  chair?: number;
 }
 
 /**
@@ -1847,73 +1688,6 @@ interface BeadClaim {
  */
 interface AgeClose {
   age: number;
-  turn: number;
-}
-
-/**
- * **One age's table** — the three cards the world was dealt, what each seat
- * stood at when they were dealt, and who has since kept one (`docs/wager.md`
- * §2/§3b, batch G2).
- *
- * The row is written once, at the deal, and only ever *appended to* after that.
- * That is what makes the whole system replay: the draw is one call on
- * `state.rng` at a known moment, the openings are a snapshot taken in
- * `realPlayers` order, and every claim is pushed in sweep order with the turn it
- * happened on.
- */
-export interface WagerDeal {
-  /** The age these cards belong to — Æra II, III or IV. */
-  age: number;
-  /** The three cards, in the order they were drawn. `WagerId`s, kept as strings. */
-  dealt: string[];
-  /**
-   * The absolute turn they were dealt on — the turn the age opened.
-   *
-   * It is the deal's own clock and it is read three ways: a flow's window opens
-   * here, "captured this age" counts from here, and the seat that has not
-   * answered by the end of the *following* turn is dealt its first card by the
-   * phase's default.
-   */
-  dealtOn: number;
-  /**
-   * Where every real seat stood on each of the three cards at the deal.
-   *
-   * A **flow** wager is `now − opening`, so a bar staked in Æra III does not
-   * quietly credit an empire for what it banked in Æra II. Standing wagers
-   * ignore it entirely — the board now is the board now. In `realPlayers` order.
-   */
-  opening: WagerOpening[];
-  /**
-   * Every seat that has cleared one of the three, appended the turn it first
-   * did (§3b, claim-on-met): the beads are minted then, not at the close, so a
-   * bar met and then lost to a war still paid.
-   *
-   * A pair `(playerId, index)` appears at most once. Any number of seats may
-   * clear the same card — a wager is a bar, not a race — which is why nothing
-   * here names a first claimant (§11: no "claimed by" line).
-   */
-  claimed: WagerClaim[];
-  /**
-   * The absolute turn the age's judgement was taken, or absent while it is still
-   * running. Presence-is-state, and the one thing that stops a judgement being
-   * taken twice on an age the Opus and the backstop both close.
-   */
-  judgedOn?: number;
-}
-
-/** One seat's three figures at the deal. See `WagerDeal.opening`. */
-interface WagerOpening {
-  playerId: number;
-  /** One per dealt card, in `WagerDeal.dealt` order. */
-  at: number[];
-}
-
-/** One seat clearing one of the three. See `WagerDeal.claimed`. */
-interface WagerClaim {
-  playerId: number;
-  /** Which of the three, 0-2. */
-  index: number;
-  /** The absolute turn the bar was first met. */
   turn: number;
 }
 
@@ -4104,22 +3878,6 @@ export interface GameState {
    */
   ageClose?: AgeClose;
   /**
-   * **The wagers the world has been dealt**, one entry per age, append-only
-   * (`docs/wager.md` §2, §8; batch G2).
-   *
-   * `Player.triumphs`' discipline at the scale of the board: nothing is ever
-   * rewritten and nothing is ever removed, so the history of every age's table
-   * is readable after the fact and a replay reaches the same list by the same
-   * route. Absent — an empty array, or the field missing from a save written
-   * before this batch — is the honest reading of a world that has not closed its
-   * first age yet, which is exactly when the first deal happens.
-   *
-   * Every seat's stake lives on the seat (`Player.wager`) and every claim on the
-   * deal (`WagerDeal.claimed`); the secrecy of a stake is a *screen's* rule and
-   * not a rule of the state, for the reason `localPlayerId` is.
-   */
-  wagers: WagerDeal[];
-  /**
    * **The census** — when the world is next measured, and every measurement it
    * has taken (`docs/wager.md` §10/§11, batch C1). See `CensusRegister`.
    *
@@ -4404,7 +4162,6 @@ export function newGame(config: GameConfig): GameState {
       // The same argument one system over: a player who consecrates a god must
       // not write it into everybody else's pantheon.
       pantheon: newPlayerPantheon(),
-      augursPurchased: 0,
       prophetsPurchased: 0,
       renownPool: 0,
       // Fresh every time rather than a shared literal, for `techsResearched`'s
@@ -4420,20 +4177,8 @@ export function newGame(config: GameConfig): GameState {
       beads: [],
       citiesFounded: 0,
       citiesCaptured: 0,
-      faithOnHolyOrders: 0,
-      tithesGold: 0,
-      scholarshipScience: 0,
-      routeYieldsThisAge: 0,
-      greatPeopleThisAge: 0,
-      renownEarned: 0,
       unitsKilled: 0,
       unitsLost: 0,
-      // Fresh every time rather than a shared literal, for `techsResearched`'s
-      // reason: a realm's own running totals must not be written into every
-      // seat's books at once.
-      wagerTotals: {},
-      pendingMalices: [],
-      malices: [],
     })),
     turnEnded: normalized.players.map(() => false),
     map,
@@ -4465,13 +4210,8 @@ export function newGame(config: GameConfig): GameState {
     truces: [],
     deals: [],
     dealProposals: [],
-    // The world's register, empty. There is no deal to seed since batch Q1 —
-    // the deeds are retired and a bead comes from a wager kept or from a thing
-    // that hands one over (see `beads.ts`).
+    // Bead grants use no shuffled deck, so this starts without an RNG draw.
     beads: newBeadTable(),
-    // Append-only, and empty until the first age closes: a world in its first
-    // age has been dealt nothing (`docs/wager.md` §2 — no wager in Æra I).
-    wagers: [],
     // **The first census is on the calendar before the first piece is placed**
     // (batch C1), and it is drawn *here* — after the decks above — so the
     // opening hands are unmoved and only what follows the first census shifts.
@@ -4601,7 +4341,6 @@ function seatBarbarians(state: GameState): void {
     // `runStatecraft` skips the wild the way `advanceResearch` does.
     statecraft: newPlayerStatecraft(),
     pantheon: newPlayerPantheon(),
-    augursPurchased: 0,
     prophetsPurchased: 0,
     // Present so every reader may index a seat without asking which kind it is,
     // and filled by nothing: the renown phase skips the wild the way
@@ -4617,20 +4356,8 @@ function seatBarbarians(state: GameState): void {
     beads: [],
     citiesFounded: 0,
     citiesCaptured: 0,
-    faithOnHolyOrders: 0,
-    tithesGold: 0,
-    scholarshipScience: 0,
-    routeYieldsThisAge: 0,
-    greatPeopleThisAge: 0,
-    renownEarned: 0,
     unitsKilled: 0,
     unitsLost: 0,
-    // Present so every reader may index a seat without asking which kind it is,
-    // and filled by nothing: the `wagers` phase skips the wild the way the
-    // `beads` phase does. The wild is dealt no card and stakes nothing.
-    wagerTotals: {},
-    pendingMalices: [],
-    malices: [],
   };
   state.players.push(player);
   state.turnEnded.push(true);

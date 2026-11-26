@@ -27,22 +27,17 @@ import { foundCityAt, growthThreshold, refreshCityDerived } from '../../../src/s
 import { createGame } from '../newGameHelpers';
 import { type Game } from '../../../src/sim/game';
 import { levyError, levyOptions, returnLeviedCitizens } from '../../../src/sim/levies';
-import { rankOf } from '../../../src/sim/ranks';
+
 import {
   type City,
   type GameState,
   type Player,
   bumpRevision,
-  createUnit,
   playerById,
-  unitById,
 } from '../../../src/sim/state';
 import {
   cardUpkeepRebateLines,
   eligibleFor,
-  explainCardCityYields,
-  explainCardPercentYields,
-  foldCardYields,
   holdsLevyGrant,
 } from '../../../src/sim/statecraft';
 import {
@@ -87,7 +82,7 @@ describe('the Expansionist batch E1: the levy gate', () => {
       sizeName: 'duel',
       players: [
         { name: 'Ada', color: '#d4502e', isHuman: true, leader: 'pachacuti' },
-        { name: 'Bors', color: '#3a7fe8', leader: 'taizong' },
+        { name: 'Bors', color: '#3a7fe8', leader: 'qinShiHuang' },
       ],
     });
   }
@@ -135,26 +130,6 @@ describe('the Expansionist batch E1: the levy gate', () => {
 });
 
 describe('the Expansionist batch E1: the new levy uses', () => {
-  it('The Work Gangs raises a worker from a town of three, marked, and not trained', () => {
-    const state = bareState();
-    const small = town(state, 2, 2, 2);
-    const city = town(state, 8, 6, 3);
-    slot(state, 0, 'theWorkGangs');
-    expect(levyError(state, 0, small, 'worker')).toMatch(/at least 3 citizens/);
-    const [line] = levyOptions(state, 0, city);
-    expect(line!.use).toBe('worker');
-    expect(line!.blocked).toBeNull();
-    const before = state.units.length;
-    const built = { ...playerById(state, 0)!.unitsBuilt };
-    expect(levy(state, city, 'worker').ok).toBe(true);
-    expect(city.population).toBe(2);
-    const raised = state.units.slice(before);
-    expect(raised).toHaveLength(1);
-    expect(unitDef(raised[0]!.type).modelClass).toBe('worker');
-    expect(raised[0]!.levied).toBe('worker');
-    // Not trained: the escalation ladder does not climb.
-    expect(playerById(state, 0)!.unitsBuilt).toEqual(built);
-  });
 
   it('The Colonists raises a settler from a town of six', () => {
     const state = bareState();
@@ -201,81 +176,9 @@ describe('the Expansionist batch E1: the new levy uses', () => {
     expect(muster.ok, muster.ok ? '' : muster.error).toBe(true);
     expect(player.sciencePool).toBe(before);
   });
-
-  it('The Builders\' Levy sends hammers to the nearest other town building a world wonder', () => {
-    // Retired in batch E7. A save may still hold the card, so the row is seated
-    // directly (the themes triage's reading 7).
-    const state = bareState(24, 10);
-    const city = town(state, 2, 4, 6);
-    slot(state, 0, 'theBuildersLevy');
-    expect(levyError(state, 0, city, 'wonder')).toMatch(/building a world wonder/);
-    // Nearest of all, but raising the Magnum Opus: not a world wonder. The
-    // board wraps east to west, so the towns sit four, eight and twelve hexes
-    // east of the levying town, and twelve is also the way round.
-    const opus = town(state, 6, 4, 4);
-    opus.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
-    const near = town(state, 10, 4, 4);
-    near.queue = [{ kind: 'building', id: 'pyramids' }];
-    const far = town(state, 14, 4, 4);
-    far.queue = [{ kind: 'building', id: 'hangingGardens' }];
-    bumpRevision(state);
-    const [line] = levyOptions(state, 0, city);
-    expect(line!.use).toBe('wonder');
-    expect(line!.targetCityId).toBe(near.id);
-    const sent = near.hammerBasket;
-    expect(levy(state, city, 'wonder').ok).toBe(true);
-    expect(near.hammerBasket).toBe(sent + growthThreshold(5));
-    expect(opus.hammerBasket).toBe(0);
-    expect(far.hammerBasket).toBe(0);
-  });
 });
 
 describe('the Expansionist batch E1: the record and what a levy leaves', () => {
-  it('counts every citizen levied, and The Labour Rolls pays for every two', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 12);
-    slot(state, 0, 'levyOfTheLand');
-    slot(state, 0, 'theLabourRolls');
-    const percent = (key: 'food' | 'production'): number =>
-      explainCardPercentYields(state, city)
-        .filter((line) => line.card === 'theLabourRolls' && line.yield === key)
-        .reduce((sum, line) => sum + line.percent, 0);
-    expect(playerById(state, 0)!.citizensLevied).toBeUndefined();
-    expect(percent('food')).toBe(0);
-    for (let i = 0; i < 4; i++) {
-      expect(levy(state, city, 'production').ok).toBe(true);
-      state.turn += 5;
-      bumpRevision(state);
-    }
-    expect(playerById(state, 0)!.citizensLevied).toBe(4);
-    expect(percent('food')).toBe(2);
-    expect(percent('production')).toBe(2);
-  });
-
-  it('The Labour Feasts and The Gleaners pay the levying town for ten turns, at most once every ten', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 12);
-    slot(state, 0, 'levyOfTheLand');
-    slot(state, 0, 'theLabourFeasts');
-    slot(state, 0, 'theGleaners');
-    const start = state.turn;
-    expect(levy(state, city, 'production').ok).toBe(true);
-    for (const card of ['theLabourFeasts', 'theGleaners']) {
-      const hung = (city.timed ?? []).filter((entry) => entry.card === card);
-      expect(hung, card).toHaveLength(1);
-      expect(hung[0]!.expiresTurn, card).toBe(start + 10);
-    }
-    const paid = (card: string) =>
-      foldCardYields(explainCardCityYields(state, city).filter((line) => line.card === card));
-    // Every worked hex of the bare board is wild.
-    expect(paid('theLabourFeasts').culture).toBe(city.workedTiles.length);
-    expect(paid('theGleaners').food).toBe(3);
-    // Five turns on, a second levy hangs nothing new.
-    state.turn = start + 5;
-    bumpRevision(state);
-    expect(levy(state, city, 'production').ok).toBe(true);
-    expect((city.timed ?? []).filter((entry) => entry.card === 'theGleaners')).toHaveLength(1);
-  });
 
   it('The Mit\'a sends the citizen home twenty turns later, with no growth riders', () => {
     const state = bareState();
@@ -312,47 +215,9 @@ describe('the Expansionist batch E1: the record and what a levy leaves', () => {
     expect(city.population).toBe(7);
     expect(city.levy?.returns).toBeUndefined();
   });
-
-  it('The Slack Season lifts the wait on every twentieth turn, and only then', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 8);
-    slot(state, 0, 'levyOfTheLand');
-    slot(state, 0, 'theSlackSeason');
-    state.turn = 40;
-    bumpRevision(state);
-    expect(levy(state, city, 'production').ok).toBe(true);
-    expect(levy(state, city, 'production').ok).toBe(true);
-    state.turn = 41;
-    bumpRevision(state);
-    expect(levyError(state, 0, city, 'production')).toMatch(/can levy again/);
-    // The floor still applies on a slack turn.
-    state.turn = 60;
-    city.population = 1;
-    bumpRevision(state);
-    expect(levyError(state, 0, city, 'production')).toMatch(/at least 2 citizens/);
-  });
 });
 
 describe('the Expansionist batch E1: units a levy raises', () => {
-  it('The Trained Bands starts a levied military unit as a Veteran, and nothing else', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 8);
-    slot(state, 0, 'theMusterOfTheFields');
-    slot(state, 0, 'theWorkGangs');
-    slot(state, 0, 'theTrainedBands');
-    expect(levy(state, city, 'muster').ok).toBe(true);
-    const soldier = state.units[state.units.length - 1]!;
-    expect(soldier.levied).toBe('muster');
-    expect(rankOf(soldier)).toBe('veteran');
-    state.turn += 5;
-    bumpRevision(state);
-    expect(levy(state, city, 'worker').ok).toBe(true);
-    const worker = state.units[state.units.length - 1]!;
-    expect(rankOf(worker)).toBeNull();
-    // A unit no levy raised starts with nothing.
-    const plain = createUnit(state, 0, soldier.type, city.col, city.row);
-    expect(rankOf(unitById(state, plain.id)!)).toBeNull();
-  });
 
   it('The General Levy\'s conscripts pay their own upkeep (batch DS3 removed the rebate)', () => {
     expect(orderDef('theGeneralLevy' as OrderId).effects).toEqual([

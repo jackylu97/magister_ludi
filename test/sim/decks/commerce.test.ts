@@ -58,41 +58,31 @@ import {
   bumpRevision,
   playerById,
 } from '../../../src/sim/state';
-import { RESOURCE_IDS, type ResourceId, resourceDef } from '../../../src/sim/resourceData';
-import { improvementForResource } from '../../../src/sim/improvementData';
+
 import {
   explainBuildingCost,
   foldUnitCost,
   foundCityAt,
   ownedTiles,
-  purchasableTiles,
-  purchaseTileAt,
   refreshCityDerived,
-  resourceCopies,
-  tilePurchaseError,
 } from '../../../src/sim/cities';
-import { bordersFrozen, happinessOf, meterEffects } from '../../../src/sim/meters';
+
 import {
-  type CityYieldLine,
-  explainCity,
   productionModifiers,
 } from '../../../src/sim/yields/town';
 import type { BuildingId } from '../../../src/sim/buildingData';
 import {
   getTileAt,
-  neighborTiles,
   raiseImprovement,
-  tileHex,
-  wrappedDistance,
 } from '../../../src/sim/map';
-import { isWaterTerrain } from '../../../src/sim/terrainData';
+
 import { cityContext, explainTileYield } from '../../../src/sim/yields/hex';
 import { explainPurchaseCost, purchaseError, purchaseItemAt } from '../../../src/sim/purchase';
 import { readCity } from '../../../src/sim/readings';
 import { buildError, gatingTech } from '../../../src/sim/tech';
 import { RULES } from '../../../src/sim/rulesData';
 import { explainRouteYieldBetween, foldRouteYield } from '../../../src/sim/routeYields';
-import { startRouteAt } from '../../../src/sim/trade';
+
 import { drawGreatPersonOffer } from '../../../src/sim/greatPeople';
 import { GREAT_PERSON_IDS, greatPersonDef } from '../../../src/sim/greatPeopleData';
 import {
@@ -104,7 +94,6 @@ import {
 import { RELIGION } from '../../../src/sim/religionData';
 import {
   cardRouteYieldLines,
-  cardUnitStamp,
   cityScopeAdmits,
   countOf,
   describeCard,
@@ -137,7 +126,7 @@ import {
   ordersForDecks,
 } from '../../../src/sim/statecraftData';
 import { BUILDING_IDS, buildingDef } from '../../../src/sim/buildingData';
-import type { UnitTypeId } from '../../../src/sim/unitData';
+
 import { TECH_IDS, type TechId, techDef } from '../../../src/sim/techData';
 import { expectSheetDoctrinesMatchData, sheetDoctrines } from './sortedSheets';
 
@@ -198,8 +187,8 @@ describe('the Commerce deck is one deck', () => {
     // live rows, which stay in the file for saves. Batch DS4 adds two Tier 0
     // rows, The Pack Trail and The First Caravan, so 111 rows become 113.
     // The Open Market adds one live Tier 0 row.
-    expect(COMMERCE.length).toBe(147);
-    expect(retired().length).toBe(62);
+    expect(COMMERCE.length).toBe(85);
+    expect(retired().length).toBe(0);
     for (const id of COMMERCE) {
       expect(orderDef(id).decks, id).toEqual(['commerce']);
     }
@@ -262,7 +251,7 @@ describe('the Commerce deck is one deck', () => {
     // at Tier IV: 8 / 13 / 20 / 16 / 11.
     // Batch DS4 adds two rows at Tier 0 (The Pack Trail, The First Caravan):
     // 10 / 13 / 20 / 16 / 11.
-    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([23, 28, 46, 34, 16]);
+    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([15, 19, 20, 22, 9]);
     const kept = COMMERCE.filter((id) => orderDef(id).retired !== true).map((id) => orderDef(id).band);
     expect([0, 1, 2, 3, 4].map((band) => kept.filter((b) => b === band).length)).toEqual([
       15, 19, 20, 22, 9,
@@ -597,8 +586,6 @@ describe('a deferred Commerce row is a promise, not a card', () => {
 
 describe('the three building Charters', () => {
   const CHARTERS: Record<string, string> = {
-    thePurpleWorks: 'purpleWorks',
-    theDyeVats: 'dyeVats',
   };
 
   it("deals The Planters' Charter and the Numidian charter, whose grants exist", () => {
@@ -663,32 +650,10 @@ describe('the age-2 gate', () => {
   const ROUTE_DATA = /routeEndsHere|holdsPost|postCities|tradeRoutes|foreignTradeRoutes|tradePartnerEmpires/;
 
   it('keeps routes, traders and posts off Tiers 0 and I, with the four early route cards', () => {
-    // The themes pass's section 12, which you approved on 2026-10-23: no card
-    // that needs a trade route to pay is dealt before Tier II. A card that
-    // reads trading posts needs a route too, because only a route leaves a
-    // post. Market Gardens stays at Tier 0 by your answer, as the Expansionist
-    // pair's early card (the triage's reading 38). It was an exception until
-    // batch DS3 removed its route food; it now pays hexes with a road, so the
-    // rule below holds for it too.
-    //
-    // Batch T2 moved Merchant Scholars to Tier III, so it is no longer an
-    // exception (the triage's reading 43).
-    //
-    // Batch DS1 moved Provisioning Contracts from Tier II to Tier I, by the
-    // spec of 2026-11-10 (`docs/plans/deck-simplification-2026-11-10.md`,
-    // whose note says "Tier I had no route card").
-    //
-    // Batch DS4 added two route cards at Tier 0 by the same spec, whose note
-    // says "Commerce's identity is routes, and Tier 0 has no route card": The
-    // Pack Trail (your trade routes give +2 gold) and The First Caravan (a
-    // caravan when drafted). With Provisioning Contracts they are the three
-    // stated exceptions.
-    expect(orderDef('merchantScholars' as OrderId).band).toBe(3);
     expect(orderDef('provisioningContracts' as OrderId).band).toBe(1);
-    expect(orderDef('thePackTrail' as OrderId).band).toBe(0);
     expect(orderDef('theFirstCaravan' as OrderId).band).toBe(0);
     expect(orderDef('thePatentTrade').band).toBe(1);
-    const excepted: readonly string[] = ['provisioningContracts', 'thePackTrail', 'theFirstCaravan', 'thePatentTrade'];
+    const excepted: readonly string[] = ['provisioningContracts', 'theFirstCaravan', 'thePatentTrade'];
     const early = gated().filter((id) => orderDef(id).band < 2);
     expect(early.length).toBeGreaterThan(0);
     for (const id of early) {
@@ -1169,126 +1134,6 @@ describe('a seeded draft for a Commerce figure', () => {
   });
 });
 
-// --- D2d, the age stamp -------------------------------------------------------
-
-/**
- * **Established Routes** came live with `TradeRoute.startedTurn` (batch D2d).
- *
- * What the card buys is a share of what the road already carries, gated on the
- * one narrowing a player cannot check by looking at either town: how long they
- * have kept the road. The stamp is written once when the route opens and never
- * rewritten by a renewal, so this is a subtraction and **nothing ticks**.
- *
- * Two of the design doc's continuity rules are deliberately not implemented and
- * are stated on the field rather than hidden — a manual re-hire inherits no
- * progress, and a blockade does not pause the count (there is no blockade rule
- * in the game). Everything that really ends a route destroys `Unit.trade`, so
- * the four resets the doc does name fall out of the shape.
- */
-describe('Established Routes — a road kept up', () => {
-  const bench = () => {
-    const g = createGame({
-      seed: 31,
-      sizeName: 'duel',
-      players: [
-        { name: 'Musa', color: '#d4502e', isHuman: true, leader: 'mansaMusa' },
-        { name: 'Bors', color: '#3a7fe8', leader: 'pachacuti' },
-      ],
-    });
-    return g;
-  };
-
-  it('pays nothing on a young road and half again on an old one', () => {
-    const g = bench();
-    const musa = playerById(g.state, 0)!;
-    const unit = g.state.units.find((u) => u.ownerId === 0)!;
-    const from = foundCityAt(g.state, 0, getTileAt(g.state.map, unit.col, unit.row)!)!;
-    const to = foundCityAt(g.state, 0, getTileAt(g.state.map, unit.col + 4, unit.row)!)!;
-    // A road worth something to take a share of: the origin's shelves set the
-    // flats and the two populations set the coin.
-    from.population = 60;
-    to.population = 60;
-    for (const id of ['granary', 'library', 'market', 'monument'] as const) {
-      addBuilding(g.state, from, id);
-    }
-    bumpRevision(g.state);
-
-    const sc = musa.statecraft;
-    sc.orders.push('establishedRoutes');
-    sc.slots.push({ card: 'establishedRoutes', sealedUntil: g.state.turn });
-    bumpRevision(g.state);
-
-    const named = (age?: number) =>
-      explainRouteYieldBetween(g.state, from, to, 'land', age).filter((line) =>
-        line.source.includes('Established Routes'),
-      );
-    // A preview holds no caravan and is promised nothing — the crossing's own
-    // bargain, read on a date.
-    expect(named()).toEqual([]);
-    // Twenty turns since batch T1 (the themes pass's section 12).
-    expect(named(19), 'nineteen turns is not twenty').toEqual([]);
-    const kept = named(20);
-    expect(kept.length).toBeGreaterThan(0);
-    // A share of what the road already carries, so the figure is half again of
-    // the flats above it rather than a number of its own.
-    const base = foldRouteYield(
-      explainRouteYieldBetween(g.state, from, to, 'land').filter(
-        (line) => !line.source.includes('Established Routes'),
-      ),
-    );
-    const extra = foldRouteYield(kept);
-    expect(extra.gold).toBe(Math.floor((base.gold * 50) / 100));
-  });
-});
-
-// --- C1, the movement mark ----------------------------------------------------
-
-/**
- * **The Charter Fleet** came live with `CardUnitStampEffect.movement` (batch C1).
- *
- * The one shape this batch added, and it was the user's own revision that asked
- * for it: the card used to promise its hulls a keener lookout, which is the one
- * mark nothing can write on a piece, and the sheet now promises them a longer
- * league instead — which `UnitStamp` has carried since the Levée's conscripts
- * and which only a periodic muster could write until now.
- *
- * What is pinned is the whole of the card's narrowing: the mark is written on a
- * **ship**, **bought with gold**, and on nothing else. A hull raised in the yard
- * the slow way, a soldier bought at the same till and a ship bought with faith
- * all leave the mark unwritten, which is what "naval combat units you purchase
- * with gold" says.
- */
-describe('The Charter Fleet — a hull bought with coin', () => {
-  const bench = () => {
-    const g = createGame({
-      seed: 41,
-      sizeName: 'duel',
-      players: [
-        { name: 'Musa', color: '#d4502e', isHuman: true, leader: 'mansaMusa' },
-        { name: 'Bors', color: '#3a7fe8', leader: 'pachacuti' },
-      ],
-    });
-    const musa = playerById(g.state, 0)!;
-    musa.statecraft.orders.push('theCharterFleet' as OrderId);
-    musa.statecraft.slots.push({ card: 'theCharterFleet' as OrderId, sealedUntil: g.state.turn });
-    bumpRevision(g.state);
-    return g;
-  };
-
-  it('marks a ship bought with gold, and nothing else on the roster or at the till', () => {
-    const g = bench();
-    const stamp = (type: UnitTypeId, bought?: 'gold' | 'faith') =>
-      cardUnitStamp(g.state, 0, undefined, type, bought);
-    expect(stamp('trireme', 'gold')).toEqual({ movement: 1 });
-    // The same hull raised in the yard, and the same hull bought out of the
-    // other bank: a stamp naming a till is silent at every other birth.
-    expect(stamp('trireme')).toEqual({});
-    expect(stamp('trireme', 'faith')).toEqual({});
-    // And a soldier bought at the same counter is not a ship.
-    expect(stamp('warrior', 'gold')).toEqual({});
-  });
-});
-
 // --- C2, the cheap members ----------------------------------------------------
 
 /**
@@ -1340,17 +1185,6 @@ describe('C2 — the counts, the ring and the two counter rules', () => {
     return foundCityAt(g.state, 0, tile)!;
   }
 
-  /**
-   * Clear the town's own hex. A bought unit has to have somewhere to stand, and
-   * the opening scout is parked exactly where the walls went up.
-   */
-  function empty(g: ReturnType<typeof bench>, city: { col: number; row: number }) {
-    g.state.units = g.state.units.filter(
-      (unit) => unit.col !== city.col || unit.row !== city.row,
-    );
-    bumpRevision(g.state);
-  }
-
   /** Every hex a town owns but the one its walls stand on. */
   function around(g: ReturnType<typeof bench>, city: { id: number; col: number; row: number }) {
     return ownedTiles(g.state, city as never).filter(
@@ -1376,7 +1210,7 @@ describe('C2 — the counts, the ring and the two counter rules', () => {
           (effect.kind === 'pays' && effect.count === 'tilesInBorders') ||
           (effect.kind === 'renown' && effect.count === 'tilesInBorders'),
       ),
-    ).toEqual(['oreCaravans', 'luxuryCaravans', 'theMerchantDynasties', 'theGarumWorks']);
+    ).toEqual([ 'theGarumWorks']);
     expect(writers((effect) => effect.kind === 'pays' && effect.count === 'empiresMet')).toEqual([
       'travellersLetters',
     ]);
@@ -1385,13 +1219,13 @@ describe('C2 — the counts, the ring and the two counter rules', () => {
         (effect) =>
           effect.kind === 'pays' && effect.perNeighbour !== undefined && effect.per !== undefined,
       ),
-    ).toEqual(['miningDistricts']);
+    ).toEqual([]);
     expect(
       writers((effect) => effect.kind === 'rule' && effect.rule === 'capitalBuysWithoutLimit'),
-    ).toEqual(['theCapitalArsenal']);
+    ).toEqual([]);
     expect(
       writers((effect) => effect.kind === 'rule' && effect.rule === 'buysWithoutResources'),
-    ).toEqual(['foreignProcurement']);
+    ).toEqual([]);
   });
 
   it('counts the works inside a town’s borders, worked or not', () => {
@@ -1428,29 +1262,6 @@ describe('C2 — the counts, the ring and the two counter rules', () => {
     expect(probe()).toBe(3);
   });
 
-  it('pays a caravan once per mine in the town it left', () => {
-    const g = bench(['oreCaravans']);
-    const from = town(g, 0);
-    const to = town(g, 4);
-    from.population = 6;
-    to.population = 6;
-    const named = () =>
-      explainRouteYieldBetween(g.state, from, to).filter((line) =>
-        line.source.includes('Ore Caravans'),
-      );
-    // No mines, no line at all — a bag of nothing says nothing.
-    expect(named()).toEqual([]);
-    for (const tile of around(g, from).slice(0, 2)) {
-      raiseImprovement(tile, 'mine', g.state.turn);
-    }
-    bumpRevision(g.state);
-    expect(foldRouteYield(named()).gold).toBe(2);
-    // And the count is the **origin's**: mines at the far end buy nothing.
-    for (const tile of around(g, to).slice(0, 3)) raiseImprovement(tile, 'mine', g.state.turn);
-    bumpRevision(g.state);
-    expect(foldRouteYield(named()).gold).toBe(2);
-  });
-
   it('pays science and culture on each customs house hex', () => {
     const g = bench([]);
     const sc = playerById(g.state, 0)!.statecraft;
@@ -1465,6 +1276,7 @@ describe('C2 — the counts, the ring and the two counter rules', () => {
     expect(paid()).toEqual([expect.objectContaining({ science: 6, culture: 6 })]);
     expect(explainCardCityYields(g.state, city).filter((line) => line.card === 'theCustomsHouses')).toEqual([]);
   });
+
 
   it('counts the empires a seat has met, and never the wild or itself', () => {
     const g = bench([]);
@@ -1490,114 +1302,6 @@ describe('C2 — the counts, the ring and the two counter rules', () => {
       musa.metSeats = [1, wild.id];
       expect(probe()).toBe(1);
     }
-  });
-
-  it('buys a helping of the ring for every two neighbours that answer', () => {
-    const g = bench(['miningDistricts']);
-    const city = town(g);
-    const centre = around(g, city)[0]!;
-    raiseImprovement(centre, 'mine', g.state.turn);
-    const ring = neighborTiles(g.state.map, tileHex(centre));
-    const paid = (): number => {
-      const ctx = cityContext(g.state, city);
-      const line = explainTileYield(centre, ctx).find((entry) =>
-        entry.source.includes('Mining Districts'),
-      );
-      return line?.gold ?? 0;
-    };
-    // One mine beside it is half a helping, which is nothing — the division
-    // floors, so an odd neighbour buys the miner nothing at all.
-    raiseImprovement(ring[0]!, 'mine', g.state.turn);
-    bumpRevision(g.state);
-    expect(paid()).toBe(0);
-    raiseImprovement(ring[1]!, 'mine', g.state.turn);
-    bumpRevision(g.state);
-    expect(paid()).toBe(2);
-    raiseImprovement(ring[2]!, 'mine', g.state.turn);
-    bumpRevision(g.state);
-    expect(paid()).toBe(2);
-    raiseImprovement(ring[3]!, 'mine', g.state.turn);
-    bumpRevision(g.state);
-    expect(paid()).toBe(4);
-  });
-
-  it('lifts the one-a-turn limit in the capital alone', () => {
-    const g = bench([]);
-    const capital = town(g, 0);
-    const other = town(g, 5);
-    empty(g, capital);
-    empty(g, other);
-    const musa = playerById(g.state, 0)!;
-    musa.gold = 9000;
-    const item = { kind: 'unit', id: 'warrior' } as const;
-    // The limit as it stands: a town that has bought a unit today is done.
-    for (const city of [capital, other]) {
-      city.purchasedUnitTurn = g.state.turn;
-    }
-    expect(purchaseError(g.state, 0, capital.id, item, 'gold')).toContain('already bought');
-    expect(purchaseError(g.state, 0, other.id, item, 'gold')).toContain('already bought');
-    musa.statecraft.orders.push('theCapitalArsenal' as OrderId);
-    musa.statecraft.slots.push({
-      card: 'theCapitalArsenal' as OrderId,
-      sealedUntil: g.state.turn,
-    });
-    bumpRevision(g.state);
-    expect(purchaseError(g.state, 0, capital.id, item, 'gold')).toBeNull();
-    // And nowhere else: the rule names the one town every empire has one of.
-    expect(purchaseError(g.state, 0, other.id, item, 'gold')).toContain('already bought');
-  });
-
-  it('waives a unit’s strategic resource at the till and nowhere else', () => {
-    const g = bench([]);
-    const city = town(g);
-    empty(g, city);
-    const musa = playerById(g.state, 0)!;
-    musa.gold = 9000;
-    const gate = gatingTech('unit', 'horseman');
-    expect(gate).not.toBeNull();
-    musa.techsResearched.push(gate!);
-    bumpRevision(g.state);
-    const item = { kind: 'unit', id: 'horseman' } as const;
-    // The empire has no horses, so both doors are shut.
-    expect(buildError(g.state, 0, 'unit', 'horseman', city)).toContain('needs improved');
-    expect(purchaseError(g.state, 0, city.id, item, 'gold')).toContain('needs improved');
-    musa.statecraft.orders.push('foreignProcurement' as OrderId);
-    musa.statecraft.slots.push({
-      card: 'foreignProcurement' as OrderId,
-      sealedUntil: g.state.turn,
-    });
-    bumpRevision(g.state);
-    expect(purchaseError(g.state, 0, city.id, item, 'gold')).toBeNull();
-    // **Production goes on asking.** The card says "when purchasing units", and
-    // the queue is not the counter.
-    expect(buildError(g.state, 0, 'unit', 'horseman', city)).toContain('needs improved');
-  });
-
-  it('doubles a domestic road into a small town, and leaves a big one alone', () => {
-    const g = bench(['frontierInvestment']);
-    const from = town(g, 0);
-    const to = town(g, 4);
-    from.population = 40;
-    for (const id of ['granary', 'library', 'market', 'monument'] as const) {
-      addBuilding(g.state, from, id);
-    }
-    to.population = 5;
-    bumpRevision(g.state);
-    const named = () =>
-      explainRouteYieldBetween(g.state, from, to).filter((line) =>
-        line.source.includes('Frontier Investment'),
-      );
-    const base = () =>
-      foldRouteYield(
-        explainRouteYieldBetween(g.state, from, to).filter(
-          (line) => !line.source.includes('Frontier Investment'),
-        ),
-      );
-    expect(foldRouteYield(named()).gold).toBe(base().gold);
-    // One citizen more and the town has outgrown the subsidy.
-    to.population = 6;
-    bumpRevision(g.state);
-    expect(named()).toEqual([]);
   });
 });
 
@@ -1696,7 +1400,6 @@ describe('C3 — the five cards that lift a rule', () => {
     // Venture Routes' term clause is held since batch TR2: a route has no term.
     expect(writers((effect) => effect.kind === 'rulePercent')).not.toContain('ventureRoutes');
     expect(writers((effect) => effect.kind === 'pays' && effect.minHexes !== undefined)).toEqual([
-      'ventureRoutes',
     ]);
     expect(writers((effect) => effect.kind === 'offerRider' && effect.family !== undefined)).toEqual(
       ['aCourtOfMerchants'],
@@ -1985,66 +1688,6 @@ describe('C3 — the five cards that lift a rule', () => {
       expect(buy(g, city, { kind: 'unit', id: 'warrior' })).toBe(0);
     });
   });
-
-  // --- Venture Routes --------------------------------------------------------
-
-  describe('Venture Routes — a longer term and a longer haul', () => {
-    it('holds its two extra turns, because a route has no term to lengthen', () => {
-      // Batch TR2 took the term out of the game, and with it the `routeTerm`
-      // rule this row wrote. The clause is deferred on the retired row, so its
-      // printed words say it is not built, and the road's own rider stays.
-      const row = orderDef('ventureRoutes' as OrderId);
-      expect(row.retired).toBe(true);
-      expect(row.deferred).toEqual(['your trade routes gain two turns of range']);
-      expect(row.effects.map((effect) => effect.kind)).toEqual(['pays']);
-    });
-
-    it('doubles the coin on a long road and leaves a short one alone', () => {
-      const g = bench(['ventureRoutes']);
-      const from = town(g, 0);
-      const near = town(g, 3);
-      from.population = 60;
-      near.population = 60;
-      for (const id of ['granary', 'library', 'market', 'monument'] as const) {
-        addBuilding(g.state, from, id);
-      }
-      // A town far enough away that the wrapped distance clears the threshold.
-      // Scanned rather than placed at an offset, because a duel board wraps and
-      // fifteen columns along is not fifteen hexes away.
-      const origin = tileHex(getTileAt(g.state.map, from.col, from.row)!);
-      const distant = g.state.map.tiles.find(
-        (tile) =>
-          !isWaterTerrain(tile.terrain) &&
-          wrappedDistance(g.state.map, origin, tileHex(tile)) >= 15,
-      );
-      expect(distant, 'a land hex at least fifteen away on this board').toBeDefined();
-      const far = foundCityAt(g.state, 0, distant!);
-      far.population = 60;
-      bumpRevision(g.state);
-
-      const named = (to: City) =>
-        explainRouteYieldBetween(g.state, from, to).filter((line) =>
-          line.source.includes('Venture Routes'),
-        );
-      const base = (to: City) =>
-        foldRouteYield(
-          explainRouteYieldBetween(g.state, from, to).filter(
-            (line) => !line.source.includes('Venture Routes'),
-          ),
-        );
-      // Three hexes apart is nowhere near the threshold: the row rides and pays
-      // nothing at all, which is the honest silence a road with no luxuries on
-      // it keeps.
-      expect(named(near)).toEqual([]);
-      // And the long haul takes the whole of the coin again — the gold alone,
-      // because that is the one voice the row names.
-      const paid = foldRouteYield(named(far));
-      expect(base(far).gold).toBeGreaterThan(0);
-      expect(paid.gold).toBe(base(far).gold);
-      expect(paid.food).toBe(0);
-      expect(paid.science).toBe(0);
-    });
-  });
 });
 
 /**
@@ -2130,6 +1773,174 @@ describe('C4 — the great-house marker, read from both sides', () => {
     return { plain: plain!, great: great! };
   }
 
+  // --- the member register ---------------------------------------------------
+
+  /**
+   * **The member register**, C2's pattern. The kind-level registers in
+   * `statecraft.test.ts` only prove a *shape* is named by some row; a new member
+   * of a union the evaluator already walks, and a new field on a shape it
+   * already reads, sail straight through them. So the batch names what it
+   * declared and says which row writes it.
+   */
+  it('registers exactly which rows write the four things C4 declared', () => {
+    const writers = (match: (effect: CardEffect) => boolean): string[] =>
+      COMMERCE.filter((id) => orderDef(id).effects.some(match));
+
+    // **Nobody, since batch DS4**: The Merchant Works pays a town building a
+    // wonder and nothing else, so the narrowing of a `queueHolds` scope to an
+    // empire building was removed with its one writer. The card's scope is the
+    // plain one now.
+    expect(
+      writers(
+        (effect) =>
+          effect.kind === 'pays' &&
+          effect.scope?.test === 'queueHolds' &&
+          effect.scope.category === 'wonder',
+      ),
+    ).toEqual([]);
+
+    // **Nobody, since ruling (qqqqqq) 1**: Private Patronage's discount became
+    // +25% gold, so the narrowing on a purchase rider has no writer today.
+    expect(
+      writers((effect) => effect.kind === 'purchaseRider' && effect.empireBuilding !== undefined),
+    ).toEqual([]);
+
+    expect(
+      writers((effect) => effect.kind === 'rule' && effect.rule === 'goldBuysFrozenTiles'),
+    ).toEqual([]);
+
+    expect(
+      writers(
+        (effect) => effect.kind === 'windfallRider' && effect.grant?.timed?.renews === true,
+      ),
+    ).toEqual([]);
+
+    // And the widening: `productionBonus.empireBuilding` was a `true` and is a
+    // boolean. Private Patronage wrote its `false` until batch DS4 dropped the
+    // card's drawback, so that reading has no writer in this file today, as
+    // the purchase rider's has none.
+    expect(
+      writers((effect) => effect.kind === 'productionBonus' && effect.empireBuilding === false),
+    ).toEqual([]);
+  });
+
+  // --- C7: the route gate, the caravan's price, and the two building marks ---
+
+  /**
+   * **Caravanserai Cities — many yards, every one of them still a great house**
+   * (the user's ruling: *"the caravanserai should still be an empire building.
+   * we need two different flags, can be built once and is empire building"*).
+   *
+   * The card lifts the **limit** and leaves the **class** exactly where it was,
+   * and the two used to be one boolean. So what is pinned here is the half that
+   * could have gone wrong silently: every reading that asks what class a
+   * building is must go on answering the same under the card, and the one walk
+   * that used to rely on the limit for its arithmetic must not start paying the
+   * yard's own clause once per yard.
+   */
+  describe('the two marks a building carries', () => {
+    /** The row the card names, and the one every claim below is about. */
+    const YARD: BuildingId = 'caravanserai';
+
+    /** A second town of this seat, a few hexes along from the first. */
+    function otherTown(g: ReturnType<typeof bench>, at = 4) {
+      const unit = g.state.units.find((u) => u.ownerId === 0)!;
+      return foundCityAt(g.state, 0, getTileAt(g.state.map, unit.col + at, unit.row)!);
+    }
+
+    it('gives every limited row both marks, so nothing about an existing row moved', () => {
+      // The split is only safe because the two sets are the same set today. A
+      // row that gained one and not the other would be a behaviour change
+      // nobody asked for, hiding inside a refactor.
+      const limited = BUILDING_IDS.filter((id) => buildingDef(id).oncePerEmpire === true);
+      const classed = BUILDING_IDS.filter((id) => buildingDef(id).empireBuilding === true);
+      expect(limited.length).toBeGreaterThan(0);
+      expect(classed).toEqual(limited);
+    });
+
+    it('still refuses the second yard to a seat without the card', () => {
+      const g = bench([]);
+      learned(g);
+      const first = town(g);
+      const second = otherTown(g);
+      first.buildings.push(YARD);
+      bumpRevision(g.state);
+      expect(buildError(g.state, 0, 'building', YARD, second)).not.toBeNull();
+    });
+
+    it('keeps the yard an empire building in every reading of the class', () => {
+      const g = bench([]);
+      const city = town(g);
+      city.buildings.push(YARD);
+      bumpRevision(g.state);
+      refreshCityDerived(g.state, city);
+      bumpRevision(g.state);
+
+      // 1. the class marker itself, which is what the other four read.
+      expect(buildingDef(YARD).empireBuilding).toBe(true);
+      // 2. the price: a great house is still scaled by the towns it will serve,
+      //    so the card buys many of an expensive thing rather than a cheap one.
+      const priced = explainBuildingCost(YARD, g.state, 0);
+      expect(priced.some((line) => /^Empire of /.test(line.source))).toBe(true);
+      // 3. the scope a card asks when it wants a town holding one.
+      expect(cityScopeAdmits(g.state, city, { test: 'hasEmpireBuilding' })).toBe(true);
+      // 5. the narrowing that means "the ordinary shelves" — Private Patronage's
+      //    discount must still pass the yard by.
+      const ordinary = explainPurchaseCost(g.state, 0, city.id, { kind: 'building', id: YARD }, 'gold');
+      const withCard = bench([ 'privatePatronage']);
+      const there = town(withCard);
+      const patronised = explainPurchaseCost(
+        withCard.state,
+        0,
+        there.id,
+        { kind: 'building', id: YARD },
+        'gold',
+      );
+      expect(ordinary).not.toBeNull();
+      expect(patronised!.total).toBe(ordinary!.total);
+    });
+  });
+
+  /**
+   * **The member register**, C2's pattern, for the shapes C7 declared.
+   */
+  it('registers exactly which rows write the six things C7 declared', () => {
+    const writers = (match: (effect: CardEffect) => boolean): string[] =>
+      COMMERCE.filter((id) => orderDef(id).effects.some(match));
+
+    // The route gate's two: one waives the reach, one lengthens it. The
+    // waiver was `postsWaiveSeaRouteRange` until Commerce batch T3 widened it.
+    expect(
+      writers((effect) => effect.kind === 'rule' && effect.rule === 'postsWaiveRouteRange'),
+    ).toEqual([]);
+    expect(
+      writers((effect) => effect.kind === 'rulePercent' && effect.rule === 'seaRouteRange'),
+    ).toEqual([]);
+
+    // A route line narrowed by the medium the road takes.
+    expect(writers((effect) => effect.kind === 'pays' && effect.mode !== undefined)).toEqual([
+    ]);
+
+    // A purchase rider that rides on hiring a caravan. **Nobody, since ruling
+    // (qqqqqq) 1**: The Factors' Houses' discount became +25% gold.
+    expect(writers((effect) => effect.kind === 'purchaseRider' && effect.on === 'route')).toEqual(
+      [],
+    );
+
+    // A rule narrowed to one building, which lifts a limit and not a class.
+    expect(
+      writers((effect) => effect.kind === 'rule' && effect.building !== undefined),
+    ).toEqual([]);
+
+    // And the amplifier on what a realm's own strategic seams supply.
+    expect(
+      writers(
+        (effect) => effect.kind === 'effectAmplifier' && effect.target === 'strategicCopies',
+      ),
+    ).toEqual([]);
+  });
+
+
   // --- Private Patronage -----------------------------------------------------
 
   describe('Private Patronage — more gold, and since batch DS4 nothing else', () => {
@@ -2175,404 +1986,6 @@ describe('C4 — the great-house marker, read from both sides', () => {
       );
       expect(words).toEqual(['+25% gold in every city']);
     });
-  });
-
-  // --- The Merchant Works ----------------------------------------------------
-
-  describe('The Merchant Works — coin into stone, while a wonder is going up', () => {
-    /** The card's line in this town, as the city's own ledger prints it. */
-    function lines(g: ReturnType<typeof bench>, city: City): CityYieldLine[] {
-      refreshCityDerived(g.state, city);
-      bumpRevision(g.state);
-      return explainCity(g.state, city).lines.filter((line) =>
-        line.source.includes('The Merchant Works'),
-      );
-    }
-
-    function site() {
-      const g = bench(['theMerchantWorks']);
-      const city = town(g);
-      learned(g);
-      // Something for the share to be a share *of*: the conversion reads the
-      // town's flat coin, and a town with no coin converts nothing.
-      city.population = 8;
-      addBuilding(g.state, city, 'market' as BuildingId);
-      bumpRevision(g.state);
-      return { g, city };
-    }
-
-    it('pays nothing while the town is raising an ordinary building', () => {
-      const { g, city } = site();
-      const plain = BUILDING_IDS.find(
-        (id) => buildingDef(id).oncePerEmpire !== true && buildingDef(id).wonder !== true,
-      )!;
-      city.queue = [{ kind: 'building', id: plain }] as never;
-      expect(lines(g, city)).toEqual([]);
-    });
-
-    it('pays nothing while the town is raising one of the realm’s great houses (batch DS4)', () => {
-      // The new text names a wonder only, so an empire building and the Magnum
-      // Opus no longer count.
-      const { g, city } = site();
-      const great = BUILDING_IDS.find(
-        (id) => buildingDef(id).oncePerEmpire === true && buildingDef(id).wonder !== true,
-      )!;
-      city.queue = [{ kind: 'building', id: great }] as never;
-      expect(lines(g, city)).toEqual([]);
-    });
-
-    it('converts gold into production while the town is raising a wonder, and charges no gold', () => {
-      const { g, city } = site();
-      const marvel = BUILDING_IDS.find((id) => buildingDef(id).wonder === true)!;
-      city.queue = [{ kind: 'building', id: marvel }] as never;
-      const paid = lines(g, city);
-      expect(paid.length).toBe(1);
-      expect(paid[0]!.production).toBeGreaterThan(0);
-      expect(paid[0]!.gold).toBe(0);
-    });
-
-    it('reads the front of the queue only — a wonder standing second is a plan', () => {
-      const { g, city } = site();
-      const plain = BUILDING_IDS.find(
-        (id) => buildingDef(id).oncePerEmpire !== true && buildingDef(id).wonder !== true,
-      )!;
-      const marvel = BUILDING_IDS.find((id) => buildingDef(id).wonder === true)!;
-      city.queue = [
-        { kind: 'building', id: plain },
-        { kind: 'building', id: marvel },
-      ] as never;
-      expect(lines(g, city)).toEqual([]);
-    });
-  });
-
-  // --- Purchased Prosperity --------------------------------------------------
-
-  describe('Purchased Prosperity — the freeze lifted, and a window that renews', () => {
-    const FROZEN = 'Borders frozen — authority is overdrawn';
-
-    /**
-     * A seat whose writ is torn, holding the named cards. The deficit is
-     * **earned** by founding towns until the meter goes under, rather than
-     * written into a field: the freeze is derived, so a test that set it by hand
-     * would be testing its own arithmetic.
-     */
-    function overdrawn(cards: string[]) {
-      const g = bench(cards);
-      const first = town(g);
-      const musa = playerById(g.state, 0)!;
-      musa.gold = 999999;
-      const home = tileHex(getTileAt(g.state.map, first.col, first.row)!);
-      const land = g.state.map.tiles.filter(
-        (tile) =>
-          !isWaterTerrain(tile.terrain) &&
-          wrappedDistance(g.state.map, home, tileHex(tile)) >= 4 &&
-          g.state.tileOwner[g.state.map.tiles.indexOf(tile)] === null,
-      );
-      let next = 0;
-      while (!bordersFrozen(meterEffects(g.state, 0)) && next < land.length) {
-        foundCityAt(g.state, 0, land[next]!);
-        bumpRevision(g.state);
-        next += 4;
-      }
-      expect(bordersFrozen(meterEffects(g.state, 0)), 'a seat whose writ is overdrawn').toBe(true);
-      return { g, city: first, musa };
-    }
-
-    /** An unowned hex this town could buy, with whatever the writ says about it. */
-    function candidate(g: ReturnType<typeof bench>, city: City) {
-      return purchasableTiles(g.state, city).find(
-        (offer) => offer.error === null || offer.error === FROZEN,
-      );
-    }
-
-    it('refuses an overdrawn seat with no card and opens the counter to one holding this', () => {
-      const without = overdrawn([]);
-      const hexA = candidate(without.g, without.city);
-      expect(hexA, 'an unowned hex in reach').toBeDefined();
-      expect(tilePurchaseError(without.g.state, 0, without.city.id, hexA!)).toBe(FROZEN);
-
-      const with_ = overdrawn(['purchasedProsperity']);
-      const hexB = candidate(with_.g, with_.city);
-      expect(hexB, 'an unowned hex in reach').toBeDefined();
-      // The one lift, and only the one: the hex is buyable now, which means
-      // every other question in `tilePurchaseError` was asked and answered.
-      expect(tilePurchaseError(with_.g.state, 0, with_.city.id, hexB!)).toBeNull();
-    });
-
-    it('still refuses a hex the card has nothing to say about', () => {
-      const { g, city } = overdrawn(['purchasedProsperity']);
-      // Ground another town already owns. The freeze was never what stopped
-      // this, and lifting the freeze does not start it.
-      const owned = ownedTiles(g.state, city).find(
-        (tile) => tile.col !== city.col || tile.row !== city.row,
-      );
-      expect(owned, 'a hex this town already owns').toBeDefined();
-      expect(tilePurchaseError(g.state, 0, city.id, owned!)).not.toBeNull();
-    });
-
-    it('hangs a window on the realm when a hex is bought, and renews it rather than stacking', () => {
-      const g = bench(['purchasedProsperity']);
-      const city = town(g);
-      const musa = playerById(g.state, 0)!;
-      musa.gold = 999999;
-      bumpRevision(g.state);
-      const before = happinessOf(g.state, 0);
-
-      const buy = () => {
-        const offer = purchasableTiles(g.state, city).find((row) => row.error === null);
-        expect(offer, 'a hex this town may buy').toBeDefined();
-        purchaseTileAt(g.state, city, getTileAt(g.state.map, offer!.col, offer!.row)!);
-        bumpRevision(g.state);
-      };
-
-      buy();
-      const hung = musa.timed ?? [];
-      expect(hung.length).toBe(1);
-      expect(hung[0]!.expiresTurn).toBe(g.state.turn + 5);
-      const once = happinessOf(g.state, 0);
-      expect(once).toBeGreaterThan(before);
-
-      // **The whole of `renews`.** A second hex inside the window moves the end
-      // date and pays nothing again — where Crassus' bill, which does not renew,
-      // would have pushed a second entry and doubled the figure.
-      g.state.turn += 2;
-      bumpRevision(g.state);
-      buy();
-      expect((musa.timed ?? []).length).toBe(1);
-      expect(musa.timed![0]!.expiresTurn).toBe(g.state.turn + 5);
-      expect(happinessOf(g.state, 0)).toBe(once);
-    });
-  });
-
-  // --- the member register ---------------------------------------------------
-
-  /**
-   * **The member register**, C2's pattern. The kind-level registers in
-   * `statecraft.test.ts` only prove a *shape* is named by some row; a new member
-   * of a union the evaluator already walks, and a new field on a shape it
-   * already reads, sail straight through them. So the batch names what it
-   * declared and says which row writes it.
-   */
-  it('registers exactly which rows write the four things C4 declared', () => {
-    const writers = (match: (effect: CardEffect) => boolean): string[] =>
-      COMMERCE.filter((id) => orderDef(id).effects.some(match));
-
-    // **Nobody, since batch DS4**: The Merchant Works pays a town building a
-    // wonder and nothing else, so the narrowing of a `queueHolds` scope to an
-    // empire building was removed with its one writer. The card's scope is the
-    // plain one now.
-    expect(
-      writers(
-        (effect) =>
-          effect.kind === 'pays' &&
-          effect.scope?.test === 'queueHolds' &&
-          effect.scope.category === 'wonder',
-      ),
-    ).toEqual(['theMerchantWorks']);
-
-    // **Nobody, since ruling (qqqqqq) 1**: Private Patronage's discount became
-    // +25% gold, so the narrowing on a purchase rider has no writer today.
-    expect(
-      writers((effect) => effect.kind === 'purchaseRider' && effect.empireBuilding !== undefined),
-    ).toEqual([]);
-
-    expect(
-      writers((effect) => effect.kind === 'rule' && effect.rule === 'goldBuysFrozenTiles'),
-    ).toEqual(['purchasedProsperity']);
-
-    expect(
-      writers(
-        (effect) => effect.kind === 'windfallRider' && effect.grant?.timed?.renews === true,
-      ),
-    ).toEqual(['purchasedProsperity']);
-
-    // And the widening: `productionBonus.empireBuilding` was a `true` and is a
-    // boolean. Private Patronage wrote its `false` until batch DS4 dropped the
-    // card's drawback, so that reading has no writer in this file today, as
-    // the purchase rider's has none.
-    expect(
-      writers((effect) => effect.kind === 'productionBonus' && effect.empireBuilding === false),
-    ).toEqual([]);
-  });
-
-  // --- C7: the route gate, the caravan's price, and the two building marks ---
-
-  /**
-   * **Caravanserai Cities — many yards, every one of them still a great house**
-   * (the user's ruling: *"the caravanserai should still be an empire building.
-   * we need two different flags, can be built once and is empire building"*).
-   *
-   * The card lifts the **limit** and leaves the **class** exactly where it was,
-   * and the two used to be one boolean. So what is pinned here is the half that
-   * could have gone wrong silently: every reading that asks what class a
-   * building is must go on answering the same under the card, and the one walk
-   * that used to rely on the limit for its arithmetic must not start paying the
-   * yard's own clause once per yard.
-   */
-  describe('the two marks a building carries', () => {
-    /** The row the card names, and the one every claim below is about. */
-    const YARD: BuildingId = 'caravanserai';
-
-    /** A second town of this seat, a few hexes along from the first. */
-    function otherTown(g: ReturnType<typeof bench>, at = 4) {
-      const unit = g.state.units.find((u) => u.ownerId === 0)!;
-      return foundCityAt(g.state, 0, getTileAt(g.state.map, unit.col + at, unit.row)!);
-    }
-
-    it('gives every limited row both marks, so nothing about an existing row moved', () => {
-      // The split is only safe because the two sets are the same set today. A
-      // row that gained one and not the other would be a behaviour change
-      // nobody asked for, hiding inside a refactor.
-      const limited = BUILDING_IDS.filter((id) => buildingDef(id).oncePerEmpire === true);
-      const classed = BUILDING_IDS.filter((id) => buildingDef(id).empireBuilding === true);
-      expect(limited.length).toBeGreaterThan(0);
-      expect(classed).toEqual(limited);
-    });
-
-    it('lifts the limit for the named row and for nothing else', () => {
-      const g = bench(['caravanseraiCities']);
-      learned(g);
-      const first = town(g);
-      const second = otherTown(g);
-      // The card's own building, standing in one town: the second town may
-      // still raise one, which is the whole sentence.
-      first.buildings.push(YARD);
-      bumpRevision(g.state);
-      expect(buildError(g.state, 0, 'building', YARD, second)).toBeNull();
-
-      // Another one-to-a-realm row is untouched: the rule names a building, and
-      // a row it does not name keeps its limit.
-      const other = BUILDING_IDS.find(
-        (id) => id !== YARD && buildingDef(id).oncePerEmpire === true && buildingDef(id).wonder !== true,
-      );
-      expect(other, 'a second one-to-a-realm row').toBeDefined();
-      first.buildings.push(other!);
-      bumpRevision(g.state);
-      expect(buildError(g.state, 0, 'building', other!, second)).not.toBeNull();
-    });
-
-    it('still refuses the second yard to a seat without the card', () => {
-      const g = bench([]);
-      learned(g);
-      const first = town(g);
-      const second = otherTown(g);
-      first.buildings.push(YARD);
-      bumpRevision(g.state);
-      expect(buildError(g.state, 0, 'building', YARD, second)).not.toBeNull();
-    });
-
-    it('keeps the yard an empire building in every reading of the class', () => {
-      const g = bench(['caravanseraiCities']);
-      const city = town(g);
-      city.buildings.push(YARD);
-      bumpRevision(g.state);
-      refreshCityDerived(g.state, city);
-      bumpRevision(g.state);
-
-      // 1. the class marker itself, which is what the other four read.
-      expect(buildingDef(YARD).empireBuilding).toBe(true);
-      // 2. the price: a great house is still scaled by the towns it will serve,
-      //    so the card buys many of an expensive thing rather than a cheap one.
-      const priced = explainBuildingCost(YARD, g.state, 0);
-      expect(priced.some((line) => /^Empire of /.test(line.source))).toBe(true);
-      // 3. the scope a card asks when it wants a town holding one.
-      expect(cityScopeAdmits(g.state, city, { test: 'hasEmpireBuilding' })).toBe(true);
-      // 4. the count of them.
-      expect(
-        countOf(g.state, 0, 'theMerchantWorks' as OrderId, {
-          kind: 'pays',
-          where: 'empire',
-          basis: 'count',
-          count: 'empireBuildings',
-          to: 'gold',
-          amount: 1,
-        }),
-      ).toBeGreaterThan(0);
-      // 5. the narrowing that means "the ordinary shelves" — Private Patronage's
-      //    discount must still pass the yard by.
-      const ordinary = explainPurchaseCost(g.state, 0, city.id, { kind: 'building', id: YARD }, 'gold');
-      const withCard = bench(['caravanseraiCities', 'privatePatronage']);
-      const there = town(withCard);
-      const patronised = explainPurchaseCost(
-        withCard.state,
-        0,
-        there.id,
-        { kind: 'building', id: YARD },
-        'gold',
-      );
-      expect(ordinary).not.toBeNull();
-      expect(patronised!.total).toBe(ordinary!.total);
-    });
-
-    it('pays the yard’s own clause once however many yards stand', () => {
-      // **The silent multiplication this had to avoid.** The walk that gathers
-      // what a realm's great houses do reads each town's shelf in turn, which
-      // was harmless while a realm could hold one of each. Two yards must not
-      // pay the row twice — a caravan out of a yard town gets the row's grain
-      // and hammers once.
-      const one = bench(['caravanseraiCities']);
-      const onlyTown = town(one);
-      onlyTown.buildings.push(YARD);
-      bumpRevision(one.state);
-      const alone = cardRouteYieldLines(one.state, onlyTown, onlyTown).filter(
-        (line) => line.card === YARD,
-      );
-
-      const two = bench(['caravanseraiCities']);
-      const here = town(two);
-      const there = otherTown(two);
-      here.buildings.push(YARD);
-      there.buildings.push(YARD);
-      bumpRevision(two.state);
-      const doubled = cardRouteYieldLines(two.state, here, here).filter(
-        (line) => line.card === YARD,
-      );
-
-      expect(alone.length).toBe(1);
-      expect(doubled.length).toBe(1);
-      expect(doubled[0]!.food).toBe(alone[0]!.food);
-      expect(doubled[0]!.production).toBe(alone[0]!.production);
-    });
-  });
-
-  /**
-   * **The member register**, C2's pattern, for the shapes C7 declared.
-   */
-  it('registers exactly which rows write the six things C7 declared', () => {
-    const writers = (match: (effect: CardEffect) => boolean): string[] =>
-      COMMERCE.filter((id) => orderDef(id).effects.some(match));
-
-    // The route gate's two: one waives the reach, one lengthens it. The
-    // waiver was `postsWaiveSeaRouteRange` until Commerce batch T3 widened it.
-    expect(
-      writers((effect) => effect.kind === 'rule' && effect.rule === 'postsWaiveRouteRange'),
-    ).toEqual(['theAdmiraltyOfTrade']);
-    expect(
-      writers((effect) => effect.kind === 'rulePercent' && effect.rule === 'seaRouteRange'),
-    ).toEqual(['theHarbourChain']);
-
-    // A route line narrowed by the medium the road takes.
-    expect(writers((effect) => effect.kind === 'pays' && effect.mode !== undefined)).toEqual([
-      'theHarbourChain',
-    ]);
-
-    // A purchase rider that rides on hiring a caravan. **Nobody, since ruling
-    // (qqqqqq) 1**: The Factors' Houses' discount became +25% gold.
-    expect(writers((effect) => effect.kind === 'purchaseRider' && effect.on === 'route')).toEqual(
-      [],
-    );
-
-    // A rule narrowed to one building, which lifts a limit and not a class.
-    expect(
-      writers((effect) => effect.kind === 'rule' && effect.building !== undefined),
-    ).toEqual(['caravanseraiCities']);
-
-    // And the amplifier on what a realm's own strategic seams supply.
-    expect(
-      writers(
-        (effect) => effect.kind === 'effectAmplifier' && effect.target === 'strategicCopies',
-      ),
-    ).toEqual(['strategicExports']);
   });
 });
 
@@ -2671,18 +2084,18 @@ describe('C8 — faith on a road, either end, and a bought roof', () => {
           effect.scope?.test === 'routeEndsHere' &&
           effect.scope.farEnd !== undefined,
       ),
-    ).toEqual(['theGrainExchange']);
+    ).toEqual([]);
     // The Commerce implementation batch adds two that narrow the count by bank.
     // Batch T1 moved The Waqf to common.json, which this walk reads after the
     // Commerce file.
     expect(
       writers((effect) => effect.kind === 'pays' && effect.count === 'purchasedBuildings'),
-    ).toEqual(['theWaqf']);
+    ).toEqual([]);
     expect(
       writers(
         (effect) => effect.kind === 'effectAmplifier' && effect.target === 'luxuryMineCopies',
       ),
-    ).toEqual(['royalAssays']);
+    ).toEqual([]);
   });
 
   // --- Pilgrim Markets -------------------------------------------------------
@@ -2764,55 +2177,6 @@ describe('C8 — faith on a road, either end, and a bought roof', () => {
     });
   });
 
-  // --- The Grain Exchange ----------------------------------------------------
-
-  describe('The Grain Exchange — what the far end of the road holds', () => {
-    it('pays grain off a granary in the town the cart left, and not the one it reaches', () => {
-      const g = bench(['theGrainExchange']);
-      const from = town(g, 0);
-      const to = town(g, 4);
-      const named = () =>
-        explainRouteYieldBetween(g.state, from, to).filter((line) =>
-          line.source.includes('Grain Exchange'),
-        );
-      expect(named()).toEqual([]);
-      // A granary at the far end buys nothing: the clause is the origin's.
-      addBuilding(g.state, to, 'granary');
-      bumpRevision(g.state);
-      expect(named()).toEqual([]);
-      addBuilding(g.state, from, 'granary');
-      bumpRevision(g.state);
-      expect(foldRouteYield(named()).food).toBe(5);
-    });
-
-    it('gladdens a town only while one of those particular roads ends in it', () => {
-      const g = bench(['theGrainExchange']);
-      const from = town(g, 0);
-      const to = town(g, 4);
-      const scope = {
-        test: 'routeEndsHere',
-        crossing: 'domestic',
-        farEnd: { test: 'hasBuilding', building: 'granary' },
-      } as const;
-
-      // No road at all: the town is no gladder for one.
-      expect(cityScopeAdmits(g.state, to, scope)).toBe(false);
-
-      // A live road between the two, and still no granary at its origin.
-      const cart = g.state.units.find((u) => u.ownerId === 0)!;
-      startRouteAt(g.state, cart, from, to, 'land');
-      bumpRevision(g.state);
-      expect(cityScopeAdmits(g.state, to, scope)).toBe(false);
-
-      addBuilding(g.state, from, 'granary');
-      bumpRevision(g.state);
-      expect(cityScopeAdmits(g.state, to, scope)).toBe(true);
-      // And asked from the other end: the town that *sent* the cart is not the
-      // town that receives one.
-      expect(cityScopeAdmits(g.state, from, scope)).toBe(false);
-    });
-  });
-
   // --- The Endowment ---------------------------------------------------------
 
   describe('The Endowment — which bank paid for the roof', () => {
@@ -2856,95 +2220,6 @@ describe('C8 — faith on a road, either end, and a bought roof', () => {
       purchaseItemAt(g.state, musa, city, item, 'gold');
       expect(city.buildings).toContain('granary');
       expect(buildingBank(city, 'granary')).toBe('gold');
-    });
-  });
-
-  // --- Royal Assays ----------------------------------------------------------
-
-  describe('Royal Assays — a copy more from a mined seam', () => {
-    /**
-     * A town whose ground carries one luxury seam, open to its owner, with the
-     * named work standing on it. Answers the seam's id.
-     */
-    function seam(g: ReturnType<typeof bench>, city: City, resource: ResourceId) {
-      const musa = playerById(g.state, 0)!;
-      const tile = around(g, city)[0]!;
-      tile.resource = resource;
-      // **The work the seam's own row asks for**, so the deposit is genuinely
-      // opened — a plantation over a gem seam opens nothing, and a test that
-      // compared two closed seams would have compared two zeroes.
-      raiseImprovement(tile, improvementForResource(resource)!, g.state.turn);
-      // Whatever the row's reveal technology is, so the seam is one this empire
-      // can name — a resource pays only an empire that has the word for it.
-      const reveal = resourceDef(resource).requiresTech;
-      if (reveal && !musa.techsResearched.includes(reveal)) musa.techsResearched.push(reveal);
-      bumpRevision(g.state);
-    }
-
-    /** A luxury the table opens with a mine, and one it opens some other way. */
-    const luxWith = (mine: boolean): ResourceId =>
-      RESOURCE_IDS.find(
-        (id) =>
-          resourceDef(id).kind === 'luxury' &&
-          (improvementForResource(id) === 'mine') === mine &&
-          improvementForResource(id) !== null,
-      )!;
-
-    it('adds a copy per mined luxury deposit, and leaves an unmined one alone', () => {
-      const mined = luxWith(true);
-      const plain = bench([]);
-      seam(plain, town(plain), mined);
-      const base = resourceCopies(plain.state, 0, mined);
-      expect(base).toBeGreaterThan(0);
-
-      const held = bench(['royalAssays']);
-      seam(held, town(held), mined);
-      expect(resourceCopies(held.state, 0, mined)).toBe(base + 1);
-
-      // The work is the narrowing: a luxury the table opens with something else
-      // supplies exactly what it always did, card or no card.
-      const other = luxWith(false);
-      const grove = bench(['royalAssays']);
-      seam(grove, town(grove), other);
-      const bare = bench([]);
-      seam(bare, town(bare), other);
-      expect(resourceCopies(grove.state, 0, other)).toBe(resourceCopies(bare.state, 0, other));
-      expect(resourceCopies(grove.state, 0, other)).toBeGreaterThan(0);
-    });
-
-    it('leaves a strategic seam under a mine untouched', () => {
-      const g = bench(['royalAssays']);
-      const city = town(g);
-      const musa = playerById(g.state, 0)!;
-      const strategic = RESOURCE_IDS.find(
-        (id) => resourceDef(id).kind === 'strategic' && improvementForResource(id) === 'mine',
-      )!;
-      const tile = around(g, city)[0]!;
-      tile.resource = strategic;
-      tile.resourceCopies = 2;
-      raiseImprovement(tile, 'mine', g.state.turn);
-      const reveal = resourceDef(strategic).requiresTech;
-      if (reveal && !musa.techsResearched.includes(reveal)) musa.techsResearched.push(reveal);
-      bumpRevision(g.state);
-      // The card says *luxury*, so the strategic seam supplies its own rolled
-      // quantity and not one more.
-      expect(resourceCopies(g.state, 0, strategic)).toBe(2);
-    });
-
-    it('is read outside the memo, so slotting the card moves the count at once', () => {
-      const g = bench([]);
-      const lux = luxWith(true);
-      seam(g, town(g), lux);
-      const before = resourceCopies(g.state, 0, lux);
-      // Slotted mid-turn without touching the board. The economy clock does not
-      // move for a card, so a law read inside the remembered walk would leave
-      // this figure stale — C7's argument, and the reason this target is
-      // applied on the way out.
-      const musa = playerById(g.state, 0)!;
-      musa.statecraft.orders.push('royalAssays' as OrderId);
-      musa.statecraft.slots.push({ card: 'royalAssays' as OrderId, sealedUntil: g.state.turn });
-      bumpRevision(g.state);
-      expect(resourceCopies(g.state, 0, lux)).toBe(before + 1);
     });
   });
 });

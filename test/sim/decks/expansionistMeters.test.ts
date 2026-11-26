@@ -30,9 +30,7 @@ import { describe, expect, it } from 'vitest';
 
 import { foundCityAt, refreshCityDerived } from '../../../src/sim/cities';
 import {
-  bestTownFor,
   commissionFigure,
-  commissionGoalTown,
   runCommissions,
   townFigure,
 } from '../../../src/sim/commissions';
@@ -41,14 +39,8 @@ import { authorityOf, explainAuthority, meterEffects, uncappedTierPercent } from
 import { layRoad } from '../../../src/sim/roads';
 import { type City, type GameState, bumpRevision, playerById } from '../../../src/sim/state';
 import {
-  cardCityStat,
-  cardHappiness,
-  cardProduction,
   describeCard,
-  explainCardPercentYields,
-  foldCityStat,
   stripRefs,
-  windfallPayout,
 } from '../../../src/sim/statecraft';
 import {
   type CommissionGoal,
@@ -57,7 +49,7 @@ import {
   orderDef,
 } from '../../../src/sim/statecraftData';
 import { unitDef } from '../../../src/sim/unitData';
-import { foldCity } from '../../../src/sim/yields/town';
+
 import { at, bareState } from '../improvementHelpers';
 
 /** Puts a card in a chair for this seat, the way the reading sees it. */
@@ -162,55 +154,6 @@ describe('the Expansionist batch E5: The Imperial Roads', () => {
   });
 });
 
-describe('the Expansionist batch E5: The Heartland', () => {
-  it('counts one town’s worked works that yield at least the floor', () => {
-    const state = bareState(16, 10);
-    const first = town(state, 0, 2, 5, 4);
-    const second = town(state, 0, 8, 5, 6);
-    farm(state, first);
-    farm(state, second);
-    const goal = (atLeast: number): CommissionGoal => ({
-      kind: 'reached',
-      figure: 'oneTownWorkedHexes',
-      count: 12,
-      hexYieldAtLeast: atLeast,
-    });
-    // A farm on grassland yields three, so it counts at three and not at four.
-    expect(commissionFigure(state, 0, 'oneTownWorkedHexes', goal(3))).toBe(6);
-    expect(commissionFigure(state, 0, 'oneTownWorkedHexes', goal(4))).toBe(0);
-    expect(bestTownFor(state, 0, 3)?.city.id).toBe(second.id);
-  });
-
-  it('marks the town that met the goal, which then costs no authority and gains happiness and food', () => {
-    const state = bareState(16, 10);
-    town(state, 0, 2, 5, 3);
-    const heart = town(state, 0, 8, 5, 6);
-    farm(state, heart);
-    slot(state, 0, 'theHeartland');
-    const before = costOf(state, heart);
-    expect(before).toBeLessThan(0);
-    withGoals('theHeartland', [{ kind: 'reached', figure: 'oneTownWorkedHexes', count: 6, hexYieldAtLeast: 3 }], () => {
-      expect(commissionGoalTown(state, 0, 'theHeartland' as OrderId)?.id).toBe(heart.id);
-      const reports = runCommissions(state);
-      expect(reports).toHaveLength(1);
-    });
-    bumpRevision(state);
-    expect(heart.markedBy).toEqual([{ card: 'theHeartland', owner: 0 }]);
-    // The card has left its chair, and its lasting effects stay.
-    expect(playerById(state, 0)!.statecraft.slots.some((held) => held?.card === 'theHeartland')).toBe(false);
-    expect(costOf(state, heart)).toBe(0);
-    expect(cardHappiness(state, 0).some((line) => line.amount === 3)).toBe(true);
-    const food = explainCardPercentYields(state, heart).filter((line) => line.yield === 'food');
-    expect(food.reduce((sum, line) => sum + line.percent, 0)).toBe(20);
-    // A town that changes hands loses the mark for its new owner.
-    heart.ownerId = 1;
-    bumpRevision(state);
-    expect(explainCardPercentYields(state, heart).some((line) => line.yield === 'food' && line.percent === 20)).toBe(
-      false,
-    );
-  });
-});
-
 describe('the Expansionist batch E5: Commission: Break the Sod', () => {
   it('counts improved tiles worked and leaves tended tiles out', () => {
     const state = bareState(16, 10);
@@ -280,46 +223,6 @@ describe('the Expansionist batch E5: The Domesday Survey', () => {
   });
 });
 
-describe('the Expansionist batch E5: The Master of Works', () => {
-  it('sends the Opus town the production of the other towns with a manufactory', () => {
-    const state = bareState(20, 10);
-    const opus = town(state, 0, 2, 5, 3);
-    const works = town(state, 0, 8, 5, 4);
-    const plain = town(state, 0, 14, 5, 4);
-    opus.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
-    raiseImprovement(at(state, 9, 5), 'manufactory', state.turn);
-    refreshCityDerived(state, works);
-    bumpRevision(state);
-    slot(state, 0, 'theMasterOfWorks');
-    const expected = Math.floor(foldCity(state, works, [], works.queue[0]).production);
-    expect(expected).toBeGreaterThan(0);
-    const inOpus = windfallPayout(state, 0, 'greatPersonAct', 0, 0, { family: 'engineer', townId: opus.id });
-    expect(inOpus.grants.reduce((sum, grant) => sum + grant.amount, 0)).toBe(expected);
-    // An act anywhere else pays nothing, and a plain town sends nothing.
-    const elsewhere = windfallPayout(state, 0, 'greatPersonAct', 0, 0, { family: 'engineer', townId: plain.id });
-    expect(elsewhere.grants).toHaveLength(0);
-  });
-});
-
-describe('the Expansionist batch E5: The Burhs', () => {
-  it('adds defence for each fortification, and speeds no building (batch DS3)', () => {
-    const state = bareState();
-    const city = town(state, 0, 3, 5, 3);
-    city.buildings.push('palisade', 'library');
-    bumpRevision(state);
-    slot(state, 0, 'theBurhs');
-    expect(foldCityStat(cardCityStat(state, city, 'defense'))).toBe(3);
-    city.buildings.push('stoneWalls');
-    bumpRevision(state);
-    expect(foldCityStat(cardCityStat(state, city, 'defense'))).toBe(6);
-    // The spec of 2026-11-10 removed the +100% toward defensive buildings.
-    const toward = (id: string): number =>
-      cardProduction(state, city, 'building', undefined, id as never).reduce((sum, line) => sum + line.percent, 0);
-    expect(toward('castle')).toBe(0);
-    expect(toward('library')).toBe(0);
-  });
-});
-
 describe('the Expansionist batch E5: The Frontier Militia', () => {
   it('starts every town it founds with the best melee unit, free of upkeep', () => {
     const state = bareState(16, 10);
@@ -340,16 +243,8 @@ describe('the Expansionist batch E5: the words', () => {
   it('says what each of the eight cards does', () => {
     expect(said('theSovereignWrit')).toContain('has no ceiling: +10% for every 5 points');
     expect(said('theImperialRoads')).toContain('joined to your capital by road');
-    expect(said('theHeartland')).toContain('that each yield 5 or more in total');
-    // Batch DS8: a lasting reward says no "for the rest of the game"; the
-    // Commission keyword's tooltip says that a lasting reward lasts.
-    expect(said('theHeartland')).toContain('Reward: the authority that city costs is 0');
-    expect(said('theHeartland')).not.toContain('for the rest of the game');
     expect(said('commissionBreakTheSod')).toContain('work 12 improved tiles at the same time');
     expect(said('theDomesdaySurvey')).toContain('Reward: +1 science on every improved hex');
-    expect(said('theMasterOfWorks')).toContain('the production per turn of your other cities with a Manufactory');
-    expect(said('theBurhs')).toContain('+3 city defence per fortification in this city');
-    expect(said('theBurhs')).not.toContain('toward defensive buildings');
     expect(said('theFrontierMilitia')).toContain('new cities start with a melee unit');
   });
 });

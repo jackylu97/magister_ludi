@@ -1,66 +1,12 @@
-/**
- * **Slow tier** (`npm run test:slow`, and `npm run test:all`) — the opening
- * priced by playing it, and the tree's long replay.
- *
- * Two shapes put a test here (CLAUDE.md's tier rule): a **sweep** over
- * twenty-one seeds, because the opening kit's claim is about the capital the
- * median seed gets rather than about seed 4242; and a long **byte-for-byte
- * replay**, which is slow-tier by shape so that the next one lands here without
- * anybody having to time it. `tech.test.ts` keeps the twenty-turn save
- * round-trip and the stale-command refusal, which is the replay coverage that
- * belongs in the after-every-change gate.
- *
- * **The age-closing measurement is gone** (the user, 2026-09-09: "axe the
- * pacing claims"). It played a scripted one-player empire for eleven hundred
- * turns and asserted that all four ages closed inside that horizon and that the
- * chart ran out — a script read as a yardstick for how fast the game moves,
- * plus a reachability claim `tech.test.ts` already makes off the table itself
- * ("is a DAG: every tech is reachable from the empty set"). Its turn figures
- * had been printed rather than asserted since 2026-09-06 for the same reason
- * the user has now stated in full. `docs/audit/test-suite-speed.md` records the
- * deletion; it cost the suite twenty-four seconds of the slow tier.
- *
- * The two build measurements that remain grow one capital and run its queue
- * out: what they assert is **arithmetic** — a price divided by an income — not
- * a turn some empire reached.
- */
+/** Check production completion against accumulated income. Seed distributions live in buildSinks.slow.test.ts; recorded replay lives in ledgerFold.slow.test.ts. */
 import { describe, expect, it } from 'vitest';
 
-import { unitProductionCost, unitRosterCost } from '../../src/sim/cities';
+import { unitProductionCost } from '../../src/sim/cities';
 import { foldCity } from '../../src/sim/yields/town';
 import type { Command } from '../../src/sim/commands';
-import { type Game, createGame, dispatch, replay, snapshotState } from '../../src/sim/game';
+import { type Game, createGame, dispatch } from '../../src/sim/game';
 import { RULES } from '../../src/sim/rulesData';
-import { availableTechs } from '../../src/sim/tech';
 import { unitDef } from '../../src/sim/unitData';
-import { choose, researchingGame } from './techHelpers';
-
-const RESEARCH = RULES.research;
-
-describe('research in the log', () => {
-  it('replays forty turns of research byte for byte', () => {
-    const game = researchingGame();
-    for (let turn = 0; turn < 40; turn++) {
-      for (const player of game.state.players) {
-        // Pick something new the moment the last choice lands, so the log
-        // carries research commands from every point in the turn cycle.
-        if (player.researching === null) {
-          const next = availableTechs(game.state, player.id)[0];
-          if (next) dispatch(game, choose(player.id, next));
-        }
-        expect(dispatch(game, { type: 'endTurn', playerId: player.id }).ok).toBe(true);
-      }
-    }
-
-    // The game actually researched something worth replaying.
-    expect(game.state.players[0]!.techsResearched.length).toBeGreaterThan(
-      RESEARCH.startingTechs.length,
-    );
-    expect(game.log.some((command) => command.type === 'chooseResearch')).toBe(true);
-    expect(snapshotState(replay(game.config, game.log))).toBe(snapshotState(game.state));
-  });
-
-});
 
 describe('pacing', () => {
 
@@ -83,105 +29,6 @@ describe('pacing', () => {
     expect(game.state.cities).toHaveLength(1);
     return game;
   }
-
-  /**
-   * The opening, measured rather than asserted from taste.
-   *
-   * A capital founded on turn 1 makes two production a turn plus whatever its
-   * single citizen is sent to work: `baseCityYields`' floor of two, and one
-   * tile. Across the seed sweep below the opening runs 2–4 hammers with a
-   * **median of three**, and three is the number the scout's price of nine was
-   * set against: nine hammers is three turns of three, because the scout is
-   * what the opening actually wants and three turns is what "immediately"
-   * feels like. A warrior at five is therefore two turns of the same rate.
-   *
-   * **The city-centre re-base did not move this**, which is worth writing down
-   * because it was expected to. `baseCityYields` dropped from 3🌾/2⚙ to 2🌾/2⚙
-   * on 2026-08-25 (user decision; see `explainCentreYield`), and the floor that
-   * moved was the *food* one: measured over this same sweep the opening's food
-   * median went 5 → 4 while its production median stayed 3 and its band stayed
-   * 2..4. So the anchor below holds unchanged — what the re-base costs an
-   * opening is a turn or two of growth, not a slower first scout.
-   *
-   * Asserted over a sweep rather than off one roll, and that is a deliberate
-   * rewrite. It used to pin one seed's opening to an exact number, which made
-   * it a fixture of the map generator wearing a pacing test's clothes: every
-   * change to the ground moved it, and what moved was never the *design* claim
-   * — the price against the rate — but which hex one capital's first citizen
-   * happened to draw. The claim is now stated the way the design ledger states
-   * it, and the single-seed run below checks the arithmetic that follows from
-   * it rather than a memorised answer.
-   */
-  it('prices the opening kit against the capital the median seed gets', () => {
-    const openings: number[] = [];
-    // An odd number of seeds, so the median is a value the sweep actually
-    // produced rather than an average of two.
-    for (const seed of [
-      4242, 1, 2, 3, 7, 11, 42, 99, 777, 1234, 2024, 2468, 31337, 555, 8888, 90210, 5, 6, 8, 9, 12,
-    ]) {
-      const game = createGame({
-        seed,
-        sizeName: 'standard',
-        players: [{ name: 'Ada', color: '#d4502e', isHuman: true }],
-      });
-      const founder = game.state.units.find((unit) => unitDef(unit.type).foundsCity)!;
-      expect(dispatch(game, {
-        type: 'foundCity',
-        playerId: 0,
-        settlerUnitId: founder.id,
-      }).ok).toBe(true);
-      openings.push(foldCity(game.state, game.state.cities[0]!).production);
-    }
-    openings.sort((a, b) => a - b);
-    const median = openings[Math.floor(openings.length / 2)]!;
-
-    // The band: a capital that opens on one hammer is unplayable and one that
-    // opens on eight has been handed a mountain range.
-    //
-    // **Re-aimed 2026-09-08 (ruling ddd — the writ).** The palace supplies six
-    // authority where it supplied four, so every one-town empire in this sweep
-    // stands on the authority meter's first bonus rung and its opening hammers
-    // are read through that tenth: the band the ground draws is unchanged at
-    // 2..6, and what the fold *reports* is 2.2..6.6. The bounds carry the rung
-    // rather than being widened past it, and they are written out because
-    // `applyStages` multiplies both percentages in one expression over 10 000
-    // — 2.2 and 6.6 land exactly, where `2 * 1.1` written here would not.
-    expect(`opening ${openings[0]}..${openings[openings.length - 1]}`).toBe(
-      `opening ${Math.max(openings[0]!, 2.2)}..${Math.min(openings[openings.length - 1]!, 6.6)}`,
-    );
-    // And the prices, read straight off it.
-    // **Re-pinned 2026-08-29**: the coast ruling (`coast.rings` 2) re-sequenced
-    // resource placement; the capital sites are unchanged, the bonus tiles
-    // beside them are not. The median across this seed set is now **2⚙**
-    // (previously 3), with the same 2..6 band above.
-    //
-    // **Re-measured 2026-09-03, the 9/3 wave (schema 60): back to 3⚙.** No
-    // price moved; the ground did. The generator draws a pangaea with an island
-    // belt, its ridges are broken rather than solid (`mountainShare` 0.08), and
-    // a start must sit on a hundred land tiles — a capital picked out of that
-    // is a hillier capital, and the whole distribution over these twenty-one
-    // seeds shifts up by one to **2..4**, inside the 2..6 the band above
-    // allows. `buildSinks.slow.test.ts` reads the same sweep from the roster's
-    // side and carries the turn counts.
-    //
-    // **Re-measured 2026-09-08 (ruling ddd — the writ): 3⚙ reads as 3.3⚙.** No
-    // price moved and the ground did not move either; the palace's six
-    // authority puts a one-town empire on the meter's first bonus rung, and a
-    // rung is a percent stage, so the same median capital reports a tenth more.
-    // `toBeCloseTo` because the figure is a product.
-    expect(median).toBeCloseTo(3.3, 10);
-    // **Re-pinned batch P1** (2026-09-07, the production standard): the scout
-    // and the warrior are `light` pieces opened at the first column, so what
-    // they cost is the light base itself — the anchor is now one number in
-    // `data/rules.json` rather than two figures on two rows.
-    // — plus the soldier's line since the user's ruling of 2026-09-15
-    // (`docs/flags.md` (mmmmm)): the military surcharge on the sized figure, rounded down.
-    const light = RULES.production.unitSizeHammers.light;
-    const soldier = light + Math.floor((light * RULES.production.militaryPercent) / 100);
-    expect(unitRosterCost('scout')).toBe(soldier);
-    expect(unitRosterCost('warrior')).toBe(soldier);
-    expect(Math.ceil(unitRosterCost('warrior') / median)).toBe(6);
-  }, 30_000);
 
   it('turns a fresh capital into a scout at exactly its own rate', () => {
     // The arithmetic the price implies, on one seed: a city banks its

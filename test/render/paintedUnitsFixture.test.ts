@@ -30,8 +30,8 @@ describe('painted unit review fixture', () => {
       expect(unitReviewGroup(group)).toBe(group);
       expect(state.units.map(unit => unit.type)).toEqual(Object.keys(line.views));
       const counts = {
-        roster: 11, polearm: 6, ranged: 5, cavalry: 10, mountedRanged: 5, siege: 2,
-        navalLight: 6, navalHeavy: 5, navalRanged: 3, faith: 5, caravans: 2,
+        roster: 11, polearm: 4, ranged: 5, cavalry: 7, mountedRanged: 4, siege: 2,
+        navalLight: 6, navalHeavy: 4, navalRanged: 3, faith: 3, caravans: 2,
       };
       expect(state.units).toHaveLength(counts[group]);
       if (group === 'roster') expect(state.units.map(unit => unit.type)).toContain('conscript');
@@ -220,8 +220,8 @@ describe('painted unit review fixture', () => {
     expect(unitReviewGroup('unknown')).toBe('representatives');
   });
 
-  it('adds only the six infantry variants and the accepted warrior to a compact, legal comparison world', () => {
-    const expected = ['warrior', 'swordsman', 'legionary', 'longswordsman', 'fireLance', 'khopesh', 'eagleWarrior'];
+  it('adds only the five infantry variants and the accepted warrior to a compact, legal comparison world', () => {
+    const expected = ['warrior', 'swordsman', 'legionary', 'longswordsman', 'fireLance', 'eagleWarrior'];
     expect(INFANTRY_REVIEW_TYPES).toEqual(expected);
     expect(Object.keys(INFANTRY_VIEWS).sort()).toEqual([...expected].sort());
     const kit = new PaintedUnitKit(() => undefined);
@@ -251,7 +251,7 @@ describe('painted unit review fixture', () => {
           if (type === 'warrior') expect(model).toBe(acceptedWarrior);
           models.add(model.geometry); cells.add(tileIndex(state.map, view.col, view.row));
         }
-        expect(models.size).toBe(7); expect(cells.size).toBe(7);
+        expect(models.size).toBe(6); expect(cells.size).toBe(6);
         for (const [index, tile] of state.map.tiles.entries()) {
           expect(tileIndex(state.map, tile.col, tile.row)).toBe(index);
           expect(tile.discovery).toBeUndefined(); expect(tile.vein).toBeUndefined();

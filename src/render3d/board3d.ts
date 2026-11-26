@@ -305,7 +305,7 @@ export function badgeClassFor(type: UnitTypeId): BadgeClass {
   if (def.prophesies) return 'prophet';
   // Apostles and canonesses share the worker's model class, but preaching
   // earns the religious mark just as performing a rite does.
-  if (def.consecrates || def.proclaims) return 'religious';
+  if (def.proclaims) return 'religious';
   // **The inquisitor wears the candle** (Entry LVIII). A third religious agent,
   // sculpted as a `worker` like the other two, and "worker" floating over the
   // piece that empties a province of rival faith is the wrong sentence for the

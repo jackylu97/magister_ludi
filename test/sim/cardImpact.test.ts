@@ -63,10 +63,45 @@ import {
   type OrderId,
   ORDER_IDS,
   orderDef,
+  doctrineDef,
   orderIsDealt,
   orderType,
 } from '../../src/sim/statecraftData';
 import { bumpRevision } from '../../src/sim/state';
+
+import { useCardEffectFixtures } from './cardEffectFixtures';
+
+useCardEffectFixtures({
+  theMissiDominici: { type: 'economic', effects: [{ kind: 'pays', where: 'city', gold: 1 }] },
+  theTempleBaths: { type: 'wildcard', effects: [
+    { kind: 'happiness', amount: 4, per: 'city', scope: { test: 'capital' } },
+    { kind: 'pays', where: 'city', culture: 2 },
+  ] },
+  theLodgeBooks: { type: 'economic', effects: [
+    { kind: 'pays', where: 'empire', basis: 'count', to: 'authority', amount: 1, count: 'slottedOrdersOfSlot', max: 4, slot: 'economic' },
+  ] },
+  magisterialTheLaureate: { type: 'wildcard', effects: [{ kind: 'renown', amount: 2 }] },
+  theFieldMass: { type: 'wildcard', effects: [
+    { kind: 'pays', where: 'city', faith: 1, scope: { test: 'capital' } },
+    { kind: 'pays', where: 'empire', basis: 'count', to: 'faith', amount: 1, count: 'slottedOrdersOfSlot', slot: 'wildcard' },
+  ] },
+  theBardsPraise: { effects: [
+    { kind: 'pays', where: 'empire', basis: 'count', to: 'culture', amount: 2, count: 'discoveredCamps' },
+    { kind: 'windfallRider', occasion: 'kill', vsBarbarians: true, grant: { yield: 'culture', amount: 10 } },
+  ] },
+  theHearthFire: { effects: [] },
+  theTempleOfTheMuses: { effects: [
+    { kind: 'pays', where: 'city', culture: 3, scope: { test: 'hasBuilding', building: 'temple' } },
+    { kind: 'happiness', amount: 1, per: 'city', scope: { test: 'hasBuilding', building: 'temple' } },
+  ] },
+  thePythagoreanBrotherhood: { effects: [
+    { kind: 'percentYields', yield: 'culture', percent: -10, stage: 'empire' },
+    { kind: 'percentYields', yield: 'science', percent: 20, stage: 'empire' },
+  ] },
+  theGrandCanal: { effects: [
+    { kind: 'pays', where: 'city', basis: 'share', to: 'production', percent: 10, from: 'food', scope: { test: 'coastal' } },
+  ] },
+});
 
 /**
  * Everything one empire banks in a turn, read **independently of the module
@@ -162,10 +197,10 @@ describe('a flat card', () => {
    */
   it('is one labelled city line, and the fold is the figure', () => {
     const { state } = bench();
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' });
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' });
     expect(lines).toHaveLength(1);
     expect(lines[0]!.kind).toBe('city');
-    expect(lines[0]!.source).toContain('Weights & Measures');
+    expect(lines[0]!.source).toContain(orderDef('theMissiDominici').name);
     expect(foldCardImpact(lines).gold).toBe(1);
     expect(hasPerTurnImpact(lines)).toBe(true);
   });
@@ -177,11 +212,11 @@ describe('a flat card', () => {
   it('folds to exactly the difference the empire would bank', () => {
     const { state } = bench();
     const before = ledger(state, 0);
-    const stamp = foldCardImpact(explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' }));
+    const stamp = foldCardImpact(explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' }));
     const sc = state.players[0]!.statecraft;
-    sc.orders.push('weightsAndMeasures');
+    sc.orders.push('theMissiDominici');
     sc.slots[sc.slots.findIndex((slot) => slot === null)] = {
-      card: 'weightsAndMeasures',
+      card: 'theMissiDominici',
       sealedUntil: state.turn,
     };
     bumpRevision(state);
@@ -202,8 +237,8 @@ describe('a percentage card', () => {
    */
   it('lands in the card\'s own reconciliation line, both signs', () => {
     const { state } = bench();
-    const lines = explainCardImpact(state, 0, { kind: 'doctrine', id: 'theAcademyOfDeeds' });
-    expect(sources(lines)).toContain('The Academy');
+    const lines = explainCardImpact(state, 0, { kind: 'doctrine', id: 'thePythagoreanBrotherhood' });
+    expect(sources(lines)).toContain(doctrineDef('thePythagoreanBrotherhood').name);
     const fold = foldCardImpact(lines);
     expect(fold.science).toBeGreaterThan(0);
     expect(fold.culture).toBeLessThan(0);
@@ -221,7 +256,7 @@ describe('a yield conversion', () => {
   it('reaches the stamp through the town it lands in', () => {
     const made = game();
     coastalTown(made.state);
-    const lines = explainCardImpact(made.state, 0, { kind: 'doctrine', id: 'thalassocracy' });
+    const lines = explainCardImpact(made.state, 0, { kind: 'doctrine', id: 'theGrandCanal' });
     expect(foldCardImpact(lines).production).toBeGreaterThan(0);
     expect(lines.every((line) => line.kind !== 'occasion')).toBe(true);
   });
@@ -243,7 +278,7 @@ describe('a meter knock-on', () => {
     city.buildings.push('cathedral', 'hallOfDeeds', 'circusMaximus', 'library');
     bumpRevision(state);
     refreshCityDerived(state, city);
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'festivalDays' });
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleBaths' });
     const knock = lines.filter((line) => line.kind === 'knockOn');
     expect(knock).toHaveLength(1);
     expect(knock[0]!.source).toBe('Happiness');
@@ -261,7 +296,7 @@ describe('a meter knock-on', () => {
   /** An empire nowhere near a rung gains nothing, and says nothing. */
   it('is silent when no tier moves', () => {
     const { state } = bench();
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'festivalDays' });
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleBaths' });
     expect(lines.filter((line) => line.kind === 'knockOn')).toEqual([]);
   });
 
@@ -304,7 +339,7 @@ describe('a meter knock-on', () => {
 describe('a card that pays a meter', () => {
   it('preserves a happiness change between tenths in the stamp', () => {
     const { state } = bench();
-    const card = 'festivalDays';
+    const card = 'theTempleBaths';
     state.players[0]!.timed = [{
       card,
       effect: { kind: 'happiness', amount: 0.25 },
@@ -322,7 +357,7 @@ describe('a card that pays a meter', () => {
   /** Festival Days pays four contentment flat, and now says so. */
   it('reports the card\'s own happiness as its own line', () => {
     const { state } = bench();
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'festivalDays' });
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleBaths' });
     const meters = lines.filter((line) => line.kind === 'meter');
     expect(meters).toHaveLength(1);
     expect(meters[0]!.meter).toBe('happiness');
@@ -343,7 +378,7 @@ describe('a card that pays a meter', () => {
    */
   it('prices a card\'s meter line at what the row says', () => {
     const { state } = bench();
-    const step = explainCardImpact(state, 0, { kind: 'order', id: 'festivalDays' });
+    const step = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleBaths' });
     const meters = step.filter((line) => line.kind === 'meter');
     expect(meters).toHaveLength(1);
     expect(meters[0]!.amount).toBe(4);
@@ -365,7 +400,7 @@ describe('a card that pays a meter', () => {
     const restore = typeRowsByOldOffice();
     try {
       const { state } = bench();
-      const lines = explainCardImpact(state, 0, { kind: 'order', id: 'provincialGovernors' });
+      const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theLodgeBooks' });
       const meters = lines.filter((line) => line.kind === 'meter');
       expect(meters).toHaveLength(1);
       expect(meters[0]!.meter).toBe('authority');
@@ -385,7 +420,7 @@ describe('a card that pays a meter', () => {
    */
   it('reports the card\'s renown each turn as its own line, read off the two boards', () => {
     const { state } = bench();
-    const subject = { kind: 'order', id: 'theLaureate' } as const;
+    const subject = { kind: 'order', id: 'magisterialTheLaureate' } as const;
     const lines = explainCardImpact(state, 0, subject);
     const renown = lines.filter((line) => line.kind === 'renown');
     expect(renown).toHaveLength(1);
@@ -395,7 +430,7 @@ describe('a card that pays a meter', () => {
     const worlds = cardImpactWorlds(state, 0, subject)!;
     expect(renown[0]!.amount).toBe(renownPerTurn(worlds.with, 0) - renownPerTurn(worlds.without, 0));
     // A card that pays no renown has no renown line.
-    expect(explainCardImpact(state, 0, { kind: 'order', id: 'festivalDays' }).some((line) => line.kind === 'renown')).toBe(false);
+    expect(explainCardImpact(state, 0, { kind: 'order', id: 'theTempleBaths' }).some((line) => line.kind === 'renown')).toBe(false);
     // The shared sheet changes no figure.
     expect(explainCardImpact(state, 0, subject, cardImpactSheet(state, 0))).toEqual(lines);
   });
@@ -408,14 +443,14 @@ describe('a card that pays a meter', () => {
    */
   it('reads a scoped card in both registers at once', () => {
     const { state, city } = bench();
-    const bare = explainCardImpact(state, 0, { kind: 'order', id: 'theChoir' });
+    const bare = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleOfTheMuses' });
     expect(bare.filter((line) => line.kind === 'meter')).toEqual([]);
     expect(foldCardImpact(bare).culture).toBe(0);
 
     city.buildings.push('temple');
     bumpRevision(state);
     refreshCityDerived(state, city);
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theChoir' });
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleOfTheMuses' });
     const meters = lines.filter((line) => line.kind === 'meter');
     expect(meters).toHaveLength(1);
     expect(meters[0]!.meter).toBe('happiness');
@@ -426,7 +461,7 @@ describe('a card that pays a meter', () => {
   /** A card that moves no meter says nothing about either. */
   it('is silent for a card with no meter line', () => {
     const { state } = bench();
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' });
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' });
     expect(lines.filter((line) => line.kind === 'meter')).toEqual([]);
   });
 
@@ -440,7 +475,7 @@ describe('a card that pays a meter', () => {
     city.buildings.push('cathedral', 'hallOfDeeds', 'circusMaximus', 'library');
     bumpRevision(state);
     refreshCityDerived(state, city);
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'festivalDays' });
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleBaths' });
     const meter = lines.filter((line) => line.kind === 'meter');
     const knock = lines.filter((line) => line.kind === 'knockOn');
     expect(meter).toHaveLength(1);
@@ -462,7 +497,7 @@ describe('a card that pays on an occasion', () => {
    */
   it('reports the grant and the moment, never a zero', () => {
     const { state } = bench();
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'borderBallads' });
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theBardsPraise' });
     const occasions = lines.filter((line) => line.kind === 'occasion');
     expect(occasions).toHaveLength(1);
     expect(occasions[0]!.occasion).toBe('killing a barbarian unit');
@@ -471,30 +506,6 @@ describe('a card that pays on an occasion', () => {
     expect(foldCardOccasions(lines).culture).toBe(10);
     expect(foldCardImpact(lines).culture).toBe(0);
     expect(hasPerTurnImpact(lines)).toBe(false);
-  });
-
-  /** A legacy is the same reading one table over — Homer pays for the dead. */
-  it('reads a great person\'s legacy in the same two forms', () => {
-    const { state } = bench();
-    // **Snorri Sturluson, and he is a retired row** (batch GP1, 2026-09-09):
-    // the pass rewrote Homer's verse as five lines on the great person's works
-    // and withdrew Snorri's from the draw, and no *live* roster row hands over a
-    // yield on an occasion any more. A retired row is exactly as good a subject
-    // here as a live one — a save holds the legacy, the Reliquary prints it, and
-    // the reading being pinned is the shape's rather than the name's — which is
-    // the whole reason the marker keeps the row instead of deleting it.
-    const skald = explainCardImpact(state, 0, { kind: 'legacy', id: 'snorriSturluson' });
-    const occasions = skald.filter((line) => line.kind === 'occasion');
-    // Two, because the row pays two voices on the one moment and the reader
-    // keeps a line per voice rather than folding two currencies into one figure.
-    expect(occasions).toHaveLength(2);
-    for (const line of occasions) expect(line.occasion).toBe('losing a unit');
-    expect(hasPerTurnImpact(occasions)).toBe(false);
-
-    const ahmes = explainCardImpact(state, 0, { kind: 'legacy', id: 'ahmes' });
-    // A freshwater town or not, Ahmes is an ordinary standing line: whatever he
-    // pays this bench, he pays it per turn and never on an occasion.
-    expect(ahmes.every((line) => line.kind !== 'occasion')).toBe(true);
   });
 
   it('shows gold from Ahmose on a kill and no income from a combat-only legacy', () => {
@@ -520,17 +531,17 @@ describe('a card already in force', () => {
   it('reads as what it is paying, not as a row of noughts', () => {
     const { state } = bench();
     const offered = foldCardImpact(
-      explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' }),
+      explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' }),
     );
     const sc = state.players[0]!.statecraft;
-    sc.orders.push('weightsAndMeasures');
+    sc.orders.push('theMissiDominici');
     sc.slots[sc.slots.findIndex((slot) => slot === null)] = {
-      card: 'weightsAndMeasures',
+      card: 'theMissiDominici',
       sealedUntil: state.turn,
     };
     bumpRevision(state);
     const slotted = foldCardImpact(
-      explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' }),
+      explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' }),
     );
     expect(slotted).toEqual(offered);
   });
@@ -539,12 +550,12 @@ describe('a card already in force', () => {
   it('does the same for a doctrine the empire has adopted', () => {
     const { state } = bench();
     const offered = foldCardImpact(
-      explainCardImpact(state, 0, { kind: 'doctrine', id: 'theAcademyOfDeeds' }),
+      explainCardImpact(state, 0, { kind: 'doctrine', id: 'thePythagoreanBrotherhood' }),
     );
-    state.players[0]!.statecraft.doctrines.push('theAcademyOfDeeds');
+    state.players[0]!.statecraft.doctrines.push('thePythagoreanBrotherhood');
     bumpRevision(state);
     const adopted = foldCardImpact(
-      explainCardImpact(state, 0, { kind: 'doctrine', id: 'theAcademyOfDeeds' }),
+      explainCardImpact(state, 0, { kind: 'doctrine', id: 'thePythagoreanBrotherhood' }),
     );
     expect(adopted).toEqual(offered);
   });
@@ -556,8 +567,8 @@ describe('a card already in force', () => {
    */
   it('is silent for a card held out of a slot', () => {
     const { state } = bench();
-    state.players[0]!.statecraft.orders.push('weightsAndMeasures');
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' });
+    state.players[0]!.statecraft.orders.push('theMissiDominici');
+    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' });
     // Still the forward reading — the card is not in force, so slotting it is
     // worth the coin it was always worth.
     expect(foldCardImpact(lines).gold).toBe(1);
@@ -634,8 +645,8 @@ describe('a card already in force', () => {
 describe('the evaluator itself', () => {
   it('answers the same list twice', () => {
     const { state } = bench();
-    const once = explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' });
-    const twice = explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' });
+    const once = explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' });
+    const twice = explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' });
     expect(twice).toEqual(once);
   });
 
@@ -646,22 +657,22 @@ describe('the evaluator itself', () => {
    */
   it('leaves the state exactly as it found it', () => {
     const { state, city } = bench();
-    city.buildings.push('funeralGames', 'baths', 'circusMaximus');
+    city.buildings.push('hallOfDeeds', 'amphitheater', 'circusMaximus');
     bumpRevision(state);
     refreshCityDerived(state, city);
     const before = JSON.stringify(state);
-    explainCardImpact(state, 0, { kind: 'order', id: 'festivalDays' });
-    explainCardImpact(state, 0, { kind: 'doctrine', id: 'theAcademyOfDeeds' });
+    explainCardImpact(state, 0, { kind: 'order', id: 'theTempleBaths' });
+    explainCardImpact(state, 0, { kind: 'doctrine', id: 'thePythagoreanBrotherhood' });
     explainCardImpact(state, 0, { kind: 'government', id: 'chiefdom' });
     explainCardImpact(state, 0, { kind: 'legacy', id: 'homer' });
-    explainCardImpact(state, 0, { kind: 'order', id: 'borderBallads' });
+    explainCardImpact(state, 0, { kind: 'order', id: 'theBardsPraise' });
     expect(JSON.stringify(state)).toBe(before);
   });
 
   /** An id that names nobody is the empty list, not a throw. */
   it('answers nothing for a seat that does not exist', () => {
     const { state } = bench();
-    expect(explainCardImpact(state, 99, { kind: 'order', id: 'weightsAndMeasures' })).toEqual([]);
+    expect(explainCardImpact(state, 99, { kind: 'order', id: 'theMissiDominici' })).toEqual([]);
   });
 
   /**
@@ -669,7 +680,7 @@ describe('the evaluator itself', () => {
    * **increment** and not the whole card, which is exactly the question the
    * draft's before/after asks.
    */
-  it('prices a deepening as the step, not the card', () => {
+  it('quotes the same contribution before and after seating', () => {
     // **Typed by its old office** (batch C2), for the reason the authority
     // test above gives: First Rites counts the wildcard Orders seated, itself
     // included, and only a wildcard-typed First Rites is one wherever it sits.
@@ -679,19 +690,19 @@ describe('the evaluator itself', () => {
       // First Rites pays the capital two candles, and its authored increment pays
       // it a third. Held at one and slotted, the level-2 face is worth the step
       // alone — one candle — and never the whole card again.
-      const fresh = foldCardImpact(explainCardImpact(state, 0, { kind: 'order', id: 'firstRites' }));
+      const fresh = foldCardImpact(explainCardImpact(state, 0, { kind: 'order', id: 'theFieldMass' }));
       expect(fresh.faith).toBe(2);
       const sc = state.players[0]!.statecraft;
-      sc.orders.push('firstRites');
+      sc.orders.push('theFieldMass');
       sc.slots[sc.slots.findIndex((slot) => slot === null)] = {
-        card: 'firstRites',
+        card: 'theFieldMass',
         sealedUntil: state.turn,
       };
       bumpRevision(state);
       // Held and slotted, so the reading is what taking it *out* would cost —
       // the same figure with the same sign, which is the clause the ladder's
       // level argument used to sit beside (2026-09-04).
-      const held = explainCardImpact(state, 0, { kind: 'order', id: 'firstRites' });
+      const held = explainCardImpact(state, 0, { kind: 'order', id: 'theFieldMass' });
       expect(foldCardImpact(held).faith).toBe(2);
     } finally {
       restore();
@@ -856,17 +867,17 @@ describe('the engine shapes stamp', () => {
    * and culture.
    */
   it('reads an empire line at the figure the empire stage banks', () => {
-    withCards([['waysideShrines', [{ kind: 'pays', where: 'empire', science: 3 }]]], () => {
+    withCards([['theHearthFire', [{ kind: 'pays', where: 'empire', science: 3 }]]], () => {
       const { state } = bench(1);
       // The tier is really standing, or this test proves nothing.
       const tier = empirePercents(state, 0).meters.find((line) => line.yield === 'science');
       expect(tier?.percent).toBe(10);
-      const lines = explainCardImpact(state, 0, { kind: 'order', id: 'waysideShrines' });
+      const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theHearthFire' });
       expect(foldCardImpact(lines).science).toBeCloseTo(3.3, 10);
       // And the same figure the empire's own list would gain — the stamp reads
       // the list, never a fold of its own.
       const before = foldEmpireLines(explainEmpireLines(state, 0)).science;
-      seat(state, 0, 'waysideShrines');
+      seat(state, 0, 'theHearthFire');
       const after = foldEmpireLines(explainEmpireLines(state, 0)).science;
       expect(after - before).toBeCloseTo(3.3, 10);
     });
@@ -875,13 +886,13 @@ describe('the engine shapes stamp', () => {
   it('reads the additive amplifier as what the other cards would pay more', () => {
     withCards(
       [
-        ['waysideShrines', [{ kind: 'pays', where: 'city', food: 2 }]],
-        ['theChoir', [{ kind: 'cardYieldAmplifier', yield: 'food', amount: 3 }]],
+        ['theHearthFire', [{ kind: 'pays', where: 'city', food: 2 }]],
+        ['theTempleOfTheMuses', [{ kind: 'cardYieldAmplifier', yield: 'food', amount: 3 }]],
       ],
       () => {
         const { state } = bench();
-        seat(state, 0, 'waysideShrines');
-        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theChoir' });
+        seat(state, 0, 'theHearthFire');
+        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleOfTheMuses' });
         expect(hasPerTurnImpact(lines)).toBe(true);
         expect(foldCardImpact(lines).food).toBe(3);
       },
@@ -890,13 +901,13 @@ describe('the engine shapes stamp', () => {
 
   it('reads the building share off the shelves the town has raised', () => {
     withCards(
-      [['waysideShrines', [{ kind: 'buildingYieldPercent', pays: 'faith', percent: 100 }]]],
+      [['theHearthFire', [{ kind: 'buildingYieldPercent', pays: 'faith', percent: 100 }]]],
       () => {
         const { state, city } = bench();
         city.buildings.push('temple');
         bumpRevision(state);
         refreshCityDerived(state, city);
-        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'waysideShrines' });
+        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theHearthFire' });
         expect(foldCardImpact(lines).faith).toBe(2);
       },
     );
@@ -908,13 +919,13 @@ describe('the engine shapes stamp', () => {
     // flavour names no chair at all. The engine is unchanged.
     withCards(
       [
-        ['waysideShrines', [{ kind: 'pays', where: 'city', gold: 4 }]],
-        ['theChoir', [{ kind: 'slotPosition', position: 2, factor: 2 }]],
+        ['theHearthFire', [{ kind: 'pays', where: 'city', gold: 4 }]],
+        ['theTempleOfTheMuses', [{ kind: 'slotPosition', position: 2, factor: 2 }]],
       ],
       () => {
         const { state } = bench();
-        seat(state, 1, 'waysideShrines');
-        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theChoir' });
+        seat(state, 1, 'theHearthFire');
+        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleOfTheMuses' });
         expect(foldCardImpact(lines).gold).toBe(4);
       },
     );
@@ -922,10 +933,10 @@ describe('the engine shapes stamp', () => {
 
   it('reads a periodic boon as an occasion, in the calendar’s own words', () => {
     withCards(
-      [['waysideShrines', [{ kind: 'periodic', everyTurns: 10, pays: 'gold', amount: 25 }]]],
+      [['theHearthFire', [{ kind: 'periodic', everyTurns: 10, pays: 'gold', amount: 25 }]]],
       () => {
         const { state } = bench();
-        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'waysideShrines' });
+        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theHearthFire' });
         const occasion = lines.filter((line) => line.kind === 'occasion');
         expect(occasion).toHaveLength(1);
         expect(occasion[0]!.occasion).toBe('every 10 turns');
@@ -940,7 +951,7 @@ describe('the engine shapes stamp', () => {
 
   it('says what a counted boon is for, when the figure is a fact about the board', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         {
           kind: 'periodic',
           everyTurns: 15,
@@ -951,7 +962,7 @@ describe('the engine shapes stamp', () => {
       ]]],
       () => {
         const { state } = bench();
-        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'waysideShrines' });
+        const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theHearthFire' });
         const occasion = lines.filter((line) => line.kind === 'occasion');
         expect(occasion).toHaveLength(1);
         expect(occasion[0]!.note).toContain('culture');
@@ -962,12 +973,11 @@ describe('the engine shapes stamp', () => {
 
   it('leaves the state byte-identical after asking about any of them', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         { kind: 'cardYieldAmplifier', yield: 'all', amount: 1 },
         { kind: 'buildingYieldPercent', pays: 'faith', percent: 50 },
         { kind: 'slotPosition', position: 1, factor: 2 },
         { kind: 'periodic', everyTurns: 8, pays: 'gold', amount: 5 },
-        { kind: 'periodShorten', turns: 2 },
         { kind: 'cityRenownPercent', percent: 50 },
         { kind: 'pays', where: 'route', gold: 1 },
       ]]],
@@ -977,102 +987,10 @@ describe('the engine shapes stamp', () => {
         bumpRevision(state);
         refreshCityDerived(state, city);
         const before = snapshotState(state);
-        explainCardImpact(state, 0, { kind: 'order', id: 'waysideShrines' });
+        explainCardImpact(state, 0, { kind: 'order', id: 'theHearthFire' });
         expect(snapshotState(state)).toBe(before);
       },
     );
-  });
-});
-
-/**
- * **The rows batch F wrote, stamped** (`docs/fewer-things-plan.md` F, item 5).
- *
- * The block above proves the *shapes* stamp, on synthetic rows. This one proves
- * the **cards** do — one converted or new row of every shape the order pass
- * used, asked the way Confirm asks it — because a shape that stamps and a row
- * that stamps are two claims and only the second one reaches a player.
- */
-describe('the order pass stamps', () => {
-  /** Seats a card in the government's own chair, as a Confirm would. */
-  function seat(state: GameState, index: number, id: OrderId): void {
-    const sc = state.players[0]!.statecraft;
-    if (!sc.orders.includes(id)) sc.orders.push(id);
-    sc.slots[index] = { card: id, sealedUntil: state.turn };
-    bumpRevision(state);
-  }
-
-  it('reads The Synod off the faith shelves the town has raised', () => {
-    const { state, city } = bench();
-    const bare = explainCardImpact(state, 0, { kind: 'order', id: 'theSynod' });
-    expect(foldCardImpact(bare).faith).toBe(0);
-    city.buildings.push('shrine', 'temple');
-    bumpRevision(state);
-    refreshCityDerived(state, city);
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theSynod' });
-    // Half again of what the two shelves pay in faith — the fold is the claim,
-    // not the figure, so it is asked as "more than nothing and less than all".
-    expect(foldCardImpact(lines).faith).toBeGreaterThan(0);
-    expect(hasPerTurnImpact(lines)).toBe(true);
-  });
-
-  it('reads The First Chair as the Order sitting in the chair it points at', () => {
-    // **Re-cut for the decks rework** (D1a): the retired row still points at
-    // "the first economic chair", and no chair has a flavour any more — so the
-    // row's own effect is read over as the second chair of the council, which
-    // is the engine's whole question. The fold is the same coin.
-    withCards([['theFirstChair', [{ kind: 'slotPosition', position: 2, factor: 2 }]]], () => {
-      const { state } = bench();
-      seat(state, 1, 'weightsAndMeasures');
-      const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theFirstChair' });
-      // The empire's one town pays a coin under Weights & Measures, so paying
-      // the second chair twice is worth exactly that coin again.
-      expect(foldCardImpact(lines).gold).toBe(1);
-    });
-  });
-
-  it('reads The Harvest Home as what the deck\'s other food lines would pay more', () => {
-    const { state } = bench();
-    const alone = explainCardImpact(state, 0, { kind: 'order', id: 'theHarvestHome' });
-    expect(foldCardImpact(alone).food).toBe(0);
-    seat(state, 1, 'terracedHillsides');
-    // A hex line, so the amplifier is paid per hex the other card dresses —
-    // which on a bench with no hills is still nothing, and that is the honest
-    // answer rather than a nominal guess.
-    expect(Number.isFinite(foldCardImpact(
-      explainCardImpact(state, 0, { kind: 'order', id: 'theHarvestHome' }),
-    ).food)).toBe(true);
-  });
-
-  it('reads The Triumph as an occasion on the calendar, not a standing line', () => {
-    const { state } = bench();
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTriumph' });
-    const occasion = lines.filter((line) => line.kind === 'occasion');
-    expect(occasion).toHaveLength(1);
-    expect(occasion[0]!.occasion).toBe('every 12 turns');
-    expect(hasPerTurnImpact(lines)).toBe(false);
-  });
-
-  it('reads a doubler on the ground as the works it doubles', () => {
-    const { state, city } = bench();
-    const tile = getTileAt(state.map, city.col, city.row)!;
-    tile.improvement = 'mine';
-    refreshCityDerived(state, city);
-    const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theDeepSeams' });
-    expect(Number.isFinite(foldCardImpact(lines).production)).toBe(true);
-  });
-
-  it('leaves the state byte-identical after asking about any of them', () => {
-    const { state, city } = bench();
-    city.buildings.push('temple', 'library', 'market');
-    bumpRevision(state);
-    refreshCityDerived(state, city);
-    const before = snapshotState(state);
-    for (const id of ['theSynod', 'theFirstChair', 'theHarvestHome', 'theTriumph',
-      'theDeepSeams', 'theHighChancery', 'theAlmanacOfHours', 'silkRoads',
-      'theVotiveTally', 'theGreatEnquiry'] as OrderId[]) {
-      explainCardImpact(state, 0, { kind: 'order', id });
-    }
-    expect(snapshotState(state)).toBe(before);
   });
 });
 
@@ -1097,13 +1015,13 @@ describe('the sheet a screen shares between its cards', () => {
     bumpRevision(state);
     refreshCityDerived(state, city);
     const sc = state.players[0]!.statecraft;
-    sc.orders.push('weightsAndMeasures');
+    sc.orders.push('theMissiDominici');
     sc.slots[sc.slots.findIndex((slot) => slot === null)] = {
-      card: 'weightsAndMeasures',
+      card: 'theMissiDominici',
       sealedUntil: state.turn,
     };
     bumpRevision(state);
-    sc.doctrines.push('theAcademyOfDeeds');
+    sc.doctrines.push('thePythagoreanBrotherhood');
     bumpRevision(state);
     state.players[0]!.legacies.push({ id: 'homer', age: 1 });
     bumpRevision(state);
@@ -1111,15 +1029,15 @@ describe('the sheet a screen shares between its cards', () => {
     const subjects: CardImpactSubject[] = [
       // In force, so the ghost is the world *without* them — the shared half is
       // the real board, which is the case the sheet exists for.
-      { kind: 'order', id: 'weightsAndMeasures' },
-      { kind: 'doctrine', id: 'theAcademyOfDeeds' },
+      { kind: 'order', id: 'theMissiDominici' },
+      { kind: 'doctrine', id: 'thePythagoreanBrotherhood' },
       { kind: 'legacy', id: 'homer' },
       // Not held, so the ghost is the world *with* them and the shared half is
       // the other side of the pair.
-      { kind: 'order', id: 'festivalDays' },
-      { kind: 'order', id: 'borderBallads' },
-      { kind: 'order', id: 'firstRites' },
-      { kind: 'doctrine', id: 'riverKings' },
+      { kind: 'order', id: 'theTempleBaths' },
+      { kind: 'order', id: 'theBardsPraise' },
+      { kind: 'order', id: 'theFieldMass' },
+      { kind: 'doctrine', id: 'theHippodamianPlan' },
       { kind: 'government', id: 'chiefdom' },
       { kind: 'legacy', id: 'imhotep' },
       { kind: 'belief', id: 'goddessOfTheHarvest' },
@@ -1140,7 +1058,7 @@ describe('the sheet a screen shares between its cards', () => {
   it('is ignored when it belongs to another board or another seat', () => {
     const { state } = bench();
     const other = bench();
-    const subject: CardImpactSubject = { kind: 'order', id: 'weightsAndMeasures' };
+    const subject: CardImpactSubject = { kind: 'order', id: 'theMissiDominici' };
     const alone = explainCardImpact(state, 0, subject);
     expect(explainCardImpact(state, 0, subject, cardImpactSheet(other.state, 0))).toEqual(alone);
     expect(explainCardImpact(state, 0, subject, cardImpactSheet(state, 1))).toEqual(alone);
@@ -1151,8 +1069,8 @@ describe('the sheet a screen shares between its cards', () => {
     const { state } = bench();
     const before = snapshotState(state);
     const sheet = cardImpactSheet(state, 0);
-    explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' }, sheet);
-    explainCardImpact(state, 0, { kind: 'order', id: 'festivalDays' }, sheet);
+    explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' }, sheet);
+    explainCardImpact(state, 0, { kind: 'order', id: 'theTempleBaths' }, sheet);
     expect(snapshotState(state)).toBe(before);
   });
 });
@@ -1194,12 +1112,12 @@ describe('the government in force, the council, a wonder and a timed effect', ()
     const { state } = bench();
     const sc = state.players[0]!.statecraft;
     sc.government = 'tyranny';
-    sc.orders.push('weightsAndMeasures');
+    sc.orders.push('theMissiDominici');
     const chair = sc.slots.findIndex((slot) => slot === null);
-    sc.slots[chair] = { card: 'weightsAndMeasures', sealedUntil: state.turn };
+    sc.slots[chair] = { card: 'theMissiDominici', sealedUntil: state.turn };
     bumpRevision(state);
     const council = foldsToItsBoards(state, { kind: 'council' });
-    const card = foldCardImpact(explainCardImpact(state, 0, { kind: 'order', id: 'weightsAndMeasures' }));
+    const card = foldCardImpact(explainCardImpact(state, 0, { kind: 'order', id: 'theMissiDominici' }));
     const lessOne: GameState = {
       ...state,
       players: state.players.map((player) =>

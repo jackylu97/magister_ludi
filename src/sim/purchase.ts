@@ -284,7 +284,6 @@ export function purchaseVerb(item: PurchasableItem): string {
  */
 function purchasesMade(player: Player, type: UnitTypeId): number {
   const def = unitDef(type);
-  if (def.consecrates === true) return player.augursPurchased;
   // The prophet's own ladder, and a **second** counter rather than a share of
   // the augur's: the two climb at different rates from different bases (40 +15
   // against 120 +60), so one counter would have made the first prophet cost
@@ -1500,23 +1499,8 @@ export function purchaseItemAt(
   if (item.kind === 'building' && (price.currency === 'gold' || price.currency === 'faith')) {
     recordScalingOccasion(state, player.id, 'buildingPurchased');
   }
-  if (item.kind === 'unit' && unitDef(item.id).consecrates === true) {
-    player.augursPurchased += 1;
-  }
   if (item.kind === 'unit' && unitDef(item.id).prophesies === true) {
     player.prophetsPurchased += 1;
-  }
-  // **The Hierophant's counter** (design ledger Entry VI). Faith spent on the
-  // two holy orders, counted where the coin leaves — a *spend* is not a thing on
-  // the board and `faithPool` is a bank that moves both ways, so a counter is
-  // the only honest reading. Asked of the row's own markers (`consecrates`,
-  // `prophesies`), so nothing here compares a type against a string.
-  if (
-    price.currency === 'faith' &&
-    item.kind === 'unit' &&
-    (unitDef(item.id).consecrates === true || unitDef(item.id).prophesies === true)
-  ) {
-    player.faithOnHolyOrders += price.total;
   }
   // The town's day is spent on units, and stamped as an absolute turn so nothing
   // has to unstamp it. Written for every unit in every currency, which is the

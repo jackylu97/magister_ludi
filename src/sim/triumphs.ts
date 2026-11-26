@@ -45,7 +45,6 @@
  * greyed, which is what the doc asks for.
  */
 
-import { awardBeadOccasion } from './beads';
 import { controlledHoldings } from './cities';
 import type { Family } from './greatPeopleData';
 import { tileIndex } from './map';
@@ -230,7 +229,6 @@ export function awardOccasion(
   // reported as a diff of `Player.beads` (`beadsAwarded`) rather than passed
   // back up through nine signatures — which is this file's own argument, read
   // one system over.
-  awardBeadOccasion(state, playerId, occasion);
   return awards;
 }
 

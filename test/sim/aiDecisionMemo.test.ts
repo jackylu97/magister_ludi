@@ -29,18 +29,15 @@ import {
   inDecision,
   keepingEpoch,
   keepingScope,
-  setDecisionMemoShadow,
   withGuard,
 } from '../../src/ai/decisionMemo';
-import { driveBots } from '../../src/ai/driver';
 import { SITTING_PHASES } from '../../src/ai/sittingPhases';
 import { explainCardEffects, explainEffects } from '../../src/ai/value';
 import { applyCommand } from '../../src/sim/commands';
-import { heldFieldsTally, transitField, withFieldsHeld, zocField } from '../../src/sim/pathfind';
-import { setSlateShadow, slateShadow } from '../../src/sim/slate';
+import { transitField, withFieldsHeld, zocField } from '../../src/sim/pathfind';
 import { playerById } from '../../src/sim/state';
 import { ORDER_IDS, orderDef } from '../../src/sim/statecraftData';
-import { playedGameFixture } from './grownGameHelpers';
+import { recordedGame } from './recordedGameHelpers';
 import { createGame } from './newGameHelpers';
 
 const SEATS = [
@@ -54,15 +51,11 @@ function game(seed = 42) {
   return createGame({ seed, sizeName: 'duel', players: SEATS as never, barbarians: true });
 }
 
-const openingAtTurn20 = playedGameFixture(() => {
-  const played = game(7);
-  while (played.state.turn < 20 && played.state.winnerId === null) driveBots(played, { warn: () => {} });
-  return played;
-});
+const openingAtTurn20 = () => recordedGame('cache-duel', 20);
 
 /** An Order whose row carries effects, so its price is a walk of them. */
 function someOrder() {
-  const id = ORDER_IDS.find((order) => (orderDef(order).effects ?? []).length > 1)!;
+  const id = ORDER_IDS.find((order) => orderDef(order).retired !== true && (orderDef(order).effects ?? []).length > 1)!;
   return { id, effects: orderDef(id).effects };
 }
 
@@ -163,44 +156,6 @@ describe('the search fields held for one decision', () => {
     expect(transitField(state, 0)).not.toBe(a);
     expect(transitField(state, 0)).toEqual(a);
   });
-});
-
-describe('a short game of real bot commands, with both shadow checks on', () => {
-  it('hands back only what a fresh reading gives, and the memos answer', () => {
-    const played = openingAtTurn20();
-    // The opening turns with no check, so the walk below reaches towns, cards
-    // and soldiers.
-    while (played.state.turn < 28 && played.state.winnerId === null) driveBots(played, { warn: () => {} });
-    const cards = decisionMemoTally.cardKept;
-    const effects = decisionMemoTally.effectsKept;
-    const fields = heldFieldsTally.kept;
-    // The spend arm's kept "nothing to buy" (bot batch BP16) is checked under
-    // the same switch.
-    const spends = decisionMemoTally.spendKept;
-    const slate = slateShadow();
-    setSlateShadow(true);
-    setDecisionMemoShadow(true);
-    let warnings = 0;
-    try {
-      while (played.state.turn < 36 && played.state.winnerId === null) {
-        driveBots(played, {
-          warn: () => {
-            warnings += 1;
-          },
-        });
-      }
-    } finally {
-      setDecisionMemoShadow(false);
-      setSlateShadow(slate);
-    }
-    expect(warnings).toBe(0);
-    expect(decisionMemoTally.cardKept - cards).toBeGreaterThan(0);
-    expect(decisionMemoTally.effectsKept - effects).toBeGreaterThan(50);
-    expect(heldFieldsTally.kept - fields).toBeGreaterThan(50);
-    // Since bot batch BP16's phases the spend arm is asked once a sitting and
-    // again only after the purse moved, so its memo is asked and seldom kept.
-    expect(decisionMemoTally.spendAsked - spends).toBeGreaterThan(0);
-  }, 120_000);
 });
 
 describe('the spend arm keeps "nothing to buy" for the sitting (bot batch BP16)', () => {

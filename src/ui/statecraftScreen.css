@@ -658,8 +658,7 @@
 }
 
 .orders-seat:focus-visible .order-face,
-.orders-seat:focus-visible .council-empty,
-.orders-seat:focus-visible .orders-malice {
+.orders-seat:focus-visible .council-empty {
   outline: 2px solid var(--fg);
   outline-offset: 3px;
 }
@@ -693,10 +692,8 @@
   white-space: pre-line;
 }
 
-/* The brief card's chairs (a crowded council): an empty chair and a malice's
-   chair keep their words, set closer, so they fit the brief card's height. */
-#statecraft-overlay .orders-sheet[data-form='brief'] .council-empty,
-#statecraft-overlay .orders-sheet[data-form='brief'] .orders-malice {
+/* Empty chairs use the same compact height as the other short cards. */
+#statecraft-overlay .orders-sheet[data-form='brief'] .council-empty {
   gap: 2px;
   padding: 0 8px;
   overflow: hidden;
@@ -706,52 +703,10 @@
   font-size: var(--size-name);
 }
 
-#statecraft-overlay .orders-sheet[data-form='brief'] .orders-malice-mark {
-  font-size: var(--size-heading);
-}
-
-/* A chair a malice holds: struck through in vermilion, with the malice's name. */
-.orders-malice {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-sizing: border-box;
-  width: var(--council-card-w, 210px);
-  height: var(--council-card-h, 258px);
-  padding: 0 14px;
-  border: 1.6px dashed var(--vermilion);
-  border-radius: 5px;
-  background: rgba(171, 61, 30, 0.12);
-  color: var(--fg);
-  text-align: center;
-}
-
-.orders-malice-mark {
-  color: var(--vermilion);
-  font-size: var(--scale-5);
-  line-height: 1;
-}
-
-.orders-malice-name {
-  font-family: var(--face-card-title);
-  font-size: var(--size-body);
-}
-
-.orders-malice-note {
-  color: var(--fg2);
-  font-family: var(--face-card-text);
-  font-size: var(--size-ui);
-  line-height: 1.25;
-}
-
 /* --- a card in hand, and the chairs it fits ------------------------------ */
 
 .orders-chair .order-face,
-.orders-chair .council-empty,
-.orders-chair .orders-malice {
+.orders-chair .council-empty {
   transition: opacity 120ms ease-out;
 }
 
@@ -1795,7 +1750,6 @@
 @media (prefers-reduced-motion: reduce) {
   .orders-chair .order-face,
   .orders-chair .council-empty,
-  .orders-chair .orders-malice,
   .council-slot,
   .orders-handcard {
     transition: none;

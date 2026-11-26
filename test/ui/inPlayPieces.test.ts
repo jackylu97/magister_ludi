@@ -37,13 +37,13 @@ import {
 import {
   booksAgainstStamp,
   dressedBoard,
-  inPlayGame,
+  inPlayFixture,
   missingFromInPlay,
   sheetSums,
   totalsWithoutGap,
 } from './inPlayHelpers';
 
-const board = (): ReturnType<typeof dressedBoard> => dressedBoard(inPlayGame(30));
+const board = (): ReturnType<typeof dressedBoard> => dressedBoard(inPlayFixture('opening'));
 
 describe('what is in each stack comes from the rules’ own walk', () => {
   it('places every entry of the walk on the screen, or it is a technology', () => {
@@ -60,7 +60,7 @@ describe('what is in each stack comes from the rules’ own walk', () => {
     // Each stack sits in its group: the council, Standing or Temporary.
     for (const stack of layout.stacks) expect(stack.group, stack.id).toBe(STACK_GROUP[stack.id]);
     const forms = new Set(layout.stacks.flatMap((stack) => stack.entries.map((entry) => entry.form)));
-    for (const form of ['wonder', 'belief', 'legacy', 'timed', 'malice']) expect(forms, form).toContain(form);
+    for (const form of ['wonder', 'belief', 'legacy', 'timed']) expect(forms, form).toContain(form);
     expect(layout.crest).toHaveLength(2);
     expect(layout.leader).toBe('Pachacuti');
     expect(layout.government[0]!.form).toBe('government');
@@ -279,7 +279,7 @@ describe('which Triumph goes on which plate (the user, 2026-11-19: one page for 
 
 describe('the arrival', () => {
   it('learns what is there first, then names a wonder or a belief new since, until it is seen', () => {
-    const before = inPlayGame(30);
+    const before = inPlayFixture('opening');
     const after = board();
     const arrivals = createInPlayArrivals();
     expect(arrivals.note(0, inPlayLayout(before, 0))).toEqual([]);
@@ -304,10 +304,10 @@ describe('the arrival', () => {
 
   it('drops an arrival that leaves before it is seen', () => {
     const arrivals = createInPlayArrivals();
-    arrivals.note(0, inPlayLayout(inPlayGame(30), 0));
+    arrivals.note(0, inPlayLayout(inPlayFixture('opening'), 0));
     arrivals.note(0, inPlayLayout(board(), 0));
     expect(arrivals.fresh(0).size).toBeGreaterThan(0);
-    arrivals.note(0, inPlayLayout(inPlayGame(30), 0));
+    arrivals.note(0, inPlayLayout(inPlayFixture('opening'), 0));
     expect(arrivals.fresh(0).size).toBe(0);
   });
 });

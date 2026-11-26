@@ -7,11 +7,7 @@
  *   · **The Magnum Opus.** A per-empire building the *world* opens — the moment
  *     any seat anywhere completes the closing technology, every seat with a full
  *     rod of beads may begin one (the threshold's job since 2026-09-04, schema
- *     64) — funded by the cathedral's `contribute` verb, and whose completion
- *     **wins the game outright for whoever raised it** (the victory ruling of
- *     2026-09-05, schema 69). The closing age's reckonings are still taken
- *     across every seat at once, as history: they settle the record, not the
- *     game.
+ *     64). Contributions and production can finish it. The builder wins.
  *   · **A bead a thing hands over.** The fifth class of bead row (`grants`),
  *     which is once *per empire* rather than once in the world — because the
  *     closing technology pays every empire that reaches it, and every realm that
@@ -24,8 +20,8 @@
  * The claims this file pins are the ones a behavioural test elsewhere would pass
  * either way: that the unlock is **derived** and nothing is stored, that the
  * marker is a marker (no module names the Opus), that the announcement is the
- * reducer's own diff and is said exactly once, and that a log carrying the whole
- * finish line replays byte for byte.
+ * reducer's own diff and is said exactly once, and that identical starting
+ * states and commands produce identical final states.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -113,7 +109,7 @@ function learn(state: GameState, playerId: number, tech: string): void {
 function fillRod(state: GameState, playerId: number): void {
   const player = playerById(state, playerId)!;
   while (player.beads.length < BEAD_RULES.threshold) {
-    player.beads.push({ id: 'theFounder', kind: 'quest', family: 'economic', turn: state.turn });
+    player.beads.push({ id: 'theWagerOfThePurse', kind: 'grant', family: 'economic', turn: state.turn });
     bumpRevision(state);
   }
 }
@@ -602,8 +598,8 @@ describe('finishing the Opus wins the game for whoever raised it', () => {
     const before = g.state.beads.claimed.length;
     realiseItem(g.state, mine, { kind: 'building', id: OPUS });
     expect(g.state.beads.claimed.length).toBe(before + 1);
-    const close = closeTheGreatWork(g.state, mine);
-    expect(close.awards).toEqual([]);
+    closeTheGreatWork(g.state, mine);
+    expect(g.state.beads.claimed.length).toBe(before + 1);
   });
 
   it('never unseats a winner somebody else already is', () => {
@@ -734,13 +730,12 @@ describe('the Opus closes the age by every road into a town', () => {
       'cities.ts',
       'purchase.ts',
       // A rite's riders, a chop, a claimed ruin, an engineer, a trade route,
-      // a bead's boon, a card's gift, a battle's spoils, a treaty's town.
+      // a card grant, a battle reward, or a city received through a treaty.
       'religion.ts',
       'improvements.ts',
       'discoveries.ts',
       'greatPeople.ts',
       'trade.ts',
-      'beads.ts',
       'combat.ts',
       'diplomacy.ts',
     ]) {
@@ -768,9 +763,8 @@ describe('the endgame is deterministic', () => {
    * reach a board where the row is not yet open. What determinism means here is
    * the property a replay actually rests on — *the same state plus the same
    * commands reach the same bytes* — and every roll the finish line spends (the
-   * reckonings, the completion grants, a scholars-only draft) is inside it. The
-   * played-from-nothing version is the slow sibling's, where a game can afford
-   * to earn its beakers.
+   * completion grants and drafts) is inside it. Full config/log replay is
+   * checked in the two long bot games. This fixture checks the finish itself.
    */
   function endgameBoard(seed: number) {
     const g = createGame({
@@ -788,7 +782,7 @@ describe('the endgame is deterministic', () => {
     learn(g.state, 0, CLOSER);
     // The empire's half of the gate (schema 64), written straight onto the state
     // like the technology and the treasury beside it, and for the same reason:
-    // earning twenty beads is the slow sibling's job, not this one's.
+    // This fixture checks completion, not how quickly a player earns beads.
     fillRod(g.state, 0);
     const town = g.state.cities.find((c) => c.ownerId === 0)!;
     playerById(g.state, 0)!.gold =

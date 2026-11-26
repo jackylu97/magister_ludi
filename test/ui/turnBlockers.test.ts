@@ -675,7 +675,7 @@ describe('firstBlocker · Statecraft', () => {
   it('blocks on an unanswered Order draft, and stops the moment it is answered', () => {
     const state = settled();
     const player = state.players[0]!;
-    player.statecraft.pendingOrder = { options: ['firstRites'] };
+    player.statecraft.pendingOrder = { options: ['theFieldMass'] };
     expect(firstBlocker(state, 0)).toEqual({ kind: 'statecraft', what: 'order' });
     delete player.statecraft.pendingOrder;
     expect(firstBlocker(state, 0)).toBeNull();
@@ -683,7 +683,7 @@ describe('firstBlocker · Statecraft', () => {
 
   it('blocks on a Doctrine draft, and says which of the two it is', () => {
     const state = settled();
-    state.players[0]!.statecraft.pendingDoctrine = { options: ['riverKings'] };
+    state.players[0]!.statecraft.pendingDoctrine = { options: ['theHydraulicEmpire'] };
     expect(firstBlocker(state, 0)).toEqual({ kind: 'statecraft', what: 'doctrine' });
   });
 
@@ -704,7 +704,7 @@ describe('firstBlocker · Statecraft', () => {
     // the map for, a draft is a decision the empire owes, and an idle unit is a
     // turn of movement. All three at once surfaces them in that order.
     const state = settled();
-    state.players[0]!.statecraft.pendingOrder = { options: ['firstRites'] };
+    state.players[0]!.statecraft.pendingOrder = { options: ['theFieldMass'] };
     const idle = createUnit(state, 0, 'warrior', 3, 3);
     expect(firstBlocker(state, 0)).toEqual({ kind: 'statecraft', what: 'order' });
 
@@ -719,7 +719,7 @@ describe('firstBlocker · Statecraft', () => {
   it('never blocks the wild on a draft it could not answer', () => {
     const state = settled();
     state.players[1]!.barbarian = true;
-    state.players[1]!.statecraft.pendingOrder = { options: ['firstRites'] };
+    state.players[1]!.statecraft.pendingOrder = { options: ['theFieldMass'] };
     expect(firstBlocker(state, 1)).toBeNull();
   });
 });
@@ -744,7 +744,7 @@ describe('firstBlocker · Religion', () => {
     player.pantheon.pending = { options: ['sacredFire'] };
     expect(firstBlocker(state, 0)).toEqual({ kind: 'religion' });
 
-    player.statecraft.pendingOrder = { options: ['firstRites'] };
+    player.statecraft.pendingOrder = { options: ['theFieldMass'] };
     expect(firstBlocker(state, 0)).toEqual({ kind: 'statecraft', what: 'order' });
     delete player.statecraft.pendingOrder;
 
@@ -785,7 +785,7 @@ describe('allBlockers · the whole list', () => {
     const home = plant(state, 0, 6, 6);
     const far = plant(state, 0, 10, 6);
     player.pantheon.pending = { options: ['sacredFire'] };
-    player.statecraft.pendingOrder = { options: ['firstRites'] };
+    player.statecraft.pendingOrder = { options: ['theFieldMass'] };
     player.pendingDiscovery = { kind: 'ruins', col: 2, row: 2, options: [] };
     expect(allBlockers(state, 0)).toEqual([
       { kind: 'discovery' },
@@ -805,7 +805,7 @@ describe('allBlockers · the whole list', () => {
     player.researching = null;
     const unit = createUnit(state, 0, 'warrior', 3, 3);
     const city = plant(state, 0, 6, 6);
-    player.statecraft.pendingOrder = { options: ['firstRites'] };
+    player.statecraft.pendingOrder = { options: ['theFieldMass'] };
     const answers: (() => void)[] = [
       () => delete player.statecraft.pendingOrder,
       () => (unit.movesLeft = 0),

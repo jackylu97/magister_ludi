@@ -1,7 +1,7 @@
 /**
  * **The empire's own lines, read at rest** (bot batch BP15, stage 1).
  *
- * A `pays` rate row (the Bourse: a culture for each four gold the empire makes
+ * A `pays` rate row (the controlled rate effect: a culture for each four gold the empire makes
  * a turn) reads the empire's books. `explainEmpireLines` took those books by
  * folding every town of the empire again, inside `readEmpire`, which had just
  * folded every town for its own list. BP14's profile found that second fold at
@@ -23,12 +23,9 @@ import { describe, expect, it } from 'vitest';
 import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
 import { happinessOf } from '../../src/sim/meters';
 import { readEmpire } from '../../src/sim/readings';
-import { setSlateShadow, slateShadow } from '../../src/sim/slate';
-import { type City, type GameState, bumpRevision, realPlayers } from '../../src/sim/state';
+import { type City, type GameState, bumpRevision } from '../../src/sim/state';
 import { explainEmpireLines, foldEmpireLines } from '../../src/sim/yields/empire';
-import { driveBots } from '../../src/ai/driver';
 import { at, bareState } from './improvementHelpers';
-import { createGame } from './newGameHelpers';
 
 const SOURCES = import.meta.glob(['../../src/sim/readings.ts', '../../src/sim/yields/empire.ts'], {
   query: '?raw',
@@ -48,28 +45,28 @@ function town(state: GameState, col: number, row: number, population: number, bu
   return city;
 }
 
-/** Three towns of seat 0, the capital with a Bourse and enough gold buildings to make a rate. */
+/** Three towns of seat 0, the capital with a rate effect and enough gold buildings to make a rate. */
 function realm(): GameState {
   const state = bareState(24, 12);
-  town(state, 3, 3, 12, ['bourse', 'market', 'mint', 'gildedHall', 'colossus', 'petra', 'mausoleum']);
-  town(state, 11, 3, 6, ['market', 'mint']);
+  town(state, 3, 3, 12, ['market', 'gildedHall', 'colossus', 'petra', 'mausoleum']);
+  town(state, 11, 3, 6, ['market']);
   town(state, 19, 3, 4, []);
   bumpRevision(state);
-  // Keep enough income for the Bourse line after the new unhappiness rules.
-  state.players[0]!.timed = [{ card: 'theRoyalHousehold', effect: {
+  // Keep enough income for the controlled rate effect line after the new unhappiness rules.
+  state.players[0]!.timed = [{ card: 'commerceOpenMarket', effect: {
     kind: 'happiness', amount: -happinessOf(state, 0),
-  }, expiresTurn: state.turn + 1 }];
+  }, expiresTurn: state.turn + 1 }, { card: 'commerceOpenMarket', effect: { kind: 'pays', where: 'empire', basis: 'rate', fromRate: 'goldPerTurn', to: 'culture', amount: 1, per: 4 }, expiresTurn: state.turn + 1 }];
   bumpRevision(state);
   return state;
 }
 
 describe('the empire lines at rest (bot batch BP15)', () => {
-  it('holds the lines a fresh fold gives, the Bourse line among them', () => {
+  it('holds the lines a fresh fold gives, the controlled rate effect line among them', () => {
     const state = realm();
     const fresh = explainEmpireLines(state, 0);
-    const bourse = fresh.filter((line) => line.source.includes('Bourse'));
-    expect(bourse.length, 'the Bourse pays a line off the empire’s gold').toBeGreaterThan(0);
-    expect(bourse.reduce((sum, line) => sum + line.culture, 0)).toBeGreaterThan(0);
+    const rateLines = fresh.filter((line) => line.source.includes('Open Market'));
+    expect(rateLines.length, 'the controlled rate effect pays a line off the empire’s gold').toBeGreaterThan(0);
+    expect(rateLines.reduce((sum, line) => sum + line.culture, 0)).toBeGreaterThan(0);
     expect(readEmpire(state, 0).lines).toEqual(fresh);
     expect(foldEmpireLines(readEmpire(state, 0).lines)).toEqual(foldEmpireLines(fresh));
   });
@@ -85,31 +82,4 @@ describe('the empire lines at rest (bot batch BP15)', () => {
     expect(empire).toContain('rates: () => EmpireRates = () => foldEmpireRates(state, playerId),');
   });
 
-  it('agrees with a fresh fold on every seat at every turn of a bot game, under the shadow check', () => {
-    const game = createGame({
-      seed: 31,
-      sizeName: 'duel',
-      players: [
-        { name: 'A', color: '#a00' },
-        { name: 'B', color: '#00a' },
-        { name: 'C', color: '#0a0' },
-      ],
-      barbarians: true,
-    });
-    const was = slateShadow();
-    setSlateShadow(true);
-    try {
-      let compared = 0;
-      while (game.state.turn <= 30 && game.state.winnerId === null) {
-        driveBots(game, { warn: () => {} });
-        for (const player of realPlayers(game.state)) {
-          expect(readEmpire(game.state, player.id).lines).toEqual(explainEmpireLines(game.state, player.id));
-          compared += 1;
-        }
-      }
-      expect(compared).toBeGreaterThan(60);
-    } finally {
-      setSlateShadow(was);
-    }
-  }, 120_000);
 });

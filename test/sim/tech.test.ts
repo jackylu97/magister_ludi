@@ -566,14 +566,6 @@ describe('tech data integrity', () => {
     expect(isUnlocked(state, 0, 'building', 'shrine')).toBe(true);
   });
 
-  it('keeps the retired Water Clock closed after Horology opens Chichen Itza', () => {
-    const state = newGame(config());
-    grant(state, 0, 'horology');
-    expect(isUnlocked(state, 0, 'building', 'chichenItza')).toBe(true);
-    expect(isUnlocked(state, 0, 'building', 'waterClockOfSuSong')).toBe(false);
-    expect(buildError(state, 0, 'building', 'waterClockOfSuSong')).not.toBeNull();
-  });
-
   it('treats content no tech names as ungated', () => {
     // There is none today (the test above proves it), so this is the rule
     // itself: an id nothing gates is buildable from turn one.
@@ -1941,7 +1933,7 @@ describe('the shape of the tree', () => {
     // them inside the lane budget.
     expect(TECH_IDS.length).toBe(49);
     // Charter technologies also include Naval Gunnery, kept for existing data.
-    expect(ALL_TECH_IDS.length).toBe(70);
+    expect(ALL_TECH_IDS.length).toBe(67);
   });
 
   it('draws Æra I as the user drew it — twelve nodes, two gates, four columns', () => {
@@ -2290,21 +2282,6 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
     expect(techDef('artisanry').unlocks.buildings).toEqual(['workshop', 'greatMosqueOfDjenne']);
   });
 
-  it('stops Horology’s and Chronology’s clocks, and leaves the Water Clock its chime', () => {
-    // Batch TT1 cut both nodes' timed payouts. The wonder keeps its own.
-    expect(techDef('horology').effects).toBeUndefined();
-    expect(techDef('theLongCount').effects).toBeUndefined();
-    // The wonder that was deferred on exactly this ("beakers and renown on a
-    // fixed cadence") now carries it, and the deferral is gone with it.
-    const clock = buildingDef('waterClockOfSuSong');
-    expect(clock.deferred).toBeUndefined();
-    expect((clock.effects ?? []).map((e) => e.kind)).toEqual([
-      'projectRider',
-      'periodShorten',
-      'periodic',
-    ]);
-  });
-
   it('pays no renown off Chronology on the world’s clock', () => {
     // The renown Chronology paid every fifteen turns left with batch TT1. The
     // phase still runs, and a seat holding the node is paid nothing by it.
@@ -2416,7 +2393,6 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
     }
     expect(techDef('engineering').unlocks.buildings).toEqual([
       'aqueduct',
-      'baths',
       'watermill',
       'circusMaximus',
     ]);
@@ -2435,30 +2411,8 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
  * stay for the inverted tables and the gates.
  */
 describe('what a node still hands over', () => {
-  it('drops every retired unit and building, and nothing else', () => {
-    let dropped = 0;
-    for (const id of TECH_IDS) {
-      const raw = techDef(id).unlocks;
-      const live = liveUnlocks(id);
-      for (const building of raw.buildings ?? []) {
-        const kept = live.buildings.includes(building);
-        expect(kept, `${id} → ${building}`).toBe(buildingDef(building).retired !== true);
-        if (!kept) dropped += 1;
-      }
-      for (const unit of raw.units ?? []) {
-        const kept = live.units.includes(unit);
-        expect(kept, `${id} → ${unit}`).toBe(unitDef(unit).retired !== true);
-        if (!kept) dropped += 1;
-      }
-      expect(live.projects).toEqual(raw.projects ?? []);
-    }
-    // The sweep is not a no-op: the retired rows are still on their techs.
-    expect(dropped).toBeGreaterThan(0);
-  });
 
-  it('keeps Kingship’s Imperial Throne and loses its Stele of Laws', () => {
-    expect(techDef('kingship' as TechId).unlocks.buildings).toContain('steleOfLaws');
-    expect(liveUnlocks('kingship' as TechId).buildings).not.toContain('steleOfLaws');
+  it('includes the Imperial Throne in Kingship’s gifts', () => {
     expect(liveUnlocks('kingship' as TechId).buildings).toContain('imperialThrone');
   });
 });

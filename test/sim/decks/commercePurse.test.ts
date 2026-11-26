@@ -45,7 +45,7 @@ import {
 import { describeCard, stripRefs } from '../../../src/sim/statecraft/describers';
 import { tallyOf } from '../../../src/sim/statecraft/draft';
 import { type OrderId, orderDef } from '../../../src/sim/statecraftData';
-import { explainRouteSlots, routeSlots } from '../../../src/sim/trade';
+
 import {
   arrearsFloor,
   disbandCandidate,
@@ -59,9 +59,8 @@ import { cityYieldPercents } from '../../../src/sim/yields/town';
 import { buyCommandFor, tradeContext } from '../../../src/ui/tradeScreen';
 import { at, bareState } from '../improvementHelpers';
 
-const LETTERS = 'boughtSwords' as OrderId;
+const LETTERS = 'provisioningContracts' as OrderId;
 const STRONGBOX = 'theStrongbox' as OrderId;
-const GUILDS = 'theMerchantGuilds' as OrderId;
 const MERCENARIES = 'mercenaryContracts' as OrderId;
 const MERCHANT_PRINCES = 'merchantPrinces' as OrderId;
 const STANDING_ARMY = 'dominionTheStandingArmy' as OrderId;
@@ -128,19 +127,16 @@ describe('Merchant Princes recruitment', () => {
     expect(player.greatPersonOffer).toBeUndefined();
   });
 
-  it('keeps the two faith purchases available under their own cards', () => {
+  it('keeps the faith purchase available under its card', () => {
     const { state, player } = beforeRecruitment();
     player.faithPool = 10_000;
-    player.statecraft.doctrines.push('theAcademyOfDeeds');
     seat(state, 0, 'sacredPatronage');
     expect(greatPersonPurchaseError(state, 0, 'faith')).toBeNull();
-    expect(greatPersonPurchaseError(state, 0, 'scholarDraft')).toBeNull();
   });
 
-  it.each(['Epic Poetry', "The Muses' Call"])('accepts the gold purchase with %s', unlock => {
+  it('accepts the gold purchase after Epic Poetry', () => {
     const { state, player } = beforeRecruitment();
-    if (unlock === 'Epic Poetry') player.techsResearched.push('epicPoetry');
-    else player.statecraft.doctrines.push('musesCall');
+    player.techsResearched.push('epicPoetry');
     bumpRevision(state);
     const price = greatPersonOfferPrice(state, 0, 'gold');
     expect(applyCommand(state, purchase).ok).toBe(true);
@@ -150,25 +146,6 @@ describe('Merchant Princes recruitment', () => {
 });
 
 describe('Faith purchases', () => {
-  it('prices Sacred Patronage by the next threshold and applies faith buying power to the charge', () => {
-    const { state } = town();
-    const player = state.players[0]!;
-    seat(state, 0, 'sacredPatronage');
-    const first = greatPersonOfferPrice(state, 0, 'faith');
-    player.greatPeopleRecruited = 2;
-    bumpRevision(state);
-    const full = 5 * renownThreshold(state, player);
-    expect(full).toBeGreaterThan(first);
-    expect(greatPersonOfferPrice(state, 0, 'faith')).toBe(full);
-    seat(state, 0, 'theOfferingChests');
-    const price = Math.ceil(full / 1.25);
-    expect(greatPersonOfferPrice(state, 0, 'faith')).toBe(price);
-    player.faithPool = price;
-    bumpRevision(state);
-    expect(applyCommand(state, { type: 'purchaseGreatPersonOffer', playerId: 0, buys: 'faith' }).ok).toBe(true);
-    expect(player.faithPool).toBe(0);
-    expect(player.greatPersonOffer).toBeDefined();
-  });
 
   it('pays production to the buying town and counts its faith purchases for the original payer', () => {
     const { state, city: capital } = town();
@@ -202,6 +179,26 @@ describe('Faith purchases', () => {
       .filter(line => line.card === 'theOfferedStones')
       .reduce((total, line) => total + line.culture, 0);
     expect(culture).toBe(4);
+  });
+
+  it('prices Sacred Patronage by the next threshold and applies faith buying power to the charge', () => {
+    const { state } = town();
+    const player = state.players[0]!;
+    seat(state, 0, 'sacredPatronage');
+    const first = greatPersonOfferPrice(state, 0, 'faith');
+    player.greatPeopleRecruited = 2;
+    bumpRevision(state);
+    const full = 5 * renownThreshold(state, player);
+    expect(full).toBeGreaterThan(first);
+    expect(greatPersonOfferPrice(state, 0, 'faith')).toBe(full);
+    seat(state, 0, 'theOfferingChests');
+    const price = Math.ceil(full / 1.25);
+    expect(greatPersonOfferPrice(state, 0, 'faith')).toBe(price);
+    player.faithPool = price;
+    bumpRevision(state);
+    expect(applyCommand(state, { type: 'purchaseGreatPersonOffer', playerId: 0, buys: 'faith' }).ok).toBe(true);
+    expect(player.faithPool).toBe(0);
+    expect(player.greatPersonOffer).toBeDefined();
   });
 });
 
@@ -528,33 +525,6 @@ describe('The Strongbox: each purchase with gold (batch R1)', () => {
     expect(describeCard(STRONGBOX).map((clause) => stripRefs(clause.text))).toEqual([
       'Scaler',
       'Gains +1 science and +1 culture each time you buy something with gold or you buy something with faith, up to +15 each',
-    ]);
-  });
-});
-
-// --- The Merchant Guilds -----------------------------------------------------
-
-describe('The Merchant Guilds: routes counted from merchants', () => {
-  it('opens one route for every two merchants, and counts no other trade', () => {
-    const { state, city } = town();
-    const before = routeSlots(state, 0);
-    seat(state, 0, GUILDS);
-    expect(routeSlots(state, 0)).toBe(before);
-    city.specialists.scholar = 6;
-    city.specialists.merchant = 3;
-    bumpRevision(state);
-    expect(routeSlots(state, 0)).toBe(before + 1);
-    city.specialists.merchant = 4;
-    bumpRevision(state);
-    expect(routeSlots(state, 0)).toBe(before + 2);
-    expect(explainRouteSlots(state, 0).map((line) => line.source)).toContain(
-      'Order · The Merchant Guilds · ×2',
-    );
-  });
-
-  it('says the trade on the card', () => {
-    expect(describeCard(GUILDS).map((clause) => stripRefs(clause.text))).toEqual([
-      '+1 trade route per 2 merchants in the trades',
     ]);
   });
 });

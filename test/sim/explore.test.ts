@@ -1456,8 +1456,8 @@ describe('determinism', () => {
   // games hold camps, so both hashes changed. The earlier pair was
   // '4900e09e:190684' and '1060a0b4:190844'.
   const RANGED_BOARDS: Record<number, string> = {
-    11: '0b4f79e1:189179',
-    2026: '17285903:188701',
+    11: 'c63d6341:188588',
+    2026: '1d50a41b:188110',
   };
 
   for (const seed of [11, 2026]) {
@@ -1485,8 +1485,11 @@ describe('determinism', () => {
       // The order really was given: a pin over a game where nothing ranged
       // would be green for the wrong reason.
       expect(game.log.some((command) => command.type === 'setAutoExplore')).toBe(true);
-      // Keep the old state pins and isolate the expected save-version change.
-      // Every other byte must still match the version-266 result.
+      // Cleanup removes 591 bytes of unused state from each position,
+      // including 369 bytes for six unused counters on each of three seats.
+      // Replay must still reproduce every remaining byte before the new pin is checked.
+      expect(snapshotState(replay(game.config, game.log))).toBe(snapshotState(game.state));
+      // Keep the version normalization so later schema-only changes remain separate.
       const snapshot = snapshotState(game.state).replace(/"schemaVersion":\d+/, '"schemaVersion":266');
       expect(digest(snapshot)).toBe(RANGED_BOARDS[seed]);
     });

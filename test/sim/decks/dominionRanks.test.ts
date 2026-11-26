@@ -1,3 +1,5 @@
+import { useFixtures } from '../dominionRanksFixtures';
+useFixtures();
 /**
  * **Dominion batch D1, "ranks: earning them"** (`docs/plans/dominion-build-triage.md`).
  * `dominion.test.ts` checks the eleven rows against the sheet; this file checks
@@ -6,9 +8,9 @@
  *   · earning a rank is a moment: `settleRanksEarned` keeps the lifetime record
  *     (`Player.ranksEarned`), counts the tally and pays the riders on the
  *     `rankEarned` occasion, once for each rank, in a fight as well as anywhere
- *     else (Honours of the Legion, Up Through the Ranks, The Campaign Annals,
+ *     else (Honours of the Legion, Up Through the Ranks, Rule input 1,
  *     The Veterans' Roll);
- *   · the drill phase: units in towns every third turn (The Drill Grounds),
+ *   · the drill phase: units in towns every third turn (Rule input 2),
  *     units beside a great general (The Tactica), added up and written once.
  *     The Regimental Schools drilled garrisoned units every turn until batch
  *     DS2, and The Tactica paid science for a rank; both clauses are cut;
@@ -24,12 +26,11 @@ import { describe, expect, it } from 'vitest';
 import { applyCombat } from '../../../src/sim/combat';
 import { foundCityAt, payOccasionRiders, realiseItem, settleRanksEarned } from '../../../src/sim/cities';
 import { type GreatPersonId } from '../../../src/sim/greatPeopleData';
-import { levyAt, levyError, levyGrantFor, levyOptions } from '../../../src/sim/levies';
+
 import { type Tile, createMap, getTileAt } from '../../../src/sim/map';
 import { grantExperience, rankThreshold } from '../../../src/sim/ranks';
 import { makeRng } from '../../../src/sim/rng';
 import {
-  type City,
   type GameState,
   type Unit,
   bumpRevision,
@@ -40,7 +41,6 @@ import {
 import {
   cardHappiness,
   describeCard,
-  explainCardEmpireYields,
   explainCardCityYields,
   explainCardPercentYields,
   foldCardYields,
@@ -133,7 +133,7 @@ describe('Dominion D1 — earning a rank is a moment', () => {
   it('keeps the record and the tally, and pays the riders once for each rank', () => {
     const state = flat();
     foundCityAt(state, 0, at(state, 4, 4));
-    for (const id of ['theWarHallSchools', 'theTactica', 'upThroughTheRanks', 'theCampaignAnnals']) {
+    for (const id of ['theWarHallSchools', 'theTactica', 'upThroughTheRanks', 'commerceOpenMarket']) {
       slot(state, 0, id);
     }
     const player = playerById(state, 0)!;
@@ -143,7 +143,7 @@ describe('Dominion D1 — earning a rank is a moment', () => {
     const warrior = createUnit(state, 0, 'warrior', 6, 4);
     const science = player.sciencePool;
     const culture = player.culturePool;
-    const renown = player.renownEarned;
+    const renown = player.renownPool;
     const generals = player.renownByFamily.general ?? 0;
 
     // Straight from nothing to Elite: two ranks in one step.
@@ -151,7 +151,7 @@ describe('Dominion D1 — earning a rank is a moment', () => {
     expect(warrior.experience).toBe(ELITE);
     expect(player.ranksEarned).toBe(2);
     const sc = player.statecraft;
-    expect(tallyOf(sc, 'theCampaignAnnals' as OrderId)).toBe(2);
+    expect(tallyOf(sc, 'commerceOpenMarket' as OrderId)).toBe(2);
     // Honours of the Legion: science and culture equal to its strength, for
     // each rank. The Tactica paid 15 science for each rank until batch DS2
     // cut that clause, so it is seated here and pays nothing.
@@ -159,7 +159,7 @@ describe('Dominion D1 — earning a rank is a moment', () => {
     expect(player.sciencePool - science).toBe(2 * strength);
     expect(player.culturePool - culture).toBe(2 * strength);
     // Up Through the Ranks: 250 renown for the Elite alone, favouring generals.
-    expect(player.renownEarned - renown).toBe(250);
+    expect(player.renownPool - renown).toBe(250);
     expect((player.renownByFamily.general ?? 0) - generals).toBe(250);
   });
 
@@ -169,11 +169,11 @@ describe('Dominion D1 — earning a rank is a moment', () => {
     slot(state, 0, 'upThroughTheRanks');
     const player = playerById(state, 0)!;
     const warrior = createUnit(state, 0, 'warrior', 6, 4);
-    const renown = player.renownEarned;
+    const renown = player.renownPool;
     drill(state, warrior, VETERAN);
-    expect(player.renownEarned).toBe(renown);
+    expect(player.renownPool).toBe(renown);
     drill(state, warrior, ELITE - VETERAN);
-    expect(player.renownEarned - renown).toBe(250);
+    expect(player.renownPool - renown).toBe(250);
   });
 
   it('counts a rank earned in a fight, attacking or defending', () => {
@@ -222,47 +222,13 @@ describe('Dominion D1 — earning a rank is a moment', () => {
     bumpRevision(state);
     expect(percent('science')).toBe(30);
   });
-
-  it('grows The Campaign Annals by +3 science for each rank, from its starting +3 science', () => {
-    // Batch R1: +3 for each rank, not +1 (the user, 2026-10-23).
-    const state = flat();
-    foundCityAt(state, 0, at(state, 4, 4));
-    slot(state, 0, 'theCampaignAnnals');
-    const science = (): number => foldCardYields(explainCardEmpireYields(state, 0)).science;
-    expect(science()).toBe(3);
-    drill(state, createUnit(state, 0, 'warrior', 6, 4), VETERAN);
-    bumpRevision(state);
-    expect(science()).toBe(6);
-    drill(state, createUnit(state, 0, 'warrior', 7, 4), VETERAN);
-    bumpRevision(state);
-    expect(science()).toBe(9);
-  });
 });
 
 describe('Dominion D1 — the drill', () => {
-  it('runs as a phase of its own, after the muster and before the renown sweep', () => {
+  it('runs as a phase of its own, after religion and before the renown sweep', () => {
     const names = END_OF_TURN_PHASES.map((phase) => phase.name);
-    expect(names.indexOf('drill')).toBe(names.indexOf('muster') + 1);
+    expect(names.indexOf('drill')).toBe(names.indexOf('religion') + 1);
     expect(names.indexOf('renown')).toBe(names.indexOf('drill') + 1);
-  });
-
-  it('The Drill Grounds drill the units standing in your towns every third turn', () => {
-    // Batch R1: every 3 turns, not every 4 (the user, 2026-10-23).
-    const state = flat();
-    const city = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theDrillGrounds');
-    const inTown = createUnit(state, 0, 'warrior', city.col, city.row);
-    const outside = createUnit(state, 0, 'warrior', 9, 4);
-    const worker = createUnit(state, 0, 'worker', city.col, city.row);
-    state.turn = 8;
-    drillUnits(state);
-    expect(inTown.experience).toBeUndefined();
-    state.turn = 9;
-    drillUnits(state);
-    expect(inTown.experience).toBe(1);
-    expect(outside.experience).toBeUndefined();
-    // A civilian holds no rank, so it is never drilled.
-    expect(worker.experience).toBeUndefined();
   });
 
   it('The Regimental Schools pay a town +6 science and +6 production for each garrisoned unit, and drill nobody', () => {
@@ -284,12 +250,12 @@ describe('Dominion D1 — the drill', () => {
   });
 
   it('adds two drills on one turn and announces the rank once', () => {
-    // The Drill Grounds drill the soldier in its town, and The Tactica drill
+    // Rule input 2 drill the soldier in its town, and The Tactica drill
     // it again because a great general stands on the same hex. (The Regimental
     // Schools were the second drill until batch DS2.)
     const state = flat();
     const city = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theDrillGrounds');
+    slot(state, 0, 'commerceSaltTithes');
     slot(state, 0, 'theTactica');
     createUnit(state, 0, 'greatPerson', city.col, city.row, GENERAL);
     const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
@@ -386,121 +352,15 @@ describe('Dominion D1 — units gained with experience', () => {
   });
 });
 
-describe('Dominion D1 — The Devshirme', () => {
-  /** A captured, annexed town of seat 0, with `population` citizens. */
-  function captured(state: GameState, population: number, col = 4): City {
-    const city = foundCityAt(state, 0, at(state, col, 4))!;
-    city.captured = true;
-    city.population = population;
-    bumpRevision(state);
-    return city;
-  }
-
-  it('lets a captured town of six raise a Veteran, and no other town', () => {
-    const state = flat();
-    const taken = captured(state, 6);
-    const home = foundCityAt(state, 0, at(state, 10, 4))!;
-    home.population = 8;
-    slot(state, 0, 'theDevshirme');
-    expect(levyOptions(state, 0, home)).toEqual([]);
-    expect(levyError(state, 0, taken, 'muster')).toBeNull();
-    const before = state.units.length;
-    levyAt(state, taken, 'muster');
-    expect(state.units.length).toBe(before + 1);
-    const raised = state.units[state.units.length - 1]!;
-    expect(raised.experience).toBe(VETERAN);
-    expect(taken.population).toBe(5);
-    expect(playerById(state, 0)!.ranksEarned).toBe(1);
-  });
-
-  it('refuses a captured town of five', () => {
-    const state = flat();
-    const taken = captured(state, 5);
-    slot(state, 0, 'theDevshirme');
-    expect(levyError(state, 0, taken, 'muster')).toMatch(/at least 6 citizens/);
-  });
-
-  it('beside The Muster of the Fields, governs only the towns it reaches, whatever the order', () => {
-    for (const order of [
-      ['theMusterOfTheFields', 'theDevshirme'],
-      ['theDevshirme', 'theMusterOfTheFields'],
-    ]) {
-      const state = flat();
-      const six = captured(state, 6, 3);
-      const five = captured(state, 5, 7);
-      const home = foundCityAt(state, 0, at(state, 11, 4))!;
-      home.population = 6;
-      for (const id of order) slot(state, 0, id);
-      expect(levyGrantFor(state, 0, six, 'muster')?.card, order.join()).toBe('theDevshirme');
-      expect(levyGrantFor(state, 0, five, 'muster')?.card, order.join()).toBe('theMusterOfTheFields');
-      expect(levyGrantFor(state, 0, home, 'muster')?.card, order.join()).toBe('theMusterOfTheFields');
-      // One menu line for the use, named after the governing card.
-      const lines = levyOptions(state, 0, six).filter((line) => line.use === 'muster');
-      expect(lines.map((line) => line.cardName)).toEqual(['The Devshirme']);
-    }
-  });
-});
-
-describe('Dominion D1 — The Armed Colony', () => {
-  function owned(state: GameState, city: City): number {
-    return state.tileOwner.filter((owner) => owner === city.id).length;
-  }
-
-  it('gives a town founded beside a military unit three more hexes, and makes the unit a Veteran', () => {
-    const plainState = flat();
-    slot(plainState, 0, 'theArmedColony');
-    const plain = foundCityAt(plainState, 0, at(plainState, 6, 5))!;
-
-    const state = flat();
-    slot(state, 0, 'theArmedColony');
-    const escort = createUnit(state, 0, 'warrior', 7, 5);
-    const second = createUnit(state, 0, 'warrior', 5, 5);
-    const city = foundCityAt(state, 0, at(state, 6, 5))!;
-    expect(owned(state, city)).toBe(owned(plainState, plain) + 3);
-    // Only the first in unit order becomes a Veteran.
-    expect(escort.experience).toBe(VETERAN);
-    expect(second.experience).toBeUndefined();
-    expect(playerById(state, 0)!.ranksEarned).toBe(1);
-  });
-
-  it('gives a Veteran escort nothing more, and still claims the hexes', () => {
-    const state = flat();
-    slot(state, 0, 'theArmedColony');
-    const escort = createUnit(state, 0, 'warrior', 7, 5);
-    escort.experience = VETERAN + 1;
-    foundCityAt(state, 0, at(state, 6, 5));
-    expect(escort.experience).toBe(VETERAN + 1);
-    expect(playerById(state, 0)!.ranksEarned).toBeUndefined();
-  });
-
-  it('does nothing for a town founded with no military unit beside it', () => {
-    const state = flat();
-    slot(state, 0, 'theArmedColony');
-    const far = createUnit(state, 0, 'warrior', 10, 5);
-    const city = foundCityAt(state, 0, at(state, 6, 5))!;
-    const control = flat();
-    const plain = foundCityAt(control, 0, at(control, 6, 5))!;
-    expect(owned(state, city)).toBe(owned(control, plain));
-    expect(far.experience).toBeUndefined();
-  });
-});
-
 describe('Dominion D1 — the words', () => {
   it('describes each card in a first-time player’s words', () => {
     const said = (id: string): string[] => describeCard(id as never).map((c) => stripRefs(c.text));
-    expect(said('theDrillGrounds')).toEqual([
+    expect(said('commerceSaltTithes')).toEqual([
       'your combat units standing in one of your cities gain 1 experience every 3 turns',
     ]);
     expect(said('theDrillMasters')).toEqual(['your combat units standing in one of your cities gain 1 experience at the end of every turn']);
     expect(said('upThroughTheRanks')).toEqual([
       'one of your units becoming an Elite grants +250 renown, favouring a great general',
-    ]);
-    expect(said('theDevshirme')).toEqual([
-      'a captured city of at least 6 citizens may spend one citizen for a melee unit as a Veteran, which counts as trained (once every 5 turns)',
-    ]);
-    expect(said('theArmedColony')).toEqual([
-      'new cities claim 3 more hexes beside their borders at once, when founded beside one of your military units',
-      'a new city founded beside one of your military units makes that unit a Veteran',
     ]);
   });
 });

@@ -133,8 +133,8 @@ describe('a meter card groups its ledger without changing it', () => {
 
 /**
  * The second fold, and the user's ruling behind it (playtest, 2026-08-27):
- * *"funeral games shouldn't appear as a source of happiness, but just be
- * reflected in the overall city values — if X has 10 pop and a funeral games, it
+ * *"cathedral shouldn't appear as a source of happiness, but just be
+ * reflected in the overall city values — if X has 10 pop and a cathedral, it
  * should net to −7 in the demand section"*.
  *
  * The same rule-5 discipline as the grouping above, one step further in.
@@ -144,14 +144,14 @@ describe('a meter card groups its ledger without changing it', () => {
  * ledger a town's colosseum is counted on.
  */
 describe('a town’s own buildings net into that town’s demand line', () => {
-  /** The user's example, exactly: ten citizens and a funeral games. */
+  /** The user's example, exactly: ten citizens and a cathedral. */
   function withGames(): GameState {
     const state = flatState();
     foundCityAt(state, 0, getTileAt(state.map, 4, 4)!);
     const city = state.cities[0]!;
     city.name = 'Uruk';
     city.population = 10;
-    city.buildings.push('funeralGames');
+    city.buildings.push('cathedral');
     bumpRevision(state);
     return state;
   }
@@ -161,7 +161,7 @@ describe('a town’s own buildings net into that town’s demand line', () => {
     return state.cities.filter((city) => city.ownerId === playerId);
   }
 
-  it('nets the user’s ten citizens and a funeral games to −7', () => {
+  it('nets the user’s ten citizens and a cathedral to −7', () => {
     const state = withGames();
     const folded = foldCityHappiness(explainHappiness(state, 0), towns(state, 0));
     const line = folded.find((entry) => entry.source.startsWith('Uruk'))!;
@@ -175,7 +175,7 @@ describe('a town’s own buildings net into that town’s demand line', () => {
     const state = withGames();
     const folded = foldCityHappiness(explainHappiness(state, 0), towns(state, 0));
     const line = folded.find((entry) => entry.source.startsWith('Uruk'))!;
-    expect(line.source).toBe('Uruk (10) · Funeral Games +3');
+    expect(line.source).toBe('Uruk (10) · Cathedral +3');
   });
 
   it('leaves the empire’s own supply exactly where it was', () => {
@@ -189,16 +189,16 @@ describe('a town’s own buildings net into that town’s demand line', () => {
   it('takes the building off the supply side altogether', () => {
     const state = withGames();
     const raw = explainHappiness(state, 0);
-    expect(raw.some((entry) => entry.source === 'Uruk · Funeral Games')).toBe(true);
+    expect(raw.some((entry) => entry.source === 'Uruk · Cathedral')).toBe(true);
     const folded = foldCityHappiness(raw, towns(state, 0));
-    expect(folded.some((entry) => entry.source === 'Uruk · Funeral Games')).toBe(false);
+    expect(folded.some((entry) => entry.source === 'Uruk · Cathedral')).toBe(false);
   });
 
   it('changes the total not at all — which is the whole licence for doing it', () => {
     const state = empire();
-    state.cities[0]!.buildings.push('funeralGames');
+    state.cities[0]!.buildings.push('cathedral');
     bumpRevision(state);
-    state.cities[1]!.buildings.push('funeralGames', 'circusMaximus');
+    state.cities[1]!.buildings.push('cathedral', 'circusMaximus');
     bumpRevision(state);
     const raw = explainHappiness(state, 0);
     const folded = foldCityHappiness(raw, towns(state, 0));
@@ -233,12 +233,12 @@ describe('a town’s own buildings net into that town’s demand line', () => {
     state.cities[1]!.name = 'Uruk';
     state.cities[0]!.population = 4;
     state.cities[1]!.population = 6;
-    state.cities[1]!.buildings.push('funeralGames');
+    state.cities[1]!.buildings.push('cathedral');
     bumpRevision(state);
     const folded = foldCityHappiness(explainHappiness(state, 0), towns(state, 0));
     expect(folded.find((entry) => entry.source.startsWith('Ur ('))!.value).toBe(-4);
     expect(folded.find((entry) => entry.source.startsWith('Uruk ('))!.source).toBe(
-      'Uruk (6) · Funeral Games +3',
+      'Uruk (6) · Cathedral +3',
     );
   });
 

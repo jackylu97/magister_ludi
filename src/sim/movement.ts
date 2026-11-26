@@ -74,7 +74,6 @@ import {
   canStopOn,
   canTransit,
   findPathAround,
-  isShoreStep,
   moveProfile,
   snapMovement,
   stepCost,
@@ -85,7 +84,6 @@ import type { GameState, Unit } from './state';
 // A **function-level edge**, the documented kind: nothing here is called at load
 // time, and the alternative — this file deciding what a landing is worth — would
 // be a second evaluator of a card.
-import { cardLandfallEffects, timedEffectIsLive } from './statecraft';
 import { lawReadsTrenches, opusSiegeInForce, upkeepAsksWhere } from './statecraft/evaluator';
 import { isWaterTerrain } from './terrainData';
 import { isCombatant, unitDef } from './unitData';
@@ -321,21 +319,6 @@ export function advanceAlongPath(
       const prior = bumpCityGate(state, seen.cityId, unit.ownerId, seen.entering);
       if (seen.entering) gateEntry = prior;
     }
-    // And the other half of "the unit entered a tile": whatever was standing on
-    // it. Beside `breakFortify` for exactly its reason — one place a position
-    // changes, one place that can forget — and per *step* rather than at the end
-    // of the walk, because a ruin is found by riding over it and not only by
-    // stopping on it. See `arrival.ts`.
-    // **The men off the boats** — Admiralty. A landing is a fact about the *pair*
-    // of hexes, which is the one thing `arriveOnTile` cannot see: that seam is
-    // handed the hex a piece came to rest on, and this is the only place in the
-    // walk that still holds the hex it came *from*. It is the same reading
-    // `stepCost` prices the crossing by (`isShoreStep`), narrowed to the wet-to-
-    // dry direction, so the free landing and the blessing that rides it can
-    // never disagree about which step was a landing.
-    if (isShoreStep(from, tile, mover) && isWaterTerrain(from.terrain)) {
-      hangLandfall(state, unit);
-    }
     const unpaved = tile.road === undefined;
     const found = arriveOnTile(state, unit, tile);
     // A laden caravan wears a road as it arrives (`layRoadUnder`). The maintenance
@@ -462,35 +445,4 @@ export function swapPlaces(state: GameState, unit: Unit, plan: SwapPlan): Arriva
   const out = advanceAlongPath(state, unit, plan.path, plan.sitter, true);
   const back = advanceAlongPath(state, plan.sitter, plan.back, undefined, true);
   return [...out.arrivals, ...back.arrivals];
-}
-
-/**
- * Hangs whatever this empire's law gives a piece that has just come ashore, for
- * the turns the row names (`CardLandfallEffect`).
- *
- * An ordinary `TimedEffect` on `Unit.timed` — absolute expiry, no countdown, one
- * entry per effect (`stampRite`'s shape, because every reader walks a flat list)
- * — so a strength line hung by a landing joins `planCombat`'s ledger exactly as
- * a rite's does and is swept by the same broom. The array is created lazily, so
- * a piece nothing ever blessed serialises as it always did.
- *
- * A card whose landfall carries no effects hangs nothing, which is the honest
- * reading of a row that promises nothing rather than an empty list on the piece.
- */
-function hangLandfall(state: GameState, unit: Unit): void {
-  for (const { card, effect } of cardLandfallEffects(state, unit.ownerId)) {
-    if (effect.effects.length === 0) continue;
-    const expiresTurn = state.turn + Math.max(1, Math.floor(effect.turns));
-    // **A second landing refreshes the blessing rather than stacking it**, which
-    // is what "+5 for three turns" says and the reading that cannot be farmed:
-    // the alternative is a piece hopping in and out of the surf to carry two
-    // copies of one card. The card's own live entries are dropped first, so the
-    // piece is always carrying exactly one of them — dead paper is left to the
-    // broom (`pruneTimedEffects`), which is the only thing allowed to tidy.
-    const kept = (unit.timed ?? []).filter(
-      (entry) => entry.card !== card || !timedEffectIsLive(state, entry),
-    );
-    for (const hung of effect.effects) kept.push({ card, effect: hung, expiresTurn });
-    unit.timed = kept;
-  }
 }

@@ -14,17 +14,19 @@ import { hammerTerm, meterWeight, voiceWeight } from '../../src/ai/prices';
 import { type ValueContext, explainCardStamp } from '../../src/ai/value';
 import {
   type CardImpactSubject,
+  type CardImpactSheet,
   cardImpactWorlds,
   explainCardImpact,
   foldCardImpact,
 } from '../../src/sim/cardImpact';
-import { foundCityAt } from '../../src/sim/cities';
+import { foundCityAt, ownedTiles } from '../../src/sim/cities';
+import { raiseImprovement } from '../../src/sim/map';
 import { authorityOf, happinessOf } from '../../src/sim/meters';
 import { ALL_BELIEF_IDS, beliefDef, beliefPoolOf, isBeliefId } from '../../src/sim/religionData';
 import { renownPerTurn } from '../../src/sim/renown';
 import { discardSlates } from '../../src/sim/slate';
 import { type GameState, type Player, addBuilding, bumpRevision, foundedReligion } from '../../src/sim/state';
-import { expectedHandBags } from '../../src/sim/statecraft';
+import { expectedHandBags, forgetTheLaw } from '../../src/sim/statecraft';
 import { neverSeatedError } from '../../src/sim/statecraft/council';
 import {
   type CardEffect,
@@ -102,11 +104,12 @@ export function stampOfTheSim(
   playerId: number,
   id: CardId,
   ctx: ValueContext,
+  sheet?: CardImpactSheet,
 ): { worth: number; meterLinesOff: string[] } | null {
   const subject = subjectOf(id);
   const worlds = cardImpactWorlds(state, playerId, subject);
   if (worlds === null) return null;
-  const lines = explainCardImpact(state, playerId, subject);
+  const lines = explainCardImpact(state, playerId, subject, sheet);
   const fold = foldCardImpact(lines);
   let worth = 0;
   for (const voice of VOICES) worth += fold[voice] * voiceWeight(ctx, voice);
@@ -133,17 +136,19 @@ function rowOf(id: CardId): { effects: CardEffect[] } {
 }
 
 /**
- * **Lends a card's row other effects, until the returned function is called.**
- * The swap announces itself to the slate both ways (`discardSlates`), because the
- * bot's stamp is remembered on the board's clock and a row is not the board.
+ * Restore the row and both caches after each measurement. Changing a data row
+ * does not move the state revision. The live-effect cache has its own lifetime,
+ * so clearing the yield cache alone can leave the previous effects in use.
  */
-export function lendCardEffects(id: CardId, effects: readonly CardEffect[]): () => void {
+export function lendCardEffects(state: GameState, id: CardId, effects: readonly CardEffect[]): () => void {
   const row = rowOf(id);
   const before = row.effects;
   row.effects = [...effects];
+  forgetTheLaw(state);
   discardSlates();
   return () => {
     row.effects = before;
+    forgetTheLaw(state);
     discardSlates();
   };
 }
@@ -155,21 +160,43 @@ export function lendCardEffects(id: CardId, effects: readonly CardEffect[]): () 
  * both sides, so they cancel, and what is left is the effect's own footprint.
  */
 export function footprintOf(ctx: ValueContext, id: CardId, effect: CardEffect): number {
+  return footprintsOf(ctx, id, [effect])[0]!;
+}
+
+/**
+ * Compare each effect with the same empty card. The empty-card calculation is
+ * expensive and does not change between effects. Restore the data after every
+ * measurement so a failed calculation cannot affect another test.
+ *
+ * A caller that has already priced a single-effect card can reuse that price.
+ * Only reuse it when the effect is the card's complete current effect list.
+ */
+export function footprintsOf(
+  ctx: ValueContext,
+  id: CardId,
+  effects: readonly CardEffect[],
+  completeStamp?: number,
+): number[] {
+  if (effects.length === 0) return [];
+  const original = effectsOf(id);
+  const reuseComplete = completeStamp !== undefined && original.length === 1 &&
+    effects.length === 1 && effects[0] === original[0];
   let bare = 0;
-  let undo = lendCardEffects(id, []);
+  let undo = lendCardEffects(ctx.state, id, []);
   try {
     bare = explainCardStamp(ctx, id)?.total ?? 0;
   } finally {
     undo();
   }
-  let alone = 0;
-  undo = lendCardEffects(id, [effect]);
-  try {
-    alone = explainCardStamp(ctx, id)?.total ?? 0;
-  } finally {
-    undo();
-  }
-  return alone - bare;
+  if (reuseComplete) return [completeStamp! - bare];
+  return effects.map((effect) => {
+    undo = lendCardEffects(ctx.state, id, [effect]);
+    try {
+      return (explainCardStamp(ctx, id)?.total ?? 0) - bare;
+    } finally {
+      undo();
+    }
+  });
 }
 
 /**
@@ -232,8 +259,25 @@ export function amplifierAuditPosition(): GameState {
   sc.government = 'councilOfElders';
   const layout = slotLayout(sc.government);
   sc.slots = layout.map(() => null);
-  sc.orders = ['theMonasteryLibraries', 'thePersonalUnion'];
+  sc.orders = ['theMonasteryLibraries', 'thePersonalUnion', 'theBuildersLodge'];
   sc.slots[layout.indexOf('civic')] = { card: 'theMonasteryLibraries', sealedUntil: 0 };
+  bumpRevision(state);
+  return state;
+}
+
+/** Keep work-substitution coverage even when no bot combines these Orders. */
+export function pairedWorkAuditPosition(): GameState {
+  const state = bareState();
+  const city = foundCityAt(state, 0, at(state, 3, 5));
+  const tile = ownedTiles(state, city).find((row) => row.col !== city.col || row.row !== city.row)!;
+  raiseImprovement(tile, 'holySite', state.turn);
+  city.workedTiles = [{ col: tile.col, row: tile.row }];
+  const sc = state.players[0]!.statecraft;
+  sc.government = 'councilOfElders';
+  const layout = slotLayout(sc.government);
+  sc.slots = layout.map(() => null);
+  sc.orders = ['theOldAcademy', 'theMonasticUniversity'];
+  sc.slots[layout.indexOf('economic')] = { card: 'theOldAcademy', sealedUntil: 0 };
   bumpRevision(state);
   return state;
 }

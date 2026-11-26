@@ -1,36 +1,50 @@
-/**
- * Compare every command and turn digest in a six-seat game. After sixty turns,
- * both games present the same tribute demand and Great Person offer.
- */
+/** Compare worker and page execution without replanning the saved opening. */
 import { describe, expect, it } from 'vitest';
 import { copyDealMemory } from '../../src/ai/dealMemory';
 import { proposeDealError } from '../../src/sim/diplomacy';
 import { drawGreatPersonOffer } from '../../src/sim/greatPeople';
 import { dispatch, snapshotState } from '../../src/sim/game';
 import { bumpRevision, hasEndedTurn, realPlayers } from '../../src/sim/state';
-import { rosterFor } from '../../src/ui/gameSetup';
-import { askAudience, driveWithBotsThinking, playWithBotsThinking } from './botWorkerHelpers';
+import { recordedGame } from '../sim/recordedGameHelpers';
+import { askAudience, driveWithBotsThinking, continueWithBotsThinking, type PlayedTwice } from './botWorkerHelpers';
 
-const CONFIG = { seed: 26, sizeName: 'standard', players: rosterFor(6), barbarians: true };
-const TURNS = 60;
-const PATIENCE = 15 * 60 * 1000;
+const PATIENCE = 180_000;
 
-describe('sixty turns ended through the bot worker', () => {
+const pairs = new Map<number, { page: PlayedTwice; worker: PlayedTwice; prefix: number; kinds: Set<string> }>();
+function pairAt(turn: number) {
+  const held = pairs.get(turn);
+  if (held) return held;
+  const initial = recordedGame('worker-standard', turn);
+  const prefix = initial.log.length;
+  const page = continueWithBotsThinking(initial, 4, 'page');
+  const worker = continueWithBotsThinking(recordedGame('worker-standard', turn), 4, 'worker');
+  const pair = { page, worker, prefix, kinds: new Set(page.game.log.slice(prefix).map((command) => command.type)) };
+  pairs.set(turn, pair);
+  return pair;
+}
+
+describe('recorded positions continued through the bot worker', () => {
+  for (const turn of [1, 41]) {
+    it(`matches new commands and per-turn states from turn ${turn}`, () => {
+      const { page, worker, prefix } = pairAt(turn);
+      expect(worker.outcomes.every((outcome) => outcome === 'applied')).toBe(true);
+      expect(worker.game.log.slice(prefix)).toEqual(page.game.log.slice(prefix));
+      expect(worker.digests).toEqual(page.digests);
+      expect([worker.audiences, worker.answered]).toEqual([page.audiences, page.answered]);
+      expect(page.game.log.length).toBeGreaterThan(prefix);
+    }, PATIENCE);
+  }
   it(
-    'give the same log and the same state as sixty turns ended on the page',
+    'gives the same decisions and state as the page from a mature position',
     () => {
-      const page = playWithBotsThinking(CONFIG, TURNS, 'page');
-      const worker = playWithBotsThinking(CONFIG, TURNS, 'worker');
+      const { page, worker, prefix } = pairAt(57);
 
       expect(worker.outcomes.every((outcome) => outcome === 'applied')).toBe(true);
       expect(worker.digests).toEqual(page.digests);
       expect(JSON.stringify(worker.game.log)).toBe(JSON.stringify(page.game.log));
       expect([worker.audiences, worker.answered]).toEqual([page.audiences, page.answered]);
 
-      const kinds = new Set(page.game.log.map((command) => command.type));
-      for (const kind of ['foundCity', 'attack', 'proposeDeal', 'acceptDeal']) {
-        expect(kinds, kind).toContain(kind);
-      }
+      expect(page.game.log.length).toBeGreaterThan(prefix);
 
       const give = {};
       const take = { goldPerTurn: 10 };
@@ -69,4 +83,8 @@ describe('sixty turns ended through the bot worker', () => {
     },
     PATIENCE,
   );
+  it('covers founding, combat and accepted diplomacy in newly executed commands', () => {
+    const kinds = new Set([1, 41, 57].flatMap((turn) => [...pairAt(turn).kinds]));
+    for (const kind of ['foundCity', 'attack', 'proposeDeal', 'acceptDeal']) expect(kinds, kind).toContain(kind);
+  }, PATIENCE);
 });

@@ -20,7 +20,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { previewCombat } from '../../../src/sim/combat';
-import { foundCityAt, realiseItem } from '../../../src/sim/cities';
+import { foundCityAt } from '../../../src/sim/cities';
 import { type Tile, createMap, getTileAt } from '../../../src/sim/map';
 import { makeRng } from '../../../src/sim/rng';
 import {
@@ -43,21 +43,20 @@ import {
   playerById,
   realPlayers,
 } from '../../../src/sim/state';
-import { cardRouteYieldLines, countOf, describeCard, stripRefs } from '../../../src/sim/statecraft';
+import { countOf, describeCard, stripRefs } from '../../../src/sim/statecraft';
 import { type CardPaysEffect, type OrderId, orderDef, orderIsDealt } from '../../../src/sim/statecraftData';
 import { explainTechCost, foldTechCost, settleResearch } from '../../../src/sim/tech';
 import {
-  BUILDING_UNLOCK_TECH,
   CHARTER_TECH_IDS,
   TECH_IDS,
   type TechId,
   UNIT_UNLOCK_TECH,
   techDef,
 } from '../../../src/sim/techData';
-import { unitDef } from '../../../src/sim/unitData';
+
 import { resetVisibility } from '../../../src/sim/visibility';
 import { openWar } from '../../../src/sim/wars';
-import { explainCity, productionModifiers } from '../../../src/sim/yields/town';
+import { explainCity } from '../../../src/sim/yields/town';
 import { newGame } from '../newGameHelpers';
 
 // --- benches -----------------------------------------------------------------
@@ -387,125 +386,6 @@ describe('The Edge of the Sword', () => {
   });
 });
 
-describe('The Proving Ground', () => {
-  it('adds +1 for each technology in the lead, at most +8, and nothing with nobody met', () => {
-    const state = flat();
-    slot(state, 0, 'theProvingGround');
-    const mine = createUnit(state, 0, 'warrior', 4, 4);
-    createUnit(state, 1, 'warrior', 5, 4);
-    learn(state, 0, ...spareTechs(state, 3));
-    meet(state, 0);
-    expect(strength(state, mine, 5, 4, 'attacker', 'The Proving Ground')).toBe(0);
-    meet(state, 0, 1);
-    expect(strength(state, mine, 5, 4, 'attacker', 'The Proving Ground')).toBe(3);
-    learn(state, 0, ...spareTechs(state, 7));
-    expect(techLead(state, 0)).toHaveLength(10);
-    expect(strength(state, mine, 5, 4, 'attacker', 'The Proving Ground')).toBe(8);
-  });
-});
-
-describe('The Great Designs', () => {
-  const wonder = 'pyramids';
-  const gate = BUILDING_UNLOCK_TECH.get(wonder)!;
-
-  function townBuilding(state: GameState): City {
-    const city = foundCityAt(state, 0, at(state, 4, 4));
-    bumpRevision(state);
-    return city;
-  }
-  const designs = (state: GameState, city: City, id: string): number =>
-    productionModifiers(state, city, { kind: 'building', id } as never)
-      .filter((line) => line.source.includes('The Great Designs'))
-      .reduce((sum, line) => sum + line.percent, 0);
-
-  it('adds 30% to a wonder while no met empire knows the technology that opens it (reading 46)', () => {
-    expect(gate).toBeDefined();
-    const state = flat();
-    const city = townBuilding(state);
-    learn(state, 0, gate);
-    slot(state, 0, 'theGreatDesigns');
-    // Met nobody: no bonus.
-    meet(state, 0);
-    expect(designs(state, city, wonder)).toBe(0);
-    meet(state, 0, 1);
-    expect(designs(state, city, wonder)).toBe(30);
-    // The rival learns it, and the bonus stops.
-    learn(state, 1, gate);
-    expect(designs(state, city, wonder)).toBe(0);
-  });
-
-  it('reaches wonders only', () => {
-    const state = flat();
-    const city = townBuilding(state);
-    const granaryGate = BUILDING_UNLOCK_TECH.get('granary');
-    if (granaryGate !== undefined) learn(state, 0, granaryGate);
-    meet(state, 0, 1);
-    slot(state, 0, 'theGreatDesigns');
-    expect(designs(state, city, 'granary')).toBe(0);
-  });
-});
-
-describe('Greek Fire', () => {
-  it('grants science and culture equal to the strength of a unit no met empire can build (reading 45)', () => {
-    const state = flat();
-    const city = foundCityAt(state, 0, at(state, 4, 4));
-    bumpRevision(state);
-    const seat = playerById(state, 0)!;
-    // Far up the ladder, so the culture stays in the pool rather than buying a
-    // draft at once, and no research to finish.
-    seat.statecraft.drafts = 25;
-    seat.researching = null;
-    seat.researchQueue = [];
-    learn(state, 0, UNIT_UNLOCK_TECH.get('spearman')!);
-    meet(state, 0, 1);
-    slot(state, 0, 'greekFire');
-    const tile = at(state, city.col, city.row);
-    const gained = (type: 'spearman' | 'warrior'): { science: number; culture: number } => {
-      const science = seat.sciencePool;
-      const culture = seat.culturePool;
-      realiseItem(state, city, { kind: 'unit', id: type, tile });
-      return { science: seat.sciencePool - science, culture: seat.culturePool - culture };
-    };
-    const spear = unitDef('spearman').combatStrength;
-    expect(gained('spearman')).toEqual({ science: spear, culture: spear });
-    // Everybody can build a warrior: nothing.
-    expect(gained('warrior')).toEqual({ science: 0, culture: 0 });
-    // Once the rival knows bronze, the spear pays nothing either.
-    learn(state, 1, UNIT_UNLOCK_TECH.get('spearman')!);
-    expect(gained('spearman')).toEqual({ science: 0, culture: 0 });
-  });
-});
-
-describe('Books from the Ships (shared with Commerce)', () => {
-  it('pays a foreign route +1 science for each technology its destination’s owner knows, at most +4', () => {
-    const state = flat();
-    const home = foundCityAt(state, 0, at(state, 3, 3));
-    const second = foundCityAt(state, 0, at(state, 3, 7));
-    const abroad = foundCityAt(state, 1, at(state, 10, 4));
-    bumpRevision(state);
-    meet(state, 0, 1);
-    slot(state, 0, 'booksFromTheShips');
-    const science = (to?: City): number =>
-      cardRouteYieldLines(state, home, to)
-        .filter((line) => line.card === 'booksFromTheShips')
-        .reduce((sum, line) => sum + line.science, 0);
-    // The rival knows nothing the seat does not.
-    expect(science(abroad)).toBe(0);
-    learn(state, 1, ...spareTechs(state, 2));
-    expect(science(abroad)).toBe(2);
-    learn(state, 1, ...spareTechs(state, 4));
-    expect(science(abroad)).toBe(4);
-    // A route between two of the seat's own towns is not foreign, and a
-    // preview with no far end promises nothing.
-    expect(science(second)).toBe(0);
-    expect(science(undefined)).toBe(0);
-    // A rival's charter technology is not in the gap.
-    learn(state, 0, ...techGap(state, 0));
-    learn(state, 1, CHARTER_TECH_IDS[0]!);
-    expect(science(abroad)).toBe(0);
-  });
-});
-
 // --- the rows ----------------------------------------------------------------
 
 describe('the rows', () => {
@@ -513,33 +393,19 @@ describe('the rows', () => {
     ['theSecretArts', 1, 'economic'],
     ['theEdgeOfTheSword', 1, 'military'],
     ['theTranslationMovement', 2, 'civic'],
-    ['theGreatDesigns', 2, 'economic'],
-    ['greekFire', 3, 'civic'],
-    ['theProvingGround', 3, 'military'],
   ];
 
   it('are dealt, typed and banded as the sheet says, but the three batch DS1 retired', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Great Designs, Greek Fire and the shared Books from the Ships: each reads
-    // what rivals know. Their rows and effects stay for saves, so the tests
-    // above still read them. They have no type and are not dealt.
-    const retiredInDs1 = ['theGreatDesigns', 'greekFire', 'theProvingGround'];
     for (const [id, band, type] of ROWS) {
       const def = orderDef(id);
-      const retired = retiredInDs1.includes(id);
-      expect(def.retired === true, id).toBe(retired);
-      expect(orderIsDealt(id), id).toBe(!retired);
+      expect(def.retired === true, id).toBe(false);
+      expect(orderIsDealt(id), id).toBe(true);
       expect(def.decks, id).toEqual(['scientific']);
       expect(def.band, id).toBe(band);
-      expect(def.type, id).toBe(retired ? undefined : type);
+      expect(def.type, id).toBe(type);
       expect(def.deferred, id).toBeUndefined();
     }
-    const books = orderDef('booksFromTheShips');
-    expect(books.retired).toBe(true);
-    expect(orderIsDealt('booksFromTheShips')).toBe(false);
-    expect(books.decks).toEqual(['commerce', 'scientific']);
-    expect(books.band).toBe(2);
-    expect(books.type).toBeUndefined();
+
   });
 
   it('are said in a first-time player’s words', () => {
@@ -555,18 +421,5 @@ describe('the rows', () => {
         "technologies from earlier ages cost a third less research",
       ]
     `);
-    expect(said('theGreatDesigns')).toEqual([
-      '+30% production toward wonders, while no empire you have met knows the technology that opens it',
-    ]);
-    expect(said('greekFire')).toEqual([
-      'gaining a unit that no empire you have met can build grants science equal to its strength',
-      'gaining a unit that no empire you have met can build grants culture equal to its strength',
-    ]);
-    expect(said('theProvingGround')).toEqual([
-      '+1 combat strength per technology you know that no empire you have met knows (at most +8)',
-    ]);
-    expect(said('booksFromTheShips')).toEqual([
-      '+1 science per technology the destination’s owner knows that you do not (at most +4 science), on trade routes that end in another empire’s city',
-    ]);
   });
 });

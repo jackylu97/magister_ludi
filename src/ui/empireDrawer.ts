@@ -1,3 +1,4 @@
+import { milestoneOffer } from '../sim/wagerMilestones';
 /**
  * The corner panel (batch SS2b): "Option A, revised" of
  * `docs/plans/mockups/scholars-study/corner-panel-options.html`, with the
@@ -110,7 +111,7 @@ import { availableTechs, researchPlan } from '../sim/tech';
 import { type TechId, UNIT_UNLOCK_TECH, techDef } from '../sim/techData';
 import { routeSlots, usedRouteSlots } from '../sim/trade';
 import { UNIT_TYPE_IDS, type UnitTypeId, caravanTypeId, unitDef } from '../sim/unitData';
-import { dealtWagers, openWagerDeal, wagerClaimedBy } from '../sim/wagers';
+
 import { element, requireElement } from './dom';
 import { figure, signedFigure, turnsLabel } from './figures';
 import { openKeyword, setDescriptorText } from './keywords';
@@ -335,11 +336,9 @@ export function draftGlance(state: GameState, player: Player): DraftGlance {
 
 /** The age wager: how many of this age's bars the seat has met. */
 export function wagerGlance(state: GameState, playerId: number): WagerGlance {
-  const deal = openWagerDeal(state);
-  if (deal === null) return { dealt: 0, met: 0 };
-  const dealt = dealtWagers(deal);
-  const met = dealt.filter((id) => wagerClaimedBy(deal, playerId, deal.dealt.indexOf(id))).length;
-  return { dealt: dealt.length, met };
+  const offer = milestoneOffer(state, playerId);
+  if (!offer) return { dealt: 0, met: 0 };
+  return { dealt: offer.age === 1 ? 3 : 1, met: offer.reached.length };
 }
 
 /**

@@ -23,16 +23,16 @@ import { addBuilding, bumpRevision, playerById } from '../../../src/sim/state';
 import { foundCityAt, ownedTiles, resourceCopies } from '../../../src/sim/cities';
 import { explainCity } from '../../../src/sim/yields/town';
 import { getTileAt, raiseImprovement } from '../../../src/sim/map';
-import { purchaseError, purchaseItemAt } from '../../../src/sim/purchase';
+import { purchaseItemAt } from '../../../src/sim/purchase';
 import { isUnlocked } from '../../../src/sim/tech';
 import { techColumn } from '../../../src/sim/techData';
-import { routeRange } from '../../../src/sim/trade';
+
 import { applyCommand } from '../../../src/sim/commands';
 import { commissionFigure, commissionProgress } from '../../../src/sim/commissions';
 import { cityScopeAdmits, countOf } from '../../../src/sim/statecraft';
 import { applyCharter } from '../../../src/sim/statecraft/draft';
 import { type CardEffect, type OrderId, orderDef } from '../../../src/sim/statecraftData';
-import { BUILDING_IDS, buildingDef } from '../../../src/sim/buildingData';
+import { buildingDef } from '../../../src/sim/buildingData';
 import { unitDef } from '../../../src/sim/unitData';
 import { RESOURCE_IDS, resourceDef } from '../../../src/sim/resourceData';
 import { improvementForResource } from '../../../src/sim/improvementData';
@@ -97,11 +97,6 @@ describe('ruling (qqqqqq) 1 — a discount becomes +25% gold', () => {
     { percent: number; scope?: string; downside?: (effect: CardEffect) => boolean }
   > = {
     privatePatronage: { percent: 25 },
-    boughtSwords: {
-      percent: 38,
-      downside: (e) => e.kind === 'productionBonus' && e.percent === -10,
-    },
-    frontierInvestment: { percent: 25, scope: 'populationAtMost' },
   };
 
   /** The three cards batch T1 trimmed: no gold percentage is left on them. */
@@ -155,53 +150,6 @@ describe('the Magnum Opus narrowing and the two counter rules', () => {
     expect(cityScopeAdmits(g.state, city, scope)).toBe(false);
     city.queue = [{ kind: 'building', id: opus }] as never;
     expect(cityScopeAdmits(g.state, city, scope)).toBe(true);
-  });
-
-  it('pays Patrons Abroad by the foreign posts, in the town building the Opus only', () => {
-    const effect = orderDef('patronsAbroad' as OrderId).effects[0]!;
-    expect(effect).toMatchObject({ kind: 'pays', count: 'postCities', to: 'production', amount: 3 });
-    expect((effect as { scope?: unknown }).scope).toEqual({ test: 'raisingOpus' });
-  });
-
-  it('lets a town with a wonder at the front buy a second military unit under The Hired Garrison', () => {
-    const wonder = BUILDING_IDS.find((id) => buildingDef(id).wonder === true)!;
-    for (const held of [false, true]) {
-      const g = bench(held ? ['theHiredGarrison'] : []);
-      const city = town(g);
-      const musa = playerById(g.state, 0)!;
-      musa.gold = 99999;
-      city.queue = [{ kind: 'building', id: wonder }] as never;
-      // As if one unit had already been bought here this turn.
-      city.purchasedUnitTurn = g.state.turn;
-      bumpRevision(g.state);
-      const error = purchaseError(g.state, 0, city.id, { kind: 'unit', id: 'warrior' }, 'gold');
-      if (held) {
-        expect(error ?? '').not.toContain('already bought');
-      } else {
-        expect(error).toContain('already bought');
-      }
-      // The rule lifts the limit for soldiers bought with gold only: a
-      // civilian unit is still refused once the town has bought a unit today
-      // (one stamp for every unit since the ruling of 2026-11-23).
-      const civilian = purchaseError(g.state, 0, city.id, { kind: 'unit', id: 'worker' }, 'gold');
-      expect(civilian).toContain('already bought');
-    }
-  });
-
-  it('counts a bought unit as trained while Bought Swords is held', () => {
-    for (const held of [false, true]) {
-      const cards = ['dominionTheMusterRolls', ...(held ? ['boughtSwords'] : [])];
-      const g = bench(cards);
-      const city = town(g);
-      const musa = playerById(g.state, 0)!;
-      musa.gold = 99999;
-      clearHex(g, city);
-      expect(purchaseError(g.state, 0, city.id, { kind: 'unit', id: 'warrior' }, 'gold')).toBeNull();
-      purchaseItemAt(g.state, musa, city, { kind: 'unit', id: 'warrior' }, 'gold');
-      const tally =
-        musa.statecraft.tallies.find((row) => row.card === 'dominionTheMusterRolls')?.count ?? 0;
-      expect(tally, held ? 'with Bought Swords' : 'without').toBe(held ? 1 : 0);
-    }
   });
 });
 
@@ -287,14 +235,6 @@ describe('the new readings', () => {
     bumpRevision(g.state);
     expect(resourceCopies(g.state, 1, luxury)).toBeGreaterThan(0);
     expect(countOf(g.state, 0, 'theMonopoly' as OrderId, probe, city)).toBe(0);
-  });
-
-  it('lets a trade route reach further by land as well as by sea under The Trade Winds', () => {
-    const plain = bench([]);
-    const held = bench(['theTradeWinds']);
-    const a = town(plain);
-    const b = town(held);
-    expect(routeRange(held.state, 0, b, b, 'land')).toBeGreaterThan(routeRange(plain.state, 0, a, a, 'land'));
   });
 });
 

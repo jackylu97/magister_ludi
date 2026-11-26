@@ -1,3 +1,5 @@
+import { useFixtures } from '../sim/topBarCostFixtures';
+useFixtures();
 /**
  * What the HUD strip and its neighbours cost to draw (user, 2026-08-29: "a
  * performance pass over the existing menus … any low hanging fruit or repeat
@@ -176,7 +178,7 @@ describe('the empire’s percentages are taken once a render', () => {
   });
 
   it('takes no sweep of its own for the rate reading of an empire that reads a rate', () => {
-    // The Tithe converts a turn of faith into gold, so the books have to be
+    // Rule input 1 converts a turn of faith into gold, so the books have to be
     // opened — and then exactly once, hoisted inside `foldEmpireRates` as before.
     // The figure is unchanged either way: `explainCardEmpireYields` resolves the thunk
     // on the first conversion it meets and once only
@@ -185,7 +187,7 @@ describe('the empire’s percentages are taken once a render', () => {
     // lists and the meters `readEmpire` has just read, so the rate reading takes
     // no sweep of its own: one in all, as for an empire with no such card.
     const state = empire(12);
-    state.players[0]!.statecraft.doctrines.push('theTithe');
+    state.players[0]!.statecraft.doctrines.push('theApoikia');
     bumpRevision(state);
     const swept = counting(meters, 'meterEffects', () => readEmpire(state, 0).totals);
     expect(swept.count).toBe(1);

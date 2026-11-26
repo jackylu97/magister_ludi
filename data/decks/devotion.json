@@ -303,29 +303,6 @@
       "type": "military",
       "band": 2
     },
-    "theSacredBequests": {
-      "decks": [
-        "devotion"
-      ],
-      "line": "none",
-      "flavor": "She left the library her books and the abbey her fields.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "faithSpent",
-          "grant": {
-            "yield": "science",
-            "amount": 0.25,
-            "fromOccasion": "faith"
-          }
-        }
-      ],
-      "name": "The Sacred Bequests",
-      "text": "Spending faith grants science equal to a fourth of it.",
-      "rarity": "common",
-      "band": 3,
-      "retired": true
-    },
     "theCallToPrayer": {
       "decks": [
         "devotion"
@@ -407,24 +384,6 @@
           "improvement": "cliffMonastery"
         }
       }
-    },
-    "theBellTowers": {
-      "decks": [
-        "devotion"
-      ],
-      "line": "none",
-      "flavor": "Every village could tell its bell by the sound.",
-      "effects": [],
-      "name": "The Bell Towers",
-      "text": "Unlocks the Bell Tower, a faith building: +1 faith, and its town presses your religion +1 harder for each faith building it holds.",
-      "rarity": "common",
-      "band": 2,
-      "charter": {
-        "unlocks": {
-          "building": "bellTower"
-        }
-      },
-      "retired": true
     },
     "theHallowedGround": {
       "decks": [
@@ -511,42 +470,6 @@
         }
       ]
     },
-    "pastoralShrines": {
-      "name": "Pastoral Shrines",
-      "decks": [
-        "devotion"
-      ],
-      "band": 0,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The herd is counted twice: once by the herdsman, once by the god.",
-      "text": "Worked pastures gain +1 faith and +1 food. A city working at least two pastures gains +1 happiness.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "faith": 1,
-          "food": 1,
-          "on": {
-            "test": "improvement",
-            "improvement": "pasture"
-          }
-        },
-        {
-          "kind": "happiness",
-          "amount": 1,
-          "per": "city",
-          "scope": {
-            "test": "workingImprovement",
-            "improvements": [
-              "pasture"
-            ],
-            "atLeast": 2
-          }
-        }
-      ],
-      "retired": true
-    },
     "layOfferings": {
       "name": "Lay Offerings",
       "decks": [
@@ -574,24 +497,6 @@
           }
         }
       ]
-    },
-    "theOldGodsRemain": {
-      "name": "The Old Gods Remain",
-      "decks": [
-        "devotion"
-      ],
-      "band": 0,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The new altar was raised on the old one, and nobody asked the old gods to leave.",
-      "text": "Gain one more pantheon belief.",
-      "effects": [
-        {
-          "kind": "pantheonSlots",
-          "amount": 1
-        }
-      ],
-      "retired": true
     },
     "theFoundingVows": {
       "name": "The Founding Vows",
@@ -686,28 +591,6 @@
           "onCountedBuilding": true
         }
       ]
-    },
-    "theConsolation": {
-      "name": "The Consolation",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Nobody was cured. Everybody went home lighter.",
-      "text": "Cities keeping a rite gain +3 happiness.",
-      "effects": [
-        {
-          "kind": "happiness",
-          "amount": 3,
-          "per": "city",
-          "scope": {
-            "test": "keepingRite"
-          }
-        }
-      ],
-      "retired": true
     },
     "consecratedLabor": {
       "name": "Consecrated Labor",
@@ -820,29 +703,6 @@
         }
       ]
     },
-    "theAlmsRoads": {
-      "name": "The Alms Roads",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The road out of a temple town is never empty and never only cargo.",
-      "text": "Your trade routes from Temple cities gain +5 faith.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "route",
-          "faith": 5,
-          "origin": {
-            "test": "hasBuilding",
-            "building": "temple"
-          }
-        }
-      ],
-      "retired": true
-    },
     "theMission": {
       "name": "The Mission",
       "decks": [
@@ -874,23 +734,6 @@
         ]
       }
     },
-    "consecratedGround": {
-      "name": "Consecrated Ground",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "They paid for the meadow in candles.",
-      "text": "You may buy tiles with faith, at half their gold price.",
-      "note": "Not built: a hex is bought with coin and nothing else, and offering faith there needs a second price and a second button on the city screen.",
-      "deferred": [
-        "hexes may be bought with faith, for half of what coin would pay"
-      ],
-      "effects": [],
-      "retired": true
-    },
     "theSecondProphet": {
       "name": "The Second Prophet",
       "decks": [
@@ -920,24 +763,6 @@
           }
         }
       ]
-    },
-    "theMonasticBuilders": {
-      "name": "The Monastic Builders",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The brothers who copied the books also laid the floor they copied them on.",
-      "text": "Science buildings may be bought with faith.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "faithBuysScienceBuildings"
-        }
-      ],
-      "retired": true
     },
     "theCreed": {
       "name": "The Creed",
@@ -993,30 +818,6 @@
           "rule": "capitalRiteOverRealm"
         }
       ]
-    },
-    "devotionTheSaintsFields": {
-      "name": "The Saints' Fields",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "They buried him at the edge of the barley and the barley never forgot.",
-      "text": "Holy Sites gain +5 food and +8 gold.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "food": 5,
-          "gold": 8,
-          "on": {
-            "test": "improvement",
-            "improvement": "holySite"
-          }
-        }
-      ],
-      "retired": true
     },
     "theCathedralWorks": {
       "name": "The Cathedral Works",
@@ -1200,28 +1001,6 @@
         }
       ]
     },
-    "theLayBrothers": {
-      "name": "The Lay Brothers",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "They took no vows but the one about the work.",
-      "text": "Cities with a Temple may buy ordinary buildings with faith, at the faith rate.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "faithBuysBuildings",
-          "scope": {
-            "test": "hasBuilding",
-            "building": "temple"
-          }
-        }
-      ],
-      "retired": true
-    },
     "theSettledFaith": {
       "name": "The Settled Faith",
       "decks": [
@@ -1272,38 +1051,6 @@
           "delta": -80
         }
       ]
-    },
-    "theLearnedClergy": {
-      "name": "The Learned Clergy",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The ones who kept the calendar also kept the accounts.",
-      "text": "+2 science and +2 culture for every 10 faith your empire makes each turn.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "rate",
-          "fromRate": "faithPerTurn",
-          "per": 10,
-          "to": "science",
-          "amount": 2
-        },
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "rate",
-          "fromRate": "faithPerTurn",
-          "per": 10,
-          "to": "culture",
-          "amount": 2
-        }
-      ],
-      "retired": true
     },
     "fabricFund": {
       "name": "The Fabric Fund",
@@ -1371,28 +1118,6 @@
           "reads": "followerBeliefs"
         }
       ]
-    },
-    "theGreatConsecration": {
-      "name": "The Great Consecration",
-      "decks": [
-        "devotion"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The whole world, kneeling in the same direction.",
-      "text": "Each foreign city following your religion grants +5% production toward the Magnum Opus, at most +40%.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
-          "percent": 5,
-          "count": "followingForeign",
-          "max": 8
-        }
-      ],
-      "retired": true
     },
     "theLastOffering": {
       "name": "The Last Offering",
@@ -1468,101 +1193,6 @@
         ]
       }
     },
-    "theTitheOfNations": {
-      "name": "The Tithe of Nations",
-      "decks": [
-        "devotion"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Every hearth that keeps the faith sends a coal to the great fire.",
-      "text": "Gain 1 faith each turn for every two citizens in the world who follow your religion.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "faith",
-          "amount": 1,
-          "count": "followingPop",
-          "per": 2
-        }
-      ],
-      "retired": true
-    },
-    "theTreasuryOfMerit": {
-      "name": "The Treasury of Merit",
-      "decks": [
-        "devotion"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The good works of the saints were banked, and the interest was spent on the living.",
-      "text": "Each turn, gain science equal to 2% of the faith you hold and culture equal to 2% of it, no cap.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "science",
-          "amount": 1,
-          "count": "bankedFaith",
-          "per": 50
-        },
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "culture",
-          "amount": 1,
-          "count": "bankedFaith",
-          "per": 50
-        }
-      ],
-      "retired": true
-    },
-    "theApostolicSuccession": {
-      "name": "The Apostolic Succession",
-      "decks": [
-        "devotion"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Each hand laid on the next, back to the first one.",
-      "text": "Your holy city gains +3 science and +3 culture for every ten turns since your religion was founded, at most +24 of each.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "science",
-          "amount": 3,
-          "count": "turnsSinceFounded",
-          "per": 10,
-          "max": 8,
-          "scope": {
-            "test": "holyCity"
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 3,
-          "count": "turnsSinceFounded",
-          "per": 10,
-          "max": 8,
-          "scope": {
-            "test": "holyCity"
-          }
-        }
-      ],
-      "retired": true
-    },
     "theChapterHouses": {
       "name": "The Chapter Houses",
       "decks": [
@@ -1605,58 +1235,6 @@
         }
       ]
     },
-    "theSevenPilgrimages": {
-      "name": "The Seven Pilgrimages",
-      "decks": [
-        "devotion"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Walk to all seven and you have walked the whole of the faith.",
-      "text": "A city working a Holy Site gains +1 science and +1 culture for every Holy Site you hold, at most +5 of each.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "science",
-          "amount": 1,
-          "count": "tilesInBorders",
-          "tile": {
-            "test": "improvement",
-            "improvement": "holySite"
-          },
-          "max": 5,
-          "scope": {
-            "test": "workingImprovement",
-            "improvements": [
-              "holySite"
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 1,
-          "count": "tilesInBorders",
-          "tile": {
-            "test": "improvement",
-            "improvement": "holySite"
-          },
-          "max": 5,
-          "scope": {
-            "test": "workingImprovement",
-            "improvements": [
-              "holySite"
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
     "theInterdict": {
       "name": "The Interdict",
       "decks": [
@@ -1675,71 +1253,6 @@
         }
       ],
       "note": "Only a town building the Magnum Opus is stopped, and only while it follows your religion. Your own towns are never stopped."
-    },
-    "thePeaceOfGod": {
-      "name": "The Peace of God",
-      "decks": [
-        "devotion"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "No sword inside the church, and no priest of another god either.",
-      "text": "The city building your Magnum Opus cannot be pressed by rival religions, and gains +2 strength for each city that follows your religion, at most +30.",
-      "effects": [
-        {
-          "kind": "pressureRule",
-          "rule": "rivalPressurePercent",
-          "delta": -100,
-          "scope": {
-            "test": "raisingOpus"
-          }
-        },
-        {
-          "kind": "cityStat",
-          "stat": "defense",
-          "amount": 2,
-          "count": "followingCities",
-          "max": 15,
-          "scope": {
-            "test": "raisingOpus"
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theLastCrusade": {
-      "name": "The Last Crusade",
-      "decks": [
-        "devotion"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The last war of the faith was fought over the last work of the age.",
-      "text": "Your military units gain +8 strength against an empire that is building the Magnum Opus, while fighting in territory that follows your religion.",
-      "effects": [
-        {
-          "kind": "combatLine",
-          "amount": 8,
-          "side": "both",
-          "when": {
-            "test": "all",
-            "of": [
-              {
-                "test": "followingTerritory"
-              },
-              {
-                "test": "vsOpusBuilder"
-              }
-            ]
-          },
-          "class": {
-            "category": "military"
-          }
-        }
-      ],
-      "retired": true
     },
     "theConversionOfKings": {
       "name": "The Conversion of Kings",
@@ -1859,41 +1372,6 @@
         }
       ]
     },
-    "theLivesOfTheSaints": {
-      "name": "The Lives of the Saints",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Every town that turned has a saint, and every saint has a book.",
-      "text": "+2% science and culture for every foreign town your religion has turned this game, at most +30%.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "firstConversions",
-          "to": "science",
-          "percent": 2,
-          "stage": "city",
-          "max": 15
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "firstConversions",
-          "to": "culture",
-          "percent": 2,
-          "stage": "city",
-          "max": 15
-        }
-      ],
-      "note": "A foreign town counts once, the first time it turns to your religion. A town that turns away and back again does not count twice.",
-      "retired": true
-    },
     "theMartyrology": {
       "name": "The Martyrology",
       "decks": [
@@ -1993,54 +1471,6 @@
         }
       ]
     },
-    "theHolySummons": {
-      "name": "The Holy Summons",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The bells ring for war, and every parish sends its best.",
-      "text": "Declaring war gives every devout town a melee unit, at most once every twenty turns. They cost no upkeep.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "declareWar",
-          "oncePerTurns": 20,
-          "grant": {
-            "unit": "bestMelee",
-            "toEveryTown": {
-              "test": "ownersFaith",
-              "keeps": true
-            }
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theWorkOfGod": {
-      "name": "The Work of God",
-      "decks": [
-        "devotion"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The great work rises a little with every hymn sung in the realm.",
-      "text": "The town raising the Magnum Opus gains +4% production toward it for every town of yours keeping a rite, at most +40%.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
-          "percent": 4,
-          "count": "citiesKeepingRite",
-          "max": 10
-        }
-      ],
-      "retired": true
-    },
     "theGiftsOfTheFaithful": {
       "name": "The Gifts of the Faithful",
       "decks": [
@@ -2073,28 +1503,6 @@
         }
       ],
       "note": "A town must already have a Shrine before it can buy either kind of building."
-    },
-    "theSacredPrecincts": {
-      "name": "The Sacred Precincts",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The temple wall is the last wall the town gives up.",
-      "text": "Towns gain +3 defence for every religious building in them.",
-      "effects": [
-        {
-          "kind": "cityStat",
-          "stat": "defense",
-          "amount": 3,
-          "count": "buildingsOfCategory",
-          "category": "faith"
-        }
-      ],
-      "note": "A wonder of the faith standing in the town counts as a religious building.",
-      "retired": true
     },
     "theBookOfLife": {
       "name": "The Book of Life",
@@ -2336,25 +1744,6 @@
         ]
       }
     },
-    "theConfessors": {
-      "name": "The Confessors",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The king's confessor hears everything, and writes some of it home.",
-      "text": "Towns that follow your religion share their sight with you.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "followersShareSight"
-        }
-      ],
-      "note": "A foreign town that follows your religion shows you what a town sees, but not what its owner's buildings and cards add. What you see from those towns is updated when one of your units moves and at the end of each turn.",
-      "retired": true
-    },
     "pentecost": {
       "name": "Pentecost",
       "decks": [
@@ -2457,25 +1846,6 @@
           }
         }
       ]
-    },
-    "theAbbeys": {
-      "name": "The Abbeys",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The mother house sent its monks out two by two, and every house they built answered to the first.",
-      "text": "Your apostles may raise holy sites, as prophets do.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "apostlesPlantHolySites"
-        }
-      ],
-      "note": "An apostle can raise a holy site only once you have founded a religion, so it never founds one. It pays what a prophet pays for a further holy site.",
-      "retired": true
     },
     "theTurningOfSwords": {
       "name": "The Turning of Swords",
@@ -2636,529 +2006,6 @@
       ],
       "effects": []
     },
-    "theMonasticTable": {
-      "name": "The Monastic Table",
-      "decks": [
-        "devotion"
-      ],
-      "band": 0,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The kitchen is a kind of prayer, and it is answered.",
-      "text": "Cities keeping a rite gain +2 food and +2 production.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "keepingRite"
-          },
-          "food": 2,
-          "production": 2
-        }
-      ],
-      "retired": true
-    },
-    "theVotiveFields": {
-      "name": "The Votive Fields",
-      "decks": [
-        "devotion"
-      ],
-      "band": 0,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The field is the first altar and the harvest the first hymn.",
-      "text": "Worked farms and plantations in cities keeping a rite gain +1 food and +1 faith.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "on": {
-            "test": "anyImprovement",
-            "improvements": [
-              "farm",
-              "terraces",
-              "plantation"
-            ]
-          },
-          "scope": {
-            "test": "keepingRite"
-          },
-          "food": 1,
-          "faith": 1
-        }
-      ],
-      "retired": true
-    },
-    "theOmenSchools": {
-      "name": "The Omen Schools",
-      "decks": [
-        "devotion"
-      ],
-      "band": 0,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Read the sky long enough and it begins to read back.",
-      "text": "Cities keeping a rite gain +2 science and +1 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "keepingRite"
-          },
-          "science": 2,
-          "culture": 1
-        }
-      ],
-      "retired": true
-    },
-    "hearthBlessings": {
-      "name": "Hearth Blessings",
-      "decks": [
-        "devotion"
-      ],
-      "band": 0,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "A house that has never been this full does not know how to be quiet.",
-      "text": "Natural growth to a city's new population high grants 8 faith. A Shrine there also grants 8 food.",
-      "note": "Not built, on two counts. A town remembers how many people live in it and not how many ever did, so nothing can tell a new greatest from an ordinary birth — that is one number on the town. And the second clause pays only where a shrine stands: what an occasion hands over is paid to the realm and cannot be told what stands in the town the thing happened in.",
-      "deferred": [
-        "a town growing past the largest it has ever been gives thanks in faith",
-        "a shrine there sets bread on the table besides"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "ritesOfLabor": {
-      "name": "Rites of Labor",
-      "decks": [
-        "devotion"
-      ],
-      "band": 0,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Worship with the sleeves rolled up.",
-      "text": "Cities keeping a rite gain +20% production toward buildings and +2 gold.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "percent": 20,
-          "scope": {
-            "test": "keepingRite"
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "keepingRite"
-          },
-          "gold": 2
-        }
-      ],
-      "retired": true
-    },
-    "theBookOfMercy": {
-      "name": "The Book of Mercy",
-      "decks": [
-        "devotion"
-      ],
-      "band": 0,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Two pages: one for the grief, one for the watch kept over it.",
-      "text": "Once drafted, unlock the Rites of Mourning and the Watch after Divination. No chair required.",
-      "note": "Not built: neither observance has been written into the book of rites, so the charter has nothing to open. The row is kept so the two may be written.",
-      "deferred": [
-        "a town may mourn, and while it grieves its people ask far less of it and it raises no soldiers",
-        "a town may keep a watch, seeing the raiders' camps around it and taking faith for every kill near its walls"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "pilgrimsWelcome": {
-      "name": "Pilgrims' Welcome",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Whoever they had come to pray to, they came hungry.",
-      "text": "Cities with a Shrine following any religion gain +2 food and +2 gold. You need not have founded it.",
-      "note": "Not built: the law can ask whether a town keeps your faith and cannot yet ask whether it keeps somebody's.",
-      "deferred": [
-        "towns with a shrine that keep any faith at all, yours or a rival's, eat better and trade better"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "monasticCopyists": {
-      "name": "Monastic Copyists",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Two rooms, one lamp, and the whole of what anyone remembers.",
-      "text": "Cities with a Temple and Library gain +3 science and +3 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "hasBuilding",
-                "building": "temple"
-              },
-              {
-                "test": "hasBuilding",
-                "building": "library"
-              }
-            ]
-          },
-          "science": 3,
-          "culture": 3
-        }
-      ],
-      "retired": true
-    },
-    "theHealing": {
-      "name": "The Healing",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "They walked in leaning on each other and walked out leaning on nothing.",
-      "text": "Spend faith in an owned city to heal your units in and beside it by up to 30 health each. Once per city and affected unit per turn; price depends on actual healing.",
-      "note": "Not built: there is no order a town can give that spends faith on the wounded, and no price quoted for one.",
-      "deferred": [
-        "a town may spend faith to mend your soldiers standing in it and beside it"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theLoaves": {
-      "name": "The Loaves",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The basket went down the whole table and came back with something in it.",
-      "text": "Spend faith to add one citizen to an owned city, once per turn. Price follows remaining growth cost, minimum 80 faith; no natural-growth rewards or retained food.",
-      "note": "Not built: there is no order a town can give that buys a citizen, and no price quoted for one.",
-      "deferred": [
-        "a town may spend faith to seat another citizen at once"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theFeastDays": {
-      "name": "The Feast Days",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Twelve quiet years, and then the whole street eats in it.",
-      "text": "Every twelve turns a city keeps a rite while this is seated, gain faith equal to its population and +2 happiness there for five turns.",
-      "note": "Not built: nothing counts the years a particular town has spent keeping its rites while this law stood.",
-      "deferred": [
-        "a town that has kept its rites long enough holds a feast, takes faith for every citizen at it, and is glad of it for a while"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theRitesCharter": {
-      "name": "The Rites Charter",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "A small roof, a short road, and a blessing for the men who take it.",
-      "text": "Once drafted, unlock the Chapel for construction under its normal site rules, and the Rite of Passage after Bronze Working. No chair required.",
-      "note": "Not built, both halves together: the chapel is ready to be opened and the rite charted beside it has not been written into the book of rites.",
-      "deferred": [
-        "the chapel may be raised in your towns under its ordinary rules",
-        "a town may keep the Rite of Passage, and the soldiers raised there are hardier for the rest of their lives"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "missionaryHospitality": {
-      "name": "Missionary Hospitality",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Send them out fed. They will be a long time coming back.",
-      "text": "Religious units cost 15% less faith. Your first conversion of each foreign city grants 20 food in your capital and 20 culture.",
-      "deferred": [
-        "clergy cost less faith to call",
-        "the first time each foreign town turns to your faith your capital is fed and the realm sings"
-      ],
-      "effects": [],
-      "note": "Half built and therefore not built: the world now writes down the first time each foreign town turns to your faith, but the roster has no word that gathers every kind of clergy into one line, so nothing can make them cheaper to call.",
-      "retired": true
-    },
-    "theVotiveCompanies": {
-      "name": "The Votive Companies",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "They took the vow and the spear in the same afternoon.",
-      "text": "Temple cities keeping a rite may purchase military units with faith at their normal equivalent purchase price. All your military units cost +1 gold upkeep while this is seated.",
-      "note": "Not built, both halves together: the faith bank does not sell soldiers, and the price the other half charges is no card on its own.",
-      "deferred": [
-        "temple towns keeping a rite may buy soldiers with faith at the price coin would have paid",
-        "and every soldier you keep costs a coin more while this stands"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theConcord": {
-      "name": "The Concord",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Three at the hearth are a household. The rest are a crowd.",
-      "text": "In each city following any religion, the first three citizens demand no population happiness.",
-      "note": "Not built: the waiver on a town's first citizens is a rule of the whole realm and cannot yet be narrowed to the towns that keep a faith.",
-      "deferred": [
-        "in a town that keeps any faith the first three citizens ask nothing of the realm's contentment"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theParishRolls": {
-      "name": "The Parish Rolls",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The priest already knew every name. The clerk only wrote them down.",
-      "text": "Cities with a Temple following any religion cost one less authority, minimum one.",
-      "note": "Not built: the writ is granted to the realm as capacity and is never taken off a particular town's price.",
-      "deferred": [
-        "a temple town that keeps any faith is cheaper to hold, though never free"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "sainthood": {
-      "name": "Sainthood",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "He did one ordinary thing very well and they kept the hand.",
-      "text": "Spending a great person by act or work in an owned Temple city's territory leaves a relic in that city if it has none.",
-      "note": "Not built: nothing can set a relic down but the apostle who carries one.",
-      "deferred": [
-        "spending a great person in a temple town's country leaves a relic behind in that town if it has none"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "thePilgrimRoad": {
-      "name": "The Pilgrim Road",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The inns along it were built by people who were only passing through.",
-      "text": "Your routes ending at a city holding a relic or working a Holy Site grant +2 faith to both operator and host, once each. Domestic routes grant +2 total.",
-      "note": "Not built: a caravan carries no faith, and a law of yours cannot pay another empire.",
-      "deferred": [
-        "your roads ending at a town that holds a relic or works a holy site pay faith to the sender and to the host alike"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theCongregationRolls": {
-      "name": "The Congregation Rolls",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Every name on the roll is a hand somewhere else.",
-      "text": "Each foreign city following your religion gives your capital +2 gold and +2 science, at most +24 of each.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "capital",
-          "basis": "count",
-          "to": "gold",
-          "amount": 2,
-          "count": "followingForeign",
-          "max": 12
-        },
-        {
-          "kind": "pays",
-          "where": "capital",
-          "basis": "count",
-          "to": "science",
-          "amount": 2,
-          "count": "followingForeign",
-          "max": 12
-        }
-      ],
-      "retired": true
-    },
-    "theCouncil": {
-      "name": "The Council",
-      "decks": [
-        "devotion"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "They argued for a season and changed one sentence.",
-      "text": "Once per research age, spend a Prophet's two charges in your original holy city to replace one follower belief, choosing from three eligible alternatives. You must still control the faith's original seat.",
-      "note": "Not built: there is no council a prophet can call, and no offer of beliefs to lay before one.",
-      "deferred": [
-        "once an age a prophet at your faith's first seat may set one follower belief aside and choose another from three"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theConsecratedWorkshops": {
-      "name": "The Consecrated Workshops",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The saints are carved by the hands that cut the roof beams.",
-      "text": "Cities keeping a rite gain +20% production. Their Cathedrals give an additional +4 production.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "production",
-          "percent": 20,
-          "scope": {
-            "test": "keepingRite"
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "keepingRite"
-              },
-              {
-                "test": "hasBuilding",
-                "building": "cathedral"
-              }
-            ]
-          },
-          "production": 4
-        }
-      ],
-      "retired": true
-    },
-    "pilgrimHospices": {
-      "name": "Pilgrim Hospices",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Beds enough for the road, and a bell for the ones who stay.",
-      "text": "Cities of at least ten population with a Cathedral following any religion gain +20% food and +3 happiness.",
-      "note": "Not built: the law can ask whether a town keeps your faith and cannot yet ask whether it keeps somebody's.",
-      "deferred": [
-        "great towns with a cathedral that keep any faith eat well and are glad of it"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theSacredTreasury": {
-      "name": "The Sacred Treasury",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Gold, bone and barley, kept in the same cold room.",
-      "text": "A city with a Cathedral, a relic and a worked Holy Site gains +20% gold and culture, and +25% production toward wonders and the Magnum Opus. Pays once per city.",
-      "note": "Not built: a bonus on building can name one row or one category, never a marvel and the last work of all at once.",
-      "deferred": [
-        "a town with a cathedral, a relic and a worked holy site grows rich, sings, and builds the great works faster"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theBishopsChoice": {
-      "name": "The Bishop's Choice",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "He read the three names twice and chose the one he already meant to.",
-      "text": "When you complete a Cathedral, choose its consecration from the legal set instead of receiving a random one.",
-      "note": "Not built: a cathedral's consecration is settled as the roof goes on and there is no offer to put before anyone.",
-      "deferred": [
-        "when you finish a cathedral you choose its consecration instead of being given one"
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theCloisteredRealm": {
-      "name": "The Cloistered Realm",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The gate is shut, the library is open, and nobody is shouting.",
-      "text": "Cities with a Cathedral keeping a rite gain +25% science and +25% production. Your proclamations apply 30% less pressure.",
-      "note": "Not built, both halves together: a proclamation's weight can be shifted by a flat figure and not by a share of itself.",
-      "deferred": [
-        "cathedral towns keeping a rite learn and build far faster",
-        "and your proclamations press more gently for it"
-      ],
-      "effects": [],
-      "retired": true
-    },
     "thePatriarchate": {
       "name": "The Patriarchate",
       "flavor": "There is time for a second school.",
@@ -3262,28 +2109,6 @@
           "faith": 1
         }
       ]
-    },
-    "theTheoricFund": {
-      "name": "The Theoric Fund",
-      "decks": [
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "flavor": "The state pays for your seat at the festival. It has found this cheaper than a riot.",
-      "text": "+1 culture for every 3 faith your empire makes.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "rate",
-          "fromRate": "faithPerTurn",
-          "per": 3,
-          "to": "culture",
-          "amount": 1
-        }
-      ],
-      "retired": true
     },
     "theRitesOfZhou": {
       "name": "The Rites of Zhou",

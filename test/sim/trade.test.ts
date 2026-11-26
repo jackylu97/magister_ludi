@@ -1,3 +1,5 @@
+import { useFixtures } from './tradeFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -2045,7 +2047,7 @@ describe("the attack command's plunder news", () => {
 });
 
 
-// --- The Founders' Road -----------------------------------------------------
+// --- Rule input 1 -----------------------------------------------------
 
 /**
  * The doctrine's road, re-ruled by the user on 2026-08-28: *"add roads if there
@@ -2062,7 +2064,7 @@ describe("the attack command's plunder news", () => {
  * every one of those claims is about a *road*, and the road — what it costs, who
  * pays for it, and what it connects — is `trade.ts`'s.
  */
-describe("The Founders' Road", () => {
+describe("Rule input 1", () => {
   /**
    * A cylinder cut into two by two full columns of **coast**.
    *
@@ -2083,7 +2085,7 @@ describe("The Founders' Road", () => {
   /** Player 0 with the doctrine, and a capital at (3, 4). */
   function realm(state: GameState): City {
     const capital = foundCityAt(state, 0, at(state, 3, 4));
-    playerById(state, 0)!.statecraft.doctrines.push('foundersRoad');
+    playerById(state, 0)!.statecraft.doctrines.push('theApoikia');
     bumpRevision(state);
     return capital;
   }
@@ -2256,14 +2258,14 @@ describe('trade in the log', () => {
     );
   });
 
-  it("replays a founding under The Founders' Road byte-for-byte", () => {
+  it("replays a founding under Rule input 1 byte-for-byte", () => {
     // The doctrine is pushed onto the seat before the snapshot, exactly as the
     // two-route replay above builds its world before its log: what has to
     // reproduce is the *log* applied to the state it was written against.
     const game: Game = { config: createGame(config()).config, state: bareState(16, 9), log: [] };
     const state = game.state;
     foundCityAt(state, 0, at(state, 3, 4));
-    playerById(state, 0)!.statecraft.doctrines.push('foundersRoad');
+    playerById(state, 0)!.statecraft.doctrines.push('theApoikia');
     bumpRevision(state);
     const settler = createUnit(state, 0, 'settler', 10, 4);
     const before = snapshotState(state);
@@ -2650,7 +2652,7 @@ describe('international routes', () => {
  *
  * The line grew `science` and `culture` with the international ruling of
  * 2026-09-03 and `explainCity` went on folding the three voices it was born with
- * until 2026-09-06 — so Ledger-Keepers, a live common Order whose whole text is
+ * until 2026-09-06 — so Rule input 2, a live common Order whose whole text is
  * *"+1 science and +1 culture on every trade route sent from a city with a
  * Market"*, computed its two figures, printed them in the trade panel, and paid
  * nothing at all on a domestic road.
@@ -2669,14 +2671,14 @@ describe('a route’s science and culture', () => {
     bumpRevision(state);
   }
 
-  /** A domestic route from the market town, with Ledger-Keepers slotted or not. */
+  /** A domestic route from the market town, with Rule input 2 slotted or not. */
   function ledgerWorld(withCard: boolean): {
     state: GameState;
     home: City;
     partner: City;
   } {
     const { state, home, partner, trader } = tradeWorld();
-    if (withCard) slotOrder(state, 0, 'ledgerKeepers');
+    if (withCard) slotOrder(state, 0, 'commerceOpenMarket');
     expect(applyCommand(state, send(0, trader.id, home.id, partner.id)).ok).toBe(true);
     return { state, home, partner };
   }
@@ -2872,15 +2874,15 @@ describe('the gate is asked once and hands back what it measured', () => {
  * The range was one figure the gate read and no law could touch. Two Commerce
  * rows wanted it, and they wanted opposite things, so they are two shapes:
  *
- *   · The Harbour Chain **lengthens** it — `CardRule`'s `seaRouteRange`, a
+ *   · Rule input 3 **lengthens** it — `CardRule`'s `seaRouteRange`, a
  *     percentage on the table's own figure, exactly as Venture Routes is a
  *     percentage on the term;
- *   · The Admiralty of Trade **waives** it for a route to one town:
+ *   · Rule input 4 **waives** it for a route to one town:
  *     `ActionRuleId`'s `postsWaiveRouteRange`, read as one more condition
  *     beside the clause it lifts, which is the shape three other live rows in
  *     that deck already use for a refusal.
  *
- * The Harbour Chain is asked only of a sea route. The Admiralty asked only of
+ * Rule input 3 is asked only of a sea route. The Admiralty asked only of
  * a sea route between two posts until Commerce batch T3, which widened it to
  * any route whose destination holds a paying post (the triage's reading 18;
  * `test/sim/decks/commerceRoutes.test.ts` checks a land route). Both leave
@@ -2897,13 +2899,13 @@ describe('a route’s reach', () => {
     bumpRevision(state);
   }
 
-  it('is the table’s figure by land, and The Harbour Chain’s by sea', () => {
+  it('is the table’s figure by land, and Rule input 3’s by sea', () => {
     const { state, home, partner } = seaWorld(false);
     const plain = TRADE.rangeTurns;
     expect(routeRange(state, 0, home, partner, 'land')).toBe(plain);
     expect(routeRange(state, 0, home, partner, 'sea')).toBe(plain);
 
-    slot(state, 0, 'theHarbourChain');
+    slot(state, 0, 'commerceSaltTithes');
     // The card's own printed words are three turns, and the row is a percentage
     // because that is what the shape takes — the two agree at the figure the
     // rules table holds, which is the bargain Venture Routes already made.
@@ -2922,7 +2924,7 @@ describe('a route’s reach', () => {
     const posts = TRADE.rangeTurns + TRADE.postRangeTurns * 2;
     expect(routeRange(state, 0, home, partner, 'sea')).toBe(posts);
 
-    slot(state, 0, 'theHarbourChain');
+    slot(state, 0, 'commerceSaltTithes');
     // Exactly three more, not three more *and* a share of the posts' six — the
     // difference between the card's own sentence and a quiet extra.
     expect(routeRange(state, 0, home, partner, 'sea')).toBe(posts + 3);
@@ -2956,13 +2958,13 @@ describe('a route’s reach', () => {
     expect(routeStartable(state, 0, home.id, partner.id, 'sea')).toMatch(/turns away/);
     // The law alone is not enough: the post at the far end is half the
     // sentence.
-    slot(state, 0, 'theAdmiraltyOfTrade');
+    slot(state, 0, 'travellersLetters');
     expect(routeStartable(state, 0, home.id, partner.id, 'sea')).toMatch(/turns away/);
   });
 
   it('opens it once the destination holds a paying post of this empire’s', () => {
     const { state, home, partner } = farSeaWorld();
-    slot(state, 0, 'theAdmiraltyOfTrade');
+    slot(state, 0, 'travellersLetters');
     const ripe = state.turn - RULES.trade.postEstablishTurns;
     partner.posts = [{ by: 0, since: ripe }];
     bumpRevision(state);
@@ -2979,7 +2981,7 @@ describe('a route’s reach', () => {
 
   it('waives the distance and nothing else', () => {
     const { state, home, partner } = farSeaWorld();
-    slot(state, 0, 'theAdmiraltyOfTrade');
+    slot(state, 0, 'travellersLetters');
     const ripe = state.turn - RULES.trade.postEstablishTurns;
     home.posts = [{ by: 0, since: ripe }];
     partner.posts = [{ by: 0, since: ripe }];

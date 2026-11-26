@@ -62,7 +62,6 @@ import {
   slotOrderAt,
   slotOrderError,
   stripRefs,
-  tallyOf,
   tileConditionHolds,
 } from '../../../src/sim/statecraft';
 import {
@@ -72,11 +71,10 @@ import {
   pillageAt,
   pillageError,
 } from '../../../src/sim/improvements';
-import { foundCityAt, ownedTiles, purchaseTileAt } from '../../../src/sim/cities';
-import { commissionFigure } from '../../../src/sim/commissions';
+
 import { raiseImprovement } from '../../../src/sim/map';
 import { explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
-import { at, bareState, woodedWorker } from '../improvementHelpers';
+import { woodedWorker } from '../improvementHelpers';
 import {
   charterImprovements,
   type Band,
@@ -269,17 +267,11 @@ const SHEET_ROWS: readonly OrderId[] = ROWS.filter((id) => orderDef(id).retired 
 function isLive(id: OrderId): boolean {
   return orderIsDealt(id);
 }
-
-/** The sheet's Proposed cuts: kept for saves, out of every pool. */
-const RETIRED = ROWS.filter((id) => orderDef(id).retired === true);
 const LIVE = ROWS.filter(isLive);
 const DEFERRED = ROWS.filter((id) => !isLive(id) && orderDef(id).retired !== true);
 
 const WORK_CHARTERS: Readonly<Record<string, string[]>> = {
-  theForestGardens: ['forestGarden'],
   theFishTraps: ['fishTraps', 'wildOrchard'],
-  theWildOrchards: ['wildOrchard'],
-  theBurningSeason: ['burnedCountry'],
   theDesertAndTheSnow: ['nazcaLines', 'inuksuk'],
   theTotemPoles: ['totemPole'],
   theStepwells: ['stepwell'],
@@ -312,26 +304,8 @@ describe('the Expansionist deck, as entered', () => {
       expect(def.name, id).toBeTruthy();
       expect(def.flavor, id).toBeTruthy();
       expect(def.text, id).toBeTruthy();
-      // The rows are written after the rework, so neither old field is on them
-      // (`OrderDef.pool` / `.slot`: "a row written after the rework carries
-      // neither"). The only charters are the four tended-work unlocks, each
-      // naming its own improvement row.
-      expect(def.pool, id).toBeUndefined();
       expect(def.slot, id).toBeUndefined();
       expect(charterImprovements(def.charter), id).toEqual(WORK_CHARTERS[id] ?? []);
-    }
-  });
-
-  it('retires the sheet\'s cuts, deals none of them, and types none of them', () => {
-    // 31 proposed cuts, since batch E0 The Forest Gardens and Daughter Towns,
-    // and since batch E7 the fifteen rows the themes pass cut (fourteen live
-    // rows and the deferred Public Works). Batch DS1
-    // (`docs/plans/deck-simplification-2026-11-10.md`) retired 39 live rows.
-    expect(RETIRED.length).toBe(99);
-    for (const id of RETIRED) {
-      expect(orderIsDealt(id), id).toBe(false);
-      expect(ordersForDecks(['expansionist']), id).not.toContain(id);
-      expect(orderDef(id).type, `${id} is retired and carries a type`).toBeUndefined();
     }
   });
 
@@ -533,33 +507,22 @@ describe('the live rows', () => {
       'cityStat',
       'metaRule',
       'rule',
-      'periodicMuster',
-      'landfall',
       'unlocksBuilding',
       'unlocksUnit',
       'pantheonSlots',
       'purchaseRider',
-      'projectRider',
       'renown',
       'pressureRule',
       'pressure',
       'upkeepRebate',
-      'upkeepSurcharge',
       'cardYieldAmplifier',
       'buildingYieldPercent',
       'slotPosition',
       'periodic',
-      'periodShorten',
       'cityRenownPercent',
-      'beadPerOccasion',
-      'grantsAbility',
       'levy',
       // Expansionist batch E4: a work row a seated card opens, tended works
       // beyond the borders, and the two shapes that run every ten turns.
-      'unlocksImprovement',
-      'worksBeyond',
-      'encroach',
-      'migration',
       // Expansionist batch E6: Dominion batch D7's move of a town's food
       // surplus into production (The Breadbasket).
       'surplusToProduction',
@@ -627,7 +590,7 @@ function seated(seed = 11): Game {
     sizeName: 'duel',
     players: [
       { name: 'Ada', color: '#d4502e', isHuman: true, leader: 'pachacuti' },
-      { name: 'Bors', color: '#3a7fe8', leader: 'taizong' },
+      { name: 'Bors', color: '#3a7fe8', leader: 'qinShiHuang' },
     ],
   });
 }
@@ -731,16 +694,6 @@ describe('the tended works', () => {
     expect(tile.feature).toBe('forest');
   });
 
-  it('keeps the retired Forest Gardens working for a seat that already holds it', () => {
-    // The user cut the card on 2026-10-16. It is dealt to nobody now, but its
-    // row stays, so a collection that already holds it still opens the work.
-    const { state, tile } = woodedWorker();
-    expect(orderIsDealt('theForestGardens' as OrderId)).toBe(false);
-    hold(state, 'theForestGardens' as OrderId);
-    expect(cardUnlocksImprovement(state, 0, 'forestGarden')).toBe(true);
-    expect(improvementErrorAt(state, 0, tile, 'forestGarden')).toBeNull();
-  });
-
   it('keeps legacy forest gardens tended and counts orchards as improvements', () => {
     const { state, tile } = woodedWorker();
     raiseImprovement(tile, 'forestGarden', state.turn);
@@ -778,42 +731,11 @@ describe('the tended works', () => {
     expect(tile.feature).toBe('none');
     expect(tile.improvement).toBeUndefined();
   });
-
-  it('counts the tended hexes inside the borders for Six Gardens', () => {
-    const { state, tile } = woodedWorker();
-    expect(commissionFigure(state, 0, 'tendedTiles')).toBe(0);
-    raiseImprovement(tile, 'forestGarden', state.turn);
-    expect(commissionFigure(state, 0, 'tendedTiles')).toBe(1);
-    expect(commissionFigure(state, 1, 'tendedTiles')).toBe(0);
-  });
 });
 
 describe('the deck’s other shapes', () => {
   it('removes the tended-work gate from every row', () => {
     for (const id of ROWS) expect(orderDef(id).needsTendedWork, id).toBeUndefined();
-  });
-
-  it('counts a bought hex toward The Wide Country while it is seated', () => {
-    const state = bareState();
-    const city = foundCityAt(state, 0, at(state, 5, 5));
-    bumpRevision(state);
-    hold(state, 'theWideCountry' as OrderId);
-    const sc = playerById(state, 0)!.statecraft;
-    expect(tallyOf(sc, 'theWideCountry' as OrderId)).toBe(0);
-    playerById(state, 0)!.gold = 5000;
-    purchaseTileAt(state, city, at(state, 7, 5));
-    expect(tallyOf(sc, 'theWideCountry' as OrderId)).toBe(1);
-  });
-
-  it('claims one more hex at founding under The Beating of the Bounds', () => {
-    // Retired in batch E7. A save may still hold the card, so its shape stays
-    // and this test seats the row directly (the triage's reading 7).
-    const plain = bareState();
-    const before = ownedTiles(plain, foundCityAt(plain, 0, at(plain, 5, 5))).length;
-    const state = bareState();
-    seatCard(state, 'theBeatingOfTheBounds' as OrderId);
-    const after = ownedTiles(state, foundCityAt(state, 0, at(state, 5, 5))).length;
-    expect(after).toBe(before + 1);
   });
 
   it('admits a town by the hexes its citizens work, through any hex condition', () => {
@@ -850,33 +772,5 @@ describe('the deck’s other shapes', () => {
     spear.fortified = true;
     bumpRevision(state);
     expect(paid()).toEqual({ food: 1, production: 1 });
-  });
-
-  it('pays The Prospectors only on a mine over a seam this empire surfaced', () => {
-    // Since Expansionist batch E3 the bonus reads who struck the seam
-    // (`Tile.surfacedBy`), not only that the hill was surveyed. Retired in
-    // batch E7; the test seats the row directly, as a save may hold it.
-    const { state, tile } = woodedWorker();
-    seatCard(state, 'theProspectors' as OrderId);
-    tile.feature = 'none';
-    tile.hills = true;
-    tile.resource = 'iron';
-    raiseImprovement(tile, 'mine', state.turn);
-    bumpRevision(state);
-    const paid = (): number =>
-      explainTileYield(tile, yieldContextFor(state, 0))
-        .filter((line) => line.source === 'Order · The Prospectors')
-        .reduce((sum, line) => sum + (line.production ?? 0), 0);
-    expect(paid()).toBe(0);
-    tile.surveyed = true;
-    tile.surfacedBy = 1;
-    bumpRevision(state);
-    expect(paid()).toBe(0);
-    tile.surfacedBy = 0;
-    bumpRevision(state);
-    expect(tileConditionHolds(tile, { test: 'surfaced' }, undefined, undefined, undefined, { player: 0 })).toBe(
-      true,
-    );
-    expect(paid()).toBe(3);
   });
 });

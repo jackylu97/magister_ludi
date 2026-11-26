@@ -45,7 +45,6 @@ import { explainGrowthPercent, foundCityAt, refreshCityDerived } from '../../../
 import { explainCity } from '../../../src/sim/yields/town';
 import {
   cityRite,
-  explainRerollCost,
   performRiteAt,
   riteError,
   templeShare,
@@ -61,7 +60,6 @@ import {
   describeCard,
   drawOrderOffer,
   eligibleFor,
-  explainCardEmpireYields,
   isHolyCityOf,
   settleDraft,
   stripRefs,
@@ -155,8 +153,8 @@ function akhenaten(seed = 7): Game {
     seed,
     sizeName: 'duel',
     players: [
-      { name: 'Akhet', color: '#d4502e', isHuman: true, leader: 'akhenaten' },
-      { name: 'Bors', color: '#3a7fe8', leader: 'mithridates' },
+      { name: 'Akhet', color: '#d4502e', isHuman: true, leader: 'justinian' },
+      { name: 'Bors', color: '#3a7fe8', leader: 'alexanderTheGreat' },
     ],
   });
 }
@@ -215,7 +213,7 @@ function linesOf(state: GameState, city: City, card: string) {
 // --- the shelf ---------------------------------------------------------------
 
 describe('the Devotion deck folds', () => {
-  it('carries 126 rows including 77 live Orders and 49 retired Orders', () => {
+  it('carries 77 current Orders', () => {
     // Batch DV1: 77 rows before, less the six that moved to common.json. Four
     // rows retired, three live and one deferred. Batch DV2 added seven live
     // rows, batch DV3 four more, batch DV4 three more, batch DV5 three more,
@@ -225,10 +223,10 @@ describe('the Devotion deck folds', () => {
     // (`docs/plans/deck-simplification-2026-11-10.md`) retired six live rows.
     // Batch DS5 added The Household Gods and The First Offering. Batch R1
     // added The Pilgrim Staff.
-    expect(DEVOTION).toHaveLength(126);
+    expect(DEVOTION).toHaveLength(77);
     expect(LIVE).toHaveLength(77);
     expect(DEFERRED).toHaveLength(0);
-    expect(RETIRED).toHaveLength(49);
+    expect(RETIRED).toHaveLength(0);
   });
 
   it('spreads its 77 standing Orders across five tiers', () => {
@@ -282,31 +280,6 @@ describe('the Devotion deck folds', () => {
     for (const id of LIVE) expect(mine, id).toContain(id);
     const theirs = ordersForDecks(['dominion', 'expansionist', 'commerce', 'scientific', 'magisterial']);
     for (const id of DEVOTION) expect(theirs, id).not.toContain(id);
-  });
-
-  it('retires the sheet’s cuts and deals them to nobody', () => {
-    // 25 cut on 2026-10-06 and 2026-10-12, the four of batch DV1, the
-    // three of batch R2c (the user, 2026-10-28: "remove"), and the six of
-    // batch DS1.
-    expect(RETIRED).toHaveLength(49);
-    for (const id of [
-      'pastoralShrines',
-      'theConsolation',
-      'theAlmsRoads',
-      'consecratedGround',
-      'theOldGodsRemain',
-      'theSacredPrecincts',
-      'theMonasticBuilders',
-      'theLivesOfTheSaints',
-      'theHolySummons',
-      'theGreatConsecration',
-      'theLastCrusade',
-      'thePeaceOfGod',
-      'theWorkOfGod',
-    ]) {
-      expect(RETIRED, id).toContain(id);
-    }
-    for (const id of RETIRED) expect(orderIsDealt(id), id).toBe(false);
   });
 });
 
@@ -514,19 +487,6 @@ describe('the card-taught rites', () => {
 });
 
 describe('faith purchases', () => {
-  it('The Lay Brothers opens ordinary buildings to faith in Temple towns only', () => {
-    const g = akhenaten();
-    const { seat: player, city } = town(g);
-    player.faithPool = 5000;
-    city.queue = [];
-    const granary = { kind: 'building', id: 'granary' };
-    // The tree's gate on the granary is not this card's business.
-    player.techsResearched.push(...(['earthenware', 'agriculture'] as never[]));
-    seat(g.state, ['theLayBrothers' as OrderId]);
-    expect(purchaseError(g.state, 0, city.id, granary, 'faith')).toMatch(/gold, not faith/);
-    raise(g.state, city, ['shrine', 'temple']);
-    expect(purchaseError(g.state, 0, city.id, granary, 'faith')).toBeNull();
-  });
 
   it('Consecrated Labor sells workers for faith in Shrine towns', () => {
     const g = akhenaten();
@@ -594,23 +554,6 @@ describe('the religion readings', () => {
     expect(templeShare(g.state, city, rival, 100)).toBe(20);
   });
 
-  it('The Peace of God, kept for saves, still turns back a rival religion in the town raising the Opus', () => {
-    // The rival pressure rule outlived The Holy Inquisition's half of it: the
-    // retired The Peace of God still says it, so a save that holds the card
-    // plays it. A retired card still pays from its chair.
-    const g = akhenaten();
-    const { city } = town(g);
-    const mine = holyCity(g.state, city);
-    g.state.religions.push({ ...g.state.religions[mine]!, id: mine + 1, founderId: 1, holySite: undefined } as never);
-    const rival = g.state.religions[mine + 1]!;
-    seat(g.state, ['thePeaceOfGod' as OrderId]);
-    expect(templeShare(g.state, city, rival, 100)).toBe(100);
-    city.queue = [{ kind: 'building', id: 'theMagnumOpus' as BuildingId }];
-    bumpRevision(g.state);
-    expect(templeShare(g.state, city, rival, 100)).toBe(0);
-    expect(templeShare(g.state, city, g.state.religions[mine]!, 100)).toBe(100);
-  });
-
   it('The Last Offering eases the faith rate on the Magnum Opus in the holy city', () => {
     const g = akhenaten();
     const { seat: player, city } = town(g);
@@ -624,16 +567,6 @@ describe('the religion readings', () => {
     const after = explainContribution(g.state, 0, city.id, 'faith')!;
     expect(after.rate).toBeLessThan(before!.rate);
     expect(after.hammers).toBeGreaterThan(before!.hammers);
-  });
-
-  it('The Penitents’ Roll takes a share off the faith price of a reroll', () => {
-    // Shared with Magisterial since batch DV1, under its old id.
-    const g = akhenaten();
-    town(g);
-    const plain = explainRerollCost(g.state, 0, 'order', 'faith').total;
-    seat(g.state, ['thePenitentsRoll' as OrderId]);
-    const eased = explainRerollCost(g.state, 0, 'order', 'faith').total;
-    expect(eased).toBe(Math.floor((plain * 70) / 100));
   });
 
   it('reads the two new commission figures as nought before any religion', () => {
@@ -693,19 +626,6 @@ describe('batch DS5: the simpler Devotion cards', () => {
     ).toBe(false);
   });
 
-  it('The Tithe of Nations pays 1 faith for every two following citizens, with no Opus in the queue', () => {
-    const g = akhenaten();
-    const { city } = town(g);
-    city.population = 5;
-    holyCity(g.state, city);
-    city.queue = [];
-    seat(g.state, ['theTitheOfNations' as OrderId]);
-    const faith = explainCardEmpireYields(g.state, 0)
-      .filter((line) => line.card === 'theTitheOfNations')
-      .reduce((sum, line) => sum + line.faith, 0);
-    expect(faith).toBe(2);
-  });
-
   it('keeps one effect on each card the spec simplified', () => {
     const kinds = (id: string): string[] => orderDef(id as OrderId).effects.map((effect) => effect.kind);
     // The Shrine and the Cathedral are no longer built faster.
@@ -716,7 +636,6 @@ describe('batch DS5: the simpler Devotion cards', () => {
     expect(kinds('missionHouses')).toEqual(['pressureRule', 'pressureRule']);
     expect(kinds('theSettledFaith')).toEqual(['percentYields', 'percentYields']);
     expect(kinds('theSpiritualHost')).toEqual(['combatLine']);
-    expect(kinds('devotionTheSaintsFields')).toEqual(['pays']);
     expect(orderDef('theHolyInquisition' as OrderId).effects).toEqual([
       { kind: 'pressureRule', rule: 'rivalPressurePercent', delta: -80 },
     ]);
@@ -734,9 +653,6 @@ describe('batch DS5: the simpler Devotion cards', () => {
         amount: 4,
         count: 'buildingsBoughtWithFaith',
       },
-    ]);
-    expect(orderDef('theTitheOfNations' as OrderId).effects).toEqual([
-      { kind: 'pays', where: 'empire', basis: 'count', to: 'faith', amount: 1, count: 'followingPop', per: 2 },
     ]);
   });
 

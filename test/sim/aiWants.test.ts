@@ -1,3 +1,5 @@
+import { useFixtures } from './aiWantsFixtures';
+useFixtures();
 /**
  * **The want book, the shadow prices, and the spend arms that read them** —
  * batch 1 of `docs/bot-priorities.md`.
@@ -80,7 +82,7 @@ import {
   realPlayers,
   bumpRevision,
 } from '../../src/sim/state';
-import { BEAD_FEAT_IDS, BEAD_RULES, beadFeatDef } from '../../src/sim/beadData';
+import { BEAD_GRANT_IDS, BEAD_RULES, beadGrantDef } from '../../src/sim/beadData';
 import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
 import { GREAT_PERSON_IDS, greatPersonDef } from '../../src/sim/greatPeopleData';
 import { UNIT_UNLOCK_TECH, techDef } from '../../src/sim/techData';
@@ -848,9 +850,9 @@ describe('the chain in the book', () => {
 describe('the bead race', () => {
   /** One earned bead, of a row whose boon pays no lasting step. See the docblock. */
   function rod(count: number): EarnedBead[] {
-    const id = BEAD_FEAT_IDS[0]!;
-    const family = beadFeatDef(id).family;
-    return Array.from({ length: count }, () => ({ id, kind: 'feat' as const, family, turn: 1 }));
+    const id = BEAD_GRANT_IDS[0]!;
+    const family = beadGrantDef(id).family;
+    return Array.from({ length: count }, () => ({ id, kind: 'grant' as const, family, turn: 1 }));
   }
 
   /**
@@ -2141,7 +2143,7 @@ describe('the marginal draft reading', () => {
       bumpRevision(state);
     }
     // Every hill of the bench is farmed (the user's nerf of 2026-09-15,
-    // `docs/flags.md` (iiiii): Terraced Hillsides pays a farm on a hill), the
+    // `docs/flags.md` (iiiii): Rule input 1 pays a farm on a hill), the
     // town hexes excepted — a town stands on no field.
     for (const tile of state.map.tiles) {
       if (!tile.hills || tile.improvement !== undefined) continue;
@@ -2171,9 +2173,9 @@ describe('the marginal draft reading', () => {
   it('is exactly the difference the simulation’s own books read', () => {
     // A deck that pays food off the hills every town of this bench stands on,
     // and the food amplifier offered into an empty wildcard chair.
-    const { state, player } = deckBench(['terracedHillsides'] as OrderId[]);
+    const { state, player } = deckBench(['commerceOpenMarket'] as OrderId[]);
     const ctx = valueContext(state, player);
-    const margin = explainCardStamp(ctx, 'theHarvestHome' as never)!;
+    const margin = explainCardStamp(ctx, 'commerceSaltTithes' as never)!;
     expect(margin).not.toBeNull();
 
     // Now play the card for real — the same chair the reading chose, which is the
@@ -2182,10 +2184,10 @@ describe('the marginal draft reading', () => {
     const before = reading(state, player.id);
     const layout = slotTypesOf(sc);
     const chair = layout.findIndex(
-      (type, index) => sc.slots[index] === null && orderFitsSlot('theHarvestHome' as never, type),
+      (type, index) => sc.slots[index] === null && orderFitsSlot('commerceSaltTithes' as never, type),
     );
       bumpRevision(state);
-    sc.slots[chair] = { card: 'theHarvestHome' as never, sealedUntil: 0 };
+    sc.slots[chair] = { card: 'commerceSaltTithes' as never, sealedUntil: 0 };
     bumpRevision(state);
     const after = reading(state, player.id);
 
@@ -2217,9 +2219,9 @@ describe('the marginal draft reading', () => {
   });
 
   it('takes the food amplifier beside two flats when the deck pays food, and not when it is empty', () => {
-    const deck = ['terracedHillsides', 'theUnbrokenLand', 'theFoundingOath'] as OrderId[];
-    const flats = ['waysideShrines', 'firstRites'] as OrderId[];
-    const engine = 'theHarvestHome' as OrderId;
+    const deck = ['commerceOpenMarket', 'travellersLetters', 'thePathfindersCompany'] as OrderId[];
+    const flats = ['theMineralTrade', 'landSpeculation'] as OrderId[];
+    const engine = 'commerceSaltTithes' as OrderId;
 
     // The full deck: three food-paying Orders in their chairs, and the ground and
     // the shelves that make each of them pay.
@@ -2257,7 +2259,7 @@ describe('the marginal draft reading', () => {
     const shelves = ['library', 'granary', 'monument'] as const;
     const bare = deckBench([]);
     const without = valueContext(bare.state, bare.player);
-    expect(explainCardStamp(without, 'theScriveners' as never)!.total).toBe(0);
+    expect(explainCardStamp(without, 'privatePatronage' as never)!.total).toBe(0);
 
     const stocked = deckBench([]);
     for (const city of stocked.state.cities) {
@@ -2266,7 +2268,7 @@ describe('the marginal draft reading', () => {
       refreshCityDerived(stocked.state, city);
     }
     const with_ = valueContext(stocked.state, stocked.player);
-    const margin = explainCardStamp(with_, 'theScriveners' as never)!;
+    const margin = explainCardStamp(with_, 'privatePatronage' as never)!;
     // Half of what the science shelves pay, through the town's own staged fold —
     // and it is a *reading*, so it folds out of its own printed terms exactly.
     expect(margin.total).toBeGreaterThan(0);
@@ -2336,12 +2338,12 @@ describe('the marginal draft reading', () => {
     expect(hasFoldReadEngine(orderDef('thePrinceBishops').effects)).toBe(true);
     // Hanlin now reads the scholar share of the empire's recurring renown.
     expect(hasFoldReadEngine(orderDef('magisterialTheHanlinAcademy').effects)).toBe(true);
-    expect(engines).toBe(31);
-    // Batch F named The Exchequer the deck's clearest trade payoff and the one
+    expect(engines).toBe(17);
+    // Batch F named Rule input 8 the deck's clearest trade payoff and the one
     // the bot most under-priced — `effectAmplifier` fell to `score.unknownEffect`,
     // six points for doubling every caravan in the realm. It is read by the books
     // now, and this is where that is written down.
-    expect(hasFoldReadEngine(orderDef('theExchequer' as OrderId).effects)).toBe(true);
+    expect(hasFoldReadEngine(orderDef('civicReceipts' as OrderId).effects)).toBe(true);
     // And the one target the books genuinely cannot carry keeps the stand-in: a
     // rite's duration is a stamp, not a rate.
     expect(hasFoldReadEngine([{ kind: 'effectAmplifier', target: 'riteDuration', percent: 50 }]))
@@ -2374,9 +2376,9 @@ describe('the marginal draft reading', () => {
     // `reslotDecision` weighs the sitting card against the challenger in one
     // table, so a card that answered "nothing, I am already played" would be
     // swapped out of its chair for anything at all.
-    const { state, player } = deckBench(['terracedHillsides', 'theHarvestHome'] as OrderId[]);
+    const { state, player } = deckBench(['commerceOpenMarket', 'commerceSaltTithes'] as OrderId[]);
     const ctx = valueContext(state, player);
-    const seated = explainCardStamp(ctx, 'theHarvestHome' as never)!;
+    const seated = explainCardStamp(ctx, 'commerceSaltTithes' as never)!;
     expect(seated.total).toBeGreaterThan(0);
   });
 

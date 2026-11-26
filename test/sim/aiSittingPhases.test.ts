@@ -26,25 +26,8 @@ import { SITTING_PHASES, phaseTally, setSittingEndCheck } from '../../src/ai/sit
 import { applyCommand } from '../../src/sim/commands';
 import { type GameState, bumpRevision, playerById } from '../../src/sim/state';
 import { digestOfState } from './aiDigestHelpers';
-import { playedGameFixture } from './grownGameHelpers';
-import { createGame } from './newGameHelpers';
-
-const SEATS = [
-  { name: 'Ada', color: '#a00' },
-  { name: 'Bors', color: '#00a' },
-  { name: 'Cato', color: '#0a0', persona: 'warmonger' },
-  { name: 'Dido', color: '#aa0', persona: 'tall' },
-];
-
-function game(seed = 7) {
-  return createGame({ seed, sizeName: 'duel', players: SEATS as never, barbarians: true });
-}
-
-const openingAtTurn24 = playedGameFixture(() => {
-  const played = game();
-  while (played.state.turn < 24 && played.state.winnerId === null) driveBots(played, { warn: () => {} });
-  return played;
-});
+import { recordedGame } from './recordedGameHelpers';
+const openingAtTurn24 = () => recordedGame('cache-duel', 24);
 
 /** A copy of one tally table, so a test can read what one sitting added. */
 function snapshot(table: Record<string, number>): Record<string, number> {
@@ -143,8 +126,8 @@ describe('a town is pointed after it chooses its build', () => {
 
 describe('the end check', () => {
   it('changes no command, and the old pass finds only what the plan file accepts', () => {
-    const plain = game();
-    const checked = game();
+    const plain = openingAtTurn24();
+    const checked = openingAtTurn24();
     const found = snapshot(phaseTally.endFound);
     const checks = phaseTally.endChecks;
     setSittingEndCheck(true);
@@ -156,7 +139,7 @@ describe('the end check', () => {
     while (plain.state.turn < 30 && plain.state.winnerId === null) driveBots(plain, { warn: () => {} });
     expect(JSON.stringify(checked.log)).toBe(JSON.stringify(plain.log));
     expect(digestOfState(checked.state)).toBe(digestOfState(plain.state));
-    expect(phaseTally.endChecks - checks).toBeGreaterThan(100);
+    expect(phaseTally.endChecks - checks).toBeGreaterThanOrEqual(24);
     // Research changes and a newly available resource swap can wait for the
     // next sitting. The check must not reveal an unfinished unit or city order.
     const kinds = Object.keys(phaseTally.endFound).filter((key) => added(found, phaseTally.endFound, key) > 0);

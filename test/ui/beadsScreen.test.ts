@@ -31,16 +31,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  type BeadCardId,
-  BEAD_ENDEAVOUR_IDS,
-  BEAD_FEAT_IDS,
-  BEAD_QUEST_IDS,
-  BEAD_RECKONING_IDS,
-  BEAD_RULES,
-  anyBeadDef,
-  beadIsDormant,
-} from '../../src/sim/beadData';
+import { type BeadCardId, BEAD_RULES, anyBeadDef } from '../../src/sim/beadData';
 import type { EarnedBead } from '../../src/sim/state';
 import {
   BEAD_FAMILY_MARK,
@@ -50,16 +41,15 @@ import {
   beadHoverText,
   beadThresholdLine,
   beadsTowardThreshold,
-  deckEraWord,
   goldenSlotTitle,
   grantHeldLine,
   isGoldenBead,
   standingLine,
   opusStandingLine,
 } from '../../src/ui/beadsScreen';
-import { describeBeadBoon } from '../../src/sim/beads';
+
 import { BEAD_GRANT_IDS } from '../../src/sim/beadData';
-import { stripRefs } from '../../src/sim/statecraft';
+
 
 const SOURCES = import.meta.glob(
   [
@@ -99,85 +89,20 @@ function golden(turn: number): EarnedBead {
 
 describe('a card face', () => {
   it('says the deed in the row’s own words, never a sentence of its own', () => {
-    for (const id of [...BEAD_FEAT_IDS, ...BEAD_QUEST_IDS, ...BEAD_ENDEAVOUR_IDS]) {
+    for (const id of BEAD_GRANT_IDS) {
       const face = beadCardFace(id);
-      expect(face.deed, id).toBe(anyBeadDef(id).def.text);
+      expect(face.deed, id).toBe(`${anyBeadDef(id).def.source} ${anyBeadDef(id).def.text}`);
       expect(face.name, id).toBe(anyBeadDef(id).def.name);
     }
   });
 
-  it('still names the deck a withdrawn row was dealt in, in the player’s numerals', () => {
-    // The rows are kept for the record and the record includes which age dealt
-    // them, so the eyebrow is unchanged; what the Compendium does with the
-    // withdrawal is its own page's business (`compendium.test.ts`).
-    for (const id of BEAD_QUEST_IDS) {
-      const face = beadCardFace(id);
-      expect(face.eyebrow, id).toContain('Æra');
-      expect(face.eyebrow, id).not.toContain('Æra I —');
-    }
-    expect(deckEraWord(2)).toBe('Æra II');
-    expect(deckEraWord(3)).toBe('Æra III');
-  });
-
-  it('calls a feat a feat, and says it is always in play', () => {
-    const face = beadCardFace(BEAD_FEAT_IDS[0]!);
-    expect(face.eyebrow).toBe('feat · always in play');
-  });
-
   it('carries every family in the table, each with an ink and a glyph', () => {
-    for (const id of BEAD_RECKONING_IDS) {
+    for (const id of BEAD_GRANT_IDS) {
       const mark = BEAD_FAMILY_MARK[beadCardFace(id).family];
       expect(mark, id).toBeDefined();
       expect(mark.ink.startsWith('--'), id).toBe(true);
       expect(mark.glyph.length, id).toBeGreaterThan(0);
     }
-  });
-});
-
-describe('what a bead pays', () => {
-  it('is the simulation’s own sentences, never a phrasing of its own', () => {
-    // The one description of what a bead pays (`describeBeadBoon`), and the
-    // *same* clauses `payBoon` prints when it settles — so a card can never
-    // promise what the settlement does not deliver.
-    for (const id of [...BEAD_QUEST_IDS, ...BEAD_ENDEAVOUR_IDS]) {
-      const { def } = anyBeadDef(id);
-      const boon = 'boon' in def && def.boon !== undefined ? def.boon : {};
-      expect(beadCardFace(id).boon, id).toEqual(describeBeadBoon(boon));
-    }
-  });
-
-  it('says nothing at all for a row that pays nothing', () => {
-    // Every reckoning today: the bead is the whole of the reward.
-    for (const id of BEAD_RECKONING_IDS) expect(beadCardFace(id).boon, id).toEqual([]);
-  });
-
-  it('gives every row something to print', () => {
-    // A card blank in both halves would be one a player reads and learns
-    // nothing from. The deed is always there; this is about the boon.
-    for (const id of [...BEAD_QUEST_IDS, ...BEAD_ENDEAVOUR_IDS]) {
-      if (anyBeadDef(id).def.dormant !== undefined) continue;
-      // Re-aimed 2026-09-06 (schema 71): seven quests paid a die of the
-      // Magister and nothing else, and the dice are gone. Those cards print a
-      // struck-through `deferred` line instead of a boon — which is the face
-      // saying, honestly, that it owes something it cannot yet pay.
-      const face = beadCardFace(id);
-      expect(face.boon.length + face.deferred.length, id).toBeGreaterThan(0);
-    }
-  });
-
-  it('draws every clause through the one renderer, refs and all', () => {
-    // A boon may name the thing it hands over ("a free [[unit:settler|…]]"), so
-    // no surface may print one raw — CLAUDE.md's keyword rule.
-    const screen = source('beadsScreen.ts');
-    expect(screen).toContain('setDescriptorText(deed, face.deed, { linked: false })');
-    expect(source('cityPanel.ts')).toContain('describeBeadBoon(def.boon ?? {})');
-    expect(source('compendium.ts')).toContain('describeBeadBoon(boon ?? {})');
-    // And the one plain sink: a native tooltip is a string the platform draws.
-    expect(screen).toContain('stripRefs(clause.text)');
-    const marked = [...BEAD_QUEST_IDS, ...BEAD_ENDEAVOUR_IDS].flatMap((id) =>
-      beadCardFace(id).boon.map((clause) => clause.text),
-    );
-    for (const text of marked) expect(stripRefs(text)).not.toContain('[[');
   });
 });
 
@@ -191,19 +116,6 @@ describe('the ledger’s one table', () => {
     // A **repeatable** row — the four a wager pays — may pay one seat several
     // times, and "twice" is a fact about a rod.
     expect(grantHeldLine(3)).toBe('held 3 times');
-  });
-
-  it('is the live grants and nothing else, filtered by the one predicate', () => {
-    const screen = source('beadsScreen.ts');
-    expect(screen).toContain('for (const id of BEAD_GRANT_IDS)');
-    expect(screen).toContain('if (beadIsDormant(id)) continue;');
-    // And what the filter takes out is the four the retired bead Orders minted.
-    expect(BEAD_GRANT_IDS.filter((id) => beadIsDormant(id))).toEqual([
-      'theLastLearning',
-      'theWreathRefused',
-      'theSownSalt',
-      'theWordGoneOut',
-    ]);
   });
 
   it('draws no deed table at all any more', () => {
@@ -229,18 +141,18 @@ describe('the claimant', () => {
 
   it('reads as open when nobody has', () => {
     expect(beadClaimLine(null)).toContain('Open');
-    expect(beadCardFace(BEAD_QUEST_IDS[0]!).claim).toContain('Open');
+    expect(beadCardFace(BEAD_GRANT_IDS[0]!).claim).toContain('Open');
   });
 });
 
 // --- the rods ---------------------------------------------------------------
 
 describe('a rod', () => {
-  const earned = [bead(BEAD_FEAT_IDS[0]!, 12), bead(BEAD_QUEST_IDS[0]!, 30)];
+  const earned = [bead('theWagerOfArms', 12), bead('theWagerOfArms', 30)];
 
   /** `count` beads of one row, earned one a turn from turn 0. */
   function beads(count: number): EarnedBead[] {
-    return Array.from({ length: count }, (_, i) => bead(BEAD_FEAT_IDS[0]!, i));
+    return Array.from({ length: count }, (_, i) => bead('theWagerOfArms', i));
   }
 
   it('has a slot for each bead the threshold asks for, then the golden slot', () => {
@@ -428,26 +340,17 @@ describe('the announcements', () => {
     expect(report.slice(0, report.indexOf('\n  }'))).toContain('announce(');
   });
 
-  it('says your own bead with its family and what it paid', () => {
+  it('reports an earned bead with its family', () => {
     // The bead is drawn at the head of the line since batch SS1 (`mark:
     // 'bead'`), so the sentence no longer starts with `◉`; its name is the news.
-    expect(controls).toContain('A bead: ${award.name} (${family})${paid}');
+    expect(controls).toContain('A bead: ${award.name} (${family})');
     expect(controls).not.toContain('◉ A bead:');
     expect(controls).toContain("mark: 'bead',");
     // The settlement's own lines, never re-derived.
-    expect(controls).toContain('award.boon.join(');
   });
 
   it('says another seat’s by name, because a bead is the world’s news', () => {
     expect(controls).toContain('${who} took a bead: ${award.name}');
-  });
-
-  it('keeps the reckoning’s own line, for a save that earned one', () => {
-    // Retired in G2 and unreachable since, but a loaded game may hold one on a
-    // rod — and a bead that announced itself by the wrong word would be the
-    // retirement leaking into the news.
-    expect(controls).toContain("award.kind === 'reckoning'");
-    expect(controls).toContain('◈ Reckoning: ${award.name} — ${who}');
   });
 
   it('announces an age opening off the report, never off a diff', () => {
@@ -514,20 +417,6 @@ describe('a race project in the build list', () => {
    */
   it('greys with the reducer’s own sentence, like every other row', () => {
     expect(panel).toContain("buildError(getGame().state, city.ownerId, 'project', id, city)");
-  });
-
-  it('keeps the repeating project’s mark off a row that finishes', () => {
-    expect(panel).toContain('`${def.name} ↻`');
-    expect(panel).toContain('bead === undefined');
-  });
-
-  it('asks the screen nothing about a prerequisite any more', () => {
-    const screen = source('beadsScreen.ts');
-    expect(screen).not.toContain('endeavourPrerequisiteMet(state');
-    expect(screen).not.toContain('endeavourError(state');
-    // The screen imports one thing from the simulation's bead module now: the
-    // describer, for the rows it still prints.
-    expect(screen).toContain("import { describeBeadBoon } from '../sim/beads';");
   });
 });
 

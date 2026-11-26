@@ -47,11 +47,12 @@ function borrowed(belief: string): string | null {
   return beliefPictureUrl(belief);
 }
 
-/** The nine live rites, in the order the rail shows them. */
+/** The boundary rite keeps its existing painting after the source belief was removed. */
+// The other rites still borrow paintings from active beliefs.
 export const RITE_EMBLEMS: readonly RiteEmblem[] = [
   { rite: 'riteOfTheHarvest', picture: borrowed('goddessOfTheHarvest'), standIn: true, ink: '#306f29', seal: () => yieldMarkDataUri('food') },
   { rite: 'omenReading', picture: borrowed('courtAugurs'), standIn: true, ink: '#2757b8', seal: () => pantheonMarkDataUri('sky') },
-  { rite: 'consecrationOfTheBounds', picture: borrowed('theStandingStones'), standIn: true, ink: '#7b3fa8', seal: () => pantheonMarkDataUri('stone') },
+  { rite: 'consecrationOfTheBounds', picture: '/art/splash/rites/consecrationOfTheBounds.jpg', standIn: false, ink: '#7b3fa8', seal: () => pantheonMarkDataUri('stone') },
   { rite: 'blessingOfArms', picture: borrowed('holyOrder'), standIn: true, ink: '#9b1b3a', seal: () => cityMarkDataUri('siege') },
   { rite: 'riteOfPlenty', picture: borrowed('feastDays'), standIn: true, ink: '#a8780f', seal: () => yieldMarkDataUri('gold') },
   { rite: 'vigilOfArms', picture: borrowed('cultOfHeroes'), standIn: true, ink: '#bd4729', seal: () => pantheonMarkDataUri('war') },

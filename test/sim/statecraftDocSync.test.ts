@@ -161,7 +161,6 @@ describe('the orders and doctrines doc mirrors the data', () => {
         case 'cardTypeAmplifier':
         case 'cardYieldAmplifier':
         case 'slotPosition':
-        case 'periodShorten':
           engine = true;
           break;
         case 'buildingYieldPercent':

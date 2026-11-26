@@ -848,12 +848,10 @@ interface ReturnLegLine extends RouteYieldLine {
  * Each line names the card first: "Order · The Return Leg · Caravan to
  * Lagash · 3 buildings".
  *
- * **The copy is not a route line**, and three things follow:
+ * The copy is not a route line:
  *
  *   · it is not in `cityRouteYields`, so a card that reads or multiplies a
  *     route never sees it, and it never travels again;
- *   · the age's count of what caravans carried (`Player.routeYieldsThisAge`)
- *     leaves it out;
  *   · it is staged with the town's other flats at step 12, as the routes
  *     arriving are.
  *

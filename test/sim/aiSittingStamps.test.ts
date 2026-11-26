@@ -17,28 +17,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../src/ai/bot';
-import { driveBots } from '../../src/ai/driver';
 import { cardStampChair, explainCardStamp, extraChairsWorth } from '../../src/ai/value';
 import { type GameState, type Player, bumpRevision, playerById } from '../../src/sim/state';
 import { isOrderId } from '../../src/sim/statecraftData';
 import { cardsToPrice } from './aiCardStampHelpers';
-import { playedGameFixture } from './grownGameHelpers';
-import { createGame } from './newGameHelpers';
+import { recordedGame } from './recordedGameHelpers';
 import { found, game as councilGame } from './statecraftHelpers';
 
-const played = playedGameFixture(() => {
-  const game = createGame({
-    seed: 20260831,
-    sizeName: 'duel',
-    players: ['A', 'B', 'C', 'D'].map((name, index) => ({
-      name,
-      color: ['#d4502e', '#1f8a85', '#6a4c93', '#c9a227'][index]!,
-    })),
-    barbarians: true,
-  });
-  while (game.state.turn <= 30) driveBots(game, { warn: () => {} });
-  return game;
-});
+const played = () => recordedGame('cache-duel', 32);
 
 /** A sitting's context for a seat, and one built with no sitting. */
 function contexts(state: GameState, player: Player) {

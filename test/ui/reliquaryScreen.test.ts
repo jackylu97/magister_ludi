@@ -599,7 +599,7 @@ describe('the renown figure is the door', () => {
 describe('the calls at the foot', () => {
   function commonwealth(): GameState {
     const state = withLegacies();
-    state.players[0]!.statecraft.government = 'theCommonwealth';
+    state.players[0]!.statecraft.slots.push({ card: 'merchantPrinces', sealedUntil: state.turn });
     state.players[0]!.techsResearched.push('epicPoetry');
     bumpRevision(state);
     state.players[0]!.gold = 10_000;
@@ -644,17 +644,6 @@ describe('the calls at the foot', () => {
     expect(call.priceBreakdown).toContain('renown ×');
     // And the note is the interface's plain words, with no figure in them.
     expect(call.note).not.toMatch(/\d/);
-  });
-
-  it('offers The Academy’s scholars on the same rail, out of the faith bank', () => {
-    const state = withLegacies();
-    state.players[0]!.statecraft.doctrines.push('theAcademyOfDeeds' as never);
-    bumpRevision(state);
-    state.players[0]!.faithPool = 10_000;
-    const calls = reliquaryCalls(state, 0);
-    expect(calls.map((call) => call.purchase)).toEqual(['scholarDraft']);
-    expect(calls[0]!.figure).toContain(YIELD_GLYPH.faith);
-    expect(calls[0]!.disabled).toBe(false);
   });
 
   it('greys a call the bank cannot cover, carrying the reducer’s own sentence', () => {

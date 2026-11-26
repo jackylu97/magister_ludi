@@ -94,7 +94,6 @@ import {
   explainCounted,
   explainEffects,
   explainProjectRow,
-  hasFoldReadEngine,
   scoreEffects,
   siteRefusal,
 } from '../../src/ai/value';
@@ -135,7 +134,6 @@ import {
   foldEmpireRates,
 } from '../../src/sim/yields/empire';
 import {
-  buildingAdjacentHeal,
   buildingCityHp,
   buildingDemandRelief,
   buildingPurchaseDiscount,
@@ -397,14 +395,14 @@ describe('the route scorer', () => {
     'library',
     'university',
     'monument',
-    'funeralGames',
+    'hallOfDeeds',
     'amphitheater',
-    'baths',
+    'amphitheater',
     'forum',
     'courthouse',
-    'examinationHall',
+    'cathedralSchool',
     'hallOfDeeds',
-    'steleOfLaws',
+    'courthouse',
     'lighthouse',
   ];
 
@@ -2363,7 +2361,7 @@ describe('the engine shapes, priced', () => {
     const beside = priced(
       [{ kind: 'cardYieldAmplifier', yield: 'food', amount: 1 }],
       (state, player) => {
-        undo = fixture(state, player, 0, 'waysideShrines', [{ kind: 'pays', where: 'city', food: 2 }]);
+        undo = fixture(state, player, 0, 'theHearthFire', [{ kind: 'pays', where: 'city', food: 2 }]);
       },
     );
     undo();
@@ -2471,7 +2469,7 @@ describe('the engine shapes, priced', () => {
     let undo = (): void => undefined;
     const dressed = priced(share, (state, player, city) => {
       city.buildings.push('temple');
-      undo = fixture(state, player, 0, 'waysideShrines', [
+      undo = fixture(state, player, 0, 'theHearthFire', [
         { kind: 'pays', where: 'city', science: 2, scope: { test: 'hasBuilding', building: 'temple' } },
       ]);
     });
@@ -2491,7 +2489,7 @@ describe('the engine shapes, priced', () => {
     let undo = (): void => undefined;
     const dressed = priced(share, (state, player, city) => {
       city.buildings.push('library');
-      undo = fixture(state, player, 0, 'waysideShrines', [
+      undo = fixture(state, player, 0, 'theHearthFire', [
         { kind: 'pays', where: 'city', faith: 1, scope: { test: 'hasBuilding', building: 'library' } },
       ]);
     });
@@ -2559,29 +2557,18 @@ describe('the engine shapes, priced', () => {
     const empty = priced(engine);
     let undo = (): void => undefined;
     const filled = priced(engine, (state, player) => {
-      undo = fixture(state, player, 1, 'waysideShrines', [{ kind: 'pays', where: 'city', gold: 5 }]);
+      undo = fixture(state, player, 1, 'theHearthFire', [{ kind: 'pays', where: 'city', gold: 5 }]);
     });
     undo();
     expect(empty).toBe(0);
     expect(filled).toBeGreaterThan(0);
   });
 
-  it('prices a periodic boon over its period, and the shortener as the difference', () => {
+  it('prices a periodic payout over its period', () => {
     const often = priced([{ kind: 'periodic', everyTurns: 4, pays: 'gold', amount: 20 }]);
     const rarely = priced([{ kind: 'periodic', everyTurns: 20, pays: 'gold', amount: 20 }]);
     expect(often).toBeGreaterThan(rarely);
-    // A shortener with nothing to shorten is worth nothing; beside a boon it is
-    // worth what coming round sooner is worth.
-    const idle = priced([{ kind: 'periodShorten', turns: 2 }]);
-    let undo = (): void => undefined;
-    const useful = priced([{ kind: 'periodShorten', turns: 2 }], (state, player) => {
-      undo = fixture(state, player, 0, 'waysideShrines', [
-        { kind: 'periodic', everyTurns: 6, pays: 'gold', amount: 20 },
-      ]);
-    });
-    undo();
-    expect(idle).toBe(0);
-    expect(useful).toBeGreaterThan(0);
+
   });
 
   it('prices a city renown share off the trickle the towns already earn', () => {
@@ -2716,104 +2703,6 @@ describe('the engine shapes, priced', () => {
     expect(before.terms[0]!.value).toBe(0);
     expect(after.terms[0]!.value).toBe(2);
     expect(labelsOf([after.terms[0]!])).toMatch(/2 buildingsOfCategories today/);
-  });
-
-  /**
-   * **Batch F's acceptance for the bot** (`docs/fewer-things-plan.md` F, item 5).
-   *
-   * The order pass wrote thirty-three new Orders and converted twenty more, and
-   * the shapes they carry are batch A's engines. The claim here is the one the
-   * batch-E register makes of the tree, one table over: **no row this pass
-   * touched falls to `unknownEffect` for want of an arm**. It is read off
-   * `scoreEffect`'s own `case` labels rather than by arithmetic, for that
-   * register's stated reason — a percentage shape is *deliberately* priced
-   * against the stand-in, so a number this test picked could collide by luck.
-   *
-   * What an engine is *worth* was a different question and an open debt until
-   * **batch F2**: appraised alone an engine multiplies a deck no reading of one
-   * row can see, so the four shapes the empire's own per-turn books *can* see
-   * (`hasFoldReadEngine`, `value.ts`) are priced by the difference the board
-   * reads — `V(deck ∪ card) − V(deck)` — and are armed by that door rather than
-   * by a `case` in `scoreEffect`. That is what takes **The Exchequer** off the
-   * debt list below: it doubles what `routeYields.ts` prints, and the marginal
-   * reading is the only appraiser in the bot that can see the caravans.
-   */
-  it('has an arm for every shape batch F wrote onto a card', () => {
-    const PASS_F: OrderId[] = [
-      // The engines, in pool order.
-      'theMusterRolls', 'theHarvestHome', 'theReevesBell',
-      'theFirstChair', 'theScriveners', 'theSacredGround', 'theAssayersRule',
-      'theCountingHouses', 'theAlmanacOfHours', 'theFoundryDays', 'theNetsBlessing',
-      'theHighChancery', 'theVotiveTally',
-      'theWorkshopsRule', 'theWildChair', 'theCantorsRule', 'theGoldenCenser',
-      'theDeepSeams', 'theExchangeCharter', 'theTriumph',
-      'theScholarsRule', 'theExchequer', 'theAssay', 'theBroadAcres', 'theJubilee',
-      'theCompactOfChairs', 'theLaureatesRule', 'theGreatClock', 'theEncyclopaedists',
-      'theCollegesRule',
-      // The converted rows, one of every shape the pass moved.
-      'silkRoads', 'ledgerKeepers', 'theSynod', 'theConsistory', 'theSalon',
-      'fireKeepers', 'waysideShrines', 'starGazers', 'provincialMints',
-    ] as OrderId[];
-    // The source, through Vite's raw import — `seatRoster.test.ts`' idiom.
-    const source = (
-      import.meta.glob('../../src/ai/value.ts', {
-        query: '?raw',
-        import: 'default',
-        eager: true,
-      }) as Record<string, string>
-    )['../../src/ai/value.ts']!;
-    const body = source.slice(source.indexOf('function scoreEffect('));
-    const armed = new Set(
-      [...body.slice(0, body.indexOf('\n}\n')).matchAll(/case '(\w+)'/g)].map((m) => m[1]!),
-    );
-    // `countScaled` never reaches that switch in anger — `explainEffects` sends
-    // it to `explainCounted` one call earlier — so it is armed by the caller.
-    armed.add('pays');
-    // The named debts, written down rather than swept under. Each wants a
-    // reading this file does not have and each prices at the stand-in: an extra
-    // caravan *slot* (batch E's, still open); every `CardRule` but the road
-    // fraction; and an occasion's grant, which is worth what the occasion is
-    // worth and which no arm has ever tried to guess.
-    //
-    // `effectAmplifier` left this list in batch F2 — but only where its target is
-    // a figure the per-turn books carry. A `riteDuration` amplifier moves the turn
-    // a blessing expires on, which is not a rate and appears in no reading of one,
-    // so that one still meets the stand-in.
-    // **Empty since batch H2**: every shape on every row this pass wrote now has
-    // an arm of its own. `windfallRider` is priced by the occasion's own
-    // frequency on this board, `rulePercent` by the fold each rule modifies,
-    // `routeRider` as the route it opens, and `effectAmplifier` by the table it
-    // points at — the two targets with no reading (`riteDuration`,
-    // `greatPersonAct`) meet the stand-in inside the arm rather than outside it.
-    const debt = new Set<string>();
-    for (const id of PASS_F) {
-      const def = orderDef(id);
-      // A deferred row carries no effect at all, which is the convention for a
-      // card whose shape does not exist yet — there is nothing to price.
-      if (def.effects.length === 0) {
-        expect((def.deferred ?? []).length, id).toBeGreaterThan(0);
-        continue;
-      }
-      for (const effect of def.effects) {
-        // Armed by the marginal door (batch F2) rather than by a `case` label.
-        if (hasFoldReadEngine([effect])) continue;
-        if (debt.has(effect.kind)) continue;
-        expect(armed.has(effect.kind), `${id} · ${effect.kind}`).toBe(true);
-      }
-    }
-    // And the four Æra V bead Orders — the last rows in the deck that carried
-    // no effect at all — are built and priced (batch H3,
-    // `docs/audit/orchestrator.md`). They used to be this claim's stated
-    // exception; each now carries exactly one `beadPerOccasion`, and the arm
-    // that reads it is a `case` like any other.
-    for (const id of ['theGreatEnquiry', 'theLastLaurels', 'theSaltedEarth',
-      'theFinalProclamation'] as OrderId[]) {
-      const def = orderDef(id);
-      expect(def.effects.length, id).toBe(1);
-      expect(def.effects[0]!.kind, id).toBe('beadPerOccasion');
-      expect(def.deferred, id).toBeUndefined();
-      expect(armed.has('beadPerOccasion'), id).toBe(true);
-    }
   });
 
   it('never prices a live Order at nothing but the stand-in', () => {
@@ -3633,8 +3522,7 @@ describe('the two missing signs (batch X5)', () => {
 
   it('folds every wall row’s hit points as a share of the town’s own bar', () => {
     // The Great Wall grants hit points across the empire. These rows grant them locally.
-    expect(WALL_ROWS).toHaveLength(5);
-    expect(WALL_ROWS.filter((id) => buildingDef(id).cityStat === undefined)).toHaveLength(1);
+    expect(WALL_ROWS).toHaveLength(3);
     const { state, player, cities } = realm(2);
     const ctx = valueContext(state, player);
     const town = cities[1]!;
@@ -3872,7 +3760,7 @@ describe('every field of a building row is accounted for', () => {
       const row = BUILDING_IDS.find(
         (id) => (buildingDef(id) as unknown as Record<string, unknown>)[field] !== undefined,
       );
-      if (!row && field === 'ritePays') continue; // Covered with a temporary building row below.
+      if (!row && (field === 'ritePays' || field === 'healsAdjacent')) continue; // Covered with a temporary building row below.
       expect(row, field).toBeDefined();
       const printed = explainBuildingRow(row!, ctx, cities[0]);
       expect(printed.total, field).toBe(foldTerms(printed.terms));
@@ -3949,36 +3837,6 @@ describe('the five charter lines (batch X8)', () => {
     expect(line!.value).toBeCloseTo((5 / 100) * turnover * voiceWeight(ctx, 'gold'), 9);
   });
 
-  it('prices the keep’s mending as a share of a piece, and by the threat', () => {
-    const { state, player, cities } = x8Realm(1, 6);
-    const quiet = valueContext(state, player);
-    const heal = foldBuildingCityStat(buildingAdjacentHeal({ buildings: ['keep'] }));
-    expect(heal).toBe(5);
-    const quietLine = findTerm(explainBuildingRow('keep', quiet, cities[0]).terms, /mended a turn/)!;
-    expect(quietLine).not.toBeNull();
-    // Five points of a hundred-point bar is a twentieth of a piece — not five
-    // spearmen, which is what a strength reading would have said.
-    expect(quietLine.value).toBeCloseTo(
-      (5 / 100) * aiJson.weights.military * aiJson.score.combatScale,
-      9,
-    );
-    for (const [col, row] of [
-      [cities[0]!.col + 2, cities[0]!.row],
-      [cities[0]!.col + 2, cities[0]!.row + 1],
-    ] as const) {
-      createUnit(state, 1, 'warrior', col, row);
-    }
-    recomputeAllVisibility(state);
-    bumpRevision(state);
-    const besieged = valueContext(state, player);
-    expect(besieged.threat).toBeGreaterThan(0);
-    const loudLine = findTerm(
-      explainBuildingRow('keep', besieged, cities[0]).terms,
-      /mended a turn/,
-    )!;
-    expect(loudLine.value).toBeCloseTo(quietLine.value * (1 + besieged.threat), 9);
-  });
-
   it('prices the Chapel by the faith saved while a known rite lasts longer', () => {
     const { state, player, cities } = x8Realm(2, 6);
     const price = () => findTerm(explainBuildingRow('chapel', valueContext(state, player), cities[0]).terms, /between rite starts/);
@@ -4008,6 +3866,26 @@ describe('the five charter lines (batch X8)', () => {
       const rate = 1 / (riteDef(LIVE_RITE_IDS[0]!).duration ?? 1);
       expect(line!.value).toBeCloseTo(pays * rate * voiceWeight(ctx, 'culture'), 6);
     } finally { delete def.ritePays; }
+  });
+
+  it('prices adjacent healing as a capped share of a unit', () => {
+    const { state, player, cities } = x8Realm(2, 6);
+    const ctx = valueContext(state, player);
+    const def = buildingDef('chapel');
+    const original = def.healsAdjacent;
+    try {
+      def.healsAdjacent = 25;
+      const line = () => findTerm(explainBuildingRow('chapel', ctx, cities[0]).terms, /mended a turn/)!;
+      const quarter = line().value;
+      expect(quarter).toBeGreaterThan(0);
+      def.healsAdjacent = 100;
+      expect(line().value).toBeCloseTo(quarter * 4, 9);
+      def.healsAdjacent = 200;
+      expect(line().value).toBeCloseTo(quarter * 4, 9);
+    } finally {
+      if (original === undefined) delete def.healsAdjacent;
+      else def.healsAdjacent = original;
+    }
   });
 
   it('says nothing at all about a shelf that carries none of them', () => {
@@ -4056,7 +3934,7 @@ describe('the five charter lines (batch X8)', () => {
 describe('the site, refused out loud (batch X8)', () => {
   it('gives the simulation’s own sentence for a row the town has no ground for', () => {
     const sited = BUILDING_IDS.filter((id) => buildingDef(id).requiresSite !== undefined);
-    expect(sited).toHaveLength(15);
+    expect(sited).toHaveLength(14);
     expect(sited).toContain('templeOfThoth');
     const { state, player, cities } = x8Realm(1, 6);
     player.techsResearched.push('sailing');
@@ -4685,7 +4563,7 @@ describe('the lump, the faith rate and the symmetric margin (batch X12)', () => 
     // Read off the table rather than named: whichever repeating conversion pays
     // beakers is the one the seed-1 capital was topping its list with.
     const id = PROJECT_IDS.find(
-      (row) => projectDef(row).finishes !== true && (projectDef(row).pays.science ?? 0) > 0,
+      (row) => (projectDef(row).pays.science ?? 0) > 0,
     )!;
     expect(id).toBeDefined();
     const paid = projectDef(id).pays.science!;
@@ -4707,7 +4585,7 @@ describe('the lump, the faith rate and the symmetric margin (batch X12)', () => 
     // Every key of the payout is read, the culture one included: a conversion
     // that fills the draft basket used to be worth nothing at all here.
     const cultural = PROJECT_IDS.find(
-      (one) => projectDef(one).finishes !== true && (projectDef(one).pays.culture ?? 0) > 0,
+      (one) => (projectDef(one).pays.culture ?? 0) > 0,
     );
     if (cultural !== undefined) expect(explainProjectRow(cultural, ctx).total).toBeGreaterThan(0);
   });

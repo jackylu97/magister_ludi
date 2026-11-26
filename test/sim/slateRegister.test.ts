@@ -270,9 +270,6 @@ const ANNOUNCING = new Set([
   'greatPeople.ts#greatPersonActAt',
   'empire.ts#collectYields',
   'draft.ts#settleDraft',
-  // G3: a malice turning an Order out of its chair — the chairs the third
-  // source reads and the eleventh source itself both moved.
-  'council.ts#seatMalice',
   // Magisterial batch MG12: a council re-seated where it stands once the card
   // that let every card fit every chair has left.
   'council.ts#settleCouncilFit',
@@ -295,7 +292,6 @@ const ANNOUNCING = new Set([
   'camps.ts#removeCampAt',
   'visibility.ts#recomputeVisibility',
   'camps.ts#settleCampBounty',
-  'beads.ts#payWindfall',
   'barbarians.ts#placeCampBand',
   'cities.ts#assignCitizens',
   'cities.ts#claimTile',
@@ -423,14 +419,6 @@ const EXCUSED = new Map<string, string>([
   // Batch P3: these two folds name the six voices rather than walk a key list.
   ['hex.ts#foldTileLines', 'writes the fold’s own local total, a new object on each ask, and never a bank'],
   ['town.ts#foldCityFlats', 'writes the fold’s own local total, a new object on each ask, and never a bank'],
-  // `beads.ts#runBeads` stood here and is gone with the phase (batch Q1): it
-  // dealt a card of a deed deck and swept every standing deed, and the deeds are
-  // retired. Its excuse is inherited by the two below, which is why they still
-  // quote it.
-  [
-    'beads.ts#runWorldClock',
-    'writes the turn report, not the board — the old `beads` phase’s excuse one phase up: the close’s own awards land through `awardBead`, and the clock’s state (`GameState.ageClose`) is an absolute stamp no tenant folds a yield from',
-  ],
   [
     'wagers.ts#runWagers',
     'writes the turn report, not the board — the old `beads` phase’s excuse one phase up: a kept wager’s beads land through `awardBead`, which announces, and everything else this phase writes (`Player.wagerTotals`, `Player.wager`, `WagerDeal.claimed`) is a running total or an absolute stamp no tenant folds a yield from',
@@ -470,10 +458,6 @@ const EXCUSED = new Map<string, string>([
   [
     'cities.ts#feedTown',
     'called only by `assignCitizens`, before its comparison, as `capFoodSurplus` is. See that function',
-  ],
-  [
-    'movement.ts#hangLandfall',
-    'writes `Unit.timed` — a piece’s own card effects, which only the combat ledger reads. What the meters *do* fold about a piece is that it exists, whose it is and where it stands (`count: \'garrison\'`), and those three seams announce',
   ],
   [
     'improvements.ts#hangOnRaider',
@@ -653,7 +637,6 @@ const POSITION_READERS = new Map<string, string>([
   ['evaluator.ts#generalPresent', 'clause 2: a town’s own hex'],
   ['evaluator.ts#garrisonOf', 'clause 2: a town’s own hex'],
   ['evaluator.ts#rebateReaches', 'clauses 2 and 3: `where` asks the gate or the border'],
-  ['evaluator.ts#cardUpkeepSurchargeLines', 'clause 3: `where` asks the border'],
   ['evaluator.ts#combatUnitBeside', 'clause 5: a soldier while an empire holds `opusSiege`'],
   // Under no town's list, empire's lines or meters: the call graph does not reach
   // them. Each answers a question about a fight, a piece's own stat, or a grant being
@@ -865,7 +848,7 @@ describe('the register of announced writes', () => {
     // yield.
     // Milestone checks run after a command publishes its revision, at the end of
     // map setup, or at the wager phase. Each bead grant publishes its own economy change.
-    expect(importers).toEqual(['cardImpact.ts', 'ledgerFold.ts', 'wagerMilestones.ts', 'wagers.ts']);
+    expect(importers).toEqual(['cardImpact.ts', 'ledgerFold.ts', 'wagerMilestones.ts']);
 
     // And it is a leaf of the simulation: no module in `src/sim` reaches it, so
     // no handler and no phase can ask a `read…` verb through it.

@@ -68,7 +68,6 @@ describe('a government’s chairs in words', () => {
     // Since batch G1 Tyranny opens a Civic chair too, so the retired Theocracy
     // is the government row that leaves a type out.
     expect(chairMixWords(chairMixOf('tyranny'))).toBe('3 Military · 1 Economic · 1 Civic · 1 Wildcard');
-    expect(chairMixWords(chairMixOf('theocracy'))).toBe('1 Military · 3 Civic · 1 Wildcard');
     // Batch DS9: the chiefdom's three chairs are all Wildcard chairs.
     expect(chairMixWords(chairMixOf('chiefdom'))).toBe('3 Wildcard');
     expect(chairWord('civic')).toBe('Civic');

@@ -47,7 +47,7 @@
 import { inkDistance, seatInks } from '../art/seatInks';
 import { hash3, hashUnit } from '../render3d/hash';
 import { type GameMap, NEIGHBOUR_SLOTS, getTileAt, neighbourTable, tileIndex } from '../sim/map';
-import { type GameState, capitalCityOf, playerById, tileOwnerField } from '../sim/state';
+import { type GameState, capitalCityOf, playerById, realPlayers, tileOwnerField } from '../sim/state';
 import { isWaterTerrain } from '../sim/terrainData';
 import { HIDDEN, isExploredBy, isVisibleTo } from '../sim/visibility';
 import { atWar } from '../sim/wars';
@@ -972,7 +972,10 @@ function groundKey(
   for (const cells of routes) for (const cell of cells) c = (Math.imul(c, 41) + cell.col * 131 + cell.row) | 0;
   const t = towns.map((town) => `${town.id}.${town.col}.${town.row}.${town.inSight ? 1 : 0}`).join(',');
   // The planes' colours come from the banners, so the banners are part of the key.
-  const inks = state.players.map((player) => `${player.color}${player.secondary ?? ''}`).join(',');
+  const inks = realPlayers(state).map((player) => {
+    const { primary, secondary } = seatInks(player);
+    return `${primary}${secondary}`;
+  }).join(',');
   return `${seat}|${state.map.width}x${state.map.height}|${a}|${b}|${c}|${t}|${inks}`;
 }
 

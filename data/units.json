@@ -651,30 +651,6 @@
       "modelClass": "navalRanged",
       "glyph": "R"
     },
-    "augur": {
-      "name": "Augur",
-      "category": "civilian",
-      "movement": 2,
-      "sight": 2,
-      "maxHp": 100,
-      "combatStrength": 0,
-      "size": "free",
-      "charges": 1,
-      "consecrates": true,
-      "retired": true,
-      "purchase": {
-        "currency": "faith",
-        "cost": 40,
-        "increment": 15,
-        "exclusive": true,
-        "verb": "Call an augur"
-      },
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "modelClass": "worker",
-      "glyph": "A"
-    },
     "prophet": {
       "name": "Prophet",
       "category": "civilian",
@@ -1008,92 +984,6 @@
       "modelClass": "ranged",
       "glyph": "S"
     },
-    "fubing": {
-      "name": "Fubing",
-      "category": "military",
-      "movement": 2,
-      "sight": 2,
-      "maxHp": 110,
-      "combatStrength": 27,
-      "size": "light",
-      "column": 2,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "upkeepRebate",
-          "free": true,
-          "class": {
-            "type": "fubing"
-          },
-          "where": "garrison"
-        }
-      ],
-      "combatLines": [
-        {
-          "label": "Against mounted",
-          "amount": 10,
-          "vsModelClass": "mounted"
-        }
-      ],
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "upgradesTo": "spearWall",
-      "modelClass": "melee",
-      "glyph": "F"
-    },
-    "tangCavalry": {
-      "name": "Tang Heavy Cavalry",
-      "category": "military",
-      "movement": 4,
-      "sight": 2,
-      "maxHp": 110,
-      "combatStrength": 50,
-      "size": "heavy",
-      "column": 7,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "combatLine",
-          "amount": 2,
-          "side": "both",
-          "when": {
-            "test": "beside",
-            "class": {
-              "modelClass": "melee"
-            }
-          },
-          "class": {
-            "type": "tangCavalry"
-          }
-        }
-      ],
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "upgradesTo": "knight",
-      "modelClass": "mounted",
-      "glyph": "C"
-    },
-    "whistlingArrow": {
-      "name": "The Whistling Arrow",
-      "category": "military",
-      "movement": 3,
-      "sight": 2,
-      "maxHp": 100,
-      "combatStrength": 20,
-      "rangedStrength": 26,
-      "range": 3,
-      "size": "heavy",
-      "column": 3,
-      "unlockedByLeader": true,
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "upgradesTo": "horseArcher",
-      "modelClass": "mountedRanged",
-      "glyph": "A"
-    },
     "xiongnuHorseArcher": {
       "name": "Keshig",
       "category": "military",
@@ -1120,68 +1010,6 @@
       "minCityPop": 0,
       "modelClass": "mountedRanged",
       "glyph": "X"
-    },
-    "chanyuGuard": {
-      "name": "The Chanyu's Guard",
-      "category": "military",
-      "movement": 5,
-      "sight": 2,
-      "maxHp": 130,
-      "combatStrength": 66,
-      "size": "heavy",
-      "column": 11,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "combatLine",
-          "amount": 2,
-          "side": "both",
-          "class": {
-            "modelClass": "mountedRanged"
-          },
-          "when": {
-            "test": "beside",
-            "class": {
-              "type": "chanyuGuard"
-            }
-          }
-        }
-      ],
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "modelClass": "mounted",
-      "glyph": "G"
-    },
-    "khopesh": {
-      "name": "The Khopesh",
-      "category": "military",
-      "movement": 2,
-      "sight": 2,
-      "maxHp": 110,
-      "combatStrength": 35,
-      "size": "line",
-      "column": 4,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "combatLine",
-          "amount": 3,
-          "side": "both",
-          "when": {
-            "test": "followingTerritory"
-          },
-          "class": {
-            "type": "khopesh"
-          }
-        }
-      ],
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "upgradesTo": "legionary",
-      "modelClass": "melee",
-      "glyph": "K"
     },
     "camelArcher": {
       "name": "Camel Archer",
@@ -1217,65 +1045,6 @@
       "minCityPop": 0,
       "modelClass": "mountedRanged",
       "glyph": "M"
-    },
-    "ponticPeltast": {
-      "name": "The Pontic Peltast",
-      "category": "military",
-      "movement": 2,
-      "sight": 2,
-      "maxHp": 110,
-      "combatStrength": 26,
-      "size": "line",
-      "column": 2,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "kill",
-          "class": {
-            "type": "ponticPeltast"
-          },
-          "grant": {
-            "heal": 25
-          }
-        }
-      ],
-      "combatLines": [
-        {
-          "label": "Against mounted",
-          "amount": 10,
-          "vsModelClass": "mounted"
-        }
-      ],
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "upgradesTo": "spearWall",
-      "modelClass": "melee",
-      "glyph": "P"
-    },
-    "scythedChariot": {
-      "name": "The Scythed Chariot",
-      "category": "military",
-      "movement": 4,
-      "sight": 2,
-      "maxHp": 110,
-      "combatStrength": 46,
-      "size": "heavy",
-      "column": 8,
-      "unlockedByLeader": true,
-      "combatLines": [
-        {
-          "label": "Against foot",
-          "amount": 3,
-          "vsModelClass": "melee"
-        }
-      ],
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "modelClass": "mounted",
-      "glyph": "Y"
     },
     "gendarme": {
       "name": "The Gendarme",
@@ -1327,28 +1096,6 @@
       ],
       "modelClass": "mounted",
       "glyph": "W"
-    },
-    "treasureShip": {
-      "name": "The Treasure Ship",
-      "category": "naval",
-      "movement": 4,
-      "sight": 3,
-      "maxHp": 120,
-      "combatStrength": 76,
-      "size": "engine",
-      "column": 8,
-      "unlockedByLeader": true,
-      "blockades": true,
-      "masts": 4,
-      "canton": "rook",
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "modelClass": "navalHeavy",
-      "glyph": "Z",
-      "deferred": [
-        "It cannot carry a second land unit yet."
-      ]
     },
     "eagleWarrior": {
       "name": "The Eagle Warrior",
@@ -1406,34 +1153,6 @@
       "upgradesTo": "caravel",
       "modelClass": "navalLight",
       "glyph": "A"
-    },
-    "canoness": {
-      "name": "The Canoness",
-      "category": "civilian",
-      "movement": 4,
-      "sight": 2,
-      "maxHp": 100,
-      "combatStrength": 0,
-      "size": "free",
-      "column": 8,
-      "unlockedByLeader": true,
-      "charges": 2,
-      "proclaims": true,
-      "purchase": {
-        "currency": "faith",
-        "cost": 90,
-        "increment": 40,
-        "exclusive": true,
-        "verb": "Call a canoness"
-      },
-      "foundsCity": false,
-      "haltsGrowth": false,
-      "minCityPop": 0,
-      "modelClass": "worker",
-      "glyph": "Q",
-      "deferred": [
-        "Her proclamation does not speed up building in your empire yet."
-      ]
     },
     "rihlaCaravan": {
       "name": "The Rihla Caravan",

@@ -57,7 +57,7 @@ const DEAD_DIALS = ['military.huntRadius', 'score.nominalTiles'];
  * is "no floor" (`aiConfig.ts`'s `meters` docblock) and `0` is "read the deck"
  * for the malice — frozen by omission, like `driver.*`.
  */
-const SENTINEL_LEAVES = ['meters.happinessFloor', 'meters.authorityFloor', 'wager.malicePenalty'];
+const SENTINEL_LEAVES = ['meters.happinessFloor', 'meters.authorityFloor'];
 
 /**
  * Integer by use (the audit's §1.4): radii, counts, turns, loop bounds — a

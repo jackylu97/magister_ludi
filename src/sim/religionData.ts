@@ -135,17 +135,8 @@ export const BELIEF_AXES: readonly BeliefAxis[] = [
  */
 interface BeliefDef extends CardDefBase {
   axis: BeliefAxis;
-  /**
-   * **Withdrawn from the pool**: never dealt, and still fully readable.
-   *
-   * `RiteDef.retired`'s field one table over and `OrderDef.retired`'s two, for
-   * their reason exactly: a belief the design has taken out (The Promised Land,
-   * 2026-09-07 — a town founded is converted in a turn or two anyway) is not a
-   * belief that never existed. A save from before the cut may hold it named on a
-   * religion, `anyCardDef` would throw on an id the table had forgotten, and its
-   * effects go on paying whoever consecrated it. So the row stays, `poolBeliefs`
-   * stops dealing it, and nothing else changes.
-   */
+  /** Hide this row from new offers and build lists. Version 270 removes
+   * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
 }
 
@@ -171,21 +162,8 @@ export interface RiteDef extends CardDefBase {
   tech: TechId;
   /** Turns the `effects` last. Ten for every live row. */
   duration?: number;
-  /**
-   * **Withdrawn from the table**: never taught, never performed, still readable.
-   *
-   * `OrderDef.retired`'s discipline one table over and for its reason exactly. A
-   * rite the design has taken out (Recasting the Omens, whose redraw is the
-   * faith reroll's job now; The Preaching, whose lump is the prophet's) is not a
-   * rite that never existed — a `TimedEffect` still standing on a city inside a
-   * game that has already begun names it, and `anyCardDef` would throw on an id
-   * the table had forgotten. So the row stays, `availableRites` stops offering
-   * it, and the load validator stops asking it for a duration and an ability it
-   * no longer has. What the row is *not* keeping is an older save readable:
-   * `loadGame` tests the schema for exact equality, and retiring a row is
-   * itself a bump — so the row a save could name is a row this build still
-   * deals.
-   */
+  /** Hide this row from new offers and build lists. Version 270 removes
+   * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
   /**
    * **Taught by a card, not by the tree** — the Devotion deck's rites (The
@@ -501,16 +479,8 @@ interface ReligionConfig {
  * why there is no cost, no tier and no prerequisite.
  */
 interface ConsecrationDef extends CardDefBase {
-  /**
-   * **Withdrawn from the roll**: a finished cathedral is never dedicated to it,
-   * and it is still fully readable (batch B1, The Green Cathedral).
-   *
-   * `BeliefDef.retired`'s field one table over, for its reason: a town whose
-   * cathedral was dedicated to the patron before the cut still names it on
-   * `City.consecration`, `anyCardDef` must still find it, and its effects go on
-   * paying that town. So the row stays, `LIVE_CONSECRATION_IDS` leaves it out,
-   * and the roll draws from that list.
-   */
+  /** Hide this row from new offers and build lists. Version 270 removes
+   * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
 }
 

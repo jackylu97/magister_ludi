@@ -92,7 +92,6 @@ import {
   inPlayEmptyChairsNode,
   inPlayFigureNode,
   inPlayMoreNode,
-  maliceCardNode,
   pileFaceNode,
   topFormNode,
   scrollFaceNode,
@@ -678,7 +677,6 @@ export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
       if (from !== undefined) holder.append(element('p', 'ip-face-note', CARD_WORDS.chairFrom(from)));
       return holder;
     }
-    if (entry.form === 'malice') return maliceCardNode(entry, plate);
     if (entry.kind === 'met' || entry.kind === 'open') {
       const slip = commissions.get(entry.key);
       const spec = orderDef(entry.card as OrderId).commission;

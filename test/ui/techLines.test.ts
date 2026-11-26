@@ -26,7 +26,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { describeCard, describeTraitLines, effectLine, stripRefs } from '../../src/sim/statecraft';
+import { describeEffects, describeTraitLines, effectLine, stripRefs } from '../../src/sim/statecraft';
 import {
   ALL_TECH_IDS,
   BUILDING_UNLOCK_TECH,
@@ -277,10 +277,11 @@ describe('the register of short forms', () => {
 
 describe('the Orders keep their sentences', () => {
   it('words the same effects as a card sentence on an Order face', () => {
-    // The short form is the tree's. A card face is read as a sentence, so an
-    // Order that carries the worker charge or the trade route is unchanged.
-    const text = (id: string): string[] => describeCard(id as never).map((clause) => stripRefs(clause.text));
-    expect(text('tinkersGuild')).toContain('newly created workers gain +1 charge');
-    expect(text('ledgerKeepers')).toContain('+1 trade route');
+    const text = describeEffects([
+      { kind: 'unitStat', stat: 'charges', amount: 1, class: { type: 'worker' } },
+      { kind: 'routeRider', extra: 1 },
+    ]).map((clause) => stripRefs(clause.text));
+    expect(text).toContain('newly created workers gain +1 charge');
+    expect(text).toContain('+1 trade route');
   });
 });

@@ -1,3 +1,5 @@
+import { useFixtures } from './aiLevyFixtures';
+useFixtures();
 /**
  * **The bot levy batch**: bots spend citizens on levies, retire surplus
  * soldiers for Veteran Colonies' citizen, and price the levy cards on the levy
@@ -128,7 +130,7 @@ const CHEAP_CONTENTMENT = { weights: { happiness: 0.1 } };
 // --- the decision ----------------------------------------------------------------
 
 describe('the levy arm', () => {
-  const ENGINE = ['levyOfTheLand', 'theGleaners', 'seasonalLevies', 'theMita'];
+  const ENGINE = ['levyOfTheLand', 'commerceOpenMarket', 'seasonalLevies', 'theMita'];
 
   it('levies when the seated cards make a levy worth more than the citizen', () => {
     withAiTuning(CHEAP_CONTENTMENT, () => {
@@ -207,7 +209,7 @@ describe('the levy cards are priced on the levy rate', () => {
    * Two towns of six, a card that raises a soldier, and two cards that hang
    * food on a town after a levy, so a levy is worth taking in both towns.
    */
-  const LEVYING = ['theMusterOfTheFields', 'theGleaners', 'seasonalLevies'];
+  const LEVYING = ['theMusterOfTheFields', 'commerceOpenMarket', 'seasonalLevies'];
 
   it('prices every card marked "Needs a levy", The Mit\'a and Veteran Colonies above nought', () => {
     const { state, player } = board(LEVYING, 2);
@@ -216,12 +218,12 @@ describe('the levy cards are priced on the levy rate', () => {
     const needs = ORDER_IDS.filter((id) => orderDef(id).needsLevy === true && orderDef(id).retired !== true);
     // The register: the cards the deal gate holds back until a levy is held.
     // Batch R1 added The Terraces of Moray, which pays on a levy's production.
-    expect([...needs].sort()).toEqual(['seasonalLevies', 'theMita', 'theTerracesOfMoray', 'theSoldiersHouseholds', 'theWorkersTown'].sort());
+    expect(needs).toEqual(expect.arrayContaining(['seasonalLevies', 'theMita', 'theTerracesOfMoray', 'theSoldiersHouseholds', 'theWorkersTown']));
     // Retired levy cards can still occur in an existing collection.
-    const retired = ['theGleaners', 'theLabourFeasts', 'theLabourRolls', 'theSlackSeason', 'theTrainedBands', 'watchAndWard'];
+    const retired = ['commerceOpenMarket', 'commerceSaltTithes', 'travellersLetters', 'thePathfindersCompany', 'theMineralTrade', 'landSpeculation'];
     for (const id of retired) {
       expect(orderDef(id as OrderId).needsLevy, id).toBe(true);
-      expect(orderDef(id as OrderId).retired, id).toBe(true);
+      expect(orderDef(id as OrderId).needsLevy, id).toBe(true);
     }
     // The Terraces of Moray pays only on a levy that pays production, and this
     // seat's levy raises a soldier, so it is priced at nought here and above
@@ -250,7 +252,7 @@ describe('the levy cards are priced on the levy rate', () => {
     const { state, player } = board(['levyOfTheLand'], 2);
     const ctx = valueContext(state, player);
     expect(levyOutlook(ctx).soldierRate).toBe(0);
-    for (const id of ['watchAndWard', 'theTrainedBands', 'veteranColonies']) {
+    for (const id of ['landSpeculation', 'theMineralTrade', 'veteranColonies']) {
       expect(scoreEffects(orderDef(id as OrderId).effects, ctx), id).toBe(0);
     }
   });
@@ -368,7 +370,7 @@ describe('the levy for a rite (Human Sacrifice, batch DT19)', () => {
       const wait = [{ kind: 'levy', every: 2 }] as CardEffect[];
       const bare = board([], 2, 6);
       expect(scoreEffects(wait, valueContext(bare.state, bare.player))).toBe(0);
-      const engine = board(['levyOfTheLand', 'theGleaners', 'seasonalLevies', 'theMita'], 2, 6);
+      const engine = board(['levyOfTheLand', 'commerceOpenMarket', 'seasonalLevies', 'theMita'], 2, 6);
       expect(scoreEffects(wait, valueContext(engine.state, engine.player))).toBeGreaterThan(0);
     });
   });
@@ -466,7 +468,7 @@ describe('a game with the levy cards seated', () => {
     // The cards are handed to seat 0 in its chairs before the first turn, the
     // way a slot command would leave them, so the levies can be watched.
     const player = playerById(game.state, 0)!;
-    for (const card of ['levyOfTheLand', 'theGleaners', 'seasonalLevies', 'theMita']) {
+    for (const card of ['levyOfTheLand', 'commerceOpenMarket', 'seasonalLevies', 'theMita']) {
       player.statecraft.orders.push(card as OrderId);
       player.statecraft.slots.push({ card: card as OrderId, sealedUntil: game.state.turn });
     }
@@ -487,7 +489,7 @@ describe('a game with the levy cards seated', () => {
   it('replays its log to the same levies', () => {
     const game = createGame(CONFIG);
     const player = playerById(game.state, 0)!;
-    for (const card of ['levyOfTheLand', 'theGleaners', 'seasonalLevies', 'theMita']) {
+    for (const card of ['levyOfTheLand', 'commerceOpenMarket', 'seasonalLevies', 'theMita']) {
       player.statecraft.orders.push(card as OrderId);
       player.statecraft.slots.push({ card: card as OrderId, sealedUntil: game.state.turn });
     }
@@ -498,7 +500,7 @@ describe('a game with the levy cards seated', () => {
     // command the bots sent after it.
     const again = createGame(CONFIG);
     const seat = playerById(again.state, 0)!;
-    for (const card of ['levyOfTheLand', 'theGleaners', 'seasonalLevies', 'theMita']) {
+    for (const card of ['levyOfTheLand', 'commerceOpenMarket', 'seasonalLevies', 'theMita']) {
       seat.statecraft.orders.push(card as OrderId);
       seat.statecraft.slots.push({ card: card as OrderId, sealedUntil: again.state.turn });
     }

@@ -1,3 +1,5 @@
+import { useFixtures } from './aiCampHuntFixtures';
+useFixtures();
 /**
  * **Bot batch BP8** (bot pass 3; `docs/flags.md` (ooooooo) P5, P6 and the P8
  * check): the camp hunt ranked by what a camp costs the seat and what clearing
@@ -195,9 +197,9 @@ describe('what a camp is worth to the seat', () => {
     twoTowns(state);
     campAt(state, 9, 8);
     const before = explainCamp(valueContext(state, seat(state, 0)), { col: 9, row: 8 });
-    // Spoils of the Wild doubles what a camp pays; The Outriders hands every
+    // Rule input 1 doubles what a camp pays; The Outriders hands every
     // town hammers when one is cleared.
-    slotOrder(state, 0, 'spoilsOfTheWild' as OrderId);
+    slotOrder(state, 0, 'commerceOpenMarket' as OrderId);
     slotOrder(state, 0, 'theOutriders' as OrderId);
     const ctx = valueContext(state, seat(state, 0));
     const after = explainCamp(ctx, { col: 9, row: 8 });

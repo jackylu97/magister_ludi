@@ -91,13 +91,6 @@ export interface BeadNews {
   kind: BeadKind;
   family: BeadFamily;
   /**
-   * What the boon paid, in the **settlement's own** plain sentences
-   * (`BeadAward.boon`) — already banked and already stripped of keyword marks
-   * by `payBoon`, so this sheet never re-derives what a windfall did. Empty for
-   * a bead that pays nothing.
-   */
-  boon: readonly string[];
-  /**
    * The seat's rod **the instant this bead landed** — every bead up to and
    * including this one. Not `Player.beads` itself: a resolution that pays two
    * beads has to draw two rods, one bead apart, or the second sheet shows the
@@ -116,8 +109,6 @@ interface BeadAwardFace {
   line: string;
   /** What the deed asked, in the row's own player-facing words (`def.text`). */
   deed: string;
-  /** What it paid. Plain sentences, already banked; empty pays nothing. */
-  boon: string[];
   /**
    * The whole rod: one slot for each bead the threshold asks for, then the
    * golden slot (`abacusRodSlots`).
@@ -217,12 +208,11 @@ export function beadAwardFace(
   const newest = news.rod[news.rod.length - 1];
   const landed = slots.findIndex((slot) => slot.kind === 'bead' && slot.bead === newest);
   return {
-    eyebrow: news.kind === 'reckoning' ? 'a reckoning' : 'a bead',
+    eyebrow: 'a bead',
     name: news.name,
     family: news.family,
     line: `${card.eyebrow} · ${family}`,
     deed: card.deed,
-    boon: [...news.boon],
     slots,
     arriving: options.still === true || landed < 0 ? null : landed,
     tally: `${figure(beadsTowardThreshold(news.rod))} of ${figure(BEAD_RULES.threshold)} beads`,
@@ -426,13 +416,6 @@ export function createBeadModal(
     abacus.append(drawWire(face));
     abacus.append(element('figcaption', 'bead-award-tally', face.tally));
     sheet.append(abacus);
-
-    // What it paid — the settlement's own sentences, in the order it paid them.
-    if (face.boon.length > 0) {
-      const paid = element('ul', 'bead-award-boons');
-      for (const line of face.boon) paid.append(element('li', 'bead-award-boon', line));
-      sheet.append(paid);
-    }
 
     const { foot, button } = footOf(face);
     sheet.append(foot);

@@ -1,3 +1,5 @@
+import { useFixtures } from './unrestFixtures';
+useFixtures();
 /**
  * Unrest in a town taken by force (batch WC1, `docs/flags.md` (rrrrrr) part 1),
  * as the user's ruling of 2026-11-23 changed it ("Unrest lasts three turns in
@@ -6,7 +8,7 @@
  * The rule, part by part, on a small flat board: who enters unrest and when it
  * starts over, what a town in unrest makes, that its borders hold still, that
  * every town settles in the same number of turns whatever stands in it, that
- * The Satraps shortens it, that no rebel rises by default and that one still
+ * Rule input 1 shortens it, that no rebel rises by default and that one still
  * can when a test sets the cadence, that a bot keeps a soldier in such a town,
  * and that a game with all of this in it replays from its log.
  */
@@ -339,12 +341,12 @@ describe('pacification', () => {
     expect(turnsToPacify(bare.state, bare.city)).toBe(3);
   });
 
-  it('takes two turns in a garrisoned town under The Satraps, and three without the garrison', () => {
+  it('takes two turns in a garrisoned town under Rule input 1, and three without the garrison', () => {
     const { state, city } = captured({ population: 6 });
-    slot(state, 0, 'theSatraps');
+    slot(state, 0, 'commerceOpenMarket');
     const lines = explainPacification(state, city);
     expect(lines[0]).toEqual({ source: 'Every turn', amount: 1 });
-    const card = lines.filter((line) => line.source.includes('The Satraps'));
+    const card = lines.filter((line) => line.source.includes('Rule input 1'));
     expect(card).toHaveLength(1);
     expect(card[0]!.amount).toBe(1);
     expect(foldPacification(lines)).toBe(2);
@@ -357,7 +359,7 @@ describe('pacification', () => {
     // The same card in a town with no garrison: the card line goes, and the
     // town takes the three turns every town takes.
     const bare = captured({ population: 6 });
-    slot(bare.state, 0, 'theSatraps');
+    slot(bare.state, 0, 'commerceOpenMarket');
     lift(bare.state, bare.raider);
     touch(bare.state);
     expect(explainPacification(bare.state, bare.city)).toEqual([{ source: 'Every turn', amount: 1 }]);

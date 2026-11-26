@@ -1,3 +1,5 @@
+import { useFixtures } from './occasionRidersFixtures';
+useFixtures();
 /**
  * **The occasions batch** (the decks rework, D2c — `docs/plans/decks-rework.md`'s
  * queue row 3; the shapes are `docs/plans/decks-shape-audit.md`'s wave-1 rows
@@ -52,11 +54,8 @@ import {
   windfallPayout,
 } from '../../src/sim/statecraft';
 import {
-  type FirstKind,
-  type OccasionMeasure,
   type OrderId,
   FIRST_KINDS,
-  ORDER_IDS,
   orderDef,
 } from '../../src/sim/statecraftData';
 import { game, found, marchOut } from './statecraftHelpers';
@@ -161,8 +160,8 @@ function killARaider(g: ReturnType<typeof wildGame>): boolean {
 describe('the moments a growing card may now count', () => {
   it('unitKilled — the chronicle counts every enemy, and the ballads still count only the wild', () => {
     const g = wildGame();
-    const chronicle = slot(g.state, 0, 'theWarChronicle');
-    slot(g.state, 0, 'theBalladWeavers');
+    const chronicle = slot(g.state, 0, 'commerceOpenMarket');
+    slot(g.state, 0, 'commerceSaltTithes');
     // The card's own base line, before anything has been killed at all.
     expect(empirePays(g.state, 0, 'science')).toBe(3);
 
@@ -170,21 +169,21 @@ describe('the moments a growing card may now count', () => {
     // **One moment, two counters.** A raider is an enemy unit and a barbarian,
     // so both books are written — which is exactly what the pair of members is
     // for, and what a single narrowed member could not have said.
-    expect(tallyOf(chronicle, 'theWarChronicle')).toBe(1);
-    expect(tallyOf(chronicle, 'theBalladWeavers')).toBe(1);
+    expect(tallyOf(chronicle, 'commerceOpenMarket')).toBe(1);
+    expect(tallyOf(chronicle, 'commerceSaltTithes')).toBe(1);
     expect(empirePays(g.state, 0, 'science')).toBe(3 + 3);
   });
 
   it('unitTrained — the muster roll counts a hammered sword and never a bought one', () => {
     const g = game();
-    const sc = slot(g.state, 0, 'dominionTheMusterRolls');
+    const sc = slot(g.state, 0, 'travellersLetters');
     const player = playerById(g.state, 0)!;
     const city = found(g.state, 0);
     marchOut(g.state, city);
     const tile = getTileAt(g.state.map, city.col, city.row)!;
 
     realiseItem(g.state, city, { kind: 'unit', id: 'warrior', tile });
-    expect(tallyOf(sc, 'dominionTheMusterRolls')).toBe(1);
+    expect(tallyOf(sc, 'travellersLetters')).toBe(1);
     expect(empirePays(g.state, 0, 'science')).toBe(1);
 
     // **"Purchases do not count"**, the card's own sentence. The till is the
@@ -193,13 +192,13 @@ describe('the moments a growing card may now count', () => {
     marchOut(g.state, city);
     player.gold = 100000;
     purchaseItemAt(g.state, player, city, { kind: 'unit', id: 'warrior' }, 'gold');
-    expect(tallyOf(sc, 'dominionTheMusterRolls')).toBe(1);
+    expect(tallyOf(sc, 'travellersLetters')).toBe(1);
 
     // And a gift is not a training either — a piece nobody paid for was raised
     // by nobody's drill yard.
     marchOut(g.state, city);
     realiseItem(g.state, city, { kind: 'unit', id: 'warrior', tile }, { free: true });
-    expect(tallyOf(sc, 'dominionTheMusterRolls')).toBe(1);
+    expect(tallyOf(sc, 'travellersLetters')).toBe(1);
   });
 
   it('campCleared — a seated commission counts a burnt camp', () => {
@@ -219,12 +218,12 @@ describe('the moments a growing card may now count', () => {
   it('says what each of them counts, in a first-time player’s words', () => {
     const said = (id: string): string[] => describeCard(id as never).map((c) => stripRefs(c.text));
     // Batch DS8: both are Scalers. The starting value (+3 science, +3 culture
-    // on The War Chronicle) is the figure on the face, not a sentence.
-    expect(said('theWarChronicle')).toEqual([
+    // on Rule input 1) is the figure on the face, not a sentence.
+    expect(said('commerceOpenMarket')).toEqual([
       'Scaler',
       'Gains +3 science and +3 culture each time you kill an enemy unit',
     ]);
-    expect(said('dominionTheMusterRolls')).toEqual([
+    expect(said('travellersLetters')).toEqual([
       'Scaler',
       'Gains +1 science and +1 culture each time you train a unit',
     ]);
@@ -236,7 +235,7 @@ describe('the moments a growing card may now count', () => {
 describe('a windfall grant scaled by the occasion’s own facts', () => {
   it('strength — the sword teaches the smith three quarters of what it is worth', () => {
     const g = game();
-    slot(g.state, 0, 'theArtOfWar');
+    slot(g.state, 0, 'thePathfindersCompany');
     const player = playerById(g.state, 0)!;
     const city = found(g.state, 0);
     marchOut(g.state, city);
@@ -282,25 +281,25 @@ describe('a windfall grant scaled by the occasion’s own facts', () => {
     // card written on a town's people, asked of a chop, is simply not on that
     // payout — a zero line would have been a promise the fold then dropped.
     const g = game();
-    slot(g.state, 0, 'dominionTriumphs');
+    slot(g.state, 0, 'theMineralTrade');
     const payout = windfallPayout(g.state, 0, 'chop', 20);
     expect(payout.grants).toEqual([]);
     expect(payout.amount).toBe(20);
   });
 
   it('payout — the tithe reads what the felling paid, percentages folded in', () => {
-    // **The design doc's own ruling** on The Woodwrights and Charcoal Burners:
-    // *"chop percentages add together before Charcoal Burners reads the
+    // **The design doc's own ruling** on Rule input 7 and Rule input 6:
+    // *"chop percentages add together before Rule input 6 reads the
     // payout"*. So the two passes are load-bearing — a tithe taken off the raw
     // base would have paid the same under a doubled chop.
     const g = game();
-    slot(g.state, 0, 'charcoalBurners');
+    slot(g.state, 0, 'landSpeculation');
     const bare = windfallPayout(g.state, 0, 'chop', 20);
     expect(bare.amount).toBe(20);
     const faith = bare.grants.find((line) => line.yield === 'faith')!;
     expect(faith.amount).toBeCloseTo(4, 10);
 
-    slot(g.state, 0, 'theWoodwrights');
+    slot(g.state, 0, 'privatePatronage');
     const raised = windfallPayout(g.state, 0, 'chop', 20);
     expect(raised.amount).toBe(50);
     expect(raised.grants.find((line) => line.yield === 'faith')!.amount).toBeCloseTo(10, 10);
@@ -343,11 +342,11 @@ describe('first-of-a-kind records', () => {
   });
 
   it('pays the workshops for a wall built, and never for a wall bought', () => {
-    // Master Masons asked this ledger until batch DS7 removed its "first time"
+    // Rule input 9 asked this ledger until batch DS7 removed its "first time"
     // clause. The retired Master Workshops still asks it, and a save may hold
     // it, so the rule is checked on that row.
     const g = game();
-    slot(g.state, 0, 'theMasterWorkshops');
+    slot(g.state, 0, 'provisioningContracts');
     const player = playerById(g.state, 0)!;
     const built = found(g.state, 0);
     const bought = found(g.state, 0);
@@ -368,12 +367,12 @@ describe('first-of-a-kind records', () => {
     expect(countFirsts(g.state, 0, 'buildingInCity')).toBe(2);
   });
 
-  it('pays Master Masons 30 production for every culture building finished, built or bought', () => {
+  it('pays Rule input 9 30 production for every culture building finished, built or bought', () => {
     // Batch DS7: the card keeps one effect and asks no ledger. A culture
     // building finished in any way pays its town, a second one of the same
     // kind included, and any other building pays nothing.
     const g = game();
-    slot(g.state, 0, 'magisterialMasterMasons');
+    slot(g.state, 0, 'theCommonRoad');
     const player = playerById(g.state, 0)!;
     const city = found(g.state, 0);
     city.queue = [];
@@ -388,7 +387,7 @@ describe('first-of-a-kind records', () => {
     expect(
       raised(() => purchaseItemAt(g.state, player, city, { kind: 'building', id: 'amphitheater' }, 'gold')),
     ).toBe(30);
-    expect(orderDef('magisterialMasterMasons' as never).effects).toEqual([
+    expect(orderDef('theCommonRoad' as never).effects).toEqual([
       {
         kind: 'windfallRider',
         occasion: 'buildingCompletion',
@@ -400,7 +399,7 @@ describe('first-of-a-kind records', () => {
 
   it('counts the chronicle off the ledger, narrowed to one shelf', () => {
     const g = game();
-    slot(g.state, 0, 'theChronicleOfWorks');
+    slot(g.state, 0, 'theReturnLeg');
     const city = found(g.state, 0);
     expect(empirePays(g.state, 0, 'science')).toBe(0);
     realiseItem(g.state, city, { kind: 'building', id: 'monument' });
@@ -428,7 +427,7 @@ describe('first-of-a-kind records', () => {
     // A rider naming a ledger this occasion did not open does not ride — so a
     // card cannot pay itself a first by being held at the right moment.
     const g = game();
-    slot(g.state, 0, 'thePatentRolls');
+    slot(g.state, 0, 'theFactorsHouses');
     expect(windfallPayout(g.state, 0, 'tech').grants).toEqual([]);
     const paid = windfallPayout(g.state, 0, 'tech', 0, 0, { firsts: ['techWorld'] });
     expect(paid.grants.map((line) => line.yield)).toEqual(['culture']);
@@ -535,111 +534,5 @@ describe('the member register', () => {
     expect(simSource('state.ts')).toContain('export function markFirst');
     const written = (sources.match(/markFirst\(/g) ?? []).length;
     expect(written).toBe(FIRST_KINDS.length);
-  });
-
-  it('names every new member from at least one live row', () => {
-    const ledgers = new Set<FirstKind>();
-    const measures = new Set<OccasionMeasure>();
-    let limiter = false;
-    let shelf = false;
-    let greatHouse = false;
-    let anyOf = false;
-    let ceiling = false;
-    for (const id of ORDER_IDS) {
-      for (const effect of orderDef(id).effects) {
-        if (effect.kind !== 'windfallRider') continue;
-        if (effect.first !== undefined) ledgers.add(effect.first);
-        if (effect.oncePerTurn === true) limiter = true;
-        if (effect.buildingCategory !== undefined) shelf = true;
-        if (effect.empireBuilding !== undefined) greatHouse = true;
-        if (effect.anyOf !== undefined && effect.anyOf.length > 0) anyOf = true;
-        if (effect.grant?.fromOccasion !== undefined) measures.add(effect.grant.fromOccasion);
-        if (effect.grant?.max !== undefined) ceiling = true;
-      }
-    }
-    // `opusProgress` is Spolia's (the Dominion batch): the hammers a captured
-    // town had put into the Magnum Opus. Dominion batch D6 added three: what a
-    // peace carries (War Reparations, Danegeld) and the works and wonders in a
-    // captured town (Looted Art). Dominion batch D7 added `unitCost`, what a
-    // disbanded unit costs to build (The Legions' Labour). Scientific batch S6
-    // added `techCost`, what a technology cost the seat (The Scholars' Fame).
-    // Magisterial batch MG5 added `handPrice`, the culture an Order hand cost
-    // (The Accessions Register and The Unwritten Chapter). Batch R1 added
-    // `production`, what a levy paid (The Terraces of Moray), and `faith`, the
-    // faith spent (The Pilgrim Staff).
-    expect([...measures].sort()).toEqual([
-      'buildingCost',
-      'faith',
-      'gold',
-      'handPrice',
-      'hexesPillaged',
-      'opusProgress',
-      'payout',
-      'population',
-      'production',
-      'strength',
-      'takenPopulation',
-      'techCost',
-      'unitCost',
-    ]);
-    expect(limiter, 'oncePerTurn').toBe(true);
-    expect(shelf, 'buildingCategory').toBe(true);
-    // **The great-house narrowing is named again since Scientific batch S8.**
-    // Learned Commissions carried the only two riders that named it until S7
-    // cut them; The Invitations names it now (a great scholar for each empire
-    // building completed). The Dedications names the class inside its any-of
-    // filter, which pays once for a building that is a science building and
-    // an empire building at the same time (the triage's reading 36).
-    expect(greatHouse, 'empireBuilding').toBe(true);
-    expect(anyOf, 'anyOf').toBe(true);
-    expect(simSource('statecraft/evaluator.ts')).toContain('isEmpireBuilding(facts.building) !== effect.empireBuilding');
-    // **A grant's ceiling is read and named by nobody**, and that is stated here
-    // rather than forgotten — `conversion`'s bargain two claims down.
-    //
-    // Civic Receipts carried the only one (*"at most 30 culture per purchase"*)
-    // until batch C1 read the user's own sheet for the Commerce deck, which
-    // revises the row to *"with no cap"*. It is not an oversight and not a
-    // one-off: the same sheet takes the ceiling off The Money Lenders' interest,
-    // off The Merchant Ledger's beakers and off Travellers' Letters, so the
-    // design is moving away from capped grants rather than forgetting one.
-    //
-    // The shape stays, and stays **read** — the arm in `windfallPayout` is
-    // asserted below — because a ceiling is a thing a card may want again and
-    // deleting it would make the next row that asks for one a new shape rather
-    // than a field. What is pinned is the honest state: no Order names it today,
-    // and a row that starts to must come back and say so here.
-    expect(ceiling, "a grant's ceiling is named by no live row").toBe(false);
-    expect(simSource('statecraft/evaluator.ts')).toContain('grant.max !== undefined');
-    // **Three of the five ledgers are named by a row; two are named by none,
-    // and that is stated rather than forgotten.** `conversion` is written at
-    // its seam and counted by The Lives of the Saints, and since Devotion
-    // batch DV6 a rider narrows a moment by it too: The Mass Baptisms pays
-    // the first time a foreign town turns to your religion (the
-    // `townConverted` moment, which hands the seam's answer down as a fact).
-    //
-    // **`purchaseInCity` joined it in batch C3**, and for the ceiling's reason
-    // above: the user's ruling reworked Civic Receipts — the one row that named
-    // it — from *"the first building a city buys"* to *"any building"*, so the
-    // card came off the ledger of firsts entirely. The seam still marks it
-    // (`purchaseItemAt`) and the member stays, because a card that wants a
-    // town's first purchase again is then a JSON row rather than a new ledger,
-    // and because deleting the mark would change what a save carries. What is
-    // pinned is the honest state: nothing narrows by it today, and a row that
-    // starts to must come back and say so here.
-    //
-    // **`buildingKind` joined them in Scientific batch S7**, for the same
-    // reason as the great-house narrowing above: Learned Commissions' two
-    // riders were the only rows that asked for the realm's first building of
-    // each kind, and S7 cut them. The seam still marks it (`realiseItem`).
-    // Mass Baptisms is now a commission. The conversion record still tracks
-    // the first conversion of each town, but no card narrows by it today.
-    expect([...ledgers].sort()).toEqual(['buildingInCity', 'techWorld']);
-    expect(ledgers.has('conversion')).toBe(false);
-    expect(simSource('religion.ts')).toContain("markFirst(state, founder, 'conversion'");
-    expect(ledgers.has('purchaseInCity')).toBe(false);
-    expect(ledgers.has('buildingKind')).toBe(false);
-    // The mark is still made, which is what keeps the member restorable.
-    expect(simSource('purchase.ts')).toContain("'purchaseInCity'");
-    expect(simSource('cities.ts')).toContain("markFirst(state, city.ownerId, 'buildingKind'");
   });
 });

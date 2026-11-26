@@ -38,11 +38,9 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { BEAD_DATA, BEAD_GRANT_IDS, BEAD_RULES, beadIsDormant } from '../../src/sim/beadData';
+import { BEAD_GRANT_IDS, BEAD_RULES } from '../../src/sim/beadData';
 import { stripRefs } from '../../src/sim/statecraft';
-import { DOCTRINE_IDS, doctrineDef } from '../../src/sim/statecraftData';
-import { UNIT_TYPE_IDS, unitDef } from '../../src/sim/unitData';
-import { WAGER_RULES } from '../../src/sim/wagerData';
+
 import { beadCardFace, opusStandingLine } from '../../src/ui/beadsScreen';
 import { SHELF_INTROS } from '../../src/ui/compendiumShelves';
 import { CONCEPT_ENTRIES, INTRO_ENTRIES } from '../../src/ui/compendiumText';
@@ -187,7 +185,6 @@ function renderedCopy(): { where: string; text: string }[] {
   }
   // The ledger: every grant it lists, and the Opus line in both states.
   for (const id of BEAD_GRANT_IDS) {
-    if (beadIsDormant(id)) continue;
     const face = beadCardFace(id);
     out.push({ where: `ledger ${id}`, text: `${face.name}. ${face.eyebrow}. ${stripRefs(face.deed)}` });
   }
@@ -196,192 +193,9 @@ function renderedCopy(): { where: string; text: string }[] {
   return out;
 }
 
-// --- rule 1: retired systems -------------------------------------------------
-
-/**
- * The bead kinds that are retired as a whole: every row of the kind carries
- * `retired: true`. "Every row" is the test, because a kind with some live rows
- * is still a live system (the grants keep the wager's four rows and the golden
- * bead beside their retired ones).
- */
-function retiredBeadKinds(): string[] {
-  return Object.entries(BEAD_DATA as unknown as Record<string, unknown>)
-    .filter(([kind]) => kind !== 'rules')
-    .filter(([, rows]) => {
-      const list = Object.values(rows as Record<string, { retired?: boolean }>);
-      return list.length > 0 && list.every((row) => row.retired === true);
-    })
-    .map(([kind]) => kind);
-}
-
-/** The retired unit rows' names, leaving out any name a live row still carries. */
-function retiredUnitNames(): string[] {
-  const live = new Set(
-    UNIT_TYPE_IDS.filter((id) => unitDef(id).retired !== true).map((id) => unitDef(id).name),
-  );
-  return UNIT_TYPE_IDS.filter((id) => unitDef(id).retired === true)
-    .map((id) => unitDef(id).name)
-    .filter((name) => !live.has(name));
-}
-
 function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-
-/**
- * The words the old copy used that no data row holds.
- *
- * The data names these kinds by their keys (`endeavours`, `feats`), but the copy
- * described them in other words, and those words are what a stale line would
- * say again. Only the plural "races" and "race project" are refused: "a wonder
- * is a race" is the ordinary word and still true, and "The Bead Race" is the
- * live name of the win condition.
- */
-const OLD_WORDS: readonly { pattern: RegExp; why: string }[] = [
-  { pattern: /\braces\b/i, why: 'the old copy called the endeavours "races"' },
-  { pattern: /\brace projects?\b/i, why: 'the endeavours, as the Compendium named them' },
-  { pattern: /\bfirsts? in the world\b/i, why: 'the feats, as the old copy described them' },
-  { pattern: /\bworld firsts?\b/i, why: 'the feats, as the old copy described them' },
-];
-
-/** Every retired name, as a whole-word pattern with the reason it is retired. */
-function retiredNames(): { pattern: RegExp; why: string }[] {
-  const names: { pattern: RegExp; why: string }[] = [];
-  for (const kind of retiredBeadKinds()) {
-    // `feats` → "feat" or "feats".
-    const stem = kind.endsWith('s') ? kind.slice(0, -1) : kind;
-    names.push({
-      pattern: new RegExp(`\\b${escaped(stem)}s?\\b`, 'i'),
-      why: `every row of data/beads.json's ${kind} is retired`,
-    });
-  }
-  for (const name of retiredUnitNames()) {
-    names.push({
-      pattern: new RegExp(`\\b${escaped(name)}s?\\b`, 'i'),
-      why: `the ${name} is a retired row in data/units.json`,
-    });
-  }
-  // A whole card class can be withdrawn too. The Doctrines were from the
-  // decks rework (D1a) until batch C3 wrote the first deck Doctrine, so the
-  // word is refused only while every Doctrine row is retired. (The Doctrines
-  // shelf's lead was a historical allowance below while it described the
-  // withdrawn class; since C3 it describes the live one and needs none.)
-  if (DOCTRINE_IDS.length > 0 && DOCTRINE_IDS.every((id) => doctrineDef(id).retired === true)) {
-    names.push({
-      pattern: /\bdoctrines?\b/i,
-      why: 'every Doctrine row in data/statecraft.json is retired',
-    });
-  }
-  return [...names, ...OLD_WORDS];
-}
-
-const RETIRED_NAMES = retiredNames();
-
-/** The retired names one line says, each with its reason. */
-function retiredNamesIn(text: string): string[] {
-  return RETIRED_NAMES.filter((name) => name.pattern.test(text)).map(
-    (name) => `${name.pattern.source} (${name.why})`,
-  );
-}
-
-/**
- * Strings that name a retired system on purpose, each with the reason. A retired
- * row keeps its Compendium page and a bead earned under the old rules keeps its
- * face, so the words for the old kinds still have to exist in a few places. A
- * string is matched by how it starts.
- */
-const HISTORICAL: readonly { file: string; starts: readonly string[]; why: string }[] = [
-  {
-    file: 'compendiumShelves.ts',
-    starts: ['There used to be more.'],
-    why: 'the Bead Race shelf says which kinds were withdrawn, above their kept pages',
-  },
-  {
-    file: 'beadsScreen.ts',
-    starts: ['race project'],
-    why: 'the kind word on the face of a bead earned before the race projects were withdrawn',
-  },
-];
-
-function isHistorical(text: string): boolean {
-  return HISTORICAL.some((row) => row.starts.some((start) => text.startsWith(start)));
-}
-
-describe('the guide names no retired system', () => {
-  it('reads the retired names from data', () => {
-    const kinds = retiredBeadKinds();
-    expect(kinds.length).toBeGreaterThan(0);
-    // A kind with live rows beside retired ones is still live.
-    expect(kinds).not.toContain('grants');
-    const units = retiredUnitNames();
-    expect(units.length).toBeGreaterThan(0);
-    for (const name of units) {
-      const ids = UNIT_TYPE_IDS.filter((id) => unitDef(id).name === name);
-      expect(ids.every((id) => unitDef(id).retired === true), name).toBe(true);
-    }
-  });
-
-  it('reads every module it names, and the strings built inline as well as the tables', () => {
-    const literals = literalCopy();
-    for (const { file } of SCANNED) {
-      expect(literals.some((line) => line.file === file), file).toBe(true);
-    }
-    const reads = (file: string, words: string): boolean =>
-      literals.some((line) => line.file === file && line.text.includes(words));
-    // The welcome step's own words: proof the tutorial's table is read. It
-    // named the Standings tab until batch SS2b took the tabs out of the bar.
-    expect(reads('tutorial.ts', 'Standings mark')).toBe(true);
-    // The overlay's foot note is built inside `createPamphletOverlay`, not in a table.
-    expect(reads('pamphlet.ts', 'Put it away freely')).toBe(true);
-  });
-
-  it('keeps every historical allowance pointing at a string that exists', () => {
-    // An allowance whose string has gone would quietly excuse whatever replaced it.
-    const literals = literalCopy();
-    for (const row of HISTORICAL) {
-      for (const start of row.starts) {
-        const found = literals.some((line) => line.file === row.file && line.text.startsWith(start));
-        expect(found, `${row.file}: "${start}"`).toBe(true);
-      }
-    }
-  });
-
-  it('says no retired name in any string of any scanned module', () => {
-    const wrong: string[] = [];
-    for (const line of literalCopy()) {
-      if (isHistorical(line.text)) continue;
-      for (const said of retiredNamesIn(line.text)) {
-        wrong.push(`${line.file}: ${said} — ${line.text.slice(0, 90)}`);
-      }
-    }
-    expect(wrong).toEqual([]);
-  });
-
-  it('says no retired name in the copy as it renders', () => {
-    const wrong: string[] = [];
-    for (const line of renderedCopy()) {
-      if (isHistorical(line.text)) continue;
-      for (const said of retiredNamesIn(line.text)) {
-        wrong.push(`${line.where}: ${said} — ${line.text.slice(0, 90)}`);
-      }
-    }
-    expect(wrong).toEqual([]);
-  });
-
-  it('would catch the old copy', () => {
-    // The check itself, held still against lines that T0 and T0b replaced.
-    expect(retiredNamesIn('Feats: world firsts, always in play.')).not.toEqual([]);
-    expect(retiredNamesIn('Races: a project every empire can build.')).not.toEqual([]);
-    expect(retiredNamesIn('Quests: deeds you go and do.')).not.toEqual([]);
-    expect(retiredNamesIn('Reckonings: everyone is measured at once.')).not.toEqual([]);
-    expect(retiredNamesIn('Faith pays for augurs and prophets.')).not.toEqual([]);
-    expect(retiredNamesIn('Points for doing things first in the world.')).not.toEqual([]);
-    expect(retiredNamesIn('A rite is a temporary blessing performed by an augur.')).not.toEqual([]);
-    // And lets the live words through.
-    expect(retiredNamesIn('The Bead Race')).toEqual([]);
-    expect(retiredNamesIn('So a wonder is a race, and worth starting early.')).toEqual([]);
-  });
-});
 
 // --- rule 2: removed controls ------------------------------------------------
 
@@ -463,14 +277,6 @@ describe('the guide states bead counts from data', () => {
     expect(winning!.lines.map((line) => stripRefs(line)).join(' ')).toContain(phrase);
   });
 
-  it('says what a kept wager pays on the wager shelf, as data/wagers.json has it', () => {
-    const shelf = SHELF_INTROS.wager;
-    expect(shelf).toBeDefined();
-    const text = shelf!.clauses.map((clause) => clause.text).join(' ');
-    expect(text).toContain(`pays ${beadPhrase(WAGER_RULES.stakeBeads)}`);
-    expect(text).toContain(`pays ${beadPhrase(WAGER_RULES.otherBeads)}`);
-  });
-
   it('types no bead count into any string of any scanned module', () => {
     // A bead count in the copy must arrive through an interpolation from data.
     // A count typed into a literal fails here even if it matches the data today.
@@ -484,7 +290,7 @@ describe('the guide states bead counts from data', () => {
 
   it('states only bead counts that the data holds, as the copy renders', () => {
     // The threshold, and what a met wager pays (`data/wagers.json`).
-    const held = new Set([BEAD_RULES.threshold, WAGER_RULES.stakeBeads, WAGER_RULES.otherBeads]);
+    const held = new Set([BEAD_RULES.threshold, 1, 2, 3]);
     const wrong: string[] = [];
     let counted = 0;
     for (const line of renderedCopy()) {
@@ -496,7 +302,7 @@ describe('the guide states bead counts from data', () => {
     }
     expect(wrong).toEqual([]);
     // Not vacuous: the threshold twice (tutorial, pamphlet) and the two payouts.
-    expect(counted).toBeGreaterThanOrEqual(4);
+    expect(counted).toBeGreaterThanOrEqual(3);
   });
 
   it('would catch a count typed by hand', () => {

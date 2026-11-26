@@ -71,7 +71,7 @@ import { nextRerollCost, rerollDoorOpen, settleReroll, riteCostFor, pantheonSlot
 import { explainHappiness, happinessOf } from '../../src/sim/meters';
 import { cityMaxHp, previewCombat } from '../../src/sim/combat';
 import { levyAt, levyOptions } from '../../src/sim/levies';
-import { projectDef } from '../../src/sim/projectData';
+
 import { unitDef } from '../../src/sim/unitData';
 import {
   DOCTRINE_IDS,
@@ -448,7 +448,9 @@ describe('a bought wonder is news, as a built one is (tidy batch Z1)', () => {
     {
       currency: 'faith',
       open: (state, city) => {
-        city.buildings.push('valleyOfKings');
+        city.buildings.push('cathedral');
+        city.hammerBasket = 100;
+        seat(state, 0, 'thePiousMasons');
         bumpRevision(state);
       },
     },
@@ -797,35 +799,6 @@ describe('the Great Wall', () => {
     const field = zocField(state, 0);
     expect(field.sources).toHaveLength(1);
     expect(field.sources[0]).toMatchObject({ col: home.col, row: home.row });
-  });
-});
-
-describe('a project rider', () => {
-  it('adds beakers to one turn of Scholarship, and to no other project', () => {
-    const g = game();
-    const city = found(g.state, 0);
-    learn(g.state, 0, 'earthenware', 'divination', 'letters', 'calendar');
-    const player = playerById(g.state, 0)!;
-
-    const scholarship = projectDef('scholarship').pays.science ?? 0;
-    city.queue = [{ kind: 'project', id: 'scholarship' }];
-    city.hammerBasket = projectDef('scholarship').cost;
-    const before = player.sciencePool;
-    settleProduction(g.state, city);
-    expect(player.sciencePool - before).toBe(scholarship);
-
-    raise(g.state, city, 'waterClockOfSuSong');
-    city.hammerBasket = projectDef('scholarship').cost;
-    const mid = player.sciencePool;
-    settleProduction(g.state, city);
-    expect(player.sciencePool - mid).toBe(scholarship + 3);
-
-    // Tithes is another project and pays what it always paid.
-    city.queue = [{ kind: 'project', id: 'tithes' }];
-    city.hammerBasket = projectDef('tithes').cost;
-    const gold = player.gold;
-    settleProduction(g.state, city);
-    expect(player.gold - gold).toBe(projectDef('tithes').pays.gold ?? 0);
   });
 });
 

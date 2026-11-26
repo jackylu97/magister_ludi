@@ -35,7 +35,7 @@ import {
   riteUnitTargets,
   riteTeachingCard,
 } from '../../../src/sim/religion';
-import { cardPressureSources, liveUnitEffects } from '../../../src/sim/statecraft/evaluator';
+import { liveUnitEffects } from '../../../src/sim/statecraft/evaluator';
 import { type RiteId, riteDef } from '../../../src/sim/religionData';
 import {
   type City,
@@ -188,20 +188,6 @@ describe('a rite started is a season', () => {
     bumpRevision(state);
     performRiteAt(state, player, city, FASTING);
     expect(tallyOf(player.statecraft, ROGATIONS)).toBe(2);
-  });
-
-  it('keeps the Host Order separate from the rite that starts', () => {
-    const state = bareState();
-    const city = town(state, 0, 5, 5);
-    const player = faithful(state);
-    slot(state, 0, ROGATIONS);
-    player.statecraft.commissionsFulfilled = [{ card: 'theHostRestored', turn: state.turn }];
-    bumpRevision(state);
-    expect(riteDef('restoringOfTheHost').atOnce).toBeUndefined();
-    expect(riteError(state, 0, city.id, 'restoringOfTheHost')).not.toBeNull();
-    performRiteAt(state, player, city, FASTING);
-    expect(cityRite(state, city)).toBe(FASTING);
-    expect(tallyOf(player.statecraft, ROGATIONS)).toBe(1);
   });
 
   it('counts the great rite over the realm once in each town it reaches', () => {
@@ -499,21 +485,6 @@ describe('the current rite rules', () => {
     expect(applyCommand(state, { type: 'performRite', playerId: 0, cityId: capital.id, rite: SABBATH }).ok).toBe(true);
     expect(cityRite(state, second)).toBe(SABBATH);
     expect('ritesStarted' in player).toBe(false);
-  });
-
-  it('counts the Bell Tower itself and only the faith buildings in its town', () => {
-    const state = bareState(24, 10);
-    const home = town(state, 0, 4, 5);
-    const rival = town(state, 1, 8, 5);
-    home.buildings.push('bellTower');
-    rival.buildings.push('temple');
-    bumpRevision(state);
-    const pressure = () => cardPressureSources(state, home.ownerId).find(entry => entry.source.includes('Bell Tower'))?.amount;
-    expect(pressure()).toBe(1);
-    home.buildings.push('shrine');
-    bumpRevision(state);
-    expect(pressure()).toBe(2);
-    expect(cardPressureSources(state, rival.ownerId).some(entry => entry.source.includes('Bell Tower'))).toBe(false);
   });
 
   it('converts a captured town while its conversion still counts for The Mission', () => {

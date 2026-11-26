@@ -43,13 +43,8 @@
  */
 
 import statecraftJson from '../../data/statecraft.json';
-// **The decks' own files** (the decks rework, D1a, the orchestrator's structural
-// addition): a live Order lives in `data/decks/<deck>.json`, one file a deck,
-// with the generic and cross-type rows in `common.json` — so six agents may
-// enter six decks in parallel without six-way conflicts in one file. The
-// retired rows stay in `statecraft.json`; nothing moves. The eight `orders`
-// maps fold into one registry (`STATECRAFT.orders`) with an id-collision check,
-// and every reader of the table reads the fold.
+// Each deck owns its Orders and Doctrines. Common rows live in common.json.
+// The combined registries reject duplicate IDs before the game starts.
 import commerceDeck from '../../data/decks/commerce.json';
 import commonDeck from '../../data/decks/common.json';
 import devotionDeck from '../../data/decks/devotion.json';
@@ -59,9 +54,8 @@ import magisterialDeck from '../../data/decks/magisterial.json';
 import scientificDeck from '../../data/decks/scientific.json';
 
 // Type-only in both directions with `beadData.ts`, exactly as `religionData.ts`
-// is: a bead's boon carries ordinary `CardEffect`s and a bead id is a `CardId`,
-// and a *value* import either way would turn a type cycle into a runtime one.
-import type { BeadCardId, BeadGrantId } from './beadData';
+// is: a bead ID can label a card effect. A runtime import would create a cycle.
+import type { BeadCardId } from './beadData';
 import type {
   BuildingCategory,
   BuildingId,
@@ -75,7 +69,7 @@ import type { ImprovementId } from './improvementData';
 // and its deck's cards carry ordinary `CardEffect`s, and both are `CardId`s.
 import type { LeaderAbilityId, LeaderId } from './leaderData';
 import type { ModifierStage } from './yields/stages';
-import type { ProjectId, ProjectPayout } from './projectData';
+
 import type { BeliefId, BeliefKeyword, ConsecrationId, ReligionBeliefPool, RiteId } from './religionData';
 // Type-only, so no load-time edge: a card that prices an act of the clergy
 // names the act in the words `chargeCostOf` reads (Devotion batch DV7).
@@ -87,32 +81,16 @@ import type { TerrainId } from './terrainData';
 // Type-only, so no load-time edge: a route's medium is one vocabulary and the
 // card table names it rather than respelling it. See `CardPaysEffect.mode`.
 import type { RouteMode } from './routes';
-// Type-only in both directions, exactly as `beadData.ts` and `religionData.ts`
-// are: a technology's row carries ordinary `CardEffect`s and a tech id is a
-// `CardId`, and a *value* import either way would turn a type cycle into a
-// runtime one. See `CardId`'s tenth class.
-// Type-only in both directions for `techData.ts`'s reason exactly: a malice's
-// row carries ordinary `CardEffect`s and a malice id is a `CardId`, while
-// `maliceData.ts` reads `SlotType` and the effect union off this file. A *value*
-// import back the other way would turn a type cycle into a runtime one. See
-// `CardId`'s eleventh class.
-import type { MaliceId } from './maliceData';
-import type { AbilityId, TechAge, TechId } from './techData';
-import type { ModelClass, UnitCategory, UnitStamp, UnitTypeId } from './unitData';
+import type { TechAge, TechId } from './techData';
+import type { ModelClass, UnitCategory, UnitTypeId } from './unitData';
 
 // --- ids --------------------------------------------------------------------
 
 export type GovernmentId = keyof typeof statecraftJson.governments & string;
 /** The keys of a deck file's `doctrines` map, or none for a file that has no map. */
 type DeckDoctrineKey<T> = T extends { doctrines: infer D } ? keyof D : never;
-/**
- * A Doctrine's id — a key of the retired shelf's `doctrines` map in
- * `statecraft.json`, or of any deck file's `doctrines` map (batch C3), so a
- * Doctrine written into `data/decks/dominion.json` is a `DoctrineId` with no
- * edit here.
- */
+/** A Doctrine ID comes from a deck file. New rows need no registry edit. */
 export type DoctrineId = (
-  | keyof typeof statecraftJson.doctrines
   | DeckDoctrineKey<typeof dominionDeck>
   | DeckDoctrineKey<typeof expansionistDeck>
   | DeckDoctrineKey<typeof commerceDeck>
@@ -122,13 +100,8 @@ export type DoctrineId = (
   | DeckDoctrineKey<typeof commonDeck>
 ) &
   string;
-/**
- * An Order's id — a key of **any** of the eight files' `orders` maps (the
- * retired shelf in `statecraft.json`, the six decks, the commons), so a row
- * D1b lands in `data/decks/dominion.json` is an `OrderId` with no edit here.
- */
-export type OrderId = keyof (typeof statecraftJson.orders &
-  typeof dominionDeck.orders &
+/** An Order ID comes from one of the seven deck files. */
+export type OrderId = keyof (typeof dominionDeck.orders &
   typeof expansionistDeck.orders &
   typeof commerceDeck.orders &
   typeof devotionDeck.orders &
@@ -203,14 +176,6 @@ export type CardId =
   // a technology it is never drafted and never slotted. Ids stay unique across
   // the whole table.
   | ConsecrationId
-  // **Eleven classes since the wager** (batch G3, `docs/wager.md` §4), and the
-  // eleventh is the only one a player would rather not have: a *malice* is dealt
-  // to a realm that missed the bar it staked, seated in one of its own chairs by
-  // the world, and paid through this evaluator like every other card. It is the
-  // second class that is never drafted and *is* slotted — which is exactly why
-  // it is a class rather than a flag on an Order row (`maliceData.ts`'s
-  // docblock). Ids stay unique across the whole table.
-  | MaliceId
   // **Thirteen classes since the leaders** (batch L2a, `docs/flags.md` (dddd);
   // re-aimed at the second cut in L6a), and they arrive as a pair because a
   // figure gives a seat two different things: `LeaderId` names the **figure**,
@@ -423,27 +388,6 @@ export function isCardType(value: unknown): value is CardType {
 }
 
 /**
- * Which pool an Order is drafted from. **Pool power steps per government, not
- * per tier** (Entry XV), so a pool is named after the government that opens it.
- */
-type OrderPool =
-  | 'chiefdom'
-  | 'governmentI'
-  | 'governmentII'
-  | 'governmentIII'
-  /**
-   * The two late pools, built 2026-09-05 for the first full playthrough. They
-   * are members here rather than a fallback in `poolOfGovernment` because a
-   * government that dealt the *previous* government's shelf is a government
-   * whose adoption bought a player nothing — which is exactly what a tier-29
-   * seat got while `poolOfGovernment` answered `governmentIII` for every rung
-   * above eighteen. A pool is named after the government that opens it, so the
-   * ladder's last two rungs name their own.
-   */
-  | 'governmentIV'
-  | 'governmentV';
-
-/**
  * How often a card turns up in a draft — `OrderDef.rarity`, the deck's only
  * weight since the levelling ruling of 2026-09-04.
  *
@@ -453,20 +397,6 @@ type OrderPool =
  * screen would print them.
  */
 export type OrderRarity = 'common' | 'uncommon' | 'rare';
-
-/**
- * The pools in ladder order — which is also "which pool retires when": since
- * 2026-09-03 a pool retires whole the moment the next government opens, so this
- * order is the order they go out in as well as the order they come in.
- */
-export const ORDER_POOLS: readonly OrderPool[] = [
-  'chiefdom',
-  'governmentI',
-  'governmentII',
-  'governmentIII',
-  'governmentIV',
-  'governmentV',
-];
 
 /**
  * The archetype thread a card belongs to, for the screen's grouping and for
@@ -1918,20 +1848,6 @@ export interface UnitFilter {
   category?: UnitCategory;
   /** True: only types that shoot. False: only types that close. */
   ranged?: boolean;
-  /**
-   * True: only the **religious** types — the ones whose charges are rites
-   * (`UnitDef.consecrates`). False: only the ones whose charges are not.
-   *
-   * "Religious units", which is how the Great Ziggurat and the Great Mosque of
-   * Djenné are both written, read off the roster's own marker rather than off a
-   * name — nothing in `src/sim/` compares a type against `"augur"`, so the
-   * prophet that arrives one day is priced and charged by these two wonders
-   * without either row being touched. It is also what lets the Pyramids say
-   * "workers" and mean the ones that dig: an augur shares the worker's
-   * `modelClass`, so `{ modelClass: 'worker', consecrates: false }` is the
-   * spade-carrying half of it.
-   */
-  consecrates?: boolean;
   /**
    * True: only the pieces an empire sends out to **look** — the ones that walk
    * anywhere at one point a hex (`isExplorer`). False: everything else.
@@ -9020,116 +8936,6 @@ interface CardMetaRuleEffect {
   value: number;
 }
 
-// There was a `periodicOffer` shape here: a discovery hand dealt every so many
-// turns, read by the religion phase. Keeper of the Calendar was its only row,
-// and batch B1 gave that god a plantation bonus instead, so the shape, its
-// reader, its words and its bot price went with it.
-
-/**
- * A **unit mustered on a cadence** rather than on an occasion — The Standing
- * Levy's spear, raised in the capital every so many turns.
- *
- * The subject is the calendar itself, so it is read by a turn phase
- * (`musterPeriodicUnits`) rather than asked a question about the board. The
- * cadence is an **absolute** comparison, `state.turn % every === 0`, rather
- * than a counter on the player: a countdown is state a phase has to tick, and
- * a phase that ticks it is a phase that can be skipped or run twice.
- *
- * It is not a `windfallRider` because there is no occasion to ride on, and it is
- * not a `foundingRider` because nothing is being founded. The piece arrives
- * through `realiseItem` like every other gifted unit, so the spawn convention
- * has one implementation and the levy goes on no payroll.
- *
- * `'bestMelee'` is `CompletionGrant`'s own word for "the best melee unit you
- * can build" (`buildingData.ts`), read by the same resolver, so a card and a
- * wonder cannot disagree about which spear an empire is owed.
- */
-interface CardPeriodicMusterEffect {
-  kind: 'periodicMuster';
-  /** Turns between musters. A turn musters when `turn % every === 0`. */
-  every: number;
-  /** Which piece. `'bestMelee'` asks the roster what this empire can raise. */
-  unit: UnitTypeId | 'bestMelee';
-  /**
-   * Where it appears: the seat of government, or (`'city'`) every town of the
-   * empire that `scope` admits — The Nation in Arms' towns with an Armoury.
-   */
-  where: 'capital' | 'city';
-  /** Which towns muster, for `where: 'city'`. Absent admits every town. */
-  scope?: CityScope;
-  /**
-   * What the levy is **born carrying** — The Levée en Masse's point of movement,
-   * kept for the rest of that piece's life.
-   *
-   * `Unit.stamp`'s ordinary shape (`UnitStamp`), handed to `createUnit` at the
-   * birth exactly as `cardUnitStamp`'s is and merged with it there, so a
-   * mustered piece raised under The Muster Roll is a veteran twice over and one
-   * routine writes the field. It is on **this** effect rather than said with a
-   * `unitStamp` clause beside it because a `unitStamp` reaches *every* piece the
-   * empire raises, and what the card promises is a mark on the levy it musters
-   * — the conscripts, not the whole army.
-   *
-   * A stamp is a **moment** (see `CardUnitStampEffect`): the piece keeps it when
-   * the Doctrine is gone, which is what "for the rest of the game" says and what
-   * a bonus read live could not.
-   */
-  stamp?: UnitStamp;
-  /**
-   * **Each unit costs its town a citizen** (Dominion batch D5): Total
-   * Mobilisation's "for a citizen". The citizen leaves through `loseCitizen`,
-   * the routine a famine and a levy use, and only when the unit has somewhere
-   * to stand. A town of one citizen raises nothing.
-   */
-  costsCitizen?: true;
-}
-
-/**
- * **A town takes a hex from a smaller foreign town beside it, on a cadence**
- * (Expansionist batch E4, The Encroaching Fields).
- *
- * On every turn where `turn % every === 0`, each of the empire's towns of at
- * least `minPopulation` citizens takes one hex, in founding order. The hex
- * belongs to another empire's town, lies beside this town's borders, is not a
- * town centre and is worked by nobody, and its town has fewer citizens than
- * this one. The hex nearest this town's centre is taken, ties going to the
- * lower hex index, and it changes hands with whatever stands on it (the
- * triage's reading 38). Run by the `encroachment` phase (`frontiers.ts`),
- * `periodicMuster`'s calendar.
- */
-interface CardEncroachEffect {
-  kind: 'encroach';
-  /** Turns between moves. A turn moves when `turn % every === 0`. */
-  every: number;
-  /** The fewest citizens a town needs to take a hex. */
-  minPopulation: number;
-}
-
-/**
- * **A citizen moves to another town, on a cadence** (Expansionist batch E4).
- * Two sources:
- *
- *   · `'own'` (Migration): while the empire's spare happiness is nought or
- *     below, its largest town sends one citizen to its smallest town joined to
- *     the capital, if that town has fewer citizens (the triage's reading 36,
- *     which waits for the user's confirmation);
- *   · `'foreign'` (The Great Migration): while the empire's spare happiness is
- *     above nought and above another empire's, each town of that empire within
- *     `reach` hexes of this empire's borders, with at least two citizens, loses
- *     one to this empire's town nearest it (the triage's reading 37).
- *
- * Every empire's happiness is read once, before anybody moves. Run by the
- * `migration` phase (`frontiers.ts`) on every turn where `turn % every === 0`.
- */
-interface CardMigrationEffect {
-  kind: 'migration';
-  /** Turns between moves. A turn moves when `turn % every === 0`. */
-  every: number;
-  /** Whose towns the citizens come from. */
-  source: 'own' | 'foreign';
-  /** How far beyond this empire's borders a foreign town may stand. `'foreign'` only. */
-  reach?: number;
-}
-
 /**
  * **A drill**: at the end of a turn, some of this empire's units gain
  * experience (Dominion batch D1). The Drill Grounds (units standing in your
@@ -9379,43 +9185,6 @@ export interface CardLevyEffect {
 }
 
 /**
- * **What an empire's law hangs on a piece the moment it wades ashore** —
- * Admiralty's three turns of fighting strength for the men off the boats.
- *
- * The vocabulary's first *moment in a piece's life* that is not its birth, and
- * it is a shape of its own for exactly the reason `unitStamp` is one: a stamp is
- * written at a birth by `createUnit` and a landing is not a birth, so a card
- * that wanted the second could not say it with the first. It is not a
- * `windfallRider` either — a windfall pays an empire and this hangs on one
- * soldier — and not a `unitStat`, which is a *standing* reading of the board and
- * would give the bonus to a column that has been ashore for a decade.
- *
- * **What it hangs is an ordinary `TimedEffect`**, on `Unit.timed`, with an
- * absolute expiry (`state.turn + turns`) and no countdown anywhere: the effects
- * travel untouched and are read by whichever evaluator already reads them, so a
- * strength line hung by a landing joins `planCombat`'s list exactly as a rite's
- * does. That is the whole of why the shape carries a bag of effects rather than
- * a number — the day a card wants three turns of sight off the boats, it is a
- * data row.
- *
- * **Where it is written** is the disembark seam in `advanceAlongPath`
- * (`movement.ts`), and that is the one place it can be: a landing is a fact
- * about a *pair* of hexes (`isShoreStep`, the same reading `stepCost` prices the
- * crossing by), and `arriveOnTile` — the seam for what was standing on the hex —
- * is handed the destination alone. One hang per landing, on the piece that
- * landed, and a **second landing refreshes rather than stacks**: the piece
- * carries exactly one copy of the row, which is what "for three turns" says and
- * the only reading a soldier cannot farm by hopping in and out of the surf.
- */
-export interface CardLandfallEffect {
-  kind: 'landfall';
-  /** How many turns the blessing runs, from the turn the piece came ashore. */
-  turns: number;
-  /** What is hung on it, read by the ordinary evaluators. */
-  effects: CardEffect[];
-}
-
-/**
  * A building a card makes available. **Declared and deferred**: nothing in the
  * game can buy a building with gold yet, so The Gilded Court's Gilded Hall has
  * no mechanism to unlock into. The shape is here so the row can name it and the
@@ -9438,38 +9207,6 @@ interface CardUnlocksBuildingEffect {
    * sentence that says why.
    */
   scope?: CityScope;
-}
-
-/**
- * **An improvement row a seated card opens for the seat's workers**
- * (Expansionist batch E4): The Keeps' Keep, The Polders' polder and Outposts'
- * outpost.
- *
- * `CardUnlocksBuildingEffect`'s twin one table over, and a rule from the day it
- * was written: `cardUnlocksImprovement` reads it for a row marked
- * `ImprovementDef.unlockedByCard`, so whether a worker may build the row is one
- * question with one answer. It is read only while the card is seated, because
- * the text has no "Once drafted" (the triage's reading 31). A charter opens a
- * tended work the other way, by being held (`CharterSpec.unlocks.improvement`).
- */
-interface CardUnlocksImprovementEffect {
-  kind: 'unlocksImprovement';
-  improvement: ImprovementId;
-}
-
-/**
- * **Workers may lay a kind of work on unowned ground near the borders**
- * (Expansionist batch E4, The Garden Frontier). `works` names the rows it
- * reaches, and `'tended'` is the tended works. `reach` is how many hexes beyond
- * the empire's borders such a hex may lie. A hex worked there joins the
- * empire's nearest town when the work is laid, and ground a rival owns is never
- * taken (the triage's reading 34). Read by `improvementGroundError` through
- * `worksBeyondReach`, and by `claimGroundForWork` for the claim.
- */
-interface CardWorksBeyondEffect {
-  kind: 'worksBeyond';
-  works: 'tended';
-  reach: number;
 }
 
 /**
@@ -9531,14 +9268,7 @@ interface CardUnlocksUnitEffect {
 interface CardPantheonSlotsEffect {
   kind: 'pantheonSlots';
   amount: number;
-  /**
-   * **Room in the religion's own house instead of the pantheon** (batch DT15, The
-   * Seven Councils). A row with a `pool` opens no god. `cardPantheonSlots` asked
-   * with no pool skips it, and asked with that pool adds it to the pool's slots.
-   * `poolSlotsFor` (`religion.ts`) reads the law of the seat that founded the
-   * religion (batch DT19c), so a seat that founded two religions gains the room in
-   * each.
-   */
+  /** A named pool adds slots to that belief pool instead of the pantheon. */
   pool?: ReligionBeliefPool;
 }
 
@@ -9697,24 +9427,6 @@ type ZocRuleId =
    * army, which is the filter's own reading everywhere else.
    */
   | 'ignored';
-
-/**
- * More out of one turn of a **project** — the Water Clock of Su Song's beakers
- * on Scholarship.
- *
- * `pays` is a *delta* on the project's printed conversion, added where the
- * payout is banked (`payProject`, `cities.ts`) and nowhere else. It is a flat
- * addition to what comes **out**, never to the hammers going in, so Entry XXVI's
- * argument is untouched: the hammers were staged on their way into the basket
- * and this does not multiply them, it enlarges the printed rate. A card that
- * wanted a *percentage* of a conversion would be reopening that argument and is
- * deliberately not expressible.
- */
-interface CardProjectRiderEffect {
-  kind: 'projectRider';
-  project: ProjectId;
-  pays: ProjectPayout;
-}
 
 /**
  * Renown, paid **every turn** — the fifth Entry XVIII bucket said as a card
@@ -9960,76 +9672,6 @@ export interface CardPressureEffect {
   per?: number;
   /** The most helpings that ever press. */
   max?: number;
-}
-
-/**
- * Gold off what **one piece** costs its empire every turn — The Quartermasters'
- * shilling, The War Chest's three, The Wintering Grounds' whole payroll.
- *
- * `CardRule`'s `unitUpkeep` and this shape are two dials on one ledger and
- * neither is the other, which is why both exist. That rule is a **percentage on
- * the payroll total** — Tyranny takes thirty percent off the army, whatever the
- * army is — and this is a **flat figure per soldier**, which is the only way to
- * say "a knight costs one less" without saying a different thing about a
- * warrior. `CardEffectAmplifierEffect`'s `percent`/`amount` pair, one ledger
- * over, and split across two shapes rather than fused because the two land in
- * different arithmetic: a share of a total, and a walk of the pieces.
- *
- * It joins `explainUnitUpkeepRebate` (`upkeep.ts`) as **its own labelled line**
- * beside the percentage's, which keeps both halves of that function's bargain:
- * rule 5 says the ledger shows what the army costs and then what the law gives
- * back, and `disbandCandidate` goes on picking off the *gross* figures so the
- * creditors' choice is the same under every government. The whole rebate is
- * clamped to the payroll — a card that pays more than the army costs pays the
- * army off and stops, because a treasury that earned coin by keeping soldiers
- * would be a mint.
- *
- * `class` is the ordinary `UnitFilter`, so a row says "military units" by asking
- * the roster; `where` is asked of the hex the piece is standing on, exactly as
- * `CardUnitStatEffect.where` is, because "no upkeep outside your borders" is a
- * fact about where the army *is* and a payroll is settled once a turn wherever
- * it happens to be standing.
- */
-/**
- * Gold **added to** what one piece costs its empire every turn — The Reckless
- * Levy's coin a soldier (*"every unit costs one more coin to keep"*, the user's
- * ruling of 2026-09-06).
- *
- * `CardUpkeepRebateEffect`'s twin, field for field and clause for clause, and a
- * shape of its own rather than that one with a negative `amount`: a give-back is
- * clamped (a card cannot turn a payroll into a mint) and a charge is not (an
- * empire that cannot pay goes into arrears, which the game already answers), so
- * the two read the same and behave differently, and a row saying "−1 rebate"
- * would be a row nobody could read out loud. The house rule is the deck's: a
- * card whose text needs a shape defers or gets the shape, never a near-fit.
- *
- * It is deliberately **not** `CardRule`'s `unitUpkeep` either. That rule is a
- * percentage of the payroll total and its one field is called `percent`; a coin
- * a soldier put in it would be a number the describer prints as a percentage and
- * a designer reads as one. A share of a total and a walk of the pieces are two
- * arithmetics, which is exactly the argument the rebate's docblock makes above.
- *
- * Charged only on pieces the empire is **already paying for** (`costOf` > 0), so
- * the three exemptions stand: a levy makes an army dearer, it does not start
- * taxing settlers. It joins `explainEmpireGold`'s unit-maintenance line as its
- * own labelled charge through `explainUnitUpkeepSurcharge` (`upkeep.ts`) — the
- * same one fold the rebate's give-back lands in, never a second one.
- */
-interface CardUpkeepSurchargeEffect {
-  kind: 'upkeepSurcharge';
-  /** Gold added to each matching piece's own figure. */
-  amount: number;
-  /** Which pieces. Absent reaches every one this empire pays for. */
-  class?: UnitFilter;
-  /** Where the piece must be standing. Absent means anywhere. */
-  where?: 'ownTerritory' | 'foreignTerritory';
-  /**
-   * **Only pieces holding this rank or a higher one** (Dominion batch D8, for
-   * Centurions' old "costs 2 more upkeep"). No row uses it since batch DT1, when
-   * Centurions moved to a rebate. The field stays in the engine, and
-   * `dominionDoctrines.test.ts` tests it on a lent row.
-   */
-  rank?: RankId;
 }
 
 export interface CardUpkeepRebateEffect {
@@ -10414,42 +10056,6 @@ export interface CardPeriodicEffect {
 }
 
 /**
- * **Your every-N-turn cards come round sooner** — the shortener of
- * `docs/history/fewer-things.md` §4 (The Almanac of Hours, The Great Clock, Horology's
- * Water Clock), and the reason "every 5, shortened by 2" is a different card
- * from "every 10".
- *
- * It reaches **every** periodic Order this empire holds, sums with every other
- * shortener before one subtraction, and the period floors at **two turns** so a
- * stack cannot buy a boon every turn.
- *
- * What happens to a stamp already made
- * ------------------------------------
- * The rule, stated once and pinned in `test/sim/statecraft.test.ts`: **a change
- * of clock moves every outstanding stamp by the change in period**, and by
- * nothing else —
- *
- *     nextFiresTurn += newPeriod − oldPeriod
- *
- * so a boon three turns from firing is two turns from firing the instant a
- * shortener of one is slotted, and three again if it is taken out. It is exact,
- * symmetric and reversible, which is what keeps slotting and unslotting a
- * shortener from being a way to farm a boon or a way to lose one. The stamp may
- * land on a turn already past, which simply means the boon is due at the next
- * end of turn — the phase compares, it does not count.
- *
- * The change is noticed by the phase itself (`SlottedOrder.firePeriod` records
- * the clock the stamp was made under), so slotting a shortener needs no hook in
- * the reducer: the only moment anything fires is the only moment anything has to
- * be re-stamped.
- */
-interface CardPeriodShortenEffect {
-  kind: 'periodShorten';
-  /** Turns off every periodic Order's clock. Shorteners sum; the floor is two. */
-  turns: number;
-}
-
-/**
  * **A share on what one town earns in renown** — the Heroic Epic's *"this city
  * gains +50% renown"* (`docs/history/tech-gifts.md` §7).
  *
@@ -10535,102 +10141,6 @@ interface CardRouteShare {
   percent: number;
 }
 
-/**
- * A deed the **last age** counts, for the four Æra V bead Orders.
- *
- * A union of its own rather than a widening of `BeadOccasion`, and the reason is
- * that the two lists answer different questions. `BeadOccasion` is *what the
- * world announces* — thirteen firsts a deck may race for, each hooked once — and
- * every one of them is already announced whether or not anybody is looking. These
- * four are things the game does not announce at all, because until now nothing
- * paid for them: a draft turned down, a town burnt, a proclamation read, and a
- * node of the last age. Each is hooked at its own single seam and each is asked
- * of one empire.
- *
- * They are named for the deed and never for the card, so a second row wanting
- * "each time you raze a city" is a JSON row rather than a fifth occasion.
- * `docs/audit/orchestrator.md` H3; reconciling the four occasion unions is H6's.
- */
-export type OrderBeadOccasion =
-  /** A technology of the last age of the chart was finished. `settleResearch`. */
-  | 'lastAgeTechnology'
-  /** A whole Order draft was turned down. `settleOrderSkip`. */
-  | 'draftPassed'
-  /** A city this empire held was pulled down. `razeCityAt`. */
-  | 'cityRazed'
-  /** A prophet spoke. `proclaimAt`. */
-  | 'proclamationMade';
-
-/**
- * **A glass bead of your own, on a deed you choose to do** — the shape the four
- * Æra V bead Orders were written for and waited on (`docs/audit/dead-code.md`
- * §1.5: four rows, one shape).
- *
- * It is a *rider on an occasion*, which is what keeps it out of the bead
- * machinery's way: the row names a **grant** bead (`data/beads.json`) and the
- * occasion that mints it, `statecraft.ts` answers which rows a live card mints,
- * and `awardBead` is still the one and only writer of `Player.beads`. So the
- * bead is announced, registered, diffed onto the rod and shown on the Abacus by
- * exactly the machinery every other bead in the game uses, and the card added
- * nothing beside it. The bead row carries `repeatable`, which is what lets one
- * empire mint it more than once — see `BeadGrantDef.repeatable`.
- *
- * `every` is a **rhythm**, not a cap: The Great Enquiry pays on every second
- * node of the last age, and the count it is measured against is the empire's own
- * running total of that occasion, which only a seam that already keeps one can
- * supply. An effect asking for a rhythm at a seam that counts nothing mints
- * nothing rather than paying every time — the honest refusal, because the
- * alternative is a card quietly paying twice what its own words promise.
- *
- * **Who may hold it is the deal's rule and not this one.** `OrderDef.fromAge`
- * keeps these four rows out of every bag before the last age (`drawablePool`,
- * the ruling of 2026-09-06 item (l)), so "earned only there" is true of a card
- * nobody can be holding earlier, and a second age gate here would be the same
- * rule written twice.
- */
-/**
- * **A verb the tree teaches, held without the node that teaches it** — The
- * Muses' Call's *"great people may be called before the technology that opens
- * them"*.
- *
- * An `AbilityId` is the one register for *"may this empire do that"*
- * (`techData.ts`): embarkation, the siege, the five rites, and the door the
- * great-person offer opens behind. Until B1 every one of them was a fact about
- * the *tree* alone — `techsGrant` walked the researched list and that was the
- * whole answer — and a card that wanted to open one of those doors had nothing
- * to say.
- *
- * **Why a card may open a door a technology opens.** The ability union is
- * deliberately a list of *verbs* rather than a list of nodes: it exists so that
- * a rule can ask "may this empire call a great person" without knowing which
- * node happens to teach it today, which is exactly what let the tree pass move
- * the gate with one line of `data/techs.json`. A Doctrine that says the same
- * sentence is asking the same question, so the honest place for it is the same
- * door — not a second flag on the player, and not a clause bolted to the one
- * seam that reads it. What changes is only *who may answer*: the tree, or the
- * empire's own law.
- *
- * **`hasAbility` (`tech.ts`) is the only reader**, and that is the whole of the
- * discipline. It was already the sibling every surface but the movement
- * evaluator asked; it is now `techsGrant` **or** this shape, in one function, so
- * a rule that gates on a verb cannot come to disagree with the card that grants
- * it. A second reader here would be a second answer to "may this empire do
- * that", which is the drift the ability register exists to prevent.
- */
-interface CardGrantsAbilityEffect {
-  kind: 'grantsAbility';
-  ability: AbilityId;
-}
-
-interface CardBeadOccasionEffect {
-  kind: 'beadPerOccasion';
-  occasion: OrderBeadOccasion;
-  /** Which bead row is minted. A grant row, and a repeatable one. */
-  bead: BeadGrantId;
-  /** Mint on every nth occasion instead of on each. Absent is every one. */
-  every?: number;
-}
-
 /** Everything a card may say. One union, one evaluator (`statecraft.ts`). */
 export type CardEffect =
   // Batch E5: town `pays`, hex `pays`, empire `pays`, route `pays`,
@@ -10662,7 +10172,6 @@ export type CardEffect =
   // Batch H6: `actionRule`, `behaviorRule`, `cityRule` and `zocRule` were four
   // names for one evaluation and are retired into this one. See `CardRuleEffect`.
   | CardRuleEffect
-  | CardPeriodicMusterEffect
   // Dominion batch D1: units gain experience at the end of a turn.
   | CardDrillEffect
   // Dominion batch D7: a town's food surplus into production, and the yields
@@ -10675,26 +10184,19 @@ export type CardEffect =
   // Batch L: a town may spend one citizen on what the card names.
   | CardLevyEffect
   // E4b's one new shape: a moment in a piece's life that is not its birth.
-  | CardLandfallEffect
   | CardUnlocksBuildingEffect
   | CardUnlocksUnitEffect
   // Expansionist batch E4: a seated card opens a work row, tended works on
   // ground beyond the borders, and two shapes that run on a cadence.
-  | CardUnlocksImprovementEffect
-  | CardWorksBeyondEffect
-  | CardEncroachEffect
-  | CardMigrationEffect
   // Expansionist batch E9: a work counts as older for the empire's cards.
   | CardWorkAgeEffect
   | CardPantheonSlotsEffect
   | CardPurchaseRiderEffect
-  | CardProjectRiderEffect
   | CardRenownEffect
   | { kind: 'buildingRelic'; building: BuildingId; science: number; culture: number }
   | CardPressureRuleEffect
   | CardPressureEffect
   | CardUpkeepRebateEffect
-  | CardUpkeepSurchargeEffect
   // The engine shapes of `docs/history/fewer-things.md` §4 and `docs/history/tech-gifts.md` §7,
   // built as batch A of `docs/fewer-things-plan.md` ahead of the rows that
   // would use them. Batches D through F wrote those rows, and all seven shapes
@@ -10708,13 +10210,11 @@ export type CardEffect =
   // one type.
   | CardTypeAmplifierEffect
   | CardPeriodicEffect
-  | CardPeriodShortenEffect
   | CardCityRenownPercentEffect
   // H3's one new shape (`docs/audit/orchestrator.md`): the four Æra V bead
   // Orders had `effects: []` and were being dealt paying nothing.
-  | CardBeadOccasionEffect
   // B1's one new shape: The Muses' Call opens a door the tree opens.
-  | CardGrantsAbilityEffect;
+;
 
 /** Every `kind` in the union, for the register test that pins the evaluator. */
 export type CardEffectKind = CardEffect['kind'];
@@ -10764,18 +10264,8 @@ interface GovernmentDef extends CardDefBase {
    * is how every chair read before typed chairs came back.
    */
   chairMix?: ChairMix;
-  /**
-   * **Withdrawn from the offer** (batch C2): never offered at any tier, and
-   * still fully readable, for `OrderDef.retired`'s reason. The tier-38
-   * governments (The Empire, The Commonwealth and The Magisterium) were meant
-   * for a fifth age the game does not have, and the user left them
-   * unimplemented (2026-10-16). Their rows stay so the Compendium can print
-   * them; `GOVERNMENT_TIERS` and `governmentsAtTier` skip them.
-   *
-   * Theocracy is the fourth retired row (batch G1, the user's ruling of
-   * 2026-11-10): the Aristocracy takes its place at tier 10. Its row keeps its
-   * tier, chairs, mix, effects and text, so the Compendium prints it as it was.
-   */
+  /** Hide this row from new offers and build lists. Version 270 removes
+   * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
 }
 
@@ -10809,25 +10299,8 @@ export interface DoctrineDef extends CardDefBase {
    * above); on a pre-rework row it is the band it would have been dealt in.
    */
   band: Band;
-  /**
-   * **Withdrawn from the pool**: never dealt, and still fully readable.
-   * `OrderDef.retired` at the Doctrine's scale, and it is a second field rather
-   * than one on `CardDefBase` for the reason the pools are two functions: an
-   * Order leaves a *pool*, a Doctrine leaves a *tier*, and each is read by the
-   * one function that deals its own kind.
-   *
-   * The distinction it draws is `OrderDef.retired`'s exactly. A Doctrine the
-   * design has taken out (Athenaeum of the Road, 2026-09-03) is not a Doctrine
-   * that never existed: a save from before the cut may hold it adopted, and a
-   * row deleted outright would be a save that cannot be replayed — `anyCardDef`
-   * would throw on an id in the log. So the row stays, its effects stay live
-   * for whoever holds it, and `poolDoctrines` simply stops dealing it.
-   *
-   * A tier of 0 says something different and both are needed: that is a row
-   * *never finished*, waiting on a pool to be written for it, and it says so in
-   * `deferred`. This is a row that was finished, was dealt, and has been taken
-   * back out.
-   */
+  /** Hide this row from new offers and build lists. Version 270 removes
+   * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
   /**
    * **Offered only to a seat that holds a tended-work charter** (batch DT5):
@@ -11505,15 +10978,6 @@ export interface CommissionSpec {
 interface OrderDef extends CardDefBase {
   /** Show the current values of this Order’s empire counts on the card. */
   showCountValue?: true;
-  /**
-   * The government pool this row was dealt from **before the decks rework**,
-   * and the office it fitted. Both **left in place and read by no draw** (D1a):
-   * `poolOrders`/`poolOfGovernment` still answer for the retired shelves so a
-   * save that holds one of these rows reads as it did, and the Compendium
-   * prints the fields, but nothing live deals by them. A row written after the
-   * rework carries neither.
-   */
-  pool?: OrderPool;
   slot?: SlotType;
   /**
    * **Which decks this card belongs to** — the draw's first question since the
@@ -11615,25 +11079,8 @@ interface OrderDef extends CardDefBase {
    * and a reward paid once when it is met. See `CommissionSpec`.
    */
   commission?: CommissionSpec;
-  /**
-   * **Withdrawn from the pool**: never dealt, and still fully readable.
-   *
-   * A card the design has taken out (The Loose Rein, 2026-08-28) rather than a
-   * card that never existed, and the distinction is the whole point: an empire
-   * that holds it holds it still — `anyCardDef` resolves the id and its effects
-   * fold like any other's — and a row deleted outright would be a log that
-   * cannot be replayed. So the row stays, its effects stay live for whoever
-   * holds it, and `poolOrders` simply stops dealing it.
-   *
-   * The row is not, however, keeping an *older* save readable: `loadGame` tests
-   * the schema for exact equality and a retirement is itself a bump, so the
-   * only save that can name a withdrawn card is one this build wrote. What the
-   * row is really for is the two readings above plus the third: the Compendium
-   * walks `ORDER_IDS` and `DOCTRINE_IDS` unfiltered, so **a withdrawn card is
-   * still printed in full** — name, slot, pool, rarity, line, clauses, flavour
-   * and note — which is what "still fully readable" means and why none of those
-   * fields may be trimmed off a retired row.
-   */
+  /** Hide this row from new offers and build lists. Version 270 removes
+   * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
   /**
    * **Dealt only from this age on** (the user, 2026-09-06: "the era 4 victory
@@ -11815,11 +11262,7 @@ interface StatecraftConfig {
   orders: Record<OrderId, OrderDef>;
 }
 
-/**
- * **The eight files an Order may come from** — the retired shelf and the seven
- * deck files, in the order the registry folds them: the shelf first (it is the
- * table's history), then the six decks in `DECK_IDS` order, then the commons.
- */
+/** The six decks and their shared card file. */
 type DeckFile = DeckId | 'common';
 
 /** The deck files in fold order. `common` last. See `DeckFile`. */
@@ -11835,14 +11278,7 @@ const DECK_FILE_JSON: Record<DeckFile, { orders: Record<string, unknown>; doctri
   common: commonDeck,
 };
 
-/**
- * **One registry from eight files**, and the one place a collision is caught:
- * an id written twice — in two decks, or in a deck and on the retired shelf —
- * throws at load, because two rows under one id would be a card that pays one
- * thing on one screen and another in the draw. `test/sim/decks.test.ts` pins
- * the uniqueness against the raw files as well, so the failure has a name in
- * the register before it has a stack trace at boot.
- */
+/** Combine deck rows and reject duplicate Order IDs. */
 function foldOrders(): Record<string, unknown> {
   const folded: Record<string, unknown> = {};
   const from: Record<string, string> = {};
@@ -11857,7 +11293,6 @@ function foldOrders(): Record<string, unknown> {
       from[id] = file;
     }
   };
-  add('data/statecraft.json', statecraftJson.orders);
   for (const file of DECK_FILES) add(`data/decks/${file}.json`, DECK_FILE_JSON[file].orders);
   return folded;
 }
@@ -11879,18 +11314,11 @@ export function governmentTierForDoctrineBand(band: number): number {
   return Number.isInteger(band) && band >= 1 ? (tiers[band - 1] ?? 0) : 0;
 }
 
-/**
- * **One registry of Doctrines from every file** (batch C3): the retired shelf
- * in `statecraft.json` first, then each deck file's `doctrines` map in
- * `DECK_FILES` order — `foldOrders`' shape, and its collision check. A deck
- * row's `tier` is filled in here from its `band`
- * (`governmentTierForDoctrineBand`), so the data says each Doctrine's tier as
- * its sheet does and the pairing is written once.
- */
+/** Combine Doctrine rows, reject duplicate IDs and derive the adoption tier from each band. */
 function foldDoctrines(): Record<string, unknown> {
   const folded: Record<string, unknown> = {};
   const from: Record<string, string> = {};
-  const add = (file: string, rows: Record<string, unknown>, derive: boolean): void => {
+  const add = (file: string, rows: Record<string, unknown>): void => {
     for (const [id, row] of Object.entries(rows)) {
       if (Object.prototype.hasOwnProperty.call(folded, id)) {
         throw new Error(
@@ -11898,12 +11326,11 @@ function foldDoctrines(): Record<string, unknown> {
         );
       }
       const def = row as { band?: number };
-      folded[id] = derive ? { ...def, tier: governmentTierForDoctrineBand(def.band ?? 0) } : row;
+      folded[id] = { ...def, tier: governmentTierForDoctrineBand(def.band ?? 0) };
       from[id] = file;
     }
   };
-  add('data/statecraft.json', statecraftJson.doctrines, false);
-  for (const file of DECK_FILES) add(`data/decks/${file}.json`, DECK_FILE_JSON[file].doctrines ?? {}, true);
+  for (const file of DECK_FILES) add(`data/decks/${file}.json`, DECK_FILE_JSON[file].doctrines ?? {});
   return folded;
 }
 
@@ -12009,48 +11436,6 @@ export function cardDef(id: CardId): CardDefBase {
 export function cardName(id: CardId): string {
   if (isOrderId(id) || isDoctrineId(id) || isGovernmentId(id)) return cardDef(id).name;
   return String(id);
-}
-
-// --- pools ------------------------------------------------------------------
-
-/**
- * Every Order in one pool, in file order — **retired rows excluded**.
- *
- * The one reader of `OrderDef.retired`, which is what makes withdrawing a card a
- * one-field decision: every draw and every screen that lists
- * a pool comes through here, so a row taken out is out of all of them at once
- * and still readable by a save that holds it.
- */
-export function poolOrders(pool: OrderPool): OrderId[] {
-  return ORDER_IDS.filter((id) => orderDef(id).pool === pool && orderDef(id).retired !== true);
-}
-
-/**
- * Which Order pool a government opens.
- *
- * A government's *tier* decides it rather than its id, so the three tier-4
- * governments all open pool I and a fourth added to that tier needs no edit
- * here. The chiefdom is tier 0 and opens the chiefdom pool.
- *
- * The thresholds are the **rungs of the ladder**, read as "up to and including
- * the n-th rung", so they move with `tierLadder` and with nothing else. They
- * were 3 and 7 until the pacing retune of 2026-08-27 widened the ladder to
- * 4/10/18 — a player was reaching the third rung on turn twenty-nine, in Age I.
- *
- * **Every rung has its own pool since 2026-09-05.** The last clause used to be
- * a bare `return 'governmentIII'`, which meant the tier-29 governments and the
- * top-tier ones re-dealt the shelf their predecessor had already emptied: a full
- * game drew no card it had not seen after Æra III, and adopting The Curia or
- * The Empire bought a wider council with nothing new to seat in it.
- */
-export function poolOfGovernment(id: GovernmentId): OrderPool {
-  const tier = governmentDef(id).tier;
-  if (tier <= 0) return 'chiefdom';
-  if (tier <= 4) return 'governmentI';
-  if (tier <= 10) return 'governmentII';
-  if (tier <= 18) return 'governmentIII';
-  if (tier <= 26) return 'governmentIV';
-  return 'governmentV';
 }
 
 /**
@@ -12397,25 +11782,6 @@ export function charterThatOpensImprovement(improvement: ImprovementId): OrderId
 }
 
 /**
- * The card that opens this improvement row: the charter that names it, or
- * (Expansionist batch E4) the Order whose `unlocksImprovement` effect names it.
- * `null` when no card does. Retired rows are skipped. The refusal sentence and
- * the Compendium read it; the gate asks the seat (`cardUnlocksImprovement`).
- */
-export function cardThatOpensImprovement(improvement: ImprovementId): OrderId | null {
-  const charter = charterThatOpensImprovement(improvement);
-  if (charter !== null) return charter;
-  for (const id of ORDER_IDS) {
-    const def = orderDef(id);
-    if (def.retired === true) continue;
-    for (const effect of def.effects) {
-      if (effect.kind === 'unlocksImprovement' && effect.improvement === improvement) return id;
-    }
-  }
-  return null;
-}
-
-/**
  * **Is this row on any shelf at all?** The one reading of what keeps a row out
  * of every pool, so the three reasons are stated once:
  *
@@ -12494,4 +11860,9 @@ export function charteredTechIds(): TechId[] {
 /** Is this technology one only a charter opens? See `charteredTechIds`. */
 export function techIsChartered(tech: TechId): boolean {
   return charteredTechIds().includes(tech);
+}
+
+/** The active charter that opens an improvement, or null for an ordinary work. */
+export function cardThatOpensImprovement(improvement: ImprovementId): OrderId | null {
+  return charterThatOpensImprovement(improvement);
 }

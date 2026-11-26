@@ -15,7 +15,6 @@ import '../ui/inPlayScreen.css';
 import { IN_PLAY_MARK_IDS, IN_PLAY_MARKS, inPlayMarkDataUri } from '../art/inPlayMarks';
 import { BUILDING_IDS, isWonder } from '../sim/buildingData';
 import { GREAT_PERSON_IDS, greatPersonDef } from '../sim/greatPeopleData';
-import { MALICE_IDS, maliceDef } from '../sim/maliceData';
 import { BELIEF_IDS, RITE_IDS, beliefDef, riteDef } from '../sim/religionData';
 import { buildingDef } from '../sim/buildingData';
 import { ORDER_IDS, orderDef, orderIsDealt } from '../sim/statecraftData';
@@ -30,7 +29,6 @@ import {
   inPlayEmptyChairsNode,
   inPlayMoreNode,
   legacyMedalNode,
-  maliceCardNode,
   temporaryTagNode,
   wonderPlateNode,
   scrollFaceNode,
@@ -78,10 +76,6 @@ const METERS: PlateFigure[] = [
   { voice: 'culture', amount: 3 },
   { voice: 'happiness', amount: 1 },
 ];
-const COST: PlateFigure[] = [
-  { voice: 'science', amount: -10 },
-  { voice: 'happiness', amount: -6 },
-];
 
 export function drawInPlayForms(into: HTMLElement): void {
   // The marks.
@@ -98,7 +92,6 @@ export function drawInPlayForms(into: HTMLElement): void {
   const belief = BELIEF_IDS[0]!;
   const person = GREAT_PERSON_IDS[0]!;
   const rite = RITE_IDS[0]!;
-  const malice = MALICE_IDS[0]!;
   const order = ORDER_IDS.find((id) => orderIsDealt(id))!;
 
   // The full faces.
@@ -117,10 +110,9 @@ export function drawInPlayForms(into: HTMLElement): void {
   figure(tops, temporaryTagNode(sample('timed', 'timed', riteDef(rite).name, rite, { sub: 'Quito', endsTurn: 81 }), [{ voice: 'food', amount: 21 }]), 'a timed tag');
 
   // The same faces with their text, as the hover shows them.
-  const full = cloth(block(into, 'With their text', 'The same faces with the piece’s own sentences, as the hover shows them. A malice wears its own card.'));
+  const full = cloth(block(into, 'With their text', 'The same faces with the piece’s own sentences, as the hover shows them.'));
   figure(full, wonderPlateNode(sample('wonder', 'wonder', buildingDef(wonder).name, wonder, { sub: 'with Cusco' }), PAYS, { text: true }), 'a wonder, on hover');
   figure(full, beliefTabletNode(sample('belief', 'belief', beliefDef(belief).name, belief, { sub: 'pantheon' }), METERS, { text: true }), 'a belief, on hover');
-  figure(full, maliceCardNode(sample('malice', 'order', maliceDef(malice).name, malice), COST), 'a malice, on hover');
 
   // The cards on the board, one of each kind, in their frames.
   const board = cloth(
@@ -142,7 +134,6 @@ export function drawInPlayForms(into: HTMLElement): void {
   card(sample('legacy', 'legacy', greatPersonDef(person).name, person), 'legacy', { science: 1240, culture: 12 }, 'a legacy: the portrait seal on its ribbon');
   card(sample('belief', 'belief', beliefDef(belief).name, belief), 'belief', { faith: 85 }, 'a belief: the arched tablet');
   card(sample('order', 'order', orderDef(order).name, order), 'order', { science: 949, culture: 18 }, 'an Order, in its rarity’s frame');
-  card(sample('malice', 'order', maliceDef(malice).name, malice), 'order', { science: -10, happiness: -6 }, 'a malice: a loss in the debit red');
   card(sample('commission', 'met', 'The Measure of the Land', null, { metTurn: 100 }), 'met', { science: 424 }, 'a met commission: the scroll and its seal', {}, { note: { words: CARD_WORDS.metOnTurn, figure: '100' } });
   card(sample('commission', 'met', 'The Golden Bull', null, { metTurn: 89 }), 'met', {}, 'a reward paid once: no figure', {}, { note: { words: CARD_WORDS.metOnTurn, figure: '89' }, idle: CARD_WORDS.paidOnce });
   card(sample('charter', 'charter', 'The Chantries', null), 'charter', { culture: 36, faith: 36 }, 'a charter: the deed, its figure in no sum', { inNoSum: true }, { note: { words: CARD_WORDS.opens('the Chapel') } });

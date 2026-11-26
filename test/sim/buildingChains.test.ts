@@ -17,7 +17,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BUILDING_IDS, type BuildingId, buildingDef } from '../../src/sim/buildingData';
-import { BEAD_DATA, prerequisiteBuilding } from '../../src/sim/beadData';
+
 import {
   buildingProductionCost,
   foundCityAt,
@@ -79,7 +79,6 @@ function learnUpTo(state: GameState, playerId: number, id: BuildingId): void {
 
 /** Every row that names a parent, read off the marker rather than off a list. */
 const CHAINED = BUILDING_IDS.filter((id) => buildingDef(id).requiresBuilding !== undefined);
-const RETIRED = BUILDING_IDS.filter((id) => buildingDef(id).retired === true);
 const UNIQUES = BUILDING_IDS.filter(
   (id) => buildingDef(id).oncePerEmpire === true && buildingDef(id).endsTheGame !== true,
 );
@@ -110,7 +109,6 @@ describe('a chained building wants its parent standing in the same town', () => 
       temple: 'shrine',
       sainteChapelle: 'temple',
       sankoreMadrasa: 'library',
-      longjiangDockyard: 'harbour',
       // M2 (`docs/flags.md` (eeeeee), 2026-09-15): the two middle-age military
       // halls stand on the drill yard, as the Shipyard stands on the Harbour.
       warHall: 'barracks',
@@ -189,87 +187,6 @@ describe('a chained building wants its parent standing in the same town', () => 
     realiseItem(g.state, city, { kind: 'building', id: 'amphitheater' });
     expect(city.buildings).toContain('amphitheater');
     expect(city.buildings).not.toContain('monument');
-  });
-});
-
-// --- the withdrawn rows ------------------------------------------------------
-
-describe('a withdrawn building keeps its row and leaves the game', () => {
-  it('lists every retired building and wonder', () => {
-    expect([...RETIRED].sort()).toEqual(
-      [
-        // **The Armoury came back** in M2 (`docs/flags.md` (eeeeee), 2026-09-15):
-        // the withdrawn row re-opened as the engine-and-bow drill hall at
-        // Mathematics, one id rather than a second Armoury beside a withdrawn one.
-        'baths',
-        'bellTower',
-        'clocktower',
-        'examinationHall',
-        'funeralGames',
-        // **The Keep** (Expansionist batch E0): retired so that the game has one
-        // Keep, the improvement of the card The Keeps. Only the retired Vigil
-        // Charter unlocked the building.
-        'keep',
-        'mint',
-        'monastery',
-        // **The Printing House came back** in batch E4b: what it was waiting on
-        // was a route that could pay the town it *ends* at, and that is one
-        // field on `routeYield` now (`destination`). Movable Type opens it, as
-        // it always did.
-        'reliquary',
-        'waterClockOfSuSong',
-        'steleOfLaws',
-        // **The Terraces** (batch L8, `docs/flags.md` (bbbbb)): not a row the
-        // fewer-things pass cut, but a hall the user re-cut as a *field* — the
-        // improvement of the same name is Pachacuti's unique now, and the row
-        // stays here for the saves that raised it and for the book's bench.
-        'terraces',
-      ].sort(),
-    );
-  });
-
-  it('is refused by the queue in its own sentence, however much tech is held', () => {
-    const g = game();
-    const city = found(g.state, 0);
-    for (const id of RETIRED) {
-      learnUpTo(g.state, 0, id);
-      expect(buildError(g.state, 0, 'building', id, city), id).toBe(
-        `${buildingDef(id).name} is no longer built`,
-      );
-    }
-  });
-
-  it('keeps paying where one already stands — the stones, not the decision', () => {
-    // A save from before the cut replays into towns that hold a Mint, and it is
-    // worth exactly what its row says. The refusal is about what a town may
-    // *decide* to build, and nothing about a withdrawn row's yields moved.
-    const g = game();
-    const city = found(g.state, 0);
-    const before = foldCity(g.state, city).gold;
-    city.buildings.push('mint');
-    bumpRevision(g.state);
-    refreshCityDerived(g.state, city);
-    expect(foldCity(g.state, city).gold).toBe(before + buildingDef('mint').gold);
-  });
-
-  it('is never a row the tree is asked to make available', () => {
-    // Withdrawn rows stay on their nodes so a v72 log's `unlocks` reading is
-    // unchanged; six nodes therefore hand over nothing buildable, and re-gifting
-    // them is the tree batch's. Recorded here so the debt is visible in a test
-    // run rather than only in a doc.
-    const orphaned = TECH_IDS.filter((tech) => {
-      const rows = techDef(tech).unlocks.buildings ?? [];
-      const unlocks = techDef(tech).unlocks;
-      const otherGifts = (unlocks.units?.length ?? 0) + (unlocks.abilities?.length ?? 0);
-      return rows.length > 0 && otherGifts === 0 && rows.every((id) => buildingDef(id).retired === true);
-    });
-    // Movable Type left the list in batch E4b: the Printing House it opens is
-    // live again, so the node hands over something buildable once more.
-    // Machinery left it in M2 (2026-09-15): the Armoury it named came back live
-    // at Mathematics, and a buildable reachable from two nodes is the data bug
-    // `techUnlocks.test.ts` refuses — so the row left Machinery with the cut.
-    // The Civil Service left it in batch TT2: it opens the Courthouse now.
-    expect([...orphaned].sort()).toEqual([]);
   });
 });
 
@@ -511,43 +428,5 @@ describe('empire buildings on the ordinary research tree', () => {
     expect(piece.freeUpkeep).toBe(true);
     expect(piece.upkeepRebate).toBeUndefined();
     expect(explainUnitUpkeepRebate(g.state, 0)).toEqual([]);
-  });
-});
-
-// --- the deeds ---------------------------------------------------------------
-
-describe('the three bead deeds that named cut rows', () => {
-  it('names a row an empire can still raise, whatever became of the race', () => {
-    // **Re-aimed by batch Q1**: every race project is retired now, so
-    // `beadIsDormant` answers `true` for all of them and the second half of this
-    // claim would fail on the retirement rather than on a cut building. What is
-    // still worth pinning is the first half — the deed names a row that exists —
-    // because the rows are kept for the record and a record pointing at a
-    // deleted building is a page that cannot be printed.
-    for (const [id, def] of Object.entries(BEAD_DATA.endeavours)) {
-      const building = prerequisiteBuilding(def.prerequisite);
-      if (building === null) continue;
-      expect(buildingDef(building).retired, `${id} → ${building}`).not.toBe(true);
-    }
-  });
-
-  it('re-aims the three onto the rows the cut kept', () => {
-    expect(prerequisiteBuilding(BEAD_DATA.endeavours.theGreatGames!.prerequisite)).toBe(
-      'amphitheater',
-    );
-    expect(prerequisiteBuilding(BEAD_DATA.endeavours.theMint!.prerequisite)).toBe('bank');
-    expect(prerequisiteBuilding(BEAD_DATA.endeavours.theMusterOfTheRealm!.prerequisite)).toBe(
-      'forge',
-    );
-  });
-
-  it('reads a withdrawn subject as dormancy, derived and not flagged', () => {
-    // The rule the re-aim above relies on: a deed left pointing at a cut row is
-    // a race nobody is dealt rather than a race nobody can finish. Asserted
-    // against a shape rather than against a live row, because no live row has
-    // one — which is the point.
-    expect(RETIRED.length).toBeGreaterThan(0);
-    const withdrawn = RETIRED[0]!;
-    expect(buildingDef(withdrawn).retired).toBe(true);
   });
 });

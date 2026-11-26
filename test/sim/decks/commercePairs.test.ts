@@ -331,6 +331,7 @@ describe('The Art Dealers', () => {
     expect(words).toEqual(['+3 gold per Order you have seated']);
   });
 
+
   it('pays +3 gold for each Order in a chair, itself included, and nothing for a charter or a card off the council', () => {
     const { state, player } = board();
     const gold = (): number => foldCardYields(explainCardEmpireYields(state, 0)).gold;

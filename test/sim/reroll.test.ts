@@ -1,3 +1,5 @@
+import { useFixtures } from './rerollFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import { type Command, applyCommand } from '../../src/sim/commands';
@@ -230,14 +232,14 @@ describe('the redeal', () => {
     sc.slots.push({ card: 'theCastingOfLots', sealedUntil: 0 }, { card: 'theBrokersRedraw', sealedUntil: 0 });
     sc.freeRerolls = 2;
     player.gold = 5000;
-    const earned = player.renownEarned;
+    const earned = player.renownPool;
     const families = { ...player.renownByFamily };
     bumpRevision(g.state);
     for (let index = 0; index < 6; index++) {
       const currency = index % 2 === 0 ? 'gold' : 'faith';
       expect(applyCommand(g.state, { type: 'rerollOffer', playerId: 0, currency }).ok).toBe(true);
       expect(tallyOf(sc, 'commissionTheApocrypha')).toBe(index + 1);
-      expect(player.renownEarned - earned).toBe((index + 1) * 25);
+      expect(player.renownPool - earned).toBe((index + 1) * 25);
       expect(player.renownByFamily).toEqual(families);
       if (index < 5) expect(runCommissions(g.state)).toEqual([]);
     }
@@ -350,8 +352,8 @@ describe('the reroll tally', () => {
     const player = playerById(g.state, 0)!;
     const sc = player.statecraft;
     const index = slotLayout(sc.government).indexOf('wildcard');
-    const seated = 'theArchives' as (typeof sc.orders)[number];
-    const benched = 'theAnnalsOfLaw' as (typeof sc.orders)[number];
+    const seated = 'commerceOpenMarket' as (typeof sc.orders)[number];
+    const benched = 'commerceSaltTithes' as (typeof sc.orders)[number];
     sc.orders.push(seated, benched);
     sc.slots[index] = { card: seated, sealedUntil: g.state.turn };
     bumpRevision(g.state);
@@ -616,7 +618,7 @@ describe('each draft has its own reroll price', () => {
     const g = doctrineDrafting();
     const sc = playerById(g.state, 0)!.statecraft;
     const index = slotLayout(sc.government).indexOf('wildcard');
-    const seated = 'theArchives' as (typeof sc.orders)[number];
+    const seated = 'commerceOpenMarket' as (typeof sc.orders)[number];
     sc.orders.push(seated);
     sc.slots[index] = { card: seated, sealedUntil: g.state.turn };
     bumpRevision(g.state);

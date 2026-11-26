@@ -1,3 +1,5 @@
+import { useFixtures } from './suppliesFixtures';
+useFixtures();
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { type BuildingId, buildingDef, buildingRowSupplies } from '../../src/sim/buildingData';
@@ -260,7 +262,7 @@ describe('the rows that counted science buildings', () => {
       // Zhang Heng joined the count with batch GP1 of 2026-11-12.
       ...greatPersonDef('zhangHeng').legacy,
       ...orderDef('theRoyalTutors' as OrderId).effects,
-      ...orderDef('theCommonTables' as OrderId).effects,
+      ...orderDef('commerceOpenMarket' as OrderId).effects,
     ];
     expect(rows).toHaveLength(6);
     for (const effect of rows) {
@@ -270,15 +272,15 @@ describe('the rows that counted science buildings', () => {
   });
 
   it('Āryabhaṭa pays for a science building with no science of its own, and for a building a card makes pay science', () => {
-    // The Examination Court is a science building whose row pays nothing.
-    expect(buildingDef('examinationCourt').category).toBe('science');
-    expect(buildingDef('examinationCourt').science).toBe(0);
+    // The Great Archive is a science building whose row pays nothing.
+    expect(buildingDef('greatArchive').category).toBe('science');
+    expect(buildingDef('greatArchive').science).toBe(0);
     const { state, city } = town('library');
     bear(state, 'aryabhata');
     const base = suppliers(state, city, 'science');
     // One faith a building since batch GP1 of 2026-11-12 (it was two).
     expect(townPays(state, city, 'aryabhata', 'faith')).toBe(base);
-    city.buildings.push('examinationCourt');
+    city.buildings.push('greatArchive');
     bumpRevision(state);
     expect(townPays(state, city, 'aryabhata', 'faith')).toBe(base + 1);
     // A Temple pays no science by its row; a card that puts science on it
@@ -297,7 +299,7 @@ describe('the rows that counted science buildings', () => {
     // supplies science". The shape is Maimonides' empire count with gold as
     // the voice it pays, so the coin lands once in the treasury rather than in
     // a town's fold.
-    const { state, city } = town('library', 'examinationCourt');
+    const { state, city } = town('library', 'greatArchive');
     const gold = (): number =>
       explainCardEmpireYields(state, 0)
         .filter((line) => line.card === 'zhangHeng')
@@ -318,12 +320,12 @@ describe('the rows that counted science buildings', () => {
     ).toHaveLength(0);
   });
 
-  it('The Common Tables and The Royal Tutors read the town’s count, and Maimonides the realm’s', () => {
-    const { state, city } = town('library', 'examinationCourt');
+  it('Rule input 1 and The Royal Tutors read the town’s count, and Maimonides the realm’s', () => {
+    const { state, city } = town('library', 'greatArchive');
     const here = suppliers(state, city, 'science');
     expect(here).toBeGreaterThanOrEqual(2);
-    seat(state, 'theCommonTables' as OrderId);
-    expect(townPays(state, city, 'theCommonTables', 'food')).toBe(2 * here);
+    seat(state, 'commerceOpenMarket' as OrderId);
+    expect(townPays(state, city, 'commerceOpenMarket', 'food')).toBe(2 * here);
     seat(state, 'theRoyalTutors' as OrderId);
     const tutors = cardRenownLines(state, 0).find((line) => line.card === 'theRoyalTutors');
     // Two renown a building since batch DS6 changed The Royal Tutors.

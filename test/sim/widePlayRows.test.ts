@@ -23,47 +23,19 @@ import {
   cityTile,
   foundCityAt,
 } from '../../src/sim/cities';
-import {
-  foldCity,
-} from '../../src/sim/yields/town';
+
 import { hexDistance } from '../../src/sim/hex';
 import { tileHex } from '../../src/sim/map';
 import {
   explainAuthority,
-  explainHappiness,
   foldMeter,
 } from '../../src/sim/meters';
 import {
-  explainCardCityYields,
-  explainCardPercentYields,
-  cardFoundingRider,
   describeCard,
 } from '../../src/sim/statecraft';
-import {
-  type DoctrineId,
-  type OrderId,
-  doctrineDef,
-  orderDef,
-} from '../../src/sim/statecraftData';
-import { type City, type GameState, playerById, bumpRevision } from '../../src/sim/state';
+
+import { type City, type GameState, bumpRevision } from '../../src/sim/state';
 import { found, game } from './statecraftHelpers';
-
-// --- harness ----------------------------------------------------------------
-
-/** Slots an Order, growing the spread — `statecraft.test.ts`' own scaffolding. */
-function slot(state: GameState, playerId: number, id: OrderId): void {
-  const sc = playerById(state, playerId)!.statecraft;
-  if (!sc.orders.includes(id)) sc.orders.push(id);
-  sc.slots.push({ card: id, sealedUntil: state.turn });
-  bumpRevision(state);
-}
-
-/** Adopts a Doctrine, as the ladder would have. Test scaffolding only. */
-function adopt(state: GameState, playerId: number, id: DoctrineId): void {
-  const sc = playerById(state, playerId)!.statecraft;
-  if (!sc.doctrines.includes(id)) sc.doctrines.push(id);
-  bumpRevision(state);
-}
 
 /** The empire's writ, as the meter folds it. */
 function writ(state: GameState, playerId: number): number {
@@ -91,11 +63,6 @@ function colonise(state: GameState, playerId: number, count: number): City[] {
   }
   expect(made, 'the bench had room for the colonies').toHaveLength(count);
   return made;
-}
-
-/** The science `explainCardCityYields` pays this town. */
-function cardScience(state: GameState, city: City): number {
-  return explainCardCityYields(state, city).reduce((sum, line) => sum + line.science, 0);
 }
 
 // --- the Monument and the Throne (rulings n, dd) -----------------------------
@@ -167,190 +134,5 @@ describe('the writ the stones supply', () => {
     const clauses = describeCard('imperialThrone').map((clause) => clause.text);
     expect(clauses.some((text) => text.includes('+3 authority capacity'))).toBe(true);
     expect(clauses.some((text) => /authority.*3 cities|3 cities.*authority/.test(text))).toBe(true);
-  });
-});
-
-// --- authority in the Orders (ruling cc) ------------------------------------
-
-describe('the authority Orders', () => {
-  it("pays two flat points for The Elders' Writ", () => {
-    const g = game();
-    found(g.state, 0);
-    const bare = writ(g.state, 0);
-    slot(g.state, 0, 'theEldersWrit');
-    // Two since batch B1 (the user's mark on the worksheet), where it was one.
-    expect(writ(g.state, 0)).toBe(bare + 2);
-  });
-
-  it('pays two for The Marches, and takes a point of cheer in every city', () => {
-    const g = game();
-    found(g.state, 0);
-    colonise(g.state, 0, 2);
-    const bareWrit = writ(g.state, 0);
-    const bareCheer = foldMeter(explainHappiness(g.state, 0));
-
-    slot(g.state, 0, 'theMarches');
-    expect(writ(g.state, 0)).toBe(bareWrit + 2);
-    // Three towns, a point each — the cost the row prints.
-    expect(foldMeter(explainHappiness(g.state, 0))).toBe(bareCheer - 3);
-  });
-
-  it('pays The Census a point for each 2 towns, and nothing for the odd one', () => {
-    const g = game();
-    found(g.state, 0);
-    slot(g.state, 0, 'theCensus');
-
-    /** What the Order's own line is worth right now, or nothing at all. */
-    const census = (): number =>
-      explainAuthority(g.state, 0).find((entry) =>
-        entry.source.includes(orderDef('theCensus').name),
-      )?.value ?? 0;
-
-    // One town buys no helping at all, and the line is absent rather than zero.
-    expect(census()).toBe(0);
-    colonise(g.state, 0, 1);
-    expect(census()).toBe(1);
-    colonise(g.state, 0, 1);
-    expect(census(), 'three towns is still one helping').toBe(1);
-    colonise(g.state, 0, 1);
-    expect(census()).toBe(2);
-  });
-});
-
-// --- the science Orders (ruling ee) -----------------------------------------
-
-describe('the science Orders', () => {
-  it('pays The Tally Sticks only in the towns that raised a Monument', () => {
-    const g = game();
-    const capital = found(g.state, 0);
-    const [second] = colonise(g.state, 0, 1);
-    slot(g.state, 0, 'theTallySticks');
-
-    expect(cardScience(g.state, capital), 'no Monument, no beaker').toBe(0);
-    capital.buildings.push('monument');
-    bumpRevision(g.state);
-    expect(cardScience(g.state, capital)).toBe(1);
-    expect(cardScience(g.state, second!), 'the town without one still pays nothing').toBe(0);
-  });
-
-  it("pays The Scribes' Hall a beaker for each 3 citizens of the town itself", () => {
-    const g = game();
-    const capital = found(g.state, 0);
-    slot(g.state, 0, 'theScribesHall');
-
-    capital.population = 2;
-    expect(cardScience(g.state, capital)).toBe(0);
-    capital.population = 3;
-    expect(cardScience(g.state, capital)).toBe(1);
-    capital.population = 7;
-    expect(cardScience(g.state, capital)).toBe(2);
-
-    // **The town's own citizens**, not the realm's: a second town of six does
-    // not pay the capital for them.
-    const [second] = colonise(g.state, 0, 1);
-    second!.population = 6;
-    expect(cardScience(g.state, capital), 'still the capital’s own seven').toBe(2);
-    expect(cardScience(g.state, second!)).toBe(2);
-  });
-
-  it('lights The Lamp in the capital and nowhere else', () => {
-    const g = game();
-    const capital = found(g.state, 0);
-    const [second] = colonise(g.state, 0, 1);
-    slot(g.state, 0, 'theLampKeptLit');
-
-    const inCapital = explainCardPercentYields(g.state, capital).filter(
-      (line) => line.yield === 'science',
-    );
-    expect(inCapital).toHaveLength(1);
-    expect(inCapital[0]!.percent).toBe(25);
-    expect(inCapital[0]!.stage, 'the city stage, Entry XVII’s default').toBe('city');
-    expect(explainCardPercentYields(g.state, second!).filter((l) => l.yield === 'science')).toHaveLength(0);
-  });
-
-  it('reaches the town’s own science through the ordinary fold', () => {
-    const g = game();
-    const capital = found(g.state, 0);
-    capital.buildings.push('monument');
-    bumpRevision(g.state);
-    const bare = foldCity(g.state, capital).science;
-    slot(g.state, 0, 'theTallySticks');
-    expect(foldCity(g.state, capital).science).toBeGreaterThan(bare);
-  });
-});
-
-// --- The Founders' Charter (ruling cc, the Doctrine) -------------------------
-
-describe("The Founders' Charter", () => {
-  /**
-   * The Monument clause is `foundingRider.building` — the shape The Founders'
-   * Road left standing, read by `cardFoundingRider` and spent by `foundCityAt`.
-   * Nothing was built for this row, which is exactly what this test says.
-   */
-  it('founds every new town with a Monument, and pays its writ from that turn', () => {
-    const g = game();
-    found(g.state, 0);
-    adopt(g.state, 0, 'foundersCharter');
-
-    expect(cardFoundingRider(g.state, 0).buildings).toContain('monument');
-
-    const before = writ(g.state, 0);
-    const [colony] = colonise(g.state, 0, 1);
-    expect(colony!.buildings).toContain('monument');
-    // The town costs writ and the Monument it opens with pays a point back, so
-    // the charter's colony is a point cheaper than a bare one.
-    const bare = game();
-    found(bare.state, 0);
-    const bareBefore = writ(bare.state, 0);
-    colonise(bare.state, 0, 1);
-    expect(writ(g.state, 0) - before).toBe(writ(bare.state, 0) - bareBefore + 1);
-  });
-
-  it('pays two points of writ on its own account', () => {
-    const g = game();
-    found(g.state, 0);
-    const bare = writ(g.state, 0);
-    adopt(g.state, 0, 'foundersCharter');
-    expect(writ(g.state, 0)).toBe(bare + 2);
-  });
-});
-
-// --- the rows print at all ---------------------------------------------------
-
-describe('every row of the batch has a face', () => {
-  const ROWS = [
-    'theEldersWrit',
-    'theMarches',
-    'theCensus',
-    'theTallySticks',
-    'theScribesHall',
-    'theLampKeptLit',
-  ] as const;
-
-  it('describes every new Order from its own effects', () => {
-    for (const id of ROWS) {
-      const clauses = describeCard(id);
-      expect(clauses.length, `${id} prints nothing`).toBeGreaterThan(0);
-      for (const clause of clauses) expect(clause.text, id).not.toBe('');
-    }
-  });
-
-  it('describes the Doctrine as both of its clauses', () => {
-    const clauses = describeCard('foundersCharter').map((clause) => clause.text);
-    expect(clauses.some((text) => text.includes('+2 authority capacity'))).toBe(true);
-    expect(clauses.some((text) => text.includes('new cities are founded with'))).toBe(true);
-  });
-
-  /**
-   * The rows carry no `deferred` half and no `note`: everything each of them
-   * prints is paid by an effect. A row that grows a deferred clause later will
-   * fail this and should — the deferral belongs in the doc's own list.
-   */
-  it('defers nothing', () => {
-    for (const id of ROWS) {
-      expect(orderDef(id).deferred, id).toBeUndefined();
-      expect(orderDef(id).effects.length, id).toBeGreaterThan(0);
-    }
-    expect(doctrineDef('foundersCharter').deferred).toBeUndefined();
   });
 });

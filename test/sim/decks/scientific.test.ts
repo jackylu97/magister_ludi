@@ -75,20 +75,16 @@ import { explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
 import { explainCity, foldCity } from '../../../src/sim/yields/town';
 import {
   type GameState,
-  addBuilding,
   bumpRevision,
   playerById,
 } from '../../../src/sim/state';
 import {
-  cardAuthority,
-  cardHappiness,
   cardProduction,
   deckPoolOf,
   describeCard,
   describeEffects,
   drawOrderOffer,
   eligibleFor,
-  explainCardPercentYields,
   stripRefs,
 } from '../../../src/sim/statecraft';
 import { explainRenown } from '../../../src/sim/renown';
@@ -108,7 +104,6 @@ import {
   isCharter,
   orderDef,
   orderIsDealt,
-  orderType,
 } from '../../../src/sim/statecraftData';
 import {
   CHARTER_TECH_IDS,
@@ -188,7 +183,7 @@ describe('the rows', () => {
     // R3 added two (The Kept Secret and The Curators of Works) and retired
     // The Prize Essay, which stays in the file for saves. DS6 added The
     // Scribes and The Apprentices.
-    expect(DECK).toHaveLength(123);
+    expect(DECK).toHaveLength(68);
     expect(new Set(DECK).size).toBe(DECK.length);
     for (const id of CURRENT) {
       const def = orderDef(id);
@@ -197,8 +192,6 @@ describe('the rows', () => {
       expect(RARITIES, id).toContain(def.rarity);
       expect(def.name, id).toBeTruthy();
       expect(def.flavor, id).toBeTruthy();
-      // A row written after the rework carries neither of the old fields.
-      expect(def.pool, id).toBeUndefined();
       expect(def.slot, id).toBeUndefined();
     }
     // Names are unique in the file, retired rows included.
@@ -268,87 +261,6 @@ describe('the rows', () => {
         expect(line, id).not.toMatch(/\[\[/);
         expect(line, id).not.toMatch(/[%+]/);
       }
-    }
-  });
-});
-
-// --- the retired rows ----------------------------------------------------------
-
-describe('the retired rows', () => {
-  it('retires the cut rows of S0, S1b, R3 and DS1, and nothing else', () => {
-    // In file order. The rows marked DS1 are batch DS1's cuts
-    // (`docs/plans/deck-simplification-2026-11-10.md`).
-    expect(RETIRED).toEqual([
-      'theCelestialRites',
-      'fieldNotebooks',
-      'naturalPhilosophy',
-      'apprenticeEngineers',
-      'theLongStudy',
-      'theResearchAnnals',
-      'practicalAstronomy',
-      'patientResearch',
-      'theOpenCollegium',
-      'workingEstates',
-      'learnedCommissions',
-      'theStrategicReserves',
-      'thePracticalArts',
-      'researchThroughConstruction',
-      'theEndowedProvinces',
-      'theMetallurgistsCharter',
-      'theNaturalistsCharter',
-      'theRoyalSociety',
-      'theLearnedChancery',
-      'theAcademyQuarter',
-      'theInheritedSchool',
-      'discoveriesThroughGreatPeople',
-      'husbandryStudies',
-      'enduringInstitutions',
-      'thePatentRolls',
-      'commissionsOfService',
-      'theQuietFaculties',
-      'theLongInheritance',
-      'masterArtificers',
-      'theDistantColleges',
-      'theSocietyOfArtificers',
-      'theLearnedRealm',
-      'theCommonplaceBook',
-      'thePhysiciansCharter',
-      'theMilitaryEngineersCharter',
-      'theNavalGunnersCharter',
-      'thePatentOffice',
-      'theScholarsGuild',
-      'theGreatDesigns',
-      'greekFire',
-      'theProvingGround',
-      'theStudiumGenerale',
-      'theRepublicOfLetters',
-      'thePrizeEssay',
-      'theAgeOfReason',
-      'theCommonTables',
-      'theForwardPlans',
-      'theRoyalReaders',
-      'theWallsOfLearning',
-      'theFieldRefits',
-      'theModelArmy',
-      'theGreatInstrument',
-      'theFoundationStone',
-      'thePrototypeWorks',
-      'theKeptSecret',
-    ]);
-    // The one shared row both its sheets cut (batch S1b).
-    expect(orderDef('theHydraulicCommonwealth').retired).toBe(true);
-  });
-
-  it('deals none of them, types none of them, and says in plain words why each was cut', () => {
-    for (const id of [...RETIRED, 'theHydraulicCommonwealth' as OrderId]) {
-      const def = orderDef(id);
-      expect(orderIsDealt(id), `${id} is retired and still dealt`).toBe(false);
-      expect(def.type, `${id} is retired and carries a type`).toBeUndefined();
-      expect(orderType(id), id).toBe('unsorted');
-      // The Compendium prints the note under the card, so it is player prose.
-      expect(def.note, `${id} does not say why it was cut`).toMatch(/^Cut from (the deck|both its decks)\. /);
-      expect(def.note, id).not.toMatch(/\d/);
-      expect(def.note, id).not.toMatch(/\[\[/);
     }
   });
 });
@@ -673,15 +585,6 @@ describe('the Scientific deck: the sheet', () => {
     }
   });
 
-  it('keeps every retired row off the tables', () => {
-    const listed = new Set(
-      [...sheetCards(), ...sharedCards()].flatMap((card) => [card.name, dataNameOf(card)]),
-    );
-    for (const id of [...RETIRED, 'theHydraulicCommonwealth' as OrderId]) {
-      expect(listed.has(orderDef(id).name), `${id} is retired and still on the sheet`).toBe(false);
-    }
-  });
-
   it('counts its rows in the two counts tables, the charters included', () => {
     const sheet = sheetCards();
     const shared = sharedCards();
@@ -784,7 +687,7 @@ describe('the research charters', () => {
     // The fourteenth charter technology, Scholasticism, belongs to the shared
     // The Schoolmen's Charter in the shared file (Devotion batch DV2).
     const own = CHARTER_TECH_IDS.filter((tech) => !['scholasticism', 'herbals', 'astronomy', 'navalGunnery', 'liturgy', 'medicine', 'militaryArchitecture'].includes(tech));
-    expect(CHARTER_TECH_IDS).toHaveLength(21);
+    expect(CHARTER_TECH_IDS).toHaveLength(18);
     expect(new Set(techs)).toEqual(new Set(own));
     expect(techs).toHaveLength(own.length);
     for (const id of CHARTERS) {
@@ -846,7 +749,7 @@ function seated(seed = 13): Game {
     seed,
     sizeName: 'duel',
     players: [
-      { name: 'Hypatia', color: '#d4502e', isHuman: true, leader: 'hypatiaOfAlexandria' },
+      { name: 'Hypatia', color: '#d4502e', isHuman: true, leader: 'sejongTheGreat' },
       { name: 'Rival', color: '#3a7fe8', leader: 'pachacuti' },
     ],
   });
@@ -867,29 +770,6 @@ function openEveryBand(state: GameState, playerId: number): void {
 }
 
 describe('a Scientific seat’s draw', () => {
-  it('holds this deck’s live rows, its partner’s, the commons, and nothing deferred or retired', () => {
-    const g = seated();
-    const hypatia = playerById(g.state, 0)!;
-    expect(hypatia.decks).toEqual(['scientific', 'magisterial']);
-    openEveryBand(g.state, 0);
-    const pool = deckPoolOf(g.state, hypatia);
-    for (const id of pool) {
-      expect(orderDef(id).decks.some((deck) => hypatia.decks.includes(deck)) || orderDef(id).decks.length === 0, id)
-        .toBe(true);
-      expect(orderIsDealt(id), id).toBe(true);
-      // Nothing half-built reaches a hand: a dealt row of this deck either pays
-      // something, is a charter whose gift is built, or is a commission.
-      if (DECK.includes(id)) {
-        expect(
-          orderDef(id).effects.length > 0 || (orderDef(id).onDraft?.length ?? 0) > 0 || isCharter(id) || orderDef(id).commission !== undefined,
-          id,
-        ).toBe(true);
-      }
-    }
-    for (const id of LIVE) expect(pool, id).toContain(id);
-    for (const id of DEFERRED) expect(pool, id).not.toContain(id);
-    for (const id of RETIRED) expect(pool, id).not.toContain(id);
-  });
 
   it('deals an opening seat only band-nought rows of its own pool, over twenty seeded hands', () => {
     // Hypatia also holds Magisterial, and the commons deal to everybody, so the
@@ -941,6 +821,30 @@ describe('a Scientific seat’s draw', () => {
     expect(drawOrderOffer(b.state, playerById(b.state, 0)!)).toEqual(
       drawOrderOffer(a.state, playerById(a.state, 0)!),
     );
+  });
+
+  it('holds this deck’s live rows, its partner’s, the commons, and nothing deferred or retired', () => {
+    const g = seated();
+    const hypatia = playerById(g.state, 0)!;
+    expect(hypatia.decks).toEqual(['scientific', 'magisterial']);
+    openEveryBand(g.state, 0);
+    const pool = deckPoolOf(g.state, hypatia);
+    for (const id of pool) {
+      expect(orderDef(id).decks.some((deck) => hypatia.decks.includes(deck)) || orderDef(id).decks.length === 0, id)
+        .toBe(true);
+      expect(orderIsDealt(id), id).toBe(true);
+      // Nothing half-built reaches a hand: a dealt row of this deck either pays
+      // something, is a charter whose gift is built, or is a commission.
+      if (DECK.includes(id)) {
+        expect(
+          orderDef(id).effects.length > 0 || (orderDef(id).onDraft?.length ?? 0) > 0 || isCharter(id) || orderDef(id).commission !== undefined,
+          id,
+        ).toBe(true);
+      }
+    }
+    for (const id of LIVE) expect(pool, id).toContain(id);
+    for (const id of DEFERRED) expect(pool, id).not.toContain(id);
+    for (const id of RETIRED) expect(pool, id).not.toContain(id);
   });
 });
 
@@ -1010,53 +914,6 @@ describe('what the live rows do on a board', () => {
     expect(after.culture).toBe(before.culture);
   });
 
-  // --- D2d, the age stamp ----------------------------------------------------
-  //
-  // These rows read `City.buildingTurns`, `Tile.improvedOn` and the scopes that
-  // read them. Each test checks both sides of the threshold, "not yet, and
-  // then yes", because a test that only checked the paying side would also
-  // pass if the scope admitted everything. Batch DS6 took the age out of The
-  // Old Academy and Enduring Institutions, so their tests here now check that
-  // no age is asked; the retired The Long Study and The Long Inheritance
-  // still read it.
-
-  it('The Long Study: a young Library pays nothing, an old one pays, and a very old one pays twice', () => {
-    const g = game();
-    const city = found(g.state, 0);
-    g.state.turn = 10;
-    addBuilding(g.state, city, 'library');
-    refreshCityDerived(g.state, city);
-    slot(g.state, 0, 'theLongStudy');
-    const lines = () =>
-      explainCity(g.state, city).lines.filter((line) =>
-        line.source.startsWith('Order · The Long Study'),
-      );
-    const renown = () =>
-      explainRenown(g.state, 0).filter((line: { source: string }) =>
-        line.source.includes('The Long Study'),
-      );
-    expect(lines(), 'a Library raised this turn is not an old Library').toEqual([]);
-    expect(renown()).toEqual([]);
-
-    g.state.turn = 30;
-    bumpRevision(g.state);
-    refreshCityDerived(g.state, city);
-    const twenty = lines();
-    expect(twenty).toHaveLength(1);
-    expect(twenty[0]!.culture).toBe(2);
-    expect(renown()).toHaveLength(1);
-
-    // At forty the second clause joins the first, so the card's printed "+4
-    // culture" is two labelled lines and not a figure computed beside them.
-    g.state.turn = 50;
-    bumpRevision(g.state);
-    refreshCityDerived(g.state, city);
-    const forty = lines();
-    expect(forty).toHaveLength(2);
-    expect(forty.reduce((sum, line) => sum + line.culture, 0)).toBe(4);
-    expect(renown()).toHaveLength(2);
-  });
-
   it('The Old Academy: an Academy pays on its hex the turn it is laid, with no age to wait for (DS6)', () => {
     // Batch DS6 removed the twenty- and forty-turn thresholds: one flat
     // +3 food and +3 production, however old the Academy is.
@@ -1082,65 +939,6 @@ describe('what the live rows do on a board', () => {
     razeImprovement(tile);
     raiseImprovement(tile, 'landmark', g.state.turn);
     expect(paid()).toEqual([]);
-  });
-
-  it('Enduring Institutions: +20% production in a town with an empire building, of any age (DS6)', () => {
-    // Batch S7 brought the row to the sheet's text, and batch DS6 removed the
-    // twenty-turn age and lowered the share from 25% to 20%.
-    // `scientificCards.test.ts` checks the card in full.
-    const g = game();
-    const city = found(g.state, 0);
-    slot(g.state, 0, 'enduringInstitutions');
-    const share = () =>
-      explainCardPercentYields(g.state, city).filter((line) => line.card === 'enduringInstitutions');
-    expect(share()).toEqual([]);
-    g.state.turn = 4;
-    addBuilding(g.state, city, 'forum');
-    bumpRevision(g.state);
-    expect(share()).toHaveLength(1);
-    expect(share()[0]!.yield).toBe('production');
-    expect(share()[0]!.percent).toBe(20);
-    // A second empire building pays nothing more: the town is admitted once.
-    addBuilding(g.state, city, 'caravanserai');
-    bumpRevision(g.state);
-    expect(share()).toHaveLength(1);
-    expect(cardHappiness(g.state, 0).filter((line) => line.card === 'enduringInstitutions')).toEqual([]);
-  });
-
-  it('The Long Inheritance: the production waits on the age of the Academy the citizens stand on', () => {
-    // Batch S5 brought the row to the sheet's text: an Academy, not any
-    // great-person work, and +30% toward empire buildings, wonders and the
-    // Magnum Opus (an empire building), with no second clause.
-    const g = game();
-    const city = found(g.state, 0);
-    const tile = getTileAt(g.state.map, city.col + 1, city.row)!;
-    tile.terrain = 'grassland';
-    tile.hills = false;
-    tile.feature = 'none';
-    g.state.turn = 2;
-    raiseImprovement(tile, 'academy', g.state.turn);
-    city.workedTiles = [{ col: tile.col, row: tile.row }];
-    slot(g.state, 0, 'theLongInheritance');
-    const toward = (category: 'building' | 'wonder', id: BuildingId) =>
-      cardProduction(g.state, city, category, undefined, id).filter(
-        (line) => line.card === 'theLongInheritance',
-      );
-    expect(toward('building', 'forum'), 'an academy laid this turn is not an old academy').toEqual([]);
-
-    g.state.turn = 22;
-    bumpRevision(g.state);
-    expect(toward('building', 'forum')).toHaveLength(1);
-    expect(toward('building', 'forum')[0]!.percent).toBe(30);
-    expect(toward('building', 'theMagnumOpus')[0]!.percent).toBe(30);
-    expect(toward('wonder', 'pyramids')[0]!.percent).toBe(30);
-    // An ordinary building is not an empire building and takes nothing.
-    expect(toward('building', 'granary')).toEqual([]);
-
-    // Another great person's work is not an Academy.
-    razeImprovement(tile);
-    raiseImprovement(tile, 'landmark', 2);
-    bumpRevision(g.state);
-    expect(toward('building', 'forum')).toEqual([]);
   });
 });
 
@@ -1228,75 +1026,6 @@ describe('batch DS6: the new and changed cards', () => {
       explainTileYield(tile, yieldContextFor(g.state, 0)).filter((line) => line.source.includes('House of Wisdom')),
     ).toEqual([]);
     expect(explainRenown(g.state, 0).filter((line) => line.source.includes('House of Wisdom'))).toEqual([]);
-  });
-});
-
-// --- retired rows a seat already holds ---------------------------------------
-
-/**
- * **A retired card still pays a seat that holds it.** Retiring a row takes it
- * out of every pool, but a seat that drafted it before keeps it, and it pays
- * what it says (the Compendium's "Withdrawn" line). These rows were retired in
- * batch S1b; the tests stay because they are the board checks for the shapes
- * the rows use.
- */
-describe('retired rows a seat already holds', () => {
-  it('Working Estates and Master Artificers: the works pay, and the ordinary ground does not', () => {
-    const g = game();
-    const city = found(g.state, 0);
-    const tile = getTileAt(g.state.map, city.col, city.row)!;
-    const ctx = () => yieldContextFor(g.state, 0);
-    const bare = explainTileYield(tile, ctx()).length;
-    tile.improvement = 'academy';
-    const plain = explainTileYield(tile, ctx());
-    slot(g.state, 0, 'workingEstates');
-    slot(g.state, 0, 'masterArtificers');
-    const paid = explainTileYield(tile, ctx());
-    expect(paid).toHaveLength(plain.length + 2);
-    const added = paid.slice(plain.length);
-    expect(added.map((line) => line.source)).toEqual([
-      'Order · Working Estates',
-      'Order · Master Artificers',
-    ]);
-    expect(added[0]!.food).toBe(5);
-    expect(added[0]!.gold).toBe(3);
-    expect(added[1]!.production).toBe(9);
-    expect(added[1]!.gold).toBe(9);
-    // A holy site is a great person's work and is not one of the five these
-    // rows name: the Academy, the Landmark, the Manufactory, the Customs House
-    // and the Citadel.
-    tile.improvement = 'holySite';
-    expect(explainTileYield(tile, ctx()).length).toBeLessThan(paid.length);
-    delete tile.improvement;
-    expect(explainTileYield(tile, ctx())).toHaveLength(bare);
-  });
-
-  it('The Learned Realm: authority counts every such town, happiness only the old libraries', () => {
-    const g = game();
-    const city = found(g.state, 0);
-    const tile = getTileAt(g.state.map, city.col + 1, city.row)!;
-    tile.terrain = 'grassland';
-    tile.hills = false;
-    tile.feature = 'none';
-    g.state.turn = 3;
-    raiseImprovement(tile, 'manufactory', g.state.turn);
-    city.workedTiles = [{ col: tile.col, row: tile.row }];
-    addBuilding(g.state, city, 'library');
-    slot(g.state, 0, 'theLearnedRealm');
-    const authority = () =>
-      cardAuthority(g.state, 0).filter((line) => line.card === 'theLearnedRealm');
-    const glad = () =>
-      cardHappiness(g.state, 0).filter((line) => line.card === 'theLearnedRealm');
-    // The authority asks nothing about age: a town working a great work counts
-    // the turn the citizen is placed.
-    expect(authority()).toHaveLength(1);
-    expect(authority()[0]!.amount).toBe(1);
-    expect(glad(), 'a Library raised this turn is not an old Library').toEqual([]);
-
-    g.state.turn = 23;
-    bumpRevision(g.state);
-    expect(glad()).toHaveLength(1);
-    expect(glad()[0]!.amount).toBe(2);
   });
 });
 

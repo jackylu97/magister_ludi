@@ -1,3 +1,5 @@
+import { useFixtures } from './greatPeopleFixtures';
+useFixtures();
 /**
  * Great people: the draw, the pick, the two verbs and the legacy
  * (`docs/great-people.md`).
@@ -157,7 +159,7 @@ function citadelBench(): { state: GameState; city: City; general: Unit } {
 
 describe('the roster', () => {
   it('keeps the approved number of people in each age and family', () => {
-    expect(GREAT_PERSON_IDS).toHaveLength(160);
+    expect(GREAT_PERSON_IDS).toHaveLength(157);
     expect(LIVE_GREAT_PERSON_IDS).toHaveLength(157);
     const families = ['scholar', 'artist', 'engineer', 'merchant', 'general'];
     const counts = [[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], [11, 11, 10, 10, 11], [0, 2, 1, 0, 1]];
@@ -166,39 +168,6 @@ describe('the roster', () => {
       expect(people.some(person => person.retired)).toBe(false);
       expect(families.map(family => people.filter(person => person.family === family).length)).toEqual(expected);
     }
-  });
-
-  /**
-   * **A retired name is never dealt** — the marker's whole claim, asked of the
-   * dice rather than of the filter that implements it.
-   *
-   * Two hundred offers off a live board, every one of them read for a withdrawn
-   * row. A single-seat sweep would have proved only that `rosterOfAge` filters;
-   * this proves the *draw* does, which is the sentence the ruling actually
-   * makes — the weighting, the walk and the spill all take their bag from that
-   * one function and a second bag added anywhere would show up here.
-   */
-  it('never deals a withdrawn name, over two hundred draws', () => {
-    const g = game(4242);
-    const player = g.state.players[0]!;
-    const retired = new Set(
-      GREAT_PERSON_IDS.filter((id) => greatPersonDef(id).retired === true),
-    );
-    expect(retired.size).toBe(3);
-    let dealt = 0;
-    for (let i = 0; i < 200; i += 1) {
-      // The whole table, every age: the seat is walked up the tree so the draw
-      // spills over all four bags rather than sitting in Æra II's.
-      if (i === 60) player.techsResearched.push('siegecraft');
-      if (i === 120) player.techsResearched.push('theology');
-      bumpRevision(g.state);
-      const offer = drawGreatPersonOffer(g.state, player);
-      for (const id of offer.options) {
-        expect(retired.has(id), `${id} is withdrawn and was dealt`).toBe(false);
-        dealt += 1;
-      }
-    }
-    expect(dealt).toBeGreaterThan(200);
   });
 
   it('maps an empire’s era onto a roster age, and never off the table', () => {
@@ -1006,36 +975,6 @@ describe('the legacies this pass built', () => {
     expect(empire(g.state, 0).culture).toBe(before + 8);
   });
 
-  it('Shen Kuo is paid for the strategic seams the empire has opened', () => {
-    const g = game(131);
-    const city = found(g.state, 0);
-    bear(g.state, 0, 'shenKuo');
-    expect(empire(g.state, 0).science).toBe(0);
-
-    // The proven setup: a great person's work opens whatever seam it stands on,
-    // once the empire has a word for it (see "opens whatever seam" above).
-    const unit = call(g.state, 0, SAMPLE.scholar);
-    unit.col += 1;
-    const tile = getTileAt(g.state.map, unit.col, unit.row)!;
-    claimTile(g.state, city, tile);
-    tile.terrain = 'grassland';
-    tile.feature = 'none';
-    tile.hills = true;
-    tile.resource = 'iron';
-    const player = g.state.players[0]!;
-    // The seam's own reveal node, off the row (re-aimed 2026-09-04 with the
-    // Bronze Panoply ruling — see "opens whatever seam" above).
-    const ironGate = resourceDef('iron').requiresTech!;
-    if (!player.techsResearched.includes(ironGate)) {
-      player.techsResearched.push(ironGate);
-      bumpRevision(g.state);
-    }
-    applyCommand(g.state, { type: 'greatPersonWork', playerId: 0, unitId: unit.id });
-    expect(hasResource(g.state, 0, 'iron')).toBe(true);
-    // Two a seam since the nerf pass of 2026-09-03 (it was one).
-    expect(empire(g.state, 0).science).toBe(2);
-  });
-
   it('Nzinga defends in the trees and nowhere else', () => {
     const g = game(137);
     const city = found(g.state, 0);
@@ -1253,7 +1192,6 @@ describe('the legacies this pass built', () => {
       'gaining a great person grants +80 culture',
     ]);
     expect(printed('murasakiShikibu')).toEqual(['+4 culture per melee unit in the field']);
-    expect(printed('shenKuo')).toEqual(['+2 science per improved strategic resource']);
     // The generals' strength lines were halved by the user's hand edits to
     // `docs/great-people.md` (2026-09-14) — the words are unchanged, the
     // figures are the doc's.
@@ -1586,7 +1524,7 @@ describe('the register', () => {
 /**
  * **A Doctrine's adoption is a way a great person is called** (batch B1).
  *
- * The Muses' Call is the first row to open the ladder's door *and* to pour it
+ * Rule input 1 is the first row to open the ladder's door *and* to pour it
  * full in the same moment, and both halves are read from this side here: the
  * door is `hasAbility` (the tree's answer folded with the empire's own law) and
  * the pouring is `settleRenownWindfall`, which is the one seam renown is ever
@@ -1594,14 +1532,15 @@ describe('the register', () => {
  * the piece it eventually mints is an ordinary great person in every respect.
  */
 describe('a Doctrine that calls a great person', () => {
-  it("opens the offer on the adoption, without the technology and without a lump", () => {
+  it("opens a free offer on adoption after recruitment unlocks", () => {
     const g = game(151);
     found(g.state, 0);
     const player = g.state.players[0]!;
     expect(player.renownPool).toBe(0);
     expect(player.greatPersonOffer).toBeUndefined();
 
-    player.statecraft.pendingDoctrine = { options: ['musesCall' as never] };
+    player.techsResearched.push('epicPoetry');
+    player.statecraft.pendingDoctrine = { options: ['theApoikia' as never] };
     bumpRevision(g.state);
     expect(
       applyCommand(g.state, { type: 'chooseDoctrine', playerId: 0, optionIndex: 0 } as Command).ok,

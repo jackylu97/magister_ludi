@@ -32,7 +32,7 @@ import { typedChiefdomInThisBlock } from '../chiefdomHelpers';
 
 import type { Command } from '../../../src/sim/commands';
 import { councilInOrder, runCommissions } from '../../../src/sim/commissions';
-import { dispatch, restoreState, snapshotState } from '../../../src/sim/game';
+import { dispatch, snapshotState } from '../../../src/sim/game';
 import { type GameState, type Player, bumpRevision, playerById } from '../../../src/sim/state';
 import {
   type SlottedOrder,
@@ -43,7 +43,6 @@ import {
   commissionFulfilledTurn,
   councilRefit,
   describeCard,
-  maliceAt,
   orderFitsSlotFor,
   refitSlots,
   sealRemaining,
@@ -51,7 +50,6 @@ import {
   slotTypesOf,
   slottedOrdersOfFlavour,
   stripRefs,
-  takeMalice,
 } from '../../../src/sim/statecraft';
 import {
   type CardTypeReading,
@@ -288,6 +286,7 @@ describe('an adoption under The Mixed Constitution', () => {
     expect(chairFitFor(g.state, 0)).toBe(orderFitsSlot);
   });
 
+
   it('settles the council before the moment pays and the Doctrine offer is drawn', () => {
     const adopt = bodyOf('sim/statecraft/draft.ts', 'adoptGovernmentAt');
     const fit = adopt.indexOf('const fit = chairFitFor(state, player.id);');
@@ -300,145 +299,6 @@ describe('an adoption under The Mixed Constitution', () => {
     expect(reseat).toBeGreaterThan(government);
     expect(settle).toBeGreaterThan(reseat);
     expect(triumph).toBeGreaterThan(settle);
-  });
-});
-
-// --- leaving the chair --------------------------------------------------------------
-
-describe('when the card leaves its chair, the council is re-seated at once', () => {
-  // Built on the chiefdom's typed chairs before batch DS9 (`chiefdomHelpers.ts`).
-  typedChiefdomInThisBlock();
-
-  it('by the unslot command: a misfit moves to a chair that fits it, and a card that stays keeps its seal', () => {
-    const g = game();
-    const [priest] = cardsOf('civic', 1);
-    const [trader] = cardsOf('economic', 1);
-    const turn = g.state.turn;
-    const player = council(g.state, 'chiefdom', [sitting(priest!, turn + 5), sitting(trader!, turn + 5), MIXED]);
-    expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 2 } as Command).ok).toBe(true);
-    // The civic card fits no chair of its own type in the chiefdom, so it takes
-    // the Wildcard chair the card left, and its seal is lifted.
-    expect(cards(player.statecraft.slots)).toEqual([null, trader, priest]);
-    expect(sealRemaining(g.state, player.statecraft.slots[2]!)).toBe(0);
-    // The economic card never moved and keeps its seal.
-    expect(player.statecraft.slots[1]!.sealedUntil).toBe(turn + 5);
-    expect(player.statecraft.orders).toContain(MIXED);
-    expect(plainlySeated(player)).toBe(true);
-  });
-
-  it('by the unslot command: a card that fits no free chair goes back to the collection', () => {
-    const g = game();
-    const [priest, scribe] = cardsOf('civic', 2);
-    const player = council(g.state, 'chiefdom', [priest!, scribe!, MIXED]);
-    player.statecraft.tallies.push({ card: scribe!, count: 3 });
-    bumpRevision(g.state);
-    expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 2 } as Command).ok).toBe(true);
-    // The first civic card, in the old seat order, takes the Wildcard chair.
-    expect(cards(player.statecraft.slots)).toEqual([null, null, priest]);
-    expect(player.statecraft.orders).toContain(scribe);
-    expect(player.statecraft.tallies).toContainEqual({ card: scribe!, count: 3 });
-  });
-
-  it('does nothing when another card leaves, or when the unslot is refused', () => {
-    const g = game();
-    const [priest] = cardsOf('civic', 1);
-    const [trader] = cardsOf('economic', 1);
-    const player = council(g.state, 'chiefdom', [priest!, trader!, sitting(MIXED, g.state.turn + 5)]);
-    // Sealed: refused, and nothing moves.
-    const before = snapshotState(g.state);
-    expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 2 } as Command).ok).toBe(false);
-    expect(snapshotState(g.state)).toBe(before);
-    // Another card leaving keeps the fit wide, so the civic card stays put.
-    expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 1 } as Command).ok).toBe(true);
-    expect(cards(player.statecraft.slots)).toEqual([priest, null, MIXED]);
-  });
-
-  it('gives the same board twice from the same unslot', () => {
-    const run = (): string => {
-      const g = game();
-      const [priest, scribe] = cardsOf('civic', 2);
-      const [first] = cardsOf('military', 1);
-      council(g.state, 'imperium', [priest!, first!, scribe!, null, null, null, MIXED, null]);
-      expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 6 } as Command).ok).toBe(true);
-      return snapshotState(g.state);
-    };
-    expect(run()).toBe(run());
-  });
-
-  it('when a malice takes its chair', () => {
-    const g = game();
-    const [priest] = cardsOf('civic', 1);
-    // Which chair the malice will take: asked of a copy of the same board, so
-    // the draw is the one the real board makes.
-    const probe = restoreState(snapshotState(g.state));
-    council(probe, 'imperium', [null, null, null, null, null, null, null, null]);
-    const chair = takeMalice(probe, playerById(probe, 0)!, 3)!.chair;
-    expect(chair).not.toBeNull();
-    expect(chair).not.toBe(0);
-    // The card sits in that chair, a civic card in the first military chair.
-    const chairs: (OrderId | null)[] = [priest!, null, null, null, null, null, null, null];
-    chairs[chair!] = MIXED;
-    const player = council(g.state, 'imperium', chairs);
-    const seating = takeMalice(g.state, player, 3)!;
-    expect(seating.chair).toBe(chair);
-    expect(seating.displaced).toBe(MIXED);
-    expect(maliceAt(player, chair!)).toBe(seating.id);
-    // The civic card moved to the Civic chair, the sixth.
-    expect(cards(player.statecraft.slots)[5]).toBe(priest);
-    expect(cards(player.statecraft.slots)[0]).toBeNull();
-    expect(plainlySeated(player)).toBe(true);
-  });
-
-  it('but not when a malice takes another card’s chair', () => {
-    const g = game();
-    const [priest] = cardsOf('civic', 1);
-    const [first] = cardsOf('military', 1);
-    const probe = restoreState(snapshotState(g.state));
-    council(probe, 'imperium', [null, null, null, null, null, null, null, null]);
-    const chair = takeMalice(probe, playerById(probe, 0)!, 3)!.chair!;
-    // Another card sits where the malice will sit, and the card in a Wildcard
-    // chair the malice does not take.
-    const chairs: (OrderId | null)[] = [priest!, null, null, null, null, null, null, null];
-    chairs[chair] = first!;
-    const free = [6, 7].find((index) => index !== chair)!;
-    chairs[free] = MIXED;
-    const player = council(g.state, 'imperium', chairs);
-    const seating = takeMalice(g.state, player, 3)!;
-    expect(seating.displaced).toBe(first);
-    expect(cards(player.statecraft.slots)[0]).toBe(priest);
-    expect(cards(player.statecraft.slots)[free]).toBe(MIXED);
-  });
-
-  it('when a council that shrinks closes its chair', () => {
-    const g = game();
-    const [priest] = cardsOf('civic', 1);
-    const [trader] = cardsOf('economic', 1);
-    // The chiefdom's three chairs and a fourth no law opens any more.
-    const player = council(g.state, 'chiefdom', [priest!, trader!, null, MIXED]);
-    const returned = refitSlots(g.state, player);
-    expect(returned).toEqual([MIXED]);
-    expect(cards(player.statecraft.slots)).toEqual([null, trader, priest]);
-    expect(plainlySeated(player)).toBe(true);
-  });
-
-  it('keeps the council when a commission adds a chair', () => {
-    const g = game();
-    const [priest] = cardsOf('civic', 1);
-    // Imperium, the civic card in the first military chair, the card and
-    // Commission: The Roll of the Senate in the two Wildcard chairs, and ten
-    // Orders held, so the commission is met.
-    const player = council(g.state, 'imperium', [priest!, null, null, null, null, null, MIXED, null]);
-    player.statecraft.orders.push(ROLL);
-    for (const id of cardsOf('economic', 8)) {
-      if (!player.statecraft.orders.includes(id)) player.statecraft.orders.push(id);
-    }
-    bumpRevision(g.state);
-    expect(player.statecraft.orders.length).toBeGreaterThanOrEqual(10);
-    const reports = runCommissions(g.state);
-    expect(reports.map((report) => report.card)).toEqual([ROLL]);
-    expect(commissionFulfilledTurn(player.statecraft, ROLL)).toBe(g.state.turn);
-    // The council keeps its shape, and a ninth chair opened.
-    expect(cards(player.statecraft.slots)).toEqual([priest, null, null, null, null, null, MIXED, null, null]);
   });
 });
 
@@ -526,7 +386,6 @@ describe('the register of chair writers', () => {
     'council.ts#refitSlots',
     // Bot batch BP7: a council that loses the Forbidden City's chair.
     'council.ts#reseatClosedChairs',
-    'council.ts#seatMalice',
   ];
   const EXCUSED: Record<string, string> = {
     'cardImpact.ts#ghostPair': 'it copies the chairs to a scratch board and applies refitSlots',
@@ -588,5 +447,101 @@ describe('the register of chair writers', () => {
     const impact = code(SOURCES['../../../src/sim/cardImpact.ts']!);
     expect(impact).toContain('const fit = chairFitFor(state, player.id);');
     expect(impact).toContain('councilRefit(without, player.id)');
+  });
+});
+
+
+// --- leaving the chair --------------------------------------------------------------
+
+describe('when the card leaves its chair, the council is re-seated at once', () => {
+  // Built on the chiefdom's typed chairs before batch DS9 (`chiefdomHelpers.ts`).
+  typedChiefdomInThisBlock();
+
+  it('by the unslot command: a misfit moves to a chair that fits it, and a card that stays keeps its seal', () => {
+    const g = game();
+    const [priest] = cardsOf('civic', 1);
+    const [trader] = cardsOf('economic', 1);
+    const turn = g.state.turn;
+    const player = council(g.state, 'chiefdom', [sitting(priest!, turn + 5), sitting(trader!, turn + 5), MIXED]);
+    expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 2 } as Command).ok).toBe(true);
+    // The civic card fits no chair of its own type in the chiefdom, so it takes
+    // the Wildcard chair the card left, and its seal is lifted.
+    expect(cards(player.statecraft.slots)).toEqual([null, trader, priest]);
+    expect(sealRemaining(g.state, player.statecraft.slots[2]!)).toBe(0);
+    // The economic card never moved and keeps its seal.
+    expect(player.statecraft.slots[1]!.sealedUntil).toBe(turn + 5);
+    expect(player.statecraft.orders).toContain(MIXED);
+    expect(plainlySeated(player)).toBe(true);
+  });
+
+  it('by the unslot command: a card that fits no free chair goes back to the collection', () => {
+    const g = game();
+    const [priest, scribe] = cardsOf('civic', 2);
+    const player = council(g.state, 'chiefdom', [priest!, scribe!, MIXED]);
+    player.statecraft.tallies.push({ card: scribe!, count: 3 });
+    bumpRevision(g.state);
+    expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 2 } as Command).ok).toBe(true);
+    // The first civic card, in the old seat order, takes the Wildcard chair.
+    expect(cards(player.statecraft.slots)).toEqual([null, null, priest]);
+    expect(player.statecraft.orders).toContain(scribe);
+    expect(player.statecraft.tallies).toContainEqual({ card: scribe!, count: 3 });
+  });
+
+  it('does nothing when another card leaves, or when the unslot is refused', () => {
+    const g = game();
+    const [priest] = cardsOf('civic', 1);
+    const [trader] = cardsOf('economic', 1);
+    const player = council(g.state, 'chiefdom', [priest!, trader!, sitting(MIXED, g.state.turn + 5)]);
+    // Sealed: refused, and nothing moves.
+    const before = snapshotState(g.state);
+    expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 2 } as Command).ok).toBe(false);
+    expect(snapshotState(g.state)).toBe(before);
+    // Another card leaving keeps the fit wide, so the civic card stays put.
+    expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 1 } as Command).ok).toBe(true);
+    expect(cards(player.statecraft.slots)).toEqual([priest, null, MIXED]);
+  });
+
+  it('gives the same board twice from the same unslot', () => {
+    const run = (): string => {
+      const g = game();
+      const [priest, scribe] = cardsOf('civic', 2);
+      const [first] = cardsOf('military', 1);
+      council(g.state, 'imperium', [priest!, first!, scribe!, null, null, null, MIXED, null]);
+      expect(dispatch(g, { type: 'unslotOrder', playerId: 0, slotIndex: 6 } as Command).ok).toBe(true);
+      return snapshotState(g.state);
+    };
+    expect(run()).toBe(run());
+  });
+
+  it('when a council that shrinks closes its chair', () => {
+    const g = game();
+    const [priest] = cardsOf('civic', 1);
+    const [trader] = cardsOf('economic', 1);
+    // The chiefdom's three chairs and a fourth no law opens any more.
+    const player = council(g.state, 'chiefdom', [priest!, trader!, null, MIXED]);
+    const returned = refitSlots(g.state, player);
+    expect(returned).toEqual([MIXED]);
+    expect(cards(player.statecraft.slots)).toEqual([null, trader, priest]);
+    expect(plainlySeated(player)).toBe(true);
+  });
+
+  it('keeps the council when a commission adds a chair', () => {
+    const g = game();
+    const [priest] = cardsOf('civic', 1);
+    // Imperium, the civic card in the first military chair, the card and
+    // Commission: The Roll of the Senate in the two Wildcard chairs, and ten
+    // Orders held, so the commission is met.
+    const player = council(g.state, 'imperium', [priest!, null, null, null, null, null, MIXED, null]);
+    player.statecraft.orders.push(ROLL);
+    for (const id of cardsOf('economic', 8)) {
+      if (!player.statecraft.orders.includes(id)) player.statecraft.orders.push(id);
+    }
+    bumpRevision(g.state);
+    expect(player.statecraft.orders.length).toBeGreaterThanOrEqual(10);
+    const reports = runCommissions(g.state);
+    expect(reports.map((report) => report.card)).toEqual([ROLL]);
+    expect(commissionFulfilledTurn(player.statecraft, ROLL)).toBe(g.state.turn);
+    // The council keeps its shape, and a ninth chair opened.
+    expect(cards(player.statecraft.slots)).toEqual([priest, null, null, null, null, null, MIXED, null, null]);
   });
 });

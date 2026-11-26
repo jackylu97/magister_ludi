@@ -14,7 +14,7 @@
  *   · **the uniques are priced, and priced as their age** — every
  *     `unlockedByLeader` row costs something, and costs exactly what the age of
  *     its own column costs, which is the only reading that makes the pins the
- *     ruling named ("the Fubing costs what a same-age spearman costs") true by
+ *     ruling named ("the Slinger costs what a same-age spearman costs") true by
  *     construction rather than by coincidence;
  *   · **nothing else moved** — a plain tech-named row is priced today exactly as
  *     it was, off the tree, and the three exemptions still exempt;
@@ -85,18 +85,11 @@ describe('a unique is priced by the age of the column it stands in', () => {
     }
   });
 
-  it('costs what a soldier of the same age costs — the Fubing and the Khopesh', () => {
-    // The ruling's own two pins. The comparison rows are named by the *tree*, so
-    // each is "what an empire pays for an ordinary soldier of that age" read the
-    // ordinary way, and the claim is that the unique is not special.
-    expect(techDef(UNIT_UNLOCK_TECH.get('spearman')!).age).toBe(1);
-    expect(unitUpkeep('fubing')).toBe(unitUpkeep('spearman'));
-
+  it('prices unique and ordinary soldiers equally within an age', () => {
     expect(techDef(UNIT_UNLOCK_TECH.get('swordsman')!).age).toBe(2);
-    expect(unitUpkeep('khopesh')).toBe(unitUpkeep('swordsman'));
-
-    // And the two are not the same figure, or the pair would prove nothing.
-    expect(unitUpkeep('khopesh')).toBeGreaterThan(unitUpkeep('fubing'));
+    expect(unitUpkeep('slinger')).toBe(unitUpkeep('swordsman'));
+    expect(unitUpkeep('hypaspist')).toBe(unitUpkeep('swordsman'));
+    expect(unitUpkeep('hypaspist')).toBeGreaterThan(unitUpkeep('spearman'));
   });
 });
 
@@ -136,12 +129,12 @@ describe('nothing the tree already named has moved', () => {
   });
 
   it('still charges nothing for a piece the empire never paid for', () => {
-    // `Unit.freeUpkeep`, the one exemption on the *piece*. A free fubing is now
+    // `Unit.freeUpkeep`, the one exemption on the *piece*. A free sparabara is now
     // a free piece of a row that costs something, which is exactly the case the
     // split between the two readings exists for.
-    const piece = { type: 'fubing' as UnitTypeId, freeUpkeep: true };
+    const piece = { type: 'slinger' as UnitTypeId, freeUpkeep: true };
     expect(unitUpkeepOf(piece as never)).toBe(0);
-    expect(unitUpkeepOf({ type: 'fubing' } as never)).toBe(unitUpkeep('fubing'));
+    expect(unitUpkeepOf({ type: 'slinger' } as never)).toBe(unitUpkeep('slinger'));
   });
 });
 

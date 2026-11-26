@@ -49,7 +49,6 @@ import {
   commissionFulfilledTurn,
   groundFactsFor,
   heldReligions,
-  maliceAt,
   opusCityOf,
   payWindfallGrants,
   settleCultureWindfall,
@@ -456,7 +455,6 @@ export function councilInOrder(player: Player): boolean {
   for (let index = 0; index < chairs.length; index++) {
     const chair = chairs[index]!;
     if (chair === 'wildcard') continue;
-    if (maliceAt(player, index) !== null) continue;
     const card = sc.slots[index]?.card;
     if (card === undefined || !isOrderId(card)) return false;
     if (countedTypeOf(card, chair) !== chair) return false;

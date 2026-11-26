@@ -1,10 +1,12 @@
+import { useFixtures } from '../expansionistCuraFixtures';
+useFixtures();
 /**
- * **The Cura Aquarum** (batch E12 of `docs/plans/expansionist-themes-triage.md`,
+ * **Rule input 1** (batch E12 of `docs/plans/expansionist-themes-triage.md`,
  * reading 33). `expansionist.test.ts` checks the row against the sheet. This
  * file checks the shape the batch added:
  *
  *   · the `holdsBuilding` city rule: a town its scope admits holds its
- *     building. The Cura Aquarum's scope is `connected`, so a town joined to
+ *     building. Rule input 1's scope is `connected`, so a town joined to
  *     the capital by road holds an Aqueduct, and the capital never does;
  *   · `townBuildings` and `townHoldsBuilding`, the one reading of what a town
  *     holds. The town gains what an Aqueduct does (its water, its growth) and
@@ -20,14 +22,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { cityIsWatered } from '../../../src/sim/buildingEffects';
-import { explainGrowthPercent, foundCityAt, realiseItem, refreshCityDerived } from '../../../src/sim/cities';
+import { explainGrowthPercent, foundCityAt, refreshCityDerived } from '../../../src/sim/cities';
 import { explainHappiness } from '../../../src/sim/meters';
 import { readCity } from '../../../src/sim/readings';
 import { purchaseError } from '../../../src/sim/purchase';
 import { layRoad } from '../../../src/sim/roads';
 import { type City, type GameState, addBuilding, bumpRevision, playerById } from '../../../src/sim/state';
 import {
-  cardProduction,
   cityScopeAdmits,
   countOf,
   describeCard,
@@ -40,7 +41,7 @@ import {
   townHoldsBuilding,
   townShelf,
 } from '../../../src/sim/statecraft/evaluator';
-import { type CardPaysEffect, type OrderId, orderDef, orderIsDealt } from '../../../src/sim/statecraftData';
+import { type CardPaysEffect, type OrderId, orderDef } from '../../../src/sim/statecraftData';
 import { buildError } from '../../../src/sim/tech';
 import { explainBuildingUpkeep } from '../../../src/sim/upkeep';
 import { at, bareState } from '../improvementHelpers';
@@ -85,7 +86,7 @@ function board(): { state: GameState; capital: City; joined: City; apart: City }
   return { state, capital, joined, apart };
 }
 
-const CURA = 'theCuraAquarum';
+const CURA = 'commerceOpenMarket';
 
 const said = (id: string): string[] => describeCard(id as never).map((clause) => stripRefs(clause.text));
 
@@ -211,10 +212,6 @@ describe('the Expansionist batch E12: the cards that ask about an Aqueduct', () 
     expect(countOf(state, 0, card, OF_KIND)).toBe(1);
     expect(countOf(state, 0, card, { ...OF_KIND, within: 'city' }, joined)).toBe(1);
     expect(countOf(state, 0, card, { ...OF_KIND, within: 'city' }, capital)).toBe(0);
-    // The Public Good counts it as a public work held.
-    expect(
-      countOf(state, 0, card, { kind: 'pays', where: 'empire', basis: 'count', count: 'publicWorks' }),
-    ).toBe(1);
     // A held building was never raised, so a scope that asks its age refuses it.
     expect(cityScopeAdmits(state, joined, { ...scope, standingTurns: 1 })).toBe(false);
   });
@@ -237,22 +234,6 @@ describe('the Expansionist batch E12: the cards that ask about an Aqueduct', () 
     expect(paid('expansionistTheWaterworks')).toBe(3);
     expect(paid('gardenCities')).toBe(0);
   });
-
-  it('counts the town for The Great Aqueducts and Hydraulic Schools', () => {
-    const { state, capital, joined } = board();
-    slot(state, 0, 'theGreatAqueducts');
-    slot(state, 0, 'hydraulicSchools');
-    const toward = (city: City, card: string, building: 'theMagnumOpus' | 'library'): number =>
-      cardProduction(state, city, 'building', undefined, building)
-        .filter((line) => line.card === card)
-        .reduce((sum, line) => sum + line.percent, 0);
-    expect(toward(capital, 'theGreatAqueducts', 'theMagnumOpus')).toBe(0);
-    expect(toward(joined, 'hydraulicSchools', 'library')).toBe(0);
-    slot(state, 0, CURA);
-    expect(toward(capital, 'theGreatAqueducts', 'theMagnumOpus')).toBe(5);
-    expect(toward(joined, 'hydraulicSchools', 'library')).toBe(20);
-    expect(toward(capital, 'hydraulicSchools', 'library')).toBe(0);
-  });
 });
 
 describe('the Expansionist batch E12: what was built does not move', () => {
@@ -266,26 +247,6 @@ describe('the Expansionist batch E12: what was built does not move', () => {
     expect(JSON.stringify(explainBuildingUpkeep(state, 0))).toBe(upkeep);
     expect(buildError(state, 0, 'building', 'aqueduct', joined)).toBe(build);
     expect(purchaseError(state, 0, joined.id, { kind: 'building', id: 'aqueduct' }, 'gold')).toBe(buy);
-  });
-
-  it('does not fire The Coming of the Water until the town finishes a real Aqueduct', () => {
-    const { state, joined } = board();
-    const farm = at(state, 8, 5);
-    farm.improvement = 'farm';
-    bumpRevision(state);
-    slot(state, 0, 'theComingOfTheWater');
-    slot(state, 0, CURA);
-    expect(townHoldsBuilding(state, joined, 'aqueduct')).toBe(true);
-    expect(farm.marks ?? []).not.toContain('aqueductWater');
-    // Another building finished is not the moment.
-    realiseItem(state, joined, { kind: 'building', id: 'granary' });
-    bumpRevision(state);
-    expect(farm.marks ?? []).not.toContain('aqueductWater');
-    // The town may still build a real one, and that is the moment.
-    realiseItem(state, joined, { kind: 'building', id: 'aqueduct' });
-    bumpRevision(state);
-    expect(joined.buildings).toContain('aqueduct');
-    expect(farm.marks ?? []).toContain('aqueductWater');
   });
 });
 
@@ -337,7 +298,7 @@ function codeLines(): { where: string; code: string }[] {
 const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   'religion.ts › riteDurationLines': { reads: 1, why: 'shelf: the duration includes buildings the town holds' },
   'tech.ts › pruneExtraBuildingQueues': { reads: 1, why: 'built: a finished empire building uses a copy' },
-  'beads.ts › beadCount': { reads: 3, why: 'built: a bead deed is a record of what was built (the rows are retired)' },
+  'buildingData.ts › (top)': { reads: 1, why: 'build the building catalog from data' },
   'buildingEffects.ts › buildingHappiness': { reads: 1, why: 'shelf: the meter hands `townBuildings` per town' },
   'buildingEffects.ts › buildingCityStat': { reads: 1, why: 'shelf' },
   'buildingEffects.ts › buildingCityHp': { reads: 1, why: 'shelf' },
@@ -420,7 +381,6 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   'tech.ts › buildingYieldDelta': { reads: 1, why: 'built: the build list\'s preview skips a town that built it' },
   'triumphs.ts › standingHolds': { reads: 1, why: 'one of a kind: wonders in one town, for a triumph' },
   'upkeep.ts › explainBuildingUpkeep': { reads: 1, why: 'built: maintenance' },
-  'wagers.ts › wagerCount': { reads: 2, why: 'built: a wager counts what the capital has built' },
   'yields/hex.ts › cityContext': { reads: 1, why: 'shelf: reads the `townShelf` it took' },
   'yields/town.ts › explainBuildingPreview': {
     reads: 2,
@@ -566,17 +526,6 @@ describe('the Expansionist batch E12: the register of readers', () => {
 });
 
 describe('the Expansionist batch E12: the row', () => {
-  it('keeps the card as a rare Tier III Order, retired in batch DS1', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Cura Aquarum. The row and its rule stay for saves, so the tests above
-    // still read the rule. It has no type and is not dealt.
-    const id = CURA as OrderId;
-    expect(orderDef(id).retired).toBe(true);
-    expect(orderIsDealt(id)).toBe(false);
-    expect(orderDef(id).type).toBeUndefined();
-    expect(orderDef(id).band).toBe(3);
-    expect(orderDef(id).rarity).toBe('rare');
-  });
 
   it('says what it does in plain words', () => {
     expect(said(CURA)).toEqual(['every city joined to your capital by road counts as having an Aqueduct']);

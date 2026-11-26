@@ -21,7 +21,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { foundCityAt, queueItemCost, refreshCityDerived } from '../../../src/sim/cities';
+import { foundCityAt, refreshCityDerived } from '../../../src/sim/cities';
 import { getTileAt } from '../../../src/sim/map';
 import {
   contributeAt,
@@ -52,7 +52,6 @@ import {
   spendFaith,
 } from '../../../src/sim/state';
 import {
-  cardCityStat,
   countOf,
   describeCard,
   explainCardCityYields,
@@ -137,13 +136,6 @@ function townPercent(state: GameState, city: City, card: string, voice: string):
   return explainCardPercentYields(state, city)
     .filter((line) => line.card === card && line.yield === voice)
     .reduce((sum, line) => sum + line.percent, 0);
-}
-
-/** What one card adds to a town's defence. */
-function defence(state: GameState, city: City, card: string): number {
-  return cardCityStat(state, city, 'defense')
-    .filter((line) => line.card === card)
-    .reduce((sum, line) => sum + line.amount, 0);
 }
 
 /** The printed words of a card, marks stripped. */
@@ -442,113 +434,6 @@ describe('Devotion batch DV3: The Creed', () => {
   });
 });
 
-// Retired in batch R2c. The row and its effect stay for saves, so the rule
-// it reads is still checked here.
-describe('Devotion batch DV3: The Sacred Precincts', () => {
-  it('gives a town +3 defence for every religious building in it, a faith wonder included', () => {
-    const state = bareState();
-    const city = town(state, 0, 5, 5);
-    slot(state, 0, 'theSacredPrecincts');
-    expect(defence(state, city, 'theSacredPrecincts')).toBe(0);
-    raise(state, city, 'shrine');
-    expect(defence(state, city, 'theSacredPrecincts')).toBe(3);
-    raise(state, city, 'temple');
-    expect(defence(state, city, 'theSacredPrecincts')).toBe(6);
-    // A building of another category does not count.
-    raise(state, city, 'granary');
-    expect(defence(state, city, 'theSacredPrecincts')).toBe(6);
-    // A wonder of the faith counts, as The Painted Chapels counts it (reading 17).
-    raise(state, city, 'stonehenge');
-    expect(defence(state, city, 'theSacredPrecincts')).toBe(9);
-    expect(words('theSacredPrecincts')).toEqual(['every city: +3 city defence per faith building there']);
-  });
-
-  it('counts only the town’s own buildings', () => {
-    const state = bareState(20, 10);
-    const walled = town(state, 0, 4, 5);
-    const bare = town(state, 0, 12, 5);
-    raise(state, walled, 'shrine');
-    raise(state, walled, 'temple');
-    slot(state, 0, 'theSacredPrecincts');
-    expect(defence(state, walled, 'theSacredPrecincts')).toBe(6);
-    expect(defence(state, bare, 'theSacredPrecincts')).toBe(0);
-  });
-});
-
-describe('Devotion batch DV3: the shared The Rising Nave', () => {
-  /** Puts a row at the front of the queue with this many hammers banked. */
-  function building(state: GameState, city: City, id: string, share: number): number {
-    city.queue = [{ kind: 'building', id: id as never }];
-    const cost = queueItemCost(state, city.ownerId, city.queue[0]!)!;
-    city.hammerBasket = Math.ceil(cost * share);
-    bumpRevision(state);
-    return cost;
-  }
-
-  it('pays +1 faith and +1 culture for every tenth of a Cathedral already built', () => {
-    const state = bareState();
-    const city = town(state, 0, 5, 5);
-    slot(state, 0, 'theRisingNave');
-    building(state, city, 'cathedral', 0);
-    expect(townPays(state, city, 'theRisingNave', 'faith')).toBe(0);
-    building(state, city, 'cathedral', 0.35);
-    expect(townPays(state, city, 'theRisingNave', 'faith')).toBe(3);
-    expect(townPays(state, city, 'theRisingNave', 'culture')).toBe(3);
-    building(state, city, 'cathedral', 0.95);
-    expect(townPays(state, city, 'theRisingNave', 'faith')).toBe(9);
-    // At most ten tenths, however full the basket.
-    building(state, city, 'cathedral', 3);
-    expect(townPays(state, city, 'theRisingNave', 'faith')).toBe(10);
-  });
-
-  it('pays toward a wonder and the Magnum Opus, and toward nothing else', () => {
-    const state = bareState();
-    const city = town(state, 0, 5, 5);
-    slot(state, 0, 'theRisingNave');
-    building(state, city, 'pyramids', 0.55);
-    expect(townPays(state, city, 'theRisingNave', 'faith')).toBe(5);
-    // The Magnum Opus counts as a wonder here (reading 18).
-    building(state, city, 'theMagnumOpus', 0.55);
-    expect(townPays(state, city, 'theRisingNave', 'culture')).toBe(5);
-    building(state, city, 'granary', 0.55);
-    expect(townPays(state, city, 'theRisingNave', 'faith')).toBe(0);
-    building(state, city, 'temple', 0.55);
-    expect(townPays(state, city, 'theRisingNave', 'faith')).toBe(0);
-  });
-
-  it('reads only the front row of the queue', () => {
-    const state = bareState();
-    const city = town(state, 0, 5, 5);
-    slot(state, 0, 'theRisingNave');
-    city.queue = [
-      { kind: 'building', id: 'granary' as never },
-      { kind: 'building', id: 'cathedral' as never },
-    ];
-    city.hammerBasket = 10_000;
-    bumpRevision(state);
-    expect(townPays(state, city, 'theRisingNave', 'faith')).toBe(0);
-  });
-
-  it('is a shared Tier III card of Devotion and Magisterial, worded as the card, and retired', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Rising Nave. The row and its effect stay for saves, so the tests above
-    // still read what it pays. It has no type and neither deck is dealt it.
-    const def = orderDef('theRisingNave' as OrderId);
-    expect(DECK_FILE_ORDERS.common).toContain('theRisingNave');
-    expect(def.decks).toEqual(['devotion', 'magisterial']);
-    expect(def.band).toBe(3);
-    expect(def.rarity).toBe('rare');
-    expect(def.retired).toBe(true);
-    expect(def.type).toBeUndefined();
-    expect(orderIsDealt('theRisingNave' as OrderId)).toBe(false);
-    expect(ordersForDecks(['devotion'])).not.toContain('theRisingNave');
-    expect(ordersForDecks(['magisterial'])).not.toContain('theRisingNave');
-    expect(words('theRisingNave')[0]).toBe(
-      '+1 faith and +1 culture in every city while it is building a wonder, a Cathedral or The Magnum Opus per 10% of the current build already done there',
-    );
-  });
-});
-
 describe('Devotion batch DV3: the new rows', () => {
   it('deals three of the four Devotion cards at their tiers, with their types', () => {
     // Batch R2c moved The Gifts of the Faithful from Tier 0 to Tier I (the
@@ -569,27 +454,12 @@ describe('Devotion batch DV3: the new rows', () => {
     }
   });
 
-  it('retires The Sacred Precincts and keeps its row for saves', () => {
-    // Batch R2c (the user, 2026-10-28: "remove"). The row keeps its effect,
-    // so a save that holds it still plays; the tests above read that effect.
-    const id = 'theSacredPrecincts' as OrderId;
-    const def = orderDef(id);
-    expect(DECK_FILE_ORDERS.devotion).toContain(id);
-    expect(def.retired).toBe(true);
-    expect(def.type).toBeUndefined();
-    expect(orderIsDealt(id)).toBe(false);
-    expect(ordersForDecks(['devotion'])).not.toContain(id);
-    expect(def.effects).toHaveLength(1);
-  });
-
   it('gives each new row a plain note with no number and no identifier', () => {
     for (const id of [
       'theGiftsOfTheFaithful',
-      'theSacredPrecincts',
       'theBookOfLife',
       'theOfferingChests',
       'theCreed',
-      'theRisingNave',
     ]) {
       const note = orderDef(id as OrderId).note ?? '';
       expect(note.length, id).toBeGreaterThan(0);

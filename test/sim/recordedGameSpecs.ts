@@ -1,0 +1,24 @@
+/** Named inputs make fixture regeneration repeatable and keep tests on the same scenarios. */
+import type { GameConfig } from '../../src/sim/state';
+import { rosterFor } from '../../src/ui/gameSetup';
+import { sixSeatSpec } from './aiDigestHelpers';
+import { CONFIG } from './aiBotHelpers';
+
+function sixSeats(size: string): GameConfig {
+  const spec = sixSeatSpec(size);
+  return { seed: spec.seed, sizeName: size, players: spec.seats.map(({ name, color, persona }) => ({ name, color, ...(persona === undefined ? {} : { persona }) })), barbarians: true };
+}
+
+export const RECORDED_GAMES = {
+  'six-duel': { config: sixSeats('duel'), turns: [1, 25, 28, 41, 61, 81, 117, 121] },
+  'six-standard': { config: sixSeats('standard'), turns: [1, 21, 41, 61, 81, 101, 117, 121] },
+  'decision-standard': { config: { ...CONFIG, seed: 1 }, turns: [1, 21, 41, 61, 81, 97, 101] },
+  'driver-standard': { config: { seed: 3, sizeName: 'standard', players: rosterFor(6).map((seat) => ({ ...seat, isHuman: false })), barbarians: true }, turns: [1, 51, 61] },
+  'worker-standard': { config: { seed: 26, sizeName: 'standard', players: rosterFor(6), barbarians: true }, turns: [1, 41, 57, 61] },
+  'cache-duel': { config: { seed: 7, sizeName: 'duel', barbarians: true, players: [
+    { name: 'Ada', color: '#a00' }, { name: 'Bors', color: '#00a' },
+    { name: 'Cato', color: '#0a0', persona: 'warmonger' }, { name: 'Dido', color: '#aa0', persona: 'tall' },
+  ] }, turns: [20, 24, 28, 32, 36] },
+  'loader-standard': { config: { seed: 777, sizeName: 'standard', players: rosterFor(4).map((seat) => ({ ...seat, isHuman: false })), barbarians: true }, turns: [1, 31, 41] },
+} satisfies Record<string, { config: GameConfig; turns: number[] }>;
+export type RecordedGameId = keyof typeof RECORDED_GAMES;

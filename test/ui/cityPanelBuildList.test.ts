@@ -1,3 +1,5 @@
+import { useFixtures } from '../sim/cityPanelBuildListFixtures';
+useFixtures();
 /**
  * The build list, shortened (batch UX7; the user's rulings of 2026-10-12 in
  * `docs/plans/hud-ux-decisions.md`, "Shortening the build list" and the hover
@@ -136,13 +138,6 @@ describe('a row this town can never build or buy is hidden', () => {
     for (const id of ships) expect(unitRowShown(state, city, id), `${id} on the coast`).toBe(true);
   });
 
-  it('hides a withdrawn unit, whatever the empire knows', () => {
-    const { state, city } = developed();
-    const retired = UNIT_TYPE_IDS.filter(id => unitDef(id).retired === true);
-    expect(retired.length).toBeGreaterThan(0);
-    for (const id of retired) expect(unitRowShown(state, city, id), id).toBe(false);
-  });
-
   it('shows the Cataphract only to Justinian when its column opens', () => {
     const { state, city } = firstTurn();
     const player = state.players[city.ownerId]!;
@@ -192,9 +187,9 @@ describe('a row this town can never build or buy is hidden', () => {
     const { state, city } = developed();
     const offers = everyRow(buildListModel(state, city, 0, 'all', false)).map((row) => row.id);
     expect(unitDef('knightsTemplar').unlockedByCard).toBe(true);
-    expect(unitDef('canoness').unlockedByLeader).toBe(true);
+    expect(unitDef('gendarme').unlockedByLeader).toBe(true);
     expect(offers).not.toContain('knightsTemplar');
-    expect(offers).not.toContain('canoness');
+    expect(offers).not.toContain('gendarme');
   });
 });
 
@@ -261,11 +256,11 @@ describe('a row blocked for a reason the player can fix folds under â€œNot yetâ€
   });
 
   it('keeps a row in the list while it can still be bought', () => {
-    // Foreign Procurement lets a bought unit skip its strategic resource, so the
+    // Rule input 1 lets a bought unit skip its strategic resource, so the
     // horseman cannot be queued but can be bought: it stays in the list, greyed,
     // with its price pressable and its reason on a line under it.
     const { state, city } = developed();
-    seat(state, 'foreignProcurement');
+    seat(state, 'commerceOpenMarket');
     const units = shelf(buildListModel(state, city, 0, 'all', false), 'unit');
     const horseman = units.rows.find((row) => row.kind === 'unit' && row.id === 'horseman');
     expect(horseman).toMatchObject({ enabled: false, wantsResource: true });

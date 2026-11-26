@@ -339,7 +339,9 @@
     },
     "scientificTheAlmanac": {
       "name": "The Almanac",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 1,
       "line": "none",
       "rarity": "common",
@@ -350,7 +352,10 @@
         {
           "kind": "pays",
           "where": "city",
-          "scope": { "test": "hasBuilding", "building": "library" },
+          "scope": {
+            "test": "hasBuilding",
+            "building": "library"
+          },
           "production": 2
         }
       ]
@@ -378,153 +383,6 @@
         }
       ]
     },
-    "theCelestialRites": {
-      "name": "The Celestial Rites",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The sky keeps its own calendar, and we copied it.",
-      "deferred": [
-        "your capital gathers faith from the sky, and being the first to set eyes on each new kind of country or ground pays faith besides"
-      ],
-      "note": "Cut from the deck. It paid faith, which is another deck's currency, and its other half repeated another card.",
-      "effects": [],
-      "retired": true
-    },
-    "fieldNotebooks": {
-      "name": "Field Notebooks",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Nothing is found twice unless it is written down.",
-      "text": "Claiming a ruin grants 15 science, 20 culture and 20 gold.",
-      "note": "Cut from the deck. Exploring belongs to another deck, and this card served none of this deck's themes.",
-      "effects": [
-        { "kind": "windfallRider", "occasion": "discovery", "grant": { "yield": "science", "amount": 15 } },
-        { "kind": "windfallRider", "occasion": "discovery", "grant": { "yield": "culture", "amount": 20 } },
-        { "kind": "windfallRider", "occasion": "discovery", "grant": { "yield": "gold", "amount": 20 } }
-      ],
-      "retired": true
-    },
-    "naturalPhilosophy": {
-      "name": "Natural Philosophy",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Name the world and it begins to answer.",
-      "deferred": [
-        "being the first to set eyes on each new kind of country or ground pays science, and feeds your capital"
-      ],
-      "note": "Cut from the deck. Paying for the first sight of new ground is exploring, which belongs to another deck.",
-      "effects": [],
-      "retired": true
-    },
-    "apprenticeEngineers": {
-      "name": "Apprentice Engineers",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "First the book, then the shovel, then the road.",
-      "deferred": [
-        "towns with a library raise workers faster, and the first works of each kind you build on ground of your own pay the town that holds them"
-      ],
-      "effects": [],
-      "note": "Cut from the deck. Its science on mines was a small flat bonus, and faster workers belong to another deck.",
-      "retired": true
-    },
-    "theLongStudy": {
-      "name": "The Long Study",
-      "decks": ["scientific"],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "A roof, a lamp, and a long patience.",
-      "text": "A Library at least twenty turns old grants +2 culture and +1 renown. At forty turns, these bonuses become +4 culture and +2 renown.",
-      "note": "Cut from the deck. It read how long a building had stood, which a player must track. The Scribes' Hall is the Library card.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "culture": 2,
-          "scope": { "test": "hasBuilding", "building": "library", "standingTurns": 20 }
-        },
-        {
-          "kind": "renown",
-          "amount": 1,
-          "per": "city",
-          "scope": { "test": "hasBuilding", "building": "library", "standingTurns": 20 }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "culture": 2,
-          "scope": { "test": "hasBuilding", "building": "library", "standingTurns": 40 }
-        },
-        {
-          "kind": "renown",
-          "amount": 1,
-          "per": "city",
-          "scope": { "test": "hasBuilding", "building": "library", "standingTurns": 40 }
-        }
-      ],
-      "retired": true
-    },
-    "theResearchAnnals": {
-      "name": "The Research Annals",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Knowledge kept is knowledge that keeps.",
-      "deferred": [
-        "while this sits in council, your capital works and sings for every technology you have completed, up to a limit"
-      ],
-      "effects": [],
-      "note": "Cut from the deck. Its words never settled what it paid.",
-      "retired": true
-    },
-    "practicalAstronomy": {
-      "name": "Practical Astronomy",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The same stars that steer a ship will feed a town.",
-      "text": "Scouts and ships gain +1 sight. Coastal cities with a Library gain +3 food.",
-      "note": "Cut from the deck. Once its sight went to another deck, food in coastal towns with a library served none of this deck's themes.",
-      "effects": [
-        { "kind": "unitStat", "stat": "sight", "amount": 1, "class": { "explores": true } },
-        { "kind": "unitStat", "stat": "sight", "amount": 1, "class": { "category": "naval" } },
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "all",
-            "of": [{ "test": "coastal" }, { "test": "hasBuilding", "building": "library" }]
-          },
-          "food": 3
-        }
-      ],
-      "retired": true
-    },
-    "patientResearch": {
-      "name": "Patient Research",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Slow stone outlasts quick brick.",
-      "deferred": [
-        "science buildings cost more to raise, and each one that has stood a long while feeds and works the town it stands in"
-      ],
-      "note": "Cut from the deck. It repeated two other cards that pay for old buildings.",
-      "effects": [],
-      "retired": true
-    },
     "theGlassmakersCharter": {
       "name": "The Glassmakers' Charter",
       "decks": [
@@ -542,43 +400,6 @@
         }
       },
       "effects": []
-    },
-    "theOpenCollegium": {
-      "name": "The Open Collegium",
-      "decks": ["scientific"],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The chair stays empty until the right mind sits in it.",
-      "deferred": [
-        "you gain more renown while no great person of yours is waiting to be spent"
-      ],
-      "note": "Cut from the deck. Renown for every kind of great person belongs to another deck.",
-      "effects": [],
-      "retired": true
-    },
-    "workingEstates": {
-      "name": "Working Estates",
-      "decks": ["scientific"],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "A great mind leaves a field behind it.",
-      "text": "Worked great-person improvements gain +5 food and +3 gold.",
-      "note": "Cut from the deck. It paid on every great person's works, and other cards now pay on the academy.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "on": {
-            "test": "anyImprovement",
-            "improvements": ["academy", "landmark", "manufactory", "customsHouse", "citadel"]
-          },
-          "food": 5,
-          "gold": 3
-        }
-      ],
-      "retired": true
     },
     "theOldAcademy": {
       "name": "The Old Academy",
@@ -603,343 +424,6 @@
           }
         }
       ]
-    },
-    "learnedCommissions": {
-      "name": "Learned Foundations",
-      "decks": [
-        "scientific"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Build the hall before you carve the statue.",
-      "text": "Cities with a Library build empire buildings 25% faster.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "empireBuilding": true,
-          "percent": 25,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "library"
-          }
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. Other Orders already reward building in Library towns."
-    },
-    "theStrategicReserves": {
-      "name": "The School of Mines",
-      "decks": ["scientific"],
-      "band": 3,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Teach the assayer on the hill, and the hill pays the fees.",
-      "text": "An Academy standing on a strategic resource supplies one more copy of it.",
-      "note": "Cut from the deck. It was too narrow to matter in most games.",
-      "effects": [
-        {
-          "kind": "effectAmplifier",
-          "target": "depositWorkCopies",
-          "improvement": "academy",
-          "amount": 1
-        }
-      ],
-      "retired": true
-    },
-    "thePracticalArts": {
-      "name": "The Practical Arts",
-      "decks": ["scientific"],
-      "band": 1,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Study what you are already doing, and do it better.",
-      "deferred": [
-        "technologies that match what your empire already does cost less to research, while ordinary soldiers cost more to raise"
-      ],
-      "note": "Cut from the deck. It made ordinary research cheaper, and this deck spends its science on charters.",
-      "effects": [],
-      "retired": true
-    },
-    "researchThroughConstruction": {
-      "name": "Research through Construction",
-      "decks": ["scientific"],
-      "band": 1,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "We learned the arch by raising it.",
-      "deferred": [
-        "your towns' science becomes production instead, and finishing an ordinary building pays research worth part of its price"
-      ],
-      "note": "Cut from the deck. It turned science into production, and it had too many parts.",
-      "effects": [],
-      "retired": true
-    },
-    "theEndowedProvinces": {
-      "name": "The Endowed Provinces",
-      "decks": ["scientific"],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "A gift of learning keeps giving grain.",
-      "text": "Each city working at least one great-person improvement gains +6 food and +5 production, once per city.",
-      "note": "Cut from the deck. Another card already pays food and production for an old academy.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "food": 6,
-          "production": 5,
-          "scope": { "test": "workingGreatWork" }
-        }
-      ],
-      "retired": true
-    },
-    "theMetallurgistsCharter": {
-      "name": "The Metallurgists' Charter",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Two metals, one temper.",
-      "charter": { "unlocks": { "tech": "alloys" } },
-      "deferred": ["drafting this opens the study of alloys for research"],
-      "note": "Cut from the deck. Its gift needed a new kind of soldier, and other charters now improve the land army instead.",
-      "effects": [],
-      "retired": true
-    },
-    "theNaturalistsCharter": {
-      "name": "The Naturalists' Charter",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Give the beast a name and the field a page.",
-      "charter": { "unlocks": { "tech": "taxonomy" } },
-      "deferred": ["drafting this opens the study of living things for research"],
-      "note": "Cut from the deck. It was a plain bonus to farmland behind a charter, the weakest of them.",
-      "effects": [],
-      "retired": true
-    },
-    "theRoyalSociety": {
-      "name": "The Royal Society",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Letters after a name, and lamps in every window.",
-      "text": "Each empire building grants +2 renown. Its city gains +2 happiness, once per city.",
-      "note": "Cut from the deck. Its happiness repeated another card, and renown for every kind of great person belongs to another deck.",
-      "effects": [
-        { "kind": "renown", "amount": 2, "count": "empireBuildings" },
-        {
-          "kind": "happiness",
-          "amount": 2,
-          "per": "city",
-          "scope": { "test": "hasEmpireBuilding" }
-        }
-      ],
-      "retired": true
-    },
-    "theLearnedChancery": {
-      "name": "The Learned Chancery",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The clerk with a book governs further than the clerk with a seal.",
-      "text": "Cities with an empire building cost one less authority, minimum one, and gain +50% border growth.",
-      "note": "Cut from the deck. Cheaper towns and faster borders belong to another deck.",
-      "effects": [
-        {
-          "kind": "meterRule",
-          "rule": "cityCost",
-          "delta": -1,
-          "scope": { "test": "hasEmpireBuilding" }
-        },
-        {
-          "kind": "rulePercent",
-          "rule": "borderCulture",
-          "percent": 50,
-          "scope": { "test": "hasEmpireBuilding" }
-        }
-      ],
-      "retired": true
-    },
-    "theAcademyQuarter": {
-      "name": "The Academy Quarter",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Put the schools on one street and listen.",
-      "text": "A city with an empire building gains +5 production and +5 gold per different great-person work type it works, at most +25 of each. Multiple institutions do not multiply this benefit.",
-      "note": "Cut from the deck. It was one card too many paying on academies.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "distinctWorkedGreatWorks",
-          "to": "production",
-          "amount": 5,
-          "max": 5,
-          "scope": { "test": "hasEmpireBuilding" }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "distinctWorkedGreatWorks",
-          "to": "gold",
-          "amount": 5,
-          "max": 5,
-          "scope": { "test": "hasEmpireBuilding" }
-        }
-      ],
-      "retired": true
-    },
-    "theInheritedSchool": {
-      "name": "The Inherited School",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The teacher dies; the lesson keeps its chair.",
-      "deferred": [
-        "worked academies and manufactories feed and work the better for each different family of great person whose legacy you still keep, up to a limit"
-      ],
-      "note": "Cut from the deck. Counting the kinds of great person belongs to another deck.",
-      "effects": [],
-      "retired": true
-    },
-    "discoveriesThroughGreatPeople": {
-      "name": "Discoveries through Great People",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "A life spent well is a chapter finished early.",
-      "deferred": [
-        "spending a great person on an act, a work or a legacy pays part of the research you are studying, at most once in a turn"
-      ],
-      "effects": [],
-      "note": "Cut from the deck. Other cards pay for a great scholar's moment.",
-      "retired": true
-    },
-    "husbandryStudies": {
-      "name": "Husbandry Studies",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Study the horse and the horse goes further.",
-      "deferred": [
-        "soldiers of yours that depend on horses are quicker on their feet from the day they are raised, and stay so"
-      ],
-      "note": "Cut from the deck. Faster horsemen belong to another deck, and the gain was small.",
-      "effects": [],
-      "retired": true
-    },
-    "enduringInstitutions": {
-      "name": "Enduring Institutions",
-      "decks": [
-        "scientific"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "What is old enough to be trusted is old enough to be useful.",
-      "text": "Towns with an empire building gain +20% production.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "production",
-          "percent": 20,
-          "scope": {
-            "test": "hasEmpireBuilding"
-          }
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. Other Orders already reward science buildings."
-    },
-    "thePatentRolls": {
-      "name": "The Patent Rolls",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "First is a fact, and facts are worth recording.",
-      "text": "Completing a technology before any other empire grants 30 culture and 10 renown.",
-      "note": "Cut from the deck. Another card pays for finishing a technology first.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "tech",
-          "first": "techWorld",
-          "grant": { "yield": "culture", "amount": 30 }
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "tech",
-          "first": "techWorld",
-          "grant": { "renown": 10 }
-        }
-      ],
-      "retired": true
-    },
-    "commissionsOfService": {
-      "name": "Commissions of Service",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Send the great where the need is, not where the marble is.",
-      "deferred": [
-        "spending a great person on an act or a legacy pays food and gold to your nearest town, though placing a work does not"
-      ],
-      "note": "Cut from the deck. Paying for spending any great person belongs to another deck.",
-      "effects": [],
-      "retired": true
-    },
-    "theQuietFaculties": {
-      "name": "The Quiet Faculties",
-      "decks": [
-        "scientific"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Quiet halls, full barns, and very few drums.",
-      "text": "Towns working an Academy gain +25% food and +20% production.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "food",
-          "percent": 25,
-          "scope": {
-            "test": "workingImprovement",
-            "improvements": [
-              "academy"
-            ]
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "production",
-          "percent": 20,
-          "scope": {
-            "test": "workingImprovement",
-            "improvements": [
-              "academy"
-            ]
-          }
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. Other Orders already reward science buildings."
     },
     "theMechanistsCharter": {
       "name": "The Mechanists' Charter",
@@ -997,135 +481,6 @@
         }
       ]
     },
-    "theLongInheritance": {
-      "name": "The Long Inheritance",
-      "decks": ["scientific"],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Old works build the new ones.",
-      "text": "Cities working an Academy at least twenty turns old gain +30% production toward empire buildings, wonders and the Magnum Opus.",
-      "note": "Cut from the deck. It read how long a building had stood, which a player must track.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "empireBuilding": true,
-          "percent": 30,
-          "scope": { "test": "workingImprovement", "improvements": ["academy"], "standingTurns": 20 }
-        },
-        {
-          "kind": "productionBonus",
-          "category": "wonder",
-          "percent": 30,
-          "scope": { "test": "workingImprovement", "improvements": ["academy"], "standingTurns": 20 }
-        }
-      ],
-      "retired": true
-    },
-    "masterArtificers": {
-      "name": "Master Artificers",
-      "decks": ["scientific"],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The hands that made the tools now make everything else.",
-      "text": "Worked Academies and Manufactories gain +9 production and +9 gold.",
-      "note": "Cut from the deck. Another card already pays production on an academy.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "on": { "test": "anyImprovement", "improvements": ["academy", "manufactory"] },
-          "production": 9,
-          "gold": 9
-        }
-      ],
-      "retired": true
-    },
-    "theDistantColleges": {
-      "name": "The Distant Colleges",
-      "decks": ["scientific"],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Learning travels further than a cart.",
-      "deferred": [
-        "a town holding an empire building may work your great people's works one hex beyond its usual reach, and gains no ground and no citizens by it"
-      ],
-      "note": "Cut from the deck. It needed a new rule that no other card used.",
-      "effects": [],
-      "retired": true
-    },
-    "theSocietyOfArtificers": {
-      "name": "The Society of Artificers",
-      "decks": ["scientific"],
-      "band": 3,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Bread and song out of a workshop.",
-      "text": "A city with an empire building working an Academy or Manufactory gains food and culture each equal to 30% of its base production, excluding conversion outputs.",
-      "note": "Cut from the deck. It stacked three conditions to say one thing.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "share",
-          "from": "production",
-          "to": "food",
-          "percent": 30,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasEmpireBuilding" },
-              { "test": "workingImprovement", "improvements": ["academy", "manufactory"] }
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "share",
-          "from": "production",
-          "to": "culture",
-          "percent": 30,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasEmpireBuilding" },
-              { "test": "workingImprovement", "improvements": ["academy", "manufactory"] }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theLearnedRealm": {
-      "name": "The Learned Realm",
-      "decks": ["scientific"],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "A realm that reads is a realm that holds together.",
-      "text": "Each city working a great-person improvement grants +1 authority capacity, at most +8. Cities with a Library at least twenty turns old gain +2 happiness.",
-      "note": "Cut from the deck. Authority belongs to another deck, and its two halves had nothing to do with each other.",
-      "effects": [
-        {
-          "kind": "authority",
-          "amount": 1,
-          "per": "city",
-          "scope": { "test": "workingGreatWork" },
-          "max": 8
-        },
-        {
-          "kind": "happiness",
-          "amount": 2,
-          "per": "city",
-          "scope": { "test": "hasBuilding", "building": "library", "standingTurns": 20 }
-        }
-      ],
-      "retired": true
-    },
     "theBronzeFoundersCharter": {
       "name": "The Bronze-Founders' Charter",
       "decks": [
@@ -1180,18 +535,6 @@
       },
       "effects": []
     },
-    "theCommonplaceBook": {
-      "name": "The Commonplace Book",
-      "decks": ["scientific"],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "Copy out what you read, and you read it twice.",
-      "text": "Charter technologies cost you 15% less research.",
-      "note": "Cut from the deck. Charter technologies are to cost the ordinary price, so a card that lowers that price has no job.",
-      "effects": [{ "kind": "rulePercent", "rule": "charterTechCost", "percent": -15 }],
-      "retired": true
-    },
     "thePaperMakersCharter": {
       "name": "The Paper-Makers' Charter",
       "decks": [
@@ -1209,25 +552,6 @@
         }
       },
       "effects": []
-    },
-    "thePhysiciansCharter": {
-      "name": "The Physicians' Charter",
-      "decks": [
-        "scientific"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "A house of healing, open to every traveller.",
-      "text": "Opens Medicine, which unlocks the Bimaristan: +25% food in its town.",
-      "charter": {
-        "unlocks": {
-          "tech": "medicine"
-        }
-      },
-      "effects": [],
-      "retired": true,
-      "note": "Cut from the deck. The deck has other cards for city growth."
     },
     "thePrintersCharter": {
       "name": "The Printers' Charter",
@@ -1264,89 +588,6 @@
         }
       },
       "effects": []
-    },
-    "theMilitaryEngineersCharter": {
-      "name": "The Military Engineers' Charter",
-      "decks": [
-        "scientific"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The engineers draw the walls before the masons lay them.",
-      "text": "Opens Military Architecture, which unlocks the Bastion: +5 defence and +30 hit points.",
-      "charter": {
-        "unlocks": {
-          "tech": "militaryArchitecture"
-        }
-      },
-      "effects": [],
-      "retired": true,
-      "note": "Cut from the deck. Its defensive building was too narrow for the deck."
-    },
-    "theNavalGunnersCharter": {
-      "name": "The Naval Gunners' Charter",
-      "decks": [
-        "scientific"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Oars for the calm, and guns for the battle.",
-      "text": "Opens Naval Gunnery: your Gun Galleys gain +3 strength and may blockade a rival's port.",
-      "charter": {
-        "unlocks": {
-          "tech": "navalGunnery"
-        }
-      },
-      "effects": [],
-      "retired": true,
-      "note": "Cut from the deck. The naval bonus reached too few armies."
-    },
-    "thePatentOffice": {
-      "name": "The Patent Office",
-      "decks": ["scientific"],
-      "band": 4,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Register the invention, and the next one costs less to argue for.",
-      "text": "Charter technologies cost you no more research than ordinary technologies at the same point in the tree.",
-      "note": "Cut from the deck. Charter technologies are to cost the ordinary price, so a card that lowers that price has no job.",
-      "effects": [{ "kind": "rulePercent", "rule": "charterPremium", "percent": -100 }],
-      "retired": true
-    },
-    "theScholarsGuild": {
-      "name": "The Scholars' Guild",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The guild feeds its students and mends their tools, and asks for lessons in return.",
-      "text": "Scholars in the trades also pay +1 food and +1 production.",
-      "note": "Cut from the deck. It was too narrow to matter in most games.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "food",
-          "amount": 1,
-          "count": "guildsmen",
-          "family": "scholar",
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "production",
-          "amount": 1,
-          "count": "guildsmen",
-          "family": "scholar",
-          "within": "city"
-        }
-      ],
-      "retired": true
     },
     "theSecretArts": {
       "name": "The Secret Arts",
@@ -1413,74 +654,11 @@
         }
       ]
     },
-    "theGreatDesigns": {
-      "name": "The Great Designs",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Raise it before anyone else knows how.",
-      "text": "Your towns build a wonder 30% faster while no empire you have met knows the technology that opens it.",
-      "note": "Cut from the deck. It read what rival empires know, which a player cannot easily see. The City Architects is the wonder card.",
-      "effects": [{ "kind": "productionBonus", "category": "wonder", "percent": 30, "aheadOfMet": true }],
-      "retired": true
-    },
-    "greekFire": {
-      "name": "Greek Fire",
-      "decks": ["scientific"],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The recipe was a secret of the state, and it stayed one.",
-      "text": "Gaining a unit that no empire you have met can build grants science and culture equal to its strength.",
-      "note": "Cut from the deck. It read what rival empires know, which a player cannot easily see.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "unitCompletion",
-          "unbuildableByMet": true,
-          "grant": { "yield": "science", "amount": 1, "fromOccasion": "strength" }
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "unitCompletion",
-          "unbuildableByMet": true,
-          "grant": { "yield": "culture", "amount": 1, "fromOccasion": "strength" }
-        }
-      ],
-      "retired": true
-    },
-    "theProvingGround": {
-      "name": "The Proving Ground",
+    "theProspectorsNotes": {
+      "name": "The Prospectors' Notes",
       "decks": [
         "scientific"
       ],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "Every new idea is tried in the field before it is trusted.",
-      "text": "Your units gain +1 strength for each technology you know that no empire you have met knows, at most +8.",
-      "effects": [
-        {
-          "kind": "combatLine",
-          "amount": 1,
-          "side": "both",
-          "when": {
-            "test": "always"
-          },
-          "scaled": {
-            "count": "techLead",
-            "per": 1,
-            "max": 8
-          }
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. Other Orders already reward technologies that rivals lack."
-    },
-    "theProspectorsNotes": {
-      "name": "The Prospectors' Notes",
-      "decks": ["scientific"],
       "band": 0,
       "line": "none",
       "rarity": "uncommon",
@@ -1492,13 +670,19 @@
           "kind": "windfallRider",
           "occasion": "improvementBuilt",
           "improvement": "mine",
-          "grant": { "yield": "production", "amount": 25 }
+          "grant": {
+            "yield": "production",
+            "amount": 25
+          }
         },
         {
           "kind": "windfallRider",
           "occasion": "improvementBuilt",
           "improvement": "quarry",
-          "grant": { "yield": "production", "amount": 25 }
+          "grant": {
+            "yield": "production",
+            "amount": 25
+          }
         }
       ]
     },
@@ -1565,24 +749,6 @@
         }
       ]
     },
-    "theStudiumGenerale": {
-      "name": "The Studium Generale",
-      "decks": ["scientific"],
-      "band": 3,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Any hall where masters teach is a school of the whole world.",
-      "text": "Great-person works beside an Academy count as Academies for your cards.",
-      "note": "Cut from the deck. A rule that makes one thing count as another suits a Doctrine better than an Order.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "worksCountAs",
-          "improvement": "academy"
-        }
-      ],
-      "retired": true
-    },
     "theNizamiyya": {
       "name": "The Nizamiyya",
       "decks": [
@@ -1606,45 +772,6 @@
         }
       ]
     },
-    "theRepublicOfLetters": {
-      "name": "The Republic of Letters",
-      "decks": [
-        "scientific"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "No borders but the margins, and every scholar a citizen.",
-      "text": "Your capital gains +4 production and +4 culture for each Academy you hold.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "capital",
-          "basis": "count",
-          "count": "tilesInBorders",
-          "tile": {
-            "test": "improvement",
-            "improvement": "academy"
-          },
-          "to": "production",
-          "amount": 4
-        },
-        {
-          "kind": "pays",
-          "where": "capital",
-          "basis": "count",
-          "count": "tilesInBorders",
-          "tile": {
-            "test": "improvement",
-            "improvement": "academy"
-          },
-          "to": "culture",
-          "amount": 4
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. Other Orders already reward building Academies."
-    },
     "theRoyalWorkshops": {
       "name": "The Royal Workshops",
       "decks": [
@@ -1667,31 +794,6 @@
           }
         }
       ]
-    },
-    "thePrizeEssay": {
-      "name": "The Prize Essay",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The academy sets the question, and the whole country tries to answer it first.",
-      "text": "Completing a technology before any other empire grants 15 culture and 15 production in your capital. Charter technologies do not count.",
-      "note": "Cut from the deck. It was too close to The Royal Workshops, which also pays your capital when you complete a technology. The Kept Secret took its place.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "tech",
-          "first": "techWorld",
-          "grant": { "yield": "culture", "amount": 15 }
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "tech",
-          "first": "techWorld",
-          "grant": { "yield": "production", "amount": 15, "toCapital": true }
-        }
-      ],
-      "retired": true
     },
     "theSkyWatchers": {
       "name": "The Sky Watchers",
@@ -1774,7 +876,9 @@
     },
     "theScholarsFame": {
       "name": "The Scholars' Fame",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 1,
       "line": "none",
       "rarity": "common",
@@ -1785,7 +889,11 @@
         {
           "kind": "windfallRider",
           "occasion": "tech",
-          "grant": { "renown": 0.05, "renownFamily": "scholar", "fromOccasion": "techCost" }
+          "grant": {
+            "renown": 0.05,
+            "renownFamily": "scholar",
+            "fromOccasion": "techCost"
+          }
         }
       ]
     },
@@ -1809,7 +917,9 @@
     },
     "theRoyalCharterCommission": {
       "name": "The Royal Charter Commission",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
@@ -1818,33 +928,29 @@
       "text": "Goal: complete a charter technology. Reward: a great scholar and 100 culture.",
       "effects": [],
       "commission": {
-        "goals": [{ "kind": "counted", "occasion": "charterTechCompleted", "count": 1 }],
-        "reward": [{ "greatPerson": "scholar" }, { "yield": "culture", "amount": 100 }]
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "charterTechCompleted",
+            "count": 1
+          }
+        ],
+        "reward": [
+          {
+            "greatPerson": "scholar"
+          },
+          {
+            "yield": "culture",
+            "amount": 100
+          }
+        ]
       }
-    },
-    "theAgeOfReason": {
-      "name": "The Age of Reason",
-      "decks": [
-        "scientific"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Each discovery is worth two, because it teaches how to make the next.",
-      "text": "Your Orders count each technology you complete twice.",
-      "effects": [
-        {
-          "kind": "metaRule",
-          "rule": "techCountsTwice",
-          "value": 2
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. This effect depends on having other Orders with counters."
     },
     "theJourneymen": {
       "name": "The Journeymen",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 3,
       "line": "none",
       "rarity": "common",
@@ -1855,7 +961,12 @@
         {
           "kind": "windfallRider",
           "occasion": "tech",
-          "grant": { "yield": "production", "amount": 3, "toEveryTown": true, "fromTownPopulation": true }
+          "grant": {
+            "yield": "production",
+            "amount": 3,
+            "toEveryTown": true,
+            "fromTownPopulation": true
+          }
         }
       ]
     },
@@ -2003,31 +1114,6 @@
           "percent": 50
         }
       ]
-    },
-    "theCommonTables": {
-      "name": "The Common Tables",
-      "decks": [
-        "scientific"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The students eat at one long table, and the town bakes the bread.",
-      "text": "Towns gain +2 food for each science building in them.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "buildingsSupplying",
-          "voice": "science",
-          "within": "city",
-          "to": "food",
-          "amount": 2
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. The deck has other ways to increase food in towns."
     },
     "theFreeCities": {
       "name": "The Free Cities",
@@ -2187,25 +1273,6 @@
         }
       ]
     },
-    "theForwardPlans": {
-      "name": "The Forward Plans",
-      "decks": [
-        "scientific"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "Plan the lecture halls now, and the masters will come.",
-      "text": "You may build Universities before you know Scholarship.",
-      "effects": [
-        {
-          "kind": "unlocksBuilding",
-          "building": "university"
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. It competed with the early research choices it was meant to support."
-    },
     "theDedications": {
       "name": "The Dedications",
       "decks": [
@@ -2237,18 +1304,6 @@
         }
       ]
     },
-    "theRoyalReaders": {
-      "name": "The Royal Readers",
-      "decks": ["scientific"],
-      "band": 2,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The crown pays the scholars, and the scholars find more scholars.",
-      "text": "Great scholars raise the price of your next great person by half as much.",
-      "note": "Cut from the deck. It changed a price a player rarely looks at.",
-      "effects": [{ "kind": "rulePercent", "rule": "scholarLadderStep", "percent": -50 }],
-      "retired": true
-    },
     "theInvitations": {
       "name": "The Invitations",
       "decks": [
@@ -2274,7 +1329,9 @@
     },
     "theDoctorate": {
       "name": "The Doctorate",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 3,
       "line": "none",
       "rarity": "common",
@@ -2286,7 +1343,11 @@
           "kind": "windfallRider",
           "occasion": "greatPersonGained",
           "family": "scholar",
-          "grant": { "yield": "culture", "amount": 8, "fromRate": "culturePerTurn" }
+          "grant": {
+            "yield": "culture",
+            "amount": 8,
+            "fromRate": "culturePerTurn"
+          }
         }
       ]
     },
@@ -2380,30 +1441,6 @@
         }
       ]
     },
-    "theWallsOfLearning": {
-      "name": "The Walls of Learning",
-      "decks": [
-        "scientific"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "common",
-      "flavor": "The students keep the books, and the gate.",
-      "text": "Towns with a University gain +6 defence.",
-      "effects": [
-        {
-          "kind": "cityStat",
-          "stat": "defense",
-          "amount": 6,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "university"
-          }
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. The deck has other ways to defend cities."
-    },
     "theLynxEyedAcademy": {
       "name": "The Lynx-Eyed Academy",
       "decks": [
@@ -2444,18 +1481,6 @@
         ]
       },
       "effects": []
-    },
-    "theFieldRefits": {
-      "name": "The Field Refits",
-      "decks": ["scientific"],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The new arms reach the camp, and the surgeons come with them.",
-      "text": "Each time research upgrades one of your units, it heals fully.",
-      "note": "Cut from the deck. It was too narrow to matter in most games.",
-      "effects": [{ "kind": "rule", "rule": "upgradeHeals" }],
-      "retired": true
     },
     "theStrategikon": {
       "name": "The Strategikon",
@@ -2505,82 +1530,6 @@
         }
       ]
     },
-    "theModelArmy": {
-      "name": "The Model Army",
-      "decks": [
-        "scientific"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "retired": true,
-      "note": "Cut from the deck. Trading for strategic resources already helps you upgrade your units.",
-      "flavor": "Drill the men in the new way, and the iron will follow.",
-      "text": "Research upgrades your units even when you lack the strategic resource the new unit needs, and an upgrade heals the unit.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "upgradeIgnoresResource"
-        },
-        {
-          "kind": "rule",
-          "rule": "upgradeHeals"
-        }
-      ]
-    },
-    "theGreatInstrument": {
-      "name": "The Great Instrument",
-      "decks": [
-        "scientific"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The great work needs a great instrument, and the instrument comes first.",
-      "text": "Goal: complete Alchemy. Reward: a tenth of the Magnum Opus.",
-      "notDealtKnowing": "alchemy",
-      "commission": {
-        "goals": [
-          {
-            "kind": "counted",
-            "occasion": "techCompleted",
-            "count": 1,
-            "tech": "alchemy"
-          }
-        ],
-        "reward": [
-          {
-            "yield": "production",
-            "amount": 0.1,
-            "fromFigure": "opusCost",
-            "toOpus": true
-          }
-        ]
-      },
-      "effects": [],
-      "retired": true,
-      "note": "Cut from the deck. The reward arrived too late in the game."
-    },
-    "theFoundationStone": {
-      "name": "The Foundation Stone",
-      "decks": [
-        "scientific"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The stone is laid before the last plan is drawn.",
-      "text": "You may begin the Magnum Opus once Alchemy is half researched.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "opusEarly",
-          "percent": 50
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. An early start on the Magnum Opus offered too little."
-    },
     "theClosedBook": {
       "name": "The Closed Book",
       "decks": [
@@ -2617,50 +1566,11 @@
         }
       }
     },
-    "thePrototypeWorks": {
-      "name": "The Prototype Works",
+    "theCuratorsOfWorks": {
+      "name": "The Curators of Works",
       "decks": [
         "scientific"
       ],
-      "band": 4,
-      "line": "none",
-      "rarity": "rare",
-      "flavor": "The first one is built by hand, before anyone knows how.",
-      "text": "You may build the buildings and train the units of the technology you are researching, at double their production cost. Wonders are excepted.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "prototypes",
-          "percent": 100
-        }
-      ],
-      "retired": true,
-      "note": "Cut from the deck. Research already upgrades the units you build."
-    },
-    "theKeptSecret": {
-      "name": "The Kept Secret",
-      "decks": ["scientific"],
-      "band": 0,
-      "line": "none",
-      "rarity": "uncommon",
-      "flavor": "The recipe never left the palace, and the palace grew rich on it.",
-      "text": "While you know a technology no other empire knows, your capital gains +20% food and +20% culture. Charter technologies do not count.",
-      "note": "Cut from the deck. It read what rival empires know, which a player cannot easily see.",
-      "effects": [
-        {
-          "kind": "conditionRule",
-          "when": { "test": "knowsUniqueTech" },
-          "then": [
-            { "kind": "percentYields", "yield": "food", "percent": 20, "scope": { "test": "capital" } },
-            { "kind": "percentYields", "yield": "culture", "percent": 20, "scope": { "test": "capital" } }
-          ]
-        }
-      ],
-      "retired": true
-    },
-    "theCuratorsOfWorks": {
-      "name": "The Curators of Works",
-      "decks": ["scientific"],
       "band": 0,
       "line": "none",
       "rarity": "common",
@@ -2690,14 +1600,22 @@
     },
     "theScribes": {
       "name": "The Scribes",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 0,
       "line": "none",
       "rarity": "common",
       "type": "civic",
       "flavor": "Every town keeps a clerk who can count, and a clerk who can count can learn.",
       "text": "+1 science in every town.",
-      "effects": [{ "kind": "pays", "where": "city", "science": 1 }]
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "science": 1
+        }
+      ]
     },
     "theApprentices": {
       "name": "The Apprentices",
@@ -2856,36 +1774,57 @@
     },
     "thePythagoreanBrotherhood": {
       "name": "The Pythagorean Brotherhood",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 1,
       "line": "none",
       "flavor": "All is number, and the numbers are kept inside the temple walls.",
       "text": "+2 science in every city, doubled in cities with a Shrine.",
       "effects": [
-        {"kind": "pays", "where": "city", "science": 2},
+        {
+          "kind": "pays",
+          "where": "city",
+          "science": 2
+        },
         {
           "kind": "pays",
           "where": "city",
           "science": 2,
-          "scope": {"test": "hasBuilding", "building": "shrine"}
+          "scope": {
+            "test": "hasBuilding",
+            "building": "shrine"
+          }
         }
       ]
     },
     "theRemovalToXianyang": {
       "name": "The Removal to Xianyang",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 1,
       "line": "none",
       "flavor": "Bring the great families to the capital, and the provinces will stay quiet.",
       "text": "Your towns grow 30% faster. Settlers cost twice as much.",
       "effects": [
-        {"kind": "rulePercent", "rule": "growthSurplus", "percent": 30},
-        {"kind": "rulePercent", "rule": "settlerCost", "percent": 100}
+        {
+          "kind": "rulePercent",
+          "rule": "growthSurplus",
+          "percent": 30
+        },
+        {
+          "kind": "rulePercent",
+          "rule": "settlerCost",
+          "percent": 100
+        }
       ]
     },
     "theWorkshopsOfSyracuse": {
       "name": "The Workshops of Syracuse",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 1,
       "line": "none",
       "flavor": "The tyrant paid the best wage in Greece, and got the first catapult.",
@@ -2895,14 +1834,20 @@
           "kind": "combatLine",
           "amount": 5,
           "side": "both",
-          "when": {"test": "always"},
-          "class": {"category": "military"}
+          "when": {
+            "test": "always"
+          },
+          "class": {
+            "category": "military"
+          }
         },
         {
           "kind": "rulePercent",
           "rule": "unitCost",
           "percent": 50,
-          "class": {"category": "military"}
+          "class": {
+            "category": "military"
+          }
         }
       ]
     },
@@ -2959,7 +1904,9 @@
     },
     "theAcademyOfGondishapur": {
       "name": "The Academy of Gondishapur",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 2,
       "line": "none",
       "flavor": "Athens closed its schools, and Persia opened its doors.",
@@ -2969,7 +1916,9 @@
           "kind": "percentYields",
           "yield": "science",
           "percent": 15,
-          "scope": {"test": "hasEmpireBuilding"}
+          "scope": {
+            "test": "hasEmpireBuilding"
+          }
         },
         {
           "kind": "productionBonus",
@@ -2982,7 +1931,9 @@
     },
     "thePandidakterion": {
       "name": "The Pandidakterion",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 2,
       "line": "none",
       "flavor": "The emperor pays for the chairs and expects to hear the truth from them.",
@@ -2991,7 +1942,10 @@
         {
           "kind": "pays",
           "where": "hex",
-          "on": {"test": "improvement", "improvement": "academy"},
+          "on": {
+            "test": "improvement",
+            "improvement": "academy"
+          },
           "wholePercent": 100,
           "appliedLast": true
         }
@@ -3027,7 +1981,9 @@
     },
     "theUniversitas": {
       "name": "The Universitas",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 3,
       "line": "none",
       "flavor": "Masters and students make a guild, and the guild needs a great city around it.",
@@ -3037,32 +1993,52 @@
           "kind": "buildingYieldPercent",
           "category": "science",
           "percent": 100,
-          "scope": {"test": "populationAtLeast", "value": 12}
+          "scope": {
+            "test": "populationAtLeast",
+            "value": 12
+          }
         },
         {
           "kind": "buildingYieldPercent",
           "category": "science",
           "percent": -50,
-          "scope": {"test": "populationAtMost", "value": 11}
+          "scope": {
+            "test": "populationAtMost",
+            "value": 11
+          }
         }
       ]
     },
     "theVolleyFire": {
       "name": "The Volley Fire",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 3,
       "line": "none",
       "flavor": "One rank shoots, one rank draws, one rank steps up. The rain does not stop.",
       "text": "Your archer line may attack twice a turn. These units lose 4 strength when defending against a melee attack.",
       "effects": [
-        {"kind": "rule", "rule": "secondAttack", "class": {"modelClass": "ranged"}},
+        {
+          "kind": "rule",
+          "rule": "secondAttack",
+          "class": {
+            "modelClass": "ranged"
+          }
+        },
         {
           "kind": "combatLine",
           "amount": -4,
           "side": "defend",
-          "class": {"modelClass": "ranged"},
-          "vsClass": {"ranged": false},
-          "when": {"test": "always"}
+          "class": {
+            "modelClass": "ranged"
+          },
+          "vsClass": {
+            "ranged": false
+          },
+          "when": {
+            "test": "always"
+          }
         }
       ]
     },
@@ -3120,33 +2096,6 @@
         }
       ]
     },
-    "theNassauReforms": {
-      "name": "The Nassau Reforms",
-      "decks": [
-        "scientific"
-      ],
-      "band": 4,
-      "line": "none",
-      "flavor": "Drill the regiment, refit the regiment, and keep the men who have learned.",
-      "text": "Each time research upgrades one of your units, it gains +2 strength for good. Your towns build military units 25% more slowly.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "upgradeStrength",
-          "value": 2
-        },
-        {
-          "kind": "productionBonus",
-          "category": "unit",
-          "class": {
-            "category": "military"
-          },
-          "percent": -25,
-          "stage": "empire"
-        }
-      ],
-      "retired": true
-    },
     "thePlatonicAcademy": {
       "name": "The Platonic Academy",
       "decks": [
@@ -3166,14 +2115,26 @@
     },
     "theTwoCapitals": {
       "name": "The Two Capitals",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 4,
       "line": "none",
       "flavor": "One court in the north and one in the south, and a ministry for each.",
       "text": "Your largest town besides your capital also counts as your capital for your cards. Your other towns grow 25% more slowly.",
       "effects": [
-        {"kind": "rule", "rule": "secondCapital"},
-        {"kind": "rulePercent", "rule": "growthSurplus", "percent": -25, "scope": {"test": "notCapital"}}
+        {
+          "kind": "rule",
+          "rule": "secondCapital"
+        },
+        {
+          "kind": "rulePercent",
+          "rule": "growthSurplus",
+          "percent": -25,
+          "scope": {
+            "test": "notCapital"
+          }
+        }
       ],
       "note": "Only your Orders and Doctrines count the second town. Wonders, governments, beliefs, leaders, great people, luxuries and building sites still mean your true capital. The largest town is read again each time, so another town can take its place, and the older town keeps a tie. Neither capital grows more slowly. A one-time gift still lands in your true capital. The palace and authority do not change."
     }

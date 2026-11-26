@@ -78,6 +78,8 @@ describe('module load order', () => {
       const game = createGame({
         seed: 4242,
         sizeName: 'duel',
+        // Import safety does not require a full-size map. Generation still runs.
+        mapgenOverrides: { sizes: { duel: { width: 24, height: 16 } } },
         players: [{ name: 'Ada', color: '#d4502e', isHuman: true }],
         barbarians: true,
       });

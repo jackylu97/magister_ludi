@@ -78,7 +78,7 @@ import {
   realPlayers,
 } from './state';
 import { foldEmpireRates } from './yields/empire';
-import { wagerCount } from './wagers';
+import { standingArmyStrength } from './score';
 
 // --- the vocabulary ---------------------------------------------------------
 
@@ -196,12 +196,9 @@ export function censusFigure(state: GameState, playerId: number, stat: CensusSta
     case 'followers':
       return ownFaithful(state, playerId);
     case 'cities':
+      return citiesOf(state, playerId).length;
     case 'armyStrength':
-      // **The deck's own readings**, asked through the deck's own door
-      // (`wagerCount`): "towns held" and "strength in the field" are the same
-      // two questions a wager asks, and a second implementation of either would
-      // be two answers to one question waiting to disagree.
-      return wagerCount(state, playerId, kind);
+      return standingArmyStrength(state, playerId);
     case 'citizens': {
       let people = 0;
       for (const city of citiesOf(state, playerId)) people += city.population;

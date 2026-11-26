@@ -86,15 +86,6 @@ describe('the short definition', () => {
     expect('flavor' in definition).toBe(false);
   });
 
-  it('keeps a withdrawn card\'s standing line, first, and a line not built yet', () => {
-    const withdrawn = ENTRIES.find(
-      (entry) => entry.section === 'order' && entry.clauses[0]?.standing === true,
-    )!;
-    expect(shortDefinition(withdrawn).lines[0]!.standing).toBe(true);
-    const unbuilt = ENTRIES.find((entry) => entry.clauses.some((clause) => clause.deferred === true))!;
-    expect(shortDefinition(unbuilt).lines.some((line) => line.deferred === true)).toBe(true);
-  });
-
   it('gives a written page its first paragraph, which is where the book says what a thing is', () => {
     for (const id of ['concept:yields', 'unit:about']) {
       const page = entryOf(id);

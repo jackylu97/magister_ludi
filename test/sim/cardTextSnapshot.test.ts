@@ -37,7 +37,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { BEAD_ENDEAVOUR_IDS, BEAD_FEAT_IDS, BEAD_GRANT_IDS, BEAD_QUEST_IDS, BEAD_RECKONING_IDS } from '../../src/sim/beadData';
+import { BEAD_GRANT_IDS } from '../../src/sim/beadData';
 import { BUILDING_IDS } from '../../src/sim/buildingData';
 import { GREAT_PERSON_IDS } from '../../src/sim/greatPeopleData';
 import { LEADER_ABILITY_IDS, LEADER_IDS } from '../../src/sim/leaderData';
@@ -81,10 +81,6 @@ const CLASSES: readonly { class: string; ids: readonly string[] }[] = [
   {
     class: 'bead',
     ids: [
-      ...BEAD_FEAT_IDS,
-      ...BEAD_ENDEAVOUR_IDS,
-      ...BEAD_QUEST_IDS,
-      ...BEAD_RECKONING_IDS,
       ...BEAD_GRANT_IDS,
     ],
   },

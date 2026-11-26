@@ -18,7 +18,7 @@ import { valueContext } from '../ai/bot';
 export function drawDiplomacyGameReview(root:HTMLElement) {
   const game=createGame({seed:7,sizeName:'duel',players:[
     {name:'Inca',color:'#773e47',secondary:'#d3ad60',charge:'sun',leader:'pachacuti',isHuman:true},
-    {name:'Pontus',color:'#705183',secondary:'#d0d1da',charge:'crescent',leader:'mithridates',isHuman:false},
+    {name:'Pontus',color:'#705183',secondary:'#d0d1da',charge:'crescent',leader:'alexanderTheGreat',isHuman:false},
   ]});
   const state=game.state;
   state.map=createMap({width:20,height:12,terrain:'grassland'});resetVisibility(state);

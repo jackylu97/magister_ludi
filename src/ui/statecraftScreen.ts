@@ -120,13 +120,10 @@ import {
   chairReadingsAt,
   chairsActedOn,
   draftExhausted,
-  maliceAt,
-  maliceChairRefusal,
   neverSeatedError,
   sealRemaining,
   slotTypesOf,
 } from '../sim/statecraft';
-import { maliceDef } from '../sim/maliceData';
 import {
   type CardEffect,
   type CardId,
@@ -881,12 +878,6 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     const ctx = context();
     if (ctx === null) return;
     const { state, seat, arrangement } = ctx;
-    const player = playerById(state, seat);
-    const malice = player === undefined ? null : maliceAt(player, index);
-    if (malice !== null) {
-      refuse(maliceChairRefusal(index, malice));
-      return;
-    }
     if (held === null) {
       if (arrangement[index]) lift(index, event);
       return;
@@ -1213,7 +1204,6 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     const table = element('section', 'orders-table');
     table.setAttribute('aria-label', 'Chairs');
     const layout = slotTypesOf(sc);
-    const player = playerById(state, seat);
     const positions = deckReadsSlotPosition(sc);
     const fit = stagedFit(state, seat, arrangement);
     // The full face and the large card are the face itself; every other form
@@ -1221,7 +1211,6 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     const compact = screenLayout.form === 'full' || screenLayout.form === 'large' ? null : screenLayout.form;
     layout.forEach((type, index) => {
       const filled = arrangement[index] ?? null;
-      const malice = player === undefined ? null : maliceAt(player, index);
       const live = sc.slots[index] ?? null;
       const cell = element('div', 'orders-chair');
       cell.dataset.chair = String(index);
@@ -1231,8 +1220,7 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       let ring: 'seat' | 'swap' | null = null;
       let refused: string | null = null;
       if (held !== null) {
-        if (malice !== null) refused = maliceChairRefusal(index, malice);
-        else if (filled) {
+        if (filled) {
           refused =
             removeError(state, seat, arrangement, index) ??
             placeError(state, seat, remove(arrangement, index), held, index);
@@ -1269,16 +1257,7 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       const button = element('button', 'orders-seat') as HTMLButtonElement;
       button.type = 'button';
       button.dataset.nav = `chair:${index}`;
-      if (malice !== null) {
-        // The bad face: a chair a malice holds. Not empty and not takeable.
-        const face = element('div', 'orders-malice');
-        face.append(element('span', 'orders-malice-mark', '✕'));
-        face.append(element('span', 'orders-malice-name', maliceDef(malice).name));
-        face.append(element('span', 'orders-malice-note', maliceDef(malice).note));
-        button.append(face);
-        button.title = maliceChairRefusal(index, malice);
-        cell.dataset.state = 'malice';
-      } else if (filled) {
+      if (filled) {
         const id = filled.card;
         const reading: CardLive = filled.staged ? stagedLive() : seatedOrderLive(state, seat, id, sheet, council ?? undefined);
         const face = element('div');
@@ -1727,7 +1706,6 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     const ctx = context();
     if (ctx === null) return;
     const target = dropTarget(ctx.state, ctx.seat, ctx.arrangement, held, index);
-    const malice = maliceAt(playerById(ctx.state, ctx.seat)!, index);
     // Measured against the chairs as they stood before the card was picked
     // up, so a card moved from one chair to another shows what the move
     // changes, and a card put back in its own chair shows nothing.
@@ -1736,7 +1714,7 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     // figures are the starting point, and only the board after is read.
     const live = changedOffices(ctx.sc.slots, base) === 0 && councilRevision === ctx.state.revision ? council : null;
     const change =
-      typeof target === 'string' || malice !== null
+      typeof target === 'string'
         ? null
         : councilChange(ctx.state, ctx.seat, base, target, live ?? undefined);
     over = { index, change };

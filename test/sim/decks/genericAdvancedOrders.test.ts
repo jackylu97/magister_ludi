@@ -1,3 +1,5 @@
+import { useFixtures } from '../genericAdvancedOrdersFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 import { fillPurchaseRing } from '../purchaseHelpers';
 
@@ -169,8 +171,8 @@ describe('The Great Raising', () => {
     const player = state.players[0]!;
     draft(state, KILNS);
     seat(state, KILNS, 0);
-    draft(state, 'magisterialMasterMasons');
-    seat(state, 'magisterialMasterMasons', 1);
+    draft(state, 'commerceOpenMarket');
+    seat(state, 'commerceOpenMarket', 1);
 
     const monument = { kind: 'building', id: 'monument' } as const;
     const granary = { kind: 'building', id: 'granary' } as const;

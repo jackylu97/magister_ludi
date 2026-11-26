@@ -4,9 +4,7 @@
  * The vignettes are the user's splash art: one 1:1 JPEG a belief in
  * `public/art/splash/beliefs/`, named by the belief's row id
  * (`public/art/splash/README.md`), made by `scripts/splashArt.py beliefs`.
- * The 23 pantheon beliefs have one (2026-11-19), and the 17 follower beliefs
- * and 15 of the enhancer beliefs (2026-11-21). The Long Prayer and the retired
- * rows have none. A belief with none shows its
+ * A belief with no picture uses its
  * drawn mark in the arched window of its tablet on the Faith sheet's Bonuses
  * tab (`beliefPicture`).
  *
@@ -42,25 +40,19 @@ export const BELIEF_PICTURES: readonly string[] = [
   'harvestBlessing',
   'herdGods',
   'holyOrder',
-  'holyWater',
   'inquisition',
   'itinerantPreachers',
-  'keeperOfTheCalendar',
   'keeperOfTheHearth',
   'ladyOfTheHunt',
-  'lampsOfTheShrine',
   'lordOfTheHoard',
   'lordOfTheSea',
   'marvelsOfTheFaith',
   'minarets',
   'oracleOfTheCrossroads',
   'patronOfMerchants',
-  'pilgrimage',
-  'pilgrimsCoin',
   'reliquaries',
   'ritesOfBlood',
   'riverMother',
-  'sacredCartography',
   'sacredFire',
   'spiritsOfTheWood',
   'starReaders',
@@ -70,16 +62,12 @@ export const BELIEF_PICTURES: readonly string[] = [
   'theEternalFlame',
   'theLongPrayer',
   'theLongRoad',
-  'theMuses',
   'theOpenKitchen',
   'thePulseOfBells',
   'theQuietHours',
   'theScriptoria',
-  'theStandingStones',
-  'titheHouses',
   'vineyardRites',
   'warriorMonks',
-  'winterMother',
   'worldChurch',
 ];
 

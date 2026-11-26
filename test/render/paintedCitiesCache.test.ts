@@ -30,7 +30,6 @@ const bounds: Record<string, [number[], number[]]> = {
   'city-dome': [[-.187, -.026, -.187], [.187, .558, .187]],
   house: [[-.245, -.17, -.225], [.245, .538, .225]],
   temple: [[-.31, -.18, -.32], [.31, .71, .347]],
-  'bell-tower': [[-.15, -.16, -.145], [.15, .91, .145]],
 };
 
 function cityAssets(): PaintedCityAssets {

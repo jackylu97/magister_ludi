@@ -169,8 +169,8 @@ function dominionSeats(seed = 11): Game {
     seed,
     sizeName: 'duel',
     players: [
-      { name: 'Ada', color: '#d4502e', isHuman: true, leader: 'taizong' },
-      { name: 'Bors', color: '#3a7fe8', leader: 'modu' },
+      { name: 'Ada', color: '#d4502e', isHuman: true, leader: 'qinShiHuang' },
+      { name: 'Bors', color: '#3a7fe8', leader: 'joan' },
     ],
   });
 }
@@ -222,10 +222,7 @@ function expectInBand(id: OrderId, band: number): void {
   expect(row.lastBand ?? row.band, id).toBeGreaterThanOrEqual(band);
 }
 
-const RETIRED_DECK_DOCTRINES: readonly DoctrineId[] = [
-  'theServianReforms', 'weightOfNumbers', 'totalMobilisation',
-  'theWildwoodCompact', 'theGardenPeoples', 'arcadia', 'theNassauReforms', 'theTheoricFund', 'theMonteDiPieta',
-];
+const RETIRED_DECK_DOCTRINES: readonly DoctrineId[] = [];
 
 describe('the schema, as landed', () => {
   it('gives every Order and Doctrine row a deck list and a band', () => {
@@ -273,8 +270,8 @@ describe('the schema, as landed', () => {
    * exactly when `orderIsDealt` says — live (effects) or deferred (a sentence
    * and nothing to slot).
    */
-  it('retires the whole shelf and only the decks’ own cuts, and deals each by its own rule', () => {
-    expect(SHELF_ROWS.length).toBeGreaterThan(200);
+  it('holds Orders in the deck files and deals each by its rule', () => {
+    expect(SHELF_ROWS).toEqual([]);
     for (const id of SHELF_ROWS) {
       const def = orderDef(id);
       expect(def.retired, id).toBe(true);
@@ -751,35 +748,6 @@ describe('the schema, as landed', () => {
     }
   });
 
-  it('leaves the old pool and office fields on the retired shelf, and asks them of no deck row', () => {
-    // D1b replaced D1a's "every row carries pool and slot": the fields are the
-    // *shelf's* history — the government pool a card was drawn from and the
-    // M/E/W office it sat in — and a deck row, written after both were retired,
-    // has neither to carry.
-    for (const id of SHELF_ROWS) {
-      expect(orderDef(id).pool, id).toBeDefined();
-      expect(orderDef(id).slot, id).toBeDefined();
-    }
-    for (const id of DECK_ROWS) {
-      expect(orderDef(id).pool, id).toBeUndefined();
-      expect(orderDef(id).slot, id).toBeUndefined();
-    }
-    // The register: nothing under `src/sim/statecraft/` reads `.pool` or `.slot`
-    // to deal a card. Seating reads a card's `type` since batch C2
-    // (`orderFitsSlot`), and the Compendium prints a retired row's old office.
-    // The council (`council.ts`) left `draft.ts` in batch S4, so both files are read.
-    const sources = import.meta.glob(['../../src/sim/statecraft/draft.ts', '../../src/sim/statecraft/council.ts'], {
-      eager: true,
-      query: '?raw',
-      import: 'default',
-    }) as Record<string, string>;
-    expect(Object.keys(sources)).toHaveLength(2);
-    for (const [path, source] of Object.entries(sources)) {
-      expect(source, path).not.toMatch(/orderDef\([^)]*\)\.pool\b/);
-      expect(source, path).not.toMatch(/poolOfGovernment\(/);
-    }
-  });
-
   it('is a five-rung ladder, and every government carries its rung’s count', () => {
     // Chairs 3 / 5 / 8 / 11 are the user's ruling (docs/decks/deck-design.md
     // "More chairs"). Since the user's ruling of 2026-10-17 (docs/flags.md
@@ -801,13 +769,6 @@ describe('the schema, as landed', () => {
     for (const id of GOVERNMENT_IDS) {
       const def = governmentDef(id);
       expect(slotCount(id), id).toBe(def.chairs);
-      // The retired Theocracy (batch G1) keeps the five chairs it was written
-      // with: a retired row's body is kept as it was.
-      if (id === 'theocracy') {
-        expect(def.retired).toBe(true);
-        expect(def.chairs).toBe(5);
-        continue;
-      }
       expect(def.chairs, id).toBe(chairsAtTier(def.tier));
     }
     // The tier-10 rung has its own row, and the retired tier 38 keeps the top
@@ -1022,129 +983,11 @@ describe('the rows in no pool — the retired shelf and the deferred halves', ()
         if (orderIsDealt(id)) continue;
         expect(pool, `${id} is deferred`).not.toContain(id);
       }
-      // And the deferred half is the bulk of the catalogue, not a rounding.
-      // **C1 took five off it** — five Commerce rows whose deferral notes were
-      // written before D2a–D2d landed and had simply gone stale — while adding
-      // eleven new live rows, which are not deferred and so are not counted
-      // here.
-      //
-      // **C2 took four more** — Travellers' Letters and The Customs Houses in
-      // the Commerce file, Letters of Marque and The Exchange of Discoveries in
-      // the shared one — while adding six new live rows, which are likewise not
-      // counted here.
-      //
-      // **C3 took three more**, all Commerce: The Gilded Scaffold, The Brokers'
-      // Redraw and Venture Routes. Its fourth and fifth cards move nothing here
-      // — Civic Receipts was already live and was reworked, and A Court of
-      // Merchants is a new live row.
-      // **C5 took four more**: the three Commerce rows that count trade routes
-      // arriving at or leaving a town, and the shared Cosmopolitan Court.
-      //
-      // **C6 took three more**, all Commerce: The Common Road, The Foreign
-      // Factor and The Merchant Commonwealth, freed by the trading post and the
-      // grant that pays another empire. Its fourth card, Entrenched Interests,
-      // is a new live row and so moves nothing here.
-      //
-      // **C7 took five more**, all Commerce: The Admiralty of Trade, The
-      // Harbour Chain, The Factors' Houses, Caravanserai Cities and Strategic
-      // Exports. Its sixth row, The Exchange, stays deferred with the
-      // measurement written down — it wants a third place a card may name a
-      // payee, which is neither of the two that exist.
-      //
-      // **C8 took three more**: Pilgrim Markets and The Grain Exchange out of
-      // the shared file, freed by faith on a route and by a town being able to
-      // ask what the far end of its roads holds, and The Endowment out of
-      // Commerce, freed by a building remembering which bank paid for it. Its
-      // fourth live card, Royal Assays, is a new row and so moves nothing here.
-      // Two Commerce rows stay deferred with their reasons re-cut: The Exchange
-      // (a card is never consulted about a road that arrives, and the sender is
-      // a third kind of payee) and The Warehouses (the doubling names one good,
-      // where every dial turns a class).
-      //
-      // **Batch L took three more**, all Expansionist: Levy of the Land, The
-      // Muster of the Fields and Seasonal Levies, freed by the levy command.
-      // The Corvée and The General Levy are new live rows and move nothing here.
-      //
-      // **The Dominion batch** retired fifty rows (the sheet's cuts) and left
-      // five deferred (145 − 25 + 5); **batch D3** retired thirty-one more
-      // (twenty-eight of them deferred), brought four deferred rows live and
-      // wrote twelve new deferred ones (− 28 − 4 + 12); **the Commerce batch**
-      // retired twenty-three (five of them deferred), wrote The Embargo deferred
-      // and brought two deferred rows live (− 5 + 1 − 2); **the Devotion batch**
-      // retired its twenty-five cuts and left two rows waiting. The retired deck
-      // rows are counted apart. **Batch S** took three deferred shared rows live
-      // (Rites of Passage, The Sacred Host, The Crusader Orders), retired a
-      // fourth (Harvest Offerings, cut by both its sheets) and wrote Mercenary
-      // Contracts deferred (− 3 − 1 + 1); it retired Frontier Garrisons and
-      // Harvest Offerings (+ 2 retired).
-      // **Dominion batch D0** retired the sheet's three cuts (+ 3 retired).
-      // **Expansionist batch E0** freed two deferred rows (The Rope
-      // Stretchers, Garden Cities: − 2) and retired the user's two cuts
-      // (+ 2 retired).
-      // **Dominion batch D6** freed two deferred rows (War Reparations,
-      // Commission: A Victor's Peace: − 2).
-      // **Expansionist batch E3** freed two more (The Common Domain and The
-      // Raising of the Land: − 2).
-      // **Expansionist batch E4** freed five more (Outposts, The Polders,
-      // Migration, The Great Migration, The Encroaching Fields: − 5).
-      // **Dominion batch D7** freed one (The Legions' Labour: − 1).
-      // **Expansionist batch E5** freed one more (The Heartland: − 1).
-      // **Expansionist batch E6** freed two more (The Breadbasket, Veteran
-      // Colonies: − 2).
-      // **Scientific batch S0** wrote ten new charter rows deferred (+ 10) and
-      // retired two deferred charters, the Metallurgists' and the Naturalists'
-      // (− 2, and + 2 retired).
-      // **Scientific batch S1** freed three charters (the Bronze-Founders',
-      // the Mechanists' and the Naval Gunners': − 3).
-      // **Scientific batch S1b** retired thirteen deferred Scientific rows and
-      // the shared The Hydraulic Commonwealth (− 14), and eleven live
-      // Scientific rows (+ 25 retired in all).
-      // **Dominion batch D9** retired the themes pass's ten cuts, all live
-      // (+ 10 retired).
-      // **Scientific batch S4** freed eight charters (the building charters:
-      // − 8).
-      // **Scientific batch S5** freed the last two Scientific charters and
-      // The School of Mines (− 3).
-      // **Dominion batch D14** freed two (The Relay Stations and
-      // Circumvallation: − 2).
-      // **Scientific batch S8** freed The Second Seat, the last deferred
-      // Scientific row (− 1).
-      // **Expansionist batch E7** retired the themes pass's fifteen cuts:
-      // fourteen live rows and the deferred Public Works (− 1, and + 15
-      // retired).
-      // **Expansionist batch E9** freed The Two Harvests (− 1).
-      // **Commerce batch T1** retired the themes pass's eleven cuts: eight
-      // live rows and three deferred ones, The Consulate, The Post Riders and
-      // The Embargo (− 3, and + 11 retired).
-      // **Commerce batch T3** freed The Return Leg (− 1).
-      // **Commerce batch T5** freed Export Guilds and The Treaty Ports (− 2).
-      // **Commerce batch T6** freed Mercenary Contracts (− 1).
-      // **Batch R1** retired three live rows: The Cattle Raid, The Defiant
-      // Kingdom and the shared Copying the Enemy (+ 3 retired).
-      // **Devotion batch DV1** retired the themes pass's four cuts: three live
-      // rows and the deferred Consecrated Ground (− 1, and + 4 retired).
-      // **Magisterial batch MG1** retired the themes pass's 64 cuts: 50 live
-      // Magisterial rows, twelve deferred ones, the shared The Imperial
-      // Examinations (live) and the shared Triumphal Arches (deferred)
-      // (− 13, and + 64 retired).
-      // **Devotion batch DV2** freed the shared The Monastery Libraries (− 1).
-      // **Magisterial batch MG3** freed The Golden Age and The Magister's
-      // Court (− 2).
-      // **Devotion batch DV7** freed The Interdict (− 1).
-      // **Magisterial batch MG8** freed The Last Commission and the shared
-      // Sacred Patronage (− 2).
-      // **Batch R2c** retired three live Devotion rows: The Old Gods Remain,
-      // The Sacred Precincts and The Monastic Builders (+ 3 retired).
-      // **Batch R3** retired the live Scientific row The Prize Essay (+ 1
-      // retired).
-      // **Batch DS1** (`docs/plans/deck-simplification-2026-11-10.md`) retired
-      // 146 live rows: 129 of the six decks' files and 17 shared rows (+ 146
-      // retired).
       expect(
         [...DECK_ROWS].filter((id) => !orderIsDealt(id) && orderDef(id).retired !== true),
       ).toHaveLength(0);
       // The generic set retired sixteen rows. The next two deck revisions retire ten more.
-      expect([...DECK_ROWS].filter((id) => orderDef(id).retired === true)).toHaveLength(509);
+      expect([...DECK_ROWS].filter((id) => orderDef(id).retired === true)).toHaveLength(0);
     }
   });
 
@@ -1711,24 +1554,17 @@ describe('the eight files', () => {
     string,
     { orders: Record<string, { decks?: unknown }> }
   >;
-  const rawShelf = import.meta.glob('../../data/statecraft.json', { eager: true, import: 'default' }) as Record<
-    string,
-    { orders: Record<string, unknown> }
-  >;
-
-  it('are the retired shelf and the seven deck files, each starting as an orders map', () => {
+  it('are seven deck files, each with an Orders map', () => {
     const names = Object.keys(rawDecks).map((path) => path.split('/').pop()!.replace('.json', '')).sort();
     expect(names).toEqual([...DECK_FILES].sort());
     for (const [path, file] of Object.entries(rawDecks)) {
       expect(typeof file.orders, path).toBe('object');
     }
-    expect(Object.keys(rawShelf)).toHaveLength(1);
   });
 
-  it('never write one id twice across the eight, and the fold carries every row once', () => {
+  it('reject duplicate IDs across deck files and include every row once', () => {
     const seen = new Map<string, string>();
     const files: [string, Record<string, unknown>][] = [
-      ['statecraft.json', Object.values(rawShelf)[0]!.orders],
       ...Object.entries(rawDecks).map(([path, file]) => [path.split('/').pop()!, file.orders] as [string, Record<string, unknown>]),
     ];
     let total = 0;
@@ -1754,16 +1590,13 @@ describe('the eight files', () => {
         }
       }
     }
-    // The retired shelf's rows are in no deck file.
-    for (const id of Object.keys(Object.values(rawShelf)[0]!.orders)) {
-      for (const file of DECK_FILES) expect(DECK_FILE_ORDERS[file], `${id} in ${file}.json`).not.toContain(id);
-    }
+
   });
 });
 
 describe('a charter', () => {
   let restore: () => void = () => {};
-  const CHARTER_ROW = 'bloodedSpears';
+  const CHARTER_ROW = 'dominionBloodedSpears';
   const CHARTERED_TECH = 'smelting';
   const CHARTERED_BUILDING = 'gildedHall';
   const CHARTERED_RITE = 'nightWatch';

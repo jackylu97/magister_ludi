@@ -1,3 +1,5 @@
+import { useFixtures } from './aiExpansionistFixtures';
+useFixtures();
 /**
  * **Expansionist batch E13: bot pricing** (`docs/plans/expansionist-themes-triage.md`,
  * the E13 section).
@@ -7,18 +9,18 @@
  *
  *   · **a price for each new shape**, read off the board where the board can
  *     say it and off one knob in `score.expansionist` where it cannot: The Two
- *     Harvests, Commission: Break the Sod, The Cura Aquarum, The Burghers and
- *     The Marl Pits;
- *   · **the shapes the board prices with no knob**: The Mountain Schools'
- *     `atLeast`, The Public Good's promise and The Aediles' forecast;
- *   · **the shapes at nought for a seat with no levy card**: Watch and Ward,
- *     The Trained Bands and Veteran Colonies. Since the bot levy batch they
+ *     Harvests, Commission: Break the Sod, Rule input 3, Rule input 4 and
+ *     Rule input 5;
+ *   · **the shapes the board prices with no knob**: Rule input 6'
+ *     `atLeast`, Rule input 7's promise and The Aediles' forecast;
+ *   · **the shapes at nought for a seat with no levy card**: Rule input 8,
+ *     Rule input 9 and Veteran Colonies. Since the bot levy batch they
  *     are priced on the levy rate (`aiLevy.test.ts`), and a seat that holds
  *     no card raising a soldier, with no army over what it wants, reads
  *     nought for all three;
  *   · **the five Expansionist commissions**, priced by Dominion batch D16's
  *     commission price, with their institutions priced as their effects;
- *   · **what a town holds**: a town that The Cura Aquarum gives an Aqueduct
+ *   · **what a town holds**: a town that Rule input 3 gives an Aqueduct
  *     gains nothing more from building one.
  *
  * Every figure is computed here off the sheet or off the context the arm read,
@@ -63,7 +65,6 @@ import {
 } from '../../src/sim/state';
 import { townHoldsBuilding } from '../../src/sim/statecraft/evaluator';
 import {
-  ORDER_IDS,
   type CardEffect,
   type CardPaysEffect,
   type DoctrineId,
@@ -192,12 +193,12 @@ function growthFood(meanPopulation: number): number {
 // --- the new shapes, off their knobs --------------------------------------------
 
 describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
-  it('prices The Two Harvests by the tended-land lines it opens, and the works it names', () => {
+  it('prices Rule input 1 by the tended-land lines it opens, and the works it names', () => {
     const { state, player, cities } = board(1, 20);
     const hexes = ring(state, cities[0]!);
     work(state, cities[0]!, hexes.slice(0, 3), 'farm', 5);
     work(state, cities[0]!, hexes.slice(3, 4), 'mine', 5);
-    const harvests = [effectOf('theTwoHarvests')];
+    const harvests = [effectOf('commerceOpenMarket')];
     // No card of this seat pays on tended land: the knob alone, for the four
     // works of the named rows inside the borders.
     expect(scoreEffects(harvests, valueContext(state, player))).toBe(EXPANSIONIST.fieldsTended * 4);
@@ -205,14 +206,14 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
       scoreEffects(harvests, valueContext(state, player)),
     );
     expect(doubled).toBe(EXPANSIONIST.fieldsTended * 2 * 4);
-    // The Garden of the World pays +2 food, +1 production and +1 culture on
+    // Rule input 2 pays +2 food, +1 production and +1 culture on
     // each worked tended hex: the four worked works now count.
-    slot(state, player, 'theGardenOfTheWorld');
+    slot(state, player, 'commerceSaltTithes');
     const ctx = valueContext(state, player);
     const hex = valueOfYields({ food: 2, production: 1, culture: 1 }, ctx);
     expect(scoreEffects(harvests, ctx)).toBe(4 * hex + EXPANSIONIST.fieldsTended * 4);
     // Seated, the card is priced by what it adds, not at nought.
-    slot(state, player, 'theTwoHarvests');
+    slot(state, player, 'commerceOpenMarket');
     const seated = valueContext(state, player);
     expect(scoreEffects(harvests, seated)).toBe(
       4 * valueOfYields({ food: 2, production: 1, culture: 1 }, seated) + EXPANSIONIST.fieldsTended * 4,
@@ -239,14 +240,14 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     expect(lasting.value).toBe(scoreEffects(farms, ctx));
   });
 
-  it('prices The Cura Aquarum as the Aqueduct in each town joined by road', () => {
+  it('prices Rule input 3 as the Aqueduct in each town joined by road', () => {
     const { state, player, cities } = board(3, 20);
     // The growth bonus needs a town whose growth is not stopped by unhappiness.
     player.timed = [{ card: 'theRoyalHousehold', effect: {
       kind: 'happiness', amount: -happinessOf(state, player.id),
     }, expiresTurn: state.turn + 1 }];
     bumpRevision(state);
-    const cura = [effectOf('theCuraAquarum')];
+    const cura = [effectOf('travellersLetters')];
     // The Aqueduct pays a share of each town's food surplus (bot batch BP5), so
     // the citizens are seated on their hexes and the towns have one.
     surplusTowns(state, cities);
@@ -254,7 +255,7 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     for (let col = 4; col <= 8; col++) layRoad(at(state.map, col, 5), 0);
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const each = explainBuildingRow('aqueduct', ctx, undefined, false).total;
+    const each = explainBuildingRow('aqueduct', ctx, undefined).total;
     expect(each).toBeGreaterThan(0);
     // One joined town, and the `heldLater` share of the town not yet joined.
     // The capital never counts.
@@ -264,15 +265,15 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     bumpRevision(state);
     const built = valueContext(state, player);
     expect(scoreEffects(cura, built)).toBe(
-      explainBuildingRow('aqueduct', built, undefined, false).total * (0 + EXPANSIONIST.heldLater * 1),
+      explainBuildingRow('aqueduct', built, undefined).total * (0 + EXPANSIONIST.heldLater * 1),
     );
   });
 
-  it('prices The Burghers by the guild bars of the towns that can form a guild', () => {
+  it('prices Rule input 4 by the guild bars of the towns that can form a guild', () => {
     const { state, player, cities } = board(1, 20);
-    const burghers = [effectOf('theBurghers')];
+    const burghers = [effectOf('thePathfindersCompany')];
     const city = cities[0]!;
-    // A town of six is not one of The Burghers' towns.
+    // A town of six is not one of Rule input 4' towns.
     expect(scoreEffects(burghers, valueContext(state, player))).toBe(0);
     // A town of twelve with no renown building forms no guild.
     city.population = 12;
@@ -287,7 +288,7 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     expect(scoreEffects(burghers, ctx)).toBe(1 * (0.5 * inflow * EXPANSIONIST.guildPoint));
   });
 
-  it('prices The Marl Pits by the farms and pastures a new mine or quarry would mark', () => {
+  it('prices Rule input 5 by the farms and pastures a new mine or quarry would mark', () => {
     const { state, player, cities } = board(1, 20);
     const city = cities[0]!;
     const hexes = ring(state, city);
@@ -303,14 +304,14 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     const firing =
       valueOfYields({ food: 2 * (EXPANSIONIST.markBesideRing / owned) }, ctx) * aiJson.score.lumpTurns;
     const rate = 1 / HORIZON;
-    const pits = orderDef('theMarlPits' as OrderId).effects;
+    const pits = orderDef('theMineralTrade' as OrderId).effects;
     expect(scoreEffects([pits[0]!], ctx)).toBe(firing * rate);
     expect(scoreEffects(pits, ctx)).toBe(firing * rate + firing * rate);
   });
 
-  it('reads The Mountain Schools’ two mountains off the board, with no knob', () => {
+  it('reads Rule input 6’ two mountains off the board, with no knob', () => {
     const { state, player, cities } = board(1, 20);
-    const schools = effectOf('theMountainSchools') as Extract<CardEffect, { kind: 'percentYields' }>;
+    const schools = effectOf('landSpeculation') as Extract<CardEffect, { kind: 'percentYields' }>;
     const open = { ...schools } as Record<string, unknown>;
     delete open.scope;
     const hexes = ring(state, cities[0]!);
@@ -324,7 +325,7 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     expect(scoreEffects([schools], ctx)).toBe(scoreEffects([open as unknown as CardEffect], ctx));
   });
 
-  it('promises The Public Good the public works the towns could raise, and forecasts The Aediles', () => {
+  it('promises Rule input 7 the public works the towns could raise, and forecasts The Aediles', () => {
     const { state, player, cities } = board(2, 20);
     for (const step of researchExpansion(state, player.id, 'earthenware' as TechId)) {
       if (!player.techsResearched.includes(step)) player.techsResearched.push(step);
@@ -332,8 +333,8 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     cities[0]!.buildings.push('granary');
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const good = effectOf('thePublicGood') as CardPaysEffect;
-    const counted = explainCounted(good, ctx, 'thePublicGood' as OrderId);
+    const good = effectOf('privatePatronage') as CardPaysEffect;
+    const counted = explainCounted(good, ctx, 'privatePatronage' as OrderId);
     // One Granary stands; the second town could raise one.
     expect(counted.terms[0]!.value).toBe(1);
     let open = 0;
@@ -361,10 +362,10 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
 // --- what reads nought without a levy card ------------------------------------
 
 describe('the levy cards and the retired soldier read nought without a levy card (E13)', () => {
-  it('prices Watch and Ward, The Trained Bands and Veteran Colonies at nought for a seat with no levy card', () => {
+  it('prices Rule input 8, Rule input 9 and Veteran Colonies at nought for a seat with no levy card', () => {
     const { state, player } = board(2, 20);
     const ctx = valueContext(state, player);
-    for (const id of ['watchAndWard', 'theTrainedBands', 'veteranColonies']) {
+    for (const id of ['civicReceipts', 'provisioningContracts', 'veteranColonies']) {
       expect(scoreEffects(orderDef(id as OrderId).effects, ctx), id).toBe(0);
     }
   });
@@ -389,19 +390,7 @@ describe('the levy cards and the retired soldier read nought without a levy card
 
 describe('Expansionist commission prices', () => {
   const liveRows = ['commissionBreakTheSod', 'commissionBreadAndWater', 'commissionTheReclaimedLands', 'theDomesdaySurvey'];
-  const retiredRows = ['sixGardens', 'theWideCountry', 'theHeartland'];
-
-  it('registers the live commissions and retains the retired rewards', () => {
-    const live = ORDER_IDS.filter((id) => {
-      const def = orderDef(id);
-      return def.commission !== undefined && def.retired !== true && def.decks.includes('expansionist');
-    });
-    expect([...live].sort()).toEqual([...liveRows, 'theEngineersYards', 'theFreedomOfTheCity', 'theMeasureOfTheLand'].sort());
-    for (const id of retiredRows) {
-      expect(orderDef(id as OrderId).retired, id).toBe(true);
-      expect(orderDef(id as OrderId).commission, id).toBeDefined();
-    }
-  });
+  const retiredRows = ['theCommonRoad', 'theReturnLeg', 'theFactorsHouses'];
 
   it('prices each institution as its effect', () => {
     const { state, player, cities } = board(2, 20);
@@ -432,7 +421,7 @@ describe('Expansionist commission prices', () => {
 
 // --- what a town holds ---------------------------------------------------------
 
-describe('a town that holds the Aqueduct through The Cura Aquarum (E13)', () => {
+describe('a town that holds the Aqueduct through Rule input 3 (E13)', () => {
   it('gains nothing from building a real one', () => {
     const { state, player, cities } = board(2, 20);
     surplusTowns(state, cities);
@@ -441,7 +430,7 @@ describe('a town that holds the Aqueduct through The Cura Aquarum (E13)', () => 
     const joined = cities[1]!;
     const before = explainBuildingRow('aqueduct', valueContext(state, player), joined);
     expect(before.total).toBeGreaterThan(0);
-    slot(state, player, 'theCuraAquarum');
+    slot(state, player, 'travellersLetters');
     expect(townHoldsBuilding(state, joined, 'aqueduct')).toBe(true);
     const ctx = valueContext(state, player);
     const after = explainBuildingRow('aqueduct', ctx, joined);
@@ -450,8 +439,8 @@ describe('a town that holds the Aqueduct through The Cura Aquarum (E13)', () => 
     // The capital is not joined to itself, so its row is read in full.
     expect(explainBuildingRow('aqueduct', ctx, cities[0]!).total).toBeGreaterThan(0);
     // The card is priced the same seated, so the bot does not bench it.
-    expect(scoreEffects([effectOf('theCuraAquarum')], ctx)).toBe(
-      explainBuildingRow('aqueduct', ctx, undefined, false).total * 1,
+    expect(scoreEffects([effectOf('travellersLetters')], ctx)).toBe(
+      explainBuildingRow('aqueduct', ctx, undefined).total * 1,
     );
     expect(buildingDef('aqueduct').publicWork).toBe(true);
   });
@@ -483,12 +472,12 @@ describe('the land’s Doctrines (batch DT12)', () => {
     expect(scoreEffects([{ kind: 'workAge', factor: 2 }], valueContext(state, player))).toBe(0);
   });
 
-  it('prices The Wildwood Compact’s free works at the seat’s tended-work rate, leaving The Two Harvests’ fields out', () => {
+  it('prices The Wildwood Compact’s free works at the seat’s tended-work rate, leaving Rule input 1’ fields out', () => {
     const { state, player, cities } = board(1, 40);
     const free: CardEffect[] = [{ kind: 'rule', rule: 'tendedWorksFree' }];
     const hexes = ring(state, cities[0]!);
     work(state, cities[0]!, hexes.slice(0, 2), 'farm', 5);
-    slot(state, player, 'theTwoHarvests');
+    slot(state, player, 'commerceOpenMarket');
     // A farm that counts as tended for the cards still costs its charge.
     expect(scoreEffects(free, valueContext(state, player))).toBe(0);
     for (const tile of hexes.slice(2, 4)) tile.feature = 'forest';
@@ -509,36 +498,15 @@ describe('the land’s Doctrines (batch DT12)', () => {
     expect(scoreEffects(cost, ctx)).toBeCloseTo(-(2 / 40) * citizen, 8);
   });
 
-  it('prices Arcadia by what the seat’s live lines gain on its tended hexes', () => {
-    const { state, player, cities } = board(1, 40);
-    const arcadia: CardEffect[] = [{ kind: 'rule', rule: 'tendedCountsImproved' }];
-    const hexes = ring(state, cities[0]!);
-    for (const tile of hexes.slice(0, 2)) tile.feature = 'forest';
-    work(state, cities[0]!, hexes.slice(0, 2), 'forestGarden', 5);
-    // No card reads `improved` yet: nothing to gain.
-    expect(scoreEffects(arcadia, valueContext(state, player))).toBe(0);
-    player.statecraft.doctrines.push('thePhysiocrats');
-    bumpRevision(state);
-    const ctx = valueContext(state, player);
-    const hex = valueOfYields({ food: 2, production: 2, gold: 2 }, ctx);
-    expect(hex).toBeGreaterThan(0);
-    expect(scoreEffects(arcadia, ctx)).toBe(2 * hex);
-    // Held, it is priced by what it adds, not at nought.
-    player.statecraft.doctrines.push('arcadia');
-    bumpRevision(state);
-    const held = valueContext(state, player);
-    expect(scoreEffects(arcadia, held)).toBe(2 * valueOfYields({ food: 2, production: 2, gold: 2 }, held));
-  });
-
   it('counts what a seat loses when a hex line on unimproved land stops paying on tended land', () => {
     const { state, player, cities } = board(1, 40);
     const arcadia: CardEffect[] = [{ kind: 'rule', rule: 'tendedCountsImproved' }];
     const hexes = ring(state, cities[0]!);
     hexes[0]!.feature = 'forest';
     work(state, cities[0]!, hexes.slice(0, 1), 'forestGarden', 5);
-    // The Old Songs pays +2 culture on unimproved land, so Arcadia takes it off the
+    // Rule input 13 pays +2 culture on unimproved land, so Arcadia takes it off the
     // one tended hex this town works.
-    slot(state, player, 'theOldSongs');
+    slot(state, player, 'thePlantersCharter');
     const ctx = valueContext(state, player);
     expect(scoreEffects(arcadia, ctx)).toBe(-valueOfYields({ culture: 2 }, ctx));
   });

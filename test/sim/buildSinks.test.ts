@@ -283,11 +283,6 @@ describe('a project is gated, once, by the tree', () => {
     // hand, unclaimed, and the empire must meet its prerequisite), asked in
     // `isUnlocked`'s project arm exactly as the Gilded Hall's card gate is.
     for (const id of PROJECT_IDS) {
-      if (projectDef(id).finishes === true) {
-        expect(gatingTech('project', id), id).toBeNull();
-        expect(isUnlocked(flatState(), 0, 'project', id), id).toBe(false);
-        continue;
-      }
       expect(gatingTech('project', id), id).not.toBeNull();
     }
 
@@ -715,27 +710,27 @@ describe('a unique is priced against the empire it will serve', () => {
 
 // --- 3. the two Age I building sinks ---------------------------------------
 
-describe('the funeral games pay a meter, generically', () => {
+describe('a building pays a meter through its labelled line', () => {
   it('folds into the happiness ledger as its own line', () => {
     const state = flatState();
     knowEverything(state, 0);
     const city = plant(state, 0, 5, 5);
     const before = happinessOf(state, 0);
 
-    city.buildings.push('funeralGames');
-    const supplied = buildingDef('funeralGames').happiness!;
+    city.buildings.push('cathedral');
+    const supplied = buildingDef('cathedral').happiness!;
     expect(supplied).toBe(3);
     expect(happinessOf(state, 0)).toBe(before + supplied);
 
     // The line, and the fold identity the meter is built on: the total is the
     // sum of the list and there is no second arithmetic beside it.
     const list = explainHappiness(state, 0);
-    const line = list.find((entry) => entry.source === `${city.name} · Funeral Games`);
+    const line = list.find((entry) => entry.source === `${city.name} · Cathedral`);
     // The line carries its building as a handle (schema 270), so a reading
     // that asks which source paid it never reads the label.
-    expect(line).toEqual({ source: `${city.name} · Funeral Games`, part: 'gain', value: 3, building: 'funeralGames' });
+    expect(line).toEqual({ source: `${city.name} · Cathedral`, part: 'gain', value: 3, building: 'cathedral' });
     expect(buildingHappiness(state, 0)).toEqual([
-      { source: `${city.name} · Funeral Games`, amount: 3, building: 'funeralGames' },
+      { source: `${city.name} · Cathedral`, amount: 3, building: 'cathedral' },
     ]);
   });
 
@@ -743,7 +738,7 @@ describe('the funeral games pay a meter, generically', () => {
     const state = flatState();
     knowEverything(state, 0);
     const city = plant(state, 0, 5, 5);
-    city.buildings.push('funeralGames');
+    city.buildings.push('cathedral');
     expect(buildingHappiness(state, 0)).toHaveLength(1);
     expect(buildingHappiness(state, 1)).toEqual([]);
     city.ownerId = 1;
@@ -787,7 +782,7 @@ describe('the palisade is a wall the town built', () => {
       'pyramids',
     ]);
     const games = techGifts('bronzeWorking').filter((gift) => gift.kind === 'building');
-    // The Funeral Games left this list on 2026-09-07: batch D retired the row,
+    // The Cathedral left this list on 2026-09-07: batch D retired the row,
     // and `techGifts` reads the live lists now — a retired row is not a gift
     // (the row itself stays, and its cost is still pinned below).
     expect(games.map((gift) => gift.id)).toEqual(['barracks', 'schoolOfMieza', 'wallsOfUruk']);
@@ -797,7 +792,6 @@ describe('the palisade is a wall the town built', () => {
     // Re-pinned batch P1: the row carries a size and the tree carries the rest,
     // so what an Æra I sink costs is a `medium` building one column in.
     expect(buildingDef('palisade').size).toBe('medium');
-    expect(buildingDef('funeralGames').size).toBe('medium');
     // Dearer than the opening settler, which is the point of a sink: it is the
     // thing a town does when expansion is no longer the obvious answer.
     expect(buildingProductionCost('palisade')).toBeGreaterThan(

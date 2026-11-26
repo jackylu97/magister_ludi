@@ -36,7 +36,6 @@ const bounds: Record<string, [number[], number[]]> = {
   temple: [[-.31, -.18, -.32], [.31, .71, .347]],
   'ns-glasshouse': [[-.35, -.12, -.22], [.35, .36, .22]],
   'ns-great-archive': [[-.33, -.11, -.24], [.33, .48, .34]],
-  'bell-tower': [[-.15, -.16, -.145], [.15, .91, .145]],
 };
 
 function cityAssets(): PaintedCityAssets {
@@ -190,11 +189,11 @@ describe('painted cities in the live game', () => {
     f.city.buildings.push('pyramids', 'stonehenge');
     f.build();
     const before = signCities(f.state);
-    f.city.buildings.push('bellTower', 'greatArchive', 'specularium');
+    f.city.buildings.push('gildedHall', 'greatArchive', 'specularium');
     expect(signCities(f.state)).not.toBe(before);
     f.build();
     expect(f.layer.placements.filter(p => p.kind === 'charterBuilding').map(p => p.asset)).toEqual([
-      'bell-tower', 'ns-great-archive', 'ns-glasshouse',
+      'ns-great-archive', 'ns-glasshouse',
     ]);
     expect(f.layer.placements.filter(p => p.kind === 'wonder')).toHaveLength(1);
   });
@@ -222,7 +221,7 @@ describe('painted cities in the live game', () => {
 
     f.state.players[1]!.techsResearched.push('mathematics');
     f.city.ownerId = 1; f.city.captured = true; f.city.puppet = true;
-    f.state.religions.push({ id: 0, founderId: 0, name: 'Hearth', pantheon: ['keeperOfTheHearth', 'theStandingStones'], follower: [], enhancer: [], foundedTurn: 0 });
+    f.state.religions.push({ id: 0, founderId: 0, name: 'Hearth', pantheon: ['keeperOfTheHearth', 'ancestorWorship'], follower: [], enhancer: [], foundedTurn: 0 });
     f.city.followers = { 0: f.city.population }; f.build();
     expect(signCities(f.state)).not.toBe(formerSign);
     expect(JSON.stringify(f.layer.placements)).not.toBe(former);

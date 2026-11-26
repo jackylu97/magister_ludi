@@ -1,3 +1,5 @@
+import { useFixtures } from './cardsR1Fixtures';
+useFixtures();
 /**
  * **Batch R1, parts B and C: the changed cards, the new shared card, and the
  * tier-26 rises on the meters and renown** (the user's rulings of 2026-11-11,
@@ -292,9 +294,9 @@ describe('a tier-26 government on happiness, authority and renown (batch R1)', (
   it('raises the renown a one-time reward grants, as a grant of its own', () => {
     const state = bareState();
     town(state, 5, 5, 3);
-    // The Court Painter: 15 renown for each card drafted. 30% of 15 is 4.5,
+    // Rule input 1: 15 renown for each card drafted. 30% of 15 is 4.5,
     // which rounds to 5.
-    const painter = 'theCourtPainter' as OrderId;
+    const painter = 'commerceOpenMarket' as OrderId;
     council(state, 'theCuria', [[painter, 'civic']]);
     const payout = windfallPayout(state, 0, 'cardDrafted');
     expect(payout.renown.map((grant) => [grant.card, grant.amount])).toEqual([

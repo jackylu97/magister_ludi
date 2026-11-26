@@ -1,3 +1,6 @@
+import { useFixtures } from '../sim/empireDrawerFixtures';
+useFixtures();
+import { milestoneUiState } from './milestoneHelpers';
 /**
  * The corner panel (batch SS2b, `src/ui/empireDrawer.ts`; the board is "Option
  * A, revised" in `docs/plans/mockups/scholars-study/corner-panel-options.html`,
@@ -45,13 +48,12 @@ import {
   bumpRevision,
   createUnit,
   playerById,
-  realPlayers,
 } from '../../src/sim/state';
 import { draftCost, nextDraftCost, ref, stripRefs } from '../../src/sim/statecraft';
 import { GOVERNMENT_TIERS, type OrderId } from '../../src/sim/statecraftData';
 import { availableTechs, playerScience } from '../../src/sim/tech';
 import { TECH_IDS, type TechId, techDef } from '../../src/sim/techData';
-import { drawWagers } from '../../src/sim/wagers';
+
 import { resetVisibility } from '../../src/sim/visibility';
 import {
   CLOSE_HINT,
@@ -325,7 +327,7 @@ describe('the draft meter', () => {
     expect(draftTierWords(glance)).toBe('Tier 5');
   });
 
-  it('quotes the price the seat pays, discounts included (Magisterial batch MG5, The Open Door)', () => {
+  it('quotes the price the seat pays, discounts included (Magisterial batch MG5, Rule input 1)', () => {
     // The Magisterial triage's reading 12: every screen that prints the next
     // price prints the discounted figure.
     const state = bench();
@@ -333,7 +335,7 @@ describe('the draft meter', () => {
     town(state, 4, 4);
     player.statecraft.drafts = 5;
     player.culturePool = 30;
-    const door = 'theOpenDoor' as OrderId;
+    const door = 'commerceOpenMarket' as OrderId;
     player.statecraft.orders.push(door);
     player.statecraft.slots.push({ card: door, sealedUntil: state.turn });
     bumpRevision(state);
@@ -380,24 +382,13 @@ describe('the age wager row', () => {
   });
 
   it('counts the bars of this age’s deal the seat has met', () => {
-    const state = solo();
-    const age = 2;
-    state.turn = 30;
-    state.ageClose = { age: age - 1, turn: 18 };
-    const cards = drawWagers(state, age);
-    state.wagers.push({
-      age,
-      dealt: [...cards],
-      dealtOn: 29,
-      opening: realPlayers(state).map((player) => ({ playerId: player.id, at: cards.map(() => 0) })),
-      claimed: [
-        { playerId: 0, index: 0, turn: 29 },
-        { playerId: 0, index: 2, turn: 30 },
-      ],
-    });
+    const state = milestoneUiState();
+    const record = state.wagerBook!.ages.find(row => row.age === 2)!;
+    record.seats[0]!.pick = { metric: 'score', mark: 1 };
+    record.seats[0]!.reached = [{ mark: 1, turn: state.turn }];
     const glance = wagerGlance(state, 0);
-    expect(glance).toEqual({ dealt: cards.length, met: 2 });
-    expect(wagerWords(glance)).toBe(`2 of ${cards.length} bars met`);
+    expect(glance).toEqual({ dealt: 1, met: 1 });
+    expect(wagerWords(glance)).toBe('1 of 1 bars met');
   });
 });
 

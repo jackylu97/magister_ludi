@@ -1,3 +1,5 @@
+import { useFixtures } from './aiCommerceFixtures';
+useFixtures();
 /**
  * **Commerce batch T9: bot pricing** (`docs/plans/commerce-themes-triage.md`,
  * the T9 section).
@@ -7,11 +9,11 @@
  *
  *   · **a price for each new kind**, read off the board where the board can
  *     say it and off one knob in `score.commerce` where it cannot: The Return
- *     Leg, The Admiralty of Trade, The Fondaci's moment, The Art Dealers'
+ *     Leg, Rule input 1, Rule input 2's moment, The Art Dealers'
  *     moment, Land Speculation's rider (and the hex planner's term for it),
  *     The Strongbox's tally, Mercenary Contracts' waiver, the four new counts,
  *     and a route rider's `count`, `per`, `max` and `family`;
- *   · **the two luxury cards the books read**: The Commenda and The
+ *   · **the two luxury cards the books read**: Rule input 6 and The
  *     Capitulations are priced by the marginal reading, as The Casa da Índia
  *     is;
  *   · **the commissions**: Corner the Market's and The Great Fair's
@@ -22,7 +24,7 @@
  *     because the card lifts the loss down to its floor; a unit whose upkeep
  *     is waived is not the one let go;
  *   · **the deal appraisal**: a copy lent is cheaper to a seat holding Export
- *     Guilds or The Commenda, and a new partner is worth something to a seat
+ *     Guilds or Rule input 6, and a new partner is worth something to a seat
  *     holding The Treaty Ports.
  *
  * Every figure is computed here off the sheet or off the context the arm read,
@@ -90,23 +92,23 @@ const COMMERCE = aiJson.score.commerce;
 const COMMISSION = aiJson.score.commission;
 
 const RETURN_LEG = 'theReturnLeg' as OrderId;
-const ADMIRALTY = 'theAdmiraltyOfTrade' as OrderId;
-const FONDACI = 'theFondaci' as OrderId;
+const ADMIRALTY = 'commerceOpenMarket' as OrderId;
+const FONDACI = 'commerceSaltTithes' as OrderId;
 const ART_DEALERS = 'theArtDealers' as OrderId;
 const LAND_SPECULATION = 'landSpeculation' as OrderId;
 const STRONGBOX = 'theStrongbox' as OrderId;
 const MERCENARIES = 'mercenaryContracts' as OrderId;
 const EXPORT_GUILDS = 'exportGuilds' as OrderId;
 const TREATY_PORTS = 'theTreatyPorts' as OrderId;
-const FOREIGN_FACTOR = 'theForeignFactor' as OrderId;
-const LINGUA_FRANCA = 'theLinguaFranca' as OrderId;
-const MERCHANT_GUILDS = 'theMerchantGuilds' as OrderId;
-const COMMENDA = 'theCommenda' as OrderId;
+const FOREIGN_FACTOR = 'travellersLetters' as OrderId;
+const LINGUA_FRANCA = 'thePathfindersCompany' as OrderId;
+const MERCHANT_GUILDS = 'theMineralTrade' as OrderId;
+const COMMENDA = 'privatePatronage' as OrderId;
 const CAPITULATIONS = 'theCapitulations' as OrderId;
 const CASA = 'theCasaDaIndia' as OrderId;
 const LETTERS = 'lettersOfCredit' as OrderId;
 const CORNER = 'cornerTheMarket' as OrderId;
-const GREAT_FAIR = 'commissionTheGreatFair' as OrderId;
+const GREAT_FAIR = 'provisioningContracts' as OrderId;
 const WORLDS_FAIR = 'theWorldsFair' as OrderId;
 
 // --- the bench ---------------------------------------------------------------
@@ -272,7 +274,7 @@ describe('The Return Leg', () => {
   });
 });
 
-describe('The Admiralty of Trade', () => {
+describe('Rule input 1', () => {
   it('is the knob’s share of the best route’s pay, for each town holding the seat’s paying post', () => {
     const { state, player, towns } = board([6]);
     const theirs = rivalTown(state, 8);
@@ -295,7 +297,7 @@ describe('The Admiralty of Trade', () => {
   });
 });
 
-describe('The Fondaci', () => {
+describe('Rule input 2', () => {
   it('rides the posts the routes have opened, and the seat’s record of posts', () => {
     const { state, player, towns } = board([6]);
     const theirs = rivalTown(state, 8);
@@ -538,7 +540,7 @@ describe('the Commerce counts, and what each could come to count', () => {
     expect(potential(TREATY_PORTS, valueContext(state, player))).toBe(0);
   });
 
-  it('reads the posts the routes will establish abroad (The Foreign Factor)', () => {
+  it('reads the posts the routes will establish abroad (Rule input 3)', () => {
     const { state, player } = board([6]);
     const theirs = rivalTown(state, 13);
     expect(potential(FOREIGN_FACTOR, valueContext(state, player))).toBe(
@@ -552,7 +554,7 @@ describe('the Commerce counts, and what each could come to count', () => {
     );
   });
 
-  it('reads the knob alone for the world’s routes (The Lingua Franca)', () => {
+  it('reads the knob alone for the world’s routes (Rule input 4)', () => {
     const { state, player } = board([6]);
     expect(potential(LINGUA_FRANCA, valueContext(state, player))).toBe(
       COMMERCE.countForecast.worldTradeRoutes,
@@ -560,7 +562,7 @@ describe('the Commerce counts, and what each could come to count', () => {
   });
 });
 
-describe('a route rider’s count, per, max and family (The Merchant Guilds)', () => {
+describe('a route rider’s count, per, max and family (Rule input 5)', () => {
   it('opens a route for every two merchants, with the merchants the seat expects', () => {
     const { state, player, towns } = board([6, 6]);
     const forecast = aiJson.score.scientific.countForecast.guildsmen;
@@ -582,7 +584,7 @@ describe('a route rider’s count, per, max and family (The Merchant Guilds)', (
 // --- the luxury cards the books read ----------------------------------------------
 
 describe('the luxury cards read by the books', () => {
-  it('reads The Commenda, The Capitulations and The Casa da Índia by the marginal reading', () => {
+  it('reads Rule input 6, The Capitulations and The Casa da Índia by the marginal reading', () => {
     for (const id of [COMMENDA, CAPITULATIONS, CASA]) {
       expect(hasFoldReadEngine(effectsOf(id)), id).toBe(true);
     }
@@ -753,7 +755,7 @@ describe('the deal appraisal', () => {
     expect(askedFor(state)).toBe(Math.ceil(spare * markup));
   });
 
-  it('asks less of a seat holding The Commenda, which still counts half of the copy', () => {
+  it('asks less of a seat holding Rule input 6, which still counts half of the copy', () => {
     const state = table();
     hold(state, 1, COMMENDA);
     expect(askedFor(state)).toBe(Math.ceil(spare * 0.5 * markup));

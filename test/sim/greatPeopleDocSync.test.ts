@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  GREAT_PERSON_IDS,
   LIVE_GREAT_PERSON_IDS,
   ROSTER_AGES,
   greatPersonDef,
@@ -183,23 +182,6 @@ describe('the great-people doc mirrors the roster', () => {
       expect(said, `${heading} does not say how many names it holds`).not.toBeNull();
       const live = LIVE_GREAT_PERSON_IDS.filter((id) => greatPersonDef(id).age === age).length;
       expect(Number(said![1]), `${heading} miscounts its names`).toBe(live);
-    }
-  });
-
-  /**
-   * **A withdrawn name is not on the reference.** The doc→data direction above
-   * already refuses one (a retired row is not in `live`), and this says the rule
-   * out loud from the other end so the reason is legible: the tables are what
-   * the game *deals*, and a row nobody can be dealt is a row nobody balances.
-   */
-  it('leaves every retired row out of the tables', () => {
-    const withdrawn = GREAT_PERSON_IDS.filter((id) => greatPersonDef(id).retired === true);
-    expect(withdrawn.length).toBeGreaterThan(0);
-    for (const id of withdrawn) {
-      const name = greatPersonDef(id).name;
-      for (const age of ROSTER_AGES) {
-        expect([...docNames(AGE_HEADINGS[age]!)], name).not.toContain(name);
-      }
     }
   });
 

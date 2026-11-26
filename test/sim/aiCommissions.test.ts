@@ -1,3 +1,5 @@
+import { useFixtures } from './aiCommissionsFixtures';
+useFixtures();
 /**
  * **Dominion batch D16: bot pricing** (`docs/plans/dominion-themes-triage.md`,
  * the D16 section).
@@ -177,7 +179,7 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
     for (const city of cities) createUnit(state, 0, 'warrior', city.col, city.row);
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const id = 'dominionManTheWalls' as OrderId;
+    const id = 'commerceOpenMarket' as OrderId;
     expect(waitOf(id, ctx)).toBe(discountFor(1));
     expect(rewardOf(id, ctx)).toBe(explainLump({ production: 30 * 3 }, ctx).total);
     expect(explainCommission(id, ctx)!.total).toBe(rewardOf(id, ctx) * discountFor(1));
@@ -207,9 +209,9 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
   });
 
   it('brings a held commission nearer as its own tally grows', () => {
-    // Battle Honours counts six kills while seated; five already counted
+    // Rule input 2 counts six kills while seated; five already counted
     // leaves one to come.
-    const id = 'dominionBattleHonours' as OrderId;
+    const id = 'commerceSaltTithes' as OrderId;
     const { state, player } = board(1, 20);
     player.enemiesKilled = 4;
     bumpRevision(state);
@@ -296,14 +298,14 @@ describe('the commission moment and count, and the military tally (D16)', () => 
     expect(none).toBeGreaterThan(0);
     player.statecraft.commissionsFulfilled = [
       { card: 'dominionClearTheFrontier' as OrderId, turn: 8 },
-      { card: 'dominionBattleHonours' as OrderId, turn: 15 },
+      { card: 'commerceSaltTithes' as OrderId, turn: 15 },
     ];
     bumpRevision(state);
     expect(scoreEffects(ovation, valueContext(state, player))).toBeGreaterThan(none);
   });
 
-  it('promises The Res Gestae the commissions still to be met over the horizon', () => {
-    const effect = orderDef('theResGestae' as OrderId).effects[0]! as CardPaysEffect;
+  it('promises Rule input 3 the commissions still to be met over the horizon', () => {
+    const effect = orderDef('travellersLetters' as OrderId).effects[0]! as CardPaysEffect;
     const { state, player } = board(1, 20);
     player.statecraft.commissionsFulfilled = [{ card: 'dominionClearTheFrontier' as OrderId, turn: 8 }];
     bumpRevision(state);
@@ -377,8 +379,8 @@ describe('a stand-in price for each shape of D11 to D15, off its own knob (D16)'
     );
   });
 
-  it('prices Rally to the Standard by the soldiers gained, beside a general', () => {
-    const effect = orderDef('rallyToTheStandard' as OrderId).effects[0]!;
+  it('prices Rule input 4 by the soldiers gained, beside a general', () => {
+    const effect = orderDef('thePathfindersCompany' as OrderId).effects[0]!;
     const { state, player, cities } = board(1, 20);
     // The record of every unit gained (batch BP2). `unitsBuilt` never counts
     // a soldier, so a real seat's rally read nought before.
@@ -435,8 +437,8 @@ describe('a stand-in price for each shape of D11 to D15, off its own knob (D16)'
     );
   });
 
-  it('prices The Longships by the warships at war, and nothing at peace', () => {
-    const effect = orderDef('marineDrill' as OrderId).effects[0]!;
+  it('prices Rule input 5 by the warships at war, and nothing at peace', () => {
+    const effect = orderDef('theMineralTrade' as OrderId).effects[0]!;
     const { state, player } = board(1, 20);
     // Two warships on the water beside the town.
     for (const col of [1, 2]) at(state.map, col, 0).terrain = 'coast' as never;
@@ -453,8 +455,8 @@ describe('a stand-in price for each shape of D11 to D15, off its own knob (D16)'
     expect(scoreEffects([effect], ctx)).toBe(2 * DOMINION.shoreRaid * plunder);
   });
 
-  it('prices The Relay Stations by the towns joined to the capital', () => {
-    const effect = orderDef('dominionTheRelayStations' as OrderId).effects[0]!;
+  it('prices Rule input 6 by the towns joined to the capital', () => {
+    const effect = orderDef('landSpeculation' as OrderId).effects[0]!;
     const { state, player } = board(2, 20);
     // No road joins the second town, so no unit starts its turn in a joined town.
     expect(scoreEffects([effect], valueContext(state, player))).toBe(0);

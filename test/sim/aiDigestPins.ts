@@ -21,7 +21,6 @@
  * minutes on one core.
  */
 
-import { expect } from 'vitest';
 import { loadGame, saveGame, snapshotState } from '../../src/sim/game';
 
 import { digestOfState, type Played } from './aiDigestHelpers';
@@ -1391,22 +1390,31 @@ interface DigestFileSystem {
 // The approved H/U follow-up adds the Conscript and reroll rewards, changes
 // draft pools and purchase appraisals, and keeps Kontor benefits with their
 // beneficiary. Both new games have no warnings or stalls and replay exactly.
+// Version 270 removes retired content, including the Augur unlock that the
+// research planner still valued. Both 120-turn games replay exactly with no
+// refusals or stalls. See docs/audit/retired-content-and-tests-2026-11-25.md.
+// Removing six write-only counters changes only those fields in both replays.
+// Schema 272 combines retired-content removal with the new rite prices, great
+// rite, lifetime meter score and expiring trade offers. The Spirit Way's
+// current income now counts once. Both regenerated 120-turn games replay
+// exactly; their logs contain 6,685 and 7,695 commands respectively.
 const DIGESTS = {
-  duel: '647cd3af:442481',
-  standard: 'b9b82b24:1058857',
+  duel: '099f3181:450553',
+  standard: '89175bb5:1121400',
 };
 
 /** Check driver errors before comparing the state digest. */
 export async function expectSixSeatDigest(sizeName: keyof typeof DIGESTS, played: Played): Promise<void> {
-  // Reuse the measured game for replay checks and baseline review. This does
-  // not change the expected digest or bypass the assertions below.
+  // Reuse the completed game for an unconditional replay check. A separate
+  // long game is not needed to test the same save boundary again.
+  const saved = saveGame(played.game);
+  const replayed = loadGame(saved);
+  const replayMatched = snapshotState(replayed.state) === snapshotState(played.game.state);
+  if (!replayMatched) throw new Error(`${sizeName}: full replay differs`);
   const reportDirectory = process.env.AI_DIGEST_REPORT_DIR;
   if (reportDirectory) {
     const io = await import(/* @vite-ignore */ FS_SPECIFIER) as DigestFileSystem;
     io.mkdirSync(reportDirectory, { recursive: true });
-    const saved = saveGame(played.game);
-    const replayed = loadGame(saved);
-    const replayMatched = snapshotState(replayed.state) === snapshotState(played.game.state);
     io.writeFileSync(`${reportDirectory}/${sizeName}.save.json`, saved);
     io.writeFileSync(`${reportDirectory}/${sizeName}.json`, JSON.stringify({
       sizeName, digest: digestOfState(played.game.state), turnsPlayed: played.turnsPlayed,
@@ -1414,15 +1422,8 @@ export async function expectSixSeatDigest(sizeName: keyof typeof DIGESTS, played
       warnings: played.warnings, stalled: played.stalled, commands: played.game.log.length,
       replayMatched,
     }, null, 2) + '\n');
-    expect(replayMatched).toBe(true);
   }
-  expect({ sizeName, warnings: played.warnings, stalled: played.stalled }).toEqual({
-    sizeName,
-    warnings: 0,
-    stalled: false,
-  });
-  expect({ sizeName, digest: digestOfState(played.game.state) }).toEqual({
-    sizeName,
-    digest: DIGESTS[sizeName],
-  });
+  if (played.warnings || played.stalled) throw new Error(`${sizeName}: warnings or stalled turn`);
+  const actual = digestOfState(played.game.state);
+  if (actual !== DIGESTS[sizeName]) throw new Error(`${sizeName}: digest ${actual}, expected ${DIGESTS[sizeName]}`);
 }

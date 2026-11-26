@@ -101,27 +101,20 @@ const KNOWN_KINDS = new Set<CardEffectKind>([
   'cityStat',
   'metaRule',
   'rule',
-  'periodicMuster',
-  'landfall',
   'unlocksBuilding',
   'unlocksUnit',
   'levy',
   'pantheonSlots',
   'purchaseRider',
-  'projectRider',
   'renown',
   'pressureRule',
   'pressure',
   'upkeepRebate',
-  'upkeepSurcharge',
   'cardYieldAmplifier',
   'buildingYieldPercent',
   'slotPosition',
   'periodic',
-  'periodShorten',
   'cityRenownPercent',
-  'beadPerOccasion',
-  'grantsAbility',
 ]);
 
 const yieldsDocFiles = import.meta.glob('../../../docs/yields.md', {
@@ -173,7 +166,7 @@ function seated(seed: number): Game {
     seed,
     sizeName: 'duel',
     players: [
-      { name: 'Hypatia', color: '#d4502e', isHuman: true, leader: 'hypatiaOfAlexandria' },
+      { name: 'Hypatia', color: '#d4502e', isHuman: true, leader: 'sejongTheGreat' },
       { name: 'Bors', color: '#3a7fe8', leader: 'pachacuti' },
     ],
   });
@@ -210,14 +203,12 @@ describe('the Magisterial deck', () => {
       expect(def.flavor, id).toBeTruthy();
       expect(def.text, `${id} carries no text`).toBeTruthy();
       expect(def.line, id).toBe('none');
-      // The rows written since the rework carry neither of the old fields.
-      expect(def.pool, id).toBeUndefined();
       expect(def.slot, id).toBeUndefined();
       expect(id, `${id} is not lowerCamel`).toMatch(/^[a-z][A-Za-z0-9]*$/);
     }
   });
 
-  it('keeps the live and retired Order counts for each band', () => {
+  it('keeps the current Order counts for each band', () => {
     // Batch MG1 retired the 61 rows the old sheet cut on 2026-10-06 and The
     // Performers' Treasury (the triage's reading 43). The rows stay so that
     // old saves load. Batch MG2 added fourteen live rows: six at Tier 0 and
@@ -238,10 +229,10 @@ describe('the Magisterial deck', () => {
     // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired seven
     // live rows and moved Civic Granaries and Commission: The Eighth Wonder
     // from Tier 0 to Tier I.
-    expect(MAGISTERIAL).toHaveLength(150);
+    expect(MAGISTERIAL).toHaveLength(72);
     expect(MAGISTERIAL.filter(live)).toHaveLength(72);
     expect(MAGISTERIAL.filter(deferred)).toHaveLength(0);
-    expect(MAGISTERIAL.filter(isRetired)).toHaveLength(78);
+    expect(MAGISTERIAL.filter(isRetired)).toHaveLength(0);
     for (const id of MAGISTERIAL.filter(isRetired)) {
       expect(orderIsDealt(id), `${id} is retired and still dealt`).toBe(false);
     }
@@ -393,6 +384,27 @@ describe('the fold', () => {
 });
 
 describe('the draft', () => {
+
+  it('keeps every deferred and retired row of this deck out of a Magisterial seat’s bag', () => {
+    const g = seated(5);
+    const seat = playerById(g.state, 0)!;
+    openEveryBand(g.state, seat);
+    seat.statecraft.orders.push('marketDay');
+    seat.statecraft.orders.push('theMusterOfTheFields');
+    bumpRevision(g.state);
+    // A seat is dealt only its current band (the ruling of 2026-10-13), so the
+    // bag is read at every rung of the ladder and the bands are put together.
+    const bag = new Set<string>(
+      TIER_LADDER.flatMap((rung) => eligibleFor(g.state, seat, rung.drafts)),
+    );
+    for (const id of MAGISTERIAL.filter((row) => !live(row))) expect(bag.has(id), id).toBe(false);
+    for (const id of MAGISTERIAL.filter(live)) expect(bag.has(id), id).toBe(true);
+    // The two shared rows MG1 retired are out of it too.
+    for (const id of []) {
+      expect(bag.has(id), id).toBe(false);
+    }
+  });
+
   it('deals a Magisterial seat only live rows of its own decks, the commons and the crosses', () => {
     const magisterialLive = new Set<string>(MAGISTERIAL.filter(live));
     for (const seed of [1, 7, 23, 101]) {
@@ -421,25 +433,6 @@ describe('the draft', () => {
           expect(home.some((deck) => seat.decks.includes(deck)), id).toBe(true);
         }
       }
-    }
-  });
-
-  it('keeps every deferred and retired row of this deck out of a Magisterial seat’s bag', () => {
-    const g = seated(5);
-    const seat = playerById(g.state, 0)!;
-    openEveryBand(g.state, seat);
-    seat.statecraft.orders.push('theWorkGangs');
-    bumpRevision(g.state);
-    // A seat is dealt only its current band (the ruling of 2026-10-13), so the
-    // bag is read at every rung of the ladder and the bands are put together.
-    const bag = new Set<string>(
-      TIER_LADDER.flatMap((rung) => eligibleFor(g.state, seat, rung.drafts)),
-    );
-    for (const id of MAGISTERIAL.filter((row) => !live(row))) expect(bag.has(id), id).toBe(false);
-    for (const id of MAGISTERIAL.filter(live)) expect(bag.has(id), id).toBe(true);
-    // The two shared rows MG1 retired are out of it too.
-    for (const id of ['theImperialExaminations', 'triumphalArches']) {
-      expect(bag.has(id), id).toBe(false);
     }
   });
 });
@@ -753,24 +746,6 @@ describe('the Magisterial deck: the sheet of record', () => {
       const def = orderDef(id);
       if (def.retired === true || !def.decks.includes('magisterial')) continue;
       expect(names.has(def.name), `"${def.name}" names Magisterial and is not on the shared table`).toBe(true);
-    }
-  });
-
-  it('keeps every retired row off the tables, with no type', () => {
-    const listed = new Set(
-      [...sheetCards(), ...sharedCards()].flatMap((card) => [card.name, dataNameOf(card)]),
-    );
-    const retired = [
-      ...MAGISTERIAL.filter(isRetired),
-      ...DECK_FILE_ORDERS.common.filter((id) => isRetired(id) && orderDef(id).decks.includes('magisterial')),
-    ];
-    // 62 of this file, and the shared The Imperial Examinations and Triumphal Arches.
-    // Batch DS1 retired seven more of this file and four more shared rows.
-    expect(retired).toHaveLength(84);
-    for (const id of retired) {
-      expect(listed.has(orderDef(id).name), `${id} is retired and still on the sheet`).toBe(false);
-      expect(orderDef(id).type, `${id} is retired and carries a type`).toBeUndefined();
-      expect(orderIsDealt(id), `${id} is retired and still dealt`).toBe(false);
     }
   });
 

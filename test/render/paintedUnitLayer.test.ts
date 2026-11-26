@@ -139,13 +139,13 @@ describe('painted units through the production unit layer', () => {
   });
   it.each<{ name: string; types: UnitTypeId[] }>([
     { name: 'accepted representatives', types: ['warrior', 'spearman', 'horseman', 'archer', 'horseArcher', 'worker', 'prophet', 'scout', 'settler', 'trader', 'greatPerson', 'warElephant'] },
-    { name: 'naval hulls', types: ['trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'treasureShip', 'fireShip', 'gunGalley', 'frigate'] },
-    { name: 'religious and journey variants', types: ['augur', 'apostle', 'inquisitor', 'canoness', 'rihlaCaravan'] },
+    { name: 'naval hulls', types: ['trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'fireShip', 'gunGalley', 'frigate'] },
+    { name: 'religious and journey variants', types: ['apostle', 'inquisitor', 'rihlaCaravan'] },
     { name: 'leader and charter pieces', types: ['hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript'] },
     { name: 'siege engines', types: ['catapult', 'trebuchet'] },
-    { name: 'mounted variants', types: ['cataphract', 'knight', 'knightsTemplar', 'tangCavalry', 'chanyuGuard', 'gendarme', 'mandekalu', 'whistlingArrow', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'scythedChariot', 'chariotArcher'] },
-    { name: 'anti-cavalry and ranged variants', types: ['phalanx', 'spearWall', 'pikeman', 'fubing', 'ponticPeltast', 'bowman', 'compositeBowman', 'crossbowman', 'slinger'] },
-    { name: 'infantry equipment variants', types: ['swordsman', 'legionary', 'longswordsman', 'fireLance', 'khopesh', 'eagleWarrior'] },
+    { name: 'mounted variants', types: ['cataphract', 'knight', 'knightsTemplar', 'gendarme', 'mandekalu', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'chariotArcher'] },
+    { name: 'anti-cavalry and ranged variants', types: ['phalanx', 'spearWall', 'pikeman', 'bowman', 'compositeBowman', 'crossbowman', 'slinger'] },
+    { name: 'infantry equipment variants', types: ['swordsman', 'legionary', 'longswordsman', 'fireLance', 'eagleWarrior'] },
   ])('instances $name with lit materials, outlines and ghosts across three wrap copies', ({ types, name }) => {
     const { state, board, layer, kit, library, build } = fixture(types);
     if (name === 'naval hulls') for (const tile of state.map.tiles) tile.terrain = 'coast';

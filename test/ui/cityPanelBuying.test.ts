@@ -475,8 +475,7 @@ describe('a queued building stays in the add list', () => {
 // --- which rows exist -----------------------------------------------------------
 
 describe('which rows print', () => {
-  it('prints no retired row, the augur included', () => {
-    expect(unitDef('augur').retired).toBe(true);
+  it('prints only buildable unit rows', () => {
     const retiredUnits = new Set(UNIT_TYPE_IDS.filter((id) => unitDef(id).retired === true));
     const retiredBuildings = new Set(BUILDING_IDS.filter((id) => buildingDef(id).retired === true));
     for (const town of [firstTurn(), developed()]) {

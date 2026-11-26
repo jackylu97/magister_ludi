@@ -11,7 +11,7 @@
  * (`InPlayStack`):
  *
  *   - **The council**: the government and its Doctrines (`layout.government`),
- *     then the Orders in their chairs and the malices (one stack, `order`).
+ *     then the Orders in their chairs (one stack, `order`).
  *     An empty chair is not a piece (`layout.emptyChairs`);
  *   - **Standing**: the wonders; the empire buildings and the buildings that
  *     grant council chairs, which appear once because their empire effect
@@ -50,7 +50,6 @@
 
 import type { CardImpactSubject, InPlayPiece, TimedHolder } from '../sim/cardImpact';
 import { cardImpactWorlds } from '../sim/cardImpact';
-import { beadCapEffects } from '../sim/beads';
 import { commissionCollection } from '../sim/commissions';
 import { type LedgerClass, LEDGER_CLASSES } from '../sim/ledgerClass';
 import { explainCharterPays, explainLedger, foldCharterPays } from '../sim/ledgerFold';
@@ -62,7 +61,6 @@ import { buildingDef, type BuildingId, isBuildingId, isEmpireBuilding, isWonder 
 import { tileOwnerCityId } from '../sim/cities';
 import { FAMILIES, type Family, greatPersonDef, type GreatPersonId } from '../sim/greatPeopleData';
 import { leaderDef } from '../sim/leaderData';
-import { isMaliceId, maliceDef, type MaliceId } from '../sim/maliceData';
 import { beliefDef, type BeliefId, isRiteId } from '../sim/religionData';
 import { type GameState, type TimedEffect, cityById, playerById, wondersHeldBy } from '../sim/state';
 import {
@@ -150,7 +148,6 @@ export const IN_PLAY_WORDS = {
   bead: 'bead',
   commission: 'commission',
   charter: 'charter',
-  malice: 'malice',
   endsTurn: 'ends turn',
   bonusIsTemporary: 'Its bonus shows under Temporary while it runs',
   onSeat: 'your realm',
@@ -176,7 +173,6 @@ export type InPlayForm =
   | 'government'
   | 'doctrine'
   | 'order'
-  | 'malice'
   | 'chair'
   | 'wonder'
   | 'belief'
@@ -339,36 +335,10 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     });
   }
 
-  // The council: the Order or the malice in each chair, in chair order, then a
-  // malice with no chair. An empty chair is set apart: it is not a piece.
+  // Keep empty chairs separate from the Orders that contribute to the totals.
   const orders: InPlayEntry[] = [];
   const emptyChairs: InPlayEntry[] = [];
-  const maliceAt = new Map<number, MaliceId>();
-  const loose: MaliceId[] = [];
-  for (const held of player.malices) {
-    if (!isMaliceId(held.id)) continue;
-    if (held.chair === undefined) loose.push(held.id);
-    else maliceAt.set(held.chair, held.id);
-  }
-  const maliceEntry = (id: MaliceId, chair: number | undefined, index: number): InPlayEntry => ({
-    key: `malice:${id}:${chair ?? `loose${index}`}`,
-    kind: 'order',
-    group: 'council',
-    form: 'malice',
-    name: maliceDef(id).name,
-    sub: IN_PLAY_WORDS.malice,
-    card: id,
-    piece: { kind: 'malice', id },
-    subject: single({ kind: 'malice', id }),
-    ...(chair === undefined ? {} : { chair }),
-    link: { kind: 'council', card: null },
-  });
   sc.slots.forEach((slot, chair) => {
-    const malice = maliceAt.get(chair);
-    if (malice !== undefined) {
-      orders.push(maliceEntry(malice, chair, 0));
-      return;
-    }
     if (slot !== null && isOrderId(slot.card)) {
       const id = slot.card;
       // **A card whose whole effect is a timed bonus points at where the bonus
@@ -408,7 +378,6 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       link: { kind: 'council', card: null },
     });
   });
-  loose.forEach((id, index) => orders.push(maliceEntry(id, undefined, index)));
 
   // Buildings with an empire effect: the wonders, and the empire buildings and
   // the buildings that open a chair. Each once, in the walk's order.
@@ -490,21 +459,6 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       link: { kind: 'reliquary', person: held.id },
     });
   }
-  for (const held of beadCapEffects(player)) {
-    legacies.push({
-      key: `bead:${held.id}`,
-      kind: 'legacy',
-      group: 'standing',
-      form: 'bead',
-      name: held.name,
-      sub: IN_PLAY_WORDS.bead,
-      card: held.id,
-      piece: { kind: 'bead', id: held.id },
-      subject: single({ kind: 'bead', id: held.id }),
-      link: null,
-    });
-  }
-
   // Commissions and charters, from the sim's own grouping. A met commission
   // whose reward lasts is a piece of the walk; one paid once is shown, with no
   // figure. An open commission and a charter are no piece.
@@ -858,14 +812,14 @@ export function beginInPlayReading(state: GameState, seat: number, layout: InPla
   const total = read({ kind: 'pieces', pieces: allPieces(layout) });
   // The government, the Doctrines and the seated Orders round against the
   // Council screen's own totals line, so a card shows the same figure on both
-  // screens. A malice is not on that line (stage 2), so it rounds against the
+  // screens. Other groups round against the
   // council group's total, which counts it.
   const council = read({ kind: 'council' });
   const queue: ReadingInProgress['queue'] = [];
   for (const entry of layoutEntries(layout)) {
     if (entry.kind === 'charter') queue.push({ entry, reference: null });
     else if (entry.subject === null) continue;
-    else if (entry.group === 'council' && entry.form !== 'malice') queue.push({ entry, reference: council });
+    else if (entry.group === 'council') queue.push({ entry, reference: council });
     else queue.push({ entry, reference: groups[entry.group as InPlayGroupId] });
   }
   for (const entry of layout.crest) if (entry.subject !== null) queue.push({ entry, reference: crest });

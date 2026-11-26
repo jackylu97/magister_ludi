@@ -5,7 +5,6 @@ import {
   type GameConfig,
   type GameState,
   bumpRevision,
-  realPlayers,
 } from '../../src/sim/state';
 import { assignCitizens, foundCityAt } from '../../src/sim/cities';
 import { type Tile, createMap, getTileAt } from '../../src/sim/map';
@@ -20,9 +19,7 @@ import { readEmpire } from '../../src/sim/readings';
 import { CITY_YIELD_KEYS } from '../../src/sim/resourceData';
 import { resetVisibility } from '../../src/sim/visibility';
 import { explainCity } from '../../src/sim/yields/town';
-import { runWorldClock } from '../../src/sim/beads';
-import { runWagers, wagerDealOf, wagerStanding } from '../../src/sim/wagers';
-import type { TechId } from '../../src/sim/techData';
+
 import { newGame } from './newGameHelpers';
 
 /**
@@ -215,74 +212,5 @@ describe('a hex a great person is standing on', () => {
     }
     // And nothing landed outside the eight.
     expect(LEDGER_CLASSES).toHaveLength(8);
-  });
-});
-
-// --- 3. the card ------------------------------------------------------------
-
-const OF_AGE: Record<number, TechId> = { 2: 'currency' };
-
-/** One turn, in the pipeline's own shape — `wagers.test.ts`' `tick`, verbatim. */
-function tick(state: GameState): void {
-  runWorldClock(state);
-  runWagers(state);
-  state.turn += 1;
-}
-
-/**
- * Runs a board to Æra II's deal and then puts **The Patronage** on the table,
- * every seat opening at where it actually stands.
- *
- * The deal is rewritten rather than re-rolled because which three cards a seed
- * deals is `wagers.test.ts`' subject, not this file's: the question here is what
- * one row *reads*, and a test that fished for a seed dealing it would be a test
- * about the draw.
- */
-function dealThePatronage(state: GameState): number {
-  for (const player of realPlayers(state)) {
-    const tech = OF_AGE[2]!;
-    if (!player.techsResearched.includes(tech)) player.techsResearched.push(tech);
-  }
-  bumpRevision(state);
-  for (let step = 0; step < 60; step += 1) {
-    tick(state);
-    const deal = wagerDealOf(state, 2);
-    if (deal) {
-      deal.dealt = ['patronage'];
-      deal.claimed = [];
-      deal.opening = realPlayers(state).map((player) => ({
-        playerId: player.id,
-        at: [player.wagerTotals.peopleYields ?? 0],
-      }));
-      return 2;
-    }
-  }
-  throw new Error('no wager was ever dealt');
-}
-
-describe('The Patronage', () => {
-  it('rises when a work is planted inside the age', () => {
-    // Two boards from one seed, ticked the same number of times, differing in
-    // exactly one hex: one has a scholar standing on it. The card is a *flow* —
-    // `now − opening` — so the difference between the two standings is what the
-    // work paid over the window and nothing else.
-    const quiet = flatState();
-    const quietCity = town(quiet);
-    const age = dealThePatronage(quiet);
-
-    const patron = flatState();
-    const patronCity = town(patron);
-    expect(dealThePatronage(patron)).toBe(age);
-    lay(patron, firstWorked(patron, patronCity), 'academy');
-    expect(quietCity.id).toBe(patronCity.id);
-
-    for (let step = 0; step < 3; step += 1) {
-      tick(quiet);
-      tick(patron);
-    }
-
-    const without = wagerStanding(quiet, 0, 'patronage', age);
-    const with_ = wagerStanding(patron, 0, 'patronage', age);
-    expect(with_).toBeGreaterThan(without);
   });
 });

@@ -137,7 +137,6 @@ import {
   windfallPayout,
   windfallPayoutIsEmpty,
   timedEffectIsLive,
-  worksBeyondReach,
 } from './statecraft/evaluator';
 import { recordScalingOccasion, settleCultureWindfall } from './statecraft/draft';
 import {
@@ -216,8 +215,7 @@ export function buildsImprovements(unit: Unit): boolean {
     def.prophesies !== true &&
     def.proclaims !== true &&
     def.purges !== true &&
-    def.greatWork !== true &&
-    def.consecrates !== true
+    def.greatWork !== true
   );
 }
 
@@ -383,7 +381,7 @@ export function improvementGroundError(
     return `${ARow(def)} ${rowNeeds(def)} unowned ground beyond your borders`;
   }
   if (owner === null) {
-    const reach = beyond ?? (def.tended === true ? worksBeyondReach(state, ownerId, 'tended') : 0);
+    const reach = beyond ?? 0;
     if (reach <= 0) return `${whereIs(tile)} is not in your territory`;
     if (!withinReachOfBorders(state, ownerId, tile, reach)) {
       return `${whereIs(tile)} is more than ${reach} ${reach === 1 ? 'hex' : 'hexes'} beyond your borders`;

@@ -185,7 +185,7 @@ export function cityTier(state: GameState, city: City): number {
  * The trap in `CLAUDE.md` about the unit fingerprint is this one for cities:
  * **any new visual-affecting city property joins `CityLook` and nothing else.**
  */
-export const CITY_CHARTER_BUILDINGS = ['bellTower', 'greatArchive', 'specularium'] as const;
+export const CITY_CHARTER_BUILDINGS = ['greatArchive', 'specularium'] as const;
 export type CityCharterBuilding = typeof CITY_CHARTER_BUILDINGS[number];
 
 export interface CityLook {

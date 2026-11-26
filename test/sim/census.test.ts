@@ -287,7 +287,7 @@ describe("the leader’s Triumph", () => {
     expect(line, JSON.stringify(lines.map((row) => row.source))).toBeDefined();
     expect(line!.amount).toBe(RULES.census.renown);
     expect(line!.perTurn).toBe(false);
-    expect(state.players[0]!.renownEarned).toBe(RULES.census.renown);
+    expect(state.players[0]!.renownPool).toBe(RULES.census.renown);
     // Exactly one, and it is repeatable rather than banked twice by accident.
     expect(
       state.players[0]!.triumphs.filter(

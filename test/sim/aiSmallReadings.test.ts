@@ -150,25 +150,15 @@ describe('a Boon', () => {
     expect(onDraftWorth('theSwordOfState' as OrderId, ctx)).toBeCloseTo(lump / boonTurns(ctx), 8);
   });
 
-  it.each([0, 1, 2, 3, 'rally'] as const)('prices the units placed by The General Summons with %s', (spaces) => {
+  it.each([0, 1, 2, 3] as const)('prices the units placed by The General Summons with %s', (spaces) => {
     const { state, player, city } = bench();
     const id = 'theGeneralSummons';
     const type = bestMeleeFor(state, player.id)!;
     const capital = at(state.map, city.col, city.row);
     const capitalTiles = [capital, ...neighborTiles(state.map, tileHex(capital))];
-    const available = spaces === 'rally' ? 2 : spaces;
-    for (const tile of capitalTiles.slice(spaces === 'rally' ? 0 : available)) {
+    const available = spaces;
+    for (const tile of capitalTiles.slice(available)) {
       createUnit(state, player.id, type, tile.col, tile.row);
-    }
-    if (spaces === 'rally') {
-      const rally = 'rallyToTheStandard';
-      player.statecraft.orders.push(rally);
-      player.statecraft.slots.push({ card: rally, sealedUntil: state.turn });
-      const generalTile = at(state.map, city.col + 4, city.row);
-      createUnit(state, player.id, 'greatPerson', generalTile.col, generalTile.row, 'hannibal');
-      for (const tile of neighborTiles(state.map, tileHex(generalTile)).slice(available)) {
-        createUnit(state, player.id, type, tile.col, tile.row);
-      }
     }
     player.statecraft.pendingOrder = { options: [id] };
     bumpRevision(state);
@@ -256,7 +246,7 @@ describe('a charter technology', () => {
   it('waits while the road is longer than the deadline', () => {
     const { state, player } = bench();
     // The last charter technology of the tree, many nodes and many turns away.
-    const tech = 'navalGunnery' as TechId;
+    const tech = 'chemistry' as TechId;
     player.charteredTechs.push(tech);
     bumpRevision(state);
     expect(bestTechGoal(state, player)).not.toBe(tech);

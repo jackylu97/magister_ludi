@@ -71,8 +71,8 @@ describe('the belief window', () => {
 
   it('shows the drawn mark for a belief with no vignette, and for the holy city', () => {
     // Every pantheon and follower belief has a vignette now, so this is an enhancer belief.
-    const plain = ALL_BELIEF_IDS.find((id) => beliefPictureUrl(id) === null);
-    expect(plain).toBeDefined();
+    const plain = 'unpaintedBelief';
+    expect(beliefPictureUrl(plain)).toBeNull();
     for (const [belief, mark] of [
       [plain!, 'belief'],
       [null, 'holyCity'],

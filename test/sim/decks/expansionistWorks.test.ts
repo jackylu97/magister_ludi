@@ -1,3 +1,5 @@
+import { useFixtures } from '../expansionistWorksFixtures';
+useFixtures();
 /**
  * **The Expansionist works, claims and borders** (batch E4 of
  * `docs/plans/expansionist-build-triage.md`). `expansionist.test.ts` checks the
@@ -15,7 +17,7 @@
  *     with Sailing, since the lake ruling of 2026-10-16 (it replaced reading 27);
  *   · The Staked Claims: every unowned hex within two hexes of a new town
  *     (reading 15);
- *   · The Wide Country: the hexes claimed, and its old reward of two citizens in
+ *   · Rule input 1: the hexes claimed, and its old reward of two citizens in
  *     each of the three smallest towns (reading 35). Since batch E7 the card
  *     leaves an institution instead (`expansionistThemeCards.test.ts`), and no
  *     card uses the old reward, so it is tested on a stand-in reward;
@@ -30,24 +32,21 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { settleCampBounty } from '../../../src/sim/camps';
 import {
   foundCityAt,
-  purchaseTileAt,
   refreshCityDerived,
   tileOwnerCityId,
   tileOwnerPlayerId,
 } from '../../../src/sim/cities';
 import { previewCombat } from '../../../src/sim/combat';
 import { applyCommand } from '../../../src/sim/commands';
-import { runCommissions } from '../../../src/sim/commissions';
-import { runEncroachment, runMigrations } from '../../../src/sim/frontiers';
+
 import { improvementCountsAs, improvementDef, improvementYield } from '../../../src/sim/improvementData';
 import { improvementCardError, improvementError } from '../../../src/sim/improvements';
 import { mapRange, neighborTiles, raiseImprovement, tileHex, tileIndex } from '../../../src/sim/map';
-import { happinessOf } from '../../../src/sim/meters';
+
 import { findPath, moveProfile, shoreStepCost, stepCost, tileMoveCost, zocField } from '../../../src/sim/pathfind';
-import { layRoad } from '../../../src/sim/roads';
+
 import { RULES } from '../../../src/sim/rulesData';
 import {
   type City,
@@ -57,7 +56,7 @@ import {
   playerById,
 } from '../../../src/sim/state';
 import { describeCard, stripRefs, tallyOf } from '../../../src/sim/statecraft';
-import { type CommissionReward, type OrderId, orderDef } from '../../../src/sim/statecraftData';
+import { type OrderId } from '../../../src/sim/statecraftData';
 import { TILE_YIELD_KEYS, readTileYield, terrainDef } from '../../../src/sim/terrainData';
 import { explainTileYield, foldTile, yieldContextFor } from '../../../src/sim/yields/hex';
 import { at, bareState } from '../improvementHelpers';
@@ -105,18 +104,6 @@ function build(state: GameState, unitId: number, improvement: string): void {
     improvement: improvement as never,
   });
   expect(result.ok, result.ok ? '' : result.error).toBe(true);
-}
-
-/** Runs a commission with another reward, so a reward shape no card uses can still be tested. */
-function withReward(id: string, reward: CommissionReward[], run: () => void): void {
-  const spec = orderDef(id as OrderId).commission!;
-  const before = spec.reward;
-  spec.reward = reward;
-  try {
-    run();
-  } finally {
-    spec.reward = before;
-  }
 }
 
 const said = (id: string): string[] => describeCard(id as never).map((clause) => stripRefs(clause.text));
@@ -270,20 +257,6 @@ describe('the Expansionist batch E4: Outposts', () => {
     expect(improvementError(state, worker.id, 'outpost')).toBe('(8, 5) is more than 3 hexes beyond your borders');
   });
 
-  it('claims its hex and the unowned ring around it for the nearest town, and counts toward The Wide Country', () => {
-    const state = bareState(16, 10);
-    const home = town(state, 0, 2, 5, 3);
-    hold(state, 0, 'outposts');
-    slot(state, 0, 'theWideCountry');
-    const worker = createUnit(state, 0, 'worker', 6, 5);
-    bumpRevision(state);
-    build(state, worker.id, 'outpost');
-    const ring = [...mapRange(state.map, tileHex(at(state, 6, 5)), 1)];
-    for (const tile of ring) expect(tileOwnerCityId(state, tile.col, tile.row), `${tile.col},${tile.row}`).toBe(home.id);
-    const sc = playerById(state, 0)!.statecraft;
-    expect(tallyOf(sc, 'theWideCountry' as OrderId)).toBe(ring.length);
-  });
-
   it('gives a town founded on it the land it claimed, and the town stands in its place', () => {
     const state = bareState(16, 10);
     const home = town(state, 0, 2, 5, 3);
@@ -297,31 +270,20 @@ describe('the Expansionist batch E4: Outposts', () => {
     expect(at(state, 6, 5).improvement).toBeUndefined();
     expect(home.id).not.toBe(city.id);
   });
-});
 
-describe('the Expansionist batch E4: The Garden Frontier', () => {
-  it('lets tended works go on unowned ground up to two hexes out, and the hex joins the nearest town', () => {
+
+  it('claims its hex and the unowned ring around it for the nearest town, and counts toward Rule input 1', () => {
     const state = bareState(16, 10);
     const home = town(state, 0, 2, 5, 3);
-    hold(state, 0, 'theBurningSeason');
-    const worker = createUnit(state, 0, 'worker', 5, 5);
+    hold(state, 0, 'outposts');
+    slot(state, 0, 'commerceOpenMarket');
+    const worker = createUnit(state, 0, 'worker', 6, 5);
     bumpRevision(state);
-    expect(improvementError(state, worker.id, 'burnedCountry')).toBe('(5, 5) is not in your territory');
-    slot(state, 0, 'theGardenFrontier');
-    slot(state, 0, 'theWideCountry');
-    expect(improvementError(state, worker.id, 'burnedCountry')).toBeNull();
-    // Only tended works: a farm out there is still refused.
-    expect(improvementError(state, worker.id, 'farm')).toBe('(5, 5) is not in your territory');
-    worker.col = 6;
-    bumpRevision(state);
-    expect(improvementError(state, worker.id, 'burnedCountry')).toBe('(6, 5) is more than 2 hexes beyond your borders');
-    worker.col = 5;
-    bumpRevision(state);
-    build(state, worker.id, 'burnedCountry');
-    expect(tileOwnerCityId(state, 5, 5)).toBe(home.id);
-    // The hex alone, and it is not one of The Wide Country's three ways.
-    expect(tileOwnerCityId(state, 6, 5)).toBeNull();
-    expect(tallyOf(playerById(state, 0)!.statecraft, 'theWideCountry' as OrderId)).toBe(0);
+    build(state, worker.id, 'outpost');
+    const ring = [...mapRange(state.map, tileHex(at(state, 6, 5)), 1)];
+    for (const tile of ring) expect(tileOwnerCityId(state, tile.col, tile.row), `${tile.col},${tile.row}`).toBe(home.id);
+    const sc = playerById(state, 0)!.statecraft;
+    expect(tallyOf(sc, 'commerceOpenMarket' as OrderId)).toBe(ring.length);
   });
 });
 
@@ -408,170 +370,6 @@ describe('the Expansionist batch E4: The Staked Claims', () => {
   });
 });
 
-describe('the Expansionist batch E4: The Wide Country', () => {
-  it('counts hexes claimed by buying and by a cleared camp', () => {
-    const state = bareState(16, 10, true);
-    const home = town(state, 0, 3, 5, 3);
-    slot(state, 0, 'theWideCountry');
-    playerById(state, 0)!.gold = 1000;
-    purchaseTileAt(state, home, at(state, 5, 5));
-    const sc = playerById(state, 0)!.statecraft;
-    expect(tallyOf(sc, 'theWideCountry' as OrderId)).toBe(1);
-    // A camp's claim counts only under The Barbarian Frontier's rule.
-    slot(state, 0, 'theBarbarianFrontier');
-    createUnit(state, 0, 'warrior', 3, 7);
-    settleCampBounty(state, 0, { col: 3, row: 7 });
-    expect(tallyOf(sc, 'theWideCountry' as OrderId)).toBeGreaterThan(1);
-  });
-
-  // Since batch E7 the card leaves an institution (`expansionistThemeCards.test.ts`).
-  // Its old reward has no card now, but the shape stays, so it is tested here
-  // on a stand-in reward.
-  it('pays two citizens to each of the three smallest towns, ties to the earlier town', () => {
-    const state = bareState(20, 10);
-    const towns = [
-      town(state, 0, 2, 5, 6),
-      town(state, 0, 6, 5, 2),
-      town(state, 0, 10, 5, 3),
-      town(state, 0, 14, 5, 2),
-      town(state, 0, 18, 5, 4),
-    ];
-    slot(state, 0, 'theWideCountry');
-    const sc = playerById(state, 0)!.statecraft;
-    sc.tallies.push({ card: 'theWideCountry' as OrderId, count: 12 });
-    const before = towns.map((city) => city.population);
-    withReward('theWideCountry', [{ citizens: 2, citizensTo: { smallest: 3 } }], () => {
-      runCommissions(state);
-    });
-    expect(towns.map((city) => city.population)).toEqual([
-      before[0],
-      before[1]! + 2,
-      before[2]! + 2,
-      before[3]! + 2,
-      before[4],
-    ]);
-  });
-});
-
-describe('the Expansionist batch E4: The Encroaching Fields', () => {
-  /** A large town of seat 0 beside a smaller town of seat 1, borders touching. */
-  function neighbours(): { state: GameState; mine: City; theirs: City } {
-    const state = bareState(16, 10);
-    const mine = town(state, 0, 2, 5, 12);
-    const theirs = town(state, 1, 5, 5, 3);
-    // Their citizens work the far side, so the hex beside our border is free.
-    theirs.lockedTiles = [
-      { col: 6, row: 4 },
-      { col: 6, row: 5 },
-      { col: 6, row: 6 },
-    ];
-    refreshCityDerived(state, theirs);
-    slot(state, 0, 'theEncroachingFields');
-    return { state, mine, theirs };
-  }
-
-  it('takes one unworked hex of a smaller foreign town beside it, every ten turns', () => {
-    const { state, mine, theirs } = neighbours();
-    state.turn = 11;
-    runEncroachment(state);
-    const owned = (cityId: number): number => state.tileOwner.filter((id) => id === cityId).length;
-    const mineBefore = owned(mine.id);
-    expect(mineBefore).toBe(7);
-    state.turn = 10;
-    runEncroachment(state);
-    expect(owned(mine.id)).toBe(mineBefore + 1);
-    expect(owned(theirs.id)).toBe(6);
-    expect(tileOwnerCityId(state, 4, 5)).toBe(mine.id);
-    // Never the centre, and never a hex their town works.
-    expect(tileOwnerCityId(state, theirs.col, theirs.row)).toBe(theirs.id);
-    for (const cell of theirs.workedTiles) expect(tileOwnerCityId(state, cell.col, cell.row)).toBe(theirs.id);
-  });
-
-  it('drops the losing town’s pin on the hex it takes (tidy batch Z1)', () => {
-    // The take goes through `seizeTile` since tidy batch Z1. Before, the phase
-    // wrote the owner array itself and the losing town kept its pin on the
-    // hex, a citizen it could never seat.
-    const { state, mine, theirs } = neighbours();
-    // A fourth pin, on the hex beside our border. Their three citizens work
-    // the first three pins, so this one is not worked and may be taken.
-    theirs.lockedTiles = [...theirs.lockedTiles, { col: 4, row: 5 }];
-    refreshCityDerived(state, theirs);
-    expect(theirs.workedTiles).not.toContainEqual({ col: 4, row: 5 });
-    state.turn = 10;
-    runEncroachment(state);
-    expect(tileOwnerCityId(state, 4, 5)).toBe(mine.id);
-    expect(theirs.lockedTiles).toEqual([
-      { col: 6, row: 4 },
-      { col: 6, row: 5 },
-      { col: 6, row: 6 },
-    ]);
-  });
-
-  it('takes nothing from a town at least as large', () => {
-    const { state, mine, theirs } = neighbours();
-    theirs.population = 12;
-    refreshCityDerived(state, theirs);
-    state.turn = 10;
-    runEncroachment(state);
-    expect(state.tileOwner.filter((id) => id === mine.id).length).toBe(7);
-  });
-});
-
-describe('the Expansionist batch E4: Migration and The Great Migration', () => {
-  it('sends a citizen from the largest town to the smallest joined one while the empire is unhappy', () => {
-    const state = bareState(16, 10);
-    const capital = town(state, 0, 2, 5, 8);
-    const small = town(state, 0, 6, 5, 2);
-    for (let col = 3; col <= 5; col++) layRoad(at(state, col, 5), 0);
-    slot(state, 0, 'migration');
-    while (happinessOf(state, 0) > 0 && capital.population < 60) {
-      capital.population += 4;
-      bumpRevision(state);
-    }
-    expect(happinessOf(state, 0)).toBeLessThanOrEqual(0);
-    const before = [capital.population, small.population];
-    state.turn = 10;
-    runMigrations(state);
-    expect([capital.population, small.population]).toEqual([before[0]! - 1, before[1]! + 1]);
-  });
-
-  it('moves nobody while the empire has happiness to spare', () => {
-    const state = bareState(16, 10);
-    const capital = town(state, 0, 2, 5, 2);
-    const small = town(state, 0, 6, 5, 1);
-    for (let col = 3; col <= 5; col++) layRoad(at(state, col, 5), 0);
-    slot(state, 0, 'migration');
-    expect(happinessOf(state, 0)).toBeGreaterThan(0);
-    state.turn = 10;
-    runMigrations(state);
-    expect([capital.population, small.population]).toEqual([2, 1]);
-  });
-
-  it('draws a citizen from an unhappier empire’s town near the borders to the nearest town', () => {
-    const state = bareState(16, 10);
-    const mine = town(state, 0, 2, 5, 2);
-    const theirs = town(state, 1, 6, 5, 4);
-    const far = town(state, 1, 13, 5, 4);
-    slot(state, 0, 'theGreatMigration');
-    while (happinessOf(state, 1) >= happinessOf(state, 0) && theirs.population < 60) {
-      theirs.population += 4;
-      far.population += 4;
-      bumpRevision(state);
-    }
-    expect(happinessOf(state, 0)).toBeGreaterThan(0);
-    expect(happinessOf(state, 1)).toBeLessThan(happinessOf(state, 0));
-    const before = [mine.population, theirs.population, far.population];
-    state.turn = 10;
-    runMigrations(state);
-    // The town near the borders gives one; the far town is out of reach.
-    expect([mine.population, theirs.population, far.population]).toEqual([
-      before[0]! + 1,
-      before[1]! - 1,
-      before[2],
-    ]);
-  });
-});
-
 describe('the Expansionist batch E4: the words', () => {
   it('says what each of the ten cards does', () => {
     expect(said('theKeeps').join(' ')).toContain('Build Keep.');
@@ -579,13 +377,9 @@ describe('the Expansionist batch E4: the words', () => {
     expect(said('theKeeps').join(' ')).not.toContain('strength');
     expect(said('thePolders').join(' ')).toContain('It yields as a farm on grassland');
     expect(said('outposts').join(' ')).toContain('up to 3 hexes beyond your borders');
-    expect(said('theGardenFrontier').join(' ')).toContain('up to 2 hexes beyond your borders');
     expect(said('theFishTraps').join(' ')).toContain('Fish Traps');
     expect(said('theStakedClaims').join(' ')).toContain('every unowned hex within 2 hexes');
-    expect(said('theWideCountry').join(' ')).toContain('claim 12 hexes by outposts, cleared camps or buying');
-    expect(said('theWideCountry').join(' ')).toContain('Reward: +25% border expansion');
-    expect(said('theEncroachingFields').join(' ')).toContain('every 10 turns, each of your cities of at least 12 citizens');
-    expect(said('migration').join(' ')).toContain('your largest city sends one citizen');
-    expect(said('theGreatMigration').join(' ')).toContain('within 3 hexes of your borders');
+    expect(said('commerceOpenMarket').join(' ')).toContain('claim 12 hexes by outposts, cleared camps or buying');
+    expect(said('commerceOpenMarket').join(' ')).toContain('Reward: +25% border expansion');
   });
 });

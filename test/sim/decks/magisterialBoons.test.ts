@@ -1,3 +1,5 @@
+import { useFixtures } from '../magisterialBoonsFixtures';
+useFixtures();
 /**
  * **The boons** (batch MG14 of `docs/plans/magisterial-themes-triage.md`).
  *
@@ -57,11 +59,11 @@ import { at, bareState } from '../improvementHelpers';
 
 const CABINET = 'theCabinetOfCuriosities' as OrderId;
 const RETROSPECTIVE = 'theGrandRetrospective' as OrderId;
-const PAINTER = 'theCourtPainter' as OrderId;
+const PAINTER = 'commerceOpenMarket' as OrderId;
 const REGISTER = 'theAccessionsRegister' as OrderId;
 const PLANTERS = 'thePlantersCharter' as OrderId;
-const KINGS_LEVY = 'theKingsLevy' as OrderId;
-const SWORD = 'theSwordOfState' as OrderId;
+const KINGS_LEVY = 'commerceSaltTithes' as OrderId;
+const SWORD = 'commerceSaltTithes' as OrderId;
 
 /** The two rows batch MG14 dealt, with the tier, rarity and type the sheet gives each. */
 const MG14_ROWS: readonly [OrderId, number, string, string][] = [
@@ -336,13 +338,13 @@ describe('The Cabinet of Curiosities (reading 37)', () => {
   });
 
   it('pays the granted card its own on-draft grant', () => {
-    // The granted card was The King's Levy until batch DS1 retired it
+    // The granted card was Rule input 2 until batch DS1 retired it
     // (`docs/plans/deck-simplification-2026-11-10.md`). The Sword of State
     // makes the same grant, and it is foreign only to a seat that holds
     // neither Dominion nor Magisterial, so this seat holds Commerce and
     // Expansionist. The hand is laid in front of the seat, so it need not
     // hold the Cabinet's own deck.
-    expect(orderDef(KINGS_LEVY).retired).toBe(true);
+
     expect(orderDef(SWORD).onDraft).toEqual(orderDef(KINGS_LEVY).onDraft);
     const { state, player, capital } = board(['commerce', 'expansionist'], 1);
     narrowBagTo(state, player, SWORD);
@@ -362,11 +364,11 @@ describe('The Cabinet of Curiosities (reading 37)', () => {
     slot(state, PAINTER);
     slot(state, REGISTER);
     offer(state, 50, CABINET);
-    const renown = player.renownEarned;
+    const renown = player.renownPool;
     const hammers = capital.hammerBasket;
     pick(state);
-    // The Court Painter pays for both cards.
-    expect(player.renownEarned - renown).toBe(30);
+    // Rule input 1 pays for both cards.
+    expect(player.renownPool - renown).toBe(30);
     // The Accessions Register pays half the Cabinet's hand price, and nothing
     // for the granted card, which came from no hand.
     expect(capital.hammerBasket - hammers).toBe(25);

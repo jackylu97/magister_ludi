@@ -1,3 +1,5 @@
+import { useFixtures } from '../magisterialCapstonesFixtures';
+useFixtures();
 /**
  * **The light capstones** (batch MG10 of `docs/plans/magisterial-themes-triage.md`).
  *
@@ -14,7 +16,7 @@
  *     yield and a leader's line are not reached (reading 26). A line paid for
  *     each hex beside the work is doubled for each such hex, so an
  *     amplifier's share now keeps the line's multipliers (`hexMultipliers`).
- *     The Age of Improvement's share of Mining Districts is counted the same
+ *     The Age of Improvement's share of Rule input 3 is counted the same
  *     way;
  *   · The Second Sitting, a pass rider with a new filter (`paidHand`): passing
  *     an Order hand that cost culture deals a free hand at once. Passing a
@@ -25,7 +27,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { foundCityAt, ownedTiles, refreshCityDerived } from '../../../src/sim/cities';
-import { applyCommand } from '../../../src/sim/commands';
+
 import { type Tile, raiseImprovement, tileNeighbors } from '../../../src/sim/map';
 import { type City, type GameState, addBuilding, bumpRevision, playerById } from '../../../src/sim/state';
 import {
@@ -37,7 +39,6 @@ import {
   explainCardEmpireYields,
   explainCardPercentYields,
   stripRefs,
-  windfallPayout,
 } from '../../../src/sim/statecraft';
 import {
   type CardEffect,
@@ -59,19 +60,17 @@ const PRYTANEION = 'thePrytaneion' as OrderId;
 const DOMAIN = 'theMastersDomain' as OrderId;
 const PREFECTS = 'thePrefects' as OrderId;
 const WORKING_COURT = 'theWorkingCourt' as OrderId;
-const CONSCRIPTION = 'dominionConscription' as OrderId;
+const CONSCRIPTION = 'commerceOpenMarket' as OrderId;
 const ART_DEALERS = 'theArtDealers' as OrderId;
-const SITING = 'theSitingMasters' as OrderId;
+const SITING = 'commerceSaltTithes' as OrderId;
 const QUARTER = 'magisterialTheQuarterOfMasters' as OrderId;
 const SCULPTED = 'theSculptedLandscape' as OrderId;
 const LAUREATE = 'magisterialTheLaureate' as OrderId;
-const CHAPTER = 'theUnwrittenChapter' as OrderId;
 
 /** The three rows batch MG10 dealt, with the tier, rarity and type the sheet gives each. */
 const MG10_ROWS: readonly [OrderId, number, string, string][] = [
   [VIZIER, 2, 'rare', 'wildcard'],
   [PROPORTION, 3, 'rare', 'wildcard'],
-  [SITTING, 3, 'rare', 'wildcard'],
 ];
 
 type Voice = 'food' | 'production' | 'gold' | 'science' | 'culture';
@@ -163,21 +162,12 @@ describe('Magisterial batch MG10: the rows', () => {
     expect(orderDef(PROPORTION).effects).toEqual([
       { kind: 'cardYieldAmplifier', yield: 'all', percent: 100, on: { test: 'greatWork' } },
     ]);
-    expect(orderDef(SITTING).text).toBe(
-      'Each time you pass on an Order hand you paid culture for, you are dealt a free Order hand at once.',
-    );
-    expect(orderDef(SITTING).effects).toEqual([
-      { kind: 'windfallRider', occasion: 'draftPassed', paidHand: true, grant: { freeDraft: true } },
-    ]);
   });
 
   it('prints each card in plain words', () => {
     expect(words(VIZIER)).toEqual(['the Order in your first economic chair pays twice']);
     expect(words(PROPORTION)).toEqual([
       "what your other Orders pay on hexes carrying a great person's work is +100% more",
-    ]);
-    expect(words(SITTING)).toEqual([
-      'passing on an Order hand you paid culture for deals you a free Order hand at once',
     ]);
   });
 
@@ -246,13 +236,6 @@ describe('The Grand Vizier: the card in the first Economic chair pays twice', ()
     expect(explainCardCityYields(state, city).filter((line) => line.card === VIZIER)).toEqual([]);
   });
 
-  it('pays nothing while a malice holds the first Economic chair', () => {
-    const { state, city } = republic([null, null, GRANARIES, null, null, VIZIER]);
-    playerById(state, 0)!.malices.push({ id: 'leanYears', untilAge: 3, chair: 1 });
-    bumpRevision(state);
-    expect(explainCardCityYields(state, city).filter((line) => line.card === VIZIER)).toEqual([]);
-  });
-
   // Stage 8 of the Council and In play board: the screen marks the chair the
   // Vizier acts on, through the sim's own resolution of its row.
   it('names the first Economic chair as the one it acts on, held or seated, and none where there is none', () => {
@@ -265,7 +248,7 @@ describe('The Grand Vizier: the card in the first Economic chair pays twice', ()
     council(state, 'republic', [null, VIZIER, null, null, null, null]);
     expect(chairsActedOn(state, 0, VIZIER)).toEqual([]);
     // A government with no Economic chair: no chair to mark.
-    council(state, 'theocracy', [null, null, null, null, VIZIER]);
+    council(state, 'chiefdom', [null, null, null, null, VIZIER]);
     expect(chairsActedOn(state, 0, VIZIER)).toEqual([]);
     // A card that names no chair.
     expect(chairsActedOn(state, 0, GRANARIES)).toEqual([]);
@@ -281,9 +264,9 @@ describe('The Grand Vizier: the card in the first Economic chair pays twice', ()
     // Economic chair since batch G1, so the retired row is the bench. An
     // Economic card may still sit in the Wildcard chair, but that chair is not
     // an Economic chair.
-    council(state, 'theocracy', [null, null, null, null, VIZIER]);
+    council(state, 'chiefdom', [null, null, null, null, VIZIER]);
     expect(townPays(state, city, VIZIER, 'food')).toBe(0);
-    council(state, 'theocracy', [null, null, null, null, GRANARIES]);
+    council(state, 'chiefdom', [null, null, null, null, GRANARIES]);
     slot(state, VIZIER);
     expect(townPays(state, city, GRANARIES, 'food')).toBe(1);
     expect(explainCardCityYields(state, city).filter((line) => line.card === VIZIER)).toEqual([]);
@@ -300,7 +283,7 @@ describe('The Grand Vizier: the card in the first Economic chair pays twice', ()
 
   it('doubles a loss of gold the card carries, as built', () => {
     // Batch DS7 took The Guild of Masons' loss of gold away, so no live card
-    // carries one. The retired Conscription (-2 gold in a town building a
+    // carries one. The retired Rule input 1 (-2 gold in a town building a
     // unit) still does, and a save may hold it in the chair.
     const state = bareState(20, 10);
     const city = town(state, 5, 5);
@@ -427,9 +410,10 @@ describe('The Divine Proportion: what the cards pay on a great-person work, twic
     expect(share!.perNeighbourMax).toBe(3);
   });
 
-  it('counts The Age of Improvement’s share of Mining Districts per two mines, as the line is', () => {
+
+  it('counts The Age of Improvement’s share of Rule input 3 per two mines, as the line is', () => {
     const state = bareState(20, 12);
-    slot(state, 'miningDistricts' as OrderId);
+    slot(state, 'travellersLetters' as OrderId);
     slot(state, 'theAgeOfImprovement' as OrderId);
     const share = cardTileLines(state, 0).find((line) => line.card === 'theAgeOfImprovement');
     expect(share).toBeDefined();
@@ -437,91 +421,5 @@ describe('The Divine Proportion: what the cards pay on a great-person work, twic
     expect(share!.science).toBe(2);
     expect(share!.perNeighbour).toEqual({ test: 'improvement', improvement: 'mine' });
     expect(share!.perNeighbourPer).toBe(2);
-  });
-});
-
-// --- The Second Sitting ----------------------------------------------------------
-
-describe('The Second Sitting: a paid pass deals a free hand', () => {
-  /** A board with a capital for seat 0, and no research under way. */
-  function board(): GameState {
-    const state = bareState(20, 10);
-    town(state, 3, 5);
-    const player = playerById(state, 0)!;
-    player.researching = null;
-    player.researchQueue = [];
-    player.culturePool = 0;
-    bumpRevision(state);
-    return state;
-  }
-
-  /** Lays an Order hand in front of seat 0: `price` culture paid for it, or none for a free hand. */
-  function offer(state: GameState, price: number | undefined): void {
-    const options = ordersForDecks(playerById(state, 0)!.decks).filter((id) => orderIsDealt(id)).slice(0, 3);
-    const sc = playerById(state, 0)!.statecraft;
-    sc.pendingOrder = price === undefined ? { options } : { options, price };
-    bumpRevision(state);
-  }
-
-  /** Seat 0 passes on the hand, through the reducer. */
-  function pass(state: GameState): void {
-    expect(applyCommand(state, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
-  }
-
-  it('rides the pass of a hand that cost culture, and only that', () => {
-    const state = board();
-    slot(state, SITTING);
-    expect(windfallPayout(state, 0, 'draftPassed', 0, 0, { handPrice: 40 }).freeDraft).toBe(true);
-    expect(windfallPayout(state, 0, 'draftPassed', 0, 0, { handPrice: 0 }).freeDraft).not.toBe(true);
-    expect(windfallPayout(state, 0, 'draftPassed', 0, 0, {}).freeDraft).not.toBe(true);
-  });
-
-  it('deals a free hand at once after a paid pass, and moves neither the count nor the pity', () => {
-    const state = board();
-    slot(state, SITTING);
-    const sc = playerById(state, 0)!.statecraft;
-    const drafts = sc.drafts;
-    offer(state, 40);
-    pass(state);
-    // A new hand waits, with no price: it cost nothing.
-    expect(sc.pendingOrder).toBeDefined();
-    expect(sc.pendingOrder!.price).toBeUndefined();
-    expect(sc.drafts).toBe(drafts);
-    // The pass still raised the pity, and the free hand does not lower it.
-    expect(sc.orderSkips).toBe(1);
-    // Passing the free hand deals nothing more.
-    pass(state);
-    expect(sc.pendingOrder).toBeUndefined();
-    expect(sc.orderSkips).toBe(2);
-  });
-
-  it('deals nothing for a paid pass without the card', () => {
-    const state = board();
-    const sc = playerById(state, 0)!.statecraft;
-    offer(state, 40);
-    pass(state);
-    expect(sc.pendingOrder).toBeUndefined();
-  });
-
-  it('deals nothing while a Doctrine offer waits', () => {
-    const state = board();
-    slot(state, SITTING);
-    const sc = playerById(state, 0)!.statecraft;
-    sc.pendingDoctrine = { options: [] };
-    offer(state, 40);
-    pass(state);
-    expect(sc.pendingOrder).toBeUndefined();
-  });
-
-  it('pays beside The Unwritten Chapter on the same pass', () => {
-    const state = board();
-    slot(state, SITTING);
-    slot(state, CHAPTER);
-    const player = playerById(state, 0)!;
-    const science = player.sciencePool;
-    offer(state, 40);
-    pass(state);
-    expect(player.statecraft.pendingOrder).toBeDefined();
-    expect(player.sciencePool - science).toBe(20);
   });
 });

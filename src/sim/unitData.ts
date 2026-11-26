@@ -41,105 +41,7 @@ import type { ResourceId } from './resourceData';
 // own vocabulary and read by the cards' own evaluator.
 import type { CardEffect } from './statecraftData';
 
-export type UnitTypeId =
-  | 'hypaspist'
-  | 'janissary'
-  | 'qinCrossbowman'
-  | 'ballistaElephant'
-  | 'sparabara'
-  | 'condottiere'
-  | 'hwacha'
-  | 'warrior'
-  | 'scout'
-  | 'settler'
-  | 'worker'
-  | 'trader'
-  | 'archer'
-  // The bow line's second rung (the tree re-cut of 2026-09-02, Entry LVIII):
-  // Siegecraft's Bowman stands between the Archer and the Composite Bowman.
-  | 'bowman'
-  | 'spearman'
-  | 'horseman'
-  | 'chariot'
-  | 'chariotArcher'
-  | 'conscript'
-  | 'swordsman'
-  | 'catapult'
-  | 'compositeBowman'
-  | 'pikeman'
-  | 'crossbowman'
-  | 'knight'
-  | 'longswordsman'
-  | 'trebuchet'
-  // The Æra II–IV roster (the tree pass of 2026-08-30): the spear line's two
-  // successors, the melee premier that paves the ground it rests on, the two
-  // mounted premiers, and the beast that comes with the ivory.
-  | 'phalanx'
-  | 'spearWall'
-  | 'legionary'
-  | 'horseArcher'
-  | 'cataphract'
-  | 'warElephant'
-  | 'trireme'
-  | 'bireme'
-  | 'galley'
-  | 'caravel'
-  | 'corvette'
-  | 'warGalley'
-  | 'towerShip'
-  | 'carrack'
-  | 'shipOfTheLine'
-  | 'fireShip'
-  | 'gunGalley'
-  | 'frigate'
-  // Alchemy's closer (Entry LVIII): the first soldier who carries fire, and the
-  // only row on the roster that asks for niter.
-  | 'fireLance'
-  | 'augur'
-  | 'prophet'
-  // Theology's preacher (the fewer-things pass, 2026-09-06): the small
-  // travelling agent the prophet's price put out of reach — half a
-  // proclamation, a laying-on of hands, and the relic it leaves behind.
-  | 'apostle'
-  // The Holy Office's agent (Entry LVIII): the faith rework's third religious
-  // piece, bought out of the faith bank and spent on one Purge.
-  | 'inquisitor'
-  // Holy Order's fighting order (batch B2): the one row on the roster no
-  // technology opens and no queue takes — a belief hands it over
-  // (`unlockedByCard`) and the faith bank buys it, priced and armed off
-  // whatever horse the empire can raise (`mirrors`).
-  | 'knightsTemplar'
-  // The Numidian Cavalry charter's rider (Commerce, the deck implementation
-  // batch): no technology opens it and a charter in the collection does
-  // (`CharterSpec.unlocks.unit`), from its column on.
-  | 'numidianCavalry'
-  // The Chartered Company's soldiers (shared Commerce and Dominion card, batch
-  // S): opened by a charter in the collection from its column on, bought only
-  // with gold and only in a city with a Barracks (`UnitPurchaseSpec.building`).
-  | 'companyGuard'
-  // The leaders' ten uniques (batch L2a, `docs/leaders.md`): rows no node names
-  // and no queue takes until the figure that owns them has taken the card that
-  // hands them over (`unlockedByLeader`). Each carries a `column` of its own,
-  // because the tree prices every other row by the technology that opens it and
-  // these have none.
-  | 'slinger'
-  | 'fubing'
-  | 'tangCavalry'
-  | 'whistlingArrow'
-  | 'xiongnuHorseArcher'
-  | 'chanyuGuard'
-  | 'khopesh'
-  | 'camelArcher'
-  | 'ponticPeltast'
-  | 'scythedChariot'
-  | 'gendarme'
-  | 'mandekalu'
-  | 'treasureShip'
-  | 'eagleWarrior'
-  | 'alexandrianGalley'
-  | 'canoness'
-  | 'rihlaCaravan'
-  | 'greatPerson';
+export type UnitTypeId = keyof typeof unitsJson.units;
 
 /**
  * Stacking is per category (see `rules.stacking.perCategoryPerTile`), which is
@@ -493,19 +395,6 @@ export interface UnitDef {
    */
   charges?: number;
   /**
-   * True when this unit's charges are **rites** rather than spadework — it may
-   * consecrate a god and it may perform an augur's rite — or the field is
-   * **absent** for everything that digs.
-   *
-   * Presence is the marker, exactly as with `foundsCity`, `charges` and
-   * `escalation`: nothing in `src/sim/` asks whether a type is `"augur"`, so
-   * the prophet that arrives with the High Temple is one data row and every rule
-   * about rites follows it. It shares `chargesLeft` with the worker rather than
-   * opening a second counter, which is the whole reason the charge model was
-   * built generic — three instant acts in a box, and *which* acts is this flag.
-   */
-  consecrates?: boolean;
-  /**
    * True when this unit's charges are a **great person's** — the act it is spent
    * on and the work it plants — or the field is **absent** for everything that
    * digs or prays.
@@ -575,17 +464,8 @@ export interface UnitDef {
    * prophet gate ask "and is it the small one".
    */
   proclaims?: boolean;
-  /**
-   * **Withdrawn from the roster**: never bought, never built, still readable.
-   *
-   * `OrderDef.retired` and `RiteDef.retired`'s discipline one table over. The
-   * augur went when the rites became city verbs and the faith ladder took over
-   * its consecration (`docs/history/fewer-things.md` §3, ruled 2026-09-06) — but a piece
-   * that once stood is a piece a save may hold, and a row deleted outright is a
-   * log that cannot be replayed. So the row stays, every rule that reads it
-   * keeps working for a piece already on the board, and the two doors close:
-   * `purchaseError` refuses it and `isUnlocked` never offers it.
-   */
+  /** Hide this row from new offers and build lists. Version 270 removes
+   * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
   /**
    * True when this unit may be **sent** — it carries a trade route between two

@@ -289,11 +289,4 @@ describe('the side of a fight', () => {
     // A condition that already says the side is left alone.
     expect(combatSideWords('attack', { test: 'targetWounded' })).toBe('when attacking a wounded unit');
   });
-
-  it('prints The Siege Train’s and The Serried Ranks’ lines with their side', () => {
-    expect(said('dominionTheSiegeTrain' as OrderId)).toContain('+5 combat strength for siege units when defending');
-    expect(said('theSerriedRanks' as OrderId)).toContain(
-      '+10 combat strength for melee units when defending while standing beside melee units',
-    );
-  });
 });

@@ -82,7 +82,7 @@ function fixture() {
   cleanups.push(() => { uninstallPaintedSurface(state.map); terrain.dispose(); material.dispose(); });
 
   const paintedCities = new PaintedCityLayer(assets<PaintedCityAssets>(
-    ['city-house', 'city-loggia', 'civic-sanctum', 'city-spire', 'city-dome', 'house', 'temple', 'bell-tower']), () => undefined);
+    ['city-house', 'city-loggia', 'civic-sanctum', 'city-spire', 'city-dome', 'house', 'temple']), () => undefined);
   const paintedWorks = new PaintedWorksLayer(assets<PaintedWorksAssets>(PAINTED_WORK_ASSET_NAMES), () => undefined);
   const paintedSites = new PaintedSiteLayer(assets<PaintedWorksAssets>([...PAINTED_SITE_ASSET_NAMES, ...PAINTED_WORK_ASSET_NAMES]), () => undefined);
   cleanups.push(() => { paintedCities.dispose(); paintedWorks.dispose(); paintedSites.dispose(); });

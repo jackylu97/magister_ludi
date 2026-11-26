@@ -38,7 +38,7 @@ describe('the reroll starts again under a new government', () => {
     const rung = GOVERNMENT_TIERS[0]!;
     for (let tier = 1; tier <= rung; tier++) {
       player.statecraft.drafts = tier - 1;
-      player.statecraft.pendingOrder = { options: ['firstRites'] };
+      player.statecraft.pendingOrder = { options: ['theFieldMass'] };
       dispatch(g, { type: 'chooseOrder', playerId: 0, optionIndex: 0 } as Command);
     }
     player.statecraft.drafts = rung;
@@ -52,10 +52,10 @@ describe('the reroll starts again under a new government', () => {
     sc.rerollsTaken = 3;
     // A pick and a pass leave the bill standing — the ladder is not a discount
     // for drafting.
-    sc.pendingOrder = { options: ['firstRites', 'saltTithes'] };
+    sc.pendingOrder = { options: ['theFieldMass', 'theCountryFair'] };
     dispatch(g, { type: 'chooseOrder', playerId: 0, optionIndex: 0 } as Command);
     expect(sc.rerollsTaken).toBe(3);
-    sc.pendingOrder = { options: ['saltTithes'] };
+    sc.pendingOrder = { options: ['theCountryFair'] };
     dispatch(g, { type: 'skipOrderOffer', playerId: 0 } as Command);
     expect(sc.rerollsTaken).toBe(3);
 

@@ -3,10 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { packUnitAsset } from '../../src/terrainStudy/unitAssets.js';
 // @ts-expect-error The approved shared study sculpts remain JavaScript.
 import { createPrimitiveUnitScene } from '../../src/terrainStudy/primitiveUnitModels.js';
-import { Box3, Color, Mesh, MeshBasicMaterial, Raycaster, Vector3, type BufferGeometry, type Group, type MeshStandardMaterial } from 'three';
+import {
+  Box3,
+  Color,
+  Mesh,
+  MeshBasicMaterial,
+  Vector3,
+  type BufferGeometry,
+  type Group,
+  type MeshStandardMaterial,
+} from 'three';
 
 const originalTypes = ['warrior', 'spearman', 'horseman', 'archer', 'horseArcher', 'worker', 'prophet', 'scout', 'settler', 'trader', 'greatPerson', 'warElephant'];
-const variants = ['swordsman', 'legionary', 'longswordsman', 'fireLance', 'khopesh', 'eagleWarrior'];
+const variants = ['swordsman', 'legionary', 'longswordsman', 'fireLance', 'eagleWarrior'];
 type Packed = { fixed: BufferGeometry; owner: BufferGeometry; contacts: [number, number, number][]; radius: number; height: number };
 const pack = (type: string, family = 'scholar'): Packed => packUnitAsset(createPrimitiveUnitScene(type, { family })) as Packed;
 const dispose = (model: Packed): void => { model.fixed.dispose(); model.owner.dispose(); };
@@ -100,7 +109,7 @@ describe('painted infantry variants around the accepted warrior', () => {
       const warrior = createPrimitiveUnitScene('warrior', { tier }) as Group;
       try {
         for (const name of rich) expect(warrior.getObjectByName(name) !== undefined, `${tier}: ${name}`).toBe(common.includes(name));
-        for (const type of [...variants, 'phalanx', 'spearWall', 'pikeman', 'fubing', 'ponticPeltast', 'bowman', 'compositeBowman', 'crossbowman', 'slinger']) {
+        for (const type of [...variants, 'phalanx', 'spearWall', 'pikeman', 'bowman', 'compositeBowman', 'crossbowman', 'slinger']) {
           const scene = createPrimitiveUnitScene(type, { tier }) as Group;
           try {
             expect(scene.scale.toArray()).toEqual(warrior.scale.toArray());
@@ -126,7 +135,7 @@ describe('painted infantry variants around the accepted warrior', () => {
     }
   });
 
-  it('packs six distinct compact indexed variants with identical warrior ground contacts and finite pigments', () => {
+  it('packs five distinct compact indexed variants with identical warrior ground contacts and finite pigments', () => {
     const warrior = pack('warrior'), unique = new Set<string>();
     try {
       for (const type of variants) {
@@ -155,7 +164,7 @@ describe('painted infantry variants around the accepted warrior', () => {
             Math.abs(pigment.getX(i) - color.r) + Math.abs(pigment.getY(i) - color.g) + Math.abs(pigment.getZ(i) - color.b) < 1e-6)).toBe(true);
         } finally { dispose(model); dispose(repeated); }
       }
-      expect(unique.size).toBe(6);
+      expect(unique.size).toBe(5);
     } finally { dispose(warrior); }
   });
 
@@ -173,10 +182,6 @@ describe('painted infantry variants around the accepted warrior', () => {
       expect(scenePart(scenes.longswordsman!, 'Longswordsman dark visor slit -1').material.name).toBe('Incised detail');
       expect(size('fireLance', 'Fire lance ivory tube').y).toBeGreaterThan(.24);
       expect(scenePart(scenes.fireLance!, 'Fire lance dark open bore').material.name).toBe('Incised detail');
-      const curved = scenePart(scenes.khopesh!, 'Khopesh curved ivory blade').geometry;
-      const probe = new Mesh(curved, material), ray = new Raycaster(new Vector3(.14, .36, 1), new Vector3(0, 0, -1));
-      expect(ray.intersectObject(probe).length).toBeGreaterThan(0);
-      ray.ray.origin.set(.07, .39, 1); expect(ray.intersectObject(probe)).toHaveLength(0);
       const eagle = scenes.eagleWarrior!;
       // The beak is on the head, and the head and body are a little slimmer than they were.
       expect(size('eagleWarrior', 'Eagle warrior carved ivory beak').z).toBeGreaterThan(.12);

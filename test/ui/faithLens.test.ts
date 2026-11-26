@@ -45,11 +45,6 @@ describe('lensForSelection', () => {
     expect(lensForSelection(unitDef('prophet'), 'none')).toBe('faith');
   });
 
-  it('raises it for an augur too — the Preaching is a pulse laid on the board', () => {
-    expect(unitDef('augur').consecrates).toBe(true);
-    expect(lensForSelection(unitDef('augur'), 'none')).toBe('faith');
-  });
-
   /**
    * A warrior raises **no faith lens**. It raises the explorer lens, which is
    * the rule that predates this ruling and is untouched by it — "→ none" in the

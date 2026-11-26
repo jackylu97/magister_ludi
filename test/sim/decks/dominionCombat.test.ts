@@ -1,3 +1,5 @@
+import { useFixtures } from '../dominionCombatFixtures';
+useFixtures();
 /**
  * **Dominion batch D2, "ranks read, and combat rules"**
  * (`docs/plans/dominion-build-triage.md`). `dominion.test.ts` checks the nine
@@ -11,7 +13,7 @@
  *     not moved was cut in batch DS2, with the condition it read;
  *   · The Marching Camps: an attack keeps the attacker's fortification;
  *   · The Swift Riders: a mounted attacker pays one point and keeps the rest;
- *   · The Varangian Guard: an Elite attacks exactly twice a turn, beside Blitz's
+ *   · The Varangian Guard: an Elite attacks exactly twice a turn, beside Rule input 1's
  *     refill and as a hit-and-run hull too, and twice again the next turn;
  *   · The Great Bombards: a siege unit's blow on the walls takes the town to its
  *     floor, in the forecast and in the fight.
@@ -25,7 +27,7 @@ import { describe, expect, it } from 'vitest';
 import { applyCombat, cityMaxHp, previewCombat } from '../../../src/sim/combat';
 import { foundCityAt } from '../../../src/sim/cities';
 import { type Tile, createMap, getTileAt } from '../../../src/sim/map';
-import { moveProfile } from '../../../src/sim/pathfind';
+
 import { rankThreshold } from '../../../src/sim/ranks';
 import { makeRng } from '../../../src/sim/rng';
 import { RULES } from '../../../src/sim/rulesData';
@@ -38,11 +40,11 @@ import {
   playerById,
   realPlayers,
 } from '../../../src/sim/state';
-import { describeCard, explainCardPercentYields, stripRefs } from '../../../src/sim/statecraft';
-import { cardUpkeepRebateLines } from '../../../src/sim/statecraft/evaluator';
+import { describeCard, stripRefs } from '../../../src/sim/statecraft';
+
 import { type DoctrineId, type OrderId } from '../../../src/sim/statecraftData';
 import { fullMovement } from '../../../src/sim/units';
-import { unitUpkeepOf } from '../../../src/sim/upkeep';
+
 import { resetVisibility } from '../../../src/sim/visibility';
 import { openWar } from '../../../src/sim/wars';
 import { newGame } from '../newGameHelpers';
@@ -123,83 +125,6 @@ describe('Dominion D2 — a card reads a rank', () => {
       .reduce((sum, line) => sum + line.amount, 0);
     expect(defending).toBe(5);
   });
-
-  it('The Keshik give mounted Veterans and Elites one more point of movement', () => {
-    const state = flat(false);
-    slot(state, 0, 'theKeshik');
-    const green = createUnit(state, 0, 'horseman', 4, 4);
-    const veteran = createUnit(state, 0, 'horseman', 6, 4);
-    veteran.experience = VETERAN;
-    const footman = createUnit(state, 0, 'warrior', 8, 4);
-    footman.experience = ELITE;
-    expect(fullMovement(veteran, state)).toBe(fullMovement(green, state) + 1);
-    expect(fullMovement(footman, state)).toBe(fullMovement(createUnit(state, 0, 'warrior', 9, 4), state));
-  });
-
-  it('The Soldiers’ Purse takes a coin off for each rank, never more than the unit costs', () => {
-    const state = flat(false);
-    slot(state, 0, 'theSoldiersPurse');
-    const rebate = (): number =>
-      cardUpkeepRebateLines(state, 0, unitUpkeepOf).reduce((sum, line) => sum + line.gold, 0);
-    // A third-age knight costs three; an Elite takes two off it.
-    const knight = createUnit(state, 0, 'knight', 4, 4);
-    expect(unitUpkeepOf(knight)).toBeGreaterThanOrEqual(2);
-    expect(rebate()).toBe(0);
-    knight.experience = VETERAN;
-    expect(rebate()).toBe(1);
-    knight.experience = ELITE;
-    expect(rebate()).toBe(2);
-    // A first-age warrior costs one, so an Elite warrior's two is one.
-    const warrior = createUnit(state, 0, 'warrior', 6, 4);
-    warrior.experience = ELITE;
-    expect(unitUpkeepOf(warrior)).toBe(1);
-    expect(rebate()).toBe(2 + 1);
-  });
-
-  it('The Fabricae speed a town whose garrison holds a rank', () => {
-    const state = flat(false);
-    const city = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theFabricae');
-    const production = (): number =>
-      explainCardPercentYields(state, city)
-        .filter((line) => line.yield === 'production')
-        .reduce((sum, line) => sum + line.percent, 0);
-    const guard = createUnit(state, 0, 'warrior', city.col, city.row);
-    bumpRevision(state);
-    expect(production()).toBe(0);
-    guard.experience = VETERAN;
-    bumpRevision(state);
-    expect(production()).toBe(25);
-    guard.experience = ELITE;
-    bumpRevision(state);
-    expect(production()).toBe(25);
-  });
-});
-
-describe('Dominion D2 — Interior Lines', () => {
-  it('makes a road step 40% cheaper, and Machinery adds nothing to it', () => {
-    const state = flat(false);
-    foundCityAt(state, 0, at(state, 2, 2));
-    const unit = createUnit(state, 0, 'warrior', 4, 4);
-    // A third of a move by default (`roadStepCost`).
-    const base = moveProfile(state, unit).roadStep ?? Number.NaN;
-    expect(base).toBeCloseTo(1 / 3, 10);
-    slot(state, 0, 'interiorLines');
-    expect(moveProfile(state, unit).roadStep).toBeCloseTo(base * 0.6, 10);
-    // Machinery's own −40 was cut in batch TT1 (`docs/flags.md` (iiiiiii)), so
-    // the step stays at the card's fifth.
-    playerById(state, 0)!.techsResearched.push('machinery' as never);
-    bumpRevision(state);
-    expect(moveProfile(state, unit).roadStep).toBeCloseTo(base * 0.6, 10);
-  });
-
-  it('gives no strength line since batch DS2, which cut the "has not moved" clause', () => {
-    const state = flat();
-    slot(state, 0, 'interiorLines');
-    const unit = createUnit(state, 0, 'warrior', 4, 4);
-    createUnit(state, 1, 'warrior', 5, 4);
-    expect(attackLine(state, unit, 5, 4, 'Interior Lines')).toBe(0);
-  });
 });
 
 describe('Dominion D2 — the attack rules', () => {
@@ -217,17 +142,6 @@ describe('Dominion D2 — the attack rules', () => {
     bumpRevision(state);
     return { state, town, piece };
   }
-
-  it('The Marching Camps keep an attacker dug in', () => {
-    const without = siege('knight');
-    without.piece.fortified = true;
-    strike(without.state, without.piece, 8, 5);
-    expect(without.piece.fortified).toBeUndefined();
-    const camps = siege('knight', 'dominionMarchDiscipline');
-    camps.piece.fortified = true;
-    strike(camps.state, camps.piece, 8, 5);
-    expect(camps.piece.fortified).toBe(true);
-  });
 
   it('The Swift Riders let a mounted attacker keep all but one point', () => {
     const without = siege('knight');
@@ -310,13 +224,13 @@ describe('Dominion D2 — The Varangian Guard', () => {
     expect(veteran.firstAttackTurn).toBeUndefined();
   });
 
-  it('stops at two beside Blitz’s refill on a kill', () => {
+  it('stops at two beside Rule input 1’s refill on a kill', () => {
     const state = flat();
     const elite = createUnit(state, 0, 'knight', 4, 5);
     elite.experience = ELITE;
     slot(state, 0, 'theVarangianGuard');
-    // Blitz (a retired Doctrine) refills a killer's movement.
-    playerById(state, 0)!.statecraft.doctrines.push('blitz' as DoctrineId);
+    // Rule input 1 (a retired Doctrine) refills a killer's movement.
+    playerById(state, 0)!.statecraft.doctrines.push('theApoikia' as DoctrineId);
     bumpRevision(state);
     // Three weak riders in a row: each kill walks the knight into the next hex.
     for (const col of [5, 6, 7]) createUnit(state, 1, 'warrior', col, 5).hp = 1;
@@ -356,24 +270,11 @@ describe('Dominion D2 — The Varangian Guard', () => {
 describe('Dominion D2 — the words', () => {
   it('describes each card in a first-time player’s words', () => {
     const said = (id: string): string[] => describeCard(id as never).map((c) => stripRefs(c.text));
-    expect(said('theSoldiersPurse')).toEqual([
-      'military units cost 1 less gold in maintenance for each rank they hold',
-    ]);
-    expect(said('dominionMarchDiscipline')).toEqual([
-      'attacking does not break your units’ fortification',
-    ]);
     expect(said('theSwiftRiders')).toEqual([
       'mounted units may move after attacking',
       'mounted units pillage without spending movement',
     ]);
-    expect(said('theFabricae')).toEqual([
-      '+25% production in every city with a Veteran or better standing in it',
-    ]);
     expect(said('theTagmata')).toEqual(['+5 combat strength as a Veteran or better']);
-    expect(said('theKeshik')).toEqual(['mounted units that are a Veteran or better: +1 movement']);
-    // The road clause is said as the price of a step since D3 (the
-    // coordinator's fix to the `roadStepCost` words).
-    expect(said('interiorLines')).toEqual(['a step along a road costs 40% less movement']);
     expect(said('theVarangianGuard')).toEqual(['Elite units may attack twice a turn']);
     expect(said('theGreatBombards')).toEqual(['siege units break a town’s walls in one blow']);
   });

@@ -34,7 +34,7 @@ const params = new URLSearchParams(location.search);
 const AGE = Math.max(1, Math.round(Number(params.get('abacusAge') ?? '2')) || 2);
 
 function bead(family: EarnedBead['family'], turn: number): EarnedBead {
-  return { id: 'theRoadBuilder', kind: 'grant', family, turn };
+  return { id: 'theWagerOfThePurse', kind: 'grant', family, turn };
 }
 
 const ROWS: AbacusRow[] = [
@@ -139,11 +139,10 @@ export function mountStage(stage: 'bead' | 'screen' | 'close'): void {
   });
   modal.show([
     {
-      id: 'theRoadBuilder',
+      id: 'theWagerOfThePurse',
       name: 'The Wager of the Purse',
       kind: 'grant',
       family: 'culture',
-      boon: [],
       rod: ROWS[0]!.beads,
     },
   ]);

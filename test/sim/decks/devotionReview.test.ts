@@ -96,17 +96,6 @@ function words(id: string): string[] {
 }
 
 describe('the moves and the retirements', () => {
-  it('retires three Devotion cards, with no type, dealt to nobody', () => {
-    for (const id of ['theOldGodsRemain', 'theSacredPrecincts', 'theMonasticBuilders'] as OrderId[]) {
-      const def = orderDef(id);
-      expect(DECK_FILE_ORDERS.devotion, id).toContain(id);
-      expect(def.retired, id).toBe(true);
-      expect(def.type, id).toBeUndefined();
-      expect(orderIsDealt(id), id).toBe(false);
-      // The row keeps its effects, so a save that holds it still plays.
-      expect(def.effects.length, id).toBeGreaterThan(0);
-    }
-  });
 
   it('moves four cards from Tier 0 to Tier I, keeping their text, rarity and type', () => {
     const moved: [string, string, string][] = [
@@ -146,19 +135,6 @@ describe('the three new cards', () => {
     }
   });
 
-  it('The Tithe Barns gives a town with a Granary +1 faith and +1 production', () => {
-    const state = bareState(20, 10);
-    const barns = town(state, 0, 4, 5, 3);
-    const bare = town(state, 0, 12, 5, 3);
-    raise(state, barns, 'granary');
-    slot(state, 0, 'theTitheBarns');
-    expect(townPays(state, barns, 'theTitheBarns', 'faith')).toBe(1);
-    expect(townPays(state, barns, 'theTitheBarns', 'production')).toBe(1);
-    expect(townPays(state, bare, 'theTitheBarns', 'faith')).toBe(0);
-    expect(townPays(state, bare, 'theTitheBarns', 'production')).toBe(0);
-    expect(words('theTitheBarns')).toEqual(['+1 production, +1 faith in every city with a Granary']);
-  });
-
   it('The Royal Cult gives the capital +1 faith for each citizen, and no other town anything', () => {
     const state = bareState(20, 10);
     const capital = town(state, 0, 4, 5, 6);
@@ -193,6 +169,20 @@ describe('the three new cards', () => {
     expect(words('theTempleStorehouses')).toEqual([
       '+2 food and +2 happiness in every city with a Temple',
     ]);
+  });
+
+
+  it('The Tithe Barns gives a town with a Granary +1 faith and +1 production', () => {
+    const state = bareState(20, 10);
+    const barns = town(state, 0, 4, 5, 3);
+    const bare = town(state, 0, 12, 5, 3);
+    raise(state, barns, 'granary');
+    slot(state, 0, 'theTitheBarns');
+    expect(townPays(state, barns, 'theTitheBarns', 'faith')).toBe(1);
+    expect(townPays(state, barns, 'theTitheBarns', 'production')).toBe(1);
+    expect(townPays(state, bare, 'theTitheBarns', 'faith')).toBe(0);
+    expect(townPays(state, bare, 'theTitheBarns', 'production')).toBe(0);
+    expect(words('theTitheBarns')).toEqual(['+1 production, +1 faith in every city with a Granary']);
   });
 });
 

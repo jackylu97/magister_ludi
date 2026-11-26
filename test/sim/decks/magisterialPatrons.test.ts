@@ -55,7 +55,6 @@ import {
   commissionFulfilledTurn,
   describeCard,
   explainCardCityYields,
-  explainCardPercentYields,
   liveEffects,
   stripRefs,
 } from '../../../src/sim/statecraft';
@@ -315,50 +314,6 @@ describe('a great person spent is a moment (reading 21)', () => {
   });
 });
 
-// --- Sacred Patronage ----------------------------------------------------------
-
-describe('Sacred Patronage', () => {
-  it('pays nothing for a great person spent since batch DS5', () => {
-    const { state, player, capital } = board();
-    seat(state, PATRONAGE);
-    const start = player.faithPool;
-    spendMerchant(state, player, capital);
-    expect(player.faithPool).toBe(start);
-  });
-
-  it('pays a rider on the spent moment at most once a turn, and again the next turn', () => {
-    // The once-a-turn stamp on the moment, which The Last Commission still
-    // uses, on the rider Sacred Patronage carried until batch DS5.
-    withOldPatronage(() => {
-      const { state, player, capital } = board();
-      seat(state, PATRONAGE);
-      const start = player.faithPool;
-      spendMerchant(state, player, capital);
-      spendMerchant(state, player, capital);
-      expect(player.faithPool - start).toBe(30);
-      nextTurn(state);
-      spendMerchant(state, player, capital);
-      expect(player.faithPool - start).toBe(60);
-    });
-  });
-
-  it('charges the displayed faith price for a Great Person', () => {
-    const { state, player } = board();
-    know(state, RITES, true);
-    expect(greatPersonPurchaseOpen(state, 0, 'faith')).toBe(false);
-    seat(state, PATRONAGE);
-    expect(greatPersonPurchaseOpen(state, 0, 'faith')).toBe(true);
-    player.faithPool = 10_000;
-    bumpRevision(state);
-    expect(greatPersonPurchaseError(state, 0, 'faith')).toBeNull();
-    const price = greatPersonOfferPrice(state, 0, 'faith');
-    const result = applyCommand(state, { type: 'purchaseGreatPersonOffer', playerId: 0, buys: 'faith' });
-    expect(result.ok, result.ok ? '' : result.error).toBe(true);
-    expect(player.faithPool).toBe(10_000 - price);
-    expect(player.greatPersonOffer).toBeDefined();
-  });
-});
-
 // --- The Last Commission ---------------------------------------------------------
 
 describe('The Last Commission', () => {
@@ -465,21 +420,108 @@ describe('The Immortals (reading 22)', () => {
     bumpRevision(state);
     expect(legacyScience(state, capital)).toBe(0);
   });
+});
 
-  it('leaves the counts of people and families alone', () => {
-    const { state, player, capital } = honoured();
-    seat(state, 'theLivingCanon' as OrderId);
-    const canon = (): number =>
-      explainCardPercentYields(state, capital)
-        .filter((line) => line.card === 'theLivingCanon' && line.yield === 'food')
-        .reduce((sum, line) => sum + line.percent, 0);
-    const plain = canon();
-    expect(plain).toBeGreaterThan(0);
-    seat(state, IMMORTALS);
-    expect(canon()).toBe(plain);
-    expect(player.legacies).toHaveLength(1);
+// --- the seams, pinned by source ---------------------------------------------------
+
+const SOURCES = import.meta.glob(['../../../src/sim/**/*.ts', '../../../src/ui/*.ts', '../../../src/ai/*.ts'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+/** A file's code with its comments taken out. */
+function code(text: string): string {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((line) => line.replace(/\/\/.*$/, ''))
+    .join('\n');
+}
+
+/** The body of a top-level function in a file under `src/`: its signature to its closing brace. */
+function bodyOf(file: string, name: string): string {
+  const text = code(SOURCES[`../../../src/${file}`] ?? '');
+  return new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`).exec(text)?.[0] ?? '';
+}
+
+describe('the seams of a great person spent', () => {
+  it('pays the moment in one place, after the legacy, the tally and the removal', () => {
+    const payers = Object.entries(SOURCES).filter(([, text]) =>
+      /payOccasionRiders\([^)]*'greatPersonSpent'/.test(code(text)),
+    );
+    expect(payers.map(([path]) => path.replace('../../../src/', ''))).toEqual(['sim/greatPeople.ts']);
+    const spend = bodyOf('sim/greatPeople.ts', 'spendGreatPerson');
+    const legacy = spend.indexOf('player.legacies.push(');
+    const tally = spend.indexOf("recordScalingOccasion(state, player.id, 'greatPersonSpent'");
+    const removed = spend.indexOf('removeUnit(state, unit.id)');
+    const riders = spend.search(/payOccasionRiders\(\s*state,\s*player,\s*'greatPersonSpent'/);
+    expect(legacy).toBeGreaterThan(0);
+    expect(tally).toBeGreaterThan(legacy);
+    expect(removed).toBeGreaterThan(tally);
+    expect(riders).toBeGreaterThan(removed);
+    // Both verbs reach it.
+    expect(bodyOf('sim/greatPeople.ts', 'greatPersonActAt')).toContain('spendGreatPerson(');
+    expect(bodyOf('sim/greatPeople.ts', 'greatPersonWorkAt')).toContain('spendGreatPerson(');
+  });
+
+  it('reads the second legacy reading at the legacy source and nowhere else', () => {
+    const files = Object.entries(SOURCES).filter(([, text]) => code(text).includes("'legaciesCountTwice'"));
+    expect(files.map(([path]) => path.replace('../../../src/', '')).sort()).toEqual([
+      'ai/value.ts',
+      'sim/statecraft/describers.ts',
+      'sim/statecraft/evaluator.ts',
+      'sim/statecraftData.ts',
+    ]);
+    expect(bodyOf('sim/statecraft/evaluator.ts', 'buildLiveEffects')).toContain("metaReadings(list, 'legaciesCountTwice')");
   });
 });
+
+
+// --- Sacred Patronage ----------------------------------------------------------
+
+describe('Sacred Patronage', () => {
+  it('pays nothing for a great person spent since batch DS5', () => {
+    const { state, player, capital } = board();
+    seat(state, PATRONAGE);
+    const start = player.faithPool;
+    spendMerchant(state, player, capital);
+    expect(player.faithPool).toBe(start);
+  });
+
+  it('pays a rider on the spent moment at most once a turn, and again the next turn', () => {
+    // The once-a-turn stamp on the moment, which The Last Commission still
+    // uses, on the rider Sacred Patronage carried until batch DS5.
+    withOldPatronage(() => {
+      const { state, player, capital } = board();
+      seat(state, PATRONAGE);
+      const start = player.faithPool;
+      spendMerchant(state, player, capital);
+      spendMerchant(state, player, capital);
+      expect(player.faithPool - start).toBe(30);
+      nextTurn(state);
+      spendMerchant(state, player, capital);
+      expect(player.faithPool - start).toBe(60);
+    });
+  });
+
+  it('charges the displayed faith price for a Great Person', () => {
+    const { state, player } = board();
+    know(state, RITES, true);
+    expect(greatPersonPurchaseOpen(state, 0, 'faith')).toBe(false);
+    seat(state, PATRONAGE);
+    expect(greatPersonPurchaseOpen(state, 0, 'faith')).toBe(true);
+    player.faithPool = 10_000;
+    bumpRevision(state);
+    expect(greatPersonPurchaseError(state, 0, 'faith')).toBeNull();
+    const price = greatPersonOfferPrice(state, 0, 'faith');
+    const result = applyCommand(state, { type: 'purchaseGreatPersonOffer', playerId: 0, buys: 'faith' });
+    expect(result.ok, result.ok ? '' : result.error).toBe(true);
+    expect(player.faithPool).toBe(10_000 - price);
+    expect(player.greatPersonOffer).toBeDefined();
+  });
+});
+
 
 // --- Commission: The Patron's Gallery ----------------------------------------------
 
@@ -544,60 +586,5 @@ describe("Commission: The Patron's Gallery (reading 32)", () => {
     expect(runCommissions(state).map((report) => report.card)).toEqual([GALLERY]);
     expect(player.greatPersonOffer).toBeUndefined();
     expect(player.renownPool).toBe(renownThreshold(state, player));
-  });
-});
-
-// --- the seams, pinned by source ---------------------------------------------------
-
-const SOURCES = import.meta.glob(['../../../src/sim/**/*.ts', '../../../src/ui/*.ts', '../../../src/ai/*.ts'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
-
-/** A file's code with its comments taken out. */
-function code(text: string): string {
-  return text
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .split('\n')
-    .map((line) => line.replace(/\/\/.*$/, ''))
-    .join('\n');
-}
-
-/** The body of a top-level function in a file under `src/`: its signature to its closing brace. */
-function bodyOf(file: string, name: string): string {
-  const text = code(SOURCES[`../../../src/${file}`] ?? '');
-  return new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`).exec(text)?.[0] ?? '';
-}
-
-describe('the seams of a great person spent', () => {
-  it('pays the moment in one place, after the legacy, the tally and the removal', () => {
-    const payers = Object.entries(SOURCES).filter(([, text]) =>
-      /payOccasionRiders\([^)]*'greatPersonSpent'/.test(code(text)),
-    );
-    expect(payers.map(([path]) => path.replace('../../../src/', ''))).toEqual(['sim/greatPeople.ts']);
-    const spend = bodyOf('sim/greatPeople.ts', 'spendGreatPerson');
-    const legacy = spend.indexOf('player.legacies.push(');
-    const tally = spend.indexOf("recordScalingOccasion(state, player.id, 'greatPersonSpent'");
-    const removed = spend.indexOf('removeUnit(state, unit.id)');
-    const riders = spend.search(/payOccasionRiders\(\s*state,\s*player,\s*'greatPersonSpent'/);
-    expect(legacy).toBeGreaterThan(0);
-    expect(tally).toBeGreaterThan(legacy);
-    expect(removed).toBeGreaterThan(tally);
-    expect(riders).toBeGreaterThan(removed);
-    // Both verbs reach it.
-    expect(bodyOf('sim/greatPeople.ts', 'greatPersonActAt')).toContain('spendGreatPerson(');
-    expect(bodyOf('sim/greatPeople.ts', 'greatPersonWorkAt')).toContain('spendGreatPerson(');
-  });
-
-  it('reads the second legacy reading at the legacy source and nowhere else', () => {
-    const files = Object.entries(SOURCES).filter(([, text]) => code(text).includes("'legaciesCountTwice'"));
-    expect(files.map(([path]) => path.replace('../../../src/', '')).sort()).toEqual([
-      'ai/value.ts',
-      'sim/statecraft/describers.ts',
-      'sim/statecraft/evaluator.ts',
-      'sim/statecraftData.ts',
-    ]);
-    expect(bodyOf('sim/statecraft/evaluator.ts', 'buildLiveEffects')).toContain("metaReadings(list, 'legaciesCountTwice')");
   });
 });

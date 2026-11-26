@@ -44,26 +44,21 @@ import { runCommissions } from '../../../src/sim/commissions';
 import { improvementForResource } from '../../../src/sim/improvementData';
 import { type Tile, getTileAt, raiseImprovement } from '../../../src/sim/map';
 import { purchaseError, purchaseItemAt } from '../../../src/sim/purchase';
-import { performRiteAt, riteError } from '../../../src/sim/religion';
-import type { RiteId } from '../../../src/sim/religionData';
+
 import { RESOURCE_IDS, resourceDef } from '../../../src/sim/resourceData';
 import {
   type City,
   type GameState,
   bumpRevision,
-  firstKey,
-  markFirst,
   playerById,
 } from '../../../src/sim/state';
 import {
   cardHappiness,
-  cardProduction,
   commissionFulfilledTurn,
   describeCard,
   explainCardCityYields,
   explainCardEmpireYields,
   explainCardPercentYields,
-  payWindfallGrants,
   recordScalingOccasion,
   stripRefs,
   windfallPayout,
@@ -345,21 +340,6 @@ describe('Devotion batch DV1: tiers, retirements and moves', () => {
     }
   });
 
-  it('retires the four rows the themes pass cut, with no type, and deals none of them', () => {
-    const cut = ['pastoralShrines', 'theConsolation', 'theAlmsRoads', 'consecratedGround'] as OrderId[];
-    const pool = ordersForDecks(['devotion']);
-    for (const id of cut) {
-      expect(DECK_FILE_ORDERS.devotion, id).toContain(id);
-      expect(orderDef(id).retired, id).toBe(true);
-      expect(orderDef(id).type, id).toBeUndefined();
-      expect(orderIsDealt(id), id).toBe(false);
-      expect(pool, id).not.toContain(id);
-    }
-    // A save that holds one keeps it with its effects (reading 7).
-    expect(orderDef('pastoralShrines' as OrderId).effects.length).toBeGreaterThan(0);
-    expect(orderDef('theAlmsRoads' as OrderId).effects.length).toBeGreaterThan(0);
-  });
-
   it('moves seven rows to the shared file, with their ids, texts and tiers, and deals each to both decks', () => {
     const moved: Record<string, [string[], number]> = {
       theHolySpring: [['expansionist', 'devotion'], 0],
@@ -368,15 +348,10 @@ describe('Devotion batch DV1: tiers, retirements and moves', () => {
       theMonasticUniversity: [['devotion', 'scientific'], 3],
       thePaintedChapels: [['devotion', 'magisterial'], 1],
       theFestivalCalendar: [['devotion', 'magisterial'], 2],
-      thePenitentsRoll: [['devotion', 'magisterial'], 2],
     };
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Penitents' Roll. Its row stays in the shared file under its id, with no
-    // type, and neither deck is dealt it.
-    const retired = ['thePenitentsRoll'];
     for (const [id, [decks, band]] of Object.entries(moved)) {
       const def = orderDef(id as OrderId);
-      const isRetired = retired.includes(id);
+      const isRetired = false;
       expect(DECK_FILE_ORDERS.common, id).toContain(id);
       expect(DECK_FILE_ORDERS.devotion, id).not.toContain(id);
       expect(DECK_FILE_ORDERS.expansionist, id).not.toContain(id);
@@ -392,6 +367,7 @@ describe('Devotion batch DV1: tiers, retirements and moves', () => {
     // The Ambarvalia keeps the id of The Spirits of Place.
     expect(orderDef('theSpiritsOfPlace' as OrderId).name).toBe('The Ambarvalia');
   });
+
 
   it('types the two shared Magisterial rows, and Sacred Patronage keeps one clause since batch DS5', () => {
     expect(orderDef('sacredCommissions' as OrderId).type).toBe('economic');
@@ -434,11 +410,6 @@ function raise(state: GameState, city: City, building: string): void {
   refreshCityDerived(state, city);
 }
 
-/** Seat 0's own units standing on a town's centre. */
-function unitsIn(state: GameState, city: City): number {
-  return state.units.filter((unit) => unit.ownerId === 0 && unit.col === city.col && unit.row === city.row).length;
-}
-
 describe('Devotion batch DV2: the new Devotion cards', () => {
   it('The Deaconries pays devout towns +1 happiness for every four citizens, with no cap', () => {
     const state = bareState(20, 10);
@@ -460,35 +431,6 @@ describe('Devotion batch DV2: the new Devotion cards', () => {
     // The other town, made devout too, adds its own two.
     convert(state, other, 0);
     expect(deaconries()).toBe(10);
-  });
-
-  it('The Lives of the Saints pays +2% science and culture for each foreign town turned, at most +30%', () => {
-    const state = bareState(16, 10);
-    const capital = town(state, 0, 3, 5, 4);
-    const other = town(state, 0, 11, 5, 4);
-    slot(state, 0, 'theLivesOfTheSaints');
-    expect(townPercent(state, capital, 'theLivesOfTheSaints', 'science')).toBe(0);
-    // Three foreign towns turned, each written once in the conversion record.
-    for (const id of [101, 102, 103]) markFirst(state, 0, 'conversion', firstKey(id));
-    // Another empire's conversions are its own.
-    markFirst(state, 1, 'conversion', firstKey(104));
-    bumpRevision(state);
-    for (const city of [capital, other]) {
-      expect(townPercent(state, city, 'theLivesOfTheSaints', 'science')).toBe(6);
-      expect(townPercent(state, city, 'theLivesOfTheSaints', 'culture')).toBe(6);
-    }
-    // A town turned twice is written once.
-    markFirst(state, 0, 'conversion', firstKey(101));
-    bumpRevision(state);
-    expect(townPercent(state, capital, 'theLivesOfTheSaints', 'science')).toBe(6);
-    for (let id = 200; id < 220; id++) markFirst(state, 0, 'conversion', firstKey(id));
-    bumpRevision(state);
-    expect(townPercent(state, capital, 'theLivesOfTheSaints', 'science')).toBe(30);
-    expect(townPercent(state, capital, 'theLivesOfTheSaints', 'culture')).toBe(30);
-    // City-stage lines (reading 33).
-    for (const line of explainCardPercentYields(state, capital).filter((l) => l.card === 'theLivesOfTheSaints')) {
-      expect(line.stage).toBe('city');
-    }
   });
 
   it('The Martyrology grows by +2 faith and +2 culture for each unit lost in battle while it is seated', () => {
@@ -553,68 +495,6 @@ describe('Devotion batch DV2: the new Devotion cards', () => {
     expect(hexFaithAndProduction(state, site, 'thePilgrimTowns').production).toBe(1);
     convert(state, other, religion);
     expect(hexFaithAndProduction(state, site, 'thePilgrimTowns').production).toBe(2);
-  });
-
-  it('The Holy Summons gives every devout town the best melee unit on a declaration of war, at most once every twenty turns', () => {
-    const state = bareState(20, 10);
-    const devout = town(state, 0, 3, 5, 4);
-    const second = town(state, 0, 10, 5, 4);
-    const other = town(state, 0, 16, 5, 4);
-    const religion = holyCity(state, devout);
-    convert(state, second, religion);
-    slot(state, 0, 'theHolySummons');
-    const player = playerById(state, 0)!;
-    const declare = (): void => {
-      payWindfallGrants(state, player, windfallPayout(state, 0, 'declareWar'));
-      bumpRevision(state);
-    };
-    declare();
-    expect(unitsIn(state, devout)).toBe(1);
-    expect(unitsIn(state, second)).toBe(1);
-    expect(unitsIn(state, other)).toBe(0);
-    const raised = state.units.filter((unit) => unit.ownerId === 0);
-    for (const unit of raised) {
-      expect(unitDef(unit.type).modelClass, unit.type).toBe('melee');
-      // A granted unit costs no upkeep (reading 32).
-      expect(unit.freeUpkeep, unit.type).toBe(true);
-    }
-    // Fewer than twenty turns later, nothing.
-    state.turn += 19;
-    declare();
-    expect(state.units.filter((unit) => unit.ownerId === 0)).toHaveLength(2);
-    // Twenty turns after the first, again.
-    state.turn += 1;
-    declare();
-    expect(state.units.filter((unit) => unit.ownerId === 0)).toHaveLength(4);
-  });
-
-  it('The Work of God pays +4% toward the Magnum Opus for every town keeping a rite, at most +40%', () => {
-    const state = bareState(24, 10);
-    const opus = town(state, 0, 3, 5, 4);
-    const second = town(state, 0, 10, 5, 4);
-    const third = town(state, 0, 17, 5, 4);
-    slot(state, 0, 'theWorkOfGod');
-    const toward = (): number =>
-      cardProduction(state, opus, 'building', undefined, 'theMagnumOpus')
-        .filter((line) => line.card === 'theWorkOfGod')
-        .reduce((sum, line) => sum + line.percent, 0);
-    expect(toward()).toBe(0);
-    const player = playerById(state, 0)!;
-    const fasting = 'riteOfFasting' as RiteId;
-    player.charteredRites.push(fasting);
-    player.faithPool = 5000;
-    for (const city of [second, third]) {
-      expect(riteError(state, 0, city.id, fasting), city.name).toBeNull();
-      performRiteAt(state, player, city, fasting);
-    }
-    bumpRevision(state);
-    expect(toward()).toBe(8);
-    // Toward the Opus and nothing else.
-    expect(
-      cardProduction(state, opus, 'building', undefined, 'granary').filter((line) => line.card === 'theWorkOfGod'),
-    ).toEqual([]);
-    // At most ten towns count: +40%.
-    expect(orderDef('theWorkOfGod' as OrderId).effects[0]).toMatchObject({ percent: 4, max: 10 });
   });
 });
 
@@ -758,12 +638,6 @@ describe('Devotion batch DV2: the word "devout" (feature E)', () => {
       '+15% science and +15% culture in every devout city',
     ]);
     expect(words('theDeaconries')).toEqual(['+1 happiness in every devout city per 3 citizens there']);
-    // Convert It or Tax It (shared with Dominion) keeps its text; only its
-    // printed clause changes (reading 2).
-    expect(words('convertItOrTaxIt')).toEqual([
-      '+5 gold, +3 faith in every captured city that does not follow your religion',
-      'the authority a captured devout city costs falls by 1',
-    ]);
   });
 
   it('says what a devout town is on the Compendium’s faith page', () => {

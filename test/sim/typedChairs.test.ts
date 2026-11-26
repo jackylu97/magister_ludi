@@ -1,3 +1,10 @@
+import { useCardEffectFixtures } from './cardEffectFixtures';
+useCardEffectFixtures({
+  provisioningContracts: { effects: [{ kind: 'pays', where: 'city', food: 1 }] },
+  landSpeculation: { effects: [{ kind: 'pays', where: 'city', production: 1 }] },
+  theMineralTrade: { effects: [{ kind: 'pays', where: 'city', gold: 1 }] },
+  privatePatronage: { effects: [{ kind: 'pays', where: 'city', culture: 1 }] },
+});
 import { describe, expect, it } from 'vitest';
 
 import type { Command } from '../../src/sim/commands';
@@ -9,12 +16,9 @@ import {
   adoptGovernmentAt,
   cardTypeRaises,
   chairMisfitRefusal,
-  maliceAt,
   newPlayerStatecraft,
-  planDraft,
   reseatOrders,
   sealRemaining,
-  settleDraft,
   slotOrderError,
   slotTypesOf,
   slottedOrdersOfFlavour,
@@ -27,9 +31,7 @@ import {
   type OrderId,
   CHAIR_TYPES,
   GOVERNMENT_IDS,
-  GOVERNMENT_TIERS,
   ORDER_IDS,
-  bandTierAt,
   countedTypeOf,
   governmentDef,
   governmentsAtTier,
@@ -75,7 +77,7 @@ function cardsOf(type: CardTypeReading, count: number): OrderId[] {
     if (isCharter(id) || orderType(id) !== type) return false;
     if (type !== 'unsorted') return orderIsDealt(id);
     const def = orderDef(id);
-    return def.retired === true && def.effects.length > 0;
+    return def.effects.length > 0;
   }).slice(0, count);
   expect(ids, `${count} ${type} card(s)`).toHaveLength(count);
   return ids;
@@ -368,12 +370,6 @@ describe('re-seating on adoption', () => {
     expect(out.returned).toEqual([]);
   });
 
-  it('never seats a card in a chair a malice holds, not even the chair it had', () => {
-    const [soldier] = cardsOf('military', 1);
-    const out = reseatOrders([sitting(soldier!)], ['military', 'wildcard'], [true, false], 10);
-    expect(cards(out.slots)).toEqual([null, soldier]);
-  });
-
   it('seats the cards left in any free chair under a wider fit, in old seat order', () => {
     // Magisterial batch MG12, The Mixed Constitution: the fit is a parameter.
     // A fit that admits every chair keeps every card whose chair still exists,
@@ -503,27 +499,6 @@ describe('re-seating on adoption', () => {
     // Returned to the collection, unseated, the tally kept.
     for (const id of [...priests, ...wilds]) expect(sc.orders, id).toContain(id);
     expect(tallyOf(sc, priests[0]!)).toBe(3);
-  });
-
-  it('seats the malices before the Orders, so a malice never turns a re-seated card out', () => {
-    const g = game();
-    const player = playerById(g.state, 0)!;
-    const sc = player.statecraft;
-    const [soldier] = cardsOf('military', 1);
-    const [trader] = cardsOf('economic', 1);
-    sc.orders.push(soldier!, trader!);
-    // The Thin Ranks (a military malice) holds the chiefdom's military chair,
-    // so the military card sits in the Wildcard chair.
-    player.malices.push({ id: 'thinRanks', untilAge: 3, chair: 0 });
-    sc.slots = [null, sitting(trader!), sitting(soldier!)];
-    bumpRevision(g.state);
-
-    sc.pendingGovernment = { tier: 4, options: ['warChief'] };
-    expect(adoptGovernmentAt(g.state, player, 0)).not.toBeNull();
-    // War Chief's chairs: the malice takes the last military chair, then the
-    // military card the first, and the economic card its own.
-    expect(maliceAt(player, 1)).toBe('thinRanks');
-    expect(cards(sc.slots)).toEqual([soldier, null, trader, null, null]);
   });
 });
 
@@ -662,62 +637,5 @@ describe('a council in order (Magisterial batch MG7, Commission: The Golden Bull
     sc.slots = [sitting(trader!), sitting(soldier!), sitting(merchant!), sitting(priest!), null];
     bumpRevision(g.state);
     expect(councilInOrder(player)).toBe(false);
-  });
-
-  it('leaves out a chair a malice holds', () => {
-    const g = game();
-    const player = playerById(g.state, 0)!;
-    const sc = player.statecraft;
-    const [trader, merchant] = cardsOf('economic', 2);
-    const [priest] = cardsOf('civic', 1);
-    sc.orders.push(trader!, merchant!, priest!);
-    typedCouncil(g.state);
-    // The Thin Ranks (a military malice) holds the council's military chair.
-    player.malices.push({ id: 'thinRanks', untilAge: 3, chair: 0 });
-    sc.slots = [null, sitting(trader!), sitting(merchant!), sitting(priest!), null];
-    bumpRevision(g.state);
-    expect(maliceAt(player, 0)).toBe('thinRanks');
-    expect(councilInOrder(player)).toBe(true);
-    sc.slots = [null, null, null, null, null];
-    bumpRevision(g.state);
-    expect(councilInOrder(player)).toBe(false);
-  });
-});
-
-// --- 4. the tier-38 governments -------------------------------------------------
-
-describe('the tier-38 governments', () => {
-  it('are kept for saves and offered to nobody', () => {
-    for (const id of ['theEmpire', 'theCommonwealth', 'theMagisterium'] as const) {
-      expect(GOVERNMENT_IDS, id).toContain(id);
-      expect(governmentDef(id).retired, id).toBe(true);
-      expect(governmentDef(id).tier, id).toBe(38);
-    }
-    expect(GOVERNMENT_TIERS).toEqual([4, 10, 18, 26]);
-    expect(governmentsAtTier(38)).toEqual([]);
-  });
-
-  it('leave draft 38 an ordinary draft, with no government, nothing banked and no new band', () => {
-    const g = game();
-    const player = playerById(g.state, 0)!;
-    player.statecraft.drafts = 37;
-    player.culturePool = 1_000_000;
-    const plan = planDraft(g.state, player)!;
-    expect(plan.tier).toBe(38);
-    expect(plan.offersGovernment).toBe(false);
-    const done = settleDraft(g.state, player)!;
-    expect(done.tier).toBe(38);
-    expect(done.government).toBeNull();
-    expect(player.statecraft.pendingGovernment).toBeUndefined();
-    // The reward hand this rung used to bank went with the reward hands in
-    // batch C3: a new government brings only its Doctrine offer, and no
-    // government is offered here.
-    expect(player.statecraft).not.toHaveProperty('rewardHands');
-    // Since the user's ruling of 2026-10-17 the ladder's rungs are the
-    // government tiers, so 38 is no rung: the last band opens at 26, with the
-    // last live governments (moved from 29 on 2026-10-17).
-    expect(bandTierAt(25)).toBe(3);
-    expect(bandTierAt(26)).toBe(4);
-    expect(bandTierAt(38)).toBe(4);
   });
 });

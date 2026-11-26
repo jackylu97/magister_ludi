@@ -4,7 +4,7 @@ import { foundCityAt } from '../../src/sim/cities';
 import { siegeField, underSiege } from '../../src/sim/combat';
 import { explainUnitHeal, foldUnitHeal } from '../../src/sim/healing';
 import { tileNeighbors } from '../../src/sim/map';
-import { riteDef } from '../../src/sim/religionData';
+
 import { bumpRevision, createUnit } from '../../src/sim/state';
 import { techDef } from '../../src/sim/techData';
 import { runEndOfTurn } from '../../src/sim/turn';
@@ -75,15 +75,13 @@ describe('rested healing at home', () => {
     expect(explainUnitHeal(state, unit)).toEqual([]);
   });
 
-  it('keeps card and Keep lines additive and caps their total at full health', () => {
-    const { state, city, unit } = home();
-    city.buildings.push('keep');
-    state.players[0]!.statecraft.orders.push('restingCamps');
-    state.players[0]!.statecraft.slots[0] = { card: 'restingCamps', sealedUntil: 0 };
+  it('adds card healing to home healing and caps it at full health', () => {
+    const { state, unit } = home();
+    state.players[0]!.statecraft.orders.push('theHealerPriests');
+    state.players[0]!.statecraft.slots[0] = { card: 'theHealerPriests', sealedUntil: 0 };
     bumpRevision(state);
     const lines = explainUnitHeal(state, unit);
-    expect(lines.find(line => line.label.includes('Resting Camps'))?.amount).toBe(5);
-    expect(lines.find(line => line.label.startsWith('Keep'))?.amount).toBe(5);
+    expect(lines.find(line => line.label.includes('Healer-Priests'))?.amount).toBe(10);
     expect(foldUnitHeal(lines)).toBe(40);
     unit.hp = 97;
     const capped = explainUnitHeal(state, unit);
@@ -119,20 +117,5 @@ describe('rested healing at home', () => {
       effects.splice(length);
       bumpRevision(state);
     }
-  });
-
-  it('keeps a healing rite independent of resting and location bonuses', () => {
-    const { state, city, unit } = home();
-    city.timed = [{
-      card: 'restoringOfTheHost', expiresTurn: state.turn + 5,
-      effect: { kind: 'pays', where: 'city', faith: 0 },
-    }];
-    unit.hasAttacked = true;
-    bumpRevision(state);
-    expect(explainUnitHeal(state, unit)).toEqual([
-      { label: riteDef('restoringOfTheHost').name, amount: 25 },
-    ]);
-    unit.hasAttacked = false;
-    expect(foldUnitHeal(explainUnitHeal(state, unit))).toBe(55);
   });
 });

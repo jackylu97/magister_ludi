@@ -1,7 +1,7 @@
 import * as T from 'three';
 import roster from '../../data/units.json';
 
-export const navalVariants=['trireme','bireme','galley','caravel','corvette','alexandrianGalley','warGalley','towerShip','carrack','shipOfTheLine','treasureShip','fireShip','gunGalley','frigate'];
+export const navalVariants=['trireme','bireme','galley','caravel','corvette','alexandrianGalley','warGalley','towerShip','carrack','shipOfTheLine','fireShip','gunGalley','frigate'];
 
 export function addNaval(kit,type){
  const {mesh,box,rod,cylinder,sphere,ivory,gold,owner,ownerShade,dark,trim,tier,readable}=kit;
@@ -112,12 +112,7 @@ export function addNaval(kit,type){
   beam('Lookout standard',[0,depth+.93,0],[0,depth+1.09,0],.012,ivory);
   sphere('Lookout gilt beacon',.034,gold,0,depth+1.10,0,8,5);
  }
- if(type==='treasureShip'){
-  for(const side of [-1,1]){
-   box(`Treasure deckhouse ${side}`,[.12,.085,.14],ownerShade,side*.13,depth+.065,-.17);
-   box(`Treasure gilt roof ${side}`,[.15,.025,.17],gold,side*.13,depth+.12,-.17);
-  }
- }
+
  const gunRows=type==='shipOfTheLine'?2:1;
  if(ranged||type==='shipOfTheLine'||type==='corvette'){
   if(type==='fireShip'){

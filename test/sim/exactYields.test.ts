@@ -1,3 +1,5 @@
+import { useFixtures } from './exactYieldsFixtures';
+useFixtures();
 /**
  * **Batch X — exact yields**, and the register of what the ruling actually said.
  *
@@ -169,11 +171,11 @@ describe('nothing rounds inside a fold', () => {
   it('pays a share of seven food as a fraction of a point', () => {
     const state = flatState();
     const city = foundCityAt(state, 0, getTileAt(state.map, 8, 5)!);
-    // The Harvest Songs, which is every town rather than only the coastal ones,
+    // Rule input 1, which is every town rather than only the coastal ones,
     // so the board this test builds cannot decide the answer.
     const sc = state.players[0]!.statecraft;
-    sc.orders.push('theHarvestSongs');
-    sc.slots.push({ card: 'theHarvestSongs', sealedUntil: state.turn });
+    sc.orders.push('commerceOpenMarket');
+    sc.slots.push({ card: 'commerceOpenMarket', sealedUntil: state.turn });
     bumpRevision(state);
     const flats = { ...explainCity(state, city).flats, food: 7 };
     const lines = cardYieldConversions(state, city, flats);

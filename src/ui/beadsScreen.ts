@@ -54,9 +54,8 @@ import {
   BEAD_GRANT_IDS,
   BEAD_RULES,
   anyBeadDef,
-  beadIsDormant,
 } from '../sim/beadData';
-import { describeBeadBoon } from '../sim/beads';
+
 import { BUILDING_IDS, buildingDef } from '../sim/buildingData';
 import {
   type EarnedBead,
@@ -67,8 +66,7 @@ import {
 import { opusOpen } from '../sim/tech';
 import { eraWord, figure } from './figures';
 import { setDescriptorText } from './keywords';
-import type { CardClause } from '../sim/statecraft';
-import { stripRefs } from '../sim/statecraft';
+
 import { element } from './dom';
 import { createModalShell } from './modalShell';
 import { seatName } from '../sim/leaderData';
@@ -120,15 +118,6 @@ export function deckEraWord(age: number): string {
   return eraWord(age);
 }
 
-/** What class of row a card came off, in a player's word. */
-const KIND_WORD: Record<BeadKind, string> = {
-  feat: 'feat',
-  endeavour: 'race project',
-  quest: 'quest',
-  reckoning: 'reckoning',
-  grant: 'reward',
-};
-
 // --- one card's face --------------------------------------------------------
 
 /** Who has taken a card, as this screen needs to read it. */
@@ -147,30 +136,10 @@ interface BeadCardFace {
   eyebrow: string;
   /** The deed, or the race's prerequisite, in the row's own player-facing words. */
   deed: string;
-  /**
-   * What it pays, in the simulation's own words (`describeBeadBoon`) — the
-   * *same* clauses the award toast prints, so a card can never promise what the
-   * settlement does not deliver. Empty for a row that pays nothing.
-   */
-  boon: CardClause[];
   /** "Taken by Crimson on turn 84", or "Open — nobody has taken it". */
   claim: string;
-  /** Halves of the ratified card this build does not implement. */
-  deferred: string[];
-  /** Why this row cannot be reached at all in this build. */
-  dormant: string | null;
 }
-
-/** "quest · Æra III". A feat is dealt in no deck and says so. */
-function eyebrowFor(kind: BeadKind, age: number | null): string {
-  const word = KIND_WORD[kind];
-  if (kind === 'feat') return `${word} · always in play`;
-  // A reward is never dealt and never contested — it is handed over by whatever
-  // names it — so it has neither a deck nor a race to say anything about.
-  if (kind === 'grant') return `${word} · handed over, never raced for`;
-  if (age === null) return word;
-  return `${word} · ${deckEraWord(age)}`;
-}
+function eyebrowFor(): string { return 'reward'; }
 
 /**
  * "Taken by Crimson on turn 84", or that nobody has.
@@ -204,8 +173,6 @@ export function beadCardFace(
   } = {},
 ): BeadCardFace {
   const { kind, def } = anyBeadDef(id);
-  const age = 'age' in def && typeof def.age === 'number' ? def.age : null;
-  const boon = 'boon' in def ? def.boon : undefined;
   // A reward has no deed to print — nobody races for it — so its `source` leads
   // and its `text` follows: "Raising the Magnum Opus. The last bead on the rod…"
   const source = 'source' in def && typeof def.source === 'string' ? def.source : null;
@@ -214,40 +181,11 @@ export function beadCardFace(
     kind,
     name: def.name,
     family: def.family,
-    eyebrow: eyebrowFor(kind, age),
+    eyebrow: eyebrowFor(),
     deed: source === null ? def.text : `${source} ${def.text}`,
-    boon: boon === undefined ? [] : describeBeadBoon(boon),
     claim: beadClaimLine(options.claim ?? null),
-    deferred: def.deferred ?? [],
-    dormant: def.dormant ?? null,
   };
 }
-
-/*
- * `faceDownLine` and `deckLine` stood here and are **gone** (batch Q1). They
- * counted the pile that had not turned over and what was still to be dealt, and
- * a ledger with no deck behind it has neither.
- */
-
-// --- the age opening -------------------------------------------------------
-
-/*
- * The age-opening banner and its two pure builders were retired in batch G2 and
- * the **whole table** followed them in Q1 (`docs/wager.md` §5).
- *
- * The banner was the age-opening draw: this sheet raised itself the turn an age
- * turned over, wearing an index of the new table. What replaced it is the
- * **wager's deal sheet** — three bars the age sets for everybody, which is what
- * an age asks now — and two full-screen sheets on one turn was one too many.
- *
- * What the banner indexed is now gone with the rows behind it: `drawAge`, the
- * per-age tables of quests and race projects; `drawFeats`, the world firsts; and
- * `drawReckonings`, the measures the world had taken. The feats, quests, race
- * projects and reckonings all carry `retired: true` in `data/beads.json` — the
- * wager sets the age's bars and pays for them, for everybody, and a screen that
- * still drew four decks of withdrawn cards would be an index of nothing.
- */
-
 
 // --- the rods ---------------------------------------------------------------
 
@@ -393,23 +331,12 @@ export function standingLine(name: string, beads: number, threshold: number): st
   return `${name} ${figure(beads)} of ${figure(threshold)}`;
 }
 
-/**
- * What a bead's own chip says when the pointer rests on it: its card, its
- * family, the turn it was clacked, and what it paid.
- *
- * The boon is the *card's* boon rather than a record of what was banked, and
- * that is honest: a bead is a claim on the world and the row is what the world
- * promised for it.
- */
+/** Show the bead's name, family and the turn it was earned. */
 export function beadHoverText(earned: EarnedBead): string {
   const { def } = anyBeadDef(earned.id);
   const mark = BEAD_FAMILY_MARK[earned.family];
   const head = `${def.name} — ${mark.word.toLowerCase()}, turn ${figure(earned.turn)}`;
-  const boon = 'boon' in def && def.boon !== undefined ? describeBeadBoon(def.boon) : [];
-  // **Stripped**, because a native tooltip is a string the platform draws: a
-  // keyword's marks would come out as brackets. `keywords.ts`' plain sink.
-  if (boon.length === 0) return head;
-  return `${head}\n${boon.map((clause) => stripRefs(clause.text)).join(' · ')}`;
+  return head;
 }
 
 // --- the screen -------------------------------------------------------------
@@ -419,25 +346,6 @@ export interface BeadsScreen {
   open(): void;
   close(): void;
   toggle(): void;
-  /**
-   * **An age has opened** — raise this screen with the banner on it.
-   *
-   * The age-opening sheet *is* this screen (the ruling of this pass): the table
-   * already lists every card of the age, every feat and every rod, and a second
-   * surface listing the same rows would be a second list to keep true. So the
-   * announcement is the screen, opened with a header saying what happened and a
-   * grouped index of what the age just put on the table — which also makes it
-   * **reopenable** for nothing: `V` brings the table back all game.
-   *
-   * The banner belongs to the raising and is dropped when the screen closes.
-   *
-   * **Retired, batch G2** (`docs/wager.md` §5/§11): the sheet no longer raises
-   * itself on the age — the wager's deal sheet does, because the three bars are
-   * what an age now asks of everybody, and two full-screen sheets on one turn is
-   * one sheet too many. Everything it printed is still here and still reachable
-   * all game by the table's three ordinary doors: the bead chip in the top bar,
-   * any rod on the Abacus, and `V`. The banner is the only thing that went.
-   */
   /** The state changed. Redraws if the screen is up; cheap enough to call always. */
   refresh(): void;
   dispose(): void;
@@ -547,7 +455,6 @@ export function createBeadsScreen(options: BeadsScreenOptions): BeadsScreen {
     const player = playerById(state, seat);
     const list = element('ul', 'bead-feat-list');
     for (const id of BEAD_GRANT_IDS) {
-      if (beadIsDormant(id)) continue;
       const face = beadCardFace(id);
       const held = (player?.beads ?? []).filter((earned) => earned.id === id).length;
       const row = element('li', 'bead-feat');

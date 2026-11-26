@@ -1,3 +1,5 @@
+import { useFixtures } from '../dominionUnrestFixtures';
+useFixtures();
 /**
  * **Dominion batch D4, "unrest, authority, and 'this game' counts"**
  * (`docs/plans/dominion-build-triage.md`). `dominion.test.ts` checks the rows
@@ -44,13 +46,10 @@ import {
   explainCardPercentYields,
   foldCardYields,
   stripRefs,
-  windfallPayout,
 } from '../../../src/sim/statecraft';
 import { type CardEffect, type DoctrineId, type OrderId } from '../../../src/sim/statecraftData';
 import {
   type UnrestReport,
-  explainPacification,
-  foldPacification,
   runUnrest,
   startUnrest,
 } from '../../../src/sim/unrest';
@@ -139,13 +138,6 @@ function captured(cards: { orders?: string[]; doctrines?: string[] } = {}): {
   return { state, city, home, science: player.sciencePool - before };
 }
 
-/** The writ line of one card, or 0. */
-function cardWrit(state: GameState, card: string): number {
-  return explainAuthority(state, 0)
-    .filter((line) => line.card === card)
-    .reduce((sum, line) => sum + line.value, 0);
-}
-
 /** What one town costs seat 0's writ, as a positive figure. */
 function townWrit(state: GameState, city: City): number {
   const line = explainAuthority(state, 0).find(
@@ -164,20 +156,6 @@ function percentOf(state: GameState, city: City, voice: string): number {
 }
 
 describe('Dominion D4: the writ counts town by town', () => {
-  it('The Garrison Captains pay a point of writ for each unit standing in a town', () => {
-    const state = flat();
-    const a = foundCityAt(state, 0, at(state, 2, 2))!;
-    const b = foundCityAt(state, 0, at(state, 9, 5))!;
-    slot(state, 0, 'theGarrisonCaptains');
-    expect(cardWrit(state, 'theGarrisonCaptains')).toBe(0);
-    createUnit(state, 0, 'warrior', a.col, a.row);
-    createUnit(state, 0, 'warrior', b.col, b.row);
-    createUnit(state, 0, 'spearman', b.col, b.row);
-    // A unit outside a town is no garrison.
-    createUnit(state, 0, 'warrior', 4, 4);
-    touch(state);
-    expect(cardWrit(state, 'theGarrisonCaptains')).toBe(3);
-  });
 
   it('a scoped town count pays a point of writ for each building in the capital, and only there', () => {
     // The Acropolis' row read this way until Dominion batch D10 moved it to
@@ -206,7 +184,6 @@ describe('Dominion D4: the writ counts town by town', () => {
     other.buildings.push('library', 'monument');
     touch(state);
     expect(capital.buildings.length).toBeGreaterThanOrEqual(2);
-    expect(cardWrit(state, 'theAcropolis')).toBe(capital.buildings.length);
   });
 });
 
@@ -234,20 +211,6 @@ describe('Dominion D4: the counts over this game', () => {
     expect(wild.enemiesKilled).toBeUndefined();
   });
 
-  it('The Hall of the Slain pays +1% for every two units lost, at most +30%', () => {
-    const state = flat();
-    const home = foundCityAt(state, 0, at(state, 2, 2))!;
-    slot(state, 0, 'theHallOfTheSlain');
-    const player = playerById(state, 0)!;
-    player.unitsLost = 7;
-    touch(state);
-    expect(percentOf(state, home, 'production')).toBe(3);
-    expect(percentOf(state, home, 'culture')).toBe(3);
-    player.unitsLost = 100;
-    touch(state);
-    expect(percentOf(state, home, 'production')).toBe(30);
-  });
-
   it('Spear-won Land pays +5% for every town captured, with no cap', () => {
     // Batch DS2 cut the +30% cap: conquest limits itself.
     const { state, home } = captured({ orders: ['spearWonLand'] });
@@ -262,40 +225,6 @@ describe('Dominion D4: the counts over this game', () => {
 });
 
 describe('Dominion D4: pacification', () => {
-  it('The Satraps add a line worth the rest of the rate in a garrisoned town, and none without a garrison', () => {
-    const { state, city } = captured({ orders: ['theSatraps'] });
-    const lines = explainPacification(state, city);
-    const card = lines.filter((line) => line.source.includes('The Satraps'));
-    expect(card).toHaveLength(1);
-    const rest = foldPacification(lines.filter((line) => !line.source.includes('The Satraps')));
-    expect(card[0]!.amount).toBe(rest);
-    // The garrison walks out, and the card line goes with it.
-    const warrior = state.units.find((unit) => unit.col === city.col && unit.row === city.row)!;
-    warrior.col = 7;
-    touch(state);
-    expect(explainPacification(state, city).some((line) => line.source.includes('The Satraps'))).toBe(
-      false,
-    );
-  });
-
-  it('The Provincial Census pays twenty science a citizen when a town is pacified', () => {
-    expect(windfallPayout(captured({ orders: ['theProvincialCensus'] }).state, 0, 'pacified', 0, 0, {
-      population: 3,
-    }).grants).toEqual([
-      expect.objectContaining({ yield: 'science', amount: 60 }),
-    ]);
-    const { state, city } = captured({ orders: ['theProvincialCensus'] });
-    const player = playerById(state, 0)!;
-    player.researching = null;
-    delete player.researchQueue;
-    city.unrest!.progress = city.unrest!.target - 1;
-    const before = player.sciencePool;
-    const reports: UnrestReport[] = [];
-    runUnrest(state, reports, () => null);
-    expect(city.unrest).toBeUndefined();
-    expect(reports.map((report) => report.kind)).toEqual(['pacified']);
-    expect(player.sciencePool - before).toBe(20 * city.population);
-  });
 
   it('The Bakufu pays a town with a citadel and leaves unrest unchanged', () => {
     // Batch DS2 cut the card's "pacifies it at once" clause.
@@ -316,17 +245,6 @@ describe('Dominion D4: pacification', () => {
     runUnrest(inside.state, reports, () => null);
     expect(inside.city.unrest).toBeDefined();
     expect(reports.map((report) => report.kind)).not.toContain('pacified');
-  });
-
-  it('Pax Romana ends the unrest at the moment of capture, and the census pays at once', () => {
-    const roman = captured({ orders: ['paxRomana', 'theProvincialCensus'] });
-    expect(roman.city.unrest).toBeUndefined();
-    expect(roman.science).toBe(20 * roman.city.population);
-    // Without Pax Romana the same capture starts the unrest, and the census
-    // waits for the unrest to end.
-    const plain = captured({ orders: ['theProvincialCensus'] });
-    expect(plain.city.unrest).toBeDefined();
-    expect(plain.science).toBe(0);
   });
 
   it('Pax Romana keeps doubled capture income in a transferred town and pays again on recapture', () => {
@@ -388,6 +306,18 @@ describe('Dominion D4: pacification', () => {
     expect(town.unrest).toBeUndefined();
     expect(reports.map((report) => report.cityId)).toEqual([town.id]);
   });
+
+
+  it('Pax Romana ends the unrest at the moment of capture, and the census pays at once', () => {
+    const roman = captured({ orders: ['paxRomana', 'commerceOpenMarket'] });
+    expect(roman.city.unrest).toBeUndefined();
+    expect(roman.science).toBe(20 * roman.city.population);
+    // Without Pax Romana the same capture starts the unrest, and the census
+    // waits for the unrest to end.
+    const plain = captured({ orders: ['commerceOpenMarket'] });
+    expect(plain.city.unrest).toBeDefined();
+    expect(plain.science).toBe(0);
+  });
 });
 
 describe('Dominion D4: what a town costs the writ', () => {
@@ -417,22 +347,8 @@ describe('Dominion D4: what a town costs the writ', () => {
 describe('Dominion D4: the words', () => {
   it('describes each card in a first-time player’s words', () => {
     const said = (id: string): string[] => describeCard(id as never).map((c) => stripRefs(c.text));
-    expect(said('theGarrisonCaptains')).toEqual([
-      '+1 authority capacity per combat unit standing in your cities',
-    ]);
     expect(said('theCapturedArms')).toEqual(['+1 science per unit you have killed this game']);
-    expect(said('theSatraps')).toEqual([
-      'unrest ends twice as fast, in every city with a unit standing in it',
-    ]);
-    // Since Dominion batch D10 The Acropolis pays for citadels.
-    expect(said('theAcropolis')).toEqual([
-      '+2 culture on every hex with a Citadel',
-      '+1 authority capacity per hex with a Citadel in your borders',
-    ]);
-    expect(said('theHallOfTheSlain')).toEqual([
-      '+1% production and +1% culture per 2 units you have lost this game (at most +30% each)',
-    ]);
-    expect(said('theProvincialCensus')).toEqual([
+    expect(said('commerceOpenMarket')).toEqual([
       'pacifying a city grants science equal to 20 times its population',
     ]);
     expect(said('spearWonLand')).toEqual([

@@ -43,7 +43,7 @@ import { TECH_IDS, techDef } from '../../src/sim/techData';
 import { UNIT_TYPE_IDS, unitDef } from '../../src/sim/unitData';
 import { RULES } from '../../src/sim/rulesData';
 import { unitMatches } from '../../src/sim/statecraft';
-import { describeBuildingRow, describeCard, stripRefs } from '../../src/sim/statecraft';
+import { describeBuildingRow, stripRefs } from '../../src/sim/statecraft';
 import { explainRouteSenderYieldBetween, explainRouteYieldBetween, foldRouteYield } from '../../src/sim/routeYields';
 import { explainRouteSlots, routeSlots } from '../../src/sim/trade';
 import { cardCityStat } from '../../src/sim/statecraft';
@@ -122,29 +122,6 @@ describe('a route row may name the crossing', () => {
     const away = foldRouteYield(explainRouteSenderYieldBetween(g.state, from, to));
     expect(away.food).toBe(awayBare.food + 2);
     expect(away.production).toBe(awayBare.production + 2);
-  });
-
-  it('pays a home-road row only on the road that stays at home', () => {
-    // The Tambo's grain and hammers, on a road between two of the seat's towns.
-    const { g, from, to } = pair();
-    to.ownerId = 0;
-    bumpRevision(g.state);
-    const before = foldRouteYield(explainRouteYieldBetween(g.state, from, to));
-    from.buildings.push('tambo');
-    bumpRevision(g.state);
-    const after = foldRouteYield(explainRouteYieldBetween(g.state, from, to));
-    expect(after.food).toBe(before.food + 1);
-    expect(after.production).toBe(before.production + 1);
-
-    // The same building, the same caravan, one border: nothing.
-    to.ownerId = 1;
-    bumpRevision(g.state);
-    const abroad = foldRouteYield(explainRouteSenderYieldBetween(g.state, from, to));
-    from.buildings.splice(from.buildings.indexOf('tambo'), 1);
-    bumpRevision(g.state);
-    const abroadBare = foldRouteYield(explainRouteSenderYieldBetween(g.state, from, to));
-    expect(abroad.food).toBe(abroadBare.food);
-    expect(abroad.production).toBe(abroadBare.production);
   });
 
   it('no longer pays The Silk Road or Daughter Cities on a road (batch TT1)', () => {
@@ -262,7 +239,7 @@ describe('route capacity is a flat figure per building (batch TR1)', () => {
     // The readings taken without a ruling: the Harbour's route moved to the
     // Lighthouse, and the Colossus and the three leaders' rows keep their one.
     expect(buildingDef('harbour').routeSlots).toBeUndefined();
-    for (const id of ['colossus', 'tambo', 'longjiangDockyard', 'funduq'] as const) {
+    for (const id of ['colossus', 'funduq'] as const) {
       expect(buildingDef(id).routeSlots, id).toBe(1);
     }
   });
@@ -315,12 +292,6 @@ describe('a city stat counted in citizens', () => {
     // And a row with no count still pays its flat once: the Palisade's stones
     // are a building field, and the walls of the empire's law are unchanged.
     expect(buildingDef('palisade').cityStat!.amount).toBeGreaterThan(0);
-  });
-
-  it('says what buys a helping, in the count\u2019s own noun', () => {
-    expect(describeCard('theTheodosianWalls').map((clause) => stripRefs(clause.text))).toContain(
-      'every city: +1 city defence per 2 citizens',
-    );
   });
 });
 

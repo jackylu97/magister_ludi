@@ -12,7 +12,7 @@ import { cardRulePercent, explainCardCityYields, windfallPayout } from '../../sr
 import { type OrderId } from '../../src/sim/statecraftData';
 import { BUILDING_UNLOCK_TECH, techDef } from '../../src/sim/techData';
 import { unitDef } from '../../src/sim/unitData';
-import { wagerCount } from '../../src/sim/wagers';
+
 import { cityContext, foldTile } from '../../src/sim/yields/hex';
 import { at, bareState } from './improvementHelpers';
 
@@ -213,6 +213,5 @@ describe('the approved wonder review', () => {
     const { state, home } = board();
     state.ageClose = { age: 2, turn: state.turn };
     raise(state, home, 'machuPicchu');
-    expect(wagerCount(state, 0, 'wondersOfThisAge')).toBe(1);
   });
 });

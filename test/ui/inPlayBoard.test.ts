@@ -62,12 +62,12 @@ import {
 import { roundYield } from '../../src/sim/yieldFormat';
 import type { InPlayEntry } from '../../src/ui/inPlayPieces';
 import type { OrderId } from '../../src/sim/statecraftData';
-import { DEEDS, boardWithDeeds, inPlayGame } from './inPlayHelpers';
+import { DEEDS, boardWithDeeds, inPlayFixture } from './inPlayHelpers';
 import { type FakeNode, installFakeDom } from './keywordCardsHelpers';
 import { braceBody, uiSource } from './sourceHelpers';
 
 const SCREEN = uiSource('inPlayScreen.ts');
-const deeds = (): ReturnType<typeof boardWithDeeds> => boardWithDeeds(inPlayGame(30));
+const deeds = (): ReturnType<typeof boardWithDeeds> => boardWithDeeds(inPlayFixture('opening'));
 
 let restore: (() => void) | null = null;
 afterEach(() => {
@@ -434,4 +434,3 @@ describe('the words', () => {
     }
   });
 });
-

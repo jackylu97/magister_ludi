@@ -345,20 +345,6 @@ describe('the units doc is the roster, printed', () => {
     ).toBe(region);
   });
 
-  it('leaves every retired row out of the tables', async () => {
-    // The rule said from the other end, so the reason is legible: the tables are
-    // what an empire can raise, and a row nobody can raise is a row nobody
-    // balances. The row itself stays in the data — a save may name it.
-    const withdrawn = UNIT_TYPE_IDS.filter((id) => unitDef(id).retired === true);
-    expect(withdrawn.length).toBeGreaterThan(0);
-    const io = await fs();
-    const doc = io.readFileSync(DOC_PATH, 'utf8');
-    const region = doc.slice(regionStart(doc));
-    for (const id of withdrawn) {
-      expect(region, unitDef(id).name).not.toContain(`| ${unitDef(id).name} |`);
-    }
-  });
-
   it('keeps the notes the user wrote', async () => {
     // The round trip, pinned: whatever stands in a Notes cell is what the next
     // regeneration prints back into it. Without this the balance pass is one

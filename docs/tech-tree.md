@@ -323,15 +323,12 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 | Surveying | II | 4 | 100 | The Wheel | The Surveyors' Charter | — | Aqueduct | workers may build Qanat |
 | Cataloguing | II | 4 | 100 | Writing | The Librarians' Charter | — | Mouseion ‡ | — |
 | Glassmaking | II | 5 | 190 | Chronology | The Glassmakers' Charter | — | Glasshouse | — |
-| Medicine | III | 6 | 360 | The High Temple | — | — | Bimaristan ‡ | — |
 | Scholasticism | II | 5 | 190 | Epic Poetry | The Schoolmen's Charter | — | Cathedral School | — |
 | Papermaking | III | 7 | 650 | Rhetoric | The Paper-Makers' Charter | — | Scriptorium | — |
 | Printing | III | 7 | 650 | Rhetoric | The Printers' Charter | — | Aldine Press ‡ | — |
 | Mechanics | III | 8 | 1150 | Mathematics | The Mechanists' Charter | — | — | — |
 | Gunfounding | IV | 10 | 3250 | Machinery | The Gunfounders' Charter | — | Tophane ‡ | — |
 | Chemistry | IV | 10 | 3250 | Geomancy | The Alchemists' Charter | — | — | — |
-| Military Architecture | IV | 10 | 3250 | Castellany | — | — | Bastion | — |
-| Naval Gunnery | IV | 12 | 8000 | The Astrolabe | — | — | — | — |
 | Sapping | IV | 10 | 3250 | Machinery | The Sappers' Charter | — | — | — |
 | Instrument-Making | III | 8 | 1150 | Mathematics | The Instrument-Makers' Charter | — | Orrery | — |
 
@@ -344,8 +341,6 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Mechanics** — Onager: Catapult and Trebuchet +1 range
 - **Mechanics** — Repeating Crossbow: Archer to Crossbowman move after attacking
 - **Chemistry** — Grenadier: Warrior to Longswordsman +1 combat strength per charter you hold
-- **Naval Gunnery** — Galleass: Gun Galley and Frigate +3 combat strength
-- **Naval Gunnery** — Galleass: Gun Galley and Frigate blockade a foreign city they stand beside on the water: its sea lanes close and its trade routes pay nothing
 - **Sapping** — Siege units remove 5% of the production stored for The Magnum Opus per hit on its city
 
 ### The verbs the tree hands over
@@ -365,5 +360,3 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 | The Long Count | Chronology | empire | Spend faith to redraw an Order draft |
 | Open Ocean | The Astrolabe | empire | Ships and embarked units cross deep ocean |
 | Open Borders | Writing | empire | Open-borders treaties |
-| Votive Offering | — | city | A city may give faith to whatever it is building: the faith the rite costs becomes production. |
-| Restoring of the Host | — | city | A city may spend faith to heal every unit of yours standing in land that follows your religion. |

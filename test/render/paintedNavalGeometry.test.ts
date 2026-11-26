@@ -8,7 +8,7 @@ import units from '../../data/units.json';
 describe('painted naval silhouette contracts', () => {
   it('preserves every naval roster mast count on a hull without a chess plinth', () => {
     const naval = UNIT_TYPE_IDS.filter(type => unitDef(type).category === 'naval');
-    expect(naval).toHaveLength(14);
+    expect(naval).toHaveLength(13);
     for (const type of naval) {
       const scene = createPrimitiveUnitScene(type) as Group;
       const names: string[] = [];

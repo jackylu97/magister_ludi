@@ -1,3 +1,5 @@
+import { useFixtures } from '../sim/charterSlipFixtures';
+useFixtures();
 /**
  * **The price list, the slip and the "Opened" stamp** (Scientific batch S10,
  * the approved prototype `docs/plans/mockups/charter-ux.html` steps 1 to 4).
@@ -85,16 +87,16 @@ describe('a technology’s price, as every screen quotes it', () => {
   it('prints the first line plain and every later line signed, with a real minus', () => {
     expect(priceLineFigure({ label: 'Column 8', amount: 1150 }, 0)).toBe('1150');
     expect(priceLineFigure({ label: 'A card +10%', amount: 115 }, 1)).toBe('+115');
-    expect(priceLineFigure({ label: 'The Commonplace Book -15%', amount: -173 }, 1)).toBe('−173');
+    expect(priceLineFigure({ label: 'Rule input 1 -15%', amount: -173 }, 1)).toBe('−173');
   });
 
-  it('applies The Commonplace Book to the discounted charter price and floors once', () => {
+  it('applies Rule input 1 to the discounted charter price and floors once', () => {
     const g = researchingGame();
-    seat(g.state, 0, 'theCommonplaceBook');
+    seat(g.state, 0, 'commerceOpenMarket');
     const list = techPriceList(g.state, playerById(g.state, 0)!, 'mechanics');
     expect(list.lines).toHaveLength(3);
     expect(list.lines[1]!).toEqual({ label: 'Charter technology 50% of column price', amount: -575 });
-    expect(list.lines[2]!.label).toContain('The Commonplace Book');
+    expect(list.lines[2]!.label).toContain('Rule input 1');
     expect(list.lines[2]!.amount).toBe(-87);
     expect(list.total).toBe(488);
   });
@@ -125,7 +127,7 @@ describe('a technology’s price, as every screen quotes it', () => {
 describe('the slip on a technology charter’s card', () => {
   it('is the technology, its age, its price for this empire, and the turns', () => {
     const g = researchingGame();
-    seat(g.state, 0, 'theCommonplaceBook');
+    seat(g.state, 0, 'commerceOpenMarket');
     const parts = charterOfferParts(g.state, 0, 'theMechanistsCharter');
     expect(parts.slip).toBeDefined();
     const slip = parts.slip!;
@@ -140,7 +142,7 @@ describe('the slip on a technology charter’s card', () => {
 
   it('is priced for the seat that holds the offer, not for a rival', () => {
     const g = researchingGame();
-    seat(g.state, 0, 'theCommonplaceBook');
+    seat(g.state, 0, 'commerceOpenMarket');
     expect(charterOfferParts(g.state, 1, 'theMechanistsCharter').slip!.total.startsWith('575')).toBe(true);
   });
 
@@ -156,10 +158,10 @@ describe('the slip on a technology charter’s card', () => {
 
   it('is absent on a card that opens no technology', () => {
     const g = researchingGame();
-    expect(charterOfferParts(g.state, 0, 'theCommonplaceBook')).toEqual({});
-    expect(charterTechOf('theCommonplaceBook')).toBeNull();
+    expect(charterOfferParts(g.state, 0, 'commerceOpenMarket')).toEqual({});
+    expect(charterTechOf('commerceOpenMarket')).toBeNull();
     // A retired charter naming a technology the tree never held draws nothing.
-    expect(charterTechOf('theMetallurgistsCharter')).toBeNull();
+    expect(charterTechOf('commerceSaltTithes')).toBeNull();
     expect(charterTechOf('theMechanistsCharter')).toBe('mechanics');
   });
 

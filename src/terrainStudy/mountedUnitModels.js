@@ -1,8 +1,8 @@
 import * as T from 'three';
 
-export const cavalryVariants=['cataphract','knight','knightsTemplar','tangCavalry','chanyuGuard','gendarme','mandekalu'];
-export const mountedRangedVariants=['whistlingArrow','xiongnuHorseArcher','camelArcher'];
-export const chariotVariants=['chariot','scythedChariot','chariotArcher'];
+export const cavalryVariants=['cataphract','knight','knightsTemplar','gendarme','mandekalu'];
+export const mountedRangedVariants=['xiongnuHorseArcher','camelArcher'];
+export const chariotVariants=['chariot','chariotArcher'];
 export const mountedVariants=[...cavalryVariants,...mountedRangedVariants,...chariotVariants];
 
 const plate=(kit,name,points,depth,mat,x=0,y=0,z=0)=>{
@@ -49,11 +49,7 @@ export function addMountedEquipment(kit,type,bust){
   }
  };
  if(mountedRangedVariants.includes(type)){
-  if(type==='whistlingArrow'){
-   rod('Whistling arrow display shaft',[.32,.78,-.12],[.32,1.59,-.12],.010,gold,6);
-   sphere('Whistling arrow hollow bulb',.046,ivory,.32,1.50,-.12,8,5);
-   plate(kit,'Whistling arrow leaf',[[0,0],[-.027,.04],[0,.11],[.027,.04]],.015,gold,.32,1.55,-.12);
-  }else if(type==='xiongnuHorseArcher'){
+  if(type==='xiongnuHorseArcher'){
    const p=plate(kit,'Steppe saddlecloth',[[-.19,0],[.19,0],[.16,-.15],[0,-.20],[-.16,-.15]],.027,ownerShade,0,.48,.27);
    box('Steppe ivory saddlecloth bar',[.27,.025,.017],ivory,0,.415,.29);
    for(const x of [-.11,0,.11])rod(`Steppe fringe ${x}`,[x,.34,.29],[x,.29,.29],.009,gold,4);
@@ -66,8 +62,6 @@ export function addMountedEquipment(kit,type,bust){
  if(type==='cataphract'){lance(1.70);barding(4);}
  else if(type==='knight'){lance(1.62);shield();}
  else if(type==='knightsTemplar'){lance(1.62);shield(true);}
- else if(type==='tangCavalry'){lance(1.62,true);barding(3);}
- else if(type==='chanyuGuard'){lance(1.76,true);shield();barding(2);}
  else if(type==='gendarme'){lance(1.84);shield();barding(3);sphere('Gendarme enamel crest',.061,owner,.02,1.41,-.025,8,5).scale.set(.65,1.6,.7);}
  else if(type==='mandekalu'){lance(1.58);barding(3,true);}
  else throw new Error(`Unknown mounted equipment ${type}`);
@@ -106,7 +100,7 @@ export function addChariot(kit,type){
   const hub=cylinder(`Chariot ivory hub ${side}`,.039,.065,ivory,side*.345,.44,0,.039,8);hub.rotation.z=Math.PI/2;
   box(`Chariot side ${side}`,[.033,.22,.33],owner,side*.22,.58,-.01);
   rod(`Chariot rail ${side}`,[side*.22,.70,-.18],[side*.22,.70,.19],.015,gold,6);
-  if(type==='scythedChariot')plate(kit,`Chariot scythe ${side}`,[[0,0],[side*.19,.025],[side*.27,.10],[side*.21,-.035],[0,-.04]],.023,ivory,side*.35,.46,.015);
+
  }
  plate(kit,'Chariot curved breastwork',[[-.24,0],[.24,0],[.23,.20],[.15,.27],[-.15,.27],[-.23,.20]],.035,owner,0,.47,.205);
  // The crest of the breastwork is the chariot's band in the seat's second colour. Later ages add a band on each

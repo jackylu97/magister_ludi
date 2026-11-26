@@ -671,7 +671,6 @@ describe('packChart', () => {
     expect(packed.bowed).toEqual([
       { bow: 16, from: 'currency', to: 'stateWorkforce' },
       { bow: 16, from: 'shipwrights', to: 'paperMoney' },
-      { bow: 16, from: 'kingship', to: 'theExaminationHall' },
       { bow: -16, from: 'philosophy', to: 'theology' },
     ]);
   });

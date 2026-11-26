@@ -34,18 +34,14 @@ import { describe, expect, it } from 'vitest';
 
 import {
   type BuildingId,
-  BUILDING_IDS,
   buildingDef,
-  isBuildingId,
 } from '../../src/sim/buildingData';
 import {
-  buildingAdjacentHeal,
   buildingDemandRelief,
   buildingPurchaseDiscount,
   cityIsWatered,
-  foldBuildingCityStat,
 } from '../../src/sim/buildingEffects';
-import { cityMaxHp } from '../../src/sim/combat';
+
 import {
   realiseItem,
   explainGrowthPercent,
@@ -62,7 +58,7 @@ import {
 import { explainHappiness } from '../../src/sim/meters';
 import { type Tile, createMap, getTileAt } from '../../src/sim/map';
 import { explainPurchaseCost, purchaseError } from '../../src/sim/purchase';
-import { performRiteAt, riteError, riteTurnsFor } from '../../src/sim/religion';
+import { performRiteAt, riteError } from '../../src/sim/religion';
 import {
   explainCardCityYields,
   explainCardPercentYields,
@@ -71,18 +67,10 @@ import {
   foldCardYields,
   slotTypesOf,
 } from '../../src/sim/statecraft';
-import {
-  DOCTRINE_IDS,
-  type OrderId,
-  ORDER_IDS,
-  doctrineDef,
-  orderDef,
-  orderIsDealt,
-} from '../../src/sim/statecraftData';
-import { FOLLOWER_BELIEF_IDS, beliefDef } from '../../src/sim/religionData';
+
 import { type City, type GameState, playerById, bumpRevision } from '../../src/sim/state';
-import { buildError, gatingTech, isUnlocked } from '../../src/sim/tech';
-import { ALL_TECH_IDS, techDef } from '../../src/sim/techData';
+import { buildError } from '../../src/sim/tech';
+
 import { resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
 
@@ -121,298 +109,12 @@ function capitalOf(state: GameState, playerId = 0): City {
   return foundCityAt(state, playerId, at(state, 4, 5));
 }
 
-/** Slots a charter, growing the spread the way `statecraft.test.ts` does. */
-function slot(state: GameState, playerId: number, id: OrderId): void {
-  const sc = playerById(state, playerId)!.statecraft;
-  if (!sc.orders.includes(id)) sc.orders.push(id);
-  sc.slots.push({ card: id, sealedUntil: state.turn });
-  bumpRevision(state);
-}
-
-/** Takes every card back out of the spread. */
-function clearSlots(state: GameState, playerId: number): void {
-  playerById(state, playerId)!.statecraft.slots = [];
-  bumpRevision(state);
-}
-
 /** Raises buildings in a town the way a completed queue row would leave it. */
 function raise(state: GameState, city: City, ...ids: BuildingId[]): void {
   city.buildings.push(...ids);
   bumpRevision(state);
   refreshCityDerived(state, city);
 }
-
-/** Every charter row: the Order, and the building it opens. */
-const CHARTERS: { order: OrderId; building: BuildingId }[] = ORDER_IDS.filter(
-  // **A retired charter is not one of the family.** The Toolmakers' Charter
-  // opened the Smithy and nothing else, and the user's tree pass of 2026-09-10
-  // (`docs/flags.md` (uuu)) moved the Smithy into the tree at Bronze Panoply —
-  // so the row is `retired: true`, out of every pool, kept for saves and for the
-  // Compendium's record. Filtered here rather than named in an exception list,
-  // exactly as `statecraftDocSync` filters the doc: the family is the *live*
-  // rows, and a twelfth charter written tomorrow joins it with no edit.
-  //
-  // **Re-pinned for the decks rework** (D1a): every pre-rework Order row is
-  // `retired: true`, dealt by nobody, and this file tests the *shape* — a
-  // building opened by a slotted card — not the catalogue. The family is the
-  // retired shelf's eleven: a row retired by D1a alone carries no `note`
-  // (every earlier withdrawal wrote one). D1b re-cuts this against the new
-  // charter rows (`OrderDef.charter`, granted on the pick, never seated).
-  (id) => orderDef(id).note === undefined,
-)
-  .flatMap((id) =>
-    orderDef(id)
-      .effects.filter((effect) => effect.kind === 'unlocksBuilding')
-      .map((effect) => ({ order: id, building: effect.building })),
-  )
-  // **A building the tree opens has left the family** (Scientific batch S4).
-  // The retired Scriveners' Charter still names the Scriptorium, but
-  // Papermaking opens that row now (the Paper-Makers' Charter), as the tree
-  // pass moved the Smithy into the tree. A row a technology names is opened by
-  // the tree, not by a slotted card, so the claims below are not about it.
-  // `MOVED_INTO_THE_TREE` pins what moved.
-  .filter(({ building }) => gatingTech('building', building) === null);
-
-/**
- * The retired charters whose building a technology opens now: the Scriveners'
- * Charter, whose Scriptorium Papermaking opens since Scientific batch S4.
- */
-const MOVED_INTO_THE_TREE: readonly OrderId[] = ['scrivenersCharter'];
-
-/**
- * **The shelf's eleven, and D1b's own** — the family splits in two now.
- *
- * The eleven are the pre-rework rows, retired with the whole shelf by D1a and
- * kept for saves and the Compendium; every ledger claim below is raised off
- * them, because they are the rows that wrote the mechanism. D1b's deck files
- * reach for the same mechanism — The Senate Charter opens the Assembly Hall
- * that The Senatus used to — and a row that does is in this family too: it is
- * the *shape* this file tests, not the catalogue.
- *
- * Split rather than merged, because "one building, one charter" is a claim
- * about what a player can be *dealt*: a retired row and its live successor
- * naming one building is a succession, not a collision, and it is only two
- * dealt rows naming one that would be a bug.
- */
-const SHELF_CHARTERS = CHARTERS.filter(({ order }) => orderDef(order).retired === true);
-const LIVE_CHARTERS = CHARTERS.filter(({ order }) => orderIsDealt(order));
-
-/** The two rows the batch first opened early, and the tree keeps to itself. */
-const THE_TREE_KEEPS: readonly BuildingId[] = ['mint', 'observatory'];
-
-// --- the register -----------------------------------------------------------
-
-describe('the charters as a family', () => {
-  it('keeps five slotted building unlocks on the retired shelf', () => {
-    // Eleven, then ten while the tree pass held the Toolmakers' Charter's door
-    // shut, and eleven again since batch S2 re-opened that row as **The
-    // Vizierate** over a different building — The Vizier's Hall. **D1b adds the
-    // first live one**: the Magisterial deck's Senate Charter, which re-opens
-    // the Assembly Hall its retired ancestor named. A thirteenth is a JSON row
-    // and inherits every claim in this file. **Ten again since Scientific
-    // batch S4**: Papermaking opens the Scriveners' Scriptorium now.
-    expect(SHELF_CHARTERS.length).toBe(5);
-    expect(LIVE_CHARTERS.map((entry) => entry.order)).toEqual([]);
-    expect(CHARTERS.length).toBe(SHELF_CHARTERS.length + LIVE_CHARTERS.length);
-    for (const { order, building } of CHARTERS) {
-      expect(isBuildingId(building), `${order} → ${building}`).toBe(true);
-      // A row a card opens must say so on its own row, or `isUnlocked` never
-      // asks the cards at all and the building is buildable from turn one —
-      // `unlockedByCard`'s original failure, and the one way a charter can be
-      // written and be worth nothing.
-      expect(buildingDef(building).unlockedByCard, building).toBe(true);
-    }
-  });
-
-  it('opens each charter building from exactly one charter on each shelf', () => {
-    // **One dealt card a building.** Read per shelf since D1b: the eleven
-    // retired rows are unique among themselves, the dealt rows are unique among
-    // themselves, and a building named by one of each — the Assembly Hall — is
-    // a succession rather than a collision, since a retired row is in no pool
-    // and no player can ever hold both.
-    for (const family of [SHELF_CHARTERS, LIVE_CHARTERS]) {
-      const names = family.map((entry) => entry.building);
-      expect(new Set(names).size).toBe(names.length);
-    }
-    // And every row carrying the marker is opened by exactly one card of
-    // *some* class: a building marked `unlockedByCard` that no card names is a
-    // row nobody can ever build. The charters are the Orders' half; the Gilded
-    // Hall's Court is a Doctrine; and since batch B3 (2026-09-08) the four
-    // faith houses — the Mosque, the Wat, the Gurdwara, the Dar-e Mehr — are
-    // opened by a **follower belief** each, for whoever owns a following town.
-    // Walked here rather than excused by name, so a fifth house written with
-    // the marker and no belief fails the build exactly as a charter would.
-    // Batch DT15: The House of Worship is a second way into the four houses, in a
-    // devout town. A scoped row on a `followingOnly` building is that second door,
-    // so the belief is still the one card that opens the house.
-    const byDoctrine = DOCTRINE_IDS.filter(id => !doctrineDef(id).retired).flatMap((id) =>
-      doctrineDef(id)
-        .effects.filter((effect) => effect.kind === 'unlocksBuilding')
-        .filter((effect) => effect.scope === undefined || buildingDef(effect.building).followingOnly !== true)
-        .map((effect) => effect.building),
-    );
-    const byBelief = FOLLOWER_BELIEF_IDS.flatMap((id) =>
-      beliefDef(id)
-        .effects.filter((effect) => effect.kind === 'unlocksBuilding')
-        .map((effect) => effect.building),
-    );
-    // And a dealt deck charter whose grant names a building on its own row
-    // (`CharterSpec.unlocks.building`) — The Planters' Charter's Plantation
-    // House, the Commerce implementation batch.
-    const byCharter = ORDER_IDS.filter((id) => orderIsDealt(id)).flatMap((id) => {
-      const building = orderDef(id).charter?.unlocks.building;
-      return building === undefined ? [] : [building];
-    });
-    // And a technology whose card effects open a building early (Scientific
-    // batch S5: Surveying's Aqueduct, before Engineering opens it for
-    // everyone).
-    const byTech = ALL_TECH_IDS.flatMap((id) =>
-      (techDef(id).effects ?? [])
-        .filter((effect) => effect.kind === 'unlocksBuilding')
-        .map((effect) => effect.building),
-    );
-    // And a dealt Order that opens a row the tree names, early and in some
-    // towns (Scientific batch S8, The Forward Plans' University). The row
-    // leaves `CHARTERS` because a technology names it, so it is counted here.
-    const byEarlyOrder = ORDER_IDS.filter((id) => orderIsDealt(id)).flatMap((id) =>
-      orderDef(id)
-        .effects.filter((effect) => effect.kind === 'unlocksBuilding')
-        .map((effect) => effect.building)
-        .filter((building) => gatingTech('building', building) !== null),
-    );
-    // A live charter can replace a retired Order that opened the same building.
-    const activeCharterBuildings = new Set(byCharter);
-    const opened = [...new Set([
-      ...SHELF_CHARTERS.map((entry) => entry.building).filter((building) => !activeCharterBuildings.has(building)),
-      ...LIVE_CHARTERS.map((entry) => entry.building),
-    ])];
-    const everyOpener = [...opened, ...byDoctrine, ...byBelief, ...byCharter, ...byTech, ...byEarlyOrder];
-    expect(new Set(everyOpener).size).toBe(everyOpener.length);
-    for (const id of BUILDING_IDS) {
-      if (buildingDef(id).retired === true || buildingDef(id).unlockedByCard !== true) continue;
-      // A retained ordinary technology remains an unlock when its early card retires.
-      if (gatingTech('building', id) !== null) continue;
-      expect(everyOpener, id).toContain(id);
-    }
-  });
-
-  it('marks every charter uncommon, in the pool its worksheet block named', () => {
-    const pools: Record<string, string> = {
-      ritesCharter: 'governmentI',
-      scrivenersCharter: 'governmentII',
-      coinCharter: 'governmentII',
-      waterwrightsCharter: 'governmentII',
-      theSenatus: 'governmentII',
-      vigilCharter: 'governmentI',
-    };
-    // The shelf's eleven — the pools are a fact about the retired rows, which
-    // are the only ones that ever carried a `pool` (D1b's rows carry none). The
-    // Scriveners' Charter is still one of them, though its building left the
-    // family in Scientific batch S4.
-    expect(Object.keys(pools).length).toBe(SHELF_CHARTERS.length + MOVED_INTO_THE_TREE.length);
-    for (const [id, pool] of Object.entries(pools)) {
-      const def = orderDef(id as OrderId);
-      expect(def.pool, id).toBe(pool);
-      // ◆ on the worksheet. `statecraftDocSync` pins the two sides against each
-      // other; this pins the user's own mark, so a silent retune shows here too.
-      expect(def.rarity, id).toBe('uncommon');
-      // Retired by D1a with the whole shelf, kept for saves and the Compendium
-      // (see `CHARTERS`); D1b re-cuts this against the new charter rows.
-      expect(def.retired, id).toBe(true);
-    }
-  });
-
-  it('opens its building only while slotted, and shuts again when it comes out', () => {
-    const state = bench();
-    for (const { order, building } of CHARTERS) {
-      clearSlots(state, 0);
-      expect(isUnlocked(state, 0, 'building', building), `${building} before`).toBe(false);
-      slot(state, 0, order);
-      expect(isUnlocked(state, 0, 'building', building), `${building} slotted`).toBe(true);
-    }
-    clearSlots(state, 0);
-    for (const { building } of CHARTERS) {
-      expect(isUnlocked(state, 0, 'building', building), `${building} after`).toBe(false);
-    }
-  });
-
-  it('leaves a copy already raised standing when the charter is unslotted', () => {
-    const state = bench();
-    const city = capitalOf(state);
-    slot(state, 0, 'ritesCharter');
-    expect(buildError(state, 0, 'building', 'chapel', city)).toBeNull();
-    raise(state, city, 'chapel');
-    clearSlots(state, 0);
-    // The town keeps it and it keeps paying — only *raising another* is refused.
-    expect(city.buildings).toContain('chapel');
-    expect(riteTurnsFor(state, 0, 'omenReading', city)).toBe(15);
-    // And the refusal sends the player to the **deck**, not to the tree: nine of
-    // the eleven stand on no node at all, so "needs a technology" would be false.
-    expect(buildError(state, 0, 'building', 'chapel', city)).toContain('in one of your slots');
-    // And it says so for every charter building, because none of them stands on
-    // a node: the refusal is read off `unlockedByCard`, not typed per row. A
-    // retired building is refused as retired before any card is asked: the
-    // Keep, retired in Expansionist batch E0 so that the game has one Keep.
-    for (const { building } of CHARTERS) {
-      if (buildingDef(building).retired === true) {
-        expect(buildError(state, 0, 'building', building, city), building).toContain(
-          'no longer built',
-        );
-        continue;
-      }
-      expect(buildError(state, 0, 'building', building, city), building).toContain(
-        'in one of your slots',
-      );
-    }
-  });
-
-  it('leaves the Scriptorium to Papermaking, as the tree pass left the Smithy to the tree', () => {
-    // Scientific batch S4: the row lost `unlockedByCard` and its own `column`,
-    // and Papermaking names it. The retired charter keeps its effect for old
-    // saves, but slotting it opens nothing the tree has not opened.
-    for (const order of MOVED_INTO_THE_TREE) {
-      expect(orderDef(order).retired, order).toBe(true);
-      const opened = orderDef(order).effects.filter((effect) => effect.kind === 'unlocksBuilding');
-      expect(opened.length, order).toBeGreaterThan(0);
-      for (const effect of opened) {
-        expect(gatingTech('building', effect.building), order).not.toBeNull();
-        expect(buildingDef(effect.building).unlockedByCard, order).toBeUndefined();
-        expect(buildingDef(effect.building).column, order).toBeUndefined();
-      }
-    }
-    expect(gatingTech('building', 'scriptorium')).toBe('papermaking');
-    const state = bench();
-    slot(state, 0, 'scrivenersCharter');
-    expect(isUnlocked(state, 0, 'building', 'scriptorium')).toBe(false);
-  });
-
-  it('opens a row of its own, and never a row the tree names', () => {
-    // The one decision in the batch the user overruled the same day (see
-    // `docs/orders-and-doctrines.md`): the Mint Charter and the Stargazers'
-    // Charter first opened the tree's own Mint and Observatory *early*, and now
-    // hand over the Coinworks and the Orrery instead. So a charter building is
-    // named by no technology at all, and the two Æra IV rows are the tree's
-    // alone — a charter that reached for one again would fail here.
-    const state = bench();
-    const player = playerById(state, 0)!;
-    for (const { building } of CHARTERS) {
-      expect(gatingTech('building', building), building).toBeNull();
-    }
-    for (const building of THE_TREE_KEEPS) {
-      expect(buildingDef(building).unlockedByCard, building).toBeUndefined();
-      expect(CHARTERS.map((entry) => entry.building)).not.toContain(building);
-      expect(isUnlocked(state, 0, 'building', building)).toBe(false);
-    }
-    // Their nodes still open them, and nothing in the deck is asked about it.
-    player.techsResearched.push('paperMoney', 'theAstrolabe');
-    bumpRevision(state);
-    for (const building of THE_TREE_KEEPS) {
-      expect(isUnlocked(state, 0, 'building', building), building).toBe(true);
-    }
-    // The Gilded Hall is the other row no node names: nothing falls through.
-    expect(isUnlocked(state, 0, 'building', 'gildedHall')).toBe(false);
-  });
-});
 
 // --- the buildings ----------------------------------------------------------
 
@@ -438,18 +140,6 @@ describe('what each charter building does', () => {
     const done = performRiteAt(state, seat, city, 'omenReading');
     expect(done.turns).toBe(15);
     expect(seat.culturePool).toBe(0);
-  });
-
-  it('Keep — the walls hold longer, and friends beside them mend faster', () => {
-    const state = bench();
-    const city = capitalOf(state);
-    const before = cityMaxHp(city);
-    raise(state, city, 'keep');
-    expect(cityMaxHp(city)).toBe(before + 25);
-    // The heal is a list, like everything else `buildingEffects.ts` answers, so
-    // a wounded column can be told which walls mended it.
-    expect(buildingAdjacentHeal(city)).toEqual([{ source: 'Keep', amount: 5 }]);
-    expect(foldBuildingCityStat(buildingAdjacentHeal(city))).toBe(5);
   });
 
   it('Scriptorium — flat beakers always, the share only with an academy in the borders', () => {
@@ -487,7 +177,7 @@ describe('what each charter building does', () => {
     expect(explainPurchaseCost(state, 0, other.id, item, 'gold')!.total).toBe(list.total);
     // The row's own words are "with gold", so the faith bank is untouched: an
     // augur called out of the pool never passes the assayers.
-    const augur = { kind: 'unit', id: 'augur' } as const;
+    const augur = { kind: 'unit', id: 'prophet' } as const;
     const faith = explainPurchaseCost(state, 0, city.id, augur, 'faith')!;
     expect(faith.lines.some((line) => line.source.includes('Assay House'))).toBe(false);
   });
@@ -579,7 +269,8 @@ describe('what each charter building does', () => {
   it('Assembly Hall — refuses a town that is not the seat of government', () => {
     const state = bench();
     capitalOf(state);
-    slot(state, 0, 'theSenatus');
+    state.players[0]!.charteredBuildings.push('assemblyHall');
+    bumpRevision(state);
     const second = foundCityAt(state, 0, at(state, 10, 5));
     expect(cityScopeAdmits(state, second, { test: 'capital' })).toBe(false);
     // The refusal names the *place*, not the flag.
@@ -641,7 +332,7 @@ describe('what each charter building does', () => {
     // the narrowing, and it is the roster's own `isCivilian`.
     expect(purchaseError(state, 0, city.id, warrior, 'faith')).toContain('bought with gold');
     // The Reliquary's word is the wider one and sells both.
-    raise(state, city, 'reliquary');
+    raise(state, city, 'cathedral');
     expect(purchaseError(state, 0, city.id, warrior, 'faith')).toBeNull();
   });
 

@@ -62,18 +62,17 @@ function source(name: string): string {
 function rod(count: number): EarnedBead[] {
   const beads: EarnedBead[] = [];
   for (let i = 0; i < count; i++) {
-    beads.push({ id: 'theRoadBuilder', kind: 'quest', family: 'economic', turn: 10 + i });
+    beads.push({ id: 'theWagerOfThePurse', kind: 'grant', family: 'economic', turn: 10 + i });
   }
   return beads;
 }
 
 function news(over: Partial<BeadNews> = {}): BeadNews {
   return {
-    id: 'theRoadBuilder',
+    id: 'theWagerOfThePurse',
     name: 'The Road-Builder',
-    kind: 'quest',
+    kind: 'grant',
     family: 'economic',
-    boon: ['a die of the Magister'],
     rod: rod(3),
     ...over,
   };
@@ -88,15 +87,8 @@ describe('beadAwardFace', () => {
     // The Æra is `deckEraWord`'s, which is the screen's own numeral for a deck
     // key — one list of era words for the table and the sheet, whatever that
     // helper decides it is.
-    expect(face.line).toBe('quest · Æra III · economic');
+    expect(face.line).toBe('reward · economic');
     expect(face.eyebrow).toBe('a bead');
-  });
-
-  it('calls a reckoning a reckoning', () => {
-    // It is a bead on your rod like any other and gets a sheet, but it is not
-    // something you *did* — it is the age taking a measurement.
-    const face = beadAwardFace(news({ id: 'theMostCities', kind: 'reckoning' }), 1);
-    expect(face.eyebrow).toBe('a reckoning');
   });
 
   it('says what the deed asked, in the row’s own words', () => {
@@ -105,12 +97,7 @@ describe('beadAwardFace', () => {
     expect(face.deed).not.toBe(face.name);
   });
 
-  it('prints the boon the settlement paid, and never re-derives it', () => {
-    // `BeadAward.boon` is the settlement's own list, banked and stripped by
-    // `payBoon` before this sheet ever saw it.
-    expect(beadAwardFace(news(), 1).boon).toEqual(['a die of the Magister']);
-    expect(beadAwardFace(news({ boon: [] }), 1).boon).toEqual([]);
-  });
+
 
   it('draws the whole rod: a slot for each bead the threshold asks for, then the golden slot', () => {
     // The rod's length comes from the threshold, not from what the seat has
@@ -186,7 +173,6 @@ describe('beadAwardFace', () => {
         name: 'The Golden Bead',
         kind: 'grant',
         family: 'culture',
-        boon: [],
         rod: won,
       }),
       1,

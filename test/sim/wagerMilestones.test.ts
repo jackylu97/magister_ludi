@@ -220,6 +220,5 @@ describe('age milestones', () => {
     expect(state.players[0]!.beads.length).toBe(before);
     expect(state.wagerBook!.ages[1]!.seats[0]!.reached).toEqual([]);
     expect(milestonePickNeeded(state, 0)).toBe(true);
-    expect(state.wagers).toHaveLength(0);
   });
 });

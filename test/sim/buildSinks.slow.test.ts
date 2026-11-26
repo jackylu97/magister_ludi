@@ -28,9 +28,10 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { unitProductionCost } from '../../src/sim/cities';
+import { unitProductionCost, unitRosterCost } from '../../src/sim/cities';
 import { foldCity } from '../../src/sim/yields/town';
 import { createGame, dispatch } from '../../src/sim/game';
+import { RULES } from '../../src/sim/rulesData';
 import { unitDef } from '../../src/sim/unitData';
 
 describe('what the pass did to the opening', () => {
@@ -133,7 +134,7 @@ describe('what the pass did to the opening', () => {
      * **3.3⚙**, and the band it is drawn from is 2.2..6.6. The ground did not
      * move and neither did a price — the turn counts below are unchanged,
      * because ten light hammers over three and a third is still four turns.
-     * `tech.slow.test.ts` reads the same sweep from the tree's side.
+     * This file holds the shared opening-distribution check.
      */
     expect(median).toBeCloseTo(3.3, 10);
     expect(openings[0]).toBeGreaterThanOrEqual(2.2);
@@ -148,5 +149,11 @@ describe('what the pass did to the opening', () => {
     expect(turns('scout')).toBe(6);
     expect(turns('warrior')).toBe(6);
     expect(turns('worker')).toBe(5);
+    // Keep the roster-price checks beside the one shared seed distribution.
+    const light = RULES.production.unitSizeHammers.light;
+    const soldier = light + Math.floor((light * RULES.production.militaryPercent) / 100);
+    expect(unitRosterCost('scout')).toBe(soldier);
+    expect(unitRosterCost('warrior')).toBe(soldier);
+    expect(Math.ceil(unitRosterCost('warrior') / median)).toBe(6);
   }, 60_000);
 });

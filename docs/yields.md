@@ -438,8 +438,8 @@ banking (Entry XVIII.5).
   town, the route's own list as its destination receives it (the base, every
   card line, every share, the sea premium, the amplifier and the blockade),
   each line named for the card. It is not in `cityRouteYields`, so no card
-  that reads or multiplies a route reaches it and it never travels again, and
-  `Player.routeYieldsThisAge` leaves it out. It is a flat like the routes
+  that reads or multiplies a route reaches it and it never travels again.
+  It is a flat like the routes
   arriving, so step 12 stages it with the town's percentages. A route to
   another empire is not copied.
 - **An Order off its chair pays through its own lines** (batch DT11, Scutage, the
@@ -499,11 +499,11 @@ Occasions and the treasury's riders. They are named here so that *every* kind
 that can move one of the six voices is accounted for in exactly one of the two
 lists — the sync test reads both and refuses a kind that is in neither.
 
-`windfallRider` · `periodic` · `foundingRider` · `offerRider` · `projectRider` ·
-`purchaseRider` · `routeRider` · `upkeepRebate` · `upkeepSurcharge` ·
-`beadPerOccasion` · `renown` · `cityRenownPercent` · `levy` · `harvest`
+`windfallRider` · `periodic` · `foundingRider` · `offerRider` ·
+`purchaseRider` · `routeRider` · `upkeepRebate` ·
+`renown` · `cityRenownPercent` · `levy` · `harvest`
 
-The first ten pay through `windfallPayout` or through a cost fold — a one-time
+The cost and payment effects pay through `windfallPayout` or through a cost fold — a one-time
 grant is modifier-immune and composed once (Entry XVIII.5), and a keep is a bill
 rather than a yield. `renown` and `cityRenownPercent` pay **renown**, which is
 not one of the six voices and banks through `settleRenownWindfall`. `levy`

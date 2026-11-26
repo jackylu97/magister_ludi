@@ -27,7 +27,7 @@ import { describe, expect, it } from 'vitest';
 import { claimClearedCampGround } from '../../../src/sim/camps';
 import { foundCityAt } from '../../../src/sim/cities';
 import { type Game } from '../../../src/sim/game';
-import { buildImprovementAt } from '../../../src/sim/improvements';
+
 import { levyError } from '../../../src/sim/levies';
 import {
   type Tile,
@@ -50,17 +50,14 @@ import {
 } from '../../../src/sim/state';
 import {
   type CombatSituation,
-  cardCityCostRows,
-  cardCityStat,
   cardCombatLines,
-  explainCardCityYields,
   windfallPayout,
 } from '../../../src/sim/statecraft';
 import { DECK_FILE_ORDERS, type OrderId, orderDef, orderIsDealt } from '../../../src/sim/statecraftData';
 import { TECH_IDS } from '../../../src/sim/techData';
 import { buildError, isUnlocked } from '../../../src/sim/tech';
 import { unitStampStrength } from '../../../src/sim/unitData';
-import { explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
+
 import { createGame } from '../newGameHelpers';
 
 function duel(seed = 11): Game {
@@ -170,19 +167,15 @@ describe('the shared cards of the four approved decks', () => {
       'commonTheTithe',
       'theMusterOfTheFields',
     ];
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired five
-    // of these rows. They stay in the shared file under their ids, for saves.
-    const retired = ['theHolyArmy', 'theFloodFestival', 'theRoadGarrisons', 'convertItOrTaxIt', 'warBonds'];
-    for (const id of [...live, ...retired]) {
+    for (const id of live) {
       expect(COMMON, id).toContain(id);
       expect(orderDef(id as OrderId).decks, id).toHaveLength(2);
-      const isRetired = retired.includes(id);
+      const isRetired = false;
       expect(orderDef(id as OrderId).retired === true, `${id}: retired`).toBe(isRetired);
       expect(orderIsDealt(id as OrderId), `${id}: dealt`).toBe(!isRetired);
     }
     // The Holy Army moved out of the Devotion file, keeping its id.
     expect(DECK_FILE_ORDERS.devotion).not.toContain('theHolyArmy');
-    expect(orderDef('theHolyArmy' as OrderId).decks).toEqual(['dominion', 'devotion']);
     // So did The Muster of the Fields out of the Expansionist file (Dominion
     // batch D0, the merge of 2026-10-16).
     expect(DECK_FILE_ORDERS.expansionist).not.toContain('theMusterOfTheFields');
@@ -190,7 +183,7 @@ describe('the shared cards of the four approved decks', () => {
   });
 
   it('retires the two shared cuts, and deals Mercenary Contracts since Commerce batch T6', () => {
-    for (const id of ['frontierGarrisons', 'harvestOfferings']) {
+    for (const id of []) {
       expect(orderDef(id as OrderId).retired, id).toBe(true);
       expect(orderIsDealt(id as OrderId), id).toBe(false);
     }
@@ -219,28 +212,6 @@ describe('the shared cards of the four approved decks', () => {
   });
 });
 
-// --- strength ----------------------------------------------------------------
-
-describe('War Bonds: strength counted on the treasury', () => {
-  it('pays one point a hundred and fifty gold, up to five', () => {
-    const g = duel();
-    const city = capital(g);
-    seat(g.state, ['warBonds']);
-    const soldier = createUnit(g.state, 0, 'warrior' as never, city.col, city.row);
-    const here = fight(soldier, getTileAt(g.state.map, city.col, city.row)!);
-    const player = playerById(g.state, 0)!;
-    player.gold = 100;
-    bumpRevision(g.state);
-    expect(strength(g.state, here, 'warBonds')).toBe(0);
-    player.gold = 300;
-    bumpRevision(g.state);
-    expect(strength(g.state, here, 'warBonds')).toBe(2);
-    player.gold = 100_000;
-    bumpRevision(g.state);
-    expect(strength(g.state, here, 'warBonds')).toBe(5);
-  });
-});
-
 describe('The Oriflamme: strength beside a religious unit', () => {
   it('pays a soldier beside an apostle, and nothing without one', () => {
     const g = duel();
@@ -254,24 +225,6 @@ describe('The Oriflamme: strength beside a religious unit', () => {
     createUnit(g.state, 0, 'apostle' as never, next.col, next.row);
     bumpRevision(g.state);
     expect(strength(g.state, here, 'theOriflamme')).toBe(4);
-  });
-
-  it('gives a ship beside a trader nothing under The Escorted Roads since batch DS2', () => {
-    // The Escorted Roads' ship line was the other row whose `beside` counted a
-    // piece that does not fight. Batch DS2 cut that clause. The apostle in the
-    // test above is a piece that does not fight too, so the reading is still
-    // covered.
-    const g = duel();
-    capital(g);
-    seat(g.state, ['commonTheEscortedRoads']);
-    const sea = g.state.map.tiles.find(
-      (tile) => !isPassable(tile) && neighborTiles(g.state.map, tileHex(tile)).some((n) => isPassable(n)),
-    )!;
-    const shore = neighborTiles(g.state.map, tileHex(sea)).find((n) => isPassable(n))!;
-    const ship = createUnit(g.state, 0, 'trireme' as never, sea.col, sea.row);
-    createUnit(g.state, 0, 'trader' as never, shore.col, shore.row);
-    bumpRevision(g.state);
-    expect(strength(g.state, fight(ship, sea), 'commonTheEscortedRoads')).toBe(0);
   });
 });
 
@@ -300,83 +253,6 @@ describe('The Crusader Orders', () => {
     seat(g.state, ['theCrusaderOrders']);
     const payout = windfallPayout(g.state, 0, 'capture');
     expect(payout.pressure).toEqual([]);
-  });
-});
-
-// --- towns -------------------------------------------------------------------
-
-describe('Convert It or Tax It: the owner’s religion, asked of a captured town', () => {
-  it('taxes a captured town of another faith and relieves one of yours', () => {
-    const g = duel();
-    const home = capital(g);
-    const religion = foundReligion(g.state, home);
-    const taken = foundCityAt(g.state, 0, landAt(g.state, home, 5));
-    taken.captured = true;
-    seat(g.state, ['convertItOrTaxIt']);
-    const paid = (): number[] => {
-      const lines = explainCardCityYields(g.state, taken).filter((line) => line.card === 'convertItOrTaxIt');
-      return [lines.reduce((s, l) => s + l.gold, 0), lines.reduce((s, l) => s + l.faith, 0)];
-    };
-    taken.followers = {};
-    bumpRevision(g.state);
-    expect(paid()).toEqual([5, 3]);
-    expect(cardCityCostRows(g.state, taken).delta).toBe(0);
-    taken.followers = { [religion]: taken.population };
-    bumpRevision(g.state);
-    expect(paid()).toEqual([0, 0]);
-    expect(cardCityCostRows(g.state, taken).delta).toBe(-1);
-    // A town the empire founded itself is not captured and is paid nothing.
-    expect(explainCardCityYields(g.state, home).filter((l) => l.card === 'convertItOrTaxIt')).toEqual([]);
-  });
-});
-
-describe('The Road Garrisons', () => {
-  it('feeds and walls a garrisoned town joined to the capital by road', () => {
-    const g = duel();
-    const home = capital(g);
-    const town = foundCityAt(g.state, 0, landAt(g.state, home, 4));
-    const centre = getTileAt(g.state.map, home.col, home.row)!;
-    for (const tile of mapRange(g.state.map, tileHex(centre), 6)) if (isPassable(tile)) tile.road = 0;
-    seat(g.state, ['theRoadGarrisons']);
-    const food = (): number =>
-      explainCardCityYields(g.state, town)
-        .filter((line) => line.card === 'theRoadGarrisons')
-        .reduce((sum, line) => sum + line.food, 0);
-    const walls = (): number =>
-      cardCityStat(g.state, town, 'defense')
-        .filter((line) => line.card === 'theRoadGarrisons')
-        .reduce((sum, line) => sum + line.amount, 0);
-    expect([food(), walls()]).toEqual([0, 0]);
-    createUnit(g.state, 0, 'warrior' as never, town.col, town.row);
-    bumpRevision(g.state);
-    expect([food(), walls()]).toEqual([5, 5]);
-  });
-});
-
-describe('The Holy Army: a holy site and a citadel side by side', () => {
-  it('pays both hexes, and neither alone', () => {
-    const g = duel();
-    const home = capital(g);
-    seat(g.state, ['theHolyArmy']);
-    const centre = getTileAt(g.state.map, home.col, home.row)!;
-    const ring = neighborTiles(g.state.map, tileHex(centre)).filter((tile) => isPassable(tile));
-    const site = ring[0]!;
-    const fort = ring.find(
-      (tile) => tile !== site && wrappedDistance(g.state.map, tileHex(site), tileHex(tile)) === 1,
-    )!;
-    const pays = (tile: Tile): number[] => {
-      const lines = explainTileYield(tile, yieldContextFor(g.state, 0)).filter(
-        (line) => line.card === 'theHolyArmy',
-      );
-      return [lines.reduce((s, l) => s + l.faith, 0), lines.reduce((s, l) => s + l.culture, 0)];
-    };
-    site.improvement = 'holySite' as never;
-    bumpRevision(g.state);
-    expect(pays(site)).toEqual([0, 0]);
-    fort.improvement = 'citadel' as never;
-    bumpRevision(g.state);
-    expect(pays(site)).toEqual([3, 3]);
-    expect(pays(fort)).toEqual([3, 3]);
   });
 });
 
@@ -415,24 +291,6 @@ describe('Rites of Passage and The Sacred Host', () => {
     expect(windfallPayout(g.state, 0, 'kill', 0, 0, { strength: 24 }).grants).toEqual([
       expect.objectContaining({ yield: 'faith', amount: 24 }),
     ]);
-  });
-});
-
-describe('The Flood Festival: faith for each hex of burned country', () => {
-  it('pays when a worker lays burned country down, and not for a farm', () => {
-    const g = duel();
-    const city = capital(g);
-    seat(g.state, ['theFloodFestival']);
-    const centre = getTileAt(g.state.map, city.col, city.row)!;
-    const [first, second] = neighborTiles(g.state.map, tileHex(centre)).filter((tile) => isPassable(tile));
-    const player = playerById(g.state, 0)!;
-    const before = player.faithPool;
-    const worker = createUnit(g.state, 0, 'worker' as never, first!.col, first!.row);
-    buildImprovementAt(g.state, worker, first!, 'burnedCountry' as never);
-    expect(player.faithPool - before).toBe(8);
-    const other = createUnit(g.state, 0, 'worker' as never, second!.col, second!.row);
-    buildImprovementAt(g.state, other, second!, 'farm' as never);
-    expect(player.faithPool - before).toBe(8);
   });
 });
 

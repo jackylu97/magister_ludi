@@ -107,7 +107,6 @@ const FORM_INK: Readonly<Record<InPlayForm, string>> = {
   government: 'gilt',
   doctrine: 'gilt',
   order: 'order',
-  malice: 'malice',
   chair: 'chair',
   wonder: 'wonder',
   belief: 'belief',
@@ -123,7 +122,6 @@ const FORM_INK: Readonly<Record<InPlayForm, string>> = {
 export const FORM_MARK: Readonly<Record<Exclude<InPlayForm, 'order' | 'government' | 'doctrine' | 'ability'>, InPlayMarkId>> = {
   charter: 'commission',
   open: 'commission',
-  malice: 'malice',
   chair: 'chair',
   wonder: 'wonder',
   belief: 'belief',
@@ -256,18 +254,6 @@ export function temporaryTagNode(entry: InPlayEntry, plate: readonly PlateFigure
   return form;
 }
 
-/** **A malice's card**, for the council's tray: the broken seal, the name, its note and its cost. */
-export function maliceCardNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions = {}): HTMLElement {
-  const form = dress(element('div', 'ip-malice'), entry, options);
-  const ring = element('span', 'ip-ring');
-  ring.append(inPlayMarkNode(inPlayMarkDataUri('malice')));
-  form.append(ring, element('b', 'ip-name', entry.name));
-  const text = pieceTextNode(entry);
-  if (text !== null) form.append(text);
-  form.append(figuresNode(plate));
-  return form;
-}
-
 /** The top form of a stack's piece, by its kind. A council piece has none: it is an edge. */
 export function topFormNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions & { text?: boolean } = {}): HTMLElement {
   switch (entry.form) {
@@ -282,8 +268,6 @@ export function topFormNode(entry: InPlayEntry, plate: readonly PlateFigure[] | 
       return legacyMedalNode(entry, plate, options);
     case 'timed':
       return temporaryTagNode(entry, plate, options);
-    case 'malice':
-      return maliceCardNode(entry, plate, options);
     case 'ability':
       return abilityCardNode(entry, plate, options);
     default:
@@ -448,16 +432,13 @@ function cardName(name: string, className = 'ip-card-name'): HTMLElement {
   return node;
 }
 
-/** An Order's, a Doctrine's or a malice's card: the frame of its rarity, its engraved device, its name. */
+/** Use the card's rarity frame and device on both Orders and Doctrines. */
 function councilCard(object: InPlayObject, plate: HTMLElement): HTMLElement {
   const entry = object.entry;
   const frame = element('span', 'ip-pc');
   const paper = element('span', 'ip-card-paper');
   const art = element('span', 'ip-art is-device');
-  if (entry.form === 'malice') {
-    frame.dataset.frame = 'malice';
-    art.append(inPlayMarkNode(inPlayMarkDataUri('malice')));
-  } else if (entry.card !== null) {
+  if (entry.card !== null) {
     const model = orderFaceModel(entry.card as Parameters<typeof orderFaceModel>[0], { where: 'played' });
     frame.dataset.frame = model.frame;
     frame.dataset.ink = model.ink;
@@ -627,7 +608,6 @@ export function inPlayCardNode(
   switch (object.entry.form) {
     case 'order':
     case 'doctrine':
-    case 'malice':
       piece = councilCard(object, plate);
       break;
     case 'government':

@@ -9,8 +9,7 @@ import {
 } from "../../src/sim/state";
 import { LAST_TECH_AGE, type TechId } from "../../src/sim/techData";
 import { closeTheGreatWork, runWorldClock } from "../../src/sim/beads";
-import { OCCASIONS } from "../../src/sim/occasions";
-import { BEAD_OCCASIONS } from "../../src/sim/beadData";
+
 import { END_OF_TURN_PHASES } from "../../src/sim/turn";
 import { foundCityAt } from "../../src/sim/cities";
 import { createMap, getTileAt } from "../../src/sim/map";
@@ -47,9 +46,8 @@ import { newGame } from './newGameHelpers';
  *     comes first;
  *   - nothing anywhere ticks.
  *
- * The bench is the *phase* rather than a whole resolution. The clock is one
- * step of the turn, and a long bot game would measure the pace of the tree,
- * which is the job of the slow tier (`beads.slow.test.ts`).
+ * These tests call the clock phase directly. They check age transitions and
+ * countdowns without depending on how quickly a bot researches technologies.
  */
 
 function config(over: Partial<GameConfig> = {}): GameConfig {
@@ -473,33 +471,6 @@ describe("the clock as a register", () => {
     expect(names[clock + 2]).toBe("census");
     expect(names).not.toContain("beads");
     expect(names.indexOf("renown")).toBeLessThan(clock);
-  });
-
-  it("announces the close as an occasion the whole vocabulary carries", () => {
-    expect(OCCASIONS).toContain("ageClosed");
-    // The beads take the union whole, which is what lets a deed name the close
-    // without a second list to keep in step (`occasions.ts`).
-    expect(BEAD_OCCASIONS).toContain("ageClosed");
-  });
-
-  /**
-   * **Source-reading, therefore core tier** (CLAUDE.md). The occasion pays no
-   * bead today — no row names it yet — so importing the module could only show
-   * that the word exists, never that the phase says it. The phase's text is the
-   * fact, exactly as the verb register reads its modules' text one system over.
-   */
-  it("says the word for every seat, in the phase that closes the age", () => {
-    const source = SOURCES["../../src/sim/beads.ts"] as string;
-    const phase = source.slice(source.indexOf("export function runWorldClock"));
-    const body = phase.slice(0, phase.indexOf("\n}\n"));
-    expect(body).toContain("'ageClosed'");
-    expect(body).toContain("realPlayers(state)");
-  });
-
-  const SOURCES = import.meta.glob("../../src/sim/beads.ts", {
-    eager: true,
-    query: "?raw",
-    import: "default",
   });
 
   it('requires the version that records the world age countdown', () => {

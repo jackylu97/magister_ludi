@@ -1,3 +1,5 @@
+import { useFixtures } from './whatIfCopyFixtures';
+useFixtures();
 /**
  * **A what-if that copies the town's plain reading** (batch BPS,
  * `docs/plans/performance-pass-2026-11-06.md`).
@@ -148,11 +150,11 @@ describe('a what-if handed the town’s plain reading', () => {
   });
 
   it('walks step 9 for a candidate a card’s share on buildings reaches', () => {
-    // The Bourse gives the gold buildings three quarters again, so a market
+    // Rule input 1 gives the gold buildings three quarters again, so a market
     // candidate is reached by the share and a library candidate is not.
     const { state } = growDuel(30);
     const seat = state.players[0]!;
-    seat.statecraft.slots[0] = { card: 'theBourse' as OrderId, sealedUntil: state.turn };
+    seat.statecraft.slots[0] = { card: 'commerceOpenMarket' as OrderId, sealedUntil: state.turn };
     bumpRevision(state);
     const city = state.cities.find((town) => town.ownerId === 0)!;
     const shares = cardBuildingPercents(state, city);

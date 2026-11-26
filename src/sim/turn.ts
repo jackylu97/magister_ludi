@@ -134,7 +134,6 @@ import { tileOwnerField } from "./state";
 import { tileIndex } from "./map";
 import { type RerouteReport, advanceAlongPath, rerouteReport } from "./movement";
 import {
-  musterPeriodicUnits,
   runPeriodicBoons,
   runStatecraft,
 } from "./statecraft";
@@ -143,7 +142,6 @@ import {
 import { drillUnits, harvestEnemyHexes } from "./statecraft/evaluator";
 import { returnLeviedCitizens } from "./levies";
 import { runRoadJoinings } from "./roadJoinings";
-import { runEncroachment, runMigrations } from "./frontiers";
 import { type PeaceOutcome, settlePeace } from "./diplomacy";
 import { pruneTruces } from "./wars";
 // The bargains' own broom, beside the truces': both sweep rows whose absolute
@@ -775,18 +773,6 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     run: openFaithLadder,
   },
   {
-    name: "muster",
-    // The cadenced *pieces* — The Standing Levy's spear, and nothing else
-    // today. Its own beat rather than a clause inside `statecraft`, because a
-    // levy is not a draft: nothing is spent, nothing is chosen, and nothing
-    // blocks End Turn. Directly after `religion` and before `renown`, so a
-    // spear raised this turn is on the board for the standing Triumphs the next
-    // phase sweeps; and after `advanceProduction`, so a muster and a completion
-    // cannot both claim the same doorstep hex. It skips the wild for
-    // `runStatecraft`'s reason. See `musterPeriodicUnits`.
-    run: musterPeriodicUnits,
-  },
-  {
     name: "drill",
     // The cards' drills (Dominion batch D1): units in towns, garrisoned units
     // and units beside a great general gain experience at the end of the turn.
@@ -909,24 +895,6 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     name: "expandBorders",
     // Culture buys the next tile for each city, best-scoring first.
     run: expandBorders,
-  },
-  {
-    name: "encroachment",
-    // Every ten turns, a large town takes an unworked hex from a smaller
-    // foreign town beside it (The Encroaching Fields, Expansionist batch E4).
-    // **Directly after `expandBorders`**, so it reads the borders this turn
-    // left, and after `collectYields`, so "nobody works that hex" is this
-    // turn's answer. See `runEncroachment`.
-    run: (state) => runEncroachment(state),
-  },
-  {
-    name: "migration",
-    // Every ten turns, citizens move between towns on the empires' happiness
-    // (Migration and The Great Migration, Expansionist batch E4). After
-    // `growCities`, so the happiness it reads counts this turn's growth, and
-    // after `encroachment`, so the borders are settled first. See
-    // `runMigrations`.
-    run: (state) => runMigrations(state),
   },
   {
     name: "healCities",

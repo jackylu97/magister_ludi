@@ -21,9 +21,9 @@ import { terrainMesh } from '../terrainStudy/terrainMesh.js';
 // @ts-expect-error The reusable terrain art modules remain JavaScript.
 import { surfacePatch } from '../terrainStudy/surfacePatch.js';
 
-const charterAssets = { bellTower: 'bell-tower', greatArchive: 'ns-great-archive', specularium: 'ns-glasshouse' } as const;
+const charterAssets = { greatArchive: 'ns-great-archive', specularium: 'ns-glasshouse' } as const;
 type CharterAsset = typeof charterAssets[keyof typeof charterAssets];
-type CityAssetName = CharterAsset | WonderLandmark | 'city-house' | 'city-loggia' | 'civic-sanctum' | 'city-spire' | 'city-dome' | 'house' | 'temple' | 'bell-tower'
+type CityAssetName = CharterAsset | WonderLandmark | 'city-house' | 'city-loggia' | 'civic-sanctum' | 'city-spire' | 'city-dome' | 'house' | 'temple'
   | 'monument-ziggurat' | 'monument-armillary' | 'monument-obelisk' | NorthStarHouse | NorthStarCentre;
 type NorthStarHouse = `ns-house-${1 | 2 | 3}${'a' | 'b' | 'c'}` | `ns-house-3${'d' | 'e' | 'f'}` | 'ns-house-4a';
 type NorthStarCentre = 'ns-hall' | 'ns-great-hut' | 'ns-great-house' | 'ns-hall-3' | 'ns-hall-4';
@@ -47,7 +47,7 @@ const MONUMENTS = VIEW3D.visualTest.northStar ? VIEW3D.visualTest.monuments : nu
  */
 const TOWN = VIEW3D.visualTest.northStar ? VIEW3D.visualTest.town : null;
 const NORTH_STAR_HOUSE_NAMES = [1, 2, 3].flatMap(tier => ['a', 'b', 'c'].map(variant => `ns-house-${tier}${variant}` as NorthStarHouse));
-type PrimaryCityAsset = Exclude<CityAssetName, CharterAsset | WonderLandmark | 'house' | 'temple' | 'bell-tower' | NorthStarHouse | NorthStarCentre>;
+type PrimaryCityAsset = Exclude<CityAssetName, CharterAsset | WonderLandmark | 'house' | 'temple' | NorthStarHouse | NorthStarCentre>;
 export type PaintedCityAssets = { material: MeshStandardMaterial } & Record<PrimaryCityAsset, BufferGeometry> & Partial<Record<CityAssetName, BufferGeometry>>;
 interface PaintedCityAnchor { x: number; y: number; z: number }
 interface PaintedCityOptions { previewWalls?: boolean }

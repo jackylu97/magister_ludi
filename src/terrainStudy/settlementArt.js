@@ -176,7 +176,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
     onBuilding?.({asset:name,x:c.x+x,y:floor,z:c.z+z,scale:s,yaw:angle,footprint:world,foundationMin:min-.02,foundationMax:floor});return;
    }
    // A fitted plinth reaches the lowest point under each rigid footprint.
-   const width=({'temple':.65,'bell-tower':.30,'civic-sanctum':.65,'city-house':.49,'city-loggia':.50,'city-spire':.29,'city-dome':.39})[name]??.48,half=width*s*.5;
+   const width=({'temple':.65,'civic-sanctum':.65,'city-house':.49,'city-loggia':.50,'city-spire':.29,'city-dome':.39})[name]??.48,half=width*s*.5;
    const samples=[[0,0],[-half,-half],[half,-half],[half,half],[-half,half]].map(([dx,dz])=>{const p=local(dx,dz,-angle);return height(x+p[0],z+p[1])});
    const min=Math.min(...samples),max=Math.max(...samples)+.006;
    stretch(foundation,x,min-.02,z,width*s,max-min+.022,width*s,angle);

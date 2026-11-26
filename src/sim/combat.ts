@@ -418,7 +418,6 @@ import {
 import { resourceCombatLines, unitHealthBonus } from './resourceEffects';
 import { greatPersonDef, isGreatPersonId } from './greatPeopleData';
 import { improvementDef } from './improvementData';
-import { awardBeadOccasion } from './beads';
 import { awardOccasion } from './triumphs';
 import { fullMovement, hasStackingRoom, unitsOnTile } from './units';
 import { DIRECTION_COUNT, hasRiverEdge, neighborInDirection } from './water';
@@ -3549,7 +3548,7 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
   // government" is a question about the empire that is losing it — and the
   // handover below is about to move it.
   const loser = city.ownerId;
-  const wasCapital = capitalCityOf(state, loser)?.id === city.id;
+
   // The commissions' capture counts (Take the City, The Grand Campaign, The
   // Captured Marvel), read before the town changes hands for the same reason.
   // Since Dominion batch D6 the mark asks for *another* empire's original
@@ -3611,7 +3610,6 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
   // `handOverCity`, for `capturedOn`'s reason: a town handed over in a peace
   // deal was not taken by force, and is not a loss.
   recordWarLoss(state, loser, ownerId, 'town');
-  if (wasCapital && loser !== ownerId) awardBeadOccasion(state, ownerId, 'capitalCaptured');
   recordScalingOccasion(state, ownerId, 'cityCaptured', 1, taken);
   if (marked) recordScalingOccasion(state, ownerId, 'wonderOrCapitalCaptured', 1, taken);
 }

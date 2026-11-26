@@ -1,3 +1,5 @@
+import { useFixtures } from './stepSeenFixtures';
+useFixtures();
 /**
  * **What a step announces** (batch P1, `docs/plans/performance-pass-2026-11-06.md`).
  *
@@ -88,7 +90,7 @@ function at(state: GameState, col: number, row: number): Tile {
 /** A seat's law gains these rows for the life of the test. */
 function give(state: GameState, seat: number, effects: readonly CardEffect[]): void {
   const rows: TimedEffect[] = effects.map((effect) => ({
-    card: 'theLongWatch' as TimedEffect['card'],
+    card: 'commerceOpenMarket' as TimedEffect['card'],
     effect,
     expiresTurn: 9999,
   }));
@@ -282,7 +284,7 @@ describe('a piece with nothing to see it dig in', () => {
     const town = inlandTown(state);
     town.timed = [
       {
-        card: 'theLongWatch' as TimedEffect['card'],
+        card: 'commerceOpenMarket' as TimedEffect['card'],
         effect: {
           kind: 'pays',
           where: 'city',
@@ -463,7 +465,7 @@ describe('a piece at a town’s gate', () => {
     bumpRevision(state);
 
     const payouts = (city: City): number[] => readCity(state, city).lines
-      .filter((line) => line.card === 'theLongWatch' || line.card === 'theRegimentalSchools')
+      .filter((line) => line.card === 'commerceOpenMarket' || line.card === 'theRegimentalSchools')
       .map((line) => line.gold);
     expect(payouts(town)).toEqual([3]);
     step(state, soldier, at(state, town.col, town.row));
@@ -587,7 +589,7 @@ describe('a piece crossing its owner’s border', () => {
     const soldier = createUnit(state, 0, 'warrior', ground.col, ground.row);
     soldier.timed = [
       {
-        card: 'theLongWatch' as TimedEffect['card'],
+        card: 'commerceOpenMarket' as TimedEffect['card'],
         effect: { kind: 'upkeepRebate', free: true, where: 'ownTerritory' } as unknown as CardEffect,
         expiresTurn: 9999,
       },
@@ -636,30 +638,6 @@ describe('a piece crossing its owner’s border', () => {
 
     // The piece's upkeep is forgiven at home and charged abroad.
     expect(readEmpire(state, 0).totals.gold).toBeGreaterThan(abroad);
-    expectHonest(state, 0);
-  });
-
-  it('moves an upkeep surcharge that asks where the piece stands', () => {
-    const state = board();
-    const town = inlandTown(state);
-    give(state, 0, [
-      { kind: 'upkeepSurcharge', amount: 7, where: 'foreignTerritory' },
-    ] as unknown as CardEffect[]);
-    const ground = groundOf(state, town);
-    const soldier = createUnit(state, 0, 'warrior', ground.col, ground.row);
-    chartEverything(state);
-    bumpRevision(state);
-    const home = readEmpire(state, 0).totals.gold;
-
-    // Out over the border one hex at a time. The hex after the last owned one is abroad.
-    let hex = ground;
-    while (state.tileOwner[hex.row * state.map.width + hex.col] === town.id) {
-      const next = neighborTiles(state.map, tileHex(hex)).find((tile) => tile.col > hex.col && tile.row === hex.row);
-      if (next === undefined) throw new Error('walked off the board');
-      step(state, soldier, next);
-      hex = next;
-    }
-    expect(readEmpire(state, 0).totals.gold).toBeLessThan(home);
     expectHonest(state, 0);
   });
 });

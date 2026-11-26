@@ -96,8 +96,8 @@ describe('a seat under a figure', () => {
   });
 
   it('walks its whole list before it ever reaches the plain one', () => {
-    const state = bench('taizong');
-    const towns = leaderDef('taizong').cities;
+    const state = bench('qinShiHuang');
+    const towns = leaderDef('qinShiHuang').cities;
     expect(founds(state, 0, towns.length)).toEqual([...towns]);
     expect(nextCityName(state, 0)).toBe(PLAIN[0]);
   });
@@ -138,10 +138,10 @@ describe('a name a standing town already wears', () => {
   it('leaves the razed town’s neighbours holding the names they were given', () => {
     // The result is stored on the city, which is the reason the skip is safe:
     // razing the first town must not rename the second.
-    const state = bench('akhenaten');
+    const state = bench('justinian');
     const [first, second] = [plant(state, 0, 0), plant(state, 0, 1)];
     razeCityAt(state, first!);
-    expect(second!.name).toBe('Thebes');
+    expect(second!.name).toBe('Ravenna');
   });
 });
 
@@ -167,8 +167,8 @@ describe('a seat under no figure', () => {
   });
 
   it('numbers a figure’s seat past both lists', () => {
-    const state = bench('mithridates');
-    const towns = leaderDef('mithridates').cities;
+    const state = bench('alexanderTheGreat');
+    const towns = leaderDef('alexanderTheGreat').cities;
     founds(state, 0, towns.length + PLAIN.length);
     expect(state.cities).toHaveLength(towns.length + PLAIN.length);
     expect(nextCityName(state, 0)).toBe('A 1');

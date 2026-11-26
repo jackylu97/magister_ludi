@@ -221,9 +221,7 @@ import {
   type SpecialistFamily,
   greatPersonDef,
 } from '../sim/greatPeopleData';
-import {
-  type StarvationReport,
-} from '../sim/cities';
+import { type StarvationReport } from '../sim/cities';
 import type { UnrestReport } from '../sim/unrest';
 import {
   type TileYieldContribution,
@@ -278,7 +276,6 @@ import {
 import {
   apostlesRaiseHolySites,
   chargeCostWords,
-  consecrateError,
   gainBeliefError,
   healAdjacentError,
   healAdjacentPreview,
@@ -990,7 +987,7 @@ export function lensForSelection(def: UnitDef | null, manual: LensMode): LensMod
   if (manual === 'faith') return 'faith';
   if (def === null) return manual;
   if (def.foundsCity) return 'settler';
-  if (def.prophesies === true || def.consecrates === true) return 'faith';
+  if (def.prophesies === true) return 'faith';
   if (isCombatant(def) || isExplorer(def)) return 'explorer';
   return manual;
 }
@@ -2384,18 +2381,6 @@ export interface GameControls {
   greatPersonAct(): void;
   /** Spends the whole person on the family's work. The sheet's Work button. */
   greatPersonWork(): void;
-
-  /**
-   * Why the selected augur cannot consecrate a god, or `null` when it can.
-   * `undefined` with nothing selected — `foundCityBlocker`'s three-valued shape.
-   *
-   * The whole rule is `consecrateError` (`religion.ts`), so a live button is an
-   * accepted command and "Your pantheon has no room for another god" is one
-   * sentence written once.
-   */
-  consecrateBlocker(): string | null | undefined;
-  /** Spends the whole augur on a belief offer. The unit sheet's button. */
-  consecrate(): void;
   /**
    * The rites this **town** could keep — every live rite in the table, each
    * carrying its blocker, its payoff and its price.
@@ -3813,10 +3798,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     for (const award of result.beads) {
       const who = seatName(state, award.playerId);
       if (award.playerId === localPlayerId) mine.push(award);
-      if (award.kind === 'reckoning') {
-        announce(`◈ Reckoning: ${award.name} — ${who}`);
-        continue;
-      }
       if (award.playerId !== localPlayerId) {
         announce(`${who} took a bead: ${award.name}`, {
           mark: 'bead',
@@ -3826,8 +3807,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
         continue;
       }
       const family = BEAD_FAMILY_MARK[award.family].word.toLowerCase();
-      const paid = award.boon.length === 0 ? '' : ` · ${award.boon.join(' ')}`;
-      announce(`A bead: ${award.name} (${family})${paid}`, {
+      announce(`A bead: ${award.name} (${family})`, {
         mark: 'bead',
         ink: BEAD_FAMILY_MARK[award.family].ink,
         news: award.name,
@@ -6105,44 +6085,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     renderer.invalidate();
     refreshOverlays();
     onUpdate(selectedUnit(), renderer.getHover());
-  }
-
-  /**
-   * Why the selected augur cannot consecrate. The seat's question here, the
-   * act's delegated whole to `consecrateError` — `chopBlocker`'s split.
-   */
-  function consecrateBlocker(): string | null | undefined {
-    const unit = selectedUnit();
-    if (!unit) return undefined;
-    if (!canOrder()) return `You have ended turn ${getGame().state.turn}`;
-    return consecrateError(getGame().state, localPlayerId, unit.id);
-  }
-
-  /**
-   * Spends the augur on a god, and lets go of the piece.
-   *
-   * The selection is dropped by hand for `buildImprovement`'s reason exactly and
-   * one grade harder: Consecrate always consumes the unit, so holding its id
-   * would leave the sheet describing a piece that is gone. Asked of the state
-   * after the dispatch rather than predicted before it.
-   */
-  function consecrate(): void {
-    const unit = selectedUnit();
-    if (!unit) return;
-    const result = commit({ type: 'consecrate', playerId: localPlayerId, unitId: unit.id });
-    if (!result.ok) {
-      reject(result.error);
-      return;
-    }
-    if (!unitById(getGame().state, unit.id)) {
-      selectedId = null;
-      setMoveMode(false);
-    }
-    renderer.invalidate();
-    refreshOverlays();
-    onUpdate(selectedUnit(), renderer.getHover());
-    // The offer was dealt by the command; the card is the answer to it.
-    onOfferReligion?.();
   }
 
   /**
@@ -8915,8 +8857,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     greatPersonView,
     greatPersonAct: () => spendGreatPerson('act'),
     greatPersonWork: () => spendGreatPerson('work'),
-    consecrateBlocker,
-    consecrate,
     riteOptions,
     performRite,
     prophetRows,

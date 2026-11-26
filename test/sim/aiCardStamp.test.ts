@@ -1,3 +1,5 @@
+import { useFixtures } from './aiCardStampFixtures';
+useFixtures();
 /**
  * **The bot prices a card by its stamp** (bot batch BP3, `docs/flags.md`
  * (ooooooo), the B8 ruling; the faults are B3, B4 and B8 of
@@ -6,7 +8,7 @@
  * The ruling: where the sim can stamp a card on a copy of the seat's state
  * (`explainCardImpact`), the bot takes that figure as the card's pay now, and
  * keeps its own readings only for what a stamp cannot see. These are the core
- * claims, on one small played board:
+ * claims, on one controlled economy position:
  *
  *   · the bot's stamp of a card is the sim's own stamp, to the last digit;
  *   · a stamped card is priced as its stamp and what the books cannot show, and
@@ -28,7 +30,6 @@ import { describe, expect, it } from 'vitest';
 import { valueContext } from '../../src/ai/bot';
 import { explainCard } from '../../src/ai/council';
 import { foldTerms } from '../../src/ai/decision';
-import { driveBots } from '../../src/ai/driver';
 import {
   cardStampChair,
   explainBeyondStamp,
@@ -36,9 +37,9 @@ import {
   explainCardStamp,
   stampSight,
 } from '../../src/ai/value';
-import type { Game } from '../../src/sim/game';
+import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
 import { FOLLOWER_BELIEF_IDS } from '../../src/sim/religionData';
-import { type GameState, type Player, bumpRevision, foundedReligion, realPlayers } from '../../src/sim/state';
+import { type GameState, type Player, addBuilding, bumpRevision, foundedReligion, realPlayers } from '../../src/sim/state';
 import { slotTypesOf } from '../../src/sim/statecraft';
 import { chairFitFor } from '../../src/sim/statecraft/council';
 import {
@@ -50,31 +51,36 @@ import {
   isCharter,
   orderDef,
 } from '../../src/sim/statecraftData';
-import { amplifierAuditPosition, cardsToPrice, effectsOf, footprintOf, meterAuditPosition, shapeOf, stampOfTheSim } from './aiCardStampHelpers';
-import { createGame } from './newGameHelpers';
+import {
+  amplifierAuditPosition,
+  cardsToPrice,
+  effectsOf,
+  footprintOf,
+  footprintsOf,
+  meterAuditPosition,
+  pairedWorkAuditPosition,
+  shapeOf,
+  stampOfTheSim,
+} from './aiCardStampHelpers';
+import { at, bareState } from './improvementHelpers';
 
-/** Six seats on the duel board, to the turn the decks have dealt a few hands. */
-const TURNS = 30;
-
-function played(): Game {
-  const game = createGame({
-    seed: 20260831,
-    sizeName: 'duel',
-    players: ['A', 'B', 'C', 'D', 'E', 'F'].map((name, index) => ({
-      name,
-      color: ['#d4502e', '#1f8a85', '#6a4c93', '#c9a227', '#3c6e47', '#8a5a44'][index]!,
-    })),
-    barbarians: true,
-  });
-  while (game.state.turn <= TURNS) driveBots(game, { warn: () => {} });
-  return game;
-}
-
-let kept: Game | null = null;
-/** One game for the file, played once. Each case reads it and changes nothing it keeps. */
+/** A controlled economy avoids playing thirty bot turns just to price cards. */
+let kept: GameState | undefined;
 function board(): GameState {
-  kept ??= played();
-  return kept.state;
+  if (kept) return kept;
+  const state = bareState(24, 14);
+  state.turn = 31;
+  for (const player of state.players) {
+    for (const [row, population] of [[3, 6], [10, 3]] as const) {
+      const city = foundCityAt(state, player.id, at(state, 3 + player.id * 12, row));
+      city.population = city.largestSize = population;
+      city.buildings.push('market', 'library', 'monument', 'workshop', 'temple');
+      refreshCityDerived(state, city);
+    }
+  }
+  bumpRevision(state);
+  kept = state;
+  return state;
 }
 
 function seats(state: GameState): Player[] {
@@ -114,6 +120,50 @@ describe('the bot prices a card by its stamp', () => {
     expect(sim).not.toBeNull();
     expect(stamp!.total).toBeCloseTo(sim!.worth, 9);
     expect(sim!.meterLinesOff).toEqual([]);
+  });
+
+  it('restores the live effects of a seated card after measuring its effects separately', () => {
+    const state = amplifierAuditPosition();
+    const ctx = valueContext(state, state.players[0]!);
+    const id = 'theMonasteryLibraries';
+    const effects = effectsOf(id);
+    const before = explainCardStamp(ctx, id)!.total;
+    expect(before).toBeGreaterThan(0);
+    const [permission, science] = footprintsOf(ctx, id, effects);
+    expect(permission).toBe(0);
+    expect(science).toBeCloseTo(before, 9);
+    expect(effectsOf(id)).toBe(effects);
+    expect(explainCardStamp(ctx, id)!.total).toBeCloseTo(before, 9);
+    expect(stampOfTheSim(state, 0, id, ctx)!.worth).toBeCloseTo(before, 9);
+  });
+
+  it('measures a Holy Site receiving the Old Academy bonus through the Monastic University', () => {
+    const state = pairedWorkAuditPosition();
+    const ctx = valueContext(state, state.players[0]!);
+    const id = 'theMonasticUniversity';
+    expect(cardsToPrice(state, state.players[0]!)).toContain(id);
+    const stamp = explainCardStamp(ctx, id)!;
+    expect(stamp.total).toBeGreaterThan(0);
+    expect(stampOfTheSim(state, 0, id, ctx)!.worth).toBeCloseTo(stamp.total, 9);
+    expect(footprintOf(ctx, id, effectsOf(id)[0]!)).toBeGreaterThan(0);
+  });
+
+  it('counts the Spirit Way income once when wonders receive work bonuses', () => {
+    const state = bareState();
+    const city = foundCityAt(state, 0, at(state, 3, 5));
+    addBuilding(state, city, 'pyramids');
+    const sc = state.players[0]!.statecraft;
+    sc.orders = ['theMastersDomain', 'magisterialTheSpiritWay'];
+    sc.slots = sc.orders.map((card) => ({ card, sealedUntil: 0 }));
+    bumpRevision(state);
+    const ctx = valueContext(state, state.players[0]!);
+    const id = 'magisterialTheSpiritWay';
+    const effects = effectsOf(id);
+    expect(stampSight(effects[0]!)).toBe('books');
+    const stamp = explainCardStamp(ctx, id)!;
+    expect(stamp.total).toBeGreaterThan(0);
+    expect(explainCardEffects(id, effects, ctx, 'stamp').total).toBeCloseTo(stamp.total, 9);
+    expect(stampOfTheSim(state, 0, id, ctx)!.worth).toBeCloseTo(stamp.total, 9);
   });
 
   it('does not price a future death grant as recurring income', () => {
@@ -185,7 +235,7 @@ describe('the bot prices a card by its stamp', () => {
     }
     bumpRevision(state);
     expect(sc.slots.every((slot) => slot !== null)).toBe(true);
-    const engine = 'theBourse' as OrderId;
+    const engine = 'commerceOpenMarket' as OrderId;
     expect(sc.orders.includes(engine)).toBe(false);
     const ctx = valueContext(state, player);
     // The card's chair is a new one at the end of the council (the stamp's rule),

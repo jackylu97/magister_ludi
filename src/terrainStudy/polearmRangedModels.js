@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-export const polearmVariants=['phalanx','spearWall','pikeman','fubing','ponticPeltast'];
+export const polearmVariants=['phalanx','spearWall','pikeman',];
 export const rangedVariants=['bowman','compositeBowman','crossbowman','slinger'];
 
 // Equipment only. The caller retains the approved pawn, ivory face and cap.
@@ -57,12 +57,6 @@ export function addPolearmRangedVariant(kit,type){
   spear('Pikeman long pike',1.94,.22);
   shield('Pikeman',[[-.10,.13],[.10,.13],[.09,-.05],[0,-.17],[-.09,-.05]]);
   box('Pikeman ivory nasal',[.018,.13,.02],ivory,0,1.08,.155);
- }else if(type==='fubing'){
-  spear('Fubing broad spear',1.58,.25);roundShield('Fubing',.105);
-  relief('Fubing short enamel pennant',[[0,0],[.16,-.025],[.11,-.08],[.15,-.13],[0,-.11]],.012,owner,.32,1.27,.035);
- }else if(type==='ponticPeltast'){
-  spear('Peltast javelin',1.54,.16);
-  shield('Peltast crescent',[[-.17,.15],[-.09,.09],[0,.035],[.09,.09],[.17,.15],[.18,-.03],[.12,-.16],[0,-.21],[-.12,-.16],[-.18,-.03]]);
  }else if(type==='bowman'){
   bow('Bowman longbow',[[0,-.38],[.09,-.27],[.15,-.13],[.17,0],[.15,.13],[.09,.27],[0,.38]]);
  }else if(type==='compositeBowman'){

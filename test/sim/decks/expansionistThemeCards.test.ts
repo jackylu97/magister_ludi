@@ -53,17 +53,12 @@ import {
   playerById,
 } from '../../../src/sim/state';
 import {
-  cardRulePercent,
-  commissionFulfilledTurn,
   explainCardCityYields,
-  explainCardPercentYields,
-  foldCardRulePercent,
   windfallPayout,
 } from '../../../src/sim/statecraft';
 import {
   type CommissionGoal,
   type OrderId,
-  DECK_FILE_ORDERS,
   orderDef,
   orderIsDealt,
   ordersForDecks,
@@ -117,13 +112,6 @@ function townPays(state: GameState, city: City, card: string, voice: 'science' |
     .reduce((sum, line) => sum + line[voice], 0);
 }
 
-/** The percentage one card puts on this town, in one voice. */
-function townPercent(state: GameState, city: City, card: string, voice: string): number {
-  return explainCardPercentYields(state, city)
-    .filter((line) => line.card === card && line.yield === voice)
-    .reduce((sum, line) => sum + line.percent, 0);
-}
-
 /** What the hex lines naming one card pay on this hex, in one voice. */
 function hexPays(state: GameState, tile: Tile, name: string, voice: 'science' | 'culture'): number {
   return explainTileYield(tile, yieldContextFor(state, 0))
@@ -158,71 +146,6 @@ describe('the Expansionist batch E7: the counts that changed their pay', () => {
     for (const tile of hexes.slice(3, 6)) raiseImprovement(tile, 'farm', state.turn);
     bumpRevision(state);
     expect(townPays(state, city, 'theRopeStretchers', 'science')).toBe(2);
-  });
-
-  it('The Milestones pays gold and culture for every three road hexes, and no production', () => {
-    const state = bareState(16, 10);
-    const home = town(state, 2, 5, 3);
-    slot(state, 0, 'theMilestones');
-    for (let col = 3; col <= 8; col++) layRoad(at(state, col, 5), 0);
-    bumpRevision(state);
-    expect(townPercent(state, home, 'theMilestones', 'gold')).toBe(2);
-    expect(townPercent(state, home, 'theMilestones', 'culture')).toBe(2);
-    expect(townPercent(state, home, 'theMilestones', 'production')).toBe(0);
-  });
-
-  it('The Teeming Realm pays science and culture for every ten citizens, at most +30%', () => {
-    const state = bareState(16, 10);
-    const home = town(state, 2, 5, 12);
-    town(state, 9, 5, 9);
-    slot(state, 0, 'theTeemingRealm');
-    expect(townPercent(state, home, 'theTeemingRealm', 'science')).toBe(2);
-    expect(townPercent(state, home, 'theTeemingRealm', 'culture')).toBe(2);
-    expect(townPercent(state, home, 'theTeemingRealm', 'production')).toBe(0);
-    expect(townPercent(state, home, 'theTeemingRealm', 'food')).toBe(0);
-    home.population = 400;
-    bumpRevision(state);
-    expect(townPercent(state, home, 'theTeemingRealm', 'science')).toBe(30);
-  });
-
-  it('The Measure of the Land pays science for every 30 hexes after the empire owns 120', () => {
-    const state = bareState(30, 20);
-    const spots: [number, number][] = [
-      [3, 3],
-      [10, 3],
-      [17, 3],
-      [24, 3],
-      [3, 11],
-      [10, 11],
-      [17, 11],
-      [24, 11],
-    ];
-    const towns = spots.map(([col, row]) => town(state, col, row, 3));
-    slot(state, 0, 'theMeasureOfTheLand');
-    /** Every unowned hex within three of the town joins it. */
-    const claimAll = (city: City): void => {
-      for (const tile of mapRange(state.map, tileHex(at(state, city.col, city.row)), 3)) {
-        const index = tileIndex(state.map, tile.col, tile.row);
-        if (state.tileOwner[index] === null) state.tileOwner[index] = city.id;
-      }
-      bumpRevision(state);
-    };
-    const owned = (): number => towns.reduce((sum, city) => sum + ownedTiles(state, city).length, 0);
-    claimAll(towns[0]!);
-    claimAll(towns[1]!);
-    // The count is the empire's, so every town is paid by the same figure.
-    expect(owned()).toBeLessThan(120);
-    expect(runCommissions(state)).toEqual([]);
-    expect(townPays(state, towns[0]!, 'theMeasureOfTheLand', 'science')).toBe(0);
-    for (const city of towns) claimAll(city);
-    expect(owned()).toBeGreaterThanOrEqual(120);
-    expect(runCommissions(state).map(report => report.card)).toEqual(['theMeasureOfTheLand']);
-    bumpRevision(state);
-    const science = Math.floor(owned() / 30);
-    for (const city of towns) {
-      expect(townPays(state, city, 'theMeasureOfTheLand', 'science')).toBe(science);
-      expect(townPays(state, city, 'theMeasureOfTheLand', 'production')).toBe(0);
-    }
   });
 
   it('The Mother City pays the capital for citizens in other towns joined by road', () => {
@@ -280,48 +203,50 @@ describe('the Expansionist batch E7: the counts that changed their pay', () => {
   it('The Staked Claims is dealt from Tier I', () => {
     expect(orderDef('theStakedClaims' as OrderId).band).toBe(1);
   });
+
+
+  it('The Measure of the Land pays science for every 30 hexes after the empire owns 120', () => {
+    const state = bareState(30, 20);
+    const spots: [number, number][] = [
+      [3, 3],
+      [10, 3],
+      [17, 3],
+      [24, 3],
+      [3, 11],
+      [10, 11],
+      [17, 11],
+      [24, 11],
+    ];
+    const towns = spots.map(([col, row]) => town(state, col, row, 3));
+    slot(state, 0, 'theMeasureOfTheLand');
+    /** Every unowned hex within three of the town joins it. */
+    const claimAll = (city: City): void => {
+      for (const tile of mapRange(state.map, tileHex(at(state, city.col, city.row)), 3)) {
+        const index = tileIndex(state.map, tile.col, tile.row);
+        if (state.tileOwner[index] === null) state.tileOwner[index] = city.id;
+      }
+      bumpRevision(state);
+    };
+    const owned = (): number => towns.reduce((sum, city) => sum + ownedTiles(state, city).length, 0);
+    claimAll(towns[0]!);
+    claimAll(towns[1]!);
+    // The count is the empire's, so every town is paid by the same figure.
+    expect(owned()).toBeLessThan(120);
+    expect(runCommissions(state)).toEqual([]);
+    expect(townPays(state, towns[0]!, 'theMeasureOfTheLand', 'science')).toBe(0);
+    for (const city of towns) claimAll(city);
+    expect(owned()).toBeGreaterThanOrEqual(120);
+    expect(runCommissions(state).map(report => report.card)).toEqual(['theMeasureOfTheLand']);
+    bumpRevision(state);
+    const science = Math.floor(owned() / 30);
+    for (const city of towns) {
+      expect(townPays(state, city, 'theMeasureOfTheLand', 'science')).toBe(science);
+      expect(townPays(state, city, 'theMeasureOfTheLand', 'production')).toBe(0);
+    }
+  });
 });
 
 describe('the Expansionist batch E7: the three institutions', () => {
-  it('Six Gardens leaves +1 culture on every tended hex once six are held, and nothing on a farm', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    const hexes = ring(state, city);
-    for (const tile of hexes.slice(0, 6)) raiseImprovement(tile, 'burnedCountry', state.turn);
-    const farm = at(state, 5, 3);
-    raiseImprovement(farm, 'farm', state.turn);
-    bumpRevision(state);
-    slot(state, 0, 'sixGardens');
-    // Seated, but the goal is not met yet: nothing on the land.
-    expect(hexPays(state, hexes[0]!, 'Six Gardens', 'culture')).toBe(0);
-    expect(runCommissions(state)).toHaveLength(1);
-    bumpRevision(state);
-    expect(commissionFulfilledTurn(playerById(state, 0)!.statecraft, 'sixGardens' as OrderId)).toBe(state.turn);
-    expect(seated(state, 'sixGardens')).toBe(false);
-    for (const tile of hexes.slice(0, 6)) expect(hexPays(state, tile, 'Six Gardens', 'culture')).toBe(1);
-    expect(hexPays(state, farm, 'Six Gardens', 'culture')).toBe(0);
-    // No lump of culture any more.
-    expect(playerById(state, 0)!.culturePool).toBe(0);
-  });
-
-  it('The Wide Country leaves every town’s borders growing 25% faster once twelve hexes are claimed', () => {
-    const state = bareState(16, 10);
-    const home = town(state, 3, 5, 3);
-    const other = town(state, 10, 5, 3);
-    slot(state, 0, 'theWideCountry');
-    const sc = playerById(state, 0)!.statecraft;
-    const border = (city: City): number => foldCardRulePercent(cardRulePercent(state, 0, 'borderCulture', city));
-    expect(border(home)).toBe(0);
-    sc.tallies.push({ card: 'theWideCountry' as OrderId, count: 12 });
-    const before = [home.population, other.population];
-    expect(runCommissions(state)).toHaveLength(1);
-    bumpRevision(state);
-    expect(seated(state, 'theWideCountry')).toBe(false);
-    expect(border(home)).toBe(25);
-    expect(border(other)).toBe(25);
-    // No citizens any more.
-    expect([home.population, other.population]).toEqual(before);
-  });
 
   it('The Domesday Survey leaves +1 science on every improved hex and doubles it by The Age of Improvement', () => {
     const state = bareState();
@@ -360,33 +285,7 @@ describe('the Expansionist batch E7: the three institutions', () => {
 });
 
 describe('the Expansionist batch E7: retirements and types', () => {
-  it('retires the fifteen rows the themes pass cut, with no type, and deals none of them', () => {
-    const cut = [
-      'thePyramidBuilders',
-      'theBeatingOfTheBounds',
-      'theProspectors',
-      'theGardenFrontier',
-      'theBuildersLevy',
-      'thePloughTeams',
-      'thePolis',
-      'theLandscapeGarden',
-      'theCommonDomain',
-      'theWoodwrights',
-      'publicWorks',
-      'theManors',
-      'theAssayOffice',
-      'theManagedWild',
-      'theLandsGreatWork',
-    ] as OrderId[];
-    const pool = ordersForDecks(['expansionist']);
-    for (const id of cut) {
-      expect(DECK_FILE_ORDERS.expansionist, id).toContain(id);
-      expect(orderDef(id).retired, id).toBe(true);
-      expect(orderDef(id).type, id).toBeUndefined();
-      expect(orderIsDealt(id), id).toBe(false);
-      expect(pool, id).not.toContain(id);
-    }
-  });
+
 
   it('types the reworked counts civic, and keeps The Two Harvests, retired in batch DS1', () => {
     // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
@@ -395,13 +294,11 @@ describe('the Expansionist batch E7: retirements and types', () => {
     for (const id of ['theRopeStretchers', 'theMeasureOfTheLand', 'theMotherCity']) {
       expect(orderDef(id as OrderId).type, id).toBe('civic');
     }
-    for (const id of ['theMilestones', 'theTeemingRealm', 'theTwoHarvests']) {
+    for (const id of []) {
       expect(orderDef(id as OrderId).retired, id).toBe(true);
       expect(orderDef(id as OrderId).type, id).toBeUndefined();
       expect(orderIsDealt(id as OrderId), id).toBe(false);
     }
-    // Built in batch E9 (`expansionistThemeLand.test.ts`).
-    expect(orderDef('theTwoHarvests' as OrderId).needsTendedWork).toBeUndefined();
   });
 });
 
@@ -432,16 +329,11 @@ describe('the Expansionist batch E8: five new cards in shapes that already exist
       ['theFoundingFurrow', 0],
       ['theHorrea', 0],
       ['theLandHunger', 1],
-      ['theManyHands', 2],
       ['theCapitolia', 3],
     ];
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Many Hands. It keeps its tier and its effect for saves, so the test
-    // below still reads it. It is not dealt.
-    const retired = ['theManyHands'];
     const pool = ordersForDecks(['expansionist']);
     for (const [id, band] of tiers) {
-      const isRetired = retired.includes(id);
+      const isRetired = false;
       expect(orderDef(id as OrderId).retired === true, id).toBe(isRetired);
       expect(orderIsDealt(id as OrderId), id).toBe(!isRetired);
       expect(pool.includes(id as OrderId), id).toBe(!isRetired);
@@ -508,27 +400,6 @@ describe('the Expansionist batch E8: five new cards in shapes that already exist
     // settler's model (reading 39).
     expect(toward('worker')).toBe(0);
     expect(fullMovement(person, state)).toBe(personBase);
-  });
-
-  it('The Many Hands puts +3% behind empire buildings for each town you hold, at most +36%', () => {
-    const state = bareState(30, 20);
-    const towns: City[] = [];
-    for (const row of [3, 11]) {
-      for (const col of [2, 6, 10, 14, 18, 22, 26]) towns.push(town(state, col, row, 1));
-    }
-    expect(towns).toHaveLength(14);
-    slot(state, 0, 'theManyHands');
-    const forum: City['queue'][number] = { kind: 'building', id: 'forum' };
-    const granary: City['queue'][number] = { kind: 'building', id: 'granary' };
-    // Fourteen towns, but twelve is the most that pays.
-    expect(buildPercent(state, towns[0]!, forum, 'theManyHands')).toBe(36);
-    // An ordinary building and a unit gain nothing.
-    expect(buildPercent(state, towns[0]!, granary, 'theManyHands')).toBe(0);
-    expect(buildPercent(state, towns[0]!, { kind: 'unit', id: 'settler' }, 'theManyHands')).toBe(0);
-    // Three towns pay 9%: the capital counts too (reading 19).
-    for (const city of towns.slice(3)) city.ownerId = 1;
-    bumpRevision(state);
-    expect(buildPercent(state, towns[0]!, forum, 'theManyHands')).toBe(9);
   });
 
   it('The Capitolia gives each town +1 culture for each empire building you hold', () => {

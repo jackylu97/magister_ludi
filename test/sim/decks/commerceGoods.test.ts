@@ -21,11 +21,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  availableCopies,
   countedLuxuries,
-  countedLuxuryCopies,
   foundCityAt,
-  resourceCopies,
 } from '../../../src/sim/cities';
 import { type Command, applyCommand } from '../../../src/sim/commands';
 import { commissionFigure } from '../../../src/sim/commissions';
@@ -38,7 +35,6 @@ import {
   cityResourceYields,
   empireResourceYields,
   importedLuxuries,
-  lentLuxuriesKept,
   luxuryLoans,
   resourceHappiness,
 } from '../../../src/sim/resourceEffects';
@@ -54,7 +50,6 @@ import { newGame } from '../newGameHelpers';
 
 const EXPORT_GUILDS = 'exportGuilds' as OrderId;
 const TREATY_PORTS = 'theTreatyPorts' as OrderId;
-const COMMENDA = 'theCommenda' as OrderId;
 const CAPITULATIONS = 'theCapitulations' as OrderId;
 const CASA = 'theCasaDaIndia' as OrderId;
 const LAND_SPECULATION = 'landSpeculation' as OrderId;
@@ -206,124 +201,6 @@ describe('feature D: copies lent and deal partners', () => {
   });
 });
 
-// --- The Commenda -----------------------------------------------------------
-
-describe('The Commenda', () => {
-  /** Seat 0 holds `held` gems and lends `lent` of them, one deal a copy. */
-  function lender(held: number, lent: number): { state: GameState; home: City; partner: City } {
-    const { state, home, partner } = pair();
-    const cells: [number, number][] = [
-      [2, 4],
-      [4, 4],
-      [2, 3],
-      [3, 3],
-    ];
-    seams(state, home, 'gems', cells.slice(0, held));
-    for (let i = 0; i < lent; i++) lend(state, 0, 1, { luxuries: ['gems'] });
-    return { state, home, partner };
-  }
-
-  it('reads one share of the card, clamped to a whole copy', () => {
-    const { state } = lender(2, 2);
-    expect(cardAmplifier(state, 0, 'lentLuxuryCopies')).toBe(0);
-    seat(state, 0, COMMENDA);
-    expect(cardAmplifier(state, 0, 'lentLuxuryCopies')).toBe(50);
-  });
-
-  it('counts half the lent copies, rounded down, for the cards and Corner the Market', () => {
-    // Two lent of two: none kept, one counted.
-    const both = lender(2, 2).state;
-    expect(resourceCopies(both, 0, 'gems')).toBe(0);
-    expect(countedLuxuries(both, 0)).not.toContain('gems');
-    expect(countOf(both, 0, COMMENDA, counted('uniqueLuxuries'))).toBe(0);
-    seat(both, 0, COMMENDA);
-    expect(countedLuxuryCopies(both, 0, 'gems')).toBe(1);
-    expect(countedLuxuries(both, 0)).toContain('gems');
-    expect(countOf(both, 0, COMMENDA, counted('uniqueLuxuries'))).toBe(1);
-    expect(countOf(both, 0, COMMENDA, counted('luxuryCopies'))).toBe(1);
-
-    // One lent of one: half a copy rounds down to nothing.
-    const one = lender(1, 1).state;
-    seat(one, 0, COMMENDA);
-    expect(countedLuxuryCopies(one, 0, 'gems')).toBe(0);
-    expect(countedLuxuries(one, 0)).not.toContain('gems');
-
-    // Three held, two lent: one kept and one counted, so a duplicate.
-    const three = lender(3, 2).state;
-    expect(countOf(three, 0, COMMENDA, counted('duplicateLuxuries'))).toBe(0);
-    expect(commissionFigure(three, 0, 'luxuryCopies')).toBe(1);
-    seat(three, 0, COMMENDA);
-    expect(countedLuxuryCopies(three, 0, 'gems')).toBe(2);
-    expect(countOf(three, 0, COMMENDA, counted('duplicateLuxuries'))).toBe(1);
-    expect(commissionFigure(three, 0, 'luxuryCopies')).toBe(2);
-  });
-
-  it('leaves the deal gate alone, so a copy is never lent twice', () => {
-    const { state } = lender(2, 2);
-    const before = availableCopies(state, 0, 'gems');
-    seat(state, 0, COMMENDA);
-    expect(availableCopies(state, 0, 'gems')).toBe(before);
-    expect(resourceCopies(state, 0, 'gems')).toBe(0);
-  });
-
-  it('holds a kind kept only through lent copies at half value', () => {
-    const { state, home } = lender(2, 2);
-    expect(lentLuxuriesKept(state, 0)).toEqual([]);
-    const gemsHappiness = (): number =>
-      explainHappiness(state, 0)
-        .filter((line) => line.source.startsWith(resourceDef('gems').name))
-        .reduce((sum, line) => sum + line.value, 0);
-    expect(gemsHappiness()).toBe(0);
-    seat(state, 0, COMMENDA);
-    expect(lentLuxuriesKept(state, 0)).toEqual(['gems']);
-    // The flat happiness at half, rounded down, with the word a player acts on.
-    const line = explainHappiness(state, 0).find((entry) => entry.source === `${resourceDef('gems').name} · lent out`);
-    expect(line?.value).toBe(2);
-    // Each yield line at half: gems pay the empire 3 gold, and every city 2
-    // gold from the third age (the bench knows every age).
-    const empire = empireResourceYields(state, 0).filter((entry) => entry.resource === 'gems');
-    expect(empire.map((entry) => entry.gold)).toEqual([1.5]);
-    expect(empire[0]!.source).toContain('lent out');
-    const town = cityResourceYields(state, home).filter((entry) => entry.resource === 'gems');
-    expect(town.map((entry) => entry.gold)).toEqual([1]);
-  });
-
-  it('pays a kind it still keeps as before, and a per-copy line half for each lent copy', () => {
-    const { state, home } = pair();
-    seams(state, home, 'silver', [
-      [2, 4],
-      [4, 4],
-      [2, 3],
-      [3, 3],
-    ]);
-    lend(state, 0, 1, { luxuries: ['silver'] });
-    lend(state, 0, 1, { luxuries: ['silver'] });
-    const perCopy = (): number[] =>
-      cityResourceYields(state, home)
-        .filter((entry) => entry.resource === 'silver' && entry.food !== 0)
-        .map((entry) => entry.food);
-    expect(perCopy()).toEqual([2]);
-    seat(state, 0, COMMENDA);
-    // Two kept and half of each of the two lent: three copies.
-    expect(perCopy()).toEqual([3]);
-    // The kind is still held, so it is not on the kept list and pays its
-    // ordinary flat happiness in full.
-    expect(lentLuxuriesKept(state, 0)).toEqual([]);
-    expect(explainHappiness(state, 0).some((entry) => entry.source.includes('lent out'))).toBe(false);
-  });
-
-  it('never holds a kind at a share twice when a road or a post already lends it', () => {
-    const { state, partner } = lender(2, 2);
-    at(state, 10, 4).resource = 'gems';
-    partner.posts = [{ by: 0, since: state.turn - postTermTurns() }];
-    bumpRevision(state);
-    seat(state, 0, COMMENDA);
-    seat(state, 0, CAPITULATIONS);
-    expect(importedLuxuries(state, 0)).toEqual(['gems']);
-    expect(lentLuxuriesKept(state, 0)).toEqual([]);
-  });
-});
-
 // --- The Capitulations ------------------------------------------------------
 
 describe('The Capitulations', () => {
@@ -367,6 +244,7 @@ describe('The Capitulations', () => {
     bumpRevision(state);
     expect(importedLuxuries(state, 0)).toEqual([]);
   });
+
 
   it('never lends a kind the empire holds, and gives each post town its first new kind', () => {
     const { state, home, partner } = posted();
@@ -501,22 +379,6 @@ describe('Land Speculation', () => {
     expect(culture).toBeGreaterThan(0);
   });
 
-  it('pays for a bare hex too, and for a resource the empire cannot see (batch DS4)', () => {
-    const { state, home } = ready();
-    seat(state, 0, LAND_SPECULATION);
-    const bare = buy(state, home, 7, 5);
-    expect(bare.culture).toBe(5);
-    expect(bare.culture).toBeGreaterThan(0);
-    const hidden = RESOURCE_IDS.find((id) => resourceDef(id).requiresTech !== undefined)!;
-    const gate = resourceDef(hidden).requiresTech!;
-    const player = state.players[0]!;
-    player.techsResearched = player.techsResearched.filter((tech) => tech !== gate);
-    at(state, 3, 5).resource = hidden;
-    bumpRevision(state);
-    const unseen = buy(state, home, 3, 5);
-    expect(unseen.culture).toBe(5);
-  });
-
   it('pays for the eighteen surrounding hexes when a new town has The Staked Claims', () => {
     const state = bareState(20, 12);
     const player = state.players[0]!;
@@ -543,6 +405,23 @@ describe('Land Speculation', () => {
     at(state, 7, 5).resource = 'wheat' as ResourceId;
     bumpRevision(state);
     expect(buy(state, home, 7, 5).culture).toBe(0);
+  });
+
+
+  it('pays for a bare hex too, and for a resource the empire cannot see (batch DS4)', () => {
+    const { state, home } = ready();
+    seat(state, 0, LAND_SPECULATION);
+    const bare = buy(state, home, 7, 5);
+    expect(bare.culture).toBe(5);
+    expect(bare.culture).toBeGreaterThan(0);
+    const hidden = RESOURCE_IDS.find((id) => resourceDef(id).requiresTech !== undefined)!;
+    const gate = resourceDef(hidden).requiresTech!;
+    const player = state.players[0]!;
+    player.techsResearched = player.techsResearched.filter((tech) => tech !== gate);
+    at(state, 3, 5).resource = hidden;
+    bumpRevision(state);
+    const unseen = buy(state, home, 3, 5);
+    expect(unseen.culture).toBe(5);
   });
 });
 

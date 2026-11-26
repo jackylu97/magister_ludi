@@ -58,7 +58,7 @@ for(const seed of [1,2,3]){
 }
 assert.ok(uncultivatedHillSamples>0,'hill checks must include uncultivated flat ground');
 const assetStats={};
-for(const name of ['horse','cattle','bison','deer','elephant','beaver','house','temple','bell-tower','mine','camp','quarry','fishing-boat','resource-shrub','city-house','city-loggia','civic-sanctum','city-spire','city-dome']){
+for(const name of ['horse','cattle','bison','deer','elephant','beaver','house','temple','mine','camp','quarry','fishing-boat','resource-shrub','city-house','city-loggia','civic-sanctum','city-spire','city-dome']){
  const bytes=fs.readFileSync(`public/terrain-study/settlements/${name}.glb`),{scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
  let triangles=0;
  scene.traverse(o=>{if(!o.isMesh)return;assert.ok(Array.from(o.geometry.attributes.position.array).every(Number.isFinite));triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3});

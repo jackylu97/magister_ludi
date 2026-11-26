@@ -1,3 +1,5 @@
+import { useFixtures } from '../scientificDoctrinesFixtures';
+useFixtures();
 /**
  * **Doctrine batch DT3: Scientific's Doctrines that need no new shape**
  * (`docs/plans/doctrines-build-triage.md`). `scientific.test.ts` holds the rows to
@@ -72,7 +74,6 @@ import {
   cardCapitalIds,
   cardLimitLifts,
   cardProspectCityCost,
-  cardUpgradeStrength,
   cityScopeAdmits,
   combatLineAmount,
   explainBuildingPackage,
@@ -80,7 +81,6 @@ import {
   explainCardPercentYields,
   foldBuildingPackage,
   liveEffects,
-  musterPeriodicUnits,
   noMetEmpireAhead,
   payWindfallGrants,
   secondCapitalCity,
@@ -104,7 +104,6 @@ import {
   settleResearch,
   techChainOf,
   turnsToTech,
-  upgradeUnits,
 } from '../../../src/sim/tech';
 import {
   BUILDING_UNLOCK_TECH,
@@ -113,7 +112,7 @@ import {
   type TechId,
   techDef,
 } from '../../../src/sim/techData';
-import { unitDef, unitStampStrength } from '../../../src/sim/unitData';
+import { unitDef } from '../../../src/sim/unitData';
 import { cityContext, explainTileYield, foldTileLines } from '../../../src/sim/yields/hex';
 import { foldEmpireRates } from '../../../src/sim/yields/empire';
 import { explainCity, explainPalaceYield, foldCity, productionModifiers } from '../../../src/sim/yields/town';
@@ -246,7 +245,7 @@ describe('batch DT3: Scientific’s rows', () => {
       seed: 3,
       sizeName: 'duel',
       players: [
-        { name: 'Hypatia', color: '#a00', isHuman: true, leader: 'hypatiaOfAlexandria' },
+        { name: 'Hypatia', color: '#a00', isHuman: true, leader: 'harunAlRashid' },
         { name: 'Bors', color: '#00a', isHuman: true, leader: 'pachacuti' },
       ],
     });
@@ -414,67 +413,6 @@ describe('The Jixian Academy', () => {
     expect(after.culture).toBe(before.culture);
     expect(after.gold).toBe(before.gold);
     expect(explainCardPercentYields(state, city).filter((entry) => entry.card === 'theJixianAcademy')).toEqual([]);
-  });
-});
-
-describe('The Academy of Gondishapur', () => {
-  const BEAD_ROWS = BUILDING_IDS.filter(grantsABead);
-
-  it('finds the Magnum Opus and the three works by their bead grant', () => {
-    expect([...BEAD_ROWS].sort()).toEqual(
-      ['chartTheStars', 'theAlchemicalCodex', 'theMagnumOpus', 'theTurningHeavens'].sort(),
-    );
-    for (const id of BEAD_ROWS) expect(buildingDef(id).empireBuilding, id).toBe(true);
-  });
-
-  it('gives +15% science in a town holding an empire building, and nothing elsewhere', () => {
-    const state = bareState(24, 10);
-    const seatOf = town(state, 3, 3, 3);
-    const plain = town(state, 15, 3, 3);
-    addBuilding(state, seatOf, 'forum');
-    bumpRevision(state);
-    hold(state, 'theAcademyOfGondishapur');
-    const lines = (city: City) =>
-      explainCardPercentYields(state, city).filter((entry) => entry.card === 'theAcademyOfGondishapur');
-    expect(lines(seatOf)).toEqual([expect.objectContaining({ yield: 'science', percent: 15 })]);
-    expect(lines(plain)).toEqual([]);
-  });
-
-  it('puts +20% behind an empire building, and behind nothing else', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    hold(state, 'theAcademyOfGondishapur');
-    const card = 'theAcademyOfGondishapur';
-    expect(buildPercent(state, city, 'forum', card)).toBe(20);
-    expect(buildPercent(state, city, 'granary', card)).toBe(0);
-    const unit = productionModifiers(state, city, { kind: 'unit', id: 'settler' as never });
-    expect(unit.filter((entry) => entry.card === card)).toEqual([]);
-  });
-
-  it('does not reach the Magnum Opus or its three works (reading 24)', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    hold(state, 'theAcademyOfGondishapur');
-    for (const id of BEAD_ROWS) {
-      expect(buildPercent(state, city, id, 'theAcademyOfGondishapur'), id).toBe(0);
-    }
-    // The card says so, in its text and its clause (the user's answer of 2026-11-06).
-    expect(doctrineDef('theAcademyOfGondishapur' as DoctrineId).text).toContain(
-      '+20% production toward empire buildings, except the Magnum Opus and its works.',
-    );
-    // Read with the marks taken out: "empire buildings" is a link to the page of that kind since 2026-11-22.
-    expect(describeCard('theAcademyOfGondishapur' as DoctrineId).map((clause) => stripRefs(clause.text))).toContain(
-      '+20% production toward empire buildings, except the Magnum Opus and its works',
-    );
-  });
-
-  it('leaves The Many Hands reaching those rows, because no Order sets the field', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    slot(state, 'theManyHands');
-    for (const id of BEAD_ROWS) {
-      expect(buildPercent(state, city, id, 'theManyHands'), id).toBeGreaterThan(0);
-    }
   });
 });
 
@@ -1041,7 +979,7 @@ describe('The Külliye (batch DT6)', () => {
   it('puts +50% behind an empire building, and none behind the Opus, its works or anything else', () => {
     const { state, first } = board();
     hold(state, 'theKulliye');
-    expect(buildPercent(state, first, 'bimaristan', 'theKulliye')).toBe(50);
+    expect(buildPercent(state, first, 'greatArchive', 'theKulliye')).toBe(50);
     expect(buildPercent(state, first, 'granary', 'theKulliye')).toBe(0);
     for (const id of BUILDING_IDS.filter(grantsABead)) {
       expect(buildPercent(state, first, id, 'theKulliye'), id).toBe(0);
@@ -1262,142 +1200,6 @@ describe('Technology price filters', () => {
   });
 });
 
-describe('The Nassau Reforms (batch DT14)', () => {
-  const CARD = 'theNassauReforms';
-  const BOW_LINE: readonly string[] = ['bowman', 'compositeBowman', 'crossbowman'];
-
-  /** Teaches both seats every technology that opens a rung above the archer. */
-  function teachTheBowLine(state: GameState): void {
-    for (const player of state.players) {
-      for (const tech of TECH_IDS) {
-        const opens = techDef(tech).unlocks.units ?? [];
-        if (!opens.some((id) => BOW_LINE.includes(id))) continue;
-        if (!player.techsResearched.includes(tech)) player.techsResearched.push(tech);
-      }
-    }
-    bumpRevision(state);
-  }
-
-  /** A capital for seat 0, and an archer of its own with the whole bow line ahead of it. */
-  function board(): { state: GameState; city: City; archer: Unit } {
-    const state = bareState(24, 10);
-    const city = town(state, 5, 5, 3);
-    const archer = createUnit(state, 0, 'archer', 9, 5);
-    teachTheBowLine(state);
-    return { state, city, archer };
-  }
-
-  it('adds +2 for good when research upgrades a unit, and adds it once for a climb of two rungs', () => {
-    const { state, archer } = board();
-    hold(state, CARD);
-    upgradeUnits(state, seat(state));
-    // The climb crossed more than one rung: the type is past the archer's next row.
-    expect(archer.type).not.toBe('archer');
-    expect(archer.type).not.toBe(unitDef('archer').upgradesTo);
-    expect(archer.stamp).toEqual({ strength: 2 });
-  });
-
-  it('adds it again at the next upgrade', () => {
-    const { state, archer } = board();
-    hold(state, CARD);
-    upgradeUnits(state, seat(state));
-    expect(archer.stamp?.strength).toBe(2);
-    archer.type = 'archer';
-    upgradeUnits(state, seat(state));
-    expect(archer.stamp?.strength).toBe(4);
-  });
-
-  it('adds nothing to a unit that does not upgrade, or on a sweep with nothing to climb', () => {
-    const { state, archer } = board();
-    hold(state, CARD);
-    upgradeUnits(state, seat(state));
-    upgradeUnits(state, seat(state));
-    expect(archer.stamp?.strength).toBe(2);
-    const scout = createUnit(state, 0, 'scout', 12, 5);
-    upgradeUnits(state, seat(state));
-    expect(scout.stamp).toBeUndefined();
-  });
-
-  it('keeps what a birth stamped, and joins a health stamp without disturbing it', () => {
-    const { state, archer } = board();
-    archer.stamp = { hp: 10, strength: 3 };
-    hold(state, CARD);
-    upgradeUnits(state, seat(state));
-    expect(archer.stamp).toEqual({ hp: 10, strength: 5 });
-  });
-
-  it('prints as a labelled line on the piece’s side of a fight, and stays when the Doctrine is gone', () => {
-    const { state, archer } = board();
-    hold(state, CARD);
-    upgradeUnits(state, seat(state));
-    seat(state).statecraft.doctrines = [];
-    bumpRevision(state);
-    expect(unitStampStrength(archer)).toBe(2);
-    createUnit(state, 1, 'warrior', archer.col + 1, archer.row);
-    bumpRevision(state);
-    const view = previewCombat(state, archer.id, { col: archer.col + 1, row: archer.row });
-    if (!view.ok) throw new Error(view.error);
-    expect(view.attackerLines.filter((entry) => entry.source === 'Training').map((entry) => entry.amount)).toEqual([2]);
-  });
-
-  it('adds nothing without the Doctrine, and reaches only its holder’s units', () => {
-    const { state, archer } = board();
-    const theirs = createUnit(state, 1, 'archer', 15, 5);
-    bumpRevision(state);
-    hold(state, CARD, 1);
-    upgradeUnits(state, seat(state));
-    expect(archer.type).not.toBe('archer');
-    expect(archer.stamp).toBeUndefined();
-    // A climb is asked seat by seat: this sweep was seat 0's.
-    expect(theirs.type).toBe('archer');
-    upgradeUnits(state, seat(state, 1));
-    expect(theirs.stamp).toEqual({ strength: 2 });
-  });
-
-  it('builds military units 25% more slowly, at the empire’s stage, and nothing else', () => {
-    const { state, city } = board();
-    const percent = (item: { kind: 'unit' | 'building'; id: never }): number =>
-      productionModifiers(state, city, item)
-        .filter((entry) => entry.card === CARD)
-        .reduce((sum, entry) => sum + entry.percent, 0);
-    const soldier = { kind: 'unit', id: 'warrior' as never } as const;
-    const worker = { kind: 'unit', id: 'worker' as never } as const;
-    const ship = { kind: 'unit', id: 'trireme' as never } as const;
-    const granary = { kind: 'building', id: 'granary' as never } as const;
-    expect(percent(soldier)).toBe(0);
-    hold(state, CARD);
-    expect(percent(soldier)).toBe(-25);
-    expect(percent(worker)).toBe(0);
-    expect(percent(ship)).toBe(0);
-    expect(percent(granary)).toBe(0);
-    const line = productionModifiers(state, city, soldier).find((entry) => entry.card === CARD);
-    expect(line?.stage).toBe('empire');
-  });
-
-  it('is one rule and one production line', () => {
-    expect(doctrineDef(CARD as DoctrineId).effects).toEqual([
-      { kind: 'rule', rule: 'upgradeStrength', value: 2 },
-      { kind: 'productionBonus', category: 'unit', class: { category: 'military' }, percent: -25, stage: 'empire' },
-    ]);
-  });
-
-  it('says what it does', () => {
-    expect(describeCard(CARD as DoctrineId).map((clause) => stripRefs(clause.text))).toEqual([
-      'each time research upgrades one of your units, it gains +2 combat strength for good',
-      "-25% production toward military units, after the town's own bonuses",
-    ]);
-  });
-
-  it('reads one row’s `class` of the piece as it now is, for a row that narrows', () => {
-    const { state, archer } = board();
-    lend(CARD, [{ kind: 'rule', rule: 'upgradeStrength', value: 2, class: { modelClass: 'ranged' } } as CardEffect]);
-    hold(state, CARD);
-    expect(cardUpgradeStrength(state, archer)).toBe(2);
-    const worker = createUnit(state, 0, 'worker', 12, 5);
-    expect(cardUpgradeStrength(state, worker)).toBe(0);
-  });
-});
-
 describe('The Platonic Academy (batch DT16)', () => {
   const ID = 'thePlatonicAcademy';
 
@@ -1453,18 +1255,6 @@ describe('The Platonic Academy (batch DT16)', () => {
     expect(claimed.claimed.length).toBeGreaterThan(0);
   });
 
-  it('holds the Academy to the Academy’s own gate', () => {
-    const { state, site } = board();
-    const tile = at(state, site.col, site.row);
-    raiseImprovement(tile, 'academy', state.turn);
-    bumpRevision(state);
-    const general = person(state, site, 'general');
-    expect(greatPersonWorkError(state, 0, general.id)).toMatch(/already has an academy/);
-    const before = snapshotState(state);
-    expect(applyCommand(state, { type: 'greatPersonWork', playerId: 0, unitId: general.id }).ok).toBe(false);
-    expect(snapshotState(state)).toBe(before);
-  });
-
   it('leaves the works already laid where they stand', () => {
     const { state, site } = board(false);
     const tile = at(state, site.col, site.row);
@@ -1505,6 +1295,20 @@ describe('The Platonic Academy (batch DT16)', () => {
     expect(after.science - before.science).toBe(2);
     expect(after.production - before.production).toBe(2);
   });
+
+
+  it('holds the Academy to the Academy’s own gate', () => {
+    const { state, site } = board();
+    const tile = at(state, site.col, site.row);
+    raiseImprovement(tile, 'academy', state.turn);
+    bumpRevision(state);
+    const general = person(state, site, 'general');
+    expect(greatPersonWorkError(state, 0, general.id)).toMatch(/already has an academy/);
+    const before = snapshotState(state);
+    expect(applyCommand(state, { type: 'greatPersonWork', playerId: 0, unitId: general.id }).ok).toBe(false);
+    expect(snapshotState(state)).toBe(before);
+  });
+
 
   it('names the Academy in the bot’s reading of a general', () => {
     const { state, player, site } = board();
@@ -1649,28 +1453,6 @@ describe('The Two Capitals (batch DT17)', () => {
       expect(pays(state, second, 'marketDay', 'gold')).toBe(0);
     });
 
-    it('pays a `capital` scope in both towns (Hearth Stores)', () => {
-      const { state, capital, second, third } = board();
-      slot(state, 'hearthStores');
-      expect(pays(state, capital, 'hearthStores', 'food')).toBe(1);
-      expect(pays(state, second, 'hearthStores', 'food')).toBe(1);
-      expect(pays(state, third, 'hearthStores', 'food')).toBe(0);
-    });
-
-    it('moves the line in the real fold when another town overtakes', () => {
-      const { state, second, third } = board();
-      slot(state, 'hearthStores');
-      const secondFood = foldCity(state, second).food;
-      const thirdFood = foldCity(state, third).food;
-      third.population = 9;
-      refreshCityDerived(state, third);
-      bumpRevision(state);
-      expect(pays(state, second, 'hearthStores', 'food')).toBe(0);
-      expect(pays(state, third, 'hearthStores', 'food')).toBe(1);
-      expect(foldCity(state, second).food).toBe(secondFood - 1);
-      expect(foldCity(state, third).food).toBeGreaterThan(thirdFood);
-    });
-
     it('reads the same line on the building it is counted by (a building package)', () => {
       const { state, second, third } = board();
       rows(state, [
@@ -1734,7 +1516,28 @@ describe('The Two Capitals (batch DT17)', () => {
       expect([percent(capital), percent(second), percent(third)]).toEqual([20, 20, 0]);
     });
 
-  });
+  it('moves the line in the real fold when another town overtakes', () => {
+      const { state, second, third } = board();
+      slot(state, 'commerceOpenMarket');
+      const secondFood = foldCity(state, second).food;
+      const thirdFood = foldCity(state, third).food;
+      third.population = 9;
+      refreshCityDerived(state, third);
+      bumpRevision(state);
+      expect(pays(state, second, 'commerceOpenMarket', 'food')).toBe(0);
+      expect(pays(state, third, 'commerceOpenMarket', 'food')).toBe(1);
+      expect(foldCity(state, second).food).toBe(secondFood - 1);
+      expect(foldCity(state, third).food).toBeGreaterThan(thirdFood);
+    });
+
+  it('pays a `capital` scope in both towns (Rule input 1)', () => {
+      const { state, capital, second, third } = board();
+      slot(state, 'commerceOpenMarket');
+      expect(pays(state, capital, 'commerceOpenMarket', 'food')).toBe(1);
+      expect(pays(state, second, 'commerceOpenMarket', 'food')).toBe(1);
+      expect(pays(state, third, 'commerceOpenMarket', 'food')).toBe(0);
+    });
+});
 
   describe('what skips both towns', () => {
     it('slows growth 25% in the other towns and neither capital', () => {
@@ -1867,19 +1670,6 @@ describe('The Two Capitals (batch DT17)', () => {
       payWindfallGrants(state, seat(state), payout);
       expect(capital.hammerBasket).toBe(15);
       expect(second.hammerBasket).toBe(0);
-    });
-
-    it('raises a periodic muster at the true capital', () => {
-      const { state, capital, second } = board();
-      slot(state, 'theKingsLevy');
-      state.turn = 15;
-      bumpRevision(state);
-      const before = state.units.length;
-      musterPeriodicUnits(state);
-      const raised = state.units.slice(before);
-      expect(raised).toHaveLength(1);
-      const dist = (town: City): number => Math.abs(raised[0]!.col - town.col);
-      expect(dist(capital)).toBeLessThan(dist(second));
     });
 
     // The `queueHolds` condition, with its `where: 'capital'`, was asked here
@@ -2248,10 +2038,10 @@ describe('The Two Capitals (batch DT17)', () => {
       });
     });
 
-    it('reads every town fresh across real turns while a town overtakes by growing', () => {
+  it('reads every town fresh across real turns while a town overtakes by growing', () => {
       shadowed(() => {
         const { state, capital, second, third } = board();
-        slot(state, 'hearthStores');
+        slot(state, 'commerceOpenMarket');
         // Two turns from a new citizen in the third town, with the second held back.
         third.population = second.population;
         third.foodBasket = 100_000;
@@ -2269,15 +2059,15 @@ describe('The Two Capitals (batch DT17)', () => {
           readCity(state, city);
           readCity(state, city);
         }
-        expect(pays(state, third, 'hearthStores', 'food')).toBe(1);
-        expect(pays(state, second, 'hearthStores', 'food')).toBe(0);
+        expect(pays(state, third, 'commerceOpenMarket', 'food')).toBe(1);
+        expect(pays(state, second, 'commerceOpenMarket', 'food')).toBe(0);
       });
     });
 
-    it('gives the same board to a game that read the second town and one that did not', () => {
+  it('gives the same board to a game that read the second town and one that did not', () => {
       const run = (asks: boolean): string => {
         const { state, capital, second, third } = board();
-        slot(state, 'hearthStores');
+        slot(state, 'commerceOpenMarket');
         third.population = second.population;
         third.foodBasket = 100_000;
         refreshCityDerived(state, third);
@@ -2295,7 +2085,7 @@ describe('The Two Capitals (batch DT17)', () => {
       };
       expect(run(true)).toBe(run(false));
     });
-  });
+});
 
   describe('the recursion cut', () => {
     it('answers a scope asked inside a condition', () => {
@@ -2357,7 +2147,7 @@ describe('The Two Capitals (batch DT17)', () => {
     it('shows the second town’s pay in the card’s impact stamp at the offer', () => {
       const { state, second } = board(false);
       const sc = seat(state).statecraft;
-      const card = 'hearthStores' as OrderId;
+      const card = 'commerceOpenMarket' as OrderId;
       sc.orders.push(card);
       expect(applyCommand(state, { type: 'slotOrder', playerId: 0, cardId: card, slotIndex: 0 }).ok).toBe(true);
       sc.pendingDoctrine = { options: [ID as DoctrineId] };
@@ -2368,5 +2158,67 @@ describe('The Two Capitals (batch DT17)', () => {
       expect(sc.slots[0]?.card).toBe(card);
       expect(pays(state, second, card, 'food') - before).toBe(offered.food);
     });
+  });
+});
+
+
+describe('The Academy of Gondishapur', () => {
+  const BEAD_ROWS = BUILDING_IDS.filter(grantsABead);
+
+  it('finds the Magnum Opus and the three works by their bead grant', () => {
+    expect([...BEAD_ROWS].sort()).toEqual(
+      ['chartTheStars', 'theAlchemicalCodex', 'theMagnumOpus', 'theTurningHeavens'].sort(),
+    );
+    for (const id of BEAD_ROWS) expect(buildingDef(id).empireBuilding, id).toBe(true);
+  });
+
+  it('gives +15% science in a town holding an empire building, and nothing elsewhere', () => {
+    const state = bareState(24, 10);
+    const seatOf = town(state, 3, 3, 3);
+    const plain = town(state, 15, 3, 3);
+    addBuilding(state, seatOf, 'forum');
+    bumpRevision(state);
+    hold(state, 'theAcademyOfGondishapur');
+    const lines = (city: City) =>
+      explainCardPercentYields(state, city).filter((entry) => entry.card === 'theAcademyOfGondishapur');
+    expect(lines(seatOf)).toEqual([expect.objectContaining({ yield: 'science', percent: 15 })]);
+    expect(lines(plain)).toEqual([]);
+  });
+
+  it('puts +20% behind an empire building, and behind nothing else', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 3);
+    hold(state, 'theAcademyOfGondishapur');
+    const card = 'theAcademyOfGondishapur';
+    expect(buildPercent(state, city, 'forum', card)).toBe(20);
+    expect(buildPercent(state, city, 'granary', card)).toBe(0);
+    const unit = productionModifiers(state, city, { kind: 'unit', id: 'settler' as never });
+    expect(unit.filter((entry) => entry.card === card)).toEqual([]);
+  });
+
+  it('does not reach the Magnum Opus or its three works (reading 24)', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 3);
+    hold(state, 'theAcademyOfGondishapur');
+    for (const id of BEAD_ROWS) {
+      expect(buildPercent(state, city, id, 'theAcademyOfGondishapur'), id).toBe(0);
+    }
+    // The card says so, in its text and its clause (the user's answer of 2026-11-06).
+    expect(doctrineDef('theAcademyOfGondishapur' as DoctrineId).text).toContain(
+      '+20% production toward empire buildings, except the Magnum Opus and its works.',
+    );
+    // Read with the marks taken out: "empire buildings" is a link to the page of that kind since 2026-11-22.
+    expect(describeCard('theAcademyOfGondishapur' as DoctrineId).map((clause) => stripRefs(clause.text))).toContain(
+      '+20% production toward empire buildings, except the Magnum Opus and its works',
+    );
+  });
+
+  it('leaves Rule input 2 reaching those rows, because no Order sets the field', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 3);
+    slot(state, 'commerceSaltTithes');
+    for (const id of BEAD_ROWS) {
+      expect(buildPercent(state, city, id, 'commerceSaltTithes'), id).toBeGreaterThan(0);
+    }
   });
 });

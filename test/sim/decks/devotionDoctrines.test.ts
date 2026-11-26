@@ -48,7 +48,6 @@ import {
   poolSlotsFor,
   religionBeliefPool,
   riteCostFor,
-  riteOfferingHammers,
   ritesAffordable,
 } from '../../../src/sim/religion';
 import {
@@ -107,7 +106,6 @@ import {
   explainEmpireCardYields,
   explainEmpireLines,
   foldEmpireLines,
-  foldEmpireRates,
 } from '../../../src/sim/yields/empire';
 import { cityContext, explainTileYield, foldTileLines } from '../../../src/sim/yields/hex';
 import { explainCity, productionModifiers } from '../../../src/sim/yields/town';
@@ -257,87 +255,6 @@ describe('Devotion’s rows', () => {
   });
 });
 
-describe('The Theoric Fund', () => {
-  /** What the card's empire line pays in culture. */
-  const fund = (state: GameState): number =>
-    explainEmpireCardYields(state, 0)
-      .filter((line) => line.card === 'theTheoricFund')
-      .reduce((sum, line) => sum + line.culture, 0);
-
-  /** The faith seat 0 makes this turn. */
-  const faith = (state: GameState): number => foldEmpireRates(state, 0).faithPerTurn;
-
-  it('pays nothing at a rate below three', () => {
-    const state = bareState(24, 10);
-    const city = town(state, 5, 5);
-    hold(state, 'theTheoricFund');
-    expect(faith(state)).toBe(0);
-    expect(fund(state)).toBe(0);
-    addBuilding(state, city, 'temple');
-    bumpRevision(state);
-    expect(faith(state)).toBe(2);
-    expect(fund(state)).toBe(0);
-    // And no line at all, rather than a line of nought.
-    expect(explainEmpireCardYields(state, 0).filter((line) => line.card === 'theTheoricFund')).toEqual([]);
-  });
-
-  it('pays +1 at three and +3 at nine, in whole helpings', () => {
-    const state = bareState(30, 10);
-    const first = town(state, 3, 5);
-    const second = town(state, 12, 5);
-    const third = town(state, 21, 5);
-    // Nine citizens stand three points under the palace's happiness, and each
-    // point below zero now takes a share of faith (the ruling of 2026-11-25).
-    // The helpings are the subject, so the meter is even.
-    evenMeter(state, 0, 'happiness');
-    hold(state, 'theTheoricFund');
-    addBuilding(state, first, 'shrine');
-    addBuilding(state, first, 'bellTower');
-    bumpRevision(state);
-    expect(faith(state)).toBe(3);
-    expect(fund(state)).toBe(1);
-    addBuilding(state, second, 'shrine');
-    addBuilding(state, second, 'bellTower');
-    addBuilding(state, third, 'shrine');
-    bumpRevision(state);
-    expect(faith(state)).toBe(8);
-    expect(fund(state)).toBe(2);
-    addBuilding(state, third, 'bellTower');
-    bumpRevision(state);
-    expect(faith(state)).toBe(9);
-    expect(fund(state)).toBe(3);
-  });
-
-  it('banks the culture in the empire’s pool, and spends none of the faith', () => {
-    const build = (held: boolean): GameState => {
-      const state = bareState(24, 10);
-      const city = town(state, 5, 5);
-      addBuilding(state, city, 'temple');
-      addBuilding(state, city, 'shrine');
-      if (held) hold(state, 'theTheoricFund');
-      bumpRevision(state);
-      return state;
-    };
-    const without = build(false);
-    const withIt = build(true);
-    collectYields(without);
-    collectYields(withIt);
-    expect(seat(withIt).culturePool).toBe(seat(without).culturePool + 1);
-    expect(seat(withIt).faithPool).toBe(seat(without).faithPool);
-  });
-
-  it('reads the seat’s own faith and no rival’s', () => {
-    const state = bareState(24, 10);
-    town(state, 5, 5);
-    const theirs = town(state, 15, 5, 3, 1);
-    addBuilding(state, theirs, 'temple');
-    addBuilding(state, theirs, 'shrine');
-    bumpRevision(state);
-    hold(state, 'theTheoricFund');
-    expect(fund(state)).toBe(0);
-  });
-});
-
 describe('The Rites of Zhou', () => {
   it('gives a town keeping a rite +2 food and +2 happiness, and no other town', () => {
     const state = bareState(24, 10);
@@ -353,18 +270,6 @@ describe('The Rites of Zhou', () => {
     expect(linePays(state, keeping, 'theRitesOfZhou', 'food')).toBe(2);
     expect(linePays(state, plain, 'theRitesOfZhou', 'food')).toBe(0);
     expect(happinessFrom(state, 'theRitesOfZhou')).toBe(2);
-  });
-
-  it('pays the food in the town’s own fold, and not to the empire', () => {
-    const state = bareState(24, 10);
-    const city = town(state, 5, 5);
-    const player = faithful(state);
-    performRiteAt(state, player, city, FASTING);
-    bumpRevision(state);
-    const before = explainCity(state, city).flats.food;
-    hold(state, 'theRitesOfZhou');
-    expect(explainCity(state, city).flats.food).toBe(before + 2);
-    expect(explainEmpireCardYields(state, 0).filter((line) => line.card === 'theRitesOfZhou')).toEqual([]);
   });
 
   it('pays each town that keeps a rite, so two towns give +4 happiness', () => {
@@ -425,6 +330,22 @@ describe('The Rites of Zhou', () => {
     expect(linePays(state, theirs, 'theRitesOfZhou', 'food')).toBe(0);
     expect(happinessFrom(state, 'theRitesOfZhou')).toBe(0);
   });
+
+
+  it('pays the food in the town’s own fold, and not to the empire', () => {
+    const state = bareState(24, 10);
+    const city = town(state, 5, 5);
+    const player = faithful(state);
+    performRiteAt(state, player, city, FASTING);
+    bumpRevision(state);
+    const before = explainCity(state, city).flats.food;
+    hold(state, 'theRitesOfZhou');
+    expect(explainCity(state, city).flats.food).toBe(before + 2);
+    expect(explainEmpireCardYields(state, 0).filter((line) => line.card === 'theRitesOfZhou')).toEqual([]);
+  });
+
+
+
 });
 
 describe('The Saint Peter’s Indulgence', () => {
@@ -532,7 +453,7 @@ function citizensDemand(state: GameState, city: City): number {
 describe('batch DT5: the gated rows', () => {
   it('marks the five Devotion rows of this batch, and none of the three that came before', () => {
     for (const id of DT5_ROWS) expect(doctrineDef(id as DoctrineId).needsReligion, id).toBe(true);
-    for (const id of ['theTheoricFund', 'theRitesOfZhou', 'theSaintPetersIndulgence']) {
+    for (const id of [ 'theRitesOfZhou', 'theSaintPetersIndulgence']) {
       expect(doctrineDef(id as DoctrineId).needsReligion, id).toBeUndefined();
     }
   });
@@ -1204,16 +1125,6 @@ describe('The Capitulary of Herstal (batch DT8)', () => {
     expect(done.cities).toHaveLength(2);
     expect(done.cost).toBe(Math.floor(half));
     expect(player.faithPool).toBe(before - Math.floor(half));
-  });
-
-  it('keeps the Votive Offering as a lasting yield when the price changes', () => {
-    const state = bareState();
-    town(state, 5, 5);
-    const offering = 'votiveOffering' as RiteId;
-    const whole = riteOfferingHammers(state, 0, offering);
-    expect(whole).toBe(0);
-    hold(state, CARD);
-    expect(riteOfferingHammers(state, 0, offering)).toBe(0);
   });
 
   it('asks nothing of a seat’s religion', () => {
@@ -2104,7 +2015,7 @@ describe('The Apostolic Camera (batch DT15)', () => {
     // B1, when it became a percentage of food. No live follower belief pays
     // food and faith as one town line now, so the row is lent its old effect
     // for this test and given back after it.
-    const row = beliefDef('holyWater') as { effects: CardEffect[] };
+    const row = beliefDef('choirs') as { effects: CardEffect[] };
     const held = row.effects;
     row.effects = [
       {
@@ -2118,14 +2029,14 @@ describe('The Apostolic Camera (batch DT15)', () => {
     try {
       const { state, temple, faith } = board();
       at(state, temple.col, temple.row).freshwater = true;
-      teach(state, faith, ['holyWater']);
+      teach(state, faith, ['choirs']);
       hold(state, CARD);
       const lines = camera(state);
       expect(lines).toHaveLength(1);
       expect(lines[0]!.source).toContain(temple.name);
       expect([lines[0]!.faith, lines[0]!.food]).toEqual([1, 0]);
       // The owner still gets both.
-      const own = explainCardCityYields(state, temple).find((line) => line.card === 'holyWater')!;
+      const own = explainCardCityYields(state, temple).find((line) => line.card === 'choirs')!;
       expect([own.faith, own.food]).toEqual([1, 1]);
     } finally {
       row.effects = held;
@@ -2148,14 +2059,14 @@ describe('The Apostolic Camera (batch DT15)', () => {
     const { state, mine, plain, temple, faith } = board();
     const shrine = town(state, 42, 5, 5, 1);
     const second = religionAt(state, shrine, [shrine, plain]);
-    teach(state, second, ['titheHouses']);
+    teach(state, second, ['choirs']);
     shrine.ownerId = 0;
     bumpRevision(state);
     hold(state, CARD);
     expect(camera(state).map((line) => line.source.split(' · ')[2])).toEqual([
       'Cathedrals of the Sky',
       'Choirs',
-      'Tithe Houses',
+      'Choirs',
     ]);
     expect(faith.follower).toHaveLength(2);
     mine.ownerId = 1;

@@ -1,8 +1,10 @@
+import { useFixtures } from '../sim/topBarFixtures';
+useFixtures();
 /**
  * The top bar's headline and the phase that actually banks the gold read one
  * list.
  *
- * Bug report, 2026-08-29: The Great Litany's culture (`rateConversion`, +1
+ * Bug report, 2026-08-29: Rule input 1's culture (`rateConversion`, +1
  * culture per 3 faith gained per turn) banked into `player.culturePool` every
  * turn — `collectYields` folds `explainEmpireCardYields` — but the strip's
  * `readEmpire` summed only city yields, the luxury signatures and the four
@@ -66,13 +68,13 @@ function source(name: string): string {
 }
 
 describe('readEmpire carries the empire-scale card lines', () => {
-  it('The Great Litany’s culture is in the headline, not only in the pool', () => {
+  it('Rule input 1’s culture is in the headline, not only in the pool', () => {
     const g = game();
     const city = found(g.state, 0);
     // Two faith buildings, three faith a turn — enough for one helping of the
     // Litany's "+1 culture per 3 faith gained per turn".
     city.buildings.push('shrine', 'temple');
-    g.state.players[0]!.statecraft.doctrines.push('greatLitany');
+    g.state.players[0]!.statecraft.doctrines.push('theApoikia');
 
     const cardCulture = foldCardYields(explainEmpireCardYields(g.state, 0)).culture;
     expect(cardCulture).toBeGreaterThan(0);

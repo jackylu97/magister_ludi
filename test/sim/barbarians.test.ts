@@ -1,3 +1,5 @@
+import { useFixtures } from './barbariansFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -818,7 +820,7 @@ describe('clearing a camp', () => {
     expect(bounty?.units).toEqual([]);
   });
 
-  it('Camp Followers folds its food into one total and gifts a piece that reaches the report', () => {
+  it('Rule input 1 folds its food into one total and gifts a piece that reaches the report', () => {
     // "camp followers didn't do anything in my playtest" — it had, silently:
     // the unit was realised and the food was banked, and only the toast never
     // said so (2026-08-29). This pins the bounty the toast now reads from.
@@ -826,7 +828,7 @@ describe('clearing a camp', () => {
     foundCityAt(state, 0, at(state, 5, 5));
     const city = state.cities[0]!;
     state.camps.push({ col: 9, row: 5, foundedTurn: 1 });
-    slotOrder(state, 0, 'campFollowers');
+    slotOrder(state, 0, 'commerceOpenMarket');
 
     const bounty = settleCampBounty(state, 0, { col: 9, row: 5 });
 
@@ -845,7 +847,7 @@ describe('clearing a camp', () => {
     ).toBe(true);
     // The rider's own voice is on `lines`, for a surface that wants every card
     // that touched the occasion rather than only the delivered pieces.
-    expect(bounty.lines.some((line) => line.card === 'campFollowers')).toBe(true);
+    expect(bounty.lines.some((line) => line.card === 'commerceOpenMarket')).toBe(true);
   });
 
   it('grows the city on the spot when the provisions fill the basket', () => {
@@ -873,10 +875,10 @@ describe('clearing a camp', () => {
     expect(bounty.grownTo).toBeNull();
     expect(bounty.warning).toBe('no city to receive the provisions');
     expect(playerById(state, 0)!.gold).toBe(BARB.campClearGold);
-    // Even with Camp Followers slotted, a piece has nowhere to stand with no
+    // Even with Rule input 1 slotted, a piece has nowhere to stand with no
     // owned city — `payWindfallGrants` finds no `nearestOwnedCity` and skips
     // the gift, and `bounty.units` says so honestly rather than claiming one.
-    slotOrder(state, 0, 'campFollowers');
+    slotOrder(state, 0, 'commerceOpenMarket');
     state.camps.push({ col: 12, row: 5, foundedTurn: 1 });
     const second = settleCampBounty(state, 0, { col: 12, row: 5 });
     expect(second.units).toEqual([]);
@@ -1073,12 +1075,12 @@ describe('role derivation', () => {
     // off with every worker.
     //
     // **No live row carries `barbariansPassive` since the user's card pass of
-    // 2026-09-03** — Wolf-Mother's Pact was cut back to its conversion clause —
+    // 2026-09-03** — Rule input 2 was cut back to its conversion clause —
     // so the rule is turned on here through `Player.timed`, an ordinary source
     // of live effects. The seam is unchanged, which is what makes restoring the
     // clause a JSON row rather than a change to the wild's own module.
     state.players[0]!.timed = [{
-      card: 'wolfMothersPact' as never,
+      card: 'theApoikia' as never,
       effect: { kind: 'rule', rule: 'barbariansPassive' },
       expiresTurn: state.turn + 10,
     }];
@@ -2559,10 +2561,10 @@ describe('the raiders', () => {
     foundCityAt(state, 0, at(state, 20, 6));
     foundCityAt(state, 1, at(state, 33, 6));
     expect(raidGoal(state, raider)).toBe(at(state, 20, 6));
-    // Wolf-Mother's Pact, turned on through `Player.timed` as in the role
+    // Rule input 2, turned on through `Player.timed` as in the role
     // derivation test above.
     state.players[0]!.timed = [{
-      card: 'wolfMothersPact' as never,
+      card: 'theApoikia' as never,
       effect: { kind: 'rule', rule: 'barbariansPassive' },
       expiresTurn: state.turn + 10,
     }];

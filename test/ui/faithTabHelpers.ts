@@ -52,7 +52,7 @@ export interface FaithTabsWorld {
  *     the founder's share pays;
  *   - Omen Reading kept in Uruk;
  *   - Eridu following seat 1's religion, whose Tithe Houses pay seat 0 there;
- *   - an Order that pays faith every turn (Household Altars, in the capital),
+ *   - an Order that pays faith every turn (The Household Gods, in the capital),
  *     so the headline has a Statecraft slice, and two warriors.
  *
  * Seat 0 knows Divination and The High Temple, so its pantheon has places and a
@@ -92,7 +92,7 @@ export function faithTabsWorld(): FaithTabsWorld {
   state.tileOwner[tileIndex(state.map, 4, 4)] = uruk.id;
   ours.holySite = { col: 4, row: 4 };
   ours.follower = ['theQuietHours', 'templeSpires'];
-  ours.enhancer = ['pilgrimsCoin'];
+  ours.enhancer = ['theLongPrayer'];
   uruk.population = 4;
   uruk.followers = { [ours.id]: 4 };
   lagash.population = 3;
@@ -102,14 +102,14 @@ export function faithTabsWorld(): FaithTabsWorld {
   crimson.pantheon.beliefs.push('herdGods');
   const theirs = foundReligion(state, crimson);
   theirs.name = 'the Way of the Hearth';
-  theirs.follower = ['titheHouses'];
+  theirs.follower = ['choirs'];
   eridu.population = 6;
   eridu.followers = { [theirs.id]: 6 };
 
   uruk.buildings.push('granary');
   createUnit(state, 0, 'warrior', 3, 3);
   createUnit(state, 0, 'warrior', 5, 5);
-  const altars = 'householdAltars' as OrderId;
+  const altars = 'theHouseholdGods' as OrderId;
   azure.statecraft.orders = [altars];
   azure.statecraft.slots = [{ card: altars, sealedUntil: 0 }];
   azure.faithPool = 1000;

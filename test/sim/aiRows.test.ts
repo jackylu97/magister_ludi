@@ -131,7 +131,5 @@ describe('the two mixes and the levy rows', () => {
     expect(AI.war.goalTowns).toBe(0);
     expect(AI.research.ageEntryValue).toBe(0);
     expect(AI.research.doorValue).toBe(0);
-    expect(AI.wager.commitMargin).toBe(0);
-    expect(AI.wager.familyLean).toEqual({ domination: 1, culture: 1, science: 1, economic: 1 });
   });
 });
