@@ -4072,3 +4072,18 @@ Page: https://claude.ai/artifact/NurQt8CNPcjxDFH9bUZYRK (source `~/code/webciv-r
 | "Each card shows its largest yield on it…" | "i think this text isnt needed" | Ruled: remove the line. |
 | "you cannot move anything here" | "Remove subtext here" | Ruled: remove it. |
 | "43 more, press to open" | "lets have this open full screen" then "the full screen view can have tabs, for beliefs/legacies/wonders/commissions/charters" | Ruled: "more" opens a full screen view with tabs for beliefs, legacies, wonders, commissions and charters. |
+
+### The fifth age: the user's second round of comments (2026-11-26)
+
+Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2026-11-26.md`, the second revision). The user in chat: "ok commented on the tier 5 build. its looking pretty good." Eight new threads, in the user's words. The first round of 25 is recorded at the top of the document.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The last step, option A, the sealed vessel | "how about this: the sealed vessel begins a countdown, three turns for each bead. Every city has options to hurry the progress of the bead - contribute their science/culture/production to the countdown. The sealed vessel city has options to spend gold/faith to hurry the progress too.<br><br>Maybe instead of 'the sealed vessel' we call it, the grand ritual or something on theme." | Option A is chosen, changed: the countdown is three turns for each bead. Every town may give its science, culture or production to hurry it. The town that holds the vessel may also spend gold or faith to hurry it. A new name is wanted in the vein of "the grand ritual". |
+| The Shew-Stone: "You see every rival's land and armies" | "how about: every enemy city's production queue is revealed. this effect as it stands is too broken, and also slows down the performance of the game." | Changed: it reveals every enemy town's production queue. |
+| The Panacea: "Boon: every unit heals fully and every town gains two citizens" | "additionally: unlock a great person" | Changed: it also grants a great person. |
+| The Art of Navigation: "A bead the first time you trade with four empires at once" | "lets rework this. What about a building that can only be purchased that gives a bead." | Changed: its bead comes from a building that can only be bought, not built. |
+| Multiplication, the name | "this can be the last technology, and can be researched multiple times." | Ruled: it is the last technology of the tree and can be researched again and again. |
+| Multiplication, "Each run pays a bead" | "each time the tech is researched, gain a bead." | Ruled. |
+| Multiplication, the project of half a base price | "remove" then "once researched, gain a bead. Also gain: +20% to all yields. The technology doubles in price." | Ruled: the project goes. Each time it is researched: a bead and +20% to all yields, and its price doubles. |
+| The Tier V Orders table | "all great" | The nine Tier V Orders are approved. |
