@@ -3873,11 +3873,19 @@ The user settled the conflicts and open questions of the synergy pass in chat. T
 
 The confirmed rows and listed defaults in
 `docs/plans/synergy-changes-for-astra-2026-11-25.md` are implemented on `decks`.
-Commissions track from draft and need no chair. Validation and the playtest
-update follow implementation. The implementation audit records the defaults,
-new technology positions, unchanged strong combinations and UI data exports:
-`docs/audit/synergy-implementation-2026-11-25.md`.
+Commissions track from draft and need no chair. Typecheck, all 13,350 tests and
+the production build passed. Both recorded bot games replayed exactly.
+`docs/audit/synergy-implementation-2026-11-25.md` records the implementation.
+`docs/plans/synergy-build-2026-11-25.md` records validation and the UI exports.
 
 ### Part H of the synergy pass and the quest list (ruled 2026-11-25)
 
 The user ruled on the six cards of `docs/plans/synergy-pass-2026-11-25-h.md` and stopped the design of a new quest list: "the current commission list is fine, lets stop that design question." The words and rows H1 to H7 are in that file and in `docs/plans/synergy-pass-2026-11-25.md`, "Fourth round". The Model Army is cut. The separate display of charters and commissions in the statecraft screen is still open as a mock-up.
+
+### Statecraft screen: charters and commissions in tabs (ruled 2026-11-25)
+
+Mock-ups: https://claude.ai/artifact/4wgFzN8hmuFQUGxhfMqpqc (source `~/code/webciv-review/quest-mock/quest-list-mockups.html`). Three options were shown: A, tabs over the hand; B, a rail at the right of the council; C, a drawer at the right edge. The user, 2026-11-25: "ok, lets do A."
+
+- Ruled: the band over the hand has three tabs, Orders, Commissions and Charters. The Orders tab is the fan as today. The other two show slips, not cards. A newly drafted commission or charter lands in its tab, which carries a dot until opened; the slip has a red edge and the word "New". A met commission is marked "met" with its reward kept. A charter's slip says what it opens and whether that is researched, or how many towns have built it.
+- The whole-hand layer takes the same split.
+- Built by the Claude session after Astra's change that frees commissions from chairs is committed.
