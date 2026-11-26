@@ -64,6 +64,7 @@ const SCREEN = uiSource('statecraftScreen.ts');
 const LIVE = uiSource('orderLive.ts');
 const LAYERS = uiSource('ordersLayers.ts');
 const MOTION = uiSource('ordersMotion.ts');
+const SHELF = uiSource('statecraftShelf.ts');
 
 describe('what a card says it pays', () => {
   it('lifts a stamp figure into the tablet with its yield, and a meter with none', () => {
@@ -206,6 +207,7 @@ describe('no row is named', () => {
       ['orderLive.ts', LIVE],
       ['ordersLayers.ts', LAYERS],
       ['ordersMotion.ts', MOTION],
+      ['statecraftShelf.ts', SHELF],
       ['councilTotals.ts', uiSource('councilTotals.ts')],
       ['councilLayout.ts', uiSource('councilLayout.ts')],
       ['statecraftScreen.css', style('statecraftScreen.css').replace(/\/\*[\s\S]*?\*\//g, '')],
@@ -602,6 +604,86 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
   it('draws the screen again when the window changes size, and lets go of the listener', () => {
     expect(SCREEN).toContain("window.addEventListener('resize', onWindowResize);");
     expect(SCREEN).toContain("window.removeEventListener('resize', onWindowResize);");
+  });
+});
+
+/**
+ * **The three tabs over the hand** (ruled 2026-11-25, `docs/flags.md`,
+ * "Statecraft screen: charters and commissions in tabs"). The readings and the
+ * slips are `test/ui/statecraftShelf.test.ts`; this block pins how the screen
+ * uses them.
+ */
+describe('the tabs over the hand: Orders, Commissions and Charters', () => {
+  it('draws the tabs in the band, and under them the fan of Orders or a shelf of slips', () => {
+    const band = braceBody(SCREEN, 'function drawBand(');
+    expect(band).toContain("label.append(tabsNode(model, 'tab', chooseTab));");
+    // The H key still opens the whole hand.
+    expect(band).toContain("opens.append(keyMark('H'), ` ${ORDERS_WORDS.handOpens}`);");
+    const paint = braceBody(SCREEN, 'function paint(): void');
+    expect(paint).toContain('const hand = split.orders;');
+    expect(paint).toContain(
+      "const under = tab === 'orders' ? drawHand(sc, hand) : shelfNode(tab, shelfSlips(state, seat, tab, split), 'row');",
+    );
+  });
+
+  it('fills the fan from the Orders tab only, which holds the cards a chair can take', () => {
+    const hand = braceBody(SCREEN, 'function handOf(');
+    expect(hand).toContain('const split = handSplit(sc, seated);');
+    expect(braceBody(SHELF, 'export function handSplit(')).toContain('orders: seatable.filter((id) => !seated.has(id)),');
+    // A drag starts only on a fan card or a chair, so a slip is never carried.
+    expect(braceBody(SCREEN, 'function onPressStart(')).toContain("target.closest<HTMLElement>('.council-fan .orders-handcard')");
+    expect(SHELF).toContain("const slip = element('article',");
+    expect(SHELF).not.toMatch(/element\('button', 'council-slip/);
+  });
+
+  it('gives the whole-hand layer the same tabs and shelves', () => {
+    const paint = braceBody(SCREEN, 'function paint(): void');
+    expect(paint).toContain("tabs: tabsNode(tabs, 'viewtab', chooseTab),");
+    expect(paint).toContain("shelf: tab === 'orders' ? null : shelfNode(tab, shelfSlips(state, seat, tab, split), 'grid'),");
+    expect(braceBody(LAYERS, 'export function handViewNode(')).toContain('veil.append(split.tabs);');
+  });
+
+  it('opens on Orders each time, or on the tab of the card openAt names', () => {
+    const shell = between(SCREEN, 'const shell = createModalShell({', 'return {');
+    expect(shell).toContain('tab = openingTab;');
+    expect(shell).toContain("openingTab = 'orders';");
+    expect(braceBody(SCREEN, 'function endVisit(')).toContain("tab = 'orders';");
+    expect(between(SCREEN, 'openAt(card: OrderId): void {', 'close: shell.close')).toContain('openingTab = shelfTabOf(card);');
+  });
+
+  it('puts a held card back before it changes tab, and sends a commission or charter from the binder to its slip', () => {
+    expect(braceBody(SCREEN, 'function chooseTab(')).toContain('if (held !== null) putBack();');
+    const binder = braceBody(SCREEN, 'function drawBinder(');
+    expect(binder).toContain('const shelf = shelfTabOf(entry.id);');
+    expect(binder).toContain('const never = neverSeatedError(sc, entry.id);');
+  });
+
+  it('keeps what has been seen in the screen alone, never in the game or a save', () => {
+    expect(SCREEN).toContain('const seen = createSeenRecord();');
+    // The record is read and written only through its own three verbs.
+    expect(SHELF).not.toMatch(/statecraft\.[a-zA-Z]+\s*=[^=]/);
+    expect(SHELF).not.toContain('applyCommand');
+    // A new game is looked at before its first draft.
+    expect(between(SCREEN, 'refresh(): void {', 'dispose: shell.dispose')).toContain('seen.sync(options.getState());');
+    expect(uiSource('main.ts')).toContain("controls.refresh(next === null ? 0 : resumeSeat(game.state));\n    // The Statecraft screen looks at the new game now");
+  });
+
+  it('says in the hint why a shelf has no chair', () => {
+    expect(braceBody(SCREEN, 'function paintHint(')).toContain(
+      "hintNode.textContent = tab === 'orders' ? ORDERS_WORDS.hint : SHELF_WORDS.hint[tab];",
+    );
+  });
+
+  it('styles the tabs and slips in the screen’s own sheet, the numbers in tabular mono', () => {
+    const css = style('statecraftScreen.css');
+    for (const rule of ['.council-tab-count {', '.council-slip-fig {']) {
+      const body = css.slice(css.indexOf(rule), css.indexOf('}', css.indexOf(rule)));
+      expect(body, rule).toContain('font-family: var(--face-num);');
+      expect(body, rule).toContain('font-variant-numeric: tabular-nums;');
+    }
+    expect(css).toContain(".council-tab[aria-pressed='true'] {");
+    expect(css).toContain('.council-slip.is-new {');
+    expect(css).toContain('.council-slip.is-met {');
   });
 });
 

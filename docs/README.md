@@ -1758,7 +1758,8 @@ Eight root pages, all named in `vite.config.ts` inputs:
   (`L`), the age wager and the Supply counts (spare of held, vermilion when none
   is spare; each opens its Compendium entry). A pinned drawer is a card in the
   screen registry; a peek tells the registry nothing. The commission chips sit
-  under the panel, at most four (three on a window under 720 px tall) and then
+  under the panel, one for each open commission held (a commission needs no
+  chair), at most four (three on a window under 720 px tall) and then
   "+N more". The dock, the research card and the always-visible resources card
   are gone. `topBar.ts` fills the bar; the comment at the head of the HUD in
   `index.html` lists every surface.
@@ -1936,14 +1937,36 @@ Eight root pages, all named in `vite.config.ts` inputs:
   - Text that does not fit a card never spills outside it: it is cut with a
     fade at the foot, and it scrolls inside the card when the card is lifted
     or has the keyboard's focus.
-  - The hand label says what the hand holds by type, "H opens it", and how
-    many Orders the deck holds, "D opens the binder" (part B). Both layers
-    are drawn by `src/ui/ordersLayers.ts` inside the cloth, and Esc closes a
-    layer before the sheet. H shows the whole hand in ranks of up to fifteen;
-    a click picks a card up and closes the view. D shows every Order as a
-    full face, six to a row, with filters by chair type, deck, rarity and
-    seat, and a box that finds a card by its words (`binderAdmits`); a seated
-    card carries its chair's number, and a click picks the card up.
+  - **Three tabs over the hand** (ruled 2026-11-25, `docs/flags.md`;
+    `src/ui/statecraftShelf.ts`). The band has the tabs Orders, Commissions
+    and Charters, each with its count in tabular mono. They are buttons with
+    `aria-pressed`. Each opening of the screen starts on Orders. A commission
+    chip on the map opens the screen on Commissions, at that slip.
+    - Orders: the fan, with only the cards a chair can take
+      (`commissionCollection`'s `seatable`, less the seated cards). A Boon is
+      in the binder only.
+    - Commissions: a slip for each commission held, open ones first, then met
+      ones. A slip shows the goal's measure, "have / need", a thin bar and the
+      reward. A met slip is gilt, says "met" and "Reward kept".
+    - Charters: a slip for each charter held. A slip shows what the charter
+      opens and its kind. It also shows its state: the research
+      (`bankedTowardTech` against `techCostFor`), the towns with the building
+      or with the improvement on their land, the units of the type, or
+      whether the towns can hold the rite.
+    - A slip is never dragged or seated. A commission or charter that the seat
+      has not seen in its tab puts a dot on the tab, and its slip has a red
+      edge and "New" for that visit. What was seen is interface memory only
+      (`createSeenRecord`), and a load starts it again.
+  - The band also says "H opens it", and the draft pile says how many Orders
+    the deck holds, "D opens the binder" (part B). Both layers are drawn by
+    `src/ui/ordersLayers.ts` inside the cloth, and Esc closes a layer before
+    the sheet. H has the same three tabs: under Orders the whole hand in
+    ranks of up to fifteen, where a click picks a card up and closes the view;
+    under the other two the slips in a grid. D shows every Order as a full
+    face, six to a row, with filters by chair type, deck, rarity and seat, and
+    a box that finds a card by its words (`binderAdmits`); a seated card
+    carries its chair's number, and a click picks the card up. A click on a
+    commission or a charter in the binder goes to its slip.
   - The six moments are `src/ui/ordersMotion.ts`, with the board's timings
     (`ORDERS_MOTION`): a hand card rises 16 px and its full face opens beside
     it; a card picked up with the pointer follows it, tilted 5 degrees; it

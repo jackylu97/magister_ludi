@@ -263,6 +263,8 @@ export {
   commissionCounterWords,
   commissionGoalWords,
   commissionRewardWords,
+  // The Statecraft screen's commission slip: the reward apart from the goal.
+  commissionRewardText,
   describeCard,
   describeCommission,
   describeEffects,

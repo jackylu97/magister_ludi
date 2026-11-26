@@ -3894,3 +3894,5 @@ Mock-ups: https://claude.ai/artifact/4wgFzN8hmuFQUGxhfMqpqc (source `~/code/webc
 - Ruled: the band over the hand has three tabs, Orders, Commissions and Charters. The Orders tab is the fan as today. The other two show slips, not cards. A newly drafted commission or charter lands in its tab, which carries a dot until opened; the slip has a red edge and the word "New". A met commission is marked "met" with its reward kept. A charter's slip says what it opens and whether that is researched, or how many towns have built it.
 - The whole-hand layer takes the same split.
 - Built by the Claude session after Astra's change that frees commissions from chairs is committed.
+
+- Built 2026-11-25 by the Claude session: the three tabs (Orders, Commissions, Charters) on the Statecraft screen and its whole-hand layer. Open: the hint beside the tabs is cut short at 1280 wide; a charter that opens a unit or a rite shows a thin state.

@@ -1,6 +1,6 @@
 /**
- * The commission chips: one small chip per **seated** commission, in the HUD's
- * left column directly under the empire panel (batch C; the layout the user
+ * The commission chips: one small chip for each **open** commission held, in
+ * the HUD's left column directly under the empire panel (batch C; the layout the user
  * picked in the commissions mockup, "A on the card, plus chips in the left
  * column"; moved under the panel in batch UX3,
  * `docs/plans/hud-empire-panel-spec.md` §6).
@@ -16,12 +16,16 @@
  * and the second opens the sheet. A click opens the government sheet at the
  * card.
  *
- * On the turn after a goal is met (the resolution that met it has just run),
- * the chip reads "Fulfilled · reward paid"; the card has already left its
- * chair, and the turn after that the chip is gone. A commission on the shelf
- * and not in a chair has no chip: its kept progress is on its card face.
+ * A commission needs no chair (the synergy pass, 2026-11-25): it counts toward
+ * its goal from the draft, so every open commission held has a chip, in
+ * collection order (`openCommissions`).
  *
- * With no commission seated and none just fulfilled, the rail is hidden and
+ * On the turn after a goal is met (the resolution that met it has just run),
+ * the chip reads "Fulfilled · reward paid", and the turn after that the chip
+ * is gone. The met commission stays on the Statecraft screen's Commissions
+ * tab, marked met.
+ *
+ * With no open commission and none just fulfilled, the rail is hidden and
  * the board is clear.
  *
  * Layout
@@ -70,7 +74,7 @@ export interface CommissionRail {
 interface CommissionRailOptions {
   getGame: () => Game;
   localPlayerId: () => number;
-  /** Opens the government sheet at this card. */
+  /** Opens the Statecraft screen on its Commissions tab, at this card's slip. */
   openAt: (card: OrderId) => void;
   /** Opens Statecraft: the "+N more" line's door. */
   openAll: () => void;

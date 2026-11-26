@@ -1015,6 +1015,270 @@
   font-size: var(--size-ui);
 }
 
+/* --- the tabs over the hand, and the shelves of slips ---------------------- */
+
+/* Three tabs in the band (ruled 2026-11-25, option A of the quest-list
+   mock-up): Orders, Commissions and Charters, each with its count in tabular
+   mono. On the dark cloth a tab is a quiet outline, and the chosen one is
+   the binder's gilt chip. The band's label is set in mono capitals, so the
+   tabs set their own face. */
+.council-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.council-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(247, 242, 225, 0.4);
+  border-radius: 3px;
+  background: rgba(247, 242, 225, 0.06);
+  color: var(--fg);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.council-tab:hover {
+  border-color: var(--y-gold-lit);
+}
+
+.council-tab:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.council-tab[aria-pressed='true'] {
+  border-color: var(--y-gold-lit);
+  background: var(--y-gold-lit);
+  color: var(--ink);
+}
+
+.council-tab-count {
+  color: var(--fg2);
+  font-family: var(--face-num);
+  font-size: var(--size-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.council-tab[aria-pressed='true'] .council-tab-count {
+  color: var(--ink-soft);
+}
+
+/* Something new waits in a tab the player has not opened: the lifted red,
+   the one alarm that reads on ink. */
+.council-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vermilion-lit);
+}
+
+/* The shelf: the slips in one row under the band, where the fan is, and it
+   scrolls sideways past six. In the whole-hand layer they wrap in a grid. */
+.council-shelf {
+  position: absolute;
+  left: 126px;
+  right: 0;
+  top: 4px;
+  bottom: 8px;
+  display: flex;
+  gap: 8px;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(247, 242, 225, 0.4) transparent;
+  scrollbar-width: thin;
+}
+
+.council-shelf[data-form='grid'] {
+  position: static;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 12px;
+  min-height: 0;
+  margin-top: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.council-shelf-empty {
+  margin: 12px 0 0;
+  color: var(--fg2);
+  font-family: var(--face-card-text);
+  font-size: var(--size-ui);
+}
+
+.orders-handview .council-tabs {
+  margin-top: -10px;
+}
+
+/* A slip: a commission or a charter, read and never seated. Parchment with
+   the card type's ink down its left edge, as a commission chip has. */
+.council-slip {
+  position: relative;
+  flex: none;
+  width: 200px;
+  height: 100%;
+  padding: 6px 9px 6px 15px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: var(--parchment);
+  box-shadow: var(--paper-shadow);
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-note);
+  line-height: 1.32;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.council-shelf[data-form='grid'] .council-slip {
+  width: 220px;
+  height: auto;
+  min-height: 138px;
+}
+
+.council-slip:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.council-slip.is-marked {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+.council-slip-tab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--card-ink, var(--ink-soft));
+}
+
+.council-slip-name {
+  margin: 0 0 2px;
+  font-family: var(--face-name);
+  font-size: var(--size-ui);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* A slip drafted since its tab was last opened: the red edge and the word. */
+.council-slip.is-new {
+  box-shadow: 0 0 0 2px var(--rubric), var(--paper-shadow);
+}
+
+.council-slip-new {
+  color: var(--rubric);
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.council-slip-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--ink-soft);
+}
+
+.council-slip-words {
+  min-width: 0;
+}
+
+.council-slip-fig {
+  flex: none;
+  color: var(--ink);
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.council-slip-bar {
+  height: 3px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+.council-slip-bar i {
+  display: block;
+  height: 100%;
+  background: var(--card-ink, var(--ink-soft));
+}
+
+.council-slip-text {
+  display: -webkit-box;
+  margin: 5px 0 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.council-shelf[data-form='grid'] .council-slip-text {
+  display: block;
+}
+
+.council-slip-clause {
+  display: block;
+}
+
+.council-slip-lead {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* A met commission: gilt ground and gilt edge, the reward kept. */
+.council-slip.is-met {
+  border-color: var(--gilt);
+  background: #f3e5c8;
+}
+
+.council-slip.is-met .council-slip-tab,
+.council-slip.is-met .council-slip-bar i {
+  background: var(--gilt);
+}
+
+.council-slip-met {
+  flex: none;
+  color: var(--deep-gilt);
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* A charter whose thing is researched, in every town, or open: verdigris. */
+.council-slip-row.is-done {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.council-slip.is-done .council-slip-bar i {
+  background: var(--teal);
+}
+
 .orders-handcard {
   padding: 0;
   border: 0;

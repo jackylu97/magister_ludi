@@ -36,13 +36,18 @@
  *     form is the window's (`councilLayout`): the full 210 px face up to
  *     eight chairs at 1440 by 900, the 176 px card at eleven, and the compact
  *     forms on small windows.
- *   - **The band**: the hand's label and the hint at the left; the changes,
+ *   - **The band**: three tabs and the hint at the left; the changes,
  *     Revert and Confirm at the right, above the hand, where the main
  *     screen's End Turn is (the user: "the player expects the 'next action'
- *     button to be there").
- *   - **The fan**: the hand's cards as full faces, overlapped and cut by the
- *     window's edge, and the draft pile at the left (the next draft, the deck,
- *     and the door to the binder).
+ *     button to be there"). The tabs are Orders, Commissions and Charters,
+ *     each with its count (ruled 2026-11-25, `statecraftShelf.ts`). The
+ *     chosen tab is interface state, and it is Orders each time the screen
+ *     opens.
+ *   - **The fan**: under the Orders tab, the hand's cards as full faces,
+ *     overlapped and cut by the window's edge. Only cards a chair can take
+ *     are in it. Under the other two tabs, a shelf of slips that are read
+ *     and never seated. The draft pile is at the left (the next draft, the
+ *     deck, and the door to the binder).
  *
  * Every card is the emblem face (`orderFace.ts`) with its pay plate: what the
  * card pays each turn, in the card's own typeface and the yield colours
@@ -117,6 +122,7 @@ import {
   draftExhausted,
   maliceAt,
   maliceChairRefusal,
+  neverSeatedError,
   sealRemaining,
   slotTypesOf,
 } from '../sim/statecraft';
@@ -130,7 +136,6 @@ import {
   CHAIR_TYPES,
   cardDef,
   doctrineDef,
-  isCharter,
   isDoctrineId,
   isGovernmentId,
   isOrderId,
@@ -206,6 +211,21 @@ import {
   settleConfirmed,
   showPreview,
 } from './ordersMotion';
+import {
+  type HandSplit,
+  type HandTab,
+  type TabsModel,
+  SHELF_WORDS,
+  charterSlip,
+  charterSlipNode,
+  commissionSlip,
+  commissionSlipNode,
+  createSeenRecord,
+  handSplit,
+  shelfNode,
+  shelfTabOf,
+  tabsNode,
+} from './statecraftShelf';
 
 // --- the ties (stage 8) ------------------------------------------------------
 
@@ -481,6 +501,23 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
   let markCard: OrderId | null = null;
   /** The layer open over the table: the whole hand (H), the binder (D), or none. */
   let layer: 'hand' | 'binder' | null = null;
+  /**
+   * The tab chosen over the hand, shared by the band and the whole-hand
+   * layer. Interface state: each opening sets it to `openingTab`, which is
+   * Orders unless `openAt` asked for the tab of the card it opens at.
+   */
+  let tab: HandTab = 'orders';
+  let openingTab: HandTab = 'orders';
+  /**
+   * Which commissions and charters each seat has seen in their tab. Interface
+   * memory only, never in the game or a save (`createSeenRecord`).
+   */
+  const seen = createSeenRecord();
+  /**
+   * The slips that show "New" on this visit: unseen when their tab was
+   * opened. Emptied when the screen opens and when it closes.
+   */
+  let freshShown = new Set<OrderId>();
   /** The binder's filters and its scroll, kept while the sheet is open. */
   let binderFilter = allOrders();
   let binderScroll = 0;
@@ -589,7 +626,7 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       hintNode.textContent = words(orderDef(card).name, fitsWords(fits));
       return;
     }
-    hintNode.textContent = ORDERS_WORDS.hint;
+    hintNode.textContent = tab === 'orders' ? ORDERS_WORDS.hint : SHELF_WORDS.hint[tab];
   }
 
   /** Prints the reducer's sentence in place of the hint for four seconds, and in the manicule line. */
@@ -1277,8 +1314,10 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
         if (markCard === id) cell.classList.add('is-marked');
       } else {
         // "Any card" when every Order this seat could seat fits the chair: a
-        // Wildcard chair, or every chair under a law that lets any card sit anywhere.
-        const seatable = sc.orders.filter((one) => !isCharter(one));
+        // Wildcard chair, or every chair under a law that lets any card sit
+        // anywhere. A charter, a commission and a Boon never sit, so they are
+        // not asked.
+        const seatable = sc.orders.filter((one) => neverSeatedError(sc, one) === null);
         const takesAny = seatable.length > 0 && seatable.every((one) => fit(one, type));
         const takenOut = live !== null;
         const empty = element('div', 'council-empty');
@@ -1310,29 +1349,87 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
 
   // --- the hand: the band, the draft pile and the fan --------------------------
 
-  /** The Orders not in a chair, sorted by type, each type in the collection's own order. */
-  function handOf(sc: PlayerStatecraft, arrangement: StagedSlots): OrderId[] {
+  /**
+   * What the three tabs hold (`handSplit`): the Orders a chair can take that
+   * sit in none, sorted by type and each type in the collection's own order;
+   * every commission, open ones first; every charter.
+   */
+  function handOf(sc: PlayerStatecraft, arrangement: StagedSlots): HandSplit {
     const seated = new Set<OrderId>();
     for (const entry of arrangement) if (entry !== null) seated.add(entry.card);
-    const hand = sc.orders.filter((id) => !seated.has(id));
-    return hand
+    const split = handSplit(sc, seated);
+    const orders = split.orders
       .map((id, at) => ({ id, at }))
       .sort((a, b) => typeRank(a.id) - typeRank(b.id) || a.at - b.at)
       .map((entry) => entry.id);
+    return { ...split, orders };
   }
 
-  /** The band: the hand's label and the hint at the left, the tools at the right. */
-  function drawBand(hand: readonly OrderId[]): HTMLElement {
+  /**
+   * The tab bar's model for this draw: the chosen tab, the counts, and a dot
+   * on a shelf that holds a card this seat has not seen in it.
+   */
+  function tabsModel(seat: number, split: HandSplit): TabsModel {
+    return {
+      chosen: tab,
+      counts: { orders: split.orders.length, commissions: split.commissions.length, charters: split.charters.length },
+      fresh: {
+        orders: false,
+        commissions: seen.unseen(seat, split.commissions).length > 0,
+        charters: seen.unseen(seat, split.charters).length > 0,
+      },
+    };
+  }
+
+  /**
+   * Chooses a tab, from the band or the whole-hand layer. A card in hand goes
+   * back where it came from first, so no card is held while its fan is out
+   * of sight.
+   */
+  function chooseTab(next: HandTab): void {
+    if (held !== null) putBack();
+    tab = next;
+    focusKey = null;
+    draw();
+  }
+
+  /** The band: the three tabs, the H key and the hint at the left, the tools at the right. */
+  function drawBand(model: TabsModel): HTMLElement {
     const band = element('div', 'council-band');
     const label = element('div', 'orders-hand-label');
-    label.append(element('span', 'orders-hand-title', ORDERS_WORDS.hand));
-    label.append(element('span', 'orders-hand-count', ORDERS_WORDS.handCards(hand.length)));
+    label.append(tabsNode(model, 'tab', chooseTab));
     const opens = element('span', 'orders-hand-key');
     opens.append(keyMark('H'), ` ${ORDERS_WORDS.handOpens}`);
     label.append(opens);
     if (hintNode !== null) label.append(hintNode);
     band.append(label, tools);
     return band;
+  }
+
+  /**
+   * **The slips of a shelf tab**: a commission's or a charter's, each read
+   * off the sim and drawn by `statecraftShelf.ts`. A slip is marked "New"
+   * when it was unseen as its tab opened on this visit.
+   */
+  function shelfSlips(state: GameState, seat: number, which: Exclude<HandTab, 'orders'>, split: HandSplit): HTMLElement[] {
+    if (which === 'commissions') {
+      return split.commissions.map((id) =>
+        commissionSlipNode(commissionSlip(state, seat, id), freshShown.has(id), markCard === id),
+      );
+    }
+    return split.charters.map((id) => charterSlipNode(charterSlip(state, seat, id), freshShown.has(id), markCard === id));
+  }
+
+  /**
+   * The open tab's cards count as seen: they leave the tab's dot, and they
+   * wear "New" for the rest of this visit.
+   */
+  function seeOpenTab(seat: number, split: HandSplit): void {
+    if (tab === 'orders') return;
+    const fresh = seen.unseen(seat, split[tab]);
+    if (fresh.length === 0) return;
+    for (const id of fresh) freshShown.add(id);
+    seen.see(seat, fresh);
   }
 
   /** The draft pile: the next draft, the deck, and the door to the binder. */
@@ -1469,8 +1566,14 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     if (held === null) over = null;
 
     const chairs = slotTypesOf(sc).length;
-    const hand = handOf(sc, arrangement);
-    const size = { width: sheetNode?.clientWidth ?? window.innerWidth, height: sheetNode?.clientHeight ?? window.innerHeight };
+    seen.sync(state);
+    const split = handOf(sc, arrangement);
+    const hand = split.orders;
+    // The dots are read before the open tab is seen, so a tab that is open
+    // never carries one, and its new slips say "New".
+    seeOpenTab(seat, split);
+    const tabs = tabsModel(seat, split);
+    const size ={ width: sheetNode?.clientWidth ?? window.innerWidth, height: sheetNode?.clientHeight ?? window.innerHeight };
     screenLayout = councilLayout(size, chairs);
     drawnSize = `${window.innerWidth}x${window.innerHeight}`;
     const form = COUNCIL_FORMS[screenLayout.form];
@@ -1503,19 +1606,27 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     main.append(drawRegister(state, seat, sc, sheet ?? undefined, ties));
     main.append(drawTable(state, seat, sc, arrangement, sheet ?? undefined, ties));
     cloth.append(main);
-    cloth.append(drawBand(hand));
+    cloth.append(drawBand(tabs));
     const foot = element('div', 'council-foot');
-    foot.append(drawPile(state, seat, sc), drawHand(sc, hand));
+    // Under the Orders tab the fan; under the other two, the shelf of slips.
+    const under = tab === 'orders' ? drawHand(sc, hand) : shelfNode(tab, shelfSlips(state, seat, tab, split), 'row');
+    foot.append(drawPile(state, seat, sc), under);
     cloth.append(foot);
     sheetNode?.setAttribute('data-layer', layer ?? 'none');
+    sheetNode?.setAttribute('data-tab', tab);
     body.append(cloth);
     // The layers fill the window under the head, so they sit beside the cloth
-    // rather than inside it.
+    // rather than inside it. The whole hand takes the same three tabs.
     if (layer === 'hand') {
       body.append(
         handViewNode(hand, held, (id, event) => {
           layer = null;
           take(id, event);
+        }, {
+          tabs: tabsNode(tabs, 'viewtab', chooseTab),
+          shelf: tab === 'orders' ? null : shelfNode(tab, shelfSlips(state, seat, tab, split), 'grid'),
+          count: tabs.counts[tab],
+          tab,
         }),
       );
     } else if (layer === 'binder') {
@@ -1842,6 +1953,22 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       binderFilter,
       (entry, event) => {
         layer = null;
+        // A commission or a charter is never picked up: the binder goes to
+        // its slip. A Boon takes no chair either, and says so.
+        const shelf = shelfTabOf(entry.id);
+        if (shelf !== 'orders') {
+          tab = shelf;
+          markCard = entry.id;
+          focusKey = `slip:${entry.id}`;
+          draw();
+          return;
+        }
+        const never = neverSeatedError(sc, entry.id);
+        if (never !== null) {
+          draw();
+          refuse(never);
+          return;
+        }
         if (entry.chair === null) take(entry.id, event);
         else drop(entry.chair - 1, event);
       },
@@ -1999,7 +2126,7 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     fitOrderFace(face);
   }
 
-  /** The end of a visit: no layer, no lifted card, nothing following the pointer. */
+  /** The end of a visit: no layer, no lifted card, nothing following the pointer, no "New" marks left. */
   function endVisit(): void {
     hidePreview();
     ghost?.remove();
@@ -2009,6 +2136,9 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     slide = null;
     over = null;
     binderFilter = allOrders();
+    tab = 'orders';
+    openingTab = 'orders';
+    freshShown = new Set();
   }
 
   /**
@@ -2154,6 +2284,10 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     onShow: () => {
       discardStaging();
       clearRefusal();
+      // Each opening starts on Orders, or on the tab `openAt` asked for.
+      tab = openingTab;
+      openingTab = 'orders';
+      freshShown = new Set();
     },
     draw,
     onKey,
@@ -2200,6 +2334,10 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     },
   });
 
+  // The first look at the game: every commission and charter held now is
+  // already seen, so only a card drafted after this wears "New".
+  seen.sync(options.getState());
+
   return {
     get isOpen(): boolean {
       return shell.isOpen;
@@ -2207,6 +2345,12 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     open: shell.open,
     openAt(card: OrderId): void {
       markCard = card;
+      // A commission or a charter opens on its own tab, at its slip.
+      openingTab = shelfTabOf(card);
+      if (shell.isOpen) {
+        tab = openingTab;
+        openingTab = 'orders';
+      }
       shell.open();
       if (!shell.isOpen) return;
       const face = body.querySelector<HTMLElement>(`[data-card="${card}"], [data-nav="hand:${card}"]`);
@@ -2216,7 +2360,12 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     },
     close: shell.close,
     toggle: shell.toggle,
-    refresh: shell.refresh,
+    refresh(): void {
+      // Called after every change, open or not, so a new game is looked at
+      // before its first draft and that draft can be new.
+      seen.sync(options.getState());
+      shell.refresh();
+    },
     dispose: shell.dispose,
   };
 }

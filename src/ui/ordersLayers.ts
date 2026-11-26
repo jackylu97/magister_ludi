@@ -9,7 +9,9 @@
  *   - **H opens the whole hand** over the table: the hand cards in ranks of
  *     up to fifteen, 85 px apart, every name in view, sorted by type. A card
  *     rises on hover or focus and its full face opens beside it. A click picks
- *     the card up and closes the view, so the chairs can be seen.
+ *     the card up and closes the view, so the chairs can be seen. The layer
+ *     has the band's three tabs (ruled 2026-11-25): under Commissions and
+ *     Charters it shows their slips in a grid, and a slip is never picked up.
  *   - **D opens the binder**: every Order the seat holds as a full face, six to
  *     a row, with filters by chair type, by deck, by rarity and for the seated
  *     ones, and a box to find a card by its name. A seated card carries its
@@ -31,6 +33,9 @@ import type { CardLive } from './orderLive';
 export const LAYER_WORDS = {
   handTitle: 'Your hand',
   handNote: (count: number) => `${count} Order${count === 1 ? '' : 's'}, sorted by type · click one to pick it up ·`,
+  commissionsNote: (count: number) =>
+    `${count} commission${count === 1 ? '' : 's'}, open ones first · none takes a chair ·`,
+  chartersNote: (count: number) => `${count} charter${count === 1 ? '' : 's'} · none takes a chair ·`,
   binderTitle: 'Your deck',
   binderNote: (count: number) => `${count} Order${count === 1 ? '' : 's'}, every one a full face · scroll for the rest ·`,
   or: 'or',
@@ -83,17 +88,47 @@ const RANK_SIZE = 15;
 const RANK_STEP = 85;
 
 /**
+ * The whole hand's split over the band's three tabs (ruled 2026-11-25): the
+ * tab bar, and the shelf of the chosen tab when it is not Orders. The screen
+ * builds both (`statecraftShelf.ts`), and this layer places them.
+ */
+export interface HandViewSplit {
+  tabs: HTMLElement;
+  /** The chosen tab's slips, or `null` under the Orders tab. */
+  shelf: HTMLElement | null;
+  /** How many cards the chosen tab holds, for the head's note. */
+  count: number;
+  tab: 'orders' | 'commissions' | 'charters';
+}
+
+/**
  * **The whole hand**, over the table. `onPick` is called with the card a click
- * or Enter chose; the screen picks it up and closes the view.
+ * or Enter chose; the screen picks it up and closes the view. With `split`,
+ * the layer has the band's three tabs: under Orders the ranks of cards, under
+ * Commissions or Charters the shelf of slips, which are read and never picked.
  */
 export function handViewNode(
   hand: readonly OrderId[],
   held: OrderId | null,
   onPick: (id: OrderId, event: MouseEvent) => void,
+  split?: HandViewSplit,
 ): HTMLElement {
   const veil = element('section', 'orders-veil orders-handview');
   veil.setAttribute('aria-label', LAYER_WORDS.handTitle);
-  veil.append(layerHead(LAYER_WORDS.handTitle, LAYER_WORDS.handNote(hand.length), 'H'));
+  const note =
+    split === undefined || split.tab === 'orders'
+      ? LAYER_WORDS.handNote(hand.length)
+      : split.tab === 'commissions'
+        ? LAYER_WORDS.commissionsNote(split.count)
+        : LAYER_WORDS.chartersNote(split.count);
+  veil.append(layerHead(LAYER_WORDS.handTitle, note, 'H'));
+  if (split !== undefined) {
+    veil.append(split.tabs);
+    if (split.shelf !== null) {
+      veil.append(split.shelf);
+      return veil;
+    }
+  }
   const ranks = Math.max(1, Math.ceil(hand.length / RANK_SIZE));
   const perRank = Math.ceil(hand.length / ranks);
   const rows = element('div', 'orders-ranks');

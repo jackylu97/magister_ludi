@@ -9675,14 +9675,22 @@ export function commissionRewardWords(reward: CommissionReward, towns = 1, markS
   return out;
 }
 
-/** The draft, collection and commission panel all use the same goal and reward text. */
-export function describeCommission(spec: CommissionSpec): CardClause[] {
-  const goal = spec.goals.map(commissionGoalWords).join(' and ');
+/**
+ * A commission's whole reward as one phrase: the words `describeCommission`
+ * prints after "Reward:". The Statecraft screen's commission slip prints the
+ * reward apart from the goal, so it asks for this part alone.
+ */
+export function commissionRewardText(spec: CommissionSpec): string {
   // How many towns the goal counts, so a reward read off them names one or many.
   const counted = spec.goals.find((part) => part.kind === 'counted');
   const towns = counted?.count ?? 1;
   // A lasting line paid only in the marked town names that town itself.
   const markSaid = spec.reward.some((line) => lastingMarkOf(line.lasting) !== undefined);
-  const reward = spec.reward.flatMap((line) => commissionRewardWords(line, towns, markSaid)).join(', and ');
-  return [{ text: `Goal: ${goal}. Reward: ${reward}` }];
+  return spec.reward.flatMap((line) => commissionRewardWords(line, towns, markSaid)).join(', and ');
+}
+
+/** The draft, collection and commission panel all use the same goal and reward text. */
+export function describeCommission(spec: CommissionSpec): CardClause[] {
+  const goal = spec.goals.map(commissionGoalWords).join(' and ');
+  return [{ text: `Goal: ${goal}. Reward: ${commissionRewardText(spec)}` }];
 }

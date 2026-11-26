@@ -3,12 +3,11 @@
  * (see `holdingsRail.test.ts`), so the pure halves are exercised against a
  * real game and the mounting is read from the sources:
  *
- *   1. **what the chips say** — one per seated commission in chair order, the
- *      count in words, a ring that fills, "Fulfilled · reward paid" on the
- *      turn after the goal is met and nothing the turn after that, and nothing
- *      at all for a commission on the shelf;
- *   2. **the card counter** — the same counters the chip prints, and the paused
- *      note on an unseated card;
+ *   1. **what the chips say** — one for each open commission held, in
+ *      collection order and with no chair needed, the count in words, a ring
+ *      that fills, "Fulfilled · reward paid" on the turn after the goal is met
+ *      and nothing the turn after that;
+ *   2. **the card counter** — the same counters the chip prints;
  *   3. **where it is mounted** — under the empire panel, at most four chips
  *      (three on a short window) and then "+N more", never in the top bar,
  *      and disposed through `gameDisposers` (batch UX3).

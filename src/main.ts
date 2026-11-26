@@ -6337,6 +6337,9 @@ async function boot(initial: Game | null): Promise<void> {
     autosave.reset();
     renderer.setGameState(game.state);
     controls.refresh(next === null ? 0 : resumeSeat(game.state));
+    // The Statecraft screen looks at the new game now, so the commissions and
+    // charters it starts with are not marked "New" and the first draft is.
+    statecraft?.refresh();
     // A brand-new game only — see `boot`'s matching line and the boot-camera
     // ruling (2026-08-30). A loaded save keeps the refresh's own framing.
     if (next === null) renderer.focusOpening?.(openingFocus(game.state, controls.localPlayerId()));
