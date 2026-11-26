@@ -4219,3 +4219,5 @@ The user on the built chart, 2026-11-26: "the caravan screen is a ton better. i 
 | Dial: landmarks, "On" | "i quite like the landmarks" | Ruled: a few small engraved hills and trees. |
 
 The orchestrator's default for the territory wash until the user rules otherwise: it shows each hex's owner as the seat last saw it, not today's true owner.
+
+- The user, 2026-11-26, on the chart's colours: "one note: i like A's plain gray ocean, could we pair it with goache's land colors". Open: the shape study also shows style A's grey sea with style C's gouache land colours, for the user to compare with A's parchment land.
