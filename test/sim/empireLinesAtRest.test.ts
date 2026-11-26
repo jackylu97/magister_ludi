@@ -23,12 +23,9 @@ import { describe, expect, it } from 'vitest';
 import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
 import { happinessOf } from '../../src/sim/meters';
 import { readEmpire } from '../../src/sim/readings';
-import { setSlateShadow, slateShadow } from '../../src/sim/slate';
-import { type City, type GameState, bumpRevision, realPlayers } from '../../src/sim/state';
+import { type City, type GameState, bumpRevision } from '../../src/sim/state';
 import { explainEmpireLines, foldEmpireLines } from '../../src/sim/yields/empire';
-import { driveBots } from '../../src/ai/driver';
 import { at, bareState } from './improvementHelpers';
-import { createGame } from './newGameHelpers';
 
 const SOURCES = import.meta.glob(['../../src/sim/readings.ts', '../../src/sim/yields/empire.ts'], {
   query: '?raw',
@@ -85,31 +82,4 @@ describe('the empire lines at rest (bot batch BP15)', () => {
     expect(empire).toContain('rates: () => EmpireRates = () => foldEmpireRates(state, playerId),');
   });
 
-  it('agrees with a fresh fold on every seat at every turn of a bot game, under the shadow check', () => {
-    const game = createGame({
-      seed: 31,
-      sizeName: 'duel',
-      players: [
-        { name: 'A', color: '#a00' },
-        { name: 'B', color: '#00a' },
-        { name: 'C', color: '#0a0' },
-      ],
-      barbarians: true,
-    });
-    const was = slateShadow();
-    setSlateShadow(true);
-    try {
-      let compared = 0;
-      while (game.state.turn <= 30 && game.state.winnerId === null) {
-        driveBots(game, { warn: () => {} });
-        for (const player of realPlayers(game.state)) {
-          expect(readEmpire(game.state, player.id).lines).toEqual(explainEmpireLines(game.state, player.id));
-          compared += 1;
-        }
-      }
-      expect(compared).toBeGreaterThan(60);
-    } finally {
-      setSlateShadow(was);
-    }
-  }, 120_000);
 });

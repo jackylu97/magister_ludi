@@ -47,9 +47,8 @@ import { newGame } from './newGameHelpers';
  *     comes first;
  *   - nothing anywhere ticks.
  *
- * The bench is the *phase* rather than a whole resolution. The clock is one
- * step of the turn, and a long bot game would measure the pace of the tree,
- * which is the job of the slow tier (`beads.slow.test.ts`).
+ * These tests call the clock phase directly. They check age transitions and
+ * countdowns without depending on how quickly a bot researches technologies.
  */
 
 function config(over: Partial<GameConfig> = {}): GameConfig {

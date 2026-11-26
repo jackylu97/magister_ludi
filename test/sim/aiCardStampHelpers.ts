@@ -155,6 +155,27 @@ export function lendCardEffects(id: CardId, effects: readonly CardEffect[]): () 
  * both sides, so they cancel, and what is left is the effect's own footprint.
  */
 export function footprintOf(ctx: ValueContext, id: CardId, effect: CardEffect): number {
+  return footprintsOf(ctx, id, [effect])[0]!;
+}
+
+/**
+ * Compare each effect with the same empty card. The empty-card calculation is
+ * expensive and does not change between effects. Restore the data after every
+ * measurement so a failed calculation cannot affect another test.
+ *
+ * A caller that has already priced a single-effect card can reuse that price.
+ * Only reuse it when the effect is the card's complete current effect list.
+ */
+export function footprintsOf(
+  ctx: ValueContext,
+  id: CardId,
+  effects: readonly CardEffect[],
+  completeStamp?: number,
+): number[] {
+  if (effects.length === 0) return [];
+  const original = effectsOf(id);
+  const reuseComplete = completeStamp !== undefined && original.length === 1 &&
+    effects.length === 1 && effects[0] === original[0];
   let bare = 0;
   let undo = lendCardEffects(id, []);
   try {
@@ -162,14 +183,15 @@ export function footprintOf(ctx: ValueContext, id: CardId, effect: CardEffect): 
   } finally {
     undo();
   }
-  let alone = 0;
-  undo = lendCardEffects(id, [effect]);
-  try {
-    alone = explainCardStamp(ctx, id)?.total ?? 0;
-  } finally {
-    undo();
-  }
-  return alone - bare;
+  if (reuseComplete) return [completeStamp! - bare];
+  return effects.map((effect) => {
+    undo = lendCardEffects(id, [effect]);
+    try {
+      return (explainCardStamp(ctx, id)?.total ?? 0) - bare;
+    } finally {
+      undo();
+    }
+  });
 }
 
 /**

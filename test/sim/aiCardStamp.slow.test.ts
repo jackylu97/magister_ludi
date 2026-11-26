@@ -60,7 +60,7 @@ import {
   amplifierAuditPosition,
   cardsToPrice,
   effectsOf,
-  footprintOf,
+  footprintsOf,
   meterAuditPosition,
   shapeOf,
   stampOfTheSim,
@@ -92,27 +92,6 @@ interface Findings {
 /** Give the audit private states so it can change them independently of the digest. */
 function auditPositions(snapshots: readonly string[]): GameState[] {
   const positions = snapshots.map((snapshot) => restoreState(snapshot));
-  // **The last position again, with every seat's recent losses** (bot batch
-  // BP12). It was added for the unit-loss rule of The Funeral Oration and The
-  // Glorious Dead, which the bot read as a line on the books. That rule left
-  // with war weariness on 2026-11-23, so no shape on the books needs this
-  // position now. It is kept as one more position for the cases below: the
-  // last position recorded once more, with two units of each seat lost to the
-  // next seat this turn.
-  const last = positions[positions.length - 1];
-  if (last !== undefined) {
-    const worn = restoreState(snapshotState(last));
-    const seats = realPlayers(worn).filter((player) => !player.eliminated);
-    seats.forEach((player, index) => {
-      const by = seats[(index + 1) % seats.length]!.id;
-      player.warLosses = [
-        ...(player.warLosses ?? []),
-        { turn: worn.turn, by, kind: 'unit' },
-        { turn: worn.turn, by, kind: 'unit' },
-      ];
-    });
-    positions.push(worn);
-  }
   // Keep conditional meter coverage even when the played seats have no spare
   // happiness or no recent town losses. This private fixture is not a replay.
   positions.push(meterAuditPosition());
@@ -183,10 +162,11 @@ function check(positions: readonly GameState[]): Findings {
           }
         }
         // 3 and 4. One effect at a time, lent alone to the card's row.
-        for (const effect of effects) {
+        const measured = effects.filter((effect) => stampSight(effect) !== 'own');
+        const footprints = footprintsOf(ctx, id, measured, stamp.total);
+        for (const [index, effect] of measured.entries()) {
           const sight = stampSight(effect);
-          if (sight === 'own') continue;
-          const footprint = footprintOf(ctx, id, effect);
+          const footprint = footprints[index]!;
           if (sight === 'none') {
             findings.unseenChecked += 1;
             if (Math.abs(footprint) > NOTHING) {
