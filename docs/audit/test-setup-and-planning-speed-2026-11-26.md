@@ -35,3 +35,19 @@ play-server update is part of these steps.
   Typecheck passed. The final loading-screen file passed its 19 checks in
   1.39 seconds, versus 4.90 seconds in the first baseline. The focus file took
   10.10 seconds after the change. Timings vary with machine load.
+
+## Step 2: one continuation implementation
+
+- Fresh openings and recorded positions now use `gameContinuations.ts`.
+  The older helper remains a small compatibility wrapper for its nine callers.
+- Each checkpoint stores state, bot memories and a log offset. A continuation
+  keeps one live log instead of a complete growing log in every checkpoint.
+- `copyGameWithMemory` also serves prepared fixtures. A new regression compares
+  the next turn after a copied opening with uninterrupted play, including all
+  commands, state bytes and external memories.
+- Preserving memories exposed two test assumptions. The solvency fixture now
+  identifies its inserted soldiers as an established army. The focus-memory
+  test checks the changed city and also verifies that other city memories stay
+  intact. The disbanding and memory assertions remain.
+- All 264 checks across the twelve affected files passed after those fixture
+  corrections. Typecheck passed. Full-suite validation remains the final gate.

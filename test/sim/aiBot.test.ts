@@ -15,6 +15,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { adoptMusterRoll } from '../../src/ai/musterRoll';
 import { driveBots } from '../../src/ai/driver';
 import { withAiTuning } from '../../src/ai/aiConfig';
 import {
@@ -462,6 +463,8 @@ describe('the scored build list', () => {
       net = foldEmpireRates(game.state, 0).goldPerTurn;
     }
     expect(net).toBeLessThan(0);
+    // These inserted pieces represent an established army, outside recruit protection.
+    adoptMusterRoll(game.state, [{ turn: game.state.turn, nextId: game.state.nextEntityId }]);
     return { spare, net };
   }
 

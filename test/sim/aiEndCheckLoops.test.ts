@@ -266,8 +266,11 @@ describe('fault 4: one focus a build (bot batch BP10)', () => {
 
   it('is carried to the bot worker with the other harness memories', () => {
     const { game, city } = leaning();
+    const others = readHarnessMemory(game.state).focus.filter(row => row.cityId !== city.id);
     noteFocusChoice(game.state, city.id, 'production', { head: 'unit:warrior', basket: 3 });
-    expect(readHarnessMemory(game.state).focus).toEqual([
+    const copied = readHarnessMemory(game.state).focus;
+    expect(copied.filter(row => row.cityId !== city.id)).toEqual(others);
+    expect(copied.filter(row => row.cityId === city.id)).toEqual([
       { cityId: city.id, turn: game.state.turn, focus: 'production', head: 'unit:warrior', basket: 3 },
     ]);
   });

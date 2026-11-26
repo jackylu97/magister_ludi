@@ -8,6 +8,7 @@ behavior. Never import a `.test.ts` file from another test.
 | Fresh opening game | `../sim/newGameHelpers.ts` | Cached input, private state per caller. Clear it when changing data. |
 | Recorded developed position | `../sim/recordedGameHelpers.ts` | Versioned input, private state, config, log and bot memories. |
 | Simulation changes without new planning | `recordedCommandWindow` and `commandReplay.ts` | Recorded commands still run through the real reducer. Refusals throw. Hooks can warm and check caches around each command. |
+| Fresh-game continuations | `gameContinuations.ts`, also used by `../sim/grownGameHelpers.ts` | One live log plus per-turn state and memory checkpoints. Builds lazily after test rules are installed. |
 | Overlapping current bot turns | `botContinuations.ts` | One pool per suite with fixed rules and tuning. Longer requests extend the run. Shorter requests return the exact prefix. Returned data is private. Clear the pool in `afterAll`. |
 | Generated map analyses | `mapAnalysis.ts` | Only maps registered by `../mapgen/fixtures.ts` are cached. Calculation options and data tables form the keys. Results are copied. Live or unregistered maps calculate fresh. |
 
@@ -25,3 +26,6 @@ Worker/page and spectator/regular comparisons must run both paths independently.
 Replay comparisons must dispatch the command log independently. Cached results
 must never supply both sides of the comparison under test. Fixture regeneration
 is explicit; a test never generates a missing saved position.
+
+`copyGameWithMemory` copies a complete fixture, including the bot memories held
+outside its JSON state. Use it when a copied fixture will make new decisions.
