@@ -34,3 +34,16 @@ outside its JSON state. Use it when a copied fixture will make new decisions.
 The terrain cache includes map contents, wrapping and render-style settings.
 It uses the worker transfer format to preserve hill and wrap metadata. Every
 copy has a new identity, so reference render plans still calculate independently.
+
+For a manual CPU profile from a saved position, run:
+
+```sh
+npx vite-node scripts/profile-bot-continuation.ts six-standard 117 2 /tmp/bot-profile 3 profile
+```
+
+The arguments are recording, starting turn, turns to play, output prefix, runs
+and mode. Input loading stays outside the measurement. Each run includes bot
+planning, its commands and turn resolution. Reports include command and final
+state hashes. Repeated runs must agree. Use `counts` instead of `profile` for
+exact function-call counts. That mode changes V8 optimization, so its times
+are not normal runtime measurements. Neither mode runs in the test suite.

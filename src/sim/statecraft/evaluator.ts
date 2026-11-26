@@ -532,6 +532,7 @@ let rateDepth = 0;
 let restDepth = 0;
 type BuildingOutput = ReturnType<typeof foldBuildingPackage>;
 let supplyDuringRead: WeakMap<GameState, WeakMap<City, Map<BuildingId, BuildingOutput>>> | undefined;
+let cityEffectsDuringRead: WeakMap<GameState, WeakMap<City, LiveReading>> | undefined;
 
 /**
  * **Run `read` as a reader at rest**: one that asks while no command and no phase
@@ -561,7 +562,10 @@ export function readingAtRest<T>(read: () => T): T {
     return read();
   } finally {
     restDepth -= 1;
-    if (restDepth === 0) supplyDuringRead = undefined;
+    if (restDepth === 0) {
+      supplyDuringRead = undefined;
+      cityEffectsDuringRead = undefined;
+    }
   }
 }
 
@@ -1715,7 +1719,36 @@ export function liveCityEffects(state: GameState, city: City): LiveCardEffect[] 
  * complementary: `liveEffects(owner) ++ cityLocalEffects(city)` is
  * `liveCityEffects(city)`, with no member in both.
  */
-function cityLocalEffects(state: GameState, city: City): LiveCardEffect[] {
+function cityLocalEffects(state: GameState, city: City): readonly LiveCardEffect[] {
+  return cityLocalReading(state, city)?.list ?? buildCityLocalEffects(state, city);
+}
+
+/**
+ * A decision asks many kinds of effects from the same city. Reuse its local
+ * list only inside that read. Recursive readings can see different effects,
+ * so they build fresh. Commands and phases also keep their fresh readings.
+ */
+function cityLocalReading(state: GameState, city: City): LiveReading | undefined {
+  if (restDepth === 0 || conditionDepth || rateDepth || meterDepth || suppliesDepth || heldDepth) {
+    return undefined;
+  }
+  const states = cityEffectsDuringRead ??= new WeakMap();
+  let towns = states.get(state);
+  if (!towns) {
+    towns = new WeakMap();
+    states.set(state, towns);
+  }
+  let reading = towns.get(city);
+  if (!reading) {
+    reading = { list: buildCityLocalEffects(state, city), byKind: new Map() };
+    towns.set(city, reading);
+  } else if (slateShadow() && JSON.stringify(reading.list) !== JSON.stringify(buildCityLocalEffects(state, city))) {
+    throw new Error(`stale city effects during a read: city ${city.id}, turn ${state.turn}`);
+  }
+  return reading;
+}
+
+function buildCityLocalEffects(state: GameState, city: City): LiveCardEffect[] {
   return [
     ...cityBuildingEffects(state, city),
     ...timedLive(state, city.ownerId, city),
@@ -1902,7 +1935,12 @@ function cityEffectsOfKind<K extends CardEffect['kind']>(
   kind: K,
 ): readonly LiveOfKind<K>[] {
   const empire = effectsOfKind(state, city.ownerId, kind);
-  const local = pickKind(cityLocalEffects(state, city), kind);
+  const reading = cityLocalReading(state, city);
+  let local = reading?.byKind.get(kind) as readonly LiveOfKind<K>[] | undefined;
+  if (local === undefined) {
+    local = pickKind(reading?.list ?? buildCityLocalEffects(state, city), kind);
+    reading?.byKind.set(kind, local);
+  }
   return local.length === 0 ? empire : [...empire, ...local];
 }
 

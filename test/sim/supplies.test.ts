@@ -25,6 +25,7 @@ import {
   explainCardCityYields,
   explainCardEmpireYields,
   foldBuildingPackage,
+  liveCityEffects,
   stripRefs,
 } from '../../src/sim/statecraft';
 import { readingAtRest, townBuildings } from '../../src/sim/statecraft/evaluator';
@@ -163,6 +164,51 @@ describe('building yields during a single read', () => {
     seat(b.state, CARD_A);
     expect(faith(b)).toBe(true);
     expect(readingAtRest(() => faith(b))).toBe(true);
+  });
+
+  it('keeps local effects separate and clears them when a read throws', () => {
+    lendBuildingEffects('library', [FAITH_ON_LIBRARY]);
+    const a = town('library');
+    const b = town('temple');
+    const read = (fixture: typeof a) => ({
+      effects: liveCityEffects(fixture.state, fixture.city),
+      lines: explainCardCityYields(fixture.state, fixture.city),
+    });
+    const freshA = read(a), freshB = read(b);
+    expect(readingAtRest(() => [read(a), readingAtRest(() => read(b)), read(a)]))
+      .toEqual([freshA, freshB, freshA]);
+    expect(() => readingAtRest(() => { read(a); throw new Error('stop reading'); }))
+      .toThrow('stop reading');
+    a.city.buildings = a.city.buildings.filter(id => id !== 'library');
+    bumpRevision(a.state);
+    const changed = read(a);
+    expect(changed).not.toEqual(freshA);
+    expect(readingAtRest(() => read(a))).toEqual(changed);
+  });
+
+  it('separates a building package from the version inside an empire yield count', () => {
+    lendBuildingEffects('library', [{
+      kind: 'pays', where: 'city', basis: 'count', count: 'empireYield',
+      voice: 'science', to: 'faith', amount: 1,
+    }]);
+    const { state, city } = town('library');
+    seat(state, CARD_A, [{
+      kind: 'pays', where: 'city', basis: 'count', count: 'buildingsSupplying',
+      voice: 'faith', within: 'city', to: 'science', amount: 100,
+    }]);
+    const probe: CardPaysEffect = {
+      kind: 'pays', where: 'city', basis: 'count', count: 'empireYield', voice: 'science',
+    };
+    const science = () => countOf(state, 0, CARD_A, probe, city);
+    const faith = () => buildingSupplies(state, city, 'library', 'faith');
+    const freshScience = science();
+    expect(faith()).toBe(true);
+    // Warm the full package first. The nested count must still exclude the
+    // library's faith while its own empire-yield source is being calculated.
+    expect(readingAtRest(() => [faith(), science(), faith(), science()]))
+      .toEqual([true, freshScience, true, freshScience]);
+    expect(readingAtRest(() => [science(), faith(), science()]))
+      .toEqual([freshScience, true, freshScience]);
   });
 });
 
