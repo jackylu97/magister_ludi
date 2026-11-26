@@ -2,14 +2,13 @@
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { explainEmpireGold } from '../../src/sim/empireGold';
-import { dispatch, snapshotState } from '../../src/sim/game';
+import { type Game, snapshotState } from '../../src/sim/game';
 import { type GameState, realPlayers } from '../../src/sim/state';
 import aiJson from '../../data/ai.json';
-import { type Played, type Reading, PATIENCE, after, worstGold } from './aiBotHelpers';
+import { type Played, type Reading, PATIENCE } from './aiBotHelpers';
 
 import type { createBotContinuations } from '../support/botContinuations';
-import { foldEmpireRates } from '../../src/sim/yields/empire';
-import { recordedGame } from './recordedGameHelpers';
+import type { RecordedGameId } from './recordedGameSpecs';
 import type { Command } from '../../src/sim/commands';
 
 /**
@@ -25,17 +24,19 @@ function upkeepBill(state: GameState, playerId: number): number {
   return bill;
 }
 
-interface Continued extends Played {
+type EconomyReading = Omit<Reading, 'netGold'>;
+interface Continued extends Omit<Played, 'curve'> {
+  curve: EconomyReading[];
   newCommands: Command[];
   faithRungsGained: number;
   windows: { turn: number; commands: Command[]; snapshot: string }[];
 }
-export function observeEconomy(state: GameState): { curve: Reading[]; faithRungs: number } {
+/** These checks use banked gold. Net income would require an unused empire fold. */
+export function observeEconomy(state: GameState): { curve: EconomyReading[]; faithRungs: number } {
   return {
     faithRungs: realPlayers(state).reduce((sum, player) => sum + player.pantheon.rungs, 0),
     curve: realPlayers(state).map((player) => ({
       turn: state.turn, playerId: player.id, gold: player.gold,
-      netGold: foldEmpireRates(state, player.id).goldPerTurn ?? 0,
       cities: state.cities.filter((city) => city.ownerId === player.id).length,
       beads: player.beads.length, techs: player.techsResearched.length,
     })),
@@ -43,13 +44,16 @@ export function observeEconomy(state: GameState): { curve: Reading[]; faithRungs
 }
 
 /** Register alongside policy checks so overlapping turns run in the same worker. */
-export function registerEconomyChecks(pool: ReturnType<typeof createBotContinuations<ReturnType<typeof observeEconomy>>>): void {
+export function registerEconomyChecks(
+  pool: ReturnType<typeof createBotContinuations<ReturnType<typeof observeEconomy>>>,
+  replayPosition: (id: RecordedGameId, turn: number, commands: readonly Command[]) => Game,
+): void {
   let continuation: Continued | null = null;
   afterAll(() => { continuation = null; });
   function continuedGames(): Continued {
     if (continuation) return continuation;
     const warnings: string[] = [];
-    const curve: Reading[] = [];
+    const curve: EconomyReading[] = [];
     const newCommands: Command[] = [];
     const windows: Continued['windows'] = [];
     let stalls = 0;
@@ -114,14 +118,15 @@ export function registerEconomyChecks(pool: ReturnType<typeof createBotContinuat
         expect(played.warnings).toEqual([]);
 
         const floor = -50;
-        const offenders = after(played, 60).filter((reading) => reading.gold < floor);
+        const afterOpening = played.curve.filter((reading) => reading.turn >= 60);
+        const offenders = afterOpening.filter((reading) => reading.gold < floor);
         expect(
           offenders
             .slice(0, 5)
             .map((reading) => `t${reading.turn} seat ${reading.playerId}: ${reading.gold}💰`),
         ).toEqual([]);
 
-        expect(worstGold(played, 60).length).toBeGreaterThan(0);
+        expect(afterOpening.length).toBeGreaterThan(0);
       },
       PATIENCE,
     );
@@ -131,8 +136,7 @@ export function registerEconomyChecks(pool: ReturnType<typeof createBotContinuat
       () => {
         const played = continuedGames();
         for (const window of played.windows) {
-          const rebuilt = recordedGame('six-standard', window.turn);
-          for (const command of window.commands) expect(dispatch(rebuilt, command).ok).toBe(true);
+          const rebuilt = replayPosition('six-standard', window.turn, window.commands);
           expect(snapshotState(rebuilt.state)).toBe(window.snapshot);
         }
       },

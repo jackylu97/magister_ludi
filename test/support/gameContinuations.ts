@@ -4,6 +4,7 @@ import { adoptHarnessMemory, readHarnessMemory, type HarnessMemory } from '../..
 import type { Game } from '../../src/sim/game';
 import type { GameState } from '../../src/sim/state';
 import type { Command } from '../../src/sim/commands';
+export { copyGameWithMemory } from './gameCopies';
 
 interface Checkpoint<T> {
   state: GameState;
@@ -20,13 +21,6 @@ export interface BotContinuation<T> {
   observations: T[];
   warnings: string[];
   stalls: number;
-}
-
-/** Weak-map memories do not survive structuredClone without an explicit copy. */
-export function copyGameWithMemory(game: Game): Game {
-  const copy = structuredClone(game);
-  adoptHarnessMemory(copy.state, readHarnessMemory(game.state));
-  return copy;
 }
 
 /**
