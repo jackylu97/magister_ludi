@@ -206,6 +206,26 @@
   height: 100%;
 }
 
+/* The stage holds the world SVG, the town marks and the names. While a drag
+   pans the chart, the stage is its own layer, so the drag moves it without
+   painting the chart again. At other times it is not: a layer of its own
+   costs the page about a millisecond on every frame, and saves nothing while
+   a zoom draws the chart again. The world SVG is placed and sized in pixels by
+   the script: the chart and a margin round it. */
+.cc-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.cc-chart.is-dragging .cc-stage {
+  will-change: transform;
+}
+
+.cc-svg.cc-world {
+  right: auto;
+  bottom: auto;
+}
+
 .cc-svg path {
   fill: none;
   stroke-linecap: round;

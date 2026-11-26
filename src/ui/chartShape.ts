@@ -123,28 +123,67 @@ function tileAt(input: ShapeInput, x: number, y: number): number {
   return hit;
 }
 
+/**
+ * One box blur along each line of a raster: `n` cells a line, `stride` apart,
+ * and `lines` lines `lineStride` apart, with a window of `r` cells each side.
+ *
+ * The window's sum runs in stretches, so no cell needs a test of whether
+ * the window's ends are on the line: at the start only a cell joins, in the
+ * middle a cell joins and one leaves, and at the end only a cell leaves. On a
+ * line shorter than the window there is also a stretch where neither end is
+ * on the line. Each stretch does the same additions in the same order as one
+ * loop with the tests would (adding nothing, or taking away nothing, changes
+ * no number), so the result is the same to the last bit. Most of the shape's
+ * time is spent in these blurs.
+ */
+function blurLines(
+  from: Float32Array,
+  to: Float32Array,
+  n: number,
+  stride: number,
+  lines: number,
+  lineStride: number,
+  r: number,
+  inv: number,
+): void {
+  const joinEnd = Math.min(r, n - r - 1);
+  const bothEnd = n - r - 1;
+  const leaveStart = Math.max(r, n - r - 1);
+  for (let l = 0; l < lines; l += 1) {
+    const base = l * lineStride;
+    let sum = 0;
+    const first = Math.min(r, n - 1);
+    for (let k = 0; k <= first; k += 1) sum += from[base + k * stride]!;
+    let k = 0;
+    // Only a cell joins: the window's left end is still off the line.
+    for (; k < joinEnd; k += 1) {
+      to[base + k * stride] = sum * inv;
+      sum += from[base + (k + r + 1) * stride]!;
+    }
+    // A short line, wider than the window: neither end is on it.
+    for (; k < r && k < n; k += 1) to[base + k * stride] = sum * inv;
+    // A cell joins and a cell leaves.
+    for (; k < bothEnd; k += 1) {
+      to[base + k * stride] = sum * inv;
+      sum += from[base + (k + r + 1) * stride]! - from[base + (k - r) * stride]!;
+    }
+    // Only a cell leaves: the window's right end is off the line.
+    for (k = Math.max(k, leaveStart); k < n; k += 1) {
+      to[base + k * stride] = sum * inv;
+      sum -= from[base + (k - r) * stride]!;
+    }
+  }
+}
+
 /** Three box blurs, close to a Gaussian, linear in the number of cells. */
 export function boxBlur(src: Float32Array, W: number, H: number, sigma: number): Float32Array {
   const r = Math.max(1, Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2));
   const a = Float32Array.from(src);
   const b = new Float32Array(src.length);
   const inv = 1 / (2 * r + 1);
-  const pass = (from: Float32Array, to: Float32Array, n: number, stride: number, lines: number, lineStride: number): void => {
-    for (let l = 0; l < lines; l += 1) {
-      const base = l * lineStride;
-      let sum = 0;
-      for (let k = -r; k <= r; k += 1) sum += k < 0 || k >= n ? 0 : from[base + k * stride]!;
-      for (let k = 0; k < n; k += 1) {
-        to[base + k * stride] = sum * inv;
-        const out = k - r;
-        const inn = k + r + 1;
-        sum += (inn < n ? from[base + inn * stride]! : 0) - (out >= 0 ? from[base + out * stride]! : 0);
-      }
-    }
-  };
   for (let p = 0; p < 3; p += 1) {
-    pass(a, b, W, 1, H, W);
-    pass(b, a, H, W, W, 1);
+    blurLines(a, b, W, 1, H, W, r, inv);
+    blurLines(b, a, H, W, W, 1, r, inv);
   }
   return a;
 }
@@ -409,18 +448,23 @@ export function chartShape(input: ShapeInput): ChartShape {
     queue[tail++] = i;
   }
   const limit = CARRY * R;
+  const reach = (i: number, j: number, d: number): void => {
+    if (j < 0 || j >= G.N || dist[j] !== -1) return;
+    dist[j] = d + 1;
+    fill[j] = fill[i]!;
+    fillOwner[j] = fillOwner[i]!;
+    queue[tail++] = j;
+  };
   while (head < tail) {
     const i = queue[head++]!;
     const d = dist[i]!;
     if (d >= limit) continue;
     const x = i % W;
-    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
-      if (j < 0 || j >= G.N || dist[j] !== -1) continue;
-      dist[j] = d + 1;
-      fill[j] = fill[i]!;
-      fillOwner[j] = fillOwner[i]!;
-      queue[tail++] = j;
-    }
+    // West, east, north, south, in that order.
+    reach(i, x > 0 ? i - 1 : -1, d);
+    reach(i, x < W - 1 ? i + 1 : -1, d);
+    reach(i, i - W, d);
+    reach(i, i + W, d);
   }
   const mask = (test: (i: number) => boolean): Float32Array => {
     const f = new Float32Array(G.N);

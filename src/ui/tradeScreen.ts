@@ -1267,6 +1267,12 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
   let picked = false;
   /** The chart's last framing (`chartFocus`): the chart moves only when this changes. */
   let framedKey: string | null = null;
+  /**
+   * What the book was last built from (`bookKey`). While it stands, a new
+   * choice of route only marks the chosen line and redraws the detail card
+   * (`patchChosen`): building the whole book again took most of a press.
+   */
+  let bookBuilt: string | null = null;
 
   let chart: CaravanChart | null = null;
   let room: HTMLElement | null = null;
@@ -1285,6 +1291,19 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     strip.setAttribute('aria-label', 'Roads');
     room.append(chart.root, book, strip);
     body.replaceChildren(room);
+  }
+
+  /** Everything the book shows except the chosen route and the detail card. */
+  function bookKey(state: GameState, seat: number): string {
+    return [
+      state.revision,
+      seat,
+      tab,
+      kind,
+      choice.origin ?? '-',
+      choice.lit ?? '-',
+      said === null ? '-' : said.text,
+    ].join('|');
   }
 
   function fingerprint(state: GameState, seat: number): string {
@@ -1821,6 +1840,15 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     const list = tab === 'send' && ctx.slotFree ? bookLines(ctx, kind, choice.origin) : [];
     current = { ctx, list };
 
+    // Read the book's keyboard and scroll before anything is written, so the
+    // reads cost no layout of their own. They are kept across the repaint
+    // while the list is the same list.
+    const active = document.activeElement as HTMLElement | null;
+    const focusKey = active !== null && book?.contains(active) ? (active.dataset.key ?? null) : null;
+    const listKey = `${tab}|${kind}|${choice.origin ?? '-'}`;
+    const listTop = listKey === shownList ? (book?.querySelector('.cv-list')?.scrollTop ?? 0) : 0;
+    shownList = listKey;
+
     // The chart's ground is built once for each opening, and again if the turn
     // moved under it (a hot-seat seat change, a turn resolved).
     const key = `${state.turn}|${seat}`;
@@ -1830,40 +1858,42 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
         chart.setHome(homeCells(state, chartTowns(state, seat)));
         chart.setWorld({ state, seat, routes: guardedRoutes(ctx) });
       }
-      chart.setScene(chartScene(ctx, choice, chart.towns, list, tab));
       // The chart follows the choice: a route, an origin, or home. It moves
       // only when the choice moves, so the player's own zoom stands till then.
+      // Framed before the scene is set, so the chart's size is read before
+      // anything on the page has changed.
       const focus = chartFocus(ctx, choice, chart.towns, picked || choice.chosen === null);
       if (focus.key !== framedKey) {
         chart.frame(focus.cells, framedKey !== null);
         framedKey = focus.key;
       }
+      chart.setScene(chartScene(ctx, choice, chart.towns, list, tab));
     }
 
-    drawFacts(ctx);
-
-    // The book: keep the keyboard and the scroll where they were across the
-    // repaint, while the list is the same list.
-    const active = document.activeElement as HTMLElement | null;
-    const focusKey = active !== null && book?.contains(active) ? (active.dataset.key ?? null) : null;
-    const listKey = `${tab}|${kind}|${choice.origin ?? '-'}`;
-    const listTop = listKey === shownList ? (book?.querySelector('.cv-list')?.scrollTop ?? 0) : 0;
-    shownList = listKey;
-    book?.replaceChildren();
-    book?.append(drawTabs(ctx));
-    if (tab === 'send') {
-      book?.append(drawFrom(ctx), drawKinds(ctx), drawList(ctx, list), drawDetail(ctx));
+    const bookMark = bookKey(state, seat);
+    const rebuild = !(tab === 'send' && bookMark === bookBuilt && book !== null);
+    if (!rebuild) {
+      patchChosen(ctx);
     } else {
-      book?.append(drawRunning(ctx));
-      if (said !== null) {
-        const note = element('div', said.wanting ? 'cv-detail is-said' : 'cv-detail is-empty');
-        note.setAttribute('role', 'status');
-        note.append(element('p', said.wanting ? 'cv-said wanting' : 'cv-said', said.text));
-        book?.append(note);
+      bookBuilt = bookMark;
+      drawFacts(ctx);
+      book?.replaceChildren();
+      book?.append(drawTabs(ctx));
+      if (tab === 'send') {
+        book?.append(drawFrom(ctx), drawKinds(ctx), drawList(ctx, list), drawDetail(ctx));
+      } else {
+        book?.append(drawRunning(ctx));
+        if (said !== null) {
+          const note = element('div', said.wanting ? 'cv-detail is-said' : 'cv-detail is-empty');
+          note.setAttribute('role', 'status');
+          note.append(element('p', said.wanting ? 'cv-said wanting' : 'cv-said', said.text));
+          book?.append(note);
+        }
       }
     }
     const listNode = book?.querySelector<HTMLElement>('.cv-list');
-    if (listNode) listNode.scrollTop = listTop;
+    // A patched list is the same node, still at its scroll.
+    if (listNode && rebuild) listNode.scrollTop = listTop;
     if (focusKey !== null) {
       book?.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
     }
@@ -1875,7 +1905,22 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
         listNode.scrollTop = Math.max(0, top - 8);
       }
     }
-    drawStrip(ctx);
+    if (rebuild) drawStrip(ctx);
+  }
+
+  /**
+   * A new choice of route in a book that is otherwise the same: marks the
+   * chosen line and draws the detail card again. The lines, the tabs, the
+   * kinds, the head and the roads strip read nothing that changed.
+   */
+  function patchChosen(ctx: TradeContext): void {
+    if (book === null) return;
+    const chosen = choice.chosen === null ? null : `cand:${choice.chosen.from}:${choice.chosen.to}`;
+    for (const line of book.querySelectorAll<HTMLElement>('.cv-cand')) {
+      const selected = String(line.dataset.key === chosen);
+      if (line.getAttribute('aria-selected') !== selected) line.setAttribute('aria-selected', selected);
+    }
+    book.querySelector('.cv-detail')?.replaceWith(drawDetail(ctx));
   }
 
   // --- the keys -----------------------------------------------------------------------
@@ -1940,6 +1985,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       worldKey = null;
       shownList = null;
       framedKey = null;
+      bookBuilt = null;
       picked = false;
       fresh = true;
       tab = 'send';

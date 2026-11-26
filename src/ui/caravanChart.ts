@@ -34,9 +34,12 @@
  * (`placeLabels`; the user, 2026-11-26: "hide city names so that aren't
  * selected"). A choice moves the view to it (`frame`).
  *
- * **Cost.** The ground and roads are built once for each opening (`setWorld`).
+ * **Cost.** The ground and roads are built once for each opening (`setWorld`),
+ * and the ground's shape is kept while the ground it is drawn from is the same.
  * A change of the scene patches the routes layer and the classes of the marks
- * (`setScene`). A change of view moves the marks and places the names again.
+ * (`setScene`). A drag moves one layer and paints nothing (`applyView`); a
+ * change of zoom draws the world, moves the marks and places the names again
+ * (`layOut`). The names keep their nodes from one drawing to the next.
  * Nothing here reads the simulation's randomness or changes the state.
  *
  * The pure half (geometry, the seam, the fog rule, the label placement) is
@@ -352,22 +355,66 @@ const LANDMARK_PATH: Readonly<Record<Landmark['kind'], string>> = {
   trees: 'M-3 4V1M-3 1.4A2.6 3 0 1 1 -2.9 1.4M3 5V2M3 2.4A2.4 2.8 0 1 1 3.1 2.4',
 };
 
-/** The landmarks as one path in chart units: each sign scaled to a twentieth of a hex for each of its pixels. */
+/** The size of a landmark's pixel in chart units: a twentieth of a hex. */
+const LANDMARK_SCALE = 0.05;
+
+/**
+ * One sign's path moved to its place and scaled to chart units, in the path
+ * data itself. The signs use only absolute M, L, Q, V and A commands. An arc's
+ * two radii scale, and its rotation and two flags stay as they are.
+ */
+function placedSign(d: string, x: number, y: number): string {
+  const tokens = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g) ?? [];
+  const f = (value: number): string => String(Math.round(value * 1e4) / 1e4);
+  const px = (value: number): string => f(x + value * LANDMARK_SCALE);
+  const py = (value: number): string => f(y + value * LANDMARK_SCALE);
+  const out: string[] = [];
+  let command = '';
+  let at = 0;
+  const next = (): number => Number(tokens[at++]);
+  while (at < tokens.length) {
+    if (/[A-Za-z]/.test(tokens[at]!)) {
+      command = tokens[at++]!;
+      out.push(command);
+      if (command === 'Z') continue;
+    }
+    if (command === 'V') out.push(py(next()));
+    else if (command === 'A') {
+      const rx = next();
+      const ry = next();
+      out.push(`${f(rx * LANDMARK_SCALE)} ${f(ry * LANDMARK_SCALE)} ${next()} ${next()} ${next()} ${px(next())} ${py(next())}`);
+    } else {
+      // M, L and Q: pairs of x and y.
+      const pairs = command === 'Q' ? 2 : 1;
+      const parts: string[] = [];
+      for (let pair = 0; pair < pairs; pair += 1) parts.push(`${px(next())} ${py(next())}`);
+      out.push(parts.join(' '));
+    }
+  }
+  return out.join('');
+}
+
+/**
+ * The landmarks as one path in chart units: each sign scaled to a twentieth of
+ * a hex for each of its pixels. The move and the scale are written into the
+ * path data, so the signs draw as one element. A transform on each sign made
+ * each one a separate piece of the page's drawing, and the browser handled
+ * every one of them again on each repaint of the chart.
+ */
 export function landmarkPath(marks: readonly Landmark[]): string {
-  return marks
-    .map(
-      (mark) =>
-        `<path transform="translate(${round(mark.x)} ${round(mark.y)}) scale(0.05)" d="${LANDMARK_PATH[mark.kind]}"/>`,
-    )
-    .join('');
+  if (marks.length === 0) return '';
+  const d = marks.map((mark) => placedSign(LANDMARK_PATH[mark.kind], Number(round(mark.x)), Number(round(mark.y))));
+  return `<path d="${d.join('')}"/>`;
 }
 
 /**
  * **A wax seal's outline**: nine points round a circle, each a little in or
  * out, joined by curves. Seeded by the town's id (a hash, the renderer's own),
- * so a town always wears the same seal.
+ * so a town always wears the same seal. `dx` and `dy` move the outline after
+ * it is rounded: the seal's shadow is the same outline moved down and right,
+ * written into its path data rather than given a transform.
  */
-export function sealPath(r: number, seed: number): string {
+export function sealPath(r: number, seed: number, dx = 0, dy = 0): string {
   const n = 9;
   const points: [number, number][] = [];
   for (let i = 0; i < n; i += 1) {
@@ -375,13 +422,15 @@ export function sealPath(r: number, seed: number): string {
     const radius = r * (0.93 + hashUnit(seed, i, 52) * 0.17);
     points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
   }
-  const f = (v: number): string => String(Math.round(v * 10) / 10);
+  const at = (v: number): number => Math.round(v * 10) / 10;
+  const fx = (v: number): string => String(Math.round((at(v) + dx) * 10) / 10);
+  const fy = (v: number): string => String(Math.round((at(v) + dy) * 10) / 10);
   const last = points[n - 1]!;
-  let d = `M${f((last[0] + points[0]![0]) / 2)} ${f((last[1] + points[0]![1]) / 2)}`;
+  let d = `M${fx((last[0] + points[0]![0]) / 2)} ${fy((last[1] + points[0]![1]) / 2)}`;
   for (let i = 0; i < n; i += 1) {
     const p = points[i]!;
     const q = points[(i + 1) % n]!;
-    d += `Q${f(p[0])} ${f(p[1])} ${f((p[0] + q[0]) / 2)} ${f((p[1] + q[1]) / 2)}`;
+    d += `Q${fx(p[0])} ${fy(p[1])} ${fx((p[0] + q[0]) / 2)} ${fy((p[1] + q[1]) / 2)}`;
   }
   return `${d}Z`;
 }
@@ -1017,8 +1066,20 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
   // grey lighter than the sea. Each layer in chart units sits in its own group
   // under the same transform (`worlds`); the shadow and the unknown's edge are
   // filters applied outside that transform, so they are measured in pixels.
+  //
+  // Two SVGs. The sea and the rhumb lines are fixed to the screen (`svg`).
+  // Everything else sits on the stage: the world SVG, the town marks and the
+  // names. While a drag pans the chart, the stage is its own layer in the
+  // browser (`.is-dragging`, in the CSS). Once a pan begins, the world SVG
+  // covers the chart and some room round it (`room`), so the pan only moves the
+  // stage (`applyView`): nothing is styled or laid out again, and during a drag
+  // nothing is painted or rasterised again either, so the filters do not run.
+  // A change of zoom draws the world again over the chart's own box (`layOut`).
   const svg = svgNode('svg', 'cc-svg');
   svg.setAttribute('aria-hidden', 'true');
+  const world = svgNode('svg', 'cc-svg cc-world');
+  world.setAttribute('aria-hidden', 'true');
+  const stage = div('cc-stage');
   const defs = svgNode('defs');
   defs.innerHTML =
     '<clipPath id="cc-cland" clipPathUnits="userSpaceOnUse"><path class="cc-clip" clip-rule="evenodd"/></clipPath>' +
@@ -1052,7 +1113,8 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
   const fogLayer = inWorld('cc-fog');
   fog.append(fogLayer);
   const lineLayer = inWorld('cc-lines');
-  svg.append(defs, sea, rhumbs, waterLayer, shadow, planeLayer, markLayer, inkLayer, roadWorld, fog, lineLayer);
+  svg.append(sea, rhumbs);
+  world.append(defs, waterLayer, shadow, planeLayer, markLayer, inkLayer, roadWorld, fog, lineLayer);
   /** The offset copy of the coast's ink, moved up and left by a fixed number of pixels at every zoom. */
   let inkOffset: SVGGElement | null = null;
 
@@ -1109,7 +1171,8 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
   probeSmall.setAttribute('aria-hidden', 'true');
   probeLarge.setAttribute('aria-hidden', 'true');
 
-  root.append(svg, marks, labels, note, corner, keyToggle, key, probeSmall, probeLarge);
+  stage.append(world, marks, labels);
+  root.append(svg, stage, note, corner, keyToggle, key, probeSmall, probeLarge);
 
   let map: GameMap | null = null;
   let seam = 0;
@@ -1138,6 +1201,26 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
   let cached: { key: string; ground: DrawnGround } | null = null;
   /** How long the last shape took, in milliseconds, for the captures. */
   let lastBuild = 0;
+  /**
+   * The view the world was last drawn at (`layOut`), or `null` when it must be
+   * drawn again. While the zoom is unchanged, the stage's offset is the pan
+   * since then.
+   */
+  let laid: ChartView | null = null;
+  /**
+   * The room a pan may use, in pixels on every side of the chart (`measure`),
+   * and the room drawn at the last `layOut`. A zoom draws the chart's own box
+   * only, so the many zoom steps of a wheel raster no more than they must; the
+   * first step of a pan draws the room once, and the rest of the pan only
+   * moves the stage.
+   */
+  let room = 0;
+  let drawnRoom = -1;
+  /** The two sizes of name, in pixels, read off the probes once for each opening and each resize. */
+  let nameSizes: { small: number; large: number } | null = null;
+  /** The names on the chart, kept between drawings so a name that stays is not built again. */
+  const labelOf = new Map<number, HTMLSpanElement>();
+  let labelOrder = '';
 
   function zoomButton(text: string, label: string): HTMLButtonElement {
     const node = document.createElement('button');
@@ -1159,16 +1242,33 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     const height = root.clientHeight;
     if (width === size.width && height === size.height) return false;
     size = { width, height };
-    // The filters work in pixels over the chart's own box, never over the
+    // A third of the chart's longer side on every side, and the whole world
+    // SVG under about 4000 pixels a side, which keeps the filters at full size.
+    const long = Math.max(width, height);
+    room = Math.max(0, Math.min(Math.round(long / 3), Math.floor((4000 - long) / 2)));
+    drawnRoom = -1;
+    drawRhumbs();
+    laid = null;
+    nameSizes = null;
+    return true;
+  }
+
+  /** Places and sizes the world SVG: the chart and `margin` pixels round it. */
+  function frameWorld(margin: number): void {
+    if (margin === drawnRoom) return;
+    drawnRoom = margin;
+    world.style.left = `${-margin}px`;
+    world.style.top = `${-margin}px`;
+    world.style.width = `${size.width + 2 * margin}px`;
+    world.style.height = `${size.height + 2 * margin}px`;
+    // The filters work in pixels over the world SVG's own box, never over the
     // unknown's huge rectangle.
     for (const filter of filters) {
       filter.setAttribute('x', '-40');
       filter.setAttribute('y', '-40');
-      filter.setAttribute('width', String(width + 80));
-      filter.setAttribute('height', String(height + 80));
+      filter.setAttribute('width', String(size.width + 2 * margin + 80));
+      filter.setAttribute('height', String(size.height + 2 * margin + 80));
     }
-    drawRhumbs();
-    return true;
   }
 
   /** Style A's rhumb lines: thirty-two rays from the compass across the sea, fixed to the screen. */
@@ -1186,13 +1286,61 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     rhumbs.innerHTML = rays.join('');
   }
 
-  function applyView(): void {
-    const matrix = `matrix(${view.k} 0 0 ${view.k} ${view.tx} ${view.ty})`;
+  /** The stage's offset from the drawn world: the pan since the last `layOut`. */
+  function offset(): { x: number; y: number } {
+    return laid === null ? { x: 0, y: 0 } : { x: view.tx - laid.tx, y: view.ty - laid.ty };
+  }
+
+  /** True when a length in CSS pixels is a whole number of the screen's pixels. */
+  function onPixel(value: number): boolean {
+    const ratio = window.devicePixelRatio || 1;
+    return Math.abs(value * ratio - Math.round(value * ratio)) < 1e-6;
+  }
+
+  /**
+   * Shows the view. A pan at the same zoom, within the room drawn, only moves
+   * the stage. At rest the stage stands on whole screen pixels, so the chart
+   * is the same picture as one drawn at that view: a part pixel would blur the
+   * layer, so the world is drawn again instead. `moving` is true during a drag
+   * or a glide, when the names wait and a part pixel is allowed.
+   */
+  function applyView(moving = false): void {
+    if (laid !== null && view.k === laid.k) {
+      let { x, y } = offset();
+      if (Math.abs(x) <= drawnRoom && Math.abs(y) <= drawnRoom) {
+        if (moving) {
+          stage.style.transform = `translate(${x}px, ${y}px)`;
+          return;
+        }
+        if (onPixel(x) && onPixel(y)) {
+          const ratio = window.devicePixelRatio || 1;
+          x = Math.round(x * ratio) / ratio;
+          y = Math.round(y * ratio) / ratio;
+          view = { k: view.k, tx: laid.tx + x, ty: laid.ty + y };
+          stage.style.transform = `translate(${x}px, ${y}px)`;
+          scheduleLabels();
+          return;
+        }
+      }
+      // A pan: draw the room round the chart, so the rest of it only moves the stage.
+      layOut(room);
+      return;
+    }
+    // A new zoom or a new world: the chart's own box is enough.
+    layOut(0);
+  }
+
+  /** Draws the world, the marks and the names at the view, with the stage back at its place. */
+  function layOut(margin: number): void {
+    laid = view;
+    frameWorld(margin);
+    // The world SVG starts `margin` pixels up and left of the chart.
+    const matrix = `matrix(${view.k} 0 0 ${view.k} ${view.tx + margin} ${view.ty + margin})`;
     for (const group of worlds) group.setAttribute('transform', matrix);
     // The ink's second stroke sits a pixel and a quarter up and left at every
     // zoom, which is what makes the line heavier on its south-east side.
     inkOffset?.setAttribute('transform', `translate(${round(-INK_OFFSET / view.k)} ${round(-INK_OFFSET / view.k)})`);
-    root.style.setProperty('--cc-k', String(view.k));
+    stage.style.transform = 'translate(0px, 0px)';
     for (const town of towns) {
       const mark = markOf.get(town.id);
       const at = pointOf.get(town.id);
@@ -1208,13 +1356,13 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     motion = 0;
   }
 
-  function setView(next: ChartView, byPlayer: boolean): void {
+  function setView(next: ChartView, byPlayer: boolean, moving = false): void {
     if (byPlayer) {
       stopMotion();
       moved = true;
     }
     view = next;
-    applyView();
+    applyView(moving);
   }
 
   /** The view that shows these hexes with room round them, or all explored ground. */
@@ -1260,13 +1408,19 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     const start = performance.now();
     const step = (now: number): void => {
       const t = Math.min(1, (now - start) / FRAME_MS);
+      if (t >= 1) {
+        view = target;
+        motion = 0;
+        applyView();
+        return;
+      }
       const e = 1 - (1 - t) ** 3;
       const k = from.k * (target.k / from.k) ** e;
       const x = a.x + (b.x - a.x) * e;
       const y = a.y + (b.y - a.y) * e;
-      view = t < 1 ? { k, tx: cx - x * k, ty: cy - y * k } : target;
-      applyView();
-      motion = t < 1 ? window.requestAnimationFrame(step) : 0;
+      view = { k, tx: cx - x * k, ty: cy - y * k };
+      applyView(true);
+      motion = window.requestAnimationFrame(step);
     };
     motion = window.requestAnimationFrame(step);
   }
@@ -1365,7 +1519,7 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       inner += `<path class="cc-seal-seen" d="${outline}"/><circle class="cc-seal-dot" r="1.6"/>`;
     } else {
       inner +=
-        `<path class="cc-seal-shadow" transform="translate(1 1.6)" d="${outline}"/>` +
+        `<path class="cc-seal-shadow" d="${sealPath(r, town.id, 1, 1.6)}"/>` +
         `<path class="cc-seal-halo" d="${outline}"/>` +
         `<path class="cc-seal" d="${outline}"/>` +
         `<circle class="cc-seal-press" r="${round(r * 0.62)}"/>` +
@@ -1454,6 +1608,9 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     marks.replaceChildren(...nodes);
     pointed = null;
     measure();
+    // New marks and new ground: drawn at the view, never moved from the last one.
+    laid = null;
+    nameSizes = null;
     view = viewOf(home);
     applyView();
     if (scene !== null) paintScene(scene);
@@ -1512,14 +1669,24 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     });
   }
 
-  /** The names: by importance, then by zoom, then by room. */
+  /**
+   * The names: by importance, then by zoom, then by room. Placed in the
+   * chart's pixels, then written on the stage, less the stage's offset. The
+   * chart's size comes from `measure` (on opening, on a choice, on a resize),
+   * so this reads no layout of its own.
+   */
   function drawLabels(): void {
     if (map === null) return;
-    measure();
+    if (size.width === 0) measure();
     // The two sizes of name, read off two hidden probes in the names' own
     // classes, so the estimate of a name's width follows the type scale.
-    const small = parseFloat(getComputedStyle(probeSmall).fontSize) || 12;
-    const large = parseFloat(getComputedStyle(probeLarge).fontSize) || 13;
+    if (nameSizes === null) {
+      nameSizes = {
+        small: parseFloat(getComputedStyle(probeSmall).fontSize) || 12,
+        large: parseFloat(getComputedStyle(probeLarge).fontSize) || 13,
+      };
+    }
+    const { small, large } = nameSizes;
     const asks: LabelAsk[] = [];
     const markBoxes: { x: number; y: number; radius: number }[] = [];
     const classes = new Map<number, string>();
@@ -1559,18 +1726,34 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     }
     const placed = placeLabels(asks, markBoxes, size);
     const byId = new Map(asks.map((ask) => [ask.id, ask]));
+    const shift = offset();
     const nodes: HTMLElement[] = [];
+    const set = (node: HTMLElement, property: 'left' | 'top' | 'width', value: string): void => {
+      if (node.style[property] !== value) node.style[property] = value;
+    };
     for (const label of placed) {
       const ask = byId.get(label.id)!;
-      const node = document.createElement('span');
-      node.className = classes.get(label.id) ?? 'cc-name';
-      node.textContent = ask.text;
-      node.style.left = `${Math.round(label.left)}px`;
-      node.style.top = `${Math.round(label.top)}px`;
-      node.style.width = `${Math.round(ask.width)}px`;
+      let node = labelOf.get(label.id);
+      if (node === undefined) {
+        node = document.createElement('span');
+        labelOf.set(label.id, node);
+      }
+      const className = classes.get(label.id) ?? 'cc-name';
+      if (node.className !== className) node.className = className;
+      if (node.textContent !== ask.text) node.textContent = ask.text;
+      set(node, 'left', `${Math.round(label.left) - shift.x}px`);
+      set(node, 'top', `${Math.round(label.top) - shift.y}px`);
+      set(node, 'width', `${Math.round(ask.width)}px`);
       nodes.push(node);
     }
-    labels.replaceChildren(...nodes);
+    // The same names in the same order keep their nodes where they are.
+    const order = placed.map((label) => label.id).join(',');
+    if (order !== labelOrder) {
+      labelOrder = order;
+      labels.replaceChildren(...nodes);
+      const shown = new Set(placed.map((label) => label.id));
+      for (const id of [...labelOf.keys()]) if (!shown.has(id)) labelOf.delete(id);
+    }
   }
 
   // --- the pointer: press, drag to pan, pinch and wheel to zoom ---------------
@@ -1622,16 +1805,22 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       root.classList.add('is-dragging');
       root.setPointerCapture?.(event.pointerId);
     }
-    setView({ k: drag.view.k, tx: drag.view.tx + dx, ty: drag.view.ty + dy }, true);
+    // Whole screen pixels, so the stage never stands between two of them.
+    const ratio = window.devicePixelRatio || 1;
+    const snap = (value: number): number => Math.round(value * ratio) / ratio;
+    setView({ k: drag.view.k, tx: drag.view.tx + snap(dx), ty: drag.view.ty + snap(dy) }, true, true);
   }
 
   function onPointerUp(event: PointerEvent): void {
     if (!pointers.delete(event.pointerId)) return;
+    const panned = drag?.dragging === true || pinch !== null;
     if (drag?.dragging === true) swallowClick = true;
     if (pointers.size === 0) {
       drag = null;
       pinch = null;
       root.classList.remove('is-dragging');
+      // The pan has stopped: the names find their places for the new view.
+      if (panned) applyView();
     }
   }
 
