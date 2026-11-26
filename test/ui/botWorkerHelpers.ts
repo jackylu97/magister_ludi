@@ -112,7 +112,11 @@ export function driveWithBotsThinking(game: Game, thinker: Thinker): TwinOutcome
 
 /** Plays `turns` turns with the bots thinking where `thinker` says. */
 export function playWithBotsThinking(config: GameConfig, turns: number, thinker: Thinker): PlayedTwice {
-  const game = createGame(config);
+  return continueWithBotsThinking(createGame(config), turns, thinker);
+}
+
+/** Exercise the actual worker boundary from a saved position without replaying its opening. */
+export function continueWithBotsThinking(game: Game, turns: number, thinker: Thinker): PlayedTwice {
   const tally = { audiences: 0, answered: 0 };
   const digests: string[] = [];
   const outcomes: TwinOutcome[] = [];

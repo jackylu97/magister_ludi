@@ -273,3 +273,10 @@ also preserve the distinct command, cache and spectator checks above.
   complete logs were replayed. The changed slow Council and planning-cache
   tests passed separately. Run the combined gate again when integrating this
   branch with other gameplay changes before a main-branch push.
+
+## Follow-up: saved test positions
+
+The user approved replacing long setup games with saved states on November 26.
+The implementation and validation are tracked in
+[saved-test-positions-2026-11-26.md](saved-test-positions-2026-11-26.md).
+The timings above describe the earlier cleanup, before that follow-up.

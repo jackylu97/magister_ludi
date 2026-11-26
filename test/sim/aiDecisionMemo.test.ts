@@ -31,14 +31,13 @@ import {
   keepingScope,
   withGuard,
 } from '../../src/ai/decisionMemo';
-import { driveBots } from '../../src/ai/driver';
 import { SITTING_PHASES } from '../../src/ai/sittingPhases';
 import { explainCardEffects, explainEffects } from '../../src/ai/value';
 import { applyCommand } from '../../src/sim/commands';
 import { transitField, withFieldsHeld, zocField } from '../../src/sim/pathfind';
 import { playerById } from '../../src/sim/state';
 import { ORDER_IDS, orderDef } from '../../src/sim/statecraftData';
-import { playedGameFixture } from './grownGameHelpers';
+import { recordedGame } from './recordedGameHelpers';
 import { createGame } from './newGameHelpers';
 
 const SEATS = [
@@ -52,11 +51,7 @@ function game(seed = 42) {
   return createGame({ seed, sizeName: 'duel', players: SEATS as never, barbarians: true });
 }
 
-const openingAtTurn20 = playedGameFixture(() => {
-  const played = game(7);
-  while (played.state.turn < 20 && played.state.winnerId === null) driveBots(played, { warn: () => {} });
-  return played;
-});
+const openingAtTurn20 = () => recordedGame('cache-duel', 20);
 
 /** An Order whose row carries effects, so its price is a walk of them. */
 function someOrder() {

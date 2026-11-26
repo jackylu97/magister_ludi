@@ -17,7 +17,10 @@
     "test:stress": "TEST_TIER=all vitest run test/stress",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.painted-worker.json",
     "codex": "node scripts/codex.mjs",
-    "evolve": "vite-node scripts/evolve.ts"
+    "evolve": "vite-node scripts/evolve.ts",
+    "test:record": "vite-node scripts/record-test-games.ts",
+    "test:bot-long": "vite-node scripts/bot-long-regression.ts",
+    "test:record-pins": "vite-node scripts/record-bot-continuations.ts"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

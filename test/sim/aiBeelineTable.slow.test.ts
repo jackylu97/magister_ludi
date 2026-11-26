@@ -1,21 +1,11 @@
-/** Real commands exercise the research table cache over several decades. */
+/** Real commands exercise the research cache after a recorded opening. */
 import { describe, expect, it } from 'vitest';
 import { decisionMemoTally } from '../../src/ai/decisionMemo';
 import { driveBots } from '../../src/ai/driver';
-import { createGame } from './newGameHelpers';
-const SEATS = [
-  { name: 'Ada', color: '#a00' },
-  { name: 'Bors', color: '#00a' },
-  { name: 'Cato', color: '#0a0', persona: 'warmonger' },
-  { name: 'Dido', color: '#aa0', persona: 'tall' },
-];
-function game(seed: number) {
-  return createGame({ seed, sizeName: 'duel', players: SEATS as never, barbarians: true });
-}
+import { recordedGame } from './recordedGameHelpers';
 describe('the beeline table over real bot commands', () => {
-  it('keeps tables over a short game, and no command is refused', () => {
-    const played = game(7);
-    while (played.state.turn < 24 && played.state.winnerId === null) driveBots(played, { warn: () => {} });
+  it('reuses research tables during new commands after the recorded opening', () => {
+    const played = recordedGame('cache-duel', 24);
     const asked = decisionMemoTally.tableAsked;
     const kept = decisionMemoTally.tableKept;
     let warnings = 0;

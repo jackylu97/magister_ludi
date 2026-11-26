@@ -1,20 +1,8 @@
-/**
- * The load checkpoint on a longer game: slow by kind (a long bot game and
- * full replays compared state for state), so it sits beside
- * `saveCheckpoints.test.ts` in the slow tier.
- *
- * Four bot seats on a standard map with the wild, forty turns. The autosave
- * at turn thirty takes a checkpoint; the game plays ten more turns and is
- * quick-saved. Loading the autosave must use the checkpoint with nothing to
- * walk, loading the quick save must walk only the ten turns after it, and both
- * must equal the full replay of their logs.
- */
-
+/** Compare full replay and checkpoint loading on recorded command logs. */
 import { describe, expect, it } from 'vitest';
 
-import { createGame } from '../../src/sim/game';
+import { recordedGame } from '../sim/recordedGameHelpers';
 import { lastLoaderMetrics, loadSlotAsync } from '../../src/ui/gameLoader';
-import { rosterFor } from '../../src/ui/gameSetup';
 import {
   AUTOSAVE_SLOT,
   QUICKSAVE_SLOT,
@@ -26,21 +14,17 @@ import {
 import {
   checkpointsFor,
   fakeWorkerFactory,
-  playBots,
   replayedState,
   stateText,
 } from './gameLoaderHelpers';
 
-describe('the load checkpoint on a long game', () => {
+describe('load checkpoints on recorded command logs', () => {
   it('a checkpoint and its tail land on the same state as the full replay', async () => {
-    const game = createGame({
-      seed: 777,
-      sizeName: 'standard',
-      players: rosterFor(4).map((seat) => ({ ...seat, isHuman: false })),
-      barbarians: true,
-    });
-    playBots(game, 30);
-    const autosaveState = stateText(replayedState(game));
+    let game = recordedGame('loader-standard', 31);
+    // Loading is the subject here. Replay the stored log to preserve optional
+    // undefined fields that the JSON snapshot deliberately omits.
+    game.state = replayedState(game);
+    const autosaveState = stateText(game.state);
     const storage = memorySaveStorage();
     const { checkpoints } = checkpointsFor();
     const auto = createAutosaver({ storage, onWarn: () => undefined, checkpoints, defer: (t) => t() });
@@ -48,7 +32,8 @@ describe('the load checkpoint on a long game', () => {
     await auto.flush();
     const at = game.log.length;
 
-    playBots(game, 10);
+    game = recordedGame('loader-standard', 41);
+    game.state = replayedState(game);
     await writeSave(storage, QUICKSAVE_SLOT, makeSavePayload(game, 'Quick Save', 2000));
 
     const whole = await loadSlotAsync(storage, AUTOSAVE_SLOT, { checkpoints });

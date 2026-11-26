@@ -21,7 +21,6 @@
  * minutes on one core.
  */
 
-import { expect } from 'vitest';
 import { loadGame, saveGame, snapshotState } from '../../src/sim/game';
 
 import { digestOfState, type Played } from './aiDigestHelpers';
@@ -1407,7 +1406,7 @@ export async function expectSixSeatDigest(sizeName: keyof typeof DIGESTS, played
   const saved = saveGame(played.game);
   const replayed = loadGame(saved);
   const replayMatched = snapshotState(replayed.state) === snapshotState(played.game.state);
-  expect(replayMatched).toBe(true);
+  if (!replayMatched) throw new Error(`${sizeName}: full replay differs`);
   const reportDirectory = process.env.AI_DIGEST_REPORT_DIR;
   if (reportDirectory) {
     const io = await import(/* @vite-ignore */ FS_SPECIFIER) as DigestFileSystem;
@@ -1420,13 +1419,7 @@ export async function expectSixSeatDigest(sizeName: keyof typeof DIGESTS, played
       replayMatched,
     }, null, 2) + '\n');
   }
-  expect({ sizeName, warnings: played.warnings, stalled: played.stalled }).toEqual({
-    sizeName,
-    warnings: 0,
-    stalled: false,
-  });
-  expect({ sizeName, digest: digestOfState(played.game.state) }).toEqual({
-    sizeName,
-    digest: DIGESTS[sizeName],
-  });
+  if (played.warnings || played.stalled) throw new Error(`${sizeName}: warnings or stalled turn`);
+  const actual = digestOfState(played.game.state);
+  if (actual !== DIGESTS[sizeName]) throw new Error(`${sizeName}: digest ${actual}, expected ${DIGESTS[sizeName]}`);
 }

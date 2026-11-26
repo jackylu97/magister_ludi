@@ -4,19 +4,11 @@ import { decisionMemoTally, setDecisionMemoShadow } from '../../src/ai/decisionM
 import { driveBots } from '../../src/ai/driver';
 import { heldFieldsTally } from '../../src/sim/pathfind';
 import { setSlateShadow, slateShadow } from '../../src/sim/slate';
-import { createGame } from './newGameHelpers';
+import { recordedGame } from './recordedGameHelpers';
 
 describe('a short game of real bot commands, with both shadow checks on', () => {
   it('hands back only what a fresh reading gives, and the memos answer', () => {
-    const played = createGame({ seed: 7, sizeName: 'duel', barbarians: true, players: [
-      { name: 'Ada', color: '#a00' },
-      { name: 'Bors', color: '#00a' },
-      { name: 'Cato', color: '#0a0', persona: 'warmonger' },
-      { name: 'Dido', color: '#aa0', persona: 'tall' },
-    ] });
-    // The opening turns with no check, so the walk below reaches towns, cards
-    // and soldiers.
-    while (played.state.turn < 28 && played.state.winnerId === null) driveBots(played, { warn: () => {} });
+    const played = recordedGame('cache-duel', 28);
     const cards = decisionMemoTally.cardKept;
     const effects = decisionMemoTally.effectsKept;
     const fields = heldFieldsTally.kept;

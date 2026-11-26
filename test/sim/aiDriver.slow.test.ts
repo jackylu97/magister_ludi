@@ -1,34 +1,13 @@
-/**
- * **The driver and the stepper on a board nobody arranged** — two claims, two
- * games, and a file of their own.
- *
- * Both used to sit inside `aiBot.slow.test.ts` behind four other games. A file
- * is the unit Vitest hands to a fork, so five independent games behind one
- * filename is five games played one after another on one core; each of them is
- * now a file (see that file's docblock for the whole split). Nothing about
- * either claim changed in the move.
- *
- * The core coverage for both lives in `aiBot.test.ts` — the ten-turn purity pin
- * and the arranged-board re-ask tests of batch X7. What only a played game can
- * say is here, and both are **bot-regression** claims rather than measurements:
- * the re-ask arm fires on boards nobody arranged and never doubles up, and the
- * policy is still a pure function of the state at sixty turns.
- *
- * A third claim was added on 2026-10-06: no seat sends the same unit order
- * again to a piece the previous copy left unchanged. Its core coverage, with a
- * stubbed policy, is `aiDriverRepeat.test.ts`; the game here is one that
- * looped before the fix.
- */
-
+/** Exercise driver regressions from recorded positions near the relevant decisions. */
 import { describe, expect, it } from 'vitest';
 
 import { driveBots, sentToAPiece } from '../../src/ai/driver';
 import { createBotStepper } from '../../src/ai/stepper';
-import { createGame, snapshotState } from '../../src/sim/game';
-import { rosterFor } from '../../src/ui/gameSetup';
+import { snapshotState } from '../../src/sim/game';
 import { aiConfigFor } from '../../src/ai/aiConfig';
 import type { Command } from '../../src/sim/commands';
-import { CONFIG, PATIENCE, playOut } from './aiBotHelpers';
+import { PATIENCE } from './aiBotHelpers';
+import { recordedGame } from './recordedGameHelpers';
 
 describe('the march is re-asked on a played board (X7)', () => {
   it(
@@ -42,13 +21,13 @@ describe('the march is re-asked on a played board (X7)', () => {
       // The stepper rather than `driveBots` because the claim is about
       // *decisions* — a re-issue is an ordinary `moveUnit` in the log and the
       // only thing that marks it as this arm's is the sentence it carries.
-      const game = createGame(CONFIG);
+      const game = recordedGame('bot-standard', 41);
       const stepper = createBotStepper(game, { warn: () => undefined });
       const asked = new Map<string, { command: Command; refusal: string | null }[]>();
       let reissues = 0;
       let commands = 0;
       let seatTurns = 0;
-      for (let turn = 0; turn < 60; turn++) {
+      for (let turn = 0; turn < 4; turn++) {
         for (const step of stepper.playTurn()) {
           if (step.decision.kind === 'endTurn') {
             seatTurns += 1;
@@ -70,7 +49,7 @@ describe('the march is re-asked on a played board (X7)', () => {
           asked.set(key, orders);
         }
       }
-      // It fires: a sixty-turn game on a full map moves under its own columns.
+      // Require an actual reissued march so the saved position cannot pass without exercising the rule.
       expect(reissues).toBeGreaterThan(0);
       // And never twice about one piece in one seat's turn — the sheet's bound,
       // asked of the commands rather than of the counter that enforces it.
@@ -91,13 +70,13 @@ describe('the driver is a pure function of the state', () => {
   it(
     'plays the same game twice',
     () => {
-      // Shorter on purpose: determinism is a property of every decision, so a
-      // divergence fails on the first one. Sixty turns is already hundreds of
-      // commands, at a fraction of the long game's cost.
-      const first = playOut(60);
-      const second = playOut(60);
-      expect(JSON.stringify(second.game.log)).toBe(JSON.stringify(first.game.log));
-      expect(snapshotState(second.game.state)).toBe(snapshotState(first.game.state));
+      const first = recordedGame('bot-standard', 41);
+      const second = recordedGame('bot-standard', 41);
+      for (const game of [first, second]) {
+        for (let turn = 0; turn < 4; turn++) driveBots(game, { warn: (message) => { throw new Error(message); } });
+      }
+      expect(JSON.stringify(second.log)).toBe(JSON.stringify(first.log));
+      expect(snapshotState(second.state)).toBe(snapshotState(first.state));
     },
     PATIENCE,
   );
@@ -120,8 +99,7 @@ describe('no seat sends the same unit order twice to an unchanged piece', () => 
       // the piece exactly as the copy before it had (the driver's guard). The
       // driver's report is asked whether the guard ever had to stop a seat (an
       // arm of the policy asking again).
-      const players = rosterFor(6).map((spec) => ({ ...spec, isHuman: false }));
-      const game = createGame({ seed: 3, sizeName: 'standard', players, barbarians: true });
+      const game = recordedGame('driver-standard', 51);
       const pieceOf = (command: Command): string => {
         const id = 'unitId' in command ? command.unitId : (command as { settlerUnitId: number }).settlerUnitId;
         return JSON.stringify(game.state.units.find((unit) => unit.id === id) ?? null);
