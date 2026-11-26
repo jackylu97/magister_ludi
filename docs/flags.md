@@ -4163,3 +4163,15 @@ The orchestrator reads these as acceptance of the simpler shape with these three
 The user, 2026-11-26: "one thing i'm worried about: the game is very complex. I think we'll need to do a simplification pass at some point before the game launches for beta."
 
 - Open: an audit of every system a new player must learn and when each first appears, then a choice for each confusing one: cut, merge, or delay to a later age. Not started. It is on the beta checklist.
+
+### Foreign courts: the user's comments on the built screen (2026-11-26)
+
+Page of pictures of the built screen: https://claude.ai/artifact/YDiJy5tePJcUNdT3uxgNkp (pictures in `~/code/webciv-review/courts-shots/`). Five threads, in the user's words.
+
+| Picture | The user's words | Reading |
+|---|---|---|
+| An offer from them | "10 turns to answer is probably unneeded" | Ruled: the paper does not print how many turns are left to answer. The 10-turn rule itself stays. |
+| An offer at 1728 by 1117 | "i think this bottom text isn't needed" | Ruled: remove the sentence at the foot of the paper ("If you accept, you get Silk for 20 turns and 30 gold at once. Cleopatra gets Spices for 20 turns."). |
+| Your proposal at 1728 by 1117 | "this bottom text is also unnecesssary" | Ruled: remove the line at the foot of your proposal ("You are offering your last copy of Coffee. You lose its use while the deal runs."). |
+| You deny | "mansa musa shouldn't be crossed out in this" | Ruled: a denied offer does not strike through the leader's name in the paper's title. |
+| Declare war, the confirm step | "remove "this is what follows" and remove the last two bullets. Lets format the first two bullets as just two short sentences. "Your deals end, and all caravans return to their sender"." | Ruled: the confirm card has no lead line and no bullets. It says, in short plain sentences, that your deals end and all caravans return to their sender. |
