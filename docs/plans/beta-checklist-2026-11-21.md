@@ -54,6 +54,7 @@ that this file had missed. Their state today:
 | **Changes to the other screens after In play shipped** (Faith sheet, Reliquary, Ledger overlap with In play) | C | Not done. Can wait for testers. |
 | Deck polish; the leader roster; choosing worked hexes; the city screen | | **Done** (the six deck passes, the roster of sixteen, the city screen's mode and scrim). |
 | A fifth age | U | **Before the beta** (ruled 2026-11-26: "before."; this reverses the ruling of 2026-11-21). The design is `fifth-age-2026-11-26.md`. Not built. The wager marks wait for it. |
+| **A simplification pass** | U | The user, 2026-11-26: "the game is very complex. I think we'll need to do a simplification pass at some point before the game launches for beta." Count every system a new player must learn and when it first appears; cut, merge or delay the confusing ones. Not started. |
 
 ## C. Settled, no work
 

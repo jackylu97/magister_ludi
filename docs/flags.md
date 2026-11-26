@@ -4157,3 +4157,9 @@ Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2
 The orchestrator reads these as acceptance of the simpler shape with these three changes. Open after them, for the builder's first pass unless the user says otherwise: whether the town projects still hurry Projection (the user's words "just 7 turns to win" read as no); whether the first three quarters keep their boons (yes, nothing was said against them).
 
 - Ruled in chat, 2026-11-26, on the fourth quarter. The user: "three stages on the bar, then projection". The bar has three equal stages (the Blackening, the Whitening, the Yellowing), each with a boon and a notice to every empire. Projection, the Reddening, follows: 7 beads, one town that every empire sees, and a win after 7 turns if the seat still holds the town.
+
+### A simplification pass before the beta (2026-11-26)
+
+The user, 2026-11-26: "one thing i'm worried about: the game is very complex. I think we'll need to do a simplification pass at some point before the game launches for beta."
+
+- Open: an audit of every system a new player must learn and when each first appears, then a choice for each confusing one: cut, merge, or delay to a later age. Not started. It is on the beta checklist.
