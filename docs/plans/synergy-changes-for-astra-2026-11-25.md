@@ -615,3 +615,14 @@ Notes for the builder:
 - H5 opens the one row that waited: "a reroll as a moment that pays". It is now settled.
 - H6: bonuses of this kind add and never multiply. The City Architects and The Old Patterns need a building filter on the purchase rider.
 - H7: do not build a new quest list. Keep the game's commission list and make it show every commission held.
+
+## Added 2026-11-25: two of the three open points are answered
+
+The user: "the conscript unit can just be 1 tier cheaper than a swordsman, thats fine. gold rerolls should count as a reroll. What is the the host?"
+
+| id | Point | Ruling |
+|---|---|---|
+| U1 | The Conscript (S11): a Dominion charter that unlocks a cheap unit. | Build it. The unit is one size cheaper than a Swordsman, with 5 less combat strength than a Swordsman and 70 hp. Name, tier and rarity of the charter are the builder's. |
+| U2 | Gold rerolls (S38, S105). | A reroll paid with gold counts as a reroll for every card that reads a reroll (The Casting of Lots, Commission: The Apocrypha, The Revised Edition, The Painted Chapels' free rerolls are spent the same way). The orchestrator's reading for The Votive Accounts (gains on a purchase or a rite; the user kept its text in S105): a gold reroll does not make it gain. S38 (gold paid for a reroll counts as gold spent on a purchase, for the cards that read gold spent) stands unless the user says otherwise. |
+| U3 | The Host Restored (S93). | The user asked what the card is. Not ruled yet. The default stands: the reward heals in every town of yours. |
+

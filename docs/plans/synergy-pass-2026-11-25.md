@@ -497,3 +497,14 @@ The user: "1. C is interesting, could we combine B and C, and nerf the numbers f
 | H7 | The quest list on the map screen (T7) | "the current commission list is fine, lets stop that design question." | No new quest list. The commission list the game has stays. It must list every commission held, since a commission no longer needs a chair. The separate display in the statecraft screen (T8) is still wanted. |
 
 T12 is closed by H1 to H6. H7 changes T7: commissions still need no chair, but no new quest list is designed.
+
+### Fifth round, in chat, 2026-11-25
+
+The user: "the conscript unit can just be 1 tier cheaper than a swordsman, thats fine. gold rerolls should count as a reroll. What is the the host?"
+
+| id | Point | Ruling |
+|---|---|---|
+| U1 | The Conscript (S11): a Dominion charter that unlocks a cheap unit. | Build it. The unit is one size cheaper than a Swordsman, with 5 less combat strength than a Swordsman and 70 hp. Name, tier and rarity of the charter are the builder's. |
+| U2 | Gold rerolls (S38, S105). | A reroll paid with gold counts as a reroll for every card that reads a reroll (The Casting of Lots, Commission: The Apocrypha, The Revised Edition, The Painted Chapels' free rerolls are spent the same way). The orchestrator's reading for The Votive Accounts (gains on a purchase or a rite; the user kept its text in S105): a gold reroll does not make it gain. S38 (gold paid for a reroll counts as gold spent on a purchase, for the cards that read gold spent) stands unless the user says otherwise. |
+| U3 | The Host Restored (S93). | The user asked what the card is. Not ruled yet. The default stands: the reward heals in every town of yours. |
+
