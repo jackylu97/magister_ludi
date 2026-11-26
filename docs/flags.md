@@ -4175,3 +4175,13 @@ Page of pictures of the built screen: https://claude.ai/artifact/YDiJy5tePJcUNdT
 | Your proposal at 1728 by 1117 | "this bottom text is also unnecesssary" | Ruled: remove the line at the foot of your proposal ("You are offering your last copy of Coffee. You lose its use while the deal runs."). |
 | You deny | "mansa musa shouldn't be crossed out in this" | Ruled: a denied offer does not strike through the leader's name in the paper's title. |
 | Declare war, the confirm step | "remove "this is what follows" and remove the last two bullets. Lets format the first two bullets as just two short sentences. "Your deals end, and all caravans return to their sender"." | Ruled: the confirm card has no lead line and no bullets. It says, in short plain sentences, that your deals end and all caravans return to their sender. |
+
+### Caravans and Roads: the user's comments on the built screen (2026-11-26)
+
+Page of pictures of the built screen: https://claude.ai/artifact/AJMtY9JK8YYqWMJTtc3QiL (pictures in `~/code/webciv-review/caravans-shots/`). The user in chat: "caravans looks good, but i'm wondering if there's more to make the map better, check my comment. Maybe the zoom can focus on a route once it's selected?" Two threads, in the user's words.
+
+| Picture | The user's words | Reading |
+|---|---|---|
+| At rest, late game | "is it possible to make this graphic more readable? maybe hide city names so that aren't selected, make the map a little less detailed, idk" | Ruled: the chart is calmer. Town names show only for chosen or pointed-at towns. The land and water are drawn in less detail. |
+| The Running tab, the roads strip | "roads each turn is just city connections - road maintenence right? Lets just remove." | Ruled: remove "Roads each turn" from the strip. (It is connection income less road maintenance.) |
+| In chat | "Maybe the zoom can focus on a route once it's selected?" | Ruled: when a route is chosen, the chart moves and zooms to show that route. |
