@@ -1,300 +1,961 @@
-/* --- the standings (batch SS7) ----------------------------------------------
+/* --- the Standings ------------------------------------------------------------
 
-   `src/ui/victoryScreen.ts`. The board is "The last page" on
-   docs/plans/mockups/scholars-study/Moments.dc.html, and the sizes, faces and
-   inks here are its inline styles: a sheet of 1040, the title at 34, one line
-   in Fraunces with the work's name in red, the two doors beside it, and a
-   table with the rules of an account page: thin lines between rows, tabular
-   figures, and a double rule above the total.
+   `src/ui/victoryScreen.ts`. The approved mock-up of 2026-11-25
+   (~/code/webciv-review/screen-flair/rites-standings-final.html, section 6 of
+   its styles) gives every size, ink and curve here. Its unit `--u` is 1 px
+   under 1600 px wide and 1.25 px from 1600 px, where the type scale also steps
+   up (`style.css`).
 
-   The sheet and its body carry their own classes, so the shared cap on
-   `.statecraft-sheet` stays the one rule every sheet has. The Abacus's door
-   in the head keeps its own rule in style.css. */
+   - The screen takes the whole window as the dark table, inside a thin gilt
+     line, as In play does (`inPlayScreen.css`).
+   - A painted band across the top, with the lapis ribbon's edge under it
+     (`plateRibbon.css`). The fixed head of `index.html` lies over the band.
+   - The plaques, or the rods, in the field between the band and the foot.
+     They are the whole screen: the table of every line was ruled out on
+     2026-11-26.
+
+   Text sizes are the role tokens of `style.css`. The few sizes the mock-up
+   sets between two roles are defined here from a role token and the scale's
+   ratio, so they move with the tokens. */
+
+#victory-overlay {
+  place-items: stretch;
+  padding: 0;
+  background: var(--lampblack);
+}
 
 #victory-overlay .standings-sheet {
-  width: min(1040px, 100%);
-  padding: 22px 28px 20px;
+  --u: 1px;
+  --st-band-h: calc(112 * var(--u));
+  --st-strip-h: 19px;
+  --st-foot-h: calc(54 * var(--u));
+  --fg: rgba(247, 242, 225, 0.92);
+  --st-paper: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  --st-throw: #0e0c10;
+  --st-edge: #1d1a20;
+
+  /* The sizes between two roles: one step of the scale (1.125) over or under
+     a role token. */
+  --st-size-title: calc(var(--size-title) * 1.125);
+  --st-size-rank: calc(var(--size-title) / 1.125);
+  --st-size-score: calc(var(--size-display) / 1.125);
+  --st-size-row-score: calc(var(--size-heading) * 1.125);
+  --st-size-say: calc(var(--size-name) * 1.125);
+  --st-size-rk-title: calc(var(--size-heading) * 1.125 * 1.125);
+
+  /* The ink of each part of a rod, by the part's key (`LINE_LOOKS`). */
+  --st-ink-towns: var(--deep-lapis);
+  --st-ink-citizens: var(--lapis);
+  --st-ink-techs: #176b66;
+  --st-ink-wonders: #b07f12;
+  --st-ink-people: var(--cinnabar);
+  --st-ink-taken: #9b1b3a;
+  --st-ink-age: #56505a;
+  --st-ink-opus: #8f2a1c;
+  --st-ink-defeats: #5d7566;
+  --st-ink-army: #7a6338;
+  --st-ink-cards: #7b3fa8;
+  --st-ink-other: #56505a;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, var(--lampblack) 55%, #161318);
+  box-shadow: none;
+  color: var(--fg);
+  animation: offer-fade 160ms ease-out both;
 }
 
-/* The fixed head holds the title, the Abacus's door and the ×. The line and the
-   two doors under it are drawn into the body, and the rule runs under them. */
+@media (min-width: 1600px) {
+  #victory-overlay .standings-sheet {
+    --u: 1.25px;
+  }
+}
+
+/* The thin gilt line inside the window's edge, over everything. */
+#victory-overlay .standings-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: 40;
+  border: 1px solid rgba(200, 144, 31, 0.55);
+  pointer-events: none;
+}
+
+#victory-overlay .standings-sheet :focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+/* On paper the ring is ink, so it reads. */
+#victory-overlay .is-rods .st-seat :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* --- the band ---------------------------------------------------------------
+   Flat lapis first; the painting fades in once it has loaded. The shade keeps
+   the title and the result line readable on any painting. */
+
+.st-band {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--st-band-h);
+  overflow: hidden;
+  background: var(--deep-lapis);
+}
+
+.st-band-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+}
+
+.st-band.is-painted .st-band-picture {
+  opacity: 1;
+}
+
+.st-band-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(22, 19, 24, 0.8) 0, rgba(22, 19, 24, 0.42) 30%, rgba(22, 19, 24, 0) 52%),
+    linear-gradient(transparent 62%, rgba(22, 19, 24, 0.55));
+}
+
+/* The ribbon's edge (`.plate-ribbon-edge`, plateRibbon.css) as the seam under the band. */
+#victory-overlay .st-strip {
+  --plate-gilt-lit: var(--y-gold-lit);
+  top: var(--st-band-h);
+  z-index: 2;
+  box-shadow:
+    0 2px 0 #0f1a3d,
+    0 3px 0 rgba(200, 144, 31, 0.5);
+}
+
+/* --- the head, over the band -------------------------------------------------- */
+
 #victory-overlay .standings-sheet-head {
-  align-items: center;
-  padding-bottom: 0;
-  border-bottom: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  height: var(--st-band-h);
+  align-items: flex-start;
+  gap: calc(8 * var(--u));
+  padding: calc(16 * var(--u)) calc(24 * var(--u)) 0 calc(30 * var(--u));
+  border: 0;
 }
 
-/* The quiet head's rule (the kit) runs under the line and the doors here, so
-   the head itself draws no hairline. */
 #victory-overlay .standings-sheet-head::after {
   content: none;
 }
 
+#victory-overlay .standings-sheet-head .statecraft-head-titles {
+  min-width: 0;
+}
+
 #victory-overlay .standings-sheet-head .statecraft-title {
-  font-size: var(--size-title);
+  margin: 0;
+  color: var(--parchment);
+  font-size: var(--st-size-title);
+  font-weight: 500;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(10, 10, 30, 0.7);
 }
 
-#victory-overlay .standings-body {
-  gap: 12px;
-  padding-top: 8px;
-}
-
-.standings-head {
-  position: relative;
-  flex: none;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  padding-bottom: 10px;
-  /* The quiet head's ink rule over a gilt hairline (Quiet Table, the kit). */
-  border-bottom: 1px solid var(--ink);
-}
-
-.standings-head::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: -4px;
-  left: 0;
-  border-bottom: 1px solid var(--gilt);
-  pointer-events: none;
+#victory-overlay .standings-sheet-head .statecraft-title::first-letter {
+  color: var(--vermilion-lit);
 }
 
 .standings-line {
-  margin: 0;
-  font-family: var(--face-name);
-  font-variation-settings: 'opsz' 72;
-  font-size: var(--scale-1);
-  line-height: 1.35;
-  color: var(--ink);
+  margin: calc(7 * var(--u)) 0 0;
+  font-family: var(--face-card-text);
+  font-size: var(--size-heading);
+  line-height: 1.1;
+  color: var(--parchment);
+  text-shadow: 0 1px 6px rgba(10, 10, 30, 0.8);
 }
 
-.standings-work {
-  color: var(--rubric);
+.standings-tier {
+  margin: calc(4 * var(--u)) 0 0;
+  font-family: var(--face-num);
+  font-size: var(--size-label);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(247, 242, 225, 0.78);
 }
 
 .standings-doors {
-  flex: none;
   display: flex;
-  gap: 8px;
+  flex: none;
+  gap: calc(8 * var(--u));
 }
 
-.standings-door {
-  height: 36px;
-  padding: 0 14px;
-  background: var(--parchment);
-  border: 1px solid var(--edge);
-  border-radius: var(--paper-radius);
-  box-shadow: var(--paper-shadow);
-  font-family: var(--face-ui);
-  font-size: var(--size-body);
-  font-weight: 500;
-  color: var(--ink);
+/* A gilt door on the dark table (the mock-up's `.door`), in upper and lower
+   case as the approved captures show it. The Abacus's door in the fixed head
+   wears it too; its own rule in style.css is for no other place. */
+#victory-overlay .st-door,
+#victory-overlay .victory-abacus {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.32em 0.8em;
+  border: 1px solid rgba(232, 195, 94, 0.6);
+  border-radius: 4px;
+  background: rgba(22, 19, 24, 0.72);
+  box-shadow: none;
+  color: var(--y-gold-lit);
+  font-family: var(--face-name);
+  font-size: var(--size-name);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 90ms ease-out,
+    background 90ms;
+}
+
+#victory-overlay .st-door:hover,
+#victory-overlay .victory-abacus:hover {
+  background: rgba(232, 195, 94, 0.16);
+  transform: translateY(-1px);
+}
+
+#victory-overlay .st-door:active,
+#victory-overlay .victory-abacus:active {
+  transform: translateY(1px);
+}
+
+/* The key a door answers to. */
+#victory-overlay .victory-abacus kbd,
+.st-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.3em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: 600 var(--size-note) / 1 var(--face-num);
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+/* The ×, as the star chart's on the dark (`.tech-close`). */
+#victory-overlay .standings-sheet-head .statecraft-close {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  margin-left: calc(6 * var(--u));
+  border: var(--border-thin) solid rgba(247, 242, 225, 0.45);
+  background: rgba(22, 19, 24, 0.72);
+  color: var(--parchment);
+  font-size: var(--size-name);
+}
+
+#victory-overlay .standings-sheet-head .statecraft-close:hover {
+  border-color: var(--gilt);
+  color: var(--gilt);
+}
+
+/* --- the body: the field and the foot sit on the sheet ------------------------ */
+
+#victory-overlay .standings-body {
+  position: static;
+  display: block;
+  padding: 0;
+}
+
+.st-field {
+  position: absolute;
+  top: calc(var(--st-band-h) + var(--st-strip-h));
+  right: 0;
+  bottom: var(--st-foot-h);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(14 * var(--u)) calc(30 * var(--u)) calc(6 * var(--u));
+}
+
+/* The row over the rods: the way back, and the legend. */
+.st-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  min-height: calc(30 * var(--u));
+  margin-bottom: calc(8 * var(--u));
+  animation: standings-fade 240ms ease-out;
+}
+
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px calc(5 * var(--u));
+  margin-left: auto;
+}
+
+.st-chip {
+  --c: var(--st-ink-other);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.18em 0.5em 0.18em 0.3em;
+  border: 1px solid rgba(247, 242, 225, 0.22);
+  border-radius: 3px;
+  background: none;
+  color: var(--fg);
+  font-family: var(--face-name);
+  font-size: var(--size-ui);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.standings-door:hover {
-  background: var(--table);
+.st-chip[aria-pressed='true'] {
+  border-color: var(--y-gold-lit);
+  background: rgba(232, 195, 94, 0.16);
 }
 
-/* The table scrolls inside its own frame, so the line, the doors and the ×
-   stay in view at any window height. */
-.standings-table-frame {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
+.st-chip-ink {
+  display: grid;
+  place-items: center;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 2px;
+  background: var(--c);
+  color: #fbf5e3;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
 }
 
-.standings-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--face-ui);
+.st-chip-ink .st-mark {
+  width: 78%;
+  height: 78%;
 }
 
-.standings-caption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-.standings-table thead th {
-  padding-bottom: 8px;
-  white-space: nowrap;
-}
-
-.standings-table thead .standings-row-label,
-.standings-table thead .standings-worth {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
-  font-weight: 500;
-  font-size: var(--size-ui);
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-}
-
-.standings-table thead .standings-row-label {
-  text-align: left;
-  padding: 0 10px 8px 0;
-}
-
-.standings-table thead .standings-worth {
-  text-align: right;
-  padding: 0 14px 8px 0;
-}
-
-.standings-seat {
-  text-align: right;
-  padding: 0 0 8px 18px;
-}
-
-.standings-seat-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--face-name);
-  font-variation-settings: 'opsz' 72;
-  font-weight: 500;
-  font-size: var(--size-body);
-  color: var(--ink);
-}
-
-.standings-swatch {
+/* A drawn mark (`src/art/`), as a mask in the colour of its text. */
+.st-mark {
   display: block;
-  width: 10px;
-  height: 14px;
-  border-radius: 1px;
+  background-color: currentColor;
+  -webkit-mask: var(--st-mark) center / contain no-repeat;
+  mask: var(--st-mark) center / contain no-repeat;
 }
 
-.standings-you {
-  font-weight: 400;
-  color: var(--ink-faint);
+/* The ink of each part, on its piece of a rod and on its chip. */
+#victory-overlay [data-part='towns'] { --c: var(--st-ink-towns); }
+#victory-overlay [data-part='citizens'] { --c: var(--st-ink-citizens); }
+#victory-overlay [data-part='techs'] { --c: var(--st-ink-techs); }
+#victory-overlay [data-part='wonders'] { --c: var(--st-ink-wonders); }
+#victory-overlay [data-part='people'] { --c: var(--st-ink-people); }
+#victory-overlay [data-part='taken'] { --c: var(--st-ink-taken); }
+#victory-overlay [data-part='age'] { --c: var(--st-ink-age); }
+#victory-overlay [data-part='opus'] { --c: var(--st-ink-opus); }
+#victory-overlay [data-part='defeats'] { --c: var(--st-ink-defeats); }
+#victory-overlay [data-part='army'] { --c: var(--st-ink-army); }
+#victory-overlay [data-part='cards'] { --c: var(--st-ink-cards); }
+
+.st-row {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
 }
 
-.standings-row {
-  border-top: 1px solid var(--rule);
-}
+/* --- a seat: a plaque, or a row with a rod; the same parts in both ------------- */
 
-.standings-row .standings-row-label {
+.st-seat {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--st-edge);
+  border-radius: 6px;
+  background: var(--st-paper);
+  box-shadow: 4px 4px 0 var(--st-throw);
+  color: var(--ink);
+  font: inherit;
   text-align: left;
-  padding: 4px 10px 4px 0;
-  font-weight: 400;
-  font-size: var(--size-body);
+  cursor: pointer;
+}
+
+/* The engraved rule inside the frame, as on a card (`.sc-card`). */
+.st-seat::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.st-seat > * {
+  position: relative;
+  min-width: 0;
+}
+
+/* First place wears the gilt frame of a Doctrine. */
+.st-seat.is-first {
+  border-color: var(--gilt);
+}
+
+.st-seat.is-first::before {
+  border-color: var(--gilt);
+  box-shadow:
+    inset 0 0 0 2px #f8f1dc,
+    inset 0 0 0 3.5px var(--gilt);
+  opacity: 0.85;
+}
+
+#victory-overlay .st-seat:focus-visible {
+  outline-offset: 3px;
+}
+
+.st-pen {
+  grid-area: pen;
+  display: block;
+  filter: drop-shadow(2px 2px 0 var(--st-edge));
+}
+
+.st-pen svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.st-rank {
+  grid-area: rank;
+  font-family: var(--face-card-title);
+  line-height: 1;
+  color: var(--ink-soft);
+}
+
+/* The leader screen's portrait frame (`.leader-portrait`, style.css), at the
+   size of its place. `frameFace` sizes and places a painting so the face is
+   in the middle; a seat with no portrait keeps the charge on its ink. */
+#victory-overlay .st-por.leader-portrait {
+  grid-area: por;
+  max-height: none;
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+
+#victory-overlay .st-por.leader-portrait[data-picture='painted'] {
+  display: block;
+  background-position: center 12%;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.st-name {
+  grid-area: name;
+  font-family: var(--face-card-title);
+  line-height: 1.05;
   color: var(--ink);
 }
 
-.standings-row .standings-worth {
-  text-align: right;
-  padding: 4px 14px 4px 0;
+.st-you,
+.st-won {
+  display: inline-block;
+  margin-left: 0.45em;
+  padding: 0 0.4em;
+  border-radius: 2px;
+  background: var(--deep-lapis);
+  color: var(--parchment);
+  font: 600 var(--size-note) / 1.5 var(--face-ui);
+  letter-spacing: 0.02em;
+  vertical-align: 0.2em;
+}
+
+.st-won {
+  background: var(--deep-gilt);
+}
+
+/* Two rules with a gilt star between them (the card corners' star). */
+.st-star {
+  grid-area: star;
+  position: relative;
+  height: 9px;
+  background:
+    linear-gradient(var(--ink-line), var(--ink-line)) left center / calc(50% - 10px) 1px no-repeat,
+    linear-gradient(var(--ink-line), var(--ink-line)) right center / calc(50% - 10px) 1px no-repeat;
+}
+
+.st-star::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  background: var(--deep-gilt);
+  -webkit-mask: var(--st-star-mark) center / contain no-repeat;
+  mask: var(--st-star-mark) center / contain no-repeat;
+}
+
+.st-score {
+  grid-area: score;
+  font-family: var(--face-num);
+  font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums;
-  font-size: var(--size-body);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.st-rod {
+  grid-area: rod;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.st-seg {
+  --c: var(--st-ink-other);
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 5px),
+    linear-gradient(rgba(255, 255, 255, 0.16), transparent 45%, rgba(0, 0, 0, 0.16)),
+    var(--c);
+  box-shadow: inset 0 0 0 1px rgba(14, 12, 16, 0.55);
+  color: #fbf5e3;
+  transition:
+    opacity 200ms ease,
+    transform 90ms ease-out;
+}
+
+.st-seg:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+.st-seg:last-of-type {
+  border-radius: 0 3px 3px 0;
+}
+
+.st-seg:only-of-type {
+  border-radius: 3px;
+}
+
+.st-seg .st-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  margin: calc(-8 * var(--u)) 0 0 calc(-8 * var(--u));
+  opacity: 0.9;
+}
+
+/* The pressed part's figures beside each rod. */
+.st-eq {
+  position: absolute;
+  top: 50%;
+  margin-left: calc(10 * var(--u));
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: rgba(248, 241, 220, 0.86);
+  color: var(--ink);
+  font: 600 var(--size-body) / 1 var(--face-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: standings-fade 200ms ease-out;
+}
+
+.st-eq b {
+  font-size: 1.27em;
+  font-weight: 600;
+}
+
+.st-eq em {
+  margin-left: 0.7em;
+  padding: 1px 6px;
+  border: 1px solid var(--deep-gilt);
+  border-radius: 2px;
+  color: var(--deep-gilt);
+  font: 600 var(--size-note) var(--face-name);
+  font-style: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+.st-labs {
+  grid-area: labs;
+  display: none;
+}
+
+/* --- the plaques --------------------------------------------------------------- */
+
+.is-plaques .st-row {
+  --step: calc(13 * var(--u));
+  align-items: flex-start;
+  gap: calc(17 * var(--u));
+  height: min(100%, calc(520 * var(--u)));
+}
+
+.is-plaques .st-seat {
+  flex: 1 1 0;
+  max-width: calc(260 * var(--u));
+  height: calc(100% - var(--steps, 5) * var(--step));
+  margin-top: calc(var(--i) * var(--step));
+  padding: 0 calc(14 * var(--u)) calc(14 * var(--u));
+  grid-template:
+    'pen . rank' calc(50 * var(--u))
+    'por por por' 1fr
+    'name name name' auto
+    'star star star' auto
+    'score score score' auto
+    'rod rod rod' auto
+    / calc(40 * var(--u)) 1fr auto;
+  justify-items: center;
+  align-items: center;
+  row-gap: calc(7 * var(--u));
+  transition:
+    transform 110ms ease-out,
+    box-shadow 110ms ease-out;
+}
+
+.is-plaques .st-seat:hover {
+  transform: translate(-2px, -4px);
+  box-shadow: 7px 9px 0 var(--st-throw);
+}
+
+.is-plaques .st-seat:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--st-throw);
+}
+
+.is-plaques .st-pen {
+  justify-self: start;
+  align-self: start;
+  width: calc(40 * var(--u));
+  margin-top: -2px;
+}
+
+.is-plaques .st-rank {
+  align-self: center;
+  padding-top: calc(6 * var(--u));
+  font-size: var(--st-size-rank);
+}
+
+/* The arched frame, in the middle of the plaque. */
+#victory-overlay .is-plaques .st-por {
+  justify-self: center;
+  width: 86%;
+  height: 100%;
+  min-height: calc(120 * var(--u));
+  margin-top: calc(2 * var(--u));
+  border-radius: 50% 50% 3px 3px / 36% 36% 3px 3px;
+}
+
+.is-plaques .st-name {
+  margin-top: calc(6 * var(--u));
+  font-size: var(--size-heading);
+  text-align: center;
+}
+
+.is-plaques .st-star {
+  width: 82%;
+}
+
+.is-plaques .st-score {
+  font-size: var(--st-size-score);
+  letter-spacing: -0.02em;
+}
+
+.is-plaques .st-rod {
+  width: 100%;
+  height: calc(9 * var(--u));
+  margin-top: calc(3 * var(--u));
+}
+
+/* --- the rods ------------------------------------------------------------------ */
+
+.is-rods .st-row {
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: calc(7 * var(--u));
+  height: min(100%, calc(640 * var(--u)));
+}
+
+.is-rods .st-seat {
+  flex: 1 1 0;
+  grid-template: 'pen por name rod score' 1fr / calc(26 * var(--u)) calc(64 * var(--u)) calc(150 * var(--u)) 1fr calc(108 * var(--u));
+  align-items: center;
+  column-gap: calc(12 * var(--u));
+  padding: 0 calc(14 * var(--u)) 0 calc(12 * var(--u));
+  background: #e9dfc4;
+  box-shadow: 3px 3px 0 var(--st-throw);
+}
+
+.is-rods .st-seat::before {
+  opacity: 0.2;
+}
+
+.is-rods .st-seat.is-first:not(.is-sel) {
+  border-color: var(--st-edge);
+}
+
+.is-rods .st-seat.is-first:not(.is-sel)::before {
+  border-color: currentColor;
+  box-shadow: none;
+}
+
+/* The pressed empire: larger, on the light paper, in the gilt frame. */
+.is-rods .st-seat.is-sel {
+  z-index: 1;
+  flex: 2.9 1 0;
+  grid-template:
+    'pen por name . score' 1fr
+    'pen por name rod score' auto
+    'pen por name labs score' auto
+    'pen por name . score' 1fr
+    / calc(26 * var(--u)) calc(64 * var(--u)) calc(150 * var(--u)) 1fr calc(108 * var(--u));
+  padding-top: calc(10 * var(--u));
+  padding-bottom: calc(10 * var(--u));
+  border-color: var(--gilt);
+  background: var(--st-paper);
+  box-shadow:
+    0 0 0 3px #1e1b22,
+    0 0 0 4.5px var(--y-gold-lit),
+    0 0 22px 2px rgba(236, 193, 84, 0.3),
+    6px 7px 0 4px var(--st-throw);
+  cursor: default;
+}
+
+.is-rods .st-seat.is-sel::before {
+  border-color: var(--gilt);
+  opacity: 0.7;
+}
+
+.is-rods .st-pen {
+  align-self: start;
+  width: calc(26 * var(--u));
+  margin-top: -2px;
+}
+
+#victory-overlay .is-rods .st-por {
+  justify-self: center;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #f8f1dc,
+    0 0 0 3px var(--gilt);
+}
+
+#victory-overlay .is-rods .is-sel .st-por {
+  align-self: center;
+  width: calc(64 * var(--u));
+  height: calc(84 * var(--u));
+  border-radius: 50% 50% 3px 3px / 38% 38% 3px 3px;
+  box-shadow:
+    0 0 0 3px #f8f1dc,
+    0 0 0 4px var(--gilt);
+}
+
+/* The name is the row's button. */
+.st-pick {
+  justify-self: start;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.is-rods .st-name {
+  font-size: var(--size-name);
+}
+
+.is-rods .is-sel .st-name {
+  font-size: var(--size-heading);
+}
+
+.is-rods .st-name::before {
+  content: attr(data-rank) ' ';
+  font-size: 0.8em;
   color: var(--ink-faint);
+}
+
+.is-rods .st-score {
+  font-size: var(--st-size-row-score);
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.is-rods .is-sel .st-score {
+  font-size: var(--size-title);
+  color: var(--ink);
+}
+
+.is-rods .st-rod {
+  align-self: center;
+  height: calc(18 * var(--u));
+}
+
+.is-rods .is-sel .st-rod {
+  align-self: end;
+  height: calc(46 * var(--u));
+}
+
+.is-rods .st-seg {
+  cursor: pointer;
+}
+
+.is-rods .st-seg:hover {
+  z-index: 1;
+  transform: translateY(-2px);
+}
+
+.is-rods .st-seg:active {
+  transform: translateY(1px);
+}
+
+.is-rods .st-seat:not(.is-sel) .st-seg .st-mark {
+  display: none;
+}
+
+/* The larger rod's parts, named under it. A name that does not fit its part is hidden. */
+.is-rods .is-sel .st-labs {
+  display: flex;
+  height: calc(30 * var(--u));
+  margin-top: calc(5 * var(--u));
+}
+
+.st-labs > span {
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 3px;
+  border-left: 1px solid var(--ink-line);
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-size: var(--size-body);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
   white-space: nowrap;
 }
 
-.standings-count {
-  text-align: right;
-  padding: 4px 0 4px 18px;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: var(--size-body);
-  color: var(--ink-faint);
-}
-
-.standings-value {
-  text-align: right;
-  padding: 4px 0 4px 12px;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: var(--size-body);
-  font-weight: 500;
+.st-labs > span b {
+  display: block;
   color: var(--ink);
-}
-
-/* The double rule above the total: the account page's own sign that what
-   follows is the sum of what is above. */
-.standings-table tfoot tr {
-  border-top: 3px double var(--ink);
-}
-
-.standings-table tfoot .standings-row-label {
-  text-align: left;
-  padding: 7px 10px 0 0;
-  font-family: var(--face-name);
-  font-variation-settings: 'opsz' 72;
-  font-weight: 500;
-  font-size: var(--size-name);
-  color: var(--ink);
-}
-
-.standings-total {
-  text-align: right;
-  padding: 7px 0 0 12px;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: var(--scale-1);
-  font-weight: 700;
-  color: var(--ink);
-}
-
-/* What statecraft paid the reader, voice by voice: the reading under the
-   table, quiet, in the column heads' voice. */
-.standings-deck {
-  flex: none;
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: var(--size-ui);
-  color: var(--ink-faint);
-}
-
-.standings-deck-label {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-}
-
-.standings-deck-figures {
-  font-family: var(--face-ui);
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: var(--size-body);
-  color: var(--ink);
-}
-
-/* The difficulty tier the game was played on: one quiet line under the head,
-   with the label in small caps and the tier in the counted face. */
-.standings-tier {
-  flex: none;
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: var(--size-ui);
-}
-
-.standings-tier-label {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-}
-
-.standings-tier-value {
-  font-family: var(--face-num);
+  font: 600 var(--size-label) / 1.2 var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: var(--size-note);
-  color: var(--ink);
+  letter-spacing: 0;
 }
 
-/* A narrow window: the doors go under the line rather than squeezing it. */
-@media (max-width: 860px) {
-  .standings-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+.st-labs > span.is-thin {
+  visibility: hidden;
+}
+
+/* A pressed part: it goes to the start of every rod, and the rest fade. */
+.has-part .st-seg {
+  opacity: 0.09;
+}
+
+.has-part .st-seg.is-part {
+  order: -1;
+  border-radius: 3px;
+  opacity: 1;
+}
+
+.has-part .st-labs > span {
+  visibility: hidden;
+}
+
+.is-moving .st-seat > * {
+  animation: standings-fade 240ms ease-out;
+}
+
+/* --- the foot ------------------------------------------------------------------ */
+
+.st-foot {
+  position: absolute;
+  right: calc(30 * var(--u));
+  bottom: calc(12 * var(--u));
+  left: calc(30 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  height: calc(38 * var(--u));
+}
+
+.st-say {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: rgba(247, 242, 225, 0.86);
+  font-family: var(--face-card-text);
+  font-size: var(--st-size-say);
+  line-height: 1.15;
+}
+
+.st-say b {
+  color: var(--parchment);
+  font-family: var(--face-card-title);
+  font-weight: 400;
+}
+
+.st-say-gap {
+  color: rgba(247, 242, 225, 0.5);
+}
+
+.st-say .st-n {
+  color: var(--parchment);
+  font-family: var(--face-num);
+  font-size: 0.86em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes standings-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Less motion: the plaques become rods at once, and nothing fades or lifts. */
+@media (prefers-reduced-motion: reduce) {
+  #victory-overlay .standings-sheet *,
+  #victory-overlay .standings-sheet *::before,
+  #victory-overlay .standings-sheet *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

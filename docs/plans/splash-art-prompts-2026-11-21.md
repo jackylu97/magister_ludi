@@ -1635,3 +1635,15 @@ one steady flame in a deep round-topped niche in a cream stone wall, black soot 
 - **Dress of the less recorded people.** Tapputi, Peseshet, Kushim, Piyamaradu, Ilimilku, Lamassī, Widow Qing, Yarhai, Auvaiyar, Amina, Tlacaelel, Anacharsis, Artachaees, Pushyagupta, Zoskales and Anāthapiṇḍika are described from their place and period.
 - **Dates.** They are the usual ones, from memory. Many are approximate.
 - **Names in a prompt.** If Midjourney refuses a name or gives a modern face, delete the name. The rest of the subject part still describes the person.
+
+## 12. The Standings head band (added 2026-11-26, 3:1)
+
+- The Standings screen shows a band across its top, about 11:1, cut from the middle of a 3:1 painting. Until this painting exists, a strip of the win ending stands in.
+- The title and the result line sit on the left sky. The doors sit at the upper right.
+- Save the one you keep as `art-masters/bands/standings.png`. In the game it replaces the stand-in at the asset key `standings` in `src/ui/screenBands.ts`.
+
+#### The terrace of plinths
+
+```text
+a wide stone terrace above a plain, in the middle band and right of centre a row of six plain stone plinths of six different heights, the tallest in the centre with a small gold sphere on it, the others empty, long shadows, no people, the left half of the picture is open plain deep ultramarine sky, clouds only at the far right, the upper right corner plain sky, nothing important in the top third or the bottom third, flat gouache painting on grained paper, simplified hard-edged planes of colour, no outlines, low warm late-afternoon sun from the left, cream and salmon-orange stone, blue-violet shadows, deep ultramarine sky, towering apricot-lit cumulus clouds, dark olive cypress and pines, matte, very little fine detail --ar 3:1 --no text, lettering, writing, border, frame, black bars, letterbox, signature, watermark
+```

@@ -147,7 +147,7 @@ describe('the surfaces that print a game\'s tier', () => {
   it('the ending screen reads the state\'s tier', () => {
     expect(victoryPage(createGame(config(5)).state, 0).tier).toBe('Tier 5');
     expect(victoryPage(createGame(config()).state, 0).tier).toBe('Tier 0 · Normal');
-    expect(uiSource('victoryScreen.ts')).toContain("element('span', 'standings-tier-value', page.tier)");
+    expect(uiSource('victoryScreen.ts')).toContain("element('span', 'standings-tier-value', at.tier)");
   });
 
   it('the game menu reads the state\'s tier and lists its rules', () => {

@@ -42,3 +42,45 @@ const PAINTED = new Set(LEADER_PORTRAITS);
 export function leaderPortraitUrl(id: string): string | null {
   return PAINTED.has(id) ? `${LEADER_PORTRAITS_PATH}${id}.jpg` : null;
 }
+
+/** Where the face is in a portrait, as fractions of its width and height from the top left. */
+export interface PortraitFace {
+  x: number;
+  y: number;
+}
+
+/**
+ * The middle of each leader's face, measured by eye on the 720 by 960 files.
+ *
+ * The faces are not all in the middle of the picture: Mansa Musa's is left of
+ * it and Cleopatra's is right of it. A small or tall frame that crops the
+ * picture uses this point to put the face in the middle of the frame (the
+ * user, 2026-11-26, on the Standings: "make sure each leader portrait is
+ * centered"). A new portrait without a row here gets `PORTRAIT_FACE_FALLBACK`.
+ */
+export const LEADER_PORTRAIT_FACES: Readonly<Record<string, PortraitFace>> = {
+  alexanderTheGreat: { x: 0.47, y: 0.24 },
+  cleopatra: { x: 0.62, y: 0.27 },
+  cyrusTheGreat: { x: 0.5, y: 0.27 },
+  genghisKhan: { x: 0.51, y: 0.22 },
+  harunAlRashid: { x: 0.49, y: 0.36 },
+  ibnBattutaOfTangier: { x: 0.5, y: 0.25 },
+  jayavarmanVII: { x: 0.6, y: 0.34 },
+  joan: { x: 0.55, y: 0.17 },
+  justinian: { x: 0.46, y: 0.25 },
+  lorenzoDeMedici: { x: 0.57, y: 0.23 },
+  mansaMusa: { x: 0.43, y: 0.21 },
+  mehmedTheConqueror: { x: 0.59, y: 0.31 },
+  nezahualcoyotl: { x: 0.55, y: 0.37 },
+  pachacuti: { x: 0.47, y: 0.35 },
+  qinShiHuang: { x: 0.51, y: 0.23 },
+  sejongTheGreat: { x: 0.52, y: 0.33 },
+};
+
+/** The face point for a portrait with no measured row: the middle, a quarter of the way down. */
+export const PORTRAIT_FACE_FALLBACK: PortraitFace = { x: 0.5, y: 0.25 };
+
+/** The middle of a leader's face in their portrait. */
+export function leaderPortraitFace(id: string): PortraitFace {
+  return LEADER_PORTRAIT_FACES[id] ?? PORTRAIT_FACE_FALLBACK;
+}
