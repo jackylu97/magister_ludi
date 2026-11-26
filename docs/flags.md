@@ -4257,3 +4257,9 @@ Page: https://claude.ai/artifact/KcCAaZjgVG9U9YBk2q8hdN (source `~/code/webciv-r
 What stays from the user's first words: every tab is full screen, on the dark ground, with the same tabs in the head; recruiting should feel akin to choosing a rite in theme and interaction, and need not be the same interface.
 
 - The user, 2026-11-26, while the second pass of the Faith sheet tabs was being drawn: "idea: the principal use case for the clergy recruitment is to gain a prophet to create a holy city, and to gain units to spread religion. In theory, that has a lot of overlap with the map of religious pressure. Maybe we can have the clergy recruitment on the same map of religious pressure, have one version where that's visualized. THe other ideas seem interesting, lets keep the deisgner on those." Open: the second pass also shows one version where clergy are recruited on the map of religious pressure, beside the separate Clergy concepts and the other followers concepts.
+
+### Suggestions for what to research and what to build (2026-11-26)
+
+The user, 2026-11-26: "one more thing: i think newer players need guidance on what to build and what to research. We should show suggestions for the next technology to research in the star chart, and suggestions of what next to build in a city, similar to the advisors in civ 5. Maybe we can have different colors highlighting suggestions (get bronzeworking for a better military unit, get plantations because you have olives, etc). Could you do a design pass on this too?"
+
+- Open: a design pass with mock-ups. Suggestions for the next technology on the technology chart and for the next build in a town, each with a short reason in plain words, in the manner of the advisors of Civilization V, perhaps with a colour for each kind of advice. Nothing is built until the user approves.
