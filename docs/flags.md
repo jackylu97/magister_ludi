@@ -3896,3 +3896,10 @@ Mock-ups: https://claude.ai/artifact/4wgFzN8hmuFQUGxhfMqpqc (source `~/code/webc
 - Built by the Claude session after Astra's change that frees commissions from chairs is committed.
 
 - Built 2026-11-25 by the Claude session: the three tabs (Orders, Commissions, Charters) on the Statecraft screen and its whole-hand layer. Open: the hint beside the tabs is cut short at 1280 wide; a charter that opens a unit or a rite shows a thin state.
+
+### In-play screen, and text size on large displays (2026-11-25)
+
+The user, 2026-11-25: "could you take screenshots of the latest changes to the statecraft screen? Also, do comissions and charters appear on the 'in-play' screen? if not, we should have it in there too. One more thing, the text seems to appear too small on my friends 16\" macbook pro. Could we size up the font for screens with that resolution and higher?"
+
+- Ruled: the in-play screen shows the commissions and charters an empire holds. If it does not today, add them.
+- Ruled: text is larger on a display the size of a 16-inch MacBook Pro (1728 by 1117 CSS pixels at its default setting) and on larger ones. Smaller windows keep today's size.
