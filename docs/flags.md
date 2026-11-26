@@ -4130,3 +4130,16 @@ Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2
 | Decision 6, The Navy Royal | "the navy royal: +40% gold across your empire." | Ruled: The Navy Royal (bought only, once per empire, a bead) gives +40% gold in the whole empire, not +1 movement for ships. |
 | Decision 8, how a Tier V Order opens the age | "Yes. Lets tune the exact tier later" | Ruled: a step on the draft ladder deals Tier V Orders, and taking one opens the age. The step's number is tuned later. |
 | Decision 14, before or after the beta | "before." | Ruled: the fifth age ships before the beta. This reverses the beta checklist line of 2026-11-21. |
+
+### In play: the user's comments on the fourth pass (2026-11-26)
+
+Page: https://claude.ai/artifact/VpEuQVuK329rB2fxkJdcNA (source `~/code/webciv-review/inplay-mock/in-play-fourth-pass.html`, sources and captures in `src4/`). The user in chat: "ok commented on the in-play tab, i think it's looking very close". Four threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Foot figure, version (b) Stripes | "yeah i like this one too" | Ruled: one headline figure on the pay plate at the foot, with thin coloured stripes on the foot edge for the other yields. |
+| The names | "good" | Ruled: the groups are named Standing and Passing. |
+| Layout II, the desk | "this one is way cleaner. I wish the passing section were a bit bigger. I think its a bit too thin" | Ruled: layout II. Passing is larger than a thin strip. |
+| The council group | "the council probably doesn't need to be so large, what if we split the left side into 'the council' and 'passing' and hid more of the council? And then have "standing" on the left and "the council and passing" on the right, which makes more sense to my brain." | Ruled: Standing is on the left. The right side holds The council above and Passing below. The council shows fewer cards, with the rest behind "more". |
+
+The earlier rulings on this screen stand (the third pass comments above): the old art frames, like kinds together with a separator and no heading, each sorted in descending order, "more" opening a full screen view with tabs for Beliefs, Legacies, Wonders, Commissions and Charters, a press on a total sorting by that yield, no small text, and a charter showing only what its technology or buildings pay.
