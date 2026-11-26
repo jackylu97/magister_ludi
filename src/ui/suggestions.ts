@@ -49,11 +49,11 @@
 import SUGGESTION_DATA from '../../data/suggestions.json';
 import type { SeatRanking } from '../ai/advisor';
 import { BUILDING_IDS, buildingDef, isWonder, isFortification } from '../sim/buildingData';
-import { openedResource } from '../sim/cities';
+import { openedResource, workRadiusOf } from '../sim/cities';
 import { improvementDef, improvementForResource } from '../sim/improvementData';
 import { buildsImprovements } from '../sim/improvements';
 import { leaderOpensUnit } from '../sim/leaderData';
-import { tileHex, tileIndex, wrappedDistance, type Tile } from '../sim/map';
+import { mapRange, offsetToAxial, tileHex, tileIndex, wrappedDistance, type Tile } from '../sim/map';
 import { type PurchasableItem, explainPurchaseCost, purchaseError } from '../sim/purchase';
 import {
   type CityYieldKey,
@@ -243,6 +243,8 @@ interface LandResource {
   improvement: NonNullable<ReturnType<typeof improvementForResource>>;
   /** The technology the improvement needs, or `null` when it needs none. */
   tech: TechId | null;
+  /** Inside the seat's borders. A hex in reach but not yet owned is `false`. */
+  owned: boolean;
 }
 
 /** What one reading knows about the seat, gathered once. */
@@ -264,25 +266,44 @@ function seatView(state: GameState, seat: number): SeatView | null {
   const cityHexes = new Set(state.cities.map((city) => `${city.col},${city.row}`));
   const land: LandResource[] = [];
   const opened = new Set<ResourceId>();
+  const seen = new Set<number>();
+  const consider = (tile: Tile, city: City, owned: boolean): void => {
+    const index = tileIndex(state.map, tile.col, tile.row);
+    if (seen.has(index)) return;
+    seen.add(index);
+    const resource = tile.resource;
+    if (resource === undefined) return;
+    // The seat's own eyes: explored, and a resource it can name.
+    if (!isExploredBy(state, seat, tile.col, tile.row)) return;
+    if (!resourceIsVisibleTo(resource, player.techsResearched)) return;
+    if (owned && openedResource(state, tile, seat) !== null) {
+      opened.add(resource);
+      return;
+    }
+    if (cityHexes.has(`${tile.col},${tile.row}`)) return;
+    if (tile.improvement !== undefined) return;
+    const improvement = improvementForResource(resource);
+    if (improvement === null) return;
+    land.push({ tile, city, resource, improvement, tech: improvementDef(improvement).requiresTech ?? null, owned });
+  };
+  // The seat's borders first.
   for (const tile of state.map.tiles) {
     const cityId = state.tileOwner[tileIndex(state.map, tile.col, tile.row)];
     if (cityId === null || cityId === undefined) continue;
     const city = cities.get(cityId);
     if (city === undefined || city.ownerId !== seat) continue;
-    const resource = tile.resource;
-    if (resource === undefined) continue;
-    // The seat's own eyes: explored, and a resource it can name.
-    if (!isExploredBy(state, seat, tile.col, tile.row)) continue;
-    if (!resourceIsVisibleTo(resource, player.techsResearched)) continue;
-    if (openedResource(state, tile, seat) !== null) {
-      opened.add(resource);
-      continue;
+    consider(tile, city, true);
+  }
+  // Then the hexes each town can come to work, which nobody owns yet. A young
+  // capital owns one ring, and the resources a player plans around lie in the
+  // two rings beyond it (the user, 2026-11-26: "The early game should probably
+  // look at hexes in the three hex ring around my capital").
+  for (const city of citiesOf(state, seat)) {
+    for (const tile of mapRange(state.map, offsetToAxial(city.col, city.row), workRadiusOf(state, city))) {
+      const cityId = state.tileOwner[tileIndex(state.map, tile.col, tile.row)];
+      if (cityId !== null && cityId !== undefined) continue;
+      consider(tile, city, false);
     }
-    if (cityHexes.has(`${tile.col},${tile.row}`)) continue;
-    if (tile.improvement !== undefined) continue;
-    const improvement = improvementForResource(resource);
-    if (improvement === null) continue;
-    land.push({ tile, city, resource, improvement, tech: improvementDef(improvement).requiresTech ?? null });
   }
   const view: SeatView = { state, seat, player, land, opened, best: null };
   for (const id of UNIT_TYPE_IDS) {
@@ -412,8 +433,12 @@ function landWords(entries: readonly LandResource[]): string {
   const named = names.slice(0, 2).map(resourceName);
   const more = names.length > 2 ? ' and other resources' : '';
   const towns = new Set(entries.map((entry) => entry.city.id));
-  const whose = towns.size === 1 ? `${entries[0]!.city.name}'s land` : 'Your land';
-  return `${whose} holds ${named.join(' and ')}${more}.`;
+  const town = towns.size === 1 ? entries[0]!.city.name : null;
+  // Words for land the town owns, and other words for a hex it has yet to claim.
+  if (entries.every((entry) => entry.owned)) {
+    return `${town === null ? 'Your land' : `${town}'s land`} holds ${named.join(' and ')}${more}.`;
+  }
+  return `${town === null ? 'Your towns have' : `${town} has`} ${named.join(' and ')}${more} within reach.`;
 }
 
 // --- the technologies ------------------------------------------------------------
@@ -613,7 +638,15 @@ export function techSuggestions(state: GameState, seat: number, ranking: SeatRan
     return choose(candidates.filter((candidate) => candidate.steps <= rule.stepLimit), rule.chartLimit, null, (value) => value.tech);
   }
   const place = new Map(ranked.techs.map((row, index) => [row.tech, { index, score: row.score }]));
-  const shown = candidates.filter((candidate) => (place.get(candidate.value.tech)?.index ?? Infinity) < rule.showRule.techTop);
+  // A resource beside the seat's towns, with its technology open to research
+  // now, shows whatever the bots rank: the fact is the player's own land, and
+  // a new player plans around it (the user, 2026-11-26). Every other fact
+  // must be near the top of the bots' table.
+  const shown = candidates.filter(
+    (candidate) =>
+      (place.get(candidate.value.tech)?.index ?? Infinity) < rule.showRule.techTop ||
+      (candidate.value.fact === 'resourceTech' && candidate.steps <= 1),
+  );
   const first = ranked.techs[0]?.tech;
   if (first !== undefined && !candidates.some((candidate) => candidate.value.tech === first)) {
     const road = roads.find((entry) => entry.tech === first);
@@ -755,7 +788,8 @@ function townCandidates(
 
   // A resource in this town's land that a Worker could improve now, and no Worker.
   const ready = view.land.filter(
-    (entry) => entry.city.id === city.id && (entry.tech === null || view.player.techsResearched.includes(entry.tech)),
+    // A Worker can only improve a hex inside the borders.
+    (entry) => entry.owned && entry.city.id === city.id && (entry.tech === null || view.player.techsResearched.includes(entry.tech)),
   );
   if (ready.length > 0 && builderCount(state, seat) === 0) {
     const worker = UNIT_TYPE_IDS.find((id) => buildsWorks(id) && queueable(state, seat, city, { kind: 'unit', id }));

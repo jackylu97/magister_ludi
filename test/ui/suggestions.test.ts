@@ -1,3 +1,4 @@
+import { mapRange, offsetToAxial } from '../../src/sim/map';
 import { buildingDef } from '../../src/sim/buildingData';
 import { cityScopeAdmits } from '../../src/sim/statecraft';
 /**
@@ -61,6 +62,8 @@ function town(): { state: GameState; city: City } {
   const city = foundCityAt(state, 0, getTileAt(state.map, settler.col, settler.row)!);
   state.units = state.units.filter((u) => u.ownerId !== 0);
   for (const tile of land(state, city)) delete tile.resource;
+  // The hexes in the town's reach that it does not own yet count too.
+  for (const tile of mapRange(state.map, offsetToAxial(city.col, city.row), 3)) delete tile.resource;
   bumpRevision(state);
   return { state, city };
 }
@@ -283,13 +286,18 @@ describe('the order, and the bots’ ranking', () => {
     expect(list.map((entry) => entry.tech)).toEqual(['calendar', arms]);
   });
 
-  it('drops a fact whose target ranks below the show rule', () => {
+  it('drops a fact whose target ranks below the show rule, but keeps a resource the seat can open now', () => {
     const { state, city } = town();
     plant(state, city, 'olives');
-    const filler = (['mining', 'sailing', 'husbandry', 'earthenware', 'stonecraft', 'theWheel', 'fletching', 'divination'] as TechId[])
+    const arms = techSuggestions(state, 0).find((entry) => entry.kind === 'arms')!.tech;
+    const filler = (['mining', 'sailing', 'husbandry', 'earthenware', 'stonecraft', 'theWheel', 'fletching', 'divination', 'bronzeworking'] as TechId[])
+      .filter((tech) => tech !== arms && tech !== 'calendar')
       .slice(0, SUGGESTION_RULES.showRule.techTop);
-    const list = techSuggestions(state, 0, ranking(state, [...filler, 'calendar']));
-    expect(list.some((entry) => entry.tech === 'calendar')).toBe(false);
+    const list = techSuggestions(state, 0, ranking(state, [...filler, arms, 'calendar']));
+    // The soldier's technology ranks too low and is dropped.
+    expect(list.some((entry) => entry.tech === arms)).toBe(false);
+    // The resource in the town's own land shows whatever the bots rank.
+    expect(list.some((entry) => entry.tech === 'calendar')).toBe(true);
   });
 
   it('finds a general fact for the bots’ first choice when no hand-written one covers it', () => {
@@ -299,6 +307,31 @@ describe('the order, and the bots’ ranking', () => {
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ tech: 'earthenware', fact: 'newBuilding', kind: 'learning' });
     expect(reasonText(list[0]!.reason)).toBe('Pottery lets your towns build a Monument. None of them has one yet.');
+  });
+
+  it('reads a resource in the town\'s reach that it does not own yet', () => {
+    // The user's game, 2026-11-26: plantations and a mine near the capital,
+    // outside its first ring of borders, drew no suggestion.
+    const { state, city } = town();
+    const tile = mapRange(state.map, offsetToAxial(city.col, city.row), 3).find(
+      (each) =>
+        state.tileOwner[tileIndex(state.map, each.col, each.row)] === null &&
+        !['ocean', 'coast', 'lake', 'mountain'].includes(each.terrain),
+    )!;
+    tile.resource = 'olives' as Tile['resource'];
+    delete tile.improvement;
+    state.visibility[0]![tileIndex(state.map, tile.col, tile.row)] = VISIBLE;
+    bumpRevision(state);
+    const plain = techSuggestions(state, 0);
+    expect(plain.map((entry) => entry.tech)).toContain('calendar');
+    expect(reasonText(plain.find((entry) => entry.tech === 'calendar')!.reason)).toBe(
+      `${city.name} has Olives within reach. Calendar lets a Worker build a Plantation there.`,
+    );
+    // It shows even when the bots rank Calendar below the show rule.
+    const filler = (['mining', 'sailing', 'husbandry', 'earthenware', 'stonecraft', 'theWheel', 'fletching', 'divination'] as TechId[])
+      .slice(0, SUGGESTION_RULES.showRule.techTop);
+    const ranked = techSuggestions(state, 0, ranking(state, [...filler, 'calendar']));
+    expect(ranked.some((entry) => entry.tech === 'calendar')).toBe(true);
   });
 
   it('does not give a building as a reason when no town could stand it', () => {
