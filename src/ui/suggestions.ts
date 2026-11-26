@@ -377,7 +377,6 @@ function mainYield(yields: Partial<Record<CityYieldKey, number>>): CityYieldKey 
  */
 function kindOfResource(resource: ResourceId, improvement: LandResource['improvement']): SuggestionKind {
   const def = resourceDef(resource);
-  if (def.kind === 'luxury') return 'growth';
   if (def.kind === 'strategic') return 'arms';
   const own = resourceYield(resource);
   const added = improvementDef(improvement).yields as Partial<Record<CityYieldKey, number>>;
@@ -625,7 +624,7 @@ function generalTechCandidate(view: SeatView, tech: TechId, steps: number): Cand
  * fixed order of kinds. With a ranking: the facts whose technology is in the
  * first `techTop` rows of the bots' table, plus the bots' first choice if a
  * general fact covers it, ordered by the bots' score. Either way at most one
- * of each kind, and nothing when nothing passes.
+ * of each technology, and nothing when nothing passes.
  */
 export function techSuggestions(state: GameState, seat: number, ranking: SeatRanking | null = null): TechSuggestion[] {
   const view = seatView(state, seat);
@@ -657,7 +656,7 @@ export function techSuggestions(state: GameState, seat: number, ranking: SeatRan
 }
 
 /**
- * Picks at most `limit`, one of each kind and one of each target.
+ * Picks at most `limit`, one of each target.
  *
  * With `score`, best score first, ties by the fixed order. Without, the fixed
  * order: the kinds in `SUGGESTION_KINDS` order, then each fact's own order.
@@ -684,13 +683,16 @@ function choose<T>(
     }
     return fixed(a, b);
   });
+  // The strongest first, whatever their kinds: two luxuries beside a capital
+  // are two Economy suggestions, and both are worth showing. The kind is a
+  // label on a suggestion, not a place it competes for (the user, 2026-11-26:
+  // "give the strongest suggestions, and then label the suggestion with it's
+  // highest value yield").
   const chosen: T[] = [];
-  const kinds = new Set<SuggestionKind>();
   const targets = new Set<string>();
   for (const candidate of sorted) {
     if (chosen.length >= limit) break;
-    if (kinds.has(candidate.kind) || targets.has(target(candidate.value))) continue;
-    kinds.add(candidate.kind);
+    if (targets.has(target(candidate.value))) continue;
     targets.add(target(candidate.value));
     chosen.push(candidate.value);
   }
