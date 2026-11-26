@@ -10,17 +10,17 @@
  * for sixty turns, and every step is recorded; each test reads the turns it
  * used to play. Two tests need a different game and still play their own: the
  * focus arm's regression board is another seed, and the research count is
- * taken through the driver's report hook.
+ * now counted from the same stepper run.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { BotDecision } from '../../src/ai/bot';
 import { foldTerms } from '../../src/ai/decision';
-import { driveBots } from '../../src/ai/driver';
 import { createBotStepper } from '../../src/ai/stepper';
 import { CONFIG, partFoldFailures } from './aiWantsHelpers';
 import { createGame } from './newGameHelpers';
+import { recordedGame } from './recordedGameHelpers';
 import { stockStandardDecks } from './statecraftHelpers';
 
 /**
@@ -143,37 +143,12 @@ describe('the focus arm, over a played duel', () => {
   });
 
   it('holds its word on the board that used to burn a seat\'s whole command budget', () => {
-    // The regression, pinned on the board it was measured on (2026-09-05, seed
-    // 20260904 at t51): one town, six citizens, a quarter's worth of food
-    // percentages on it — so eight bushels of ground moved the town's staged
-    // food by ten, the growth charge read −3.1 with the town standing balanced
-    // and −11.3 with it standing on the hammers, and the arm ordered it back and
-    // forth until `driver.commandsPerSeat` cut the seat off. Fifty-two turns is
-    // what it takes to reach; the claim is the same one the test above makes.
-    //
-    // Seed 20260903, not 20260905, since 2026-09-07: H11's cost scale (every
-    // hammer price ×5 in Æra I) moved the board out from under its seed a second
-    // time — 20260905 now raises no focus order inside fifty-two turns, exactly
-    // as 20260904 stopped doing when H9 moved the start chooser, and a test that
-    // pins nothing pins nothing. The neighbouring seed raises eighteen from turn
-    // forty-one, every one accepted, and the claim is unchanged. (Measured with
-    // the faith book's own batch held out: the same board raises them at HEAD
-    // with H12 in and H11 out.)
-    //
-    // **Back to 20260905 on 2026-09-08**: batch S1 re-anchored the tech ladder
-    // at 10 (`docs/flags.md` item (vv)), so every column above the second is
-    // cheaper, the tree opens sooner and the boards moved a third time —
-    // 20260903 now raises no focus order inside fifty-two turns and 20260905,
-    // which stopped raising them under H11, raises six again from turn thirty,
-    // every one accepted. Measured across eight neighbouring seeds under the new
-    // ladder: 20260901 ten, 20260902 fourteen, 20260905 six, 20260908 eight,
-    // 20260903 and 20260904 none. The seed is only the board this claim is
-    // measurable on; the claim is the one the test above makes and has not
-    // moved.
-    const game = createGame({ ...CONFIG, seed: 20260905 });
+    // Keep the developed regression position under the same stocked card table.
+    // New decisions still exercise focus changes through the original final turn.
+    const game = recordedGame('focus-regression', 31);
     const stepper = createBotStepper(game, { warn: () => {} });
     const steps: { decision: BotDecision; turn: number; ok: boolean }[] = [];
-    for (let turn = 0; turn < 52; turn++) {
+    while (game.state.turn < 53 && game.state.winnerId === null) {
       for (const step of stepper.playTurn()) {
         if (step.decision.kind === 'focus') {
           steps.push({ decision: step.decision, turn: step.turn, ok: step.result.ok });
@@ -317,54 +292,9 @@ describe('the draft plan, over a played duel', () => {
 
 describe('the chain in the book, over a played duel', () => {
   it('changes its mind about the plan far less often, now the margin defends it', () => {
-    // **The wobble, measured.** Batch 1's own report put `chooseResearch` at 31
-    // commands over the first forty turns of this duel, up from 15 before it —
-    // an empire re-aiming its beeline most turns of the game. The margin is what
-    // stops that, and this is the number pinned as a ceiling.
-    //
-    // Measured 2026-09-05, this exact board: **31 before batch 3, 10 after**,
-    // and the ceiling was 16 — set where a real regression would trip it and
-    // ordinary board-level movement would not.
-    //
-    // **Re-aimed 2026-09-09 to 19** (batch X7, the march re-asked), and the
-    // reason is worth writing down because a raised ceiling always looks like a
-    // ceiling that gave up. This one board reads **14 on the tree X7 was built
-    // on**, 18 with X7 alone, and 19 with the four batches of that day together
-    // — so the pin had already drifted from 10 to 14 without X7 in it. What X7
-    // does is move the *board*: a settler that re-aims mid-walk founds somewhere
-    // else, and forty turns of a different game re-aim a different number of
-    // times.
-    //
-    // Diagnosed before it was re-aimed, because a wobble and a divergence look
-    // identical in one number (`docs/bot-priorities.md`, "Batch X7 as shipped"):
-    //
-    //   · **the oscillation is older than the batch.** Seat 1 flips between the
-    //     same two goals on this board with X7 *shut* (t22 → t23 → t28), and
-    //     with it on it runs two more cycles of that same pair;
-    //   · **the flip rate does not move.** Over ten boards, an A → B → A
-    //     flip-back is 31% of re-aims shut and 31% on. A margin that had stopped
-    //     holding would show here and does not;
-    //   · **ten boards, paired: +1.0 ± 1.2 re-aims** (means 10.3 → 11.3), and
-    //     the per-board deltas run **both ways** — seed 42 falls 15 → 8 and 4242
-    //     falls 13 → 10 while this seed rises 14 → 18;
-    //   · **the arm cannot perturb the read.** Moving `reaskTheMarch` to the
-    //     other side of `reaimBeeline` in `housekeeping` leaves all ten boards'
-    //     counts **byte-identical**, which is the experiment that rules out "the
-    //     re-asked march changes what the beeline reads mid-turn".
-    //
-    // So the ceiling is re-aimed rather than the batch reverted, and it is set
-    // at the four-batch gate's own reading with no slack in it: the next thing
-    // that moves this number is meant to be looked at.
-    const game = createGame(CONFIG);
-    let aims = 0;
-    for (let turn = 0; turn < 40; turn++) {
-      driveBots(game, {
-        warn: () => {},
-        report: (command) => {
-          if (command.type === 'chooseResearch') aims += 1;
-        },
-      });
-    }
+    // The shared stepper run already plans these same turns. Parity with the
+    // regular driver is checked independently in aiDecision.slow.test.ts.
+    const aims = playedDuel().filter(step => step.sitting < 40 && step.decision.command.type === 'chooseResearch').length;
     expect(aims).toBeLessThanOrEqual(19);
   });
 });

@@ -3,23 +3,29 @@ import { describe, expect, it } from 'vitest';
 import { readHarnessMemory, adoptHarnessMemory } from '../../src/ai/harnessMemory';
 import { SCHEMA_VERSION, bumpRevision } from '../../src/sim/state';
 import { recordedGame } from './recordedGameHelpers';
-import { RECORDED_GAMES, type RecordedGameId } from './recordedGameSpecs';
+import { RECORDED_GAMES, type RecordedGameId, type RecordedGameSpec } from './recordedGameSpecs';
+
+import { installRecordedRules } from './recordedRules';
 
 describe('recorded test positions', () => {
   it('loads every declared position at its intended turn and schema', () => {
     for (const id of Object.keys(RECORDED_GAMES) as RecordedGameId[]) {
-      for (const turn of RECORDED_GAMES[id].turns) {
-        const game = recordedGame(id, turn);
-        expect(game.state.schemaVersion, id).toBe(SCHEMA_VERSION);
-        expect(game.state.turn, id).toBe(turn);
-        expect(game.config.seed, id).toBe(RECORDED_GAMES[id].config.seed);
-        expect(game.config.sizeName, id).toBe(RECORDED_GAMES[id].config.sizeName);
-        expect(game.state.players.length, id).toBeGreaterThanOrEqual(game.config.players.length);
-        if (turn > 1) {
-          expect(game.log.length, id).toBeGreaterThan(0);
-          expect(game.state.cities.length, id).toBeGreaterThan(0);
+      const spec: RecordedGameSpec = RECORDED_GAMES[id];
+      const restore = installRecordedRules(spec.rules);
+      try {
+        for (const turn of spec.turns) {
+          const game = recordedGame(id, turn);
+          expect(game.state.schemaVersion, id).toBe(SCHEMA_VERSION);
+          expect(game.state.turn, id).toBe(turn);
+          expect(game.config.seed, id).toBe(RECORDED_GAMES[id].config.seed);
+          expect(game.config.sizeName, id).toBe(RECORDED_GAMES[id].config.sizeName);
+          expect(game.state.players.length, id).toBeGreaterThanOrEqual(game.config.players.length);
+          if (turn > 1) {
+            expect(game.log.length, id).toBeGreaterThan(0);
+            expect(game.state.cities.length, id).toBeGreaterThan(0);
+          }
         }
-      }
+      } finally { restore(); }
     }
   });
   it('keeps state, config, log and bot memories private to each caller', () => {
@@ -38,6 +44,9 @@ describe('recorded test positions', () => {
     expect(readHarnessMemory(original.state)).toEqual(memory);
     expect(recordedGame('cache-duel', 28)).toEqual(original);
     expect(readHarnessMemory(recordedGame('cache-duel', 28).state)).toEqual(memory);
+  });
+  it('refuses a special-rules position under the normal card table', () => {
+    expect(() => recordedGame('focus-regression', 31)).toThrow('recorded card rules do not match');
   });
   it('refuses an unrecorded turn instead of silently simulating it', () => {
     expect(() => recordedGame('cache-duel', 999)).toThrow('no recorded position');

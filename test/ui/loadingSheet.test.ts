@@ -16,9 +16,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { driveBots } from '../../src/ai/driver';
 import { snapshotState, tryReplay } from '../../src/sim/game';
-import { type GameConfig, normalizeConfig } from '../../src/sim/state';
+import { normalizeConfig } from '../../src/sim/state';
 import {
   REFUSAL_WAY_OUT,
   loadingFace,
@@ -31,17 +30,7 @@ import {
 } from '../../src/ui/loadingSheet';
 import { loadSave, makeSavePayload } from '../../src/ui/saves';
 import { uiSource } from './sourceHelpers';
-import { createGame } from '../sim/newGameHelpers';
-
-const CONFIG: GameConfig = {
-  seed: 20260914,
-  sizeName: 'duel',
-  players: [
-    { name: 'Crimson', color: '#d4502e' },
-    { name: 'Teal', color: '#1f8a85' },
-  ],
-  barbarians: true,
-};
+import { recordedGame } from '../sim/recordedGameHelpers';
 
 describe('the stages a journey walks', () => {
   it('names four for a save and the last two for a new world', () => {
@@ -121,13 +110,12 @@ describe('a save the rules will not replay', () => {
   it('prints the gate’s own sentence, never a second opinion about it', () => {
     // The whole journey, end to end: a good log with one command the reducer
     // will not accept wedged into it, through `saves.ts`'s gate, onto the paper.
-    const game = createGame(CONFIG);
-    for (let turn = 0; turn < 6; turn++) driveBots(game, { warn: () => undefined });
+    const game = recordedGame('loader-standard', 7);
     const payload = JSON.parse(
       JSON.stringify(makeSavePayload(game, 'Pinned', 1_757_000_000_000)),
     ) as { log: unknown[] };
     const at = Math.floor(payload.log.length / 2);
-    payload.log.splice(at, 0, { type: 'moveUnit', playerId: 0, unitId: 9_999, col: 0, row: 0 });
+    payload.log.splice(at, 0, { type: 'moveUnit', playerId: 0, unitId: 9_999, target: { col: 0, row: 0 } });
 
     const result = loadSave(JSON.stringify(payload));
     if (result.ok) throw new Error('expected the gate to refuse the log');
@@ -169,16 +157,8 @@ describe('a save the rules will not replay', () => {
 
 describe('the replay reports once per turn, not once per command', () => {
   it('sends about as many reports as the log has turns', () => {
-    // Forty-odd turns rather than the hundred-and-twenty of the measured save:
-    // the claim is a *ratio* — a report a turn against several commands a turn
-    // — and it bites at the first turn a bot does more than end one. A
-    // hundred-and-twenty-turn bot game is a slow-tier workload by kind
-    // (CLAUDE.md), and this pin is a core one.
-    const game = createGame(CONFIG);
-    for (let turn = 0; turn < 45; turn++) {
-      driveBots(game, { warn: () => undefined });
-      if (game.state.winnerId !== null) break;
-    }
+    // The log exercises replay progress; current bot planning is unrelated setup.
+    const game = recordedGame('loader-standard', 9);
     const reached = game.state.turn;
     const commands = game.log.length;
 
@@ -197,8 +177,7 @@ describe('the replay reports once per turn, not once per command', () => {
   });
 
   it('changes nothing about the state it is watching', () => {
-    const game = createGame(CONFIG);
-    for (let turn = 0; turn < 8; turn++) driveBots(game, { warn: () => undefined });
+    const game = recordedGame('loader-standard', 9);
     const config = normalizeConfig(game.config);
     const quiet = tryReplay(config, game.log);
     const watched = tryReplay(config, game.log, () => undefined);

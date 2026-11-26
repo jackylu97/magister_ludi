@@ -3,6 +3,10 @@ import type { GameConfig } from '../../src/sim/state';
 import { rosterFor } from '../../src/ui/gameSetup';
 import { sixSeatSpec } from './aiDigestHelpers';
 import { CONFIG } from './aiBotHelpers';
+import { CONFIG as WANT_CONFIG } from './aiWantsHelpers';
+import type { RecordedRules } from './recordedRules';
+
+export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?: RecordedRules }
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);
@@ -19,6 +23,7 @@ export const RECORDED_GAMES = {
     { name: 'Ada', color: '#a00' }, { name: 'Bors', color: '#00a' },
     { name: 'Cato', color: '#0a0', persona: 'warmonger' }, { name: 'Dido', color: '#aa0', persona: 'tall' },
   ] }, turns: [20, 24, 28, 32, 36] },
-  'loader-standard': { config: { seed: 777, sizeName: 'standard', players: rosterFor(4).map((seat) => ({ ...seat, isHuman: false })), barbarians: true }, turns: [1, 31, 41] },
-} satisfies Record<string, { config: GameConfig; turns: number[] }>;
+  'focus-regression': { config: { ...WANT_CONFIG, seed: 20260905 }, turns: [1, 31, 41, 53], rules: 'stockedDecks' },
+  'loader-standard': { config: { seed: 777, sizeName: 'standard', players: rosterFor(4).map((seat) => ({ ...seat, isHuman: false })), barbarians: true }, turns: [1, 7, 9, 31, 41] },
+} satisfies Record<string, RecordedGameSpec>;
 export type RecordedGameId = keyof typeof RECORDED_GAMES;

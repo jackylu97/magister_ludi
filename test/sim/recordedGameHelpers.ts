@@ -8,6 +8,7 @@ import { SCHEMA_VERSION } from '../../src/sim/state';
 import type { Command } from '../../src/sim/commands';
 import { adoptHarnessMemory, type HarnessMemory } from '../../src/ai/harnessMemory';
 import type { RecordedGameId } from './recordedGameSpecs';
+import { recordedRulesKey } from './recordedRules';
 
 export interface RecordedPosition {
   turn: number;
@@ -19,6 +20,7 @@ export interface RecordedGame {
   fixtureVersion: 1;
   schemaVersion: number;
   source: string;
+  rulesKey?: string;
   config: Game['config'];
   log: Command[];
   positions: RecordedPosition[];
@@ -34,6 +36,9 @@ function recording(id: RecordedGameId): RecordedGame {
       throw new Error(`${id}: incompatible test fixture; run npm run test:record -- ${id}`);
     }
     stored.set(id, fixture);
+  }
+  if (fixture.rulesKey !== undefined && fixture.rulesKey !== recordedRulesKey()) {
+    throw new Error(`${id}: recorded card rules do not match the active test rules`);
   }
   return fixture;
 }
