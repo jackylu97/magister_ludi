@@ -169,7 +169,7 @@ import {
   type UnitCostLine,
 } from './cities';
 import { getTileAt, tileIndex } from './map';
-import type { Cell } from './pathfind';
+import { type Cell, withFieldsHeld } from './pathfind';
 import { connectedCities } from './roads';
 import { type MeterId, type MeterStanding, explainAuthority, explainHappiness, meterStanding } from './meters';
 import { explainRoutePrice } from './purchase';
@@ -594,8 +594,15 @@ export interface RoutesReading {
  * rule written for a sheet.
  */
 export function readRoutes(state: GameState, playerId: number): RoutesReading {
+  // **Inside `withFieldsHeld`** (the Caravans screen's open time, 2026-11-26).
+  // The reading writes no board, so the two fields of a search are swept once
+  // for the seat rather than once a search, and the leg surveys are kept while
+  // the ground they read stays the same (`routeSurveys.ts`). A command that moves
+  // a piece of this seat's, or sends a caravan, changes nothing a survey reads,
+  // so the next reading asks the gate's other clauses and the pay again and
+  // takes the paths from what was kept.
   return slateMemo(state, 'revision', 'routes', String(playerId), () =>
-    routesReading(state, playerId),
+    withFieldsHeld(() => routesReading(state, playerId)),
   );
 }
 

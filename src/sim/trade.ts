@@ -149,6 +149,7 @@ import { type Tile, getTileAt, tileHex, tileNeighbors, wrappedDistance } from '.
 import {
   type Cell,
   type MoveProfile,
+  type SearchProof,
   findPathToFirst,
   moveProfile,
   pathTurns,
@@ -198,6 +199,10 @@ import {
   routeIsInternational,
 } from './routes';
 import { bumpEconomy } from './slate';
+// The kept leg surveys (the Caravans screen's open time, 2026-11-26). A leaf
+// that imports nothing of trade: the measurement it keeps is handed down as a
+// closure (`routeLegSurvey`).
+import { type LegHoist, type LegSurvey, keptLegSurvey } from './routeSurveys';
 
 export {
   type RouteYieldLine,
@@ -1003,8 +1008,10 @@ export function routeProfile(
   mode: RouteMode,
   from: City,
   to: City,
+  // The piece's own profile, for a caller that built it already on this board
+  // (`measureLeg`). It must be `moveProfile(state, unit)`.
+  base: MoveProfile = moveProfile(state, unit),
 ): MoveProfile {
-  const base = moveProfile(state, unit);
   if (mode === 'land') return { ...base, embarks: false };
   const harbours = new Set<Tile>();
   const start = getTileAt(state.map, from.col, from.row);
@@ -1098,13 +1105,64 @@ export function routeLegPath(
   from: City,
   to: City,
   mode: RouteMode,
+  // The piece's own profile and a proof kept across calls, for `measureLeg`.
+  // Every other caller leaves both out.
+  base: MoveProfile = moveProfile(state, unit),
+  proof?: SearchProof,
 ): Cell[] | null {
-  const profile = routeProfile(state, unit, mode, from, to);
+  const profile = routeProfile(state, unit, mode, from, to, base);
   // `findPathToFirst` rather than `findPath` in a loop, and the answer is the
   // same hex for hex: the six doorsteps share one search's reachability proof,
   // so a partner across water costs one flooded continent instead of six. Its
   // docblock carries the argument.
-  return findPathToFirst(state, unit, routeGoals(state, unit, from, to), profile);
+  return findPathToFirst(state, unit, routeGoals(state, unit, from, to), profile, proof);
+}
+
+/**
+ * **One leg's survey: `routeLegPath`, and the turns of the march along it** on a
+ * full purse, which is the figure the range clause compares.
+ *
+ * The plain measurement, and the only one. `routeLegSurvey` hands it to the kept
+ * surveys (`routeSurveys.ts`), which call it on a miss with what the scope has
+ * built already: the probe's profile for its town, and for a land leg the proof
+ * shared by the land searches from that town. Both are the values this would
+ * build for itself on the same board, so the answer is the same with or without
+ * them.
+ */
+function measureLeg(
+  state: GameState,
+  probe: Unit,
+  from: City,
+  to: City,
+  mode: RouteMode,
+  hoist?: LegHoist,
+): LegSurvey {
+  const base = hoist?.base ?? moveProfile(state, probe);
+  const path = routeLegPath(state, probe, from, to, mode, base, hoist?.proof);
+  if (path === null) return { path: null, turns: null };
+  // A full purse: the range is a fact about the two towns, not about how much
+  // any caravan has left today. See `pathTurns`.
+  const full = fullMovement(probe, state);
+  return { path, turns: pathTurns(state, probe, path, { left: full, refill: full }, base) };
+}
+
+/**
+ * **One leg's path and its turns, as the gate reads them**: `measureLeg`, kept
+ * while nothing the search reads has moved (`keptLegSurvey`, `routeSurveys.ts`).
+ *
+ * Kept only inside a scope that writes no board (`withFieldsHeld`): the route
+ * reading and the bots' decisions. Everywhere else this measures, so the reducer
+ * and the turn's phases never read a kept survey. `probe` is the roster's caravan
+ * in the origin's gates (`caravanProbeFor`). Read the path; never write it.
+ */
+export function routeLegSurvey(
+  state: GameState,
+  probe: Unit,
+  from: City,
+  to: City,
+  mode: RouteMode,
+): LegSurvey {
+  return keptLegSurvey(state, probe, from, to, mode, (hoist) => measureLeg(state, probe, from, to, mode, hoist));
 }
 
 /** What one survey found: the mode a send would run in, and the path it walks. */
@@ -1112,7 +1170,9 @@ interface RouteSurvey {
   /** The mode settled on — the one asked for, or the default's answer. */
   mode: RouteMode;
   /** The path that mode would walk, or `null` when it has none. */
-  path: Cell[] | null;
+  path: readonly Cell[] | null;
+  /** Turns of the march along `path` on a full purse, or `null` where `path` is. */
+  turns: number | null;
 }
 
 /**
@@ -1142,14 +1202,14 @@ function surveyRoute(
   mode?: RouteMode,
 ): RouteSurvey {
   // The centre at home, the doorsteps abroad, in the order `routeGoals` states —
-  // through `routeLegPath`, so the survey, the send and the shuttle all aim at
-  // the same hex.
-  const walk = (which: RouteMode): Cell[] | null => routeLegPath(state, probe, from, to, which);
-  if (mode !== undefined) return { mode, path: walk(mode) };
+  // through `routeLegSurvey`, which is `routeLegPath` and its turns, so the
+  // survey, the send and the shuttle all aim at the same hex.
+  const walk = (which: RouteMode): LegSurvey => routeLegSurvey(state, probe, from, to, which);
+  if (mode !== undefined) return { mode, ...walk(mode) };
   const land = walk('land');
-  if (land !== null) return { mode: 'land', path: land };
+  if (land.path !== null) return { mode: 'land', ...land };
   const sea = walk('sea');
-  return sea === null ? { mode: 'land', path: null } : { mode: 'sea', path: sea };
+  return sea.path === null ? { mode: 'land', path: null, turns: null } : { mode: 'sea', ...sea };
 }
 
 /**
@@ -1218,7 +1278,12 @@ export function explainRouteGates(
   fromCityId: number,
   toCityId: number,
 ): RouteGateLine[] {
-  return ROUTE_MODES.map((mode) => gateRoute(state, playerId, fromCityId, toCityId, mode));
+  // The pair's clauses once, then each mode's survey: the clauses that come
+  // before the survey do not read the mode (`gatePair`).
+  const pair = gatePair(state, playerId, fromCityId, toCityId);
+  return ROUTE_MODES.map((mode) =>
+    typeof pair === 'string' ? refusedBefore(mode, pair) : gateMode(state, playerId, pair, mode),
+  );
 }
 
 /**
@@ -1333,25 +1398,50 @@ function gateRoute(
   toCityId: number,
   mode?: RouteMode,
 ): RouteGateLine {
-  // A refusal taken before any ground was surveyed: the mode is the one asked
-  // about (land where a caller named none, which is `surveyRoute`'s own
-  // default), and there is no march to report because none was measured.
-  const refuse = (sentence: string): RouteGateLine => ({
-    mode: mode ?? 'land',
-    refusal: sentence,
-    path: null,
-    turns: null,
-  });
+  const pair = gatePair(state, playerId, fromCityId, toCityId);
+  return typeof pair === 'string' ? refusedBefore(mode ?? 'land', pair) : gateMode(state, playerId, pair, mode);
+}
 
+/**
+ * A refusal taken before any ground was surveyed: the mode is the one asked
+ * about (land where a caller named none, which is `surveyRoute`'s own default),
+ * and there is no march to report because none was measured.
+ */
+function refusedBefore(mode: RouteMode, sentence: string): RouteGateLine {
+  return { mode, refusal: sentence, path: null, turns: null };
+}
+
+/** A pair that passed clauses 1 to 3, with the probe the survey walks. See `gatePair`. */
+interface GatedPair {
+  from: City;
+  to: City;
+  probe: Unit;
+}
+
+/**
+ * **Clauses 1 to 3 of the gate**: the two towns, the slot, and no route already
+ * running that way. The sentence of the first that refuses, or the pair and its
+ * probe.
+ *
+ * None of these reads the mode, so `explainRouteGates` asks them once for both
+ * modes (the Caravans screen's open time, 2026-11-26). `gateRoute` is this and
+ * `gateMode`, in that order, and that is still the one implementation.
+ */
+function gatePair(
+  state: GameState,
+  playerId: number,
+  fromCityId: number,
+  toCityId: number,
+): GatedPair | string {
   const type = caravanTypeFor(state, playerId);
-  if (!type) return refuse('This world has no caravans');
+  if (!type) return 'This world has no caravans';
 
   const from = cityById(state, fromCityId);
-  if (!from) return refuse(`No city with id ${String(fromCityId)}`);
+  if (!from) return `No city with id ${String(fromCityId)}`;
   const to = cityById(state, toCityId);
-  if (!to) return refuse(`No city with id ${String(toCityId)}`);
-  if (from.ownerId !== playerId) return refuse(`${from.name} belongs to another empire`);
-  if (to.id === from.id) return refuse(`A route joins two different cities`);
+  if (!to) return `No city with id ${String(toCityId)}`;
+  if (from.ownerId !== playerId) return `${from.name} belongs to another empire`;
+  if (to.id === from.id) return `A route joins two different cities`;
   if (to.ownerId !== playerId) {
     // **The foreign half, and it is three questions** (the international ruling of
     // 2026-09-03, `docs/trade.md`). The ban comes first, because it is about this
@@ -1361,21 +1451,19 @@ function gateRoute(
     // them". There is no open-borders clause: a caravan passes freely by the
     // standing war ruling, and the ruling says so out loud.
     const banned = foreignRouteBan(state, playerId);
-    if (banned !== null) return refuse(banned);
+    if (banned !== null) return banned;
     const them = playerById(state, to.ownerId);
     const name = them?.name ?? 'them';
-    if (atWar(state, playerId, to.ownerId)) return refuse(`You are at war with ${name}`);
-    if (!hasMetSeat(state, playerId, to.ownerId)) return refuse(`You have not met ${name}`);
+    if (atWar(state, playerId, to.ownerId)) return `You are at war with ${name}`;
+    if (!hasMetSeat(state, playerId, to.ownerId)) return `You have not met ${name}`;
   }
 
   const held = usedRouteSlots(state, playerId);
   const slots = routeSlots(state, playerId);
   if (held >= slots) {
-    return refuse(
-      slots === 0
-        ? 'You have no trade routes — build a market'
-        : `All ${slots} of your trade routes are running`,
-    );
+    return slots === 0
+      ? 'You have no trade routes — build a market'
+      : `All ${slots} of your trade routes are running`;
   }
 
   for (const other of tradersOf(state, playerId)) {
@@ -1388,21 +1476,31 @@ function gateRoute(
     // stacking the ruling accepts.
     const joins = route.from === from.id && route.to === to.id;
     if (joins && routeIsLive(state, other)) {
-      return refuse(`A caravan already runs from ${from.name} to ${to.name}`);
+      return `A caravan already runs from ${from.name} to ${to.name}`;
     }
   }
 
   const goal = getTileAt(state.map, to.col, to.row);
-  if (!goal) return refuse(`${to.name} is off the map`);
-  if (!getTileAt(state.map, from.col, from.row)) return refuse(`${from.name} is off the map`);
+  if (!goal) return `${to.name} is off the map`;
+  if (!getTileAt(state.map, from.col, from.row)) return `${from.name} is off the map`;
 
-  const probe = caravanProbe(playerId, type, from);
+  return { from, to, probe: caravanProbe(playerId, type, from) };
+}
+
+/** **Clauses 4 and 5 of the gate**, for one mode: the path, and the range. See `gatePair`. */
+function gateMode(
+  state: GameState,
+  playerId: number,
+  pair: GatedPair,
+  mode?: RouteMode,
+): RouteGateLine {
+  const { from, to, probe } = pair;
   // One survey, and the mode it settled on is what the refusal is *about*: a
   // player who asked for the sea is told about the sea, and a caller who named
   // nothing is told about the ground the default actually chose.
   const survey = surveyRoute(state, probe, from, to, mode);
-  const { path } = survey;
-  if (!path) {
+  const { path, turns } = survey;
+  if (!path || turns === null) {
     return {
       mode: survey.mode,
       refusal:
@@ -1415,10 +1513,9 @@ function gateRoute(
   }
 
   const range = routeRange(state, playerId, from, to, survey.mode);
-  // A full purse: the range is a fact about the two towns, not about how much
-  // any caravan has left today. See `pathTurns`.
-  const full = fullMovement(probe, state);
-  const turns = pathTurns(state, probe, path, { left: full, refill: full });
+  // `turns` is the march along `path` on a full purse, measured with the path
+  // (`measureLeg`): the range is a fact about the two towns, not about how much
+  // any caravan has left today.
   // **The waiver, asked only where the distance would refuse** — The Admiralty
   // of Trade. It is the last clause of the gate because it is the narrowest: a
   // pair that is in range anyway never has to ask, and a pair that is not is

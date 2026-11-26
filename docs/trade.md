@@ -230,6 +230,21 @@ nothing new is stored.
   every route is running; every ask after it in the same revision is
   **0.0004ms**. So the ranking, the filters, the tabs and the sort orders the
   mock asks for are free to redraw.
+- **The leg surveys are kept across commands** (`src/sim/routeSurveys.ts`,
+  2026-11-26). Each leg's path and turns are kept while nothing a caravan's
+  search reads has changed, checked hex by hex (`freeStackerGround`,
+  `pathfind.ts`) and against the caravan's profile at its town. The gate's
+  other clauses and the pay are asked again at each revision. Surveys are kept
+  only inside `withFieldsHeld` (the reading and each bot decision); the
+  reducer and the turn's phases always measure, so a replay cannot depend on
+  them. The gate asks its pair clauses once for both modes (`gatePair`), and
+  land searches from one town share a failed search's proof (`SearchProof`).
+  Measured on the late save (58 towns, seat 3's fifteen, Node): a cold reading
+  ~470ms → ~290ms, and a reading after a command that moves only the seat's
+  own pieces, or sends a caravan, ~470ms → ~25ms. Over a turn the ground
+  changes (barbarians and the pieces of a seat at war move, caravans lay road),
+  and the searches that read no changed hex were 2 to 4 per cent of the search
+  work, so the first reading of a turn still runs the searches.
 - **A town the seat has never found is not in the reading** (batch R3): the
   clause is `isExploredBy` on the partner's own **centre hex** — the seat's
   chart, not its sight, so a town seen once and now under fog stays a partner.

@@ -1581,6 +1581,18 @@ export function withFieldsHeld<T>(read: () => T): T {
   }
 }
 
+/**
+ * **The scope that is open now**, as an object that stays the same until the
+ * outermost `withFieldsHeld` closes, or `null` outside one.
+ *
+ * The route surveys (`routeSurveys.ts`) keep a few things for the length of a
+ * scope, as this file keeps the fields. They key them on this object, so what
+ * they keep is dropped with the scope. Read it; never write to it.
+ */
+export function fieldsHeldScope(): object | null {
+  return heldFields;
+}
+
 /** This board's kept fields, or `null` outside the scope. A board that changed starts afresh. */
 function fieldsHeldFor(state: GameState): HeldFields | null {
   if (heldFields === null) return null;
@@ -1863,6 +1875,88 @@ export function inZoneOfControl(state: GameState, unit: Unit): boolean {
   return field.adjacent[tileIndex(state.map, here.col, here.row)] === 1;
 }
 
+// --- what a caravan's search reads of the board -------------------------------
+
+/**
+ * **Everything a search reads of the board for a mover that stacks freely**, against
+ * one seat: one entry for each hex. The route surveys (`routeSurveys.ts`) keep a
+ * caravan's paths while this print stays the same.
+ *
+ * The list comes from reading the search (`searchPath`, `findPathToFirst`,
+ * `pathTurns`) for a mover whose category stacks freely (a caravan), whose profile
+ * has no closed borders and who is not a ship. For each hex the search asks:
+ *
+ *   · the ground's price (`tileMoveCost`): the terrain, the hills and the feature;
+ *   · whether the hex is paved (`pavedForMovement`): a road on it, or a town's centre;
+ *   · who stands in the way (`transitPast`): somebody else's town, and a piece of a
+ *     seat at war with this one. These are three bits of `TransitField.blocked`;
+ *   · the zone of control (`zocBinds`): whether an enemy projects control from it.
+ *
+ * Two things the search reads are left out, because they cannot change the answer
+ * for such a mover:
+ *
+ *   · a piece of a seat at peace (`PEACEFUL_UNIT`), which only `canStopOn` asks
+ *     about, and it excuses a mover that stacks freely;
+ *   · who stands where at all (`TransitField.occupied`, `landingCheck`), which only
+ *     leads to the stacking cap, and a mover that stacks freely always fits.
+ *
+ * The rest of what a search reads is about the mover (its profile, its hex, its
+ * goals), and the caller keys on that itself. The board's size is in the print,
+ * because the neighbours of a hex are a fact about the size.
+ */
+export interface FreeStackerGround {
+  width: number;
+  height: number;
+  /** By tile index: `blocked` bits 1, 2 and 4, then zone of control (8), paved by road (16), a town's centre (32), hills (64). */
+  bits: Uint8Array;
+  /** By tile index. */
+  terrain: readonly TerrainId[];
+  /** By tile index. */
+  feature: readonly Tile['feature'][];
+}
+
+/** The bits of `TransitField.blocked` that can stop a mover that stacks freely. */
+const FREE_STACKER_WALLS = FOREIGN_CITY | HOSTILE_SOLDIER | HOSTILE_CIVILIAN;
+
+/** `FreeStackerGround` for this seat, read now. Uses the kept fields inside `withFieldsHeld`. */
+export function freeStackerGround(state: GameState, ownerId: number): FreeStackerGround {
+  const { map } = state;
+  const count = map.tiles.length;
+  const blocked = transitField(state, ownerId).blocked;
+  const zoc = zocField(state, ownerId);
+  const bits = new Uint8Array(count);
+  const terrain: TerrainId[] = new Array<TerrainId>(count);
+  const feature: Tile['feature'][] = new Array<Tile['feature']>(count);
+  for (let index = 0; index < count; index++) {
+    const tile = map.tiles[index]!;
+    let code = blocked[index]! & FREE_STACKER_WALLS;
+    if (zoc.isSource[index] === 1) code |= 8;
+    if (tile.road !== undefined) code |= 16;
+    if (tile.hills) code |= 64;
+    bits[index] = code;
+    terrain[index] = tile.terrain;
+    feature[index] = tile.feature;
+  }
+  // The centres the way `moveProfile` finds them, so the print and the profile's
+  // `cityTiles` name the same hexes.
+  for (const city of state.cities) {
+    const tile = getTileAt(map, city.col, city.row);
+    if (tile) bits[tileIndex(map, tile.col, tile.row)]! |= 32;
+  }
+  return { width: map.width, height: map.height, bits, terrain, feature };
+}
+
+/** True when two prints are the same, hex for hex. */
+export function sameFreeStackerGround(a: FreeStackerGround, b: FreeStackerGround): boolean {
+  if (a.width !== b.width || a.height !== b.height || a.bits.length !== b.bits.length) return false;
+  for (let index = 0; index < a.bits.length; index++) {
+    if (a.bits[index] !== b.bits[index]) return false;
+    if (a.terrain[index] !== b.terrain[index]) return false;
+    if (a.feature[index] !== b.feature[index]) return false;
+  }
+  return true;
+}
+
 // --- the purse --------------------------------------------------------------
 
 /**
@@ -2012,7 +2106,7 @@ function stepArrival(spent: number, price: StepPrice): number {
  *
  * `purse` defaults to what the unit is actually holding, which is the reading
  * every interface wants ("~N turns from now"). One caller passes a **full** one:
- * a trade route's range (`routeStartable` in `trade.ts`) is a fact about the
+ * a trade route's range (`measureLeg` in `trade.ts`) is a fact about the
  * distance between two cities and must not shorten because the caravan walked
  * into town before it was sent. It is the same arithmetic either way, which is
  * the whole reason the purse is a parameter rather than a second loop.
@@ -2022,9 +2116,12 @@ export function pathTurns(
   unit: Unit,
   path: readonly Cell[],
   purse: MovePurse = movePurse(state, unit),
+  // The unit's own profile, for a caller that has already built it on this
+  // board (the route surveys build one for each origin). It must be
+  // `moveProfile(state, unit)` and nothing narrower.
+  mover: MoveProfile = moveProfile(state, unit),
 ): number {
   const { map } = state;
-  const mover = moveProfile(state, unit);
   const field = zocField(state, unit.ownerId);
   let from = getTileAt(map, unit.col, unit.row);
   let turns = 0;
@@ -2375,7 +2472,7 @@ function searchPath(
  * caller's own order — `findPath` in a loop, minus the searches a failed search
  * has already answered.
  *
- * One caller and one reason (`routeLegPath`, `trade.ts`): a leg abroad ends on
+ * Written for the trade routes (`routeLegPath` and `measureLeg`, `trade.ts`): a leg abroad ends on
  * the partner's *doorstep*, so the goal is a list of six hexes and the survey
  * takes the first that answers. Where the partner is across water, all six fail
  * — and each failure used to flood the whole continent again, six times a pair,
@@ -2398,8 +2495,11 @@ export function findPathToFirst(
   unit: Unit,
   goals: readonly Tile[],
   mover: MoveProfile = moveProfile(state, unit),
+  // **A proof kept across calls** (`SearchProof`). Absent for every caller but
+  // the route surveys, and then the proof lives for this one call.
+  proof?: SearchProof,
 ): Cell[] | null {
-  let exhausted: Uint8Array | null = null;
+  let exhausted: Uint8Array | null = proof?.exhausted ?? null;
   // Swept once for the whole list, on the same argument the proof below rests
   // on: nothing moves between these searches, so what is standing on the board
   // is one fact about all six doorsteps rather than six readings of it.
@@ -2408,9 +2508,38 @@ export function findPathToFirst(
     if (exhausted !== null && exhausted[tileIndex(state.map, goal.col, goal.row)] !== 1) continue;
     const found = searchPath(state, unit, goal, mover, ground);
     if (found.path !== null) return found.path;
-    if (found.exhausted !== null) exhausted = found.exhausted;
+    if (found.exhausted !== null) {
+      exhausted = found.exhausted;
+      if (proof !== undefined) proof.exhausted = exhausted;
+    }
   }
   return null;
+}
+
+/**
+ * **What one failed search proved, kept for the next call** (the route surveys,
+ * `routeSurveys.ts`).
+ *
+ * `findPathToFirst`'s own proof, carried from one call to the next. A failed
+ * search settled every hex its mover can reach from where it stands, so a later
+ * goal outside that set has no route either. The proof holds only while three
+ * things stay the same between the calls, and the caller that keeps one must
+ * make sure they do:
+ *
+ *   · the board, which is not written between the calls;
+ *   · the mover's hex, because the set is what can be reached *from there*;
+ *   · the profile, field for field.
+ *
+ * It also needs a mover that never makes a step that ends the march
+ * (`endsTheMarch`). The landing rule excuses the goal hex, so a goal could be
+ * reached by a landing that a search for another goal refused. A mover that may
+ * not embark never crosses a shore, so it never makes such a step. The only
+ * caller keeps a proof for a caravan's land route, which may not embark
+ * (`routeProfile`, `trade.ts`).
+ */
+export interface SearchProof {
+  /** The settled flags of a failed search, by tile index, or `null` while none has failed. */
+  exhausted: Uint8Array | null;
 }
 
 // --- landings and detours (flags item xxxxxx) ----------------------------------

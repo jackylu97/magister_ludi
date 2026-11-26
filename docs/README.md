@@ -1448,7 +1448,20 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   - no Deals in force door and no route totals in the head (the user's
     rulings on the second pass). `readRoutes` keeps each offered leg's path
     (`RouteReadingRow.legs`); a leg is the hexes walked, the origin's own hex
-    not among them.
+    not among them;
+  - **the leg surveys are kept** (`src/sim/routeSurveys.ts`, 2026-11-26). The
+    reading is still on the revision, but each leg's path and turns are kept
+    while nothing a caravan's search reads has changed: each hex's ground,
+    paving, foreign town, piece of a seat at war and zone of control
+    (`freeStackerGround`, `pathfind.ts`), and the caravan's profile at its
+    town. A command that moves only the seat's own pieces, or sends a caravan,
+    keeps every survey, so the screen re-reads in tens of milliseconds. On a
+    late board the ground changes most turns (barbarians, wars, new road), so
+    the first open of a turn still runs the searches. Surveys are kept only
+    inside `withFieldsHeld` (the reading, and each bot decision); the reducer
+    and the turn's phases always measure. The gate asks its pair clauses once
+    for both modes (`gatePair`), and land searches from one town share a failed
+    search's proof (`SearchProof`).
 - **A luxury's signature is a list** on its row read by ONE evaluator
   (`resourceEffects.ts`). A luxury counts once per kind, not per tile — silver
   and gold break this deliberately in Æra III. Most luxuries have two tiers, the
