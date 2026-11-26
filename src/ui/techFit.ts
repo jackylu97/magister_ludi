@@ -53,6 +53,30 @@ export const PACK_GAP_MAX = 14;
  */
 export const CHART_SCALE_MIN = 0.85;
 
+/**
+ * **The text floor** (ruled 2026-11-25, `docs/flags.md`): no text under the
+ * type scale's smallest step, 11.24 px, at any window size. That step is the
+ * scale's base of 16 px three steps down at the ratio of 1.125
+ * (`style.css`, `--scale-minus-3`). The chart may shrink only as far as keeps
+ * its smallest text at this size or larger (`leastChartScale`).
+ */
+export const TEXT_FLOOR_PX = 16 / 1.125 ** 3;
+
+/**
+ * How far the chart may shrink when its smallest text is `smallest` pixels
+ * before the shrink: no further than keeps that text at the floor, and never
+ * past `CHART_SCALE_MIN`. At 1280 by 720 the chart's smallest text is the
+ * floor itself, so the chart does not shrink at all and scrolls instead. On
+ * a large window the type is one step larger, so the chart may shrink to
+ * about 0.89 before it scrolls.
+ */
+export function leastChartScale(smallest: number): number {
+  // No text to keep (a chart with no words drawn yet): only the usual floor.
+  if (smallest === Infinity) return CHART_SCALE_MIN;
+  if (!(smallest > 0)) return 1;
+  return Math.min(1, Math.max(CHART_SCALE_MIN, TEXT_FLOOR_PX / smallest));
+}
+
 /** How many rounds of barycentre smoothing. Past this nothing visibly moves. */
 const RELAX_ROUNDS = 8;
 
@@ -545,13 +569,15 @@ interface PackedFit {
  *
  * @param available the stage's usable height, in pixels.
  * @param content   the packed chart's own height.
+ * @param least     the least scale: `CHART_SCALE_MIN`, or more when the text
+ *                  floor asks for it (`leastChartScale`).
  */
-export function fitPacked(available: number, content: number): PackedFit {
+export function fitPacked(available: number, content: number, least: number = CHART_SCALE_MIN): PackedFit {
   if (!Number.isFinite(available) || !Number.isFinite(content) || available <= 0 || content <= 0) {
     return { scale: 1, overflow: 0 };
   }
   if (content <= available) return { scale: 1, overflow: 0 };
-  const scale = Math.max(CHART_SCALE_MIN, available / content);
+  const scale = Math.max(Math.max(CHART_SCALE_MIN, Math.min(1, least)), available / content);
   return { scale, overflow: Math.max(0, content * scale - available) };
 }
 

@@ -238,7 +238,9 @@
   border: var(--of-rule) solid var(--of-ink-text);
   background: var(--of-paper);
   font-family: var(--face-card-title);
-  font-size: 1.1em;
+  /* 11.25 px on the 210 px face, which holds the type scale's floor of
+     11.24 px. The board drew it at 11 px. */
+  font-size: 1.125em;
   letter-spacing: 0.14em;
   line-height: 1.4em;
   white-space: nowrap;
@@ -980,7 +982,7 @@
   background: var(--y-gold-lit, #ecc154);
   color: var(--of-ink-text);
   font-family: var(--face-ui, 'Instrument Sans', system-ui, sans-serif);
-  font-size: max(11px, 1.1em);
+  font-size: max(var(--size-floor, 11.24px), 1.1em);
   font-style: normal;
   font-weight: 600;
   line-height: 1.64;
@@ -1017,7 +1019,7 @@
   background: var(--of-ctab-ground);
   color: var(--ink, #1d1a20);
   font-family: var(--face-num, 'IBM Plex Mono', monospace);
-  font-size: 11px;
+  font-size: var(--size-floor, 11.24px);
   font-style: normal;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -1106,7 +1108,7 @@
   top: calc(var(--of-h) * -8);
   height: auto;
   padding: 0 calc(var(--of-h) * 6);
-  font-size: max(11px, calc(var(--of-h) * 11));
+  font-size: max(var(--size-floor, 11.24px), calc(var(--of-h) * 11));
   letter-spacing: 0.06em;
   line-height: max(14px, calc(var(--of-h) * 14));
 }
@@ -1144,7 +1146,7 @@
   margin-top: calc(var(--of-h) * 2);
   padding: 0 calc(var(--of-h) * 4);
   font-family: var(--face-card-title);
-  font-size: max(11px, calc(var(--of-h) * 12.5));
+  font-size: max(var(--size-floor, 11.24px), calc(var(--of-h) * 12.5));
   line-height: 1.1;
   text-wrap: balance;
 }
@@ -1181,7 +1183,7 @@
   margin: calc(var(--of-h) * 6) 0;
   padding: 0;
   overflow: hidden;
-  font-size: max(11px, calc(var(--of-h) * 12));
+  font-size: max(var(--size-floor, 11.24px), calc(var(--of-h) * 12));
   text-overflow: ellipsis;
   text-wrap: nowrap;
   white-space: nowrap;
@@ -1340,6 +1342,135 @@
   font-size: 1.15em;
 }
 
+/* The type in one word: drawn only on the brief card (below). */
+.order-face .of-type {
+  display: none;
+}
+
+/*
+ * **The brief card** (ruled 2026-11-25, the crowded council): the compact
+ * form's width at a height the Council's layout computes from the room
+ * (`--council-card-h`, `councilLayout.ts`, never under `BRIEF_CARD.least`).
+ * It shows the card's type, its name and what it pays now, and no rule text
+ * and no picture. Like the compact forms it keeps the full face's text sizes,
+ * and it lifts to its full face on hover or focus.
+ */
+.order-face[data-compact='brief'] {
+  height: var(--council-card-h, 120px);
+}
+
+.order-face[data-compact='brief'] .of-in {
+  justify-content: safe center;
+  gap: 0.25em;
+  /* Clear of the tier plate, which stands on the card's top edge. */
+  padding: 0.75em 0 0.2em;
+  overflow: hidden;
+}
+
+.order-face[data-compact='brief'] .of-pict,
+.order-face[data-compact='brief'] .of-sub,
+.order-face[data-compact='brief'] .of-orn,
+.order-face[data-compact='brief'] .of-cord {
+  display: none;
+}
+
+.order-face[data-compact='brief'] .of-type {
+  display: block;
+  flex: none;
+  color: var(--of-ink);
+  font-family: var(--face-card-title);
+  font-size: 1.2em;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.order-face[data-compact='brief'] .of-motto {
+  justify-content: center;
+  min-height: 0;
+  margin-top: 0;
+  padding: 0 0.6em;
+}
+
+.order-face[data-compact='brief'] .of-rule {
+  display: none;
+}
+
+.order-face[data-compact='brief'] .of-name {
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+.order-face[data-compact='brief'] .of-pay {
+  column-gap: 0.3em;
+  margin-bottom: 0;
+  padding-top: 0.2em;
+  font-size: 1.6em;
+}
+
+/* A plate of many figures steps down until the card holds it
+   (`fitOrderFace`): 14 px, then 12.5 px. */
+.order-face[data-compact='brief'][data-pay='small'] .of-pay {
+  font-size: 1.4em;
+}
+
+.order-face[data-compact='brief'][data-pay='least'] .of-pay {
+  font-size: 1.25em;
+}
+
+.order-face[data-compact='brief'] .of-colo {
+  margin-bottom: 0;
+}
+
+/* The seal's wax sits at the card's top right, clear of the name. */
+.order-face[data-compact='brief'] .of-wax {
+  left: auto;
+  right: 0.4em;
+  top: 0.4em;
+  width: 2.4em;
+  height: 2.4em;
+  transform: none;
+}
+
+.order-face[data-compact='brief'] .of-wax b {
+  font-size: 1.2em;
+}
+
+/*
+ * **The large card** (a large window, 1600 px wide or more): the full face
+ * drawn at 236 px, so its text is one step of the type scale larger (12.5%),
+ * with a picture as short as the 176 px card's, so fifteen chairs in three
+ * rows still fit a 1728 by 1117 window. 236 by 256, the size
+ * `COUNCIL_FORMS.large` lays out.
+ */
+.order-face[data-large] {
+  --of-width: 236px;
+  --of-cord-y: 6.4em;
+  height: 256px;
+}
+
+.order-face[data-large] .of-pict,
+.order-face[data-large][data-picture] .of-pict {
+  height: 5.6em;
+}
+
+.order-face[data-large][data-picture='short'] .of-pict {
+  height: 4.4em;
+}
+
+.order-face[data-large] .of-device,
+.order-face[data-large][data-picture] .of-device {
+  width: 7em;
+  height: 7em;
+}
+
+.order-face[data-large][data-picture='short'] .of-device {
+  width: 5.8em;
+  height: 5.8em;
+}
+
 /*
  * **The fan** (the board's C6): the full face of a card in the hand, set
  * down at the foot of the screen and cut by the window's edge. The cards
@@ -1404,7 +1535,7 @@
   top: -8px;
   height: 15px;
   padding: 0 7px;
-  font-size: 11px;
+  font-size: var(--size-floor, 11.24px);
   line-height: 14px;
 }
 

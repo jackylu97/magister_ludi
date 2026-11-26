@@ -808,7 +808,8 @@ describe('the stylesheet', () => {
     // Batch SS2c: the pennant is one value, and the card's width, its top
     // part's height and its text edge follow it.
     expect(css).toContain('--empire-banner-w: 56px;');
-    expect(css).toContain('--empire-panel-w: 272px;');
+    // 272 px at the type scale's 16 px base (16 times 17), wider with the type.
+    expect(css).toContain('--empire-panel-w: calc(var(--scale-0) * 17);');
     expect(css).toContain('--empire-top-h: calc(var(--empire-banner-w) * 1.06 + 39px);');
     expect(css).toContain('--empire-panel-h: calc(var(--empire-top-h) + 39px);');
     const corner = rule('.empire-corner');

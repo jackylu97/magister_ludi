@@ -147,7 +147,6 @@ import { chairWord } from './chairs';
 import { dressGovernmentBanner, fitGovernmentBanner, governmentBannerNode } from './governmentBanner';
 import {
   type CouncilLayout,
-  COUNCIL_FORMS,
   COUNCIL_FRAME,
   DOCTRINE_STACK,
   councilLayout,
@@ -221,6 +220,7 @@ import {
   commissionSlip,
   commissionSlipNode,
   createSeenRecord,
+  fitSlips,
   handSplit,
   shelfNode,
   shelfTabOf,
@@ -1216,7 +1216,9 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     const player = playerById(state, seat);
     const positions = deckReadsSlotPosition(sc);
     const fit = stagedFit(state, seat, arrangement);
-    const compact = screenLayout.form === 'full' ? null : screenLayout.form;
+    // The full face and the large card are the face itself; every other form
+    // is a smaller card that lifts its full face on hover or focus.
+    const compact = screenLayout.form === 'full' || screenLayout.form === 'large' ? null : screenLayout.form;
     layout.forEach((type, index) => {
       const filled = arrangement[index] ?? null;
       const malice = player === undefined ? null : maliceAt(player, index);
@@ -1292,8 +1294,11 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
         // land on Confirm ("awaits your seal: on Confirm"), so no tag sits on
         // the chair's label.
         dressOrderFace(face, id, { ...faceState, inControl: true });
-        // The smaller forms: the same emblem with a short picture band.
+        // The smaller forms: the same emblem with a short picture band, or the
+        // brief card's type, name and plate. The large card is the full face
+        // at the next step of the type scale.
         if (compact !== null) face.dataset.compact = compact;
+        if (screenLayout.form === 'large') face.dataset.large = 'true';
         button.append(face);
         button.dataset.preview = 'chair';
         button.dataset.card = id;
@@ -1399,7 +1404,9 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     const label = element('div', 'orders-hand-label');
     label.append(tabsNode(model, 'tab', chooseTab));
     const opens = element('span', 'orders-hand-key');
-    opens.append(keyMark('H'), ` ${ORDERS_WORDS.handOpens}`);
+    // The words after the key give way first on a narrow window, so the hint
+    // has room (`statecraftScreen.css`); a screen reader still reads them.
+    opens.append(keyMark('H'), element('span', 'orders-hand-key-words', ` ${ORDERS_WORDS.handOpens}`));
     label.append(opens);
     if (hintNode !== null) label.append(hintNode);
     band.append(label, tools);
@@ -1508,10 +1515,15 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     return fan;
   }
 
-  /** Sets the fan's cards over its width, once the fan is on the page. */
+  /**
+   * Sets the fan's cards over its width, once the fan is on the page. The
+   * card's width is read from the page, since a large window draws the hand's
+   * cards a step larger (`statecraftScreen.css`).
+   */
   function layFan(fan: HTMLElement): void {
     const buttons = [...fan.querySelectorAll<HTMLElement>('.orders-handcard')];
-    const placement = fanPlacement(buttons.length, fan.clientWidth);
+    const card = buttons[0]?.offsetWidth ?? 0;
+    const placement = fanPlacement(buttons.length, fan.clientWidth, card > 0 ? card : COUNCIL_FRAME.fanCard.width);
     buttons.forEach((button, index) => {
       const at = placement.cards[index]!;
       button.style.left = `${at.left}px`;
@@ -1553,6 +1565,10 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     settling = [];
     const binderGrid = body.querySelector<HTMLElement>('.orders-binder-grid');
     if (binderGrid !== null) binderScroll = binderGrid.scrollTop;
+    // The chairs keep their scroll across a draw, so picking a card up does
+    // not send a scrolled council back to its first row.
+    const chairsBefore = body.querySelector<HTMLElement>('.orders-table');
+    const chairsScroll = chairsBefore?.scrollTop ?? 0;
     const active = document.activeElement;
     const activeKey = active instanceof HTMLElement && body.contains(active) ? (active.dataset.nav ?? null) : null;
     if (focusKey === null) focusKey = activeKey;
@@ -1576,13 +1592,17 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     const size ={ width: sheetNode?.clientWidth ?? window.innerWidth, height: sheetNode?.clientHeight ?? window.innerHeight };
     screenLayout = councilLayout(size, chairs);
     drawnSize = `${window.innerWidth}x${window.innerHeight}`;
-    const form = COUNCIL_FORMS[screenLayout.form];
+    // The card's box is the layout's: the form's own, or the brief card's
+    // height from the room (`CouncilLayout.card`).
+    const form = screenLayout.card;
     sheetNode?.setAttribute('data-chairs', String(chairs));
     sheetNode?.setAttribute('data-form', screenLayout.form);
-    sheetNode?.toggleAttribute('data-cramped', screenLayout.cramped);
+    sheetNode?.toggleAttribute('data-scroll', screenLayout.scroll);
     sheetNode?.style.setProperty('--council-card-w', `${form.width}px`);
     sheetNode?.style.setProperty('--council-card-h', `${form.height}px`);
     sheetNode?.style.setProperty('--council-inset', `${form.inset}px`);
+    // The room the chairs scroll in when even the brief card does not fit.
+    sheetNode?.style.setProperty('--council-chairs-h', `${screenLayout.chairs.height}px`);
     sheetNode?.style.setProperty('--council-cols', String(screenLayout.cols));
     sheetNode?.style.setProperty('--council-gov-w', `${screenLayout.government}px`);
     // The heights are the layout's (the user's comments on stage 3): the hand
@@ -1651,8 +1671,23 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       for (const banner of banners) if (banner.isConnected) fitGovernmentBanner(banner);
       fitDoctrineStack();
     });
+    const table = body.querySelector<HTMLElement>('.orders-table');
+    if (table !== null && screenLayout.scroll) {
+      table.scrollTop = chairsScroll;
+      markChairsScroll(table);
+      table.addEventListener('scroll', () => markChairsScroll(table), { passive: true });
+    }
     const fan = body.querySelector<HTMLElement>('.council-fan-cards');
     if (fan !== null) layFan(fan);
+    // The slips under the band show as many whole lines as the hand's height
+    // holds, now and again once the fonts have loaded.
+    const shelf = body.querySelector<HTMLElement>('.council-foot .council-shelf');
+    if (shelf !== null) {
+      fitSlips(shelf);
+      void document.fonts?.ready.then(() => {
+        if (shelf.isConnected) fitSlips(shelf);
+      });
+    }
     const view = body.querySelector<HTMLElement>('.orders-handview');
     if (view !== null) layHandView(view);
     const grid = body.querySelector<HTMLElement>('.orders-binder-grid');
@@ -1844,6 +1879,58 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     pointer = at;
     if (ghost !== null) placeGhost(ghost, layerHost, at.x, at.y);
     noteOver(chairUnder(at.x, at.y));
+    scrollChairsNearEdge();
+  }
+
+  /**
+   * Says on the chairs' room which way more chairs lie (`data-more`: above,
+   * below, both or none), so the stylesheet fades that edge. The scroll bar
+   * says it too, but a system that hides scroll bars until they are used
+   * would leave the player no sign of the chairs out of view.
+   */
+  function markChairsScroll(table: HTMLElement): void {
+    const above = table.scrollTop > 1;
+    const below = table.scrollTop + table.clientHeight < table.scrollHeight - 1;
+    table.dataset.more = above && below ? 'both' : above ? 'above' : below ? 'below' : 'none';
+  }
+
+  /** How near the top or the foot of a scrolled council a carried card starts to scroll it, in pixels. */
+  const EDGE_SCROLL_ZONE = 48;
+  /** The most the chairs move in one frame of that scroll, in pixels. */
+  const EDGE_SCROLL_STEP = 14;
+  /** The frame of the edge scroll that is waiting, or null. */
+  let edgeScroll: number | null = null;
+
+  /**
+   * **A card carried to the edge of a scrolled council scrolls the chairs**
+   * (ruled 2026-11-25: when the chairs scroll, a chair out of view must still
+   * take a dropped card). Within `EDGE_SCROLL_ZONE` of the room's top or foot,
+   * the chairs move a little each frame, faster the nearer the pointer is to
+   * the edge, until the card leaves the zone, the room can move no further, or
+   * the drag ends. The wheel scrolls the room too, and a card picked up by a
+   * click waits while the player scrolls.
+   */
+  function scrollChairsNearEdge(): void {
+    if (edgeScroll !== null || !screenLayout.scroll) return;
+    const step = (): void => {
+      edgeScroll = null;
+      if (!dragging || pointer === null || !screenLayout.scroll) return;
+      const table = body.querySelector<HTMLElement>('.orders-table');
+      if (table === null) return;
+      const box = table.getBoundingClientRect();
+      if (pointer.x < box.left || pointer.x > box.right) return;
+      const nearTop = box.top + EDGE_SCROLL_ZONE - pointer.y;
+      const nearFoot = pointer.y - (box.bottom - EDGE_SCROLL_ZONE);
+      const depth = nearTop > 0 ? -nearTop : nearFoot > 0 ? nearFoot : 0;
+      if (depth === 0) return;
+      const share = Math.min(1, Math.abs(depth) / EDGE_SCROLL_ZONE);
+      const before = table.scrollTop;
+      table.scrollTop = before + Math.sign(depth) * Math.max(1, Math.round(share * EDGE_SCROLL_STEP));
+      if (table.scrollTop === before) return;
+      noteOver(chairUnder(pointer.x, pointer.y));
+      edgeScroll = requestAnimationFrame(step);
+    };
+    edgeScroll = requestAnimationFrame(step);
   }
 
   function onPressEnd(event: PointerEvent): void {
@@ -2129,6 +2216,8 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
   /** The end of a visit: no layer, no lifted card, nothing following the pointer, no "New" marks left. */
   function endVisit(): void {
     hidePreview();
+    if (edgeScroll !== null) cancelAnimationFrame(edgeScroll);
+    edgeScroll = null;
     ghost?.remove();
     ghost = null;
     layer = null;

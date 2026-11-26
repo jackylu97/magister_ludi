@@ -52,7 +52,7 @@ import {
   registerFaceNode,
   tuckedDoctrineNode,
 } from '../ui/orderFace';
-import { fanPlacement } from '../ui/councilLayout';
+import { BRIEF_CARD, fanPlacement } from '../ui/councilLayout';
 import { block, button, controls, element, markCell, markGrid, slider } from './sheet';
 
 /** A live Order: dealt, and not retired. */
@@ -468,6 +468,28 @@ function drawCouncilForms(into: HTMLElement): void {
   const mid = card(ofType('wildcard'), { where: 'played', plate: pays([{ voice: 'culture', amount: 15 }, { voice: 'authority', amount: 3 }]) });
   mid.dataset.compact = 'mid';
   figure(into, mid, 'the 176 px card, at eleven chairs');
+  // The large card of a large window, and the brief card of a crowded
+  // council at its least height (ruled 2026-11-25).
+  const large = card(ofType('civic', 'uncommon'), {
+    where: 'played',
+    plate: pays([
+      { voice: 'science', amount: 17 },
+      { voice: 'culture', amount: 11 },
+    ]),
+  });
+  large.dataset.large = 'true';
+  figure(into, large, 'the large card, on a window 1600 px wide or more');
+  const brief = card(ofType('economic', 'common'), {
+    where: 'played',
+    plate: pays([
+      { voice: 'food', amount: 25 },
+      { voice: 'production', amount: 33 },
+      { voice: 'gold', amount: 9 },
+    ]),
+  });
+  brief.dataset.compact = 'brief';
+  brief.style.setProperty('--council-card-h', `${BRIEF_CARD.least}px`);
+  figure(into, brief, 'the brief card of a crowded council, at its least height');
 
   // The government with its plate, and three Doctrines tucked under it.
   const column = element('div', 'of-council-gov');

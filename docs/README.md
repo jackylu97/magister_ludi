@@ -2095,6 +2095,40 @@ Eight root pages, all named in `vite.config.ts` inputs:
   row, centred in the room right of the government (`COUNCIL_FRAME.cluster`),
   so the cluster sits right of the page's centre. Both sheets close with the
   star chart's "×" (`.tech-close`).
+- **The crowded council** (ruled 2026-11-25, `docs/flags.md`). `councilLayout`
+  tries the fixed card forms in order: `large` (236 by 256, a window 1600 px
+  wide or more only), `full`, `mid`, `compact`, `narrow`. If none fits, the
+  chairs take the `brief` card: the compact form's 187 px width, the card's
+  type, its name and what it pays now, and no rule text or picture. Its height
+  is computed from the room (`CouncilLayout.card`), at most 180 and at least
+  `BRIEF_CARD.least` (96 px). The hand keeps `fanMax` first and gives up height
+  down to `fanMin` before the brief card goes under its least height. If even
+  then it does not fit, the chairs scroll up and down in the room between the
+  head and the band (`CouncilLayout.scroll`, `data-scroll`): a drawn scroll
+  bar, the chairs reached by Tab and the arrows, the scroll kept across a
+  draw, and a card carried near the room's top or foot scrolls it. The band
+  and the hand stay at the window's foot at every size. A brief or compact
+  card lifts its full face on hover or focus. Fifteen chairs at 1280 by 720
+  take the brief card at 118 px; at 1728 by 1117 the large card.
+- **The type scale** (ruled 2026-11-25; `src/style.css`, the `:root` block).
+  typescale.com's Major Second: `--scale-base` 16 px and `--scale-ratio`
+  1.125, each step the one below times the ratio, from `--scale-minus-3`
+  (11.24 px) to `--scale-9` (46.18 px). The roles sit on steps: note 11.24,
+  label and interface 12.64, body 14.22, name 16, heading 20.25, title 32.44,
+  display 46.18; the plate size (120 px) stays outside the scale. On a window
+  1600 px wide or more one media query sets the base to 18 px, so every role
+  is one step larger (`LARGE_WINDOW_MIN_WIDTH` in `councilLayout.ts` is the
+  same width). The floors: no text under 11.24 px at any window size
+  (`--size-floor`, which does not step up, is the floor inside a `max()`), and
+  no sentence under 12.64 px. Interface text is set in the tokens; the sizes
+  left in px are a card picture's, the pantheon wheel's SVG text, the
+  meter marks of the tight top bar, and sizes that already follow the window
+  (`clamp()` with `vh` or `vw`). Card faces size their text from the card's
+  width (a 21st of it), so the Council's large card, the fan and the
+  whole-hand layer draw a larger card on a large window instead. The star
+  chart shrinks only as far as keeps its smallest text at the floor
+  (`leastChartScale`), and scrolls for the rest. `test/ui/typeScale.test.ts`
+  pins the scale, the large-window step and the floors.
 - **A card that acts on another chair** (stage 8; the user, 2026-11-19, on The
   Grand Vizier): the Council screen marks the chair it acts on with an open
   gilt lozenge on the chair's label, and the acting card with a filled one.

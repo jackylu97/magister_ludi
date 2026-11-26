@@ -80,7 +80,7 @@
 #inplay-overlay .statecraft-title {
   margin: 0;
   color: var(--parchment);
-  font-size: 28px;
+  font-size: var(--scale-5);
   font-weight: 500;
   line-height: 1;
 }
@@ -132,9 +132,10 @@
   margin-left: 6px;
 }
 
+/* Under the head's rule at the right, clear of it at every size of the type. */
 .ip-readonly {
   position: absolute;
-  top: 50px;
+  top: calc(100% + 4px);
   right: 2px;
   color: rgba(239, 230, 205, 0.45);
   font-family: var(--face-num);
@@ -234,7 +235,7 @@
 .ip-crest-name {
   color: var(--council-gilt);
   font-family: var(--face-card-title);
-  font-size: 16px;
+  font-size: var(--size-name);
   font-weight: 400;
   line-height: 1.1;
 }
@@ -244,7 +245,7 @@
   flex-direction: column;
   color: #efe6cd;
   font-family: var(--face-card-text);
-  font-size: 13px;
+  font-size: var(--size-ui);
   line-height: 1.1;
 }
 
@@ -339,7 +340,7 @@
   background: transparent;
   color: var(--council-gilt);
   font-family: var(--face-card-title);
-  font-size: 15.5px;
+  font-size: var(--size-name);
   text-align: left;
   cursor: pointer;
 }
@@ -347,7 +348,7 @@
 .ip-legend-count {
   color: #efe6cd;
   font-family: var(--face-num);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
 }
 
 .ip-legend-title {
@@ -360,7 +361,7 @@
   justify-content: flex-start;
   gap: 0 5px;
   margin-left: 0;
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.2;
 }
 
@@ -417,7 +418,7 @@
   border-radius: 6px;
   color: rgba(239, 230, 205, 0.6);
   font-family: var(--face-card-text);
-  font-size: 13px;
+  font-size: var(--size-ui);
   font-style: italic;
   text-align: center;
 }
@@ -552,7 +553,7 @@
 .ip-edge-name {
   overflow: hidden;
   font-family: var(--face-card-title);
-  font-size: 13px;
+  font-size: var(--size-ui);
   font-weight: 400;
   line-height: 1.1;
   text-overflow: ellipsis;
@@ -573,7 +574,7 @@
   margin-right: 5px;
   color: var(--ink-soft);
   font-family: var(--face-num);
-  font-size: 11px;
+  font-size: var(--size-note);
   font-style: normal;
 }
 
@@ -599,7 +600,7 @@
   overflow: hidden;
   color: var(--ink-soft);
   font-family: var(--face-num);
-  font-size: 11px;
+  font-size: var(--size-note);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -610,7 +611,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--rubric);
   font-family: var(--face-num);
-  font-size: 11px;
+  font-size: var(--size-note);
 }
 
 .ip-fig {
@@ -621,7 +622,7 @@
   max-width: 100%;
   margin-left: auto;
   font-family: var(--face-card-text);
-  font-size: 16.5px;
+  font-size: var(--size-name);
   font-variant-numeric: lining-nums;
   font-weight: 700;
   line-height: 1.05;
@@ -645,12 +646,12 @@
   background: #e9dfc4;
   color: var(--ink-soft);
   font-family: var(--face-ui);
-  font-size: 13px;
+  font-size: var(--size-ui);
   font-weight: 600;
 }
 
 .ip-more-hint {
-  font-size: 11px;
+  font-size: var(--size-note);
   font-weight: 400;
 }
 
@@ -671,7 +672,7 @@
 .ip-name {
   display: block;
   font-family: var(--face-card-title);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 400;
   line-height: 1.05;
 }
@@ -680,7 +681,7 @@
   overflow: hidden;
   color: var(--ink-soft);
   font-family: var(--face-num);
-  font-size: 11px;
+  font-size: var(--size-note);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -706,7 +707,7 @@
 .ip-text {
   margin-top: 4px;
   font-family: var(--face-card-text);
-  font-size: 13px;
+  font-size: var(--size-ui);
   line-height: 1.2;
 }
 
@@ -923,7 +924,7 @@
   display: block;
   color: var(--ink-soft);
   font-family: var(--face-name);
-  font-size: 12px;
+  font-size: var(--size-label);
   font-variant: small-caps;
   letter-spacing: 0.04em;
 }
@@ -931,7 +932,7 @@
 .ip-turn b {
   color: var(--rubric);
   font-family: var(--face-num);
-  font-size: 22px;
+  font-size: var(--scale-3);
   font-weight: 600;
   line-height: 1;
 }
@@ -1026,7 +1027,7 @@
 .ip-tray-head b {
   color: var(--council-gilt);
   font-family: var(--face-card-title);
-  font-size: 16px;
+  font-size: var(--size-name);
   font-weight: 400;
 }
 
@@ -1080,13 +1081,13 @@
 .ip-bd-head h3 {
   margin: 0;
   font-family: var(--face-card-title);
-  font-size: 18px;
+  font-size: var(--scale-1);
   font-weight: 600;
 }
 
 .ip-bd-head .of-pay-fig {
   font-family: var(--face-card-text);
-  font-size: 20px;
+  font-size: var(--size-heading);
   font-weight: 700;
 }
 
@@ -1121,7 +1122,7 @@
 
 .ip-bd-row .of-pay-fig {
   font-family: var(--face-num);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   font-weight: 600;
   white-space: nowrap;
 }

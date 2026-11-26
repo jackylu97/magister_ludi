@@ -36,10 +36,12 @@ import {
   COL_WIDTH_MIN,
   PACK_GAP_MAX,
   PACK_GAP_MIN,
+  TEXT_FLOOR_PX,
   type PackCard,
   type PackGeometry,
   fitColumns,
   fitPacked,
+  leastChartScale,
   packChart,
 } from '../../src/ui/techFit';
 import { techColumnCount } from '../../src/sim/techData';
@@ -771,6 +773,28 @@ describe('fitPacked', () => {
     expect(fit.scale).toBe(CHART_SCALE_MIN);
     expect(fit.overflow).toBeCloseTo(1032 * CHART_SCALE_MIN - 681, 6);
     expect(fit.overflow).toBeGreaterThan(0);
+  });
+
+  it('never shrinks the chart’s smallest text under the type scale’s floor, and scrolls instead (ruled 2026-11-25)', () => {
+    // At the 16 px base the chart's smallest text is the floor itself, so the
+    // chart does not shrink at all and the whole overrun scrolls.
+    expect(leastChartScale(TEXT_FLOOR_PX)).toBe(1);
+    expect(fitPacked(681, 1032, leastChartScale(TEXT_FLOOR_PX))).toEqual({ scale: 1, overflow: 1032 - 681 });
+    // A large window sets the type a step larger: the chart may shrink until
+    // that text is at the floor, and no further.
+    const least = leastChartScale(TEXT_FLOOR_PX * 1.125);
+    expect(least).toBeCloseTo(1 / 1.125, 9);
+    const fit = fitPacked(681, 1032, least);
+    expect(fit.scale * TEXT_FLOOR_PX * 1.125).toBeGreaterThanOrEqual(TEXT_FLOOR_PX - 1e-9);
+    expect(fit.overflow).toBeGreaterThan(0);
+    // Never past CHART_SCALE_MIN, however large the type, and the usual floor
+    // when there is no text to keep.
+    expect(leastChartScale(40)).toBe(CHART_SCALE_MIN);
+    expect(leastChartScale(Number.POSITIVE_INFINITY)).toBe(CHART_SCALE_MIN);
+    // The page reads the chart's smallest text and passes it.
+    expect(uiSource('techTree.ts')).toContain(
+      'const fit = fitPacked(chart.clientHeight, content, leastChartScale(smallestTextPx(built)));',
+    );
   });
 
   it('answers a stage nobody has laid out yet without dividing by zero', () => {

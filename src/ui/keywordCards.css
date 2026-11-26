@@ -60,7 +60,7 @@
   margin: 1px 0 0;
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 90;
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;

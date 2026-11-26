@@ -31,9 +31,11 @@ import {
   orderIsDealt,
 } from '../../src/sim/statecraftData';
 import {
+  BRIEF_CARD,
   COUNCIL_FORMS,
   COUNCIL_FRAME,
   DOCTRINE_STACK,
+  LARGE_WINDOW_MIN_WIDTH,
   councilLayout,
   doctrineStackStep,
   fanPlacement,
@@ -359,11 +361,11 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
     expect(COUNCIL_FORMS.full).toEqual({ width: 210, height: 258, inset: 6 });
     expect(COUNCIL_FORMS.mid).toEqual({ width: 176, height: 236, inset: 6 });
     // A smaller window: the compact forms, and the narrow government card.
-    expect(councilLayout({ width: 1180, height: 900 }, 11)).toMatchObject({ form: 'compact', rows: 3, cramped: false });
-    expect(councilLayout({ width: 1180, height: 700 }, 11)).toMatchObject({ form: 'narrow', rows: 2, cramped: false });
+    expect(councilLayout({ width: 1180, height: 900 }, 11)).toMatchObject({ form: 'compact', rows: 3, scroll: false });
+    expect(councilLayout({ width: 1180, height: 700 }, 11)).toMatchObject({ form: 'narrow', rows: 2, scroll: false });
     // Six chairs are a cluster of two rows of three (the user, 2026-11-19), so a
     // short window takes the compact form rather than one row of six.
-    expect(councilLayout({ width: 1440, height: 700 }, 6)).toMatchObject({ form: 'compact', rows: 2, cramped: false });
+    expect(councilLayout({ width: 1440, height: 700 }, 6)).toMatchObject({ form: 'compact', rows: 2, scroll: false });
     expect(councilLayout({ width: 1180, height: 700 }, 11).government).toBe(COUNCIL_FRAME.government.narrow);
   });
 
@@ -373,7 +375,7 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
         for (const chairs of [1, 3, 5, 6, 7, 8, 9, 11, 12]) {
           const layout = councilLayout({ width, height }, chairs);
           const where = `${width}x${height}, ${chairs} chairs`;
-          expect(layout.cramped, where).toBe(false);
+          expect(layout.scroll, where).toBe(false);
           const room = width - 2 * COUNCIL_FRAME.side - layout.government - COUNCIL_FRAME.columnGap;
           expect(layout.chairs.width, where).toBeLessThanOrEqual(room);
           expect(layout.fanView, where).toBeGreaterThanOrEqual(COUNCIL_FRAME.fanMin);
@@ -487,22 +489,114 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
     expect(SCREEN).not.toContain('council-close');
   });
 
-  it('says when a window is too small for every form, and keeps the narrow form then', () => {
-    const small = councilLayout({ width: 1024, height: 700 }, 11);
-    expect(small.cramped).toBe(true);
-    expect(small.form).toBe('narrow');
+  /**
+   * **The crowded council** (ruled 2026-11-25, `docs/flags.md`, "Type scale
+   * from typescale.com, and the crowded council"): where no fixed form fits,
+   * the chairs take the brief card, whose height is the room's; where even
+   * that at its least height does not fit, the chairs scroll in their own
+   * room. The band and the hand stay at the foot of the window.
+   */
+  it('keeps the band and the hand at the foot with fifteen chairs at 1280 by 720, on the brief card', () => {
+    const layout = councilLayout({ width: 1280, height: 720 }, 15);
+    expect(layout.form).toBe('brief');
+    expect(layout.scroll).toBe(false);
+    expect(layout.rows * layout.cols).toBeGreaterThanOrEqual(15);
+    // The band and the hand end at the window's foot.
+    expect(layout.bandTop + COUNCIL_FRAME.band + layout.fanView).toBe(720);
+    expect(layout.fanView).toBeGreaterThanOrEqual(COUNCIL_FRAME.fanMin);
+    expect(layout.fanView).toBeLessThanOrEqual(COUNCIL_FRAME.fanMax);
+    // The chairs fit beside the narrow government card.
+    const room = 1280 - 2 * COUNCIL_FRAME.side - layout.government - COUNCIL_FRAME.columnGap;
+    expect(layout.government).toBe(COUNCIL_FRAME.government.narrow);
+    expect(layout.chairs.width).toBeLessThanOrEqual(room);
+    // The card's height is the room's: the rows take the height left once the
+    // hand has its share, with only a rounding left over.
+    expect(layout.card.width).toBe(COUNCIL_FORMS.brief.width);
+    expect(layout.card.height).toBeGreaterThanOrEqual(BRIEF_CARD.least);
+    expect(layout.card.height).toBeLessThanOrEqual(BRIEF_CARD.most);
+    expect(layout.spare).toBeLessThan(layout.rows);
+    expect(layout.chairs.content).toBe(layout.chairs.height);
   });
 
-  it('keeps every text at 11 px or more in the screen’s and the face’s rules', () => {
-    // No size under 11 px anywhere. The compact card takes the full face's
-    // scale from its width variable, not from a font size.
+  it('makes the brief card no shorter than its least height, and scrolls the chairs when even that does not fit', () => {
+    const layout = councilLayout({ width: 1100, height: 600 }, 15);
+    expect(layout.form).toBe('brief');
+    expect(layout.scroll).toBe(true);
+    expect(layout.card.height).toBe(BRIEF_CARD.least);
+    // The chairs' room is the height between the head and the band; every row
+    // is taller than it, so it scrolls.
+    expect(layout.chairs.height).toBe(600 - COUNCIL_FRAME.head - COUNCIL_FRAME.chairsTop - COUNCIL_FRAME.band - COUNCIL_FRAME.fanMin);
+    expect(layout.chairs.content).toBeGreaterThan(layout.chairs.height);
+    expect(layout.fanView).toBe(COUNCIL_FRAME.fanMin);
+    expect(layout.bandTop + COUNCIL_FRAME.band + layout.fanView).toBe(600);
+  });
+
+  it('keeps the band and the hand at the foot of every window, whatever the council', () => {
+    for (const width of [1024, 1100, 1180, 1280, 1366, 1440, 1600, 1728, 1920, 2560]) {
+      for (const height of [560, 600, 700, 720, 768, 900, 1117, 1440]) {
+        for (let chairs = 1; chairs <= 18; chairs += 1) {
+          const layout = councilLayout({ width, height }, chairs);
+          const where = `${width}x${height}, ${chairs} chairs`;
+          expect(layout.bandTop + COUNCIL_FRAME.band + layout.fanView, where).toBe(height);
+          expect(layout.fanView, where).toBeGreaterThanOrEqual(COUNCIL_FRAME.fanMin);
+          expect(layout.rows * layout.cols, where).toBeGreaterThanOrEqual(chairs);
+          const room = width - 2 * COUNCIL_FRAME.side - layout.government - COUNCIL_FRAME.columnGap;
+          expect(layout.chairs.width, where).toBeLessThanOrEqual(room);
+          // Only the brief card scrolls, and only at its least height.
+          if (layout.scroll) expect([layout.form, layout.card.height], where).toEqual(['brief', BRIEF_CARD.least]);
+          if (layout.form === 'brief') expect(layout.card.height, where).toBeGreaterThanOrEqual(BRIEF_CARD.least);
+        }
+      }
+    }
+  });
+
+  it('takes the large card on a large window where there is room, and never under 1600 px wide', () => {
+    expect(COUNCIL_FORMS.large).toEqual({ width: 236, height: 256, inset: 6 });
+    const wide = councilLayout({ width: 1728, height: 1117 }, 15);
+    expect([wide.form, wide.rows, wide.cols]).toEqual(['large', 3, 5]);
+    expect(wide.fanView).toBeGreaterThanOrEqual(COUNCIL_FRAME.fanMin);
+    expect(councilLayout({ width: 1920, height: 1080 }, 6).form).toBe('large');
+    for (const height of [700, 900, 1117, 1440]) {
+      for (let chairs = 1; chairs <= 15; chairs += 1) {
+        expect(councilLayout({ width: LARGE_WINDOW_MIN_WIDTH - 1, height }, chairs).form).not.toBe('large');
+      }
+    }
+  });
+
+  it('keeps the chairs where they were scrolled across a draw, and scrolls them under a card carried to the edge', () => {
+    const paint = braceBody(SCREEN, 'function paint(): void');
+    expect(paint).toContain('const chairsScroll = chairsBefore?.scrollTop ?? 0;');
+    expect(paint).toContain('table.scrollTop = chairsScroll;');
+    // The edge the hidden chairs lie past fades, even where scroll bars hide.
+    expect(paint).toContain("table.addEventListener('scroll', () => markChairsScroll(table), { passive: true });");
+    expect(style('statecraftScreen.css')).toContain(
+      "#statecraft-overlay .orders-sheet[data-scroll] .orders-table[data-more='below'] {",
+    );
+    expect(paint).toContain("sheetNode?.toggleAttribute('data-scroll', screenLayout.scroll);");
+    expect(paint).toContain("sheetNode?.style.setProperty('--council-chairs-h', `${screenLayout.chairs.height}px`);");
+    expect(braceBody(SCREEN, 'function onPressMove(')).toContain('scrollChairsNearEdge();');
+    const edge = braceBody(SCREEN, 'function scrollChairsNearEdge(');
+    expect(edge).toContain('requestAnimationFrame(step)');
+    expect(edge).toContain('noteOver(chairUnder(pointer.x, pointer.y));');
+    // The room scrolls up and down only, with a drawn bar.
+    const css = style('statecraftScreen.css');
+    const room = css.slice(css.indexOf("#statecraft-overlay .orders-sheet[data-scroll] .orders-table {"));
+    const body = room.slice(0, room.indexOf('}'));
+    expect(body).toContain('height: calc(var(--council-chairs-h) + 16px);');
+    expect(body).toContain('overflow-y: auto;');
+    expect(css).toContain("#statecraft-overlay .orders-sheet[data-scroll] .orders-table::-webkit-scrollbar {");
+  });
+
+  it('keeps every text at the type scale’s floor or more in the screen’s and the face’s rules', () => {
+    // No px size under the floor, 11.24 px, anywhere. The compact card takes
+    // the full face's scale from its width variable, not from a font size.
     for (const tail of ['statecraftScreen.css', 'orderFace.css']) {
-      const small = [...style(tail).matchAll(/font-size:\s*([\d.]+)px/g)].filter((match) => Number(match[1]) < 11);
+      const small = [...style(tail).matchAll(/font-size:\s*([\d.]+)px/g)].filter((match) => Number(match[1]) < 11.24);
       expect(small.map((match) => match[0]), tail).toEqual([]);
     }
     const face = style('orderFace.css');
-    expect(face).toContain('font-size: max(11px, calc(var(--of-h) * 12.5));');
-    expect(face).toContain('font-size: max(11px, calc(var(--of-h) * 11));');
+    expect(face).toContain('font-size: max(var(--size-floor, 11.24px), calc(var(--of-h) * 12.5));');
+    expect(face).toContain('font-size: max(var(--size-floor, 11.24px), calc(var(--of-h) * 11));');
   });
 
   it('draws the smaller forms as the same emblem, with the full face’s text sizes', () => {
@@ -510,8 +604,22 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
     expect(face).toContain(".order-face[data-compact],\n.order-face-chair[data-compact] {\n  --of-width: 210px;\n  width: 187px;\n  height: 180px;");
     expect(face).toContain(".order-face[data-compact='narrow'],\n.order-face-chair[data-compact='narrow'] {\n  width: 145px;\n  height: 206px;");
     expect(face).toContain(".order-face[data-compact='mid'],\n.order-face-chair[data-compact='mid'] {\n  width: 176px;\n  height: 236px;");
-    expect(SCREEN).toContain("const compact = screenLayout.form === 'full' ? null : screenLayout.form;");
+    expect(SCREEN).toContain(
+      "const compact = screenLayout.form === 'full' || screenLayout.form === 'large' ? null : screenLayout.form;",
+    );
     expect(SCREEN).toContain('if (compact !== null) face.dataset.compact = compact;');
+    expect(SCREEN).toContain("if (screenLayout.form === 'large') face.dataset.large = 'true';");
+    // The brief card: the room's height, the type, the name and the plate, and
+    // no rule text and no picture. The large card: the full face at 236 px.
+    expect(face).toContain(".order-face[data-compact='brief'] {\n  height: var(--council-card-h, 120px);");
+    const hidden = face.slice(face.indexOf(".order-face[data-compact='brief'] .of-pict,"));
+    expect(hidden.slice(0, hidden.indexOf('}'))).toContain(".order-face[data-compact='brief'] .of-sub,");
+    expect(hidden.slice(0, hidden.indexOf('}'))).toContain('display: none;');
+    expect(face).toContain(".order-face[data-compact='brief'] .of-type {\n  display: block;");
+    expect(face).toContain(".order-face[data-large] {\n  --of-width: 236px;");
+    expect(braceBody(uiSource('orderFace.ts'), 'export function fitOrderFace(')).toContain(
+      "if (card.dataset.compact === 'brief') fitBriefPlate(card);",
+    );
   });
 
   it('tucks every Doctrine under the government, every strip one size (the user: "keep the cards lower in the stack the same size")', () => {
@@ -570,7 +678,7 @@ describe('the screen fills the window, and the Council layout fits it (stage 1)'
     ] as const) {
       for (const chairs of [3, 6, 8, 11, 13]) {
         const layout = councilLayout({ width, height }, chairs);
-        if (layout.cramped) continue;
+        if (layout.scroll) continue;
         const where = `${width}x${height}, ${chairs} chairs`;
         expect(layout.bandTop, where).toBe(COUNCIL_FRAME.head + COUNCIL_FRAME.chairsTop + layout.chairs.height + layout.spare);
         expect(layout.bandTop, where).toBe(height - COUNCIL_FRAME.band - layout.fanView);
@@ -618,7 +726,7 @@ describe('the tabs over the hand: Orders, Commissions and Charters', () => {
     const band = braceBody(SCREEN, 'function drawBand(');
     expect(band).toContain("label.append(tabsNode(model, 'tab', chooseTab));");
     // The H key still opens the whole hand.
-    expect(band).toContain("opens.append(keyMark('H'), ` ${ORDERS_WORDS.handOpens}`);");
+    expect(band).toContain("opens.append(keyMark('H'), element('span', 'orders-hand-key-words', ` ${ORDERS_WORDS.handOpens}`));");
     const paint = braceBody(SCREEN, 'function paint(): void');
     expect(paint).toContain('const hand = split.orders;');
     expect(paint).toContain(

@@ -8,20 +8,47 @@
 
 /**
  * The chair card's forms, in pixels, and the frame round each (`inset` on
- * every side): the full face, the board's 176 px card for eleven chairs, and
- * the two compact forms of batch SS10 for small windows.
+ * every side): the large card of a large window, the full face, the board's
+ * 176 px card for eleven chairs, the two compact forms of batch SS10 for small
+ * windows, and the brief card of a crowded council.
+ *
+ * - `large` is the full face's width at the next step of the type scale
+ *   (236 px, a text 12.5% larger) with a shorter picture, so that fifteen
+ *   chairs in three rows still fit a 1728 by 1117 window with 123 px of the
+ *   hand in view. Only a large window takes it (`LARGE_WINDOW_MIN_WIDTH`).
+ * - `brief` (ruled 2026-11-25, "the crowded council") shows the card's type,
+ *   its name and what it pays now, and no rule text. Its height here is the
+ *   most it takes: the layout computes the real height from the room, down to
+ *   `BRIEF_CARD.least` (`CouncilLayout.card`).
  */
 export const COUNCIL_FORMS = {
+  large: { width: 236, height: 256, inset: 6 },
   full: { width: 210, height: 258, inset: 6 },
   mid: { width: 176, height: 236, inset: 6 },
   compact: { width: 187, height: 180, inset: 4 },
   narrow: { width: 145, height: 206, inset: 4 },
+  brief: { width: 187, height: 180, inset: 4 },
 } as const;
 
 export type CouncilForm = keyof typeof COUNCIL_FORMS;
 
-/** The order the layout tries the forms in: the largest card first. */
-const FORM_ORDER: readonly CouncilForm[] = ['full', 'mid', 'compact', 'narrow'];
+/** The order the layout tries the fixed forms in: the largest card first. `brief` comes after all of them. */
+const FORM_ORDER: readonly CouncilForm[] = ['large', 'full', 'mid', 'compact', 'narrow'];
+
+/**
+ * **A large window**: 1600 px wide or more. The type scale's base steps up
+ * from 16 px to 18 px there (`style.css`, `--scale-base`), and the chairs may
+ * take the large card. The width alone decides, as the stylesheet's media
+ * query does; `test/ui/typeScale.test.ts` checks that the two agree.
+ */
+export const LARGE_WINDOW_MIN_WIDTH = 1600;
+
+/**
+ * **The brief card's height**, in pixels. `least` holds the type line, a name
+ * on two lines and one line of the pay plate. `most` is the compact form's
+ * height: past it the chairs leave the rest of the room to the hand.
+ */
+export const BRIEF_CARD = { least: 96, most: 180 } as const;
 
 /**
  * The room the screen's own parts take, in pixels (the board's C6, C8 and
@@ -75,12 +102,21 @@ export const COUNCIL_FRAME = {
 /** Which card form and how many rows a window gets (`councilLayout`). */
 export interface CouncilLayout {
   form: CouncilForm;
+  /**
+   * The chair card's box and its frame's inset, in pixels: the form's own,
+   * or for the brief card the height the room gives it.
+   */
+  card: { width: number; height: number; inset: number };
   rows: number;
   cols: number;
   /** The government card's width: the full face, or the narrow card. */
   government: number;
-  /** The chairs' block, frames and gaps included, in pixels. */
-  chairs: { width: number; height: number };
+  /**
+   * The chairs' room on the page, frames and gaps included, in pixels. When
+   * the chairs scroll, this is the height of the room they scroll in, and
+   * `content` is the height of every row.
+   */
+  chairs: { width: number; height: number; content: number };
   /** How much of each fan card is in view below the band, in pixels: at most `fanMax`. */
   fanView: number;
   /**
@@ -97,8 +133,12 @@ export interface CouncilLayout {
    * block's middle is `centre`. `null` for the board's layout.
    */
   cluster: { width: number; centre: number } | null;
-  /** True when no form fits the window, so the chairs take the narrow form and the fan what is left. */
-  cramped: boolean;
+  /**
+   * True when even the brief card at its least height does not fit: the
+   * chairs scroll up and down in their own room (`chairs.height`), and the
+   * band and the hand stay at the foot of the window.
+   */
+  scroll: boolean;
   /**
    * The top of the band over the hand, in pixels from the top of the sheet:
    * the head, the council's room and the spare height above the band. Nothing
@@ -114,8 +154,14 @@ export interface CouncilLayout {
  *
  * At 1440 by 900 this is the board: six chairs in two rows of three and eight
  * in two rows of four at the full face; eleven in rows of six and five at the
- * 176 px card. Where no form fits, the chairs take the narrow form on the
- * fewest rows the width allows, and the fan keeps what height is left.
+ * 176 px card. A large window (`LARGE_WINDOW_MIN_WIDTH`) tries the large card
+ * first.
+ *
+ * **A crowded council** (ruled 2026-11-25): where no fixed form fits, the
+ * chairs take the brief card (`briefLayout`), whose height is what the room
+ * gives it. If even the brief card at its least height does not fit, the
+ * chairs scroll in their own room. Either way the band and the hand stay at
+ * the foot of the window.
  *
  * Six chairs or fewer are a cluster (`COUNCIL_FRAME.cluster`): three or fewer
  * to a row, in the middle of the room right of the government. The hand
@@ -129,48 +175,114 @@ export function councilLayout(window: { width: number; height: number }, chairs:
   const clustered = count <= frame.cluster.most;
   // A cluster takes at most `cluster.cols` to a row, so it starts at the rows that gives.
   const fewest = clustered ? Math.min(most, Math.ceil(count / frame.cluster.cols)) : 1;
-  const measure = (form: CouncilForm, rows: number): CouncilLayout => {
-    const card = COUNCIL_FORMS[form];
-    const cols = Math.ceil(count / rows);
-    const width = cols * (card.width + 2 * card.inset) + (cols - 1) * frame.slotGap;
-    const height = rows * (card.height + 2 * card.inset) + (rows - 1) * frame.rowGap;
-    const government = form === 'full' || form === 'mid' ? frame.government.wide : frame.government.narrow;
-    const left = window.height - frame.head - frame.chairsTop - height - frame.band;
-    const fanView = Math.min(left, frame.fanMax);
-    const room = window.width - 2 * frame.side - government - frame.columnGap;
-    return {
-      form,
-      rows,
-      cols,
-      government,
-      chairs: { width, height },
-      fanView,
-      spare: Math.max(0, left - fanView),
-      // The block's width as the page draws it: each chair's frame has a
-      // hairline round its inset, so a row of `cols` keeps room for them.
-      // Its middle is the room's: right of the government's column and its gap.
-      cluster: clustered ? { width: width + cols * 4, centre: frame.side + government + frame.columnGap + room / 2 } : null,
-      cramped: false,
-      bandTop: frame.head + frame.chairsTop + height + Math.max(0, left - fanView),
-    };
-  };
-  const room = (layout: CouncilLayout): number => window.width - 2 * frame.side - layout.government - frame.columnGap;
-  for (const form of FORM_ORDER) {
+  const forms = window.width >= LARGE_WINDOW_MIN_WIDTH ? FORM_ORDER : FORM_ORDER.filter((form) => form !== 'large');
+  for (const form of forms) {
     for (let rows = fewest; rows <= most; rows += 1) {
       // A row count that leaves the columns as they were adds height and nothing else.
       if (rows > fewest && Math.ceil(count / (rows - 1)) === Math.ceil(count / rows)) continue;
-      const layout = measure(form, rows);
-      if (layout.chairs.width > room(layout)) continue;
+      const layout = placeChairs(window, count, form, COUNCIL_FORMS[form], rows, frame.fanMax);
+      if (layout.chairs.width > roomBeside(window, layout.government)) continue;
       // More rows are only taller.
       if (layout.fanView < frame.fanMin) break;
       return layout;
     }
   }
-  for (let rows = 1; rows <= most; rows += 1) {
-    const layout = measure('narrow', rows);
-    if (layout.chairs.width <= room(layout) || rows === most) return { ...layout, cramped: true };
-  }
-  return { ...measure('narrow', 1), cramped: true };
+  return briefLayout(window, count);
+}
+
+/** The width right of the government's column, where the chairs sit. */
+function roomBeside(window: { width: number }, government: number): number {
+  return window.width - 2 * COUNCIL_FRAME.side - government - COUNCIL_FRAME.columnGap;
+}
+
+/**
+ * The chairs as `rows` rows of one card box, and the heights that leaves:
+ * the hand takes up to `hand` of what is under the band, and the rest goes
+ * round the council (`spare`).
+ */
+function placeChairs(
+  window: { width: number; height: number },
+  count: number,
+  form: CouncilForm,
+  card: { width: number; height: number; inset: number },
+  rows: number,
+  hand: number,
+): CouncilLayout {
+  const frame = COUNCIL_FRAME;
+  const clustered = count <= frame.cluster.most;
+  const cols = Math.ceil(count / rows);
+  const width = cols * (card.width + 2 * card.inset) + (cols - 1) * frame.slotGap;
+  const height = rows * (card.height + 2 * card.inset) + (rows - 1) * frame.rowGap;
+  const government = form === 'large' || form === 'full' || form === 'mid' ? frame.government.wide : frame.government.narrow;
+  const left = window.height - frame.head - frame.chairsTop - height - frame.band;
+  const fanView = Math.min(left, hand);
+  const room = roomBeside(window, government);
+  const spare = Math.max(0, left - fanView);
+  return {
+    form,
+    card: { width: card.width, height: card.height, inset: card.inset },
+    rows,
+    cols,
+    government,
+    chairs: { width, height, content: height },
+    fanView,
+    spare,
+    // The block's width as the page draws it: each chair's frame has a
+    // hairline round its inset, so a row of `cols` keeps room for them.
+    // Its middle is the room's: right of the government's column and its gap.
+    cluster: clustered ? { width: width + cols * 4, centre: frame.side + government + frame.columnGap + room / 2 } : null,
+    scroll: false,
+    bandTop: frame.head + frame.chairsTop + height + spare,
+  };
+}
+
+/**
+ * **The brief card for a crowded council** (ruled 2026-11-25). The chairs
+ * take as many columns as the width allows, on the fewest rows, beside the
+ * narrow government card. The card's height is the room's:
+ *
+ *   1. with the hand at `fanMax`, each row gets an even share of the height
+ *      left, up to `BRIEF_CARD.most`;
+ *   2. if that share is under `BRIEF_CARD.least`, the hand gives up height,
+ *      down to `fanMin`, until the cards reach their least height;
+ *   3. if even then the cards are under their least height, they keep it and
+ *      the chairs scroll in the room between the head and the band, with the
+ *      hand at `fanMin`.
+ */
+function briefLayout(window: { width: number; height: number }, count: number): CouncilLayout {
+  const frame = COUNCIL_FRAME;
+  const base = COUNCIL_FORMS.brief;
+  const room = roomBeside(window, frame.government.narrow);
+  const slot = base.width + 2 * base.inset;
+  const fit = Math.max(1, Math.floor((room + frame.slotGap) / (slot + frame.slotGap)));
+  const widest = count <= frame.cluster.most ? Math.min(fit, frame.cluster.cols) : fit;
+  const rows = Math.ceil(count / Math.min(count, widest));
+  // The height between the head and the band when the hand keeps `hand` of it.
+  const above = (hand: number): number => window.height - frame.head - frame.chairsTop - frame.band - hand;
+  // The card height `rows` rows get from that height.
+  const share = (height: number): number => Math.floor((height - (rows - 1) * frame.rowGap) / rows) - 2 * base.inset;
+  const card = (height: number): { width: number; height: number; inset: number } => ({
+    width: base.width,
+    height: Math.min(BRIEF_CARD.most, height),
+    inset: base.inset,
+  });
+  const atMax = share(above(frame.fanMax));
+  if (atMax >= BRIEF_CARD.least) return placeChairs(window, count, 'brief', card(atMax), rows, frame.fanMax);
+  // The rows at the least height, and the hand that leaves.
+  const least = rows * (BRIEF_CARD.least + 2 * base.inset) + (rows - 1) * frame.rowGap;
+  const hand = window.height - frame.head - frame.chairsTop - frame.band - least;
+  if (hand >= frame.fanMin) return placeChairs(window, count, 'brief', card(BRIEF_CARD.least), rows, hand);
+  // Even the least height does not fit: the chairs scroll in their own room.
+  const layout = placeChairs(window, count, 'brief', card(BRIEF_CARD.least), rows, frame.fanMin);
+  const view = Math.max(0, above(frame.fanMin));
+  return {
+    ...layout,
+    chairs: { width: layout.chairs.width, height: view, content: layout.chairs.height },
+    fanView: frame.fanMin,
+    spare: 0,
+    scroll: true,
+    bandTop: frame.head + frame.chairsTop + view,
+  };
 }
 
 /**

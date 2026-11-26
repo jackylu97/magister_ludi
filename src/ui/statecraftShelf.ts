@@ -314,7 +314,11 @@ export function charterStanding(state: GameState, seat: number, id: OrderId): Ch
     const progress = researchProgress(banked, cost, 0);
     const words =
       player.researching === tech ? SHELF_WORDS.researching : banked > 0 ? SHELF_WORDS.setAside : SHELF_WORDS.notResearched;
-    return { words, figure: `${progress.banked} / ${progress.cost}`, share: progress.fraction, done: false };
+    // The bank can hold more than the price: science left over from earlier
+    // research sits in the pool until the technology lands. The figure shows
+    // no more than the price, as the bar is full at the price.
+    const shown = Math.min(progress.banked, progress.cost);
+    return { words, figure: `${shown} / ${progress.cost}`, share: progress.fraction, done: false };
   }
   const towns = citiesOf(state, seat);
   if (unlocks.building !== undefined) {
@@ -532,6 +536,37 @@ export function charterSlipNode(slip: CharterSlip, fresh: boolean, marked: boole
     node.append(text);
   }
   return node;
+}
+
+/**
+ * **Fits each slip's text to its slip** in the row under the band, once the
+ * shelf is on the page. The row is as tall as the hand's part of the window,
+ * which can be short, so the text shows as many whole lines as fit under the
+ * slip's rows, and none when not one line fits. Nothing is cut through the
+ * middle of a line. The slip's title keeps the whole text, and the whole-hand
+ * layer (H) shows every slip in full.
+ */
+export function fitSlips(shelf: HTMLElement): void {
+  for (const slip of shelf.querySelectorAll<HTMLElement>('.council-slip')) {
+    const text = slip.querySelector<HTMLElement>('.council-slip-text');
+    if (text === null) continue;
+    text.hidden = false;
+    text.style.removeProperty('-webkit-line-clamp');
+    text.style.removeProperty('line-clamp');
+    const style = getComputedStyle(text);
+    const line = Number.parseFloat(style.lineHeight);
+    const foot = Number.parseFloat(getComputedStyle(slip).paddingBottom) || 0;
+    if (!(line > 0)) continue;
+    // The text's top inside the slip, and the room from there to the slip's padding.
+    const room = slip.clientHeight - foot - text.offsetTop;
+    const lines = Math.floor((room + 0.5) / line);
+    if (lines < 1) {
+      text.hidden = true;
+      continue;
+    }
+    text.style.setProperty('-webkit-line-clamp', String(lines));
+    text.style.setProperty('line-clamp', String(lines));
+  }
 }
 
 /**

@@ -203,6 +203,10 @@ describe('a charter’s slip', () => {
       figure: `10 / ${cost}`,
       done: false,
     });
+    // Science left over from earlier research can hold more than the price
+    // until the technology lands: the figure shows no more than the price.
+    player.sciencePool = cost * 50 + 15;
+    expect(charterStanding(state, 0, TECH_CHARTER)).toMatchObject({ figure: `${cost} / ${cost}`, share: 1 });
     player.researching = null;
     player.techsResearched.push('astronomy');
     expect(charterStanding(state, 0, TECH_CHARTER)).toEqual({

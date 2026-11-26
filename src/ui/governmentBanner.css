@@ -172,7 +172,7 @@
 .gov-tier {
   margin-top: 0.35em;
   font-family: var(--face-name);
-  font-size: max(1.1em, 9px);
+  font-size: max(1.1em, var(--size-floor, 11.24px));
   font-weight: 500;
   letter-spacing: 0.08em;
   font-variant-caps: all-small-caps;
@@ -388,11 +388,11 @@
 }
 
 .gov-banner[data-form='seat'] .gov-label {
-  font-size: 1em;
+  font-size: max(1em, var(--size-floor, 11.24px));
 }
 
 .gov-banner[data-form='seat'] .gov-chair-words {
-  font-size: 1em;
+  font-size: max(1em, var(--size-floor, 11.24px));
 }
 
 /* The pay plate: a heavy rule and the figures, as an Order's plate in a chair. */
