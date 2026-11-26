@@ -277,10 +277,8 @@ import {
 } from '../sim/state';
 import {
   apostlesRaiseHolySites,
-  availableRites,
   chargeCostWords,
   consecrateError,
-  empireRiteError,
   gainBeliefError,
   healAdjacentError,
   healAdjacentPreview,
@@ -738,7 +736,6 @@ export type ProphetVerb =
   | 'plantHolySite'
   | 'gainBelief'
   | 'proclaim'
-  | 'empireRite'
   // The apostle's two, which ride this list for the Purge's reason exactly: a
   // greyable, blocker-carrying row is a `ProphetRow` whoever is standing on it.
   | 'healAdjacent'
@@ -754,11 +751,10 @@ export type ProphetVerb =
  * offered row is a command the reducer takes and a greyed one carries the
  * reducer's own sentence.
  *
- * `rites` is the one thing no other verb on that sheet has. A rite said over the
- * realm names a **rite** as well as a piece, and each is refused separately — an
- * empire may know two of the five — so the row carries one sub-row per rite it
- * has been taught, each with its own blocker out of `empireRiteError`. Absent on
- * every other verb, which names nothing but the piece.
+ * Every verb on the sheet names nothing but the piece. The prophet's rite over
+ * the realm, which named a rite as well and drew one sub-row for each, left the
+ * prophet on 2026-11-26: the great rite needs no prophet and is started from the
+ * Faith sheet's Rites tab.
  */
 export interface ProphetRow {
   previewCells?: () => readonly CellRef[];
@@ -782,16 +778,6 @@ export interface ProphetRow {
    * this field is only where it is printed.
    */
   cost: string;
-  /** The empire rite's sub-rows, one per rite this realm knows, or absent. */
-  rites?: ProphetRiteRow[];
-}
-
-/** One rite a prophet could say over the realm, with its own refusal. */
-interface ProphetRiteRow {
-  previewCells?: () => readonly CellRef[];
-  rite: RiteId;
-  name: string;
-  blocked: string | null;
 }
 
 /**
@@ -2434,8 +2420,8 @@ export interface GameControls {
    * a row here and nothing in the sheet.
    */
   prophetRows(): ProphetRow[];
-  /** Takes one of the agent's acts. `rite` is the empire rite's, ignored by the rest. */
-  prophetAct(verb: ProphetVerb, rite?: RiteId): void;
+  /** Takes one of the agent's acts. */
+  prophetAct(verb: ProphetVerb): void;
   /** Renames this empire's religion. The Religion sheet's name field. */
   renameReligion(name: string): void;
 
@@ -6320,7 +6306,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     if (!isProphet(unit)) return [];
     // **A price a row, because a prophet has two charges and its acts are not
     // worth the same** (the ruling of 2026-09-10): the founding pair take both
-    // charges, the voice pair take one each, and every figure here is the
+    // charges, the proclamation takes one, and every figure here is the
     // simulation's own (`chargeCostWords`).
     //
     // **One row whose name follows the board** (batch F3): the same verb founds
@@ -6330,7 +6316,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // the interface holds no opinion about a charge.
     const planting = plantingCost(state, localPlayerId);
     const founding = chargeCostWords(state, localPlayerId, planting);
-    const taught = availableRites(state, localPlayerId);
     return [
       {
         verb: 'plantHolySite',
@@ -6361,23 +6346,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
         says: proclaimSays(state, unit.id),
         previewCells: () => proclamationHealingTargets(state, localPlayerId, unit, unit),
         cost: chargeCostWords(state, localPlayerId, 'proclaim'),
-      },
-      {
-        verb: 'empireRite',
-        name: 'Say a rite',
-        // The row itself is refused by the *piece's* questions, which is what
-        // `empireRiteError` answers first for any rite; a rite this realm has
-        // not been taught is refused on its own sub-row rather than greying the
-        // whole verb.
-        blocked: ended ?? empireRiteError(state, localPlayerId, unit.id, taught[0] ?? ''),
-        says: `${chargeCostWords(state, localPlayerId, 'empireRite')}: say one rite over every city you own, for one price`,
-        cost: chargeCostWords(state, localPlayerId, 'empireRite'),
-        rites: taught.map((id) => ({
-          rite: id,
-          name: riteDef(id).name,
-          blocked: ended ?? empireRiteError(state, localPlayerId, unit.id, id),
-          previewCells: () => riteUnitTargets(state, localPlayerId, id),
-        })),
       },
     ];
   }
@@ -6431,15 +6399,13 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * from the state (`reportReligion` in `commit`), because two of the three
    * happen to seats that issued no verb at all.
    */
-  function prophetAct(verb: ProphetVerb, rite?: RiteId): void {
+  function prophetAct(verb: ProphetVerb): void {
     const unit = selectedUnit();
     if (!unit) return;
     const command: Command =
-      verb === 'empireRite'
-        ? { type: 'empireRite', playerId: localPlayerId, unitId: unit.id, rite: rite! }
-        : verb === 'placeRelic' || verb === 'placeBuildingRelic'
-          ? { type: 'placeRelic', playerId: localPlayerId, unitId: unit.id, host: verb === 'placeRelic' ? 'cathedral' : 'belief' }
-          : { type: verb, playerId: localPlayerId, unitId: unit.id };
+      verb === 'placeRelic' || verb === 'placeBuildingRelic'
+        ? { type: 'placeRelic', playerId: localPlayerId, unitId: unit.id, host: verb === 'placeRelic' ? 'cathedral' : 'belief' }
+        : { type: verb, playerId: localPlayerId, unitId: unit.id };
     const result = commit(command);
     if (!result.ok) {
       reject(result.error);

@@ -278,7 +278,7 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
       'A building that supplies faith is a faith building or a building with a positive faith yield, including effects that add faith to that building.',
       'Devout: a devout city is a city of yours that follows a religion whose holy city you hold. A city of a rival is never devout, even when it follows your religion.',
       'Religious units: the Prophet, the [[unit:apostle|Apostle]] and the [[unit:inquisitor|Inquisitor]] are bought with faith in a city. Each has charges, and its entry gives what each act costs. A card can change what an act costs.',
-      'Details: each prophet and each apostle costs more faith than the last, and an inquisitor always costs the same. Each rite a city starts makes the next rite cost more, and a rite a prophet says over every city counts one time for each city. The rites that act at once do not raise the price. An enemy can take a holy site by capturing its hex or pillaging it. A captured city keeps its followers. The Faith screen shows your religion, its beliefs, what the holy city is paid and every city that follows.',
+      'Details: each prophet and each apostle costs more faith than the last, and an inquisitor always costs the same. A rite costs the same each time you start one, and the price rises with each age. An enemy can take a holy site by capturing its hex or pillaging it. A captured city keeps its followers. The Faith screen shows your religion, its beliefs, what the holy city is paid and every city that follows.',
     ],
   ),
   // The pass of 2026-11-21: the Prophet's and the Apostle's entries link each

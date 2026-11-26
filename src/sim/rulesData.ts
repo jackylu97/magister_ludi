@@ -2034,7 +2034,9 @@ interface ReligionRules {
 }
 
 /**
- * The five acts a prophet's charges buy, each with its price.
+ * The four acts a prophet's charges buy, each with its price. A fifth, the rite
+ * said over the realm, left the prophet on 2026-11-26 (the great rite needs no
+ * prophet).
  *
  * `foundReligion` and `plantHolySite` are two keys for what is today one verb
  * (planting *is* founding since Entry LVIII) because they are two questions:
@@ -2047,7 +2049,6 @@ interface ProphetChargeCosts {
   plantHolySite: number;
   gainBelief: number;
   proclaim: number;
-  empireRite: number;
 }
 
 /**
@@ -2258,6 +2259,15 @@ interface ScoreRules {
   theOpus: number;
   /** What one of each voice is worth where the deck is what paid it. */
   perDeckYield: Record<CityYieldKey, number>;
+  /**
+   * What the renown, happiness and authority that sources in play gave are
+   * worth (the ruling of 2026-11-26, `docs/flags.md`, "The score"). Renown is
+   * counted a point at a time, happiness and authority a point for each turn it
+   * was held. The figures are the orchestrator's provisional ones (0.04, 0.2,
+   * 0.2) and wait for a measurement in bot games
+   * (`docs/plans/beta-checklist-2026-11-21.md`).
+   */
+  perInPlayMeter: Record<'renown' | 'happiness' | 'authority', number>;
 }
 
 /**

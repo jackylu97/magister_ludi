@@ -1,7 +1,7 @@
 /**
  * The Faith sheet's Rites tab (batch UX9, `src/ui/ritesTab.ts`), asked on real
  * boards: the order of its rows, rite mode, the start flow and the short look,
- * Escape, the city screen's way in, the faith line, and the prophet's rite over
+ * Escape, the city screen's way in, the faith line, and the great rite over
  * the realm.
  *
  * The tab is three layers (its docblock): the conversation (`RitesView` and the
@@ -23,17 +23,25 @@ import { foundCityAt } from '../../src/sim/cities';
 import { type Command, applyCommand } from '../../src/sim/commands';
 import { getTileAt } from '../../src/sim/map';
 import { isPassable } from '../../src/sim/pathfind';
-import { explainPurchaseCost } from '../../src/sim/purchase';
 import { religionLinesOfCity } from '../../src/sim/ledgerFold';
 import { readCity } from '../../src/sim/readings';
-import { availableRites, cityRite, explainNextRung, riteCostAhead, riteCostFor, riteGate, riteShortfall } from '../../src/sim/religion';
+import {
+  availableRites,
+  cityRite,
+  explainGreatRiteCost,
+  explainNextRung,
+  foldGreatRiteCost,
+  foundReligion,
+  riteCostFor,
+  riteGate,
+  riteShortfall,
+} from '../../src/sim/religion';
 import { LIVE_RITE_IDS, type RiteId, riteDef } from '../../src/sim/religionData';
 import { CITY_YIELD_KEYS } from '../../src/sim/resourceData';
 import {
   type City,
   type GameState,
   bumpRevision,
-  createUnit,
   playerById,
 } from '../../src/sim/state';
 import type { OrderId } from '../../src/sim/statecraftData';
@@ -361,9 +369,9 @@ describe('starting a rite', () => {
     bumpRevision(state);
     let view = selectRite(freshRitesView(state.turn), OMEN);
     view = start(state, view, model(state, view).free[0]!.cityId, OMEN);
-    // The rite just started raised the price of the next one (batch R2a).
+    // The price is flat for the age (2026-11-26): the next rite costs the same.
     const next = riteCostFor(state, 0);
-    expect(next).toBeGreaterThan(cost);
+    expect(next).toBe(cost);
     const shown = model(state, view);
     expect(shown.free.length).toBe(3);
     for (const town of shown.free) {
@@ -387,7 +395,7 @@ describe('starting a rite', () => {
     const line = model(state, view).faith;
     expect(line.bank).toBe(13);
     expect(line.history).toBe(`was ${bank}; Omen Reading started in ${name}.`);
-    // Another rite costs one step more than the one just started (batch R2a).
+    // Another rite costs the same as the one just started.
     expect(line.now).toBe(`Short ${riteCostFor(state, 0) - 13} for another rite.`);
     expect(line.short).toBe(true);
     expect(line.ahead).toMatch(/^Next turn you will have /);
@@ -396,16 +404,14 @@ describe('starting a rite', () => {
   it('counts the bank it can pay for, and next turn’s', () => {
     const { state } = world();
     const cost = riteCostFor(state, 0);
-    // The second rite costs one step more than the first (batch R2a), so two
-    // rites need both prices, and twice the first is not enough.
-    const two = cost + riteCostAhead(state, 0, 1);
-    playerById(state, 0)!.faithPool = two + 1;
+    // The price is flat for the age, so two rites need twice the price.
+    playerById(state, 0)!.faithPool = cost * 2;
     bumpRevision(state);
     const line = model(state, freshRitesView(state.turn)).faith;
     expect(line.history).toBeNull();
     expect(line.now).toBe('Enough for 2 rites now.');
     expect(line.short).toBe(false);
-    playerById(state, 0)!.faithPool = cost * 2;
+    playerById(state, 0)!.faithPool = cost * 2 - 1;
     bumpRevision(state);
     expect(model(state, freshRitesView(state.turn)).faith.now).toBe('Enough for 1 rite now.');
   });
@@ -520,8 +526,8 @@ describe('the city screen’s way in', () => {
   it('says at the menu’s foot what is left after this one', () => {
     const { state, towns } = world();
     const cost = riteCostFor(state, 0);
-    // "Another" is asked at the next rite's price, one step more (batch R2a).
-    const next = riteCostAhead(state, 0, 1);
+    // "Another" is asked at the same price: it is flat for the age.
+    const next = cost;
     playerById(state, 0)!.faithPool = cost + next;
     bumpRevision(state);
     const foot = model(state, ritesViewForTown(freshRitesView(state.turn), towns[0]!.id)).free[0]!.menu!.foot;
@@ -612,63 +618,71 @@ describe('the sheet’s wiring', () => {
   });
 });
 
-// --- the prophet's rite over the realm ------------------------------------------------------------
+// --- the great rite over the realm -----------------------------------------------------------
 
-describe('the prophet’s rite over the whole realm', () => {
-  it('says there is no prophet, and what one costs', () => {
-    const { state, towns } = world();
+/** Seat 0 founds a religion, so it holds the holy city the great rite needs. */
+function holdHolyCity(state: GameState): void {
+  foundReligion(state, playerById(state, 0)!);
+  bumpRevision(state);
+}
+
+/** The great rite's price for seat 0 now. */
+function greatPrice(state: GameState): number {
+  return foldGreatRiteCost(explainGreatRiteCost(state, 0));
+}
+
+describe('the great rite over the whole realm', () => {
+  it('says the empire holds no holy city, and what the rite costs', () => {
+    const { state } = world();
     const realm = model(state, freshRitesView(state.turn)).realm;
-    const price = explainPurchaseCost(state, 0, towns[0]!.id, { kind: 'unit', id: 'prophet' }, 'faith');
-    expect(price).not.toBeNull();
-    expect(realm.why).toBe(`You have no prophet (${price!.total} faith).`);
+    expect(realm.why).toBe('Ada holds no holy city.');
     expect(realm.wanting).toBe(true);
     expect(realm.offer).toBeNull();
-    expect(realm.says).toContain('A prophet says one rite in every town at once');
+    expect(realm.says).toContain('The great rite starts one rite in every town at once.');
+    expect(realm.says).toContain(`It costs ${greatPrice(state)} faith`);
+    // No prophet is asked for.
+    expect(realm.says).not.toContain('prophet');
   });
 
-  it('offers the selected rite with the first prophet that may say it, and which rites it replaces', () => {
+  it('offers the selected rite at the great rite’s price, and which rites it replaces', () => {
     const { state, towns } = world();
     applyCommand(state, { type: 'performRite', playerId: 0, cityId: towns[1]!.id, rite: OMEN } as Command);
-    const prophet = createUnit(state, 0, 'prophet', towns[0]!.col, towns[0]!.row);
-    bumpRevision(state);
+    holdHolyCity(state);
     const idle = model(state, freshRitesView(state.turn)).realm;
     expect(idle.offer).toBeNull();
-    expect(idle.why).toBe('Pick a rite above to say it over the realm with your prophet.');
+    expect(idle.why).toBe('Pick a rite above to start it in every town.');
     expect(idle.says).toContain('It replaces the rites your towns are keeping: Omen Reading in 1 town.');
     const offered = model(state, selectRite(freshRitesView(state.turn), 'riteOfTheHarvest')).realm;
     expect(offered.offer).toEqual({
-      unitId: prophet.id,
       rite: 'riteOfTheHarvest',
       name: 'Rite of the Harvest',
-      look: { look: 'buy', bank: 'faith', price: riteCostFor(state, 0) },
+      look: { look: 'buy', bank: 'faith', price: greatPrice(state) },
     });
+    // Four towns at half a rite's price each: twice a rite's price.
+    expect(greatPrice(state)).toBe(riteCostFor(state, 0) * 2);
   });
 
   it('greys its button with "short N" when the bank is all that stops it', () => {
-    const { state, towns } = world();
-    createUnit(state, 0, 'prophet', towns[0]!.col, towns[0]!.row);
-    const cost = riteCostFor(state, 0);
-    playerById(state, 0)!.faithPool = cost - 9;
+    const { state } = world();
+    holdHolyCity(state);
+    const price = greatPrice(state);
+    playerById(state, 0)!.faithPool = price - 9;
     bumpRevision(state);
     const realm = model(state, selectRite(freshRitesView(state.turn), OMEN)).realm;
-    expect(realm.offer?.look).toEqual({ look: 'short', bank: 'faith', price: cost, need: 9 });
+    expect(realm.offer?.look).toEqual({ look: 'short', bank: 'faith', price, need: 9 });
   });
 
   it('records every town it landed on as started now', () => {
     const { state, towns } = world();
-    const prophet = createUnit(state, 0, 'prophet', towns[0]!.col, towns[0]!.row);
+    holdHolyCity(state);
     playerById(state, 0)!.faithPool = 300;
     bumpRevision(state);
     let view = selectRite(freshRitesView(state.turn), OMEN);
     const before = playerById(state, 0)!.faithPool;
-    const result = applyCommand(state, {
-      type: 'empireRite',
-      playerId: 0,
-      unitId: prophet.id,
-      rite: OMEN,
-    } as Command);
+    const result = applyCommand(state, { type: 'greatRite', playerId: 0, rite: OMEN } as Command);
     expect(result.ok).toBe(true);
     const landed = towns.filter((town) => cityRite(state, town) === OMEN).map((town) => town.id);
+    expect(landed).toHaveLength(towns.length);
     view = noteRealmRite(view, state.turn, OMEN, landed, before, playerById(state, 0)!.faithPool);
     const shown = model(state, view);
     expect(shown.kept.every((town) => town.startedNow)).toBe(true);
@@ -855,7 +869,7 @@ describe('the drawing', () => {
         selectRite: (rite) => calls.push(`select ${rite}`),
         toggleMenu: (cityId) => calls.push(`menu ${cityId}`),
         start: (cityId, rite) => calls.push(`start ${cityId} ${rite}`),
-        sayOverRealm: (unitId, rite) => calls.push(`realm ${unitId} ${rite}`),
+        sayOverRealm: (rite) => calls.push(`realm ${rite}`),
         openCity: (cityId) => calls.push(`open ${cityId}`),
       },
     };
@@ -967,13 +981,11 @@ describe('under The Capitulary of Herstal', () => {
     const { state, towns } = world();
     const player = playerById(state, 0)!;
     const plain = riteCostFor(state, 0);
-    const plainNext = riteCostAhead(state, 0, 1);
     player.statecraft.doctrines.push('theCapitularyOfHerstal');
     bumpRevision(state);
     const cost = riteCostFor(state, 0);
-    const next = riteCostAhead(state, 0, 1);
+    const next = cost;
     expect(cost).toBe(Math.floor(plain / 2));
-    expect(next).toBe(Math.floor(plainNext / 2));
 
     player.faithPool = cost + next;
     bumpRevision(state);

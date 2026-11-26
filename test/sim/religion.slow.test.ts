@@ -43,7 +43,7 @@ import { foundingErrorAt, tileOwnerPlayerId } from '../../src/sim/cities';
 import { createGame, dispatch, replay, snapshotState } from '../../src/sim/game';
 import { getTileAt, mapRange, neighborTiles, tileHex } from '../../src/sim/map';
 import { isPassable } from '../../src/sim/pathfind';
-import { availableRites, empireRiteError, riteError } from '../../src/sim/religion';
+import { availableRites, greatRiteError, riteError } from '../../src/sim/religion';
 import { type PurchasableItem, explainPurchaseCost } from '../../src/sim/purchase';
 import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
 import { type OrderId, orderDef } from '../../src/sim/statecraftData';
@@ -199,24 +199,20 @@ function playFaithful(maxTurns: number): {
       } as Command);
     }
 
-    // **A rite over the whole realm, then the ground.** A prophet has two
-    // charges and `plantHolySite` spends the *piece*, so the order matters: the
-    // realm-wide rite takes one charge and the planting takes what is left —
-    // the founding for the first prophet and, since batch F3, a further holy
-    // site for every one after it.
-    // This is the one rite a scripted seat can be *sure* of — `empireRite`
-    // needs no Chapel anywhere, and the Chapel is behind an uncommon wildcard
-    // Order (see the note on the determinism test).
+    // **The ground, then the great rite over the whole realm.** A prophet
+    // plants: the founding for the first prophet and, since batch F3, a further
+    // holy site for every one after it. The great rite (2026-11-26) needs no
+    // prophet, only the holy city the founding raised.
     for (const unit of [...g.state.units]) {
       if (unit.ownerId !== 0 || unitDef(unit.type).prophesies !== true) continue;
-      for (const rite of availableRites(g.state, 0)) {
-        if (empireRiteError(g.state, 0, unit.id, rite) !== null) continue;
-        if (dispatch(g, { type: 'empireRite', playerId: 0, unitId: unit.id, rite } as Command).ok) {
-          ritesPerformed += 1;
-        }
-        break;
-      }
       dispatch(g, { type: 'plantHolySite', playerId: 0, unitId: unit.id } as Command);
+    }
+    for (const rite of availableRites(g.state, 0)) {
+      if (greatRiteError(g.state, 0, rite) !== null) continue;
+      if (dispatch(g, { type: 'greatRite', playerId: 0, rite } as Command).ok) {
+        ritesPerformed += 1;
+      }
+      break;
     }
 
     // **And a rite is a town's verb** (schema 74): the seat says one in

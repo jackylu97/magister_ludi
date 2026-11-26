@@ -334,10 +334,10 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   `science` use (beakers equal to that food) went in batch R1, when The Terraces
   of Moray became a rider on the `levy` moment. Since batch DT19 there is also `rite`
   (Human Sacrifice, in the capital): the command names a rite (`rite`), and
-  `sayRiteOverRealm` starts it in every town the seat holds, as a prophet's rite
+  `sayRiteOverRealm` starts it in every town the seat holds, as the great rite
   does, for the citizen alone, with no faith and no prophet. A rite that acts at
-  once is refused (`realmRiteError`, shared with the prophet's gate), and each
-  town reached raises the rite price. A card's `after` hangs timed effects
+  once is refused (`realmRiteError`, shared with the great rite's gate). A
+  card's `after` hangs timed effects
   on the town (Seasonal Levies); `returnsAfter` sends the citizen home later
   (The Mit'a: `CityLevyRecord.returns`, given back by the `levyReturns` phase
   with no growth riders); `noWaitEvery` lifts the wait on some turns of the
@@ -1228,7 +1228,7 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
 - A founding draws one unused name. It prefers the pantheon’s axes, then uses
   the rest of the roster. The cap is ⌈2/3 × real players⌉.
 - **The clergy**: the prophet (two charges; founding, a further holy site, or a
-  belief takes both; a proclamation or an empire rite takes one), the apostle
+  belief takes both; a proclamation takes one), the apostle
   (two charges; proclaim, heal, place a relic), the inquisitor (purge, plus a
   standing adjacency aura). The **augur is retired** — a rite is a city's verb
   now. Charge prices are read in one place (`chargeCostOf(state, playerId,
@@ -1239,18 +1239,32 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
   apostle may raise a further holy site at the same price, for an empire that
   has founded a religion, and the unit sheet shows it the row while the rule
   holds.
-- **Rites** are town actions paid for with faith. Each town has one place, or two with The Double Feast. Every live rite lasts ten base turns. The Octave adds 100%, the Chapel in the starting town adds 50%, and Chichen Itza adds 50%. These bonuses add before the game calculates the duration. A prophet can start a rite over the realm. The Rites Commonwealth also lets the capital start a realm rite. All towns use the capital’s duration. Each town credits the start and each subsequent tenth turn while the rite remains active. Only actual starts raise the faith price.
+- **Rites** are town actions paid for with faith. Each town has one place, or two with The Double Feast. Every live rite lasts ten base turns. The Octave adds 100%, the Chapel in the starting town adds 50%, and Chichen Itza adds 50%. These bonuses add before the game calculates the duration. The great rite starts a rite over the realm (see below), and The Rites Commonwealth lets the capital start one. All towns use the capital’s duration. Each town credits the start and each subsequent tenth turn while the rite remains active.
 - The Votive Offering adds production equal to the town’s faith each turn. The Restoring of the Host heals friendly units within three hexes of its town each turn. The Vigil of Arms gives strength to friendly units in range when it starts. Consecration of the Bounds adds culture on resource hexes and speeds up border growth. The Rite of Plenty gives gold per citizen. The Night Watch gives science per citizen, the Rite of Naming gives food per citizen, and Hallowing adds faith on improved hexes.
 
-- **The rite price** (batch R2a). A rite costs `rite.costBase` plus
-  `rite.costPerRiteStarted` for each rite the empire has started
-  (`Player.ritesStarted`, absent until the first). The research age does not
-  set it. Only the initial start in each town raises the price. A realm rite
-  charges the current price once and records one start in each town it reaches.
-  `riteCostAhead` and `ritesAffordable` quote the rising price in the faith
-  sheet. Every active rite credits its town and population again on each
-  tenth turn it remains active. These later credits pay card riders and
-  advance tallies without changing the price.
+- **The rite price** (the ruling of 2026-11-26, schema 270). A rite costs a
+  flat price for the empire's age, `rite.costByAge` (15, 30, 50, 120 faith in
+  ages I to IV). Starting a rite does not raise the next price, and
+  `Player.ritesStarted` is gone. `riteCostFor` is the one reading; a `riteCost`
+  card (The Capitulary of Herstal, the Great Ziggurat in its town) applies
+  inside it, floored once. `ritesAffordable` is the bank over the price. Every
+  active rite credits its town and population again on each tenth turn it
+  remains active; these credits pay card riders and advance tallies.
+- **The great rite** (the same ruling). An empire that holds a holy city
+  (`heldReligions`) starts one known rite in every town it owns with the
+  command `greatRite {rite}`, and no prophet. It costs
+  `rite.greatRitePercentPerTown` (half) of a rite's price for each town, summed
+  and floored once (`explainGreatRiteCost`, `foldGreatRiteCost`). The gate is
+  `greatRiteGate` (`greatRiteUnavailable`, then `realmRiteError`, then the
+  bank). It replaces what each town keeps through `sayRiteOverRealm`, so under
+  The Double Feast a free place is used first and the older rite is lost only
+  when both places are taken. The prophet's `empireRite` act and command are
+  gone. For the Rites tab: `riteCostFor`, `foldGreatRiteCost`,
+  `greatRiteGate`, `explainRitePreview` with `riteVoicesByGain`,
+  `keptRitesByTown` and `ritesDisplacedBy`, all in `src/sim/religion.ts`
+  except the preview (`src/sim/cardImpact.ts`). The bots price it in the faith
+  book (`greatRitePlan`, `wants.ts`) and send it from the spend arm; they never
+  buy a prophet for it.
 - **The faith's reach** (Devotion batch DV5).
   - The `found` occasion carries the citizens the new town is founded with,
     and a grant's `pressure` can be a share of the moment (`fromOccasion`).
@@ -1285,8 +1299,8 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
     the reading for "keeps any rite", so the `keepingRite` scope, the
     `citiesKeepingRite` count and The Festival Calendar do not pay twice.
     The rite gate refuses a rite the town already keeps, or a town with no
-    free place. A prophet's rite over the realm takes a free place, or the
-    place of the town's older rite (`ritesDisplacedBy`, which the rite
+    free place. A rite over the realm (the great rite) takes a free place, or
+    the place of the town's older rite (`ritesDisplacedBy`, which the rite
     preview reads too). With one place every rite is placed as before.
   - The behaviour rule `faithfulKillsConvert` (The Turning of Swords) is read
     in `applyCombat` beside Blood Brothers' `barbarianKillsConvert`. An
@@ -1553,6 +1567,39 @@ earned).
     lights on the winner's rod and slides home; then the standings rise.
   - "Look at the board" (Escape): the close comes down and the game goes on.
   - "Back to the title": the standings' own path to the landing.
+- **The Standings** (`src/ui/victoryScreen.ts`) open with S or the corner
+  panel's Standings mark, and are the last page after the Opus close. The
+  screen takes the whole window as the dark table, under a painted band (the
+  asset key `standings` in `src/ui/screenBands.ts`; a strip of the win ending
+  stands in until its painting exists).
+  - The main view is one plaque for each empire, in rank order: pennant,
+    rank, portrait (the face in the middle of the frame, from
+    `LEADER_PORTRAIT_FACES`), name and score.
+  - A press on a plaque turns the plaques into rods, one bar of parts for
+    each empire, with the pressed empire larger. A press on a part names its
+    row and brings that part to the start of every rod.
+  - Each part is one line of `explainScore`, except that every line with a
+    `voice` marker joins one part, "Cards in play". A rod's length is
+    `foldScore`. A press on "Cards in play" names its sum and lists its lines
+    that paid points in the line at the foot.
+  - The plaques and the rods are the whole screen: no table of every line
+    (ruled 2026-11-26). Escape in the rods goes back to the plaques; on the
+    plaques it closes the screen.
+- **The score** (`explainScore`, `src/sim/score.ts`; weights in
+  `rules.score`). Eight result lines, then nine lines marked with a `voice`
+  (`ScoreVoice`): the six yields the sources in play paid over the game
+  (`yieldTallies` and `inPlayYieldTallies`, `perDeckYield`), then renown,
+  happiness and authority from the same sources (the ruling of 2026-11-26,
+  schema 270). `recordDeckTally` (`ledgerFold.ts`) adds the three once a turn
+  from `explainInPlayMeters` to `PlayerStatecraft.inPlayMeterTallies`: renown
+  is the trickle paid, and happiness and authority add the level held that
+  turn. "Sources in play" is the six tallies' reading (`inPlaySource`): every
+  card, and the wonders, empire buildings and chair buildings; never an
+  ordinary building, a luxury or the palace. `isYieldVoice` tells the six yields
+  from the three. The weights `perInPlayMeter` (renown 0.04, happiness 0.2,
+  authority 0.2) are provisional and wait for a measurement in bot games
+  (`docs/plans/beta-checklist-2026-11-21.md`). The calibrated wager's score
+  metric (`wagerMilestones.ts`) folds the same list, so it counts the three too.
 
 ## The bots
 
@@ -1631,8 +1678,8 @@ and for the cards (`explainCitizenLevy`, `value.ts`):
 - what the citizen buys: hammers or beakers, the hammers of a piece the seat
   wants now (a soldier while the army or a garrison is short, a worker while a
   town is raising one, a settler while the next town waits on one), or a rite
-  (`bestLevyRite`: one town's blessing times the towns with a free place for it,
-  less what the rise in the rite price costs the next rite);
+  (`bestLevyRite`: one town's blessing times the towns with a free place for it;
+  the rite price no longer rises, so nothing is taken off for it);
 - less the citizen: the food it took to grow it, a small town's premium and,
   taken off, the contentment it stops demanding while the town grows it back;
 - plus what the seated cards add to a levy.
@@ -2096,9 +2143,15 @@ Eight root pages, all named in `vite.config.ts` inputs:
   so the cluster sits right of the page's centre. Both sheets close with the
   star chart's "×" (`.tech-close`).
 - **The crowded council** (ruled 2026-11-25, `docs/flags.md`). `councilLayout`
-  tries the fixed card forms in order: `large` (236 by 256, a window 1600 px
-  wide or more only), `full`, `mid`, `compact`, `narrow`. If none fits, the
-  chairs take the `brief` card: the compact form's 187 px width, the card's
+  tries the fixed card forms in order: `large` (a window 1600 px wide or more
+  only; the face drawn at 236 px in a box 236 to 264 px wide, as the row's
+  room allows, `LARGE_CARD`, and 256 px tall), `full`, `mid`, `compact`,
+  `narrow`. On a large window the government's column is 224 px wide, or
+  162 px beside the compact forms (`COUNCIL_FRAME.governmentLarge`), and the
+  hand's cards (240 px), the slips (252 px) and the band's tabs and buttons
+  are wider too, so the larger text wraps no sooner (the user, 2026-11-26).
+  If none fits, the chairs take the `brief` card: the compact form's 187 px
+  width, the card's
   type, its name and what it pays now, and no rule text or picture. Its height
   is computed from the room (`CouncilLayout.card`), at most 180 and at least
   `BRIEF_CARD.least` (96 px). The hand keeps `fanMax` first and gives up height
@@ -2110,25 +2163,35 @@ Eight root pages, all named in `vite.config.ts` inputs:
   and the hand stay at the window's foot at every size. A brief or compact
   card lifts its full face on hover or focus. Fifteen chairs at 1280 by 720
   take the brief card at 118 px; at 1728 by 1117 the large card.
-- **The type scale** (ruled 2026-11-25; `src/style.css`, the `:root` block).
-  typescale.com's Major Second: `--scale-base` 16 px and `--scale-ratio`
-  1.125, each step the one below times the ratio, from `--scale-minus-3`
-  (11.24 px) to `--scale-9` (46.18 px). The roles sit on steps: note 11.24,
-  label and interface 12.64, body 14.22, name 16, heading 20.25, title 32.44,
-  display 46.18; the plate size (120 px) stays outside the scale. On a window
-  1600 px wide or more one media query sets the base to 18 px, so every role
-  is one step larger (`LARGE_WINDOW_MIN_WIDTH` in `councilLayout.ts` is the
-  same width). The floors: no text under 11.24 px at any window size
-  (`--size-floor`, which does not step up, is the floor inside a `max()`), and
-  no sentence under 12.64 px. Interface text is set in the tokens; the sizes
-  left in px are a card picture's, the pantheon wheel's SVG text, the
-  meter marks of the tight top bar, and sizes that already follow the window
-  (`clamp()` with `vh` or `vw`). Card faces size their text from the card's
-  width (a 21st of it), so the Council's large card, the fan and the
-  whole-hand layer draw a larger card on a large window instead. The star
-  chart shrinks only as far as keeps its smallest text at the floor
-  (`leastChartScale`), and scrolls for the rest. `test/ui/typeScale.test.ts`
-  pins the scale, the large-window step and the floors.
+- **The type scale** (ruled 2026-11-25 and 2026-11-26; `src/style.css`, the
+  `:root` block and the media query after it). Two sets of sizes; the
+  window's width alone decides (`LARGE_WINDOW_MIN_WIDTH` in
+  `councilLayout.ts`, 1600 px).
+  - Under 1600 px wide (the defaults): the roles have their sizes from before
+    commit 10d51025. Note 11, label 12, interface 13, body 14, name 16,
+    heading 20, title 32, display 44 px. The floors are 11 px for any text
+    (`--size-floor`) and 12 px for a sentence.
+  - At 1600 px wide or more (one media query that sets only the tokens):
+    typescale.com's Major Second from a base of 18 px. Note 12.64, label and
+    interface 14.22, body 16, name 18, heading 22.78, title 36.49, display
+    51.96 px. The floors are 11.24 px for any text and 12.64 px for a
+    sentence.
+  - The steps `--scale-minus-3` to `--scale-9` are the Major Second
+    (`--scale-ratio` 1.125) from `--scale-base`: 16 px in the small set, so
+    11.24 to 46.18 px, and 18 px in the large set. A rule that needs a size
+    between the roles names a step. The plate size (120 px) stays outside the
+    scale.
+  - Interface text is set in the tokens; the sizes left in px are a card
+    picture's, the pantheon wheel's SVG text, the meter marks of the tight top
+    bar, and sizes that already follow the window (`clamp()` with `vh` or
+    `vw`). Card faces size their text from the card's width (a 21st of it), so
+    the Council's large card, the fan and the whole-hand layer draw a larger
+    card on a large window instead.
+  - The star chart: under 1600 px wide it shrinks as far as `CHART_SCALE_MIN`
+    (0.85) to fit the window, as before 10d51025. On a large window it shrinks
+    only as far as keeps its smallest text at 11.24 px (`leastChartScale`),
+    and scrolls for the rest.
+  - `test/ui/typeScale.test.ts` pins both sets and both floors.
 - **A card that acts on another chair** (stage 8; the user, 2026-11-19, on The
   Grand Vizier): the Council screen marks the chair it acts on with an open
   gilt lozenge on the chair's label, and the acting card with a filled one.

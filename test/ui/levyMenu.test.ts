@@ -13,7 +13,7 @@ import { type Command } from '../../src/sim/commands';
 import { dispatch, type Game } from '../../src/sim/game';
 import { getTileAt } from '../../src/sim/map';
 import { availableRites, cityRite } from '../../src/sim/religion';
-import { RELIGION, type RiteId } from '../../src/sim/religionData';
+import type { RiteId } from '../../src/sim/religionData';
 import { RULES } from '../../src/sim/rulesData';
 import { type City, bumpRevision, playerById } from '../../src/sim/state';
 import type { DoctrineId, OrderId } from '../../src/sim/statecraftData';
@@ -147,12 +147,10 @@ describe('the rite line (Human Sacrifice, batch DT19)', () => {
     expect(votive).toBeUndefined();
   });
 
-  it('says what the rite costs: the citizen, and the rise in the next rite’s price', () => {
+  it('says what the rite costs: the citizen alone, since a rite price no longer rises', () => {
     const { g, city } = sacrificing();
     const line = levyMenuModel(g.state, 0, city)!.lines[0]!;
-    expect(line.source).toBe(
-      `Human Sacrifice: no faith and no prophet; your next rite costs ${RELIGION.rite.costPerRiteStarted} more faith`,
-    );
+    expect(line.source).toBe('Human Sacrifice: one rite in every town, for no faith');
   });
 
   it('sends the rite it was pressed for, and the reducer takes that command', () => {

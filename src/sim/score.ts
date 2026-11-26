@@ -2,11 +2,23 @@ import { standingCardCombatLines } from './statecraft/evaluator';
 import { rankStrengthLines } from './ranks';
 import { isCombatant, unitDef } from './unitData';
 import { BUILDING_IDS, buildingDef, type BuildingId } from './buildingData';
-import { foldDeckLedger } from './ledgerFold';
+import { IN_PLAY_METERS, type InPlayMeter, foldDeckLedger, foldInPlayMeters } from './ledgerFold';
 import { CITY_YIELD_KEYS, type CityYieldKey } from './resourceData';
 import { RULES } from './rulesData';
 import { citiesOf, playerById, wondersHeldBy, type GameState } from './state';
 import { highestAge } from './techData';
+
+/**
+ * What a "Cards in play" line of the score counts: one of the six yields, or
+ * renown, happiness or authority (the ruling of 2026-11-26). The marker on a
+ * score line that the Standings group under "Cards in play".
+ */
+export type ScoreVoice = CityYieldKey | InPlayMeter;
+
+/** True for a voice that is one of the six yields, which have a glyph each. */
+export function isYieldVoice(voice: ScoreVoice): voice is CityYieldKey {
+  return (CITY_YIELD_KEYS as readonly string[]).includes(voice);
+}
 
 /**
  * One line of a score: what it counts, how many, what one is worth, and the
@@ -27,13 +39,15 @@ export interface ScoreLine {
   /** `count × weight`, floored. The only arithmetic on a line. */
   value: number;
   /**
-   * The voice, on the six lines the deck pays and on nothing else.
+   * The voice, on the nine lines the sources in play paid and on nothing else:
+   * the six yields, then renown, happiness and authority (schema 270).
    *
-   * A **marker**, so the sheet's "what your statecraft paid" line can find those
-   * six without reading their labels — a label is words, and words are the one
-   * thing on this list that is allowed to be rewritten.
+   * A **marker**, so the sheet's "Cards in play" group can find those nine
+   * without reading their labels — a label is words, and words are the one
+   * thing on this list that is allowed to be rewritten. `isYieldVoice` tells
+   * the six yields from the three others.
    */
-  voice?: CityYieldKey;
+  voice?: ScoreVoice;
 }
 
 /**
@@ -140,6 +154,17 @@ export function explainScore(
   for (const key of CITY_YIELD_KEYS) {
     lines.push({
       ...line(voiceLabel(key), tally[key], rules.perDeckYield[key]),
+      voice: key,
+    });
+  }
+  // **Renown, happiness and authority from the same sources** (the ruling of
+  // 2026-11-26), lifetime sums like the six above: renown a point at a time,
+  // happiness and authority a point for each turn it was held
+  // (`PlayerStatecraft.inPlayMeterTallies`, written by `recordDeckTally`).
+  const meters = foldInPlayMeters(player?.statecraft.inPlayMeterTallies ?? []);
+  for (const key of IN_PLAY_METERS) {
+    lines.push({
+      ...line(voiceLabel(key), meters[key], rules.perInPlayMeter[key]),
       voice: key,
     });
   }

@@ -408,6 +408,7 @@ import {
   placeRelicError,
   plantHolySiteError,
   plantingCost,
+  greatRiteError,
   riteError,
 } from '../sim/religion';
 import { riteDef } from '../sim/religionData';
@@ -5258,6 +5259,7 @@ function readBankSpend(
       want.buy === undefined &&
       want.ground === undefined &&
       want.rite === undefined &&
+      want.greatRite === undefined &&
       want.route === undefined
     ) {
       continue;
@@ -5345,6 +5347,17 @@ function readBankSpend(
         continue;
       }
       return sent(riteDecision(state, player, best.want, bar, candidates));
+    }
+    // **The great rite** (2026-11-26) is a fourth faith verb: its gate is
+    // `greatRiteError` and its command names no town and no piece.
+    const great = best.want.greatRite;
+    if (great !== undefined) {
+      const refusal = greatRiteError(state, player.id, great.rite);
+      if (refusal !== null) {
+        best.candidate.rejected = refusal;
+        continue;
+      }
+      return sent(greatRiteDecision(state, player, best.want, bar, candidates));
     }
     // **A route is the fourth verb the treasury fires** (batch R1). Its gate is
     // two sentences and both are the simulation's — `routeStartable` for the
@@ -5468,6 +5481,38 @@ function riteDecision(
         : `against ${round1(worthPerCoin(bar))} for ${bar.label}.`),
     candidates,
     focus: { col: city.col, row: city.row },
+  };
+}
+
+/**
+ * **The great rite, said** (the ruling of 2026-11-26): one rite in every town,
+ * for the great rite's price, with no prophet. Its own function for
+ * `riteDecision`'s reason: a different verb held to a different gate.
+ */
+function greatRiteDecision(
+  state: GameState,
+  player: Player,
+  best: Want,
+  bar: Want | null,
+  candidates: BotCandidate[],
+): BotDecision {
+  const great = best.greatRite!;
+  const capital = capitalCityOf(state, player.id);
+  for (const candidate of candidates) {
+    if (candidate.label === best.label && candidate.rejected === undefined) candidate.chosen = true;
+  }
+  return {
+    kind: 'purchase',
+    command: { type: 'greatRite', playerId: player.id, rite: great.rite },
+    subject: capital?.name ?? seatName(state, player.id),
+    summary:
+      `Starts ${riteDef(great.rite).name} in every town with the great rite for ${best.price} faith — ` +
+      `${round1(worthPerCoin(best))} a coin, ` +
+      (bar === null
+        ? 'and this empire has nothing it would rather hold for.'
+        : `against ${round1(worthPerCoin(bar))} for ${bar.label}.`),
+    candidates,
+    ...(capital === undefined ? {} : { focus: { col: capital.col, row: capital.row } }),
   };
 }
 

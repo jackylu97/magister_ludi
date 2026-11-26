@@ -394,21 +394,23 @@ interface RerollConfig {
 }
 
 /**
- * **What a rite costs an empire**, in faith (batch R2a,
- * `docs/plans/devotion-review-2026-10-28.md` rule 1).
+ * **What a rite costs an empire**, in faith (the user's ruling of 2026-11-26,
+ * `docs/flags.md`, "Rite prices").
  *
- * The price is `costBase + costPerRiteStarted × (rites this empire has
- * started)`: 20, then 25, 30 and so on. The user asked for rites that are cheap
- * to start and dearer each time the empire starts one, so the count of rites
- * started (`Player.ritesStarted`) sets the price. The research age no longer
- * does. Until this batch the price was a list by age (40 · 56 · 72 · 90).
+ * A flat price for each age of the empire: 15, 30, 50 and 120 faith in ages I
+ * to IV. The price does not rise with the rites the empire has started. The
+ * rising price of batch R2a (20, plus 5 for each rite started) is gone. An
+ * empire past the last age in the list pays the last price.
+ *
+ * The great rite starts one rite in every town the empire owns, and costs
+ * `greatRitePercentPerTown` percent of a rite's price for each town.
  */
 interface RiteCostConfig {
   keptInterval: number;
-  /** What the empire's first rite costs, in faith. */
-  costBase: number;
-  /** What each rite the empire has started adds to the price of the next, in faith. */
-  costPerRiteStarted: number;
+  /** What a rite costs in ages I, II, III and IV, in faith. One entry for each age. */
+  costByAge: number[];
+  /** The great rite's price for each town, as a percent of a rite's price there. */
+  greatRitePercentPerTown: number;
 }
 
 /**
@@ -674,21 +676,19 @@ export function riteAbility(id: RiteId): AbilityId {
 }
 
 /**
- * **What a rite asks of the faith bank**, for an empire that has started this
- * many rites (batch R2a).
+ * **What a rite asks of the faith bank** in an age (the ruling of 2026-11-26).
  *
- * The base, plus the step once for each rite started. A count below nought or
- * with a fraction is read as the whole number below it, at nought or more, so
- * a hand-edited save cannot make a rite cheaper than the base. The price is
- * floored once and is never below nought.
+ * `age` counts from 1. An age below 1 reads as age I, and an age past the end
+ * of the list reads as the last entry, so a fifth age pays the fourth age's
+ * price until the data says otherwise. The price is never below nought.
  *
- * `riteCostFor` (`religion.ts`) is the reading every surface asks; it hands
- * this the empire's own count.
+ * `riteCostFor` (`religion.ts`) is the reading every surface asks. It hands
+ * this the empire's own age and applies the cards that change the price.
  */
-export function riteCost(ritesStarted: number): number {
-  const { costBase, costPerRiteStarted } = RELIGION.rite;
-  const started = Math.max(0, Math.floor(ritesStarted));
-  return Math.max(0, Math.floor(costBase + costPerRiteStarted * started));
+export function riteCost(age: number): number {
+  const prices = RELIGION.rite.costByAge;
+  const at = Math.min(prices.length - 1, Math.max(0, Math.floor(age) - 1));
+  return Math.max(0, prices[at] ?? 0);
 }
 
 /**
@@ -775,10 +775,13 @@ export function religionDataProblems(knownTechs: readonly string[]): string[] {
   // leaves are tuned together or not at all, so a row that paid a different
   // figure from the one this table names would be two answers to one question.
   if (RELIGION.relicFaith < 0) problems.push('a relic pays a negative amount of faith');
-  // A negative base or step would let a rite pay the empire to start it.
-  if (!(RELIGION.rite.costBase >= 0)) problems.push('a rite has no price, or a negative one');
-  if (!(RELIGION.rite.costPerRiteStarted >= 0)) {
-    problems.push('the step a rite adds to the next rite price is missing or negative');
+  // A negative price would let a rite pay the empire to start it.
+  const prices = RELIGION.rite.costByAge;
+  if (!Array.isArray(prices) || prices.length === 0 || prices.some((price) => !(price >= 0))) {
+    problems.push('a rite has no price in some age, or a negative one');
+  }
+  if (!(RELIGION.rite.greatRitePercentPerTown >= 0)) {
+    problems.push('the great rite has no price for each town, or a negative one');
   }
   if (!Number.isInteger(RELIGION.rite.keptInterval) || RELIGION.rite.keptInterval <= 0) problems.push('Invalid interval for kept rites');
   for (const id of ALL_BELIEF_IDS) {

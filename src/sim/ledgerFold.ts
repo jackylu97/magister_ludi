@@ -68,8 +68,8 @@
  * part of it, so the faith screen's two tabs quote one figure for a town.
  *
  * A leaf above the readings, deliberately: this module imports the empire's
- * reading, the town's own list and the class vocabulary, and **nothing imports
- * it back**. `wagers.ts`, `score.ts`, `turn.ts` (the writer's one caller) and
+ * reading, the town's own list, the meters, the renown list and the class
+ * vocabulary, and **nothing imports it back**. `wagers.ts`, `score.ts`, `turn.ts` (the writer's one caller) and
  * `ledgerScreen.ts` are its readers.
  */
 
@@ -78,7 +78,9 @@ import { type LedgerClass, LEDGER_CLASSES, classifyCard } from './ledgerClass';
 import { buildingOpensChairs } from './statecraft/council';
 import { oneOfAKind } from './statecraft/evaluator';
 import { isBuildingId, isWonder, type BuildingId } from './buildingData';
-import { type TownReading, readEmpire } from './readings';
+import { type TownReading, readEmpire, readMeter } from './readings';
+import { type MeterContribution, meterCardShares } from './meters';
+import { explainRenownByTown } from './renown';
 import { CITY_YIELD_KEYS, resourceDef, type ResourceId, type CityYieldKey } from './resourceData';
 import { type City, type GameState, type ReligionId, realPlayers } from './state';
 import type { CardId } from './statecraftData';
@@ -627,6 +629,10 @@ export function foldDeckLedger(lines: readonly { paid: CityYields }[]): CityYiel
  *
  * Announces nothing, deliberately: no slate tenant folds a yield from this
  * field — the score reads it and the score is not a memo.
+ *
+ * It also writes `PlayerStatecraft.inPlayMeterTallies` (schema 270): the
+ * renown, happiness and authority the sources in play gave this turn
+ * (`explainInPlayMeters`), added to each source's lifetime row.
  */
 export function recordDeckTally(state: GameState): void {
   for (const player of realPlayers(state)) {
@@ -636,6 +642,11 @@ export function recordDeckTally(state: GameState): void {
     accumulatePaid(sc.yieldTallies, explainDeckLedger(state, player.id));
     const other = nonDeckSources(state, player.id);
     if (other.length > 0) accumulatePaid(sc.inPlayYieldTallies ??= [], other);
+    // The renown, happiness and authority the same sources gave this turn
+    // (schema 270). Read at the same moment, so the nine score lines count the
+    // same turns.
+    const meters = explainInPlayMeters(state, player.id);
+    if (meters.length > 0) accumulateMeters(sc.inPlayMeterTallies ??= [], meters);
   }
 }
 
@@ -644,6 +655,111 @@ function accumulatePaid<T extends string>(rows: PaidSource<T>[], turn: PaidSourc
     if (!VOICES.some((key) => line.paid[key] !== 0)) continue;
     const row = lineFor(rows, line.card);
     for (const key of VOICES) row.paid[key] += line.paid[key];
+  }
+}
+
+// --- renown, happiness and authority from sources in play (schema 270) -----
+
+/**
+ * The three figures beside the six yields that a source in play can give: the
+ * ruling of 2026-11-26 (`docs/flags.md`, "The score"), "add renown, happiness,
+ * and authority to this score, basically all yields that appear in the 'in-play'
+ * screen".
+ */
+export const IN_PLAY_METERS = ['renown', 'happiness', 'authority'] as const;
+export type InPlayMeter = (typeof IN_PLAY_METERS)[number];
+export type InPlayMeters = Record<InPlayMeter, number>;
+
+/** One source's part of the three this turn, keyed as `inPlayYieldTallies` keys a row. */
+interface InPlayMeterLine {
+  card: string;
+  paid: InPlayMeters;
+}
+
+function emptyInPlayMeters(): InPlayMeters {
+  return { renown: 0, happiness: 0, authority: 0 };
+}
+
+/** The row for a source in a list of meter lines, opened in first-met order if absent. */
+function meterLineFor(lines: InPlayMeterLine[], card: string): InPlayMeterLine {
+  let held = lines.find((line) => line.card === card);
+  if (held === undefined) {
+    held = { card, paid: emptyInPlayMeters() };
+    lines.push(held);
+  }
+  return held;
+}
+
+/**
+ * One meter line, shared out to the sources in play that paid it: each card's
+ * part (`meterCardShares`) whose card passes `inPlaySource`, and the building's
+ * own part (the line less its cards) when the building does. So a wonder's or
+ * a card's contentment counts, and a temple's own does not, by the rule the six
+ * yield tallies use.
+ */
+function addMeterLine(lines: InPlayMeterLine[], meter: InPlayMeter, entry: MeterContribution): void {
+  let own = entry.value;
+  for (const share of meterCardShares(entry)) {
+    own -= share.value;
+    const source = inPlaySource({ card: share.card });
+    if (source !== undefined && share.value !== 0) credit(lines, source, meter, share.value);
+  }
+  if (entry.building === undefined || own === 0) return;
+  const source = inPlaySource({ building: entry.building });
+  if (source !== undefined) credit(lines, source, meter, own);
+}
+
+/** Adds an amount to one source's figure for one of the three. */
+function credit(lines: InPlayMeterLine[], card: string, meter: InPlayMeter, amount: number): void {
+  meterLineFor(lines, card).paid[meter] += amount;
+}
+
+/**
+ * **What the sources in play gave this empire this turn**, in renown, happiness
+ * and authority, source by source.
+ *
+ * "Sources in play" is the six yield tallies' reading (`inPlaySource`): every
+ * card (the council, beliefs, rites, legacies, technologies, timed effects,
+ * the leader's lines), and the buildings the In play screen shows (wonders,
+ * empire buildings, buildings that open a council chair). An ordinary building,
+ * a luxury, a town's citizens and the palace are not sources in play here.
+ *
+ *   · **happiness** and **authority**: the lines of each meter (`readMeter`)
+ *     that a card or such a building paid, signed, so a malice's cost counts
+ *     against it;
+ *   · **renown**: the recurring lines of `explainRenownByTown` that a card or
+ *     such a building paid. A lump (a wonder's completion, a Triumph) is not a
+ *     trickle and is not counted.
+ *
+ * The order is the order each source is first met: happiness, then authority,
+ * then renown, each in its own list's order, which is the state's.
+ */
+export function explainInPlayMeters(state: GameState, playerId: number): InPlayMeterLine[] {
+  const lines: InPlayMeterLine[] = [];
+  for (const entry of readMeter(state, playerId, 'happiness').entries) addMeterLine(lines, 'happiness', entry);
+  for (const entry of readMeter(state, playerId, 'authority').entries) addMeterLine(lines, 'authority', entry);
+  for (const { line, card } of explainRenownByTown(state, playerId)) {
+    if (!line.perTurn || card === undefined || line.amount === 0) continue;
+    const source = inPlaySource({ card });
+    if (source !== undefined) credit(lines, source, 'renown', line.amount);
+  }
+  return lines;
+}
+
+/** The three figures a list of meter lines adds up to: a turn's, or a lifetime's. */
+export function foldInPlayMeters(lines: readonly { paid: InPlayMeters }[]): InPlayMeters {
+  const total = emptyInPlayMeters();
+  for (const line of lines) {
+    for (const key of IN_PLAY_METERS) total[key] += line.paid[key];
+  }
+  return total;
+}
+
+function accumulateMeters(rows: InPlayMeterLine[], turn: readonly InPlayMeterLine[]): void {
+  for (const line of turn) {
+    if (!IN_PLAY_METERS.some((key) => line.paid[key] !== 0)) continue;
+    const row = meterLineFor(rows, line.card);
+    for (const key of IN_PLAY_METERS) row.paid[key] += line.paid[key];
   }
 }
 

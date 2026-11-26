@@ -54,7 +54,14 @@ import { improvementErrorAt } from '../../src/sim/improvements';
 import { workForFamily } from '../../src/sim/improvementData';
 import { type GameMap, type Tile, createMap, getTileAt, mapRange, tileHex } from '../../src/sim/map';
 import { readCity } from '../../src/sim/readings';
-import { availableRites, foundReligion, riteCostFor } from '../../src/sim/religion';
+import {
+  availableRites,
+  explainGreatRiteCost,
+  foldGreatRiteCost,
+  foundReligion,
+  greatRiteError,
+  riteCostFor,
+} from '../../src/sim/religion';
 import { BELIEF_IDS, type RiteId, beliefDef, riteDef } from '../../src/sim/religionData';
 import {
   type City,
@@ -70,6 +77,7 @@ import { type CardEffect, type CardPaysEffect, type OrderId, orderDef } from '..
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
 import { foldCity } from '../../src/sim/yields/town';
+import { unitDef } from '../../src/sim/unitData';
 import { grownGames } from './grownGameHelpers';
 import { newGame } from './newGameHelpers';
 
@@ -974,3 +982,75 @@ describe('the rite plan under The Double Feast', () => {
     expect(said!.rite).not.toBe('riteOfTheHarvest');
   });
 });
+
+// --- the great rite (the ruling of 2026-11-26) ----------------------------------------
+
+/**
+ * The great rite needs a holy city and no prophet: the faith book prices it at
+ * its own price, a seat without a holy city is offered none, and no prophet is
+ * bought for it, because a prophet has no rite over the realm to say.
+ */
+describe('the great rite in the faith book', () => {
+  /** Three towns of seat 0's that know the tree's rites, with a founded faith and faith to spare. */
+  function devout(holy: boolean): { state: GameState; player: Player } {
+    const { state, player } = board([4, 4, 4]);
+    learn(state, 0, 'divination');
+    player.pantheon.beliefs = [BELIEF_IDS[0] as never];
+    if (holy) foundReligion(state, player);
+    player.faithPool = 5000;
+    bumpRevision(state);
+    return { state, player };
+  }
+
+  it('prices the great rite at its own price, and it needs no prophet', () => {
+    const { state, player } = devout(true);
+    const rows = valueContext(state, player).wants.faith.filter((want) => want.greatRite !== undefined);
+    expect(rows.length).toBeGreaterThan(0);
+    const price = foldGreatRiteCost(explainGreatRiteCost(state, 0));
+    // Three towns at half a rite's price each.
+    expect(price).toBe(Math.floor((riteCostFor(state, 0) * 3) / 2));
+    for (const row of rows) {
+      expect(row.price).toBe(price);
+      expect(row.label).toMatch(/^the great rite: .+ in every town$/);
+      expect(greatRiteError(state, 0, row.greatRite!.rite)).toBeNull();
+    }
+    // At half a rite's price a town, a rite worth saying in every town is worth
+    // more for each coin as the great rite than town by town.
+    const harvest = rows.find((row) => row.greatRite!.rite === 'riteOfTheHarvest')!;
+    const town = valueContext(state, player).wants.faith.find((want) => want.rite?.rite === 'riteOfTheHarvest')!;
+    expect(harvest.worth / harvest.price).toBeGreaterThan(town.worth / town.price);
+    expect(state.units.some((unit) => unit.ownerId === 0 && unitDef(unit.type).prophesies === true)).toBe(false);
+  });
+
+  it('offers no great rite to a seat that holds no holy city', () => {
+    const { state, player } = devout(false);
+    expect(valueContext(state, player).wants.faith.some((want) => want.greatRite !== undefined)).toBe(false);
+  });
+
+  it('prices no prophet by a rite over the realm', () => {
+    const { state, player } = devout(true);
+    for (const want of valueContext(state, player).wants.faith) {
+      if (!want.label.startsWith('Prophet at ')) continue;
+      const said = JSON.stringify(want.terms);
+      expect(said, want.label).not.toMatch(/rite/i);
+    }
+  });
+
+  it('says the great rite through its own command, with no prophet on the board', () => {
+    const { state } = devout(true);
+    let said: { type: string; rite?: string } | null = null;
+    for (let step = 0; step < 80 && said === null; step++) {
+      const command = nextBotCommand(state, 0);
+      if (command === null) break;
+      if (command.type === 'greatRite') {
+        expect(state.units.some((unit) => unit.ownerId === 0 && unitDef(unit.type).prophesies === true)).toBe(false);
+        said = command;
+      }
+      const result = applyCommand(state, command as never);
+      expect(result.ok, result.ok ? '' : result.error).toBe(true);
+    }
+    expect(said).not.toBeNull();
+    expect(state.cities.filter((city) => city.ownerId === 0).every((city) => city.timed?.some((entry) => entry.card === said!.rite))).toBe(true);
+  });
+});
+

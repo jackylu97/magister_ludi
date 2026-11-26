@@ -26,6 +26,7 @@ import LEADERS_RAW from "../../data/leaders.json";
 import { unitMatches } from "../../src/sim/statecraft";
 import {
   type CardEffect,
+  type DoctrineId,
   type OrderId,
   type UnitFilter,
   orderDef,
@@ -101,16 +102,21 @@ import {
   consecrateError,
   cityRite,
   cityRiteTurnsLeft,
-  empireRiteAt,
-  empireRiteError,
-  empireRiteGate,
-  empireRiteShortfall,
+  explainGreatRiteCost,
+  foldGreatRiteCost,
+  greatRiteAt,
+  greatRiteError,
+  greatRiteGate,
+  greatRiteShortfall,
+  greatRiteUnavailable,
+  isProphet,
+  keptRitesByTown,
+  ritesDisplacedBy,
   healAdjacentAt,
   healAdjacentError,
   openFaithLadder,
   placeRelicAt,
   placeRelicError,
-  riteCostAhead,
   riteCostFor,
   ritesAffordable,
   pantheonSlots,
@@ -159,6 +165,7 @@ import {
 import {
   type City,
   type GameState,
+  citiesOf,
   cityReligion,
   convertCitizen,
   createUnit,
@@ -202,7 +209,7 @@ import {
   windfallPayout,
 } from "../../src/sim/statecraft";
 import { RULES } from "../../src/sim/rulesData";
-import { ALL_TECH_IDS, techDef } from "../../src/sim/techData";
+import { ALL_TECH_IDS, highestAge, techDef } from "../../src/sim/techData";
 import { hasAbility } from "../../src/sim/tech";
 import {
   UNIT_TYPE_IDS,
@@ -915,57 +922,64 @@ describe("rites", () => {
     ).toBeUndefined();
   });
 
-  // --- the price (batch R2a) ------------------------------------------------
+  // --- the price (the ruling of 2026-11-26) ---------------------------------
   //
-  // `docs/plans/devotion-review-2026-10-28.md` rule 1: a rite costs 20 faith,
-  // plus 5 for each rite the empire has started. The count is
-  // `Player.ritesStarted`, raised where the `riteStarted` tally is paid.
+  // `docs/flags.md`, "Rite prices": a rite costs a flat price by the empire's
+  // age, 15, 30, 50 and 120 faith in ages I to IV. The rising ladder of batch
+  // R2a (20, plus 5 for each rite started) is gone, and with it
+  // `Player.ritesStarted`.
 
-  it("cost the base, plus one step for each rite the empire has started", () => {
-    const { g, city, player } = town();
-    expect(RELIGION.rite.costBase).toBe(20);
-    expect(RELIGION.rite.costPerRiteStarted).toBe(5);
-    expect(riteCost(0)).toBe(20);
-    expect(riteCost(1)).toBe(25);
+  it("cost a flat price for each age, one entry per age in the data", () => {
+    expect(RELIGION.rite.costByAge).toEqual([15, 30, 50, 120]);
+    expect(riteCost(1)).toBe(15);
     expect(riteCost(2)).toBe(30);
-    // The 14th rite comes after 13 started. The rite after 14 started costs
-    // what a rite cost in the fourth age before this batch.
-    expect(riteCost(13)).toBe(85);
-    expect(riteCost(14)).toBe(90);
-    // A count below nought reads as nought, and a fraction as the whole
-    // number below it.
-    expect(riteCost(-4)).toBe(20);
+    expect(riteCost(3)).toBe(50);
+    expect(riteCost(4)).toBe(120);
+    // Below the first age reads as age I, and past the last as the last.
+    expect(riteCost(0)).toBe(15);
+    expect(riteCost(5)).toBe(120);
     expect(riteCost(2.9)).toBe(30);
+  });
 
-    // An empire that has started no rite carries no count and pays the base.
-    expect(player.ritesStarted).toBeUndefined();
-    expect(riteCostFor(g.state, 0)).toBe(20);
+  it("read the empire's own age, and an unknown seat pays age I", () => {
+    const { g } = town();
+    expect(highestAge(playerById(g.state, 0)!.techsResearched)).toBe(1);
+    expect(riteCostFor(g.state, 0)).toBe(15);
+    // Theology is an Æra III node.
+    learn(g.state, 0, "theology");
+    expect(highestAge(playerById(g.state, 0)!.techsResearched)).toBe(3);
+    expect(riteCostFor(g.state, 0)).toBe(50);
+    expect(riteCostFor(g.state, 99)).toBe(15);
+  });
+
+  it("do not rise with the rites the empire starts", () => {
+    const { g, city, player } = town();
+    const second = foundCityAt(g.state, 0, getTileAt(g.state.map, city.col + 3, city.row)!);
+    bumpRevision(g.state);
     const before = player.faithPool;
     performRiteAt(g.state, player, city, "omenReading");
-    // The rite is charged the price before it, then the count rises.
-    expect(player.faithPool).toBe(before - 20);
-    expect(player.ritesStarted).toBe(1);
-    expect(riteCostFor(g.state, 0)).toBe(25);
-  });
-
-  it("say what the rites after this one cost, and how many a bank pays for", () => {
-    const { g, player } = town();
-    player.ritesStarted = 2;
-    bumpRevision(g.state);
-    expect(riteCostAhead(g.state, 0, 0)).toBe(riteCostFor(g.state, 0));
-    expect(riteCostAhead(g.state, 0, 0)).toBe(30);
-    expect(riteCostAhead(g.state, 0, 1)).toBe(35);
-    expect(riteCostAhead(g.state, 0, 3)).toBe(45);
-    // 30 + 35 = 65 pays for two; one faith short of that pays for one.
-    expect(ritesAffordable(g.state, 0, 65)).toBe(2);
-    expect(ritesAffordable(g.state, 0, 64)).toBe(1);
-    expect(ritesAffordable(g.state, 0, 29)).toBe(0);
+    performRiteAt(g.state, player, second, "riteOfTheHarvest");
+    expect(player.faithPool).toBe(before - 15 - 15);
+    expect(riteCostFor(g.state, 0)).toBe(15);
+    // The count of rites started is gone from the player.
+    expect("ritesStarted" in player).toBe(false);
+    // A bank pays for as many rites as it holds prices.
+    expect(ritesAffordable(g.state, 0, 45)).toBe(3);
+    expect(ritesAffordable(g.state, 0, 44)).toBe(2);
+    expect(ritesAffordable(g.state, 0, 14)).toBe(0);
     expect(ritesAffordable(g.state, 0, 0)).toBe(0);
-    // An unknown seat pays the base.
-    expect(riteCostFor(g.state, 99)).toBe(20);
   });
 
-  it("print the same base and step in docs/religion-v2.md as the data", () => {
+  it("apply a card's percentage once, floored once (The Capitulary of Herstal)", () => {
+    const { g, player } = town();
+    const capitulary = "theCapitularyOfHerstal" as DoctrineId;
+    player.statecraft.doctrines.push(capitulary);
+    bumpRevision(g.state);
+    // Half of 15 is 7.5, floored once.
+    expect(riteCostFor(g.state, 0)).toBe(7);
+  });
+
+  it("print the same prices in docs/religion-v2.md as the data", () => {
     // A doc line that mirrors data carries a sync test (CLAUDE.md's rule).
     const doc = Object.values(
       import.meta.glob("../../docs/religion-v2.md", {
@@ -974,70 +988,19 @@ describe("rites", () => {
         import: "default",
       }),
     )[0] as string;
-    expect(doc).toContain(`\`rite.costBase\` (**${RELIGION.rite.costBase}**)`);
-    expect(doc).toContain(`\`rite.costPerRiteStarted\` (**${RELIGION.rite.costPerRiteStarted}**)`);
-    expect(doc).not.toContain("costByAge");
-  });
-
-  it("do not change price with the age the empire stands in", () => {
-    const { g } = town();
-    expect(riteCostFor(g.state, 0)).toBe(20);
-    // Theology is an Æra III node. Before batch R2a it priced a rite at 72.
-    learn(g.state, 0, "theology");
-    expect(riteCostFor(g.state, 0)).toBe(20);
-  });
-
-  it("count every rite started in every town, and each costs the price of its turn", () => {
-    const { g, city, player } = town();
-    const second = foundCityAt(g.state, 0, getTileAt(g.state.map, city.col + 3, city.row)!);
-    bumpRevision(g.state);
-    const before = player.faithPool;
-    performRiteAt(g.state, player, city, "omenReading");
-    performRiteAt(g.state, player, second, "riteOfTheHarvest");
-    expect(player.faithPool).toBe(before - 20 - 25);
-    expect(player.ritesStarted).toBe(2);
-    // A rite that runs out does not lower the count: the town may start
-    // another, at the higher price.
-    city.timed = [];
-    bumpRevision(g.state);
-    expect(riteError(g.state, 0, city.id, "riteOfTheHarvest")).toBeNull();
-    performRiteAt(g.state, player, city, "riteOfTheHarvest");
-    expect(player.faithPool).toBe(before - 20 - 25 - 30);
-    expect(player.ritesStarted).toBe(3);
-    // Another empire's count is its own.
-    expect(playerById(g.state, 1)!.ritesStarted).toBeUndefined();
-    expect(riteCostFor(g.state, 1)).toBe(20);
-  });
-
-  it("count the Rite of the Harvest at its start and charge the current price", () => {
-    const { g, city, player } = town();
-    const gifts = "theVotiveGifts" as OrderId;
-    player.statecraft.orders = [gifts];
-    player.statecraft.slots = [{ card: gifts, sealedUntil: 0 }];
-    city.queue = [{ kind: "unit", id: "warrior" }];
-    bumpRevision(g.state);
-    performRiteAt(g.state, player, city, "omenReading");
-    expect(player.ritesStarted).toBe(1);
-    city.timed = [];
-    bumpRevision(g.state);
-    expect(riteError(g.state, 0, city.id, "riteOfTheHarvest")).toBeNull();
-    const before = player.faithPool;
-    const done = performRiteAt(g.state, player, city, "riteOfTheHarvest");
-    expect(done.cost).toBe(25);
-    expect(player.faithPool).toBe(before - 25);
-    expect(player.ritesStarted).toBe(2);
+    expect(doc).toContain(`\`rite.costByAge\` (**${RELIGION.rite.costByAge.join(" · ")}**)`);
+    expect(doc).toContain(`\`rite.greatRitePercentPerTown\` (**${RELIGION.rite.greatRitePercentPerTown}**)`);
+    expect(doc).not.toContain("costPerRiteStarted");
   });
 
   it("charge through the command at the price the gate quoted", () => {
     const { g, city, player } = town();
-    player.ritesStarted = 4;
-    bumpRevision(g.state);
-    expect(riteCostFor(g.state, 0)).toBe(40);
-    player.faithPool = 39;
+    expect(riteCostFor(g.state, 0)).toBe(15);
+    player.faithPool = 14;
     expect(riteError(g.state, 0, city.id, "omenReading")).toBe(
-      "Omen Reading asks 40 faith and Ada has 39",
+      "Omen Reading asks 15 faith and Ada has 14",
     );
-    player.faithPool = 40;
+    player.faithPool = 15;
     const result = applyCommand(g.state, {
       type: "performRite",
       playerId: 0,
@@ -1046,24 +1009,23 @@ describe("rites", () => {
     } as Command);
     expect(result.ok).toBe(true);
     expect(player.faithPool).toBe(0);
-    expect(player.ritesStarted).toBe(5);
   });
 
-  it("keep one writer of the count, and the tally beside it", () => {
-    // The count and the `riteStarted` tally rise together, in one helper, so
-    // the price counts the same rites the cards count.
+  it("keep one payer of the riteStarted tally", () => {
+    // The tally the cards count is paid in one helper, and nothing writes a
+    // count of rites started any more.
     const code = simSource("religion.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-    expect((code.match(/\.ritesStarted\s*(=[^=]|\+=)/g) ?? []).length).toBe(1);
+    expect(code).not.toMatch(/\.ritesStarted/);
     expect((code.match(/'riteStarted'/g) ?? []).length).toBe(2);
     expect(code).toMatch(
-      /function countRiteStarted\([^)]*\): void \{\s*player\.ritesStarted = \(player\.ritesStarted \?\? 0\) \+ 1;\s*recordScalingOccasion\(state, player\.id, 'riteStarted'\);/,
+      /function countRiteStarted\([^)]*\): void \{\s*recordScalingOccasion\(state, player\.id, 'riteStarted'\);\s*\}/,
     );
     expect((code.match(/countRiteStarted\(state, player\)/g) ?? []).length).toBe(2);
-    // And no other file of the simulation writes the count or pays the tally.
+    // And no other file of the simulation pays the tally.
     for (const [path, text] of Object.entries(SIM_SOURCE)) {
       if (path.endsWith("/religion.ts")) continue;
       const body = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-      expect(body, path).not.toMatch(/\.ritesStarted\s*(=[^=]|\+=)/);
+      expect(body, path).not.toMatch(/\.ritesStarted/);
       expect(body, path).not.toMatch(/recordScalingOccasion\([^)]*'riteStarted'/);
     }
   });
@@ -1072,7 +1034,7 @@ describe("rites", () => {
     const { g, city, player } = town();
     player.faithPool = 12;
     expect(riteError(g.state, 0, city.id, "omenReading")).toBe(
-      "Omen Reading asks 20 faith and Ada has 12",
+      "Omen Reading asks 15 faith and Ada has 12",
     );
   });
 
@@ -1120,15 +1082,15 @@ describe("rites", () => {
   it("say how much more faith a rite needs when the bank is all that is short", () => {
     const { g, city, player } = town();
     player.faithPool = 12;
-    expect(riteShortfall(g.state, 0, city.id, "omenReading")).toBe(8);
+    expect(riteShortfall(g.state, 0, city.id, "omenReading")).toBe(3);
     // The sentence for the same case is unchanged.
     expect(riteError(g.state, 0, city.id, "omenReading")).toBe(
-      "Omen Reading asks 20 faith and Ada has 12",
+      "Omen Reading asks 15 faith and Ada has 12",
     );
     expect(agreesWithTheGate(g.state, city.id, "omenReading")).toBe("short");
     // A bank holds fractions, and the shortfall is not rounded.
     player.faithPool = 12.5;
-    expect(riteShortfall(g.state, 0, city.id, "omenReading")).toBe(7.5);
+    expect(riteShortfall(g.state, 0, city.id, "omenReading")).toBe(2.5);
     player.faithPool = 20;
     expect(agreesWithTheGate(g.state, city.id, "omenReading")).toBe("taken");
     expect(riteShortfall(g.state, 0, city.id, "omenReading")).toBeNull();
@@ -1446,7 +1408,7 @@ describe("a rite's turns and its teacher", () => {
     }
   });
 
-  it("matches the prophet's rite over the realm with The Octave and Chichen Itza together", () => {
+  it("matches the great rite over the realm with The Octave and Chichen Itza together", () => {
     const { g, city, player } = town();
     seatOctave(g.state);
     city.buildings.push("chichenItza");
@@ -1454,8 +1416,7 @@ describe("a rite's turns and its teacher", () => {
     const turns = riteTurnsFor(g.state, 0, "omenReading")!;
     // The Octave and Chichen Itza each add the base duration.
     expect(turns).toBe(riteDef("omenReading").duration! * 3);
-    const prophet = createUnit(g.state, 0, "prophet", city.col, city.row);
-    const done = empireRiteAt(g.state, player, prophet, "omenReading");
+    const done = greatRiteAt(g.state, player, "omenReading");
     expect(done.turns).toBe(turns);
     expect(
       city.timed!.every((entry) => entry.expiresTurn === g.state.turn + turns),
@@ -1525,9 +1486,15 @@ describe("a rite's turns and its teacher", () => {
   });
 });
 
-// --- the prophet's rite over the realm ---------------------------------------
+// --- the great rite ---------------------------------------------------------
 
-describe("a prophet says a rite over every town", () => {
+/**
+ * **The great rite** (the user's ruling of 2026-11-26, `docs/flags.md`, "Rite
+ * prices"): an empire that holds a holy city starts one known rite in every
+ * town it owns, for half a rite's price for each town, rounded once. It needs
+ * no prophet; the prophet's own rite over the realm is gone.
+ */
+describe("the great rite", () => {
   function ready() {
     const g = game();
     learn(g.state, 0, "divination");
@@ -1539,73 +1506,156 @@ describe("a prophet says a rite over every town", () => {
     );
     const player = playerById(g.state, 0)!;
     player.faithPool = 1000;
-    const prophet = createUnit(g.state, 0, "prophet", first.col, first.row);
-    return { g, first, second, player, prophet };
+    const religion = faith(g.state, 0);
+    bumpRevision(g.state);
+    return { g, first, second, player, religion };
   }
 
-  it("needs no chapel anywhere, and lands on every town at one price", () => {
-    const { g, first, second, player, prophet } = ready();
+  it("needs no prophet and no chapel, and lands on every town for half a price each", () => {
+    const { g, first, second, player } = ready();
+    expect(g.state.units.some((unit) => unit.ownerId === 0 && isProphet(unit))).toBe(false);
     expect(first.buildings).not.toContain("chapel");
-    expect(empireRiteError(g.state, 0, prophet.id, "omenReading")).toBeNull();
+    expect(greatRiteError(g.state, 0, "omenReading")).toBeNull();
+    // Two towns in age I: half of 15 each, 7.5 + 7.5.
+    const lines = explainGreatRiteCost(g.state, 0);
+    expect(lines.map((line) => [line.cityId, line.source, line.faith])).toEqual([
+      [first.id, first.name, 7.5],
+      [second.id, second.name, 7.5],
+    ]);
+    expect(foldGreatRiteCost(lines)).toBe(15);
     const before = player.faithPool;
-    const done = empireRiteAt(g.state, player, prophet, "omenReading");
+    const done = greatRiteAt(g.state, player, "omenReading");
     expect(done.cities.map((city) => city.id)).toEqual([first.id, second.id]);
-    // One price, not one a town.
-    expect(player.faithPool).toBe(before - 20);
+    expect(done.cost).toBe(15);
+    expect(player.faithPool).toBe(before - 15);
     expect(cityRite(g.state, first)).toBe("omenReading");
     expect(cityRite(g.state, second)).toBe("omenReading");
-    // Batch R2a: each town it reaches starts a rite, so the count the price
-    // reads rises once a town, after the one price was paid.
-    expect(player.ritesStarted).toBe(2);
-    expect(riteCostFor(g.state, 0)).toBe(30);
+    // The price of a rite does not rise after it.
+    expect(riteCostFor(g.state, 0)).toBe(15);
   });
 
-  /**
-   * A realm rite uses the capital's duration in each town it reaches.
-   */
+  it("rounds the sum once, not each town's half", () => {
+    const { g, first } = ready();
+    foundCityAt(g.state, 0, getTileAt(g.state.map, first.col + 6, first.row)!);
+    bumpRevision(g.state);
+    // Three halves of 15 are 22.5, floored once to 22. Rounded town by town
+    // they would be 21.
+    expect(explainGreatRiteCost(g.state, 0).map((line) => line.faith)).toEqual([7.5, 7.5, 7.5]);
+    expect(foldGreatRiteCost(explainGreatRiteCost(g.state, 0))).toBe(22);
+    // The share for each town is the data's.
+    expect(RELIGION.rite.greatRitePercentPerTown).toBe(50);
+  });
+
+  it("reads the age's price and a card's percentage in each town's line", () => {
+    const { g, player } = ready();
+    learn(g.state, 0, "theology");
+    // Age III: half of 50 in each of two towns.
+    expect(foldGreatRiteCost(explainGreatRiteCost(g.state, 0))).toBe(50);
+    player.statecraft.doctrines.push("theCapitularyOfHerstal" as DoctrineId);
+    bumpRevision(g.state);
+    // Half price: 25 a rite, 12.5 a town, 25 in all.
+    expect(foldGreatRiteCost(explainGreatRiteCost(g.state, 0))).toBe(25);
+  });
+
+  it("needs a holy city, and says so before any rite is named", () => {
+    const g = game();
+    learn(g.state, 0, "divination");
+    found(g.state, 0);
+    playerById(g.state, 0)!.faithPool = 1000;
+    bumpRevision(g.state);
+    expect(greatRiteUnavailable(g.state, 0)).toBe("Ada holds no holy city");
+    expect(greatRiteError(g.state, 0, "omenReading")).toBe("Ada holds no holy city");
+    expect(greatRiteShortfall(g.state, 0, "omenReading")).toBeNull();
+    // A religion whose holy site stands on a rival's ground pays the rival, and
+    // opens the great rite for the rival, not for the founder.
+    const religion = faith(g.state, 0);
+    const rival = found(g.state, 1);
+    getTileAt(g.state.map, rival.col, rival.row)!.improvement = "holySite";
+    religion.holySite = { col: rival.col, row: rival.row };
+    bumpRevision(g.state);
+    expect(heldReligions(g.state, 0)).toEqual([]);
+    expect(greatRiteUnavailable(g.state, 0)).toBe("Ada holds no holy city");
+    expect(greatRiteUnavailable(g.state, 1)).toBeNull();
+    // Holding it again opens it.
+    delete religion.holySite;
+    bumpRevision(g.state);
+    expect(greatRiteUnavailable(g.state, 0)).toBeNull();
+  });
+
   it("uses only the capital's Chapel to extend the realm rite", () => {
-    const { g, first, second, player, prophet } = ready();
+    const { g, first, second, player } = ready();
     first.buildings.push("chapel");
     second.buildings.push("chapel");
     player.culturePool = 0;
-    const done = empireRiteAt(g.state, player, prophet, "omenReading");
+    const done = greatRiteAt(g.state, player, "omenReading");
     expect(done.turns).toBe(15);
     expect(player.culturePool).toBe(0);
-    const { g: g2, second: other, player: p2, prophet: pr2 } = ready();
+    const { g: g2, second: other, player: p2 } = ready();
     other.buildings.push("chapel");
     bumpRevision(g2.state);
-    expect(empireRiteAt(g2.state, p2, pr2, "omenReading").turns).toBe(10);
+    expect(greatRiteAt(g2.state, p2, "omenReading").turns).toBe(10);
   });
 
-  it("takes over from whatever a town was keeping, so it is still one at a time", () => {
-    const { g, first, player, prophet } = ready();
-    first.buildings.push("chapel");
-    bumpRevision(g.state);
+  it("replaces the rite a town keeps, so it is still one at a time", () => {
+    const { g, first, player } = ready();
     performRiteAt(g.state, player, first, "riteOfTheHarvest");
     expect(cityRite(g.state, first)).toBe("riteOfTheHarvest");
-    empireRiteAt(g.state, player, prophet, "omenReading");
+    expect(ritesDisplacedBy(g.state, first, "omenReading")).toEqual(["riteOfTheHarvest"]);
+    greatRiteAt(g.state, player, "omenReading");
     expect(cityRite(g.state, first)).toBe("omenReading");
-    const live = first.timed!.filter(
-      (entry) => entry.card === "riteOfTheHarvest",
-    );
-    expect(live).toHaveLength(0);
+    expect(first.timed!.filter((entry) => entry.card === "riteOfTheHarvest")).toHaveLength(0);
+    // The reading a screen draws: which rite each town keeps, and the turn it ends.
+    const kept = keptRitesByTown(g.state, 0);
+    expect(kept.map((row) => row.cityId)).toEqual(citiesOf(g.state, 0).map((city) => city.id));
+    for (const row of kept) {
+      expect(row.rites).toEqual([
+        { rite: "omenReading", endsTurn: g.state.turn + riteDef("omenReading").duration!, realm: true },
+      ]);
+    }
   });
 
-  it("spends one charge of two, and refuses a rite the realm has not learnt", () => {
-    const { g, player, prophet } = ready();
-    expect(prophet.chargesLeft).toBe(2);
-    expect(empireRiteError(g.state, 0, prophet.id, "blessingOfArms")).toBe(
-      "Blessing of Arms is not known to Ada",
-    );
-    const done = empireRiteAt(g.state, player, prophet, "omenReading");
-    expect(done.prophetSpent).toBe(false);
-    expect(playerById(g.state, 0)!.id).toBe(0);
-    expect(g.state.units.find((u) => u.id === prophet.id)!.chargesLeft).toBe(1);
+  it("refuses a rite the realm has not learnt, and one that acts at once", () => {
+    const { g } = ready();
+    expect(greatRiteError(g.state, 0, "blessingOfArms")).toBe("Blessing of Arms is not known to Ada");
+    expect(greatRiteError(g.state, 0, "nonsense")).toBe('There is no rite called "nonsense"');
+    expect(greatRiteError(g.state, 0, "thePreaching")).toBe("The Preaching is no longer performed");
   });
 
-  it("refuses a bank that cannot pay, byte-identically", () => {
-    const { g, player, prophet } = ready();
+  it("takes the command, and refuses a bank that cannot pay, byte-identically", () => {
+    const { g, first, player } = ready();
     player.faithPool = 3;
+    const before = snapshotState(g.state);
+    const command = { type: "greatRite", playerId: 0, rite: "omenReading" } as Command;
+    expect(applyCommand(g.state, command).ok).toBe(false);
+    expect(snapshotState(g.state)).toEqual(before);
+    player.faithPool = 15;
+    expect(applyCommand(g.state, command).ok).toBe(true);
+    expect(player.faithPool).toBe(0);
+    expect(cityRite(g.state, first)).toBe("omenReading");
+  });
+
+  it("says how much more faith it needs only when the bank is all that is short", () => {
+    const { g, player } = ready();
+    player.faithPool = 3;
+    expect(greatRiteShortfall(g.state, 0, "omenReading")).toBe(12);
+    expect(greatRiteGate(g.state, 0, "omenReading")).toEqual({
+      refusal: "The great rite asks 15 faith and Ada has 3",
+      shortfall: 12,
+    });
+    player.faithPool = 15;
+    expect(greatRiteError(g.state, 0, "omenReading")).toBeNull();
+    expect(greatRiteShortfall(g.state, 0, "omenReading")).toBeNull();
+    player.faithPool = 0;
+    for (const rite of ["blessingOfArms", "votiveOffering", "thePreaching", "nonsense"]) {
+      expect(greatRiteError(g.state, 0, rite), rite).not.toBeNull();
+      expect(greatRiteShortfall(g.state, 0, rite), rite).toBeNull();
+    }
+  });
+
+  it("is no longer a prophet's act, and the old command is refused byte-identically", () => {
+    const { g, first } = ready();
+    const prophet = createUnit(g.state, 0, "prophet", first.col, first.row);
+    expect(Object.keys(RULES.religion.prophetCosts)).not.toContain("empireRite");
     const before = snapshotState(g.state);
     expect(
       applyCommand(g.state, {
@@ -1613,36 +1663,11 @@ describe("a prophet says a rite over every town", () => {
         playerId: 0,
         unitId: prophet.id,
         rite: "omenReading",
-      } as Command).ok,
+      } as unknown as Command).ok,
     ).toBe(false);
     expect(snapshotState(g.state)).toEqual(before);
-  });
-
-  it("says how much more faith it needs only when the bank is all that is short", () => {
-    // `riteShortfall`'s twin for the realm (batch UX9): the faith sheet greys
-    // its "Say" button with "short N" from this figure.
-    const { g, player, prophet } = ready();
-    player.faithPool = 3;
-    expect(empireRiteShortfall(g.state, 0, prophet.id, "omenReading")).toBe(17);
-    expect(empireRiteGate(g.state, 0, prophet.id, "omenReading")).toEqual({
-      refusal: "Omen Reading asks 20 faith and Ada has 3",
-      shortfall: 17,
-    });
-    // Holding the shortfall more is exactly enough.
-    player.faithPool = 20;
-    expect(empireRiteError(g.state, 0, prophet.id, "omenReading")).toBeNull();
-    expect(empireRiteShortfall(g.state, 0, prophet.id, "omenReading")).toBeNull();
-    // Another clause refusing, with the bank empty as well: nothing is short.
-    player.faithPool = 0;
-    for (const rite of ["blessingOfArms", "votiveOffering", "thePreaching", "nonsense"]) {
-      expect(empireRiteError(g.state, 0, prophet.id, rite), rite).not.toBeNull();
-      expect(empireRiteShortfall(g.state, 0, prophet.id, rite), rite).toBeNull();
-    }
-    prophet.movesLeft = 0;
-    expect(empireRiteError(g.state, 0, prophet.id, "omenReading")).toBe(
-      `Unit ${prophet.id} has no movement left`,
-    );
-    expect(empireRiteShortfall(g.state, 0, prophet.id, "omenReading")).toBeNull();
+    expect(prophet.chargesLeft).toBe(2);
+    expect(simSource("religion.ts")).not.toMatch(/empireRite/);
   });
 });
 
@@ -3906,7 +3931,6 @@ describe("the prophet’s price ladder", () => {
       plantHolySite: 2,
       gainBelief: 2,
       proclaim: 1,
-      empireRite: 1,
     });
     // And the one reader every surface asks — the reducer, the sheet, the bots.
     // It takes the empire since Devotion batch DV7, because a card may set a
@@ -3916,7 +3940,6 @@ describe("the prophet’s price ladder", () => {
     expect(chargeCostOf(state, 0, "plantHolySite")).toBe(2);
     expect(chargeCostOf(state, 0, "gainBelief")).toBe(2);
     expect(chargeCostOf(state, 0, "proclaim")).toBe(1);
-    expect(chargeCostOf(state, 0, "empireRite")).toBe(1);
     // The small preachers' acts are one charge apiece by construction, and say
     // so in the function rather than in a data row nobody may turn alone.
     expect(chargeCostOf(state, 0, "healAdjacent")).toBe(1);
@@ -4018,7 +4041,7 @@ describe("the prophet’s price ladder", () => {
     expect(snapshotState(g.state)).toBe(before);
   });
 
-  it("the voice: one charge each, so a prophet proclaims and then says a rite", () => {
+  it("the voice: one charge each, so a prophet proclaims twice", () => {
     const { g, prophet } = readyProphet();
     faith(g.state, 0, "starReaders");
     learn(g.state, 0, "burial");
@@ -4032,15 +4055,18 @@ describe("the prophet’s price ladder", () => {
     expect(spoken.chargesLeft).toBe(1);
     expect(spoken.movesLeft).toBe(0);
 
-    // The next day, the same prophet says a rite over the realm — the second
-    // charge, and the act that empties it takes the piece off the board.
+    // The next day, the same prophet proclaims again: the second charge, and
+    // the act that empties it takes the piece off the board. (The rite over the
+    // realm was the other one-charge act until 2026-11-26; it is the great rite
+    // now and needs no prophet.)
     spoken.movesLeft = fullMovement(spoken, g.state);
-    const rite = availableRites(g.state, 0)[0]!;
-    playerById(g.state, 0)!.faithPool = 500;
     bumpRevision(g.state);
-    expect(empireRiteError(g.state, 0, spoken.id, rite)).toBeNull();
-    const said = empireRiteAt(g.state, playerById(g.state, 0)!, spoken, rite);
-    expect(said.prophetSpent).toBe(true);
+    expect(proclaimError(g.state, 0, spoken.id)).toBeNull();
+    expect(applyCommand(g.state, {
+      type: "proclaim",
+      playerId: 0,
+      unitId: spoken.id,
+    } as Command).ok).toBe(true);
     expect(g.state.units.find((u) => u.id === prophet.id)).toBeUndefined();
   });
 

@@ -26,14 +26,18 @@ import { describe, expect, it } from 'vitest';
 
 import { BUILDING_IDS, isWonder } from '../../src/sim/buildingData';
 import {
+  IN_PLAY_METERS,
   additionalInPlayLinesOfTown,
   deckLinesOfCity,
   explainDeckLedger,
+  explainInPlayMeters,
   explainLedger,
   foldDeckLedger,
+  foldInPlayMeters,
   ledgerBagOfCity,
   recordDeckTally,
 } from '../../src/sim/ledgerFold';
+import { RULES } from '../../src/sim/rulesData';
 import { emptyCityYields } from '../../src/sim/cities';
 import { BELIEF_IDS } from '../../src/sim/religionData';
 import { explainScore, foldScore } from '../../src/sim/score';
@@ -283,3 +287,78 @@ describe('the lifetime tally', () => {
     expect(sc.yieldTallies.length).toBeGreaterThan(0);
   });
 });
+
+// --- renown, happiness and authority from sources in play (schema 270) -------
+
+/**
+ * The ruling of 2026-11-26 (`docs/flags.md`, "The score"): the score also
+ * counts the renown, happiness and authority that sources in play gave, summed
+ * over the game. Happiness and authority are levels, so each turn adds the
+ * level held that turn.
+ */
+describe('renown, happiness and authority from sources in play', () => {
+  /** A town with two wonders, three ordinary buildings that pay the same things, and a card. */
+  function board() {
+    const { state } = game();
+    const city = found(state, 0);
+    city.buildings.push('templeOfArtemis', 'forbiddenCity', 'funeralGames', 'monument', 'library');
+    const sc = playerById(state, 0)!.statecraft;
+    if (!sc.orders.includes('localClerks')) sc.orders.push('localClerks');
+    sc.slots.push({ card: 'localClerks', sealedUntil: state.turn });
+    bumpRevision(state);
+    return { state, city, sc };
+  }
+
+  it('counts a wonder and a card, and leaves ordinary buildings out', () => {
+    const { state } = board();
+    const lines = explainInPlayMeters(state, 0);
+    const row = (card: string) => lines.find((line) => line.card === card)?.paid;
+    // The Temple of Artemis: two happiness and a renown a turn, off its row.
+    expect(row('templeOfArtemis')).toEqual({ renown: 1, happiness: 2, authority: 0 });
+    // The Forbidden City: five authority and two renown a turn.
+    expect(row('forbiddenCity')).toEqual({ renown: 2, happiness: 0, authority: 5 });
+    // Local Clerks: "Gain +3 authority".
+    expect(row('localClerks')).toEqual({ renown: 0, happiness: 0, authority: 3 });
+    // The funeral games' happiness, the monument's authority and the library's
+    // renown are an ordinary building's, as the six yield tallies read them.
+    for (const ordinary of ['funeralGames', 'monument', 'library']) expect(row(ordinary), ordinary).toBeUndefined();
+  });
+
+  it('adds a level once for each turn it is held, and the score reads the sum', () => {
+    const { state, sc } = board();
+    const turn = foldInPlayMeters(explainInPlayMeters(state, 0));
+    expect(turn.happiness).toBeGreaterThan(0);
+    expect(turn.authority).toBeGreaterThan(0);
+    expect(turn.renown).toBeGreaterThan(0);
+    recordDeckTally(state);
+    recordDeckTally(state);
+    const held = foldInPlayMeters(sc.inPlayMeterTallies ?? []);
+    for (const key of IN_PLAY_METERS) expect(held[key], key).toBe(turn[key] * 2);
+    const lines = explainScore(state, 0);
+    for (const key of IN_PLAY_METERS) {
+      const line = lines.find((one) => one.voice === key)!;
+      expect(line.count, key).toBe(Math.floor(held[key]));
+      expect(line.weight, key).toBe(RULES.score.perInPlayMeter[key]);
+      expect(line.value, key).toBe(Math.floor(line.count * line.weight));
+    }
+  });
+
+  it('keeps a source’s row after it stops giving, and writes in one place', () => {
+    const { state, city, sc } = board();
+    recordDeckTally(state);
+    const temple = sc.inPlayMeterTallies!.find((row) => row.card === 'templeOfArtemis')!;
+    const kept = { ...temple.paid };
+    city.buildings.splice(city.buildings.indexOf('templeOfArtemis'), 1);
+    bumpRevision(state);
+    recordDeckTally(state);
+    expect(temple.paid).toEqual(kept);
+    for (const [path, raw] of Object.entries(SOURCES)) {
+      const file = path.slice(path.lastIndexOf('/') + 1);
+      const text = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+      const writes = (text.match(/inPlayMeterTallies\s*(\?\?)?=[^=]|inPlayMeterTallies\.(push|splice)\(/g) ?? []).length;
+      if (file === 'ledgerFold.ts') expect(writes, path).toBe(1);
+      else expect(writes, path).toBe(0);
+    }
+  });
+});
+

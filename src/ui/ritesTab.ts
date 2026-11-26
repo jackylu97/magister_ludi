@@ -27,7 +27,7 @@
  *     (the user's ruling). Once the bank cannot pay for another, every button
  *     shows "short N". Pressing the chip again, or Escape, leaves rite mode.
  *   - At the foot, the faith line (the bank, what this visit started, and what
- *     the bank affords now and next turn) and the prophet's rite over the whole
+ *     the bank affords now and next turn) and the great rite over the whole
  *     realm.
  *
  * How it is split
@@ -44,15 +44,15 @@
  *   3. the drawing, `drawRitesTab`: elements built from the model. It decides
  *      nothing; every click calls one of the handlers the sheet hands in.
  *
- * Every figure and refusal is the simulation's: the price is `riteCostFor`, the
- * price after one more rite is `riteCostAhead`, how many rites the bank pays for
- * is `ritesAffordable` (the price rises with each rite started), the gate is
+ * Every figure and refusal is the simulation's: the price is `riteCostFor` (a
+ * flat price for the age), how many rites the bank pays for is
+ * `ritesAffordable`, the gate is
  * `riteGate` (its sentence, and its shortfall when the bank is all that
  * is short), "would add" is `explainRitePreview`, the ranking voice is
  * `riteVoicesByGain`, the turns are `riteTurnsFor` and `cityRiteTurnsLeft`, what
  * a kept rite pays now is the rite's share of the town's Religion slice in the
  * Ledger (`religionLinesOfCity`, the figure the Bonuses tab prints for the same
- * town), and the prophet's rite is `empireRiteGate`. A start is one `performRite`
+ * town), and the great rite is `greatRiteGate`. A start is one `performRite`
  * command, sent by the page through `controls.performRite`; the tab never
  * changes the state itself.
  */
@@ -66,22 +66,19 @@ import {
   foldCardOccasions,
   riteVoicesByGain,
 } from '../sim/cardImpact';
-import { capitalCityOf } from '../sim/cities';
-import { explainPurchaseCost } from '../sim/purchase';
 import { religionLinesOfCity } from '../sim/ledgerFold';
 import { readEmpire } from '../sim/readings';
 import {
   type NextRung,
   availableRites,
-  chargeCostWords,
   cityRite,
   cityRiteTurnsLeft,
   cityRites,
-  empireRiteGate,
+  explainGreatRiteCost,
   explainNextRung,
-  isProphet,
-  type RiteGateAnswer,
-  riteCostAhead,
+  foldGreatRiteCost,
+  greatRiteGate,
+  greatRiteUnavailable,
   riteCostFor,
   riteGate,
   ritePlacesFor,
@@ -99,7 +96,6 @@ import {
   hasEndedTurn,
   playerById,
 } from '../sim/state';
-import { UNIT_TYPE_IDS, type UnitTypeId, unitDef } from '../sim/unitData';
 import { cityDisplayName } from './cityDisplay';
 import { element } from './dom';
 import { YIELD_GLYPH, YIELD_NAME, netFigure, signedFigure } from './figures';
@@ -133,7 +129,7 @@ interface RitesRun {
   before: number;
   after: number;
   starts: RiteStart[];
-  /** A rite the prophet said over the whole realm in this run, if any. */
+  /** A rite said over the whole realm (the great rite) in this run, if any. */
   realm: RiteId | null;
 }
 
@@ -146,7 +142,7 @@ interface RitesVisit {
   turn: number;
   /**
    * Every rite started from this sheet on this visit, oldest first, including
-   * each town a prophet's rite landed on. These towns are marked "started now"
+   * each town the great rite landed on. These towns are marked "started now"
    * and lead the kept group.
    */
   started: RiteStart[];
@@ -269,7 +265,7 @@ export function noteRiteStarted(
 }
 
 /**
- * A rite the prophet said over the whole realm from this sheet, recorded after
+ * The great rite said over the whole realm from this sheet, recorded after
  * the command was taken, with every town it landed on.
  */
 export function noteRealmRite(
@@ -586,14 +582,14 @@ interface FaithLine {
   ahead: string | null;
 }
 
-/** The prophet's rite over the whole realm. */
+/** The great rite over the whole realm. */
 interface RealmLine {
   says: string;
-  /** Rite mode, with a prophet who may say it: the button. */
-  offer: { unitId: number; rite: RiteId; name: string; look: PriceLook } | null;
+  /** Rite mode, for an empire that may start it: the button. */
+  offer: { rite: RiteId; name: string; look: PriceLook } | null;
   /** Otherwise, why not, or what to do. */
   why: string | null;
-  /** True when `why` is something the player lacks (no prophet, a refusal). */
+  /** True when `why` is something the player lacks (no holy city, a refusal). */
   wanting: boolean;
 }
 
@@ -752,8 +748,6 @@ function faithLineFor(
     run !== null && run.after === bank && (run.starts.length > 0 || run.realm !== null)
       ? `was ${netFigure(run.before)}; ${runWords(state, run)}.`
       : null;
-  // The price rises with each rite started (batch R2a), so the count walks
-  // the rising prices rather than dividing the bank by one of them.
   const can = ritesAffordable(state, seat, bank);
   const started = visit.started.length > 0;
   const short = can < 1;
@@ -782,8 +776,8 @@ function faithLineFor(
 
 /**
  * A town's menu foot: what is left after one more rite, and when the next is
- * affordable. The rite after this one costs one step more (batch R2a,
- * `riteCostAhead`), so "another" is asked against that price.
+ * affordable. The price is flat for the age, so "another" is asked against the
+ * same price.
  */
 function menuFoot(state: GameState, seat: number, bank: number, perTurn: number, city: City): string {
   const cost = riteCostFor(state, seat, city);
@@ -791,26 +785,24 @@ function menuFoot(state: GameState, seat: number, bank: number, perTurn: number,
   if (bank >= cost) {
     const left = bank - cost;
     const after = `After this, ${netFigure(left)} faith is left.`;
-    const nextCost = riteCostAhead(state, seat, 1, city);
-    if (left >= nextCost) return `${after} Enough for another.`;
-    const when = whenWords(turnsUntil(faithAhead(left, perTurn, rung, FORECAST_TURNS), nextCost), perTurn);
+    if (left >= cost) return `${after} Enough for another.`;
+    const when = whenWords(turnsUntil(faithAhead(left, perTurn, rung, FORECAST_TURNS), cost), perTurn);
     return `${after} The next is affordable ${when}.`;
   }
   const when = whenWords(turnsUntil(faithAhead(bank, perTurn, rung, FORECAST_TURNS), cost), perTurn);
   return `You have ${netFigure(bank)}; a rite costs ${cost}. Affordable ${when}.`;
 }
 
-/** The unit type the roster marks as the prophet (`UnitDef.prophesies`), never a name. */
-function prophetType(): UnitTypeId | null {
-  return UNIT_TYPE_IDS.find((id) => unitDef(id).prophesies === true) ?? null;
-}
-
-/** The prophet's rite over the whole realm. See `RealmLine`. */
+/**
+ * The great rite over the whole realm (the ruling of 2026-11-26). It needs no
+ * prophet, only a holy city: its price is `foldGreatRiteCost`, its gate
+ * `greatRiteGate`, and its refusal before any rite is chosen
+ * `greatRiteUnavailable`. See `RealmLine`.
+ */
 function realmLineFor(
   state: GameState,
   seat: number,
   selected: RiteId | null,
-  cost: number,
   replacedRites: readonly RiteId[],
 ): RealmLine {
   // Which kept rites it would replace, each with how many towns keep it, in the
@@ -828,60 +820,24 @@ function realmLineFor(
       : ` It replaces the rites your towns are keeping: ${counts
           .map((entry) => `${riteDef(entry.rite).name} in ${entry.towns} ${entry.towns === 1 ? 'town' : 'towns'}`)
           .join(', ')}.`;
-  const says = `A prophet says one rite in every town at once, for ${chargeCostWords(state, seat, 'empireRite')} and ${cost} faith paid once.${replaces}`;
-  const prophets = state.units.filter((unit) => unit.ownerId === seat && isProphet(unit));
-  if (prophets.length === 0) {
-    const type = prophetType();
-    const town = capitalCityOf(state, seat) ?? state.cities.find((city) => city.ownerId === seat);
-    const price =
-      type === null || town === undefined
-        ? null
-        : explainPurchaseCost(state, seat, town.id, { kind: 'unit', id: type }, 'faith');
-    return {
-      says,
-      offer: null,
-      why: price === null ? 'You have no prophet.' : `You have no prophet (${price.total} faith).`,
-      wanting: true,
-    };
-  }
+  const price = foldGreatRiteCost(explainGreatRiteCost(state, seat));
+  const says = `The great rite starts one rite in every town at once. It costs ${price} faith, a share of a rite's price for each town.${replaces}`;
+  const closed = greatRiteUnavailable(state, seat);
+  if (closed !== null) return { says, offer: null, why: `${closed}.`, wanting: true };
   if (selected === null) {
-    const who = prophets.length === 1 ? 'your prophet' : `one of your ${prophets.length} prophets`;
-    return { says, offer: null, why: `Pick a rite above to say it over the realm with ${who}.`, wanting: false };
+    return { says, offer: null, why: 'Pick a rite above to start it in every town.', wanting: false };
   }
-  // The prophet the button uses: the first the gate takes, else the first only
-  // the bank stops (its button shows "short N"), else no button and the first
-  // prophet's refusal in the gate's own words.
-  let shortOf: { unitId: number; gate: RiteGateAnswer } | null = null;
-  for (const prophet of prophets) {
-    const gate = empireRiteGate(state, seat, prophet.id, selected);
-    const offer = (look: PriceLook): RealmLine => ({
-      says,
-      offer: { unitId: prophet.id, rite: selected, name: riteDef(selected).name, look },
-      why: null,
-      wanting: false,
-    });
-    if (gate.refusal === null) return offer(priceLook({ bank: 'faith', price: cost, ...gate }));
-    if (gate.shortfall !== null && shortOf === null) shortOf = { unitId: prophet.id, gate };
-  }
-  if (shortOf !== null) {
+  const gate = greatRiteGate(state, seat, selected);
+  // The button shows "short N" when the bank is all that stops it.
+  if (gate.refusal === null || gate.shortfall !== null) {
     return {
       says,
-      offer: {
-        unitId: shortOf.unitId,
-        rite: selected,
-        name: riteDef(selected).name,
-        look: priceLook({ bank: 'faith', price: cost, ...shortOf.gate }),
-      },
+      offer: { rite: selected, name: riteDef(selected).name, look: priceLook({ bank: 'faith', price, ...gate }) },
       why: null,
       wanting: false,
     };
   }
-  return {
-    says,
-    offer: null,
-    why: empireRiteGate(state, seat, prophets[0]!.id, selected).refusal,
-    wanting: true,
-  };
+  return { says, offer: null, why: gate.refusal, wanting: true };
 }
 
 /**
@@ -1154,7 +1110,6 @@ export function ritesTabModel(
       state,
       seat,
       selected,
-      cost,
       towns.flatMap((city) => ritesDisplacedBy(state, city, selected)),
     ),
     count: ritesCount(state, seat),
@@ -1171,8 +1126,8 @@ export interface RitesTabHandlers {
   toggleMenu(cityId: number): void;
   /** Starts a rite in a town. Without it the Start buttons are drawn but cannot be pressed. */
   start?: (cityId: number, rite: RiteId) => void;
-  /** Says a rite over the whole realm with a prophet. Without it the realm's button cannot be pressed. */
-  sayOverRealm?: (unitId: number, rite: RiteId) => void;
+  /** Starts the great rite over the whole realm. Without it the realm's button cannot be pressed. */
+  sayOverRealm?: (rite: RiteId) => void;
   /** Opens a town's city screen. Without it a town's name is plain text. */
   openCity?: (cityId: number) => void;
 }
@@ -1471,7 +1426,7 @@ function drawFaithLine(model: RitesTabModel): HTMLElement {
   return line;
 }
 
-/** The prophet's rite over the whole realm. */
+/** The great rite over the whole realm. */
 function drawRealm(model: RitesTabModel, handlers: RitesTabHandlers): HTMLElement {
   const box = element('div', 'faith-realm');
   box.append(element('b', 'faith-realm-title', 'Over the whole realm'));
@@ -1482,7 +1437,7 @@ function drawRealm(model: RitesTabModel, handlers: RitesTabHandlers): HTMLElemen
     const cell = priceCellElement(offer.look, {
       name: `${offer.name} over the whole realm`,
       label: 'Say',
-      onBuy: say === undefined ? undefined : () => say(offer.unitId, offer.rite),
+      onBuy: say === undefined ? undefined : () => say(offer.rite),
       paused: model.paused,
     });
     if (handlers.preview && handlers.clearPreview) bindActionPreview(cell, () => handlers.preview?.(offer.rite), handlers.clearPreview);

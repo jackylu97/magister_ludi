@@ -31,7 +31,7 @@ import {
   gainBeliefError,
   plantHolySiteError,
   plantingCost,
-  empireRiteError,
+  greatRiteError,
   proclaimError,
   religionBeliefPool,
 } from '../../src/sim/religion';
@@ -322,7 +322,6 @@ describe('the religious agents’ sheet', () => {
       'plantHolySiteError(state, localPlayerId, unit.id)',
       'gainBeliefError(state, localPlayerId, unit.id)',
       'proclaimError(state, localPlayerId, unit.id)',
-      'empireRiteError(state, localPlayerId, unit.id, id)',
       'purgeError(state, localPlayerId, unit.id)',
     ]) {
       expect(`${gate}: ${rows.includes(gate)}`).toBe(`${gate}: true`);
@@ -331,10 +330,11 @@ describe('the religious agents’ sheet', () => {
 
   it('asks the seat’s own question in front of every one of them', () => {
     // `chopBlocker`'s split: this client's question first, the act's delegated
-    // whole. Four prophet rows plus the empire rite's own sub-rows, the
-    // apostle's three, the apostle's planting row under The Abbeys (Devotion
-    // batch DV7) and the inquisitor's one — every row, one `ended ??`.
-    expect(rows.match(/ended \?\?/g) ?? []).toHaveLength(11);
+    // whole. Three prophet rows (the rite over the realm left the prophet on
+    // 2026-11-26), the apostle's three and its building relic, the apostle's
+    // planting row under The Abbeys (Devotion batch DV7) and the inquisitor's
+    // one — every row, one `ended ??`.
+    expect(rows.match(/ended \?\?/g) ?? []).toHaveLength(9);
   });
 
   it('is offered only to the two agents, and asked of the markers rather than names', () => {
@@ -403,7 +403,6 @@ describe('the religious agents’ sheet', () => {
     expect(chargeCostWords(state, 0, 'foundReligion')).toBe('2 charges');
     expect(chargeCostWords(state, 0, 'gainBelief')).toBe('2 charges');
     expect(chargeCostWords(state, 0, 'proclaim')).toBe('1 charge');
-    expect(chargeCostWords(state, 0, 'empireRite')).toBe('1 charge');
     expect(chargeCostWords(state, 0, 'purge')).toBe('1 charge');
     // Every row on the sheet prices itself through that one formatter, asked of
     // the seat — nine rows, seven of them asking on the spot, the founding's
@@ -411,7 +410,7 @@ describe('the religious agents’ sheet', () => {
     // row the same way. Not one figure is written into the interface.
     expect(
       (rows.match(/cost: chargeCostWords\(state, localPlayerId, '[a-zA-Z]+'\)/g) ?? []).length,
-    ).toBe(8);
+    ).toBe(7);
     expect(rows).toContain('cost: founding,');
     expect(rows).toContain('cost: site,');
     expect(rows).toContain("const site = chargeCostWords(state, localPlayerId, 'plantHolySite');");
@@ -447,14 +446,15 @@ describe('the religious agents’ sheet', () => {
     const state = world();
     const price = (verb: Parameters<typeof chargeCostOf>[2]): number => chargeCostOf(state, 0, verb);
     expect(price('gainBelief')).toBe(price('foundReligion'));
-    expect(price('empireRite')).toBe(price('proclaim'));
     expect(price('healAdjacent')).toBe(price('proclaim'));
     expect(price('purge')).toBe(price('proclaim'));
   });
 
-  it('gives the empire rite one sub-row per rite, each with its own refusal', () => {
-    expect(rows).toContain('taught.map');
-    expect(rows).toContain('riteDef(id).name');
+  it('gives the prophet no rite over the realm: the great rite needs no prophet', () => {
+    // The ruling of 2026-11-26: the rite over every town is the great rite,
+    // started from the Faith sheet, and no longer one of the prophet's rows.
+    expect(rows).not.toContain('taught.map');
+    expect(rows).not.toContain("verb: 'empireRite'");
   });
 
   it('is the sim’s own refusal a prophet with no religion reads', () => {
@@ -466,12 +466,9 @@ describe('the religious agents’ sheet', () => {
       'You have founded no religion to teach',
     );
     expect(proclaimError(state, 0, prophet.id)).toBe('You have founded no religion to proclaim');
-    // The empire rite refuses on the rite rather than on the faith: it is a
-    // town's blessing said over a realm, and a realm with no religion may still
-    // say one.
-    expect(empireRiteError(state, 0, prophet.id, 'riteOfTheHarvest')).toContain(
-      'Rite of the Harvest is not known to',
-    );
+    // The great rite (2026-11-26) needs no prophet and refuses on the holy
+    // city: a realm with no religion holds none.
+    expect(greatRiteError(state, 0, 'riteOfTheHarvest')).toContain('holds no holy city');
     // And planting reaches the founding refusals, which is the design: all three
     // meet the player at the ground rather than in a gate nothing asks.
     expect(plantHolySiteError(state, 0, prophet.id)).toBe(
@@ -497,7 +494,8 @@ describe('the religious agents’ sheet', () => {
     const sheet = fn('unitPanel.ts', 'actionsFor');
     expect(sheet).toContain('isProphet(unit) || isApostle(unit) || isInquisitor(unit)');
     expect(sheet).toContain('prophetRows()');
-    expect(sheet).toContain('blocked: rite.blocked');
+    // No sub-rows: the rite over the realm left the prophet on 2026-11-26.
+    expect(sheet).not.toContain('blocked: rite.blocked');
     expect(sheet).toContain('blocked: row.blocked');
     // And a prophet, an apostle and an inquisitor are excused the worker's
     // improvement rows and the axe: their charges are not for building, so
@@ -1050,7 +1048,7 @@ describe('the two withdrawn rites', () => {
     // No chapel is needed to say a rite (`riteError` asks for none), and a
     // prophet may say a lasting rite over every city (batch UX8b).
     expect(row.rows.find((line) => line.label === 'Performed by')?.figures).toBe(
-      'any of your cities, or a prophet over all of them',
+      'any of your cities, or all of them at once by the great rite',
     );
     expect(row.rows.find((line) => line.label === 'Duration')?.figures).toContain('10');
   });

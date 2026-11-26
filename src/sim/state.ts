@@ -685,7 +685,16 @@ import {
 // v267 log replays to different yields. Nothing is migrated.
 // Version 269: commissions work from the collection, rerolls reset per hand,
 // and the November synergy cards change saved command outcomes.
-export const SCHEMA_VERSION = 269;
+// Version 270: two rulings of 2026-11-26 (`docs/flags.md`, "The score" and
+// "Rite prices"). A rite costs a flat price for the empire's age (15, 30, 50,
+// 120 faith), so `Player.ritesStarted` leaves the state. The great rite
+// (command `greatRite`) starts one rite in every town of an empire that holds a
+// holy city, for half a rite's price a town, with no prophet; the prophet's
+// `empireRite` act and command are gone. `PlayerStatecraft.inPlayMeterTallies`
+// joins the state: the renown, happiness and authority that sources in play
+// gave, summed once a turn, which the score reads. A v269 log replays to
+// different rite prices and bot choices. Nothing is migrated.
+export const SCHEMA_VERSION = 270;
 
 /**
  * One effect that runs out — an augur's rite hanging on a city or a unit
@@ -1164,8 +1173,8 @@ export interface Player {
    * Raised only by `spendFaith`, which is the one subtraction from
    * `faithPool`. The triage's reading 13 counts every place faith leaves the
    * bank, and there are seven: the gods the ladder buys (`openFaithLadder`),
-   * a reroll (`settleReroll`), a town's rite and a prophet's rite
-   * (`performRiteAt`, `empireRiteAt`), a great-person draft bought with faith
+   * a reroll (`settleReroll`), a town's rite and the great rite
+   * (`performRiteAt`, `greatRiteAt`), a great-person draft bought with faith
    * (`chargeBank`), and a purchase or a contribution to a build
    * (`purchaseItemAt`, `contributeAt`). The record takes what actually left
    * the bank, so a rite or a reroll that the bank could not fully cover
@@ -1174,28 +1183,6 @@ export interface Player {
    * Present from turn one, at nought, as `goldSpent` is. Nothing lowers it.
    */
   faithSpent: number;
-  /**
-   * **How many rites this empire has started**, in all its towns, this game
-   * (batch R2a). The rite price reads it: `riteCostFor` (`religion.ts`) asks
-   * `riteCost` (`religionData.ts`) for the base plus one step for each rite
-   * started.
-   *
-   * It counts the same moment the `riteStarted` tally counts, and its one
-   * writer is the helper that pays that tally, `countRiteStarted`
-   * (`religion.ts`). So a town's rite with no `atOnce` raises it by one, and a
-   * prophet's rite over the realm raises it by one for each town it reaches.
-   * The Votive Offering and the Restoring of the Host act at once, are not
-   * seasons, and do not raise it.
-   *
-   * On the player and not a card's tally, because a tally grows only while a
-   * card sits in a chair, and the price must count every rite. It cannot be
-   * read off the board either: a rite that has run out leaves nothing behind.
-   *
-   * **Absent until the first rite starts**, so a game in which nobody starts
-   * a rite writes the same players as before the field existed. Absent reads
-   * as nought. Nothing lowers it.
-   */
-  ritesStarted?: number;
   /**
    * True once this player holds no units and no cities. They are out.
    *

@@ -110,10 +110,11 @@ describe('the page dispatches in exactly one place', () => {
         'rerollOffer',
         // The religion sheet's faith purchase.
         'purchaseItem',
-        // The Faith sheet's Rites tab: a prophet's rite said over the whole
-        // realm (batch UX9). A rite started in one town goes through
-        // `controls.performRite` instead, so it is not on this list.
-        'empireRite',
+        // The Faith sheet's Rites tab: the great rite, said over the whole
+        // realm with no prophet (the ruling of 2026-11-26). A rite started in
+        // one town goes through `controls.performRite` instead, so it is not
+        // on this list.
+        'greatRite',
         // The two sheets the End Turn blocker raises.
         'chooseWager',
         'dismissCensus',

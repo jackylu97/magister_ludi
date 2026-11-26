@@ -5193,8 +5193,9 @@ async function boot(initial: Game | null): Promise<void> {
     // repainted by `controls` exactly as a start from the city screen is.
     onPreview: cells => renderer.setActionPreview?.(cells),
     performRite: (cityId, rite) => controls.performRite(cityId, rite),
-    sayRiteOverRealm: (unitId, rite) => {
-      send({ type: 'empireRite', playerId: controls.localPlayerId(), unitId, rite });
+    // The great rite: one rite in every town, with no prophet (2026-11-26).
+    sayRiteOverRealm: (rite) => {
+      send({ type: 'greatRite', playerId: controls.localPlayerId(), rite });
     },
     // A town's name on the Rites tab opens its city screen.
     openCity: (cityId) => controls.setOpenCity(cityId),
@@ -6231,12 +6232,12 @@ async function boot(initial: Game | null): Promise<void> {
       religion?.refresh();
     },
     prophetRows: () => controls.prophetRows(),
-    onProphetAct: (verb, rite) => {
+    onProphetAct: (verb) => {
       // Two of the four deal a hand, and the offer card is raised by
       // `controls.prophetAct` itself through the `onOfferReligion` seam — the
       // same one the End Turn blocker uses, so there is one path from "a belief
       // was drawn" to "the card is on screen".
-      controls.prophetAct(verb, rite);
+      controls.prophetAct(verb);
       updatePanel(null, renderer.getHover());
       religion?.refresh();
     },

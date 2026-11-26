@@ -94,7 +94,7 @@ export const CLERGY: readonly UnitTypeId[] = ['prophet', 'apostle', 'inquisitor'
 function clergyWords(type: UnitTypeId, plantsHolySites = false): string {
   const def = unitDef(type);
   if (def.prophesies === true) {
-    return 'Founds your religion, draws it another belief, proclaims it over the towns around it, or says a rite over the whole realm.';
+    return 'Founds your religion, draws it another belief, or proclaims it over the towns around it.';
   }
   if (def.proclaims === true) {
     return plantsHolySites

@@ -731,9 +731,11 @@ describe('the funeral games pay a meter, generically', () => {
     // sum of the list and there is no second arithmetic beside it.
     const list = explainHappiness(state, 0);
     const line = list.find((entry) => entry.source === `${city.name} · Funeral Games`);
-    expect(line).toEqual({ source: `${city.name} · Funeral Games`, part: 'gain', value: 3 });
+    // The line carries its building as a handle (schema 270), so a reading
+    // that asks which source paid it never reads the label.
+    expect(line).toEqual({ source: `${city.name} · Funeral Games`, part: 'gain', value: 3, building: 'funeralGames' });
     expect(buildingHappiness(state, 0)).toEqual([
-      { source: `${city.name} · Funeral Games`, amount: 3 },
+      { source: `${city.name} · Funeral Games`, amount: 3, building: 'funeralGames' },
     ]);
   });
 

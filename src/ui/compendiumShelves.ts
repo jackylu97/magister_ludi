@@ -173,10 +173,11 @@ export const SHELF_INTROS: Partial<Record<CompendiumSectionId, CompendiumEntry>>
     'The other two belong to the religion a prophet founds. A follower belief applies in every city that follows the faith, and it pays whoever owns that city — so a rival whose towns keep your religion is quietly getting your follower beliefs, and a rival’s faith in your towns is a gift you did not choose. An enhancer belief is the other half: it bends the spread itself — how far a holy site reaches, how hard it presses, how long a proclamation lasts — and it pays whoever holds the faith’s holy city, which is the city whose land the first holy site stands on. Take that city and you take what the faith pays. Both are drawn with a prophet’s charge, and a prophet can give a pool back and draw again.',
     'Each entry below gives exactly what a belief does. The words these cards use are explained on the Orders shelf.',
   ]),
-  // The augur is retired: a rite is a town's own verb, paid for in faith, and a
-  // prophet can say one over every town at once (`docs/religion-v2.md`, Rites).
+  // The augur is retired: a rite is a town's own verb, paid for in faith, and an
+  // empire that holds a holy city can start one in every town at once with the
+  // great rite (the ruling of 2026-11-26; `docs/religion-v2.md`, Rites).
   rite: lead('rite', 'About rites', '☩', [
-    'A rite is a temporary blessing that a town pays for in faith. Any of your towns can say a rite your empire knows, and a prophet can say one over every town you own at once.',
+    'A rite is a temporary blessing that a town pays for in faith. Any of your towns can say a rite your empire knows. If you hold a holy city, the great rite starts one rite in every town you own at once, for part of a rite’s price in each town. It needs no prophet.',
     'Most rites last a stated number of turns from the turn they are said; a few do their work at once instead. A town keeps only one rite at a time unless an Order lets it keep more, and the price in faith rises with each age.',
     'Each entry below gives who can say a rite, how long it lasts, what it does, and the technology or Order that teaches it.',
   ]),

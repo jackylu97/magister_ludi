@@ -40,14 +40,14 @@
  *
  * Nothing on this screen is state. Every figure is a reading of the game, and
  * every change is a command the page sends: a purchase, a rename, a rite in a
- * town (`performRite`, through `controls.performRite`), or a prophet's rite over
- * the realm (`empireRite`).
+ * town (`performRite`, through `controls.performRite`), or the great rite over
+ * the realm (`greatRite`).
  */
 
 import { riteUnitTargets } from '../sim/religion';
 import { createModalShell } from './modalShell';
 import { type CardImpactSheet, cardImpactSheet } from '../sim/cardImpact';
-import { cityRites, empireRiteError, riteError } from '../sim/religion';
+import { cityRites, greatRiteError, riteError } from '../sim/religion';
 import type { PurchasableItem, PurchaseCurrency } from '../sim/purchase';
 import type { RiteId } from '../sim/religionData';
 import { type GameState, playerById } from '../sim/state';
@@ -200,10 +200,11 @@ interface ReligionScreenOptions {
   onPreview?: (cells: readonly import('./mapView').CellRef[]) => void;
   performRite?: (cityId: number, rite: RiteId) => void;
   /**
-   * Has a prophet say a rite over the whole realm: one `empireRite` command.
+   * Starts the great rite over the whole realm: one `greatRite` command, with
+   * no prophet (the ruling of 2026-11-26).
    * Optional for `performRite`'s reason.
    */
-  sayRiteOverRealm?: (unitId: number, rite: RiteId) => void;
+  sayRiteOverRealm?: (rite: RiteId) => void;
   /**
    * Opens a town's city screen. A town's name on the Rites tab is a link to it,
    * and following it closes the sheet. Without it the names are plain words.
@@ -297,23 +298,23 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
   }
 
   /**
-   * The realm's button: one `empireRite` command with the prophet the model
-   * picked, asked of `empireRiteError` again at the click. Taken when the bank
+   * The realm's button: one `greatRite` command, asked of `greatRiteError`
+   * again at the click. Taken when the bank
    * paid for it; every town now keeping the rite is recorded as started.
    */
-  function sayOverRealm(unitId: number, rite: RiteId): void {
+  function sayOverRealm(rite: RiteId): void {
     const send = options.sayRiteOverRealm;
     if (send === undefined) return;
     const state = options.getState();
     const seat = options.getPlayerId();
-    const refusal = empireRiteError(state, seat, unitId, rite);
+    const refusal = greatRiteError(state, seat, rite);
     if (refusal !== null) {
       options.onRefuse?.(refusal);
       draw();
       return;
     }
     const before = playerById(state, seat)?.faithPool ?? 0;
-    send(unitId, rite);
+    send(rite);
     const after = options.getState();
     const bank = playerById(after, seat)?.faithPool ?? 0;
     if (bank < before) {

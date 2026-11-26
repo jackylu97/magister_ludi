@@ -38,15 +38,15 @@ import { type PurchaseSubject, explainPurchaseCost, purchaseError } from '../../
 import {
   availableRites,
   cityRite,
-  empireRiteAt,
+  explainGreatRiteCost,
   gainBeliefError,
+  greatRiteAt,
   nextBeliefPool,
   pantheonSlots,
   performRiteAt,
   poolSlots,
   poolSlotsFor,
   religionBeliefPool,
-  riteCostAhead,
   riteCostFor,
   riteOfferingHammers,
   ritesAffordable,
@@ -58,7 +58,9 @@ import {
   FOLLOWER_BELIEF_IDS,
   type RiteId,
   beliefDef,
+  riteCost,
 } from '../../../src/sim/religionData';
+import { highestAge } from '../../../src/sim/techData';
 import {
   type City,
   type GameState,
@@ -377,16 +379,15 @@ describe('The Rites of Zhou', () => {
     expect(happinessFrom(state, 'theRitesOfZhou')).toBe(4);
   });
 
-  it('counts a prophet’s rite over the empire in every town it reaches', () => {
+  it('counts the great rite over the empire in every town it reaches', () => {
     const state = bareState(30, 10);
     const first = town(state, 3, 5);
     const second = town(state, 12, 5);
     const third = town(state, 21, 5);
     const player = faithful(state);
     hold(state, 'theRitesOfZhou');
-    const prophet = createUnit(state, 0, 'prophet', first.col, first.row);
     bumpRevision(state);
-    const done = empireRiteAt(state, player, prophet, FASTING);
+    const done = greatRiteAt(state, player, FASTING);
     expect(done.cities).toHaveLength(3);
     bumpRevision(state);
     for (const city of [first, second, third]) expect(linePays(state, city, 'theRitesOfZhou', 'food')).toBe(2);
@@ -1134,32 +1135,48 @@ describe('Canossa (batch DT7)', () => {
 describe('The Capitulary of Herstal (batch DT8)', () => {
   const CARD = 'theCapitularyOfHerstal';
 
-  it('halves the price at every rung, floored once', () => {
+  /** What a rite costs seat 0 in its own age, before any card. */
+  function agePrice(state: GameState): number {
+    return riteCost(highestAge(seat(state).techsResearched));
+  }
+
+  it('halves the age price, floored once', () => {
     const state = bareState();
     town(state, 5, 5);
-    const rungs = [0, 1, 2, 3].map((ahead) => riteCostAhead(state, 0, ahead));
-    expect(rungs).toEqual([20, 25, 30, 35]);
+    const full = agePrice(state);
+    expect(riteCostFor(state, 0)).toBe(full);
     hold(state, CARD);
-    // An odd rung loses its half: 25 is 12, and 35 is 17.
-    expect([0, 1, 2, 3].map((ahead) => riteCostAhead(state, 0, ahead))).toEqual([10, 12, 15, 17]);
-    expect(riteCostFor(state, 0)).toBe(10);
+    expect(riteCostFor(state, 0)).toBe(Math.floor(full / 2));
   });
 
-  it('counts how many rites a bank pays for along the halved ladder', () => {
+  it('floors an odd half once: age I’s 15 is 7', () => {
     const state = bareState();
     town(state, 5, 5);
-    expect(ritesAffordable(state, 0, 22)).toBe(1);
+    seat(state).techsResearched = [];
+    bumpRevision(state);
+    expect(riteCostFor(state, 0)).toBe(15);
     hold(state, CARD);
-    expect(ritesAffordable(state, 0, 22)).toBe(2);
-    expect(ritesAffordable(state, 0, 21)).toBe(1);
-    expect(ritesAffordable(state, 0, 9)).toBe(0);
+    expect(riteCostFor(state, 0)).toBe(7);
   });
 
-  it('charges through the reducer what the price says, and the ladder still climbs', () => {
+  it('counts how many rites a bank pays for at the halved price', () => {
+    const state = bareState();
+    town(state, 5, 5);
+    const full = agePrice(state);
+    const half = Math.floor(full / 2);
+    expect(ritesAffordable(state, 0, full + half)).toBe(1);
+    hold(state, CARD);
+    expect(ritesAffordable(state, 0, full + half)).toBe(3);
+    expect(ritesAffordable(state, 0, half)).toBe(1);
+    expect(ritesAffordable(state, 0, half - 1)).toBe(0);
+  });
+
+  it('charges through the reducer what the price says, and the price stays flat', () => {
     const state = bareState(24, 10);
     const city = town(state, 5, 5);
     const player = faithful(state);
     hold(state, CARD);
+    const half = Math.floor(agePrice(state) / 2);
     const before = player.faithPool;
     const result = applyCommand(state, {
       type: 'performRite',
@@ -1168,25 +1185,25 @@ describe('The Capitulary of Herstal (batch DT8)', () => {
       rite: FASTING,
     } as Command);
     expect(result.ok, JSON.stringify(result)).toBe(true);
-    expect(player.faithPool).toBe(before - 10);
-    expect(player.ritesStarted).toBe(1);
-    expect(riteCostFor(state, 0)).toBe(12);
+    expect(player.faithPool).toBe(before - half);
+    expect(riteCostFor(state, 0)).toBe(half);
   });
 
-  it('charges a prophet’s rite over the realm once, at the halved price', () => {
+  it('halves the great rite too: each town’s share of the halved price, floored once', () => {
     const state = bareState(24, 10);
-    const city = town(state, 5, 5);
+    town(state, 5, 5);
     town(state, 15, 5);
     const player = faithful(state);
     hold(state, CARD);
-    const prophet = createUnit(state, 0, 'prophet', city.col, city.row);
     bumpRevision(state);
+    const half = agePrice(state) / 2;
+    // Each town pays half of the halved price, and the sum is floored once.
+    expect(explainGreatRiteCost(state, 0).map((line) => line.faith)).toEqual([half / 2, half / 2]);
     const before = player.faithPool;
-    const done = empireRiteAt(state, player, prophet, FASTING);
+    const done = greatRiteAt(state, player, FASTING);
     expect(done.cities).toHaveLength(2);
-    expect(player.faithPool).toBe(before - 10);
-    // Two towns reached, two rungs climbed: 30 at half is 15.
-    expect(riteCostFor(state, 0)).toBe(15);
+    expect(done.cost).toBe(Math.floor(half));
+    expect(player.faithPool).toBe(before - Math.floor(half));
   });
 
   it('keeps the Votive Offering as a lasting yield when the price changes', () => {
@@ -1236,9 +1253,10 @@ describe('The Capitulary of Herstal (batch DT8)', () => {
         .wants.faith.filter((want) => want.rite !== undefined)
         .map((want) => want.price);
     expect(rows().length).toBeGreaterThan(0);
-    for (const price of rows()) expect(price).toBe(20);
+    const full = agePrice(state);
+    for (const price of rows()) expect(price).toBe(full);
     hold(state, CARD);
-    for (const price of rows()) expect(price).toBe(10);
+    for (const price of rows()) expect(price).toBe(Math.floor(full / 2));
   });
 });
 

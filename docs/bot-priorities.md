@@ -477,8 +477,8 @@ hold** (bot pass 3, batch BP5; `docs/flags.md` (ooooooo) B6 and B7; the audit is
   town to the walk (`explainEffects`' `town`). A hex line reads the worked hexes
   of that town only (`workedHexesAdmitting`, `groundOfHexLine`). With no town
   named, a context priced for one town (`townScoped`, `wants.ts`) reads its share
-  of the realm's hexes, which is the mean town. The prophet's rite over every
-  town and the levy's rite multiply that by the towns. Before, a hex rite read
+  of the realm's hexes, which is the mean town. The levy's rite multiplies that
+  by the towns, and the great rite reads each town in turn. Before, a hex rite read
   every town's hexes, so Rite of the Harvest read about ten times its pay in a
   realm of twelve towns.
 - **A share of the food surplus reads the surplus** (B6, `growthShareWorth`,
@@ -839,9 +839,19 @@ the section "BP10" of `docs/plans/performance-pass-2026-11-06.md`):
   never finishes, so its focus is kept while it heads the queue. A town whose
   focus another hand changed is chosen for again. With `driver.focusOrders` at
   nought the bot sends no focus order at all.
+- **The great rite** (the ruling of 2026-11-26; `greatRitePlan`, `wants.ts`).
+  A seat that holds a holy city has one faith row for each rite it could start
+  in every town, at the great rite's own price (`foldGreatRiteCost`). Its worth
+  is `explainGreatRite` (`value.ts`): each town's blessing (`explainRite` for
+  that town), less the share of its blessing that each rite it takes off had
+  left. A rite only the bank refuses stays as a row to save toward. The spend
+  arm fires it as `greatRite` after `greatRiteError` agrees. Under The Rites
+  Commonwealth no row is offered, because the capital's own rite reaches every
+  town for one rite's price. `faithElsewhere` counts it among the rites.
 - **The prophet's price** (`prophetTerms`, `wants.ts`). A prophet is priced by
   the acts its arm takes, and nothing else:
-  - the rite over every town is not priced, because no arm sends `empireRite`;
+  - no rite over every town: that is the great rite since 2026-11-26, which
+    needs no prophet, so a prophet is never bought for it;
   - a further holy site is priced only in a town that holds no site and has a
     hex of its own beside its centre that takes one (`siteRaisableFrom`),
     because a bought prophet stands on that centre and raises a site only one
