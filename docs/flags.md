@@ -4221,3 +4221,12 @@ The user on the built chart, 2026-11-26: "the caravan screen is a ton better. i 
 The orchestrator's default for the territory wash until the user rules otherwise: it shows each hex's owner as the seat last saw it, not today's true owner.
 
 - The user, 2026-11-26, on the chart's colours: "one note: i like A's plain gray ocean, could we pair it with goache's land colors". Open: the shape study also shows style A's grey sea with style C's gouache land colours, for the user to compare with A's parchment land.
+
+### Caravans chart: shape and palette ruled (2026-11-26)
+
+Shape study: https://claude.ai/artifact/YJDSuqVyLZeAWdY1ZfxsPc (source `~/code/webciv-review/caravans-shots/chart-shapes.html`, code in `styles/shapes.mjs` and `styles/check-shapes.mjs`). The user, 2026-11-26: "4 is great. lets make the unknown a lighter grey, use the gauche palette for land/territory shading."
+
+- Ruled: the land's shape is shape 4, the hand-drawn coast (the land mask blurred and contoured, then a small seeded wobble at two scales and an uneven ink line).
+- Ruled: the unknown is a lighter grey than the sea.
+- Ruled: land and territory use the gouache palette as flat planes: the seat's own land in salmon, unclaimed land in cream, other empires in muted planes. The sea stays style A's plain dark grey.
+- With the dials ruled earlier the same day: medium coast line, waterlines, seals for towns, landmarks, a red chosen route with a dark casing.
