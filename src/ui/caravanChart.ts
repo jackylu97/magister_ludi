@@ -44,7 +44,7 @@
  * wrong has to be a function somebody can call.
  */
 
-import { seatInks } from '../art/seatInks';
+import { inkDistance, seatInks } from '../art/seatInks';
 import { hash3, hashUnit } from '../render3d/hash';
 import { type GameMap, NEIGHBOUR_SLOTS, getTileAt, neighbourTable, tileIndex } from '../sim/map';
 import { type GameState, capitalCityOf, playerById, tileOwnerField } from '../sim/state';
@@ -405,17 +405,97 @@ export function sealRadius(town: { mine: boolean; capital: boolean }): number {
 
 /**
  * **The gouache planes** (the user, 2026-11-26: "use the gauche palette for
- * land/territory shading"): unclaimed land is cream, the seat's own land
- * salmon, and every other empire a muted plane, which is the cream mixed three
- * tenths of the way to that empire's banner colour (style C's rule in the
- * study). The banner colours are held apart by `MIN_INK_DISTANCE`, so the six
- * planes stay apart too.
+ * land/territory shading"; and on the built chart: "the color of the empire
+ * should roughly correspond with your leader choice"). Unclaimed land is
+ * cream. Every empire's land is the cream mixed toward its own banner colour:
+ * another empire's three tenths of the way (`OTHER_SHARE`), the seat's own
+ * more than half the way (`OWN_SHARE`), so the player's land is the plane the
+ * eye finds first. A red banner gives a coral close to the salmon of the
+ * study; a navy banner a clear periwinkle.
+ *
+ * The seat's own plane is then held at gouache strength, because a straight
+ * mix of warm cream and a dark or cool banner comes out a dull grey that sits
+ * too near the grey unknown: it keeps the banner's hue, at least most of the
+ * banner's saturation, and a lightness between `OWN_LIGHT` bounds, and it is
+ * darkened a little if it would sit too near the cream. A banner with almost no
+ * colour of its own (black, white, parchment) lends its second ink instead.
+ * The banner colours are held apart by `MIN_INK_DISTANCE`, so the planes stay
+ * apart too.
  */
-export const GOUACHE = { cream: '#f3deb0', salmon: '#eba27c' } as const;
+export const GOUACHE = { cream: '#f3deb0' } as const;
+export const OWN_SHARE = 0.55;
+export const OTHER_SHARE = 0.3;
+const OWN_LIGHT = { min: 0.66, max: 0.74 } as const;
+/** The least `inkDistance` from the cream the seat's own plane keeps. */
+const OWN_FROM_CREAM = 110;
 
-export function planeColour(ownerInk: string, mine: boolean): string {
-  if (mine) return GOUACHE.salmon;
-  return mixInk(GOUACHE.cream, ownerInk, 0.3);
+/** The least `inkDistance` the seat's own plane keeps from a neighbour's plane on the chart. */
+const OWN_FROM_NEIGHBOUR = 30;
+
+/**
+ * One empire's plane. For the seat's own, `neighbours` are the other planes on
+ * the chart: two banners the game holds only just apart (`MIN_INK_DISTANCE`)
+ * can mix to near planes, so the seat's own is darkened a step at a time until
+ * it is clearly apart from each.
+ */
+export function planeColour(
+  ownerInk: string,
+  mine: boolean,
+  secondInk?: string,
+  neighbours: readonly string[] = [],
+): string {
+  if (!mine) return mixInk(GOUACHE.cream, ownerInk, OTHER_SHARE);
+  const greyish = (ink: string): boolean => {
+    const [, s, l] = toHsl(ink);
+    return s < 0.18 || l < 0.13 || l > 0.9;
+  };
+  const source = greyish(ownerInk) && secondInk !== undefined && !greyish(secondInk) ? secondInk : ownerInk;
+  const [hue, sat] = toHsl(source);
+  const [mixHue, mixSat, mixLight] = toHsl(mixInk(GOUACHE.cream, source, OWN_SHARE));
+  const h = sat >= 0.18 ? hue : mixHue;
+  const s = Math.max(mixSat, Math.min(0.62, sat * 0.9));
+  let l = Math.min(OWN_LIGHT.max, Math.max(OWN_LIGHT.min, mixLight));
+  let out = fromHsl(h, s, l);
+  const tooNear = (ink: string): boolean =>
+    inkDistance(ink, GOUACHE.cream) < OWN_FROM_CREAM ||
+    neighbours.some((other) => inkDistance(ink, other) < OWN_FROM_NEIGHBOUR);
+  while (tooNear(out) && l > 0.5) {
+    l -= 0.02;
+    out = fromHsl(h, s, l);
+  }
+  return out;
+}
+
+/** `#rrggbb` to hue (0..1), saturation and lightness. */
+function toHsl(ink: string): [number, number, number] {
+  const hex = /^#?([0-9a-f]{6})$/i.exec(ink.trim())?.[1] ?? '56505a';
+  const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+
+/** Hue (0..1), saturation and lightness to `#rrggbb`. */
+function fromHsl(h: number, s: number, l: number): string {
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const channel = (t0: number): number => {
+    let t = t0;
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  return `#${[channel(h + 1 / 3), channel(h), channel(h - 1 / 3)]
+    .map((v) => Math.round(v * 255).toString(16).padStart(2, '0'))
+    .join('')}`;
 }
 
 /** Mixes two `#rrggbb` inks, `t` of the way from `a` to `b`. */
@@ -871,8 +951,8 @@ interface DrawnGround {
 
 /**
  * What the ground's shape is drawn from, as one key: the seat, the map's size
- * and seam, the explored ground, the owners shown, the towns and the guarded
- * routes. One sweep of the tiles, far cheaper than the shape it saves.
+ * and seam, the explored ground, the owners shown, the towns, the guarded
+ * routes and the banner colours. One sweep of the tiles, far cheaper than the shape it saves.
  */
 function groundKey(
   state: GameState,
@@ -891,7 +971,9 @@ function groundKey(
   let c = routes.length;
   for (const cells of routes) for (const cell of cells) c = (Math.imul(c, 41) + cell.col * 131 + cell.row) | 0;
   const t = towns.map((town) => `${town.id}.${town.col}.${town.row}.${town.inSight ? 1 : 0}`).join(',');
-  return `${seat}|${state.map.width}x${state.map.height}|${a}|${b}|${c}|${t}`;
+  // The planes' colours come from the banners, so the banners are part of the key.
+  const inks = state.players.map((player) => `${player.color}${player.secondary ?? ''}`).join(',');
+  return `${seat}|${state.map.width}x${state.map.height}|${a}|${b}|${c}|${t}|${inks}`;
 }
 
 /** Style A's compass rose: sixteen points on a dark roundel, gilt rings, and N above. */
@@ -1223,10 +1305,16 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       const { shape, owners } = worldShape(state, seat, seam, ground, towns, routes);
       const land = loopsPath(shape.land);
       const known = loopsPath(shape.known);
+      // The other empires' planes first, so the seat's own can keep apart from them.
+      const others = shape.owners
+        .filter((entry) => entry.owner !== seat)
+        .map((entry) => planeColour(inkOf(state, entry.owner), false));
+      const colourOf = (owner: number): string =>
+        planeColour(inkOf(state, owner), owner === seat, seatInks(playerById(state, owner)).secondary, others);
       const planes = shape.owners
         .map(
           (entry) =>
-            `<path class="cc-plane" fill-rule="evenodd" style="fill:${planeColour(inkOf(state, entry.owner), entry.owner === seat)}" d="${loopsPath(entry.loops)}"/>`,
+            `<path class="cc-plane" fill-rule="evenodd" style="fill:${colourOf(entry.owner)}" d="${loopsPath(entry.loops)}"/>`,
         )
         .join('');
       const marks = landmarkPath(landmarksOf(state, ground, seam, towns, shape.land));
@@ -1275,6 +1363,7 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     } else {
       inner +=
         `<path class="cc-seal-shadow" transform="translate(1 1.6)" d="${outline}"/>` +
+        `<path class="cc-seal-halo" d="${outline}"/>` +
         `<path class="cc-seal" d="${outline}"/>` +
         `<circle class="cc-seal-press" r="${round(r * 0.62)}"/>` +
         `<path class="cc-seal-shine" d="M${round(-r * 0.7)} ${round(-r * 0.25)}A${round(r * 0.75)} ${round(r * 0.75)} 0 0 1 ${round(-r * 0.1)} ${round(-r * 0.74)}"/>` +

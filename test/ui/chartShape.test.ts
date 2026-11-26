@@ -23,6 +23,8 @@ import { EXPLORED, HIDDEN, VISIBLE } from '../../src/sim/visibility';
 import { insideLoops, loopArea, valueNoise } from '../../src/ui/chartShape';
 import {
   GOUACHE,
+  OTHER_SHARE,
+  OWN_SHARE,
   chartGround,
   chartPoint,
   chartSeam,
@@ -37,6 +39,7 @@ import {
   worldShape,
 } from '../../src/ui/caravanChart';
 import { chartScene, tradeContext } from '../../src/ui/tradeScreen';
+import { MIN_INK_DISTANCE, inkDistance } from '../../src/art/seatInks';
 import { uiSource } from './sourceHelpers';
 
 /**
@@ -213,12 +216,53 @@ describe('the gouache palette and the unknown', () => {
     expect(css).toMatch(/\.cc-svg \.cc-fog \{[^}]*fill: var\(--cc-unknown\);/);
   });
 
-  it('paints your land salmon, unclaimed land cream, and each empire a plane mixed from its banner colour', () => {
-    expect(planeColour('#3c8f86', true)).toBe(GOUACHE.salmon);
-    expect(planeColour('#3c8f86', false)).toBe(mixInk(GOUACHE.cream, '#3c8f86', 0.3));
-    // Six distinct banner colours stay six distinct planes.
-    const inks = ['#25346b', '#3c8f86', '#6a4c93', '#c9a227', '#3c6e47', '#8a5a44'];
-    expect(new Set(inks.map((ink) => planeColour(ink, false))).size).toBe(6);
+  it('paints every empire’s land from its own banner colour, the player’s more strongly (the user: "should roughly correspond with your leader choice")', () => {
+    expect(planeColour('#3c8f86', false)).toBe(mixInk(GOUACHE.cream, '#3c8f86', OTHER_SHARE));
+    expect(OWN_SHARE).toBeGreaterThanOrEqual(0.5);
+    expect(OWN_SHARE).toBeGreaterThan(OTHER_SHARE);
+    expect(uiSource('caravanChart.ts')).not.toMatch(/salmon:/);
+    const hue = (ink: string): number => {
+      const [r, g, b] = [1, 3, 5].map((at) => parseInt(ink.slice(at, at + 2), 16) / 255) as [number, number, number];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const d = max - min;
+      const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h / 6) * 360;
+    };
+    const lightness = (ink: string): number => {
+      const [r, g, b] = [1, 3, 5].map((at) => parseInt(ink.slice(at, at + 2), 16) / 255) as [number, number, number];
+      return (Math.max(r, g, b) + Math.min(r, g, b)) / 2;
+    };
+    // A red banner (Qin Shi Huang's cinnabar) comes out close to the study's salmon.
+    expect(inkDistance(planeColour('#a83224', true, '#1c1a1a'), '#eba27c')).toBeLessThan(90);
+    // A navy banner (Sejong) stays blue and light: apart from the dark sea and the grey unknown.
+    const navy = planeColour('#25346b', true, '#f3f1ea');
+    expect(Math.abs(hue(navy) - hue('#25346b'))).toBeLessThan(12);
+    expect(lightness(navy)).toBeGreaterThan(0.6);
+    expect(inkDistance(navy, '#6a6571')).toBeGreaterThan(120);
+    expect(inkDistance(navy, '#26222e')).toBeGreaterThan(300);
+    // A banner with no colour of its own (Harun al-Rashid's black) lends its second ink.
+    expect(Math.abs(hue(planeColour('#1c1a1a', true, '#d4a934')) - hue('#d4a934'))).toBeLessThan(8);
+    // Every leader's own plane stays clear of the unclaimed cream and of the grey unknown.
+    const leaders: [string, string][] = [
+      ['#6b2d7a', '#e3b93a'], ['#3a78b5', '#efe6d2'], ['#2c3e9e', '#d9a521'], ['#d81e2c', '#f5f1e6'],
+      ['#a83224', '#1c1a1a'], ['#8b2635', '#e0b21a'], ['#c9a27a', '#1e6a45'], ['#1fb3a5', '#c98b2e'],
+      ['#0f7c8c', '#dcae3a'], ['#e6c419', '#27306e'], ['#e8dcae', '#1c3f7a'], ['#7b5ea7', '#e0b548'],
+      ['#1c1a1a', '#d4a934'], ['#5a1e4a', '#d9b23c'], ['#25346b', '#f3f1ea'], ['#b5651d', '#0d6b78'],
+      ['#2e8b6e', '#f3ecd8'], ['#e0852a', '#234b9a'], ['#c8341b', '#4a7fc1'], ['#55a832', '#efe3c8'],
+    ];
+    for (const [ink, second] of leaders) {
+      const own = planeColour(ink, true, second);
+      expect(inkDistance(own, GOUACHE.cream), ink).toBeGreaterThanOrEqual(100);
+      expect(inkDistance(own, '#6a6571'), ink).toBeGreaterThan(120);
+      // The player's plane stays apart from any neighbour on the chart whose
+      // banner the game holds apart: it darkens a step until it is.
+      for (const [other] of leaders) {
+        if (other === ink || inkDistance(ink, other) < MIN_INK_DISTANCE) continue;
+        const theirs = planeColour(other, false);
+        expect(inkDistance(planeColour(ink, true, second, [theirs]), theirs), `${ink} beside ${other}`).toBeGreaterThanOrEqual(29);
+      }
+    }
     expect(uiSource('tradeScreen.css')).toContain('--cc-cream: #f3deb0;');
   });
 
@@ -236,6 +280,13 @@ describe('the gouache palette and the unknown', () => {
     const own = tileIndex(state.map, mine.col, mine.row);
     state.visibility[0]![own] = EXPLORED;
     expect(ownershipAsSeen(state, 0)[own]).toBe(0);
+  });
+
+  it('rims a seal dark inside a cream halo, so it reads on its own empire’s plane', () => {
+    const css = uiSource('tradeScreen.css');
+    expect(css).toMatch(/\.cc-seal \{[^}]*stroke: rgba\(29, 26, 32, 0\.85\);/);
+    expect(css).toMatch(/\.cc-seal-halo \{[^}]*stroke: #fbf1d6;/);
+    expect(uiSource('caravanChart.ts')).toContain('<path class="cc-seal-halo" d="${outline}"/>');
   });
 
   it('draws a town as a wax seal: the same seal for the same town every time', () => {

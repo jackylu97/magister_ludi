@@ -4238,3 +4238,5 @@ The user, 2026-11-26, after the builds reached the play server: "ah ok, the in p
 - Ruled, In play: the council's cards (the government, the Doctrines and the Orders) are too small beside the other cards. Rebalance the sizes.
 - Open, the Faith sheet: designs for the tabs other than Rites (Religion and followers, Bonuses), in the Rites tab's form: full screen, the dark ground, the same tabs.
 - Open, religious units: recruiting them should feel like choosing a rite, in theme and in interaction, though not the same interface.
+
+- The user, 2026-11-26, on the built chart: "i like it! just to verify, the color of the empire should roughly correspond with your leader choice, right?" It did not for the seat's own land, which was a fixed salmon. Built: the seat's own land takes its banner colour, mixed more strongly than the other empires' (55% against 30%), held light and coloured, and kept apart from neighbours. Pictures with several leaders: https://claude.ai/artifact/Hjpzemp8r56ZPEgc94kvQM . The user: "great".

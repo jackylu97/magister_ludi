@@ -158,7 +158,8 @@
 /* Style A of the style study with the gouache planes (the user's rulings of
    2026-11-26, docs/flags.md "Caravans chart: shape and palette ruled"): the
    sea is the dark table, the land a cream plane with a soft shadow, the seat's
-   own land salmon and each other empire a muted plane (`planeColour`), the
+   own land a stronger plane of its banner colour and each other empire a muted
+   plane of its own (`planeColour`), the
    coast an inked line of uneven weight with fine waterlines, and the unknown a
    plain grey lighter than the sea, with a firm edge. */
 .cc-chart {
@@ -286,7 +287,7 @@
 
 /* Roads thin and faint; running routes dark red; on the Running tab the
    routes are the subject; a chosen route is the one strong red line, on a
-   wider dark casing so it reads on salmon. */
+   wider dark casing so it reads on the player's own plane. */
 .cc-road {
   stroke: #4a2c1c;
   stroke-width: 1;
@@ -408,10 +409,20 @@
   transform: scale(1.18);
 }
 
+/* A seal sits on its own empire's plane, which is the same hue lighter, so it
+   wears a dark rim inside a thin cream halo: it reads on its own plane, on
+   the cream and on every other plane (a gold seal on a gold plane too). */
 .cc-seal {
   fill: var(--cc-seal, #56505a);
-  stroke: rgba(0, 0, 0, 0.55);
-  stroke-width: 0.8;
+  stroke: rgba(29, 26, 32, 0.85);
+  stroke-width: 1.3;
+}
+
+.cc-seal-halo {
+  fill: none;
+  stroke: #fbf1d6;
+  stroke-width: 3.4;
+  stroke-opacity: 0.85;
 }
 
 .cc-seal-shadow {
@@ -526,7 +537,7 @@
 /* --- the names --------------------------------------------------------------- */
 
 /* Small capitals of the names face, in ink with a cream halo, which reads on
-   cream, on salmon and on the muted planes alike. */
+   cream, on the player's plane and on the muted planes alike. */
 .cc-name {
   position: absolute;
   z-index: 3;

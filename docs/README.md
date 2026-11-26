@@ -1442,9 +1442,10 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
     capital, the chosen towns, the top five lines, and on hover and focus
     (`placeLabels`). No caravan badges;
   - the look is style A with the gouache planes (ruled 2026-11-26): the sea
-    is the dark table, the land a cream plane with a soft shadow, the seat's
-    land salmon and each other empire a muted plane mixed from its banner
-    colour (`planeColour`), towns as wax seals, an inked coast of uneven
+    is the dark table, the land a cream plane with a soft shadow, and each
+    empire's land the cream mixed toward its banner colour (`planeColour`):
+    the seat's own more than half the way and held light and coloured, the
+    others three tenths of the way. Towns as wax seals, an inked coast of uneven
     weight with waterlines, a few landmarks from the terrain, and the unknown
     a plain grey lighter than the sea. The outlines are shape 4
     (`chartShape.ts`: a raster of four cells to a hex, blurred, wobbled by the

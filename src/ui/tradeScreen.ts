@@ -962,7 +962,7 @@ export function chartScene(
     const leg = legOf(chosenRow, choice.chosen.mode);
     if (leg !== undefined) {
       const cells = legCells(chosenRow.from, leg.path, chosenRow.to);
-      // A wide dark casing under the red, so the chosen route reads on salmon.
+      // A wide dark casing under the red, so the chosen route reads on the player's own plane.
       lines.push({ cells, kind: 'pick-case' });
       lines.push({ cells, kind: choice.chosen.mode === 'sea' ? 'pick-sea' : 'pick' });
       if (choice.chosen.mode === 'land') {
