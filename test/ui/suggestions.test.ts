@@ -334,6 +334,20 @@ describe('the order, and the bots’ ranking', () => {
     expect(ranked.some((entry) => entry.tech === 'calendar')).toBe(true);
   });
 
+  it('puts the technology that opens more land first, whatever the bots rank', () => {
+    // The user's game, 2026-11-26: several Camp resources and one Plantation
+    // hex, and the chart suggested Calendar.
+    const { state, city } = town();
+    plant(state, city, 'olives', 0);
+    plant(state, city, 'deer', 1);
+    plant(state, city, 'furs', 2);
+    plant(state, city, 'ivory', 3);
+    for (const list of [techSuggestions(state, 0), techSuggestions(state, 0, ranking(state, ['calendar', 'husbandry']))]) {
+      const resources = list.filter((entry) => entry.fact === 'resourceTech').map((entry) => entry.tech);
+      expect(resources).toEqual(['husbandry', 'calendar']);
+    }
+  });
+
   it('does not give a building as a reason when no town could stand it', () => {
     // The user's game, 2026-11-26: an inland empire was told to learn Sailing
     // because none of its towns had a Lighthouse, which needs a coast.

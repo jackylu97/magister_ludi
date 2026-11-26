@@ -167,6 +167,11 @@ interface Candidate<T> {
   order: number[];
   /** Technologies still to research to reach the target. Zero for a build. */
   steps: number;
+  /**
+   * For a resource fact: what the hexes it opens pay together, improved. Two
+   * resource facts are ordered by this before anything else.
+   */
+  land?: number;
 }
 
 /** The plain reading of a reason, for a label, a title or a test. */
@@ -388,6 +393,23 @@ function kindOfResource(resource: ResourceId, improvement: LandResource['improve
   return key === null ? 'growth' : kindOfYield(key);
 }
 
+/**
+ * What a set of resource hexes pays once improved: each hex's own yields and
+ * its improvement's, summed. Three Camps are worth more than one Plantation,
+ * and the suggestions say so (the user, 2026-11-26).
+ */
+function landValue(entries: readonly LandResource[]): number {
+  let total = 0;
+  for (const entry of entries) {
+    const own = resourceYield(entry.resource) as Partial<Record<CityYieldKey, number>>;
+    const added = improvementDef(entry.improvement).yields as Partial<Record<CityYieldKey, number>>;
+    for (const key of ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const) {
+      total += (own[key] ?? 0) + (added[key] ?? 0);
+    }
+  }
+  return total;
+}
+
 /** A building's kind, read off its own row: a wall is arms, otherwise its largest yield. */
 function kindOfBuilding(id: BuildingId): SuggestionKind | null {
   const def = buildingDef(id);
@@ -520,9 +542,15 @@ function techCandidates(view: SeatView, roads: readonly { tech: TechId; road: Te
     // A resource in the seat's land that this technology lets a Worker improve.
     const entries = view.land.filter((entry) => entry.tech === tech);
     if (entries.length > 0) {
-      const kinds = entries.map((entry) => kindOfResource(entry.resource, entry.improvement));
-      const kind = SUGGESTION_KINDS.find((each) => kinds.includes(each))!;
-      const shown = entries.filter((_, index) => kinds[index] === kind);
+      // Every hex the technology opens counts, and the label is the kind
+      // whose hexes pay the most together.
+      const shown = entries;
+      const worth = new Map<SuggestionKind, number>();
+      for (const entry of entries) {
+        const each = kindOfResource(entry.resource, entry.improvement);
+        worth.set(each, (worth.get(each) ?? 0) + landValue([entry]));
+      }
+      const kind = SUGGESTION_KINDS.reduce((best, each) => ((worth.get(each) ?? -1) > (worth.get(best) ?? -1) ? each : best));
       const works = [...new Set(shown.map((entry) => entry.improvement))];
       const work =
         works.length === 1
@@ -536,8 +564,9 @@ function techCandidates(view: SeatView, roads: readonly { tech: TechId; road: Te
           reason: [{ text: `${landWords(shown)} ${techName(tech)} lets a Worker ${work}.` }],
         },
         kind,
-        order: [steps, -shown.length, roster(tech)],
+        order: [steps, -landValue(shown), -shown.length, roster(tech)],
         steps,
+        land: landValue(shown),
       });
     }
 
@@ -682,6 +711,15 @@ function choose<T>(
       if (difference !== 0 && !Number.isNaN(difference)) return difference;
     }
     return fixed(a, b);
+  });
+  // The resource facts keep the places the sort gave them, and trade those
+  // places among themselves by the land they open, richest first. The bots'
+  // score for a technology weighs many things beside the seat's own hexes, and
+  // it put one Plantation above three Camps (the user, 2026-11-26).
+  const places = sorted.map((candidate, index) => (candidate.land !== undefined ? index : -1)).filter((index) => index >= 0);
+  const byLand = places.map((index) => sorted[index]!).sort((a, b) => b.land! - a.land!);
+  places.forEach((index, at) => {
+    sorted[index] = byLand[at]!;
   });
   // The strongest first, whatever their kinds: two luxuries beside a capital
   // are two Economy suggestions, and both are worth showing. The kind is a
