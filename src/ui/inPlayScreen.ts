@@ -1,11 +1,9 @@
 /**
- * **In play**: everything in force for your seat, on the dark cloth, in five
- * stacks. Stage 3 of the approved Council and In play board
- * (`docs/plans/mockups/scholars-study/council-and-in-play/council-and-in-play.html`,
- * frames I1 to I5, IH, D1 and A1 to A3). The rulings, in the user's words, are
- * in `docs/plans/ui-critique-2026-10-16.md`, from "Two tabs: Council and In
- * play" to the approval of the board, and "Happiness and authority on the
- * cards and in In play".
+ * **In play**: everything in force for your seat, on the dark cloth, in three
+ * groups. The rulings are in `docs/flags.md`, "In play: the user's comments on
+ * the fourth pass (2026-11-26)" first; the approved mock-up is layout II, the
+ * desk, of `~/code/webciv-review/inplay-mock/in-play-fourth-pass.html`, with
+ * the foot figure of version (b), Stripes.
  *
  * The player reads here and moves nothing (the user: "one screen where you
  * play cards, and another where you see all cards in play").
@@ -13,33 +11,30 @@
  * The layout
  * ----------
  *   - **The head**: the title, the link back to the Council screen (C), the
- *     totals line and the close hint, on one centre line. The totals line is
- *     the Council screen's form (frame N4): the six yields, a hairline, then
- *     happiness and authority. Its figures are what everything on this screen
- *     pays each turn: the books with all of it, less the books with none of it.
- *   - **The left column**: the leader's crest with the two abilities and what
- *     each pays, then the government with its Doctrines tucked under it, as on
- *     the Council screen. The government is its painted banner, in the form
- *     the Council's seat wears (`governmentBanner.ts`), and it lifts larger on
- *     hover.
- *   - **Five stacks**: The council, Wonders, Beliefs, Legacies and Temporary.
- *     Each has its name, its count and its total. The top piece is drawn in
- *     its own form (a wonder's plate, a belief's tablet, a legacy's medal, a
- *     temporary tag); every other piece is one tucked edge of one size. The
- *     council is all edges, one a chair. A stack shows eight edges and then a
- *     "more" edge (frame I5). What is in each stack is `inPlayPieces.ts`.
- *   - **The tray**: a click on a stack, or on any piece in it, opens the stack
- *     as a row of full pieces at the foot. One stack is open at a time. A click
- *     on a piece in the tray goes to it: a council card to its chair on the
- *     Council screen, a wonder to its town, a belief to the Faith sheet, a
- *     legacy to the Reliquary.
- *   - **A total clicked** (frame IH): the pieces that pay or cost that figure
- *     stay lit and the rest dim, and a plain sheet lists every source of it,
- *     ending in what does not come from In play, so it adds up to the empire's
- *     figure (`inPlayBreakdown`).
+ *     leader's crest, the totals and the close control. The totals are what
+ *     everything on this screen pays each turn: the books with all of it, less
+ *     the books with none of it. A press on a total (or its key, 1 to 9) sorts
+ *     every group by that voice, shows it on every plate, and dims and moves
+ *     last what pays none of it; a second press returns to rest.
+ *   - **The line under the head**: empty at rest. With a voice pressed it says
+ *     how that voice's total is made: everything in play, other sources, and
+ *     your empire, from the game's own fold (`inPlayBreakdown`), so the first
+ *     two add up to the third.
+ *   - **Standing** at the left: wonders and empire buildings, legacies and
+ *     beliefs, met commissions and charters, a quiet line between two kinds
+ *     and no heading. **The council** above **Temporary** at the right: the
+ *     government and its Doctrines, then the Orders that pay most; then the
+ *     timed effects (one card's in several places is one pile with a count)
+ *     and the open commissions. What each row shows is `inPlayShelves`.
+ *   - **"More"** opens the full screen view, a tab for each kind with its
+ *     count, each a grid of that kind in its frames. "← In play", Escape and
+ *     the close control return. The council's "more" opens the council's tab:
+ *     every "more" here does one thing, and the head's sort works there too.
  *
- * Hover or focus on a piece shows its full text. Esc closes the sheet or the
- * tray first, then the screen.
+ * Hover or focus on a card shows its full face: its text and its whole list of
+ * figures. A press on a card goes to the screen that owns it (a card to its
+ * chair, a wonder to its town, a belief to the Faith sheet, a legacy to the
+ * Reliquary), and the screen closes as every door out of it does.
  *
  * The figures are read once when the screen opens and again when the state
  * changes, never on a frame (`beginInPlayReading`). A late game has some
@@ -47,8 +42,8 @@
  * over the next moments.
  *
  * The arrival (frames A2 and A3): a wonder finished or a belief chosen since
- * the seat last looked sits on top of its stack with a glow; the door's dot
- * goes when the screen closes (`InPlayArrivals`).
+ * the seat last looked is first in its kind with a glow; the door's dot goes
+ * when the screen closes (`InPlayArrivals`).
  */
 
 import './inPlayScreen.css';
@@ -58,34 +53,71 @@ import { seatInks } from '../art/seatInks';
 import type { GreatPersonId } from '../sim/greatPeopleData';
 import type { CityYieldKey } from '../sim/resourceData';
 import { type GameState, playerById } from '../sim/state';
-import { slotTypesOf } from '../sim/statecraft';
-import { type ChairType, type GovernmentId, type OrderId, isOrderId } from '../sim/statecraftData';
+import { describeCommission, slotTypesOf } from '../sim/statecraft';
+import { type ChairType, type GovernmentId, type OrderId, orderDef } from '../sim/statecraftData';
 import { roundYield } from '../sim/yieldFormat';
 import { COUNCIL_VOICES, type CouncilVoice } from './councilTotals';
 import { element } from './dom';
-import { dressGovernmentBanner, fitGovernmentBanner, governmentBannerNode } from './governmentBanner';
-import { edgeNode, maliceCardNode, moreEdgeNode, topFormNode } from './inPlayForms';
+import { fitGovernmentBanner, governmentBannerNode } from './governmentBanner';
+import {
+  type BoardKind,
+  type BoardObjects,
+  type InPlayLens,
+  type InPlayObject,
+  type InPlayTab,
+  IN_PLAY_TABS,
+  KIND_TAB,
+  SHELF_ROWS,
+  TAB_RUNS,
+  TAB_WORDS,
+  boardObjects,
+  cardHeight,
+  exactFigure,
+  fullCardWidth,
+  groupCount,
+  inPlayShelves,
+  shelfMeasures,
+  shortFigure,
+  sortObjects,
+  tabCount,
+  tabGroup,
+} from './inPlayBoard';
+import {
+  type CardDetails,
+  CARD_WORDS,
+  abilityCardNode,
+  charterThingName,
+  deedFaceNode,
+  inPlayCardNode,
+  inPlayEmptyChairsNode,
+  inPlayFigureNode,
+  inPlayMoreNode,
+  maliceCardNode,
+  pileFaceNode,
+  topFormNode,
+  scrollFaceNode,
+} from './inPlayForms';
 import {
   BREAKDOWN_WORDS,
   IN_PLAY_WORDS,
   VOICE_WORDS,
   type InPlayArrivals,
+  type InPlayBreakdown,
   type InPlayEntry,
   type InPlayLayout,
   type InPlayReading,
-  type InPlayStack,
-  type InPlayStackId,
-  arrivalsOnTop,
   beginInPlayReading,
+  chairSources,
   continueInPlayReading,
   inPlayBreakdown,
   inPlayCount,
   inPlayLayout,
 } from './inPlayPieces';
 import { createModalShell } from './modalShell';
-import { type OrderFacePlate, type PlateFigure, dressOrderFace, fitOrderFace, plateFigureNode, plateFigureText, tuckedDoctrineNode } from './orderFace';
+import { type OrderFaceId, dressOrderFace, fitOrderFace } from './orderFace';
 import { keyMark } from './ordersLayers';
 import { showPreview } from './ordersMotion';
+import { type CharterSlip, type CommissionSlip, SHELF_WORDS, charterSlip, commissionSlip } from './statecraftShelf';
 
 export interface InPlayScreen {
   readonly isOpen: boolean;
@@ -126,73 +158,126 @@ interface InPlayScreenOptions {
   onSeen?: () => void;
 }
 
-/** How many edges a stack shows before its "more" edge (frame I5). */
-const EDGES_SHOWN = 8;
-
 /** How long one turn of reading pieces may take, in milliseconds. */
 const READ_SLICE_MS = 24;
 
-/**
- * The pieces whose full text shows on hover or focus: the stacks, the tucked
- * Doctrines and the abilities. The government's banner is here too: it lifts
- * larger, as on the Council, so its painting can be seen at a larger size.
- */
-const PREVIEWED = '.ip-pile [data-key], .council-tucks [data-key], .ip-ability[data-key], .ip-gov .council-gov-card[data-key]';
+/** How long a resize waits before the shelves are laid out again, in milliseconds. */
+const RESIZE_WAIT_MS = 120;
+
+/** The words of a total's press and of the line under the head. No number inside a sentence. */
+const HEAD_WORDS = {
+  sortBy: (voice: string, key: number) => `Sort every group by ${voice} (${key})`,
+  together: 'everything in play, together',
+  other: 'other sources',
+  empire: 'your empire',
+  otherTitle: (voice: string) => `Other sources of ${voice}`,
+  otherNote: 'These do not come from the cards on this screen.',
+  ledger: 'Press to open the Ledger.',
+  noneYet: 'None yet',
+  back: 'Back to In play',
+  tabs: 'The kinds of what is in play',
+} as const;
 
 export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
   const { overlay, body, closeButton } = options;
   const sheetNode = overlay.querySelector<HTMLElement>('.statecraft-sheet');
   const head = overlay.querySelector<HTMLElement>('.statecraft-head');
+  const titleNode = overlay.querySelector<HTMLElement>('.statecraft-title');
   sheetNode?.classList.add('inplay-sheet');
   body.classList.add('inplay-body');
 
-  /** The stack open as a tray, or none. Not state: what the player is looking at. */
-  let openStack: InPlayStackId | null = null;
-  /** The voice whose sources are shown (frame IH), or none. */
-  let openVoice: CouncilVoice | null = null;
+  /** The voice pressed in the head, or none. Not state: what the player is looking at. */
+  let lens: InPlayLens = null;
+  /** The full screen view's tab, or none for the board. */
+  let tab: InPlayTab | null = null;
   /** The pending turn of reading, so a close or a new draw can stop it. */
   let readTimer: ReturnType<typeof setTimeout> | null = null;
-  /** The full piece shown on hover or focus. */
+  /** The pending layout after a resize. */
+  let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The full face shown on hover or focus. */
   let preview: HTMLElement | null = null;
-  /** This draw's layout and reading. */
+  /** This draw's layout, reading and objects. */
   let layout: InPlayLayout | null = null;
   let reading: InPlayReading | null = null;
+  let objects: BoardObjects | null = null;
+  /** The commissions' and charters' slips, read once a draw. */
+  let commissions = new Map<string, CommissionSlip>();
+  let charters = new Map<string, CharterSlip>();
+  /** Where each chair beyond the government's came from. */
+  let chairsFrom = new Map<number, string>();
   /** The keys that arrived since the seat last looked, for this visit. */
   let fresh: ReadonlySet<string> = new Set();
+  /** The sheet behind the line under the head, for the hover on "other sources". */
+  let lastSheet: InPlayBreakdown | null = null;
 
-  // The head: the link to the Council screen, the totals line and the close hint.
-  const councilLink = element('button', 'ip-link') as HTMLButtonElement;
-  councilLink.type = 'button';
-  councilLink.append(element('span', undefined, `← ${IN_PLAY_WORDS.toCouncil}`), keyMark('C'));
-  councilLink.addEventListener('click', () => options.openCouncil(null));
-  const note = element('span', 'ip-readonly', IN_PLAY_WORDS.readOnly);
+  // --- the head ---------------------------------------------------------------
+
+  const link = element('button', 'ip-link') as HTMLButtonElement;
+  link.type = 'button';
+  link.addEventListener('click', () => {
+    if (tab !== null) backToBoard();
+    else options.openCouncil(null);
+  });
+  const crest = element('button', 'ip-crest') as HTMLButtonElement;
+  crest.type = 'button';
+  crest.addEventListener('click', () => {
+    shell.close();
+    options.openLeader();
+  });
   const totalsNode = element('div', 'council-totals ip-totals');
   totalsNode.setAttribute('role', 'group');
   totalsNode.setAttribute('aria-label', IN_PLAY_WORDS.totalsLabel);
-  totalsNode.title = IN_PLAY_WORDS.totalsTitle;
   const totalCells = new Map<CouncilVoice, HTMLButtonElement>();
   COUNCIL_VOICES.forEach((voice, index) => {
     if (index === 6) totalsNode.append(element('span', 'council-totals-rule'));
-    const cell = element('button', 'council-total ip-total') as HTMLButtonElement;
+    const cell = element('button', 'ip-total') as HTMLButtonElement;
     cell.type = 'button';
     cell.dataset.voice = voice;
-    cell.append(plateFigureNode({ voice, amount: 0 }, 'council-total-fig'));
-    cell.addEventListener('click', () => {
-      openVoice = openVoice === voice ? null : voice;
-      paint();
-    });
+    cell.setAttribute('aria-keyshortcuts', String(index + 1));
+    cell.addEventListener('click', () => press(voice));
     totalsNode.append(cell);
     totalCells.set(voice, cell);
   });
-  // The close control is the star chart's "×" (`index.html`, `.tech-close`),
-  // as on the Council screen; its title says Escape closes too.
-  const headExtras = [councilLink, totalsNode];
+  const headExtras: HTMLElement[] = [link, crest, totalsNode];
   if (head !== null) {
-    const titles = head.querySelector('.statecraft-head-titles');
-    titles?.after(councilLink);
+    head.querySelector('.statecraft-head-titles')?.after(link, crest);
     head.insertBefore(totalsNode, closeButton);
-    head.append(note);
   }
+
+  /** A press on a total, or its key: that voice, or back to rest. */
+  function press(voice: CouncilVoice): void {
+    lens = lens === voice ? null : voice;
+    paint();
+  }
+
+  /** The full screen view, on a tab. */
+  function openTab(next: InPlayTab): void {
+    tab = next;
+    paint();
+    body.querySelector<HTMLElement>('.ip-tab[aria-selected="true"]')?.focus({ preventScroll: true });
+  }
+
+  /** Back from the full screen view to the board. */
+  function backToBoard(): void {
+    const from = tab;
+    tab = null;
+    paint();
+    const kinds = from === null ? [] : TAB_RUNS[from].flat();
+    const more = [...body.querySelectorAll<HTMLElement>('.ip-more-tile')].find((one) => kinds.includes(one.dataset.kind as BoardKind));
+    (more ?? body.querySelector<HTMLElement>('.ip-run [tabindex="0"]'))?.focus({ preventScroll: true });
+  }
+
+  // The close control returns from the full screen view rather than closing.
+  // Registered before the shell's own listener, so it can stop that one.
+  function onCloseControl(event: Event): void {
+    if (tab === null) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    backToBoard();
+  }
+  closeButton.addEventListener('click', onCloseControl);
+
+  // --- reading ------------------------------------------------------------------
 
   /** Stops the reading in progress. */
   function stopReading(): void {
@@ -218,273 +303,310 @@ export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
     options.arrivals.note(seat, layout);
     fresh = options.arrivals.fresh(seat);
     reading = beginInPlayReading(state, seat, layout);
+    commissions = new Map();
+    charters = new Map();
+    for (const stack of layout.stacks) {
+      for (const entry of stack.entries) {
+        if ((entry.kind === 'met' || entry.kind === 'open') && entry.card !== null) {
+          commissions.set(entry.key, commissionSlip(state, seat, entry.card as OrderId));
+        }
+        if (entry.kind === 'charter' && entry.card !== null) charters.set(entry.key, charterSlip(state, seat, entry.card as OrderId));
+      }
+    }
+    chairsFrom = chairSources(state, seat);
     paint();
     if (!reading.done) readOn(state, seat);
   }
 
-  /** The plate a piece shows: its figures, or undefined while they are read. */
-  function plateOf(entry: InPlayEntry): PlateFigure[] | undefined {
-    return reading?.plates.get(entry.key);
-  }
-
-  function paintHead(): void {
-    if (reading === null) return;
-    for (const voice of COUNCIL_VOICES) {
-      const cell = totalCells.get(voice)!;
-      const amount = roundYield(reading.total[voice]);
-      const figure = cell.querySelector<HTMLElement>('.council-total-fig');
-      const number = figure?.querySelector('b');
-      if (number) number.textContent = plateFigureText(amount);
-      if (figure) {
-        if (amount < 0) figure.dataset.sign = 'minus';
-        else delete figure.dataset.sign;
-      }
-      cell.classList.toggle('is-on', openVoice === voice);
-      cell.setAttribute('aria-pressed', String(openVoice === voice));
-      cell.title = BREAKDOWN_WORDS.heading(VOICE_WORDS[voice]);
-    }
-  }
+  // --- the paint ------------------------------------------------------------------
 
   function paint(): void {
     hidePreview();
     if (layout === null || reading === null) return;
     const active = document.activeElement;
-    const focusKey = active instanceof HTMLElement && body.contains(active) ? (active.dataset.key ?? active.dataset.stack ?? null) : null;
-    body.replaceChildren();
+    const focusKey = active instanceof HTMLElement && body.contains(active) ? (active.dataset.key ?? null) : null;
+    objects = boardObjects(layout, reading, (entry) => commissions.get(entry.key)?.share ?? 0);
     paintHead();
-    const breakdown = openVoice === null ? null : inPlayBreakdown(options.getState(), options.getPlayerId(), layout, reading, openVoice);
-    sheetNode?.toggleAttribute('data-voice-open', breakdown !== null);
-
-    const cloth = element('div', 'ip-cloth');
-    cloth.append(drawLeft(layout, reading));
-    const stacks = element('div', 'ip-stacks');
-    for (const stack of layout.stacks) stacks.append(drawStack(stack));
-    cloth.append(stacks);
+    body.replaceChildren();
+    sheetNode?.toggleAttribute('data-lens', lens !== null);
+    if (tab !== null) body.append(tabsNode());
+    body.append(lensLine());
+    const cloth = element('div', tab === null ? 'ip-cloth' : 'ip-cloth is-all');
+    cloth.append(tab === null ? boardNode(objects) : fullNode(objects, tab));
     body.append(cloth);
-    if (openStack !== null) {
-      const stack = layout.stacks.find((entry) => entry.id === openStack);
-      if (stack !== undefined) body.append(drawTray(stack));
+    for (const nav of body.querySelectorAll<HTMLElement>('[data-nav]')) {
+      const first = nav.querySelector<HTMLElement>('.ip-card, .ip-more-tile, .ip-chairs-tile');
+      if (first !== null) first.tabIndex = 0;
     }
-    if (breakdown !== null) {
-      for (const node of body.querySelectorAll<HTMLElement>('[data-key]')) {
-        node.classList.toggle('is-lit', breakdown.lit.has(node.dataset.key!));
-        node.classList.toggle('is-dim', !breakdown.lit.has(node.dataset.key!));
-      }
-      body.append(drawBreakdown(breakdown));
-    }
-    for (const face of body.querySelectorAll<HTMLElement>('.order-face')) fitOrderFace(face);
-    for (const banner of body.querySelectorAll<HTMLElement>('.gov-banner')) fitGovernmentBanner(banner);
+    fitNames(body);
     if (focusKey !== null) {
-      body.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"], [data-stack="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+      const again = body.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`);
+      if (again !== null) {
+        for (const other of again.closest('[data-nav]')?.querySelectorAll<HTMLElement>('[tabindex="0"]') ?? []) other.tabIndex = -1;
+        again.tabIndex = 0;
+        again.focus({ preventScroll: true });
+      }
     }
   }
 
-  // --- the left column: the crest, the government and its Doctrines ---------
-
-  function drawLeft(layout: InPlayLayout, reading: InPlayReading): HTMLElement {
-    const column = element('section', 'ip-left');
-    if (layout.leader !== null) column.append(drawCrest(layout));
-    const gov = element('div', 'council-gov ip-gov');
-    const label = element('div', 'council-label');
-    label.append(element('span', undefined, IN_PLAY_WORDS.government));
-    if (layout.government.length > 1) label.append(element('span', undefined, IN_PLAY_WORDS.doctrineCount(layout.government.length - 1)));
-    gov.append(label);
-    const [law, ...doctrines] = layout.government;
-    if (law !== undefined) {
-      const card = element('div', 'council-gov-card ip-piece');
-      card.dataset.key = law.key;
-      card.tabIndex = 0;
-      const face = element('div');
-      const figures = reading.plates.get(law.key);
-      const plate: OrderFacePlate | undefined = figures === undefined || figures.length === 0 ? undefined : { kind: 'pays', figures };
-      // The painted banner, in the form the Council's seat wears
-      // (`governmentBanner.ts`): the column here is the Council's wide one.
-      dressGovernmentBanner(face, law.card as GovernmentId, { form: 'seat', layout: governmentChairs(), plate: plate ?? null, inControl: true });
-      card.append(face);
-      card.setAttribute('aria-label', `${law.name}, ${IN_PLAY_WORDS.government}`);
-      card.addEventListener('click', () => options.openCouncil(null));
-      gov.append(card);
-    }
-    const tucks = element('div', 'council-tucks');
-    doctrines.forEach((entry, index) => {
-      const figures = reading.plates.get(entry.key);
-      const strip = tuckedDoctrineNode(entry.card!, figures === undefined || figures.length === 0 ? null : { kind: 'pays', figures });
-      strip.classList.add('council-tuck', 'ip-piece');
-      strip.style.zIndex = String(doctrines.length - index);
-      strip.dataset.key = entry.key;
-      strip.tabIndex = 0;
-      strip.setAttribute('aria-label', `${entry.name}, Doctrine`);
-      strip.addEventListener('click', () => options.openCouncil(null));
-      tucks.append(strip);
+  function paintHead(): void {
+    if (reading === null || layout === null) return;
+    if (titleNode !== null) titleNode.textContent = tab === null ? IN_PLAY_WORDS.title : IN_PLAY_WORDS.groups[tabGroup(tab)];
+    link.replaceChildren();
+    if (tab === null) link.append(element('span', undefined, `← ${IN_PLAY_WORDS.toCouncil}`), keyMark('C'));
+    else link.append(element('span', undefined, `← ${IN_PLAY_WORDS.toInPlay}`), keyMark('Esc'));
+    link.setAttribute('aria-label', tab === null ? IN_PLAY_WORDS.toCouncil : HEAD_WORDS.back);
+    paintCrest(layout);
+    COUNCIL_VOICES.forEach((voice, index) => {
+      const cell = totalCells.get(voice)!;
+      cell.replaceChildren(inPlayFigureNode(voice, roundYield(reading!.total[voice]), true, 'ip-yf ip-total-fig'));
+      cell.setAttribute('aria-pressed', String(lens === voice));
+      cell.title = HEAD_WORDS.sortBy(VOICE_WORDS[voice], index + 1);
     });
-    gov.append(tucks);
-    column.append(gov);
-    return column;
   }
 
-  /** The chairs the seat's government lays out now, for its banner. Left out when the seat has no council. */
-  function governmentChairs(): readonly ChairType[] | undefined {
-    const sc = playerById(options.getState(), options.getPlayerId())?.statecraft;
-    return sc === undefined ? undefined : slotTypesOf(sc);
-  }
-
-  /** The leader's crest: the pennant with the seat's charge, the name, and each ability with its figure. */
-  function drawCrest(layout: InPlayLayout): HTMLElement {
-    const state = options.getState();
+  /** The leader's crest in the head: the pennant with the seat's charge and the name. Its abilities show on hover. */
+  function paintCrest(layout: InPlayLayout): void {
+    crest.hidden = layout.leader === null;
+    if (layout.leader === null) return;
     const seat = options.getPlayerId();
-    const player = playerById(state, seat);
-    const crest = element('button', 'ip-crest') as HTMLButtonElement;
-    crest.type = 'button';
-    crest.addEventListener('click', () => options.openLeader());
-    const inks = seatInks(player);
+    const player = playerById(options.getState(), seat);
     const pennant = element('span', 'ip-pennant');
-    pennant.style.setProperty('--pennant', inks.primary);
+    pennant.style.setProperty('--pennant', seatInks(player).primary);
     const charge = element('i', 'ip-charge');
     charge.style.setProperty('--charge', `url("${heraldryMarkDataUri(heraldryFor(seat, player?.charge, player?.leader), '#000')}")`);
     pennant.append(charge);
     pennant.setAttribute('aria-hidden', 'true');
-    crest.append(pennant, element('b', 'ip-crest-name', layout.leader ?? ''));
-    for (const entry of layout.crest) {
-      const row = element('span', 'ip-ability');
-      row.dataset.key = entry.key;
-      row.append(element('span', 'ip-ability-name', entry.name));
-      const figures = element('span', 'ip-fig');
-      for (const figure of reading?.plates.get(entry.key) ?? []) figures.append(plateFigureNode(figure));
-      row.append(figures);
-      crest.append(row);
-    }
-    return crest;
+    crest.replaceChildren(pennant, element('span', 'ip-crest-name', layout.leader));
+    crest.dataset.crest = 'true';
+    crest.setAttribute('aria-label', [layout.leader, ...layout.crest.map((entry) => entry.name)].join('. '));
   }
 
-  // --- the stacks ------------------------------------------------------------
-
-  /** The stack's head: its name, its count and its total. */
-  function stackHead(stack: InPlayStack): HTMLElement {
-    const legend = element('button', 'ip-legend') as HTMLButtonElement;
-    legend.type = 'button';
-    const title = element('span', 'ip-legend-title');
-    title.append(element('span', 'ip-legend-name', stack.name), element('span', 'ip-legend-count', String(stack.count)));
-    legend.append(title);
-    const total = element('span', 'ip-fig');
-    if (reading !== null) {
-      for (const voice of COUNCIL_VOICES) {
-        const amount = roundYield(reading.stacks[stack.id][voice]);
-        if (amount !== 0) total.append(plateFigureNode({ voice, amount }));
-      }
-    }
-    legend.append(total);
-    legend.dataset.stack = stack.id;
-    legend.setAttribute('aria-expanded', String(openStack === stack.id));
-    legend.addEventListener('click', () => toggleStack(stack.id));
-    return legend;
-  }
-
-  function toggleStack(id: InPlayStackId): void {
-    openStack = openStack === id ? null : id;
-    paint();
-  }
-
-  function drawStack(stack: InPlayStack): HTMLElement {
-    const column = element('section', 'ip-stack');
-    column.dataset.stack = stack.id;
-    column.classList.toggle('is-open', openStack === stack.id);
-    column.setAttribute('aria-label', stack.name);
-    column.append(stackHead(stack));
-    const entries = arrivalsOnTop(stack.entries, fresh);
-    const pile = element('div', 'ip-pile');
-    if (entries.length === 0) {
-      pile.append(element('div', 'ip-empty', IN_PLAY_WORDS.noneYet));
-      column.append(pile);
-      return column;
-    }
-    let shown = entries;
-    let z = entries.length + 2;
-    if (stack.id !== 'council') {
-      const [top, ...rest] = entries;
-      const form = topFormNode(top!, plateOf(top!), { fresh: fresh.has(top!.key) });
-      form.classList.add('ip-top', 'ip-piece');
-      form.style.zIndex = String(z--);
-      pile.append(pieceButton(form, top!, stack.id));
-      shown = rest;
-    }
-    const visible = shown.slice(0, EDGES_SHOWN);
-    visible.forEach((entry, index) => {
-      const edge = edgeNode(entry, plateOf(entry), { fresh: fresh.has(entry.key), first: stack.id === 'council' && index === 0 });
-      edge.classList.add('ip-piece');
-      edge.style.zIndex = String(z--);
-      pile.append(pieceButton(edge, entry, stack.id));
+  /** The line under the head: empty at rest; with a voice pressed, how its total is made. */
+  function lensLine(): HTMLElement {
+    const line = element('div', 'ip-lens');
+    line.setAttribute('aria-live', 'polite');
+    if (lens === null || layout === null || reading === null) return line;
+    const sheet = inPlayBreakdown(options.getState(), options.getPlayerId(), layout, reading, lens);
+    line.append(element('b', 'ip-lens-voice', capital(VOICE_WORDS[lens])));
+    const part = (words: string, amount: number): HTMLElement => {
+      const span = element('span', 'ip-lens-part');
+      span.append(`${words} `, inPlayFigureNode(lens!, amount, true));
+      return span;
+    };
+    const other = element('button', 'ip-lens-part ip-lens-other') as HTMLButtonElement;
+    other.type = 'button';
+    other.dataset.other = 'true';
+    other.append(`${HEAD_WORDS.other} `, inPlayFigureNode(lens, sheet.other, true));
+    const voice = lens;
+    other.addEventListener('click', () => {
+      if (voice === 'happiness' || voice === 'authority' || voice === 'renown') return;
+      shell.close();
+      options.openLedger(voice as CityYieldKey);
     });
-    if (shown.length > visible.length) {
-      const more = moreEdgeNode(shown.length - visible.length);
-      more.style.zIndex = String(z--);
-      more.tabIndex = 0;
-      more.setAttribute('role', 'button');
-      more.addEventListener('click', () => toggleStack(stack.id));
-      pile.append(more);
-    }
-    column.append(pile);
-    return column;
+    lastSheet = sheet;
+    line.append(part(HEAD_WORDS.together, sheet.together), element('i', 'ip-lens-sep'), other, element('i', 'ip-lens-sep'), part(HEAD_WORDS.empire, sheet.empire));
+    return line;
   }
+  // --- the board ------------------------------------------------------------------
 
-  /** A piece on a stack opens the stack's tray; it holds the keyboard as a button. */
-  function pieceButton(node: HTMLElement, entry: InPlayEntry, stack: InPlayStackId): HTMLElement {
-    node.tabIndex = 0;
-    node.setAttribute('role', 'button');
-    node.setAttribute('aria-label', entry.name);
-    node.addEventListener('click', () => toggleStack(stack));
-    node.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      toggleStack(stack);
-    });
-    return node;
-  }
-
-  // --- the tray --------------------------------------------------------------
-
-  function drawTray(stack: InPlayStack): HTMLElement {
-    const tray = element('section', 'ip-tray');
-    tray.setAttribute('aria-label', IN_PLAY_WORDS.expanded(stack.name));
-    const legend = element('div', 'ip-tray-head');
-    legend.append(element('b', undefined, IN_PLAY_WORDS.expanded(stack.name)));
-    legend.append(element('span', undefined, stack.id === 'council' ? IN_PLAY_WORDS.trayHintCouncil : IN_PLAY_WORDS.trayHint));
-    tray.append(legend);
-    const row = element('div', 'ip-tray-row');
-    for (const entry of arrivalsOnTop(stack.entries, fresh)) {
-      if (entry.form === 'chair') continue;
-      const piece = trayPiece(entry);
-      piece.classList.add('ip-tray-piece');
-      if (entry.link !== null) {
-        piece.tabIndex = 0;
-        piece.setAttribute('role', 'button');
-        piece.addEventListener('click', () => follow(entry));
-        piece.addEventListener('keydown', (event) => {
-          if (event.key !== 'Enter' && event.key !== ' ') return;
-          event.preventDefault();
-          follow(entry);
+  function boardNode(objects: BoardObjects): HTMLElement {
+    const counts = {} as Record<BoardKind, number>;
+    for (const kind of Object.keys(objects) as BoardKind[]) counts[kind] = objects[kind].length;
+    const width = body.clientWidth > 0 ? body.clientWidth : window.innerWidth - 48;
+    const shelves = inPlayShelves(width, window.innerWidth, counts, layout?.emptyChairs.length ?? 0);
+    const board = element('div', shelves.measures.large ? 'ip-board is-large' : 'ip-board');
+    board.style.setProperty('--ip-right', `${shelves.rightWidth}px`);
+    board.style.setProperty('--ip-gap', `${shelves.measures.gap}px`);
+    board.style.setProperty('--ip-column-gap', `${shelves.measures.columnGap}px`);
+    board.style.setProperty('--ip-more', `${shelves.measures.more}px`);
+    const right = element('div', 'ip-right');
+    for (const group of ['standing', 'council', 'temporary'] as const) {
+      const section = element('section', 'ip-group');
+      section.dataset.group = group;
+      section.setAttribute('aria-label', IN_PLAY_WORDS.groups[group]);
+      section.append(groupName(group, groupCount(objects, group)));
+      let rows = 0;
+      for (const row of SHELF_ROWS[group]) {
+        const kinds = row.kinds.filter((kind) => objects[kind].length > 0 || (kind === 'order' && (layout?.emptyChairs.length ?? 0) > 0));
+        if (kinds.length === 0) continue;
+        const node = element('div', 'ip-row');
+        node.dataset.row = row.kinds[0]!;
+        kinds.forEach((kind, index) => {
+          if (index > 0 && row.parted) node.append(sepNode());
+          node.append(runNode(kind, sortObjects(objects[kind], lens, fresh), shelves.shown[kind], shelves.measures.card[kind]));
         });
+        section.append(node);
+        rows += 1;
       }
-      row.append(piece);
+      if (rows === 0) section.append(element('p', 'ip-empty', HEAD_WORDS.noneYet));
+      if (group === 'standing') board.append(section);
+      else right.append(section);
     }
-    tray.append(row);
-    return tray;
+    board.append(right);
+    return board;
   }
 
-  /** A piece in the tray: a council card's full face, or the piece's own form with its text. */
-  function trayPiece(entry: InPlayEntry): HTMLElement {
-    const plate = plateOf(entry);
-    const card = entry.card;
-    const faced = (entry.form === 'order' && card !== null && isOrderId(card)) || entry.form === 'doctrine' || entry.form === 'government';
-    if (faced && card !== null) {
-      const face = element('article');
-      const state: Parameters<typeof dressOrderFace>[2] =
-        plate === undefined || plate.length === 0 ? { where: 'played' } : { where: 'played', plate: { kind: 'pays', figures: plate } };
-      dressOrderFace(face, card as Parameters<typeof dressOrderFace>[1], state);
-      face.dataset.key = entry.key;
-      return face;
+  /** A group's name and its count, and nothing more. */
+  function groupName(group: 'standing' | 'council' | 'temporary', count: number): HTMLElement {
+    const name = element('h3', 'ip-group-name');
+    name.append(element('span', undefined, IN_PLAY_WORDS.groups[group]), element('span', 'ip-group-count', String(count)));
+    return name;
+  }
+
+  function sepNode(): HTMLElement {
+    const sep = element('i', 'ip-sep');
+    sep.setAttribute('aria-hidden', 'true');
+    return sep;
+  }
+
+  /** One run: the top few of one kind in their frames, then "more" with the count of the rest. */
+  function runNode(kind: BoardKind, list: readonly InPlayObject[], shown: number, width: number): HTMLElement {
+    const run = element('div', 'ip-run');
+    run.dataset.kind = kind;
+    run.dataset.nav = 'true';
+    run.setAttribute('role', 'list');
+    run.setAttribute('aria-label', kindWords(kind));
+    for (const object of list.slice(0, shown)) run.append(cardNode(object, width));
+    if (list.length > shown) {
+      const more = inPlayMoreNode(list.length - shown, kindWords(kind).toLowerCase());
+      more.dataset.kind = kind;
+      more.addEventListener('click', () => openTab(KIND_TAB[kind]));
+      run.append(more);
     }
-    if (entry.form === 'malice') return maliceCardNode(entry, plate);
-    return topFormNode(entry, plate, { text: true, fresh: fresh.has(entry.key) });
+    if (kind === 'order' && layout !== null && layout.emptyChairs.length > 0) {
+      const sources = layout.emptyChairs.flatMap((chair) => {
+        const from = chair.chair === undefined ? undefined : chairsFrom.get(chair.chair);
+        return from === undefined ? [] : [from];
+      });
+      run.append(inPlayEmptyChairsNode(layout.emptyChairs.length, sources));
+    }
+    return run;
+  }
+
+  /** A kind's name, for a run's label and a "more" tile. */
+  function kindWords(kind: BoardKind): string {
+    if (kind === 'government') return IN_PLAY_WORDS.government;
+    if (kind === 'doctrine') return `${IN_PLAY_WORDS.doctrine}s`;
+    return IN_PLAY_WORDS.stacks[kind];
+  }
+
+  /** What a card needs beside its object: its small line, its idle words, an open commission's goal, its chair's source. */
+  function detailsOf(object: InPlayObject): CardDetails {
+    const entry = object.entry;
+    if (entry.kind === 'met') {
+      const lasting = entry.piece !== null;
+      const reward = orderDef(entry.card as OrderId).commission?.reward ?? [];
+      const kept = reward.some((one) => (one.wildcardChairs ?? 0) > 0 || one.building !== undefined || one.markTown === true);
+      return {
+        note: { words: CARD_WORDS.metOnTurn, ...(entry.metTurn === undefined ? {} : { figure: String(entry.metTurn) }) },
+        idle: lasting ? CARD_WORDS.nothingYet : kept ? CARD_WORDS.kept : CARD_WORDS.paidOnce,
+      };
+    }
+    if (entry.kind === 'open') {
+      const slip = commissions.get(entry.key);
+      const part = slip?.parts.find((one) => one.have < one.need) ?? slip?.parts[0];
+      return {
+        goal: {
+          words: part?.label ?? '',
+          count: part === undefined ? '' : `${shortFigure(Math.floor(Math.max(0, part.have)))} / ${shortFigure(part.need)}`,
+          share: slip?.share ?? 0,
+        },
+      };
+    }
+    if (entry.kind === 'charter') {
+      const slip = charters.get(entry.key);
+      const standing = slip?.standing ?? null;
+      let idle: string = CARD_WORDS.nothingYet;
+      // A technology not yet researched says where its research stands, in a word or two.
+      if (slip?.kind === 'technology' && standing !== null && !standing.done) {
+        idle = standing.words === SHELF_WORDS.researching ? CARD_WORDS.researching : standing.words === SHELF_WORDS.setAside ? CARD_WORDS.setAside : CARD_WORDS.notYet;
+      }
+      if (slip?.kind === 'improvement' || slip?.kind === 'unit' || slip?.kind === 'rite') idle = CARD_WORDS.kept;
+      return { note: { words: CARD_WORDS.opens(charterThingName(entry.card as OrderId)) }, idle };
+    }
+    if (entry.form === 'order' && entry.chair !== undefined) {
+      // A card whose whole effect is a timed bonus says so on hover and to a
+      // reader (`entry.waiting`); its plate stays an empty rule.
+      const from = chairsFrom.get(entry.chair);
+      return from === undefined ? {} : { chairFrom: from };
+    }
+    return {};
+  }
+
+  /** One card, in its own frame, wired to its door. */
+  function cardNode(object: InPlayObject, width: number): HTMLElement {
+    const card = inPlayCardNode(object, lens, detailsOf(object), { width, fresh: fresh.has(object.key) });
+    // A commission's and a charter's frame wear the ink of the Order it is.
+    const ink = commissions.get(object.key)?.ink ?? charters.get(object.key)?.ink;
+    if (ink !== undefined) card.dataset.typeInk = ink;
+    if (object.entry.link !== null) {
+      card.addEventListener('click', () => follow(object.entry));
+      card.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        follow(object.entry);
+      });
+    }
+    return card;
+  }
+
+  // --- the full screen view -----------------------------------------------------------
+
+  function tabsNode(): HTMLElement {
+    const bar = element('div', 'ip-tabs');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', HEAD_WORDS.tabs);
+    for (const one of IN_PLAY_TABS) {
+      const button = element('button', 'ip-tab') as HTMLButtonElement;
+      button.type = 'button';
+      button.dataset.tab = one;
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-selected', String(one === tab));
+      button.tabIndex = one === tab ? 0 : -1;
+      button.append(element('span', undefined, TAB_WORDS[one]), element('i', 'ip-tab-count', String(objects === null ? 0 : tabCount(objects, one))));
+      button.addEventListener('click', () => openTab(one));
+      bar.append(button);
+    }
+    return bar;
+  }
+
+  function fullNode(objects: BoardObjects, which: InPlayTab): HTMLElement {
+    const large = shelfMeasures(window.innerWidth).large;
+    const width = (kind: BoardKind): number => fullCardWidth(kind, window.innerWidth);
+    const all = element('div', large ? 'ip-all is-large' : 'ip-all');
+    all.dataset.tab = which;
+    let any = false;
+    TAB_RUNS[which].forEach((kinds, index) => {
+      const list = kinds.flatMap((kind) => sortObjects(objects[kind], lens, fresh));
+      const withChairs = kinds.includes('order') && layout !== null && layout.emptyChairs.length > 0;
+      if (list.length === 0 && !withChairs) return;
+      if (index > 0 && any) {
+        const sep = element('i', 'ip-all-sep');
+        sep.setAttribute('aria-hidden', 'true');
+        all.append(sep);
+      }
+      any = true;
+      const grid = element('div', 'ip-grid');
+      grid.dataset.nav = 'true';
+      grid.dataset.kind = kinds[0]!;
+      grid.style.setProperty('--ip-col-w', `${width(kinds[0]!)}px`);
+      grid.setAttribute('role', 'list');
+      grid.setAttribute('aria-label', kinds.map(kindWords).join(', '));
+      for (const object of list) grid.append(cardNode(object, width(object.kind)));
+      if (withChairs) {
+        for (const chair of layout!.emptyChairs) {
+          const from = chair.chair === undefined ? undefined : chairsFrom.get(chair.chair);
+          const tile = inPlayEmptyChairsNode(1, from === undefined ? [] : [from], true);
+          tile.style.setProperty('--ip-card-w', `${width('order')}px`);
+          tile.style.setProperty('--ip-card-h', `${cardHeight('order', width('order'))}px`);
+          grid.append(tile);
+        }
+      }
+      all.append(grid);
+    });
+    if (!any) all.append(element('p', 'ip-empty', HEAD_WORDS.noneYet));
+    return all;
   }
 
   /** Goes where a piece leads. The screen closes, as every door out of it does. */
@@ -511,103 +633,141 @@ export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
     }
   }
 
-  // --- a total clicked (frame IH) ---------------------------------------------
-
-  function drawBreakdown(breakdown: ReturnType<typeof inPlayBreakdown>): HTMLElement {
-    const sheet = element('section', 'ip-breakdown');
-    sheet.setAttribute('role', 'dialog');
-    const voice = VOICE_WORDS[breakdown.voice];
-    sheet.setAttribute('aria-label', BREAKDOWN_WORDS.heading(voice));
-    const top = element('div', 'ip-bd-head');
-    top.append(element('h3', undefined, BREAKDOWN_WORDS.heading(voice)));
-    top.append(plateFigureNode({ voice: breakdown.voice, amount: breakdown.empire }));
-    sheet.append(top);
-    const columns = element('div', 'ip-bd-columns');
-    for (const section of breakdown.sections) {
-      const part = element('div', 'ip-bd-section');
-      part.append(element('h4', undefined, section.heading));
-      // A section that says what its rows are says it once, under its heading.
-      if (section.note !== undefined) part.append(element('p', 'ip-bd-alone', section.note));
-      let aloneSaid = section.note !== undefined;
-      for (const row of section.rows) {
-        if (row.alone === true && !aloneSaid) {
-          part.append(element('p', 'ip-bd-alone', BREAKDOWN_WORDS.aloneNote));
-          aloneSaid = true;
-        }
-        const line = element('div', row.alone === true ? 'ip-bd-row is-alone' : 'ip-bd-row');
-        const label = element('span', 'ip-bd-label', row.label);
-        if (row.note !== undefined) label.append(element('small', undefined, ` ${row.note}`));
-        line.append(label, plateFigureNode({ voice: breakdown.voice, amount: row.amount }));
-        part.append(line);
-      }
-      columns.append(part);
-    }
-    sheet.append(columns);
-    const foot = element('div', 'ip-bd-foot');
-    // The Ledger holds the six yields only.
-    if (breakdown.voice !== 'happiness' && breakdown.voice !== 'authority' && breakdown.voice !== 'renown') {
-      const ledger = element('button', 'ip-bd-link', `${BREAKDOWN_WORDS.ledger} →`) as HTMLButtonElement;
-      ledger.type = 'button';
-      const key = breakdown.voice as CityYieldKey;
-      ledger.addEventListener('click', () => {
-        shell.close();
-        options.openLedger(key);
-      });
-      foot.append(ledger);
-    }
-    const close = element('button', 'ip-bd-close') as HTMLButtonElement;
-    close.type = 'button';
-    close.append(keyMark('Esc'));
-    close.setAttribute('aria-label', BREAKDOWN_WORDS.close);
-    close.addEventListener('click', () => {
-      openVoice = null;
-      paint();
-    });
-    foot.append(close);
-    sheet.append(foot);
-    return sheet;
-  }
-
-  // --- the full text on hover or focus -----------------------------------------
+  // --- the full face on hover or focus -------------------------------------------------
 
   function hidePreview(): void {
     preview?.remove();
     preview = null;
   }
 
-  function entryOf(key: string): InPlayEntry | null {
-    if (layout === null) return null;
-    for (const entry of [...layout.government, ...layout.crest, ...layout.stacks.flatMap((stack) => stack.entries)]) {
-      if (entry.key === key) return entry;
+  /** The object a card stands for, by its key. */
+  function objectOf(key: string): InPlayObject | null {
+    if (objects === null) return null;
+    for (const kind of Object.keys(objects) as BoardKind[]) {
+      const found = objects[kind].find((object) => object.key === key);
+      if (found !== undefined) return found;
     }
     return null;
   }
 
-  function onPreviewEnter(event: Event): void {
-    const target = event.target instanceof Element ? event.target.closest<HTMLElement>(PREVIEWED) : null;
-    if (target === null || sheetNode === null) return;
-    const entry = entryOf(target.dataset.key!);
-    if (entry === null || entry.form === 'chair') return;
-    hidePreview();
-    let face: HTMLElement;
+  /** The full face of one object: its own form with its text and its whole list. */
+  function faceOf(object: InPlayObject): HTMLElement {
+    const entry = object.entry;
+    const plate = reading?.plates.get(entry.key);
+    const pays = plate === undefined || plate.length === 0 ? undefined : plate;
+    if (object.members.length > 1) return pileFaceNode(object, (member) => reading?.plates.get(member.key), lens);
     if (entry.form === 'government' && entry.card !== null) {
-      // The government lifts its banner, larger than the column holds it, as on the Council.
-      const figures = plateOf(entry);
-      face = governmentBannerNode(entry.card as GovernmentId, {
+      // The government lifts its banner, larger than the card holds it, as on the Council.
+      const face = governmentBannerNode(entry.card as GovernmentId, {
         form: 'seat',
         layout: governmentChairs(),
-        plate: figures === undefined || figures.length === 0 ? null : { kind: 'pays', figures },
+        plate: pays === undefined ? null : { kind: 'pays', figures: pays },
         inControl: true,
       }).banner;
       face.classList.add('is-lifted');
-    } else if ((entry.form === 'order' || entry.form === 'doctrine' || entry.form === 'government') && entry.card !== null) {
-      face = trayPiece(entry);
-    } else {
-      face = topFormNode(entry, plateOf(entry), { text: true });
+      return face;
     }
+    if ((entry.form === 'order' || entry.form === 'doctrine') && entry.card !== null) {
+      const holder = element('div', 'ip-order-face');
+      const face = element('article');
+      const state: Parameters<typeof dressOrderFace>[2] = pays === undefined ? { where: 'played' } : { where: 'played', plate: { kind: 'pays', figures: pays } };
+      dressOrderFace(face, entry.card as OrderFaceId, state);
+      holder.append(face);
+      const from = entry.chair === undefined ? undefined : chairsFrom.get(entry.chair);
+      if (entry.waiting !== undefined) holder.append(element('p', 'ip-face-note', entry.waiting));
+      if (from !== undefined) holder.append(element('p', 'ip-face-note', CARD_WORDS.chairFrom(from)));
+      return holder;
+    }
+    if (entry.form === 'malice') return maliceCardNode(entry, plate);
+    if (entry.kind === 'met' || entry.kind === 'open') {
+      const slip = commissions.get(entry.key);
+      const spec = orderDef(entry.card as OrderId).commission;
+      const goalText = spec === undefined ? '' : describeCommission(spec)[0]?.text ?? '';
+      const goal = goalText.replace(/^Goal:\s*/, '').split('. Reward: ')[0] ?? '';
+      const part = slip?.parts.find((one) => one.have < one.need) ?? slip?.parts[0];
+      const met = entry.kind === 'met';
+      const scroll = scrollFaceNode(object, {
+        goal: capital(goal.endsWith('.') ? goal : `${goal}.`),
+        reward: slip?.reward ?? '',
+        met,
+        foot: met ? `${CARD_WORDS.metOnTurn} ${entry.metTurn ?? ''}`.trim() : (part?.label ?? ''),
+        figure: met ? '' : part === undefined ? '' : `${exactFigure(Math.floor(Math.max(0, part.have)))} / ${exactFigure(part.need)}`,
+        share: slip?.share ?? 0,
+        pays: met && entry.piece !== null ? object.pays : null,
+      });
+      if (slip !== undefined) scroll.dataset.typeInk = slip.ink;
+      return scroll;
+    }
+    if (entry.kind === 'charter') {
+      const slip = charters.get(entry.key);
+      const deed = deedFaceNode(object, {
+        opens: slip?.opens ?? '',
+        standing: slip?.kind === 'technology' ? (slip.standing?.words ?? null) : null,
+        clauses: slip?.clauses ?? [],
+      });
+      if (slip !== undefined) deed.dataset.typeInk = slip.ink;
+      return deed;
+    }
+    return topFormNode(entry, plate, { text: true });
+  }
+
+  /** The chairs the seat's government lays out now, for its banner. Left out when the seat has no council. */
+  function governmentChairs(): readonly ChairType[] | undefined {
+    const sc = playerById(options.getState(), options.getPlayerId())?.statecraft;
+    return sc === undefined ? undefined : slotTypesOf(sc);
+  }
+
+  /** The hover over "other sources": its rows, from the game's own fold. */
+  function otherFace(): HTMLElement | null {
+    if (lastSheet === null) return null;
+    const card = element('div', 'ip-sum-face');
+    card.append(element('b', 'ip-sum-title', HEAD_WORDS.otherTitle(VOICE_WORDS[lastSheet.voice])));
+    for (const section of lastSheet.sections) {
+      if (section.heading === BREAKDOWN_WORDS.inPlay || section.heading === BREAKDOWN_WORDS.byFamily) continue;
+      for (const row of section.rows) {
+        const line = element('div', 'ip-sum-row');
+        line.append(element('span', undefined, row.label), inPlayFigureNode(lastSheet.voice, row.amount, true));
+        card.append(line);
+      }
+    }
+    const note: string[] = [HEAD_WORDS.otherNote];
+    if (lastSheet.voice !== 'happiness' && lastSheet.voice !== 'authority' && lastSheet.voice !== 'renown') note.push(HEAD_WORDS.ledger);
+    card.append(element('p', undefined, note.join(' ')));
+    return card;
+  }
+
+  /** The crest's hover: each of the leader's abilities with its text and its figure. */
+  function crestFace(): HTMLElement | null {
+    if (layout === null || layout.crest.length === 0) return null;
+    const holder = element('div', 'ip-crest-face');
+    for (const entry of layout.crest) holder.append(abilityCardNode(entry, reading?.plates.get(entry.key)));
+    return holder;
+  }
+
+  const PREVIEWED = '.ip-card[data-key], .ip-lens-other, .ip-crest';
+
+  function onPreviewEnter(event: Event): void {
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>(PREVIEWED) : null;
+    if (target === null || sheetNode === null || !sheetNode.contains(target)) return;
+    if (preview !== null && preview.dataset.for === (target.dataset.key ?? target.className)) return;
+    hidePreview();
+    let face: HTMLElement | null;
+    let place: 'beside' | 'below' = 'beside';
+    if (target.classList.contains('ip-lens-other')) {
+      face = otherFace();
+      place = 'below';
+    } else if (target.classList.contains('ip-crest')) {
+      face = crestFace();
+      place = 'below';
+    } else {
+      const object = objectOf(target.dataset.key!);
+      face = object === null ? null : faceOf(object);
+    }
+    if (face === null) return;
     face.classList.add('ip-preview-piece');
-    preview = showPreview(sheetNode, target.getBoundingClientRect(), face, 'beside');
+    preview = showPreview(sheetNode, target.getBoundingClientRect(), face, place);
     preview.classList.add('ip-preview');
+    preview.dataset.for = target.dataset.key ?? target.className;
     for (const card of preview.querySelectorAll<HTMLElement>('.order-face')) fitOrderFace(card);
     for (const banner of preview.querySelectorAll<HTMLElement>('.gov-banner')) fitGovernmentBanner(banner);
   }
@@ -620,48 +780,110 @@ export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
     hidePreview();
   }
 
-  body.addEventListener('pointerover', onPreviewEnter);
-  body.addEventListener('pointerout', onPreviewLeave);
-  body.addEventListener('focusin', onPreviewEnter);
-  body.addEventListener('focusout', onPreviewLeave);
+  sheetNode?.addEventListener('pointerover', onPreviewEnter);
+  sheetNode?.addEventListener('pointerout', onPreviewLeave);
+  sheetNode?.addEventListener('focusin', onPreviewEnter);
+  sheetNode?.addEventListener('focusout', onPreviewLeave);
 
-  /** Esc closes the sheet of sources, then the tray, then the screen. C goes to the Council, I closes. */
+  // --- the keyboard -----------------------------------------------------------------
+
+  /** The arrows move between the cards of a run, and up and down between runs; between tabs on the tab bar. */
+  function onArrows(event: KeyboardEvent): boolean {
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (target === null) return false;
+    const tabNode = target.closest<HTMLElement>('.ip-tab');
+    if (tabNode !== null && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+      const index = IN_PLAY_TABS.indexOf(tabNode.dataset.tab as InPlayTab);
+      const next = IN_PLAY_TABS[(index + (event.key === 'ArrowRight' ? 1 : IN_PLAY_TABS.length - 1)) % IN_PLAY_TABS.length]!;
+      openTab(next);
+      return true;
+    }
+    const nav = target.closest<HTMLElement>('[data-nav]');
+    if (nav === null) return false;
+    const hot = [...nav.querySelectorAll<HTMLElement>('.ip-card, .ip-more-tile, .ip-chairs-tile')];
+    const at = hot.indexOf(target);
+    if (at < 0) return false;
+    let next: HTMLElement | undefined;
+    if (event.key === 'ArrowRight') next = hot[at + 1];
+    else if (event.key === 'ArrowLeft') next = hot[at - 1];
+    else if (event.key === 'Home') next = hot[0];
+    else if (event.key === 'End') next = hot[hot.length - 1];
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const down = event.key === 'ArrowDown';
+      // In a grid, a row down is the card under this one; on the board, the next run.
+      const columns = hot.filter((one) => one.offsetTop === hot[0]!.offsetTop).length;
+      if (nav.classList.contains('ip-grid') && columns > 0 && hot[at + (down ? columns : -columns)] !== undefined) {
+        next = hot[at + (down ? columns : -columns)];
+      } else {
+        const runs = [...body.querySelectorAll<HTMLElement>('[data-nav]')];
+        const other = runs[runs.indexOf(nav) + (down ? 1 : -1)];
+        const targets = other === undefined ? [] : [...other.querySelectorAll<HTMLElement>('.ip-card, .ip-more-tile, .ip-chairs-tile')];
+        next = targets[Math.min(at, targets.length - 1)];
+      }
+    } else return false;
+    if (next === undefined) return true;
+    target.tabIndex = -1;
+    for (const one of next.closest('[data-nav]')?.querySelectorAll<HTMLElement>('[tabindex="0"]') ?? []) one.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+    return true;
+  }
+
+  /**
+   * Escape returns from the full screen view, then clears a pressed voice,
+   * then closes. C goes to the Council and I closes, as before; 1 to 9 press
+   * the totals.
+   */
   function onKey(event: KeyboardEvent): boolean {
     if (event.ctrlKey || event.metaKey || event.altKey) return false;
+    const claim = (): boolean => {
+      event.preventDefault();
+      event.stopPropagation();
+      return true;
+    };
     if (event.key === 'Escape') {
-      if (openVoice !== null) {
-        openVoice = null;
-        paint();
-        event.preventDefault();
-        event.stopPropagation();
-        return true;
+      if (tab !== null) {
+        backToBoard();
+        return claim();
       }
-      if (openStack !== null) {
-        openStack = null;
+      if (lens !== null) {
+        lens = null;
         paint();
-        event.preventDefault();
-        event.stopPropagation();
-        return true;
+        return claim();
       }
       return false;
     }
     const target = event.target;
     if (target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return false;
+    if (onArrows(event)) return claim();
     if (event.key === 'c' || event.key === 'C') {
-      event.preventDefault();
-      event.stopPropagation();
+      claim();
       shell.close();
       options.openCouncil(null);
       return true;
     }
     if (event.key === 'i' || event.key === 'I') {
-      event.preventDefault();
-      event.stopPropagation();
+      claim();
       shell.close();
       return true;
     }
+    const digit = Number.parseInt(event.key, 10);
+    if (Number.isInteger(digit) && digit >= 1 && digit <= COUNCIL_VOICES.length) {
+      press(COUNCIL_VOICES[digit - 1]!);
+      return claim();
+    }
     return false;
   }
+
+  /** A new window size lays the shelves out again, once the resize has settled. */
+  function onResize(): void {
+    if (resizeTimer !== null) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resizeTimer = null;
+      if (shell.isOpen) paint();
+    }, RESIZE_WAIT_MS);
+  }
+  window.addEventListener('resize', onResize);
 
   const shell = createModalShell({
     overlay,
@@ -671,16 +893,17 @@ export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
     ...(options.doors === undefined ? {} : { doors: options.doors }),
     onOpen: () => options.onOpen?.(),
     onShow: () => {
-      openStack = null;
-      openVoice = null;
+      lens = null;
+      tab = null;
     },
     draw,
     onKey,
     onClose: () => {
       stopReading();
       hidePreview();
-      openStack = null;
-      openVoice = null;
+      lens = null;
+      tab = null;
+      if (titleNode !== null) titleNode.textContent = IN_PLAY_WORDS.title;
       // The arrivals have been seen: the glow and the door's dot go.
       options.arrivals.seen(options.getPlayerId());
       fresh = new Set();
@@ -689,12 +912,14 @@ export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
     onDispose: () => {
       stopReading();
       hidePreview();
-      body.removeEventListener('pointerover', onPreviewEnter);
-      body.removeEventListener('pointerout', onPreviewLeave);
-      body.removeEventListener('focusin', onPreviewEnter);
-      body.removeEventListener('focusout', onPreviewLeave);
+      if (resizeTimer !== null) clearTimeout(resizeTimer);
+      window.removeEventListener('resize', onResize);
+      closeButton.removeEventListener('click', onCloseControl);
+      sheetNode?.removeEventListener('pointerover', onPreviewEnter);
+      sheetNode?.removeEventListener('pointerout', onPreviewLeave);
+      sheetNode?.removeEventListener('focusin', onPreviewEnter);
+      sheetNode?.removeEventListener('focusout', onPreviewLeave);
       for (const node of headExtras) node.remove();
-      note.remove();
     },
   });
 
@@ -708,6 +933,25 @@ export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
     refresh: shell.refresh,
     dispose: shell.dispose,
   };
+}
+
+/**
+ * **Fits each card's name to its card**, once the board is on the page: a
+ * name with a word wider than the card is set one step smaller, and a word
+ * that is still too wide breaks. A layout read on each paint, never on a frame.
+ */
+function fitNames(root: HTMLElement): void {
+  for (const name of root.querySelectorAll<HTMLElement>('.ip-card-name, .ip-band')) {
+    const words = name.firstElementChild as HTMLElement | null;
+    if (words === null || words.scrollWidth <= words.clientWidth + 1) continue;
+    name.classList.add('is-tight');
+    if (words.scrollWidth > words.clientWidth + 1) name.classList.add('is-broken');
+  }
+}
+
+/** A sentence's first letter in capitals. */
+function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** How many pieces the door counts, for the corner panel and the Council screen's link. */

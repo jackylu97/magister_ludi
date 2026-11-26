@@ -494,6 +494,9 @@ describe('the register', () => {
       'cities.ts',
       // Index tile positions once per change. The renown fold reads the amount.
       'improvementFields.ts',
+      // A charter's reading (`explainCharterPays`) adds up the renown lines of
+      // `explainRenownByTown` into its own tally. It reads, never banks.
+      'ledgerFold.ts',
       // A levy settles its printed renown through the same bank function.
       'levies.ts',
       'renown.ts',

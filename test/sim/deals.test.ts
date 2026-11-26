@@ -48,7 +48,14 @@ import {
   playerById,
   bumpRevision,
 } from '../../src/sim/state';
-import { dealsBetween, lentCopiesAwayBy, lentCopiesToPlayer } from '../../src/sim/deals';
+import {
+  dealsBetween,
+  endLapsedProposals,
+  lentCopiesAwayBy,
+  lentCopiesToPlayer,
+  proposalTurnsLeft,
+  proposalsEndingThisTurn,
+} from '../../src/sim/deals';
 import { explainTileYield, yieldContextFor } from '../../src/sim/yields/hex';
 import { runEndOfTurn } from '../../src/sim/turn';
 import { openWar, setPeaceOffer, truceTurnsLeft, warBetween } from '../../src/sim/wars';
@@ -921,6 +928,120 @@ describe('what ends a bargain', () => {
     );
     runEndOfTurn(state);
     expect(state.deals).toEqual([]);
+  });
+});
+
+// --- 9b. an offer nobody answers ---------------------------------------------
+
+/**
+ * **An unanswered offer ends after `rules.war.offerTurns` turns and counts as a
+ * refusal** (the default in `docs/flags.md`, "Foreign courts and Caravans: the
+ * user's comments on the second pass"). Without it, one seat may have only one
+ * offer standing with another (`bargainSeatError`), so an offer a player never
+ * answers would stop its writer from offering anything else for good.
+ */
+describe('an offer nobody answers', () => {
+  /** Ends the turn for every seat, so the resolution runs. */
+  function endTurnForAll(state: GameState): Command[] {
+    const sent: Command[] = [];
+    for (const player of state.players) {
+      if (state.turnEnded[player.id]) continue;
+      const command = { type: 'endTurn', playerId: player.id } as Command;
+      expect(applyCommand(state, command).ok).toBe(true);
+      sent.push(command);
+    }
+    return sent;
+  }
+
+  it('reads its length from the rule book, as an absolute turn on the offer', () => {
+    expect(WAR.offerTurns).toBe(10);
+    const state = bench();
+    playerById(state, 1)!.gold = 50;
+    bumpRevision(state);
+    state.turn = 40;
+    expect(applyCommand(state, propose(1, 0, { gold: 20 }, {})).ok).toBe(true);
+    const row = state.dealProposals[0]!;
+    expect(row.turn).toBe(40);
+    expect(row.untilTurn).toBe(40 + WAR.offerTurns);
+    expect(proposalTurnsLeft(state, row)).toBe(WAR.offerTurns);
+  });
+
+  it('stands for its turns, then comes off the table at the end of its last turn', () => {
+    const state = bench();
+    playerById(state, 1)!.gold = 50;
+    bumpRevision(state);
+    expect(applyCommand(state, propose(1, 0, { gold: 20 }, {})).ok).toBe(true);
+    const row = state.dealProposals[0]!;
+    const until = row.untilTurn;
+    // Every turn before the last ends with the offer still standing; nothing
+    // on it ticks: the turns left are read off the turn.
+    while (state.turn < until - 1) {
+      endTurnForAll(state);
+      expect(state.dealProposals).toHaveLength(1);
+      expect(proposalTurnsLeft(state, state.dealProposals[0]!)).toBe(until - state.turn);
+    }
+    expect(proposalTurnsLeft(state, state.dealProposals[0]!)).toBe(1);
+    // The last turn ends: the offer goes, and the resolution reports it.
+    let result: ReturnType<typeof applyCommand> | null = null;
+    for (const player of state.players) {
+      result = applyCommand(state, { type: 'endTurn', playerId: player.id } as Command);
+    }
+    expect(state.turn).toBe(until);
+    expect(state.dealProposals).toEqual([]);
+    expect(result?.ok && result.offersEnded?.map((ended) => ended.proposal.id)).toEqual([row.id]);
+    // Nothing moved: an ended offer is a refusal, not a deal.
+    expect(state.deals).toEqual([]);
+    expect(playerById(state, 1)!.gold).toBeGreaterThanOrEqual(20);
+  });
+
+  it('frees its writer to offer that seat a new paper', () => {
+    const state = bench();
+    playerById(state, 1)!.gold = 50;
+    bumpRevision(state);
+    expect(applyCommand(state, propose(1, 0, { gold: 20 }, {})).ok).toBe(true);
+    // One paper at a time: the second is refused while the first stands.
+    expect(proposeDealError(state, 1, 0, { gold: 10 }, {})).toContain('already have an offer standing');
+    state.turn = state.dealProposals[0]!.untilTurn - 1;
+    endTurnForAll(state);
+    expect(state.dealProposals).toEqual([]);
+    expect(proposeDealError(state, 1, 0, { gold: 10 }, {})).toBeNull();
+  });
+
+  it('lists the offers that would end without touching them, and only those', () => {
+    const state = bench(3);
+    playerById(state, 1)!.gold = 50;
+    playerById(state, 2)!.gold = 50;
+    bumpRevision(state);
+    expect(applyCommand(state, propose(1, 0, { gold: 10 }, {})).ok).toBe(true);
+    state.turn += 4;
+    expect(applyCommand(state, propose(2, 0, { gold: 10 }, {})).ok).toBe(true);
+    const [early, late] = state.dealProposals;
+    state.turn = early!.untilTurn - 1;
+    const before = snapshotState(state);
+    expect(proposalsEndingThisTurn(state).map((row) => row.id)).toEqual([early!.id]);
+    expect(snapshotState(state)).toBe(before);
+    expect(endLapsedProposals(state).map((ended) => ended.proposal.id)).toEqual([early!.id]);
+    expect(state.dealProposals.map((row) => row.id)).toEqual([late!.id]);
+  });
+
+  it('replays to the same table: the end is part of the turn, not of a clock', () => {
+    const config = {
+      seed: 404,
+      sizeName: 'duel' as const,
+      players: [
+        { name: 'A', color: '#a00', isHuman: true },
+        { name: 'B', color: '#00a', isHuman: true },
+      ],
+    };
+    const game = createGame(config);
+    expect(dispatch(game, { type: 'proposeDeal', playerId: 1, targetId: 0, give: { goldPerTurn: 1 }, take: {} }).ok).toBe(true);
+    for (let turn = 0; turn < WAR.offerTurns; turn++) {
+      for (const player of game.state.players) {
+        if (!game.state.turnEnded[player.id]) dispatch(game, { type: 'endTurn', playerId: player.id });
+      }
+    }
+    expect(game.state.dealProposals).toEqual([]);
+    expect(snapshotState(loadGame(saveGame(game)).state)).toBe(snapshotState(game.state));
   });
 });
 

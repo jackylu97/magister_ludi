@@ -1308,6 +1308,16 @@
   font-weight: 500;
 }
 
+/* What a charter's building or technology pays now: the figures in a row
+   that wraps between whole figures, each in its voice's ink. */
+.council-slip-pays {
+  display: inline-flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 6px;
+}
+
 .council-slip-bar {
   height: 3px;
   margin-top: 5px;

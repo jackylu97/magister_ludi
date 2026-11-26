@@ -714,6 +714,19 @@ interface WarRules {
    */
   dealTurns: number;
   /**
+   * Turns an offer stays on the table without an answer, counted from the turn
+   * it was made. It is written on the offer as an absolute turn
+   * (`DealProposal.untilTurn`), and the diplomacy phase takes the offer off at
+   * the end of its last turn (`endLapsedProposals`, `deals.ts`).
+   *
+   * Why offers end: one seat may have only one offer standing with another
+   * (`bargainSeatError`), so an offer that a player never answers would stop
+   * that seat from offering anything else for the rest of the game. An offer
+   * that ends unanswered counts as a refusal (the default in `docs/flags.md`,
+   * "Foreign courts and Caravans: the user's comments on the second pass").
+   */
+  offerTurns: number;
+  /**
    * Authority a **puppet** is spared against what a kept conquest costs
    * (`meters.authority.capturedCity`).
    *

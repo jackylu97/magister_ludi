@@ -694,7 +694,13 @@ import {
 // joins the state: the renown, happiness and authority that sources in play
 // gave, summed once a turn, which the score reads. A v269 log replays to
 // different rite prices and bot choices. Nothing is migrated.
-export const SCHEMA_VERSION = 270;
+// Version 271: an offer that nobody answers ends after `rules.war.offerTurns`
+// (10) turns and counts as a refusal (the default in `docs/flags.md`, "Foreign
+// courts and Caravans: the user's comments on the second pass"). Each
+// `DealProposal` carries `untilTurn`, an absolute turn, and the diplomacy
+// phase takes the offer off at the end of its last turn (`endLapsedProposals`).
+// A v270 log replays to different offers and bot choices. Nothing is migrated.
+export const SCHEMA_VERSION = 271;
 
 /**
  * One effect that runs out — an augur's rite hanging on a city or a unit

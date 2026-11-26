@@ -33,7 +33,7 @@ describe('In play at a late game', () => {
         for (const entry of entries) {
           if (entry.subject === null) continue;
           expect(booksAgainstStamp(state, seat, entry.subject), `seat ${seat} ${entry.key}`).toBeLessThan(1e-6);
-          if (entry.stack !== 'crest' && entry.piece !== null) {
+          if (entry.group !== 'crest' && entry.piece !== null) {
             expect(totalsWithoutGap(state, seat, entry.key), `seat ${seat} ${entry.key}`).toBeLessThan(1e-6);
           }
         }

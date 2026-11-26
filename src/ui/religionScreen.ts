@@ -7,9 +7,11 @@
  * (ssssss) 4.7), because it holds rites and bonuses as well as the religion.
  * Its three tabs, each drawn by its own module:
  *
- *   - **Rites** (`ritesTab.ts`): every town of yours as a row, the rites you
- *     know as a strip of chips, and rite mode, which ranks the free towns by
- *     what a rite would add and starts it in one click.
+ *   - **Rites** (`ritesTab.ts`): the rites you know as tablets on a rail, your
+ *     towns as tokens in a ring (a line for three towns or fewer), and the
+ *     altar of the great rite among them. Hold a rite and drop it on a town or
+ *     the altar. While it is open the sheet is the dark table of the approved
+ *     mock-up, and the overlay says so (`data-faith-tab`).
  *   - **Bonuses** (`bonusesTab.ts`): everything your religion pays, as cards on
  *     shelves under a headline that adds up to the top bar's faith. Dealt every
  *     time the tab opens; a figure counts up only if it changed since the
@@ -19,7 +21,7 @@
  *     towns, and the clergy.
  *
  * This module is the frame: the tabs and the bank over them, the conversation
- * each tab keeps (the Rites tab's selected rite and menu, the Bonuses tab's
+ * each tab keeps (the Rites tab's held rite and its news, the Bonuses tab's
  * memory of what was last seen, the town the clergy is called in), and the
  * commands the page sends for it. The tab a seat last chose is remembered for
  * that seat (`faithTabFor`), as the city screen remembers its add-list tab: a
@@ -34,9 +36,10 @@
  *
  * The frame is `modalShell.ts`, like every parchment sheet: `hidden` is the
  * whole of the screen state, and the ×, Escape and a press on the ground arrive
- * at one `close`. Escape on the Rites tab first leaves rite mode, then closes an
- * open town menu, and only then closes the sheet (`escapeRites`, through the
- * shell's `onKey`).
+ * at one `close`. Escape on the Rites tab first drops a drag or lets a held rite
+ * go, and only then closes the sheet (`escapeRites`, through the shell's
+ * `onKey`). The same hook gives the tab its keys: 1 to 9 hold a rite, and B
+ * lights the best towns.
  *
  * Nothing on this screen is state. Every figure is a reading of the game, and
  * every change is a command the page sends: a purchase, a rename, a rite in a
@@ -44,7 +47,6 @@
  * the realm (`greatRite`).
  */
 
-import { riteUnitTargets } from '../sim/religion';
 import { createModalShell } from './modalShell';
 import { type CardImpactSheet, cardImpactSheet } from '../sim/cardImpact';
 import { cityRites, greatRiteError, riteError } from '../sim/religion';
@@ -58,18 +60,27 @@ import { bankLineElement, readBank } from './bankFigure';
 import { wantsMotion } from './motion';
 import { createInfoCard, type InfoCard } from './infoCard';
 import {
+  type RiteDropTarget,
+  type RitesTabDrawing,
+  type RitesTabModel,
   type RitesView,
+  createRiteDrag,
   createRiteReadingCache,
   drawRitesTab,
   escapeRites,
   freshRitesView,
-  noteRealmRite,
-  noteRiteStarted,
+  greatRiteNews,
+  holdRite,
+  letGoRite,
+  lightBest,
+  noteNews,
+  refusedNews,
+  ritesBankElement,
   ritesCount,
   ritesTabModel,
-  ritesViewForTown,
-  selectRite,
-  toggleTownMenu,
+  settleNews,
+  startedNews,
+  stepBestCount,
 } from './ritesTab';
 import { bonusFigures, bonusesTabModel, drawBonusesTab, figureChanged } from './bonusesTab';
 import { drawFollowersTab, followersTabModel } from './followersTab';
@@ -165,9 +176,8 @@ export interface ReligionScreen {
   close(): void;
   toggle(): void;
   /**
-   * Opens the sheet on the Rites tab with this town's "Start a rite" menu open:
-   * the city screen's way in, from its Faith card. A town keeping a rite has no
-   * menu, so its row is marked and brought into view instead.
+   * Opens the sheet on the Rites tab with the keyboard on this town: the city
+   * screen's way in, from its Faith card, and End Turn's "Renew rites".
    */
   openRitesFor(cityId: number): void;
   /** The state changed. Redraws if the screen is up; cheap enough to call always. */
@@ -193,11 +203,15 @@ interface ReligionScreenOptions {
   /** Sends the purchase. The screen never mutates state itself. */
   buy: (cityId: number, item: PurchasableItem, currency: PurchaseCurrency) => void;
   /**
-   * Starts a rite in a town: one `performRite` command, which the page sends
-   * through `controls.performRite`. Optional, so a page without it still draws
-   * the Rites tab, with its Start buttons unpressable.
+   * Lights cells on the map. The Rites tab no longer asks for it, because the
+   * tab covers the whole window; closing the sheet still clears what is lit.
    */
   onPreview?: (cells: readonly import('./mapView').CellRef[]) => void;
+  /**
+   * Starts a rite in a town: one `performRite` command, which the page sends
+   * through `controls.performRite`. Optional, so a page without it still draws
+   * the Rites tab, and a press on a town does nothing.
+   */
   performRite?: (cityId: number, rite: RiteId) => void;
   /**
    * Starts the great rite over the whole realm: one `greatRite` command, with
@@ -206,8 +220,9 @@ interface ReligionScreenOptions {
    */
   sayRiteOverRealm?: (rite: RiteId) => void;
   /**
-   * Opens a town's city screen. A town's name on the Rites tab is a link to it,
-   * and following it closes the sheet. Without it the names are plain words.
+   * Opens a town's city screen. The page passes it; since the Rites tab became
+   * the ring of towns (2026-11-26) no tab draws a link with it. The city panel
+   * pass is to link a town's rite to this sheet (`docs/flags.md`).
    */
   openCity?: (cityId: number) => void;
   /**
@@ -242,119 +257,235 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
   // --- the Rites tab ------------------------------------------------------------
 
   /** The Rites tab's conversation (`RitesView`), and the seat it belongs to. */
-  let ritesView: RitesView = freshRitesView(0);
+  let ritesView: RitesView = freshRitesView();
   let ritesSeat: number | null = null;
-  /** The town `openRitesFor` asked about, used by the opening it causes. */
+  /** The town `openRitesFor` asked about: its token takes the keyboard once the sheet is up. */
   let pendingTown: number | null = null;
-  /** True for the paint after `openRitesFor`, so that town's row is scrolled into view once. */
-  let scrollToFocus = false;
-  /** The previews and chip voices, kept while the board is unchanged. */
+  /** The `data-key` the next paint gives the keyboard to, or `null` to keep what had it. */
+  let focusKey: string | null = null;
+  /** The previews and tablet voices, kept while the board is unchanged. */
   const riteReadings = createRiteReadingCache();
+  /** The tab as drawn now, so a drag can name what is under it and a repaint can stop its observer. */
+  let ritesDrawing: RitesTabDrawing | null = null;
 
   /** The conversation for this seat; a seat that changed under the sheet starts afresh. */
-  function viewFor(state: GameState, seat: number): RitesView {
+  function viewFor(seat: number): RitesView {
     if (ritesSeat !== seat) {
-      ritesView = freshRitesView(state.turn);
+      ritesView = freshRitesView();
       ritesSeat = seat;
     }
     return ritesView;
   }
 
+  /** The Rites tab's model, read with this paint's shared sheet when a paint is under way. */
+  function ritesModel(state: GameState, seat: number): RitesTabModel {
+    return ritesTabModel(state, seat, viewFor(seat), riteReadings.readings(state, seat, sheet ?? undefined));
+  }
+
+  /** The bank a seat holds now. */
+  function bankOf(state: GameState, seat: number): number {
+    return playerById(state, seat)?.faithPool ?? 0;
+  }
+
+  /** Says a refusal on the tab, in the rule's own words, and shakes what refused. */
+  function refuse(text: string, at: number | 'altar' | 'best' | null): void {
+    ritesView = noteNews(viewFor(options.getPlayerId()), refusedNews(options.getState(), text, at));
+  }
+
   /**
-   * A Start button: one `performRite` command, sent by the page. The gate is
-   * asked again at the click, because the button was drawn against the board as
-   * it stood; a refusal now is said in the reducer's own words instead of being
-   * sent. Whether the command was taken is read off the board afterwards (the
-   * town keeps the rite), and only then is the start recorded for the faith line
-   * and the "started now" mark.
+   * Starts the held rite in one town: one `performRite` command, sent by the
+   * page. The gate is asked again first, because the token was drawn against
+   * the board as it stood; a refusal is said in the reducer's own words
+   * instead of being sent. Whether the command was taken is read off the board
+   * afterwards (the town keeps the rite). True when it was.
    */
-  function startRite(cityId: number, rite: RiteId): void {
+  function sendRite(cityId: number, rite: RiteId): boolean {
     const send = options.performRite;
-    if (send === undefined) return;
+    if (send === undefined) return false;
     const state = options.getState();
     const seat = options.getPlayerId();
     const refusal = riteError(state, seat, cityId, rite);
     if (refusal !== null) {
-      options.onRefuse?.(refusal);
-      draw();
-      return;
+      refuse(refusal, cityId);
+      return false;
     }
-    const before = playerById(state, seat)?.faithPool ?? 0;
     send(cityId, rite);
     const after = options.getState();
     const city = after.cities.find((one) => one.id === cityId);
     // Among the rites it keeps, so a second rite under The Double Feast
-    // (Devotion batch DV8) is recorded too.
-    if (city !== undefined && cityRites(after, city).includes(rite)) {
-      ritesView = noteRiteStarted(
-        viewFor(after, seat),
-        after.turn,
-        { cityId, rite },
-        before,
-        playerById(after, seat)?.faithPool ?? 0,
-      );
+    // (Devotion batch DV8) counts too.
+    return city !== undefined && cityRites(after, city).includes(rite);
+  }
+
+  /** The turn is over for this seat: nothing can start until the next one. */
+  function pausedRefusal(): boolean {
+    const state = options.getState();
+    const seat = options.getPlayerId();
+    const model = ritesModel(state, seat);
+    if (model.paused === null) return false;
+    refuse(model.paused, null);
+    return true;
+  }
+
+  /**
+   * A press on a town, or a drop on it: the held rite starts there at once.
+   * A press keeps the rite held, so the next town is one more press; a drop
+   * that is taken lets it go (`letGo`), as the mock-up does.
+   */
+  function startRite(cityId: number, letGo: boolean): void {
+    const rite = viewFor(options.getPlayerId()).held;
+    if (rite === null || pausedRefusal()) {
+      draw();
+      return;
+    }
+    const seat = options.getPlayerId();
+    const before = bankOf(options.getState(), seat);
+    if (sendRite(cityId, rite)) {
+      const after = options.getState();
+      const view = noteNews(viewFor(seat), startedNews(after, seat, rite, [cityId], before, bankOf(after, seat)));
+      ritesView = letGo ? { ...view, held: null } : view;
     }
     draw();
   }
 
   /**
-   * The realm's button: one `greatRite` command, asked of `greatRiteError`
-   * again at the click. Taken when the bank
-   * paid for it; every town now keeping the rite is recorded as started.
+   * "Light the best N": N ordinary `performRite` commands, in rank order, as
+   * the model lists the towns. It stops at the first refusal and says it.
    */
-  function sayOverRealm(rite: RiteId): void {
-    const send = options.sayRiteOverRealm;
-    if (send === undefined) return;
+  function startBest(): void {
     const state = options.getState();
     const seat = options.getPlayerId();
-    const refusal = greatRiteError(state, seat, rite);
-    if (refusal !== null) {
-      options.onRefuse?.(refusal);
+    const model = ritesModel(state, seat);
+    const best = model.best;
+    if (best === null || pausedRefusal()) {
       draw();
       return;
     }
-    const before = playerById(state, seat)?.faithPool ?? 0;
-    send(rite);
-    const after = options.getState();
-    const bank = playerById(after, seat)?.faithPool ?? 0;
-    if (bank < before) {
-      const towns = after.cities
-        .filter((city) => city.ownerId === seat && cityRites(after, city).includes(rite))
-        .map((city) => city.id);
-      ritesView = noteRealmRite(viewFor(after, seat), after.turn, rite, towns, before, bank);
+    if (!best.enabled) {
+      const first = best.cityIds[0];
+      const refusal = first === undefined ? null : riteError(state, seat, first, best.rite);
+      refuse(refusal ?? 'No free town can take it', 'best');
+      draw();
+      return;
+    }
+    const before = bankOf(state, seat);
+    const started = lightBest(best.cityIds, (cityId) => sendRite(cityId, best.rite));
+    const refused = started.length < best.cityIds.length;
+    if (started.length > 0) {
+      const after = options.getState();
+      const news = startedNews(after, seat, best.rite, started, before, bankOf(after, seat));
+      // A refusal part of the way keeps its words, and the towns already started still stamp.
+      const said = refused && ritesView.news !== null ? { say: ritesView.news.say, refused: ritesView.news.refused } : {};
+      ritesView = noteNews(viewFor(seat), { ...news, ...said });
     }
     draw();
   }
 
-  /** The Rites tab: its model, read with this paint's shared sheet, and drawn. */
-  function drawRites(state: GameState, seat: number): HTMLElement {
-    const view = viewFor(state, seat);
-    const model = ritesTabModel(state, seat, view, riteReadings.readings(state, seat, sheet ?? undefined));
-    const openCity = options.openCity;
-    return drawRitesTab(model, {
-      preview: (rite, cityId) => options.onPreview?.(riteUnitTargets(state, seat, rite, state.cities.find(city => city.id === cityId))),
-      clearPreview: () => options.onPreview?.([]),
-      selectRite: (rite) => {
-        ritesView = selectRite(ritesView, rite);
-        draw();
-      },
-      toggleMenu: (cityId) => {
-        ritesView = toggleTownMenu(ritesView, cityId);
-        draw();
-      },
-      start: options.performRite === undefined ? undefined : startRite,
-      sayOverRealm: options.sayRiteOverRealm === undefined ? undefined : sayOverRealm,
-      // A town's name opens its city screen and closes the sheet, which would
-      // otherwise stand in front of it.
-      openCity:
-        openCity === undefined
-          ? undefined
-          : (cityId) => {
-              shell.close();
-              openCity(cityId);
-            },
-    });
+  /**
+   * The altar: one `greatRite` command, asked of `greatRiteError` again first.
+   * Taken when the bank paid for it; the rite is then let go, as the mock-up
+   * does, and every town now keeping it is stamped.
+   */
+  function sayOverRealm(): void {
+    const send = options.sayRiteOverRealm;
+    const seat = options.getPlayerId();
+    const rite = viewFor(seat).held;
+    if (send === undefined || rite === null || pausedRefusal()) {
+      draw();
+      return;
+    }
+    const state = options.getState();
+    const refusal = greatRiteError(state, seat, rite);
+    if (refusal !== null) {
+      refuse(refusal, 'altar');
+      draw();
+      return;
+    }
+    const before = bankOf(state, seat);
+    send(rite);
+    const after = options.getState();
+    const bank = bankOf(after, seat);
+    if (bank < before) {
+      const towns = after.cities
+        .filter((city) => city.ownerId === seat && cityRites(after, city).includes(rite))
+        .map((city) => city.id);
+      ritesView = noteNews(letGoRite(viewFor(seat)), greatRiteNews(after, seat, rite, towns, before, bank));
+      focusKey = 'altar';
+    }
+    draw();
   }
+
+  /** Holds a rite, or lets it go if it is the one held. */
+  function hold(rite: RiteId): void {
+    ritesView = holdRite(viewFor(options.getPlayerId()), rite);
+    focusKey = `rite:${rite}`;
+    draw();
+  }
+
+  /** The tab, drawn from its model, with the sheet's verbs. */
+  function drawRites(model: RitesTabModel): RitesTabDrawing {
+    ritesDrawing?.dispose();
+    const drawing = drawRitesTab(model, {
+      hold,
+      letGo: () => {
+        ritesView = letGoRite(viewFor(options.getPlayerId()));
+        draw();
+      },
+      startIn: (cityId) => {
+        focusKey = `town:${cityId}`;
+        startRite(cityId, false);
+      },
+      startBest: () => {
+        focusKey = 'best';
+        startBest();
+      },
+      stepBest: (delta) => {
+        ritesView = stepBestCount(viewFor(options.getPlayerId()), delta, model.best?.max ?? 1);
+        draw();
+      },
+      greatRite: () => {
+        focusKey = 'altar';
+        sayOverRealm();
+      },
+    });
+    ritesDrawing = drawing;
+    // The news moves once: the next paint shows it still, without the stamp.
+    ritesView = settleNews(ritesView);
+    return drawing;
+  }
+
+  /**
+   * The drag of a rite from the rail (`createRiteDrag`). Made once for the
+   * sheet: the tab is drawn again when the drag picks a rite up, so the drag
+   * cannot live on the tab. A drop on a town that takes the rite lets it go,
+   * and a drop that is refused keeps it held, with the refusal said.
+   */
+  const sheetElement = body.closest<HTMLElement>('.statecraft-sheet') ?? overlay;
+  const drag = createRiteDrag(body, sheetElement, {
+    pickUp: (rite) => {
+      const view = viewFor(options.getPlayerId());
+      ritesView = view.held === rite ? { ...view, news: null } : holdRite(view, rite);
+      draw();
+    },
+    over: (target: RiteDropTarget) => ritesDrawing?.sayFor(target?.element ?? null),
+    drop: (_rite, target) => {
+      if (target === null) {
+        ritesView = letGoRite(viewFor(options.getPlayerId()));
+        draw();
+      } else if (target.kind === 'altar') {
+        focusKey = 'altar';
+        sayOverRealm();
+      } else {
+        // The keyboard goes where the rite landed, so the news about it stays in view.
+        focusKey = `town:${target.cityId}`;
+        startRite(target.cityId, true);
+      }
+    },
+    cancel: () => {
+      ritesView = letGoRite(viewFor(options.getPlayerId()));
+      draw();
+    },
+  });
 
   // --- the Bonuses tab -----------------------------------------------------------
 
@@ -453,7 +584,7 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
   // --- the frame: tabs, the bank, and one paint ------------------------------------
 
   /** The row over every tab: the three tabs, and the faith bank in the bank display's style. */
-  function drawHead(state: GameState, seat: number, tab: FaithTab): HTMLElement {
+  function drawHead(state: GameState, seat: number, tab: FaithTab, rites: RitesTabModel | null): HTMLElement {
     const head = element('div', 'faith-head');
     const tabs = element('div', 'faith-tabs');
     tabs.setAttribute('role', 'group');
@@ -474,7 +605,9 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
       tabs.append(button);
     }
     head.append(tabs);
-    head.append(bankLineElement([readBank(state, seat, 'faith')]));
+    // The Rites tab's head carries the faith, what comes in a turn and the price
+    // of a rite (the approved mock-up); the other tabs keep the bank line.
+    head.append(rites !== null ? ritesBankElement(rites) : bankLineElement([readBank(state, seat, 'faith')]));
     return head;
   }
 
@@ -482,8 +615,6 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
   interface Layout {
     tab: string | null;
     scroll: number;
-    /** Each town row's top, by town id. */
-    rows: Map<string, number>;
     /** The `data-key` of the control that had the keyboard. */
     focus: string | null;
   }
@@ -493,67 +624,35 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
 
   function measure(): Layout {
     const panel = body.querySelector<HTMLElement>('.faith-panel');
-    const rows = new Map<string, number>();
-    for (const row of body.querySelectorAll<HTMLElement>('.faith-town[data-city]')) {
-      rows.set(row.dataset.city!, row.getBoundingClientRect().top);
-    }
     const active = document.activeElement;
     const focus =
       active instanceof HTMLElement && body.contains(active)
         ? (active.closest<HTMLElement>('[data-key]')?.dataset.key ?? null)
         : null;
-    return { tab: panel?.dataset.tab ?? null, scroll: panel?.scrollTop ?? 0, rows, focus };
+    return { tab: panel?.dataset.tab ?? null, scroll: panel?.scrollTop ?? 0, focus };
   }
 
   /**
-   * The rows slide from where they were to where they are (the user's
-   * mockup: "slide into place"), as a transform that ends where the layout
-   * already is, so nothing waits on it. Skipped under reduced motion.
-   */
-  function slide(before: Map<string, number>): void {
-    for (const row of body.querySelectorAll<HTMLElement>('.faith-town[data-city]')) {
-      const was = before.get(row.dataset.city!);
-      if (was === undefined) continue;
-      const moved = was - row.getBoundingClientRect().top;
-      if (Math.abs(moved) < 1) continue;
-      row.animate?.([{ transform: `translateY(${moved}px)` }, { transform: 'translateY(0)' }], {
-        duration: 360,
-        easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-      });
-    }
-  }
-
-  /**
-   * Gives the keyboard back to the control that had it. A Start button whose
-   * town has just moved to the kept group is gone, so the keyboard goes to the
-   * selected rite's chip, or, from a menu, to that town's name.
+   * Gives the keyboard to a control by its `data-key`. On the Rites tab a
+   * control that is gone after a start (the stepper of a rite let go) hands it
+   * to the held rite's tablet.
    */
   function giveBackFocus(key: string | null): void {
     if (key === null) return;
     let target = body.querySelector<HTMLElement>(`[data-key="${key}"]`);
-    if (target === null && ritesView.selected !== null) {
-      target = body.querySelector<HTMLElement>(`[data-key="chip:${ritesView.selected}"]`);
-    }
-    if (target === null) {
-      const city = /^(?:start|menu|menu-start):(\d+)/.exec(key)?.[1];
-      if (city !== undefined) target = body.querySelector<HTMLElement>(`[data-key="name:${city}"]`);
+    if (target === null && ritesView.held !== null) {
+      target = body.querySelector<HTMLElement>(`[data-key="rite:${ritesView.held}"]`);
     }
     target?.focus({ preventScroll: true });
   }
 
-  /** After a paint: the scroll, the slide and the keyboard, kept from before it. */
+  /** After a paint: the scroll and the keyboard, kept from before it, or the key a press asked for. */
   function settle(panel: HTMLElement, tab: FaithTab, before: Layout | null): void {
-    if (before !== null) {
-      if (before.tab === tab) {
-        panel.scrollTop = before.scroll;
-        if (wantsMotion()) slide(before.rows);
-      }
-      giveBackFocus(before.focus);
-    }
-    if (scrollToFocus && tab === 'rites') {
-      scrollToFocus = false;
-      body.querySelector<HTMLElement>('.faith-town.is-focus')?.scrollIntoView({ block: 'nearest' });
-    }
+    if (before !== null && before.tab === tab) panel.scrollTop = before.scroll;
+    const asked = focusKey;
+    focusKey = null;
+    if (asked !== null) giveBackFocus(asked);
+    else if (before !== null) giveBackFocus(before.focus);
   }
 
   function draw(): void {
@@ -586,27 +685,36 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     const before = fresh ? null : measure();
     fresh = false;
     stopMotion();
+    ritesDrawing?.dispose();
+    ritesDrawing = null;
     body.replaceChildren();
     if (!playerById(state, seat)) return;
     const tab = faithTabFor(seat);
+    // The Rites tab is the dark table; the stylesheet reads which tab is open here.
+    overlay.dataset.faithTab = tab;
     const reading = religionReading(state, seat);
     paintTitle(state, seat, reading);
-    body.append(drawHead(state, seat, tab));
+    const rites = tab === 'rites' ? ritesModel(state, seat) : null;
+    body.append(drawHead(state, seat, tab, rites));
     const panel = element('div', `faith-panel is-${tab}`);
     panel.dataset.tab = tab;
-    if (tab === 'rites') panel.append(drawRites(state, seat));
+    const drawing = rites === null ? null : drawRites(rites);
+    if (drawing !== null) panel.append(drawing.element);
     else if (tab === 'bonuses') panel.append(drawBonuses(state, seat));
     else panel.append(drawReligion(state, seat, reading));
     body.append(panel);
+    // Laid out at once for the field's size; the drawing's observer follows a resize.
+    drawing?.place();
     settle(panel, tab, before);
   }
 
   /**
-   * The frame (`modalShell.ts`). Opening forgets the last visit's rite mode,
-   * menu and starts, and makes the Bonuses tab's next paint an opening
-   * (`onShow`); closing stops anything still moving and tells the page
-   * (`onClose`); Escape on the Rites tab leaves rite mode, then an open menu,
-   * before the shell closes the sheet (`onKey`).
+   * The frame (`modalShell.ts`). Opening forgets the last visit's held rite
+   * and news, and makes the Bonuses tab's next paint an opening (`onShow`);
+   * closing drops a drag, stops anything still moving and tells the page
+   * (`onClose`). On the Rites tab the shell's `onKey` gives the tab its keys:
+   * Escape drops a drag or lets a held rite go before the shell closes the
+   * sheet, 1 to 9 hold the rite on that tablet, and B lights the best towns.
    */
   const shell = createModalShell({
     overlay,
@@ -616,36 +724,64 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     doors: options.doors,
     onOpen: () => options.onOpen?.(),
     onShow: () => {
-      const state = options.getState();
-      ritesView = freshRitesView(state.turn);
+      ritesView = freshRitesView();
       ritesSeat = options.getPlayerId();
-      if (pendingTown !== null) {
-        ritesView = ritesViewForTown(ritesView, pendingTown);
-        pendingTown = null;
-        scrollToFocus = true;
-      }
       bonusesOpening = true;
       fresh = true;
     },
     onClose: () => {
+      drag.cancel();
       options.onPreview?.([]);
       stopMotion();
       options.onClose?.();
     },
     onKey: (event) => {
-      if (event.key !== 'Escape') return false;
       if (faithTabFor(options.getPlayerId()) !== 'rites') return false;
-      const next = escapeRites(ritesView);
-      if (next === null) return false;
-      event.preventDefault();
-      event.stopPropagation();
-      ritesView = next;
-      draw();
-      return true;
+      if (event.ctrlKey || event.metaKey || event.altKey) return false;
+      const claim = (): true => {
+        event.preventDefault();
+        event.stopPropagation();
+        return true;
+      };
+      if (event.key === 'Escape') {
+        if (drag.dragging) {
+          drag.cancel();
+          return claim();
+        }
+        const next = escapeRites(ritesView);
+        if (next === null) return false;
+        ritesView = next;
+        draw();
+        return claim();
+      }
+      if (/^[1-9]$/.test(event.key)) {
+        const tablet = body.querySelectorAll<HTMLElement>('.rt-tablet')[Number(event.key) - 1];
+        const rite = tablet?.dataset.rite as RiteId | undefined;
+        if (rite === undefined) return false;
+        hold(rite);
+        return claim();
+      }
+      if ((event.key === 'b' || event.key === 'B') && ritesView.held !== null) {
+        startBest();
+        return claim();
+      }
+      return false;
     },
-    onDispose: () => stopMotion(),
+    onDispose: () => {
+      drag.dispose();
+      ritesDrawing?.dispose();
+      ritesDrawing = null;
+      stopMotion();
+    },
     draw,
   });
+
+  /** The town `openRitesFor` named takes the keyboard, once the sheet has given it to the ×. */
+  function focusPendingTown(): void {
+    if (pendingTown === null) return;
+    body.querySelector<HTMLElement>(`[data-key="town:${pendingTown}"]`)?.focus({ preventScroll: true });
+    pendingTown = null;
+  }
 
   return {
     get isOpen(): boolean {
@@ -654,17 +790,18 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     open: shell.open,
     close: shell.close,
     toggle: shell.toggle,
+    /**
+     * Opens the sheet on the Rites tab with the keyboard on this town. There
+     * is no other state for a town (the user, 2026-11-26: "I dont think we
+     * need a special state from opening it from a specific city").
+     */
     openRitesFor(cityId: number): void {
       const seat = options.getPlayerId();
       chooseFaithTab(seat, 'rites');
-      if (shell.isOpen) {
-        ritesView = ritesViewForTown(viewFor(options.getState(), seat), cityId);
-        scrollToFocus = true;
-        shell.refresh();
-        return;
-      }
       pendingTown = cityId;
-      shell.open();
+      if (shell.isOpen) shell.refresh();
+      else shell.open();
+      focusPendingTown();
     },
     refresh: shell.refresh,
     dispose: shell.dispose,

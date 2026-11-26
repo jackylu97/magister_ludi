@@ -4201,3 +4201,5 @@ Page of pictures of the built screen: https://claude.ai/artifact/YHApszfG8R4ffTF
 On the empire building card, which uses one engraved stand-in for all 17 buildings. The user, 2026-11-26: "ok mark that as a to-do, we'll do an art pass down the road".
 
 - Deferred: paintings for the empire buildings, and the other stand-in pictures (rite emblems, the altar, head bands, seal marks). It is on the beta checklist as "An art pass". No prompts are written for the empire buildings yet.
+
+- Built 2026-11-26 by the Claude session, in one commit: the Rites tab, Foreign courts, Caravans and Roads with its chart, and the In play screen, each with the user's comments on its built pictures. Save version 271. Open: the recorded bot games need a new record; rite emblems, seal marks and head bands are stand-ins; a charter that opens an improvement, a unit or a rite has no figure.

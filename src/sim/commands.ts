@@ -289,7 +289,7 @@ import {
   withdrawDealError,
   withdrawPeaceError,
 } from './diplomacy';
-import { type DealEndReport, type DealTerms, proposalById } from './deals';
+import { type DealEndReport, type DealTerms, type OfferEndReport, proposalById } from './deals';
 import type { CampBounty } from './camps';
 import type { CommissionReport } from './commissions';
 import type { UnrestReport } from './unrest';
@@ -2010,6 +2010,11 @@ export type CommandResult =
        */
       dealsEnded?: DealEndReport[];
       /**
+       * Offers that ended unanswered during an `endTurn` resolution
+       * (`OfferEndReport`, `rules.war.offerTurns`). Each counts as a refusal.
+       */
+      offersEnded?: OfferEndReport[];
+      /**
        * Commissions fulfilled during an `endTurn` resolution, with what each
        * paid (`CommissionReport`, batch C). Private: the interface shows a
        * seat only its own.
@@ -2305,6 +2310,9 @@ function applyEndTurn(state: GameState, command: EndTurnCommand): CommandResult 
   // The bargains the broom swept out — `peaces`' sibling, and reported for its
   // reason: a moment later there is simply no row to ask.
   if (result.ok && report.dealsEnded.length > 0) result.dealsEnded = [...report.dealsEnded];
+  // The offers that ended unanswered, for the same reason: a moment later
+  // there is no offer left to ask about.
+  if (result.ok && report.offersEnded.length > 0) result.offersEnded = [...report.offersEnded];
   // The commissions the resolution fulfilled — `peaces`' reason again.
   if (result.ok && report.commissions.length > 0) result.commissions = [...report.commissions];
   // The towns that settled and the rebels that rose (batch WC1) — `peaces`'

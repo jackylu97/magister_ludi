@@ -1647,3 +1647,28 @@ one steady flame in a deep round-topped niche in a cream stone wall, black soot 
 ```text
 a wide stone terrace above a plain, in the middle band and right of centre a row of six plain stone plinths of six different heights, the tallest in the centre with a small gold sphere on it, the others empty, long shadows, no people, the left half of the picture is open plain deep ultramarine sky, clouds only at the far right, the upper right corner plain sky, nothing important in the top third or the bottom third, flat gouache painting on grained paper, simplified hard-edged planes of colour, no outlines, low warm late-afternoon sun from the left, cream and salmon-orange stone, blue-violet shadows, deep ultramarine sky, towering apricot-lit cumulus clouds, dark olive cypress and pines, matte, very little fine detail --ar 3:1 --no text, lettering, writing, border, frame, black bars, letterbox, signature, watermark
 ```
+
+## 13. The Rites tab: nine rite emblems and the altar (added 2026-11-26, 1:1)
+
+- The Rites tab of the Faith sheet shows each rite on a tablet with a square painting, and a painting of the great rite's altar in the middle of the towns. The prompts are the approved mock-up's (`~/code/webciv-review/screen-flair/rites-standings-final.html`, section 3). They replace the rite prompts of section 10, which were written before the tablets had a window.
+- Until the paintings exist, belief paintings stand in. Save each one you keep as `art-masters/rites/<rite id>.png` (the altar as `art-masters/rites/altar.png`). In the game it replaces the stand-in for that rite in `src/ui/riteEmblems.ts`.
+- Each prompt is the subject, then the fixed tail for an emblem: `plain sky above, one simple subject in the centre with wide plain space around it, flat gouache painting on grained paper, simplified hard-edged planes of colour, no outlines, low warm sun from the left, blue-violet shadow, plain deep ultramarine sky, matte, very little detail --ar 1:1 --no text, lettering, writing, border, frame, black bars, letterbox, signature, watermark`.
+
+| Rite | Subject |
+|---|---|
+| Rite of the Harvest (`riteOfTheHarvest`) | a sheaf of wheat tied with a red cord, standing on a plain stone step, gold and vermilion lead |
+| Omen Reading (`omenReading`) | a shallow bronze bowl with one pale feather laid across it, on a plain stone ledge, bronze and cream lead |
+| Consecration of the Bounds (`consecrationOfTheBounds`) | a low boundary stone with a red cord tied round it, on plain ground at the edge of a field, cream and vermilion lead |
+| Blessing of Arms (`blessingOfArms`) | a plain sword standing upright in a stone step with a white cloth over the hilt, cream and steel blue lead |
+| Rite of Plenty (`riteOfPlenty`) | a round loaf and a clay jug on a red cloth, on a plain stone table, terracotta and vermilion lead |
+| Vigil of Arms (`vigilOfArms`) | a round shield and a spear laid across three plain stone steps, bronze and salmon-orange lead |
+| The Night Watch (`nightWatch`) | a small oil lamp with one flame on a tower parapet under one four-pointed star, dusk, orange and deep violet lead |
+| Rite of Fasting (`riteOfFasting`) | an empty clay bowl on a bare wooden table, a folded plain cloth beside it, cream and pale blue lead |
+| Rite of the Sabbath (`riteOfTheSabbath`) | a cold forge of plain stone with the tongs hung on a peg and a closed wooden door, cream and blue-violet lead |
+| The altar (the middle of the towns) | a plain stone altar on three steps on a hilltop, a wide bronze bowl on it with one tall steady flame, cream and orange lead |
+
+#### Rite of the Harvest, written out in full
+
+```text
+a sheaf of wheat tied with a red cord, standing on a plain stone step, gold and vermilion lead, plain sky above, one simple subject in the centre with wide plain space around it, flat gouache painting on grained paper, simplified hard-edged planes of colour, no outlines, low warm sun from the left, blue-violet shadow, plain deep ultramarine sky, matte, very little detail --ar 1:1 --no text, lettering, writing, border, frame, black bars, letterbox, signature, watermark
+```

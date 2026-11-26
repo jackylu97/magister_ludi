@@ -148,7 +148,7 @@ import { type PeaceOutcome, settlePeace } from "./diplomacy";
 import { pruneTruces } from "./wars";
 // The bargains' own broom, beside the truces': both sweep rows whose absolute
 // expiry has arrived, and neither changes an outcome by doing it.
-import { type DealEndReport, pruneDeals } from "./deals";
+import { type DealEndReport, type OfferEndReport, endLapsedProposals, pruneDeals } from "./deals";
 import { reviewLegacies } from "./greatPeople";
 import { type GuildReport, runGuilds } from "./guilds";
 import { type BeadAward, beadMarks, beadsSince, runWorldClock } from "./beads";
@@ -504,6 +504,12 @@ export interface TurnReport {
    */
   dealsEnded: DealEndReport[];
   /**
+   * Every offer that ended unanswered during the resolution, in the register's
+   * own order (`OfferEndReport`, `rules.war.offerTurns`). A difference for
+   * `dealsEnded`' reason: a moment later there is no offer to ask about.
+   */
+  offersEnded: OfferEndReport[];
+  /**
    * Every commission fulfilled during the resolution, in seat and chair order
    * (`CommissionReport`, `commissions.ts`), with what each one paid. A
    * difference for `peaces`' reason: a moment later the card is simply out of
@@ -537,6 +543,10 @@ function settleDiplomacy(state: GameState, report: TurnReport): void {
   // both empires' towns are priced off a different list from this line on.
   const lapsed = pruneDeals(state);
   report.dealsEnded.push(...lapsed);
+  // The offers nobody answered in time (`rules.war.offerTurns`). An offer
+  // whose last turn is ending comes off the table now, before the turn
+  // counter moves on, and counts as a refusal (`endLapsedProposals`).
+  report.offersEnded.push(...endLapsedProposals(state));
   for (const ended of lapsed) {
     for (const seat of [ended.a, ended.b]) {
       for (const city of state.cities) {
@@ -567,6 +577,7 @@ export function emptyTurnReport(): TurnReport {
     beads: [],
     peaces: [],
     dealsEnded: [],
+    offersEnded: [],
     commissions: [],
     unrest: [],
   };

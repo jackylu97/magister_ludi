@@ -1,0 +1,1147 @@
+/* --- the Faith sheet's Rites tab ---------------------------------------------
+
+   `src/ui/ritesTab.ts`. The approved mock-up of 2026-11-25
+   (~/code/webciv-review/screen-flair/rites-standings-final.html, section 5 of
+   its styles) gives every size, ink and curve here. Its unit `--u` is 1 px
+   under 1600 px wide and 1.25 px from 1600 px, where the type scale also steps
+   up (`style.css`).
+
+   - While the Rites tab is open the Faith sheet takes the whole window as the
+     dark table, inside a thin gilt line, as In play does
+     (`inPlayScreen.css`). `religionScreen.ts` says which tab is open on the
+     overlay (`data-faith-tab`). The other two tabs keep the parchment sheet.
+   - The head is one row: the religion's name and its fine line, the tabs, the
+     faith held, what comes in a turn, and the price of a rite. The sheet's
+     head and body give their boxes up (`display: contents`) so their children
+     share one grid.
+   - Under it, the field (the towns and the altar), one line of words, and the
+     rail of tablets on a short ribbon (`plateRibbon.css`).
+
+   Text sizes are the role tokens of `style.css`. The few sizes the mock-up
+   sets between two roles are defined on the sheet from a role token and the
+   scale's ratio, so they move with the tokens. */
+
+/* --- the frame: the whole window ------------------------------------------- */
+
+#religion-overlay[data-faith-tab='rites'] {
+  place-items: stretch;
+  padding: 0;
+  background: var(--lampblack);
+}
+
+#religion-overlay[data-faith-tab='rites'] .statecraft-sheet {
+  --u: 1px;
+  --fg: rgba(247, 242, 225, 0.92);
+  --fg2: rgba(247, 242, 225, 0.6);
+  --rt-gilt-line: rgba(200, 144, 31, 0.45);
+  --rt-paper: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  --rt-throw: #0e0c10;
+  --rt-night: #1e1b22;
+  --plate-gilt: var(--gilt);
+  --plate-gilt-lit: var(--y-gold-lit);
+
+  /* The sizes between two roles: steps of the scale (1.125) over a role token. */
+  --rt-size-title: calc(var(--size-heading) * 1.125 * 1.125);
+  --rt-size-side: calc(var(--size-heading) * 1.125);
+  --rt-size-say: calc(var(--size-name) * 1.125);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: calc(60 * var(--u)) minmax(0, 1fr);
+  column-gap: calc(16 * var(--u));
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, var(--lampblack) 55%, #161318);
+  box-shadow:
+    inset 0 0 0 4px var(--lampblack),
+    inset 0 0 0 5px rgba(200, 144, 31, 0.55);
+  color: var(--fg);
+  animation: offer-fade 160ms ease-out both;
+}
+
+@media (min-width: 1600px) {
+  #religion-overlay[data-faith-tab='rites'] .statecraft-sheet {
+    --u: 1.25px;
+  }
+}
+
+/* On the way out the whole window fades with the ground (`modalShell.ts`), so
+   the table does not also sink as a parchment sheet does. */
+#religion-overlay[data-faith-tab='rites'].is-leaving .statecraft-sheet {
+  animation: none;
+}
+
+/* The rule under the head, inside the sheet's margins. */
+#religion-overlay[data-faith-tab='rites'] .statecraft-sheet::before {
+  content: '';
+  position: absolute;
+  top: calc(60 * var(--u) - 1px);
+  right: calc(24 * var(--u));
+  left: calc(24 * var(--u));
+  border-bottom: 1px solid var(--rt-gilt-line);
+  pointer-events: none;
+}
+
+#religion-overlay[data-faith-tab='rites'] .statecraft-sheet :focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+#religion-overlay[data-faith-tab='rites'] .statecraft-head,
+#religion-overlay[data-faith-tab='rites'] .statecraft-body {
+  display: contents;
+}
+
+#religion-overlay[data-faith-tab='rites'] .statecraft-head::after,
+#religion-overlay[data-faith-tab='rites'] .statecraft-hint {
+  display: none;
+}
+
+/* --- the head -------------------------------------------------------------- */
+
+#religion-overlay[data-faith-tab='rites'] .statecraft-head-titles {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: calc(16 * var(--u));
+  min-width: 0;
+  padding-left: calc(24 * var(--u));
+}
+
+#religion-overlay[data-faith-tab='rites'] .statecraft-title {
+  margin: 0;
+  color: var(--parchment);
+  font-family: var(--face-display);
+  font-size: var(--rt-size-title);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#religion-overlay[data-faith-tab='rites'] .statecraft-title::first-letter {
+  color: var(--vermilion-lit);
+}
+
+#religion-overlay[data-faith-tab='rites'] .faith-head-facts {
+  color: var(--fg2);
+  font-size: var(--size-body);
+  white-space: nowrap;
+}
+
+#religion-overlay[data-faith-tab='rites'] .faith-head {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  flex-wrap: nowrap;
+  gap: calc(16 * var(--u));
+  min-width: 0;
+}
+
+#religion-overlay[data-faith-tab='rites'] .faith-tabs {
+  flex-wrap: nowrap;
+  gap: calc(14 * var(--u));
+  margin-left: calc(10 * var(--u));
+}
+
+#religion-overlay[data-faith-tab='rites'] .faith-tab {
+  padding: 2px 0 3px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--y-gold-lit);
+  font-size: var(--size-ui);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#religion-overlay[data-faith-tab='rites'] .faith-tab:hover:not(.is-on) {
+  background: none;
+  color: var(--parchment);
+}
+
+#religion-overlay[data-faith-tab='rites'] .faith-tab.is-on {
+  border-bottom-color: var(--y-gold-lit);
+  background: none;
+  color: var(--parchment);
+}
+
+/* The count on the Rites tab says what the ring already shows. */
+#religion-overlay[data-faith-tab='rites'] .faith-tab-count {
+  display: none;
+}
+
+/* The close control is the star chart's (`.tech-close`, style.css). */
+#religion-overlay[data-faith-tab='rites'] .statecraft-close {
+  grid-row: 1;
+  grid-column: 3;
+  align-self: center;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  margin-right: calc(24 * var(--u));
+  border: var(--border-thin) solid rgba(247, 242, 225, 0.45);
+  background: transparent;
+  color: var(--parchment);
+  font-size: var(--size-name);
+}
+
+#religion-overlay[data-faith-tab='rites'] .statecraft-close:hover {
+  border-color: var(--gilt);
+  color: var(--gilt);
+}
+
+/* The bank: the faith held, what comes in a turn, and the price of a rite. */
+.rt-bank {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.rt-bank-faith {
+  font-size: var(--rt-size-title);
+  line-height: 1;
+}
+
+.rt-bank-rate {
+  color: var(--fg2);
+  font-family: var(--face-num);
+  font-size: var(--size-ui);
+  font-weight: 500;
+}
+
+.rt-bank-price {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  padding-left: calc(12 * var(--u));
+  border-left: 1px solid var(--rt-gilt-line);
+  color: var(--fg2);
+  font-family: var(--face-name);
+  font-size: var(--size-body);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+/* --- the panel --------------------------------------------------------------- */
+
+#religion-overlay[data-faith-tab='rites'] .faith-panel {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.rt-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--fg);
+  font-family: var(--face-ui);
+  line-height: 1.3;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rt-tab button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rt-town,
+.rt-altar {
+  color: inherit;
+  font: inherit;
+}
+
+.rt-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.rt-towns {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rt-towns > * {
+  pointer-events: auto;
+}
+
+.rt-orbit {
+  position: absolute;
+  border: 1px solid rgba(200, 144, 31, 0.3);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.rt-orbit::before {
+  content: '';
+  position: absolute;
+  inset: calc(-5 * var(--u));
+  border: 1px dashed rgba(200, 144, 31, 0.16);
+  border-radius: 50%;
+}
+
+/* --- the wax and the figures ---------------------------------------------------- */
+
+/* The wax of an Order card (`orderFace.css` .of-wax), in the ink of a rite. */
+.rt-wax {
+  --c: var(--sealing-wax);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3em;
+  height: 3em;
+  border-radius: 46% 54% 50% 50% / 52% 48% 54% 46%;
+  background: radial-gradient(
+    circle at 38% 32%,
+    color-mix(in srgb, var(--c) 76%, #fff),
+    var(--c) 60%,
+    color-mix(in srgb, var(--c) 74%, #000)
+  );
+  box-shadow:
+    0.1em 0.16em 0 rgba(29, 26, 32, 0.5),
+    inset 0 0 0 0.32em rgba(0, 0, 0, 0.13);
+  color: #f6dccb;
+}
+
+.rt-mark {
+  display: inline-block;
+  width: 52%;
+  height: 52%;
+  background-color: currentColor;
+  -webkit-mask: var(--rt-mark) center / contain no-repeat;
+  mask: var(--rt-mark) center / contain no-repeat;
+}
+
+.rt-wax.is-price {
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  color: #fbe9de;
+  font-family: var(--face-num);
+  font-size: var(--size-body);
+  font-weight: 600;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+
+.rt-wax.is-ghost {
+  width: 60%;
+  height: 60%;
+  opacity: 0.55;
+}
+
+.rt-wax.is-stamped {
+  animation: rt-stamp 160ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+/* The wax that follows a dragged rite. Fixed to the window, under the pointer. */
+.rt-wax.rt-ghost {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: calc(54 * var(--u, 1px));
+  height: calc(54 * var(--u, 1px));
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+
+.rt-tab.is-dragging,
+.rt-tab.is-dragging * {
+  cursor: grabbing !important;
+}
+
+/* A figure: tabular mono, in its yield's deep ink on paper. */
+.rt-fig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.06em;
+  color: var(--ink);
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rt-fig b {
+  font-weight: 600;
+}
+
+.rt-fig .yield-mark {
+  width: 0.72em;
+  height: 0.72em;
+  margin-left: 0.1em;
+}
+
+.rt-fig[data-voice='food'] { color: var(--y-food); }
+.rt-fig[data-voice='production'] { color: var(--y-prod); }
+.rt-fig[data-voice='gold'] { color: var(--y-gold); }
+.rt-fig[data-voice='science'] { color: var(--y-sci); }
+.rt-fig[data-voice='culture'] { color: var(--y-cul); }
+.rt-fig[data-voice='faith'] { color: var(--y-faith); }
+
+/* The same figures on the dark table: the lit inks. */
+.rt-fig.is-lit { color: var(--fg); }
+.rt-fig.is-lit[data-voice='food'] { color: var(--y-food-lit); }
+.rt-fig.is-lit[data-voice='production'] { color: var(--y-prod-lit); }
+.rt-fig.is-lit[data-voice='gold'] { color: var(--y-gold-lit); }
+.rt-fig.is-lit[data-voice='science'] { color: var(--y-sci-lit); }
+.rt-fig.is-lit[data-voice='culture'] { color: var(--y-cul-lit); }
+.rt-fig.is-lit[data-voice='faith'] { color: var(--y-faith-lit); }
+
+/* --- a town: a parchment roundel with an engraved rim, and its name under it --- */
+
+.rt-town {
+  position: absolute;
+  z-index: 2;
+  width: var(--rt-name-w, calc(112 * var(--u)));
+  margin: calc(var(--rt-disc, calc(62 * var(--u))) / -2) 0 0 calc(var(--rt-name-w, calc(112 * var(--u))) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  transition:
+    transform 90ms ease-out,
+    opacity 120ms;
+}
+
+.rt-town:hover,
+.rt-town.is-over {
+  transform: translateY(calc(-3 * var(--u)));
+}
+
+.rt-town:active {
+  transform: translateY(1px);
+}
+
+#religion-overlay[data-faith-tab='rites'] .rt-town:focus-visible {
+  outline: none;
+}
+
+#religion-overlay[data-faith-tab='rites'] .rt-town:focus-visible .rt-disc {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 4px;
+}
+
+.rt-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--rt-disc, calc(62 * var(--u)));
+  height: var(--rt-disc, calc(62 * var(--u)));
+  margin: 0 auto;
+  border: 1.5px solid #56505a;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 62%, rgba(29, 26, 32, 0.34) 63% 64.5%, transparent 65.5%),
+    repeating-conic-gradient(rgba(86, 80, 90, 0.26) 0 4deg, transparent 0 8deg),
+    var(--rt-paper);
+  box-shadow: 3px 3px 0 var(--rt-throw);
+  color: var(--ink);
+}
+
+.rt-disc::before {
+  content: '';
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  background: var(--rt-paper);
+  box-shadow: 0 0 0 1px rgba(29, 26, 32, 0.3);
+}
+
+.rt-disc > .rt-fig,
+.rt-disc > .rt-empty,
+.rt-disc > .rt-wax {
+  position: relative;
+}
+
+.rt-disc > .rt-wax {
+  width: 72%;
+  height: 72%;
+}
+
+.rt-disc > .rt-wax.is-ghost {
+  width: 60%;
+  height: 60%;
+}
+
+.rt-disc > .rt-fig {
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: var(--size-heading);
+  line-height: 1;
+}
+
+.rt-tab.is-crowded .rt-disc > .rt-fig {
+  font-size: var(--size-name);
+}
+
+.rt-disc > .rt-fig .yield-mark {
+  width: 0.62em;
+  height: 0.62em;
+  margin: 0;
+}
+
+.rt-empty {
+  width: 46%;
+  height: 46%;
+  border: 1.5px dashed var(--ink-line);
+  border-radius: 50%;
+}
+
+.rt-town.is-holy .rt-disc {
+  border-color: var(--gilt);
+  box-shadow:
+    0 0 0 2px var(--rt-night),
+    0 0 0 3px rgba(200, 144, 31, 0.8),
+    3px 3px 0 var(--rt-throw);
+}
+
+/* The ring that burns down round a kept rite's seal. */
+.rt-burn {
+  position: absolute;
+  inset: calc(-8 * var(--u));
+  border-radius: 50%;
+  background: conic-gradient(var(--y-gold-lit) calc(var(--burn, 1) * 1turn), rgba(232, 195, 94, 0.2) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  pointer-events: none;
+}
+
+.rt-left {
+  position: absolute;
+  right: calc(-10 * var(--u));
+  bottom: calc(-8 * var(--u));
+  display: grid;
+  place-items: center;
+  min-width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  padding: 0 4px;
+  border: 1px solid rgba(232, 195, 94, 0.7);
+  border-radius: 99px;
+  background: var(--rt-night);
+  color: var(--y-gold-lit);
+  font-family: var(--face-num);
+  font-size: var(--size-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* A second rite, or a kept rite under a figure: a small seal at the shoulder. */
+.rt-disc > .rt-wax.is-small {
+  position: absolute;
+  top: calc(-7 * var(--u));
+  left: calc(-9 * var(--u));
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  box-shadow:
+    0 0 0 1px var(--rt-night),
+    0.1em 0.16em 0 rgba(29, 26, 32, 0.5);
+}
+
+.rt-name {
+  display: block;
+  max-width: 100%;
+  margin-top: calc(6 * var(--u));
+  overflow: hidden;
+  color: var(--fg);
+  font-family: var(--face-name);
+  font-size: var(--size-name);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-tab.is-crowded .rt-name {
+  margin-top: calc(5 * var(--u));
+  font-size: var(--size-label);
+}
+
+.rt-town.is-holy .rt-name {
+  color: rgba(232, 195, 94, 0.9);
+}
+
+/* While a rite is held, the towns that keep one step back, unless the rite is over the altar. */
+.rt-tab.is-holding .rt-town.is-kept:not(.is-stamped) {
+  opacity: 0.42;
+}
+
+.rt-tab.is-holding.is-over-altar .rt-town.is-kept {
+  opacity: 1;
+}
+
+.rt-town.is-best .rt-disc {
+  box-shadow:
+    0 0 0 3px var(--rt-night),
+    0 0 0 5.5px var(--y-gold-lit),
+    0 0 18px 4px rgba(236, 193, 84, 0.45),
+    3px 3px 0 var(--rt-throw);
+}
+
+.rt-town.is-over .rt-disc {
+  box-shadow:
+    0 0 0 3px var(--rt-night),
+    0 0 0 5.5px var(--parchment),
+    6px 9px 0 var(--rt-throw);
+}
+
+.rt-town.is-refused .rt-disc,
+.rt-altar.is-refused .rt-ribbon,
+.rt-best.is-refused {
+  animation: rt-nope 180ms;
+}
+
+/* The price, over a town that has just been stamped, or in the altar's painting. */
+.rt-spent {
+  position: absolute;
+  top: calc(-24 * var(--u));
+  left: 50%;
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--y-faith-lit);
+  font-family: var(--face-num);
+  font-size: var(--size-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: rt-spent 1100ms ease-out both;
+}
+
+.rt-spent b {
+  font-weight: 600;
+}
+
+.rt-al-pic .rt-spent {
+  top: 22%;
+  z-index: 2;
+  font-size: var(--size-heading);
+  text-shadow: 0 1px 6px rgba(10, 10, 30, 0.9);
+}
+
+.rt-spent .yield-mark {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+/* --- the altar: a painting over the ribbon (plateRibbon.css), in small -------- */
+
+.rt-altar {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: transform 90ms ease-out;
+}
+
+.rt-altar:not(.is-shut):hover,
+.rt-altar.is-over {
+  transform: translateY(calc(-2 * var(--u)));
+}
+
+#religion-overlay[data-faith-tab='rites'] .rt-altar:focus-visible {
+  outline: none;
+}
+
+#religion-overlay[data-faith-tab='rites'] .rt-altar:focus-visible .rt-al-pic {
+  outline: 2px solid var(--y-gold-lit);
+}
+
+.rt-altar .rt-ribbon {
+  top: 50%;
+  height: calc(84 * var(--u));
+  transform: translateY(-50%);
+  animation: none;
+  box-shadow:
+    0 0 0 4px #0f1a3d,
+    0 0 0 5px rgba(200, 144, 31, 0.85),
+    0 14px 30px rgba(0, 0, 0, 0.55);
+}
+
+.rt-tab.is-holding .rt-altar:not(.is-shut) .rt-ribbon,
+.rt-altar.is-over .rt-ribbon {
+  box-shadow:
+    0 0 0 4px #0f1a3d,
+    0 0 0 6px var(--y-gold-lit),
+    0 0 26px 2px rgba(236, 193, 84, 0.4),
+    0 14px 30px rgba(0, 0, 0, 0.55);
+}
+
+.rt-altar.is-shut .rt-ribbon,
+.rt-altar.is-shut .rt-al-pic {
+  filter: saturate(0.55) brightness(0.8);
+}
+
+.rt-al-side {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  width: calc(50% - 86 * var(--u));
+  color: var(--y-gold-lit);
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.rt-al-side.is-left {
+  left: 0;
+}
+
+.rt-al-side.is-right {
+  right: 0;
+}
+
+.rt-al-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.rt-al-side .rt-fig {
+  font-size: var(--rt-size-side);
+  line-height: 1.05;
+}
+
+.rt-al-side .rt-wax.is-small {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+.rt-al-small {
+  color: rgba(247, 242, 225, 0.78);
+  font-family: var(--face-name);
+  font-size: var(--size-body);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+#religion-overlay .rt-al-small.wanting {
+  color: var(--vermilion-lit);
+}
+
+.rt-big-mark {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  background: var(--y-gold-lit);
+  -webkit-mask: var(--plate-sun) center / contain no-repeat;
+  mask: var(--plate-sun) center / contain no-repeat;
+}
+
+.rt-big-mark.is-moon {
+  -webkit-mask-image: var(--plate-moon);
+  mask-image: var(--plate-moon);
+}
+
+.rt-al-pic {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(148 * var(--u));
+  height: min(calc(170 * var(--u)), 100%);
+  overflow: hidden;
+  border: 1px solid var(--gilt);
+  border-radius: 50% 50% 3px 3px / 43% 43% 3px 3px;
+  outline: 1px solid rgba(236, 193, 84, 0.75);
+  outline-offset: 4px;
+  background: #142350 center / cover no-repeat;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+}
+
+.rt-al-pic::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(14, 12, 17, 0.9) 70%);
+}
+
+.rt-al-words {
+  position: absolute;
+  right: 0;
+  bottom: calc(9 * var(--u));
+  left: 0;
+  z-index: 1;
+  padding: 0 6px;
+  color: var(--parchment);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--rt-size-say);
+  line-height: 1.05;
+  text-align: center;
+}
+
+.rt-al-price {
+  display: block;
+  margin-top: 3px;
+  color: var(--y-gold-lit);
+  font-family: var(--face-num);
+  font-size: var(--size-label);
+  line-height: 1.15;
+}
+
+.rt-al-price .rt-fig {
+  font-size: var(--size-label);
+}
+
+#religion-overlay .rt-al-price.wanting {
+  color: var(--vermilion-lit);
+  font-family: var(--face-ui);
+  font-size: var(--size-note);
+}
+
+/* --- the line under the field ---------------------------------------------- */
+
+.rt-cap {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: calc(18 * var(--u));
+  height: calc(36 * var(--u));
+  padding: 0 calc(40 * var(--u));
+}
+
+.rt-say {
+  min-width: 0;
+  margin: 0;
+  color: rgba(247, 242, 225, 0.86);
+  font-family: var(--face-card-text, var(--face-ui));
+  font-size: var(--rt-size-say);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.rt-say-lead {
+  color: var(--parchment);
+  font-family: var(--face-card-title, var(--face-name));
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.rt-n {
+  font-family: var(--face-num);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.rt-n[data-voice='food'] { color: var(--y-food-lit); }
+.rt-n[data-voice='production'] { color: var(--y-prod-lit); }
+.rt-n[data-voice='gold'] { color: var(--y-gold-lit); }
+.rt-n[data-voice='science'] { color: var(--y-sci-lit); }
+.rt-n[data-voice='culture'] { color: var(--y-cul-lit); }
+.rt-n[data-voice='faith'] { color: var(--y-faith-lit); }
+
+/* The wanting voice (`style.css`, `.wanting.wanting`) is vermilion on paper;
+   on the dark table it takes the lit vermilion, as the night card does. */
+#religion-overlay .rt-say.wanting {
+  color: var(--vermilion-lit);
+}
+
+/* "Light the best N": a gilt stepper round the main control. */
+.rt-best {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.rt-step,
+.rt-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.32em 0.8em;
+  border: 1px solid rgba(232, 195, 94, 0.6);
+  border-radius: 4px;
+  background: rgba(22, 19, 24, 0.72);
+  color: var(--y-gold-lit);
+  font-family: var(--face-name);
+  font-size: var(--size-name);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition:
+    transform 90ms ease-out,
+    background 90ms;
+}
+
+.rt-step {
+  justify-content: center;
+  width: 1.7em;
+  padding: 0.32em 0;
+  font-variant-caps: normal;
+}
+
+.rt-light {
+  border-color: var(--cinnabar);
+  background: var(--cinnabar);
+  color: var(--parchment);
+  font-variant-caps: normal;
+  letter-spacing: 0.01em;
+}
+
+.rt-light .rt-fig {
+  color: var(--parchment);
+  font-size: var(--size-body);
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+
+.rt-step:not([disabled]):hover,
+.rt-light:not([disabled]):hover {
+  transform: translateY(-1px);
+}
+
+.rt-step:not([disabled]):hover {
+  background: rgba(232, 195, 94, 0.16);
+}
+
+.rt-step[disabled],
+.rt-light[disabled] {
+  cursor: default;
+  opacity: 0.45;
+  transform: none;
+}
+
+.rt-key {
+  position: absolute;
+  top: calc(-3 * var(--u));
+  left: calc(-3 * var(--u));
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.3em;
+  border: 1px solid rgba(232, 195, 94, 0.6);
+  border-radius: 3px;
+  background: var(--rt-night);
+  color: var(--y-gold-lit);
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+  font-variant-caps: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.rt-key.is-inline {
+  position: static;
+  border-color: currentColor;
+  background: none;
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* --- the rail: tablets (the belief tablet, inPlayScreen.css .ip-belief) on a short ribbon --- */
+
+.rt-rail {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(11 * var(--u));
+  height: calc(186 * var(--u));
+  margin-bottom: calc(12 * var(--u));
+  padding: 0 calc(16 * var(--u));
+}
+
+.rt-rail .rt-rail-ribbon {
+  top: auto;
+  bottom: calc(14 * var(--u));
+  z-index: 0;
+  height: calc(52 * var(--u));
+  transform: none;
+  animation: none;
+  box-shadow:
+    0 0 0 4px #0f1a3d,
+    0 0 0 5px rgba(200, 144, 31, 0.7);
+}
+
+.rt-tablet {
+  --k: var(--ink-soft);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  width: calc(122 * var(--u));
+  min-width: 0;
+  padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(5 * var(--u));
+  border: 2px solid var(--k);
+  border-radius: calc(61 * var(--u)) calc(61 * var(--u)) 5px 5px / calc(57 * var(--u)) calc(57 * var(--u)) 5px 5px;
+  background: var(--rt-paper);
+  box-shadow: 4px 4px 0 var(--rt-throw);
+  color: var(--ink);
+  font-family: var(--face-ui);
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.rt-tablet:hover {
+  transform: translateY(calc(-4 * var(--u)));
+}
+
+.rt-tablet.is-held {
+  transform: translateY(calc(-13 * var(--u)));
+  box-shadow:
+    0 0 0 2px var(--rt-night),
+    0 0 0 4.5px var(--y-gold-lit),
+    7px 11px 0 var(--rt-throw);
+}
+
+.rt-window {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  aspect-ratio: 1;
+  border: 1px solid var(--k);
+  border-radius: 50% 50% 3px 3px / 46% 46% 3px 3px;
+  background: var(--parchment) center / cover no-repeat;
+}
+
+.rt-window .rt-mark {
+  width: 40%;
+  height: 40%;
+  color: var(--k);
+}
+
+.rt-tablet-name {
+  display: grid;
+  place-items: center;
+  min-height: 2.15em;
+  margin-top: calc(5 * var(--u));
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.rt-tablet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-height: calc(21 * var(--u));
+  margin-top: calc(3 * var(--u));
+  padding-top: 3px;
+  border-top: 1px solid rgba(29, 26, 32, 0.3);
+}
+
+.rt-tablet-kept {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-tablet-pays {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--k);
+}
+
+.rt-tablet-pays .yield-mark,
+.rt-tablet-pays .rt-mark {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  margin: 0;
+}
+
+/* --- motion ----------------------------------------------------------------- */
+
+@keyframes rt-stamp {
+  from {
+    transform: scale(1.7) rotate(-14deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes rt-nope {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-4px);
+  }
+  70% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes rt-spent {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-tab *,
+  .rt-tab *::before,
+  .rt-tab *::after,
+  .rt-wax.rt-ghost {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Without motion the price is said in the line under the field, so it is not left standing over the town. */
+  .rt-spent {
+    display: none;
+  }
+}

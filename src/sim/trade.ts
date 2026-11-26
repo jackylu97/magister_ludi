@@ -206,6 +206,7 @@ export {
   explainRouteSenderYieldBetween,
   explainRouteOriginYieldBetween,
   explainRouteOwnerYieldBetween,
+  explainRouteHomeShareBetween,
   explainRouteYield,
   explainRouteYieldBetween,
   foldRouteYield,

@@ -126,8 +126,9 @@ describe('every surface reads the price that is charged', () => {
     }
     const tab = SOURCES['../../src/ui/ritesTab.ts']!;
     expect(tab).toContain('const cost = riteCostFor(state, seat);');
-    expect(tab).toContain('const can = ritesAffordable(state, seat, bank);');
-    expect(tab).toContain('const cost = riteCostFor(state, seat, city);');
+    // A town's own price, for the gate's look and for "Light the best N".
+    expect(tab).toContain("priceLook({ bank: 'faith', price: riteCostFor(state, seat, city), refusal: gate.refusal, shortfall: gate.shortfall })");
+    expect(tab).toContain('const price = riteCostFor(state, seat, city);');
     expect(tab).toContain('const price = foldGreatRiteCost(explainGreatRiteCost(state, seat));');
   });
 

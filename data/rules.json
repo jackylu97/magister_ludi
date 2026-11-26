@@ -121,6 +121,7 @@
   "war": {
     "truceTurns": 10,
     "dealTurns": 20,
+    "offerTurns": 10,
     "puppetAuthorityRelief": 1,
     "puppetHappinessPercent": 75,
     "unrest": {

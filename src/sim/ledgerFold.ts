@@ -83,7 +83,8 @@ import { type MeterContribution, meterCardShares } from './meters';
 import { explainRenownByTown } from './renown';
 import { CITY_YIELD_KEYS, resourceDef, type ResourceId, type CityYieldKey } from './resourceData';
 import { type City, type GameState, type ReligionId, realPlayers } from './state';
-import type { CardId } from './statecraftData';
+import { type CardId, type OrderId, orderDef } from './statecraftData';
+import { techDef } from './techData';
 import type { EmpireYieldLine } from './yields/empire';
 import {
   productionModifiers,
@@ -1030,5 +1031,120 @@ export function explainFaithLedger(state: GameState, playerId: number): FaithLed
 export function foldFaithLedger(lines: readonly FaithLedgerLine[]): number {
   let total = 0;
   for (const line of lines) total += line.faith;
+  return total;
+}
+
+// --- what a charter's own thing pays (the ruling of 2026-11-25) ----------------
+
+/**
+ * One place a charter's thing paid this turn, and what it paid there: the six
+ * yields, and happiness, authority and renown each turn.
+ */
+export interface CharterPaysLine {
+  /** A town's name, `CHARTER_REALM` for the empire's own lines, or a meter line's own label. */
+  source: string;
+  paid: CityYields & InPlayMeters;
+}
+
+/** The source of the empire's own lines (a card's empire-scale payout). */
+export const CHARTER_REALM = 'Across the realm';
+
+/**
+ * The handles a charter's thing pays under: the building a building charter
+ * opens, or the technology a technology charter opens with the buildings only
+ * that technology opens (`unlocks.buildings`). A charter that opens an
+ * improvement, a unit or a rite has none, because no line of the books carries
+ * an improvement, a unit or a rite as its handle.
+ */
+function charterHandles(charter: OrderId): ReadonlySet<string> {
+  const unlocks = orderDef(charter).charter?.unlocks;
+  if (unlocks === undefined) return new Set();
+  if (unlocks.building !== undefined) return new Set([unlocks.building]);
+  if (unlocks.tech !== undefined) return new Set([unlocks.tech, ...(techDef(unlocks.tech).unlocks.buildings ?? [])]);
+  return new Set();
+}
+
+/**
+ * **What a charter's own thing pays this empire now** (the user, 2026-11-25:
+ * "charters should just show the bonus that their technology or buildings
+ * produce"). A reading only: nothing is written, so a replay cannot change.
+ *
+ * It counts every line of the books whose handle names the charter's thing
+ * (`charterHandles`):
+ *
+ *   · in each town of the seat, the town's own lines (`explainCity`, through
+ *     `readEmpire`) whose `building` or `card` is the thing, with the share of
+ *     the town's two stages the Ledger gives those lines (`sourceLinesOfTown`,
+ *     the split `explainLedger` and the score's sources in play already use).
+ *     So a building's own row, a card effect a building carries, and a
+ *     technology's card effects are each counted once, as the town banks them;
+ *   · the empire's own lines (`explainEmpireLines`) whose `card` is the thing;
+ *   · each happiness and authority line the thing paid: a card's share of the
+ *     line, and a building's own part of its line (`meterCardShares`, as
+ *     `addMeterLine` reads it);
+ *   · the renown each turn of each line whose card is the thing.
+ *
+ * It does not count a technology that opens nothing but a rule, an improvement
+ * a technology lets a worker build, or what the charter's thing makes possible
+ * later (a unit, a rite). The figure is in no sum on the In play screen: these
+ * lines are already counted where the Ledger files them.
+ */
+export function explainCharterPays(state: GameState, playerId: number, charter: OrderId): CharterPaysLine[] {
+  const handles = charterHandles(charter);
+  if (handles.size === 0) return [];
+  const lines: CharterPaysLine[] = [];
+  const lineAt = (source: string): CharterPaysLine => {
+    let held = lines.find((line) => line.source === source);
+    if (held === undefined) {
+      held = { source, paid: { ...emptyCityYields(), ...emptyInPlayMeters() } };
+      lines.push(held);
+    }
+    return held;
+  };
+  const named = (handle: string | undefined): boolean => handle !== undefined && handles.has(handle);
+  const reading = readEmpire(state, playerId);
+  for (const town of reading.towns) {
+    const paid = sourceLinesOfTown(state, town, LEDGER_CLASSES, (line) =>
+      named(line.building) || named(line.card) ? 'charter' : undefined,
+    );
+    for (const row of paid) {
+      if (!VOICES.some((key) => row.paid[key] !== 0)) continue;
+      const line = lineAt(town.city.name);
+      for (const key of VOICES) line.paid[key] += row.paid[key];
+    }
+  }
+  for (const empire of reading.lines) {
+    if (!named(empire.card) || empire.founderShare !== undefined) continue;
+    if (!VOICES.some((key) => empire[key] !== 0)) continue;
+    const line = lineAt(CHARTER_REALM);
+    for (const key of VOICES) line.paid[key] += empire[key];
+  }
+  for (const meter of ['happiness', 'authority'] as const) {
+    for (const entry of readMeter(state, playerId, meter).entries) {
+      let own = entry.value;
+      let paid = 0;
+      for (const share of meterCardShares(entry)) {
+        own -= share.value;
+        if (named(share.card)) paid += share.value;
+      }
+      if (named(entry.building)) paid += own;
+      if (paid !== 0) lineAt(entry.source).paid[meter] += paid;
+    }
+  }
+  for (const { cityId, line, card } of explainRenownByTown(state, playerId)) {
+    if (!line.perTurn || !named(card) || line.amount === 0) continue;
+    const town = cityId === null ? undefined : state.cities.find((city) => city.id === cityId);
+    lineAt(town?.name ?? CHARTER_REALM).paid.renown += line.amount;
+  }
+  return lines;
+}
+
+/** What a charter's lines add up to: the nine figures. The only sum of one. */
+export function foldCharterPays(lines: readonly CharterPaysLine[]): CityYields & InPlayMeters {
+  const total = { ...emptyCityYields(), ...emptyInPlayMeters() };
+  for (const line of lines) {
+    for (const key of VOICES) total[key] += line.paid[key];
+    for (const key of IN_PLAY_METERS) total[key] += line.paid[key];
+  }
   return total;
 }

@@ -1,0 +1,1422 @@
+/*
+ * **Caravans and Roads** (`tradeScreen.ts`, `caravanChart.ts`): layout C of the
+ * second pass, the chart of towns beside the route book, with the roads strip
+ * at the foot (`docs/flags.md`, 2026-11-26; the mock-up is
+ * `screen-flair/courts-caravans-second-pass.html` in the review folder).
+ *
+ * Full screen on the dark table, as In play is (the audit's rule 1): the
+ * lampblack ground inside a thin gilt line. Paper lies on it: the chart, the
+ * list, the chosen route and the roads strip. Every rule is under the overlay's
+ * id or a `cv-` or `cc-` class; none is set on `.statecraft-sheet`.
+ */
+
+/* --- the frame ------------------------------------------------------------- */
+
+#trade-overlay {
+  place-items: stretch;
+  padding: 0;
+  background: var(--lampblack);
+}
+
+#trade-overlay .trade-sheet {
+  --fg: rgba(247, 242, 225, 0.92);
+  --fg2: rgba(247, 242, 225, 0.62);
+  --cv-gilt: rgba(232, 195, 94, 0.9);
+  --cv-paper: #fffaf0;
+  --cv-card: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  --cv-shadow: 4px 4px 0 #0e0c10;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, var(--lampblack) 55%, #161318);
+  box-shadow:
+    inset 0 0 0 4px var(--lampblack),
+    inset 0 0 0 5px rgba(200, 144, 31, 0.55);
+  color: var(--fg);
+  animation: offer-fade 160ms ease-out both;
+}
+
+#trade-overlay .trade-sheet :focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+/* --- the head --------------------------------------------------------------- */
+
+#trade-overlay .statecraft-head {
+  align-items: center;
+  flex: none;
+  gap: 18px;
+  height: 56px;
+  padding: 0;
+  border-bottom: 1px solid rgba(200, 144, 31, 0.45);
+}
+
+#trade-overlay .statecraft-head::after {
+  content: none;
+}
+
+#trade-overlay .statecraft-head-titles {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+#trade-overlay .statecraft-title {
+  margin: 0;
+  color: var(--parchment);
+  font-size: var(--size-title);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#trade-overlay .statecraft-title::first-letter {
+  color: var(--vermilion-lit);
+}
+
+#trade-overlay .statecraft-title em {
+  font-style: italic;
+}
+
+#trade-overlay .statecraft-hint {
+  display: none;
+}
+
+/* The close control is the star chart's (`.tech-close`), on the dark table. */
+#trade-overlay .statecraft-close {
+  border: var(--border-thin) solid rgba(247, 242, 225, 0.45);
+  color: var(--parchment);
+}
+
+#trade-overlay .statecraft-close:hover {
+  border-color: var(--gilt);
+  color: var(--gilt);
+}
+
+.cv-facts {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  color: var(--fg2);
+  font: 500 var(--size-ui) var(--face-num);
+  white-space: nowrap;
+}
+
+.cv-facts .cv-num {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.cv-purse {
+  margin-left: 18px;
+  font: 600 var(--size-name) var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-purse .trade-yield.is-gold {
+  color: var(--y-gold-lit);
+}
+
+/* --- the room: the chart, the book, the roads strip --------------------------- */
+
+#trade-overlay .trade-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.cv-room {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 33vw, 560px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px 18px;
+  padding: 14px 0 16px;
+}
+
+.cv-num {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* --- the chart ----------------------------------------------------------------- */
+
+.cc-chart {
+  /* Three calm tones, clearly apart: unexplored ground (plain, a shade darker
+     than the land), explored water (one flat cool tone) and explored land. */
+  --cc-blank: #cdc4a9;
+  --cc-water: #d2dfde;
+  --cc-land: #f6efd8;
+  --cc-coast: rgba(62, 98, 104, 0.55);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #1d1a20;
+  border-radius: 3px;
+  background: var(--cc-blank);
+  box-shadow:
+    0 0 0 3px #161318,
+    0 0 0 4px var(--gilt),
+    6px 6px 0 4px #0e0c10;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cc-chart.is-dragging {
+  cursor: grabbing;
+}
+
+.cc-chart:focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 5px;
+}
+
+.cc-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cc-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The ground: rounded outlines filled flat (`contourLoops`). */
+.cc-svg .cc-water {
+  fill: var(--cc-water);
+}
+
+.cc-svg .cc-coast {
+  stroke: var(--cc-coast);
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.cc-svg .cc-blank {
+  fill: var(--cc-blank);
+}
+
+.cc-svg .cc-land {
+  fill: var(--cc-land);
+}
+
+/* Roads and routes keep their width at every zoom. At rest a road is thin and
+   faint and a running route a little stronger; on the Running tab the routes
+   are the subject; a chosen route is the one strong line. */
+.cc-road,
+.cc-line {
+  vector-effect: non-scaling-stroke;
+}
+
+.cc-road {
+  stroke: #6b5236;
+  stroke-width: 1;
+  opacity: 0.38;
+}
+
+.cc-line.is-laid {
+  stroke: var(--line-caravan);
+  stroke-width: 2.5;
+  opacity: 0.6;
+}
+
+.cc-line.is-paving {
+  stroke: var(--line-caravan);
+  stroke-width: 2.5;
+  stroke-dasharray: 0.5 5;
+  opacity: 0.75;
+}
+
+.cc-line.is-sea {
+  stroke: var(--teal);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  opacity: 0.6;
+}
+
+.cc-chart.is-running .cc-line.is-laid,
+.cc-chart.is-running .cc-line.is-paving {
+  stroke-width: 3.5;
+  opacity: 0.95;
+}
+
+.cc-chart.is-running .cc-line.is-sea {
+  stroke-width: 2.5;
+  opacity: 0.95;
+}
+
+.cc-line.is-lit,
+.cc-chart.is-running .cc-line.is-lit {
+  stroke: var(--rubric);
+  stroke-width: 4.5;
+  opacity: 1;
+}
+
+.cc-line.is-pick {
+  stroke: var(--rubric);
+  stroke-width: 4.5;
+}
+
+.cc-line.is-pick-sea {
+  stroke: var(--rubric);
+  stroke-width: 3.5;
+  stroke-dasharray: 8 6;
+}
+
+.cc-line.is-pick-pave {
+  stroke: #fffaf0;
+  stroke-width: 2;
+  stroke-dasharray: 0.5 5;
+}
+
+.cc-line.is-spoke {
+  stroke: var(--deep-gilt);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+}
+
+/* With an origin or a route chosen, the rest of the network steps back. */
+.cc-chart.is-focused .cc-road {
+  opacity: 0.2;
+}
+
+.cc-chart.is-focused .cc-line.is-laid:not(.is-lit),
+.cc-chart.is-focused .cc-line.is-paving:not(.is-lit),
+.cc-chart.is-focused .cc-line.is-sea:not(.is-lit) {
+  opacity: 0.25;
+}
+
+/* --- the town marks: HTML over the SVG, so they keep their size --------------- */
+
+.cc-marks,
+.cc-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cc-town {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cc-town:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 1px;
+}
+
+.cc-dot {
+  position: relative;
+  display: block;
+  /* A foreign town: a small disc in its owner's colour. */
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cc-ink);
+  box-shadow: 0 0 0 1.5px #fbf5e3;
+  transition: transform 90ms ease-out;
+}
+
+.cc-town.is-mine .cc-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.cc-town:not(.is-mine) .cc-dot {
+  border-width: 1px;
+  box-shadow: 0 0 0 1px #fbf5e3;
+}
+
+.cc-town.is-cap .cc-dot {
+  width: 10px;
+  height: 10px;
+}
+
+.cc-town.is-mine.is-cap .cc-dot {
+  width: 17px;
+  height: 17px;
+}
+
+.cc-town.is-mine.is-cap .cc-dot {
+  box-shadow:
+    0 0 0 1.5px #fbf5e3,
+    0 0 0 3px var(--ink);
+}
+
+/* A capital's charge, on a parchment canton (CLAUDE.md, heraldry). */
+.cc-canton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 55%;
+  background: #fbf5e3;
+}
+
+.cc-canton::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  background: var(--ink);
+  -webkit-mask: var(--cc-charge) center / contain no-repeat;
+  mask: var(--cc-charge) center / contain no-repeat;
+}
+
+/* A foreign capital: the same small disc, ringed twice. */
+.cc-town:not(.is-mine).is-cap .cc-dot {
+  box-shadow:
+    0 0 0 1.5px #fbf5e3,
+    0 0 0 2.5px var(--cc-ink);
+}
+
+.cc-town:hover .cc-dot {
+  transform: scale(1.25);
+}
+
+/* A town drawn as last seen: a broken edge and a paler field. */
+.cc-town.is-remembered .cc-dot {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.cc-town.is-war .cc-dot {
+  background: repeating-linear-gradient(45deg, var(--cc-ink) 0 2px, #fbf5e3 2px 4px);
+}
+
+.cc-town.is-dim {
+  z-index: 1;
+  opacity: 0.32;
+}
+
+.cc-town.is-dim:hover,
+.cc-town.is-dim:focus-visible {
+  opacity: 0.75;
+}
+
+.cc-town.is-lit .cc-dot {
+  box-shadow:
+    0 0 0 1.5px #fbf5e3,
+    0 0 0 3.5px var(--gilt);
+}
+
+.cc-town.is-origin {
+  z-index: 4;
+}
+
+.cc-town.is-origin .cc-dot {
+  box-shadow:
+    0 0 0 2px #fbf5e3,
+    0 0 0 4.5px var(--ink),
+    0 0 0 6.5px var(--y-gold-lit);
+}
+
+.cc-town.is-dest {
+  z-index: 4;
+}
+
+.cc-town.is-dest .cc-dot {
+  box-shadow:
+    0 0 0 2px #fbf5e3,
+    0 0 0 4.5px var(--rubric);
+}
+
+.cc-rank {
+  position: absolute;
+  bottom: 58%;
+  left: 62%;
+  min-width: 1.6em;
+  padding: 0 0.2em;
+  border-radius: 1em;
+  background: var(--ink);
+  color: var(--parchment);
+  font: 600 var(--size-note) / 1.4 var(--face-num);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* --- the names --------------------------------------------------------------- */
+
+.cc-name {
+  position: absolute;
+  z-index: 3;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-note);
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px #f6efd8,
+    0 0 2px #f6efd8,
+    0 0 3px #f6efd8;
+}
+
+.cc-name.is-big {
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-label);
+  letter-spacing: 0.02em;
+}
+
+.cc-name.is-remembered {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.cc-name.is-dim {
+  opacity: 0.45;
+}
+
+.cc-name.is-origin,
+.cc-name.is-dest {
+  z-index: 5;
+  border-radius: 2px;
+  text-shadow: none;
+}
+
+.cc-name.is-origin {
+  background: var(--ink);
+  color: var(--parchment);
+}
+
+.cc-name.is-dest {
+  background: var(--rubric);
+  color: #fff;
+}
+
+.cc-probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* --- the chart's furniture: the note, the compass, the zoom, the key ----------- */
+
+.cc-note {
+  position: absolute;
+  z-index: 6;
+  top: 8px;
+  left: 8px;
+  max-width: 60%;
+  padding: 3px 10px;
+  border: 1px solid var(--ink-line);
+  border-radius: 1em;
+  background: rgba(251, 245, 227, 0.94);
+  color: var(--ink);
+  font: 500 var(--size-note) / 1.5 var(--face-num);
+}
+
+.cc-note[hidden] {
+  display: none;
+}
+
+.cc-corner {
+  position: absolute;
+  z-index: 6;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+}
+
+.cc-compass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 52px;
+  pointer-events: none;
+}
+
+.cc-compass-star {
+  width: 40px;
+  height: 40px;
+  margin-top: 10px;
+  background: var(--deep-gilt);
+  opacity: 0.8;
+  -webkit-mask: var(--cc-star) center / contain no-repeat;
+  mask: var(--cc-star) center / contain no-repeat;
+}
+
+.cc-compass-n {
+  position: absolute;
+  top: -2px;
+  color: var(--ink);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-label);
+  line-height: 1;
+}
+
+.cc-zooms {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ink-line);
+  border-radius: 3px;
+  background: rgba(251, 245, 227, 0.94);
+}
+
+.cc-zoom {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 var(--size-body) / 1 var(--face-num);
+  cursor: pointer;
+}
+
+.cc-zoom + .cc-zoom {
+  border-top: 1px solid var(--rule);
+}
+
+.cc-zoom:hover {
+  color: var(--rubric);
+}
+
+/* Fit: four corner marks, drawn rather than typed. */
+.cc-zoom.is-fit::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 4px 1.5px,
+    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 4px,
+    linear-gradient(currentColor, currentColor) 100% 0 / 4px 1.5px,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 4px,
+    linear-gradient(currentColor, currentColor) 0 100% / 4px 1.5px,
+    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 4px,
+    linear-gradient(currentColor, currentColor) 100% 100% / 4px 1.5px,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 4px;
+  background-repeat: no-repeat;
+}
+
+.cc-zoom:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: -2px;
+}
+
+/* The key folds behind one small control at the foot's left. */
+.cc-key-toggle {
+  position: absolute;
+  z-index: 6;
+  bottom: 8px;
+  left: 8px;
+  padding: 2px 9px;
+  border: 1px solid var(--ink-line);
+  border-radius: 1em;
+  background: rgba(251, 245, 227, 0.88);
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.cc-key-toggle[aria-expanded='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.cc-key-toggle:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 1px;
+}
+
+.cc-key[hidden] {
+  display: none;
+}
+
+.cc-key {
+  position: absolute;
+  z-index: 6;
+  bottom: 36px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  max-width: 72%;
+  padding: 3px 8px;
+  border: 1px solid var(--ink-line);
+  background: rgba(251, 245, 227, 0.92);
+  color: var(--ink-soft);
+  font: 400 var(--size-note) / 1.5 var(--face-num);
+  cursor: default;
+}
+
+.cc-key span {
+  white-space: nowrap;
+}
+
+.cc-key i {
+  display: inline-block;
+  width: 1.7em;
+  margin-right: 0.4em;
+  vertical-align: middle;
+  border-top: 1px solid #6b5236;
+}
+
+.cc-key i.k-rt {
+  border-top: 4px solid var(--line-caravan);
+}
+
+.cc-key i.k-paving {
+  border-top: 4px dotted var(--line-caravan);
+}
+
+.cc-key i.k-sea {
+  border-top: 3px dashed var(--teal);
+}
+
+.cc-key i.k-mine,
+.cc-key i.k-other,
+.cc-key i.k-seen {
+  width: 0.9em;
+  height: 0.9em;
+  border: 1.5px solid var(--ink);
+  background: var(--cc-own, #25346b);
+}
+
+/* A foreign town is in its owner's ink; the key shows the shape, not a seat. */
+.cc-key i.k-other,
+.cc-key i.k-seen {
+  width: 0.7em;
+  height: 0.7em;
+  border-width: 1px;
+  border-radius: 50%;
+  background: #a39a87;
+}
+
+.cc-key i.k-seen {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+/* --- the book -------------------------------------------------------------------- */
+
+.cv-book {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cv-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  border-bottom: 1px solid rgba(200, 144, 31, 0.55);
+}
+
+.cv-tab {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: none;
+  color: var(--fg2);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cv-tab[aria-selected='true'] {
+  border-color: rgba(200, 144, 31, 0.55);
+  background: rgba(232, 195, 94, 0.14);
+  color: var(--parchment);
+}
+
+.cv-tab .cv-num {
+  margin-left: 0.4em;
+  color: var(--y-gold-lit);
+  font-size: var(--size-label);
+}
+
+.cv-from {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--fg);
+  font-size: var(--size-ui);
+}
+
+.cv-from-k {
+  color: var(--cv-gilt);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+.cv-from-town {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.1em 0.25em 0.1em 0.6em;
+  border: 1px solid var(--y-gold-lit);
+  border-radius: 3px;
+  background: rgba(232, 195, 94, 0.16);
+  color: var(--parchment);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+.cv-from-x {
+  width: 1.4em;
+  height: 1.4em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--y-gold-lit);
+  font: 600 var(--size-ui) / 1 var(--face-num);
+  cursor: pointer;
+}
+
+.cv-from-any {
+  color: var(--fg2);
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-name);
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.cv-idle {
+  margin-left: auto;
+  padding: 0.15em 0.6em;
+  border: 1px solid rgba(236, 193, 84, 0.6);
+  border-radius: 1em;
+  background: rgba(232, 195, 94, 0.1);
+  color: var(--y-gold-lit);
+  font: 500 var(--size-label) var(--face-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cv-idle.is-quiet {
+  border-color: transparent;
+  background: none;
+  cursor: default;
+}
+
+.cv-kinds {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cv-kind {
+  padding: 0.22em 0.6em;
+  border: 1px solid rgba(232, 195, 94, 0.45);
+  border-radius: 1em;
+  background: none;
+  color: var(--fg);
+  font: 600 var(--size-ui) / 1.2 var(--face-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cv-kind .cv-num {
+  margin-left: 0.35em;
+  color: var(--fg2);
+  font-size: var(--size-note);
+  font-weight: 500;
+}
+
+.cv-kind[aria-selected='true'] {
+  border-color: var(--parchment);
+  background: var(--parchment);
+  color: var(--ink);
+}
+
+.cv-kind[aria-selected='true'] .cv-num {
+  color: var(--ink-soft);
+}
+
+/* The list on paper. */
+.cv-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid #1d1a20;
+  border-radius: 3px;
+  background: var(--cv-paper);
+  box-shadow: var(--cv-shadow);
+  color: var(--ink);
+  scrollbar-color: rgba(29, 26, 32, 0.4) transparent;
+}
+
+.cv-cand {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'no pair pair'
+    'no fact ends';
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-bottom: 1px solid rgba(29, 26, 32, 0.16);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 90ms ease-out;
+}
+
+.cv-cand:hover {
+  background: rgba(200, 144, 31, 0.1);
+}
+
+.cv-cand[aria-selected='true'] {
+  background: rgba(200, 144, 31, 0.24);
+  box-shadow: inset 4px 0 0 var(--rubric);
+}
+
+.cv-cand:focus-visible,
+.cv-run-show:focus-visible,
+.cv-cancel:focus-visible,
+.cv-seg button:focus-visible,
+.cv-send:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: -2px;
+}
+
+.cv-no {
+  grid-area: no;
+  align-self: start;
+  padding-top: 0.25em;
+  color: var(--ink-faint);
+  font: 600 var(--size-note) var(--face-num);
+  text-align: center;
+}
+
+.cv-pair {
+  grid-area: pair;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-name);
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-pair b {
+  font-weight: 600;
+}
+
+.cv-arrow {
+  margin-right: 0.15em;
+  color: var(--rubric);
+}
+
+.cv-swatch {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin: 0 0.2em 0 0.45em;
+  border: 1px solid var(--ink);
+  background: var(--cv-ink);
+  transform: rotate(45deg);
+}
+
+.cv-ends {
+  grid-area: ends;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 12px;
+  min-width: 0;
+}
+
+.cv-gets {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.cv-gets-k {
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-style: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+}
+
+.cv-figs {
+  display: inline-flex;
+  gap: 5px;
+  font: 600 var(--size-body) var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-fact {
+  grid-area: fact;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font: 400 var(--size-note) / 1.3 var(--face-num);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Land or sea: small capitals of the names face, never mono capitals. */
+.cv-way {
+  display: inline-block;
+  margin-right: 0.7em;
+  padding: 0 0.45em 0.05em;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.cv-way.is-sea {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+
+.cv-none {
+  margin: 0;
+  padding: 12px;
+  color: var(--ink-soft);
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-name);
+  line-height: 1.3;
+}
+
+.cv-none.is-note {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: var(--size-body);
+  font-style: italic;
+}
+
+/* The yields, each in its own ink (batch R3). */
+.trade-yield {
+  white-space: nowrap;
+}
+
+.trade-yield.is-food {
+  color: var(--y-food);
+}
+
+.trade-yield.is-production {
+  color: var(--y-prod);
+}
+
+.trade-yield.is-gold {
+  color: var(--y-gold);
+}
+
+.trade-yield.is-science {
+  color: var(--y-sci);
+}
+
+.trade-yield.is-culture {
+  color: var(--y-cul);
+}
+
+.trade-yield.is-faith {
+  color: var(--y-faith);
+}
+
+/* --- the chosen route, and Send -------------------------------------------------- */
+
+.cv-detail {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'pair send'
+    'ends send'
+    'road send'
+    'said said';
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 92px;
+  padding: 9px 12px;
+  border: 1px solid #1d1a20;
+  border-radius: 3px;
+  background: var(--cv-card);
+  box-shadow:
+    0 0 0 1px var(--gilt),
+    var(--cv-shadow);
+  color: var(--ink);
+}
+
+.cv-detail.is-empty {
+  grid-template-columns: 1fr;
+  grid-template-areas: none;
+  place-items: center;
+  border: 1px dashed rgba(232, 195, 94, 0.5);
+  background: none;
+  box-shadow: none;
+  color: var(--fg2);
+  text-align: center;
+}
+
+.cv-detail.is-said {
+  grid-template-columns: 1fr;
+  grid-template-areas: none;
+  place-items: center start;
+}
+
+.cv-hint,
+.cv-said {
+  margin: 0;
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-name);
+  line-height: 1.3;
+}
+
+.cv-detail .cv-said {
+  grid-area: said;
+}
+
+.cv-detail.is-empty .cv-said {
+  color: var(--parchment);
+}
+
+.cv-d-pair {
+  grid-area: pair;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-d-pair b {
+  font-weight: 400;
+}
+
+.cv-detail .cv-ends {
+  grid-area: ends;
+  justify-content: flex-start;
+  gap: 0 16px;
+}
+
+.cv-detail .cv-gets,
+.cv-detail .cv-figs {
+  flex-wrap: wrap;
+}
+
+.cv-d-road {
+  grid-area: road;
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-body);
+  line-height: 1.35;
+}
+
+.cv-d-road .cv-way,
+.cv-d-road .cv-seg,
+.cv-d-turns {
+  margin-right: 0.6em;
+  vertical-align: 1px;
+}
+
+.cv-d-turns {
+  color: var(--ink);
+  font: 500 var(--size-label) var(--face-num);
+  white-space: nowrap;
+}
+
+.cv-d-paves .cv-num {
+  color: var(--ink);
+}
+
+.cv-seg {
+  display: inline-flex;
+  flex: none;
+}
+
+.cv-seg button {
+  padding: 0 0.55em 0.05em;
+  border: 1px solid var(--ink);
+  background: #fbf5e3;
+  color: var(--ink);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.cv-seg button + button {
+  border-left: 0;
+}
+
+.cv-seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--parchment);
+}
+
+/* Send: the wax-red press, with what it spends under it. */
+.cv-send {
+  grid-area: send;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 118px;
+  padding: 11px 14px;
+  border: 1px solid #5c1f10;
+  border-radius: 3px;
+  background: var(--rubric);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    3px 3px 0 #0e0c10;
+  color: #fffaf0;
+  cursor: pointer;
+  transition: transform 60ms ease-out;
+}
+
+.cv-send:hover {
+  background: #b9472a;
+}
+
+.cv-send:active {
+  transform: translateY(1px);
+}
+
+.cv-send[disabled] {
+  border-color: var(--ink-line);
+  background: #d9d0bb;
+  box-shadow: none;
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.cv-send-verb {
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-heading);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.cv-send-small {
+  font: 500 var(--size-note) / 1.1 var(--face-num);
+}
+
+/* --- the running routes -------------------------------------------------------------- */
+
+.cv-run {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+  border-bottom: 1px solid rgba(29, 26, 32, 0.16);
+}
+
+.cv-run.is-lit {
+  background: rgba(200, 144, 31, 0.24);
+  box-shadow: inset 4px 0 0 var(--line-caravan);
+}
+
+.cv-run-show {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'pair pair'
+    'fact ends';
+  gap: 2px 8px;
+  min-width: 0;
+  padding: 6px 4px 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cv-run-show:hover {
+  background: rgba(200, 144, 31, 0.1);
+}
+
+.cv-run-show .cv-gets-k {
+  font-size: var(--size-note);
+}
+
+.cv-paving {
+  color: var(--deep-gilt);
+  font-weight: 600;
+}
+
+.cv-cancel {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--ink-line);
+  border-radius: 50%;
+  background: none;
+  color: var(--rubric);
+  font: 600 var(--size-ui) / 1 var(--face-num);
+  cursor: pointer;
+}
+
+.cv-cancel[disabled] {
+  color: var(--ink-faint);
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- the roads strip ----------------------------------------------------------------- */
+
+.cv-roads {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid #1d1a20;
+  border-radius: 3px;
+  background: var(--cv-paper);
+  box-shadow: var(--cv-shadow);
+  color: var(--ink);
+}
+
+.cv-roads-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.cv-roads-title::first-letter {
+  color: var(--rubric);
+}
+
+.cv-rd {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.cv-rd-k {
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-style: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.cv-rd-v {
+  font: 600 var(--size-body) / 1.2 var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-rd-v.is-pos {
+  color: var(--y-gold);
+}
+
+.cv-rd-v.is-neg {
+  color: var(--rubric);
+}
+
+.cv-rd-v.is-names {
+  overflow: hidden;
+  font-family: var(--face-card-text, var(--face-name));
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.cv-rd.is-grow {
+  flex: 1 1 0;
+}
+
+/* --- less motion ------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  #trade-overlay .trade-sheet {
+    animation: none;
+  }
+
+  .cc-dot,
+  .cv-cand,
+  .cv-send {
+    transition: none;
+  }
+
+  .cc-town:hover .cc-dot {
+    transform: none;
+  }
+}

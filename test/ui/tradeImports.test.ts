@@ -31,10 +31,10 @@ import { importedLuxuries, luxuryLoans } from '../../src/sim/resourceEffects';
 import { postTermTurns } from '../../src/sim/routes';
 import { explainHappiness } from '../../src/sim/meters';
 import { resourceDef } from '../../src/sim/resourceData';
-import { recommendedGroups, runningRoutes, tradeContext } from '../../src/ui/tradeScreen';
+import { ROUTE_KINDS, routeCandidates, runningRoutes, tradeContext } from '../../src/ui/tradeScreen';
 import { at, bareState } from '../sim/improvementHelpers';
 
-const SOURCES = import.meta.glob(['../../src/ui/tradeScreen.ts', '../../src/style.css'], {
+const SOURCES = import.meta.glob(['../../src/ui/tradeScreen.ts', '../../src/ui/tradeScreen.css', '../../src/style.css'], {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -132,10 +132,14 @@ describe('The Capitulations’ posts still lend', () => {
 });
 
 describe('the sheet shows no loan', () => {
-  it('builds no New luxuries group', () => {
+  it('ranks no New luxuries kind', () => {
     const { state } = world();
-    const ids = recommendedGroups(tradeContext(state, 0)).map((group) => group.id as string);
-    expect(ids).not.toContain('luxuries');
+    expect(ROUTE_KINDS.map((kind) => kind.id as string)).not.toContain('luxuries');
+    // Every kind still ranks off the one reading, with no loan in a fact.
+    const ctx = tradeContext(state, 0);
+    for (const kind of ROUTE_KINDS) {
+      for (const entry of routeCandidates(ctx, kind.id, null)) expect(entry.fact).not.toMatch(/loan|bring/i);
+    }
   });
 
   it('puts no kind on a running road’s row', () => {
@@ -151,5 +155,6 @@ describe('the sheet shows no loan', () => {
     expect(source('tradeScreen.ts')).not.toContain('New luxuries\'');
     expect(source('style.css')).not.toContain('.trade-import');
     expect(source('style.css')).not.toContain('.trade-purpose-note');
+    expect(source('tradeScreen.css')).not.toContain('import');
   });
 });

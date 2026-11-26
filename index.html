@@ -1222,9 +1222,9 @@
     </div>
 
     <!-- ================= In play ========================
-         Everything in force for your seat, in five stacks: the council,
-         Wonders, Beliefs, Legacies and Temporary, with the leader's crest and
-         the government column. Read only: nothing moves here. Built by
+         Everything in force for your seat, in three groups: Standing at the
+         left, the council above Temporary at the right, with the leader's crest
+         in the head. Read only: nothing moves here. Built by
          src/ui/inPlayScreen.ts on each open; nothing on it is stored. It wears
          the statecraft-overlay classes like every parchment sheet. -->
     <div
@@ -1468,10 +1468,11 @@
          time must not look like different games. Built by
          `src/ui/diplomacyScreen.ts`.
 
-         Since batch SS6 the sheet is the treaty desk the user approved: the
-         rail of courts, the desk (a tray on each side and the paper between
-         them), and the column of standing and deals. Its own class sizes it;
-         the line under the title is written on every draw.
+         Since 2026-11-26 the sheet is the approved second pass of Foreign
+         courts: the whole window as the dark table, your goods at the left,
+         the leader's at the right, the paper between, and the list of courts
+         at the right edge. The screen paints the head's one door, "Deals in
+         force", into `.dp-head-acts` on every draw.
          ============================================================ -->
     <div
       id="diplomacy-overlay"
@@ -1485,8 +1486,8 @@
         <header class="statecraft-head dp-head">
           <div class="statecraft-head-titles dp-titles">
             <h2 class="statecraft-title">Foreign <em>courts</em></h2>
-            <p class="dp-facts"></p>
           </div>
+          <div class="dp-head-acts"></div>
           <button id="diplomacy-close" class="statecraft-close" type="button" aria-label="Close">
             &times;
           </button>

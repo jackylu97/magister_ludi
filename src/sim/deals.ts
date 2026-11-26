@@ -212,6 +212,14 @@ export interface DealProposal {
   take: DealTerms;
   /** `state.turn` when it was made. */
   turn: number;
+  /**
+   * The absolute turn the offer leaves the table if nobody answers it:
+   * `turn + rules.war.offerTurns`. It stands while `state.turn < untilTurn`,
+   * the same reading as `DealState.untilTurn`. Nothing counts down. The
+   * diplomacy phase takes it off at the end of its last turn
+   * (`endLapsedProposals`), so no reader ever meets an offer past its end.
+   */
+  untilTurn: number;
 }
 
 /**
@@ -567,6 +575,60 @@ export function proposalById(state: GameState, id: number): DealProposal | undef
     if (row.id === id) return row;
   }
   return undefined;
+}
+
+/**
+ * How many turns this offer still stands, counting the turn now: 1 on its last
+ * turn. Read off the absolute `untilTurn`, so nothing counts down.
+ */
+export function proposalTurnsLeft(state: GameState, row: DealProposal): number {
+  return Math.max(0, row.untilTurn - state.turn);
+}
+
+/**
+ * Is this turn the offer's last? The diplomacy phase runs before the turn
+ * counter advances (`applyEndTurn`), so an offer whose last turn is ending is
+ * one that will not stand on the next turn: `state.turn + 1 >= untilTurn`.
+ */
+function proposalEndsThisTurn(state: GameState, row: DealProposal): boolean {
+  return state.turn + 1 >= row.untilTurn;
+}
+
+/** An offer that ended because nobody answered it, as the turn reports it. */
+export interface OfferEndReport {
+  /** The offer as it stood, so a harness can remember it as a refusal. */
+  proposal: DealProposal;
+}
+
+/**
+ * Takes off every offer whose last turn is ending, and reports each, in the
+ * register's own order.
+ *
+ * Run by the diplomacy phase (`settleDiplomacy`, `turn.ts`). An offer that ends
+ * this way counts as a refusal: the bots remember it as one through their
+ * refusal memory (`pendingDealRefusal`, `src/ai/dealMemory.ts`), the same as a
+ * decline. The rule exists because one seat may have only one offer standing
+ * with another (`bargainSeatError`), so an offer nobody answers would otherwise
+ * stop its writer from offering anything else to that seat again.
+ */
+export function endLapsedProposals(state: GameState): OfferEndReport[] {
+  const ended: OfferEndReport[] = [];
+  const kept: DealProposal[] = [];
+  for (const row of state.dealProposals) {
+    if (proposalEndsThisTurn(state, row)) ended.push({ proposal: row });
+    else kept.push(row);
+  }
+  if (ended.length > 0) state.dealProposals = kept;
+  return ended;
+}
+
+/**
+ * The offers that would end if the turn ended now: `endLapsedProposals`' list,
+ * read without changing anything. The bots' refusal memory reads it before the
+ * command that ends the turn, because after it the offers are gone.
+ */
+export function proposalsEndingThisTurn(state: GameState): DealProposal[] {
+  return state.dealProposals.filter((row) => proposalEndsThisTurn(state, row));
 }
 
 /** Bonus resources have no copies to lend. */

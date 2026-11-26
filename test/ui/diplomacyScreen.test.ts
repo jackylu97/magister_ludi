@@ -28,11 +28,14 @@
  *      is a leak, and an empire that has declared war left off it is a peace a
  *      player cannot sue for.
  *
- *   6. **The strip of courts and the drawer** (layout B, Quiet Table fourth
- *      pass): the strip lists exactly the other real players, choosing a
- *      court changes the desk, the arrow keys move between met courts, and the
- *      "Standing and deals" drawer lists only what `standingAndDeals` returns.
- *      Every action still sends the same command.
+ *   6. **The second pass of 2026-11-26** (`docs/flags.md`, "Foreign courts
+ *      and Caravans: the user's comments on the second pass"): the list of
+ *      courts puts an offer first and the sheet opens on it; while their offer
+ *      is open there are no shelves; Accept and Deny send the right commands
+ *      and the result prints on the paper; the shelves keep each kind under
+ *      its heading with Towns last; the offer and your proposal have different
+ *      grounds; Deals in force lists accepted deals only, with one way back;
+ *      no raw keyword ref reaches the screen; the listeners go with the sheet.
  *
  * No jsdom in this suite (see `controls.test.ts`), so the sheet itself is not
  * rendered: what is covered is the pure half — every decision above is a
@@ -41,11 +44,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { between, braceBody, uiSource } from './sourceHelpers';
+import { braceBody, uiSource } from './sourceHelpers';
 
 import { applyCommand } from '../../src/sim/commands';
 import { foundCityAt } from '../../src/sim/cities';
-import { bordersOpenTo } from '../../src/sim/deals';
 import { hasMetSeat } from '../../src/sim/diplomacy';
 import { createMap, getTileAt, tileIndex } from '../../src/sim/map';
 import { type City, type GameState, createUnit, bumpRevision, realPlayers } from '../../src/sim/state';
@@ -58,19 +60,30 @@ import {
 } from '../../src/sim/visibility';
 import { RULES } from '../../src/sim/rulesData';
 import {
-  DRAWER_WORDS,
+  COURT_WORDS,
+  GOODS_HEADINGS,
+  PAPER_KINDS,
+  SHELF_KINDS,
   WAR_CONFIRM_WORDS,
+  agreedSentence,
   chosenCourt,
   courtStrip,
   dealPanel,
+  dealsInForce,
   declareConfirm,
   diplomacyRows,
   metDiplomacyRows,
+  offerWaiting,
+  paperGroups,
   peaceButtonLabel,
   relationSentence,
   rosterNote,
-  standingAndDeals,
+  shortName,
   stripStep,
+  tableView,
+  termsWords,
+  townGroups,
+  townMatches,
 } from '../../src/ui/diplomacyScreen';
 import { recordWarLoss } from '../../src/sim/warLosses';
 import { newGame } from '../sim/newGameHelpers';
@@ -186,8 +199,7 @@ describe('no war weariness line (removed 2026-11-23)', () => {
     recordWarLoss(state, 0, 1, 'town');
     const row = diplomacyRows(state, 0)[0]!;
     expect('weariness' in row).toBe(false);
-    const read = standingAndDeals(state, 0, row, dealPanel(state, 0, 1));
-    expect('weariness' in read).toBe(false);
+    expect('weariness' in dealPanel(state, 0, 1)).toBe(false);
     const screen = uiSource('diplomacyScreen.ts');
     expect(screen).not.toMatch(/weariness/i);
     expect(screen).not.toContain('dp-weary');
@@ -319,35 +331,25 @@ describe('the sentences', () => {
     expect(relationSentence('war', null, 0)).toBe('At war');
   });
 
-  it('says "one turn" rather than a figure of one', () => {
-    expect(relationSentence('truce', null, 1)).toBe('Truce — one turn left');
-    expect(relationSentence('truce', null, 4)).toContain('4');
+  it('says "one turn" rather than a figure of one, with no dash', () => {
+    expect(relationSentence('truce', null, 1)).toBe('Truce, one turn left');
+    expect(relationSentence('truce', null, 4)).toBe('Truce, 4 turns left');
   });
 
-  it('asks the confirm card a question with a verb on it, never "OK"', () => {
-    const request = declareConfirm('Bors', { deals: 2, proposals: 0, routes: 1 });
-    expect(request.title).toContain('Bors');
+  it('asks the confirm card a question with a verb on it, in one plain sentence and no list', () => {
+    const request = declareConfirm('Bors');
+    expect(request.title).toBe('Declare war on the Bors?');
     expect(request.confirmLabel).toBe('Declare war');
     // Escape and Cancel mean no, so the harmless answer says what it protects.
     expect(request.cancelLabel).toBe('Keep the peace');
-    // No numbers in player prose (hard rule 7): the truce's length is on the
-    // row's own countdown, not in a sentence.
+    // The user, 2026-11-26: no lead line and no list, only what the war ends.
+    expect(request.body).toBe('Your deals end, and all caravans return to their sender.');
+    expect(request.body).toBe(WAR_CONFIRM_WORDS.body);
+    expect(request.points ?? []).toEqual([]);
+    expect(JSON.stringify(request)).not.toContain('This is what follows');
     expect(/\d/.test(request.body)).toBe(false);
-    // Version A (Quiet Table, build stage 1): what follows, read off the sim,
-    // one line each and only what applies; a grave card, so Enter does not confirm.
+    // A grave card, so Enter does not confirm.
     expect(request.tone).toBe('war');
-    expect(request.points).toEqual([
-      WAR_CONFIRM_WORDS.deals,
-      WAR_CONFIRM_WORDS.routes,
-      WAR_CONFIRM_WORDS.borders,
-      WAR_CONFIRM_WORDS.peace,
-    ]);
-    for (const point of request.points ?? []) expect(/\d/.test(point), point).toBe(false);
-    expect(declareConfirm('Bors', { deals: 0, proposals: 1, routes: 0 }).points).toEqual([
-      WAR_CONFIRM_WORDS.proposals,
-      WAR_CONFIRM_WORDS.borders,
-      WAR_CONFIRM_WORDS.peace,
-    ]);
   });
 });
 
@@ -389,9 +391,9 @@ describe('the wiring that spans files', () => {
     // about where the card lives.
     // `row.people` and not `row.name`: a war is declared on a *country*
     // (`seatPeople`, `docs/flags.md` (ppppp)), and the card reads "the Inca".
-    expect(screen).toContain('askConfirm(declareConfirm(row.people, row.war)');
-    // What follows comes from the sim's own reading, never a guess here.
-    expect(screen).toContain('war: warConsequences(state, seat, id),');
+    expect(screen).toContain('askConfirm(declareConfirm(row.people)');
+    // The card names no count, so the row carries no war consequences.
+    expect(screen).not.toContain('warConsequences');
   });
 
   it('asks the audience through an option, and never imports the bot', () => {
@@ -421,71 +423,69 @@ describe('the wiring that spans files', () => {
   });
 });
 
-describe('the sheet\'s frame (layout B with the strip of courts)', () => {
+describe('the sheet\'s frame (the second pass, 2026-11-26)', () => {
   const css = Object.values(
     import.meta.glob('../../src/ui/diplomacyScreen.css', { eager: true, query: '?raw', import: 'default' }),
   )[0] as string;
-  /** The text of one `@container` block, brace-matched. */
-  const block = (query: string): string => {
-    const at = css.indexOf(query);
-    expect(at, query).toBeGreaterThan(-1);
-    let depth = 0;
-    for (let i = css.indexOf('{', at); i < css.length; i++) {
-      if (css[i] === '{') depth++;
-      if (css[i] === '}' && --depth === 0) return css.slice(at, i + 1);
-    }
-    return '';
+  /** One rule's body, by its exact selector at the start of a line. */
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
   };
 
-  it('sizes the sheet by the board\'s rule on its own class, and leaves the shared cap alone', () => {
-    expect(css).toContain('width: min(calc(100vw - 56px), 1180px);');
-    expect(css).toContain('height: min(calc(100vh - 90px), 860px);');
-    expect(css).toContain('container: dp-sheet / size;');
-    expect(css).not.toMatch(/\.statecraft-sheet \{/);
+  it('takes the whole window as the dark table, and leaves the shared cap alone', () => {
+    expect(rule('#diplomacy-overlay')).toContain('place-items: stretch;');
+    const sheet = rule('#diplomacy-overlay .dp-sheet');
+    expect(sheet).toContain('width: 100%;');
+    expect(sheet).toContain('height: 100%;');
+    expect(css).not.toMatch(/(^|\n)\.statecraft-sheet \{/);
     expect(uiSource('index.html')).toContain('<div class="statecraft-sheet dp-sheet">');
+    // The head holds the title, the one door the screen paints, and the ×.
+    expect(uiSource('index.html')).toContain('<div class="dp-head-acts"></div>');
+    expect(uiSource('index.html')).not.toContain('dp-facts');
   });
 
-  it('lays the strip, the 3:4 portrait and the desk side by side, the portrait sized by the sheet', () => {
-    expect(css).toContain('grid-template-columns: 60px var(--dp-pw) minmax(0, 1fr);');
-    // A court on the strip is 48 px square, framed on the head of the 3:4 portrait.
-    expect(css).toMatch(/\.dp-court \{[^}]*width: 48px;[^}]*height: 48px;/);
-    expect(css).toMatch(/\.dp-court \.leader-portrait\[data-picture='painted'\] \{[^}]*background-position: center 6%;[^}]*background-size: 130% auto;/);
-    expect(css).toContain('grid-template-rows: minmax(0, 1fr);');
-    // As tall as the room allows at 3:4, capped by the sheet's width.
-    expect(css).toContain('--dp-pw: min(calc((100cqh - 80px - 32px) * 0.75), 38cqw);');
-    expect(css).toMatch(/\.dp-figure \{[^}]*aspect-ratio: 3 \/ 4;/);
-    // The strip scrolls when the courts outgrow the sheet.
-    expect(css).toMatch(/\.dp-strip \{[^}]*overflow-y: auto;/);
+  it('lays your side, the table, the leader\'s side and the list of courts side by side', () => {
+    expect(rule('.dp-room')).toContain('grid-template-columns: var(--dp-side) minmax(0, 1fr) var(--dp-side) var(--dp-rail);');
+    expect(rule(".dp-room[data-mode='letter']")).toContain('var(--dp-side-letter) minmax(0, 1fr) var(--dp-side-letter)');
+    // Each shelf scrolls by itself.
+    expect(rule('.dp-shelf')).toContain('overflow-y: auto;');
+    // A long deal scrolls inside the paper, so the controls stay in view.
+    expect(rule('.dp-paper .dp-paper-scroll')).toContain('overflow-y: auto;');
+    expect(rule('.dp-acts')).toContain('flex: none;');
   });
 
-  it('sets the denser rows and the short head on a sheet under 720 px high', () => {
-    const short = block('@container dp-sheet (max-height: 719px)');
-    expect(short).toContain('height: 56px;');
-    expect(short).toMatch(/\.dp-chip \{[^}]*height: 24px;/);
-    expect(short).toContain('--dp-pw: min(calc((100cqh - 56px - 24px) * 0.75), 36cqw);');
-  });
-
-  it('wears the Quiet Table kit and adds no second set of button rules', () => {
+  it('draws both portraits at one size, never wider than the picture holds', () => {
+    const portrait = rule('.dp-seat .dp-portrait');
+    expect(portrait).toContain('max-width: 360px;');
+    expect(portrait).toContain('aspect-ratio: 3 / 4;');
+    // One rule for both seats in each state: no rule names one side's portrait.
+    expect(css).not.toMatch(/\.is-(you|them)[^{]*\.dp-portrait/);
     const screen = uiSource('diplomacyScreen.ts');
-    // The kit's classes: plain, primary (cinnabar) and the solid war red.
-    expect(screen).toContain("button('btn btn-primary dp-send', dealButtonLabel(model, empty))");
-    expect(screen).toContain("button('btn is-war-solid dp-war', '')");
-    expect(screen).not.toContain('dp-btn');
-    // No rule in this sheet's stylesheet restyles the kit's button classes.
-    expect(css).not.toMatch(/(^|\n)\.btn(-primary|-quiet)?\s*[,{]/);
-    // The head's × is the kit's.
-    expect(uiSource('index.html')).toContain('<button id="diplomacy-close" class="statecraft-close"');
-    // Every figure the sheet prints is tabular mono.
-    expect(css).toMatch(/\.dp-fig \{[^}]*var\(--face-num\);[^}]*font-variant-numeric: tabular-nums;/);
+    const draw = braceBody(screen, '  function draw(');
+    expect(draw).toContain('you.append(drawSeat(state, seat, true, null));');
+    expect(draw).toContain('them.append(drawSeat(state, chosen.playerId, false, chosen));');
   });
 
-  it('shuts the drawer on Escape before it shuts the sheet', () => {
+  it('sets every size from the role tokens, and stops all motion for reduced motion', () => {
+    for (const match of css.matchAll(/font(?:-size)?:[^;]*;/g)) {
+      expect(match[0], match[0]).not.toMatch(/\d+px/);
+    }
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toMatch(/#diplomacy-overlay \*,[\s\S]*animation: none !important;/);
+    // The goods fly to each side only without reduced motion.
+    expect(braceBody(uiSource('diplomacyScreen.ts'), '  function draw(')).toContain('if (!still()) flight(chosen.playerId, seat);');
+  });
+
+  it('shuts the Deals in force panel on Escape before it shuts the sheet', () => {
     const screen = uiSource('diplomacyScreen.ts');
-    expect(screen).toContain("if (event.key === 'Escape' && drawerOpen) {\n        closeDrawer();");
+    expect(screen).toContain("if (event.key === 'Escape' && dealsOpen) {");
+    expect(screen).toContain('closeDeals();\n        return true;');
   });
 });
 
-// --- layout B: the strip of courts and the drawer ---------------------------
+// --- the list of courts, the table and the paper ------------------------------
 
 /** A full lobby is twelve seats (`RULES.game.maxPlayers`), so eleven courts. */
 const INKS = ['#a00', '#00a', '#0a0', '#a60', '#606', '#066', '#660', '#600', '#006', '#060', '#333', '#963'];
@@ -514,14 +514,27 @@ function meet(state: GameState, ids: number[]): void {
   state.players[0]!.metSeats = [...ids].sort((a, b) => a - b);
 }
 
-describe('the strip of courts', () => {
-  it('lists exactly the other real players this seat has met, in seat order, and never the wild', () => {
+/** Every seat has a town and gold, so a paper can be written. */
+function towns(state: GameState): GameState {
+  state.players.forEach((player, index) => {
+    if (player.barbarian) return;
+    foundCityAt(state, player.id, getTileAt(state.map, 1 + index * 3, 4)!);
+    player.gold = 200;
+  });
+  bumpRevision(state);
+  return state;
+}
+
+const screen = uiSource('diplomacyScreen.ts');
+
+describe('the list of courts', () => {
+  it('lists exactly the other real players this seat has met, and never the wild', () => {
     const state = table(3, true);
     const others = (seat: number): number[] =>
       realPlayers(state).filter((player) => player.id !== seat).map((player) => player.id);
     meet(state, others(0));
     expect(courtStrip(state, 0).map((court) => court.playerId)).toEqual(others(0));
-    // Seat 1 has met nobody, so its strip is empty.
+    // Seat 1 has met nobody, so its list is empty.
     expect(courtStrip(state, 1)).toEqual([]);
     const wild = state.players.find((player) => player.barbarian)!;
     expect(courtStrip(state, 0).some((court) => court.playerId === wild.id)).toBe(false);
@@ -538,64 +551,68 @@ describe('the strip of courts', () => {
     expect(new Set(ids).size).toBe(11);
   });
 
-  it('leaves a court not yet met off the strip (the user: "just hide them fully")', () => {
+  it('leaves a court not yet met off the list (the user: "just hide them fully")', () => {
     const state = table(3);
     expect(courtStrip(state, 0)).toEqual([]);
     expect(chosenCourt(courtStrip(state, 0), 1)).toBeNull();
-    // A war is a meeting (the relation clause), and the mark says so.
+    // A war is a meeting (the relation clause), and the court says so.
     state.turn = 41;
     openWar(state, 1, 0);
     const after = courtStrip(state, 0);
     expect(after.map((court) => court.playerId)).toEqual([1]);
-    expect(after[0]!.label).toBe(`${after[0]!.row.name} · at war since turn 41`);
-    // The head counts the courts met and never says how many there are in all.
-    const screen = uiSource('diplomacyScreen.ts');
-    expect(braceBody(screen, '  function paintFacts(')).toContain('const met = strip.length;');
-    expect(screen).not.toContain('is-unmet');
+    expect(after[0]!.label).toBe(`${after[0]!.row.name}, at war since turn 41`);
+    expect(after[0]!.status).toBe('at war');
   });
 
-  it('draws a court as an option on the strip', () => {
-    const screen = uiSource('diplomacyScreen.ts');
+  it('puts a court with an offer waiting first, and the sheet opens on it', () => {
+    const state = towns(table(4));
+    meet(state, [1, 2, 3]);
+    expect(courtStrip(state, 0).map((court) => court.playerId)).toEqual([1, 2, 3]);
+    expect(applyCommand(state, { type: 'proposeDeal', playerId: 3, targetId: 0, give: { gold: 20 }, take: {} } as never).ok).toBe(true);
+    const strip = courtStrip(state, 0);
+    expect(strip.map((court) => court.playerId)).toEqual([3, 1, 2]);
+    expect(strip[0]!.offer).toBe(true);
+    expect(strip[0]!.status).toBe('offer');
+    expect(strip[0]!.label).toContain('an offer waits');
+    // With no court chosen, the sheet draws the first court with an offer.
+    expect(chosenCourt(strip, null)?.playerId).toBe(3);
+    // A chosen court stays chosen.
+    expect(chosenCourt(strip, 2)?.playerId).toBe(2);
+    // A sheet opened again starts with no court chosen.
+    expect(braceBody(screen, '    onClose: () => {')).toContain('selectedId = null;');
+    // The notice beside End Turn opens the court with the offer on its paper.
+    expect(uiSource('main.ts')).toContain('review: (id, offer) => diplomacy?.open(id, offer),');
+  });
+
+  it('prints a short name under each face and the whole name for a screen reader', () => {
+    expect(shortName('Alexander the Great')).toBe('Alexander');
+    expect(shortName('Jayavarman VII')).toBe('Jayavarman');
+    expect(shortName('Genghis Khan')).toBe('Genghis');
+    expect(shortName('Mansa Musa')).toBe('Mansa Musa');
+    expect(shortName('Cleopatra')).toBe('Cleopatra');
+    const court = braceBody(screen, '  function drawCourt(');
+    expect(court).toContain("node.setAttribute('aria-label', court.label);");
+    expect(court).toContain("element('span', 'dp-court-name', court.short)");
+  });
+
+  it('draws a court as an option in a list box', () => {
     const court = braceBody(screen, '  function drawCourt(');
     expect(court).toContain("node.setAttribute('role', 'option');");
     expect(court).toContain('node.tabIndex = active ? 0 : -1;');
     expect(court).toContain("node.addEventListener('click', () => choose(row.playerId));");
-    // War and an offer that waits are marks on the court, as the board draws them.
-    expect(court).toContain("if (row.relation !== 'peace') node.append(element('i', `dp-court-dot is-${row.relation}`));");
-    expect(court).toContain("if (row.waiting > 0) node.append(element('i', 'dp-court-dot is-offer'));");
-    const strip = braceBody(screen, '  function drawStrip(');
-    expect(strip).toContain("list.setAttribute('role', 'listbox');");
-    expect(strip).toContain("list.setAttribute('aria-orientation', 'vertical');");
+    // An offer that waits and a war are badges on the face.
+    expect(court).toContain("courtMarkNode('envelope', 'dp-badge-mark')");
+    expect(court).toContain("courtMarkNode('war', 'dp-badge-mark')");
+    const rail = braceBody(screen, '  function drawRail(');
+    expect(rail).toContain("list.setAttribute('role', 'listbox');");
+    expect(rail).toContain("list.setAttribute('aria-orientation', 'vertical');");
   });
 
-  it('changes the desk when a court is chosen', () => {
-    const state = table(3);
-    meet(state, [1, 2]);
-    openWar(state, 0, 2);
-    const strip = courtStrip(state, 0);
-    // The chosen court, or the first met court when the choice is not one.
-    expect(chosenCourt(strip, 2)?.playerId).toBe(2);
-    expect(chosenCourt(strip, 1)?.playerId).toBe(1);
-    expect(chosenCourt(strip, null)?.playerId).toBe(1);
-    expect(chosenCourt(strip, 99)?.playerId).toBe(1);
-    // The desk is that court's table: an exchange at peace, the peace terms at war.
-    expect(dealPanel(state, 0, chosenCourt(strip, 1)!.playerId).peace).toBe(false);
-    expect(dealPanel(state, 0, chosenCourt(strip, 2)!.playerId).peace).toBe(true);
-    // And the sheet draws the figure and the desk from the chosen court.
-    const screen = uiSource('diplomacyScreen.ts');
-    expect(braceBody(screen, '  function choose(')).toContain('selectedId = playerId;');
-    const draw = braceBody(screen, '  function draw(');
-    expect(draw).toContain('const chosen = chosenCourt(strip, selectedId);');
-    expect(draw).toContain('room.append(drawFigure(state, chosen, model, offer !== null));');
-    expect(draw).toContain('room.append(drawDesk(state, chosen, model, offer ?? draft, offer !== null));');
-  });
-
-  it('moves the keyboard between met courts with the arrow keys, and only Enter chooses', () => {
+  it('moves the keyboard between courts with the arrow keys, and only Enter chooses', () => {
     const state = table(5);
     meet(state, [1, 3, 4]);
     const strip = courtStrip(state, 0);
     expect(strip.map((court) => court.playerId)).toEqual([1, 3, 4]);
-    // The court not yet met is not on the strip; the strip does not wrap round.
     expect(stripStep(strip, 1, 'ArrowDown')).toBe(3);
     expect(stripStep(strip, 3, 'ArrowRight')).toBe(4);
     expect(stripStep(strip, 4, 'ArrowDown')).toBe(4);
@@ -603,11 +620,9 @@ describe('the strip of courts', () => {
     expect(stripStep(strip, 1, 'ArrowLeft')).toBe(1);
     expect(stripStep(strip, 3, 'Home')).toBe(1);
     expect(stripStep(strip, 1, 'End')).toBe(4);
-    // Enter is the mark's own press (a button), so the strip does not take it.
     expect(stripStep(strip, 1, 'Enter')).toBeNull();
     expect(stripStep(strip, 1, 'a')).toBeNull();
     expect(stripStep(courtStrip(table(3), 0), 1, 'ArrowDown')).toBeNull();
-    const screen = uiSource('diplomacyScreen.ts');
     expect(screen).toContain('if (stepStrip(event)) return true;');
     expect(braceBody(screen, '  function stepStrip(')).toContain(
       'const next = stripStep(strip, Number(active.dataset.court), event.key);',
@@ -615,93 +630,291 @@ describe('the strip of courts', () => {
   });
 });
 
-describe('the Standing and deals drawer', () => {
-  function pair(): GameState {
-    const state = table(2);
-    foundCityAt(state, 0, getTileAt(state.map, 2, 4)!);
-    foundCityAt(state, 1, getTileAt(state.map, 9, 4)!);
-    state.players[0]!.gold = 200;
-    state.players[1]!.gold = 200;
-    bumpRevision(state);
+describe('their offer on the table', () => {
+  function offered(): GameState {
+    const state = towns(table(2));
+    meet(state, [1]);
+    expect(applyCommand(state, { type: 'proposeDeal', playerId: 1, targetId: 0, give: { gold: 30 }, take: {} } as never).ok).toBe(true);
     return state;
   }
 
-  it('lists where you stand and the deals in force, each from a reading the game has', () => {
-    const state = pair();
-    state.deals.push({ id: 901, a: 0, b: 1, terms: { a: { goldPerTurn: 4 }, b: { openBorders: true } }, untilTurn: state.turn + 14 });
-    bumpRevision(state);
+  it('shows their offer first when you open their court, and their peace offer at war', () => {
+    const state = offered();
     const row = diplomacyRows(state, 0)[0]!;
-    const model = dealPanel(state, 0, 1);
-    const read = standingAndDeals(state, 0, row, model);
-    expect(read.standing).toEqual([
-      { label: 'Relation', value: row.status, relation: row.relation },
-      { label: 'Their borders', value: bordersOpenTo(state, 1, 0) ? 'Open to you' : 'Closed to you' },
-      { label: 'Your borders', value: bordersOpenTo(state, 0, 1) ? 'Open to them' : 'Closed to them' },
-    ]);
-    expect(read.standing[1]!.value).toBe('Open to you');
-    expect(read.inForce).toEqual(model.active);
-    expect(read.inForce).toHaveLength(1);
-    expect(read.waiting).toEqual([]);
-    expect(read.mine).toEqual([]);
-    // The drawer's words carry no figure (hard rule 7).
-    for (const words of Object.values(DRAWER_WORDS)) expect(words).not.toMatch(/\d/);
+    expect(offerWaiting(row, dealPanel(state, 0, 1))).toBe(state.dealProposals[0]!.id);
+    // Your own paper to them is not an offer that waits on you.
+    expect(offerWaiting(diplomacyRows(state, 1)[0]!, dealPanel(state, 1, 0))).toBeNull();
+    const war = towns(table(2));
+    meet(war, [1]);
+    openWar(war, 0, 1);
+    applyCommand(war, { type: 'proposePeace', playerId: 1, targetId: 0 });
+    expect(offerWaiting(diplomacyRows(war, 0)[0]!, dealPanel(war, 0, 1))).toBe('peace');
   });
 
-  it('lists an offer waiting for your answer and your own offer, with the button each needs', () => {
-    const state = pair();
-    expect(applyCommand(state, { type: 'proposeDeal', playerId: 1, targetId: 0, give: { gold: 20 }, take: {} } as never).ok).toBe(true);
-    const id = state.dealProposals[0]!.id;
-    const theirs = standingAndDeals(state, 0, diplomacyRows(state, 0)[0]!, dealPanel(state, 0, 1));
-    expect(theirs.waiting.map((item) => item.paper)).toEqual([id]);
-    expect(theirs.waiting[0]!.head).toBe(dealPanel(state, 0, 1).proposals[0]!.heading);
-    expect(theirs.mine).toEqual([]);
-    const mine = standingAndDeals(state, 1, diplomacyRows(state, 1)[0]!, dealPanel(state, 1, 0));
-    expect(mine.waiting).toEqual([]);
-    expect(mine.mine.map((item) => [item.paper, item.action, item.error])).toEqual([[id, DRAWER_WORDS.withdraw, null]]);
+  it('draws no shelves while their offer is open, so you answer before you propose', () => {
+    const offer = tableView({ offerOpen: true, result: null, war: false, waiting: false, thinking: false });
+    expect(offer).toEqual({ mode: 'letter', ground: 'offer', ribbon: COURT_WORDS.theirOffer, ribbonMark: 'envelope', edit: false });
+    const draw = braceBody(screen, '  function draw(');
+    expect(draw).toContain("if (view.mode === 'bench') {");
+    expect(draw.indexOf('drawShelf(chosen, model, model.yours')).toBeGreaterThan(draw.indexOf("if (view.mode === 'bench') {"));
+    // Their offer comes before a result of your own paper.
+    expect(draw).toContain('if (offerTerms !== null && result !== null && !result.theirs) result = null;');
   });
 
-  it('lists a peace offer, theirs to answer and yours to take back', () => {
-    const state = pair();
-    openWar(state, 0, 1);
-    applyCommand(state, { type: 'proposePeace', playerId: 1, targetId: 0 });
-    const theirs = standingAndDeals(state, 0, diplomacyRows(state, 0)[0]!, dealPanel(state, 0, 1));
-    expect(theirs.waiting.map((item) => item.paper)).toEqual(['peace']);
-    const row = diplomacyRows(state, 1)[0]!;
-    const mine = standingAndDeals(state, 1, row, dealPanel(state, 1, 0));
-    expect(mine.mine.map((item) => [item.paper, item.action])).toEqual([['peace', peaceButtonLabel(row)]]);
+  it('makes Accept and Deny the two largest controls, with the keys A and D, and Change the terms quiet', () => {
+    const acts = braceBody(screen, '  function drawActs(');
+    expect(acts).toContain("const accept = button('dp-act is-yes', '');");
+    expect(acts).toContain("accept.setAttribute('aria-keyshortcuts', 'A');");
+    expect(acts).toContain("const deny = button('dp-act', '');");
+    expect(acts).toContain("deny.setAttribute('aria-keyshortcuts', 'D');");
+    expect(acts).toContain("const change = button('dp-quiet', COURT_WORDS.change);");
+    expect(screen).toContain("const ACT_KEYS: Readonly<Record<string, string>> = { a: 'offer-accept', d: 'offer-deny', p: 'send' };");
+    // The keys never fire while a field has the keyboard or under the confirm card.
+    const keys = braceBody(screen, '  function actKey(');
+    expect(keys).toContain('if (active instanceof HTMLInputElement');
+    expect(keys).toContain('!overlay.contains(active)');
   });
 
-  it('opens over the desk from its button, and closes back to the trays', () => {
-    const screen = uiSource('diplomacyScreen.ts');
-    const button = braceBody(screen, '  function dealsButton(');
-    expect(button).toContain('drawerOpen = !drawerOpen;');
-    expect(button).toContain("focusAfter = drawerOpen ? 'drawer-close' : 'drawer';");
-    // The count is the deals in force; the dot is an offer that waits.
-    expect(button).toContain("element('b', 'dp-fig', figure(model.active.length))");
-    expect(button).toContain('if (row.waiting > 0) {');
-    const close = braceBody(screen, '  function closeDrawer(');
-    expect(close).toContain('drawerOpen = false;');
-    expect(close).toContain("focusAfter = 'drawer';");
-    expect(braceBody(screen, '  function drawDesk(')).toContain('if (drawerOpen) desk.append(drawDrawer(state, row, model));');
-    // Reading an offer closes the drawer and opens the offer on the table.
-    const drawer = braceBody(screen, '  function drawDrawer(');
-    expect(drawer).toContain("shut.addEventListener('click', closeDrawer);");
-    expect(drawer).toContain('reading = { seatId: row.playerId, paper: item.paper };\n        drawerOpen = false;');
+  it('sends the right command for Accept and Deny, and prints the result on the paper', () => {
+    const accept = braceBody(screen, '  function acceptOffer(');
+    expect(accept).toContain('options.answerDeal(which, true);');
+    expect(accept).toContain('options.offerPeace(row.playerId, true);');
+    expect(accept).toContain("kind: 'agreed',");
+    expect(accept).toContain('fly = true;');
+    const deny = braceBody(screen, '  function sendDeny(');
+    expect(deny).toContain('options.answerDeal(which, false);');
+    expect(deny).toContain('options.declinePeace(row.playerId);');
+    expect(braceBody(screen, '  function denyOffer(')).toContain("kind: 'denied',");
+    // Change the terms answers no first, then copies their terms to your paper.
+    const change = braceBody(screen, '  function changeTerms(');
+    expect(change.indexOf('sendDeny(row, which)')).toBeLessThan(change.indexOf('drafts.set(row.playerId, terms);'));
+    // The result shows on the paper: the stamp, the ground and one line.
+    const paper = braceBody(screen, '  function drawPaper(');
+    expect(paper).toContain('if (mine !== null) paper.dataset.result = mine.kind;');
+    expect(paper).toContain("const stamp = element(");
+    // And the goods go to each side, listed there as received.
+    expect(braceBody(screen, '  function draw(')).toContain('const youGot = drawGot(state, agreed.terms.take);');
   });
 
-  it('draws only what the reading returns, and reads nothing of its own', () => {
-    const screen = uiSource('diplomacyScreen.ts');
-    const drawer = braceBody(screen, '  function drawDrawer(');
-    expect(drawer).toContain('const read = standingAndDeals(state, options.getPlayerId(), row, model);');
-    for (const reading of ['bordersOpenTo(', 'dealsBetween(', 'model.proposals', 'model.active']) {
-      expect(drawer, reading).not.toContain(reading);
+  it('prints no turns to answer and no sentence under their offer, and no warning under your paper', () => {
+    // The user, 2026-11-26, on the built screen: the paper says what is on it
+    // and nothing more. The rule that ends an unanswered offer stays.
+    expect(RULES.war.offerTurns).toBe(10);
+    const paper = braceBody(screen, '  function drawPaper(');
+    expect(paper).not.toContain('proposalTurnsLeft');
+    expect(screen).not.toContain('turns to answer');
+    const foot = braceBody(screen, '  function paperFoot(');
+    expect(foot).not.toContain('If you accept');
+    expect(foot).not.toContain('last copy');
+    expect(screen).not.toContain('You lose its use');
+    expect(foot).toContain('return writeWords(foot, mine.line);');
+    // A paper the reducer refuses is greyed at Propose with the reducer's words.
+    expect(braceBody(screen, '  function drawActs(')).toContain('send.title = plain(refused);');
+    const state = offered();
+    const row = diplomacyRows(state, 0)[0]!;
+    const agreed = agreedSentence(state, row.name, { give: {}, take: {} }, true).map((part) => part.text).join('');
+    expect(agreed).toBe('The war is over. Neither side gives anything.');
+  });
+
+  it('strikes through no title in any result: the stamp and the ground say it', () => {
+    const css = Object.values(
+      import.meta.glob('../../src/ui/diplomacyScreen.css', { eager: true, query: '?raw', import: 'default' }),
+    )[0] as string;
+    for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/line-through/.test(match[2]!)) continue;
+      expect(match[1]!, match[1]).not.toMatch(/data-result|dp-paper/);
     }
+  });
+
+  it('names a long deal shortly, so it stays a line or two', () => {
+    const state = offered();
+    const many = termsWords(state, { luxuries: ['silk', 'wine', 'pearls', 'dyes', 'salt'], openBorders: true });
+    expect(many.map((part) => part.text).join('')).toBe(`the 6 goods listed for ${RULES.war.dealTurns} turns`);
+    expect(termsWords(state, {}).map((part) => part.text).join('')).toBe('nothing');
   });
 });
 
-describe('every action sends the same command as before', () => {
-  const screen = uiSource('diplomacyScreen.ts');
+describe('your proposal', () => {
+  it('keeps each kind under its own heading, with Towns last on a shelf', () => {
+    expect(SHELF_KINDS).toEqual(['gold', 'other', 'luxury', 'strategic', 'town']);
+    expect(SHELF_KINDS[SHELF_KINDS.length - 1]).toBe('town');
+    expect(PAPER_KINDS[PAPER_KINDS.length - 1]).toBe('town');
+    expect(GOODS_HEADINGS).toEqual({
+      luxury: 'Luxuries',
+      strategic: 'Strategic resources',
+      gold: 'Gold',
+      other: 'Other terms',
+      town: 'Towns',
+    });
+    // The shelf draws in that order, and the towns group last.
+    const shelf = braceBody(screen, '  function drawShelf(');
+    const order = ["shelfGroup('gold')", "shelfGroup('other', ' is-one')", "shelfGroup('luxury')", "shelfGroup('strategic')", 'drawTowns(side, terms, half, view)'];
+    const at = order.map((call) => shelf.indexOf(call));
+    for (const index of at) expect(index).toBeGreaterThan(-1);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // No small text under a heading.
+    expect(braceBody(screen, '  function shelfGroup(')).not.toContain('note');
+  });
 
+  it('builds the paper from both shelves, in rows by kind', () => {
+    const state = towns(table(2));
+    const groups = paperGroups(state, { gold: 40, luxuries: ['silk'] }, { strategics: [{ id: 'iron', copies: 2 }], openBorders: true });
+    expect(groups.map((group) => group.kind)).toEqual(['luxury', 'strategic', 'gold', 'other']);
+    expect(groups.map((group) => group.label)).toEqual(['Luxuries', 'Strategic resources', 'Gold', 'Other terms']);
+    expect(groups[0]!.give.map((item) => item.key)).toEqual(['luxury:silk']);
+    expect(groups[0]!.take).toEqual([]);
+    expect(groups[1]!.take.map((item) => item.key)).toEqual(['strategic:iron']);
+    expect(paperGroups(state, {}, {})).toEqual([]);
+    // Press or drag: a token is a button that writes its term, and a drag to
+    // the table presses it.
+    expect(screen).toContain("if (onTable && was.el.getAttribute('aria-pressed') !== 'true') was.el.click();");
+    expect(screen).toContain("was.el.querySelector<HTMLButtonElement>('[data-remove]')?.click();");
+    expect(braceBody(screen, '  function drawActs(')).toContain("send.setAttribute('aria-keyshortcuts', 'P');");
+  });
+
+  it('asks the bot\'s own valuation what would make it work, and writes the answer on the paper', () => {
+    const ask = braceBody(screen, '  function askCounterFor(');
+    expect(ask).toContain('const answer = ask(row.playerId, shown.give, shown.take);');
+    expect(ask).toContain('drafts.set(row.playerId, { give: copyTerms(answer.terms.give), take: copyTerms(answer.terms.take) });');
+    expect(uiSource('main.ts')).toContain('counterTerms(game.state, targetId, asker, give, take, ctx)');
+  });
+
+  it('lists towns in a peace with their sizes, those taken in this war first, and finds one by name', () => {
+    const choices = [
+      { cityId: 1, label: 'Uruk', population: 4, note: null, error: null },
+      { cityId: 2, label: 'Kish', population: 9, note: null, error: null },
+      { cityId: 3, label: 'Ur', population: 6, note: null, error: null, taken: true as const },
+    ];
+    const grouped = townGroups(choices);
+    expect(grouped.taken.map((choice) => choice.label)).toEqual(['Ur']);
+    expect(grouped.held.map((choice) => choice.label)).toEqual(['Kish', 'Uruk']);
+    expect(townMatches('Uruk', 'ur')).toBe(true);
+    expect(townMatches('Kish', 'ur')).toBe(false);
+    expect(townMatches('Kish', '  ')).toBe(true);
+    // The war row's own record says which towns were taken.
+    const state = towns(table(2));
+    openWar(state, 0, 1);
+    const war = state.wars[0]!;
+    const theirTown = state.cities.find((city) => city.ownerId === 1)!;
+    war.taken = [{ by: 1, cityId: theirTown.id }];
+    const theirs = dealPanel(state, 0, 1).theirs.cities.find((choice) => choice.cityId === theirTown.id)!;
+    expect(theirs.taken).toBe(true);
+  });
+});
+
+describe('the grounds of the table', () => {
+  const css = Object.values(
+    import.meta.glob('../../src/ui/diplomacyScreen.css', { eager: true, query: '?raw', import: 'default' }),
+  )[0] as string;
+  const body = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+  };
+
+  it('puts their offer, your proposal and a war on three different grounds and ribbons', () => {
+    const facts = { result: null, waiting: false, thinking: false };
+    expect(tableView({ ...facts, offerOpen: true, war: false }).ground).toBe('offer');
+    expect(tableView({ ...facts, offerOpen: false, war: false }).ground).toBe('proposal');
+    expect(tableView({ ...facts, offerOpen: false, war: true }).ground).toBe('war');
+    // Their peace offer at war is still their offer.
+    expect(tableView({ ...facts, offerOpen: true, war: true }).ground).toBe('offer');
+    const grounds = ['offer', 'proposal', 'war'].map((ground) => body(`.dp-table[data-ground='${ground}']`));
+    expect(new Set(grounds).size).toBe(3);
+    const ribbons = ['offer', 'proposal', 'war'].map((ground) => body(`[data-ground='${ground}'] .dp-ribbon`));
+    expect(new Set(ribbons).size).toBe(3);
+    // Purple for their offer, blue for your proposal (the user, 2026-11-26).
+    expect(ribbons[0]).toContain('var(--dp-offer)');
+    expect(ribbons[1]).toContain('var(--dp-blue)');
+    expect(body('#diplomacy-overlay .dp-sheet')).toContain('--dp-offer: #6b2f93;');
+    expect(body('#diplomacy-overlay .dp-sheet')).toContain('--dp-blue: #2a62a6;');
+  });
+
+  it('keeps the shelves live after a refusal, and still after an agreement', () => {
+    const refused = tableView({ offerOpen: false, result: { kind: 'refused', theirs: false, peace: false }, war: false, waiting: false, thinking: false });
+    expect(refused.mode).toBe('bench');
+    expect(refused.edit).toBe(true);
+    const agreed = tableView({ offerOpen: false, result: { kind: 'agreed', theirs: false, peace: false }, war: false, waiting: false, thinking: false });
+    expect(agreed.edit).toBe(false);
+    expect(agreed.ribbon).toBe(COURT_WORDS.theirAnswer);
+    const theirs = tableView({ offerOpen: false, result: { kind: 'denied', theirs: true, peace: false }, war: false, waiting: false, thinking: false });
+    expect(theirs.mode).toBe('letter');
+    expect(theirs.ribbon).toBe(`${COURT_WORDS.theirOffer} · ${COURT_WORDS.denied}`);
+  });
+});
+
+describe('Deals in force', () => {
+  it('lists the accepted deals only, with every court, the newest first', () => {
+    const state = towns(table(3));
+    meet(state, [1, 2]);
+    // A paper standing is not a deal in force.
+    expect(applyCommand(state, { type: 'proposeDeal', playerId: 1, targetId: 0, give: { goldPerTurn: 2 }, take: {} } as never).ok).toBe(true);
+    expect(dealsInForce(state, 0)).toEqual([]);
+    expect(applyCommand(state, { type: 'acceptDeal', playerId: 0, dealId: state.dealProposals[0]!.id }).ok).toBe(true);
+    state.turn += 3;
+    expect(applyCommand(state, { type: 'proposeDeal', playerId: 0, targetId: 2, give: { goldPerTurn: 1 }, take: {} } as never).ok).toBe(true);
+    expect(applyCommand(state, { type: 'acceptDeal', playerId: 2, dealId: state.dealProposals[0]!.id }).ok).toBe(true);
+    const deals = dealsInForce(state, 0);
+    expect(deals.map((deal) => deal.playerId)).toEqual([2, 1]);
+    expect(deals[0]!.give).toEqual({ goldPerTurn: 1 });
+    expect(deals[1]!.take).toEqual({ goldPerTurn: 2 });
+    expect(deals[0]!.turnsLeft).toBe(RULES.war.dealTurns);
+    expect(deals[0]!.fresh).toBe(true);
+    expect(deals[1]!.turnsLeft).toBe(RULES.war.dealTurns - 3);
+    // A deal that has run out is not listed.
+    state.turn += RULES.war.dealTurns;
+    expect(dealsInForce(state, 0)).toEqual([]);
+  });
+
+  it('has one way back, a large button at the bottom right, and no Back beside the close', () => {
+    const panel = braceBody(screen, '  function drawDeals(');
+    expect(panel.match(/button\(/g)).toHaveLength(1);
+    expect(panel).toContain("const back = button('dp-act is-send', COURT_WORDS.returnToOffers);");
+    expect(panel).toContain("back.addEventListener('click', closeDeals);");
+    expect(COURT_WORDS.returnToOffers).toBe('Return to offers');
+    expect(panel).not.toMatch(/'Back'/);
+    const css = Object.values(
+      import.meta.glob('../../src/ui/diplomacyScreen.css', { eager: true, query: '?raw', import: 'default' }),
+    )[0] as string;
+    expect(css).toMatch(/\.dp-deals-foot \{[^}]*justify-content: flex-end;/);
+    // The head's door is the way in.
+    expect(braceBody(screen, '  function paintHead(')).toContain('COURT_WORDS.dealsInForce');
+  });
+});
+
+describe('words and listeners', () => {
+  it('prints no raw keyword ref and no figure in its own words', () => {
+    for (const words of Object.values(COURT_WORDS)) {
+      expect(words).not.toContain('[[');
+      expect(words).not.toMatch(/\d/);
+    }
+    // Every sentence from the simulation or the bot is printed through
+    // `stripRefs`, so no `[[kind:id|Name]]` reaches the screen.
+    expect(screen).toContain("import { stripRefs } from '../sim/statecraft';");
+    expect(braceBody(screen, 'function plain(')).toContain('return stripRefs(text);');
+    for (const sentence of ['declare.title = plain(row.declareError);', 'accept.title = plain(acceptError);', 'send.title = plain(refused);']) {
+      expect(screen).toContain(sentence);
+    }
+    expect(screen).not.toMatch(/textContent = [a-z.]*error\b/i);
+  });
+
+  it('takes its listeners with it when the sheet is disposed, and registers that with the game', () => {
+    expect(screen).toContain("body.addEventListener('pointerdown', onPointerDown);");
+    expect(screen).toContain("body.addEventListener('click', onClickCapture, true);");
+    const dispose = braceBody(screen, '    onDispose: () => {');
+    expect(dispose).toContain('endDrag();');
+    expect(dispose).toContain("body.removeEventListener('pointerdown', onPointerDown);");
+    expect(dispose).toContain("body.removeEventListener('click', onClickCapture, true);");
+    // A drag's own listeners are on the document only while it lasts.
+    const end = braceBody(screen, '  function endDrag(');
+    for (const type of ['pointermove', 'pointerup', 'pointercancel']) {
+      expect(end).toContain(`document.removeEventListener('${type}'`);
+    }
+    expect(uiSource('main.ts')).toContain('gameDisposers.push(() => diplomacy?.dispose());');
+  });
+});
+
+describe('every action sends a command, and only through the handed-in verbs', () => {
   it('keeps the handed-in verbs, with the same shapes', () => {
     const shape = braceBody(screen, 'interface DiplomacyScreenOptions');
     expect(shape).toContain('declareWar: (targetId: number) => void;');
@@ -714,26 +927,15 @@ describe('every action sends the same command as before', () => {
     );
   });
 
-  it('sends each command from the action that sent it before, and from nowhere else', () => {
-    // Declare war, after the confirm card.
-    const declare = braceBody(screen, '  function declareButton(');
-    expect(declare).toContain('options.askConfirm(declareConfirm(row.people, row.war), () => {\n          options.declareWar(row.playerId);');
-    // Propose: the exchange, or the peace with its terms.
-    const table = braceBody(screen, '  function drawTable(');
-    expect(table).toContain('if (model.peace) options.offerPeace(row.playerId, true, { give: draft.give, take: draft.take });');
-    expect(table).toContain('else options.proposeDeal(row.playerId, draft.give, draft.take);');
-    // Their offer on the table: accept or decline it; sign or refuse their peace.
-    // The return type contains an object, so its first brace belongs to the type.
-    const offer = between(screen, '  function drawOffer(', '  function repaintTable(');
-    expect(offer).toContain('options.offerPeace(row.playerId, true);');
-    expect(offer).toContain('options.declinePeace(row.playerId);');
-    expect(offer).toContain('options.answerDeal(proposal.id, true);');
-    expect(offer).toContain('options.answerDeal(proposal.id, false);');
-    // Your own offers, in the drawer: take back the peace, withdraw a bargain.
-    const drawer = braceBody(screen, '  function drawDrawer(');
-    expect(drawer).toContain('options.offerPeace(row.playerId, false);');
-    expect(drawer).toContain('options.withdrawDeal(paper);');
-    // No other place sends a command.
+  it('sends each command from one place', () => {
+    const declare = braceBody(screen, '  function drawSideFoot(');
+    expect(declare).toContain('options.askConfirm(declareConfirm(row.people), () => {\n          options.declareWar(row.playerId);');
+    const propose = braceBody(screen, '  function propose(');
+    expect(propose).toContain('options.offerPeace(row.playerId, true, { give: shown.give, take: shown.take });');
+    expect(propose).toContain('options.proposeDeal(row.playerId, shown.give, shown.take);');
+    const acts = braceBody(screen, '  function drawActs(');
+    expect(acts).toContain('options.withdrawDeal(standing);');
+    expect(acts).toContain('options.offerPeace(row.playerId, false);');
     const count = (verb: string): number => screen.split(`options.${verb}(`).length - 1;
     expect(count('declareWar')).toBe(1);
     expect(count('proposeDeal')).toBe(1);

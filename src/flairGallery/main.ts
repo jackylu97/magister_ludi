@@ -64,6 +64,7 @@ import { requireElement } from '../ui/dom';
 import { drawCourtMarks } from './courtMarks';
 import { drawInPlayForms } from './inPlayForms';
 import { drawAgePlate } from './agePlate';
+import { drawCaravanChart } from './caravanChart';
 import { drawTitleScreen } from './titleScreen';
 
 const indexNav = requireElement<HTMLElement>('index');
@@ -472,6 +473,16 @@ drawAgePlate(
     'age-plate',
     'The Age Plate',
     'The age plate on the ribbon with each of the three sets of age paintings, the opening plate for age I, and the lapis page a plate without a painting shows.',
+  ),
+);
+
+// --- the Caravans chart (layout C, 2026-11-26) --------------------------------
+
+drawCaravanChart(
+  open(
+    'caravan-chart',
+    'The Caravans Chart',
+    'The map of towns beside the route book: explored land on parchment, water with faint waves, unexplored ground plain, an engraved coast, the compass star, roads, a route laid and still paving, and a town as the origin. Wheel, drag and + - 0 zoom and pan it.',
   ),
 );
 

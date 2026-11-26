@@ -1,95 +1,56 @@
 /**
- * The Diplomacy screen: every empire in the world, where you stand with each,
- * and everything you may do about it.
+ * Foreign courts: every empire you have met, where you stand with each, and
+ * the deals between you.
  *
- * The sixth full-screen overlay and the fourth parchment one, and it is
- * deliberately the Trade sheet's sibling rather than a new language: same bones
- * (`.sc-*`), the same keyboard contract — and since batch H5 the same *frame*,
- * `modalShell.ts`, where `hidden` is the whole of the screen state, the ×,
- * Escape and a press on the ground arrive at one `close`, and opening closes
- * whatever else was up — and the same rule that every write is a **command**.
+ * The layout is the approved second pass of 2026-11-26 (`docs/flags.md`,
+ * "Foreign courts and Caravans: the user's comments on the second pass"; the
+ * mock-up is `~/code/webciv-review/screen-flair/courts-caravans-second-pass.html`).
+ * The sheet takes the whole window as the dark table, built on `modalShell.ts`.
+ * Left to right:
  *
- * The user's ruling of 2026-09-03 put it here rather than in a seat-strip
- * popover: *"lets have it be a new menu, it can sit alongside the statecraft/
- * religion icons"* — so the third door on the HUD dock opens this.
+ * - **your side**: your portrait, then your goods on a shelf, each kind under
+ *   its own heading (Gold, Other terms, Luxuries, Strategic resources, and
+ *   Towns last, in a peace only). The shelf scrolls by itself;
+ * - **the table**: a ribbon that names the state, and the paper between you;
+ * - **the leader's side**: the leader's portrait and goods, as yours, and
+ *   Declare war, a large plain button at the foot;
+ * - **the list of courts** at the right edge, a court with an offer waiting
+ *   first.
  *
- * The roster, and the table beside it
- * -----------------------------------
- * A seat's card says exactly one of three things — at peace, at war since a
- * named turn, or bound by a truce with a countdown — and choosing it puts that
- * empire's **table** in the pane beside the roster. The table is the shape the
- * user asked for on 2026-09-03 (*"steal inspiration from civ and make our trade
- * screen a bit more similar"*): what you may offer on the left, what they may
- * offer on the right, and the paper being written between them, with the verbs
- * that change the relation itself over the top and the standing papers and
- * running bargains under it.
+ * The table has three states, and each has its own ground (`tableView`):
  *
- * That replaced a panel that unfolded *inside* a row. The old shape's argument
- * was that a bargain is a fact about one relationship — which is still true, and
- * is now said by the roster's selection instead of by nesting: one empire is on
- * the table at a time, and the two columns get the width a treaty needs. What
- * the old shape could not do at all was show a player the paper they were
- * building; the middle column is that.
+ * - **their offer** has the purple ribbon on its own ground, two large
+ *   portraits and no shelves. You answer it before you can propose: Accept
+ *   and Deny are the two largest controls (keys A and D), and "Change the
+ *   terms" denies it and copies its terms to your own paper;
+ * - **your proposal** is on blue, with both shelves. A press or a drag puts a
+ *   good on the paper; steppers set the copies and the gold. Propose is key P;
+ * - **a war** is on red, with the peace terms and the towns.
  *
- * Layout B with the strip of courts (Quiet Table, fourth pass)
- * -------------------------------------------------------------
- * The user approved layout B, "the large portrait", with the strip of courts
- * ("love this, great"; `docs/plans/ui-critique-2026-10-16.md`, and the frames
- * `frame-2-strip` and `frame-2-drawer` in
- * `docs/plans/mockups/scholars-study/quiet-table-fourth-pass/`). The sheet has
- * three parts, left to right:
- *
- * - the strip of courts: one small mark for each other empire at the table,
- *   with a dot for war and a dot for an offer that waits. It scrolls when the
- *   courts do not fit, so eleven courts fit the sheet at any size;
- * - the chosen court's portrait window (3:4, `leaderPortraitNode`), with its
- *   name and standing over the foot, and the slip with the court's last words;
- * - the desk: the act tabs, one tray a side with what it can give as chips,
- *   "On the table" (the deal, one column a side, each clause with a × that
- *   takes it back), the two questions, and the foot with Declare war, the
- *   "Standing and deals" button and Propose.
- *
- * "Standing and deals" opens a drawer over the desk. It lists where you stand,
- * the deals in force, the offers waiting for your answer and your own offers
- * (`standingAndDeals`). An offer of theirs opens on the table, with Accept,
- * Decline and "Change the terms" in place of the two questions.
- *
- * There is no relation *meter* and no opinion: v1 has none
- * (`docs/war-diplomacy.md`, section 6), and a screen that implied one would be
- * promising a system nobody has built.
+ * A result shows on the paper, where the player is looking (the ruling of
+ * 2026-11-25): one stamped word (Agreed, Denied, Refused), the paper's ground,
+ * the goods listed as received under each portrait, and one plain line. The
+ * leader's words are on the paper once and nowhere else. "Deals in force" in
+ * the head lists the accepted deals only, and one large button goes back.
  *
  * Only empires you have met
  * -------------------------
- * The other half of the same ruling: you can choose a court once you have seen
- * its land, its town or its pieces, or signed something with it. That reading
- * is `hasMetSeat` in `src/sim/diplomacy.ts`, and this sheet applies it through
- * `courtStrip`. A court you have not met is on the strip as a blank, faded
- * mark, so the count of courts is plain, but its name, its colours and its
- * charge stay off the sheet and it cannot be chosen. It is a **UI gate**,
- * exactly as `localPlayerId` is: the reducer refuses nothing on met-ness,
- * because a bot may know things a human has not scouted.
+ * You can choose a court once you have seen its land, its town or its pieces,
+ * or signed something with it (`hasMetSeat` in `src/sim/diplomacy.ts`). It is a
+ * **UI gate**, as `localPlayerId` is: the reducer refuses nothing on met-ness.
  *
  * Nothing here is a new rule
  * --------------------------
- * Every sentence comes out of the simulation. `declareWarError` greys the
- * Declare button and is the same string the reducer refuses with;
- * `truceTurnsLeft` gives the countdown; `warBetween` gives the turn a war
- * opened and who has offered peace. A greyed button is therefore a command the
- * reducer would refuse, and an offered one is a command it takes — the bargain
- * every screen in this interface keeps.
+ * Every sentence comes out of the simulation. `declareWarError` greys Declare
+ * war with the reducer's own words, `dealSideError` greys a good the reducer
+ * would refuse, and `answerDealError` greys Accept. Every write is a command
+ * handed out through `options`; this file never touches the state. Declaring
+ * war goes through the game's own confirm card (`askConfirm`, `declareConfirm`).
  *
- * Declaring carries a confirm
- * ---------------------------
- * The one irreversible thing on the sheet (a truce means you cannot take it
- * back for ten turns), and the ruling asks for the step by name. It goes
- * through `confirmCard.ts` — this interface's own card, never `window.confirm`
- * — handed in as `askConfirm` so this module needs no opinion about where the
- * card lives.
- *
- * The pure half of this file is everything above `createDiplomacyScreen`, for
- * `figures.ts`' reason: this suite has no jsdom, and the half of a panel that
- * can be *quietly wrong* — which relation a row claims, which verb it offers,
- * what the sentence says — has to be a function somebody can call.
+ * The pure half of this file is everything above `createDiplomacyScreen`: this
+ * suite has no jsdom, and what a panel can be quietly wrong about (which side
+ * may offer what, which state the table is in, what a sentence says) has to
+ * be a function a test can call.
  */
 
 import { leaderBannerInk } from '../art/leaderBanners';
@@ -106,15 +67,12 @@ import {
   hasMetSeat,
   openBordersError,
   proposePeaceError,
-  type WarConsequences,
-  warConsequences,
   withdrawDealError,
   withdrawPeaceError,
 } from '../sim/diplomacy';
 import { hasPeaceOffer, peaceTermsOn, truceTurnsLeft, warBetween } from '../sim/wars';
 import {
   type DealTerms,
-  bordersOpenTo,
   dealIsOngoing,
   dealTurnsLeft,
   dealsBetween,
@@ -134,15 +92,21 @@ import { lentCopiesToPlayer, loanedCopiesOf, loanedResources } from '../sim/deal
 import { type ResourceId, resourceDef, resourceIsVisibleTo } from '../sim/resourceData';
 import { techDef } from '../sim/techData';
 import { RULES } from '../sim/rulesData';
+import { stripRefs } from '../sim/statecraft';
 import { figure } from './figures';
 import type { ConfirmRequest } from './confirmCard';
 import { element } from './dom';
 import { leaderFaces, leaderPortraitNode } from './leaderSelect';
+import { leaderPortraitFace, leaderPortraitUrl } from './leaderPortraits';
 import { createModalShell } from './modalShell';
 import { heraldryFor, heraldryMarkDataUri } from '../art/heraldryMarks';
 import { seatInks } from '../art/seatInks';
+import { orderFaceMarkUri } from '../art/orderFaceMarks';
+import { yieldMarkDataUri } from '../art/yieldMarks';
+import { diplomacyMarkDataUri } from '../art/dockMarks';
 import { type CourtMarkId, COURT_MARKS, courtMarkDataUri } from '../art/courtMarks';
 import { resourceMarkNode } from './resourceMark';
+import './plateRibbon.css';
 import './diplomacyScreen.css';
 
 // --- the row model ----------------------------------------------------------
@@ -171,7 +135,7 @@ interface DiplomacyRow {
   /** The seat's ink, for the swatch. Never interpreted — see `heraldryFor`. */
   color: string;
   relation: RelationKind;
-  /** "At peace" · "At war since turn 41" · "Truce — 7 turns". */
+  /** "At peace", "At war since turn 41" or "Truce, 7 turns left". */
   status: string;
   /** Turn the war opened, for a war row; `null` otherwise. */
   since: number | null;
@@ -183,8 +147,6 @@ interface DiplomacyRow {
   theyOffered: boolean;
   /** Why Declare War is refused, or `null` when it is offered. */
   declareError: string | null;
-  /** What a declaration would end, read off the sim (`warConsequences`). */
-  war: WarConsequences;
   /** Why the peace offer (or its withdrawal) is refused, or `null`. */
   peaceError: string | null;
   /** Bargains running with them right now — the roster's own clock. */
@@ -236,7 +198,6 @@ export function diplomacyRows(state: GameState, seat: number): DiplomacyRow[] {
       weOffered: hasPeaceOffer(state, seat, id),
       theyOffered: hasPeaceOffer(state, id, seat),
       declareError: declareWarError(state, seat, id),
-      war: warConsequences(state, seat, id),
       peaceError: hasPeaceOffer(state, seat, id)
         ? withdrawPeaceError(state, seat, id)
         : proposePeaceError(state, seat, id),
@@ -293,7 +254,7 @@ export function rosterNote(row: DiplomacyRow): string | null {
 }
 
 /**
- * "At peace" · "At war since turn 41" · "Truce — 7 turns".
+ * "At peace", "At war since turn 41" or "Truce, 7 turns left".
  *
  * One function so the row and the button's tooltip say the same thing, and the
  * turn is printed as a *figure* (tabular mono) because every number on every
@@ -308,7 +269,7 @@ export function relationSentence(
     return since === null ? 'At war' : `At war since turn ${figure(since)}`;
   }
   if (relation === 'truce') {
-    return truceLeft === 1 ? 'Truce — one turn left' : `Truce — ${figure(truceLeft)} turns left`;
+    return truceLeft === 1 ? 'Truce, one turn left' : `Truce, ${figure(truceLeft)} turns left`;
   }
   return 'At peace';
 }
@@ -390,13 +351,18 @@ interface DealChoice {
    */
   unusable?: string;
   /**
-   * A strategic row's copies free to build with (`availableCopies`). A chip
-   * with one free copy is marked "last free", and the paper warns when the
-   * copies on the table take every free copy (`takesEveryFreeCopy`): units
-   * already built keep fighting, but no new unit that needs it can be raised
-   * while the loan runs. Absent on every other row.
+   * A strategic row's copies free to build with (`availableCopies`). A token
+   * with one free copy says so on hover: units already built keep fighting,
+   * but no new unit that needs it can be raised while the loan runs. Absent on
+   * every other row.
    */
   free?: number;
+  /**
+   * A town row its giver took from the other side in this war (`WarState.taken`).
+   * The towns list puts these first, under their own heading, because a peace
+   * is most often about them. Absent on every other row.
+   */
+  taken?: true;
 }
 
 /** What one column of the panel offers — one empire's side of the bargain. */
@@ -793,6 +759,9 @@ function dealSide(
   const cities: DealChoice[] = [];
   if (war) {
     const capital = capitalCityOf(state, giverId);
+    // The towns the giver took from the other side in this war, from the war
+    // row's own record (`WarState.taken`).
+    const taken = warBetween(state, giverId, receiverId)?.taken ?? [];
     for (const city of state.cities) {
       if (city.ownerId !== giverId) continue;
       cities.push({
@@ -804,6 +773,7 @@ function dealSide(
           capital?.id === city.id
             ? `${city.name} is a seat of government and cannot be given`
             : null,
+        ...(taken.some((row) => row.by === giverId && row.cityId === city.id) ? { taken: true as const } : {}),
       });
     }
   }
@@ -846,10 +816,9 @@ function dealSide(
  * - **A receiver that cannot use it yet** (no reveal technology) may still be
  *   lent it, because the reducer takes the loan. The chip says so on hover
  *   (`unusable`).
- * - **The copies free to build with** are `free` (`availableCopies`). A chip
- *   with one is marked "last free", and the paper warns when an offer takes
- *   every free copy: units already built keep fighting, but the next one
- *   cannot be raised while the loan runs.
+ * - **The copies free to build with** are `free` (`availableCopies`). A token
+ *   with one says so on hover: units already built keep fighting, but the
+ *   next one cannot be raised while the loan runs.
  * - **The copies on the table** are the row's own count (the ruling of
  *   2026-11-23, "Strategic resources are traded in a quantity"). A picked
  *   chip starts at `strategicStartCopies` and steps from 1 to `spare`.
@@ -906,18 +875,6 @@ export const STRATEGIC_WORDS = {
 } as const;
 
 /**
- * The warning under the paper when this seat offers every copy of a strategic
- * resource it has free to build with (`takesEveryFreeCopy`). Units already
- * built keep fighting; what the seat loses is the copy a new unit would need.
- */
-export function lastFreeCopyLine(names: readonly string[]): string {
-  return (
-    `You are offering every free copy of ${names.join(', ')}. ` +
-    'You cannot build more units that need it while the exchange runs.'
-  );
-}
-
-/**
  * The copies a strategic chip puts on the table when it is picked (the user,
  * 2026-11-23: "let's have max(4,available copies) as the starting number").
  * The reading in `docs/flags.md` ("Strategic resources are traded in a
@@ -959,18 +916,6 @@ export function writeStrategicCopies(terms: DealTerms, id: ResourceId, copies: n
   }
   if (rows.length > 0) terms.strategics = rows;
   else delete terms.strategics;
-}
-
-/**
- * True when the copies of this strategic row on the table take every copy the
- * side has free to build with (`DealChoice.free`), so the paper warns
- * (`lastFreeCopyLine`). One copy offered of one free copy is the case the
- * warning had before the counts.
- */
-export function takesEveryFreeCopy(choice: DealChoice, terms: DealTerms): boolean {
-  if (choice.id === undefined || choice.free === undefined || choice.error !== null) return false;
-  const copies = loanedCopiesOf(terms, choice.id);
-  return copies >= 1 && copies >= choice.free;
 }
 
 /**
@@ -1138,36 +1083,25 @@ export function draftError(
 }
 
 /**
- * The line under the paper's title (batch SS6): how long the paper runs.
- * A peace says when it takes effect; an exchange with a lasting term runs the
- * deal length (`rules.war.dealTurns`) from this turn; a paper of coin and towns
- * alone is paid once.
+ * The short line at the right of the paper's title: how long the paper runs.
+ * A peace is followed by a truce (`rules.war.truceTurns`); an exchange with a
+ * lasting term runs the deal length (`rules.war.dealTurns`); a paper of gold
+ * and towns alone is paid once. `null` for an empty exchange, which has
+ * nothing to run.
  */
-export function paperRunsLine(
-  turn: number,
-  peace: boolean,
-  give: DealTerms,
-  take: DealTerms,
-): string {
-  if (peace) return 'A peace ends the war the moment you have both signed it.';
-  if (termsAreEmpty(give) && termsAreEmpty(take)) return 'Nothing on the table';
-  if (!dealIsOngoing(give, take)) return 'Paid once, on signing';
-  const length = RULES.war.dealTurns;
-  return `Runs ${figure(length)} turns, to turn ${figure(turn + length)}`;
+export function paperRunsLine(peace: boolean, give: DealTerms, take: DealTerms): string | null {
+  if (peace) return `then a truce of ${figure(RULES.war.truceTurns)} turns`;
+  if (termsAreEmpty(give) && termsAreEmpty(take)) return null;
+  if (!dealIsOngoing(give, take)) return 'paid once';
+  return `for ${figure(RULES.war.dealTurns)} turns`;
 }
 
 /**
- * What the propose button at the foot of the desk says.
- *
- * Two faces, and the first is the whole of the peace-with-terms rule said in
- * a player's own words: on a war row this button writes the *peace* paper,
- * not an ordinary bargain, and a player who does not know that will wonder
- * where their treaty went. An empty exchange keeps its words and is greyed
- * with "Put something on the table first" (layout B draws one Propose; the
- * table above it already says "Nothing" on each side).
+ * What the propose button says: "Propose peace" on a war, where it writes the
+ * peace paper, and "Propose" otherwise.
  */
-export function dealButtonLabel(model: DealPanelModel, _empty: boolean): string {
-  return model.peace ? 'Propose peace' : 'Propose exchange';
+export function dealButtonLabel(model: DealPanelModel): string {
+  return model.peace ? 'Propose peace' : 'Propose';
 }
 
 /**
@@ -1224,17 +1158,30 @@ interface CounterAnswer {
   refusal: string | null;
 }
 
-/** Which of the two questions was put to them. */
-type CounterQuestion = 'work' | 'give';
-
-/** Voiced response and actionable explanation, separate from the AI's score ledger. */
+/**
+ * What the leader says on the paper after your proposal (`quote`), and the one
+ * plain line under it (`detail`). The bot's own score ledger stays off the
+ * screen: these are the leader's words, not the reasons the bot weighed.
+ */
 export function audienceCopy(answer: EnvoyAnswer): { quote: string; detail: string } {
-  if(answer.accepted) return answer.peace
-    ? {quote:'Let the fighting end. We have an agreement.',detail:'Peace agreed. The war has ended and the agreed terms have taken effect.'}
-    : {quote:'A fair exchange. My merchants will see it done.',detail:'Agreement signed. Its terms are listed under In force.'};
-  if(answer.peace) return {quote:'Not yet. I am not ready to end this war.',detail:'Peace declined. You remain at war; revise the terms below or return later.'};
-  if(answer.lastCopy) return {quote:`I will not part with our last ${answer.lastCopy.toLowerCase()}. Ask for something we can spare.`,detail:`They keep at least one copy of ${answer.lastCopy} for themselves. Choose another resource or ask for revised terms.`};
-  return {quote:'These terms do not suit us. What else can you offer?',detail:'Offer declined. Add something they need, reduce your request, or ask what would make this work.'};
+  if (answer.accepted) {
+    return answer.peace
+      ? { quote: 'Let the fighting end. We have an agreement.', detail: 'Peace agreed. The war has ended and the terms have taken effect.' }
+      : { quote: 'A fair exchange. My merchants will see it done.', detail: 'Agreement signed. It is listed under Deals in force.' };
+  }
+  if (answer.peace) {
+    return { quote: 'Not yet. I am not ready to end this war.', detail: 'You remain at war. Change the terms, or try again later.' };
+  }
+  if (answer.lastCopy) {
+    return {
+      quote: `I will not part with our last ${answer.lastCopy.toLowerCase()}. Ask for something we can spare.`,
+      detail: `They keep at least one copy of ${answer.lastCopy}. Take it off the paper, or ask for something else.`,
+    };
+  }
+  return {
+    quote: 'These terms do not suit us. What else can you offer?',
+    detail: 'Add something they need, ask for less, or ask what would make this work.',
+  };
 }
 
 /** Draft towns cease to be offerable as soon as the relationship returns to peace. */
@@ -1244,60 +1191,55 @@ export function trimTownTerms(terms: DealTerms, choices: DealChoice[]): void {
   if(kept.length)terms.cities=kept;else delete terms.cities;
 }
 
-/** The words of the Declare war card's list, one line for each thing a war ends or opens. */
+/**
+ * The words of the Declare war card (the user, 2026-11-26: no lead line and no
+ * list, only "Your deals end, and all caravans return to their sender").
+ */
 export const WAR_CONFIRM_WORDS = {
-  body: 'This is what follows.',
-  deals: 'Every deal between you ends now.',
-  proposals: 'The offers on the table between you are withdrawn.',
-  routes: 'Every caravan running between you comes home.',
-  borders: 'Your armies may enter their land and strike their people, and theirs may do the same.',
-  peace: 'Peace can only be made if they agree to it.',
+  body: 'Your deals end, and all caravans return to their sender.',
+  confirm: 'Declare war',
+  cancel: 'Keep the peace',
 } as const;
 
 /**
- * **The confirm card a declaration raises** (Declare war, version A; the user,
- * 2026-11-19: "great go with A"): the question, then what follows, one line
- * each, read off the sim (`warConsequences`, the same lists the act
- * empties). A line for deals, offers or caravans appears only when there are
- * some. The borders and the peace are always so. The card is grave: its
- * confirm is the war red with the blade, and Enter does not confirm.
+ * **The confirm card a declaration raises**: the question, one plain sentence
+ * of what the war ends, and the two answers. The card is grave: its confirm
+ * is the war red with the blade, and Enter does not confirm.
  */
-export function declareConfirm(name: string, war: WarConsequences): ConfirmRequest {
-  const points: string[] = [];
-  if (war.deals > 0) points.push(WAR_CONFIRM_WORDS.deals);
-  if (war.proposals > 0) points.push(WAR_CONFIRM_WORDS.proposals);
-  if (war.routes > 0) points.push(WAR_CONFIRM_WORDS.routes);
-  points.push(WAR_CONFIRM_WORDS.borders, WAR_CONFIRM_WORDS.peace);
+export function declareConfirm(name: string): ConfirmRequest {
   return {
     title: `Declare war on the ${name}?`,
     body: WAR_CONFIRM_WORDS.body,
-    points,
-    confirmLabel: 'Declare war',
-    cancelLabel: 'Keep the peace',
+    confirmLabel: WAR_CONFIRM_WORDS.confirm,
+    cancelLabel: WAR_CONFIRM_WORDS.cancel,
     tone: 'war',
   };
 }
 
-// --- the strip of courts (layout B) -----------------------------------------
+// --- the courts at the right edge -------------------------------------------
 
-/** The strip's words. */
+/** The list's words. */
 export const STRIP_WORDS = {
   label: 'Courts',
 } as const;
 
 /**
- * One court on the strip of courts (Quiet Table, fourth pass, frame 2: "love
- * this, great"). The strip shows the courts this seat has met and no others
- * (the user, 2026-11-19, on a blank mark for an unmet court: "just hide them
- * fully"). A court not yet met is not on the strip, is not counted in the
- * head, and the desk never draws it.
+ * One court on the list at the right edge. The list shows the courts this
+ * seat has met and no others (the user, 2026-11-19, on a blank mark for an
+ * unmet court: "just hide them fully").
  */
 export interface StripCourt {
   playerId: number;
   /** The court's row. */
   row: DiplomacyRow;
-  /** What the hover label and a screen reader say about the mark. */
+  /** What a screen reader says about the court: its name and where you stand. */
   label: string;
+  /** True when an offer of theirs waits for your answer. */
+  offer: boolean;
+  /** The short word under the face: "offer", "at war", "truce 6", "at peace". */
+  status: string;
+  /** The name as the narrow list prints it (`shortName`). */
+  short: string;
 }
 
 /** The first letter in lower case, for a status inside a label: "at war since turn 41". */
@@ -1306,35 +1248,61 @@ function lowerFirst(text: string): string {
 }
 
 /**
- * The strip, in seat order: `diplomacyRows`, which reads `diplomaticSeats`
- * (every real player but this seat and the fallen; never the barbarians).
- * A met court's label is its name, where you stand, and `rosterNote`'s one
- * sentence when there is one: "Akhenaten · at war since turn 41".
+ * A leader's name as the narrow list of courts prints it: the words before
+ * " the " or " of " ("Alexander the Great" is "Alexander"), and the first word
+ * of a name still longer than eleven letters ("Jayavarman VII" is
+ * "Jayavarman"). The list's label and the screen reader say the whole name.
  */
-export function courtStrip(state: GameState, seat: number): StripCourt[] {
-  return diplomacyRows(state, seat).filter((row) => row.met).map((row) => {
-    const note = rosterNote(row);
-    const parts = [row.name, lowerFirst(row.status)];
-    if (note !== null) parts.push(lowerFirst(note.replace(/\.$/, '')));
-    return { playerId: row.playerId, row, label: parts.join(' · ') };
-  });
+export function shortName(name: string): string {
+  const cut = name.split(/ (?:the|of) /)[0] ?? name;
+  return cut.length > 11 ? (cut.split(' ')[0] ?? cut) : cut;
+}
+
+/** The word under a court's face on the list. */
+function stripStatus(row: DiplomacyRow): string {
+  if (row.waiting > 0) return 'offer';
+  if (row.relation === 'war') return 'at war';
+  if (row.relation === 'truce') return `truce ${figure(row.truceLeft)}`;
+  return 'at peace';
 }
 
 /**
- * The court the desk draws: the chosen one if this seat has met it, and the
- * first met court on the strip otherwise. `null` when the seat has met nobody.
- * The strip and the desk read the same list, so the desk can never draw a
- * court the strip hides.
+ * The list of courts: every court this seat has met (`diplomacyRows`, which
+ * reads `diplomaticSeats`: never the barbarians, never the fallen). A court
+ * with an offer waiting for your answer comes first (the approved mock-up,
+ * second pass); the rest keep seat order.
+ */
+export function courtStrip(state: GameState, seat: number): StripCourt[] {
+  const courts = diplomacyRows(state, seat).filter((row) => row.met).map((row): StripCourt => {
+    const offer = row.waiting > 0;
+    return {
+      playerId: row.playerId,
+      row,
+      label: `${row.name}, ${offer ? 'an offer waits' : lowerFirst(row.status)}`,
+      offer,
+      status: stripStatus(row),
+      short: shortName(row.name),
+    };
+  });
+  return [...courts.filter((court) => court.offer), ...courts.filter((court) => !court.offer)];
+}
+
+/**
+ * The court the screen draws: the chosen one if this seat has met it, and
+ * otherwise the first on the list, which is the first court with an offer
+ * waiting (the ruling of 2026-11-25: the screen opens on an offer). `null`
+ * when the seat has met nobody. The list and the table read the same courts,
+ * so the table can never draw a court the list hides.
  */
 export function chosenCourt(strip: readonly StripCourt[], selectedId: number | null): DiplomacyRow | null {
   return (strip.find((court) => court.playerId === selectedId) ?? strip[0])?.row ?? null;
 }
 
 /**
- * Where an arrow key moves the keyboard on the strip, or `null` for a key the
- * strip does not take. Only met courts take the keyboard. Up and Left go to
- * the court before, Down and Right to the court after, and Home and End to the
- * ends. The strip does not wrap round. Moving does not choose: Enter does.
+ * Where an arrow key moves the keyboard on the list, or `null` for a key the
+ * list does not take. Up and Left go to the court before, Down and Right to
+ * the court after, and Home and End to the ends. The list does not wrap
+ * round. Moving does not choose: Enter does.
  */
 export function stripStep(strip: readonly StripCourt[], fromId: number | null, key: string): number | null {
   const met = strip.map((court) => court.playerId);
@@ -1356,119 +1324,359 @@ export function stripStep(strip: readonly StripCourt[], fromId: number | null, k
   }
 }
 
+// --- the table: what state it is in -----------------------------------------
 
-// --- the drawer: standing and deals -----------------------------------------
+/** An offer of theirs on the paper: a bargain by its id, or their peace. */
+export type OfferPaper = number | 'peace';
 
-/** The words of the "Standing and deals" drawer. Plain, and no figures. */
-export const DRAWER_WORDS = {
-  title: 'Standing and deals',
-  back: 'back to the table',
-  close: 'Close standing and deals',
-  standing: 'Standing',
-  inForce: 'In force',
+/**
+ * The offer from this court that waits for your answer, or `null`. A bargain
+ * of theirs comes first; at war, their standing peace offer. While one waits,
+ * it is on the paper and you cannot propose (the rulings of 2026-11-25).
+ */
+export function offerWaiting(row: DiplomacyRow, model: DealPanelModel): OfferPaper | null {
+  const deal = model.proposals.find((paper) => !paper.mine);
+  if (deal !== undefined) return deal.id;
+  if (row.relation === 'war' && row.theyOffered && !row.weOffered) return 'peace';
+  return null;
+}
+
+/** The three grounds of the table. Each state has its own, so they are never confused. */
+export type TableGround = 'offer' | 'proposal' | 'war';
+
+/** What became of a paper. One stamped word on the paper says it. */
+export type ResultKind = 'agreed' | 'denied' | 'refused';
+
+/**
+ * What the table looks like, in one answer: the layout of the two side
+ * columns, the ground, the ribbon's words and mark, and whether the shelves
+ * are drawn and can be used.
+ *
+ * - **Their offer** (and its answer): the purple ribbon on its own ground, the
+ *   two portraits large, no shelves. You answer before you can propose.
+ * - **Your proposal**: blue, with both shelves.
+ * - **At war**: red, with both shelves and the peace terms.
+ */
+export interface TableView {
+  /** `letter`: two large portraits and no shelves. `bench`: both shelves. */
+  mode: 'letter' | 'bench';
+  ground: TableGround;
+  ribbon: string;
+  ribbonMark: CourtMarkId | null;
+  /** The shelves and the paper take presses. */
+  edit: boolean;
+}
+
+/** The words of the ribbon and the paper's controls. Plain, and no figures. */
+export const COURT_WORDS = {
+  theirOffer: 'Their offer',
+  accepted: 'accepted',
+  denied: 'denied',
+  yourProposal: 'Your proposal',
+  waitingAnswer: 'waiting for their answer',
+  theirAnswer: 'Their answer',
+  warTerms: 'At war · your peace terms',
+  youGive: 'You give',
+  you: 'You',
+  accept: 'Accept',
+  deny: 'Deny',
+  change: 'Change the terms',
+  ask: 'What would make this work?',
+  clear: 'Clear',
+  makeProposal: 'Make a proposal',
+  newProposal: 'New proposal',
+  seeDeals: 'See deals in force',
+  withdraw: 'Withdraw your offer',
+  declare: 'Declare war',
+  dealsInForce: 'Deals in force',
+  returnToOffers: 'Return to offers',
+  noDeals: 'No deal is in force.',
   turnsLeft: 'turns left',
-  waiting: 'Waiting for your answer',
-  mine: 'Your offers',
-  none: 'None',
-  read: 'Read',
-  withdraw: 'Withdraw',
+  youGet: 'You get',
+  received: 'Received',
+  findTown: 'Find a town',
+  takenInWar: 'Taken in this war',
+  heldBefore: 'Held before the war',
+  emptyExchange: 'Press goods on either side, or drag them here.',
+  emptyPeace: 'A peace with no terms. Add towns or gold from either side, or propose it as it is.',
+  nothing: 'nothing',
+  once: 'once',
+  aTurn: 'a turn',
+  agreed: 'Agreed',
+  deniedStamp: 'Denied',
+  refused: 'Refused',
+  thinking: 'One moment. Let me consider it.',
+  offerQuote: 'Here is what I propose.',
+  peaceOfferQuote: 'Here are my terms for peace.',
+  counterYes: 'These are terms I could agree to.',
+  counterNo: 'There is no exchange I can offer you today.',
+  counterNoPeace: 'I am not ready to offer terms.',
+  deniedLine: 'You denied this offer. Nothing changes hands.',
+  yourOfferStands: 'Your offer stands until they answer it.',
+  nobody: 'There is nobody to bargain with yet.',
+  unmet: 'You have met nobody yet. An empire appears here once you find its land, a town or its people.',
 } as const;
 
-/** One line of where you stand: "Their borders" · "Open to you". */
-export interface StandingLine {
+/** What `tableView` needs to know about the table. */
+export interface TableFacts {
+  /** An offer of theirs waits (`offerWaiting`). */
+  offerOpen: boolean;
+  /** The result on the paper, if any. */
+  result: { kind: ResultKind; theirs: boolean; peace: boolean } | null;
+  /** The two empires are at war. */
+  war: boolean;
+  /** Your own offer to them stands and they have not answered it. */
+  waiting: boolean;
+  /** Their answer to your paper is on its way. */
+  thinking: boolean;
+}
+
+export function tableView(facts: TableFacts): TableView {
+  const { result } = facts;
+  if (result !== null && result.theirs) {
+    return {
+      mode: 'letter',
+      ground: 'offer',
+      ribbon: `${COURT_WORDS.theirOffer} · ${result.kind === 'agreed' ? COURT_WORDS.accepted : COURT_WORDS.denied}`,
+      ribbonMark: 'envelope',
+      edit: false,
+    };
+  }
+  if (facts.offerOpen) {
+    return { mode: 'letter', ground: 'offer', ribbon: COURT_WORDS.theirOffer, ribbonMark: 'envelope', edit: false };
+  }
+  if (result !== null) {
+    return {
+      mode: 'bench',
+      ground: result.peace || facts.war ? 'war' : 'proposal',
+      ribbon: COURT_WORDS.theirAnswer,
+      ribbonMark: null,
+      edit: result.kind === 'refused' && !facts.thinking,
+    };
+  }
+  if (facts.waiting) {
+    return {
+      mode: 'bench',
+      ground: facts.war ? 'war' : 'proposal',
+      ribbon: `${COURT_WORDS.yourProposal} · ${COURT_WORDS.waitingAnswer}`,
+      ribbonMark: null,
+      edit: false,
+    };
+  }
+  return {
+    mode: 'bench',
+    ground: facts.war ? 'war' : 'proposal',
+    ribbon: facts.war ? COURT_WORDS.warTerms : COURT_WORDS.yourProposal,
+    ribbonMark: facts.war ? 'war' : null,
+    edit: !facts.thinking,
+  };
+}
+
+// --- the paper: goods grouped by kind -----------------------------------------
+
+/** The kinds of goods. Each has its own heading on the shelves and on the paper. */
+export type GoodsKind = 'luxury' | 'strategic' | 'gold' | 'other' | 'town';
+
+/** Each kind's heading. */
+export const GOODS_HEADINGS: Readonly<Record<GoodsKind, string>> = {
+  luxury: 'Luxuries',
+  strategic: 'Strategic resources',
+  gold: 'Gold',
+  other: 'Other terms',
+  town: 'Towns',
+};
+
+/** The paper's order of kinds. */
+export const PAPER_KINDS: readonly GoodsKind[] = ['luxury', 'strategic', 'gold', 'other', 'town'];
+
+/**
+ * The shelves' order of kinds: gold and the other terms first, side by side,
+ * then the luxuries and the strategic resources, and the towns last (the
+ * user, 2026-11-26: "move towns to bottom"). Towns are on a shelf only in a
+ * peace.
+ */
+export const SHELF_KINDS: readonly GoodsKind[] = ['gold', 'other', 'luxury', 'strategic', 'town'];
+
+/** Which kind a clause of `termItems` is, by its key. */
+export function termKind(key: string): GoodsKind {
+  if (key === 'gold' || key === 'goldPerTurn') return 'gold';
+  if (key === 'openBorders') return 'other';
+  if (key.startsWith('luxury:')) return 'luxury';
+  if (key.startsWith('strategic:')) return 'strategic';
+  return 'town';
+}
+
+/** One row of the paper: a kind's heading and what each side gives of it. */
+export interface PaperGroup {
+  kind: GoodsKind;
   label: string;
-  value: string;
-  /** Set on the relation line only, for its colour. */
-  relation?: RelationKind;
+  give: TermItem[];
+  take: TermItem[];
 }
 
-/** One offer in the drawer, as one line: the heading apart, so it can be set bold. */
-export interface OfferLine {
-  /** The bargain's id, or `'peace'` for a peace offer, which rides on the war row and has no id. */
-  paper: number | 'peace';
-  head: string;
+/**
+ * The paper's rows: one for each kind either side gives, in `PAPER_KINDS`'
+ * order, each with your clauses and theirs (`termItems`). A kind neither side
+ * gives has no row.
+ */
+export function paperGroups(state: GameState, give: DealTerms, take: DealTerms): PaperGroup[] {
+  const mine = termItems(state, give);
+  const theirs = termItems(state, take);
+  const groups: PaperGroup[] = [];
+  for (const kind of PAPER_KINDS) {
+    const group: PaperGroup = {
+      kind,
+      label: GOODS_HEADINGS[kind],
+      give: mine.filter((item) => termKind(item.key) === kind),
+      take: theirs.filter((item) => termKind(item.key) === kind),
+    };
+    if (group.give.length > 0 || group.take.length > 0) groups.push(group);
+  }
+  return groups;
+}
+
+/** One part of a sentence on the paper. `strong` parts name the goods. */
+export interface WordPart {
   text: string;
+  strong?: true;
 }
 
-/** One of your own offers, with the button that takes it back. */
-export interface OwnOfferLine extends OfferLine {
-  /** The button's words: "Withdraw", or the peace button's own face. */
-  action: string;
-  /** Why the button is refused, or `null`. */
-  error: string | null;
+/** A whole number as the paper prints it: "4820", never "4.8k". */
+export function whole(value: number): string {
+  return String(Math.round(value));
 }
 
-/**
- * Everything the "Standing and deals" drawer lists for one court. Every part
- * is a reading the sheet already had: the relation sentence, `bordersOpenTo`
- * both ways, and the deal panel's own deals in force, offers and peace paper
- * (`dealPanel`). Nothing here is a new figure.
- */
-export interface StandingAndDeals {
-  standing: StandingLine[];
-  inForce: ActiveDealRow[];
-  waiting: OfferLine[];
-  mine: OwnOfferLine[];
+/** "a", "a and b", "a, b and c". */
+function listWords(items: readonly string[]): string {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]!}`;
 }
 
 /**
- * "The Tang offer you" and "Lapis Lazuli for 6 gold a turn": one offer as one
- * line, the heading apart so it can be set bold.
+ * What one side gives, as the paper's sentence names it: the lasting goods
+ * "for 20 turns", gold paid "at once" and towns "for good", with the goods in
+ * bold. More than four lasting goods are "the 9 goods listed", and more than
+ * three towns are "5 towns", so a long deal stays one line or two.
  */
-export function offerLine(head: string, give: string[], take: string[], tail = ''): [string, string] {
-  const gives = give.filter((line) => line !== 'Nothing');
-  const asks = take.filter((line) => line !== 'Nothing');
-  const what = gives.length > 0 ? ` ${gives.join(', ')}` : '';
-  return [head, `${what}${asks.length > 0 ? ` for ${asks.join(', ')}` : ''}${tail}`];
+export function termsWords(state: GameState, terms: DealTerms): WordPart[] {
+  const lasting: string[] = [];
+  for (const id of terms.luxuries ?? []) lasting.push(resourceDef(id).name);
+  for (const row of terms.strategics ?? []) lasting.push(`${whole(row.copies)} ${resourceDef(row.id).name}`);
+  if ((terms.goldPerTurn ?? 0) > 0) lasting.push(`${whole(terms.goldPerTurn!)} gold a turn`);
+  if (terms.openBorders === true) lasting.push('open borders');
+  const parts: WordPart[][] = [];
+  if (lasting.length > 0) {
+    parts.push([
+      { text: lasting.length > 4 ? `the ${whole(lasting.length)} goods listed` : listWords(lasting), strong: true },
+      { text: ` for ${whole(RULES.war.dealTurns)} turns` },
+    ]);
+  }
+  if ((terms.gold ?? 0) > 0) parts.push([{ text: `${whole(terms.gold!)} gold`, strong: true }, { text: ' at once' }]);
+  const towns = (terms.cities ?? []).map((id) => state.cities.find((city) => city.id === id)?.name ?? 'a town');
+  if (towns.length > 0) {
+    parts.push([
+      { text: towns.length > 3 ? `${whole(towns.length)} towns` : listWords(towns), strong: true },
+      { text: ' for good' },
+    ]);
+  }
+  if (parts.length === 0) return [{ text: COURT_WORDS.nothing }];
+  const out: WordPart[] = [];
+  parts.forEach((part, index) => {
+    if (index > 0) out.push({ text: index === parts.length - 1 ? ' and ' : ', ' });
+    out.push(...part);
+  });
+  return out;
 }
 
-export function standingAndDeals(
+/** The line under an agreed paper: what each side now gets. */
+export function agreedSentence(
   state: GameState,
-  seat: number,
-  row: DiplomacyRow,
-  model: DealPanelModel,
-): StandingAndDeals {
-  const standing: StandingLine[] = [
-    { label: 'Relation', value: row.status, relation: row.relation },
-    { label: 'Their borders', value: bordersOpenTo(state, row.playerId, seat) ? 'Open to you' : 'Closed to you' },
-    { label: 'Your borders', value: bordersOpenTo(state, seat, row.playerId) ? 'Open to them' : 'Closed to them' },
+  name: string,
+  terms: { give: DealTerms; take: DealTerms },
+  peace: boolean,
+): WordPart[] {
+  const lead: WordPart[] = peace ? [{ text: 'The war is over. ' }] : [];
+  if (termsAreEmpty(terms.give) && termsAreEmpty(terms.take)) {
+    return [...lead, { text: 'Neither side gives anything.' }];
+  }
+  return [
+    ...lead,
+    { text: 'You now get ' },
+    ...termsWords(state, terms.take),
+    { text: `. ${name} gets ` },
+    ...termsWords(state, terms.give),
+    { text: '.' },
   ];
-  const waiting: OfferLine[] = [];
-  if (row.theyOffered && !row.weOffered) {
-    const [head, text] =
-      model.peacePaper && !model.peacePaper.mine
-        ? offerLine(model.peacePaper.heading, model.peacePaper.take, model.peacePaper.give, ', for peace')
-        : [rosterNote(row) ?? 'They have offered peace.', ''];
-    waiting.push({ paper: 'peace', head, text });
-  }
-  const mine: OwnOfferLine[] = [];
-  for (const proposal of model.proposals) {
-    const [head, text] = offerLine(proposal.heading, proposal.give, proposal.take);
-    if (proposal.mine) {
-      mine.push({ paper: proposal.id, head, text, action: DRAWER_WORDS.withdraw, error: proposal.withdrawError });
-    } else {
-      waiting.push({ paper: proposal.id, head, text });
-    }
-  }
-  if (row.relation === 'war' && row.weOffered) {
-    const [head, text] = model.peacePaper?.mine
-      ? offerLine(model.peacePaper.heading, model.peacePaper.give, model.peacePaper.take, ', for peace')
-      : ['Your offer of peace stands.', ''];
-    mine.push({ paper: 'peace', head, text, action: peaceButtonLabel(row), error: row.peaceError });
-  }
-  return { standing, inForce: model.active, waiting, mine };
 }
 
 /**
- * What the court says on the slip under its portrait while one of their
- * offers is open on the table. The other lines are the envoy's
- * (`audienceCopy`) and the sheet's own opening words.
+ * The towns of one side for the towns list: those taken in this war first
+ * (`DealChoice.taken`), then the rest, each largest first. Ties keep the
+ * board's own order.
  */
-export const SLIP_WORDS = {
-  offer: 'Here is what I propose.',
-  peaceOffer: 'Here are my terms for peace.',
-  offerDetail: 'Accept or decline, or change the terms and send them as your own offer.',
-} as const;
+export function townGroups(choices: readonly DealChoice[]): { taken: DealChoice[]; held: DealChoice[] } {
+  const bySize = (a: DealChoice, b: DealChoice): number => (b.population ?? 0) - (a.population ?? 0);
+  return {
+    taken: choices.filter((choice) => choice.taken === true).sort(bySize),
+    held: choices.filter((choice) => choice.taken !== true).sort(bySize),
+  };
+}
+
+/** The towns list has a field to find a town by name when a side holds more than this many. */
+export const TOWN_FIND_FROM = 8;
+
+/** Does a town's name hold what was typed in the find field? Case does not matter. */
+export function townMatches(name: string, typed: string): boolean {
+  const text = typed.trim().toLowerCase();
+  return text === '' || name.toLowerCase().includes(text);
+}
+
+// --- deals in force -----------------------------------------------------------
+
+/** One accepted deal still in force, as the Deals in force panel lists it. */
+export interface InForceDeal {
+  id: number;
+  /** The other empire. */
+  playerId: number;
+  name: string;
+  people: string;
+  /** What this seat gives under it, and what it gets: the terms that still stand. */
+  give: DealTerms;
+  take: DealTerms;
+  turnsLeft: number;
+  /** Signed this turn: the panel marks it. */
+  fresh: boolean;
+}
+
+/**
+ * **Deals in force**: every accepted deal of this seat that still stands, with
+ * every court, the newest first (the ruling of 2026-11-25: the deals button
+ * lists accepted deals only). Offers are never here: an offer of theirs is on
+ * the paper, and yours waits on theirs. A deal's row keeps only what still
+ * stands (`ongoingPart` in `deals.ts`), so a lump of gold paid at signing is
+ * not listed.
+ */
+export function dealsInForce(state: GameState, seat: number): InForceDeal[] {
+  const list: InForceDeal[] = [];
+  for (const deal of state.deals) {
+    const turnsLeft = dealTurnsLeft(state, deal);
+    if (turnsLeft <= 0) continue;
+    const other = otherSeatOf(deal, seat);
+    if (other === null) continue;
+    list.push({
+      id: deal.id,
+      playerId: other,
+      name: seatName(state, other),
+      people: seatPeople(state, other),
+      give: sideGivenBy(deal, seat),
+      take: sideTakenBy(deal, seat),
+      turnsLeft,
+      fresh: turnsLeft >= RULES.war.dealTurns,
+    });
+  }
+  // The newest first: the latest end, then the latest signing.
+  return list.sort((x, y) => y.turnsLeft - x.turnsLeft || y.id - x.id);
+}
 
 // --- the sheet --------------------------------------------------------------
 
@@ -1489,9 +1697,9 @@ interface DiplomacyScreenOptions {
   /** Sends `declareWar`. The screen never mutates state itself. */
   declareWar: (targetId: number) => void;
   /**
-   * Sends `proposePeace` or `withdrawPeace` — `standing` says which.
+   * Sends `proposePeace` or `withdrawPeace`: `standing` says which.
    *
-   * `offered` is the paper, when the player wrote one: absent means the P1
+   * `offered` is the paper, when the player wrote one: absent means the bare
    * offer, which signs whatever is already on the table (`setPeaceOffer`).
    */
   offerPeace: (
@@ -1501,41 +1709,29 @@ interface DiplomacyScreenOptions {
   ) => void;
   /** Sends `proposeDeal`. The screen never mutates state itself. */
   proposeDeal: (targetId: number, give: DealTerms, take: DealTerms) => void;
-  /** Sends `acceptDeal` or `declineDeal` — `accept` says which. */
+  /** Sends `acceptDeal` or `declineDeal`: `accept` says which. */
   answerDeal: (dealId: number, accept: boolean) => void;
-  /**
-   * Sends `declinePeace`: their envoy goes home, and the paper with him.
-   *
-   * `offerPeace`'s third face rather than a fourth argument to it, because it
-   * is a different sentence about a different flag — that one writes and takes
-   * back *your* offer, this one refuses *theirs*.
-   */
+  /** Sends `declinePeace`: their peace offer, and its paper, come off the table. */
   declinePeace: (targetId: number) => void;
   /**
    * **The audience** (`docs/war-diplomacy.md` §12): the paper just sent is put
    * to the empire it was sent to, and their answer comes back at once.
    *
-   * `null` when nobody answered — a human seat across the table, a paper that
-   * is no longer there — and then the paper simply stands, which is what it has
-   * always done. Handed in rather than reached for, exactly as `askConfirm` is:
-   * the answer is the bot's and this file has never heard of the bot.
-   *
-   * `dealId` names a standing bargain; absent means the peace paper, which has
-   * no id of its own (it rides on the war row).
+   * `null` when nobody answered (a human seat, or a paper that is no longer
+   * there), and then the paper stands. Handed in rather than reached for, as
+   * `askConfirm` is: the answer is the bot's, and this file never imports the
+   * bot. `dealId` names a standing bargain; absent means the peace paper.
    *
    * May answer later, as a promise: the game page asks the bot in a worker so
-   * the click does not freeze the page while the bot thinks. The sheet then
-   * shows the envoy considering until the answer arrives.
+   * the press does not freeze the page. The paper shows the leader thinking
+   * until the answer arrives.
    */
   askAudience?: (targetId: number, dealId?: number) => EnvoyAnswer | null | Promise<EnvoyAnswer | null>;
   /**
-   * *"What would make this work?"* and its mirror — a **pure read**, and
-   * nothing is sent: the terms come back and are written into the draft, where
-   * the player may edit them before proposing.
-   *
-   * The question is the paper (see `counterTerms`): terms that ask for
-   * something are "what would make this work", and terms that ask for nothing
-   * are "what would you give for this".
+   * *"What would make this work?"*: a **pure read** of the bot's own
+   * valuation (`counterTerms`), and nothing is sent. The terms come back and
+   * are written onto the paper, where the player may edit them before
+   * proposing. A paper that asks for nothing asks what they would give for it.
    */
   askCounter?: (targetId: number, give: DealTerms, take: DealTerms) => CounterAnswer | null;
   /** Sends `withdrawDeal`. */
@@ -1548,10 +1744,11 @@ interface DiplomacyScreenOptions {
 export interface DiplomacyScreen {
   readonly isOpen: boolean;
   /**
-   * Opens the sheet on a court. `offer` opens one of their offers on the
-   * paper (a bargain's id, or `'peace'`), as the deal notice does (batch SS6).
+   * Opens the sheet on a court, or, with no court named, on the first court
+   * with an offer waiting. A court's waiting offer is always on its paper
+   * first; `offer` names it, as the notice by the turn button does.
    */
-  open(targetId?: number, offer?: number | 'peace'): void;
+  open(targetId?: number, offer?: OfferPaper): void;
   close(): void;
   toggle(): void;
   refresh(): void;
@@ -1560,9 +1757,8 @@ export interface DiplomacyScreen {
 
 /**
  * A court's shield: cut from the seat's colour, with its charge in the metal
- * (`heraldryFor`). Two sizes, the rail's and the column's. Exported for the
- * deal notice by the turn button, so the two places that name a court draw it
- * the same way (batch SS6).
+ * (`heraldryFor`). Two sizes. Exported for the deal notice by the turn
+ * button, so the two places that name a court draw it the same way.
  */
 export function courtSeal(state: GameState, playerId: number, size: 'small' | 'large'): HTMLElement {
   const player = playerById(state, playerId);
@@ -1604,13 +1800,10 @@ function button(className: string, label: string): HTMLButtonElement {
 /**
  * One empire's half of a paper being written, kept between redraws.
  *
- * The panel's only state, and it is deliberately **the interface's own**: a
- * draft is not a command, nothing in the simulation has heard of it, and it
- * lives exactly as long as the sheet does. It is held per empire, so a player
- * who writes half a bargain, looks at another seat's row and comes back finds
- * their paper where they left it — `draw()` replaces every child on every
- * refresh, and a draft that lived in the DOM would be swept away by the
- * acceptance of an unrelated bargain.
+ * The interface's own state: a draft is not a command, and nothing in the
+ * simulation has heard of it. It is held per empire, so a player who writes
+ * half a bargain, looks at another court and comes back finds their paper
+ * where they left it.
  */
 interface DealDraft {
   give: DealTerms;
@@ -1624,13 +1817,17 @@ function readAmount(value: string): number {
 }
 
 /**
- * What the stepper beside a gold field adds or takes away. An interface
+ * What the stepper beside a gold figure adds or takes away. An interface
  * convenience, not a rule: any whole figure can be typed.
  */
 const AMOUNT_STEP = { gold: 10, goldPerTurn: 1 } as const;
 
-/** An offer from the other empire, opened on the paper (batch SS6). */
-type OfferOnPaper = { seatId: number; paper: number | 'peace' };
+/**
+ * The figure a gold token puts on the paper when it is pressed: fifty gold
+ * once (or all the treasury holds, when it holds less), or three gold a turn.
+ * An interface default, not a rule: the stepper and the field move it.
+ */
+export const AMOUNT_START = { gold: 50, goldPerTurn: 3 } as const;
 
 /** Terms copied, so a draft written from an offer never shares arrays with the register. */
 function copyTerms(terms: DealTerms): DealTerms {
@@ -1653,9 +1850,7 @@ function leaderFaceOf(leader: string | undefined): ReturnType<typeof leaderFaces
 /**
  * A court's picture: the setup step's 3:4 portrait window
  * (`leaderPortraitNode`), with the leader's portrait when one exists and the
- * seat's charge on its ink until then. The charge is resolved here, by seat,
- * because the window's own fallback reads seat order from the first seat. The
- * strip draws the same window, small and square.
+ * seat's charge on its ink until then.
  */
 function courtPicture(state: GameState, playerId: number): HTMLElement {
   const player = playerById(state, playerId);
@@ -1666,6 +1861,90 @@ function courtPicture(state: GameState, playerId: number): HTMLElement {
   });
 }
 
+/**
+ * A court's face in a small circle, for the list of courts and the Deals in
+ * force panel: the portrait zoomed and moved so the face point
+ * (`leaderPortraitFace`) is in the middle, or the charge on its ink.
+ */
+function courtFace(state: GameState, playerId: number): HTMLElement {
+  const holder = element('span', 'dp-face');
+  holder.setAttribute('aria-hidden', 'true');
+  const player = playerById(state, playerId);
+  // The ring is the seat's own ink.
+  holder.style.setProperty('--dp-ring', seatInks(player).primary);
+  const url = player?.leader === undefined ? null : leaderPortraitUrl(player.leader);
+  if (url === null || player?.leader === undefined) {
+    holder.append(courtPicture(state, playerId));
+    return holder;
+  }
+  // The picture at 240% of the circle's width (and 4:3 of that high), moved
+  // so the face point sits in the middle; a percentage position keeps it so
+  // at any size.
+  const zoom = 2.4;
+  const face = leaderPortraitFace(player.leader);
+  const along = (point: number, size: number): number => Math.min(1, Math.max(0, (0.5 - point * size) / (1 - size)));
+  holder.style.backgroundImage = `url("${url}")`;
+  holder.style.backgroundSize = `${zoom * 100}% auto`;
+  holder.style.backgroundPosition = `${(along(face.x, zoom) * 100).toFixed(1)}% ${(along(face.y, (zoom * 4) / 3) * 100).toFixed(1)}%`;
+  holder.dataset.picture = 'painted';
+  return holder;
+}
+
+/** The gold coin, as a span masked by the gold yield mark. */
+function coinNode(className: string): HTMLElement {
+  const node = element('span', `dp-coin ${className}`);
+  node.setAttribute('aria-hidden', 'true');
+  node.style.setProperty('--dp-coin-mark', `url("${yieldMarkDataUri('gold')}")`);
+  return node;
+}
+
+/** Puts a sentence of `WordPart`s into an element, the goods in bold. */
+function writeWords(node: HTMLElement, parts: readonly WordPart[]): HTMLElement {
+  for (const part of parts) node.append(part.strong === true ? element('b', '', part.text) : part.text);
+  return node;
+}
+
+/** A sentence from the simulation or the bot, printed plainly: no raw keyword ref ever reaches the screen. */
+function plain(text: string): string {
+  return stripRefs(text);
+}
+
+/**
+ * The result on the paper (the rulings of 2026-11-25 and 2026-11-26): one
+ * stamped word, the paper's ground, the goods each side received and one
+ * plain line. It lives on the paper, where the player is looking, and
+ * nowhere else.
+ */
+interface PaperResult {
+  seatId: number;
+  kind: ResultKind;
+  /** Their offer (answered by you), or your proposal (answered by them). */
+  theirs: boolean;
+  /** The paper's terms from your side: `give` is what you give. */
+  terms: DealDraft;
+  peace: boolean;
+  /** The leader's words on the paper, or `null`. */
+  quote: string | null;
+  /** The one plain line under the paper. */
+  line: WordPart[];
+}
+
+/** A drag in progress: the token or chip, where it started, and its ghost once it moves. */
+interface DragState {
+  el: HTMLElement;
+  x: number;
+  y: number;
+  touch: boolean;
+  /** A towns list row: a mostly upright touch move scrolls the list instead. */
+  slow: boolean;
+  ghost: HTMLElement | null;
+  dx: number;
+  dy: number;
+}
+
+/** How far a press must move, in px across and down together, before it is a drag. */
+const DRAG_START_PX = 7;
+
 export function createDiplomacyScreen(options: DiplomacyScreenOptions): DiplomacyScreen {
   const { overlay, body, closeButton, trigger } = options;
 
@@ -1673,74 +1952,37 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
   const drafts = new Map<number, DealDraft>();
 
   /**
-   * Which court the desk is showing.
-   *
-   * A fact about *this* opening, exactly as the Trade sheet's chooser and sort
-   * are: a sheet opened tomorrow starts on the first court on the strip rather
-   * than on whoever the player last argued with.
+   * Which court the table is showing. A fact about *this* opening: a sheet
+   * opened tomorrow starts on the first court with an offer waiting.
    */
   let selectedId: number | null = null;
   let draftSeat = options.getPlayerId();
   let draftGame = options.getState();
 
-  /**
-   * **The last thing the empire across the table said**, and which empire said
-   * it: the audience's whole state.
-   *
-   * Per opening, and one at a time: an envoy's answer is about the paper that
-   * was just sent, so a second paper replaces it and a different empire's table
-   * does not show it at all. It is not a draft. Nothing here outlives the
-   * sheet, because a sentence about a board that has since moved can quietly
-   * become false.
-   */
-  let envoy: { seatId: number; answer: EnvoyAnswer } | null = null;
+  /** The result on the paper, for one court. See `PaperResult`. */
+  let result: PaperResult | null = null;
+  /** The leader's words after "What would make this work?", for one court. */
+  let said: { seatId: number; quote: string } | null = null;
   /** The seat whose answer is on its way from the bot worker, or `null`. */
   let considering: number | null = null;
   /** Counts audiences asked, so an answer that arrives after a newer question is dropped. */
   let audiencesAsked = 0;
-  /** The counter last brought back, and which question brought it. */
-  let counter: { seatId: number; question: CounterQuestion; answer: CounterAnswer } | null = null;
-  /**
-   * The offer open on the table in place of the draft, or `null` (batch SS6).
-   * "Read" in the drawer opens one; answering it, changing its terms or going
-   * back to your own paper puts it away.
-   */
-  let reading: OfferOnPaper | null = null;
-  /**
-   * The gold chips whose amount field is open, by `seat:half:key` (batch SS6).
-   * A field opens empty when the chip is picked, and the term is written only
-   * once a figure above nothing is typed, so "open" cannot be read off the
-   * draft alone.
-   */
-  const openAmounts = new Set<string>();
-  /**
-   * The last refused chip pressed, and the reducer's sentence for it, shown in
-   * its tray under the group that holds the chip.
-   */
-  let refusal: { seatId: number; half: 'give' | 'take'; group: string; text: string } | null = null;
+  /** The last refused token pressed, and the reducer's sentence for it. */
+  let refusal: { seatId: number; half: 'give' | 'take'; kind: GoodsKind; text: string } | null = null;
   /** A control to focus after the next draw, by its `data-focus` key. */
   let focusAfter: string | null = null;
-  /**
-   * The "Standing and deals" drawer, open or shut. Open, it covers the trays
-   * and the table; the strip, the portrait and the court's words stay in view
-   * (fourth pass, `frame-2-drawer`). Choosing another court keeps it open, so
-   * a player can read where they stand with each court in turn.
-   */
-  let drawerOpen = false;
-  /** The hover label of the strip, one per draw. See `showTip`. */
-  let tip: HTMLElement | null = null;
-  /**
-   * While an offer of theirs is open on the table, its terms are shown in the
-   * trays and on the table as if they were your draft. The first edit (a chip,
-   * a figure, a ×) makes them your draft: this is that step, set on every
-   * draw, and `null` when no offer is open.
-   */
-  let adoptOffer: (() => void) | null = null;
-
-  /** Turns the open offer into your draft before an edit. See `adoptOffer`. */
-  function takeOffer(): void {
-    adoptOffer?.();
-  }
+  /** The Deals in force panel, open or shut. */
+  let dealsOpen = false;
+  /** What was typed in each towns list's find field. */
+  const find: Record<'give' | 'take', string> = { give: '', take: '' };
+  /** Set by an agreement: the next draw sends the goods to each side. */
+  let fly = false;
+  /** The drag in progress, if any. */
+  let drag: DragState | null = null;
+  /** The click that ends a drag is not a press. */
+  let eatClick = false;
+  /** The court's model of this draw, for the steppers on the paper. */
+  let liveModel: DealPanelModel | null = null;
 
   function draftFor(playerId: number): DealDraft {
     let draft = drafts.get(playerId);
@@ -1751,851 +1993,893 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     return draft;
   }
 
-  /** Forgets the per-table talk when the player turns to another empire. */
+  /** Forgets the talk at one table when the player turns to another court. */
   function forgetTalk(): void {
-    envoy = null;
-    counter = null;
-    reading = null;
+    result = null;
+    said = null;
     refusal = null;
+    find.give = '';
+    find.take = '';
   }
 
-  /** A section heading in the sheet's voice, with an optional note at its right. */
-  function heading(text: string, note?: string): HTMLElement {
-    const head = element('h3', 'dp-hd', text);
-    if (note !== undefined) head.append(element('span', 'dp-hd-note', note));
-    return head;
+  /** The motion rule: with reduced motion nothing flies. */
+  function still(): boolean {
+    return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
+
+  // --- the head ---------------------------------------------------------------
 
   /**
-   * The fact line in the sheet's head: the turn, and how many of the courts
-   * this seat has met ("turn 101 · 9 courts met"). It does not say how many
-   * courts there are in all. Figures
-   * in mono, words in small capitals, as the board draws it.
+   * The head's one door: "Deals in force" with the count of accepted deals in
+   * force. It opens the panel over the right of the table.
    */
-  function paintFacts(state: GameState, strip: readonly StripCourt[]): void {
-    const line = overlay.querySelector<HTMLElement>('.dp-facts');
-    if (!line) return;
-    const met = strip.length;
-    const parts: (string | HTMLElement)[] = ['turn ', element('b', '', figure(state.turn))];
-    if (met > 0) parts.push(' · ', element('b', '', figure(met)), met === 1 ? ' court met' : ' courts met');
-    line.replaceChildren(...parts);
+  function paintHead(state: GameState, seat: number): void {
+    const slot = overlay.querySelector<HTMLElement>('.dp-head-acts');
+    if (!slot) return;
+    const count = dealsInForce(state, seat).length;
+    const door = button(`dp-door${dealsOpen ? ' is-on' : ''}`, '');
+    door.dataset.focus = 'deals-door';
+    door.setAttribute('aria-expanded', String(dealsOpen));
+    door.setAttribute('aria-controls', 'diplomacy-deals');
+    const mark = element('span', 'dp-door-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.style.setProperty('--dp-door-mark', `url("${diplomacyMarkDataUri()}")`);
+    door.append(mark, COURT_WORDS.dealsInForce, element('b', 'dp-fig', whole(count)));
+    door.title = dealFootSentence();
+    door.addEventListener('click', () => {
+      dealsOpen = !dealsOpen;
+      focusAfter = dealsOpen ? 'deals-return' : 'deals-door';
+      draw();
+    });
+    slot.replaceChildren(door);
   }
 
-  /** Puts another court on the desk and keeps the keyboard on its mark. */
+  /** Shuts the Deals in force panel and gives the keyboard back to its door. */
+  function closeDeals(): void {
+    dealsOpen = false;
+    focusAfter = 'deals-door';
+    draw();
+  }
+
+  // --- the list of courts ------------------------------------------------------
+
+  /** Puts another court on the table and keeps the keyboard on its face. */
   function choose(playerId: number): void {
     if (playerId !== selectedId) {
       selectedId = playerId;
-      // What one empire said is about one table: choosing another empire's
-      // puts the last answer away rather than leaving it to be found later.
+      // What one court said is about one table.
       forgetTalk();
     }
+    dealsOpen = false;
     focusAfter = `court:${playerId}`;
     draw();
   }
 
   /**
-   * One court on the strip: its picture, small and square, with a dot for war
-   * (the war red) or a truce (deep gilt), and a cinnabar dot when an offer of
-   * theirs waits for your answer. The chosen court is ringed in ink.
-   *
-   * The strip is a list box: the chosen court holds the one tab stop, the
-   * arrow keys move between met courts (`stripStep`), and Enter or a click
-   * chooses.
+   * One court on the list: its face in a circle, a badge for an offer that
+   * waits (the envelope, on the offer's purple) or a war, its short name and
+   * one word of where you stand. The list is a list box: the chosen court
+   * holds the one tab stop, the arrow keys move between courts (`stripStep`),
+   * and Enter or a press chooses.
    */
-  function drawCourt(court: StripCourt, chosenId: number | null): HTMLElement {
+  function drawCourt(state: GameState, court: StripCourt, chosenId: number | null): HTMLElement {
     const row = court.row;
     const active = row.playerId === chosenId;
-    const node = button(`dp-court is-${row.relation}${active ? ' is-sel' : ''}`, '');
+    const node = button(`dp-court is-${row.relation}${court.offer ? ' has-offer' : ''}`, '');
     node.setAttribute('role', 'option');
     node.setAttribute('aria-selected', String(active));
     node.setAttribute('aria-label', court.label);
     node.tabIndex = active ? 0 : -1;
     node.dataset.focus = `court:${row.playerId}`;
     node.dataset.court = String(row.playerId);
-    const said = [row.name, row.status];
-    const note = rosterNote(row);
-    if (note !== null) said.push(note);
-    if (row.bargains > 0) said.push(`${figure(row.bargains)} in force`);
-    node.title = said.join('. ');
-    node.append(courtPicture(options.getState(), row.playerId));
-    if (row.relation !== 'peace') node.append(element('i', `dp-court-dot is-${row.relation}`));
-    if (row.waiting > 0) node.append(element('i', 'dp-court-dot is-offer'));
-    node.addEventListener('pointerenter', () => showTip(node, court.label));
-    node.addEventListener('focus', () => showTip(node, court.label));
-    node.addEventListener('pointerleave', hideTip);
-    node.addEventListener('blur', hideTip);
+    node.title = court.label;
+    node.append(courtFace(state, row.playerId));
+    if (court.offer) {
+      const badge = element('span', 'dp-court-badge is-offer');
+      badge.append(courtMarkNode('envelope', 'dp-badge-mark'));
+      node.append(badge);
+    } else if (row.relation === 'war') {
+      const badge = element('span', 'dp-court-badge is-war');
+      badge.append(courtMarkNode('war', 'dp-badge-mark'));
+      node.append(badge);
+    }
+    node.append(element('span', 'dp-court-name', court.short));
+    node.append(element('span', `dp-court-st${court.offer ? ' is-offer' : row.relation === 'war' ? ' is-war' : ''}`, court.status));
     node.addEventListener('click', () => choose(row.playerId));
     return node;
   }
 
-  /**
-   * The hover label beside a mark on the strip: the court's name and where
-   * you stand ("Akhenaten · at war"), as the board draws it. One element for
-   * the sheet, placed beside the mark it names, because a label inside the
-   * strip would be cut off by the strip's own scroll.
-   */
-  function showTip(mark: HTMLElement, label: string): void {
-    if (!tip) return;
-    const box = mark.getBoundingClientRect();
-    const frame = body.getBoundingClientRect();
-    const [name, ...rest] = label.split(' · ');
-    tip.replaceChildren(element('b', '', name ?? ''));
-    if (rest.length > 0) tip.append(` · ${rest.join(' · ')}`);
-    tip.style.left = `${box.right - frame.left + 10}px`;
-    tip.style.top = `${box.top - frame.top + box.height / 2}px`;
-    tip.hidden = false;
-  }
-
-  function hideTip(): void {
-    if (tip) tip.hidden = true;
-  }
-
-  /**
-   * **The strip of courts** (fourth pass, `frame-2-strip`; the user: "love
-   * this, great"): one small mark a court, down the left of the portrait, for
-   * every other empire at the table. It answers the user's worry that a row of
-   * faces in the head would not have room for every court: the strip scrolls
-   * when the courts outgrow the sheet.
-   */
-  function drawStrip(strip: readonly StripCourt[], chosen: DiplomacyRow | null): HTMLElement {
-    const list = element('div', 'dp-strip');
+  function drawRail(state: GameState, strip: readonly StripCourt[], chosen: DiplomacyRow | null): HTMLElement {
+    const rail = element('nav', 'dp-rail');
+    rail.setAttribute('aria-label', STRIP_WORDS.label);
+    rail.append(element('span', 'dp-rail-head', STRIP_WORDS.label));
+    const list = element('div', 'dp-rail-list');
     list.setAttribute('role', 'listbox');
     list.setAttribute('aria-label', STRIP_WORDS.label);
     list.setAttribute('aria-orientation', 'vertical');
-    list.dataset.scroll = 'strip';
-    for (const court of strip) list.append(drawCourt(court, chosen?.playerId ?? null));
-    return list;
+    list.dataset.scroll = 'rail';
+    for (const court of strip) list.append(drawCourt(state, court, chosen?.playerId ?? null));
+    rail.append(list);
+    return rail;
   }
 
-  /**
-   * **The chosen court, large** (layout B, the user: "the main focus being on
-   * the portrait of the leader, i'd like their speaking to be more prominent
-   * too"): the 3:4 portrait window, the name, the people and where you stand
-   * over its foot, and the slip with the court's last words under them.
-   */
-  function drawFigure(state: GameState, row: DiplomacyRow, model: DealPanelModel, offerOpen: boolean): HTMLElement {
-    const figureNode = element('section', `dp-figure is-${row.relation}`);
-    figureNode.setAttribute('aria-label', row.name);
-    figureNode.append(courtPicture(state, row.playerId), element('span', 'dp-figure-fade'));
-    const foot = element('div', 'dp-figure-foot');
-    foot.append(
-      element('p', 'dp-nameplate', `${row.name} · the ${row.people} · ${lowerFirst(row.status)}`),
-      drawSlip(row, model, offerOpen),
-    );
-    figureNode.append(foot);
-    return figureNode;
-  }
+  // --- the two sides -------------------------------------------------------------
 
   /**
-   * The slip under the portrait: the court's last word. While their answer is
-   * on its way it says so; after a paper it is the answer; after a counter
-   * question it is what they would sign; with an offer of theirs open it asks
-   * for your answer. The longer sentence under each answer (`audienceCopy`) is
-   * the slip's title.
+   * A seat at the table: the portrait, the name and the treasury, and for the
+   * leader where you stand. Both portraits are the same size in every state,
+   * and never larger than the picture holds (the CSS caps them).
    */
-  function drawSlip(row: DiplomacyRow, model: DealPanelModel, offerOpen: boolean): HTMLElement {
-    let label = 'Their last word';
-    let quote = model.peace ? 'You have my attention. Speak.' : 'Let us put something useful on the table.';
-    let detail = model.peace
-      ? 'You may include towns in the terms. Nothing changes hands until peace is agreed.'
-      : 'Choose a luxury or a strategic resource on either side to add it to the offer. For a strategic resource, you choose how many copies.';
-    let declined = false;
-    if (offerOpen) {
-      label = DRAWER_WORDS.waiting;
-      quote = model.peace ? SLIP_WORDS.peaceOffer : SLIP_WORDS.offer;
-      detail = SLIP_WORDS.offerDetail;
-    } else if (considering === row.playerId) {
-      label = 'Their answer';
-      quote = 'One moment. Let me consider it.';
-      detail = 'Their answer will appear here.';
-    } else if (envoy?.seatId === row.playerId) {
-      ({ quote, detail } = audienceCopy(envoy.answer));
-      label = envoy.answer.accepted ? 'Agreement reached' : 'Offer declined';
-      declined = !envoy.answer.accepted;
-    } else if (counter?.seatId === row.playerId) {
-      label = 'Their answer';
-      quote = counter.answer.terms
-        ? 'These are terms I could agree to.'
-        : model.peace
-          ? 'I am not ready to offer terms.'
-          : 'There is no exchange I can offer you today.';
-      detail = counter.answer.terms
-        ? 'The proposed terms are on the table. You can edit them before sending.'
-        : 'No counteroffer was made. You can revise your offer or return later.';
+  function drawSeat(state: GameState, playerId: number, you: boolean, row: DiplomacyRow | null): HTMLElement {
+    const seat = element('div', 'dp-seat');
+    const picture = courtPicture(state, playerId);
+    picture.classList.add('dp-portrait');
+    picture.dataset.seat = String(playerId);
+    if (fly) picture.classList.add('is-got');
+    const who = element('div', 'dp-who');
+    const name = seatName(state, playerId);
+    const people = seatPeople(state, playerId);
+    who.append(element('span', 'dp-who-name', you ? COURT_WORDS.you : name));
+    who.append(element('span', 'dp-who-of', you ? `${shortName(name)} of the ${people}` : `the ${people}`));
+    if (row !== null) {
+      const pill = element('span', `dp-who-st is-${row.relation}`, row.status);
+      who.append(pill);
     }
-    const slip = element('div', `dp-slip${declined ? ' is-declined' : ''}`);
-    slip.setAttribute('role', 'status');
-    slip.setAttribute('aria-live', 'polite');
-    slip.title = detail;
-    const said = element('p', 'dp-quote');
-    said.append(element('span', 'dp-q', '“'), quote, element('span', 'dp-q', '”'));
-    slip.append(element('span', 'dp-slip-label', label), said);
-    return slip;
+    const gold = element('span', 'dp-who-gold');
+    gold.append(element('b', 'dp-fig', whole(playerById(state, playerId)?.gold ?? 0)), coinNode('is-small'));
+    gold.title = 'Gold in the treasury';
+    who.append(gold);
+    seat.append(picture, who);
+    return seat;
   }
 
-  /** Declare war, with the confirm the ruling asks for. `key` keeps the focus. */
-  function declareButton(row: DiplomacyRow, key: string): HTMLButtonElement {
-    const declare = button('btn is-war-solid dp-war', '');
-    declare.dataset.focus = key;
-    declare.append(courtMarkNode('war', 'dp-war-mark'), document.createTextNode('Declare war'));
+  /** A group of a shelf: its heading and its tokens. No small text under a heading. */
+  function shelfGroup(kind: GoodsKind, extra = ''): { block: HTMLElement; tokens: HTMLElement } {
+    const block = element('section', `dp-grp is-${kind}${extra}`);
+    block.append(element('h4', 'dp-grp-h', GOODS_HEADINGS[kind]));
+    const tokens = element('div', 'dp-grp-t');
+    block.append(tokens);
+    return { block, tokens };
+  }
+
+  /**
+   * One token on a shelf: a good a side may put on the paper. A press puts it
+   * on the paper, or takes it back when it is there; a drag to the table does
+   * the same. A token the reducer refuses (`dealSideError`, `openBordersError`)
+   * stays focusable, and a press shows the reducer's sentence under its group.
+   */
+  function drawToken(
+    row: DiplomacyRow,
+    half: 'give' | 'take',
+    kind: GoodsKind,
+    key: string,
+    label: string,
+    picked: boolean,
+    error: string | null,
+    view: TableView,
+    write: (on: boolean) => void,
+    extra: { id?: ResourceId; count?: number | null; titles?: string[]; greyed?: boolean } = {},
+  ): HTMLElement {
+    const token = button(`dp-tok is-${kind}${picked ? ' is-on' : ''}${error !== null ? ' is-refused' : ''}${extra.greyed === true ? ' is-greyed' : ''}`, '');
+    token.dataset.tok = '';
+    token.dataset.half = half;
+    token.dataset.key = key;
+    token.dataset.focus = `tok:${half}:${key}`;
+    token.setAttribute('aria-pressed', String(picked));
+    const disc = element('span', 'dp-tok-disc');
+    if (kind === 'gold') disc.append(coinNode('is-tok'));
+    else if (kind === 'other') disc.append(courtMarkNode('arrow', 'dp-tok-mark'));
+    else if (extra.id !== undefined) disc.append(resourceMarkNode(extra.id));
+    if (extra.count !== undefined && extra.count !== null) disc.append(element('span', 'dp-tok-n', whole(extra.count)));
+    token.append(disc, element('span', 'dp-tok-name', label));
+    const titles = [...(extra.titles ?? [])];
+    if (error !== null) titles.unshift(plain(error));
+    const verb = picked ? 'On the paper. Press to take it back.' : 'Press, or drag it to the paper.';
+    token.title = [label, ...titles, error === null ? verb : ''].filter((text) => text !== '').join('. ');
+    token.setAttribute('aria-label', token.title);
+    if (!view.edit) {
+      token.disabled = true;
+      return token;
+    }
+    if (error !== null) {
+      token.setAttribute('aria-disabled', 'true');
+      token.addEventListener('click', () => {
+        refusal = { seatId: row.playerId, half, kind, text: plain(error) };
+        draw();
+      });
+      return token;
+    }
+    token.addEventListener('click', () => {
+      write(!picked);
+      refusal = null;
+      said = null;
+      if (result?.kind === 'refused') result = null;
+      draw();
+    });
+    return token;
+  }
+
+  /**
+   * One side's shelf: every good that side may put on the paper, under its
+   * heading, in `SHELF_KINDS`' order (towns last, and only in a peace). The
+   * shelf scrolls by itself. A luxury both sides own is left off (the luxury
+   * rule, batch SS4); the Luxuries heading names them on hover.
+   */
+  function drawShelf(row: DiplomacyRow, model: DealPanelModel, side: DealSideModel, terms: DealTerms, half: 'give' | 'take', view: TableView): HTMLElement {
+    const shelf = element('div', `dp-shelf${view.edit ? '' : ' is-off'}`);
+    shelf.dataset.scroll = `shelf:${half}`;
+    const receiver = half === 'give' ? row.playerId : options.getPlayerId();
+    const state = options.getState();
+
+    // Gold and the other terms share the first line.
+    const pair = element('div', 'dp-grp-pair');
+    const gold = shelfGroup('gold');
+    for (const key of ['gold', 'goldPerTurn'] as const) {
+      const picked = (terms[key] ?? 0) > 0;
+      // A lump needs gold in the treasury: one coin is the probe.
+      const error = key === 'gold' && side.gold < 1 ? coinTermError(state, side.playerId, receiver, 'gold', 1, model.peace) : null;
+      gold.tokens.append(
+        drawToken(row, half, 'gold', key, key === 'gold' ? 'Once' : 'A turn', picked, error, view, (on) => {
+          if (on) terms[key] = key === 'gold' ? Math.max(1, Math.min(AMOUNT_START.gold, side.gold)) : AMOUNT_START.goldPerTurn;
+          else delete terms[key];
+        }),
+      );
+    }
+    const other = shelfGroup('other', ' is-one');
+    other.tokens.append(
+      drawToken(row, half, 'other', 'openBorders', 'Open borders', terms.openBorders === true, side.openBorders.error, view, (on) => {
+        if (on) terms.openBorders = true;
+        else delete terms.openBorders;
+      }, { titles: [half === 'give' ? 'Their armies may cross your land' : 'Your armies may cross their land'] }),
+    );
+    pair.append(gold.block, other.block);
+    shelf.append(pair);
+    placeRefusal(row, half, 'gold', gold.block);
+    placeRefusal(row, half, 'other', other.block);
+
+    if (side.luxuries.length > 0) {
+      const lux = shelfGroup('luxury');
+      const hidden = hiddenLuxuriesLine(side.hidden);
+      if (hidden !== null) lux.block.querySelector('.dp-grp-h')!.setAttribute('title', hidden);
+      for (const choice of side.luxuries) {
+        const id = choice.id;
+        if (id === undefined) continue;
+        const titles: string[] = [];
+        if (choice.copies === 1 && choice.error === null) titles.push('Your last copy');
+        if (choice.onLoan) titles.push(loanSentence(choice.onLoan));
+        if (choice.borrowed) titles.push(loanSentence(choice.borrowed));
+        lux.tokens.append(
+          drawToken(row, half, 'luxury', `luxury:${id}`, choice.label, (terms.luxuries ?? []).includes(id), choice.error, view, (on) => {
+            const held = (terms.luxuries ?? []).filter((kept) => kept !== id);
+            if (on) held.push(id);
+            if (held.length > 0) terms.luxuries = held;
+            else delete terms.luxuries;
+          }, { id, count: choice.spare ?? choice.copies ?? null, titles, greyed: choice.onLoan !== undefined }),
+        );
+      }
+      shelf.append(lux.block);
+      placeRefusal(row, half, 'luxury', lux.block);
+    }
+
+    if (side.strategics.length > 0) {
+      const ores = shelfGroup('strategic');
+      for (const choice of side.strategics) {
+        const id = choice.id;
+        if (id === undefined) continue;
+        const titles: string[] = [];
+        if (choice.free === 1 && choice.error === null) titles.push('The last copy free to build with');
+        if (choice.unusable !== undefined) titles.push(plain(choice.unusable));
+        if (choice.borrowed) titles.push(loanSentence(choice.borrowed));
+        ores.tokens.append(
+          drawToken(row, half, 'strategic', `strategic:${id}`, choice.label, loanedCopiesOf(terms, id) > 0, choice.error, view, (on) => {
+            writeStrategicCopies(terms, id, on ? strategicStartCopies(choice.spare ?? 0) : 0);
+          }, { id, count: choice.spare ?? null, titles }),
+        );
+      }
+      shelf.append(ores.block);
+      placeRefusal(row, half, 'strategic', ores.block);
+    }
+
+    // Towns change hands in a peace and nowhere else (ruling 9b), and the
+    // group is always the last (the user, 2026-11-26).
+    if (model.peace && side.cities.length > 0) shelf.append(drawTowns(side, terms, half, view));
+    return shelf;
+  }
+
+  /** The reducer's sentence for the last refused token pressed, under its group. */
+  function placeRefusal(row: DiplomacyRow, half: 'give' | 'take', kind: GoodsKind, block: HTMLElement): void {
+    if (refusal === null || refusal.seatId !== row.playerId || refusal.half !== half || refusal.kind !== kind) return;
+    const say = element('p', 'dp-say', refusal.text);
+    say.setAttribute('role', 'status');
+    block.append(say);
+  }
+
+  /**
+   * The towns of one side in a peace: a list, one row a town with its size,
+   * the towns taken in this war first under their own heading, then the rest,
+   * each largest first, and a field to find a town by name when there are
+   * many. A seat of government cannot be given and is greyed with the
+   * reducer's sentence.
+   */
+  function drawTowns(side: DealSideModel, terms: DealTerms, half: 'give' | 'take', view: TableView): HTMLElement {
+    const group = element('section', 'dp-grp is-town');
+    group.append(element('h4', 'dp-grp-h', GOODS_HEADINGS.town));
+    const rows: HTMLElement[] = [];
+    if (side.cities.length > TOWN_FIND_FROM) {
+      const field = document.createElement('input');
+      field.type = 'search';
+      field.className = 'dp-town-find';
+      field.placeholder = COURT_WORDS.findTown;
+      field.setAttribute('aria-label', COURT_WORDS.findTown);
+      field.dataset.focus = `find:${half}`;
+      field.value = find[half];
+      // No redraw while typing: the rows are shown or hidden in place, so the
+      // field keeps its cursor.
+      field.addEventListener('input', () => {
+        find[half] = field.value;
+        for (const town of rows) town.hidden = !townMatches(town.dataset.name ?? '', field.value);
+      });
+      group.append(field);
+    }
+    const list = element('div', 'dp-town-list');
+    const { taken, held } = townGroups(side.cities);
+    const townRow = (choice: DealChoice): HTMLElement => {
+      const cityId = choice.cityId!;
+      const key = `city:${cityId}`;
+      const picked = (terms.cities ?? []).includes(cityId);
+      const town = button(`dp-town${picked ? ' is-on' : ''}`, '');
+      town.dataset.tok = '';
+      town.dataset.slowdrag = '';
+      town.dataset.half = half;
+      town.dataset.key = key;
+      town.dataset.name = choice.label;
+      town.dataset.focus = `tok:${half}:${key}`;
+      town.setAttribute('aria-pressed', String(picked));
+      town.append(
+        element('span', 'dp-town-size', whole(choice.population ?? 0)),
+        element('span', 'dp-town-name', choice.label),
+        element('span', 'dp-town-on', '✓'),
+      );
+      town.setAttribute('aria-label', `${choice.label}, size ${whole(choice.population ?? 0)}${choice.error !== null ? `. ${plain(choice.error)}` : ''}`);
+      town.title = choice.error !== null ? plain(choice.error) : `${choice.label}, size ${whole(choice.population ?? 0)}`;
+      town.hidden = !townMatches(choice.label, find[half]);
+      if (choice.error !== null) town.classList.add('is-capital');
+      if (!view.edit || choice.error !== null) {
+        town.disabled = true;
+      } else {
+        town.addEventListener('click', () => {
+          const kept = (terms.cities ?? []).filter((id) => id !== cityId);
+          if (!picked) kept.push(cityId);
+          if (kept.length > 0) terms.cities = kept;
+          else delete terms.cities;
+          said = null;
+          if (result?.kind === 'refused') result = null;
+          draw();
+        });
+      }
+      rows.push(town);
+      return town;
+    };
+    if (taken.length > 0) {
+      list.append(element('p', 'dp-town-div', COURT_WORDS.takenInWar));
+      for (const choice of taken) list.append(townRow(choice));
+      list.append(element('p', 'dp-town-div', COURT_WORDS.heldBefore));
+    }
+    for (const choice of held) list.append(townRow(choice));
+    group.append(list);
+    return group;
+  }
+
+  /** What a side received under the agreed paper, under its portrait. */
+  function drawGot(state: GameState, terms: DealTerms): HTMLElement | null {
+    const items = termItems(state, terms);
+    if (items.length === 0) return null;
+    const got = element('div', 'dp-got');
+    got.append(element('p', 'dp-got-h', COURT_WORDS.received));
+    const list = element('div', 'dp-got-list');
+    for (const item of items) list.append(drawChip(state, item, terms, 'take', false));
+    got.append(list);
+    return got;
+  }
+
+  /**
+   * The foot of the leader's column: Declare war, a large plain button, with
+   * the game's own confirm card; at war, the turn the war began in its place.
+   */
+  function drawSideFoot(row: DiplomacyRow): HTMLElement {
+    const foot = element('div', 'dp-side-foot');
+    if (row.relation === 'war') {
+      const note = element('p', 'dp-war-note');
+      note.append(courtMarkNode('war', 'dp-war-mark'), row.status);
+      foot.append(note);
+      return foot;
+    }
+    const declare = button('dp-war-btn', '');
+    declare.dataset.focus = 'declare';
+    declare.append(courtMarkNode('war', 'dp-war-mark'), COURT_WORDS.declare);
     if (row.declareError !== null) {
       declare.disabled = true;
-      declare.title = row.declareError;
+      declare.title = plain(row.declareError);
     } else {
       declare.title = `Open a war with the ${row.people}`;
       declare.addEventListener('click', () => {
-        options.askConfirm(declareConfirm(row.people, row.war), () => {
+        options.askConfirm(declareConfirm(row.people), () => {
           options.declareWar(row.playerId);
           forgetTalk();
+          clearDraft(row.playerId);
           draw();
         });
       });
     }
-    return declare;
+    foot.append(declare);
+    return foot;
   }
+
+  /** Empties a court's draft: after a war is declared, the exchange no longer applies. */
+  function clearDraft(playerId: number): void {
+    drafts.set(playerId, { give: {}, take: {} });
+  }
+
+  // --- the paper ----------------------------------------------------------------
 
   /**
-   * "Standing and deals", with the count of deals in force, and a cinnabar
-   * dot when an offer of theirs waits for your answer (the board: "its button
-   * says 2 deals and has a dot"). It opens the drawer over the trays.
+   * One good on the paper: its mark, its name and its figure. On your own
+   * paper it has a × that takes it back, and a stepper for copies and gold;
+   * on their offer it is plain.
    */
-  function dealsButton(row: DiplomacyRow, model: DealPanelModel): HTMLButtonElement {
-    const open = button(`btn dp-deals-btn${drawerOpen ? ' is-on' : ''}`, '');
-    open.dataset.focus = 'drawer';
-    open.setAttribute('aria-expanded', String(drawerOpen));
-    open.setAttribute('aria-controls', 'diplomacy-standing');
-    open.append(document.createTextNode(DRAWER_WORDS.title), element('b', 'dp-fig', figure(model.active.length)));
-    const said = [`${figure(model.active.length)} in force`];
-    if (row.waiting > 0) {
-      open.append(element('i', 'dp-dot'));
-      said.push(row.waiting === 1 ? 'An offer waits for your answer' : `${figure(row.waiting)} offers wait for your answer`);
-    }
-    open.title = said.join('. ');
-    open.addEventListener('click', () => {
-      drawerOpen = !drawerOpen;
-      focusAfter = drawerOpen ? 'drawer-close' : 'drawer';
-      draw();
-    });
-    return open;
-  }
-
-  /** Shuts the drawer and gives the keyboard back to its button. */
-  function closeDrawer(): void {
-    drawerOpen = false;
-    focusAfter = 'drawer';
-    draw();
-  }
-
-  /**
-   * The act tabs over the desk. Exchange is the act at peace and Peace terms
-   * the act at war; the other is drawn greyed with the reducer's sentence, so
-   * a player can see both exist. The row has room for the acts to come.
-   */
-  function drawActs(row: DiplomacyRow, model: DealPanelModel): HTMLElement {
-    const acts = element('nav', 'dp-acts');
-    acts.setAttribute('aria-label', 'Acts');
-    const exchange = button(`dp-act${model.peace ? ' is-off' : ' is-cur'}`, 'Exchange');
-    const peace = button(`dp-act${model.peace ? ' is-cur' : ' is-off'}`, 'Peace terms');
-    exchange.setAttribute('aria-current', model.peace ? 'false' : 'true');
-    peace.setAttribute('aria-current', model.peace ? 'true' : 'false');
-    if (model.peace) {
-      exchange.setAttribute('aria-disabled', 'true');
-      exchange.title =
-        bargainSeatError(options.getState(), options.getPlayerId(), row.playerId) ?? 'Not at war';
-    } else {
-      peace.setAttribute('aria-disabled', 'true');
-      peace.title = row.peaceError ?? 'Not at war';
-    }
-    acts.append(exchange, peace);
-    return acts;
-  }
-
-  /** A group of chips inside a tray, with a label only when it needs one. */
-  function group(label: string | null, note: string | null, className: string): { block: HTMLElement; chips: HTMLElement } {
-    const block = element('section', `dp-group ${className}`);
-    if (label !== null) {
-      const head = element('p', 'dp-gl');
-      head.append(element('span', '', label));
-      if (note !== null) head.append(element('span', 'dp-gl-note', note));
-      block.append(head);
-    }
-    const chips = element('div', 'dp-chips');
-    block.append(chips);
-    return { block, chips };
-  }
-
-  /**
-   * One side's tray: everything that empire may put on the table, as chips,
-   * in the board's order. The head says whose side it is and the gold in
-   * hand. Then gold, the right of way, the luxuries (only this group scrolls
-   * when a side has more than fit) and, in a peace, the towns.
-   *
-   * The chips carry their own words, so the groups have no labels, as the
-   * board draws them. The towns keep one, because a town is given for good.
-   */
-  function drawTray(
-    row: DiplomacyRow,
-    model: DealPanelModel,
-    side: DealSideModel,
-    draft: DealDraft,
-    half: 'give' | 'take',
-  ): HTMLElement {
-    const terms = draft[half];
-    const tray = element('section', `dp-tray is-${half}`);
-    tray.setAttribute('aria-label', half === 'give' ? 'You can give' : 'They can give');
-    const head = element('div', 'dp-colh');
-    const hand = element('span', 'dp-colh-gold');
-    hand.append(element('b', 'dp-fig', figure(side.gold)), ' gold');
-    head.append(element('b', '', half === 'give' ? 'You can give' : 'They can give'), hand);
-    head.title = side.name;
-    tray.append(head);
-
-    const coin = group(null, null, 'is-gold');
-    coin.chips.append(amountChip(row, model, side, draft, half, 'gold', 'Gold, once', null));
-    coin.chips.append(
-      amountChip(row, model, side, draft, half, 'goldPerTurn', 'Gold a turn', `${figure(RULES.war.dealTurns)} turns`),
-    );
-    tray.append(coin.block);
-
-    const rights = group(null, null, 'is-rights');
-    rights.chips.append(
-      choiceChip(row, half, side.openBorders, 'openBorders', terms.openBorders === true, half === 'give' ? 'they may cross' : 'you may cross', (on) => {
-        if (on) terms.openBorders = true;
-        else delete terms.openBorders;
-      }),
-    );
-    tray.append(rights.block);
-
-    const seams = group(null, null, 'is-luxuries');
-    seams.block.title = `One copy, lent ${figure(RULES.war.dealTurns)} turns.`;
-    seams.chips.dataset.scroll = `luxuries:${half}`;
-    if (side.luxuries.length === 0) seams.chips.append(element('p', 'dp-hid', 'No luxuries held.'));
-    for (const choice of side.luxuries) {
-      const id = choice.id;
-      if (id === undefined) continue;
-      seams.chips.append(
-        choiceChip(row, half, choice, `luxury:${id}`, (terms.luxuries ?? []).includes(id), null, (on) => {
-          const held = (terms.luxuries ?? []).filter((kept) => kept !== id);
-          if (on) held.push(id);
-          if (held.length > 0) terms.luxuries = held;
-          else delete terms.luxuries;
-        }),
-      );
-    }
-    const hidden = hiddenLuxuriesLine(side.hidden);
-    if (hidden !== null) seams.chips.append(element('p', 'dp-hid', hidden));
-    tray.append(seams.block);
-
-    // The strategic resources: their own short group after the luxuries, with
-    // no heading because the luxuries have none. The chips carry the free
-    // copies, and a chip with none is struck through (`strategicChoices`).
-    // A chip on the table opens a stepper for its copies (`copiesChip`).
-    const ores = group(null, null, 'is-strategics');
-    ores.block.title =
-      `Copies lent ${figure(RULES.war.dealTurns)} turns. ` +
-      'Units built with them keep fighting when the loan ends.';
-    ores.chips.dataset.scroll = `strategics:${half}`;
-    if (side.strategics.length === 0) ores.chips.append(element('p', 'dp-hid', STRATEGIC_WORDS.none));
-    for (const choice of side.strategics) {
-      const id = choice.id;
-      if (id === undefined) continue;
-      const onTable = loanedCopiesOf(terms, id) > 0;
-      if (onTable && choice.error === null) {
-        ores.chips.append(copiesChip(row, model, side, half, choice, terms));
-        continue;
-      }
-      ores.chips.append(
-        choiceChip(row, half, choice, `strategic:${id}`, onTable, null, (on) => {
-          writeStrategicCopies(terms, id, on ? strategicStartCopies(choice.spare ?? 0) : 0);
-        }),
-      );
-    }
-    tray.append(ores.block);
-
-    // Towns change hands in a peace and nowhere else (ruling 9b), so the group
-    // is drawn only on the peace terms.
-    if (model.peace) {
-      const towns = group('Towns', 'given for good', 'is-towns');
-      if (side.cities.length === 0) towns.chips.append(element('p', 'dp-hid', 'There is no town to give.'));
-      for (const choice of side.cities) {
-        const cityId = choice.cityId;
-        if (cityId === undefined) continue;
-        towns.chips.append(
-          choiceChip(row, half, choice, `city:${cityId}`, (terms.cities ?? []).includes(cityId), null, (on) => {
-            const held = (terms.cities ?? []).filter((kept) => kept !== cityId);
-            if (on) held.push(cityId);
-            if (held.length > 0) terms.cities = held;
-            else delete terms.cities;
-          }),
-        );
-      }
-      towns.chips.dataset.scroll = `towns:${half}`;
-      tray.append(towns.block);
-    }
-
-    if (refusal !== null && refusal.seatId === row.playerId && refusal.half === half) {
-      const say = element('p', 'dp-say', refusal.text);
-      say.setAttribute('role', 'status');
-      const under = tray.querySelector(`.dp-group.${refusal.group}`);
-      if (under) under.after(say);
-      else tray.append(say);
-    }
-    return tray;
-  }
-
-  /**
-   * One chip for a term a side may put on the table: a luxury, a strategic
-   * resource, the right of way, or a town.
-   *
-   * A strategic chip is a luxury chip with two differences: its figure is the
-   * free copies and its short note is "last free" on the last one, and its
-   * hover says when the receiver cannot use it yet (`DealChoice.unusable`).
-   *
-   * A luxury chip carries its mark, its name and the copies it can offer, and
-   * a short note: "last" on a last copy, and the turns left on a copy the
-   * other side holds only on loan (the luxury rule, batch SS4). A chip the
-   * other side holds on loan is greyed, and still picked like any other,
-   * because a copy lent now still counts when that loan ends. Picked, it names
-   * the lender as well. The whole sentence is in its title.
-   *
-   * A chip the reducer refuses (`dealSideError`, `openBordersError`, a seat of
-   * government) cannot be picked: a press shows the reducer's sentence in the
-   * tray instead. It stays focusable, so a keyboard can reach the reason.
-   */
-  function choiceChip(
-    row: DiplomacyRow,
-    half: 'give' | 'take',
-    choice: DealChoice,
-    key: string,
-    checked: boolean,
-    hint: string | null,
-    write: (on: boolean) => void,
-  ): HTMLElement {
-    const picked = checked && choice.error === null;
-    const chip = button(`dp-chip${picked?' is-on':''}${choice.error!==null?' is-refused':''}${choice.onLoan?' is-greyed':''}`, '');
-    chip.dataset.focus = `chip:${half}:${key}`;
-    chip.setAttribute('aria-pressed', String(picked));
-    if (choice.id !== undefined) chip.append(resourceMarkNode(choice.id));
-    chip.append(element('span', 'dp-chip-name', choice.label));
-    const titles: string[] = [];
-    let short: string | null = hint;
-    if (choice.copies !== undefined) {
-      // **The figure is what can be offered, not what is held** (batch R4,
-      // ruling 4: "only trade away available copies"). `spare` is
-      // `lendableCopies`, which is `dealSideError`'s own reading, so the chip
-      // and the refusal are one answer. The held count is in the title when
-      // the two differ ("2 held" for one own copy and one borrowed). "last"
-      // reads the held count: giving this copy leaves none.
-      const spare = choice.spare ?? choice.copies;
-      chip.append(element('b', 'dp-chip-count', figure(spare)));
-      // A refused chip says why in the reducer's own words (`dealSideError`).
-      const note = choice.error !== null ? choice.error
-        : spare < 1 ? 'None to offer'
-        : choice.copies === 1 ? 'Last copy'
-        : spare < choice.copies ? `${figure(choice.copies)} held`
-        : null;
-      if (note !== null) titles.push(note);
-      // A strategic chip marks the last *free* copy: units already built hold
-      // the others, and lending this one stops the next unit, not the army.
-      if (key.startsWith('strategic:')) {
-        if (choice.free === 1 && choice.error === null) short = 'last free';
-      } else if (choice.copies === 1 && choice.error === null) short = 'last';
-      // A receiver that has not revealed it can take it and use it later.
-      if (choice.unusable !== undefined) titles.push(choice.unusable);
-      // The luxury rule's two notes (batch SS4): the other side holds it only
-      // on loan (the chip is greyed), or the giver's own copy is borrowed.
-      if (choice.borrowed && choice.borrowedTurns !== undefined) {
-        short = loanTurnsMark(choice.borrowedTurns);
-        titles.push(loanSentence(choice.borrowed));
-      }
-      if (choice.onLoan && choice.onLoanTurns !== undefined) {
-        short = loanTurnsMark(choice.onLoanTurns);
-        if (picked) short += ` · ${choice.onLoan.parts.map((part) => part.from).join(', ')}`;
-        titles.push(loanSentence(choice.onLoan));
-      }
-    } else if (choice.population !== undefined) {
-      chip.append(element('b', 'dp-chip-count', figure(choice.population)));
-      titles.push(choice.error ?? `Population ${figure(choice.population)}`);
-    } else if (choice.error !== null) {
-      titles.push(choice.error);
-    }
-    if (short !== null) chip.append(element('i', 'dp-chip-note', short));
-    if (titles.length > 0) chip.title = titles.join('. ');
-    if (choice.error !== null) {
-      chip.setAttribute('aria-disabled', 'true');
-      chip.addEventListener('click', () => {
-        const group = key.startsWith('luxury:')
-          ? 'is-luxuries'
-          : key.startsWith('strategic:')
-            ? 'is-strategics'
-            : key.startsWith('city:') ? 'is-towns' : 'is-rights';
-        refusal = { seatId: row.playerId, half, group, text: choice.error ?? '' };
+  function drawChip(state: GameState, item: TermItem, terms: DealTerms, half: 'give' | 'take', editable: boolean): HTMLElement {
+    const kind = termKind(item.key);
+    const chip = element('span', `dp-chip is-${kind}`);
+    chip.dataset.half = half;
+    chip.dataset.key = item.key;
+    if (editable) chip.dataset.chip = '';
+    const disc = element('span', 'dp-chip-d');
+    chip.append(disc);
+    const removeButton = (): void => {
+      if (!editable) return;
+      const take = button('dp-chip-x', '×');
+      take.dataset.remove = '';
+      take.dataset.nodrag = '';
+      take.dataset.focus = `x:${half}:${item.key}`;
+      take.setAttribute('aria-label', `Take ${item.text} off the paper`);
+      take.addEventListener('click', () => {
+        removeTerm(terms, item.key);
+        said = null;
+        if (result?.kind === 'refused') result = null;
         draw();
       });
-    } else {
-      chip.addEventListener('click', () => {
-        takeOffer();
-        write(!picked);
-        refusal = null;
-        draw();
-      });
+      chip.append(take);
+    };
+    if (kind === 'gold') {
+      const key = item.key as 'gold' | 'goldPerTurn';
+      disc.append(coinNode('is-chip'));
+      const value = terms[key] ?? 0;
+      if (editable) chip.append(goldStepper(state, terms, half, key, chip));
+      else chip.append(element('span', 'dp-chip-n', whole(value)));
+      chip.append(element('small', 'dp-chip-unit', key === 'gold' ? COURT_WORDS.once : COURT_WORDS.aTurn));
+      removeButton();
+      return chip;
     }
+    if (kind === 'other') {
+      disc.append(courtMarkNode('arrow', 'dp-chip-mark'));
+      chip.append(element('span', 'dp-chip-name', 'Open borders'));
+      removeButton();
+      return chip;
+    }
+    if (kind === 'town') {
+      const cityId = Number(item.key.slice('city:'.length));
+      const city = state.cities.find((town) => town.id === cityId);
+      disc.textContent = city === undefined ? '' : whole(city.population);
+      chip.append(element('span', 'dp-chip-name', item.text));
+      removeButton();
+      return chip;
+    }
+    const id = item.key.slice(item.key.indexOf(':') + 1) as ResourceId;
+    disc.append(resourceMarkNode(id));
+    chip.append(element('span', 'dp-chip-name', resourceDef(id).name));
+    if (kind === 'strategic') {
+      const copies = loanedCopiesOf(terms, id);
+      if (editable) chip.append(copiesStepper(terms, half, id, copies));
+      else chip.append(element('span', 'dp-chip-n', whole(copies)));
+    }
+    removeButton();
     return chip;
   }
 
   /**
-   * A strategic chip that is on the table: its mark, its name (press it to
-   * take the row back), and a stepper around the copies on the table (the
-   * ruling of 2026-11-23, "Strategic resources are traded in a quantity").
-   *
-   * The open gold chip's shape and classes, with the figure printed rather
-   * than typed, so nothing new is drawn. The stepper runs from 1 to the copies
-   * the side can lend (`DealChoice.spare`, `stepStrategicCopies`). A count the
-   * reducer refuses (a unit took a copy after the row was written) dashes the
-   * edge and carries `dealSideError`'s sentence, as a refused gold figure does.
+   * The stepper of a strategic row on your paper: from one copy to the copies
+   * the side can lend (`stepStrategicCopies`), with named buttons.
    */
-  function copiesChip(
-    row: DiplomacyRow,
-    model: DealPanelModel,
-    side: DealSideModel,
-    half: 'give' | 'take',
-    choice: DealChoice,
-    terms: DealTerms,
-  ): HTMLElement {
-    const id = choice.id!;
-    const key = `strategic:${id}`;
-    const copies = loanedCopiesOf(terms, id);
-    const spare = choice.spare ?? 0;
-    const word = choice.label.toLowerCase();
-    const receiver = half === 'give' ? row.playerId : options.getPlayerId();
-    const error = dealSideError(options.getState(), side.playerId, receiver, { strategics: [{ id, copies }] }, model.peace);
-    const wrap = element('span', `dp-chip is-on is-open${error !== null ? ' is-refused' : ''}`);
-    // One group for the name and its stepper, so a screen reader hears what
-    // the figure counts.
-    wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', `Copies of ${word} on the table`);
-    const titles: string[] = [error ?? `${figure(spare)} free to lend`];
-    if (choice.unusable !== undefined) titles.push(choice.unusable);
-    if (choice.borrowed) titles.push(loanSentence(choice.borrowed));
-    wrap.title = titles.join('. ');
-
-    const name = button('dp-chip-toggle', choice.label);
-    name.dataset.focus = `chip:${half}:${key}`;
-    name.setAttribute('aria-pressed', 'true');
-    name.title = 'Take it off the table';
-    name.addEventListener('click', () => {
-      takeOffer();
-      writeStrategicCopies(terms, id, 0);
-      refusal = null;
+  function copiesStepper(terms: DealTerms, half: 'give' | 'take', id: ResourceId, copies: number): HTMLElement {
+    const side = liveModel === null ? null : half === 'give' ? liveModel.yours : liveModel.theirs;
+    const spare = side?.strategics.find((choice) => choice.id === id)?.spare ?? copies;
+    const word = resourceDef(id).name.toLowerCase();
+    const step = element('span', 'dp-step');
+    step.dataset.nodrag = '';
+    step.setAttribute('role', 'group');
+    step.setAttribute('aria-label', `Copies of ${word} on the paper`);
+    const less = button('dp-step-b', '−');
+    less.setAttribute('aria-label', `Fewer copies of ${word}`);
+    less.dataset.focus = `less:${half}:strategic:${id}`;
+    less.disabled = copies <= 1;
+    less.addEventListener('click', () => {
+      writeStrategicCopies(terms, id, stepStrategicCopies(loanedCopiesOf(terms, id), -1, spare));
+      said = null;
       draw();
     });
-    const step = (by: 1 | -1): void => {
-      takeOffer();
-      writeStrategicCopies(terms, id, stepStrategicCopies(loanedCopiesOf(terms, id), by, spare));
-      draw();
-    };
-    const less = button('dp-step', '−');
-    less.setAttribute('aria-label', `Fewer copies of ${word}`);
-    less.dataset.focus = `less:${half}:${key}`;
-    less.disabled = copies <= 1;
-    less.addEventListener('click', () => step(-1));
-    const count = element('b', 'dp-chip-count', figure(copies));
-    const more = button('dp-step', '+');
+    const more = button('dp-step-b', '+');
     more.setAttribute('aria-label', `More copies of ${word}`);
-    more.dataset.focus = `more:${half}:${key}`;
+    more.dataset.focus = `more:${half}:strategic:${id}`;
     more.disabled = copies >= spare;
-    more.addEventListener('click', () => step(1));
-    wrap.append(resourceMarkNode(id), name, less, count, more);
-    return wrap;
+    more.addEventListener('click', () => {
+      writeStrategicCopies(terms, id, stepStrategicCopies(loanedCopiesOf(terms, id), 1, spare));
+      said = null;
+      draw();
+    });
+    step.append(less, element('span', 'dp-step-n', whole(copies)), more);
+    return step;
   }
 
   /**
-   * A gold chip. Gold is not on or off, so the chip opens a small amount field
-   * when picked: a stepper and a typed figure, read with `readAmount` as the
-   * old fields were. A figure the reducer refuses (more than the treasury
-   * holds) marks the chip with `coinTermError`'s sentence. Pressing the chip's
-   * name again takes the gold back off the table.
+   * The stepper of a gold row on your paper: a typed figure between − and +.
+   * Typing does not redraw the sheet (a field rebuilt under the cursor loses
+   * its place): the row's refusal mark and the controls under the paper are
+   * repainted instead (`repaintLive`).
    */
-  function amountChip(
-    row: DiplomacyRow,
-    model: DealPanelModel,
-    side: DealSideModel,
-    draft: DealDraft,
-    half: 'give' | 'take',
-    key: 'gold' | 'goldPerTurn',
-    label: string,
-    note: string | null,
-  ): HTMLElement {
-    const terms = draft[half];
-    const value = terms[key] ?? 0;
-    const openKey = `${row.playerId}:${half}:${key}`;
-    const focusKey = `amount:${half}:${key}`;
-    if (value <= 0 && !openAmounts.has(openKey)) {
-      const chip = button('dp-chip is-amount', '');
-      chip.dataset.focus = `chip:${half}:${key}`;
-      chip.setAttribute('aria-pressed', 'false');
-      chip.append(element('span', 'dp-chip-name', label));
-      if (note !== null) chip.append(element('i', 'dp-chip-note', note));
-      chip.addEventListener('click', () => {
-        takeOffer();
-        openAmounts.add(openKey);
-        refusal = null;
-        focusAfter = focusKey;
-        draw();
-      });
-      return chip;
-    }
-    const receiver = half === 'give' ? row.playerId : options.getPlayerId();
-    const errorOf = (amount: number): string | null =>
-      amount > 0 ? coinTermError(options.getState(), side.playerId, receiver, key, amount, model.peace) : null;
-    const wrap = element('span', 'dp-chip is-amount is-on is-open');
+  function goldStepper(state: GameState, terms: DealTerms, half: 'give' | 'take', key: 'gold' | 'goldPerTurn', chip: HTMLElement): HTMLElement {
+    const seat = options.getPlayerId();
+    const target = selectedId ?? -1;
+    const giver = half === 'give' ? seat : target;
+    const receiver = half === 'give' ? target : seat;
+    const war = warBetween(state, seat, target) !== undefined;
+    const label = key === 'gold' ? 'Gold paid once' : 'Gold paid each turn';
     const mark = (amount: number): void => {
-      const error = errorOf(amount);
-      wrap.classList.toggle('is-refused', error !== null);
-      wrap.title = error ?? '';
+      const error = amount > 0 ? coinTermError(options.getState(), giver, receiver, key, amount, war) : null;
+      chip.classList.toggle('is-refused', error !== null);
+      chip.title = error === null ? '' : plain(error);
     };
-    // Presence is the state on a term, exactly as it is in the register: a
-    // zero is *deleted* rather than written, so a paper with nothing on this
-    // line is the empty object it would have been.
     const write = (amount: number): void => {
       if (amount > 0) terms[key] = amount;
       else delete terms[key];
     };
-    const name = button('dp-chip-toggle', label);
-    name.dataset.focus = `chip:${half}:${key}`;
-    name.setAttribute('aria-pressed', 'true');
-    name.title = 'Take it off the table';
-    name.addEventListener('click', () => {
-      takeOffer();
-      delete terms[key];
-      openAmounts.delete(openKey);
-      draw();
-    });
-    const less = button('dp-step', '−');
+    const step = element('span', 'dp-step');
+    step.dataset.nodrag = '';
+    step.setAttribute('role', 'group');
+    step.setAttribute('aria-label', label);
+    const less = button('dp-step-b', '−');
     less.setAttribute('aria-label', `Less ${label.toLowerCase()}`);
     less.dataset.focus = `less:${half}:${key}`;
-    less.disabled = value <= 0;
+    less.disabled = (terms[key] ?? 0) <= 1;
     less.addEventListener('click', () => {
-      takeOffer();
-      write(Math.max(0, (terms[key] ?? 0) - AMOUNT_STEP[key]));
+      write(Math.max(1, (terms[key] ?? 0) - AMOUNT_STEP[key]));
+      said = null;
       draw();
     });
     const input = document.createElement('input');
     input.type = 'number';
-    input.min = '0';
+    input.min = '1';
     input.step = '1';
     input.inputMode = 'numeric';
-    input.value = value > 0 ? String(value) : '';
-    input.className = 'dp-amount';
-    input.dataset.focus = focusKey;
+    input.value = String(terms[key] ?? '');
+    input.className = 'dp-step-in';
+    input.dataset.focus = `amount:${half}:${key}`;
     input.setAttribute('aria-label', label);
-    // No full redraw on input, deliberately: rebuilding the sheet under a
-    // cursor is how a number field loses focus mid-figure. The table under
-    // the trays is redrawn, so the clause and the propose control follow
-    // every figure.
     input.addEventListener('input', () => {
       const amount = readAmount(input.value);
-      takeOffer();
       write(amount);
       mark(amount);
-      less.disabled = amount <= 0;
-      repaintTable();
+      less.disabled = amount <= 1;
+      said = null;
+      repaintLive();
     });
-    const more = button('dp-step', '+');
+    const more = button('dp-step-b', '+');
     more.setAttribute('aria-label', `More ${label.toLowerCase()}`);
     more.dataset.focus = `more:${half}:${key}`;
     more.addEventListener('click', () => {
-      takeOffer();
       write((terms[key] ?? 0) + AMOUNT_STEP[key]);
+      said = null;
       draw();
     });
-    wrap.append(name, less, input, more);
-    // The note ("20 turns") moves to the title while the field is open, so the
-    // open chip still fits a tray at the narrowest sheet.
-    if (note !== null) name.title = `Take it off the table. ${note}`;
-    mark(value);
-    return wrap;
-  }
-
-  /** One side's clauses on the table, each with the × that takes it back. */
-  function clauseList(heading: string, items: TermItem[], half: 'give' | 'take', draft: DealDraft | null): HTMLElement {
-    const block = element('div', 'dp-cl');
-    block.append(element('p', 'dp-cl-head', heading));
-    const list = element('ul', 'dp-clauses-list');
-    if (items.length === 0) list.append(element('li', 'is-nil', 'Nothing'));
-    for (const item of items) {
-      const line = element('li', '');
-      line.append(element('span', 'dp-clause', item.text));
-      if (draft !== null) {
-        const take = button('dp-strike', '×');
-        take.setAttribute('aria-label', `Take ${item.text} off the table`);
-        take.dataset.focus = `clause:${half}:${item.key}`;
-        take.addEventListener('click', () => {
-          takeOffer();
-          removeTerm(draft[half], item.key);
-          if (item.key === 'gold' || item.key === 'goldPerTurn') {
-            openAmounts.delete(`${selectedId ?? ''}:${half}:${item.key}`);
-          }
-          draw();
-        });
-        line.append(take);
-      }
-      list.append(line);
-    }
-    block.append(list);
-    return block;
+    step.append(less, input, more);
+    mark(terms[key] ?? 0);
+    return step;
   }
 
   /**
-   * "On the table": the deal as it stands, one column a side, as the board
-   * draws it under the trays. `termItems` gives the same words `termLines`
-   * prints for the offers and the deals in force, so what a player reads
-   * while writing a bargain is word for word what the other seat will read
-   * when it lands. Each clause has a × that takes it back. `extra` is the
-   * head's last control: "Clear the table" under your own paper.
+   * The paper: the title, how long it runs, the stamp of a result, the
+   * leader's words, "You give" and their side, the goods in rows by kind, and
+   * the one plain line. A long deal scrolls inside the paper, and the
+   * controls under it stay in view.
    */
-  function paperBand(
+  function drawPaper(
     state: GameState,
+    row: DiplomacyRow,
     model: DealPanelModel,
-    draft: DealDraft,
-    title: string,
-    runs: string | null,
-    sentence: boolean,
-    label: string,
-    extra: HTMLElement | null,
+    view: TableView,
+    shown: DealDraft,
+    offer: OfferPaper | null,
+    standing: number | null,
   ): HTMLElement {
+    const seat = options.getPlayerId();
+    const mine = result !== null && result.seatId === row.playerId ? result : null;
+    const theirsOpen = offer !== null && mine === null;
+    const peace = mine?.peace ?? (offer === 'peace' || model.peace);
+    const editable = view.edit && !theirsOpen;
+    let title: string;
+    if (mine?.theirs === true || theirsOpen) title = peace ? `${row.name} offers peace` : `${row.name} offers`;
+    else title = peace ? `Peace with ${row.name}` : `You propose to ${row.name}`;
+
     const paper = element('article', 'dp-paper');
-    paper.setAttribute('aria-label', label);
-    const head = element('div', 'dp-paper-head');
-    head.append(element('h3', 'dp-paper-title', title));
-    if (runs !== null) head.append(element('p', `dp-runs${sentence ? ' is-sentence' : ''}`, runs));
-    if (extra !== null) head.append(extra);
-    const clauses = element('div', 'dp-clauses');
-    clauses.dataset.scroll = 'paper';
-    clauses.append(clauseList(`${model.yours.name} gives`, termItems(state, draft.give), 'give', draft));
-    clauses.append(clauseList(`${model.theirs.name} gives`, termItems(state, draft.take), 'take', draft));
-    paper.append(head, clauses);
+    paper.dataset.paper = '';
+    paper.setAttribute('aria-label', title);
+    if (mine !== null) paper.dataset.result = mine.kind;
+    if (considering === row.playerId) paper.classList.add('is-thinking');
+
+    const top = element('div', 'dp-paper-top');
+    top.append(element('h3', 'dp-paper-title', title));
+    if (mine !== null) {
+      const stamp = element(
+        'span',
+        'dp-stamp',
+        mine.kind === 'agreed' ? COURT_WORDS.agreed : mine.kind === 'denied' ? COURT_WORDS.deniedStamp : COURT_WORDS.refused,
+      );
+      stamp.setAttribute('role', 'status');
+      top.append(stamp);
+    }
+    // How long the paper runs. The turns an offer of theirs still waits for an
+    // answer are not printed (the user, 2026-11-26); the rule still ends it.
+    const runs = paperRunsLine(peace, shown.give, shown.take);
+    if (runs !== null) top.append(element('p', 'dp-paper-sub', runs));
+    paper.append(top);
+
+    // The leader's words: once, on the paper, and nowhere else.
+    let quote: string | null = null;
+    if (considering === row.playerId) quote = COURT_WORDS.thinking;
+    else if (mine !== null) quote = mine.quote;
+    else if (theirsOpen) quote = offer === 'peace' ? COURT_WORDS.peaceOfferQuote : COURT_WORDS.offerQuote;
+    else if (said !== null && said.seatId === row.playerId) quote = said.quote;
+    if (quote !== null) paper.append(element('p', 'dp-paper-say', `“${quote}”`));
+
+    const heads = element('div', 'dp-paper-heads');
+    const swatch = (id: number): HTMLElement => {
+      const sw = element('i', 'dp-sw');
+      sw.style.setProperty('--sw', seatInks(playerById(state, id)).primary);
+      return sw;
+    };
+    const youHead = element('span', 'dp-paper-head');
+    youHead.append(swatch(seat), COURT_WORDS.youGive);
+    const themHead = element('span', 'dp-paper-head');
+    themHead.append(swatch(row.playerId), `${row.name} gives`);
+    heads.append(youHead, themHead);
+    paper.append(heads);
+
+    const scroll = element('div', 'dp-paper-scroll');
+    scroll.dataset.scroll = 'paper';
+    const rows = element('div', 'dp-paper-rows');
+    const groups = paperGroups(state, shown.give, shown.take);
+    if (groups.length === 0) {
+      rows.append(element('p', 'dp-paper-empty', peace ? COURT_WORDS.emptyPeace : COURT_WORDS.emptyExchange));
+    }
+    for (const group of groups) {
+      rows.append(element('p', 'dp-kind', group.label));
+      for (const half of ['give', 'take'] as const) {
+        const cell = element('div', 'dp-cell');
+        cell.dataset.half = half;
+        const items = group[half];
+        if (items.length === 0) cell.append(element('span', 'dp-cell-none', COURT_WORDS.nothing));
+        for (const item of items) cell.append(drawChip(state, item, shown[half], half, editable));
+        rows.append(cell);
+      }
+    }
+    scroll.append(rows);
+    paper.append(scroll);
+
+    // The one plain line.
+    const foot = paperFoot(row, model, mine, standing);
+    if (foot !== null) paper.append(foot);
     return paper;
   }
 
   /**
-   * The table under the trays: the paper ("On the table"), the reducer's
-   * sentence when the paper cannot be sent, the two questions, and the foot:
-   * Declare war at its left, then "Standing and deals" and Propose at its
-   * right (the board). With an offer of theirs open, the paper is their offer
-   * and the answers take the questions' place (`drawOffer`).
+   * The line under the paper: the result's one line, or, while your own paper
+   * waits on a person's answer, that it stands. Nothing else: the sentence
+   * under their offer and the warnings under your proposal were taken off
+   * (the user, 2026-11-26). A paper the reducer would refuse is greyed at
+   * Propose, with the reducer's own sentence on it (`drawActs`).
    */
-  function drawTable(state: GameState, model: DealPanelModel, draft: DealDraft, row: DiplomacyRow): HTMLElement {
-    const table = element('div', 'dp-table');
-    const foot = element('div', 'dp-foot');
-    if (row.relation !== 'war') foot.append(declareButton(row, 'declare'));
-    foot.append(element('span', 'dp-foot-gap'), dealsButton(row, model));
-    if (reading !== null && reading.seatId === row.playerId) {
-      const offer = drawOffer(state, model, row, reading.paper, draft);
-      if (offer !== null) {
-        table.append(offer.paper, offer.answers, foot);
-        return table;
+  function paperFoot(row: DiplomacyRow, model: DealPanelModel, mine: PaperResult | null, standing: number | null): HTMLElement | null {
+    const foot = element('p', 'dp-paper-foot');
+    foot.setAttribute('role', 'status');
+    foot.setAttribute('aria-live', 'polite');
+    if (mine !== null) {
+      if (mine.kind !== 'agreed') foot.classList.add('is-soft');
+      return writeWords(foot, mine.line);
+    }
+    if (standing !== null || (model.peace && row.weOffered)) {
+      foot.classList.add('is-soft');
+      foot.textContent = COURT_WORDS.yourOfferStands;
+      return foot;
+    }
+    return null;
+  }
+
+  // --- the controls under the paper -----------------------------------------------
+
+  /**
+   * The controls under the paper, by state:
+   *
+   * - their offer: Accept and Deny, the two largest controls (keys A and D),
+   *   and "Change the terms" as a quiet link under Deny;
+   * - after an answer: "Make a proposal" (or "New proposal"), and "See deals
+   *   in force" after an agreement;
+   * - your paper: Propose (key P), "What would make this work?" and Clear;
+   * - your paper waiting on a person's answer: "Withdraw your offer".
+   */
+  function drawActs(
+    state: GameState,
+    row: DiplomacyRow,
+    model: DealPanelModel,
+    view: TableView,
+    shown: DealDraft,
+    offer: OfferPaper | null,
+    standing: number | null,
+  ): HTMLElement {
+    const acts = element('div', 'dp-acts');
+    const mine = result !== null && result.seatId === row.playerId ? result : null;
+
+    if (offer !== null && mine === null) {
+      const accept = button('dp-act is-yes', '');
+      accept.dataset.focus = 'offer-accept';
+      accept.setAttribute('aria-keyshortcuts', 'A');
+      accept.append(COURT_WORDS.accept, element('span', 'dp-kbd', 'A'));
+      const acceptError = offer === 'peace' ? row.peaceError : model.proposals.find((paper) => paper.id === offer)?.acceptError ?? null;
+      if (acceptError !== null) {
+        accept.disabled = true;
+        accept.title = plain(acceptError);
+      } else {
+        accept.title = offer === 'peace' ? 'Sign their terms. The war ends now.' : 'Accept their offer';
+        accept.addEventListener('click', () => acceptOffer(state, row, offer, shown));
       }
-      reading = null;
+      const deny = button('dp-act', '');
+      deny.dataset.focus = 'offer-deny';
+      deny.setAttribute('aria-keyshortcuts', 'D');
+      deny.append(COURT_WORDS.deny, element('span', 'dp-kbd', 'D'));
+      const denyError = offer === 'peace' ? (model.peacePaper?.declineError ?? null) : null;
+      if (denyError !== null) {
+        deny.disabled = true;
+        deny.title = plain(denyError);
+      } else {
+        deny.title = 'Refuse their offer. Nothing changes hands.';
+        deny.addEventListener('click', () => denyOffer(row, offer, shown));
+      }
+      const denyColumn = element('div', 'dp-act-col');
+      const change = button('dp-quiet', COURT_WORDS.change);
+      change.dataset.focus = 'offer-change';
+      change.title = 'Deny their offer and copy its terms to your own paper, to change and propose';
+      if (denyError !== null) change.disabled = true;
+      else change.addEventListener('click', () => changeTerms(row, offer, shown));
+      denyColumn.append(deny, change);
+      acts.classList.add('is-answer');
+      acts.append(accept, denyColumn);
+      return acts;
     }
-    // Clearing is the interface's own verb and the only one on this sheet that
-    // is: the draft is not a command and nothing in the simulation has heard of
-    // it, so taking it back off the table asks nobody's permission.
-    const empty = termsAreEmpty(draft.give) && termsAreEmpty(draft.take);
-    const clear = button('dp-link', 'Clear the table');
-    clear.dataset.focus = 'clear';
-    if (empty) clear.classList.add('is-idle');
-    clear.disabled = empty;
-    clear.addEventListener('click', () => {
-      draft.give = {};
-      draft.take = {};
-      openAmounts.clear();
-      draw();
-    });
-    table.append(
-      paperBand(
-        state,
-        model,
-        draft,
-        'On the table',
-        // An empty exchange says nothing under the title: each side already
-        // says "Nothing".
-        empty && !model.peace ? null : paperRunsLine(state.turn, model.peace, draft.give, draft.take),
-        model.peace,
-        'The paper',
-        clear,
-      ),
-    );
 
-    const refused = empty ? null : draftError(state, options.getPlayerId(), row.playerId, draft, model.peace);
-    const note = model.blocked ?? refused;
-    if (note !== null) table.append(element('p', 'dp-say', note));
-    const last = model.yours.luxuries.filter((c) => c.copies === 1 && c.id && (draft.give.luxuries ?? []).includes(c.id));
-    if (last.length) {
-      table.append(
-        element(
-          'p',
-          'dp-warn',
-          `You are offering your last copy of ${last.map((c) => c.label).join(', ')}. You will lose access while the exchange runs.`,
-        ),
-      );
+    if (mine !== null && mine.kind !== 'refused') {
+      const fresh = button('dp-act is-send is-mid', mine.theirs ? COURT_WORDS.makeProposal : COURT_WORDS.newProposal);
+      fresh.dataset.focus = 'after-fresh';
+      fresh.addEventListener('click', () => {
+        result = null;
+        said = null;
+        focusAfter = 'send';
+        draw();
+      });
+      acts.append(fresh);
+      if (mine.kind === 'agreed') {
+        const see = button('dp-quiet', COURT_WORDS.seeDeals);
+        see.dataset.focus = 'after-deals';
+        see.setAttribute('aria-controls', 'diplomacy-deals');
+        see.addEventListener('click', () => {
+          dealsOpen = true;
+          focusAfter = 'deals-return';
+          draw();
+        });
+        acts.append(see);
+      }
+      return acts;
     }
-    // The warning reads the count: it shows when the copies offered take every
-    // copy free to build with, one of one or four of four.
-    const lastFree = model.yours.strategics.filter((c) => takesEveryFreeCopy(c, draft.give));
-    if (lastFree.length) table.append(element('p', 'dp-warn', lastFreeCopyLine(lastFree.map((c) => c.label))));
 
-    const ask = element('div', 'dp-ask');
-    ask.append(...drawCounterVerbs(model, draft, row));
-    table.append(ask);
+    if (standing !== null) {
+      const take = button('dp-quiet', COURT_WORDS.withdraw);
+      take.dataset.focus = 'withdraw';
+      const error = model.proposals.find((paper) => paper.id === standing)?.withdrawError ?? null;
+      if (error !== null) {
+        take.disabled = true;
+        take.title = plain(error);
+      } else {
+        take.addEventListener('click', () => {
+          options.withdrawDeal(standing);
+          draw();
+        });
+      }
+      acts.append(take);
+      return acts;
+    }
 
-    const send = button('btn btn-primary dp-send', dealButtonLabel(model, empty));
+    const empty = termsAreEmpty(shown.give) && termsAreEmpty(shown.take);
+    const refused = empty ? null : draftError(state, options.getPlayerId(), row.playerId, shown, model.peace);
+    const send = button('dp-act is-send', '');
     send.dataset.focus = 'send';
+    send.setAttribute('aria-keyshortcuts', 'P');
+    send.append(dealButtonLabel(model), element('span', 'dp-kbd', 'P'));
     if (model.blocked !== null) {
       send.disabled = true;
-      send.title = model.blocked;
-    } else if (considering === row.playerId) {
+      send.title = plain(model.blocked);
+    } else if (considering === row.playerId || !view.edit) {
       send.disabled = true;
       send.title = 'Waiting for their answer';
     } else if (empty && !model.peace) {
       send.disabled = true;
-      send.title = 'Put something on the table first';
+      send.title = 'Put something on the paper first';
     } else if (refused !== null) {
       send.disabled = true;
-      send.title = refused;
+      send.title = plain(refused);
     } else {
-      if (model.peace) {
-        send.title =
-          'These terms become the peace. Writing new terms takes back whatever either of you had already signed.';
-      }
-      send.addEventListener('click', () => {
-        const prior = new Set(options.getState().dealProposals.map((p) => p.id));
-        if (model.peace) options.offerPeace(row.playerId, true, { give: draft.give, take: draft.take });
-        else options.proposeDeal(row.playerId, draft.give, draft.take);
-        // **The answer, at once** (§12). The paper has just been logged, so the
-        // empire it was put to is asked before anything else happens. That is
-        // the whole of the audience: a player who proposes gets an answer while
-        // they are still standing at the table.
-        if (model.peace || options.getState().dealProposals.some((p) => p.by === options.getPlayerId() && p.to === row.playerId && !prior.has(p.id))) {
-          askAudienceFor(row.playerId, model.peace, true);
-        }
-        draw();
-      });
+      send.title = model.peace
+        ? 'Propose these terms of peace. New terms take back any signature already on the old ones.'
+        : 'Propose this deal';
+      send.addEventListener('click', () => propose(row, model, shown));
     }
-    foot.append(send);
-    table.append(foot);
-    return table;
+    acts.append(send);
+
+    const ask = button('dp-quiet', COURT_WORDS.ask);
+    ask.dataset.focus = 'ask';
+    if (model.blocked !== null || options.askCounter === undefined) {
+      ask.disabled = true;
+      if (model.blocked !== null) ask.title = plain(model.blocked);
+    } else if (empty && !model.peace) {
+      ask.disabled = true;
+      ask.title = 'Put something on the paper first';
+    } else if (considering === row.playerId) {
+      ask.disabled = true;
+    } else {
+      ask.title = `Ask the ${row.people} what would make this paper work`;
+      ask.addEventListener('click', () => askCounterFor(row, model, shown));
+    }
+    acts.append(ask);
+
+    const clear = button('dp-quiet', COURT_WORDS.clear);
+    clear.dataset.focus = 'clear';
+    clear.disabled = empty;
+    clear.addEventListener('click', () => {
+      drafts.set(row.playerId, { give: {}, take: {} });
+      said = null;
+      result = null;
+      draw();
+    });
+    acts.append(clear);
+    if (model.peace && row.weOffered) {
+      const take = button('dp-quiet', COURT_WORDS.withdraw);
+      take.dataset.focus = 'withdraw';
+      if (row.peaceError !== null) {
+        take.disabled = true;
+        take.title = plain(row.peaceError);
+      } else {
+        take.addEventListener('click', () => {
+          options.offerPeace(row.playerId, false);
+          draw();
+        });
+      }
+      acts.append(take);
+    }
+    return acts;
   }
 
-  /**
-   * The terms of an offer of theirs, from your side (`give` is what you would
-   * hand over), or `null` when it is no longer there. A copy, so the offer in
-   * the register is never edited through the trays.
-   */
-  function offerDraft(state: GameState, row: DiplomacyRow, which: number | 'peace'): DealDraft | null {
+  // --- the verbs: every write is a command, handed out through `options` ----------
+
+  /** Your side of an offer of theirs, from the register (`give` is what you hand over). */
+  function offerDraft(state: GameState, row: DiplomacyRow, which: OfferPaper): DealDraft | null {
     const seat = options.getPlayerId();
     if (which === 'peace') {
-      if (!row.theyOffered || row.weOffered) return null;
       const standing = peaceTermsOn(state, seat, row.playerId);
       if (standing === null) return { give: {}, take: {} };
       return {
@@ -2607,256 +2891,140 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     return raw ? { give: copyTerms(raw.take), take: copyTerms(raw.give) } : null;
   }
 
-  /**
-   * An offer from the other empire, opened on the table (batch SS6): their
-   * bargain, or their peace. Their terms are loaded on the table and shown in
-   * the trays, and the slip under the portrait asks for your answer. The
-   * answers sit under the table: Accept and Decline (for a peace, the peace
-   * button and "Send them home"), and "Change the terms", which makes their
-   * terms your draft to edit and send as your own proposal. Any edit to a chip
-   * or a clause does the same. Their offer stands until it is answered.
-   *
-   * `null` when the offer is no longer there.
-   */
-  function drawOffer(
-    state: GameState,
-    model: DealPanelModel,
-    row: DiplomacyRow,
-    which: number | 'peace',
-    shown: DealDraft,
-  ): { paper: HTMLElement; answers: HTMLElement } | null {
+  /** Accept their offer: their bargain, or their peace. The result goes on the paper. */
+  function acceptOffer(state: GameState, row: DiplomacyRow, which: OfferPaper, shown: DealDraft): void {
+    const terms = { give: copyTerms(shown.give), take: copyTerms(shown.take) };
     const seat = options.getPlayerId();
-    const answers = element('div', 'dp-ask is-answer');
-    let title: string;
-    let runs: string;
     if (which === 'peace') {
-      if (!row.theyOffered || row.weOffered) return null;
-      title = 'Their peace terms';
-      runs = paperRunsLine(state.turn, true, shown.give, shown.take);
-      const accept = button('btn btn-primary', peaceButtonLabel(row));
-      accept.dataset.focus = 'offer-accept';
-      if (row.peaceError !== null) {
-        accept.disabled = true;
-        accept.title = row.peaceError;
-      } else {
-        accept.title = 'Sign their terms. The war ends now.';
-        accept.addEventListener('click', () => {
-          options.offerPeace(row.playerId, true);
-          // A peace put up is a paper like any other, and it is answered at
-          // once (§12).
-          askAudienceFor(row.playerId, true);
-          reading = null;
-          draw();
-        });
-      }
-      answers.append(accept);
-      // The third answer, and the one a peace offer never had: a paper put to
-      // you may be **refused**, which takes it off the table (§12).
-      const home = button('btn', 'Send them home');
-      home.dataset.focus = 'offer-decline';
-      const declineError = model.peacePaper?.declineError ?? declinePeaceError(state, seat, row.playerId);
-      if (declineError !== null) {
-        home.disabled = true;
-        home.title = declineError;
-      } else {
-        home.title = `Refuse the ${row.people}' terms and take them off the table`;
-        home.addEventListener('click', () => {
-          options.declinePeace(row.playerId);
-          forgetTalk();
-          draw();
-        });
-      }
-      answers.append(home);
-    } else {
-      const proposal = model.proposals.find((paper) => paper.id === which && !paper.mine);
-      if (!proposal) return null;
-      title = 'Their offer';
-      runs = paperRunsLine(state.turn, false, shown.give, shown.take);
-      const accept = button('btn btn-primary', 'Accept');
-      accept.dataset.focus = 'offer-accept';
-      if (proposal.acceptError !== null) {
-        accept.disabled = true;
-        accept.title = proposal.acceptError;
-      } else {
-        accept.addEventListener('click', () => {
-          options.answerDeal(proposal.id, true);
-          reading = null;
-          draw();
-        });
-      }
-      const decline = button('btn', 'Decline');
-      decline.dataset.focus = 'offer-decline';
-      decline.addEventListener('click', () => {
-        options.answerDeal(proposal.id, false);
-        reading = null;
+      options.offerPeace(row.playerId, true);
+      if (warBetween(options.getState(), seat, row.playerId) !== undefined) {
         draw();
-      });
-      answers.append(accept, decline);
+        return;
+      }
+    } else {
+      options.answerDeal(which, true);
+      if (options.getState().dealProposals.some((paper) => paper.id === which)) {
+        draw();
+        return;
+      }
     }
-    const change = button('btn', 'Change the terms');
-    change.dataset.focus = 'offer-change';
-    change.title = 'Make their terms your paper, to edit and send as your own proposal';
-    change.addEventListener('click', () => {
-      takeOffer();
-      focusAfter = 'send';
-      draw();
-    });
-    const back = button('btn btn-quiet', 'Back to your paper');
-    back.dataset.focus = 'offer-back';
-    back.addEventListener('click', () => {
-      reading = null;
-      draw();
-    });
-    answers.append(change, back);
-    const paper = paperBand(state, model, shown, title, runs, which === 'peace', 'Their offer', null);
-    paper.classList.add('is-offer');
-    return { paper, answers };
+    result = {
+      seatId: row.playerId,
+      kind: 'agreed',
+      theirs: true,
+      terms,
+      peace: which === 'peace',
+      quote: null,
+      line: agreedSentence(state, row.name, terms, which === 'peace'),
+    };
+    fly = true;
+    focusAfter = 'after-fresh';
+    draw();
   }
 
-  /**
-   * Redraws the table under the trays alone, and the court's slip, so a
-   * figure being typed keeps its field and its cursor. A figure typed into
-   * their offer makes it your draft, so the slip stops asking for an answer.
-   */
-  function repaintTable(): void {
-    const state = options.getState();
-    const row = chosenCourt(courtStrip(state, options.getPlayerId()), selectedId);
-    if (!row) return;
-    const model = dealPanel(state, options.getPlayerId(), row.playerId);
-    body.querySelector('.dp-table')?.replaceWith(drawTable(state, model, draftFor(row.playerId), row));
-    const offerOpen = reading !== null && reading.seatId === row.playerId;
-    body.querySelector('.dp-slip')?.replaceWith(drawSlip(row, model, offerOpen));
-    markOverflow();
+  /** Sends the answer no to their offer. `true` when it left the table. */
+  function sendDeny(row: DiplomacyRow, which: OfferPaper): boolean {
+    if (which === 'peace') {
+      options.declinePeace(row.playerId);
+      return !hasPeaceOffer(options.getState(), row.playerId, options.getPlayerId());
+    }
+    options.answerDeal(which, false);
+    return !options.getState().dealProposals.some((paper) => paper.id === which);
   }
 
-  /**
-   * Fades the foot of a list that has more below it than it shows (the
-   * paper's clauses, a long luxury group, the strip), so a cut row reads as
-   * "scroll for more" rather than as a fault. Asked after layout, on every
-   * draw.
-   */
-  function markOverflow(): void {
-    for (const node of body.querySelectorAll<HTMLElement>('[data-scroll]')) {
-      const mark = (): void => {
-        node.classList.toggle('is-overflow', node.scrollTop + node.clientHeight < node.scrollHeight - 1);
+  /** Deny their offer. Nothing changes hands, and the paper says so. */
+  function denyOffer(row: DiplomacyRow, which: OfferPaper, shown: DealDraft): void {
+    const terms = { give: copyTerms(shown.give), take: copyTerms(shown.take) };
+    if (sendDeny(row, which)) {
+      result = {
+        seatId: row.playerId,
+        kind: 'denied',
+        theirs: true,
+        terms,
+        peace: which === 'peace',
+        quote: null,
+        line: [{ text: COURT_WORDS.deniedLine }],
       };
-      mark();
-      node.onscroll = mark;
+      focusAfter = 'after-fresh';
     }
+    draw();
   }
 
   /**
-   * The two questions a player may put to the empire across the table before
-   * they send anything (§12).
-   *
-   * Both are **pure reads**: nothing is proposed, the answer is written into the
-   * draft, and the player sends it, or edits it first, which is the reason it
-   * goes into the draft rather than onto a card of its own.
-   *
-   * Each is greyed with its own reason when it has nothing to ask about, this
-   * interface's rule everywhere a gate exists: a button that vanishes is a rule
-   * a player cannot learn.
+   * "Change the terms": you answer their offer with no, and its terms become
+   * your own paper, to change and propose. A proposal comes only after an
+   * answer (the ruling of 2026-11-25), so the offer is denied first.
    */
-  function drawCounterVerbs(model: DealPanelModel, draft: DealDraft, row: DiplomacyRow): HTMLElement[] {
-    const offering = !termsAreEmpty(draft.give);
-    const anything = offering || !termsAreEmpty(draft.take);
-
-    const work = button('btn', 'What would make this work?');
-    work.dataset.focus = 'work';
-    if (model.blocked !== null) {
-      work.disabled = true;
-      work.title = model.blocked;
-    } else if (!anything && !model.peace) {
-      work.disabled = true;
-      work.title = 'Put something on the table first';
-    } else {
-      work.title = `Ask the ${row.people} what would make this paper work`;
-      work.addEventListener('click', () => {
-        askCounterFor(row.playerId, draft, 'work');
-        draw();
-      });
+  function changeTerms(row: DiplomacyRow, which: OfferPaper, shown: DealDraft): void {
+    const terms = { give: copyTerms(shown.give), take: copyTerms(shown.take) };
+    if (sendDeny(row, which)) {
+      drafts.set(row.playerId, terms);
+      result = null;
+      said = null;
+      focusAfter = 'send';
     }
-
-    const gift = button('btn', 'What would you give for this?');
-    gift.dataset.focus = 'gift';
-    if (model.blocked !== null) {
-      gift.disabled = true;
-      gift.title = model.blocked;
-    } else if (!offering) {
-      // The question is "for this", and there has to be a *this*: the paper it
-      // asks about offers something and asks for nothing (`counterTerms`).
-      gift.disabled = true;
-      gift.title = 'Offer something first';
-    } else {
-      gift.title = `Ask the ${row.people} what they would give for what you offer`;
-      gift.addEventListener('click', () => {
-        askCounterFor(row.playerId, draft, 'give');
-        draw();
-      });
-    }
-    return [work, gift];
+    draw();
   }
 
   /**
-   * Puts the paper that was just sent to the empire it was sent to.
-   *
-   * The bargain has an id and the peace paper has none (it rides on the war
-   * row, `wars.ts`), so the id is looked up here, off the register, rather
-   * than being remembered from the command: the reducer allocates it, and
-   * reading it back is the one way this file can be sure it is naming the
-   * paper that actually landed.
+   * Propose: the exchange, or at war the peace with its terms. Then the paper
+   * is put to the empire it was sent to, and their answer comes back on the
+   * paper (§12).
    */
-  function askAudienceFor(targetId: number, peace: boolean, clearOnYes = false): void {
-    envoy = null;
-    counter = null;
+  function propose(row: DiplomacyRow, model: DealPanelModel, shown: DealDraft): void {
+    const seat = options.getPlayerId();
+    const terms = { give: copyTerms(shown.give), take: copyTerms(shown.take) };
+    result = null;
+    said = null;
+    if (model.peace) {
+      options.offerPeace(row.playerId, true, { give: shown.give, take: shown.take });
+      if (hasPeaceOffer(options.getState(), seat, row.playerId)) askAudienceFor(row, terms, true);
+    } else {
+      const prior = new Set(options.getState().dealProposals.map((paper) => paper.id));
+      options.proposeDeal(row.playerId, shown.give, shown.take);
+      const landed = options.getState().dealProposals.find(
+        (paper) => paper.by === seat && paper.to === row.playerId && !prior.has(paper.id),
+      );
+      if (landed !== undefined) askAudienceFor(row, terms, false, landed.id);
+    }
+    draw();
+  }
+
+  /**
+   * Puts the paper just sent to the empire it was sent to. A luxury they hold
+   * one copy of, or a strategic row that asks for every copy they can lend,
+   * is the copy a refusal is most likely about, and the leader names it.
+   */
+  function askAudienceFor(row: DiplomacyRow, terms: DealDraft, peace: boolean, dealId?: number): void {
     considering = null;
     audiencesAsked += 1;
     const ask = options.askAudience;
     if (ask === undefined) return;
-    if (peace) {
-      hear(targetId, ask(targetId), (answer) => ({ ...answer, peace: true }), clearOnYes);
-      return;
-    }
-    const seat = options.getPlayerId();
-    const papers = options
-      .getState()
-      .dealProposals.filter((paper) => paper.by === seat && paper.to === targetId);
-    const paper = papers[papers.length - 1];
-    if (!paper) return;
-    // A luxury they hold one copy of, or a strategic row that asks for every
-    // copy they can lend: the copy the envoy's refusal is most likely about.
     const state = options.getState();
-    const lastCopy =
-      (paper.take.luxuries ?? []).find((id) => resourceCopies(state, targetId, id) === 1) ??
-      (paper.take.strategics ?? []).find((row) => lendableCopies(state, targetId, row.id) <= row.copies)?.id;
-    hear(
-      targetId,
-      ask(targetId, paper.id),
-      (answer) => ({ ...answer, ...(lastCopy ? { lastCopy: resourceDef(lastCopy).name } : {}) }),
-      clearOnYes,
-    );
-  }
-
-  /**
-   * Takes the envoy's answer, now or when it arrives. A later answer redraws the
-   * sheet, unless a newer question has been asked since or the sheet is down.
-   * `clearOnYes` empties that seat's draft on a yes, as the send button does.
-   */
-  function hear(
-    targetId: number,
-    reply: EnvoyAnswer | null | Promise<EnvoyAnswer | null>,
-    dress: (answer: EnvoyAnswer) => EnvoyAnswer,
-    clearOnYes: boolean,
-  ): void {
+    const lastCopy = peace
+      ? undefined
+      : (terms.take.luxuries ?? []).find((id) => resourceCopies(state, row.playerId, id) === 1) ??
+        (terms.take.strategics ?? []).find((loan) => lendableCopies(state, row.playerId, loan.id) <= loan.copies)?.id;
+    const reply = peace ? ask(row.playerId) : ask(row.playerId, dealId);
     const settle = (answer: EnvoyAnswer | null): void => {
       if (answer === null) return;
-      envoy = { seatId: targetId, answer: dress(answer) };
-      if (clearOnYes && answer.accepted) {
-        const draft = drafts.get(targetId);
-        if (draft) {
-          draft.give = {};
-          draft.take = {};
-        }
+      const dressed: EnvoyAnswer = { ...answer, peace, ...(lastCopy === undefined ? {} : { lastCopy: resourceDef(lastCopy).name }) };
+      const words = audienceCopy(dressed);
+      if (answer.accepted) {
+        result = {
+          seatId: row.playerId,
+          kind: 'agreed',
+          theirs: false,
+          terms,
+          peace,
+          quote: words.quote,
+          line: agreedSentence(options.getState(), row.name, terms, peace),
+        };
+        drafts.set(row.playerId, { give: {}, take: {} });
+        fly = true;
+        focusAfter = 'after-fresh';
+      } else {
+        result = { seatId: row.playerId, kind: 'refused', theirs: false, terms, peace, quote: words.quote, line: [{ text: words.detail }] };
       }
     };
     if (!(reply instanceof Promise)) {
@@ -2864,7 +3032,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       return;
     }
     const asked = audiencesAsked;
-    considering = targetId;
+    considering = row.playerId;
     void reply.then((answer) => {
       if (asked !== audiencesAsked) return;
       considering = null;
@@ -2874,149 +3042,137 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
   }
 
   /**
-   * Asks one of the two counter questions and writes what comes back into the
-   * draft.
-   *
-   * *"What would you give for this?"* is the same read with **nothing asked
-   * for**: the paper put to them offers what you have written and asks for
-   * nothing, and they answer with their own side. That is how `counterTerms`
-   * tells the two questions apart, and it is why this sends `{}` rather than a
-   * flag.
+   * "What would make this work?": a pure read of the bot's own valuation. The
+   * terms it would sign are written onto your paper, and the leader says so
+   * on the paper. A paper that asks for nothing asks what they would give for
+   * it (`counterTerms` reads the question off the paper).
    */
-  function askCounterFor(targetId: number, draft: DealDraft, question: CounterQuestion): void {
-    envoy = null;
-    counter = null;
+  function askCounterFor(row: DiplomacyRow, model: DealPanelModel, shown: DealDraft): void {
     const ask = options.askCounter;
     if (ask === undefined) return;
-    const answer = ask(targetId, draft.give, question === 'give' ? {} : draft.take);
-    if (answer === null) return;
-    counter = { seatId: targetId, question, answer };
+    const answer = ask(row.playerId, shown.give, shown.take);
+    result = null;
+    if (answer === null) {
+      draw();
+      return;
+    }
     if (answer.terms !== null) {
-      draft.give = answer.terms.give;
-      draft.take = answer.terms.take;
-      openAmounts.clear();
+      drafts.set(row.playerId, { give: copyTerms(answer.terms.give), take: copyTerms(answer.terms.take) });
+      said = { seatId: row.playerId, quote: COURT_WORDS.counterYes };
+    } else {
+      said = {
+        seatId: row.playerId,
+        quote: answer.refusal !== null ? plain(answer.refusal) : model.peace ? COURT_WORDS.counterNoPeace : COURT_WORDS.counterNo,
+      };
     }
+    draw();
   }
 
-  /** One offer in the drawer, with the button that answers it. */
-  function waitRow(text: OfferLine, action: HTMLButtonElement, mine: boolean): HTMLElement {
-    const wait = element('div', `dp-wait${mine ? ' is-mine' : ''}`);
-    if (!mine) wait.append(courtMarkNode('envelope', 'dp-envelope'));
-    const words = element('span', 'dp-wait-text');
-    words.append(element('b', '', text.head), document.createTextNode(text.text));
-    wait.append(words, action);
-    return wait;
+  // --- the table ------------------------------------------------------------------
+
+  function drawTable(
+    state: GameState,
+    row: DiplomacyRow,
+    model: DealPanelModel,
+    view: TableView,
+    shown: DealDraft,
+    offer: OfferPaper | null,
+    standing: number | null,
+  ): HTMLElement {
+    const table = element('section', 'dp-table');
+    table.dataset.ground = view.ground;
+    table.dataset.table = '';
+    table.setAttribute('aria-label', `The table with the ${row.people}`);
+    const top = element('div', 'dp-table-top');
+    const ribbon = element('p', 'dp-ribbon');
+    if (view.ribbonMark !== null) ribbon.append(courtMarkNode(view.ribbonMark, 'dp-ribbon-mark'));
+    ribbon.append(view.ribbon);
+    top.append(ribbon);
+    if (view.ground === 'offer') top.append(ribbonEdge());
+    const mid = element('div', 'dp-mid');
+    mid.append(drawPaper(state, row, model, view, shown, offer, standing));
+    mid.append(drawActs(state, row, model, view, shown, offer, standing));
+    table.append(top, mid);
+    if (view.ground === 'offer') {
+      const foot = element('div', 'dp-table-foot');
+      foot.append(ribbonEdge());
+      table.append(foot);
+    }
+    return table;
   }
 
-  /**
-   * **The drawer** (fourth pass, `frame-2-drawer`, the answer to the user's
-   * "What happens if you click standing and deals?"): it covers the trays and
-   * the table, and lists where you stand with this court and the deals
-   * between you, every line from `standingAndDeals`. The × and Escape close
-   * it back to the trays. Reading an offer closes it and opens the offer on
-   * the table.
-   */
-  function drawDrawer(state: GameState, row: DiplomacyRow, model: DealPanelModel): HTMLElement {
-    const read = standingAndDeals(state, options.getPlayerId(), row, model);
-    const drawer = element('aside', 'dp-drawer');
-    drawer.id = 'diplomacy-standing';
-    drawer.setAttribute('aria-label', DRAWER_WORDS.title);
+  /** The gilt edge of the offer's ribbon, with its stars, moons and suns (`plateRibbon.css`). */
+  function ribbonEdge(): HTMLElement {
+    const edge = element('i', 'dp-edge plate-ribbon-edge');
+    edge.setAttribute('aria-hidden', 'true');
+    edge.style.setProperty('--plate-star', `url("${orderFaceMarkUri('star')}")`);
+    edge.style.setProperty('--plate-sun', `url("${orderFaceMarkUri('sun')}")`);
+    edge.style.setProperty('--plate-moon', `url("${orderFaceMarkUri('moon')}")`);
+    return edge;
+  }
 
-    const head = element('div', 'dp-drawer-head');
-    const shut = button('statecraft-close dp-drawer-close', '×');
-    shut.setAttribute('aria-label', DRAWER_WORDS.close);
-    shut.dataset.focus = 'drawer-close';
-    shut.addEventListener('click', closeDrawer);
-    head.append(element('h3', 'dp-drawer-title', DRAWER_WORDS.title), element('span', 'dp-drawer-back', DRAWER_WORDS.back), shut);
-    drawer.append(head);
+  // --- Deals in force ----------------------------------------------------------------
 
-    drawer.append(heading(DRAWER_WORDS.standing));
-    for (const line of read.standing) {
-      const node = element('div', `dp-ln${line.relation === undefined ? '' : ` is-${line.relation}`}`);
-      node.append(element('span', '', line.label), element('b', '', line.value));
-      drawer.append(node);
-    }
-
-    const force = heading(DRAWER_WORDS.inForce, DRAWER_WORDS.turnsLeft);
-    force.title = dealFootSentence();
-    drawer.append(force);
-    if (read.inForce.length === 0) drawer.append(element('p', 'dp-none', `Nothing stands between you and the ${row.people}.`));
-    for (const deal of read.inForce) {
-      const line = element('div', 'dp-deal');
-      const terms = element('span', 'dp-deal-terms');
-      terms.append(
-        element('span', '', `You give ${deal.give.join(', ')}`),
-        element('span', '', `You receive ${deal.take.join(', ')}`),
-      );
-      const left = element('b', 'dp-deal-left', figure(deal.turnsLeft));
-      left.title = deal.turnsLeft === 1 ? 'One turn left' : `${figure(deal.turnsLeft)} turns left`;
-      line.append(terms, left);
-      drawer.append(line);
-    }
-
-    drawer.append(heading(DRAWER_WORDS.waiting));
-    if (read.waiting.length === 0) drawer.append(element('p', 'dp-none', DRAWER_WORDS.none));
-    for (const item of read.waiting) {
-      const open = button('btn dp-small', DRAWER_WORDS.read);
-      open.append(courtMarkNode('arrow', 'dp-arrow'));
-      open.dataset.focus = `read:${item.paper}`;
-      open.addEventListener('click', () => {
-        reading = { seatId: row.playerId, paper: item.paper };
-        drawerOpen = false;
-        draw();
-      });
-      drawer.append(waitRow(item, open, false));
-    }
-
-    drawer.append(heading(DRAWER_WORDS.mine));
-    if (read.mine.length === 0) drawer.append(element('p', 'dp-none', DRAWER_WORDS.none));
-    for (const item of read.mine) {
-      const take = button('btn dp-small', item.action);
-      take.dataset.focus = item.paper === 'peace' ? 'peace' : `withdraw:${item.paper}`;
-      if (item.error !== null) {
-        take.disabled = true;
-        take.title = item.error;
-      } else {
-        const paper = item.paper;
-        if (paper === 'peace') {
-          take.title = 'Take your offer back off the table';
-          take.addEventListener('click', () => {
-            options.offerPeace(row.playerId, false);
-            draw();
-          });
-        } else {
-          take.addEventListener('click', () => {
-            options.withdrawDeal(paper);
-            draw();
-          });
-        }
-      }
-      drawer.append(waitRow(item, take, true));
-    }
-    return drawer;
+  /** One deal's goods, one way, as chips without controls. */
+  function flowChips(state: GameState, terms: DealTerms): HTMLElement {
+    const line = element('span', 'dp-flow');
+    const items = termItems(state, terms);
+    if (items.length === 0) line.append(element('span', 'dp-cell-none', COURT_WORDS.nothing));
+    for (const item of items) line.append(drawChip(state, item, terms, 'take', false));
+    return line;
   }
 
   /**
-   * The desk: the act tabs, one tray a side, and the table under them, with
-   * the drawer over all three while it is open.
-   *
-   * The shape the user asked for (2026-09-03: *"steal inspiration from civ and
-   * make our trade screen a bit more similar"*), laid out as layout B with the
-   * strip of courts. Every greyed control carries the simulation's own
-   * sentence, and every write is a command handed out through `options`: this
-   * file never touches the state, which is the bargain
-   * `diplomacyScreen.test.ts` pins by reading the source.
+   * **Deals in force**: the accepted deals only, with every court, each with
+   * what flows each way and the turns left. One large button at the bottom
+   * right goes back to the offers (the user, 2026-11-26: no second exit
+   * beside the close button).
    */
-  function drawDesk(state: GameState, row: DiplomacyRow, model: DealPanelModel, shown: DealDraft, offerOpen: boolean): HTMLElement {
-    const desk = element('section', `dp-desk${offerOpen ? ' is-reading' : ''}`);
-    desk.setAttribute('aria-label', `The table with the ${row.people}`);
-    desk.append(drawActs(row, model));
-    const trays = element('div', 'dp-trays');
-    trays.append(drawTray(row, model, model.yours, shown, 'give'), drawTray(row, model, model.theirs, shown, 'take'));
-    desk.append(trays, drawTable(state, model, shown, row));
-    if (drawerOpen) desk.append(drawDrawer(state, row, model));
-    return desk;
+  function drawDeals(state: GameState, seat: number): HTMLElement {
+    const panel = element('aside', 'dp-deals');
+    panel.id = 'diplomacy-deals';
+    panel.setAttribute('role', 'region');
+    panel.setAttribute('aria-label', COURT_WORDS.dealsInForce);
+    const head = element('h3', 'dp-deals-h', COURT_WORDS.dealsInForce);
+    head.title = dealFootSentence();
+    panel.append(head);
+    const list = element('div', 'dp-deals-list');
+    list.dataset.scroll = 'deals';
+    const deals = dealsInForce(state, seat);
+    if (deals.length === 0) list.append(element('p', 'dp-deals-none', COURT_WORDS.noDeals));
+    for (const deal of deals) {
+      const deed = element('article', `dp-deed${deal.fresh ? ' is-new' : ''}`);
+      deed.setAttribute('aria-label', `${deal.name} of the ${deal.people}, ${whole(deal.turnsLeft)} ${COURT_WORDS.turnsLeft}`);
+      deed.append(courtFace(state, deal.playerId));
+      deed.append(element('span', 'dp-deed-name', `${deal.name} of the ${deal.people}`));
+      const turns = element('span', 'dp-deed-turns');
+      turns.append(element('b', 'dp-fig', whole(deal.turnsLeft)), element('small', '', COURT_WORDS.turnsLeft));
+      deed.append(turns);
+      const flows = element('span', 'dp-deed-flow');
+      const giveLine = element('span', 'dp-deed-line');
+      giveLine.append(element('em', '', COURT_WORDS.youGive), flowChips(state, deal.give));
+      const getLine = element('span', 'dp-deed-line');
+      getLine.append(element('em', '', COURT_WORDS.youGet), flowChips(state, deal.take));
+      flows.append(giveLine, getLine);
+      deed.append(flows);
+      const bar = element('span', 'dp-deed-bar');
+      const fill = element('i', '');
+      fill.style.width = `${Math.min(100, (100 * deal.turnsLeft) / RULES.war.dealTurns).toFixed(1)}%`;
+      bar.append(fill);
+      deed.append(bar);
+      list.append(deed);
+    }
+    panel.append(list);
+    const foot = element('div', 'dp-deals-foot');
+    const back = button('dp-act is-send', COURT_WORDS.returnToOffers);
+    back.dataset.focus = 'deals-return';
+    back.addEventListener('click', closeDeals);
+    foot.append(back);
+    panel.append(foot);
+    return panel;
   }
+
+  // --- drawing the whole sheet ----------------------------------------------------------
 
   function draw(): void {
     // The shell never paints a sheet that is down (`refresh` guards, `open`
@@ -3028,15 +3184,12 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       forgetTalk();
       considering = null;
       audiencesAsked += 1;
-      openAmounts.clear();
       selectedId = null;
-      drawerOpen = false;
+      dealsOpen = false;
       draftGame = state;
       draftSeat = seat;
     }
-    // The focus and the scrolled lists are kept by key across the redraw, so a
-    // chip picked with the keyboard keeps the focus, and a long luxury list
-    // stays where it was scrolled.
+    // The focus and the scrolled lists are kept by key across the redraw.
     const active = document.activeElement;
     const focusKey =
       focusAfter ?? (active instanceof HTMLElement && body.contains(active) ? (active.dataset.focus ?? null) : null);
@@ -3046,75 +3199,165 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       scrolls.set(node.dataset.scroll ?? '', node.scrollTop);
     }
     body.replaceChildren();
+    paintHead(state, seat);
 
-    // Every other court at the table is on the strip; only the courts this
-    // seat has met can be chosen (the ruling). The strip and the desk read the
-    // same list, so the desk can never be drawing a court the strip hides.
     const strip = courtStrip(state, seat);
     const chosen = chosenCourt(strip, selectedId);
-    if (chosen?.playerId !== selectedId) reading = null;
+    if (chosen?.playerId !== selectedId) {
+      result = null;
+      said = null;
+    }
     selectedId = chosen?.playerId ?? null;
-    paintFacts(state, strip);
+    if (result !== null && result.seatId !== selectedId) result = null;
 
     const room = element('div', 'dp-room');
-    tip = element('div', 'dp-tip');
-    tip.hidden = true;
-    tip.setAttribute('aria-hidden', 'true');
-    room.append(drawStrip(strip, chosen));
     if (chosen === null) {
-      const empty = element('section', 'dp-desk is-empty');
-      empty.append(
-        element(
-          'p',
-          'dp-none',
-          strip.length === 0
-            ? 'There is nobody to bargain with yet.'
-            : 'You have met nobody yet. Send somebody out to look: an empire whose land, ' +
-                'town or people you find appears here.',
-        ),
-      );
-      room.append(empty);
-      adoptOffer = null;
-    } else {
-      const model = dealPanel(state, seat, chosen.playerId);
-      const draft = draftFor(chosen.playerId);
-      trimTownTerms(draft.give, model.yours.cities);
-      trimTownTerms(draft.take, model.theirs.cities);
-      const offer = reading !== null && reading.seatId === chosen.playerId ? offerDraft(state, chosen, reading.paper) : null;
-      if (offer === null) reading = null;
-      adoptOffer =
-        offer === null
-          ? null
-          : () => {
-              drafts.set(chosen.playerId, offer);
-              reading = null;
-              envoy = null;
-              counter = null;
-              openAmounts.clear();
-              adoptOffer = null;
-            };
-      room.append(drawFigure(state, chosen, model, offer !== null));
-      room.append(drawDesk(state, chosen, model, offer ?? draft, offer !== null));
+      room.dataset.mode = 'empty';
+      const empty = element('section', 'dp-empty');
+      empty.append(element('p', '', strip.length === 0 && diplomacyRows(state, seat).length === 0 ? COURT_WORDS.nobody : COURT_WORDS.unmet));
+      room.append(empty, drawRail(state, strip, null));
+      body.append(room);
+      if (dealsOpen) body.append(drawDeals(state, seat));
+      restore(scrolls, focusKey);
+      return;
     }
-    body.append(room, tip);
 
+    const model = dealPanel(state, seat, chosen.playerId);
+    liveModel = model;
+    const draftNow = draftFor(chosen.playerId);
+    trimTownTerms(draftNow.give, model.yours.cities);
+    trimTownTerms(draftNow.take, model.theirs.cities);
+    const offer = offerWaiting(chosen, model);
+    const offerTerms = offer === null ? null : offerDraft(state, chosen, offer);
+    // Your own paper to them, standing and not yet answered (a person's seat,
+    // or an answer still on its way).
+    const standing = chosen.relation === 'war' ? null : model.proposals.find((paper) => paper.mine)?.id ?? null;
+    // An offer of theirs comes before anything of yours: a result of your own
+    // paper gives way to it (the ruling of 2026-11-25).
+    if (offerTerms !== null && result !== null && !result.theirs) result = null;
+    const mine = result !== null && result.seatId === chosen.playerId ? result : null;
+    const view = tableView({
+      offerOpen: offerTerms !== null,
+      result: mine === null ? null : { kind: mine.kind, theirs: mine.theirs, peace: mine.peace },
+      war: model.peace,
+      waiting: standing !== null && considering !== chosen.playerId,
+      thinking: considering === chosen.playerId,
+    });
+    // What the paper shows: the result's terms, their offer, your standing
+    // paper, or your draft.
+    const standingTerms = standing === null ? null : (() => {
+      const raw = state.dealProposals.find((paper) => paper.id === standing);
+      return raw === undefined ? null : { give: copyTerms(raw.give), take: copyTerms(raw.take) };
+    })();
+    const shown: DealDraft =
+      mine !== null && mine.kind !== 'refused' ? mine.terms
+        : offerTerms !== null && mine === null ? offerTerms
+          : standingTerms !== null && considering !== chosen.playerId ? standingTerms
+            : draftNow;
+
+    room.dataset.mode = view.mode;
+    const you = element('section', 'dp-side is-you');
+    you.setAttribute('aria-label', 'Your side');
+    you.append(drawSeat(state, seat, true, null));
+    const them = element('section', 'dp-side is-them');
+    them.setAttribute('aria-label', chosen.name);
+    them.append(drawSeat(state, chosen.playerId, false, chosen));
+    const agreed = mine !== null && mine.kind === 'agreed' ? mine : null;
+    if (agreed !== null) {
+      const youGot = drawGot(state, agreed.terms.take);
+      const theyGot = drawGot(state, agreed.terms.give);
+      if (youGot !== null) you.append(youGot);
+      if (theyGot !== null) them.append(theyGot);
+    }
+    if (view.mode === 'bench') {
+      you.append(drawShelf(chosen, model, model.yours, draftNow.give, 'give', view));
+      them.append(drawShelf(chosen, model, model.theirs, draftNow.take, 'take', view));
+    }
+    them.append(drawSideFoot(chosen));
+    room.append(you, drawTable(state, chosen, model, view, shown, mine === null ? offer : null, standing), them, drawRail(state, strip, chosen));
+    body.append(room);
+    if (dealsOpen) body.append(drawDeals(state, seat));
+    restore(scrolls, focusKey);
+    if (fly) {
+      fly = false;
+      if (!still()) flight(chosen.playerId, seat);
+    }
+  }
+
+  /** Puts the scrolled lists back where they were, and the keyboard on its control. */
+  function restore(scrolls: Map<string, number>, focusKey: string | null): void {
     for (const node of body.querySelectorAll<HTMLElement>('[data-scroll]')) {
       const top = scrolls.get(node.dataset.scroll ?? '');
       if (top !== undefined) node.scrollTop = top;
     }
-    markOverflow();
-    if (focusKey !== null) {
-      const target = Array.from(body.querySelectorAll<HTMLElement>('[data-focus]')).find(
-        (node) => node.dataset.focus === focusKey,
-      );
-      target?.focus({ preventScroll: true });
-    }
+    if (focusKey === null) return;
+    const target = Array.from(overlay.querySelectorAll<HTMLElement>('[data-focus]')).find(
+      (node) => node.dataset.focus === focusKey,
+    );
+    if (target !== undefined && !(target as HTMLButtonElement).disabled) target.focus({ preventScroll: true });
   }
 
   /**
-   * The arrow keys on the strip: move the keyboard to the next met court
-   * (`stripStep`). Moving does not choose; Enter (a press of the mark) does.
-   * `true` when the key was the strip's.
+   * Repaints the controls under the paper, so a gold figure being typed keeps
+   * its field and its cursor, and Propose follows every figure.
+   */
+  function repaintLive(): void {
+    const state = options.getState();
+    const seat = options.getPlayerId();
+    const row = chosenCourt(courtStrip(state, seat), selectedId);
+    if (!row) return;
+    const model = dealPanel(state, seat, row.playerId);
+    const draftNow = draftFor(row.playerId);
+    const mine = result !== null && result.seatId === row.playerId ? result : null;
+    const view = tableView({
+      offerOpen: false,
+      result: mine === null ? null : { kind: mine.kind, theirs: mine.theirs, peace: mine.peace },
+      war: model.peace,
+      waiting: false,
+      thinking: considering === row.playerId,
+    });
+    body.querySelector('.dp-acts')?.replaceWith(drawActs(state, row, model, view, draftNow, null, null));
+    if (mine === null) body.querySelector('.dp-paper .dp-paper-say')?.remove();
+  }
+
+  /**
+   * The goods leave the paper for the side that gets them, and the paper keeps
+   * its record. Only on an agreement, and never with reduced motion.
+   */
+  function flight(themId: number, youId: number): void {
+    const frame = body.getBoundingClientRect();
+    let order = 0;
+    for (const [half, toSeat] of [['give', themId], ['take', youId]] as const) {
+      const to = body.querySelector<HTMLElement>(`.dp-portrait[data-seat="${toSeat}"]`);
+      if (!to || typeof to.animate !== 'function') continue;
+      const goal = to.getBoundingClientRect();
+      for (const chip of body.querySelectorAll<HTMLElement>(`.dp-paper .dp-cell[data-half="${half}"] .dp-chip`)) {
+        const from = chip.getBoundingClientRect();
+        const ghost = chip.cloneNode(true) as HTMLElement;
+        ghost.classList.add('dp-fly');
+        ghost.style.left = `${from.left - frame.left}px`;
+        ghost.style.top = `${from.top - frame.top}px`;
+        body.append(ghost);
+        const dx = goal.left + goal.width / 2 - (from.left + from.width / 2);
+        const dy = goal.top + goal.height / 2 - (from.top + from.height / 2);
+        const motion = ghost.animate(
+          [
+            { transform: 'translate(0, 0)', opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.7)`, opacity: 0.1 },
+          ],
+          { duration: 750, delay: 250 + 70 * order, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'both' },
+        );
+        order += 1;
+        motion.onfinish = () => ghost.remove();
+      }
+    }
+  }
+
+  // --- keys ------------------------------------------------------------------------
+
+  /**
+   * The arrow keys on the list of courts: move the keyboard to the next court
+   * (`stripStep`). Moving does not choose; Enter (a press of the face) does.
    */
   function stepStrip(event: KeyboardEvent): boolean {
     const active = document.activeElement;
@@ -3127,15 +3370,129 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     return true;
   }
 
+  /** The keys of the paper's controls: A accepts, D denies, P proposes. */
+  const ACT_KEYS: Readonly<Record<string, string>> = { a: 'offer-accept', d: 'offer-deny', p: 'send' };
+
+  /**
+   * A, D and P press the control they name, when it is on the paper and can
+   * be pressed. Not while a field has the keyboard, not with a modifier, not
+   * under the Deals in force panel, and not while the confirm card (which is
+   * outside this sheet) has the keyboard.
+   */
+  function actKey(event: KeyboardEvent): boolean {
+    if (event.metaKey || event.ctrlKey || event.altKey || dealsOpen) return false;
+    const focusKey = ACT_KEYS[event.key.toLowerCase()];
+    if (focusKey === undefined) return false;
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement) return false;
+    if (active instanceof HTMLElement && active !== document.body && !overlay.contains(active)) return false;
+    const control = body.querySelector<HTMLButtonElement>(`[data-focus="${focusKey}"]`);
+    if (control === null || control.disabled) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    control.click();
+    return true;
+  }
+
+  // --- drag: pointer events, mouse and touch ------------------------------------------
+
+  /**
+   * A token dragged onto the table goes on the paper; a chip dragged off the
+   * paper comes back. A press that does not move stays a plain press. A
+   * mostly upright touch move on a towns row scrolls the list.
+   */
+  function onPointerDown(event: PointerEvent): void {
+    if (event.button !== 0 || drag !== null) return;
+    const target = event.target as HTMLElement | null;
+    const el = target?.closest<HTMLElement>('[data-tok], [data-chip]') ?? null;
+    if (el === null || !body.contains(el) || target?.closest('[data-nodrag]')) return;
+    if ((el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return;
+    drag = {
+      el,
+      x: event.clientX,
+      y: event.clientY,
+      touch: event.pointerType === 'touch',
+      slow: el.dataset.slowdrag !== undefined,
+      ghost: null,
+      dx: 0,
+      dy: 0,
+    };
+    document.addEventListener('pointermove', onPointerMove, { passive: false });
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerUp);
+  }
+
+  function onPointerMove(event: PointerEvent): void {
+    if (drag === null) return;
+    if (drag.ghost === null) {
+      const across = Math.abs(event.clientX - drag.x);
+      const down = Math.abs(event.clientY - drag.y);
+      if (across + down < DRAG_START_PX) return;
+      if (drag.slow && drag.touch && down > across) {
+        endDrag();
+        return;
+      }
+      const box = drag.el.getBoundingClientRect();
+      const ghost = drag.el.cloneNode(true) as HTMLElement;
+      ghost.classList.add('dp-ghost');
+      ghost.removeAttribute('data-focus');
+      ghost.style.width = `${box.width}px`;
+      ghost.setAttribute('aria-hidden', 'true');
+      overlay.append(ghost);
+      drag.ghost = ghost;
+      drag.dx = event.clientX - box.left;
+      drag.dy = event.clientY - box.top;
+      body.classList.add('is-dragging');
+    }
+    drag.ghost.style.left = `${event.clientX - drag.dx}px`;
+    drag.ghost.style.top = `${event.clientY - drag.dy}px`;
+    event.preventDefault();
+  }
+
+  function onPointerUp(event: PointerEvent): void {
+    const was = drag;
+    endDrag();
+    if (was === null || was.ghost === null) return;
+    if (event.type !== 'pointercancel') {
+      const under = document.elementFromPoint(event.clientX, event.clientY);
+      const onTable = under !== null && under.closest('[data-table]') !== null && body.contains(under);
+      if (was.el.dataset.tok !== undefined) {
+        // A token on the table goes on the paper, if it is not there already.
+        if (onTable && was.el.getAttribute('aria-pressed') !== 'true') was.el.click();
+      } else if (under === null || under.closest('[data-paper]') === null) {
+        // A chip off the paper comes back.
+        was.el.querySelector<HTMLButtonElement>('[data-remove]')?.click();
+      }
+    }
+    // The click that the browser sends after the release is not a press.
+    eatClick = true;
+    window.setTimeout(() => {
+      eatClick = false;
+    }, 0);
+  }
+
+  function endDrag(): void {
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerup', onPointerUp);
+    document.removeEventListener('pointercancel', onPointerUp);
+    drag?.ghost?.remove();
+    drag = null;
+    body.classList.remove('is-dragging');
+  }
+
+  function onClickCapture(event: MouseEvent): void {
+    if (!eatClick) return;
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  body.addEventListener('pointerdown', onPointerDown);
+  body.addEventListener('click', onClickCapture, true);
+
   /**
    * The frame (`modalShell.ts`): `hidden` is the whole of the screen state, the
    * ×, Escape and a press on the ground all arrive at one `close`, and the
    * disposer is the game's.
-   *
-   * What it hangs on the shell is the Trade sheet's rule for its own chooser:
-   * **which court was on the desk is a fact about this opening**, so a sheet
-   * opened tomorrow starts at the top of the strip. The half-written papers are
-   * not: a draft is the player's own work and outlives the screen.
    */
   const shell = createModalShell({
     overlay,
@@ -3146,28 +3503,47 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     onOpen: () => options.onOpen?.(),
     draw,
     onKey: (event) => {
-      if(event.defaultPrevented)return true;
-      // Escape shuts the "Standing and deals" drawer before it shuts the sheet.
-      if (event.key === 'Escape' && drawerOpen) {
-        closeDrawer();
+      if (event.defaultPrevented) return true;
+      // Escape shuts the Deals in force panel before it shuts the sheet.
+      if (event.key === 'Escape' && dealsOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeDeals();
         return true;
       }
       if (stepStrip(event)) return true;
-      if(event.key!=='Tab')return false;
-      // The strip keeps one tab stop (the chosen court); its other marks are
-      // reached with the arrow keys, so they are not counted here.
-      const nodes=Array.from(overlay.querySelectorAll<HTMLElement>('button:not(:disabled):not([tabindex="-1"]),input:not(:disabled),[tabindex="0"]')).filter(el=>el.getClientRects().length);
-      const first=nodes[0],last=nodes[nodes.length-1];
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();return true;}
-      if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();return true;}
+      if (actKey(event)) return true;
+      if (event.key !== 'Tab') return false;
+      // The list of courts keeps one tab stop (the chosen court); its other
+      // faces are reached with the arrow keys, so they are not counted here.
+      const nodes = Array.from(
+        overlay.querySelectorAll<HTMLElement>('button:not(:disabled):not([tabindex="-1"]),input:not(:disabled),[tabindex="0"]'),
+      ).filter((el) => el.getClientRects().length > 0 && el.closest('[hidden]') === null);
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+        return true;
+      }
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+        return true;
+      }
       return false;
     },
     onClose: () => {
       selectedId = null;
       forgetTalk();
-      openAmounts.clear();
-      drawerOpen = false;
-      hideTip();
+      dealsOpen = false;
+      endDrag();
+    },
+    onDispose: () => {
+      endDrag();
+      body.removeEventListener('pointerdown', onPointerDown);
+      body.removeEventListener('click', onClickCapture, true);
+      overlay.querySelector('.dp-head-acts')?.replaceChildren();
     },
   });
 
@@ -3175,21 +3551,26 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     get isOpen(): boolean {
       return shell.isOpen;
     },
-    open(targetId?: number, offer?: number | 'peace') {
-      const state = options.getState(), seat = options.getPlayerId();
+    open(targetId?: number, offer?: OfferPaper) {
+      const state = options.getState();
+      const seat = options.getPlayerId();
       if (draftGame !== state || draftSeat !== seat) {
-        drafts.clear(); forgetTalk(); openAmounts.clear(); selectedId = null; drawerOpen = false;
-        draftGame = state; draftSeat = seat;
+        drafts.clear();
+        forgetTalk();
+        selectedId = null;
+        dealsOpen = false;
+        draftGame = state;
+        draftSeat = seat;
       }
       if (targetId !== undefined && targetId !== selectedId) {
         selectedId = targetId;
         forgetTalk();
       }
-      if (targetId !== undefined && offer !== undefined) {
-        reading = { seatId: targetId, paper: offer };
-        drawerOpen = false;
-      }
-      if (shell.isOpen) shell.refresh(); else shell.open();
+      // A waiting offer is always on its court's paper first, so `offer`
+      // needs no state of its own: it only names which court to open.
+      if (offer !== undefined) dealsOpen = false;
+      if (shell.isOpen) shell.refresh();
+      else shell.open();
     },
     close: shell.close,
     toggle: shell.toggle,

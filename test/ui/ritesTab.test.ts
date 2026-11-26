@@ -1,73 +1,74 @@
 /**
- * The Faith sheet's Rites tab (batch UX9, `src/ui/ritesTab.ts`), asked on real
- * boards: the order of its rows, rite mode, the start flow and the short look,
- * Escape, the city screen's way in, the faith line, and the great rite over
- * the realm.
+ * The Faith sheet's Rites tab (`src/ui/ritesTab.ts`), asked on real boards:
+ * the rail of known rites, the towns in a line or a ring, a held rite's
+ * figures and the three best towns, a start and a refusal, "Light the best N",
+ * the great rite's altar, the geometry of the ring, the drawing and the drag.
  *
  * The tab is three layers (its docblock): the conversation (`RitesView` and the
  * pure functions that change it), the model (`ritesTabModel`), and the drawing.
  * This suite has no document (`vite.config.ts`), so the first two are run here
  * against real game states, a start is a real `performRite` command through
- * `applyCommand`, and the drawing and the sheet's wiring are read as source.
+ * `applyCommand`, the drawing is built in a stand-in document, and the sheet's
+ * wiring is read as source.
  *
- * The spec is `docs/plans/faith-screen-f1.md`, Tab 1, and the user's rulings
- * there: one click starts a rite and the button carries the price; a rite that
- * pays two things ranks by its main yield; selecting the rite again, or
- * Escape, leaves rite mode; towns keeping a rite are listed soonest free first.
+ * The spec is the approved mock-up of 2026-11-25 and the user's comments of
+ * 2026-11-26 (`docs/flags.md`, "Rites tab and Standings: the user's comments on
+ * the final mock-ups").
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { type CardImpactLine, explainRitePreview, foldCardImpact } from '../../src/sim/cardImpact';
+import { type CardImpactLine, explainRitePreview, foldCardImpact, riteVoicesByGain } from '../../src/sim/cardImpact';
 import { foundCityAt } from '../../src/sim/cities';
 import { type Command, applyCommand } from '../../src/sim/commands';
 import { getTileAt } from '../../src/sim/map';
 import { isPassable } from '../../src/sim/pathfind';
 import { religionLinesOfCity } from '../../src/sim/ledgerFold';
-import { readCity } from '../../src/sim/readings';
 import {
   availableRites,
-  cityRite,
+  cityRites,
   explainGreatRiteCost,
-  explainNextRung,
   foldGreatRiteCost,
   foundReligion,
   riteCostFor,
-  riteGate,
-  riteShortfall,
+  riteError,
+  ritesDisplacedBy,
 } from '../../src/sim/religion';
-import { LIVE_RITE_IDS, type RiteId, riteDef } from '../../src/sim/religionData';
-import { CITY_YIELD_KEYS } from '../../src/sim/resourceData';
-import {
-  type City,
-  type GameState,
-  bumpRevision,
-  playerById,
-} from '../../src/sim/state';
-import type { OrderId } from '../../src/sim/statecraftData';
+import { LIVE_RITE_IDS, type RiteId } from '../../src/sim/religionData';
+import { type City, type GameState, bumpRevision, playerById } from '../../src/sim/state';
 import { isWaterTerrain } from '../../src/sim/terrainData';
+import { BELIEF_PICTURES_PATH } from '../../src/ui/beliefPictures';
+import { cityDisplayName } from '../../src/ui/cityDisplay';
+import { RITE_ALTAR, RITE_EMBLEMS, riteEmblem } from '../../src/ui/riteEmblems';
 import {
   type RitesReadings,
   type RitesTabHandlers,
   type RitesView,
-  FORECAST_TURNS,
+  DEFAULT_BEST_COUNT,
+  RING_FROM,
+  RITE_DRAG_THRESHOLD,
+  createRiteDrag,
   createRiteReadingCache,
   drawRitesTab,
   escapeRites,
-  faithAhead,
   freshRitesView,
-  noteRealmRite,
-  noteRiteStarted,
+  greatRiteNews,
+  holdRite,
+  letGoRite,
+  lightBest,
+  linePlan,
+  newsKey,
+  noteNews,
+  refusedNews,
   riteChipVoice,
   ritePaysNow,
   ritesCount,
   ritesTabModel,
-  ritesViewForTown,
-  selectRite,
-  toggleTownMenu,
-  visitOn,
+  ringPlan,
+  settleNews,
+  startedNews,
+  stepBestCount,
 } from '../../src/ui/ritesTab';
-import { bonusesTabModel } from '../../src/ui/bonusesTab';
 import { braceBody, uiSource } from './sourceHelpers';
 import { createGame } from '../sim/newGameHelpers';
 
@@ -89,12 +90,13 @@ function landSites(state: GameState, count: number, apart: number): { col: numbe
 }
 
 /**
- * Four towns of seat 0's on a duel board, in founding order, each with a
+ * `count` towns of seat 0's on a duel board, in founding order, each with a
  * different shelf of buildings so Omen Reading (a beaker per building) adds a
- * different amount in each: the second most, the fourth next, then the first
- * and the third alike, which is a tie the ranking must keep in founding order.
+ * different amount in each. With four: the second most, the fourth next, then
+ * the first and the third alike, which is a tie the ranking keeps in founding
+ * order. Seat 0 knows the five rites the tree teaches up to Currency.
  */
-function world(): { state: GameState; towns: City[] } {
+function world(count = 4): { state: GameState; towns: City[] } {
   const g = createGame({
     seed: 7,
     sizeName: 'duel',
@@ -108,13 +110,11 @@ function world(): { state: GameState; towns: City[] } {
   for (const tech of ['divination', 'stonecraft', 'mining', 'bronzeWorking', 'currency']) {
     player.techsResearched.push(tech as never);
   }
-  const sites = landSites(state, 4, 5);
-  expect(sites).toHaveLength(4);
+  const sites = landSites(state, count, 5);
+  expect(sites).toHaveLength(count);
   const towns = sites.map((site) => foundCityAt(state, 0, getTileAt(state.map, site.col, site.row)!));
-  towns[0]!.buildings.push('granary');
-  towns[1]!.buildings.push('granary', 'monument', 'shrine', 'palisade');
-  towns[2]!.buildings.push('monument');
-  towns[3]!.buildings.push('granary', 'monument');
+  const shelves = [['granary'], ['granary', 'monument', 'shrine', 'palisade'], ['monument'], ['granary', 'monument']];
+  towns.forEach((town, index) => town.buildings.push(...((shelves[index % shelves.length] ?? []) as never[])));
   player.faithPool = 1000;
   bumpRevision(state);
   return { state, towns };
@@ -131,623 +131,445 @@ function model(state: GameState, view: RitesView) {
   return ritesTabModel(state, 0, view, plainReadings(state));
 }
 
-/** Starts a rite through the reducer, as `controls.performRite` does, and records it. */
-function start(state: GameState, view: RitesView, cityId: number, rite: RiteId): RitesView {
-  const before = playerById(state, 0)!.faithPool;
-  const result = applyCommand(state, { type: 'performRite', playerId: 0, cityId, rite } as Command);
-  expect(result.ok, JSON.stringify(result)).toBe(true);
-  return noteRiteStarted(view, state.turn, { cityId, rite }, before, playerById(state, 0)!.faithPool);
+/** Starts a rite through the reducer, as `controls.performRite` does. True when the town keeps it. */
+function start(state: GameState, cityId: number, rite: RiteId): boolean {
+  applyCommand(state, { type: 'performRite', playerId: 0, cityId, rite } as Command);
+  const city = state.cities.find((one) => one.id === cityId)!;
+  return cityRites(state, city).includes(rite);
+}
+
+/** Seat 0 founds a religion with its holy site in its first town, so it holds the holy city the great rite needs. */
+function holdHolyCity(state: GameState): void {
+  const religion = foundReligion(state, playerById(state, 0)!);
+  const first = state.cities.find((city) => city.ownerId === 0)!;
+  religion.holySite = { col: first.col, row: first.row };
+  bumpRevision(state);
 }
 
 const OMEN: RiteId = 'omenReading';
+const held = (rite: RiteId): RitesView => holdRite(freshRitesView(), rite);
 
-// --- the order of the rows ---------------------------------------------------------
+// --- the rail ---------------------------------------------------------------------
 
-describe('the rows', () => {
-  it('list the free towns first, in founding order', () => {
-    const { state, towns } = world();
-    const shown = model(state, freshRitesView(state.turn));
-    expect(shown.free.map((town) => town.cityId)).toEqual(towns.map((town) => town.id));
-    expect(shown.kept).toEqual([]);
-    expect(shown.count).toBe('0 kept · 4 free');
-    expect(ritesCount(state, 0)).toBe('0 kept · 4 free');
-    // Nothing is ranked or priced on a row until a rite is selected.
-    for (const town of shown.free) {
-      expect(town.rank).toBeNull();
-      expect(town.look).toBeNull();
-      expect(town.menu).toBeNull();
-    }
-  });
-
-  it('list the towns keeping a rite after them, soonest free first', () => {
-    const { state, towns } = world();
-    const player = playerById(state, 0)!;
-    // The fourth town's rite is three turns older than the second's.
-    applyCommand(state, { type: 'performRite', playerId: 0, cityId: towns[3]!.id, rite: OMEN } as Command);
-    state.turn += 3;
-    bumpRevision(state);
-    applyCommand(state, {
-      type: 'performRite',
-      playerId: 0,
-      cityId: towns[1]!.id,
-      rite: 'riteOfTheHarvest',
-    } as Command);
-    player.faithPool = 1000;
-    bumpRevision(state);
-    const shown = model(state, freshRitesView(state.turn));
-    expect(shown.free.map((town) => town.cityId)).toEqual([towns[0]!.id, towns[2]!.id]);
-    expect(shown.kept.map((town) => town.cityId)).toEqual([towns[3]!.id, towns[1]!.id]);
-    const [older, newer] = shown.kept;
-    // Each town keeps one rite, so each row holds one.
-    expect(older!.rites).toHaveLength(1);
-    expect(newer!.rites).toHaveLength(1);
-    const [olderRite] = older!.rites;
-    expect(olderRite!.turnsLeft).toBeLessThan(newer!.rites[0]!.turnsLeft);
-    // "free on turn N" is this turn plus what is left.
-    expect(older!.freeOnTurn).toBe(state.turn + olderRite!.turnsLeft);
-    expect(olderRite!.riteName).toBe('Omen Reading');
-    expect(olderRite!.turnsTotal).toBeGreaterThanOrEqual(olderRite!.turnsLeft);
-    expect(shown.count).toBe('2 kept · 2 free');
-  });
-
-  it('say what a kept rite pays now from the Ledger’s line for the town, the Bonuses tab’s figure', () => {
-    const { state, towns } = world();
-    applyCommand(state, { type: 'performRite', playerId: 0, cityId: towns[1]!.id, rite: OMEN } as Command);
-    const kept = model(state, freshRitesView(state.turn)).kept[0]!;
-    // The rite's line in the town's Religion slice (batch UX10).
-    const line = religionLinesOfCity(state, towns[1]!).find((one) => one.card === OMEN)!;
-    expect(line.paid.science).toBeGreaterThan(0);
-    expect(kept.pays).toEqual([{ voice: 'science', amount: line.paid.science }]);
-    expect(ritePaysNow(state, towns[1]!, OMEN)).toEqual(line.paid);
-    // Omen Reading pays a flat beaker per building, so the Ledger's figure is
-    // the town's own lines carrying the rite.
-    const flat = readCity(state, towns[1]!).lines.filter((one) => one.card === OMEN);
-    expect(line.paid.science).toBe(flat.reduce((sum, one) => sum + one.science, 0));
-    // And the Bonuses tab's rite card lists the same figure for the town.
-    const rite = bonusesTabModel(state, 0)
-      .shelves.flatMap((shelf) => shelf.cards)
-      .find((card) => card.key === `card:${OMEN}`)!;
-    expect(rite.parts.find((part) => part.label === kept.name)?.paid).toEqual(line.paid);
-  });
-});
-
-// --- the strip ------------------------------------------------------------------------
-
-describe('the strip of rites', () => {
-  it('has one chip per live rite: the known ones first, the rest greyed with what teaches them', () => {
+describe('the rail', () => {
+  it('shows only the rites the empire knows, in the emblem order, with keys from 1', () => {
     const { state } = world();
-    const chips = model(state, freshRitesView(state.turn)).chips;
-    expect(chips.map((chip) => chip.rite).sort()).toEqual([...LIVE_RITE_IDS].sort());
-    const known = chips.filter((chip) => chip.known);
-    const lacking = chips.filter((chip) => !chip.known);
-    expect(chips.slice(0, known.length)).toEqual(known);
-    expect(known.map((chip) => chip.rite)).toEqual([
+    const rail = model(state, freshRitesView()).rail;
+    const known = new Set(availableRites(state, 0));
+    // The user, 2026-11-26: "lets just hide every unavailable rite".
+    expect(rail.every((tablet) => known.has(tablet.rite))).toBe(true);
+    expect(rail.map((tablet) => tablet.rite)).toEqual([
       'riteOfTheHarvest',
       'omenReading',
       'consecrationOfTheBounds',
       'blessingOfArms',
       'riteOfPlenty',
     ]);
-    // A card-taught rite names its card, and is not a control.
-    const fasting = lacking.find((chip) => chip.rite === 'riteOfFasting')!;
-    expect(fasting.teacher).toBe('The Fast');
-    expect(fasting.teacherPhrase).toBe('the Order The Fast');
-    expect(fasting.voice).toBeNull();
+    expect(rail.map((tablet) => tablet.key)).toEqual([1, 2, 3, 4, 5]);
+    // A card-taught rite the seat has not been taught is not on the rail at all.
+    expect(rail.some((tablet) => tablet.rite === 'riteOfFasting')).toBe(false);
   });
 
-  it('marks each chip with its yield and how many towns keep it', () => {
+  it('gains a tablet when a rite is learnt', () => {
+    const { state } = world();
+    expect(model(state, freshRitesView()).rail.some((tablet) => tablet.rite === 'nightWatch')).toBe(false);
+    playerById(state, 0)!.techsResearched.push('astronomy' as never);
+    bumpRevision(state);
+    const rail = model(state, freshRitesView()).rail;
+    expect(rail.map((tablet) => tablet.rite)).toContain('nightWatch');
+    // The Night Watch stands after Rite of Plenty, as on the mock-up.
+    expect(rail.findIndex((tablet) => tablet.rite === 'nightWatch')).toBeGreaterThan(
+      rail.findIndex((tablet) => tablet.rite === 'riteOfPlenty'),
+    );
+  });
+
+  it('marks each tablet with its yield and how many towns keep it', () => {
     const { state, towns } = world();
     applyCommand(state, { type: 'performRite', playerId: 0, cityId: towns[1]!.id, rite: OMEN } as Command);
-    const chips = model(state, freshRitesView(state.turn)).chips;
-    const chip = (rite: RiteId) => chips.find((one) => one.rite === rite)!;
-    expect(chip(OMEN).voice).toBe('science');
-    expect(chip(OMEN).keptIn).toBe(1);
-    expect(chip('riteOfTheHarvest').voice).toBe('food');
-    expect(chip('riteOfTheHarvest').keptIn).toBe(0);
-    // Blessing of Arms adds no yield, so it wears no mark.
-    expect(chip('blessingOfArms').voice).toBeNull();
+    const rail = model(state, freshRitesView()).rail;
+    const tablet = (rite: RiteId) => rail.find((one) => one.rite === rite)!;
+    expect(tablet(OMEN).voice).toBe('science');
+    expect(tablet(OMEN).keptIn).toBe(1);
+    expect(tablet('riteOfTheHarvest').voice).toBe('food');
+    expect(tablet('riteOfTheHarvest').keptIn).toBe(0);
+    // Blessing of Arms adds no yield, so its foot wears its seal.
+    expect(tablet('blessingOfArms').voice).toBeNull();
+    // Its sentence is the rite's name and clauses, keyword marks kept for the drawing.
+    expect(tablet(OMEN).say.lead).toBe('Omen Reading.');
+    expect(tablet(OMEN).say.parts[0]?.kind).toBe('clauses');
+  });
+
+  it('has one emblem for each live rite, and borrows belief paintings until the rites have their own', () => {
+    expect(RITE_EMBLEMS.map((row) => row.rite).sort()).toEqual([...LIVE_RITE_IDS].sort());
+    expect(new Set(RITE_EMBLEMS.map((row) => row.rite)).size).toBe(RITE_EMBLEMS.length);
+    for (const row of RITE_EMBLEMS) {
+      expect(row.picture, row.rite).not.toBeNull();
+      if (row.standIn) expect(row.picture!.startsWith(BELIEF_PICTURES_PATH), row.rite).toBe(true);
+      expect(row.ink).toMatch(/^#[0-9a-f]{6}$/);
+      expect(row.seal().startsWith('data:image/svg+xml'), row.rite).toBe(true);
+    }
+    expect(RITE_ALTAR.picture).not.toBeNull();
+    expect(riteEmblem(OMEN).ink).toBe('#2757b8');
   });
 });
 
-// --- rite mode --------------------------------------------------------------------------
+// --- the towns ----------------------------------------------------------------------
 
-describe('rite mode', () => {
-  it('ranks the free towns by what the rite would add, best first, ties in founding order', () => {
+describe('the towns', () => {
+  it('stand in founding order, free until they keep a rite', () => {
     const { state, towns } = world();
-    const view = selectRite(freshRitesView(state.turn), OMEN);
-    const shown = model(state, view);
-    const gain = (cityId: number): number => foldCardImpact(explainRitePreview(state, 0, cityId, OMEN)).science;
-    const order = shown.free.map((town) => town.cityId);
-    // Best first.
-    for (let at = 1; at < order.length; at += 1) {
-      expect(gain(order[at - 1]!)).toBeGreaterThanOrEqual(gain(order[at]!));
-    }
-    // The four-building town leads, and the two one-building towns tie and keep
-    // founding order.
-    expect(order[0]).toBe(towns[1]!.id);
-    expect(gain(towns[0]!.id)).toBe(gain(towns[2]!.id));
-    expect(order.indexOf(towns[0]!.id)).toBeLessThan(order.indexOf(towns[2]!.id));
-    // Numbered from 1, each with its one-click button and the figure it ranks by.
-    expect(shown.free.map((town) => town.rank)).toEqual([1, 2, 3, 4]);
-    for (const town of shown.free) {
-      expect(town.look).toEqual({ look: 'buy', bank: 'faith', price: riteCostFor(state, 0) });
-      expect(town.adds!.figures[0]).toEqual({ voice: 'science', amount: gain(town.cityId) });
-    }
-    expect(shown.freeNote).toBe('best first');
-    expect(shown.selected).toEqual({ rite: OMEN, name: 'Omen Reading' });
-    expect(shown.say).toMatchObject({
-      kind: 'mode',
-      name: 'Omen Reading',
-      ranking: 'Free towns ranked by the science it would add, best first.',
-    });
-    // The chip is lit, and the kept group's heading says why the rest cannot take it.
-    expect(shown.chips.find((chip) => chip.rite === OMEN)!.selected).toBe(true);
+    applyCommand(state, { type: 'performRite', playerId: 0, cityId: towns[2]!.id, rite: OMEN } as Command);
+    const shown = model(state, freshRitesView());
+    expect(shown.towns.map((town) => town.cityId)).toEqual(towns.map((town) => town.id));
+    expect(shown.towns.map((town) => town.free)).toEqual([true, true, false, true]);
+    const kept = shown.towns[2]!;
+    expect(kept.kept).toHaveLength(1);
+    expect(kept.kept[0]).toMatchObject({ rite: OMEN, name: 'Omen Reading' });
+    expect(kept.kept[0]!.turnsLeft).toBeGreaterThan(0);
+    expect(kept.kept[0]!.turnsTotal).toBeGreaterThanOrEqual(kept.kept[0]!.turnsLeft);
+    expect(shown.count).toBe('1 kept · 3 free');
+    expect(ritesCount(state, 0)).toBe('1 kept · 3 free');
   });
 
-  it('keeps founding order for a rite that adds the same in every town, and says so', () => {
-    const { state, towns } = world();
-    const shown = model(state, selectRite(freshRitesView(state.turn), 'blessingOfArms'));
-    expect(shown.free.map((town) => town.cityId)).toEqual(towns.map((town) => town.id));
-    expect(shown.free.map((town) => town.rank)).toEqual([null, null, null, null]);
-    expect(shown.freeNote).toBe('founding order');
-    expect(shown.say).toMatchObject({
-      ranking: 'It adds the same in every town, so the free towns keep founding order.',
-    });
-    // Each row still says what it would add, in the rite's own words.
-    expect(shown.free[0]!.adds!.figures).toEqual([]);
-    expect(shown.free[0]!.adds!.words).toContain('city defence');
-  });
-
-  it('keeps founding order when a card makes every town gain the same', () => {
-    // The Priest-Astronomers pays the capital for every town keeping a rite, so
-    // Blessing of Arms gains a yield, but the same one in every free town.
-    const { state, towns } = world();
-    const card = 'thePriestAstronomers' as OrderId;
-    const player = playerById(state, 0)!;
-    player.statecraft.orders = [card];
-    player.statecraft.slots = [{ card, sealedUntil: 0 }];
-    bumpRevision(state);
-    const shown = model(state, selectRite(freshRitesView(state.turn), 'blessingOfArms'));
-    expect(shown.free[0]!.adds!.figures.length).toBeGreaterThan(0);
-    expect(shown.free.map((town) => town.cityId)).toEqual(towns.map((town) => town.id));
-    expect(shown.free.map((town) => town.rank)).toEqual([null, null, null, null]);
-    expect(shown.say).toMatchObject({
-      ranking: 'It adds the same in every town, so the free towns keep founding order.',
-    });
-  });
-
-  it('says the rite and its turns in the banner, and how to leave', () => {
+  it('show nothing on a free town until a rite is held', () => {
     const { state } = world();
-    const shown = model(state, selectRite(freshRitesView(state.turn), OMEN));
-    expect(shown.say.kind).toBe('mode');
-    if (shown.say.kind !== 'mode') return;
-    expect(shown.say.says).toContain('Kept for 10 turns');
-    expect(shown.say.leave).toBe('Press the rite again, or Esc, to leave.');
+    for (const town of model(state, freshRitesView()).towns) {
+      expect(town.figure).toBeNull();
+      expect(town.best).toBe(false);
+      expect(town.rank).toBeNull();
+      expect(town.say.parts.map((part) => ('text' in part ? part.text : '')).join('')).toBe(' keeps no rite.');
+    }
   });
 
-  it('is left by selecting the same rite again, and a different rite switches it', () => {
-    const view = freshRitesView(1);
-    const on = selectRite(view, OMEN);
-    expect(on.selected).toBe(OMEN);
-    expect(selectRite(on, OMEN).selected).toBeNull();
-    expect(selectRite(on, 'riteOfTheHarvest').selected).toBe('riteOfTheHarvest');
+  it('make a line with three towns or fewer, and a ring from four (the user, 2026-11-26)', () => {
+    expect(RING_FROM).toBe(4);
+    const three = world(3);
+    expect(model(three.state, freshRitesView()).layout).toBe('line');
+    const four = world(4);
+    expect(model(four.state, freshRitesView()).layout).toBe('ring');
   });
 
-  it('closes an open menu, since rite mode has none', () => {
-    const view = toggleTownMenu(freshRitesView(1), 12);
-    expect(view.menuCityId).toBe(12);
-    expect(selectRite(view, OMEN).menuCityId).toBeNull();
+  it('say what a kept rite pays now from the Ledger’s line for the town', () => {
+    const { state, towns } = world();
+    applyCommand(state, { type: 'performRite', playerId: 0, cityId: towns[1]!.id, rite: OMEN } as Command);
+    const line = religionLinesOfCity(state, towns[1]!).find((one) => one.card === OMEN)!;
+    expect(line.paid.science).toBeGreaterThan(0);
+    expect(ritePaysNow(state, towns[1]!, OMEN)).toEqual(line.paid);
+    const say = model(state, freshRitesView()).towns[1]!.say;
+    const figure = say.parts.find((part) => part.kind === 'num' && part.voice === 'science');
+    expect(figure).toMatchObject({ text: `+${line.paid.science}` });
+  });
+
+  it('mark the holy city of a religion the seat holds', () => {
+    const { state } = world();
+    expect(model(state, freshRitesView()).towns.some((town) => town.holy)).toBe(false);
+    holdHolyCity(state);
+    expect(model(state, freshRitesView()).towns.filter((town) => town.holy)).toHaveLength(1);
   });
 });
 
-// --- the start flow and the short look -------------------------------------------------
+// --- a held rite ----------------------------------------------------------------------
+
+describe('a held rite', () => {
+  it('puts one figure on each free town, from the game’s own preview', () => {
+    const { state, towns } = world();
+    const shown = model(state, held(OMEN));
+    const previews = towns.map((town) => explainRitePreview(state, 0, town.id, OMEN));
+    const main = riteVoicesByGain(previews)[0]!;
+    expect(main).toBe('science');
+    shown.towns.forEach((town, index) => {
+      expect(town.figure).toEqual({ voice: main, amount: foldCardImpact(previews[index]!)[main] });
+    });
+    expect(shown.held).toEqual({ rite: OMEN, name: 'Omen Reading' });
+    expect(shown.rail.find((tablet) => tablet.rite === OMEN)!.held).toBe(true);
+  });
+
+  it('marks the three best free towns, ties in founding order', () => {
+    const { state, towns } = world();
+    const shown = model(state, held(OMEN));
+    const gain = (cityId: number): number => foldCardImpact(explainRitePreview(state, 0, cityId, OMEN)).science;
+    const ranked = [...towns].sort((a, b) => gain(b.id) - gain(a.id)).map((town) => town.id);
+    const best = shown.towns.filter((town) => town.best).map((town) => town.cityId);
+    expect(best).toHaveLength(3);
+    expect(new Set(best)).toEqual(new Set(ranked.slice(0, 3)));
+    // The four-building town leads; the two one-building towns tie and keep founding order.
+    expect(shown.towns.find((town) => town.rank === 1)!.cityId).toBe(towns[1]!.id);
+    expect(gain(towns[0]!.id)).toBe(gain(towns[2]!.id));
+    const rank = (id: number) => shown.towns.find((town) => town.cityId === id)!.rank!;
+    expect(rank(towns[0]!.id)).toBeLessThan(rank(towns[2]!.id));
+  });
+
+  it('marks no town when the rite adds the same in every town, and lets its seal stand for it', () => {
+    const { state } = world();
+    const shown = model(state, held('blessingOfArms'));
+    expect(shown.towns.every((town) => !town.best && town.rank === null)).toBe(true);
+    expect(shown.towns.every((town) => town.noYield && town.figure === null)).toBe(true);
+    // Its sentence is the rite's own clauses for that town.
+    expect(shown.towns[0]!.say.parts[0]?.kind).toBe('clauses');
+  });
+
+  it('is let go by pressing it again or by Escape, which then leaves the key to the sheet', () => {
+    const on = holdRite(freshRitesView(), OMEN);
+    expect(on.held).toBe(OMEN);
+    expect(holdRite(on, OMEN).held).toBeNull();
+    expect(holdRite(on, 'riteOfTheHarvest').held).toBe('riteOfTheHarvest');
+    expect(escapeRites(on)?.held).toBeNull();
+    expect(escapeRites(freshRitesView())).toBeNull();
+    expect(letGoRite(on).held).toBeNull();
+    // A fresh hold starts the stepper again.
+    expect(holdRite({ ...on, bestCount: 1 }, 'riteOfPlenty').bestCount).toBe(DEFAULT_BEST_COUNT);
+  });
+
+  it('says the rite and its turns while nothing else is named', () => {
+    const { state } = world();
+    const shown = model(state, held(OMEN));
+    expect(shown.say.lead).toBe('Omen Reading.');
+    const clauses = shown.say.parts.find((part) => part.kind === 'clauses');
+    expect(clauses && 'text' in clauses ? clauses.text : '').toContain('Kept for 10 turns');
+  });
+});
+
+// --- starting a rite ----------------------------------------------------------------------
 
 describe('starting a rite', () => {
-  it('moves the town to the head of the kept group, marked started now, and updates the bank', () => {
+  it('records the news: the town, its turns, the price paid, and the stamp', () => {
     const { state, towns } = world();
-    const cost = riteCostFor(state, 0);
-    playerById(state, 0)!.faithPool = cost + cost / 2;
-    bumpRevision(state);
-    let view = selectRite(freshRitesView(state.turn), OMEN);
-    const first = model(state, view).free[0]!;
-    view = start(state, view, first.cityId, OMEN);
-    const shown = model(state, view);
-    // Rite mode stays on, so the next town down the list is one more click.
-    expect(shown.selected?.rite).toBe(OMEN);
-    expect(shown.kept[0]).toMatchObject({ cityId: first.cityId, startedNow: true });
-    expect(shown.kept[0]!.rites[0]).toMatchObject({ riteName: 'Omen Reading', startedNow: true });
-    expect(shown.free.map((town) => town.cityId)).not.toContain(first.cityId);
-    expect(shown.bank).toBe(cost / 2);
-    expect(shown.free.map((town) => town.rank)).toEqual([1, 2, 3]);
-    expect(towns.some((town) => town.id === first.cityId)).toBe(true);
-  });
-
-  it('greys every remaining button with "short N" once the bank cannot pay for another', () => {
-    const { state } = world();
-    const cost = riteCostFor(state, 0);
-    playerById(state, 0)!.faithPool = cost + 13;
-    bumpRevision(state);
-    let view = selectRite(freshRitesView(state.turn), OMEN);
-    view = start(state, view, model(state, view).free[0]!.cityId, OMEN);
-    // The price is flat for the age (2026-11-26): the next rite costs the same.
-    const next = riteCostFor(state, 0);
-    expect(next).toBe(cost);
-    const shown = model(state, view);
-    expect(shown.free.length).toBe(3);
-    for (const town of shown.free) {
-      // The gate's own reading, never its words: the bank is all that is short.
-      expect(riteShortfall(state, 0, town.cityId, OMEN)).toBe(next - 13);
-      expect(town.look).toEqual({ look: 'short', bank: 'faith', price: next, need: next - 13 });
-      expect(town.refusal).toBeNull();
-    }
-  });
-
-  it('says what the visit did on the faith line, and what is short', () => {
-    const { state } = world();
-    const cost = riteCostFor(state, 0);
-    const bank = cost + 13;
-    playerById(state, 0)!.faithPool = bank;
-    bumpRevision(state);
-    let view = selectRite(freshRitesView(state.turn), OMEN);
-    const town = model(state, view).free[0]!;
-    view = start(state, view, town.cityId, OMEN);
-    const name = state.cities.find((city) => city.id === town.cityId)!.name;
-    const line = model(state, view).faith;
-    expect(line.bank).toBe(13);
-    expect(line.history).toBe(`was ${bank}; Omen Reading started in ${name}.`);
-    // Another rite costs the same as the one just started.
-    expect(line.now).toBe(`Short ${riteCostFor(state, 0) - 13} for another rite.`);
-    expect(line.short).toBe(true);
-    expect(line.ahead).toMatch(/^Next turn you will have /);
-  });
-
-  it('counts the bank it can pay for, and next turn’s', () => {
-    const { state } = world();
-    const cost = riteCostFor(state, 0);
-    // The price is flat for the age, so two rites need twice the price.
-    playerById(state, 0)!.faithPool = cost * 2;
-    bumpRevision(state);
-    const line = model(state, freshRitesView(state.turn)).faith;
-    expect(line.history).toBeNull();
-    expect(line.now).toBe('Enough for 2 rites now.');
-    expect(line.short).toBe(false);
-    playerById(state, 0)!.faithPool = cost * 2 - 1;
-    bumpRevision(state);
-    expect(model(state, freshRitesView(state.turn)).faith.now).toBe('Enough for 1 rite now.');
-  });
-
-  it('forgets the "was" figure when the bank moved some other way between starts', () => {
-    const { state, towns } = world();
-    let view = selectRite(freshRitesView(state.turn), OMEN);
-    view = start(state, view, towns[0]!.id, OMEN);
-    // Something else spends faith (a purchase on another tab), then a second start.
-    playerById(state, 0)!.faithPool -= 100;
-    bumpRevision(state);
     const before = playerById(state, 0)!.faithPool;
-    view = start(state, view, towns[1]!.id, OMEN);
-    expect(view.visit.run!.before).toBe(before);
-    expect(view.visit.run!.starts.map((one) => one.cityId)).toEqual([towns[1]!.id]);
-    // Both towns are still marked started now.
-    const kept = model(state, view).kept;
-    expect(kept.filter((town) => town.startedNow).map((town) => town.cityId)).toEqual([
-      towns[1]!.id,
-      towns[0]!.id,
-    ]);
+    const price = riteCostFor(state, 0);
+    expect(start(state, towns[0]!.id, OMEN)).toBe(true);
+    const news = startedNews(state, 0, OMEN, [towns[0]!.id], before, playerById(state, 0)!.faithPool);
+    expect(news.spent).toBe(price);
+    expect(news.stamped).toEqual([towns[0]!.id]);
+    // The capital wears its star in every name the game prints (`cityDisplayName`).
+    expect(news.say.lead).toBe(cityDisplayName(state, towns[0]!));
+    expect(news.say.parts.map((part) => ('text' in part ? part.text : '')).join('')).toBe(' keeps Omen Reading for 10 turns.');
+    const view = noteNews(held(OMEN), news);
+    const shown = model(state, view);
+    expect(shown.news?.fresh).toBe(true);
+    expect(shown.say).toEqual(news.say);
+    expect(shown.bank).toBe(before - price);
+    // The rite stays held after a press, so the next town is one more press.
+    expect(shown.held?.rite).toBe(OMEN);
+    // The stamp moves once.
+    expect(model(state, settleNews(view)).news?.fresh).toBe(false);
+    expect(newsKey(news)).toBe(`town:${towns[0]!.id}`);
   });
 
-  it('forgets a visit from an earlier turn', () => {
+  it('refuses a town that keeps a rite in the rule’s own words, unless The Double Feast gives it room', () => {
     const { state, towns } = world();
-    let view = selectRite(freshRitesView(state.turn), OMEN);
-    view = start(state, view, towns[0]!.id, OMEN);
-    expect(visitOn(view, state.turn).started).toHaveLength(1);
+    start(state, towns[1]!.id, OMEN);
+    const refusal = riteError(state, 0, towns[1]!.id, 'riteOfTheHarvest');
+    expect(refusal).toBe(`${towns[1]!.name} is already keeping Omen Reading`);
+    const news = refusedNews(state, refusal!, towns[1]!.id);
+    expect(news.say.wanting).toBe(true);
+    expect(news.say.parts[0]).toEqual({ kind: 'text', text: `${refusal}.` });
+    expect(newsKey(news)).toBe(`town:${towns[1]!.id}`);
+    // While a rite is held, the kept town has no figure and is not a free town.
+    const town = model(state, held('riteOfTheHarvest')).towns[1]!;
+    expect(town.free).toBe(false);
+    expect(town.figure).toBeNull();
+  });
+
+  it('is said over every town by the great rite’s news, with the turns the towns were stamped with', () => {
+    const { state, towns } = world();
+    holdHolyCity(state);
+    const before = playerById(state, 0)!.faithPool;
+    expect(applyCommand(state, { type: 'greatRite', playerId: 0, rite: OMEN } as Command).ok).toBe(true);
+    const news = greatRiteNews(state, 0, OMEN, towns.map((town) => town.id), before, playerById(state, 0)!.faithPool);
+    expect(news.realm).toBe(true);
+    expect(news.spent).toBe(foldGreatRiteCost(explainGreatRiteCost(state, 0)));
+    expect(news.say.parts.map((part) => ('text' in part ? part.text : '')).join('')).toBe('Every town keeps Omen Reading for 10 turns.');
+    expect(newsKey(news)).toBe('altar');
+  });
+
+  it('forgets news from an earlier turn', () => {
+    const { state, towns } = world();
+    const view = noteNews(held(OMEN), refusedNews(state, 'No', towns[0]!.id));
+    expect(model(state, view).news).not.toBeNull();
     state.turn += 1;
-    expect(visitOn(view, state.turn).started).toEqual([]);
-    expect(model(state, view).kept.every((town) => !town.startedNow)).toBe(true);
-    expect(model(state, view).faith.history).toBeNull();
+    expect(model(state, view).news).toBeNull();
   });
 
-  it('offers the Rite of the Harvest in towns with and without a queue', () => {
-    const { state, towns } = world();
-    const gifts = 'theVotiveGifts' as OrderId;
-    const player = playerById(state, 0)!;
-    player.statecraft.orders = [gifts];
-    player.statecraft.slots = [{ card: gifts, sealedUntil: 0 }];
-    for (const town of towns) town.queue = [];
-    towns[0]!.queue = [{ kind: 'unit', id: 'warrior' }];
-    bumpRevision(state);
-    const shown = model(state, selectRite(freshRitesView(state.turn), 'riteOfTheHarvest'));
-    expect(shown.refusalHead).toEqual([]);
-    for (const town of towns) {
-      const row = shown.free.find((entry) => entry.cityId === town.id)!;
-      expect(row.look?.look).toBe('buy');
-      expect(row.adds?.once ?? []).toEqual([]);
-    }
-  });
-
-  it('pauses every button once the seat has ended its turn', () => {
+  it('pauses every start once the seat has ended its turn', () => {
     const { state } = world();
     state.turnEnded[0] = true;
-    const shown = model(state, selectRite(freshRitesView(state.turn), OMEN));
-    expect(shown.paused).toBe(`You have ended turn ${state.turn}`);
-    // The gate would still take it; the button is drawn quiet, not short.
-    expect(shown.free[0]!.look?.look).toBe('buy');
+    const shown = model(state, held(OMEN));
+    expect(shown.paused).toBe(`You have ended turn ${state.turn}. Rites can start again next turn.`);
+    expect(shown.best?.enabled).toBe(false);
   });
 });
 
-// --- Escape -------------------------------------------------------------------------------
+// --- "Light the best N" ----------------------------------------------------------------------
 
-describe('Escape', () => {
-  it('leaves rite mode first, then closes an open menu, then lets the sheet close', () => {
-    const inMode = selectRite(freshRitesView(1), OMEN);
-    const left = escapeRites(inMode);
-    expect(left?.selected).toBeNull();
-    expect(escapeRites(left!)).toBeNull();
-    const menu = toggleTownMenu(freshRitesView(1), 7);
-    expect(escapeRites(menu)?.menuCityId).toBeNull();
-    expect(escapeRites(freshRitesView(1))).toBeNull();
-  });
-
-  it('is claimed by the sheet only while there is something to leave', () => {
-    const screen = uiSource('religionScreen.ts');
-    const shell = braceBody(screen, 'const shell = createModalShell(');
-    expect(shell).toContain("if (event.key !== 'Escape') return false;");
-    expect(shell).toContain("if (faithTabFor(options.getPlayerId()) !== 'rites') return false;");
-    expect(shell).toContain('const next = escapeRites(ritesView);');
-    expect(shell).toContain('if (next === null) return false;');
-    // Claimed, so the board does not hear it and the shell does not close.
-    expect(shell).toContain('event.stopPropagation();');
-  });
-});
-
-// --- the city screen's way in ----------------------------------------------------------------
-
-describe('the city screen’s way in', () => {
-  it('opens a free town’s menu, with every rite, its price and what it would add there', () => {
-    const { state, towns } = world();
-    const view = ritesViewForTown(selectRite(freshRitesView(state.turn), OMEN), towns[2]!.id);
-    expect(view.selected).toBeNull();
-    const shown = model(state, view);
-    const row = shown.free.find((town) => town.cityId === towns[2]!.id)!;
-    expect(row.focus).toBe(true);
-    const menu = row.menu!;
-    expect(menu.items.map((item) => item.rite).sort()).toEqual([...LIVE_RITE_IDS].sort());
-    const omen = menu.items.find((item) => item.rite === OMEN)!;
-    expect(omen.known).toBe(true);
-    expect(omen.look).toEqual({ look: 'buy', bank: 'faith', price: riteCostFor(state, 0) });
-    expect(omen.adds!.figures[0]?.voice).toBe('science');
-    expect(omen.says).toContain('Kept for 10 turns');
-    // A rite the empire lacks is greyed with what teaches it.
-    const fasting = menu.items.find((item) => item.rite === 'riteOfFasting')!;
-    expect(fasting).toMatchObject({ known: false, look: null, says: 'needs the Order The Fast' });
-    // The other towns' menus stay shut.
-    expect(shown.free.filter((town) => town.menu !== null)).toHaveLength(1);
-  });
-
-  it('says at the menu’s foot what is left after this one', () => {
-    const { state, towns } = world();
-    const cost = riteCostFor(state, 0);
-    // "Another" is asked at the same price: it is flat for the age.
-    const next = cost;
-    playerById(state, 0)!.faithPool = cost + next;
-    bumpRevision(state);
-    const foot = model(state, ritesViewForTown(freshRitesView(state.turn), towns[0]!.id)).free[0]!.menu!.foot;
-    expect(foot).toBe(`After this, ${next} faith is left. Enough for another.`);
-    playerById(state, 0)!.faithPool = cost + next - 1;
-    bumpRevision(state);
-    const close = model(state, ritesViewForTown(freshRitesView(state.turn), towns[0]!.id)).free[0]!.menu!.foot;
-    expect(close.startsWith(`After this, ${next - 1} faith is left. The next is affordable `)).toBe(true);
-    playerById(state, 0)!.faithPool = cost - 5;
-    bumpRevision(state);
-    const short = model(state, ritesViewForTown(freshRitesView(state.turn), towns[0]!.id)).free[0]!.menu!.foot;
-    expect(short.startsWith(`You have ${cost - 5}; a rite costs ${cost}. Affordable `)).toBe(true);
-  });
-
-  it('marks a town keeping a rite, which has no menu', () => {
-    const { state, towns } = world();
-    applyCommand(state, { type: 'performRite', playerId: 0, cityId: towns[1]!.id, rite: OMEN } as Command);
-    const shown = model(state, ritesViewForTown(freshRitesView(state.turn), towns[1]!.id));
-    expect(shown.kept[0]).toMatchObject({ cityId: towns[1]!.id, focus: true });
-    expect(shown.free.every((town) => town.menu === null)).toBe(true);
-  });
-
-  it('is on the sheet’s interface, and lands on the Rites tab', () => {
-    const screen = uiSource('religionScreen.ts');
-    expect(screen).toContain('openRitesFor(cityId: number): void;');
-    const entry = braceBody(screen, '    openRitesFor(cityId: number): void {');
-    expect(entry).toContain("chooseFaithTab(seat, 'rites');");
-    expect(entry).toContain('ritesViewForTown(');
-    expect(entry).toContain('pendingTown = cityId;');
-    // The opening it causes applies the town after `onShow` forgets the last visit.
-    const shell = braceBody(screen, 'const shell = createModalShell(');
-    expect(shell).toContain('ritesView = ritesViewForTown(ritesView, pendingTown);');
-  });
-});
-
-// --- the sheet's wiring ------------------------------------------------------------------------
-
-describe('the sheet’s wiring', () => {
-  const screen = (): string => uiSource('religionScreen.ts');
-
-  it('sends each start as one performRite, through the page', () => {
-    const send = braceBody(screen(), '  function startRite(cityId: number, rite: RiteId): void {');
-    // The gate is asked again at the click, and a refusal is said, not sent.
-    expect(send).toContain('const refusal = riteError(state, seat, cityId, rite);');
-    expect(send).toContain('options.onRefuse?.(refusal);');
-    expect(send).toContain('send(cityId, rite);');
-    // Recorded only when the board shows the town keeping the rite, among
-    // the rites it keeps (two under The Double Feast, Devotion batch DV8).
-    expect(send).toContain('cityRites(after, city).includes(rite)');
-    expect(send).toContain('noteRiteStarted(');
-    // The page sends it the way the city screen does.
-    expect(uiSource('main.ts')).toContain('performRite: (cityId, rite) => controls.performRite(cityId, rite),');
-  });
-
-  it('opens a town’s city screen from its name, closing the sheet first', () => {
-    const rites = braceBody(screen(), '  function drawRites(state: GameState, seat: number): HTMLElement {');
-    expect(rites).toContain('shell.close();');
-    expect(rites).toContain('openCity(cityId);');
-    expect(uiSource('main.ts')).toContain('openCity: (cityId) => controls.setOpenCity(cityId),');
-  });
-
-  it('slides the rows into place, and not under reduced motion', () => {
-    const settle = braceBody(screen(), '  function settle(');
-    expect(settle).toContain('if (wantsMotion()) slide(before.rows);');
-    // The scroll is kept across the repaint a start causes.
-    expect(settle).toContain('panel.scrollTop = before.scroll;');
-  });
-
-  it('draws each Start button with the shared price cell, labelled, carrying the price', () => {
-    const tab = uiSource('ritesTab.ts');
-    expect(tab).toContain("label: 'Start',");
-    expect(tab).toContain('priceCellElement(town.look, {');
-    expect(tab).toContain('priceCellElement(item.look, {');
-    // The look is the rite gate's two answers, never its words.
-    expect(braceBody(tab, 'function startLook(')).toContain(
-      "priceLook({ bank: 'faith', price: cost, refusal: gate.refusal, shortfall: gate.shortfall })",
-    );
-    expect(tab.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/refusal\s*===(?!\s*null\b)/);
-  });
-
-  it('prints every rite clause through the descriptor writer', () => {
-    // A describer's clause may carry `[[kind:id|Name]]` marks; printed with
-    // `textContent` it would show the brackets.
-    const tab = uiSource('ritesTab.ts');
-    expect(tab).toContain('setDescriptorText(clauses, say.says);');
-    expect(tab).toContain('setDescriptorText(says, item.says);');
-    expect(tab).toContain('setDescriptorText(span, words, { linked: false });');
-  });
-});
-
-// --- the great rite over the realm -----------------------------------------------------------
-
-/** Seat 0 founds a religion, so it holds the holy city the great rite needs. */
-function holdHolyCity(state: GameState): void {
-  foundReligion(state, playerById(state, 0)!);
-  bumpRevision(state);
-}
-
-/** The great rite's price for seat 0 now. */
-function greatPrice(state: GameState): number {
-  return foldGreatRiteCost(explainGreatRiteCost(state, 0));
-}
-
-describe('the great rite over the whole realm', () => {
-  it('says the empire holds no holy city, and what the rite costs', () => {
+describe('Light the best N', () => {
+  it('starts at three, the best free towns in rank order, and prints their total price', () => {
     const { state } = world();
-    const realm = model(state, freshRitesView(state.turn)).realm;
-    expect(realm.why).toBe('Ada holds no holy city.');
-    expect(realm.wanting).toBe(true);
-    expect(realm.offer).toBeNull();
-    expect(realm.says).toContain('The great rite starts one rite in every town at once.');
-    expect(realm.says).toContain(`It costs ${greatPrice(state)} faith`);
-    // No prophet is asked for.
-    expect(realm.says).not.toContain('prophet');
+    const shown = model(state, held(OMEN));
+    const best = shown.best!;
+    const order = [...shown.towns].filter((town) => town.rank !== null).sort((a, b) => a.rank! - b.rank!);
+    expect(best.count).toBe(DEFAULT_BEST_COUNT);
+    expect(best.cityIds).toEqual(order.slice(0, 3).map((town) => town.cityId));
+    expect(best.total).toBe(3 * riteCostFor(state, 0));
+    expect(best.enabled).toBe(true);
+    const total = best.say.parts.find((part) => part.kind === 'num');
+    expect(total).toMatchObject({ text: String(best.total), voice: 'faith' });
   });
 
-  it('offers the selected rite at the great rite’s price, and which rites it replaces', () => {
-    const { state, towns } = world();
-    applyCommand(state, { type: 'performRite', playerId: 0, cityId: towns[1]!.id, rite: OMEN } as Command);
-    holdHolyCity(state);
-    const idle = model(state, freshRitesView(state.turn)).realm;
-    expect(idle.offer).toBeNull();
-    expect(idle.why).toBe('Pick a rite above to start it in every town.');
-    expect(idle.says).toContain('It replaces the rites your towns are keeping: Omen Reading in 1 town.');
-    const offered = model(state, selectRite(freshRitesView(state.turn), 'riteOfTheHarvest')).realm;
-    expect(offered.offer).toEqual({
-      rite: 'riteOfTheHarvest',
-      name: 'Rite of the Harvest',
-      look: { look: 'buy', bank: 'faith', price: greatPrice(state) },
+  it('reaches only as far as the bank pays, and the stepper stays inside it', () => {
+    const { state } = world();
+    const price = riteCostFor(state, 0);
+    playerById(state, 0)!.faithPool = price * 2 + 1;
+    bumpRevision(state);
+    const best = model(state, held(OMEN)).best!;
+    expect(best.max).toBe(2);
+    expect(best.count).toBe(2);
+    expect(best.total).toBe(price * 2);
+    const view = stepBestCount(held(OMEN), -1, best.max);
+    expect(model(state, view).best!.count).toBe(1);
+    expect(stepBestCount(view, 5, best.max).bestCount).toBe(2);
+    // Short of one rite: the control is drawn, and greyed.
+    playerById(state, 0)!.faithPool = price - 1;
+    bumpRevision(state);
+    expect(model(state, held(OMEN)).best).toMatchObject({ count: 1, enabled: false });
+  });
+
+  it('sends one ordinary command for each town in rank order, and stops at the first refusal', () => {
+    const { state } = world();
+    const price = riteCostFor(state, 0);
+    const plan = model(state, held(OMEN)).best!;
+    expect(plan.cityIds).toHaveLength(3);
+    // The bank pays for two now: the third start is refused, and nothing after it is sent.
+    playerById(state, 0)!.faithPool = price * 2;
+    const sent: number[] = [];
+    const started = lightBest(plan.cityIds, (cityId) => {
+      sent.push(cityId);
+      return start(state, cityId, OMEN);
     });
-    // Four towns at half a rite's price each: twice a rite's price.
-    expect(greatPrice(state)).toBe(riteCostFor(state, 0) * 2);
+    expect(sent).toEqual(plan.cityIds);
+    expect(started).toEqual(plan.cityIds.slice(0, 2));
+    expect(playerById(state, 0)!.faithPool).toBe(0);
+    const stopped: number[] = [];
+    expect(lightBest([1, 2, 3], (cityId) => (stopped.push(cityId), cityId !== 2))).toEqual([1]);
+    expect(stopped).toEqual([1, 2]);
+  });
+});
+
+// --- the great rite's altar --------------------------------------------------------------
+
+describe('the great rite’s altar', () => {
+  it('says the empire holds no holy city, in the rule’s own words', () => {
+    const { state } = world();
+    const altar = model(state, held(OMEN)).altar;
+    expect(altar.closed).toBe('Ada holds no holy city');
+    expect(altar.held).toBeNull();
+    expect(altar.say).toMatchObject({ wanting: true });
+    expect(altar.say.parts[0]).toEqual({ kind: 'text', text: ' Ada holds no holy city.' });
   });
 
-  it('greys its button with "short N" when the bank is all that stops it', () => {
+  it('shows the price, the kept rites it replaces and the total gain before the drop', () => {
+    const { state, towns } = world();
+    holdHolyCity(state);
+    start(state, towns[1]!.id, 'riteOfTheHarvest');
+    const shown = model(state, held(OMEN));
+    const altar = shown.altar;
+    const price = foldGreatRiteCost(explainGreatRiteCost(state, 0));
+    expect(altar.price).toBe(price);
+    // Four towns at half a rite's price each: twice a rite's price.
+    expect(price).toBe(riteCostFor(state, 0) * 2);
+    const replaces = towns.reduce((sum, town) => sum + ritesDisplacedBy(state, town, OMEN).length, 0);
+    expect(replaces).toBe(1);
+    const gain = towns.reduce((sum, town) => sum + foldCardImpact(explainRitePreview(state, 0, town.id, OMEN)).science, 0);
+    expect(altar.held).toMatchObject({ rite: OMEN, replaces, towns: towns.length, gain: { voice: 'science', amount: gain } });
+    expect(altar.held!.look).toEqual({ look: 'buy', bank: 'faith', price });
+  });
+
+  it('says how much faith is missing when the bank is all that stops it', () => {
     const { state } = world();
     holdHolyCity(state);
-    const price = greatPrice(state);
+    const price = foldGreatRiteCost(explainGreatRiteCost(state, 0));
     playerById(state, 0)!.faithPool = price - 9;
     bumpRevision(state);
-    const realm = model(state, selectRite(freshRitesView(state.turn), OMEN)).realm;
-    expect(realm.offer?.look).toEqual({ look: 'short', bank: 'faith', price, need: 9 });
-  });
-
-  it('records every town it landed on as started now', () => {
-    const { state, towns } = world();
-    holdHolyCity(state);
-    playerById(state, 0)!.faithPool = 300;
-    bumpRevision(state);
-    let view = selectRite(freshRitesView(state.turn), OMEN);
-    const before = playerById(state, 0)!.faithPool;
-    const result = applyCommand(state, { type: 'greatRite', playerId: 0, rite: OMEN } as Command);
-    expect(result.ok).toBe(true);
-    const landed = towns.filter((town) => cityRite(state, town) === OMEN).map((town) => town.id);
-    expect(landed).toHaveLength(towns.length);
-    view = noteRealmRite(view, state.turn, OMEN, landed, before, playerById(state, 0)!.faithPool);
-    const shown = model(state, view);
-    expect(shown.kept.every((town) => town.startedNow)).toBe(true);
-    expect(shown.faith.history).toBe(`was ${before}; Omen Reading said over the whole realm.`);
+    const altar = model(state, held(OMEN)).altar;
+    expect(altar.held!.look).toEqual({ look: 'short', bank: 'faith', price, need: 9 });
+    expect(altar.say).toEqual({
+      lead: null,
+      parts: [{ kind: 'text', text: `The great rite asks ${price} faith and Ada has ${price - 9}.` }],
+      wanting: true,
+    });
   });
 });
 
-// --- the forecast -------------------------------------------------------------------------------
+// --- the geometry -----------------------------------------------------------------------
 
-describe('the faith forecast', () => {
-  it('adds the rate each turn', () => {
-    expect(faithAhead(10, 5, { kind: 'full' }, 3)).toEqual([10, 15, 20, 25]);
-  });
+/** A town's token box: its name's room, from the disc's top to the name's foot. */
+function tokenBox(point: { x: number; y: number }, plan: ReturnType<typeof ringPlan>, index: number) {
+  const w = plan.names[index]!;
+  return { left: point.x - w / 2, right: point.x + w / 2, top: point.y - plan.token.disc / 2, bottom: point.y - plan.token.disc / 2 + plan.token.height };
+}
 
-  it('takes the next god’s rung on the turn the bank first covers it, and only that one', () => {
-    const rung = { kind: 'open', rung: 2, cost: 56, banked: 40, perTurn: 10, turns: 2 } as const;
-    expect(faithAhead(40, 10, rung, 4)).toEqual([40, 50, 4, 14, 24]);
-  });
+type Box = { left: number; right: number; top: number; bottom: number };
+const overlaps = (a: Box, b: Box): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-  it('is what the faith line quotes for next turn', () => {
-    const { state } = world();
-    const player = playerById(state, 0)!;
-    player.faithPool = 30;
-    bumpRevision(state);
-    const shown = model(state, freshRitesView(state.turn));
-    const rung = explainNextRung(state, 0, shown.perTurn);
-    const next = faithAhead(30, shown.perTurn, rung, FORECAST_TURNS)[1]!;
-    expect(shown.faith.ahead).toContain(`Next turn you will have ${Math.round(next)}`);
-  });
-});
+/** The altar's two parts: the ribbon across, and the painting in the middle. */
+function altarBoxes(plan: ReturnType<typeof ringPlan>, unit: number): Box[] {
+  const { x, y, width } = plan.altar;
+  return [
+    { left: x - width / 2, right: x + width / 2, top: y - 42 * unit, bottom: y + 42 * unit },
+    { left: x - 74 * unit, right: x + 74 * unit, top: y - 85 * unit, bottom: y + 85 * unit },
+  ];
+}
 
-// --- the cache ------------------------------------------------------------------------------------
+describe('the geometry', () => {
+  // The field of a 1280 by 720 window: the window less the head (60), the line
+  // of words (36) and the rail with its margin (198).
+  const FIELD = { width: 1280, height: 720 - 60 - 36 - 198 };
 
-describe('the readings the sheet keeps', () => {
-  it('keeps a preview while the board is unchanged, and reads it again once it moves', () => {
-    const { state, towns } = world();
-    const cache = createRiteReadingCache();
-    const first = cache.readings(state, 0).preview(towns[0]!.id, OMEN);
-    expect(cache.readings(state, 0).preview(towns[0]!.id, OMEN)).toBe(first);
-    bumpRevision(state);
-    const again = cache.readings(state, 0).preview(towns[0]!.id, OMEN);
-    expect(again).not.toBe(first);
-    expect(again).toEqual(first);
-  });
-
-  it('gives the same model as the plain readings', () => {
-    const { state } = world();
-    const view = selectRite(freshRitesView(state.turn), OMEN);
-    const cached = ritesTabModel(state, 0, view, createRiteReadingCache().readings(state, 0));
-    expect(cached).toEqual(model(state, view));
-  });
-
-  it('agrees with the gate for every free row in rite mode', () => {
-    const { state } = world();
-    for (const rite of LIVE_RITE_IDS) {
-      const shown = model(state, selectRite(freshRitesView(state.turn), rite));
-      for (const town of shown.free) {
-        if (town.look === null) continue;
-        const gate = riteGate(state, 0, town.cityId, rite);
-        expect(town.look.look === 'buy', `${riteDef(rite).name} ${town.name}`).toBe(gate.refusal === null);
+  it('holds 4 to 24 towns in a ring at 1280 by 720 with no two tokens touching, clear of the altar', () => {
+    for (let count = RING_FROM; count <= 24; count += 1) {
+      const plan = ringPlan(count, FIELD.width, FIELD.height, 1);
+      expect(plan.points).toHaveLength(count);
+      const boxes = plan.points.map((point, index) => tokenBox(point, plan, index));
+      for (let a = 0; a < boxes.length; a += 1) {
+        const box = boxes[a]!;
+        expect(box.left, `${count} towns, town ${a}`).toBeGreaterThanOrEqual(0);
+        expect(box.right, `${count} towns, town ${a}`).toBeLessThanOrEqual(FIELD.width);
+        expect(box.top, `${count} towns, town ${a}`).toBeGreaterThanOrEqual(0);
+        expect(box.bottom, `${count} towns, town ${a}`).toBeLessThanOrEqual(FIELD.height);
+        for (let b = a + 1; b < boxes.length; b += 1) {
+          expect(overlaps(box, boxes[b]!), `${count} towns: ${a} and ${b}`).toBe(false);
+        }
+        for (const part of altarBoxes(plan, 1)) expect(overlaps(box, part), `${count} towns: ${a} and the altar`).toBe(false);
       }
     }
-    // Every figure is in one of the six voices.
-    for (const town of model(state, selectRite(freshRitesView(state.turn), OMEN)).free) {
-      for (const figure of town.adds!.figures) expect(CITY_YIELD_KEYS).toContain(figure.voice);
+  });
+
+  it('starts the ring at the top and walks it clockwise, in founding order', () => {
+    const plan = ringPlan(8, FIELD.width, FIELD.height, 1);
+    const first = plan.points[0]!;
+    expect(first.x).toBeCloseTo(FIELD.width / 2, 0);
+    expect(first.y).toBeLessThan(plan.altar.y);
+    // The second town is to the right of the first: clockwise.
+    expect(plan.points[1]!.x).toBeGreaterThan(first.x);
+  });
+
+  it('draws smaller tokens only when the ring is crowded', () => {
+    expect(ringPlan(17, FIELD.width, FIELD.height, 1).token.disc).toBe(62);
+    expect(ringPlan(24, FIELD.width, FIELD.height, 1).token.disc).toBeLessThan(62);
+  });
+
+  it('stands one to three towns in a line under the altar', () => {
+    for (let count = 1; count < RING_FROM; count += 1) {
+      const plan = linePlan(count, FIELD.width, FIELD.height, 1);
+      expect(plan.orbit).toBeNull();
+      const boxes = plan.points.map((point, index) => tokenBox(point, plan, index));
+      for (const box of boxes) {
+        expect(box.top).toBeGreaterThan(plan.altar.y + plan.altar.height / 2);
+        expect(box.bottom).toBeLessThanOrEqual(FIELD.height);
+      }
+      for (let a = 1; a < boxes.length; a += 1) expect(overlaps(boxes[a - 1]!, boxes[a]!)).toBe(false);
+      // Centred under the altar.
+      const xs = plan.points.map((point) => point.x);
+      expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(plan.altar.x, 5);
     }
   });
 });
@@ -756,8 +578,8 @@ describe('the readings the sheet keeps', () => {
 
 /**
  * Just enough of a document to build the tab and press its controls: elements
- * with classes, attributes, data, text, children and listeners. Not a layout
- * engine; the slide and the scroll are the sheet's and are read as source above.
+ * with classes, attributes, data, style, text, children and listeners. Not a
+ * layout engine; the geometry is checked above as numbers.
  */
 interface FakeNode {
   tagName: string;
@@ -768,9 +590,7 @@ interface FakeNode {
   listeners: Record<string, ((event: unknown) => void)[]>;
   ownText: string;
   disabled?: boolean;
-  title?: string;
   type?: string;
-  id?: string;
   tabIndex?: number;
 }
 
@@ -788,6 +608,7 @@ function fakeNode(tag: string): FakeNode {
   api.ownerDocument = globalThis.document;
   const adopt = (items: FakeNode[]): FakeNode[] =>
     items.flatMap((item) => (item.tagName === '#FRAGMENT' ? item.children : [item]));
+  const classes = (): string[] => node.className.split(' ').filter(Boolean);
   api.append = (...items: FakeNode[]): void => {
     node.children.push(...adopt(items));
   };
@@ -801,12 +622,27 @@ function fakeNode(tag: string): FakeNode {
   api.addEventListener = (name: string, handler: (event: unknown) => void): void => {
     (node.listeners[name] ??= []).push(handler);
   };
+  api.removeEventListener = (name: string, handler: (event: unknown) => void): void => {
+    node.listeners[name] = (node.listeners[name] ?? []).filter((one) => one !== handler);
+  };
   api.classList = {
     add: (...names: string[]): void => {
-      node.className = [...node.className.split(' ').filter(Boolean), ...names].join(' ');
+      node.className = [...classes(), ...names.filter((name) => !classes().includes(name))].join(' ');
     },
+    remove: (...names: string[]): void => {
+      node.className = classes().filter((name) => !names.includes(name)).join(' ');
+    },
+    toggle: (name: string, on?: boolean): boolean => {
+      const want = on ?? !classes().includes(name);
+      node.className = want ? [...classes().filter((one) => one !== name), name].join(' ') : classes().filter((one) => one !== name).join(' ');
+      return want;
+    },
+    contains: (name: string): boolean => classes().includes(name),
   };
-  api.style = { setProperty: (): void => {}, width: '' };
+  api.style = { setProperty: (): void => {}, width: '', backgroundImage: '', transform: '' };
+  api.querySelector = (): null => null;
+  api.contains = (): boolean => true;
+  api.remove = (): void => {};
   Object.defineProperty(api, 'textContent', {
     get: (): string => node.ownText + node.children.map((child) => (child as unknown as { textContent: string }).textContent).join(''),
     set: (text: string): void => {
@@ -834,24 +670,32 @@ function byKey(root: FakeNode, key: string): FakeNode | undefined {
 }
 
 function press(node: FakeNode): void {
-  for (const handler of node.listeners.click ?? []) handler({ preventDefault() {}, stopPropagation() {} });
+  for (const handler of node.listeners.click ?? []) handler({ preventDefault() {}, stopPropagation() {}, target: node });
 }
 
 const realDocument = (globalThis as { document?: unknown }).document;
 
+/** A stand-in document whose `elementFromPoint` answers what a test sets. */
+function installDocument(): { under: { node: unknown } } {
+  const under = { node: null as unknown };
+  (globalThis as { document?: unknown }).document = {
+    addEventListener() {},
+    removeEventListener() {},
+    createElement: (tag: string) => fakeNode(tag),
+    createTextNode: (text: string) => {
+      const node = fakeNode('#text');
+      node.ownText = text;
+      return node;
+    },
+    createDocumentFragment: () => fakeNode('#fragment'),
+    elementFromPoint: () => under.node,
+  };
+  return { under };
+}
+
 describe('the drawing', () => {
   beforeEach(() => {
-    (globalThis as { document?: unknown }).document = {
-      addEventListener() {},
-      removeEventListener() {},
-      createElement: (tag: string) => fakeNode(tag),
-      createTextNode: (text: string) => {
-        const node = fakeNode('#text');
-        node.ownText = text;
-        return node;
-      },
-      createDocumentFragment: () => fakeNode('#fragment'),
-    };
+    installDocument();
   });
 
   afterEach(() => {
@@ -859,166 +703,306 @@ describe('the drawing', () => {
   });
 
   /** The handlers, recording what each was asked to do. */
-  function recorder(): { handlers: Required<RitesTabHandlers>; calls: string[] } {
+  function recorder(): { handlers: RitesTabHandlers; calls: string[] } {
     const calls: string[] = [];
     return {
       calls,
       handlers: {
-        preview: (rite, cityId) => calls.push(`preview ${cityId} ${rite}`),
-        clearPreview: () => {},
-        selectRite: (rite) => calls.push(`select ${rite}`),
-        toggleMenu: (cityId) => calls.push(`menu ${cityId}`),
-        start: (cityId, rite) => calls.push(`start ${cityId} ${rite}`),
-        sayOverRealm: (rite) => calls.push(`realm ${rite}`),
-        openCity: (cityId) => calls.push(`open ${cityId}`),
+        hold: (rite) => calls.push(`hold ${rite}`),
+        letGo: () => calls.push('let go'),
+        startIn: (cityId) => calls.push(`start ${cityId}`),
+        startBest: () => calls.push('best'),
+        stepBest: (delta) => calls.push(`step ${delta}`),
+        greatRite: () => calls.push('great rite'),
       },
     };
   }
 
   function draw(state: GameState, view: RitesView, handlers: RitesTabHandlers): FakeNode {
-    return drawRitesTab(model(state, view), handlers) as unknown as FakeNode;
+    return drawRitesTab(model(state, view), handlers).element as unknown as FakeNode;
   }
 
-  it('starts a rite in one press of a button carrying the price', () => {
+  it('draws a tablet for each known rite and nothing for the rest; a press holds it', () => {
     const { state } = world();
-    const view = selectRite(freshRitesView(state.turn), OMEN);
-    const first = model(state, view).free[0]!;
     const { handlers, calls } = recorder();
-    const tab = draw(state, view, handlers);
-    const button = byKey(tab, `start:${first.cityId}`)!;
-    expect(button.tagName).toBe('BUTTON');
-    expect(button.disabled).toBe(false);
-    expect(textOf(button).startsWith(`Start · ${riteCostFor(state, 0)}`)).toBe(true);
-    expect(button.attributes['aria-label']).toBe(
-      `Start Omen Reading in ${first.name} for ${riteCostFor(state, 0)} faith`,
-    );
-    for (const listener of button.listeners.focus ?? []) listener({});
-    expect(calls.splice(0)).toEqual([`preview ${first.cityId} ${OMEN}`]);
-    press(button);
-    expect(calls).toEqual([`start ${first.cityId} ${OMEN}`]);
-    // One button a free town, numbered best first.
-    expect(byClass(tab, 'faith-town-rank').map(textOf).filter(Boolean)).toEqual(['1', '2', '3', '4']);
+    const tab = draw(state, freshRitesView(), handlers);
+    const tablets = byClass(tab, 'rt-tablet');
+    expect(tablets.map((node) => node.dataset.rite)).toEqual(model(state, freshRitesView()).rail.map((tablet) => tablet.rite));
+    expect(tablets.every((node) => node.tagName === 'BUTTON')).toBe(true);
+    expect(textOf(tab)).not.toContain('Rite of Fasting');
+    const omen = byKey(tab, `rite:${OMEN}`)!;
+    expect(omen.attributes['aria-pressed']).toBe('false');
+    expect(omen.attributes['aria-keyshortcuts']).toBe('2');
+    press(omen);
+    expect(calls).toEqual([`hold ${OMEN}`]);
   });
 
-  it('marks the started town and shows "short N" on every remaining row', () => {
+  it('draws a held rite’s figure on each free town, the best three ringed, and a press starts it there', () => {
+    const { state, towns } = world();
+    const { handlers, calls } = recorder();
+    const shown = model(state, held(OMEN));
+    const tab = draw(state, held(OMEN), handlers);
+    const figures = byClass(tab, 'rt-fig').filter((node) => node.dataset.voice === 'science');
+    expect(figures.length).toBeGreaterThanOrEqual(towns.length);
+    expect(byClass(tab, 'is-best')).toHaveLength(3);
+    expect(byKey(tab, `rite:${OMEN}`)!.attributes['aria-pressed']).toBe('true');
+    const town = byKey(tab, `town:${towns[1]!.id}`)!;
+    expect(textOf(town)).toContain(`+${shown.towns[1]!.figure!.amount}`);
+    press(town);
+    expect(calls).toEqual([`start ${towns[1]!.id}`]);
+  });
+
+  it('does nothing on a town pressed with no rite held', () => {
+    const { state, towns } = world();
+    const { handlers, calls } = recorder();
+    press(byKey(draw(state, freshRitesView(), handlers), `town:${towns[0]!.id}`)!);
+    expect(calls).toEqual([]);
+  });
+
+  it('draws "Light the best N" with its total, and the stepper round it', () => {
     const { state } = world();
-    const cost = riteCostFor(state, 0);
-    playerById(state, 0)!.faithPool = cost + 13;
-    bumpRevision(state);
-    let view = selectRite(freshRitesView(state.turn), OMEN);
-    view = start(state, view, model(state, view).free[0]!.cityId, OMEN);
-    // The next rite costs one step more than the one just started (batch R2a).
-    const next = riteCostFor(state, 0);
+    const { handlers, calls } = recorder();
+    const tab = draw(state, held(OMEN), handlers);
+    const best = byKey(tab, 'best')!;
+    const total = model(state, held(OMEN)).best!.total;
+    expect(textOf(best)).toContain('Light the best 3');
+    expect(textOf(best)).toContain(String(total));
+    press(best);
+    press(byKey(tab, 'step:-1')!);
+    expect(byKey(tab, 'step:1')!.disabled).toBe(false);
+    expect(calls).toEqual(['best', 'step -1']);
+  });
+
+  it('sends the great rite from the altar only when it is open and a rite is held', () => {
+    const { state } = world();
+    const closed = recorder();
+    const shut = draw(state, held(OMEN), closed.handlers);
+    expect(textOf(byKey(shut, 'altar')!)).toContain('Ada holds no holy city');
+    press(byKey(shut, 'altar')!);
+    expect(closed.calls).toEqual([]);
+    holdHolyCity(state);
+    const open = recorder();
+    press(byKey(draw(state, held(OMEN), open.handlers), 'altar')!);
+    expect(open.calls).toEqual(['great rite']);
+    const idle = recorder();
+    press(byKey(draw(state, freshRitesView(), idle.handlers), 'altar')!);
+    expect(idle.calls).toEqual([]);
+  });
+
+  it('stamps the started town and shows the price over it, once', () => {
+    const { state, towns } = world();
+    const before = playerById(state, 0)!.faithPool;
+    start(state, towns[0]!.id, OMEN);
+    const view = noteNews(held(OMEN), startedNews(state, 0, OMEN, [towns[0]!.id], before, playerById(state, 0)!.faithPool));
     const tab = draw(state, view, recorder().handlers);
-    const started = byClass(tab, 'is-started');
-    expect(started).toHaveLength(1);
-    expect(textOf(started[0]!)).toContain('started now');
-    const short = byClass(tab, 'is-short');
-    expect(short).toHaveLength(3);
-    for (const cell of short) {
-      expect(cell.tagName).toBe('SPAN');
-      expect(textOf(cell)).toContain(`short ${next - 13}`);
-    }
-    expect(textOf(byClass(tab, 'faith-line')[0]!)).toContain(`Short ${next - 13} for another rite.`);
-  });
-
-  it('presses a chip to select its rite, and draws a rite it lacks as no control at all', () => {
-    const { state } = world();
-    const { handlers, calls } = recorder();
-    const tab = draw(state, freshRitesView(state.turn), handlers);
-    const chip = byKey(tab, `chip:${OMEN}`)!;
-    expect(chip.tagName).toBe('BUTTON');
-    expect(chip.attributes['aria-pressed']).toBe('false');
-    press(chip);
-    expect(calls).toEqual([`select ${OMEN}`]);
-    const locked = byClass(tab, 'is-locked').filter((node) => node.className.includes('faith-rite-chip'));
-    expect(locked.length).toBe(LIVE_RITE_IDS.length - availableRites(state, 0).length);
-    for (const node of locked) {
-      expect(node.tagName).toBe('SPAN');
-      expect(textOf(node)).toContain('needs ');
-    }
-  });
-
-  it('opens a town’s menu from its toggle, and its city screen from its name', () => {
-    const { state, towns } = world();
-    const { handlers, calls } = recorder();
-    const tab = draw(state, freshRitesView(state.turn), handlers);
-    const toggle = byKey(tab, `menu:${towns[0]!.id}`)!;
-    expect(toggle.attributes['aria-expanded']).toBe('false');
-    press(toggle);
-    press(byKey(tab, `name:${towns[0]!.id}`)!);
-    expect(calls).toEqual([`menu ${towns[0]!.id}`, `open ${towns[0]!.id}`]);
-  });
-
-  it('draws an open menu with a Start button for each rite this empire knows', () => {
-    const { state, towns } = world();
-    const { handlers, calls } = recorder();
-    const tab = draw(state, ritesViewForTown(freshRitesView(state.turn), towns[0]!.id), handlers);
-    const menu = byClass(tab, 'faith-town-menu');
-    expect(menu).toHaveLength(1);
-    const button = byKey(tab, `menu-start:${towns[0]!.id}:${OMEN}`)!;
-    press(button);
-    expect(calls).toEqual([`start ${towns[0]!.id} ${OMEN}`]);
-    expect(textOf(menu[0]!)).toContain('needs the Order The Fast');
+    const town = byKey(tab, `town:${towns[0]!.id}`)!;
+    expect(town.className).toContain('is-stamped');
+    expect(textOf(byClass(town, 'rt-spent')[0]!)).toBe(`−${riteCostFor(state, 0)}`);
+    const later = draw(state, settleNews(view), recorder().handlers);
+    expect(byClass(later, 'rt-spent')).toEqual([]);
   });
 
   it('prints no raw keyword mark anywhere on the tab', () => {
     const { state, towns } = world();
-    for (const view of [
-      freshRitesView(state.turn),
-      selectRite(freshRitesView(state.turn), 'blessingOfArms'),
-      ritesViewForTown(freshRitesView(state.turn), towns[1]!.id),
-    ]) {
-      expect(textOf(draw(state, view, recorder().handlers))).not.toContain('[[');
+    holdHolyCity(state);
+    const views: RitesView[] = [freshRitesView(), ...LIVE_RITE_IDS.map(held)];
+    views.push(noteNews(held(OMEN), refusedNews(state, riteError(state, 0, towns[0]!.id, 'riteOfFasting')!, towns[0]!.id)));
+    for (const view of views) {
+      const tab = draw(state, view, recorder().handlers);
+      expect(textOf(tab)).not.toContain('[[');
     }
+  });
+});
+
+// --- the drag ---------------------------------------------------------------------------------
+
+describe('the drag', () => {
+  const realWindow = (globalThis as { window?: unknown }).window;
+  let windowListeners: Record<string, ((event: unknown) => void)[]>;
+  let under: { node: unknown };
+
+  beforeEach(() => {
+    under = installDocument().under;
+    windowListeners = {};
+    (globalThis as { window?: unknown }).window = {
+      addEventListener: (name: string, handler: (event: unknown) => void) => {
+        (windowListeners[name] ??= []).push(handler);
+      },
+      removeEventListener: (name: string, handler: (event: unknown) => void) => {
+        windowListeners[name] = (windowListeners[name] ?? []).filter((one) => one !== handler);
+      },
+    };
+  });
+
+  afterEach(() => {
+    (globalThis as { document?: unknown }).document = realDocument;
+    (globalThis as { window?: unknown }).window = realWindow;
+  });
+
+  /** A stand-in element that answers `closest` with itself for its own selector. */
+  function target(selector: string, dataset: Record<string, string>): FakeNode {
+    const node = fakeNode('button');
+    Object.assign(node.dataset, dataset);
+    (node as unknown as { closest: (s: string) => unknown }).closest = (s: string) => (s === selector ? node : null);
+    return node;
+  }
+
+  const fire = (name: string, event: Record<string, unknown>): void => {
+    for (const handler of windowListeners[name] ?? []) handler({ preventDefault() {}, ...event });
+  };
+
+  it('picks a rite up past the threshold and drops it on the town under the pointer', () => {
+    const root = fakeNode('div');
+    const layer = fakeNode('div');
+    const calls: string[] = [];
+    const drag = createRiteDrag(root as unknown as HTMLElement, layer as unknown as HTMLElement, {
+      pickUp: (rite) => calls.push(`pick ${rite}`),
+      over: (to) => calls.push(`over ${to === null ? 'nothing' : to.kind}`),
+      drop: (rite, to) => calls.push(`drop ${rite} ${to === null ? 'nothing' : to.kind === 'town' ? to.cityId : 'altar'}`),
+      cancel: () => calls.push('cancel'),
+    });
+    const tablet = target('.rt-tablet', { rite: OMEN });
+    for (const handler of root.listeners.pointerdown ?? []) handler({ button: 0, target: tablet, pointerId: 1, clientX: 100, clientY: 600 });
+    // Under the threshold it is still a press.
+    fire('pointermove', { pointerId: 1, clientX: 100 + RITE_DRAG_THRESHOLD - 1, clientY: 600 });
+    expect(calls).toEqual([]);
+    under.node = target('[data-drop]', { drop: 'town', city: '12' });
+    fire('pointermove', { pointerId: 1, clientX: 300, clientY: 200 });
+    expect(calls).toEqual([`pick ${OMEN}`, 'over town']);
+    expect(drag.dragging).toBe(true);
+    fire('pointerup', { pointerId: 1, clientX: 300, clientY: 200, type: 'pointerup' });
+    expect(calls[calls.length - 1]).toBe(`drop ${OMEN} 12`);
+    expect(drag.dragging).toBe(false);
+  });
+
+  it('unbinds every listener it bound when the sheet is disposed', () => {
+    const root = fakeNode('div');
+    const drag = createRiteDrag(root as unknown as HTMLElement, fakeNode('div') as unknown as HTMLElement, {
+      pickUp() {},
+      over() {},
+      drop() {},
+      cancel() {},
+    });
+    const bound = Object.values(windowListeners).flat().length + Object.values(root.listeners).flat().length;
+    expect(bound).toBe(5);
+    drag.dispose();
+    expect(Object.values(windowListeners).flat()).toHaveLength(0);
+    expect(Object.values(root.listeners).flat()).toHaveLength(0);
+  });
+});
+
+// --- the sheet's wiring ------------------------------------------------------------------------
+
+describe('the sheet’s wiring', () => {
+  const screen = (): string => uiSource('religionScreen.ts');
+
+  it('sends each start as one performRite through the page, after asking the gate again', () => {
+    const send = braceBody(screen(), '  function sendRite(cityId: number, rite: RiteId): boolean {');
+    expect(send).toContain('const refusal = riteError(state, seat, cityId, rite);');
+    expect(send).toContain('refuse(refusal, cityId);');
+    expect(send).toContain('send(cityId, rite);');
+    // Taken only when the board shows the town keeping the rite, among the
+    // rites it keeps (two under The Double Feast, Devotion batch DV8).
+    expect(send).toContain('cityRites(after, city).includes(rite)');
+    expect(uiSource('main.ts')).toContain('performRite: (cityId, rite) => controls.performRite(cityId, rite),');
+  });
+
+  it('lights the best towns with N ordinary commands, and sends the great rite after its own gate', () => {
+    expect(braceBody(screen(), '  function startBest(): void {')).toContain(
+      'const started = lightBest(best.cityIds, (cityId) => sendRite(cityId, best.rite));',
+    );
+    const realm = braceBody(screen(), '  function sayOverRealm(): void {');
+    expect(realm).toContain('const refusal = greatRiteError(state, seat, rite);');
+    expect(realm).toContain('send(rite);');
+  });
+
+  it('gives the tab its keys through the shell, and lets Escape go to the sheet when nothing is held', () => {
+    const shell = braceBody(screen(), 'const shell = createModalShell(');
+    expect(shell).toContain("if (faithTabFor(options.getPlayerId()) !== 'rites') return false;");
+    expect(shell).toContain('const next = escapeRites(ritesView);');
+    expect(shell).toContain('if (next === null) return false;');
+    expect(shell).toContain('/^[1-9]$/.test(event.key)');
+    expect(shell).toContain("(event.key === 'b' || event.key === 'B') && ritesView.held !== null");
+    // Claimed, so the board does not hear it and the shell does not close.
+    expect(shell).toContain('event.stopPropagation();');
+  });
+
+  it('disposes the drag and the drawing’s observer with the sheet', () => {
+    const shell = braceBody(screen(), 'const shell = createModalShell(');
+    expect(shell).toContain('drag.dispose();');
+    expect(shell).toContain('ritesDrawing?.dispose();');
+    // Each paint stops the last drawing's observer before it draws again.
+    expect(braceBody(screen(), '  function paint(): void {')).toContain('ritesDrawing?.dispose();');
+  });
+
+  it('opens on the Rites tab with the keyboard on a town, and no other state for it', () => {
+    const text = screen();
+    expect(text).toContain('openRitesFor(cityId: number): void;');
+    const entry = braceBody(text, '    openRitesFor(cityId: number): void {');
+    expect(entry).toContain("chooseFaithTab(seat, 'rites');");
+    expect(entry).toContain('pendingTown = cityId;');
+    expect(entry).toContain('focusPendingTown();');
+  });
+
+  it('marks the dark table on the overlay, and keeps the bank line for the other tabs', () => {
+    const paint = braceBody(screen(), '  function paint(): void {');
+    expect(paint).toContain('overlay.dataset.faithTab = tab;');
+    expect(braceBody(screen(), '  function drawHead(')).toContain(
+      "head.append(rites !== null ? ritesBankElement(rites) : bankLineElement([readBank(state, seat, 'faith')]));",
+    );
+    expect(uiSource('ritesTab.css')).toContain("#religion-overlay[data-faith-tab='rites'] .statecraft-sheet {");
+  });
+
+  it('prints every rite clause through the descriptor writer, and sizes text with the role tokens', () => {
+    const tab = uiSource('ritesTab.ts');
+    expect(tab).toContain('setDescriptorText(span, part.text);');
+    const css = uiSource('ritesTab.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const size of css.matchAll(/font-size:\s*([^;]+);/g)) {
+      // A role token, or a share of the size of the line it sits in.
+      expect(size[1], size[0]).toMatch(/^(?:var\(--(?:size|rt-size)-[a-z]+\)|[0-9.]+em)$/);
+    }
+    expect(css).not.toMatch(/text-transform/);
+  });
+});
+
+// --- the readings the sheet keeps -----------------------------------------------------------
+
+describe('the readings the sheet keeps', () => {
+  it('keeps a preview while the board is unchanged, and reads it again once it moves', () => {
+    const { state, towns } = world();
+    const cache = createRiteReadingCache();
+    const first = cache.readings(state, 0).preview(towns[0]!.id, OMEN);
+    expect(cache.readings(state, 0).preview(towns[0]!.id, OMEN)).toBe(first);
+    bumpRevision(state);
+    const again = cache.readings(state, 0).preview(towns[0]!.id, OMEN);
+    expect(again).not.toBe(first);
+    expect(again).toEqual(first);
+  });
+
+  it('gives the same model as the plain readings', () => {
+    const { state } = world();
+    const cached = ritesTabModel(state, 0, held(OMEN), createRiteReadingCache().readings(state, 0));
+    expect(cached).toEqual(model(state, held(OMEN)));
   });
 });
 
 // --- a card on the price (batch DT8) -----------------------------------------------
 
 describe('under The Capitulary of Herstal', () => {
-  it('quotes the halved price on every figure, and the reducer charges it', () => {
-    const { state, towns } = world();
+  it('quotes the halved price in the head, on "Light the best" and on the gate’s look', () => {
+    const { state } = world();
     const player = playerById(state, 0)!;
     const plain = riteCostFor(state, 0);
     player.statecraft.doctrines.push('theCapitularyOfHerstal');
     bumpRevision(state);
     const cost = riteCostFor(state, 0);
-    const next = cost;
     expect(cost).toBe(Math.floor(plain / 2));
-
-    player.faithPool = cost + next;
-    bumpRevision(state);
-    // The town's button, the count on the faith line and "another" at the foot.
-    const buying = model(state, selectRite(freshRitesView(state.turn), OMEN));
-    expect(buying.free[0]!.look).toEqual({ look: 'buy', bank: 'faith', price: cost });
-    expect(buying.faith.now).toBe('Enough for 2 rites now.');
-    const foot = model(state, ritesViewForTown(freshRitesView(state.turn), towns[0]!.id)).free[0]!.menu!.foot;
-    expect(foot).toBe(`After this, ${next} faith is left. Enough for another.`);
-
-    // A bank one short of both prices pays for one rite.
-    player.faithPool = cost + next - 1;
-    bumpRevision(state);
-    expect(model(state, freshRitesView(state.turn)).faith.now).toBe('Enough for 1 rite now.');
-
-    player.faithPool = cost + next;
-    bumpRevision(state);
-    start(state, freshRitesView(state.turn), towns[0]!.id, OMEN);
-    expect(player.faithPool).toBe(next);
-    expect(riteCostFor(state, 0)).toBe(next);
-    expect(riteGate(state, 0, towns[1]!.id, OMEN).refusal).toBeNull();
-  });
-
-  it('prices the short look at the halved price too', () => {
-    const { state } = world();
-    const player = playerById(state, 0)!;
-    player.statecraft.doctrines.push('theCapitularyOfHerstal');
-    bumpRevision(state);
-    const cost = riteCostFor(state, 0);
+    const shown = model(state, held(OMEN));
+    expect(shown.cost).toBe(cost);
+    expect(shown.best!.total).toBe(cost * DEFAULT_BEST_COUNT);
+    expect(shown.towns[0]!.look).toEqual({ look: 'buy', bank: 'faith', price: cost });
     player.faithPool = cost - 3;
     bumpRevision(state);
-    const town = model(state, selectRite(freshRitesView(state.turn), OMEN)).free[0]!;
-    expect(town.look).toEqual({ look: 'short', bank: 'faith', price: cost, need: 3 });
-    expect(riteShortfall(state, 0, town.cityId, OMEN)).toBe(3);
+    expect(model(state, held(OMEN)).towns[0]!.look).toEqual({ look: 'short', bank: 'faith', price: cost, need: 3 });
   });
 });

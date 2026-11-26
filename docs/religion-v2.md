@@ -151,8 +151,10 @@ A rite is a **city's verb**: `performRite {cityId, rite}`, checked by `riteError
   Priest-Astronomers' capital, The Consolation's happiness) is counted.
   `foldCardImpact` is the change a turn; the offering's production
   (`riteOfferingHammers`) is a one-time `occasion` line. `riteVoicesByGain`
-  orders the voices a set of previews adds, largest first: rite mode ranks
-  free towns by the first and shows the second beside it.
+  orders the voices a set of previews adds, largest first: while a rite is
+  held, the Rites tab shows each free town the figure of the first and rings
+  the three best towns in gilt. The great rite's altar sums the same previews
+  over every town for its total gain.
 - **What they pay.** The tree rites are lasting effects with nothing paid at
   once: food (+1🌾 on every hex that yields food) · science (+1🔬 per building
   in the town) · culture (+1🎵 on luxuries, +30% border growth) · defence (+10
@@ -285,8 +287,9 @@ The readings the faith screen's Bonuses tab draws (`docs/plans/faith-screen-f1.m
   card's empire payout). The parts add up to the source's figure. The Bonuses
   tab's hover cards list them.
 - `religionLinesOfCity(state, city)` is one town's part: the town's Religion
-  slice split by card. The Rites tab prints what a kept rite pays from it, so a
-  town shows the same figure on the Rites and Bonuses tabs.
+  slice split by card. The Rites tab says what a kept rite pays from it when
+  the pointer or the keyboard is on that town, so a town shows the same
+  figure on the Rites and Bonuses tabs.
 
 ## The Faith sheet's Bonuses and Religion & followers tabs (batches UX10, UX11)
 

@@ -3435,6 +3435,15 @@ export function createGameControls(options: GameControlsOptions): GameControls {
           : `Your bargain with the ${them} has lapsed.`,
       );
     }
+    // An offer that nobody answered in time (`rules.war.offerTurns`). Only the
+    // two empires on the offer hear of it, as with a bargain.
+    for (const { proposal } of result.offersEnded ?? []) {
+      if (proposal.to === localPlayerId) {
+        announce(`The offer from the ${nameOf(proposal.by)} has ended without an answer.`);
+      } else if (proposal.by === localPlayerId) {
+        announce(`Your offer to the ${nameOf(proposal.to)} has ended without an answer.`);
+      }
+    }
   }
 
   /**
@@ -8261,7 +8270,12 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // it to hand the winner over rather than raise the sheet on the spot.
     // Emptied on **both** branches below, a Triumph's reason exactly.
     heldVictory = { winner: null };
+    // When this press resolves the turn, the offers nobody answered end in it,
+    // and each counts as a refusal (`rules.war.offerTurns`). Read before and
+    // banked after, as `answerDealOf` does for a decline.
+    const lapsed = pendingDealRefusal(getGame().state, { type: 'endTurn', playerId: localPlayerId });
     const result = commit({ type: 'endTurn', playerId: localPlayerId });
+    if (result.ok && lapsed !== null) rememberDealRefusal(getGame().state, lapsed);
     const earned = heldTriumphs;
     heldTriumphs = null;
     const beadNews = heldBeadNews ?? { awards: [], ageOpened: null, census: null };

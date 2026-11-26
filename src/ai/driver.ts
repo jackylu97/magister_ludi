@@ -301,9 +301,13 @@ function* finishSeat(
     }
     const command: Command = { type: 'endTurn', playerId };
     const turn = game.state.turn;
+    // The last `endTurn` of a turn ends the offers nobody answered, and each
+    // counts as a refusal: read before, banked after, as a decline is.
+    const lapsed = pendingDealRefusal(game.state, command);
     const result = dispatchAttempt(game, command, options);
     ended = result.ok;
     if (result.ok) {
+      if (lapsed !== null) rememberDealRefusal(game.state, lapsed);
       guards.accepted += 1;
       options.report?.(command, result);
     } else if (attempt === attempts) {

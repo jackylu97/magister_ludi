@@ -87,6 +87,7 @@ import {
   termsAreEmpty,
 } from './deals';
 import { isResourceId, resourceDef } from './resourceData';
+import { RULES } from './rulesData';
 import { seatPeople } from './leaderData';
 // The ability register, asked rather than a technology named: `openBordersError`
 // is the one reader of the `openBorders` verb, and it prints the tech's own name
@@ -778,6 +779,9 @@ export function proposeDealAt(
     give: structuredClone(give),
     take: structuredClone(take),
     turn: state.turn,
+    // An absolute turn, compared and never counted down. The diplomacy phase
+    // takes an unanswered offer off at the end of its last turn.
+    untilTurn: state.turn + RULES.war.offerTurns,
   };
   state.dealProposals.push(row);
   return row;
