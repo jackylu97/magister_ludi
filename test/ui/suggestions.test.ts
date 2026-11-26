@@ -9,7 +9,7 @@ import { cityScopeAdmits } from '../../src/sim/statecraft';
  *   1. Each reason states a fact that is true in the state it was read from.
  *   2. A reason reads only what the seat can see: no resource it cannot name,
  *      no enemy it cannot see, even when the bots' ranking favours them.
- *   3. The caps hold: three on the chart, two in a town, one of each kind.
+ *   3. The caps hold: three on the chart, two in a town, one of each target.
  *   4. With no ranking the order is fixed (Arms first). With a ranking the
  *      bots' score orders the list and the show rule drops what ranks low.
  *   5. Nothing shows when nothing passes, and the same state gives the same
@@ -110,7 +110,8 @@ describe('each reason states a fact of the seat’s own empire', () => {
     const found = techSuggestions(state, 0).find((entry) => entry.fact === 'resourceTech');
     expect(found).toBeDefined();
     expect(found!.tech).toBe('calendar');
-    expect(found!.kind).toBe('growth');
+    // A luxury is labelled by its largest yield, as any resource is.
+    expect(found!.kind).toBe('economy');
     expect(reasonText(found!.reason)).toBe(`${city.name}'s land holds Olives. Calendar lets a Worker build a Plantation there.`);
     // The fact, read back: the hex is the town's, holds Olives, and Calendar is not known.
     expect(state.tileOwner[tileIndex(state.map, tile.col, tile.row)]).toBe(city.id);
@@ -240,13 +241,12 @@ describe('the bots’ own reading cannot leak into the words', () => {
 });
 
 describe('the caps', () => {
-  it('shows at most three on the chart and at most one of each kind', () => {
+  it('shows at most three on the chart, the strongest first, and may repeat a kind', () => {
     const { state, city } = town();
     // As many as the town's land holds, of three kinds: Growth, Arms, Economy.
     (['olives', 'copper', 'stone'] as const).slice(0, land(state, city).length).forEach((resource, at) => plant(state, city, resource, at));
     for (const list of [techSuggestions(state, 0), techSuggestions(state, 0, ranking(state, ['calendar', 'mining', 'stonecraft', 'bronzeWorking', 'sailing']))]) {
       expect(list.length).toBeLessThanOrEqual(SUGGESTION_RULES.chartLimit);
-      expect(new Set(list.map((entry) => entry.kind)).size).toBe(list.length);
       expect(new Set(list.map((entry) => entry.tech)).size).toBe(list.length);
     }
     expect(SUGGESTION_RULES.chartLimit).toBe(3);
@@ -332,6 +332,20 @@ describe('the order, and the bots’ ranking', () => {
       .slice(0, SUGGESTION_RULES.showRule.techTop);
     const ranked = techSuggestions(state, 0, ranking(state, [...filler, 'calendar']));
     expect(ranked.some((entry) => entry.tech === 'calendar')).toBe(true);
+  });
+
+  it('puts the technology that opens more land first, whatever the bots rank', () => {
+    // The user's game, 2026-11-26: several Camp resources and one Plantation
+    // hex, and the chart suggested Calendar.
+    const { state, city } = town();
+    plant(state, city, 'olives', 0);
+    plant(state, city, 'deer', 1);
+    plant(state, city, 'furs', 2);
+    plant(state, city, 'ivory', 3);
+    for (const list of [techSuggestions(state, 0), techSuggestions(state, 0, ranking(state, ['calendar', 'husbandry']))]) {
+      const resources = list.filter((entry) => entry.fact === 'resourceTech').map((entry) => entry.tech);
+      expect(resources).toEqual(['husbandry', 'calendar']);
+    }
   });
 
   it('does not give a building as a reason when no town could stand it', () => {
