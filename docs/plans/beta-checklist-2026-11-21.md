@@ -55,6 +55,7 @@ that this file had missed. Their state today:
 | Deck polish; the leader roster; choosing worked hexes; the city screen | | **Done** (the six deck passes, the roster of sixteen, the city screen's mode and scrim). |
 | A fifth age | U | **Before the beta** (ruled 2026-11-26: "before."; this reverses the ruling of 2026-11-21). The design is `fifth-age-2026-11-26.md`. Not built. The wager marks wait for it. |
 | **A simplification pass** | U | The user, 2026-11-26: "the game is very complex. I think we'll need to do a simplification pass at some point before the game launches for beta." Count every system a new player must learn and when it first appears; cut, merge or delay the confusing ones. Not started. |
+| **An art pass** | U | TO DO, for later. The user, 2026-11-26: "ok mark that as a to-do, we'll do an art pass down the road". Known items: paintings for the 17 empire buildings (they share one engraved stand-in today; skip The Magnum Opus and The Alchemical Codex until the fifth age is built); 9 rite emblems and the altar painting; the head bands for the Standings and Caravans; the rite seal marks; Orders have no pictures. Prompts so far are in `splash-art-prompts-2026-11-21.md`. |
 
 ## C. Settled, no work
 

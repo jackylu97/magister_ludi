@@ -4195,3 +4195,9 @@ Page of pictures of the built screen: https://claude.ai/artifact/YHApszfG8R4ffTF
 | At rest at 1728 by 1117 | "could we preserve the aspect ratios? It's fine if we leave space at the bottom" | Ruled: every object keeps the shape of its own form at every window size. A larger window does not stretch cards taller. Empty space at the foot is acceptable. |
 | An open commission under the pointer | "these feel very large, could we keep a consistent size and aspect ratio with what we had before" | Ruled: the cards in this group, and a card lifted under the pointer, keep the size and shape the screen used before this build. |
 | The same picture | "passing feels unclear now, when its under the council. what's a good word here, something along the lines of temporary, transient, not sure." | Open: a clearer name than "Passing". The orchestrator's default until the user rules: "Temporary", the name today's screen already uses for that column. |
+
+### An art pass, later (2026-11-26)
+
+On the empire building card, which uses one engraved stand-in for all 17 buildings. The user, 2026-11-26: "ok mark that as a to-do, we'll do an art pass down the road".
+
+- Deferred: paintings for the empire buildings, and the other stand-in pictures (rite emblems, the altar, head bands, seal marks). It is on the beta checklist as "An art pass". No prompts are written for the empire buildings yet.
