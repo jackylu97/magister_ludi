@@ -1,16 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import councilSource from '../../src/ai/council.ts?raw';
 
 /**
- * The bot's load-time import cycles, checked by loading each module first.
+ * Check startup with each bot module loaded first.
  *
- * `src/ai` has many function-level import cycles: `value.ts` with `chain.ts`,
- * `wants.ts`, `routes.ts` and `campaign.ts`, for example. Each one is safe
- * only while no top-level statement reads a value from a module that is still
- * loading. A new top-level `const X = someFunction()` that calls into the
- * cycle breaks that rule. The failure then depends on which module loads
- * first. A test file whose own imports happen to load in a lucky order does
- * not see it, but the browser or the bot worker can load the modules in
- * another order and fail at boot.
+ * The bot modules no longer import each other in a cycle, but they still
+ * load the simulation's cyclic graph. Keep every entry order covered so a
+ * future top-level read cannot pass only because a test imported modules in
+ * a different order from the browser or worker.
  *
  * So each case resets the module registry, loads one module first, and then
  * asks the bot to do real work on a small board. Two kinds of failure show up
@@ -33,6 +30,10 @@ const AI_MODULES = import.meta.glob('../../src/ai/*.ts');
 
 describe('bot module load order', () => {
   const paths = Object.keys(AI_MODULES).sort();
+
+  it('keeps council decisions independent of the bot coordinator', () => {
+    expect(councilSource).not.toMatch(/from\s+['"]\.\/bot['"]/);
+  });
 
   it('enumerates the whole bot', () => {
     // A glob that matched nothing would pass every case below with no work

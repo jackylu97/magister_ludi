@@ -152,8 +152,7 @@ import {
 } from './campaign';
 // The bot's council and its offers (batch S5): how a seat answers an Order,
 // Doctrine, belief or discovery offer, seats its cards and weighs a charter.
-// `council.ts` imports this file back. Each name here is used only inside a
-// function, so neither edge is read while the modules load.
+// Council decisions receive a lazy context so they do not import this module.
 import {
   adoptionTable,
   beliefDecision,
@@ -2121,9 +2120,9 @@ function askPhase(
       if (sc.pendingGovernment !== undefined) return ask('adoption', () => adoptionDecision(state, player, sitting));
       const levied = ask('levy', () => levyDecision(state, player, sitting));
       if (levied !== null) return levied;
-      const slotted = ask('slotting', () => slottingDecision(state, player, sitting));
+      const slotted = ask('slotting', () => slottingDecision(state, player, () => seatContext(state, player, sitting)));
       if (slotted !== null) return slotted;
-      return ask('reslot', () => reslotDecision(state, player, sitting));
+      return ask('reslot', () => reslotDecision(state, player, () => seatContext(state, player, sitting)));
     }
     case 'spending': {
       const cut = ask('disband', () => disbandCommand(state, player, sitting));
@@ -2338,10 +2337,10 @@ function answerBlocker(
       return discoveryDecision(state, player);
     case 'statecraft':
       return blocker.what === 'order'
-        ? orderDecision(state, player, sitting)
-        : doctrineDecision(state, player, sitting);
+        ? orderDecision(state, player, () => seatContext(state, player, sitting))
+        : doctrineDecision(state, player, () => seatContext(state, player, sitting));
     case 'religion':
-      return beliefDecision(state, player, sitting);
+      return beliefDecision(state, player, () => seatContext(state, player, sitting));
     case 'greatPerson':
       return greatPersonDecision(state, player, sitting);
     // **The figure's row retired with the deck** (batch L6a) and its blocker
@@ -2533,13 +2532,13 @@ function housekeeping(
   const focus = focusCommand(state, player, sitting);
   if (focus !== null) return focus;
 
-  const slotted = slottingDecision(state, player, sitting);
+  const slotted = slottingDecision(state, player, () => seatContext(state, player, sitting));
   if (slotted !== null) return slotted;
 
   // **The arrangement, improved** (batch 8) — last, and after the empty chairs
   // are filled: a card on the bench and a chair standing open is the cheaper
   // move, and this is the one that costs a seal. See `reslotDecision`.
-  return reslotDecision(state, player, sitting);
+  return reslotDecision(state, player, () => seatContext(state, player, sitting));
 }
 
 /**
@@ -2550,7 +2549,7 @@ function housekeeping(
 function adoptionDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision | null {
   const sc = player.statecraft;
   if (sc.pendingGovernment === undefined) return null;
-  const faces = adoptionTable(state, player, sc.pendingGovernment.options, sitting);
+  const faces = adoptionTable(state, player, sc.pendingGovernment.options, () => seatContext(state, player, sitting));
   return {
     kind: 'draft',
     command: { type: 'adoptGovernment', playerId: player.id, choiceIndex: faces.index },

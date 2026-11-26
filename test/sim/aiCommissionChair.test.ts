@@ -85,7 +85,7 @@ describe('the chair arms', () => {
     sc.slots = [{ card: PLAIN[0]!, sealedUntil: 0 }, { card: PLAIN[1]!, sealedUntil: 0 }, null];
     player.gold = 1600;
     bumpRevision(state);
-    const decision = slottingDecision(state, player)!;
+    const decision = slottingDecision(state, player, () => valueContext(state, player))!;
     expect(decision.command).toMatchObject({ type: 'slotOrder', cardId: PLAIN[2] });
   });
 
@@ -104,10 +104,10 @@ describe('the chair arms', () => {
     player.gold = 200;
     bumpRevision(state);
     // Not met: nothing to look for off the seat's turn.
-    expect(reslotDecision(state, player)).toBeNull();
+    expect(reslotDecision(state, player, () => valueContext(state, player))).toBeNull();
     player.gold = 1600;
     bumpRevision(state);
-    expect(reslotDecision(state, player)).toBeNull();
+    expect(reslotDecision(state, player, () => valueContext(state, player))).toBeNull();
   });
 });
 

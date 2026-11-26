@@ -14,18 +14,12 @@
  * two places in `bot.ts`: inside the section of the entry point, and in the
  * section of the offers.
  *
- * It has a function-level import cycle with `bot.ts`, the kind that CLAUDE.md
- * allows. This file calls `seatContext`, and the `cardWorth` closure in
- * `valueContext` calls `explainCard`. Both calls are inside functions, and
- * every top-level statement here is a function, so the two files can load in
- * either order. `test/sim/aiModuleCycles.test.ts` loads each one first to
- * prove that.
+ * The caller supplies the appraisal context. A callback builds it only when
+ * the decision needs it, so an early refusal does not price the whole empire.
+ * This module does not import the bot that calls it.
  */
 
-// `bot.ts` imports this file back. Each name from it is used only inside a
-// function, so neither edge is read while the modules load.
 import { humanOrderRarity } from '../sim/difficulty';
-import { type BotSitting, seatContext } from './bot';
 import {
   type Appraisal,
   type BotCandidate,
@@ -139,10 +133,10 @@ import {
 export function slottingDecision(
   state: GameState,
   player: Player,
-  sitting?: BotSitting,
+  getContext: () => ValueContext,
 ): BotDecision | null {
   const sc = player.statecraft;
-  const ctx = seatContext(state, player, sitting);
+  const ctx = getContext();
   const layout = slotTypesOf(sc);
   // The fit this seat's council grants (Magisterial batch MG12): while The
   // Mixed Constitution sits, every card fits every chair.
@@ -304,11 +298,11 @@ function slotPairTerms(
 export function reslotDecision(
   state: GameState,
   player: Player,
-  sitting?: BotSitting,
+  getContext: () => ValueContext,
 ): BotDecision | null {
   const sc = player.statecraft;
   if (sealedThisTurn(state, player)) return null;
-  const ctx = seatContext(state, player, sitting);
+  const ctx = getContext();
   const layout = slotTypesOf(sc);
   const fit = chairFitFor(state, player.id);
   // Only the cards that may sit, for the scarcity count and for the bench
@@ -532,9 +526,9 @@ export function adoptionTable(
   state: GameState,
   player: Player,
   options: readonly GovernmentId[],
-  sitting?: BotSitting,
+  getContext: () => ValueContext,
 ): { index: number; candidates: BotCandidate[] } {
-  const ctx = seatContext(state, player, sitting);
+  const ctx = getContext();
   // The fit the old council grants, as the adoption reads it (Magisterial
   // batch MG12): while The Mixed Constitution sits, every card fits every
   // chair of the new government too.
@@ -630,7 +624,7 @@ export function adoptionTable(
  * hand on the table, so what the pass gives up is the very card the best
  * candidate is worth, and the comparison is between the two.
  */
-export function orderDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision {
+export function orderDecision(state: GameState, player: Player, getContext: () => ValueContext): BotDecision {
   const playerId = player.id;
   const offer = player.statecraft.pendingOrder;
   if (offer === undefined) {
@@ -642,7 +636,7 @@ export function orderDecision(state: GameState, player: Player, sitting?: BotSit
       candidates: [],
     };
   }
-  const ctx = seatContext(state, player, sitting);
+  const ctx = getContext();
   // The index is the *offer's*, so the list keeps its holes: `pickCard` skips an
   // absent option without shifting what an index names.
   const ids: (OrderId | undefined)[] = [...offer.options];
@@ -774,10 +768,10 @@ function skipCandidate(state: GameState, player: Player, ctx: ValueContext): { p
  * Doctrine is held for the whole game, so the bar is only that it is worth
  * holding.
  */
-export function doctrineDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision {
+export function doctrineDecision(state: GameState, player: Player, getContext: () => ValueContext): BotDecision {
   const playerId = player.id;
   const options = player.statecraft.pendingDoctrine?.options ?? [];
-  const ctx = seatContext(state, player, sitting);
+  const ctx = getContext();
   const picked = pickCard(player, options, ctx);
   const redirect = rerollDecision(state, player, ctx, 'doctrine', picked.candidates, () => {
     const bag = doctrineBagFor(state, player, governmentDef(player.statecraft.government).tier);
@@ -806,11 +800,11 @@ export function doctrineDecision(state: GameState, player: Player, sitting?: Bot
   };
 }
 
-export function beliefDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision {
+export function beliefDecision(state: GameState, player: Player, getContext: () => ValueContext): BotDecision {
   const playerId = player.id;
   const offer = player.pantheon.pending;
   const options = offer?.options ?? [];
-  const ctx = seatContext(state, player, sitting);
+  const ctx = getContext();
   const picked = pickCard(player, options, ctx);
   const redeal = rerollDecision(state, player, ctx, 'belief', picked.candidates, () => {
     const pool = redealBag(state, player);

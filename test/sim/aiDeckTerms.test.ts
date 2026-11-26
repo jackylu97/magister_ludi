@@ -126,7 +126,7 @@ describe('a card’s own price', () => {
     player.statecraft.orders = cards.slice(0, 4);
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const decision = slottingDecision(state, player)!;
+    const decision = slottingDecision(state, player, () => valueContext(state, player))!;
     for (const row of decision.candidates) {
       if (row.rejected !== undefined) continue;
       const card = cards.slice(0, 4).find((id) => row.label.startsWith(orderDef(id).name))!;

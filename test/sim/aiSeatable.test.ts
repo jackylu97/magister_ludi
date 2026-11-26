@@ -118,7 +118,7 @@ describe('the cards that never sit', () => {
     expect(slotTypesOf(sc).every((type) => type === 'wildcard')).toBe(true);
     sc.orders = [...NEVER, PLAIN[0]!];
     bumpRevision(state);
-    const decision = slottingDecision(state, player)!;
+    const decision = slottingDecision(state, player, () => valueContext(state, player))!;
     expect(decision.command).toMatchObject({ type: 'slotOrder', cardId: PLAIN[0] });
     const chosen = decision.candidates.find((row) => row.chosen)!;
     const scarcity = chosen.terms.find((term) => term.op === 'div')!;
@@ -153,7 +153,7 @@ describe('the cards that never sit', () => {
       { card: b!, sealedUntil: state.turn + 99 },
     ];
     bumpRevision(state);
-    const decision = reslotDecision(state, player)!;
+    const decision = reslotDecision(state, player, () => valueContext(state, player))!;
     expect(decision.command).toMatchObject({ type: 'unslotOrder', slotIndex: 0 });
     expect(decision.candidates.find((row) => row.chosen)!.label).toBe(
       `${name(strong)} takes slot 1 from ${name(weak)}`,
@@ -169,7 +169,7 @@ describe('the cards that never sit', () => {
     player.statecraft.orders = [...NEVER];
     bumpRevision(state);
     const options: GovernmentId[] = ['councilOfElders', 'warChief', 'priestKing'] as GovernmentId[];
-    const table = adoptionTable(state, player, options);
+    const table = adoptionTable(state, player, options, () => valueContext(state, player));
     for (const candidate of table.candidates) {
       const printed = labels(candidate.terms).join(' | ');
       for (const id of NEVER) expect(printed).not.toContain(`which ${name(id)} would fill`);

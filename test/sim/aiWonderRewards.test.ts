@@ -197,11 +197,11 @@ describe('one more Wildcard chair', () => {
       });
       sc.orders.push(rich);
       bumpRevision(state);
-      expect(slottingDecision(state, player)).toBeNull();
+      expect(slottingDecision(state, player, () => valueContext(state, player))).toBeNull();
       const chairs = sc.slots.length;
       realiseItem(state, city, { kind: 'building', id: 'forbiddenCity' });
       expect(sc.slots).toHaveLength(chairs + 1);
-      const decision = slottingDecision(state, player);
+      const decision = slottingDecision(state, player, () => valueContext(state, player));
       expect(decision?.command).toMatchObject({ type: 'slotOrder', cardId: rich, slotIndex: chairs });
     } finally {
       give();
