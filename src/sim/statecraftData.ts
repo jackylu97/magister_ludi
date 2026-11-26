@@ -5569,6 +5569,7 @@ export type OfferRiderScope =
  * one function ever sees the base again.
  */
 export type WindfallOccasion =
+  | 'draftRerolled'
   | 'citizenSpent'
   | 'hexClaimed'
   | 'proclamationMade'
@@ -6967,6 +6968,7 @@ export interface CardPaysEffect extends CardYieldBag {
    */
   tally?: TallyOccasion;
   alsoTallies?: TallyOccasion[];
+  excludeRerollPurchases?: true;
   /** Count only moments whose town has at least this population. */
   minPopulation?: number;
   // There was a `minTreasury` field here: the least treasury a moment had to
@@ -8432,6 +8434,7 @@ interface CardFoundingRiderEffect {
  * card from dealing a spread nobody can see.
  */
 export interface CardOfferRiderEffect {
+  rerollsOnly?: true;
   kind: 'offerRider';
   /** A named rule of what an answered offer does. */
   rule?: OfferRuleId;
@@ -9255,6 +9258,8 @@ interface CardDrillEffect {
  * `levy` windfall occasion), so the use lost its only row and went.
  */
 export type LevyUse =
+  | 'scholar'
+  | 'buyingPower'
   | 'production'
   | 'muster'
   | 'opus'
@@ -9267,6 +9272,8 @@ export type LevyUse =
 
 /** Every levy use, in the order the city panel lists them. */
 export const LEVY_USES: readonly LevyUse[] = [
+  'scholar',
+  'buyingPower',
   'production',
   'muster',
   'opus',
@@ -9319,6 +9326,7 @@ export interface CardLevyEffect {
   faithPerCitizen?: number;
   sciencePerCitizen?: number;
   renownPerCitizen?: number;
+  renownFamily?: Family;
   /** Smallest town that may levy for this use. Never below the rule's minimum. */
   minPopulation?: number;
   /** Turns between levies for this use while the empire is at war. */
@@ -9558,6 +9566,7 @@ interface CardPantheonSlotsEffect {
  * `purchaseError` refuses one before the price is ever asked for.)
  */
 interface CardPurchaseRiderEffect {
+  buildingFilter?: 'earlierAges' | 'newestAge';
   kind: 'purchaseRider';
   class: UnitFilter;
   /** One price adjustment applies even when the building supplies several listed yields. */
@@ -11304,6 +11313,7 @@ interface GoalFloor {
  * (`OrderTally`).
  */
 export interface TallyFacts {
+  rerollPurchase?: true;
   /** The town the moment is about. */
   cityId?: number;
   /** That town's citizens. */

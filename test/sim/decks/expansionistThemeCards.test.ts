@@ -490,6 +490,7 @@ describe('the Expansionist batch E8: five new cards in shapes that already exist
     // for The Defiant Kingdom (`dominionEconomy.test.ts`).
     expect(orderDef('theLandHunger' as OrderId).effects).toEqual([
       { kind: 'productionBonus', category: 'unit', percent: 50, class: { type: 'settler' } },
+      { kind: 'purchaseRider', currency: 'gold', class: { type: 'settler' }, percent: -100 / 3 },
     ]);
     const state = bareState(20, 10);
     const home = town(state, 2, 5, 3);

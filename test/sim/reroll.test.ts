@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type Command, applyCommand } from '../../src/sim/commands';
+import { runCommissions } from '../../src/sim/commissions';
 import { foundCityAt } from '../../src/sim/cities';
 import { dispatch, snapshotState } from '../../src/sim/game';
 import { getTileAt } from '../../src/sim/map';
@@ -16,7 +17,7 @@ import {
   settleReroll,
 } from '../../src/sim/religion';
 import { RELIGION } from '../../src/sim/religionData';
-import { drawDoctrineOffer, drawOrderOffer, tallyOf } from '../../src/sim/statecraft';
+import { drawDoctrineOffer, drawOrderOffer, offerSize, tallyOf } from '../../src/sim/statecraft';
 import { type OrderId, governmentDef, poolDoctrines, slotLayout } from '../../src/sim/statecraftData';
 import { drawGreatPersonOffer } from '../../src/sim/greatPeople';
 import { type Family, LIVE_GREAT_PERSON_IDS, greatPersonDef } from '../../src/sim/greatPeopleData';
@@ -217,8 +218,78 @@ describe('the redeal', () => {
     expect(player.renownPool).toBe(renown);
     expect(settleReroll(g.state, player, 'gold')?.paid).toBe(150);
     expect(player.goldSpent - spent).toBe(150);
-    expect(tallyOf(sc, 'theVotiveAccounts' as OrderId)).toBe(1);
+    expect(tallyOf(sc, 'theVotiveAccounts' as OrderId)).toBe(0);
     expect(player.renownPool - renown).toBeCloseTo(30);
+  });
+
+  it('counts paid and free rerolls toward The Apocrypha and gives familyless renown for each', () => {
+    const g = drafting(7, 2000);
+    const player = g.state.players[0]!;
+    const sc = player.statecraft;
+    sc.orders.push('commissionTheApocrypha');
+    sc.slots.push({ card: 'theCastingOfLots', sealedUntil: 0 }, { card: 'theBrokersRedraw', sealedUntil: 0 });
+    sc.freeRerolls = 2;
+    player.gold = 5000;
+    const earned = player.renownEarned;
+    const families = { ...player.renownByFamily };
+    bumpRevision(g.state);
+    for (let index = 0; index < 6; index++) {
+      const currency = index % 2 === 0 ? 'gold' : 'faith';
+      expect(applyCommand(g.state, { type: 'rerollOffer', playerId: 0, currency }).ok).toBe(true);
+      expect(tallyOf(sc, 'commissionTheApocrypha')).toBe(index + 1);
+      expect(player.renownEarned - earned).toBe((index + 1) * 25);
+      expect(player.renownByFamily).toEqual(families);
+      if (index < 5) expect(runCommissions(g.state)).toEqual([]);
+    }
+    expect(runCommissions(g.state).map(report => report.card)).toEqual(['commissionTheApocrypha']);
+    bumpRevision(g.state);
+    for (const kind of ['order', 'doctrine', 'belief', 'greatPerson'] as const) {
+      expect(offerSize(g.state, 0, kind, true)).toBe(offerSize(g.state, 0, kind) + 1);
+    }
+    expect(applyCommand(g.state, { type: 'rerollOffer', playerId: 0 }).ok).toBe(true);
+    expect(sc.pendingOrder!.options).toHaveLength(offerSize(g.state, 0, 'order', true));
+    expect(drawOrderOffer(g.state, player).options).toHaveLength(offerSize(g.state, 0, 'order'));
+  });
+
+  it('widens each kind of rerolled hand while keeping normal deals at their original size', () => {
+    const g = game();
+    found(g.state, 0);
+    const player = g.state.players[0]!;
+    player.decks = ['dominion', 'magisterial'];
+    const sc = player.statecraft;
+    sc.government = 'councilOfElders';
+    sc.commissionsFulfilled = [{ card: 'commissionTheApocrypha', turn: g.state.turn }];
+    sc.freeRerolls = 3;
+    bumpRevision(g.state);
+    const reroll = () => expect(applyCommand(g.state, { type: 'rerollOffer', playerId: 0 }).ok).toBe(true);
+
+    sc.pendingOrder = drawOrderOffer(g.state, player);
+    expect(sc.pendingOrder.options).toHaveLength(3);
+    reroll();
+    expect(sc.pendingOrder.options).toHaveLength(4);
+    delete sc.pendingOrder;
+
+    sc.pendingDoctrine = drawDoctrineOffer(g.state, player, governmentDef(sc.government).tier);
+    expect(sc.pendingDoctrine.options).toHaveLength(3);
+    reroll();
+    expect(sc.pendingDoctrine.options).toHaveLength(4);
+    delete sc.pendingDoctrine;
+
+    player.pantheon.pending = drawBeliefOffer(g.state, player);
+    expect(player.pantheon.pending.options).toHaveLength(3);
+    reroll();
+    expect(player.pantheon.pending.options).toHaveLength(4);
+    delete player.pantheon.pending;
+
+    player.greatPersonOffer = drawGreatPersonOffer(g.state, player, 'scholar');
+    expect(player.greatPersonOffer.options).toHaveLength(3);
+    reroll();
+    expect(player.greatPersonOffer.options).toHaveLength(4);
+    expect(sc.freeRerolls).toBe(0);
+    g.state.recruited.push(player.greatPersonOffer.options[0]!);
+    expect(applyCommand(g.state, { type: 'chooseGreatPerson', playerId: 0, optionIndex: 0 }).ok).toBe(true);
+    expect(player.greatPersonOffer.options).toHaveLength(4);
+    expect(player.greatPersonOffer.options.every(id => greatPersonDef(id).family === 'scholar')).toBe(true);
   });
 
   it('deals the same replacement hand from the same seed', () => {

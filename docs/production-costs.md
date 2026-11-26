@@ -317,6 +317,7 @@ stays whole. See `docs/trade.md`.
 | `horseman` | Horseman | heavy | 7 | 181 |
 | `chariot` | War Chariot | heavy | 3 | 61 |
 | `chariotArcher` | Chariot Archer | heavy | 3 | 61 |
+| `conscript` | Conscript | light | 4 | 39 |
 | `swordsman` | Swordsman | line | 4 | 55 |
 | `catapult` | Catapult | engine | 7 | 208 |
 | `compositeBowman` | Composite Bowman | line | 7 | 126 |

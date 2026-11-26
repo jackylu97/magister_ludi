@@ -25,6 +25,7 @@ import { type LevyOption, levyOptions, levyStandingWait } from '../sim/levies';
 import { riteCostAhead, riteCostFor } from '../sim/religion';
 import type { RiteId } from '../sim/religionData';
 import { type City, type GameState, cityById, citiesOf } from '../sim/state';
+import { describeCard, stripRefs } from '../sim/statecraft';
 import type { LevyUse } from '../sim/statecraftData';
 import { unitDef } from '../sim/unitData';
 import { YIELD_GLYPH, figure } from './figures';
@@ -83,6 +84,9 @@ function sourceWords(state: GameState, playerId: number, option: LevyOption): st
         ? `${card}: to the town building the Magnum Opus`
         : `${card}: to ${target.name}, which is building the Magnum Opus`;
     }
+    case 'buyingPower':
+    case 'scholar':
+      return `${card}. ${describeCard(option.card).map(clause => stripRefs(clause.text)).join('. ')}`;
     case 'faith': return `${card} pays for each citizen before the levy`;
     case 'muster':
       return `${card}: a melee unit, counted as trained`;
@@ -118,10 +122,10 @@ function sourceWords(state: GameState, playerId: number, option: LevyOption): st
 
 /** The figure on the right of a line. */
 function figureWords(state: GameState, playerId: number, option: LevyOption): string {
-  if (option.use === 'faith') return [
+  if (option.use === 'faith' || option.use === 'scholar') return [
     ...((option.faith ?? 0) > 0 ? [`+${figure(option.faith!)}${YIELD_GLYPH.faith}`] : []),
     ...((option.science ?? 0) > 0 ? [`+${figure(option.science!)}${YIELD_GLYPH.science}`] : []),
-    ...((option.renown ?? 0) > 0 ? [`+${figure(option.renown!)} renown`] : []),
+    ...((option.renown ?? 0) > 0 ? [`+${figure(option.renown!)} ${option.use === 'scholar' ? 'scholar ' : ''}renown`] : []),
   ].join(' · ');
   if (option.hammers !== null) return `+${figure(option.hammers)}${YIELD_GLYPH.production}`;
   if (option.unit !== null) return unitDef(option.unit).name;

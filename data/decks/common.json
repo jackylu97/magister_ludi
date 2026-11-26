@@ -3000,13 +3000,21 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "The old plans still hang on the workshop wall.",
-      "text": "Towns build buildings of earlier ages 40% faster.",
+      "text": "Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages.",
       "effects": [
         {
           "kind": "productionBonus",
           "category": "building",
           "buildingFilter": "earlierAges",
           "percent": 40
+        },
+        {
+          "kind": "purchaseRider",
+          "class": {},
+          "on": "building",
+          "buildingFilter": "earlierAges",
+          "currency": "gold",
+          "percent": -28.571428571428573
         }
       ]
     },
@@ -3336,6 +3344,63 @@
       ],
       "text": "Great-person works gain +2 production and +2 culture for each gold building in their town."
     },
+    "commissionTheApocrypha": {
+      "name": "Commission: The Apocrypha",
+      "decks": [
+        "devotion",
+        "magisterial"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "wildcard",
+      "flavor": "A second copy contained a page the first one lacked.",
+      "text": "Goal: reroll six times. Reward: a hand you reroll deals one extra card.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "draftRerolled",
+            "count": 6
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "offerRider",
+                "offer": "all",
+                "extra": 1,
+                "rerollsOnly": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "theCastingOfLots": {
+      "name": "The Casting of Lots",
+      "decks": [
+        "devotion",
+        "magisterial"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The witnesses wrote down each throw.",
+      "text": "When you reroll a hand, gain 25 renown.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "draftRerolled",
+          "grant": {
+            "renown": 25
+          }
+        }
+      ]
+    },
     "theVotiveAccounts": {
       "name": "The Votive Accounts",
       "decks": [
@@ -3366,7 +3431,8 @@
             "faithPurchase",
             "riteStarted"
           ],
-          "max": 18
+          "max": 18,
+          "excludeRerollPurchases": true
         },
         {
           "kind": "pays",
@@ -3380,7 +3446,8 @@
             "faithPurchase",
             "riteStarted"
           ],
-          "max": 18
+          "max": 18,
+          "excludeRerollPurchases": true
         }
       ],
       "text": "Starts at +2 culture and +2 faith for your empire. Gains +1 of each every time you buy something with gold or faith, or start a rite, at most +20."

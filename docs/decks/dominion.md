@@ -17,11 +17,11 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier | Implemented | Modify | Add | All | Doctrines |
 |---|---|---|---|---|---|
 | Tier 0 | 10 | 0 | 0 | 10 | none |
-| Tier I | 19 | 0 | 0 | 19 | 4 |
+| Tier I | 20 | 0 | 0 | 20 | 4 |
 | Tier II | 26 | 0 | 0 | 26 | 4 |
 | Tier III | 20 | 0 | 0 | 20 | 3 |
 | Tier IV | 12 | 0 | 0 | 12 | 3 |
-| **All** | **87** | **0** | **0** | **87** | **14** |
+| **All** | **88** | **0** | **0** | **88** | **14** |
 | Shared | 27 | 0 | 0 | 27 |  |
 
 **By type** (the chair a card fits):
@@ -29,11 +29,11 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier | Military | Economic | Civic | Wildcard |
 |---|---|---|---|---|
 | Tier 0 | 4 | 4 | 2 | 0 |
-| Tier I | 4 | 5 | 8 | 2 |
+| Tier I | 5 | 5 | 8 | 2 |
 | Tier II | 11 | 7 | 5 | 3 |
 | Tier III | 5 | 4 | 8 | 3 |
 | Tier IV | 4 | 2 | 3 | 3 |
-| **All** | **28** | **22** | **26** | **11** |
+| **All** | **29** | **22** | **26** | **11** |
 | Shared | 15 | 5 | 6 | 1 |
 
 ## Tier 0
@@ -84,7 +84,10 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **The Naadam** | common | implemented | Pastures and camps gain +2 culture. | Civic |
 | **The Upstarts** | uncommon | implemented | Your units gain +5 strength against an empire that knows more technologies than you. | Military |
 | **The Foederati** | uncommon | implemented | Clearing a barbarian camp adds 2 citizens to your capital. | Economic |
+| **The Muster Charter** | uncommon | implemented | Unlocks the Conscript, a light melee unit with 30 strength and 70 health. | Military |
 | **The Soldiers' Households** | uncommon | implemented | Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns. | Civic |
+
+The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheaper infantry while the Swordsman is still current. Its column matches the Swordsman’s. The Conscript needs no strategic resource and stays available after later research.
 
 ## Tier II
 

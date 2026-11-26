@@ -133,6 +133,10 @@ function sparabara({ remove, box, panel, ivory, gold }) {
   }
 }
 
+function conscript({ remove }) {
+  remove(/^Swordsman (steel|low steel|owner brow|gilt buckler|enamel buckler|ivory buckler)/);
+}
+
 function numidianCavalry({ remove, rod, shield, spear, gold }) {
   remove(/Cavalry.*(sword|crossguard)/i);
   shield(-.239, .755, .182);
@@ -205,6 +209,7 @@ export const rosterUnitModels = {
   numidianCavalry: { base: 'horseman', tier: 1, equip: numidianCavalry },
   companyGuard: { base: 'swordsman', tier: 2, equip: companyGuard },
   ballistaElephant: { base: 'siegeElephant', tier: 2 },
+  conscript: { base: 'swordsman', tier: 1, equip: conscript },
 };
 
 export function equipRosterUnit(scene, type, equip) {

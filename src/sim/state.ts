@@ -2064,6 +2064,8 @@ export interface EarnedTriumph {
  * player was actually dealt.
  */
 export interface GreatPersonOffer {
+  /** A forced replacement keeps the extra choice the player earned on this hand. */
+  widenedOnReroll?: true;
   options: GreatPersonId[];
   /**
    * The family this hand was **narrowed to** when it was dealt, and absent —
@@ -5004,10 +5006,10 @@ export function spendGold(
  * A purchase whose price is nought spends nothing and is still a purchase, so
  * the moment is written whatever the price.
  */
-export function buyWithGold(state: GameState, player: Player, amount: number): void {
+export function buyWithGold(state: GameState, player: Player, amount: number, rerollPurchase = false): void {
   spendGold(state, player, amount);
   addWagerCount(state, player.id, 'purchases', amount);
-  recordScalingOccasion(state, player.id, 'goldPurchase');
+  recordScalingOccasion(state, player.id, 'goldPurchase', 1, rerollPurchase ? { rerollPurchase: true } : undefined);
 }
 
 /** Faith purchases count once. Rerolls and contributions only spend faith. */

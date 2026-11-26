@@ -460,7 +460,7 @@ import {
   isUnlocked,
   researchExpansion,
 } from '../sim/tech';
-import { ALL_TECH_IDS, LAST_TECH_AGE, type TechAge, type TechId, highestAge, isTechId, techDef } from '../sim/techData';
+import { ALL_TECH_IDS, LAST_TECH_AGE, type TechAge, type TechId, buildingMatchesAge, highestAge, isTechId, techDef } from '../sim/techData';
 import { improvementCountsAs, isUniqueImprovement, IMPROVEMENT_IDS, type ImprovementId, improvementDef, improvementYield, isTendedWork, workForFamily } from '../sim/improvementData';
 import { readTileYield } from '../sim/terrainData';
 import {
@@ -2581,7 +2581,25 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       const towns = citiesOf(ctx.state, ctx.playerId);
       const admitted = effect.scope === undefined ? 1
         : towns.filter(town => cityScopeAdmits(ctx.state, town, effect.scope, ctx.playerId)).length / Math.max(1, towns.length);
-      return (-effect.percent / 100) * spend * admitted * voiceWeight(ctx, 'gold');
+      let share = 1;
+      if (effect.currency === 'gold' && (effect.buildingFilter || effect.buildingCategory || Object.keys(effect.class).length > 0)) {
+        // Weight restricted discounts by the purchases the empire plans to make.
+        let total = 0;
+        let eligible = 0;
+        for (const want of ctx.wants.gold) {
+          const item = want.buy?.item;
+          if (!item || want.worth <= 0) continue;
+          total += want.worth;
+          if (item.kind === 'building') {
+            if (effect.on !== 'building' && effect.on !== 'all' && effect.on !== 'everyPurchase') continue;
+            if (effect.buildingCategory && buildingDef(item.id).category !== effect.buildingCategory) continue;
+            if (effect.buildingFilter && !buildingMatchesAge(item.id, ctx.age, effect.buildingFilter)) continue;
+          } else if (effect.on === 'building' || !unitMatches(item.id, effect.class)) continue;
+          eligible += want.worth;
+        }
+        if (total > 0) share = eligible / total;
+      }
+      return (-effect.percent / 100) * spend * admitted * share * voiceWeight(ctx, 'gold');
     }
     case 'foundingRider':
       return scoreFoundingRider(effect, ctx);
@@ -3527,6 +3545,8 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       // Dominion batch D5. Razing a captured town is war's business, so it is
       // read at the capture's rate.
       return warIntent(ctx) * townsAtWar(ctx);
+    case 'draftRerolled':
+      return occasionForecastRate('draftRerolled', ctx);
     case 'draftPassed': {
       // Dominion batch D5. A pass is one of the two answers to a draft, so the
       // rate is half the seat's drafting tempo: the culture it makes each turn
@@ -10951,7 +10971,7 @@ function levyCardWorth(effect: CardLevyEffect, ctx: ValueContext): number {
     }
     worth += pace * sum;
   }
-  if (effect.after !== undefined && effect.after.effects.length > 0) {
+  if (effect.use === undefined && effect.after !== undefined && effect.after.effects.length > 0) {
     const every = Math.max(1, Math.floor(effect.after.every));
     const turns = Math.max(0, effect.after.turns);
     const hung =
@@ -10959,7 +10979,7 @@ function levyCardWorth(effect: CardLevyEffect, ctx: ValueContext): number {
       (turns / Math.max(1, ctx.ai.score.lumpTurns));
     worth += outlook.towns * Math.min(perTown, 1 / every) * hung;
   }
-  if (effect.returnsAfter !== undefined) {
+  if (effect.use === undefined && effect.returnsAfter !== undefined) {
     const citizen = explainLump({ food: growthThreshold(ctx) }, ctx).total;
     const wait = Math.max(1, Math.floor(effect.returnsAfter));
     worth += outlook.rate * citizen * delayDiscount(wait, ctx);
@@ -11138,7 +11158,7 @@ export function explainCitizenLevy(
   ctx: ValueContext,
   piece?: UnitTypeId | null,
   faithPerCitizen?: number,
-  bankRates?: Pick<CardLevyEffect, 'sciencePerCitizen' | 'renownPerCitizen'>,
+  bankRates?: Pick<CardLevyEffect, 'sciencePerCitizen' | 'renownPerCitizen' | 'after' | 'returnsAfter'>,
 ): Appraisal {
   const hammers = levyHammers(city);
   const unit = !raisesPiece(use) ? null : piece !== undefined ? piece : levyPieceFor(use, ctx);
@@ -11147,7 +11167,7 @@ export function explainCitizenLevy(
     nest('what the citizen buys', explainLevyGain(city, use, hammers, unit, want, ctx, faithPerCitizen, bankRates)),
     nest('the citizen it spends', explainLevyCitizen(city, hammers, ctx), 'sub'),
   ];
-  const cards = explainLevyCards(city, use, hammers, unit !== null && want?.wanted === true ? unit : null, ctx);
+  const cards = explainLevyCards(city, use, hammers, unit !== null && want?.wanted === true ? unit : null, ctx, bankRates?.returnsAfter);
   if (cards.terms.length > 0) terms.push(nest('what the seated cards add to it', cards));
   return appraise(terms);
 }
@@ -11161,7 +11181,7 @@ function explainLevyGain(
   want: { wanted: boolean; why: string } | null,
   ctx: ValueContext,
   faithPerCitizen?: number,
-  bankRates?: Pick<CardLevyEffect, 'sciencePerCitizen' | 'renownPerCitizen'>,
+  bankRates?: Pick<CardLevyEffect, 'sciencePerCitizen' | 'renownPerCitizen' | 'after'>,
 ): Appraisal {
   switch (use) {
     case 'production':
@@ -11178,6 +11198,16 @@ function explainLevyGain(
         nest(`${hammers} hammers toward ${what} in ${target.name}`, explainLump({ production: hammers }, ctx)),
       ]);
     }
+    case 'buyingPower': {
+      const action = levyGrantFor(ctx.state, city.ownerId, city, use);
+      const after = bankRates?.after ?? cardLevyAftermaths(ctx.state, city.ownerId, use).find(row => row.card === action?.card)?.after;
+      if (!after) return appraise([]);
+      const expires = city.timed?.find(entry => entry.card === action?.card && entry.expiresTurn > ctx.state.turn)?.expiresTurn;
+      const addedTurns = Math.max(0, after.turns - Math.max(0, (expires ?? ctx.state.turn) - ctx.state.turn));
+      const value = scoreEffects(after.effects, ctx) * addedTurns / Math.max(1, ctx.cities * ctx.ai.score.lumpTurns);
+      return appraise([{ label: `Gold buying power in ${city.name} for ${addedTurns} additional turns`, value }]);
+    }
+    case 'scholar':
     case 'faith': {
       const current = levyGrantFor(ctx.state, city.ownerId, city, use);
       const gain = levyBankGains(city.population, {
@@ -11384,6 +11414,7 @@ function explainLevyCards(
   hammers: number,
   soldier: UnitTypeId | null,
   ctx: ValueContext,
+  returnDelay?: number,
 ): Appraisal {
   const state = ctx.state;
   const terms: ValueTerm[] = [];
@@ -11412,7 +11443,8 @@ function explainLevyCards(
     );
   }
   // The Mit'a: the citizen comes home after so many turns.
-  const back = cardLevyShortestTurns(state, ctx.playerId, 'returnsAfter');
+  const live = cardLevyShortestTurns(state, ctx.playerId, 'returnsAfter', use);
+  const back = returnDelay === undefined ? live : Math.min(returnDelay, live ?? returnDelay);
   if (back !== null) {
     terms.push(
       nest(
@@ -13193,7 +13225,7 @@ const SITTING_CHAIRS = new WeakMap<SittingKey, { reading: ChairReading; done: bo
  * approximation: a hand's cards are read as alike, because the cards' own
  * prices are `bot.ts`' to read.
  */
-function widerHandShare(base: number, wider: number): number {
+export function widerHandShare(base: number, wider: number): number {
   const n = Math.max(1, base);
   const m = Math.max(n, wider);
   if (m === n) return 0;
@@ -13396,6 +13428,11 @@ export function orderPaysOffItsChair(id: OrderId, ctx: ValueContext): number {
  * times, as the deal reads it. A rider on any other hand keeps the stand-in.
  */
 function offerRiderWorth(effect: Extract<CardEffect, { kind: 'offerRider' }>, ctx: ValueContext): number {
+  if (effect.rerollsOnly) {
+    const before = offerSize(ctx.state, ctx.playerId, 'order');
+    const wider = Math.min(RULES.offers.max, before + (effect.extra ?? 1));
+    return occasionRate('draftRerolled', ctx) * handWorth(ctx) * widerHandShare(before, wider);
+  }
   if (effect.rule === 'additionalCharter') {
     return handRuleWorth('additionalCharter', ctx, (player, score) => {
       const plain = expectedHandBags(ctx.state, player, undefined, false);

@@ -2163,7 +2163,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "A great city needs great builders, and only a great city can keep them.",
-      "text": "+30% production towards buildings and wonders of your current age.",
+      "text": "+30% production towards buildings and wonders of your current age. Your gold buys 30% more buildings of your current age.",
       "effects": [
         {
           "kind": "productionBonus",
@@ -2176,6 +2176,14 @@
           "category": "wonder",
           "buildingFilter": "newestAge",
           "percent": 30
+        },
+        {
+          "kind": "purchaseRider",
+          "class": {},
+          "on": "building",
+          "buildingFilter": "newestAge",
+          "currency": "gold",
+          "percent": -23.076923076923077
         }
       ]
     },
@@ -2505,7 +2513,8 @@
       "band": 3,
       "line": "none",
       "rarity": "uncommon",
-      "type": "military",
+      "retired": true,
+      "note": "Cut from the deck. Trading for strategic resources already helps you upgrade your units.",
       "flavor": "Drill the men in the new way, and the iron will follow.",
       "text": "Research upgrades your units even when you lack the strategic resource the new unit needs, and an upgrade heals the unit.",
       "effects": [
@@ -2757,6 +2766,29 @@
         }
       },
       "text": "Opens Instrument-Making, which unlocks the Orrery."
+    },
+    "theWanderingScholars": {
+      "name": "The Wandering Scholars",
+      "decks": [
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The scholars brought their notes home.",
+      "text": "Towns of twelve or more citizens may send a citizen away for science equal to five times their citizens and scholar renown equal to two times their citizens. The citizen returns ten turns later.",
+      "effects": [
+        {
+          "kind": "levy",
+          "use": "scholar",
+          "minPopulation": 12,
+          "sciencePerCitizen": 5,
+          "renownPerCitizen": 2,
+          "renownFamily": "scholar",
+          "returnsAfter": 10
+        }
+      ]
     }
   },
   "doctrines": {

@@ -49,6 +49,7 @@ export const leaderUnitArtSpecs={
  alexandrianGalley:{line:'navalLight',rank:2,variant:'lookout-galley'},
  canoness:{line:'faith',rank:2,variant:'choir-book'},
  rihlaCaravan:{line:'trader',rank:0,variant:'journey-wagon'},
+ conscript:{line:'infantry',rank:1,variant:'unarmoured-sword'},
  numidianCavalry:{line:'cavalry',rank:1,variant:'light-horse'},
  companyGuard:{line:'infantry',rank:3,variant:'company-coat'},
  hypaspist:{line:'infantry',rank:1,variant:'shield-infantry'},

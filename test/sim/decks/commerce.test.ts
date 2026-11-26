@@ -198,7 +198,7 @@ describe('the Commerce deck is one deck', () => {
     // live rows, which stay in the file for saves. Batch DS4 adds two Tier 0
     // rows, The Pack Trail and The First Caravan, so 111 rows become 113.
     // The Open Market adds one live Tier 0 row.
-    expect(COMMERCE.length).toBe(146);
+    expect(COMMERCE.length).toBe(147);
     expect(retired().length).toBe(62);
     for (const id of COMMERCE) {
       expect(orderDef(id).decks, id).toEqual(['commerce']);
@@ -262,10 +262,10 @@ describe('the Commerce deck is one deck', () => {
     // at Tier IV: 8 / 13 / 20 / 16 / 11.
     // Batch DS4 adds two rows at Tier 0 (The Pack Trail, The First Caravan):
     // 10 / 13 / 20 / 16 / 11.
-    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([23, 28, 45, 34, 16]);
+    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([23, 28, 46, 34, 16]);
     const kept = COMMERCE.filter((id) => orderDef(id).retired !== true).map((id) => orderDef(id).band);
     expect([0, 1, 2, 3, 4].map((band) => kept.filter((b) => b === band).length)).toEqual([
-      15, 19, 19, 22, 9,
+      15, 19, 20, 22, 9,
     ]);
     expect(orderDef('civicReceipts' as OrderId).band).toBe(1);
   });
@@ -290,7 +290,7 @@ describe('the Commerce deck is one deck', () => {
 });
 
 describe('a live Commerce row is a card', () => {
-  it('pays through 84 rows, and every one of them is dealt', () => {
+  it('pays through 85 rows, and every one of them is dealt', () => {
     // The World's Exchange joined them with D2b: hammers behind a thing may be
     // counted off a thing the realm holds now, and the courts its roads reach
     // are one such thing. **Civic Receipts joined with D2c**: a purchase now
@@ -389,7 +389,7 @@ describe('a live Commerce row is a card', () => {
     // Strongbox, The Merchant Guilds).
     // **Batch DS1**: sixty-eight. Nine live rows are retired.
     // **Batch DS4**: seventy. The Pack Trail and The First Caravan are new.
-    expect(live().length).toBe(84);
+    expect(live().length).toBe(85);
     for (const id of live()) {
       expect(orderIsDealt(id), id).toBe(true);
       expect(orderDef(id).deferred, id).toBeUndefined();
@@ -1046,15 +1046,15 @@ describe('the Commerce deck: the sheet of record', () => {
     // Batch DS1 retires nine of the sheet's cards and six shared cards.
     // Batch DS4 adds The Pack Trail and The First Caravan. Batch R1 adds the
     // shared The Country Fair.
-    expect(sheet).toHaveLength(84);
+    expect(sheet).toHaveLength(85);
     expect(shared).toHaveLength(28);
   });
 
-  it('types every listed row, 84 private and 28 shared, and nothing else of this file', () => {
+  it('types every listed row, 85 private and 28 shared, and nothing else of this file', () => {
     // 59 after batch T1, the eight new rows of batch T2, the three of batch
     // T3, the one of batch T4, the three of batch T5 and the three of batch T6.
     // Batch DS1 retires nine. Batch DS4 adds two.
-    expect(LISTED).toHaveLength(84);
+    expect(LISTED).toHaveLength(85);
     for (const id of COMMERCE) {
       const def = orderDef(id);
       if (def.retired === true) expect(def.type, id).toBeUndefined();

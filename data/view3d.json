@@ -552,6 +552,7 @@
     "wildRimColor": "vellumDeep",
     "byUnitType": {
       "warrior": "warrior",
+      "conscript": "melee",
       "swordsman": "melee",
       "hypaspist": "melee",
       "janissary": "longswordsman",

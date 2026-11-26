@@ -310,8 +310,8 @@ export interface GreatPersonBag {
   weights: number[];
 }
 
-export function greatPersonBag(state: GameState, player: Player, family?: Family): GreatPersonBag {
-  const size = offerSize(state, player.id, 'greatPerson');
+export function greatPersonBag(state: GameState, player: Player, family?: Family, reroll = false): GreatPersonBag {
+  const size = offerSize(state, player.id, 'greatPerson', reroll);
   const narrowed = family !== undefined ? family : narrowingFamily(state, player, size);
   const candidates = greatPersonPool(state, player, size, narrowed);
   const weights = greatPersonWeights(player, candidates);
@@ -452,11 +452,12 @@ export function drawGreatPersonOffer(
   state: GameState,
   player: Player,
   family?: Family,
+  reroll = false,
 ): GreatPersonOffer {
   // The bag, its weights and the hand size come from `greatPersonBag`, which
   // the Renown tab's odds read too (`greatPersonOdds`), so the odds a player is
   // shown are this draw's own.
-  const bag = greatPersonBag(state, player, family);
+  const bag = greatPersonBag(state, player, family, reroll);
   const narrowed = bag.family;
   const remaining = [...bag.candidates];
   const weights = [...bag.weights];
@@ -486,7 +487,9 @@ export function drawGreatPersonOffer(
   // named is, and for the same reason: a reroll deals the hand again as what it
   // was dealt as. A seat that loses the card mid-hand still redeals merchants,
   // which is the honest reading of "this is the hand you were dealt".
-  return narrowed === undefined ? { options } : { options, family: narrowed };
+  const offer: GreatPersonOffer = narrowed === undefined ? { options } : { options, family: narrowed };
+  if (reroll && options.length > offerSize(state, player.id, 'greatPerson')) offer.widenedOnReroll = true;
+  return offer;
 }
 
 /**
@@ -849,7 +852,7 @@ export function greatPersonChoiceError(state: GameState, playerId: number, optio
 export function redrawGreatPersonOffer(state: GameState, player: Player): GreatPersonOffer | null {
   const previous = player.greatPersonOffer;
   if (previous === undefined) return null;
-  const offer = drawGreatPersonOffer(state, player, previous.family);
+  const offer = drawGreatPersonOffer(state, player, previous.family, previous.widenedOnReroll);
   if (offer.options.length === 0) {
     delete player.greatPersonOffer;
     return null;

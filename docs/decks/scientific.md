@@ -6,8 +6,8 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 |---|---|---|---|---|---|
 | Tier 0 | 9 | 0 | 0 | 9 | 1 |
 | Tier I | 19 | 0 | 0 | 19 | 4 |
-| Tier II | 20 | 0 | 0 | 20 | 4 |
-| Tier III | 15 | 0 | 0 | 15 | 4 |
+| Tier II | 21 | 0 | 0 | 21 | 4 |
+| Tier III | 14 | 0 | 0 | 14 | 4 |
 | Tier IV | 5 | 0 | 0 | 5 | 1 |
 | **All** | **68** | **0** | **0** | **68** | **14** |
 | Shared | 24 | 0 | 0 | 24 | 3 |
@@ -18,10 +18,10 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 |---|---|---|---|---|
 | Tier 0 | 2 | 4 | 3 | 0 |
 | Tier I | 2 | 5 | 11 | 1 |
-| Tier II | 5 | 3 | 11 | 1 |
-| Tier III | 3 | 2 | 9 | 1 |
+| Tier II | 5 | 3 | 12 | 1 |
+| Tier III | 2 | 2 | 9 | 1 |
 | Tier IV | 1 | 3 | 1 | 0 |
-| **All** | **13** | **17** | **35** | **3** |
+| **All** | **12** | **17** | **36** | **3** |
 | Shared | 1 | 1 | 21 | 1 |
 
 ## Tier 0
@@ -88,6 +88,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
+| **The Wandering Scholars** | uncommon | implemented | Towns of twelve or more citizens may send a citizen away for science equal to five times their citizens and scholar renown equal to two times their citizens. The citizen returns ten turns later. | Civic |
 | **The Armoury Patterns** | common | implemented | Killing a unit of an empire that knows fewer technologies than you grants science equal to twice its strength. | Civic |
 | **The Barber-Surgeons** | uncommon | implemented | Your units gain +10 health after killing a unit. | Military |
 | **The City Architects** | common | implemented | +30% production towards buildings and wonders of your current age. | Economic |
@@ -132,7 +133,6 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Alchemists' Charter** | uncommon | implemented | Opens Chemistry: your warrior line gains +1 strength for each charter you hold. | Military |
 | **The Gunfounders' Charter** | uncommon | implemented | Opens Gunfounding, which unlocks the Tophane: its town builds military units 50% faster, with +4 strength. | Military |
 | **The Lynx-Eyed Academy** | uncommon | implemented | Goal: hold three Academies. Reward: a great scholar, and Academies gain +5 science and +5 culture. | Wildcard |
-| **The Model Army** | uncommon | implemented | Research upgrades your units even when you lack the strategic resource the new unit needs, and an upgrade heals the unit. | Military |
 | **The Royal Academies** | rare | implemented | +5% production and culture for each empire building you hold. | Civic |
 | **The Closed Book** | rare | implemented | Opens Ciphers: if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin the Magnum Opus for 10 turns. | Civic |
 | **The Collected Works** | rare | implemented | Your great scholars may act twice. | Civic |
@@ -191,6 +191,8 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The National Exhibition** | rare | Magisterial | III | implemented | Completing an empire building counts as completing a wonder for your cards. | Wildcard |
 
 ## Retired rows
+
+- The Model Army left the draft pool in the November review. Its effects remain available for existing collections.
 
 - The Military Engineers' Charter, The Physicians' Charter and The Forward Plans left the draft pools in the November review. Their rows remain for saves.
 

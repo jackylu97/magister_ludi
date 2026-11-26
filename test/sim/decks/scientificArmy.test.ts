@@ -238,7 +238,7 @@ describe('the rows', () => {
     // the tests below still read it. It has no type and is not dealt.
     for (const row of S9) {
       const def = orderDef(row.id);
-      const retired = ['theFieldRefits', 'thePrototypeWorks', 'theFoundationStone', 'theGreatInstrument'].includes(row.id);
+      const retired = ['theModelArmy', 'theFieldRefits', 'thePrototypeWorks', 'theFoundationStone', 'theGreatInstrument'].includes(row.id);
       expect(def.retired === true, row.id).toBe(retired);
       expect(orderIsDealt(row.id), row.id).toBe(!retired);
       expect(def.band, row.id).toBe(row.band);

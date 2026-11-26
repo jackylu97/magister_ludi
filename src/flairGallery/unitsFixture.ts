@@ -72,6 +72,7 @@ export const SIEGE_VIEWS = {
   trebuchet: { col: 8, row: 4, label: 'Trebuchet', note: 'A tall A-frame, pivoting beam, hanging counterweight and sling.' },
 } as const;
 export const ROSTER_VIEWS = {
+  conscript: { col: 5, row: 8, label: 'Conscript', note: 'A short sword and bare head distinguish the recruit from the armoured infantry.' },
   hypaspist: { col: 3, row: 2, label: 'Hypaspist', note: 'Roundels surround the boss of the broad shield.' },
   janissary: { col: 5, row: 2, label: 'Janissary', note: 'A tall folded cap and an upright matchlock.' },
   condottiere: { col: 7, row: 2, label: 'Condottiere', note: 'A ridged helmet with a T-shaped opening and a broad poleaxe.' },

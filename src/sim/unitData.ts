@@ -62,6 +62,7 @@ export type UnitTypeId =
   | 'horseman'
   | 'chariot'
   | 'chariotArcher'
+  | 'conscript'
   | 'swordsman'
   | 'catapult'
   | 'compositeBowman'

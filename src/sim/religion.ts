@@ -388,12 +388,12 @@ export function consecrateError(
  * and a rider is what changes it, so the wonder that widens every draft widens
  * this one with nothing written here.
  */
-export function drawBeliefOffer(state: GameState, player: Player): BeliefOffer {
+export function drawBeliefOffer(state: GameState, player: Player, reroll = false): BeliefOffer {
   return {
     options: drawWithoutReplacement(
       state,
       beliefPool(state, player),
-      offerSize(state, player.id, 'belief'),
+      offerSize(state, player.id, 'belief', reroll),
     ),
   };
 }
@@ -1001,13 +1001,14 @@ export function settleReroll(
   const spend = (paid: number): void => {
     if (paid <= 0) return;
     if (currency === 'gold') {
-      buyWithGold(state, player, paid);
+      buyWithGold(state, player, paid, true);
       recordScalingOccasion(state, player.id, 'goldSpent', paid);
     } else spendFaith(state, player, paid, true);
   };
 
   const finish = (paid: number): void => {
     recordScalingOccasion(state, player.id, 'draftRerolled');
+    payOccasionRiders(state, player, 'draftRerolled');
     if (paid > 0 && currency === 'gold') {
       payOccasionRiders(state, player, 'purchase', undefined, { gold: paid });
     }
@@ -1020,9 +1021,9 @@ export function settleReroll(
     let offer: BeliefOffer;
     if (pool !== undefined) {
       if (!religion) return null;
-      offer = drawPoolBeliefOffer(state, player, religion, pool);
+      offer = drawPoolBeliefOffer(state, player, religion, pool, true);
     } else {
-      offer = drawBeliefOffer(state, player);
+      offer = drawBeliefOffer(state, player, true);
     }
     // The offer's own facts travel with it: the rung the ladder quoted is still
     // the rung the pick pays. (`givenBack` travelled here too until the field
@@ -1067,7 +1068,7 @@ export function settleReroll(
   };
 
   if (kind === 'doctrine') {
-    sc.pendingDoctrine = drawDoctrineOffer(state, player, governmentDef(sc.government).tier);
+    sc.pendingDoctrine = drawDoctrineOffer(state, player, governmentDef(sc.government).tier, true);
     keepRerollHistory();
     finish(paid);
     bumpEconomy(state);
@@ -1077,10 +1078,7 @@ export function settleReroll(
     const old = player.greatPersonOffer!;
     // The family travels with the hand exactly as a belief hand's quoted rung
     // does: what was dealt narrowed is dealt narrowed again.
-    player.greatPersonOffer =
-      old.family === undefined
-        ? drawGreatPersonOffer(state, player)
-        : drawGreatPersonOffer(state, player, old.family);
+    player.greatPersonOffer = drawGreatPersonOffer(state, player, old.family, true);
     keepRerollHistory();
     finish(paid);
     bumpEconomy(state);
@@ -1097,7 +1095,7 @@ export function settleReroll(
   // the culture the seat paid is still what the hand cost. A free hand had no
   // price and its redraw has none.
   const price = sc.pendingOrder?.price;
-  sc.pendingOrder = drawOrderOffer(state, player);
+  sc.pendingOrder = drawOrderOffer(state, player, true);
   if (price !== undefined) sc.pendingOrder.price = price;
   keepRerollHistory();
   finish(paid);
@@ -2699,12 +2697,13 @@ function drawPoolBeliefOffer(
   player: Player,
   religion: Religion,
   pool: ReligionBeliefPool,
+  reroll = false,
 ): BeliefOffer {
   return {
     options: drawWithoutReplacement(
       state,
       religionBeliefPool(religion, pool),
-      offerSize(state, player.id, 'belief'),
+      offerSize(state, player.id, 'belief', reroll),
     ),
     pool,
   };

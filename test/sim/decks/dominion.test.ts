@@ -42,6 +42,10 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { unitRosterCost } from '../../../src/sim/cities';
+import { isUnlocked } from '../../../src/sim/tech';
+import { techColumn } from '../../../src/sim/techData';
+import { unitDef } from '../../../src/sim/unitData';
 import { type Game } from '../../../src/sim/game';
 import { type GameState, type Player, bumpRevision, playerById } from '../../../src/sim/state';
 import {
@@ -158,6 +162,7 @@ const isLive = (id: OrderId): boolean =>
   orderDef(id).retired !== true &&
   (orderDef(id).effects.length > 0 ||
     orderDef(id).commission !== undefined ||
+    orderDef(id).charter !== undefined ||
     // A grant on the draft is the whole of the card (The Cleruchy, batch D5).
     orderDef(id).onDraft !== undefined);
 
@@ -178,15 +183,37 @@ describe('the Dominion deck — the file', () => {
       expect(def.name, id).toBeTruthy();
       expect(def.flavor, id).toBeTruthy();
       expect(def.text, `${id} carries no ratified text`).toBeTruthy();
-      // Nothing in it is a charter (the ten access rows are Scientific's,
-      // Commerce's and Devotion's). Retired rows are kept for saves.
-      expect(def.charter, id).toBeUndefined();
+      if (id === 'theMusterCharter') expect(def.charter).toEqual({ unlocks: { unit: 'conscript' } });
+      else expect(def.charter, id).toBeUndefined();
     }
     // Ids are unique across the eight files (`decks.test.ts`); within this one,
     // names are unique too — a deck that printed one name twice would deal a
     // hand a player could not read.
     const names = ROWS.map((id) => orderDef(id).name);
     expect(new Set(names).size, 'two rows share a name').toBe(names.length);
+  });
+
+  it('opens light infantry at the Swordsman’s column when the empire holds the Muster Charter', () => {
+    const { state } = seated();
+    const player = playerById(state, 0)!;
+    const conscript = unitDef('conscript');
+    const sword = unitDef('swordsman');
+    expect(sword.size).toBe('line');
+    expect(conscript).toMatchObject({
+      size: 'light', column: techColumn('bronzePanoply'), category: 'military',
+      modelClass: 'melee', combatStrength: sword.combatStrength - 5, maxHp: 70,
+    });
+    expect(unitRosterCost('conscript')).toBe(39);
+    expect(unitRosterCost('conscript')).toBeLessThan(unitRosterCost('swordsman'));
+    player.statecraft.orders.push('theMusterCharter');
+    bumpRevision(state);
+    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(false);
+    player.techsResearched.push('bronzePanoply');
+    bumpRevision(state);
+    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(true);
+    player.statecraft.orders = player.statecraft.orders.filter(id => id !== 'theMusterCharter');
+    bumpRevision(state);
+    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(false);
   });
 
   it('mirrors the deck sheet’s five tier tables, card for card', () => {

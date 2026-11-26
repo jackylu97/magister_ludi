@@ -23,7 +23,7 @@ const infantryVariants = ['swordsman', 'legionary', 'longswordsman', 'fireLance'
 const equipmentVariants = ['phalanx', 'spearWall', 'pikeman', 'fubing', 'ponticPeltast', 'bowman', 'compositeBowman', 'crossbowman', 'slinger'] as const;
 const mountedVariants = ['cataphract', 'knight', 'knightsTemplar', 'tangCavalry', 'chanyuGuard', 'gendarme', 'mandekalu', 'whistlingArrow', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'scythedChariot', 'chariotArcher'] as const;
 const navalVariants = ['trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'treasureShip', 'fireShip', 'gunGalley', 'frigate'] as const;
-const roster = ['hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant'] as const;
+const roster = ['hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript'] as const;
 const implemented = [...approved, ...infantryVariants, ...equipmentVariants, ...mountedVariants, 'catapult', 'trebuchet', ...navalVariants, 'augur', 'apostle', 'inquisitor', 'canoness', 'rihlaCaravan', ...roster] as const;
 const kits: PaintedUnitKit[] = [];
 const make = (register: (material: MeshStandardMaterial) => void = () => {}): PaintedUnitKit => {

@@ -853,6 +853,7 @@ function orderWatches(id: OrderId, occasion: TallyOccasion, facts?: TallyFacts):
   for (const effect of orderDef(id).effects) {
     if (effect.kind !== 'pays' || effect.basis !== 'count') continue;
     if (effect.count !== 'tally') continue;
+    if (effect.excludeRerollPurchases && facts?.rerollPurchase) continue;
     if (effect.tally !== occasion && !effect.alsoTallies?.includes(occasion)) continue;
     if (effect.minPopulation !== undefined && (facts?.population ?? 0) < effect.minPopulation) continue;
     return true;
@@ -1144,6 +1145,7 @@ export function explainOfferSize(
   state: GameState,
   playerId: number,
   kind: OfferKind,
+  reroll = false,
 ): OfferSizeLine[] {
   const lines: OfferSizeLine[] = [
     { source: OFFER_BASE_WORDS[kind], delta: Math.max(0, Math.floor(RULES.offers[kind])) },
@@ -1152,6 +1154,7 @@ export function explainOfferSize(
 
   for (const { source, card, effect } of effectsOfKind(state, playerId, 'offerRider')) {
     if (effect.offer !== kind && effect.offer !== 'all') continue;
+    if (effect.rerollsOnly && !reroll) continue;
     // **A narrowing is not a widening** (batch C3): a row that names a family
     // says which names a draft is dealt from and deals no extra card, so it is
     // skipped before the figure below — which would otherwise read its absent
@@ -1277,8 +1280,8 @@ export function foldOfferSize(lines: readonly OfferSizeLine[]): number {
  * card missing, and under simultaneous turns two seats look at different times.
  * The drawn array is the offer; its length is the size, for good.
  */
-export function offerSize(state: GameState, playerId: number, kind: OfferKind): number {
-  return foldOfferSize(explainOfferSize(state, playerId, kind));
+export function offerSize(state: GameState, playerId: number, kind: OfferKind, reroll = false): number {
+  return foldOfferSize(explainOfferSize(state, playerId, kind, reroll));
 }
 
 // --- the positions -----------------------------------------------------------
@@ -1617,7 +1620,7 @@ export function expectedHandBags(
  * (The Hospitium) is dealt from `foreignCardBag`, and a hand with none never builds
  * that bag. The rare rung's rise (The Jinshi) is read once, with the pity.
  */
-export function drawOrderOffer(state: GameState, player: Player): OrderOffer {
+export function drawOrderOffer(state: GameState, player: Player, reroll = false): OrderOffer {
   const sc = player.statecraft;
   const positions = sc.pendingOrder?.positions ?? drawHandPositions(state, player, sc.drafts);
   const eligible = eligibleFor(state, player);
@@ -1626,7 +1629,7 @@ export function drawOrderOffer(state: GameState, player: Player): OrderOffer {
     state,
     eligible,
     positions,
-    offerSize(state, player.id, 'order'),
+    offerSize(state, player.id, 'order', reroll),
     sc.orderSkips,
     player.decks,
     positions.some((position) => position.kind === 'foreign') ? foreignCardBag(state, player) : [],
@@ -1714,10 +1717,11 @@ export function drawDoctrineOffer(
   state: GameState,
   player: Player,
   tier: number,
+  reroll = false,
 ): DoctrineOffer {
   const bag = doctrineBagFor(state, player, tier);
   if (bag.length === 0) return { options: [] };
-  const size = Math.max(HAND_POSITIONS, offerSize(state, player.id, 'doctrine'));
+  const size = Math.max(HAND_POSITIONS, offerSize(state, player.id, 'doctrine', reroll));
   const options: DoctrineId[] = [];
   const take = (from: readonly DoctrineId[]): void => {
     const [pick] = drawWithoutReplacement(state, from, 1);

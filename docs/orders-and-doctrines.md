@@ -411,6 +411,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Castellans | 4 | ◆ | P | Towns gain +6 production for each military and defensive building. |
 | The Ovation | 2 | ◆ | S | Completing a commission gives every town +30% production for ten turns. Completing another restarts the ten turns. |
 | The Loyal Provinces | 2 | ◆ | S | Your units gain +1 strength for every two points of spare authority, at most +5. |
+| The Muster Charter | 1 | ◆ | S | Unlocks the Conscript, a light melee unit with 30 strength and 70 health. |
 | The Soldiers' Households | 1 | ◆ | S | Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns. |
 | The Victor's Works | 2 | ◆ | S | In towns you captured, your gold buys 100% more. |
 
@@ -514,6 +515,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Civic Receipts | 1 | ◆ | S | Buying a building grants culture equal to 25% of the gold or faith paid. |
 | Provisioning Contracts | 1 | ● | S | Domestic routes grant their destination +2 food and +2 production, doubled if the destination holds a garrison. |
 | The Common Road | 2 | ● | S | Your foreign routes give +3 gold, +3 science and +3 culture. |
+| The Kontor | 2 | ◆ | S | Your capital may spend a citizen. For ten turns, your gold buys 100% more there. |
 | The Factors' Houses | 2 | ● | P | Each town holding your trading post, at home or abroad, gives you +2 gold and +4 culture. |
 | The Planters' Charter | 1 | ◆ | S | Unlocks the Plantation House, a building you buy with gold. The building gives +2 food and +2 gold on each plantation its town works. |
 | The Market Writ | 1 | ◆ | P | +2 happiness and +1 authority for every two Markets in your empire. |
@@ -720,7 +722,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Royal Academies | 3 | ○ | P | +5% production and culture for each empire building you hold. |
 | The Queen of Cities | 3 | ○ | P | Towns of at least 15 citizens produce 50% more food and production. |
 | The Humanists | 3 | ● | P | Towns with a Library gain culture equal to a quarter of their science. |
-| The Model Army | 3 | ◆ | S | Research upgrades your units even when you lack the strategic resource the new unit needs, and an upgrade heals the unit. |
+| The Wandering Scholars | 2 | ◆ | S | Towns of twelve or more citizens may send a citizen away for science equal to five times their citizens and scholar renown equal to two times their citizens. The citizen returns ten turns later. |
 | Commission: The Sum of Knowledge | 4 | ◆ | S | Goal: know all technologies prior to Alchemy. Reward: the town raising your Magnum Opus gains +2 production for each technology you know. |
 | The Great Catalogue | 4 | ● | S | +10% production toward the Magnum Opus for each charter you hold. |
 | The Lynx-Eyed Academy | 3 | ◆ | S | Goal: hold three Academies. Reward: a great scholar, and Academies gain +5 science and +5 culture. |

@@ -5006,14 +5006,15 @@ export function spendCitizen(state: GameState, city: City): string[] | null {
  * town, read off `City.levy.after`; the effects run for `after.turns` turns as
  * ordinary `City.timed` entries, folded by the readers that fold a rite.
  */
-export function hangAftermaths(state: GameState, city: City, occasion: 'levy' | 'citizenSpent'): void {
+export function hangAftermaths(state: GameState, city: City, occasion: 'levy' | 'citizenSpent', use?: LevyUse): void {
   let hung = false;
-  for (const { card, after } of cardLevyAftermaths(state, city.ownerId)) {
+  for (const { card, use: sourceUse, after } of cardLevyAftermaths(state, city.ownerId, use)) {
     if ((after.on ?? 'levy') !== occasion) continue;
     const last = city.levy?.after?.[card];
     if (last !== undefined && state.turn < last + Math.max(1, Math.floor(after.every))) continue;
     const expiresTurn = state.turn + Math.max(1, Math.floor(after.turns));
-    const list = city.timed ?? [];
+    // A repeated action renews its own effect. Other cards keep their independent durations.
+    const list = sourceUse === undefined ? (city.timed ?? []) : (city.timed ?? []).filter(entry => entry.card !== card);
     for (const effect of after.effects) list.push({ card, effect, expiresTurn });
     city.timed = list;
     // Spread first, so a record's other fields (The Mit'a's due returns) stay.

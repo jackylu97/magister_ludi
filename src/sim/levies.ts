@@ -357,7 +357,9 @@ function planLevy(state: GameState, city: City, use: LevyUse): LevyPlan {
     // What the rite pays lands in every town and the command names which rite,
     // so there is no figure to read off this town.
     case 'rite':
+    case 'buyingPower':
       return none;
+    case 'scholar':
     case 'faith':
       return { ...none, ...levyBankGains(city.population, levyGrantFor(state, city.ownerId, city, use)) };
     case 'muster':
@@ -378,7 +380,8 @@ function planLevy(state: GameState, city: City, use: LevyUse): LevyPlan {
 
 /** The menu line's words for a use. */
 function labelFor(use: LevyUse, plan: LevyPlan, city: City): string {
-  if (use === 'faith') {
+  if (use === 'buyingPower') return 'Increase gold buying power';
+  if (use === 'faith' || use === 'scholar') {
     const banks = (['faith', 'science', 'renown'] as const).filter((bank) => (plan[bank] ?? 0) > 0);
     return `Gain ${banks.join(', ')}`;
   }
@@ -589,7 +592,7 @@ export function levyAt(state: GameState, city: City, use: LevyUse, rite?: RiteId
     settleResearchWindfall(state, player);
   }
   if (plan.renown !== undefined && plan.renown > 0 && player) {
-    settleRenownWindfall(state, player, [{ family: null, amount: plan.renown }]);
+    settleRenownWindfall(state, player, [{ family: grant?.renownFamily ?? null, amount: plan.renown }]);
     report.renown = plan.renown;
   }
   if (plan.unit !== null && plan.tile !== null) {
@@ -623,8 +626,8 @@ export function levyAt(state: GameState, city: City, use: LevyUse, rite?: RiteId
       ...(production !== undefined && production > 0 ? { production } : {}),
     });
   }
-  hangAftermaths(state, city, 'levy');
-  scheduleReturn(state, city);
+  hangAftermaths(state, city, 'levy', use);
+  scheduleReturn(state, city, use);
   refreshCityDerived(state, city);
   return report;
 }
@@ -648,8 +651,8 @@ function recordLevy(state: GameState, city: City): void {
  * the empire that levied is written beside it, so a town that changes hands
  * gives its new owner nothing (`returnLeviedCitizens`).
  */
-function scheduleReturn(state: GameState, city: City): void {
-  const delay = cardLevyShortestTurns(state, city.ownerId, 'returnsAfter');
+function scheduleReturn(state: GameState, city: City, use: LevyUse): void {
+  const delay = cardLevyShortestTurns(state, city.ownerId, 'returnsAfter', use);
   if (delay === null) return;
   const record = city.levy ?? { turn: state.turn };
   record.returns = [...(record.returns ?? []), { turn: state.turn + delay, ownerId: city.ownerId }];

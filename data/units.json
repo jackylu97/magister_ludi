@@ -211,6 +211,22 @@
       "modelClass": "melee",
       "glyph": "X"
     },
+    "conscript": {
+      "name": "Conscript",
+      "category": "military",
+      "movement": 2,
+      "sight": 2,
+      "maxHp": 70,
+      "combatStrength": 30,
+      "size": "light",
+      "column": 4,
+      "unlockedByCard": true,
+      "foundsCity": false,
+      "haltsGrowth": false,
+      "minCityPop": 0,
+      "modelClass": "melee",
+      "glyph": "C"
+    },
     "catapult": {
       "name": "Catapult",
       "category": "military",

@@ -55,6 +55,7 @@
       "horseman": "person",
       "chariot": "person",
       "chariotArcher": "flag",
+      "conscript": "pawn",
       "swordsman": "pawn",
       "catapult": "tower",
       "compositeBowman": "flag",

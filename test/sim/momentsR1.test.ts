@@ -143,7 +143,7 @@ describe('the levy moment', () => {
     expect(levies.match(/payOccasionRiders\(state, player, 'levy'/g)).toHaveLength(1);
     const body = levies.slice(levies.indexOf('export function levyAt('));
     expect(body.indexOf("'levy'")).toBeGreaterThan(body.indexOf('settleProductionWindfall'));
-    expect(body.indexOf("'levy'")).toBeLessThan(body.indexOf("hangAftermaths(state, city, 'levy')"));
+    expect(body.indexOf("'levy'")).toBeLessThan(body.indexOf("hangAftermaths(state, city, 'levy', use)"));
     // The old science use is gone.
     expect(levies).not.toContain("case 'science'");
   });

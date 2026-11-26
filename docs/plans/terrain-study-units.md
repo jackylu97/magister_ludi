@@ -95,6 +95,7 @@ preview placement. Their individual sculpts still need art review.
 | `alexandrianGalley` | `navalLight` | 2 | `lookout-galley` | active |
 | `canoness` | `faith` | 2 | `choir-book` | parked |
 | `rihlaCaravan` | `trader` | 0 | `journey-wagon` | active |
+| `conscript` | `infantry` | 1 | `unarmoured-sword` | charter |
 | `numidianCavalry` | `cavalry` | 1 | `light-horse` | charter |
 | `companyGuard` | `infantry` | 3 | `company-coat` | charter |
 | `hypaspist` | `infantry` | 1 | `shield-infantry` | active |

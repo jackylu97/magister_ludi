@@ -282,6 +282,7 @@ import {
   type TechId,
   BUILDING_UNLOCK_TECH,
   buildingTechAge,
+  buildingMatchesAge,
   UNIT_UNLOCK_TECH,
   eraNumeral,
   highestAge,
@@ -7782,9 +7783,7 @@ export function buildingProductionBonusMatches(
   }
   if (effect.publicWork === true && !isPublicWork(building)) return false;
   if (effect.buildingFilter === 'earlierAges' || effect.buildingFilter === 'newestAge') {
-    const age = buildingTechAge(building);
-    const ownerAge = ownerAgeOf(state, city.ownerId);
-    return age !== undefined && (effect.buildingFilter === 'newestAge' ? age === ownerAge : age < ownerAge);
+    return buildingMatchesAge(building, ownerAgeOf(state, city.ownerId), effect.buildingFilter);
   }
   if (effect.buildingFilter === 'capitalHas') {
     const capital = capitalCityOf(state, city.ownerId);
@@ -12143,6 +12142,7 @@ export function unitIdsNearGenerals(state: GameState, playerId: number): Set<num
 
 /** One row of this empire's law that lets a levy buy something. See `cardLevyGrants`. */
 export interface LevyGrant {
+  renownFamily?: Family;
   faithPerCitizen?: number;
   sciencePerCitizen?: number;
   renownPerCitizen?: number;
@@ -12181,6 +12181,7 @@ export function cardLevyGrants(state: GameState, playerId: number, city: City): 
     const grant: LevyGrant = { use, card, source };
     if (effect.faithPerCitizen !== undefined) grant.faithPerCitizen = effect.faithPerCitizen;
     if (effect.sciencePerCitizen !== undefined) grant.sciencePerCitizen = effect.sciencePerCitizen;
+    if (effect.renownFamily !== undefined) grant.renownFamily = effect.renownFamily;
     if (effect.renownPerCitizen !== undefined) grant.renownPerCitizen = effect.renownPerCitizen;
     if (effect.freeUpkeep) grant.freeUpkeep = true;
     if (effect.percentOfCost !== undefined) grant.percentOfCost = effect.percentOfCost;
@@ -12200,11 +12201,13 @@ export function cardLevyGrants(state: GameState, playerId: number, city: City): 
 export function cardLevyAftermaths(
   state: GameState,
   playerId: number,
-): { card: CardId; after: NonNullable<CardLevyEffect['after']> }[] {
-  const list: { card: CardId; after: NonNullable<CardLevyEffect['after']> }[] = [];
+  use?: LevyUse,
+): { card: CardId; use?: LevyUse; after: NonNullable<CardLevyEffect['after']> }[] {
+  const list: { card: CardId; use?: LevyUse; after: NonNullable<CardLevyEffect['after']> }[] = [];
   for (const { card, effect } of effectsOfKind(state, playerId, 'levy')) {
+    if (effect.use !== undefined && effect.use !== use) continue;
     if (effect.after === undefined || effect.after.effects.length === 0) continue;
-    list.push({ card, after: effect.after });
+    list.push({ card, use: effect.use, after: effect.after });
   }
   return list;
 }
@@ -12223,9 +12226,11 @@ export function cardLevyShortestTurns(
   state: GameState,
   playerId: number,
   field: 'returnsAfter' | 'every',
+  use?: LevyUse,
 ): number | null {
   let shortest: number | null = null;
   for (const { effect } of effectsOfKind(state, playerId, 'levy')) {
+    if (field === 'returnsAfter' && effect.use !== undefined && effect.use !== use) continue;
     const figure = effect[field];
     if (figure === undefined) continue;
     const turns = Math.max(1, Math.floor(figure));
@@ -13940,6 +13945,10 @@ export function cardPurchaseRiders(
     if (effect.buildingCategory !== undefined) {
       if (kind !== 'building' || building === undefined) continue;
       if (buildingDef(building).category !== effect.buildingCategory) continue;
+    }
+    if (effect.buildingFilter !== undefined) {
+      if (kind !== 'building' || building === undefined) continue;
+      if (!buildingMatchesAge(building, ownerAgeOf(state, playerId), effect.buildingFilter)) continue;
     }
     if (effect.suppliesAny !== undefined) {
       if (kind !== 'building' || building === undefined) continue;

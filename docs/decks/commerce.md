@@ -2,26 +2,26 @@
 
 The November 20 design pass defines the Orders and Doctrines below. Earlier changes are recorded in the previous revisions of this sheet.
 
-The deck has 84 private Orders, 28 shared Orders and 15 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
+The deck has 85 private Orders, 28 shared Orders and 15 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
 | Tier 0 | 15 | 0 | 0 | 15 | 0 |
 | Tier I | 19 | 0 | 0 | 19 | 1 |
-| Tier II | 19 | 0 | 0 | 19 | 2 |
+| Tier II | 20 | 0 | 0 | 20 | 2 |
 | Tier III | 22 | 0 | 0 | 22 | 1 |
 | Tier IV | 9 | 0 | 0 | 9 | 0 |
-| **All** | 84 | 0 | 0 | 84 | 4 |
+| **All** | 85 | 0 | 0 | 85 | 4 |
 | Shared | 28 | 0 | 0 | 28 | 1 |
 
 | Tier | Military | Economic | Civic | Wildcard |
 | --- | --- | --- | --- | --- |
 | Tier 0 | 1 | 7 | 7 | 0 |
 | Tier I | 2 | 9 | 7 | 1 |
-| Tier II | 1 | 8 | 9 | 1 |
+| Tier II | 1 | 9 | 9 | 1 |
 | Tier III | 1 | 12 | 5 | 4 |
 | Tier IV | 1 | 3 | 4 | 1 |
-| **All** | 6 | 39 | 32 | 7 |
+| **All** | 6 | 40 | 32 | 7 |
 | Shared | 5 | 11 | 10 | 2 |
 
 ## Tier 0
@@ -93,6 +93,7 @@ The deck has 84 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
+| **The Kontor** | uncommon | implemented | Your capital may spend a citizen. For ten turns, your gold buys 100% more there. | Economic |
 | **The Factors' Houses** | common | implemented | Each town holding your trading post, at home or abroad, gives you +2 gold and +4 culture. | Civic |
 | **The Home Market** | common | implemented | Towns that receive two domestic routes gain +30% food and production. | Economic |
 | **The Common Road** | common | implemented | Your foreign routes give +3 gold, +3 science and +3 culture. | Civic |

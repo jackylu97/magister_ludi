@@ -188,8 +188,8 @@ describe('the rows', () => {
     // R3 added two (The Kept Secret and The Curators of Works) and retired
     // The Prize Essay, which stays in the file for saves. DS6 added The
     // Scribes and The Apprentices.
-    expect(DECK).toHaveLength(122);
-    expect(new Set(DECK).size).toBe(122);
+    expect(DECK).toHaveLength(123);
+    expect(new Set(DECK).size).toBe(DECK.length);
     for (const id of CURRENT) {
       const def = orderDef(id);
       expect(def.decks, id).toEqual(['scientific']);
@@ -227,7 +227,7 @@ describe('the rows', () => {
     const perBand = [0, 1, 2, 3, 4].map(
       (band) => CURRENT.filter((id) => orderDef(id).band === band).length,
     );
-    expect(perBand).toEqual([9, 19, 20, 15, 5]);
+    expect(perBand).toEqual([9, 19, 21, 14, 5]);
   });
 
   it('splits into live rows with effects and deferred rows with a sentence, and nothing between', () => {
@@ -329,6 +329,7 @@ describe('the retired rows', () => {
       'theRoyalReaders',
       'theWallsOfLearning',
       'theFieldRefits',
+      'theModelArmy',
       'theGreatInstrument',
       'theFoundationStone',
       'thePrototypeWorks',

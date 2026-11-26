@@ -4040,6 +4040,40 @@
         }
       },
       "text": "Unlocks the Gilded Hall, a building you buy with gold. It gives +6 gold, +2 culture and +1 merchant renown a turn."
+    },
+    "theKontor": {
+      "name": "The Kontor",
+      "decks": [
+        "commerce"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The merchants sent a clerk to open the counting house.",
+      "text": "Your capital may spend a citizen. For ten turns, your gold buys 100% more there.",
+      "effects": [
+        {
+          "kind": "levy",
+          "use": "buyingPower",
+          "scope": {
+            "test": "capital"
+          },
+          "after": {
+            "turns": 10,
+            "every": 1,
+            "effects": [
+              {
+                "kind": "purchaseRider",
+                "on": "everyPurchase",
+                "class": {},
+                "currency": "gold",
+                "percent": -50
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "doctrines": {

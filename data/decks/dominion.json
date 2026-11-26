@@ -4748,7 +4748,7 @@
       "rarity": "common",
       "type": "military",
       "flavor": "Every village smith knows the shape of a spearhead.",
-      "text": "+40% production toward military units.",
+      "text": "+40% production toward military units. Your gold buys 40% more military units.",
       "effects": [
         {
           "kind": "productionBonus",
@@ -4757,6 +4757,14 @@
           "class": {
             "category": "military"
           }
+        },
+        {
+          "kind": "purchaseRider",
+          "class": {
+            "category": "military"
+          },
+          "currency": "gold",
+          "percent": -28.571428571428573
         }
       ]
     },
@@ -5851,6 +5859,24 @@
         }
       ],
       "text": "Your units gain +1 strength for every two points of spare authority, at most +5."
+    },
+    "theMusterCharter": {
+      "name": "The Muster Charter",
+      "decks": [
+        "dominion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "military",
+      "flavor": "Each village sent a list of names.",
+      "text": "Unlocks the Conscript, a light melee unit with 30 strength and 70 health.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "unit": "conscript"
+        }
+      }
     },
     "theSoldiersHouseholds": {
       "name": "The Soldiers' Households",

@@ -307,6 +307,7 @@ describe('the register', () => {
     expect(said('theCityArchitects')).toEqual([
       "+30% production toward buildings of your current age",
       "+30% production toward wonders of your current age",
+      "Your gold buys 30% more when buying buildings of your current age",
     ]);
   });
 });

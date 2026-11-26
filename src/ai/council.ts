@@ -37,7 +37,7 @@ import {
   round as round1,
   unweighed,
 } from './decision';
-import { delayTerm, explainLump } from './prices';
+import { delayTerm, explainLump, lumpOfPoints } from './prices';
 import {
   type CardReading,
   type ValueContext,
@@ -53,6 +53,7 @@ import {
   orderReadAgain,
   // Magisterial batch MG17: what the seat's cards pay for a pass.
   passRiderTerms,
+  widerHandShare,
 } from './value';
 import { expectedBestOrder } from './wants';
 
@@ -81,6 +82,8 @@ import {
   chairReadingsAt,
   draftCostFor,
   expectedHandBags,
+  offerSize,
+  windfallPayout,
   heldReligions,
   isSlotted,
   neverSeatedError,
@@ -844,12 +847,18 @@ export function rerollDecision(
     if (!cheapest || value < cheapest.value) cheapest = { currency, paid, value };
   }
   if (!cheapest) return null;
-  const estimate = expected();
+  const base = offerSize(state, player.id, kind);
+  const wider = offerSize(state, player.id, kind, true);
+  const estimate = expected() * (1 + widerHandShare(base, wider));
+  const reward = windfallPayout(state, player.id, 'draftRerolled', 0, 0, {}, { ...state.rng });
+  const renown = reward.renown.reduce((sum, line) => sum + line.amount, 0);
+  const renownValue = lumpOfPoints(renown * ctx.ai.weights.renown, ctx);
   const best = Math.max(0, ...current.filter(row => row.rejected === undefined).map(row => row.score));
-  const net = estimate - cheapest.value;
+  const net = estimate + renownValue.total - cheapest.value;
   if (net <= best) return null;
   const terms: ValueTerm[] = [
     { label: 'estimated value of the replacement hand', value: estimate },
+    ...(renown ? [nest(`${renown} renown from rerolling`, renownValue)] : []),
     { label: `${cheapest.paid} ${cheapest.currency} to reroll`, value: cheapest.value, op: 'sub' },
   ];
   return {

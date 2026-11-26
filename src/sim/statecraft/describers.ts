@@ -3905,6 +3905,11 @@ function describeEffect(
         return;
       }
       if (effect.offer === undefined) return;
+      if (effect.rerollsOnly) {
+        const cards = effect.extra ?? 1;
+        out.push({ text: `a hand you reroll deals ${cards} extra ${cards === 1 ? 'card' : 'cards'}` });
+        return;
+      }
       // **The third sentence this shape can make** (batch C3): a narrowed draft,
       // not a wider one. Read before the figure because a row carrying a family
       // deals no extra card at all — `explainOfferSize` skips it for the same
@@ -4364,6 +4369,8 @@ function describeEffect(
       // ordinary shelves at the counter and a card that slows them in the queue
       // read as one sentence.
       const houses =
+        effect.buildingFilter === 'newestAge' ? 'buildings of your current age' :
+        effect.buildingFilter === 'earlierAges' ? 'buildings of earlier ages' :
         effect.suppliesAny !== undefined
           ? `buildings that supply ${effect.suppliesAny.join(' or ')}`
           : effect.empireBuilding === true
@@ -4900,11 +4907,15 @@ function describeLevy(effect: CardLevyEffect, out: CardClause[], bothProductionT
           ? `${food}, paid to your nearest other town building a world wonder`
           : `production equal to ${effect.percentOfCost}% of the cost of the world wonder this town is building`;
         break;
+      case 'buyingPower':
+        what = 'more buying power in that town';
+        break;
+      case 'scholar':
       case 'faith':
         what = `${listWords([
           ...(effect.faithPerCitizen ? [`${effect.faithPerCitizen} faith`] : []),
           ...(effect.sciencePerCitizen ? [`${effect.sciencePerCitizen} science`] : []),
-          ...(effect.renownPerCitizen ? [`${effect.renownPerCitizen} renown`] : []),
+          ...(effect.renownPerCitizen ? [`${effect.renownPerCitizen} ${effect.renownFamily ? effect.renownFamily + ' ' : ''}renown`] : []),
         ])} per citizen before the levy`;
         break;
       case 'rite':
@@ -4945,7 +4956,7 @@ function describeLevy(effect: CardLevyEffect, out: CardClause[], bothProductionT
   if (effect.returnsAfter !== undefined) {
     const turns = Math.max(1, Math.floor(effect.returnsAfter));
     out.push({
-      text: `a citizen spent on a levy comes home to its town ${turns} ${turns === 1 ? 'turn' : 'turns'} later`,
+      text: `${effect.use ? 'the citizen you send' : 'a citizen spent on a levy'} comes home to its town ${turns} ${turns === 1 ? 'turn' : 'turns'} later`,
     });
   }
   if (effect.noWaitEvery !== undefined) {
@@ -4955,6 +4966,10 @@ function describeLevy(effect: CardLevyEffect, out: CardClause[], bothProductionT
     });
   }
   const after = effect.after;
+  if (after !== undefined && use === 'buyingPower') {
+    for (const clause of describeEffects(after.effects, 'here')) out.push({ text: `for ${after.turns} turns: ${clause.text}` });
+    return;
+  }
   if (after !== undefined) {
     // The effects land on the levying town alone, so they are read as "here".
     const inner = describeEffects(after.effects, 'here')
@@ -7483,6 +7498,7 @@ const OCCASION_WORDS: Record<WindfallOccasion, string> = {
   // Devotion batch DV6, feature F: Pentecost and The Mass Baptisms. Only a
   // town of another empire counts, so the phrase says "foreign".
   townConverted: 'a foreign city turning to your religion',
+  draftRerolled: 'rerolling a hand',
   purchase: 'buying anything',
   declareWar: 'declaring war',
   periodic: 'a boon coming round',

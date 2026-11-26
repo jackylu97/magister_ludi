@@ -2363,7 +2363,7 @@
       "type": "economic",
       "line": "none",
       "flavor": "The first stone is laid with a speech, and the rest are laid in silence.",
-      "text": "Towns build wonders, culture buildings and public works 25% faster.",
+      "text": "Towns build wonders, culture buildings and public works 25% faster. Your gold buys 25% more culture buildings.",
       "effects": [
         {
           "kind": "productionBonus",
@@ -2381,6 +2381,14 @@
           "category": "building",
           "percent": 25,
           "publicWork": true
+        },
+        {
+          "kind": "purchaseRider",
+          "class": {},
+          "on": "building",
+          "buildingCategory": "culture",
+          "currency": "gold",
+          "percent": -20
         }
       ]
     },

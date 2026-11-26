@@ -867,6 +867,12 @@ export function buildingTechAge(id: BuildingId): TechAge | undefined {
   return tech === undefined ? undefined : techDef(tech).age;
 }
 
+/** A building belongs to the age of the technology that unlocks it. */
+export function buildingMatchesAge(id: BuildingId, ownerAge: number, filter: 'newestAge' | 'earlierAges'): boolean {
+  const age = buildingTechAge(id);
+  return age !== undefined && (filter === 'newestAge' ? age === ownerAge : age < ownerAge);
+}
+
 /**
  * Which tech enables each project. Absent would mean "from turn one", and
  * deliberately no row is: a conversion available on turn one is a capital that

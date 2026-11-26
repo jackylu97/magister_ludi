@@ -172,7 +172,7 @@ blow read the same plan.
 Generated — do not hand-edit anything below this line except the **Notes**
 column, which is carried through every regeneration.
 
-### Military — 46 rows
+### Military — 47 rows
 
 | Unit | Class | Str | Ranged | Range | Move | HP | Sight | Size | Cost | Escalation | Unlocked by | Upgrades to | Marks | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -185,6 +185,7 @@ column, which is carried through every regeneration.
 | War Chariot | mounted | 33 | — | — | 4 | 100 | 2 | heavy | 61 | — | The Wheel | Horseman | needs improved Horses or Camels |  |
 | Chariot Archer | mountedRanged | 20 | 26 | 2 | 3 | 100 | 2 | heavy | 61 | — | The Wheel | Horse Archer | needs improved Horses or Camels |  |
 | Swordsman | melee | 35 | — | — | 2 | 100 | 2 | line | 55 | — | Bronze Panoply | Legionary | needs improved Obsidian or Copper |  |
+| Conscript | melee | 30 | — | — | 2 | 70 | 2 | light | 39 | — | — | — | opened by a card |  |
 | Catapult | siege | 35 | 42 | 2 | 1 | 100 | 2 | engine | 208 | — | Mathematics | Trebuchet | — |  |
 | Composite Bowman | ranged | 30 | 39 | 2 | 2 | 100 | 2 | line | 126 | — | Mathematics | Crossbowman | — |  |
 | Pikeman | melee | 52 | — | — | 2 | 120 | 2 | line | 217 | — | Castellany | — | — |  |

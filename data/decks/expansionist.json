@@ -1441,7 +1441,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Their towns fill the valley. Ours will fill the next one.",
-      "text": "Towns build settlers 50% faster.",
+      "text": "Towns build settlers 50% faster. Your gold buys 50% more settlers.",
       "effects": [
         {
           "kind": "productionBonus",
@@ -1450,6 +1450,14 @@
           "class": {
             "type": "settler"
           }
+        },
+        {
+          "kind": "purchaseRider",
+          "class": {
+            "type": "settler"
+          },
+          "currency": "gold",
+          "percent": -33.333333333333336
         }
       ]
     },
