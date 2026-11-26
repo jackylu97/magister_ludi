@@ -36,8 +36,8 @@
  */
 
 import { fortifyBonus, isCivilian, isCombatant, isFortified, isRanged } from '../sim/combat';
-import { type ActionPreviewCell, bindActionPreview } from './actionPreview';
-import { improvementSites } from './improvementSites';
+import { type ActionPreviewCell, bindActionPreview, pinnedPreviewKey, releasePreviewPin } from './actionPreview';
+import { type FindSitesRow, findSitesRow, improvementSites } from './improvementSites';
 import { improvementOpenTo } from '../sim/improvements';
 import { IMPROVEMENT_IDS, type ImprovementId, improvementDef } from '../sim/improvementData';
 import { buildsImprovements, chargesLeft, isBuilder } from '../sim/improvements';
@@ -351,6 +351,13 @@ export interface UnitPanel {
 /** One row of the actions list. Everything a future verb will need. */
 interface UnitAction {
   preview?: () => readonly ActionPreviewCell[];
+  /**
+   * Set on a row whose click pins its preview on the map instead of doing a
+   * job: the "Find … sites" rows. The value names the row across rebuilds of
+   * this sheet (`PreviewPinOptions.key`), so it includes the unit's id, and a
+   * pin never outlives the selection it was made for.
+   */
+  pin?: string;
   /**
    * The row's name. A `DocumentFragment` for the two rows that quote a yield —
    * the improvement deltas and the chop's payout — because a yield's mark is a
@@ -693,7 +700,10 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     showingPreview = false;
     options.onPreview?.([]);
   }
-  options.signal?.addEventListener('abort', clearPreview, { once: true });
+  options.signal?.addEventListener('abort', () => {
+    releasePreviewPin(document);
+    clearPreview();
+  }, { once: true });
 
   /**
    * How many more turns the unit's standing order will take, as an estimate the
@@ -1093,11 +1103,19 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
         const def = improvementDef(id);
         if (!def.showBuildSites || builds.some(option => option.id === id) ||
             !improvementOpenTo(getGame().state, unit.ownerId, id)) continue;
-        const showSites = () => improvementSites(getGame().state, unit.ownerId, id);
+        // The row's whole job is its preview, so a click pins the rings on the
+        // map: the player has to move the pointer off the row to read them. An
+        // empty list greys the row with the reason (`findSitesRow`). The worker
+        // stands where the work is refused whenever this row is shown, so its
+        // card says why, in the rules' own sentence.
+        const row = findSitesRow(getGame().state, unit.ownerId, id, unit);
         actions.push({
-          label: `Find ${def.name} sites`, blocked: null,
-          hint: 'Show legal sites and the number of neighbouring tiles that add a bonus.',
-          preview: showSites,
+          label: row.label,
+          blocked: row.blocked,
+          hint: row.hint,
+          card: () => sitesCard(row, def.name),
+          preview: row.blocked === null ? () => improvementSites(getGame().state, unit.ownerId, id) : undefined,
+          pin: `${unit.id}:find:${id}`,
         });
       }
       // The axe sits beside the improvements because it is the same worker
@@ -1376,6 +1394,22 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
    * A greyed row's refusal is the last line, as on a prophet's card, so the
    * row raises this card rather than `refusalCard`.
    */
+  /**
+   * The card of a "Find … sites" row: why the worker's own hex refuses the work
+   * (a refusal, so in the refusal ink), each town's sites with the nearest town
+   * first, then how to pin the rings. An empty list ends with the row's own
+   * refusal instead, so this card stands in for `refusalCard` on a greyed row.
+   */
+  function sitesCard(row: FindSitesRow, name: string): Node {
+    const card = element('div', 'unit-card');
+    card.append(element('h4', 'unit-card-title', `${name} sites`));
+    if (row.here !== null) card.append(element('p', 'unit-card-blocked wanting', `This hex: ${row.here}`));
+    for (const town of row.towns) card.append(element('p', 'unit-card-clause', `${town.name}: ${town.words}`));
+    if (row.blocked === null) card.append(element('p', 'unit-card-clause', row.hint));
+    else card.append(element('p', 'unit-card-blocked wanting', row.blocked));
+    return card;
+  }
+
   function improvementCard(unit: Unit, option: ImprovementOption): Node {
     const state = getGame().state;
     const card = element('div', 'unit-card');
@@ -1541,10 +1575,13 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       }
       if (action.preview && options.onPreview) {
         const read = action.preview;
+        // A greyed row cannot be clicked, so it cannot hold a pin.
+        const pin = action.pin !== undefined && action.blocked === null ? action.pin : undefined;
+        if (pin !== undefined) builtPins.push(pin);
         bindActionPreview(button, () => {
           showingPreview = true;
           options.onPreview!(read());
-        }, clearPreview, !action.run);
+        }, clearPreview, pin === undefined ? undefined : { key: pin, panel: container });
       }
       if (action.run) button.addEventListener('click', action.run);
       box.append(button);
@@ -1552,8 +1589,25 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     return box;
   }
 
+  /** The pin keys of the rows the last `draw` bound. */
+  let builtPins: string[] = [];
+
+  /**
+   * Draws the sheet again. A pinned preview survives this when its row is
+   * drawn again for the same unit: the new row takes the pin over and shows
+   * the cells from the state as it is now. Otherwise the pin comes down, which
+   * is how another unit selected, the sheet closing, or the row going away
+   * (the worker now stands on a site, so the row is a build row) clears it.
+   */
   function render(): void {
-    clearPreview();
+    const pinned = pinnedPreviewKey(document);
+    if (pinned === null) clearPreview();
+    builtPins = [];
+    draw();
+    if (pinned !== null && !builtPins.includes(pinned)) releasePreviewPin(document);
+  }
+
+  function draw(): void {
     const unit = getUnit();
     // The panel tears its DOM down and builds it again, which takes the anchor
     // out from under an open card with no `pointerleave` to follow — the city

@@ -316,9 +316,21 @@ export class OverlayLayer {
       );
     }
 
+    // An action preview's hexes: a light fill under a ring, both in the
+    // preview's own colour (`OverlaySpec.actionPreviewColor` says why it is not
+    // the frontier's cream).
     for (const cell of state.actionPreview ?? []) {
       const at = anchor(cell);
-      if (at) collector.add(geometry.ring, [OVERLAY.rangeColor], new Matrix4().compose(at, identity, unit), { onTop: true });
+      if (!at) continue;
+      const place = new Matrix4().compose(at, identity, unit);
+      collector.add(geometry.decal, [OVERLAY.actionPreviewColor], place, {
+        onTop: true,
+        opacity: OVERLAY.actionPreviewFillOpacity,
+      });
+      collector.add(geometry.ring, [OVERLAY.actionPreviewColor], place, {
+        onTop: true,
+        opacity: OVERLAY.actionPreviewOpacity,
+      });
     }
 
     this.movementOutline(map, state).forEach((shape, i) => collector.add(shape,

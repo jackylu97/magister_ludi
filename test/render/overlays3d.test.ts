@@ -280,6 +280,10 @@ describe('board overlays draw over the board', () => {
     layer.build(state.map, { ...base, actionPreview: [{ col: 1, row: 2 }, { col: 4, row: 1 }] }, geometry, materials);
     const rings = decals(layer.group).filter(entry => entry.mesh.geometry === geometry.ring);
     expect(rings.reduce((count, ring) => count + ring.mesh.count, 0)).toBe(2 * WRAP_COPIES);
+    // Each ring has a light fill under it, so a site does not read as a hover
+    // ring or as part of the movement frontier (`OverlaySpec.actionPreviewColor`).
+    const fills = decals(layer.group).filter(entry => entry.mesh.geometry === geometry.decal);
+    expect(fills.reduce((count, fill) => count + fill.mesh.count, 0)).toBe(2 * WRAP_COPIES);
     layer.build(state.map, base, geometry, materials);
     expect(shapesOf(layer.group)).not.toContain(geometry.ring);
     layer.dispose();

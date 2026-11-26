@@ -371,6 +371,48 @@ describe('the worker offers every improvement the table names', () => {
 });
 
 /**
+ * The "Find … sites" rows (the user, 2026-11-26: "what does 'find stone circle
+ * sites' do, it seems to not do anything on the unit panel"). The row's whole
+ * job is its preview, which used to vanish the moment the pointer left the row
+ * for the map. A click now pins it (`actionPreview.ts`, whose own tests cover
+ * the pin and every way it comes down). These read the wiring in the sheet;
+ * `improvementSites.test.ts` covers the label, the card's lines and the empty
+ * case.
+ */
+describe('the find-sites rows', () => {
+  const panel = source('unitPanel.ts');
+  const loop = panel.slice(panel.indexOf('for (const id of IMPROVEMENT_IDS) {'));
+  const row = loop.slice(0, loop.indexOf('\n      }\n'));
+
+  it('pins its preview instead of doing a job, keyed by the unit so a pin ends with the selection', () => {
+    expect(row).toContain('pin: `${unit.id}:find:${id}`,');
+    expect(row).not.toContain('run:');
+  });
+
+  it('reads its label, its refusal and its card from findSitesRow, at the worker’s own hex', () => {
+    expect(row).toContain('const row = findSitesRow(getGame().state, unit.ownerId, id, unit);');
+    expect(row).toContain('blocked: row.blocked,');
+    expect(row).toContain('card: () => sitesCard(row, def.name),');
+    // An empty list has nothing to show, so its greyed row draws no rings.
+    expect(row).toContain('preview: row.blocked === null ?');
+  });
+
+  it('prints the worker’s own hex refusal on the card, in the refusal ink', () => {
+    expect(panel).toContain("element('p', 'unit-card-blocked wanting', `This hex: ${row.here}`)");
+  });
+
+  it('keeps a pin across a redraw only when its row is drawn again', () => {
+    const render = panel.slice(panel.indexOf('  function render(): void {'));
+    const body = render.slice(0, render.indexOf('\n  }\n'));
+    expect(body).toContain('const pinned = pinnedPreviewKey(document);');
+    expect(body).toContain('if (pinned === null) clearPreview();');
+    expect(body).toContain('if (pinned !== null && !builtPins.includes(pinned)) releasePreviewPin(document);');
+    // A greyed row cannot be clicked, so it never holds a pin.
+    expect(panel).toContain("const pin = action.pin !== undefined && action.blocked === null ? action.pin : undefined;");
+  });
+});
+
+/**
  * A greyed row's refusal, on a hover card rather than a printed line or a
  * native `title` (playtest, 2026-08-28: "I have my first prophet and I can't
  * create a religion with it" first put the sentence on the sheet; a second

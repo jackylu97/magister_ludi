@@ -1412,6 +1412,17 @@ interface OverlaySpec {
   siteRadiusOpacity: number;
   siteRadiusScale: number;
   /**
+   * The rings an action preview draws on its hexes (the unit sheet's "Find
+   * Stone Circle sites", a rite's targets): a ring and a light fill of the same
+   * colour. The colour is the trade route's amber, not the cream of the
+   * movement frontier and the hover ring, because a site ring in cream read as
+   * part of the worker's own movement outline and could not be told from the
+   * hover ring on the hex under the pointer.
+   */
+  actionPreviewColor: number;
+  actionPreviewOpacity: number;
+  actionPreviewFillOpacity: number;
+  /**
    * A trade route being aimed: the road a caravan would walk to a candidate
    * town.
    *
@@ -3308,6 +3319,9 @@ export const VIEW3D: View3DData = {
     siteRadiusColor: parseColor(viewJson.overlay.siteRadiusColor, 'overlay.siteRadiusColor'),
     siteRadiusOpacity: viewJson.overlay.siteRadiusOpacity,
     siteRadiusScale: viewJson.overlay.siteRadiusScale,
+    actionPreviewColor: parseColor(viewJson.overlay.actionPreviewColor, 'overlay.actionPreviewColor'),
+    actionPreviewOpacity: viewJson.overlay.actionPreviewOpacity,
+    actionPreviewFillOpacity: viewJson.overlay.actionPreviewFillOpacity,
     routeColor: parseColor(viewJson.overlay.routeColor, 'overlay.routeColor'),
     routeOpacity: viewJson.overlay.routeOpacity,
     routeScale: viewJson.overlay.routeScale,

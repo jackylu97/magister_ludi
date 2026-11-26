@@ -1,6 +1,13 @@
 import type { GameState, Unit } from '../sim/state';
 import { isVisibleTo } from '../sim/visibility';
 
+/**
+ * Radius in CSS pixels: hand wobble inside it is a click, not a camera pan.
+ * The board (`controls.ts`) and a pinned map preview (`actionPreview.ts`) both
+ * use it, so a press that selects on the board is also a press that takes a pin down.
+ */
+export const CLICK_SLOP_PX = 6;
+
 interface UnitPointerHits {
   badgeId?: number | null;
   /** Lazy so a badge which already resolves a stack avoids a model raycast. */
