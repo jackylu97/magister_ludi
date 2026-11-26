@@ -16,8 +16,12 @@
  *   is in hand, and uses it to order the suggestions and to decide whether one
  *   shows at all. Without a ranking it uses a fixed order: Arms, then Growth,
  *   then the rest.
- * - It caps the list: three on the chart and two in a town, at most one of
- *   each kind, and one offer to buy in a town.
+ * - It caps the list: three on the chart and two in a town, the strongest
+ *   whatever their kinds, and one offer to buy in a town.
+ * - It holds no ranking of its own. The bots price the improvements a
+ *   technology lets a Worker build on the seat's land, so a resource fact
+ *   passes the same show rule as every other fact (the user's ruling of
+ *   2026-11-26, "The bots' technology valuation").
  *
  * Pure: no document, no clock, no randomness. The same state and the same
  * ranking always give the same suggestions.
@@ -167,11 +171,6 @@ interface Candidate<T> {
   order: number[];
   /** Technologies still to research to reach the target. Zero for a build. */
   steps: number;
-  /**
-   * For a resource fact: what the hexes it opens pay together, improved. Two
-   * resource facts are ordered by this before anything else.
-   */
-  land?: number;
 }
 
 /** The plain reading of a reason, for a label, a title or a test. */
@@ -395,8 +394,10 @@ function kindOfResource(resource: ResourceId, improvement: LandResource['improve
 
 /**
  * What a set of resource hexes pays once improved: each hex's own yields and
- * its improvement's, summed. Three Camps are worth more than one Plantation,
- * and the suggestions say so (the user, 2026-11-26).
+ * its improvement's, summed. Used only to choose a resource fact's label (the
+ * kind whose hexes pay most). The order of the suggestions is the bots' own
+ * (the user's ruling of 2026-11-26, `docs/flags.md`, "The bots' technology
+ * valuation").
  */
 function landValue(entries: readonly LandResource[]): number {
   let total = 0;
@@ -564,9 +565,8 @@ function techCandidates(view: SeatView, roads: readonly { tech: TechId; road: Te
           reason: [{ text: `${landWords(shown)} ${techName(tech)} lets a Worker ${work}.` }],
         },
         kind,
-        order: [steps, -landValue(shown), -shown.length, roster(tech)],
+        order: [steps, roster(tech)],
         steps,
-        land: landValue(shown),
       });
     }
 
@@ -666,14 +666,11 @@ export function techSuggestions(state: GameState, seat: number, ranking: SeatRan
     return choose(candidates.filter((candidate) => candidate.steps <= rule.stepLimit), rule.chartLimit, null, (value) => value.tech);
   }
   const place = new Map(ranked.techs.map((row, index) => [row.tech, { index, score: row.score }]));
-  // A resource beside the seat's towns, with its technology open to research
-  // now, shows whatever the bots rank: the fact is the player's own land, and
-  // a new player plans around it (the user, 2026-11-26). Every other fact
-  // must be near the top of the bots' table.
+  // Every fact must be near the top of the bots' table. The bots price the
+  // improvements a technology opens on the seat's land themselves, so a
+  // resource fact has no rule of its own (the user's ruling of 2026-11-26).
   const shown = candidates.filter(
-    (candidate) =>
-      (place.get(candidate.value.tech)?.index ?? Infinity) < rule.showRule.techTop ||
-      (candidate.value.fact === 'resourceTech' && candidate.steps <= 1),
+    (candidate) => (place.get(candidate.value.tech)?.index ?? Infinity) < rule.showRule.techTop,
   );
   const first = ranked.techs[0]?.tech;
   if (first !== undefined && !candidates.some((candidate) => candidate.value.tech === first)) {
@@ -711,15 +708,6 @@ function choose<T>(
       if (difference !== 0 && !Number.isNaN(difference)) return difference;
     }
     return fixed(a, b);
-  });
-  // The resource facts keep the places the sort gave them, and trade those
-  // places among themselves by the land they open, richest first. The bots'
-  // score for a technology weighs many things beside the seat's own hexes, and
-  // it put one Plantation above three Camps (the user, 2026-11-26).
-  const places = sorted.map((candidate, index) => (candidate.land !== undefined ? index : -1)).filter((index) => index >= 0);
-  const byLand = places.map((index) => sorted[index]!).sort((a, b) => b.land! - a.land!);
-  places.forEach((index, at) => {
-    sorted[index] = byLand[at]!;
   });
   // The strongest first, whatever their kinds: two luxuries beside a capital
   // are two Economy suggestions, and both are worth showing. The kind is a

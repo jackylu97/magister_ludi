@@ -2617,8 +2617,11 @@ Eight root pages, all named in `vite.config.ts` inputs:
     answer; until it arrives the fixed order is used (Arms, then Growth, then
     the rest), and an answer that arrives waits for the next repaint the
     player causes.
-  - At most three on the star chart and two in a town, one of each kind, and
-    one offer to buy. Nothing shows when nothing passes.
+  - At most three on the star chart and two in a town, the strongest whatever
+    their kinds, and one offer to buy. Nothing shows when nothing passes.
+  - The suggestions hold no ranking of their own. The bots' valuation prices
+    the improvements a technology lets a Worker build on the seat's land, so a
+    resource fact passes the same show rule as every other fact.
   - The star chart: a badge at a node's top right, the reason first in its
     hover card, and the names in the foot beside the plan (a press adds the
     technology to the plan and shows its card). A town: a badge after a row's

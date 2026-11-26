@@ -203,7 +203,7 @@ import { isRiteId } from '../sim/religionData';
 import { type LevyReading, isFieldSoldier, levyReading } from './campaign';
 import { citizenKeepTerm } from './citizen';
 import { type Appraisal, type ValueTerm, appraise, foldTerms, nest } from './decision';
-import { renewalFoldFor } from './plan';
+import { openedGroundFor, renewalFoldFor } from './plan';
 import { caravanRefusal, explainCaravan } from './routes';
 import {
   type ValueContext,
@@ -237,17 +237,30 @@ import { BUILDING_IDS, type BuildingId, buildingDef } from '../sim/buildingData'
 import {
   buildingProductionCost,
   controlledResources,
+  controlsAnyOf,
+  isCoastalCity,
   resourceCopies,
   unitProductionCost,
 } from '../sim/cities';
+// Straight from the evaluator, not through the `statecraft.ts` index, as
+// `scopeReach.ts` does: through the index the build warns of a circular import.
+import { cityScopeAdmits } from '../sim/statecraft/evaluator';
 import { authorityOf, happinessOf } from '../sim/meters';
 import { type ResourceEffect, ageLabel, resourceDef } from '../sim/resourceData';
 import { type ProjectId, projectDef } from '../sim/projectData';
 import { renownPerTurn, renownThreshold } from '../sim/renown';
-import { type City, type GameState, type Player, playerById, realPlayers } from '../sim/state';
-import { buildError, gatingTech, hasAbility, opusOpen, researchExpansion, researchPlan } from '../sim/tech';
+import { type City, type GameState, type Player, citiesOf, playerById, realPlayers } from '../sim/state';
+import {
+  buildError,
+  gatingTech,
+  hasAbility,
+  opusOpen,
+  requiredResource,
+  researchExpansion,
+  researchPlan,
+} from '../sim/tech';
 import { type AbilityId, type TechAge, type TechId, techDef } from '../sim/techData';
-import { type UnitTypeId, isCombatant, isExplorer, trades, unitDef } from '../sim/unitData';
+import { type UnitTypeId, isCombatant, isExplorer, isNaval, trades, unitDef } from '../sim/unitData';
 import { round } from './decision';
 import { seatName } from '../sim/leaderData';
 
@@ -552,7 +565,16 @@ export function techChain(
   // is printed on that node and no other — a road that crosses into Æra III at
   // its third node carries one crossing, however many Æra III nodes follow.
   let ageSoFar = ctx.age;
+  // The nodes of the road walked so far, this one included: a building whose
+  // parent one of them opens can follow the parent in the same town.
+  const reached = new Set<TechId>();
+  // **The rows this chain raises in each town, in order** (by `folds` index). A
+  // row's site and parent are asked of the town as it would stand by then: with
+  // the rows counted earlier on this road (`townByThen`). So a University
+  // counted first lets The Turning Heavens, which wants one in its town, follow.
+  const planned: BuildingId[][] = folds.towns.map(() => []);
   for (const node of nodes) {
+    reached.add(node);
     const landing = held ? 0 : landings.get(node)!;
     const gifts = nodeGifts(ctx, node, levy, folds);
     const why = held
@@ -560,6 +582,12 @@ export function techChain(
       : `the ${techDef(node).name} node has to land and the towns to raise it`;
 
     for (const unit of gifts.units) {
+      // A piece no town of this empire could raise or use is printed at
+      // nothing and owes no step (`unitRefusal`).
+      if (unit.refusal !== null) {
+        giftTerms.push(unit.bare);
+        continue;
+      }
       // **The option waits for its node** (batch X1b's second half, and X1d's
       // road). It advances no cursor — nothing queues behind a piece nobody has
       // decided to raise — but it is still a payoff on the far side of the road,
@@ -607,6 +635,11 @@ export function techChain(
       let value = 0;
       let first = Number.POSITIVE_INFINITY;
       for (const copy of row.copies) {
+        // A town whose site the row refuses, or that could not stand the row's
+        // parent by then, does not owe the row (`standsByThen`).
+        const town = townByThen(copy.city, planned[copy.index]!);
+        if (!standsByThen(state, player, town, row.id, reached)) continue;
+        planned[copy.index]!.push(row.id);
         // Its own town's queue, and its own town's rate. The copy starts when the
         // node lands or when this town's earlier copies are up, whichever is
         // later, and it starts paying `raise` turns after that.
@@ -639,6 +672,7 @@ export function techChain(
         value += term.value;
         if (delay < first) first = delay;
       }
+      if (copies.length === 0) continue;
       const stepTerm: ValueTerm = {
         label: `${row.name} — in ${copies.length} town${copies.length === 1 ? '' : 's'} that would raise it`,
         value,
@@ -690,6 +724,10 @@ export function techChain(
     }
     for (const flat of gifts.undiscounted) giftTerms.push(flat);
     for (const rider of renewalSteps(node, ctx, landing)) {
+      for (const term of rider.terms) giftTerms.push(term);
+      steps.push(rider);
+    }
+    for (const rider of groundSteps(node, ctx, landing)) {
       for (const term of rider.terms) giftTerms.push(term);
       steps.push(rider);
     }
@@ -902,10 +940,12 @@ interface NodeBuilding {
 interface NodeUnit {
   id: UnitTypeId;
   name: string;
-  /** `unitTerm`'s own appraisal, undiscounted. */
+  /** `unitTerm`'s own appraisal, undiscounted, or a zero line when `refusal` is set. */
   bare: ValueTerm;
   /** The levy shortfall's hammers. See `unitStepShortfall`. */
   cost: number;
+  /** Why no town of this empire could raise or use the piece, or `null`. See `unitRefusal`. */
+  refusal: string | null;
 }
 
 /**
@@ -974,11 +1014,13 @@ function readNodeGifts(ctx: ValueContext, node: TechId, levy: LevyReading, folds
   const units: NodeUnit[] = [];
   for (const unit of charter ? [] : (unlocks.units ?? [])) {
     const row = unitDef(unit);
+    const refusal = unitRefusal(ctx, unit);
     units.push({
       id: unit,
       name: row.name,
-      bare: unitTerm(unit, ctx, levy),
-      cost: unitStepShortfall(row, levy) * unitProductionCost(ctx.state, ctx.playerId, unit),
+      bare: refusal === null ? unitTerm(unit, ctx, levy) : { label: `${row.name}: ${refusal}`, value: 0 },
+      cost: refusal === null ? unitStepShortfall(row, levy) * unitProductionCost(ctx.state, ctx.playerId, unit) : 0,
+      refusal,
     });
   }
   const buildings: NodeBuilding[] = [];
@@ -1043,7 +1085,8 @@ function readNodeGifts(ctx: ValueContext, node: TechId, levy: LevyReading, folds
   } else {
     if (effects.length > 0) flat.push(nest('the rules the node itself carries', explainEffects(effects, ctx)));
     // An ordinary node carries no trait today; a trait it carried would be read
-    // as a charter's is. Its works are the improvement plan's to price.
+    // as a charter's is. Its works are the improvement plan's to price, asked
+    // for the node in `techChain` (`groundSteps`).
     if ((def.traits ?? []).length > 0) {
       flat.push(nest('the traits it gives a line of units', explainTechTraits(node, ctx)));
     }
@@ -1268,6 +1311,11 @@ function bagOf(effect: {
  * makes no hammers at all drops out instead — `turnsToBuild` answers `null`, and
  * a town that would never finish it does not owe it.
  *
+ * **The site is asked of a wonder here**, because a wonder's one copy goes to
+ * the soonest town and that town must be one whose ground admits it. Every other
+ * row's site is asked by the chain (`standsByThen`), of the town as it would
+ * stand by then.
+ *
  * **Uncapped since batch 7.** `score.cityCap` clipped this at six towns so that
  * "in every town" could not run away with a wide empire, and the acceptance says
  * it was not what was holding the bot together: a chain owed by ten towns *is*
@@ -1286,10 +1334,12 @@ function buildingCopies(ctx: ValueContext, id: BuildingId, folds: TownFolds): No
   // (H11's per-empire line on a `oncePerEmpire` row), never the row's size alone.
   // It is a fact about the realm, so every copy owes the same stones.
   const price = buildingProductionCost(id, state, ctx.playerId);
+  const site = def.wonder === true ? def.requiresSite : undefined;
   const copies: NodeCopy[] = [];
   for (let index = 0; index < folds.towns.length; index++) {
     const city = folds.towns[index]!;
     if (city.buildings.includes(id)) continue;
+    if (site !== undefined && !cityScopeAdmits(state, city, site)) continue;
     const raise = folds.turns(index, id);
     if (raise === null) continue;
     copies.push({
@@ -1434,6 +1484,146 @@ function someTownCouldRaise(state: GameState, player: Player, id: BuildingId): b
     if (buildError(state, player.id, 'building', id, city) === null) return true;
   }
   return false;
+}
+
+/**
+ * **Why no town of this empire could raise or use this piece**, or `null` (the
+ * user's ruling of 2026-11-26, `docs/flags.md`, "The bots' technology
+ * valuation").
+ *
+ * The two clauses of `buildError` that are facts about the empire's ground and
+ * not about the tree, asked through the simulation's own readings:
+ *
+ *   - **a ship needs a town on the coast** (`isCoastalCity`, the test the gate's
+ *     naval clause asks). Without this an inland capital priced Sailing for a
+ *     Trireme no town of it could launch;
+ *   - **a piece that needs a strategic resource needs one the empire could
+ *     draw on**: one it controls today (`controlsAnyOf`, the gate's own
+ *     reading) or one standing on its own land, improved or not
+ *     (`ValueContext.realm`, the potential the settler and the hex for sale read).
+ *     A node does not open a Horseman for an empire with no horses anywhere on
+ *     its land.
+ */
+function unitRefusal(ctx: ValueContext, unit: UnitTypeId): string | null {
+  const state = ctx.state;
+  const def = unitDef(unit);
+  if (isNaval(def) && !citiesOf(state, ctx.playerId).some((city) => isCoastalCity(state, city))) {
+    return 'no town of this empire is on the coast';
+  }
+  const wants = requiredResource('unit', unit);
+  if (wants.length > 0 && !controlsAnyOf(state, ctx.playerId, wants) && !wants.some((id) => ctx.realm.has(id))) {
+    const names = wants.map((id) => resourceDef(id).name).join(' or ');
+    return `it needs ${names}, and this empire has none on its land`;
+  }
+  return null;
+}
+
+/**
+ * **The town as it would stand once this chain's earlier rows are raised in
+ * it**: a copy with those rows added to its buildings, or the town itself when
+ * there are none. Only a scope test reads it, so nothing is written anywhere.
+ */
+function townByThen(city: City, planned: readonly BuildingId[]): City {
+  return planned.length === 0 ? city : { ...city, buildings: [...city.buildings, ...planned] };
+}
+
+/**
+ * **Could this town stand the row by the time the chain reaches it?** (The
+ * user's ruling of 2026-11-26, `docs/flags.md`, "The bots' technology
+ * valuation".) Two clauses of `buildError` that are facts about the town and
+ * not about the tree, asked of `town` as `townByThen` builds it:
+ *
+ *   - **the site** (`BuildingDef.requiresSite`), through `cityScopeAdmits`, the
+ *     one scope evaluator `buildError` itself asks. Without this an inland
+ *     capital priced Sailing for a Lighthouse it could never raise. A site the
+ *     ground has to satisfy (a Stable's Pasture) is asked of the ground as it
+ *     stands, so the copy waits until that work stands;
+ *   - **the parent** (`BuildingDef.requiresBuilding`): it stands in the town by
+ *     then, or it is open to the empire through a technology it holds or one on
+ *     the road so far (`reached`), and its own site admits the town. Three rows
+ *     today want a parent whose technology is not a prerequisite of their own:
+ *     an Amphitheatre's Monument, a Castle's Stone Walls and a Forge's
+ *     Workshop. Without this a town priced the row on a road that never opens
+ *     its parent.
+ */
+function standsByThen(
+  state: GameState,
+  player: Player,
+  town: City,
+  id: BuildingId,
+  reached: ReadonlySet<TechId>,
+): boolean {
+  const def = buildingDef(id);
+  if (def.requiresSite !== undefined && !cityScopeAdmits(state, town, def.requiresSite)) return false;
+  const parent = def.requiresBuilding;
+  if (parent === undefined || town.buildings.includes(parent)) return true;
+  const site = buildingDef(parent).requiresSite;
+  if (site !== undefined && !cityScopeAdmits(state, town, site)) return false;
+  const gate = gatingTech('building', parent);
+  return gate === null || player.techsResearched.includes(gate) || reached.has(gate);
+}
+
+/**
+ * **What a node's new improvements would add to this empire's land** (the
+ * user's ruling of 2026-11-26, `docs/flags.md`, "The bots' technology
+ * valuation"): the hexes `openedGroundFor` (`plan.ts`) finds, each at its own
+ * wait, as one rider step.
+ *
+ * A hex waits for the node to land and then for a Worker to walk out and build
+ * it (`OpenedHex.walk`), and it is discounted at that turn as every other step
+ * is. `research.groundWeight` scales the whole step; nought shuts it off.
+ *
+ * The step's `towns` is the count of hexes, because each is one thing a Worker
+ * still has to do.
+ *
+ * A charter node is left out: its works are already in the draft's reading of
+ * it (`explainCharterKnowledge`, through `explainTechWorks`), which the road
+ * takes whole so that the draft and the road agree about one technology.
+ */
+function groundSteps(node: TechId, ctx: ValueContext, landing: number): ChainStep[] {
+  const weight = ctx.ai.research.groundWeight;
+  if (!(weight > 0)) return [];
+  if (techDef(node).charter === true) return [];
+  const ground = openedGroundFor(ctx, node);
+  if (ground.hexes.length === 0) return [];
+  const name = techDef(node).name;
+  const copies: StepCopy[] = [];
+  const parts: ValueTerm[] = [];
+  let value = 0;
+  let rate = 0;
+  let first = Number.POSITIVE_INFINITY;
+  for (const hex of ground.hexes) {
+    const delay = landing + hex.walk;
+    const wait = delayTerm(delay, ctx, `the ${name} node has to land and a Worker to walk out and build it`);
+    const hexParts: ValueTerm[] = [...hex.terms, wait];
+    if (weight !== 1) hexParts.push({ label: `× ${round(weight)}, research.groundWeight`, value: weight, op: 'mul' });
+    const each = foldTerms(hexParts);
+    parts.push({ label: hex.label, value: each, parts: hexParts });
+    copies.push({ cityId: hex.cityId, town: hex.town, cost: 0, rate: hex.gain * weight, delay, value: each });
+    value += each;
+    rate += hex.gain * weight;
+    if (delay < first) first = delay;
+  }
+  const count = copies.length;
+  const term: ValueTerm = {
+    label: `what ${name} lets a Worker build on ${count} hex${count === 1 ? '' : 'es'} of this empire's land`,
+    value,
+    parts,
+  };
+  return [
+    {
+      kind: 'rider',
+      id: `${node}:ground`,
+      name: `${name}'s improvements on this empire's land`,
+      towns: count,
+      copies,
+      cost: 0,
+      rate,
+      delay: first,
+      value,
+      terms: [term],
+    },
+  ];
 }
 
 /**

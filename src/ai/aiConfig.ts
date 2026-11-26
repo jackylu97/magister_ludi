@@ -2196,6 +2196,19 @@ export interface AiConfig {
      */
     doorValue: number;
     /**
+     * **What the improvements a node opens are worth, as a share of the
+     * improvement plan's own figures** (the user's ruling of 2026-11-26,
+     * `docs/flags.md`, "The bots' technology valuation").
+     *
+     * A node that lets a Worker build a new improvement (a Plantation, a Camp,
+     * a Mine) is worth what those improvements would add to the hexes of this
+     * empire's land, each priced as the worker's plan prices it and discounted
+     * at the turn the node lands and a Worker could build it (`openedGroundFor`,
+     * `plan.ts`; `groundSteps`, `chain.ts`). One is the plan's figures as they
+     * stand. **Nought shuts it off**, which makes it an arena A/B.
+     */
+    groundWeight: number;
+    /**
      * **`projectValue` is retired** (batch X12). A flat ten a conversion stood
      * in for a reading the bot already had: `explainProjectRow` is what the
      * build arm scores a project by, and since that fold prices the payout as

@@ -114,7 +114,9 @@ import {
 import {
   chargesLeft,
   hexStanding,
+  improvementCardError,
   improvementErrorAt,
+  improvementLeaderError,
   repairGroundError,
   improvementGroundError,
   improvementOpenTo,
@@ -137,10 +139,10 @@ import {
   createCity,
   playerById,
 } from '../sim/state';
-import { researchExpansion, researchPlan, techsShutByCharter } from '../sim/tech';
+import { isUnlocked, researchExpansion, researchPlan, techsShutByCharter } from '../sim/tech';
 import { ALL_TECH_IDS, type TechId, techDef } from '../sim/techData';
 import { TILE_YIELD_KEYS, type TileYield, emptyTileYield } from '../sim/terrainData';
-import { type UnitDef, type UnitTypeId, unitDef } from '../sim/unitData';
+import { type UnitDef, type UnitTypeId, UNIT_TYPE_IDS, unitDef } from '../sim/unitData';
 import { type TileYieldContext, cityContext, foldTile, yieldContextFor } from '../sim/yields/hex';
 import { round } from './decision';
 
@@ -489,6 +491,12 @@ function pricedEntry(
   improvement: ImprovementId,
   ground: TileContextField,
   bare?: TileYield,
+  /**
+   * Seams to read as already held, besides the ones the empire draws on today.
+   * `readOpenedGround` passes the seams an earlier hex of the same sum opens, so
+   * the first copy of a luxury is paid once and not once for each hex.
+   */
+  alsoHeld?: ReadonlySet<ResourceId>,
 ): PlanEntry {
   const delta = improvementYieldDelta(tile, improvement, ground(tile));
   const yields = explainYields(bagOfTileYield(delta), ctx);
@@ -502,7 +510,7 @@ function pricedEntry(
   if (hammers !== null) terms.push(hammers);
   // What the spade opens under the hex is the part of the entry that needs no
   // citizen (bot batch BP13b), so it is kept apart as well as folded in.
-  const seatlessTerms = seamOpeningTerms(state, player, ctx, tile, improvement);
+  const seatlessTerms = seamOpeningTerms(state, player, ctx, tile, improvement, alsoHeld);
   if (improvementDef(improvement).greatPerson === undefined) {
     seatlessTerms.push(...workPlacementTerms(ctx, tile, improvement, ground));
   }
@@ -587,6 +595,7 @@ function seamOpeningTerms(
   ctx: ValueContext,
   tile: Tile,
   improvement: ImprovementId,
+  alsoHeld?: ReadonlySet<ResourceId>,
 ): ValueTerm[] {
   const seam = tile.resource;
   if (seam === undefined) return [];
@@ -598,7 +607,10 @@ function seamOpeningTerms(
   // improvement on it (`improvementWouldOpenResource`, batch R6). This file used
   // to restate those clauses; it no longer holds any part of the rule.
   if (!improvementWouldOpenResource(state, tile, player.id, improvement)) return [];
-  const held = hasResource(state, player.id, seam) ? new Set<ResourceId>([seam]) : new Set<ResourceId>();
+  const held =
+    alsoHeld?.has(seam) === true || hasResource(state, player.id, seam)
+      ? new Set<ResourceId>([seam])
+      : new Set<ResourceId>();
   return newResourceTerms(
     ctx,
     held,
@@ -1090,6 +1102,222 @@ function readRenewalFold(ctx: ValueContext, tech: TechId): RenewalFold {
   return { towns, total: foldTerms(terms), terms };
 }
 
+// --- what a technology lets a Worker build ----------------------------------
+
+/**
+ * One hex of this empire's land that a technology would let a Worker improve,
+ * and what the work would add there each turn.
+ *
+ * The user's ruling of 2026-11-26 (`docs/flags.md`, "The bots' technology
+ * valuation"): the beeline gave Calendar and Husbandry nothing for the
+ * Plantations and Camps a Worker could build once they were learnt. The
+ * renewal fold above prices only the hexes a citizen already works, with no
+ * new improvement on them, so a node that opens a new improvement was worth
+ * nothing for it.
+ */
+export interface OpenedHex {
+  cityId: number;
+  town: string;
+  col: number;
+  row: number;
+  improvement: ImprovementId;
+  /** What the hex would add each turn, over its best work today. The fold of `terms`. */
+  gain: number;
+  /** Turns a Worker takes to walk out from the town and build it, after the node lands. */
+  walk: number;
+  label: string;
+  terms: ValueTerm[];
+}
+
+export interface OpenedGround {
+  hexes: OpenedHex[];
+}
+
+/**
+ * **What one technology would let a Worker build on this empire's land**, hex
+ * by hex, priced by the improvement plan's own reading and memoised for the
+ * sitting.
+ *
+ * Every figure is the plan's:
+ *
+ *   - the ground gate is `improvementGroundError`, as for every plan entry. So
+ *     only hexes inside the borders count: the plan has no reading of ground
+ *     the empire does not own yet, and this follows it;
+ *   - a hex's worth is `pricedEntry`: the yield the work adds through the
+ *     owning town's own context, the hammer premium, the seam it opens
+ *     (`seamOpeningTerms`, which pays a luxury or a strategic resource through
+ *     `newResourceTerms`), and the later technologies that would improve it;
+ *   - the gain is that entry less the hex's best entry today (`bestEntryOn`
+ *     with the rows the empire may build now);
+ *   - a hex counts in full only where a citizen would work it with the
+ *     improvement on it (`citizenWouldWork`, the worker's own rule in
+ *     `rankPlanFor`), and in each town only on as many hexes as the town has
+ *     citizens plus the next few (`AHEAD`, the craving's own bound in
+ *     `citizenSeats`). Elsewhere only the part that needs no citizen counts:
+ *     the seam it opens.
+ *
+ * The first copy of a luxury or a strategic resource is paid once, on the first
+ * hex of the walk that opens it (`alsoHeld`); a second hex of the same kind is
+ * read as a second copy, which is what `newResourceTerms` says it is.
+ *
+ * `walk` is the craving's own walk for a new Worker: from the owning town's
+ * centre at the Worker's pace, and one turn to build. The chain adds the turn
+ * the node lands.
+ */
+export function openedGroundFor(ctx: ValueContext, tech: TechId): OpenedGround {
+  const memo = memoOf(ctx).opened;
+  const held = memo.get(tech);
+  if (held !== undefined) return held;
+  const fresh = readOpenedGround(ctx, tech);
+  memo.set(tech, fresh);
+  return fresh;
+}
+
+/** One hex before the town bounds are applied. */
+interface OpenedCandidate {
+  tile: Tile;
+  town: City;
+  entry: PlanEntry;
+  current: PlanEntry | null;
+  /** A citizen would work the hex with the improvement on it. */
+  works: boolean;
+  /** The citizen's label for the line that says which reading counted the hex. */
+  seat: string;
+}
+
+function readOpenedGround(ctx: ValueContext, tech: TechId): OpenedGround {
+  const { state } = ctx;
+  const none: OpenedGround = { hexes: [] };
+  const player = playerById(state, ctx.playerId);
+  if (player === undefined || player.techsResearched.includes(tech)) return none;
+  // The rows this node opens, and that the leader and the cards allow this seat.
+  const rows = workRoster(ctx.ai).filter(
+    (row) =>
+      improvementDef(row).requiresTech === tech &&
+      improvementLeaderError(state, player.id, row) === null &&
+      improvementCardError(state, player.id, row) === null,
+  );
+  if (rows.length === 0) return none;
+  // The rows the seat may build today, for each hex's best entry as it stands.
+  const today = workRoster(ctx.ai).filter((row) => improvementOpenTo(state, player.id, row));
+  const ground = tileContextField(state, player.id);
+  const stride = spadeStride(state, player.id);
+  const opened = new Set<ResourceId>();
+  const found: OpenedCandidate[] = [];
+  for (const tile of groundInReach(state, player, rows)) {
+    if (!isExploredBy(state, player.id, tile.col, tile.row)) continue;
+    const standing = hexStanding(state, tile);
+    let best: PlanEntry | null = null;
+    let bare: TileYield | undefined;
+    for (const row of rows) {
+      if (improvementGroundError(state, player.id, tile, row, standing) !== null) continue;
+      bare ??= foldTile(tile, ground(tile));
+      const entry = pricedEntry(state, player, ctx, tile, row, ground, bare, opened);
+      if (best === null || entry.value > best.value) best = entry;
+    }
+    if (best === null || best.improvement === null || best.town === null) continue;
+    const town = cityById(state, best.town);
+    if (town === undefined || town.ownerId !== player.id) continue;
+    // The seam it opens is now in hand for the rest of the walk.
+    const seam = tile.resource;
+    if (seam !== undefined && improvementWouldOpenResource(state, tile, player.id, best.improvement)) opened.add(seam);
+    const seat = citizenWouldWork(state, ctx, best);
+    found.push({
+      tile,
+      town,
+      entry: best,
+      current: bestEntryOn(state, player, ctx, tile, today, ground),
+      works: seat.works,
+      seat: seat.label,
+    });
+  }
+  // A town's citizens stand on so many hexes. The hexes a citizen would work
+  // are ranked by what the work adds there, and only the first
+  // `population + AHEAD` of each town count in full.
+  const fullGain = (candidate: OpenedCandidate): number =>
+    candidate.entry.value - countedToday(state, ctx, candidate.current);
+  const seated = new Set<OpenedCandidate>();
+  for (const town of state.cities) {
+    if (town.ownerId !== player.id) continue;
+    const mine = found
+      .filter((candidate) => candidate.town.id === town.id && candidate.works)
+      .sort(
+        (a, b) =>
+          fullGain(b) - fullGain(a) ||
+          tileIndex(state.map, a.tile.col, a.tile.row) - tileIndex(state.map, b.tile.col, b.tile.row),
+      );
+    for (const candidate of mine.slice(0, Math.max(1, town.population + AHEAD))) seated.add(candidate);
+  }
+  const hexes: OpenedHex[] = [];
+  for (const candidate of found) {
+    const { tile, town, entry, current } = candidate;
+    const name = improvementDef(entry.improvement!).name;
+    const where = `(${tile.col},${tile.row})`;
+    const full = seated.has(candidate);
+    const head: ValueTerm = full
+      ? { label: candidate.seat, value: 0 }
+      : {
+          label: candidate.works
+            ? `${town.name} has more hexes like this than citizens to work them, so only the part that needs no citizen counts`
+            : `${candidate.seat}, so only the part that needs no citizen counts`,
+          value: 0,
+        };
+    const body = appraise(full ? entry.terms : entry.seatlessTerms);
+    const before = full ? countedToday(state, ctx, current) : (current?.seatless ?? 0);
+    const terms: ValueTerm[] = [
+      head,
+      nest(`the ${name} at ${where}`, body),
+      {
+        label: current === null ? 'less nothing: no work pays there today' : `less the best work there today: ${current.label}`,
+        value: before,
+        op: 'sub',
+      },
+    ];
+    const gain = foldTerms(terms);
+    if (gain <= 0) continue;
+    const centre = getTileAt(state.map, town.col, town.row);
+    const distance = centre === undefined ? 0 : wrappedDistance(state.map, tileHex(centre), tileHex(tile));
+    hexes.push({
+      cityId: town.id,
+      town: town.name,
+      col: tile.col,
+      row: tile.row,
+      improvement: entry.improvement!,
+      gain,
+      walk: Math.ceil(distance / stride) + 1,
+      label: `a ${name} at ${where}, ${round(gain)} a turn more than the hex pays today`,
+      terms,
+    });
+  }
+  return { hexes };
+}
+
+/**
+ * What a hex's best entry today counts for, by the worker's own rule
+ * (`rankPlanFor`): the whole entry where a citizen would work it, the part
+ * that needs no citizen elsewhere, and a survey whole.
+ */
+function countedToday(state: GameState, ctx: ValueContext, entry: PlanEntry | null): number {
+  if (entry === null) return 0;
+  if (entry.improvement === null) return entry.value;
+  return citizenWouldWork(state, ctx, entry).works ? entry.value : entry.seatless;
+}
+
+/**
+ * The pace of the Worker a town would raise: the first row in the roster that
+ * lays ground and that this seat may raise, or one hex a turn when it may raise
+ * none.
+ */
+function spadeStride(state: GameState, playerId: number): number {
+  for (const id of UNIT_TYPE_IDS) {
+    const def = unitDef(id);
+    if (!laysGround(def)) continue;
+    if (!isUnlocked(state, playerId, 'unit', id)) continue;
+    return Math.max(1, def.movement);
+  }
+  return 1;
+}
+
 /**
  * **The memo the sitting hangs off**, keyed by the appraisal context itself.
  *
@@ -1107,6 +1335,8 @@ interface PlanMemo {
   seats: Map<number, Set<number>>;
   /** Per node, what its renewals and reveals would pay this empire's towns. */
   renewals: Map<TechId, RenewalFold>;
+  /** Per node, the hexes it would let a Worker improve (`openedGroundFor`). */
+  opened: Map<TechId, OpenedGround>;
   /**
    * The seated hexes the spades on the board will lay inside the look-ahead, and the
    * plan they were walked over (bot batch BP13b, `spokenFor`).
@@ -1143,6 +1373,7 @@ function memoOf(ctx: ValueContext): PlanMemo {
   const fresh: PlanMemo = {
     seats: new Map(),
     renewals: new Map(),
+    opened: new Map(),
     spoken: null,
     sheets: new Map(),
     reachable: null,

@@ -11,7 +11,8 @@ import { cityScopeAdmits } from '../../src/sim/statecraft';
  *      no enemy it cannot see, even when the bots' ranking favours them.
  *   3. The caps hold: three on the chart, two in a town, one of each target.
  *   4. With no ranking the order is fixed (Arms first). With a ranking the
- *      bots' score orders the list and the show rule drops what ranks low.
+ *      bots' score orders the list and the show rule drops what ranks low, a
+ *      resource fact included.
  *   5. Nothing shows when nothing passes, and the same state gives the same
  *      suggestions.
  */
@@ -286,7 +287,10 @@ describe('the order, and the bots’ ranking', () => {
     expect(list.map((entry) => entry.tech)).toEqual(['calendar', arms]);
   });
 
-  it('drops a fact whose target ranks below the show rule, but keeps a resource the seat can open now', () => {
+  it('drops a fact whose target ranks below the show rule, a resource fact as well', () => {
+    // The bots price the improvements a technology opens on the seat's land
+    // themselves, so a resource fact has no show rule of its own (the user's
+    // ruling of 2026-11-26, "The bots' technology valuation").
     const { state, city } = town();
     plant(state, city, 'olives');
     const arms = techSuggestions(state, 0).find((entry) => entry.kind === 'arms')!.tech;
@@ -294,10 +298,11 @@ describe('the order, and the bots’ ranking', () => {
       .filter((tech) => tech !== arms && tech !== 'calendar')
       .slice(0, SUGGESTION_RULES.showRule.techTop);
     const list = techSuggestions(state, 0, ranking(state, [...filler, arms, 'calendar']));
-    // The soldier's technology ranks too low and is dropped.
     expect(list.some((entry) => entry.tech === arms)).toBe(false);
-    // The resource in the town's own land shows whatever the bots rank.
-    expect(list.some((entry) => entry.tech === 'calendar')).toBe(true);
+    expect(list.some((entry) => entry.tech === 'calendar')).toBe(false);
+    // Ranked inside the rule, both show.
+    const inside = techSuggestions(state, 0, ranking(state, ['calendar', arms, ...filler]));
+    expect(inside.map((entry) => entry.tech)).toEqual(['calendar', arms]);
   });
 
   it('finds a general fact for the bots’ first choice when no hand-written one covers it', () => {
@@ -327,25 +332,44 @@ describe('the order, and the bots’ ranking', () => {
     expect(reasonText(plain.find((entry) => entry.tech === 'calendar')!.reason)).toBe(
       `${city.name} has Olives within reach. Calendar lets a Worker build a Plantation there.`,
     );
-    // It shows even when the bots rank Calendar below the show rule.
+    // With a ranking it shows only where the bots rank Calendar inside the rule.
     const filler = (['mining', 'sailing', 'husbandry', 'earthenware', 'stonecraft', 'theWheel', 'fletching', 'divination'] as TechId[])
       .slice(0, SUGGESTION_RULES.showRule.techTop);
-    const ranked = techSuggestions(state, 0, ranking(state, [...filler, 'calendar']));
-    expect(ranked.some((entry) => entry.tech === 'calendar')).toBe(true);
+    expect(techSuggestions(state, 0, ranking(state, [...filler, 'calendar'])).some((entry) => entry.tech === 'calendar')).toBe(false);
+    expect(techSuggestions(state, 0, ranking(state, ['calendar', ...filler])).map((entry) => entry.tech)).toContain('calendar');
   });
 
-  it('puts the technology that opens more land first, whatever the bots rank', () => {
+  it('orders the resource facts by the bots’ score, not by the land they open', () => {
     // The user's game, 2026-11-26: several Camp resources and one Plantation
-    // hex, and the chart suggested Calendar.
+    // hex. The bots' own valuation decides which comes first
+    // (`test/sim/aiTechValuation.test.ts` checks that it puts Husbandry first).
     const { state, city } = town();
     plant(state, city, 'olives', 0);
     plant(state, city, 'deer', 1);
     plant(state, city, 'furs', 2);
     plant(state, city, 'ivory', 3);
-    for (const list of [techSuggestions(state, 0), techSuggestions(state, 0, ranking(state, ['calendar', 'husbandry']))]) {
-      const resources = list.filter((entry) => entry.fact === 'resourceTech').map((entry) => entry.tech);
-      expect(resources).toEqual(['husbandry', 'calendar']);
+    for (const order of [['calendar', 'husbandry'], ['husbandry', 'calendar']] as TechId[][]) {
+      const resources = techSuggestions(state, 0, ranking(state, order))
+        .filter((entry) => entry.fact === 'resourceTech')
+        .map((entry) => entry.tech);
+      expect(resources).toEqual(order);
     }
+  });
+
+  it('follows the real ranking of the bots', () => {
+    const { state, city } = town();
+    plant(state, city, 'olives', 0);
+    plant(state, city, 'deer', 1);
+    plant(state, city, 'furs', 2);
+    plant(state, city, 'ivory', 3);
+    const read = readSeatRanking(state, 0, rankingKey(state, 0));
+    const place = (tech: TechId): number => read.techs.findIndex((row) => row.tech === tech);
+    const shown = techSuggestions(state, 0, read).map((entry) => entry.tech);
+    // The bots rank the Camps inside the rule, so Husbandry shows.
+    expect(shown).toContain('husbandry');
+    // Each suggestion is a row inside the show rule, best first.
+    for (const tech of shown) expect(place(tech)).toBeLessThan(SUGGESTION_RULES.showRule.techTop);
+    expect(shown.map(place)).toEqual([...shown.map(place)].sort((a, b) => a - b));
   });
 
   it('does not give a building as a reason when no town could stand it', () => {

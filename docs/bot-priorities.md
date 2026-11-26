@@ -236,6 +236,16 @@ price(c) = clamp( max over wants of marginal_worth_per_unit(c),
 - **The tech chain**: goal node + realisation steps (buildings worth building ×
   towns that would build them, units worth fielding, riders worth working),
   hammers in the price, delay through the whole chain.
+  - The improvements a node lets a Worker build count too: each hex of the
+    empire's own land, priced by the improvement plan (`openedGroundFor` in
+    `plan.ts`, `groundSteps` in `chain.ts`), at the turn the node lands and a
+    Worker could walk out and build it. `research.groundWeight` scales it;
+    nought shuts it off. A charter node keeps the draft's reading of its works.
+  - An unlock counts only where the empire could use it: a building in a town
+    whose site admits it and that could stand its parent by then, a ship for an
+    empire with a town on the coast, a piece that needs a resource for an
+    empire with that resource on its land (the user's ruling of 2026-11-26,
+    `docs/flags.md`).
 - **The expansion chain**: site + settler + escort + authority-wait in the delay.
 - **The army plan**: threat-response valued at `threat × weights.military`,
   wage-priced at gold's shadow price.

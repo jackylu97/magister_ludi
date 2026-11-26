@@ -418,7 +418,8 @@
     "charterTurns": 15,
     "strandWeight": 0.35,
     "ageEntryValue": 0,
-    "doorValue": 0
+    "doorValue": 0,
+    "groundWeight": 1
   },
   "religion": {
     "prophetTechValue": 600,

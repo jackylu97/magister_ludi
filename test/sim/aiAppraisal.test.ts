@@ -1540,8 +1540,14 @@ describe('the tech chain', () => {
    * the batch-3 cases use, is forty turns off on this board and worth nothing to
    * bring forward at all. That zero is a real reading (`delayDiscount`'s floor is
    * the whole of it) and not the one these cases are about.
+   *
+   * It was Sailing until 2026-11-26. The bench is inland, and Sailing's
+   * Lighthouse and Trireme were the payoffs here, which was the bug the user's
+   * ruling of that day corrected ("The bots' technology valuation",
+   * `docs/flags.md`): no town of this bench can raise either. Pottery's Monument
+   * is the same kind of payoff, a building in every town, on a road of one node.
    */
-  const GOAL: TechId = 'sailing';
+  const GOAL: TechId = 'earthenware';
 
   it('prices a beaker at the table with no road left, and above it with one', () => {
     const { state, player } = chained(3);
