@@ -3917,3 +3917,15 @@ Audit and first mock-ups: https://claude.ai/artifact/Tvp3vjaVS6hjpqc7P9osxu (sou
 - Ruled: the audit's direction stands (the dark table, one painting per screen sized by its job, objects where the player acts, a table where the player compares). The user can make new paintings.
 - Ruled: build the screens one at a time. The Faith sheet and the Standings are first.
 - Open: a second round of mock-ups for both, more graphic and minimal. Faith: all rites in view, and one clear act that applies a rite to a town. Standings: the headline scores first, the calculation behind an expanding graphic.
+
+### Type scale from typescale.com, and the crowded council (ruled 2026-11-25)
+
+Measured on 2026-11-25 (`~/code/webciv-review/statecraft-shots/report-1728.json`): at 1728 by 1117 three quarters of the city panel's text is 11 px or less, nothing grows with the window, and the technology chart shrinks to a middle size of 9.4 px at 1280 by 720. At 1280 by 720 a council of 15 chairs overflows and pushes the hand below the window (`councilLayout` falls to its `cramped` branch).
+
+The user, 2026-11-25: "could you use the sizes in typescale.com for the various type size changes, see if the 1280x720 screens also follow this pattern. lets add the shorter card size, but also add scrolling when even that doesn't fit"
+
+- Today's tokens (`src/style.css`): 11, 12, 13, 14, 16, 20, 32, 44 and 120 px. They are not one modular scale: the small sizes step by 1 px.
+- The orchestrator's choice of scale, until the user rules otherwise: typescale.com's Major Second (ratio 1.125) at a base of 16 px: 11.24, 12.64, 14.22, 16, 18, 20.25, 22.78, 25.63, 28.83, 32.44, 36.49, 41.05, 46.18. Five of today's sizes sit within half a pixel of a step (11, 14, 16, 20, 32). The label (12) and the interface size (13) merge at 12.64. The display size moves from 44 to 46.18. The plate size (120) is a painting's caption and stays outside the scale.
+- Large windows (1600 px wide and above): the same scale at a base of 18 px, so every role moves one step up (12.64, 14.22, 16, 18, 20.25, 22.78, ...). That is 12.5% larger.
+- A floor: no text under the smallest step, at any window size. The technology chart does not shrink under it.
+- Ruled: the Statecraft screen gets a shorter chair card for a crowded council, and the chairs scroll in their own room when even that does not fit. The band and the hand stay at the foot of the window.
