@@ -3938,3 +3938,10 @@ Mock-ups: https://claude.ai/artifact/9bYL2ksqzKgXCc1U22H7FD (source `~/code/webc
 - Open, a rules question: how the rite over the whole realm works. Today it costs one charge of a prophet (`rules.religion.prophetCosts.empireRite`). The user wants it to feel seamless and less tedious than buying a prophet.
 - Ruled: the screen is drawn in the game's arcane look at full finish, not as a lo-fi mock-up.
 - Ruled, Standings: the six plaques are the main screen. A press on a plaque shows the bars of concept B, with the pressed empire highlighted and larger than the others. The six rows for what the cards paid become one value.
+
+### In play: charters show their bonus only, and the screen needs a simpler reading (2026-11-25)
+
+Mock-ups for commissions and charters on In play: https://claude.ai/artifact/Dw8T2cTRQdB6YuUkgYvHEF (source `~/code/webciv-review/inplay-mock/in-play-mockups.html`). The user, 2026-11-25: "charters should just show the bonus that their technology or buildings produce, no need to show how many cities have built a building, thats too specialized. Could we do a pass on the in-play screen, the yields on every card feel overwhelming, and the huge number of columns and cards are difficult to parse. I'm not sure how to fix this problem, any ideas? At the very least, the yields formatting needs some kind of clean up."
+
+- Ruled: a charter shows what its technology or buildings pay, and not how many towns have built the building. (The Statecraft slip's "towns with it N / M" line should follow.)
+- Open: a pass on the whole In play screen. The yields on every object are too much, and the columns and objects are hard to read. At the least the yield formatting is cleaned up. No layout for commissions and charters is chosen yet; it is decided with this pass.
