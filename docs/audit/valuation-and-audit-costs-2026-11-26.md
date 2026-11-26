@@ -61,7 +61,7 @@ All cold-entry tests remain. A source check prevents the removed AI import
 from returning. Splitting the 51-module simulation group needs a separate
 design effort; this change does not claim to remove that coupling.
 
-## Validation in progress
+## Validation results
 
 The first refreshed profile overlapped the user's playtest, so its elapsed
 times are not suitable for a before/after comparison. It still identified
@@ -89,3 +89,30 @@ Both pairs improved by about 5–7%. The command digest remained
 `bb6e3c59:26948` and the state digest remained `31fc524f:1106691`.
 This is one saved position, not a general speedup claim. The profiler includes
 simulation resolution as well as planning.
+
+### Full validation
+
+Merged the committed UI changes through `decks` at 21260e2e before running
+the full checks. The tested integration commit is f3363698. Separate,
+uncommitted trade work in the main checkout was outside this run.
+
+| Check | Result | Time |
+|---|---|---:|
+| Core, two workers | 12,537 tests in 608 files passed | 516.01 seconds |
+| Slow, one worker | 175 tests in 46 files passed | 564.55 seconds |
+| Typecheck | Passed | 26.99 seconds |
+| Production build | Passed | 48.08 seconds |
+
+The two tiers passed 12,712 tests in 654 files, with no skipped or pending
+tests. Their combined file lists match every tracked test file, with no
+overlap or omission. Each command exited with code zero. The full slow run
+also passed all eight policy baselines and the four economy checks.
+
+The test tiers took 18 minutes combined on this run. The Mac had substantial
+compressed memory, and the slow tier used one worker to reduce memory use.
+These conditions differ from the earlier full-suite timing. Use the paired
+saved-position measurements above for this change's measured speedup; this
+full run establishes correctness, not a controlled suite speed comparison.
+
+No test coverage was removed. No bot weights, game rules or save version
+changed. The play server was not rebuilt or restarted as part of this work.
