@@ -4155,3 +4155,5 @@ Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2
 | "The Reddening is Projection, and it needs 7 beads." | "let's remove the mark system, just 7 turns to win." | Ruled: Projection has no marks. With 7 beads, a seat begins it in a town and wins after 7 turns if it still holds the town. |
 
 The orchestrator reads these as acceptance of the simpler shape with these three changes. Open after them, for the builder's first pass unless the user says otherwise: whether the town projects still hurry Projection (the user's words "just 7 turns to win" read as no); whether the first three quarters keep their boons (yes, nothing was said against them).
+
+- Ruled in chat, 2026-11-26, on the fourth quarter. The user: "three stages on the bar, then projection". The bar has three equal stages (the Blackening, the Whitening, the Yellowing), each with a boon and a notice to every empire. Projection, the Reddening, follows: 7 beads, one town that every empire sees, and a win after 7 turns if the seat still holds the town.
