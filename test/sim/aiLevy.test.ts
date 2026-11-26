@@ -30,7 +30,6 @@ import { withAiTuning } from '../../src/ai/aiConfig';
 import { foldTerms } from '../../src/ai/decision';
 import { driveBots } from '../../src/ai/driver';
 import { bestLevyRite, explainCitizenLevy, explainRite, levyOutlook, scoreEffects } from '../../src/ai/value';
-import { explainLump } from '../../src/ai/prices';
 import aiJson from '../../data/ai.json';
 
 import { applyCommand } from '../../src/sim/commands';
@@ -38,7 +37,7 @@ import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
 import { snapshotState } from '../../src/sim/game';
 import { levyOptions } from '../../src/sim/levies';
 import { createMap, getTileAt } from '../../src/sim/map';
-import { cityRite, riteCostAhead, riteCostFor } from '../../src/sim/religion';
+import { cityRite } from '../../src/sim/religion';
 import type { RiteId } from '../../src/sim/religionData';
 import { RULES } from '../../src/sim/rulesData';
 import {
@@ -280,16 +279,17 @@ describe('the levy for a rite (Human Sacrifice, batch DT19)', () => {
     return made;
   }
 
-  it('prices the rite as one town’s blessing, times the towns, less the rise in the price', () => {
+  it('prices the rite as one town’s blessing, times the towns, with no rise in the price', () => {
     const { state, player, cities } = sacrificing();
     const ctx = valueContext(state, player);
     const plan = bestLevyRite(ctx)!;
     expect(plan.rite).toBe(HARVEST);
     expect(plan.towns).toBe(3);
     const gain = explainCitizenLevy(cities[0]!, 'rite', ctx).terms[0]!;
-    const rise = riteCostAhead(state, 0, 3) - riteCostFor(state, 0);
-    expect(rise).toBe(15);
-    expect(gain.value).toBeCloseTo(plan.worth.total * 3 - explainLump({ faith: rise }, ctx).total, 6);
+    // A rite's price is flat for the age since 2026-11-26, so the levy adds no
+    // term for the price of the next rite.
+    expect(gain.value).toBeCloseTo(plan.worth.total * 3, 6);
+    expect(gain.parts?.some((part) => part.label.includes('more faith'))).toBe(false);
   });
 
   it('takes the levy when it is worth more than the citizen, and names the rite', () => {

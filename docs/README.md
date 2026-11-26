@@ -323,10 +323,10 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   `science` use (beakers equal to that food) went in batch R1, when The Terraces
   of Moray became a rider on the `levy` moment. Since batch DT19 there is also `rite`
   (Human Sacrifice, in the capital): the command names a rite (`rite`), and
-  `sayRiteOverRealm` starts it in every town the seat holds, as a prophet's rite
+  `sayRiteOverRealm` starts it in every town the seat holds, as the great rite
   does, for the citizen alone, with no faith and no prophet. A rite that acts at
-  once is refused (`realmRiteError`, shared with the prophet's gate), and each
-  town reached raises the rite price. A card's `after` hangs timed effects
+  once is refused (`realmRiteError`, shared with the great rite's gate). A
+  card's `after` hangs timed effects
   on the town (Seasonal Levies); `returnsAfter` sends the citizen home later
   (The Mit'a: `CityLevyRecord.returns`, given back by the `levyReturns` phase
   with no growth riders); `noWaitEvery` lifts the wait on some turns of the
@@ -776,7 +776,7 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   - **`greatPersonCost`** (the Aristocracy): a card rule on the renown price of
     the next great person, read by `renownThreshold` beside The Peregrini's
     discount.
-- **Retired-content cleanup** (schema 270, 2026-11-25): retired rows and code
+- **Retired-content cleanup** (merged schema 272, 2026-11-26): retired rows and code
   used only by them are removed. This build requires a fresh game. Current
   Orders and Doctrines live in the deck files. Historical rules remain in git
   and `docs/history/`.
@@ -1203,7 +1203,7 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
 - A founding draws one unused name. It prefers the pantheon’s axes, then uses
   the rest of the roster. The cap is ⌈2/3 × real players⌉.
 - **The clergy**: the prophet (two charges; founding, a further holy site, or a
-  belief takes both; a proclamation or an empire rite takes one), the apostle
+  belief takes both; a proclamation takes one), the apostle
   (two charges; proclaim, heal, place a relic), the inquisitor (purge, plus a
   standing adjacency aura). Rites are city actions. Charge prices are read in one place (`chargeCostOf(state, playerId,
   verb)`), spent in one, refused in one, printed by one. The price takes the
@@ -1213,18 +1213,32 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
   apostle may raise a further holy site at the same price, for an empire that
   has founded a religion, and the unit sheet shows it the row while the rule
   holds.
-- **Rites** are town actions paid for with faith. Each town has one place, or two with The Double Feast. Every live rite lasts ten base turns. The Octave adds 100%, the Chapel in the starting town adds 50%, and Chichen Itza adds 50%. These bonuses add before the game calculates the duration. A prophet can start a rite over the realm. The Rites Commonwealth also lets the capital start a realm rite. All towns use the capital’s duration. Each town credits the start and each subsequent tenth turn while the rite remains active. Only actual starts raise the faith price.
+- **Rites** are town actions paid for with faith. Each town has one place, or two with The Double Feast. Every live rite lasts ten base turns. The Octave adds 100%, the Chapel in the starting town adds 50%, and Chichen Itza adds 50%. These bonuses add before the game calculates the duration. The great rite starts a rite over the realm (see below), and The Rites Commonwealth lets the capital start one. All towns use the capital’s duration. Each town credits the start and each subsequent tenth turn while the rite remains active.
 - The Votive Offering adds production equal to the town’s faith each turn. The Restoring of the Host heals friendly units within three hexes of its town each turn. The Vigil of Arms gives strength to friendly units in range when it starts. Consecration of the Bounds adds culture on resource hexes and speeds up border growth. The Rite of Plenty gives gold per citizen. The Night Watch gives science per citizen, the Rite of Naming gives food per citizen, and Hallowing adds faith on improved hexes.
 
-- **The rite price** (batch R2a). A rite costs `rite.costBase` plus
-  `rite.costPerRiteStarted` for each rite the empire has started
-  (`Player.ritesStarted`, absent until the first). The research age does not
-  set it. Only the initial start in each town raises the price. A realm rite
-  charges the current price once and records one start in each town it reaches.
-  `riteCostAhead` and `ritesAffordable` quote the rising price in the faith
-  sheet. Every active rite credits its town and population again on each
-  tenth turn it remains active. These later credits pay card riders and
-  advance tallies without changing the price.
+- **The rite price** (the ruling of 2026-11-26, schema 270). A rite costs a
+  flat price for the empire's age, `rite.costByAge` (15, 30, 50, 120 faith in
+  ages I to IV). Starting a rite does not raise the next price, and
+  `Player.ritesStarted` is gone. `riteCostFor` is the one reading; a `riteCost`
+  card (The Capitulary of Herstal, the Great Ziggurat in its town) applies
+  inside it, floored once. `ritesAffordable` is the bank over the price. Every
+  active rite credits its town and population again on each tenth turn it
+  remains active; these credits pay card riders and advance tallies.
+- **The great rite** (the same ruling). An empire that holds a holy city
+  (`heldReligions`) starts one known rite in every town it owns with the
+  command `greatRite {rite}`, and no prophet. It costs
+  `rite.greatRitePercentPerTown` (half) of a rite's price for each town, summed
+  and floored once (`explainGreatRiteCost`, `foldGreatRiteCost`). The gate is
+  `greatRiteGate` (`greatRiteUnavailable`, then `realmRiteError`, then the
+  bank). It replaces what each town keeps through `sayRiteOverRealm`, so under
+  The Double Feast a free place is used first and the older rite is lost only
+  when both places are taken. The prophet's `empireRite` act and command are
+  gone. For the Rites tab: `riteCostFor`, `foldGreatRiteCost`,
+  `greatRiteGate`, `explainRitePreview` with `riteVoicesByGain`,
+  `keptRitesByTown` and `ritesDisplacedBy`, all in `src/sim/religion.ts`
+  except the preview (`src/sim/cardImpact.ts`). The bots price it in the faith
+  book (`greatRitePlan`, `wants.ts`) and send it from the spend arm; they never
+  buy a prophet for it.
 - **The faith's reach** (Devotion batch DV5).
   - The `found` occasion carries the citizens the new town is founded with,
     and a grant's `pressure` can be a share of the moment (`fromOccasion`).
@@ -1259,8 +1273,8 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
     the reading for "keeps any rite", so the `keepingRite` scope, the
     `citiesKeepingRite` count and The Festival Calendar do not pay twice.
     The rite gate refuses a rite the town already keeps, or a town with no
-    free place. A prophet's rite over the realm takes a free place, or the
-    place of the town's older rite (`ritesDisplacedBy`, which the rite
+    free place. A rite over the realm (the great rite) takes a free place, or
+    the place of the town's older rite (`ritesDisplacedBy`, which the rite
     preview reads too). With one place every rite is placed as before.
   - The behaviour rule `faithfulKillsConvert` (The Turning of Swords) is read
     in `applyCombat` beside Blood Brothers' `barbarianKillsConvert`. An
@@ -1388,6 +1402,53 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
 - **Roads**: `Tile.road = builderId`, written only by `layRoad`. Maintenance is
   charged only on roads this empire's traders laid, excluding city centers. City connections are a road
   path from centre to capital.
+- **The Caravans and Roads screen** (`tradeScreen.ts`, `caravanChart.ts`,
+  `tradeScreen.css`; layout C, chosen by the user on 2026-11-26) is a chart of
+  towns beside a route book, with a roads strip at the foot:
+  - the chart is SVG built from the seat's own chart of the map: explored land
+    and water, roads on explored hexes, running routes (laid, still paving, by
+    sea), and the towns the seat can name (`townIsCharted`: its own, those in
+    sight, those remembered from `citySightings`). The wrap is cut at
+    `chartSeam`, so no town of the seat's is split. Wheel, pinch, drag and
+    + - 0 zoom and pan; a choice moves the view to it. Names show for the
+    capital, the chosen towns, the top five lines, and on hover and focus
+    (`placeLabels`). No caravan badges;
+  - the look is style A with the gouache planes (ruled 2026-11-26): the sea
+    is the dark table, the land a cream plane with a soft shadow, and each
+    empire's land the cream mixed toward its banner colour (`planeColour`):
+    the seat's own more than half the way and held light and coloured, the
+    others three tenths of the way. Towns as wax seals, an inked coast of uneven
+    weight with waterlines, a few landmarks from the terrain, and the unknown
+    a plain grey lighter than the sea. The outlines are shape 4
+    (`chartShape.ts`: a raster of four cells to a hex, blurred, wobbled by the
+    renderer's hash, contoured, with towns, roads and land routes guarded),
+    cached while the ground is unchanged. A hex's owner is shown as the seat
+    last saw it (`ownershipAsSeen`): in sight as it is, the seat's own always,
+    other land out of sight as unclaimed, because the game keeps no memory of
+    borders;
+  - press a town of yours to make it the origin: the towns it can reach stay
+    lit, the rest fade, and a note counts both. Press a lit town, or a line of
+    the book, to choose that route;
+  - the book has two tabs. "Send a caravan" ranks five kinds (Richest, Feeds a
+    town, Paves a road, Science and culture, Foreign partners), several
+    candidates each, for the chosen origin only (or for the kind on show from
+    every town). A chosen route shows what each end gets, with an end that gets
+    nothing left out (`routeEnds`), land or sea, the turns and its road, and
+    one Send: the idle caravan, or "Hire and send" with the price on the
+    button (one `buyRoute` command). "Running" lists each route with what it
+    pays, the turns it has run, its paving and Cancel;
+  - **the paving rule**: the road of every running route counts as laid
+    (`readRouteNetwork`: each running route's path, the hexes it has still to
+    pave, and `joinedWhenLaid`, which is `connectedCities` with those hexes
+    assumed). "Paves a road" ranks only routes that join a town no running
+    route will join, and counts only hexes no running route will pave;
+  - the roads strip reads `explainEmpireGold`'s lines: hexes laid, what the
+    connections pay, the road bill, the net, and the towns being joined and
+    not joined;
+  - no Deals in force door and no route totals in the head (the user's
+    rulings on the second pass). `readRoutes` keeps each offered leg's path
+    (`RouteReadingRow.legs`); a leg is the hexes walked, the origin's own hex
+    not among them.
 - **A luxury's signature is a list** on its row read by ONE evaluator
   (`resourceEffects.ts`). A luxury counts once per kind, not per tile — silver
   and gold break this deliberately in Æra III. Most luxuries have two tiers, the
@@ -1524,6 +1585,39 @@ earned).
     lights on the winner's rod and slides home; then the standings rise.
   - "Look at the board" (Escape): the close comes down and the game goes on.
   - "Back to the title": the standings' own path to the landing.
+- **The Standings** (`src/ui/victoryScreen.ts`) open with S or the corner
+  panel's Standings mark, and are the last page after the Opus close. The
+  screen takes the whole window as the dark table, under a painted band (the
+  asset key `standings` in `src/ui/screenBands.ts`; a strip of the win ending
+  stands in until its painting exists).
+  - The main view is one plaque for each empire, in rank order: pennant,
+    rank, portrait (the face in the middle of the frame, from
+    `LEADER_PORTRAIT_FACES`), name and score.
+  - A press on a plaque turns the plaques into rods, one bar of parts for
+    each empire, with the pressed empire larger. A press on a part names its
+    row and brings that part to the start of every rod.
+  - Each part is one line of `explainScore`, except that every line with a
+    `voice` marker joins one part, "Cards in play". A rod's length is
+    `foldScore`. A press on "Cards in play" names its sum and lists its lines
+    that paid points in the line at the foot.
+  - The plaques and the rods are the whole screen: no table of every line
+    (ruled 2026-11-26). Escape in the rods goes back to the plaques; on the
+    plaques it closes the screen.
+- **The score** (`explainScore`, `src/sim/score.ts`; weights in
+  `rules.score`). Eight result lines, then nine lines marked with a `voice`
+  (`ScoreVoice`): the six yields the sources in play paid over the game
+  (`yieldTallies` and `inPlayYieldTallies`, `perDeckYield`), then renown,
+  happiness and authority from the same sources (the ruling of 2026-11-26,
+  schema 270). `recordDeckTally` (`ledgerFold.ts`) adds the three once a turn
+  from `explainInPlayMeters` to `PlayerStatecraft.inPlayMeterTallies`: renown
+  is the trickle paid, and happiness and authority add the level held that
+  turn. "Sources in play" is the six tallies' reading (`inPlaySource`): every
+  card, and the wonders, empire buildings and chair buildings; never an
+  ordinary building, a luxury or the palace. `isYieldVoice` tells the six yields
+  from the three. The weights `perInPlayMeter` (renown 0.04, happiness 0.2,
+  authority 0.2) are provisional and wait for a measurement in bot games
+  (`docs/plans/beta-checklist-2026-11-21.md`). The calibrated wager's score
+  metric (`wagerMilestones.ts`) folds the same list, so it counts the three too.
 
 ## The bots
 
@@ -1602,8 +1696,8 @@ and for the cards (`explainCitizenLevy`, `value.ts`):
 - what the citizen buys: hammers or beakers, the hammers of a piece the seat
   wants now (a soldier while the army or a garrison is short, a worker while a
   town is raising one, a settler while the next town waits on one), or a rite
-  (`bestLevyRite`: one town's blessing times the towns with a free place for it,
-  less what the rise in the rite price costs the next rite);
+  (`bestLevyRite`: one town's blessing times the towns with a free place for it;
+  the rite price no longer rises, so nothing is taken off for it);
 - less the citizen: the food it took to grow it, a small town's premium and,
   taken off, the contentment it stops demanding while the town grows it back;
 - plus what the seated cards add to a levy.
@@ -1712,7 +1806,7 @@ Eight root pages, all named in `vite.config.ts` inputs:
   (jjjjjjj)): a rite in one of the seat's towns ended at the last turn change
   (`ritesEndedAt` in `religion.ts`; a rite that acts at once never counts, nor
   a town that has started another rite). A press opens the faith screen on its
-  Rites tab with that town in view (`openRitesFor`). Closing the faith screen
+  Rites tab with the keyboard on that town (`openRitesFor`). Closing the faith screen
   answers it for the rest of the turn, whether or not a rite was started:
   `controls.noteFaithScreenClosed` keeps the turn per seat, as view state, and
   passes it as `faithClosedOnTurn`. It is true only on the turn after the rite
@@ -1981,51 +2075,81 @@ Eight root pages, all named in `vite.config.ts` inputs:
     at most (one at each of the four government tiers, one from a wonder and
     one from a commission); above four they give up their pictures to their
     words.
-- **In play** (stage 3 of the Council and In play board,
-  `docs/plans/mockups/scholars-study/council-and-in-play/`). A read-only
-  full-screen sheet of everything in force for the seat.
-  `src/ui/inPlayScreen.ts` builds it on `modalShell.ts`; the pieces and their
-  figures are `src/ui/inPlayPieces.ts`; the forms are `src/ui/inPlayForms.ts`.
-  - Five stacks: The council (one edge a chair), Wonders, Beliefs, Legacies
-    and Temporary. The government and its Doctrines sit in the left column
-    under the leader's crest, as on the Council screen. Each stack has its
-    name, count and total. The top piece wears its own form; every other
-    piece is one tucked edge of one width; past eight edges a "more" edge
-    ends the stack. Every figure shows at its one size: the bottom of a
-    piece is its figures', they wrap between whole figures, and a piece with
-    more of them grows taller (the user's comments on stage 3). The stack
-    heads share one row's height, and the cloth scrolls when a stack runs
-    past the window's foot. A wonder's picture window is 2:1 on its piece.
-    A click on a stack opens it as a tray of full pieces, and a click on a
-    piece in the tray goes to the screen that owns it. The tray scrolls when
-    a piece is taller than it.
+- **In play** (the fourth pass, ruled 2026-11-26 in `docs/flags.md`, "In
+  play: the user's comments on the fourth pass"; layout II of
+  `~/code/webciv-review/inplay-mock/in-play-fourth-pass.html` with foot
+  figure (b)). A read-only full-screen sheet of everything in force for the
+  seat. `src/ui/inPlayScreen.ts` builds it on `modalShell.ts`; the pieces and
+  their figures are `src/ui/inPlayPieces.ts`; the order, the plate and the
+  shelves are `src/ui/inPlayBoard.ts`; the forms are `src/ui/inPlayForms.ts`.
+  - Three groups. **Standing** at the left: wonders, empire buildings,
+    legacies (and beads' caps), beliefs (and the holy city's share), met
+    commissions and charters. **The council** at the right, above
+    **Temporary**: the government and its Doctrines in the first row, then the
+    Orders and malices that pay most, then a tile for the empty chairs;
+    timed effects (one card's on several holders is one pile with a count)
+    and open commissions. Like kinds sit in runs with a quiet line between
+    two kinds and no heading. A group's name carries its count and nothing
+    else. The leader's crest is a chip in the head; its abilities show on
+    hover.
+  - Each kind keeps its own frame (an Order's rarity frame and device, the
+    gilt Doctrine, the government's painting, the wonder plate with its
+    painting and name band, an empire building's engraved mark, the belief
+    tablet, the legacy's portrait seal, the timed tag, a met commission's
+    scroll and seal, an open commission's scroll with its goal and progress, a
+    charter's deed with a toothed top edge). At the foot of every card is
+    one pay plate: one headline figure (tabular mono, the voice's ink and
+    mark, whole, 1.2k from 1,000, no plus sign, never wrapped) and a thin
+    stripe for each other voice it pays, in the fixed voice order.
+  - Each kind has one fixed shape (`CARD_RATIO`; the user, 2026-11-26:
+    "could we preserve the aspect ratios?"): a card's height follows from its
+    width, a window of 1,600 px or more makes every card one type step larger
+    and no taller in proportion, and a tall window leaves room at the foot.
+    The timed tags and the open commissions are the shipped tag's size, 206 by
+    125. Each row shows what fits (`inPlayShelves`), and a "more" tile with
+    the count of the rest. "More" opens the full screen view: a tab for each kind with
+    its count (Wonders, Buildings, Legacies, Beliefs, Commissions, Charters,
+    The council, Temporary), each a grid in the same frames. "← In play",
+    Escape and the close control return.
+  - At rest each kind is in descending order of its headline figure; an
+    arrival not yet seen comes first with a glow. A press on a total (or
+    its key, 1 to 9) sorts every group by that voice, shows it on every
+    plate, and dims and moves last what pays none of it. The line under the
+    head then says how the total is made: everything in play, other sources
+    (hover lists the Ledger's classes or the meter's lines; a press opens
+    the Ledger for a yield) and your empire, which add up (`inPlayBreakdown`).
+  - Hover or focus shows a card's full face: its text and its whole list of
+    figures. An Order in a chair beyond the government's says where the
+    chair came from (`chairSources`), when the data can place every chair.
+    A press on a card goes to the screen that owns it.
   - The pieces are read off the records the rules' walk (`liveEffects`)
     reads. Technologies and resources are never pieces. A follower belief
     pays the towns that follow it and is not a piece. `test/ui/inPlayPieces`
     holds every entry of the walk to a piece or a technology.
   - Every figure is the card stamp's reading (`cardImpact.ts`, the `pieces`
-    subject), taken on the books of its two boards. The totals line is the
-    books with everything on the screen less the books with none of it. A
-    piece's plate rounds against its stack's total; the council's cards
-    round against the Council screen's own line.
+    subject), taken on the books of its two boards. The totals are the books
+    with everything on the screen less the books with none of it. A piece's
+    plate rounds against its group's total; the council's cards round
+    against the Council screen's own line. A met commission whose reward
+    lasts is a piece; one paid once says so and has no figure.
+  - **A charter's figure** is `explainCharterPays` (`src/sim/ledgerFold.ts`),
+    a reading: the lines whose handle names the charter's building (in each
+    town that has it, with the Ledger's share of the town's stages, and its
+    meter lines) or its technology (its card lines, and the buildings only it
+    opens). Those lines already count under the Ledger's classes, so the
+    figure is in no sum (a dotted rule, italic). A charter that opens an
+    improvement, a unit or a rite has no figure. The Statecraft slip shows
+    the same figures in place of the count of towns.
   - **Renown each turn** is the ninth figure on both screens (stage 7; the
     user, 2026-11-19: "cards should show additional renown that they
-    generate"): on the totals lines, after happiness and authority, and on
-    every plate that moves it. It is `renownPerTurn` (the fold of
-    `explainRenown`'s recurring half, summed over every family) with the
-    card or piece, less without it. The impact list carries it as its own
-    `renown` line, which pays in no yield. A one-time grant (a Triumph, a
-    completion) is not a rate and is not on it.
-  - A total clicked lights the pieces that pay it and opens a sheet of every
-    source, ending in what does not come from In play (the Ledger's classes,
-    the meter's own lines, or for renown `explainRenown`'s recurring lines by
-    the family they favour), so it adds up to the empire's figure. The renown
-    sheet ends with the whole figure split by family, not added in again.
+    generate"): on the totals, after happiness and authority, and on every
+    plate that pays it. It is `renownPerTurn` (the fold of `explainRenown`'s
+    recurring half, summed over every family) with the card or piece, less
+    without it. A one-time grant (a Triumph, a completion) is not a rate.
   - Its doors: the corner panel's fifth mark with the count, the link in the
     Council screen's head, and the I key. A wonder finished or a belief
-    chosen since the seat last looked puts a dot on the door and sits on top
-    of its stack with a glow until the screen closes; a chosen belief flies
-    to the door from the card it was chosen on.
+    chosen since the seat last looked puts a dot on the door; a chosen
+    belief flies to the door from the card it was chosen on.
   - **The wonder plate** (`src/ui/wonderPlate.ts`, frame A1): a wonder the
     seat's own town finishes is a full-screen page in the news queue, on the
     age plate's lapis with its gilt frame. Its picture window is exactly
@@ -2066,6 +2190,56 @@ Eight root pages, all named in `vite.config.ts` inputs:
   row, centred in the room right of the government (`COUNCIL_FRAME.cluster`),
   so the cluster sits right of the page's centre. Both sheets close with the
   star chart's "×" (`.tech-close`).
+- **The crowded council** (ruled 2026-11-25, `docs/flags.md`). `councilLayout`
+  tries the fixed card forms in order: `large` (a window 1600 px wide or more
+  only; the face drawn at 236 px in a box 236 to 264 px wide, as the row's
+  room allows, `LARGE_CARD`, and 256 px tall), `full`, `mid`, `compact`,
+  `narrow`. On a large window the government's column is 224 px wide, or
+  162 px beside the compact forms (`COUNCIL_FRAME.governmentLarge`), and the
+  hand's cards (240 px), the slips (252 px) and the band's tabs and buttons
+  are wider too, so the larger text wraps no sooner (the user, 2026-11-26).
+  If none fits, the chairs take the `brief` card: the compact form's 187 px
+  width, the card's
+  type, its name and what it pays now, and no rule text or picture. Its height
+  is computed from the room (`CouncilLayout.card`), at most 180 and at least
+  `BRIEF_CARD.least` (96 px). The hand keeps `fanMax` first and gives up height
+  down to `fanMin` before the brief card goes under its least height. If even
+  then it does not fit, the chairs scroll up and down in the room between the
+  head and the band (`CouncilLayout.scroll`, `data-scroll`): a drawn scroll
+  bar, the chairs reached by Tab and the arrows, the scroll kept across a
+  draw, and a card carried near the room's top or foot scrolls it. The band
+  and the hand stay at the window's foot at every size. A brief or compact
+  card lifts its full face on hover or focus. Fifteen chairs at 1280 by 720
+  take the brief card at 118 px; at 1728 by 1117 the large card.
+- **The type scale** (ruled 2026-11-25 and 2026-11-26; `src/style.css`, the
+  `:root` block and the media query after it). Two sets of sizes; the
+  window's width alone decides (`LARGE_WINDOW_MIN_WIDTH` in
+  `councilLayout.ts`, 1600 px).
+  - Under 1600 px wide (the defaults): the roles have their sizes from before
+    commit 10d51025. Note 11, label 12, interface 13, body 14, name 16,
+    heading 20, title 32, display 44 px. The floors are 11 px for any text
+    (`--size-floor`) and 12 px for a sentence.
+  - At 1600 px wide or more (one media query that sets only the tokens):
+    typescale.com's Major Second from a base of 18 px. Note 12.64, label and
+    interface 14.22, body 16, name 18, heading 22.78, title 36.49, display
+    51.96 px. The floors are 11.24 px for any text and 12.64 px for a
+    sentence.
+  - The steps `--scale-minus-3` to `--scale-9` are the Major Second
+    (`--scale-ratio` 1.125) from `--scale-base`: 16 px in the small set, so
+    11.24 to 46.18 px, and 18 px in the large set. A rule that needs a size
+    between the roles names a step. The plate size (120 px) stays outside the
+    scale.
+  - Interface text is set in the tokens; the sizes left in px are a card
+    picture's, the pantheon wheel's SVG text, the meter marks of the tight top
+    bar, and sizes that already follow the window (`clamp()` with `vh` or
+    `vw`). Card faces size their text from the card's width (a 21st of it), so
+    the Council's large card, the fan and the whole-hand layer draw a larger
+    card on a large window instead.
+  - The star chart: under 1600 px wide it shrinks as far as `CHART_SCALE_MIN`
+    (0.85) to fit the window, as before 10d51025. On a large window it shrinks
+    only as far as keeps its smallest text at 11.24 px (`leastChartScale`),
+    and scrolls for the rest.
+  - `test/ui/typeScale.test.ts` pins both sets and both floors.
 - **A card that acts on another chair** (stage 8; the user, 2026-11-19, on The
   Grand Vizier): the Council screen marks the chair it acts on with an open
   gilt lozenge on the chair's label, and the acting card with a filled one.
@@ -2090,7 +2264,8 @@ Eight root pages, all named in `vite.config.ts` inputs:
     thirteen pixels (`HELD_MARK`, mark kind `held`);
   - the hex card names who holds the hex (`describeOwner`), and says nothing
     of free ground;
-  - the caravans' four tabs are filter chips with today's words;
+  - the caravans' kinds of route are chips (the screen is now the chart and
+    the route book, under "Trade routes and luxuries");
   - Declare war is a solid war red button with the blade, and its confirm
     card names what follows (`warConsequences`); Enter does not confirm it;
   - the technology hint is the user's own words, "click a technology to
@@ -2108,7 +2283,8 @@ Eight root pages, all named in `vite.config.ts` inputs:
   label under the name (a keyword to the Concepts page
   `concept:empireBuilding`) and the node's face fills the building's block;
   each one's Compendium page and the buildings shelf's lead say what one is;
-  its In play piece says "Empire building, with" its town, and its row in the
+  its In play piece sits in its own Buildings run and tab with the engraved
+  mark and says "Empire building, with" its town on hover, and its row in the
   city screen's build list carries the small-caps word, as a wonder's does.
 - **A unit refused only for want of supply stays in the build list, greyed**
   (the user, 2026-11-19), with the requirement and its counts under it, the
@@ -2168,7 +2344,25 @@ Eight root pages, all named in `vite.config.ts` inputs:
   - **the faith sheet's head** is the religion's name, with its holy city and
     the number of towns following on one fine line (`faithHeadWords`). The
     tabs are Rites, Religion and followers, Bonuses;
-  - **Rites** is a plain table with a head row (`RITES_COLUMN_WORDS`);
+  - **Rites** (`ritesTab.ts`, `ritesTab.css`; the approved mock-up of
+    2026-11-25 with the user's comments of 2026-11-26) is the dark table, the
+    whole window, while it is open (`data-faith-tab` on the overlay; the other
+    two tabs keep the parchment sheet). The head holds the religion's name,
+    the tabs, the faith held, what comes in a turn and the price of a rite.
+    A rail of tablets shows only the rites the empire knows, each with a
+    stand-in belief painting (`riteEmblems.ts`, until the rite paintings
+    come). The towns stand in a line under the great rite's altar with three
+    towns or fewer, and in a ring in founding order with the altar in the
+    middle from four (`ringPlan`, `linePlan`; 24 towns fit at 1280 by 720).
+    Hold a rite (drag it, press it, or keys 1 to 9) and each free town shows
+    one figure from `explainRitePreview`, the three best ringed in gilt. A
+    press or a drop on a town sends one `performRite` at once; "Light the
+    best N" sends N in rank order and stops at the first refusal
+    (`lightBest`); a drop on the altar sends `greatRite`, and the ribbon
+    beside the altar shows the price, the kept rites it replaces and the
+    total gain first. A refusal is said in the rule's own words in the line
+    under the field. The drag is its own (`createRiteDrag`), made once by the
+    sheet;
   - **Bonuses** has one fine line in place of the two headline boxes, and the
     gods, the beliefs and the holy city are tablets with a round 1:1 window
     (`beliefPicture`, `beliefPictures.ts`, none yet, or the drawn belief
@@ -2207,7 +2401,7 @@ Eight root pages, all named in `vite.config.ts` inputs:
     card larger. The Doctrines stacked under it are all one size (the user,
     2026-11-20: "keep the cards lower in the stack the same size"): each strip
     is the full width of the column and as tall as the tallest, tucked 4 px
-    under the one above, here and on the In play screen. On the Council the
+    under the one above. On the Council the
     column never reaches the band over the hand: the room from the card's foot
     to the band's top (`CouncilLayout.bandTop`) sets the step between strips
     (`doctrineStackStep`, `fitDoctrineStack`), and a stack that does not fit
@@ -2223,71 +2417,90 @@ Eight root pages, all named in `vite.config.ts` inputs:
     window's size;
   - **the chairs**: one small card shape a chair in its type's ink with the
     type's own mark, grouped by type, and the mix in words.
-  The In play screen draws the held government on the same banner, in the
-  seat form, and lifts it on hover as the Council does. The Compendium has no
-  government entry.
-- **The diplomacy screen: layout B with the strip of courts**
-  (`docs/plans/ui-critique-2026-10-16.md`, fourth pass; frames
-  `frame-2-strip` and `frame-2-drawer` in
-  `docs/plans/mockups/scholars-study/quiet-table-fourth-pass/`;
-  `src/ui/diplomacyScreen.ts` and `.css`). One sheet on the modal shell, with
-  the kit's head ("Foreign courts", the turn and how many courts are met) and
-  three parts, left to right:
-  - **the strip of courts** (`courtStrip`): one 48 px square, framed on the
-    head of the leader's portrait, for every other real player at the table (`diplomaticSeats`: never the barbarians,
-    never the fallen), in seat order. A met court shows its picture, a war
-    red dot at war, a deep gilt dot in a truce, and a cinnabar dot while an
-    offer of theirs waits; the chosen court is ringed in ink. A court not yet
-    met is a blank, faded mark that cannot be chosen and says only "Not met
-    yet" (the met ruling of 2026-09-03). The strip is a list box: the chosen
-    court holds the tab stop, the arrow keys move between met courts
-    (`stripStep`), Enter or a click chooses, and a hover label names the
-    court. It scrolls when the courts do not fit, so eleven fit at any size;
-  - **the chosen court**: the setup step's 3:4 portrait window
-    (`leaderPortraitNode`; a portrait from `leaderPortraits.ts`, none yet,
-    or the seat's charge on its ink), as tall as the sheet allows. The name,
-    the people and where you stand sit over its foot, with the slip of the
-    court's last words under them (the envoy's answer, a counter, or "Here
-    is what I propose." while their offer is open);
-  - **the desk**: the act tabs (Exchange, Peace terms), one tray a side with
-    the gold in hand and the chips (gold, open borders, the luxuries, then the
-    strategic resources in their own group, then towns in a peace; see the
-    strategic bullet below), "On the table" (the deal, one column a
-    side, each clause with a ×, and "Clear the table"), the two questions,
-    and the foot: Declare war (the kit's solid war red, not at war), then
-    "Standing and deals" with the count of deals in force and a dot when an
-    offer waits, and Propose (cinnabar). Their offer opens on the table with
-    Accept, Decline, "Change the terms" and "Back to your paper" in place of
-    the questions.
-  - **"Standing and deals"** opens a drawer over the desk
-    (`standingAndDeals`): the relation and both borders, the deals in force
-    with their turns left, the offers waiting for
-    your answer (Read opens one on the table) and your own offers (Withdraw).
-    Its × and Escape close it back to the trays. Every command the screen
-    sends is the same as before.
+  The In play screen draws the held government as a small card with its
+  painting and its plate, and lifts the whole banner, in the seat form, on
+  hover as the Council does. The Compendium has no government entry.
+- **Foreign courts, the diplomacy screen** (the approved second pass of
+  2026-11-26: `docs/flags.md`, "Foreign courts and Caravans: the user's
+  comments on the second pass", and the mock-up
+  `~/code/webciv-review/screen-flair/courts-caravans-second-pass.html`;
+  `src/ui/diplomacyScreen.ts` and `.css`). One sheet on the modal shell that
+  takes the whole window as the dark table. The head holds the title, the
+  "Deals in force" door with its count, and the ×. Four columns, left to right:
+  - **your side**: your portrait, name and gold, then your shelf;
+  - **the table**: a ribbon that names the state, the paper, and the controls
+    under it;
+  - **the leader's side**: their portrait, name, people, where you stand and
+    gold, their shelf, and at the foot Declare war, a large plain button that
+    raises the game's confirm card (`declareConfirm`: the question, "Your deals
+    end, and all caravans return to their sender.", and Keep the peace or
+    Declare war, with no list). In a truce it is greyed
+    with the reducer's sentence; at war its place says "At war since turn N";
+  - **the list of courts** (`courtStrip`): every court this seat has met, a
+    court with an offer waiting first, each a face in a circle with its short
+    name, one word of where you stand, and a badge for an offer (the envelope
+    on purple) or a war. A list box: the arrow keys move (`stripStep`), Enter
+    or a press chooses.
+  - **The three states** (`tableView`). Their offer: the purple ribbon with a
+    gilt edge on a purple ground, two large portraits and no shelves, so you
+    answer before you can propose. Accept and Deny are the two largest
+    controls (keys A and D); "Change the terms" is a quiet link under Deny that
+    denies the offer and copies its terms to your paper. Your proposal: blue,
+    with both shelves; Propose is key P. A war: red, with the peace terms.
+    The screen opens on the first court with an offer, and a court's offer is
+    always on its paper first.
+  - **The shelves**: each kind under its own heading with no small text, in
+    `SHELF_KINDS`' order: Gold and Other terms side by side, Luxuries,
+    Strategic resources, and Towns last, in a peace only. Each shelf scrolls
+    by itself. A press or a drag (pointer events, mouse and touch) puts a good
+    on the paper; a press again, or a drag off the paper, takes it back. A good
+    the reducer refuses is struck, and a press shows `dealSideError`'s
+    sentence under its group. Towns are a list with sizes, those taken in this
+    war first (`WarState.taken`), largest first, with a field to find a town
+    when a side has more than eight.
+  - **The paper**: the title, how long it runs (`paperRunsLine`), the
+    leader's words, "You give" and their side, and the goods in rows by kind
+    (`paperGroups`), with a × and steppers for copies and gold on your own
+    paper. Nothing is printed under their offer or your proposal, and the turns
+    an offer waits are not printed (the user's comments on the built screen,
+    2026-11-26). A paper the reducer would refuse is greyed at Propose with
+    the reducer's sentence. A long deal scrolls inside the paper and the
+    controls stay in view. "What would make this work?" asks the bot's own
+    valuation (`counterTerms`, through `askCounter`) and writes its terms on
+    your paper.
+  - **A result shows on the paper** with no seals and no struck title: one
+    stamped word (Agreed, Denied or Refused), the paper's ground, the goods each side received
+    listed under its portrait (they fly there unless motion is reduced), and
+    one plain line (`agreedSentence`). The leader's answer is on the paper
+    once and nowhere else.
+  - **Deals in force** (`dealsInForce`): the accepted deals only, with every
+    court, the newest first, each with what flows each way and the turns
+    left. One large "Return to offers" button at the bottom right is the way
+    back; Escape closes the panel before the sheet.
   - **Strategic resources in an offer** (`strategicChoices`, beta checklist
     row 14; the ruling in `docs/flags.md`, "Three rulings from the Compendium
-    review"). Each tray lists the strategic resources its side holds, in a
-    group after the luxuries with no heading, and the other side's list shows
-    only the resources this seat can name. A chip's figure is the free copies
-    (`lendableCopies`, the reading `dealSideError` asks). A chip with no free
-    copy is struck through, with the sim's refusal on hover. A chip the
-    receiver cannot use yet (no reveal technology) can still be offered, and
-    its hover says so. Unlike a luxury, no strategic row is hidden when both
-    sides hold it.
+    review"). Each shelf lists the strategic resources its side holds under
+    their own heading, and the other side's list shows only the resources this
+    seat can name. A token's figure is the free copies (`lendableCopies`, the
+    reading `dealSideError` asks). A token with no free copy is struck, with
+    the sim's refusal on hover. A token the receiver cannot use yet (no reveal
+    technology) can still be offered, and its hover says so. Unlike a luxury,
+    no strategic row is hidden when both sides hold it.
   - **A strategic row carries a number of copies** (the ruling in
     `docs/flags.md`, "Strategic resources are traded in a quantity";
     `DealTerms.strategics` is a list of `{ id, copies }`, `CopyLoan` in
-    `deals.ts`). A chip that is picked puts `strategicStartCopies` on the
-    table: 4 copies, or every free copy when the side has fewer. A chip on the
-    table opens a stepper (`copiesChip`: minus, the count, plus) with the open
-    gold chip's classes. It runs from 1 to the free copies
-    (`stepStrategicCopies`), and pressing the name takes the row off. The
-    paper, the drawer, the peace terms and the offers list print the count
-    ("Iron ×4", `termItems`), one copy too ("Iron ×1"). "last free" marks a
-    chip with one copy free to build with (`DealChoice.free`,
-    `availableCopies`), and the paper warns when the copies offered take every
-    free copy (`takesEveryFreeCopy`). A luxury row stays at one copy.
+    `deals.ts`). A token that is picked puts `strategicStartCopies` on the
+    paper: 4 copies, or every free copy when the side has fewer. The row on
+    the paper has a stepper (`copiesStepper`) from 1 to the free copies
+    (`stepStrategicCopies`). The paper and Deals in force print the count. A
+    luxury row stays at one copy.
+- **An offer nobody answers ends** (schema 271; the default in `docs/flags.md`,
+  second-pass comments on Foreign courts). A `DealProposal` carries
+  `untilTurn`, an absolute turn `rules.war.offerTurns` (10) after it was made.
+  The diplomacy phase takes it off at the end of its last turn
+  (`endLapsedProposals`) and reports it (`offersEnded`), and the bots count it
+  as a refusal: the refusal memory reads it before the turn's last `endTurn`
+  (`pendingDealRefusal`, banked by `controls.ts` and the driver).
 - **The simpler city screen** (`docs/plans/ui-critique-2026-10-16.md`,
   "City screen: simpler"; the fourth-pass frame is `city4` in
   `docs/plans/mockups/scholars-study/quiet-table-fourth-pass/build.py`). The

@@ -996,7 +996,7 @@ describe('never hand-written prose about a number', () => {
       const def = riteDef(id);
       if (def.retired === true) expect(performedBy, id).toBe('nobody — withdrawn');
       else if (def.atOnce !== undefined) expect(performedBy, id).toBe('any of your cities');
-      else expect(performedBy, id).toBe('any of your cities, or a prophet over all of them');
+      else expect(performedBy, id).toBe('any of your cities, or all of them at once by the great rite');
     }
   });
 

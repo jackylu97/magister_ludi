@@ -21,7 +21,7 @@ describe('the march is re-asked on a played board (X7)', () => {
       // The stepper rather than `driveBots` because the claim is about
       // *decisions* — a re-issue is an ordinary `moveUnit` in the log and the
       // only thing that marks it as this arm's is the sentence it carries.
-      const game = recordedGame('bot-standard', 41);
+      const game = recordedGame('six-standard', 41);
       const stepper = createBotStepper(game, { warn: () => undefined });
       const asked = new Map<string, { command: Command; refusal: string | null }[]>();
       let reissues = 0;
@@ -70,8 +70,8 @@ describe('the driver is a pure function of the state', () => {
   it(
     'plays the same game twice',
     () => {
-      const first = recordedGame('bot-standard', 41);
-      const second = recordedGame('bot-standard', 41);
+      const first = recordedGame('six-standard', 41);
+      const second = recordedGame('six-standard', 41);
       for (const game of [first, second]) {
         for (let turn = 0; turn < 4; turn++) driveBots(game, { warn: (message) => { throw new Error(message); } });
       }

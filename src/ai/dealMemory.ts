@@ -47,9 +47,9 @@
 import { availableCopies, hasResource, lendableCopies, resourceCopies } from '../sim/cities';
 import type { Command } from '../sim/commands';
 import { resourceIsVisibleTo } from '../sim/resourceData';
-import { type DealTerms, loanedResources, proposalById } from '../sim/deals';
+import { type DealProposal, type DealTerms, loanedResources, proposalById, proposalsEndingThisTurn } from '../sim/deals';
 import type { GameState } from '../sim/state';
-import { playerById } from '../sim/state';
+import { hasEndedTurn, playerById } from '../sim/state';
 import { readEmpireRates } from '../sim/readings';
 
 /** One paper, refused, on a board the fingerprint describes. */
@@ -70,9 +70,13 @@ interface RefusalRecord {
   turn: number;
 }
 
-/** A pending refusal, read off the register **before** the decline is dispatched. */
+/**
+ * Pending refusals, read off the register **before** the command is
+ * dispatched: one for a decline, and one for each offer that ends unanswered
+ * when an `endTurn` resolves the turn (`rules.war.offerTurns`).
+ */
 interface PendingRefusal {
-  record: RefusalRecord;
+  records: RefusalRecord[];
 }
 
 /**
@@ -192,7 +196,9 @@ function holdingsKey(state: GameState, refuserId: number, give: DealTerms, take:
 
 /**
  * The refusal a `declineDeal` is about to make, read while the paper is still on
- * the table — or `null` when the command is not one.
+ * the table — or `null` when the command is not one. An `endTurn` that will
+ * resolve the turn also reads here: every offer that ends unanswered in that
+ * resolution counts as a refusal (`pendingLapses`).
  *
  * Read before the dispatch and banked after it, because `acceptDealAt` takes the
  * row off the register: after the command lands there is no paper left to
@@ -201,21 +207,43 @@ function holdingsKey(state: GameState, refuserId: number, give: DealTerms, take:
  * road of every command a human sends.
  */
 export function pendingDealRefusal(state: GameState, command: Command): PendingRefusal | null {
+  if (command.type === 'endTurn') return pendingLapses(state, command.playerId);
   if (command.type !== 'declineDeal') return null;
   const row = proposalById(state, command.dealId);
   if (row === undefined) return null;
   if (row.to !== command.playerId) return null;
+  return { records: [refusalOf(state, row)] };
+}
+
+/** One offer, sent back now by the seat it was put to, as the memory keeps it. */
+function refusalOf(state: GameState, row: DealProposal): RefusalRecord {
   return {
-    record: {
-      by: row.by,
-      to: row.to,
-      paper: paperKey(row.give, row.take),
-      substance: substanceKey(row.give, row.take),
-      sweetened: carriesCoin(row.give),
-      holdings: holdingsKey(state, row.to, row.give, row.take),
-      turn: state.turn,
-    },
+    by: row.by,
+    to: row.to,
+    paper: paperKey(row.give, row.take),
+    substance: substanceKey(row.give, row.take),
+    sweetened: carriesCoin(row.give),
+    holdings: holdingsKey(state, row.to, row.give, row.take),
+    turn: state.turn,
   };
+}
+
+/**
+ * **An offer nobody answered counts as a refusal** (`rules.war.offerTurns`,
+ * `endLapsedProposals` in `deals.ts`). The offers end inside the resolution
+ * that the last `endTurn` of the turn starts, so they are read here, before
+ * that command, exactly as a decline is read before the decline. `null` when
+ * this `endTurn` does not resolve the turn (another seat has still to end
+ * its own) or when no offer ends.
+ */
+function pendingLapses(state: GameState, playerId: number): PendingRefusal | null {
+  if (hasEndedTurn(state, playerId)) return null;
+  for (const player of state.players) {
+    if (player.id !== playerId && !hasEndedTurn(state, player.id)) return null;
+  }
+  const ending = proposalsEndingThisTurn(state);
+  if (ending.length === 0) return null;
+  return { records: ending.map((row) => refusalOf(state, row)) };
 }
 
 /**
@@ -231,12 +259,13 @@ export function rememberDealRefusal(state: GameState, pending: PendingRefusal): 
   const held = MEMORIES.get(state);
   const memory = held ?? [];
   if (held === undefined) MEMORIES.set(state, memory);
-  const { record } = pending;
-  const at = memory.findIndex(
-    (row) => row.by === record.by && row.to === record.to && row.paper === record.paper,
-  );
-  if (at >= 0) memory[at] = record;
-  else memory.push(record);
+  for (const record of pending.records) {
+    const at = memory.findIndex(
+      (row) => row.by === record.by && row.to === record.to && row.paper === record.paper,
+    );
+    if (at >= 0) memory[at] = record;
+    else memory.push(record);
+  }
 }
 
 /**

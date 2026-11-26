@@ -1394,9 +1394,13 @@ interface DigestFileSystem {
 // research planner still valued. Both 120-turn games replay exactly with no
 // refusals or stalls. See docs/audit/retired-content-and-tests-2026-11-25.md.
 // Removing six write-only counters changes only those fields in both replays.
+// Schema 272 combines retired-content removal with the new rite prices, great
+// rite, lifetime meter score and expiring trade offers. The Spirit Way's
+// current income now counts once. Both regenerated 120-turn games replay
+// exactly; their logs contain 6,685 and 7,695 commands respectively.
 const DIGESTS = {
-  duel: 'b802e4e3:462943',
-  standard: '9275edfe:1140004',
+  duel: '099f3181:450553',
+  standard: '89175bb5:1121400',
 };
 
 /** Check driver errors before comparing the state digest. */

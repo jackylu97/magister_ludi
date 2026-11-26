@@ -82,7 +82,7 @@ import {
 } from './statecraft/evaluator';
 // Expansionist batch E12: what a town holds, a card's grants included.
 import { cardBuildingRenown, townShelf } from './statecraft/evaluator';
-import type { RenownShareRows } from './statecraftData';
+import type { CardId, RenownShareRows } from './statecraftData';
 import type { BuildingShelf } from './buildingEffects';
 import { triumphDef } from './triumphData';
 import { awardCountTriumphs } from './triumphs';
@@ -145,6 +145,21 @@ export interface RenownTownLine {
   /** The town whose buildings or specialists paid it. `null` for the realm's own lines. */
   cityId: number | null;
   line: RenownLine;
+  /**
+   * **The card or building that paid the line**, where one did: a building's
+   * row (a wonder's trickle is its building id), a card's trickle or share, or
+   * a card standing on a building. Absent on a luxury's line, a work on a hex,
+   * a specialist and a Triumph. A handle for the score's sources in play
+   * (`explainInPlayMeters`, `ledgerFold.ts`), so it never reads a label. It
+   * sits here and not on `RenownLine` so the list the hover prints is unchanged.
+   */
+  card?: CardId;
+}
+
+/** One line of a town's building renown, and the card or building that paid it. */
+interface CityRenownRow {
+  line: RenownLine;
+  card?: CardId;
 }
 
 /**
@@ -163,16 +178,16 @@ export interface RenownTownLine {
 export function explainRenownByTown(state: GameState, playerId: number): RenownTownLine[] {
   const marked: RenownTownLine[] = [];
   const lines: RenownLine[] = [];
-  const push = (cityId: number | null, line: RenownLine): void => {
+  const push = (cityId: number | null, line: RenownLine, card?: CardId): void => {
     lines.push(line);
-    marked.push({ cityId, line });
+    marked.push(card === undefined ? { cityId, line } : { cityId, line, card });
   };
   const renownWorks = improvementFields(state).renown;
   for (const city of state.cities) {
     if (city.ownerId !== playerId) continue;
     const shares = cardCityRenownShares(state, city);
     const shelf = townShelf(state, city);
-    for (const line of explainCityRenown(city, shares, shelf, state)) push(city.id, line);
+    for (const row of cityRenownRows(city, shares, shelf, state)) push(city.id, row.line, row.card);
     for (const index of renownWorks) {
       if (state.tileOwner[index] !== city.id) continue;
       const work = improvementDef(state.map.tiles[index]!.improvement!);
@@ -194,7 +209,7 @@ export function explainRenownByTown(state: GameState, playerId: number): RenownT
     }
   }
   for (const line of cardRenownLines(state, playerId)) {
-    push(null, { source: line.source, family: line.family, amount: line.amount, perTurn: true });
+    push(null, { source: line.source, family: line.family, amount: line.amount, perTurn: true }, line.card);
   }
   // And what the empire's **luxuries** pay — lapis lazuli's Æra III, the user's
   // ruling of 2026-09-03. Beside the card lines because it is the same kind of
@@ -225,7 +240,7 @@ export function explainRenownByTown(state: GameState, playerId: number): RenownT
       const base = foldRenown(share.family ? recurring.filter(line => line.family === share.family) : recurring);
       const amount = (base * share.percent) / 100;
       if (amount === 0) continue;
-      push(null, { source: share.source, family: share.family ?? null, amount, perTurn: true });
+      push(null, { source: share.source, family: share.family ?? null, amount, perTurn: true }, share.card);
     }
   }
   const player = state.players[playerId];
@@ -285,10 +300,25 @@ export function explainRenownByTown(state: GameState, playerId: number): RenownT
  */
 export function explainCityRenown(
   city: City,
-  shares: readonly { source: string; percent: number; of?: RenownShareRows }[] = [],
+  shares: readonly { source: string; percent: number; of?: RenownShareRows; card?: CardId }[] = [],
   shelf: BuildingShelf = city,
   state?: GameState,
 ): RenownLine[] {
+  return cityRenownRows(city, shares, shelf, state).map((row) => row.line);
+}
+
+/**
+ * `explainCityRenown`'s walk, with the card or building behind each line
+ * (`CityRenownRow`). `explainRenownByTown` reads the handles; every other
+ * caller reads the lines alone through `explainCityRenown`.
+ */
+function cityRenownRows(
+  city: City,
+  shares: readonly { source: string; percent: number; of?: RenownShareRows; card?: CardId }[],
+  shelf: BuildingShelf,
+  state: GameState | undefined,
+): CityRenownRow[] {
+  const out: CityRenownRow[] = [];
   const lines: RenownLine[] = [];
   // The row behind each building line, in step with `lines`, for a share that
   // names its rows.
@@ -297,21 +327,25 @@ export function explainCityRenown(
     if (!shelf.buildings.includes(id)) continue;
     const renown = buildingDef(id).renown;
     if (renown === undefined || renown.perTurn === 0) continue;
-    lines.push({
+    const line: RenownLine = {
       source: `${buildingDef(id).name} at ${city.name}`,
       family: renown.family,
       amount: renown.perTurn,
       perTurn: true,
-    });
+    };
+    lines.push(line);
+    out.push({ line, card: id });
     rows.push(id);
   }
-  for (const line of state ? cardBuildingRenown(state, city, shelf.buildings) : []) {
-    lines.push({ source: `${buildingDef(line.building).name} at ${city.name} · ${line.source}`, family: line.family, amount: line.amount, perTurn: true });
-    rows.push(line.building);
+  for (const paid of state ? cardBuildingRenown(state, city, shelf.buildings) : []) {
+    const line: RenownLine = { source: `${buildingDef(paid.building).name} at ${city.name} · ${paid.source}`, family: paid.family, amount: paid.amount, perTurn: true };
+    lines.push(line);
+    out.push({ line, card: paid.card });
+    rows.push(paid.building);
   }
-  if (shares.length === 0) return lines;
+  if (shares.length === 0) return out;
   const base = foldRenown(lines);
-  if (base === 0) return lines;
+  if (base === 0) return out;
   // Copied before the shares join the list, so no share is taken over another.
   const buildingLines = [...lines];
   for (const share of shares) {
@@ -324,14 +358,15 @@ export function explainCityRenown(
     // banked, where the floor paid nothing until the trickle reached ten.
     const amount = (over * share.percent) / 100;
     if (amount === 0) continue;
-    lines.push({
+    const line: RenownLine = {
       source: `${share.source} · ${city.name}`,
       family: null,
       amount,
       perTurn: true,
-    });
+    };
+    out.push(share.card === undefined ? { line } : { line, card: share.card });
   }
-  return lines;
+  return out;
 }
 
 /**

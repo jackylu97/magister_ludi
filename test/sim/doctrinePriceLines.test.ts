@@ -89,9 +89,14 @@ describe('each price line has one reader', () => {
     ]);
   });
 
-  it('reads the rite price in one place, which is also the one caller of the data’s ladder', () => {
-    expect(ruleReaders('riteCost')).toEqual(['sim/religion.ts › riteCostAhead']);
-    expect(callers('riteCost')).toEqual(['sim/religion.ts › riteCostAhead']);
+  it('reads the rite price in one place, which is also the one caller of the data’s age prices', () => {
+    expect(ruleReaders('riteCost')).toEqual(['sim/religion.ts › riteCostExact']);
+    expect(callers('riteCost')).toEqual(['sim/religion.ts › riteCostExact']);
+    // The town price and the great rite's lines both read it.
+    expect(callers('riteCostExact')).toEqual([
+      'sim/religion.ts › explainGreatRiteCost',
+      'sim/religion.ts › riteCostFor',
+    ]);
   });
 });
 
@@ -114,16 +119,17 @@ describe('every surface reads the price that is charged', () => {
     expect(charge).toContain('spendGold(state, player, offer.spend)');
   });
 
-  it('lets no screen or bot reach the rite ladder past the price', () => {
+  it('lets no screen or bot reach the rite prices past the price', () => {
     for (const { where, code } of codeLines()) {
       if (where.startsWith('sim/')) continue;
-      expect(code, where).not.toMatch(/\bcostPerRiteStarted\b|\brite\.costBase\b/);
+      expect(code, where).not.toMatch(/\bcostByAge\b|\bgreatRitePercentPerTown\b/);
     }
     const tab = SOURCES['../../src/ui/ritesTab.ts']!;
     expect(tab).toContain('const cost = riteCostFor(state, seat);');
-    expect(tab).toContain('const can = ritesAffordable(state, seat, bank);');
-    expect(tab).toContain('const cost = riteCostFor(state, seat, city);');
-    expect(tab).toContain('const nextCost = riteCostAhead(state, seat, 1, city);');
+    // A town's own price, for the gate's look and for "Light the best N".
+    expect(tab).toContain("priceLook({ bank: 'faith', price: riteCostFor(state, seat, city), refusal: gate.refusal, shortfall: gate.shortfall })");
+    expect(tab).toContain('const price = riteCostFor(state, seat, city);');
+    expect(tab).toContain('const price = foldGreatRiteCost(explainGreatRiteCost(state, seat));');
   });
 
   it('lets no reader in the simulation price a technology past the fold', () => {

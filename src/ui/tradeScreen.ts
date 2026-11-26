@@ -1,71 +1,47 @@
 /**
- * **The Caravans** — the ledger a trade route is hired out of, and the only
- * surface that hires one.
+ * **Caravans and Roads**: a chart of towns beside a route book (layout C of the
+ * second pass, chosen by the user on 2026-11-26; `docs/flags.md`, "Foreign
+ * courts and Caravans").
  *
- * The tenth sheet on `modalShell.ts` (`hidden` is the whole of the screen
- * state, the ×, Escape and a press on the ground arrive at one `close`, the
- * disposer is the game's), and the third rewrite of a screen that has been
- * three different things. The user's ruling of 2026-09-09 (`docs/flags.md`
- * item (iii)) is what this one is:
+ * The screen has three parts:
  *
- *   *"once you hit late game there's an overwhelming amount of trade routes
- *   available and I'd like to organize and surface the best ones for the
- *   player"* — and *"please look into the performance of the trade screen, it
- *   gets quite laggy"*.
+ *   · **The chart** (`caravanChart.ts`): the seat's explored land, its roads,
+ *     the running routes, and the towns it knows, at their true places. Press a
+ *     town of yours and it becomes the origin: the towns it can reach stay
+ *     bright and the rest fade. Press a bright town and that route is chosen.
+ *   · **The route book**, two tabs. "Send a caravan" lists candidates in five
+ *     kinds (Richest, Feeds a town, Paves a road, Science and culture, Foreign
+ *     partners), several in each, ranked. A chosen route shows what each end
+ *     gets, land or sea, how far, and its road, with one Send. "Running" lists
+ *     the routes that run, with what each pays, the turns it has run, its road
+ *     and Cancel.
+ *   · **The roads strip** at the foot: the hexes laid, what the connections
+ *     pay, the road bill, and which towns are being joined and which are not,
+ *     from `explainEmpireGold`'s own lines. There is no net line: it was only
+ *     the connections less the bill (the user, 2026-11-26: "Lets just remove").
  *
- * Two problems and they had the same cause. The old screen drew **every
- * ordered pair** as a row in a table sorted by a column, which is a hundred
- * rows on a late board with nothing to say which three of them matter; and it
- * priced every one of those pairs from scratch on every open and every redraw,
- * which is a few hundred A\* searches for a table nobody could read anyway.
+ * The user's rulings on the second pass, each kept here:
  *
- * What replaced both
- * ------------------
- * **One reading, four tabs.** `readRoutes(state, seat)` (batch R1,
- * `src/sim/readings.ts`) is this sheet's whole subject: every pair's available
- * modes, the labelled fold per mode with the sea premium among its lines, the
- * price, the hexes a land cart would pave, the march's turn count, the gate's
- * own refusal sentence, and the towns a trading post at the partner would pull
- * into range. It is memoised on the revision, so the tabs, the filters, the
- * sort orders and the Land | Sea toggles are all free to redraw. **Nothing on
- * this screen prices a pair by any other means** — there is no second survey
- * here, no `routeStartable` asked row by row, and no fold taken beside the
- * reading's own.
+ *   · the chart shows only what the seat has explored (`chartTowns`,
+ *     `chartGround`);
+ *   · no caravan badges on the chart; an idle caravan is named in the book;
+ *   · the chart zooms (wheel, pinch, drag, + - 0);
+ *   · no door to the deals (it stays on Foreign courts), and no route totals in the head;
+ *   · the price of a hire is on the hire button only;
+ *   · an end of a route that gets nothing is not printed (`routeEnds`).
  *
- * The four tabs are the ruling's own list: **Recommended** (the default),
- * **Running**, **All routes**, **Unavailable**. The first is the answer to the
- * user's complaint — a hundred pairs sorted by a number is not a
- * recommendation, so the pairs are grouped by **purpose** instead (Richest ·
- * Paves a road · Feeds a town · Most science and culture) and each group shows
- * its best few. An **empty purpose group does not appear at all**: a heading
- * over nothing is a heading a player has to read to learn there is nothing
- * under it.
+ * And the ruling on the first mock-ups: **the paving preview treats every
+ * running route's road as already laid**. `freshHexes` counts only hexes no
+ * running route will pave, and "Paves a road" leaves out a town a running route
+ * will join (`readRouteNetwork`). This changes a recommendation, not a rule.
  *
- * Facts, not adjectives
- * ---------------------
- * The user's marks on the mock (2026-09-09) cut every soft line off a card and
- * left a row of **facts in mono**: what the cart paves, which town it joins to
- * the capital and on what turn, what that connection pays, what a foreign host
- * keeps, the fed town's size and its next citizen with the cart and without,
- * and the trading post the first cart leaves with the towns its range would
- * newly reach. No walk or sail turns, no "from" buildings, no flavour. Every
- * one of those is read off the simulation — `readRoutes` for the route's own
- * half, `connectedCities`, `growthThreshold`/`growthSurplus` and
- * `RULES.trade` for the rest — and the register of which fact comes from where
- * is `routeFacts` below.
- *
- * One fact on the mock is **not** built and its absence is deliberate:
- * "warships on path". `readRoutes` does not carry the path — carrying it would
- * mean surveying every refused pair, which is the cost this reading exists to
- * avoid — so the sheet cannot count hulls along one. What it says instead is
- * the rule that actually takes a route's pay away: a **blockade** at either end
- * (`cityBlockaded`), which is the sim's own reading of a hull in a harbour
- * mouth. See `docs/trade.md`.
+ * **One reading.** Every pair is priced by `readRoutes` and nothing else, once
+ * a revision. The candidate lists are worked out for the chosen origin only, or
+ * for the kind on show when no origin is chosen.
  *
  * The pure half is everything above `createTradeScreen`, for `figures.ts`'
- * reason: the half of a sheet that can be *quietly wrong* — a ranking, a
- * grouping, a refusal's heading, a command's three ids — has to be a function
- * somebody can call.
+ * reason: a ranking, an end of a route, a command's ids are the part that can
+ * be quietly wrong, so each is a function somebody can call.
  */
 
 import {
@@ -74,11 +50,13 @@ import {
   type TradeGoldLine,
   ROUTE_MODES,
   explainEmpireGold,
+  explainRouteHomeShareBetween,
+  explainRouteOwnerYieldBetween,
   explainRouteSenderYield,
   explainRouteSlots,
   explainRouteYield,
+  explainRouteYieldBetween,
   foldRouteYield,
-  foreignRouteBan,
   idleTraders,
   routeCities,
   routeIsInternational,
@@ -87,10 +65,13 @@ import {
   usedRouteSlots,
 } from '../sim/trade';
 import {
+  type RouteLeg,
+  type RouteNetwork,
   type RouteReadingRow,
   type RoutesReading,
   foldOnRevision,
   readCity,
+  readRouteNetwork,
   readRoutes,
 } from '../sim/readings';
 import {
@@ -103,69 +84,63 @@ import {
 } from '../sim/cities';
 import { explainEmpireIncomeShares } from '../sim/yields/empire';
 import { foldCity } from '../sim/yields/town';
-import { cardSurplusCarrier } from '../sim/statecraft';
-import { connectedCities } from '../sim/roads';
-import { cityBlockaded } from '../sim/blockade';
-import { atWar } from '../sim/wars';
+import { cardSurplusCarrier, spendableGold } from '../sim/statecraft';
 import { hasMetSeat } from '../sim/diplomacy';
+import { getTileAt, offsetToAxial, tileIndex, wrappedDistance } from '../sim/map';
+import { connectedCities } from '../sim/roads';
+import { routeAge } from '../sim/routes';
 import { RULES } from '../sim/rulesData';
-import { spendableGold } from '../sim/statecraft';
-import { type City, type GameState, playerById } from '../sim/state';
+import { type City, type GameState, capitalCityOf, playerById } from '../sim/state';
+import { seatPeople } from '../sim/leaderData';
 import { cityDisplayName } from './cityDisplay';
 import { YIELD_GLYPH, figure, signedFigure } from './figures';
 import { NO_ROUTE_CAPACITY, hasFreeRouteSlot, routeFigures, tradeFigureRuns } from './tradeLines';
 import { setYieldText } from './yieldMark';
 import { createModalShell } from './modalShell';
 import { element } from './dom';
-import { seatName } from '../sim/leaderData';
-
-// --- the index's four tabs --------------------------------------------------
-
-type TradeTabId = 'recommended' | 'running' | 'all' | 'unavailable';
-
-/**
- * The ledger's cut tabs, in the order they are bound into the leaf.
- *
- * **Recommended first and open by default** — the ruling's own priority: a
- * player opening this sheet wants to be told which caravan to send, and the
- * complete list is a reference behind a tab rather than the front page.
- */
-export const TRADE_TABS: readonly { id: TradeTabId; label: string }[] = [
-  { id: 'recommended', label: 'Recommended' },
-  { id: 'running', label: 'Running' },
-  { id: 'all', label: 'All routes' },
-  { id: 'unavailable', label: 'Unavailable' },
-];
+import { stripRefs } from './keywords';
+import {
+  type CaravanChart,
+  type ChartLine,
+  type ChartScene,
+  type ChartTown,
+  type ChartTownState,
+  chartTowns,
+  createCaravanChart,
+  townIsCharted,
+} from './caravanChart';
+import './tradeScreen.css';
 
 // --- the running half -------------------------------------------------------
 
 /** One caravan of this seat that is carrying a route. See `runningRoutes`. */
 interface RunningRoute {
   unitId: number;
-  /** Where the piece is standing right now — the row's click pans here. */
+  /** Where the piece is standing right now. */
   col: number;
   row: number;
   fromCityId: number;
   toCityId: number;
   fromName: string;
   toName: string;
-  /** True when the far end is another empire's town — the name is drawn in their ink. */
+  /** True when the far end is another empire's town. */
   abroad: boolean;
-  /** The route's own mode, off `Unit.trade` — a running route's mode is settled. */
+  /** The route's own mode, off `Unit.trade`. A running route's mode is settled. */
   mode: RouteMode;
-  /** "+3🌾 +2⚙ +1💰", or "nothing yet". */
+  /** "+3🌾 +2⚙ +1💰", or "nothing yet": what the seat takes. */
   figures: string;
-  /** The lines `figures` is the fold of — the hover ledger. */
+  /** The lines `figures` is the fold of: the hover ledger. */
   lines: RouteYieldLine[];
   /**
-   * **Why this route may not be cancelled yet**, or `null` when it may —
+   * **Why this route may not be cancelled yet**, or `null` when it may:
    * `cancelRouteError`'s own sentence (batch TR2). A route may be cancelled only
-   * after its caravan has reached the destination once, and the Cancel button
-   * greys with this and says it on hover.
+   * after its caravan has reached the far town once.
    */
   cancelBlock: string | null;
-  /** Gold this route alone pays, for the summary ledger's fold. */
+  /** Gold this route alone pays, for the ledger's fold. */
   gold: number;
+  /** The turns since the route opened, or `null` for a route with no date. */
+  age: number | null;
   /** "Uruk ⇄ Nippur · +3🌾 +2⚙ +1💰". */
   text: string;
 }
@@ -173,9 +148,8 @@ interface RunningRoute {
 /**
  * Every caravan of this seat that is carrying a route, in `state.units` order.
  *
- * A route has no term since batch TR2, so there is no turn count on the row and
- * no renewal: a route runs until it is cancelled here, or a war, a plunder or a
- * lost town ends it.
+ * A route has no term since batch TR2, so a route runs until it is cancelled
+ * here, or a war, a plunder or a lost town ends it.
  */
 export function runningRoutes(state: GameState, playerId: number): RunningRoute[] {
   const rows: RunningRoute[] = [];
@@ -186,9 +160,7 @@ export function runningRoutes(state: GameState, playerId: number): RunningRoute[
     const pair = routeCities(state, unit);
     const fromName = pair ? cityDisplayName(state, pair.from) : 'a lost city';
     const toName = pair ? cityDisplayName(state, pair.to) : 'a lost city';
-    // **The seat's own take**, which for a route ending abroad is the sender's
-    // fold and not the destination's (the international ruling of 2026-09-03):
-    // this sheet is the empire's own, and a host's coin belongs on the host's.
+    // The seat's own take: for a route abroad the sender's fold, not the host's.
     const foreign = pair !== null && routeIsInternational(pair.from, pair.to);
     const lines = foreign
       ? explainRouteSenderYield(state, unit)
@@ -209,29 +181,30 @@ export function runningRoutes(state: GameState, playerId: number): RunningRoute[
       lines,
       cancelBlock: cancelRouteError(state, playerId, unit.id),
       gold: fold.gold,
+      age: routeAge(state, route) ?? null,
       text: `${fromName} ⇄ ${toName} · ${figures}`,
     });
   }
   return rows;
 }
 
-/** One line of the summary ledger the routes chip hovers. */
+/** One line of the treasury's trade ledger. */
 interface TradeLedgerLine {
   source: string;
   /** Signed gold. The one voice the ledger totals. */
   gold: number;
-  /** The figures the line is *shown* with — a route quotes all three voices. */
+  /** The figures the line is shown with: a route quotes all its voices. */
   figures: string;
 }
 
-/** The chip's whole card: the lines, and the gold they fold to. */
+/** The ledger: the lines, and the gold they fold to. */
 interface TradeLedger {
   lines: TradeLedgerLine[];
   /** The fold, and the only sum of one. */
   total: number;
   used: number;
   slots: number;
-  /** "2 / 3" — the chip's own face. */
+  /** "2 / 3". */
   chip: string;
 }
 
@@ -239,24 +212,16 @@ interface TradeLedger {
  * What trade is paying this empire, as the ordered list the total is the fold of
  * (rule 5).
  *
- * One line per running route, then `explainEmpireGold`'s four — the
- * connections, the road bill, the army's wages and the institutions' — and the
- * total under a double rule. Gold is the one voice that totals because it is
- * the one voice every source here shares: a route's food and hammers land in
- * one town's own basket and are quoted on the route's line, and adding them to
- * an empire-wide figure would be summing two different things.
- *
- * A card that takes a share of the income (The Contented City, batch DT20) adds one
- * line last. It reads the routes and the income lines, and leaves the bills whole, so
- * the total is what the sheet's lines fold to and what the treasury receives from them.
+ * One line per running route, then `explainEmpireGold`'s lines, then the share
+ * a card takes of the income (The Contented City, batch DT20). Gold is the one
+ * voice that totals, because it is the one voice every source here shares.
+ * The screen no longer prints this (the user, 2026-11-26: "this route yield
+ * also not needed"); the treasury's other readers still ask it.
  */
 export function tradeLedger(
   state: GameState,
   playerId: number,
-  // The four empire-scale lines, asked once (2026-08-29). `explainEmpireGold`
-  // floods the empire's connected territory and sweeps every hex, unit and
-  // building it holds, and this function used to ask for it twice — once for the
-  // lines and again through `empireGold`, which is nothing but the fold of them.
+  // The empire-scale lines, asked once (2026-08-29).
   empire: readonly TradeGoldLine[] = explainEmpireGold(state, playerId) as readonly TradeGoldLine[],
 ): TradeLedger {
   const lines: TradeLedgerLine[] = [];
@@ -294,79 +259,68 @@ export function tradeLedger(
   return { lines, total, used, slots, chip: `${figure(used)} / ${figure(slots)}` };
 }
 
-// --- the sheet's one reading, and the facts hung off it ----------------------
+// --- the screen's one reading, and what hangs off it --------------------------
 
 /**
- * Everything the whole sheet is a function of, gathered once per paint.
+ * Everything the screen is a function of, gathered once per paint.
  *
- * `readRoutes` is the subject and the rest is the *surroundings* a fact needs:
- * which of this seat's towns are joined to the capital (so "paves a road" can
- * mean the road that would join one), the purse, and the slot ledger. Every one
- * of these is a reading of the simulation asked **once** — the whole point of
- * the pass — and handed down to every group, card and fact below rather than
- * re-asked per row.
+ * `readRoutes` is the subject. `readRouteNetwork` is the running routes with
+ * their paths and the roads they will lay. The rest is the purse and the idle
+ * caravans.
  */
 export interface TradeContext {
   state: GameState;
   seat: number;
-  /** The seat's own name, for the masthead. */
-  seatName: string;
   reading: RoutesReading;
   /**
-   * The reading's rows, less the pairs this seat may not be *told* about.
-   *
-   * The met clause is a **screen** reading and not a rule, exactly as it was
-   * before this rewrite: the gate refuses an unmet partner in words, and a
-   * sheet that greyed out "You have not met Persia" would be telling the player
-   * Persia exists. The wild holds no towns worth a caravan and is not at the
-   * table, so a barbarian seat's towns go by the same clause every other roster
-   * uses.
+   * The reading's rows, less the pairs this seat may not be told about: a town
+   * of an empire it has not met, the wild's towns, and a town the seat cannot
+   * name because it has never seen it (`townIsCharted`, the chart's fog rule).
    */
   rows: readonly RouteReadingRow[];
-  /** The treasury, as the purse line prints it. */
+  /** The treasury. */
   gold: number;
   /**
    * **What the purse may spend on a hire**: the sim's own figure
-   * (`spendableGold`), which the purchase gate asks too. It is the treasury,
-   * or more under Letters of Credit, which lets a purchase take the treasury
-   * below zero (Commerce batch T6). The three places the sheet asks whether
-   * the purse can pay compare the price with this, so the sheet never refuses
-   * a hire the reducer would take.
+   * (`spendableGold`), which the purchase gate asks too, so the screen never
+   * refuses a hire the reducer would take (Letters of Credit, batch T6).
    */
   spendable: number;
-  /** Ids of this seat's towns that already reach the capital by road. */
+  /** The running routes, their paths, and the roads they will lay. */
+  network: RouteNetwork;
+  /** Ids of this seat's towns joined to the capital by road today. */
   connected: ReadonlySet<number>;
+  /** Ids of this seat's towns joined once every running route has laid its road. */
+  joinedWhenLaid: ReadonlySet<number>;
+  /** The tile indices of every town's centre: a junction, never a hex to pave. */
+  centres: ReadonlySet<number>;
   /** True while the empire has a route slot to spend. */
   slotFree: boolean;
   /**
-   * **The carts already bought and standing with no route on them**, by id, in
-   * `state.units` order — lowest id first (R4, 2026-09-09).
-   *
-   * The purchased-and-waiting state the sheet had no word for: a route ends
-   * (a cancel, a war, a lost town, a ban), its wagon stands idle, and until this
-   * batch the only thing the sheet would do with it was hire a second one beside
-   * it. It rides in the context for the
-   * reason everything else here does — one reading of the state per paint, handed
-   * down — and it is an array of ids rather than the pieces because the only two
-   * things asked of it are "is there one" and "which one does a Send name".
+   * **The caravans already bought and standing with no route**, by id, in
+   * `state.units` order, lowest id first (R4). A Send uses the first before it
+   * hires.
    */
   idleCarts: readonly number[];
 }
 
 export function tradeContext(state: GameState, seat: number): TradeContext {
   const reading = readRoutes(state, seat);
-  const rows = reading.rows.filter((row) => partnerIsVisible(state, seat, row.to));
-  const connected = new Set<number>();
-  for (const entry of connectedCities(state, seat)) connected.add(entry.city.id);
+  const rows = reading.rows.filter(
+    (row) => partnerIsVisible(state, seat, row.to) && townIsCharted(state, seat, row.to),
+  );
+  const network = readRouteNetwork(state, seat);
   return {
     state,
     seat,
-    seatName: seatName(state, seat),
     reading,
     rows,
     gold: playerById(state, seat)?.gold ?? 0,
     spendable: spendableGold(state, seat),
-    connected,
+    network,
+    connected: new Set(network.joined),
+    joinedWhenLaid: new Set(network.joinedWhenLaid),
+    centres: new Set(state.cities.map((city) => tileIndex(state.map, city.col, city.row))),
     slotFree: hasFreeRouteSlot(state, seat),
     idleCarts: idleTraders(state, seat).map((unit) => unit.id),
   };
@@ -380,145 +334,7 @@ function partnerIsVisible(state: GameState, seat: number, to: City): boolean {
   return hasMetSeat(state, seat, to.ownerId);
 }
 
-/**
- * One fact on a card, as the mock prints it: a small-caps label and a figure.
- *
- * Two halves rather than one sentence because the *label* is the copy face and
- * the *figure* is tabular mono — the specimen's one rule about numbers — and a
- * fact composed as a single string could not be drawn in two faces.
- */
-interface TradeFact {
-  key: string;
-  text: string;
-}
-
-/**
- * What a card says about one pair read **in one mode** — the register of where
- * each fact comes from.
- *
- * | fact | read from |
- * |---|---|
- * | paves N hexes (land) | `RouteReadingRow.roadHexes`, the land leg's unpaved hexes |
- * | connects ⟨town⟩ turn T | `RouteReadingRow.turns` added to `state.turn` — the cart lays the road as it walks |
- * | connection +G gold/t | `connectedCities`' own arithmetic: the town's people over `rules.trade.connectionPerPop` |
- * | host keeps G gold/t | `rules.trade.international.hostGold` |
- * | ⟨town⟩ size S · F food/t | the destination's own reading — `readCity`/`foldCity`, `growthSurplus` |
- * | next citizen N turns (was M) | `growthThreshold` against the basket, `turnsToFill` with the cart's food and without |
- * | carries F food/t from ⟨town⟩ | `foodAlongRoute`, The Grand Canal's share of the origin's surplus |
- * | blockaded | `cityBlockaded` at either end — the rule that takes the pay back |
- * | post at ⟨town⟩ +N range · K more towns in reach | `RouteReadingRow.postReach`, `rules.trade.postRangeTurns` |
- *
- * **The mode decides the facts**, which is the user's direction of record: a sea
- * cart lays no road, so its paving line says so and its connection lines are
- * absent; a land cart's paving counts. The food figure is the fold for *this*
- * mode, so the sea premium moves the fed town's next citizen too.
- */
-export function routeFacts(
-  ctx: TradeContext,
-  row: RouteReadingRow,
-  mode: RouteMode,
-): TradeFact[] {
-  const facts: TradeFact[] = [];
-  const { state } = ctx;
-  const toName = cityDisplayName(state, row.to);
-  const pays = row.pays.find((entry) => entry.mode === mode) ?? null;
-  const domestic = row.to.ownerId === ctx.seat;
-
-  // The road. A land cart wears one into every hex it walks; a sea cart lays
-  // none at all, and the card says which rather than leaving the paving line
-  // off — the toggle's whole job is to show what changes.
-  if (mode === 'land') {
-    if (row.roadHexes !== null && row.roadHexes > 0) {
-      facts.push({ key: 'paves', text: `${figure(row.roadHexes)} hexes (land)` });
-    }
-  } else if (row.modes.includes('land')) {
-    facts.push({ key: 'paves', text: '— (sea lays no road)' });
-  }
-
-  // The connection, and only for the case it is an argument in: a town of this
-  // seat's that the road would newly join to the capital. A connection already
-  // standing pays whether or not this cart goes, so saying it here would be
-  // crediting the route with somebody else's road.
-  if (
-    mode === 'land' &&
-    domestic &&
-    !ctx.connected.has(row.to.id) &&
-    row.roadHexes !== null &&
-    row.roadHexes > 0
-  ) {
-    if (row.turns !== null) {
-      facts.push({ key: `connects ${toName}`, text: `turn ${figure(state.turn + row.turns)}` });
-    }
-    const pay = connectionGold(row.to);
-    if (pay > 0) facts.push({ key: 'connection', text: `+${figure(pay)} gold/t` });
-  }
-
-  // What the far empire keeps. A route abroad pays its host a coin of their own
-  // (`rules.trade.international.hostGold`) and a player deciding to feed a
-  // rival's treasury should be told the figure rather than discover it.
-  if (!domestic) {
-    const host = Math.max(0, Math.floor(RULES.trade.international.hostGold));
-    if (host > 0) facts.push({ key: 'host keeps', text: `${figure(host)} gold/t` });
-  }
-
-  // The fed town, and what the cart does to its next citizen. Domestic only:
-  // a foreign route pays the sender's pools directly and banks nothing in the
-  // partner's basket, so there is no town of ours growing at the far end.
-  const carried = foodCarriedOn(state, row);
-  const cartFood = (pays?.total.food ?? 0) + carried;
-  if (domestic && pays !== null && cartFood > 0) {
-    const growth = growthReading(ctx, row.to, cartFood);
-    facts.push({
-      key: toName,
-      text: `size ${figure(row.to.population)} · ${figure(growth.surplus)} food/t`,
-    });
-    if (growth.withCart !== null) {
-      const was = growth.without === null ? 'never' : `${figure(growth.without)}`;
-      facts.push({
-        key: 'next citizen',
-        text: `${figure(growth.withCart)} turns (was ${was})`,
-      });
-    }
-    // The origin pays for this food, so the card says where it comes from. A figure
-    // that rounds to nothing says nothing, so it stays off the card.
-    if (Math.round(carried) > 0) {
-      facts.push({
-        key: 'carries',
-        text: `${figure(carried)} food/t from ${cityDisplayName(state, row.from)}`,
-      });
-    }
-  }
-
-  // The one exposure the sheet can honestly name. See the module docblock on
-  // why this stands where the mock's "warships on path" did.
-  const shut = cityBlockaded(state, row.from)
-    ? row.from
-    : cityBlockaded(state, row.to)
-      ? row.to
-      : null;
-  if (shut !== null) {
-    facts.push({
-      key: 'blockaded',
-      text: `a hull sits in ${cityDisplayName(state, shut)}’s harbour mouth`,
-    });
-  }
-
-  // The post the first cart leaves, and what its range opens. `postReach` is
-  // empty when the partner already carries one, so the fact appears exactly
-  // when it is news.
-  if (row.postReach.length > 0) {
-    const extra = Math.max(0, Math.floor(RULES.trade.postRangeTurns));
-    const towns = row.postReach.length;
-    facts.push({
-      key: `post at ${toName}`,
-      text: `+${figure(extra)} range · ${figure(towns)} more town${towns === 1 ? '' : 's'} in reach`,
-    });
-  }
-
-  return facts;
-}
-
-/** What a connected town of this size pays the treasury. `connectedCities`' own step. */
+/** What a connected town of this size pays the treasury: `connectedCities`' own step. */
 export function connectionGold(city: City): number {
   const per = Math.max(1, Math.floor(RULES.trade.connectionPerPop));
   return Math.floor(city.population / per);
@@ -531,15 +347,12 @@ function foodCarriedOn(state: GameState, row: RouteReadingRow): number {
 }
 
 /**
- * A town's growth with a cart's food and without it — the "next citizen"
+ * A town's growth with a caravan's food and without it: the "next citizen"
  * fact's whole arithmetic, and the simulation's own two functions.
  *
- * `growthSurplus` is what the basket will actually receive (the harvest less
- * upkeep, less a settler at the front of the queue, less a happiness deficit),
- * and `turnsToFill` is the same division the city panel prints. The cart's food
- * is **added to the surplus** rather than folded into the town's yields,
- * because that is where a route lands: `collectYields` banks a caravan's
- * arrival into the destination's basket after the town has been priced.
+ * The caravan's food is **added to the surplus**, because that is where a route
+ * lands: `collectYields` banks a caravan's arrival into the destination's
+ * basket after the town has been priced.
  */
 export function growthReading(
   ctx: TradeContext,
@@ -562,33 +375,7 @@ export function growthReading(
   };
 }
 
-// --- one card ---------------------------------------------------------------
-
-/** One pair on offer, read in one mode. See `routeCard`. */
-interface RouteCard {
-  fromCityId: number;
-  toCityId: number;
-  fromName: string;
-  toName: string;
-  /** The empire that holds the far town when it is not this seat's, else `null`. */
-  rivalName: string | null;
-  /** The modes the gate would take today, in `ROUTE_MODES` order. */
-  modes: readonly RouteMode[];
-  /** The mode this card is currently read in. Always one of `modes`. */
-  mode: RouteMode;
-  /** "+9💰 +3🔬 +2🎭" for `mode`, or "nothing yet". */
-  figures: string;
-  /** The labelled list `figures` is the fold of — the hover ledger. */
-  lines: readonly RouteYieldLine[];
-  /** Every voice of the fold summed — the ranking's own number. */
-  total: number;
-  facts: TradeFact[];
-  price: number;
-  /** False when the purse cannot pay the price today. */
-  affordable: boolean;
-}
-
-/** Every voice of a mode's fold summed. The one ranking number, taken once. */
+/** Every voice of a mode's fold summed: the ranking's one number. */
 export function routeModeTotal(row: RouteReadingRow, mode: RouteMode): number {
   const pays = row.pays.find((entry) => entry.mode === mode);
   if (pays === undefined) return 0;
@@ -596,7 +383,7 @@ export function routeModeTotal(row: RouteReadingRow, mode: RouteMode): number {
   return food + production + gold + science + culture;
 }
 
-/** The mode a card opens in: the one that pays most, ties to `ROUTE_MODES` order. */
+/** The mode a candidate opens in: the one that pays most, ties to `ROUTE_MODES` order. */
 export function bestMode(row: RouteReadingRow): RouteMode | null {
   let best: RouteMode | null = null;
   let bestTotal = -1;
@@ -609,326 +396,6 @@ export function bestMode(row: RouteReadingRow): RouteMode | null {
     }
   }
   return best;
-}
-
-export function routeCard(ctx: TradeContext, row: RouteReadingRow, mode: RouteMode): RouteCard {
-  const pays = row.pays.find((entry) => entry.mode === mode) ?? null;
-  const lines = pays?.lines ?? [];
-  const rival =
-    row.to.ownerId === ctx.seat ? null : seatName(ctx.state, row.to.ownerId);
-  return {
-    fromCityId: row.from.id,
-    toCityId: row.to.id,
-    fromName: cityDisplayName(ctx.state, row.from),
-    toName: cityDisplayName(ctx.state, row.to),
-    rivalName: rival,
-    modes: row.modes,
-    mode,
-    figures: pays === null ? 'nothing yet' : routeFigures(pays.total),
-    lines,
-    total: routeModeTotal(row, mode),
-    facts: routeFacts(ctx, row, mode),
-    price: ctx.reading.price,
-    affordable: ctx.spendable >= ctx.reading.price,
-  };
-}
-
-// --- the recommendations ----------------------------------------------------
-
-/**
- * One purpose group on the Recommended tab. An empty one is never built.
- *
- * A fifth group, "New luxuries", ranked the roads abroad that would bring a
- * luxury home. It left with The Silk Road's luxury loan in batch TT1
- * (`docs/flags.md` (iiiiiii)).
- */
-interface PurposeGroup {
-  id: 'richest' | 'paves' | 'feeds' | 'learning';
-  title: string;
-  /** The heading's small line — what the group is *for*, in plain words. */
-  blurb: string;
-  /** The pairs, best first. The first is the one that carries the hedera. */
-  rows: { row: RouteReadingRow; mode: RouteMode }[];
-}
-
-/** How many cards a purpose group shows. The ruling's "the first two or three". */
-export const PURPOSE_CARDS = 3;
-
-/** Order two candidates and break every tie on the pair's own ids. Total, always. */
-function byScore(
-  score: (entry: { row: RouteReadingRow; mode: RouteMode }) => number,
-): (a: { row: RouteReadingRow; mode: RouteMode }, b: { row: RouteReadingRow; mode: RouteMode }) => number {
-  return (a, b) =>
-    score(b) - score(a) || a.row.from.id - b.row.from.id || a.row.to.id - b.row.to.id;
-}
-
-/**
- * The Recommended tab: the pairs worth sending, grouped by **what for**.
- *
- * The four purposes are the user's own list and in the user's own priority
- * (`docs/flags.md` (iii), *Refined*): the richest carts first because that is
- * the first two or three a player ever sends; then the ones that finish a road
- * to a town the capital cannot reach, which is usually the same cart wearing a
- * second argument; then the ones that feed a town still growing, which is a
- * late-game decision; then what a rival's towns teach.
- *
- * **An empty group does not appear at all.** There is no "no routes pave a road
- * today" line, because a heading over an empty box is a thing a player has to
- * read before learning it says nothing.
- *
- * A pair may appear in two groups and that is the point rather than a bug: a
- * cart that is both the richest and the one that joins a town is *more* worth
- * sending, not less, and the ruling says the overlap out loud.
- */
-export function recommendedGroups(ctx: TradeContext): PurposeGroup[] {
-  const offered: { row: RouteReadingRow; mode: RouteMode }[] = [];
-  for (const row of ctx.rows) {
-    if (!row.available) continue;
-    const mode = bestMode(row);
-    if (mode === null) continue;
-    offered.push({ row, mode });
-  }
-
-  const groups: PurposeGroup[] = [];
-
-  // 1. Richest — every voice of the fold summed, in the mode that pays most.
-  const richest = [...offered].sort(byScore((entry) => routeModeTotal(entry.row, entry.mode)));
-  push(groups, {
-    id: 'richest',
-    title: 'Richest',
-    blurb: 'the routes that pay most a turn',
-    rows: richest.filter((entry) => routeModeTotal(entry.row, entry.mode) > 0),
-  });
-
-  // 2. Paves a road — a **land** cart whose walk lays hexes toward a town of
-  //    this seat's that the capital cannot yet reach by road. Ranked by what
-  //    the connection would pay, because that is the argument the group makes;
-  //    the pay per turn breaks the tie.
-  const paves = offered
-    .filter(
-      (entry) =>
-        entry.row.modes.includes('land') &&
-        entry.row.roadHexes !== null &&
-        entry.row.roadHexes > 0 &&
-        entry.row.to.ownerId === ctx.seat &&
-        !ctx.connected.has(entry.row.to.id),
-    )
-    .map((entry) => ({ row: entry.row, mode: 'land' as RouteMode }))
-    .sort(
-      byScore(
-        (entry) => connectionGold(entry.row.to) * 100 + routeModeTotal(entry.row, entry.mode),
-      ),
-    );
-  push(groups, {
-    id: 'paves',
-    title: 'Paves a road',
-    blurb: 'routes that lay the road to a town not yet joined to the capital',
-    rows: paves,
-  });
-
-  // 3. Feeds a town — ranked by the **turns the cart takes off the next
-  //    citizen**, which is the fact the card prints. No "still small" threshold
-  //    is invented: `growthThreshold` climbs with every citizen, so the biggest
-  //    saving lands on the smallest town by the simulation's own arithmetic.
-  const feeds: { row: RouteReadingRow; mode: RouteMode; saved: number }[] = [];
-  for (const entry of offered) {
-    if (entry.row.to.ownerId !== ctx.seat) continue;
-    const pays = entry.row.pays.find((one) => one.mode === entry.mode);
-    if (pays === undefined) continue;
-    const cartFood = pays.total.food + foodCarriedOn(ctx.state, entry.row);
-    if (cartFood <= 0) continue;
-    const growth = growthReading(ctx, entry.row.to, cartFood);
-    if (growth.withCart === null) continue;
-    // A town that would never grow without the cart is the strongest case there
-    // is, and a subtraction against `null` would drop it: it ranks above every
-    // town the cart merely hurries.
-    const saved = growth.without === null ? Number.MAX_SAFE_INTEGER : growth.without - growth.withCart;
-    if (saved <= 0) continue;
-    feeds.push({ ...entry, saved });
-  }
-  feeds.sort(
-    (a, b) => b.saved - a.saved || a.row.from.id - b.row.from.id || a.row.to.id - b.row.to.id,
-  );
-  push(groups, {
-    id: 'feeds',
-    title: 'Feeds a town',
-    blurb: 'the best food into a town still growing',
-    rows: feeds.map((entry) => ({ row: entry.row, mode: entry.mode })),
-  });
-
-  // 4. Most science and culture — the foreign carts, which are the only ones
-  //    that pay either voice (the international ruling of 2026-09-03).
-  const learning = offered
-    .filter((entry) => entry.row.to.ownerId !== ctx.seat)
-    .filter((entry) => {
-      const pays = entry.row.pays.find((one) => one.mode === entry.mode);
-      return pays !== undefined && pays.total.science + pays.total.culture > 0;
-    })
-    .sort(
-      byScore((entry) => {
-        const pays = entry.row.pays.find((one) => one.mode === entry.mode);
-        return pays === undefined ? 0 : pays.total.science + pays.total.culture;
-      }),
-    );
-  push(groups, {
-    id: 'learning',
-    title: 'Most science and culture',
-    blurb: 'what a rival’s towns teach',
-    rows: learning,
-  });
-
-  return groups;
-}
-
-/** Adds a group iff it has a card to show, capped at `PURPOSE_CARDS`. No heading over nothing. */
-function push(groups: PurposeGroup[], group: PurposeGroup): void {
-  if (group.rows.length === 0) return;
-  groups.push({ ...group, rows: group.rows.slice(0, PURPOSE_CARDS) });
-}
-
-// --- the full list ----------------------------------------------------------
-
-/** The four things a filter chip can say about a pair. All on is every pair. */
-interface RouteFilters {
-  own: boolean;
-  abroad: boolean;
-  land: boolean;
-  sea: boolean;
-}
-
-const ALL_ROUTE_FILTERS: RouteFilters = { own: true, abroad: true, land: true, sea: true };
-
-/** What the All-routes tab may be sorted by. `road` is the hexes a cart would pave. */
-type RouteSortKey = 'pay' | 'food' | 'gold' | 'science' | 'road';
-
-const ROUTE_SORTS: readonly { key: RouteSortKey; label: string }[] = [
-  { key: 'pay', label: 'pay' },
-  { key: 'food', label: 'food' },
-  { key: 'gold', label: 'gold' },
-  { key: 'science', label: 'science' },
-  { key: 'road', label: 'road' },
-];
-
-/** What one sort key reads on one row, in the mode the row is shown in. */
-export function routeSortValue(row: RouteReadingRow, mode: RouteMode, key: RouteSortKey): number {
-  if (key === 'road') return row.roadHexes ?? 0;
-  const pays = row.pays.find((entry) => entry.mode === mode);
-  if (pays === undefined) return 0;
-  if (key === 'pay') return routeModeTotal(row, mode);
-  return pays.total[key];
-}
-
-/** Does this pair survive the chips? A filter is a **narrowing**, never a re-ranking. */
-export function rowPassesFilters(
-  ctx: TradeContext,
-  row: RouteReadingRow,
-  mode: RouteMode,
-  filters: RouteFilters,
-): boolean {
-  const domestic = row.to.ownerId === ctx.seat;
-  if (domestic && !filters.own) return false;
-  if (!domestic && !filters.abroad) return false;
-  if (mode === 'land' && !filters.land) return false;
-  if (mode === 'sea' && !filters.sea) return false;
-  return true;
-}
-
-/** One origin town's fold on the All-routes tab. */
-interface OriginGroup {
-  city: City;
-  name: string;
-  rows: { row: RouteReadingRow; mode: RouteMode }[];
-}
-
-/**
- * Every offered pair, grouped by the town it sets out from, in founding order.
- *
- * The old screen's whole content, behind a tab: a reference the ruling keeps
- * ("the full list stays viewable behind a tab, grouped by origin town with
- * collapsible groups and the slot tally") rather than the front page it used to
- * be. Only **available** pairs are here — the refused ones are the Unavailable
- * tab's, which is the user's own instruction and the reason this tab is
- * readable at all.
- */
-export function originGroups(
-  ctx: TradeContext,
-  filters: RouteFilters,
-  sort: RouteSortKey,
-  modeOf: (row: RouteReadingRow) => RouteMode,
-): OriginGroup[] {
-  const groups = new Map<number, OriginGroup>();
-  for (const row of ctx.rows) {
-    if (!row.available) continue;
-    const mode = modeOf(row);
-    if (!rowPassesFilters(ctx, row, mode, filters)) continue;
-    let group = groups.get(row.from.id);
-    if (group === undefined) {
-      group = { city: row.from, name: cityDisplayName(ctx.state, row.from), rows: [] };
-      groups.set(row.from.id, group);
-    }
-    group.rows.push({ row, mode });
-  }
-  const ordered: OriginGroup[] = [];
-  // `state.cities` order — founding order, a fact about the state rather than
-  // about the sweep — so two players' sheets group the same way.
-  for (const city of ctx.state.cities) {
-    const group = groups.get(city.id);
-    if (group !== undefined) ordered.push(group);
-  }
-  for (const group of ordered) {
-    group.rows.sort(
-      (a, b) =>
-        routeSortValue(b.row, b.mode, sort) - routeSortValue(a.row, a.mode, sort) ||
-        a.row.to.id - b.row.to.id,
-    );
-  }
-  return ordered;
-}
-
-// --- the unavailable --------------------------------------------------------
-
-/**
- * Why the gate refused a pair, as a **heading**.
- *
- * Classified by re-asking the simulation's own clauses **in the order
- * `routeStartable` asks them** — never by reading its sentence. Matching prose
- * to decide what a refusal meant is how two files start disagreeing the first
- * time one of them is reworded, and `startableError`'s docblock has said so on
- * this screen since 2026-08-28.
- *
- * There are five headings. One is new since the mock: **a Doctrine that bars routes
- * abroad** (`foreignRouteBan`, batch DT7). Two more differences from the mock are
- * stated rather than hidden:
- *
- *   · **No "blockaded"** — a blockade is not a refusal. A hull in the harbour
- *     mouth takes a running route's pay back (`routeYields.ts`); it never stops
- *     one being hired. The fact is on the *card*, where it belongs.
- *   · **"Out of reach" holds two clauses** — no lane at all, and too far. The
- *     reading does not survey a pair the gate refused (that is the whole of
- *     R1's speed), so the sheet cannot tell those two apart without re-running
- *     the search this reading exists to avoid. The heading covers both and each
- *     row prints the gate's own sentence, which says which it was.
- */
-type RefusalReason = 'ban' | 'war' | 'slots' | 'running' | 'reach';
-
-export const REFUSAL_TITLES: Readonly<Record<RefusalReason, string>> = {
-  ban: 'Barred by your Doctrine',
-  war: 'At war',
-  slots: 'No route slot free',
-  running: 'Already running',
-  reach: 'Out of reach',
-};
-
-export function refusalReason(ctx: TradeContext, row: RouteReadingRow): RefusalReason {
-  // The gate's own order: the foreign clauses, then the slot ledger, then the
-  // pair, then the ground.
-  if (row.to.ownerId !== ctx.seat) {
-    if (foreignRouteBan(ctx.state, ctx.seat) !== null) return 'ban';
-    if (atWar(ctx.state, ctx.seat, row.to.ownerId)) return 'war';
-  }
-  if (!ctx.slotFree) return 'slots';
-  if (pairIsRunning(ctx.state, ctx.seat, row.from.id, row.to.id)) return 'running';
-  return 'reach';
 }
 
 /** Is a live route already running from this town to that one? Directional, as the gate is. */
@@ -948,68 +415,404 @@ export function pairIsRunning(
   return false;
 }
 
-interface RefusalGroup {
-  reason: RefusalReason;
-  title: string;
-  /**
-   * The heading's own line, where the whole group has one thing to say.
-   *
-   * The slot group's is `NO_ROUTE_CAPACITY` — **the user's own sentence**
-   * (2026-08-28), which every surface that greys for the slot clause prints
-   * identically or it is two facts. Said once over the group rather than
-   * repeated down a list of forty pairs that are all refused for it.
-   */
-  note: string | null;
-  rows: { row: RouteReadingRow; sentence: string }[];
+/** One mode's leg of a pair, or `undefined` when that mode is not on offer. */
+export function legOf(row: RouteReadingRow, mode: RouteMode): RouteLeg | undefined {
+  return row.legs.find((leg) => leg.mode === mode);
 }
 
 /**
- * Every pair the gate refused, under the heading of the clause that refused it.
- *
- * The user's own instruction: *"trade routes that are unavailable shouldn't
- * show in the main screen, they should be tucked away in an 'unavailable
- * routes' tab."* — with the reason each one is unavailable, which is the
- * reducer's own sentence and never a copy of it.
+ * **The paving rule** (the user, 2026-11-26): the hexes of a land leg that
+ * carry no road today **and that no running route will pave**. A road a
+ * running route is laying counts as laid, so a candidate is never credited
+ * with it. A town's centre is a junction and never counts. A leg is the hexes
+ * walked, the origin's own hex not among them (`RouteLeg.path`).
  */
-export function refusalGroups(ctx: TradeContext): RefusalGroup[] {
-  const order: RefusalReason[] = ['ban', 'reach', 'war', 'running', 'slots'];
-  const buckets = new Map<RefusalReason, RefusalGroup['rows']>();
-  for (const row of ctx.rows) {
-    if (row.available) continue;
-    const reason = refusalReason(ctx, row);
-    const rows = buckets.get(reason) ?? [];
-    rows.push({ row, sentence: row.refusal ?? 'This route cannot be sent' });
-    buckets.set(reason, rows);
+export function freshHexes(ctx: TradeContext, path: readonly { col: number; row: number }[]): number {
+  const { map } = ctx.state;
+  let count = 0;
+  for (const step of path) {
+    const tile = getTileAt(map, step.col, step.row);
+    if (!tile || tile.road !== undefined) continue;
+    const index = tileIndex(map, tile.col, tile.row);
+    if (ctx.centres.has(index) || ctx.network.paving.has(index)) continue;
+    count += 1;
   }
-  const groups: RefusalGroup[] = [];
-  for (const reason of order) {
-    const rows = buckets.get(reason);
-    if (rows === undefined || rows.length === 0) continue;
-    groups.push({
-      reason,
-      title: REFUSAL_TITLES[reason],
-      note: reason === 'slots' ? NO_ROUTE_CAPACITY : null,
-      rows,
-    });
-  }
-  return groups;
+  return count;
 }
 
-// --- the one command this sheet sends ---------------------------------------
+/**
+ * The towns of the seat's that a land leg's road would join to the capital:
+ * those `connectedCities` reaches once this leg and every running route's road
+ * are laid, less those the running routes join on their own. The capital's own
+ * fill, so its rules hold (a town is a junction, never through another seat's
+ * ground).
+ */
+export function townsJoinedBy(ctx: TradeContext, path: readonly { col: number; row: number }[]): City[] {
+  const { map } = ctx.state;
+  const assumed = new Set(ctx.network.paving);
+  for (const step of path) assumed.add(tileIndex(map, step.col, step.row));
+  const joined: City[] = [];
+  for (const entry of connectedCities(ctx.state, ctx.seat, assumed)) {
+    if (!ctx.joinedWhenLaid.has(entry.city.id)) joined.push(entry.city);
+  }
+  return joined;
+}
+
+/** "Naju", "Naju and Suwon", "Naju, Suwon and Jinju". */
+function namesList(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]!}`;
+}
+
+/** The hexes of a leg with no road today, whoever will pave them; town centres not counted. */
+function unpavedHexes(ctx: TradeContext, path: readonly { col: number; row: number }[]): number {
+  const { map } = ctx.state;
+  let count = 0;
+  for (const step of path) {
+    const tile = getTileAt(map, step.col, step.row);
+    if (!tile || tile.road !== undefined) continue;
+    if (!ctx.centres.has(tileIndex(map, tile.col, tile.row))) count += 1;
+  }
+  return count;
+}
+
+// --- the five kinds -------------------------------------------------------------
+
+export type RouteKindId = 'richest' | 'feeds' | 'paves' | 'learning' | 'partners';
+
+/** The kinds of route the book ranks, in the order of the chips. */
+export const ROUTE_KINDS: readonly { id: RouteKindId; label: string }[] = [
+  { id: 'richest', label: 'Richest' },
+  { id: 'feeds', label: 'Feeds a town' },
+  { id: 'paves', label: 'Paves a road' },
+  { id: 'learning', label: 'Science and culture' },
+  { id: 'partners', label: 'Foreign partners' },
+];
+
+/** One candidate in a kind: a pair, the way it would go, its score and its one fact. */
+export interface RouteCandidate {
+  row: RouteReadingRow;
+  mode: RouteMode;
+  score: number;
+  /** The fact the kind prints under the pair, in plain words. */
+  fact: string;
+  /** "Paves a road" only: the towns the road would join, by name. */
+  joins?: string;
+}
+
+/** "2 turns away". */
+function turnsAway(turns: number): string {
+  return `${figure(turns)} ${turns === 1 ? 'turn' : 'turns'} away`;
+}
+
+/** The owners this seat already runs a route to: the first route to them is not news. */
+function partnersInTrade(ctx: TradeContext): Set<number> {
+  const owners = new Set<number>();
+  for (const leg of ctx.network.legs) if (leg.to.ownerId !== ctx.seat) owners.add(leg.to.ownerId);
+  return owners;
+}
 
 /**
- * The `buyRoute` a Send would dispatch, or `null` when it cannot.
+ * The candidates of one kind, best first, from one origin or from every town of
+ * the seat's (`origin` null). Each kind is the user's list:
  *
- * The pure half of the button, split out for this file's stated reason: "which
- * pair, in which mode" is the part of Send that can be quietly wrong. The two
- * conditions are exactly the ones the card is drawn under — the gate takes this
- * mode of this pair, and the purse can pay the price — so a card with a live
- * button is a card this answers for.
+ *   · **Richest**: every voice the seat takes, summed, in the way that pays most.
+ *   · **Feeds a town**: turns taken off a town's next citizen.
+ *   · **Paves a road**: a land route to a town of yours that no road joins to
+ *     the capital, and that no running route will join, ranked by what the
+ *     connection would pay. It must pave at least one hex no running route will
+ *     pave (`freshHexes`).
+ *   · **Science and culture**: the routes abroad, which are the only ones that
+ *     pay either.
+ *   · **Foreign partners**: the first route to an empire, ranked by the towns
+ *     the trading post it leaves would bring into range (`postReach`).
  *
- * **The mode is named, always.** The sheet never leans on the command's
- * absent-mode default, because that default is a fact about the path and the
- * card is drawn from the whole gate; a card offering one mode sends that one, a
- * card offering two sends whichever side of the toggle is pressed.
+ * Ties break on the pair's own ids, so the order is a fact about the state.
+ */
+export function routeCandidates(
+  ctx: TradeContext,
+  kind: RouteKindId,
+  origin: number | null,
+): RouteCandidate[] {
+  const out: RouteCandidate[] = [];
+  const offered: { row: RouteReadingRow; mode: RouteMode }[] = [];
+  for (const row of ctx.rows) {
+    if (!row.available) continue;
+    if (origin !== null && row.from.id !== origin) continue;
+    const mode = bestMode(row);
+    if (mode !== null) offered.push({ row, mode });
+  }
+  const turnsOf = (row: RouteReadingRow, mode: RouteMode): number =>
+    legOf(row, mode)?.turns ?? row.turns ?? 0;
+
+  if (kind === 'richest') {
+    for (const { row, mode } of offered) {
+      const total = routeModeTotal(row, mode);
+      if (total <= 0) continue;
+      out.push({ row, mode, score: total * 1000 - turnsOf(row, mode), fact: turnsAway(turnsOf(row, mode)) });
+    }
+  } else if (kind === 'feeds') {
+    // One growth reading for each town, then one division for each caravan.
+    const growth = new Map<number, { surplus: number; remaining: number; without: number | null }>();
+    for (const { row, mode } of offered) {
+      if (row.to.ownerId !== ctx.seat) continue;
+      const pays = row.pays.find((one) => one.mode === mode);
+      if (pays === undefined) continue;
+      const cartFood = pays.total.food + foodCarriedOn(ctx.state, row);
+      if (cartFood <= 0) continue;
+      let town = growth.get(row.to.id);
+      if (town === undefined) {
+        const read = growthReading(ctx, row.to, 0);
+        town = {
+          surplus: read.surplus,
+          remaining: growthThreshold(row.to.population) - row.to.foodBasket,
+          without: read.without,
+        };
+        growth.set(row.to.id, town);
+      }
+      const withCart = turnsToFill(town.remaining, town.surplus + cartFood);
+      if (withCart === null) continue;
+      // A town that would never grow without the caravan is the strongest case.
+      const saved = town.without === null ? 1000 : town.without - withCart;
+      if (saved <= 0) continue;
+      const was = town.without === null ? 'never' : `${figure(town.without)} turns`;
+      out.push({
+        row,
+        mode,
+        score: saved * 1000 + cartFood,
+        fact: `next citizen in ${figure(withCart)}, was ${was}`,
+      });
+    }
+  } else if (kind === 'paves') {
+    for (const { row } of offered) {
+      if (row.to.ownerId !== ctx.seat || !row.modes.includes('land')) continue;
+      const leg = legOf(row, 'land');
+      if (leg === undefined) continue;
+      const fresh = freshHexes(ctx, leg.path);
+      if (fresh < 1) continue;
+      const joined = townsJoinedBy(ctx, leg.path);
+      if (joined.length === 0) continue;
+      let gold = 0;
+      for (const town of joined) gold += connectionGold(town);
+      const joins = namesList(joined.map((town) => town.name));
+      out.push({
+        row,
+        mode: 'land',
+        score: gold * 100000 + joined.length * 1000 + routeModeTotal(row, 'land') * 10 - fresh,
+        fact: `paves ${figure(fresh)} ${fresh === 1 ? 'hex' : 'hexes'} · joins ${joins}${gold > 0 ? `, +${figure(gold)} gold` : ''}`,
+        joins,
+      });
+    }
+  } else if (kind === 'learning') {
+    for (const { row, mode } of offered) {
+      if (row.to.ownerId === ctx.seat) continue;
+      const pays = row.pays.find((one) => one.mode === mode);
+      if (pays === undefined) continue;
+      const learning = pays.total.science + pays.total.culture;
+      if (learning <= 0) continue;
+      out.push({
+        row,
+        mode,
+        score: learning * 100000 + pays.total.gold * 100 - turnsOf(row, mode),
+        fact: turnsAway(turnsOf(row, mode)),
+      });
+    }
+  } else {
+    const trading = partnersInTrade(ctx);
+    for (const { row, mode } of offered) {
+      if (row.to.ownerId === ctx.seat || trading.has(row.to.ownerId)) continue;
+      const people = seatPeople(ctx.state, row.to.ownerId);
+      const more = row.postReach.length;
+      out.push({
+        row,
+        mode,
+        score: more * 100000 + routeModeTotal(row, mode) * 100 - turnsOf(row, mode),
+        fact:
+          more > 0
+            ? `first route to the ${people} · its post brings ${figure(more)} more ${more === 1 ? 'town' : 'towns'} in range`
+            : `first route to the ${people}`,
+      });
+    }
+  }
+  out.sort((a, b) => b.score - a.score || a.row.from.id - b.row.from.id || a.row.to.id - b.row.to.id);
+  return out;
+}
+
+/** How many lines a kind shows at most. */
+export const BOOK_LINES = 30;
+
+/**
+ * The lines the book shows for one kind. From one origin: the kind's order. From
+ * every town: the best route to each far town first (for "Paves a road", the
+ * best road to join each town), so the list is not one town many times, then
+ * the rest.
+ */
+export function bookLines(
+  ctx: TradeContext,
+  kind: RouteKindId,
+  origin: number | null,
+): RouteCandidate[] {
+  const all = routeCandidates(ctx, kind, origin);
+  if (origin !== null) return all.slice(0, BOOK_LINES);
+  const seen = new Set<string>();
+  const first: RouteCandidate[] = [];
+  const rest: RouteCandidate[] = [];
+  for (const entry of all) {
+    const key = entry.joins ?? String(entry.row.to.id);
+    if (seen.has(key)) rest.push(entry);
+    else {
+      seen.add(key);
+      first.push(entry);
+    }
+  }
+  return [...first, ...rest].slice(0, BOOK_LINES);
+}
+
+// --- what each end gets -----------------------------------------------------------
+
+/** One end of a route and what it gets each turn. */
+export interface RouteEnd {
+  /** "Gyeongju gets", "You get", "The Khmer get". */
+  who: string;
+  /** "+5🌾 +4⚙ +3💰". */
+  figures: string;
+  lines: readonly RouteYieldLine[];
+}
+
+/** True when a fold pays nothing at all. */
+function paysNothing(fold: ReturnType<typeof foldRouteYield>): boolean {
+  return (
+    fold.food === 0 &&
+    fold.production === 0 &&
+    fold.gold === 0 &&
+    fold.science === 0 &&
+    fold.culture === 0 &&
+    fold.faith === 0
+  );
+}
+
+/**
+ * **What each end of a route gets**, from the simulation's own lists, with an
+ * end that gets nothing left out (the user, 2026-11-26: "gets nothing should
+ * just be omitted").
+ *
+ * Inside the empire the far town banks the route (`explainRouteYieldBetween`)
+ * and the origin gets only what a card pays it (`explainRouteHomeShareBetween`).
+ * Abroad the seat takes the sender's fold (`explainRouteOwnerYieldBetween`) and
+ * the host's town takes its coin (`explainRouteYieldBetween`).
+ */
+export function routeEnds(
+  state: GameState,
+  from: City,
+  to: City,
+  mode: RouteMode,
+  age?: number,
+): RouteEnd[] {
+  const ends: { who: string; lines: RouteYieldLine[] }[] = [];
+  if (routeIsInternational(from, to)) {
+    ends.push({ who: 'You get', lines: explainRouteOwnerYieldBetween(state, from, to, mode, age) });
+    ends.push({
+      who: `The ${seatPeople(state, to.ownerId)} get`,
+      lines: explainRouteYieldBetween(state, from, to, mode, age),
+    });
+  } else {
+    ends.push({
+      who: `${from.name} gets`,
+      lines: explainRouteHomeShareBetween(state, from, to, mode, age),
+    });
+    ends.push({ who: `${to.name} gets`, lines: explainRouteYieldBetween(state, from, to, mode, age) });
+  }
+  const out: RouteEnd[] = [];
+  for (const end of ends) {
+    const fold = foldRouteYield(end.lines);
+    if (paysNothing(fold)) continue;
+    out.push({ who: end.who, figures: routeFigures(fold), lines: end.lines });
+  }
+  return out;
+}
+
+/** One run of a sentence: words, or a number set in the numbers' face. */
+type SentencePart = string | { n: number };
+
+/**
+ * The road of a chosen route, in plain words, under the paving rule. A sea
+ * route lays none; a land route's hexes are counted against the roads already
+ * laid and the roads running routes will lay.
+ */
+export function roadSentence(ctx: TradeContext, row: RouteReadingRow, mode: RouteMode): SentencePart[] {
+  if (mode === 'sea') return ['By sea. A sea route lays no road.'];
+  const leg = legOf(row, 'land');
+  if (leg === undefined) return [];
+  const length = leg.path.length;
+  const unpaved = unpavedHexes(ctx, leg.path);
+  const fresh = freshHexes(ctx, leg.path);
+  if (unpaved === 0) return ['The road is laid: ', { n: length }, length === 1 ? ' hex.' : ' hexes.'];
+  if (fresh === 0) return ['A running route already paves this road.'];
+  const parts: SentencePart[] = ['Paves ', { n: fresh }, ' of ', { n: length }, ' hexes.'];
+  if (unpaved > fresh) parts.push(' A running route paves ', { n: unpaved - fresh }, ' more.');
+  return parts;
+}
+
+// --- the roads strip ---------------------------------------------------------------
+
+/** The roads strip at the foot, read off `explainEmpireGold` and `readRouteNetwork`. */
+export interface RoadsStrip {
+  /** Hexes carrying a road this seat laid. */
+  laid: number;
+  /** Towns joined to the capital, the capital not counted. */
+  towns: number;
+  /** What the connections pay: the income lines of the ledger. */
+  income: number;
+  /** The road bill: the ledger's road line, as a negative figure, or nought. */
+  upkeep: number;
+  /** The ledger's road line, for the hover: "Road maintenance · 58 hexes". */
+  upkeepSource: string | null;
+  /** Towns a running route will join. */
+  joining: string[];
+  /** Towns of the seat's that no road joins and no running route will. */
+  notJoined: string[];
+}
+
+/**
+ * The strip's figures. The connections are the ledger's income lines (the
+ * connections and a luxury's share of them); the bill is its road line, found
+ * by the words `explainEmpireGold` writes on it. The towns come from the
+ * network reading, so "being joined" uses the same paving rule as the book.
+ */
+export function roadsStrip(ctx: TradeContext, empire: readonly TradeGoldLine[]): RoadsStrip {
+  const { state, seat } = ctx;
+  let laid = 0;
+  for (const tile of state.map.tiles) if (tile.road === seat) laid += 1;
+  let income = 0;
+  for (const line of empire) if (line.kind === 'income') income += line.gold;
+  const roadLine = empire.find((line) => line.source.startsWith('Road maintenance'));
+  const upkeep = roadLine?.gold ?? 0;
+  const capital = capitalCityOf(state, seat);
+  const joining: string[] = [];
+  const notJoined: string[] = [];
+  for (const city of state.cities) {
+    if (city.ownerId !== seat || city.id === capital?.id) continue;
+    if (ctx.connected.has(city.id)) continue;
+    if (ctx.joinedWhenLaid.has(city.id)) joining.push(city.name);
+    else notJoined.push(city.name);
+  }
+  return {
+    laid,
+    towns: ctx.connected.size,
+    income,
+    upkeep,
+    upkeepSource: roadLine?.source ?? null,
+    joining,
+    notJoined,
+  };
+}
+
+// --- the one command this screen sends ------------------------------------------------
+
+/**
+ * The `buyRoute` a hire would dispatch, or `null` when it cannot: the gate
+ * takes this mode of this pair, and the purse can pay. The mode is always
+ * named, never left to the command's default.
  */
 export function buyCommandFor(
   ctx: TradeContext,
@@ -1022,27 +825,11 @@ export function buyCommandFor(
 }
 
 /**
- * **What a Send dispatches** — the cart already bought, or the hire.
- *
- * The R4 ruling (2026-09-09, the user: *"sending a trade route should first aim
- * to re-use a route that's already been purchased"*), as one pure answer. A
- * bought cart is kept, not spent: when its route ends it stands idle where it
- * stopped, and a sheet whose only verb was `buyRoute` charged for a second wagon
- * while the first waited.
- *
- * `startRoute` and `buyRoute` are held to **one pair gate** — `routeStartable`,
- * *"the gate minus the piece"* — so a card the sheet drew as available is a card
- * either verb takes, and the three clauses `startRouteError` adds are all about
- * the wagon (it exists, it is yours, it is idle) and are exactly what
- * `TradeContext.idleCarts` is a list of. That includes the foreign partner: the
- * war and the met-ness are clauses of the shared gate, not of the purse, so a
- * cart is re-sent abroad on the same terms a hire is.
- *
- * **The gold gate applies only to the hire**, which is the ruling's own sentence
- * and the whole reason this is not a flag on `buyCommandFor`: an empire with an
- * empty treasury and a cart in the gates can still open a route.
- *
- * The mode is named always, for `buyCommandFor`'s stated reason.
+ * **What a Send dispatches**: the caravan already bought, or the hire (R4, the
+ * user: *"sending a trade route should first aim to re-use a route that's
+ * already been purchased"*). Both are one command, so a hire is one press:
+ * `buyRoute` mints the caravan in the origin's gates with the route already on
+ * it. The gold gate applies to the hire only.
  */
 type SendCommand =
   | { kind: 'send'; unitId: number; fromCityId: number; toCityId: number; mode: RouteMode }
@@ -1054,8 +841,7 @@ export function sendCommandFor(
   mode: RouteMode,
 ): SendCommand | null {
   if (!row.modes.includes(mode)) return null;
-  // The **first** idle cart, and `TradeContext.idleCarts` is `state.units` order,
-  // which is id order — so two clients looking at one board send the same wagon.
+  // The first idle caravan, in id order, so two clients send the same one.
   const cart = ctx.idleCarts[0];
   if (cart !== undefined) {
     return { kind: 'send', unitId: cart, fromCityId: row.from.id, toCityId: row.to.id, mode };
@@ -1065,32 +851,24 @@ export function sendCommandFor(
 }
 
 /**
- * What the Send button reads, and what it says on hover — the two halves of the
- * ruling's *"the button reads the difference"*.
- *
- * The price appears **only when it would be paid**, which is the point: a player
- * pressing Send on a card while a cart stands idle is not spending anything, and
- * a button quoting a hundred and twenty gold at them would be the sheet lying
- * about the decision it is asking for.
+ * The Send button's two lines. **The price of a hire is on the button and
+ * nowhere else** (the user, 2026-11-26: "it should show on the button").
  */
-export function sendLabel(command: SendCommand | null, price: number): string {
-  if (command === null) return 'Send';
-  return command.kind === 'send' ? 'Send · idle cart' : `Hire · ${figure(price)} gold`;
+export function sendWords(ctx: TradeContext): { verb: string; small: string } {
+  if (!ctx.slotFree) return { verb: 'Send', small: 'no route free' };
+  if (ctx.idleCarts.length > 0) return { verb: 'Send', small: 'the idle caravan' };
+  return { verb: 'Hire and send', small: `${figure(ctx.reading.price)} gold` };
 }
 
-/** What a mode's side of the toggle says. Plain words, the user's own. */
+/** What a mode is called. */
 export const MODE_LABEL: Readonly<Record<RouteMode, string>> = {
   land: 'Land',
   sea: 'Sea',
 };
 
 /**
- * A route's ledger as the title attribute of whatever carries it.
- *
- * The platform's own tooltip rather than an `infoCard`, for the reason the
- * pantheon wheel's houses use one: this is a *screen* and a hover card inside a
- * screen is a second modal surface. The lines are the fold's own sentences,
- * which already name the partner and what was counted.
+ * A route's lines as a title attribute: the fold's own sentences, with any
+ * keyword ref stripped to its name.
  */
 export function routeLedgerTitle(lines: readonly RouteYieldLine[]): string {
   if (lines.length === 0) return 'This route pays nothing yet';
@@ -1102,52 +880,291 @@ export function routeLedgerTitle(lines: readonly RouteYieldLine[]): string {
         line.gold === 0 ? '' : `${signedFigure(line.gold)}${YIELD_GLYPH.gold}`,
         line.science === 0 ? '' : `${signedFigure(line.science)}${YIELD_GLYPH.science}`,
         line.culture === 0 ? '' : `${signedFigure(line.culture)}${YIELD_GLYPH.culture}`,
+        line.faith === 0 ? '' : `${signedFigure(line.faith)}${YIELD_GLYPH.faith}`,
       ].filter((part) => part.length > 0);
-      return `${line.source} ${parts.join(' ')}`;
+      return `${stripRefs(line.source)} ${parts.join(' ')}`;
     })
     .join('\n');
 }
 
+// --- the chart's scene ----------------------------------------------------------------
+
+/** What the book has chosen: the origin, the route, the running route lit. */
+export interface BookChoice {
+  origin: number | null;
+  chosen: { from: number; to: number; mode: RouteMode } | null;
+  /** The caravan of a running route shown on the chart, or `null`. */
+  lit: number | null;
+}
+
+/** A row of the reading by its two town ids. */
+export function rowBetween(ctx: TradeContext, from: number, to: number): RouteReadingRow | undefined {
+  return ctx.rows.find((row) => row.from.id === from && row.to.id === to);
+}
+
 /**
- * How many of each tab's things there are — the figure printed on the cut tab.
- *
- * One function so the four counts are taken from the one reading in one place;
- * a tab whose number disagreed with its own pane would be worse than no number.
+ * The hexes a leg's line is drawn through: the origin's centre, the hexes
+ * walked, and the far town's centre when the leg ends on its doorstep.
  */
-export function tabCounts(
+function legCells(
+  from: City,
+  path: readonly { col: number; row: number }[],
+  to: City,
+): { col: number; row: number }[] {
+  const cells = [{ col: from.col, row: from.row }, ...path];
+  const last = cells[cells.length - 1]!;
+  if (last.col !== to.col || last.row !== to.row) cells.push({ col: to.col, row: to.row });
+  return cells;
+}
+
+/**
+ * **The chart's scene**: the running routes as lines (laid, still paving, by
+ * sea), the chosen route and the hexes it would newly pave, the spokes from an
+ * origin to its listed towns, and how each town is drawn and what a press on it
+ * says. Pure, so "an origin lights the towns it can reach" is a function a test
+ * can call.
+ */
+export function chartScene(
   ctx: TradeContext,
-  groups: readonly PurposeGroup[],
-): Readonly<Record<TradeTabId, number>> {
-  let all = 0;
-  let unavailable = 0;
-  for (const row of ctx.rows) {
-    if (row.available) all += 1;
-    else unavailable += 1;
+  choice: BookChoice,
+  towns: readonly ChartTown[],
+  list: readonly RouteCandidate[],
+  subject: 'send' | 'running' = 'send',
+): ChartScene {
+  const { state } = ctx;
+  const lines: ChartLine[] = [];
+  const litLines: ChartLine[] = [];
+  for (const leg of ctx.network.legs) {
+    if (leg.path === null) continue;
+    const cells = legCells(leg.from, leg.path, leg.to);
+    const lit = choice.lit === leg.unitId;
+    // Routes share roads, so the lit route is drawn last, over the rest.
+    const into = lit ? litLines : lines;
+    if (leg.mode === 'sea') {
+      into.push({ cells, kind: 'sea', lit });
+      continue;
+    }
+    const paving = (step: number): boolean => {
+      const cell = cells[step]!;
+      return ctx.network.paving.has(tileIndex(state.map, cell.col, cell.row));
+    };
+    into.push({ cells, kind: 'laid', lit, steps: (step) => !paving(step) });
+    into.push({ cells, kind: 'paving', lit, steps: paving });
   }
-  let recommended = 0;
-  for (const group of groups) recommended += group.rows.length;
+  lines.push(...litLines);
+
+  const origin = choice.origin;
+  const reach = new Map<number, RouteReadingRow>();
+  if (origin !== null) for (const row of ctx.rows) if (row.from.id === origin) reach.set(row.to.id, row);
+
+  const chosenRow = choice.chosen === null ? undefined : rowBetween(ctx, choice.chosen.from, choice.chosen.to);
+  if (choice.chosen !== null && chosenRow !== undefined) {
+    const leg = legOf(chosenRow, choice.chosen.mode);
+    if (leg !== undefined) {
+      const cells = legCells(chosenRow.from, leg.path, chosenRow.to);
+      // A wide dark casing under the red, so the chosen route reads on the player's own plane.
+      lines.push({ cells, kind: 'pick-case' });
+      lines.push({ cells, kind: choice.chosen.mode === 'sea' ? 'pick-sea' : 'pick' });
+      if (choice.chosen.mode === 'land') {
+        // The steps onto a hex this route would newly pave, under the paving rule.
+        lines.push({
+          cells,
+          kind: 'pick-pave',
+          steps: (step) => {
+            const cell = cells[step]!;
+            const tile = getTileAt(state.map, cell.col, cell.row);
+            if (tile === undefined || tile.road !== undefined) return false;
+            const index = tileIndex(state.map, cell.col, cell.row);
+            return !ctx.centres.has(index) && !ctx.network.paving.has(index);
+          },
+        });
+      }
+    }
+  }
+
+  // The few lines that lead the open list: numbered and named on the chart, a
+  // spoke to each. The rest of the reachable towns are lit and left unnamed.
+  const rank = new Map<number, number>();
+  if (origin !== null) {
+    list.forEach((entry, index) => {
+      if (index < NAMED_LINES && !rank.has(entry.row.to.id)) rank.set(entry.row.to.id, index + 1);
+    });
+  }
+  if (choice.chosen === null && origin !== null) {
+    const from = state.cities.find((city) => city.id === origin);
+    if (from !== undefined) {
+      for (const entry of list.slice(0, NAMED_LINES)) {
+        lines.push({ cells: [from, entry.row.to], kind: 'spoke' });
+      }
+    }
+  }
+  // At rest the seat's capital is named, so the chart has a place to start from.
+  const quiet = origin === null && choice.chosen === null && choice.lit === null;
+  const capital = capitalCityOf(state, ctx.seat)?.id ?? null;
+  const litLeg = choice.lit === null ? undefined : ctx.network.legs.find((leg) => leg.unitId === choice.lit);
+
+  const shown = new Map<number, ChartTownState>();
+  let inReach = 0;
+  let outOfReach = 0;
+  const chosenFrom = choice.chosen?.from ?? null;
+  const chosenTo = choice.chosen?.to ?? null;
+  for (const town of towns) {
+    const owner = town.mine ? 'your town' : `the ${seatPeople(state, town.ownerId)}`;
+    const seen = town.inSight ? '' : ', last seen';
+    const war = town.atWar ? ', at war' : '';
+    const base = `${town.name}, ${owner}${seen}${war}`;
+    const isOrigin = town.id === origin || (origin === null && town.id === chosenFrom);
+    const isDest = town.id === chosenTo;
+    if (origin === null) {
+      const onLit = litLeg !== undefined && (town.id === litLeg.from.id || town.id === litLeg.to.id);
+      shown.set(town.id, {
+        origin: isOrigin,
+        dest: isDest,
+        named: isOrigin || isDest || onLit || (quiet && town.id === capital),
+        focusable: town.mine,
+        say: town.mine ? `${base}. Press to see the routes from here.` : `${base}.`,
+      });
+      continue;
+    }
+    if (town.id === origin) {
+      shown.set(town.id, {
+        origin: true,
+        named: true,
+        focusable: true,
+        say: `${base}. The routes start here. Press to let go.`,
+      });
+      continue;
+    }
+    const row = reach.get(town.id);
+    if (row !== undefined && row.available) {
+      inReach += 1;
+      const ranked = rank.get(town.id);
+      shown.set(town.id, {
+        lit: true,
+        dest: isDest,
+        rank: ranked,
+        named: isDest || ranked !== undefined,
+        focusable: true,
+        say: `${base}. Press to choose this route.`,
+      });
+      continue;
+    }
+    outOfReach += 1;
+    const why = row?.refusal ?? (town.mine ? null : 'out of reach');
+    shown.set(town.id, {
+      dim: true,
+      dest: isDest,
+      focusable: town.mine,
+      say: town.mine
+        ? `${base}. Not reachable from here. Press to send from this town.`
+        : `${base}. Cannot be reached: ${why ?? 'out of reach'}.`,
+    });
+  }
+  let note: string | null = null;
+  if (origin !== null) {
+    note = `${figure(inReach)} ${inReach === 1 ? 'town' : 'towns'} in reach · ${figure(outOfReach)} out of reach`;
+  }
   return {
-    recommended,
-    running: runningRoutes(ctx.state, ctx.seat).length,
-    all,
-    unavailable,
+    lines,
+    towns: shown,
+    note,
+    focused: origin !== null || choice.chosen !== null || choice.lit !== null,
+    subject,
   };
 }
 
-// --- the screen -------------------------------------------------------------
+/**
+ * The land routes the chart's coast keeps on land: every running land route
+ * and every land route the reading offers, each as the hexes it walks with its
+ * two towns. A sea route is not guarded: it is drawn on the sea.
+ */
+export function guardedRoutes(ctx: TradeContext): { col: number; row: number }[][] {
+  const out: { col: number; row: number }[][] = [];
+  for (const leg of ctx.network.legs) {
+    if (leg.mode === 'land' && leg.path !== null) out.push(legCells(leg.from, leg.path, leg.to));
+  }
+  for (const row of ctx.rows) {
+    for (const leg of row.legs) if (leg.mode === 'land') out.push(legCells(row.from, leg.path, row.to));
+  }
+  return out;
+}
+
+/** How many lines of the open list are numbered, named and given a spoke on the chart. */
+export const NAMED_LINES = 5;
+
+/** How near a foreign town must be to one of the seat's for the default view to take it in, in hexes. */
+const NEIGHBOUR_HEXES = 8;
+
+/**
+ * **What the chart frames** (the user, 2026-11-26: "Maybe the zoom can focus on
+ * a route once it's selected?"), with a key that moves only when the choice
+ * moves, so a manual zoom stands until the next choice:
+ *
+ *   · a route chosen by the player: its two towns and the hexes it walks;
+ *   · a running route shown from the Running tab: the same;
+ *   · an origin: the origin and every town it can reach;
+ *   · nothing (or only the route the screen picked for an idle caravan when it
+ *     opened): the seat's own towns and the known towns near them.
+ */
+export function chartFocus(
+  ctx: TradeContext,
+  choice: BookChoice,
+  towns: readonly ChartTown[],
+  picked: boolean,
+): { key: string; cells: { col: number; row: number }[] } {
+  const { state } = ctx;
+  const chosen = picked ? null : choice.chosen;
+  if (chosen !== null) {
+    const row = rowBetween(ctx, chosen.from, chosen.to);
+    const leg = row === undefined ? undefined : legOf(row, chosen.mode);
+    if (row !== undefined && leg !== undefined) {
+      return { key: `route:${chosen.from}:${chosen.to}:${chosen.mode}`, cells: legCells(row.from, leg.path, row.to) };
+    }
+  }
+  if (choice.lit !== null) {
+    const leg = ctx.network.legs.find((entry) => entry.unitId === choice.lit);
+    if (leg !== undefined) {
+      return { key: `lit:${leg.unitId}`, cells: legCells(leg.from, leg.path ?? [], leg.to) };
+    }
+  }
+  if (choice.origin !== null) {
+    const from = state.cities.find((city) => city.id === choice.origin);
+    if (from !== undefined) {
+      const cells: { col: number; row: number }[] = [{ col: from.col, row: from.row }];
+      for (const row of ctx.rows) {
+        if (row.from.id === from.id && row.available) cells.push({ col: row.to.col, row: row.to.row });
+      }
+      return { key: `origin:${from.id}`, cells };
+    }
+  }
+  return { key: 'home', cells: homeCells(state, towns) };
+}
+
+/** The default view: the seat's own towns and the known towns within a short march of one. */
+export function homeCells(state: GameState, towns: readonly ChartTown[]): { col: number; row: number }[] {
+  const own = towns.filter((town) => town.mine);
+  const near = (town: ChartTown): boolean =>
+    own.some(
+      (mine) =>
+        wrappedDistance(state.map, offsetToAxial(mine.col, mine.row), offsetToAxial(town.col, town.row)) <=
+        NEIGHBOUR_HEXES,
+    );
+  return towns.filter((town) => town.mine || near(town)).map((town) => ({ col: town.col, row: town.row }));
+}
+
+// --- the screen -----------------------------------------------------------------------
 
 export interface TradeScreen {
   readonly isOpen: boolean;
   /**
-   * Opens the sheet. The argument is kept for the four doors that still name a
-   * caravan (the unit sheet's link, chiefly) and is ignored: since R1 a route is
-   * **bought**, not carried by a piece the player picked, so there is no chooser
-   * left to honour. Dropping the parameter would be a change to every caller.
+   * Opens the screen. The argument is kept for the doors that still name a
+   * caravan (the unit sheet's link) and is ignored: a route is bought, not
+   * carried by a piece the player picked.
    */
   open(chooserUnitId?: number | null): void;
   close(): void;
   toggle(): void;
-  /** The state changed. Repaints iff the sheet is up and the reading moved. */
+  /** The state changed. Repaints if the screen is up and anything it shows moved. */
   refresh(): void;
   dispose(): void;
 }
@@ -1157,63 +1174,34 @@ interface TradeScreenOptions {
   body: HTMLElement;
   closeButton: HTMLElement;
   trigger?: HTMLElement;
-  /**
-   * The other controls that open this sheet, for the focus return and the
-   * `aria-expanded` mirror. Batch SS2 used it for a bar tab beside the corner
-   * panel's quick button; since batch SS2b each sheet has one door, so nothing
-   * passes it today. See `modalShell.ts`.
-   */
+  /** The other controls that open this screen. See `modalShell.ts`. */
   doors?: () => readonly (HTMLElement | null | undefined)[];
   getState: () => GameState;
   getPlayerId: () => number;
-  /**
-   * Hires the route. The sheet never mutates state itself.
-   *
-   * Two ids and a mode, because the command is `buyRoute { fromCityId,
-   * toCityId, mode }` (batch R1): there is no unit to name — the caravan is
-   * minted in the origin's gates by the reducer with the route already on it.
-   */
+  /** Hires and sends a route in one command (`buyRoute`). The screen never changes state itself. */
   buyRoute: (fromCityId: number, toCityId: number, mode: RouteMode) => void;
-  /**
-   * Sends a cart this seat already owns — `controls.startRouteFrom` (R4).
-   *
-   * Beside `buyRoute` rather than folded into it, because they are two commands
-   * held to two gates: this one names a wagon and is free, that one names none
-   * and charges the treasury. Which of the two a press dispatches is
-   * `sendCommandFor`'s answer and nothing this file decides twice.
-   */
+  /** Sends a caravan this seat already owns (`startRoute`, R4). */
   startRoute: (unitId: number, fromCityId: number, toCityId: number, mode: RouteMode) => void;
-  /** Ends a route now and frees the slot. The cart stands idle. */
+  /** Ends a route now and frees the slot. The caravan stands idle. */
   cancelRoute: (unitId: number) => void;
-  /** Brings a cell into view. `controls.panTo`, which is `MapView`'s to drive. */
+  /** Brings a cell into view on the board. */
   panTo: (cell: { col: number; row: number }) => void;
   onOpen?: () => void;
 }
 
-function button(className: string, label: string): HTMLButtonElement {
+type BookTab = 'send' | 'running';
+
+function button(className: string, label?: string): HTMLButtonElement {
   const node = element('button', className, label) as HTMLButtonElement;
   node.type = 'button';
   return node;
 }
 
 /**
- * A composed figure written into an element **with every voice in its own ink**
- * — the whole of R3's first half (the user, 2026-09-09: *"colorize the yields
- * in the trade screen"*).
- *
- * One run per voice (`tradeFigureRuns`), each in a `.trade-yield.is-⟨voice⟩`
- * span, and the class carries the colour for the number *and* the mark at once:
- * a drawn mark is `currentColor`-masked, so it takes the ink of whatever span it
- * sits in. There is no second rule for the glyph, and there cannot be one to
- * disagree with.
- *
- * The separator between runs is a plain space **outside** the spans, so nothing
- * coloured has a space hanging off its front — and on the cards, where
- * `.trade-yields` is a flex row, a whitespace-only run is not a flex item at all
- * and the `gap` does the spacing it always did.
- *
- * The class stays on every run, voiced or not, so "nothing yet" is set in the
- * same mono as a figure rather than falling back to the copy face.
+ * A composed figure written with every voice in its own ink (batch R3, the
+ * user: *"colorize the yields in the trade screen"*). One run for each voice
+ * (`tradeFigureRuns`); the drawn mark is `currentColor`-masked, so it takes
+ * the ink of its run.
  */
 function setTradeFigures(node: HTMLElement, text: string): void {
   const fragment = document.createDocumentFragment();
@@ -1226,631 +1214,719 @@ function setTradeFigures(node: HTMLElement, text: string): void {
   node.replaceChildren(fragment);
 }
 
-/** A figure in mono, each voice in its own ink. See `setTradeFigures`. */
 function figuresNode(className: string, text: string): HTMLElement {
   const node = element('span', className);
   setTradeFigures(node, text);
   return node;
 }
 
+/** A sentence with its numbers in the numbers' face. */
+function sentenceNode(className: string, parts: readonly SentencePart[]): HTMLElement {
+  const node = element('span', className);
+  for (const part of parts) {
+    if (typeof part === 'string') node.append(document.createTextNode(part));
+    else node.append(element('b', 'cv-num', figure(part.n)));
+  }
+  return node;
+}
+
+/** A small swatch in an empire's ink, beside a foreign town's name. */
+function swatch(state: GameState, ownerId: number): HTMLElement {
+  const node = element('i', 'cv-swatch');
+  node.style.setProperty('--cv-ink', playerById(state, ownerId)?.color ?? '#56505a');
+  node.setAttribute('aria-hidden', 'true');
+  return node;
+}
+
 export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
   const { overlay, body, closeButton, trigger } = options;
 
-  /** Which cut tab is bound into the leaf. Per-opening state, like `hidden`. */
-  let tab: TradeTabId = 'recommended';
-  /** The mode a pair is currently read in, where the player has said. Per opening. */
-  const modeChoice = new Map<string, RouteMode>();
-  let filters: RouteFilters = { ...ALL_ROUTE_FILTERS };
-  let sort: RouteSortKey = 'pay';
-  /** Which origin folds are open on the All-routes tab. */
-  const openOrigins = new Set<number>();
-  /**
-   * **The fingerprint of what is on the paper** (the `MapView.noteStateChanged`
-   * idiom, one system over).
-   *
-   * The sheet's rows are rebuilt only when this string moves, which is the
-   * second half of the performance ruling: `readRoutes` is memoised on the
-   * revision, so a redraw that changed nothing used to still tear down and
-   * rebuild a hundred rows of DOM. The revision is in it because the reading
-   * is; everything else in it is a control on this sheet.
-   */
+  // The sheet wears the dark table (the audit's rule 1), as In play does.
+  overlay.querySelector('.statecraft-sheet')?.classList.add('trade-sheet');
+  body.classList.add('trade-body');
+  const head = overlay.querySelector('.statecraft-head');
+  const facts = element('p', 'cv-facts');
+  if (head) head.insertBefore(facts, closeButton);
+  closeButton.title = 'Close (Esc)';
+
+  // Per opening: the book's choices. Reset by `onShow`.
+  let tab: BookTab = 'send';
+  let kind: RouteKindId = 'richest';
+  let choice: BookChoice = { origin: null, chosen: null, lit: null };
+  /** A line about the last press: sent, cancelled, or why a town cannot be reached. */
+  let said: { text: string; wanting: boolean } | null = null;
+  /** True until the first paint of an opening, which picks the default route. */
+  let fresh = true;
+  /** The fingerprint of what is drawn. A paint that would draw the same is skipped. */
   let painted: string | null = null;
+  /** The turn and seat the chart's ground was built for. */
+  let worldKey: string | null = null;
+  /** Which list the book shows (tab, kind, origin), so a new list opens at its top. */
+  let shownList: string | null = null;
+  /** True while the chosen route is the one the screen picked for an idle caravan, not the player. */
+  let picked = false;
+  /** The chart's last framing (`chartFocus`): the chart moves only when this changes. */
+  let framedKey: string | null = null;
 
-  function pairKey(from: number, to: number): string {
-    return `${from}:${to}`;
-  }
+  let chart: CaravanChart | null = null;
+  let room: HTMLElement | null = null;
+  let book: HTMLElement | null = null;
+  let strip: HTMLElement | null = null;
+  /** The last paint's context and list, for the handlers. */
+  let current: { ctx: TradeContext; list: RouteCandidate[] } | null = null;
 
-  function chosenMode(row: RouteReadingRow): RouteMode {
-    const said = modeChoice.get(pairKey(row.from.id, row.to.id));
-    if (said !== undefined && row.modes.includes(said)) return said;
-    return bestMode(row) ?? 'land';
+  function build(): void {
+    if (room !== null) return;
+    chart = createCaravanChart({ onTown: pressTown });
+    room = element('div', 'cv-room');
+    book = element('aside', 'cv-book');
+    book.setAttribute('aria-label', 'Route book');
+    strip = element('section', 'cv-roads');
+    strip.setAttribute('aria-label', 'Roads');
+    room.append(chart.root, book, strip);
+    body.replaceChildren(room);
   }
 
   function fingerprint(state: GameState, seat: number): string {
-    const said = [...modeChoice.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const chosen = choice.chosen;
     return [
       state.revision,
       seat,
       tab,
-      sort,
-      `${String(filters.own)}${String(filters.abroad)}${String(filters.land)}${String(filters.sea)}`,
-      [...openOrigins].sort((a, b) => a - b).join(','),
-      said.map(([key, mode]) => `${key}=${mode}`).join(','),
+      kind,
+      choice.origin ?? '-',
+      chosen === null ? '-' : `${chosen.from}:${chosen.to}:${chosen.mode}`,
+      choice.lit ?? '-',
+      said === null ? '-' : said.text,
     ].join('|');
   }
 
-  // --- the masthead ---------------------------------------------------------
+  // --- the presses -------------------------------------------------------------
 
-  /**
-   * "The Caravans of Crimson", the purse, and the idle slots — **and no turn**
-   * (the user's mark of 2026-09-09: no clock line in a masthead).
-   *
-   * The two figures beside the title are the two the whole sheet is gated on:
-   * what a route costs against what is in the purse, and whether there is a
-   * slot to put one in.
-   */
-  function drawMasthead(ctx: TradeContext): HTMLElement {
-    const head = element('div', 'trade-masthead');
-    const title = element('h3', 'trade-masthead-title', 'The Caravans ');
-    title.append(element('em', '', `of ${ctx.seatName}`));
-    head.append(title);
-    const idle = Math.max(0, ctx.reading.slots - ctx.reading.used);
-    const purse = element('p', 'trade-purse');
-    purse.append(element('b', '', figure(ctx.gold)));
-    purse.append(document.createTextNode(' gold in the purse · '));
-    purse.append(element('b', '', figure(idle)));
-    purse.append(document.createTextNode(` of ${figure(ctx.reading.slots)} slots idle`));
-    // **The third figure, and it is the one R4 exists for**: the carts already
-    // bought and standing about. It rides the purse line rather than a line of
-    // its own because it belongs to the same sentence — what this empire has to
-    // spend on a route is a purse *and* a wagon, and the wagon is the cheaper
-    // half.
-    if (ctx.idleCarts.length > 0) {
-      purse.append(document.createTextNode(' · '));
-      purse.append(element('b', '', figure(ctx.idleCarts.length)));
-      purse.append(document.createTextNode(' carts idle'));
+  function pressTown(id: number): void {
+    const ctx = current?.ctx;
+    if (!ctx) return;
+    const town = ctx.state.cities.find((city) => city.id === id);
+    const mine = town?.ownerId === ctx.seat;
+    said = null;
+    choice.lit = null;
+    if (choice.origin === null) {
+      if (!mine) return;
+      choice = { origin: id, chosen: null, lit: null };
+      tab = 'send';
+      draw();
+      return;
     }
-    head.append(purse);
-    // **What the next hire costs, and why** (batch TR2): the price rises with
-    // each route running, so the figure on a Hire button is not a fixed fact of
-    // the game, and the line says what moves it. The hover is the price's own
-    // ledger (`explainRoutePrice`'s lines, through the reading), so the figure
-    // and its sum cannot disagree.
-    const per = RULES.trade.routePricePerRunningRoute;
-    const hire = element('p', 'trade-idle-carts');
-    hire.append(document.createTextNode('Next hire: '));
-    hire.append(element('b', '', figure(ctx.reading.price)));
-    hire.append(
-      document.createTextNode(
-        per > 0 ? ` gold — each route running adds ${figure(per)} gold` : ' gold',
-      ),
-    );
-    hire.title = ctx.reading.priceLines
-      .map((line) => `${line.source} ${signedFigure(line.amount)}`)
-      .join(' · ');
-    head.append(hire);
-    // Said once more, plainly, under the masthead: the count alone is a number,
-    // and what a player needs to know is what the Send button will do with it.
-    if (ctx.idleCarts.length > 0) {
-      const note = element('p', 'trade-idle-carts');
-      note.append(document.createTextNode('Idle carts: '));
-      note.append(element('b', '', figure(ctx.idleCarts.length)));
-      note.append(document.createTextNode(' — a Send uses one before hiring'));
-      head.append(note);
+    if (choice.origin === id) {
+      choice = { origin: null, chosen: null, lit: null };
+      draw();
+      return;
     }
-    return head;
-  }
-
-  /**
-   * The ledger's four tabs, drawn as filter chips (Quiet Table, build stage 1;
-   * the user: "Let's keep the tab text the same"). The words and the counts
-   * are today's, and they still behave as tabs, one open at a time: only the
-   * look changed (`.trade-tab` in `style.css`).
-   */
-  function drawIndex(counts: Readonly<Record<TradeTabId, number>>): HTMLElement {
-    const index = element('div', 'trade-index');
-    index.setAttribute('role', 'tablist');
-    index.setAttribute('aria-label', 'The ledger’s index');
-    for (const entry of TRADE_TABS) {
-      const node = button('trade-tab', entry.label);
-      node.setAttribute('role', 'tab');
-      node.setAttribute('aria-selected', String(tab === entry.id));
-      node.dataset.pane = entry.id;
-      node.append(element('span', 'trade-tab-n', figure(counts[entry.id])));
-      node.addEventListener('click', () => {
-        tab = entry.id;
+    const row = rowBetween(ctx, choice.origin, id);
+    if (row === undefined || !row.available) {
+      if (mine) {
+        choice = { origin: id, chosen: null, lit: null };
         draw();
-      });
-      index.append(node);
-    }
-    return index;
-  }
-
-  // --- one card -------------------------------------------------------------
-
-  /**
-   * The Land | Sea control, or a single chip where one mode is all there is.
-   *
-   * The user's final mark of record: a mode is **not prose** anywhere on this
-   * sheet. Pressing a side re-reads the card — the yields and the facts are the
-   * fold for the chosen mode — which is done by writing the choice down and
-   * repainting, so there is one place that decides what a card says and it is
-   * `routeCard`.
-   */
-  function drawModeControl(row: RouteReadingRow, mode: RouteMode): HTMLElement {
-    if (row.modes.length === 1) {
-      const only = row.modes[0]!;
-      const chip = element('span', `trade-chip is-${only}`, MODE_LABEL[only]);
-      return chip;
-    }
-    const group = element('span', 'trade-mode');
-    group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', 'by land or by sea');
-    for (const one of ROUTE_MODES) {
-      const node = button('', MODE_LABEL[one]);
-      const offered = row.modes.includes(one);
-      node.setAttribute('aria-pressed', String(offered && one === mode));
-      node.disabled = !offered;
-      if (offered) {
-        node.addEventListener('click', () => {
-          modeChoice.set(pairKey(row.from.id, row.to.id), one);
-          draw();
-        });
+        return;
       }
-      group.append(node);
+      const from = ctx.state.cities.find((city) => city.id === choice.origin);
+      const name = chart?.towns.find((each) => each.id === id)?.name ?? town?.name ?? 'That town';
+      said = {
+        text: `${name} cannot be reached from ${from?.name ?? 'here'}: ${row?.refusal ?? 'it is out of reach'}.`,
+        wanting: true,
+      };
+      choice.chosen = null;
+      draw();
+      return;
     }
-    return group;
+    const listed = current?.list.find((entry) => entry.row.to.id === id && entry.row.from.id === choice.origin);
+    choose(row, listed?.mode ?? bestMode(row) ?? 'land');
   }
 
-  /**
-   * **The one write this sheet makes**, and since R4 it is one of two commands.
-   *
-   * Both go out through here so the decision is taken once: `sendCommandFor`
-   * says which, and this dispatches it.
-   *
-   * **The sheet stays open** (the user, 2026-11-18: "the trade route screen
-   * should not close after buying a route, oftentimes i want to purchase
-   * multiple"). It used to close and move the camera to the origin town. Now it
-   * draws again, so the new route shows in the list and the next send is one
-   * press away. The camera still goes to the origin town, so the cart is in
-   * view when the player closes the sheet.
-   */
-  function dispatchSend(command: SendCommand, from: City): void {
+  function choose(row: RouteReadingRow, mode: RouteMode): void {
+    picked = false;
+    choice.chosen = { from: row.from.id, to: row.to.id, mode };
+    choice.lit = null;
+    said = null;
+    tab = 'send';
+    draw();
+  }
+
+  function send(): void {
+    const ctx = current?.ctx;
+    const chosen = choice.chosen;
+    if (!ctx || chosen === null || !ctx.slotFree) return;
+    const row = rowBetween(ctx, chosen.from, chosen.to);
+    if (row === undefined) return;
+    const command = sendCommandFor(ctx, row, chosen.mode);
+    if (command === null) return;
+    const before = usedRouteSlots(ctx.state, ctx.seat);
     if (command.kind === 'send') {
       options.startRoute(command.unitId, command.fromCityId, command.toCityId, command.mode);
     } else {
       options.buyRoute(command.fromCityId, command.toCityId, command.mode);
     }
-    options.panTo({ col: from.col, row: from.row });
+    // The screen stays open (the user, 2026-11-18: "oftentimes i want to
+    // purchase multiple"); the camera goes to the origin for when it closes.
+    options.panTo({ col: row.from.col, row: row.from.row });
+    const after = usedRouteSlots(options.getState(), options.getPlayerId());
+    if (after > before) {
+      said = {
+        text: `Sent: ${row.from.name} to ${row.to.name}, ${command.kind === 'send' ? 'with the idle caravan' : 'with a hired caravan'}.`,
+        wanting: false,
+      };
+      choice.chosen = null;
+    }
     draw();
   }
 
-  /** Send, and what it would cost under it. */
-  function drawSend(ctx: TradeContext, row: RouteReadingRow, mode: RouteMode): HTMLElement {
-    const foot = element('div', 'trade-card-foot');
-    const command = sendCommandFor(ctx, row, mode);
-    const send = button('trade-send', sendLabel(command, ctx.reading.price));
-    if (command === null) {
-      send.disabled = true;
-      send.title = ctx.spendable < ctx.reading.price
-        ? `The hire costs ${figure(ctx.reading.price)} gold`
-        : 'This route cannot be sent by that way';
-    } else {
-      send.title =
-        command.kind === 'send'
-          ? `Send the cart standing idle, from ${cityDisplayName(ctx.state, row.from)} — no coin`
-          : `Hire a caravan from ${cityDisplayName(ctx.state, row.from)} for ${figure(ctx.reading.price)} gold`;
-      send.addEventListener('click', () => {
-        dispatchSend(command, row.from);
+  function cancel(route: RunningRoute): void {
+    options.cancelRoute(route.unitId);
+    said = { text: `Cancelled: ${route.fromName} to ${route.toName}. The caravan is idle.`, wanting: false };
+    if (choice.lit === route.unitId) choice.lit = null;
+    draw();
+  }
+
+  // --- the head ------------------------------------------------------------------
+
+  function drawFacts(ctx: TradeContext): void {
+    facts.replaceChildren();
+    facts.append(element('b', 'cv-num', figure(ctx.reading.used)));
+    facts.append(document.createTextNode(' of '));
+    facts.append(element('b', 'cv-num', figure(ctx.reading.slots)));
+    facts.append(document.createTextNode(ctx.reading.slots === 1 ? ' route' : ' routes'));
+    const purse = figuresNode('cv-purse', `${figure(Math.floor(ctx.gold))}${YIELD_GLYPH.gold}`);
+    purse.title = 'Gold in the treasury';
+    facts.append(purse);
+  }
+
+  // --- the book -------------------------------------------------------------------
+
+  function drawTabs(ctx: TradeContext): HTMLElement {
+    const tabs = element('div', 'cv-tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Route book');
+    const entries: { id: BookTab; label: string; count?: number }[] = [
+      { id: 'send', label: 'Send a caravan' },
+      { id: 'running', label: 'Running', count: ctx.network.legs.length },
+    ];
+    for (const entry of entries) {
+      const node = button('cv-tab', entry.label);
+      node.setAttribute('role', 'tab');
+      node.setAttribute('aria-selected', String(tab === entry.id));
+      node.dataset.key = `tab:${entry.id}`;
+      if (entry.count !== undefined) node.append(element('b', 'cv-num', figure(entry.count)));
+      node.addEventListener('click', () => {
+        tab = entry.id;
+        said = null;
+        draw();
       });
+      tabs.append(node);
     }
-    foot.append(send);
-    // The price stands beside the button only where the button would spend it;
-    // a card that would re-use a cart says so in the same slot instead.
-    if (command !== null && command.kind === 'send') {
-      const free = element('span', 'trade-price is-free', '—');
-      free.append(element('small', '', 'no coin'));
-      foot.append(free);
+    return tabs;
+  }
+
+  /** "From Hanseong ×", or "From any of your towns", and the idle caravan. */
+  function drawFrom(ctx: TradeContext): HTMLElement {
+    const line = element('div', 'cv-from');
+    line.append(element('span', 'cv-from-k', 'From'));
+    const origin = choice.origin === null ? undefined : ctx.state.cities.find((city) => city.id === choice.origin);
+    if (origin !== undefined) {
+      const chip = element('span', 'cv-from-town', origin.name);
+      const clear = button('cv-from-x', '×');
+      clear.setAttribute('aria-label', 'Send from any of your towns');
+      clear.title = 'Send from any of your towns';
+      clear.dataset.key = 'from:clear';
+      clear.addEventListener('click', () => {
+        choice = { origin: null, chosen: null, lit: null };
+        said = null;
+        draw();
+      });
+      chip.append(clear);
+      line.append(chip);
     } else {
-      const price = element('span', 'trade-price', figure(ctx.reading.price));
-      price.append(element('small', '', 'gold'));
-      foot.append(price);
+      line.append(element('span', 'cv-from-any', 'any of your towns'));
     }
-    return foot;
-  }
-
-  /** The pair, the far town in its own empire's ink when it is not ours. */
-  function drawPair(card: RouteCard): HTMLElement {
-    const pair = element('div', 'trade-card-pair');
-    pair.append(document.createTextNode(card.fromName));
-    pair.append(element('span', 'trade-arrow', '→'));
-    pair.append(
-      card.rivalName === null
-        ? document.createTextNode(card.toName)
-        : element('span', 'trade-rival', card.toName),
-    );
-    return pair;
-  }
-
-  function drawFacts(facts: readonly TradeFact[]): HTMLElement {
-    const line = element('div', 'trade-facts');
-    for (const fact of facts) {
-      const item = element('span', 'trade-fact');
-      item.append(element('span', 'trade-fact-k', fact.key));
-      item.append(document.createTextNode(fact.text));
-      line.append(item);
+    // The idle caravan, named here and only here (the user: no caravan badges
+    // on the chart). A press sends from the town it stands in.
+    const cartId = ctx.idleCarts[0];
+    if (cartId !== undefined) {
+      const cart = ctx.state.units.find((unit) => unit.id === cartId);
+      const town =
+        cart === undefined
+          ? undefined
+          : ctx.state.cities.find((city) => city.col === cart.col && city.row === cart.row && city.ownerId === ctx.seat);
+      const words = ctx.idleCarts.length === 1 ? 'idle caravan' : `${figure(ctx.idleCarts.length)} idle caravans`;
+      if (town !== undefined) {
+        const idle = button('cv-idle', `${words} at ${town.name}`);
+        idle.title = `Send from ${town.name}`;
+        idle.dataset.key = 'from:idle';
+        idle.addEventListener('click', () => {
+          choice = { origin: town.id, chosen: null, lit: null };
+          said = null;
+          draw();
+        });
+        line.append(idle);
+      } else {
+        line.append(element('span', 'cv-idle is-quiet', words));
+      }
     }
     return line;
   }
 
-  function drawCard(ctx: TradeContext, row: RouteReadingRow, mode: RouteMode, best: boolean): HTMLElement {
-    const card = routeCard(ctx, row, mode);
-    const node = element('article', best ? 'trade-card is-best' : 'trade-card');
-    node.dataset.pair = pairKey(row.from.id, row.to.id);
-    node.title = routeLedgerTitle(card.lines);
-    node.append(drawPair(card));
-
-    const chips = element('div', 'trade-card-chips');
-    chips.append(drawModeControl(row, mode));
-    if (card.rivalName !== null) {
-      chips.append(element('span', 'trade-chip is-abroad', card.rivalName));
-    } else {
-      chips.append(element('span', 'trade-chip', 'own'));
-    }
-    chips.append(figuresNode('trade-yields', card.figures));
-    node.append(chips);
-
-    node.append(drawFacts(card.facts));
-    node.append(drawSend(ctx, row, mode));
-    return node;
-  }
-
-  // --- the four panes -------------------------------------------------------
-
-  function drawRecommended(ctx: TradeContext, groups: readonly PurposeGroup[]): HTMLElement {
-    const pane = element('section', 'trade-pane');
-    if (groups.length === 0) {
-      pane.append(
-        element(
-          'p',
-          'sc-none',
-          'No caravan can set out today. The other tabs say what is running and why the rest are shut.',
-        ),
-      );
-      return pane;
-    }
-    for (const group of groups) {
-      const block = element('div', 'trade-purpose');
-      const head = element('header', 'trade-purpose-head');
-      const title = element('h4', 'trade-purpose-title', group.title);
-      title.append(element('small', '', group.blurb));
-      head.append(title);
-      block.append(head);
-      const grid = element('div', 'trade-cards');
-      group.rows.forEach((entry, index) => {
-        grid.append(drawCard(ctx, entry.row, chosenModeIn(entry), index === 0));
+  function drawKinds(ctx: TradeContext): HTMLElement {
+    const kinds = element('div', 'cv-kinds');
+    kinds.setAttribute('role', 'tablist');
+    kinds.setAttribute('aria-label', 'Kind of route');
+    for (const entry of ROUTE_KINDS) {
+      const node = button('cv-kind', entry.label);
+      node.setAttribute('role', 'tab');
+      node.setAttribute('aria-selected', String(kind === entry.id));
+      node.dataset.key = `kind:${entry.id}`;
+      // A count only from one origin: the lists are worked out for it alone.
+      if (choice.origin !== null) {
+        node.append(element('b', 'cv-num', figure(routeCandidates(ctx, entry.id, choice.origin).length)));
+      }
+      node.addEventListener('click', () => {
+        kind = entry.id;
+        said = null;
+        draw();
       });
-      block.append(grid);
-      pane.append(block);
+      kinds.append(node);
     }
-    return pane;
+    return kinds;
   }
 
-  /**
-   * A recommended card's mode: the player's own choice if they have made one for
-   * this pair, otherwise the mode the group picked it *for*.
-   *
-   * The group's own mode is the default rather than `bestMode` because a group
-   * makes an argument about a mode — "Paves a road" is about a land cart — and
-   * opening its card on the sea would be the heading disagreeing with the card
-   * under it.
-   */
-  function chosenModeIn(entry: { row: RouteReadingRow; mode: RouteMode }): RouteMode {
-    const said = modeChoice.get(pairKey(entry.row.from.id, entry.row.to.id));
-    if (said !== undefined && entry.row.modes.includes(said)) return said;
-    return entry.mode;
+  /** The ends of a route as figures, each labelled when the pair alone does not say whose. */
+  function drawEnds(ctx: TradeContext, row: RouteReadingRow, mode: RouteMode, compact: boolean): HTMLElement {
+    return endsNode(ctx, row.from, row.to, mode, compact);
+  }
+
+  function endsNode(
+    ctx: TradeContext,
+    from: City,
+    to: City,
+    mode: RouteMode,
+    compact: boolean,
+    age?: number,
+  ): HTMLElement {
+    const box = element('span', compact ? 'cv-ends' : 'cv-ends is-full');
+    const row = { from, to };
+    const ends = routeEnds(ctx.state, from, to, mode, age);
+    const abroad = routeIsInternational(from, to);
+    for (const end of ends) {
+      const one = element('span', 'cv-gets');
+      one.title = routeLedgerTitle(end.lines);
+      // In a list line a route inside the empire pays its far town, which the
+      // pair already names; only a second end needs its name.
+      const label = compact
+        ? abroad
+          ? end.who === 'You get'
+            ? 'you'
+            : 'they'
+          : end.who === `${row.to.name} gets`
+            ? null
+            : row.from.name
+        : end.who;
+      if (label !== null) one.append(element('em', 'cv-gets-k', label));
+      one.append(figuresNode('cv-figs', end.figures));
+      box.append(one);
+    }
+    return box;
+  }
+
+  function wayChip(mode: RouteMode): HTMLElement {
+    const chip = element('span', `cv-way is-${mode}`, mode === 'sea' ? 'sea' : 'land');
+    return chip;
+  }
+
+  function drawList(ctx: TradeContext, list: readonly RouteCandidate[]): HTMLElement {
+    const box = element('div', 'cv-list');
+    box.setAttribute('role', 'listbox');
+    box.setAttribute('aria-label', 'Routes');
+    if (!ctx.slotFree) {
+      box.append(element('p', 'cv-none', NO_ROUTE_CAPACITY));
+      return box;
+    }
+    if (list.length === 0) {
+      box.append(element('p', 'cv-none', emptyWords(ctx)));
+      return box;
+    }
+    list.forEach((entry, index) => {
+      const { row, mode } = entry;
+      const chosen =
+        choice.chosen !== null &&
+        choice.chosen.from === row.from.id &&
+        choice.chosen.to === row.to.id;
+      const line = button('cv-cand');
+      line.setAttribute('role', 'option');
+      line.setAttribute('aria-selected', String(chosen));
+      line.dataset.key = `cand:${row.from.id}:${row.to.id}`;
+      line.dataset.index = String(index);
+      line.append(element('span', 'cv-no', figure(index + 1)));
+      const pair = element('span', 'cv-pair');
+      if (choice.origin === null) pair.append(document.createTextNode(`${row.from.name} `));
+      pair.append(element('span', 'cv-arrow', '→'));
+      pair.append(element('b', '', row.to.name));
+      if (row.to.ownerId !== ctx.seat) pair.append(swatch(ctx.state, row.to.ownerId));
+      line.append(pair);
+      line.append(drawEnds(ctx, row, mode, true));
+      const fact = element('span', 'cv-fact');
+      fact.append(wayChip(mode), document.createTextNode(entry.fact));
+      line.append(fact);
+      line.setAttribute(
+        'aria-label',
+        `${index + 1}. ${row.from.name} to ${row.to.name}, by ${mode}. ${entry.fact}.`,
+      );
+      line.addEventListener('click', () => choose(row, mode));
+      box.append(line);
+    });
+    if (kind === 'paves') {
+      const joining = ctx.state.cities.filter(
+        (city) => city.ownerId === ctx.seat && !ctx.connected.has(city.id) && ctx.joinedWhenLaid.has(city.id),
+      );
+      if (joining.length > 0) box.append(element('p', 'cv-none is-note', joiningWords(joining)));
+    }
+    return box;
+  }
+
+  function joiningWords(joining: readonly City[]): string {
+    const list = namesList(joining.map((city) => city.name));
+    return `${list} ${joining.length === 1 ? 'is' : 'are'} left out: a running route already paves that road.`;
+  }
+
+  function emptyWords(ctx: TradeContext): string {
+    const here = choice.origin === null ? '' : ' from here';
+    if (kind === 'paves') {
+      const joining = ctx.state.cities.filter(
+        (city) => city.ownerId === ctx.seat && !ctx.connected.has(city.id) && ctx.joinedWhenLaid.has(city.id),
+      );
+      const none = `No route${here} lays a road to a town that is not joined.`;
+      return joining.length > 0 ? `${none} ${joiningWords(joining)}` : none;
+    }
+    if (kind === 'feeds') return `No route${here} would make a town grow faster.`;
+    if (kind === 'partners') return 'You already trade with every empire in reach.';
+    if (kind === 'learning') return `No route${here} pays science or culture.`;
+    return `No caravan can set out${here}.`;
+  }
+
+  /** The chosen route's card: both ends, the way, the turns, the road, and Send. */
+  function drawDetail(ctx: TradeContext): HTMLElement {
+    const chosen = choice.chosen;
+    const row = chosen === null ? undefined : rowBetween(ctx, chosen.from, chosen.to);
+    if (chosen === null || row === undefined || !row.modes.includes(chosen.mode)) {
+      const empty = element('div', said?.wanting === true ? 'cv-detail is-said' : 'cv-detail is-empty');
+      if (said !== null) {
+        empty.append(element('p', said.wanting ? 'cv-said wanting' : 'cv-said', said.text));
+        empty.setAttribute('role', 'status');
+      } else if (ctx.slotFree) {
+        empty.append(
+          element(
+            'p',
+            'cv-hint',
+            choice.origin === null
+              ? 'Press one of your towns on the chart, or a route in the list.'
+              : 'Press a lit town on the chart, or a route in the list.',
+          ),
+        );
+      }
+      return empty;
+    }
+    const card = element('div', 'cv-detail');
+    const top = element('div', 'cv-d-pair');
+    top.append(element('b', '', row.from.name), element('span', 'cv-arrow', ' → '), element('b', '', row.to.name));
+    card.append(top);
+    card.append(drawEnds(ctx, row, chosen.mode, false));
+
+    const road = element('p', 'cv-d-road');
+    if (row.modes.length > 1) {
+      const seg = element('span', 'cv-seg');
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', 'By land or by sea');
+      for (const mode of ROUTE_MODES) {
+        if (!row.modes.includes(mode)) continue;
+        const node = button('', MODE_LABEL[mode]);
+        node.setAttribute('aria-pressed', String(mode === chosen.mode));
+        node.dataset.key = `mode:${mode}`;
+        node.addEventListener('click', () => choose(row, mode));
+        seg.append(node);
+      }
+      road.append(seg);
+    } else {
+      road.append(wayChip(chosen.mode));
+    }
+    const turns = legOf(row, chosen.mode)?.turns ?? row.turns;
+    if (turns !== null) {
+      road.append(sentenceNode('cv-d-turns', [{ n: turns }, turns === 1 ? ' turn' : ' turns']));
+    }
+    road.append(sentenceNode('cv-d-paves', roadSentence(ctx, row, chosen.mode)));
+    card.append(road);
+
+    const command = sendCommandFor(ctx, row, chosen.mode);
+    const words = sendWords(ctx);
+    const go = button('cv-send');
+    go.dataset.key = 'send';
+    go.append(element('span', 'cv-send-verb', words.verb), element('small', 'cv-send-small', words.small));
+    const can = ctx.slotFree && command !== null;
+    go.disabled = !can;
+    if (!ctx.slotFree) go.title = NO_ROUTE_CAPACITY;
+    else if (command === null) go.title = `The hire costs ${figure(ctx.reading.price)} gold`;
+    else
+      go.title =
+        command.kind === 'send'
+          ? `Send the idle caravan from ${row.from.name} to ${row.to.name}`
+          : `Hire a caravan in ${row.from.name} and send it to ${row.to.name}`;
+    go.addEventListener('click', send);
+    card.append(go);
+    if (said !== null) card.append(element('p', said.wanting ? 'cv-said wanting' : 'cv-said', said.text));
+    return card;
   }
 
   function drawRunning(ctx: TradeContext): HTMLElement {
-    const pane = element('section', 'trade-pane');
-    const rows = runningRoutes(ctx.state, ctx.seat);
-    if (rows.length === 0) {
-      pane.append(
-        element(
-          'p',
-          'sc-none',
-          'No caravan is on the road. A market opens a route; the purse hires one.',
-        ),
-      );
-      return pane;
+    const box = element('div', 'cv-list is-running');
+    const routes = runningRoutes(ctx.state, ctx.seat);
+    if (routes.length === 0) {
+      box.append(element('p', 'cv-none', 'No caravan is on the road.'));
     }
-    const wrap = element('div', 'trade-wrap');
-    const table = element('table', 'trade-table');
-    const head = element('tr');
-    for (const label of ['Route', 'Mode', 'Road', 'Pays a turn', '']) {
-      head.append(element('th', label === 'Pays a turn' ? 'is-num' : undefined, label));
-    }
-    const thead = element('thead');
-    thead.append(head);
-    table.append(thead);
-    const bodyRows = element('tbody');
-    for (const route of rows) {
-      const tr = element('tr', '');
-      tr.title = routeLedgerTitle(route.lines);
-      const name = element('td', '');
-      const open = button('trade-linkish', '');
-      open.append(document.createTextNode(`${route.fromName} → `));
-      open.append(
-        route.abroad
-          ? element('span', 'trade-rival', route.toName)
-          : document.createTextNode(route.toName),
+    const legOfUnit = new Map(ctx.network.legs.map((leg) => [leg.unitId, leg]));
+    for (const route of routes) {
+      const row = element('div', choice.lit === route.unitId ? 'cv-run is-lit' : 'cv-run');
+      const show = button('cv-run-show');
+      show.dataset.key = `run:${route.unitId}`;
+      show.setAttribute('aria-pressed', String(choice.lit === route.unitId));
+      show.title = routeLedgerTitle(route.lines);
+      const pair = element('span', 'cv-pair');
+      pair.append(document.createTextNode(`${route.fromName} `), element('span', 'cv-arrow', '→'), element('b', '', route.toName));
+      const from = ctx.state.cities.find((city) => city.id === route.fromCityId);
+      const to = ctx.state.cities.find((city) => city.id === route.toCityId);
+      if (to !== undefined && to.ownerId !== ctx.seat) pair.append(swatch(ctx.state, to.ownerId));
+      show.append(pair);
+      if (from !== undefined && to !== undefined) {
+        show.append(endsNode(ctx, from, to, route.mode, true, route.age ?? undefined));
+      }
+      const fact = element('span', 'cv-fact');
+      fact.append(wayChip(route.mode));
+      if (route.age !== null) {
+        fact.append(element('b', 'cv-num', figure(route.age)));
+        fact.append(document.createTextNode(route.age === 1 ? ' turn run · ' : ' turns run · '));
+      }
+      const leg = legOfUnit.get(route.unitId);
+      if (route.mode === 'sea') fact.append(document.createTextNode('by sea'));
+      else if (leg !== undefined && leg.unpaved > 0) {
+        const paving = element('span', 'cv-paving');
+        paving.append(element('b', 'cv-num', figure(leg.unpaved)));
+        paving.append(document.createTextNode(leg.unpaved === 1 ? ' hex to pave' : ' hexes to pave'));
+        fact.append(paving);
+      } else fact.append(document.createTextNode('road laid'));
+      show.append(fact);
+      show.setAttribute(
+        'aria-label',
+        `${route.fromName} to ${route.toName}. ${choice.lit === route.unitId ? 'Shown on the chart.' : 'Show on the chart.'}`,
       );
-      open.title = 'Show me this caravan';
-      open.addEventListener('click', () => {
-        options.panTo({ col: route.col, row: route.row });
-        close();
+      show.addEventListener('click', () => {
+        choice.lit = choice.lit === route.unitId ? null : route.unitId;
+        choice.chosen = null;
+        said = null;
+        draw();
       });
-      name.append(open);
-      tr.append(name);
-      // A running route's mode is settled: one chip, not a control offering a
-      // choice that cannot be made.
-      const mode = element('td', '');
-      mode.append(element('span', `trade-chip is-${route.mode}`, MODE_LABEL[route.mode]));
-      tr.append(mode);
-      tr.append(element('td', 'is-num', route.mode === 'sea' ? '—' : 'laying'));
-      const pays = element('td', 'is-num');
-      setTradeFigures(pays, route.figures);
-      tr.append(pays);
-
-      // **Cancel is the one verb** (batch TR2): a route has no term, so there is
-      // nothing to renew. The button greys until the caravan has reached its
-      // destination once, and says why in `cancelRouteError`'s own sentence.
-      const verbs = element('td', '');
-      const cancel = button('trade-send is-quiet', 'Cancel');
+      const x = button('cv-cancel', '×');
+      x.dataset.key = `cancel:${route.unitId}`;
+      x.setAttribute('aria-label', `Cancel the route ${route.fromName} to ${route.toName}`);
       if (route.cancelBlock !== null) {
-        cancel.disabled = true;
-        cancel.title = route.cancelBlock;
+        x.disabled = true;
+        x.title = route.cancelBlock;
       } else {
-        cancel.title = 'End the route now. The cart stands idle and the slot is free';
-        cancel.addEventListener('click', () => {
-          options.cancelRoute(route.unitId);
-          draw();
-        });
+        x.title = 'Cancel this route. The caravan stands idle and the route is free.';
+        x.addEventListener('click', () => cancel(route));
       }
-      verbs.append(cancel);
-      tr.append(verbs);
-      bodyRows.append(tr);
+      row.append(show, x);
+      box.append(row);
     }
-    table.append(bodyRows);
-    wrap.append(table);
-    pane.append(wrap);
-    return pane;
+    const free = ctx.reading.slots - ctx.reading.used;
+    box.append(
+      element(
+        'p',
+        'cv-none is-note',
+        free > 0 ? `${figure(free)} ${free === 1 ? 'route is' : 'routes are'} free.` : NO_ROUTE_CAPACITY,
+      ),
+    );
+    return box;
   }
 
-  function drawFilters(): HTMLElement {
-    const bar = element('div', 'trade-filters');
-    bar.append(element('span', '', 'Show'));
-    const chip = (label: string, on: boolean, flip: () => void): void => {
-      const node = button(on ? 'trade-chip is-on' : 'trade-chip', label);
-      node.setAttribute('aria-pressed', String(on));
-      node.addEventListener('click', () => {
-        flip();
-        draw();
-      });
-      bar.append(node);
+  function drawStrip(ctx: TradeContext): void {
+    if (strip === null) return;
+    const roads = roadsStrip(ctx, explainEmpireGold(ctx.state, ctx.seat));
+    strip.replaceChildren();
+    strip.append(element('h4', 'cv-roads-title', 'Roads'));
+    const cell = (label: string, value: HTMLElement, extra = ''): HTMLElement => {
+      const node = element('span', `cv-rd${extra}`);
+      node.append(element('em', 'cv-rd-k', label), value);
+      return node;
     };
-    chip('own', filters.own, () => {
-      filters = { ...filters, own: !filters.own };
-    });
-    chip('abroad', filters.abroad, () => {
-      filters = { ...filters, abroad: !filters.abroad };
-    });
-    chip('land', filters.land, () => {
-      filters = { ...filters, land: !filters.land };
-    });
-    chip('sea', filters.sea, () => {
-      filters = { ...filters, sea: !filters.sea };
-    });
-    bar.append(element('span', '', '· sort by'));
-    for (const entry of ROUTE_SORTS) {
-      const node = button(sort === entry.key ? 'trade-chip is-on' : 'trade-chip', entry.label);
-      node.setAttribute('aria-pressed', String(sort === entry.key));
-      node.addEventListener('click', () => {
-        sort = entry.key;
-        draw();
-      });
-      bar.append(node);
-    }
-    return bar;
+    strip.append(cell('Laid', sentenceNode('cv-rd-v', [{ n: roads.laid }, roads.laid === 1 ? ' hex' : ' hexes'])));
+    strip.append(
+      cell(
+        `City connections, ${figure(roads.towns)} ${roads.towns === 1 ? 'town' : 'towns'}`,
+        element('b', 'cv-rd-v is-pos', `${signedFigure(roads.income)} gold`),
+      ),
+    );
+    const upkeep = cell('Road maintenance', element('b', 'cv-rd-v is-neg', `${signedFigure(roads.upkeep)} gold`));
+    if (roads.upkeepSource !== null) upkeep.title = roads.upkeepSource;
+    strip.append(upkeep);
+    const names = (list: readonly string[]): HTMLElement => {
+      const text = list.length === 0 ? 'none' : list.join(', ');
+      const node = element('b', 'cv-rd-v is-names', text);
+      node.title = text;
+      return node;
+    };
+    strip.append(cell('Being joined by a route', names(roads.joining), ' is-grow'));
+    strip.append(cell('Not joined', names(roads.notJoined), ' is-grow'));
   }
 
-  function drawAll(ctx: TradeContext): HTMLElement {
-    const pane = element('section', 'trade-pane');
-    pane.append(drawFilters());
-    const groups = originGroups(ctx, filters, sort, chosenMode);
-    if (groups.length === 0) {
-      pane.append(element('p', 'sc-none', 'No pair survives those chips.'));
-      return pane;
-    }
-    const idle = Math.max(0, ctx.reading.slots - ctx.reading.used);
-    for (const group of groups) {
-      const details = element('details', 'trade-origin') as HTMLDetailsElement;
-      details.open = openOrigins.has(group.city.id);
-      details.addEventListener('toggle', () => {
-        if (details.open) openOrigins.add(group.city.id);
-        else openOrigins.delete(group.city.id);
-      });
-      const summary = element('summary', '');
-      summary.append(element('span', '', group.name));
-      summary.append(
-        element(
-          'span',
-          'trade-origin-count',
-          `${figure(group.rows.length)} route${group.rows.length === 1 ? '' : 's'}`,
-        ),
-      );
-      // The slot tally is the **empire's** ledger and not this town's — routes
-      // are counted across the whole empire (`routeSlots`) — so the same figure
-      // rides every fold, which is the honest thing rather than four different
-      // numbers for one count.
-      summary.append(
-        element(
-          'span',
-          idle === 0 ? 'trade-origin-slots is-full' : 'trade-origin-slots',
-          `${figure(idle)} of ${figure(ctx.reading.slots)} slots idle`,
-        ),
-      );
-      details.append(summary);
-
-      const wrap = element('div', 'trade-wrap');
-      const table = element('table', 'trade-table');
-      const head = element('tr');
-      for (const label of ['To', 'Mode', 'Pays a turn', 'Road', 'Price', '']) {
-        head.append(
-          element(
-            'th',
-            label === 'Pays a turn' || label === 'Road' || label === 'Price' ? 'is-num' : undefined,
-            label,
-          ),
-        );
-      }
-      const thead = element('thead');
-      thead.append(head);
-      table.append(thead);
-      const rows = element('tbody');
-      for (const entry of group.rows) {
-        const card = routeCard(ctx, entry.row, entry.mode);
-        const tr = element('tr', '');
-        tr.title = routeLedgerTitle(card.lines);
-        const to = element('td', '');
-        to.append(
-          card.rivalName === null
-            ? document.createTextNode(card.toName)
-            : element('span', 'trade-rival', card.toName),
-        );
-        tr.append(to);
-        const mode = element('td', '');
-        mode.append(drawModeControl(entry.row, entry.mode));
-        tr.append(mode);
-        const pays = element('td', 'is-num');
-        setTradeFigures(pays, card.figures);
-        tr.append(pays);
-        // The road is its own column (the user's final mark), and it is a
-        // figure: what a land cart would still have to pave, or nothing at all
-        // for a sea crossing.
-        tr.append(
-          element(
-            'td',
-            'is-num',
-            entry.mode === 'sea'
-              ? '—'
-              : entry.row.roadHexes === null || entry.row.roadHexes === 0
-                ? 'laid'
-                : `${figure(entry.row.roadHexes)} hexes`,
-          ),
-        );
-        tr.append(element('td', 'is-num', figure(ctx.reading.price)));
-        const verb = element('td', '');
-        const command = sendCommandFor(ctx, entry.row, entry.mode);
-        const send = button('trade-send', sendLabel(command, ctx.reading.price));
-        if (command === null) {
-          send.disabled = true;
-          send.title = `The hire costs ${figure(ctx.reading.price)} gold`;
-        } else {
-          send.addEventListener('click', () => {
-            dispatchSend(command, entry.row.from);
-          });
-        }
-        verb.append(send);
-        tr.append(verb);
-        rows.append(tr);
-      }
-      table.append(rows);
-      wrap.append(table);
-      details.append(wrap);
-      pane.append(details);
-    }
-    return pane;
-  }
-
-  function drawUnavailable(ctx: TradeContext): HTMLElement {
-    const pane = element('section', 'trade-pane');
-    const groups = refusalGroups(ctx);
-    if (groups.length === 0) {
-      pane.append(element('p', 'sc-none', 'Every pair is open to you.'));
-      return pane;
-    }
-    for (const group of groups) {
-      const block = element('div', 'trade-reason');
-      block.dataset.reason = group.reason;
-      const title = element('h4', 'trade-reason-title', group.title);
-      if (group.note !== null) title.append(element('small', '', group.note));
-      block.append(title);
-      const list = element('ul', 'trade-reason-list');
-      for (const entry of group.rows) {
-        const item = element('li', '');
-        const pair = element('b', '');
-        pair.append(
-          document.createTextNode(
-            `${cityDisplayName(ctx.state, entry.row.from)} → ${cityDisplayName(ctx.state, entry.row.to)}`,
-          ),
-        );
-        item.append(pair);
-        // The gate's own sentence, and it wears the wanting voice (the ruling of
-        // 2026-09-08): every "you are missing X" on every surface is said in the
-        // one vermilion italic. A group that already says it in the heading does
-        // not say it again on forty rows — see `RefusalGroup.note`.
-        if (group.note === null) {
-          item.append(element('span', 'trade-reason-why wanting', entry.sentence));
-        }
-        list.append(item);
-      }
-      block.append(list);
-      pane.append(block);
-    }
-    return pane;
-  }
-
-  // --- the paint ------------------------------------------------------------
+  // --- the paint -------------------------------------------------------------------
 
   function draw(): void {
     const state = options.getState();
     const seat = options.getPlayerId();
+    build();
+    const ctx = tradeContext(state, seat);
+
+    // The first paint of an opening: a full ledger opens on Running, and an
+    // idle caravan finds the best route already chosen, so Send is one press.
+    if (fresh) {
+      fresh = false;
+      if (!ctx.slotFree) tab = 'running';
+      else if (ctx.idleCarts.length > 0) {
+        const best = bookLines(ctx, 'richest', null)[0];
+        if (best !== undefined) {
+          choice.chosen = { from: best.row.from.id, to: best.row.to.id, mode: best.mode };
+          picked = true;
+        }
+      }
+    }
+    // A choice the state no longer offers is let go.
+    if (choice.chosen !== null) {
+      const row = rowBetween(ctx, choice.chosen.from, choice.chosen.to);
+      if (row === undefined || !row.modes.includes(choice.chosen.mode)) choice.chosen = null;
+    }
+    if (choice.origin !== null && !state.cities.some((city) => city.id === choice.origin && city.ownerId === seat)) {
+      choice.origin = null;
+    }
+    if (choice.lit !== null && !ctx.network.legs.some((leg) => leg.unitId === choice.lit)) choice.lit = null;
+
     const mark = fingerprint(state, seat);
-    // **Rows are rebuilt only when the reading moved** — the performance half of
-    // the ruling. Everything the sheet draws is a function of this string, so a
-    // repaint that would produce the same DOM is not taken.
     if (mark === painted) return;
     painted = mark;
 
-    const ctx = tradeContext(state, seat);
-    const groups = recommendedGroups(ctx);
-    const counts = tabCounts(ctx, groups);
+    const list = tab === 'send' && ctx.slotFree ? bookLines(ctx, kind, choice.origin) : [];
+    current = { ctx, list };
 
-    body.replaceChildren();
-    const sheet = element('div', 'trade-book');
-    sheet.append(drawMasthead(ctx));
-    sheet.append(drawIndex(counts));
-    sheet.append(
-      tab === 'recommended'
-        ? drawRecommended(ctx, groups)
-        : tab === 'running'
-          ? drawRunning(ctx)
-          : tab === 'all'
-            ? drawAll(ctx)
-            : drawUnavailable(ctx),
-    );
-    body.append(sheet);
+    // The chart's ground is built once for each opening, and again if the turn
+    // moved under it (a hot-seat seat change, a turn resolved).
+    const key = `${state.turn}|${seat}`;
+    if (chart !== null) {
+      if (key !== worldKey) {
+        worldKey = key;
+        chart.setHome(homeCells(state, chartTowns(state, seat)));
+        chart.setWorld({ state, seat, routes: guardedRoutes(ctx) });
+      }
+      chart.setScene(chartScene(ctx, choice, chart.towns, list, tab));
+      // The chart follows the choice: a route, an origin, or home. It moves
+      // only when the choice moves, so the player's own zoom stands till then.
+      const focus = chartFocus(ctx, choice, chart.towns, picked || choice.chosen === null);
+      if (focus.key !== framedKey) {
+        chart.frame(focus.cells, framedKey !== null);
+        framedKey = focus.key;
+      }
+    }
+
+    drawFacts(ctx);
+
+    // The book: keep the keyboard and the scroll where they were across the
+    // repaint, while the list is the same list.
+    const active = document.activeElement as HTMLElement | null;
+    const focusKey = active !== null && book?.contains(active) ? (active.dataset.key ?? null) : null;
+    const listKey = `${tab}|${kind}|${choice.origin ?? '-'}`;
+    const listTop = listKey === shownList ? (book?.querySelector('.cv-list')?.scrollTop ?? 0) : 0;
+    shownList = listKey;
+    book?.replaceChildren();
+    book?.append(drawTabs(ctx));
+    if (tab === 'send') {
+      book?.append(drawFrom(ctx), drawKinds(ctx), drawList(ctx, list), drawDetail(ctx));
+    } else {
+      book?.append(drawRunning(ctx));
+      if (said !== null) {
+        const note = element('div', said.wanting ? 'cv-detail is-said' : 'cv-detail is-empty');
+        note.setAttribute('role', 'status');
+        note.append(element('p', said.wanting ? 'cv-said wanting' : 'cv-said', said.text));
+        book?.append(note);
+      }
+    }
+    const listNode = book?.querySelector<HTMLElement>('.cv-list');
+    if (listNode) listNode.scrollTop = listTop;
+    if (focusKey !== null) {
+      book?.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+    }
+    // Keep the chosen line in view.
+    const on = book?.querySelector<HTMLElement>('.cv-cand[aria-selected="true"]');
+    if (on && listNode) {
+      const top = on.offsetTop - listNode.offsetTop;
+      if (top < listNode.scrollTop || top + on.offsetHeight > listNode.scrollTop + listNode.clientHeight) {
+        listNode.scrollTop = Math.max(0, top - 8);
+      }
+    }
+    drawStrip(ctx);
+  }
+
+  // --- the keys -----------------------------------------------------------------------
+
+  /**
+   * The screen's keys, taken before the shell's Escape. Escape lets go of one
+   * thing at a time (the chosen route, then the origin, then the lit route) and
+   * closes the screen only when nothing is chosen. + - 0 zoom the chart; the
+   * arrows move through the book's lines.
+   */
+  function onKey(event: KeyboardEvent): boolean {
+    const target = event.target as HTMLElement | null;
+    if (target !== null && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return false;
+    if (event.key === 'Escape') {
+      if (choice.chosen !== null) choice.chosen = null;
+      else if (choice.origin !== null) choice.origin = null;
+      else if (choice.lit !== null) choice.lit = null;
+      else if (said !== null) said = null;
+      else return false;
+      event.preventDefault();
+      event.stopPropagation();
+      draw();
+      return true;
+    }
+    if (chart?.handleKey(event) === true) {
+      event.preventDefault();
+      return true;
+    }
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && target?.closest('.cv-list') && book?.contains(target)) {
+      const items = [...(book.querySelectorAll<HTMLElement>(tab === 'send' ? '.cv-cand' : '.cv-run-show'))];
+      const at = items.indexOf(target.closest<HTMLElement>(tab === 'send' ? '.cv-cand' : '.cv-run-show')!);
+      const next = items[Math.max(0, Math.min(items.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))];
+      if (next !== undefined) {
+        if (tab === 'send') {
+          const entry = current?.list[Number(next.dataset.index)];
+          if (entry !== undefined) choose(entry.row, entry.mode);
+          book.querySelector<HTMLElement>(`[data-key="${CSS.escape(next.dataset.key ?? '')}"]`)?.focus({ preventScroll: false });
+        } else {
+          next.focus();
+        }
+      }
+      event.preventDefault();
+      return true;
+    }
+    return false;
   }
 
   /**
-   * The frame (`modalShell.ts`) — the tenth sheet on it.
-   *
-   * What this one hangs on the shell is the **facts about one opening**: the
-   * tab, the mode a pair is being read in, the chips and the folds are a picture
-   * of a conversation and not of the empire, so a sheet reached from the bar
-   * tomorrow starts from the sheet's own defaults. `onShow` forgets the
-   * fingerprint as well, so a genuine opening always paints fresh paper.
+   * The frame (`modalShell.ts`). What this screen hangs on it is the facts about
+   * one opening: the tab, the kind, the origin and the chosen route are a
+   * conversation, not the empire, so each opening starts from the defaults.
    */
   const shell = createModalShell({
     overlay,
@@ -1861,21 +1937,32 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     onOpen: () => options.onOpen?.(),
     onShow: () => {
       painted = null;
+      worldKey = null;
+      shownList = null;
+      framedKey = null;
+      picked = false;
+      fresh = true;
+      tab = 'send';
+      kind = 'richest';
+      choice = { origin: null, chosen: null, lit: null };
+      said = null;
     },
     draw,
+    onKey,
     onClose: () => {
-      tab = 'recommended';
-      modeChoice.clear();
-      filters = { ...ALL_ROUTE_FILTERS };
-      sort = 'pay';
-      openOrigins.clear();
       painted = null;
+      said = null;
+    },
+    onDispose: () => {
+      chart?.dispose();
+      chart = null;
+      room = null;
+      book = null;
+      strip = null;
+      facts.remove();
+      current = null;
     },
   });
-
-  function close(): void {
-    shell.close();
-  }
 
   return {
     get isOpen(): boolean {

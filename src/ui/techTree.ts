@@ -212,6 +212,7 @@ import { setYieldText } from './yieldMark';
 import { createInfoCard } from './infoCard';
 import { keywordNode, setDescriptorText } from './keywords';
 import {
+  CHART_SCALE_MIN,
   PACK_GAP_MAX,
   PACK_GAP_MIN,
   type PackCard,
@@ -219,13 +220,36 @@ import {
   type PackedShelf,
   fitColumns,
   fitPacked,
+  leastChartScale,
   packChart,
   packShelf,
   stackFields,
 } from './techFit';
+import { LARGE_WINDOW_MIN_WIDTH } from './councilLayout';
 import { BEAKER, researchProgress } from './researchProgress';
 import { resourceMarkNode } from './resourceMark';
 import { yieldElement as element } from './yieldMark';
+
+/**
+ * The smallest text the chart draws, in pixels, read from the page: every
+ * element with words of its own inside `root`, at its computed size. Hidden
+ * text (no box) is left out. The age numerals, painted large behind the
+ * columns, are never the smallest, so they need no exception.
+ */
+function smallestTextPx(root: HTMLElement): number {
+  let smallest = Infinity;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const seen = new Set<Element>();
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (parent === null || seen.has(parent) || (node.textContent ?? '').trim() === '') continue;
+    seen.add(parent);
+    if (parent.getClientRects().length === 0) continue;
+    const size = Number.parseFloat(getComputedStyle(parent).fontSize);
+    if (size > 0 && size < smallest) smallest = size;
+  }
+  return smallest;
+}
 
 /**
  * ÆRA I … IV — the ages, in the numerals the specimen sets them in. Their names
@@ -2106,7 +2130,15 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     // keep reserving its full height inside the scroller and the chart would
     // sit in a pool of night it had just stopped using. The negative margins are
     // the layout box catching up with what is drawn.
-    const fit = fitPacked(chart.clientHeight, content);
+    //
+    // How far the chart may shrink (the user, 2026-11-26). Under 1600 px wide
+    // it shrinks as far as CHART_SCALE_MIN, as it did before commit 10d51025,
+    // so it fits a 1280 by 720 window. On a large window the shrink stops
+    // where the chart's smallest text, read from the page, would go under the
+    // text floor (ruled 2026-11-25); past that the chart scrolls.
+    const large = window.matchMedia(`(min-width: ${LARGE_WINDOW_MIN_WIDTH}px)`).matches;
+    const least = large ? leastChartScale(smallestTextPx(built)) : CHART_SCALE_MIN;
+    const fit = fitPacked(chart.clientHeight, content, least);
     if (fit.scale < 1) {
       const width = built.offsetWidth;
       built.style.transform = `scale(${fit.scale.toFixed(4)})`;

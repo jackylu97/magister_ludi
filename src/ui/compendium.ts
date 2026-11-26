@@ -1020,7 +1020,6 @@ const PROPHET_ACT_WORDS: readonly (readonly [keyof typeof RULES.religion.prophet
   ['plantHolySite', `plant a further ${ref('improvement', 'holySite', 'holy site')}`],
   ['gainBelief', 'draw a belief'],
   ['proclaim', `${ref('concept', 'proclamation', 'proclaim')} the faith`],
-  ['empireRite', `say a ${ref('rite', 'about', 'rite')} over every city`],
 ];
 
 /**
@@ -2665,15 +2664,16 @@ function consecrationEntry(id: ConsecrationId): CompendiumEntry {
  *
  * Any of the empire's cities, with no building needed (`riteError` asks for
  * none; a Chapel only adds culture when a rite is said in its town). A rite
- * with a lasting half may also be said by a prophet over every city at once
- * (`empireRiteError`); one that only acts at once (`RiteDef.atOnce`, the
- * offering and the restoring) is said by one city and never over the realm.
+ * with a lasting half may also be started in every city at once by the great
+ * rite, by an empire that holds a holy city (`greatRiteError`); one that only
+ * acts at once (`RiteDef.atOnce`, the offering and the restoring) is said by
+ * one city and never over the realm.
  */
 function ritePerformedBy(id: RiteId): string {
   const def = riteDef(id);
   if (def.retired === true) return 'nobody — withdrawn';
   if (def.atOnce !== undefined) return 'any of your cities';
-  return 'any of your cities, or a prophet over all of them';
+  return 'any of your cities, or all of them at once by the great rite';
 }
 
 function riteEntry(id: RiteId): CompendiumEntry {

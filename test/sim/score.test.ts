@@ -35,10 +35,17 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { explainDeckLedger, foldDeckLedger } from '../../src/sim/ledgerFold';
+import { IN_PLAY_METERS, explainDeckLedger, foldDeckLedger, foldInPlayMeters } from '../../src/sim/ledgerFold';
 import { CITY_YIELD_KEYS } from '../../src/sim/resourceData';
 import { RULES } from '../../src/sim/rulesData';
-import { explainScore, foldScore, opusBuildingId, standingArmyStrength, rivalUnitsAndCampsDefeated } from '../../src/sim/score';
+import {
+  explainScore,
+  foldScore,
+  isYieldVoice,
+  opusBuildingId,
+  standingArmyStrength,
+  rivalUnitsAndCampsDefeated,
+} from '../../src/sim/score';
 import { buildingDef } from '../../src/sim/buildingData';
 import { highestAge } from '../../src/sim/techData';
 import { bumpRevision, citiesOf, playerById, createUnit } from '../../src/sim/state';
@@ -144,6 +151,7 @@ describe('the score', () => {
       rules.perAge,
       rules.theOpus,
       ...CITY_YIELD_KEYS.map((key) => rules.perDeckYield[key]),
+      ...IN_PLAY_METERS.map((key) => rules.perInPlayMeter[key]),
     ]);
     for (const [label, weight] of weights) {
       expect(known.has(weight), `${label} carries a weight that is not in rules.score`).toBe(true);
@@ -157,7 +165,7 @@ describe('the score', () => {
     const mine = explainScore(state, 0).map((line) => line.label);
     const theirs = explainScore(state, 1).map((line) => line.label);
     expect(theirs).toEqual(mine);
-    expect(mine.length).toBe(8 + CITY_YIELD_KEYS.length);
+    expect(mine.length).toBe(8 + CITY_YIELD_KEYS.length + IN_PLAY_METERS.length);
   });
 
   it('pays the Opus to the empire holding its stones, and to nobody else', () => {
@@ -202,9 +210,11 @@ describe('the score', () => {
       expect(line.count, key).toBe(tally[key]);
       expect(line.weight, key).toBe(RULES.score.perDeckYield[key]);
     }
-    // And the six are marked rather than found by their words: the labels are
-    // the one thing on this list that may be rewritten.
-    expect(lines.filter((line) => line.voice !== undefined)).toHaveLength(CITY_YIELD_KEYS.length);
+    // And the nine are marked rather than found by their words: the labels are
+    // the one thing on this list that may be rewritten. Six are yields.
+    const marked = lines.filter((line) => line.voice !== undefined);
+    expect(marked).toHaveLength(CITY_YIELD_KEYS.length + IN_PLAY_METERS.length);
+    expect(marked.filter((line) => isYieldVoice(line.voice!)).map((line) => line.voice)).toEqual([...CITY_YIELD_KEYS]);
   });
 
   it('adds other In play sources to the lifetime score', () => {
@@ -239,6 +249,40 @@ describe('the score', () => {
     bumpRevision(state);
     for (const line of explainScore(state, 0)) {
       if (line.voice !== undefined) expect(line.count, line.voice).toBe(0);
+    }
+  });
+
+  it('adds renown, happiness and authority from sources in play, marked by their voice', () => {
+    // The ruling of 2026-11-26 (`docs/flags.md`, "The score"): renown a point at
+    // a time, happiness and authority a point for each turn held, summed over
+    // the game, with weights in `rules.score.perInPlayMeter`.
+    const { state, player } = bench();
+    player.statecraft.inPlayMeterTallies = [
+      { card: 'theOracle', paid: { renown: 40, happiness: 0, authority: 0 } },
+      { card: 'localClerks', paid: { renown: 0, happiness: 12.5, authority: 30 } },
+    ];
+    bumpRevision(state);
+    const lines = explainScore(state, 0);
+    const held = foldInPlayMeters(player.statecraft.inPlayMeterTallies);
+    expect(RULES.score.perInPlayMeter).toEqual({ renown: 0.04, happiness: 0.2, authority: 0.2 });
+    for (const key of IN_PLAY_METERS) {
+      const line = lines.find((one) => one.voice === key)!;
+      expect(isYieldVoice(line.voice!)).toBe(false);
+      expect(line.count, key).toBe(Math.floor(held[key]));
+      expect(line.weight, key).toBe(RULES.score.perInPlayMeter[key]);
+      // Hard rule 7: the label is words, the count and the weight are columns.
+      expect(line.label, key).not.toMatch(/\d/);
+    }
+    expect(lines.find((one) => one.voice === 'renown')!.value).toBe(1);
+    expect(lines.find((one) => one.voice === 'happiness')!.value).toBe(2);
+    expect(lines.find((one) => one.voice === 'authority')!.value).toBe(6);
+    expect(lines.find((one) => one.voice === 'happiness')!.label).toBe('Happiness from cards in play');
+  });
+
+  it('reads a seat with no meter tally as sources that gave nothing', () => {
+    const { state } = bench();
+    for (const line of explainScore(state, 0)) {
+      if (line.voice !== undefined && !isYieldVoice(line.voice)) expect(line.count, line.voice).toBe(0);
     }
   });
 });

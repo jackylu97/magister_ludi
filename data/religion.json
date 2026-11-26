@@ -32,8 +32,8 @@
     "ability": "theLongCount"
   },
   "rite": {
-    "costBase": 20,
-    "costPerRiteStarted": 5,
+    "costByAge": [15, 30, 50, 120],
+    "greatRitePercentPerTown": 50,
     "keptInterval": 10
   },
   "relicFaith": 3,

@@ -37,12 +37,11 @@ import { dispatch, snapshotState } from '../../../src/sim/game';
 import { levyError, levyOptions, levyStandingWait } from '../../../src/sim/levies';
 import {
   cityRite,
-  empireRiteAt,
-  empireRiteError,
-  riteCostAhead,
+  greatRiteAt,
+  realmRiteError,
   riteCostFor,
 } from '../../../src/sim/religion';
-import { RELIGION, type RiteId } from '../../../src/sim/religionData';
+import type { RiteId } from '../../../src/sim/religionData';
 import { RULES } from '../../../src/sim/rulesData';
 import { routeStartable } from '../../../src/sim/trade';
 
@@ -1877,30 +1876,24 @@ describe('Human Sacrifice (batch DT19)', () => {
     expect(capital.workedTiles.length).toBeLessThanOrEqual(capital.population);
   });
 
-  it('raises the price of later rites by the towns reached, as a prophet’s rite does', () => {
+  it('leaves the price of later rites where it was: a rite costs a flat price for the age', () => {
     const { state, capital } = board();
-    const player = seat(state);
     const price = riteCostFor(state, 0);
-    const started = player.ritesStarted ?? 0;
+    const rival = riteCostFor(state, 1);
     expect(sacrifice(state, capital).ok).toBe(true);
-    expect(player.ritesStarted).toBe(started + 3);
-    expect(riteCostFor(state, 0)).toBe(riteCostAhead(state, 0, 0));
-    expect(riteCostFor(state, 0)).toBe(price + 3 * RELIGION.rite.costPerRiteStarted);
-    // A rival's price does not move.
-    expect(playerById(state, 1)!.ritesStarted ?? 0).toBe(0);
+    expect(riteCostFor(state, 0)).toBe(price);
+    expect(riteCostFor(state, 1)).toBe(rival);
   });
 
-  it('leaves a town what a prophet’s rite would leave it', () => {
+  it('leaves a town what the great rite would leave it', () => {
     const levied = board();
     const said = board();
-    const prophet = createUnit(said.state, 0, 'prophet', said.capital.col, said.capital.row);
     seat(said.state).faithPool = 100_000;
     expect(sacrifice(levied.state, levied.capital).ok).toBe(true);
-    const done = empireRiteAt(said.state, seat(said.state), prophet, FASTING);
+    const done = greatRiteAt(said.state, seat(said.state), FASTING);
     expect(done.cities.map((city) => city.id)).toEqual([said.capital, said.second, said.third].map((city) => city.id));
     expect(levied.second.timed).toEqual(said.second.timed);
     expect(levied.third.timed).toEqual(said.third.timed);
-    expect(seat(levied.state).ritesStarted).toBe(seat(said.state).ritesStarted);
   });
 
   it('pays the rite’s riders in each town: The Rogations grows by one a town', () => {
@@ -1914,15 +1907,15 @@ describe('Human Sacrifice (batch DT19)', () => {
     expect(player.statecraft.tallies.find((row) => row.card === rogations)?.count).toBe(3);
   });
 
-  it('allows the lasting Sabbath rite from either a levy or a prophet', () => {
+  it('allows the lasting Sabbath rite from either a levy or the great rite', () => {
     const { state, capital } = board();
     seat(state).charteredRites.push('riteOfTheSabbath');
     bumpRevision(state);
-    const prophet = createUnit(state, 0, 'prophet', capital.col, capital.row);
     seat(state).faithPool = 100_000;
     const refusal = levyError(state, 0, capital, 'rite', 'riteOfTheSabbath');
     expect(refusal).toBeNull();
-    expect(refusal).toBe(empireRiteError(state, 0, prophet.id, 'riteOfTheSabbath'));
+    // The two share the realm's clauses (`realmRiteError`).
+    expect(refusal).toBe(realmRiteError(state, 0, 'riteOfTheSabbath'));
     expect(sacrifice(state, capital, 'riteOfTheSabbath').ok).toBe(true);
   });
 

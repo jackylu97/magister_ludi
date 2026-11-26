@@ -42,7 +42,6 @@ import { improvementOpenTo } from '../sim/improvements';
 import { IMPROVEMENT_IDS, type ImprovementId, improvementDef } from '../sim/improvementData';
 import { buildsImprovements, chargesLeft, isBuilder } from '../sim/improvements';
 import { isApostle, isInquisitor, isProphet } from '../sim/religion';
-import type { RiteId } from '../sim/religionData';
 import { stripRefs } from '../sim/statecraft';
 import type { GreatPersonView, ProphetRow, ProphetVerb } from './controls';
 import { getTileAt } from '../sim/map';
@@ -270,7 +269,7 @@ interface UnitPanelOptions {
    * verb that vanished would be one a player never learns exists.
    */
   prophetRows: () => ProphetRow[];
-  onProphetAct: (verb: ProphetVerb, rite?: RiteId) => void;
+  onProphetAct: (verb: ProphetVerb) => void;
   /**
    * Who the selected piece is, if it is a great person, and what its two verbs
    * would do — `controls.greatPersonView()`, or `null` for every other piece.
@@ -1184,28 +1183,14 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     // rather than about this hex, and a row that vanished would be a verb a
     // player only discovers by standing somewhere else.
     //
-    // The rite over the realm is **one row per rite**. It is the one prophet
-    // verb that names something besides the piece, and the rites are refused
-    // separately — an empire may know two of the five — so a single row with a
-    // hidden choice would be a button whose sentence is right about only part
-    // of what it does. The **inquisitor** and the **apostle** share this block
+    // The rite over the realm left the prophet on 2026-11-26: the great rite
+    // needs no prophet and is started from the Faith sheet. The
+    // **inquisitor** and the **apostle** share this block
     // rather than opening ones of their own: their acts carry the same
     // greyable, blocker-bearing row a prophet's deeds do (`ProphetVerb`), and
     // `prophetRows` is what answers for all three.
     if (isProphet(unit) || isApostle(unit) || isInquisitor(unit)) {
       for (const row of prophetRows()) {
-        if (row.rites) {
-          for (const rite of row.rites) {
-            actions.push({
-              label: `${row.name} · ${rite.name}`,
-              blocked: rite.blocked,
-              hint: row.says,
-              preview: rite.previewCells,
-              run: () => onProphetAct(row.verb, rite.rite),
-            });
-          }
-          continue;
-        }
         actions.push({
           label: row.name,
           blocked: row.blocked,

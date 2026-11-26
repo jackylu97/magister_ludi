@@ -3,33 +3,37 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { snapshotState } from '../../src/sim/game';
 import { recordedGame } from './recordedGameHelpers';
-import { auditPositions, checkCardPositions, type Findings } from './aiCardAuditHelpers';
+import { auditPositions, checkCardCases, representativeCardCases, type Findings } from './aiCardAuditHelpers';
 
-// These positions preserve the played-game coverage without replaying its opening.
+// Sample different economies. The full card-by-seat matrix is test:card-audit.
 const RECORDED = [41, 81, 121];
-const PATIENCE = 1_200_000;
+const PATIENCE = 180_000;
 
 describe('card valuation on recorded economies', () => {
   describe('card values compared with simulated effects', () => {
     let findings: Findings;
     beforeAll(async () => {
       const snapshots = RECORDED.map((turn) => snapshotState(recordedGame('six-duel', turn).state));
-      findings = await checkCardPositions(auditPositions(snapshots));
+      const positions = auditPositions(snapshots);
+      const cases = representativeCardCases(positions.slice(0, RECORDED.length));
+      // Controlled regressions put their interacting cards on seat zero.
+      for (const state of positions.slice(RECORDED.length)) cases.push(...representativeCardCases([state]));
+      findings = await checkCardCases(cases);
     }, PATIENCE);
 
     it('matches each card value to its simulated effects', () => {
-      expect(findings.stamped).toBeGreaterThan(1000);
+      expect(findings.stamped).toBeGreaterThan(100);
       expect(findings.stampOff).toEqual([]);
       expect(findings.meterLinesOff).toEqual([]);
     });
 
     it('counts current income once', () => {
-      expect(findings.seenChecked).toBeGreaterThan(200);
+      expect(findings.seenChecked).toBeGreaterThan(20);
       expect(findings.seenOff).toEqual([]);
     });
 
     it('keeps indirect effects out of current income', () => {
-      expect(findings.unseenChecked).toBeGreaterThan(200);
+      expect(findings.unseenChecked).toBeGreaterThan(20);
       expect(findings.unseenOff).toEqual([]);
     });
 

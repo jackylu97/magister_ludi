@@ -726,9 +726,11 @@ describe('a building pays a meter through its labelled line', () => {
     // sum of the list and there is no second arithmetic beside it.
     const list = explainHappiness(state, 0);
     const line = list.find((entry) => entry.source === `${city.name} · Cathedral`);
-    expect(line).toEqual({ source: `${city.name} · Cathedral`, part: 'gain', value: 3 });
+    // The line carries its building as a handle (schema 270), so a reading
+    // that asks which source paid it never reads the label.
+    expect(line).toEqual({ source: `${city.name} · Cathedral`, part: 'gain', value: 3, building: 'cathedral' });
     expect(buildingHappiness(state, 0)).toEqual([
-      { source: `${city.name} · Cathedral`, amount: 3 },
+      { source: `${city.name} · Cathedral`, amount: 3, building: 'cathedral' },
     ]);
   });
 

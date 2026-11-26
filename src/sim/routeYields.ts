@@ -748,7 +748,25 @@ export function explainRouteOwnerYieldBetween(
   const lines = abroad
     ? explainRouteSenderYieldBetween(state, from, to, mode, age)
     : explainRouteYieldBetween(state, from, to, mode, age);
-  if (!abroad) lines.push(...returnLegBetween(state, from, to, mode, age));
+  lines.push(...explainRouteHomeShareBetween(state, from, to, mode, age));
+  return lines;
+}
+
+/**
+ * What a route pays its **origin town** beside what it pays the far end: The
+ * Return Leg's copy on a route inside the empire, and the origin's own card
+ * lines either way.
+ *
+ * It is the tail `explainRouteOwnerYieldBetween` adds to the far end's list,
+ * split out so the Caravans screen can print each end of a route on its own
+ * ("Hanseong gets", "Gyeongju gets") from the same lines. Most routes pay the
+ * origin nothing, and then the screen prints no line for it.
+ */
+export function explainRouteHomeShareBetween(
+  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number,
+): RouteYieldLine[] {
+  const lines: RouteYieldLine[] = [];
+  if (!routeIsInternational(from, to)) lines.push(...returnLegBetween(state, from, to, mode, age));
   lines.push(...explainRouteOriginYieldBetween(state, from, to, mode, age));
   return lines;
 }

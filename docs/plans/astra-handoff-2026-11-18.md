@@ -541,6 +541,129 @@ and their saves replayed exactly. The
 The card work in this section is complete. The playtest requires a new game;
 the post-build Qin Shi Huang comparison remains with Claude.
 
+## 0.1p The fifth age: the Great Work (2026-11-26)
+
+The user, 2026-11-26, on whether the fifth age ships before or after the beta: "before."
+
+- **The design:** `docs/plans/fifth-age-2026-11-26.md`, in its fifth revision. **The specification of record is its section "The user's comments"** (comments 1 to 46: four rounds on the page and one ruling in chat). A later round outranks an earlier one, and every round outranks the body. Section 2 is the five rules. Section 3 has the first numbers.
+- **In short.** The fifth age is only about winning. A seat completes three stages of one bar, the Great Work, with a town project. With the three stages complete and 7 beads, it begins Projection in a town. If it still holds the town 7 turns later, it wins. This replaces the Magnum Opus (the empire building that ends the game for its builder today).
+- **You build the rules, the cards and the bots.** The Claude session builds the screens. This changes the table in section 1 for this work only.
+
+**The tree to start from.** Branch `decks`, save version 271 (`SCHEMA_VERSION` in `src/sim/state.ts`). The last commits:
+
+```text
+203dd804 Record the user's fourth round of comments on the fifth age
+c1441ff0 Record the user's comments on the fourth pass of the In play screen
+38f79715 Rewrite the fifth age as one Work on one bar, with the build before the beta
+6e3fe291 Record the user's third round of comments on the fifth age
+c30f2696 Record the user's comments on the second pass of Foreign courts and Caravans
+43239531 Revise the fifth age document after the user's second round of comments
+4b035147 Record the user's second round of comments on the fifth age
+b57f57fb Price rites by age, make the great rite a faith purchase, and score renown, happiness and authority
+4f47cca6 Rebuild the Standings as plaques and rods
+ed36ec75 Keep the old text sizes under 1600 px wide and widen the Statecraft screen above it
+feab2603 Record the user's comments on the third pass of the In play screen
+c56c54a7 Revise the fifth age document after the user's 25 comments
+```
+
+**Four screen builds by the Claude session are in the working tree now and are not committed:** the Rites tab, Foreign courts, Caravans and In play. They touch `src/ui/`, `src/style.css`, and also `src/sim/commands.ts`, `deals.ts`, `diplomacy.ts`, `readings.ts`, `state.ts`, `trade.ts`, `turn.ts` and `data/rules.json`. The Claude session commits them after a full test run. Start after that commit, or work in your own worktree and expect a merge in those files.
+
+### Your batches, in order
+
+Each batch is done when its own tests pass, its own files typecheck, and a save from before the batch still loads.
+
+1. **R1, the Work.**
+   - The age opens for every seat on the turn that the first seat learns Alchemy (the technology that pays a bead and opens the endgame today) or takes a Tier V Order. Read this from the board, in place of `opusOpen`.
+   - The town project "The Great Work": the town builds nothing else and sends one of its production, science or culture to its owner's bar. One unit of a yield is one point.
+   - The capital buys points with gold or with faith.
+   - The bar: three stages of the same length (the Blackening, the Whitening, the Yellowing), each 6,400 points. The user: "three stages on the bar, then projection". Projection is not a part of the bar and takes no points. The size and the two prices live in data.
+   - When a seat completes a stage, it chooses one of six elements and receives that boon once (the table in section 2 of the design). A command makes the choice.
+   - On that turn every seat is told: the seat, the stage, the element.
+   - Beads stop at 7.
+   - The row `theMagnumOpus` in `data/buildings.json` becomes `retired: true`.
+   - One save version step.
+   - Done-check: a rejected command leaves the state identical. A seat with one strong yield completes a stage with that yield alone. Two towns that send different yields both count. The same boon can be taken twice. Every seat's result carries the notification. A replay of the log gives the same state.
+2. **R2, Projection.**
+   - A seat with three complete stages and 7 beads begins Projection in one of its towns, by a command.
+   - Every seat is told and sees the town from then on.
+   - Store the turn that it ends as an absolute turn (begun + 7). Nothing counts down. Nothing feeds or hurries it.
+   - If the seat still holds the town on that turn, it wins through `closeTheGreatWork`.
+   - If a rival takes the town, Projection ends. The seat keeps its stages and beads, and may begin again in another town for a full 7 turns. The captor gains a bead. Every seat is told.
+   - Done-check: no win with 6 beads or with two stages. No win on turn 6. A win on turn 7. A capture on any of the 7 turns breaks it and pays the captor one bead, and none above 7. A second Projection in another town wins 7 turns after it begins. No project and no purchase changes the end turn.
+3. **R3, the old cards.** The list is in section 7 of the design: 21 live Orders whose text names the Magnum Opus, with the kind of change for each (A, B or C).
+   - The Corvée (Expansionist, Tier III: "Your towns may levy a citizen toward a wonder or the Magnum Opus") loses its levy toward the Opus and keeps the levy toward a wonder.
+   - Circumvallation (Dominion: a besieged town makes no production) names the Opus only in its effect `opusSiege`.
+   - Also there: seven live cards that name the Opus in a note, three rows in `data/statecraft.json`, the note on Alchemy in `data/techs.json`, and the golden bead's text in `data/beads.json`.
+   - **Wait for the sheet.** The Claude session sends the user a sheet with today's text beside the proposed text. Build kinds A and B from the design. Build a kind C card only after the user rules on it.
+   - Done-check: no live row reads the Opus. The register test finds no effect shape that nothing reads. The 23 retired cards keep their rows.
+4. **R4, the content.** The texts are in section 5 of the design.
+   - Multiplication: the last technology. A seat can learn it again and again. Each time: a bead and +20% to all yields, added (20, 40, 60). It costs 6,000 science, then 12,000, then 24,000. Above 7 beads it still pays the +20%.
+   - Four shelf technologies that need no new piece. Each needs only Alchemy and costs 4,000 science:
+     - The Secret Fire unlocks The Athanor (a town building: the town sends +50% to the Great Work).
+     - The Shew-Stone shows the production queue of every enemy town, and makes the bead for breaking a rival's Projection two beads.
+     - The Panacea heals every unit, gives every town two citizens and gives a great person, once. It pays a bead the first time that a town of yours has 30 citizens.
+     - The Art of Navigation unlocks the Corvette, the Frigate and the Ship of the Line (three ship rows in `data/units.json` that wait for a technology) and The Navy Royal (an empire building that a seat can only buy, in a coastal town with a Harbour, once for each empire: a bead and +40% gold in the whole empire). If the three ships have no pieces, ship the technology with The Navy Royal only.
+   - The nine Tier V Orders (the table in section 5: six commissions that pay a bead for a goal, and three "On draft" cards that pay once), with the three readings under the table.
+   - The Tier V step on the draft ladder (`tierLadder`): it deals Tier V to a seat that reaches it by culture. When the age is open, every seat is dealt Tier V.
+   - Done-check: the price of Multiplication doubles and its percentage adds. A commission pays its bead once and holds no chair. The first Tier V Order taken opens the age for every seat. The doc sync tests pass for each new row.
+5. **R5, the bots.** A bot must be able to win this way and to stop a rival.
+   - Which towns run the project, and which yield each sends.
+   - When to buy points, and which boon to take.
+   - Where to begin Projection, and how to hold the town for 7 turns.
+   - March on a rival's Projection town.
+   - Learn Multiplication when short of beads. Value the Tier V Orders.
+   - The knobs `opusSiege`, `opusBreach`, `opusEarly`, `opusInterdict` and `opusShare` in `data/ai.json` go or get a new meaning. A new knob must appear on the arena page with no page edit.
+   - Done-check: in bot games, a bot wins by Projection, and at least one Projection is broken by a capture.
+6. **Bot games that set the first prices.** Set the size of a stage, the gold and faith prices of points, and the number of the Tier V step. The first figures: 6,400 points, 1 gold for 1.5 points, 1 faith for 3.5 points, the step at 34 drafts. The target: a strong seat with 7 beads wins about 17 turns after the age opens, and a seat with one strong yield is not slower than a rounded seat of the same total income. Report the turn of the win, the beads held by each seat when the age opens, and how often a Projection is broken.
+7. **Then the wager rework,** which waited for this (`docs/plans/wager-spec-2026-11-22.md`; `docs/flags.md`, "The wager rework waits for the fifth age"; section 0.1f above). What the fifth age changes for it, from section 7 of the design:
+   - Four wager ages. Age I has the score bar and ages II to IV have a pick. The fifth age deals no wager.
+   - A seat holds at most 7 beads. A wager mark that would take a seat above 7 pays only up to 7.
+   - The door of 7 beads gates Projection, not a building.
+   - Proposed and not ruled: a seat on the middle mark holds 6 beads at the end of age IV, so that Alchemy's bead is the seventh.
+
+### What is the Claude session's
+
+- The Great Work screen, in place of the Abacus screen (`src/ui/abacusScreen.ts`). It also builds the project's row in a town's queue, the purchase buttons and the boon choice.
+- Projection shown to every player: the marker on the town, the count of 7 turns, and the end of the game (`src/ui/opusClose.ts`).
+- The look of the notifications, and the Compendium entries.
+
+**Please supply readings for these, and say in your report where to import them:**
+
+- each seat's bar: the points, the stages completed, and the size of a stage;
+- the boons that each seat took, in order;
+- the beads that each seat holds;
+- each seat's Projection town and the turn that it ends, or nothing;
+- the three notifications (a stage completed, Projection begun, Projection broken) with the seat, the stage, the element, the town and the captor;
+- what a purchase of points costs now, and why a command would be refused, in the refusal's own sentence.
+
+### What waits until after the beta
+
+- Aqua Regia (a technology: a bead for the first city captured and for each rival capital) with The Basilisk (a great cannon: range 3, double damage to towns) and the Arquebusier (the strongest gun on foot).
+- Automata (a technology) with Leonardo's Knight (a unit bought with gold only: no upkeep, no resource) and The Brazen Head (an expensive empire building that pays a bead on completion). All four things need new pieces.
+- The ship pieces, if the three ship rows have none.
+- The paintings, the flavour and the renames of sections 8 and 9 of the design, and the title screen.
+
+### Rulings that you must not break
+
+- **A specialised empire wins by its own strength.** No seat needs a yield that its deck does not make. Production, science and culture feed the bar at the same rate, and gold and faith buy points.
+- **No part is paid by a levy.** The user: "to win a game you could just levy every single city".
+- **Beads stop at 7.** Nothing counts above 7.
+- **Never word a card as a discount.** Write "+X% to the points that your towns send to the Great Work" or "your gold buys X% more".
+- **A commission needs no chair.** The age adds no chair and no government.
+- **Three numbers are open by the user's choice, so they live in data:** the prices of points, the number of the Tier V step, and the number of beads that Projection needs.
+- The rules of section 4 of this file and of `CLAUDE.md` apply: an absolute turn and never a countdown, markers and never unit names, and a card that needs a one-off is deferred and annotated.
+
+### Open questions: not ruled. Build the default
+
+| Question | Default to build |
+|---|---|
+| Does anything hurry Projection? The user wrote "just 7 turns to win" | No. Town projects and purchases feed only the three stages |
+| After a break, does the captor gain a bead? | Yes, one bead. The Shew-Stone makes it two |
+| Is a seat told about an empire that it has not met? | Yes |
+| The size of a stage | 6,400 points, until your bot games say otherwise |
+
+Keep each of these behind one function or one data value, so that a ruling changes one place.
+
 ## 1. Who owns what
 
 | Area | Owner | Main folders |

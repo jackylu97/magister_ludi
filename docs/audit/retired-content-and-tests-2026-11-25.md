@@ -280,3 +280,6 @@ The user approved replacing long setup games with saved states on November 26.
 The implementation and validation are tracked in
 [saved-test-positions-2026-11-26.md](saved-test-positions-2026-11-26.md).
 The timings above describe the earlier cleanup, before that follow-up.
+
+The November 26 reconciliation with newer `decks` changes uses save version
+272. See the follow-up above for the new routine audit and explicit diagnostics.

@@ -25,7 +25,7 @@ balance worksheet, sync-tested against the data — is `docs/beliefs.md`.
 | Unit | Called with | Acts |
 |---|---|---|
 | **Augur** | — | **Retired** (`UnitDef.retired`, row kept for replay). Its rites are a town's verbs and its consecration the faith ladder's; `buildError`, `purchaseError` and `consecrateError` all refuse it. |
-| **Prophet** (The High Temple) | faith ladder 120 +60, own ladder | **TWO charges**, priced per act (see below). Both charges: `plantHolySite` (with no faith, founds the religion, raises the site, opens the founding drafts; with a faith, raises a **further** site — see Founding) · `gainBelief` (one belief rung, pool by `nextBeliefPool` — followers to 3, then enhancers to 2, enhancers gated on Theology). One charge each: `proclaim` · `empireRite` (one of the five city rites said over **every** town at once, one price). |
+| **Prophet** (The High Temple) | faith ladder 120 +60, own ladder | **TWO charges**, priced per act (see below). Both charges: `plantHolySite` (with no faith, founds the religion, raises the site, opens the founding drafts; with a faith, raises a **further** site — see Founding) · `gainBelief` (one belief rung, pool by `nextBeliefPool` — followers to 3, then enhancers to 2, enhancers gated on Theology). One charge: `proclaim`. (The rite over every town left the prophet on 2026-11-26: it is the great rite, see Rites.) |
 | **Apostle** (Theology) | faith ladder 90 +40 | **TWO charges**, movement 4, marker `proclaims`. One charge each: `proclaim` at half a prophet's lump within 6 hexes · `healAdjacent` (25 to every friendly piece on its hex and the six touching it) · `placeRelic` (one per town holding a cathedral). |
 | **Inquisitor** (The Holy Office) | flat 200 faith | Purge: a negative lump vs rival pressure (range 5, `purgeLump` 60; unconverted go to **nobody**) + a standing +2 adjacency aura (the general-aura twin). |
 
@@ -44,7 +44,6 @@ record and is sync-tested against the data.
 | `plantHolySite` | 2 |
 | `gainBelief` | 2 |
 | `proclaim` | 1 |
-| `empireRite` | 1 |
 
 - Read in ONE place: `chargeCostOf(state, playerId, verb)` (`religion.ts`). It
   takes the empire because a card may set an act's price for its holder (the
@@ -67,7 +66,7 @@ record and is sync-tested against the data.
   raise a further holy site, for an empire that has founded a religion, and it
   pays the planting price, as a prophet does.
 - So a prophet either founds a faith **or** draws a belief and is spent, or it
-  proclaims / says a rite **twice**.
+  proclaims **twice**.
 - Printed by ONE formatter, `chargeCostWords(state, playerId, verb)` → "2
   charges" / "1 charge", on the unit sheet's rows and on the city panel's card
   for a clergy row. The
@@ -83,23 +82,42 @@ A rite is a **city's verb**: `performRite {cityId, rite}`, checked by `riteError
   running rite is the lock). The bank must cover the rite price, `riteCostFor`.
   Votive Offering also needs something other than a wonder at the front of the
   town's queue.
-- **The price** (batch R2a). A rite costs `rite.costBase` (**20**) plus
-  `rite.costPerRiteStarted` (**5**) for each rite the empire has started: 20,
-  25, 30 and on. The research age does not set it. The count is
-  `Player.ritesStarted` (absent until the first rite, read as nought). Its one
-  writer is `countRiteStarted`, which also pays the `riteStarted` tally: once
-  for a town's rite with no `atOnce`, and once for each town a prophet's rite
-  reaches. The rite is charged the price before the count rises. `riteCostFor` is the
-  one reading (the rite button, the refusal, the charge and the bots);
-  `riteCostAhead` and `ritesAffordable` read the rising price for the faith
-  sheet's "enough for N" lines. A `riteCost` card (The Capitulary of Herstal)
-  changes the rung inside `riteCostAhead`, floored once, so all of these read it.
+- **The price** (the user's ruling of 2026-11-26, `docs/flags.md`, "Rite
+  prices"). A rite costs a flat price for the empire's age (`highestAge`):
+  `rite.costByAge` (**15 · 30 · 50 · 120**) faith in ages I to IV. An age past
+  the list pays the last entry. Starting a rite does not raise the next price,
+  and `Player.ritesStarted` is gone (schema 270). `riteCostFor` is the one
+  reading (the rite button, the refusal, the charge, the great rite's lines and
+  the bots); `ritesAffordable` is the bank over that price for the faith
+  sheet's "enough for N" lines. A `riteCost` card (The Capitulary of Herstal,
+  half; the Great Ziggurat, 30% less in its own town) applies inside
+  `riteCostFor`, floored once.
+- **The great rite** (the same ruling). An empire that holds a holy city (any
+  religion in `heldReligions`, so a captured holy city counts for its new
+  owner) may start one known rite in every town it owns at once, with no
+  prophet: the command `greatRite {rite}`. It costs
+  `rite.greatRitePercentPerTown` (**50**) percent of a rite's price for each
+  town, summed and floored once: `explainGreatRiteCost` is one line a town
+  (the town's own `riteCostFor` before its floor), `foldGreatRiteCost` the
+  sum. The gate is `greatRiteGate` (`greatRiteError`, `greatRiteShortfall`),
+  in this order: `greatRiteUnavailable` (the seat, the holy city, a town),
+  `realmRiteError` (the rite is real, known, not withdrawn, not one that acts
+  at once, and the capital is not still keeping a rite said over the realm
+  that this one would take off), then the bank. `greatRiteAt` pays once and
+  calls `sayRiteOverRealm`, so it replaces what each town keeps: with one
+  place the town's rite, and under The Double Feast a free place first, then
+  the older rite (`ritesDisplacedBy`). Every town uses the capital's duration.
+  It replaced the prophet's `empireRite` act and command.
+- **Readings for a screen.** `riteCostFor` (the price now), `foldGreatRiteCost`
+  and `greatRiteGate` (the great rite's price and whether it is open),
+  `explainRitePreview` and `riteVoicesByGain` (what a rite would give a town,
+  and the ranking), `keptRitesByTown` (which rites each town keeps and the turn
+  each ends) and `ritesDisplacedBy` (what the great rite would take off).
 - **Short of the bank.** The bank is the gate's last clause. `riteGate` returns
   the refusal and, when the bank is the only clause that refused, how much
   faith is missing (`riteShortfall`), from one pass. The Faith sheet's "short N"
-  and the bot's want book read that figure, never the sentence. The prophet's
-  rite over the realm has the same pair (`empireRiteGate`,
-  `empireRiteShortfall`).
+  and the bot's want book read that figure, never the sentence. The great rite
+  has the same pair (`greatRiteGate`, `greatRiteShortfall`).
 - **Taught by the tree (five rows).** Each is an ability in its node's
   `unlocks.abilities` (`ABILITY_TECH`): Rite of the Harvest and Omen Reading
   (Divination), Consecration of the Bounds (Stonecraft), Blessing of Arms
@@ -133,8 +151,10 @@ A rite is a **city's verb**: `performRite {cityId, rite}`, checked by `riteError
   Priest-Astronomers' capital, The Consolation's happiness) is counted.
   `foldCardImpact` is the change a turn; the offering's production
   (`riteOfferingHammers`) is a one-time `occasion` line. `riteVoicesByGain`
-  orders the voices a set of previews adds, largest first: rite mode ranks
-  free towns by the first and shows the second beside it.
+  orders the voices a set of previews adds, largest first: while a rite is
+  held, the Rites tab shows each free town the figure of the first and rings
+  the three best towns in gilt. The great rite's altar sums the same previews
+  over every town for its total gain.
 - **What they pay.** The tree rites are lasting effects with nothing paid at
   once: food (+1🌾 on every hex that yields food) · science (+1🔬 per building
   in the town) · culture (+1🎵 on luxuries, +30% border growth) · defence (+10
@@ -147,7 +167,8 @@ A rite is a **city's verb**: `performRite {cityId, rite}`, checked by `riteError
 - **A rite started is a season** (Devotion batch DV4). `performRiteAt` raises
   the `riteStarted` tally and pays the `rite` occasion (`payRiteRiders`) only
   for a rite with no `atOnce`, so the offering and the restoring raise
-  neither. `empireRiteAt` raises and pays both once in each town it reaches,
+  neither. `sayRiteOverRealm` (the great rite, a levy, The Rites
+  Commonwealth) raises and pays both once in each town it reaches,
   in `state.cities` order, and counts the faith as spent once. The occasion
   carries the town (`townId`) and its citizens (`population`): The Psalter
   pays in a devout town by its size, and The Rogations and The Founding Vows
@@ -266,8 +287,9 @@ The readings the faith screen's Bonuses tab draws (`docs/plans/faith-screen-f1.m
   card's empire payout). The parts add up to the source's figure. The Bonuses
   tab's hover cards list them.
 - `religionLinesOfCity(state, city)` is one town's part: the town's Religion
-  slice split by card. The Rites tab prints what a kept rite pays from it, so a
-  town shows the same figure on the Rites and Bonuses tabs.
+  slice split by card. The Rites tab says what a kept rite pays from it when
+  the pointer or the keyboard is on that town, so a town shows the same
+  figure on the Rites and Bonuses tabs.
 
 ## The Faith sheet's Bonuses and Religion & followers tabs (batches UX10, UX11)
 

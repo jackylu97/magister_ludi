@@ -94,7 +94,7 @@
   gap: 0 14px;
   margin-top: 1.4vh;
   font-family: var(--face-card-text);
-  font-size: 24px;
+  font-size: var(--scale-3);
   font-variant-numeric: lining-nums;
   font-weight: 700;
 }
@@ -162,7 +162,7 @@
   margin-left: 4px;
   color: var(--plate-paper);
   font-family: var(--face-num);
-  font-size: 20px;
+  font-size: var(--size-heading);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }

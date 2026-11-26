@@ -31,7 +31,9 @@ import {
   purchaseItemAt,
 } from '../../../src/sim/purchase';
 import {
-  empireRiteAt,
+  explainGreatRiteCost,
+  foldGreatRiteCost,
+  greatRiteAt,
   openFaithLadder,
   performRiteAt,
   planFaithRung,
@@ -46,7 +48,6 @@ import {
   type GameState,
   type Player,
   bumpRevision,
-  createUnit,
   playerById,
   spendFaith,
 } from '../../../src/sim/state';
@@ -231,12 +232,11 @@ describe('Devotion batch DV3: the record of faith spent', () => {
     let before = player.faithSpent;
     performRiteAt(state, player, city, fasting);
     expect(spentSince(player, before)).toBe(cost);
-    // A prophet's rite reaches both towns and is paid for once.
-    const prophet = createUnit(state, 0, 'prophet', city.col, city.row);
+    // The great rite reaches both towns and is paid for once.
     bumpRevision(state);
-    const again = riteCostFor(state, 0);
+    const again = foldGreatRiteCost(explainGreatRiteCost(state, 0));
     before = player.faithSpent;
-    const done = empireRiteAt(state, player, prophet, fasting);
+    const done = greatRiteAt(state, player, fasting);
     expect(done.cities).toHaveLength(2);
     expect(spentSince(player, before)).toBe(again);
   });

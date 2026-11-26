@@ -1092,8 +1092,17 @@ describe('the routes reading asks the gate once a pair', () => {
     // The source register: a reading that reached for the gate's *sentence* a
     // second time, or re-walked the leg it was handed, is exactly the shape this
     // pass removed — and it would be invisible in every figure on the sheet.
-    const text = readingsSource();
+    // The routes reading's own body. `readRouteNetwork` beside it walks each
+    // *running* route's way out (2026-11-26), which no gate has surveyed; it is
+    // pinned below to that one search a route.
+    const all = readingsSource();
+    const start = all.indexOf('function routesReading(');
+    const text = all.slice(start, all.indexOf('\nfunction ', start + 1));
+    expect(start).toBeGreaterThanOrEqual(0);
     expect(text).toContain('explainRouteGates(state, playerId, from.id, to.id)');
+    const network = all.slice(all.indexOf('function routeNetwork('));
+    expect(all.split('routeLegPath(').length - 1).toBe(1);
+    expect(network).toContain('routeLegPath(state, probe, pair.from, pair.to, mode)');
     for (const gone of [
       'routeStartable(',
       'routeModesAvailable(',

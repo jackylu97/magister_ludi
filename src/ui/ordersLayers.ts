@@ -84,8 +84,11 @@ export function handCardButton(id: OrderId, className: string): HTMLButtonElemen
 /** The most cards in one rank, as the board draws them. */
 const RANK_SIZE = 15;
 
-/** The step between two cards in a rank, in pixels: the board's 85. */
+/** The step between two cards in a rank, in pixels: the board's 85, for its 104 px card. */
 const RANK_STEP = 85;
+
+/** The board's rank card width, in pixels, which `RANK_STEP` was drawn for. */
+const RANK_CARD = 104;
 
 /**
  * The whole hand's split over the band's three tabs (ruled 2026-11-25): the
@@ -154,8 +157,11 @@ export function layHandView(view: HTMLElement): void {
     const cards = [...row.querySelectorAll<HTMLElement>('.orders-rankcard')];
     if (cards.length === 0) continue;
     const width = row.clientWidth;
-    const cardWidth = cards[0]!.offsetWidth || 104;
-    const step = cards.length > 1 ? Math.min(RANK_STEP, (width - cardWidth) / (cards.length - 1)) : 0;
+    // The card's width is read from the page: a large window draws the rank
+    // cards a step larger (`statecraftScreen.css`), and the step grows with them.
+    const cardWidth = cards[0]!.offsetWidth || RANK_CARD;
+    const natural = RANK_STEP * (cardWidth / RANK_CARD);
+    const step = cards.length > 1 ? Math.min(natural, (width - cardWidth) / (cards.length - 1)) : 0;
     cards.forEach((card, index) => {
       card.style.left = `${Math.round(index * step)}px`;
       card.style.zIndex = String(index + 1);

@@ -87,12 +87,21 @@ describe('the focus arm, over a played duel', () => {
 
   /** Every focus order on one played board must be a town's first that turn. */
   function expectOneOrderPerTownPerTurn(steps: readonly { decision: BotDecision; turn: number }[]): void {
-    const last = new Map<number, string>();
+    const last = new Map<number, { focus?: string; avoidGrowth?: boolean }>();
     const perTurn = new Set<string>();
     for (const step of steps) {
-      const command = step.decision.command as { cityId: number; focus: string };
-      expect(last.get(command.cityId)).not.toBe(command.focus);
-      last.set(command.cityId, command.focus);
+      const command = step.decision.command;
+      if (command.type !== 'setCitizenFocus') throw new Error('Expected a citizen focus command');
+      const previous = last.get(command.cityId);
+      // A command can change growth without changing the chosen yield focus.
+      const changed = (command.focus !== undefined && command.focus !== previous?.focus) ||
+        (command.avoidGrowth !== undefined && command.avoidGrowth !== previous?.avoidGrowth);
+      expect(changed, `turn ${step.turn}, city ${command.cityId}: repeated citizen settings`).toBe(true);
+      last.set(command.cityId, {
+        ...previous,
+        ...(command.focus === undefined ? {} : { focus: command.focus }),
+        ...(command.avoidGrowth === undefined ? {} : { avoidGrowth: command.avoidGrowth }),
+      });
       const key = `${step.turn}:${command.cityId}`;
       expect(perTurn.has(key)).toBe(false);
       perTurn.add(key);
@@ -116,7 +125,7 @@ describe('the focus arm, over a played duel', () => {
     for (const step of steps) expect(step.ok).toBe(true);
   });
 
-  it('never asks the same town for the focus it already has, in one turn or across two', () => {
+  it('does not repeat citizen settings or issue two focus commands to a city in one turn', () => {
     // Idempotence by construction — the research plan's lesson, and what keeps
     // the driver's loop finite. It stands on three things, and all three are
     // `focusCommand`'s docblock:

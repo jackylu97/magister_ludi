@@ -1,899 +1,1742 @@
-/* The Diplomacy sheet: layout B with the strip of courts (Quiet Table, fourth
-   pass, frames `frame-2-strip` and `frame-2-drawer` in
-   docs/plans/mockups/scholars-study/quiet-table-fourth-pass/; the user: "love
-   this, great"). Three parts, left to right: the strip of courts, the chosen
-   court's portrait window with its words, and the desk (the act tabs, one tray
-   a side, the table under them, and the foot). "Standing and deals" opens a
-   drawer over the desk.
+/* --- Foreign courts ---------------------------------------------------------
 
-   The head, the × and the buttons are the Quiet Table kit's
-   (`.statecraft-head`, `.statecraft-close`, `.btn`, `.btn-primary`,
-   `.btn-quiet`, `.btn.is-war-solid` in style.css). This file only places them
-   and sizes them for the sheet.
+   `src/ui/diplomacyScreen.ts`. The approved mock-up of 2026-11-26
+   (~/code/webciv-review/screen-flair/courts-caravans-second-pass.html, its
+   `courts2/courts.css`) gives the sizes, inks and curves here, with the
+   user's changes from the second-pass comments: your proposal is on blue, an
+   offer from them has a purple ribbon, and Towns is the last group on a shelf.
+   Its unit `--u` is 1 px under 1600 px wide and 1.25 px from 1600 px, where
+   the type scale also steps up (`style.css`).
 
-   The sheet has its own class for its size and layout. The shared cap rule
-   (`.statecraft-overlay .statecraft-sheet`, max-height 100%) stays the one
-   rule every sheet wears, the lesson of batch SS9b. */
+   - The screen takes the whole window as the dark table, inside a thin gilt
+     line, as the Standings do (`victoryScreen.css`).
+   - Four columns: your side, the table, the leader's side, the list of courts.
+   - The table has three grounds: purple with the gilt-edged ribbon for an
+     offer from them, blue for your proposal, red for a war.
 
-#diplomacy-overlay .dp-sheet {
-  --dp-chip: #fbf8ec;
-  --dp-on: #eadfc2;
-  --dp-paper: #fffaf0;
-  /* The board's size rule: the window less 56 px wide, at most 1180, and the
-     window less 90 px high, at most 860, centred on the board. */
-  width: min(calc(100vw - 56px), 1180px);
-  height: min(calc(100vh - 90px), 860px);
-  align-self: center;
+   Text sizes are the role tokens of `style.css`. */
+
+#diplomacy-overlay {
+  place-items: stretch;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--ink-line);
-  background: var(--parchment);
-  box-shadow: 0 18px 50px -10px rgba(0, 0, 0, 0.55);
-  /* The portrait's size and the short rules ask the sheet's own size. */
-  container: dp-sheet / size;
+  background: var(--lampblack);
 }
 
-/* ---------- the head */
+#diplomacy-overlay .dp-sheet {
+  --u: 1px;
+  --dp-side: calc(262 * var(--u));
+  --dp-side-letter: calc(186 * var(--u));
+  --dp-rail: calc(84 * var(--u));
+  --fg: rgba(247, 242, 225, 0.92);
+  --fg2: rgba(247, 242, 225, 0.62);
+  --dp-seat: #201c24;
+  --dp-gilt: rgba(232, 195, 94, 0.9);
+  --dp-throw: #0e0c10;
+  --dp-paper: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  /* The offer's purple and the proposal's blue: far apart in hue, so the two
+     states are never confused (the user, 2026-11-26). */
+  --dp-offer: #6b2f93;
+  --dp-offer-lit: #dcbcf2;
+  --dp-blue: #2a62a6;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, var(--lampblack) 55%, #161318);
+  box-shadow: none;
+  color: var(--fg);
+  font-family: var(--face-ui);
+  animation: offer-fade 160ms ease-out both;
+}
+
+@media (min-width: 1600px) {
+  #diplomacy-overlay .dp-sheet {
+    --u: 1.25px;
+  }
+}
+
+/* A narrow window: the side columns give way first, the table keeps its room. */
+@media (max-width: 1180px) {
+  #diplomacy-overlay .dp-sheet {
+    --dp-side: calc(224 * var(--u));
+    --dp-side-letter: calc(160 * var(--u));
+  }
+}
+
+/* The thin gilt line inside the window's edge, over everything. */
+#diplomacy-overlay .dp-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: 40;
+  border: 1px solid rgba(200, 144, 31, 0.55);
+  pointer-events: none;
+}
+
+#diplomacy-overlay .dp-sheet :focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+/* On paper the ring is ink, so it reads. */
+#diplomacy-overlay .dp-paper :focus-visible,
+#diplomacy-overlay .dp-deed :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* --- the head --------------------------------------------------------------- */
 
 #diplomacy-overlay .dp-head {
   position: relative;
+  z-index: 3;
   flex: none;
-  align-items: baseline;
-  gap: 18px;
-  height: 80px;
-  padding: 18px 64px 14px 24px;
-  /* The quiet head's ink rule and gilt hairline are the shared head's
-     (`.statecraft-head`, the kit). */
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  height: calc(56 * var(--u));
+  margin: 0 calc(24 * var(--u));
+  padding: 0;
+  border: 0;
 }
 
-#diplomacy-overlay .dp-titles {
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
+/* The head's gilt line, in place of the parchment sheets' ink and hairline. */
+#diplomacy-overlay .dp-head::after {
+  bottom: 0;
+  border-bottom-color: rgba(200, 144, 31, 0.55);
+}
+
+#diplomacy-overlay .dp-head .statecraft-head-titles {
   min-width: 0;
 }
 
 #diplomacy-overlay .dp-head .statecraft-title {
   margin: 0;
-  font-size: 40px;
-  letter-spacing: -0.015em;
+  color: var(--parchment);
+  font-size: var(--size-title);
+  font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
 }
 
-.dp-facts {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  font: 400 var(--size-ui)/1 var(--face-name);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
-  color: var(--ink-faint);
+#diplomacy-overlay .dp-head .statecraft-title::first-letter {
+  color: var(--vermilion-lit);
+}
+
+.dp-head-acts {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+
+/* "Deals in force": a gilt door on the dark table (the Standings' `.st-door`). */
+.dp-door {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.32em 0.8em;
+  border: 1px solid rgba(232, 195, 94, 0.6);
+  border-radius: 4px;
+  background: rgba(22, 19, 24, 0.72);
+  color: var(--y-gold-lit);
+  font-family: var(--face-name);
+  font-size: var(--size-name);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    transform 90ms ease-out,
+    background 90ms;
 }
 
-.dp-facts b {
-  font: 500 var(--size-label) var(--face-num);
-  font-variant-caps: normal;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-  color: var(--ink);
+.dp-door:hover,
+.dp-door.is-on {
+  background: rgba(232, 195, 94, 0.16);
 }
 
+.dp-door:hover {
+  transform: translateY(-1px);
+}
+
+.dp-door .dp-fig {
+  font-size: var(--size-label);
+}
+
+.dp-door-mark {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  background-color: currentColor;
+  -webkit-mask: var(--dp-door-mark) center / contain no-repeat;
+  mask: var(--dp-door-mark) center / contain no-repeat;
+}
+
+/* The ×, as the star chart's on the dark. */
 #diplomacy-overlay .dp-head .statecraft-close {
-  position: absolute;
-  top: 18px;
-  right: 20px;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  border: var(--border-thin) solid rgba(247, 242, 225, 0.45);
+  background: rgba(22, 19, 24, 0.72);
+  color: var(--parchment);
+  font-size: var(--size-name);
 }
 
-/* ---------- the room: the strip, the portrait and the desk */
+#diplomacy-overlay .dp-head .statecraft-close:hover {
+  border-color: var(--gilt);
+  color: var(--gilt);
+}
+
+/* --- the body: four columns ------------------------------------------------- */
 
 #diplomacy-overlay .dp-body {
   position: relative;
-  display: flex;
+  display: block;
   flex: 1 1 auto;
-  gap: 0;
   min-height: 0;
   padding: 0;
-  overflow: hidden;
 }
 
 .dp-room {
-  /* The portrait's width: as tall as the room allows at 3:4, and never more
-     than 38% of the sheet, so the desk keeps its trays. */
-  --dp-pw: min(calc((100cqh - 80px - 32px) * 0.75), 38cqw);
-  position: relative;
-  flex: 1;
   display: grid;
-  /* The strip's column: a 48 px court and the strip's own 6 px each side. */
-  grid-template-columns: 60px var(--dp-pw) minmax(0, 1fr);
-  /* One row, the room's own height, so the strip and the desk scroll inside
-     it rather than grow it. */
-  grid-template-rows: minmax(0, 1fr);
-  column-gap: 12px;
-  min-width: 0;
+  grid-template-columns: var(--dp-side) minmax(0, 1fr) var(--dp-side) var(--dp-rail);
+  height: 100%;
   min-height: 0;
-  padding: 16px 20px 16px 14px;
 }
 
-.dp-hd {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 14px 0 0;
-  padding-bottom: 3px;
-  border-bottom: 1px solid var(--ink);
-  font: 600 14px/1.2 var(--face-name);
-  color: var(--ink);
+.dp-room[data-mode='letter'] {
+  grid-template-columns: var(--dp-side-letter) minmax(0, 1fr) var(--dp-side-letter) var(--dp-rail);
 }
 
-.dp-hd-note {
-  margin-left: auto;
-  font: 400 var(--size-label) var(--face-name);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
-  color: var(--ink-faint);
+.dp-room[data-mode='empty'] {
+  grid-template-columns: minmax(0, 1fr) var(--dp-rail);
 }
 
-.dp-none {
-  margin: 0;
-  padding: 6px 0;
-  font: italic 400 13px var(--face-display);
-  color: var(--ink-faint);
+.dp-empty {
+  display: grid;
+  place-items: center;
+  padding: calc(24 * var(--u));
+  color: var(--fg2);
+  font-size: var(--size-body);
+  text-align: center;
 }
 
 .dp-fig {
-  font: 500 var(--size-label) var(--face-num);
+  font-family: var(--face-num);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- the strip of courts */
+/* --- a side: the seat, then that side's goods --------------------------------- */
 
-.dp-strip {
+.dp-side {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: calc(12 * var(--u));
+  min-width: 0;
   min-height: 0;
-  /* Room for the ring of the chosen court and the dots, inside the scroll. */
-  padding: 6px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  padding: calc(14 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u)) calc(16 * var(--u));
+  background: var(--dp-seat);
 }
 
-.dp-court {
+.dp-side.is-you {
+  padding-left: calc(22 * var(--u));
+}
+
+.dp-seat {
   position: relative;
   flex: none;
-  display: block;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  cursor: pointer;
+  display: flex;
+  gap: calc(11 * var(--u));
+  align-items: center;
+  min-width: 0;
+  padding-right: calc(8 * var(--u));
 }
 
-/* The same portrait window as the chosen court's, small and square. At 48 px
-   a face reads, so one court can be told from the next. */
-.dp-court .leader-portrait {
-  width: 100%;
-  height: 100%;
+/* Both portraits are the same size in each state, and never wider than
+   360 px: the pictures are 720 by 960, so on a 2x screen that is all they
+   hold (the user, 2026-11-26). */
+.dp-seat .dp-portrait {
+  flex: none;
+  width: calc(66 * var(--u));
+  max-width: 360px;
   max-height: none;
-  aspect-ratio: auto;
-  border-radius: 4px;
+  aspect-ratio: 3 / 4;
+  border: 0;
+  box-shadow:
+    0 0 0 2px var(--parchment),
+    0 0 0 3px var(--gilt),
+    4px 4px 0 3px var(--dp-throw);
+}
+
+.dp-seat .dp-portrait.is-got {
+  animation: dp-got 1s ease-out;
+}
+
+[data-mode='letter'] .dp-side {
+  align-items: stretch;
+  padding-top: calc(26 * var(--u));
+}
+
+[data-mode='letter'] .dp-seat {
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  text-align: center;
+}
+
+[data-mode='letter'] .dp-seat .dp-portrait {
+  width: min(calc(132 * var(--u)), 100%);
+}
+
+[data-mode='letter'] .dp-who {
+  align-items: center;
+}
+
+[data-mode='letter'] .dp-who-st {
+  align-self: center;
+}
+
+[data-mode='letter'] .dp-who-name {
+  font-size: var(--size-heading);
+}
+
+.dp-who {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--u));
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dp-who-name {
+  font-family: var(--face-card-title);
+  font-size: var(--size-name);
+  line-height: 1.05;
+  color: var(--parchment);
+}
+
+.dp-who-of {
+  overflow: hidden;
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-size: var(--size-label);
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: var(--fg2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp-who-st {
+  align-self: flex-start;
+  margin-top: calc(3 * var(--u));
+  padding: 0.1em 0.6em;
+  border: 1px solid rgba(232, 195, 94, 0.5);
+  border-radius: 1em;
+  color: var(--y-gold-lit);
+  font: 500 var(--size-label) var(--face-num);
+  white-space: nowrap;
+}
+
+.dp-who-st.is-war {
+  border-color: #d3597a;
+  background: rgba(155, 27, 58, 0.25);
+  color: #f1a2b8;
+}
+
+.dp-who-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  color: var(--y-gold-lit);
+  font-size: var(--size-body);
+}
+
+.dp-coin {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: var(--dp-coin-mark) center / contain no-repeat;
+  mask: var(--dp-coin-mark) center / contain no-repeat;
+}
+
+.dp-coin.is-small {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+/* What a side received under an agreement, under its portrait. */
+.dp-got {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  margin-right: calc(8 * var(--u));
+  padding-top: calc(10 * var(--u));
+  border-top: 1px solid rgba(200, 144, 31, 0.45);
+  animation: dp-fade 0.5s 0.5s both;
+}
+
+[data-mode='bench'] .dp-got {
+  align-items: flex-start;
+}
+
+.dp-got-h {
+  margin: 0;
+  color: var(--dp-gilt);
+  font-family: var(--face-card-title);
+  font-size: var(--size-body);
+  letter-spacing: 0.04em;
+}
+
+.dp-got-list {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: calc(6 * var(--u));
+}
+
+.dp-got .dp-chip {
+  color: var(--fg);
+  font-size: var(--size-body);
+}
+
+.dp-got .dp-chip-unit {
+  color: var(--fg2);
+}
+
+/* --- the shelf: each kind under its own heading -------------------------------- */
+
+.dp-shelf {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(2 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)) 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 195, 94, 0.5) transparent;
+}
+
+.dp-grp {
+  min-width: 0;
+}
+
+.dp-grp-h {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 calc(9 * var(--u));
+  padding: calc(1 * var(--u)) 0 calc(3 * var(--u));
+  border-bottom: 1px solid rgba(200, 144, 31, 0.45);
+  background: var(--dp-seat);
+  color: var(--dp-gilt);
+  font-family: var(--face-card-title);
+  font-size: var(--size-body);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dp-grp-t {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(9 * var(--u)) calc(2 * var(--u));
+}
+
+.dp-grp-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(10 * var(--u));
+}
+
+.dp-grp-pair .dp-grp-t {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dp-grp-pair .is-one .dp-grp-t {
+  grid-template-columns: 1fr;
+}
+
+.dp-shelf.is-off .dp-tok,
+.dp-shelf.is-off .dp-town {
+  opacity: 0.45;
+}
+
+/* The reducer's sentence for a refused good, under its group, after a press. */
+.dp-say {
+  margin: calc(6 * var(--u)) 0 0;
+  color: #f1a2b8;
+  font-size: var(--size-ui);
+  line-height: 1.3;
+}
+
+/* A token: a good on a shelf. A press or a drag puts it on the paper. */
+.dp-tok {
+  --k: #7b3fa8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.dp-tok.is-strategic {
+  --k: #4a5a68;
+}
+
+.dp-tok.is-gold {
+  --k: #7f5b0e;
+}
+
+.dp-tok.is-other {
+  --k: var(--teal);
+}
+
+.dp-tok-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border: 1.5px solid var(--k);
+  border-radius: 50%;
+  background: var(--dp-paper);
+  box-shadow:
+    2px 2px 0 var(--dp-throw),
+    inset 0 0 0 calc(3 * var(--u)) #fbf5e3,
+    inset 0 0 0 calc(4 * var(--u)) color-mix(in srgb, var(--k) 45%, transparent);
+  color: var(--k);
+}
+
+.dp-tok.is-strategic .dp-tok-disc {
+  border-radius: calc(8 * var(--u));
+}
+
+.dp-tok.is-gold .dp-tok-disc {
+  background: radial-gradient(circle at 35% 30%, #f6dc8c, #e0b548 60%, #b98a22);
+  box-shadow:
+    2px 2px 0 var(--dp-throw),
+    inset 0 0 0 calc(3 * var(--u)) rgba(255, 255, 255, 0.25);
+  color: #5a3f06;
+}
+
+.dp-tok.is-other .dp-tok-disc {
+  border-radius: calc(4 * var(--u)) calc(4 * var(--u)) 50% 50%;
+}
+
+.dp-tok-disc .res-mark,
+.dp-tok-disc .court-mark,
+.dp-tok-disc .dp-coin {
+  width: 56%;
+  height: 56%;
+  vertical-align: 0;
+}
+
+.dp-tok-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-size: var(--size-label);
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp-tok-n {
+  position: absolute;
+  top: calc(-5 * var(--u));
+  right: calc(-7 * var(--u));
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border: 1px solid rgba(232, 195, 94, 0.7);
+  border-radius: 1em;
+  background: #161318;
+  color: var(--y-gold-lit);
+  font: 600 var(--size-note) / 1.4 var(--face-num);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.dp-tok:hover:not(:disabled) {
+  transform: translateY(calc(-2 * var(--u)));
+}
+
+.dp-tok.is-on .dp-tok-disc {
+  opacity: 0.3;
   box-shadow: none;
 }
 
-/* Framed on the head. In the sixteen portraits the top of the head or its
-   crown is between 3% and 20% of the height, and the chin between 35% and
-   55%; the face is near the middle across. The picture is 3:4, so at 130% of
-   the square's width the square shows 58% of the height. Set 6% down, that is
-   from about 3% to 60%: every head whole, with its crown. */
-.dp-court .leader-portrait[data-picture='painted'] {
-  background-position: center 6%;
-  background-size: 130% auto;
+.dp-tok.is-on .dp-tok-name {
+  color: var(--y-gold-lit);
 }
 
-.dp-court .leader-portrait-plate {
-  width: 70%;
-  border-width: 1px;
-}
-
-.dp-court .leader-portrait-mark {
-  width: 76%;
-  height: 76%;
-}
-
-.dp-court.is-sel {
-  box-shadow:
-    0 0 0 2px var(--parchment),
-    0 0 0 4px var(--ink);
-}
-
-.dp-court:hover:not(.is-sel) {
-  box-shadow: 0 0 0 2px var(--parchment), 0 0 0 3px var(--ink-line);
-}
-
-.dp-court:focus-visible {
-  outline: 1.5px dashed var(--ink);
-  outline-offset: 5px;
-}
-
-/* The dots, as the board draws them: war in the war red, a truce in deep
-   gilt, an offer that waits in cinnabar. A court at war with an offer waiting
-   carries both, side by side. */
-.dp-court-dot {
+.dp-tok.is-on .dp-tok-disc::after {
+  content: '✓';
   position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid var(--parchment);
-  border-radius: 50%;
-  background: var(--war-red);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #1d1a20;
+  font: 700 var(--size-name) / 1 var(--face-num);
 }
 
-.dp-court-dot.is-truce {
-  background: var(--deep-gilt);
+/* A good the other side holds only on loan: drawn faint, still pressable. */
+.dp-tok.is-greyed .dp-tok-disc {
+  opacity: 0.6;
 }
 
-.dp-court-dot.is-offer {
-  background: var(--cinnabar);
+/* A good the reducer refuses: struck, and a press says why. */
+.dp-tok.is-refused .dp-tok-disc {
+  filter: grayscale(1);
+  opacity: 0.45;
 }
 
-.dp-court-dot + .dp-court-dot {
-  right: 6px;
+.dp-tok.is-refused .dp-tok-name {
+  color: var(--fg2);
+  text-decoration: line-through;
 }
 
-/* The hover label beside a mark: the court's name and where you stand. */
-.dp-tip {
-  position: absolute;
-  z-index: 6;
-  padding: 4px 9px;
-  border: 1px solid var(--ink);
-  border-radius: var(--paper-radius);
-  background: var(--parchment);
-  color: var(--ink);
-  font: 400 var(--size-label) var(--face-ui);
-  white-space: nowrap;
-  transform: translateY(-50%);
-  pointer-events: none;
-  box-shadow: 0 6px 16px -8px rgba(29, 26, 32, 0.45);
+.dp-tok:disabled {
+  cursor: default;
 }
 
-.dp-tip b {
-  font: 600 var(--size-label) var(--face-name);
+/* --- towns: a list that scrolls, with a field to find one ---------------------- */
+
+.dp-town-find {
+  width: 100%;
+  margin-bottom: calc(6 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border: 1px solid rgba(232, 195, 94, 0.45);
+  border-radius: 3px;
+  background: #161318;
+  color: var(--fg);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
 }
 
-.dp-tip[hidden] {
+.dp-town-find::placeholder {
+  color: var(--fg2);
+}
+
+.dp-town-div {
+  margin: calc(7 * var(--u)) 0 calc(3 * var(--u));
+  color: var(--fg2);
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-size: var(--size-label);
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.dp-town-div:first-child {
+  margin-top: 0;
+}
+
+.dp-town {
+  display: grid;
+  grid-template-columns: calc(26 * var(--u)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  width: 100%;
+  height: calc(25 * var(--u));
+  padding: 0 calc(6 * var(--u)) 0 0;
+  border: 0;
+  border-bottom: 1px solid rgba(247, 242, 225, 0.09);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.dp-town[hidden] {
   display: none;
 }
 
-/* ---------- the chosen court: the portrait window, the name, the words */
-
-.dp-figure {
-  position: relative;
-  align-self: start;
-  width: var(--dp-pw);
-  aspect-ratio: 3 / 4;
-  margin: 6px 0 0;
+.dp-town-size {
+  display: grid;
+  place-items: center;
+  height: calc(19 * var(--u));
+  border: 1px solid rgba(232, 195, 94, 0.5);
+  border-radius: 3px 3px 50% 50%;
+  color: var(--y-gold-lit);
+  font: 600 var(--size-note) / 1 var(--face-num);
+  font-variant-numeric: tabular-nums;
 }
 
-.dp-figure .leader-portrait {
+.dp-town-name {
+  overflow: hidden;
+  font-family: var(--face-card-text);
+  font-size: var(--size-body);
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp-town.is-capital .dp-town-name::after {
+  content: ' ★';
+}
+
+.dp-town-on {
+  visibility: hidden;
+  color: var(--y-gold-lit);
+  font: 700 var(--size-label) / 1 var(--face-num);
+}
+
+.dp-town:hover:not(:disabled) {
+  background: rgba(232, 195, 94, 0.1);
+}
+
+.dp-town.is-on {
+  background: rgba(232, 195, 94, 0.16);
+}
+
+.dp-town.is-on .dp-town-on {
+  visibility: visible;
+}
+
+.dp-town:disabled {
+  cursor: default;
+}
+
+/* --- the foot of the leader's side: Declare war ------------------------------ */
+
+.dp-side-foot {
+  flex: none;
+  margin-top: auto;
+  padding-right: calc(8 * var(--u));
+}
+
+.dp-war-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
   width: 100%;
-  height: 100%;
-  max-height: none;
-  aspect-ratio: auto;
+  padding: calc(10 * var(--u));
+  border: 2px solid #d3597a;
+  border-radius: 4px;
+  background: rgba(155, 27, 58, 0.3);
+  box-shadow: 3px 3px 0 var(--dp-throw);
+  color: #fbe3ea;
+  font-family: var(--face-card-title);
+  font-size: var(--size-name);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-/* The charge sits in the upper half, clear of the name and the slip. */
-.dp-figure .leader-portrait[data-picture='charge'] {
-  align-content: start;
-  padding-top: 15%;
+.dp-war-btn:hover:not(:disabled) {
+  background: var(--war-red);
 }
 
-/* A fade at the foot, so the name reads over any portrait or ink. */
-.dp-figure-fade {
+.dp-war-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dp-war-mark {
+  width: 1em;
+  height: 1em;
+}
+
+.dp-war-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  margin: 0;
+  padding: calc(10 * var(--u));
+  border: 1px solid #d3597a;
+  border-radius: 4px;
+  color: #f1a2b8;
+  font: 500 var(--size-label) / 1.2 var(--face-num);
+  text-align: center;
+}
+
+/* --- the table: three grounds ------------------------------------------------ */
+
+.dp-table {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  border-right: 2px solid var(--gilt);
+  border-left: 2px solid var(--gilt);
+  transition: background-color 0.3s;
+}
+
+/* An offer from them: purple cloth with gilt dots, and the gilt-edged ribbon. */
+.dp-table[data-ground='offer'] {
+  background:
+    radial-gradient(circle, rgba(236, 193, 84, 0.32) 0 1px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(#3a1a50, #26103a);
+}
+
+/* Your proposal: blue, with a fine diagonal weave. */
+.dp-table[data-ground='proposal'] {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 9px),
+    linear-gradient(#17406f, #0e2a4d);
+}
+
+/* A war: red. */
+.dp-table[data-ground='war'] {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 9px),
+    linear-gradient(#54142a, #310b18);
+}
+
+.dp-table-top,
+.dp-table-foot {
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  height: calc(34 * var(--u));
+  margin: 0;
+  border-bottom: 1px solid rgba(232, 195, 94, 0.7);
+  color: #f6ecc8;
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-size: var(--size-body);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+[data-ground='offer'] .dp-ribbon {
+  background: var(--dp-offer);
+}
+
+[data-ground='proposal'] .dp-ribbon {
+  background: var(--dp-blue);
+}
+
+[data-ground='war'] .dp-ribbon {
+  background: var(--war-red);
+}
+
+.dp-ribbon-mark {
+  width: 1.2em;
+  height: 0.9em;
+}
+
+/* The gilt edge of the offer's ribbon (`.plate-ribbon-edge`), in the flow. */
+.dp-table .dp-edge {
+  --plate-gilt-lit: var(--y-gold-lit);
+  position: relative;
+  top: auto;
+  bottom: auto;
+  flex: none;
+  height: calc(13 * var(--u));
+  background: #24102f;
+}
+
+.dp-mid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: calc(16 * var(--u)) calc(22 * var(--u)) calc(14 * var(--u));
+}
+
+/* --- the paper --------------------------------------------------------------- */
+
+.dp-paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: calc(640 * var(--u));
+  min-height: 0;
+  max-height: 100%;
+  padding: calc(14 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u));
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--dp-paper);
+  box-shadow: 5px 5px 0 var(--dp-throw);
+  color: var(--ink);
+  font-family: var(--face-card-text);
+  transition: background 0.3s;
+}
+
+.dp-paper::before {
+  content: '';
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 48%;
-  background: linear-gradient(rgba(29, 26, 32, 0), rgba(29, 26, 32, 0.66));
+  inset: calc(5 * var(--u));
+  border: 1px solid rgba(29, 26, 32, 0.3);
+  border-radius: 2px;
   pointer-events: none;
 }
 
-.dp-figure-foot {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  left: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.dp-nameplate {
-  margin: 0;
-  font: 400 15px/1.25 var(--face-card-title, var(--face-name));
-  letter-spacing: 0.06em;
-  color: #fbf3e2;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-}
-
-/* The court's words, on a slip of paper with a hard ink shadow. */
-.dp-slip {
-  margin: 0 3px 0 0;
-  padding: 6px 12px 8px;
-  border: 1px solid var(--ink);
-  background: var(--dp-paper);
-  box-shadow: 3px 3px 0 var(--ink);
-}
-
-.dp-slip-label {
-  display: block;
-  font: 400 var(--size-label)/1.2 var(--face-name);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
-  color: var(--ink-faint);
-}
-
-.dp-slip.is-declined .dp-slip-label {
-  color: var(--rubric);
-}
-
-.dp-quote {
-  margin: 2px 0 0;
-  /* Small enough that the usual sentences take one line, so the slip covers
-     little of the portrait. A long answer wraps to a second line. */
-  font: italic 400 clamp(14px, calc(var(--dp-pw) * 0.042), 19px) / 1.18 var(--face-display);
-  color: var(--ink);
-}
-
-.dp-q {
-  color: var(--rubric);
-}
-
-/* ---------- the desk */
-
-.dp-desk {
+.dp-paper > * {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  min-height: 0;
-  margin-left: 12px;
-}
-
-.dp-desk.is-empty {
-  grid-column: 2 / -1;
-  justify-content: center;
-  align-items: center;
-}
-
-.dp-acts {
+  z-index: 1;
   flex: none;
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  height: 30px;
-  border-bottom: 1px solid var(--rule);
 }
 
-.dp-act {
-  flex: none;
-  height: 28px;
-  margin-bottom: -1px;
-  padding: 0 1px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--ink-faint);
-  font: 500 var(--size-ui) var(--face-ui);
-  white-space: nowrap;
-  cursor: default;
-}
-
-.dp-act.is-cur {
-  border-bottom-color: var(--ink);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* ---------- the trays */
-
-.dp-trays {
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 22px;
-  min-height: 0;
-}
-
-.dp-tray {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-
-.dp-colh {
-  flex: none;
+.dp-paper-top {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding: 0 0 3px;
-  border-bottom: 1px solid var(--ink);
-}
-
-.dp-colh > b {
-  font: 600 14px/1.2 var(--face-name);
-  white-space: nowrap;
-}
-
-.dp-colh-gold {
-  margin-left: auto;
-  font: 400 var(--size-label) var(--face-name);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
-  color: var(--ink-faint);
-  white-space: nowrap;
-}
-
-.dp-colh-gold .dp-fig {
-  color: var(--ink-soft);
-}
-
-.dp-group {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  margin-top: 6px;
-}
-
-/* Only a long group scrolls, inside its tray: the luxuries, the strategic
-   resources, and the towns in a peace. Gold and the right of way stay in view. */
-.dp-group.is-luxuries,
-.dp-group.is-strategics,
-.dp-group.is-towns {
-  flex: 0 1 auto;
-}
-
-.dp-group.is-luxuries .dp-chips,
-.dp-group.is-strategics .dp-chips,
-.dp-group.is-towns .dp-chips {
-  min-height: 0;
-  overflow-y: auto;
-  padding-bottom: 2px;
-}
-
-.dp-gl {
-  flex: none;
-  display: flex;
-  gap: 8px;
-  margin: 4px 0 0;
-  padding: 0 0 4px;
-  font: 400 var(--size-label)/1 var(--face-name);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-  color: var(--ink-faint);
-  white-space: nowrap;
-}
-
-.dp-gl-note {
-  min-width: 0;
-  margin-left: auto;
-  overflow: hidden;
-  letter-spacing: 0.03em;
-  text-overflow: ellipsis;
-}
-
-.dp-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 4px;
-}
-
-.dp-hid {
-  flex-basis: 100%;
-  margin: 0;
-  padding: 4px 2px 0;
-  font: italic 11.5px/1.35 var(--face-ui);
-  color: var(--ink-faint);
-}
-
-/* ---------- a chip */
-
-.dp-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  height: 26px;
-  padding: 0 9px 0 7px;
-  border: 1px solid var(--edge);
-  border-radius: var(--paper-radius);
-  background: var(--dp-chip);
-  color: var(--ink);
-  font: 600 12.5px var(--face-ui);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-button.dp-chip:hover {
-  border-color: var(--ink-line);
-}
-
-.dp-chip .res-mark {
-  width: 13px;
-  height: 13px;
-  color: var(--ink-soft);
-}
-
-.dp-chip-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dp-chip-count {
-  font: 500 11.5px var(--face-num);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
-}
-
-.dp-chip-note {
-  overflow: hidden;
-  font: italic 400 var(--size-note) var(--face-display);
-  color: var(--ink-faint);
-  text-overflow: ellipsis;
-}
-
-.dp-chip.is-on {
-  border-color: var(--ink);
-  background: var(--dp-on);
-}
-
-.dp-chip.is-on .res-mark {
-  color: var(--rubric);
-}
-
-/* Held by the other side only on loan: greyed, and still picked like any
-   other chip (the luxury rule, batch SS4). */
-.dp-chip.is-greyed {
-  border-style: dashed;
-  border-color: var(--ink-line);
-  background: transparent;
-  color: var(--ink-faint);
-  font-weight: 400;
-}
-
-.dp-chip.is-greyed.is-on {
-  border-style: solid;
-  border-color: var(--ink);
-  background: var(--dp-on);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* Refused by the reducer: cannot be picked; a press says why. */
-.dp-chip.is-refused {
-  border-style: dashed;
-  background: transparent;
-  color: var(--ink-faint);
-  font-weight: 400;
-  cursor: help;
-}
-
-.dp-chip.is-refused .dp-chip-name {
-  text-decoration: line-through;
-  text-decoration-color: var(--ink-line);
-}
-
-/* Gold, opened: the name (press it to take the gold back), a stepper and the
-   figure. A figure the reducer refuses keeps the field and dashes the edge. */
-.dp-chip.is-open {
-  gap: 4px;
-  padding: 0 4px 0 2px;
-  cursor: default;
-}
-
-.dp-chip.is-open.is-refused {
-  border-color: var(--war-red);
-  background: var(--dp-on);
-  color: var(--ink);
-}
-
-.dp-chip-toggle {
-  height: 22px;
-  padding: 0 5px;
-  border: 0;
-  border-radius: 2px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.dp-chip-toggle:hover {
-  text-decoration: line-through;
-  text-decoration-color: var(--ink-line);
-}
-
-.dp-step {
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 1px solid var(--edge);
-  border-radius: 2px;
-  background: var(--parchment);
-  color: var(--ink);
-  font: 500 var(--size-label)/1 var(--face-num);
-  cursor: pointer;
-}
-
-.dp-step:disabled {
-  color: var(--ink-line);
-  cursor: default;
-}
-
-.dp-amount {
-  width: 52px;
-  height: 18px;
-  padding: 0 5px;
-  border: 1px solid var(--ink-line);
-  border-radius: 2px;
-  background: var(--dp-chip);
-  color: var(--ink);
-  font: 500 var(--size-label)/16px var(--face-num);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.dp-amount::-webkit-outer-spin-button,
-.dp-amount::-webkit-inner-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
-}
-
-/* A list with more below than it shows fades at its foot (`markOverflow`). */
-.dp-body .is-overflow {
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
-}
-
-/* The reducer's sentence for the last refused chip pressed, or for a paper
-   that cannot be sent. */
-.dp-say {
-  flex: none;
-  margin: 6px 0 0;
-  font: italic 11.5px/1.35 var(--face-ui);
-  color: var(--war-red);
-}
-
-.dp-warn {
-  flex: none;
-  margin: 0;
-  font: italic 11.5px/1.35 var(--face-ui);
-  color: var(--ink-soft);
-}
-
-/* ---------- the table: on the table, the questions and the foot */
-
-.dp-table {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.dp-table > .dp-say {
-  margin: 0;
-}
-
-.dp-paper {
-  display: grid;
-  grid-template-columns: minmax(118px, max-content) minmax(0, 1fr);
-  column-gap: 18px;
-  align-items: start;
-  padding: 9px 14px 10px;
-  border: 1px solid var(--edge);
-  background: var(--dp-paper);
-}
-
-.dp-paper.is-offer {
-  border-color: var(--ink);
-}
-
-.dp-paper-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  min-width: 0;
-  max-width: 190px;
+  gap: calc(12 * var(--u));
+  min-height: calc(30 * var(--u));
 }
 
 .dp-paper-title {
   margin: 0;
-  font: 400 18px/1.15 var(--face-display);
   color: var(--ink);
+  font-family: var(--face-card-title);
+  font-size: var(--size-heading);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
 }
 
-.dp-runs {
-  margin: 0;
-  font: 400 var(--size-label) var(--face-name);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
-  color: var(--ink-faint);
+.dp-paper-title::first-letter {
+  color: var(--rubric);
 }
 
-/* A peace's line is a sentence, so it is set as one. */
-.dp-runs.is-sentence {
-  font: italic 11.5px/1.35 var(--face-ui);
-  font-variant-caps: normal;
-  letter-spacing: 0;
-}
-
-/* "Clear the table": the interface's own verb, quiet and underlined. */
-.dp-link {
-  margin-top: 2px;
-  padding: 0;
-  border: 0;
-  background: transparent;
+.dp-paper-sub {
+  margin: 0 0 0 auto;
   color: var(--ink-soft);
-  font: 500 var(--size-label) var(--face-ui);
-  text-decoration: underline;
-  text-decoration-color: var(--edge);
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.dp-link.is-idle {
-  visibility: hidden;
-}
-
-.dp-clauses {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 18px;
-  max-height: 128px;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.dp-cl {
-  min-width: 0;
-}
-
-.dp-cl-head {
-  margin: 0;
-  font: 600 12.5px/1.3 var(--face-ui);
-}
-
-.dp-clauses-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dp-clauses-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 22px;
-  border-bottom: 1px solid var(--rule);
-  font: 400 14.5px/1.2 var(--face-display);
-}
-
-.dp-clauses-list li.is-nil {
-  border-bottom: 0;
-  color: var(--ink-faint);
-  font-size: 13px;
-  font-style: italic;
-}
-
-.dp-strike {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 2px;
-  background: transparent;
-  color: var(--ink-faint);
-  font: var(--size-ui)/1 var(--face-ui);
-  cursor: pointer;
-}
-
-.dp-strike:hover {
-  background: var(--dp-on);
-  color: var(--ink);
-}
-
-.dp-ask {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.dp-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 2px;
-}
-
-.dp-foot-gap {
-  flex: 1;
-}
-
-/* The kit's buttons, placed: a button keeps its width in a row. */
-.dp-room .btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 5px 13px;
+  font: 400 var(--size-label) var(--face-num);
   white-space: nowrap;
 }
 
-.dp-room .btn.btn-primary {
-  padding: 5px 18px;
+.dp-stamp + .dp-paper-sub {
+  margin-left: 0;
 }
 
-.dp-room .btn.dp-small {
-  min-height: 24px;
-  padding: 2px 9px;
+.dp-paper-say {
+  margin: calc(2 * var(--u)) 0 0;
+  color: var(--ink);
+  font-size: var(--size-name);
+  font-style: italic;
+  line-height: 1.25;
 }
 
-/* Declare war: the kit's solid war red with the blade. Greyed, it is paper
-   like any refused button. */
-#diplomacy-overlay .btn.is-war-solid {
-  border-width: 1.5px;
+.dp-paper-heads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: calc(8 * var(--u));
+  border-bottom: 2px solid var(--ink);
 }
 
-#diplomacy-overlay .btn.is-war-solid:disabled {
-  border-color: var(--edge);
-  background: var(--table);
-  color: var(--ink-line);
+.dp-paper-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 calc(6 * var(--u)) calc(3 * var(--u));
+  font-family: var(--face-card-title);
+  font-size: var(--size-name);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* "Standing and deals": the count of deals in force, and a cinnabar dot when
-   an offer waits. */
-.dp-deals-btn {
-  position: relative;
+.dp-paper-head + .dp-paper-head {
+  padding-left: calc(12 * var(--u));
 }
 
-.dp-deals-btn .dp-fig {
+.dp-sw {
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border: 1px solid var(--ink);
+  background: var(--sw);
+  transform: rotate(45deg);
+}
+
+/* A long deal scrolls inside the paper; the title stays above and the
+   controls stay under it. */
+.dp-paper .dp-paper-scroll {
+  flex: 0 1 auto;
+  min-height: calc(44 * var(--u));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(29, 26, 32, 0.4) transparent;
+}
+
+.dp-paper-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.dp-kind {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: calc(6 * var(--u)) 0 0;
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-size: var(--size-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.dp-kind::before,
+.dp-kind::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(29, 26, 32, 0.3);
+}
+
+.dp-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: calc(5 * var(--u)) calc(12 * var(--u));
+  min-width: 0;
+  min-height: calc(30 * var(--u));
+  padding: calc(3 * var(--u)) calc(6 * var(--u));
+}
+
+.dp-cell + .dp-cell {
+  padding-left: calc(12 * var(--u));
+  border-left: 1px solid rgba(29, 26, 32, 0.22);
+}
+
+.dp-cell-none {
+  color: var(--ink-faint);
+  font-size: var(--size-body);
+  font-style: italic;
+}
+
+.dp-paper-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: calc(16 * var(--u)) calc(6 * var(--u));
+  color: var(--ink-soft);
+  font-size: var(--size-name);
+  text-align: center;
+}
+
+.is-dragging .dp-paper {
+  outline: 2px dashed var(--y-gold-lit);
+  outline-offset: calc(4 * var(--u));
+}
+
+/* A good on the paper. */
+.dp-chip {
+  --k: #7b3fa8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--ink);
+  font-family: var(--face-card-text);
+  font-size: var(--size-name);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  touch-action: none;
+}
+
+.dp-chip.is-strategic {
+  --k: #4a5a68;
+}
+
+.dp-chip.is-gold {
+  --k: #7f5b0e;
+}
+
+.dp-chip.is-other {
+  --k: var(--teal);
+}
+
+.dp-chip.is-town {
+  --k: var(--rubric);
+}
+
+.dp-chip[data-chip] {
+  cursor: grab;
+}
+
+.dp-chip-d {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  border: 1.5px solid var(--k);
+  border-radius: 50%;
+  background: #fbf5e3;
+  color: var(--k);
+}
+
+.dp-chip.is-strategic .dp-chip-d {
+  border-radius: calc(6 * var(--u));
+}
+
+.dp-chip.is-gold .dp-chip-d {
+  background: radial-gradient(circle at 35% 30%, #f6dc8c, #e0b548 60%, #b98a22);
+  color: #5a3f06;
+}
+
+.dp-chip.is-other .dp-chip-d {
+  border-radius: calc(3 * var(--u)) calc(3 * var(--u)) 50% 50%;
+}
+
+.dp-chip.is-town .dp-chip-d {
+  border-radius: calc(3 * var(--u)) calc(3 * var(--u)) 50% 50%;
+  font: 600 var(--size-note) / 1 var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-chip-d .res-mark,
+.dp-chip-d .court-mark,
+.dp-chip-d .dp-coin {
+  width: 62%;
+  height: 62%;
+  vertical-align: 0;
+}
+
+.dp-chip-unit {
+  color: var(--ink-soft);
+  font: 400 var(--size-label) var(--face-num);
+}
+
+.dp-chip-n {
+  font-family: var(--face-num);
+  font-size: var(--size-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-chip.is-refused .dp-step {
+  border-color: var(--rubric);
+  border-style: dashed;
+}
+
+.dp-step {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: #fbf5e3;
+}
+
+.dp-step-b {
+  width: calc(20 * var(--u));
+  height: calc(22 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 var(--size-body) / 1 var(--face-num);
+  cursor: pointer;
+}
+
+.dp-step-b:hover:not(:disabled) {
+  background: rgba(29, 26, 32, 0.1);
+}
+
+.dp-step-b:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dp-step-n,
+.dp-step-in {
+  min-width: 2.6em;
+  padding: 0 0.3em;
+  border-right: 1px solid var(--ink-line);
+  border-left: 1px solid var(--ink-line);
+  color: var(--ink);
+  font: 600 var(--size-body) var(--face-num);
+  font-variant-numeric: tabular-nums;
+  line-height: calc(22 * var(--u));
+  text-align: center;
+}
+
+.dp-step-in {
+  width: 4em;
+  height: calc(22 * var(--u));
+  border-top: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  background: transparent;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.dp-step-in::-webkit-outer-spin-button,
+.dp-step-in::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.dp-chip-x {
+  display: grid;
+  place-items: center;
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  padding: 0;
+  border: 1px solid var(--ink-line);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  font: 400 var(--size-label) / 1 var(--face-num);
+  cursor: pointer;
+}
+
+.dp-chip-x:hover {
+  border-color: var(--rubric);
+  color: var(--rubric);
+}
+
+.dp-paper-foot {
+  margin: calc(8 * var(--u)) 0 0;
+  padding-top: calc(7 * var(--u));
+  border-top: 1px solid rgba(29, 26, 32, 0.28);
+  color: var(--ink);
+  font-size: var(--size-name);
+  line-height: 1.3;
+}
+
+.dp-paper-foot b {
+  font-weight: 700;
+}
+
+.dp-paper-foot.is-soft {
+  color: var(--ink-soft);
+  font-size: var(--size-body);
+}
+
+/* The one stamped word: Agreed, Denied or Refused. No seals. */
+.dp-stamp {
+  display: inline-block;
+  margin-left: auto;
+  padding: 0.12em 0.55em;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  color: var(--teal);
+  font-family: var(--face-card-title);
+  font-size: var(--size-heading);
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  animation: dp-stamp 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.dp-paper[data-result='agreed'] {
+  background: linear-gradient(#f6ecc4, #efdfa6);
+  box-shadow:
+    0 0 0 2px var(--gilt),
+    0 0 0 4px var(--dp-throw),
+    7px 7px 0 2px var(--dp-throw);
+}
+
+.dp-paper[data-result='agreed']::before {
+  border: 2px solid var(--gilt);
+}
+
+.dp-paper[data-result='denied'] {
+  background: #d9d5cb;
   color: var(--ink-soft);
 }
 
-.dp-deals-btn.is-on {
-  background: var(--dp-on);
+.dp-paper[data-result='denied'] .dp-stamp,
+.dp-paper[data-result='refused'] .dp-stamp {
+  color: var(--rubric);
 }
 
-.dp-dot {
+.dp-paper[data-result='denied'] .dp-paper-rows {
+  opacity: 0.5;
+}
+
+.dp-paper[data-result='refused'] {
+  border-left: calc(7 * var(--u)) solid var(--rubric);
+  background: linear-gradient(90deg, #f3d9cc 0, #fbf0e4 22%, #fbf0e4);
+}
+
+.dp-paper.is-thinking {
+  opacity: 0.7;
+}
+
+/* A good on its way to the side that gets it, after an agreement. */
+.dp-fly {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid var(--parchment);
-  border-radius: 50%;
-  background: var(--cinnabar);
+  z-index: 30;
+  margin: 0;
+  pointer-events: none;
 }
 
-/* A court mark (`src/art/courtMarks.ts`): the picture masks the ink of the
-   text beside it. Its size is the mark's own box, set on the node. */
+/* A token or a good being dragged. */
+.dp-ghost {
+  position: fixed;
+  z-index: 9999;
+  margin: 0;
+  opacity: 0.95;
+  filter: drop-shadow(4px 6px 0 rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+/* --- the controls under the paper ---------------------------------------------- */
+
+.dp-acts {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u)) calc(18 * var(--u));
+  padding: calc(18 * var(--u)) 0 calc(6 * var(--u));
+}
+
+.dp-acts.is-answer {
+  align-items: flex-start;
+}
+
+.dp-act-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+
+/* Accept and Deny are the two largest controls on the screen. */
+.dp-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-width: calc(180 * var(--u));
+  padding: calc(11 * var(--u)) calc(22 * var(--u));
+  border: 2px solid var(--dp-throw);
+  border-radius: 4px;
+  background: var(--parchment);
+  box-shadow: 4px 4px 0 var(--dp-throw);
+  color: var(--ink);
+  font-family: var(--face-card-title);
+  font-size: var(--size-heading);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s;
+}
+
+.dp-act:hover:not(:disabled) {
+  box-shadow: 5px 5px 0 var(--dp-throw);
+  transform: translate(-1px, -1px);
+}
+
+.dp-act:active:not(:disabled) {
+  box-shadow: 1px 1px 0 var(--dp-throw);
+  transform: translate(3px, 3px);
+}
+
+.dp-act.is-yes {
+  background: var(--cinnabar);
+  box-shadow:
+    0 0 0 1px var(--y-gold-lit),
+    4px 4px 0 var(--dp-throw);
+  color: var(--parchment);
+}
+
+.dp-act.is-send {
+  background: #f3e3b0;
+  box-shadow:
+    0 0 0 1px var(--y-gold-lit),
+    4px 4px 0 var(--dp-throw);
+}
+
+.dp-act.is-mid {
+  min-width: 0;
+  padding: calc(9 * var(--u)) calc(16 * var(--u));
+  font-size: var(--size-name);
+}
+
+.dp-act:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dp-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0 0.3em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font: 600 var(--size-note) / 1 var(--face-num);
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+
+/* A quiet link on the dark table. */
+.dp-quiet {
+  padding: 0.2em 0.1em;
+  border: 0;
+  border-bottom: 1px solid rgba(232, 195, 94, 0.5);
+  background: none;
+  color: var(--y-gold-lit);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dp-quiet:hover:not(:disabled) {
+  color: var(--parchment);
+}
+
+.dp-quiet:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* --- the list of courts at the right edge -------------------------------------- */
+
+.dp-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  min-height: 0;
+  padding: calc(14 * var(--u)) 0;
+}
+
+.dp-rail-head {
+  color: var(--fg2);
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-size: var(--size-label);
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.dp-rail-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(13 * var(--u));
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(8 * var(--u)) calc(2 * var(--u));
+  scrollbar-width: none;
+}
+
+.dp-court {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg2);
+  cursor: pointer;
+}
+
+.dp-face {
+  display: block;
+  flex: none;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  overflow: hidden;
+  border: 2px solid var(--dp-ring, rgba(232, 195, 94, 0.6));
+  border-radius: 50%;
+  background-color: #2b2631;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0 0 2px #161318,
+    0 0 0 3px rgba(232, 195, 94, 0.35),
+    3px 3px 0 var(--dp-throw);
+  transition: transform 0.12s;
+}
+
+.dp-face .leader-portrait {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  box-shadow: none;
+}
+
+.dp-court:hover .dp-face {
+  transform: translateY(-2px);
+}
+
+.dp-court[aria-selected='true'] {
+  color: var(--parchment);
+}
+
+.dp-court[aria-selected='true'] .dp-face {
+  box-shadow:
+    0 0 0 2px #161318,
+    0 0 0 4px var(--y-gold-lit),
+    3px 3px 0 var(--dp-throw);
+}
+
+.dp-court-name {
+  max-width: calc(80 * var(--u));
+  overflow: hidden;
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-size: var(--size-label);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp-court-st {
+  font: 500 var(--size-note) / 1 var(--face-num);
+  white-space: nowrap;
+}
+
+.dp-court-st.is-offer {
+  color: var(--dp-offer-lit);
+}
+
+.dp-court-st.is-war {
+  color: #f1a2b8;
+}
+
+/* The envelope on the offer's purple: an offer waits. */
+.dp-court-badge {
+  position: absolute;
+  top: calc(-5 * var(--u));
+  right: calc(6 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  border: 1px solid #f3e3b0;
+  border-radius: 50%;
+  background: var(--dp-offer);
+  box-shadow: 2px 2px 0 var(--dp-throw);
+  color: #f3e3b0;
+}
+
+.dp-court-badge.is-war {
+  border-color: #f1a2b8;
+  background: var(--war-red);
+  color: #fff;
+}
+
+.dp-badge-mark {
+  width: 58%;
+  height: 58%;
+}
+
+/* --- Deals in force: accepted deals only ----------------------------------------- */
+
+.dp-deals {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: min(calc(520 * var(--u)), 100%);
+  padding: calc(16 * var(--u)) calc(22 * var(--u)) calc(18 * var(--u));
+  border-left: 1px solid rgba(200, 144, 31, 0.7);
+  background: linear-gradient(#221e27, #18151b);
+  box-shadow: -18px 0 40px rgba(0, 0, 0, 0.55);
+  animation: dp-slide 0.22s ease-out;
+}
+
+.dp-deals-h {
+  margin: 0 0 calc(12 * var(--u));
+  color: var(--parchment);
+  font-family: var(--face-card-title);
+  font-size: var(--size-heading);
+  font-weight: 400;
+}
+
+.dp-deals-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 6px 6px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 195, 94, 0.5) transparent;
+}
+
+.dp-deals-none {
+  margin: 0;
+  color: var(--fg2);
+  font-size: var(--size-ui);
+}
+
+.dp-deed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(4 * var(--u)) calc(12 * var(--u));
+  align-items: center;
+  margin-bottom: calc(12 * var(--u));
+  padding: calc(10 * var(--u)) calc(14 * var(--u));
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--dp-paper);
+  box-shadow: 4px 4px 0 var(--dp-throw);
+  color: var(--ink);
+  font-family: var(--face-card-text);
+}
+
+.dp-deed.is-new {
+  box-shadow:
+    0 0 0 2px var(--y-gold-lit),
+    4px 4px 0 var(--dp-throw);
+}
+
+.dp-deed .dp-face {
+  grid-row: 1 / 3;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  box-shadow: none;
+}
+
+.dp-deed-name {
+  font-family: var(--face-card-title);
+  font-size: var(--size-name);
+  letter-spacing: 0.03em;
+}
+
+.dp-deed-turns {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  text-align: center;
+}
+
+.dp-deed-turns b {
+  display: block;
+  color: var(--rubric);
+  font-size: var(--size-heading);
+  line-height: 1;
+}
+
+.dp-deed-turns small {
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-variant-caps: all-small-caps;
+  font-size: var(--size-label);
+  letter-spacing: 0.05em;
+}
+
+.dp-deed-flow {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--u));
+}
+
+.dp-deed-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+}
+
+.dp-deed-line em {
+  flex: none;
+  min-width: 4.6em;
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-style: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  line-height: calc(20 * var(--u));
+}
+
+.dp-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.7em;
+}
+
+.dp-deed .dp-chip {
+  font-size: var(--size-body);
+}
+
+.dp-deed .dp-chip-d {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+
+.dp-deed-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+  background: rgba(29, 26, 32, 0.15);
+}
+
+.dp-deed-bar i {
+  display: block;
+  height: 100%;
+  background: var(--rubric);
+}
+
+/* The one way back: a large button at the bottom right (the user, 2026-11-26). */
+.dp-deals-foot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding-top: calc(14 * var(--u));
+}
+
+/* --- a court mark, for this sheet and the deal notice ------------------------------ */
+
 .court-mark {
   flex: none;
   display: inline-block;
@@ -904,184 +1747,55 @@ button.dp-chip:hover {
   mask: var(--court-mark) center / contain no-repeat;
 }
 
-/* ---------- the drawer: standing and deals */
+/* --- motion ------------------------------------------------------------------------ */
 
-.dp-drawer {
-  position: absolute;
-  z-index: 5;
-  /* Over the whole desk, to the sheet's edges (the board), and under the
-     head's gilt hairline, which stays in view. */
-  top: -10px;
-  right: -20px;
-  bottom: -16px;
-  left: -14px;
-  display: flex;
-  flex-direction: column;
-  padding: 14px 20px 18px;
-  overflow-y: auto;
-  border-left: 1px solid var(--ink);
-  background: var(--parchment);
-  box-shadow: -10px 0 24px rgba(29, 26, 32, 0.18);
-}
-
-.dp-drawer-head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.dp-drawer-title {
-  margin: 0;
-  font: 400 22px/1.15 var(--face-display);
-  color: var(--ink);
-}
-
-.dp-drawer-back {
-  margin-left: auto;
-  font-size: var(--size-label);
-  color: var(--ink-faint);
-}
-
-.dp-ln {
-  flex: none;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--rule);
-  font-size: 12.5px;
-}
-
-.dp-ln span {
-  color: var(--ink-soft);
-}
-
-.dp-ln b {
-  font-weight: 600;
-  text-align: right;
-}
-
-.dp-ln.is-war b {
-  color: var(--war-red);
-}
-
-.dp-ln.is-truce b {
-  color: var(--deep-gilt);
-}
-
-.dp-deal {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--rule);
-  font-size: 12.5px;
-}
-
-.dp-deal-terms span {
-  display: block;
-}
-
-.dp-deal-left {
-  font: 600 var(--size-label) var(--face-num);
-  font-variant-numeric: tabular-nums;
-}
-
-.dp-wait {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--rule);
-  font-size: 12.5px;
-}
-
-.dp-wait .dp-envelope {
-  flex: none;
-  color: var(--rubric);
-}
-
-.dp-wait-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.dp-wait-text b {
-  font-weight: 600;
-}
-
-/* ---------- a narrower sheet: a smaller portrait, closer trays */
-
-@container dp-sheet (max-width: 999px) {
-  .dp-room {
-    --dp-pw: min(calc((100cqh - 80px - 32px) * 0.75), 30cqw);
+@keyframes dp-stamp {
+  from {
+    opacity: 0.2;
+    transform: scale(1.7) rotate(-14deg);
   }
 
-  .dp-trays {
-    gap: 14px;
+  to {
+    opacity: 1;
   }
 }
 
-/* ---------- a sheet under 720 px high: the short head and the denser rows */
-
-@container dp-sheet (max-height: 719px) {
-  #diplomacy-overlay .dp-head {
-    height: 56px;
-    padding: 10px 64px 8px 24px;
+@keyframes dp-fade {
+  from {
+    opacity: 0;
   }
 
-  #diplomacy-overlay .dp-head .statecraft-title {
-    font-size: 30px;
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dp-slide {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
   }
 
-  #diplomacy-overlay .dp-head .statecraft-close {
-    top: 13px;
+  to {
+    opacity: 1;
+    transform: none;
   }
+}
 
-  .dp-room {
-    --dp-pw: min(calc((100cqh - 56px - 24px) * 0.75), 36cqw);
-    padding-top: 12px;
-    padding-bottom: 12px;
+@keyframes dp-got {
+  30% {
+    box-shadow:
+      0 0 0 2px var(--parchment),
+      0 0 0 7px var(--y-gold-lit),
+      4px 4px 0 3px var(--dp-throw);
   }
+}
 
-  .dp-strip {
-    gap: 5px;
-  }
-
-  .dp-desk {
-    gap: 9px;
-  }
-
-  .dp-chip {
-    height: 24px;
-  }
-
-  .dp-paper {
-    padding: 7px 12px 8px;
-  }
-
-  .dp-clauses {
-    max-height: 96px;
-  }
-
-  .dp-clauses-list li {
-    min-height: 20px;
-    font-size: 14px;
-  }
-
-  .dp-room .btn {
-    min-height: 28px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-  }
-
-  .dp-drawer {
-    top: -6px;
-    bottom: -12px;
+@media (prefers-reduced-motion: reduce) {
+  #diplomacy-overlay *,
+  #diplomacy-overlay *::before,
+  #diplomacy-overlay *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

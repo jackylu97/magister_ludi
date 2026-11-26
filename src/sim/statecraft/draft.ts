@@ -610,6 +610,20 @@ export interface PlayerStatecraft {
   /** Lifetime payments from the other sources on the score sheet. */
   inPlayYieldTallies?: { card: string; paid: CityYields }[];
   /**
+   * **The renown, happiness and authority each source in play has given**,
+   * summed over the game (schema 270, the ruling of 2026-11-26: `docs/flags.md`,
+   * "The score"). One row a source, keyed as `inPlayYieldTallies` keys its rows
+   * (a card or building id), in the order each first gave something.
+   *
+   * Renown is the trickle the source paid each turn. Happiness and authority
+   * are levels, so each turn adds the level the source gave that turn: five
+   * happiness held for sixty turns is three hundred. Written in one place,
+   * `recordDeckTally` (`ledgerFold.ts`), once a turn; nothing removes or zeroes
+   * a row. Absent until a source first gives one of the three, so a seat that
+   * never had one serialises as before the field existed.
+   */
+  inPlayMeterTallies?: { card: string; paid: Record<'renown' | 'happiness' | 'authority', number> }[];
+  /**
    * **The turn each once-a-turn rider last rode** — Field Academies' first kill
    * of the day (batch D2c, `CardWindfallRiderEffect.oncePerTurn`).
    *

@@ -1242,8 +1242,8 @@ export function cultureCaption(): string {
  *
  * The card told a player that a prophet "builds 2 improvements, then is spent",
  * which was the *builder's* sentence read off a field the two pieces happen to
- * share. A prophet lays no farms: it founds a faith, deepens one, proclaims or
- * says a rite over the realm, and since the ruling of 2026-09-10
+ * share. A prophet lays no farms: it founds a faith, deepens one or proclaims
+ * it (the rite over the realm left it on 2026-11-26), and since the ruling of 2026-09-10
  * (`docs/flags.md` (bbbb)) those acts are not worth the same — which is exactly
  * the fact somebody deciding whether to spend a hundred faith on the piece is
  * deciding against.
@@ -1268,7 +1268,7 @@ function agentChargeNotes(state: GameState, seat: number, def: UnitDef): string[
     const founding = chargeCostWords(state, seat, 'foundReligion');
     const lines = [
       `Founding a faith, or drawing a belief · ${founding}`,
-      `A proclamation, or a rite said over the realm · ${chargeCostWords(state, seat, 'proclaim')}`,
+      `A proclamation · ${chargeCostWords(state, seat, 'proclaim')}`,
     ];
     if (siteCost !== founding) lines.push(site);
     return lines;

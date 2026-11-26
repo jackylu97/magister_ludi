@@ -22,7 +22,6 @@
 
 import { buildingDef, isBuildingId } from '../sim/buildingData';
 import { type LevyOption, levyOptions, levyStandingWait } from '../sim/levies';
-import { riteCostAhead, riteCostFor } from '../sim/religion';
 import type { RiteId } from '../sim/religionData';
 import { type City, type GameState, cityById, citiesOf } from '../sim/state';
 import { describeEffects, stripRefs } from '../sim/statecraft';
@@ -115,12 +114,10 @@ function sourceWords(state: GameState, playerId: number, option: LevyOption): st
         ? `${card}: to your nearest other town building a world wonder`
         : `${card}: to ${target.name}, which is building ${wonder}`;
     }
-    case 'rite': {
-      // The figure is the price's own, so The Capitulary of Herstal's half shows.
-      const towns = citiesOf(state, playerId).length;
-      const rise = riteCostAhead(state, playerId, towns) - riteCostFor(state, playerId);
-      return `${card}: no faith and no prophet; your next rite costs ${rise} more faith`;
-    }
+    case 'rite':
+      // A rite's price is flat for the age since 2026-11-26, so a levied rite
+      // no longer raises the price of the next one.
+      return `${card}: one rite in every town, for no faith`;
     default: {
       const unhandled: never = option.use;
       void unhandled;

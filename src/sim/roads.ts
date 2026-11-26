@@ -127,6 +127,7 @@ function fillAdmits(
   cityCells: ReadonlySet<number>,
   playerId: number,
   tile: Tile,
+  assumeRoad: ReadonlySet<number> | undefined,
 ): boolean {
   const index = tileIndex(map, tile.col, tile.row);
   // Never through another seat's ground. Your own, or nobody's.
@@ -137,7 +138,7 @@ function fillAdmits(
   // "connected by road" — the road ends *at* the gates — and it is what stops a
   // route's own two endpoints reading as unconnected until a caravan comes home.
   if (cityCells.has(index)) return true;
-  return tile.road !== undefined;
+  return tile.road !== undefined || assumeRoad?.has(index) === true;
 }
 
 /** What one connected city pays its empire. See `connectedCities`. */
@@ -171,8 +172,18 @@ export interface ConnectedCity {
  * Neighbours come from `mapNeighbors`, so a connection may cross the east–west
  * seam exactly as a march may. Cities come back in `state.cities` order, which
  * is founding order, so the list is a fact about the state.
+ *
+ * `assumeRoad` is for a reading only. It names tile indices the fill treats as
+ * road although no road is laid there yet. The Caravans screen passes the hexes
+ * the running routes still have to pave (`readRouteNetwork`), to ask which towns
+ * those routes will join. Every rule above still holds for those hexes. The
+ * game's own callers pass nothing, so what a town is paid never changes.
  */
-export function connectedCities(state: GameState, playerId: number): ConnectedCity[] {
+export function connectedCities(
+  state: GameState,
+  playerId: number,
+  assumeRoad?: ReadonlySet<number>,
+): ConnectedCity[] {
   const capital = capitalCityOf(state, playerId);
   if (!capital) return [];
   const { map } = state;
@@ -199,7 +210,7 @@ export function connectedCities(state: GameState, playerId: number): ConnectedCi
       if (seen[index] === 1) continue;
       const next = map.tiles[index];
       if (!next) continue;
-      if (!fillAdmits(map, owner, cityCells, playerId, next)) continue;
+      if (!fillAdmits(map, owner, cityCells, playerId, next, assumeRoad)) continue;
       seen[index] = 1;
       frontier.push(next);
     }

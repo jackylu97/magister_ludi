@@ -23,6 +23,7 @@ import { type GameState, bumpRevision, playerById } from '../../src/sim/state';
 import type { OrderId } from '../../src/sim/statecraftData';
 import {
   CHIP_CAP,
+  CHIP_HEIGHT_PX,
   FULFILLED_WORDS,
   SHORT_WINDOW_CHIP_CAP,
   SHORT_WINDOW_PX,
@@ -148,6 +149,17 @@ describe('the cap', () => {
     expect(chipCap(719)).toBe(3);
   });
 
+  it('reads the chip’s drawn height: a taller chip of a large window needs a taller window for four', () => {
+    expect(CHIP_HEIGHT_PX).toBe(38);
+    expect(chipCap(720, 38)).toBe(4);
+    // 42.75 px is the chip at the large window's 18 px base: four chips are
+    // 19 px taller, so a window is short until 739 px.
+    expect(chipCap(738, 42.75)).toBe(3);
+    expect(chipCap(739, 42.75)).toBe(4);
+    // A chip no taller than the base height never moves the line.
+    expect(chipCap(720, 30)).toBe(4);
+  });
+
   it('folds a fifth chip or more into one “+N more” line', () => {
     const five = ['a', 'b', 'c', 'd', 'e'];
     expect(capChips(five, 4)).toEqual({ shown: ['a', 'b', 'c', 'd'], more: 1 });
@@ -163,7 +175,8 @@ describe('the cap', () => {
   it('opens Statecraft from the “+N more” line, and re-reads the cap with the window’s height', () => {
     const rail = uiSource('commissionRail.ts');
     expect(rail).toContain("button.addEventListener('click', () => openAll());");
-    expect(rail).toContain('const cap = chipCap(window.innerHeight);');
+    expect(rail).toContain('const cap = chipCap(window.innerHeight, drawnChip > 0 ? drawnChip : CHIP_HEIGHT_PX);');
+    expect(rail).toContain("const drawnChip = list.querySelector<HTMLElement>('.commission-chip')?.offsetHeight ?? 0;");
     expect(rail).toContain('cap === drawnCap');
     expect(uiSource('main.ts')).toContain('openAll: () => statecraft?.open(),');
   });
@@ -190,7 +203,8 @@ describe('where the chips live', () => {
     // Table, fourth pass, frame 7): its drawn width, with the floor as default.
     expect(body).toContain('width: var(--empire-corner-w, var(--empire-panel-w));');
     expect(uiSource('empireDrawer.ts')).toContain("setProperty('--empire-corner-w'");
-    expect(css).toContain('--commission-chip-h: 38px;');
+    // 38 px at the type scale's 16 px base, growing with the type.
+    expect(css).toContain('--commission-chip-h: calc(var(--scale-0) * 2.375);');
     expect(css).toContain('--commission-chip-gap: 8px;');
     expect(css).toContain('body:has(.city-mode:not([hidden])) #hud-commissions,');
     // Nothing moves down by the chips' height any more: the column below them
@@ -199,12 +213,13 @@ describe('where the chips live', () => {
     expect(uiSource('commissionRail.ts')).not.toContain('--hud-commission-count');
   });
 
-  it('opens each chip’s detail card to its right, 260 px wide', () => {
+  it('opens each chip’s detail card to its right, 260 px wide at the type scale’s base', () => {
     const css = uiSource('style.css');
     const pop = css.slice(css.indexOf('\n.commission-pop {'));
     const body = pop.slice(0, pop.indexOf('}'));
     expect(body).toContain('left: calc(100% + 8px);');
-    expect(body).toContain('width: 260px;');
+    // 16 px times 16.25 is 260 px; it grows with the type on a large window.
+    expect(body).toContain('width: calc(var(--scale-0) * 16.25);');
   });
 
   it('puts nothing in the top bar', () => {

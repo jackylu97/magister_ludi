@@ -15,8 +15,11 @@
  *     then the met ones. A slip shows the goal's measure, "have / need" and a
  *     thin bar, and the reward.
  *   - **Charters**: one slip for each charter held. A slip shows what the
- *     charter opens and its kind, and its state: researched or not, or how
- *     many towns have built it.
+ *     charter opens and its kind, its state (researched or not, for a
+ *     technology), and what its building or technology pays now
+ *     (`explainCharterPays`). The user, 2026-11-25: "charters should just show
+ *     the bonus that their technology or buildings produce, no need to show
+ *     how many cities have built a building".
  *
  * A slip is read, not played, so it is an `article` and never a button, and
  * no drag starts on it (`onPressStart` in `statecraftScreen.ts` starts one
@@ -36,6 +39,8 @@
 
 import { commissionCollection } from '../sim/commissions';
 import { ownedTiles } from '../sim/cities';
+import { explainCharterPays, foldCharterPays } from '../sim/ledgerFold';
+import { roundYield } from '../sim/yieldFormat';
 import { riteAbility, riteDef } from '../sim/religionData';
 import { type GameState, bankedTowardTech, citiesOf, playerById, realPlayers } from '../sim/state';
 import {
@@ -59,8 +64,10 @@ import { commissionCounters } from './commissionGoal';
 import { chipName } from './commissionRail';
 import { orderSuitFace } from './deckBadges';
 import { element } from './dom';
+import { COUNCIL_VOICES } from './councilTotals';
 import { type GoalCounter, counterFigure, counterShare } from './goalCounter';
 import { setDescriptorText } from './keywords';
+import { type PlateFigure, plateFigureNode } from './orderFace';
 import { researchProgress } from './researchProgress';
 import type { InkId } from './suitFace';
 import { techCostFor } from './techPrice';
@@ -105,7 +112,8 @@ export const SHELF_WORDS = {
   researching: 'Being researched',
   setAside: 'Set aside',
   notResearched: 'Not researched yet',
-  townsWith: 'towns with it',
+  paysNow: 'Pays now',
+  paysNothingYet: 'Pays nothing yet',
   townsWithOne: 'towns with one',
   noneBuilt: 'none built yet',
   everyTown: 'In every town',
@@ -249,7 +257,7 @@ type CharterKind = 'technology' | 'building' | 'improvement' | 'unit' | 'rite';
 
 /** Where a charter stands for this seat. */
 export interface CharterStanding {
-  /** The state in words: "Researched", "Being researched", "towns with it". */
+  /** The state in words: "Researched", "Being researched", "Pays now". */
   words: string;
   /** The figure beside the words, "64 / 130" or "3 / 7" or "2", or `null` for none. */
   figure: string | null;
@@ -268,6 +276,12 @@ export interface CharterSlip {
   /** "Opens Astronomy, a technology", with keyword marks; empty for a charter that opens nothing. */
   opens: string;
   standing: CharterStanding | null;
+  /**
+   * What the charter's building or technology pays now, each voice rounded
+   * (`explainCharterPays`); empty when it pays nothing, or when it opens an
+   * improvement, a unit or a rite, which no line of the books names.
+   */
+  pays: PlateFigure[];
   /**
    * The card's own clauses, as the card face takes them: the keyword clause
    * left out (the tab says it), and a clause's face words where it has them.
@@ -293,9 +307,24 @@ function townStanding(towns: number, have: number, words: string): CharterStandi
 }
 
 /**
+ * **What a charter's building or technology pays this seat now**, each voice
+ * rounded on its own and in the fixed order (`explainCharterPays`). A reading:
+ * nothing is written.
+ */
+export function charterPays(state: GameState, seat: number, id: OrderId): PlateFigure[] {
+  const paid = foldCharterPays(explainCharterPays(state, seat, id));
+  const out: PlateFigure[] = [];
+  for (const voice of COUNCIL_VOICES) {
+    const amount = roundYield(paid[voice]);
+    if (amount !== 0) out.push({ voice, amount });
+  }
+  return out;
+}
+
+/**
  * **Where a charter stands for this seat**, read from existing readings only:
  * the research bank and price for a technology (`bankedTowardTech`,
- * `techCostFor`), the towns' buildings for a building, the towns' own land
+ * `techCostFor`), what a building pays (`charterPays`), the towns' own land
  * for an improvement (`ownedTiles`), the seat's units and the unlock gate for
  * a unit (`isUnlocked`), and the ability gate for a rite (`hasAbility`).
  */
@@ -314,13 +343,18 @@ export function charterStanding(state: GameState, seat: number, id: OrderId): Ch
     const progress = researchProgress(banked, cost, 0);
     const words =
       player.researching === tech ? SHELF_WORDS.researching : banked > 0 ? SHELF_WORDS.setAside : SHELF_WORDS.notResearched;
-    return { words, figure: `${progress.banked} / ${progress.cost}`, share: progress.fraction, done: false };
+    // The bank can hold more than the price: science left over from earlier
+    // research sits in the pool until the technology lands. The figure shows
+    // no more than the price, as the bar is full at the price.
+    const shown = Math.min(progress.banked, progress.cost);
+    return { words, figure: `${shown} / ${progress.cost}`, share: progress.fraction, done: false };
   }
   const towns = citiesOf(state, seat);
   if (unlocks.building !== undefined) {
-    const building = unlocks.building;
-    const have = towns.filter((city) => city.buildings.includes(building)).length;
-    return townStanding(towns.length, have, SHELF_WORDS.townsWith);
+    // What the building pays, and not how many towns have built it (the user,
+    // 2026-11-25: "no need to show how many cities have built a building").
+    const pays = charterPays(state, seat, id).length > 0;
+    return { words: pays ? SHELF_WORDS.paysNow : SHELF_WORDS.paysNothingYet, figure: null, share: null, done: false };
   }
   const works = charterImprovements(orderDef(id).charter);
   if (works.length > 0) {
@@ -391,6 +425,7 @@ export function charterSlip(state: GameState, seat: number, id: OrderId): Charte
     kind,
     opens,
     standing: charterStanding(state, seat, id),
+    pays: charterPays(state, seat, id),
     clauses: describeCard(id)
       .filter((one) => one.keyword === undefined && one.deferred !== true)
       .map((one) => (one.faceText === undefined ? one : { ...one, text: one.faceText })),
@@ -515,12 +550,18 @@ export function charterSlipNode(slip: CharterSlip, fresh: boolean, marked: boole
   node.title = slip.clauses.map((clause) => stripRefs(clause.text)).join(' ');
   if (slip.opens !== '') node.append(slipRow(slip.opens, null, 'council-slip-row council-slip-opens'));
   const standing = slip.standing;
+  // What its building or technology pays now. A building's own row says
+  // "Pays now" with the figures beside it; a technology's says where its
+  // research stands, and the figures follow on their own row once it pays.
+  const pays = slip.pays.length === 0 ? null : element('span', 'council-slip-fig council-slip-pays');
+  for (const figure of slip.pays) pays?.append(plateFigureNode(figure));
   if (standing !== null) {
     const words = done ? `✓ ${standing.words}` : standing.words;
-    const figure = standing.figure === null ? null : element('span', 'council-slip-fig', standing.figure);
+    const figure = slip.kind === 'building' ? pays : standing.figure === null ? null : element('span', 'council-slip-fig', standing.figure);
     node.append(slipRow(words, figure, done ? 'council-slip-row is-done' : 'council-slip-row'));
     if (standing.share !== null) node.append(slipBar(standing.share));
   }
+  if (pays !== null && slip.kind !== 'building') node.append(slipRow(SHELF_WORDS.paysNow, pays));
   if (slip.clauses.length > 0) {
     // One block a clause, as the card face sets them.
     const text = element('div', 'council-slip-text');
@@ -532,6 +573,37 @@ export function charterSlipNode(slip: CharterSlip, fresh: boolean, marked: boole
     node.append(text);
   }
   return node;
+}
+
+/**
+ * **Fits each slip's text to its slip** in the row under the band, once the
+ * shelf is on the page. The row is as tall as the hand's part of the window,
+ * which can be short, so the text shows as many whole lines as fit under the
+ * slip's rows, and none when not one line fits. Nothing is cut through the
+ * middle of a line. The slip's title keeps the whole text, and the whole-hand
+ * layer (H) shows every slip in full.
+ */
+export function fitSlips(shelf: HTMLElement): void {
+  for (const slip of shelf.querySelectorAll<HTMLElement>('.council-slip')) {
+    const text = slip.querySelector<HTMLElement>('.council-slip-text');
+    if (text === null) continue;
+    text.hidden = false;
+    text.style.removeProperty('-webkit-line-clamp');
+    text.style.removeProperty('line-clamp');
+    const style = getComputedStyle(text);
+    const line = Number.parseFloat(style.lineHeight);
+    const foot = Number.parseFloat(getComputedStyle(slip).paddingBottom) || 0;
+    if (!(line > 0)) continue;
+    // The text's top inside the slip, and the room from there to the slip's padding.
+    const room = slip.clientHeight - foot - text.offsetTop;
+    const lines = Math.floor((room + 0.5) / line);
+    if (lines < 1) {
+      text.hidden = true;
+      continue;
+    }
+    text.style.setProperty('-webkit-line-clamp', String(lines));
+    text.style.setProperty('line-clamp', String(lines));
+  }
 }
 
 /**

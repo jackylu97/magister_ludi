@@ -20,7 +20,8 @@
     "evolve": "vite-node scripts/evolve.ts",
     "test:record": "vite-node scripts/record-test-games.ts",
     "test:bot-long": "vite-node scripts/bot-long-regression.ts",
-    "test:record-pins": "vite-node scripts/record-bot-continuations.ts"
+    "test:record-pins": "vite-node scripts/record-bot-continuations.ts",
+    "test:card-audit": "vite-node scripts/audit-card-values.ts"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

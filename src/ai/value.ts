@@ -243,11 +243,11 @@ import {
   chargeCostOf,
   cityRite,
   cityRites,
+  cityRiteTurnsLeft,
   holySites,
   nextFaithRungCost,
   plantingCost,
   religionBeliefPool,
-  riteCostAhead,
   riteTurnsFor,
   riteUnitTargets,
   keptRiteSchedule,
@@ -6148,6 +6148,8 @@ function unreadBooksRule(_rule: never): boolean {
 function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSight {
   const rule = effect.rule;
   switch (rule) {
+    // Other cards can pay these wonders immediately. The stamp already includes that income.
+    case 'wondersAreWorks':
     case 'holySitesCountAsAcademies':
     case 'doubleCapturedDestinationRoutes':
     case 'doubleGarrisonBonus':
@@ -6199,7 +6201,6 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'wonderHammersMoveOn':
     case 'cultureBuysWonders':
     case 'actThenWork':
-    case 'wondersAreWorks':
     case 'worksPullRivalHexes':
     case 'thirdCardForeign':
     case 'rareWeight':
@@ -10961,6 +10962,44 @@ export function bestLevyRite(ctx: ValueContext): LevyRitePlan | null {
 }
 
 /**
+ * **What the great rite with this rite is worth to this seat**, now (the
+ * ruling of 2026-11-26): the rite's blessing in every town it owns, less what
+ * the rites it would take off still had to give.
+ *
+ *   · **each town's blessing** is `explainRite` for that town, through a one-town
+ *     context, as the rite plan prices a rite in one town;
+ *   · **a rite taken off** (`ritesDisplacedBy`: the town's rite with one place,
+ *     its older rite under The Double Feast when both places are taken, or the
+ *     same rite) costs the share of its own blessing it had left, its turns left
+ *     over the turns it was started for.
+ *
+ * The caller (`greatRitePlan`, `wants.ts`) prices it against the rite's own
+ * gate and its price, so this reads no bank.
+ */
+export function explainGreatRite(rite: RiteId, ctx: ValueContext): Appraisal {
+  const here: ValueContext = { ...ctx, cities: 1 };
+  const name = riteDef(rite).name;
+  const terms: ValueTerm[] = [];
+  for (const city of citiesOf(ctx.state, ctx.playerId)) {
+    terms.push(nest(`${name} in ${city.name}`, explainRite(rite, here, city)));
+    for (const lost of ritesDisplacedBy(ctx.state, city, rite)) {
+      const schedule = keptRiteSchedule(ctx.state, city, lost);
+      const left = cityRiteTurnsLeft(ctx.state, city, lost);
+      const share = schedule === null || schedule.duration <= 0 ? 0 : Math.min(1, left / schedule.duration);
+      if (share <= 0) continue;
+      const kept = explainRite(lost, here, city);
+      terms.push({
+        label: `what is left of ${riteDef(lost).name} in ${city.name}`,
+        value: kept.total * share,
+        op: 'sub',
+        parts: [...kept.terms, { label: `× ${round(share * 100)}% of its turns still to run`, value: share, op: 'mul' }],
+      });
+    }
+  }
+  return appraise(terms);
+}
+
+/**
  * **What one levy of `use` is worth in this town**, now. It is the one reading
  * the levy arm (`levyDecision`, `bot.ts`) and the levy cards' prices
  * (`levyCardWorth`) share, so the bot does not draft a levy card on one
@@ -10970,8 +11009,7 @@ export function bestLevyRite(ctx: ValueContext): LevyRitePlan | null {
  *
  *   · **what the citizen buys**. Hammers and beakers are a lump
  *     (`explainLump`). A rite is the best rite's blessing in each town with a
- *     free place, less what the rise in the rite price costs the next rite
- *     (`bestLevyRite`). A piece is worth the hammers the seat would otherwise
+ *     free place (`bestLevyRite`). A piece is worth the hammers the seat would otherwise
  *     spend on it, as a lump, and only while the seat wants one
  *     (`levyPieceWant`): a soldier while the army is short or a town is short
  *     of its garrison; a worker while a town is raising one; a settler while
@@ -11064,13 +11102,11 @@ function explainLevyGain(
     case 'rite': {
       const plan = bestLevyRite(ctx);
       if (plan === null) return appraise([{ label: 'this empire knows no rite that can reach every town', value: 0 }]);
-      // Every town it reaches is a step on the rite price, free place or not.
-      const reached = citiesOf(ctx.state, ctx.playerId).length;
-      const rise = riteCostAhead(ctx.state, ctx.playerId, reached) - riteCostFor(ctx.state, ctx.playerId);
+      // A rite's price is flat for the age since 2026-11-26, so the levy no
+      // longer costs the next rite anything.
       return appraise([
         nest(`${riteDef(plan.rite).name}, the best rite this empire can say`, plan.worth),
         { label: `× ${plan.towns} town${plan.towns === 1 ? '' : 's'} with a free place for it`, value: plan.towns, op: 'mul' },
-        nest(`the next rite costs ${rise} more faith`, explainLump({ faith: rise }, ctx), 'sub'),
       ]);
     }
     case 'muster':
@@ -11739,7 +11775,8 @@ function readFaithShelf(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: Valu
 
 /**
  * **What a point of faith buys this seat without the shelf**, a turn for each
- * coin: the best faith want that says a rite or calls a unit (`worthPerCoin`),
+ * coin: the best faith want that says a rite (in a town, or the great rite)
+ * or calls a unit (`worthPerCoin`),
  * and never less than the floor of the faith price's band over the lump's
  * turns, the price `priceOf` (`wants.ts`) gives a book of poor bargains.
  *
@@ -11752,7 +11789,7 @@ function faithElsewhere(ctx: ValueContext, skip?: (want: WantBook['faith'][numbe
   const lump = Math.max(1, ctx.ai.score.lumpTurns);
   let best = (yieldWeight(ctx.ai, 'faith', ctx.age) * ctx.ai.priorities.priceBandLow) / lump;
   for (const want of ctx.wants.faith) {
-    if (want.rite === undefined && want.buy?.item.kind !== 'unit') continue;
+    if (want.rite === undefined && want.greatRite === undefined && want.buy?.item.kind !== 'unit') continue;
     if (want.price <= 0) continue;
     if (skip !== undefined && skip(want)) continue;
     best = Math.max(best, want.worth / want.price);

@@ -3958,8 +3958,9 @@ export type CardRule =
   | 'techPrice'
   /**
    * **What a rite costs this empire** (batch DT8, The Capitulary of Herstal: −50,
-   * half as much). Only `riteCostAhead` (`religion.ts`) reads it, on the base price
-   * and the rising step together, so every surface that asks the price sees it.
+   * half as much; the Great Ziggurat, 30% less in its own town). Only
+   * `riteCostExact` (`religion.ts`) reads it, on the age's flat price, so every
+   * surface that asks the price sees it, the great rite's lines included.
    */
   | 'riteCost'
   /**

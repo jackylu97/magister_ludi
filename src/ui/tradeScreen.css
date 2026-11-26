@@ -1,0 +1,1480 @@
+/*
+ * **Caravans and Roads** (`tradeScreen.ts`, `caravanChart.ts`): layout C of the
+ * second pass, the chart of towns beside the route book, with the roads strip
+ * at the foot (`docs/flags.md`, 2026-11-26; the mock-up is
+ * `screen-flair/courts-caravans-second-pass.html` in the review folder).
+ *
+ * Full screen on the dark table, as In play is (the audit's rule 1): the
+ * lampblack ground inside a thin gilt line. Paper lies on it: the chart, the
+ * list, the chosen route and the roads strip. Every rule is under the overlay's
+ * id or a `cv-` or `cc-` class; none is set on `.statecraft-sheet`.
+ */
+
+/* --- the frame ------------------------------------------------------------- */
+
+#trade-overlay {
+  place-items: stretch;
+  padding: 0;
+  background: var(--lampblack);
+}
+
+#trade-overlay .trade-sheet {
+  --fg: rgba(247, 242, 225, 0.92);
+  --fg2: rgba(247, 242, 225, 0.62);
+  --cv-gilt: rgba(232, 195, 94, 0.9);
+  --cv-paper: #fffaf0;
+  --cv-card: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  --cv-shadow: 4px 4px 0 #0e0c10;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, var(--lampblack) 55%, #161318);
+  box-shadow:
+    inset 0 0 0 4px var(--lampblack),
+    inset 0 0 0 5px rgba(200, 144, 31, 0.55);
+  color: var(--fg);
+  animation: offer-fade 160ms ease-out both;
+}
+
+#trade-overlay .trade-sheet :focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+/* --- the head --------------------------------------------------------------- */
+
+#trade-overlay .statecraft-head {
+  align-items: center;
+  flex: none;
+  gap: 18px;
+  height: 56px;
+  padding: 0;
+  border-bottom: 1px solid rgba(200, 144, 31, 0.45);
+}
+
+#trade-overlay .statecraft-head::after {
+  content: none;
+}
+
+#trade-overlay .statecraft-head-titles {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+#trade-overlay .statecraft-title {
+  margin: 0;
+  color: var(--parchment);
+  font-size: var(--size-title);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#trade-overlay .statecraft-title::first-letter {
+  color: var(--vermilion-lit);
+}
+
+#trade-overlay .statecraft-title em {
+  font-style: italic;
+}
+
+#trade-overlay .statecraft-hint {
+  display: none;
+}
+
+/* The close control is the star chart's (`.tech-close`), on the dark table. */
+#trade-overlay .statecraft-close {
+  border: var(--border-thin) solid rgba(247, 242, 225, 0.45);
+  color: var(--parchment);
+}
+
+#trade-overlay .statecraft-close:hover {
+  border-color: var(--gilt);
+  color: var(--gilt);
+}
+
+.cv-facts {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  color: var(--fg2);
+  font: 500 var(--size-ui) var(--face-num);
+  white-space: nowrap;
+}
+
+.cv-facts .cv-num {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.cv-purse {
+  margin-left: 18px;
+  font: 600 var(--size-name) var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-purse .trade-yield.is-gold {
+  color: var(--y-gold-lit);
+}
+
+/* --- the room: the chart, the book, the roads strip --------------------------- */
+
+#trade-overlay .trade-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.cv-room {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 33vw, 560px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px 18px;
+  padding: 14px 0 16px;
+}
+
+.cv-num {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* --- the chart ----------------------------------------------------------------- */
+
+/* Style A of the style study with the gouache planes (the user's rulings of
+   2026-11-26, docs/flags.md "Caravans chart: shape and palette ruled"): the
+   sea is the dark table, the land a cream plane with a soft shadow, the seat's
+   own land a stronger plane of its banner colour and each other empire a muted
+   plane of its own (`planeColour`), the
+   coast an inked line of uneven weight with fine waterlines, and the unknown a
+   plain grey lighter than the sea, with a firm edge. */
+.cc-chart {
+  --cc-sea: #26222e;
+  /* The unknown: a lighter grey than the sea, so it reads as mist on the table
+     rather than as a heavy blob (the user: "lets make the unknown a lighter
+     grey"). It is one flat tone and shows nothing of the ground under it. */
+  --cc-unknown: #6a6571;
+  --cc-cream: #f3deb0;
+  --cc-ink: #1d1a20;
+  --cc-coast-weight: 1.25px;
+  --cc-red: #d92f17;
+  --cc-red-rest: #7c2413;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #0e0c10;
+  border-radius: 3px;
+  background: var(--cc-sea);
+  box-shadow:
+    0 0 0 3px #161318,
+    0 0 0 4px var(--gilt),
+    6px 6px 0 4px #0e0c10;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cc-chart.is-dragging {
+  cursor: grabbing;
+}
+
+.cc-chart:focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 5px;
+}
+
+.cc-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cc-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cc-svg .cc-sea {
+  fill: var(--cc-sea);
+}
+
+/* The rhumb lines from the compass, faint across the sea. */
+.cc-rhumbs path {
+  stroke-width: 1;
+}
+
+.cc-svg .cc-rh1 {
+  stroke: #c8901f;
+  stroke-opacity: 0.45;
+}
+
+.cc-svg .cc-rh2 {
+  stroke: #e9e2cf;
+  stroke-opacity: 0.18;
+}
+
+.cc-svg .cc-rh3 {
+  stroke: #e7805f;
+  stroke-opacity: 0.18;
+}
+
+/* The ground. Strokes measured in pixels keep their width at every zoom. */
+.cc-svg .cc-wl,
+.cc-svg .cc-wl-cover,
+.cc-svg .cc-ink,
+.cc-svg .cc-rim,
+.cc-road,
+.cc-line,
+.cc-landmarks path {
+  vector-effect: non-scaling-stroke;
+}
+
+.cc-svg .cc-wl {
+  stroke: #d8cfb6;
+}
+
+.cc-svg .cc-wl-cover {
+  stroke: var(--cc-sea);
+}
+
+.cc-svg .cc-land {
+  fill: var(--cc-cream);
+}
+
+.cc-svg .cc-ink {
+  stroke: var(--cc-ink);
+}
+
+/* The broken stroke that makes the coast's weight uneven. */
+.cc-svg .cc-ink.is-uneven {
+  stroke-dasharray: 26 47 61 33 18 71 44 29;
+}
+
+.cc-svg .cc-rim {
+  stroke: var(--cc-cream);
+}
+
+.cc-landmarks path {
+  stroke: #4a2c1c;
+  stroke-width: 0.9;
+  stroke-opacity: 0.6;
+}
+
+.cc-svg .cc-fog {
+  fill: var(--cc-unknown);
+  stroke: var(--cc-unknown);
+  stroke-width: 7px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Roads thin and faint; running routes dark red; on the Running tab the
+   routes are the subject; a chosen route is the one strong red line, on a
+   wider dark casing so it reads on the player's own plane. */
+.cc-road {
+  stroke: #4a2c1c;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.cc-line.is-laid {
+  stroke: var(--cc-red-rest);
+  stroke-width: 2.2;
+  opacity: 0.85;
+}
+
+.cc-line.is-paving {
+  stroke: var(--cc-red-rest);
+  stroke-width: 2.2;
+  stroke-dasharray: 0.5 5;
+  opacity: 0.85;
+}
+
+.cc-line.is-sea {
+  stroke: #e58a66;
+  stroke-width: 2.2;
+  stroke-dasharray: 6 5;
+  opacity: 0.85;
+}
+
+.cc-chart.is-running .cc-line.is-laid,
+.cc-chart.is-running .cc-line.is-paving,
+.cc-chart.is-running .cc-line.is-sea {
+  stroke-width: 3;
+  opacity: 1;
+}
+
+.cc-line.is-lit,
+.cc-chart.is-running .cc-line.is-lit {
+  stroke: var(--cc-red);
+  stroke-width: 4;
+  opacity: 1;
+}
+
+.cc-line.is-pick-case {
+  stroke: var(--cc-ink);
+  stroke-width: 8.5;
+}
+
+.cc-line.is-pick {
+  stroke: var(--cc-red);
+  stroke-width: 4.5;
+}
+
+.cc-line.is-pick-sea {
+  stroke: var(--cc-red);
+  stroke-width: 4.5;
+  stroke-dasharray: 9 7;
+}
+
+.cc-line.is-pick-pave {
+  stroke: #fffaf0;
+  stroke-width: 2;
+  stroke-dasharray: 0.5 5;
+}
+
+.cc-line.is-spoke {
+  stroke: #a8770f;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  opacity: 0.9;
+}
+
+/* With an origin or a route chosen, the rest of the network steps back. */
+.cc-chart.is-focused .cc-road {
+  opacity: 0.25;
+}
+
+.cc-chart.is-focused .cc-line.is-laid:not(.is-lit),
+.cc-chart.is-focused .cc-line.is-paving:not(.is-lit),
+.cc-chart.is-focused .cc-line.is-sea:not(.is-lit) {
+  opacity: 0.35;
+}
+
+/* --- the town marks: wax seals, HTML over the SVG, so they keep their size ------ */
+
+.cc-marks,
+.cc-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cc-town {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cc-town:focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+.cc-seal-mark {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  transition: transform 90ms ease-out;
+}
+
+.cc-town:hover .cc-seal-mark {
+  transform: scale(1.18);
+}
+
+/* A seal sits on its own empire's plane, which is the same hue lighter, so it
+   wears a dark rim inside a thin cream halo: it reads on its own plane, on
+   the cream and on every other plane (a gold seal on a gold plane too). */
+.cc-seal {
+  fill: var(--cc-seal, #56505a);
+  stroke: rgba(29, 26, 32, 0.85);
+  stroke-width: 1.3;
+}
+
+.cc-seal-halo {
+  fill: none;
+  stroke: #fbf1d6;
+  stroke-width: 3.4;
+  stroke-opacity: 0.85;
+}
+
+.cc-seal-shadow {
+  fill: rgba(0, 0, 0, 0.38);
+}
+
+.cc-seal-press {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1;
+}
+
+.cc-seal-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.cc-seal-star {
+  fill: #f7f2e1;
+}
+
+/* A town last seen: an empty impression with a broken edge. */
+.cc-seal-seen {
+  fill: rgba(247, 242, 225, 0.8);
+  stroke: var(--cc-seal, #56505a);
+  stroke-width: 1.5;
+  stroke-dasharray: 2.4 1.8;
+}
+
+.cc-seal-dot {
+  fill: var(--cc-seal, #56505a);
+}
+
+.cc-town.is-war .cc-seal {
+  stroke: var(--rubric);
+  stroke-width: 1.6;
+}
+
+/* The seal's colour is its owner's (`--cc-seal` is written on each mark). */
+
+.cc-ring {
+  display: none;
+  fill: none;
+  stroke-width: 2.2;
+}
+
+.cc-town.is-lit .cc-ring.is-lit {
+  display: inline;
+  stroke: #c8901f;
+}
+
+.cc-town.is-origin .cc-ring.is-o1 {
+  display: inline;
+  stroke: #1d1a20;
+  stroke-width: 2.6;
+}
+
+.cc-town.is-origin .cc-ring.is-o2 {
+  display: inline;
+  stroke: #ecc154;
+  stroke-width: 2.4;
+}
+
+.cc-town.is-dest .cc-ring.is-d1 {
+  display: inline;
+  stroke: #f7f2e1;
+}
+
+.cc-town.is-dest .cc-ring.is-d2 {
+  display: inline;
+  stroke: var(--cc-red);
+  stroke-width: 3;
+}
+
+.cc-town.is-origin .cc-ring.is-lit,
+.cc-town.is-dest .cc-ring.is-lit {
+  display: none;
+}
+
+.cc-town.is-dim {
+  z-index: 1;
+  opacity: 0.36;
+}
+
+.cc-town.is-dim:hover,
+.cc-town.is-dim:focus-visible {
+  opacity: 0.8;
+}
+
+.cc-town.is-origin,
+.cc-town.is-dest {
+  z-index: 4;
+}
+
+.cc-rank {
+  position: absolute;
+  bottom: 62%;
+  left: 66%;
+  min-width: 1.6em;
+  padding: 0 0.2em;
+  border: 1px solid #f7f2e1;
+  border-radius: 1em;
+  background: #1d1a20;
+  color: #f7f2e1;
+  font: 600 var(--size-note) / 1.35 var(--face-num);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* --- the names --------------------------------------------------------------- */
+
+/* Small capitals of the names face, in ink with a cream halo, which reads on
+   cream, on the player's plane and on the muted planes alike. */
+.cc-name {
+  position: absolute;
+  z-index: 3;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--face-name);
+  font-size: var(--size-note);
+  font-weight: 600;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow:
+    0 0 1px #fbf1d6,
+    0 0 2px #fbf1d6,
+    0 0 3px #fbf1d6,
+    0 0 4px #fbf1d6;
+}
+
+.cc-name.is-big {
+  font-size: var(--size-label);
+}
+
+.cc-name.is-remembered {
+  font-style: italic;
+}
+
+.cc-name.is-dim {
+  opacity: 0.5;
+}
+
+.cc-name.is-origin,
+.cc-name.is-dest {
+  z-index: 5;
+  border-radius: 2px;
+  text-shadow: none;
+}
+
+.cc-name.is-origin {
+  background: #1d1a20;
+  color: #f7f2e1;
+}
+
+.cc-name.is-dest {
+  background: var(--rubric);
+  color: #fff;
+}
+
+.cc-probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* --- the chart's furniture: the note, the compass, the zoom, the key ----------- */
+
+.cc-note {
+  position: absolute;
+  z-index: 6;
+  top: 10px;
+  left: 10px;
+  max-width: 60%;
+  padding: 3px 11px;
+  border: 1px solid rgba(29, 26, 32, 0.45);
+  border-radius: 1em;
+  background: #fbf5e3;
+  color: var(--ink);
+  font: 500 var(--size-note) / 1.5 var(--face-num);
+}
+
+.cc-note[hidden] {
+  display: none;
+}
+
+.cc-corner {
+  position: absolute;
+  z-index: 6;
+  top: 4px;
+  right: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+}
+
+.cc-compass {
+  pointer-events: none;
+}
+
+.cc-rose {
+  display: block;
+  overflow: visible;
+}
+
+.cc-rose-back {
+  fill: var(--cc-sea);
+  stroke: #c8901f;
+  stroke-width: 1;
+}
+
+.cc-rose-a {
+  fill: #ecc154;
+}
+
+.cc-rose-b {
+  fill: #8a5f0c;
+}
+
+.cc-rose-ring {
+  fill: none;
+  stroke: #c8901f;
+  stroke-width: 1;
+}
+
+.cc-rose-ring.is-thin {
+  stroke-width: 0.5;
+}
+
+.cc-rose-n {
+  fill: #ecc154;
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-weight: 600;
+}
+
+.cc-zooms {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(29, 26, 32, 0.5);
+  border-radius: 3px;
+  background: #fbf5e3;
+}
+
+.cc-zoom {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 var(--size-body) / 1 var(--face-num);
+  cursor: pointer;
+}
+
+.cc-zoom + .cc-zoom {
+  border-top: 1px solid rgba(29, 26, 32, 0.25);
+}
+
+.cc-zoom:hover {
+  color: var(--rubric);
+}
+
+/* Fit: a frame with a bar through it, as style A drew it. */
+.cc-zoom.is-fit::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+}
+
+.cc-zoom:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: -2px;
+}
+
+/* The key folds behind one small control at the foot's left. */
+.cc-key-toggle {
+  position: absolute;
+  z-index: 6;
+  bottom: 10px;
+  left: 10px;
+  padding: 2px 11px;
+  border: 1px solid rgba(29, 26, 32, 0.5);
+  border-radius: 1em;
+  background: #fbf5e3;
+  color: var(--ink);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.cc-key-toggle[aria-expanded='true'] {
+  background: #1d1a20;
+  color: #f7f2e1;
+}
+
+.cc-key-toggle:focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+.cc-key[hidden] {
+  display: none;
+}
+
+.cc-key {
+  position: absolute;
+  z-index: 6;
+  bottom: 42px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px;
+  border: 1px solid rgba(29, 26, 32, 0.5);
+  border-radius: 3px;
+  background: #fbf5e3;
+  color: var(--ink);
+  font: 500 var(--size-note) / 1.45 var(--face-ui);
+  cursor: default;
+}
+
+.cc-key span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.cc-key-line,
+.cc-key-seal {
+  flex: none;
+  overflow: visible;
+}
+
+.cc-key-seal {
+  margin: 0 6px;
+}
+
+.cc-key-seal.is-mine {
+  --cc-seal: var(--cc-own, #25346b);
+}
+
+.cc-key-seal.is-other,
+.cc-key-seal.is-seen {
+  --cc-seal: #3c8f86;
+}
+
+.cc-key-line .cc-line.is-road {
+  stroke: #4a2c1c;
+  stroke-width: 1;
+  opacity: 0.8;
+}
+
+
+/* --- the book -------------------------------------------------------------------- */
+
+.cv-book {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cv-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  border-bottom: 1px solid rgba(200, 144, 31, 0.55);
+}
+
+.cv-tab {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: none;
+  color: var(--fg2);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cv-tab[aria-selected='true'] {
+  border-color: rgba(200, 144, 31, 0.55);
+  background: rgba(232, 195, 94, 0.14);
+  color: var(--parchment);
+}
+
+.cv-tab .cv-num {
+  margin-left: 0.4em;
+  color: var(--y-gold-lit);
+  font-size: var(--size-label);
+}
+
+.cv-from {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--fg);
+  font-size: var(--size-ui);
+}
+
+.cv-from-k {
+  color: var(--cv-gilt);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+.cv-from-town {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.1em 0.25em 0.1em 0.6em;
+  border: 1px solid var(--y-gold-lit);
+  border-radius: 3px;
+  background: rgba(232, 195, 94, 0.16);
+  color: var(--parchment);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+.cv-from-x {
+  width: 1.4em;
+  height: 1.4em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--y-gold-lit);
+  font: 600 var(--size-ui) / 1 var(--face-num);
+  cursor: pointer;
+}
+
+.cv-from-any {
+  color: var(--fg2);
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-name);
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.cv-idle {
+  margin-left: auto;
+  padding: 0.15em 0.6em;
+  border: 1px solid rgba(236, 193, 84, 0.6);
+  border-radius: 1em;
+  background: rgba(232, 195, 94, 0.1);
+  color: var(--y-gold-lit);
+  font: 500 var(--size-label) var(--face-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cv-idle.is-quiet {
+  border-color: transparent;
+  background: none;
+  cursor: default;
+}
+
+.cv-kinds {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cv-kind {
+  padding: 0.22em 0.6em;
+  border: 1px solid rgba(232, 195, 94, 0.45);
+  border-radius: 1em;
+  background: none;
+  color: var(--fg);
+  font: 600 var(--size-ui) / 1.2 var(--face-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cv-kind .cv-num {
+  margin-left: 0.35em;
+  color: var(--fg2);
+  font-size: var(--size-note);
+  font-weight: 500;
+}
+
+.cv-kind[aria-selected='true'] {
+  border-color: var(--parchment);
+  background: var(--parchment);
+  color: var(--ink);
+}
+
+.cv-kind[aria-selected='true'] .cv-num {
+  color: var(--ink-soft);
+}
+
+/* The list on paper. */
+.cv-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid #1d1a20;
+  border-radius: 3px;
+  background: var(--cv-paper);
+  box-shadow: var(--cv-shadow);
+  color: var(--ink);
+  scrollbar-color: rgba(29, 26, 32, 0.4) transparent;
+}
+
+.cv-cand {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'no pair pair'
+    'no fact ends';
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-bottom: 1px solid rgba(29, 26, 32, 0.16);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 90ms ease-out;
+}
+
+.cv-cand:hover {
+  background: rgba(200, 144, 31, 0.1);
+}
+
+.cv-cand[aria-selected='true'] {
+  background: rgba(200, 144, 31, 0.24);
+  box-shadow: inset 4px 0 0 var(--rubric);
+}
+
+.cv-cand:focus-visible,
+.cv-run-show:focus-visible,
+.cv-cancel:focus-visible,
+.cv-seg button:focus-visible,
+.cv-send:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: -2px;
+}
+
+.cv-no {
+  grid-area: no;
+  align-self: start;
+  padding-top: 0.25em;
+  color: var(--ink-faint);
+  font: 600 var(--size-note) var(--face-num);
+  text-align: center;
+}
+
+.cv-pair {
+  grid-area: pair;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-name);
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-pair b {
+  font-weight: 600;
+}
+
+.cv-arrow {
+  margin-right: 0.15em;
+  color: var(--rubric);
+}
+
+.cv-swatch {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin: 0 0.2em 0 0.45em;
+  border: 1px solid var(--ink);
+  background: var(--cv-ink);
+  transform: rotate(45deg);
+}
+
+.cv-ends {
+  grid-area: ends;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 12px;
+  min-width: 0;
+}
+
+.cv-gets {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.cv-gets-k {
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-style: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+}
+
+.cv-figs {
+  display: inline-flex;
+  gap: 5px;
+  font: 600 var(--size-body) var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-fact {
+  grid-area: fact;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font: 400 var(--size-note) / 1.3 var(--face-num);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Land or sea: small capitals of the names face, never mono capitals. */
+.cv-way {
+  display: inline-block;
+  margin-right: 0.7em;
+  padding: 0 0.45em 0.05em;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.cv-way.is-sea {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+
+.cv-none {
+  margin: 0;
+  padding: 12px;
+  color: var(--ink-soft);
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-name);
+  line-height: 1.3;
+}
+
+.cv-none.is-note {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: var(--size-body);
+  font-style: italic;
+}
+
+/* The yields, each in its own ink (batch R3). */
+.trade-yield {
+  white-space: nowrap;
+}
+
+.trade-yield.is-food {
+  color: var(--y-food);
+}
+
+.trade-yield.is-production {
+  color: var(--y-prod);
+}
+
+.trade-yield.is-gold {
+  color: var(--y-gold);
+}
+
+.trade-yield.is-science {
+  color: var(--y-sci);
+}
+
+.trade-yield.is-culture {
+  color: var(--y-cul);
+}
+
+.trade-yield.is-faith {
+  color: var(--y-faith);
+}
+
+/* --- the chosen route, and Send -------------------------------------------------- */
+
+.cv-detail {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'pair send'
+    'ends send'
+    'road send'
+    'said said';
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 92px;
+  padding: 9px 12px;
+  border: 1px solid #1d1a20;
+  border-radius: 3px;
+  background: var(--cv-card);
+  box-shadow:
+    0 0 0 1px var(--gilt),
+    var(--cv-shadow);
+  color: var(--ink);
+}
+
+.cv-detail.is-empty {
+  grid-template-columns: 1fr;
+  grid-template-areas: none;
+  place-items: center;
+  border: 1px dashed rgba(232, 195, 94, 0.5);
+  background: none;
+  box-shadow: none;
+  color: var(--fg2);
+  text-align: center;
+}
+
+.cv-detail.is-said {
+  grid-template-columns: 1fr;
+  grid-template-areas: none;
+  place-items: center start;
+}
+
+.cv-hint,
+.cv-said {
+  margin: 0;
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-name);
+  line-height: 1.3;
+}
+
+.cv-detail .cv-said {
+  grid-area: said;
+}
+
+.cv-detail.is-empty .cv-said {
+  color: var(--parchment);
+}
+
+.cv-d-pair {
+  grid-area: pair;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-d-pair b {
+  font-weight: 400;
+}
+
+.cv-detail .cv-ends {
+  grid-area: ends;
+  justify-content: flex-start;
+  gap: 0 16px;
+}
+
+.cv-detail .cv-gets,
+.cv-detail .cv-figs {
+  flex-wrap: wrap;
+}
+
+.cv-d-road {
+  grid-area: road;
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--face-card-text, var(--face-name));
+  font-size: var(--size-body);
+  line-height: 1.35;
+}
+
+.cv-d-road .cv-way,
+.cv-d-road .cv-seg,
+.cv-d-turns {
+  margin-right: 0.6em;
+  vertical-align: 1px;
+}
+
+.cv-d-turns {
+  color: var(--ink);
+  font: 500 var(--size-label) var(--face-num);
+  white-space: nowrap;
+}
+
+.cv-d-paves .cv-num {
+  color: var(--ink);
+}
+
+.cv-seg {
+  display: inline-flex;
+  flex: none;
+}
+
+.cv-seg button {
+  padding: 0 0.55em 0.05em;
+  border: 1px solid var(--ink);
+  background: #fbf5e3;
+  color: var(--ink);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.cv-seg button + button {
+  border-left: 0;
+}
+
+.cv-seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--parchment);
+}
+
+/* Send: the wax-red press, with what it spends under it. */
+.cv-send {
+  grid-area: send;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 118px;
+  padding: 11px 14px;
+  border: 1px solid #5c1f10;
+  border-radius: 3px;
+  background: var(--rubric);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    3px 3px 0 #0e0c10;
+  color: #fffaf0;
+  cursor: pointer;
+  transition: transform 60ms ease-out;
+}
+
+.cv-send:hover {
+  background: #b9472a;
+}
+
+.cv-send:active {
+  transform: translateY(1px);
+}
+
+.cv-send[disabled] {
+  border-color: var(--ink-line);
+  background: #d9d0bb;
+  box-shadow: none;
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.cv-send-verb {
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-heading);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.cv-send-small {
+  font: 500 var(--size-note) / 1.1 var(--face-num);
+}
+
+/* --- the running routes -------------------------------------------------------------- */
+
+.cv-run {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+  border-bottom: 1px solid rgba(29, 26, 32, 0.16);
+}
+
+.cv-run.is-lit {
+  background: rgba(200, 144, 31, 0.24);
+  box-shadow: inset 4px 0 0 var(--line-caravan);
+}
+
+.cv-run-show {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'pair pair'
+    'fact ends';
+  gap: 2px 8px;
+  min-width: 0;
+  padding: 6px 4px 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cv-run-show:hover {
+  background: rgba(200, 144, 31, 0.1);
+}
+
+.cv-run-show .cv-gets-k {
+  font-size: var(--size-note);
+}
+
+.cv-paving {
+  color: var(--deep-gilt);
+  font-weight: 600;
+}
+
+.cv-cancel {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--ink-line);
+  border-radius: 50%;
+  background: none;
+  color: var(--rubric);
+  font: 600 var(--size-ui) / 1 var(--face-num);
+  cursor: pointer;
+}
+
+.cv-cancel[disabled] {
+  color: var(--ink-faint);
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- the roads strip ----------------------------------------------------------------- */
+
+.cv-roads {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid #1d1a20;
+  border-radius: 3px;
+  background: var(--cv-paper);
+  box-shadow: var(--cv-shadow);
+  color: var(--ink);
+}
+
+.cv-roads-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.cv-roads-title::first-letter {
+  color: var(--rubric);
+}
+
+.cv-rd {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.cv-rd-k {
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-style: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.cv-rd-v {
+  font: 600 var(--size-body) / 1.2 var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-rd-v.is-pos {
+  color: var(--y-gold);
+}
+
+.cv-rd-v.is-neg {
+  color: var(--rubric);
+}
+
+.cv-rd-v.is-names {
+  overflow: hidden;
+  font-family: var(--face-card-text, var(--face-name));
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.cv-rd.is-grow {
+  flex: 1 1 0;
+}
+
+/* --- less motion ------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  #trade-overlay .trade-sheet {
+    animation: none;
+  }
+
+  .cc-dot,
+  .cv-cand,
+  .cv-send {
+    transition: none;
+  }
+
+  .cc-town:hover .cc-dot {
+    transform: none;
+  }
+}

@@ -259,7 +259,7 @@ export function amplifierAuditPosition(): GameState {
   sc.government = 'councilOfElders';
   const layout = slotLayout(sc.government);
   sc.slots = layout.map(() => null);
-  sc.orders = ['theMonasteryLibraries', 'thePersonalUnion'];
+  sc.orders = ['theMonasteryLibraries', 'thePersonalUnion', 'theBuildersLodge'];
   sc.slots[layout.indexOf('civic')] = { card: 'theMonasteryLibraries', sealedUntil: 0 };
   bumpRevision(state);
   return state;

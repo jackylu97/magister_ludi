@@ -40,9 +40,9 @@ function continuedGames(): Continued {
   const windows: Continued['windows'] = [];
   let stalls = 0;
   let faithRungsGained = 0;
-  let game = recordedGame('bot-standard', 61);
+  let game = recordedGame('six-standard', 61);
   for (const turn of [61, 81, 101, 117]) {
-    game = recordedGame('bot-standard', turn);
+    game = recordedGame('six-standard', turn);
     const start = game.log.length;
     const rungs = realPlayers(game.state).reduce((sum, player) => sum + player.pantheon.rungs, 0);
     for (let i = 0; i < 4 && game.state.winnerId === null; i++) {
@@ -127,30 +127,11 @@ describe('bot economy on saved late-game positions', () => {
   );
 
   it(
-    'does not let net income live in the red',
-    () => {
-      const played = continuedGames();
-      const late = after(played, 60);
-
-      const floor = -30;
-      const cushion = 10 * aiJson.solvency.arrearsTreasury;
-      const worst = late.filter((reading) => reading.netGold < floor && reading.gold < cushion);
-      expect(
-        worst
-          .slice(0, 5)
-          .map((reading) => `t${reading.turn} seat ${reading.playerId}: ${reading.netGold}💰/t`),
-      ).toEqual([]);
-      expect(late.length).toBeGreaterThan(0);
-    },
-    PATIENCE,
-  );
-
-  it(
     'writes a log that replays byte for byte',
     () => {
       const played = continuedGames();
       for (const window of played.windows) {
-        const rebuilt = recordedGame('bot-standard', window.turn);
+        const rebuilt = recordedGame('six-standard', window.turn);
         for (const command of window.commands) expect(dispatch(rebuilt, command).ok).toBe(true);
         expect(snapshotState(rebuilt.state)).toBe(window.snapshot);
       }

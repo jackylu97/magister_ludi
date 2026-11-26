@@ -122,7 +122,7 @@ mean those things.
 - `src/sim/statecraft/` — the card system in four: `evaluator.ts` (the one
   switch on `CardEffect.kind`) · `describers.ts` (the words and their tables) ·
   `draft.ts` (ladder, pools, offers, governments) · `council.ts` (the chairs,
-  which card fits which chair, the slots and re-seating);
+  which card fits which chair, the slots, the malices' chairs, re-seating);
   `statecraft.ts` is the index that re-exports all four **by name** (never
   `export *` — a star re-export comes out empty in a cycle).
 - `src/render3d/` — default renderer (Three.js ortho toon diorama, procedural
@@ -359,7 +359,7 @@ mean those things.
   share. Each banked skip moves `skipPity` points from common to uncommon and
   rare (`rarityOdds()` in `statecraft/draft.ts`). The doc's ● ◆ ○ column IS the
   field (sync test).
-  Schema 270 removes retired rows and requires a fresh game. Governments:
+  `retired: true` rows leave every pool, keep the row for saves. Governments:
   tiers ride `tierLadder`; pools via `poolOfGovernment` (current + previous only).
 - **Religion**: `bankPressure` has exactly two callers — `spreadReligion` (the
   tide) and `pressLump` (a lump; a proclamation is an instant lump, no pulse, no
@@ -377,8 +377,9 @@ mean those things.
   (`chargeCostWords`) — founding or a belief takes both charges, a proclamation
   or an empire rite one; the apostle's three acts and the inquisitor's are one
   charge each by construction.
-  Rites are city actions. The augur and its old unit command are removed.
-  Patron consecrations remain a separate, current system.
+  The augur is **retired** (`data/units.json`): rites are a city's verbs now,
+  and `consecrateError`/`consecrateAt` are a deliberately unreachable arm kept
+  so the rule is not deleted with the piece.
 - **Wonders**: `GameState.wonders` is the register, written by `claimWonder`
   from `realiseItem`. The claim is history; pay follows the stones (holding
   city's `buildings`). "Banked toward it" = the front row or nothing (refund
@@ -393,9 +394,15 @@ mean those things.
   (`settleRenownWindfall`); `explainRenown` is its rule-5 list; a spent roster
   banks rather than blocks. The draw is weighted (1000 + feed share), never
   restricted, spills `[age, previous…, next…]`; If another seat took the name,
-  `chooseGreatPerson` records a redraw so the save reproduces the offer. Commerce's Merchant Princes grants the gold purchase rule.
-  `purchaseGreatPersonOffer` uses the shared cost and recruitment gates.
-  The Reliquary is its player-facing surface (`src/ui/reliquaryScreen.ts`). A work stands anywhere but water/mountain and opens
+  `chooseGreatPerson` records a redraw so the save reproduces the offer. The three card
+  clauses that buy a great person are `OFFER_PURCHASES` — the Academy's scholar
+  draft (`buys`, not currency; charges faith, moves no renown) beside the two
+  tier-38 governments' (The Commonwealth's gold, The Magisterium's faith).
+  **Both governments are currently unimplemented**: retired since batch C2,
+  left for a fifth age the game does not have, so only Commerce's Merchant
+  Princes still grants the gold clause — issued by `purchaseGreatPersonOffer` from the rail at
+  the foot of the Reliquary (`src/ui/reliquaryScreen.ts`, the only surface that
+  constructs it). A work stands anywhere but water/mountain and opens
   the seam it covers ("Iron · academy"); a citadel is a flat defender line.
   Legacies are `liveEffects`' sixth source; revoked by MARKING
   (`LegacyRecord.revoked`, `revokeLegacies` the only writer), never deleting.
@@ -439,8 +446,9 @@ mean those things.
   no stored flag. Opus completion → golden bead → `closeTheGreatWork` →
   `winnerId` = **the builder**; beads gate the door (the threshold in
   `buildError`), never the close. **A bead comes from a wager kept or a grant**
-  Schema 270 removes feats, quests, endeavours and reckonings completely.
-  There is no `beads` phase, and `newGame` shuffles no bead deck.
+  (Q1, schema 108): feats/quests/endeavours/reckonings are `retired: true` rows
+  (bodies kept for saves and the Compendium), there is no `beads` phase, and
+  `newGame` shuffles no deck.
 - **A runtime import cycle** is caught by `test/mapgen/moduleCycles.test.ts`
   (globs every `src/sim/*.ts` **and `src/sim/*/*.ts`** as an entry).
   `export * from` a module that imports you back comes out **empty** under the

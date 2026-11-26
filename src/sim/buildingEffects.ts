@@ -55,6 +55,12 @@ interface BuildingMeterLine {
   source: string;
   amount: number;
   /**
+   * The building that paid the line. A handle, so a reading that asks which
+   * source paid a meter (the score's sources in play, `ledgerFold.ts`) finds the
+   * building by its id and never by its label.
+   */
+  building: BuildingId;
+  /**
    * What each card standing on this building paid of `amount` (Feast Days on a
    * temple), one entry per grant, in the order they were folded in. Absent when
    * no card stands on it. The rest of `amount` is the building's own. Carried
@@ -128,7 +134,9 @@ export function buildingHappiness(
       }
       if (amount === 0) continue;
       const named = [`${city.name} · ${buildingDef(id).name}`, ...cards].join(' · ');
-      list.push(paidBy.length > 0 ? { source: named, amount, cards: paidBy } : { source: named, amount });
+      list.push(
+        paidBy.length > 0 ? { source: named, amount, building: id, cards: paidBy } : { source: named, amount, building: id },
+      );
     }
   }
   return list;

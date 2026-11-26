@@ -17,7 +17,7 @@ body.has-diplomatic-offers { --end-turn-clearance: calc(14px + var(--end-turn-h)
   background: var(--parchment);
   box-shadow: var(--paper-shadow);
   color: var(--ink);
-  font: 500 12.5px var(--face-ui);
+  font: 500 var(--size-ui) var(--face-ui);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -27,7 +27,7 @@ body.has-diplomatic-offers { --end-turn-clearance: calc(14px + var(--end-turn-h)
 .diplomacy-offers-mark { flex: none; color: var(--rubric); }
 
 .diplomacy-offers-count {
-  font: 500 12.5px var(--face-num);
+  font: 500 var(--size-ui) var(--face-num);
   font-variant-numeric: tabular-nums;
   color: var(--rubric);
 }
@@ -73,7 +73,7 @@ body.has-diplomatic-offers { --end-turn-clearance: calc(14px + var(--end-turn-h)
 .diplomacy-offers-row:hover { background: #eadfc2; }
 
 .diplomacy-offers-words { flex: 1; min-width: 0; }
-.diplomacy-offers-words b { display: block; font: 600 13.5px/1.2 var(--face-name); }
+.diplomacy-offers-words b { display: block; font: 600 var(--size-body)/1.2 var(--face-name); }
 
 .diplomacy-offers-words span {
   display: block;
@@ -88,6 +88,6 @@ body.has-diplomatic-offers { --end-turn-clearance: calc(14px + var(--end-turn-h)
 
 .diplomacy-offers-note {
   margin: 8px 0 0;
-  font: italic 11.5px var(--face-ui);
+  font: italic var(--size-note) var(--face-ui);
   color: var(--ink-faint);
 }

@@ -178,3 +178,38 @@ export function sheetSums(state: GameState, seat: number): { voice: string; empi
     return { voice, empire: sheet.empire, rows: rows.reduce((sum, row) => sum + row.amount, 0) };
   });
 }
+
+/** The commissions and the charter `boardWithDeeds` hands seat 0. */
+export const DEEDS = {
+  lasting: 'theMeasureOfTheLand',
+  once: 'magisterialTheGoldenBull',
+  open: ['dominionClearTheFrontier', 'theStrongroom'],
+  charter: 'theChantries',
+} as const;
+
+/**
+ * **A board with commissions and a charter**: `dressedBoard`, and on seat 0 a
+ * met commission whose reward lasts, one whose reward was paid once, two open
+ * commissions, and The Chantries with a Chapel in its first town. Shallow
+ * copies: the played board is not changed.
+ */
+export function boardWithDeeds(base: GameState): GameState {
+  const dressed = dressedBoard(base);
+  const town = dressed.cities.findIndex((city) => city.ownerId === 0);
+  const cities = dressed.cities.slice();
+  if (town >= 0) cities[town] = { ...cities[town]!, buildings: [...cities[town]!.buildings, 'chapel'] };
+  const players = dressed.players.map((player) => {
+    if (player.id !== 0) return player;
+    const sc = player.statecraft;
+    const orders = [...sc.orders, DEEDS.lasting, DEEDS.once, ...DEEDS.open, DEEDS.charter].filter((id, index, all) => all.indexOf(id) === index);
+    return {
+      ...player,
+      statecraft: {
+        ...sc,
+        orders,
+        commissionsFulfilled: [...(sc.commissionsFulfilled ?? []), { card: DEEDS.lasting, turn: dressed.turn - 3 }, { card: DEEDS.once, turn: dressed.turn - 1 }],
+      },
+    };
+  }) as GameState['players'];
+  return { ...dressed, cities, players, revision: dressed.revision + 1 };
+}

@@ -1,12 +1,14 @@
 /**
- * **The In play screen's wiring** (stage 3 of the Council and In play board):
- * the sheet's frame, its doors and its key, the arrival, the flair cabinet,
- * and the words. Read off the sources: this suite has no DOM. The pieces and
- * their figures are `inPlayPieces.test.ts`.
+ * **The In play screen's wiring**: the sheet's frame, its doors and its keys,
+ * the arrival, the flair cabinet, and the words. Read off the sources: this
+ * suite has no DOM. The pieces and their figures are `inPlayPieces.test.ts`;
+ * the board (the groups, the order, the plate, the tabs, the shelves) is
+ * `inPlayBoard.test.ts`.
  */
 
 import { describe, expect, it } from 'vitest';
 
+import { shelfMeasures } from '../../src/ui/inPlayBoard';
 import { BREAKDOWN_WORDS, IN_PLAY_WORDS, VOICE_WORDS } from '../../src/ui/inPlayPieces';
 import { braceBody, uiSource } from './sourceHelpers';
 
@@ -34,11 +36,31 @@ describe('the sheet', () => {
     expect(braceBody(SCREEN, 'function readOn(')).toContain('continueInPlayReading(state, seat, READ_SLICE_MS)');
   });
 
-  it('closes the sheet of sources, then the tray, then the screen on Esc; C goes to the Council and I closes', () => {
+  it('returns from the full screen view, then clears a pressed voice, then closes on Esc; C goes to the Council, I closes, 1 to 9 press a total', () => {
     const keys = braceBody(SCREEN, 'function onKey(event: KeyboardEvent): boolean');
-    expect(keys.indexOf('openVoice !== null')).toBeLessThan(keys.indexOf('openStack !== null'));
+    expect(keys.indexOf('if (tab !== null) {')).toBeLessThan(keys.indexOf('if (lens !== null) {'));
     expect(keys).toContain("event.key === 'c' || event.key === 'C'");
     expect(keys).toContain("event.key === 'i' || event.key === 'I'");
+    expect(keys).toContain('press(COUNCIL_VOICES[digit - 1]!);');
+    // The arrows move between the cards of a run, and between the tabs.
+    expect(keys).toContain('if (onArrows(event)) return claim();');
+    expect(SCREEN).toContain("cell.setAttribute('aria-keyshortcuts', String(index + 1));");
+  });
+
+  it('takes every listener it adds off again when the boot replaces it', () => {
+    const dispose = between(SCREEN, 'onDispose: () => {', '  return {');
+    for (const added of [
+      "window.addEventListener('resize', onResize);",
+      "closeButton.addEventListener('click', onCloseControl);",
+      "sheetNode?.addEventListener('pointerover', onPreviewEnter);",
+      "sheetNode?.addEventListener('pointerout', onPreviewLeave);",
+      "sheetNode?.addEventListener('focusin', onPreviewEnter);",
+      "sheetNode?.addEventListener('focusout', onPreviewLeave);",
+    ]) {
+      expect(SCREEN).toContain(added);
+      expect(dispose, added).toContain(added.replace('addEventListener', 'removeEventListener'));
+    }
+    expect(dispose).toContain('for (const node of headExtras) node.remove();');
   });
 
   it('sends a piece to the screen that owns it, through that screen’s own door', () => {
@@ -85,8 +107,9 @@ describe('the arrival', () => {
     expect(fly).toContain('if (!motion || to === null || to.width === 0) {');
   });
 
-  it('shows the arrivals on top with the glow until the screen closes', () => {
-    expect(braceBody(SCREEN, 'function drawStack(stack: InPlayStack): HTMLElement')).toContain('arrivalsOnTop(stack.entries, fresh)');
+  it('shows the arrivals first in their kind with the glow until the screen closes', () => {
+    expect(braceBody(SCREEN, 'function boardNode(objects: BoardObjects): HTMLElement')).toContain('sortObjects(objects[kind], lens, fresh)');
+    expect(braceBody(uiSource('inPlayBoard.ts'), 'export function sortObjects(')).toContain('arrivalsOnTop(sorted, fresh)');
     const close = between(SCREEN, 'onClose: () => {', 'onDispose: () => {');
     expect(close).toContain('options.arrivals.seen(options.getPlayerId());');
     expect(close).toContain('options.onSeen?.();');
@@ -113,20 +136,19 @@ describe('the forms', () => {
     expect(braceBody(css, '.ip-belief > .faith-window {')).toContain('border-color: var(--k);');
   });
 
-  it('draws the beliefs and the legacies thinner, rows and all', () => {
+  it('draws the beliefs and the legacies one width, thinner than the wonders', () => {
     // The user, 2026-11-21: "could we make the card slightly thinner to fit
-    // the art better?", and the legacies "the same width as beliefs". The two
-    // stacks set one width that their head, pile, rows and empty place read.
-    const css = uiSource('inPlayScreen.css');
-    expect(css).toContain(".ip-stack[data-stack='beliefs'],\n.ip-stack[data-stack='legacies'] {\n  --ip-w: 150px;\n}");
-    for (const rule of ['.ip-legend {', '.ip-pile {', '.ip-empty {', '.ip-edge {']) {
-      expect(braceBody(css, rule), rule).toContain('width: var(--ip-w, 206px);');
+    // the art better?", and the legacies "the same width as beliefs".
+    for (const measures of [shelfMeasures(1280), shelfMeasures(1728)]) {
+      expect(measures.card.legacy).toBe(measures.card.belief);
+      expect(measures.card.belief).toBeLessThan(measures.card.wonder);
     }
+    const css = uiSource('inPlayScreen.css');
     expect(braceBody(css, '.ip-belief {')).toContain('width: 150px;');
     expect(braceBody(css, '.ip-legacy {')).toContain('width: 150px;');
-    // One gap between every pair of columns, so the six fit at 1280 px.
-    expect(braceBody(css, '.ip-stacks {')).toContain('column-gap: var(--ip-gap);');
-    expect(braceBody(css, '.ip-cloth {')).toContain('gap: var(--ip-gap);');
+    // A card's width is the shelf's own figure, set on the card.
+    expect(braceBody(css, '.ip-card {')).toContain('width: var(--ip-card-w, 96px);');
+    expect(FORMS).toContain("card.style.setProperty('--ip-card-w', `${options.width}px`);");
   });
 
   it('joins the flair cabinet', () => {
@@ -143,21 +165,22 @@ describe('every figure at its one size (the user’s comments on stage 3)', () =
     import.meta.glob('../../src/ui/inPlayScreen.css', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>,
   )[0]!;
 
-  it('lets an edge grow taller, and never shrinks or cuts a figure', () => {
-    const edge = CSS.slice(CSS.indexOf('\n.ip-edge {'), CSS.indexOf('}', CSS.indexOf('\n.ip-edge {')));
-    expect(edge).toContain('min-height: 46px;');
-    expect(edge).not.toMatch(/\n\s+height:/);
+  it('shows one figure on a plate, whole, never wrapped and never shrunk', () => {
+    expect(CSS).toMatch(/\.ip-plate \{[^}]*white-space: nowrap;/);
+    expect(CSS).toMatch(/\.ip-yf \{[^}]*white-space: nowrap;/);
+    expect(CSS).toMatch(/\.ip-yf \{[^}]*font-variant-numeric: tabular-nums lining-nums;/);
+    expect(CSS).toMatch(/\.ip-yf \{[^}]*font-family: var\(--face-num\);/);
     expect(CSS).not.toContain('data-figures');
     expect(FORMS).not.toContain('dataset.figures');
-    // The figures wrap between whole figures: each figure is one unbroken box.
-    expect(CSS).toMatch(/\.ip-edge-foot \{[^}]*flex-wrap: wrap;/);
+    // The full face on hover keeps the whole list, which wraps between whole figures.
     expect(CSS).toMatch(/\.ip-foot \{[^}]*flex-wrap: wrap;/);
+    expect(CSS).toMatch(/\.ip-full-list \{[^}]*flex-wrap: wrap;/);
   });
 
-  it('gives every stack head the tallest one’s height, so the piles start on one line', () => {
-    expect(CSS).toMatch(/\.ip-stacks \{[^}]*display: grid;/);
-    expect(CSS).toMatch(/\.ip-stack \{[^}]*grid-template-rows: subgrid;/);
-    // A tall stack scrolls with the cloth rather than run off the window.
+  it('sets every text in a role size, and stills the motion for a reader who asks', () => {
+    for (const match of CSS.matchAll(/font-size: ([^;]+);/g)) expect(match[1], match[0]).toMatch(/^var\(--(size|scale)-/);
+    expect(CSS).toContain('@media (prefers-reduced-motion: reduce) {');
+    // The board does not scroll at 1280 by 720; a short window scrolls the cloth.
     expect(CSS).toMatch(/\.ip-cloth \{[^}]*overflow: hidden auto;/);
   });
 
@@ -250,6 +273,7 @@ describe('the words', () => {
     const sentences = [
       ...strings(Object.values(IN_PLAY_WORDS)),
       ...strings(Object.values(IN_PLAY_WORDS.stacks)),
+      ...strings(Object.values(IN_PLAY_WORDS.groups)),
       ...strings(Object.values(BREAKDOWN_WORDS)),
       ...strings(Object.values(BREAKDOWN_WORDS.ledgerClass)),
       ...strings(Object.values(BREAKDOWN_WORDS.favouring)),
@@ -257,16 +281,16 @@ describe('the words', () => {
     for (const sentence of sentences) expect(sentence, sentence).not.toMatch(/\d/);
   });
 
-  it('names renown as the meters are named, and keeps the Ledger link to the six yields (stage 7)', () => {
+  it('names renown as the meters are named, and keeps the Ledger door to the six yields (stage 7)', () => {
     expect(VOICE_WORDS.renown).toBe('renown');
-    expect(SCREEN).toContain("breakdown.voice !== 'happiness' && breakdown.voice !== 'authority' && breakdown.voice !== 'renown'");
-    // A section whose rows are another cut of the figure says so once, under its heading.
-    expect(SCREEN).toContain("if (section.note !== undefined) part.append(element('p', 'ip-bd-alone', section.note));");
+    const line = braceBody(SCREEN, 'function lensLine(): HTMLElement');
+    expect(line).toContain("if (voice === 'happiness' || voice === 'authority' || voice === 'renown') return;");
+    expect(line).toContain('options.openLedger(voice as CityYieldKey);');
   });
 
-  it('calls the fifth stack Temporary, as the user renamed it', () => {
-    expect(IN_PLAY_WORDS.stacks.temporary).toBe('Temporary');
-    expect(JSON.stringify(IN_PLAY_WORDS)).not.toMatch(/running out/i);
+  it('names the groups Standing, The council and Temporary, with no small text beside them', () => {
+    expect(IN_PLAY_WORDS.groups).toEqual({ standing: 'Standing', council: 'The council', temporary: 'Temporary' });
+    expect(JSON.stringify(IN_PLAY_WORDS)).not.toMatch(/running out|kept for good|you cannot move/i);
   });
 });
 

@@ -21,9 +21,12 @@ import { type GameState, bumpRevision } from '../../src/sim/state';
 import { discardSlates, economyStamp } from '../../src/sim/slate';
 import { orderDef } from '../../src/sim/statecraftData';
 
+let storedPosition: string | undefined;
 function fixture(seat: number) {
   const path = new URL('../fixtures/tileYieldCache.json.gz', import.meta.url);
-  const { state } = JSON.parse(gunzipSync(readFileSync(path)).toString()) as { state: GameState };
+  const source = storedPosition ?? String(gunzipSync(readFileSync(path)));
+  storedPosition = source;
+  const { state } = JSON.parse(source) as { state: GameState };
   const price = vi.fn(foldTile);
   const cache = new BoardTileYields(price);
   const shown = new Map();

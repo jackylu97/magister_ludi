@@ -1204,9 +1204,9 @@ function refreshBeliefDerived(state: GameState, player: Player): void {
 //     (`cityRite`), so there is no second clock to keep and nothing to tick.
 //     A town of an empire that holds The Double Feast keeps two different
 //     rites at once (`ritePlacesFor`, Devotion batch DV8);
-//   · **the price rises with each rite the empire starts** (`riteCost`, batch
-//     R2a): a base, plus a step for each rite started (`Player.ritesStarted`,
-//     raised only by `countRiteStarted`).
+//   · **the price is flat in each age** (`riteCost`, the ruling of
+//     2026-11-26): 15, 30, 50 and 120 faith in ages I to IV. Starting a rite
+//     does not raise the price of the next one.
 
 /**
  * Every rite this empire has been taught, in table order.
@@ -1251,61 +1251,52 @@ export function riteTeachingCard(rite: RiteId): OrderId | null {
  *
  * One reading: the rite button, the refusal, the charge and the bots all ask
  * this function, so they show and charge the same figure. The price is the
- * base plus one step for each rite this empire has started
- * (`Player.ritesStarted`, batch R2a). An unknown seat pays the base.
+ * flat price of the empire's age (`riteCost`, the ruling of 2026-11-26). An
+ * unknown seat pays the age I price.
  *
- * A card that changes the price applies in `riteCostAhead`, so every surface
- * still reads one price.
+ * The cards that change the price apply here (batch DT8, The Capitulary of
+ * Herstal; the Great Ziggurat in its own town). Their percentages add together
+ * and apply once, floored once, so a price of 15 at half price is 7. This is the
+ * one reader of the `riteCost` rule, so the button, the refusal, the charge, the
+ * great rite's lines and the bots all read the same price.
  */
 export function riteCostFor(state: GameState, playerId: number, city?: City): number {
-  return riteCostAhead(state, playerId, 0, city);
+  return Math.floor(riteCostExact(state, playerId, city));
 }
 
 /**
- * What this empire's rite would cost after it has started `ahead` more, in
- * faith. `riteCostFor` is this at nought. A surface that says how many rites a
- * bank pays for, or what the rite after this one costs, asks this, because the
- * price rises with each rite started (batch R2a).
- *
- * The cards apply here (batch DT8, The Capitulary of Herstal). Their percentages
- * add together and apply once to the whole rung, floored once, so a rung of 25
- * at half price is 12. This is the one reader of the `riteCost` rule and the one
- * caller of the data's ladder, so the button, the refusal, the charge, the count
- * of rites a bank pays for and the bots all read the same price.
+ * `riteCostFor` before its one floor. The great rite takes a share of this in
+ * each town and floors the sum once (`explainGreatRiteCost`), so a half of an
+ * odd price is not rounded away town by town.
  */
-export function riteCostAhead(state: GameState, playerId: number, ahead: number, city?: City): number {
-  const started = playerById(state, playerId)?.ritesStarted ?? 0;
-  const rung = riteCost(started + Math.max(0, Math.floor(ahead)));
+function riteCostExact(state: GameState, playerId: number, city?: City): number {
+  const player = playerById(state, playerId);
+  const price = riteCost(highestAge(player?.techsResearched ?? []));
   let percent = 0;
   for (const line of cardRulePercent(state, playerId, 'riteCost', city)) percent += line.percent;
-  if (percent === 0) return rung;
-  return Math.floor((rung * Math.max(0, 100 + percent)) / 100);
+  if (percent === 0) return price;
+  return (price * Math.max(0, 100 + percent)) / 100;
 }
 
 /**
- * How many rites this bank pays for, one after another, at the rising price
- * (batch R2a): the first at `riteCostFor`, the next one step more, and so on.
- * Nought when a rite costs nothing, because "as many as you like" is not a
- * count a surface can print.
+ * How many rites this bank pays for at today's price. The price is flat, so
+ * this is the bank over the price, rounded down. Nought when a rite costs
+ * nothing, because "as many as you like" is not a count a surface can print.
  */
 export function ritesAffordable(state: GameState, playerId: number, bank: number): number {
   if (!Number.isFinite(bank)) return 0;
-  let count = 0;
-  let left = bank;
-  for (;;) {
-    const price = riteCostAhead(state, playerId, count);
-    if (price <= 0 || left < price) return count;
-    left -= price;
-    count += 1;
-  }
+  const price = riteCostFor(state, playerId);
+  if (price <= 0) return 0;
+  return Math.max(0, Math.floor(bank / price));
 }
 
 /**
- * A real start raises the faith price and credits the town's start. Later
- * ten-turn credits leave the price unchanged.
+ * A rite started: the `riteStarted` tally that The Founding Vows, The
+ * Rogations and The Votive Accounts read. Later ten-turn credits are paid by
+ * `settleKeptRites` and do not come here. The price no longer reads a count of
+ * rites started (the ruling of 2026-11-26), so nothing else is counted.
  */
 function countRiteStarted(state: GameState, player: Player): void {
-  player.ritesStarted = (player.ritesStarted ?? 0) + 1;
   recordScalingOccasion(state, player.id, 'riteStarted');
 }
 
@@ -1405,7 +1396,7 @@ export function ritePlacesFor(state: GameState, playerId: number): number {
  * a question about no rite in particular (the faith screen's realm line
  * before a rite is chosen); then only the second step is asked.
  *
- * A reading: nothing in the town is touched. `empireRiteAt` and the rite
+ * A reading: nothing in the town is touched. `sayRiteOverRealm` and the rite
  * preview (`cityTimedWithRite`) both ask it, so the preview shows what the
  * realm's rite would leave.
  */
@@ -1672,9 +1663,7 @@ interface RitePerformance {
  *      tally and the `rite` occasion, so a card may pay for the *act* of
  *      starting one. Only for a rite with no `atOnce` (Devotion batch DV4,
  *      the triage's reading 9): the Votive Offering and the Restoring of the
- *      Host act at once, are not seasons, and count for neither. The same
- *      helper raises `Player.ritesStarted`, so the next rite costs one step
- *      more (batch R2a);
+ *      Host act at once, are not seasons, and count for neither;
  *   4. **the town's own shelves pay** — the Chapel's culture, after the riders
  *      because it is neither a grant nor a law: a rider is the empire's and
  *      reaches every rite in the realm, and this is a fact about one town;
@@ -1710,8 +1699,6 @@ export function performRiteAt(
   // `rite` moment that The Psalter rides, are for a rite with no `atOnce`. The
   // Votive Offering and the Restoring of the Host act at once and raise
   // neither, so a town cannot grow either card by saying them every turn.
-  // The count the price reads is raised at the same moment (batch R2a), so
-  // this rite's own charge, taken above, was the price before it.
   const season = def.atOnce === undefined;
   if (season) countRiteStarted(state, player);
   payRiteAtOnce(state, player, city, def, cost);
@@ -2004,9 +1991,9 @@ function clearCityRite(state: GameState, city: City, rites: readonly RiteId[]): 
 /**
  * The riders a **season started** in one town pays out: the `rite` occasion.
  *
- * Asked by `performRiteAt` for a rite with no `atOnce`, and by `empireRiteAt`
- * once in each town a prophet's rite reaches (Devotion batch DV4, the
- * triage's reading 9). The Psalter rides it.
+ * Asked by `performRiteAt` for a rite with no `atOnce`, and by
+ * `sayRiteOverRealm` once in each town a rite said over the realm reaches
+ * (Devotion batch DV4, the triage's reading 9). The Psalter rides it.
  *
  * The moment carries the town (`townId`) and its citizens (`population`), so a
  * rider can ask whether the town is one its scope admits (`inTown`) and scale
@@ -2059,76 +2046,114 @@ export function ritePreview(rite: RiteId): string | null {
   return def.text ? `${def.text} · ${turns}` : turns;
 }
 
-// --- the prophet's empire-wide rite ------------------------------------------
+// --- the great rite ---------------------------------------------------------
+//
+// **The great rite** (the user's ruling of 2026-11-26, `docs/flags.md`, "Rite
+// prices"): an empire that holds a holy city may start one rite it knows in
+// every town it owns at once. It needs no prophet. It takes the place of the
+// prophet's rite over the realm, which is no longer one of the prophet's acts.
+//
+// The price is a share of a rite's price for each town
+// (`rite.greatRitePercentPerTown`, half), summed and floored once
+// (`explainGreatRiteCost`, `foldGreatRiteCost`). The sweep is
+// `sayRiteOverRealm`, the one the prophet's act used, so the rite replaces what
+// each town keeps as it did before: with one place a town loses the rite it
+// keeps, and under The Double Feast it takes a free place first and loses its
+// older rite only when both places are taken (`ritesDisplacedBy`).
 
-/**
- * Why this prophet cannot say this rite over the whole realm, or `null`.
- *
- * The fourth of a prophet's acts (ruled 2026-09-06): **one of the five city
- * rites, cast on every city at once**, for one charge and one price.
- *
- * Three of the town gate's five clauses are deliberately **not** asked here:
- *
- *   · **no Chapel is needed.** The door is what lets a *town* say a rite on its
- *     own account; a prophet says it over the realm, and a realm with no chapels
- *     anywhere is exactly the realm this act is for;
- *   · **no town is refused for keeping one already.** The prophet's word takes
- *     over from whatever a town was keeping (`clearCityRite`) — an act that
- *     skipped half a realm because half a realm was busy would be an act nobody
- *     could plan. Under The Double Feast it takes a free place first, and the
- *     place of the town's older rite only when both are taken
- *     (`ritesDisplacedBy`, Devotion batch DV8);
- *   · **there is no target.** It lands everywhere the empire owns.
- *
- * What *is* asked: the prophet's own four questions (`prophetProblem`), that the
- * realm knows the rite, that it has a town to say it over at all, and the price
- * — **paid once**, not once a town.
- */
-export function empireRiteError(
-  state: GameState,
-  playerId: number,
-  unitId: number,
-  rite: unknown,
-): string | null {
-  return empireRiteGate(state, playerId, unitId, rite).refusal;
+/** One town's part of the great rite's price. */
+export interface GreatRiteCostLine {
+  cityId: number;
+  /** The town's name, as the line prints it. */
+  source: string;
+  /** Faith, not rounded: the sum is floored once (`foldGreatRiteCost`). */
+  faith: number;
 }
 
 /**
- * How much more faith the prophet's rite over the realm needs when the bank is
- * the only thing stopping it, or `null` when it is not. `riteShortfall`'s twin
- * for the realm: the faith sheet's Rites tab greys its "Say" button with
- * "short 7" from it rather than reading `empireRiteError`'s sentence.
+ * **What the great rite costs this empire now**, as the list its price is the
+ * fold of (rule 5): one line for each town it owns, in `state.cities` order.
+ * Each line is `greatRitePercentPerTown` percent of a rite's price in that town
+ * before the price is floored, so a card that changes the price in one town
+ * (the Great Ziggurat) changes that town's line alone. Empty for an empire with
+ * no town.
  */
-export function empireRiteShortfall(
-  state: GameState,
-  playerId: number,
-  unitId: number,
-  rite: unknown,
-): number | null {
-  return empireRiteGate(state, playerId, unitId, rite).shortfall;
+export function explainGreatRiteCost(state: GameState, playerId: number): GreatRiteCostLine[] {
+  const share = RELIGION.rite.greatRitePercentPerTown;
+  const lines: GreatRiteCostLine[] = [];
+  for (const city of state.cities) {
+    if (city.ownerId !== playerId) continue;
+    lines.push({
+      cityId: city.id,
+      source: city.name,
+      faith: (riteCostExact(state, playerId, city) * share) / 100,
+    });
+  }
+  return lines;
+}
+
+/** The great rite's price: the sum of its lines, floored once. The only sum of them. */
+export function foldGreatRiteCost(lines: readonly GreatRiteCostLine[]): number {
+  let total = 0;
+  for (const line of lines) total += line.faith;
+  return Math.floor(total);
 }
 
 /**
- * Both of the realm gate's answers from one pass through its clauses: the
- * refusal (`empireRiteError`) and the bank's shortfall (`empireRiteShortfall`).
- * `riteGate`'s shape, and the bank is again the last clause asked.
+ * Why the great rite is closed to this empire whatever the rite, or `null`
+ * when some rite could be started. The clauses that do not name a rite: the
+ * seat exists, it holds a holy city, and it owns a town to start it in.
+ *
+ * A holy city is a town that holds the first holy site of a religion, the
+ * reading `heldReligions` takes. So a captured holy city opens the great rite
+ * for its new owner, as every founder's pay follows the stones.
  */
-export function empireRiteGate(
-  state: GameState,
-  playerId: number,
-  unitId: number,
-  rite: unknown,
-): RiteGateAnswer {
-  const problem = prophetProblem(state, playerId, unitId, 'empireRite');
-  if (problem !== null) return { refusal: problem, shortfall: null };
+export function greatRiteUnavailable(state: GameState, playerId: number): string | null {
+  const player = playerById(state, playerId);
+  if (player === undefined) return `No player with id ${String(playerId)}`;
+  if (heldReligions(state, playerId).length === 0) return `${player.name} holds no holy city`;
+  if (capitalCityOf(state, playerId) === undefined) return `${player.name} has no city to bless`;
+  return null;
+}
+
+/**
+ * Why this empire cannot start the great rite with this rite now, or `null`.
+ * The reducer asks it before anything moves, so a refused command leaves the
+ * state as it was.
+ */
+export function greatRiteError(state: GameState, playerId: number, rite: unknown): string | null {
+  return greatRiteGate(state, playerId, rite).refusal;
+}
+
+/**
+ * How much more faith the great rite needs when the bank is the only thing
+ * stopping it, or `null` when it is not. `riteShortfall`'s twin, so a screen can
+ * grey its button with "short 7" and a bot can save toward it.
+ */
+export function greatRiteShortfall(state: GameState, playerId: number, rite: unknown): number | null {
+  return greatRiteGate(state, playerId, rite).shortfall;
+}
+
+/**
+ * Both of the great rite's answers from one pass through its clauses, in this
+ * order:
+ *
+ *   1. `greatRiteUnavailable`: the seat, the holy city, a town;
+ *   2. `realmRiteError`: the rite is real, not withdrawn, known, not one that
+ *      acts at once, and the capital is not still keeping a rite said over the
+ *      realm that this one would take off;
+ *   3. the bank covers `foldGreatRiteCost`.
+ */
+export function greatRiteGate(state: GameState, playerId: number, rite: unknown): RiteGateAnswer {
+  const closed = greatRiteUnavailable(state, playerId);
+  if (closed !== null) return { refusal: closed, shortfall: null };
   const clause = realmRiteError(state, playerId, rite);
   if (clause !== null) return { refusal: clause, shortfall: null };
   const player = playerById(state, playerId)!;
-  const def = riteDef(rite as RiteId);
-  const cost = riteCostFor(state, playerId);
+  const cost = foldGreatRiteCost(explainGreatRiteCost(state, playerId));
   if (player.faithPool < cost) {
     return {
-      refusal: `${def.name} asks ${cost} faith and ${player.name} has ${Math.floor(player.faithPool)}`,
+      refusal: `The great rite asks ${cost} faith and ${player.name} has ${Math.floor(player.faithPool)}`,
       shortfall: cost - player.faithPool,
     };
   }
@@ -2137,10 +2162,10 @@ export function empireRiteGate(
 
 /**
  * **May this rite be said over the whole realm at all?** The clauses that do not
- * depend on who pays: the prophet's gate (`empireRiteGate`) asks them after the
- * prophet and before the bank, and the levy's gate (`levyError`, Human Sacrifice,
- * batch DT19) asks them with neither. So both refuse the same rites in the same
- * words.
+ * depend on who pays: the great rite's gate (`greatRiteGate`) asks them after
+ * the holy city and before the bank, and the levy's gate (`levyError`, Human
+ * Sacrifice, batch DT19) asks them on their own. So both refuse the same rites
+ * in the same words.
  */
 export function realmRiteError(state: GameState, playerId: number, rite: unknown): string | null {
   const player = playerById(state, playerId);
@@ -2162,52 +2187,46 @@ export function realmRiteError(state: GameState, playerId: number, rite: unknown
   return null;
 }
 
-/** What a prophet's empire-wide rite did, for the announcement. */
-interface EmpireRitePerformance {
+/** What the great rite did, for the announcement. */
+interface GreatRitePerformance {
   rite: RiteId;
   name: string;
   /** Every town it landed on, in `state.cities` order. */
   cities: City[];
+  /** The faith taken out of the bank: `foldGreatRiteCost` at the moment it was said. */
   cost: number;
   expiresTurn: number;
   turns: number;
   /**
-   * What the empire's chapels paid for the saying of it, summed — every town
-   * the rite landed on pays its `ritePays` exactly as a city rite's town does
+   * What the empire's chapels paid for the saying of it, summed. Every town the
+   * rite landed on pays its `ritePays` as a town's own rite does
    * (`payRiteBuildings`; the user, 2026-09-15, `docs/flags.md` (lllll)).
    */
   chapelCulture: number;
-  /** True when the prophet was spent by this act's last charge. */
-  prophetSpent: boolean;
   /**
    * Wonders a rider's hammers finished, in the order they completed, over
-   * every town the rite reached. `RitePerformance.wonders`' field for the
-   * realm (Devotion batch DV4, which pays the `rite` occasion in each town).
+   * every town the rite reached (Devotion batch DV4 pays the `rite` occasion in
+   * each town).
    */
   wonders: WonderCompletion[];
 }
 
 /**
- * Says one rite over every town of the realm, and spends one of the prophet's
- * charges. Validates nothing — `empireRiteError` is the rule.
+ * Starts one rite in every town of the realm. Validates nothing:
+ * `greatRiteError` is the rule and the command asks it first.
  *
- * **The price is paid once**, before anything is stamped, for `performRiteAt`'s
- * reason exactly. The faith is counted as spent once. The sweep is
- * `sayRiteOverRealm`, which a levy also calls (Human Sacrifice, batch DT19).
+ * **The price is paid once, before anything is stamped**, for `performRiteAt`'s
+ * reason: nothing downstream may read a bank that has not paid yet. The faith
+ * is counted as spent once. The sweep is `sayRiteOverRealm`, which a levy also
+ * calls (Human Sacrifice, batch DT19).
  */
-export function empireRiteAt(
-  state: GameState,
-  player: Player,
-  unit: Unit,
-  rite: RiteId,
-): EmpireRitePerformance {
+export function greatRiteAt(state: GameState, player: Player, rite: RiteId): GreatRitePerformance {
   const def = riteDef(rite);
-  const cost = riteCostFor(state, player.id);
+  const cost = foldGreatRiteCost(explainGreatRiteCost(state, player.id));
   // Through the one subtraction, so the rite counts as faith spent once,
   // however many towns it reaches. It announces the bank for the meters too.
   spendFaith(state, player, cost, true);
   const { cities, expiresTurn, chapelCulture, wonders } = sayRiteOverRealm(state, player, rite);
-  const prophetSpent = spendCharge(state, unit, 'empireRite');
   return {
     rite,
     name: def.name,
@@ -2216,9 +2235,47 @@ export function empireRiteAt(
     expiresTurn,
     turns: expiresTurn - state.turn,
     chapelCulture,
-    prophetSpent,
     wonders,
   };
+}
+
+/** One rite a town keeps, and the turn it ends. See `keptRitesByTown`. */
+export interface KeptRiteEntry {
+  rite: RiteId;
+  /**
+   * The turn the rite ends: it is in force while `state.turn` is below this
+   * figure (`TimedEffect.expiresTurn`, an absolute turn that nothing ticks).
+   */
+  endsTurn: number;
+  /** True for a rite said over the realm (the great rite, a levy, The Rites Commonwealth). */
+  realm: boolean;
+}
+
+/** One town and the rites it keeps. See `keptRitesByTown`. */
+export interface TownKeptRites {
+  cityId: number;
+  /** Oldest first, as `cityRites` lists them. Empty for a town keeping none. */
+  rites: KeptRiteEntry[];
+}
+
+/**
+ * **Which rites each town of this empire keeps, and the turn each ends**: one
+ * row for each town it owns, in `state.cities` order, each rite read off the
+ * town's own timed list. A reading for the Rites tab; nothing is stored.
+ */
+export function keptRitesByTown(state: GameState, playerId: number): TownKeptRites[] {
+  const rows: TownKeptRites[] = [];
+  for (const city of state.cities) {
+    if (city.ownerId !== playerId) continue;
+    const rites: KeptRiteEntry[] = [];
+    for (const rite of cityRites(state, city)) {
+      const entry = city.timed?.find((one) => one.card === rite && timedEffectIsLive(state, one));
+      if (entry === undefined) continue;
+      rites.push({ rite, endsTurn: entry.expiresTurn, realm: entry.realmRite === true });
+    }
+    rows.push({ cityId: city.id, rites });
+  }
+  return rows;
 }
 
 /** What a rite said over the realm did, whoever said it. See `sayRiteOverRealm`. */
@@ -2232,8 +2289,10 @@ interface RealmRiteSweep {
 
 /**
  * **The sweep of a rite said over the realm.** It takes no price and validates
- * nothing. Its callers are `empireRiteAt`, which pays faith and a prophet's
- * charge, and `levyAt`, which pays a citizen (Human Sacrifice, batch DT19).
+ * nothing. Its callers are `greatRiteAt`, which pays faith (the great rite),
+ * `performRiteAt` in a capital under The Rites Commonwealth, which pays one
+ * rite's price, and `levyAt`, which pays a citizen (Human Sacrifice, batch
+ * DT19).
  *
  * It walks `state.cities` in array order, never a distance sort, because an
  * outcome may only depend on an order the state carries (hard rule 2). Each town
@@ -2246,11 +2305,10 @@ interface RealmRiteSweep {
  * **Each town it reaches starts a season** (Devotion batch DV4, the triage's
  * reading 9). So, in each town and in the same order, the `riteStarted` tally
  * is raised and the `rite` occasion is paid with that town's facts, as
- * `performRiteAt` does for one town. One empire rite grows The Rogations by
- * one a town, counts toward The Founding Vows once a town, and pays The
- * Psalter in each devout town. The count the rite price reads
- * (`Player.ritesStarted`) rises once a town too (batch R2a), so the next rite
- * costs one step more for each town reached.
+ * `performRiteAt` does for one town. One rite over the realm grows The
+ * Rogations by one a town, counts toward The Founding Vows once a town, and
+ * pays The Psalter in each devout town. The price of the next rite does not
+ * move (the ruling of 2026-11-26).
  *
  * Every town's chapel pays for the saying of it too (`payRiteBuildings`), as a
  * town's own rite does (the user, 2026-09-15, `docs/flags.md` (lllll)).
@@ -2272,9 +2330,7 @@ export function sayRiteOverRealm(state: GameState, player: Player, rite: RiteId)
     refreshCityDerived(state, city);
     // **A season in each town** (Devotion batch DV4): counted and paid once
     // here, with this town's facts. `realmRiteError` refuses a rite that acts
-    // at once, so every rite said over the realm is a season. The count the
-    // rite price reads rises with it, once a town (batch R2a); a caller that
-    // takes a price has paid it before any town was counted.
+    // at once, so every rite said over the realm is a season.
     countRiteStarted(state, player);
     for (const done of payRiteRiders(state, player, city)) wonders.push(done);
     // **An empire rite is the rite performed in every town**, so every chapel
@@ -2713,9 +2769,10 @@ function agentProblem(
  * piece with three made the first act nearly free and the last one agonising;
  * two with a ladder is a different shape and it is the one the ruling asks for.
  * The two acts that settle what a faith *is* — founding it on stones, drawing it
- * another belief — take **both** charges, and the two that merely spend its
- * voice — a proclamation, a rite said over the realm — take **one** each. So a
- * prophet either does one lasting thing and is gone, or it speaks twice.
+ * another belief — take **both** charges, and the act that merely spends its
+ * voice, a proclamation, takes **one**. So a prophet either does one lasting
+ * thing and is gone, or it speaks twice. (A rite said over the realm took one
+ * charge until 2026-11-26; it is the great rite now and needs no prophet.)
  *
  * Which is which is no longer a fact about *which routine an act calls*: it is a
  * figure in `rules.religion.prophetCosts`, read in one place (`chargeCostOf`),
@@ -2730,11 +2787,11 @@ type ProphetVerbName =
   | 'foundReligion'
   | 'plantHolySite'
   | 'gainBelief'
-  | 'proclaim'
-  // The fourth since the fewer-things pass, and the one that replaced the
-  // redraft: **one of the five city rites, said over every town at once**. It is
-  // the prophet's answer to a realm with no chapels and to a realm with forty.
-  | 'empireRite';
+  | 'proclaim';
+  // A fifth act, a rite said over every town at once, was the prophet's from
+  // the fewer-things pass until the ruling of 2026-11-26. It is the great rite
+  // now (`greatRiteGate`), which an empire holding a holy city starts without
+  // a prophet.
 
 /**
  * Every act any religious agent spends a charge on — the prophet's ladder plus
@@ -2780,8 +2837,6 @@ export function chargeCostOf(state: GameState, playerId: number, verb: ChargeVer
       return costs.gainBelief;
     case 'proclaim':
       return costs.proclaim;
-    case 'empireRite':
-      return costs.empireRite;
     // The small preachers' three, enumerated rather than defaulted: a new verb
     // has to come here and say what it costs, which is the whole point of one
     // reader.
@@ -2876,7 +2931,6 @@ const CHARGE_ACT_WORDS: Record<ChargeVerbName, string> = {
   plantHolySite: 'plant a holy site',
   gainBelief: 'draw another belief',
   proclaim: 'proclaim',
-  empireRite: 'say a rite over the realm',
   healAdjacent: 'lay on hands',
   placeRelic: 'leave a relic',
   purge: 'purge',

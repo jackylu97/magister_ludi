@@ -16,6 +16,8 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { type SizeSet, tokenSize } from './typeScaleHelpers';
+
 const SOURCES = import.meta.glob(['../../src/style.css', '../../src/ui/topBar.ts'], {
   eager: true,
   query: '?raw',
@@ -119,19 +121,21 @@ describe('the yield strip steps down before it overflows', () => {
   const css = source('src/style.css');
   const bar = source('src/ui/topBar.ts');
 
-  /** The `font-size` a rule sets, in px. */
-  function figureSize(selector: string): number {
+  /**
+   * The `font-size` a rule sets, in px, in the type scale's small set (under
+   * 1600 px wide) or its large set.
+   */
+  function figureSize(selector: string, set: SizeSet = 'small'): number {
     const body = rule(css, selector);
     const match = /font-size:\s*(?:([\d.]+)px|var\(--size-([a-z]+)\))/.exec(body);
     if (!match) throw new Error(`No font-size on \`${selector}\``);
     if (match[1] !== undefined) return Number(match[1]);
-    // A size on the type scale (batch SS8): its value is the token's, in `:root`.
-    const token = new RegExp(`--size-${match[2]}:\\s*([\\d.]+)px`).exec(css);
-    if (!token) throw new Error(`No --size-${match[2]} in :root`);
-    return Number(token[1]);
+    // A size on the type scale (ruled 2026-11-25 and 2026-11-26): the token's
+    // value in that set, worked out from `:root` and the large window's query.
+    return tokenSize(css, match[2]!, set);
   }
 
-  it('has two steps, each figure smaller than the step before it', () => {
+  it('has two steps, the figures never larger than the step before and never under the floor', () => {
     const base = figureSize('.civ-yield');
     const tight = figureSize(
       '.civ-yields.is-tight .civ-yield,\n.civ-yields.is-tight .civ-yield-icon,\n.civ-yields.is-tight .civ-meter',
@@ -140,10 +144,21 @@ describe('the yield strip steps down before it overflows', () => {
       '.civ-yields.is-tighter .civ-yield,\n.civ-yields.is-tighter .civ-yield-icon,\n.civ-yields.is-tighter .civ-meter',
     );
     expect(tight).toBeLessThan(base);
-    expect(tighter).toBeLessThan(tight);
-    // Legible is the other half of the ruling: nothing below the bar buttons'
-    // own value, which is the smallest type this bar already prints.
-    expect(tighter).toBeGreaterThanOrEqual(10);
+    // Under 1600 px wide the second step is the floor itself (11 px, as the
+    // first), so it closes the gaps only; on a large window it is a size
+    // smaller too.
+    expect(tighter).toBeLessThanOrEqual(tight);
+    const large = (selector: string): number => figureSize(selector, 'large');
+    const tightLarge = large('.civ-yields.is-tight .civ-yield,\n.civ-yields.is-tight .civ-yield-icon,\n.civ-yields.is-tight .civ-meter');
+    const tighterLarge = large(
+      '.civ-yields.is-tighter .civ-yield,\n.civ-yields.is-tighter .civ-yield-icon,\n.civ-yields.is-tighter .civ-meter',
+    );
+    expect(tightLarge).toBeLessThan(large('.civ-yield'));
+    expect(tighterLarge).toBeLessThan(tightLarge);
+    // Legible is the other half of the ruling: nothing under the type scale's
+    // floor, 11 px under 1600 px wide and 11.24 px on a large window.
+    expect(tighter).toBeGreaterThanOrEqual(11);
+    expect(tighterLarge).toBeGreaterThanOrEqual(16 / 1.125 ** 3 - 0.005);
   });
 
   it('closes the gap with the figures, at both steps', () => {

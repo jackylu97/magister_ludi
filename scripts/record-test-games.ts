@@ -1,6 +1,6 @@
 /** Explicit fixture maintenance. Normal tests only read the checked-in files. */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { readHarnessMemory } from '../src/ai/harnessMemory';
 import { continueWithBotsThinking } from '../test/ui/botWorkerHelpers';
@@ -11,10 +11,15 @@ import { RECORDED_GAMES, type RecordedGameId } from '../test/sim/recordedGameSpe
 import type { RecordedGame } from '../test/sim/recordedGameHelpers';
 
 const args = process.argv.slice(2);
+const replayAt = args.indexOf('--replay-existing');
+const replayExisting = replayAt >= 0;
+if (replayExisting) args.splice(replayAt, 1);
 const saveAt = args.indexOf('--save-dir');
 const saveDir = saveAt < 0 ? undefined : args.splice(saveAt, 2)[1];
 const names = args.length ? args : Object.keys(RECORDED_GAMES);
-const source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const dirty = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().length > 0;
+const source = `${revision}${dirty ? '+working-tree' : ''}`;
 mkdirSync('test/fixtures/games', { recursive: true });
 for (const name of names) {
   if (!(name in RECORDED_GAMES)) throw new Error(`Unknown fixture ${name}`);
@@ -29,9 +34,14 @@ for (const name of names) {
     }
   };
   capture();
-  if (saveDir && id.startsWith('six-')) {
-    const save = JSON.parse(readFileSync(`${saveDir}/${id.slice(4)}.save.json`, 'utf8'));
-    if (save.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible input save');
+  if (replayExisting || (saveDir && id.startsWith('six-'))) {
+    const save = replayExisting
+      ? JSON.parse(gunzipSync(readFileSync(`test/fixtures/games/${id}.json.gz`)).toString()) as RecordedGame
+      : JSON.parse(readFileSync(`${saveDir}/${id.slice(4)}.save.json`, 'utf8'));
+    if (!replayExisting && save.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible input save');
+    // Rebuild with current rules. Never accept old state bytes or skip a rejected command.
+    // Driver memory starts empty, as it does when loading a player command log.
+    if (replayExisting) fixture.source += `; command replay from ${save.schemaVersion}`;
     // The saved config is authoritative, including omitted default persona fields.
     fixture.config = save.config;
     const replayed = createGame(save.config);
@@ -44,6 +54,14 @@ for (const name of names) {
       if (!result.ok) throw new Error(`${id}: refused saved command ${game.log.length}: ${result.error}`);
       capture();
     }
+    if (replayExisting && save.schemaVersion === SCHEMA_VERSION) {
+      // Adding checkpoints must not change existing continuation inputs. Keep
+      // driver memory only when a fresh replay reproduces that position exactly.
+      for (const position of fixture.positions) {
+        const previous = (save as RecordedGame).positions.find((entry) => entry.turn === position.turn);
+        if (previous?.snapshot === position.snapshot) position.memory = previous.memory;
+      }
+    }
   } else {
     const last = Math.max(...spec.turns);
     while (game.state.turn < last && game.state.winnerId === null) {
@@ -52,9 +70,13 @@ for (const name of names) {
       else driveBots(game, { warn: (message) => { throw new Error(`${id}: ${message}`); } });
       if (game.state.turn === before) throw new Error(`${id}: stalled at ${before}`);
       capture();
+      // Yield between turns so a requested stop can reach the CLI's signal handler.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
   }
   if (fixture.positions.length !== spec.turns.length) throw new Error(`${id}: game ended before all required positions`);
-  writeFileSync(`test/fixtures/games/${id}.json.gz`, gzipSync(JSON.stringify(fixture), { level: 9 }));
+  const path = `test/fixtures/games/${id}.json.gz`;
+  writeFileSync(`${path}.tmp`, gzipSync(JSON.stringify(fixture), { level: 9 }));
+  renameSync(`${path}.tmp`, path);
   console.log(`${id}: saved ${fixture.positions.length} positions and ${fixture.log.length} commands`);
 }

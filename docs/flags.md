@@ -3928,3 +3928,326 @@ compatibility, the user chose: "Remove retired content; require a fresh game".
 - Keep tests of current mechanics; replace obsolete fixtures where needed.
 - Record test coverage and necessity by functional area.
 - The working audit is `docs/audit/retired-content-and-tests-2026-11-25.md`.
+
+### Type scale from typescale.com, and the crowded council (ruled 2026-11-25)
+
+Measured on 2026-11-25 (`~/code/webciv-review/statecraft-shots/report-1728.json`): at 1728 by 1117 three quarters of the city panel's text is 11 px or less, nothing grows with the window, and the technology chart shrinks to a middle size of 9.4 px at 1280 by 720. At 1280 by 720 a council of 15 chairs overflows and pushes the hand below the window (`councilLayout` falls to its `cramped` branch).
+
+The user, 2026-11-25: "could you use the sizes in typescale.com for the various type size changes, see if the 1280x720 screens also follow this pattern. lets add the shorter card size, but also add scrolling when even that doesn't fit"
+
+- Today's tokens (`src/style.css`): 11, 12, 13, 14, 16, 20, 32, 44 and 120 px. They are not one modular scale: the small sizes step by 1 px.
+- The orchestrator's choice of scale, until the user rules otherwise: typescale.com's Major Second (ratio 1.125) at a base of 16 px: 11.24, 12.64, 14.22, 16, 18, 20.25, 22.78, 25.63, 28.83, 32.44, 36.49, 41.05, 46.18. Five of today's sizes sit within half a pixel of a step (11, 14, 16, 20, 32). The label (12) and the interface size (13) merge at 12.64. The display size moves from 44 to 46.18. The plate size (120) is a painting's caption and stays outside the scale.
+- Large windows (1600 px wide and above): the same scale at a base of 18 px, so every role moves one step up (12.64, 14.22, 16, 18, 20.25, 22.78, ...). That is 12.5% larger.
+- A floor: no text under the smallest step, at any window size. The technology chart does not shrink under it.
+- Ruled: the Statecraft screen gets a shorter chair card for a crowded council, and the chairs scroll in their own room when even that does not fit. The band and the hand stay at the foot of the window.
+
+### Faith sheet and Standings: the second round of mock-ups is ruled (2026-11-25)
+
+Mock-ups: https://claude.ai/artifact/9bYL2ksqzKgXCc1U22H7FD (source `~/code/webciv-review/screen-flair/faith-standings-mockups.html`). The user, 2026-11-25: "ok i like A, but we need a way of making 'the whole realm' action feel seamless. Right now, it costs one charge on a prophet? is there a way to make this less tedious than buying a prophet, lets rethink how prophets and whole realm rites should work to make this UX feel seamless. Lets also make sure to make the design fit with the arcane style, the current mockup is pretty lo-fi. I like the recommendation, lets combine A and B for the standings. Show the plaques as the main screen, once a plaque is clicked, show B's bars with the clicked plaque highlighted and larger than the others. Let's also condense cards in play to a single value, its too granular currently."
+
+- Ruled, Rites tab: concept A (the rites on a rail, the towns in a ring, drag a rite onto a town or press the rite and then the town), with the recommended additions (the turns left as a shape, one move that starts several rites, an entry from the city panel).
+- Open, a rules question: how the rite over the whole realm works. Today it costs one charge of a prophet (`rules.religion.prophetCosts.empireRite`). The user wants it to feel seamless and less tedious than buying a prophet.
+- Ruled: the screen is drawn in the game's arcane look at full finish, not as a lo-fi mock-up.
+- Ruled, Standings: the six plaques are the main screen. A press on a plaque shows the bars of concept B, with the pressed empire highlighted and larger than the others. The six rows for what the cards paid become one value.
+
+### In play: charters show their bonus only, and the screen needs a simpler reading (2026-11-25)
+
+Mock-ups for commissions and charters on In play: https://claude.ai/artifact/Dw8T2cTRQdB6YuUkgYvHEF (source `~/code/webciv-review/inplay-mock/in-play-mockups.html`). The user, 2026-11-25: "charters should just show the bonus that their technology or buildings produce, no need to show how many cities have built a building, thats too specialized. Could we do a pass on the in-play screen, the yields on every card feel overwhelming, and the huge number of columns and cards are difficult to parse. I'm not sure how to fix this problem, any ideas? At the very least, the yields formatting needs some kind of clean up."
+
+- Ruled: a charter shows what its technology or buildings pay, and not how many towns have built the building. (The Statecraft slip's "towns with it N / M" line should follow.)
+- Open: a pass on the whole In play screen. The yields on every object are too much, and the columns and objects are hard to read. At the least the yield formatting is cleaned up. No layout for commissions and charters is chosen yet; it is decided with this pass.
+
+### Caravans and Foreign courts: a pass, and rulings on deals (2026-11-25)
+
+The user, 2026-11-25: "ok, lets do a similar pass for the caravans/foreign courts screen. One more change for the foreign courts screen, if there's an active deal proposed by the bot, it should show by default when opening their portrait. The player can only propose a new deal after responding to the current deal. Accept/deny should be the two most obvious buttons on this screen. That way, the button to see deals on the main trade screen only needs to show the list of accepted deals. Each type of tradeable good should be clearly demarcated by a heading (luxuries, strategic resources, gold, etc). Also, the players attention is on the deals side of the screen and not on the leader banner, so my playtester didn't understand that a deal was accepted, because it showed on the left side of a screen."
+
+- Open: mock-ups for both screens in the direction of the screen audit (the dark table, objects where the player acts, one painting sized by the screen's job), at full finish.
+- Ruled, Foreign courts: when a leader has an active deal on offer to the player, that deal shows first when the player opens that leader.
+- Ruled: the player may propose a new deal to a leader only after answering that leader's offer.
+- Ruled: Accept and Deny are the two most prominent controls on the screen while an offer is open.
+- Ruled: the deals button on the main trade screen lists accepted deals only.
+- Ruled: each kind of tradeable good sits under its own heading (luxuries, strategic resources, gold, and so on).
+- Ruled: the result of a deal (accepted, refused) shows on the deal's side of the screen, where the player is looking, and not only on the leader's banner at the left. A playtester did not see that a deal was accepted.
+
+### The wager rework waits for the fifth age (2026-11-25)
+
+State on 2026-11-25: the wager was ruled on 2026-11-22 (`docs/plans/wager-spec-2026-11-22.md`). Astra built the rules, the score lines and the readings (commit `be9c80bb`, merged with `636afbe0`), but they run only when a game's wager book is in `calibrated` mode. Ordinary games still play the old wagers. The marks are not placed from bot games, the weights of the two new score lines are not ruled, and the Claude session has not built the new screens.
+
+The user, 2026-11-25: "where are we at with the wagers rework? we ruled on it right, did we start the implementation? I think we may want to hink about the final fifth age before we commit to a design"
+
+- Held: the wager screens, the marks and the switch to the new rules, until the shape of a fifth and last age is decided.
+- Open: the fifth age. The beta checklist says "After the beta (ruled 2026-11-21)". The user now wants to think about it before the wager design is fixed. Earlier the same week the user raised an alchemy theme for the last age (the Great Work, the philosopher's stone, the elements across belief systems).
+
+### Rites tab and Standings: the user's comments on the final mock-ups (2026-11-26)
+
+Page: https://claude.ai/artifact/VWUvyYqLCeiedX2r85Hus6 (source `~/code/webciv-review/screen-flair/rites-standings-final.html`). The user in chat: "ok commented on the rites and standings doc. its looking great so far." Six comment threads, in the user's words:
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Standings, the calibrated frame | "love this, looks great. in the full build, make sure each leader portrait is centered." | Approved. In the build each leader portrait is centred in its frame. |
+| Standings, the part "Cards in play" | "Do these include wonder and great people effects? If not, let's include them, let's add renown, happiness, and authority to this score, basically all yields that appear in the 'in-play' screen." | Fact: the six rows already add the lifetime yields of every source on the In play screen (`inPlayYieldTallies` in `explainScore`), so wonders and great people's legacies count. Renown, happiness and authority do not. Ruled: add them. Open: their weights, and how a level such as happiness becomes a lifetime figure. This is a rule change with a save version step. |
+| Rites, the great rite in the ring | "could we also do a simple version of this when there are 3 cities or less, maybe we have the cities in a line with the great rite positioned over the cities, and do this orbiting thing once there are 4 cities or more?" | Ruled: with three towns or fewer the towns stand in a line with the great rite above them. The ring starts at four towns. |
+| Rites, a rite not yet known | "lets just hide every unavailable rite." | Ruled: the rail shows only the rites the empire knows. |
+| Rites, "Open from the city panel" | "Let's just have the city panel display a current rite, with a simple link to this panel. I dont think we need a special state from opening it from a specific city." then "We'll be updating the city screen soon, so no action other than noting it." | Ruled: no special state when opened from a town. Noted for the city panel pass: it shows the town's current rite with a link to this screen. No action now. |
+| Rites, the great rite's price | "this is great, but i'm not sure about this pricing. Could you give me some ideas for rite pricing? The great rite is a wonderful idea, but 2x the cost of a rite feels too cheap? At the same time, maybe rites in general are too expensive, or scale too quickly in cost?" | The great rite paid in faith with no prophet (option R1) is accepted as an idea. Open: its price, and the price of rites in general. |
+
+### The fifth age: the direction (2026-11-26)
+
+The user, 2026-11-26: "Let's do this: age 5 should be entirely about winning the game. the great work should be an alchemical great work, creating the philosopher's stone, which must be completed in parts, each with an elemental-themed alchemical project related to a yield. Each subsequent project is cheaper after one is completed. There should be ways in age 5 to aquire beads if you're missing them. I want to hone in on the renaissance-age notions of alchemy as the future, and make age 5 feel more arcane. Powerful units and buildings can also be unlocked to fulfill endgame goals. what do you think?"
+
+- Direction, the user's: the fifth age is only about winning. The Great Work is the making of the philosopher's stone. It is completed in parts. Each part is an alchemical project with an element as its theme, tied to a yield. Each later project is cheaper once one is completed. The fifth age has ways to gain beads for a seat that lacks them. The tone is Renaissance alchemy seen as the future, more arcane than the earlier ages. Strong units and buildings unlock for the endgame.
+- Open: the design document `docs/plans/fifth-age-2026-11-26.md` (the parts and their yields, what beads do, how missing beads are gained, length, what rivals can do, the units and buildings, what it means for the wager rework, and what the smallest version for the beta is). Nothing is ruled beyond the direction. The beta checklist line "A fifth age: after the beta (ruled 2026-11-21)" stands until the user changes it.
+
+- Built 2026-11-26 by the Claude session: the Major Second type scale with the larger base at 1600 px wide and above, the floor, the shorter chair card and the scrolling council. Open: the city build list's names are cut shorter at 1728 wide; the last step of a card's text fit is 11 px; windows under 1180 px wide push the close button off the Statecraft screen (older fault).
+
+### Rulings of 2026-11-26: the score, rite prices, text sizes, the fifth age, In play
+
+The user, 2026-11-26, in one message. Each part is quoted where it is ruled.
+
+**The score.** "is the score cumulative or based on the per turn number. If it's cumulative, then adding the total happiness makes sense, if its the per turn use the per turn happiness/authority numbers. +5 happines for 60 turns would then give the score for 5 happiness per turn, until it wears off, just implement it as simply as you can. mark the bot game measurement for yield score as a to do."
+- Fact: the yield rows of the score are cumulative. `explainScore` folds `yieldTallies` and `inPlayYieldTallies`, which are lifetime sums.
+- Ruled: the score also counts the renown, happiness and authority that sources in play gave, summed over the game, built as simply as possible.
+- Weights, the orchestrator's default until measured: renown 0.04 a point; happiness and authority 0.2 for each point held for a turn.
+- TO DO: measure the yield part of the score in bot games and set the weights from it.
+
+**Rite prices.** "Ok option A for rite pricing is fine, lets playtest that and see what makes sense after."
+- Ruled: a rite costs a flat price by age: 15, 30, 50 and 120 faith in ages I to IV. The rising ladder (20 plus 5 for each rite started) goes.
+- Taken with it, as proposed in the same message and not objected to: the great rite needs no prophet, needs a holy city, starts the rite in every town, and costs half a rite price for each town. To be judged in playtest.
+
+**Text sizes.** "FOr orders and doctrines: i think only the 1728+ screen needed to be sized up. The technology chart is probably too big for the 1280 screen. I think the width of elements needs to be slightly bigger for 1728+."
+- Ruled: windows under 1600 px wide go back to the sizes they had before commit 10d51025, and the technology chart fits the window there as it did. The crowded council fix stays.
+- Ruled: at 1600 px wide and above the larger text stays, and the elements of the Statecraft screen are a little wider.
+
+**The fifth age.** "For the age 5 mechanics: my reasoning for the later project cheaper is, i don't want the optimal playstyle to be to be well-rounded in every yield. each leader has a different deck and they're optimizing for different things, so a science leader isn't stuck trying to generate enough faith to win the game. I'm open to other ways of achieving that same result. I'd also remove a levy for a final project (to win a game you could just levy every single city, and then the winner would just be the person with the most cities to levy). Please fold that into the design document, i haven't looked at it yet, but modify it with this so the first pass matches my vision. Please also include a flavor section, where we can fold in this alchemical final goal into the other ages (changing the science projects, at least), maybe we can include references to alchemical figures like thoth, or hermes trismegorius, or include alchemical instruments into the design of the board/magister's table? feel free to be creative. Please try to be succinct with your ideas, no need to get too in-depth at the moment."
+- Ruled: the goal of "later projects are cheaper" is that a specialised empire can win without being rounded in every yield. Other rules that reach the same result are welcome.
+- Ruled: no part of the Work is paid by a levy of citizens.
+- Open: the document is revised to match, with a short flavour section (the earlier ages, alchemical figures, instruments on the board and the Magister's table). Ideas stay short.
+
+**In play.** "I think the marks in the new in play screen is a bit confusing to read. Could we try some other ideas for displaying yields? Things i like in the design, sorting the cards when clicking yields, i'd also like for the top of the stack to show the highest yield item in the stack, descending order. I like the fewer categories, but i'm not sure why wonders is it's own tab while the others in the 'kept for good' column aren't. Could we use a more thematic word instead of 'kept for good'. I hate the ledger of sources, the cards are a huge part of what make this screen interesting. Take inspiration from other deckbuilding games and how they visualize cards in your next pass."
+- Rejected: the grid of dots for yields; the ledger of sources (direction 3).
+- Kept: a press on a yield sorts the cards; fewer categories.
+- Ruled: the top of each stack is its highest-paying object, in descending order.
+- Open: a third pass. Other ways to show yields; a reason or a change for Wonders standing apart; a thematic name in place of "Kept for good"; the cards stay the centre; inspiration from other deckbuilding games.
+
+### Foreign courts and Caravans: the user's comments on the first mock-ups (2026-11-26)
+
+Page: https://claude.ai/artifact/R51QJt4huW9ja6fsytxTWD (source `~/code/webciv-review/screen-flair/courts-caravans-mockups.html`). Seventeen comment threads, in the user's words.
+
+**Foreign courts**
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Layout A, the heading | "i think i like A a lot more than B, but it has a lot of issues that we need to design for. take another pass? If it's too hard to make work, B seems fine to me." | A is the direction. A second pass is wanted. B is the fallback. |
+| "An offer waits" | "could we have a visual difference between a pending offer vs open negotiation? I'd love for them to be very different at a glance, maybe the blue ribbon is saved for an offer from them, or the ribbon is a different color depending on the state?" | Ruled: an offer from them and a proposal of yours look clearly different at a glance, for example by the ribbon's colour. |
+| Your side, the whole bar | "i'm worried the top and bottom bars aren't large enough to show everything in the late game." | Open: the shelves must hold a late game's goods. |
+| Towns, a town button | "we need a way to scale this, there are going to be so many cities in the late game." | Open: the towns list must scale. |
+| The paper, "Jayavarman gives" | "for whatever reason, having the player on the left feels more intuitive? Wdyt, i'm not hard set on this." | A question to the orchestrator. |
+| Your side, the portrait | "is the player portrait being smaller intentional?" | A question. |
+| Your side, the lock line | "the text here is awkward, remove" | Ruled: remove "Answer Cleopatra's offer first. Then you can propose." The lock must show another way. |
+| Luxuries, the small text | "remove subtext here, and for strategic resources." | Ruled: no small text under those two headings. |
+| Towns, the small text "peace only" | "no subtext" | Ruled: no small text there. |
+| The refusal line on the paper | "i think this modal doesn't need to go, but it's too repetitive of the text on the right." | Ruled: keep the answer on the paper, and do not repeat it at the right. |
+| "Declare war" | "let's have this be a big button and not hidden here." | Ruled: Declare war is a large, plain control. |
+| The seals on the paper | "lets get rid of the seals, they add to clutter" | Ruled: no seals on the paper. The result of a deal still shows on the paper (ruling of 2026-11-25). |
+| Layout B, the head line | "this text is not needed i think" | Ruled: drop "turn 120 · 5 courts met · 2 offers wait". |
+| Layout B, the offer section | "scaling for this section needs to be expandable" | Ruled: the deal area grows with its content. |
+| Layout B, the leader picture | "leader screen probably too large, i can see the resolution of the image when its scaled up like this." | Ruled: a portrait is never shown larger than its picture holds. |
+
+**Caravans and Roads**
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Layout A | "this is better, but i don't like that it only shows one option for each recommendation. It feels like we're sacrificing a lot of function here. Maybe one idea is a menu where you can select one city and another and see the proposed yields? Maybe something like B, except the cities are arranged geometrically? Not sure exactly how to scale that for all the foreign cities that will be in view. Regardless, i think we need a screen that shows multiple candidates for each of the categories. One more small thing: the road paving preview should assume that all active trade routes will complete, so that the recommendation for 'paves a road' doesn't recommend a road that will be paved by an existing route." | A is closer. Ruled: several candidates in each category, not one. Ruled: the paving preview treats every active route's road as already laid. Open: a way to pick an origin and a destination and see the yields. |
+| Layout B | "this one is interesting but doesn't work in the current build. The UX is confusing to me, you should be able to click a city, and view the routes available from that city, and click a second city to propose a route. I also think the map view will be hard to implement, and would work better if the graphic was a geometric diagram? I'm not sure how this would be implemented otherwise without rendering the actual map. Would it be possible to create a simplified view of the map?" | Ruled: press a town to see the routes from it; press a second town to propose the route. Open: a simplified or geometric view of the map. |
+
+### Standings: no full reckoning (ruled 2026-11-26)
+
+On the page of pictures of the built screen (https://claude.ai/artifact/3F4p9d8zmrFxTj6pUL2wAS), on the picture of the full reckoning, the user: "lets get rid of the full reckoning, i dont think this is actually helpful for players"
+
+- Ruled: the Standings has no "Show the full reckoning" control and no table of every row. The plaques and the rods are the whole screen.
+
+### In play: the user's comments on the third pass (2026-11-26)
+
+Page: https://claude.ai/artifact/NurQt8CNPcjxDFH9bUZYRK (source `~/code/webciv-review/inplay-mock/in-play-third-pass.html`). Eleven comment threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| A. The gem | "i like this, but the pile of cards is a bit too haphazard, maybe a tiny bit of grouping/organization here" | Direction A is chosen. It needs a little grouping. |
+| B. The fan | "this one is a lot worse" | Rejected. |
+| C. The table | "this one is interesting, but it doesn't look as visually appealing. Could we fold some of these design ideas, like the focus on a smaller set of cards in a row." | Not chosen. Fold in its focus on a smaller set of cards in a row. |
+| The card and the gem | "let's do a few versions, the badge kind of looks bad, and i feel like the top right is weird considering our yields show on the bottom of the card in the draft screen, lets make them feel like part of the same system. Maybe we can add some indicator of the yields that are hidden." then "dot indicators? Stripes? ribbons? idk" | Open: a few versions of how the one figure shows. It sits at the foot of the card, as yields do on the draft screen, in one system with it. A mark shows that other yields are hidden. The badge in the top right corner is rejected. |
+| The council's group | "same here, maybe the governments/doctrines occupy the first row, with a small space, with a grid of the orders." | Ruled: the government and the Doctrines take the first row, then a small space, then a grid of the Orders. |
+| The second group, the cards | "maybe we can show fewer in the grid, but have them in greater detail. I miss the old art frames and visual appeal of the cards." then "Maybe we could have implicit groupings of like types (legacies, wonders, etc) but don't have explicit headings, just separators and things are sorted in their groups in descending order." | Ruled: fewer cards in the grid, each in more detail, with the old art frames of each kind (the wonder plate, the belief tablet, the legacy seal and so on). Like kinds sit together with a separator and no heading, each kind sorted in descending order. |
+| The name "Monuments" | "instead of monuments, maybe just, 'active'? or 'standing'? something in that vein is better i think" | Ruled: a name in the vein of "Active" or "Standing", not "Monuments". |
+| "seated: you can move these" | "remove subheadings here" | Ruled: no small text beside the group names. |
+| "Each card shows its largest yield on it…" | "i think this text isnt needed" | Ruled: remove the line. |
+| "you cannot move anything here" | "Remove subtext here" | Ruled: remove it. |
+| "43 more, press to open" | "lets have this open full screen" then "the full screen view can have tabs, for beliefs/legacies/wonders/commissions/charters" | Ruled: "more" opens a full screen view with tabs for beliefs, legacies, wonders, commissions and charters. |
+
+### The fifth age: the user's second round of comments (2026-11-26)
+
+Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2026-11-26.md`, the second revision). The user in chat: "ok commented on the tier 5 build. its looking pretty good." Eight new threads, in the user's words. The first round of 25 is recorded at the top of the document.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The last step, option A, the sealed vessel | "how about this: the sealed vessel begins a countdown, three turns for each bead. Every city has options to hurry the progress of the bead - contribute their science/culture/production to the countdown. The sealed vessel city has options to spend gold/faith to hurry the progress too.<br><br>Maybe instead of 'the sealed vessel' we call it, the grand ritual or something on theme." | Option A is chosen, changed: the countdown is three turns for each bead. Every town may give its science, culture or production to hurry it. The town that holds the vessel may also spend gold or faith to hurry it. A new name is wanted in the vein of "the grand ritual". |
+| The Shew-Stone: "You see every rival's land and armies" | "how about: every enemy city's production queue is revealed. this effect as it stands is too broken, and also slows down the performance of the game." | Changed: it reveals every enemy town's production queue. |
+| The Panacea: "Boon: every unit heals fully and every town gains two citizens" | "additionally: unlock a great person" | Changed: it also grants a great person. |
+| The Art of Navigation: "A bead the first time you trade with four empires at once" | "lets rework this. What about a building that can only be purchased that gives a bead." | Changed: its bead comes from a building that can only be bought, not built. |
+| Multiplication, the name | "this can be the last technology, and can be researched multiple times." | Ruled: it is the last technology of the tree and can be researched again and again. |
+| Multiplication, "Each run pays a bead" | "each time the tech is researched, gain a bead." | Ruled. |
+| Multiplication, the project of half a base price | "remove" then "once researched, gain a bead. Also gain: +20% to all yields. The technology doubles in price." | Ruled: the project goes. Each time it is researched: a bead and +20% to all yields, and its price doubles. |
+| The Tier V Orders table | "all great" | The nine Tier V Orders are approved. |
+
+### Foreign courts and Caravans: the user's comments on the second pass (2026-11-26)
+
+Page: https://claude.ai/artifact/U9aVCXk2dMH8VhCmS3sZ84 (source `~/code/webciv-review/screen-flair/courts-caravans-second-pass.html`, sources and captures in `courts2/`). Eleven comment threads, in the user's words.
+
+**Foreign courts**
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The section heading | "great." | The layout is approved: the player's column at the left, the leader's at the right, the paper between. |
+| "Your proposal", the green ground | "this color feels awkward, how about we use blue here, and a purple ribbon for one of their offers?" | Ruled: your proposal is on blue. An offer from them has a purple ribbon. |
+| The heading "Towns" on a shelf | "move towns to bottom" | Ruled: Towns is the last group on each shelf. |
+| Deals in force, the "Back Esc" button | "awkward, because there are two corner exits next to each other." | Ruled: no Back button beside the close button. |
+| Deals in force, the panel | "lets move the CTA to the bottom right instead, maybe a big button that says "return to offers" or something else that makes sense." | Ruled: the way back from Deals in force is one large button at the bottom right, such as "Return to offers". |
+
+**Caravans and Roads**
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Layout C, the chart and the route book | "i like this a lot. The map won't be fully revealed to the player for most of the game, make sure we have a solution for that. I think the map could also use more styling in the final version." | Layout C is chosen. Ruled: the chart shows only what the player has explored. The final chart gets more styling. |
+| The chart, the town marks | "i dont think we need caravan badges on the map. this map should probably be zoomable because its quite cluttered in the late game." | Ruled: no caravan badges on the chart. The chart can be zoomed. |
+| "Deals in force 2" on this screen | "this deals in force isn't needed" | Ruled: no Deals in force door on the Caravans screen. It stays on Foreign courts only. |
+| The head, "Your routes pay each turn" | "this route yield also not needed" | Ruled: remove the totals from the head. |
+| "a hire costs 105 gold" | "this is not needed, it should show on the button" | Ruled: the price of a hire shows on the hire button only. |
+| "Hanseong gets" nothing | "haesong gets nothing should just be omitted" | Ruled: an end of a route that gets nothing is not printed. |
+
+Not commented, taken by the orchestrator's default until the user rules: a bot's offer ends after 10 turns and counts as a refusal (without it, an offer the player ignores blocks that leader for the rest of the game); "Change the terms" stays as a quiet link under Deny.
+
+### The fifth age: the user's third round of comments (2026-11-26)
+
+Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2026-11-26.md`, the third revision). Nine new threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The title | "i can't help but feel our determinations are fun, but a bit complicated. wdyt?" | A question to the orchestrator. A simpler shape is wanted if it keeps the fun. |
+| The last step, the heading "The Vigil of the Furnace" | "whats the last step of creating the philosopher's stone, or the great work, in actual literature? Lets just choose something authentic and go with it, easy to change later" | Ruled: the last step takes its name from the real literature. The orchestrator's answer: Projection, the last of George Ripley's twelve gates, where the finished Stone is cast on base metal and turns it to gold. |
+| Decision 1, beads above 7 | "let's just stop counting beads above 7 (the abacus only has 7 beads). maybe we change the required number of beads after playtesting." | Ruled: a seat holds at most 7 beads. Nothing counts above 7. The number needed may change after playtesting. |
+| Decision 2, the price of hurry | "leave open for playtesting" | Open by choice. The build uses first figures. |
+| Decision 3, who gives science and culture | "town project that gives one of the three yields that town produces" | Ruled: a town hurries the last step by a town project that sends one of three yields that town makes: production, science or culture. |
+| Decision 5, Multiplication | "yup" | Ruled: +20% is added each time (20, 40, 60). Prices 6,000, 12,000, 24,000. |
+| Decision 6, The Navy Royal | "the navy royal: +40% gold across your empire." | Ruled: The Navy Royal (bought only, once per empire, a bead) gives +40% gold in the whole empire, not +1 movement for ships. |
+| Decision 8, how a Tier V Order opens the age | "Yes. Lets tune the exact tier later" | Ruled: a step on the draft ladder deals Tier V Orders, and taking one opens the age. The step's number is tuned later. |
+| Decision 14, before or after the beta | "before." | Ruled: the fifth age ships before the beta. This reverses the beta checklist line of 2026-11-21. |
+
+### In play: the user's comments on the fourth pass (2026-11-26)
+
+Page: https://claude.ai/artifact/VpEuQVuK329rB2fxkJdcNA (source `~/code/webciv-review/inplay-mock/in-play-fourth-pass.html`, sources and captures in `src4/`). The user in chat: "ok commented on the in-play tab, i think it's looking very close". Four threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Foot figure, version (b) Stripes | "yeah i like this one too" | Ruled: one headline figure on the pay plate at the foot, with thin coloured stripes on the foot edge for the other yields. |
+| The names | "good" | Ruled: the groups are named Standing and Passing. |
+| Layout II, the desk | "this one is way cleaner. I wish the passing section were a bit bigger. I think its a bit too thin" | Ruled: layout II. Passing is larger than a thin strip. |
+| The council group | "the council probably doesn't need to be so large, what if we split the left side into 'the council' and 'passing' and hid more of the council? And then have "standing" on the left and "the council and passing" on the right, which makes more sense to my brain." | Ruled: Standing is on the left. The right side holds The council above and Passing below. The council shows fewer cards, with the rest behind "more". |
+
+The earlier rulings on this screen stand (the third pass comments above): the old art frames, like kinds together with a separator and no heading, each sorted in descending order, "more" opening a full screen view with tabs for Beliefs, Legacies, Wonders, Commissions and Charters, a press on a total sorting by that yield, no small text, and a charter showing only what its technology or buildings pay.
+
+### The fifth age: the user's fourth round of comments (2026-11-26)
+
+Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2026-11-26.md`, the fourth revision: one Work on one bar). The user in chat: "ok commented on the fifth age document". Two new threads with three comments, in the user's words. The user also marked eight earlier threads resolved.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| "The bar has four quarters, and each one is shorter" | "let's just have them be the same length." | Ruled: the four quarters are the same length. The rule that later parts cost less is dropped. |
+| The same passage | "the world is notified after each stage that's completed." | Ruled: when a seat completes a stage, every empire is told. |
+| "The Reddening is Projection, and it needs 7 beads." | "let's remove the mark system, just 7 turns to win." | Ruled: Projection has no marks. With 7 beads, a seat begins it in a town and wins after 7 turns if it still holds the town. |
+
+The orchestrator reads these as acceptance of the simpler shape with these three changes. Open after them, for the builder's first pass unless the user says otherwise: whether the town projects still hurry Projection (the user's words "just 7 turns to win" read as no); whether the first three quarters keep their boons (yes, nothing was said against them).
+
+- Ruled in chat, 2026-11-26, on the fourth quarter. The user: "three stages on the bar, then projection". The bar has three equal stages (the Blackening, the Whitening, the Yellowing), each with a boon and a notice to every empire. Projection, the Reddening, follows: 7 beads, one town that every empire sees, and a win after 7 turns if the seat still holds the town.
+
+### A simplification pass before the beta (2026-11-26)
+
+The user, 2026-11-26: "one thing i'm worried about: the game is very complex. I think we'll need to do a simplification pass at some point before the game launches for beta."
+
+- Open: an audit of every system a new player must learn and when each first appears, then a choice for each confusing one: cut, merge, or delay to a later age. Not started. It is on the beta checklist.
+
+### Foreign courts: the user's comments on the built screen (2026-11-26)
+
+Page of pictures of the built screen: https://claude.ai/artifact/YDiJy5tePJcUNdT3uxgNkp (pictures in `~/code/webciv-review/courts-shots/`). Five threads, in the user's words.
+
+| Picture | The user's words | Reading |
+|---|---|---|
+| An offer from them | "10 turns to answer is probably unneeded" | Ruled: the paper does not print how many turns are left to answer. The 10-turn rule itself stays. |
+| An offer at 1728 by 1117 | "i think this bottom text isn't needed" | Ruled: remove the sentence at the foot of the paper ("If you accept, you get Silk for 20 turns and 30 gold at once. Cleopatra gets Spices for 20 turns."). |
+| Your proposal at 1728 by 1117 | "this bottom text is also unnecesssary" | Ruled: remove the line at the foot of your proposal ("You are offering your last copy of Coffee. You lose its use while the deal runs."). |
+| You deny | "mansa musa shouldn't be crossed out in this" | Ruled: a denied offer does not strike through the leader's name in the paper's title. |
+| Declare war, the confirm step | "remove "this is what follows" and remove the last two bullets. Lets format the first two bullets as just two short sentences. "Your deals end, and all caravans return to their sender"." | Ruled: the confirm card has no lead line and no bullets. It says, in short plain sentences, that your deals end and all caravans return to their sender. |
+
+### Caravans and Roads: the user's comments on the built screen (2026-11-26)
+
+Page of pictures of the built screen: https://claude.ai/artifact/AJMtY9JK8YYqWMJTtc3QiL (pictures in `~/code/webciv-review/caravans-shots/`). The user in chat: "caravans looks good, but i'm wondering if there's more to make the map better, check my comment. Maybe the zoom can focus on a route once it's selected?" Two threads, in the user's words.
+
+| Picture | The user's words | Reading |
+|---|---|---|
+| At rest, late game | "is it possible to make this graphic more readable? maybe hide city names so that aren't selected, make the map a little less detailed, idk" | Ruled: the chart is calmer. Town names show only for chosen or pointed-at towns. The land and water are drawn in less detail. |
+| The Running tab, the roads strip | "roads each turn is just city connections - road maintenence right? Lets just remove." | Ruled: remove "Roads each turn" from the strip. (It is connection income less road maintenance.) |
+| In chat | "Maybe the zoom can focus on a route once it's selected?" | Ruled: when a route is chosen, the chart moves and zooms to show that route. |
+
+### In play: the user's comments on the built screen (2026-11-26)
+
+Page of pictures of the built screen: https://claude.ai/artifact/YHApszfG8R4ffTFvk6Af5m (pictures in `~/code/webciv-review/inplay-shots/`). Three threads, in the user's words.
+
+| Picture | The user's words | Reading |
+|---|---|---|
+| At rest at 1728 by 1117 | "could we preserve the aspect ratios? It's fine if we leave space at the bottom" | Ruled: every object keeps the shape of its own form at every window size. A larger window does not stretch cards taller. Empty space at the foot is acceptable. |
+| An open commission under the pointer | "these feel very large, could we keep a consistent size and aspect ratio with what we had before" | Ruled: the cards in this group, and a card lifted under the pointer, keep the size and shape the screen used before this build. |
+| The same picture | "passing feels unclear now, when its under the council. what's a good word here, something along the lines of temporary, transient, not sure." | Open: a clearer name than "Passing". The orchestrator's default until the user rules: "Temporary", the name today's screen already uses for that column. |
+
+### An art pass, later (2026-11-26)
+
+On the empire building card, which uses one engraved stand-in for all 17 buildings. The user, 2026-11-26: "ok mark that as a to-do, we'll do an art pass down the road".
+
+- Deferred: paintings for the empire buildings, and the other stand-in pictures (rite emblems, the altar, head bands, seal marks). It is on the beta checklist as "An art pass". No prompts are written for the empire buildings yet.
+
+- Built 2026-11-26 by the Claude session, in one commit: the Rites tab, Foreign courts, Caravans and Roads with its chart, and the In play screen, each with the user's comments on its built pictures. Save version 271. Open: the recorded bot games need a new record; rite emblems, seal marks and head bands are stand-ins; a charter that opens an improvement, a unit or a rite has no figure.
+
+### Caravans chart: the style (2026-11-26)
+
+The user on the built chart, 2026-11-26: "the caravan screen is a ton better. i think the outline thickness and color palette make it feel very boring/uninspired, what are some styling options we could do? No need to build yet, lets brainstorm". Style studies on a real map: https://claude.ai/artifact/8g1BpoA98zsfJnUbLyd8Gi (source `~/code/webciv-review/caravans-shots/chart-styles.html`, sources in `styles/`): A paper on the dark table, B lapis and gilt, C gouache, D engraved atlas, E gilt on lampblack, and a row of dials on A's ground. Seven comment threads, all on style A and its dials, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Style A, the land's shape | "my one gripe: I don't like the general shape, it looks very rounded/jagged, the shapes feel kind of unnatural, too illustrator pen tool. Could we somehow 'smooth out' the shape or something, i'm not sure how to describe it. I'm willing to sacrific accuracy to make the shape a bit more appealing" | Style A is the direction ("my one gripe"). Open: a more natural shape for the land. Accuracy may be given up for it. |
+| Dial: coast weight, "Medium (used in A)" | "this one" | Ruled: the medium coast line. |
+| Dial: waterlines, "On" | "i like the water lines" | Ruled: fine lines along the coast in the sea. |
+| Dial: territory wash, "On (used in A)" | "territory wash is good" | Ruled: a wash of each empire's colour on its land. |
+| Dial: town marks, "Seals (used in A)" | "seals" | Ruled: towns are wax seals. |
+| Dial: the unknown, "Plain, soft edge (used in A)" | "maybe it could be slightly less fuzzy?" | Ruled: the plain treatment with a firmer edge. |
+| Dial: landmarks, "On" | "i quite like the landmarks" | Ruled: a few small engraved hills and trees. |
+
+The orchestrator's default for the territory wash until the user rules otherwise: it shows each hex's owner as the seat last saw it, not today's true owner.
+
+- The user, 2026-11-26, on the chart's colours: "one note: i like A's plain gray ocean, could we pair it with goache's land colors". Open: the shape study also shows style A's grey sea with style C's gouache land colours, for the user to compare with A's parchment land.
+
+### Caravans chart: shape and palette ruled (2026-11-26)
+
+Shape study: https://claude.ai/artifact/YJDSuqVyLZeAWdY1ZfxsPc (source `~/code/webciv-review/caravans-shots/chart-shapes.html`, code in `styles/shapes.mjs` and `styles/check-shapes.mjs`). The user, 2026-11-26: "4 is great. lets make the unknown a lighter grey, use the gauche palette for land/territory shading."
+
+- Ruled: the land's shape is shape 4, the hand-drawn coast (the land mask blurred and contoured, then a small seeded wobble at two scales and an uneven ink line).
+- Ruled: the unknown is a lighter grey than the sea.
+- Ruled: land and territory use the gouache palette as flat planes: the seat's own land in salmon, unclaimed land in cream, other empires in muted planes. The sea stays style A's plain dark grey.
+- With the dials ruled earlier the same day: medium coast line, waterlines, seals for towns, landmarks, a red chosen route with a dark casing.
+
+### After the first play on the new screens (2026-11-26)
+
+The user, 2026-11-26, after the builds reached the play server: "ah ok, the in play screen has the government cards looking way too small compared to the other cards, could we rebalance the sizing? Also, we need designs for the other religion page tabs outside the rites. We should have the recruitment of religious units also feel similar to the selection of rites (doesn't need to be the exact same UI but similar in theme/interaction). It also needs to feel consistent with the black background of the rites screen (full screen, dark background, same navigation tabs)"
+
+- Ruled, In play: the council's cards (the government, the Doctrines and the Orders) are too small beside the other cards. Rebalance the sizes.
+- Open, the Faith sheet: designs for the tabs other than Rites (Religion and followers, Bonuses), in the Rites tab's form: full screen, the dark ground, the same tabs.
+- Open, religious units: recruiting them should feel like choosing a rite, in theme and in interaction, though not the same interface.
+
+- The user, 2026-11-26, on the built chart: "i like it! just to verify, the color of the empire should roughly correspond with your leader choice, right?" It did not for the seat's own land, which was a fixed salmon. Built: the seat's own land takes its banner colour, mixed more strongly than the other empires' (55% against 30%), held light and coloured, and kept apart from neighbours. Pictures with several leaders: https://claude.ai/artifact/Hjpzemp8r56ZPEgc94kvQM . The user: "great".

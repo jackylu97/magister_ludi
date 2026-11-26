@@ -32,6 +32,7 @@ import { ORDER_IDS, type OrderId, isBoon, orderDef, orderIsDealt } from '../../s
 import { techCostFor } from '../../src/ui/techPrice';
 import {
   SHELF_WORDS,
+  charterPays,
   charterSlip,
   charterSlipNode,
   charterStanding,
@@ -203,6 +204,10 @@ describe('a charter’s slip', () => {
       figure: `10 / ${cost}`,
       done: false,
     });
+    // Science left over from earlier research can hold more than the price
+    // until the technology lands: the figure shows no more than the price.
+    player.sciencePool = cost * 50 + 15;
+    expect(charterStanding(state, 0, TECH_CHARTER)).toMatchObject({ figure: `${cost} / ${cost}`, share: 1 });
     player.researching = null;
     player.techsResearched.push('astronomy');
     expect(charterStanding(state, 0, TECH_CHARTER)).toEqual({
@@ -213,25 +218,43 @@ describe('a charter’s slip', () => {
     });
   });
 
-  it('counts the towns that have built a charter’s building', () => {
+  it('shows what a charter’s building pays now, and not how many towns have built it', () => {
+    // The user, 2026-11-25: "charters should just show the bonus that their
+    // technology or buildings produce, no need to show how many cities have
+    // built a building".
     const state = solo();
     hold(state, BUILDING_CHARTER);
-    expect(charterStanding(state, 0, BUILDING_CHARTER)!.words).toBe(SHELF_WORDS.noTowns);
+    expect(charterStanding(state, 0, BUILDING_CHARTER)).toEqual({ words: SHELF_WORDS.paysNothingYet, figure: null, share: null, done: false });
     const city = found(state, 0);
-    expect(charterStanding(state, 0, BUILDING_CHARTER)).toEqual({
-      words: SHELF_WORDS.noneBuilt,
-      figure: '0 / 1',
-      share: 0,
-      done: false,
-    });
     expect(charterSlip(state, 0, BUILDING_CHARTER).kind).toBe('building');
+    expect(charterSlip(state, 0, BUILDING_CHARTER).pays).toEqual([]);
     city.buildings.push('coinworks');
-    expect(charterStanding(state, 0, BUILDING_CHARTER)).toEqual({
-      words: SHELF_WORDS.everyTown,
-      figure: '1 / 1',
-      share: 1,
-      done: true,
-    });
+    bumpRevision(state);
+    expect(charterStanding(state, 0, BUILDING_CHARTER)).toEqual({ words: SHELF_WORDS.paysNow, figure: null, share: null, done: false });
+    const slip = charterSlip(state, 0, BUILDING_CHARTER);
+    // The figures are the new reading's (`explainCharterPays`), each voice rounded.
+    expect(slip.pays).toEqual(charterPays(state, 0, BUILDING_CHARTER));
+    expect(slip.pays.find((figure) => figure.voice === 'gold')?.amount).toBeGreaterThan(0);
+    dom();
+    const node = charterSlipNode(slip, false, false) as unknown as FakeNode;
+    const text = seen(node);
+    expect(text).toContain(SHELF_WORDS.paysNow);
+    expect(node.querySelector('.council-slip-pays')!.childNodes.length).toBe(slip.pays.length);
+    // No count of towns anywhere on the slip.
+    expect(text).not.toMatch(/\d+ \/ \d+/);
+  });
+
+  it('keeps a technology charter’s research line, and adds what it pays once it pays', () => {
+    const state = solo();
+    hold(state, TECH_CHARTER);
+    playerById(state, 0)!.techsResearched.push('astronomy');
+    bumpRevision(state);
+    const slip = charterSlip(state, 0, TECH_CHARTER);
+    expect(slip.standing?.words).toBe(SHELF_WORDS.researched);
+    // Astronomy opens a verb and no line of the books, so it pays nothing to show.
+    expect(slip.pays).toEqual([]);
+    dom();
+    expect(seen(charterSlipNode(slip, false, false) as unknown as FakeNode)).not.toContain(SHELF_WORDS.paysNow);
   });
 
   it('counts the towns whose land holds a charter’s improvement', () => {

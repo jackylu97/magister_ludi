@@ -39,7 +39,7 @@ import {
 } from '../../src/ai/value';
 import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
 import { FOLLOWER_BELIEF_IDS } from '../../src/sim/religionData';
-import { type GameState, type Player, bumpRevision, foundedReligion, realPlayers } from '../../src/sim/state';
+import { type GameState, type Player, addBuilding, bumpRevision, foundedReligion, realPlayers } from '../../src/sim/state';
 import { slotTypesOf } from '../../src/sim/statecraft';
 import { chairFitFor } from '../../src/sim/statecraft/council';
 import {
@@ -146,6 +146,24 @@ describe('the bot prices a card by its stamp', () => {
     expect(stamp.total).toBeGreaterThan(0);
     expect(stampOfTheSim(state, 0, id, ctx)!.worth).toBeCloseTo(stamp.total, 9);
     expect(footprintOf(ctx, id, effectsOf(id)[0]!)).toBeGreaterThan(0);
+  });
+
+  it('counts the Spirit Way income once when wonders receive work bonuses', () => {
+    const state = bareState();
+    const city = foundCityAt(state, 0, at(state, 3, 5));
+    addBuilding(state, city, 'pyramids');
+    const sc = state.players[0]!.statecraft;
+    sc.orders = ['theMastersDomain', 'magisterialTheSpiritWay'];
+    sc.slots = sc.orders.map((card) => ({ card, sealedUntil: 0 }));
+    bumpRevision(state);
+    const ctx = valueContext(state, state.players[0]!);
+    const id = 'magisterialTheSpiritWay';
+    const effects = effectsOf(id);
+    expect(stampSight(effects[0]!)).toBe('books');
+    const stamp = explainCardStamp(ctx, id)!;
+    expect(stamp.total).toBeGreaterThan(0);
+    expect(explainCardEffects(id, effects, ctx, 'stamp').total).toBeCloseTo(stamp.total, 9);
+    expect(stampOfTheSim(state, 0, id, ctx)!.worth).toBeCloseTo(stamp.total, 9);
   });
 
   it('does not price a future death grant as recurring income', () => {

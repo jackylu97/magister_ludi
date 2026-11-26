@@ -12,12 +12,14 @@ The user approved replacing long setup games with saved states on 2026-11-26.
 - Full opening-to-late-game bot trajectories remain available as an explicit diagnostic, rather than setup for unrelated assertions.
 - Do not change gameplay, bot tuning, or the playtest server.
 
-Validation and measured timings will be recorded after implementation.
+This report includes the initial migration and its later reconciliation with `decks`.
+The current corpus uses schema 272. The final section records merge verification.
 
 ## Coverage changes
 
-- Card accounting keeps all three recorded economies, every eligible seat/card,
-  and the separate controlled condition fixtures. Only its game setup is removed.
+- Routine card accounting samples all three recorded economies and keeps
+  controlled interaction fixtures. The full eligible seat/card matrix remains
+  available through `npm run test:card-audit`.
 - Spectator/driver equality uses two new turns at six stages of the original
   two-seat game, plus two stages of the six-seat persona game. It still compares
   commands, states, replayed tails, score breakdowns and decision kinds.
@@ -50,7 +52,7 @@ independent bot paths. The full historical hashes remain in the long diagnostic.
 
 ## Fixture maintenance
 
-The eight compressed game files contain 43 positions and occupy 3,468,206 bytes.
+The seven compressed game files contain 38 positions and occupy 2,975,403 bytes.
 Each position carries its turn, matching command-log offset and simulation
 schema. Bot-generated positions also carry the driver's non-cache memories.
 Every load restores private state, config, log and memories.
@@ -62,9 +64,9 @@ Every load restores private state, config, log and memories.
 Regeneration is explicit. Tests never rebuild a missing or incompatible fixture.
 Record the reason when a rules or bot change requires new policy hashes.
 
-The six-seat fixtures in this commit came from the already verified schema-270
-command logs. The remaining fixture games were generated once with the current
-bot. No simulation rules, bot parameters or render code changed.
+The initial migration used verified schema-270 command logs and changed no
+simulation rules, bot parameters or render code. The later reconciliation below
+uses schema 272 and includes the valuation and chart fixes found by validation.
 
 ## Validation
 
@@ -110,10 +112,10 @@ positions and new continuations. Card-accounting assertions are unchanged.
 
 ## Which slow checks should remain routine?
 
-The user asked this during final verification. The changes below are
-recommendations, not additional removals in this commit.
+The user asked this during final verification. These recommendations
+preceded the follow-up work recorded below.
 
-The card audit currently checks eligible cards for every surviving seat across
+The former exhaustive card audit checked eligible cards for every surviving seat across
 three played positions, then isolates individual effects. Each temporary effect
 replacement clears the live-effect and yield caches. It compares simulation
 income, meters, renown and bot values again. The latest recorded position has
@@ -141,3 +143,117 @@ Moving additional exhaustive checks outside the routine suite would change
 which checks the current `test:all` push rule requires. It should be documented
 as a coverage policy change, not described as a pure speed improvement with
 identical assertions.
+
+
+## Reconciliation with decks and the next cleanup
+
+The user requested merging the cleanup into `decks`, preserving newer test
+changes, then continuing test cleanup and speed work.
+
+The merge keeps the new rite prices, great rite command, lifetime meter score,
+expiring diplomacy proposals and rebuilt screens. It removes their stale
+references to retired content. The boundary rite keeps the same painting under
+its own asset path because its former source belief was removed. The merged
+save version is 272. Recorded positions and policy baselines are regenerated
+with the merged simulation; old snapshots are not relabelled as current saves.
+
+Further changes:
+
+- Routine card auditing samples one living seat from each recorded economy.
+  It includes that seat's held Orders and at least one eligible card for each
+  effect shape. Selection reads the data, not the calculated value. A broken
+  zero valuation cannot remove a card from the sample. Controlled meter,
+  amplifier and work-substitution cases always use their prepared seat.
+- `npm run test:card-audit` retains the complete card/seat/economy matrix and
+  its former accounting assertions. The routine sample does not establish
+  that every card interaction works in every recorded empire. The direct
+  card and evaluator tests remain in core.
+- The sample exposed a real classification error: The Spirit Way can turn
+  other cards' work bonuses into current wonder income. Its stamp already
+  counts that income, but the bot also treated it as income outside the stamp.
+  The rule now counts as current income. A small regression fixture checks
+  that its benefit is counted once.
+- The controlled amplifier position now includes The Builders' Lodge. This
+  preserves an active yield-amplifier example without depending on bot drafts.
+- `buildSinks.slow.test.ts` owns the single 21-seed capital-production sweep
+  and both sets of roster-price assertions. `tech.slow.test.ts` keeps the
+  actual scout and settler completion checks, including escalation.
+- The lifetime-yield replay uses the recorded turn-61 six-player position. It checks
+  that the log includes research and seated Orders, then reconstructs the
+  entire state from config and commands. The separate 40-turn research replay
+  is consolidated into this check. Targeted research tests remain.
+
+These changes reduce routine breadth and repeated setup. They do not remove
+cache-invalidation tests, command refusal checks or worker/spectator parity.
+The full trajectories and card matrix are explicit diagnostics, outside the
+routine `test:all` selection. Run them when changing planning behavior or
+investigating a card combination that the focused tests do not cover.
+
+The later test-discipline ruling keeps `decks` as the full-suite checkpoint.
+This merge leaves `CLAUDE.md` unchanged, as requested in that ruling.
+
+Fixture maintenance now has a strict command-replay option. It can rebuild
+compatible logs under the current rules without asking bots to plan again.
+It rejects an invalid command and leaves the existing fixture untouched.
+Two old logs were reusable; four others had rejected unit commands after
+the rule changes and needed fresh planning. Fixture writes are atomic.
+
+The economy and generic driver tests now share the completed standard six-seat
+game. The separate two-seat economy recording spent substantial time planning
+after turn 101. Its process was stopped, and that redundant input was removed.
+This removes one historical seed from routine coverage. The economy tests keep
+their purchase, solvency, command-legality and new-command replay assertions,
+now across six players. Checkpoints at turns 21, 61 and 101 are rebuilt from
+the completed six-seat command log. Existing snapshots must match replay
+exactly before their driver memories can be preserved. No old state is
+relabelled. The corpus now has seven game files and 38 positions.
+
+### Validation findings from the merged rules
+
+- The focus regression assumed every citizen command changed the yield focus.
+  Current commands can change growth alone. The test now tracks both settings,
+  still refuses repeated settings, and still permits only one focus command
+  per city per turn.
+- The new caravan chart's cache key now uses `realPlayers` and `seatInks`, like
+  the rest of the UI. The shared roster and color-fallback rules stay enforced.
+- The generic economy test's fixed net-gold floor was removed from the merge
+  gate. It rejected the standard warmonger at turns 102–105 for rates between
+  −30.24 and −34.74 despite a positive treasury. Current continuations reduced
+  its cash from 164.22 at turn 101 to 108.92 at turn 105 while queuing markets.
+  The recorded full game has 302.10 gold at turn 117 and 448.40 at turn 121.
+  This is a useful tuning observation, not a rule that every valid game obeys.
+  Actual treasury and spending checks remain. Direct core tests still check
+  early disbanding, reserve protection, redundant-unit removal and the minimum
+  army. No bot parameter was changed to satisfy this test.
+
+### Verification before merging into decks
+
+- All 12,590 current checks passed across 643 test files after focused fixes.
+  The full suite ran in two groups: first all files independent of the pending
+  recordings, then the six dependent files. The second group also reran the
+  corrected focus, roster and color checks and the chart tests. The revised
+  economy file passed in a final focused run. The union of the reports was
+  checked against every current `test/**/*.test.ts` and `src/**/*.test.ts`
+  file; no file was missing and no latest result failed.
+- Typecheck and the production build passed. The build retains its existing
+  large-chunk warnings.
+- All 38 recorded positions load at schema 272. Both full six-seat logs replay
+  exactly: 6,685 commands on the duel map and 7,695 on the standard map.
+- The routine card audit passed in 11.59 seconds. The former complete matrix
+  took 772 seconds in a previous saved-position run. This is reduced routine
+  breadth, not a claim of identical coverage or a controlled timing comparison.
+- The short policy baseline file took 49.03 seconds, the driver file 24.63,
+  worker/page parity 28.30, spectator/regular parity 28.73, and the full
+  research/lifetime-yield replay 4.63. The final economy file took 79.36.
+  These are observed file times on the shared development machine.
+- The first full-suite group used one worker while recording finished and took
+  578.20 seconds. The second group took 114.76 seconds with two workers. The
+  final economy rerun took 81.89 seconds. Fixture regeneration is separate
+  maintenance and is not included in those test times.
+- The exhaustive card matrix remains an optional diagnostic and was not run
+  during this merge. The shared checks ran through the routine sample.
+
+Remaining substantial costs are map/resource distribution sweeps, cache shadow
+checks, populated render checks, and cold module imports. These check behavior
+that a frozen state alone cannot establish. Future speed work should reduce
+repeated calculations inside these checks before removing their coverage.

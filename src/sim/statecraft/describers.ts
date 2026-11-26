@@ -8606,7 +8606,6 @@ const CHARGE_PRICE_WORDS: Record<ChargeVerbName, string> = {
   plantHolySite: 'raising a further holy site',
   gainBelief: 'drawing another belief',
   proclaim: 'a proclamation',
-  empireRite: 'a rite said over the whole realm',
   healAdjacent: 'laying on hands',
   placeRelic: 'leaving a relic',
   purge: 'a purge',

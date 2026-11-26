@@ -200,11 +200,10 @@ const SURFACES: { file: string; says: string; carries: string }[] = [
   // The unit sheet's "Why not", and the blocked foot of a richer row's card.
   { file: 'unitPanel.ts', says: 'a refused verb', carries: "element('p', 'unit-card-blocked wanting', text)" },
   { file: 'unitPanel.ts', says: "a proclamation's refusal", carries: "element('p', 'unit-card-blocked wanting', row.blocked)" },
-  // The trade sheet's refused pair. Batch R2 moved it from a greyed row in a
-  // table to the Unavailable tab's list, where a refusal is now grouped under
-  // the clause that made it — the sentence is the same reducer's and it wears
-  // the same voice.
-  { file: 'tradeScreen.ts', says: 'a route that cannot be sent', carries: "element('span', 'trade-reason-why wanting', entry.sentence)" },
+  // The trade screen's refused pair. Since the chart and the route book
+  // (2026-11-26) a town that cannot be reached says why when it is pressed, in
+  // the reducer's own sentence, on the paper under the list.
+  { file: 'tradeScreen.ts', says: 'a route that cannot be sent', carries: "element('p', said.wanting ? 'cv-said wanting' : 'cv-said', said.text)" },
   // The loan line on a card ("would bring Silk — needs The Silk Road", batch
   // R6) left the sheet with The Silk Road's luxury loan in batch TT1
   // (`docs/flags.md` (iiiiiii)).
@@ -214,13 +213,13 @@ const SURFACES: { file: string; says: string; carries: string }[] = [
   { file: 'statecraftScreen.ts', says: 'a refusal in place of the hint', carries: "hintNode.classList.toggle('wanting', refusal !== null);" },
   // The Reliquary's rail of calls.
   { file: 'reliquaryScreen.ts', says: 'a call the bank cannot pay for', carries: "call.disabled ? 'rel-call-note wanting' : 'rel-call-note'" },
-  // The Faith sheet's Rites tab (batch UX9): the faith the bank is short of for
-  // another rite, a rite the empire has not learnt in a town's menu, and why the
-  // prophet's rite over the realm cannot be said. A Start button the bank cannot
-  // pay for is the price cell's own short look, registered above.
-  { file: 'ritesTab.ts', says: 'the faith short of another rite', carries: "model.faith.short ? 'faith-line-now wanting' : 'faith-line-now'" },
-  { file: 'ritesTab.ts', says: 'a rite not learnt, in a town’s menu', carries: "item.known ? 'faith-menu-says' : 'faith-menu-says wanting'" },
-  { file: 'ritesTab.ts', says: 'a prophet the realm lacks, or the realm’s refusal', carries: "model.realm.wanting ? 'faith-realm-why wanting' : 'faith-realm-why'" },
+  // The Faith sheet's Rites tab (the ring of towns, 2026-11-26): a refusal in
+  // the line under the field, the faith the great rite is short of, and why the
+  // altar is closed. On the dark table the voice takes the lit vermilion
+  // (`ritesTab.css`), as the night card's restatement below does.
+  { file: 'ritesTab.ts', says: 'a refusal in the line under the field', carries: "into.classList.toggle('wanting', say.wanting);" },
+  { file: 'ritesTab.ts', says: 'the faith the great rite is short of', carries: "element('small', 'rt-al-small wanting', `short ${netFigure(look.need)}`)" },
+  { file: 'ritesTab.ts', says: 'why the altar is closed', carries: "element('small', altar.closed === null ? 'rt-al-price' : 'rt-al-price wanting')" },
 ];
 
 describe('the wanting voice', () => {
@@ -315,14 +314,10 @@ describe('the wanting voice', () => {
     expect(card).toContain("element('p', 'info-card-state', `Being researched");
     expect(card).toContain("element('p', 'info-card-state is-planned'");
     // (The bead card's met tick was the fourth until batch Q1 retired the races.)
-    // And on the trade sheet the **heading** over a group of refused pairs is a
-    // state rather than a lack — "Already running", "Out of reach" — so it is
-    // drawn in the sheet's own quiet display ink and only the reducer's
-    // sentence beneath it wears the voice (batch R2 moved these from a greyed
-    // table row to the Unavailable tab; the distinction is unchanged).
-    expect(uiSource('tradeScreen.ts')).toContain(
-      "const title = element('h4', 'trade-reason-title', group.title);",
-    );
+    // On the trade screen a sent or cancelled route is a state, not a lack, so
+    // the same line drops the class; only a refusal wears the voice.
+    expect(uiSource('tradeScreen.ts')).toContain('text: `Sent: ${row.from.name} to ${row.to.name}');
+    expect(uiSource('tradeScreen.ts')).toContain('wanting: false,');
   });
 
   it('wins the cascade on every surface that prints one', () => {
@@ -358,9 +353,6 @@ describe('the wanting voice', () => {
       ],
       ['the arrangement that will not seal', [on('sc-commit-problem', 'wanting')]],
       ['the call the bank cannot pay for', [on('rel-call-note', 'wanting')]],
-      ['the faith short of another rite', [on('faith-line'), on('faith-line-now', 'wanting')]],
-      ['a rite not learnt, in a town’s menu', [on('faith-menu-item', 'is-locked'), on('faith-menu-says', 'wanting')]],
-      ['why the realm’s rite cannot be said', [on('faith-realm'), on('faith-realm-why', 'wanting')]],
       // The Faith sheet's clergy cards (batch UX11): a piece that cannot be
       // called says why on its card, in a refusal line.
       ['why a piece of the clergy cannot be called', [on('faith-clergy-card'), on('refusal-line', 'is-row', 'wanting')]],
@@ -386,10 +378,6 @@ describe('the wanting voice', () => {
       // Deep gilt since batch SS1: plain gilt is never text on paper.
       ['"3 in the plan"', [on('info-card'), on('info-card-state', 'is-planned')], 'var(--deep-gilt)'],
       ['the bead gate, met', [on('bead-card'), on('bead-card-gate', 'is-met')], 'var(--teal)'],
-      // The trade sheet's refusal headings — "Already running", "Out of reach".
-      // A state, so quiet: the reducer's sentence under it is the lack, and it
-      // is in the `wanting` list above.
-      ['a refusal heading', [on('trade-reason'), on('trade-reason-title')], 'var(--ink)'],
       ['what a call does', [on('rel-call-note')], 'var(--ink-soft)'],
       [
         'an ordinary price on a greyed row',

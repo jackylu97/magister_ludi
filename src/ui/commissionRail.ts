@@ -37,9 +37,11 @@
  * At most four chips show (`chipCap`); a fifth or more turns into a "+N more"
  * line that opens Statecraft. On a window under 720px tall the cap is three,
  * so four chips cannot reach down to the hover card at the bottom-left (spec
- * §10). The cap is read from the window's height on each render rather than
- * from a resize listener: `render` runs on pointer movement anyway, so a resize
- * is picked up the next time the pointer moves.
+ * §10). On a large window the chips are taller with the type, and the short
+ * window is taller by four chips' extra height. The cap is read from the
+ * window's height and a drawn chip's height on each render rather than from a
+ * resize listener: `render` runs on pointer movement anyway, so a resize is
+ * picked up the next time the pointer moves.
  *
  * Listeners
  * ---------
@@ -89,9 +91,22 @@ export const SHORT_WINDOW_CHIP_CAP = 3;
 /** A window shorter than this is short (spec §10: "At 720 px tall, keep the cap at three"). */
 export const SHORT_WINDOW_PX = 720;
 
-/** How many chips a window this tall shows. */
-export function chipCap(windowHeight: number): number {
-  return windowHeight < SHORT_WINDOW_PX ? SHORT_WINDOW_CHIP_CAP : CHIP_CAP;
+/**
+ * The chip's height the short window was measured for, in pixels: the
+ * stylesheet's `--commission-chip-h` at the type scale's 16 px base.
+ */
+export const CHIP_HEIGHT_PX = 38;
+
+/**
+ * How many chips a window this tall shows. `chipHeight` is the chip's drawn
+ * height: on a large window the type is a step larger and so is the chip, and
+ * four taller chips reach further down the window. A window counts as short
+ * until it has room for that extra height too, so the column still stays clear
+ * of the hover card at the bottom left.
+ */
+export function chipCap(windowHeight: number, chipHeight: number = CHIP_HEIGHT_PX): number {
+  const extra = Math.max(0, chipHeight - CHIP_HEIGHT_PX) * CHIP_CAP;
+  return windowHeight < SHORT_WINDOW_PX + extra ? SHORT_WINDOW_CHIP_CAP : CHIP_CAP;
 }
 
 /**
@@ -284,7 +299,10 @@ export function createCommissionRail(options: CommissionRailOptions): Commission
   function render(): void {
     const { state } = getGame();
     const seat = localPlayerId();
-    const cap = chipCap(window.innerHeight);
+    // The chip's drawn height, from a chip on the page: none is drawn before
+    // the first render, and then the stylesheet's base height stands in.
+    const drawnChip = list.querySelector<HTMLElement>('.commission-chip')?.offsetHeight ?? 0;
+    const cap = chipCap(window.innerHeight, drawnChip > 0 ? drawnChip : CHIP_HEIGHT_PX);
     if (
       state === drawnState &&
       state.revision === drawnRevision &&

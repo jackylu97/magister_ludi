@@ -65,7 +65,7 @@
  * Nothing in this file may grow a top-level call into `cities.ts`.
  */
 
-import { BUILDING_IDS, buildingDef, buildingPlural } from './buildingData';
+import { BUILDING_IDS, type BuildingId, buildingDef, buildingPlural } from './buildingData';
 import { buildingDemandRelief, buildingHappiness } from './buildingEffects';
 import { improvementDef } from './improvementData';
 import {
@@ -145,6 +145,14 @@ export interface MeterContribution {
    * Absent when no card stands on it. See `meterCardShares`.
    */
   cards?: readonly MeterCardShare[];
+  /**
+   * **The building that paid this line**, on a building's line: a town's
+   * contentment from its shelves, or the writ a kind of building supplies. The
+   * part of `value` the cards in `cards` did not pay is this building's own.
+   * A handle for the score's sources in play (`explainInPlayMeters`,
+   * `ledgerFold.ts`), which counts a wonder's line and not a temple's.
+   */
+  building?: BuildingId;
 }
 
 /** One card's part of a meter line. */
@@ -383,8 +391,8 @@ export function explainHappiness(state: GameState, playerId: number): MeterContr
     const cards = line.cards?.map((paid) => ({ card: paid.card, value: paid.amount }));
     list.push(
       cards === undefined
-        ? { source: line.source, part: 'gain', value: line.amount }
-        : { source: line.source, part: 'gain', value: line.amount, cards },
+        ? { source: line.source, part: 'gain', value: line.amount, building: line.building }
+        : { source: line.source, part: 'gain', value: line.amount, cards, building: line.building },
     );
   }
 
@@ -647,6 +655,7 @@ function buildingCapacity(state: GameState, playerId: number): MeterContribution
       source: count === 1 ? name : `${buildingPlural(name, count)} ×${count}`,
       part: 'gain',
       value: capacity * count,
+      building: id,
     });
   }
   return list;

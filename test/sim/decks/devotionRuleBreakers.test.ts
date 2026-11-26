@@ -11,7 +11,7 @@
  *     loser's war record counts it. Not a barbarian, not a garrison;
  *   · The Double Feast (reading 31): the `twoRites` rule. A town keeps two
  *     different rites; the same rite never twice. The Votive Offering takes a
- *     place while it runs. A prophet's rite over the realm takes a free
+ *     place while it runs. The great rite over the realm takes a free
  *     place, or the place of the older rite. The readers that ask whether a
  *     town keeps any rite do not pay twice; the tally of rites started counts
  *     each. The faith screen draws a town with a free place among the free
@@ -30,7 +30,8 @@ import {
   cityRiteTurnsLeft,
   cityRites,
   cityTimedWithRite,
-  empireRiteAt,
+  foundReligion,
+  greatRiteAt,
   performRiteAt,
   riteError,
   ritePlacesFor,
@@ -57,10 +58,10 @@ import { explainCity } from '../../../src/sim/yields/town';
 import {
   type RitesReadings,
   freshRitesView,
+  holdRite,
   riteChipVoice,
   ritesCount,
   ritesTabModel,
-  selectRite,
 } from '../../../src/ui/ritesTab';
 import { at, bareState } from '../improvementHelpers';
 
@@ -385,7 +386,7 @@ describe('The Double Feast: the gate', () => {
   });
 });
 
-describe('The Double Feast: a prophet’s rite over the realm', () => {
+describe('The Double Feast: the great rite over the realm', () => {
   it('takes a free place, the same rite’s place, or the older rite’s place', () => {
     const { state, player, towns } = realm([3, 9, 15, 21]);
     const [none, one, two, same] = towns;
@@ -399,9 +400,8 @@ describe('The Double Feast: a prophet’s rite over the realm', () => {
     expect(ritesDisplacedBy(state, one!, PLENTY)).toEqual([]);
     expect(ritesDisplacedBy(state, two!, PLENTY)).toEqual([OMEN]);
     expect(ritesDisplacedBy(state, same!, PLENTY)).toEqual([PLENTY]);
-    const prophet = createUnit(state, 0, 'prophet', none!.col, none!.row);
     bumpRevision(state);
-    empireRiteAt(state, player, prophet, PLENTY);
+    greatRiteAt(state, player, PLENTY);
     expect(cityRites(state, none!)).toEqual([PLENTY]);
     expect(cityRites(state, one!)).toEqual([HARVEST, PLENTY]);
     expect(cityRites(state, two!)).toEqual([HARVEST, PLENTY]);
@@ -417,9 +417,8 @@ describe('The Double Feast: a prophet’s rite over the realm', () => {
     performRiteAt(state, player, second!, PLENTY);
     expect(ritesDisplacedBy(state, first!, PLENTY)).toEqual([HARVEST]);
     expect(ritesDisplacedBy(state, second!, PLENTY)).toEqual([PLENTY]);
-    const prophet = createUnit(state, 0, 'prophet', first!.col, first!.row);
     bumpRevision(state);
-    empireRiteAt(state, player, prophet, PLENTY);
+    greatRiteAt(state, player, PLENTY);
     expect(cityRites(state, first!)).toEqual([PLENTY]);
     expect(cityRites(state, second!)).toEqual([PLENTY]);
   });
@@ -431,9 +430,8 @@ describe('The Double Feast: a prophet’s rite over the realm', () => {
     performRiteAt(state, player, city, OMEN);
     performRiteAt(state, player, city, HARVEST);
     unslot(state, 0, FEAST);
-    const prophet = createUnit(state, 0, 'prophet', city.col, city.row);
     bumpRevision(state);
-    empireRiteAt(state, player, prophet, PLENTY);
+    greatRiteAt(state, player, PLENTY);
     expect(cityRites(state, city)).toEqual([PLENTY]);
   });
 });
@@ -476,7 +474,7 @@ describe('The Double Feast: the readers', () => {
     expect(withFeast.food).toBeGreaterThan(0);
   });
 
-  it('draws a town with a free place among the free towns, and a full town with both rites', () => {
+  it('draws a town with a free place as a free town, and a full town with both rites', () => {
     const { state, player, towns } = realm([3, 9, 15]);
     const [half, full, empty] = towns;
     slot(state, 0, FEAST);
@@ -486,22 +484,27 @@ describe('The Double Feast: the readers', () => {
     const preview = (cityId: number, rite: RiteId): readonly CardImpactLine[] =>
       explainRitePreview(state, 0, cityId, rite);
     const readings: RitesReadings = { preview, voice: (rite) => riteChipVoice(state, 0, rite, preview) };
-    const shown = ritesTabModel(state, 0, freshRitesView(state.turn), readings);
+    const shown = ritesTabModel(state, 0, freshRitesView(), readings);
     expect(shown.places).toBe(2);
-    expect(shown.free.map((row) => row.cityId)).toEqual([half!.id, empty!.id]);
-    expect(shown.free[0]!.keeping.map((rite) => rite.rite)).toEqual([OMEN]);
-    expect(shown.free[1]!.keeping).toEqual([]);
-    expect(shown.kept.map((row) => row.cityId)).toEqual([full!.id]);
-    expect(shown.kept[0]!.rites.map((rite) => rite.rite)).toEqual([OMEN, HARVEST]);
-    expect(shown.kept[0]!.freeOnTurn).toBe(
-      state.turn + Math.min(...shown.kept[0]!.rites.map((rite) => rite.turnsLeft)),
-    );
-    expect(shown.chips.find((chip) => chip.rite === OMEN)!.keptIn).toBe(2);
-    expect(shown.chips.find((chip) => chip.rite === HARVEST)!.keptIn).toBe(1);
+    const token = (id: number) => shown.towns.find((town) => town.cityId === id)!;
+    expect(shown.towns.filter((town) => town.free).map((town) => town.cityId)).toEqual([half!.id, empty!.id]);
+    expect(token(half!.id).kept.map((seal) => seal.rite)).toEqual([OMEN]);
+    expect(token(empty!.id).kept).toEqual([]);
+    expect(token(full!.id).free).toBe(false);
+    expect(token(full!.id).kept.map((seal) => seal.rite)).toEqual([OMEN, HARVEST]);
+    expect(shown.rail.find((tablet) => tablet.rite === OMEN)!.keptIn).toBe(2);
+    expect(shown.rail.find((tablet) => tablet.rite === HARVEST)!.keptIn).toBe(1);
     expect(ritesCount(state, 0)).toBe('1 kept · 2 free');
-    // The realm line names only the rites a prophet's word would take off:
-    // Rite of Plenty takes the older rite's place in the full town alone.
-    const plenty = ritesTabModel(state, 0, selectRite(freshRitesView(state.turn), PLENTY), readings);
-    expect(plenty.realm.says).toContain('It replaces the rites your towns are keeping: Omen Reading in 1 town.');
+    // A town with a free place still shows the held rite's figure.
+    const plenty = ritesTabModel(state, 0, holdRite(freshRitesView(), PLENTY), readings);
+    expect(plenty.towns.find((town) => town.cityId === half!.id)!.free).toBe(true);
+    // The altar counts only the rites the great rite would take off: Rite of
+    // Plenty takes the older rite's place in the full town alone.
+    const religion = foundReligion(state, player);
+    religion.holySite = { col: towns[0]!.col, row: towns[0]!.row };
+    bumpRevision(state);
+    const open = ritesTabModel(state, 0, holdRite(freshRitesView(), PLENTY), readings);
+    expect(open.altar.closed).toBeNull();
+    expect(open.altar.held?.replaces).toBe(1);
   });
 });

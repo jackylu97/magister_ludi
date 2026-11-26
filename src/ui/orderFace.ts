@@ -354,6 +354,8 @@ export interface OrderFaceModel {
   caption: string;
   /** The type and the deck in words, for the colophon when there is no live line. */
   foot: string;
+  /** The type in one word ("Civic", "Doctrine"), for the brief card of a crowded council. */
+  type: string;
   /** The estimated fit, which `fitOrderFace` corrects on the page. */
   fit: OrderFaceFit;
 }
@@ -389,6 +391,7 @@ export function orderFaceModel(id: OrderFaceId, state: OrderFaceState): OrderFac
   let decks: readonly DeckId[];
   let caption: string;
   let foot: string;
+  let typeWord: string;
   let name: string;
   let suits: readonly SuitId[] | null = null;
   if (isGovernmentId(id)) {
@@ -402,6 +405,7 @@ export function orderFaceModel(id: OrderFaceId, state: OrderFaceState): OrderFac
     name = governmentDef(id).name;
     caption = `${GOVERNMENT_WORD} · ${name}`;
     foot = GOVERNMENT_WORD;
+    typeWord = GOVERNMENT_WORD;
   } else if (isDoctrineId(id)) {
     const def = doctrineDef(id);
     kind = 'doctrine';
@@ -412,6 +416,7 @@ export function orderFaceModel(id: OrderFaceId, state: OrderFaceState): OrderFac
     const deck = decksWords(def.decks);
     caption = `${DOCTRINE_WORD} · ${deck} · Tier ${BAND_NUMERAL[def.band]}`;
     foot = deck;
+    typeWord = DOCTRINE_WORD;
   } else {
     const def = orderDef(id);
     const type = orderType(id);
@@ -423,6 +428,7 @@ export function orderFaceModel(id: OrderFaceId, state: OrderFaceState): OrderFac
     const deck = decksWords(def.decks);
     caption = `${TYPE_WORD[type]} · ${RARITY_WORD[def.rarity]} · ${deck} · Tier ${plate}`;
     foot = `${TYPE_WORD[type]} · ${deck}`;
+    typeWord = TYPE_WORD[type];
   }
   const initial = effectInitial(plainFirst);
   return {
@@ -441,6 +447,7 @@ export function orderFaceModel(id: OrderFaceId, state: OrderFaceState): OrderFac
     rays: !unmet,
     caption,
     foot,
+    type: typeWord,
     fit: estimateOrderFaceFit(
       clauses.map((clause) => ({ plain: stripRefs(clause.text), named: namedLetters(clause.text) })),
       // The reason is in the plate when there is one, not under the effect.
@@ -768,7 +775,12 @@ function headNodes(model: OrderFaceModel, linked: boolean): HTMLElement[] {
   // The hand form's name, under the device. The stylesheet shows it only in
   // that form, where the motto is hidden (batch SS10, part 2).
   const handName = element('span', 'of-hand-name', model.name);
-  return [plate, motto, picture, handName];
+  // The type in one word, over the name. The stylesheet shows it only on the
+  // brief card of a crowded council (ruled 2026-11-25), where the picture is
+  // left out. The caption already says the type to a screen reader.
+  const type = element('span', 'of-type', model.type);
+  type.setAttribute('aria-hidden', 'true');
+  return [plate, type, motto, picture, handName];
 }
 
 /** The subscription: every effect clause, the first opened by the initial, then the reason. */
@@ -1110,6 +1122,7 @@ function overflows(node: HTMLElement): boolean {
 export function fitOrderFace(card: HTMLElement): OrderFaceMeasuredFit {
   const name = fitName(card);
   const colophon = fitColophon(card);
+  if (card.dataset.compact === 'brief') fitBriefPlate(card);
   const sub = card.querySelector<HTMLElement>('.of-sub');
   if (sub === null) return { size: 0, picture: 'full', over: false, name, colophon };
   delete card.dataset.overflow;
@@ -1128,6 +1141,22 @@ export function fitOrderFace(card: HTMLElement): OrderFaceMeasuredFit {
     name,
     colophon,
   };
+}
+
+/**
+ * **The brief card's plate** (the crowded council): the card shows its type,
+ * its name and its pay plate, so a plate of many figures takes the room. The
+ * plate steps down twice, to 14 px and to 12.5 px, until the card holds it;
+ * past that the card is cut at its foot, and it lifts to its full face on
+ * hover or focus.
+ */
+function fitBriefPlate(card: HTMLElement): void {
+  const inner = card.querySelector<HTMLElement>('.of-in');
+  delete card.dataset.pay;
+  if (inner === null || !overflows(inner)) return;
+  card.dataset.pay = 'small';
+  if (!overflows(inner)) return;
+  card.dataset.pay = 'least';
 }
 
 /** What `fitOrderFace` settled on: the effect's fit, the name's step and the colophon's lines. */

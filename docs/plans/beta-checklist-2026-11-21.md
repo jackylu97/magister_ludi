@@ -34,6 +34,8 @@ Owners: **A** is Astra (bots, rendering, models, rules and card builds).
 
 - **The founder's share of a religion, and the reason to spread it (deferred 2026-11-24).** Today a founder gains +1 faith for each foreign town that follows, and +1 gold for each two such towns. That is too little to make a missionary worth its faith (`docs/plans/devotion-beliefs-pass-2026-11-23.md`, section 3). The pass proposed +1 gold for every two citizens of each foreign town that follows. The user deferred it: "in theory, the founders share is something that's visible to the player in a belief. lets defer this, note it in the beta checklist." To decide: whether the share becomes a founder belief the player picks and can read, and its size.
 
+- **TO DO: Measure the yield part of the score in bot games and set the weights** (the user's ruling of 2026-11-26, `docs/flags.md`, "The score"). The score now counts the renown, happiness and authority that sources in play gave over the game (schema 270), at the provisional weights `rules.score.perInPlayMeter` (renown 0.04 a point, happiness and authority 0.2 a point for each turn held). The six yield weights (`perDeckYield`) were set from two bot games; these three were not measured.
+
 - **The rest of the wonder review (deferred 2026-11-24).** Nine wonders were reworked for the playtest build. Deferred, in `docs/plans/wonder-review-2026-11-23.md`: the two smaller changes of its summary, The Great Mosque of Djenné, the cut candidates, and the question whether each of the other five decks gets one or two cards that read wonders held (today about 20 Magisterial cards count wonders and almost nothing else does). The user: "let's defer and add it to the beta checklist."
 
 ## B2. Carried from the first checklist (`docs/beta-checklist.md`, 2026-11-16 to 2026-11-19)
@@ -51,7 +53,9 @@ that this file had missed. Their state today:
 | **The tutorial** | C to design, A to build | In discussion (2026-11-22). The guide's stale lessons are being fixed now; the designed tutorial is a separate job. |
 | **Changes to the other screens after In play shipped** (Faith sheet, Reliquary, Ledger overlap with In play) | C | Not done. Can wait for testers. |
 | Deck polish; the leader roster; choosing worked hexes; the city screen | | **Done** (the six deck passes, the roster of sixteen, the city screen's mode and scrim). |
-| A fifth age | | After the beta (ruled 2026-11-21). |
+| A fifth age | U | **Before the beta** (ruled 2026-11-26: "before."; this reverses the ruling of 2026-11-21). The design is `fifth-age-2026-11-26.md`. Not built. The wager marks wait for it. |
+| **A simplification pass** | U | The user, 2026-11-26: "the game is very complex. I think we'll need to do a simplification pass at some point before the game launches for beta." Count every system a new player must learn and when it first appears; cut, merge or delay the confusing ones. Not started. |
+| **An art pass** | U | TO DO, for later. The user, 2026-11-26: "ok mark that as a to-do, we'll do an art pass down the road". Known items: paintings for the 17 empire buildings (they share one engraved stand-in today; skip The Magnum Opus and The Alchemical Codex until the fifth age is built); 9 rite emblems and the altar painting; the head bands for the Standings and Caravans; the rite seal marks; Orders have no pictures. Prompts so far are in `splash-art-prompts-2026-11-21.md`. |
 
 ## C. Settled, no work
 

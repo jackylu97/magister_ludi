@@ -40,6 +40,7 @@ const SOURCES = import.meta.glob(
   [
     '../../src/ui/religionScreen.ts',
     '../../src/ui/ritesTab.ts',
+    '../../src/ui/ritesTab.css',
     '../../src/ui/riteWords.ts',
     '../../src/ui/bonusesTab.ts',
     '../../src/ui/followersTab.ts',
@@ -163,12 +164,14 @@ describe('the Faith sheet has three tabs', () => {
     // reading of the real board the rite previews share (`cardImpactSheet`) and
     // lets go of it on the way out.
     const paint = fn('religionScreen.ts', 'paint');
-    const head = paint.indexOf('drawHead(state, seat, tab)');
+    const head = paint.indexOf('drawHead(state, seat, tab, rites)');
     const panel = paint.indexOf("`faith-panel is-${tab}`");
     expect(head).toBeGreaterThan(-1);
     expect(panel).toBeGreaterThan(head);
     expect(paint).toContain('const tab = faithTabFor(seat);');
-    expect(paint).toContain('drawRites(state, seat)');
+    // The Rites tab's model is read once, before the head, which shows its price.
+    expect(paint).toContain("const rites = tab === 'rites' ? ritesModel(state, seat) : null;");
+    expect(paint).toContain('drawRites(rites)');
     expect(paint).toContain('drawBonuses(state, seat)');
     expect(paint).toContain('drawReligion(state, seat, reading)');
     // Anything the last paint set moving is stopped before the next is built.
@@ -264,7 +267,10 @@ describe('the opening', () => {
     // Since batch RT1 the close also tells the page, for End Turn's "Renew
     // rites" prompt; stopping the motion comes first.
     expect(sheet).toContain('stopMotion();\n      options.onClose?.();\n    },');
-    expect(sheet).toContain('onDispose: () => stopMotion(),');
+    // The dispose also unbinds the Rites tab's drag and stops its drawing's observer.
+    const dispose = sheet.slice(sheet.indexOf('    onDispose: () => {'), sheet.indexOf('    draw,\n  });'));
+    expect(dispose).toContain('drag.dispose();');
+    expect(dispose).toContain('stopMotion();');
   });
 });
 
@@ -346,18 +352,17 @@ describe("the sheet's controls", () => {
       '.rel-name-field',
       '.btn',
       '.btn-primary',
-      // The Faith sheet's own controls since batch UX9: the tabs, the rite
-      // chips, a town's menu toggle and its name, which opens the city screen.
+      // The Faith sheet's tabs.
       '.faith-tab',
-      '.faith-rite-chip',
-      '.faith-town-menu-toggle',
-      '.faith-town-link',
       // Batch UX11: the way from Religion & followers to Bonuses.
       '.faith-to-bonuses',
     ]) {
       const transform = declaration(selector, 'text-transform') ?? 'none';
       expect(`${selector}: ${transform}`).toBe(`${selector}: none`);
     }
+    // The Rites tab's controls (the tablets, the towns, the altar, "Light the
+    // best") have their own stylesheet, which shouts nowhere.
+    expect(source('ritesTab.css').replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/text-transform/);
   });
 
   it('never sets a control on this sheet in upper case from its own markup', () => {
@@ -436,10 +441,11 @@ describe('the retired agent', () => {
  * figure the town would actually be stamped with.
  */
 describe('the rites, in words', () => {
-  it('lists only the rites the table still teaches', () => {
+  it('lists only the rites the table still teaches, and of them only the ones the empire knows', () => {
     const tab = source('ritesTab.ts');
-    expect(tab).toContain('LIVE_RITE_IDS.filter((id) => known.has(id))');
-    expect(tab).toContain('LIVE_RITE_IDS.filter((id) => !known.has(id))');
+    // The user, 2026-11-26: "lets just hide every unavailable rite".
+    expect(tab).toContain('LIVE_RITE_IDS.filter((rite) => known.has(rite))');
+    expect(tab).not.toContain('!known.has(');
     expect(tab).not.toContain('RITE_IDS)');
     expect(tab).not.toContain('RELIGION.rites');
   });
@@ -459,8 +465,9 @@ describe('the rites, in words', () => {
     }
   });
 
-  it('asks the same teacher on this sheet and on the city screen', () => {
-    expect(source('ritesTab.ts')).toContain('`needs ${riteTeacherName(rite)}`');
+  it('asks the same teacher on the city screen as the sheet hands on', () => {
+    // The Rites tab shows no rite the empire lacks, so it names no teacher.
+    expect(source('ritesTab.ts')).not.toContain('riteTeacherName');
     const options = fn('controls.ts', 'riteOptions');
     expect(options).toContain('riteTeacherName(id)');
     expect(options).not.toContain('techDef(riteDef(id).tech)');

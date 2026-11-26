@@ -360,7 +360,7 @@ const ANNOUNCING = new Set([
   // **Its twin for faith** (Devotion batch DV3): the faith out of the bank and
   // `Player.faithSpent` raised, in one place. The seven places that spend faith
   // go through it, so six of them (`openFaithLadder`, `performRiteAt`,
-  // `empireRiteAt`, `chargeBank`, `purchaseItemAt` and `contributeAt`) left this
+  // `greatRiteAt`, `chargeBank`, `purchaseItemAt` and `contributeAt`) left this
   // list: they no longer write a bank of their own. `settleReroll` stays,
   // because its gold arm still writes the treasury.
   'state.ts#spendFaith',

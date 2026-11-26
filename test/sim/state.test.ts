@@ -694,7 +694,7 @@ describe("the research queue field", () => {
   });
 
   it('uses the current save schema version', () => {
-    expect(SCHEMA_VERSION).toBe(270);
+    expect(SCHEMA_VERSION).toBe(272);
   });
 });
 

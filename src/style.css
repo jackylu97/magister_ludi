@@ -263,14 +263,51 @@
   --face-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --face-num: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* --- the type scale (batch SS8, the Type board) --------------------------
-     Nine sizes, one a role. Text never goes under 11 px, and a sentence never
-     under 12 px: a hint is a sentence. The small steps (11 to 16) are the dense
-     interface, where a size is a role and not a level; the clear steps are from
-     a name to a heading (1.25x), a heading to a sheet title (1.6x), and a title
-     to the display face (1.375x). The board names them `--type-*`; here they
-     are `--size-*`, because `--type-*` already names the four chair-type inks.
-     `test/ui/typeScale.test.ts` pins the values and the floor. */
+  /* --- the type scale (ruled 2026-11-25 and 2026-11-26, `docs/flags.md`) ----
+     Two sets of sizes. The window's width alone decides which one is in
+     force, at the same width as `LARGE_WINDOW_MIN_WIDTH` in `councilLayout.ts`.
+
+     The small set, under 1600 px wide, is the default here. The roles have
+     the sizes they had before commit 10d51025: 11, 12, 13, 14, 16, 20, 32 and
+     44 px for the note, label, interface, body, name, heading, title and
+     display. The user ruled on 2026-11-26 that only a large window needed
+     larger text.
+
+     The large set, at 1600 px wide or more, is in the media query after this
+     block. There every role is a step of typescale.com's Major Second (a
+     ratio of 1.125) from a base of 18 px: 12.64, 14.22, 14.22, 16, 18, 22.78,
+     36.49 and 51.96 px. The label and the interface size are one step there.
+
+     The steps: `--scale-0` is `--scale-base` (16 px in the small set, 18 px in
+     the large set), and `--scale-minus-N` and `--scale-N` are N steps under
+     and over it. A rule that needs a size between the roles names a step. At
+     16 px the steps are 11.24, 12.64, 14.22, 16, 18, 20.25, 22.78, 25.63,
+     28.83, 32.44, 36.49, 41.05 and 46.18 px, near the plain sizes those rules
+     had before 10d51025 (18 for 17 to 19, 22.78 for 22 to 24, and so on).
+
+     The plate size (120 px) is a painting's caption and stays outside the
+     scale. The board named the roles `--type-*`; here they are `--size-*`,
+     because `--type-*` already names the four chair-type inks.
+
+     The floors: in the small set no text under 11 px and no sentence under
+     12 px; in the large set no text under 11.24 px and no sentence under
+     12.64 px. `--size-floor` is the floor of the set in force.
+     `test/ui/typeScale.test.ts` pins both sets and both floors. */
+  --scale-base: 16px;
+  --scale-ratio: 1.125;
+  --scale-0: var(--scale-base);
+  --scale-minus-1: calc(var(--scale-0) / var(--scale-ratio));
+  --scale-minus-2: calc(var(--scale-minus-1) / var(--scale-ratio));
+  --scale-minus-3: calc(var(--scale-minus-2) / var(--scale-ratio));
+  --scale-1: calc(var(--scale-0) * var(--scale-ratio));
+  --scale-2: calc(var(--scale-1) * var(--scale-ratio));
+  --scale-3: calc(var(--scale-2) * var(--scale-ratio));
+  --scale-4: calc(var(--scale-3) * var(--scale-ratio));
+  --scale-5: calc(var(--scale-4) * var(--scale-ratio));
+  --scale-6: calc(var(--scale-5) * var(--scale-ratio));
+  --scale-7: calc(var(--scale-6) * var(--scale-ratio));
+  --scale-8: calc(var(--scale-7) * var(--scale-ratio));
+  --scale-9: calc(var(--scale-8) * var(--scale-ratio));
   --size-plate: 120px;
   --size-display: 44px;
   --size-title: 32px;
@@ -280,6 +317,9 @@
   --size-ui: 13px;
   --size-label: 12px;
   --size-note: 11px;
+  /* The floor as a fixed size. A rule that sizes its text from a box (a card,
+     the government's banner) keeps it at this size or more with `max()`. */
+  --size-floor: 11px;
 
   /* --- component recipe ------------------------------------------------- */
   /* Since batch SS1 the recipe has two halves (the Main and Ornament boards).
@@ -316,9 +356,11 @@
      pennant's foot, the Q key and the arrow (`--empire-top-h`, 98 px at 56,
      where the two lines need 92). The commission chips start 8 px under it and
      take its width, both read off these numbers so neither can drift away
-     from the panel. The open panel grows down over the chips. */
+     from the panel. The open panel grows down over the chips. The width is
+     272 px at the type scale's 16 px base and grows with the type on a large
+     window (`--scale-0`), so the chips' lines keep their words. */
   --empire-banner-w: 56px;
-  --empire-panel-w: 272px;
+  --empire-panel-w: calc(var(--scale-0) * 17);
   /* The pennant's foot (its canton and swallowtail, 1.06 of its width, less
      the 1 px it starts above the card), then 3 px, the 20 px Q key, 4 px, the
      8 px arrow and 5 px. */
@@ -354,6 +396,26 @@
   --on-ink-soft: rgba(247, 242, 225, 0.62);
 
   font-family: var(--face-ui);
+}
+
+/* **A large window** (1600 px wide or more; the width alone decides): the
+   large set of the type scale. The base is 18 px, every role is a step of the
+   Major Second from it, and the floor is the smallest step at 16 px (11.24 px).
+   Only the tokens change here, so the rules that name them need no query of
+   their own. `LARGE_WINDOW_MIN_WIDTH` in `councilLayout.ts` is the same width. */
+@media (min-width: 1600px) {
+  :root {
+    --scale-base: 18px;
+    --size-display: var(--scale-9);
+    --size-title: var(--scale-6);
+    --size-heading: var(--scale-2);
+    --size-name: var(--scale-0);
+    --size-body: var(--scale-minus-1);
+    --size-ui: var(--scale-minus-2);
+    --size-label: var(--scale-minus-2);
+    --size-note: var(--scale-minus-3);
+    --size-floor: calc(16px / (1.125 * 1.125 * 1.125));
+  }
 }
 
 * {
@@ -1050,7 +1112,7 @@ body {
   padding: 0;
   overflow-y: auto;
   list-style: none;
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.35;
   color: var(--ink-soft);
 }
@@ -1226,7 +1288,7 @@ body {
   margin: 7px 0 0;
   font-family: var(--face-display);
   font-style: italic;
-  font-size: 1.05rem;
+  font-size: var(--size-name);
   line-height: 1.3;
   color: var(--ink-soft);
 }
@@ -1272,14 +1334,14 @@ body {
   margin: 2px 0 12px;
   font-family: var(--face-display);
   font-weight: 400;
-  font-size: 24px;
+  font-size: var(--scale-3);
   line-height: 1.1;
 }
 
 .landing-hint {
   margin: 12px 0 0;
   max-width: 62ch;
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -1396,7 +1458,7 @@ body {
   border-radius: 0;
   background: transparent;
   font-family: var(--face-ui);
-  font-size: 15px;
+  font-size: var(--size-body);
   line-height: 1.2;
   box-shadow: none;
 }
@@ -1474,7 +1536,7 @@ body {
   border-radius: 999px;
   background: var(--ink);
   color: var(--parchment);
-  font-size: 15px;
+  font-size: var(--size-body);
   box-shadow: var(--shadow);
 }
 
@@ -1602,7 +1664,7 @@ body {
   background: none;
   color: var(--parchment);
   font-family: var(--face-num);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -1690,7 +1752,7 @@ body {
   align-items: baseline;
   gap: 4px;
   font-family: var(--face-num);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -1705,7 +1767,7 @@ body {
 .civ-yield-icon {
   display: inline-flex;
   align-items: center;
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   white-space: nowrap;
 }
 
@@ -1812,7 +1874,7 @@ body {
   background: transparent;
   color: var(--parchment);
   font-family: var(--face-num);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -1875,11 +1937,13 @@ body {
    is measured; the sizes it picks between live here, in the stylesheet, and the
    script only names which one is in force.
 
-   The steps are 12.5px → 11.5px → 10.5px on the figures, the icons sized with
-   them (they are `em` masks, so they follow their chip's own face), and the
-   gaps closing with both. Nothing below the bar buttons' own 11px value, and
-   every figure stays the tabular mono face — a smaller number, never a
-   different kind of number. `overflow-x: auto` stays on the strip above as the
+   The steps on the figures are the interface size, then the note size, then
+   the floor (`--size-floor`): 13, 11 and 11 px under 1600 px wide, and
+   14.22, 12.64 and 11.24 px on a large window. The icons are sized
+   with them (they are `em` masks, so they follow their chip's own face), and
+   the gaps close at both steps. Nothing goes under the floor, so on an
+   ordinary window the second step closes the gaps only. Every figure stays
+   the tabular mono face: a smaller number, never a different kind of number. `overflow-x: auto` stays on the strip above as the
    floor under all of this, for a width no step could answer; the ruling is
    that the steps fire first, and at the second step the row is a third
    narrower than the one that scrolled. */
@@ -1890,7 +1954,7 @@ body {
 .civ-yields.is-tight .civ-yield,
 .civ-yields.is-tight .civ-yield-icon,
 .civ-yields.is-tight .civ-meter {
-  font-size: 11.5px;
+  font-size: var(--size-note);
 }
 
 .civ-yields.is-tight .civ-meter-icon {
@@ -1908,7 +1972,7 @@ body {
 .civ-yields.is-tighter .civ-yield,
 .civ-yields.is-tighter .civ-yield-icon,
 .civ-yields.is-tighter .civ-meter {
-  font-size: var(--size-note);
+  font-size: var(--size-floor);
 }
 
 .civ-yields.is-tighter .civ-meter-icon {
@@ -2454,7 +2518,7 @@ button.log-entry:active {
   margin: 0;
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
@@ -2912,7 +2976,7 @@ button.log-entry:active {
    window in which a wager staked on this age can still be met. */
 .status-left {
   font-family: var(--face-num);
-  font-size: 11.5px;
+  font-size: var(--size-note);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--y-food-lit);
@@ -4249,7 +4313,10 @@ kbd {
    right of this column, so it never covers a chip and no chip moves when it
    opens. */
 :root {
-  --commission-chip-h: 38px;
+  /* 38 px at the 16 px base: two lines of the chip's text and its padding. It
+     grows with the type on a large window (`--scale-0`), and the rail's cap
+     reads the drawn height (`chipCap`). */
+  --commission-chip-h: calc(var(--scale-0) * 2.375);
   --commission-chip-gap: 8px;
 }
 
@@ -4421,7 +4488,8 @@ body:has(.empire-corner.is-open) #hud-commissions {
   left: calc(100% + 8px);
   z-index: 2;
   display: none;
-  width: 260px;
+  /* 260 px at the 16 px base, and wider with the type on a large window. */
+  width: calc(var(--scale-0) * 16.25);
   padding: 9px 11px;
   border: 1px solid var(--edge);
   border-radius: var(--paper-radius);
@@ -4492,7 +4560,7 @@ body:has(.empire-corner.is-open) #hud-commissions {
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: var(--size-note);
 }
 
 .goal-label {
@@ -4561,7 +4629,7 @@ body:has(.empire-corner.is-open) #hud-commissions {
   padding-top: 6px;
   border-top: 1px dashed var(--rule);
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: var(--size-note);
 }
 
 .scaler-label {
@@ -4763,7 +4831,7 @@ body:has(.empire-corner.is-open) #hud-commissions {
 
 /* The chronicle's ❧. */
 .turn-tool-glyph {
-  font-size: 19px;
+  font-size: var(--scale-1);
   line-height: 1;
 }
 
@@ -4785,7 +4853,7 @@ body:has(.empire-corner.is-open) #hud-commissions {
 }
 
 .turn-tool-value {
-  font-size: 11.5px;
+  font-size: var(--size-note);
   font-weight: 700;
   color: var(--ink);
 }
@@ -5233,7 +5301,7 @@ body.has-diplomatic-offers .end-turn-list {
 .turn-splash.is-seat {
   /* Set for Newsreader with the Fraunces name beside it (batch SS1b). */
   padding: 6.5px 16px 5.5px;
-  font-size: 1.15rem;
+  font-size: var(--scale-1);
   background: var(--teal);
   box-shadow: 4px 4px 0 var(--ink);
 }
@@ -5242,7 +5310,7 @@ body.has-diplomatic-offers .end-turn-list {
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 100;
   font-weight: 600;
-  font-size: 1.05rem;
+  font-size: var(--size-name);
 }
 
 .turn-splash.is-leaving {
@@ -5649,7 +5717,7 @@ body.has-diplomatic-offers .end-turn-list {
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 90;
   font-weight: 600;
-  font-size: 1.05rem;
+  font-size: var(--size-name);
   letter-spacing: -0.005em;
 }
 
@@ -5837,7 +5905,7 @@ body.has-diplomatic-offers .end-turn-list {
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 110;
   font-weight: 600;
-  font-size: 21px;
+  font-size: var(--size-heading);
   line-height: 1.05;
   letter-spacing: -0.015em;
 }
@@ -5962,7 +6030,7 @@ body.has-diplomatic-offers .end-turn-list {
   font-family: var(--face-display);
   font-variation-settings: normal;
   font-weight: 400;
-  font-size: 26px;
+  font-size: var(--scale-4);
   line-height: 1;
   letter-spacing: 0;
   /* The one thing in the head allowed to give is a long name: it ellipsises
@@ -6163,7 +6231,7 @@ body.has-diplomatic-offers .end-turn-list {
   background: var(--parchment);
   color: var(--ink);
   font-family: var(--face-num);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   line-height: 1;
   letter-spacing: normal;
@@ -7042,7 +7110,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--face-display);
-  font-size: 17px;
+  font-size: var(--scale-1);
   line-height: 1.1;
 }
 
@@ -7057,7 +7125,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
 .city-prod-idle {
   margin: 0;
   font-family: var(--face-display);
-  font-size: 15px;
+  font-size: var(--size-body);
   color: var(--ink-soft);
 }
 
@@ -7142,7 +7210,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
   background: transparent;
   color: var(--ink);
   font-family: var(--face-ui);
-  font-size: 15px;
+  font-size: var(--size-body);
   line-height: 1;
   letter-spacing: normal;
   text-transform: none;
@@ -7393,7 +7461,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
   background: var(--parchment);
   color: var(--ink);
   font-family: var(--face-ui);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 700;
   line-height: 1;
   box-shadow: var(--paper-shadow);
@@ -7493,7 +7561,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
 
 .city-yield-value {
   font-family: var(--face-num);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -8721,7 +8789,7 @@ p.city-trade-link {
    took the italic off `.tile-requires`, `.city-prod-idle` and `.city-rite-says`. */
 .city-built .hint {
   font-family: var(--face-display);
-  font-size: 15px;
+  font-size: var(--size-body);
   line-height: 1.35;
   color: var(--ink-soft);
 }
@@ -8794,7 +8862,7 @@ p.city-trade-link {
 
 .unit-stat-value {
   font-family: var(--face-num);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -9080,7 +9148,7 @@ p.city-trade-link {
 .tech-title {
   margin: 0;
   font-family: var(--face-display);
-  font-size: 1.7rem;
+  font-size: var(--scale-4);
   font-weight: 400;
   line-height: 1;
   color: var(--parchment);
@@ -9126,7 +9194,7 @@ p.city-trade-link {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--parchment);
-  font-size: 15px;
+  font-size: var(--size-body);
   line-height: 1;
   cursor: pointer;
 }
@@ -9723,7 +9791,7 @@ p.city-trade-link {
 
 .tech-unlock-name {
   flex: 1;
-  font-size: 11.5px;
+  font-size: var(--size-note);
 }
 
 .tech-unlock-note {
@@ -9794,7 +9862,7 @@ p.city-trade-link {
   border-color: var(--gilt);
   background: var(--ink);
   color: var(--parchment);
-  font-size: 1.5rem;
+  font-size: var(--scale-3);
 }
 
 /* With a small line under the name (the charter's line or what the discovery
@@ -10258,7 +10326,7 @@ p.city-trade-link {
 .abacus-title {
   margin: 0;
   font-family: var(--face-display);
-  font-size: 1.7rem;
+  font-size: var(--scale-4);
   font-weight: 400;
   line-height: 1;
   color: var(--ink);
@@ -10272,7 +10340,7 @@ p.city-trade-link {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--size-body);
   line-height: 1;
   cursor: pointer;
 }
@@ -10335,7 +10403,7 @@ p.city-trade-link {
   transform: translate(0, -50%);
   padding-left: 12px;
   font-family: var(--face-num);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -10475,7 +10543,7 @@ p.city-trade-link {
 /* The one number the card exists to show. Tabular, like every number here. */
 .combat-strength-figure {
   font-family: var(--face-num);
-  font-size: 19px;
+  font-size: var(--scale-1);
   font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -10710,7 +10778,7 @@ p.city-trade-link {
 .turn-splash.is-victory {
   /* Set for Newsreader with the Fraunces name beside it (batch SS1b). */
   padding: 17px 34px 15px;
-  font-size: 2.6rem;
+  font-size: var(--scale-8);
   background: var(--ink);
   box-shadow: 8px 8px 0 var(--vermilion);
 }
@@ -10745,7 +10813,9 @@ p.city-trade-link {
 .info-card {
   position: fixed;
   z-index: 45;
-  max-width: 274px;
+  /* 274 px at the 16 px base; a large window's larger type takes a wider
+     card, so a breakdown's rows are not cut shorter than they were. */
+  max-width: calc(var(--scale-0) * 17.125);
   padding: 9px 11px 10px;
   border: 1px solid var(--edge);
   border-radius: var(--paper-radius);
@@ -11456,14 +11526,14 @@ p.city-trade-link {
 
 .offer-answer-glyph {
   font-family: var(--face-ui);
-  font-size: 15px;
+  font-size: var(--size-body);
   line-height: 1;
   opacity: 0.85;
 }
 
 .offer-answer-label {
   font-family: var(--face-ui);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -11471,7 +11541,7 @@ p.city-trade-link {
 /* Tabular mono, because it is a number and every number in this interface is. */
 .offer-answer-figure {
   font-family: var(--face-num);
-  font-size: 11.5px;
+  font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
@@ -11506,7 +11576,7 @@ p.city-trade-link {
   background: var(--gilt);
   color: var(--ink);
   font-family: var(--face-ui);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   box-shadow: var(--paper-shadow);
   cursor: pointer;
 }
@@ -11532,7 +11602,7 @@ p.city-trade-link {
 .offer-title {
   margin: 0;
   font-family: var(--face-display);
-  font-size: 1.9rem;
+  font-size: var(--scale-5);
   font-weight: 400;
   line-height: 1.1;
 }
@@ -11791,13 +11861,13 @@ p.city-trade-link {
   background: var(--ink);
   color: var(--parchment);
   font-family: var(--face-num);
-  font-size: 0.72rem;
+  font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
 }
 
 .offer-option-title {
   font-family: var(--face-name);
-  font-size: 1.05rem;
+  font-size: var(--size-name);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -11806,27 +11876,27 @@ p.city-trade-link {
    other number in this interface is: mono and tabular. */
 .offer-payoff {
   font-family: var(--face-num);
-  font-size: 0.95rem;
+  font-size: var(--size-name);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .offer-note {
   font-family: var(--face-ui);
-  font-size: 0.78rem;
+  font-size: var(--size-label);
   font-weight: 600;
   color: var(--teal);
 }
 
 .offer-warning {
   font-family: var(--face-ui);
-  font-size: 0.78rem;
+  font-size: var(--size-label);
   color: var(--vermilion);
 }
 
 .offer-flavor {
   font-family: var(--face-name);
-  font-size: 0.82rem;
+  font-size: var(--size-ui);
   font-style: italic;
   line-height: 1.35;
   color: var(--ink-soft);
@@ -12591,7 +12661,7 @@ p.city-trade-link {
   flex: 1 1 auto;
   min-width: 0;
   font-family: var(--face-name);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
@@ -12821,7 +12891,7 @@ p.city-trade-link {
 
 .save-name {
   font-family: var(--face-ui);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -13070,7 +13140,7 @@ p.city-trade-link {
      the middle of the × beside it. Was 2px for Instrument Serif. */
   margin: -1px 0 0;
   font-family: var(--face-display);
-  font-size: 30px;
+  font-size: var(--scale-5);
   font-weight: 400;
   line-height: 1;
   color: var(--ink);
@@ -13096,7 +13166,7 @@ p.city-trade-link {
   border: var(--border-thin) solid currentColor;
   border-radius: var(--radius-sm);
   background: transparent;
-  font-size: 15px;
+  font-size: var(--size-body);
   line-height: 1;
   color: var(--ink);
   cursor: pointer;
@@ -13316,7 +13386,7 @@ p.city-trade-link {
 .sc-gov-name {
   margin: 0;
   font-family: var(--face-display);
-  font-size: 24px;
+  font-size: var(--scale-3);
   font-weight: 400;
   line-height: 1.1;
   color: var(--ink);
@@ -13325,7 +13395,7 @@ p.city-trade-link {
 .sc-flavor {
   margin: 6px 0 0;
   font-family: var(--face-name);
-  font-size: 12px;
+  font-size: var(--size-label);
   font-style: italic;
   color: var(--ink-soft);
 }
@@ -13333,7 +13403,7 @@ p.city-trade-link {
 .sc-none {
   margin: 4px 0 0;
   font-family: var(--face-name);
-  font-size: 12px;
+  font-size: var(--size-label);
   font-style: italic;
   color: var(--ink-faint);
 }
@@ -13347,7 +13417,7 @@ p.city-trade-link {
 .sc-clause {
   position: relative;
   font-family: var(--face-ui);
-  font-size: 12px;
+  font-size: var(--size-label);
   line-height: 1.5;
   color: var(--ink);
 }
@@ -13376,7 +13446,7 @@ p.city-trade-link {
   gap: 4px 8px;
   margin: 0;
   font-family: var(--face-num);
-  font-size: 12px;
+  font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -13435,7 +13505,7 @@ p.city-trade-link {
   flex: 0 0 100%;
   margin: 0;
   font-family: var(--face-display);
-  font-size: 18px;
+  font-size: var(--scale-1);
   color: var(--ink);
 }
 
@@ -13443,7 +13513,7 @@ p.city-trade-link {
   flex: 1 1 320px;
   margin: 0;
   font-family: var(--face-ui);
-  font-size: 12px;
+  font-size: var(--size-label);
   color: var(--ink-soft);
 }
 
@@ -13522,7 +13592,7 @@ p.city-trade-link {
 .sc-slot-struck {
   flex: none;
   font-family: var(--face-num);
-  font-size: 13px;
+  font-size: var(--size-ui);
   line-height: 1;
   color: var(--vermilion);
   opacity: 0.75;
@@ -13530,7 +13600,7 @@ p.city-trade-link {
 
 .sc-slot-type {
   font-family: var(--face-num);
-  font-size: 11px;
+  font-size: var(--size-note);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -13565,7 +13635,7 @@ p.city-trade-link {
 
 .sc-slot-card {
   font-family: var(--face-name);
-  font-size: 13px;
+  font-size: var(--size-ui);
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
@@ -13575,7 +13645,7 @@ p.city-trade-link {
 .sc-slot-empty {
   margin-top: auto;
   font-family: var(--face-name);
-  font-size: 12px;
+  font-size: var(--size-label);
   font-style: italic;
   color: var(--ink-faint);
 }
@@ -13695,7 +13765,7 @@ p.city-trade-link {
 
 .sc-chair-empty .sc-slot-empty {
   font-family: var(--face-num);
-  font-size: 11px;
+  font-size: var(--size-note);
   font-style: normal;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -13783,7 +13853,7 @@ p.city-trade-link {
 }
 
 .sc-chair-plate .sc-slot-type {
-  font-size: 11px;
+  font-size: var(--size-note);
   font-weight: 500;
   color: var(--ink);
 }
@@ -13818,14 +13888,14 @@ p.city-trade-link {
 
 .sc-hand-name {
   font-family: var(--face-name);
-  font-size: 13px;
+  font-size: var(--size-ui);
   font-weight: 600;
   color: var(--ink);
 }
 
 .sc-hand-say {
   font-family: var(--face-ui);
-  font-size: 11px;
+  font-size: var(--size-note);
   color: var(--ink-soft);
 }
 
@@ -13893,7 +13963,7 @@ p.city-trade-link {
 .sc-commit-problem {
   margin: 0;
   font-family: var(--face-ui);
-  font-size: 11px;
+  font-size: var(--size-note);
   line-height: 1.4;
 }
 
@@ -14026,7 +14096,7 @@ p.city-trade-link {
 .sc-card-name {
   margin: 2px 0 0;
   font-family: var(--face-name);
-  font-size: 13.5px;
+  font-size: var(--size-body);
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
@@ -14034,7 +14104,7 @@ p.city-trade-link {
 
 .sc-card-type {
   font-family: var(--face-num);
-  font-size: 11px;
+  font-size: var(--size-note);
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -14051,7 +14121,7 @@ p.city-trade-link {
 }
 
 .sc-card .sc-clause {
-  font-size: 11.5px;
+  font-size: var(--size-note);
   line-height: 1.4;
 }
 
@@ -14122,7 +14192,7 @@ p.city-trade-link {
 }
 
 .sc-card.suit-entry .suit-row-name {
-  font-size: 13.5px;
+  font-size: var(--size-body);
 }
 
 /* A card that lifts when you point at it is the whole of this screen's motion,
@@ -14153,7 +14223,7 @@ p.city-trade-link {
 
 .sc-live-line {
   font-family: var(--face-ui);
-  font-size: 11px;
+  font-size: var(--size-note);
   color: var(--ink-soft);
 }
 
@@ -14342,7 +14412,7 @@ p.city-trade-link {
    figures, and centred under the wheel it belongs to. */
 .rel-rung-line {
   margin: 0 0 6px;
-  font-size: 11.5px;
+  font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--ink-soft);
@@ -14378,7 +14448,7 @@ p.city-trade-link {
   border-bottom: var(--border-thin) dashed var(--ink-line);
   background: transparent;
   font-family: var(--face-display);
-  font-size: 22px;
+  font-size: var(--scale-3);
   color: var(--ink);
   text-transform: none;
 }
@@ -14612,7 +14682,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 
 .faith-rite-paused {
   margin: 0;
-  font-size: 11.5px;
+  font-size: var(--size-note);
   color: var(--ink-soft);
 }
 
@@ -14792,7 +14862,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   overflow: hidden;
   white-space: nowrap;
   font-family: var(--face-num);
-  font-size: 11.5px;
+  font-size: var(--size-note);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -14831,7 +14901,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   color: var(--ink);
   box-shadow: var(--paper-shadow);
   font-family: var(--face-ui);
-  font-size: 11.5px;
+  font-size: var(--size-note);
   font-weight: 600;
   letter-spacing: normal;
   text-transform: none;
@@ -14929,7 +14999,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 
 .faith-line-bank {
   font-family: var(--face-num);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--y-faith);
@@ -15750,14 +15820,14 @@ button.faith-rite-chip:hover:not(.is-on) {
 }
 
 .faith-ghost-glyph {
-  font-size: 18px;
+  font-size: var(--scale-1);
   line-height: 1;
   opacity: 0.55;
 }
 
 .faith-ghost-title {
   font-family: var(--face-name);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   font-style: italic;
   font-weight: 500;
   color: var(--ink-soft);
@@ -15838,7 +15908,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 
 .faith-count-value {
   font-family: var(--face-num);
-  font-size: 18px;
+  font-size: var(--scale-1);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--y-faith);
@@ -15857,7 +15927,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -15898,7 +15968,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 
 .faith-follow-title {
   margin: 0 0 4px;
-  font-size: 11.5px;
+  font-size: var(--size-note);
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -16699,7 +16769,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   max-width: 36ch;
   font-family: var(--face-display);
   font-style: italic;
-  font-size: 0.86rem;
+  font-size: var(--size-body);
   line-height: 1.4;
   color: var(--ink-faint);
 }
@@ -17029,7 +17099,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 .unit-epigram {
   margin: 10px 0 0;
   font-family: var(--face-display);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-style: italic;
   line-height: 1.3;
   color: var(--ink-soft);
@@ -17284,7 +17354,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 .triumph-pays-figure {
   color: var(--ink);
   font-family: var(--face-num);
-  font-size: 1.5rem;
+  font-size: var(--scale-3);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
@@ -17394,7 +17464,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 .confirm-title {
   margin: 0;
   font-family: var(--face-display);
-  font-size: 1.5rem;
+  font-size: var(--scale-3);
   font-weight: 400;
   line-height: 1.1;
 }
@@ -17584,7 +17654,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   background: var(--parchment);
   border-bottom: 1px solid var(--ink);
   font-family: var(--face-display);
-  font-size: 22px;
+  font-size: var(--scale-3);
   font-weight: 400;
 }
 
@@ -17600,7 +17670,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   padding-bottom: 4px;
   border-bottom: var(--border-thin) solid var(--ink);
   font-family: var(--face-display);
-  font-size: 17px;
+  font-size: var(--scale-1);
   font-weight: 400;
   color: var(--ink);
 }
@@ -17674,7 +17744,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 .cmp-entry-name {
   margin: 0;
   font-family: var(--face-name);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
@@ -17686,7 +17756,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   justify-content: center;
   flex: 0 0 22px;
   height: 22px;
-  font-size: 15px;
+  font-size: var(--size-body);
   line-height: 1;
 }
 
@@ -17876,21 +17946,8 @@ button.faith-rite-chip:hover:not(.is-on) {
   margin: 0;
 }
 
-/* =========================================================================
-   The Caravans — the ledger a route is hired out of (batch R2).
-
-   Rewritten with the sheet (`src/ui/tradeScreen.ts`). The screen it replaces
-   was a split: running routes down the left, a table of every ordered pair
-   down the right. This one is a **book** — a masthead, a row of cut index
-   tabs, and one leaf under them — because the ruling of 2026-09-09 is that
-   the sheet's job is to recommend rather than to enumerate.
-
-   Gilt is this sheet's one accent, and that is the user's own reasoning:
-   *"that fits the theme of 'trade routes are for gold/economy'"*. It lives on
-   the **inner edge of a tab** and nowhere else — in particular there is no
-   gilt hairline under the tab rule, which is the final mark of record; the ink
-   rule stands alone.
-   ========================================================================= */
+/* The Caravans and Roads screen's look lives in src/ui/tradeScreen.css since
+   the chart and the route book (2026-11-26). */
 
 /* A small verb, for a row that carries two of them beside its figures. `.btn`
    is sized for a panel's action list and three of those in a 320px column is
@@ -17904,594 +17961,6 @@ button.faith-rite-chip:hover:not(.is-on) {
   font-size: var(--size-note);
 }
 
-.trade-book {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-/* --- the masthead -------------------------------------------------------
-   The seat's name, the purse and the idle slots — and no turn (the user's
-   mark: no clock line in a masthead). The two figures are the two the whole
-   sheet is gated on. */
-.trade-masthead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-
-.trade-masthead-title {
-  margin: 0;
-  font-family: var(--face-display);
-  font-weight: 400;
-  font-size: 26px;
-  letter-spacing: 0.01em;
-}
-
-.trade-masthead-title em {
-  font-style: italic;
-  color: var(--ink-soft);
-}
-
-.trade-purse {
-  margin: 0;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
-.trade-purse b {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-/* The carts bought and standing about (R4): the purse line's fact said once
-   more in words, so the Send button's behaviour is not something a player has to
-   discover by pressing it. Facts, compact, no flavour. */
-.trade-idle-carts {
-  margin: 3px 0 0;
-  font-family: var(--face-ui);
-  font-size: 11.5px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
-.trade-idle-carts b {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  font-weight: 500;
-}
-
-/* --- the index's filters ---------------------------------------------------
-   The light touch (Quiet Table, build stage 1; frame a3): the four cut tabs
-   are filter chips, with today's words and counts. A chip is a mono pill with
-   the paper's edge; the open one is ink with parchment type. Only the look
-   changed: they are still the tabs they were, one open at a time. */
-.trade-index {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 14px 0 0;
-  padding: 0 2px;
-}
-
-.trade-tab {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 10px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink-soft);
-  font: 500 var(--size-note) / 1.4 var(--face-num);
-  letter-spacing: 0;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.trade-tab:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.trade-tab-n {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-faint);
-}
-
-.trade-tab[aria-selected='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--parchment);
-}
-
-.trade-tab[aria-selected='true'] .trade-tab-n {
-  color: var(--parchment);
-  opacity: 0.75;
-}
-
-.trade-tab:focus-visible {
-  outline: 2.5px solid var(--vermilion);
-  outline-offset: 2px;
-}
-
-.trade-pane {
-  min-height: 0;
-  padding: 18px 2px 4px;
-  overflow-y: auto;
-}
-
-/* --- the recommendations -------------------------------------------------
-   Purpose groups, each a grid of compact bordered cards. An empty group is
-   never built (`recommendedGroups`), so there is no empty state to dress. */
-.trade-purpose + .trade-purpose {
-  margin-top: 22px;
-}
-
-.trade-purpose-head {
-  margin-bottom: 9px;
-}
-
-.trade-purpose-title {
-  margin: 0;
-  font-family: var(--face-display);
-  font-weight: 400;
-  font-size: 19px;
-}
-
-.trade-purpose-title small {
-  margin-left: 10px;
-  font-family: var(--face-ui);
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
-  color: var(--ink-soft);
-}
-
-.trade-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 8px 12px;
-}
-
-.trade-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px 8px 12px;
-  border: 1.5px solid var(--ink);
-  background: var(--parchment);
-}
-
-/* The best card in each group carries the hard shadow and a hedera — the one
-   piece of emphasis on the tab, because "which of these three" is the only
-   question left once the group has answered "which three". */
-.trade-card.is-best {
-  box-shadow: var(--shadow-sm);
-}
-
-.trade-card.is-best .trade-card-pair::before {
-  content: '❧ ';
-  color: var(--vermilion);
-  font-size: var(--size-ui);
-}
-
-.trade-card-pair {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-family: var(--face-name);
-  font-size: 15px;
-  color: var(--ink);
-}
-
-.trade-arrow {
-  color: var(--ink-faint);
-}
-
-/* A rival's town in the rival's own ink — the teal every other surface names a
-   foreign empire in. */
-.trade-rival {
-  color: var(--teal);
-}
-
-.trade-card-chips {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.trade-yields {
-  margin-left: 4px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
-}
-
-/* --- a figure in its voice's ink (batch R3) ------------------------------
-   The user, 2026-09-09: *"colorize the yields in the trade screen"* — every
-   yield figure on every card and table of this sheet takes its voice's colour,
-   **the mark and the number alike**, as the mock drew them.
-
-   One span per voice, written by `setTradeFigures` (`tradeScreen.ts`), and the
-   colour is set once on it: the drawn mark inside is a `currentColor`-masked
-   element (`yieldMark.ts`), so it takes the figure's ink by construction and
-   there is no second rule to disagree with. The six tokens are the specimen's
-   own — the same ones a tile's yields and a city panel's chips are set in — and
-   the parchment values rather than the lit ones, because this sheet is a book.
-
-   The face is restated here rather than left to the container: a run sits in a
-   flex row on a card and in a `td.is-num` in the two tables, and a number on
-   this sheet is tabular mono wherever it stands. */
-.trade-yield {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.trade-yield.is-food {
-  color: var(--y-food);
-}
-.trade-yield.is-production {
-  color: var(--y-prod);
-}
-.trade-yield.is-gold {
-  color: var(--y-gold);
-}
-.trade-yield.is-science {
-  color: var(--y-sci);
-}
-.trade-yield.is-culture {
-  color: var(--y-cul);
-}
-.trade-yield.is-faith {
-  color: var(--y-faith);
-}
-
-.trade-chip {
-  padding: 4px 7px 3px;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: none;
-  color: var(--ink-soft);
-  font: 500 var(--size-note)/1 var(--face-ui);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-button.trade-chip {
-  cursor: pointer;
-}
-
-.trade-chip.is-sea {
-  border-color: var(--teal);
-  color: var(--teal);
-}
-
-.trade-chip.is-abroad {
-  border-color: var(--grape);
-  color: var(--grape);
-}
-
-.trade-chip.is-on {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--parchment);
-}
-
-.trade-chip:focus-visible {
-  outline: 2px solid var(--vermilion);
-  outline-offset: 2px;
-}
-
-/* The Land | Sea control. Two halves of one lozenge, the pressed side in ink,
-   the impossible side greyed — never prose, anywhere on this sheet. */
-.trade-mode {
-  display: inline-flex;
-  overflow: hidden;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-}
-
-.trade-mode button {
-  appearance: none;
-  padding: 4px 8px 3px;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: 500 var(--size-note)/1 var(--face-ui);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.trade-mode button + button {
-  border-left: 1px solid var(--ink);
-}
-
-.trade-mode button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--parchment);
-}
-
-.trade-mode button[disabled] {
-  color: var(--ink-line);
-  cursor: default;
-}
-
-.trade-mode button:focus-visible {
-  outline: 2px solid var(--vermilion);
-  outline-offset: -2px;
-}
-
-/* The facts line: every figure tabular mono, every label the copy face. */
-.trade-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 14px;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 11.5px;
-  color: var(--ink-soft);
-}
-
-.trade-fact-k {
-  margin-right: 4px;
-  font-family: var(--face-ui);
-  letter-spacing: 0.04em;
-}
-
-.trade-card-foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.trade-price {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--size-ui);
-}
-
-.trade-price small {
-  margin-left: 4px;
-  font-family: var(--face-ui);
-  font-size: var(--size-note);
-  color: var(--ink-soft);
-}
-
-/* A Send that re-uses a cart spends nothing, and the slot the price stands in
-   says so rather than quoting a figure the press would not pay (R4). */
-.trade-price.is-free {
-  color: var(--ink-soft);
-}
-
-.trade-send {
-  appearance: none;
-  padding: 6px 10px 5px;
-  border: 1.5px solid var(--ink);
-  background: var(--ink);
-  color: var(--parchment);
-  font: 600 var(--size-note)/1 var(--face-ui);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.trade-send:hover:not([disabled]) {
-  background: var(--vermilion);
-  border-color: var(--vermilion);
-}
-
-.trade-send:focus-visible {
-  outline: 2.5px solid var(--vermilion);
-  outline-offset: 2px;
-}
-
-.trade-send[disabled] {
-  border-color: var(--rule);
-  background: none;
-  color: var(--ink-line);
-  cursor: default;
-}
-
-/* The quiet twin — Cancel. A verb that undoes something is never the loudest
-   thing in its row. */
-.trade-send.is-quiet {
-  border-color: var(--rule);
-  background: none;
-  color: var(--ink-soft);
-}
-
-/* --- the two tables (Running, All routes) -------------------------------- */
-.trade-wrap {
-  overflow-x: auto;
-}
-
-.trade-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--size-ui);
-}
-
-.trade-table th {
-  padding: 4px 8px 6px 0;
-  border-bottom: 1px solid var(--rule);
-  font: 500 var(--size-note)/1 var(--face-ui);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: left;
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
-.trade-table td {
-  padding: 6px 8px 6px 0;
-  border-bottom: 1px dotted var(--rule);
-  vertical-align: baseline;
-}
-
-.trade-table td.is-num,
-.trade-table th.is-num {
-  text-align: right;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.trade-table td .trade-send {
-  padding: 5px 8px 4px;
-  font-size: var(--size-note);
-}
-
-.trade-table td .trade-send + .trade-send {
-  margin-left: 4px;
-}
-
-/* A cell that is a door: the route's name pans the camera to its cart. */
-.trade-linkish {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.trade-linkish:hover {
-  color: var(--vermilion);
-}
-
-/* --- the full list's controls and folds ---------------------------------- */
-.trade-filters {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-  font-size: var(--size-label);
-  color: var(--ink-soft);
-}
-
-.trade-origin {
-  border-top: 1px solid var(--rule);
-}
-
-.trade-origin:last-of-type {
-  border-bottom: 1px solid var(--rule);
-}
-
-.trade-origin summary {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: baseline;
-  gap: 16px;
-  padding: 10px 4px;
-  list-style: none;
-  cursor: pointer;
-  font-family: var(--face-name);
-  font-size: 15px;
-}
-
-.trade-origin summary::-webkit-details-marker {
-  display: none;
-}
-
-.trade-origin summary::before {
-  content: '▸';
-  display: inline-block;
-  width: 14px;
-  font-family: var(--face-ui);
-  font-size: var(--size-label);
-  color: var(--ink-faint);
-}
-
-.trade-origin[open] summary::before {
-  content: '▾';
-}
-
-.trade-origin-count {
-  font-family: var(--face-ui);
-  font-size: var(--size-label);
-  color: var(--ink-faint);
-}
-
-.trade-origin-slots {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--size-label);
-  color: var(--ink-soft);
-}
-
-/* A ledger with nothing spare says so in the one alarm colour this sheet has. */
-.trade-origin-slots.is-full {
-  color: var(--vermilion);
-}
-
-.trade-origin .trade-wrap {
-  margin: 0 0 12px 18px;
-}
-
-/* --- the unavailable ----------------------------------------------------- */
-.trade-reason + .trade-reason {
-  margin-top: 16px;
-}
-
-/* A refusal's heading names a **state** — "Already running", "Out of reach" —
-   so it takes the sheet's own ink, stated on the element rather than inherited:
-   only the reducer's sentence under it is a *lack*, and only that wears the
-   wanting voice (`test/ui/wantingVoice.test.ts` reads both halves). */
-.trade-reason-title {
-  margin: 0 0 6px;
-  color: var(--ink);
-  font-family: var(--face-display);
-  font-weight: 400;
-  font-size: 17px;
-}
-
-.trade-reason-title small {
-  margin-left: 8px;
-  font-family: var(--face-ui);
-  font-size: var(--size-label);
-  color: var(--ink-faint);
-}
-
-.trade-reason-list {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--ink-soft);
-}
-
-.trade-reason-list li {
-  padding: 2px 0;
-}
-
-.trade-reason-list b {
-  font-family: var(--face-name);
-  font-size: var(--size-body);
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.trade-reason-why {
-  margin-left: 8px;
-}
 
 
 
@@ -18547,7 +18016,7 @@ body.compendium-page {
 .compendium-title {
   margin: 2px 0 0;
   font-family: var(--face-display);
-  font-size: 34px;
+  font-size: var(--size-title);
   font-weight: 400;
   line-height: 1;
   color: var(--ink);
@@ -18692,7 +18161,7 @@ body.compendium-page {
   text-align: center;
   font-family: var(--face-display);
   font-style: italic;
-  font-size: 1.02rem;
+  font-size: var(--size-name);
   color: var(--ink-soft);
 }
 
@@ -18708,7 +18177,7 @@ body.compendium-page {
   align-items: center;
   gap: 6px;
   font-family: var(--face-name);
-  font-size: 0.92rem;
+  font-size: var(--size-body);
 }
 
 /* The wire: the beads in a row, wrapping rather than scrolling, because a rod
@@ -18729,7 +18198,7 @@ body.compendium-page {
   flex: 0 0 auto;
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: 0.86rem;
+  font-size: var(--size-body);
   color: var(--ink-soft);
 }
 
@@ -18740,7 +18209,7 @@ body.compendium-page {
   background: transparent;
   padding: 2px 8px;
   font-family: var(--face-ui);
-  font-size: 0.76rem;
+  font-size: var(--size-label);
   color: var(--ink-soft);
   cursor: pointer;
 }
@@ -18776,7 +18245,7 @@ body.compendium-page {
   margin: 0 0 4px;
   font-family: var(--face-display);
   font-style: italic;
-  font-size: 1.02rem;
+  font-size: var(--size-name);
   color: var(--ink-soft);
 }
 
@@ -18798,7 +18267,7 @@ body.compendium-page {
 
 .bead-rod-name {
   font-family: var(--face-name);
-  font-size: 0.95rem;
+  font-size: var(--size-name);
 }
 
 .bead-pane {
@@ -18833,7 +18302,7 @@ body.compendium-page {
   margin: 0;
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: 0.8rem;
+  font-size: var(--size-ui);
   color: var(--ink-soft);
 }
 
@@ -18885,13 +18354,13 @@ body.compendium-page {
 
 .bead-card-deed {
   margin: 4px 0 0;
-  font-size: 0.88rem;
+  font-size: var(--size-body);
   line-height: 1.35;
 }
 
 .bead-card-deferred {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--size-ui);
   font-style: italic;
   color: var(--ink-faint);
 }
@@ -18904,7 +18373,7 @@ body.compendium-page {
 .bead-card-gate {
   margin: 4px 0 0;
   font-family: var(--face-num);
-  font-size: 0.78rem;
+  font-size: var(--size-label);
   color: var(--ink-soft);
 }
 
@@ -18916,7 +18385,7 @@ body.compendium-page {
   margin: 4px 0 0;
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: 0.76rem;
+  font-size: var(--size-label);
   color: var(--ink-faint);
 }
 
@@ -18976,7 +18445,7 @@ body.compendium-page {
 .bead-feat > .bead-family-mark {
   flex: none;
   width: 18px;
-  font-size: 17px;
+  font-size: var(--scale-1);
   text-align: center;
 }
 
@@ -18998,7 +18467,7 @@ body.compendium-page {
 }
 
 .bead-feat-deed {
-  font-size: 0.82rem;
+  font-size: var(--size-ui);
   color: var(--ink-soft);
 }
 
@@ -19006,7 +18475,7 @@ body.compendium-page {
   flex: 0 0 auto;
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: 0.76rem;
+  font-size: var(--size-label);
   color: var(--ink-faint);
 }
 
@@ -19200,7 +18669,7 @@ body.compendium-page {
   margin-top: 6px;
   color: var(--ink-soft);
   font-family: var(--face-num);
-  font-size: 0.82rem;
+  font-size: var(--size-ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -19267,7 +18736,7 @@ body.compendium-page {
 .bead-banner-title {
   margin: 4px 0 0;
   font-family: var(--face-display);
-  font-size: 1.6rem;
+  font-size: var(--scale-4);
   font-weight: 400;
   line-height: 1.05;
 }
@@ -19316,7 +18785,7 @@ body.compendium-page {
 
 .bead-banner-name {
   font-family: var(--face-name);
-  font-size: 0.94rem;
+  font-size: var(--size-body);
 }
 
 .bead-banner-deed {
@@ -19421,7 +18890,7 @@ body.compendium-page {
 }
 
 .tutorial-card.is-corner .tutorial-title {
-  font-size: 1.16rem;
+  font-size: var(--scale-1);
 }
 
 /* A note is the milder shape: it interrupts nothing, so it says so in vermilion
@@ -19449,7 +18918,7 @@ body.compendium-page {
 .tutorial-title {
   margin: 0 0 6px;
   font-family: var(--face-display);
-  font-size: 1.32rem;
+  font-size: var(--size-heading);
   font-weight: 400;
   line-height: 1.1;
 }
@@ -19529,7 +18998,7 @@ body.compendium-page {
 .pamphlet-title {
   margin: 2px 0 4px;
   font-family: var(--face-display);
-  font-size: 30px;
+  font-size: var(--scale-5);
   font-weight: 400;
   line-height: 1;
   color: var(--ink);
@@ -19558,7 +19027,7 @@ body.compendium-page {
 .pamphlet-page-title {
   margin: 0 0 4px;
   font-family: var(--face-display);
-  font-size: 19px;
+  font-size: var(--scale-1);
   font-weight: 400;
   line-height: 1.1;
   color: var(--ink);
@@ -19746,7 +19215,7 @@ body.compendium-page {
    docblock for why a hand of three figures is a hand already chosen. */
 .card-stamp-flourish {
   font-family: var(--face-name);
-  font-size: 0.8rem;
+  font-size: var(--size-ui);
   letter-spacing: 0.12em;
   color: var(--stamp-ink);
   opacity: 0.55;
@@ -19766,7 +19235,7 @@ body.compendium-page {
   align-items: baseline;
   gap: 2px;
   font-family: var(--face-num);
-  font-size: 1.05rem;
+  font-size: var(--size-name);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -20108,7 +19577,7 @@ body.compendium-page {
 }
 
 .sc-card .card-stamp-figure {
-  font-size: 0.9rem;
+  font-size: var(--size-body);
 }
 
 /* The two places the stamp is not on a card at all: the **aggregate** band under
@@ -20126,7 +19595,7 @@ body.compendium-page {
 }
 
 .sc-aggregate .card-stamp-figure {
-  font-size: 1.15rem;
+  font-size: var(--scale-1);
 }
 
 .ldg-deck .card-stamp {
@@ -20136,7 +19605,7 @@ body.compendium-page {
 }
 
 .ldg-deck .card-stamp-figure {
-  font-size: 0.95rem;
+  font-size: var(--size-name);
 }
 
 /* The Faith sheet's Bonuses headline (`bonusesTab.ts`): the same reading at
@@ -20151,7 +19620,7 @@ body.compendium-page {
 }
 
 .faith-head-figure .card-stamp-figure {
-  font-size: 1.9rem;
+  font-size: var(--scale-5);
 }
 
 .faith-head-figure.is-voices .card-stamp {
@@ -20160,7 +19629,7 @@ body.compendium-page {
 }
 
 .faith-head-figure.is-voices .card-stamp-figure {
-  font-size: 1.3rem;
+  font-size: var(--size-heading);
 }
 
 /* ===========================================================================
@@ -20193,7 +19662,7 @@ body.compendium-page {
 }
 
 #reliquary-overlay .statecraft-title {
-  font-size: 40px;
+  font-size: var(--scale-8);
 }
 
 /* The title and the line beside it, on one baseline. */
@@ -20206,7 +19675,7 @@ body.compendium-page {
 
 .rel-subtitle {
   font-family: var(--face-name);
-  font-size: 13.5px;
+  font-size: var(--size-body);
   font-variant-caps: all-small-caps;
   letter-spacing: 0.05em;
   color: var(--ink-soft);
@@ -20255,14 +19724,14 @@ body.compendium-page {
   margin: 0;
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 17px;
+  font-size: var(--scale-1);
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
 }
 
 .rel-heading.is-small {
-  font-size: 15px;
+  font-size: var(--size-body);
 }
 
 .rel-heading.is-spaced {
@@ -20276,7 +19745,7 @@ body.compendium-page {
 .rel-caption {
   margin: 0;
   font-family: var(--face-ui);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.45;
   color: var(--ink-soft);
 }
@@ -20462,7 +19931,7 @@ body.compendium-page {
   background: var(--parchment);
   box-shadow: var(--paper-shadow);
   font-family: var(--face-name);
-  font-size: 1.4rem;
+  font-size: var(--scale-3);
   line-height: 1;
   color: var(--ink);
   cursor: pointer;
@@ -20545,7 +20014,7 @@ body.compendium-page {
 .rel-tier-mark,
 .gp-ceremony-mark {
   font-family: var(--face-num);
-  font-size: 0.7rem;
+  font-size: var(--size-note);
   line-height: 1;
   color: currentcolor;
 }
@@ -20699,7 +20168,7 @@ body.compendium-page {
   justify-content: space-between;
   gap: 10px;
   font-family: var(--face-ui);
-  font-size: 13.5px;
+  font-size: var(--size-body);
   font-weight: 500;
   color: var(--ink);
 }
@@ -20767,14 +20236,14 @@ body.compendium-page {
   padding-top: 6px;
   border-top: 3px double var(--ink);
   font-family: var(--face-ui);
-  font-size: 13.5px;
+  font-size: var(--size-body);
   font-weight: 700;
 }
 
 .rel-ledger-total .rel-ledger-source {
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
 }
 
@@ -20886,7 +20355,7 @@ body.compendium-page {
 #reliquary-overlay .renown-odds-row {
   grid-template-columns: 82px minmax(0, 1fr) 40px;
   gap: 10px;
-  font-size: 13.5px;
+  font-size: var(--size-body);
 }
 
 #reliquary-overlay .renown-odds-fill {
@@ -20898,7 +20367,7 @@ body.compendium-page {
 }
 
 #reliquary-overlay .renown-odds-bag {
-  font-size: 12.5px;
+  font-size: var(--size-ui);
 }
 
 /* --- the revoked decorator ------------------------------------------------
@@ -21226,7 +20695,7 @@ body.compendium-page {
 }
 
 .ldg-subtitle {
-  font-size: 13.5px;
+  font-size: var(--size-body);
 }
 
 .ldg-page-foot {
@@ -21263,7 +20732,7 @@ body.compendium-page {
   margin: 0;
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 17px;
+  font-size: var(--scale-1);
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
@@ -21279,7 +20748,7 @@ body.compendium-page {
   border-bottom: 1px solid var(--ink);
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 24px;
+  font-size: var(--scale-3);
   font-weight: 600;
   line-height: 1.1;
 }
@@ -21311,7 +20780,7 @@ body.compendium-page {
 .ldg-deck-label {
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   color: var(--ldg-ink, var(--ink-soft));
 }
@@ -21406,7 +20875,7 @@ body.compendium-page {
 }
 
 .ldg-aside {
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   color: var(--ink-faint);
 }
 
@@ -21449,7 +20918,7 @@ body.compendium-page {
 }
 
 .ldg-total-name.is-deck {
-  font-size: 15px;
+  font-size: var(--size-body);
   color: var(--ldg-ink, var(--ink));
 }
 
@@ -21460,7 +20929,7 @@ body.compendium-page {
 }
 
 .ldg-produced .ldg-num.is-total {
-  font-size: 15px;
+  font-size: var(--size-body);
 }
 
 .ldg-card-name {
@@ -21487,7 +20956,7 @@ body.compendium-page {
 /* The open yield's share column, in the faded ink. */
 .ldg-share .is-share {
   padding-right: 0;
-  font-size: 13.5px;
+  font-size: var(--size-body);
   font-weight: 400;
   color: var(--ink-faint);
 }
@@ -21513,7 +20982,7 @@ body.compendium-page {
 .ldg-caption {
   margin: 0;
   font-family: var(--face-ui);
-  font-size: 13.5px;
+  font-size: var(--size-body);
   line-height: 1.45;
   color: var(--ink);
 }
@@ -21521,7 +20990,7 @@ body.compendium-page {
 .ldg-note {
   margin: 0;
   font-family: var(--face-ui);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.45;
   color: var(--ink-faint);
 }
@@ -21612,7 +21081,7 @@ body.compendium-page {
   align-items: center;
   gap: 4px 16px;
   font-family: var(--face-ui);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.45;
   color: var(--ink);
 }
@@ -21759,7 +21228,7 @@ body.compendium-page {
 
 .ldg-plate-total {
   font-family: var(--face-ui);
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 700;
   text-align: right;
 }
@@ -21922,7 +21391,7 @@ body.compendium-page {
 .capture-town {
   margin: 0;
   font-family: var(--face-display);
-  font-size: 26px;
+  font-size: var(--scale-4);
   font-weight: 400;
   line-height: 1.1;
   color: var(--ink);
@@ -21973,7 +21442,7 @@ body.compendium-page {
   margin: 0;
   flex: 1 1 auto;
   font-family: var(--face-ui);
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -22035,7 +21504,7 @@ body.compendium-page {
 
 .wager-headline {
   font-family: var(--face-display);
-  font-size: 26px;
+  font-size: var(--scale-4);
   margin: 2px 0 6px;
 }
 
@@ -22094,7 +21563,7 @@ body.compendium-page {
 
 .wager-name {
   font-family: var(--face-display);
-  font-size: 19px;
+  font-size: var(--scale-1);
   margin: 0;
 }
 
@@ -22114,7 +21583,7 @@ body.compendium-page {
 .wager-bar-figure {
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: 34px;
+  font-size: var(--size-title);
   line-height: 1;
   color: var(--wager-ink, var(--ink));
 }
@@ -22205,7 +21674,7 @@ body.compendium-page {
 .abacus-wager-figure {
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: 24px;
+  font-size: var(--scale-3);
   line-height: 1;
   color: var(--wager-ink, var(--ink));
 }
@@ -22280,7 +21749,7 @@ body.compendium-page {
 .census-taker {
   font-family: var(--face-display);
   font-style: italic;
-  font-size: 15px;
+  font-size: var(--size-body);
   color: var(--ink-soft);
   margin: 0;
 }
@@ -22291,7 +21760,7 @@ body.compendium-page {
   justify-content: center;
   gap: 8px;
   font-family: var(--face-display);
-  font-size: 34px;
+  font-size: var(--size-title);
   line-height: 1.1;
   margin: 4px 0 0;
 }
@@ -22331,7 +21800,7 @@ body.compendium-page {
 
 .census-rank {
   font-family: var(--face-display);
-  font-size: 19px;
+  font-size: var(--scale-1);
   color: var(--ink-faint);
 }
 
@@ -22369,7 +21838,7 @@ body.compendium-page {
 .census-figure {
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: 17px;
+  font-size: var(--scale-1);
 }
 
 /* --- the Triumph, inside the sheet ------------------------------------- */
@@ -22389,7 +21858,7 @@ body.compendium-page {
 
 .census-laurel {
   font-family: var(--face-display);
-  font-size: 28px;
+  font-size: var(--scale-5);
   line-height: 1;
   color: var(--gilt, var(--ink));
 }
@@ -22397,7 +21866,7 @@ body.compendium-page {
 .census-triumph-name {
   font-family: var(--face-display);
   font-weight: 400;
-  font-size: 18px;
+  font-size: var(--scale-1);
   margin: 0;
 }
 
@@ -22410,7 +21879,7 @@ body.compendium-page {
 .census-triumph-pays {
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
-  font-size: 19px;
+  font-size: var(--scale-1);
 }
 
 .census-dismiss {
@@ -22466,7 +21935,7 @@ body.compendium-page {
 
 .abacus-census-stat {
   font-family: var(--face-display);
-  font-size: 17px;
+  font-size: var(--scale-1);
 }
 
 .abacus-census-rows {
@@ -22593,7 +22062,7 @@ body.compendium-page {
 .leader-title {
   font-family: var(--face-display);
   font-weight: 400;
-  font-size: 24px;
+  font-size: var(--scale-3);
   margin: 2px 0 6px;
 }
 
@@ -22689,7 +22158,7 @@ body.compendium-page {
   display: block;
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 15px;
+  font-size: var(--size-body);
   font-weight: 600;
   line-height: 1.15;
 }
@@ -22746,7 +22215,7 @@ body.compendium-page {
    and at the roster's scale it has to be an aside rather than a second
    paragraph competing with the line it qualifies. */
 .leader-line-clauses {
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.4;
 }
 
@@ -22867,7 +22336,7 @@ body.compendium-page {
   margin: 0;
   font-family: var(--face-display);
   font-weight: 400;
-  font-size: 24px;
+  font-size: var(--scale-3);
   line-height: 1.1;
 }
 
@@ -22883,7 +22352,7 @@ body.compendium-page {
 
 .leader-cities {
   margin: 14px 0 0;
-  font-size: 12.5px;
+  font-size: var(--size-ui);
   line-height: 1.45;
   color: var(--ink-soft);
 }
@@ -22986,7 +22455,7 @@ body.compendium-page {
   margin: 0;
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 17px;
+  font-size: var(--scale-1);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -23108,7 +22577,7 @@ body.compendium-page {
   margin: 2px 0 8px;
   font-family: var(--face-name);
   font-variation-settings: 'opsz' 72;
-  font-size: 17px;
+  font-size: var(--scale-1);
   font-weight: 600;
   line-height: 1.2;
 }

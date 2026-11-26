@@ -147,8 +147,8 @@ import {
   proclaimError,
   purgeAt,
   purgeError,
-  empireRiteAt,
-  empireRiteError,
+  greatRiteAt,
+  greatRiteError,
   healAdjacentAt,
   healAdjacentError,
   placeRelicAt,
@@ -286,7 +286,7 @@ import {
   withdrawDealError,
   withdrawPeaceError,
 } from './diplomacy';
-import { type DealEndReport, type DealTerms, proposalById } from './deals';
+import { type DealEndReport, type DealTerms, type OfferEndReport, proposalById } from './deals';
 import type { CampBounty } from './camps';
 import type { CommissionReport } from './commissions';
 import type { UnrestReport } from './unrest';
@@ -1239,18 +1239,17 @@ interface PerformRiteCommand extends PlayerCommand {
 }
 
 /**
- * Spends **one** of a prophet's charges on a rite said over the **whole realm**
- * — one of the five city rites, on every town at once, for one price.
+ * **The great rite** (the user's ruling of 2026-11-26, `docs/flags.md`, "Rite
+ * prices"): one rite the empire knows, started in every town it owns at once,
+ * for half a rite's price for each town (`explainGreatRiteCost`). It needs a
+ * holy city and no prophet, and it replaces what each town keeps
+ * (`ritesDisplacedBy`); `greatRiteError` is the gate.
  *
- * The fourth of a prophet's acts and the one that replaced `redraftBeliefs`
- * (ruled 2026-09-06). It needs no Chapel anywhere and takes over from whatever
- * a town was keeping; `empireRiteError` is the gate.
- *
- * Turn-gated like every other act.
+ * It took the place of the prophet's `empireRite` act, which is gone with its
+ * command. Turn-gated like every other verb.
  */
-interface EmpireRiteCommand extends PlayerCommand {
-  type: 'empireRite';
-  unitId: number;
+interface GreatRiteCommand extends PlayerCommand {
+  type: 'greatRite';
   rite: RiteId;
 }
 
@@ -1782,7 +1781,7 @@ export type Command =
   | GainBeliefCommand
   | PurgeCommand
   | ProclaimCommand
-  | EmpireRiteCommand
+  | GreatRiteCommand
   | HealAdjacentCommand
   | PlaceRelicCommand
   | RenameReligionCommand
@@ -1959,6 +1958,11 @@ export type CommandResult =
        * `endTurn`, whose broom sweeps the ones that have run out.
        */
       dealsEnded?: DealEndReport[];
+      /**
+       * Offers that ended unanswered during an `endTurn` resolution
+       * (`OfferEndReport`, `rules.war.offerTurns`). Each counts as a refusal.
+       */
+      offersEnded?: OfferEndReport[];
       /**
        * Commissions fulfilled during an `endTurn` resolution, with what each
        * paid (`CommissionReport`, batch C). Private: the interface shows a
@@ -2255,6 +2259,9 @@ function applyEndTurn(state: GameState, command: EndTurnCommand): CommandResult 
   // The bargains the broom swept out — `peaces`' sibling, and reported for its
   // reason: a moment later there is simply no row to ask.
   if (result.ok && report.dealsEnded.length > 0) result.dealsEnded = [...report.dealsEnded];
+  // The offers that ended unanswered, for the same reason: a moment later
+  // there is no offer left to ask about.
+  if (result.ok && report.offersEnded.length > 0) result.offersEnded = [...report.offersEnded];
   // The commissions the resolution fulfilled — `peaces`' reason again.
   if (result.ok && report.commissions.length > 0) result.commissions = [...report.commissions];
   // The towns that settled and the rebels that rose (batch WC1) — `peaces`'
@@ -2920,7 +2927,7 @@ function applyLevyCitizen(state: GameState, command: LevyCitizenCommand): Comman
   const mark = actor.triumphs.length;
   const done = levyAt(state, city, use as LevyUse, command.rite);
   // A rite's `rite` occasion is paid in every town it reaches, so a rider may
-  // finish a wonder or win a triumph here. Both go out as `applyEmpireRite`'s do.
+  // finish a wonder or win a triumph here. Both go out as `applyGreatRite`'s do.
   return ok(undefined, undefined, done.wonders, triumphsAwarded(actor, mark));
 }
 
@@ -3998,19 +4005,19 @@ function applyProclaim(state: GameState, command: ProclaimCommand): CommandResul
   return result;
 }
 
-/** Says one rite over every town of the realm. See `EmpireRiteCommand`. */
-function applyEmpireRite(state: GameState, command: EmpireRiteCommand): CommandResult {
+/** Starts one rite in every town of the realm. See `GreatRiteCommand`. */
+function applyGreatRite(state: GameState, command: GreatRiteCommand): CommandResult {
   const actor = resolveActor(state, command.playerId);
   if (typeof actor === 'string') return fail(actor);
   if (hasEndedTurn(state, actor.id)) {
     return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot perform rites`);
   }
 
-  const problem = empireRiteError(state, actor.id, command.unitId, command.rite);
+  const problem = greatRiteError(state, actor.id, command.rite);
   if (problem) return fail(problem);
 
   const mark = actor.triumphs.length;
-  const done = empireRiteAt(state, actor, unitById(state, command.unitId)!, command.rite as RiteId);
+  const done = greatRiteAt(state, actor, command.rite as RiteId);
   // Since Devotion batch DV4 the `rite` occasion is paid in every town the
   // rite reaches, so a rider may finish a wonder or win a triumph here too.
   // Both go out as `applyPerformRite`'s do.
@@ -4768,13 +4775,10 @@ function orderedUnitId(command: Command): number | undefined {
     case 'repairImprovement':
     case 'removeImprovement':
     case 'pillage':
-    // A prophet told to plant, to enhance, to proclaim or to say a rite over the
-    // realm is a piece given an order, so it wakes like anybody else — even
-    // though every one of the four may spend it.
+    // Commands wake the prophet even when they spend it.
     case 'plantHolySite':
     case 'gainBelief':
     case 'proclaim':
-    case 'empireRite':
     // An apostle told to lay on hands or to leave a relic is a piece given an
     // order, and both spend a charge of it.
     case 'healAdjacent':
@@ -4852,6 +4856,8 @@ function orderedUnitId(command: Command): number | undefined {
     // **A rite names a town** since it became a city verb (2026-09-06). There is
     // no piece to wake, which is the whole of what the ruling changed.
     case 'performRite':
+    // The great rite names a rite and no piece (2026-11-26): it needs no prophet.
+    case 'greatRite':
     case 'chooseBelief':
     // Naming a faith is prose about the empire, not an order to a piece.
     case 'renameReligion':
@@ -4967,7 +4973,7 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   gainBelief: 'economy',
   purge: 'economy',
   proclaim: 'economy',
-  empireRite: 'economy',
+  greatRite: 'economy',
   healAdjacent: 'economy',
   placeRelic: 'economy',
   renameReligion: 'economy',
@@ -5223,8 +5229,8 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyPurge(state, command);
     case 'proclaim':
       return applyProclaim(state, command);
-    case 'empireRite':
-      return applyEmpireRite(state, command);
+    case 'greatRite':
+      return applyGreatRite(state, command);
     case 'healAdjacent':
       return applyHealAdjacent(state, command);
     case 'placeRelic':

@@ -5,7 +5,7 @@
  * shipped): open the sheet, read the recommendation, press its Send, watch the
  * cart the reducer mints walk its road, and read the panels behind it. Every
  * figure here comes from the surfaces themselves — `tradeContext`,
- * `recommendedGroups`, `routeCard`, `buyCommandFor`, `runningRoutes`,
+ * `bookLines`, `routeEnds`, `sendWords`, `buyCommandFor`, `runningRoutes`,
  * `routeReading`, `cityRouteRows`, `explainEmpireGold`, `readEmpire` — so what
  * is defended is the *sequence*: that each of those keeps saying something true
  * as the caravan moves, the road goes down and the towns join up.
@@ -14,8 +14,9 @@
  * The walkthrough used to buy a trader and then send it; there is no trader to
  * buy and no piece to send. The gesture is now: the sheet recommends a pair,
  * Send hires it with gold, and the caravan comes with the route already on it.
- * The tabs are walked in the order a player meets them — Recommended, then
- * Running, then Unavailable once the ledger is full.
+ * Since the chart and the route book (2026-11-26) the book's two tabs are
+ * walked in the order a player meets them: Send a caravan, then Running, then
+ * the book again once every route is in use.
  *
  * Slow by kind (`CLAUDE.md`): it drives whole turn resolutions rather than
  * asking one evaluator a question.
@@ -38,14 +39,14 @@ import {
   routeSlotsLine,
 } from '../../src/ui/tradeLines';
 import {
+  bookLines,
   buyCommandFor,
-  recommendedGroups,
-  refusalGroups,
-  routeCard,
+  routeEnds,
   runningRoutes,
-  tabCounts,
+  sendWords,
   tradeContext,
 } from '../../src/ui/tradeScreen';
+import { figure } from '../../src/ui/figures';
 import { cityDisplayName } from '../../src/ui/cityDisplay';
 import { at, bareState } from '../sim/improvementHelpers';
 
@@ -75,25 +76,20 @@ describe('a caravan, from the treasury to the ledger', () => {
       /hired on the trade sheet/,
     );
     const opened = tradeContext(state, 0);
-    const groups = recommendedGroups(opened);
-    expect(groups.length).toBeGreaterThan(0);
-    // The four tab counts agree with what is behind them before anything is sent.
-    const counts = tabCounts(opened, groups);
-    expect(counts.running).toBe(0);
-    expect(counts.all).toBe(opened.rows.filter((row) => row.available).length);
-    expect(counts.all + counts.unavailable).toBe(opened.rows.length);
+    const lines = bookLines(opened, 'richest', null);
+    expect(lines.length).toBeGreaterThan(0);
+    expect(opened.network.legs).toHaveLength(0);
 
-    // 2. **The card the sheet leads with**, read in the mode the group picked
-    //    it for. Its price is the reading's own and the purse can pay it.
-    const best = groups[0]!.rows[0]!;
-    const card = routeCard(opened, best.row, best.mode);
-    // `cityDisplayName`, star and all — the sheet names a town the way every
-    // other surface does rather than reaching for `City.name`.
-    expect(card.fromName).toBe(cityDisplayName(state, home));
-    expect(card.figures).not.toBe('nothing yet');
-    expect(card.price).toBe(routePrice(state, 0));
-    expect(card.price).toBeGreaterThan(0);
-    expect(card.affordable).toBe(true);
+    // 2. **The line the book leads with**, in the way that pays most. The far
+    //    town's end is printed and the hire's price is on the button only.
+    const best = lines[0]!;
+    const ends = routeEnds(state, best.row.from, best.row.to, best.mode);
+    expect(ends.length).toBeGreaterThan(0);
+    for (const end of ends) expect(end.figures).not.toBe('nothing yet');
+    expect(opened.reading.price).toBe(routePrice(state, 0));
+    expect(opened.reading.price).toBeGreaterThan(0);
+    expect(sendWords(opened)).toEqual({ verb: 'Hire and send', small: `${figure(opened.reading.price)} gold` });
+    const card = { price: opened.reading.price };
 
     // 3. **Send.** The command is the card's own — two towns and a way — and the
     //    reducer mints the caravan in the origin's gates with the route on it.
@@ -110,7 +106,7 @@ describe('a caravan, from the treasury to the ledger', () => {
     const trader = state.units.find((unit) => unit.type === 'trader')!;
     expect(trader).toBeDefined();
 
-    // 4. **The Running tab has a row now**, and it says what the sheet said.
+    // 4. **The Running tab has a row now**, and it says what the book said.
     expect({ col: trader.col, row: trader.row }).toEqual({ col: home.col, row: home.row });
     const running = runningRoutes(state, 0);
     expect(running).toHaveLength(1);
@@ -124,16 +120,15 @@ describe('a caravan, from the treasury to the ledger', () => {
     expect(sent.figures).not.toBe('nothing yet');
     expect(routeSlotsLine(state, 0)).toBe('1 of 1 route');
 
-    // 5. **And the Unavailable tab has the rest**, under the clause that shut
-    //    them: the one market's slot is spent, so nothing is on offer and the
-    //    user's own sentence stands over the group.
+    // 5. **And the book has nothing left to send**: the one market's slot is
+    //    spent, so every pair is refused by the slot clause, the button says
+    //    so, and the user's own sentence is the one the book prints.
     const full = tradeContext(state, 0);
     expect(full.slotFree).toBe(false);
-    expect(recommendedGroups(full)).toEqual([]);
-    expect(tabCounts(full, []).all).toBe(0);
-    const shut = refusalGroups(full);
-    expect(shut.map((group) => group.reason)).toEqual(['slots']);
-    expect(shut[0]!.note).toBe(NO_ROUTE_CAPACITY);
+    expect(bookLines(full, 'richest', null)).toEqual([]);
+    expect(full.rows.every((row) => !row.available)).toBe(true);
+    expect(sendWords(full).small).toBe('no route free');
+    expect(NO_ROUTE_CAPACITY).toMatch(/markets and lighthouses/);
     // The reducer agrees, which is the half a sheet cannot fake.
     const again = applyCommand(state, { type: 'buyRoute', playerId: 0, ...command });
     expect(again.ok).toBe(false);
@@ -165,9 +160,9 @@ describe('a caravan, from the treasury to the ledger', () => {
         .filter(line => line.origin === 'stage')
         .reduce((sum, line) => sum + line.gold, 0),
     });
-    const lines = explainEmpireGold(state, 0);
-    expect(lines.length).toBeLessThanOrEqual(4);
-    for (const line of lines) {
+    const empire = explainEmpireGold(state, 0);
+    expect(empire.length).toBeLessThanOrEqual(4);
+    for (const line of empire) {
       expect(line.source).toMatch(
         /^(City connections|Road maintenance|Unit maintenance|Building maintenance) · /,
       );

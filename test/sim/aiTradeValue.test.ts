@@ -144,7 +144,7 @@ describe('trade prices follow the receiving empire', () => {
       }
     }
     bumpRevision(state);
-    const paper: DealProposal = { id: 100, by: 1, to: player.id, turn: state.turn,
+    const paper: DealProposal = { id: 100, by: 1, to: player.id, turn: state.turn, untilTurn: state.turn + 10,
       give: { luxuries: ['silk'] }, take: { luxuries: ['wine'] } };
     state.dealProposals.push(paper);
     expect(answerProposal(state, player, paper, valueContext(state, player)).command.type).toBe('acceptDeal');

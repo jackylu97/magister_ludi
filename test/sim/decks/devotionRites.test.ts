@@ -5,7 +5,7 @@ import { cardUnitStat } from '../../../src/sim/statecraft/evaluator';
  * the batch changed on a small board:
  *
  *   · the season rule (reading 9): the `riteStarted` tally and the `rite`
- *     occasion are raised for a rite with no `atOnce`, and a prophet's rite
+ *     occasion are raised for a rite with no `atOnce`, and the great rite
  *     over the realm raises both once in each town it reaches;
  *   · the `rite` occasion's facts, the town and its citizens, which The
  *     Psalter reads (reading 19);
@@ -18,7 +18,7 @@ import { cardUnitStat } from '../../../src/sim/statecraft/evaluator';
 
 import { describe, expect, it } from 'vitest';
 
-import { foundCityAt, refreshCityDerived, settleProductionWindfall } from '../../../src/sim/cities';
+import { capitalCityOf, foundCityAt, refreshCityDerived, settleProductionWindfall } from '../../../src/sim/cities';
 import { applyCommand } from '../../../src/sim/commands';
 import { applyCombat } from '../../../src/sim/combat';
 import { getTileAt } from '../../../src/sim/map';
@@ -28,8 +28,9 @@ import {
   realmRiteError,
   settleKeptRites,
   cityRite,
-  empireRiteAt,
+  greatRiteAt,
   performRiteAt,
+  riteCostFor,
   riteError,
   riteUnitTargets,
   riteTeachingCard,
@@ -189,7 +190,7 @@ describe('a rite started is a season', () => {
     expect(tallyOf(player.statecraft, ROGATIONS)).toBe(2);
   });
 
-  it('counts a prophet’s rite over the realm once in each town it reaches', () => {
+  it('counts the great rite over the realm once in each town it reaches', () => {
     const state = bareState(24, 10);
     const first = town(state, 0, 4, 5);
     town(state, 0, 12, 5);
@@ -199,9 +200,9 @@ describe('a rite started is a season', () => {
     const player = faithful(state);
     slot(state, 0, ROGATIONS);
     slot(state, 0, VOWS);
-    const prophet = createUnit(state, 0, 'prophet', first.col, first.row);
     bumpRevision(state);
-    const done = empireRiteAt(state, player, prophet, FASTING);
+    expect(first.id).toBe(capitalCityOf(state, 0)?.id);
+    const done = greatRiteAt(state, player, FASTING);
     expect(done.cities).toHaveLength(3);
     expect(tallyOf(player.statecraft, ROGATIONS)).toBe(3);
     // The Founding Vows counts the seasons too: three, past its goal of two.
@@ -257,7 +258,7 @@ describe('the rite moment carries its town', () => {
     expect(player.sciencePool - science).toBe(30);
   });
 
-  it('pays The Psalter in each devout town a prophet’s rite reaches, by that town’s size', () => {
+  it('pays The Psalter in each devout town the great rite reaches, by that town’s size', () => {
     const state = bareState(24, 10);
     const first = town(state, 0, 4, 5, 6);
     const second = town(state, 0, 12, 5, 2);
@@ -266,24 +267,23 @@ describe('the rite moment carries its town', () => {
     religionAt(state, first, [first, second]);
     const player = faithful(state);
     slot(state, 0, PSALTER);
-    const prophet = createUnit(state, 0, 'prophet', first.col, first.row);
     bumpRevision(state);
     const science = player.sciencePool;
-    empireRiteAt(state, player, prophet, FASTING);
+    greatRiteAt(state, player, FASTING);
     expect(player.sciencePool - science).toBe(5 * 6 + 5 * 2 + 5 * 9);
     expect(third.population).toBe(9);
   });
 
-
-  it('reports the empire rite through the command, as a town’s rite is reported', () => {
+  it('reports the great rite through the command, as a town’s rite is reported', () => {
     const state = bareState(24, 10);
     const first = town(state, 0, 4, 5);
-    town(state, 0, 12, 5);
+    const second = town(state, 0, 12, 5);
+    // The great rite needs a holy city: seat 0 holds this one.
+    religionAt(state, first, [first, second]);
     const player = faithful(state);
     slot(state, 0, ROGATIONS);
-    const prophet = createUnit(state, 0, 'prophet', first.col, first.row);
     bumpRevision(state);
-    const result = applyCommand(state, { type: 'empireRite', playerId: 0, unitId: prophet.id, rite: FASTING });
+    const result = applyCommand(state, { type: 'greatRite', playerId: 0, rite: FASTING });
     expect(result.ok).toBe(true);
     expect(tallyOf(player.statecraft, ROGATIONS)).toBe(2);
   });
@@ -452,7 +452,7 @@ describe('the current rite rules', () => {
     const start = state.turn;
     expect(applyCommand(state, { type: 'performRite', playerId: 0, cityId: capital.id, rite: FASTING }).ok).toBe(true);
     expect(tallyOf(player.statecraft, ROGATIONS)).toBe(2);
-    const priceSteps = player.ritesStarted;
+    const price = riteCostFor(state, 0);
     expect(cityRite(state, rival)).toBeNull();
     for (const c of [capital, second]) {
       expect(keptRiteSchedule(state, c, FASTING)).toEqual({ duration: 25, nextCount: start + 10, realm: true });
@@ -461,7 +461,7 @@ describe('the current rite rules', () => {
       state.turn = start + elapsed;
       settleKeptRites(state);
       expect(tallyOf(player.statecraft, ROGATIONS)).toBe(2 + 2 * Math.floor(Math.min(elapsed, 24) / 10));
-      expect(player.ritesStarted).toBe(priceSteps);
+      expect(riteCostFor(state, 0)).toBe(price);
     }
     expect(cityRite(state, second)).toBeNull();
   });
@@ -484,7 +484,7 @@ describe('the current rite rules', () => {
     expect(realmRiteError(state, 0, SABBATH)).toBeNull();
     expect(applyCommand(state, { type: 'performRite', playerId: 0, cityId: capital.id, rite: SABBATH }).ok).toBe(true);
     expect(cityRite(state, second)).toBe(SABBATH);
-    expect(player.ritesStarted).toBe(4);
+    expect('ritesStarted' in player).toBe(false);
   });
 
   it('converts a captured town while its conversion still counts for The Mission', () => {

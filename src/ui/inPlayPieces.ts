@@ -1,31 +1,32 @@
 /**
- * **What is in force for a seat, as the In play screen lays it out** (stage 3
- * of the Council and In play board,
- * `docs/plans/mockups/scholars-study/council-and-in-play/council-and-in-play.html`,
- * frames I1 to I5). No DOM here: this module lists the pieces and reads their
- * figures, and `inPlayScreen.ts` draws them.
+ * **What is in force for a seat, as the In play screen lays it out.** No DOM
+ * here: this module lists the pieces and reads their figures, `inPlayBoard.ts`
+ * sorts and shelves them, and `inPlayScreen.ts` draws them. The rulings are in
+ * `docs/flags.md`, from "In play: charters show their bonus only" (2026-11-25)
+ * to "In play: the user's comments on the fourth pass" (2026-11-26).
  *
  * The pieces come from the same records the rules' walk reads
- * (`liveEffects` in `src/sim/statecraft/evaluator.ts`), source by source:
+ * (`liveEffects` in `src/sim/statecraft/evaluator.ts`), source by source, and
+ * sit in three groups. Each group holds a few kinds, and a kind is one stack
+ * (`InPlayStack`):
  *
- *   - **the council**: the government and its Doctrines (drawn in the
- *     government column), then one edge for each chair: the Order seated
- *     there, the malice that holds it, or an empty chair. A malice with no
- *     chair follows the chairs;
- *   - Wonders, empire buildings and buildings that grant council chairs.
- *     Each building appears once because its empire effect applies once.
- *   - **Beliefs**: the pantheon's gods, and for each religion whose holy city
- *     the seat holds, its enhancer beliefs and the founder's share (the "holy
- *     city" piece). A follower belief pays the towns that follow it, so it is
- *     not a piece here;
- *   - **Legacies**: the great people spent and not revoked, the lasting
- *     reward of a fulfilled commission, and a bead's cap;
+ *   - **The council**: the government and its Doctrines (`layout.government`),
+ *     then the Orders in their chairs (one stack, `order`).
+ *     An empty chair is not a piece (`layout.emptyChairs`);
+ *   - **Standing**: the wonders; the empire buildings and the buildings that
+ *     grant council chairs, which appear once because their empire effect
+ *     applies once; the great people's legacies and the beads' caps; the
+ *     beliefs (the pantheon's gods, the held religions' enhancers, and the
+ *     holy city's share); every met commission, whose lasting reward is a
+ *     piece; and every charter held, which is no piece of the walk;
  *   - **Temporary**: every timed effect in force, on the seat, on one of its
- *     towns or on one of its pieces, with the turn it ends on;
- *   - **the crest**: the leader's two abilities.
+ *     towns or on one of its pieces; and every open commission.
+ *
+ * The leader's two abilities are the crest, drawn in the head.
  *
  * Technologies are never pieces (the user: "Resources and technologies should
- * definitely not be cards"). They are rows in the breakdown sheet only.
+ * definitely not be cards"). A charter's figure is the one place a
+ * technology's lines show, and that figure is in no sum.
  *
  * `test/ui/inPlayPieces.test.ts` holds every entry of the walk to a piece on
  * this screen or to a technology, so a new source in the walk fails a test
@@ -34,30 +35,44 @@
  * The figures
  * -----------
  * Every figure is one reading by the card stamp's method (`cardImpact.ts`): the
- * books with the piece, less the books without it. A stack's total is the set
+ * books with the piece, less the books without it. A group's total is the set
  * of its pieces (`{ kind: 'pieces' }`), and the screen's totals line is the set
  * of every piece on the screen, crest included: the books with everything in
  * force, less the books with none of it. A piece's figure is rounded as the
- * Council screen rounds a plate (`councilPlate`): what its stack's total loses
+ * Council screen rounds a plate (`councilPlate`): what its group's total loses
  * without it. So the council's figures here are the Council screen's own.
+ *
+ * A charter's figure is not a stamp: it is `explainCharterPays`
+ * (`src/sim/ledgerFold.ts`), what the charter's building or technology pays
+ * now. Those lines are already counted under the Ledger's classes, so the
+ * figure is in no sum here.
  */
 
 import type { CardImpactSubject, InPlayPiece, TimedHolder } from '../sim/cardImpact';
 import { cardImpactWorlds } from '../sim/cardImpact';
-
+import { commissionCollection } from '../sim/commissions';
 import { type LedgerClass, LEDGER_CLASSES } from '../sim/ledgerClass';
-import { explainLedger } from '../sim/ledgerFold';
+import { explainCharterPays, explainLedger, foldCharterPays } from '../sim/ledgerFold';
 import { authorityOf, explainAuthority, explainHappiness, happinessOf } from '../sim/meters';
 import { readEmpire } from '../sim/readings';
 import { explainRenown, renownPerTurn } from '../sim/renown';
 import { roundYield } from '../sim/yieldFormat';
-import { buildingDef, type BuildingId, isEmpireBuilding } from '../sim/buildingData';
+import { buildingDef, type BuildingId, isBuildingId, isEmpireBuilding, isWonder } from '../sim/buildingData';
 import { tileOwnerCityId } from '../sim/cities';
 import { FAMILIES, type Family, greatPersonDef, type GreatPersonId } from '../sim/greatPeopleData';
 import { leaderDef } from '../sim/leaderData';
 import { beliefDef, type BeliefId, isRiteId } from '../sim/religionData';
-import { type GameState, type TimedEffect, cityById, playerById } from '../sim/state';
-import { anyCardDef, buildingOpensChairs, EMPIRE_BUILDING_WORDS, heldReligions, oneOfAKind, timedEffectIsLive } from '../sim/statecraft';
+import { type GameState, type TimedEffect, cityById, playerById, wondersHeldBy } from '../sim/state';
+import {
+  EMPIRE_BUILDING_WORDS,
+  anyCardDef,
+  buildingOpensChairs,
+  commissionFulfilledTurn,
+  heldReligions,
+  liveEffects,
+  oneOfAKind,
+  timedEffectIsLive,
+} from '../sim/statecraft';
 import { turnsLeftOn } from './turnsLeft';
 import {
   type CardId,
@@ -69,30 +84,62 @@ import {
   isDoctrineId,
   isOrderId,
   orderDef,
+  slotLayout,
 } from '../sim/statecraftData';
 import { unitDef } from '../sim/unitData';
 import { COUNCIL_VOICES, type CouncilFigures, type CouncilVoice } from './councilTotals';
 import type { PlateFigure } from './orderFace';
+import { chipName } from './commissionRail';
 
-/** The five stacks, left to right. */
-export const IN_PLAY_STACKS = ['council', 'wonders', 'beliefs', 'legacies', 'temporary'] as const;
+/** The three groups, in the order a reader meets them: Standing at the left, then the council and Temporary at the right. */
+export const IN_PLAY_GROUPS = ['standing', 'council', 'temporary'] as const;
+export type InPlayGroupId = (typeof IN_PLAY_GROUPS)[number];
+
+/**
+ * **The kinds of piece**, one stack each, in drawing order. The government and
+ * its Doctrines are the government column (`layout.government`), not a stack.
+ */
+export const IN_PLAY_STACKS = ['order', 'wonder', 'building', 'legacy', 'belief', 'met', 'charter', 'timed', 'open'] as const;
 export type InPlayStackId = (typeof IN_PLAY_STACKS)[number];
+
+/** Which group each stack sits in. */
+export const STACK_GROUP: Readonly<Record<InPlayStackId, InPlayGroupId>> = {
+  order: 'council',
+  wonder: 'standing',
+  building: 'standing',
+  legacy: 'standing',
+  belief: 'standing',
+  met: 'standing',
+  charter: 'standing',
+  timed: 'temporary',
+  open: 'temporary',
+};
+
+/** What an entry is: a stack's kind, the government column's two, a leader's ability, or an empty chair. */
+export type InPlayKind = InPlayStackId | 'government' | 'doctrine' | 'ability' | 'chair';
 
 /** The screen's words, in one table. Plain, and no number inside a sentence. */
 export const IN_PLAY_WORDS = {
   title: 'In play',
-  stacks: {
+  groups: {
+    standing: 'Standing',
     council: 'The council',
-    wonders: 'Wonders',
-    beliefs: 'Beliefs',
-    legacies: 'Legacies',
     temporary: 'Temporary',
+  } satisfies Record<InPlayGroupId, string>,
+  stacks: {
+    order: 'Orders',
+    wonder: 'Wonders',
+    building: 'Buildings',
+    legacy: 'Legacies',
+    belief: 'Beliefs',
+    met: 'Commissions met',
+    charter: 'Charters',
+    timed: 'Timed effects',
+    open: 'Open commissions',
   } satisfies Record<InPlayStackId, string>,
   government: 'Government',
-  doctrineCount: (count: number) => `${count} Doctrine${count === 1 ? '' : 's'}`,
+  doctrine: 'Doctrine',
   emptyChair: 'an empty chair',
-  noChair: 'no chair',
-  noneYet: 'None yet',
   pantheon: 'pantheon',
   holyCity: (town: string) => `Holy city: ${town}`,
   holyCityNoTown: 'The holy city',
@@ -100,22 +147,16 @@ export const IN_PLAY_WORDS = {
   legacy: 'legacy',
   bead: 'bead',
   commission: 'commission',
+  charter: 'charter',
   endsTurn: 'ends turn',
   bonusIsTemporary: 'Its bonus shows under Temporary while it runs',
   onSeat: 'your realm',
-  more: (count: number) => `${count} more`,
-  moreHint: 'click to open the stack',
-  readOnly: 'you cannot move anything here',
   toCouncil: 'Council',
+  toInPlay: 'In play',
   door: 'In play',
   doorTitle:
-    'Everything in force: your council, wonders and empire buildings, beliefs, legacies and what is temporary. I opens it too.',
-  totalsLabel: 'What everything in force pays each turn',
-  totalsTitle:
-    'What everything on this screen pays each turn: your books with all of it, less your books with none of it. Click a figure to see where it comes from.',
-  expanded: (stack: string) => `${stack}, open`,
-  trayHint: 'Click a piece to go to it. Click the cloth or press Esc to close the stack.',
-  trayHintCouncil: 'Click a card to go to its chair on the Council screen. You cannot move a card here.',
+    'Everything in force: your council, what stands (wonders, buildings, legacies, beliefs, commissions and charters) and what is temporary. I opens it too.',
+  totalsLabel: 'What everything in play pays each turn. Press a total to sort every group by it.',
 } as const;
 
 /** Where a piece takes the player when it is clicked. */
@@ -127,7 +168,7 @@ export type InPlayLink =
   | { kind: 'leader' }
   | null;
 
-/** The drawn form of a piece: its top form in a stack, or its edge. */
+/** The drawn form of a piece. */
 export type InPlayForm =
   | 'government'
   | 'doctrine'
@@ -139,6 +180,8 @@ export type InPlayForm =
   | 'legacy'
   | 'bead'
   | 'commission'
+  | 'charter'
+  | 'open'
   | 'timed'
   | 'ability';
 
@@ -146,7 +189,10 @@ export type InPlayForm =
 export interface InPlayEntry {
   /** Stable across draws: the arrival's glow and the focus find a piece by it. */
   key: string;
-  stack: InPlayStackId | 'crest';
+  /** Its kind: which stack it is in, or which part of the council or head. */
+  kind: InPlayKind;
+  /** Its group, or the head's crest. */
+  group: InPlayGroupId | 'crest';
   form: InPlayForm;
   /** The piece's own name, from its data row. */
   name: string;
@@ -154,9 +200,13 @@ export interface InPlayEntry {
   sub: string | null;
   /** The card row whose text the piece shows, or null (a chair, a holy city). */
   card: CardId | null;
-  /** How the board without it is built, or null for an empty chair. */
+  /**
+   * How the board without it is built, or null for what is no piece of the
+   * walk: an empty chair, a charter, a commission met with no lasting reward,
+   * an open commission.
+   */
   piece: InPlayPiece | null;
-  /** The figure's reading, or null for an empty chair. */
+  /** The figure's reading, or null where `piece` is null. */
   subject: CardImpactSubject | null;
   /** A temporary piece's last turn: it is in force until this turn begins. */
   endsTurn?: number;
@@ -170,26 +220,32 @@ export interface InPlayEntry {
    * it says where the bonus shows. A row with this is never blank.
    */
   waiting?: string;
-  /** A council edge's chair, counted from nought. */
+  /** A council entry's chair, counted from nought. */
   chair?: number;
   /** A wonder's town, for its picture window and its link. */
   cityId?: number;
+  /** A met commission: the turn it was met on. */
+  metTurn?: number;
   link: InPlayLink;
 }
 
 export interface InPlayStack {
   id: InPlayStackId;
+  group: InPlayGroupId;
   name: string;
-  /** In drawing order: the top piece first. */
+  /** In the walk's order. The board sorts them (`inPlayBoard.ts`). */
   entries: InPlayEntry[];
-  /** How many pieces the head counts (an empty chair is not one). */
+  /** How many pieces the head counts. */
   count: number;
 }
 
 export interface InPlayLayout {
   /** The government column: the government, then its Doctrines. */
   government: InPlayEntry[];
+  /** One stack for each kind, in `IN_PLAY_STACKS` order. */
   stacks: InPlayStack[];
+  /** The council's empty chairs, in chair order. Not pieces. */
+  emptyChairs: InPlayEntry[];
   /** The leader's abilities, for the crest. */
   crest: InPlayEntry[];
   /** The leader's name, or null for a seat with no leader. */
@@ -203,8 +259,8 @@ export interface InPlayLayout {
 
 /**
  * Is every effect of this Order a moment that starts a timed bonus? Such a
- * card pays nothing each turn itself: its bonus is a piece of the Temporary
- * stack while it runs.
+ * card pays nothing each turn itself: its bonus is a piece under Temporary
+ * while it runs.
  */
 function startsOnlyTimedBonuses(id: OrderId): boolean {
   const effects = orderDef(id).effects;
@@ -229,27 +285,31 @@ function holyTownName(state: GameState, col: number, row: number): string | null
   return id === null ? null : (cityById(state, id)?.name ?? null);
 }
 
+/** Does a commission's reward keep paying once it is met? Then the met commission is a piece. */
+function rewardLasts(card: OrderId): boolean {
+  return (orderDef(card).commission?.reward ?? []).some((reward) => (reward.lasting?.length ?? 0) > 0);
+}
+
 /**
- * **Every piece in force for this seat**, laid out in stacks. No readings: the
+ * **Every piece in force for this seat**, laid out by kind. No readings: the
  * door's count and the arrival read this, so it is cheap.
  */
 export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
   const player = playerById(state, seat);
-  const empty: InPlayLayout = {
-    government: [],
-    stacks: IN_PLAY_STACKS.map((id) => ({ id, name: IN_PLAY_WORDS.stacks[id], entries: [], count: 0 })),
-    crest: [],
-    leader: null,
-    hidden: [],
-  };
-  if (!player) return empty;
+  const stacksOf = (lists: Partial<Record<InPlayStackId, InPlayEntry[]>>): InPlayStack[] =>
+    IN_PLAY_STACKS.map((id) => {
+      const entries = lists[id] ?? [];
+      return { id, group: STACK_GROUP[id], name: IN_PLAY_WORDS.stacks[id], entries, count: entries.length };
+    });
+  if (!player) return { government: [], stacks: stacksOf({}), emptyChairs: [], crest: [], leader: null, hidden: [] };
   const sc = player.statecraft;
 
   // The government column: the law, then its Doctrines in the order taken.
   const government: InPlayEntry[] = [
     {
       key: `government:${sc.government}`,
-      stack: 'council',
+      kind: 'government',
+      group: 'council',
       form: 'government',
       name: governmentDef(sc.government as GovernmentId).name,
       sub: null,
@@ -263,7 +323,8 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     if (!isDoctrineId(id)) continue;
     government.push({
       key: `doctrine:${id}`,
-      stack: 'council',
+      kind: 'doctrine',
+      group: 'council',
       form: 'doctrine',
       name: doctrineDef(id).name,
       sub: null,
@@ -274,8 +335,9 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     });
   }
 
-  // The council: one edge a chair, in chair order, then a malice with no chair.
-  const council: InPlayEntry[] = [];
+  // Keep empty chairs separate from the Orders that contribute to the totals.
+  const orders: InPlayEntry[] = [];
+  const emptyChairs: InPlayEntry[] = [];
   sc.slots.forEach((slot, chair) => {
     if (slot !== null && isOrderId(slot.card)) {
       const id = slot.card;
@@ -283,12 +345,13 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       // shows** (the user, 2026-11-22: "it's added as a temporary ability ...
       // That's fine, we can keep it like this. I like this better actually, in
       // that it implies the bonus will persist even if i take the card out").
-      // The bonus is its own piece in the Temporary stack. The card's row has
-      // no figure each turn, so it carries one quiet line and is not blank.
+      // The bonus is its own piece under Temporary. The card's row has no figure
+      // each turn, so it carries one quiet line and is not blank.
       const waiting = startsOnlyTimedBonuses(id) ? IN_PLAY_WORDS.bonusIsTemporary : null;
-      council.push({
+      orders.push({
         key: `order:${id}`,
-        stack: 'council',
+        kind: 'order',
+        group: 'council',
         form: 'order',
         name: orderDef(id).name,
         sub: null,
@@ -301,9 +364,10 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       });
       return;
     }
-    council.push({
+    emptyChairs.push({
       key: `chair:${chair}`,
-      stack: 'council',
+      kind: 'chair',
+      group: 'council',
       form: 'chair',
       name: IN_PLAY_WORDS.emptyChair,
       sub: null,
@@ -315,22 +379,24 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     });
   });
 
-  // Buildings with an empire effect share a stack. The newest claimed wonder comes first.
-  const claimed = new Map<BuildingId, number>();
-  for (const claim of state.wonders) claimed.set(claim.building, claim.turn);
+  // Buildings with an empire effect: the wonders, and the empire buildings and
+  // the buildings that open a chair. Each once, in the walk's order.
   const wonders: InPlayEntry[] = [];
+  const buildings: InPlayEntry[] = [];
   const seen = new Set<BuildingId>();
   for (const city of state.cities) {
     if (city.ownerId !== seat) continue;
     for (const id of city.buildings) {
       if (seen.has(id) || (!oneOfAKind(id) && !buildingOpensChairs(id))) continue;
       seen.add(id);
-      wonders.push({
+      const wonder = isWonder(id);
+      (wonder ? wonders : buildings).push({
         key: `wonder:${id}`,
-        stack: 'wonders',
+        kind: wonder ? 'wonder' : 'building',
+        group: 'standing',
         form: 'wonder',
         name: buildingDef(id).name,
-        // An empire building shares the stack and says which it is.
+        // An empire building says which it is.
         sub: isEmpireBuilding(id) ? EMPIRE_BUILDING_WORDS.inTown(city.name) : IN_PLAY_WORDS.withTown(city.name),
         card: id,
         piece: { kind: 'wonder', id },
@@ -340,21 +406,13 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       });
     }
   }
-  const walkOrder = new Map(wonders.map((entry, index) => [entry.key, index]));
-  wonders.sort((a, b) => {
-    const at = claimed.get(a.card as BuildingId) ?? -1;
-    const bt = claimed.get(b.card as BuildingId) ?? -1;
-    return bt - at || walkOrder.get(a.key)! - walkOrder.get(b.key)!;
-  });
 
-  // Beliefs: the walk's order is the pantheon, then each held religion's
-  // enhancers and its share. The newest belief is on top, so the beliefs are
-  // reversed, and the holy city's share, which is not a belief, goes last.
+  // Beliefs: the pantheon, then each held religion's enhancers and its share.
   const beliefs: InPlayEntry[] = [];
-  const shares: InPlayEntry[] = [];
   const beliefEntry = (id: BeliefId, sub: string): InPlayEntry => ({
     key: `belief:${id}`,
-    stack: 'beliefs',
+    kind: 'belief',
+    group: 'standing',
     form: 'belief',
     name: beliefDef(id).name,
     sub,
@@ -368,9 +426,10 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     for (const id of faith.enhancer) beliefs.push(beliefEntry(id, faith.name));
     const site = faith.holySite;
     const town = site === undefined ? null : holyTownName(state, site.col, site.row);
-    shares.push({
+    beliefs.push({
       key: `holyCity:${faith.id}`,
-      stack: 'beliefs',
+      kind: 'belief',
+      group: 'standing',
       form: 'holyCity',
       name: town === null ? IN_PLAY_WORDS.holyCityNoTown : IN_PLAY_WORDS.holyCity(town),
       sub: faith.name,
@@ -380,19 +439,17 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       link: { kind: 'faith', cityId: null },
     });
   }
-  beliefs.reverse();
-  beliefs.push(...shares);
 
-  // Legacies: the great people spent, newest first, then the lasting rewards
-  // and the beads' caps, as the walk reads them.
+  // Legacies: the great people spent and not revoked, then the beads' caps.
   const legacies: InPlayEntry[] = [];
-  for (const held of [...player.legacies].reverse()) {
+  for (const held of player.legacies) {
     if (held.revoked === true) continue;
     const person = greatPersonDef(held.id);
     if (person.onSpend && person.legacy.length === 0) continue;
     legacies.push({
       key: `legacy:${held.id}`,
-      stack: 'legacies',
+      kind: 'legacy',
+      group: 'standing',
       form: 'legacy',
       name: person.name,
       sub: IN_PLAY_WORDS.legacy,
@@ -402,26 +459,61 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       link: { kind: 'reliquary', person: held.id },
     });
   }
-  for (const met of [...(sc.commissionsFulfilled ?? [])].reverse()) {
-    if (!isOrderId(met.card)) continue;
-    const lasting = (orderDef(met.card).commission?.reward ?? []).some((reward) => (reward.lasting?.length ?? 0) > 0);
-    if (!lasting) continue;
-    legacies.push({
-      key: `commission:${met.card}`,
-      stack: 'legacies',
+  // Commissions and charters, from the sim's own grouping. A met commission
+  // whose reward lasts is a piece of the walk; one paid once is shown, with no
+  // figure. An open commission and a charter are no piece.
+  const met: InPlayEntry[] = [];
+  const open: InPlayEntry[] = [];
+  const charters: InPlayEntry[] = [];
+  const held = commissionCollection(sc);
+  for (const id of held.fulfilled) {
+    const lasting = rewardLasts(id);
+    const turn = commissionFulfilledTurn(sc, id);
+    met.push({
+      key: `commission:${id}`,
+      kind: 'met',
+      group: 'standing',
       form: 'commission',
-      name: orderDef(met.card).name,
+      name: chipName(orderDef(id).name),
       sub: IN_PLAY_WORDS.commission,
-      card: met.card,
-      piece: { kind: 'commission', card: met.card },
-      subject: single({ kind: 'commission', card: met.card }),
+      card: id,
+      piece: lasting ? { kind: 'commission', card: id } : null,
+      subject: lasting ? single({ kind: 'commission', card: id }) : null,
+      ...(turn === undefined ? {} : { metTurn: turn }),
+      link: { kind: 'council', card: null },
+    });
+  }
+  for (const id of held.open) {
+    open.push({
+      key: `open:${id}`,
+      kind: 'open',
+      group: 'temporary',
+      form: 'open',
+      name: chipName(orderDef(id).name),
+      sub: IN_PLAY_WORDS.commission,
+      card: id,
+      piece: null,
+      subject: null,
+      link: { kind: 'council', card: null },
+    });
+  }
+  for (const id of held.charters) {
+    charters.push({
+      key: `charter:${id}`,
+      kind: 'charter',
+      group: 'standing',
+      form: 'charter',
+      name: orderDef(id).name,
+      sub: IN_PLAY_WORDS.charter,
+      card: id,
+      piece: null,
+      subject: null,
       link: { kind: 'council', card: null },
     });
   }
 
-  // Temporary: every timed effect in force, one piece for each card on each
-  // holder, the one that ends first on top.
-  const temporary: InPlayEntry[] = [];
+  // Temporary: every timed effect in force, one piece for each card on each holder.
+  const timed: InPlayEntry[] = [];
   const addTimed = (
     entries: readonly TimedEffect[] | undefined,
     holder: TimedHolder,
@@ -435,9 +527,10 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     }
     for (const [card, endsTurn] of ends) {
       const where = holder.kind === 'seat' ? 'seat' : `${holder.kind}${holder.id}`;
-      temporary.push({
+      timed.push({
         key: `timed:${card}:${where}`,
-        stack: 'temporary',
+        kind: 'timed',
+        group: 'temporary',
         form: 'timed',
         name: anyCardDef(card).name,
         sub,
@@ -460,7 +553,7 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     if (unit.ownerId !== seat || !unit.timed?.length) continue;
     addTimed(unit.timed, { kind: 'unit', id: unit.id }, unitDef(unit.type).name, null);
   }
-  temporary.sort((a, b) => a.endsTurn! - b.endsTurn! || a.name.localeCompare(b.name));
+  timed.sort((a, b) => a.endsTurn! - b.endsTurn! || a.name.localeCompare(b.name));
 
   // The crest: the leader's two abilities, and the leader's own line hidden.
   const crest: InPlayEntry[] = [];
@@ -472,7 +565,8 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     for (const ability of def.abilities) {
       crest.push({
         key: `ability:${ability.id}`,
-        stack: 'crest',
+        kind: 'ability',
+        group: 'crest',
         form: 'ability',
         name: ability.name,
         sub: null,
@@ -485,15 +579,8 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
     if ((unitDef(def.unit).effects?.length ?? 0) > 0) hidden.push({ kind: 'ability', id: player.leader });
   }
 
-  const count = (entries: readonly InPlayEntry[]): number => entries.filter((entry) => entry.piece !== null).length;
-  const stacks: InPlayStack[] = [
-    { id: 'council', name: IN_PLAY_WORDS.stacks.council, entries: council, count: count(council) },
-    { id: 'wonders', name: IN_PLAY_WORDS.stacks.wonders, entries: wonders, count: wonders.length },
-    { id: 'beliefs', name: IN_PLAY_WORDS.stacks.beliefs, entries: beliefs, count: beliefs.length },
-    { id: 'legacies', name: IN_PLAY_WORDS.stacks.legacies, entries: legacies, count: legacies.length },
-    { id: 'temporary', name: IN_PLAY_WORDS.stacks.temporary, entries: temporary, count: temporary.length },
-  ];
-  return { government, stacks, crest, leader, hidden };
+  const stacks = stacksOf({ order: orders, wonder: wonders, building: buildings, legacy: legacies, belief: beliefs, met, charter: charters, timed, open });
+  return { government, stacks, emptyChairs, crest, leader, hidden };
 }
 
 /**
@@ -554,32 +641,48 @@ export function createInPlayArrivals(): InPlayArrivals {
   };
 }
 
+/** Every entry the screen draws: the government column, then each stack. The crest and the empty chairs are not in it. */
+export function layoutEntries(layout: InPlayLayout): InPlayEntry[] {
+  return [...layout.government, ...layout.stacks.flatMap((stack) => stack.entries)];
+}
+
 /**
- * The stack's entries with the arrivals on top, in the order they arrived
- * (frame A3: "the wonder is on top of its stack with a glow").
+ * The entries with the arrivals first, in the order they arrived (frame A3:
+ * "the wonder is on top of its stack with a glow"), and the rest in their own
+ * order. The board keeps an arrival first at rest until the seat has seen it.
  */
-export function arrivalsOnTop(entries: readonly InPlayEntry[], fresh: ReadonlySet<string>): InPlayEntry[] {
+export function arrivalsOnTop<T extends { key: string }>(entries: readonly T[], fresh: ReadonlySet<string>): T[] {
   if (fresh.size === 0) return [...entries];
   const top = entries.filter((entry) => fresh.has(entry.key));
   return [...top, ...entries.filter((entry) => !fresh.has(entry.key))];
 }
 
-/** How many pieces the door counts: every piece in the five stacks. */
-export function inPlayCount(layout: InPlayLayout): number {
-  return layout.stacks.reduce((sum, stack) => sum + stack.count, 0);
+/** The stack of one kind. */
+export function stackOf(layout: InPlayLayout, id: InPlayStackId): InPlayStack {
+  return layout.stacks.find((stack) => stack.id === id)!;
 }
 
-/** The pieces a stack's total is read over. The council's include the government column. */
+/** How many pieces the door counts: everything the screen draws, an empty chair not among them. */
+export function inPlayCount(layout: InPlayLayout): number {
+  return layoutEntries(layout).length;
+}
+
+/** The pieces of a stack, for its total. */
 export function stackPieces(layout: InPlayLayout, stack: InPlayStackId): InPlayPiece[] {
-  const own = layout.stacks.find((entry) => entry.id === stack)?.entries ?? [];
-  const column = stack === 'council' ? layout.government : [];
+  return stackOf(layout, stack).entries.flatMap((entry) => (entry.piece === null ? [] : [entry.piece]));
+}
+
+/** The pieces a group's total is read over. The council's include the government column. */
+export function groupPieces(layout: InPlayLayout, group: InPlayGroupId): InPlayPiece[] {
+  const column = group === 'council' ? layout.government : [];
+  const own = layout.stacks.filter((stack) => stack.group === group).flatMap((stack) => stack.entries);
   return [...column, ...own].flatMap((entry) => (entry.piece === null ? [] : [entry.piece]));
 }
 
-/** Every piece the screen's totals line is read over: the five stacks, the crest and the leader's own line. */
+/** Every piece the screen's totals line is read over: the three groups, the crest and the leader's own line. */
 export function allPieces(layout: InPlayLayout): InPlayPiece[] {
   return [
-    ...IN_PLAY_STACKS.flatMap((stack) => stackPieces(layout, stack)),
+    ...IN_PLAY_GROUPS.flatMap((group) => groupPieces(layout, group)),
     ...layout.crest.flatMap((entry) => (entry.piece === null ? [] : [entry.piece])),
     ...layout.hidden,
   ];
@@ -639,17 +742,33 @@ export function plateAgainst(reference: Readonly<CouncilFigures>, own: Readonly<
   return out;
 }
 
-/** The figures the screen draws: the totals, each stack's total, and each piece's plate. */
+/**
+ * A charter's figure: what its building or technology pays now
+ * (`explainCharterPays`), each voice rounded on its own. It is in no total.
+ */
+export function charterPlate(state: GameState, seat: number, charter: OrderId): { figures: CouncilFigures; plate: PlateFigure[] } {
+  const paid = foldCharterPays(explainCharterPays(state, seat, charter));
+  const figures = {} as CouncilFigures;
+  const plate: PlateFigure[] = [];
+  for (const voice of COUNCIL_VOICES) {
+    figures[voice] = paid[voice];
+    const amount = roundYield(paid[voice]);
+    if (amount !== 0) plate.push({ voice, amount });
+  }
+  return { figures, plate };
+}
+
+/** The figures the screen draws: the totals, each group's total, and each piece's plate. */
 export interface InPlayReading {
   /** The screen's totals line, exact (the books with everything in force, less with none). */
   total: CouncilFigures;
-  /** Each stack's total, exact. */
-  stacks: Record<InPlayStackId, CouncilFigures>;
+  /** Each group's total, exact: the rounding reference of its pieces' plates. */
+  groups: Record<InPlayGroupId, CouncilFigures>;
   /** The crest's total, exact: the rounding reference of the abilities' plates. */
   crest: CouncilFigures;
-  /** Each piece's figures, exact, by key. */
+  /** Each piece's figures, exact, by key. A charter's are its reading, in no total. */
   figures: Map<string, CouncilFigures>;
-  /** Each piece's plate, by key: what its stack's total loses without it. Empty for a rule. */
+  /** Each piece's plate, by key: what its group's total loses without it. Empty for a rule. */
   plates: Map<string, PlateFigure[]>;
   /** The Council screen's own totals line, exact: the rounding reference of the council's cards. */
   council: CouncilFigures;
@@ -665,14 +784,15 @@ export interface InPlayReading {
 interface ReadingInProgress {
   revision: number;
   reading: InPlayReading;
-  queue: { entry: InPlayEntry; reference: CouncilFigures }[];
+  /** Each piece still to read, with its rounding reference; a charter has none. */
+  queue: { entry: InPlayEntry; reference: CouncilFigures | null }[];
 }
 
 /** One reading per board and seat, until the board's revision moves. */
 const READINGS = new WeakMap<GameState, Map<number, ReadingInProgress>>();
 
 /**
- * **The screen's totals and each stack's total, read now; each piece's figure
+ * **The screen's totals and each group's total, read now; each piece's figure
  * read after.** A late game holds some seventy pieces and each is one board,
  * so the sheet opens on the totals and fills the pieces in short turns
  * (`continueInPlayReading`). The reading is kept until the board's revision
@@ -685,28 +805,27 @@ export function beginInPlayReading(state: GameState, seat: number, layout: InPla
   const started = performance.now();
   const books = booksOf(state, seat);
   const read = (subject: CardImpactSubject): CouncilFigures => piecesFigures(state, seat, subject, books);
-  const stacks = {} as Record<InPlayStackId, CouncilFigures>;
-  for (const stack of IN_PLAY_STACKS) stacks[stack] = read({ kind: 'pieces', pieces: stackPieces(layout, stack) });
+  const groups = {} as Record<InPlayGroupId, CouncilFigures>;
+  for (const group of IN_PLAY_GROUPS) groups[group] = read({ kind: 'pieces', pieces: groupPieces(layout, group) });
   const crestPieces = layout.crest.flatMap((entry) => (entry.piece === null ? [] : [entry.piece]));
   const crest = read({ kind: 'pieces', pieces: crestPieces });
   const total = read({ kind: 'pieces', pieces: allPieces(layout) });
   // The government, the Doctrines and the seated Orders round against the
   // Council screen's own totals line, so a card shows the same figure on both
-  // screens. A malice is not on that line (stage 2), so it rounds against the
-  // council stack's total, which counts it.
+  // screens. Other groups round against the
+  // council group's total, which counts it.
   const council = read({ kind: 'council' });
   const queue: ReadingInProgress['queue'] = [];
-  const add = (entry: InPlayEntry, reference: CouncilFigures): void => {
-    if (entry.subject !== null) queue.push({ entry, reference });
-  };
-  for (const stack of layout.stacks) {
-    for (const entry of stack.entries) add(entry, stack.id === 'council' ? council : stacks[stack.id]);
+  for (const entry of layoutEntries(layout)) {
+    if (entry.kind === 'charter') queue.push({ entry, reference: null });
+    else if (entry.subject === null) continue;
+    else if (entry.group === 'council') queue.push({ entry, reference: council });
+    else queue.push({ entry, reference: groups[entry.group as InPlayGroupId] });
   }
-  for (const entry of layout.government) add(entry, council);
-  for (const entry of layout.crest) add(entry, crest);
+  for (const entry of layout.crest) if (entry.subject !== null) queue.push({ entry, reference: crest });
   const reading: InPlayReading = {
     total,
-    stacks,
+    groups,
     crest,
     council,
     books,
@@ -732,9 +851,15 @@ export function continueInPlayReading(state: GameState, seat: number, budgetMs: 
   const { reading, queue } = memo;
   while (queue.length > 0) {
     const { entry, reference } = queue.shift()!;
-    const own = piecesFigures(state, seat, entry.subject!, reading.books);
-    reading.figures.set(entry.key, own);
-    reading.plates.set(entry.key, plateAgainst(reference, own));
+    if (reference === null) {
+      const charter = charterPlate(state, seat, entry.card as OrderId);
+      reading.figures.set(entry.key, charter.figures);
+      reading.plates.set(entry.key, charter.plate);
+    } else {
+      const own = piecesFigures(state, seat, entry.subject!, reading.books);
+      reading.figures.set(entry.key, own);
+      reading.plates.set(entry.key, plateAgainst(reference, own));
+    }
     if (performance.now() - started >= budgetMs) break;
   }
   reading.ms += performance.now() - started;
@@ -774,6 +899,10 @@ export interface InPlayBreakdown {
   voice: CouncilVoice;
   /** The empire's own figure for the voice, as the top bar shows it. */
   empire: number;
+  /** Everything in play, together: the head's own total for the voice, rounded once. */
+  together: number;
+  /** What does not come from In play: the empire's figure less `together`, the sum of the rows below it. */
+  other: number;
   sections: BreakdownSection[];
   /** The keys of the pieces that pay or cost the voice: they stay lit. */
   lit: ReadonlySet<string>;
@@ -894,11 +1023,8 @@ export function inPlayBreakdown(
 ): InPlayBreakdown {
   const lit = new Set<string>();
   const pieceRows: BreakdownRow[] = [];
-  const entries = [
-    ...layout.government,
-    ...layout.stacks.flatMap((stack) => stack.entries),
-    ...layout.crest,
-  ];
+  // A charter's figure is in no sum: it is not a row here.
+  const entries = [...layoutEntries(layout), ...layout.crest].filter((entry) => entry.kind !== 'charter');
   for (const entry of entries) {
     const figure = reading.plates.get(entry.key)?.find((plate) => plate.voice === voice);
     if (figure === undefined) continue;
@@ -927,15 +1053,17 @@ export function inPlayBreakdown(
     }
   }
 
-  // Round the summed rows (everything in play, and the rest) to the empire's figure.
+  // Everything in play is the head's own figure, rounded once; the rest is
+  // rounded to what is left of the empire's figure, so the rows add up to it.
   const empire = roundYield(reading.books[voice]);
-  const rounded = roundToTotal([reading.total[voice], ...rest.map((row) => row.amount)], empire);
+  const together = roundYield(reading.total[voice]);
+  const rounded = roundToTotal(rest.map((row) => row.amount), empire - together);
   const sections: BreakdownSection[] = [
-    { heading: BREAKDOWN_WORDS.inPlay, rows: [{ label: BREAKDOWN_WORDS.together, amount: rounded[0]! }, ...pieceRows] },
+    { heading: BREAKDOWN_WORDS.inPlay, rows: [{ label: BREAKDOWN_WORDS.together, amount: together }, ...pieceRows] },
   ];
   const notCards: BreakdownRow[] = [];
   const asks: BreakdownRow[] = [];
-  rest.forEach((row, index) => (row.asks ? asks : notCards).push({ label: row.label, amount: rounded[index + 1]! }));
+  rest.forEach((row, index) => (row.asks ? asks : notCards).push({ label: row.label, amount: rounded[index]! }));
   if (notCards.length > 0) sections.push({ heading: BREAKDOWN_WORDS.notCards, rows: notCards });
   if (asks.length > 0) {
     sections.push({ heading: voice === 'authority' ? BREAKDOWN_WORDS.realmAsks : BREAKDOWN_WORDS.peopleAsk, rows: asks });
@@ -948,5 +1076,54 @@ export function inPlayBreakdown(
     const rows: BreakdownRow[] = families.map(([label], index) => ({ label, amount: split[index]!, alone: true }));
     if (rows.length > 0) sections.push({ heading: BREAKDOWN_WORDS.byFamily, note: BREAKDOWN_WORDS.byFamilyNote, rows });
   }
-  return { voice, empire, sections, lit };
+  return { voice, empire, together, other: empire - together, sections, lit };
+}
+
+/**
+ * **Where each chair beyond the government's own came from**, by chair index:
+ * the name of the card, Doctrine or building whose rider opened it, or the
+ * commission that won it. Built in the order the council lays its chairs out
+ * (`chairLayoutUnder`): the government's chairs, the typed chairs a card adds
+ * (economic, military, civic), then the Wildcard chairs the cards add, then
+ * those the commissions won. A rider that closes chairs (Scutage) closes the
+ * last ones first, as the layout does. Nothing is said when the data cannot
+ * place every chair: a typed chair closed, or a layout that does not add up.
+ */
+export function chairSources(state: GameState, seat: number): Map<number, string> {
+  const out = new Map<number, string>();
+  const player = playerById(state, seat);
+  if (player === undefined) return out;
+  const sc = player.statecraft;
+  let base = slotLayout(sc.government as GovernmentId).length;
+  const riders = liveEffects(state, seat).filter((entry) => entry.effect.kind === 'slotRider');
+  const nameOf = (card: CardId): string => (isBuildingId(card) ? buildingDef(card).name : anyCardDef(card).name);
+  const typed: string[] = [];
+  const wild: string[] = [];
+  let closed = 0;
+  for (const slot of ['economic', 'military', 'civic', 'wildcard'] as const) {
+    for (const rider of riders) {
+      const effect = rider.effect;
+      if (effect.kind !== 'slotRider' || (effect.slot ?? 'wildcard') !== slot) continue;
+      const groups =
+        effect.count === 'wonders'
+          ? Math.min(effect.max ?? Infinity, Math.floor(wondersHeldBy(state, seat) / Math.max(1, effect.per ?? 1)))
+          : 1;
+      const chairs = Math.floor((effect.extra ?? 1) * groups);
+      if (chairs < 0 && slot !== 'wildcard') return out;
+      if (chairs < 0) closed -= chairs;
+      for (let n = 0; n < chairs; n += 1) (slot === 'wildcard' ? wild : typed).push(nameOf(rider.card));
+    }
+  }
+  for (const id of commissionCollection(sc).fulfilled) {
+    for (const reward of orderDef(id).commission?.reward ?? []) {
+      for (let n = 0; n < Math.floor(reward.wildcardChairs ?? 0); n += 1) wild.push(chipName(orderDef(id).name));
+    }
+  }
+  // The chairs closed go from the end: the last Wildcard chairs added, then the government's own.
+  const kept = wild.slice(0, Math.max(0, wild.length - closed));
+  base -= Math.max(0, closed - wild.length);
+  const grants = [...typed, ...kept];
+  if (base + grants.length !== sc.slots.length) return out;
+  grants.forEach((name, index) => out.set(base + index, name));
+  return out;
 }

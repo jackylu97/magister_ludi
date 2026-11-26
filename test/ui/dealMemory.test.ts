@@ -139,6 +139,74 @@ describe('the interface fills the refusal memory', () => {
   });
 });
 
+/**
+ * **An offer nobody answers counts as a refusal** (`rules.war.offerTurns`, the
+ * default in `docs/flags.md`, second-pass comments on Foreign courts). It ends
+ * inside the resolution the turn's last `endTurn` starts, so the memory reads
+ * it before that command, as it reads a decline before the decline.
+ */
+describe('an offer that ends unanswered', () => {
+  it('reads the offers the last end of turn would end, and nothing for any other', () => {
+    const state = table();
+    const first = diplomacyDecision(state, playerById(state, 1)!, ctxFor(state, 1))!;
+    expect(applyCommand(state, first.command).ok).toBe(true);
+    const row = state.dealProposals[0]!;
+    // Not the offer's last turn: nothing ends.
+    expect(pendingDealRefusal(state, { type: 'endTurn', playerId: 0 } as Command)).toBeNull();
+    state.turn = row.untilTurn - 1;
+    bumpRevision(state);
+    // The last turn, but the other seat has still to end its own: the turn
+    // does not resolve on this command, so nothing ends on it.
+    expect(pendingDealRefusal(state, { type: 'endTurn', playerId: 0 } as Command)).toBeNull();
+    expect(applyCommand(state, { type: 'endTurn', playerId: 1 } as Command).ok).toBe(true);
+    expect(pendingDealRefusal(state, { type: 'endTurn', playerId: 0 } as Command)).not.toBeNull();
+  });
+
+  it('stops the rival re-writing a paper the player let run out', () => {
+    const state = table();
+    const first = diplomacyDecision(state, playerById(state, 1)!, ctxFor(state, 1))!;
+    expect(first.command.type).toBe('proposeDeal');
+    expect(applyCommand(state, first.command).ok).toBe(true);
+    const row = state.dealProposals[0]!;
+    // The player never answers. On the offer's last turn both seats end it:
+    // the bot first, the person's press last, through `endTurn`'s seam.
+    state.turn = row.untilTurn - 1;
+    bumpRevision(state);
+    expect(applyCommand(state, { type: 'endTurn', playerId: 1 } as Command).ok).toBe(true);
+    const last = { type: 'endTurn', playerId: 0 } as Command;
+    const lapsed = pendingDealRefusal(state, last);
+    const result = applyCommand(state, last);
+    expect(result.ok).toBe(true);
+    rememberDealRefusal(state, lapsed!);
+    expect(result.ok && result.offersEnded?.map((ended) => ended.proposal.id)).toEqual([row.id]);
+    expect(state.dealProposals).toEqual([]);
+
+    // Next turn the rival does not write the same paper again: it counts as a refusal.
+    const second = diplomacyDecision(state, playerById(state, 1)!, ctxFor(state, 1));
+    expect(JSON.stringify(second?.command ?? null)).not.toBe(JSON.stringify(first.command));
+  });
+
+  it('banks the lapse at every end of turn the interface and the driver send', () => {
+    // The person's End Turn, and the bot driver's own end of a seat's turn.
+    const end = braceBody(controls(), 'function endTurn(');
+    const read = end.indexOf("pendingDealRefusal(getGame().state, { type: 'endTurn'");
+    const sent = end.indexOf("const result = commit({ type: 'endTurn'");
+    const banked = end.indexOf('rememberDealRefusal(getGame().state, lapsed)');
+    expect(read).toBeGreaterThan(-1);
+    expect(sent).toBeGreaterThan(read);
+    expect(banked).toBeGreaterThan(sent);
+    const driver = Object.values(
+      import.meta.glob('../../src/ai/driver.ts', { query: '?raw', import: 'default', eager: true }),
+    )[0] as string;
+    expect(driver).toContain('const lapsed = pendingDealRefusal(game.state, command);');
+    expect(driver).toContain('if (lapsed !== null) rememberDealRefusal(game.state, lapsed);');
+  });
+});
+
+function controls(): string {
+  return uiSource('controls.ts');
+}
+
 // --- the table ---------------------------------------------------------------
 
 function at(state: GameState, col: number, row: number) {

@@ -25,7 +25,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { uiSource } from './sourceHelpers';
+import { between, braceBody, uiSource } from './sourceHelpers';
 
 import { type Command, applyCommand } from '../../src/sim/commands';
 import { foundCityAt, lendableCopies } from '../../src/sim/cities';
@@ -35,7 +35,7 @@ import { improvementForResource } from '../../src/sim/improvementData';
 import { RULES } from '../../src/sim/rulesData';
 import { resourceDef } from '../../src/sim/resourceData';
 import { type City, type GameState, createUnit, playerById, bumpRevision } from '../../src/sim/state';
-import { openWar } from '../../src/sim/wars';
+import { closeWar, openWar } from '../../src/sim/wars';
 import { resetVisibility } from '../../src/sim/visibility';
 import {
   coinTermError,
@@ -46,7 +46,6 @@ import {
   draftError,
   STRATEGIC_WORDS,
   hiddenLuxuriesLine,
-  lastFreeCopyLine,
   loanNote,
   loanSentence,
   loanTurnsMark,
@@ -57,7 +56,6 @@ import {
   STRATEGIC_START_COPIES,
   stepStrategicCopies,
   strategicStartCopies,
-  takesEveryFreeCopy,
   termItems,
   termLines,
   unusableNote,
@@ -230,8 +228,9 @@ describe('the two columns', () => {
     // A war row writes a *peace* paper, so the panel is not blocked — it is a
     // different paper, and the button below says so.
     expect(dealPanel(state, 0, 1).blocked).toBeNull();
-    expect(dealButtonLabel(dealPanel(state, 0, 1), false)).toBe('Propose peace');
-    expect(dealButtonLabel(dealPanel(state, 0, 1), true)).toBe('Propose peace');
+    expect(dealButtonLabel(dealPanel(state, 0, 1))).toBe('Propose peace');
+    closeWar(state, 0, 1);
+    expect(dealButtonLabel(dealPanel(state, 0, 1))).toBe('Propose');
   });
 });
 
@@ -614,13 +613,12 @@ describe('the luxury rule', () => {
     expect(row.borrowed).toBeUndefined();
   });
 
-  it('draws a refused chip that cannot be picked: a press shows the sentence and writes no term', () => {
+  it('draws a refused token that cannot be picked: a press shows the sentence and writes no term', () => {
     const screen = uiSource('diplomacyScreen.ts');
-    const chip = screen.slice(screen.indexOf('function choiceChip('));
-    const body = chip.slice(0, chip.indexOf('\n  }\n'));
-    const refused = body.slice(body.indexOf('if (choice.error !== null) {'), body.indexOf('} else {', body.indexOf('if (choice.error !== null) {')));
-    expect(refused).toContain("chip.setAttribute('aria-disabled', 'true');");
-    expect(refused).toContain('refusal = { seatId: row.playerId, half, group, text: choice.error');
+    const token = between(screen, '  function drawToken(', '  function drawShelf(');
+    const refused = token.slice(token.indexOf('if (error !== null) {\n      token.setAttribute'), token.indexOf('token.addEventListener(\'click\', () => {\n      write('));
+    expect(refused).toContain("token.setAttribute('aria-disabled', 'true');");
+    expect(refused).toContain('refusal = { seatId: row.playerId, half, kind, text: plain(error) };');
     expect(refused).not.toContain('write(');
   });
 
@@ -641,17 +639,18 @@ describe('the luxury rule', () => {
 
   it('draws a greyed row pressable, and a refused row with the reducer’s words', () => {
     const screen = uiSource('diplomacyScreen.ts');
-    expect(screen).toContain("${choice.onLoan?' is-greyed':''}");
     expect(screen).toContain('const error = dealSideError(state, giverId, receiverId, { luxuries: [holding.id] }, war);');
-    expect(screen).toContain('const note = choice.error !== null ? choice.error');
-    // Greyed is a look, not a lock: only `error` disables the chip (batch SS6,
-    // the chips). The chip is the only control that reads `onLoan`, and it
-    // reads it for its look and its note, never for whether it can be pressed.
-    const chip = screen.slice(screen.indexOf('function choiceChip('));
-    const body = chip.slice(0, chip.indexOf('\n  }\n'));
-    expect(body).toContain("if (choice.error !== null) {\n      chip.setAttribute('aria-disabled', 'true');");
-    expect(body.match(/aria-disabled/g)).toHaveLength(1);
-    expect(body).not.toMatch(/onLoan[^\n]*(disabled|aria-disabled)/);
+    // Greyed is a look, not a lock: only `error` disables the token. The shelf
+    // reads `onLoan` for the token's look and its hover, never for whether it
+    // can be pressed.
+    const shelf = braceBody(screen, '  function drawShelf(');
+    expect(shelf).toContain('greyed: choice.onLoan !== undefined');
+    expect(shelf).toContain('titles.push(loanSentence(choice.onLoan));');
+    const token = between(screen, '  function drawToken(', '  function drawShelf(');
+    expect(token).toContain("${extra.greyed === true ? ' is-greyed' : ''}");
+    expect(token).toContain("if (error !== null) {\n      token.setAttribute('aria-disabled', 'true');");
+    expect(token.match(/aria-disabled/g)).toHaveLength(1);
+    expect(token).not.toMatch(/greyed[^\n]*(disabled|aria-disabled)/);
   });
 
   it('carries the turns left for the chip, and names the luxuries it leaves off (batch SS6)', () => {
@@ -720,11 +719,11 @@ describe('the treaty desk (batch SS6)', () => {
   });
 
   it('runs the paper for the deal length only when a term lasts', () => {
-    const turns = RULES.war.dealTurns;
-    expect(paperRunsLine(90, false, {}, {})).toBe('Nothing on the table');
-    expect(paperRunsLine(90, false, { gold: 40 }, {})).toBe('Paid once, on signing');
-    expect(paperRunsLine(90, false, {}, { goldPerTurn: 3 })).toBe(`Runs ${turns} turns, to turn ${90 + turns}`);
-    expect(paperRunsLine(90, true, {}, {})).toContain('peace');
+    expect(paperRunsLine(false, {}, {})).toBeNull();
+    expect(paperRunsLine(false, { gold: 40 }, {})).toBe('paid once');
+    expect(paperRunsLine(false, {}, { goldPerTurn: 3 })).toBe(`for ${RULES.war.dealTurns} turns`);
+    // A peace is followed by its truce.
+    expect(paperRunsLine(true, {}, {})).toBe(`then a truce of ${RULES.war.truceTurns} turns`);
   });
 
   it('greys a lump larger than the treasury with the reducer\'s sentence, and the whole draft with it', () => {
@@ -753,16 +752,13 @@ describe('the treaty desk (batch SS6)', () => {
     expect(diplomacyRows(state, 1)[0]!.waiting).toBe(0);
   });
 
-  it('draws the table\'s clauses through termItems, and Read opens their offer on the table', () => {
+  it('draws the paper\'s goods through termItems, in rows by kind, each with the × that takes it back', () => {
     const screen = uiSource('diplomacyScreen.ts');
-    expect(screen).toContain("termItems(state, draft.give), 'give', draft)");
-    expect(screen).toContain("termItems(state, draft.take), 'take', draft)");
-    expect(screen).toContain('removeTerm(draft[half], item.key)');
-    // Read, in the Standing and deals drawer, opens the offer the line names:
-    // a bargain by its id, or their peace (`standingAndDeals`' `paper`).
-    expect(screen).toContain('reading = { seatId: row.playerId, paper: item.paper };');
-    expect(screen).toContain("waiting.push({ paper: 'peace', head, text });");
-    expect(screen).toContain('waiting.push({ paper: proposal.id, head, text });');
+    expect(braceBody(screen, 'export function paperGroups(')).toContain('const mine = termItems(state, give);');
+    const paper = braceBody(screen, '  function drawPaper(');
+    expect(paper).toContain('const groups = paperGroups(state, shown.give, shown.take);');
+    expect(paper).toContain('for (const item of items) cell.append(drawChip(state, item, shown[half], half, editable));');
+    expect(braceBody(screen, '  function drawChip(')).toContain('removeTerm(terms, item.key);');
     // The gold field reads its figure the way the old fields did.
     expect(screen).toContain('const amount = readAmount(input.value);');
   });
@@ -905,14 +901,13 @@ describe('strategic loans', () => {
     const row = dealPanel(state, 0, 1).yours.strategics[0]!;
     expect(row.spare).toBe(1);
     expect(row.free).toBe(2);
-    // Her own copy on the table leaves the borrowed one free: no warning.
-    expect(takesEveryFreeCopy(row, { strategics: [{ id: 'iron', copies: 1 }] })).toBe(false);
+    // The token says so on hover only when one copy is free to build with.
+    expect(braceBody(uiSource('diplomacyScreen.ts'), '  function drawShelf(')).toContain(
+      "if (choice.free === 1 && choice.error === null) titles.push('The last copy free to build with');",
+    );
   });
 
-  it('says the last free copy plainly, with no figure in the sentence', () => {
-    const line = lastFreeCopyLine(['Iron']);
-    expect(line).toContain('every free copy of Iron');
-    expect(/\d/.test(line)).toBe(false);
+  it('says the strategic group\'s own words plainly, with no figure', () => {
     expect(/\d/.test(STRATEGIC_WORDS.none)).toBe(false);
   });
 
@@ -995,52 +990,43 @@ describe('strategic loans', () => {
     expect(dealPanel(war.state, 0, 1).peacePaper!.give).toEqual(['Iron ×4']);
   });
 
-  it('warns when the copies offered take every copy free to build with', () => {
+  it('prints no warning under the paper when the copies offered take every free copy', () => {
+    // The user, 2026-11-26: the line under your proposal is not needed. Lending
+    // every free copy is legal, so no refusal of the rules is lost with it.
     const { state, ada } = pair();
     learnIron(state, 0);
     giveIron(state, ada, 2, 3, 3);
-    let row = dealPanel(state, 0, 1).yours.strategics[0]!;
-    expect(row.free).toBe(3);
-    expect(takesEveryFreeCopy(row, {})).toBe(false);
-    expect(takesEveryFreeCopy(row, iron(2))).toBe(false);
-    expect(takesEveryFreeCopy(row, iron(3))).toBe(true);
-    // A legionary holds one copy, so two now take every free copy.
-    createUnit(state, 0, 'legionary', 3, 4);
-    bumpRevision(state);
-    row = dealPanel(state, 0, 1).yours.strategics[0]!;
-    expect(row.free).toBe(2);
-    expect(takesEveryFreeCopy(row, iron(2))).toBe(true);
-    expect(uiSource('diplomacyScreen.ts')).toContain('model.yours.strategics.filter((c) => takesEveryFreeCopy(c, draft.give))');
+    expect(draftError(state, 0, 1, { give: iron(3), take: {} }, false)).toBeNull();
+    const screen = uiSource('diplomacyScreen.ts');
+    expect(screen).not.toContain('takesEveryFreeCopy');
+    expect(screen).not.toContain('every free copy of');
   });
 
-  it('draws the stepper with the open gold chip’s classes and named buttons', () => {
+  it('draws the copies stepper on the paper with named buttons, from one copy to the free copies', () => {
     const screen = uiSource('diplomacyScreen.ts');
-    const chip = screen.slice(screen.indexOf('  function copiesChip('), screen.indexOf('  function amountChip('));
-    expect(chip).toContain("`dp-chip is-on is-open${error !== null ? ' is-refused' : ''}`");
-    expect(chip).toContain("button('dp-chip-toggle', choice.label)");
-    expect(chip).toContain("button('dp-step', '−')");
-    expect(chip).toContain("button('dp-step', '+')");
-    expect(chip).toContain("element('b', 'dp-chip-count', figure(copies))");
-    expect(chip).toContain('less.setAttribute(\'aria-label\', `Fewer copies of ${word}`)');
-    expect(chip).toContain('more.setAttribute(\'aria-label\', `More copies of ${word}`)');
-    expect(chip).toContain('less.disabled = copies <= 1;');
-    expect(chip).toContain('more.disabled = copies >= spare;');
-    // No new colour and no new class: the stylesheet gains no rule for it.
-    expect(chip).not.toMatch(/#[0-9a-f]{3,6}\b/i);
+    const step = braceBody(screen, '  function copiesStepper(');
+    expect(step).toContain("button('dp-step-b', '−')");
+    expect(step).toContain("button('dp-step-b', '+')");
+    expect(step).toContain("element('span', 'dp-step-n', whole(copies))");
+    expect(step).toContain('less.setAttribute(\'aria-label\', `Fewer copies of ${word}`)');
+    expect(step).toContain('more.setAttribute(\'aria-label\', `More copies of ${word}`)');
+    expect(step).toContain('less.disabled = copies <= 1;');
+    expect(step).toContain('more.disabled = copies >= spare;');
+    expect(step).toContain('stepStrategicCopies(loanedCopiesOf(terms, id), 1, spare)');
+    // No colour is set in the code: the stylesheet owns every ink.
+    expect(step).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 
   it('draws the group after the luxuries and writes the strategic term', () => {
     const screen = uiSource('diplomacyScreen.ts');
-    const tray = screen.slice(screen.indexOf('  function drawTray('), screen.indexOf('  function choiceChip('));
-    expect(tray.indexOf("group(null, null, 'is-strategics')")).toBeGreaterThan(
-      tray.indexOf("group(null, null, 'is-luxuries')"),
-    );
-    expect(tray).toContain('choiceChip(row, half, choice, `strategic:${id}`');
-    // A picked chip starts at its starting count; a chip on the table steps.
-    expect(tray).toContain('writeStrategicCopies(terms, id, on ? strategicStartCopies(choice.spare ?? 0) : 0);');
-    expect(tray).toContain('copiesChip(row, model, side, half, choice, terms)');
-    // A press on a struck chip says why under its own group.
-    expect(screen).toContain("? 'is-strategics'");
+    const shelf = braceBody(screen, '  function drawShelf(');
+    expect(shelf.indexOf("shelfGroup('strategic')")).toBeGreaterThan(shelf.indexOf("shelfGroup('luxury')"));
+    expect(shelf).toContain("drawToken(row, half, 'strategic', `strategic:${id}`");
+    // A picked token starts at its starting count; a row on the paper steps.
+    expect(shelf).toContain('writeStrategicCopies(terms, id, on ? strategicStartCopies(choice.spare ?? 0) : 0);');
+    expect(braceBody(screen, '  function drawChip(')).toContain('copiesStepper(terms, half, id, copies)');
+    // A press on a struck token says why under its own group.
+    expect(shelf).toContain("placeRefusal(row, half, 'strategic', ores.block);");
     // The old sentence that said strategic resources cannot be traded is gone.
     expect(screen).not.toContain('a strategic resource cannot be traded');
   });

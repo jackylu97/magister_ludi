@@ -261,7 +261,7 @@
   margin: 0;
   font-family: var(--face-display);
   font-weight: 400;
-  font-size: 30px;
+  font-size: var(--scale-5);
   line-height: 1;
   color: var(--ink);
 }

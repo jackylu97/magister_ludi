@@ -183,6 +183,9 @@ describe('the three verbs', () => {
       // off the `readCity` lists, for the bot that asks on every decision.
       'readEmpireRates',
       'readMeter',
+      // The Caravans chart (2026-11-26): the running routes, the roads they
+      // will lay, and the towns those roads will join, once per revision.
+      'readRouteNetwork',
       // The Trade screen's whole subject, once per revision (batch R1): every
       // pair a caravan could join, gated, priced and paid.
       'readRoutes',

@@ -121,6 +121,7 @@
   "war": {
     "truceTurns": 10,
     "dealTurns": 20,
+    "offerTurns": 10,
     "puppetAuthorityRelief": 1,
     "puppetHappinessPercent": 75,
     "unrest": {
@@ -409,8 +410,7 @@
       "foundReligion": 2,
       "plantHolySite": 2,
       "gainBelief": 2,
-      "proclaim": 1,
-      "empireRite": 1
+      "proclaim": 1
     }
   },
   "offers": {
@@ -528,6 +528,11 @@
       "science": 0.04,
       "culture": 0.04,
       "faith": 0.02
+    },
+    "perInPlayMeter": {
+      "renown": 0.04,
+      "happiness": 0.2,
+      "authority": 0.2
     }
   },
   "ui": {

@@ -110,6 +110,7 @@ import {
   explainBuildingRow,
   explainEffects,
   explainRite,
+  explainGreatRite,
   explainForecastCount,
   explainSoldier,
   expectedBestOrder,
@@ -141,6 +142,7 @@ import {
   bestExpansionTile,
   borderGrowth,
   buildingProductionCost,
+  capitalCityOf,
   citizenWeightsFor,
   mirrorRowFor,
   tileCopies,
@@ -196,6 +198,12 @@ import {
   riteCostFor,
   riteError,
   riteShortfall,
+  cityRiteCoversRealm,
+  explainGreatRiteCost,
+  foldGreatRiteCost,
+  greatRiteError,
+  greatRiteShortfall,
+  greatRiteUnavailable,
 } from '../sim/religion';
 import { RULES } from '../sim/rulesData';
 import { canStopOn, moveProfile, stepCost, transitField, zocField } from '../sim/pathfind';
@@ -309,6 +317,13 @@ export interface Want {
    * what the ruling asks — a rite is now a thing the bank buys.
    */
   rite?: { cityId: number; rite: RiteId };
+  /**
+   * **The great rite this empire could start this turn** (the ruling of
+   * 2026-11-26): one rite in every town, for the great rite's price, with no
+   * prophet. A field of its own beside `rite` for `ground`'s reason: it is a
+   * different verb (`greatRite`) held to a different gate (`greatRiteError`).
+   */
+  greatRite?: { rite: RiteId };
   /**
    * **The route this empire could hire this turn** — batch R1, the ruling of
    * 2026-09-09 that took the caravan out of the build queue.
@@ -1222,6 +1237,8 @@ function faithPlan(
   // **The rites** (schema 72): a town's verb, bought out of this same bank and
   // ranked against everything else in it by worth per coin.
   for (const row of ritePlan(state, player, ctx)) wants.push(row);
+  // **The great rite** (2026-11-26): the same bank, one rite in every town.
+  for (const row of greatRitePlan(state, player, ctx)) wants.push(row);
 
   // **The ladder spends at the deal** (ruling i, schema 80), so the faith it is
   // about to take is not faith anything else may save — batch H12. An empire one
@@ -1547,10 +1564,11 @@ function levyTerm(worth: number, levy: LevyReading, slope: number): ValueTerm {
  *     batch BP10 only in a town where the prophet's arm would raise one
  *     (`siteRaisableFrom`).
  *
- * **The rite over every town is not priced** (bot batch BP10). It was the fourth
- * act from `55027c67` (2026-09-07), but no arm of this bot sends `empireRite`,
- * so a prophet bought for it slept. A prophet with no act it would take is
- * worth nothing here, and the book does not buy it.
+ * **The rite over every town is not a prophet's act** since the ruling of
+ * 2026-11-26: it is the great rite, which needs no prophet (`greatRitePlan`
+ * prices it beside the town rites). So a prophet is never bought for it. Bot
+ * batch BP10 had already stopped pricing it here, because no arm sent the old
+ * `empireRite` act.
  *
  * **The appetite is the floor, not the price.** `religion.prophetTechValue` is
  * what this empire *says* a first faith is worth — it is the same number the
@@ -1591,9 +1609,9 @@ function prophetTerms(
       if (stones.terms.length > 0) acts.push({ label: 'a further holy site', worth: stones });
     }
   }
-  // **No rite over every town** (bot batch BP10): no arm of this bot sends the
-  // empire rite (`empireRite`), so a prophet bought for it would sleep. Before
-  // BP10 the book priced it (`explainEmpireRite`, since `55027c67`).
+  // **No rite over every town**: that is the great rite since 2026-11-26, and
+  // it needs no prophet (`greatRitePlan`), so a prophet is never worth buying
+  // for it.
 
   let best: { label: string; worth: Appraisal } | null = null;
   for (const act of acts) {
@@ -1959,6 +1977,53 @@ function ritePlan(state: GameState, player: Player, ctx: ValueContext): Want[] {
       if (!short) row.rite = { cityId: city.id, rite: id };
       wants.push(row);
     }
+  }
+  return wants;
+}
+
+/**
+ * **What the great rite is worth, for the faith it asks** (the ruling of
+ * 2026-11-26): one row for each rite the empire could start in every town, at
+ * the great rite's price (`foldGreatRiteCost`). It needs a holy city and no
+ * prophet, so no prophet is bought or spent for it.
+ *
+ *   · **the simulation's own gate** (`greatRiteError`) decides which rites are
+ *     rows, and a rite only the bank refuses stays as a row to save toward
+ *     (`greatRiteShortfall`), as `ritePlan` keeps a rite out of reach;
+ *   · **the worth** is `explainGreatRite`: each town's blessing, less what the
+ *     rites it takes off still had to give;
+ *   · **a step toward an open commission** for each town it starts a rite in
+ *     (The Founding Vows counts rites started).
+ *
+ * Under The Rites Commonwealth the capital's own rite already reaches every
+ * town for one rite's price, which is never dearer than the great rite, so
+ * the plan offers nothing and `ritePlan` prices the capital's rite instead.
+ */
+function greatRitePlan(state: GameState, player: Player, ctx: ValueContext): Want[] {
+  if (greatRiteUnavailable(state, player.id) !== null) return [];
+  const capital = capitalCityOf(state, player.id);
+  if (capital !== undefined && cityRiteCoversRealm(state, player.id, capital)) return [];
+  const price = foldGreatRiteCost(explainGreatRiteCost(state, player.id));
+  const towns = ownedCities(state, player.id).length;
+  const wants: Want[] = [];
+  for (const id of LIVE_RITE_IDS) {
+    const refusal = greatRiteError(state, player.id, id);
+    const short = refusal !== null && greatRiteShortfall(state, player.id, id) !== null;
+    if (refusal !== null && !short) continue;
+    const blessing = explainGreatRite(id, ctx);
+    const pull = commissionPullTerm(ctx, { occasion: 'riteStarted', count: towns });
+    const worth = pull === null ? blessing : appraise([nest('the blessing', blessing), pull]);
+    const row: Want = {
+      label: `the great rite: ${riteDef(id).name} in every town`,
+      currency: 'faith',
+      price,
+      worth: worth.total,
+      delay: 0,
+      terms: worth.terms,
+      outOfReach: short,
+    };
+    if (!short) row.greatRite = { rite: id };
+    wants.push(row);
   }
   return wants;
 }

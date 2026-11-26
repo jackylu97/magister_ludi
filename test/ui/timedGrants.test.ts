@@ -47,7 +47,7 @@ function percent(state: GameState, city: City, voice: 'production' | 'culture'):
 }
 
 function row(state: GameState): ReturnType<typeof inPlayLayout>['stacks'][number]['entries'][number] {
-  const council = inPlayLayout(state, 0).stacks.find((stack) => stack.id === 'council')!;
+  const council = inPlayLayout(state, 0).stacks.find((stack) => stack.id === 'order')!;
   return council.entries.find((entry) => entry.card === CARD)!;
 }
 
@@ -105,9 +105,9 @@ describe('which wonders start it', () => {
   });
 });
 
-/** The card's bonus, as the piece of the Temporary stack. */
+/** The card's bonus, as a timed piece under Temporary. */
 function temporary(state: GameState): ReturnType<typeof row> | undefined {
-  const stack = inPlayLayout(state, 0).stacks.find((one) => one.id === 'temporary')!;
+  const stack = inPlayLayout(state, 0).stacks.find((one) => one.id === 'timed')!;
   return stack.entries.find((entry) => entry.card === CARD);
 }
 
@@ -149,7 +149,7 @@ describe('the bonus on the In play screen', () => {
     expect(percent(state, city, 'production')).toBe(0);
   });
 
-  it('leaves the card’s own row with one line that points at the Temporary stack', () => {
+  it('leaves the card’s own row with one line that points at Temporary, where the bonus shows', () => {
     const { state } = seated();
     const entry = row(state);
     expect(entry.waiting).toBe('Its bonus shows under Temporary while it runs');

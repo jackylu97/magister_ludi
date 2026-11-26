@@ -168,7 +168,9 @@ import {
   type CityYields,
   type UnitCostLine,
 } from './cities';
-import { getTileAt } from './map';
+import { getTileAt, tileIndex } from './map';
+import type { Cell } from './pathfind';
+import { connectedCities } from './roads';
 import { type MeterId, type MeterStanding, explainAuthority, explainHappiness, meterStanding } from './meters';
 import { explainRoutePrice } from './purchase';
 import { RULES } from './rulesData';
@@ -182,7 +184,11 @@ import {
 import {
   type RouteGateLine,
   type RouteMode,
+  caravanProbeFor,
   explainRouteGates,
+  routeCities,
+  routeLegPath,
+  routeMode,
   routeRange,
   routeSlots,
   usedRouteSlots,
@@ -463,6 +469,16 @@ export interface RouteReadingRow {
    */
   turns: number | null;
   /**
+   * The leg each offered mode would walk, in `modes` order.
+   *
+   * These are the gate's own surveys (`RouteGateLine.path`). The reading used
+   * to drop them after counting `roadHexes`. The Caravans chart keeps them so it
+   * can draw a chosen route, and so it can count what a route would pave once
+   * the roads of the running routes are laid (`readRouteNetwork`). Read them;
+   * never write them.
+   */
+  legs: readonly RouteLeg[];
+  /**
    * The towns a **trading post at the partner** would bring into range — town
    * ids, in `state.cities` order.
    *
@@ -478,6 +494,19 @@ export interface RouteReadingRow {
    * and the alternative is a second A* per pair per partner.
    */
   postReach: readonly number[];
+}
+
+/** One mode's leg of a pair on offer: the hexes a caravan would walk or sail. */
+export interface RouteLeg {
+  mode: RouteMode;
+  /**
+   * The hexes walked, in order, the far end last; the origin's own hex is not
+   * among them (`findPath` leaves the start out). Abroad, the far end is the
+   * doorstep.
+   */
+  path: readonly Cell[];
+  /** Turns of the caravan's march along `path` on a full purse: the figure the range is measured on. */
+  turns: number;
 }
 
 /** Every pair this empire could send a caravan between, priced. See `readRoutes`. */
@@ -568,6 +597,99 @@ export function readRoutes(state: GameState, playerId: number): RoutesReading {
   return slateMemo(state, 'revision', 'routes', String(playerId), () =>
     routesReading(state, playerId),
   );
+}
+
+/** One running route of a seat, with the way its caravan walks out. See `readRouteNetwork`. */
+export interface RunningRouteLeg {
+  /** The caravan that carries the route. */
+  unitId: number;
+  from: City;
+  to: City;
+  mode: RouteMode;
+  /**
+   * The way out, as `routeLegPath` finds it today from the origin's gates: the
+   * hexes walked, in order, the origin's own hex not among them (`findPath`
+   * leaves the start out). `null` when no way is open at the moment (a jam,
+   * which the caravan waits out).
+   */
+  path: readonly Cell[] | null;
+  /** Hexes of `path` with no road yet, town centres not counted. Always nought by sea. */
+  unpaved: number;
+}
+
+/** The seat's running routes and the roads they will lay. See `readRouteNetwork`. */
+export interface RouteNetwork {
+  legs: readonly RunningRouteLeg[];
+  /**
+   * The tile indices a running land route still has to pave. Asked by
+   * membership only, so its order never decides anything.
+   */
+  paving: ReadonlySet<number>;
+  /** The towns joined to the capital by road today, in `state.cities` order. */
+  joined: readonly number[];
+  /** The towns joined once every running land route has laid its road. Includes `joined`. */
+  joinedWhenLaid: readonly number[];
+}
+
+/**
+ * **The seat's running routes, with their paths and the roads they will lay**,
+ * once per revision (the Caravans chart, 2026-11-26).
+ *
+ * The user's ruling on the first mock-ups: *"the road paving preview should
+ * assume that all active trade routes will complete, so that the
+ * recommendation for 'paves a road' doesn't recommend a road that will be
+ * paved by an existing route."* This reading is the half of that rule the
+ * screen cannot work out alone: the hexes each running land route has still to
+ * pave (`paving`), and which towns will reach the capital once those hexes are
+ * roads (`joinedWhenLaid`). The rule itself is a reading too. No road is laid
+ * and no outcome changes.
+ *
+ * A running route keeps no path of its own between legs, so each one is walked
+ * again here: `routeLegPath` from the origin's gates with the roster's caravan
+ * (`caravanProbeFor`), the same search the send and the shuttle use. That is
+ * one search for each running route, at most one for each route slot.
+ *
+ * `joinedWhenLaid` is `connectedCities` with the paving hexes counted as road,
+ * so the fill's own rules hold: never through another seat's ground, a town
+ * is a junction.
+ */
+export function readRouteNetwork(state: GameState, playerId: number): RouteNetwork {
+  return slateMemo(state, 'revision', 'routeNetwork', String(playerId), () =>
+    routeNetwork(state, playerId),
+  );
+}
+
+function routeNetwork(state: GameState, playerId: number): RouteNetwork {
+  const legs: RunningRouteLeg[] = [];
+  const paving = new Set<number>();
+  // A town is a junction already, so its centre is never a hex still to pave.
+  const centres = new Set(state.cities.map((city) => tileIndex(state.map, city.col, city.row)));
+  for (const unit of state.units) {
+    if (unit.ownerId !== playerId || unit.trade === undefined) continue;
+    const pair = routeCities(state, unit);
+    if (pair === null) continue;
+    const mode = routeMode(unit.trade);
+    const probe = caravanProbeFor(state, playerId, pair.from);
+    const path = probe === null ? null : routeLegPath(state, probe, pair.from, pair.to, mode);
+    let unpaved = 0;
+    if (path !== null && mode === 'land') {
+      for (const step of path) {
+        const tile = getTileAt(state.map, step.col, step.row);
+        if (!tile || tile.road !== undefined) continue;
+        const index = tileIndex(state.map, tile.col, tile.row);
+        if (centres.has(index)) continue;
+        unpaved += 1;
+        paving.add(index);
+      }
+    }
+    legs.push({ unitId: unit.id, from: pair.from, to: pair.to, mode, path, unpaved });
+  }
+  return {
+    legs,
+    paving,
+    joined: connectedCities(state, playerId).map((entry) => entry.city.id),
+    joinedWhenLaid: connectedCities(state, playerId, paving).map((entry) => entry.city.id),
+  };
 }
 
 /**
@@ -664,6 +786,13 @@ function routesReading(state: GameState, playerId: number): RoutesReading {
       const turns = walked?.turns ?? null;
       const paved = land?.path ?? null;
       if (turns !== null) turnsBetween.set(pairKey(from.id, to.id), turns);
+      // The surveys the gate already made, kept rather than dropped. No new
+      // search: these are the same arrays `turns` and `roadHexes` were read off.
+      const legs: RouteLeg[] = [];
+      for (const mode of modes) {
+        const line = offered(mode);
+        if (line?.path && line.turns !== null) legs.push({ mode, path: line.path, turns: line.turns });
+      }
       rows.push({
         from,
         to,
@@ -676,6 +805,7 @@ function routesReading(state: GameState, playerId: number): RoutesReading {
         pays,
         roadHexes: paved === null ? null : unpavedHexes(state, paved),
         turns,
+        legs,
         postReach: [],
       });
     }

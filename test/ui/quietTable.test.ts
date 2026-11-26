@@ -32,9 +32,8 @@ import {
 } from '../../src/ui/greatPersonCard';
 import { LEADER_STEP_WORDS } from '../../src/ui/leaderSelect';
 import { FAITH_HEAD_WORDS, FAITH_TABS } from '../../src/ui/religionScreen';
-import { RITES_COLUMN_WORDS } from '../../src/ui/ritesTab';
 import { OWN_REALM_WORDS, describeOwner } from '../../src/ui/tileReadout';
-import { TRADE_TABS } from '../../src/ui/tradeScreen';
+import { ROUTE_KINDS } from '../../src/ui/tradeScreen';
 import { found, game } from '../sim/statecraftHelpers';
 import { braceBody, uiSource } from './sourceHelpers';
 
@@ -123,10 +122,19 @@ describe('the words', () => {
     expect(HTML).not.toContain('one seed · one world');
   });
 
-  it('keeps the caravans’ tab words, drawn as chips (frame a3)', () => {
-    expect(TRADE_TABS.map((tab) => tab.label)).toEqual(['Recommended', 'Running', 'All routes', 'Unavailable']);
-    expect(rule(CSS, '.trade-tab')).toContain('border-radius: 999px;');
-    expect(CSS).not.toContain('.trade-tab::before');
+  it('draws the caravans’ kinds of route as chips (layout C, the user, 2026-11-26)', () => {
+    // The four cut tabs became the route book's two tabs and five kinds of
+    // route; the kinds keep frame a3's chip.
+    expect(ROUTE_KINDS.map((kind) => kind.label)).toEqual([
+      'Richest',
+      'Feeds a town',
+      'Paves a road',
+      'Science and culture',
+      'Foreign partners',
+    ]);
+    expect(rule(uiSource('tradeScreen.css'), '.cv-kind')).toContain('border-radius: 1em;');
+    expect(uiSource('tradeScreen.ts')).toContain("{ id: 'running', label: 'Running', count: ctx.network.legs.length }");
+    expect(CSS).not.toContain('.trade-tab');
   });
 });
 
@@ -287,7 +295,6 @@ describe('build stage 3 (the user: "lets proceed")', () => {
     expect(FAITH_HEAD_WORDS.facts('Uruk', 3)).toBe('holy city Uruk · 3 towns follow');
     expect(FAITH_HEAD_WORDS.facts(null, 1)).toBe('1 town follows');
     expect(FAITH_HEAD_WORDS.none).not.toMatch(/\d/);
-    expect(RITES_COLUMN_WORDS.wouldAdd('Harvest Rite')).toBe('Harvest Rite would add');
   });
 
   it('labels the combat forecast You and Them, each with its own health bar', () => {
