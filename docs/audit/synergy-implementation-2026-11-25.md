@@ -1,6 +1,6 @@
 # Synergy implementation review, 2026-11-25
 
-This review follows the data and simulation code for the [build specification](../plans/synergy-changes-for-astra-2026-11-25.md). The [user's rulings](../plans/synergy-pass-2026-11-25.md) define the card texts. The initial batch passed all 13,350 tests, typecheck, the production build and both bot save replays. The H and U follow-up is committed; its full validation is running. The [build report](../plans/synergy-build-2026-11-25.md) records the checks, UI exports and deferred work.
+This review follows the data and simulation code for the [build specification](../plans/synergy-changes-for-astra-2026-11-25.md). The [user's rulings](../plans/synergy-pass-2026-11-25.md) define the card texts. The initial batch and the H/U follow-up are implemented. Final typecheck, all core tests, slow checks and the production build passed after the two bot baselines were updated. Both fresh bot runs matched those baselines and replayed exactly. The [build report](../plans/synergy-build-2026-11-25.md) records the checks, UI exports and deferred work.
 
 ## Scope
 
@@ -64,7 +64,7 @@ The 13 converted commissions keep their Order IDs. The five charters with retire
 - The five production cards keep their original production effects and add the approved gold buying power. All applicable buying power adds before pricing. The age filters use the player's current research age.
 - The Muster Charter is an uncommon Dominion Tier I Military charter. It opens the Conscript without a chair. The unit uses Swordsman's cost column, the next cheaper size, 30 strength and 70 health. It needs no strategic resource and has no automatic upgrade. The name, tier, rarity, resource gate and upgrade policy are builder defaults.
 - The Conscript uses existing melee geometry without the Swordsman's shield or armour. It has entries in the procedural renderer, painted roster, frozen 2D renderer and Flair fixture.
-- The existing commission rail stays. Claude owns the new Orders, Commissions and Charters tabs, using the exported collection and progress readings.
+- The existing commission rail stays. Claude built the new Orders, Commissions and Charters tabs in `003f0eeb`, using the exported collection and progress readings. The final integration includes them.
 
 ## Capture appraisal limits
 

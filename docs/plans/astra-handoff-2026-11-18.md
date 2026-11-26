@@ -531,12 +531,15 @@ The user, 2026-11-25: "Let's have astra build it because the credits are cheap. 
 - **Wording rule:** no card says "costs X% less". Use "+X% production toward" and "your gold buys X% more".
 - **After the build** the Claude session runs six bot games again to measure Qin Shi Huang (`docs/flags.md`, "Qin Shi Huang: measure again after the synergy changes").
 
-**Initial batch implemented and validated on November 25, save version 269.** All 13,350
-tests passed, along with typecheck and the production build. Both bot games
-replayed exactly. The [build report](synergy-build-2026-11-25.md) lists the UI
-readings for Claude. The H and U follow-up is committed in `90c9c3d3`,
-before testing at the user's request. Claude can start the UX work from that
-commit. Final validation and the playtest update are still in progress.
+**Implemented and validated on November 25, save version 269.** The H/U
+follow-up was committed in `90c9c3d3` before testing, as requested. The final
+integration includes Claude's Statecraft tabs in `003f0eeb`. Typecheck,
+13,220 core checks, 172 slow checks and the production build passed after
+the two bot baselines were updated. Fresh bot runs matched both baselines,
+and their saves replayed exactly. The
+[build report](synergy-build-2026-11-25.md) records the results and UI readings.
+The card work in this section is complete. The playtest requires a new game;
+the post-build Qin Shi Huang comparison remains with Claude.
 
 ## 1. Who owns what
 

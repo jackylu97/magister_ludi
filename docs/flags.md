@@ -3872,16 +3872,22 @@ The user settled the conflicts and open questions of the synergy pass in chat. T
 
 ### Synergy build status (2026-11-25)
 
-The initial confirmed rows and listed defaults in
+The confirmed rows, listed defaults and H/U follow-up in
 `docs/plans/synergy-changes-for-astra-2026-11-25.md` are implemented on `decks`.
-Commissions track from draft and need no chair. Typecheck, all 13,350 tests and
-the production build passed. Both recorded bot games replayed exactly.
+Commissions track from draft and need no chair. The follow-up was committed in
+`90c9c3d3` before testing, as requested. The final integration includes
+Claude's Statecraft tabs from `003f0eeb`.
+
+Typecheck, core and slow checks, and the production build passed after the
+two bot baselines were updated. Both fresh games reproduced the measured
+states and replayed exactly. The final core run passed 13,220 tests; 172 slow
+checks are also covered. The latest V and W rulings are included: gold
+rerolls do not grow The Votive Accounts, and The Host Restored heals in any
+owned town.
+
 `docs/audit/synergy-implementation-2026-11-25.md` records the implementation.
 `docs/plans/synergy-build-2026-11-25.md` records validation and the UI exports.
-The H and U follow-up is committed in `90c9c3d3`, before testing at the
-user's request so Claude can start UX work. Its full validation is running.
-The latest V and W rulings are included; The Host Restored keeps its healing
-in any owned town.
+The playtest release uses save version 269 and needs a fresh game.
 
 ### Part H of the synergy pass and the quest list (ruled 2026-11-25)
 

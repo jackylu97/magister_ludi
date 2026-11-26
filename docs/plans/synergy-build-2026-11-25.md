@@ -15,8 +15,8 @@ on `decks`. The playtest stays unchanged until validation finishes.
   recipients and doubling; rank retirement yields; technology experience;
   purchase event coverage; free reroll grants and spare happiness counts.
 - Existing controls: each draft screen offers gold rerolls when its rule is
-  active. The existing commission rail reads open quests. No quest layout or
-  collection layout redesign is included; those remain with Claude.
+  active. The commission rail reads open quests. Claude's `003f0eeb` adds the
+  approved Orders, Commissions and Charters tabs to this release.
 - Follow-up: part H and the Conscript were approved during validation and
   committed in `90c9c3d3` before their tests, at the user's request. The latest
   rulings exclude gold rerolls from The Votive Accounts and keep The Host
@@ -36,8 +36,9 @@ All three readings are exported from `src/sim/commissions.ts`:
   `fulfilled` lists. Boons have already paid and are not seatable.
 
 The existing rail uses the open list. Each draft screen now quotes faith and,
-when allowed, gold from the same reroll reading as the command. The new quest
-collection layout remains Claude's work. H7 keeps the existing quest list.
+when allowed, gold from the same reroll reading as the command. Claude built the new collection tabs in `003f0eeb`. The reward text also
+exports through `commissionRewardText` in `src/sim/statecraft.ts`. H7 keeps
+the existing quest list.
 
 ## Corrections found during validation
 
@@ -59,27 +60,38 @@ collection layout remains Claude's work. H7 keeps the existing quest list.
 
 ## Validation
 
-All agents left execution to the parent. Run typecheck, core and slow tests,
-then the production build on the combined tree. Record new bot digests only
-from successful games with exact saved-log replay. Update the card-text and
-technology reference fixtures deliberately and inspect their changes.
+The build was committed before its follow-up tests, as requested, so Claude
+could start the UX. Validation then used a fixed checkout to avoid reading
+unfinished UX edits. The final integration includes Claude's `003f0eeb`.
 
-The initial batch completed validation on November 25. These results precede
-the new H and U rulings; the final release will validate their additions too:
-
-- `npm run typecheck`: passed.
-- `npm run test:all -- --maxWorkers=2 --minWorkers=1`: all 13,350 tests in
-  639 files passed. The final combined run took thirty minutes.
-- `npm run build`: passed. Vite still reports large output chunks.
-- Both six-seat games completed without rejected commands or stalled turns.
-  Both saved command logs replayed to identical states. Repeated runs matched
-  the new baselines.
+- Typecheck passed on the final integration.
+- The full core and slow run on `5f17901f` executed 13,365 tests in 641 files.
+  Its only failures were the two old bot-state baselines. All four card-value
+  consistency checks passed. This run took about 61 minutes while another
+  test run also used the machine.
+- Both measured games had no rejected commands or stalled turns. Their saved
+  command logs replayed to identical states. The approved card pool and bot
+  appraisal changes account for the new baselines.
+- After adding the UI commit, all 13,220 core tests in 592 files passed.
+- After updating the baselines, both fresh six-seat games reproduced their
+  measured states and replayed exactly. This rerun selected the two digest
+  tests; it did not repeat the four card-value checks that had already passed.
+- Across the final core tests and the slow tests, 13,392 checks in 642 files
+  are covered. No gameplay failure remains.
+- The final production build passed. Vite still reports large output chunks
+  and the existing static/dynamic import overlap for the city renderer.
 
 | Board | Turns played | Result | Commands | State digest |
 |---|---:|---|---:|---|
-| Duel | 120 | No winner yet | 7,381 | `53960c30:468439` |
-| Standard | 110 | Seat zero won | 6,677 | `437a3642:1088030` |
+| Duel | 120 | No winner yet | 7,358 | `647cd3af:442481` |
+| Standard | 110 | Seat zero won | 7,013 | `b9b82b24:1058857` |
+
+The logs and recorded games are in
+`/private/tmp/webciv-synergy-checks-2026-11-25`. The final checks are
+`final-typecheck.log`, `final-core.json`, `final-digests.log` and
+`final-build.log`. The full run is `isolated-all.json`.
 
 The release target is the existing playtest on port 5199. Save version 269
 requires a new game. The previous playtest commit is `831c0087`. The source
-branch remains `decks`; this release does not update `main`.
+branch remains `decks`; this release does not update `main`. The handoff's
+Qin Shi Huang comparison remains with Claude after this release.

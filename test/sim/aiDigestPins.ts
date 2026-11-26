@@ -1388,9 +1388,12 @@ interface DigestFileSystem {
 // prices and bot appraisals. Both measured games completed without warnings
 // or stalls, and their saved logs replayed exactly. The standard game ended
 // on turn 110; the duel reached turn 120. See the November 25 synergy report.
+// The approved H/U follow-up adds the Conscript and reroll rewards, changes
+// draft pools and purchase appraisals, and keeps Kontor benefits with their
+// beneficiary. Both new games have no warnings or stalls and replay exactly.
 const DIGESTS = {
-  duel: '53960c30:468439',
-  standard: '437a3642:1088030',
+  duel: '647cd3af:442481',
+  standard: 'b9b82b24:1058857',
 };
 
 /** Check driver errors before comparing the state digest. */
