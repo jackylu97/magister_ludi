@@ -154,6 +154,35 @@ const FAITH_ON_LIBRARY: CardEffect = {
 };
 
 describe('building yields during a single read', () => {
+  it('counts indexed building effects like individual full package readings', () => {
+    const { state, city } = town('library', 'temple', 'monument', 'granary', 'workshop');
+    lendBuildingEffects('library', [{ kind: 'pays', where: 'city', gold: 2 }]);
+    seat(state, CARD_A, [
+      { kind: 'pays', where: 'city', faith: 1, scope: { test: 'all', of: [
+        { test: 'hasBuilding', building: 'library' },
+        { test: 'hasBuilding', building: 'temple' },
+        { test: 'hasBuilding', building: 'library' },
+      ] } },
+      { kind: 'pays', where: 'city', basis: 'count', count: 'buildingsOfKind',
+        building: 'granary', within: 'city', to: 'science', amount: 2 },
+      { kind: 'pays', where: 'city', basis: 'count', count: 'buildingsOfCategory',
+        category: 'science', within: 'city', to: 'culture', amount: 3 },
+      { kind: 'pays', where: 'city', basis: 'count', count: 'publicWorks',
+        within: 'city', to: 'faith', amount: 4 },
+      { kind: 'pays', where: 'city', basis: 'count', count: 'buildingsSupplying',
+        voice: 'science', within: 'city', onCountedBuilding: true, to: 'food', amount: 2 },
+      { kind: 'pays', where: 'capital', basis: 'count', count: 'cities',
+        onNamedBuilding: true, scope: { test: 'hasBuilding', building: 'monument' },
+        to: 'production', amount: 2 },
+      { kind: 'pays', where: 'empire', faith: 100 },
+    ]);
+    for (const voice of ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const) {
+      const expected = townBuildings(state, city).filter(id => buildingSupplies(state, city, id, voice)).length;
+      expect(suppliers(state, city, voice), voice).toBe(expected);
+      expect(readingAtRest(() => suppliers(state, city, voice)), voice).toBe(expected);
+    }
+  });
+
   it('keeps each town separate and drops old results after a card is seated', () => {
     const a = town('library');
     const b = town('library');

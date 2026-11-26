@@ -2492,7 +2492,7 @@ function buildingSuppliesFrom(
   city: City,
   id: BuildingId,
   voice: CityYieldKey,
-  readPayments?: () => readonly LiveOfKind<'pays'>[],
+  readPayments?: BuildingPaymentReader,
 ): boolean {
   if (buildingDef(id).category === voice) return true;
   if (suppliesDepth > 0) return buildingRowSupplies(id, voice);
@@ -3708,8 +3708,7 @@ function rawCountOf(
       const here = (town: City): number => {
         // Every building in this count uses the same town and card conditions.
         // Resolve them inside the supply depth guard, once for this town.
-        let payments: readonly LiveOfKind<'pays'>[] | undefined;
-        const readPayments = () => (payments ??= cityEffectsOfKind(state, town, 'pays'));
+        const readPayments = buildingPaymentReader(() => cityEffectsOfKind(state, town, 'pays'));
         let found = 0;
         for (const id of townBuildings(state, town)) {
           if (buildingSuppliesFrom(state, town, id, voice, readPayments)) found += 1;
@@ -5974,7 +5973,7 @@ function buildingPackage(
   state: GameState,
   city: City,
   id: BuildingId,
-  readPayments?: () => readonly LiveOfKind<'pays'>[],
+  readPayments?: BuildingPaymentReader,
 ): BuildingPackageLine[] {
   const list: BuildingPackageLine[] = [];
   for (const row of explainBuildingYield(id)) {
@@ -6023,6 +6022,88 @@ export function foldBuildingPackage(
     for (const key of VOICES) total[key] += line[key];
   }
   return total;
+}
+
+type BuildingPaymentReader = (id: BuildingId) => readonly LiveOfKind<'pays'>[];
+interface IndexedBuildingPayment {
+  position: number;
+  row: LiveOfKind<'pays'>;
+}
+
+/**
+ * A supply count asks about every building in a city. Classify its effects
+ * once, inside the caller's recursion guard, then visit only possible matches.
+ * The index lasts for this count alone. Scope conditions, resource access and
+ * yield amounts still use the current state in cardLinesOnBuilding.
+ */
+function buildingPaymentReader(read: () => readonly LiveOfKind<'pays'>[]): BuildingPaymentReader {
+  let prepared: ReturnType<typeof indexBuildingPayments> | undefined;
+  return (id) => {
+    prepared ??= indexBuildingPayments(read());
+    const rows = [
+      ...(prepared.named.get(id) ?? []),
+      ...(prepared.categories.get(buildingDef(id).category) ?? []),
+      ...(isPublicWork(id) ? prepared.publicWorks : []),
+      ...prepared.suppliers,
+    ];
+    // The original effect order also determines the order of amplifier lines.
+    rows.sort((a, b) => a.position - b.position);
+    return rows.map(entry => entry.row);
+  };
+}
+
+function indexBuildingPayments(payments: readonly LiveOfKind<'pays'>[]) {
+  const named = new Map<BuildingId, IndexedBuildingPayment[]>();
+  const categories = new Map<BuildingCategory, IndexedBuildingPayment[]>();
+  const publicWorks: IndexedBuildingPayment[] = [];
+  const suppliers: IndexedBuildingPayment[] = [];
+  const add = <K>(map: Map<K, IndexedBuildingPayment[]>, key: K, entry: IndexedBuildingPayment): void => {
+    const held = map.get(key);
+    if (held) held.push(entry);
+    else map.set(key, [entry]);
+  };
+  for (let position = 0; position < payments.length; position++) {
+    const row = payments[position]!;
+    const { card, effect } = row;
+    if (isRiteId(card) || effect.payee !== undefined) continue;
+    const basis = basisOf(effect);
+    if (basis !== 'flat' && basis !== 'count') continue;
+    if (effect.where !== 'city' && !(basis === 'count' && effect.where === 'capital')) continue;
+    if (basis === 'count' && !paysAVoice(effect)) continue;
+    const entry = { position, row };
+    if (basis === 'count' && effect.within === 'city') {
+      if (effect.count === 'buildingsOfKind') {
+        if (effect.building !== undefined) add(named, effect.building, entry);
+        continue;
+      }
+      if (effect.count === 'buildingsOfCategory') {
+        if (effect.category !== undefined) add(categories, effect.category, entry);
+        continue;
+      }
+      if (effect.count === 'publicWorks') {
+        publicWorks.push(entry);
+        continue;
+      }
+      if (effect.count === 'buildingsSupplying' && effect.onCountedBuilding === true) {
+        if (effect.voice !== undefined) suppliers.push(entry);
+        continue;
+      }
+    }
+    const names: BuildingId[] = [];
+    const visit = (scope: CityScope | undefined): void => {
+      if (scope?.test === 'hasBuilding' && !names.includes(scope.building)) names.push(scope.building);
+      else if (scope?.test === 'all') scope.of.forEach(visit);
+    };
+    visit(effect.scope);
+    if (names.length > 0) {
+      for (const id of names) {
+        if (basis === 'flat' || effect.onNamedBuilding || card === id) add(named, id, entry);
+      }
+    } else if (isBuildingId(card)) {
+      add(named, card, entry);
+    }
+  }
+  return { named, categories, publicWorks, suppliers };
 }
 
 /**
@@ -6077,13 +6158,13 @@ function cardLinesOnBuilding(
   state: GameState,
   city: City,
   id: BuildingId,
-  readPayments?: () => readonly LiveOfKind<'pays'>[],
+  readPayments?: BuildingPaymentReader,
 ): BuildingPackageLine[] {
   const owner = city.ownerId;
   const category = buildingDef(id).category;
   const list: BuildingPackageLine[] = [];
   const targeted = targetedYieldRises<BuildingPackageLine>(state, owner, scaleYieldLine);
-  const payments = readPayments ? readPayments() : cityEffectsOfKind(state, city, 'pays');
+  const payments = readPayments ? readPayments(id) : cityEffectsOfKind(state, city, 'pays');
   for (const { source, card, effect } of payments) {
     if (isRiteId(card)) continue;
     if (effect.payee !== undefined) continue;
