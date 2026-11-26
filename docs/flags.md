@@ -4263,3 +4263,11 @@ What stays from the user's first words: every tab is full screen, on the dark gr
 The user, 2026-11-26: "one more thing: i think newer players need guidance on what to build and what to research. We should show suggestions for the next technology to research in the star chart, and suggestions of what next to build in a city, similar to the advisors in civ 5. Maybe we can have different colors highlighting suggestions (get bronzeworking for a better military unit, get plantations because you have olives, etc). Could you do a design pass on this too?"
 
 - Open: a design pass with mock-ups. Suggestions for the next technology on the technology chart and for the next build in a town, each with a short reason in plain words, in the manner of the advisors of Civilization V, perhaps with a colour for each kind of advice. Nothing is built until the user approves.
+
+### Test discipline (ruled 2026-11-26)
+
+The user, 2026-11-26: "heads up, i'm having astra re-do our testing suite, tests should be much faster now." and then: "in general, lets have subagents only run their own tests. lets save the full test suite for merges into the decks branch, which i guess we use for testing now."
+
+- Ruled: a subagent runs only the test files of its own change.
+- Ruled: the full test suite runs when work is merged into the `decks` branch. `decks` is the testing branch; the play server follows it.
+- Astra is reworking the test suite. The commands in CLAUDE.md ("Commands & test discipline") may be out of date until that lands; the orchestrator reads the current commands before each full run. CLAUDE.md itself is not edited without the user's approval.
