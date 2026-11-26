@@ -3903,3 +3903,11 @@ The user, 2026-11-25: "could you take screenshots of the latest changes to the s
 
 - Ruled: the in-play screen shows the commissions and charters an empire holds. If it does not today, add them.
 - Ruled: text is larger on a display the size of a 16-inch MacBook Pro (1728 by 1117 CSS pixels at its default setting) and on larger ones. Smaller windows keep today's size.
+
+### Screen flair: the audit is accepted; Faith and Standings first (2026-11-25)
+
+Audit and first mock-ups: https://claude.ai/artifact/Tvp3vjaVS6hjpqc7P9osxu (source `~/code/webciv-review/screen-flair/screen-flair-audit.html`). The user, 2026-11-25: "I agree with the audit. Let's tackle these one-by-one. lets do the faith and standings sheets first. Feedback on the new UX in the artifact: the faith sheet feels busy, and i wish it were a bit simpler. It also only shows one type of rite, when the player has many rites they can eventually unlock. Maybe we can use some kind of UX that shows all the rites and have some kind of operation that applies that rite to a city, like dragging or something? Or maybe a representation of the city in the middle of the screen with arrows to cycle between cities, and floating graphics that show the available rites and their effects? Lets get creative with this and aim to have something more graphic/minimal. The standings page: I think the headline scores are most important, and their calculations can be hidden from the players, maybe there's some kind of creative expanding we can do, but lets focus on the headline scores and hide the calculation complexity behind some graphical interface."
+
+- Ruled: the audit's direction stands (the dark table, one painting per screen sized by its job, objects where the player acts, a table where the player compares). The user can make new paintings.
+- Ruled: build the screens one at a time. The Faith sheet and the Standings are first.
+- Open: a second round of mock-ups for both, more graphic and minimal. Faith: all rites in view, and one clear act that applies a rite to a town. Standings: the headline scores first, the calculation behind an expanding graphic.
