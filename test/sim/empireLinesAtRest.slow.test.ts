@@ -1,27 +1,35 @@
-/** Check cached empire lines after every turn in a played game. */
+/** Check cached empire lines across recorded mutations without replanning them. */
 import { describe, expect, it } from 'vitest';
-import { driveBots } from '../../src/ai/driver';
+import { snapshotState } from '../../src/sim/game';
 import { readEmpire } from '../../src/sim/readings';
 import { setSlateShadow, slateShadow } from '../../src/sim/slate';
 import { realPlayers } from '../../src/sim/state';
 import { explainEmpireLines } from '../../src/sim/yields/empire';
-import { recordedGame } from './recordedGameHelpers';
+import { recordedCommandWindow } from './recordedGameHelpers';
+import { replayCommands } from '../support/commandReplay';
 
 describe('empire lines during a played game', () => {
-  it('matches fresh empire totals after each new turn from a saved position', () => {
-    const game = recordedGame('cache-duel', 24);
+  it('matches fresh empire totals after each recorded command from a saved position', () => {
+    const { game, commands, expectedSnapshot } = recordedCommandWindow('cache-duel', 24, 32);
     const was = slateShadow();
     setSlateShadow(true);
     try {
       let compared = 0;
-      while (game.state.turn < 32 && game.state.winnerId === null) {
-        driveBots(game, { warn: () => {} });
-        for (const player of realPlayers(game.state)) {
-          expect(readEmpire(game.state, player.id).lines).toEqual(explainEmpireLines(game.state, player.id));
-          compared += 1;
-        }
-      }
+      replayCommands(game, commands, {
+        before: () => {
+          for (const player of realPlayers(game.state)) readEmpire(game.state, player.id);
+        },
+        after: (_game, command, index) => {
+          for (const player of realPlayers(game.state)) {
+            expect(readEmpire(game.state, player.id).lines, `command ${index} ${command.type}, seat ${player.id}`)
+              .toEqual(explainEmpireLines(game.state, player.id));
+            compared += 1;
+          }
+        },
+      });
       expect(compared).toBeGreaterThanOrEqual(32);
+      expect(game.state.turn).toBe(32);
+      expect(snapshotState(game.state)).toBe(expectedSnapshot);
     } finally {
       setSlateShadow(was);
     }

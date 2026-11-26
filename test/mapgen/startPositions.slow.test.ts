@@ -18,13 +18,12 @@ import { describe, expect, it } from 'vitest';
 import { MAPGEN_CONFIG, MAP_SIZE_NAMES } from '../../src/sim/mapgen';
 import { tileHex, tileIndex, wrappedDistance } from '../../src/sim/map';
 import {
-  chooseStartPositions,
-  planStartPositions,
   scoreStartSite,
   startSpacing,
 } from '../../src/sim/startPositions';
 import { RULES } from '../../src/sim/rulesData';
 import type { GameConfig } from '../../src/sim/state';
+import { startsFor, startPlanFor } from '../support/mapAnalysis';
 import { gameFor, mapFor } from './fixtures';
 
 function config(players: number, sizeName = 'duel', seed = 4242): GameConfig {
@@ -57,7 +56,7 @@ describe('start-site scoring', () => {
     for (const size of MAP_SIZE_NAMES) {
       for (const seed of SEEDS.slice(0, 3)) {
         const map = mapFor(seed, size);
-        for (const start of chooseStartPositions(map, 4)) {
+        for (const start of startsFor(map, 4)) {
           // The hard rejection is on the *site*, so a start on snow, tundra or
           // desert can only mean the accepted pool was exhausted — which is a
           // different failure, and the maps in this suite are not that poor.
@@ -71,7 +70,7 @@ describe('start-site scoring', () => {
   it('clears the food and production floors on every start it accepts', () => {
     for (const seed of SEEDS) {
       const map = mapFor(seed, 'standard');
-      for (const start of chooseStartPositions(map, 6)) {
+      for (const start of startsFor(map, 6)) {
         const score = scoreStartSite(map, start);
         expect(score.reject).toBeNull();
         expect(`${seed} food ${score.ringFood}`).toBe(
@@ -93,7 +92,7 @@ describe('start-site scoring', () => {
       for (const seed of SEEDS.slice(0, 3)) {
         const map = mapFor(seed, size);
         const spacing = startSpacing(map);
-        const starts = chooseStartPositions(map, 4);
+        const starts = startsFor(map, 4);
         for (let i = 0; i < starts.length; i++) {
           for (let j = i + 1; j < starts.length; j++) {
             const distance = wrappedDistance(map, tileHex(starts[i]!), tileHex(starts[j]!));
@@ -117,7 +116,7 @@ describe('start-site scoring', () => {
     // names a real distance, and every seat *not* on a row really is clear.
     for (const seed of SEEDS) {
       const map = mapFor(seed, 'duel');
-      const plan = planStartPositions(map, 4);
+      const plan = startPlanFor(map, 4);
       expect(plan.starts).toHaveLength(4);
       const floor = MAPGEN_CONFIG.starts.minDistance;
       for (let seat = 0; seat < plan.starts.length; seat++) {
@@ -144,7 +143,7 @@ describe('start-site scoring', () => {
     for (const size of MAP_SIZE_NAMES.filter((name) => name !== 'duel')) {
       for (const seed of SEEDS) {
         const map = mapFor(seed, size);
-        const plan = planStartPositions(map, 6);
+        const plan = startPlanFor(map, 6);
         expect(`${size}/${seed}: ${plan.shortfall.length} short`).toBe(`${size}/${seed}: 0 short`);
       }
     }
@@ -159,8 +158,8 @@ describe('start-site scoring', () => {
     // Independent of how many players ask, which is the property the resource
     // fairness passes lean on: they seat the maximum roster once and cover every
     // real game because a short roster's starts are an exact *prefix*.
-    const few = chooseStartPositions(large, 2).map((t) => tileIndex(large, t.col, t.row));
-    const many = chooseStartPositions(large, RULES.game.maxPlayers).map((t) =>
+    const few = startsFor(large, 2).map((t) => tileIndex(large, t.col, t.row));
+    const many = startsFor(large, RULES.game.maxPlayers).map((t) =>
       tileIndex(large, t.col, t.row),
     );
     expect(many.slice(0, few.length)).toEqual(few);

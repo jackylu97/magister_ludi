@@ -42,7 +42,6 @@ import { makeRng } from '../../src/sim/rng';
 import {
   carveContinents,
   dealContinentLuxuries,
-  landRegions,
   landTileCount,
   luxuryGroundOf,
   tileSuitsResource,
@@ -50,7 +49,7 @@ import {
 import { detailFor, mapFor } from './fixtures';
 import { CONFIG, resourceTiles } from './resourceHelpers';
 import { RULES } from '../../src/sim/rulesData';
-import { chooseStartPositions } from '../../src/sim/startPositions';
+import { startsFor, continentsFor, regionsFor } from '../support/mapAnalysis';
 
 /**
  * The sheet that switches the strategic start guarantee off — an empty list is
@@ -102,7 +101,7 @@ describe('placement', () => {
     // "both ends" was asking the guarantee to tidy ground it never touched.
     for (const [seed, size] of SAMPLES) {
       const map = mapFor(seed, size);
-      const starts = chooseStartPositions(map, RULES.game.maxPlayers).map((tile) => tileHex(tile));
+      const starts = startsFor(map, RULES.game.maxPlayers).map((tile) => tileHex(tile));
       // Every guarantee's radius, not just the two the pass shipped with: the
       // strategic guarantee (2026-09-05) works to six hexes, which is further
       // than either of the others, and a crowded pair it made at five would read
@@ -478,7 +477,7 @@ describe('the fairness pass', () => {
     const foods = resourcesOfKind('bonus').filter(isBonusFood).map(resourceDef);
     for (const [seed, size] of SAMPLES) {
       const map = mapFor(seed, size);
-      const starts = chooseStartPositions(map, RULES.game.maxPlayers);
+      const starts = startsFor(map, RULES.game.maxPlayers);
       expect(starts.length).toBeGreaterThan(0);
       for (const start of starts) {
         const near = mapRange(map, tileHex(start), CONFIG.startFoodRadius);
@@ -561,7 +560,7 @@ describe('luxury placement', () => {
     for (const size of ['duel', 'standard', 'large']) {
       for (const seed of SEEDS) {
         const map = mapFor(seed, size);
-        const continents = carveContinents(map, CONFIG);
+        const continents = continentsFor(map, CONFIG);
         const where = `${size}/${seed}`;
 
         // Two continents, on every map big enough to hold two.
@@ -613,7 +612,7 @@ describe('luxury placement', () => {
         // So the two branches are asserted separately, and the fallback gets the
         // promise it actually makes: every carved cell is a whole component.
         const componentSizes = new Map<number, number>();
-        const regions = landRegions(map);
+        const regions = regionsFor(map);
         for (let i = 0; i < map.tiles.length; i++) {
           const id = regions[i]!;
           if (id < 0) continue;
@@ -676,7 +675,7 @@ describe('luxury placement', () => {
     // outside.
     for (const seed of SEEDS) {
       const map = mapFor(seed, 'large');
-      const continents = carveContinents(map, CONFIG);
+      const continents = continentsFor(map, CONFIG);
 
       /** Luxury tiles of each kind, per continent. */
       const copies = new Map<string, number>();
@@ -716,7 +715,7 @@ describe('luxury placement', () => {
   it('gives each continent its own hand, so no one continent carries the table', () => {
     for (const seed of SEEDS) {
       const map = mapFor(seed, 'large');
-      const continents = carveContinents(map, CONFIG);
+      const continents = continentsFor(map, CONFIG);
       const kinds = new Map<number, Set<ResourceId>>();
       const sizes = new Map<number, number>();
       for (let i = 0; i < map.tiles.length; i++) {
@@ -762,7 +761,7 @@ describe('luxury placement', () => {
     for (const size of ['duel', 'standard', 'large']) {
       for (const seed of SEEDS) {
         const map = mapFor(seed, size);
-        for (const start of chooseStartPositions(map, RULES.game.maxPlayers)) {
+        for (const start of startsFor(map, RULES.game.maxPlayers)) {
           const near = mapRange(map, tileHex(start), CONFIG.startLuxuryRadius);
           const kinds = new Set<ResourceId>();
           for (const tile of near) {
@@ -792,7 +791,7 @@ describe('luxury placement', () => {
     for (const size of ['duel', 'standard', 'large']) {
       for (const seed of SEEDS) {
         const map = mapFor(seed, size);
-        for (const start of chooseStartPositions(map, RULES.game.maxPlayers)) {
+        for (const start of startsFor(map, RULES.game.maxPlayers)) {
           const near = mapRange(map, tileHex(start), CONFIG.startLuxuryRadius);
           const copies = new Map<ResourceId, number>();
           for (const tile of near) {
@@ -832,7 +831,7 @@ describe('luxury placement', () => {
     // luxury guarantee was added beside it, not on top of it.
     for (const seed of SEEDS) {
       const map = mapFor(seed, 'standard');
-      for (const start of chooseStartPositions(map, RULES.game.maxPlayers)) {
+      for (const start of startsFor(map, RULES.game.maxPlayers)) {
         const fed = mapRange(map, tileHex(start), CONFIG.startFoodRadius).some(
           (tile) => tile.resource !== undefined && isBonusFood(tile.resource),
         );
@@ -877,7 +876,7 @@ describe('what the survey found', () => {
     // fifteen this way, spices and sugar from ten.
     for (const seed of SWEEP.slice(0, 6)) {
       const map = mapFor(seed, 'standard');
-      const continents = carveContinents(map, CONFIG);
+      const continents = continentsFor(map, CONFIG);
       const candidates = new Map<ResourceId, Tile[]>();
       for (const id of LUXURIES) {
         candidates.set(id, map.tiles.filter((tile) => tileSuitsResource(tile, resourceDef(id))));
@@ -910,9 +909,9 @@ describe('what the survey found', () => {
     const floor = Math.round(CONFIG.luxuryMinCopiesPerContinent);
     for (const seed of SWEEP.slice(0, 6)) {
       const map = mapFor(seed, 'standard');
-      const continents = carveContinents(map, CONFIG);
+      const continents = continentsFor(map, CONFIG);
       const guarded = new Set<number>();
-      for (const start of chooseStartPositions(map, RULES.game.maxPlayers)) {
+      for (const start of startsFor(map, RULES.game.maxPlayers)) {
         for (const near of mapRange(map, tileHex(start), CONFIG.startLuxuryRadius)) {
           guarded.add(tileIndex(map, near.col, near.row));
         }
@@ -1038,7 +1037,7 @@ describe('what the survey found', () => {
         // whichever of the two is higher, and it is stated rather than tuned
         // around.
         let bound = 0;
-        for (const start of chooseStartPositions(map, RULES.game.maxPlayers)) {
+        for (const start of startsFor(map, RULES.game.maxPlayers)) {
           for (const near of mapRange(map, tileHex(start), CONFIG.startLuxuryRadius)) {
             const id = near.resource;
             if (id !== undefined && resourceDef(id).kind === 'luxury') bound += 1;
@@ -1066,7 +1065,7 @@ describe('what the survey found', () => {
     let cells = 0;
     for (const seed of SWEEP) {
       const map = mapFor(seed, 'standard');
-      const continents = carveContinents(map, CONFIG);
+      const continents = continentsFor(map, CONFIG);
       const sizes = new Array<number>(continents.count).fill(0);
       for (let i = 0; i < map.tiles.length; i++) {
         if (continents.core[i]) sizes[continents.of[i]!]! += 1;

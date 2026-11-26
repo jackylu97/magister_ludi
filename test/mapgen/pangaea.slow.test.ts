@@ -12,7 +12,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAP_SIZE_NAMES } from '../../src/sim/mapgen';
-import { chooseStartPositions } from '../../src/sim/startPositions';
+import { startsFor } from '../support/mapAnalysis';
 import { mapFor } from './fixtures';
 import { landmassesOf, startsAwayFromHome, strandedLandTiles } from './pangaeaHelpers';
 
@@ -133,7 +133,7 @@ describe('every seat somewhere a player can live', () => {
     ] as const) {
       for (const seed of SEEDS) {
         const map = mapFor(seed, size);
-        const away = startsAwayFromHome(map, chooseStartPositions(map, roster));
+        const away = startsAwayFromHome(map, startsFor(map, roster));
         expect(`${size}×${roster}/${seed}: ${away.length} away from home`).toBe(
           `${size}×${roster}/${seed}: 0 away from home`,
         );

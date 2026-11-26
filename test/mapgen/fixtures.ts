@@ -46,6 +46,7 @@ import { type MapDetail, type MapgenOverrides, generateMapDetail } from '../../s
 import { restoreState, snapshotState } from '../../src/sim/game';
 import { type GameConfig, type GameState } from '../../src/sim/state';
 import { newGame } from '../sim/newGameHelpers';
+import { registerReadOnlyMap } from '../support/mapAnalysis';
 
 /**
  * The cache key. `JSON.stringify` of the sheet rather than the sheet itself,
@@ -70,6 +71,7 @@ export function detailFor(
   let detail = details.get(id);
   if (detail === undefined) {
     detail = generateMapDetail(seed, sizeName, overrides);
+    registerReadOnlyMap(detail.map);
     details.set(id, detail);
   }
   return detail;

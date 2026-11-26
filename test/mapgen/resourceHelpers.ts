@@ -9,12 +9,7 @@
  * the same assertion twice.
  */
 import { MAPGEN_CONFIG } from '../../src/sim/mapgen';
-import type { GameMap, Tile } from '../../src/sim/map';
+export { resourceTilesFor as resourceTiles } from '../support/mapAnalysis';
 
 /** The resource half of `data/mapgen.json`, which is what both files tune against. */
 export const CONFIG = MAPGEN_CONFIG.resources;
-
-/** Every tile the scatter put something on. */
-export function resourceTiles(map: GameMap): Tile[] {
-  return map.tiles.filter((tile) => tile.resource !== undefined);
-}

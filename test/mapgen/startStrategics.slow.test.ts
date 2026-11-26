@@ -20,7 +20,7 @@ import { describe, expect, it } from 'vitest';
 import { MAPGEN_CONFIG, MAP_SIZE_NAMES } from '../../src/sim/mapgenData';
 import { mapRange, tileHex } from '../../src/sim/map';
 import { resourceDef, tileSuitsResource } from '../../src/sim/resourceData';
-import { chooseStartPositions } from '../../src/sim/startPositions';
+import { startsFor } from '../support/mapAnalysis';
 import { RULES } from '../../src/sim/rulesData';
 import { detailFor } from './fixtures';
 
@@ -60,7 +60,7 @@ describe('every capital is armed', () => {
         // second file to ask for a board is handed the first file's.
         const detail = detailFor(seed, size);
         forced += detail.forcedStrategics;
-        const starts = chooseStartPositions(detail.map, RULES.game.maxPlayers);
+        const starts = startsFor(detail.map, RULES.game.maxPlayers);
         for (const start of starts) {
           seats += 1;
           const near = mapRange(detail.map, tileHex(start), RADIUS);

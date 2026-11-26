@@ -1,11 +1,15 @@
 /** Pin current decisions at several stages without simulating each opening again. */
-import { describe, expect, it } from 'vitest';
-import { driveBots } from '../../src/ai/driver';
+import { afterAll, describe, expect, it } from 'vitest';
+import { createBotContinuations } from '../support/botContinuations';
+import { observeEconomy, registerEconomyChecks } from './aiEconomyChecks';
 import { dispatch, snapshotState } from '../../src/sim/game';
 import { SCHEMA_VERSION } from '../../src/sim/state';
 import { digest, digestOfState } from './aiDigestHelpers';
 import { recordedGame } from './recordedGameHelpers';
 import baseline from '../fixtures/games/continuation-pins.json';
+
+const continuations = createBotContinuations(observeEconomy);
+afterAll(() => continuations.clear());
 
 const pins: Record<string, { state: string; commands: string; count: number }> = baseline.pins;
 
@@ -14,17 +18,10 @@ describe('six-seat policy baselines from saved positions', () => {
     for (const turn of [1, 41, 81, 117]) {
       it(`${id} at turn ${turn}: matches the policy baseline and replays its new commands`, () => {
         expect(baseline.schemaVersion).toBe(SCHEMA_VERSION);
-        const game = recordedGame(id, turn);
+        const { game, commands, warnings, stalls } = continuations.get(id, turn, baseline.turns);
         const rebuilt = recordedGame(id, turn);
-        const start = game.log.length;
-        const warnings: string[] = [];
-        for (let i = 0; i < baseline.turns && game.state.winnerId === null; i++) {
-          const before = game.state.turn;
-          driveBots(game, { warn: (message) => warnings.push(message) });
-          expect(game.state.turn).toBe(before + 1);
-        }
         expect(warnings).toEqual([]);
-        const commands = game.log.slice(start);
+        expect(stalls).toBe(0);
         expect(commands.length).toBeGreaterThan(0);
         expect({ state: digestOfState(game.state), commands: digest(JSON.stringify(commands)), count: commands.length })
           .toEqual(pins[`${id}/${turn}`]);
@@ -34,3 +31,5 @@ describe('six-seat policy baselines from saved positions', () => {
     }
   }
 });
+
+registerEconomyChecks(continuations);
