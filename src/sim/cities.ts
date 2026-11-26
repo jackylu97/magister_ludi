@@ -5014,8 +5014,12 @@ export function hangAftermaths(state: GameState, city: City, occasion: 'levy' | 
     if (last !== undefined && state.turn < last + Math.max(1, Math.floor(after.every))) continue;
     const expiresTurn = state.turn + Math.max(1, Math.floor(after.turns));
     // A repeated action renews its own effect. Other cards keep their independent durations.
-    const list = sourceUse === undefined ? (city.timed ?? []) : (city.timed ?? []).filter(entry => entry.card !== card);
-    for (const effect of after.effects) list.push({ card, effect, expiresTurn });
+    const beneficiaryId = sourceUse === undefined ? undefined : city.ownerId;
+    const list = beneficiaryId === undefined ? (city.timed ?? []) : (city.timed ?? []).filter(entry =>
+      entry.card !== card || entry.beneficiaryId !== beneficiaryId);
+    for (const effect of after.effects) {
+      list.push({ card, effect, expiresTurn, ...(beneficiaryId === undefined ? {} : { beneficiaryId }) });
+    }
     city.timed = list;
     // Spread first, so a record's other fields (The Mit'a's due returns) stay.
     city.levy = {

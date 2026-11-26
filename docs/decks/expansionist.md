@@ -65,7 +65,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Grain Census** | uncommon | implemented | Gains +1 production and +1 gold each time a town grows past its largest size. | Economic |
 | **The Road Towns** | common | implemented | Towns joined to your capital by road gain +4 production and +1 happiness. | Economic |
 | **The Aediles** | uncommon | implemented | Gains +1 production and +1 culture each time you finish a public work. | Civic |
-| **The Land Hunger** | common | implemented | Towns build settlers 50% faster. | Economic |
+| **The Land Hunger** | common | implemented | Towns build settlers 50% faster. Your gold buys 50% more settlers. | Economic |
 | **The Staked Claims** | rare | implemented | Each town you found claims every unowned hex within two hexes of it. | Economic |
 | **The Desert and the Snow** | uncommon | implemented | Workers may draw Nazca lines on flat desert (+2 faith, +2 culture, and +2 faith more for each Nazca line beside it) and raise inuksuit on tundra and snow (+1 food, +2 culture, and +1 culture more for each inuksuk beside it). | Economic |
 | **The Makers of Land** | uncommon | implemented | Gains +1 science and +1 culture for every 3 improvements you build. | Civic |

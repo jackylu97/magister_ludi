@@ -214,7 +214,7 @@ describe('the odds of the next great-person offer', () => {
       return source.slice(start, source.indexOf('\n}\n', start));
     };
     // The draw asks the bag and never builds its own pool or weights.
-    expect(body('drawGreatPersonOffer')).toContain('greatPersonBag(state, player, family)');
+    expect(body('drawGreatPersonOffer')).toContain('greatPersonBag(state, player, family, reroll)');
     expect(body('drawGreatPersonOffer')).not.toContain('greatPersonWeights(');
     expect(body('drawGreatPersonOffer')).not.toContain('greatPersonPool(');
     // The odds ask the same bag.

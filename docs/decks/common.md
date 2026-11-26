@@ -87,7 +87,7 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 | **City Watches** | common | implemented | Your towns gain +8 defence. | Military |  | G3-2 |
 | **Commission: The Master Plan** | uncommon | implemented | Goal: hold four towns of 20 or more citizens. Reward: +40% production toward the Magnum Opus. | Wildcard | Commission | G3-3 |
 | **The General Summons** | uncommon | implemented | On draft: your capital raises up to three melee units. They cost no upkeep. | Military | Boon | G3-4 |
-| **The Old Patterns** | uncommon | implemented | Towns build buildings of earlier ages 40% faster. | Economic |  | G3-6 |
+| **The Old Patterns** | uncommon | implemented | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. | Economic |  | G3-6 |
 | **The Old Foundations** | common | implemented | Buildings of the first two ages cost no gold upkeep. | Economic |  | G3-7 |
 | **The Long Memory** | rare | implemented | Your scalers gain twice as much each time. | Wildcard |  | G3-8 |
 | **The Office of Works** | uncommon | implemented | On draft: gain a great engineer draft. | Civic | Boon | G3-9 |

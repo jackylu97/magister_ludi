@@ -48,7 +48,7 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **The Captured Arms** | common | implemented | +1 science for every unit you have killed this game, no cap. | Civic |
 | **Blood Brothers** | rare | implemented | A barbarian unit you kill joins your side. | Military |
 | **The Outriders** | common | implemented | Clearing a barbarian camp grants 20 production to every town. | Economic |
-| **The Spear Makers** | common | implemented | +40% production toward military units. | Military |
+| **The Spear Makers** | common | implemented | +40% production toward military units. Your gold buys 40% more military units. | Military |
 | **The Ver Sacrum** | rare | implemented | On draft: gain a Settler and a melee unit. | Military |
 
 ## Tier I

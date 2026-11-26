@@ -357,6 +357,7 @@ import {
   anyCardDef,
   cardLevyAftermaths,
   cardLevyShortestTurns,
+  timedEffectIsLive,
   explainFollowerLinesAbroad,
   // Batch K2: the kinds a second reading leaves out, The Apostolic Camera's row
   // test and the voices an empire banks, so a price reads what the walk reads.
@@ -2597,7 +2598,15 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
           } else if (effect.on === 'building' || !unitMatches(item.id, effect.class)) continue;
           eligible += want.worth;
         }
-        if (total > 0) share = eligible / total;
+        if (total > 0) {
+          share = eligible / total;
+        } else if (effect.buildingFilter) {
+          // An empty want book still has a known shelf of unlocked buildings.
+          const shelf = BUILDING_IDS.filter(id => !isWonder(id) && !buildingDef(id).endsTheGame &&
+            isUnlocked(ctx.state, ctx.playerId, 'building', id));
+          share = shelf.filter(id => buildingMatchesAge(id, ctx.age, effect.buildingFilter!)).length /
+            Math.max(1, shelf.length);
+        }
       }
       return (-effect.percent / 100) * spend * admitted * share * voiceWeight(ctx, 'gold');
     }
@@ -11202,7 +11211,7 @@ function explainLevyGain(
       const action = levyGrantFor(ctx.state, city.ownerId, city, use);
       const after = bankRates?.after ?? cardLevyAftermaths(ctx.state, city.ownerId, use).find(row => row.card === action?.card)?.after;
       if (!after) return appraise([]);
-      const expires = city.timed?.find(entry => entry.card === action?.card && entry.expiresTurn > ctx.state.turn)?.expiresTurn;
+      const expires = city.timed?.find(entry => entry.card === action?.card && timedEffectIsLive(ctx.state, entry, city.ownerId))?.expiresTurn;
       const addedTurns = Math.max(0, after.turns - Math.max(0, (expires ?? ctx.state.turn) - ctx.state.turn));
       const value = scoreEffects(after.effects, ctx) * addedTurns / Math.max(1, ctx.cities * ctx.ai.score.lumpTurns);
       return appraise([{ label: `Gold buying power in ${city.name} for ${addedTurns} additional turns`, value }]);

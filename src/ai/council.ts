@@ -850,7 +850,7 @@ export function rerollDecision(
   const base = offerSize(state, player.id, kind);
   const wider = offerSize(state, player.id, kind, true);
   const estimate = expected() * (1 + widerHandShare(base, wider));
-  const reward = windfallPayout(state, player.id, 'draftRerolled', 0, 0, {}, { ...state.rng });
+  const reward = windfallPayout(state, player.id, 'draftRerolled', 0, 0, {}, 'fixedGrantsOnly');
   const renown = reward.renown.reduce((sum, line) => sum + line.amount, 0);
   const renownValue = lumpOfPoints(renown * ctx.ai.weights.renown, ctx);
   const best = Math.max(0, ...current.filter(row => row.rejected === undefined).map(row => row.score));

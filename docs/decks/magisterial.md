@@ -38,7 +38,7 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 | Tier III | 14 | 0 | 0 | 14 |
 | Tier IV | 10 | 0 | 0 | 10 |
 | **All** | **72** | **0** | **0** | **72** |
-| Shared | 21 | 0 | 0 | 21 |
+| Shared | 23 | 0 | 0 | 23 |
 
 **By type** (the chair a card fits):
 
@@ -50,7 +50,7 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 | Tier III | 0 | 3 | 4 | 7 |
 | Tier IV | 0 | 3 | 5 | 2 |
 | **All** | **3** | **18** | **35** | **16** |
-| Shared | 1 | 2 | 14 | 4 |
+| Shared | 1 | 2 | 15 | 5 |
 
 The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Both take no chair.
 
@@ -60,7 +60,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 |---|---|---|---|---|
 | **The Prytaneion** | uncommon | implemented | Each town gains +1 food for each card you have seated. | Economic |
 | **The Polemarch** | common | implemented | Your units gain +2 strength for each Military card you have seated. | Military |
-| **The Cornerstone** | common | implemented | Towns build wonders, culture buildings and public works 25% faster. | Economic |
+| **The Cornerstone** | common | implemented | Towns build wonders, culture buildings and public works 25% faster. Your gold buys 25% more culture buildings. | Economic |
 | **The Temple of the Muses** | common | implemented | Culture buildings give +2 faith each. | Civic |
 | **The Second Reading** | uncommon | implemented | The first reroll of each hand is free. | Wildcard |
 | **The Heralds** | common | implemented | Founding a town grants 30 culture. | Civic |
@@ -215,6 +215,8 @@ These rows live in `data/decks/common.json`. A seat holding Magisterial or the d
 | **Garden Cities** | uncommon | Expansionist | I | implemented | Towns with a Monument gain +1 culture for every three improved tiles they work. | Civic |
 | **The Art Dealers** | common | Commerce | I | implemented | +3 gold for each card seated in your government. | Economic |
 | **The Painted Chapels** | uncommon | Devotion | I | implemented | Finishing or buying a faith building gives you one free reroll. | Civic |
+| **The Casting of Lots** | uncommon | Devotion | II | implemented | When you reroll a hand, gain 25 renown. | Civic |
+| **Commission: The Apocrypha** | uncommon | Devotion | II | implemented | Goal: reroll six times. Reward: a hand you reroll deals one extra card. | Wildcard |
 | **Examinations of State** | rare | Dominion | II | implemented | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Civic |
 | **Garden Provinces** | common | Expansionist | II | implemented | Connected cities with a Monument gain +3 food and +3 culture. | Civic |
 | **Looted Art** | uncommon | Dominion | II | implemented | Capturing a city grants 50 culture for each wonder and great-person work you hold. | Civic |

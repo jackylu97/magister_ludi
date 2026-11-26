@@ -136,7 +136,7 @@ import {
   resourceIsVisibleTo,
   resourceYield,
 } from '../resourceData';
-import { nextFloat } from '../rng';
+import { type Rng, nextFloat } from '../rng';
 import { economyStamp, slateMemo, slateShadow } from '../slate';
 import { connectedCityIds } from '../roads';
 // Commerce batch T5, feature D: the deal register is a leaf
@@ -1714,7 +1714,9 @@ function askCondition(state: GameState, playerId: number, when: EmpireCondition)
  * ticks anything. Everything that shows or folds a rite asks this, so a swept
  * list and an unswept one are the same game.
  */
-export function timedEffectIsLive(state: GameState, timed: TimedEffect): boolean {
+export function timedEffectIsLive(state: GameState, timed: TimedEffect, playerId?: number): boolean {
+  // The expiry sweep supplies no player. Keep the entry until its original expiry if the town changes hands.
+  if (playerId !== undefined && timed.beneficiaryId !== undefined && timed.beneficiaryId !== playerId) return false;
   if (state.turn >= timed.expiresTurn) return false;
   if (!timed.riteSources) return true;
   return timed.riteSources.some(({ cityId, started }) => cityById(state, cityId)?.timed?.some(entry =>
@@ -1759,7 +1761,7 @@ function timedLive(
   if (!timed || timed.length === 0) return [];
   const list: LiveCardEffect[] = [];
   for (const entry of timed) {
-    if (!timedEffectIsLive(state, entry)) continue;
+    if (!timedEffectIsLive(state, entry, playerId)) continue;
     // Which *kind* of blessing this is, asked of the id: an augur's rite and a
     // great person's parting gift both hang on a town or a piece by exactly the
     // same mechanism, and the only thing that differs is what to call it. One
@@ -8087,7 +8089,7 @@ function upkeepWaiverOf(state: GameState, unit: Unit): CardId | null {
   const timed = unit.timed;
   if (timed === undefined) return null;
   for (const entry of timed) {
-    if (!timedEffectIsLive(state, entry)) continue;
+    if (!timedEffectIsLive(state, entry, unit.ownerId)) continue;
     const effect = entry.effect;
     if (effect.kind !== 'upkeepRebate' || effect.free !== true) continue;
     if (rebateReaches(state, unit.ownerId, effect, unit) === 0) continue;
@@ -10752,7 +10754,7 @@ export function windfallPayout(
   base = 0,
   baseHeal = 0,
   facts: WindfallOccasionFacts = {},
-  rng = state.rng,
+  rng: Rng | 'fixedGrantsOnly' = state.rng,
 ): WindfallPayout {
   const payout: WindfallPayout = {
     amount: base,
@@ -11355,7 +11357,7 @@ export function windfallPayout(
       // spearman. A realm that can raise nothing at all is gifted nothing, and
       // says so by leaving the list empty.
       const roster = buildableMilitary(state, playerId);
-      if (roster.length > 0) {
+      if (roster.length > 0 && rng !== 'fixedGrantsOnly') {
         const type = roster[Math.min(roster.length - 1, Math.floor(nextFloat(rng) * roster.length))]!;
         payout.units.push({ card, source, type, ...deliveryOf(grant),
           ...(grant.unitRank ? { rank: grant.unitRank } : {}),

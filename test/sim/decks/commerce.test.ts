@@ -504,12 +504,13 @@ describe('a live Commerce row is a card', () => {
     // in the game on other rows: a contentment line (The Home Market's), a
     // repricing of what a town costs to hold (The League of Cities' and The
     // Chartered Metropolis') and a price rider at the counter (Foreign
-    // Procurement's).
+    // Procurement's). The Kontor adds a levy that increases gold buying power in the capital.
     expect([...kinds].sort()).toEqual([
       'cardYieldAmplifier',
       'cityRenownPercent',
       'combatLine',
       'effectAmplifier',
+      'levy',
       'offerRider',
       'pays',
       'percentYields',

@@ -712,6 +712,8 @@ export const SCHEMA_VERSION = 269;
  * rather than a sentence.
  */
 export interface TimedEffect {
+  /** A town can change hands while the benefit still belongs to the player who paid for it. */
+  beneficiaryId?: number;
   /** A rite counts again at fixed intervals measured from this turn. */
   /** Each town that gave a unit this rite and the turn it started. */
   riteSources?: { cityId: number; started: number }[];

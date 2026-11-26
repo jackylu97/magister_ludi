@@ -231,7 +231,7 @@ const S7: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardT
     band: 2,
     rarity: 'common',
     type: 'economic',
-    text: "+30% production towards buildings and wonders of your current age.",
+    text: "+30% production towards buildings and wonders of your current age. Your gold buys 30% more buildings of your current age.",
   },
 ];
 

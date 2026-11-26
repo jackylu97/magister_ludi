@@ -91,7 +91,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Wandering Scholars** | uncommon | implemented | Towns of twelve or more citizens may send a citizen away for science equal to five times their citizens and scholar renown equal to two times their citizens. The citizen returns ten turns later. | Civic |
 | **The Armoury Patterns** | common | implemented | Killing a unit of an empire that knows fewer technologies than you grants science equal to twice its strength. | Civic |
 | **The Barber-Surgeons** | uncommon | implemented | Your units gain +10 health after killing a unit. | Military |
-| **The City Architects** | common | implemented | +30% production towards buildings and wonders of your current age. | Economic |
+| **The City Architects** | common | implemented | +30% production towards buildings and wonders of your current age. Your gold buys 30% more buildings of your current age. | Economic |
 | **The Old Academy** | common | implemented | Academies gain +3 food and +3 production. | Economic |
 | **The Palace Schools** | common | implemented | Units gained in a town with an empire building start with +4 strength. | Military |
 | **The Paper-Makers' Charter** | common | implemented | Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy. | Civic |

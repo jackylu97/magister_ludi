@@ -1,6 +1,6 @@
 # Devotion
 
-The deck has 77 Orders of its own, 27 Orders shared with another deck, and 17 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
+The deck has 77 Orders of its own, 29 Orders shared with another deck, and 17 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ The deck has 77 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | Tier III | 20 | 0 | 0 | 20 | 2 |
 | Tier IV | 9 | 0 | 0 | 9 | 0 |
 | All | 77 | 0 | 0 | 77 | 8 |
-| Shared | 27 | 0 | 0 | 27 | 2 |
+| Shared | 29 | 0 | 0 | 29 | 2 |
 
 | Tier | Military | Economic | Civic | Wildcard |
 | --- | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ The deck has 77 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | Tier III | 2 | 7 | 9 | 2 |
 | Tier IV | 2 | 1 | 5 | 1 |
 | All | 9 | 22 | 40 | 6 |
-| Shared | 5 | 3 | 19 | 0 |
+| Shared | 5 | 3 | 20 | 1 |
 
 ## Tier 0
 
@@ -184,6 +184,8 @@ The deck has 77 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | **The Observers' Charter** | uncommon | Scientific | I | implemented | Opens Astronomy: your towns may keep the Night Watch, a rite: for ten turns the city gains +1 science for each citizen. | Civic |
 | **The Oriflamme** | uncommon | Dominion | I | implemented | Military units beside one of your religious units gain +4 strength. | Military |
 | **The Painted Chapels** | uncommon | Magisterial | I | implemented | Finishing or buying a faith building gives you one free reroll. | Civic |
+| **The Casting of Lots** | uncommon | Magisterial | II | implemented | When you reroll a hand, gain 25 renown. | Civic |
+| **Commission: The Apocrypha** | uncommon | Magisterial | II | implemented | Goal: reroll six times. Reward: a hand you reroll deals one extra card. | Wildcard |
 | **The Priest-Astronomers** | common | Scientific | I | implemented | Your capital gains +2 science and +2 faith for each town keeping a rite. | Civic |
 | **The Sacred Host** | uncommon | Dominion | I | implemented | Kills grant faith equal to the strength of the unit you killed. | Military |
 | **The Schoolmen's Charter** | uncommon | Scientific | II | implemented | Opens Scholasticism, which unlocks the Cathedral School: +2 science for each faith building in its town, doubled while the town keeps a rite. | Civic |

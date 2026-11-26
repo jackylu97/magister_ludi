@@ -385,7 +385,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Great Bombards | 4 | ○ | S | Your siege units break a town's walls in one blow. |
 | The Horde | 3 | ○ | S | Pillaging a hex also pillages every enemy improvement beside it. |
 | Vae Victis | 4 | ○ | P | Your capture rewards are paid twice. |
-| The Spear Makers | 0 | ● | S | +40% production toward military units. |
+| The Spear Makers | 0 | ● | S | +40% production toward military units. Your gold buys 40% more military units. |
 | War Feeds Itself | 2 | ○ | S | At the end of your turn, each of your units in enemy territory yields you its hex's yields. |
 | The Glorious Dead | 4 | ○ | S | Losing a unit grants production equal to half its cost in your capital. |
 | The Castle Demesne | 1 | ◆ | S | Citadels give +5 food and +5 production. |
@@ -444,7 +444,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Road Towns | 1 | ● | P | Towns joined to your capital by road gain +4 production and +1 happiness. |
 | The Grain Census | 1 | ◆ | P | Gains +1 production and +1 gold each time a town grows past its largest size. |
 | Commission: Break the Sod | 1 | ● | S | Goal: work 12 improved tiles. Reward: farms gain +1 food. |
-| The Land Hunger | 1 | ● | S | Towns build settlers 50% faster. |
+| The Land Hunger | 1 | ● | S | Towns build settlers 50% faster. Your gold buys 50% more settlers. |
 | The Aediles | 1 | ◆ | P | Gains +1 production and +1 culture each time you finish a public work. |
 | The Staked Claims | 1 | ○ | S | Each town you found claims every unowned hex within two hexes of it. |
 | The Fyrd | 2 | ● | S | Military units gain +1 combat strength in your territory for every 2 yields on the tile they occupy, up to +6 strength. |
@@ -709,7 +709,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Roll of Scholars | 2 | ● | P | +4% production and culture for each great scholar you have gained this game, at most +28%. |
 | The Palace Schools | 2 | ● | S | Units gained in a town with an empire building start with +4 strength. |
 | The Round City | 2 | ◆ | P | +1% production and culture for each citizen in your capital. |
-| The City Architects | 2 | ● | S | +30% production towards buildings and wonders of your current age. |
+| The City Architects | 2 | ● | S | +30% production towards buildings and wonders of your current age. Your gold buys 30% more buildings of your current age. |
 | The Invitations | 2 | ○ | S | The first time you complete each empire building, gain a great scholar. |
 | The Strategikon | 2 | ● | S | Your units gain +4 strength within two hexes of an Academy. |
 | The Armoury Patterns | 2 | ● | S | Killing a unit of an empire that knows fewer technologies than you grants science equal to twice its strength. |
@@ -759,7 +759,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Temple of the Muses | 0 | ● | P | Culture buildings give +2 faith each. |
 | The Prytaneion | 0 | ◆ | E | Each town gains +1 food for each card you have seated. |
 | The Polemarch | 0 | ● | E | Your units gain +2 strength for each Military card you have seated. |
-| The Cornerstone | 0 | ● | S | Towns build wonders, culture buildings and public works 25% faster. |
+| The Cornerstone | 0 | ● | S | Towns build wonders, culture buildings and public works 25% faster. Your gold buys 25% more culture buildings. |
 | The Second Reading | 0 | ◆ | S | The first reroll of each hand is free. |
 | Commission: The Eighth Wonder | 1 | ◆ | S | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. |
 | The Laureate | 1 | ◆ | P | Towns working a great-person work gain +5 culture and +3 science. |
@@ -874,6 +874,8 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Priest-Astronomers | Devotion · Scientific | 1 | ● | P | Your capital gains +2 science and +2 faith for each town keeping a rite. |
 | The Monastic University | Devotion · Scientific | 3 | ○ | S | Your Holy Sites count as Academies for your cards, and your Academies count as Holy Sites. |
 | The Painted Chapels | Devotion · Magisterial | 1 | ◆ | S | Finishing or buying a faith building gives you one free reroll. |
+| The Casting of Lots | Devotion · Magisterial | 2 | ◆ | S | When you reroll a hand, gain 25 renown. |
+| Commission: The Apocrypha | Devotion · Magisterial | 2 | ◆ | S | Goal: reroll six times. Reward: a hand you reroll deals one extra card. |
 | The Festival Calendar | Devotion · Magisterial | 2 | ◆ | P | Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness. |
 | The Ambarvalia | Expansionist · Devotion | 0 | ● | P | Each town gains +1 faith for every two improved tiles. |
 | The Monastery Libraries | Devotion · Scientific | 1 | ● | P | Towns with a Shrine may buy science buildings with faith. Temples give +2 science. |
@@ -938,7 +940,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | City Watches | 3 | ● | S | Your towns gain +8 defence. |
 | Commission: The Master Plan | 3 | ◆ | S | Goal: hold four towns of 20 or more citizens. Reward: +40% production toward the Magnum Opus. |
 | The General Summons | 3 | ◆ | S | On draft: your capital raises up to three melee units. They cost no upkeep. |
-| The Old Patterns | 3 | ◆ | S | Towns build buildings of earlier ages 40% faster. |
+| The Old Patterns | 3 | ◆ | S | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. |
 | The Old Foundations | 3 | ● | S | Buildings of the first two ages cost no gold upkeep. |
 | The Long Memory | 3 | ○ | S | Your scalers gain twice as much each time. |
 | The Office of Works | 3 | ◆ | S | On draft: gain a great engineer draft. |

@@ -4478,6 +4478,10 @@
    {
     "raw": "+40% production toward [[unit:setMilitaryUnits|military units]]",
     "text": "+40% production toward military units"
+   },
+   {
+    "raw": "Your gold buys 40% more when buying [[unit:setMilitaryUnits|military units]]",
+    "text": "Your gold buys 40% more when buying military units"
    }
   ],
   "theDefiantKingdom": [
@@ -4769,6 +4773,16 @@
    {
     "raw": "+1 combat strength per 2 points of spare authority (at most +5)",
     "text": "+1 combat strength per 2 points of spare authority (at most +5)"
+   }
+  ],
+  "theMusterCharter": [
+   {
+    "raw": "[[concept:charter|Charter]]",
+    "text": "Charter"
+   },
+   {
+    "raw": "you may train the [[unit:conscript|Conscript]] when you know [[tech:bronzePanoply|Bronze Panoply]] or any technology as far along the tree",
+    "text": "you may train the Conscript when you know Bronze Panoply or any technology as far along the tree"
    }
   ],
   "theSoldiersHouseholds": [
@@ -5231,6 +5245,10 @@
    {
     "raw": "+50% production toward settlers",
     "text": "+50% production toward settlers"
+   },
+   {
+    "raw": "Your gold buys 50% more when buying settlers",
+    "text": "Your gold buys 50% more when buying settlers"
    }
   ],
   "theMarlPits": [
@@ -7302,6 +7320,16 @@
     "text": "you may buy the Gilded Hall with gold: +6 gold, +2 culture; +1 renown per turn, favouring merchants"
    }
   ],
+  "theKontor": [
+   {
+    "raw": "your capital may spend one citizen for more buying power in that town (once every 5 turns)",
+    "text": "your capital may spend one citizen for more buying power in that town (once every 5 turns)"
+   },
+   {
+    "raw": "for 10 turns: Your gold buys 100% more",
+    "text": "for 10 turns: Your gold buys 100% more"
+   }
+  ],
   "commissionTheAnointing": [
    {
     "raw": "[[concept:commission|Commission]]",
@@ -9082,6 +9110,10 @@
    {
     "raw": "+30% production toward wonders of your current age",
     "text": "+30% production toward wonders of your current age"
+   },
+   {
+    "raw": "Your gold buys 30% more when buying buildings of your current age",
+    "text": "Your gold buys 30% more when buying buildings of your current age"
    }
   ],
   "theForwardPlans": [
@@ -9272,6 +9304,16 @@
    {
     "raw": "[[tech:instrumentMaking|Instrument-Making]] lets you build the [[building:orrery|Orrery]]: +1 science; +10% science in every city with an [[building:orrery|Orrery]] with a mountain within 2 hexes; +2 renown per turn, favouring scholars",
     "text": "Instrument-Making lets you build the Orrery: +1 science; +10% science in every city with an Orrery with a mountain within 2 hexes; +2 renown per turn, favouring scholars"
+   }
+  ],
+  "theWanderingScholars": [
+   {
+    "raw": "a town of at least 12 citizens may spend one citizen for 5 science and 2 scholar renown per citizen before the levy (once every 5 turns)",
+    "text": "a town of at least 12 citizens may spend one citizen for 5 science and 2 scholar renown per citizen before the levy (once every 5 turns)"
+   },
+   {
+    "raw": "the citizen you send comes home to its town 10 turns later",
+    "text": "the citizen you send comes home to its town 10 turns later"
    }
   ],
   "magisterialTheHeralds": [
@@ -9991,6 +10033,10 @@
    {
     "raw": "+25% production toward [[building:setPublicWorks|public works]]",
     "text": "+25% production toward public works"
+   },
+   {
+    "raw": "Your gold buys 25% more when buying [[building:setCultureBuildings|culture buildings]]",
+    "text": "Your gold buys 25% more when buying culture buildings"
    }
   ],
   "theRepertory": [
@@ -11408,6 +11454,10 @@
    {
     "raw": "Towns build buildings of earlier ages 40% faster",
     "text": "Towns build buildings of earlier ages 40% faster"
+   },
+   {
+    "raw": "Your gold buys 40% more when buying buildings of earlier ages",
+    "text": "Your gold buys 40% more when buying buildings of earlier ages"
    }
   ],
   "theOldFoundations": [
@@ -11518,6 +11568,22 @@
    {
     "raw": "+2 production, +2 culture on every hex carrying a [[improvement:setGreatPersonWorks|great person's work]], for each [[building:setGoldBuildings|gold building]] in its town",
     "text": "+2 production, +2 culture on every hex carrying a great person's work, for each gold building in its town"
+   }
+  ],
+  "commissionTheApocrypha": [
+   {
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: reroll 6 drafts. Reward: a hand you reroll deals 1 extra card",
+    "text": "Goal: reroll 6 drafts. Reward: a hand you reroll deals 1 extra card"
+   }
+  ],
+  "theCastingOfLots": [
+   {
+    "raw": "rerolling a hand grants +25 renown",
+    "text": "rerolling a hand grants +25 renown"
    }
   ],
   "theVotiveAccounts": [

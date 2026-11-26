@@ -3855,8 +3855,9 @@ that hand doubles the next price. The age multipliers stay 1, 1, 1.6 and 2.2.
 Beliefs retain their own ladder and free first reroll. Free rerolls do not
 advance the paid count. The gold quote is three times the faith quote.
 
-The six cards in part H of the synergy review still await a ruling. No
-candidate from that review is included in this build.
+Part H is ruled and implemented in `90c9c3d3`. The Apocrypha commission
+widens rerolled hands after six rerolls. The Casting of Lots grants 25 renown
+on every successful reroll. Gold rerolls do not grow The Votive Accounts.
 
 ### Qin Shi Huang: measure again after the synergy changes (2026-11-25)
 
@@ -3877,7 +3878,10 @@ Commissions track from draft and need no chair. Typecheck, all 13,350 tests and
 the production build passed. Both recorded bot games replayed exactly.
 `docs/audit/synergy-implementation-2026-11-25.md` records the implementation.
 `docs/plans/synergy-build-2026-11-25.md` records validation and the UI exports.
-The H and U rulings arrived during validation and will join the same release.
+The H and U follow-up is committed in `90c9c3d3`, before testing at the
+user's request so Claude can start UX work. Its full validation is running.
+The latest V and W rulings are included; The Host Restored keeps its healing
+in any owned town.
 
 ### Part H of the synergy pass and the quest list (ruled 2026-11-25)
 

@@ -25,7 +25,8 @@ import { type LevyOption, levyOptions, levyStandingWait } from '../sim/levies';
 import { riteCostAhead, riteCostFor } from '../sim/religion';
 import type { RiteId } from '../sim/religionData';
 import { type City, type GameState, cityById, citiesOf } from '../sim/state';
-import { describeCard, stripRefs } from '../sim/statecraft';
+import { describeEffects, stripRefs } from '../sim/statecraft';
+import { cardLevyAftermaths, cardLevyShortestTurns } from '../sim/statecraft/evaluator';
 import type { LevyUse } from '../sim/statecraftData';
 import { unitDef } from '../sim/unitData';
 import { YIELD_GLYPH, figure } from './figures';
@@ -84,9 +85,17 @@ function sourceWords(state: GameState, playerId: number, option: LevyOption): st
         ? `${card}: to the town building the Magnum Opus`
         : `${card}: to ${target.name}, which is building the Magnum Opus`;
     }
-    case 'buyingPower':
-    case 'scholar':
-      return `${card}. ${describeCard(option.card).map(clause => stripRefs(clause.text)).join('. ')}`;
+    case 'buyingPower': {
+      const row = cardLevyAftermaths(state, playerId, option.use).find(entry => entry.card === option.card);
+      if (!row) return card;
+      const effect = describeEffects(row.after.effects, 'here').map(clause => stripRefs(clause.text)).join('. ');
+      return `${card}. ${effect} in this town for ${row.after.turns} turns.`;
+    }
+    case 'scholar': {
+      const turns = cardLevyShortestTurns(state, playerId, 'returnsAfter', option.use);
+      const back = turns === null ? '' : ` The citizen returns in ${turns} turns.`;
+      return `${card} pays science and scholar renown for each citizen before the levy.${back}`;
+    }
     case 'faith': return `${card} pays for each citizen before the levy`;
     case 'muster':
       return `${card}: a melee unit, counted as trained`;

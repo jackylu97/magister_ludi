@@ -1135,10 +1135,10 @@ describe('the Devotion deck: the sheet of record', () => {
     expect(sheet.filter((card) => card.status === 'add').map((card) => card.name)).toEqual([]);
     expect(sheet.some((card) => card.name === 'The Votive Lamp')).toBe(false);
     expect(sheet.filter(isCharterRow)).toHaveLength(8);
-    expect(shared).toHaveLength(27);
+    expect(shared).toHaveLength(29);
   });
 
-  it('types every listed row, 77 of this file and 27 shared, and nothing else of this file', () => {
+  it('types every listed row, 77 of this file and 29 shared, and nothing else of this file', () => {
     expect(LISTED).toHaveLength(77);
     for (const id of DEVOTION) {
       const def = orderDef(id);
@@ -1153,7 +1153,7 @@ describe('the Devotion deck: the sheet of record', () => {
     // The Shrine Guards, The Blessed Forges and The Schoolmen's Charter, and
     // batch DV3 The Rising Nave. Every row of the shared table has data now.
     // Batch DS1 retired seven, The Rising Nave among them.
-    expect(sharedRows).toHaveLength(27);
+    expect(sharedRows).toHaveLength(29);
     for (const id of sharedRows) expect(isCardType(orderDef(id).type ?? ''), id).toBe(true);
   });
 });

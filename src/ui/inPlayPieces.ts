@@ -57,8 +57,8 @@ import { FAMILIES, type Family, greatPersonDef, type GreatPersonId } from '../si
 import { leaderDef } from '../sim/leaderData';
 import { isMaliceId, maliceDef, type MaliceId } from '../sim/maliceData';
 import { beliefDef, type BeliefId, isRiteId } from '../sim/religionData';
-import { type GameState, cityById, playerById } from '../sim/state';
-import { anyCardDef, buildingOpensChairs, EMPIRE_BUILDING_WORDS, heldReligions, oneOfAKind } from '../sim/statecraft';
+import { type GameState, type TimedEffect, cityById, playerById } from '../sim/state';
+import { anyCardDef, buildingOpensChairs, EMPIRE_BUILDING_WORDS, heldReligions, oneOfAKind, timedEffectIsLive } from '../sim/statecraft';
 import { turnsLeftOn } from './turnsLeft';
 import {
   type CardId,
@@ -465,14 +465,14 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
   // holder, the one that ends first on top.
   const temporary: InPlayEntry[] = [];
   const addTimed = (
-    entries: readonly { card: CardId; expiresTurn: number }[] | undefined,
+    entries: readonly TimedEffect[] | undefined,
     holder: TimedHolder,
     sub: string,
     link: InPlayLink,
   ): void => {
     const ends = new Map<CardId, number>();
     for (const entry of entries ?? []) {
-      if (state.turn >= entry.expiresTurn) continue;
+      if (!timedEffectIsLive(state, entry, seat)) continue;
       ends.set(entry.card, Math.max(ends.get(entry.card) ?? 0, entry.expiresTurn));
     }
     for (const [card, endsTurn] of ends) {

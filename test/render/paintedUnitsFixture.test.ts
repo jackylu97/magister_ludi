@@ -29,7 +29,12 @@ describe('painted unit review fixture', () => {
     try {
       expect(unitReviewGroup(group)).toBe(group);
       expect(state.units.map(unit => unit.type)).toEqual(Object.keys(line.views));
-      expect(state.units).toHaveLength(group === 'caravans' ? 2 : group === 'navalLight' ? 6 : group === 'navalRanged' ? 3 : group === 'siege' ? 2 : (group === 'roster' || group === 'cavalry') ? 10 : group === 'polearm' ? 6 : 5);
+      const counts = {
+        roster: 11, polearm: 6, ranged: 5, cavalry: 10, mountedRanged: 5, siege: 2,
+        navalLight: 6, navalHeavy: 5, navalRanged: 3, faith: 5, caravans: 2,
+      };
+      expect(state.units).toHaveLength(counts[group]);
+      if (group === 'roster') expect(state.units.map(unit => unit.type)).toContain('conscript');
       expect(state.cities).toEqual([]);
       const models = new Set();
       for (const unit of state.units) {

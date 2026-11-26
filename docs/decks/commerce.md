@@ -232,6 +232,12 @@ Gold and faith purchases use the same calculation. Add the applicable buying pow
 | Fatima al-Fihri | 42.86% | Purchases of buildings that supply science or faith |
 | Condottiere | 66.67% | The unit’s own gold price |
 | Assay House | 5.26% | Gold purchases in that town |
+| The Spear Makers | 40% | Military units bought with gold |
+| The Land Hunger | 50% | Settlers bought with gold |
+| The City Architects | 30% | Gold purchases of buildings from your current research age |
+| The Cornerstone | 25% | Culture buildings bought with gold |
+| The Old Patterns | 40% | Gold purchases of buildings from earlier research ages |
+| The Kontor | 100% | Gold purchases in the capital for ten turns after it spends a citizen |
 
 ## Retired rows
 

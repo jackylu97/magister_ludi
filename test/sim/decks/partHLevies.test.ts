@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { valueContext } from '../../../src/ai/bot';
 import { explainCitizenLevy } from '../../../src/ai/value';
 import { foundCityAt } from '../../../src/sim/cities';
+import { handOverCity } from '../../../src/sim/combat';
+import { pruneTimedEffects } from '../../../src/sim/religion';
 import { applyCommand } from '../../../src/sim/commands';
 import { returnLeviedCitizens } from '../../../src/sim/levies';
 import { explainPurchaseCost } from '../../../src/sim/purchase';
@@ -59,6 +61,25 @@ describe('The Wandering Scholars', () => {
 });
 
 describe('The Kontor', () => {
+  it('keeps the discount for the player who paid when the capital changes hands', () => {
+    const { state, home, levy, advance } = board();
+    const start = state.turn;
+    const rate = () => explainPurchaseCost(state, home.ownerId, home.id, { kind: 'route' }, 'gold')!.total;
+    const full = rate();
+    expect(levy(home.id, 'buyingPower').ok).toBe(true);
+    expect(applyCommand(state, { type: 'unslotOrder', playerId: 0, slotIndex: 1 }).ok).toBe(true);
+    expect(rate()).toBe(Math.ceil(full / 2));
+    handOverCity(state, home, 1);
+    advance(start + 2);
+    pruneTimedEffects(state);
+    expect(rate()).toBe(full);
+    handOverCity(state, home, 0);
+    advance(start + 9);
+    expect(rate()).toBe(Math.ceil(full / 2));
+    advance(start + 10);
+    expect(rate()).toBe(full);
+  });
+
   it('halves capital gold prices, renews the duration and leaves other towns and levies alone', () => {
     const { state, home, town, levy, advance } = board();
     const start = state.turn;

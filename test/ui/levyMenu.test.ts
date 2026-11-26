@@ -74,6 +74,23 @@ describe('the levy menu', () => {
     expect(both.lines[1]!.source).toMatch(/^The Muster of the Fields: /);
   });
 
+  it('shows both levy rewards and the current shared wait under Human Sacrifice', () => {
+    const { g, city } = bench(12);
+    seat(g, 'theKontor');
+    seat(g, 'theWanderingScholars');
+    g.state.players[0]!.statecraft.doctrines.push('humanSacrifice' as DoctrineId);
+    bumpRevision(g.state);
+    const model = levyMenuModel(g.state, 0, city)!;
+    expect(model.cost).toContain('Next levy here in 2 turns');
+    const scholar = model.lines.find(line => line.use === 'scholar')!;
+    expect(scholar.figure).toContain('60');
+    expect(scholar.figure).toContain('24 scholar renown');
+    expect(scholar.source).toContain('returns in 10 turns');
+    const buying = model.lines.find(line => line.use === 'buyingPower')!;
+    expect(buying.source).toContain('100% more in this town for 10 turns');
+    for (const line of [scholar, buying]) expect(line.source).not.toContain('5 turns');
+  });
+
   it('prints the newer uses with their own figure and words (Expansionist batch E1)', () => {
     const { g, city } = bench(6);
     seat(g, 'theWorkGangs');

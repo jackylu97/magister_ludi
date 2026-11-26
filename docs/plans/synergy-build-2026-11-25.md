@@ -1,6 +1,6 @@
 # Synergy build, 2026-11-25
 
-Source: `synergy-changes-for-astra-2026-11-25.md`. The user's S and T rulings
+Source: `synergy-changes-for-astra-2026-11-25.md`. The user's S, T, H, U, V and W rulings
 in `synergy-pass-2026-11-25.md` take precedence. The work starts at `aa484aba`
 on `decks`. The playtest stays unchanged until validation finishes.
 
@@ -17,9 +17,10 @@ on `decks`. The playtest stays unchanged until validation finishes.
 - Existing controls: each draft screen offers gold rerolls when its rule is
   active. The existing commission rail reads open quests. No quest layout or
   collection layout redesign is included; those remain with Claude.
-- Follow-up: part H and the Conscript were approved in commits `8d31ef01`
-  and `15615810` while the initial batch was under validation. They will join
-  this release before the playtest changes.
+- Follow-up: part H and the Conscript were approved during validation and
+  committed in `90c9c3d3` before their tests, at the user's request. The latest
+  rulings exclude gold rerolls from The Votive Accounts and keep The Host
+  Restored healing in any owned town.
 
 The source index lists each row and its effect shape. The implementation
 report is `../audit/synergy-implementation-2026-11-25.md`.
@@ -47,6 +48,12 @@ collection layout remains Claude's work. H7 keeps the existing quest list.
 - Bot tile-purchase values include the new hex-claim rewards.
 - Removed the unused gold-only building-purchase tally and captured-town
   works scan. The shared purchase tally and lifetime statistics remain.
+- The Kontor's temporary buying power belongs to the player who spent the
+  citizen. Capture makes it inactive; recapture restores it until its original
+  expiry. The Temporary list follows the same rule.
+- Bot reroll previews price fixed rewards without reading or advancing RNG.
+- Restricted buying power has no bot value when no unlocked building qualifies.
+- The levy menu reads the active cooldown, payout and return for its chosen use.
 - The stress fixture researches before it adds its deliberately oversized
   empire. It still builds forty improvements and keeps its timing bounds.
 

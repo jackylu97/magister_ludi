@@ -534,8 +534,9 @@ The user, 2026-11-25: "Let's have astra build it because the credits are cheap. 
 **Initial batch implemented and validated on November 25, save version 269.** All 13,350
 tests passed, along with typecheck and the production build. Both bot games
 replayed exactly. The [build report](synergy-build-2026-11-25.md) lists the UI
-readings for Claude. The H and U rulings arrived during validation and are
-being added before the playtest update.
+readings for Claude. The H and U follow-up is committed in `90c9c3d3`,
+before testing at the user's request. Claude can start the UX work from that
+commit. Final validation and the playtest update are still in progress.
 
 ## 1. Who owns what
 

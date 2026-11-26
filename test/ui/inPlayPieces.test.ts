@@ -81,6 +81,25 @@ describe('what is in each stack comes from the rules’ own walk', () => {
     expect(cards.filter((card) => card !== null && isTechId(card))).toEqual([]);
   });
 
+  it('shows a temporary town benefit only to its beneficiary while they hold the town', () => {
+    const state = board();
+    const town = state.cities.find(city => city.ownerId === 0)!;
+    (town.timed ??= []).push({
+      card: 'theKontor', beneficiaryId: 1, expiresTurn: state.turn + 5,
+      effect: { kind: 'purchaseRider', currency: 'gold', on: 'everyPurchase', class: {}, percent: -50 },
+    });
+    bumpRevision(state);
+    const visible = (seat: number) => inPlayLayout(state, seat).stacks
+      .find(stack => stack.id === 'temporary')!.entries.some(entry => entry.card === 'theKontor');
+    expect(visible(0)).toBe(false);
+    town.ownerId = 1;
+    bumpRevision(state);
+    expect(visible(1)).toBe(true);
+    state.turn += 5;
+    bumpRevision(state);
+    expect(visible(1)).toBe(false);
+  });
+
   it('puts the temporary piece that ends first on top, with the turn it ends on', () => {
     const temporary = inPlayLayout(board(), 0).stacks.find((stack) => stack.id === 'temporary')!.entries;
     expect(temporary.length).toBeGreaterThanOrEqual(2);
