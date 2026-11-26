@@ -3966,3 +3966,16 @@ The user, 2026-11-25: "where are we at with the wagers rework? we ruled on it ri
 
 - Held: the wager screens, the marks and the switch to the new rules, until the shape of a fifth and last age is decided.
 - Open: the fifth age. The beta checklist says "After the beta (ruled 2026-11-21)". The user now wants to think about it before the wager design is fixed. Earlier the same week the user raised an alchemy theme for the last age (the Great Work, the philosopher's stone, the elements across belief systems).
+
+### Rites tab and Standings: the user's comments on the final mock-ups (2026-11-26)
+
+Page: https://claude.ai/artifact/VWUvyYqLCeiedX2r85Hus6 (source `~/code/webciv-review/screen-flair/rites-standings-final.html`). The user in chat: "ok commented on the rites and standings doc. its looking great so far." Six comment threads, in the user's words:
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Standings, the calibrated frame | "love this, looks great. in the full build, make sure each leader portrait is centered." | Approved. In the build each leader portrait is centred in its frame. |
+| Standings, the part "Cards in play" | "Do these include wonder and great people effects? If not, let's include them, let's add renown, happiness, and authority to this score, basically all yields that appear in the 'in-play' screen." | Fact: the six rows already add the lifetime yields of every source on the In play screen (`inPlayYieldTallies` in `explainScore`), so wonders and great people's legacies count. Renown, happiness and authority do not. Ruled: add them. Open: their weights, and how a level such as happiness becomes a lifetime figure. This is a rule change with a save version step. |
+| Rites, the great rite in the ring | "could we also do a simple version of this when there are 3 cities or less, maybe we have the cities in a line with the great rite positioned over the cities, and do this orbiting thing once there are 4 cities or more?" | Ruled: with three towns or fewer the towns stand in a line with the great rite above them. The ring starts at four towns. |
+| Rites, a rite not yet known | "lets just hide every unavailable rite." | Ruled: the rail shows only the rites the empire knows. |
+| Rites, "Open from the city panel" | "Let's just have the city panel display a current rite, with a simple link to this panel. I dont think we need a special state from opening it from a specific city." then "We'll be updating the city screen soon, so no action other than noting it." | Ruled: no special state when opened from a town. Noted for the city panel pass: it shows the town's current rite with a link to this screen. No action now. |
+| Rites, the great rite's price | "this is great, but i'm not sure about this pricing. Could you give me some ideas for rite pricing? The great rite is a wonderful idea, but 2x the cost of a rite feels too cheap? At the same time, maybe rites in general are too expensive, or scale too quickly in cost?" | The great rite paid in faith with no prophet (option R1) is accepted as an idea. Open: its price, and the price of rites in general. |
