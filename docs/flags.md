@@ -4203,3 +4203,19 @@ On the empire building card, which uses one engraved stand-in for all 17 buildin
 - Deferred: paintings for the empire buildings, and the other stand-in pictures (rite emblems, the altar, head bands, seal marks). It is on the beta checklist as "An art pass". No prompts are written for the empire buildings yet.
 
 - Built 2026-11-26 by the Claude session, in one commit: the Rites tab, Foreign courts, Caravans and Roads with its chart, and the In play screen, each with the user's comments on its built pictures. Save version 271. Open: the recorded bot games need a new record; rite emblems, seal marks and head bands are stand-ins; a charter that opens an improvement, a unit or a rite has no figure.
+
+### Caravans chart: the style (2026-11-26)
+
+The user on the built chart, 2026-11-26: "the caravan screen is a ton better. i think the outline thickness and color palette make it feel very boring/uninspired, what are some styling options we could do? No need to build yet, lets brainstorm". Style studies on a real map: https://claude.ai/artifact/8g1BpoA98zsfJnUbLyd8Gi (source `~/code/webciv-review/caravans-shots/chart-styles.html`, sources in `styles/`): A paper on the dark table, B lapis and gilt, C gouache, D engraved atlas, E gilt on lampblack, and a row of dials on A's ground. Seven comment threads, all on style A and its dials, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Style A, the land's shape | "my one gripe: I don't like the general shape, it looks very rounded/jagged, the shapes feel kind of unnatural, too illustrator pen tool. Could we somehow 'smooth out' the shape or something, i'm not sure how to describe it. I'm willing to sacrific accuracy to make the shape a bit more appealing" | Style A is the direction ("my one gripe"). Open: a more natural shape for the land. Accuracy may be given up for it. |
+| Dial: coast weight, "Medium (used in A)" | "this one" | Ruled: the medium coast line. |
+| Dial: waterlines, "On" | "i like the water lines" | Ruled: fine lines along the coast in the sea. |
+| Dial: territory wash, "On (used in A)" | "territory wash is good" | Ruled: a wash of each empire's colour on its land. |
+| Dial: town marks, "Seals (used in A)" | "seals" | Ruled: towns are wax seals. |
+| Dial: the unknown, "Plain, soft edge (used in A)" | "maybe it could be slightly less fuzzy?" | Ruled: the plain treatment with a firmer edge. |
+| Dial: landmarks, "On" | "i quite like the landmarks" | Ruled: a few small engraved hills and trees. |
+
+The orchestrator's default for the territory wash until the user rules otherwise: it shows each hex's owner as the seat last saw it, not today's true owner.
