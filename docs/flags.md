@@ -3945,3 +3945,15 @@ Mock-ups for commissions and charters on In play: https://claude.ai/artifact/Dw8
 
 - Ruled: a charter shows what its technology or buildings pay, and not how many towns have built the building. (The Statecraft slip's "towns with it N / M" line should follow.)
 - Open: a pass on the whole In play screen. The yields on every object are too much, and the columns and objects are hard to read. At the least the yield formatting is cleaned up. No layout for commissions and charters is chosen yet; it is decided with this pass.
+
+### Caravans and Foreign courts: a pass, and rulings on deals (2026-11-25)
+
+The user, 2026-11-25: "ok, lets do a similar pass for the caravans/foreign courts screen. One more change for the foreign courts screen, if there's an active deal proposed by the bot, it should show by default when opening their portrait. The player can only propose a new deal after responding to the current deal. Accept/deny should be the two most obvious buttons on this screen. That way, the button to see deals on the main trade screen only needs to show the list of accepted deals. Each type of tradeable good should be clearly demarcated by a heading (luxuries, strategic resources, gold, etc). Also, the players attention is on the deals side of the screen and not on the leader banner, so my playtester didn't understand that a deal was accepted, because it showed on the left side of a screen."
+
+- Open: mock-ups for both screens in the direction of the screen audit (the dark table, objects where the player acts, one painting sized by the screen's job), at full finish.
+- Ruled, Foreign courts: when a leader has an active deal on offer to the player, that deal shows first when the player opens that leader.
+- Ruled: the player may propose a new deal to a leader only after answering that leader's offer.
+- Ruled: Accept and Deny are the two most prominent controls on the screen while an offer is open.
+- Ruled: the deals button on the main trade screen lists accepted deals only.
+- Ruled: each kind of tradeable good sits under its own heading (luxuries, strategic resources, gold, and so on).
+- Ruled: the result of a deal (accepted, refused) shows on the deal's side of the screen, where the player is looking, and not only on the leader's banner at the left. A playtester did not see that a deal was accepted.
