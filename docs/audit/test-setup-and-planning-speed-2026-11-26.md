@@ -97,3 +97,32 @@ play-server update is part of these steps.
   active on the machine. These samples do not establish a reliable percentage
   improvement in complete bot-turn time. Count-mode timings must not be used
   for that purpose because precise coverage changes V8 optimization.
+
+## Full validation
+
+The final test run includes the latest committed `decks` changes through
+83ef25e5, merged into this work at 73b2abd8. Core and slow ran sequentially
+with the existing two-worker limit.
+
+| Tier | Files | Checks | Duration |
+|---|---:|---:|---:|
+| Core | 604 | 12,490 | 124.11 seconds |
+| Slow | 46 | 175 | 183.04 seconds |
+| Total | 650 | 12,665 | 307.15 seconds (5 minutes 7 seconds) |
+
+Both processes exited successfully. There were no skipped checks. The union
+of their JSON reports matches every test file in this checkout, with no
+duplicate files. All eight bot policy baselines and their independent replays
+passed without changing expected hashes. Typecheck passed, and the production
+build completed in 12.14 seconds. The build retains the existing large-chunk
+warnings.
+
+The preceding recorded run took 149.83 seconds for core and 188.92 seconds
+for slow, or 338.75 seconds total. The current run contains additional feature
+tests, and machine load varied. These are observed suite durations, not a
+controlled estimate of the runtime cache's speedup.
+
+Reports: `/private/tmp/test-sequence-core.json` and
+`/private/tmp/test-sequence-slow.json`. Matching log files include Vitest's
+wall times. Profile outputs use `/private/tmp/bot-plan-*`; the final exact
+call counts are in `bot-plan-counts-final-0.counts.json`.
