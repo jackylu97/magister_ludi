@@ -4114,3 +4114,19 @@ Page: https://claude.ai/artifact/U9aVCXk2dMH8VhCmS3sZ84 (source `~/code/webciv-r
 | "Hanseong gets" nothing | "haesong gets nothing should just be omitted" | Ruled: an end of a route that gets nothing is not printed. |
 
 Not commented, taken by the orchestrator's default until the user rules: a bot's offer ends after 10 turns and counts as a refusal (without it, an offer the player ignores blocks that leader for the rest of the game); "Change the terms" stays as a quiet link under Deny.
+
+### The fifth age: the user's third round of comments (2026-11-26)
+
+Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2026-11-26.md`, the third revision). Nine new threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The title | "i can't help but feel our determinations are fun, but a bit complicated. wdyt?" | A question to the orchestrator. A simpler shape is wanted if it keeps the fun. |
+| The last step, the heading "The Vigil of the Furnace" | "whats the last step of creating the philosopher's stone, or the great work, in actual literature? Lets just choose something authentic and go with it, easy to change later" | Ruled: the last step takes its name from the real literature. The orchestrator's answer: Projection, the last of George Ripley's twelve gates, where the finished Stone is cast on base metal and turns it to gold. |
+| Decision 1, beads above 7 | "let's just stop counting beads above 7 (the abacus only has 7 beads). maybe we change the required number of beads after playtesting." | Ruled: a seat holds at most 7 beads. Nothing counts above 7. The number needed may change after playtesting. |
+| Decision 2, the price of hurry | "leave open for playtesting" | Open by choice. The build uses first figures. |
+| Decision 3, who gives science and culture | "town project that gives one of the three yields that town produces" | Ruled: a town hurries the last step by a town project that sends one of three yields that town makes: production, science or culture. |
+| Decision 5, Multiplication | "yup" | Ruled: +20% is added each time (20, 40, 60). Prices 6,000, 12,000, 24,000. |
+| Decision 6, The Navy Royal | "the navy royal: +40% gold across your empire." | Ruled: The Navy Royal (bought only, once per empire, a bead) gives +40% gold in the whole empire, not +1 movement for ships. |
+| Decision 8, how a Tier V Order opens the age | "Yes. Lets tune the exact tier later" | Ruled: a step on the draft ladder deals Tier V Orders, and taking one opens the age. The step's number is tuned later. |
+| Decision 14, before or after the beta | "before." | Ruled: the fifth age ships before the beta. This reverses the beta checklist line of 2026-11-21. |

@@ -53,7 +53,7 @@ that this file had missed. Their state today:
 | **The tutorial** | C to design, A to build | In discussion (2026-11-22). The guide's stale lessons are being fixed now; the designed tutorial is a separate job. |
 | **Changes to the other screens after In play shipped** (Faith sheet, Reliquary, Ledger overlap with In play) | C | Not done. Can wait for testers. |
 | Deck polish; the leader roster; choosing worked hexes; the city screen | | **Done** (the six deck passes, the roster of sixteen, the city screen's mode and scrim). |
-| A fifth age | | After the beta (ruled 2026-11-21). |
+| A fifth age | U | **Before the beta** (ruled 2026-11-26: "before."; this reverses the ruling of 2026-11-21). The design is `fifth-age-2026-11-26.md`. Not built. The wager marks wait for it. |
 
 ## C. Settled, no work
 
