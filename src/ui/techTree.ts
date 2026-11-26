@@ -231,6 +231,7 @@ import { resourceMarkNode } from './resourceMark';
 import { yieldElement as element } from './yieldMark';
 import type { TechSuggestion } from './suggestions';
 import { adviceBadge, adviceBlock, adviceChip } from './suggestionMarks';
+import { noteSheetShown } from './modalShell';
 
 /**
  * The smallest text the chart draws, in pixels, read from the page: every
@@ -2870,6 +2871,9 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     if (open === next) return;
     open = next;
     overlay.hidden = !next;
+    // The chart is not on the shell, but it counts as a sheet for the pause
+    // on the endless animations behind it (`modalShell.ts`).
+    noteSheetShown(overlay, next);
     statusCard.setAttribute('aria-expanded', String(next));
 
     if (next) {

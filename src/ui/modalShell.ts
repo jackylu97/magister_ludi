@@ -75,6 +75,29 @@
  * ×, before the first frame of the rise. With reduced motion the sheet only
  * fades in and out, and does not move.
  *
+ * Nothing endless moves behind a sheet
+ * ------------------------------------
+ * While any sheet is up, `<html>` wears `has-open-sheet` (`SHEET_OPEN_CLASS`),
+ * and one rule in `style.css` pauses the endless animations under the sheets:
+ * the owed rings, the research prompt, the End Turn breath and the tutorial
+ * ring. Measured on a late save in Chrome, the owed ring on the banner made the
+ * page re-layerize every display frame, the sheet's own large DOM included, for
+ * a pulse nobody could see through the ground.
+ *
+ * `noteSheetShown` keeps the class. The shell calls it at the three places it
+ * writes `hidden` (open, close, dispose), and the star chart and the Abacus
+ * call it from their own `setOpen`, so all full-screen overlays count. It keeps
+ * a set of the overlays that are up, keyed by the element, so a repeated call
+ * changes nothing and one sheet that closes while another is up leaves the
+ * class on. The class goes off at the start of a close, not at the end of the
+ * leave, for the same reason the board's motion comes back then: the board
+ * shows through the leaving fade.
+ *
+ * The rule names the endless animations one by one instead of pausing all
+ * motion outside the open sheet, because some cards drawn over a sheet (the
+ * confirm card, the keyword cards) live outside it in the DOM and fade in from
+ * nothing. A blanket pause would leave them invisible.
+ *
  * The two screens that are not on this frame, and why
  * ---------------------------------------------------
  * The **star chart** (`techTree.ts`) and the **Abacus** (`abacusScreen.ts`) are
@@ -165,6 +188,24 @@ const LEAVING = 'is-leaving';
  */
 const LEAVE_FALLBACK_MS = 400;
 
+/** The class `<html>` wears while any full-screen sheet is up. See "Nothing endless moves behind a sheet". */
+export const SHEET_OPEN_CLASS = 'has-open-sheet';
+
+/** The full-screen overlays that are up now, keyed by the element. */
+const shownSheets = new Set<HTMLElement>();
+
+/**
+ * Records that a full-screen overlay was shown or hidden, and puts
+ * `SHEET_OPEN_CLASS` on `<html>` while at least one is up. Call it beside every
+ * write of the overlay's `hidden`. The shell does this for its sheets; the star
+ * chart and the Abacus call it themselves.
+ */
+export function noteSheetShown(overlay: HTMLElement, shown: boolean): void {
+  if (shown) shownSheets.add(overlay);
+  else shownSheets.delete(overlay);
+  document.documentElement.classList.toggle(SHEET_OPEN_CLASS, shownSheets.size > 0);
+}
+
 export function createModalShell(options: ModalShellOptions): ModalShell {
   const { overlay, body, closeButton, trigger } = options;
   /** The control the keyboard goes back to on close: the door it left, or the trigger. */
@@ -226,6 +267,7 @@ export function createModalShell(options: ModalShellOptions): ModalShell {
     options.onOpen?.();
     endLeave();
     overlay.hidden = false;
+    noteSheetShown(overlay, true);
     setExpanded();
     options.onShow?.();
     options.draw();
@@ -244,6 +286,7 @@ export function createModalShell(options: ModalShellOptions): ModalShell {
     if (!isOpen()) return;
     overlay.hidden = true;
     startLeave();
+    noteSheetShown(overlay, false);
     setExpanded();
     options.onClose?.();
     returnTo?.focus({ preventScroll: true });
@@ -295,6 +338,7 @@ export function createModalShell(options: ModalShellOptions): ModalShell {
       window.removeEventListener('keydown', onKeyDown, true);
       endLeave();
       overlay.hidden = true;
+      noteSheetShown(overlay, false);
       options.onDispose?.();
       body?.replaceChildren();
     },

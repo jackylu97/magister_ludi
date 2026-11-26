@@ -348,7 +348,7 @@ import {
   wakesSince,
 } from '../sim/units';
 import { isExploredBy, isVisibleTo } from '../sim/visibility';
-import { nextUnitInStack, resolveUnitPointerTarget } from './unitPointer';
+import { CLICK_SLOP_PX, nextUnitInStack, resolveUnitPointerTarget } from './unitPointer';
 import { walkedPrefix } from '../render/animation';
 import { cityDisplayName } from './cityDisplay';
 import { steppedTownId } from './cityPanel';
@@ -407,9 +407,6 @@ import { withArticle } from './dom';
 import { listWords } from './faithReading';
 import { wonderTriumphPairs } from './wonderPlate';
 import { seatName, seatPeople } from '../sim/leaderData';
-
-/** Radius in CSS pixels: hand wobble inside it is a click, not a camera pan. */
-const CLICK_SLOP_PX = 6;
 
 /** How long a refused order stays on screen before the card goes quiet again. */
 const NOTICE_MS = 1800;
