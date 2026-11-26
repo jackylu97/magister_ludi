@@ -517,3 +517,9 @@ The user: "a gold reroll does not make it gain yes. host restored should be only
 | V1 | The Votive Accounts (Commerce and Devotion: gains culture and faith on each purchase or rite) and gold rerolls. | A gold reroll does not make it gain. Settled. |
 | V2 | Commission: The Host Restored (Devotion, Tier IV; goal: keep a rite in eight towns at once). | The reward heals only in towns keeping a rite: "Reward: your units heal an additional 20 in your towns keeping a rite." This replaces the default "every town of yours" (U3, S93). The live row was built with `where: ownTown`; change it to towns keeping a rite. |
 | V3 | The Wandering Scholars (H1): science at five times and scholar renown at two times the town's citizens; the citizen returns ten turns later. | "looks good". Settled. |
+
+### Seventh round, in chat, 2026-11-25
+
+| id | Point | Ruling |
+|---|---|---|
+| W1 | Commission: The Host Restored (V2). | The user, 2026-11-25: "ok thats fine, in your towns is fine, we don't need to change, just remove that clause in the handoff". V2 is withdrawn. The reward stays as built: "your units heal an additional 20 in your towns." No change to the built row. |
