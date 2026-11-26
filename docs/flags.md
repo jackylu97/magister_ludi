@@ -3988,3 +3988,32 @@ The user, 2026-11-26: "Let's do this: age 5 should be entirely about winning the
 - Open: the design document `docs/plans/fifth-age-2026-11-26.md` (the parts and their yields, what beads do, how missing beads are gained, length, what rivals can do, the units and buildings, what it means for the wager rework, and what the smallest version for the beta is). Nothing is ruled beyond the direction. The beta checklist line "A fifth age: after the beta (ruled 2026-11-21)" stands until the user changes it.
 
 - Built 2026-11-26 by the Claude session: the Major Second type scale with the larger base at 1600 px wide and above, the floor, the shorter chair card and the scrolling council. Open: the city build list's names are cut shorter at 1728 wide; the last step of a card's text fit is 11 px; windows under 1180 px wide push the close button off the Statecraft screen (older fault).
+
+### Rulings of 2026-11-26: the score, rite prices, text sizes, the fifth age, In play
+
+The user, 2026-11-26, in one message. Each part is quoted where it is ruled.
+
+**The score.** "is the score cumulative or based on the per turn number. If it's cumulative, then adding the total happiness makes sense, if its the per turn use the per turn happiness/authority numbers. +5 happines for 60 turns would then give the score for 5 happiness per turn, until it wears off, just implement it as simply as you can. mark the bot game measurement for yield score as a to do."
+- Fact: the yield rows of the score are cumulative. `explainScore` folds `yieldTallies` and `inPlayYieldTallies`, which are lifetime sums.
+- Ruled: the score also counts the renown, happiness and authority that sources in play gave, summed over the game, built as simply as possible.
+- Weights, the orchestrator's default until measured: renown 0.04 a point; happiness and authority 0.2 for each point held for a turn.
+- TO DO: measure the yield part of the score in bot games and set the weights from it.
+
+**Rite prices.** "Ok option A for rite pricing is fine, lets playtest that and see what makes sense after."
+- Ruled: a rite costs a flat price by age: 15, 30, 50 and 120 faith in ages I to IV. The rising ladder (20 plus 5 for each rite started) goes.
+- Taken with it, as proposed in the same message and not objected to: the great rite needs no prophet, needs a holy city, starts the rite in every town, and costs half a rite price for each town. To be judged in playtest.
+
+**Text sizes.** "FOr orders and doctrines: i think only the 1728+ screen needed to be sized up. The technology chart is probably too big for the 1280 screen. I think the width of elements needs to be slightly bigger for 1728+."
+- Ruled: windows under 1600 px wide go back to the sizes they had before commit 10d51025, and the technology chart fits the window there as it did. The crowded council fix stays.
+- Ruled: at 1600 px wide and above the larger text stays, and the elements of the Statecraft screen are a little wider.
+
+**The fifth age.** "For the age 5 mechanics: my reasoning for the later project cheaper is, i don't want the optimal playstyle to be to be well-rounded in every yield. each leader has a different deck and they're optimizing for different things, so a science leader isn't stuck trying to generate enough faith to win the game. I'm open to other ways of achieving that same result. I'd also remove a levy for a final project (to win a game you could just levy every single city, and then the winner would just be the person with the most cities to levy). Please fold that into the design document, i haven't looked at it yet, but modify it with this so the first pass matches my vision. Please also include a flavor section, where we can fold in this alchemical final goal into the other ages (changing the science projects, at least), maybe we can include references to alchemical figures like thoth, or hermes trismegorius, or include alchemical instruments into the design of the board/magister's table? feel free to be creative. Please try to be succinct with your ideas, no need to get too in-depth at the moment."
+- Ruled: the goal of "later projects are cheaper" is that a specialised empire can win without being rounded in every yield. Other rules that reach the same result are welcome.
+- Ruled: no part of the Work is paid by a levy of citizens.
+- Open: the document is revised to match, with a short flavour section (the earlier ages, alchemical figures, instruments on the board and the Magister's table). Ideas stay short.
+
+**In play.** "I think the marks in the new in play screen is a bit confusing to read. Could we try some other ideas for displaying yields? Things i like in the design, sorting the cards when clicking yields, i'd also like for the top of the stack to show the highest yield item in the stack, descending order. I like the fewer categories, but i'm not sure why wonders is it's own tab while the others in the 'kept for good' column aren't. Could we use a more thematic word instead of 'kept for good'. I hate the ledger of sources, the cards are a huge part of what make this screen interesting. Take inspiration from other deckbuilding games and how they visualize cards in your next pass."
+- Rejected: the grid of dots for yields; the ledger of sources (direction 3).
+- Kept: a press on a yield sorts the cards; fewer categories.
+- Ruled: the top of each stack is its highest-paying object, in descending order.
+- Open: a third pass. Other ways to show yields; a reason or a change for Wonders standing apart; a thematic name in place of "Kept for good"; the cards stay the centre; inspiration from other deckbuilding games.
