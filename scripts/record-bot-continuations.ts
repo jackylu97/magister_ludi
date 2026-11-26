@@ -19,4 +19,5 @@ for (const id of ['six-duel', 'six-standard'] as const) {
     console.log(`${id}/${turn}: ${commands.length} commands`);
   }
 }
-writeFileSync('test/fixtures/games/continuation-pins.json', JSON.stringify({ schemaVersion: SCHEMA_VERSION, turns: 2, pins }, null, 2) + '\n');
+const output = process.argv[2] ?? 'test/fixtures/games/continuation-pins.json';
+writeFileSync(output, JSON.stringify({ schemaVersion: SCHEMA_VERSION, turns: 2, pins }, null, 2) + '\n');
