@@ -481,3 +481,19 @@ The user's words, answering a numbered list of conflicts and unanswered question
 | T10 | The Learned Leisure (capital gains +3 science for each point of spare happiness). | It stays cut: "it seems boring". The accepted per-point cards (The Festival Calendar, The Kermis) stand. |
 | T11 | Who builds. | Astra builds the whole accepted set. The index for Astra is `docs/plans/synergy-changes-for-astra-2026-11-25.md`. |
 | T12 | The six cards that still need text. | A design pass runs in parallel: `docs/plans/synergy-pass-2026-11-25-h.md`. Astra does not build those six until the user rules on them. |
+
+### Fourth round, part H and the quest list, in chat, 2026-11-25
+
+The user: "1. C is interesting, could we combine B and C, and nerf the numbers for both? 2. A is great 3. i don't really like any of these, lets just cut. 4. A is cool 5. A is good. 6. great. I think for decision 1: the current commission list is fine, lets stop that design question."
+
+| id | Item | Ruling | Text to build |
+|---|---|---|---|
+| H1 | A Scientific card that spends a citizen | Combine candidates B and C, with both numbers lowered. | The Wandering Scholars (Scientific, Tier II, uncommon, Civic): "Towns of twelve or more citizens may send a citizen away for science equal to five times their citizens and scholar renown equal to two times their citizens. The citizen returns ten turns later." The two numbers (five and two, down from ten and five) are the orchestrator's default until the user rules otherwise. |
+| H2 | A Commerce card that spends a citizen | Candidate A. | The Kontor (Commerce, Tier II, uncommon, Economic): "Your capital may spend a citizen. For ten turns, your gold buys 100% more there." |
+| H3 | The Model Army (Scientific, Tier III: units upgrade without the strategic resource) | "i don't really like any of these, lets just cut." | Retire the row. No replacement. |
+| H4 | The Apocrypha as a commission | Candidate A. | Commission: The Apocrypha (Devotion and Magisterial, Tier II, uncommon): "Goal: reroll six times. Reward: a hand you reroll deals one extra card." Paid and free rerolls both count. |
+| H5 | The Casting of Lots | Candidate A. | The Casting of Lots (Devotion and Magisterial, Tier II, uncommon, Civic): "When you reroll a hand, gain 25 renown." The renown favours no family. |
+| H6 | The purchase clause on five speed cards | "great". | Each keeps its text and adds: The Spear Makers "Your gold buys 40% more military units."; The Land Hunger "Your gold buys 50% more settlers."; The City Architects "Your gold buys 30% more buildings of your current age."; The Cornerstone "Your gold buys 25% more culture buildings."; The Old Patterns "Your gold buys 40% more buildings of earlier ages." |
+| H7 | The quest list on the map screen (T7) | "the current commission list is fine, lets stop that design question." | No new quest list. The commission list the game has stays. It must list every commission held, since a commission no longer needs a chair. The separate display in the statecraft screen (T8) is still wanted. |
+
+T12 is closed by H1 to H6. H7 changes T7: commissions still need no chair, but no new quest list is designed.

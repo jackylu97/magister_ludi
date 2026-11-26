@@ -589,3 +589,29 @@ A new bot knob must appear in the arena panel with no page edit (`arena.html` wa
 - The conversions. F sized each one for a commission that sits in a Wildcard chair. T7 came later. I kept F's goals and rewards and marked no conversion DEFAULT for that reason alone.
 - The Freedom of the City and The Mass Baptisms. I read each reward as paid once, when the goal is met, because each is a payout and not a lasting line.
 - The Assize Court. The data gives `demandRelief: 15` and the row does not say if that is points or a share.
+
+---
+
+## Added 2026-11-25: the six items of part H are ruled (build these)
+
+The user ruled on `synergy-pass-2026-11-25-h.md`. The words are in that file's section "The user's comments" and in the index's "Fourth round". These rows replace the "waits for part H" entries under "Not to build". Shapes and checks for each are in part H.
+
+The user: "1. C is interesting, could we combine B and C, and nerf the numbers for both? 2. A is great 3. i don't really like any of these, lets just cut. 4. A is cool 5. A is good. 6. great. I think for decision 1: the current commission list is fine, lets stop that design question."
+
+| id | Item | Ruling | Text to build |
+|---|---|---|---|
+| H1 | A Scientific card that spends a citizen | Combine candidates B and C, with both numbers lowered. | The Wandering Scholars (Scientific, Tier II, uncommon, Civic): "Towns of twelve or more citizens may send a citizen away for science equal to five times their citizens and scholar renown equal to two times their citizens. The citizen returns ten turns later." The two numbers (five and two, down from ten and five) are the orchestrator's default until the user rules otherwise. |
+| H2 | A Commerce card that spends a citizen | Candidate A. | The Kontor (Commerce, Tier II, uncommon, Economic): "Your capital may spend a citizen. For ten turns, your gold buys 100% more there." |
+| H3 | The Model Army (Scientific, Tier III: units upgrade without the strategic resource) | "i don't really like any of these, lets just cut." | Retire the row. No replacement. |
+| H4 | The Apocrypha as a commission | Candidate A. | Commission: The Apocrypha (Devotion and Magisterial, Tier II, uncommon): "Goal: reroll six times. Reward: a hand you reroll deals one extra card." Paid and free rerolls both count. |
+| H5 | The Casting of Lots | Candidate A. | The Casting of Lots (Devotion and Magisterial, Tier II, uncommon, Civic): "When you reroll a hand, gain 25 renown." The renown favours no family. |
+| H6 | The purchase clause on five speed cards | "great". | Each keeps its text and adds: The Spear Makers "Your gold buys 40% more military units."; The Land Hunger "Your gold buys 50% more settlers."; The City Architects "Your gold buys 30% more buildings of your current age."; The Cornerstone "Your gold buys 25% more culture buildings."; The Old Patterns "Your gold buys 40% more buildings of earlier ages." |
+| H7 | The quest list on the map screen (T7) | "the current commission list is fine, lets stop that design question." | No new quest list. The commission list the game has stays. It must list every commission held, since a commission no longer needs a chair. The separate display in the statecraft screen (T8) is still wanted. |
+
+Notes for the builder:
+- H1 needs a levy whose citizen returns after ten turns and which pays two things. Part H candidate B describes the return; candidate C the scholar renown.
+- H3: retire `The Model Army` (the row leaves every pool and keeps its place for saves).
+- H4: the reward (one extra card in a rerolled hand) is a new shape. The commission needs no chair (T7).
+- H5 opens the one row that waited: "a reroll as a moment that pays". It is now settled.
+- H6: bonuses of this kind add and never multiply. The City Architects and The Old Patterns need a building filter on the purchase rider.
+- H7: do not build a new quest list. Keep the game's commission list and make it show every commission held.

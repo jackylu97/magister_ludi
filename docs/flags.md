@@ -3849,11 +3849,14 @@ The user, 2026-11-25: "I think the working court could use a nerf, probably coul
 
 The user, 2026-11-25: "i think devotion/magisterial should have some shared card around rerolls, and i think faith is currently missing support for the reroll theme, which has become more important i think. We have wonders that add re-rolls, and faith is an important currency to reroll drafts for players that aren't playing for a religion. Could we have the cost for faith rerolls vary depending on the tier of the roll (orders, doctrines, great people, etc) and have the cost reset with each draft (a reroll costs more for each reroll within the draft, new drafts reset the cost)."
 
-Today (`data/religion.json` `reroll`, `explainRerollCost` in `src/sim/religion.ts`): 35 faith × the age multiplier (1, 1, 1.6, 2.2) × 1.35 for every reroll the empire has taken all game. A Doctrine or great-person hand costs twice that. The count never resets.
+Built for save version 269. Each new hand starts with a base faith price of
+25 for Orders, 100 for Doctrines and 50 for great people. Each paid reroll of
+that hand doubles the next price. The age multipliers stay 1, 1, 1.6 and 2.2.
+Beliefs retain their own ladder and free first reroll. Free rerolls do not
+advance the paid count. The gold quote is three times the faith quote.
 
-- Ruled: the price depends on the kind of hand, rises with each reroll of the same hand, and starts again at the base with each new draft.
-- Numbers, the orchestrator's default until the user rules otherwise: an Order hand 25 faith, a Doctrine hand 50, a great-person hand 50; each further reroll of the same hand costs twice the one before; the age multiplier stays; a belief hand keeps its free first asking; the gold price stays three times the faith price (The Brokers' Redraw); free rerolls and discounts work as today.
-- Open, design review `docs/plans/synergy-pass-2026-11-25-g.md`: a shared Devotion and Magisterial card about rerolls, and more support for rerolls in the faith cards.
+The six cards in part H of the synergy review still await a ruling. No
+candidate from that review is included in this build.
 
 ### Qin Shi Huang: measure again after the synergy changes (2026-11-25)
 
@@ -3865,3 +3868,16 @@ After the bots learned to hold growth at zero happiness (commit eefaf138), Qin S
 ### Synergy pass: third round of rulings and the handoff (2026-11-25)
 
 The user settled the conflicts and open questions of the synergy pass in chat. The words and the table T1 to T12 are in `docs/plans/synergy-pass-2026-11-25.md`, "Third round". In short: second-round readings stand for The Engineers' Yards and The Citadel Works; both free-reroll sources stay; a Doctrine reroll costs 100; routes pay double to captured cities; a promotion is a rank; commissions need no chair and show as quests; charters and commissions show apart from the hand; The Ovation returns; The Learned Leisure stays cut; Astra builds; a design pass writes the six cards that lack text.
+
+### Synergy build status (2026-11-25)
+
+The confirmed rows and listed defaults in
+`docs/plans/synergy-changes-for-astra-2026-11-25.md` are implemented on `decks`.
+Commissions track from draft and need no chair. Validation and the playtest
+update follow implementation. The implementation audit records the defaults,
+new technology positions, unchanged strong combinations and UI data exports:
+`docs/audit/synergy-implementation-2026-11-25.md`.
+
+### Part H of the synergy pass and the quest list (ruled 2026-11-25)
+
+The user ruled on the six cards of `docs/plans/synergy-pass-2026-11-25-h.md` and stopped the design of a new quest list: "the current commission list is fine, lets stop that design question." The words and rows H1 to H7 are in that file and in `docs/plans/synergy-pass-2026-11-25.md`, "Fourth round". The Model Army is cut. The separate display of charters and commissions in the statecraft screen is still open as a mock-up.
