@@ -4286,3 +4286,24 @@ Page: https://claude.ai/artifact/WzXwkfkG5Cgo3WscpuiihD (source `~/code/webciv-r
 | Bonuses, "Abroad: the founder's share" | "let's just get rid of the 'abroad: founders share' section, i want to remove that from the game eventually" | Ruled: not shown. Noted for later: the user wants the founder's share removed from the game. |
 | Bonuses, "Where it stands" | "this is interesting, this can reflect global information that the player hasn't seen yet." | Read as approval. The orchestrator's reading: it may count religions and towns the player has not met. To confirm with the user. |
 | Bonuses, "The next belief: draw it" | "i like this, this could also call a prophet when you don't have one" | Kept. When the player has no prophet, the same button calls one. |
+
+### Suggestions for research and building: the user's comments on the design pass (2026-11-26)
+
+Page: https://claude.ai/artifact/LWHxPPitFr4iTuspVU1YBv (source and toys in `~/code/webciv-review/advice-mock/`). The user in chat: "commented on the advice, it looks very helpful! just styling comments". Twelve threads, in the user's words. Ruled: build it, with these changes. First version: reasons from plain facts in the player's empire, no call to the bots.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Technology chart | "feedback: i love the functionality, the reasons look great when you hover the technology. Could we have the recommendation show as just a badge without text? I like the star icon + color. Let's have the 'wealth' indicator give advice for gold and production, rename it to 'economy'. For the advice at the bottom, just list the name of the technology with the highlight. We also dont need the 'step 1 of 2', clicking a technology that's recommended will already correctly queue it." | The mark on a node is a badge: the kind's shape in its colour, no text. Four kinds: Arms, Growth, Economy (gold and production), Learning. The strip at the foot lists only technology names, each with its highlight. No "Step 1 of 2". |
+| Technology chart | "let's have the badge show on the top right of the technology" | The badge sits at the node's top right. |
+| Technology chart, the hover card | "i dont like the colorful bar on the side of the expanded hint, lets make it show prominently (player can't miss it) but integrate it with the design of the information popover." | The advice block in the node's card has no coloured side bar. It is prominent and in the card's own style. |
+| Technology chart, the fading note | "i dont think we need this, just have it show persistently" | A suggestion stays until its fact changes. No fading. |
+| Technology chart, the foot strip | "clicking this should probably queue the technology" then "showing the tab in addition to queueing is great." | Pressing a name in the foot strip queues that technology, and also shows that technology's card. |
+| Technology chart, the foot | "make sure the queue that shows here will properly not overflow into the advice column" | The research plan at the foot must never run into the advice strip. |
+| Technology chart, the era band | "While we're at it, could we remove this off-gray background, we can just use one background color. Keep the \"era I omens\" text." | One background colour across the chart. The age labels stay. |
+| City build list, the row | "i think just a badge is fine. no text" | The row's mark is the badge alone. |
+| City build list, the buy price | "let's just put a badge on this buy button, top right, instead of the highlight" | A suggestion to buy is a badge at the top right of the buy button, no ring. |
+| City build list | "i think this is unneeded" | The orchestrator's reading: the chip at the head of the list ("Advice: a Worker") is removed. To confirm from the built screen. |
+| City build list, the reason | "could we have this reason show on hover, on the left side?" | The reason is not printed under the row. It shows in the row's hover card, at the left of the list. |
+| City build list, the hover card | "again, i dont like the colorful bar on the left, let's have it feel more integrated with the design." | No coloured side bar in the city's card either. |
+
+Not commented, kept from the design: at most three suggestions on the chart; nothing shown when nothing is clearly best; one switch in the settings, on for a new player.
