@@ -3957,3 +3957,12 @@ The user, 2026-11-25: "ok, lets do a similar pass for the caravans/foreign court
 - Ruled: the deals button on the main trade screen lists accepted deals only.
 - Ruled: each kind of tradeable good sits under its own heading (luxuries, strategic resources, gold, and so on).
 - Ruled: the result of a deal (accepted, refused) shows on the deal's side of the screen, where the player is looking, and not only on the leader's banner at the left. A playtester did not see that a deal was accepted.
+
+### The wager rework waits for the fifth age (2026-11-25)
+
+State on 2026-11-25: the wager was ruled on 2026-11-22 (`docs/plans/wager-spec-2026-11-22.md`). Astra built the rules, the score lines and the readings (commit `be9c80bb`, merged with `636afbe0`), but they run only when a game's wager book is in `calibrated` mode. Ordinary games still play the old wagers. The marks are not placed from bot games, the weights of the two new score lines are not ruled, and the Claude session has not built the new screens.
+
+The user, 2026-11-25: "where are we at with the wagers rework? we ruled on it right, did we start the implementation? I think we may want to hink about the final fifth age before we commit to a design"
+
+- Held: the wager screens, the marks and the switch to the new rules, until the shape of a fifth and last age is decided.
+- Open: the fifth age. The beta checklist says "After the beta (ruled 2026-11-21)". The user now wants to think about it before the wager design is fixed. Earlier the same week the user raised an alchemy theme for the last age (the Great Work, the philosopher's stone, the elements across belief systems).
