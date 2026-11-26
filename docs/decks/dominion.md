@@ -17,24 +17,24 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier | Implemented | Modify | Add | All | Doctrines |
 |---|---|---|---|---|---|
 | Tier 0 | 10 | 0 | 0 | 10 | none |
-| Tier I | 18 | 0 | 0 | 18 | 4 |
-| Tier II | 23 | 0 | 0 | 23 | 4 |
+| Tier I | 19 | 0 | 0 | 19 | 4 |
+| Tier II | 26 | 0 | 0 | 26 | 4 |
 | Tier III | 20 | 0 | 0 | 20 | 3 |
 | Tier IV | 12 | 0 | 0 | 12 | 3 |
-| **All** | **83** | **0** | **0** | **83** | **14** |
-| Shared | 26 | 0 | 0 | 26 |  |
+| **All** | **87** | **0** | **0** | **87** | **14** |
+| Shared | 27 | 0 | 0 | 27 |  |
 
 **By type** (the chair a card fits):
 
 | Tier | Military | Economic | Civic | Wildcard |
 |---|---|---|---|---|
 | Tier 0 | 4 | 4 | 2 | 0 |
-| Tier I | 4 | 5 | 7 | 2 |
-| Tier II | 10 | 5 | 5 | 3 |
+| Tier I | 4 | 5 | 8 | 2 |
+| Tier II | 11 | 7 | 5 | 3 |
 | Tier III | 5 | 4 | 8 | 3 |
 | Tier IV | 4 | 2 | 3 | 3 |
-| **All** | **27** | **20** | **25** | **11** |
-| Shared | 15 | 4 | 6 | 1 |
+| **All** | **28** | **22** | **26** | **11** |
+| Shared | 15 | 5 | 6 | 1 |
 
 ## Tier 0
 
@@ -74,7 +74,7 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **Honours of the Legion** | uncommon | implemented | Each time one of your units earns a rank, gain science and culture equal to its strength. | Civic |
 | **The Pacified Marches** | uncommon | implemented | +1 authority and +5 culture for each barbarian camp you have cleared, at most +8 and +40. | Civic |
 | **Songs of the Fallen** | rare | implemented | Killing or losing a unit grants science and culture equal to twice its strength. | Civic |
-| **Commission: The First Province** | uncommon | implemented | Goal: capture a town. Reward: towns you captured gain +5 food and +5 gold. | Wildcard |
+| **Commission: The First Province** | uncommon | implemented | Goal: capture a town. Reward: towns you captured gain +6 gold and +3 happiness. | Wildcard |
 | **Commission: Clear the Frontier** | common | implemented | Goal: clear 2 barbarian camps. Reward: choose a great general. | Wildcard |
 | **The Gathering Host** | uncommon | implemented | Gains +1 science and +1 culture each time you gain a military unit. | Civic |
 | **The Training Cadre** | common | implemented | Units gained in a town with a Barracks start as Veterans. | Military |
@@ -84,6 +84,7 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **The Naadam** | common | implemented | Pastures and camps gain +2 culture. | Civic |
 | **The Upstarts** | uncommon | implemented | Your units gain +5 strength against an empire that knows more technologies than you. | Military |
 | **The Foederati** | uncommon | implemented | Clearing a barbarian camp adds 2 citizens to your capital. | Economic |
+| **The Soldiers' Households** | uncommon | implemented | Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns. | Civic |
 
 ## Tier II
 
@@ -101,8 +102,8 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
 | **The Drill Masters** | common | implemented | Garrisoned units gain 1 experience each turn. | Military |
-| **Stockpiles** | common | implemented | Cities gain +8 food per defensive building. | Economic |
-| **Spoils of War** | uncommon | implemented | Pillaging a hex grants 50 gold and 15 culture. | Economic |
+| **Stockpiles** | common | implemented | Cities gain +4 food and +1 happiness per defensive building. | Economic |
+| **Spoils of War** | uncommon | implemented | Gains +3 gold a turn each time you pillage a hex or plunder a trader, and pays 15 culture each time. | Economic |
 | **Hegemony** | rare | implemented | Towns you captured cost 1 less authority. | Economic |
 | **Master Bowyers** | rare | implemented | Ranged and siege units gain +1 range. | Military |
 | **Commission: Take the City** | uncommon | implemented | Goal: capture a city of 8 or more citizens. Reward: each city you capture grants 250 science and 250 culture per age. | Wildcard |
@@ -112,17 +113,20 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **War Feeds Itself** | rare | implemented | At the end of your turn, each of your units in enemy territory yields you its hex's yields. | Economic |
 | **The Taker of Cities** | uncommon | implemented | Your units beside one of your great generals gain +5 strength against towns. | Military |
 | **Siege Works** | common | implemented | Siege units gain +1 movement and +4 strength against towns. | Military |
-| **Conquered Archives** | common | implemented | Captured cities gain +10 science and +10 culture. | Civic |
-| **The Citadel Works** | common | implemented | Citadels gain +8 science and +8 general renown. | Civic |
+| **Conquered Archives** | common | implemented | Captured cities gain +5 science and +5 culture, and +5 more of each for each science building they hold. | Civic |
+| **Commission: The Citadel Works** | common | implemented | Goal: hold two citadels. Reward: citadels gain +6 science and +6 general renown. | Civic |
 | **Spear-won Land** | uncommon | implemented | +5% production and science for each town you have captured. | Civic |
 | **The Longbowmen** | common | implemented | Ranged units gain +4 strength. | Military |
 | **Commission: The Border Fortress** | uncommon | implemented | Goal: plant a citadel. Reward: choose a great general. | Wildcard |
 | **The Amabutho** | uncommon | implemented | On draft: every town with a Barracks gains a melee unit. | Military |
-| **The Field of Mars** | uncommon | implemented | On draft: every military unit you have gains 4 experience. | Military |
+| **The Field of Mars** | uncommon | implemented | Each time you complete a technology, every military unit you have gains 2 experience. | Military |
 | **The Grass Crown** | uncommon | implemented | Capturing a city grants 200 renown, favouring great generals, doubled if the city holds a wonder. | Civic |
 | **The Melted Arms** | common | implemented | Killing a unit grants production equal to twice its strength in your capital. | Economic |
 | **The Auxilia** | common | implemented | Capturing a city grants a melee unit in that city. It costs no upkeep. | Military |
 | **Commission: The Decisive Battle** | uncommon | implemented | Goal: kill 10 units. Reward: your military units gain +3 strength. | Wildcard |
+| **The Ovation** | uncommon | implemented | Completing a commission gives every town +30% production for ten turns. Completing another restarts the ten turns. | Economic |
+| **The Loyal Provinces** | uncommon | implemented | Your units gain +1 strength for every two points of spare authority, at most +5. | Military |
+| **The Victor's Works** | uncommon | implemented | In towns you captured, your gold buys 100% more. | Economic |
 
 ## Tier III
 
@@ -149,10 +153,10 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **The Tagmata** | uncommon | implemented | Veteran and Elite units gain +5 strength. | Military |
 | **Up Through the Ranks** | uncommon | implemented | Each time one of your units becomes an Elite, gain 250 renown, favouring great generals. | Civic |
 | **The Mural Crown** | uncommon | implemented | Gaining a great person grants 200 science and culture for each great general you have gained. | Civic |
-| **Valhalla** | rare | implemented | When one of your units dies, gain 25 culture for each Monument in your empire. | Civic |
+| **Valhalla** | rare | implemented | When one of your units dies, gain 15 culture for each Monument and each Shrine in your empire. | Civic |
 | **The Limitanei** | rare | implemented | A garrisoned town works one more hex. | Economic |
-| **Total War** | rare | implemented | While you are at war: your military units gain +4 strength and +1 movement, and every city demands +2 more happiness. | Military |
-| **The Victory Mint** | uncommon | implemented | Capturing a city grants gold equal to sixty times its population. | Economic |
+| **Total War** | rare | implemented | While you are at war and your happiness is not below zero: your military units gain +3 strength and +1 movement. | Military |
+| **Commission: The Victory Mint** | common | implemented | Goal: hold three captured towns. Reward: capturing a city grants gold equal to forty times its population. | Economic |
 | **The Regimental Schools** | common | implemented | Each garrisoned unit gives its town +6 science and +6 production. | Civic |
 | **The Bakufu** | uncommon | implemented | A town with a citadel gains +25% production, science and culture. | Civic |
 | **Commission: The Chosen Men** | uncommon | implemented | Goal: have three units become Elite. Reward: your Elite units gain +1 movement and ignore enemy zone of control. | Wildcard |
@@ -181,7 +185,7 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **Commission: Hold the Capital** | rare | implemented | Goal: hold a rival capital. Reward: a great general, and +25% production in every town for twenty turns. | Wildcard |
 | **The Grand Army** | rare | implemented | Your capital gains +6 science and +6 culture for each military unit you have. | Civic |
 | **Circumvallation** | uncommon | implemented | A town under siege by your units makes no production and takes twice the siege damage. | Military |
-| **The Proconsuls** | uncommon | implemented | Captured towns gain +25% production and +25% gold. | Economic |
+| **Commission: The Proconsuls** | uncommon | implemented | Goal: hold five captured towns. Reward: captured towns gain +20% production and +20% gold. | Economic |
 | **Commission: The Grand Campaign** | uncommon | implemented | Goal: capture three cities. Reward: a great general, and science and culture equal to forty times their population. | Wildcard |
 | **The Glorious Dead** | rare | implemented | Losing a unit grants production equal to half its cost in your capital. | Civic |
 | **The Castellans** | uncommon | implemented | Towns gain +6 production for each military and defensive building. | Economic |
@@ -216,7 +220,7 @@ These rows live in `data/decks/common.json`. A seat holding Dominion or the deck
 | **The Farming Garrisons** | common | Expansionist | I | implemented | Hexes with a fortified unit gain +1 food and +1 production. | Economic |
 | **Examinations of State** | rare | Magisterial | II | implemented | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Civic |
 | **The Crusader Orders** | uncommon | Devotion | II | implemented | Military units gain +3 strength in land that does not follow your religion. | Military |
-| **Looted Art** | uncommon | Magisterial | II | implemented | Capturing a city grants 20 renown for each great-person work and wonder inside its borders. | Civic |
+| **Looted Art** | uncommon | Magisterial | II | implemented | Capturing a city grants 50 culture for each wonder and great-person work you hold. | Civic |
 | **Professional Soldiers** | uncommon | Commerce | III | implemented | Units you purchase gain +3 combat strength. | Military |
 | **The Chartered Company** | uncommon | Commerce | III | implemented | Unlocks the Company Guard, a melee unit you buy with gold. | Military |
 | **Letters of Marque** | rare | Commerce | III | implemented | A ship you defeat has a 50% chance to join your side. | Military |
@@ -227,7 +231,8 @@ These rows live in `data/decks/common.json`. A seat holding Dominion or the deck
 | **Field Academies** | uncommon | Scientific | I | implemented | Your first kill each turn grants 25 science for each age you have reached. | Civic |
 | **The Soldier-Scholars** | uncommon | Scientific | II | implemented | Each military unit in your towns gives +2 science. | Military |
 | **Carried-Off Scholars** | uncommon | Scientific | III | implemented | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Civic |
-| **The Field Mass** | uncommon | Devotion | III | implemented | Your proclamations heal your units within three hexes by 25 health. | Military |
+| **The Field Mass** | uncommon | Devotion | III | implemented | Capturing a town turns it to your religion. | Military |
+| **The Provincial Caravans** | uncommon | Commerce | III | implemented | Your trade routes to towns you captured pay twice as much. | Economic |
 
 ## Retired rows
 
@@ -256,7 +261,6 @@ These rows stay in the data so that old saves load. They are dealt to nobody, th
   - The Acropolis (Tier I): The Castle Demesne is the citadel card of this tier.
   - The Art of War (Tier I): The Gathering Host does this job as a scaler.
   - The King's Levy (Tier I): it puts free units on the map on a timer, and each one needs orders every turn. The Sword of State (shared) is the one-time version.
-  - The Ovation (Tier I): it reads commissions, and the deck now has fewer of them.
   - The Sack (Tier I): too narrow to matter in most games. Triumphs pays for captures.
   - The Satraps (Tier I): too narrow to matter in most games.
   - The Soldier-Farmers (Tier I): it asks for two separate things at once.

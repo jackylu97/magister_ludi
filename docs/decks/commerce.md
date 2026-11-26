@@ -2,27 +2,27 @@
 
 The November 20 design pass defines the Orders and Doctrines below. Earlier changes are recorded in the previous revisions of this sheet.
 
-The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
+The deck has 84 private Orders, 28 shared Orders and 15 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
 | Tier 0 | 15 | 0 | 0 | 15 | 0 |
 | Tier I | 19 | 0 | 0 | 19 | 1 |
-| Tier II | 18 | 0 | 0 | 18 | 1 |
-| Tier III | 20 | 0 | 0 | 20 | 0 |
-| Tier IV | 10 | 0 | 0 | 10 | 0 |
-| **All** | 82 | 0 | 0 | 82 | 2 |
-| Shared | 24 | 1 | 0 | 25 | 1 |
+| Tier II | 19 | 0 | 0 | 19 | 2 |
+| Tier III | 22 | 0 | 0 | 22 | 1 |
+| Tier IV | 9 | 0 | 0 | 9 | 0 |
+| **All** | 84 | 0 | 0 | 84 | 4 |
+| Shared | 28 | 0 | 0 | 28 | 1 |
 
 | Tier | Military | Economic | Civic | Wildcard |
 | --- | --- | --- | --- | --- |
 | Tier 0 | 1 | 7 | 7 | 0 |
 | Tier I | 2 | 9 | 7 | 1 |
-| Tier II | 1 | 7 | 9 | 1 |
-| Tier III | 1 | 10 | 5 | 4 |
-| Tier IV | 1 | 4 | 4 | 1 |
-| **All** | 6 | 37 | 32 | 7 |
-| Shared | 5 | 10 | 8 | 2 |
+| Tier II | 1 | 8 | 9 | 1 |
+| Tier III | 1 | 12 | 5 | 4 |
+| Tier IV | 1 | 3 | 4 | 1 |
+| **All** | 6 | 39 | 32 | 7 |
+| Shared | 5 | 11 | 10 | 2 |
 
 ## Tier 0
 
@@ -36,7 +36,7 @@ The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empire
 | **The Nest Egg** | common | implemented | Your capital gains +1 culture for every 4 gold you make each turn. | Civic |
 | **The Fishing Fleets** | common | implemented | Fishing boats gain +1 production and +1 faith. | Civic |
 | **The Provision Trade** | common | implemented | Improved bonus resources gain +1 food and +1 production. | Economic |
-| **Land Speculation** | uncommon | implemented | Buying a hex grants 6 culture. | Civic |
+| **Land Speculation** | uncommon | implemented | Claiming a hex by purchase, by an outpost or by founding a town grants 5 culture. | Civic |
 | **The Pathfinders' Company** | uncommon | implemented | Scouts gain +1 sight and +1 movement. | Military |
 | **The First Caravan** | uncommon | implemented | On draft: gain a caravan, and room for one more trade route. | Economic |
 | **The Potters' Quarter** | uncommon | implemented | The hexes beside your capital gain +1 production and +1 science. | Civic |
@@ -61,17 +61,17 @@ The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empire
 | **The Market Halls** | common | implemented | Towns with a Market or a Lighthouse gain +1 food and +1 production for every three citizens. | Economic |
 | **The Staple Right** | common | implemented | Gain +4 gold and +3 culture for each luxury you hold two or more copies of. | Economic |
 | **Commercial Education** | common | implemented | Gold buildings provide +3 science. | Civic |
-| **Provisioning Contracts** | common | implemented | Domestic routes grant their destination +3 food and +3 production. | Economic |
+| **Provisioning Contracts** | common | implemented | Domestic routes grant their destination +2 food and +2 production, doubled if the destination holds a garrison. | Economic |
 | **The Estate Lands** | common | implemented | Hexes beside an improved luxury gain +1 food and +1 gold. | Economic |
 | **The Salt Pans** | common | implemented | Water hexes gain +1 food and +1 production in towns with a Lighthouse. | Economic |
 | **The Dye Works** | common | implemented | Improved luxury hexes gain +2 culture. | Civic |
 | **The Slipways** | common | implemented | +50% production toward ships, Lighthouses and Harbours. | Military |
 | **The Planters' Charter** | uncommon | implemented | Unlocks the Plantation House, a building you buy with gold. The building gives +2 food and +2 gold on each plantation its town works. | Economic |
-| **Civic Receipts** | uncommon | implemented | Buying a building grants culture equal to 25% of the gold paid. | Civic |
-| **The Grain Banks** | uncommon | implemented | Cities with a Granary gain +3 gold. | Economic |
+| **Civic Receipts** | uncommon | implemented | Buying a building grants culture equal to 25% of the gold or faith paid. | Civic |
+| **The Grain Banks** | uncommon | implemented | When a town with a Granary grows, gain 15 gold. | Economic |
 | **Export Guilds** | uncommon | implemented | Each luxury you lend to another empire in a deal gives your capital +4 culture and +2 production. | Civic |
-| **The Market Writ** | uncommon | implemented | +1 authority and +1 happiness for every two Markets in your empire. | Civic |
-| **The Strongbox** | uncommon | implemented | Gains +1 science and +1 culture each time you buy something with gold, up to +15. | Civic |
+| **The Market Writ** | uncommon | implemented | +2 happiness and +1 authority for every two Markets in your empire. | Civic |
+| **The Strongbox** | uncommon | implemented | Gains +1 science and +1 culture each time you buy something with gold or faith, up to +15. | Civic |
 | **The Ten Thousand** | uncommon | implemented | Military units you buy with gold start as Veterans. | Military |
 | **Commission: The Trade Mission** | uncommon | implemented | Goal: trade with two empires at once. Reward: a great merchant. | Wildcard |
 | **The Garum Works** | uncommon | implemented | +1 happiness for each fishing boat in your borders. | Civic |
@@ -102,7 +102,7 @@ The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empire
 | **The Exchange** | uncommon | implemented | +5% science and culture for each empire you trade with. | Civic |
 | **Corner the Market** | uncommon | implemented | Goal: hold three copies of one luxury. Reward: +2 happiness for each different luxury you hold. | Wildcard |
 | **The Treaty Ports** | uncommon | implemented | +8% production for each empire you trade with, at most +40%. | Economic |
-| **The Customs Houses** | uncommon | implemented | Customs houses gain +8 science and +8 culture. | Civic |
+| **Commission: The Customs Houses** | uncommon | implemented | Goal: hold two customs houses. Reward: customs houses gain +6 science and +6 culture. | Civic |
 | **The Tiraz** | uncommon | implemented | Every town gains +1 production for each different luxury you hold. | Economic |
 | **Private Patronage** | uncommon | implemented | Towns gain +25% gold. | Economic |
 | **The Bonded Warehouses** | uncommon | implemented | Hexes on or beside a customs house gain +2 production and +2 gold. | Economic |
@@ -111,6 +111,7 @@ The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empire
 | **The Spice Exchange** | rare | implemented | Every city gains +4% science and +4% culture for each different luxury you hold, at most +32%. | Civic |
 | **Names in Stone** | rare | implemented | +1% science and culture for every 200 gold you have spent buying this game, at most +30%. | Civic |
 | **The Sea Lords** | rare | implemented | Coastal towns work water hexes one ring further out. | Economic |
+| **The Mint Charter** | uncommon | implemented | Unlocks the Coinworks. It gives +2 gold and +1 merchant renown a turn. Its town gains culture equal to 10% of its gold. | Economic |
 
 ## Tier III
 
@@ -127,10 +128,10 @@ The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empire
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
-| **The Endowment** | common | implemented | Buying a building grants science equal to 25% of the gold paid. | Civic |
+| **The Endowment** | common | implemented | Buying a building grants science equal to 25% of the gold or faith paid. | Civic |
 | **The Cloth Halls** | common | implemented | Gold buildings provide +3 production. | Economic |
-| **The Stipendium** | common | implemented | Your units gain +1 strength for every 50 gold you make each turn, at most +8. | Military |
-| **A Guild Commission** | uncommon | implemented | Goal: buy five buildings with gold. Reward: a free great-person draft. | Wildcard |
+| **Commission: The Stipendium** | common | implemented | Goal: make 200 gold each turn. Reward: your units gain +1 strength for every 75 gold you make each turn, at most +8. | Military |
+| **A Guild Commission** | uncommon | implemented | Goal: buy five buildings with gold or faith. Reward: a free great-person draft. | Wildcard |
 | **The Capitulations** | uncommon | implemented | Each foreign town with your trading post lends you a luxury you lack. | Economic |
 | **The Strongroom** | uncommon | implemented | Goal: hold 1,500 gold. Reward: a great merchant, and culture equal to a fifth of your treasury. | Wildcard |
 | **The Chartered Metropolis** | uncommon | implemented | Towns that send three trade routes gain +50% food, production and culture. | Economic |
@@ -147,6 +148,8 @@ The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empire
 | **Merchant Princes** | rare | implemented | You may buy great-person drafts with gold. | Civic |
 | **The Company of the Staple** | rare | implemented | Your great merchants may act twice. | Civic |
 | **The Double Entry** | rare | implemented | Cards that pay when you buy something pay twice. | Wildcard |
+| **The Grain Barges** | uncommon | implemented | Your domestic trade routes pay their destination +1 food and +1 production for every three citizens of their origin. | Economic |
+| **The Goldsmiths' Charter** | uncommon | implemented | Unlocks the Gilded Hall, a building you buy with gold. It gives +6 gold, +2 culture and +1 merchant renown a turn. | Economic |
 
 ## Tier IV
 
@@ -162,7 +165,6 @@ The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empire
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
-| **The Grain Barges** | uncommon | implemented | Your domestic trade routes pay their destination +1 food and +1 production for every three citizens of their origin. | Economic |
 | **The World's Exchange** | uncommon | implemented | +20% production toward the Opus for each empire you trade with. | Economic |
 | **The Feitorias** | uncommon | implemented | Each town holding your trading post gives you +1 science and +1 culture for every two of its citizens. | Civic |
 | **The Herring Fleets** | uncommon | implemented | Coast hexes gain +2 culture and +1 production. | Civic |
@@ -192,16 +194,19 @@ The deck has 85 private Orders, 25 shared Orders and 15 Doctrines. Inland empire
 | **The Merchant Shrines** | common | Devotion | 0 | implemented | Towns working an improved luxury gain +2 faith. | Civic |
 | **The Votive Accounts** | uncommon | Devotion | I | implemented | Starts at +2 culture and +2 faith for your empire. Gains +1 of each every time you buy something with gold or faith, or start a rite, at most +20. | Civic |
 | **The Incense Road** | common | Devotion | I | implemented | +2 faith for each different luxury you hold. | Civic |
-| **Pilgrim Markets** | uncommon | Devotion | II | implemented | Trade routes to or from a town with a Holy Site gain +3 gold and +3 faith. | Civic |
+| **Pilgrim Markets** | uncommon | Devotion | II | implemented | Trade routes to or from a town that follows your religion gain +3 gold and +3 faith. | Civic |
 | **The Tithe** | rare | Devotion | II | implemented | Towns with a Temple gain gold equal to 25% of their faith. | Economic |
 | **The Art Dealers** | common | Magisterial | I | implemented | +3 gold for each card seated in your government. | Economic |
-| **The Brokers' Redraw** | rare | Magisterial | II | modify: as built | You may reroll an Order hand with gold. | Wildcard |
+| **The Brokers' Redraw** | rare | Magisterial | II | implemented | You may reroll any hand with gold. | Wildcard |
 | **The Patrons' Quarter** | uncommon | Magisterial | II | implemented | Great-person works gain +2 production and +2 culture for each gold building in their town. | Civic |
 | **The League of Cities** | rare | Magisterial | II | implemented | Cards that pay your capital also pay your second-largest town. | Wildcard |
-| **The Patrons' Ledger** | uncommon | Magisterial | II | implemented | Buying a building grants renown equal to 10% of the gold paid. | Civic |
+| **The Patrons' Ledger** | uncommon | Magisterial | II | implemented | Buying anything with gold grants renown equal to 10% of the gold paid. | Civic |
 | **The Exchange of Discoveries** | uncommon | Scientific | I | implemented | Mines and quarries on a resource gain +2 science. | Civic |
 | **The Merchant Navigators** | common | Scientific | II | implemented | A town's fishing boats gain +2 science for its Lighthouse and +2 science for its Harbour. | Civic |
 | **The Royal Patents** | uncommon | Scientific | III | implemented | Researching a technology grants 100 gold for each age you have reached. | Economic |
+| **The Provincial Caravans** | uncommon | Dominion | III | implemented | Your trade routes to towns you captured pay twice as much. | Economic |
+| **The Patent Trade** | uncommon | Scientific | I | implemented | Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows. | Civic |
+| **The University Roads** | common | Scientific | II | implemented | Your trade routes pay their origin +1 science for every four citizens of the origin. | Civic |
 
 ## Buying power
 
@@ -212,6 +217,9 @@ Gold and faith purchases use the same calculation. Add the applicable buying pow
 | The Open Market | 25% | All gold purchases, including Great People |
 | The Apoikia | 100% | Settlers and workers bought with gold |
 | The Laurion Leases | 300% | Gold purchases of hexes with a visible resource |
+| The Centuriation | 100% | Gold purchases of hexes |
+| The Victor's Works | 100% | Gold purchases of units and buildings in captured towns |
+| The City Benefactors | 50% | Gold purchases of buildings in towns with ten or more citizens |
 | The Flying Money | 25% | Gold purchases of buildings and units in towns with a gold building |
 | The Turnpike Trusts | 100% | Caravan hire |
 | The Offering Chests | 25% | All faith purchases, including Great People |

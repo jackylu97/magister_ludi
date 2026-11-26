@@ -976,13 +976,19 @@ export function explainTileYield(
   // Pandidakterion's text says "applied after every other change to the hex".
   for (const appliedLast of plan.whole.length === 0 ? NO_PASSES : WHOLE_PASSES) {
     let wholePercent = 0;
+    let exclusivePercent = 0;
     const wholeSources: string[] = [];
     const wholeCards: CardId[] = [];
     for (const line of plan.whole) {
       const whole = line.wholePercent ?? 0;
       if ((line.appliedLast === true) !== appliedLast) continue;
       if (!tileConditionHolds(tile, line.on, paidForShare(line), besideThunk, ctx?.turn, ctx?.ground)) continue;
-      wholePercent += whole;
+      if (appliedLast && line.on.test === 'improvement' && ctx?.ground?.exclusiveWholeWorks?.includes(line.on.improvement)) {
+        // Two names for the same work must not apply its final doubling twice.
+        const extra = Math.max(exclusivePercent, whole) - exclusivePercent;
+        exclusivePercent += extra;
+        wholePercent += extra;
+      } else wholePercent += whole;
       if (!wholeSources.includes(line.source)) wholeSources.push(line.source);
       if (line.card !== undefined && !wholeCards.includes(line.card)) wholeCards.push(line.card);
     }

@@ -28,7 +28,6 @@ import { techsKnownCount } from '../../../src/sim/rivals';
 import {
   type City,
   type GameState,
-  addBuilding,
   bumpRevision,
   playerById,
 } from '../../../src/sim/state';
@@ -99,7 +98,7 @@ function town(state: GameState, playerId: number, col: number, row: number, popu
 function slot(state: GameState, playerId: number, id: OrderId): void {
   const sc = playerById(state, playerId)!.statecraft;
   if (!sc.orders.includes(id)) sc.orders.push(id);
-  sc.slots.push({ card: id, sealedUntil: state.turn });
+  if (!orderDef(id).commission) sc.slots.push({ card: id, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -197,7 +196,7 @@ describe('the register', () => {
 
   it('prints each card in plain words through the describers', () => {
     expect(said('theRoyalWorkshops')).toEqual([
-      'completing a technology grants +15 production to your capital',
+      'completing a technology grants +5 production to every city',
     ]);
     expect(said('thePrizeEssay')).toEqual([
       'completing a technology (before any other empire) grants +15 culture',
@@ -205,7 +204,7 @@ describe('the register', () => {
     ]);
     expect(said('theSkyWatchers')).toMatchInlineSnapshot(`
       [
-        "+2 science, +1 faith in every city with a Shrine",
+        "completing a technology grants faith equal to 10% of the science it cost you",
       ]
     `);
     // The starting science and culture are printed on the card face.
@@ -231,7 +230,8 @@ describe('the register', () => {
     ]);
     expect(said('theSumOfKnowledge')).toMatchInlineSnapshot(`
       [
-        "+2 production in every city raising the Magnum Opus per technology you know",
+        "Commission",
+        "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in every city raising the Magnum Opus per technology you know",
       ]
     `);
     expect(said('theGreatCatalogue')).toEqual([
@@ -337,14 +337,16 @@ describe('the research record: the two counts', () => {
 // --- the cards on a board --------------------------------------------------------
 
 describe('the cards on a board', () => {
-  it('The Royal Workshops: 15 production in the capital for each technology', () => {
+  it('The Royal Workshops: 5 production in each town for each technology', () => {
     const state = bench();
     const capital = town(state, 0, 4, 4);
-    town(state, 0, 12, 4);
+    const other = town(state, 0, 12, 4);
+    const otherBasket = other.hammerBasket;
     slot(state, 0, 'theRoyalWorkshops');
     const basket = capital.hammerBasket;
     complete(state, 0, FIRST_AGE[0]!);
-    expect(capital.hammerBasket - basket).toBe(15);
+    expect(capital.hammerBasket - basket).toBe(5);
+    expect(other.hammerBasket - otherBasket).toBe(5);
   });
 
   it('The Royal Workshops: the production settles at once and finishes what it covers', () => {
@@ -353,7 +355,7 @@ describe('the cards on a board', () => {
     slot(state, 0, 'theRoyalWorkshops');
     capital.queue = [{ kind: 'unit', id: 'warrior' }];
     // The basket short of a warrior by less than the grant.
-    capital.hammerBasket = Math.max(0, foldUnitCost(explainUnitCost(state, 0, 'warrior')) - 10);
+    capital.hammerBasket = Math.max(0, foldUnitCost(explainUnitCost(state, 0, 'warrior')) - 4);
     bumpRevision(state);
     const warriors = () => state.units.filter((unit) => unit.ownerId === 0 && unit.type === 'warrior').length;
     const before = warriors();
@@ -387,15 +389,12 @@ describe('the cards on a board', () => {
     expect(windfallPayout(state, 0, 'tech', 0, 0, { firsts: [], tech: 'mining' }).grants).toEqual([]);
   });
 
-  it('The Sky Watchers: a town with a Shrine gains +1 faith and +2 science', () => {
+  it('The Sky Watchers grants a tenth of a completed technology’s cost in faith', () => {
     const state = bench();
-    const city = town(state, 0, 4, 4);
+    town(state, 0, 4, 4);
     slot(state, 0, 'theSkyWatchers');
-    expect(cityLines(state, city, 'The Sky Watchers', 'faith')).toBe(0);
-    addBuilding(state, city, 'shrine');
-    bumpRevision(state);
-    expect(cityLines(state, city, 'The Sky Watchers', 'faith')).toBe(1);
-    expect(cityLines(state, city, 'The Sky Watchers', 'science')).toBe(2);
+    const grants = windfallPayout(state, 0, 'tech', 0, 0, { tech: 'mining', techCost: 200 }).grants;
+    expect(grants).toContainEqual(expect.objectContaining({ card: 'theSkyWatchers', yield: 'faith', amount: 20 }));
   });
 
   it('The Astronomical Diaries pays its starting yields and qualifying growth only to the capital', () => {
@@ -474,7 +473,9 @@ describe('the cards on a board', () => {
     const state = bench();
     const capital = town(state, 0, 4, 4);
     const player = playerById(state, 0)!;
-    slot(state, 0, 'theSumOfKnowledge');
+    player.statecraft.orders.push('theSumOfKnowledge');
+    player.statecraft.commissionsFulfilled = [{ card: 'theSumOfKnowledge', turn: state.turn }];
+    bumpRevision(state);
     const known = techsKnownCount(player);
     expect(known).toBeGreaterThan(0);
     expect(cityLines(state, capital, 'The Sum of Knowledge', 'production')).toBe(0);
@@ -532,8 +533,8 @@ describe('The Age of Reason', () => {
     slot(state, 0, 'theAgeOfReason');
     const basket = capital.hammerBasket;
     complete(state, 0, FIRST_AGE[0]!);
-    // Twice 15, and twice 3 × 2 citizens.
-    expect(capital.hammerBasket - basket).toBe(30 + 12);
+    // Both production grants apply twice.
+    expect(capital.hammerBasket - basket).toBe(10 + 12);
   });
 
   it('writes charter completion tallies twice without advancing the growth card', () => {

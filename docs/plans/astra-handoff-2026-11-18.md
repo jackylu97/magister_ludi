@@ -531,6 +531,12 @@ The user, 2026-11-25: "Let's have astra build it because the credits are cheap. 
 - **Wording rule:** no card says "costs X% less". Use "+X% production toward" and "your gold buys X% more".
 - **After the build** the Claude session runs six bot games again to measure Qin Shi Huang (`docs/flags.md`, "Qin Shi Huang: measure again after the synergy changes").
 
+**Initial batch implemented and validated on November 25, save version 269.** All 13,350
+tests passed, along with typecheck and the production build. Both bot games
+replayed exactly. The [build report](synergy-build-2026-11-25.md) lists the UI
+readings for Claude. The H and U rulings arrived during validation and are
+being added before the playtest update.
+
 ## 1. Who owns what
 
 | Area | Owner | Main folders |

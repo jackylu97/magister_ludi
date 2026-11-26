@@ -189,7 +189,7 @@ describe('a technology charter is priced as what knowing its technology gives (S
     const { state, player } = board(3);
     const ctx = valueContext(state, player);
     // Includes every live technology charter in the Scientific and shared pools.
-    expect(LIVE_CHARTERS).toHaveLength(16);
+    expect(LIVE_CHARTERS).toHaveLength(18);
     for (const id of LIVE_CHARTERS) {
       const priced = explainCharter(id, ctx)!;
       expect(priced, id).not.toBeNull();

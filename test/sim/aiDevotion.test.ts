@@ -576,7 +576,7 @@ describe('The Parishes', () => {
   function parishesWorth(): void {
     const { state, player, towns } = board([6, 6]);
     // A seat paid by no religion presses nothing.
-    expect(scoreEffects(effectsOf(PARISHES), valueContext(state, player))).toBe(0);
+    expect(scoreEffects(orderDef(PARISHES).commission!.reward[0]!.lasting!, valueContext(state, player))).toBe(0);
     // The seat holds the faith, and no town follows it yet: the new town is
     // the one that would.
     const religion = religionAt(state, towns[0]!, []);
@@ -590,10 +590,10 @@ describe('The Parishes', () => {
     const founding = ctx.cities / state.turn;
     // The turns sooner it follows, in full, times the pace of founding: the
     // lump exchange is no longer taken on a rider (bot batch BP4).
-    expect(scoreEffects(effectsOf(PARISHES), ctx)).toBeCloseTo(founding * devout * DEVOTION.parishTurns, 10);
+    expect(scoreEffects(orderDef(PARISHES).commission!.reward[0]!.lasting!, ctx)).toBeCloseTo(founding * devout * DEVOTION.parishTurns, 10);
     // Linear in the knob.
-    expect(scoreEffects(effectsOf(PARISHES), withKnob(ctx, 'parishTurns', 2 * DEVOTION.parishTurns))).toBeCloseTo(
-      2 * scoreEffects(effectsOf(PARISHES), ctx),
+    expect(scoreEffects(orderDef(PARISHES).commission!.reward[0]!.lasting!, withKnob(ctx, 'parishTurns', 2 * DEVOTION.parishTurns))).toBeCloseTo(
+      2 * scoreEffects(orderDef(PARISHES).commission!.reward[0]!.lasting!, ctx),
       10,
     );
   }
@@ -631,7 +631,7 @@ describe('Commission: The State Church', () => {
     const ctx = valueContext(state, player);
     const reward = explainCommission(STATE_CHURCH, ctx)!.terms[0]!;
     const lasting = allTerms(reward.parts ?? []).find((term) => term.label.includes('for the rest of the game'))!;
-    expect(lasting.value).toBeCloseTo(3 * meterWeight(ctx, 'happiness'), 10);
+    expect(lasting.value).toBeCloseTo(6 * meterWeight(ctx, 'happiness'), 10);
   });
 });
 
@@ -651,20 +651,14 @@ describe('The Great Commission', () => {
 // --- a conversion as a moment (DV6) ------------------------------------------------------------
 
 describe('the conversion moment', () => {
-  it('pays The Mass Baptisms at the seat’s pace of turning towns, at the next town’s citizens', () => {
+  it('prices both Mass Baptisms grants using the population of foreign devout towns', () => {
     const { state, player, towns } = board([6]);
-    const following = rivalTown(state, 14, 8);
-    rivalTown(state, 24, 5);
-    expect(scoreEffects(effectsOf(MASS_BAPTISMS), valueContext(state, player))).toBe(0);
-    religionAt(state, towns[0]!, [towns[0]!, following]);
+    const followers = [14, 16, 18, 20, 22, 24].map(col => rivalTown(state, col, 8));
+    religionAt(state, towns[0]!, [towns[0]!, ...followers]);
     const ctx = valueContext(state, player);
-    const [science] = effectsOf(MASS_BAPTISMS);
-    // One town abroad follows, over a faith twenty turns old; the town it
-    // could turn next has five citizens. Each firing in full (bot batch BP4).
-    expect(scoreEffects([science!], ctx)).toBeCloseTo(
-      conversionRate(1, 20) * valueOfYields({ science: 20 * 5 }, ctx),
-      10,
-    );
+    const reward = explainCommission(MASS_BAPTISMS, ctx)!.terms[0]!;
+    const amount = 20 * 8 * followers.length;
+    expect(reward.value).toBeCloseTo(explainLump({ science: amount, culture: amount }, ctx).total, 10);
   });
 
   it('prices Pentecost’s lump by the towns within its range it would turn', () => {

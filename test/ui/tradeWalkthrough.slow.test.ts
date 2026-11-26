@@ -30,6 +30,7 @@ import { type GameState, unitById, bumpRevision } from '../../src/sim/state';
 import { explainEmpireGold } from '../../src/sim/trade';
 import { runEndOfTurn } from '../../src/sim/turn';
 import { readEmpire } from '../../src/sim/readings';
+import { explainEmpireLines } from '../../src/sim/yields/empire';
 import {
   NO_ROUTE_CAPACITY,
   cityRouteRows,
@@ -156,14 +157,14 @@ describe('a caravan, from the treasury to the ledger', () => {
     expect(unitById(state, trader.id)).toBeDefined();
     expect(state.map.tiles.some((tile) => tile.road === 0)).toBe(true);
 
-    // 8. The treasury's ledger: at most the four empire lines, each of them a
-    //    count and a total, and whatever it says is inside the headline the top
-    //    bar promises. Stated as a *difference* rather than as a subtraction of
-    //    the whole fold: since maintenance landed (Entry XLI) tearing up the
-    //    roads no longer removes every line, and what is actually claimed is
-    //    that a change to these lines moves the headline by exactly that much.
-    const fold = (): number =>
-      explainEmpireGold(state, 0).reduce((sum, line) => sum + line.gold, 0);
+    // Removing the roads changes connection income and maintenance. The
+    // empire stage adjusts the income, while the maintenance bill stays whole.
+    const ledger = () => ({
+      treasury: explainEmpireGold(state, 0).reduce((sum, line) => sum + line.gold, 0),
+      stage: explainEmpireLines(state, 0)
+        .filter(line => line.origin === 'stage')
+        .reduce((sum, line) => sum + line.gold, 0),
+    });
     const lines = explainEmpireGold(state, 0);
     expect(lines.length).toBeLessThanOrEqual(4);
     for (const line of lines) {
@@ -171,13 +172,18 @@ describe('a caravan, from the treasury to the ledger', () => {
         /^(City connections|Road maintenance|Unit maintenance|Building maintenance) · /,
       );
     }
-    const empireBefore = fold();
+    const before = ledger();
     const shown = readEmpire(state, 0).totals.gold;
     for (const tile of state.map.tiles) delete tile.road;
     // A hand mutation with no command behind it: the readings are memoised on
     // the state's revision (batch E2), so the bench announces the change the
     // way a command would.
     bumpRevision(state);
-    expect(shown - readEmpire(state, 0).totals.gold).toBe(empireBefore - fold());
+    const after = ledger();
+    const treasuryLoss = before.treasury - after.treasury;
+    const stageChange = before.stage - after.stage;
+    expect(treasuryLoss).toBeGreaterThan(0);
+    expect(stageChange).toBeLessThan(0);
+    expect(shown - readEmpire(state, 0).totals.gold).toBeCloseTo(treasuryLoss + stageChange, 10);
   });
 });

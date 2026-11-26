@@ -119,25 +119,12 @@ describe('the growing-card vocabulary', () => {
         watched.add(effect.tally!);
         for (const other of effect.alsoTallies ?? []) watched.add(other);
       }
-      // A commission's counted goal watches an occasion too (batch C): The Wide
-      // Country's bought hexes and A Guild Commission's gold-bought buildings
-      // are watched by nothing else.
-      for (const goal of orderDef(id).commission?.goals ?? []) {
-        if (goal.kind === 'counted' && orderDef(id).retired !== true) watched.add(goal.occasion);
-      }
-    }
-    // A commission's counted goal reads the same per-card tally (batch C), and
-    // two occasions are watched by a commission alone (the Devotion deck's
-    // rites started and foreign cities converted), so they count as watched.
-    for (const id of ORDER_IDS) {
+      // Retired commissions still use the same per-card tally in existing collections.
       for (const goal of orderDef(id).commission?.goals ?? []) {
         if (goal.kind === 'counted') watched.add(goal.occasion);
       }
     }
-    // **One occasion is kept with no reader, on purpose.** Dominion batch D12
-    // moved The Gathering Host, the one card that read `unitGained`, to the
-    // narrower `militaryGained`. The triage's reading 20 keeps `unitGained`
-    // hooked, with its meaning, for a later card. Nothing else may be unread.
+    // The Gathering Host now counts military units. Its design ruling keeps unitGained for a future card.
     const keptForLater = new Set<TallyOccasion>(['unitGained']);
     for (const occasion of TALLY_OCCASIONS) {
       if (keptForLater.has(occasion)) {

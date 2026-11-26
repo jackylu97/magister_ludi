@@ -40,18 +40,12 @@
       "flavor": "They gathered around the speaker before the march resumed.",
       "effects": [
         {
-          "kind": "windfallRider",
-          "occasion": "proclamationMade",
-          "grant": {
-            "healNearby": {
-              "range": 3,
-              "amount": 25
-            }
-          }
+          "kind": "rule",
+          "rule": "convertCapturedTown"
         }
       ],
       "name": "The Field Mass",
-      "text": "Your proclamations heal your units within three hexes by 25 health.",
+      "text": "Capturing a town turns it to your religion.",
       "rarity": "uncommon",
       "type": "military",
       "band": 3
@@ -709,23 +703,28 @@
     },
     "pilgrimMarkets": {
       "name": "Pilgrim Markets",
-      "decks": ["commerce", "devotion"],
+      "decks": [
+        "commerce",
+        "devotion"
+      ],
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Every shrine grows a street of stalls.",
-      "text": "Trade routes to or from a town with a Holy Site gain +3 gold and +3 faith.",
+      "text": "Trade routes to or from a town that follows your religion gain +3 gold and +3 faith.",
       "effects": [
         {
           "kind": "pays",
           "where": "route",
-          "eitherEnd": { "test": "hasImprovement", "improvement": "holySite" },
+          "eitherEnd": {
+            "test": "follows"
+          },
           "gold": 3,
           "faith": 3
         }
       ],
-      "note": "One Holy Site at either end is enough, and a route with a Holy Site at each end is paid once. The Holy Site may stand anywhere inside either town's borders, and nobody has to work its hex."
+      "note": "A route that qualifies at both ends receives the bonus once."
     },
     "commonTheTithe": {
       "name": "The Tithe",
@@ -942,25 +941,25 @@
     },
     "illuminatedTreatises": {
       "name": "Illuminated Treatises",
-      "decks": ["scientific", "magisterial"],
+      "decks": [
+        "scientific",
+        "magisterial"
+      ],
       "band": 0,
       "line": "none",
       "rarity": "common",
       "type": "civic",
       "flavor": "Gold leaf on a proof nobody can read yet.",
-      "text": "Libraries give +1 culture. Monuments give +1 science.",
+      "text": "Completing a technology grants culture equal to a tenth of its cost.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "culture": 1,
-          "scope": { "test": "hasBuilding", "building": "library" }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "science": 1,
-          "scope": { "test": "hasBuilding", "building": "monument" }
+          "kind": "windfallRider",
+          "occasion": "tech",
+          "grant": {
+            "yield": "culture",
+            "amount": 0.1,
+            "fromOccasion": "techCost"
+          }
         }
       ]
     },
@@ -1097,24 +1096,32 @@
     },
     "theMonasteryLibraries": {
       "name": "The Monastery Libraries",
-      "decks": ["devotion", "scientific"],
+      "decks": [
+        "devotion",
+        "scientific"
+      ],
       "band": 1,
       "line": "none",
       "rarity": "common",
       "type": "civic",
       "flavor": "Copy it twice: once for God, once for the shelf.",
-      "text": "Libraries give +2 faith. Temples give +2 science.",
+      "text": "Towns with a Shrine may buy science buildings with faith. Temples give +2 science.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "scope": { "test": "hasBuilding", "building": "library" },
-          "faith": 2
+          "kind": "rule",
+          "rule": "faithBuysScienceBuildings",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "shrine"
+          }
         },
         {
           "kind": "pays",
           "where": "city",
-          "scope": { "test": "hasBuilding", "building": "temple" },
+          "scope": {
+            "test": "hasBuilding",
+            "building": "temple"
+          },
           "science": 2
         }
       ]
@@ -2415,18 +2422,27 @@
     },
     "lootedArt": {
       "name": "Looted Art",
-      "decks": ["dominion", "magisterial"],
+      "decks": [
+        "dominion",
+        "magisterial"
+      ],
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "The statues march home behind the army.",
-      "text": "Capturing a city grants 20 renown for each great-person work and wonder inside its borders.",
+      "text": "Capturing a city grants 50 culture for each wonder and great-person work you hold.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "capture",
-          "grant": { "renown": 20, "fromOccasion": "worksAndWonders" }
+          "grant": {
+            "yield": "culture",
+            "amount": 50,
+            "perCount": {
+              "count": "worksAndWondersHeld"
+            }
+          }
         }
       ]
     },
@@ -2581,15 +2597,21 @@
     },
     "theBrokersRedraw": {
       "name": "The Brokers' Redraw",
-      "decks": ["commerce", "magisterial"],
+      "decks": [
+        "commerce",
+        "magisterial"
+      ],
       "band": 2,
       "line": "none",
       "rarity": "rare",
       "type": "wildcard",
       "flavor": "Anything can be bought, including another look at the table.",
-      "text": "You may reroll an Order hand with gold.",
+      "text": "You may reroll any hand with gold.",
       "effects": [
-        { "kind": "rule", "rule": "goldBuysRedraw" }
+        {
+          "kind": "rule",
+          "rule": "goldBuysRedraw"
+        }
       ],
       "note": "The gold price is a multiple of the faith price, so faith stays the cheaper way to reroll. A reroll in either bank raises the same count, and a hand whose first reroll is free stays free in both. Gold may reroll any hand that faith may, not only an Order hand."
     },
@@ -2702,51 +2724,11 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "The library was in the cloister, and the cloister was in the library.",
-      "text": "A Holy Site and an academy standing beside each other each gain +5 science and +3 faith.",
+      "text": "Your Holy Sites count as Academies for your cards, and your Academies count as Holy Sites.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "hex",
-          "science": 5,
-          "faith": 3,
-          "on": {
-            "test": "all",
-            "of": [
-              {
-                "test": "improvement",
-                "improvement": "holySite"
-              },
-              {
-                "test": "beside",
-                "of": {
-                  "test": "improvement",
-                  "improvement": "academy"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "hex",
-          "science": 5,
-          "faith": 3,
-          "on": {
-            "test": "all",
-            "of": [
-              {
-                "test": "improvement",
-                "improvement": "academy"
-              },
-              {
-                "test": "beside",
-                "of": {
-                  "test": "improvement",
-                  "improvement": "holySite"
-                }
-              }
-            ]
-          }
+          "kind": "rule",
+          "rule": "holySitesCountAsAcademies"
         }
       ]
     },
@@ -2761,17 +2743,15 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "The walls tell the story to the ones who cannot read it.",
-      "text": "Religious buildings give +3 culture each.",
+      "text": "Finishing or buying a faith building gives you one free reroll.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 3,
-          "count": "buildingsOfCategory",
-          "category": "faith",
-          "within": "city"
+          "kind": "windfallRider",
+          "occasion": "buildingCompletion",
+          "grant": {
+            "freeRerolls": 1
+          },
+          "buildingCategory": "faith"
         }
       ]
     },
@@ -2786,20 +2766,28 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Mark the days first. The year arranges itself around them.",
-      "text": "Cities keeping a rite gain +30% food and +30% culture.",
+      "text": "Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness.",
       "effects": [
         {
-          "kind": "percentYields",
-          "yield": "food",
-          "percent": 30,
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "happinessSurplus",
+          "to": "culture",
+          "percent": 3,
+          "stage": "city",
           "scope": {
             "test": "keepingRite"
           }
         },
         {
-          "kind": "percentYields",
-          "yield": "culture",
-          "percent": 30,
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "happinessSurplus",
+          "to": "faith",
+          "percent": 3,
+          "stage": "city",
           "scope": {
             "test": "keepingRite"
           }
@@ -3289,11 +3277,10 @@
           "grant": {
             "renown": 0.1,
             "fromOccasion": "gold"
-          },
-          "anyBuilding": true
+          }
         }
       ],
-      "text": "Buying a building grants renown equal to 10% of the gold paid."
+      "text": "Buying anything with gold grants renown equal to 10% of the gold paid."
     },
     "theRoyalPatents": {
       "name": "The Royal Patents",
@@ -3426,6 +3413,92 @@
       "type": "civic",
       "text": "+20% renown toward scholars. Great-person works give +2 science.",
       "flavor": "The examiner covered the poet’s name and read the last verse again."
+    },
+    "theProvincialCaravans": {
+      "name": "The Provincial Caravans",
+      "decks": [
+        "dominion",
+        "commerce"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The supply wagons returned with goods from the province.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "doubleCapturedDestinationRoutes"
+        }
+      ],
+      "text": "Your trade routes to towns you captured pay twice as much."
+    },
+    "thePatentTrade": {
+      "name": "The Patent Trade",
+      "decks": [
+        "commerce",
+        "scientific"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The merchants charged for the plans as well as the machine.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "basis": "count",
+          "crossing": "international",
+          "count": "techLead",
+          "gold": 2
+        }
+      ],
+      "text": "Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows."
+    },
+    "theUniversityRoads": {
+      "name": "The University Roads",
+      "decks": [
+        "commerce",
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Traders brought the university reports from their journeys.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "basis": "count",
+          "count": "population",
+          "within": "city",
+          "per": 4,
+          "science": 1,
+          "payTo": "origin"
+        }
+      ],
+      "text": "Your trade routes pay their origin +1 science for every four citizens of the origin."
+    },
+    "theNationalExhibition": {
+      "name": "The National Exhibition",
+      "decks": [
+        "scientific",
+        "magisterial"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "wildcard",
+      "flavor": "The doors opened to visitors from every province.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "empireBuildingCountsAsWonderCompletion"
+        }
+      ],
+      "text": "Completing an empire building counts as completing a wonder for your cards."
     }
   }
 }

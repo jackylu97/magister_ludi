@@ -806,8 +806,8 @@
     "text": "+1 food, +1 production on every hex beside a river"
    },
    {
-    "raw": "-3 happiness in every city without fresh water",
-    "text": "-3 happiness in every city without fresh water"
+    "raw": "-1 happiness in every city without fresh water",
+    "text": "-1 happiness in every city without fresh water"
    }
   ],
   "theHighlandClans": [
@@ -902,12 +902,12 @@
   ],
   "theContentedCity": [
    {
-    "raw": "-20% happiness demanded per citizen",
-    "text": "-20% happiness demanded per citizen"
+    "raw": "-25% happiness demanded per citizen",
+    "text": "-25% happiness demanded per citizen"
    },
    {
-    "raw": "-50% gold income, before maintenance",
-    "text": "-50% gold income, before maintenance"
+    "raw": "-25% gold in every city",
+    "text": "-25% gold in every city"
    }
   ],
   "theBuilderKings": [
@@ -2514,36 +2514,6 @@
     "text": "unlocks the Assembly Hall — you have one more wildcard chair; +3 happiness"
    }
   ],
-  "toolmakersCharter": [
-   {
-    "raw": "unlocks [[building:viziersHall|The Vizier's Hall]] — +30% production in every city with [[building:viziersHall|The Vizier's Hall]] while it has 2 or more things to build; +1 renown per turn, favouring engineers",
-    "text": "unlocks The Vizier's Hall — +30% production in every city with The Vizier's Hall while it has 2 or more things to build; +1 renown per turn, favouring engineers"
-   }
-  ],
-  "mintCharter": [
-   {
-    "raw": "unlocks the [[building:coinworks|Coinworks]] — +2 gold; 10% of the gold in every city with a [[building:coinworks|Coinworks]] is gained again as culture; +1 renown per turn, favouring merchants",
-    "text": "unlocks the Coinworks — +2 gold; 10% of the gold in every city with a Coinworks is gained again as culture; +1 renown per turn, favouring merchants"
-   }
-  ],
-  "almshouseCharter": [
-   {
-    "raw": "unlocks the [[building:almshouse|Almshouse]] — +1 culture; settlers, workers and caravans may be bought with faith in this city",
-    "text": "unlocks the Almshouse — +1 culture; settlers, workers and caravans may be bought with faith in this city"
-   }
-  ],
-  "stargazersCharter": [
-   {
-    "raw": "unlocks the [[building:orrery|Orrery]] — +1 science; +10% science in every city with an [[building:orrery|Orrery]] with a mountain within 2 hexes; +2 renown per turn, favouring scholars",
-    "text": "unlocks the Orrery — +1 science; +10% science in every city with an Orrery with a mountain within 2 hexes; +2 renown per turn, favouring scholars"
-   }
-  ],
-  "justicesCharter": [
-   {
-    "raw": "unlocks the [[building:assizeCourt|Assize Court]] — this city’s citizens ask 15% less of you",
-    "text": "unlocks the Assize Court — this city’s citizens ask 15% less of you"
-   }
-  ],
   "theBannerCall": [
    {
     "raw": "while you are at war: +15% production toward units; killing a unit grants +5 culture",
@@ -3702,14 +3672,22 @@
   ],
   "conqueredArchives": [
    {
-    "raw": "+10 science, +10 culture in every captured city",
-    "text": "+10 science, +10 culture in every captured city"
+    "raw": "+5 science, +5 culture in every captured city",
+    "text": "+5 science, +5 culture in every captured city"
+   },
+   {
+    "raw": "+5 science and +5 culture in every captured city per [[building:setScienceBuildings|science building]] there",
+    "text": "+5 science and +5 culture in every captured city per science building there"
    }
   ],
   "stockpiles": [
    {
-    "raw": "+8 food in every city per [[building:setFortifications|fortification]] there",
-    "text": "+8 food in every city per fortification there"
+    "raw": "+4 food in every city per [[building:setFortifications|fortification]] there",
+    "text": "+4 food in every city per fortification there"
+   },
+   {
+    "raw": "+1 happiness in every city per [[building:setFortifications|fortification]] there",
+    "text": "+1 happiness in every city per fortification there"
    }
   ],
   "thePostRoads": [
@@ -3842,12 +3820,16 @@
   ],
   "spoilsOfWar": [
    {
-    "raw": "pillaging grants +50 gold",
-    "text": "pillaging grants +50 gold"
+    "raw": "[[concept:scaler|Scaler]]",
+    "text": "Scaler"
    },
    {
-    "raw": "pillaging grants +15 culture",
-    "text": "pillaging grants +15 culture"
+    "raw": "Gains +3 gold each time you pillage a hex or you plunder a trader",
+    "text": "Gains +3 gold each time you pillage a hex or you plunder a trader"
+   },
+   {
+    "raw": "pillaging or plundering a caravan grants +15 culture",
+    "text": "pillaging or plundering a caravan grants +15 culture"
    }
   ],
   "warlords": [
@@ -3942,12 +3924,12 @@
   ],
   "dominionTheCitadelWorks": [
    {
-    "raw": "+8 science on every hex with a [[improvement:citadel|Citadel]]",
-    "text": "+8 science on every hex with a Citadel"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
    },
    {
-    "raw": "+8 renown per turn per hex with a [[improvement:citadel|Citadel]] in your borders, favouring generals",
-    "text": "+8 renown per turn per hex with a Citadel in your borders, favouring generals"
+    "raw": "Goal: hold 2 hexes with a [[improvement:citadel|Citadel]] inside your borders. Reward: +6 science on every hex with a [[improvement:citadel|Citadel]] and +6 renown per turn per hex with a [[improvement:citadel|Citadel]] in your borders, favouring generals",
+    "text": "Goal: hold 2 hexes with a Citadel inside your borders. Reward: +6 science on every hex with a Citadel and +6 renown per turn per hex with a Citadel in your borders, favouring generals"
    }
   ],
   "dominionTheRelayStations": [
@@ -4194,8 +4176,8 @@
   ],
   "totalWar": [
    {
-    "raw": "while you are at war: +4 combat strength for [[unit:setMilitaryUnits|military units]]; [[unit:setMilitaryUnits|military units]]: +1 movement; -2 happiness in every city",
-    "text": "while you are at war: +4 combat strength for military units; military units: +1 movement; -2 happiness in every city"
+    "raw": "while you are at war: while your happiness is zero or higher: +3 combat strength for [[unit:setMilitaryUnits|military units]]; [[unit:setMilitaryUnits|military units]]: +1 movement",
+    "text": "while you are at war: while your happiness is zero or higher: +3 combat strength for military units; military units: +1 movement"
    }
   ],
   "dominionAVictorsPeace": [
@@ -4216,8 +4198,12 @@
   ],
   "theVictoryMint": [
    {
-    "raw": "capturing a city grants gold equal to 60 times its population",
-    "text": "capturing a city grants gold equal to 60 times its population"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: have 3 captured cities, at the same time. Reward: capturing a city grants gold equal to 40 times its population",
+    "text": "Goal: have 3 captured cities, at the same time. Reward: capturing a city grants gold equal to 40 times its population"
    }
   ],
   "theBoardOfOrdnance": [
@@ -4322,8 +4308,12 @@
   ],
   "valhalla": [
    {
-    "raw": "losing a unit grants +25 culture for each [[building:monument|Monument]]",
-    "text": "losing a unit grants +25 culture for each Monument"
+    "raw": "losing a unit grants +15 culture for each [[building:monument|Monument]]",
+    "text": "losing a unit grants +15 culture for each Monument"
+   },
+   {
+    "raw": "losing a unit grants +15 culture for each [[building:shrine|Shrine]]",
+    "text": "losing a unit grants +15 culture for each Shrine"
    }
   ],
   "danegeld": [
@@ -4426,8 +4416,12 @@
   ],
   "dominionTheProconsuls": [
    {
-    "raw": "+25% production and +25% gold in every captured city",
-    "text": "+25% production and +25% gold in every captured city"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: have 5 captured cities, at the same time. Reward: +20% production and +20% gold in every captured city",
+    "text": "Goal: have 5 captured cities, at the same time. Reward: +20% production and +20% gold in every captured city"
    }
   ],
   "dominionTheGrandCampaign": [
@@ -4575,8 +4569,8 @@
     "text": "Commission"
    },
    {
-    "raw": "Goal: capture 1 city. Reward: +5 food, +5 gold in every captured city",
-    "text": "Goal: capture 1 city. Reward: +5 food, +5 gold in every captured city"
+    "raw": "Goal: capture 1 city. Reward: +6 gold and +3 happiness in every captured city",
+    "text": "Goal: capture 1 city. Reward: +6 gold and +3 happiness in every captured city"
    }
   ],
   "theNaadam": [
@@ -4705,12 +4699,8 @@
   ],
   "dominionTheFieldOfMars": [
    {
-    "raw": "[[concept:boon|Boon]]",
-    "text": "Boon"
-   },
-   {
-    "raw": "On draft: each of your [[unit:setMilitaryUnits|military units]] gains 4 experience",
-    "text": "On draft: each of your military units gains 4 experience"
+    "raw": "completing a technology gives each of your [[unit:setMilitaryUnits|military units]] 2 experience",
+    "text": "completing a technology gives each of your military units 2 experience"
    }
   ],
   "dominionTheGrassCrown": [
@@ -4775,6 +4765,24 @@
     "text": "+6 production in every city per military building or fortification there"
    }
   ],
+  "theLoyalProvinces": [
+   {
+    "raw": "+1 combat strength per 2 points of spare authority (at most +5)",
+    "text": "+1 combat strength per 2 points of spare authority (at most +5)"
+   }
+  ],
+  "theSoldiersHouseholds": [
+   {
+    "raw": "after a town spends a citizen, it gains +3 happiness for 10 turns, at most once every 10 turns",
+    "text": "after a town spends a citizen, it gains +3 happiness for 10 turns, at most once every 10 turns"
+   }
+  ],
+  "theVictorsWorks": [
+   {
+    "raw": "Your gold buys 100% more when buying all units and buildings, in every captured city",
+    "text": "Your gold buys 100% more when buying all units and buildings, in every captured city"
+   }
+  ],
   "theThousandVillages": [
    {
     "raw": "+1 culture per 2 citizens",
@@ -4795,8 +4803,12 @@
   ],
   "theCadastre": [
    {
-    "raw": "+3 science on every hex with a [[improvement:setUniqueImprovements|unique improvement]]",
-    "text": "+3 science on every hex with a unique improvement"
+    "raw": "+2 science on every hex with a [[improvement:setUniqueImprovements|unique improvement]]",
+    "text": "+2 science on every hex with a unique improvement"
+   },
+   {
+    "raw": "+1 science on every hex with a [[improvement:setUniqueImprovements|unique improvement]], for each charter you hold",
+    "text": "+1 science on every hex with a unique improvement, for each charter you hold"
    }
   ],
   "theBarays": [
@@ -4985,6 +4997,10 @@
    {
     "raw": "new cities are joined to your nearest city by road",
     "text": "new cities are joined to your nearest city by road"
+   },
+   {
+    "raw": "capturing a city connects that town to your nearest other town by road",
+    "text": "capturing a city connects that town to your nearest other town by road"
    }
   ],
   "theWorkGangs": [
@@ -5001,8 +5017,8 @@
   ],
   "theFoundingFurrow": [
    {
-    "raw": "founding a city grants +5 culture for each city you hold",
-    "text": "founding a city grants +5 culture for each city you hold"
+    "raw": "founding a city or capturing a city grants +5 culture for each city you hold",
+    "text": "founding a city or capturing a city grants +5 culture for each city you hold"
    }
   ],
   "theHorrea": [
@@ -5157,8 +5173,8 @@
   ],
   "theRoadTowns": [
    {
-    "raw": "+4 production in every city joined to your capital by road",
-    "text": "+4 production in every city joined to your capital by road"
+    "raw": "+4 production and +1 happiness in every city joined to your capital by road",
+    "text": "+4 production and +1 happiness in every city joined to your capital by road"
    }
   ],
   "theBuildersLevy": [
@@ -5287,8 +5303,12 @@
   ],
   "veteranColonies": [
    {
-    "raw": "for [[unit:setMilitaryUnits|military units]] alone, disbanding a unit in one of your cities gives that city one more citizen",
-    "text": "for military units alone, disbanding a unit in one of your cities gives that city one more citizen"
+    "raw": "for [[unit:setMilitaryUnits|military units]] alone, disbanding a unit in one of your cities gives that city 2 more citizens",
+    "text": "for military units alone, disbanding a unit in one of your cities gives that city 2 more citizens"
+   },
+   {
+    "raw": "for [[unit:setMilitaryUnits|military units]] alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds",
+    "text": "for military units alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds"
    }
   ],
   "theLandscapeGarden": [
@@ -5299,8 +5319,12 @@
   ],
   "theEngineersYards": [
    {
-    "raw": "+4 production on every improved hex beside a [[improvement:manufactory|Manufactory]]",
-    "text": "+4 production on every improved hex beside a Manufactory"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: hold 2 hexes with a [[improvement:manufactory|Manufactory]] inside your borders. Reward: +3 production on every improved hex beside a [[improvement:manufactory|Manufactory]]",
+    "text": "Goal: hold 2 hexes with a Manufactory inside your borders. Reward: +3 production on every improved hex beside a Manufactory"
    }
   ],
   "theTendedCountry": [
@@ -5544,8 +5568,12 @@
   ],
   "theFreedomOfTheCity": [
    {
-    "raw": "a city reaching 15 citizens for the first time grants production equal to 40 times its population",
-    "text": "a city reaching 15 citizens for the first time grants production equal to 40 times its population"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: hold 3 towns of 15 or more citizens. Reward: every city of 15 or more citizens gains production equal to 40 times its population, toward what it is building",
+    "text": "Goal: hold 3 towns of 15 or more citizens. Reward: every city of 15 or more citizens gains production equal to 40 times its population, toward what it is building"
    }
   ],
   "theToppingOut": [
@@ -5660,8 +5688,8 @@
   ],
   "theCorvee": [
    {
-    "raw": "a town may spend one citizen for production equal to the food it took to grow that citizen, paid to your other town building [[building:theMagnumOpus|The Magnum Opus]] (once every 5 turns)",
-    "text": "a town may spend one citizen for production equal to the food it took to grow that citizen, paid to your other town building The Magnum Opus (once every 5 turns)"
+    "raw": "a town may spend one citizen for production equal to the food it took to grow that citizen. Send it to your other town building [[building:theMagnumOpus|The Magnum Opus]] or your nearest other town building a world wonder (once every 5 turns)",
+    "text": "a town may spend one citizen for production equal to the food it took to grow that citizen. Send it to your other town building The Magnum Opus or your nearest other town building a world wonder (once every 5 turns)"
    }
   ],
   "theMasterOfWorks": [
@@ -5688,8 +5716,12 @@
   ],
   "theMeasureOfTheLand": [
    {
-    "raw": "+1 science in every city per 25 hexes in your borders (at most +10 science)",
-    "text": "+1 science in every city per 25 hexes in your borders (at most +10 science)"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: own 120 hexes. Reward: +1 science in every city per 30 hexes in your borders",
+    "text": "Goal: own 120 hexes. Reward: +1 science in every city per 30 hexes in your borders"
    }
   ],
   "theMotherCity": [
@@ -6119,6 +6151,18 @@
     "deferred": true
    }
   ],
+  "theKermis": [
+   {
+    "raw": "+1 food and +1 production in every city per point of spare happiness",
+    "text": "+1 food and +1 production in every city per point of spare happiness"
+   }
+  ],
+  "theCenturiation": [
+   {
+    "raw": "Your gold buys 100% more when buying a hex",
+    "text": "Your gold buys 100% more when buying a hex"
+   }
+  ],
   "commerceOpenMarket": [
    {
     "raw": "Your gold buys 25% more",
@@ -6203,8 +6247,8 @@
   ],
   "landSpeculation": [
    {
-    "raw": "buying a hex grants +6 culture",
-    "text": "buying a hex grants +6 culture"
+    "raw": "claiming a hex by purchase, by an outpost or by founding a town grants +5 culture",
+    "text": "claiming a hex by purchase, by an outpost or by founding a town grants +5 culture"
    }
   ],
   "foundingCapital": [
@@ -6223,12 +6267,20 @@
    {
     "raw": "buying a building grants culture equal to 25% of the gold paid",
     "text": "buying a building grants culture equal to 25% of the gold paid"
+   },
+   {
+    "raw": "buying a building grants culture equal to 25% of the faith paid",
+    "text": "buying a building grants culture equal to 25% of the faith paid"
    }
   ],
   "provisioningContracts": [
    {
-    "raw": "+3 food, +3 production on every trade route between two of your own cities",
-    "text": "+3 food, +3 production on every trade route between two of your own cities"
+    "raw": "+2 food, +2 production on every trade route between two of your own cities",
+    "text": "+2 food, +2 production on every trade route between two of your own cities"
+   },
+   {
+    "raw": "+2 food, +2 production on every trade route between two of your own cities and that ends in a city with a unit standing in it",
+    "text": "+2 food, +2 production on every trade route between two of your own cities and that ends in a city with a unit standing in it"
    }
   ],
   "theCommonRoad": [
@@ -6335,8 +6387,12 @@
   ],
   "theMarketWrit": [
    {
-    "raw": "+1 authority capacity and +1 happiness per 2 [[building:market|Markets]]",
-    "text": "+1 authority capacity and +1 happiness per 2 Markets"
+    "raw": "+1 authority capacity per 2 [[building:market|Markets]]",
+    "text": "+1 authority capacity per 2 Markets"
+   },
+   {
+    "raw": "+2 happiness per 2 [[building:market|Markets]]",
+    "text": "+2 happiness per 2 Markets"
    }
   ],
   "commercialEducation": [
@@ -6524,8 +6580,12 @@
   ],
   "theCustomsHouses": [
    {
-    "raw": "+8 science, +8 culture on every hex with a [[improvement:customsHouse|Customs House]]",
-    "text": "+8 science, +8 culture on every hex with a Customs House"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: hold 2 hexes with a [[improvement:customsHouse|Customs House]] inside your borders. Reward: +6 science, +6 culture on every hex with a [[improvement:customsHouse|Customs House]]",
+    "text": "Goal: hold 2 hexes with a Customs House inside your borders. Reward: +6 science, +6 culture on every hex with a Customs House"
    }
   ],
   "strategicExports": [
@@ -6591,6 +6651,10 @@
    {
     "raw": "buying a building grants science equal to 25% of the gold paid",
     "text": "buying a building grants science equal to 25% of the gold paid"
+   },
+   {
+    "raw": "buying a building grants science equal to 25% of the faith paid",
+    "text": "buying a building grants science equal to 25% of the faith paid"
    }
   ],
   "thePaidArmy": [
@@ -6755,8 +6819,8 @@
     "text": "Commission"
    },
    {
-    "raw": "Goal: buy 5 buildings with gold. Reward: a great person to call",
-    "text": "Goal: buy 5 buildings with gold. Reward: a great person to call"
+    "raw": "Goal: buy 5 buildings with gold or faith. Reward: a great person to call",
+    "text": "Goal: buy 5 buildings with gold or faith. Reward: a great person to call"
    }
   ],
   "theMonopoly": [
@@ -6886,8 +6950,8 @@
   ],
   "theGrainBanks": [
    {
-    "raw": "+3 gold in every city with a [[building:granary|Granary]]",
-    "text": "+3 gold in every city with a Granary"
+    "raw": "a city with a [[building:granary|Granary]] growing grants +15 gold",
+    "text": "a city with a Granary growing grants +15 gold"
    }
   ],
   "theMarketHalls": [
@@ -6994,8 +7058,8 @@
     "text": "Scaler"
    },
    {
-    "raw": "Gains +1 science and +1 culture each time you buy something with gold, up to +15 each",
-    "text": "Gains +1 science and +1 culture each time you buy something with gold, up to +15 each"
+    "raw": "Gains +1 science and +1 culture each time you buy something with gold or you buy something with faith, up to +15 each",
+    "text": "Gains +1 science and +1 culture each time you buy something with gold or you buy something with faith, up to +15 each"
    }
   ],
   "theMerchantGuilds": [
@@ -7192,8 +7256,12 @@
   ],
   "theStipendium": [
    {
-    "raw": "+1 combat strength per 50 gold earned each turn (at most +8)",
-    "text": "+1 combat strength per 50 gold earned each turn (at most +8)"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: earn at least 200 gold per turn. Reward: +1 combat strength per 75 gold earned each turn (at most +8)",
+    "text": "Goal: earn at least 200 gold per turn. Reward: +1 combat strength per 75 gold earned each turn (at most +8)"
    }
   ],
   "theFeitorias": [
@@ -7212,6 +7280,26 @@
    {
     "raw": "Orders that pay for purchases pay twice as much",
     "text": "Orders that pay for purchases pay twice as much"
+   }
+  ],
+  "mintCharter": [
+   {
+    "raw": "[[concept:charter|Charter]]",
+    "text": "Charter"
+   },
+   {
+    "raw": "you may build the [[building:coinworks|Coinworks]]: +2 gold; 10% of the gold in every city with a [[building:coinworks|Coinworks]] is gained again as culture; +1 renown per turn, favouring merchants",
+    "text": "you may build the Coinworks: +2 gold; 10% of the gold in every city with a Coinworks is gained again as culture; +1 renown per turn, favouring merchants"
+   }
+  ],
+  "theGoldsmithsCharter": [
+   {
+    "raw": "[[concept:charter|Charter]]",
+    "text": "Charter"
+   },
+   {
+    "raw": "you may buy the [[building:gildedHall|Gilded Hall]] with gold: +6 gold, +2 culture; +1 renown per turn, favouring merchants",
+    "text": "you may buy the Gilded Hall with gold: +6 gold, +2 culture; +1 renown per turn, favouring merchants"
    }
   ],
   "commissionTheAnointing": [
@@ -7266,8 +7354,8 @@
   ],
   "theTwoSwords": [
    {
-    "raw": "+1 happiness per 2 spare authority",
-    "text": "+1 happiness per 2 spare authority"
+    "raw": "+1 happiness per spare authority",
+    "text": "+1 happiness per spare authority"
    }
   ],
   "theSoldiersOfGod": [
@@ -7416,8 +7504,12 @@
   ],
   "theCalling": [
    {
-    "raw": "+3 faith in your capital",
-    "text": "+3 faith in your capital"
+    "raw": "+2 faith in your capital",
+    "text": "+2 faith in your capital"
+   },
+   {
+    "raw": "+1 faith in your capital per spare authority",
+    "text": "+1 faith in your capital per spare authority"
    }
   ],
   "theWaysideShrines": [
@@ -7709,14 +7801,18 @@
   ],
   "theHostRestored": [
    {
-    "raw": "all units: +20 healing per turn in one of your towns keeping a rite",
-    "text": "all units: +20 healing per turn in one of your towns keeping a rite"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: have 8 cities keeping a rite, at the same time. Reward: all units: +20 healing per turn in one of your towns",
+    "text": "Goal: have 8 cities keeping a rite, at the same time. Reward: all units: +20 healing per turn in one of your towns"
    }
   ],
   "theDeaconries": [
    {
-    "raw": "+1 happiness in every devout city per 4 citizens there",
-    "text": "+1 happiness in every devout city per 4 citizens there"
+    "raw": "+1 happiness in every devout city per 3 citizens there",
+    "text": "+1 happiness in every devout city per 3 citizens there"
    }
   ],
   "theLivesOfTheSaints": [
@@ -7731,8 +7827,8 @@
     "text": "Scaler"
    },
    {
-    "raw": "Gains +2 faith and +2 culture each time one of your units dies in battle",
-    "text": "Gains +2 faith and +2 culture each time one of your units dies in battle"
+    "raw": "Gains +2 faith and +2 culture each time one of your units dies in battle or one of your towns spends a citizen",
+    "text": "Gains +2 faith and +2 culture each time one of your units dies in battle or one of your towns spends a citizen"
    }
   ],
   "theConsecrationFeast": [
@@ -7823,8 +7919,12 @@
   ],
   "theParishes": [
    {
-    "raw": "founding a city turns every citizen of that city to your religion",
-    "text": "founding a city turns every citizen of that city to your religion"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: have 4 devout cities, at the same time. Reward: founding a city turns every citizen of that city to your religion",
+    "text": "Goal: have 4 devout cities, at the same time. Reward: founding a city turns every citizen of that city to your religion"
    }
   ],
   "commissionTheStateChurch": [
@@ -7833,8 +7933,8 @@
     "text": "Commission"
    },
    {
-    "raw": "Goal: hold at least 6 cities, all of them devout, at the same time. Reward: +1 happiness per 2 devout cities",
-    "text": "Goal: hold at least 6 cities, all of them devout, at the same time. Reward: +1 happiness per 2 devout cities"
+    "raw": "Goal: hold at least 6 cities, all of them devout, at the same time. Reward: +1 happiness per devout city",
+    "text": "Goal: hold at least 6 cities, all of them devout, at the same time. Reward: +1 happiness per devout city"
    }
   ],
   "theConfessors": [
@@ -7851,12 +7951,12 @@
   ],
   "theMassBaptisms": [
    {
-    "raw": "a foreign city turning to your religion for the first time grants science equal to 20 times its population",
-    "text": "a foreign city turning to your religion for the first time grants science equal to 20 times its population"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
    },
    {
-    "raw": "a foreign city turning to your religion for the first time grants culture equal to 20 times its population",
-    "text": "a foreign city turning to your religion for the first time grants culture equal to 20 times its population"
+    "raw": "Goal: have 6 foreign towns follow your religion. Reward: science equal to 20 times the total population of foreign towns that follow your religion at that moment, and culture equal to 20 times the total population of foreign towns that follow your religion at that moment",
+    "text": "Goal: have 6 foreign towns follow your religion. Reward: science equal to 20 times the total population of foreign towns that follow your religion at that moment, and culture equal to 20 times the total population of foreign towns that follow your religion at that moment"
    }
   ],
   "theAnchorites": [
@@ -7919,8 +8019,12 @@
     "text": "Boon"
    },
    {
-    "raw": "On draft: +60 faith",
-    "text": "On draft: +60 faith"
+    "raw": "On draft: +20 faith",
+    "text": "On draft: +20 faith"
+   },
+   {
+    "raw": "On draft: gain 3 free rerolls",
+    "text": "On draft: gain 3 free rerolls"
    }
   ],
   "theMonasticTable": [
@@ -8131,10 +8235,26 @@
     "text": "+2 production and +2 science in your holy city per spare authority"
    }
   ],
+  "theOblates": [
+   {
+    "raw": "your holy city may spend one citizen for 10 faith per citizen before the levy (once every 5 turns)",
+    "text": "your holy city may spend one citizen for 10 faith per citizen before the levy (once every 5 turns)"
+   }
+  ],
+  "almshouseCharter": [
+   {
+    "raw": "[[concept:charter|Charter]]",
+    "text": "Charter"
+   },
+   {
+    "raw": "you may build the [[building:almshouse|Almshouse]]: +1 culture; settlers, workers and caravans may be bought with faith in this city",
+    "text": "you may build the Almshouse: +1 culture; settlers, workers and caravans may be bought with faith in this city"
+   }
+  ],
   "theReadingRooms": [
    {
-    "raw": "+1 happiness in every city with a [[building:library|Library]] per 5 citizens there",
-    "text": "+1 happiness in every city with a Library per 5 citizens there"
+    "raw": "+1 happiness in every city with a [[building:library|Library]] per 4 citizens there",
+    "text": "+1 happiness in every city with a Library per 4 citizens there"
    }
   ],
   "theGardenOfEpicurus": [
@@ -8822,8 +8942,8 @@
   ],
   "theRoyalWorkshops": [
    {
-    "raw": "completing a technology grants +15 production to your capital",
-    "text": "completing a technology grants +15 production to your capital"
+    "raw": "completing a technology grants +5 production to every city",
+    "text": "completing a technology grants +5 production to every city"
    }
   ],
   "thePrizeEssay": [
@@ -8838,8 +8958,8 @@
   ],
   "theSkyWatchers": [
    {
-    "raw": "+2 science, +1 faith in every city with a [[building:shrine|Shrine]]",
-    "text": "+2 science, +1 faith in every city with a Shrine"
+    "raw": "completing a technology grants faith equal to 10% of the science it cost you",
+    "text": "completing a technology grants faith equal to 10% of the science it cost you"
    }
   ],
   "theAstronomicalDiaries": [
@@ -8888,8 +9008,12 @@
   ],
   "theSumOfKnowledge": [
    {
-    "raw": "+2 production in every city raising the Magnum Opus per technology you know",
-    "text": "+2 production in every city raising the Magnum Opus per technology you know"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in every city raising the Magnum Opus per technology you know",
+    "text": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in every city raising the Magnum Opus per technology you know"
    }
   ],
   "theGreatCatalogue": [
@@ -8928,8 +9052,8 @@
   ],
   "theFreeCities": [
    {
-    "raw": "while you hold at most 5 cities: +20% production toward buildings; +20% production toward wonders",
-    "text": "while you hold at most 5 cities: +20% production toward buildings; +20% production toward wonders"
+    "raw": "+20% production toward buildings and +20% production toward wonders, in every city of 8 or more citizens",
+    "text": "+20% production toward buildings and +20% production toward wonders, in every city of 8 or more citizens"
    }
   ],
   "theRollOfScholars": [
@@ -9088,8 +9212,16 @@
   ],
   "theBreachingBatteries": [
    {
-    "raw": "each blow your [[unit:setSiegeUnits|siege units]] land on a city building the [[building:theMagnumOpus|Magnum Opus]] removes 5% of the production banked toward it",
-    "text": "each blow your siege units land on a city building the Magnum Opus removes 5% of the production banked toward it"
+    "raw": "[[concept:charter|Charter]]",
+    "text": "Charter"
+   },
+   {
+    "raw": "opens [[tech:sapping|Sapping]] for you to research",
+    "text": "opens Sapping for you to research"
+   },
+   {
+    "raw": "with [[tech:sapping|Sapping]], each blow your [[unit:setSiegeUnits|siege units]] land on a city building the [[building:theMagnumOpus|Magnum Opus]] removes 5% of the production banked toward it",
+    "text": "with Sapping, each blow your siege units land on a city building the Magnum Opus removes 5% of the production banked toward it"
    }
   ],
   "thePrototypeWorks": [
@@ -9120,6 +9252,26 @@
    {
     "raw": "completing a building grants science equal to 20% of the building’s production cost",
     "text": "completing a building grants science equal to 20% of the building’s production cost"
+   }
+  ],
+  "theCityBenefactors": [
+   {
+    "raw": "Your gold buys 50% more when buying buildings, in every city of 10 or more citizens",
+    "text": "Your gold buys 50% more when buying buildings, in every city of 10 or more citizens"
+   }
+  ],
+  "stargazersCharter": [
+   {
+    "raw": "[[concept:charter|Charter]]",
+    "text": "Charter"
+   },
+   {
+    "raw": "opens [[tech:instrumentMaking|Instrument-Making]] for you to research",
+    "text": "opens Instrument-Making for you to research"
+   },
+   {
+    "raw": "[[tech:instrumentMaking|Instrument-Making]] lets you build the [[building:orrery|Orrery]]: +1 science; +10% science in every city with an [[building:orrery|Orrery]] with a mountain within 2 hexes; +2 renown per turn, favouring scholars",
+    "text": "Instrument-Making lets you build the Orrery: +1 science; +10% science in every city with an Orrery with a mountain within 2 hexes; +2 renown per turn, favouring scholars"
    }
   ],
   "magisterialTheHeralds": [
@@ -9835,6 +9987,10 @@
    {
     "raw": "+25% production toward [[building:setCultureBuildings|culture buildings]]",
     "text": "+25% production toward culture buildings"
+   },
+   {
+    "raw": "+25% production toward [[building:setPublicWorks|public works]]",
+    "text": "+25% production toward public works"
    }
   ],
   "theRepertory": [
@@ -9883,8 +10039,8 @@
     "text": "+2 happiness per wonder you hold"
    },
    {
-    "raw": "+1 food, +1 production, +1 science, +1 culture and +1 faith in every city per wonder standing there",
-    "text": "+1 food, +1 production, +1 science, +1 culture and +1 faith in every city per wonder standing there"
+    "raw": "+1 authority capacity per wonder you hold",
+    "text": "+1 authority capacity per wonder you hold"
    }
   ],
   "theCeremonialGuard": [
@@ -9909,8 +10065,8 @@
     "text": "Scaler"
    },
    {
-    "raw": "Gains +1 science and +1 culture each time you gain an Order or you complete a wonder or you gain a great person",
-    "text": "Gains +1 science and +1 culture each time you gain an Order or you complete a wonder or you gain a great person"
+    "raw": "Gains +3 science and +3 culture each time you gain an Order or you complete a wonder or you complete a commission",
+    "text": "Gains +3 science and +3 culture each time you gain an Order or you complete a wonder or you complete a commission"
    }
   ],
   "thePrefects": [
@@ -10121,8 +10277,12 @@
   ],
   "theEnviousEye": [
    {
-    "raw": "when a rival completes a wonder one of your cities was building, the production that city put into it moves to the next item in its queue",
-    "text": "when a rival completes a wonder one of your cities was building, the production that city put into it moves to the next item in its queue"
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: complete 2 wonders. Reward: when a rival completes a wonder one of your cities was building, the production that city put into it moves to the next item in its queue",
+    "text": "Goal: complete 2 wonders. Reward: when a rival completes a wonder one of your cities was building, the production that city put into it moves to the next item in its queue"
    }
   ],
   "magisterialTheIdealCity": [
@@ -10259,6 +10419,32 @@
     "text": "a newly placed Order is locked for 2 turns instead of 5"
    }
   ],
+  "theWorkersTown": [
+   {
+    "raw": "one of your towns spending a citizen grants culture equal to 5 times its population",
+    "text": "one of your towns spending a citizen grants culture equal to 5 times its population"
+   }
+  ],
+  "justicesCharter": [
+   {
+    "raw": "[[concept:charter|Charter]]",
+    "text": "Charter"
+   },
+   {
+    "raw": "you may build the [[building:assizeCourt|Assize Court]]: this city’s citizens ask 15% less of you",
+    "text": "you may build the Assize Court: this city’s citizens ask 15% less of you"
+   }
+  ],
+  "toolmakersCharter": [
+   {
+    "raw": "[[concept:charter|Charter]]",
+    "text": "Charter"
+   },
+   {
+    "raw": "you may build [[building:viziersHall|The Vizier's Hall]]: +30% production in every city with [[building:viziersHall|The Vizier's Hall]] while it has 2 or more things to build; +1 renown per turn, favouring engineers",
+    "text": "you may build The Vizier's Hall: +30% production in every city with The Vizier's Hall while it has 2 or more things to build; +1 renown per turn, favouring engineers"
+   }
+  ],
   "theMissiDominici": [
    {
     "raw": "+1 science and +1 culture in every city per spare authority",
@@ -10267,8 +10453,8 @@
   ],
   "theFieldMass": [
    {
-    "raw": "making a proclamation heals your units within 3 hexes by 25 health",
-    "text": "making a proclamation heals your units within 3 hexes by 25 health"
+    "raw": "each town you capture converts to your religion",
+    "text": "each town you capture converts to your religion"
    }
   ],
   "theTempleBaths": [
@@ -10471,8 +10657,8 @@
   ],
   "pilgrimMarkets": [
    {
-    "raw": "+3 gold, +3 faith on every trade route with either end in a city with a [[improvement:holySite|Holy Site]]",
-    "text": "+3 gold, +3 faith on every trade route with either end in a city with a Holy Site"
+    "raw": "+3 gold, +3 faith on every trade route with either end in a town that follows your religion",
+    "text": "+3 gold, +3 faith on every trade route with either end in a town that follows your religion"
    }
   ],
   "commonTheTithe": [
@@ -10535,12 +10721,8 @@
   ],
   "illuminatedTreatises": [
    {
-    "raw": "+1 culture in every city with a [[building:library|Library]]",
-    "text": "+1 culture in every city with a Library"
-   },
-   {
-    "raw": "+1 science in every city with a [[building:monument|Monument]]",
-    "text": "+1 science in every city with a Monument"
+    "raw": "completing a technology grants culture equal to 10% of the science it cost you",
+    "text": "completing a technology grants culture equal to 10% of the science it cost you"
    }
   ],
   "commonTheHouseOfWisdom": [
@@ -10588,8 +10770,8 @@
   ],
   "theMonasteryLibraries": [
    {
-    "raw": "+2 faith in every city with a [[building:library|Library]]",
-    "text": "+2 faith in every city with a Library"
+    "raw": "you may buy buildings that [[concept:supplies|supply]] science with faith in every city with a [[building:shrine|Shrine]]",
+    "text": "you may buy buildings that supply science with faith in every city with a Shrine"
    },
    {
     "raw": "+2 science in every city with a [[building:temple|Temple]]",
@@ -11064,8 +11246,8 @@
   ],
   "lootedArt": [
    {
-    "raw": "capturing a city grants +20 renown for each [[improvement:setGreatPersonWorks|great-person work]] and wonder inside its borders",
-    "text": "capturing a city grants +20 renown for each great-person work and wonder inside its borders"
+    "raw": "capturing a city grants +50 culture for each wonder or [[improvement:setGreatPersonWorks|great-person work]] you hold",
+    "text": "capturing a city grants +50 culture for each wonder or great-person work you hold"
    }
   ],
   "theFarmingGarrisons": [
@@ -11152,24 +11334,20 @@
   ],
   "theMonasticUniversity": [
    {
-    "raw": "+5 science, +3 faith on every hex with a [[improvement:holySite|Holy Site]] beside an [[improvement:academy|Academy]]",
-    "text": "+5 science, +3 faith on every hex with a Holy Site beside an Academy"
-   },
-   {
-    "raw": "+5 science, +3 faith on every hex with an [[improvement:academy|Academy]] beside a [[improvement:holySite|Holy Site]]",
-    "text": "+5 science, +3 faith on every hex with an Academy beside a Holy Site"
+    "raw": "your cards count [[improvement:holySite|Holy Sites]] as [[improvement:academy|Academies]] and [[improvement:academy|Academies]] as [[improvement:holySite|Holy Sites]]",
+    "text": "your cards count Holy Sites as Academies and Academies as Holy Sites"
    }
   ],
   "thePaintedChapels": [
    {
-    "raw": "+3 culture in every city per [[building:setFaithBuildings|faith building]] there",
-    "text": "+3 culture in every city per faith building there"
+    "raw": "finishing or buying a building (a [[building:setFaithBuildings|faith building]]) grants 1 free reroll",
+    "text": "finishing or buying a building (a faith building) grants 1 free reroll"
    }
   ],
   "theFestivalCalendar": [
    {
-    "raw": "+30% food and +30% culture in every city while it is keeping a rite",
-    "text": "+30% food and +30% culture in every city while it is keeping a rite"
+    "raw": "+3% culture and +3% faith in every city while it is keeping a rite per point of spare happiness",
+    "text": "+3% culture and +3% faith in every city while it is keeping a rite per point of spare happiness"
    }
   ],
   "thePenitentsRoll": [
@@ -11296,8 +11474,8 @@
   ],
   "theArmyContractors": [
    {
-    "raw": "for [[unit:setMilitaryUnits|military units]] alone, buying anything grants production equal to 25% of the gold paid",
-    "text": "for military units alone, buying anything grants production equal to 25% of the gold paid"
+    "raw": "for [[unit:setMilitaryUnits|military units]] alone, buying anything with gold grants production equal to 25% of the gold paid",
+    "text": "for military units alone, buying anything with gold grants production equal to 25% of the gold paid"
    }
   ],
   "theFoundersStores": [
@@ -11326,8 +11504,8 @@
   ],
   "thePatronsLedger": [
    {
-    "raw": "buying a building grants renown equal to 10% of the gold paid",
-    "text": "buying a building grants renown equal to 10% of the gold paid"
+    "raw": "buying anything with gold grants renown equal to 10% of the gold paid",
+    "text": "buying anything with gold grants renown equal to 10% of the gold paid"
    }
   ],
   "theRoyalPatents": [
@@ -11360,6 +11538,30 @@
    {
     "raw": "+2 science on every hex carrying a [[improvement:setGreatPersonWorks|great person's work]]",
     "text": "+2 science on every hex carrying a great person's work"
+   }
+  ],
+  "theProvincialCaravans": [
+   {
+    "raw": "your trade routes to a town you captured pay twice their normal yields",
+    "text": "your trade routes to a town you captured pay twice their normal yields"
+   }
+  ],
+  "thePatentTrade": [
+   {
+    "raw": "+2 gold per technology you know that no empire you have met knows, charter technologies included, on trade routes that end in another empire’s city",
+    "text": "+2 gold per technology you know that no empire you have met knows, charter technologies included, on trade routes that end in another empire’s city"
+   }
+  ],
+  "theUniversityRoads": [
+   {
+    "raw": "+1 science in the town each trade route leaves per 4 citizens in the origin city",
+    "text": "+1 science in the town each trade route leaves per 4 citizens in the origin city"
+   }
+  ],
+  "theNationalExhibition": [
+   {
+    "raw": "your cards count completing an [[building:setEmpireBuildings|empire building]] as completing a wonder",
+    "text": "your cards count completing an empire building as completing a wonder"
    }
   ]
  },
@@ -11446,20 +11648,8 @@
   ],
   "oracleOfTheCrossroads": [
    {
-    "raw": "[[unit:setScouts|scout units]]: +1 movement",
-    "text": "scout units: +1 movement"
-   },
-   {
-    "raw": "[[unit:setScouts|scout units]]: +1 sight",
-    "text": "scout units: +1 sight"
-   },
-   {
-    "raw": "settlers: +1 movement",
-    "text": "settlers: +1 movement"
-   },
-   {
-    "raw": "settlers: +1 sight",
-    "text": "settlers: +1 sight"
+    "raw": "every 8 turns, gain 1 free reroll",
+    "text": "every 8 turns, gain 1 free reroll"
    }
   ],
   "sacredFire": [
@@ -11981,7 +12171,12 @@
    }
   ],
   "library": [],
-  "temple": [],
+  "temple": [
+   {
+    "raw": "on completion, gain 1 free draft reroll",
+    "text": "on completion, gain 1 free draft reroll"
+   }
+  ],
   "market": [],
   "aqueduct": [
    {

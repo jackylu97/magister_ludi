@@ -364,7 +364,6 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   'combat.ts › captureCity': { reads: 1, why: 'one of a kind: the wonders a capture counts' },
   // Bot batch BP7: a wonder whose holder has more chairs (The Forbidden City).
   'combat.ts › handOverCity': { reads: 1, why: 'one of a kind: a wonder in the town that opens chairs' },
-  'combat.ts › worksAndWondersIn': { reads: 1, why: 'one of a kind: the wonders in a town' },
   'commands.ts › validateQueue': { reads: 1, why: 'built: the build list refuses a row the town has built' },
   'commissions.ts › payCommission': { reads: 1, why: 'built: a reward building the town has built is skipped' },
   // Magisterial batch MG9, Commission: The Ideal City: how many wonders stand

@@ -393,8 +393,11 @@ describe('Dominion D4: pacification', () => {
 describe('Dominion D4: what a town costs the writ', () => {
   it('The Proconsuls give a captured town production and gold', () => {
     const { state, city } = captured({ orders: ['dominionTheProconsuls'] });
-    expect(percentOf(state, city, 'production')).toBe(25);
-    expect(percentOf(state, city, 'gold')).toBe(25);
+    expect(percentOf(state, city, 'production')).toBe(0);
+    state.players[0]!.statecraft.commissionsFulfilled = [{card: 'dominionTheProconsuls' as OrderId, turn: state.turn}];
+    touch(state);
+    expect(percentOf(state, city, 'production')).toBe(20);
+    expect(percentOf(state, city, 'gold')).toBe(20);
     const home = state.cities.find((town) => town.ownerId === 0 && !town.captured)!;
     expect(percentOf(state, home, 'production')).toBe(0);
   });
@@ -440,9 +443,7 @@ describe('Dominion D4: the words', () => {
     ]);
     expect(said('paxRomana').join(' ')).toContain('a city you capture is pacified at once');
     expect(said('paxRomana').join(' ')).toMatch(/permanently.*food.*production/);
-    expect(said('dominionTheProconsuls')).toEqual([
-      '+25% production and +25% gold in every captured city',
-    ]);
+    expect(said('dominionTheProconsuls')).toEqual(['Commission', 'Goal: have 5 captured cities, at the same time. Reward: +20% production and +20% gold in every captured city']);
     expect(said('theConsularRoads')).toEqual([
       '+5 science, +5 culture in every city joined to your capital by road with a unit standing in it',
       'unrest ends at once in every city joined to your capital by road with a unit standing in it',

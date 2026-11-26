@@ -82,17 +82,17 @@ function disband(state: GameState, unitId: number): void {
 const said = (id: string): string => describeCard(id as never).map((clause) => stripRefs(clause.text)).join(' ');
 
 describe('the Expansionist batch E10: the citizens grant (Veteran Colonies)', () => {
-  it('pays one citizen in the town the moment names, whether or not the moment carries a unit’s cost', () => {
+  it('pays two citizens in the town the moment names, whether or not the moment carries a unit’s cost', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
     slot(state, 0, 'veteranColonies');
     const paid = windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', townId: city.id, unitCost: 20 });
-    expect(paid.citizens).toEqual([{ card: 'veteranColonies', source: expect.any(String), amount: 1, townId: city.id }]);
-    expect(paid.lines.map((line) => line.note)).toContain('+1 citizen');
+    expect(paid.citizens).toEqual([{ card: 'veteranColonies', source: expect.any(String), amount: 2, townId: city.id }]);
+    expect(paid.lines.map((line) => line.note)).toContain('+2 citizens');
     expect(paid.grants).toEqual([]);
     // A unit raised for free carries no cost, and still gives its citizen.
     const free = windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', townId: city.id });
-    expect(free.citizens).toEqual([{ card: 'veteranColonies', source: expect.any(String), amount: 1, townId: city.id }]);
+    expect(free.citizens).toEqual([{ card: 'veteranColonies', source: expect.any(String), amount: 2, townId: city.id }]);
     // A moment in no town pays nothing, and neither does a civilian.
     expect(windfallPayoutIsEmpty(windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', unitCost: 20 }))).toBe(true);
     expect(
@@ -109,8 +109,8 @@ describe('the Expansionist batch E10: the citizens grant (Veteran Colonies)', ()
     const hammers = city.hammerBasket;
     const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
     disband(state, soldier.id);
-    expect(city.population).toBe(4);
-    expect(city.largestSize).toBe(4);
+    expect(city.population).toBe(5);
+    expect(city.largestSize).toBe(5);
     expect(city.hammerBasket).toBe(hammers);
   });
 
@@ -131,10 +131,10 @@ describe('the Expansionist batch E10: the citizens grant (Veteran Colonies)', ()
     soldier.row = city.row;
     bumpRevision(state);
     disband(state, soldier.id);
-    expect(city.population).toBe(8);
+    expect(city.population).toBe(9);
     state.turn = start + 20;
     returnLeviedCitizens(state);
-    expect(city.population).toBe(9);
+    expect(city.population).toBe(10);
   });
 });
 
@@ -275,7 +275,7 @@ describe('the Expansionist batch E10: the rows', () => {
 
   it('says what each does in plain words', () => {
     expect(said('veteranColonies')).toBe(
-      'for military units alone, disbanding a unit in one of your cities gives that city one more citizen',
+      'for military units alone, disbanding a unit in one of your cities gives that city 2 more citizens for military units alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds',
     );
     expect(said('watchAndWard')).toBe('+5 combat strength for units raised by a levy inside your territory');
     expect(said('theBurghers')).toBe('the guild bar fills 50% faster, in every city of 12 or more citizens');

@@ -217,7 +217,7 @@ describe('the levy cards are priced on the levy rate', () => {
     const needs = ORDER_IDS.filter((id) => orderDef(id).needsLevy === true && orderDef(id).retired !== true);
     // The register: the cards the deal gate holds back until a levy is held.
     // Batch R1 added The Terraces of Moray, which pays on a levy's production.
-    expect([...needs].sort()).toEqual(['seasonalLevies', 'theMita', 'theTerracesOfMoray'].sort());
+    expect([...needs].sort()).toEqual(['seasonalLevies', 'theMita', 'theTerracesOfMoray', 'theSoldiersHouseholds', 'theWorkersTown'].sort());
     // Retired levy cards can still occur in an existing collection.
     const retired = ['theGleaners', 'theLabourFeasts', 'theLabourRolls', 'theSlackSeason', 'theTrainedBands', 'watchAndWard'];
     for (const id of retired) {
@@ -432,8 +432,8 @@ describe('the retire arm', () => {
     // Four soldiers against the two one town wants: two go home.
     expect(retired).toHaveLength(4 - wanted);
     expect(state.units.filter((unit) => unit.ownerId === 0)).toHaveLength(wanted);
-    // Each comes home as a citizen.
-    expect(city.population).toBe(before + retired.length);
+    // Each retired soldier adds two citizens.
+    expect(city.population).toBe(before + 2 * retired.length);
     for (const decision of retired) {
       const chosen = decision.candidates.find((candidate) => candidate.chosen)!;
       expect(chosen.score).toBe(foldTerms(chosen.terms));

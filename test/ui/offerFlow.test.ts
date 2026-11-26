@@ -136,7 +136,7 @@ describe('every statecraft offer carries a stamp', () => {
 describe('the reroll button', () => {
   it('takes its figure from the simulation’s own explainer, never composed beside it', () => {
     const control = offerSource('rerollControl');
-    expect(control).toContain('explainRerollCost(game.state, seat, kind)');
+    expect(control).toContain('explainRerollCost(game.state, seat, kind, currency)');
     expect(control).toContain('price.total');
     // The fold is printed too, line by line, so the rise says where it came from.
     expect(control).toContain('price.lines');
@@ -144,11 +144,11 @@ describe('the reroll button', () => {
 
   it('greys the control with the refusal rather than hiding it', () => {
     const control = offerSource('rerollControl');
-    expect(control).toContain('rerollError(game.state, seat)');
+    expect(control).toContain('rerollError(game.state, seat, currency)');
     expect(control).toContain('disabled: true');
     // And a door that has not opened at all shows no button, not a greyed one —
     // asked as its own question, never read out of a refusal's words.
-    expect(control).toContain('if (!rerollDoorOpen(game.state, seat)) return undefined;');
+    expect(control).toContain("if (kind !== 'belief' && !rerollDoorOpen(game.state, seat)) return undefined;");
   });
 
   /**
@@ -165,9 +165,9 @@ describe('the reroll button', () => {
     // names no hand, so a control on the wrong card would redeal another one.
     expect(control).toContain('rerollKindFor(player) !== kind');
     for (const site of [
-      "rerollControl(seat, 'order')",
-      "rerollControl(seat, 'doctrine')",
-      "rerollControl(seat, 'greatPerson')",
+      "rerollControls(seat, 'order')",
+      "rerollControls(seat, 'doctrine')",
+      "rerollControls(seat, 'greatPerson')",
     ]) {
       expect(MAIN, site).toContain(site);
     }
@@ -181,30 +181,25 @@ describe('the reroll button', () => {
   });
 
   it('re-deals each of the four hands onto the card that was showing it', () => {
-    expect(MAIN).toContain('rerollOffer(seat, showStatecraftOffer)');
-    expect(MAIN).toContain('rerollOffer(seat, showReligionOffer)');
-    expect(MAIN).toContain('rerollOffer(seat, showGreatPersonOffer)');
+    expect(MAIN).toContain('rerollOffer(seat, showStatecraftOffer, currency)');
+    expect(MAIN).toContain('rerollOffer(seat, showReligionOffer, currency)');
+    expect(MAIN).toContain('rerollOffer(seat, showGreatPersonOffer, currency)');
     // The Doctrine card is `showStatecraftOffer`'s third arm, so its redeal
     // re-enters the same function — pinned inside that arm rather than by a
     // count, which would pass on the Order draft's line alone.
     const doctrine = MAIN.slice(MAIN.indexOf('if (sc.pendingDoctrine !== undefined) {'));
     expect(doctrine.slice(0, doctrine.indexOf('function showReligionOffer')))
-      .toContain('rerollOffer(seat, showStatecraftOffer)');
+      .toContain('rerollOffer(seat, showStatecraftOffer, currency)');
   });
 
-  it('offers the free hand on the votive card and the paid one on the draft', () => {
-    // The votive card says what it costs: nothing the first time, then the
-    // hand's own ladder (`explainBeliefRerollCost`) — never the Order draft's,
-    // and never the door (2026-09-06: "the first reroll free and the following
-    // ones cost faith… entirely separate from order drafts").
-    const votive = offerSource('beliefRerollControl');
-    expect(votive).toContain("figure: 'free'");
-    expect(votive).toContain('explainBeliefRerollCost(game.state, seat)');
-    expect(votive).not.toContain('rerollDoorOpen');
-    expect(votive).not.toContain('explainRerollCost(');
-    // And it draws nothing while a paid hand is on the table: one verb answers
-    // them all and it answers the paid ones first (`rerollKindFor`).
-    expect(votive).toContain("rerollKindFor(player) !== 'belief'");
+  it('uses the belief price before Chronology and offers a gold payment only when the card allows it', () => {
+    const control = offerSource('rerollControl');
+    expect(MAIN).toContain("rerollControls(seat, 'belief')");
+    expect(control).toContain("kind !== 'belief' && !rerollDoorOpen(game.state, seat)");
+    expect(control).toContain("currency === 'gold' && !goldMayRedraw(game.state, seat)");
+    expect(control).toContain("currency === 'gold' && price.total === 0");
+    expect(OFFER_CARD).toContain("() => reroll('gold')");
+    expect(offerSource('rerollOffer')).toContain("type: 'rerollOffer', playerId: seat, currency");
   });
 
   /**
@@ -222,7 +217,7 @@ describe('the reroll button', () => {
     // says on hover what it does and leans the next hand to.
     expect(OFFER_CARD).toContain('button.title = showFigure ? spec.note : `${spec.figure}. ${spec.note}`;');
     // The reroll at the left, the pass and the take button at the right.
-    expect(OFFER_CARD).toContain("left.append(answer(offer.reroll, 'offer-answer-reroll', REROLL_MARK, true, () => reroll()));");
+    expect(OFFER_CARD).toContain("left.append(answer(offer.reroll, 'offer-answer-reroll', REROLL_MARK, true, () => reroll('faith')));");
     expect(OFFER_CARD).toContain("right.append(answer(offer.pass, 'offer-answer-pass', PASS_MARK, false, () => skip()));");
     expect(OFFER_CARD).toContain("takeButton.className = 'btn btn-primary offer-take';");
     expect(OFFER_CARD).toContain("takeButton.addEventListener('click', () => take(chosen));");
@@ -432,7 +427,9 @@ describe('the pass beside its twin', () => {
     // The board: "Ask again · 56 faith", then "You have 67 faith." A greyed
     // reroll says why there instead, as a lack.
     expect(CARD).toContain("left.append(element('p', greyed ? 'offer-purse wanting' : 'offer-purse', line));");
-    expect(MAIN).toContain('purse: `You have ${countFigure(Math.floor(player.faithPool))} faith.`,');
+    const control = offerSource('rerollControl');
+    expect(control).toContain("const bank = currency === 'gold' ? player.gold : player.faithPool");
+    expect(control).toContain('purse: `You have ${countFigure(Math.floor(bank))} ${currency}.`,');
     const at = STYLE.indexOf('.offer-purse {');
     expect(at).toBeGreaterThan(-1);
   });

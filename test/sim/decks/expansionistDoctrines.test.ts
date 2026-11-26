@@ -17,8 +17,6 @@ import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
 import { scoreEffects } from '../../../src/ai/value';
 import { explainCardImpact, foldCardImpact } from '../../../src/sim/cardImpact';
-import { classifyCard } from '../../../src/sim/ledgerClass';
-import { classifyEmpireLine } from '../../../src/sim/ledgerFold';
 import {
   assignCitizens,
   assignableTiles,
@@ -305,19 +303,19 @@ describe('The Gift of the River', () => {
     expect(hexPays(state, city, 6, 5)).toEqual(shoreBefore);
   });
 
-  it('costs 3 happiness for each town away from fresh water, and nothing for a town on it', () => {
+  it('costs one happiness for each town away from fresh water, and nothing for a town on it', () => {
     const state = bareState(24, 10);
     const wet = town(state, 3, 3);
     at(state, wet.col, wet.row).freshwater = true;
     town(state, 12, 3);
     bumpRevision(state);
     hold(state, 'theGiftOfTheRiver');
-    expect(linesNaming(explainHappiness(state, 0), 'Gift of the River')).toBe(-3);
+    expect(linesNaming(explainHappiness(state, 0), 'Gift of the River')).toBe(-1);
     town(state, 20, 3);
-    expect(linesNaming(explainHappiness(state, 0), 'Gift of the River')).toBe(-6);
+    expect(linesNaming(explainHappiness(state, 0), 'Gift of the River')).toBe(-2);
     at(state, wet.col, wet.row).freshwater = false;
     bumpRevision(state);
-    expect(linesNaming(explainHappiness(state, 0), 'Gift of the River')).toBe(-9);
+    expect(linesNaming(explainHappiness(state, 0), 'Gift of the River')).toBe(-3);
   });
 
   it('asks no authority for a dry town', () => {
@@ -523,17 +521,17 @@ describe('Crop Rotation', () => {
 });
 
 describe('The Contented City', () => {
-  it('asks 20% less happiness of each citizen', () => {
+  it('asks 25% less happiness of each citizen', () => {
     const state = bareState(24, 10);
     const city = town(state, 5, 5, 10);
     const askedOf = (): number => linesNaming(explainHappiness(state, 0), `${city.name} ·`);
     const before = askedOf();
     expect(before).toBeLessThan(0);
     hold(state, 'theContentedCity');
-    expect(askedOf()).toBeCloseTo(before * 0.8, 6);
+    expect(askedOf()).toBeCloseTo(before * 0.75, 6);
   });
 
-  it('halves a town’s gold at the empire stage, and leaves its other voices alone', () => {
+  it('reduces a town’s gold by 25%, and leaves its other voices alone', () => {
     const state = bareState(24, 10);
     const city = town(state, 5, 5, 4);
     addBuilding(state, city, 'market');
@@ -546,11 +544,11 @@ describe('The Contented City', () => {
     refreshCityDerived(state, city);
     bumpRevision(state);
     const after = foldCity(state, city);
-    expect(after.gold).toBeCloseTo(before.gold / 2, 6);
+    expect(after.gold).toBeCloseTo(before.gold * 0.75, 6);
     expect(after.culture).toBe(before.culture);
     expect(after.production).toBe(before.production);
     const lines = explainCardPercentYields(state, city).filter((line) => line.card === 'theContentedCity');
-    expect(lines).toEqual([expect.objectContaining({ yield: 'gold', percent: -50, stage: 'empire' })]);
+    expect(lines).toEqual([expect.objectContaining({ yield: 'gold', percent: -25 })]);
   });
 
   /**
@@ -584,7 +582,7 @@ describe('The Contented City', () => {
     return { state, capital, second, abroad };
   }
 
-  it('halves city connections and a caravan abroad, and leaves every bill whole', () => {
+  it('preserves city connections, caravan income and maintenance', () => {
     const { state } = realm();
     const before = explainEmpireLines(state, 0);
     const named = (lines: typeof before, head: string) => lines.find((line) => line.source.startsWith(head));
@@ -603,57 +601,41 @@ describe('The Contented City', () => {
 
     hold(state, 'theContentedCity');
     const after = explainEmpireLines(state, 0);
-    // One line, named for the card, worth half of the income above it.
-    const shares = after.filter((line) => line.origin === 'share');
-    expect(shares).toHaveLength(1);
-    expect(shares[0]!.source).toContain('The Contented City');
-    expect(shares[0]!.card).toBe('theContentedCity');
-    expect(shares[0]!.gold).toBeCloseTo(-3, 6);
-    // The list folds to half the income and the whole of the bills.
+    expect(after.filter(line => line.origin === 'share')).toEqual([]);
     const billed = after.filter((line) => line.bill === true);
     expect(billed.map((line) => [line.source, line.gold])).toEqual(bills.map((line) => [line.source, line.gold]));
     const owed = billed.reduce((sum, line) => sum + line.gold, 0);
     expect(owed).toBeLessThan(0);
-    expect(foldEmpireLines(after).gold).toBeCloseTo(income / 2 + owed, 6);
-    expect(foldEmpireLines(after).gold).toBeCloseTo(foldEmpireLines(before).gold - income / 2, 6);
+    expect(foldEmpireLines(after).gold).toBeCloseTo(income + owed, 6);
+    expect(foldEmpireLines(after).gold).toBeCloseTo(foldEmpireLines(before).gold, 6);
   });
 
-  it('prints the halving on the trade sheet, and the sheet’s total folds its lines', () => {
+  it('keeps the trade ledger and its total intact', () => {
     const { state } = realm();
     const before = tradeLedger(state, 0);
     hold(state, 'theContentedCity');
     const after = tradeLedger(state, 0);
-    // Stated for this board: the roads and the caravan earn 6 gold, so the line is -3.
-    const line = after.lines[after.lines.length - 1]!;
-    expect(line.source).toContain('The Contented City');
-    expect(line.gold).toBeCloseTo(-3, 6);
-    expect(after.lines).toHaveLength(before.lines.length + 1);
-    expect(after.total).toBeCloseTo(before.total - 3, 6);
+    expect(after.lines).toEqual(before.lines);
+    expect(after.total).toBe(before.total);
     expect(after.total).toBeCloseTo(after.lines.reduce((sum, one) => sum + one.gold, 0), 6);
   });
 
-  it('counts half of the roads’ gold toward The King’s Roads', () => {
+  it('counts all of the roads’ gold toward The King’s Roads', () => {
     const { state } = realm();
     const roads = explainEmpireLines(state, 0).find((one) => one.source.startsWith('City connections'))!.gold;
     expect(roads).toBeGreaterThan(0);
     expect(connectionGoldPaid(state, 0)).toBeCloseTo(roads, 6);
     hold(state, 'theContentedCity');
-    expect(connectionGoldPaid(state, 0)).toBeCloseTo(roads / 2, 6);
+    expect(connectionGoldPaid(state, 0)).toBeCloseTo(roads, 6);
   });
 
-  it('halves a card’s empire gold, and no other voice', () => {
+  it('preserves a card’s empire gold and science', () => {
     const { state } = realm();
     lend('empireWithoutEnd', [{ kind: 'pays', where: 'empire', gold: 6, science: 4 } as CardEffect]);
     hold(state, 'empireWithoutEnd');
     const before = foldEmpireIncome(explainEmpireLines(state, 0));
     hold(state, 'theContentedCity');
-    const share = explainEmpireLines(state, 0).find((line) => line.origin === 'share')!;
-    expect(share.gold).toBeCloseTo(-before.gold / 2, 6);
-    expect(share.science).toBe(0);
-    expect(foldEmpireLines(explainEmpireLines(state, 0)).science).toBeCloseTo(
-      foldEmpireLines(explainEmpireLines(state, 0).filter((line) => line.origin !== 'share')).science,
-      6,
-    );
+    expect(foldEmpireIncome(explainEmpireLines(state, 0))).toEqual(before);
   });
 
   it('banks what the list folds to, and the rates read the same', () => {
@@ -668,37 +650,18 @@ describe('The Contented City', () => {
     expect(seat(state).gold).toBeCloseTo(held + towns + empire, 6);
   });
 
-  it('prints the loss on the card’s stamp, and files the line under the deck', () => {
+  it('prints the town gold loss on the card and prices only town gold', () => {
     const { state, capital, second } = realm();
-    const income = foldEmpireIncome(explainEmpireLines(state, 0)).gold;
     const towns = foldCity(state, capital).gold + foldCity(state, second).gold;
     const stamp = foldCardImpact(explainCardImpact(state, 0, { kind: 'doctrine', id: 'theContentedCity' as DoctrineId }));
-    expect(stamp.gold).toBeCloseTo(-(income + towns) / 2, 6);
-    hold(state, 'theContentedCity');
-    const share = explainEmpireLines(state, 0).find((line) => line.origin === 'share')!;
-    expect(classifyEmpireLine(share)).toBe(classifyCard('theContentedCity' as DoctrineId));
-  });
-
-  it('prices the empire’s income as well as the towns', () => {
-    const { state } = realm();
-    const row = doctrineDef('theContentedCity').effects.filter((effect) => effect.kind === 'percentYields');
+    expect(stamp.gold).toBeCloseTo(-towns / 4, 6);
+    const row = doctrineDef('theContentedCity').effects.filter(effect => effect.kind === 'percentYields');
     const ctx = valueContext(state, seat(state));
-    const income = foldEmpireIncome(explainEmpireLines(state, 0)).gold;
-    expect(income).toBeGreaterThan(0);
-    const townsOnly = row.map((effect) => {
-      const { empireIncome: _reached, ...town } = effect as CardEffect & { empireIncome?: true };
-      return town as CardEffect;
-    });
-    const gap = scoreEffects(row, ctx) - scoreEffects(townsOnly, ctx);
-    expect(gap).toBeCloseTo(scoreEffects([{ kind: 'pays', where: 'empire', gold: -income / 2 } as CardEffect], ctx), 6);
-    expect(gap).toBeLessThan(0);
+    expect(scoreEffects(row, ctx)).toBeCloseTo(scoreEffects([{ kind: 'percentYields', yield: 'gold', percent: -25 }], ctx), 6);
   });
 
-  it('says it reaches the income and not the bills', () => {
-    expect(describeCard('theContentedCity').map((clause) => stripRefs(clause.text))).toEqual([
-      '-20% happiness demanded per citizen',
-      '-50% gold income, before maintenance',
-    ]);
+  it('describes both the happiness demand and town gold changes', () => {
+    expect(describeCard('theContentedCity').map((clause) => stripRefs(clause.text))).toEqual(['-25% happiness demanded per citizen', '-25% gold in every city']);
   });
 });
 

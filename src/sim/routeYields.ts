@@ -355,9 +355,22 @@ function routeLinesBetween(
   // thing. A line added after the share would be a line "double your trade route
   // yields" could not see.
   cardLines(state, from, to, lines, label, age, mode);
+  return finishRouteLines(state, from, to, lines, label, mode, age);
+}
+
+/** Apply the same route modifiers to each payment before its recipient banks it. */
+function finishRouteLines(
+  state: GameState, from: City, to: City, lines: RouteYieldLine[],
+  label: (note: string) => string, mode: RouteMode, age?: number,
+): RouteYieldLine[] {
+  if (lines.length === 0) return lines;
   shares(state, from, to, lines, label, age, mode);
   bySea(mode, lines, label);
   amplify(state, from, lines, label, mode);
+  if (to.captured && from.ownerId === to.ownerId) {
+    const law = cardReturnLeg(state, from.ownerId, 'doubleCapturedDestinationRoutes');
+    if (law) lines.push({ ...line(label(law.source), foldRouteYield(lines)), card: law.card });
+  }
   return blockaded(state, from, to, lines);
 }
 
@@ -439,6 +452,7 @@ function cardLines(
    * for the sea premium.
    */
   mode?: RouteMode,
+  payTo?: 'origin',
 ): void {
   // **The one count this fold takes, and the one thing only this module can
   // answer**: the road's own length, hoisted before the walk and only when a row
@@ -446,7 +460,7 @@ function cardLines(
   // (see it for why it is the distance and not the walked path), and a game
   // whose cards say nothing about the miles measures none.
   let hexes = -1;
-  for (const paid of cardRouteYieldLines(state, from, to, age, mode)) {
+  for (const paid of cardRouteYieldLines(state, from, to, age, mode, payTo)) {
     let helpings = 1;
     let note = paid.source;
     if (paid.perHexes !== undefined) {
@@ -713,14 +727,30 @@ export function explainRouteSenderYieldBetween(
   // foreign fold exactly as the amplifier does, because the line belongs to the
   // seat that sent the goods and this is that seat's book.
   cardLines(state, from, to, lines, label, age, mode);
-  shares(state, from, to, lines, label, age, mode);
-  // **The crossing pays here too**, and here is where it matters most: an
-  // international route's whole worth to the seat that sent it is this fold,
-  // and the ruling is about what a sea route pays, not about whose town it
-  // ends in.
-  bySea(mode, lines, label);
-  amplify(state, from, lines, label, mode);
-  return blockaded(state, from, to, lines);
+  return finishRouteLines(state, from, to, lines, label, mode, age);
+}
+
+/** Pay an origin-specific card line once, including on international routes. */
+export function explainRouteOriginYieldBetween(
+  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number,
+): RouteYieldLine[] {
+  const lines: RouteYieldLine[] = [];
+  const label = (note: string): string => `Caravan to ${to.name} · ${note}`;
+  cardLines(state, from, to, lines, label, age, mode, 'origin');
+  return finishRouteLines(state, from, to, lines, label, mode, age);
+}
+
+/** Show all payments the sender receives when comparing routes. */
+export function explainRouteOwnerYieldBetween(
+  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number,
+): RouteYieldLine[] {
+  const abroad = routeIsInternational(from, to);
+  const lines = abroad
+    ? explainRouteSenderYieldBetween(state, from, to, mode, age)
+    : explainRouteYieldBetween(state, from, to, mode, age);
+  if (!abroad) lines.push(...returnLegBetween(state, from, to, mode, age));
+  lines.push(...explainRouteOriginYieldBetween(state, from, to, mode, age));
+  return lines;
 }
 
 /** `explainRouteSenderYieldBetween` for a caravan already carrying the route. */
@@ -822,20 +852,18 @@ export function cityReturnLegYields(state: GameState, city: City): ReturnLegLine
     if (route?.from !== city.id) continue;
     const pair = liveRouteCities(state, unit);
     if (pair === null || routeIsInternational(pair.from, pair.to)) continue;
-    const to = pair.to;
-    const copy = routeLinesBetween(
-      state,
-      pair.from,
-      to,
-      routeMode(route),
-      routeAge(state, route),
-      (note) => `Caravan to ${to.name} · ${note}`,
-    );
-    for (const copied of copy) {
-      lines.push({ ...copied, source: `${law.source} · ${copied.source}`, card: law.card });
-    }
+    lines.push(...returnLegBetween(state, pair.from, pair.to, routeMode(route), routeAge(state, route), law));
   }
   return lines;
+}
+
+function returnLegBetween(
+  state: GameState, from: City, to: City, mode: RouteMode, age?: number,
+  law = cardReturnLeg(state, from.ownerId),
+): ReturnLegLine[] {
+  if (!law) return [];
+  const copy = routeLinesBetween(state, from, to, mode, age, note => `Caravan to ${to.name} · ${note}`);
+  return copy.map(entry => ({ ...entry, source: `${law.source} · ${entry.source}`, card: law.card }));
 }
 
 /**
@@ -863,8 +891,12 @@ export function cityReturnLegYields(state: GameState, city: City): ReturnLegLine
 export function cityRouteYields(state: GameState, city: City): RouteYieldLine[] {
   const lines: RouteYieldLine[] = [];
   for (const unit of caravansOnBoard(state)) {
-    if (unit.trade?.to !== city.id) continue;
-    lines.push(...explainRouteYield(state, unit));
+    if (unit.trade?.to === city.id) lines.push(...explainRouteYield(state, unit));
+    if (unit.trade?.from !== city.id) continue;
+    const pair = liveRouteCities(state, unit);
+    if (pair) lines.push(...explainRouteOriginYieldBetween(
+      state, pair.from, pair.to, routeMode(unit.trade), routeAge(state, unit.trade),
+    ));
   }
   return lines;
 }

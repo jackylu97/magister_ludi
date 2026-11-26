@@ -37,11 +37,11 @@ describe('the Scientific great-city cards', () => {
     seat(state, 'theReadingRooms');
     const paid = (): number => explainHappiness(state, 0)
       .filter(({ card }) => card === 'theReadingRooms').reduce((sum, line) => sum + line.value, 0);
-    expect(paid()).toBe(2);
-    small.population = 5;
-    large.population = 15;
-    bumpRevision(state);
     expect(paid()).toBe(4);
+    small.population = 8;
+    large.population = 16;
+    bumpRevision(state);
+    expect(paid()).toBe(6);
     expect(orderDef('theReadingRooms')).toMatchObject({ band: 1, rarity: 'common', type: 'civic' });
     expect(said('theReadingRooms')).toContain('Library');
   });

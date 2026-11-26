@@ -83,7 +83,7 @@ function openingOf(entry: CompendiumEntry): string {
 
 describe('a charter technology’s page', () => {
   it('exists for each charter technology, after the tree, under one heading', () => {
-    expect(CHARTER_TECH_IDS).toHaveLength(19);
+    expect(CHARTER_TECH_IDS).toHaveLength(21);
     for (const tech of CHARTER_TECH_IDS) {
       const def = techDef(tech);
       const entry = entryOf(compendiumId('tech', tech));
@@ -222,8 +222,8 @@ describe('the pages that name a charter technology link to it', () => {
         linked += 1;
       }
     }
-    // Nine city buildings and three improvements now open through a charter technology.
-    expect(linked).toBe(12);
+    // Ten city buildings and three improvements now open through a charter technology.
+    expect(linked).toBe(13);
   });
 
   it('on its charter card, in the describer’s words, after the Charter keyword', () => {

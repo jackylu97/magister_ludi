@@ -174,7 +174,7 @@ moves into culture.
 | 3 | **The cards' city lines** — `explainCardCityYields` | city pay, including a separate line for each card and wonder when The Spirit Way gives a town a great-person work | additive | — |
 | 4 | **The luxuries' city lines** — `cityResourceYields` | the empire's improved seams | additive | — |
 | 5 | **The specialists** — `citySpecialistYields` | the town's guilds (a substitution for a hex left, never a bonus) | additive | — |
-| 6 | **The routes arriving** — `cityRouteYields` | each caravan's *origin* buildings; five voices, never faith; a route run **by sea** carries `rules.trade.seaYieldPercent` as a line of its own fold, after the cards' shares and before their amplifiers. Then, under The Return Leg's rule (`homeRoutesPayOrigin`), a copy of what each domestic route leaving the town pays its destination (`cityReturnLegYields`), line for line, filed under the card | additive | — |
+| 6 | **The routes arriving** — `cityRouteYields` | Routes pay their normal destination lines and any `payTo: 'origin'` lines in the named town. Route shares, sea bonuses and amplifiers apply before `doubleCapturedDestinationRoutes` doubles the payment to each recipient. A blockade cancels the full payment. The Return Leg (`homeRoutesPayOrigin`) copies the destination payment to the origin through `cityReturnLegYields` | additive | — |
 | 7 | **The palace** — `explainPalaceYield` | the seat of government — its coin, and since 2026-09-08 a beaker and a note; empty in every town but one | additive | — |
 | 8 | **The buildings** — `explainCityBuildings` | the town's buildings (`townBuildings`: what it built, in build order, then any a card says it holds), plus each row's per-citizen science | additive | — |
 | 9 | **The cards' building shares** — `explainCardBuildingYields` | each building's **package** (`explainBuildingPackage`): its row, plus every line a card or a luxury puts on it in this town (see below) | multiplicative *within the step*, lands as a flat | — |
@@ -482,7 +482,7 @@ lands. The `where · basis` cell is blank for the kinds that are still one thing
 | `cardYieldAmplifier` | | 2, 3, 10, 11, 18 | Adds to the original card line. The Builders' Lodge selects Order lines that pay from or require buildings. The Summer Palace selects Order and Doctrine lines directed to a capital. A rise on a percentage keeps the original stage. |
 | `cardTypeAmplifier` | | 2, 3, 6, 11, 16, 18 | additive: one labelled rise beside each line a selected seated Order prints, at that line's own step (and, for a percentage, at its own stage). The tier-26 governments select an Order type. The Personal Union selects Orders that belong to two decks. Its rise on a one-time reward or a boon is paid through `windfallPayout`, outside this sequence |
 | `pays` | route · flat | 6, 16 | additive (arrivals at 6, the caravans abroad at 16); `crossing` narrows a row to one of the two |
-| `pays` | route · count | 6, 16 | additive, at the same two steps. The helpings multiply the **bag**, as `perEndpointLuxury` does. The count is the road's own length (`routeLength`), the technologies the destination's owner knows that you do not (`techGap`), or a count read at the **origin** town with `within: 'city'`: its citizens (The Grain Barges) or the Academies in its borders (`tilesInBorders`, Merchant Scholars). Strategic Exports counted the origin's improved strategic resources until batch DS4 |
+| `pays` | route · count | 6, 16 | Multiply the yield bag by the number of helpings. A route can count distance, the gap in technologies with its destination, the sender's technology lead over all known empires, or the origin's population or tiles. An explicit origin payment goes to its city at step 6 on both domestic and international routes. |
 | `buildingYieldPercent` | | 9 | multiplicative within the step; lands as a flat |
 | `pays` | city · share | 10 | multiplicative within the step; lands as a flat |
 | `percentYields` | | 11, 19 | multiplicative, at whichever stage the row names; a row marked `empireIncome` also takes its share of the empire's income at 19 |
@@ -517,7 +517,7 @@ Every other `CardEffect` kind moves no voice at all: it is a rule, a stat, a
 meter, a stamp, an unlock or an offer. Two rules stop a voice without paying
 one, both read by the second gate of step 13: `opusSiege` (Circumvallation)
 and `opusInterdict` (The Interdict, Devotion batch DV7).
-Two rules pay a voice. `homeRoutesPayOrigin` (The Return Leg, Commerce batch
+Three rules pay a voice. At step 6, `doubleCapturedDestinationRoutes` doubles the entire route payment when the sender owns the captured destination. `homeRoutesPayOrigin` (The Return Leg, Commerce batch
 T3) pays a voice, and it pays at step 6: it copies a home route's pay to the
 town it left (`cityReturnLegYields`). `followerBeliefsPayAbroad` (The Apostolic
 Camera, batch DT15) pays at step 18: it reads the town lines of a seat's follower

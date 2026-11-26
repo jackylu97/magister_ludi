@@ -15,8 +15,7 @@
  *     whole copy (`rules.trade.importedLuxuryPercent` is 100);
  *   · The Casa da Índia: every copy pays a luxury's flat yields, and nothing
  *     else counts twice;
- *   · Land Speculation: the `tilePurchase` moment carries the price. Since
- *     batch DS4 the card pays for any hex, with no test of what is on it.
+ *   · Land Speculation pays culture for each hex claimed by purchase, an outpost or founding.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -485,8 +484,8 @@ describe('Land Speculation', () => {
     expect(effects).toEqual([
       {
         kind: 'windfallRider',
-        occasion: 'tilePurchase',
-        grant: { yield: 'culture', amount: 6 },
+        occasion: 'hexClaimed',
+        grant: { yield: 'culture', amount: 5 },
       },
     ]);
   });
@@ -497,7 +496,7 @@ describe('Land Speculation', () => {
     at(state, 7, 5).resource = 'wheat' as ResourceId;
     bumpRevision(state);
     const { price, culture } = buy(state, home, 7, 5);
-    expect(culture).toBe(6);
+    expect(culture).toBe(5);
     expect(price).toBeGreaterThan(culture);
     expect(culture).toBeGreaterThan(0);
   });
@@ -506,7 +505,7 @@ describe('Land Speculation', () => {
     const { state, home } = ready();
     seat(state, 0, LAND_SPECULATION);
     const bare = buy(state, home, 7, 5);
-    expect(bare.culture).toBe(6);
+    expect(bare.culture).toBe(5);
     expect(bare.culture).toBeGreaterThan(0);
     const hidden = RESOURCE_IDS.find((id) => resourceDef(id).requiresTech !== undefined)!;
     const gate = resourceDef(hidden).requiresTech!;
@@ -515,7 +514,28 @@ describe('Land Speculation', () => {
     at(state, 3, 5).resource = hidden;
     bumpRevision(state);
     const unseen = buy(state, home, 3, 5);
-    expect(unseen.culture).toBe(6);
+    expect(unseen.culture).toBe(5);
+  });
+
+  it('pays for the eighteen surrounding hexes when a new town has The Staked Claims', () => {
+    const state = bareState(20, 12);
+    const player = state.players[0]!;
+    player.statecraft.pendingOrder = { options: ['marketDay' as OrderId] };
+    seat(state, 0, LAND_SPECULATION);
+    seat(state, 0, 'theStakedClaims');
+    const before = player.culturePool;
+    foundCityAt(state, 0, at(state, 6, 6));
+    expect(player.culturePool - before).toBe(90);
+  });
+
+  it('doubles the reward for a purchased hex and pays the usual amount for founding', () => {
+    const { state, home } = ready();
+    seat(state, 0, LAND_SPECULATION);
+    seat(state, 0, 'theDoubleEntry');
+    expect(buy(state, home, 7, 5).culture).toBe(10);
+    const before = state.players[0]!.culturePool;
+    foundCityAt(state, 0, at(state, 12, 5));
+    expect(state.players[0]!.culturePool - before).toBe(30);
   });
 
   it('pays nothing without the card', () => {

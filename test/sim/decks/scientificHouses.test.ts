@@ -113,7 +113,7 @@ function raise(state: GameState, city: City, id: BuildingId): void {
 function slot(state: GameState, playerId: number, id: OrderId): void {
   const sc = playerById(state, playerId)!.statecraft;
   if (!sc.orders.includes(id)) sc.orders.push(id);
-  sc.slots.push({ card: id, sealedUntil: state.turn });
+  if (!orderDef(id).commission) sc.slots.push({ card: id, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -167,7 +167,7 @@ const S8: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardT
     band: 1,
     rarity: 'uncommon',
     type: 'civic',
-    text: "Finishing a science building or an empire building grants culture equal to its production cost.",
+    text: "Gaining a science building or an empire building grants culture equal to its production cost.",
   },
   {
     id: 'theRoyalReaders',

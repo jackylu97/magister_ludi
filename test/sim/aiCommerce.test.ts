@@ -379,7 +379,7 @@ describe('The Art Dealers', () => {
 });
 
 describe('Land Speculation', () => {
-  it('values six culture on the purchase of any hex', () => {
+  it('values five culture on the purchase of any hex', () => {
     const { state, player, towns } = board([6]);
     hold(state, 0, LAND_SPECULATION);
     const silk = giveLuxury(state, towns[0]!, 5, 4, 'silk');
@@ -388,7 +388,7 @@ describe('Land Speculation', () => {
     state.tileOwner[tileIndex(state.map, silk.col, silk.row)] = null;
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const want = explainLump({ culture: 6 }, ctx).total;
+    const want = explainLump({ culture: 5 }, ctx).total;
     const term = hexPurchaseRiderTerm(ctx, silk, 75)!;
     expect(term).not.toBeNull();
     expect(term.value).toBe(want);
@@ -433,22 +433,21 @@ describe('Land Speculation', () => {
     }
   });
 
-  it('is priced at the seat’s pace of buying hexes, on every hex since it has no tile test', () => {
+  it('prices claimed hexes at the seat’s pace of founding towns and buying land', () => {
     const { state, player, towns } = board([6]);
-    giveLuxury(state, towns[0]!, 4, 4, 'silk');
     player.tilesPurchased = 4;
     bumpRevision(state);
     // No hex in the book: the seat's own ground stands in, at the first price.
     const base = valueContext(state, player);
     const ctx: ValueContext = { ...base, wants: { ...base.wants, gold: [] } };
     const owned = ownedTiles(state, towns[0]!).length;
-    const each = valueOfYields({ culture: 6 }, ctx);
+    const each = valueOfYields({ culture: 5 }, ctx);
     // The four bought, with the table's cautious default for the prior's turns.
     const prior = aiJson.score.commission.priorTurns;
     const fallback =
       (aiJson.score.tallyForecast.hexClaimed * aiJson.score.commission.priorShare) /
       aiJson.priorities.horizonTurns;
-    const rate = (4 + fallback * prior) / (state.turn + prior);
+    const rate = (4 + fallback * prior) / (state.turn + prior) + (owned - 1) / state.turn;
     // Batch DS4 removed the tile test, so every owned hex is admitted and the
     // share is the whole.
     expect(owned).toBeGreaterThan(0);

@@ -37,9 +37,6 @@ import {
   explainCardPercentYields,
   payWindfallGrants,
   recordScalingOccasion,
-  slotOrderAt,
-  slotOrderError,
-  slotTypesOf,
   stripRefs,
   tallyOf,
 } from '../../../src/sim/statecraft';
@@ -50,7 +47,6 @@ import {
   ORDER_IDS,
   isCharter,
   orderDef,
-  orderFitsSlot,
   orderIsDealt,
   ordersForDecks,
 } from '../../../src/sim/statecraftData';
@@ -88,24 +84,6 @@ function hold(state: GameState, playerId: number, ...ids: readonly OrderId[]): v
   const sc = playerById(state, playerId)!.statecraft;
   for (const id of ids) if (!sc.orders.includes(id)) sc.orders.push(id);
   bumpRevision(state);
-}
-
-/**
- * Seats a card for seat 0 in the first empty chair it fits, through the slot
- * verb, so a commission's reward can resize the council. Returns the chair.
- */
-function seatInChair(state: GameState, id: OrderId): number {
-  hold(state, 0, id);
-  const player = playerById(state, 0)!;
-  const chairs = slotTypesOf(player.statecraft);
-  const index = player.statecraft.slots.findIndex(
-    (slotted, chair) => slotted === null && orderFitsSlot(id, chairs[chair]!),
-  );
-  expect(index, `an empty chair for ${id}`).toBeGreaterThanOrEqual(0);
-  expect(slotOrderError(state, 0, id, index)).toBeNull();
-  slotOrderAt(state, player, id, index);
-  bumpRevision(state);
-  return index;
 }
 
 /** One town of the given size for this seat, with an empty queue. The first is the capital. */
@@ -268,7 +246,7 @@ describe('Magisterial batch MG4: the Orders held', () => {
     const state = bareState();
     town(state, 0, 5, 5);
     const sc = playerById(state, 0)!.statecraft;
-    const chair = seatInChair(state, ROLL_OF_THE_SENATE);
+    hold(state, 0, ROLL_OF_THE_SENATE);
     hold(state, 0, ...fillers(6));
     // Nine held, this card among them.
     expect(commissionProgress(state, 0, ROLL_OF_THE_SENATE)[0]).toMatchObject({ have: 7, need: 8, met: false });
@@ -284,7 +262,7 @@ describe('Magisterial batch MG4: the Orders held', () => {
     expect(reports[0]!.lines).toEqual(['one more Wildcard chair']);
     expect(sc.chairsWon).toBe(1);
     expect(sc.slots.length).toBe(chairs + 1);
-    expect(sc.slots[chair]).toBeNull();
+    expect(sc.slots[sc.slots.length - 1]).toBeNull();
     expect(commissionFulfilledTurn(sc, ROLL_OF_THE_SENATE)).toBe(state.turn);
     // A fulfilled commission stays in the collection, and still counts.
     expect(ordersHeldCount(state, 0)).toBe(8);
@@ -376,10 +354,9 @@ describe('Magisterial batch MG4: Commission: The Eighth Wonder', () => {
     const own = town(state, 0, 3, 5);
     const rival = town(state, 1, 14, 5);
     const sc = playerById(state, 0)!.statecraft;
-    // Held and not yet seated, the card counts nothing.
-    hold(state, 0, EIGHTH_WONDER);
+    // Events before the draft do not count.
     realiseItem(state, own, { kind: 'building', id: 'stonehenge' as never });
-    seatInChair(state, EIGHTH_WONDER);
+    hold(state, 0, EIGHTH_WONDER);
     expect(tallyOf(sc, EIGHTH_WONDER)).toBe(0);
     // A rival's wonder is not this empire's, and a building is not a wonder.
     realiseItem(state, rival, { kind: 'building', id: 'greatLibrary' as never });
@@ -401,7 +378,7 @@ describe('Magisterial batch MG4: Commission: The Eighth Wonder', () => {
     const rival = town(state, 1, 14, 5);
     const sc = playerById(state, 0)!.statecraft;
     realiseItem(state, rival, { kind: 'building', id: 'greatLibrary' as never });
-    seatInChair(state, EIGHTH_WONDER);
+    hold(state, 0, EIGHTH_WONDER);
     const culture = (): number =>
       explainCardEmpireYields(state, 0)
         .filter((line) => line.card === EIGHTH_WONDER)
@@ -450,11 +427,10 @@ describe('Magisterial batch MG4: Commission: The Wonder of the Age', () => {
     const sc = player.statecraft;
     city.queue = [{ kind: 'building', id: 'pyramids' as never }];
     bumpRevision(state);
-    // Held and not seated: nothing is counted.
-    hold(state, 0, WONDER_OF_THE_AGE);
+    // Production banked before the draft does not count.
     expect(banked(state, city)).toBeGreaterThan(0);
     expect(tallyOf(sc, WONDER_OF_THE_AGE)).toBe(0);
-    seatInChair(state, WONDER_OF_THE_AGE);
+    hold(state, 0, WONDER_OF_THE_AGE);
     const first = banked(state, city);
     expect(first).toBeGreaterThan(0);
     expect(tallyOf(sc, WONDER_OF_THE_AGE)).toBeCloseTo(first, 9);
@@ -486,7 +462,7 @@ describe('Magisterial batch MG4: Commission: The Wonder of the Age', () => {
     town(state, 0, 3, 5);
     const player = playerById(state, 0)!;
     const sc = player.statecraft;
-    const chair = seatInChair(state, WONDER_OF_THE_AGE);
+    hold(state, 0, WONDER_OF_THE_AGE);
     recordScalingOccasion(state, 0, 'wonderProduction', 1499);
     expect(runCommissions(state)).toEqual([]);
     recordScalingOccasion(state, 0, 'wonderProduction', 1);
@@ -499,6 +475,6 @@ describe('Magisterial batch MG4: Commission: The Wonder of the Age', () => {
     expect(player.culturePool - culture).toBe(250);
     expect(sc.chairsWon).toBe(1);
     expect(sc.slots.length).toBe(chairs + 1);
-    expect(sc.slots[chair]).toBeNull();
+    expect(sc.slots[sc.slots.length - 1]).toBeNull();
   });
 });

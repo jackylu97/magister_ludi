@@ -187,7 +187,7 @@ const S7: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardT
     band: 1,
     rarity: 'uncommon',
     type: 'economic',
-    text: "While you hold at most five towns, your towns build buildings and wonders 20% faster.",
+    text: "Your towns of eight or more citizens build buildings and wonders 20% faster.",
   },
   {
     id: 'enduringInstitutions',
@@ -287,7 +287,7 @@ describe('the register', () => {
       "+2 food in every city per building there that supplies science",
     ]);
     expect(said('theFreeCities')).toEqual([
-      "while you hold at most 5 cities: +20% production toward buildings; +20% production toward wonders",
+      "+20% production toward buildings and +20% production toward wonders, in every city of 8 or more citizens",
     ]);
     expect(said('enduringInstitutions')).toEqual([
       "+20% production in every city holding an empire building",
@@ -412,7 +412,7 @@ describe('Tier I', () => {
     expect(townLines(state, other, 'theCommonTables', 'food')).toBe(0);
   });
 
-  it('The Free Cities: buildings and wonders a fifth faster while the seat holds five towns, and not at six', () => {
+  it('The Free Cities: towns of eight citizens build buildings and wonders a fifth faster', () => {
     const state = bench();
     const sites: readonly [number, number][] = [
       [2, 2],
@@ -423,14 +423,15 @@ describe('Tier I', () => {
     ];
     const towns = sites.map(([col, row]) => town(state, 0, col, row));
     const city = towns[0]!;
+    city.population = 8;
     slot(state, 0, 'theFreeCities');
     expect(toward(state, city, 'theFreeCities', 'building', 'granary')).toBe(20);
     expect(toward(state, city, 'theFreeCities', 'building', 'forum')).toBe(20);
     expect(toward(state, city, 'theFreeCities', 'wonder', 'pyramids')).toBe(20);
-    expect(toward(state, towns[4]!, 'theFreeCities', 'building', 'granary')).toBe(20);
+    expect(toward(state, towns[4]!, 'theFreeCities', 'building', 'granary')).toBe(0);
     expect(toward(state, city, 'theFreeCities', 'unit', 'warrior')).toBe(0);
-    // A sixth town switches it off everywhere.
-    town(state, 0, 14, 8);
+    city.population = 7;
+    bumpRevision(state);
     expect(toward(state, city, 'theFreeCities', 'building', 'granary')).toBe(0);
     expect(toward(state, city, 'theFreeCities', 'wonder', 'pyramids')).toBe(0);
   });

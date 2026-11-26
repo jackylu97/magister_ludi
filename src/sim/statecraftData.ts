@@ -1751,6 +1751,7 @@ export type CombatCondition =
 
 /** What a strength line counts, when it counts something. */
 export type CombatScaleCount =
+  | 'authoritySurplus'
   | 'greatPersonFamilies'
   | 'faithIncome'
   | 'followingCities'
@@ -2328,6 +2329,7 @@ export type TileCondition =
 
 /** What `basis: 'count'` counts. Each has exactly one arm in `countOf`. */
 export type CountKind =
+  | 'happinessSurplus'
   /** Distinct luxuries the empire controls. `controlledResources`. */
   | 'uniqueLuxuries'
   /** Improved luxury *copies* — duplicates count. `resourceCopies` summed. */
@@ -3552,6 +3554,10 @@ export const WORLD_FIRST_KINDS: readonly FirstKind[] = ['techWorld'];
  * nonsense to count. Two vocabularies, each closed, each read in one place.
  */
 export type TallyOccasion =
+  | 'commissionMet'
+  | 'buildingPurchased'
+  | 'citizenSpent'
+  | 'pillageTrader'
   /** An explicit Order seating; automatic council rearrangements do not count. */
   | 'orderSeated'
   /** A draft was rerolled while the card was seated. */
@@ -3659,13 +3665,6 @@ export type TallyOccasion =
    * batch E4.
    */
   | 'hexClaimed'
-  /**
-   * A **building bought with gold** at the purchase counter — A Guild
-   * Commission (Commerce, Tier III). Written in `purchaseItemAt` where the gold
-   * leaves, beside `goldSpent`, and only for a building: a unit bought at the
-   * same counter is not one.
-   */
-  | 'buildingBoughtWithGold'
   /**
    * A **season** started in one of this empire's towns: The Founding Vows and
    * The Rogations. Since Devotion batch DV4 (the triage's reading 9) it is
@@ -3823,6 +3822,7 @@ export type TallyOccasion =
 
 /** Every tally occasion, for the register test that pins the hooks. */
 export const TALLY_OCCASIONS: readonly TallyOccasion[] = [
+  'commissionMet', 'buildingPurchased', 'citizenSpent', 'pillageTrader',
   'orderSeated',
   'draftRerolled',
   'orderGained',
@@ -3838,7 +3838,6 @@ export const TALLY_OCCASIONS: readonly TallyOccasion[] = [
   'cityCaptured',
   'wonderOrCapitalCaptured',
   'hexClaimed',
-  'buildingBoughtWithGold',
   'riteStarted',
   'foreignCityConverted',
   'rankEarned',
@@ -4749,6 +4748,10 @@ export type ActionRuleId =
  * to a card is a JSON row rather than a change to the wild's own module.
  */
 export type BehaviorRuleId =
+  | 'holySitesCountAsAcademies'
+  | 'convertCapturedTown'
+  | 'empireBuildingCountsAsWonderCompletion'
+  | 'doubleCapturedDestinationRoutes'
   /**
    * The wild never attacks this empire. Theft continues.
    *
@@ -5566,6 +5569,8 @@ export type OfferRiderScope =
  * one function ever sees the base again.
  */
 export type WindfallOccasion =
+  | 'citizenSpent'
+  | 'hexClaimed'
   | 'proclamationMade'
   | 'ageEntered'
   /** A forest felled (`chopFeature`). */
@@ -6069,13 +6074,6 @@ export type OccasionMeasure =
    */
   | 'hexesPillaged'
   /**
-   * The **great-person works and world wonders inside the captured town's
-   * borders**, read before the town changed hands (Dominion batch D6, Looted
-   * Art). Filled only on the `capture` occasion
-   * (`WindfallOccasionFacts.worksAndWonders`).
-   */
-  | 'worksAndWonders'
-  /**
    * **What the unit the occasion is about costs this empire to build now**
    * (Dominion batch D7, The Legions' Labour). Filled only on the `disband`
    * occasion, and never for a unit raised for free
@@ -6117,6 +6115,11 @@ export type OccasionMeasure =
 
 /** What a rider adds on top of the occasion's own payout. */
 export interface WindfallGrantSpec {
+  /** Reuse the founding road when another town joins the empire. */
+  roads?: true;
+  experienceAllMilitary?: number;
+  /** Retirement retains the value of ranks earned by the unit. */
+  lastingTownYieldsPerRank?: Partial<Record<CityYieldKey, number>>;
   /** The captured town adds this amount to its income each turn. */
   permanentTownYield?: true;
   orderDraft?: true;
@@ -7212,6 +7215,8 @@ export interface CardPaysEffect extends CardYieldBag {
    * payee (`cardRouteYieldLines`).
    */
   payee?: 'host';
+  /** A route can pay this line directly to its origin city. */
+  payTo?: 'origin';
 }
 
 /**
@@ -7668,6 +7673,7 @@ interface CardUnitStatEffect {
     | 'fortified'
     | 'grassOrPlains'
     | 'ownTownKeepingRite'
+    | 'ownTown'
     | 'connectedTown';
   /**
    * Narrows the stat to *the town the piece was trained in*. Absent means every
@@ -9342,7 +9348,7 @@ export interface CardLevyEffect {
    */
   rank?: RankId;
   /** What a levy leaves on the town that raised it. */
-  after?: { turns: number; every: number; effects: CardEffect[] };
+  after?: { on?: 'citizenSpent'; turns: number; every: number; effects: CardEffect[] };
   /**
    * **The citizen comes home** after this many turns, for The Mit'a
    * (Expansionist batch E1). `levyAt` writes the return turn on the town that
@@ -10372,7 +10378,7 @@ export interface CardPeriodicEffect {
    * Which bank the boon lands in. `'renown'` was a bank too until batch TT1,
    * when Chronology's renown, its only row, was cut.
    */
-  pays: CityYieldKey;
+  pays: CityYieldKey | 'freeRerolls';
   /** The flat figure, or what one helping of `count` pays. Default one. */
   amount?: number;
   /** …or the figure is this count's answer. See `CountKind`. */
@@ -10911,6 +10917,7 @@ export interface OrderSlotGrant {
  *     Curiosities).
  */
 export type OnDraftGrant =
+  | Extract<CompletionGrant, { grant: 'freeRerolls' }>
   | Extract<CompletionGrant, { grant: 'tech' }>
   | { grant: 'citizensInEveryTown'; amount: number }
   | (Extract<CompletionGrant, { grant: 'unit' }> & { count?: number; toEveryTown?: CityScope })
@@ -10980,6 +10987,11 @@ interface OnDraftForeignCard {
  * measured.
  */
 export type CommissionFigure =
+  | 'namedWorkHexes'
+  | 'researchBeforeAlchemyComplete'
+  | 'foreignTownsFollowing'
+  | 'foreignFollowingPopulation'
+  | 'townPopulation'
   | 'authoritySurplus'
   | 'dealPartners'
   | 'publicWorks'
@@ -11137,6 +11149,11 @@ export type CommissionFigure =
 
 /** Every figure, for validation and the register test. */
 export const COMMISSION_FIGURES: readonly CommissionFigure[] = [
+  'namedWorkHexes',
+  'researchBeforeAlchemyComplete',
+  'foreignTownsFollowing',
+  'foreignFollowingPopulation',
+  'townPopulation',
   'dealPartners',
   'publicWorks',
   'treasury',
@@ -11190,6 +11207,8 @@ export type CommissionGoal =
  * sibling for towns rather than for hexes.
  */
 interface GoalTowns {
+  /** The improvement that namedWorkHexes counts inside the empire. */
+  work?: ImprovementId;
   /** The minimum population of each town that counts toward `townsAtPopulation`. */
   populationAtLeast?: number;
   /**

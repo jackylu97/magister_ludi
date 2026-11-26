@@ -20,6 +20,7 @@ import { describe, expect, it } from 'vitest';
 
 import { foundCityAt, refreshCityDerived, settleProductionWindfall } from '../../../src/sim/cities';
 import { applyCommand } from '../../../src/sim/commands';
+import { applyCombat } from '../../../src/sim/combat';
 import { getTileAt } from '../../../src/sim/map';
 import {
   availableRites,
@@ -31,7 +32,6 @@ import {
   performRiteAt,
   riteError,
   riteUnitTargets,
-  proclamationHealingTargets,
   riteTeachingCard,
 } from '../../../src/sim/religion';
 import { cardPressureSources, liveUnitEffects } from '../../../src/sim/statecraft/evaluator';
@@ -42,6 +42,7 @@ import {
   type Player,
   bumpRevision,
   createUnit,
+  cityReligion,
   playerById,
 } from '../../../src/sim/state';
 import {
@@ -193,7 +194,8 @@ describe('a rite started is a season', () => {
     const city = town(state, 0, 5, 5);
     const player = faithful(state);
     slot(state, 0, ROGATIONS);
-    slot(state, 0, 'theHostRestored' as OrderId);
+    player.statecraft.commissionsFulfilled = [{ card: 'theHostRestored', turn: state.turn }];
+    bumpRevision(state);
     expect(riteDef('restoringOfTheHost').atOnce).toBeUndefined();
     expect(riteError(state, 0, city.id, 'restoringOfTheHost')).not.toBeNull();
     performRiteAt(state, player, city, FASTING);
@@ -513,24 +515,20 @@ describe('the current rite rules', () => {
     expect(cardPressureSources(state, rival.ownerId).some(entry => entry.source.includes('Bell Tower'))).toBe(false);
   });
 
-  it('previews the same wounded units the Field Mass heals on a final charge', () => {
+  it('converts a captured town while its conversion still counts for The Mission', () => {
     const state = bareState(24, 10);
     const home = town(state, 0, 3, 4);
-    religionAt(state, home, [home]);
-    const speaker = createUnit(state, 0, 'apostle', 3, 4);
-    speaker.chargesLeft = 1;
-    const wounded = createUnit(state, 0, 'warrior', 6, 4);
-    const far = createUnit(state, 0, 'warrior', 7, 4);
-    const enemy = createUnit(state, 1, 'warrior', 3, 5);
-    const healthy = createUnit(state, 0, 'warrior', 4, 4);
-    for (const unit of [wounded, far, enemy, speaker]) unit.hp = 40;
-    expect(proclamationHealingTargets(state, 0, speaker, speaker)).toEqual([]);
+    const faith = religionAt(state, home, [home]);
+    const rival = town(state, 1, 9, 4);
+    const raider = createUnit(state, 0, 'warrior', 8, 4);
+    rival.hp = 1;
+    state.players[0]!.statecraft.orders.push('theMission');
     slot(state, 0, 'theFieldMass');
-    expect(proclamationHealingTargets(state, 0, speaker, speaker)).toEqual([wounded]);
-    const full = healthy.hp;
-    expect(applyCommand(state, { type: 'proclaim', playerId: 0, unitId: speaker.id }).ok).toBe(true);
-    expect([wounded.hp, far.hp, enemy.hp, healthy.hp]).toEqual([65, 40, 40, full]);
-    expect(state.units).not.toContain(speaker);
+    const result = applyCombat(state, raider.id, rival);
+    expect(result.ok, result.ok ? '' : result.error).toBe(true);
+    expect(rival.ownerId).toBe(0);
+    expect(cityReligion(rival)).toBe(faith);
+    expect(tallyOf(state.players[0]!.statecraft, 'theMission')).toBe(1);
   });
 
   it('keeps the Vigil on the original soldiers while the Host heals whoever is in range now', () => {
@@ -542,7 +540,8 @@ describe('the current rite rules', () => {
     const enemy = createUnit(state, 1, 'warrior', 4, 6);
     for (const u of [first, late, enemy]) { u.hp = 20; u.hasAttacked = true; }
     player.charteredRites.push('vigilOfArms');
-    slot(state, 0, 'theHostRestored' as OrderId);
+    player.statecraft.commissionsFulfilled = [{ card: 'theHostRestored', turn: state.turn }];
+    bumpRevision(state);
     expect(riteUnitTargets(state, 0, 'vigilOfArms', c)).toEqual([first]);
     performRiteAt(state, player, c, 'vigilOfArms');
     const gains = (u: typeof first) => liveUnitEffects(state, u).filter(one => one.card === 'vigilOfArms');

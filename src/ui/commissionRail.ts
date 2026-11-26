@@ -50,7 +50,7 @@ import type { Game } from '../sim/game';
 import type { GameState } from '../sim/state';
 import { describeCard } from '../sim/statecraft';
 import { type OrderId, orderDef } from '../sim/statecraftData';
-import { seatedCommissions } from '../sim/commissions';
+import { openCommissions } from '../sim/commissions';
 import { commissionCounters } from './commissionGoal';
 import { orderSuitFace } from './deckBadges';
 import { element } from './dom';
@@ -61,7 +61,7 @@ import { type GoalCounter, counterFigure, counterShare, goalCounterNode } from '
 export interface CommissionRail {
   /** The fixed column. `main.ts` mounts it; nothing else touches it. */
   readonly root: HTMLElement;
-  /** Re-reads the seat's seated commissions and redraws when they changed. */
+  /** Re-read open commissions and redraw when their progress changes. */
   render(): void;
   /** Empties the rail. */
   dispose(): void;
@@ -121,14 +121,14 @@ interface CommissionChip {
 }
 
 /**
- * The chips this seat should see now: every seated commission in chair order,
+ * The chips this seat should see now: every open commission in collection order,
  * then every commission fulfilled in the resolution that has just run.
  */
 export function commissionChips(state: GameState, playerId: number): CommissionChip[] {
   const sc = state.players[playerId]?.statecraft;
   if (!sc) return [];
   const chips: CommissionChip[] = [];
-  for (const card of seatedCommissions(sc)) {
+  for (const card of openCommissions(sc)) {
     chips.push(chipFor(state, playerId, card, false));
   }
   for (const row of sc.commissionsFulfilled ?? []) {
@@ -183,7 +183,7 @@ export function createCommissionRail(options: CommissionRailOptions): Commission
 
   const root = element('div', 'commission-rail');
   root.id = 'hud-commissions';
-  root.setAttribute('aria-label', 'Your seated commissions');
+  root.setAttribute('aria-label', 'Your open commissions');
   root.hidden = true;
   const list = element('ul', 'commission-list');
   root.append(list);

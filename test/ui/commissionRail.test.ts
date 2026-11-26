@@ -21,7 +21,6 @@ import { createGame } from '../sim/newGameHelpers';
 import { settleCampBounty } from '../../src/sim/camps';
 import { runCommissions } from '../../src/sim/commissions';
 import { type GameState, bumpRevision, playerById } from '../../src/sim/state';
-import { slotOrderAt, unslotOrderAt } from '../../src/sim/statecraft';
 import type { OrderId } from '../../src/sim/statecraftData';
 import {
   CHIP_CAP,
@@ -37,7 +36,7 @@ import {
   commissionChips,
   moreWords,
 } from '../../src/ui/commissionRail';
-import { STANDING_NOTE, commissionCounters, commissionStanding } from '../../src/ui/commissionGoal';
+import { commissionCounters, commissionStanding } from '../../src/ui/commissionGoal';
 import { counterFigure } from '../../src/ui/goalCounter';
 import { found } from '../sim/statecraftHelpers';
 
@@ -53,13 +52,10 @@ function solo(): GameState {
   }).state;
 }
 
-function seat(state: GameState, id: OrderId): number {
+function hold(state: GameState, id: OrderId): void {
   const player = playerById(state, 0)!;
   if (!player.statecraft.orders.includes(id)) player.statecraft.orders.push(id);
-  const index = player.statecraft.slots.findIndex((slot) => slot === null);
-  slotOrderAt(state, player, id, index);
   bumpRevision(state);
-  return index;
 }
 
 function clearCamp(state: GameState): void {
@@ -68,16 +64,16 @@ function clearCamp(state: GameState): void {
 }
 
 describe('the chips', () => {
-  it('show nothing with no commission seated', () => {
+  it('show nothing with no open commission', () => {
     const state = solo();
     expect(commissionChips(state, 0)).toEqual([]);
   });
 
-  it('show one chip per seated commission, in chair order, with the count in words', () => {
+  it('show one chip per open commission, in collection order, with the count in words', () => {
     const state = solo();
     found(state, 0);
-    seat(state, FRONTIER);
-    seat(state, STRONGROOM);
+    hold(state, FRONTIER);
+    hold(state, STRONGROOM);
     clearCamp(state);
     // A quarter of The Strongroom's goal, which is 1,500 gold since Commerce
     // batch T1.
@@ -98,22 +94,19 @@ describe('the chips', () => {
     expect(chipRing(chips[1]!)).toBe(25);
   });
 
-  it('drop a commission taken out of its chair, whose card keeps the count', () => {
+  it('shows open progress without a chair', () => {
     const state = solo();
     found(state, 0);
-    const index = seat(state, FRONTIER);
+    hold(state, FRONTIER);
     clearCamp(state);
-    unslotOrderAt(playerById(state, 0)!, index);
-    expect(commissionChips(state, 0)).toEqual([]);
-    expect(commissionStanding(state, 0, FRONTIER)).toBe('held');
+    expect(commissionChips(state, 0).map(chip => chip.card)).toEqual([FRONTIER]);
     expect(commissionCounters(state, 0, FRONTIER).map(counterFigure)).toEqual(['1 / 2']);
-    expect(STANDING_NOTE.held).toMatch(/^Not seated\. Progress is kept/);
   });
 
   it('read "Fulfilled · reward paid" the turn after the goal is met, and are gone after that', () => {
     const state = solo();
     found(state, 0);
-    seat(state, FRONTIER);
+    hold(state, FRONTIER);
     clearCamp(state);
     clearCamp(state);
     runCommissions(state);
@@ -133,7 +126,7 @@ describe('the chips', () => {
   it('fingerprint the count, the seat and the fulfilment', () => {
     const state = solo();
     found(state, 0);
-    seat(state, FRONTIER);
+    hold(state, FRONTIER);
     const before = chipsFingerprint(commissionChips(state, 0), 0);
     expect(chipsFingerprint(commissionChips(state, 0), 1)).not.toBe(before);
     clearCamp(state);

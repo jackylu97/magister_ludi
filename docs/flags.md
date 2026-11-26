@@ -3871,12 +3871,13 @@ The user settled the conflicts and open questions of the synergy pass in chat. T
 
 ### Synergy build status (2026-11-25)
 
-The confirmed rows and listed defaults in
+The initial confirmed rows and listed defaults in
 `docs/plans/synergy-changes-for-astra-2026-11-25.md` are implemented on `decks`.
 Commissions track from draft and need no chair. Typecheck, all 13,350 tests and
 the production build passed. Both recorded bot games replayed exactly.
 `docs/audit/synergy-implementation-2026-11-25.md` records the implementation.
 `docs/plans/synergy-build-2026-11-25.md` records validation and the UI exports.
+The H and U rulings arrived during validation and will join the same release.
 
 ### Part H of the synergy pass and the quest list (ruled 2026-11-25)
 

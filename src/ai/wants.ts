@@ -117,6 +117,7 @@ import {
   // Bot batch BP6: a want's step toward an open commission.
   commissionPullTerm,
   ordinaryBuildingPullTerm,
+  surplusPointWorth,
   holdsHexPurchaseRider,
 } from './value';
 import {
@@ -210,6 +211,7 @@ import {
   buildingRelicOffer,
 } from '../sim/statecraft';
 import { type OrderId } from '../sim/statecraftData';
+import { authorityOf } from '../sim/meters';
 import { techDef } from '../sim/techData';
 import {
   UNIT_TYPE_IDS,
@@ -546,10 +548,8 @@ function purchasingPlan(
       // race's own share through the same door the queue and the beeline use.
       const race = raceTerm(ctx, { kind: 'building', id });
       if (race !== null) terms.push(race);
-      // **A step toward an open commission** (bot batch BP6, B12): a building
-      // bought with gold, for a goal that counts them (A Guild Commission).
-      const pull = commissionPullTerm(ctx, { occasion: 'buildingBoughtWithGold', count: 1 });
-      if (pull !== null) terms.push(pull);
+      const bought = commissionPullTerm(ctx, { occasion: 'buildingPurchased', count: 1 });
+      if (bought !== null) terms.push(bought);
       const completion = ordinaryBuildingPullTerm(ctx, id);
       if (completion !== null) terms.push(completion);
       wants.push(want(`${buildingDef(id).name} at ${city.name}`, 'gold', reach, city, item, terms));
@@ -1228,6 +1228,8 @@ function faithPlan(
       if (bridge !== null) terms.push(bridge);
       const race = raceTerm(ctx, { kind: 'building', id });
       if (race !== null) terms.push(race);
+      const bought = commissionPullTerm(ctx, { occasion: 'buildingPurchased', count: 1 });
+      if (bought !== null) terms.push(bought);
       const completion = ordinaryBuildingPullTerm(ctx, id);
       if (completion !== null) terms.push(completion);
       wants.push(want(`${buildingDef(id).name} at ${city.name}`, 'faith', reach, city, item, terms));
@@ -2394,6 +2396,12 @@ function meterPrice(
   // worth less than the loss it saves. Authority keeps the ceiling.
   const room = meter === 'happiness' ? happinessRoom(ctx.state, ctx.playerId) : null;
   const deficit = deficitPointLoss(ctx, meter, room === null ? undefined : room.room);
+  const spare = room?.room ?? authorityOf(ctx.state, ctx.playerId);
+  const cardWorth = surplusPointWorth(ctx, meter, spare);
+  if (cardWorth > 0) {
+    const base = Math.max(prior, Math.min(high, short > 0 ? chain!.payoff / short : 0));
+    return { price: base + cardWorth, note: `the next point also earns ${round(cardWorth)} from active cards` };
+  }
   const marginal = short <= 0 ? 0 : chain!.payoff / short;
   if (deficit > prior && deficit >= marginal) {
     const capped = meter === 'authority' && deficit > high;

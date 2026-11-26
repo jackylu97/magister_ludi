@@ -65,7 +65,7 @@ function slot(state: GameState, playerId: number, id: string): void {
   const sc = playerById(state, playerId)!.statecraft;
   const card = id as OrderId;
   if (!sc.orders.includes(card)) sc.orders.push(card);
-  sc.slots.push({ card, sealedUntil: state.turn });
+  if (!orderDef(card).commission) sc.slots.push({ card, sealedUntil: state.turn });
   bumpRevision(state);
 }
 

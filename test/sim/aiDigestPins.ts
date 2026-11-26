@@ -1384,9 +1384,13 @@ interface DigestFileSystem {
 // updated bot forecasts. Both measured games completed 120 turns without
 // warnings or stalls, and both saved command logs replayed exactly.
 // See docs/audit/deck-review-validation-2026-11-24.md.
+// Version 269 changes the card pools, collection-based commissions, reroll
+// prices and bot appraisals. Both measured games completed without warnings
+// or stalls, and their saved logs replayed exactly. The standard game ended
+// on turn 110; the duel reached turn 120. See the November 25 synergy report.
 const DIGESTS = {
-  duel: '0d347766:439885',
-  standard: '7d94c54e:1071623',
+  duel: '53960c30:468439',
+  standard: '437a3642:1088030',
 };
 
 /** Check driver errors before comparing the state digest. */
@@ -1403,6 +1407,7 @@ export async function expectSixSeatDigest(sizeName: keyof typeof DIGESTS, played
     io.writeFileSync(`${reportDirectory}/${sizeName}.save.json`, saved);
     io.writeFileSync(`${reportDirectory}/${sizeName}.json`, JSON.stringify({
       sizeName, digest: digestOfState(played.game.state), turnsPlayed: played.turnsPlayed,
+      stateTurn: played.game.state.turn, winnerId: played.winnerId,
       warnings: played.warnings, stalled: played.stalled, commands: played.game.log.length,
       replayMatched,
     }, null, 2) + '\n');

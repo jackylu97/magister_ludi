@@ -98,11 +98,22 @@
           "on": {
             "test": "uniqueImprovement"
           },
-          "science": 3
+          "science": 2
+        },
+        {
+          "kind": "pays",
+          "where": "hex",
+          "basis": "count",
+          "within": "empire",
+          "science": 1,
+          "count": "chartersDrafted",
+          "on": {
+            "test": "uniqueImprovement"
+          }
         }
       ],
       "band": 3,
-      "text": "Unique improvements gain +3 science.",
+      "text": "Unique improvements gain +2 science, and +1 more for each charter you hold.",
       "rarity": "uncommon",
       "type": "civic"
     },
@@ -644,11 +655,18 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Every new town is one road away from the old ones.",
-      "text": "Each town you found is joined to your nearest town by road.",
+      "text": "Each town you found or capture is joined to your nearest town by road.",
       "effects": [
         {
           "kind": "foundingRider",
           "roads": true
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "capture",
+          "grant": {
+            "roads": true
+          }
         }
       ],
       "lastBand": 1
@@ -686,18 +704,37 @@
     },
     "theFoundingFurrow": {
       "name": "The Founding Furrow",
-      "decks": ["expansionist"],
+      "decks": [
+        "expansionist"
+      ],
       "band": 0,
       "line": "none",
       "rarity": "common",
       "type": "civic",
       "flavor": "The plough marks the wall before the first stone is laid.",
-      "text": "Founding a town grants culture equal to five times the number of towns you hold.",
+      "text": "Founding or capturing a town grants culture equal to five times the number of towns you hold.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "found",
-          "grant": { "yield": "culture", "amount": 5, "perCount": { "count": "cities" } }
+          "grant": {
+            "yield": "culture",
+            "amount": 5,
+            "perCount": {
+              "count": "cities"
+            }
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "capture",
+          "grant": {
+            "yield": "culture",
+            "amount": 5,
+            "perCount": {
+              "count": "cities"
+            }
+          }
         }
       ]
     },
@@ -1193,12 +1230,20 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "The road brings the trade, and the trade brings the town.",
-      "text": "Towns joined to your capital by road gain +4 production.",
+      "text": "Towns joined to your capital by road gain +4 production and +1 happiness.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
           "production": 4,
+          "scope": {
+            "test": "connected"
+          }
+        },
+        {
+          "kind": "happiness",
+          "amount": 1,
+          "per": "city",
           "scope": {
             "test": "connected"
           }
@@ -1633,20 +1678,30 @@
     },
     "veteranColonies": {
       "name": "Veteran Colonies",
-      "decks": ["expansionist"],
+      "decks": [
+        "expansionist"
+      ],
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Twenty years of marching, then a plot of land.",
-      "text": "A military unit in one of your towns may retire. The town gains a citizen.",
+      "text": "A military unit in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "disband",
-          "class": { "category": "military" },
+          "class": {
+            "category": "military"
+          },
           "inTown": true,
-          "grant": { "citizens": 1 }
+          "grant": {
+            "citizens": 2,
+            "lastingTownYieldsPerRank": {
+              "food": 4,
+              "production": 4
+            }
+          }
         }
       ]
     },
@@ -1695,7 +1750,7 @@
       "retired": true
     },
     "theEngineersYards": {
-      "name": "The Engineers' Yards",
+      "name": "Commission: The Engineers' Yards",
       "decks": [
         "expansionist"
       ],
@@ -1704,29 +1759,44 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "The yard is where the plans meet the timber.",
-      "text": "Improvements beside a manufactory gain +4 production.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "production": 4,
-          "on": {
-            "test": "all",
-            "of": [
+      "text": "Goal: hold two manufactories. Reward: improvements beside a manufactory gain +3 production.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "namedWorkHexes",
+            "count": 2,
+            "work": "manufactory"
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
               {
-                "test": "improved"
-              },
-              {
-                "test": "beside",
-                "of": {
-                  "test": "improvement",
-                  "improvement": "manufactory"
+                "kind": "pays",
+                "where": "hex",
+                "production": 3,
+                "on": {
+                  "test": "all",
+                  "of": [
+                    {
+                      "test": "improved"
+                    },
+                    {
+                      "test": "beside",
+                      "of": {
+                        "test": "improvement",
+                        "improvement": "manufactory"
+                      }
+                    }
+                  ]
                 }
               }
             ]
           }
-        }
-      ]
+        ]
+      }
     },
     "theTendedCountry": {
       "name": "The Tended Country",
@@ -2607,7 +2677,7 @@
       "retired": true
     },
     "theFreedomOfTheCity": {
-      "name": "The Freedom of the City",
+      "name": "Commission: The Freedom of the City",
       "decks": [
         "expansionist"
       ],
@@ -2616,19 +2686,30 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "A city that size makes its own laws, and pays for its own walls.",
-      "text": "The first time a town reaches 15 citizens, it gains production equal to forty times its population.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "sizeRecord",
-          "atPopulation": 15,
-          "grant": {
+      "text": "Goal: hold three towns of 15 or more citizens. Reward: each of your towns of 15 or more citizens gains production equal to forty times its population.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "townsAtPopulation",
+            "count": 3,
+            "populationAtLeast": 15
+          }
+        ],
+        "reward": [
+          {
+            "eachTown": true,
+            "scope": {
+              "test": "populationAtLeast",
+              "value": 15
+            },
             "yield": "production",
             "amount": 40,
-            "fromOccasion": "population"
+            "fromFigure": "townPopulation"
           }
-        }
-      ]
+        ]
+      }
     },
     "theToppingOut": {
       "name": "The Topping Out",
@@ -2993,16 +3074,20 @@
       "decks": [
         "expansionist"
       ],
-      "band": 4,
+      "band": 3,
       "line": "none",
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Every town sends hands to the one great building.",
-      "text": "Your towns may levy a citizen toward the Magnum Opus.",
+      "text": "Your towns may levy a citizen toward a wonder or the Magnum Opus.",
       "effects": [
         {
           "kind": "levy",
           "use": "opus"
+        },
+        {
+          "kind": "levy",
+          "use": "wonder"
         }
       ]
     },
@@ -3091,7 +3176,7 @@
       "retired": true
     },
     "theMeasureOfTheLand": {
-      "name": "The Measure of the Land",
+      "name": "Commission: The Measure of the Land",
       "decks": [
         "expansionist"
       ],
@@ -3100,23 +3185,36 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Count the land, and you know what the realm is worth.",
-      "text": "Every town gains +1 science for every 25 hexes your empire owns, at most +10.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "tilesInBorders",
-          "tile": {
-            "test": "all",
-            "of": []
-          },
-          "to": "science",
-          "amount": 1,
-          "per": 25,
-          "max": 10
-        }
-      ]
+      "text": "Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "hexesOwned",
+            "count": 120
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "city",
+                "basis": "count",
+                "count": "tilesInBorders",
+                "tile": {
+                  "test": "all",
+                  "of": []
+                },
+                "to": "science",
+                "amount": 1,
+                "per": 30
+              }
+            ]
+          }
+        ]
+      }
     },
     "theMotherCity": {
       "name": "The Mother City",
@@ -3924,6 +4022,55 @@
       ],
       "effects": [],
       "retired": true
+    },
+    "theKermis": {
+      "name": "The Kermis",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Every household brought something to the fair.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "food",
+          "amount": 1,
+          "count": "happinessSurplus"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "production",
+          "amount": 1,
+          "count": "happinessSurplus"
+        }
+      ],
+      "text": "Each town gains +1 food and +1 production for each point of spare happiness."
+    },
+    "theCenturiation": {
+      "name": "The Centuriation",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Surveyors marked each plot before the auction.",
+      "effects": [
+        {
+          "kind": "rulePercent",
+          "rule": "tilePurchase",
+          "percent": -50
+        }
+      ],
+      "text": "Your gold buys 100% more hexes."
     }
   },
   "doctrines": {
@@ -3965,7 +4112,7 @@
       "band": 1,
       "line": "none",
       "flavor": "The river gives the valley, and the desert keeps the rest.",
-      "text": "Worked tiles beside a river gain +1 food and +1 production. Towns away from fresh water cost 3 more happiness.",
+      "text": "Worked tiles beside a river gain +1 food and +1 production. Towns away from fresh water cost 1 more happiness.",
       "effects": [
         {
           "kind": "pays",
@@ -3978,7 +4125,7 @@
         },
         {
           "kind": "happiness",
-          "amount": -3,
+          "amount": -1,
           "per": "city",
           "scope": {
             "test": "notFreshwater"
@@ -4251,19 +4398,17 @@
       "band": 3,
       "line": "none",
       "flavor": "A full granary quiets a crowd. An empty treasury pays for it.",
-      "text": "Your citizens ask 20% less happiness. Your gold income is halved.",
+      "text": "Your citizens ask 25% less happiness. Your towns make 25% less gold.",
       "effects": [
         {
           "kind": "rulePercent",
           "rule": "happinessDemand",
-          "percent": -20
+          "percent": -25
         },
         {
           "kind": "percentYields",
           "yield": "gold",
-          "percent": -50,
-          "stage": "empire",
-          "empireIncome": true
+          "percent": -25
         }
       ]
     },

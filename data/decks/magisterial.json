@@ -2355,13 +2355,15 @@
     },
     "theCornerstone": {
       "name": "The Cornerstone",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 0,
       "rarity": "common",
       "type": "economic",
       "line": "none",
       "flavor": "The first stone is laid with a speech, and the rest are laid in silence.",
-      "text": "Towns build wonders and culture buildings 25% faster.",
+      "text": "Towns build wonders, culture buildings and public works 25% faster.",
       "effects": [
         {
           "kind": "productionBonus",
@@ -2373,6 +2375,12 @@
           "category": "building",
           "buildingCategory": "culture",
           "percent": 25
+        },
+        {
+          "kind": "productionBonus",
+          "category": "building",
+          "percent": 25,
+          "publicWork": true
         }
       ]
     },
@@ -2496,13 +2504,15 @@
     },
     "theKeepersOfWonders": {
       "name": "The Keepers of Wonders",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "common",
       "type": "civic",
       "line": "none",
       "flavor": "People sleep better near a thing that will outlast them.",
-      "text": "Each wonder you hold gives +2 happiness, and +1 food, production, science, culture and faith in its town.",
+      "text": "Each wonder you hold gives +2 happiness and +1 authority.",
       "effects": [
         {
           "kind": "pays",
@@ -2514,48 +2524,11 @@
         },
         {
           "kind": "pays",
-          "where": "city",
+          "where": "empire",
           "basis": "count",
-          "to": "food",
-          "count": "wonders",
+          "to": "authority",
           "amount": 1,
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "production",
-          "count": "wonders",
-          "amount": 1,
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "science",
-          "count": "wonders",
-          "amount": 1,
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "count": "wonders",
-          "amount": 1,
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "faith",
-          "count": "wonders",
-          "amount": 1,
-          "within": "city"
+          "count": "wonders"
         }
       ],
       "note": "A wonder you captured counts."
@@ -2611,19 +2584,21 @@
     },
     "theEncyclopedia": {
       "name": "The Encyclopedia",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "uncommon",
       "type": "civic",
       "line": "none",
       "flavor": "Everything known, in order from A to Z, and still not finished.",
-      "text": "Starts at +1 science and +1 culture for your empire. Gains +1 of each every time you gain an Order, complete a wonder or gain a great person.",
+      "text": "Starts at +3 science and +3 culture for your empire. Gains +3 of each every time you gain an Order, complete a wonder or fulfil a commission.",
       "effects": [
         {
           "kind": "pays",
           "where": "empire",
-          "science": 1,
-          "culture": 1
+          "science": 3,
+          "culture": 3
         },
         {
           "kind": "pays",
@@ -2631,11 +2606,11 @@
           "basis": "count",
           "to": "science",
           "count": "tally",
-          "amount": 1,
+          "amount": 3,
           "tally": "orderGained",
           "alsoTallies": [
             "wonderCompleted",
-            "greatPersonGained"
+            "commissionMet"
           ]
         },
         {
@@ -2644,11 +2619,11 @@
           "basis": "count",
           "to": "culture",
           "count": "tally",
-          "amount": 1,
+          "amount": 3,
           "tally": "orderGained",
           "alsoTallies": [
             "wonderCompleted",
-            "greatPersonGained"
+            "commissionMet"
           ]
         }
       ],
@@ -2990,7 +2965,7 @@
           }
         ]
       },
-      "note": "Only a wonder finished in one of your own cities while this card is seated meets the goal. A wonder you captured does not, and the Magnum Opus is not a wonder. After that, every wonder you hold pays each turn, those built before the goal and those you captured included."
+      "note": "Only a wonder finished in one of your own cities after you draft this card meets the goal. A wonder you captured does not, and the Magnum Opus is not a wonder. After that, every wonder you hold pays each turn, those built before the goal and those you captured included."
     },
     "magisterialTheRollOfTheSenate": {
       "name": "Commission: The Roll of the Senate",
@@ -3354,15 +3329,36 @@
       "retired": true
     },
     "theEnviousEye": {
-      "name": "The Envious Eye",
-      "decks": ["magisterial"],
+      "name": "Commission: The Envious Eye",
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "uncommon",
       "type": "economic",
       "line": "none",
       "flavor": "The king watched the rival's dome go up, and told his masons to start on something else.",
-      "text": "When a rival finishes a wonder you were building, your production moves to the next item.",
-      "effects": [{ "kind": "rule", "rule": "wonderHammersMoveOn" }],
+      "text": "Goal: complete two wonders. Reward: when a rival finishes a wonder you were building, your production is not lost and applied to the next item.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "wonderCompleted",
+            "count": 2
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "rule",
+                "rule": "wonderHammersMoveOn"
+              }
+            ]
+          }
+        ]
+      },
       "note": "It counts wherever the wonder stood in the queue. If the production covers the next item, that item is finished at once. A city with nothing else in its queue gets gold back, as it would without this card."
     },
     "magisterialTheIdealCity": {
@@ -3817,6 +3813,66 @@
         }
       ],
       "flavor": "The chairs stayed in place. Their occupants did not."
+    },
+    "theWorkersTown": {
+      "name": "The Workers' Town",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "A stone on the meeting hall named each family that worked there.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "citizenSpent",
+          "grant": {
+            "yield": "culture",
+            "amount": 5,
+            "fromOccasion": "population"
+          }
+        }
+      ],
+      "needsLevy": true,
+      "text": "Needs a levy. Each time a town spends a citizen, gain culture equal to five times its citizens."
+    },
+    "justicesCharter": {
+      "name": "The Justices' Charter",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Petitions arrived before the judges did.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "building": "assizeCourt"
+        }
+      },
+      "text": "Unlocks the Assize Court. Its town asks 15% less happiness."
+    },
+    "toolmakersCharter": {
+      "name": "The Vizierate",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "In the hall the builders compared their plans.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "building": "viziersHall"
+        }
+      },
+      "text": "Unlocks The Vizier's Hall. It gives +1 engineer renown a turn and +30% production while its town queues two or more items."
     }
   },
   "doctrines": {

@@ -320,8 +320,9 @@ describe('Commission: The Golden Bull (readings 18 and 19)', () => {
       'wildcard',
       'wildcard',
     ]);
-    council(state, 'imperium', [...military, ...economic, civic!, BULL, null]);
+    council(state, 'imperium', [...military, ...economic, civic!, null, null]);
     const held = player.statecraft.orders;
+    held.push(BULL);
     held.push(...ORDER_IDS.filter((id) => !held.includes(id)).slice(0, 12 - held.length));
     return { state, player };
   }
@@ -367,7 +368,7 @@ describe('Commission: The Golden Bull (readings 18 and 19)', () => {
     bumpRevision(state);
     expect(runCommissions(state)).toEqual([]);
     expect(player.statecraft.pendingDoctrine).toBeUndefined();
-    expect(player.statecraft.slots.some((slot) => slot?.card === BULL)).toBe(true);
+    expect(player.statecraft.orders).toContain(BULL);
   });
 
   it('waits in its chair while a Doctrine offer is waiting, and pays once it is answered', () => {
@@ -396,7 +397,7 @@ describe('Commission: The Golden Bull (readings 18 and 19)', () => {
     expect(commissionFigure(state, 0, 'councilInOrder')).toBe(1);
     expect(commissionRewardWaits(state, player, orderDef(BULL).commission!)).toBe(true);
     expect(runCommissions(state)).toEqual([]);
-    expect(player.statecraft.slots.some((slot) => slot?.card === BULL)).toBe(true);
+    expect(player.statecraft.orders).toContain(BULL);
     expect(commissionFulfilledTurn(player.statecraft, BULL)).toBeUndefined();
     // A seat whose decks hold no Doctrine waits the same way. Since batch DT3 the
     // decks deal Doctrines at this tier, so the test states what it needs: a seat
@@ -424,7 +425,7 @@ describe('Commission: The Golden Bull (readings 18 and 19)', () => {
     expect(doctrineBagFor(state, player, tier)).toEqual([]);
     expect(commissionRewardWaits(state, player, orderDef(BULL).commission!)).toBe(true);
     expect(runCommissions(state)).toEqual([]);
-    expect(player.statecraft.slots.some((slot) => slot?.card === BULL)).toBe(true);
+    expect(player.statecraft.orders).toContain(BULL);
   });
 });
 

@@ -686,8 +686,8 @@ describe('the schema, as landed', () => {
     // The Dominion and Magisterial revisions add twelve more live Orders between them.
     // The Open Market adds one live Commerce Order.
     // The Scientific and Devotion passes add 21 live Orders between them.
-    expect(live).toBe(564);
-    expect(ORDER_IDS.filter((id) => orderIsDealt(id))).toHaveLength(564);
+    expect(live).toBe(583);
+    expect(ORDER_IDS.filter((id) => orderIsDealt(id))).toHaveLength(583);
   });
 
   /**
@@ -1144,7 +1144,7 @@ describe('the rows in no pool — the retired shelf and the deferred halves', ()
         [...DECK_ROWS].filter((id) => !orderIsDealt(id) && orderDef(id).retired !== true),
       ).toHaveLength(0);
       // The generic set retired sixteen rows. The next two deck revisions retire ten more.
-      expect([...DECK_ROWS].filter((id) => orderDef(id).retired === true)).toHaveLength(509);
+      expect([...DECK_ROWS].filter((id) => orderDef(id).retired === true)).toHaveLength(508);
     }
   });
 

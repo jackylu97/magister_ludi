@@ -797,7 +797,7 @@ describe('the deck’s other shapes', () => {
     const state = bareState();
     const city = foundCityAt(state, 0, at(state, 5, 5));
     bumpRevision(state);
-    seatCard(state, 'theWideCountry' as OrderId);
+    hold(state, 'theWideCountry' as OrderId);
     const sc = playerById(state, 0)!.statecraft;
     expect(tallyOf(sc, 'theWideCountry' as OrderId)).toBe(0);
     playerById(state, 0)!.gold = 5000;

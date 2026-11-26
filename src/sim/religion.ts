@@ -84,6 +84,7 @@ import {
   removeUnit,
   spendFaith,
   buyWithFaith,
+  buyWithGold,
   unconvertCitizen,
   unitById,
 } from './state';
@@ -191,7 +192,7 @@ import {
 // `cities.ts`, which reaches this module — the cycle `cities.ts` and this file
 // have always stood in — so nothing here may be read at load time, and nothing
 // is: it is called from inside one arm of one verb.
-import { drawGreatPersonOffer } from './greatPeople';
+import { drawGreatPersonOffer, greatPersonBag } from './greatPeople';
 import { type ImprovementId, workForFamily } from './improvementData';
 import { improvementErrorAt } from './improvements';
 import { nextFloat } from './rng';
@@ -649,90 +650,19 @@ export function openFreeRung(state: GameState, player: Player): boolean {
 
 // --- the reroll -------------------------------------------------------------
 
-/**
- * What a reroll would cost, as the ordered lines the price is the fold of.
- *
- * `explainPurchaseCost`'s shape and rule 5's discipline: every line carries the
- * **difference** it makes to the running figure, so the sum of the list *is* the
- * price and no surface adds a total beside it. Three lines at most, in the order
- * a player would ask them —
- *
- *   1. what a fresh hand costs at all (`RerollConfig.base`);
- *   2. what the age adds, named by its numeral, and absent in an age whose
- *      multiplier is one;
- *   3. what the rerolls already taken add, absent for the first.
- *
- * The arithmetic is multiplicative and the print is additive, which is the same
- * bargain a purchase's currency conversion strikes: the rounding happens once,
- * at the end, and each line says how much of the total it is answerable for.
- *
- * A **belief** hand is not priced here: it has its own ladder
- * (`explainBeliefRerollCost` — the first asking free, then rising per asking on
- * that hand, reset with the next), separate from this lifetime count (the
- * user, 2026-09-06, evening). `rerollError` decides which question is being
- * asked by which hand is on the table.
- *
- * A **heavy** hand — a Doctrine draft or a great-person draft — is priced here
- * and adds a fourth line: the same ladder read at the same point, multiplied by
- * `RerollConfig.heavyMultiple` (ruled 2026-09-07, item q — *twice the Order
- * price, on the same ladder*). The line says **why** rather than "twice", so the
- * sentence survives a retune of the multiple and the amount carries the figure,
- * which is rule 5's bargain everywhere else in this file.
- */
 interface RerollPrice {
   lines: UnitCostLine[];
   total: number;
 }
 
-/**
- * Which hand a reroll is being priced for — and, in `settleReroll`, which one it
- * redeals.
- *
- * Four members and **one ladder** behind three of them: an Order draft, a
- * Doctrine draft and a great-person draft all read `PlayerStatecraft.rerollsTaken`
- * and all raise it, so rerolling any of the three makes the next reroll of all
- * three dearer (the ruling's own sentence). The fourth, `belief`, is the hand
- * with a ladder of its own (`explainBeliefRerollCost`) and is priced nowhere near
- * the other three.
- */
 export type RerollKind = 'order' | 'belief' | 'doctrine' | 'greatPerson';
 
-/**
- * Why a heavy hand costs what it costs, in the player's words — one line each,
- * and neither of them says a number.
- *
- * A table rather than a sentence composed at the call site, because these are
- * the only two heavy hands there are and a third would be a design decision
- * rather than a string somebody appends.
- */
-const HEAVY_WORD: Record<'doctrine' | 'greatPerson', string> = {
-  doctrine: 'A Doctrine is kept for good',
-  greatPerson: 'A name the whole world is drawing on',
-};
-
-/** Is this hand priced at the heavy multiple? The one reading of that question. */
-function isHeavyKind(kind: RerollKind): kind is 'doctrine' | 'greatPerson' {
-  return kind === 'doctrine' || kind === 'greatPerson';
-}
-
-/**
- * **Has this hand already had its free redraw?** The Rihla's stamp, read.
- *
- * One reading over the three offers that carry one, so "which hand is on the
- * table" and "has it been asked again" are answered from the same place. A
- * belief hand answers `true` — it is never the free arm's business, because its
- * own first asking is already free (`explainBeliefRerollCost`).
- */
-function offerWasRedrawn(player: Player, kind: RerollKind): boolean {
+function openDraft(player: Player, kind: RerollKind) {
   switch (kind) {
-    case 'order':
-      return player.statecraft.pendingOrder?.rerolled === true;
-    case 'doctrine':
-      return player.statecraft.pendingDoctrine?.rerolled === true;
-    case 'greatPerson':
-      return player.greatPersonOffer?.rerolled === true;
-    case 'belief':
-      return true;
+    case 'order': return player.statecraft.pendingOrder;
+    case 'doctrine': return player.statecraft.pendingDoctrine;
+    case 'greatPerson': return player.greatPersonOffer;
+    case 'belief': return null;
   }
 }
 
@@ -746,7 +676,7 @@ function offerWasRedrawn(player: Player, kind: RerollKind): boolean {
  */
 export function rihlaPaysFor(state: GameState, player: Player, kind: RerollKind): boolean {
   if (kind === 'belief') return false;
-  if (offerWasRedrawn(player, kind)) return false;
+  if (openDraft(player, kind)?.rerolled) return false;
   return cardActionRule(state, player.id, 'rerollOffers');
 }
 
@@ -765,17 +695,6 @@ function freeRedrawSource(state: GameState, playerId: number): string {
   return 'The Rihla';
 }
 
-/** The stamp, written on the hand the redraw just dealt. See `rihlaPaysFor`. */
-function stampRedrawn(player: Player, kind: RerollKind): void {
-  if (kind === 'order' && player.statecraft.pendingOrder) {
-    player.statecraft.pendingOrder.rerolled = true;
-  } else if (kind === 'doctrine' && player.statecraft.pendingDoctrine) {
-    player.statecraft.pendingDoctrine.rerolled = true;
-  } else if (kind === 'greatPerson' && player.greatPersonOffer) {
-    player.greatPersonOffer.rerolled = true;
-  }
-}
-
 /**
  * **Which bank pays for a redraw.** Faith unless a card opened the other one.
  *
@@ -784,7 +703,7 @@ function stampRedrawn(player: Player, kind: RerollKind): void {
  * item, so it is not `purchase.ts`' question — but "which bank" is the same
  * question, and a command carrying a currency field is the precedent.
  */
-type RerollCurrency = 'faith' | 'gold';
+export type RerollCurrency = 'faith' | 'gold';
 
 /**
  * **May this empire pay gold for a redraw?** The Brokers' Redraw's door, read in
@@ -795,7 +714,7 @@ type RerollCurrency = 'faith' | 'gold';
  * card does *not* change is the ladder — a belief hand's first asking is still
  * free, in either bank, because a price of nothing multiplies to nothing.
  */
-function goldMayRedraw(state: GameState, playerId: number): boolean {
+export function goldMayRedraw(state: GameState, playerId: number): boolean {
   return cardActionRule(state, playerId, 'goldBuysRedraw');
 }
 
@@ -817,6 +736,7 @@ export function explainRerollCost(
   /** Forecast the paid price when valuing a reroll added to the stock. */
   ignoreFreeOffers = false,
 ): RerollPrice {
+  if (kind === 'belief') return explainBeliefRerollCost(state, playerId, currency);
   const player = playerById(state, playerId);
   // **The free redraw, first and alone on the list** (batch L6a): a waived
   // price is a price of nothing, so the list is the one line that says why
@@ -828,13 +748,13 @@ export function explainRerollCost(
   }
   if (!ignoreFreeOffers && (player?.statecraft.freeRerolls ?? 0) > 0) return { lines: [{ source: 'Free draft reroll', amount: 0 }], total: 0 };
   const spec = RELIGION.reroll;
-  const taken = Math.max(0, Math.floor(player?.statecraft.rerollsTaken ?? 0));
+  const taken = player ? openDraft(player, kind)?.paidRerolls ?? 0 : 0;
   const age = player ? highestAge(player.techsResearched) : 1;
   const multiplier = spec.ageMultiplier[age - 1] ?? 1;
 
-  const base = Math.floor(spec.base);
-  const aged = Math.floor(spec.base * multiplier);
-  const full = Math.floor(spec.base * multiplier * spec.exponent ** taken);
+  const base = spec.base[kind];
+  const aged = Math.floor(base * multiplier);
+  const full = Math.floor(base * multiplier * spec.exponent ** taken);
 
   const lines: UnitCostLine[] = [{ source: 'A fresh hand', amount: base }];
   if (aged !== base) lines.push({ source: `Æra ${eraNumeral(age)}`, amount: aged - base });
@@ -844,20 +764,7 @@ export function explainRerollCost(
       amount: full - aged,
     });
   }
-  // **The doubling, last and printed.** It multiplies what the three lines above
-  // came to — never the base alone — so a heavy hand climbs the ladder and the
-  // age exactly as an Order hand does and is then worth twice as much of it.
-  if (isHeavyKind(kind)) {
-    const heavy = Math.floor(full * Math.max(0, spec.heavyMultiple));
-    if (heavy !== full) lines.push({ source: HEAVY_WORD[kind], amount: heavy - full });
-  }
   applyRerollDiscount(state, playerId, currency, lines);
-  // **The gold premium, last and printed** (The Brokers' Redraw, batch C3). The
-  // ladder above is unchanged — gold climbs the same rungs the faith bank does —
-  // and this is the one line that says the coin costs more, so a player reading
-  // the sheet can see exactly what the convenience is charging them. Floored
-  // once, for the heavy multiple's reason exactly, and the figure is
-  // `statecraft.redraw.goldMultiple`.
   if (currency === 'gold') {
     const faith = foldUnitCost(lines);
     const coin = Math.floor(faith * Math.max(0, STATECRAFT.redraw.goldMultiple));
@@ -906,9 +813,9 @@ export function explainBeliefRerollCost(
   const spec = RELIGION.reroll;
   const age = highestAge(player.techsResearched);
   const multiplier = spec.ageMultiplier[age - 1] ?? 1;
-  const base = Math.floor(spec.base);
-  const aged = Math.floor(spec.base * multiplier);
-  const full = Math.floor(spec.base * multiplier * spec.exponent ** (asked - 1));
+  const base = Math.floor(spec.base.belief);
+  const aged = Math.floor(spec.base.belief * multiplier);
+  const full = Math.floor(spec.base.belief * multiplier * spec.beliefExponent ** (asked - 1));
   const lines: UnitCostLine[] = [{ source: 'Asking the gods again', amount: base }];
   if (aged !== base) lines.push({ source: `Æra ${eraNumeral(age)}`, amount: aged - base });
   if (full !== aged) {
@@ -963,32 +870,6 @@ export function rerollKindFor(player: Player): RerollKind | null {
   return null;
 }
 
-/**
- * Why this empire cannot reroll, or `null` when it can.
- *
- * `orderSkipError`'s sibling, and the whole of the rule the button greys itself
- * with — so a control a player can press is a command the reducer takes, and
- * the sentence they read on a refusal is this one.
- *
- * The clauses, in the order a player would meet them: is there a hand at all ·
- * has this empire the door open (`RerollConfig.ability` — Chronology's Long
- * Count, which lost the Magister's die in the same pass and gained this) · can
- * the bank pay. A **belief** hand — the ladder's or a prophet's — skips the
- * door: its first asking is free, and every asking after is priced on the
- * hand's own ladder (`explainBeliefRerollCost`), which the bank must cover.
- *
- * Since Magisterial batch MG6 one more clause comes before the door, for an
- * Order hand only: a card may forbid the reroll outright (`noOrderReroll`,
- * Officials by Merit).
- *
- * Since batch DT5 another comes before it, for a Doctrine hand only: a redraw is
- * refused when a gate has emptied the bag (`doctrineBagFor`).
- *
- * A **heavy** hand — a Doctrine draft, a name — meets exactly the Order draft's
- * clauses, at the Order draft's door and on the Order draft's lifetime ladder,
- * with the price the heavy multiple's (ruled 2026-09-07, item q). One set of
- * clauses for all three, because they are one bargain read three times.
- */
 /**
  * **Is the reroll's door open to this empire at all?** — the question a surface
  * asks before it draws a button, as opposed to `rerollError`'s "may this be
@@ -1048,6 +929,10 @@ export function rerollError(
     }
     return null;
   }
+  // Another seat can take the last name while this hand waits for a choice.
+  if (kind === 'greatPerson' && greatPersonBag(state, player, player.greatPersonOffer?.family).wanted === 0) {
+    return 'No great person remains for this hand. Choose the name already taken to close the hand.';
+  }
   // **A Doctrine hand with nothing left to deal** (batch DT5). A gate can shut
   // the bag while an offer waits: turns are simultaneous, so a seat can lose its
   // holy city with a religion's Doctrines on the table. It may still take one or
@@ -1105,62 +990,7 @@ interface RerollOutcome {
   taken: number;
 }
 
-/**
- * Deals the hand again. Validates nothing — `rerollError` is the rule.
- *
- * **The hand is spent, and a new one is drawn in its place.** An offer is drawn
- * once from `state.rng` and spent by a command (CLAUDE.md); this is the third
- * way to spend one, beside a pick and a pass, and it obeys the doctrine for the
- * same reason they do — the draw happens inside the command, so a replay deals
- * the same cards to the same seat and nothing here is a function of when
- * somebody looked at a screen.
- *
- * Three things it deliberately does **not** touch:
- *
- *   · **`orderSkips`.** A reroll is not a pass: the pity a pass banks is the
- *     price of giving a hand up, and paying faith to see another one is the
- *     opposite bargain. The next hand is dealt with exactly the pity the last
- *     one was.
- *   · **the meter.** The culture that dealt the first hand stays spent, and the
- *     draft is still the same tier — a reroll buys cards, never a rung.
- *   · **a belief hand's price.** The free reroll raises no count and empties no
- *     bank, and it carries the ladder's quoted rung over to the new hand so an
- *     empire cannot reroll its way out of paying for the god it takes.
- *
- * The **tally** is `SlottedOrder.rerollsSeen`, raised on every card in a slot at
- * the moment the faith is paid — the shrine engine's count (the order pass, §9
- * question 3). On the slot record rather than on the player, so a card that was
- * benched while the rerolls happened counts none of them, which is the same
- * bargain `recordScalingOccasion` strikes for every other growing card. It
- * counts **Order** drafts and nothing else, which is that field's own docblock
- * and stayed true when the heavy hands arrived (2026-09-07): The Votive Tally is
- * written on the draft it sits in the government's chairs beside, and a card that
- * silently started counting two more kinds of hand would be a different card from
- * the one the player took. Its row says so in words.
- *
- * A **heavy** hand — a Doctrine draft, a name — is the Order arm with a different
- * bag: the same door, the same lifetime count raised, the price the heavy
- * multiple's, and the redeal is each draft's own dealer.
- *
- *   · a **Doctrine** is redealt at the seat's own government tier
- *     (`governmentDef(sc.government).tier`), which is the tier every dealer of a
- *     Doctrine hand passes — the adoption's, because the government has just been
- *     sworn, and the completion grant's, which reads it here. Nothing is stored on
- *     the offer, so there is no second answer to keep in step.
- *   · a **name** is redealt **into the family the hand was dealt for**
- *     (`GreatPersonOffer.family`, schema 85). The Academy's scholar draft is a
- *     narrowed hand somebody bought with faith (`OFFER_PURCHASES`), and it may be
- *     asked again like any other — refusing would make the one hand a player paid
- *     for the only hand they cannot reroll — but it is asked again *as scholars*.
- *     A reroll that widened it would be buying the whole roster at the reroll's
- *     price, which is not what was bought.
- *
- * Neither bag can come back **empty**, which is why there is no clause about it:
- * a hand on the table has been spent by nothing, and both bags are "what is left
- * after what has been taken" — a Doctrine joins `sc.doctrines` on the pick and a
- * name joins `state.recruited` on the pick — so the pool a redeal draws from
- * still holds at least the cards being given up.
- */
+/** Keep the original draft terms when the player pays to see another hand. */
 export function settleReroll(
   state: GameState,
   player: Player,
@@ -1168,16 +998,19 @@ export function settleReroll(
 ): RerollOutcome | null {
   const kind = rerollKindFor(player);
   if (kind === null) return null;
-  // **One purse, spent in one place per arm** (The Brokers' Redraw, batch C3).
-  // The bank is the command's and the price is `explainRerollCost`'s, so the
-  // gold arm is the faith arm with two words swapped — nothing about which hand
-  // is dealt, which count is raised or which stamp is written changes with the
-  // coin.
-  // The faith arm goes through the one subtraction (`spendFaith`), so a reroll
-  // counts as faith spent. Only what the bank held is counted.
   const spend = (paid: number): void => {
-    if (currency === 'gold') player.gold = Math.max(0, player.gold - paid);
-    else spendFaith(state, player, paid, true);
+    if (paid <= 0) return;
+    if (currency === 'gold') {
+      buyWithGold(state, player, paid);
+      recordScalingOccasion(state, player.id, 'goldSpent', paid);
+    } else spendFaith(state, player, paid, true);
+  };
+
+  const finish = (paid: number): void => {
+    recordScalingOccasion(state, player.id, 'draftRerolled');
+    if (paid > 0 && currency === 'gold') {
+      payOccasionRiders(state, player, 'purchase', undefined, { gold: paid });
+    }
   };
 
   if (kind === 'belief') {
@@ -1206,18 +1039,15 @@ export function settleReroll(
     bumpEconomy(state);
     const useStock = (old.rerolls ?? 0) > 0 && (player.statecraft.freeRerolls ?? 0) > 0;
     if (useStock) player.statecraft.freeRerolls! -= 1;
-    offer.rerolls = (old.rerolls ?? 0) + (useStock ? 0 : 1);
+    offer.rerolls = (old.rerolls ?? 0) + ((old.rerolls ?? 0) === 0 || paid > 0 ? 1 : 0);
     player.pantheon.pending = offer;
-    recordScalingOccasion(state, player.id, 'draftRerolled');
+    finish(paid);
     bumpEconomy(state);
     return { kind, paid, currency, taken: player.statecraft.rerollsTaken };
   }
 
   const sc = player.statecraft;
-  // **The Rihla's redraw is free and is not a rung** (batch L6a): the lifetime
-  // ladder stays where it was, because a waived asking is not an asking the
-  // price should remember. Read before a byte moves, since the stamp below is
-  // what makes the answer change.
+  const oldHand = openDraft(player, kind);
   const free = rihlaPaysFor(state, player, kind);
   const paid = free ? 0 : nextRerollCost(state, player.id, kind, currency);
   spend(paid);
@@ -1225,13 +1055,21 @@ export function settleReroll(
   bumpEconomy(state);
   if (!free) {
     if ((sc.freeRerolls ?? 0) > 0) sc.freeRerolls! -= 1;
-    else sc.rerollsTaken += 1;
+    else if (paid > 0) sc.rerollsTaken += 1;
   }
+
+  const keepRerollHistory = (): void => {
+    const hand = openDraft(player, kind);
+    if (!hand) return;
+    if (free || oldHand?.rerolled) hand.rerolled = true;
+    const count = (oldHand?.paidRerolls ?? 0) + (paid > 0 ? 1 : 0);
+    if (count > 0) hand.paidRerolls = count;
+  };
 
   if (kind === 'doctrine') {
     sc.pendingDoctrine = drawDoctrineOffer(state, player, governmentDef(sc.government).tier);
-    if (free) stampRedrawn(player, kind);
-    recordScalingOccasion(state, player.id, 'draftRerolled');
+    keepRerollHistory();
+    finish(paid);
     bumpEconomy(state);
     return { kind, paid, currency, taken: sc.rerollsTaken };
   }
@@ -1243,8 +1081,8 @@ export function settleReroll(
       old.family === undefined
         ? drawGreatPersonOffer(state, player)
         : drawGreatPersonOffer(state, player, old.family);
-    if (free) stampRedrawn(player, kind);
-    recordScalingOccasion(state, player.id, 'draftRerolled');
+    keepRerollHistory();
+    finish(paid);
     bumpEconomy(state);
     return { kind, paid, currency, taken: sc.rerollsTaken };
   }
@@ -1261,8 +1099,8 @@ export function settleReroll(
   const price = sc.pendingOrder?.price;
   sc.pendingOrder = drawOrderOffer(state, player);
   if (price !== undefined) sc.pendingOrder.price = price;
-  if (free) stampRedrawn(player, kind);
-  recordScalingOccasion(state, player.id, 'draftRerolled');
+  keepRerollHistory();
+  finish(paid);
   bumpEconomy(state);
   return { kind, paid, currency, taken: sc.rerollsTaken };
 }

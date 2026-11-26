@@ -65,6 +65,7 @@ import {
   explainCardCityYields,
   explainCardPercentYields,
   stripRefs,
+  windfallPayout,
 } from '../../../src/sim/statecraft';
 import {
   type CommissionGoal,
@@ -86,7 +87,7 @@ function slot(state: GameState, playerId: number, id: string): void {
   const sc = playerById(state, playerId)!.statecraft;
   const card = id as OrderId;
   if (!sc.orders.includes(card)) sc.orders.push(card);
-  sc.slots.push({ card, sealedUntil: state.turn });
+  if (!orderDef(card).commission) sc.slots.push({ card, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -321,9 +322,9 @@ describe('Commerce batch T1: the cards that pay something new', () => {
   });
 
   it('The Customs Houses pays the two yields on the improvement', () => {
-    expect(orderDef('theCustomsHouses' as OrderId).effects).toEqual([{
-      kind: 'pays', where: 'hex', on: { test: 'improvement', improvement: 'customsHouse' }, science: 8, culture: 8,
-    }]);
+    expect(orderDef('theCustomsHouses' as OrderId).commission?.reward).toEqual([{ lasting: [{
+      kind: 'pays', where: 'hex', on: { test: 'improvement', improvement: 'customsHouse' }, science: 6, culture: 6,
+    }] }]);
   });
 });
 
@@ -554,14 +555,15 @@ describe('Commerce batch T2: the town and capital cards', () => {
     expect(townPays(state, capital, 'marketDay', 'gold')).toBe(9);
   });
 
-  it('The Grain Banks pays +3 gold in a town with a Granary, and nothing in a town without one', () => {
+  it('The Grain Banks grants 15 gold when a town with a Granary grows', () => {
     const state = bareState(16, 10);
     const granary = town(state, 3, 5, 3);
     const bare = town(state, 11, 5, 3);
     addBuilding(state, granary, 'granary');
     slot(state, 0, 'theGrainBanks');
-    expect(townPays(state, granary, 'theGrainBanks', 'gold')).toBe(3);
-    expect(townPays(state, bare, 'theGrainBanks', 'gold')).toBe(0);
+    const grants = (city: City) => windfallPayout(state, 0, 'growth', 0, 0, { townId: city.id }).grants;
+    expect(grants(granary)).toContainEqual(expect.objectContaining({card: 'theGrainBanks', yield: 'gold', amount: 15}));
+    expect(grants(bare)).toEqual([]);
   });
 
   it('The Market Halls pays +1 food and +1 production for every three citizens in a town with a Market', () => {

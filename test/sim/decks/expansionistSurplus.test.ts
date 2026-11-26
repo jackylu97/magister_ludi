@@ -200,39 +200,39 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     expect(result.ok, result.ok ? '' : result.error).toBe(true);
   }
 
-  it('gives the town one citizen when a soldier is disbanded on its hex, and no food', () => {
+  it('gives the town two citizens when a soldier is disbanded on its hex, and no food', () => {
     const state = board();
     const city = town(state);
     slot(state, 'veteranColonies');
     const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
     disband(state, soldier.id);
-    expect(city.population).toBe(4);
+    expect(city.population).toBe(5);
     expect(city.foodBasket).toBe(0);
   });
 
-  it('gives one citizen whatever the unit cost, and keeps the town’s food where it was', () => {
+  it('gives two citizens whatever the unit cost, and keeps the town’s food where it was', () => {
     const state = board();
     const city = town(state);
     slot(state, 'veteranColonies');
     city.foodBasket = growthThreshold(city.population) - 1;
     const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
     disband(state, soldier.id);
-    expect(city.population).toBe(4);
+    expect(city.population).toBe(5);
     expect(city.foodBasket).toBe(growthThreshold(3) - 1);
   });
 
-  it('gives one citizen for a unit raised for free that retires in the town', () => {
+  it('gives two citizens for a unit raised for free that retires in the town', () => {
     const state = board();
     const city = town(state);
     slot(state, 'veteranColonies');
     const free = createUnit(state, 0, 'warrior', city.col, city.row);
     free.freeUpkeep = true;
     disband(state, free.id);
-    expect(city.population).toBe(4);
+    expect(city.population).toBe(5);
     expect(city.foodBasket).toBe(0);
   });
 
-  it('gives a citizen for a free unit while The Legions’ Labour still pays nothing for it', () => {
+  it('gives two citizens for a free unit while The Legions’ Labour still pays nothing for it', () => {
     const state = board();
     const city = town(state);
     city.queue = [{ kind: 'building', id: WONDER_IDS[0]! } as City['queue'][number]];
@@ -244,12 +244,12 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     disband(state, free.id);
     // The Legions' Labour pays a share of the unit's cost, and a free unit has none.
     expect(city.hammerBasket).toBe(0);
-    expect(city.population).toBe(4);
+    expect(city.population).toBe(5);
     // A unit that was paid for feeds both cards.
     const paid = createUnit(state, 0, 'warrior', city.col, city.row);
     disband(state, paid.id);
     expect(city.hammerBasket).toBe(unitProductionCost(state, 0, 'warrior') / 2);
-    expect(city.population).toBe(5);
+    expect(city.population).toBe(7);
   });
 
   it('gives nothing for a unit outside the town’s hex, or a civilian', () => {
@@ -272,12 +272,12 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     levied.levied = 'conscript';
     expect(unitProductionCost(state, 0, 'warrior')).toBeGreaterThan(0);
     disband(state, levied.id);
-    expect(city.population).toBe(4);
+    expect(city.population).toBe(5);
   });
 
   it('says what it does in plain words', () => {
     expect(said('veteranColonies')).toBe(
-      'for military units alone, disbanding a unit in one of your cities gives that city one more citizen',
+      'for military units alone, disbanding a unit in one of your cities gives that city 2 more citizens for military units alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds',
     );
   });
 });

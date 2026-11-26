@@ -184,8 +184,8 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
     [
       'Statecraft is the game\'s policy system. Your culture yield earns you cards called Orders, which give your empire bonuses — more production toward units, cheaper land, extra happiness, and so on. You choose which Orders to use by placing them in your government\'s chairs.',
       'Every so often, when enough culture has accumulated, you draft: the game offers a few Orders and you pick one, or pass on the whole hand. Passing makes rarer cards more likely in your next draft. Faith can also ask for a fresh hand, at a price that rises each time you ask. Open the Statecraft screen to place Orders in chairs. Each chair has a type, Military, Economic, Civic or Wildcard, and an Order fits a chair of its own type or a Wildcard chair; an Order only works while it is placed. As you draft more, you can adopt a new form of government, which gives you more chairs, and at a few points along the way you are dealt a free hand of the rarest Orders your decks hold back.',
-      'Some Orders carry a keyword, printed first on the card: [[concept:commission|Commission]], [[concept:charter|Charter]], [[concept:scaler|Scaler]] or [[concept:boon|Boon]]. Point at the keyword to read its rule. A Charter and a Boon never take a chair.',
-      'Details: a newly placed Order is locked for a few turns before it can be removed. Adopting a government keeps each placed Order in its chair where that chair still fits it, moves the rest to free chairs that fit them, clears every lock, and makes asking for a fresh hand cheap again — the price starts over under every new government. Governments are offered in fixed sets of three at set draft counts. The Orders shelf in this Compendium shows every card\'s exact effect.',
+      'Some Orders carry a keyword, printed first on the card: [[concept:commission|Commission]], [[concept:charter|Charter]], [[concept:scaler|Scaler]] or [[concept:boon|Boon]]. Point at the keyword to read its rule. Commissions, charters and boons take no chair.',
+      'Details: a newly placed Order is locked for a few turns before it can be removed. Adopting a government keeps each placed Order in its chair where that chair still fits it, moves the rest to free chairs that fit them, clears every lock, and keeps your draft progress. Governments are offered in fixed sets of three at set draft counts. The Orders shelf in this Compendium shows every card\'s exact effect.',
     ],
   ),
   written(
@@ -207,9 +207,9 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
     'a card keyword: a goal and a reward',
     '◎',
     [
-      'A Commission sits in a chair until you meet its goal. Then it pays its reward once and leaves the chair for good. A lasting reward lasts for the rest of the game.',
-      'The card says its goal and its reward: "Goal: … Reward: …". The goal counts only while the card is seated. If you take the card out of its chair, it keeps its progress, and the count goes on when you seat it again. The card face shows how far you have come.',
-      'Details: the reward is paid at the end of the turn in which you meet the goal. A reward that cannot be paid yet waits, and the card stays in its chair until it can. A reward that lasts for a number of turns says so. After it pays, the card stays in your collection, and you can never seat it again.',
+      'A Commission starts when you draft it. You can work on every open commission at the same time.',
+      'The card shows its goal, your progress and the reward. It takes no chair.',
+      'At the end of each turn, a commission whose goal you have met pays its reward once. If the reward needs a target, it waits until one is available. The completed commission stays in your collection.',
     ],
   ),
   written(
@@ -364,9 +364,9 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
     'renown and the people it attracts',
     '✦',
     [
-      'Great people are famous individuals who join your civilisation and give it a lasting advantage. There are five families: scholars, artists, engineers, merchants and generals. You attract them with renown, a kind of prestige earned from certain buildings, from wonders, and from Triumphs.',
+      'Great people are famous individuals who join your civilisation and give it a lasting advantage. Each [[greatPerson:families|great-person family]] offers a different action and work. You attract them with renown, a kind of prestige earned from certain buildings, from wonders, and from Triumphs.',
       'Triumphs are achievements: the first player to do something notable — found a certain number of cities, win a battle, raise a wonder — is credited with it and gains renown. When you have enough renown, the game offers you a choice of great people; pick one and they appear in your capital. Then either use them once for an immediate effect, or have them build a special improvement on a hex.',
-      'Details: the offer is drawn from the current age and weighted toward the kinds of renown you have earned. Each great person can be recruited by only one player per game. Your empire keeps the legacy of a great person for the rest of the game, whichever way you use them. The works are the academy, landmark, manufactory, customs house and citadel. A work gives access to a resource on its hex, and every card that counts works counts it.',
+      'Details: the offer is drawn from the current age and weighted toward the kinds of renown you have earned. Each great person can be recruited by only one player per game. Your empire keeps the legacy of a great person for the rest of the game, whichever way you use them. The [[improvement:setGreatPersonWorks|great-person works]] list includes the Holy Site that a prophet founds. A work gives access to a resource on its hex, and every card that counts works counts it.',
     ],
   ),
   written(
@@ -451,7 +451,7 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
     'how units grow stronger by fighting',
     '⌃',
     [
-      'Units that fight and live gain experience, and with enough of it a unit earns a rank. The first rank is Veteran and the second is Elite. A rank makes a unit stronger in every fight, attacking or defending, and it does nothing else: a Veteran moves and heals like any other unit.',
+      'Units that fight and live gain experience, and with enough of it a unit earns a rank. The first rank is Veteran and the second is Elite. A unit that starts with a rank counts as having earned it. A rank makes a unit stronger in every fight, attacking or defending, and it does nothing else: a Veteran moves and heals like any other unit.',
       'A unit gains experience each time it survives a fight, and more when it destroys the unit it was fighting. Experienced units are worth keeping alive: pull a wounded Veteran back to heal rather than sending it into a fight it could lose, and let fresh units take the riskiest attacks.',
       'Details: a ranged unit gains experience from its attacks even though nothing strikes back, and a unit that is attacked and survives gains experience too. Fighting barbarians can take a unit as far as Veteran and no further; only fights against other empires make a unit Elite. Barbarian units never gain experience, and cities do not either. A unit keeps its experience and its rank when it is upgraded to a better unit, and when it changes hands. A rank adds the same strength in every age. The unit panel shows a unit\'s rank and its experience toward the next one, its badge on the map carries a chevron for a Veteran and a double chevron for an Elite, and the combat forecast shows the strength the rank adds.',
     ],

@@ -143,7 +143,7 @@ describe('the levy moment', () => {
     expect(levies.match(/payOccasionRiders\(state, player, 'levy'/g)).toHaveLength(1);
     const body = levies.slice(levies.indexOf('export function levyAt('));
     expect(body.indexOf("'levy'")).toBeGreaterThan(body.indexOf('settleProductionWindfall'));
-    expect(body.indexOf("'levy'")).toBeLessThan(body.indexOf('hangAftermaths(state, city)'));
+    expect(body.indexOf("'levy'")).toBeLessThan(body.indexOf("hangAftermaths(state, city, 'levy')"));
     // The old science use is gone.
     expect(levies).not.toContain("case 'science'");
   });
@@ -179,7 +179,7 @@ describe('the purchase-with-gold moment', () => {
     expect(player.goldSpent).toBe(301);
   });
 
-  it('is announced by the four verbs that buy with gold, and not by a contribution', () => {
+  it('counts purchases made with gold, including paid rerolls', () => {
     // A register by source: `buyWithGold` is the one place the moment is
     // written, and `spendGold` has exactly two callers, `buyWithGold` and
     // `contributeAt`.
@@ -193,7 +193,7 @@ describe('the purchase-with-gold moment', () => {
           [...text.matchAll(new RegExp(`\\b${needle}\\(state, `, 'g'))].map(() => path.split('/').pop()!),
         )
         .sort();
-    expect(callers('buyWithGold')).toEqual(['cities.ts', 'commands.ts', 'greatPeople.ts', 'purchase.ts']);
+    expect(callers('buyWithGold')).toEqual(['cities.ts', 'commands.ts', 'greatPeople.ts', 'purchase.ts', 'religion.ts']);
     expect(callers('spendGold')).toEqual(['purchase.ts', 'state.ts']);
     expect(body(sim, 'purchase.ts', 'contributeAt')).toContain('spendGold(state, player, offer.spend)');
     expect(body(sim, 'purchase.ts', 'contributeAt')).not.toContain('buyWithGold');
@@ -274,7 +274,7 @@ describe('the faith-spent moment', () => {
     const sim = simSources();
     const announcers = Object.entries(sim).filter(([, text]) => text.includes("'faithSpent', undefined"));
     expect(announcers.map(([path]) => path.split('/').pop())).toEqual(['state.ts']);
-    expect(body(sim, 'state.ts', 'spendFaith')).toContain("payOccasionRiders(state, player, 'faithSpent', undefined, { faith: paid })");
+    expect(body(sim, 'state.ts', 'spendFaith')).toContain("payOccasionRiders(state, player, 'faithSpent', undefined, { faith: paid, purchase: purpose === 'purchase' })");
   });
 
   it('says the card in the game’s words', () => {

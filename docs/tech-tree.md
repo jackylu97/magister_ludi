@@ -332,6 +332,8 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 | Chemistry | IV | 10 | 3250 | Geomancy | The Alchemists' Charter | — | — | — |
 | Military Architecture | IV | 10 | 3250 | Castellany | — | — | Bastion | — |
 | Naval Gunnery | IV | 12 | 8000 | The Astrolabe | — | — | — | — |
+| Sapping | IV | 10 | 3250 | Machinery | The Sappers' Charter | — | — | — |
+| Instrument-Making | III | 8 | 1150 | Mathematics | The Instrument-Makers' Charter | — | Orrery | — |
 
 - **Liturgy** — Holy site pressure range +6 hexes
 - **Ciphers** — First to Alchemy: rivals without it cannot start The Magnum Opus for 10 turns
@@ -344,6 +346,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Chemistry** — Grenadier: Warrior to Longswordsman +1 combat strength per charter you hold
 - **Naval Gunnery** — Galleass: Gun Galley and Frigate +3 combat strength
 - **Naval Gunnery** — Galleass: Gun Galley and Frigate blockade a foreign city they stand beside on the water: its sea lanes close and its trade routes pay nothing
+- **Sapping** — Siege units remove 5% of the production stored for The Magnum Opus per hit on its city
 
 ### The verbs the tree hands over
 

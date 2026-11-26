@@ -184,12 +184,11 @@
           "basis": "count",
           "to": "happiness",
           "amount": 1,
-          "count": "authoritySurplus",
-          "per": 2
+          "count": "authoritySurplus"
         }
       ],
       "name": "The Two Swords",
-      "text": "+1 happiness for every two points of spare authority.",
+      "text": "+1 happiness for each point of spare authority.",
       "rarity": "common",
       "type": "civic",
       "band": 3
@@ -632,7 +631,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Somebody has to say it first, and say it loudly.",
-      "text": "Your capital gains +3 faith.",
+      "text": "Your capital gains +2 faith, and +1 faith more for each point of spare authority.",
       "effects": [
         {
           "kind": "pays",
@@ -640,7 +639,15 @@
           "scope": {
             "test": "capital"
           },
-          "faith": 3
+          "faith": 2
+        },
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "to": "faith",
+          "amount": 1,
+          "count": "authoritySurplus"
         }
       ]
     },
@@ -1141,7 +1148,8 @@
             "fromOccasion": "faith"
           }
         }
-      ]
+      ],
+      "note": "Faith paid for a reroll counts. A free reroll spends no faith."
     },
     "theSpiritualHost": {
       "name": "The Spiritual Host",
@@ -1787,7 +1795,7 @@
       ]
     },
     "theHostRestored": {
-      "name": "The Host Restored",
+      "name": "Commission: The Host Restored",
       "decks": [
         "devotion"
       ],
@@ -1796,15 +1804,32 @@
       "rarity": "uncommon",
       "type": "military",
       "flavor": "They came in carried and went out marching.",
-      "text": "Your units heal an additional 20 in your towns keeping a rite.",
-      "effects": [
-        {
-          "kind": "unitStat",
-          "stat": "heal",
-          "amount": 20,
-          "where": "ownTownKeepingRite"
-        }
-      ]
+      "text": "Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "citiesAdmitted",
+            "count": 8,
+            "admits": {
+              "test": "keepingRite"
+            }
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "unitStat",
+                "stat": "heal",
+                "amount": 20,
+                "where": "ownTown"
+              }
+            ]
+          }
+        ]
+      }
     },
     "theDeaconries": {
       "name": "The Deaconries",
@@ -1816,7 +1841,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "The deacons keep the poor box, the sick list and the peace.",
-      "text": "Devout towns gain +1 happiness for every four citizens.",
+      "text": "Devout towns gain +1 happiness for every three citizens.",
       "effects": [
         {
           "kind": "pays",
@@ -1826,7 +1851,7 @@
           "within": "city",
           "to": "happiness",
           "amount": 1,
-          "per": 4,
+          "per": 3,
           "scope": {
             "test": "ownersFaith",
             "keeps": true
@@ -1879,7 +1904,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Each name is read aloud on its day, and the list grows longer every year.",
-      "text": "Gains +2 faith and +2 culture each time one of your units dies in battle.",
+      "text": "Gains +2 faith and +2 culture each time one of your units dies in battle or one of your towns spends a citizen.",
       "effects": [
         {
           "kind": "pays",
@@ -1888,7 +1913,10 @@
           "to": "faith",
           "amount": 2,
           "count": "tally",
-          "tally": "unitLost"
+          "tally": "unitLost",
+          "alsoTallies": [
+            "citizenSpent"
+          ]
         },
         {
           "kind": "pays",
@@ -1897,7 +1925,10 @@
           "to": "culture",
           "amount": 2,
           "count": "tally",
-          "tally": "unitLost"
+          "tally": "unitLost",
+          "alsoTallies": [
+            "citizenSpent"
+          ]
         }
       ]
     },
@@ -2216,7 +2247,7 @@
       ]
     },
     "theParishes": {
-      "name": "The Parishes",
+      "name": "Commission: The Parishes",
       "decks": [
         "devotion"
       ],
@@ -2225,20 +2256,38 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "The bishop rides out with the settlers, and the town has a priest before it has a wall.",
-      "text": "Each town you found starts out devout.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "found",
-          "grant": {
-            "pressure": {
-              "amount": 10,
-              "range": 0
-            },
-            "fromOccasion": "population"
+      "text": "Goal: hold four devout towns. Reward: each town you found starts out devout.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "citiesAdmitted",
+            "count": 4,
+            "admits": {
+              "test": "ownersFaith",
+              "keeps": true
+            }
           }
-        }
-      ],
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "windfallRider",
+                "occasion": "found",
+                "grant": {
+                  "pressure": {
+                    "amount": 10,
+                    "range": 0
+                  },
+                  "fromOccasion": "population"
+                }
+              }
+            ]
+          }
+        ]
+      },
       "note": "A town you found follows your religion from its first turn, however many citizens it starts with. If no religion pays you, nothing happens."
     },
     "commissionTheStateChurch": {
@@ -2251,7 +2300,7 @@
       "rarity": "uncommon",
       "type": "wildcard",
       "flavor": "One emperor, one creed, and a bishop in every town to say so.",
-      "text": "Goal: hold six towns, all devout. Reward: +1 happiness for every two devout towns.",
+      "text": "Goal: hold six towns, all devout. Reward: +1 happiness for every devout town.",
       "effects": [],
       "commission": {
         "goals": [
@@ -2276,7 +2325,6 @@
                 "to": "happiness",
                 "amount": 1,
                 "count": "citiesAdmitted",
-                "per": 2,
                 "within": "empire",
                 "admits": {
                   "test": "ownersFaith",
@@ -2333,7 +2381,7 @@
       "note": "Each time, it presses as hard as a prophet's proclamation, but cards that change a proclamation do not change it. A town it turns presses the towns around it in turn. Each town counts at most once a turn for each religion, so a chain always ends. If more than one religion pays you, each one presses."
     },
     "theMassBaptisms": {
-      "name": "The Mass Baptisms",
+      "name": "Commission: The Mass Baptisms",
       "decks": [
         "devotion"
       ],
@@ -2342,30 +2390,29 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "The river is the font, and the whole town walks into it at once.",
-      "text": "The first time a foreign town turns to your religion, gain science and culture equal to twenty times its population.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "townConverted",
-          "first": "conversion",
-          "grant": {
+      "text": "Goal: six foreign towns follow your religion. Reward: science and culture equal to twenty times the population of each foreign town that follows your religion.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "foreignTownsFollowing",
+            "count": 6
+          }
+        ],
+        "reward": [
+          {
             "yield": "science",
             "amount": 20,
-            "fromOccasion": "population"
-          }
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "townConverted",
-          "first": "conversion",
-          "grant": {
+            "fromFigure": "foreignFollowingPopulation"
+          },
+          {
             "yield": "culture",
             "amount": 20,
-            "fromOccasion": "population"
+            "fromFigure": "foreignFollowingPopulation"
           }
-        }
-      ],
-      "note": "A town that turns away and comes back pays only once. Your own towns never count."
+        ]
+      }
     },
     "theAnchorites": {
       "name": "The Anchorites",
@@ -2575,12 +2622,16 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "The first loaf of the harvest goes to the altar before anyone eats.",
-      "text": "On draft: gain 60 faith.",
+      "text": "On draft: gain 20 faith and three free rerolls.",
       "onDraft": [
         {
           "grant": "windfall",
           "yield": "faith",
-          "amount": 60
+          "amount": 20
+        },
+        {
+          "grant": "freeRerolls",
+          "amount": 3
         }
       ],
       "effects": []
@@ -3144,6 +3195,46 @@
           }
         }
       ]
+    },
+    "theOblates": {
+      "name": "The Oblates",
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Families sent one of their own to serve at the shrine.",
+      "effects": [
+        {
+          "kind": "levy",
+          "use": "faith",
+          "faithPerCitizen": 10,
+          "scope": {
+            "test": "holyCity"
+          }
+        }
+      ],
+      "text": "Your holy city may spend a citizen for faith equal to ten times its citizens."
+    },
+    "almshouseCharter": {
+      "name": "The Almoners' Charter",
+      "decks": [
+        "devotion"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The door opened before dawn.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "building": "almshouse"
+        }
+      },
+      "text": "Unlocks the Almshouse. It gives +1 culture and lets its town buy civilian units with faith."
     }
   },
   "doctrines": {

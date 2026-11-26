@@ -149,23 +149,23 @@ describe('The Summer Palace', () => {
 describe('The Personal Union', () => {
   it('raises the numbers of seated shared Orders and merges the percentages before rounding', () => {
     const { state, capital } = board('theCuria');
-    addBuilding(state, capital, 'library');
+    addBuilding(state, capital, 'temple');
     addBuilding(state, capital, 'monument');
-    const [chair] = seat(state, 'illuminatedTreatises', 'theBlessedForges', 'thePalaceSchool', UNION);
+    const [chair] = seat(state, 'theMonasteryLibraries', 'theBlessedForges', 'thePalaceSchool', UNION);
     state.players[0]!.statecraft.orders.push('commonTheTithe');
 
     const raises = cardTypeRaises(state, 0);
-    expect(raises.get('illuminatedTreatises')?.percent).toBe(80);
+    expect(raises.get('theMonasteryLibraries')?.percent).toBe(80);
     expect(raises.get('theBlessedForges')?.percent).toBe(80);
     expect(raises.get('thePalaceSchool')?.percent).toBe(30);
     expect(raises.has('commonTheTithe')).toBe(false);
     const rises = explainCardCityYields(state, capital).filter(
-      (line) => line.source === 'Government · The Curia + Order · The Personal Union · Illuminated Treatises',
+      (line) => line.source === 'Government · The Curia + Order · The Personal Union · The Monastery Libraries',
     );
-    expect(rises).toEqual([expect.objectContaining({ science: 1, culture: 1 })]);
+    expect(rises).toEqual([expect.objectContaining({ science: 2, culture: 0 })]);
     state.turn = state.players[0]!.statecraft.slots[chair!]!.sealedUntil;
     expect(applyCommand(state, { type: 'unslotOrder', playerId: 0, slotIndex: chair! }).ok).toBe(true);
-    expect(cardTypeRaises(state, 0).has('illuminatedTreatises')).toBe(false);
+    expect(cardTypeRaises(state, 0).has('theMonasteryLibraries')).toBe(false);
   });
 });
 
@@ -173,13 +173,14 @@ it('prices all three Orders from eligible current payments', () => {
   const { state, capital } = board();
   const player = state.players[0]!;
   const worth = (card: OrderId) => explainCardEffects(card, orderDef(card).effects, valueContext(state, player)).total;
-  player.statecraft.orders.push('thePalaceSchool', 'illuminatedTreatises');
+  player.statecraft.orders.push('thePalaceSchool', 'theMonasteryLibraries');
   bumpRevision(state);
   for (const card of [LODGE, PALACE, UNION] as const) expect(worth(card), card).toBe(0);
 
   // Use the actual commands so effects enter the bot's context the same way as a draft and seating.
   player.statecraft.orders = [];
   addBuilding(state, capital, 'monument');
-  seat(state, 'thePalaceSchool', 'illuminatedTreatises');
+  addBuilding(state, capital, 'temple');
+  seat(state, 'thePalaceSchool', 'theMonasteryLibraries');
   for (const card of [LODGE, PALACE, UNION] as const) expect(worth(card), card).toBeGreaterThan(0);
 });

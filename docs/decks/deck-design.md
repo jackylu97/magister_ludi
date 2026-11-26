@@ -125,7 +125,7 @@ It also gives the pairs a simple test: does one deck's currency feed the other d
 
 2026-10-15: the fifth rung moved from 45 to 38 drafts (`docs/flags.md` (uuuuuu)). 2026-10-16: the governments offered at that rung were meant for a fifth age, which the game does not have, and are left unimplemented (*"just leave the last tier as unimplemented"*, `docs/plans/doctrines-governments-chairs.md`). Its cards, Tier IV, opened at draft 38 until 2026-10-17, when the Order tiers moved to the government tiers, 4 · 10 · 18 · 29 (`docs/flags.md` (ccccccc)). Tier IV opened at 29, and the same day the user moved it, with its governments, to 26 (`docs/flags.md` (ddddddd)).
 
-**Commissions, in every deck.** A commission is a goal card. You seat it, reach its goal using your deck's own mechanic, and it pays a large reward and leaves its chair. Each deck's commissions follow its mechanic: a Dominion commission might be to capture a city, an Expansionist one to tend a number of tiles. Commissions give the draft a target and the game some big moments. They are not a return of the retired feats, quests and endeavours: those were a separate hand dealt to you that earned beads, while a commission is a card you choose to draft and seat. **Commissions do not pay beads.** The wager system is to be reworked in its own future pass.
+**Commissions, in every deck.** A commission tracks its goal from the moment you draft it and needs no chair. It pays once during the commissions phase when its goal is met. Each deck's commissions follow its mechanics: a Dominion commission might require a city capture, while an Expansionist one might require improvements. A reward that cannot be paid keeps the commission open. **Commissions do not pay beads.**
 
 **Improvements: each deck has a main family, and every pair of decks shares some.** Overlap is how two decks find each other on the map, so some is needed: every pair of decks should share at least some improvement types. But when three or four decks all pay something on the same improvement, it stops belonging to any of them and those cards become generic. Each deck has a main family of its own, and the shared ones are chosen deliberately, pair by pair.
 
@@ -147,7 +147,7 @@ It also gives the pairs a simple test: does one deck's currency feed the other d
 - **One effect per card.** An effect, plus at most one condition. A second, unrelated effect on the same card is a second card.
 - **Synergy comes from general stats and keywords, never from specific cards.** A card reads things the whole game already uses: the six yields, happiness, authority, renown; citizens, towns, units by class, buildings by category, improvements, terrain; and the moments the game already announces (a unit trained, a kill, a capture, a camp cleared, a town founded, a building finished). Cards built on these combine with cards nobody designed them with, and a growing pool does not dilute them. A card that names another card, or that needs two narrow facts at once ("garrisoned towns with a Monument"), makes its synergy rare.
 - **No mechanic creep.** A card works with existing mechanics rather than introducing its own. Each new mechanic is a keyword only a few cards touch.
-- **Powerful effects carry a condition or a drawback,** so taking them is a real choice rather than the obvious one (Total War is the model: +8 strength, and every town demands more happiness).
+- **Give powerful effects a condition or a drawback.** Total War applies only during a war while happiness is zero or higher.
 - **No card is always the right pick.** The draft is a series of real A-or-B choices.
 - **Most cards fit in.** Plain, reliable cards are good; only a few should be strange.
 - **Short, simple text.** About three lines at most, readable at a glance. An idea that takes longer to say is usually too narrow to combine with anything.
@@ -249,7 +249,7 @@ Each deck's "Where the sheet stands" below is the assessment of 2026-10-01, of t
 
 ### Unique improvements
 
-A unique improvement requires an Order, a charter technology or a leader. Fish traps and orchards both require The Gathering Grounds. Each counts as improved ground and can be pillaged and repaired. The Reclaimed Lands counts unique improvements you build while the commission holds a chair. The Cadastre pays on each working unique improvement.
+A unique improvement requires an Order, a charter technology or a leader. Fish traps and orchards both require The Gathering Grounds. Each counts as improved ground and can be pillaged and repaired. The Reclaimed Lands counts unique improvements you build after drafting the commission. The Cadastre pays on each working unique improvement.
 
 The former tended works remain available to saved collections that hold their retired cards.
 

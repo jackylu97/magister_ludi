@@ -32,7 +32,7 @@ import {
   explainEffects,
   scoreEffects,
 } from '../../src/ai/value';
-import { explainLump, valueOfYields } from '../../src/ai/prices';
+import { explainLump, meterWeight, valueOfYields } from '../../src/ai/prices';
 import aiJson from '../../data/ai.json';
 
 import { foundCityAt } from '../../src/sim/cities';
@@ -251,7 +251,7 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
   });
 
   it('prices a lasting institution as a rate, at one town where the seat holds none yet', () => {
-    // The First Province: +5 food and +5 gold in every captured town, for the
+    // The First Province pays gold and happiness in every captured town for the
     // rest of the game. A seat with no captured town reads one, because the
     // goal that grants it takes one.
     const id = 'dominionTheFirstProvince' as OrderId;
@@ -263,7 +263,7 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
     delete open.scope;
     const oneTown = scoreEffects([open], ctx) / ctx.cities;
     expect(oneTown).toBeGreaterThan(0);
-    expect(rewardOf(id, ctx)).toBe(oneTown);
+    expect(rewardOf(id, ctx)).toBeCloseTo(oneTown + 3 * meterWeight(ctx, 'happiness'), 10);
 
     const fortress = 'dominionTheBorderFortress' as OrderId;
     expect(orderDef(fortress).commission!.reward).toEqual([{ greatPerson: 'general' }]);

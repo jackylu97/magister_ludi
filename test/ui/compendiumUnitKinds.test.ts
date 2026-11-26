@@ -104,6 +104,8 @@ describe('the two kinds of improvement', () => {
     );
     // The Paradise Garden counts as a work, though a worker builds it.
     expect(linked(works, 'improvement')).toContain('paradiseGarden');
+    expect(works.clauses[0]!.text).toContain('Holy Site]] (prophet)');
+    expect(works.clauses[0]!.text).toContain('Academy]] (scholar)');
     const unique = ENTRIES.get(`improvement:${IMPROVEMENT_KIND_PAGES.uniqueImprovement}`)!;
     expect(linked(unique, 'improvement').sort()).toEqual(
       IMPROVEMENT_IDS.filter((id) => listed('improvement', id) && isUniqueImprovement(id)).sort(),

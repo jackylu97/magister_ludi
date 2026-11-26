@@ -156,7 +156,7 @@ describe('the shelves', () => {
       BELIEF_IDS.length + FOLLOWER_BELIEF_IDS.length + ENHANCER_BELIEF_IDS.length,
     );
     expect(shelf('rite').entries).toHaveLength(RITE_IDS.length + LEAD);
-    expect(shelf('greatPerson').entries).toHaveLength(GREAT_PERSON_IDS.length + LEAD);
+    expect(shelf('greatPerson').entries).toHaveLength(GREAT_PERSON_IDS.length + LEAD + 1);
     expect(shelf('triumph').entries).toHaveLength(TRIUMPH_IDS.length + LEAD);
     expect(shelf('wager').entries).toHaveLength(WAGER_IDS.length + LEAD);
     expect(shelf('malice').entries).toHaveLength(MALICE_IDS.length + LEAD);

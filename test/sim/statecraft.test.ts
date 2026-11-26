@@ -8731,6 +8731,7 @@ describe("the engine shapes", () => {
     // (`CardYieldAmplifierEffect.on`).
     "theAgeOfImprovement · cardYieldAmplifier",
     "provisioningContracts · routeYield",
+    "provisioningContracts · routeYield",
     // C6: The Common Road was two rows of the same shape — one paid to the
     // empire that sent the caravan, one paid to the town it reaches
     // (`CardPaysEffect.payee`). Batch DS4 dropped the host's row, so it is one.

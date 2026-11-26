@@ -175,8 +175,7 @@ import { RULES } from './rulesData';
 import { rankSites, type SiteCandidate } from './sites';
 import {
   type RouteYieldLine,
-  explainRouteSenderYieldBetween,
-  explainRouteYieldBetween,
+  explainRouteOwnerYieldBetween,
   foldRouteYield,
   routeIsInternational,
 } from './routeYields';
@@ -634,9 +633,7 @@ function routesReading(state: GameState, playerId: number): RoutesReading {
       const pays: RouteModeReading[] = [];
       const abroad = routeIsInternational(from, to);
       for (const mode of modes) {
-        const lines = abroad
-          ? explainRouteSenderYieldBetween(state, from, to, mode)
-          : explainRouteYieldBetween(state, from, to, mode);
+        const lines = explainRouteOwnerYieldBetween(state, from, to, mode);
         pays.push({ mode, abroad, lines, total: foldRouteYield(lines) });
       }
       // **The leg the gate walked, and only for a pair the gate took.** The

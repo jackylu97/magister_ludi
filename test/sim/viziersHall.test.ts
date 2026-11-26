@@ -35,7 +35,8 @@ import { dispatch, snapshotState } from '../../src/sim/game';
 import { getTileAt } from '../../src/sim/map';
 import { purchaseError } from '../../src/sim/purchase';
 import { type City, type GameState, bumpRevision, playerById } from '../../src/sim/state';
-import { type OrderId, orderDef } from '../../src/sim/statecraftData';
+import { orderDef } from '../../src/sim/statecraftData';
+import { addToCollection } from '../../src/sim/statecraft/draft';
 import { isUnlocked } from '../../src/sim/tech';
 import { cityYieldPercents } from '../../src/sim/yields/town';
 import { game } from './purchaseHelpers';
@@ -86,31 +87,19 @@ describe('the office and the charter that opens it', () => {
     expect(def.queueFloor).toBe(2);
     expect(def.unlockedByCard).toBe(true);
 
-    // The charter kept its id so a save naming it still loads, and wears the
-    // ruled name over it.
-    const charter = orderDef('toolmakersCharter' as OrderId);
+    const charter = orderDef('toolmakersCharter');
     expect(charter.name).toBe('The Vizierate');
-    // **Re-pinned for the decks rework** (D1a): retired with every pre-rework
-    // row and by nothing before it (no `note` — every earlier withdrawal wrote
-    // one), kept for saves and the Compendium; D1b re-cuts this against the
-    // Commerce deck's building charter.
-    expect(charter.retired).toBe(true);
-    expect(charter.note).toBeUndefined();
-    expect(
-      charter.effects.some(
-        (effect) => effect.kind === 'unlocksBuilding' && effect.building === HALL,
-      ),
-    ).toBe(true);
+    expect(charter.charter?.unlocks).toEqual({ building: HALL });
   });
 
-  it('opens the row only while the charter stands in a slot', () => {
+  it('opens the hall when the empire drafts its charter', () => {
     const { state } = game();
     expect(isUnlocked(state, 0, 'building', HALL)).toBe(false);
-    const sc = playerById(state, 0)!.statecraft;
-    sc.orders.push('toolmakersCharter' as OrderId);
-    sc.slots.push({ card: 'toolmakersCharter' as OrderId, sealedUntil: state.turn });
+    const player = playerById(state, 0)!;
+    addToCollection(player, 'toolmakersCharter');
     bumpRevision(state);
     expect(isUnlocked(state, 0, 'building', HALL)).toBe(true);
+    expect(player.statecraft.slots.some(slot => slot?.card === 'toolmakersCharter')).toBe(false);
   });
 
   it('reads the floor through one marker, and names no building in the sim', () => {

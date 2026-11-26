@@ -78,6 +78,7 @@ import {
   explainCardPercentYields,
   payWindfallGrants,
   recordScalingOccasion,
+  tallyOf,
   stripRefs,
   windfallPayout,
 } from '../../../src/sim/statecraft';
@@ -585,20 +586,37 @@ describe('Magisterial batch MG2: the draft and the patrons', () => {
     expect(other.hammerBasket).toBe(atOther);
   });
 
-  it('The Encyclopedia adds one science and culture for each qualifying event while seated', () => {
+  it('The Encyclopedia adds three science and culture for each qualifying event while seated', () => {
     const state = bareState();
     town(state, 3, 5, 3);
     recordScalingOccasion(state, 0, 'orderGained');
     slot(state, 0, 'theEncyclopedia');
     const amount = (voice: 'science' | 'culture') => explainCardEmpireYields(state, 0)
       .filter((line) => line.card === 'theEncyclopedia').reduce((sum, line) => sum + line[voice], 0);
-    expect(amount('science')).toBe(1);
-    for (const event of ['orderGained', 'wonderCompleted', 'greatPersonGained'] as const) {
+    expect(amount('science')).toBe(3);
+    for (const event of ['orderGained', 'wonderCompleted', 'commissionMet'] as const) {
       recordScalingOccasion(state, 0, event);
     }
     bumpRevision(state);
-    expect(amount('science')).toBe(4);
-    expect(amount('culture')).toBe(4);
+    expect(amount('science')).toBe(12);
+    expect(amount('culture')).toBe(12);
+  });
+
+  it('counts an empire building as a wonder completion for cards', () => {
+    const state = bareState();
+    const city = town(state, 3, 5, 3);
+    const player = playerById(state, 0)!;
+    slot(state, 0, 'theNationalExhibition');
+    slot(state, 0, 'theGoldenAge');
+    slot(state, 0, 'theEncyclopedia');
+    player.statecraft.orders.push('magisterialTheWonderOfTheAge', 'theEnviousEye');
+    const held = state.wonders.length;
+    realiseItem(state, city, { kind: 'building', id: 'heroicEpic' }, { fromProduction: true });
+    expect(state.wonders).toHaveLength(held);
+    expect(townPercent(state, city, 'theGoldenAge', 'production')).toBe(25);
+    expect(tallyOf(player.statecraft, 'theEncyclopedia')).toBe(1);
+    expect(tallyOf(player.statecraft, 'theEnviousEye')).toBe(1);
+    expect(tallyOf(player.statecraft, 'magisterialTheWonderOfTheAge')).toBe(0);
   });
 });
 
@@ -643,7 +661,7 @@ describe('Magisterial batch MG2: towns, works and wonders', () => {
     expect(toward(bare, 'wonder', 'greatLibrary')).toBe(25);
     expect(toward(holder, 'wonder', 'greatLibrary')).toBe(25);
     expect(toward(bare, 'building', 'monument')).toBe(25);
-    expect(toward(bare, 'building', 'granary')).toBe(0);
+    expect(toward(bare, 'building', 'granary')).toBe(25);
   });
 
   // Batch DS7 raised The Workshop at Olympia from +2 to +3 renown a wonder (the user's comment of 2026-11-10).

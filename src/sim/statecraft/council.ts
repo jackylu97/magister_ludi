@@ -47,7 +47,6 @@ import { cardActionRule, cardExtraChairs, sealTurnsFor } from './evaluator';
 import {
   type PlayerStatecraft,
   type SlottedOrder,
-  commissionFulfilledTurn,
   drawWithoutReplacement,
   holdsOrder,
   isSlotted,
@@ -334,19 +333,18 @@ export function slotOrderError(
  *     keeps the game true to the keyword's rule, and it keeps a held Boon out
  *     of every chair the council screen, the bots and the End Turn pause
  *     offer, since all three ask this gate;
- *   · **a fulfilled commission**: it has paid its reward and has nothing left
- *     to do.
+ *   · **a commission** tracks its goal from the moment it is drafted.
  *
  * The bots ask this when they choose a card for a chair, when they count the
  * cards that could fill a chair, and when they lay out a new government's
  * chairs (bot pass 3, batch BP2). It is the reducer's own rule, so the bots
  * never name a card the command would refuse.
  */
-export function neverSeatedError(sc: PlayerStatecraft, cardId: OrderId): string | null {
+export function neverSeatedError(_sc: PlayerStatecraft, cardId: OrderId): string | null {
   if (isCharter(cardId)) return `${orderDef(cardId).name} is a charter and never sits in a chair`;
   if (isBoon(cardId)) return `${orderDef(cardId).name} is a Boon and never sits in a chair`;
-  if (commissionFulfilledTurn(sc, cardId) !== undefined) {
-    return `${orderDef(cardId).name} is fulfilled and never sits in a chair again`;
+  if (orderDef(cardId).commission) {
+    return `${orderDef(cardId).name} is a commission and never sits in a chair`;
   }
   return null;
 }
@@ -828,7 +826,7 @@ export function reseatOrders(
   // it stays where it is. Each old chair held one card, so no two cards can
   // claim the same chair here.
   cards.forEach(({ slot, was }, card) => {
-    if (was >= layout.length || held[was] === true) return;
+    if (orderDef(slot.card).commission || was >= layout.length || held[was] === true) return;
     if (fit(slot.card, layout[was]!)) seat(card, was);
   });
   const firstFree = (admits: (chair: ChairType) => boolean): number => {
@@ -843,7 +841,7 @@ export function reseatOrders(
     admits: (type: ReturnType<typeof orderType>, chair: ChairType) => boolean,
   ): void => {
     cards.forEach(({ slot }, card) => {
-      if (seated.has(card)) return;
+      if (seated.has(card) || orderDef(slot.card).commission) return;
       const type = orderType(slot.card);
       if (!takes(type)) return;
       const chair = firstFree((one) => admits(type, one));
@@ -864,7 +862,7 @@ export function reseatOrders(
   // 5. Whatever is left, in the first free chair the fit admits. Only a fit
   // wider than the plain rule seats anything here (MG12).
   cards.forEach(({ slot }, card) => {
-    if (seated.has(card)) return;
+    if (seated.has(card) || orderDef(slot.card).commission) return;
     const chair = firstFree((one) => fit(slot.card, one));
     if (chair >= 0) seat(card, chair);
   });

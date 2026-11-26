@@ -396,7 +396,7 @@ describe('Expansionist commission prices', () => {
       const def = orderDef(id);
       return def.commission !== undefined && def.retired !== true && def.decks.includes('expansionist');
     });
-    expect([...live].sort()).toEqual([...liveRows].sort());
+    expect([...live].sort()).toEqual([...liveRows, 'theEngineersYards', 'theFreedomOfTheCity', 'theMeasureOfTheLand'].sort());
     for (const id of retiredRows) {
       expect(orderDef(id as OrderId).retired, id).toBe(true);
       expect(orderDef(id as OrderId).commission, id).toBeDefined();

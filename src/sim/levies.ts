@@ -56,7 +56,8 @@ import {
   type WonderCompletion,
   growthThreshold,
   buildingProductionCost,
-  loseCitizen,
+  spendCitizen,
+  hangAftermaths,
   payOccasionRiders,
   realiseItem,
   refreshCityDerived,
@@ -79,7 +80,6 @@ import { type City, type GameState, citiesOf, playerById } from './state';
 import {
   type LevyGrant,
   anyCardDef,
-  cardLevyAftermaths,
   cardLevyGrants,
   cardLevyNoWait,
   cardLevyShortestTurns,
@@ -196,6 +196,15 @@ export function levyGrantFor(
     if (best === undefined || rankWeight(row) > rankWeight(best)) best = row;
   }
   if (best !== undefined) {
+    if (use === 'faith') {
+      const eligible = rows.filter(row => city.population >= floorOf(row));
+      return {
+        ...best,
+        faithPerCitizen: eligible.reduce((total, row) => total + (row.faithPerCitizen ?? 0), 0),
+        sciencePerCitizen: eligible.reduce((total, row) => total + (row.sciencePerCitizen ?? 0), 0),
+        renownPerCitizen: eligible.reduce((total, row) => total + (row.renownPerCitizen ?? 0), 0),
+      };
+    }
     const free = rows.some((row) => row.freeUpkeep && city.population >= floorOf(row));
     return free ? { ...best, freeUpkeep: true } : best;
   }
@@ -558,7 +567,7 @@ export function levyAt(state: GameState, city: City, use: LevyUse, rite?: RiteId
   const grant = levyGrantFor(state, city.ownerId, city, use);
   const rank = grant?.rank;
   city.levy = { ...city.levy, turn: state.turn };
-  loseCitizen(state, city);
+  spendCitizen(state, city);
   recordLevy(state, city);
 
   const report: LevyReport = { use, cityId: city.id, population: city.population };
@@ -614,7 +623,7 @@ export function levyAt(state: GameState, city: City, use: LevyUse, rite?: RiteId
       ...(production !== undefined && production > 0 ? { production } : {}),
     });
   }
-  hangAftermaths(state, city);
+  hangAftermaths(state, city, 'levy');
   scheduleReturn(state, city);
   refreshCityDerived(state, city);
   return report;
@@ -677,32 +686,4 @@ export function returnLeviedCitizens(state: GameState): void {
     else delete record.returns;
     if (back > 0) settlePopulationWindfall(state, city, back, { riders: false });
   }
-}
-
-/**
- * Hangs every levy aftermath the empire's cards carry on the town that levied
- * (Seasonal Levies). Each card hangs at most once every `after.every` turns per
- * town, read off `City.levy.after`; the effects run for `after.turns` turns as
- * ordinary `City.timed` entries, folded by the readers that fold a rite.
- */
-function hangAftermaths(state: GameState, city: City): void {
-  let hung = false;
-  for (const { card, after } of cardLevyAftermaths(state, city.ownerId)) {
-    const last = city.levy?.after?.[card];
-    if (last !== undefined && state.turn < last + Math.max(1, Math.floor(after.every))) continue;
-    const expiresTurn = state.turn + Math.max(1, Math.floor(after.turns));
-    const list = city.timed ?? [];
-    for (const effect of after.effects) list.push({ card, effect, expiresTurn });
-    city.timed = list;
-    // Spread first, so a record's other fields (The Mit'a's due returns) stay.
-    city.levy = {
-      ...city.levy,
-      turn: city.levy?.turn ?? state.turn,
-      after: { ...city.levy?.after, [card]: state.turn },
-    };
-    hung = true;
-  }
-  // A timed effect on a town is folded into the empire's meters (a rite's
-  // reason, `stampRite`), so the write is announced.
-  if (hung) bumpEconomy(state);
 }

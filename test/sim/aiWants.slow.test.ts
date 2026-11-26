@@ -176,29 +176,39 @@ describe('the focus arm, over a played duel', () => {
     for (const step of steps) expect(step.ok).toBe(true);
   });
 
-  it('prints every sheet and folds each candidate from its own terms', () => {
-    // Four rows since bot batch BP13b: the three lean sheets and the balanced
-    // ordering they are measured from.
-    const steps = focusSteps();
-    expect(steps.length).toBeGreaterThan(0);
-    for (const step of steps) {
-      expect(step.decision.candidates.map((candidate) => candidate.label)).toEqual([
-        'work the hammers',
-        'work the harvest',
-        'work the coin',
-        'the balanced ordering',
-      ]);
-      expect(step.decision.candidates.filter((candidate) => candidate.chosen).length).toBe(1);
-      for (const candidate of step.decision.candidates) {
+  it('prints the available focus choices and folds every candidate from its own terms', () => {
+    let fullTables = 0;
+    for (const { decision, ok } of focusSteps()) {
+      const { command, candidates, summary } = decision;
+      expect(ok).toBe(true);
+      expect(command.type).toBe('setCitizenFocus');
+      if (command.type !== 'setCitizenFocus') throw new Error('Expected a focus order');
+      const labels = candidates.map(candidate => candidate.label);
+      const chosen = candidates.filter(candidate => candidate.chosen);
+      const nonFood = command.focus === 'production' ? 'work the hammers' : 'work the coin';
+      if (command.avoidGrowth !== undefined) {
+        const action = command.avoidGrowth ? 'stop growing' : 'grow again';
+        expect(labels[0]).toMatch(new RegExp(`: ${action}$`));
+        if (command.focus !== undefined) expect(['production', 'gold']).toContain(command.focus);
+        expect(labels.slice(1)).toEqual(command.focus === undefined ? [] : [nonFood]);
+        expect(chosen).toEqual(candidates);
+      } else if (summary.includes('no spare happiness')) {
+        expect(['production', 'gold']).toContain(command.focus);
+        expect(labels).toEqual([nonFood]);
+        expect(chosen).toEqual(candidates);
+      } else {
+        fullTables++;
+        expect(labels).toEqual(['work the hammers', 'work the harvest', 'work the coin', 'the balanced ordering']);
+        expect(chosen).toHaveLength(1);
+        expect(candidates[0]!.terms[0]!.label).toContain('what the people would make');
+      }
+      for (const candidate of candidates) {
         expect(foldTerms(candidate.terms)).toBe(candidate.score);
         expect(partFoldFailures(candidate.terms, candidate.label)).toEqual([]);
       }
-      // The lean's own arithmetic: what the hexes pay, the hammer price's
-      // difference from the table, and the growth it delays.
-      const lean = step.decision.candidates.find((candidate) => candidate.label === 'work the hammers')!;
-      expect(lean.terms[0]!.label).toContain('what the people would make');
-      expect(step.decision.summary.length).toBeGreaterThan(0);
+      expect(summary.length).toBeGreaterThan(0);
     }
+    expect(fullTables).toBeGreaterThan(0);
   });
 
   it('charges the growth it delays the keep of the citizen it delays (batch X5b)', () => {

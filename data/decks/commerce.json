@@ -288,14 +288,14 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Buy the field before anyone knows what it is for.",
-      "text": "Buying a hex grants 6 culture.",
+      "text": "Claiming a hex by purchase, by an outpost or by founding a town grants 5 culture.",
       "effects": [
         {
           "kind": "windfallRider",
-          "occasion": "tilePurchase",
+          "occasion": "hexClaimed",
           "grant": {
             "yield": "culture",
-            "amount": 6
+            "amount": 5
           }
         }
       ]
@@ -351,7 +351,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "The town remembers who paid for the roof.",
-      "text": "Buying a building grants culture equal to 25% of the gold paid.",
+      "text": "Buying a building grants culture equal to 25% of the gold or faith paid.",
       "effects": [
         {
           "kind": "windfallRider",
@@ -360,6 +360,16 @@
             "yield": "culture",
             "amount": 0.25,
             "fromOccasion": "gold"
+          },
+          "anyBuilding": true
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "purchase",
+          "grant": {
+            "yield": "culture",
+            "amount": 0.25,
+            "fromOccasion": "faith"
           },
           "anyBuilding": true
         }
@@ -375,14 +385,24 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Grain moves on paper long before it moves on a cart.",
-      "text": "Domestic routes grant their destination +3 food and +3 production.",
+      "text": "Domestic routes grant their destination +2 food and +2 production, doubled if the destination holds a garrison.",
       "effects": [
         {
           "kind": "pays",
           "where": "route",
           "crossing": "domestic",
-          "food": 3,
-          "production": 3
+          "food": 2,
+          "production": 2
+        },
+        {
+          "kind": "pays",
+          "where": "route",
+          "crossing": "domestic",
+          "food": 2,
+          "production": 2,
+          "destination": {
+            "test": "garrisoned"
+          }
         }
       ]
     },
@@ -681,7 +701,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Where the stalls stand, the writ runs.",
-      "text": "+1 authority and +1 happiness for every two Markets in your empire.",
+      "text": "+2 happiness and +1 authority for every two Markets in your empire.",
       "effects": [
         {
           "kind": "pays",
@@ -698,7 +718,7 @@
           "where": "empire",
           "basis": "count",
           "to": "happiness",
-          "amount": 1,
+          "amount": 2,
           "count": "buildingsOfKind",
           "building": "market",
           "per": 2
@@ -1348,7 +1368,7 @@
       ]
     },
     "theCustomsHouses": {
-      "name": "The Customs Houses",
+      "name": "Commission: The Customs Houses",
       "decks": [
         "commerce"
       ],
@@ -1357,19 +1377,34 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "The gate that counts you is the gate that knows you.",
-      "text": "Customs houses gain +8 science and +8 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "on": {
-            "test": "improvement",
-            "improvement": "customsHouse"
-          },
-          "science": 8,
-          "culture": 8
-        }
-      ]
+      "text": "Goal: hold two customs houses. Reward: customs houses gain +6 science and +6 culture.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "namedWorkHexes",
+            "count": 2,
+            "work": "customsHouse"
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "hex",
+                "on": {
+                  "test": "improvement",
+                  "improvement": "customsHouse"
+                },
+                "science": 6,
+                "culture": 6
+              }
+            ]
+          }
+        ]
+      }
     },
     "strategicExports": {
       "name": "Strategic Exports",
@@ -1558,7 +1593,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Buy the roof, and endow the men under it.",
-      "text": "Buying a building grants science equal to 25% of the gold paid.",
+      "text": "Buying a building grants science equal to 25% of the gold or faith paid.",
       "effects": [
         {
           "kind": "windfallRider",
@@ -1567,6 +1602,16 @@
             "yield": "science",
             "amount": 0.25,
             "fromOccasion": "gold"
+          },
+          "anyBuilding": true
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "purchase",
+          "grant": {
+            "yield": "science",
+            "amount": 0.25,
+            "fromOccasion": "faith"
           },
           "anyBuilding": true
         }
@@ -2123,13 +2168,13 @@
       "rarity": "uncommon",
       "type": "wildcard",
       "flavor": "The guild pays for the hall, and expects to be thanked in stone.",
-      "text": "Goal: buy five buildings with gold. Reward: a free great-person draft.",
+      "text": "Goal: buy five buildings with gold or faith. Reward: a free great-person draft.",
       "effects": [],
       "commission": {
         "goals": [
           {
             "kind": "counted",
-            "occasion": "buildingBoughtWithGold",
+            "occasion": "buildingPurchased",
             "count": 5
           }
         ],
@@ -2598,13 +2643,16 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "The farmer deposits wheat and pays his debts with a written order.",
-      "text": "Cities with a Granary gain +3 gold.",
+      "text": "When a town with a Granary grows, gain 15 gold.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "gold": 3,
-          "scope": {
+          "kind": "windfallRider",
+          "occasion": "growth",
+          "grant": {
+            "yield": "gold",
+            "amount": 15
+          },
+          "inTown": {
             "test": "hasBuilding",
             "building": "granary"
           }
@@ -2781,7 +2829,7 @@
       "decks": [
         "commerce"
       ],
-      "band": 4,
+      "band": 3,
       "line": "none",
       "rarity": "uncommon",
       "type": "economic",
@@ -3040,7 +3088,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Three locks, three keys, and three clerks who never meet.",
-      "text": "Gains +1 science and +1 culture each time you buy something with gold, up to +15.",
+      "text": "Gains +1 science and +1 culture each time you buy something with gold or faith, up to +15.",
       "effects": [
         {
           "kind": "pays",
@@ -3050,7 +3098,10 @@
           "amount": 1,
           "count": "tally",
           "tally": "goldPurchase",
-          "max": 15
+          "max": 15,
+          "alsoTallies": [
+            "faithPurchase"
+          ]
         },
         {
           "kind": "pays",
@@ -3060,10 +3111,13 @@
           "amount": 1,
           "count": "tally",
           "tally": "goldPurchase",
-          "max": 15
+          "max": 15,
+          "alsoTallies": [
+            "faithPurchase"
+          ]
         }
       ],
-      "note": "A unit, a building, a hex, a trade route and a great-person draft bought with gold each count once. Gold given toward a build does not count. The card counts only while it is seated, and it keeps what it has counted when it leaves its chair."
+      "note": "A purchase with gold or faith counts once. Gold given toward a build does not count. The card keeps its count when it leaves its chair."
     },
     "theMerchantGuilds": {
       "name": "The Merchant Guilds",
@@ -3838,7 +3892,7 @@
       "text": "A customs house gains +3 gold and +3 production for each improved resource beside it."
     },
     "theStipendium": {
-      "name": "The Stipendium",
+      "name": "Commission: The Stipendium",
       "decks": [
         "commerce"
       ],
@@ -3847,22 +3901,36 @@
       "band": 3,
       "rarity": "common",
       "type": "military",
-      "effects": [
-        {
-          "kind": "combatLine",
-          "amount": 1,
-          "side": "both",
-          "when": {
-            "test": "always"
-          },
-          "scaled": {
-            "count": "goldIncome",
-            "per": 50,
-            "max": 8
+      "effects": [],
+      "text": "Goal: make 200 gold each turn. Reward: your units gain +1 strength for every 75 gold you make each turn, at most +8.",
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "goldIncome",
+            "count": 200
           }
-        }
-      ],
-      "text": "Your units gain +1 strength for every 50 gold you make each turn, at most +8."
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "combatLine",
+                "amount": 1,
+                "side": "both",
+                "when": {
+                  "test": "always"
+                },
+                "scaled": {
+                  "count": "goldIncome",
+                  "per": 75,
+                  "max": 8
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "theFeitorias": {
       "name": "The Feitorias",
@@ -3936,6 +4004,42 @@
         }
       ],
       "text": "Cards that pay when you buy something pay twice."
+    },
+    "mintCharter": {
+      "name": "The Mint Charter",
+      "decks": [
+        "commerce"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The die bore the mark of its city.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "building": "coinworks"
+        }
+      },
+      "text": "Unlocks the Coinworks. It gives +2 gold and +1 merchant renown a turn. Its town gains culture equal to 10% of its gold."
+    },
+    "theGoldsmithsCharter": {
+      "name": "The Goldsmiths' Charter",
+      "decks": [
+        "commerce"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The goldsmiths paid for their own hall.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "building": "gildedHall"
+        }
+      },
+      "text": "Unlocks the Gilded Hall, a building you buy with gold. It gives +6 gold, +2 culture and +1 merchant renown a turn."
     }
   },
   "doctrines": {

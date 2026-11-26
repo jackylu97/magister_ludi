@@ -93,6 +93,8 @@ const PLACEMENT: readonly [TechId, number, TechId, number][] = [
   // left the tree, so this row moved from column 11 to column 10.
   ['militaryArchitecture', 4, 'feudalism', 10],
   ['navalGunnery', 4, 'theAstrolabe', 12],
+  ['sapping', 4, 'machinery', 10],
+  ['instrumentMaking', 3, 'mathematics', 8],
 ];
 
 /** The charter card that names each technology, by the triage's names. */
@@ -116,6 +118,8 @@ const CHARTER_OF: Record<string, OrderId> = {
   chemistry: 'theAlchemistsCharter',
   militaryArchitecture: 'theMilitaryEngineersCharter',
   navalGunnery: 'theNavalGunnersCharter',
+  sapping: 'theBreachingBatteries',
+  instrumentMaking: 'stargazersCharter',
 };
 
 /** Seats a card the way the deck tests do. */
@@ -140,7 +144,7 @@ beforeAll(() => {
 
 describe('the register', () => {
   it('marks exactly the technologies the charter cards name', () => {
-    expect(CHARTER_TECH_IDS).toHaveLength(19);
+    expect(CHARTER_TECH_IDS).toHaveLength(21);
     expect(new Set(CHARTER_TECH_IDS.filter(id => !['navalGunnery', 'medicine', 'militaryArchitecture'].includes(id)))).toEqual(new Set(charteredTechIds()));
     expect(charteredTechIds()).toHaveLength(CHARTER_TECH_IDS.length - 3);
     expect(new Set(CHARTER_TECH_IDS)).toEqual(new Set(PLACEMENT.map(([id]) => id)));
@@ -149,7 +153,7 @@ describe('the register', () => {
   it('keeps the sky its forty-nine rows, and every row in the full list', () => {
     // Forty-nine since batch TT2 removed Divine Right.
     expect(TECH_IDS).toHaveLength(49);
-    expect(ALL_TECH_IDS).toHaveLength(68);
+    expect(ALL_TECH_IDS).toHaveLength(70);
     for (const id of CHARTER_TECH_IDS) expect(TECH_IDS, id).not.toContain(id);
     expect(new Set([...TECH_IDS, ...CHARTER_TECH_IDS])).toEqual(new Set(ALL_TECH_IDS));
   });
@@ -175,6 +179,8 @@ describe('the register', () => {
       'thePrintersCharter',
       'theGunfoundersCharter',
       'theSchoolmensCharter',
+      'theBreachingBatteries',
+      'stargazersCharter',
     ]);
     for (const tech of CHARTER_TECH_IDS) {
       const card = CHARTER_OF[tech]!;

@@ -438,9 +438,15 @@ describe('the Rihla', () => {
     // is not an asking the price should remember.
     expect(player.faithPool).toBe(before);
     expect(player.statecraft.rerollsTaken).toBe(taken);
-    // And the stamp is on the hand it dealt, so the second asking is priced.
     expect(player.statecraft.pendingOrder?.rerolled).toBe(true);
-    expect(explainRerollCost(g.state, 0, 'order').total).toBeGreaterThan(0);
+    const firstPrice = explainRerollCost(g.state, 0, 'order').total;
+    expect(firstPrice).toBeGreaterThan(0);
+    player.faithPool = 1000;
+    player.statecraft.freeRerolls = 1;
+    expect(settleReroll(g.state, player)?.paid).toBe(0);
+    expect(settleReroll(g.state, player)?.paid).toBe(firstPrice);
+    expect(player.statecraft.pendingOrder?.rerolled).toBe(true);
+    expect(explainRerollCost(g.state, 0, 'order').total).toBe(2 * firstPrice);
   });
 
   it('is never a belief’s — that hand has a free asking of its own', async () => {

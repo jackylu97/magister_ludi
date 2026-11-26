@@ -334,7 +334,8 @@ describe('chooseGreatPerson', () => {
     }
     // Force the contention: both seats are holding the same name.
     const contested = g.state.players[0]!.greatPersonOffer!.options[0]!;
-    g.state.players[1]!.greatPersonOffer = { options: [contested] };
+    const family = greatPersonDef(contested).family;
+    g.state.players[1]!.greatPersonOffer = { options: [contested], family, rerolled: true, paidRerolls: 2 };
 
     const before = snapshotState(g.state);
     const prefix = [...g.log];
@@ -350,6 +351,8 @@ describe('chooseGreatPerson', () => {
     const replacement = g.state.players[1]!.greatPersonOffer!.options;
     expect(replacement.length).toBeGreaterThan(0);
     expect(replacement).not.toContain(contested);
+    expect(g.state.players[1]!.greatPersonOffer).toMatchObject({ family, rerolled: true, paidRerolls: 2 });
+    expect(replacement.every(id => greatPersonDef(id).family === family)).toBe(true);
 
     const save: SaveFile = JSON.parse(saveGame(g));
     expect(save.log).toEqual([...prefix, firstPick, secondPick]);

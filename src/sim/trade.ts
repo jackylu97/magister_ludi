@@ -1,3 +1,4 @@
+import { recordScalingOccasion } from './statecraft/draft';
 import { wagerIncome } from './wagerMilestoneData';
 /**
  * Trade: caravans, and the lifecycle of the route one carries (`docs/trade.md`).
@@ -173,7 +174,7 @@ import { cardRouteSlots, settleCultureWindfall } from './statecraft/draft';
 // Expansionist batch E12: what a town holds, a card's grants included.
 // Commerce batch T3: the card that makes a home route pay its origin a copy.
 // Batch DT7: the card behind a ban, by name, for the refusal's sentence.
-import { cardHoldingRule, cardReturnLeg, townBuildings } from './statecraft/evaluator';
+import { cardHoldingRule, townBuildings } from './statecraft/evaluator';
 import { type UnitTypeId, trades, unitDef } from './unitData';
 import { fullMovement } from './units';
 // The two halves that had to leave (2026-08-28). `cities.ts` folds a caravan's
@@ -203,6 +204,8 @@ export {
   cityRouteYields,
   explainRouteSenderYield,
   explainRouteSenderYieldBetween,
+  explainRouteOriginYieldBetween,
+  explainRouteOwnerYieldBetween,
   explainRouteYield,
   explainRouteYieldBetween,
   foldRouteYield,
@@ -353,30 +356,14 @@ export function endRoute(state: GameState, unit: Unit): void {
   closePost(state, cityById(state, route.to), unit.ownerId);
   const to = cityById(state, route.to);
   if (to && to.ownerId === unit.ownerId) refreshCityDerived(state, to);
-  refreshReturnLegOrigin(state, unit.ownerId, cityById(state, route.from), to);
+  refreshRouteOrigin(state, unit.ownerId, cityById(state, route.from), to);
 }
 
-/**
- * **Re-seats the town a home route left, when The Return Leg pays it**
- * (Commerce batch T3). A domestic route under the `homeRoutesPayOrigin` rule
- * pays its origin a copy of what it pays its destination
- * (`cityReturnLegYields`, `routeYields.ts`), so opening or ending one changes
- * the origin's yields too. That is the mid-turn register's rule
- * (`refreshCityDerived`), and it is part of the trade verbs' entry there.
- *
- * Asked only when the route's owner holds the rule, so an empire without the
- * card re-seats exactly the towns it re-seated before.
- */
-function refreshReturnLegOrigin(
-  state: GameState,
-  playerId: number,
-  from: City | undefined,
-  to: City | undefined,
+/** A new or cancelled route can change what its origin city receives. */
+function refreshRouteOrigin(
+  state: GameState, playerId: number, from: City | undefined, to: City | undefined,
 ): void {
-  if (from === undefined || to === undefined) return;
-  if (from.ownerId !== playerId || to.ownerId !== playerId) return;
-  if (cardReturnLeg(state, playerId) === null) return;
-  refreshCityDerived(state, from);
+  if (from && to && from.ownerId === playerId) refreshCityDerived(state, from);
 }
 
 // --- commercial posts -------------------------------------------------------
@@ -1602,7 +1589,7 @@ export function startRouteAt(
     delete unit.path;
   }
   refreshCityDerived(state, to);
-  refreshReturnLegOrigin(state, unit.ownerId, from, to);
+  refreshRouteOrigin(state, unit.ownerId, from, to);
 }
 
 // --- plunder ----------------------------------------------------------------
@@ -1696,6 +1683,7 @@ export function settleTraderPlunder(
   if (!player) return plunder;
 
   const bounty = TRADE.pillageBounty;
+  recordScalingOccasion(state, playerId, 'pillageTrader');
   const payout = windfallPayout(state, playerId, 'pillageTrader', bounty.gold);
   plunder.gold = payout.amount;
   player.gold += wagerIncome(state, player.id, 'faithGold', plunder.gold);

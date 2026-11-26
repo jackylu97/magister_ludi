@@ -349,6 +349,8 @@ export interface OrderOffer {
    * one per game; a seat without the rule never writes it.
    */
   rerolled?: true;
+  /** A new draft starts at the base price. Only paid rerolls raise it. */
+  paidRerolls?: number;
   /**
    * **The culture this seat paid for the hand** (Magisterial batch MG5; the
    * triage's reading 11): the price `settleDraft` took from the pool, after
@@ -469,6 +471,8 @@ export interface DoctrineOffer {
    * one per game; a seat without the rule never writes it.
    */
   rerolled?: true;
+  /** A new draft starts at the base price. Only paid rerolls raise it. */
+  paidRerolls?: number;
 }
 
 /**
@@ -555,29 +559,7 @@ export interface PlayerStatecraft {
    * seat that has passed and then taken a card serialise identically.
    */
   orderSkips: number;
-  /**
-   * **Order drafts this empire has rerolled for faith under its present
-   * government** (schema 71; zeroed on adoption since schema 118).
-   *
-   * `orderSkips`' twin and its opposite: a pass gives a hand up and banks pity,
-   * a reroll pays for another one and banks a *price*. It grows dearer with
-   * every use, which is the whole design of the reroll — and it was a lifetime
-   * count until B1 (`docs/flags.md` (aaaaaa): *"how expensive re-rolls are"*),
-   * when the compounding for life turned out to be the thing that made a
-   * specific card a lottery ticket. So it is **zeroed by adopting a
-   * government** — an event write in `adoptGovernmentAt`, the one writer of
-   * adoption, and never a countdown — and a fresh charter arrives with a cheap
-   * reroll. Taking a card still does not reset it: a count that reset on a pick
-   * would be a discount for the thing the draft already rewards.
-   *
-   * An **absolute count**, read once by `explainRerollCost` when the button
-   * prints the next price, raised in one place (`settleReroll`, `religion.ts`),
-   * zeroed in one (`adoptGovernmentAt`) and ticked by nothing. Distinct from
-   * `SlottedOrder.rerollsSeen`, which is the same act counted per chair for the
-   * cards that pay to watch it: this one is the empire's bill.
-   *
-   * Always present, never optional — `orderSkips`' rule.
-   */
+  /** Paid Order, Doctrine and great-person rerolls under the current government. */
   rerollsTaken: number;
   freeRerolls?: number;
   /** Free Order drafts waiting for the player to finish a hand or unlock more cards. */
@@ -751,33 +733,12 @@ export function tallyOf(sc: PlayerStatecraft, id: OrderId): number {
   return 0;
 }
 
-/**
- * Writes down one occasion for every **slotted** growing card that was watching
- * for it. **The** one writer of `PlayerStatecraft.tallies`.
- *
- * One helper and not five inline copies, which is the same bargain the whole
- * evaluator is built on: a sixth growing card is a JSON row naming a
- * `TallyOccasion`, and the only thing a *new* occasion costs is the one line at
- * the seam that already knows the moment happened.
- *
- * Three properties, each of them the standing ruling said in code:
- *
- *   · **only while slotted.** The walk is over `sc.slots`, not over `sc.orders`,
- *     so a benched card sees nothing and the bench is never productive. A card
- *     slotted later resumes counting from where it stopped — the row is left
- *     alone rather than reset — because the tally is what the player watched
- *     happen and the slot is the price of watching.
- *   · **once per card per occasion.** A row that says the same tally twice (two
- *     voices paid off one counter, which is exactly what The Reliquary Rolls is)
- *     is still one card watching one moment, so the card is counted and then
- *     skipped.
- *   · **the raw figure.** `amount` is the occasion's own size — one for a kill,
- *     the coin itself for a purchase — and the dividing is the card's `per`, read
- *     where the line is printed. See `OrderTally.count`.
- *
- * Nothing is written for an amount of nought or less, so a free purchase leaves
- * the books exactly as they were.
- */
+/** Commissions track events from draft to fulfilment, in collection order. */
+export function openCommissions(sc: PlayerStatecraft): OrderId[] {
+  return sc.orders.filter(card => orderDef(card).commission !== undefined && commissionFulfilledTurn(sc, card) === undefined);
+}
+
+/** Seated Scalers and open commissions each record a matching event once. */
 export function recordScalingOccasion(
   state: GameState,
   playerId: number,
@@ -795,9 +756,10 @@ export function recordScalingOccasion(
   const sc = statecraftOf(state, playerId);
   if (!sc) return;
   let scalerMultiplier: number | undefined;
-  for (const slot of sc.slots) {
-    const card = slot?.card;
-    if (card === undefined || !isOrderId(card)) continue;
+  const watchers = sc.slots.flatMap(slot =>
+    slot && isOrderId(slot.card) && !orderDef(slot.card).commission ? [slot.card] : []);
+  watchers.push(...openCommissions(sc));
+  for (const card of watchers) {
     if (!orderWatches(card, occasion, facts)) continue;
     // A commission counts only a moment that meets its goal's floor.
     const goal = countedGoalFor(card, occasion);
@@ -895,10 +857,6 @@ function orderWatches(id: OrderId, occasion: TallyOccasion, facts?: TallyFacts):
     if (effect.minPopulation !== undefined && (facts?.population ?? 0) < effect.minPopulation) continue;
     return true;
   }
-  // A commission's counted goal uses the same per-card tally, so its progress
-  // follows the same rules: it grows only while the card is seated and it is
-  // kept when the card is unseated (ruling (qqqqqq) 5). A fulfilled commission
-  // cannot be seated again, so it never counts again.
   for (const goal of orderDef(id).commission?.goals ?? []) {
     if (goal.kind === 'counted' && goal.occasion === occasion) return true;
   }

@@ -709,7 +709,7 @@ function foreignTown(state: GameState, col: number, population: number): City {
 }
 
 describe('a share of the roads’ gold under The Contented City', () => {
-  it('prices what the row adds at the half the treasury receives', () => {
+  it('keeps the roads’ gold separate from the penalty on town gold', () => {
     const { state, player } = board([6, 6]);
     for (let col = 3; col <= 10; col++) layRoad(at(state.map, col, 5), 0);
     bumpRevision(state);
@@ -722,7 +722,7 @@ describe('a share of the roads’ gold under The Contented City', () => {
     player.statecraft.doctrines.push('theContentedCity' as DoctrineId);
     bumpRevision(state);
     const halved = valueContext(state, player);
-    expect(ownPrice(row, halved)).toBeCloseTo((roads / 2) * voiceWeight(halved, 'gold'), 6);
+    expect(ownPrice(row, halved)).toBeCloseTo(roads * voiceWeight(halved, 'gold'), 6);
   });
 });
 

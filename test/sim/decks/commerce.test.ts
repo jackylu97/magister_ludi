@@ -198,7 +198,7 @@ describe('the Commerce deck is one deck', () => {
     // live rows, which stay in the file for saves. Batch DS4 adds two Tier 0
     // rows, The Pack Trail and The First Caravan, so 111 rows become 113.
     // The Open Market adds one live Tier 0 row.
-    expect(COMMERCE.length).toBe(144);
+    expect(COMMERCE.length).toBe(146);
     expect(retired().length).toBe(62);
     for (const id of COMMERCE) {
       expect(orderDef(id).decks, id).toEqual(['commerce']);
@@ -262,10 +262,10 @@ describe('the Commerce deck is one deck', () => {
     // at Tier IV: 8 / 13 / 20 / 16 / 11.
     // Batch DS4 adds two rows at Tier 0 (The Pack Trail, The First Caravan):
     // 10 / 13 / 20 / 16 / 11.
-    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([23, 28, 44, 32, 17]);
+    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([23, 28, 45, 34, 16]);
     const kept = COMMERCE.filter((id) => orderDef(id).retired !== true).map((id) => orderDef(id).band);
     expect([0, 1, 2, 3, 4].map((band) => kept.filter((b) => b === band).length)).toEqual([
-      15, 19, 18, 20, 10,
+      15, 19, 19, 22, 9,
     ]);
     expect(orderDef('civicReceipts' as OrderId).band).toBe(1);
   });
@@ -290,7 +290,7 @@ describe('the Commerce deck is one deck', () => {
 });
 
 describe('a live Commerce row is a card', () => {
-  it('pays through 82 rows, and every one of them is dealt', () => {
+  it('pays through 84 rows, and every one of them is dealt', () => {
     // The World's Exchange joined them with D2b: hammers behind a thing may be
     // counted off a thing the realm holds now, and the courts its roads reach
     // are one such thing. **Civic Receipts joined with D2c**: a purchase now
@@ -389,7 +389,7 @@ describe('a live Commerce row is a card', () => {
     // Strongbox, The Merchant Guilds).
     // **Batch DS1**: sixty-eight. Nine live rows are retired.
     // **Batch DS4**: seventy. The Pack Trail and The First Caravan are new.
-    expect(live().length).toBe(82);
+    expect(live().length).toBe(84);
     for (const id of live()) {
       expect(orderIsDealt(id), id).toBe(true);
       expect(orderDef(id).deferred, id).toBeUndefined();
@@ -638,7 +638,7 @@ describe('the three building Charters', () => {
       expect(orderIsDealt(id as OrderId), id).toBe(false);
     }
     // And no other row in the deck claims to grant anything.
-    const granting = new Set([...Object.keys(CHARTERS), 'thePlantersCharter', 'numidianCavalryCharter']);
+    const granting = new Set([...Object.keys(CHARTERS), 'thePlantersCharter', 'numidianCavalryCharter', 'theGoldsmithsCharter', 'mintCharter']);
     for (const id of COMMERCE) {
       if (granting.has(id)) continue;
       expect(orderDef(id).charter, id).toBeUndefined();
@@ -661,7 +661,7 @@ describe('the age-2 gate', () => {
   const ROUTE_WORDS = /\b(routes?|traders?|caravans?|trading posts?|posts?)\b/i;
   const ROUTE_DATA = /routeEndsHere|holdsPost|postCities|tradeRoutes|foreignTradeRoutes|tradePartnerEmpires/;
 
-  it('keeps routes, traders and posts off Tiers 0 and I, with three stated exceptions', () => {
+  it('keeps routes, traders and posts off Tiers 0 and I, with the four early route cards', () => {
     // The themes pass's section 12, which you approved on 2026-10-23: no card
     // that needs a trade route to pay is dealt before Tier II. A card that
     // reads trading posts needs a route too, because only a route leaves a
@@ -686,7 +686,8 @@ describe('the age-2 gate', () => {
     expect(orderDef('provisioningContracts' as OrderId).band).toBe(1);
     expect(orderDef('thePackTrail' as OrderId).band).toBe(0);
     expect(orderDef('theFirstCaravan' as OrderId).band).toBe(0);
-    const excepted: readonly string[] = ['provisioningContracts', 'thePackTrail', 'theFirstCaravan'];
+    expect(orderDef('thePatentTrade').band).toBe(1);
+    const excepted: readonly string[] = ['provisioningContracts', 'thePackTrail', 'theFirstCaravan', 'thePatentTrade'];
     const early = gated().filter((id) => orderDef(id).band < 2);
     expect(early.length).toBeGreaterThan(0);
     for (const id of early) {
@@ -1045,15 +1046,15 @@ describe('the Commerce deck: the sheet of record', () => {
     // Batch DS1 retires nine of the sheet's cards and six shared cards.
     // Batch DS4 adds The Pack Trail and The First Caravan. Batch R1 adds the
     // shared The Country Fair.
-    expect(sheet).toHaveLength(82);
-    expect(shared).toHaveLength(25);
+    expect(sheet).toHaveLength(84);
+    expect(shared).toHaveLength(28);
   });
 
-  it('types every listed row, 82 private and 25 shared, and nothing else of this file', () => {
+  it('types every listed row, 84 private and 28 shared, and nothing else of this file', () => {
     // 59 after batch T1, the eight new rows of batch T2, the three of batch
     // T3, the one of batch T4, the three of batch T5 and the three of batch T6.
     // Batch DS1 retires nine. Batch DS4 adds two.
-    expect(LISTED).toHaveLength(82);
+    expect(LISTED).toHaveLength(84);
     for (const id of COMMERCE) {
       const def = orderDef(id);
       if (def.retired === true) expect(def.type, id).toBeUndefined();
@@ -1066,7 +1067,7 @@ describe('the Commerce deck: the sheet of record', () => {
     // 21 after batch T1. Batch T7 adds two: The Art Dealers (a new row) and
     // The Standing Army (moved from the Dominion file). Batch DS1 retires six.
     // Batch R1 adds The Country Fair.
-    expect(sharedRows).toHaveLength(25);
+    expect(sharedRows).toHaveLength(28);
     for (const id of sharedRows) expect(isCardType(orderDef(id).type ?? ''), id).toBe(true);
   });
 });
@@ -1450,14 +1451,17 @@ describe('C2 — the counts, the ring and the two counter rules', () => {
   });
 
   it('pays science and culture on each customs house hex', () => {
-    const g = bench(['theCustomsHouses']);
+    const g = bench([]);
+    const sc = playerById(g.state, 0)!.statecraft;
+    sc.orders.push('theCustomsHouses');
+    sc.commissionsFulfilled = [{card: 'theCustomsHouses', turn: g.state.turn}];
     const city = town(g);
     const tile = around(g, city)[0]!;
     const paid = () => explainTileYield(tile, cityContext(g.state, city)).filter((line) => line.source.includes('Customs Houses'));
     expect(paid()).toEqual([]);
     raiseImprovement(tile, 'customsHouse', g.state.turn);
     bumpRevision(g.state);
-    expect(paid()).toEqual([expect.objectContaining({ science: 8, culture: 8 })]);
+    expect(paid()).toEqual([expect.objectContaining({ science: 6, culture: 6 })]);
     expect(explainCardCityYields(g.state, city).filter((line) => line.card === 'theCustomsHouses')).toEqual([]);
   });
 
@@ -2682,27 +2686,29 @@ describe('C8 — faith on a road, either end, and a bought roof', () => {
 
   // --- Pilgrim Markets -------------------------------------------------------
 
-  describe('Pilgrim Markets — a shrine at either end', () => {
+  describe('Pilgrim Markets — the sender’s religion at either end', () => {
     /** The card's own lines on a road between these two towns. */
     const named = (g: ReturnType<typeof bench>, from: City, to: City) =>
       explainRouteYieldBetween(g.state, from, to).filter((line) =>
         line.source.includes('Pilgrim Markets'),
       );
 
-    /** Plant a holy site on a hex the town owns. */
-    function shrine(g: ReturnType<typeof bench>, city: City) {
-      raiseImprovement(around(g, city)[0]!, 'holySite', g.state.turn);
+    function convert(g: ReturnType<typeof bench>, city: City) {
+      if (g.state.religions.length === 0) g.state.religions.push({
+        id: 1, name: 'Pilgrims', founderId: 0, foundedTurn: 0, pantheon: [], follower: [], enhancer: [],
+      });
+      city.followers = { 1: city.population };
       bumpRevision(g.state);
     }
 
-    it('pays nothing without a site, and coin and faith with one at either end', () => {
+    it('pays nothing without followers, and coin and faith when either town follows the religion', () => {
       const g = bench(['pilgrimMarkets']);
       const from = town(g, 0);
       const to = town(g, 4);
       expect(named(g, from, to)).toEqual([]);
 
       // A site in the town the cart left.
-      shrine(g, from);
+      convert(g, from);
       const sent = foldRouteYield(named(g, from, to));
       expect(sent.gold).toBe(3);
       expect(sent.faith).toBe(3);
@@ -2712,18 +2718,18 @@ describe('C8 — faith on a road, either end, and a bought roof', () => {
       const other = bench(['pilgrimMarkets']);
       const start = town(other, 0);
       const end = town(other, 4);
-      shrine(other, end);
+      convert(other, end);
       const arrived = foldRouteYield(named(other, start, end));
       expect(arrived.gold).toBe(3);
       expect(arrived.faith).toBe(3);
     });
 
-    it('pays once and not twice when both ends keep a site', () => {
+    it('pays once and not twice when both towns follow the religion', () => {
       const g = bench(['pilgrimMarkets']);
       const from = town(g, 0);
       const to = town(g, 4);
-      shrine(g, from);
-      shrine(g, to);
+      convert(g, from);
+      convert(g, to);
       const lines = named(g, from, to);
       expect(lines.length).toBe(1);
       expect(foldRouteYield(lines).faith).toBe(3);
@@ -2732,7 +2738,7 @@ describe('C8 — faith on a road, either end, and a bought roof', () => {
     it('promises a preview nothing while the far end is unchosen', () => {
       const g = bench(['pilgrimMarkets']);
       const from = town(g, 0);
-      shrine(g, from);
+      convert(g, from);
       // The caller with one end in hand is asking about the origin alone, and a
       // line answered there would be a line the preview promised and the
       // caravan never paid — `destination`'s and `crossing`'s own bargain.
@@ -2741,26 +2747,13 @@ describe('C8 — faith on a road, either end, and a bought roof', () => {
       ).toEqual([]);
     });
 
-    /**
-     * **The leader ability that had been promising faith and paying none.**
-     *
-     * Mansa Musa's The Hajj is a live row of exactly this shape — *"trade routes
-     * that begin or end at a city holding a holy site pay +2 gold and +2
-     * faith"* — written as two route `pays` rows each carrying `faith: 2`. The
-     * fold had no field for the voice, so the figure was read off the row, never
-     * copied onto the line, and quietly dropped: the card said one thing and the
-     * ledger did another. Adding the voice fixes that in the same stroke, which
-     * is why the two are pinned together.
-     *
-     * A shrine at the origin therefore pays twice over on this bench — the
-     * card's three and the leader's two — and `foldRouteYield` is the one sum of
-     * both.
-     */
     it('carries the faith through the fold, the leader’s promise included', () => {
       const g = bench(['pilgrimMarkets']);
       const from = town(g, 0);
       const to = town(g, 4);
-      shrine(g, from);
+      convert(g, from);
+      raiseImprovement(around(g, from)[0]!, 'holySite', g.state.turn);
+      bumpRevision(g.state);
       const lines = explainRouteYieldBetween(g.state, from, to);
       expect(foldRouteYield(lines.filter((l) => l.source.includes('Pilgrim Markets'))).faith).toBe(
         3,

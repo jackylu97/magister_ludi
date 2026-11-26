@@ -450,7 +450,13 @@
       "faith": 2,
       "sciencePerPop": 0,
       "note": "The religion this city follows presses on it more strongly. Other religions press on it at full strength.",
-      "requiresBuilding": "shrine"
+      "requiresBuilding": "shrine",
+      "onComplete": [
+        {
+          "grant": "freeRerolls",
+          "amount": 1
+        }
+      ]
     },
     "market": {
       "name": "Market",
@@ -2885,7 +2891,6 @@
       "science": 1,
       "culture": 0,
       "sciencePerPop": 0,
-      "unlockedByCard": true,
       "renown": {
         "family": "scholar",
         "perTurn": 2

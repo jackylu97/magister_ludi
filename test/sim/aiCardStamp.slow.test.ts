@@ -5,7 +5,7 @@
  * shape that the bot misreads fails a test."*).
  *
  * The positions are recorded from one played game: the digest's six seats on the
- * duel board, every seat holding all six decks, at turns 40, 80 and 120. At each
+ * duel board, every seat holding all six decks, after turns 40 and 80 and at the end of the game. At each
  * position every seat prices every card it could be asked about (the Orders its
  * decks could deal next and the ones it holds, the live Doctrines, the pantheon
  * gods, and for a seat with a religion the follower and enhancer beliefs:
@@ -69,7 +69,7 @@ import { playSeatedGame, sixSeatSpec, type Played } from './aiDigestHelpers';
 import { expectSixSeatDigest } from './aiDigestPins';
 
 /** The turns the positions are recorded at. */
-const RECORDED = [40, 80, 120];
+const RECORDED = [40, 80];
 
 /** Long enough for a loaded machine; the game alone is about a minute on one core. */
 const PATIENCE = 1_200_000;
@@ -209,15 +209,16 @@ function check(positions: readonly GameState[]): Findings {
 
 describe('the six-seat duel', () => {
   let played: Played;
-  const snapshots: string[] = [];
+  const snapshots = new Map<number, string>();
   beforeAll(() => {
     played = playSeatedGame(sixSeatSpec('duel'), (turn, state) => {
-      if (RECORDED.includes(turn)) snapshots.push(snapshotState(state));
+      if (RECORDED.includes(turn)) snapshots.set(turn, snapshotState(state));
     });
+    snapshots.set(played.turnsPlayed, snapshotState(played.game.state));
   }, PATIENCE);
 
   describe('the six-seat digest', () => {
-    it('plays a hundred and twenty turns on the duel board to the state it always reaches', async () => {
+    it('matches the final state of the six-seat duel', async () => {
       await expectSixSeatDigest('duel', played);
     }, PATIENCE);
   });
@@ -226,7 +227,7 @@ describe('the six-seat duel', () => {
     let findings: Findings;
     beforeAll(() => {
       if (played.stalled) throw new Error(`the game stalled at turn ${played.game.state.turn}`);
-      findings = check(auditPositions(snapshots));
+      findings = check(auditPositions([...snapshots.values()]));
     }, PATIENCE);
 
     it('reads the stamp of every card it stamps as the sim’s own stamp', () => {

@@ -71,6 +71,7 @@ import { tileHasFreshWater } from './improvementFields';
 import {
   claimTile,
   nearestOwnedCity,
+  payClaimedHexes,
   refreshCityDerived,
   refreshRingDerived,
   refreshTileDerived,
@@ -1124,6 +1125,7 @@ function claimGroundForWork(
       if (claimTile(state, seat, near)) claimed += 1;
     }
     recordScalingOccasion(state, playerId, 'hexClaimed', claimed);
+    payClaimedHexes(state, seat, claimed);
   } else if (claimTile(state, seat, tile)) {
     claimed = 1;
   }

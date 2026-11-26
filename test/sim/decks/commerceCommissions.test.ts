@@ -105,7 +105,7 @@ function route(state: GameState, from: City, to: City): Unit {
 function seat(state: GameState, playerId: number, id: OrderId): void {
   const sc = playerById(state, playerId)!.statecraft;
   if (!sc.orders.includes(id)) sc.orders.push(id);
-  sc.slots.push({ card: id, sealedUntil: state.turn });
+  if (!orderDef(id).commission) sc.slots.push({ card: id, sealedUntil: state.turn });
   bumpRevision(state);
 }
 

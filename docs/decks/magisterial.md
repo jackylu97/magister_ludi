@@ -34,11 +34,11 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 |---|---|---|---|---|
 | Tier 0 | 8 | 0 | 0 | 8 |
 | Tier I | 17 | 0 | 0 | 17 |
-| Tier II | 21 | 0 | 0 | 21 |
-| Tier III | 13 | 0 | 0 | 13 |
+| Tier II | 23 | 0 | 0 | 23 |
+| Tier III | 14 | 0 | 0 | 14 |
 | Tier IV | 10 | 0 | 0 | 10 |
-| **All** | **69** | **0** | **0** | **69** |
-| Shared | 19 | 1 | 0 | 20 |
+| **All** | **72** | **0** | **0** | **72** |
+| Shared | 21 | 0 | 0 | 21 |
 
 **By type** (the chair a card fits):
 
@@ -46,11 +46,11 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 |---|---|---|---|---|
 | Tier 0 | 1 | 3 | 3 | 1 |
 | Tier I | 1 | 5 | 10 | 1 |
-| Tier II | 1 | 3 | 12 | 5 |
-| Tier III | 0 | 3 | 3 | 7 |
+| Tier II | 1 | 4 | 13 | 5 |
+| Tier III | 0 | 3 | 4 | 7 |
 | Tier IV | 0 | 3 | 5 | 2 |
-| **All** | **3** | **17** | **33** | **16** |
-| Shared | 1 | 2 | 14 | 3 |
+| **All** | **3** | **18** | **35** | **16** |
+| Shared | 1 | 2 | 14 | 4 |
 
 The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Both take no chair.
 
@@ -60,7 +60,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 |---|---|---|---|---|
 | **The Prytaneion** | uncommon | implemented | Each town gains +1 food for each card you have seated. | Economic |
 | **The Polemarch** | common | implemented | Your units gain +2 strength for each Military card you have seated. | Military |
-| **The Cornerstone** | common | implemented | Towns build wonders and culture buildings 25% faster. | Economic |
+| **The Cornerstone** | common | implemented | Towns build wonders, culture buildings and public works 25% faster. | Economic |
 | **The Temple of the Muses** | common | implemented | Culture buildings give +2 faith each. | Civic |
 | **The Second Reading** | uncommon | implemented | The first reroll of each hand is free. | Wildcard |
 | **The Heralds** | common | implemented | Founding a town grants 30 culture. | Civic |
@@ -93,11 +93,11 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Overseers of Works** | uncommon | implemented | Each time you gain a great person, your capital gains 100 production for each age you have reached. | Economic |
 | **The Laureate** | uncommon | implemented | Towns working a great-person work gain +5 culture and +3 science. | Civic |
 | **The Landmark Bounds** | uncommon | implemented | Laying a great-person work claims every unowned hex beside it. | Economic |
-| **The Keepers of Wonders** | common | implemented | Each wonder you hold gives +2 happiness, and +1 food, production, science, culture and faith in its town. | Civic |
+| **The Keepers of Wonders** | common | implemented | Each wonder you hold gives +2 happiness and +1 authority. | Civic |
 | **The Ceremonial Guard** | common | implemented | Completing a wonder grants a melee unit and a ranged unit in its town. They cost no upkeep. | Military |
 | **The Unveiling** | uncommon | implemented | Completing a wonder deals you a free Order hand. | Civic |
 | **The Working Court** | rare | implemented | Towns with a Monument gain production equal to 20% of their culture. | Economic |
-| **The Encyclopedia** | uncommon | implemented | Starts at +1 science and +1 culture for your empire. Gains +1 of each every time you gain an Order, complete a wonder or gain a great person. | Civic |
+| **The Encyclopedia** | uncommon | implemented | Starts at +3 science and +3 culture for your empire. Gains +3 of each every time you gain an Order, complete a wonder or fulfil a commission. | Civic |
 | **Civic Granaries** | common | implemented | Culture buildings give +1 food and +2 production each. | Economic |
 | **Commission: The Eighth Wonder** | uncommon | implemented | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. | Civic |
 | **The Friends of Khufu** | uncommon | implemented | A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns. | Economic |
@@ -131,13 +131,15 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Quarter of Masters** | common | implemented | A great-person work beside another great-person work gives +4 culture and +4 production. | Civic |
 | **The Seven Sights** | uncommon | implemented | +5% culture and science for each wonder you hold, at most +30%. | Civic |
 | **The Golden Age** | rare | implemented | Completing a wonder gives your cities +25% production and culture for ten turns. A later one restarts the ten turns. | Civic |
-| **The Envious Eye** | uncommon | implemented | When a rival finishes a wonder you were building, your production moves to the next item. | Economic |
+| **Commission: The Envious Eye** | uncommon | implemented | Goal: complete two wonders. Reward: when a rival finishes a wonder you were building, your production is not lost and applied to the next item. | Economic |
 | **The Accessions Register** | uncommon | implemented | Each card you draft grants your capital production equal to half the culture its hand cost. | Economic |
 | **The Learned Patron** | common | implemented | Towns with an Amphitheater gain science equal to 30% of their culture. | Civic |
 | **The Hall of Heroes** | common | implemented | Your units gain +2 strength for each family of great person you have gained. | Military |
 | **The Lawgiver** | rare | implemented | On draft: gain a Doctrine offer. | Civic |
 | **The Spirit Way** | uncommon | implemented | Your wonders count as great-person works. | Civic |
 | **The Mixed Constitution** | rare | implemented | Your cards fit any chair. | Wildcard |
+| **The Workers' Town** | uncommon | implemented | Needs a levy. Each time a town spends a citizen, gain culture equal to five times its citizens. | Civic |
+| **The Vizierate** | uncommon | implemented | Unlocks The Vizier's Hall. It gives +1 engineer renown a turn and +30% production while its town queues two or more items. | Economic |
 ## Tier III
 
 **Doctrines,** offered with the tier-18 governments:
@@ -166,6 +168,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **Officials by Merit** | rare | implemented | Order hands deal two extra cards. You cannot reroll Order hands. | Wildcard |
 | **The Cabinet of Curiosities** | rare | implemented | On draft: gain a random card of your tier from a deck you do not hold. | Wildcard |
 | **The Divan** | uncommon | implemented | You have one more Economic chair and one more Military chair. | Civic |
+| **The Justices' Charter** | uncommon | implemented | Unlocks the Assize Court. Its town asks 15% less happiness. | Civic |
 
 Tiers III and IV have no Military cards. Earlier tiers and the partner deck supply cards for Military chairs.
 
@@ -211,22 +214,23 @@ These rows live in `data/decks/common.json`. A seat holding Magisterial or the d
 | **The Sword of State** | common | Dominion | I | implemented | On draft: gain a melee unit. It costs no upkeep. | Military |
 | **Garden Cities** | uncommon | Expansionist | I | implemented | Towns with a Monument gain +1 culture for every three improved tiles they work. | Civic |
 | **The Art Dealers** | common | Commerce | I | implemented | +3 gold for each card seated in your government. | Economic |
-| **The Painted Chapels** | uncommon | Devotion | I | implemented | Religious buildings give +3 culture each. | Civic |
+| **The Painted Chapels** | uncommon | Devotion | I | implemented | Finishing or buying a faith building gives you one free reroll. | Civic |
 | **Examinations of State** | rare | Dominion | II | implemented | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Civic |
 | **Garden Provinces** | common | Expansionist | II | implemented | Connected cities with a Monument gain +3 food and +3 culture. | Civic |
-| **Looted Art** | uncommon | Dominion | II | implemented | Capturing a city grants 20 renown for each great-person work and wonder inside its borders. | Civic |
-| **The Brokers' Redraw** | rare | Commerce | II | modify: as built | You may reroll an Order hand with gold. | Wildcard |
-| **The Festival Calendar** | uncommon | Devotion | II | implemented | Cities keeping a rite gain +30% food and +30% culture. | Civic |
+| **Looted Art** | uncommon | Dominion | II | implemented | Capturing a city grants 50 culture for each wonder and great-person work you hold. | Civic |
+| **The Brokers' Redraw** | rare | Commerce | II | implemented | You may reroll any hand with gold. | Wildcard |
+| **The Festival Calendar** | uncommon | Devotion | II | implemented | Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness. | Civic |
 | **Sacred Commissions** | uncommon | Devotion | II | implemented | Towns with a Holy Site build wonders 30% faster. | Economic |
 | **The Sculpted Landscape** | uncommon | Expansionist | III | implemented | Farms beside a great-person work gain +2 food and +2 culture. | Civic |
 | **Sacred Patronage** | rare | Devotion | III | implemented | You may buy a great-person draft with faith, at 5 faith for each point of renown the next great person costs. | Civic |
 | **The New Code** | rare | Dominion | III | implemented | Capturing a city deals you a free Order hand, at most once every ten turns. | Wildcard |
 | **The League of Cities** | rare | Commerce | II | implemented | Cards that pay your capital also pay your second-largest town. | Wildcard |
-| **The Patrons' Ledger** | uncommon | Commerce | II | implemented | Buying a building grants renown equal to 10% of the gold paid. | Civic |
+| **The Patrons' Ledger** | uncommon | Commerce | II | implemented | Buying anything with gold grants renown equal to 10% of the gold paid. | Civic |
 | **The Patrons' Quarter** | uncommon | Commerce | II | implemented | Great-person works gain +2 production and +2 culture for each gold building in their town. | Civic |
-| **Illuminated Treatises** | common | Scientific | 0 | implemented | Libraries give +1 culture. Monuments give +1 science. | Civic |
+| **Illuminated Treatises** | common | Scientific | 0 | implemented | Completing a technology grants culture equal to a tenth of its cost. | Civic |
 | **The Lodge Books** | rare | Scientific | II | implemented | Completing a wonder completes the technology you are researching. | Civic |
 | **The House of Wisdom** | uncommon | Scientific | III | implemented | Towns working an Academy build wonders 30% faster. | Civic |
+| **The National Exhibition** | rare | Scientific | III | implemented | Completing an empire building counts as completing a wonder for your cards. | Wildcard |
 
 - **Travelling Players** took its new text in batch MG4 (the triage's reading 46). It counts the decks among the cards in your chairs: a card that two decks share counts for both, and the cards that belong to no deck count together as one more (reading 8). Batch DS1 retired it, so neither sheet's table lists it now.
 - **The Brokers' Redraw** plays as built: the rule is live, but no button offers the gold redraw yet. The rule also lets gold reroll any hand that faith may, not only an Order hand. Commerce batch DS4 removed its surcharge on other purchases.

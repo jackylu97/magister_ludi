@@ -1941,7 +1941,7 @@ describe('the shape of the tree', () => {
     // them inside the lane budget.
     expect(TECH_IDS.length).toBe(49);
     // Charter technologies also include Naval Gunnery, kept for existing data.
-    expect(ALL_TECH_IDS.length).toBe(68);
+    expect(ALL_TECH_IDS.length).toBe(70);
   });
 
   it('draws Æra I as the user drew it — twelve nodes, two gates, four columns', () => {

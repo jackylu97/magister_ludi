@@ -318,7 +318,7 @@ const ANNOUNCING = new Set([
   // Batch L: famine and a levy both take a citizen through `loseCitizen`.
   'cities.ts#loseCitizen',
   // Batch L: Seasonal Levies hangs timed effects on the town that levied.
-  'levies.ts#hangAftermaths',
+  'cities.ts#hangAftermaths',
   'cities.ts#realiseItem',
   'cities.ts#settleGrowth',
   'cities.ts#settlePopulationWindfall',

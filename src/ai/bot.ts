@@ -162,6 +162,7 @@ import {
   doctrineDecision,
   explainDraftCard,
   orderDecision,
+  rerollDecision,
   reslotDecision,
   slottingDecision,
 } from './council';
@@ -257,6 +258,7 @@ import {
   explainDeficitLoss,
   explainUpkeepCost,
   explainYields,
+  captureHappinessCost,
   newResourceTerms,
   realmResources,
   spareResourceCopies,
@@ -355,7 +357,7 @@ import { cachedTacticalPlan } from './tactics/memo';
 import { distance as tacticalDistance } from './tactics/position';
 // A unit's rank, read from its experience (batch WC3). The wounded-veteran
 // clause in `favourableBlow` asks it.
-import { rankName, rankOf } from '../sim/ranks';
+import { rankName, rankOf, ranksHeld } from '../sim/ranks';
 import type { Command } from '../sim/commands';
 import { disbandError } from '../sim/commands';
 import { cityAt } from '../sim/cities';
@@ -365,6 +367,7 @@ import {
   familyOf,
   greatPersonActError,
   greatPersonChoiceError,
+  greatPersonBag,
   greatPersonWorkError,
   workOf,
   familyLayingWork,
@@ -4478,14 +4481,15 @@ function retireCommand(state: GameState, player: Player, sitting?: BotSitting): 
     const strength = Math.max(def.combatStrength, def.rangedStrength ?? 0);
     // **The lowest score is the one sent home**, as in the arrears arm: the
     // weakest piece is the one the army misses least.
-    const candidate: BotCandidate = {
-      label,
-      score: strength,
-      chosen: false,
-      terms: [{ label: `${strength} strength: the weakest goes home first`, value: strength }],
-    };
+    const ranks = ranksHeld(unit);
+    const grant = rider.effect.grant!;
+    const yields = grant.lastingTownYieldsPerRank;
+    const gain = yields ? ranks * explainYields(yields, ctx).total : 0;
+    const terms: ValueTerm[] = [{ label: `${strength} strength lost`, value: strength }];
+    if (gain > 0) terms.push({ label: `lasting town yields from ${ranks} ranks`, value: gain, op: 'sub' });
+    const candidate: BotCandidate = { label, score: foldTerms(terms), chosen: false, terms };
     candidates.push(candidate);
-    if (pick === null || strength < pick.candidate.score) {
+    if (pick === null || candidate.score < pick.candidate.score) {
       pick = { unit, town, source: rider.source, candidate };
     }
   }
@@ -4591,6 +4595,13 @@ function greatPersonDecision(
     }
   }
   if (best !== null) {
+    const redirect = rerollDecision(state, player, ctx, 'greatPerson', candidates, () => {
+      const pool = greatPersonBag(state, player, player.greatPersonOffer?.family);
+      const total = pool.weights.reduce((sum, weight) => sum + weight, 0);
+      return pool.candidates.reduce((sum, id, index) => sum +
+        explainGreatPerson(state, player, ctx, id).total * pool.weights[index]!, 0) / Math.max(1, total);
+    });
+    if (redirect) return redirect;
     const chosen = candidates[picked];
     if (chosen !== undefined) chosen.chosen = true;
   }
@@ -10783,6 +10794,11 @@ function favourableBlow(
     }
     if (certainCity && preview.damageToAttackerMax < preview.attackerHp) {
       terms.push({ label: 'Extra value for a certain city capture', value: ai.military.cityCaptureValue });
+      const town = cityAt(state, near.col, near.row);
+      if (town) {
+        const charge = captureHappinessCost(state, player.id, town, ai);
+        if (charge > 0) terms.push({ label: `Yield loss from taking ${town.name} as a puppet`, value: charge, op: 'sub' });
+      }
     }
     if (preview.damageToAttackerMax >= preview.attackerHp) {
       terms.push({ label: 'The counter forecast can kill this unit', value: ai.military.counterLossCost, op: 'sub' });
@@ -10879,7 +10895,7 @@ function favourableBlow(
       tried.push(exchange);
       // Preserve deliberate, nonfatal siege trades. The survival penalty can
       // refuse a lethal gamble without changing the ranking of safe targets.
-      if (preview.damageToAttackerMax >= preview.attackerHp && exchange.score < 0) {
+      if ((certainCity || preview.damageToAttackerMax >= preview.attackerHp) && exchange.score < 0) {
         exchange.rejected = 'Holding has a better score.';
         review.heldForRisk = true;
         continue;

@@ -421,13 +421,14 @@ describe('when the card leaves its chair, the council is re-seated at once', () 
     expect(plainlySeated(player)).toBe(true);
   });
 
-  it('but not when a commission leaves its chair', () => {
+  it('keeps the council when a commission adds a chair', () => {
     const g = game();
     const [priest] = cardsOf('civic', 1);
     // Imperium, the civic card in the first military chair, the card and
     // Commission: The Roll of the Senate in the two Wildcard chairs, and ten
     // Orders held, so the commission is met.
-    const player = council(g.state, 'imperium', [priest!, null, null, null, null, null, MIXED, ROLL]);
+    const player = council(g.state, 'imperium', [priest!, null, null, null, null, null, MIXED, null]);
+    player.statecraft.orders.push(ROLL);
     for (const id of cardsOf('economic', 8)) {
       if (!player.statecraft.orders.includes(id)) player.statecraft.orders.push(id);
     }
@@ -521,7 +522,6 @@ describe('the register of chair writers', () => {
    * it need not. A new writer fails until it is one or the other.
    */
   const SETTLES = [
-    'commissions.ts#runCommissions',
     'draft.ts#adoptGovernmentAt',
     'council.ts#refitSlots',
     // Bot batch BP7: a council that loses the Forbidden City's chair.

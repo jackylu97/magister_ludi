@@ -216,7 +216,7 @@ reading for a once-per-empire row.
 | `warHall` | War Hall | medium | 4 | 89 |
 | `coinworks` | Coinworks | large | 6 | 231 |
 | `almshouse` | Almshouse | large | 6 | 231 |
-| `orrery` | Orrery | large | 6 | 231 |
+| `orrery` | Orrery | large | 8 | 397 |
 | `assizeCourt` | Assize Court | large | 6 | 231 |
 | `plantationHouse` | Plantation House | medium | 3 | 68 |
 | `relic` | Relic | free | 1 | 0 |

@@ -33,6 +33,9 @@ import {
   cityReturnLegYields,
   cityRouteYields,
   explainRouteSenderYieldBetween,
+  explainRouteOwnerYieldBetween,
+  explainRouteOriginYieldBetween,
+  explainRouteYieldBetween,
   explainRouteYield,
   foldRouteYield,
 } from '../../../src/sim/routeYields';
@@ -128,6 +131,55 @@ function homePair(): { state: GameState; home: City; inland: City; trader: Unit 
   const trader = createUnit(state, 0, 'trader', 3, 4);
   return { state, home, inland, trader };
 }
+
+describe('route payments by city and technology', () => {
+  it('pays science to the origin and doubles each recipient’s full payment at a captured destination', () => {
+    const { state, home, inland, trader } = homePair();
+    const roads = 'theUniversityRoads' as OrderId;
+    seat(state, 0, roads);
+    seat(state, 0, RETURN_LEG);
+    expect(applyCommand(state, send(0, trader.id, home, inland)).ok).toBe(true);
+    expect(foldRouteYield(cityRouteYields(state, home)).science).toBe(2);
+    expect(cityRouteYields(state, inland).some(line => line.card === roads)).toBe(false);
+    const before = foldRouteYield(explainRouteOwnerYieldBetween(state, home, inland));
+    seat(state, 0, 'theProvincialCaravans' as OrderId);
+    expect(foldRouteYield(explainRouteOwnerYieldBetween(state, home, inland))).toEqual(before);
+    inland.captured = true;
+    bumpRevision(state);
+    const after = foldRouteYield(explainRouteOwnerYieldBetween(state, home, inland));
+    for (const voice of Object.keys(before) as (keyof typeof before)[]) {
+      expect(after[voice]).toBe(before[voice] * 2);
+    }
+    expect(foldRouteYield(cityRouteYields(state, home)).science).toBe(4);
+    expect(foldRouteYield(cityReturnLegYields(state, home))).toEqual(foldRouteYield(cityRouteYields(state, inland)));
+  });
+
+  it('pays the technology lead on foreign routes and keeps origin science out of the host city', () => {
+    const { state, home, partner } = foreignPair();
+    seat(state, 0, 'thePatentTrade' as OrderId);
+    seat(state, 0, 'theUniversityRoads' as OrderId);
+    home.population = 8;
+    state.players[0]!.metSeats = [1];
+    state.players[0]!.techsResearched = ['mining', 'earthenware'];
+    state.players[1]!.techsResearched = ['earthenware'];
+    bumpRevision(state);
+    const sent = explainRouteSenderYieldBetween(state, home, partner);
+    expect(foldRouteYield(sent.filter(line => line.card === 'thePatentTrade')).gold).toBe(2);
+    expect(foldRouteYield(explainRouteOriginYieldBetween(state, home, partner)).science).toBe(2);
+    expect(foldRouteYield(explainRouteYieldBetween(state, home, partner)).science).toBe(0);
+  });
+
+  it('doubles the Provisioning Contracts line when the destination has a garrison', () => {
+    const { state, home, inland } = homePair();
+    seat(state, 0, 'provisioningContracts' as OrderId);
+    const grant = () => foldRouteYield(explainRouteYieldBetween(state, home, inland)
+      .filter(line => line.card === 'provisioningContracts'));
+    expect(grant()).toMatchObject({ food: 2, production: 2 });
+    createUnit(state, 0, 'warrior', inland.col, inland.row);
+    bumpRevision(state);
+    expect(grant()).toMatchObject({ food: 4, production: 4 });
+  });
+});
 
 // --- The Return Leg ---------------------------------------------------------
 

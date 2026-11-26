@@ -683,7 +683,9 @@ import {
 // science and culture by 4%, each up to 75% (`rules.meters.deficit`). The −20%
 // step at −10 is gone on both meters. No field joins or leaves the state. A
 // v267 log replays to different yields. Nothing is migrated.
-export const SCHEMA_VERSION = 268;
+// Version 269: commissions work from the collection, rerolls reset per hand,
+// and the November synergy cards change saved command outcomes.
+export const SCHEMA_VERSION = 269;
 
 /**
  * One effect that runs out — an augur's rite hanging on a city or a unit
@@ -2084,6 +2086,8 @@ export interface GreatPersonOffer {
    * one per game; a seat without the rule never writes it.
    */
   rerolled?: true;
+  /** A new draft starts at the base price. Only paid rerolls raise it. */
+  paidRerolls?: number;
 }
 
 /**
@@ -3274,7 +3278,8 @@ export interface City {
 
 /** See `City.levy`. */
 interface CityLevyRecord {
-  turn: number;
+  /** A card can spend a citizen and stamp its aftermath before the first levy. */
+  turn?: number;
   after?: Partial<Record<CardId, number>>;
   /**
    * **Citizens due home** from earlier levies, for The Mit'a (Expansionist
@@ -5008,7 +5013,7 @@ export function buyWithGold(state: GameState, player: Player, amount: number): v
 /** Faith purchases count once. Rerolls and contributions only spend faith. */
 export function buyWithFaith(state: GameState, player: Player, amount: number, clampAtZero = false): void {
   const before = player.faithPool;
-  spendFaith(state, player, amount, clampAtZero);
+  spendFaith(state, player, amount, clampAtZero, 'purchase');
   addWagerCount(state, player.id, 'purchases', before - player.faithPool);
   recordScalingOccasion(state, player.id, 'faithPurchase');
 }
@@ -5038,6 +5043,7 @@ export function spendFaith(
   player: Player,
   amount: number,
   clampAtZero = false,
+  purpose?: 'purchase',
 ): void {
   const before = player.faithPool;
   const paid = clampAtZero ? Math.min(amount, Math.max(0, before)) : amount;
@@ -5050,7 +5056,9 @@ export function spendFaith(
   // and nowhere else, with what actually left the bank. Its riders pay at the
   // capital and settle at once, as every moment with no figure of its own does
   // (`payOccasionRiders`). A spend of nothing is no moment.
-  if (paid > 0) payOccasionRiders(state, player, 'faithSpent', undefined, { faith: paid });
+  if (paid > 0) {
+    payOccasionRiders(state, player, 'faithSpent', undefined, { faith: paid, purchase: purpose === 'purchase' });
+  }
 }
 
 /**

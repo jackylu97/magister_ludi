@@ -141,6 +141,7 @@ import {
   spendableGold,
   stripRefs,
   windfallPayout,
+  windfallPayoutIsEmpty,
 } from './statecraft';
 // Expansionist batch E12: what a town holds, a card's grants included. And
 // since Magisterial batch MG11 the reading of a wonder or the Opus at the front
@@ -644,7 +645,7 @@ function faithBankOpen(
       return true;
     }
     if (!buildingSupplies(state, city, item.id, 'science')) return false;
-    return cardActionRule(state, city.ownerId, 'faithBuysScienceBuildings');
+    return cardActionRuleAt(state, city, 'faithBuysScienceBuildings', undefined, item.id);
   }
   if (item.kind !== 'unit') return false;
   // Consecrated Labor's workers in its Shrine towns (`faithBuysUnits`, with the
@@ -1491,11 +1492,13 @@ export function purchaseItemAt(
     // writes the moment of a purchase with gold beside them (batch R1).
     buyWithGold(state, player, price.total);
     recordScalingOccasion(state, player.id, 'goldSpent', price.total);
-    // A Guild Commission's count: a building, bought with gold.
+    // The lifetime record counts gold purchases only.
     if (item.kind === 'building') {
       player.buildingsBoughtWithGold = (player.buildingsBoughtWithGold ?? 0) + 1;
-      recordScalingOccasion(state, player.id, 'buildingBoughtWithGold');
     }
+  }
+  if (item.kind === 'building' && (price.currency === 'gold' || price.currency === 'faith')) {
+    recordScalingOccasion(state, player.id, 'buildingPurchased');
   }
   if (item.kind === 'unit' && unitDef(item.id).consecrates === true) {
     player.augursPurchased += 1;
@@ -1572,23 +1575,13 @@ export function purchaseItemAt(
     firsts.push('purchaseInCity');
   }
   const bill = windfallPayout(state, player.id, 'purchase', 0, 0, {
-    // **The coin that actually left the treasury** — the figure Civic Receipts
-    // takes a tenth of, and the one place it is in hand: a price is composed
-    // out of the row's cost, the empire's discounts and the bank it was paid
-    // from, and a moment later the treasury simply holds less. It is the total
-    // whichever bank paid, because "what you paid" is what the card's face says
-    // and a faith purchase paid something.
-    //
-    // **Except culture** (Magnificence): culture paid for the wonder and no
-    // gold left anywhere, and the triage's reading 36 says the purchase is
-    // not gold spent. So the moment still fires, as for any purchase, with no
-    // gold on it.
-    gold: price.currency === 'culture' ? 0 : price.total,
+    // Each rider reads only the bank that paid for this purchase.
+    gold: price.currency === 'gold' ? price.total : 0,
     ...(price.currency === 'faith' ? { faith: price.total } : {}),
     ...(item.kind === 'building' ? { building: item.id } : {}),
     firsts,
   });
-  if (bill.grants.length > 0 || bill.units.length > 0 || bill.timed.length > 0 || bill.healAll) {
+  if (!windfallPayoutIsEmpty(bill)) {
     for (const touched of payWindfallGrants(state, player, bill, { col: city.col, row: city.row })) {
       settleProductionWindfall(state, touched);
     }

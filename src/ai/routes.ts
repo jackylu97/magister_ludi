@@ -64,13 +64,12 @@ import {
   type ValueContext,
   foodCarriedTerm,
 } from './value';
-import { type YieldBag, explainYields } from './prices';
+import { explainYields } from './prices';
 
 import { BUILDING_IDS, buildingDef } from '../sim/buildingData';
 import { connectedCities } from '../sim/roads';
 import {
-  explainRouteSenderYieldBetween,
-  explainRouteYieldBetween,
+  explainRouteOwnerYieldBetween,
   foldRouteYield,
   routeIsInternational,
 } from '../sim/routeYields';
@@ -191,18 +190,7 @@ export function explainRoutePay(
   mode?: RouteMode,
 ): Appraisal {
   const abroad = routeIsInternational(from, to);
-  const paid = foldRouteYield(
-    abroad
-      ? explainRouteSenderYieldBetween(state, from, to, mode)
-      : explainRouteYieldBetween(state, from, to, mode),
-  );
-  const bag: YieldBag = {
-    food: paid.food,
-    production: paid.production,
-    gold: paid.gold,
-    science: paid.science,
-    culture: paid.culture,
-  };
+  const bag = foldRouteYield(explainRouteOwnerYieldBetween(state, from, to, mode));
   const terms: ValueTerm[] = [
     nest(
       abroad

@@ -78,7 +78,7 @@ function slot(state: GameState, playerId: number, id: string): void {
   const sc = playerById(state, playerId)!.statecraft;
   const card = id as OrderId;
   if (!sc.orders.includes(card)) sc.orders.push(card);
-  sc.slots.push({ card, sealedUntil: state.turn });
+  if (!orderDef(card).commission) sc.slots.push({ card, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -185,7 +185,7 @@ describe('the Expansionist batch E7: the counts that changed their pay', () => {
     expect(townPercent(state, home, 'theTeemingRealm', 'science')).toBe(30);
   });
 
-  it('The Measure of the Land pays science for every 25 hexes the empire owns, at most +10', () => {
+  it('The Measure of the Land pays science for every 30 hexes after the empire owns 120', () => {
     const state = bareState(30, 20);
     const spots: [number, number][] = [
       [3, 3],
@@ -211,15 +211,18 @@ describe('the Expansionist batch E7: the counts that changed their pay', () => {
     claimAll(towns[0]!);
     claimAll(towns[1]!);
     // The count is the empire's, so every town is paid by the same figure.
-    const two = Math.floor(owned() / 25);
-    expect(two).toBeGreaterThanOrEqual(2);
-    expect(two).toBeLessThan(10);
-    expect(townPays(state, towns[0]!, 'theMeasureOfTheLand', 'science')).toBe(two);
-    expect(townPays(state, towns[7]!, 'theMeasureOfTheLand', 'science')).toBe(two);
-    expect(townPays(state, towns[0]!, 'theMeasureOfTheLand', 'production')).toBe(0);
+    expect(owned()).toBeLessThan(120);
+    expect(runCommissions(state)).toEqual([]);
+    expect(townPays(state, towns[0]!, 'theMeasureOfTheLand', 'science')).toBe(0);
     for (const city of towns) claimAll(city);
-    expect(Math.floor(owned() / 25)).toBeGreaterThan(10);
-    expect(townPays(state, towns[7]!, 'theMeasureOfTheLand', 'science')).toBe(10);
+    expect(owned()).toBeGreaterThanOrEqual(120);
+    expect(runCommissions(state).map(report => report.card)).toEqual(['theMeasureOfTheLand']);
+    bumpRevision(state);
+    const science = Math.floor(owned() / 30);
+    for (const city of towns) {
+      expect(townPays(state, city, 'theMeasureOfTheLand', 'science')).toBe(science);
+      expect(townPays(state, city, 'theMeasureOfTheLand', 'production')).toBe(0);
+    }
   });
 
   it('The Mother City pays the capital for citizens in other towns joined by road', () => {

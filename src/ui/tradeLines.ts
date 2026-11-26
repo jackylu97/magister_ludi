@@ -26,13 +26,14 @@
  * (`tradeScreen.ts`, `tradeOrigins`). One implementation, no copy in between.
  */
 
+import { routeAge, routeMode } from '../sim/routes';
 import { signedYield } from '../sim/yieldFormat';
 import type { City, GameState, Unit } from '../sim/state';
 import {
   type RouteEndReport,
   type RouteYieldLine,
   type TraderPlunder,
-  explainRouteSenderYield,
+  explainRouteOwnerYieldBetween,
   explainRouteYield,
   foldRouteYield,
   routeCities,
@@ -233,7 +234,9 @@ export function routeReading(state: GameState, unit: Unit, pair = routeCities(st
   // answer — while a route ending abroad pays this seat directly and pays the
   // partner a coin that is none of this sheet's business.
   const foreign = pair !== null && routeIsInternational(pair.from, pair.to);
-  const lines = foreign ? explainRouteSenderYield(state, unit) : explainRouteYield(state, unit);
+  const lines = pair
+    ? explainRouteOwnerYieldBetween(state, pair.from, pair.to, routeMode(route), routeAge(state, route))
+    : [];
   const figures = routeFigures(foldRouteYield(lines));
   const sea = route.sea === true;
   const way = sea ? ' · by sea' : '';
@@ -304,7 +307,7 @@ export function cityRouteRows(state: GameState, city: City): CityRouteRow[] {
       rows.push({ outbound: true, text: `→ ${place}`, place, figures });
     } else {
       const place = cityDisplayName(state, pair.from);
-      const here = reading.foreign ? routeFigures(foldRouteYield(explainRouteYield(state, unit))) : figures;
+      const here = routeFigures(foldRouteYield(explainRouteYield(state, unit)));
       rows.push({ outbound: false, text: `← ${place} · ${here}`, place, figures });
     }
   }

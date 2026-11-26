@@ -87,6 +87,7 @@ import {
 import { buildingProductionCost, explainBuildingCost, unitRosterCost } from '../sim/cities';
 import {
   type Family,
+  FAMILIES,
   GREAT_PERSON_IDS,
   type GreatPersonId,
   greatPersonDef,
@@ -1226,6 +1227,12 @@ const IMPROVEMENT_KINDS_GROUP = 'Kinds of improvement';
 
 function improvementKindEntry(kind: (typeof IMPROVEMENT_KINDS)[number]): CompendiumEntry {
   const members = IMPROVEMENT_IDS.filter((id) => !improvementIsAbsent(id) && kind.has(id));
+  const works = kind.page === IMPROVEMENT_KIND_PAGES.greatPersonWork;
+  const labels = members.map(id => {
+    const link = improvementRef(id);
+    if (!works) return link;
+    return `${link} (${improvementDef(id).greatPerson ?? 'worker'})`;
+  });
   return {
     id: compendiumId('improvement', kind.page),
     section: 'improvement',
@@ -1234,7 +1241,7 @@ function improvementKindEntry(kind: (typeof IMPROVEMENT_KINDS)[number]): Compend
     eyebrow: 'a kind of improvement',
     mark: { kind: 'glyph', glyph: '⛏' },
     rows: [],
-    clauses: [{ text: `${kind.name}: ${members.map(improvementRef).join(', ')}.` }, { text: kind.rule }],
+    clauses: [{ text: `${kind.name}: ${labels.join(', ')}.` }, { text: kind.rule }],
     flavor: null,
     written: true,
     list: true,
@@ -2747,6 +2754,24 @@ function familyAct(family: Family): string {
   return `${signedFigure(great.generalCombat)} combat strength for every unit of yours within ${figure(great.generalRadius)} hexes, for ${figure(great.generalTurns)} turns.`;
 }
 
+/** Each family uses the same two actions that its unit offers in play. */
+function greatPersonFamiliesEntry(): CompendiumEntry {
+  return {
+    id: compendiumId('greatPerson', 'families'),
+    section: 'greatPerson',
+    name: 'Great-person families',
+    eyebrow: 'recruitment and actions',
+    mark: { kind: 'badge', badge: 'greatPerson' },
+    rows: [],
+    clauses: FAMILIES.map(family => ({
+      text: `${capital(family)}. ${describeFamilyVerb(family, 'act')}. ${describeFamilyVerb(family, 'work')}.`,
+    })),
+    flavor: null,
+    written: true,
+    list: true,
+  };
+}
+
 function greatPersonEntry(id: GreatPersonId): CompendiumEntry {
   const def = greatPersonDef(id);
   // **The family's own verbs head both clauses** (the user, 2026-09-09): the
@@ -3445,6 +3470,7 @@ export function compendiumSections(): CompendiumSection[] {
   // from a belief is that nobody picks one. See `consecrationEntry`.
   for (const id of CONSECRATION_IDS) push(consecrationEntry(id));
   for (const id of RITE_IDS) push(riteEntry(id));
+  push(greatPersonFamiliesEntry());
   for (const id of GREAT_PERSON_IDS) push(greatPersonEntry(id));
   for (const id of TRIUMPH_IDS) push(triumphEntry(id));
   for (const entry of beadEntries()) push(entry);

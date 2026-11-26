@@ -10,7 +10,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "The library leaves a table free for anyone who wants to read.",
-      "text": "Towns with a Library gain +1 happiness for every five citizens.",
+      "text": "Towns with a Library gain +1 happiness for every four citizens.",
       "effects": [
         {
           "kind": "pays",
@@ -20,7 +20,7 @@
           "within": "city",
           "to": "happiness",
           "amount": 1,
-          "per": 5,
+          "per": 4,
           "scope": {
             "test": "hasBuilding",
             "building": "library"
@@ -1647,18 +1647,24 @@
     },
     "theRoyalWorkshops": {
       "name": "The Royal Workshops",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 0,
       "line": "none",
       "rarity": "common",
       "type": "economic",
       "flavor": "Each new idea goes first to the workshops behind the palace.",
-      "text": "Completing a technology grants 15 production in your capital.",
+      "text": "Completing a technology grants 5 production in each of your towns.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "tech",
-          "grant": { "yield": "production", "amount": 15, "toCapital": true }
+          "grant": {
+            "yield": "production",
+            "amount": 5,
+            "toEveryTown": true
+          }
         }
       ]
     },
@@ -1697,17 +1703,16 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "The priests kept the calendar, so the priests watched the sky.",
-      "text": "Shrines give +1 faith and +2 science.",
+      "text": "Completing a technology grants faith equal to a tenth of its cost.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "hasBuilding",
-            "building": "shrine"
-          },
-          "faith": 1,
-          "science": 2
+          "kind": "windfallRider",
+          "occasion": "tech",
+          "grant": {
+            "yield": "faith",
+            "amount": 0.1,
+            "fromOccasion": "techCost"
+          }
         }
       ]
     },
@@ -1855,7 +1860,7 @@
       ]
     },
     "theSumOfKnowledge": {
-      "name": "The Sum of Knowledge",
+      "name": "Commission: The Sum of Knowledge",
       "decks": [
         "scientific"
       ],
@@ -1864,20 +1869,34 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Everything we know, in one place, in order.",
-      "text": "The town raising your Magnum Opus gains +2 production for each technology you know.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "techsKnown",
-          "to": "production",
-          "amount": 2,
-          "scope": {
-            "test": "raisingOpus"
+      "text": "Goal: know all technologies prior to Alchemy. Reward: the town raising your Magnum Opus gains +2 production for each technology you know.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "researchBeforeAlchemyComplete",
+            "count": 1
           }
-        }
-      ]
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "city",
+                "basis": "count",
+                "count": "techsKnown",
+                "to": "production",
+                "amount": 2,
+                "scope": {
+                  "test": "raisingOpus"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "theGreatCatalogue": {
       "name": "The Great Catalogue",
@@ -2012,21 +2031,33 @@
     },
     "theFreeCities": {
       "name": "The Free Cities",
-      "decks": ["scientific"],
+      "decks": [
+        "scientific"
+      ],
       "band": 1,
       "line": "none",
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "A few free towns, each with its own council, build faster than a crowd of provinces.",
-      "text": "While you hold at most five towns, your towns build buildings and wonders 20% faster.",
+      "text": "Your towns of eight or more citizens build buildings and wonders 20% faster.",
       "effects": [
         {
-          "kind": "conditionRule",
-          "when": { "test": "cityCountAtMost", "value": 5 },
-          "then": [
-            { "kind": "productionBonus", "category": "building", "percent": 20 },
-            { "kind": "productionBonus", "category": "wonder", "percent": 20 }
-          ]
+          "kind": "productionBonus",
+          "category": "building",
+          "percent": 20,
+          "scope": {
+            "test": "populationAtLeast",
+            "value": 8
+          }
+        },
+        {
+          "kind": "productionBonus",
+          "category": "wonder",
+          "percent": 20,
+          "scope": {
+            "test": "populationAtLeast",
+            "value": 8
+          }
         }
       ]
     },
@@ -2177,7 +2208,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "The whole town comes out to hear the opening speech.",
-      "text": "Finishing a science building or an empire building grants culture equal to its production cost.",
+      "text": "Gaining a science building or an empire building grants culture equal to its production cost.",
       "effects": [
         {
           "kind": "windfallRider",
@@ -2560,17 +2591,22 @@
       }
     },
     "theBreachingBatteries": {
-      "name": "The Breaching Batteries",
-      "decks": ["scientific"],
+      "name": "The Sappers' Charter",
+      "decks": [
+        "scientific"
+      ],
       "band": 4,
       "line": "none",
       "rarity": "uncommon",
       "type": "military",
       "flavor": "The gunners aim at the scaffolding, not at the walls.",
-      "text": "Each hit your siege units land on a city removes 5% of its Magnum Opus progress.",
-      "effects": [
-        { "kind": "rule", "rule": "opusBreach", "percent": 5, "class": { "modelClass": "siege" } }
-      ]
+      "text": "Opens Sapping: each hit your siege units land on a city removes 5% of its Magnum Opus progress.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "tech": "sapping"
+        }
+      }
     },
     "thePrototypeWorks": {
       "name": "The Prototype Works",
@@ -2664,7 +2700,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "The boy who carries the stones learns how the arch stands.",
-      "text": "Finishing a building grants science equal to a fifth of its production cost. Wonders do not count.",
+      "text": "Gaining a building grants science equal to a fifth of its production cost. Wonders do not count.",
       "effects": [
         {
           "kind": "windfallRider",
@@ -2678,6 +2714,49 @@
         }
       ],
       "note": "A world wonder and the Magnum Opus do not count."
+    },
+    "theCityBenefactors": {
+      "name": "The City Benefactors",
+      "decks": [
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The donors paid the builders directly.",
+      "effects": [
+        {
+          "kind": "purchaseRider",
+          "on": "building",
+          "currency": "gold",
+          "scope": {
+            "test": "populationAtLeast",
+            "value": 10
+          },
+          "percent": -33.333333333333336,
+          "class": {}
+        }
+      ],
+      "text": "In towns of ten or more citizens, your gold buys 50% more when buying buildings."
+    },
+    "stargazersCharter": {
+      "name": "The Instrument-Makers' Charter",
+      "decks": [
+        "scientific"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The maker cut the teeth by hand and tested each wheel.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "tech": "instrumentMaking"
+        }
+      },
+      "text": "Opens Instrument-Making, which unlocks the Orrery."
     }
   },
   "doctrines": {

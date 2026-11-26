@@ -597,6 +597,7 @@ describe('the register', () => {
       'cities.ts#raiseOnDraft',
       'cities.ts#realiseItem',
       'evaluator.ts#drillUnits',
+      'evaluator.ts#payWindfallGrants',
     ]);
     expect(sitesOf(/(?<!function )\braiseToRank\(/)).toEqual([
       'cities.ts#foundCityAt',
@@ -613,6 +614,7 @@ describe('the register', () => {
       'combat.ts#applyCombat',
       'combat.ts#applyCombat',
       'evaluator.ts#drillUnits',
+      'evaluator.ts#payWindfallGrants',
       'evaluator.ts#rallyAround',
     ]);
     expect(sitesOf(/\.ranksEarned\s*(=[^=]|\+=)/)).toEqual(['cities.ts#settleRanksEarned']);

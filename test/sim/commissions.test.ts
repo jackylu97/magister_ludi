@@ -1,17 +1,3 @@
-/**
- * Commissions (batch C of `docs/plans/deck-implementation.md`): Order cards with
- * a goal and a reward. What is pinned here:
- *
- *   · every commission row is well formed and prints its goal and reward;
- *   · a counted goal grows only while the card is seated, and keeps its count
- *     when the card is unseated or a government is adopted (ruling (qqqqqq) 5);
- *   · a reached goal is checked only while the card is seated;
- *   · completion pays once, unseats the card, marks it fulfilled, and a
- *     fulfilled card can never be seated again;
- *   · the phase sits directly after `periodicBoons`, and the same board run
- *     through it twice gives the same state.
- */
-
 import { describe, expect, it } from 'vitest';
 
 import { type Game, dispatch, snapshotState } from '../../src/sim/game';
@@ -21,13 +7,9 @@ import {
   adoptGovernmentAt,
   describeCard,
   keywordMark,
-  refitSlots,
-  slotOrderAt,
   slotOrderError,
-  slotTypesOf,
   stripRefs,
   tallyOf,
-  unslotOrderAt,
 } from '../../src/sim/statecraft';
 import {
   COMMISSION_FIGURES,
@@ -36,7 +18,6 @@ import {
   type OrderId,
   governmentsAtTier,
   orderDef,
-  orderFitsSlot,
   orderIsDealt,
   slotLayout,
 } from '../../src/sim/statecraftData';
@@ -44,7 +25,7 @@ import {
   commissionFigure,
   commissionProgress,
   runCommissions,
-  seatedCommissions,
+  openCommissions,
 } from '../../src/sim/commissions';
 import { END_OF_TURN_PHASES } from '../../src/sim/turn';
 import { found, keepTheRites } from './statecraftHelpers';
@@ -69,23 +50,6 @@ function hold(state: GameState, id: OrderId): void {
   const sc = playerById(state, 0)!.statecraft;
   if (!sc.orders.includes(id)) sc.orders.push(id);
   bumpRevision(state);
-}
-
-/**
- * Seats a held card in the first empty chair it fits, through the slot verb.
- * A Wildcard commission fits only a Wildcard chair (batch C2's fit rule).
- */
-function seat(state: GameState, id: OrderId): number {
-  hold(state, id);
-  const player = playerById(state, 0)!;
-  const chairs = slotTypesOf(player.statecraft);
-  const index = player.statecraft.slots.findIndex(
-    (slot, at) => slot === null && orderFitsSlot(id, chairs[at]!),
-  );
-  expect(index, 'an empty chair').toBeGreaterThanOrEqual(0);
-  expect(slotOrderError(state, 0, id, index)).toBeNull();
-  slotOrderAt(state, player, id, index);
-  return index;
 }
 
 /** Clears a camp's worth of credit for seat 0, through the camp bounty seam. */
@@ -190,52 +154,33 @@ describe('the commission rows', () => {
 });
 
 describe('a counted goal', () => {
-  it('advances only while the card is seated', () => {
+  it('counts from draft through government adoption and never takes a chair', () => {
     const g = solo();
     found(g.state, 0);
-    hold(g.state, FRONTIER);
-    const sc = playerById(g.state, 0)!.statecraft;
-    clearCamp(g.state);
-    expect(tallyOf(sc, FRONTIER)).toBe(0);
-    seat(g.state, FRONTIER);
-    clearCamp(g.state);
-    expect(tallyOf(sc, FRONTIER)).toBe(1);
-    expect(commissionProgress(g.state, 0, FRONTIER)[0]).toMatchObject({ have: 1, need: 2, met: false });
-  });
-
-  it('keeps its count when the card is unseated, and when a government is adopted', () => {
-    const g = solo();
-    found(g.state, 0);
-    const index = seat(g.state, FRONTIER);
     const player = playerById(g.state, 0)!;
     const sc = player.statecraft;
     clearCamp(g.state);
-    unslotOrderAt(player, index);
-    expect(tallyOf(sc, FRONTIER)).toBe(1);
-    // Unseated, a camp cleared counts for nothing.
+    hold(g.state, FRONTIER);
+    expect(tallyOf(sc, FRONTIER)).toBe(0);
+    expect(slotOrderError(g.state, 0, FRONTIER, 0)).toMatch(/commission/);
     clearCamp(g.state);
-    expect(tallyOf(sc, FRONTIER)).toBe(1);
-    expect(seatedCommissions(sc)).toEqual([]);
-    // An adoption rebuilds the chairs and leaves the card's count alone. Since
-    // batch C2 it also re-seats the card, in a Wildcard chair, the only kind a
-    // Wildcard card fits.
-    seat(g.state, FRONTIER);
+    expect(commissionProgress(g.state, 0, FRONTIER)[0]).toMatchObject({ have: 1, need: 2, met: false });
+    expect(openCommissions(sc)).toEqual([FRONTIER]);
     sc.pendingGovernment = { tier: 4, options: [...governmentsAtTier(4)] };
     expect(adoptGovernmentAt(g.state, player, 0)).not.toBeNull();
-    expect(tallyOf(sc, FRONTIER)).toBe(1);
-    const at = sc.slots.findIndex((held) => held?.card === FRONTIER);
-    expect(at).toBeGreaterThanOrEqual(0);
-    expect(slotTypesOf(sc)[at]).toBe('wildcard');
+    expect(sc.slots.some(slot => slot?.card === FRONTIER)).toBe(false);
+    clearCamp(g.state);
+    expect(tallyOf(sc, FRONTIER)).toBe(2);
   });
 });
 
 describe('completion', () => {
-  it('pays once, unseats the card, marks it fulfilled, and refuses to seat it again', () => {
+  it('pays once and records the fulfilled commission', () => {
     const g = solo();
     found(g.state, 0);
     // The great-person gate, so the reward's general can be called.
     keepTheRites(g.state);
-    const index = seat(g.state, FRONTIER);
+    hold(g.state, FRONTIER);
     clearCamp(g.state);
     clearCamp(g.state);
     const sc = playerById(g.state, 0)!.statecraft;
@@ -249,24 +194,20 @@ describe('completion', () => {
     expect(reports[0]!.lines).toEqual(['a great general to call']);
     expect(playerById(g.state, 0)!.greatPersonOffer?.family).toBe('general');
     expect(g.state.units.filter((u) => u.ownerId === 0).length).toBe(units);
-    expect(sc.slots[index]).toBeNull();
+    expect(sc.slots.every(slot => slot === null)).toBe(true);
     expect(sc.commissionsFulfilled).toEqual([{ card: FRONTIER, turn: g.state.turn }]);
     // Still in the collection, never seated again, never paid again.
     expect(sc.orders).toContain(FRONTIER);
-    expect(slotOrderError(g.state, 0, FRONTIER, index)).toMatch(/fulfilled/);
+    expect(slotOrderError(g.state, 0, FRONTIER, 0)).toMatch(/commission/);
     expect(runCommissions(g.state)).toEqual([]);
   });
 
-  it('checks a reached goal only while the card is seated, and pays a share of the figure', () => {
+  it('checks a reached goal for a held commission, and pays a share of the figure', () => {
     const g = solo();
     found(g.state, 0);
     keepTheRites(g.state);
     const player = playerById(g.state, 0)!;
     hold(g.state, STRONGROOM);
-    player.gold = 2500;
-    // Held but not seated: the treasury is there and nothing is checked.
-    expect(runCommissions(g.state)).toEqual([]);
-    seat(g.state, STRONGROOM);
     // The goal is 1,500 gold since Commerce batch T1.
     player.gold = 1499;
     expect(runCommissions(g.state)).toEqual([]);
@@ -283,7 +224,7 @@ describe('completion', () => {
     found(g.state, 0);
     const player = playerById(g.state, 0)!;
     // No rites yet: the offer cannot be dealt, so the ladder is filled instead.
-    seat(g.state, STRONGROOM);
+    hold(g.state, STRONGROOM);
     player.gold = 2000;
     const before = player.renownPool;
     const reports = runCommissions(g.state);
@@ -314,7 +255,7 @@ describe('a timed reward', () => {
     try {
       const g = solo();
       found(g.state, 0);
-      seat(g.state, STRONGROOM);
+      hold(g.state, STRONGROOM);
       expect(describeCard(STRONGROOM)[1]!.text).toMatch(/\. Reward: for 10 turns, /);
       const reports = runCommissions(g.state);
       expect(reports).toHaveLength(1);
@@ -384,22 +325,22 @@ describe('the phase', () => {
       const g = solo(11);
       found(g.state, 0);
       keepTheRites(g.state);
-      // Both commissions are Wildcard cards since Commerce batch T1 sorted
-      // The Strongroom, so the seat needs a second Wildcard chair. A won chair
-      // gives one, as Commission: A Victor's Peace does.
-      const sc = playerById(g.state, 0)!.statecraft;
-      sc.chairsWon = 1;
-      refitSlots(g.state, playerById(g.state, 0)!);
-      seat(g.state, STRONGROOM);
-      seat(g.state, FRONTIER);
+      hold(g.state, STRONGROOM);
+      hold(g.state, FRONTIER);
       clearCamp(g.state);
       clearCamp(g.state);
       playerById(g.state, 0)!.gold = 3000;
       const result = dispatch(g, { type: 'endTurn', playerId: 0 });
       expect(result.ok).toBe(true);
+      expect(result.ok ? result.commissions?.length : 0).toBe(1);
+      // Both rewards grant a person. Answer the first hand before the next
+      // commission can pay, then verify both reports and the resulting state.
+      expect(dispatch(g, { type: 'chooseGreatPerson', playerId: 0, optionIndex: 0 }).ok).toBe(true);
+      const next = dispatch(g, { type: 'endTurn', playerId: 0 });
+      expect(next.ok).toBe(true);
       return {
         snapshot: snapshotState(g.state),
-        reported: result.ok ? (result.commissions ?? []).length : -1,
+        reported: result.ok && next.ok ? (result.commissions ?? []).length + (next.commissions ?? []).length : -1,
       };
     }
     const first = run();

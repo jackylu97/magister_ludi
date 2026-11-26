@@ -37,7 +37,7 @@ import {
   round as round1,
   unweighed,
 } from './decision';
-import { delayTerm } from './prices';
+import { delayTerm, explainLump } from './prices';
 import {
   type CardReading,
   type ValueContext,
@@ -45,10 +45,7 @@ import {
   cardStampChair,
   explainCardEffects,
   // Bot batch BP6: what an offered Order adds to the Doctrines still to come,
-  // and what an open commission is worth for a turn of its chair.
-  explainCommissionChair,
   explainDoctrineProgress,
-  explainEffects,
   onDraftWorth,
   // Batch DT11: what a card already pays with no chair, under Scutage.
   orderPaysOffItsChair,
@@ -59,13 +56,14 @@ import {
 } from './value';
 import { expectedBestOrder } from './wants';
 
-import { commissionProgress, commissionRewardWaits } from '../sim/commissions';
+import { doctrineBagFor } from '../sim/statecraft/draft';
 import { discoveryDef } from '../sim/discoveryData';
 import { seatName } from '../sim/leaderData';
 import { readEmpireRates } from '../sim/readings';
 import {
   beliefPool,
-  nextBeliefRerollCost,
+  explainRerollCost,
+  type RerollKind,
   religionBeliefPool,
   rerollError,
   rerollKindFor,
@@ -101,6 +99,7 @@ import {
   type OrderId,
   DECK_WORDS,
   doctrineDef,
+  governmentDef,
   isDoctrineId,
   isOrderId,
   orderDef,
@@ -222,7 +221,7 @@ function slotPairTerms(
   fits: number,
 ): ValueTerm[] {
   const scarcity = Math.max(1, fits);
-  const terms: ValueTerm[] = [nest('what the card is worth', seatPrice(player, cardId, ctx))];
+  const terms: ValueTerm[] = [nest('what the card is worth', explainCard(player, cardId, ctx))];
   // **A stamped card is read in a chair already** (bot batch BP3): its stamp is
   // the books with it seated against the books with it held and not seated. So
   // what it pays with no chair under Scutage is already out of that figure, and
@@ -241,46 +240,6 @@ function slotPairTerms(
     terms.push({ label: 'what this chair reads again', value: again * orderReadAgain(cardId, ctx) });
   }
   return terms;
-}
-
-/**
- * **What one held card is worth in a chair**: its price (`explainCard`), or for
- * an open commission its chair price (`explainCommissionChair`, bot batch BP6,
- * `docs/flags.md` (ooooooo) B12). The three chair arms read it (`slotPairTerms`)
- * and so does a new government's chair fill (`adoptionTable`).
- *
- * A commission pays nothing while it sits and its reward once, so a chair reads
- * it as an investment: the reward over the turns of the chair it takes. No live
- * commission carries effects of its own. If one did, they would be priced
- * beside the chair price, by the walk.
- */
-function seatPrice(player: Player, id: OrderId, ctx: ValueContext): Appraisal {
-  const chair = explainCommissionChair(id, ctx);
-  if (chair === null) return explainCard(player, id, ctx);
-  const own = orderDef(id).effects ?? [];
-  if (own.length === 0) return chair;
-  return appraise([nest('its own effects', explainEffects(own, ctx, id)), nest('what its goal pays for the chair', chair)]);
-}
-
-/**
- * **Does a held commission wait off its chair with its goal met?** (bot batch
- * BP6, B12.) A reached goal grows with no chair and is checked only while its
- * card sits, so the card should take a chair on the turn the goal is met, not
- * on the next turn the arrangement is looked at (`isReseatTurn`). Its chair
- * price then reads the whole reward (`explainCommissionChair`), so the swap
- * below finds it. One walk of the seat's few commissions, read off the board.
- */
-function metCommissionWaits(state: GameState, player: Player, seatable: readonly OrderId[]): boolean {
-  const sc = player.statecraft;
-  for (const id of seatable) {
-    const spec = orderDef(id).commission;
-    if (spec === undefined || isSlotted(sc, id)) continue;
-    const parts = commissionProgress(state, player.id, id);
-    if (parts.length === 0 || !parts.every((part) => part.met)) continue;
-    if (commissionRewardWaits(state, player, spec)) continue;
-    return true;
-  }
-  return false;
 }
 
 /**
@@ -338,13 +297,6 @@ function metCommissionWaits(state: GameState, player: Player, seatable: readonly
  * in each seal's length, a different turn for each seat (`isReseatTurn`). A chair
  * left empty is filled on any turn (`slottingDecision`), and so is a chair that
  * counts twice (`moveToCountedChair`).
- *
- * **A met commission off its chair is looked for on any turn** (bot batch BP6,
- * `docs/flags.md` (ooooooo) B12). A reached goal grows without a chair and is
- * checked only while its card sits, so the turn the goal is met is the turn the
- * card should sit. `metCommissionWaits` asks that of the seat's few
- * commissions, and the chair price then reads the whole reward
- * (`explainCommissionChair`), so the swap below finds it.
  */
 export function reslotDecision(
   state: GameState,
@@ -365,7 +317,7 @@ export function reslotDecision(
     fits.set(type, seatable.filter((id) => fit(id, type)).length);
   }
   const rows: BotCandidate[] = [];
-  if (!isReseatTurn(state, player) && !metCommissionWaits(state, player, seatable)) {
+  if (!isReseatTurn(state, player)) {
     return moveToCountedChair(state, player, ctx, layout, fits, rows);
   }
   let best: { cardId: OrderId; slot: number; row: number; gain: number } | null = null;
@@ -612,7 +564,7 @@ export function adoptionTable(
       for (const ownedId of seatable) {
         if (spent.has(ownedId)) continue;
         if (!fit(ownedId, office.type)) continue;
-        const worth = seatPrice(player, ownedId, ctx).total;
+        const worth = explainCard(player, ownedId, ctx).total;
         if (take === null || worth > take.worth) take = { id: ownedId, worth };
       }
       if (take === null) {
@@ -693,9 +645,11 @@ export function orderDecision(state: GameState, player: Player, sitting?: BotSit
   const ids: (OrderId | undefined)[] = [...offer.options];
   const picked = pickCard(player, ids, ctx);
   const taken = ids[picked.index];
-  const pass = skipCandidate(state, player, ctx);
+  const { pass, expected } = skipCandidate(state, player, ctx);
   const best = picked.candidates.find((candidate) => candidate.chosen) ?? null;
   const candidates = [...picked.candidates, pass];
+  const redirect = rerollDecision(state, player, ctx, 'order', candidates, () => expected);
+  if (redirect) return redirect;
   if (best === null || pass.score > best.score) {
     if (best !== null) best.chosen = false;
     pass.chosen = true;
@@ -756,7 +710,7 @@ export function orderDecision(state: GameState, player: Player, sitting?: BotSit
  * free hand spends it. No free hand opens while a Doctrine offer waits or
  * while the decks have nothing left to deal (`freeDraftCanOpen`'s clauses).
  */
-function skipCandidate(state: GameState, player: Player, ctx: ValueContext): BotCandidate {
+function skipCandidate(state: GameState, player: Player, ctx: ValueContext): { pass: BotCandidate; expected: number } {
   const sc = player.statecraft;
   // The seat's own bags (the decks rework, D1a) — the standing hand's positions,
   // since one is on the table, and the pity read twice over the same shape.
@@ -804,7 +758,7 @@ function skipCandidate(state: GameState, player: Player, ctx: ValueContext): Bot
         delayTerm(delay, ctx, 'the meter has to fill again'),
       ];
   for (const term of riders.terms) terms.push(term);
-  return { label: 'pass the hand', score: foldTerms(terms), chosen: false, terms };
+  return { pass: { label: 'pass the hand', score: foldTerms(terms), chosen: false, terms }, expected: asIs };
 }
 
 /**
@@ -820,7 +774,13 @@ function skipCandidate(state: GameState, player: Player, ctx: ValueContext): Bot
 export function doctrineDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision {
   const playerId = player.id;
   const options = player.statecraft.pendingDoctrine?.options ?? [];
-  const picked = pickCard(player, options, seatContext(state, player, sitting));
+  const ctx = seatContext(state, player, sitting);
+  const picked = pickCard(player, options, ctx);
+  const redirect = rerollDecision(state, player, ctx, 'doctrine', picked.candidates, () => {
+    const bag = doctrineBagFor(state, player, governmentDef(player.statecraft.government).tier);
+    return bag.reduce((sum, id) => sum + scoreCard(player, id, ctx), 0) / Math.max(1, bag.length);
+  });
+  if (redirect) return redirect;
   const best = picked.candidates.find((candidate) => candidate.chosen) ?? null;
   if (options.length === 0 || best === null || best.score <= 0) {
     return {
@@ -843,38 +803,16 @@ export function doctrineDecision(state: GameState, player: Player, sitting?: Bot
   };
 }
 
-/**
- * The best-scoring god of a Consecrate's hand, or a follower bag's — **or the
- * free redeal, when the hand is a poor one** (batch H12).
- *
- * The reroll is the one verb in Statecraft this bot had never asked for, and the
- * ruling of 2026-09-07 (item i) is what made it worth asking: the pantheon's hand
- * **pays its rung at the deal**, and the *first* asking on any belief hand is free
- * (`explainBeliefRerollCost`). So a bad hand costs nothing to send back, and a
- * bot that never sent one back was leaving a free draw on the table every time
- * the ladder dealt it three gods it did not want.
- *
- * **The bar is the pool's own mean**, and it is deliberately the simplest honest
- * one. A fresh hand is several draws out of the same bag, so what it deals is at
- * *least* as good as one draw — the mean — and usually better; taking the redeal
- * only when the best card on the table falls below that mean is therefore a
- * comparison this bot cannot lose on average, without an expectation-of-the-
- * maximum over a bag whose draw weights are not the Order table's
- * (`expectedBestOrder` is typed to Orders and reads `orderDrawWeight`).
- * Deliberately not tuned by a knob: a free redeal of a below-average hand is not
- * a matter of taste.
- *
- * It fires **at most once per hand** by construction, which is what keeps the
- * driver's loop finite: `settleReroll` raises `BeliefOffer.rerolls`, the second
- * asking costs faith, and this arm only ever asks while the asking is free.
- */
 export function beliefDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision {
   const playerId = player.id;
   const offer = player.pantheon.pending;
   const options = offer?.options ?? [];
   const ctx = seatContext(state, player, sitting);
   const picked = pickCard(player, options, ctx);
-  const redeal = beliefRedeal(state, player, ctx, picked);
+  const redeal = rerollDecision(state, player, ctx, 'belief', picked.candidates, () => {
+    const pool = redealBag(state, player);
+    return pool.reduce((sum, id) => sum + scoreCard(player, id, ctx), 0) / Math.max(1, pool.length);
+  });
   if (redeal !== null) return redeal;
   return {
     kind: 'draft',
@@ -888,76 +826,38 @@ export function beliefDecision(state: GameState, player: Player, sitting?: BotSi
   };
 }
 
-/**
- * **Ask the gods again, for nothing** — `beliefDecision`'s other half, or `null`
- * when this hand is worth taking (or when asking again is not free).
- *
- * Every clause is the simulation's own, and the first two are the **belief
- * hand's own facts**: there is a hand on the table (`pantheon.pending`), and
- * `nextBeliefRerollCost` says this asking is free. `rerollError` is then the
- * gate the command is held to.
- *
- * The third clause is not about this hand and is the one worth reading twice.
- * `rerollOffer` is **one verb over four hands** and it answers the heaviest one
- * on the table (`rerollKindFor`): an Order draft, then a Doctrine draft, then
- * the belief hand, then a name. So a seat holding a Doctrine *and* a belief hand
- * that sent this command would be buying a **Doctrine** redeal, for faith, off
- * an arm that has decided nothing about Doctrines. This clause is what stops
- * that, and it is stated as "hold the redeal while a heavier hand stands"
- * rather than as "the verb happens to name us", because the precedence is the
- * interface's to change and the refusal is not.
- *
- * Holding costs nothing, which is why holding is the honest answer rather than
- * answering the Doctrine first: `firstBlocker` raises the *same* four hands in
- * the *same* order (`rerollKindFor`'s docblock says so out loud), and
- * `nextBotDecision` answers one blocker per step. A seat holding both therefore
- * takes its Doctrine on this step and reaches this arm on the next, with the
- * belief hand untouched and its first asking still free. The clause is a guard,
- * not a forfeit — but it *is* load-bearing, because nothing stops a caller
- * asking `beliefDecision` on a state the blocker loop has not walked down to.
- */
-function beliefRedeal(
+/** Compare the replacement hand with the best current choice and the actual cost in each bank. */
+export function rerollDecision(
   state: GameState,
   player: Player,
   ctx: ValueContext,
-  picked: { index: number; candidates: BotCandidate[] },
+  kind: RerollKind,
+  current: readonly BotCandidate[],
+  expected: () => number,
 ): BotDecision | null {
-  const offer = player.pantheon.pending;
-  if (offer === undefined || offer.options.length === 0) return null;
-  if (nextBeliefRerollCost(state, player.id) > 0) return null;
-  if (rerollKindFor(player) !== 'belief') return null;
-  if (rerollError(state, player.id) !== null) return null;
-
-  const pool = redealBag(state, player);
-  if (pool.length === 0) return null;
-  let sum = 0;
-  for (const id of pool) sum += scoreCard(player, id, ctx);
-  const mean = sum / pool.length;
-  const best = picked.candidates.reduce((top, candidate) => Math.max(top, candidate.score), 0);
-  if (best >= mean) return null;
-
-  const candidates: BotCandidate[] = [
-    ...picked.candidates.map((candidate) => ({ ...candidate, chosen: false })),
-    {
-      label: 'ask again — the first asking is free',
-      score: mean,
-      chosen: true,
-      terms: [
-        {
-          label: `the mean of the ${pool.length} gods still in the bag, which a fresh hand deals at least`,
-          value: mean,
-        },
-      ],
-    },
+  if (rerollKindFor(player) !== kind || current.length === 0) return null;
+  let cheapest: { currency: 'faith' | 'gold'; paid: number; value: number } | undefined;
+  for (const currency of ['faith', 'gold'] as const) {
+    if (rerollError(state, player.id, currency) !== null) continue;
+    const paid = explainRerollCost(state, player.id, kind, currency).total;
+    const value = explainLump({ [currency]: paid }, ctx).total;
+    if (!cheapest || value < cheapest.value) cheapest = { currency, paid, value };
+  }
+  if (!cheapest) return null;
+  const estimate = expected();
+  const best = Math.max(0, ...current.filter(row => row.rejected === undefined).map(row => row.score));
+  const net = estimate - cheapest.value;
+  if (net <= best) return null;
+  const terms: ValueTerm[] = [
+    { label: 'estimated value of the replacement hand', value: estimate },
+    { label: `${cheapest.paid} ${cheapest.currency} to reroll`, value: cheapest.value, op: 'sub' },
   ];
   return {
     kind: 'draft',
-    command: { type: 'rerollOffer', playerId: player.id },
+    command: { type: 'rerollOffer', playerId: player.id, ...(cheapest.currency === 'gold' ? { currency: 'gold' } : {}) },
     subject: seatName(state, player.id),
-    summary:
-      `Asks the gods again — the first asking on a hand is free, and the best god on this table is ` +
-      `worth ${round1(best)} against ${round1(mean)} for an average draw from the bag.`,
-    candidates,
+    summary: `Rerolls the hand for ${cheapest.paid} ${cheapest.currency}. The replacement is worth ${round1(net)} after payment against ${round1(best)} now.`,
+    candidates: [...current.map(row => ({ ...row, chosen: false })), { label: 'reroll the hand', score: net, chosen: true, terms }],
   };
 }
 

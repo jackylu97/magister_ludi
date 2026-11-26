@@ -731,19 +731,22 @@ export function purchaseGreatPersonOfferAt(
   purchase: OfferPurchaseId,
 ): GreatPersonOffer | null {
   const def = OFFER_PURCHASES[purchase];
-  if (!def.ladder) {
-    // Dealt before the bank is charged so that the one unreachable outcome — a
-    // hand of nobody, which `greatPersonPurchaseError`'s own clause has already
-    // refused — costs an empire nothing rather than everything.
-    const offer = drawGreatPersonOffer(state, player, def.family);
+  const price = greatPersonOfferPrice(state, player.id, purchase);
+  let offer: GreatPersonOffer | null;
+  if (def.ladder) {
+    chargeBank(state, player, def.currency, price);
+    const owed = Math.max(0, renownThreshold(state, player) - player.renownPool);
+    offer = settleRenownWindfall(state, player, [{ family: null, amount: owed }]);
+  } else {
+    offer = drawGreatPersonOffer(state, player, def.family);
     if (offer.options.length === 0) return null;
-    chargeBank(state, player, def.currency, greatPersonOfferPrice(state, player.id, purchase));
+    chargeBank(state, player, def.currency, price);
     player.greatPersonOffer = offer;
-    return offer;
   }
-  chargeBank(state, player, def.currency, greatPersonOfferPrice(state, player.id, purchase));
-  const owed = Math.max(0, renownThreshold(state, player) - player.renownPool);
-  return settleRenownWindfall(state, player, [{ family: null, amount: owed }]);
+  // Purchase rewards can grant renown. Install the bought offer before they pay.
+  payOccasionRiders(state, player, 'purchase', undefined,
+    def.currency === 'gold' ? { gold: price } : { faith: price });
+  return offer;
 }
 
 /**
@@ -844,12 +847,16 @@ export function greatPersonChoiceError(state: GameState, playerId: number, optio
 
 /** An empty roster clears the offer so the player can still end the turn. */
 export function redrawGreatPersonOffer(state: GameState, player: Player): GreatPersonOffer | null {
-  if (player.greatPersonOffer === undefined) return null;
-  const offer = drawGreatPersonOffer(state, player);
+  const previous = player.greatPersonOffer;
+  if (previous === undefined) return null;
+  const offer = drawGreatPersonOffer(state, player, previous.family);
   if (offer.options.length === 0) {
     delete player.greatPersonOffer;
     return null;
   }
+  // Replacing a taken name continues the same draft.
+  if (previous.rerolled) offer.rerolled = true;
+  if (previous.paidRerolls !== undefined) offer.paidRerolls = previous.paidRerolls;
   player.greatPersonOffer = offer;
   return offer;
 }

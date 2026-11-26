@@ -203,7 +203,7 @@ const THE_TREE_KEEPS: readonly BuildingId[] = ['mint', 'observatory'];
 // --- the register -----------------------------------------------------------
 
 describe('the charters as a family', () => {
-  it('ships ten on the shelf and one in the decks, each opening one real building row', () => {
+  it('keeps five slotted building unlocks on the retired shelf', () => {
     // Eleven, then ten while the tree pass held the Toolmakers' Charter's door
     // shut, and eleven again since batch S2 re-opened that row as **The
     // Vizierate** over a different building — The Vizier's Hall. **D1b adds the
@@ -211,7 +211,7 @@ describe('the charters as a family', () => {
     // the Assembly Hall its retired ancestor named. A thirteenth is a JSON row
     // and inherits every claim in this file. **Ten again since Scientific
     // batch S4**: Papermaking opens the Scriveners' Scriptorium now.
-    expect(SHELF_CHARTERS.length).toBe(10);
+    expect(SHELF_CHARTERS.length).toBe(5);
     expect(LIVE_CHARTERS.map((entry) => entry.order)).toEqual([]);
     expect(CHARTERS.length).toBe(SHELF_CHARTERS.length + LIVE_CHARTERS.length);
     for (const { order, building } of CHARTERS) {
@@ -245,7 +245,7 @@ describe('the charters as a family', () => {
     // Batch DT15: The House of Worship is a second way into the four houses, in a
     // devout town. A scoped row on a `followingOnly` building is that second door,
     // so the belief is still the one card that opens the house.
-    const byDoctrine = DOCTRINE_IDS.flatMap((id) =>
+    const byDoctrine = DOCTRINE_IDS.filter(id => !doctrineDef(id).retired).flatMap((id) =>
       doctrineDef(id)
         .effects.filter((effect) => effect.kind === 'unlocksBuilding')
         .filter((effect) => effect.scope === undefined || buildingDef(effect.building).followingOnly !== true)
@@ -299,16 +299,11 @@ describe('the charters as a family', () => {
   it('marks every charter uncommon, in the pool its worksheet block named', () => {
     const pools: Record<string, string> = {
       ritesCharter: 'governmentI',
-      vigilCharter: 'governmentI',
       scrivenersCharter: 'governmentII',
       coinCharter: 'governmentII',
       waterwrightsCharter: 'governmentII',
       theSenatus: 'governmentII',
-      toolmakersCharter: 'governmentII',
-      mintCharter: 'governmentIII',
-      almshouseCharter: 'governmentIII',
-      stargazersCharter: 'governmentIII',
-      justicesCharter: 'governmentIII',
+      vigilCharter: 'governmentI',
     };
     // The shelf's eleven — the pools are a fact about the retired rows, which
     // are the only ones that ever carried a `pool` (D1b's rows carry none). The

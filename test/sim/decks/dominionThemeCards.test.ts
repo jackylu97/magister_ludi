@@ -72,9 +72,6 @@ import {
   explainCardCityYields,
   explainCardPercentYields,
   recordScalingOccasion,
-  slotOrderAt,
-  slotOrderError,
-  slotTypesOf,
   tallyOf,
   windfallPayout,
 } from '../../../src/sim/statecraft';
@@ -83,7 +80,6 @@ import {
   type OrderId,
   doctrineDef,
   orderDef,
-  orderFitsSlot,
   orderIsDealt,
   poolDoctrines,
 } from '../../../src/sim/statecraftData';
@@ -163,17 +159,9 @@ function slot(state: GameState, id: OrderId): void {
   bumpRevision(state);
 }
 
-/** Seats a commission for seat 0 in the first empty chair it fits, through the slot verb. */
-function seatCommission(state: GameState, id: OrderId): void {
-  const player = seat(state, 0);
-  if (!player.statecraft.orders.includes(id)) player.statecraft.orders.push(id);
-  const chairs = slotTypesOf(player.statecraft);
-  const index = player.statecraft.slots.findIndex(
-    (held, chair) => held === null && orderFitsSlot(id, chairs[chair]!),
-  );
-  expect(index, 'an empty chair').toBeGreaterThanOrEqual(0);
-  expect(slotOrderError(state, 0, id, index)).toBeNull();
-  slotOrderAt(state, player, id, index);
+function holdCommission(state: GameState, id: OrderId): void {
+  const sc = seat(state, 0).statecraft;
+  if (!sc.orders.includes(id)) sc.orders.push(id);
   bumpRevision(state);
 }
 
@@ -220,7 +208,7 @@ describe('Dominion D9 — the two commissions trade rewards', () => {
     keepTheRites(state);
     const capital = foundCityAt(state, 0, at(state, 2, 2))!;
     createUnit(state, 0, 'warrior', 3, 3);
-    seatCommission(state, FRONTIER);
+    holdCommission(state, FRONTIER);
     settleCampBounty(state, 0, { col: 3, row: 3 });
     expect(tallyOf(seat(state, 0).statecraft, FRONTIER)).toBe(1);
     expect(runCommissions(state)).toEqual([]);
@@ -246,7 +234,7 @@ describe('Dominion D9 — the two commissions trade rewards', () => {
     const state = flat();
     keepTheRites(state);
     const capital = foundCityAt(state, 0, at(state, 2, 2))!;
-    seatCommission(state, HONOURS);
+    holdCommission(state, HONOURS);
     const sc = seat(state, 0).statecraft;
     // A kill of the wild's unit counts (reading 9).
     const striker = createUnit(state, 0, 'warrior', 8, 6);
@@ -652,7 +640,7 @@ describe('Dominion D10: the commissions and their institutions', () => {
     const player = seat(state, 0);
     const soldier = createUnit(state, 0, 'warrior', far.col + 1, far.row);
     const strength = Math.max(0, unitDef(soldier.type).combatStrength + unitStampStrength(soldier));
-    seatCommission(state, RANKS);
+    holdCommission(state, RANKS);
     // While the card is seated, a rank pays nothing from it.
     const science = player.sciencePool;
     settleRanksEarned(state, soldier, ['veteran']);
@@ -676,7 +664,7 @@ describe('Dominion D10: the commissions and their institutions', () => {
     expect(far.hammerBasket).toBe(before.far);
   });
 
-  it('The First Province: one town captured while seated; then towns you captured gain +5 food and +5 gold', () => {
+  it('The First Province: one town captured while seated; then towns you captured gain +6 gold and +3 happiness', () => {
     expect(orderDef(PROVINCE).commission?.goals).toEqual([{ kind: 'counted', occasion: 'cityCaptured', count: 1 }]);
     const state = flat();
     const home = foundCityAt(state, 0, at(state, 2, 2))!;
@@ -684,7 +672,7 @@ describe('Dominion D10: the commissions and their institutions', () => {
     const first = foundCityAt(state, 1, at(state, 8, 4))!;
     const second = foundCityAt(state, 1, at(state, 12, 8))!;
     holdTheBanks(state);
-    seatCommission(state, PROVINCE);
+    holdCommission(state, PROVINCE);
     take(state, first);
     expect(tallyOf(seat(state, 0).statecraft, PROVINCE)).toBe(1);
     // Not yet an institution: the town taken gains nothing from it yet.
@@ -694,11 +682,13 @@ describe('Dominion D10: the commissions and their institutions', () => {
     expect(reports[0]!.lines).toEqual([]);
     bumpRevision(state);
     // Every town taken, in unrest or not (reading 13), and a later one too.
-    expect(cityPaid(state, first, PROVINCE, 'food')).toBe(5);
-    expect(cityPaid(state, first, PROVINCE, 'gold')).toBe(5);
+    expect(cityPaid(state, first, PROVINCE, 'food')).toBe(0);
+    expect(cityPaid(state, first, PROVINCE, 'gold')).toBe(6);
+    expect(meterPaid(cardHappiness(state, 0), PROVINCE)).toBe(3);
     take(state, second);
     bumpRevision(state);
-    expect(cityPaid(state, second, PROVINCE, 'gold')).toBe(5);
+    expect(cityPaid(state, second, PROVINCE, 'gold')).toBe(6);
+    expect(meterPaid(cardHappiness(state, 0), PROVINCE)).toBe(6);
     // A town you founded gains nothing.
     expect(cityPaid(state, home, PROVINCE, 'food')).toBe(0);
   });
@@ -717,7 +707,7 @@ describe('Dominion D10: the commissions and their institutions', () => {
     big.population = 8;
     holdTheBanks(state);
     const player = seat(state, 0);
-    seatCommission(state, TAKE);
+    holdCommission(state, TAKE);
     take(state, small);
     expect(tallyOf(player.statecraft, TAKE)).toBe(0);
     // The capture that meets the goal pays no science from the card

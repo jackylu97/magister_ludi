@@ -369,7 +369,9 @@ export type TechId =
   | 'gunfounding'
   | 'chemistry'
   | 'militaryArchitecture'
-  | 'navalGunnery';
+  | 'navalGunnery'
+  | 'sapping'
+  | 'instrumentMaking';
 
 // Cut by tree revision 4 (2026-09-02, the user's redraw), and named here rather
 // than silently absent: `ancestorRites`, `chivalry` and `fortification`. The

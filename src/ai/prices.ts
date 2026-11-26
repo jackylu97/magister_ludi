@@ -34,8 +34,9 @@ import {
 import { readCity, readEmpireRates } from '../sim/readings';
 import { RESOURCE_IDS, type ResourceId, resourceDef } from '../sim/resourceData';
 import { type City, type GameState, playerById } from '../sim/state';
+import { slateMemo } from '../sim/slate';
 import type { EmpireRates } from '../sim/statecraft/evaluator';
-import type { TechAge } from '../sim/techData';
+import { highestAge, type TechAge } from '../sim/techData';
 import { TILE_YIELD_KEYS, type TileYield } from '../sim/terrainData';
 import { foldCity } from '../sim/yields/town';
 
@@ -1077,6 +1078,17 @@ export function deficitLossAtTable(
     lost += ((base * percent) / 100) * yieldWeight(ai, id, age);
   }
   return lost;
+}
+
+/** Read the captured town as a puppet to include its citizens, buildings and the captor's cards. */
+export function captureHappinessCost(state: GameState, playerId: number, town: City, ai: AiConfig): number {
+  const after = slateMemo(state, 'economy', 'captureHappiness', `${playerId}/${town.id}`, () => {
+    const cities = state.cities.map<City>(city => city.id === town.id
+      ? { ...city, ownerId: playerId, captured: true, puppet: true } : city);
+    return happinessOf({ ...state, cities }, playerId);
+  });
+  return deficitLossAtTable(state, playerId, ai, highestAge(state.players[playerId]!.techsResearched),
+    'happiness', happinessOf(state, playerId), after);
 }
 
 /**

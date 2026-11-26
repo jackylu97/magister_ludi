@@ -197,7 +197,8 @@ import { beliefWindowNode } from './ui/beliefPictures';
 import { beliefDef } from './sim/religionData';
 import {
   type RerollKind,
-  explainBeliefRerollCost,
+  type RerollCurrency,
+  goldMayRedraw,
   explainRerollCost,
   rerollDoorOpen,
   rerollError,
@@ -3535,94 +3536,36 @@ async function boot(initial: Game | null): Promise<void> {
   /** What the offer card wants for one of its two answers. */
   type AnswerControl = { label: string; figure: string; note: string; disabled?: boolean; purse?: string };
 
-  /**
-   * The reroll's button and its sentence, or `undefined` when this seat has no
-   * reroll of `kind` to offer at all.
-   *
-   * **The price is the point** (the ruling of 2026-09-06: *"the button prints
-   * the next price so the rise is visible before the click"*), so the face
-   * carries the figure and the note carries the fold that made it —
-   * `explainRerollCost`'s ordered lines, joined, which is the same bargain every
-   * breakdown in this HUD strikes: the sim says what each line is and the
-   * interface says the sign and the glyph.
-   *
-   * A reroll the bank cannot cover is drawn **greyed with the refusal on it**
-   * rather than left off the sheet, because a rising price nobody can see is a
-   * mechanism nobody can plan around. One that is not open at all — the door is
-   * a technology — is left off entirely: a control for a rule the empire has not
-   * met yet is a question it cannot answer.
-   *
-   * **One builder for all three paid hands** (the Order draft, a Doctrine, a
-   * name — ruling q, 2026-09-07), rather than a second one for the doubled kinds:
-   * they are one ladder, one door and one lifetime count, and the doubling is a
-   * *line of the same fold*. A builder of its own would be a second place for
-   * that fold to be printed and the one place it could come to disagree. The
-   * belief hand keeps a builder of its own below, because its ladder genuinely is
-   * a different one.
-   *
-   * It also refuses to draw a control for a hand the verb would not answer:
-   * `rerollOffer` names nothing and `rerollKindFor` decides, so a card whose kind
-   * is not the one on the table shows no button rather than one that would redeal
-   * something else.
-   */
-  function rerollControl(seat: number, kind: RerollKind): AnswerControl | undefined {
+  /** Each button shows the price and refusal for the bank it will spend. */
+  function rerollControl(seat: number, kind: RerollKind, currency: RerollCurrency): AnswerControl | undefined {
     const player = playerById(game.state, seat);
     if (!player || rerollKindFor(player) !== kind) return undefined;
-    // The door itself, asked as a question rather than read out of a refusal's
-    // words: a shut door draws no button at all, and everything else draws one.
-    if (!rerollDoorOpen(game.state, seat)) return undefined;
-    const problem = rerollError(game.state, seat);
-    const price = explainRerollCost(game.state, seat, kind);
-    const figure = `${price.total}${YIELD_GLYPH.faith}`;
-    const fold = price.lines
-      .map((line) => `${line.amount > 0 ? '+' : ''}${line.amount} · ${line.source}`)
-      .join(' · ');
-    if (problem !== null) return { label: 'Ask again', figure, note: problem, disabled: true };
+    if (kind !== 'belief' && !rerollDoorOpen(game.state, seat)) return undefined;
+    if (currency === 'gold' && !goldMayRedraw(game.state, seat)) return undefined;
+    const price = explainRerollCost(game.state, seat, kind, currency);
+    // A free reroll is the same action in either bank.
+    if (currency === 'gold' && price.total === 0) return undefined;
+    const problem = rerollError(game.state, seat, currency);
+    const label = currency === 'gold' ? 'Reroll with gold' : 'Ask again';
+    const figure = price.total === 0 ? 'free' : `${price.total}${YIELD_GLYPH[currency]}`;
+    if (problem) return { label, figure, note: problem, disabled: true };
+    const bank = currency === 'gold' ? player.gold : player.faithPool;
+    const note = price.lines.map(line => `${line.amount} · ${line.source}`).join(' · ');
     return {
-      label: 'Ask again',
-      figure,
-      note: `${fold}. The next reading costs more than this one, whichever hand it is.`,
-      // What the bank holds, beside the button (Quiet Table, build stage 2).
-      purse: `You have ${countFigure(Math.floor(player.faithPool))} faith.`,
+      label, figure, note: note || 'The first reroll of this hand is free.',
+      purse: `You have ${countFigure(Math.floor(bank))} ${currency}.`,
     };
   }
 
-  /**
-   * The belief hand's own control — the first asking free, the rest priced on
-   * the hand's ladder (`explainBeliefRerollCost`), the refusal the reducer's.
-   *
-   * Drawn only while the verb would answer *this* hand: the paid hands come
-   * first (`rerollKindFor`), and a button saying "free" over a command that
-   * would spend faith on a Doctrine draft would be lying about which hand it
-   * was rerolling.
-   */
-  function beliefRerollControl(seat: number): AnswerControl | undefined {
-    const player = playerById(game.state, seat);
-    if (!player || rerollKindFor(player) !== 'belief') return undefined;
-    const problem = rerollError(game.state, seat);
-    const price = explainBeliefRerollCost(game.state, seat);
-    if (price.total <= 0) {
-      return {
-        label: 'Ask again',
-        figure: 'free',
-        note: 'The gods are drawn again. Nothing is spent this once.',
-      };
-    }
-    const figure = `${price.total}${YIELD_GLYPH.faith}`;
-    const fold = price.lines
-      .map((line) => `${line.amount > 0 ? '+' : ''}${line.amount} · ${line.source}`)
-      .join(' · ');
-    if (problem !== null) return { label: 'Ask again', figure, note: problem, disabled: true };
-    return {
-      label: 'Ask again',
-      figure,
-      note: `${fold}. Asking again on this hand costs more each time.`,
-    };
+  function rerollControls(seat: number, kind: RerollKind) {
+    const reroll = rerollControl(seat, kind, 'faith');
+    const goldReroll = rerollControl(seat, kind, 'gold');
+    return { ...(reroll && { reroll }), ...(goldReroll && { goldReroll }) };
   }
 
   /** Dispatches a reroll and puts the hand it dealt back on the sheet. */
-  function rerollOffer(seat: number, again: () => void): void {
-    const result = send({ type: 'rerollOffer', playerId: seat });
+  function rerollOffer(seat: number, again: () => void, currency: RerollCurrency): void {
+    const result = send({ type: 'rerollOffer', playerId: seat, currency });
     if (!result.ok) controls.guide(`☞ ${result.error}`);
     statecraft?.refresh();
     if (!hasEndedTurn(game.state, seat)) again();
@@ -3752,9 +3695,7 @@ async function boot(initial: Game | null): Promise<void> {
           // **The third answer** (2026-09-06): faith buys another hand. Absent
           // for a seat whose calendars have not opened the door — see
           // `rerollControl`.
-          ...(rerollControl(seat, 'order') === undefined
-            ? {}
-            : { reroll: rerollControl(seat, 'order')! }),
+          ...rerollControls(seat, 'order'),
         },
         (index) => {
           // The result is *checked* (the deployed bug of 2026-08-30): a refused
@@ -3779,9 +3720,7 @@ async function boot(initial: Game | null): Promise<void> {
           statecraft?.refresh();
           if (!hasEndedTurn(game.state, seat)) showStatecraftOffer();
         },
-        () => {
-          rerollOffer(seat, showStatecraftOffer);
-        },
+        (currency) => rerollOffer(seat, showStatecraftOffer, currency),
       );
       return;
     }
@@ -3805,9 +3744,7 @@ async function boot(initial: Game | null): Promise<void> {
           // **The Doctrine hand may be asked again, at twice the Order price**
           // (ruling q, 2026-09-07) — the same ladder, the same door, the same
           // lifetime count, and the doubling printed as a line of the fold.
-          ...(rerollControl(seat, 'doctrine') === undefined
-            ? {}
-            : { reroll: rerollControl(seat, 'doctrine')! }),
+          ...rerollControls(seat, 'doctrine'),
           // **The pass** (batch C3: *"the player takes one or passes"*). It
           // spends the offer for nothing; there is no pity to bank.
           pass: {
@@ -3850,9 +3787,7 @@ async function boot(initial: Game | null): Promise<void> {
           statecraft?.refresh();
           if (!hasEndedTurn(game.state, seat)) showStatecraftOffer();
         },
-        () => {
-          rerollOffer(seat, showStatecraftOffer);
-        },
+        (currency) => rerollOffer(seat, showStatecraftOffer, currency),
       );
       return;
     }
@@ -4062,9 +3997,7 @@ async function boot(initial: Game | null): Promise<void> {
         // (`rerollKindFor`) — a button that said "free" and then spent faith on
         // an Order or a Doctrine hand would be lying about which hand it was
         // rerolling. `beliefRerollControl` asks that question itself.
-        ...(beliefRerollControl(seat) === undefined
-          ? {}
-          : { reroll: beliefRerollControl(seat)! }),
+        ...rerollControls(seat, 'belief'),
         options: offer.options.map((id) => {
           const def = beliefDef(id);
           return {
@@ -4146,9 +4079,7 @@ async function boot(initial: Game | null): Promise<void> {
         }
       },
       undefined,
-      () => {
-        rerollOffer(seat, showReligionOffer);
-      },
+      (currency) => rerollOffer(seat, showReligionOffer, currency),
     );
   }
 
@@ -4212,9 +4143,7 @@ async function boot(initial: Game | null): Promise<void> {
         // asking here makes the next asking of any of the three dearer. A hand
         // dealt narrow (The Academy's scholars, bought with faith) is dealt
         // narrow again: `GreatPersonOffer.family` travels with it.
-        ...(rerollControl(seat, 'greatPerson') === undefined
-          ? {}
-          : { reroll: rerollControl(seat, 'greatPerson')! }),
+        ...rerollControls(seat, 'greatPerson'),
         options: offer.options.map((id) => {
           const def = greatPersonDef(id);
           const option: OfferOption = {
@@ -4256,9 +4185,7 @@ async function boot(initial: Game | null): Promise<void> {
         statecraft?.refresh();
       },
       undefined,
-      () => {
-        rerollOffer(seat, showGreatPersonOffer);
-      },
+      (currency) => rerollOffer(seat, showGreatPersonOffer, currency),
     );
   }
 

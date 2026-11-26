@@ -102,6 +102,7 @@
  * is `turnSplash.ts`'s rule and it is the same rule here for the same reason.
  */
 
+import type { RerollCurrency } from '../sim/religion';
 import { STAMP_TIMING, type StampReading, cardStampNode, playCardStamp, stampIsEmpty } from './cardStamp';
 import { OFFER_REVEAL, cardBack, revealDelay, revealEndsAt } from './cardDeal';
 import { type GoalCounter, goalCounterNode } from './goalCounter';
@@ -458,6 +459,7 @@ interface Offer {
      */
     purse?: string;
   };
+  goldReroll?: Offer['reroll'];
   /**
    * **The back the cards lie on** while they wait to turn (Quiet Table, build
    * stage 2): the Order draft's is the draft pile's, the great person offer's
@@ -573,7 +575,7 @@ export interface OfferCard {
     offer: Offer,
     onChoose: (index: number) => void,
     onPass?: () => void,
-    onReroll?: () => void,
+    onReroll?: (currency: RerollCurrency) => void,
   ): void;
   /** True while a card is up. `main.ts` asks, to keep hotkeys off the board. */
   readonly isOpen: boolean;
@@ -1082,7 +1084,7 @@ export function createOfferCard(
   /** The pass's callback, held and dropped exactly as `choose` is. */
   let pass: (() => void) | null = null;
   /** The reroll's, held and dropped with them. */
-  let again: (() => void) | null = null;
+  let again: ((currency: RerollCurrency) => void) | null = null;
   /**
    * The offer being held, kept **whole** rather than re-derived on reopen.
    *
@@ -1096,7 +1098,7 @@ export function createOfferCard(
     offer: Offer;
     onChoose: (index: number) => void;
     onPass?: () => void;
-    onReroll?: () => void;
+    onReroll?: (currency: RerollCurrency) => void;
   } | null = null;
   let phase: OfferPhase = 'none';
 
@@ -1421,7 +1423,7 @@ export function createOfferCard(
    * Cleared before the callback for `take`'s reason: the handler deals the next
    * hand on this tick and must not be torn down by the one it replaced.
    */
-  function reroll(): void {
+  function reroll(currency: RerollCurrency): void {
     const callback = again;
     if (callback === null) return;
     standing = null;
@@ -1430,7 +1432,7 @@ export function createOfferCard(
     again = null;
     teardown();
     moveTo('take');
-    callback();
+    callback(currency);
   }
 
   /**
@@ -1498,7 +1500,7 @@ export function createOfferCard(
     offer: Offer,
     onChoose: (index: number) => void,
     onPass?: () => void,
-    onReroll?: () => void,
+    onReroll?: (currency: RerollCurrency) => void,
   ): void {
     // A sheet still holding a landed stamp is on its way out; the next question
     // replaces it now rather than being drawn under a timer that will then take
@@ -1804,7 +1806,7 @@ export function createOfferCard(
     const foot = element('div', 'offer-foot');
     const left = element('div', 'offer-foot-left');
     if (offer.reroll !== undefined) {
-      left.append(answer(offer.reroll, 'offer-answer-reroll', REROLL_MARK, true, () => reroll()));
+      left.append(answer(offer.reroll, 'offer-answer-reroll', REROLL_MARK, true, () => reroll('faith')));
       // What the bank holds, or, on a greyed reroll, why it cannot be pressed:
       // a lack, so it is said in the wanting voice.
       const greyed = offer.reroll.disabled === true;
@@ -1814,6 +1816,9 @@ export function createOfferCard(
       }
     } else if (noteAtFoot) {
       left.append(element('p', 'offer-foot-note', offer.note!));
+    }
+    if (offer.goldReroll) {
+      left.append(answer(offer.goldReroll, 'offer-answer-reroll', REROLL_MARK, true, () => reroll('gold')));
     }
     const right = element('div', 'offer-foot-right');
     if (offer.pass !== undefined) {

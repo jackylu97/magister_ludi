@@ -1777,14 +1777,11 @@ describe('The Hospitium', () => {
 
   it('seats a foreign card in the chair of its type, through the reducer', () => {
     const { state, player } = handSeat();
+    player.statecraft.government = 'councilOfElders';
+    player.statecraft.slots = new Array(slotCount(player.statecraft.government)).fill(null);
     hold(state, HOSPITIUM);
-    const types = slotTypesOf(player.statecraft);
-    // A charter takes no chair, so it is passed over. Since batch DS1 moved
-    // The Fish Traps to Tier I, it is the first card of this bag.
-    const card = foreignCardBag(state, player).find(
-      (id) => orderDef(id).charter === undefined && types.includes(orderDef(id).type as never),
-    );
-    expect(card).toBeDefined();
+    const card = 'theGrainBanks';
+    expect(foreignCardBag(state, player)).toContain(card);
     narrowForeignBagTo(state, player, card);
     player.statecraft.pendingOrder = deal(state, player);
     expect(player.statecraft.pendingOrder.options[2]).toBe(card);

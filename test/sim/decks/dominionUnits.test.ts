@@ -419,7 +419,7 @@ describe('Dominion D5 — new moments', () => {
     expect(player.greatPeopleByFamily).toEqual({ general: 2, engineer: 1 });
   });
 
-  it('Valhalla pays 25 culture for each Monument when a unit dies', () => {
+  it('Valhalla pays 15 culture for each Monument and Shrine when a unit dies', () => {
     const state = flat();
     const a = foundCityAt(state, 0, at(state, 1, 1))!;
     const b = foundCityAt(state, 0, at(state, 6, 4))!;
@@ -427,9 +427,10 @@ describe('Dominion D5 — new moments', () => {
     slot(state, 0, 'valhalla');
     addBuilding(state, a, 'monument');
     addBuilding(state, b, 'monument');
+    addBuilding(state, b, 'shrine');
     touch(state);
     const payout = windfallPayout(state, 0, 'death', 0, 0, {});
-    expect(payout.grants.map((grant) => [grant.yield, grant.amount])).toEqual([['culture', 50]]);
+    expect(payout.grants.map((grant) => [grant.yield, grant.amount])).toEqual([['culture', 30], ['culture', 15]]);
   });
 
   it('The Glorious Dead refund half a paid unit’s cost when it falls, and a free unit pays nothing', () => {
@@ -602,7 +603,7 @@ describe('Dominion D5 — words and the bot', () => {
     expect(words('theLongbowmen')).toBe('+4 combat strength for units with a ranged attack');
     expect(words('theStateForges')).toContain('a melee unit in your capital');
     expect(words('theMuralCrown')).toContain('for each great general you have gained this game');
-    expect(words('valhalla')).toContain('+25 culture for each Monument');
+    expect(words('valhalla')).toContain('+15 culture for each Monument');
     expect(words('theSwordOfState')).toContain('a melee unit joins you in your capital');
     expect(words('copyingTheEnemy')).toContain('a unit you cannot build yet');
     expect(words('theNewCode')).toContain('at most once every 10 turns');

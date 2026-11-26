@@ -1,16 +1,16 @@
 # The Scientific deck
 
-The deck connects research, charter works, scholars and army upgrades. The approved roster has 66 Scientific Orders, 21 shared Orders and 16 Doctrines. Twelve Scientific Orders and three shared Orders open charter technologies.
+The deck connects research, charter works, scholars and army upgrades. The approved roster has 68 Scientific Orders, 24 shared Orders and 16 Doctrines. Fourteen Scientific Orders and three shared Orders open charter technologies.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 |---|---|---|---|---|---|
 | Tier 0 | 9 | 0 | 0 | 9 | 1 |
 | Tier I | 19 | 0 | 0 | 19 | 4 |
-| Tier II | 19 | 0 | 0 | 19 | 4 |
-| Tier III | 14 | 0 | 0 | 14 | 3 |
-| Tier IV | 5 | 0 | 0 | 5 | 0 |
-| **All** | **66** | **0** | **0** | **66** | **12** |
-| Shared | 21 | 0 | 0 | 21 | 3 |
+| Tier II | 20 | 0 | 0 | 20 | 4 |
+| Tier III | 15 | 0 | 0 | 15 | 4 |
+| Tier IV | 5 | 0 | 0 | 5 | 1 |
+| **All** | **68** | **0** | **0** | **68** | **14** |
+| Shared | 24 | 0 | 0 | 24 | 3 |
 
 **By type**
 
@@ -18,19 +18,19 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 |---|---|---|---|---|
 | Tier 0 | 2 | 4 | 3 | 0 |
 | Tier I | 2 | 5 | 11 | 1 |
-| Tier II | 5 | 2 | 11 | 1 |
-| Tier III | 3 | 2 | 8 | 1 |
+| Tier II | 5 | 3 | 11 | 1 |
+| Tier III | 3 | 2 | 9 | 1 |
 | Tier IV | 1 | 3 | 1 | 0 |
-| **All** | **13** | **16** | **34** | **3** |
-| Shared | 1 | 1 | 19 | 0 |
+| **All** | **13** | **17** | **35** | **3** |
+| Shared | 1 | 1 | 21 | 1 |
 
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Apprentices** | common | implemented | Finishing a building grants science equal to a fifth of its production cost. Wonders do not count. | Economic |
+| **The Apprentices** | common | implemented | Gaining a building grants science equal to a fifth of its production cost. Wonders do not count. | Economic |
 | **The Curators of Works** | common | implemented | Public works give +1 science and +1 happiness. | Civic |
-| **The Royal Workshops** | common | implemented | Completing a technology grants 15 production in your capital. | Economic |
+| **The Royal Workshops** | common | implemented | Completing a technology grants 5 production in each of your towns. | Economic |
 | **The Scribes** | common | implemented | +1 science in every town. | Civic |
 | **The War Manuals** | common | implemented | Your ranged units gain +2 strength. | Military |
 | **The Clay Map** | uncommon | implemented | Scouts gain +1 sight and receive double bonuses from discoveries. | Military |
@@ -56,17 +56,17 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Bronze-Founders' Charter** | common | implemented | Opens Casting: your spear and chariot lines gain +2 strength for good. | Military |
 | **The Edge of the Sword** | common | implemented | Your units gain +3 strength against the units of an empire that knows fewer technologies than you. | Military |
 | **The Royal Estates** | common | implemented | Each empire building gives its town +3 food and +3 production. +50% production towards empire buildings. | Economic |
-| **The Reading Rooms** | common | implemented | Towns with a Library gain +1 happiness for every five citizens. | Civic |
+| **The Reading Rooms** | common | implemented | Towns with a Library gain +1 happiness for every four citizens. | Civic |
 | **The Royal Tutors** | common | implemented | +2 scholar renown each turn for each science building. | Civic |
 | **The Scholars' Fame** | common | implemented | Completing a technology grants scholar renown equal to a twentieth of its cost. | Civic |
 | **The Scribes' Hall** | common | implemented | Libraries give +2 science. | Civic |
-| **The Sky Watchers** | common | implemented | Shrines give +1 faith and +2 science. | Civic |
+| **The Sky Watchers** | common | implemented | Completing a technology grants faith equal to a tenth of its cost. | Civic |
 | **The Surveyors' Charter** | common | implemented | Opens Surveying: you may build the Aqueduct early, and workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +1 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. | Economic |
 | **Commission: The Old Learning** | uncommon | implemented | Goal: know every technology of the first age. Reward: choose a great scholar. | Wildcard |
 | **The Astronomical Diaries** | uncommon | implemented | Gains +1 science and +1 culture in your capital each time one of your towns grows past eight citizens. | Civic |
 | **The Charter Rolls** | uncommon | implemented | Your drafts contain an additional charter if one is available. | Civic |
-| **The Dedications** | uncommon | implemented | Finishing a science building or an empire building grants culture equal to its production cost. | Civic |
-| **The Free Cities** | uncommon | implemented | While you hold at most five towns, your towns build buildings and wonders 20% faster. | Economic |
+| **The Dedications** | uncommon | implemented | Gaining a science building or an empire building grants culture equal to its production cost. | Civic |
+| **The Free Cities** | uncommon | implemented | Your towns of eight or more citizens build buildings and wonders 20% faster. | Economic |
 | **The Glassmakers' Charter** | uncommon | implemented | Opens Glassmaking, which unlocks the Glasshouse: +3 food, and +1 science for each farm its town works. | Civic |
 | **The Librarians' Charter** | uncommon | implemented | Opens Cataloguing, which unlocks the Mouseion: +4 scholar renown, and +2 culture for each empire building you hold. | Civic |
 | **The Reform of the Calendar** | rare | implemented | Entering a new age opens an Order draft at once. | Civic |
@@ -107,6 +107,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Translation Movement** | uncommon | implemented | Technologies of an age before your newest cost you a third less research. | Civic |
 | **The Alfonsine Tables** | rare | implemented | On draft: complete the technology you are researching. −30% gold for fifteen turns. | Civic |
 | **The Invitations** | rare | implemented | The first time you complete each empire building, gain a great scholar. | Civic |
+| **The City Benefactors** | uncommon | implemented | In towns of ten or more citizens, your gold buys 50% more when buying buildings. | Economic |
 
 ## Tier III
 
@@ -138,6 +139,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Garden of Epicurus** | rare | implemented | The bonus from spare happiness has no upper limit. | Civic |
 | **The Queen of Cities** | rare | implemented | Towns of at least 15 citizens produce 50% more food and production. | Economic |
 | **The Second Seat** | rare | implemented | You may build a second copy of all empire buildings, while this is active. | Civic |
+| **The Instrument-Makers' Charter** | common | implemented | Opens Instrument-Making, which unlocks the Orrery. | Civic |
 
 ## Tier IV
 
@@ -155,19 +157,19 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 |---|---|---|---|---|
 | **The Great Catalogue** | common | implemented | +10% production toward the Magnum Opus for each charter you hold. | Economic |
 | **The Laboratories** | common | implemented | Science buildings give +10% production. | Economic |
-| **The Breaching Batteries** | uncommon | implemented | Each hit your siege units land on a city removes 5% of its Magnum Opus progress. | Military |
-| **The Sum of Knowledge** | uncommon | implemented | The town raising your Magnum Opus gains +2 production for each technology you know. | Economic |
+| **The Sappers' Charter** | uncommon | implemented | Opens Sapping: each hit your siege units land on a city removes 5% of its Magnum Opus progress. | Military |
+| **Commission: The Sum of Knowledge** | uncommon | implemented | Goal: know all technologies prior to Alchemy. Reward: the town raising your Magnum Opus gains +2 production for each technology you know. | Economic |
 | **The Invisible College** | rare | implemented | On draft: choose two great scholars. | Civic |
 
 ## Shared with another deck
 
 | Card | Rarity | Also in | Tier | Status | Ability | Type |
 |---|---|---|---|---|---|---|
-| **Illuminated Treatises** | common | Magisterial | 0 | implemented | Libraries give +1 culture. Monuments give +1 science. | Civic |
+| **Illuminated Treatises** | common | Magisterial | 0 | implemented | Completing a technology grants culture equal to a tenth of its cost. | Civic |
 | **The Herbalists' Charter** | common | Expansionist | 0 | implemented | Opens Herbals: workers may plant one Physic Garden in each town, on flat land with fresh water: +2 science and +2 happiness, and +1 science more for each forest or jungle hex beside it. | Civic |
 | **The Mountain Observatories** | common | Expansionist | 0 | implemented | Cities with a mountain in their borders gain +3 science. | Civic |
 | **The Assay** | common | Expansionist | I | implemented | Hexes with a strategic resource gain +2 science. | Civic |
-| **The Monastery Libraries** | common | Devotion | I | implemented | Libraries give +2 faith. Temples give +2 science. | Civic |
+| **The Monastery Libraries** | common | Devotion | I | implemented | Towns with a Shrine may buy science buildings with faith. Temples give +2 science. | Civic |
 | **The Priest-Astronomers** | common | Devotion | I | implemented | Your capital gains +2 science and +2 faith for each town keeping a rite. | Civic |
 | **Field Academies** | uncommon | Dominion | I | implemented | Your first kill each turn grants 25 science for each age you have reached. | Civic |
 | **The Blessed Forges** | uncommon | Devotion | I | implemented | Improved strategic resources gain +1 faith and +1 production. | Civic |
@@ -183,7 +185,10 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **Carried-Off Scholars** | uncommon | Dominion | III | implemented | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Civic |
 | **The House of Wisdom** | uncommon | Magisterial | III | implemented | Towns working an Academy build wonders 30% faster. | Civic |
 | **The Royal Patents** | uncommon | Commerce | III | implemented | Researching a technology grants 100 gold for each age you have reached. | Economic |
-| **The Monastic University** | rare | Devotion | III | implemented | A Holy Site and an academy standing beside each other each gain +5 science and +3 faith. | Civic |
+| **The Monastic University** | rare | Devotion | III | implemented | Your Holy Sites count as Academies for your cards, and your Academies count as Holy Sites. | Civic |
+| **The Patent Trade** | uncommon | Commerce | I | implemented | Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows. | Civic |
+| **The University Roads** | common | Commerce | II | implemented | Your trade routes pay their origin +1 science for every four citizens of the origin. | Civic |
+| **The National Exhibition** | rare | Magisterial | III | implemented | Completing an empire building counts as completing a wonder for your cards. | Wildcard |
 
 ## Retired rows
 

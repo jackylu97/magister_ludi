@@ -288,8 +288,9 @@ describe('the trader', () => {
     }) as Record<string, string>;
     const offenders: string[] = [];
     for (const [path, text] of Object.entries(modules)) {
-      // The unit *table* is allowed to know its own ids; nothing else is.
+      // Unit data knows its IDs. The word tables name units in descriptions.
       if (path.endsWith('/unitData.ts')) continue;
+      if (path.endsWith('/statecraft/describers.ts')) continue;
       // Prose is not a rule. A docblock that has to explain why the caravan got
       // its own slot has to be able to say the word, and stripping comments is
       // what keeps this test about *code* — otherwise the discipline it guards

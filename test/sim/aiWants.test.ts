@@ -2402,7 +2402,7 @@ describe('the marginal draft reading', () => {
     expect(asking.map((path) => path.split('/').pop())).toEqual(['council.ts']);
     // The one arm that asks is gated on the asking being free — the sentence, in
     // the source, beside the command.
-    expect(sources[asking[0]!]!).toContain('nextBeliefRerollCost(state, player.id) > 0');
+    expect(sources[asking[0]!]!).toContain('rerollError(state, player.id, currency)');
   });
 });
 
@@ -2567,7 +2567,7 @@ describe('the faith book', () => {
     expect(foldTerms(row!.terms)).toBe(row!.worth);
   });
 
-  it('takes the free redeal of a below-average belief hand, and pays for none', () => {
+  it('takes a free redraw for a poor belief hand and refuses an unaffordable redraw', () => {
     // The pantheon's hand asks nothing the first time (`explainBeliefRerollCost`),
     // so a hand whose best god is below what an average draw from the bag would
     // give is a hand worth sending back for nothing.
@@ -2594,6 +2594,8 @@ describe('the faith book', () => {
     // is what keeps the driver's loop finite.
     offer!.options = ranked.slice(0, offer!.options.length) as never;
     offer!.rerolls = 1;
+    player.faithPool = 0;
+    player.gold = 0;
     expect(nextBeliefRerollCost(state, player.id)).toBeGreaterThan(0);
     expect(nextBotDecision(state, player.id)?.command.type).toBe('chooseBelief');
   });

@@ -50,6 +50,7 @@ import {
 import { isPassable } from '../../src/sim/pathfind';
 import { RULES } from '../../src/sim/rulesData';
 import type { GameState } from '../../src/sim/state';
+import { hasStackingRoom } from '../../src/sim/units';
 import { type UnitTypeId, unitDef } from '../../src/sim/unitData';
 import {
   EXPLORED,
@@ -205,6 +206,20 @@ function buildFixture(seed = 8_1508): Fixture {
     if (!dispatch(game, found).ok) continue;
     sites.push(tile);
     seat += 1;
+
+    // Research while each empire has one capital. At full scale, unit upkeep
+    // and the demand from ten towns can reduce every seat's science to zero.
+    if (sites.length === SEATS) {
+      for (const player of state.players) {
+        expect(dispatch(game, { type: 'chooseResearch', playerId: player.id, techId: 'mining' }).ok).toBe(true);
+      }
+      for (let turn = 0; turn < 40 && state.players.some(player => !player.techsResearched.includes('mining')); turn++) {
+        for (const player of state.players) {
+          expect(dispatch(game, { type: 'endTurn', playerId: player.id }).ok).toBe(true);
+        }
+      }
+      expect(state.players.every(player => player.techsResearched.includes('mining'))).toBe(true);
+    }
   }
 
   // --- units --------------------------------------------------------------
@@ -643,6 +658,7 @@ describe('the board at scale', () => {
 
 describe('a full turn at scale', () => {
   it('resolves every seat, with the fog kept honest, inside a generous bound', () => {
+    const turn = game.state.turn;
     const spentTurn = cpuMs();
     for (const player of game.state.players) {
       const result = dispatch(game, { type: 'endTurn', playerId: player.id });
@@ -657,7 +673,7 @@ describe('a full turn at scale', () => {
       `[stress] one full turn resolution (${fixture.unitCount} units, ` +
         `${fixture.cityCount} cities, ${SEATS} seats): ${ms.toFixed(0)}ms cpu`,
     );
-    expect(game.state.turn).toBe(2);
+    expect(game.state.turn).toBe(turn + 1);
     // The milestone's own suggestion, and the measured figure is an order of
     // magnitude under it. See the file docblock on why it is not tighter.
     expect(ms).toBeLessThan(2000);
@@ -693,20 +709,6 @@ describe('a full turn at scale', () => {
     // table. The render-side claim — that this does not re-bake the board — is
     // `signImprovedCells` and lives in `test/improvements3d.test.ts`.
     const state = game.state;
-    // A few resolutions first, so the forty cities have pushed their borders out
-    // and there is enough owned ground for forty workers to stand on. Ordinary
-    // end-turns through the reducer, so the log stays a save file.
-    //
-    // And they research, because since the Age I rework every improvement is
-    // behind a technology and every seat starts holding Agriculture alone —
-    // which gates the farm and nothing else. Mining is the one that opens the
-    // most ground on a generated map (any hill) and it is the cheapest node
-    // after the roots, so it is what every seat is sent after; which seats can
-    // afford it is the note below. Ordinary commands, so the log stays a save
-    // file and the replay assertion above still holds over it.
-    for (const player of state.players) {
-      dispatch(game, { type: 'chooseResearch', playerId: player.id, techId: 'mining' });
-    }
     /**
      * Sites across every seat, because a worker may only build inside its *own*
      * empire's borders (the own-territory rule) and one seat's ten cities are
@@ -716,6 +718,7 @@ describe('a full turn at scale', () => {
       const found: { tile: Tile; seat: number; id: (typeof IMPROVEMENT_IDS)[number] }[] = [];
       for (const tile of state.map.tiles) {
         if (found.length >= WORKER_WAVE) break;
+        if (!isPassable(tile) || !hasStackingRoom(state, tile.col, tile.row, unitDef('worker').category)) continue;
         for (const player of state.players) {
           let chosen: (typeof IMPROVEMENT_IDS)[number] | null = null;
           for (const id of IMPROVEMENT_IDS) {
@@ -737,38 +740,11 @@ describe('a full turn at scale', () => {
       return found;
     };
 
-    /**
-     * Resolve until there is ground for the wave to stand on, and stop there.
-     *
-     * **Re-aimed 2026-09-03, after the 9/3 wave (schema 60).** The loop used to
-     * run until *every* seat held Mining and assert exactly that, and the wave
-     * broke it: this fixture's four seats never all get there. Measured on the
-     * fixture as it stands, over two hundred resolutions, the seats hold
-     * `agriculture / agriculture+mining / agriculture+mining / agriculture` from
-     * turn ~20 onward and never move again. That is not a regression in the
-     * tree — it is what this deliberately absurd fixture *is*: forty size-one
-     * cities founded on turn 1 across four seats is a writ overstretched past
-     * anything a played game reaches, so each city's single beaker rounds to
-     * nothing (`floor(1 × 0.8)` is 0), and the three hundred units spawned
-     * beside them put every seat into arrears by turn 5 — which adds the −25%
-     * arrears line on top. Two seats scrape thirteen beakers together; two never
-     * do. The economy nerfs in the wave deepened a hole this fixture was already
-     * standing in.
-     *
-     * So the loop now waits for the thing the wave actually needs — forty legal
-     * sites — rather than for a particular node in a particular seat's tree.
-     * That is the claim the test was always making (the old comment's own words:
-     * "so the forty cities have pushed their borders out and there is enough
-     * owned ground for forty workers to stand on"); Mining was only ever the
-     * means. Measured: the fortieth site appears after **six resolutions**, well
-     * inside the old forty-turn window, with one seat's Mining and the other
-     * seats' borders between them opening the ground — and thirty-six of the
-     * forty workers get their order away, against the twenty the bound asks for.
-     */
+    // Border growth can add sites on a map with little buildable ground.
     let sites = improvableSites();
     let waited = 0;
     for (; waited < 40 && sites.length < WORKER_WAVE; waited++) {
-      for (const player of state.players) dispatch(game, { type: 'endTurn', playerId: player.id });
+      for (const player of state.players) expect(dispatch(game, { type: 'endTurn', playerId: player.id }).ok).toBe(true);
       sites = improvableSites();
     }
     console.log(
@@ -777,11 +753,6 @@ describe('a full turn at scale', () => {
         `${state.players.map((player) => player.techsResearched.length).join('/')})`,
     );
     expect(sites.length).toBeGreaterThanOrEqual(WORKER_WAVE);
-    // The research order was not a no-op — somebody paid for the node that opens
-    // the hills. Which seats can afford it is a fact about this fixture's
-    // pathological writ, not about the tree; see the note above.
-    expect(state.players.some((player) => player.techsResearched.includes('mining'))).toBe(true);
-
     const spentBuilds = cpuMs();
     let built = 0;
     for (const site of sites) {
@@ -792,32 +763,24 @@ describe('a full turn at scale', () => {
         unitType: 'worker',
         at: { col: site.tile.col, row: site.tile.row },
       };
-      // A civilian may already be standing there; stacking refuses, and the next
-      // site takes it. A refusal is not logged and costs nothing.
-      if (!dispatch(game, spawn).ok) continue;
+      expect(dispatch(game, spawn).ok).toBe(true);
       const worker = state.units[state.units.length - 1]!;
-      for (const id of IMPROVEMENT_IDS) {
-        // Same skip, for symmetry: a worker never gets to ask for a great work.
-        if (isGreatPersonWork(id)) continue;
-        if (improvementError(state, worker.id, id) !== null) continue;
-        const order: Command = {
-          type: 'buildImprovement',
-          playerId: site.seat,
-          unitId: worker.id,
-          improvement: id,
-        };
-        if (dispatch(game, order).ok) built += 1;
-        break;
-      }
+      expect(improvementError(state, worker.id, site.id)).toBeNull();
+      const result = dispatch(game, {
+        type: 'buildImprovement',
+        playerId: site.seat,
+        unitId: worker.id,
+        improvement: site.id,
+      });
+      expect(result.ok).toBe(true);
+      built += 1;
     }
     const ms = spentBuilds();
     console.log(
       `[stress] ${built} improvements built by ${built} workers in ${ms.toFixed(0)}ms cpu ` +
         `(${(ms / Math.max(1, built)).toFixed(2)}ms cpu each)`,
     );
-    // Not every site takes a worker — a civilian already standing there is
-    // refused by stacking, which is the rule doing its job — but most do.
-    expect(built).toBeGreaterThanOrEqual(WORKER_WAVE / 2);
+    expect(built).toBe(WORKER_WAVE);
     // Generous by roughly two orders of magnitude, like every other wall clock in
     // this file: this catches "somebody made validation quadratic in the map".
     expect(ms).toBeLessThan(4000);

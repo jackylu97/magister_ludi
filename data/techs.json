@@ -1445,6 +1445,46 @@
         }
       ],
       "flavor": "A row of guns turns a galley into a moving fort."
+    },
+    "sapping": {
+      "name": "Sapping",
+      "glyph": "🪏",
+      "age": 4,
+      "row": 3,
+      "cost": 3250,
+      "prereqs": [
+        "machinery"
+      ],
+      "charter": true,
+      "unlocks": {},
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "opusBreach",
+          "percent": 5,
+          "class": {
+            "modelClass": "siege"
+          }
+        }
+      ],
+      "flavor": "The engineers measured the depth of the foundations before they dug."
+    },
+    "instrumentMaking": {
+      "name": "Instrument-Making",
+      "glyph": "🧰",
+      "age": 3,
+      "row": 1,
+      "cost": 1150,
+      "prereqs": [
+        "mathematics"
+      ],
+      "charter": true,
+      "unlocks": {
+        "buildings": [
+          "orrery"
+        ]
+      },
+      "flavor": "The model followed the planets across a brass sky."
     }
   },
   "abilities": {

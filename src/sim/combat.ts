@@ -417,7 +417,7 @@ import {
 // strategic resource puts on a fight. Both are batch R2's.
 import { resourceCombatLines, unitHealthBonus } from './resourceEffects';
 import { greatPersonDef, isGreatPersonId } from './greatPeopleData';
-import { improvementDef, isGreatPersonWork } from './improvementData';
+import { improvementDef } from './improvementData';
 import { awardBeadOccasion } from './beads';
 import { awardOccasion } from './triumphs';
 import { fullMovement, hasStackingRoom, unitsOnTile } from './units';
@@ -2862,9 +2862,6 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
         const sackedPopulation = target.city.population;
         // Spolia's figure, read before the capture wipes the queue.
         const opusProgress = opusHammersIn(target.city);
-        // Looted Art's figure (Dominion batch D6), read before the stones and
-        // the ground change hands, as the wonder is.
-        const worksAndWonders = worksAndWondersIn(state, target.city);
         captureCity(state, target.city, attacker.ownerId);
         outcome.capturedCityId = target.city.id;
         defenderDied = true;
@@ -2872,7 +2869,6 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
           previousOwner: defenderOwnerBefore ?? undefined,
           capturedWonder: heldWonder,
           opusProgress,
-          worksAndWonders,
           actor: attacker.type,
           // **The town as it stood a moment before it changed hands** —
           // Triumphs' culture for the people who lived in it. Read beside the
@@ -3116,7 +3112,6 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
         const heldWonder = town.buildings.some((id) => isWonder(id));
         const sacked = town.population;
         const opusProgress = opusHammersIn(town);
-        const worksAndWonders = worksAndWondersIn(state, town);
         townOwnerBefore = town.ownerId;
         captureCity(state, town, attacker.ownerId);
         outcome.capturedCityId = town.id;
@@ -3124,7 +3119,6 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
           previousOwner: townOwnerBefore ?? undefined,
           capturedWonder: heldWonder,
           opusProgress,
-          worksAndWonders,
           actor: attacker.type,
           // Read before the stones change hands, exactly as the wonder is.
           population: sacked,
@@ -3568,6 +3562,11 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
   // The war's own record of the towns each side took (Dominion batch D6), while
   // the war still stands: War Reparations and Commission: A Victor's Peace.
   recordWarCapture(state, ownerId, loser, city.id);
+  // A conversion during capture still counts as a foreign conversion.
+  if (cardBehaviorRule(state, ownerId, 'convertCapturedTown')) {
+    const religion = heldReligions(state, ownerId)[0];
+    if (religion) pressLump(state, religion, city, 0, 0, undefined, true);
+  }
   handOverCity(state, city, ownerId);
   // A fraction of the **new** maximum, which is the same maximum as the old one
   // — buildings survive a capture, so the walls a conqueror inherits are the
@@ -3615,23 +3614,6 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
   if (wasCapital && loser !== ownerId) awardBeadOccasion(state, ownerId, 'capitalCaptured');
   recordScalingOccasion(state, ownerId, 'cityCaptured', 1, taken);
   if (marked) recordScalingOccasion(state, ownerId, 'wonderOrCapitalCaptured', 1, taken);
-}
-
-/**
- * **The great-person works and world wonders inside a town's borders**
- * (Dominion batch D6, Looted Art): the hexes the town owns that carry a great
- * person's work, and the world wonders standing in it. Read before a capture,
- * by the seam that pays the capture's riders.
- */
-function worksAndWondersIn(state: GameState, city: City): number {
-  let works = 0;
-  const tiles = state.map.tiles;
-  for (let index = 0; index < tiles.length; index++) {
-    if (state.tileOwner[index] !== city.id) continue;
-    const work = tiles[index]!.improvement;
-    if (work !== undefined && isGreatPersonWork(work)) works += 1;
-  }
-  return works + city.buildings.filter((id) => isWonder(id)).length;
 }
 
 function takeDefeatedUnit(state: GameState, unit: Unit, victor: number): void {

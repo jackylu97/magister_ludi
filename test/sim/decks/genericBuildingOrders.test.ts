@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
-import { buildingPullTerm, explainCardEffects, explainCommission, explainCommissionChair } from '../../../src/ai/value';
+import { buildingPullTerm, explainCardEffects, explainCommission } from '../../../src/ai/value';
 import type { BuildingId } from '../../../src/sim/buildingData';
 import { foundCityAt, settleProduction, settleProductionWindfall } from '../../../src/sim/cities';
 import { applyCommand } from '../../../src/sim/commands';
@@ -69,7 +69,7 @@ describe('Generic Orders that count finished buildings', () => {
     expect(yieldLines()).toMatchObject({ science: 3, gold: 3 });
   });
 
-  it('keeps progress across reseating and grants the lasting reward once at twelve', () => {
+  it('counts as soon as drafted and grants the lasting reward once at twelve', () => {
     const state = bareState(30, 12);
     const towns = [3, 9, 15, 21, 27].map((col) => foundCityAt(state, 0, at(state, col, 5)));
     const player = state.players[0]!;
@@ -80,20 +80,12 @@ describe('Generic Orders that count finished buildings', () => {
     const tally = () => tallyOf(player.statecraft, PROGRAMME);
     const reward = (town: City) => explainCardPercentYields(state, town).filter((line) => line.card === PROGRAMME);
 
-    finish(state, towns[0]!, 'monument');
-    expect(tally()).toBe(0);
-    expect(seat().ok).toBe(true);
+    expect(seat().ok).toBe(false);
     for (const town of towns.slice(0, 3)) {
       for (const id of ['granary', 'workshop', 'library'] as const) finish(state, town, id);
     }
     expect(tally()).toBe(9);
     expect(reward(towns[0]!)).toEqual([]);
-    state.turn = player.statecraft.slots[chair]!.sealedUntil;
-    expect(applyCommand(state, { type: 'unslotOrder', playerId: 0, slotIndex: chair }).ok).toBe(true);
-    finish(state, towns[1]!, 'monument');
-    expect(tally()).toBe(9);
-    expect(seat().ok).toBe(true);
-
     finish(state, towns[2]!, 'monument');
     finish(state, towns[3]!, 'monument');
     expect(commissionProgress(state, 0, PROGRAMME)[0]).toMatchObject({ have: 11, need: 12, met: false });
@@ -111,7 +103,7 @@ describe('Generic Orders that count finished buildings', () => {
     const laterTown = foundCityAt(state, 0, at(state, 3, 10));
     expect(runCommissions(state)).toEqual([]);
     expect(tally()).toBe(12);
-    expect(tallyOf(player.statecraft, KILNS)).toBe(22);
+    expect(tallyOf(player.statecraft, KILNS)).toBe(20);
     const lines = explainCardEmpireYields(state, 0).filter((line) => line.card === KILNS);
     expect(foldCardYields(lines)).toMatchObject({ science: 20, gold: 20 });
     for (const town of [...towns, laterTown]) {
@@ -135,14 +127,12 @@ describe('Generic Orders that count finished buildings', () => {
     const benched = valueContext(state, player);
     expect(explainCardEffects(KILNS, orderDef(KILNS).effects, benched).total).toBeGreaterThan(kilnsBefore);
     expect(explainCommission(PROGRAMME, benched)!.total).toBeGreaterThan(programmeBefore);
-    expect(explainCommissionChair(PROGRAMME, benched)!.total).toBeGreaterThan(0);
-    expect(buildingPullTerm(benched, 'workshop')).toBeNull();
+    expect(buildingPullTerm(benched, 'workshop')?.value).toBeGreaterThan(0);
 
     player.gold = 100000;
     player.faithPool = 100000;
     player.legacies.push({ id: 'alKhwarizmi', age: 4 });
-    const chair = slotTypesOf(player.statecraft).indexOf('wildcard');
-    expect(applyCommand(state, { type: 'slotOrder', playerId: 0, cardId: PROGRAMME, slotIndex: chair }).ok).toBe(true);
+    bumpRevision(state);
     const seated = valueContext(state, player);
     expect(buildingPullTerm(seated, 'workshop')?.value).toBeGreaterThan(0);
     expect(buildingPullTerm(seated, 'stonehenge')).toBeNull();

@@ -233,13 +233,13 @@ describe('the Cathedral School', () => {
     // A building of another category does not supply faith on its own.
     raise(state, school, 'library', 'granary');
     expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(6);
-    // A card that makes Libraries pay faith makes the Library supply it.
+    // This card sells science buildings for faith. The Library still supplies no faith.
     slot(state, 0, 'theMonasteryLibraries');
-    expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(8);
+    expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(6);
     // Another town's religious buildings count for nothing here, and a town
     // without the school is paid nothing.
     raise(state, other, 'shrine', 'temple');
-    expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(8);
+    expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(6);
     expect(townPays(state, other, 'cathedralSchool', 'science')).toBe(0);
   });
 

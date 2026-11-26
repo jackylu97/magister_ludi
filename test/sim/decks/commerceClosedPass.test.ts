@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyCommand } from '../../../src/sim/commands';
-import { foundCityAt, withinWorkRadius, workRadiusOf, workRadiusTiles } from '../../../src/sim/cities';
+import { foundCityAt, realiseItem, withinWorkRadius, workRadiusOf, workRadiusTiles } from '../../../src/sim/cities';
 import commerceSheet from '../../../docs/decks/commerce.md?raw';
 import { buyingPowerWords } from '../../../src/sim/purchaseDiscount';
 import { explainPurchaseCost } from '../../../src/sim/purchase';
@@ -48,7 +48,7 @@ describe('Commerce purchases', () => {
     visit(data);
     const section = commerceSheet.split('## Buying power')[1]!.split('##')[0]!;
     const listed = new Map(Array.from(section.matchAll(/^\| ([^|]+?) \| ([\d.]+%) \|/gm), match => [match[1]!, match[2]!]));
-    expect(discounts.size).toBe(14);
+    expect(discounts.size).toBe(17);
     expect(listed).toEqual(discounts);
   });
 
@@ -71,6 +71,36 @@ describe('Commerce purchases', () => {
     const lines = explainCardEmpireYields(state, 0);
     expect(lines.find(line => line.card === 'theStrongbox')).toBeDefined();
     expect(lines.find(line => line.card === 'theDoubleEntry')).toMatchObject({ science: 1, culture: 1 });
+  });
+
+  it('doubles faith and building bonuses only when the payment was a purchase', () => {
+    const run = (double: boolean) => {
+      const cards = ['thePilgrimStaff', 'fabricFund', 'theGiftsOfTheFaithful', 'theConsecrationFeast'];
+      if (double) cards.push('theDoubleEntry');
+      const { state, city, player } = town(...cards);
+      player.statecraft.pendingOrder = { options: ['marketDay'] };
+      spendFaith(state, player, 20);
+      const fromSpend = player.culturePool;
+      realiseItem(state, city, { kind: 'building', id: 'shrine' }, { fromProduction: true });
+      const fromBuild = player.culturePool - fromSpend;
+      const before = player.culturePool;
+      city.queue = [];
+      const production = city.hammerBasket;
+      const result = applyCommand(state, {
+        type: 'purchaseItem', playerId: 0, cityId: city.id, currency: 'faith',
+        item: { kind: 'building', id: 'temple' },
+      });
+      expect(result.ok, JSON.stringify(result)).toBe(true);
+      return { fromSpend, fromBuild, culture: player.culturePool - before, production: city.hammerBasket - production };
+    };
+    const base = run(false);
+    const doubled = run(true);
+    expect(base.culture).toBeGreaterThan(0);
+    expect(base.production).toBeGreaterThan(0);
+    expect(doubled.fromSpend).toBe(base.fromSpend);
+    expect(doubled.fromBuild).toBe(base.fromBuild);
+    expect(doubled.culture).toBe(base.culture * 2);
+    expect(doubled.production).toBe(base.production * 2);
   });
 
   it('counts gold purchases, faith purchases and rites once each, from the Votive starting value to its ceiling', () => {

@@ -99,7 +99,7 @@ function council(state: GameState, government: GovernmentId, cards: readonly [Or
 
 describe('The Apprentices (batch R1)', () => {
   it('keeps its text, and its rider leaves out wonders and the Magnum Opus', () => {
-    expect(orderDef(APPRENTICES).text).toBe('Finishing a building grants science equal to a fifth of its production cost. Wonders do not count.');
+    expect(orderDef(APPRENTICES).text).toBe('Gaining a building grants science equal to a fifth of its production cost. Wonders do not count.');
     expect(orderDef(APPRENTICES).effects).toEqual([
       {
         kind: 'windfallRider',
@@ -307,15 +307,24 @@ describe('a tier-26 government on happiness, authority and renown (batch R1)', (
     const state = bareState();
     town(state, 5, 5, 3);
     state.wars = [];
-    // Total War charges two happiness per town during a war.
+    // Give the amplifier a conditional cost. Current military Orders have no negative happiness line.
     const totalWar = 'totalWar' as OrderId;
-    council(state, 'theSultanate', [[totalWar, 'military']]);
-    expect(cardHappiness(state, 0).some((line) => line.card === totalWar)).toBe(false);
-    openWar(state, 0, 1);
-    bumpRevision(state);
-    const lines = cardHappiness(state, 0);
-    expect(lines.filter((line) => line.card === totalWar).map((line) => line.amount)).toContain(-2);
-    expect(lines.some((line) => line.card === 'theSultanate')).toBe(false);
+    const row = orderDef(totalWar);
+    const original = row.effects;
+    try {
+      row.effects = [{ kind: 'conditionRule', when: { test: 'atWar' },
+        then: [{ kind: 'happiness', amount: -2, per: 'city' }] }];
+      council(state, 'theSultanate', [[totalWar, 'military']]);
+      expect(cardHappiness(state, 0).some(line => line.card === totalWar)).toBe(false);
+      openWar(state, 0, 1);
+      bumpRevision(state);
+      const lines = cardHappiness(state, 0);
+      expect(lines.filter(line => line.card === totalWar).map(line => line.amount)).toContain(-2);
+      expect(lines.some(line => line.card === 'theSultanate')).toBe(false);
+    } finally {
+      row.effects = original;
+      bumpRevision(state);
+    }
   });
 
   it('is priced by the bots over the meter cards too', () => {

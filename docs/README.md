@@ -707,7 +707,7 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
 - Culture fills **one** pool (`Player.culturePool` IS the draft basket); border
   culture (`City.culture`) is a separate channel. The draft meter is
   `12 + 5n + n^2.2` (B1, measured — `docs/orders-and-doctrines.md` "The draft pass").
-  The faith reroll's count (`rerollsTaken`) is zeroed by adopting a government.
+  A new draft starts its paid reroll count at zero.
   Offers are drawn once and spent by a command; a pick names
   an index. Adopting a government re-seats the council: a card keeps its chair if that chair still fits it, the rest move to free chairs that fit, and a card that fits nowhere returns to the collection with its progress. Seals are absolute turns.
   - **Chairs a Doctrine opens** (batch DT9): `applyChooseDoctrine` calls
@@ -965,21 +965,19 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   are **one `pays` kind** with `where` (city · capital · hex · empire · route) ×
   `basis` (flat · count · mirror · share · rate). The four flag-rule kinds are one
   `rule` kind.
-- **Commissions** (`src/sim/commissions.ts`, batch C of
-  `docs/plans/deck-implementation.md`): an Order row with a `commission` field —
-  a goal and a reward, usually no effects. A goal part is `counted` (a
-  `TallyOccasion`, counted in the card's own `tallies` entry, so it grows only
-  while seated and survives unseating and adoption) or `reached` (a
-  `CommissionFigure` about the seat's own empire). The `commissions` phase, right
-  after `periodicBoons`, pays a met seated commission through
-  `payWindfallGrants` / the great-person draw, unseats it and records it in
-  `PlayerStatecraft.commissionsFulfilled`; a fulfilled card stays held and can
-  never be seated again. Private: nothing reads another empire. UI: the counter
-  on the card face (`ui/goalCounter.ts`) and the chips under the empire panel
-  (`ui/commissionRail.ts`).
-  - The Brick Kilns and The Building Programme count a building when a town
-    finishes it from its queue or buys it. Only seated cards count it. Wonders,
-    the Magnum Opus and free building grants give no progress.
+- **Commissions** (`src/sim/commissions.ts`) are quests with a goal and a reward.
+  Every open commission in the collection tracks its goal from the draft. It
+  takes no chair. The commissions phase checks them in collection order after
+  periodic boons. A met goal pays once and enters `commissionsFulfilled`.
+  A reward that cannot be delivered waits for a later phase. A goal already
+  met at draft also waits for that phase.
+  - `openCommissions(sc)` lists active quests. `commissionProgress` supplies
+    their counters. `commissionCollection(sc)` supplies seatable cards,
+    charters, open commissions and fulfilled commissions for the interface.
+  - Counted goals retain progress through government changes. Building goals
+    count construction and purchases, but exclude wonders, the Magnum Opus
+    and free building grants. The Anteroom excludes commissions and still
+    counts held charters.
   - Since Dominion batch D6 a counted goal may have a floor (`minPopulation`,
     `minTownsTaken`, read off the moment's `TallyFacts`) and keeps the towns it
     counted on its tally row (`OrderTally.people`, `.wonders`, `.town`).
@@ -1012,7 +1010,9 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     `councilInOrder` figure: every Military, Economic and Civic chair holds a
     card that counts as its type, a malice's chair left out), and a reward may
     open a Doctrine offer (`doctrineOffer`). While no such offer can open, the
-    commission waits in its chair (`commissionRewardWaits`).
+    commission stays open (`commissionRewardWaits`). A non-scholar great-person
+    reward also waits while another offer is open, or when neither an offer nor
+    additional renown can be granted. Scholar rewards use their existing queue.
   - Since Magisterial batch MG8 a goal may count the families of the
     great-person works on hexes the empire owns (the `workFamilies` figure,
     `workFamiliesHeld`): a Holy Site is the prophet's family, and who laid the
@@ -1321,11 +1321,15 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
   (`cardPurchaseRiders`). The game prints a belief through `describeCard`,
   never through its `text`; the rites' texts are printed on the city screen's
   rite rows.
-- A **reroll** is one verb over four hands and two ladders: an Order hand costs
-  faith on a rising ladder, a Doctrine or great-person hand costs twice that on
-  the same ladder, and a belief hand is free the first time. `rerollError` is
-  the one refusal. A card may forbid the reroll of an Order hand
-  (`noOrderReroll`, Magisterial batch MG6).
+- A **reroll** uses the open hand's paid reroll count. Its faith base is 25
+  for Orders, 100 for Doctrines and 50 for great people. Each paid reroll of
+  that hand doubles the next price. A new hand resets the count. The age
+  multipliers are 1, 1, 1.6 and 2.2. Beliefs keep their separate ladder and
+  free first reroll. Stock free rerolls do not raise the paid count.
+  `explainRerollCost` is the shared price and `rerollError` is the shared gate.
+  The Brokers' Redraw permits gold on every hand at three times the faith
+  quote. A paid gold reroll counts as a gold purchase. A faith reroll counts
+  as faith spent, but not a purchase. Free rerolls count as neither.
 
 ## Great people, renown, legacies, Triumphs
 

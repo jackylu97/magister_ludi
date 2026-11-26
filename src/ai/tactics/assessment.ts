@@ -8,6 +8,7 @@ import type { GameState, Unit } from '../../sim/state';
 import { isCombatant, unitDef, unitMaxHp } from '../../sim/unitData';
 import { fullMovement } from '../../sim/units';
 import { VISIBLE } from '../../sim/visibility';
+import { captureHappinessCost } from '../prices';
 import type { AiConfig } from '../aiConfig';
 import { foldTerms, type ValueTerm } from '../decision';
 import {
@@ -74,6 +75,10 @@ export function positionTerms(ctx: TacticalContext, position: TacticalPosition, 
       if (!after || after === before) continue;
       if (before.ownerId !== after.ownerId) {
         terms.push({ label: `${friendly ? 'Loss' : 'Capture'} of ${before.name}`, value: ctx.ai.tactics.city + ctx.ai.military.cityCaptureValue, op: friendly ? 'sub' : 'add' });
+        if (!friendly && after.ownerId === ctx.playerId) {
+          const loss = captureHappinessCost(ctx.root, ctx.playerId, before, ctx.ai);
+          if (loss > 0) terms.push({ label: `Yield loss from taking ${before.name} as a puppet`, value: loss, op: 'sub' });
+        }
       } else if (before.hp !== after.hp) {
         terms.push({ label: `Wall damage at ${before.name}`, value: before.hp - after.hp, op: friendly ? 'sub' : 'add' });
       }

@@ -22,7 +22,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { applyCombat } from '../../../src/sim/combat';
-import { foundCityAt, raiseOnDraft, realiseItem, settleRanksEarned } from '../../../src/sim/cities';
+import { foundCityAt, payOccasionRiders, realiseItem, settleRanksEarned } from '../../../src/sim/cities';
 import { type GreatPersonId } from '../../../src/sim/greatPeopleData';
 import { levyAt, levyError, levyGrantFor, levyOptions } from '../../../src/sim/levies';
 import { type Tile, createMap, getTileAt } from '../../../src/sim/map';
@@ -376,8 +376,9 @@ describe('Dominion D1 — units gained with experience', () => {
     const rival = createUnit(state, 1, 'warrior', 7, 4);
     soldier.experience = VETERAN - 1;
     const science = player.sciencePool;
-    raiseOnDraft(state, player, 'dominionTheFieldOfMars');
-    expect(soldier.experience).toBe(VETERAN + 3);
+    slot(state, 0, 'dominionTheFieldOfMars');
+    payOccasionRiders(state, player, 'tech');
+    expect(soldier.experience).toBe(VETERAN + 1);
     expect(player.ranksEarned).toBe(1);
     expect(player.sciencePool - science).toBe(strengthOf(soldier));
     expect(worker.experience).toBeUndefined();

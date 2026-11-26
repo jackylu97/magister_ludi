@@ -180,10 +180,9 @@ import { explainRenown, ladderSteps, renownPerTurn, renownShareReaches, renownTh
 // Dominion batch D16: a commission is priced off the simulation's own reading
 // of how far its goal has come and of the figures a reward reads, so the card
 // face, the HUD chip and the bot cannot disagree about either.
-import { commissionFigure, commissionProgress } from '../sim/commissions';
+import { commissionFigure, commissionProgress, townFigure } from '../sim/commissions';
 // Bot batch BP6: a met goal whose reward cannot land yet keeps its card in the
 // chair, so the chair price asks the same question the phase asks.
-import { commissionRewardWaits } from '../sim/commissions';
 // Magisterial batch MG17: the work a garden goal names and the seat's work
 // families, read where the goals read them.
 import { gardenWorkFor, townWorksWorked, workFamiliesHeld } from '../sim/commissions';
@@ -206,7 +205,7 @@ import {
 // Magisterial batch MG17: what an act pays, read through the act's own seams,
 // so the act this bot prices and the act the reducer banks are one figure.
 import { actGainOf, agedActFactor, greatPersonBag } from '../sim/greatPeople';
-import { experienceOf, holdsRank, ranksReached, rankStrength } from '../sim/ranks';
+import { experienceOf, holdsRank, ranksHeld, ranksReached, rankStrength } from '../sim/ranks';
 import {
   cityHoldsPost,
   cityPostPays,
@@ -2579,7 +2578,10 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       // filter itself is not evaluated — a `UnitFilter` is the roster's question
       // and the bot's purse does not know which rows it will spend on next.
       const spend = Math.max(0, ratesOf(ctx).goldPerTurn ?? 0);
-      return (-effect.percent / 100) * spend * voiceWeight(ctx, 'gold');
+      const towns = citiesOf(ctx.state, ctx.playerId);
+      const admitted = effect.scope === undefined ? 1
+        : towns.filter(town => cityScopeAdmits(ctx.state, town, effect.scope, ctx.playerId)).length / Math.max(1, towns.length);
+      return (-effect.percent / 100) * spend * admitted * voiceWeight(ctx, 'gold');
     }
     case 'foundingRider':
       return scoreFoundingRider(effect, ctx);
@@ -2958,6 +2960,36 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
       return scientific.worksCountAs * worksBeside(effect.improvement, ctx);
     case 'everyWorkIsAcademy':
       return everyWorkIsAcademyWorth(ctx);
+    case 'holySitesCountAsAcademies': {
+      const sites = citiesOf(ctx.state, ctx.playerId).flatMap(city => ownedTiles(ctx.state, city))
+        .filter(tile => tile.improvement === 'holySite' || tile.improvement === 'academy');
+      return sites.length * scientific.worksCountAs;
+    }
+    case 'convertCapturedTown':
+      return holdsFaith(ctx) ? occasionRate('capture', ctx) * devoutTownWorth(ctx, meanPopulation(ctx)) * ctx.ai.score.lumpTurns : 0;
+    case 'empireBuildingCountsAsWonderCompletion': {
+      const towns = citiesOf(ctx.state, ctx.playerId);
+      const queued = towns.filter(town => {
+        const item = town.queue[0];
+        return item?.kind === 'building' && isBuildingId(item.id) && buildingDef(item.id).empireBuilding;
+      }).length;
+      let worth = 0;
+      for (const { effect: rider } of effectsOfKind(ctx.state, ctx.playerId, 'windfallRider')) {
+        if (rider.occasion !== 'buildingCompletion' || !rider.wonder || !rider.grant) continue;
+        worth += firingPoints(windfallGrantWorth(rider.grant, ctx));
+      }
+      return queued * worth / Math.max(1, ctx.ai.priorities.horizonTurns);
+    }
+    case 'doubleCapturedDestinationRoutes': {
+      let gain = 0;
+      for (const unit of ctx.state.units) {
+        if (unit.ownerId !== ctx.playerId || !unit.trade) continue;
+        const pair = liveRouteCities(ctx.state, unit);
+        if (!pair?.to.captured || pair.to.ownerId !== ctx.playerId) continue;
+        gain += valueOfYields(foldRouteYield(explainRouteYield(ctx.state, unit)), ctx);
+      }
+      return gain;
+    }
     case 'secondCapital': // batch DT17, The Two Capitals
       return secondCapitalWorth(ctx);
 
@@ -3552,6 +3584,17 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       const culture = Math.max(0, ratesOf(ctx).culturePerTurn ?? 0);
       return culture / Math.max(1, afterNextDraftCost(ctx));
     }
+    case 'hexClaimed': {
+      // A town's first ring gives a board estimate of founding claims. Bought tiles have their own record.
+      let founded = 0;
+      for (const city of citiesOf(ctx.state, ctx.playerId)) {
+        if (city.captured) continue;
+        const centre = getTileAt(ctx.state.map, city.col, city.row);
+        if (centre) founded += tileNeighbors(ctx.state.map, centre).filter(tile =>
+          ctx.state.tileOwner[tileIndex(ctx.state.map, tile.col, tile.row)] === city.id).length;
+      }
+      return occasionForecastRate('hexClaimed', ctx) + founded / turns;
+    }
     case 'postEstablished':
       // **A trading post established** (Commerce batch T3, The Fondaci; priced
       // in batch T9), forecast from the posts the seat's routes have opened
@@ -3569,6 +3612,7 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       // the people it gains, and the people standing now. See
       // `greatPersonSpentRate`.
       return greatPersonSpentRate(ctx);
+    case 'citizenSpent':
     case 'levy':
       // **A levy** (batch R1, The Terraces of Moray) at the levy rate this
       // seat expects (`levyOutlook`), the rate its levy cards are priced at.
@@ -3965,6 +4009,9 @@ export function onDraftWorth(id: CardId, ctx: ValueContext): number {
         }
         break;
       }
+      case 'freeRerolls':
+        once += grant.amount * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total * voiceWeight(ctx, 'faith');
+        break;
       case 'doctrineOffer':
         rate += doctrineOfferWorth(ctx).worth;
         break;
@@ -4127,6 +4174,15 @@ function windfallGrantWorth(
   let once = 0;
   let flat = 0;
   // Average over met rivals. Only the fallback science grows under a capture reward bonus.
+  if (grant.roads) once += Math.floor(meanPopulation(ctx) / Math.max(1, RULES.trade.connectionPerPop)) * voiceWeight(ctx, 'gold') * lumpTurns;
+  if (grant.experienceAllMilitary && !cardBehaviorRule(ctx.state, ctx.playerId, 'noExperience')) {
+    const top = RULES.combat.ranks.ladder.elite;
+    for (const unit of ctx.state.units) {
+      if (unit.ownerId !== ctx.playerId || !isCombatant(unitDef(unit.type))) continue;
+      const gained = Math.min(grant.experienceAllMilitary, Math.max(0, top.experience - experienceOf(unit)));
+      once += gained * top.strength / top.experience * ctx.ai.weights.military * lumpTurns;
+    }
+  }
   if (grant.capturedTechnology) {
     const rivals = metRivals(ctx.state, ctx.playerId);
     const chances = rivals.map(rival => {
@@ -4316,6 +4372,11 @@ function windfallGrantWorth(
   if (grant.citizens !== undefined && grant.citizens > 0) {
     const towns = grant.toEveryTown === undefined ? 1 : everyTownCount(ctx, grant.toEveryTown);
     once += explainYields({ food: Math.floor(grant.citizens) * growthThreshold(ctx) }, ctx).total * towns;
+  }
+  if (grant.lastingTownYieldsPerRank) {
+    const troops = ctx.state.units.filter(unit => unit.ownerId === ctx.playerId && isCombatant(unitDef(unit.type)));
+    const ranks = troops.reduce((sum, unit) => sum + ranksHeld(unit), 0);
+    if (troops.length) once += explainYields(grant.lastingTownYieldsPerRank, ctx).total * ranks / troops.length * lumpTurns;
   }
   if (grant.pressure !== undefined) {
     // **A lump of faith pressed on somebody else's towns** — The Crusade's.
@@ -5247,7 +5308,10 @@ function periodicWorth(effect: CardPeriodicEffect, ctx: ValueContext): number {
     figure = Math.max(0, times) * each;
   }
   if (figure === 0) return 0;
-  return voiceWeight(ctx, effect.pays as Voice) * figure;
+  if (effect.pays === 'freeRerolls') {
+    return figure * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total * voiceWeight(ctx, 'faith');
+  }
+  return voiceWeight(ctx, effect.pays) * figure;
 }
 
 // --- the stamp's books: what a card changes about a turn ---------------------
@@ -6223,6 +6287,8 @@ function unreadBooksRule(_rule: never): boolean {
 function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSight {
   const rule = effect.rule;
   switch (rule) {
+    case 'holySitesCountAsAcademies':
+    case 'doubleCapturedDestinationRoutes':
     case 'doubleGarrisonBonus':
     case 'fieldsTended':
     case 'holdsBuilding':
@@ -6235,6 +6301,8 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
       return 'books';
     case 'cardsFitAnyChair':
       return 'own';
+    case 'convertCapturedTown':
+    case 'empireBuildingCountsAsWonderCompletion':
     case 'borders':
     case 'ignored':
     case 'noFounding':
@@ -6577,6 +6645,39 @@ export function explainForecastCount(
     terms.push(nest(what, appraise(inner)));
   }
   return appraise(terms);
+}
+
+/** Price the additional production, food, faith or strength that one point of spare capacity grants. */
+export function surplusPointWorth(ctx: ValueContext, meter: 'happiness' | 'authority', spare: number): number {
+  if (spare < 0) return 0;
+  const count = meter === 'happiness' ? 'happinessSurplus' : 'authoritySurplus';
+  let worth = 0;
+  for (const { effect } of effectsOfKind(ctx.state, ctx.playerId, 'pays')) {
+    if (effect.basis !== 'count' || effect.count !== count) continue;
+    const per = Math.max(1, effect.per ?? 1);
+    const cap = effect.max ?? Infinity;
+    const added = Math.min(cap, Math.floor((spare + 1) / per)) - Math.min(cap, Math.floor(spare / per));
+    if (added <= 0) continue;
+    if (effect.stage && effect.where === 'city' && effect.to && effect.to !== 'authority' && effect.to !== 'happiness') {
+      const voice = effect.to;
+      for (const town of citiesOf(ctx.state, ctx.playerId)) {
+        if (!cityScopeAdmits(ctx.state, town, effect.scope, ctx.playerId)) continue;
+        const yields = foldCity(ctx.state, town, [], null, readCity(ctx.state, town));
+        worth += added * yields[voice] * (effect.percent ?? 0) / 100 * voiceWeight(ctx, voice);
+      }
+    } else worth += scorePayout(effect, ctx) * added;
+  }
+  if (meter === 'authority') {
+    for (const { effect } of effectsOfKind(ctx.state, ctx.playerId, 'combatLine')) {
+      if (effect.scaled?.count !== 'authoritySurplus') continue;
+      const per = Math.max(1, effect.scaled.per);
+      const cap = effect.scaled.max ?? Infinity;
+      const before = Math.min(cap, Math.floor(spare / per) * effect.amount);
+      const after = Math.min(cap, Math.floor((spare + 1) / per) * effect.amount);
+      worth += (after - before) * ctx.ai.weights.military * (1 + ctx.threat);
+    }
+  }
+  return worth;
 }
 
 /**
@@ -7109,97 +7210,12 @@ export function explainCommission(id: OrderId, ctx: ValueContext): Appraisal | n
   }
   const reward: ValueTerm[] = [];
   for (const line of spec.reward) {
-    for (const { term } of rewardTerms(line, spec.goals, ctx)) reward.push(term);
+    reward.push(...rewardTerms(line, spec.goals, ctx));
   }
   const forecast = commissionForecast(id, ctx);
   return appraise([
     nest('the reward', appraise(reward)),
     delayTerm(forecast.turns, ctx, forecast.why),
-  ]);
-}
-
-/**
- * **What an open commission is worth for each turn it holds a chair** (bot pass
- * 3, batch BP6; `docs/flags.md` (ooooooo) B12), or `null` for a card that is not
- * an open commission. The chair arms read this in place of the card's price
- * (`seatPrice`, `council.ts`).
- *
- * A commission pays nothing while it sits. It pays its reward once, when its
- * goal is met, and then leaves its chair. So the question for a chair is an
- * investment: the reward against the turns of the chair it takes, beside a
- * card that pays every turn it sits. Before this batch a commission was priced
- * for a chair as for a draft, the reward at the lump exchange times the delay,
- * and that put a goal two turns away below almost any card that pays a little
- * each turn. In the audit's games 26 of 29 commissions drafted were never met,
- * and only 2 of the 26 were ever seen in a chair.
- *
- * The reward is read in full: a one-time reward at its whole worth (the lump
- * times `score.lumpTurns`), and a lasting one at its rate for each turn of the
- * horizon after the goal is met. Then, by where the goal stands:
- *
- *   · **met** (every part met, and the reward can land): seated now, it pays at
- *     the end of this turn and leaves the chair. So it is the whole reward for
- *     one turn of the chair;
- *   · **a counted part still to come**: a counted part grows only while the card
- *     is seated (`recordScalingOccasion`), so it needs the chair for every turn
- *     the goal is forecast to take (`commissionForecast`). It is the reward,
- *     times the delay discount of those turns, over those turns;
- *   · **only reached parts still to come**: a reached figure grows whether the
- *     card sits or not, and is checked only while it sits. So the chair adds
- *     nothing yet, and the card is seated on the turn its goal is met
- *     (`reslotDecision` looks on every such turn).
- */
-export function explainCommissionChair(id: OrderId, ctx: ValueContext): Appraisal | null {
-  const spec = orderDef(id).commission;
-  if (spec === undefined) return null;
-  const player = playerById(ctx.state, ctx.playerId);
-  if (player === undefined) return null;
-  if (commissionFulfilledTurn(player.statecraft, id) !== undefined) return null;
-  const parts = commissionProgress(ctx.state, ctx.playerId, id);
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
-  const lumpTurns = Math.max(1, ctx.ai.score.lumpTurns);
-  let once = 0;
-  let rate = 0;
-  for (const line of spec.reward) {
-    for (const { term, lasting } of rewardTerms(line, spec.goals, ctx)) {
-      if (lasting) rate += term.value;
-      else once += term.value;
-    }
-  }
-  const whole = (turns: number): ValueTerm[] => [
-    { label: 'the reward paid once, in full', value: once * lumpTurns },
-    {
-      label: `the lasting reward, for the ${Math.max(0, horizon - turns)} turns of the horizon after the goal is met`,
-      value: rate * Math.max(0, horizon - turns),
-    },
-  ];
-  const met = parts.length > 0 && parts.every((part) => part.met);
-  if (met && !commissionRewardWaits(ctx.state, player, spec)) {
-    return appraise([
-      nest('the goal is met: seated now, it pays this turn and leaves the chair', appraise(whole(1))),
-    ]);
-  }
-  const counted = parts.some((part) => !part.met && part.goal.kind === 'counted');
-  if (!counted) {
-    return appraise([
-      {
-        label: met
-          ? 'the goal is met, but its reward cannot land yet, so a chair adds nothing now'
-          : 'its goal grows without a chair, and the card is seated on the turn the goal is met',
-        value: 0,
-      },
-    ]);
-  }
-  const forecast = commissionForecast(id, ctx);
-  const turns = Math.max(1, forecast.turns);
-  return appraise([
-    nest('the reward in full', appraise(whole(turns))),
-    delayTerm(turns, ctx, forecast.why),
-    {
-      label: `÷ ${turns} turn${turns === 1 ? '' : 's'} of the chair: a counted goal grows only while its card is seated`,
-      value: turns,
-      op: 'div',
-    },
   ]);
 }
 
@@ -7258,14 +7274,13 @@ export function commissionPullTerm(ctx: ValueContext, step: CommissionStep): Val
         (goal.kind === 'reached' && goal.figure === step.figure),
     );
     if (!moves) continue;
-    const seated = isSlotted(sc, id);
     let share = 0;
     let what = '';
     for (const part of commissionProgress(ctx.state, ctx.playerId, id)) {
       if (part.met) continue;
       const goal = part.goal;
       let adds = 0;
-      if (goal.kind === 'counted' && step.occasion === goal.occasion && seated) {
+      if (goal.kind === 'counted' && step.occasion === goal.occasion) {
         adds = goal.tech === undefined ? step.count : (step.techs ?? []).includes(goal.tech) ? 1 : 0;
         if (goalHasFloor(goal)) adds *= ctx.ai.score.commission.floorShare;
       } else if (goal.kind === 'reached' && step.figure === goal.figure) {
@@ -7721,8 +7736,11 @@ function occasionRecord(occasion: TallyOccasion, ctx: ValueContext): number | nu
       // Scientific batch S6: the charter technologies among them.
       return player.techsResearched.filter((id) => isTechId(id) && techDef(id).charter === true)
         .length;
-    case 'buildingCompleted':
-    case 'buildingBoughtWithGold':
+    case 'buildingCompleted': return null;
+    case 'citizenSpent': return player.citizensLevied ?? 0;
+    case 'commissionMet': return player.statecraft.commissionsFulfilled?.length ?? 0;
+    case 'pillageTrader': return null;
+    case 'buildingPurchased':
     case 'riteStarted':
     case 'foreignCityConverted':
     case 'warEnded':
@@ -7793,9 +7811,7 @@ function commissionMetRate(ctx: ValueContext): number {
 }
 
 /**
- * **What one line of a commission's reward is worth**, as printed terms, each
- * marked as paid once or for the rest of the game (bot batch BP6: the chair
- * price reads the two apart, `explainCommissionChair`).
+ * Each term prices one part of the commission reward.
  *
  * Read in the order `payCommission` reads a row: a row paid to each town pays
  * nothing else, and every other field adds its own term. Each figure the
@@ -7803,36 +7819,30 @@ function commissionMetRate(ctx: ValueContext): number {
  * less than the goal itself guarantees (a treasury goal of 2,000 pays at least
  * on 2,000).
  */
-interface RewardTerm {
-  term: ValueTerm;
-  /**
-   * True for a reward that pays every turn for the rest of the game (a lasting
-   * effect, a building, a chair, a post, a Doctrine, land), whose term is a
-   * rate. False for one paid once, whose term is a lump at the lump exchange.
-   */
-  lasting: boolean;
-}
-
 function rewardTerms(
   reward: CommissionReward,
   goals: readonly CommissionGoal[],
   ctx: ValueContext,
-): RewardTerm[] {
-  const terms: RewardTerm[] = [];
-  const once = (term: ValueTerm): void => {
-    terms.push({ term, lasting: false });
-  };
-  const lasting = (term: ValueTerm): void => {
-    terms.push({ term, lasting: true });
-  };
+): ValueTerm[] {
+  const terms: ValueTerm[] = [];
   if (reward.eachTown === true) {
     if (reward.yield === undefined || reward.amount === undefined) return terms;
     if (reward.fromFigure !== undefined) {
       // Each town from its own figure: the towns' figures add up to the
       // empire's, so the whole reward is the amount times the empire's figure.
-      const figure = rewardFigure(reward, goals, ctx);
+      const from = reward.fromFigure;
+      let figure = reward.scope === undefined ? rewardFigure(reward, goals, ctx)
+        : citiesOf(ctx.state, ctx.playerId).filter(town => cityScopeAdmits(ctx.state, town, reward.scope, ctx.playerId))
+          .reduce((sum, town) => sum + (townFigure(ctx.state, town, from) ?? 0), 0);
+      if (from === 'townPopulation' && reward.scope?.test === 'populationAtLeast') {
+        for (const goal of goals) {
+          if (goal.kind !== 'reached' || goal.figure !== 'townsAtPopulation') continue;
+          const floor = goal.populationAtLeast ?? 0;
+          if (floor >= reward.scope.value) figure = Math.max(figure, goal.count * floor);
+        }
+      }
       const bag: YieldBag = { [reward.yield]: reward.amount * figure };
-      once(
+      terms.push(
         nest(
           `${reward.amount} ${reward.yield} for each of ${round(figure)} ${reward.fromFigure}, once`,
           explainLump(bag, ctx),
@@ -7844,7 +7854,7 @@ function rewardTerms(
     // the goal that pays it usually makes one (Man the Walls' garrisons).
     const towns = Math.max(townsAdmitting(ctx, reward.scope), Math.min(1, ctx.cities));
     const bag: YieldBag = { [reward.yield]: reward.amount * towns };
-    once(
+    terms.push(
       nest(
         `${reward.amount} ${reward.yield} in each of ${round(towns)} towns, once`,
         explainLump(bag, ctx),
@@ -7855,7 +7865,7 @@ function rewardTerms(
   if (reward.yield !== undefined && reward.amount !== undefined) {
     const figure = rewardFigure(reward, goals, ctx);
     const bag: YieldBag = { [reward.yield]: reward.amount * figure };
-    once(nest(`${round(reward.amount * figure)} ${reward.yield}, once`, explainLump(bag, ctx)));
+    terms.push(nest(`${round(reward.amount * figure)} ${reward.yield}, once`, explainLump(bag, ctx)));
   }
   if (reward.unit !== undefined) {
     // A combat unit is a piece, as a gifted soldier is everywhere else in this
@@ -7865,14 +7875,14 @@ function rewardTerms(
     const points = fights
       ? ctx.ai.weights.military * ctx.ai.score.combatScale
       : ctx.ai.weights.worker;
-    once(nest(`a free ${reward.unit}, once`, lumpOfPoints(points, ctx)));
+    terms.push(nest(`a free ${reward.unit}, once`, lumpOfPoints(points, ctx)));
   }
   if (reward.timed !== undefined) {
     // The timed grant's reading in `windfallGrantWorth`: the effects for as
     // many turns as they hold, as a share of the lump's turns.
     const turns = Math.max(0, reward.timed.turns);
     const share = turns / Math.max(1, ctx.ai.score.lumpTurns);
-    once({
+    terms.push({
       label: `its effects for ${turns} turns`,
       value: scoreEffects(reward.timed.effects, ctx) * share,
     });
@@ -7881,7 +7891,7 @@ function rewardTerms(
     // A great person, priced at the renown the seat's next one would cost.
     const player = ctx.state.players[ctx.playerId];
     const renown = player === undefined ? 0 : renownThreshold(ctx.state, player);
-    once(
+    terms.push(
       nest(
         'a great person, at the renown one costs',
         lumpOfPoints(renown * ctx.ai.weights.renown, ctx),
@@ -7892,7 +7902,7 @@ function rewardTerms(
     const to = reward.citizensTo ?? 'capital';
     const towns = to === 'capital' ? 1 : Math.min(Math.max(0, to.smallest), ctx.cities);
     const food = reward.citizens * towns * growthThreshold(ctx);
-    once(nest(`${reward.citizens} citizens in ${towns} towns, once`, explainLump({ food }, ctx)));
+    terms.push(nest(`${reward.citizens} citizens in ${towns} towns, once`, explainLump({ food }, ctx)));
   }
   if (reward.building !== undefined) {
     // A building pays every turn it stands, so it is a rate: the founding
@@ -7900,7 +7910,7 @@ function rewardTerms(
     const def = buildingDef(reward.building);
     const bag: YieldBag = {};
     for (const voice of VOICES) bag[voice] = def[voice] ?? 0;
-    lasting({
+    terms.push({
       label: `a free ${reward.building}`,
       value: valueOfYields(bag, ctx) + explainBuildingRow(reward.building, ctx).total,
     });
@@ -7908,7 +7918,7 @@ function rewardTerms(
   if (reward.wildcardChairs !== undefined && reward.wildcardChairs > 0) {
     // A chair for the rest of the game, as `slotRider` prices one
     // (`extraChairsWorth`, bot batch BP7).
-    lasting({
+    terms.push({
       label: `${reward.wildcardChairs} more Wildcard chairs`,
       value: extraChairsWorth(reward.wildcardChairs, ctx),
     });
@@ -7942,7 +7952,7 @@ function rewardTerms(
       }
     }
     const floor = Math.max(counted, towns.worth, routesWorth);
-    lasting({
+    terms.push({
       label:
         floor > board && floor === routesWorth
           ? 'for the rest of the game: the foreign routes the goal requires'
@@ -7957,14 +7967,14 @@ function rewardTerms(
   if (reward.postsInPartnerCapitals === true) {
     // **Your trading post in each partner's capital** (Commerce batch T4, The
     // World's Fair; priced in batch T9). See `partnerPostTerms`.
-    for (const term of partnerPostTerms(goals, ctx)) lasting(term);
+    for (const term of partnerPostTerms(goals, ctx)) terms.push(term);
   }
   if (reward.doctrineOffer === true) {
     // **A Doctrine offer** (Magisterial batch MG7, Commission: The Golden
     // Bull; priced in batch MG17): the best Doctrine the offer would deal.
     // See `doctrineOfferWorth`.
     const offer = doctrineOfferWorth(ctx);
-    lasting({
+    terms.push({
       label:
         offer.options === 0
           ? 'a Doctrine offer, once: no Doctrine of its government’s tier is left to offer'
@@ -7977,7 +7987,7 @@ function rewardTerms(
     // Commission: The Paradise Garden; priced in batch MG17), held for good.
     // See `claimWithinWorth`.
     const land = claimWithinWorth(reward.claimWithin, goals, ctx);
-    lasting({
+    terms.push({
       label: `the ${land.hexes} unowned hexes within ${reward.claimWithin} of a work, held for good`,
       value: land.worth,
     });
@@ -7997,6 +8007,10 @@ function rewardFigure(
 ): number {
   if (reward.fromFigure !== undefined) {
     const now = commissionFigure(ctx.state, ctx.playerId, reward.fromFigure);
+    if (reward.fromFigure === 'foreignFollowingPopulation') {
+      const towns = goalFigure('foreignTownsFollowing', goals);
+      return Math.max(now, towns * Math.max(1, convertTownPopulation(ctx)));
+    }
     return Math.max(now, goalFigure(reward.fromFigure, goals));
   }
   if (reward.fromGoal !== undefined) {
@@ -8937,6 +8951,9 @@ function scientificLinePoints(
   const per = scale.per > 0 ? scale.per : 1;
   let helpings: number;
   switch (scale.count) {
+    case 'authoritySurplus':
+      helpings = Math.floor(Math.max(0, authorityOf(ctx.state, ctx.playerId)) / per);
+      break;
     case 'goldIncome':
       helpings = Math.floor(Math.max(0, ratesOf(ctx).goldPerTurn ?? 0) / per);
       break;
@@ -9495,13 +9512,18 @@ function researchGoalForecast(
   goal: CommissionGoal,
   ctx: ValueContext,
 ): { turns: number; why: string } | null {
-  if (goal.kind !== 'counted') return null;
   const player = playerById(ctx.state, ctx.playerId);
   if (player === undefined) return null;
   const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
   const rate = Math.max(1, ctx.scienceRate);
   const turnsFor = (beakers: number): number =>
     Math.min(horizon, Math.max(1, Math.ceil(beakers / rate)));
+  if (goal.kind === 'reached') {
+    if (goal.figure !== 'researchBeforeAlchemyComplete') return null;
+    const remaining = ALL_TECH_IDS.filter(id => id !== 'alchemy' && !techDef(id).charter && !player.techsResearched.includes(id));
+    const beakers = remaining.reduce((sum, id) => sum + Math.max(0, techCostFor(ctx, id) - bankedTowardTech(player, id)), 0);
+    return { turns: turnsFor(beakers), why: `${round(beakers)} science for the remaining technologies` };
+  }
   if (goal.tech !== undefined) {
     const tech = goal.tech;
     const name = techDef(tech).name;
@@ -10012,6 +10034,10 @@ function occasionMeasureForecast(
   // **Batch R1**: the production of a levy (The Terraces of Moray), at the
   // seat's mean levy for production, and the faith spent a turn (The Pilgrim
   // Staff), at the faith a turn brings in. See `occasionRate`.
+  if (occasion === 'citizenSpent' && measure === 'population') {
+    const towns = citiesOf(ctx.state, ctx.playerId).filter(town => town.population >= RULES.cities.levy.minPopulation);
+    return towns.length ? towns.reduce((sum, town) => sum + town.population, 0) / towns.length : 0;
+  }
   if (occasion === 'levy' && measure === 'production') return levyProductionForecast(ctx);
   if (occasion === 'faithSpent' && measure === 'faith') return Math.max(0, ratesOf(ctx).faithPerTurn ?? 0);
   return null;
@@ -10068,7 +10094,7 @@ function hexRiderWorth(
   price: number,
   ctx: ValueContext,
 ): number {
-  if (effect.occasion !== 'tilePurchase') return 0;
+  if (effect.occasion !== 'tilePurchase' && effect.occasion !== 'hexClaimed') return 0;
   if (effect.on !== undefined && !hexPasses(tile, effect.on, ctx)) return 0;
   const grant = effect.grant;
   if (grant === undefined || grant.yield === undefined || grant.amount === undefined) return 0;
@@ -10141,7 +10167,7 @@ export function hexPurchaseRiderTerm(
  */
 export function holdsHexPurchaseRider(ctx: ValueContext): boolean {
   return effectsOfKind(ctx.state, ctx.playerId, 'windfallRider').some(
-    (row) => row.effect.occasion === 'tilePurchase',
+    (row) => row.effect.occasion === 'tilePurchase' || row.effect.occasion === 'hexClaimed',
   );
 }
 
@@ -11405,15 +11431,16 @@ function explainLevyCards(
   // figure, so a grant scaled by it pays nothing on that levy.
   const production = LEVY_PAYS_PRODUCTION.includes(use) ? hammers : undefined;
   for (const { source, effect } of effectsOfKind(state, ctx.playerId, 'windfallRider')) {
-    if (effect.occasion !== 'levy') continue;
+    if (effect.occasion !== 'levy' && effect.occasion !== 'citizenSpent') continue;
     const grant = effect.grant;
     if (grant === undefined || grant.yield === undefined || grant.amount === undefined) continue;
     const measure = grant.fromOccasion;
-    if (measure !== undefined && (measure !== 'production' || production === undefined)) {
+    const basis = measure === 'population' ? city.population : measure === 'production' ? production : undefined;
+    if (measure !== undefined && basis === undefined) {
       terms.push({ label: `${source}: pays nothing on a levy for this use`, value: 0 });
       continue;
     }
-    let figure = measure === undefined ? grant.amount : grant.amount * production!;
+    let figure = measure === undefined ? grant.amount : grant.amount * basis!;
     if (measure !== undefined && grant.max !== undefined) figure = Math.min(figure, grant.max);
     if (measure !== undefined && grant.whole === true) figure = Math.floor(figure);
     if (effect.perAge === true) figure *= Math.max(1, ctx.age);
@@ -13047,8 +13074,7 @@ export function explainPersonSpendGrant(grant: PersonSpendGrant, ctx: ValueConte
  *
  * A Wildcard chair takes any card, so the next chair takes the best card the seat
  * holds and cannot seat now. The cards off their chairs that may sit
- * (`neverSeatedError`) are priced as the slot arm prices them, by the walk (a
- * commission at its chair price, `explainCommissionChair`), and taken best first.
+ * (`neverSeatedError`) use the same price as the slot decision. The highest price comes first.
  * The bot fills a free chair as soon as a held card fits it, so a card left off the
  * chairs is one no free chair takes.
  *
@@ -13128,14 +13154,7 @@ function freshChairReading(ctx: ValueContext, empty: ChairReading): ChairReading
   const bench: number[] = [];
   for (const id of sc.orders) {
     if (!isOrderId(id) || isSlotted(sc, id) || neverSeatedError(sc, id) !== null) continue;
-    // A commission whose goal is met takes a chair for one turn and leaves it
-    // (`metCommissionWaits` seats it at once), so it is no lasting use of a chair.
-    if (orderDef(id).commission !== undefined) {
-      const parts = commissionProgress(ctx.state, ctx.playerId, id);
-      if (parts.length > 0 && parts.every((part) => part.met)) continue;
-    }
-    const chair = explainCommissionChair(id, ctx);
-    bench.push(chair !== null ? chair.total : explainCardEffects(id, orderDef(id).effects, ctx, 'walk').total);
+    bench.push(explainCardEffects(id, orderDef(id).effects, ctx, 'walk').total);
   }
   bench.sort((a, b) => b - a);
   let free = 0;

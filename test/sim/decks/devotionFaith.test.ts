@@ -59,7 +59,7 @@ function slot(state: GameState, playerId: number, card: string): void {
   const id = card as OrderId;
   const sc = playerById(state, playerId)!.statecraft;
   if (!sc.orders.includes(id)) sc.orders.push(id);
-  sc.slots.push({ card: id, sealedUntil: state.turn });
+  if (!orderDef(id).commission) sc.slots.push({ card: id, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -120,7 +120,7 @@ describe('the three rows', () => {
   });
 
   it('prints every row through the describers in plain words', () => {
-    expect(words(PARISHES)).toEqual(['founding a city turns every citizen of that city to your religion']);
+    expect(words(PARISHES)).toEqual(['Commission', 'Goal: have 4 devout cities, at the same time. Reward: founding a city turns every citizen of that city to your religion']);
     expect(words(CONFESSORS)).toEqual([
       'every city of another empire that follows your religion shares its sight with you',
     ]);
@@ -139,7 +139,7 @@ describe('The Parishes', () => {
     // The row's figure is a share of the moment: at least one convert for
     // each citizen, so every citizen turns. A change to the price of a
     // convert fails here before it fails a game.
-    const grant = orderDef(PARISHES).effects[0]!;
+    const grant = orderDef(PARISHES).commission!.reward[0]!.lasting![0]!;
     expect(grant.kind).toBe('windfallRider');
     if (grant.kind !== 'windfallRider') return;
     expect(grant.grant?.fromOccasion).toBe('population');
@@ -147,6 +147,7 @@ describe('The Parishes', () => {
     expect(grant.grant?.pressure?.amount).toBeGreaterThanOrEqual(RULES.religion.pressurePerConvert);
 
     const state = bareState();
+    playerById(state, 0)!.statecraft.commissionsFulfilled = [{ card: PARISHES, turn: state.turn }];
     slot(state, 0, PARISHES);
     const payout = windfallPayout(state, 0, 'found', 0, 0, { population: 3 });
     expect(payout.pressure.map((lump) => ({ amount: lump.amount, range: lump.range }))).toEqual([
@@ -160,6 +161,7 @@ describe('The Parishes', () => {
     const state = bareState(16, 10);
     const capital = town(state, 0, 3, 5);
     const religion = religionAt(state, capital, [capital]);
+    playerById(state, 0)!.statecraft.commissionsFulfilled = [{ card: PARISHES, turn: state.turn }];
     slot(state, 0, PARISHES);
     const founded = foundCityAt(state, 0, at(state, 10, 5));
     expect(founded.followers?.[religion]).toBe(founded.population);
@@ -174,6 +176,7 @@ describe('The Parishes', () => {
     const state = bareState(16, 10);
     const capital = town(state, 0, 3, 5);
     const religion = religionAt(state, capital, [capital]);
+    playerById(state, 0)!.statecraft.commissionsFulfilled = [{ card: PARISHES, turn: state.turn }];
     slot(state, 0, PARISHES);
     slot(state, 0, 'theSeedGrain');
     const founded = foundCityAt(state, 0, at(state, 10, 5));
@@ -186,6 +189,7 @@ describe('The Parishes', () => {
     const state = bareState(16, 10);
     const capital = town(state, 0, 3, 5);
     const religion = religionAt(state, capital, [capital]);
+    playerById(state, 0)!.statecraft.commissionsFulfilled = [{ card: PARISHES, turn: state.turn }];
     slot(state, 0, PARISHES);
     const settler = createUnit(state, 0, 'settler', 10, 5);
     bumpRevision(state);
@@ -198,6 +202,7 @@ describe('The Parishes', () => {
   it('presses nothing for an empire that no religion pays, or without the card', () => {
     const state = bareState(16, 10);
     town(state, 0, 3, 5);
+    playerById(state, 0)!.statecraft.commissionsFulfilled = [{ card: PARISHES, turn: state.turn }];
     slot(state, 0, PARISHES);
     const bare = foundCityAt(state, 0, at(state, 10, 5));
     expect(bare.followers).toBeUndefined();
@@ -215,6 +220,7 @@ describe('The Parishes', () => {
     const capital = town(state, 0, 3, 5);
     const religion = religionAt(state, capital, [capital]);
     const rival = town(state, 1, 14, 5);
+    playerById(state, 0)!.statecraft.commissionsFulfilled = [{ card: PARISHES, turn: state.turn }];
     slot(state, 0, PARISHES);
     foundCityAt(state, 0, at(state, 10, 5));
     expect(rival.followers?.[religion]).toBeUndefined();
@@ -347,7 +353,7 @@ describe('Commission: The State Church', () => {
     expect(runCommissions(state)).toEqual([]);
   });
 
-  it('pays happiness for each pair of devout towns', () => {
+  it('pays happiness for each devout town', () => {
     const { state, towns, religion } = realm();
     const before = towns.map((city) => townWrit(state, city));
     slot(state, 0, STATE_CHURCH);
@@ -358,13 +364,13 @@ describe('Commission: The State Church', () => {
     const paid = () => [cardAuthority(state, 0), cardHappiness(state, 0)].map(lines =>
       lines.filter(line => line.card === STATE_CHURCH).reduce((sum, line) => sum + line.amount, 0));
     expect(towns.map(city => townWrit(state, city))).toEqual(before);
-    expect(paid()).toEqual([0, 3]);
+    expect(paid()).toEqual([0, 6]);
     const last = towns[towns.length - 1]!;
     last.followers = {};
     bumpRevision(state);
-    expect(paid()).toEqual([0, 2]);
+    expect(paid()).toEqual([0, 5]);
     last.followers = { [religion]: last.population };
     bumpRevision(state);
-    expect(paid()).toEqual([0, 3]);
+    expect(paid()).toEqual([0, 6]);
   });
 });

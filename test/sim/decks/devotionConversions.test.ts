@@ -23,6 +23,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { foundCityAt, refreshCityDerived } from '../../../src/sim/cities';
+import { runCommissions } from '../../../src/sim/commissions';
 import { type Command, applyCommand } from '../../../src/sim/commands';
 import { snapshotState } from '../../../src/sim/game';
 import { getTileAt } from '../../../src/sim/map';
@@ -49,7 +50,7 @@ const MISSION = 'theMission' as OrderId;
 function slot(state: GameState, playerId: number, card: OrderId): void {
   const sc = playerById(state, playerId)!.statecraft;
   if (!sc.orders.includes(card)) sc.orders.push(card);
-  sc.slots.push({ card, sealedUntil: state.turn });
+  if (!orderDef(card).commission) sc.slots.push({ card, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -132,10 +133,7 @@ describe('the two rows', () => {
     expect(words(PENTECOST)).toEqual([
       'a foreign city turning to your religion spreads your religion to every city within 4 hexes with 60 pressure',
     ]);
-    expect(words(BAPTISMS)).toEqual([
-      'a foreign city turning to your religion for the first time grants science equal to 20 times its population',
-      'a foreign city turning to your religion for the first time grants culture equal to 20 times its population',
-    ]);
+    expect(words(BAPTISMS)).toEqual(['Commission', 'Goal: have 6 foreign towns follow your religion. Reward: science equal to 20 times the total population of foreign towns that follow your religion at that moment, and culture equal to 20 times the total population of foreign towns that follow your religion at that moment']);
   });
 });
 
@@ -166,16 +164,13 @@ describe('the conversion moment', () => {
       population: 5,
       firsts: ['conversion'],
     });
-    expect(first.grants.map((grant) => [grant.yield, grant.amount])).toEqual([
-      ['science', 100],
-      ['culture', 100],
-    ]);
+    expect(first.grants).toEqual([]);
     // Not the first time: The Mass Baptisms does not ride.
     const again = windfallPayout(state, 0, 'townConverted', 0, 0, { townId: abroad.id, population: 5 });
     expect(again.grants).toEqual([]);
   });
 
-  it('pays the empire the religion pays when a proclamation turns a foreign town', () => {
+  it('counts a foreign town turned by proclamation toward the commission', () => {
     const { state, abroad, religion } = board();
     slot(state, 0, BAPTISMS);
     const count = momentCounter(state, 0);
@@ -183,10 +178,28 @@ describe('the conversion moment', () => {
     const science = seat.sciencePool;
     proclaim(state, 0, 8, 5);
     expect(cityReligion(abroad)).toBe(religion);
-    // Paid once, inside the command: twenty times the town's four citizens.
     expect(count()).toBe(1);
-    expect(seat.sciencePool - science).toBe(80);
+    expect(seat.sciencePool - science).toBe(0);
     expect(abroad.convertedOn).toEqual({ [religion]: state.turn });
+  });
+
+  it('pays science and culture once for all six foreign towns when they follow your religion', () => {
+    const state = bareState(48, 10);
+    const home = town(state, 0, 2, 5);
+    const foreign = Array.from({length: 6}, (_, index) => town(state, 1, 8 + 6 * index, 5, 2 + index));
+    const religion = religionAt(state, home, [home, ...foreign.slice(0, 5)]);
+    slot(state, 0, BAPTISMS);
+    const player = playerById(state, 0)!;
+    player.researching = null;
+    expect(runCommissions(state)).toEqual([]);
+    const last = foreign[5]!;
+    last.followers = { [religion]: last.population };
+    bumpRevision(state);
+    const reports = runCommissions(state);
+    expect(reports.map(report => report.card)).toEqual([BAPTISMS]);
+    const payment = 20 * foreign.reduce((sum, city) => sum + city.population, 0);
+    expect(reports[0]!.lines).toEqual([`+${payment} science`, `+${payment} culture`]);
+    expect(runCommissions(state)).toEqual([]);
   });
 
   it('pays nothing for a town of your own that turns', () => {
@@ -209,7 +222,7 @@ describe('the conversion moment', () => {
     expect(own.convertedOn).toBeUndefined();
   });
 
-  it('pays The Mass Baptisms once, so a town lost and won back pays nothing more', () => {
+  it('counts repeat conversions without fulfilling The Mass Baptisms', () => {
     const state = bareState(40, 10);
     const home = town(state, 0, 3, 5);
     const mine = religionAt(state, home, [home]);
@@ -223,7 +236,7 @@ describe('the conversion moment', () => {
     const lump = RULES.religion.bombLump;
     pressLump(state, state.religions[mine]!, { col: abroad.col, row: abroad.row }, 0, lump);
     expect(cityReligion(abroad)).toBe(mine);
-    expect(seat.sciencePool - science).toBe(80);
+    expect(seat.sciencePool - science).toBe(0);
     // Seat 1 wins it back, and a turn later seat 0 turns it again.
     pressLump(state, state.religions[rival]!, { col: abroad.col, row: abroad.row }, 0, lump);
     expect(cityReligion(abroad)).toBe(rival);
@@ -231,9 +244,9 @@ describe('the conversion moment', () => {
     bumpRevision(state);
     pressLump(state, state.religions[mine]!, { col: abroad.col, row: abroad.row }, 0, lump);
     expect(cityReligion(abroad)).toBe(mine);
-    // The moment came twice, and The Mass Baptisms paid only the first time.
+    // Two conversions of one town leave the six-town goal open.
     expect(count()).toBe(2);
-    expect(seat.sciencePool - science).toBe(80);
+    expect(seat.sciencePool - science).toBe(0);
   });
 
   it('pays a town at most once a turn for each religion', () => {
@@ -311,7 +324,7 @@ describe('the conversion moment', () => {
     spreadReligion(state);
     expect(cityReligion(abroad)).toBe(religion);
     expect(count()).toBe(1);
-    expect(playerById(state, 0)!.sciencePool - science).toBe(80);
+    expect(playerById(state, 0)!.sciencePool - science).toBe(0);
   });
 });
 
@@ -441,9 +454,8 @@ describe('two empires that both hold Pentecost', () => {
     expect(towns.q1.convertedOn).toEqual({ [faiths.zero]: state.turn });
     expect(towns.p0.convertedOn).toEqual({ [faiths.one]: state.turn });
     expect(towns.q0.convertedOn).toEqual({ [faiths.one]: state.turn });
-    // Each was a first, so The Mass Baptisms paid twenty times four citizens
-    // for each of them.
-    expect([0, 1].map((seat) => playerById(state, seat)!.sciencePool - science[seat]!)).toEqual([160, 160]);
+    // Neither seat has six foreign towns following its religion.
+    expect([0, 1].map((seat) => playerById(state, seat)!.sciencePool - science[seat]!)).toEqual([0, 0]);
     // Where the chain left the front, in the order the moments were paid:
     // P0's moment turned Q0, P1's turned Q1 and P0 and P1 back, Q0's turned
     // P0 and P1 once more, and Q1's turned them back to seat 0's religion.

@@ -1,41 +1,7 @@
 /**
- * **Commissions** — Order cards with a goal and a reward (batch C of
- * `docs/plans/deck-implementation.md`; rulings (qqqqqq) 5, 6 and 15 in
- * `docs/flags.md`).
- *
- * A commission is an ordinary Order row with a `commission` field
- * (`CommissionSpec`, `statecraftData.ts`). While it sits in a chair its goal can
- * be met; when it is met, at a fixed point in the end-of-turn phases, the reward
- * is paid, the card leaves its chair, and it is marked fulfilled so it can never
- * be seated or paid again. It stays in the collection.
- *
- * What this module owns:
- *
- *   · **the figures** a goal can ask for (`commissionFigure`), each about the
- *     seat's own empire only, because commissions are private (ruling 6);
- *   · **progress** (`commissionProgress`), which the card face and the HUD chips
- *     read. A counted goal reads the card's own tally (`tallyOf`); the tally is
- *     written by `recordScalingOccasion` (`statecraft/draft.ts`) only while the
- *     card is seated, and kept when it is unseated (ruling 5);
- *   · **the phase** (`runCommissions`), which checks every seated commission,
- *     pays what is met, and unseats it.
- *
- * Rewards are paid through the existing paths and nothing else: the yields, the
- * unit and the timed effects through `payWindfallGrants`, then
- * `settleGrowthWindfall` and `settleCultureWindfall` exactly as a periodic boon
- * settles; a great person through `grantGreatPersonOffer` (`greatPeople.ts`),
- * which deals an offer or, when one cannot be dealt right now, fills the
- * ladder through `settleRenownWindfall`. Since
- * Dominion batch D6 a reward may also grant citizens (`settlePopulationWindfall`),
- * raise a building in the town that met the goal (`realiseItem`), or add
- * Wildcard chairs for the rest of the game (`refitSlots`). Since Commerce
- * batch T4 a reward may also write the empire's trading post, established at
- * once, in the capital of each empire its routes reach
- * (`writeEstablishedPost`, `trade.ts`). Since Magisterial batch MG7 a reward
- * may open a Doctrine offer (`openDoctrineOffer`, `cities.ts`), and the goal
- * waits while none can open (`commissionRewardWaits`). Since Magisterial batch
- * MG15 a reward may claim the unowned land around the work that met the goal
- * (`claimUnownedBeside`, `cities.ts`; the work is `commissionGoalHex`).
+ * A commission tracks its goal from draft until the commissions phase pays its reward.
+ * Reached goals read the current board. Counted goals read events since the draft.
+ * The fulfilment record supplies lasting effects and prevents a second payment.
  */
 
 import { TECH_IDS, techDef } from './techData';
@@ -53,8 +19,10 @@ import {
   settleProductionWindfall,
 } from './cities';
 import { authorityOf } from './meters';
+import { planRecruitment } from './renown';
+import { hasAbility } from './tech';
 import type { Family } from './greatPeopleData';
-import { grantGreatPersonOffer, grantOrQueueGreatPersonOffer } from './greatPeople';
+import { grantGreatPersonOffer, grantOrQueueGreatPersonOffer, greatPersonBag } from './greatPeople';
 import { type WorkFamily, improvementDef, isGreatPersonWork, isTendedWork } from './improvementData';
 import { type Tile, getTileAt, neighborTiles, tileHex } from './map';
 import { resourcesOfKind } from './resourceData';
@@ -85,14 +53,14 @@ import {
   opusCityOf,
   payWindfallGrants,
   settleCultureWindfall,
-  slotOf,
+  recordScalingOccasion,
   slotTypesOf,
   tallyOf,
   tileConditionHolds,
 } from './statecraft';
 // Straight from its own layer rather than through the `statecraft.ts` index:
 // through the index, the build warns of a circular import between chunks.
-import { refitSlots, settleCouncilFit } from './statecraft/council';
+import { refitSlots } from './statecraft/council';
 import {
   countCitiesAdmitted,
   publicWorksInTown,
@@ -113,9 +81,12 @@ import {
   type TileCondition,
   countedTypeOf,
   isOrderId,
+  isBoon,
   orderDef,
 } from './statecraftData';
 // Commerce batch T4: The World's Fair writes posts through the third writer.
+import { openCommissions } from './statecraft/draft';
+export { openCommissions };
 import { writeEstablishedPost } from './trade';
 import { type UnitTypeId, unitDef } from './unitData';
 import { signedPlain } from './yieldFormat';
@@ -278,6 +249,19 @@ export function commissionFigure(
         if (capital && follows(capital)) capitals += 1;
       }
       return capitals;
+    }
+    case 'townPopulation':
+      return citiesOf(state, playerId).reduce((total, city) => total + city.population, 0);
+    case 'namedWorkHexes':
+      return goal?.kind === 'reached' && goal.work
+        ? countTilesInBorders(state, playerId, { test: 'improvement', improvement: goal.work }) : 0;
+    case 'researchBeforeAlchemyComplete':
+      return TECH_IDS.every(id => id === 'alchemy' || techDef(id).charter || player.techsResearched.includes(id)) ? 1 : 0;
+    case 'foreignTownsFollowing':
+    case 'foreignFollowingPopulation': {
+      const follows = followsHeldReligion(state, playerId);
+      const foreign = state.cities.filter(city => city.ownerId !== playerId && follows(city));
+      return figure === 'foreignTownsFollowing' ? foreign.length : foreign.reduce((sum, city) => sum + city.population, 0);
     }
     case 'firstAgeResearchComplete':
       return TECH_IDS.every(id => techDef(id).age !== 1 || player.techsResearched.includes(id)) ? 1 : 0;
@@ -513,6 +497,7 @@ export function workFamiliesHeld(state: GameState, playerId: number): WorkFamily
  * Sod's goal sums its own count over the towns.
  */
 export function townFigure(state: GameState, city: City, figure: CommissionFigure): number | null {
+  if (figure === 'townPopulation') return city.population;
   if (figure !== 'improvedTilesWorked' && figure !== 'improvedOnlyTilesWorked') return null;
   // Arcadia (batch DT12): tended works count as improved "for every card", and a
   // commission is a card, so Break the Sod's goal counts them too.
@@ -578,15 +563,7 @@ interface CommissionGoalProgress {
   met: boolean;
 }
 
-/**
- * What every part of this card's goal stands at for this empire. Empty for a
- * card that is not a commission.
- *
- * A counted part reads the card's tally, which only grows while the card is
- * seated, so an unseated commission shows the progress it kept. A reached part
- * reads the empire as it is now, seated or not; it is only *checked* while the
- * card is seated.
- */
+/** Read each goal from its tally or the current board. Draft previews use the same figures. */
 export function commissionProgress(
   state: GameState,
   playerId: number,
@@ -602,17 +579,19 @@ export function commissionProgress(
   });
 }
 
-/** The seated commissions, in chair order, fulfilled ones excluded. The HUD's list. */
-export function seatedCommissions(sc: PlayerStatecraft): OrderId[] {
-  const seated: OrderId[] = [];
-  for (const slot of sc.slots) {
-    const card = slot?.card;
-    if (card === undefined || !isOrderId(card)) continue;
-    if (orderDef(card).commission === undefined) continue;
-    if (commissionFulfilledTurn(sc, card) !== undefined) continue;
-    seated.push(card);
+/** Group Orders for the Statecraft screen. Boons have already paid on draft. */
+export function commissionCollection(sc: PlayerStatecraft) {
+  const seatable: OrderId[] = [];
+  const charters: OrderId[] = [];
+  const fulfilled: OrderId[] = [];
+  for (const id of sc.orders) {
+    const def = orderDef(id);
+    if (def.commission) {
+      if (commissionFulfilledTurn(sc, id) !== undefined) fulfilled.push(id);
+    } else if (def.charter) charters.push(id);
+    else if (!isBoon(id)) seatable.push(id);
   }
-  return seated;
+  return { seatable, charters, open: openCommissions(sc), fulfilled };
 }
 
 // --- the phase --------------------------------------------------------------
@@ -630,52 +609,23 @@ export interface CommissionReport {
   lines: string[];
 }
 
-/**
- * **The commissions phase.** For every real empire, in seat order, and every
- * chair, in chair order: a seated commission whose every goal part is met pays
- * its reward, leaves its chair, and is marked fulfilled.
- *
- * Its place in `END_OF_TURN_PHASES` is directly after `periodicBoons` and for
- * that phase's reason: the treasury, the routes and the baskets have been
- * settled for the turn, culture paid here reaches the draft in `statecraft`,
- * and renown reaches `renown`. The seal does not hold a met commission in its
- * chair; the seal limits the player, not the card.
- *
- * Deterministic: seat order, chair order and the reward's own row order, and
- * the only randomness is the great-person draw from `state.rng`.
- */
+/** Resolve each seat's open commissions in collection order after periodic boons. */
 export function runCommissions(state: GameState): CommissionReport[] {
   const reports: CommissionReport[] = [];
   for (const player of realPlayers(state)) {
     const sc = player.statecraft;
-    for (let index = 0; index < sc.slots.length; index++) {
-      const card = sc.slots[index]?.card;
-      if (card === undefined || !isOrderId(card)) continue;
-      const spec = orderDef(card).commission;
-      if (!spec) continue;
-      if (commissionFulfilledTurn(sc, card) !== undefined) continue;
+    for (const card of openCommissions(sc)) {
+      const spec = orderDef(card).commission!;
       const progress = commissionProgress(state, player.id, card);
       if (progress.length === 0 || !progress.every((part) => part.met)) continue;
-      // **A reward that cannot land yet keeps the card in its chair**
-      // (Magisterial batch MG7, The Golden Bull): the goal counts as met only
-      // once the reward can be paid.
       if (commissionRewardWaits(state, player, spec)) continue;
-      // Marked and unseated before the reward is paid, so nothing the reward
-      // triggers can find the card still in its chair.
       sc.commissionsFulfilled = [...(sc.commissionsFulfilled ?? []), { card, turn: state.turn }];
-      if (slotOf(sc, card) === index) sc.slots[index] = null;
       bumpEconomy(state);
-      // **A card leaving its chair may narrow the fit** (Magisterial batch
-      // MG12, The Mixed Constitution): if it was the card that let every card
-      // fit every chair, the council is re-seated at once by the plain rule,
-      // before the reward reads it. No commission carries that rule today, so
-      // this does nothing; it is here because every writer that empties a
-      // chair asks it.
-      settleCouncilFit(state, player);
       const lines = payCommission(state, player, card, spec);
       // **The moment a commission is met** (Dominion batch D11, The Ovation;
       // the triage's reading 34), once for each commission and after its
       // reward, so a rider sees the empire the reward left.
+      recordScalingOccasion(state, player.id, 'commissionMet');
       payOccasionRiders(state, player, 'commissionMet');
       reports.push({ playerId: player.id, card, name: orderDef(card).name, turn: state.turn, lines });
     }
@@ -684,21 +634,20 @@ export function runCommissions(state: GameState): CommissionReport[] {
 }
 
 /**
- * **Must this commission's reward wait?** (Magisterial batch MG7, Commission:
- * The Golden Bull; the triage's reading 19 and question 3's recommended
- * answer.) Yes when a reward line opens a Doctrine offer and none can open
- * now: no Doctrine of the government's tier that the seat could be offered is
- * left in its decks, or a Doctrine offer already waits (`doctrineOfferCanOpen`).
- * The goal then
- * does not count as met, so the card stays in its chair and pays when an
- * offer can open, rather than paying nothing and leaving.
- *
- * Spends no randomness. Every other reward can always be paid, so it never
- * waits.
+ * Keep the whole reward pending when a required offer cannot pay.
+ * Scholars have their own queue. Other great people can also pay by filling an incomplete renown pool.
  */
 export function commissionRewardWaits(state: GameState, player: Player, spec: CommissionSpec): boolean {
-  if (!spec.reward.some((reward) => reward.doctrineOffer === true)) return false;
-  return !doctrineOfferCanOpen(state, player);
+  for (const reward of spec.reward) {
+    if (reward.doctrineOffer && !doctrineOfferCanOpen(state, player)) return true;
+    const family = reward.greatPerson;
+    if (!family || family === 'scholar') continue;
+    if (player.greatPersonOffer) return true;
+    if (planRecruitment(state, player) === null) continue;
+    if (!hasAbility(state, player.id, 'ancestorRites')) return true;
+    if (greatPersonBag(state, player, family === 'any' ? undefined : family).wanted === 0) return true;
+  }
+  return false;
 }
 
 /**

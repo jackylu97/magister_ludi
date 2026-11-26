@@ -222,7 +222,7 @@ governments, so Tier IV opened at 29.
 | The Fortress Empire | Dominion | IV | tier 26 | Units gain +5 strength when fortified. Each city gains +5% science and production for each fortified military unit inside its borders, at most +30%. |
 | The Scourge of God | Dominion | IV | tier 26 | Units that have pillaged in the last five turns gain +6 strength. Pillaging gives your capital +100% production for five turns, which does not stack. |
 | Bound to the Soil | Expansionist | I | tier 4 | Workers gain +1 charge. Farms gain +1 food and +1 production. |
-| The Gift of the River | Expansionist | I | tier 4 | Worked tiles beside a river gain +1 food and +1 production. Towns away from fresh water cost 3 more happiness. |
+| The Gift of the River | Expansionist | I | tier 4 | Worked tiles beside a river gain +1 food and +1 production. Towns away from fresh water cost 1 more happiness. |
 | The Highland Clans | Expansionist | I | tier 4 | Towns on hills cost 1 less authority. Hills beside a town gain +1 food. |
 | The Commanderies | Expansionist | I | tier 4 | Each of your towns costs 1 less authority, minimum one. Your borders grow 30% more slowly. |
 | The Georgics | Expansionist | II | tier 10 | Your works count as having stood twice as long. Improvements that have stood for twenty turns gain +1 production. |
@@ -231,7 +231,7 @@ governments, so Tier IV opened at 29.
 | Human Sacrifice | Expansionist | II | tier 10 | Your towns may levy every two turns instead of every five. Your capital may levy a citizen to perform a rite across your empire. |
 | The Censors | Expansionist | II | tier 10 | When the world takes a census, each of your towns gains a citizen. If you lead the census, each of your towns also gains +1 happiness for the rest of the game. |
 | Crop Rotation | Expansionist | III | tier 18 | Worked improvements yield twice their own bonus. Worked unimproved tiles yield nothing. |
-| The Contented City | Expansionist | III | tier 18 | Your citizens ask 20% less happiness. Your gold income is halved. |
+| The Contented City | Expansionist | III | tier 18 | Your citizens ask 25% less happiness. Your towns make 25% less gold. |
 | The Builder Kings | Expansionist | III | tier 18 | +25% production toward wonders. Manufactories gain +2 production for each wonder in the town working them. |
 | Empire Without End | Expansionist | III | tier 18 | +1 authority for each town you hold. |
 | All Roads Lead to Rome | Expansionist | III | tier 18 | Your capital gains +3% production and gold for each town joined to it by road, at most +45%. Each town not joined to it costs 2 more authority. |
@@ -348,12 +348,12 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Swift Riders | 1 | ◆ | S | Mounted units may move after attacking, and pillage without spending movement. |
 | The Captive Craftsmen | 1 | ◆ | P | Gains +2 science and +2 production each time you pillage a hex. |
 | Siege Works | 2 | ● | S | Siege units gain +1 movement and +4 strength against towns. |
-| Conquered Archives | 2 | ● | P | Captured cities gain +10 science and +10 culture. |
-| Stockpiles | 2 | ● | P | Cities gain +8 food per defensive building. |
-| Spoils of War | 2 | ◆ | S | Pillaging a hex grants 50 gold and 15 culture. |
+| Conquered Archives | 2 | ● | P | Captured cities gain +5 science and +5 culture, and +5 more of each for each science building they hold. |
+| Stockpiles | 2 | ● | P | Cities gain +4 food and +1 happiness per defensive building. |
+| Spoils of War | 2 | ◆ | P | Gains +3 gold a turn each time you pillage a hex or plunder a trader, and pays 15 culture each time. |
 | Hegemony | 2 | ○ | S | Towns you captured cost 1 less authority. |
 | Master Bowyers | 2 | ○ | S | Ranged and siege units gain +1 range. |
-| The Citadel Works | 2 | ● | S | Citadels gain +8 science and +8 general renown. |
+| Commission: The Citadel Works | 2 | ● | S | Goal: hold two citadels. Reward: citadels gain +6 science and +6 general renown. |
 | Commission: Take the City | 2 | ◆ | S | Goal: capture a city of 8 or more citizens. Reward: each city you capture grants 250 science and 250 culture per age. |
 | The Serried Ranks | 2 | ○ | S | Melee units beside another melee unit gain +10 strength when defending. |
 | The Veterans' Roll | 2 | ◆ | P | +1% science and culture for every rank your units have earned this game, at most +30%. |
@@ -361,9 +361,9 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Spear-won Land | 2 | ◆ | P | +5% production and science for each town you have captured. |
 | The Longbowmen | 2 | ● | S | Ranged units gain +4 strength. |
 | Standing Garrisons | 3 | ● | P | Per garrisoned unit, the city gains +12% production and +12% culture. |
-| Total War | 3 | ○ | S | While you are at war: your military units gain +4 strength and +1 movement, and every city demands +2 more happiness. |
+| Total War | 3 | ○ | S | While you are at war and your happiness is not below zero: your military units gain +3 strength and +1 movement. |
 | Commission: A Victor's Peace | 3 | ○ | S | Goal: take two cities from an empire, then make peace with it or destroy it. Reward: one more Wildcard chair. |
-| The Victory Mint | 3 | ◆ | S | Capturing a city grants gold equal to sixty times its population. |
+| Commission: The Victory Mint | 3 | ● | S | Goal: hold three captured towns. Reward: capturing a city grants gold equal to forty times its population. |
 | The Drill Masters | 2 | ● | S | Garrisoned units gain 1 experience each turn. |
 | Up Through the Ranks | 3 | ◆ | S | Each time one of your units becomes an Elite, gain 250 renown, favouring great generals. |
 | The Regimental Schools | 3 | ● | P | Each garrisoned unit gives its town +6 science and +6 production. |
@@ -373,13 +373,13 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Huscarls | 3 | ○ | S | Elite units in a garrison give twice the per-unit garrison bonuses of your other cards. |
 | Pax Romana | 3 | ○ | S | Towns you capture are pacified at once, and each gains +5 food and +5 production for good. |
 | The Mural Crown | 3 | ◆ | S | Gaining a great person grants 200 science and culture for each great general you have gained. |
-| Valhalla | 3 | ○ | S | When one of your units dies, gain 25 culture for each Monument in your empire. |
+| Valhalla | 3 | ○ | S | When one of your units dies, gain 15 culture for each Monument and each Shrine in your empire. |
 | Commission: Hold the Capital | 4 | ○ | S | Goal: hold a rival capital. Reward: a great general, and +25% production in every town for twenty turns. |
 | The Grand Army | 4 | ○ | P | Your capital gains +6 science and +6 culture for each military unit you have. |
 | The Annexed Provinces | 4 | ○ | P | Each captured city you hold gives +5% science and +5% culture in every city, at most +25%. |
 | The Marshalate | 4 | ○ | P | Your great generals' aura gives +1 more strength for each great general you have gained this game, at most +5. |
 | Circumvallation | 4 | ◆ | S | A town under siege by your units makes no production and takes twice the siege damage. |
-| The Proconsuls | 4 | ◆ | P | Captured towns gain +25% production and +25% gold. |
+| Commission: The Proconsuls | 4 | ◆ | S | Goal: hold five captured towns. Reward: captured towns gain +20% production and +20% gold. |
 | Commission: The Grand Campaign | 4 | ◆ | S | Goal: capture three cities. Reward: a great general, and science and culture equal to forty times their population. |
 | The Varangian Guard | 4 | ○ | S | Elite units may attack twice a turn. |
 | The Great Bombards | 4 | ○ | S | Your siege units break a town's walls in one blow. |
@@ -389,7 +389,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | War Feeds Itself | 2 | ○ | S | At the end of your turn, each of your units in enemy territory yields you its hex's yields. |
 | The Glorious Dead | 4 | ○ | S | Losing a unit grants production equal to half its cost in your capital. |
 | The Castle Demesne | 1 | ◆ | S | Citadels give +5 food and +5 production. |
-| Commission: The First Province | 1 | ◆ | S | Goal: capture a town. Reward: towns you captured gain +5 food and +5 gold. |
+| Commission: The First Province | 1 | ◆ | S | Goal: capture a town. Reward: towns you captured gain +6 gold and +3 happiness. |
 | The Naadam | 1 | ● | S | Pastures and camps gain +2 culture. |
 | The Taker of Cities | 2 | ◆ | S | Your units beside one of your great generals gain +5 strength against towns. |
 | The Tributary Kings | 3 | ◆ | P | Your capital gains +1 production and +1 gold for each citizen in towns you captured. |
@@ -399,7 +399,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Upstarts | 1 | ◆ | S | Your units gain +5 strength against an empire that knows more technologies than you. |
 | The Ver Sacrum | 0 | ○ | S | On draft: gain a Settler and a melee unit. |
 | The Amabutho | 2 | ◆ | S | On draft: every town with a Barracks gains a melee unit. |
-| The Field of Mars | 2 | ◆ | S | On draft: every military unit you have gains 4 experience. |
+| The Field of Mars | 2 | ◆ | S | Each time you complete a technology, every military unit you have gains 2 experience. |
 | The Grass Crown | 2 | ◆ | S | Capturing a city grants 200 renown, favouring great generals, doubled if the city holds a wonder. |
 | The Melted Arms | 2 | ● | S | Killing a unit grants production equal to twice its strength in your capital. |
 | The Auxilia | 2 | ● | S | Capturing a city grants a melee unit in that city. It costs no upkeep. |
@@ -409,6 +409,10 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Master of Soldiers | 3 | ◆ | S | On draft: choose a great general. |
 | The Companion Cavalry | 3 | ○ | S | A unit of yours that kills a unit regains its movement and may attack again. |
 | The Castellans | 4 | ◆ | P | Towns gain +6 production for each military and defensive building. |
+| The Ovation | 2 | ◆ | S | Completing a commission gives every town +30% production for ten turns. Completing another restarts the ten turns. |
+| The Loyal Provinces | 2 | ◆ | S | Your units gain +1 strength for every two points of spare authority, at most +5. |
+| The Soldiers' Households | 1 | ◆ | S | Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns. |
+| The Victor's Works | 2 | ◆ | S | In towns you captured, your gold buys 100% more. |
 
 ### Expansionist
 
@@ -421,9 +425,9 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Sweet Water | 0 | ● | S | Tiles beside a river or lake gain +1 food. |
 | The Seed Grain | 0 | ◆ | S | Towns you found start with one extra citizen. |
 | The Rope Stretchers | 0 | ● | P | Each town gains +1 science for every three improved tiles in its borders. |
-| The Road Home | 0 | ● | S | Each town you found is joined to your nearest town by road. |
+| The Road Home | 0 | ● | S | Each town you found or capture is joined to your nearest town by road. |
 | The Woodland Bands | 0 | ● | S | Your units ignore the movement cost of forest, jungle and hills. |
-| The Founding Furrow | 0 | ● | S | Founding a town grants culture equal to five times the number of towns you hold. |
+| The Founding Furrow | 0 | ● | S | Founding or capturing a town grants culture equal to five times the number of towns you hold. |
 | The Horrea | 0 | ◆ | P | Each Granary you hold gives +1 authority. |
 | The Beacons | 1 | ● | S | Your units gain +1 movement inside your borders. |
 | The Timber Yards | 1 | ● | S | Lumber mills gain +1 production for each forest or jungle hex beside them. |
@@ -436,7 +440,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Three Sisters | 1 | ● | S | Farms beside a plantation or pasture gain +2 food and +2 production. |
 | The Hard Country | 1 | ● | S | Worked desert and tundra tiles gain +1 food and +1 production. |
 | Outposts | 1 | ◆ | S | Workers may plant an outpost on an unowned hex within three hexes of your border. It claims its hex and the ring around it. |
-| The Road Towns | 1 | ● | P | Towns joined to your capital by road gain +4 production. |
+| The Road Towns | 1 | ● | P | Towns joined to your capital by road gain +4 production and +1 happiness. |
 | The Grain Census | 1 | ◆ | P | Gains +1 production and +1 gold each time a town grows past its largest size. |
 | Commission: Break the Sod | 1 | ● | S | Goal: work 12 improved tiles. Reward: farms gain +1 food. |
 | The Land Hunger | 1 | ● | S | Towns build settlers 50% faster. |
@@ -456,7 +460,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Grain Dole | 2 | ● | S | Towns of 10 or more citizens gain +4 happiness. |
 | The Waterworks | 2 | ● | S | Aqueducts give +3 happiness. |
 | The Breadbasket | 2 | ◆ | S | A town told to stop growing adds its food surplus to its production. |
-| Veteran Colonies | 2 | ◆ | S | A military unit in one of your towns may retire. The town gains a citizen. |
+| Veteran Colonies | 2 | ◆ | S | A military unit in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds. |
 | The Hedgerows | 2 | ● | S | Farms beside a forest or jungle gain +3 food. |
 | The Great Households | 2 | ● | P | Each town gains +1 production for every 2 citizens. |
 | The Harbour Cities | 2 | ● | P | Coastal towns gain +1 culture for every two citizens. |
@@ -465,9 +469,9 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Book of Settlements | 2 | ◆ | P | +3% production and gold for every town you have founded this game, at most +30%. |
 | The Great Colonies | 2 | ○ | S | Towns you found start with a fourth of the citizens of your largest town. |
 | The Mountain Sluices | 3 | ◆ | S | Mines and quarries gain +1 production for each mountain, mine or quarry beside them. |
-| The Cadastre | 3 | ◆ | S | Unique improvements gain +3 science. |
+| The Cadastre | 3 | ◆ | P | Unique improvements gain +2 science, and +1 more for each charter you hold. |
 | The Barays | 3 | ◆ | S | Workers may dig one baray in each town, on flat land beside a river: +2 food, and +2 production for each farm beside it. |
-| The Engineers' Yards | 3 | ● | S | Improvements beside a manufactory gain +4 production. |
+| Commission: The Engineers' Yards | 3 | ● | S | Goal: hold two manufactories. Reward: improvements beside a manufactory gain +3 production. |
 | Seasonal Levies | 3 | ● | S | After a town levies a citizen, it gains +60% food for ten turns. |
 | The Polders | 3 | ◆ | S | Workers may build a polder on a coast tile beside three of your land tiles. A polder is a farm. |
 | A Court of Engineers | 3 | ◆ | S | Gain +50% renown, but great-person offers contain only great engineers. |
@@ -477,7 +481,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Mill Wheels | 3 | ● | P | Towns with a Watermill gain +15% production. |
 | The Quitrents | 3 | ● | P | +1 gold for every two hexes you own. |
 | The Mit'a | 3 | ◆ | S | Needs a levy. A citizen spent on a levy returns to its town twenty turns later. |
-| The Freedom of the City | 3 | ● | S | The first time a town reaches 15 citizens, it gains production equal to forty times its population. |
+| Commission: The Freedom of the City | 3 | ● | S | Goal: hold three towns of 15 or more citizens. Reward: each of your towns of 15 or more citizens gains production equal to forty times its population. |
 | The Age of Improvement | 3 | ○ | E | The bonuses your Orders give to improved tiles are doubled. |
 | The Mountain Terraces | 3 | ◆ | S | Your towns may work the mountains in their borders. A worked mountain yields 4 science and 2 production. |
 | The Sovereign Writ | 3 | ○ | S | Spare authority's bonus has no ceiling. |
@@ -486,13 +490,15 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The General Levy | 3 | ◆ | S | Your towns may spend a citizen to raise a melee unit. At war, they may do it every 2 turns. |
 | The Thousand Villages | 4 | ● | P | +1 culture for every two citizens in your empire. |
 | The Water Boards | 3 | ◆ | E | Your public works yield twice as much. |
-| The Corvée | 4 | ◆ | S | Your towns may levy a citizen toward the Magnum Opus. |
+| The Corvée | 3 | ◆ | S | Your towns may levy a citizen toward a wonder or the Magnum Opus. |
 | The Philosophers' Peaks | 4 | ● | P | Each town gains +4 science for every mountain in its borders, at most +12. |
-| The Measure of the Land | 4 | ◆ | P | Every town gains +1 science for every 25 hexes your empire owns, at most +10. |
+| Commission: The Measure of the Land | 4 | ◆ | S | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. |
 | The Mother City | 4 | ○ | P | Your capital gains +1 production and +1 culture for each citizen in the towns joined to it by road. |
 | The Domesday Survey | 4 | ◆ | S | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. |
 | The Imperial Highways | 4 | ◆ | S | The town raising the Magnum Opus gains +3% production toward it for every town joined to your capital by road, at most +45%. |
 | The Keeps | 4 | ○ | S | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. |
+| The Kermis | 2 | ● | P | Each town gains +1 food and +1 production for each point of spare happiness. |
+| The Centuriation | 1 | ◆ | S | Your gold buys 100% more hexes. |
 
 ### Commerce
 
@@ -503,22 +509,22 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Travellers' Letters | 0 | ● | P | Your capital gains +2 science and +2 culture for each empire you have met. |
 | The Pathfinders' Company | 0 | ◆ | S | Scouts gain +1 sight and +1 movement. |
 | The Mineral Trade | 0 | ● | S | Mines and quarries gain +2 gold. |
-| Land Speculation | 0 | ◆ | S | Buying a hex grants 6 culture. |
+| Land Speculation | 0 | ◆ | S | Claiming a hex by purchase, by an outpost or by founding a town grants 5 culture. |
 | Private Patronage | 2 | ◆ | P | Towns gain +25% gold. |
-| Civic Receipts | 1 | ◆ | S | Buying a building grants culture equal to 25% of the gold paid. |
-| Provisioning Contracts | 1 | ● | S | Domestic routes grant their destination +3 food and +3 production. |
+| Civic Receipts | 1 | ◆ | S | Buying a building grants culture equal to 25% of the gold or faith paid. |
+| Provisioning Contracts | 1 | ● | S | Domestic routes grant their destination +2 food and +2 production, doubled if the destination holds a garrison. |
 | The Common Road | 2 | ● | S | Your foreign routes give +3 gold, +3 science and +3 culture. |
 | The Factors' Houses | 2 | ● | P | Each town holding your trading post, at home or abroad, gives you +2 gold and +4 culture. |
 | The Planters' Charter | 1 | ◆ | S | Unlocks the Plantation House, a building you buy with gold. The building gives +2 food and +2 gold on each plantation its town works. |
-| The Market Writ | 1 | ◆ | P | +1 authority and +1 happiness for every two Markets in your empire. |
+| The Market Writ | 1 | ◆ | P | +2 happiness and +1 authority for every two Markets in your empire. |
 | Commercial Education | 1 | ● | P | Gold buildings provide +3 science. |
 | Financed Industry | 1 | ○ | P | Towns gain production equal to 20% of their gold. |
 | The Home Market | 2 | ● | P | Towns that receive two domestic routes gain +30% food and production. |
 | The Money Lenders | 3 | ○ | P | Earn interest equal to 4% of your treasury each turn, with no cap. |
 | The Exchange | 2 | ◆ | P | +5% science and culture for each empire you trade with. |
 | The Scholars' Roads | 3 | ● | P | Your routes pay twice their science and culture. |
-| The Customs Houses | 2 | ◆ | S | Customs houses gain +8 science and +8 culture. |
-| The Endowment | 3 | ● | S | Buying a building grants science equal to 25% of the gold paid. |
+| Commission: The Customs Houses | 2 | ◆ | S | Goal: hold two customs houses. Reward: customs houses gain +6 science and +6 culture. |
+| The Endowment | 3 | ● | S | Buying a building grants science equal to 25% of the gold or faith paid. |
 | Merchant Princes | 3 | ○ | S | You may buy great-person drafts with gold. |
 | The World's Exchange | 4 | ◆ | S | +20% production toward the Opus for each empire you trade with. |
 | The Chartered Metropolis | 3 | ◆ | P | Towns that send three trade routes gain +50% food, production and culture. |
@@ -531,7 +537,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Staple Right | 1 | ● | P | Gain +4 gold and +3 culture for each luxury you hold two or more copies of. |
 | Numidian Cavalry | 2 | ◆ | S | Unlocks Numidian Cavalry: a Horseman with +1 strength for each luxury you hold. |
 | Houses of Account | 2 | ● | S | Gold buildings provide +2 renown. |
-| A Guild Commission | 3 | ◆ | S | Goal: buy five buildings with gold. Reward: a free great-person draft. |
+| A Guild Commission | 3 | ◆ | S | Goal: buy five buildings with gold or faith. Reward: a free great-person draft. |
 | The Monopoly | 3 | ○ | P | For each luxury that only you hold, every town gains +5 gold and +3 culture. |
 | The Spice Exchange | 2 | ○ | P | Every city gains +4% science and +4% culture for each different luxury you hold, at most +32%. |
 | Money at Work | 4 | ○ | P | Every town gains +1 science for every 20 gold you make each turn. |
@@ -540,17 +546,17 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Great Loan | 4 | ○ | S | On draft: gain twenty turns of gold income. Your towns make 25% less gold for forty turns. |
 | Market Day | 0 | ● | P | Your capital gains +1 gold for every citizen. |
 | The Emporia | 0 | ● | S | Improved luxury hexes gain +1 food and +1 production. |
-| The Grain Banks | 1 | ◆ | P | Cities with a Granary gain +3 gold. |
+| The Grain Banks | 1 | ◆ | S | When a town with a Granary grows, gain 15 gold. |
 | The Market Halls | 1 | ● | P | Towns with a Market or a Lighthouse gain +1 food and +1 production for every three citizens. |
 | Names in Stone | 2 | ○ | P | +1% science and culture for every 200 gold you have spent buying this game, at most +30%. |
-| The Grain Barges | 4 | ◆ | P | Your domestic trade routes pay their destination +1 food and +1 production for every three citizens of their origin. |
+| The Grain Barges | 3 | ◆ | P | Your domestic trade routes pay their destination +1 food and +1 production for every three citizens of their origin. |
 | The Return Leg | 3 | ○ | S | Your trade routes between your own towns also pay their origin everything they pay their destination. |
 | Export Guilds | 1 | ◆ | P | Each luxury you lend to another empire in a deal gives your capital +4 culture and +2 production. |
 | The Treaty Ports | 2 | ◆ | P | +8% production for each empire you trade with, at most +40%. |
 | The Capitulations | 3 | ◆ | S | Each foreign town with your trading post lends you a luxury you lack. |
 | The Casa da Índia | 4 | ○ | P | Your cards count every copy of a luxury you hold. Extra copies pay the luxury's yields but give no extra innate happiness. |
 | Letters of Credit | 1 | ○ | S | On draft: gain 400 gold. Your towns make 30% less gold for fifteen turns. |
-| The Strongbox | 1 | ◆ | P | Gains +1 science and +1 culture each time you buy something with gold, up to +15. |
+| The Strongbox | 1 | ◆ | P | Gains +1 science and +1 culture each time you buy something with gold or faith, up to +15. |
 | The Fishing Fleets | 0 | ● | S | Fishing boats gain +1 production and +1 faith. |
 | The Provision Trade | 0 | ● | S | Improved bonus resources gain +1 food and +1 production. |
 | The Periplus | 0 | ◆ | P | Coastal towns gain +1 science and +1 culture. |
@@ -576,10 +582,12 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Ten Thousand | 1 | ◆ | S | Military units you buy with gold start as Veterans. |
 | Commission: The Trade Mission | 1 | ◆ | S | Goal: trade with two empires at once. Reward: a great merchant. |
 | The Weigh House | 2 | ◆ | S | A customs house gains +3 gold and +3 production for each improved resource beside it. |
-| The Stipendium | 3 | ● | S | Your units gain +1 strength for every 50 gold you make each turn, at most +8. |
+| Commission: The Stipendium | 3 | ● | S | Goal: make 200 gold each turn. Reward: your units gain +1 strength for every 75 gold you make each turn, at most +8. |
 | The Feitorias | 4 | ◆ | P | Each town holding your trading post gives you +1 science and +1 culture for every two of its citizens. |
 | The Sea Lords | 2 | ○ | S | Coastal towns work water hexes one ring further out. |
 | The Double Entry | 3 | ○ | E | Cards that pay when you buy something pay twice. |
+| The Mint Charter | 2 | ◆ | S | Unlocks the Coinworks. It gives +2 gold and +1 merchant renown a turn. Its town gains culture equal to 10% of its gold. |
+| The Goldsmiths' Charter | 3 | ◆ | S | Unlocks the Gilded Hall, a building you buy with gold. It gives +6 gold, +2 culture and +1 merchant renown a turn. |
 
 ### Devotion
 
@@ -588,7 +596,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | First Rites | 1 | ● | P | Shrines give +2 faith. |
 | Lay Offerings | 0 | ● | S | Pastures, camps and plantations gain +1 faith and +1 food. |
 | The Founding Vows | 1 | ◆ | S | Goal: start three rites. Reward: 250 faith. |
-| The Calling | 0 | ● | S | Your capital gains +3 faith. |
+| The Calling | 0 | ● | P | Your capital gains +2 faith, and +1 faith more for each point of spare authority. |
 | Consecrated Labor | 1 | ● | S | Towns with a Shrine may buy settlers and workers with faith. |
 | The Octave | 1 | ◆ | P | Your rites last twice as long. |
 | The Fast | 1 | ◆ | S | Unlocks the Rite of Fasting: for ten turns a town does not grow, and gains science and culture equal to its population. |
@@ -614,9 +622,9 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Chapter Houses | 4 | ● | P | Every town with a Cathedral gains +2 science and +2 culture for each Cathedral you hold, at most +12 of each. |
 | The Conversion of Kings | 3 | ○ | S | Goal: convert a rival's capital. Reward: a Prophet and 1,000 culture. |
 | The Pious Masons | 3 | ○ | S | Towns with a Cathedral may buy a half-built wonder with faith. |
-| The Host Restored | 4 | ◆ | S | Your units heal an additional 20 in your towns keeping a rite. |
-| The Deaconries | 2 | ● | P | Devout towns gain +1 happiness for every four citizens. |
-| The Martyrology | 1 | ◆ | P | Gains +2 faith and +2 culture each time one of your units dies in battle. |
+| Commission: The Host Restored | 4 | ◆ | S | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. |
+| The Deaconries | 2 | ● | P | Devout towns gain +1 happiness for every three citizens. |
+| The Martyrology | 1 | ◆ | P | Gains +2 faith and +2 culture each time one of your units dies in battle or one of your towns spends a citizen. |
 | The Consecration Feast | 3 | ◆ | S | Finishing or buying a faith building grants its town food and culture equal to ten times its population. |
 | The Pilgrim Towns | 3 | ◆ | P | Holy sites gain +1 production and +1 culture for each town in the world that follows your religion. |
 | The Gifts of the Faithful | 1 | ◆ | S | Towns with a Shrine may buy culture and faith buildings with faith. |
@@ -625,10 +633,10 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Rogations | 1 | ◆ | P | Gains +1 faith and +1 culture each time a town starts a rite, and again for each ten turns it keeps one. |
 | The Sabbath Laws | 2 | ◆ | S | Unlocks the Rite of the Sabbath: for ten turns a town builds nothing, and gains culture equal to its production. |
 | The Psalter | 3 | ◆ | S | Each rite a town starts grants science and culture equal to five times the town's population, and again for each ten turns it keeps the rite. |
-| The Parishes | 2 | ● | S | Each town you found starts out devout. |
-| Commission: The State Church | 2 | ◆ | S | Goal: hold six towns, all devout. Reward: +1 happiness for every two devout towns. |
+| Commission: The Parishes | 2 | ● | S | Goal: hold four devout towns. Reward: each town you found starts out devout. |
+| Commission: The State Church | 2 | ◆ | S | Goal: hold six towns, all devout. Reward: +1 happiness for every devout town. |
 | Pentecost | 2 | ○ | S | When a foreign town turns to your religion, your religion presses every town within four hexes of it. |
-| The Mass Baptisms | 3 | ◆ | S | The first time a foreign town turns to your religion, gain science and culture equal to twenty times its population. |
+| Commission: The Mass Baptisms | 3 | ◆ | S | Goal: six foreign towns follow your religion. Reward: science and culture equal to twenty times the population of each foreign town that follows your religion. |
 | The Anchorites | 2 | ● | S | Your prophets raise a further holy site for one charge instead of two. |
 | The Caliphate | 3 | ○ | S | Devout towns cost 1 authority. |
 | The Interdict | 4 | ○ | S | A rival's town that follows your religion adds no production toward a Magnum Opus. |
@@ -638,7 +646,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Royal Cult | 0 | ◆ | P | Your capital gains +1 faith for each citizen. |
 | The Temple Storehouses | 1 | ● | P | Temples give +2 food and +2 happiness. |
 | The Household Gods | 0 | ● | S | +2 faith in every town. |
-| The First Offering | 0 | ● | S | On draft: gain 60 faith. |
+| The First Offering | 0 | ● | S | On draft: gain 20 faith and three free rerolls. |
 | Commission: The Anointing | 3 | ◆ | S | Goal: hold 10 spare authority. Reward: every town you hold keeps a rite that your capital starts. |
 | The Healer-Priests | 0 | ● | S | Your units gain +10 healing per turn in your own territory. |
 | The Defenders of the Faith | 3 | ● | S | Your units gain +1 strength for every three towns in the world that follow your religion. |
@@ -646,7 +654,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Prince-Bishops | 3 | ◆ | E | Your faith buildings yield twice as much. |
 | The Year of Release | 4 | ◆ | S | On draft: gain faith equal to ten turns of your faith. |
 | The Poor Tables | 4 | ● | P | +1 happiness for every 20 faith you make each turn. |
-| The Two Swords | 3 | ● | P | +1 happiness for every two points of spare authority. |
+| The Two Swords | 3 | ● | P | +1 happiness for each point of spare authority. |
 | The Soldiers of God | 4 | ● | S | Military units you buy with faith gain +6 strength. |
 | The Temple Herds | 2 | ● | P | Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town, at most +3 of each. |
 | The Commander of the Faithful | 4 | ◆ | P | +3 faith and +3 culture for each point of spare authority. |
@@ -660,17 +668,19 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Megaliths | 0 | ◆ | S | Workers may raise one stone circle in each town, on flat land: +2 faith and +1 culture, and +1 faith more for each pasture, camp or plantation beside it. |
 | The Temple Workshops | 1 | ● | P | Faith buildings give +1 food and +1 production each. |
 | The Fabric Fund | 3 | ● | S | Buying a building with faith grants its town production equal to a quarter of the faith paid. |
+| The Oblates | 1 | ◆ | S | Your holy city may spend a citizen for faith equal to ten times its citizens. |
+| The Almoners' Charter | 3 | ◆ | S | Unlocks the Almshouse. It gives +1 culture and lets its town buy civilian units with faith. |
 
 ### Scientific
 
 | Order | Band | Rarity | Role | Effect |
 |---|---|---|---|---|
-| The Reading Rooms | 1 | ● | P | Towns with a Library gain +1 happiness for every five citizens. |
+| The Reading Rooms | 1 | ● | P | Towns with a Library gain +1 happiness for every four citizens. |
 | The Garden of Epicurus | 3 | ○ | S | The bonus from spare happiness has no upper limit. |
 | The Almanac | 1 | ● | P | Libraries give +2 production. |
 | The Bronze-Founders' Charter | 1 | ● | S | Opens Casting: your spear and chariot lines gain +2 strength for good. |
 | The Prospectors' Notes | 0 | ◆ | S | Building a mine or a quarry grants its town 25 production. |
-| The Royal Workshops | 0 | ● | S | Completing a technology grants 15 production in your capital. |
+| The Royal Workshops | 0 | ● | S | Completing a technology grants 5 production in each of your towns. |
 | The Royal Tutors | 1 | ● | S | +2 scholar renown each turn for each science building. |
 | The War Manuals | 0 | ● | S | Your ranged units gain +2 strength. |
 | The Curators of Works | 0 | ● | P | Public works give +1 science and +1 happiness. |
@@ -683,10 +693,10 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Astronomical Diaries | 1 | ◆ | P | Gains +1 science and +1 culture in your capital each time one of your towns grows past eight citizens. |
 | The Scholars' Fame | 1 | ● | S | Completing a technology grants scholar renown equal to a twentieth of its cost. |
 | The Royal Estates | 1 | ● | P | Each empire building gives its town +3 food and +3 production. +50% production towards empire buildings. |
-| The Free Cities | 1 | ◆ | S | While you hold at most five towns, your towns build buildings and wonders 20% faster. |
-| The Dedications | 1 | ◆ | S | Finishing a science building or an empire building grants culture equal to its production cost. |
+| The Free Cities | 1 | ◆ | S | Your towns of eight or more citizens build buildings and wonders 20% faster. |
+| The Dedications | 1 | ◆ | S | Gaining a science building or an empire building grants culture equal to its production cost. |
 | The Scribes' Hall | 1 | ● | P | Libraries give +2 science. |
-| The Sky Watchers | 1 | ● | P | Shrines give +1 faith and +2 science. |
+| The Sky Watchers | 1 | ● | S | Completing a technology grants faith equal to a tenth of its cost. |
 | The Mechanists' Charter | 2 | ◆ | S | Opens Mechanics: catapults gain +1 range, and your archer line may move after it shoots. |
 | The Translation Movement | 2 | ◆ | S | Technologies of an age before your newest cost you a third less research. |
 | The Paper-Makers' Charter | 2 | ● | S | Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy. |
@@ -711,13 +721,13 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Queen of Cities | 3 | ○ | P | Towns of at least 15 citizens produce 50% more food and production. |
 | The Humanists | 3 | ● | P | Towns with a Library gain culture equal to a quarter of their science. |
 | The Model Army | 3 | ◆ | S | Research upgrades your units even when you lack the strategic resource the new unit needs, and an upgrade heals the unit. |
-| The Sum of Knowledge | 4 | ◆ | P | The town raising your Magnum Opus gains +2 production for each technology you know. |
+| Commission: The Sum of Knowledge | 4 | ◆ | S | Goal: know all technologies prior to Alchemy. Reward: the town raising your Magnum Opus gains +2 production for each technology you know. |
 | The Great Catalogue | 4 | ● | S | +10% production toward the Magnum Opus for each charter you hold. |
 | The Lynx-Eyed Academy | 3 | ◆ | S | Goal: hold three Academies. Reward: a great scholar, and Academies gain +5 science and +5 culture. |
 | The Closed Book | 3 | ○ | S | Opens Ciphers: if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin the Magnum Opus for 10 turns. |
-| The Breaching Batteries | 4 | ◆ | S | Each hit your siege units land on a city removes 5% of its Magnum Opus progress. |
+| The Sappers' Charter | 4 | ◆ | S | Opens Sapping: each hit your siege units land on a city removes 5% of its Magnum Opus progress. |
 | The Scribes | 0 | ● | S | +1 science in every town. |
-| The Apprentices | 0 | ● | S | Finishing a building grants science equal to a fifth of its production cost. Wonders do not count. |
+| The Apprentices | 0 | ● | S | Gaining a building grants science equal to a fifth of its production cost. Wonders do not count. |
 | Commission: The Old Learning | 1 | ◆ | S | Goal: know every technology of the first age. Reward: choose a great scholar. |
 | The Clay Map | 0 | ◆ | S | Scouts gain +1 sight and receive double bonuses from discoveries. |
 | The Laboratories | 4 | ● | P | Science buildings give +10% production. |
@@ -731,6 +741,8 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Archivists' Charter | 2 | ◆ | S | Opens Record-Keeping, which unlocks the Great Archive, one in your empire: +5 science for each charter you hold. |
 | The Smelters' Charter | 0 | ◆ | S | Opens Smelting: workers may build one smelter in each town: +1 production, and +1 production and +1 science more for each mine or quarry beside it. |
 | The Lecture Halls | 2 | ◆ | P | An Academy gains +2 science for each science building in its town. |
+| The City Benefactors | 2 | ◆ | S | In towns of ten or more citizens, your gold buys 50% more when buying buildings. |
+| The Instrument-Makers' Charter | 3 | ● | S | Opens Instrument-Making, which unlocks the Orrery. |
 
 ### Magisterial
 
@@ -745,7 +757,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Temple of the Muses | 0 | ● | P | Culture buildings give +2 faith each. |
 | The Prytaneion | 0 | ◆ | E | Each town gains +1 food for each card you have seated. |
 | The Polemarch | 0 | ● | E | Your units gain +2 strength for each Military card you have seated. |
-| The Cornerstone | 0 | ● | S | Towns build wonders and culture buildings 25% faster. |
+| The Cornerstone | 0 | ● | S | Towns build wonders, culture buildings and public works 25% faster. |
 | The Second Reading | 0 | ◆ | S | The first reroll of each hand is free. |
 | Commission: The Eighth Wonder | 1 | ◆ | S | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. |
 | The Laureate | 1 | ◆ | P | Towns working a great-person work gain +5 culture and +3 science. |
@@ -753,10 +765,10 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Nomarchs | 1 | ◆ | P | +2 authority. Your capital gains +1 culture for each point of authority you have to spare. |
 | The Workshop at Olympia | 1 | ● | S | +3 renown a turn for each wonder you hold. |
 | The Overseers of Works | 1 | ◆ | S | Each time you gain a great person, your capital gains 100 production for each age you have reached. |
-| The Keepers of Wonders | 1 | ● | P | Each wonder you hold gives +2 happiness, and +1 food, production, science, culture and faith in its town. |
+| The Keepers of Wonders | 1 | ● | P | Each wonder you hold gives +2 happiness and +1 authority. |
 | The Ceremonial Guard | 1 | ● | S | Completing a wonder grants a melee unit and a ranged unit in its town. They cost no upkeep. |
 | The Unveiling | 1 | ◆ | S | Completing a wonder deals you a free Order hand. |
-| The Encyclopedia | 1 | ◆ | P | Starts at +1 science and +1 culture for your empire. Gains +1 of each every time you gain an Order, complete a wonder or gain a great person. |
+| The Encyclopedia | 1 | ◆ | P | Starts at +3 science and +3 culture for your empire. Gains +3 of each every time you gain an Order, complete a wonder or fulfil a commission. |
 | Commission: The Roll of the Senate | 1 | ◆ | S | Goal: hold eight Orders. Reward: one more Wildcard chair. |
 | The Wandering Muse | 1 | ◆ | S | On draft: gain a free great-person draft. |
 | The Landmark Bounds | 1 | ◆ | S | Laying a great-person work claims every unowned hex beside it. |
@@ -772,7 +784,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Accessions Register | 2 | ◆ | S | Each card you draft grants your capital production equal to half the culture its hand cost. |
 | The Sed Festival | 2 | ◆ | S | On draft: gain a free great-person draft. |
 | Commission: The Patron's Gallery | 2 | ◆ | S | Goal: hold three great-person works. Reward: a free great-person draft and 200 culture. |
-| The Envious Eye | 2 | ◆ | S | When a rival finishes a wonder you were building, your production moves to the next item. |
+| Commission: The Envious Eye | 2 | ◆ | S | Goal: complete two wonders. Reward: when a rival finishes a wonder you were building, your production is not lost and applied to the next item. |
 | The Grand Vizier | 2 | ○ | E | The card in your first Economic chair pays its yields twice. |
 | The Masters' Domain | 3 | ◆ | S | Worked great-person works give +6 food and +6 production. |
 | The Wonder Commonwealth | 3 | ○ | P | Towns holding a wonder gain +35% production and food. |
@@ -805,6 +817,9 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Spirit Way | 2 | ◆ | S | Your wonders count as great-person works. |
 | The Friends of Khufu | 1 | ◆ | S | A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns. |
 | The Twelve Tables | 0 | ○ | E | Your capital gains +2 production and +2 culture for each card you have seated. |
+| The Workers' Town | 2 | ◆ | S | Needs a levy. Each time a town spends a citizen, gain culture equal to five times its citizens. |
+| The Justices' Charter | 3 | ◆ | S | Unlocks the Assize Court. Its town asks 15% less happiness. |
+| The Vizierate | 2 | ◆ | S | Unlocks The Vizier's Hall. It gives +1 engineer renown a turn and +30% production while its town queues two or more items. |
 
 ### Cross-type
 
@@ -824,14 +839,14 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Tithe | Commerce · Devotion | 2 | ○ | P | Towns with a Temple gain gold equal to 25% of their faith. |
 | The Cloister | Devotion · Scientific | 2 | ○ | P | Towns with a Temple gain science equal to 30% of their faith. |
 | Sacred Commissions | Devotion · Magisterial | 2 | ◆ | S | Towns with a Holy Site build wonders 30% faster. |
-| Illuminated Treatises | Scientific · Magisterial | 0 | ● | P | Libraries give +1 culture. Monuments give +1 science. |
+| Illuminated Treatises | Scientific · Magisterial | 0 | ● | S | Completing a technology grants culture equal to a tenth of its cost. |
 | The House of Wisdom | Scientific · Magisterial | 3 | ◆ | S | Towns working an Academy build wonders 30% faster. |
 | The Merchant Navigators | Commerce · Scientific | 2 | ● | S | A town's fishing boats gain +2 science for its Lighthouse and +2 science for its Harbour. |
 | Letters of Marque | Dominion · Commerce | 3 | ○ | S | A ship you defeat has a 50% chance to join your side. |
 | The Exchange of Discoveries | Commerce · Scientific | 1 | ◆ | S | Mines and quarries on a resource gain +2 science. |
 | Garden Provinces | Expansionist · Magisterial | 2 | ● | P | Connected cities with a Monument gain +3 food and +3 culture. |
 | Garden Cities | Expansionist · Magisterial | 1 | ◆ | P | Towns with a Monument gain +1 culture for every three improved tiles they work. |
-| Pilgrim Markets | Commerce · Devotion | 2 | ◆ | S | Trade routes to or from a town with a Holy Site gain +3 gold and +3 faith. |
+| Pilgrim Markets | Commerce · Devotion | 2 | ◆ | S | Trade routes to or from a town that follows your religion gain +3 gold and +3 faith. |
 | Rites of Passage | Dominion · Devotion | 0 | ● | S | Gaining a military unit grants 12 faith. |
 | The Sacred Host | Dominion · Devotion | 1 | ◆ | S | Kills grant faith equal to the strength of the unit you killed. |
 | The Crusader Orders | Dominion · Devotion | 2 | ◆ | S | Military units gain +3 strength in land that does not follow your religion. |
@@ -844,22 +859,22 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Soldier-Scholars | Dominion · Scientific | 2 | ◆ | P | Each military unit in your towns gives +2 science. |
 | The Sword of State | Dominion · Magisterial | 1 | ● | S | On draft: gain a melee unit. It costs no upkeep. |
 | The New Code | Dominion · Magisterial | 3 | ○ | S | Capturing a city deals you a free Order hand, at most once every ten turns. |
-| Looted Art | Dominion · Magisterial | 2 | ◆ | S | Capturing a city grants 20 renown for each great-person work and wonder inside its borders. |
+| Looted Art | Dominion · Magisterial | 2 | ◆ | S | Capturing a city grants 50 culture for each wonder and great-person work you hold. |
 | The Missi Dominici | Dominion · Expansionist | 2 | ◆ | P | Each of your towns gains +1 science and +1 culture for each point of spare authority. |
 | The Hillforts | Expansionist · Dominion | 2 | ◆ | S | Workers may build one hillfort in each town, on a hill: +2 production, and +1 production more for each farm, pasture or camp beside it. A unit on it gains +5 strength when it defends. |
 | The Farming Garrisons | Dominion · Expansionist | 1 | ● | S | Hexes with a fortified unit gain +1 food and +1 production. |
 | The Merchant Shrines | Commerce · Devotion | 0 | ● | P | Towns working an improved luxury gain +2 faith. |
-| The Brokers' Redraw | Commerce · Magisterial | 2 | ○ | S | You may reroll an Order hand with gold. |
+| The Brokers' Redraw | Commerce · Magisterial | 2 | ○ | S | You may reroll any hand with gold. |
 | The Standing Army | Dominion · Commerce | 1 | ◆ | S | Garrisoned units cost no upkeep. |
 | The Art Dealers | Commerce · Magisterial | 1 | ● | E | +3 gold for each card seated in your government. |
 | Mercenary Contracts | Dominion · Commerce | 3 | ◆ | S | Military units you buy cost no upkeep for twenty turns. |
 | The Holy Spring | Expansionist · Devotion | 0 | ● | P | Towns beside a mountain or a lake gain +2 faith and +1 culture. |
 | The Priest-Astronomers | Devotion · Scientific | 1 | ● | P | Your capital gains +2 science and +2 faith for each town keeping a rite. |
-| The Monastic University | Devotion · Scientific | 3 | ○ | S | A Holy Site and an academy standing beside each other each gain +5 science and +3 faith. |
-| The Painted Chapels | Devotion · Magisterial | 1 | ◆ | P | Religious buildings give +3 culture each. |
-| The Festival Calendar | Devotion · Magisterial | 2 | ◆ | P | Cities keeping a rite gain +30% food and +30% culture. |
+| The Monastic University | Devotion · Scientific | 3 | ○ | S | Your Holy Sites count as Academies for your cards, and your Academies count as Holy Sites. |
+| The Painted Chapels | Devotion · Magisterial | 1 | ◆ | S | Finishing or buying a faith building gives you one free reroll. |
+| The Festival Calendar | Devotion · Magisterial | 2 | ◆ | P | Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness. |
 | The Ambarvalia | Expansionist · Devotion | 0 | ● | P | Each town gains +1 faith for every two improved tiles. |
-| The Monastery Libraries | Devotion · Scientific | 1 | ● | P | Libraries give +2 faith. Temples give +2 science. |
+| The Monastery Libraries | Devotion · Scientific | 1 | ● | P | Towns with a Shrine may buy science buildings with faith. Temples give +2 science. |
 | The Shrine Guards | Dominion · Devotion | 1 | ● | S | Towns with a Shrine may buy melee units with faith. |
 | The Blessed Forges | Devotion · Scientific | 1 | ◆ | S | Improved strategic resources gain +1 faith and +1 production. |
 | The Schoolmen's Charter | Devotion · Scientific | 2 | ◆ | S | Opens Scholasticism, which unlocks the Cathedral School: +2 science for each faith building in its town, doubled while the town keeps a rite. |
@@ -870,17 +885,21 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Grain Merchants | Expansionist · Commerce | 2 | ◆ | P | Towns gain gold equal to 20% of their food. |
 | The Incense Road | Commerce · Devotion | 1 | ● | P | +2 faith for each different luxury you hold. |
 | The League of Cities | Commerce · Magisterial | 2 | ○ | S | Cards that pay your capital also pay your second-largest town. |
-| The Patrons' Ledger | Commerce · Magisterial | 2 | ◆ | S | Buying a building grants renown equal to 10% of the gold paid. |
+| The Patrons' Ledger | Commerce · Magisterial | 2 | ◆ | S | Buying anything with gold grants renown equal to 10% of the gold paid. |
 | The Royal Patents | Commerce · Scientific | 3 | ◆ | S | Researching a technology grants 100 gold for each age you have reached. |
 | The Patrons' Quarter | Commerce · Magisterial | 2 | ◆ | P | Great-person works gain +2 production and +2 culture for each gold building in their town. |
 | The Votive Accounts | Commerce · Devotion | 1 | ◆ | P | Starts at +2 culture and +2 faith for your empire. Gains +1 of each every time you buy something with gold or faith, or start a rite, at most +20. |
-| The Field Mass | Devotion · Dominion | 3 | ◆ | S | Your proclamations heal your units within three hexes by 25 health. |
+| The Field Mass | Devotion · Dominion | 3 | ◆ | S | Capturing a town turns it to your religion. |
 | The Temple Baths | Devotion · Expansionist | 2 | ● | P | Each public work gives its town +2 faith and +1 happiness. |
 | The Hearth Fire | Devotion · Expansionist | 1 | ◆ | S | Towns you found start with a Shrine. |
 | The Lodge Books | Magisterial · Scientific | 2 | ○ | S | Completing a wonder completes the technology you are researching. |
 | The Observers' Charter | Devotion · Scientific | 1 | ◆ | S | Opens Astronomy: your towns may keep the Night Watch, a rite: for ten turns the city gains +1 science for each citizen. |
 | The Founders' Schools | Expansionist · Scientific | 1 | ◆ | S | Towns you found start with a Library. |
 | The Herbalists' Charter | Expansionist · Scientific | 0 | ● | S | Opens Herbals: workers may plant one Physic Garden in each town, on flat land with fresh water: +2 science and +2 happiness, and +1 science more for each forest or jungle hex beside it. |
+| The Provincial Caravans | Dominion · Commerce | 3 | ◆ | S | Your trade routes to towns you captured pay twice as much. |
+| The Patent Trade | Commerce · Scientific | 1 | ◆ | P | Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows. |
+| The University Roads | Commerce · Scientific | 2 | ● | P | Your trade routes pay their origin +1 science for every four citizens of the origin. |
+| The National Exhibition | Scientific · Magisterial | 3 | ○ | S | Completing an empire building counts as completing a wonder for your cards. |
 
 ### Generic
 
@@ -928,6 +947,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 
 ### Notes and deferred halves (from the data rows)
 
+- **The Pilgrim Staff** — Faith paid for a reroll counts. A free reroll spends no faith.
 - **Riders of the Steppe** — A raid costs a single point of movement, so a rider who is forgiven one is forgiven the raid.
 - **The Old Songs** — Open water your people work counts as unbuilt ground here: the game tells works from wild, and not land from sea.
 - **The Waterworks** — The saving on the aqueduct is paid as extra production toward it, which comes to the same price.
@@ -966,7 +986,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 - **The Capitulations** — Only a trading post that is established and paying lends, so a post lends nothing during a war with the town's owner or while the town is blockaded. Each town lends the first luxury it has improved that you do not hold and that no other post already brings you. The towns are taken in the order they were founded. A borrowed luxury gives the same happiness and yields as one copy you hold.
 - **The Casa da Índia** — Only the luxury's own food, production, gold, science, culture and faith are paid for each copy. Its happiness and every other effect still count once for each kind. Silver and gold already pay some lines for each copy, and those lines are not paid twice.
 - **Letters of Credit** — Buildings, units, trade caravans, hexes and great-person drafts may all be bought on credit. Gold poured into a wonder or the Magnum Opus, and gold paid to redraw a hand of cards, must still come from gold you hold. Until your treasury falls below the card's floor, you lose no science or culture and no unit is disbanded.
-- **The Strongbox** — A unit, a building, a hex, a trade route and a great-person draft bought with gold each count once. Gold given toward a build does not count. The card counts only while it is seated, and it keeps what it has counted when it leaves its chair.
+- **The Strongbox** — A purchase with gold or faith counts once. Gold given toward a build does not count. The card keeps its count when it leaves its chair.
 - **The Country Fair** — A hex with a luxury resource pays while one of your towns works it, whether it is improved or not.
 - **The Terraces of Moray** — A levy that raises a unit, a worker or a settler, or performs a rite, pays no production, so it grants no science.
 - **The Apprentices** — A world wonder and the Magnum Opus do not count.
@@ -985,7 +1005,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 - **The Workshop at Olympia** — A wonder you captured counts.
 - **The Keepers of Wonders** — A wonder you captured counts.
 - **The Unveiling** — No hand is dealt while an Order hand or a Doctrine offer is waiting for your answer. The free hand does not raise the price of your next hand.
-- **The Encyclopedia** — A charter counts, because it never takes a chair.
+- **The Encyclopedia** — Orders from free hands and other cards count. A captured wonder gives no gain.
 - **The Prefects** — This card counts itself, and an Economic card in a Wildcard chair counts too.
 - **The Symposium** — No hand is dealt while an Order hand or a Doctrine offer is waiting for your answer. The free hand does not raise the price of your next hand.
 - **Letters Patent** — It raises the gold, production, science and culture an act pays. A general's act pays none of these, so it gains nothing.
@@ -994,7 +1014,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 - **The Boule** — Only the Orders sitting in a chair count, this one included. A charter takes no chair, so it does not count, and neither does a Doctrine.
 - **The Roll of Masters** — A great person counts from the moment you gain it, spent or not. Great people gained before this card was seated count too.
 - **The Privy Council** — Each town, hex or empire line counts on its own, so a card that pays production in many towns gains in each of them. A percentage is not raised, and this card does not raise itself.
-- **Commission: The Eighth Wonder** — Only a wonder finished in one of your own cities while this card is seated meets the goal. A wonder you captured does not, and the Magnum Opus is not a wonder. After that, every wonder you hold pays each turn, those built before the goal and those you captured included.
+- **Commission: The Eighth Wonder** — Only a wonder finished in one of your own cities after you draft this card meets the goal. A wonder you captured does not, and the Magnum Opus is not a wonder. After that, every wonder you hold pays each turn, those built before the goal and those you captured included.
 - **Commission: The Roll of the Senate** — Every Order you hold counts, seated or not, this card included. Charters and finished commissions count. A Doctrine does not.
 - **Commission: The Wonder of the Age** — Only the production a city makes each turn counts, while a wonder or the Magnum Opus is at the front of its queue. Production you buy, or gain all at once, does not.
 - **The Universal Library** — Every Order you hold counts, seated or not, this card included. Charters and finished commissions count. A Doctrine does not.
@@ -1011,7 +1031,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 - **Commission: The Patron's Gallery** — A work counts wherever it stands in your borders, whoever laid it, and whether or not a city works it. A Holy Site counts as a family of its own. If a great person is already waiting for your choice, or you cannot call great people yet, you gain the renown still needed for your next great person instead.
 - **The Immortals** — A legacy you have lost counts for nothing. A legacy that only allows something gains nothing from counting twice. The cards that count your great people, or their families, still count each person once.
 - **The Landmark Bounds** — The hexes join your nearest city. A hex that a city already owns, yours or a rival's, is left alone. A Holy Site that a prophet raises is not laid by a great person, so it claims nothing. A Citadel still takes the hexes around it, as it always does.
-- **The Envious Eye** — It counts wherever the wonder stood in the queue. If the production covers the next item, that item is finished at once. A city with nothing else in its queue gets gold back, as it would without this card.
+- **Commission: The Envious Eye** — It counts wherever the wonder stood in the queue. If the production covers the next item, that item is finished at once. A city with nothing else in its queue gets gold back, as it would without this card.
 - **Commission: The Ideal City** — A wonder you captured counts, and the Magnum Opus is not a wonder. A great-person work counts when one of the city's citizens works it, whoever laid it. If more than one city meets the goal, the oldest of them gains the bonus.
 - **The Grand Vizier** — While this card is seated, the council screen names each chair by its place, so you can see which Economic chair is first. Only the yields that card pays your cities and your empire count twice. Its bonuses on hexes, its percentages, the yields it pays as a share of another yield, and its rules do not. A loss of gold on that card counts twice too. If the chair is empty, or your government has no Economic chair, this card does nothing.
 - **The Divine Proportion** — Every card you have seated that adds a yield to a great-person work adds it twice, a partner deck's cards included. A bonus paid for each hex beside the work is doubled for each such hex. A bonus a city gains for working a work, a share of a work's own yield, a bonus that depends on the city working the hex, and a leader's bonus are not doubled.
@@ -1026,7 +1046,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 - **The Processional Way** — A line runs straight along the hexes, in any direction, with each work beside the next and no gap. Every work of the line must be in your borders, and a prophet's Holy Site counts. A work on more than one line gains the bonus once. Like every bonus on a hex, a work pays it only while one of your cities works it.
 - **The Pull of the Masters** — This happens at the end of each turn, after borders grow, and peace or war does not matter. Every great-person work in your borders pulls, whoever laid it, and a prophet's Holy Site counts. Each work tries the hexes beside it in turn and takes the first one it may. A hex that a citizen of its town is working stays, and so does a hex with a great-person work on it; anything else on the hex, such as a farm or a road, comes with it. The hex joins your nearest town, but only if it is close enough for that town's own borders to reach; otherwise the work tries its next hex. A hex taken this turn cannot be taken again in the same turn, so when works of two empires reach for the same hex, the empire listed first among the players takes it.
 - **Letters of Marque** — The coin is for a kill made by one of your ships, wherever it happens.
-- **Pilgrim Markets** — One Holy Site at either end is enough, and a route with a Holy Site at each end is paid once. The Holy Site may stand anywhere inside either town's borders, and nobody has to work its hex.
+- **Pilgrim Markets** — A route that qualifies at both ends receives the bonus once.
 - **Sacred Patronage** — A great person bought with faith costs the same faith each time. What rises is the renown each later great person needs.
 - **Professional Soldiers** — The strength is given when the unit is bought while this card is held, and the unit keeps it for life.
 - **The Chartered Company** — Once the charter is drafted, the Company Guard can be hired from late in the last age of the technology tree.
@@ -1041,11 +1061,10 @@ across the seven files. Ids are internal; the names in these tables are the card
 - **The Rogations** — Only a rite that lasts counts. The Votive Offering and the Restoring of the Host act at once, so they do not. A prophet's rite over the whole realm counts once in each town it reaches.
 - **The Sabbath Laws** — Production the town buys, or is given at once, still goes into what it is building.
 - **The Psalter** — Only a rite that lasts counts. The Votive Offering and the Restoring of the Host act at once, so they do not. A prophet's rite over the whole realm pays in each devout town it reaches.
-- **The Parishes** — A town you found follows your religion from its first turn, however many citizens it starts with. If no religion pays you, nothing happens.
+- **Commission: The Parishes** — A town you found follows your religion from its first turn, however many citizens it starts with. If no religion pays you, nothing happens.
 - **Commission: The State Church** — Every town you hold must be devout at once. The goal is checked at the end of each turn.
 - **The Confessors** — A foreign town that follows your religion shows you what a town sees, but not what its owner's buildings and cards add. What you see from those towns is updated when one of your units moves and at the end of each turn.
 - **Pentecost** — Each time, it presses as hard as a prophet's proclamation, but cards that change a proclamation do not change it. A town it turns presses the towns around it in turn. Each town counts at most once a turn for each religion, so a chain always ends. If more than one religion pays you, each one presses.
-- **The Mass Baptisms** — A town that turns away and comes back pays only once. Your own towns never count.
 - **The Anchorites** — Founding a religion still costs both of a prophet's charges. Under The Abbeys, an apostle pays the same lower price.
 - **The Caliphate** — A town that stops following your religion costs authority again. While this is seated, the reward of Commission: The State Church has nothing left to do.
 - **The Abbeys** — An apostle can raise a holy site only once you have founded a religion, so it never founds one. It pays what a prophet pays for a further holy site.

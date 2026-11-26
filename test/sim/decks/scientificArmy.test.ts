@@ -282,7 +282,9 @@ describe('the rows', () => {
     `);
     // Batch DS6 cut the +5 strength against cities.
     expect(said('theBreachingBatteries')).toEqual([
-      'each blow your siege units land on a city building the Magnum Opus removes 5% of the production banked toward it',
+      'Charter',
+      'opens Sapping for you to research',
+      'with Sapping, each blow your siege units land on a city building the Magnum Opus removes 5% of the production banked toward it',
     ]);
     expect(said('scientificTheSoldierScholars')).toEqual([
       '+2 science in every city per combat unit standing there',
@@ -442,7 +444,8 @@ describe('The Soldier-Scholars (reading 9)', () => {
 describe('The Breaching Batteries (reading 52)', () => {
   it('gives siege units no strength since batch DS6, and each blow takes 5% of the banked Opus', () => {
     const state = bench();
-    slot(state, 0, 'theBreachingBatteries');
+    playerById(state, 0)!.charteredTechs.push('sapping');
+    learn(state, 0, 'sapping');
     town(state, 0, 2, 2);
     const target = town(state, 1, 8, 4, 6);
     const catapult = createUnit(state, 0, 'catapult', 6, 4);

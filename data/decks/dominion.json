@@ -1868,13 +1868,39 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Their records are ours now, and they were good records.",
-      "text": "Captured cities gain +10 science and +10 culture.",
+      "text": "Captured cities gain +5 science and +5 culture, and +5 more of each for each science building they hold.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
-          "science": 10,
-          "culture": 10,
+          "science": 5,
+          "culture": 5,
+          "scope": {
+            "test": "captured"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "science",
+          "amount": 5,
+          "count": "buildingsOfCategory",
+          "category": "science",
+          "within": "city",
+          "scope": {
+            "test": "captured"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "culture",
+          "amount": 5,
+          "count": "buildingsOfCategory",
+          "category": "science",
+          "within": "city",
           "scope": {
             "test": "captured"
           }
@@ -1891,14 +1917,22 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Walls are no use to a hungry town.",
-      "text": "Cities gain +8 food per defensive building.",
+      "text": "Cities gain +4 food and +1 happiness per defensive building.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
           "basis": "count",
           "to": "food",
-          "amount": 8,
+          "amount": 4,
+          "count": "defensiveBuildings"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "happiness",
+          "amount": 1,
           "count": "defensiveBuildings"
         }
       ]
@@ -2269,19 +2303,31 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "The wagons come home heavier than they went.",
-      "text": "Pillaging a hex grants 50 gold and 15 culture.",
+      "text": "Gains +3 gold a turn each time you pillage a hex or plunder a trader, and pays 15 culture each time.",
       "effects": [
         {
-          "kind": "windfallRider",
-          "occasion": "pillage",
-          "grant": {
-            "yield": "gold",
-            "amount": 50
-          }
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "to": "gold",
+          "amount": 3,
+          "count": "tally",
+          "tally": "hexPillaged",
+          "alsoTallies": [
+            "pillageTrader"
+          ]
         },
         {
           "kind": "windfallRider",
           "occasion": "pillage",
+          "grant": {
+            "yield": "culture",
+            "amount": 15
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "pillageTrader",
           "grant": {
             "yield": "culture",
             "amount": 15
@@ -2491,7 +2537,7 @@
       "retired": true
     },
     "dominionTheCitadelWorks": {
-      "name": "The Citadel Works",
+      "name": "Commission: The Citadel Works",
       "decks": [
         "dominion"
       ],
@@ -2500,28 +2546,43 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Each fortress keeps a library of its own sieges.",
-      "text": "Citadels gain +8 science and +8 general renown.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "science": 8,
-          "on": {
-            "test": "improvement",
-            "improvement": "citadel"
+      "text": "Goal: hold two citadels. Reward: citadels gain +6 science and +6 general renown.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "namedWorkHexes",
+            "count": 2,
+            "work": "citadel"
           }
-        },
-        {
-          "kind": "renown",
-          "amount": 8,
-          "count": "tilesInBorders",
-          "tile": {
-            "test": "improvement",
-            "improvement": "citadel"
-          },
-          "family": "general"
-        }
-      ]
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "hex",
+                "science": 6,
+                "on": {
+                  "test": "improvement",
+                  "improvement": "citadel"
+                }
+              },
+              {
+                "kind": "renown",
+                "amount": 6,
+                "count": "tilesInBorders",
+                "tile": {
+                  "test": "improvement",
+                  "improvement": "citadel"
+                },
+                "family": "general"
+              }
+            ]
+          }
+        ]
+      }
     },
     "dominionTheRelayStations": {
       "name": "The Relay Stations",
@@ -3432,7 +3493,7 @@
       "rarity": "rare",
       "type": "military",
       "flavor": "Everything is for the war. Everything.",
-      "text": "While you are at war: your military units gain +4 strength and +1 movement, and every city demands +2 more happiness.",
+      "text": "While you are at war and your happiness is not below zero: your military units gain +3 strength and +1 movement.",
       "effects": [
         {
           "kind": "conditionRule",
@@ -3441,28 +3502,31 @@
           },
           "then": [
             {
-              "kind": "combatLine",
-              "amount": 4,
-              "side": "both",
+              "kind": "conditionRule",
               "when": {
-                "test": "always"
+                "test": "happinessNonnegative"
               },
-              "class": {
-                "category": "military"
-              }
-            },
-            {
-              "kind": "unitStat",
-              "stat": "movement",
-              "amount": 1,
-              "class": {
-                "category": "military"
-              }
-            },
-            {
-              "kind": "happiness",
-              "amount": -2,
-              "per": "city"
+              "then": [
+                {
+                  "kind": "combatLine",
+                  "amount": 3,
+                  "side": "both",
+                  "when": {
+                    "test": "always"
+                  },
+                  "class": {
+                    "category": "military"
+                  }
+                },
+                {
+                  "kind": "unitStat",
+                  "stat": "movement",
+                  "amount": 1,
+                  "class": {
+                    "category": "military"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -3528,27 +3592,44 @@
       "retired": true
     },
     "theVictoryMint": {
-      "name": "The Victory Mint",
+      "name": "Commission: The Victory Mint",
       "decks": [
         "dominion"
       ],
       "band": 3,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "economic",
       "flavor": "The conquered city's silver is struck into our coins.",
-      "text": "Capturing a city grants gold equal to sixty times its population.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "capture",
-          "grant": {
-            "yield": "gold",
-            "amount": 60,
-            "fromOccasion": "population"
+      "text": "Goal: hold three captured towns. Reward: capturing a city grants gold equal to forty times its population.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "citiesAdmitted",
+            "count": 3,
+            "admits": {
+              "test": "captured"
+            }
           }
-        }
-      ]
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "windfallRider",
+                "occasion": "capture",
+                "grant": {
+                  "yield": "gold",
+                  "amount": 40,
+                  "fromOccasion": "population"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "theBoardOfOrdnance": {
       "name": "The Board of Ordnance",
@@ -3957,17 +4038,29 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "The fallen feast in the hall, and the living raise stones to them.",
-      "text": "When one of your units dies, gain 25 culture for each Monument in your empire.",
+      "text": "When one of your units dies, gain 15 culture for each Monument and each Shrine in your empire.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "death",
           "grant": {
             "yield": "culture",
-            "amount": 25,
+            "amount": 15,
             "perCount": {
               "count": "buildingsOfKind",
               "building": "monument"
+            }
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "death",
+          "grant": {
+            "yield": "culture",
+            "amount": 15,
+            "perCount": {
+              "count": "buildingsOfKind",
+              "building": "shrine"
             }
           }
         }
@@ -4385,7 +4478,7 @@
       "retired": true
     },
     "dominionTheProconsuls": {
-      "name": "The Proconsuls",
+      "name": "Commission: The Proconsuls",
       "decks": [
         "dominion"
       ],
@@ -4394,25 +4487,42 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "A governor with a legion behind him needs no other argument.",
-      "text": "Captured towns gain +25% production and +25% gold.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "percent": 25,
-          "scope": {
-            "test": "captured"
-          },
-          "yield": "production"
-        },
-        {
-          "kind": "percentYields",
-          "percent": 25,
-          "scope": {
-            "test": "captured"
-          },
-          "yield": "gold"
-        }
-      ]
+      "text": "Goal: hold five captured towns. Reward: captured towns gain +20% production and +20% gold.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "citiesAdmitted",
+            "count": 5,
+            "admits": {
+              "test": "captured"
+            }
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "percentYields",
+                "percent": 20,
+                "scope": {
+                  "test": "captured"
+                },
+                "yield": "production"
+              },
+              {
+                "kind": "percentYields",
+                "percent": 20,
+                "scope": {
+                  "test": "captured"
+                },
+                "yield": "gold"
+              }
+            ]
+          }
+        ]
+      }
     },
     "dominionTheGrandCampaign": {
       "name": "Commission: The Grand Campaign",
@@ -4951,7 +5061,7 @@
       "rarity": "uncommon",
       "type": "wildcard",
       "flavor": "The first province is where an empire learns to govern.",
-      "text": "Goal: capture a town. Reward: towns you captured gain +5 food and +5 gold.",
+      "text": "Goal: capture a town. Reward: towns you captured gain +6 gold and +3 happiness.",
       "effects": [],
       "commission": {
         "goals": [
@@ -4967,8 +5077,15 @@
               {
                 "kind": "pays",
                 "where": "city",
-                "food": 5,
-                "gold": 5,
+                "gold": 6,
+                "scope": {
+                  "test": "captured"
+                }
+              },
+              {
+                "kind": "happiness",
+                "amount": 3,
+                "per": "city",
                 "scope": {
                   "test": "captured"
                 }
@@ -5186,7 +5303,7 @@
       "decks": [
         "dominion"
       ],
-      "band": 1,
+      "band": 2,
       "line": "none",
       "rarity": "uncommon",
       "flavor": "The city turns out to cheer, and then goes back to work.",
@@ -5210,7 +5327,7 @@
           }
         }
       ],
-      "retired": true
+      "type": "economic"
     },
     "theResGestae": {
       "name": "The Res Gestae",
@@ -5469,16 +5586,18 @@
       ],
       "band": 2,
       "line": "none",
-      "effects": [],
-      "text": "On draft: every military unit you have gains 4 experience.",
-      "rarity": "uncommon",
-      "type": "military",
-      "onDraft": [
+      "effects": [
         {
-          "grant": "experience",
-          "amount": 4
+          "kind": "windfallRider",
+          "occasion": "tech",
+          "grant": {
+            "experienceAllMilitary": 2
+          }
         }
       ],
+      "text": "Each time you complete a technology, every military unit you have gains 2 experience.",
+      "rarity": "uncommon",
+      "type": "military",
       "flavor": "The recruits practised on the field outside the city."
     },
     "dominionTheGrassCrown": {
@@ -5705,6 +5824,87 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "The garrison bought stone from the local quarry."
+    },
+    "theLoyalProvinces": {
+      "name": "The Loyal Provinces",
+      "decks": [
+        "dominion"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "military",
+      "flavor": "The governors sent soldiers from every province.",
+      "effects": [
+        {
+          "kind": "combatLine",
+          "amount": 1,
+          "side": "both",
+          "when": {
+            "test": "always"
+          },
+          "scaled": {
+            "count": "authoritySurplus",
+            "per": 2,
+            "max": 5
+          }
+        }
+      ],
+      "text": "Your units gain +1 strength for every two points of spare authority, at most +5."
+    },
+    "theSoldiersHouseholds": {
+      "name": "The Soldiers' Households",
+      "decks": [
+        "dominion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The town provided for each family while its soldier was away.",
+      "effects": [
+        {
+          "kind": "levy",
+          "after": {
+            "on": "citizenSpent",
+            "every": 10,
+            "turns": 10,
+            "effects": [
+              {
+                "kind": "happiness",
+                "amount": 3,
+                "per": "city"
+              }
+            ]
+          }
+        }
+      ],
+      "needsLevy": true,
+      "text": "Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns."
+    },
+    "theVictorsWorks": {
+      "name": "The Victor's Works",
+      "decks": [
+        "dominion"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The first coins paid local builders.",
+      "effects": [
+        {
+          "kind": "purchaseRider",
+          "on": "all",
+          "currency": "gold",
+          "scope": {
+            "test": "captured"
+          },
+          "percent": -50,
+          "class": {}
+        }
+      ],
+      "text": "In towns you captured, your gold buys 100% more."
     }
   },
   "doctrines": {

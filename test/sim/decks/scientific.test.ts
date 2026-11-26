@@ -155,6 +155,8 @@ const DEALT_CHARTERS: readonly OrderId[] = [
   'thePrintersCharter',
   'theGunfoundersCharter',
   'theClosedBook',
+  'theBreachingBatteries',
+  'stargazersCharter',
 ];
 
 /**
@@ -186,8 +188,8 @@ describe('the rows', () => {
     // R3 added two (The Kept Secret and The Curators of Works) and retired
     // The Prize Essay, which stays in the file for saves. DS6 added The
     // Scribes and The Apprentices.
-    expect(DECK).toHaveLength(120);
-    expect(new Set(DECK).size).toBe(120);
+    expect(DECK).toHaveLength(122);
+    expect(new Set(DECK).size).toBe(122);
     for (const id of CURRENT) {
       const def = orderDef(id);
       expect(def.decks, id).toEqual(['scientific']);
@@ -225,7 +227,7 @@ describe('the rows', () => {
     const perBand = [0, 1, 2, 3, 4].map(
       (band) => CURRENT.filter((id) => orderDef(id).band === band).length,
     );
-    expect(perBand).toEqual([9, 19, 19, 14, 5]);
+    expect(perBand).toEqual([9, 19, 20, 15, 5]);
   });
 
   it('splits into live rows with effects and deferred rows with a sentence, and nothing between', () => {
@@ -240,7 +242,7 @@ describe('the rows', () => {
     // a commission: 68 became 77. R3 retired The Prize Essay and added two
     // live rows: 77 became 78. DS1 retired twelve: 78 became 66. DS6 added
     // two: 66 became 68.
-    expect(LIVE).toHaveLength(66);
+    expect(LIVE).toHaveLength(68);
     expect(DEFERRED).toEqual([]);
     for (const id of LIVE) {
       const def = orderDef(id);
@@ -703,7 +705,7 @@ describe('the Scientific deck: the sheet', () => {
     expect(status.get('Shared'), 'the shared status counts').toEqual(byStatus(shared));
     expect(types.get('Shared'), 'the shared type counts').toEqual(byType(shared));
     // The shared charters have their own table.
-    expect(sheet.filter(isCharterRow)).toHaveLength(12);
+    expect(sheet.filter(isCharterRow)).toHaveLength(14);
   });
 });
 
@@ -776,12 +778,12 @@ describe('the live rows’ effects', () => {
 
 describe('the research charters', () => {
   it('names the twelve live Scientific charter technologies and preserves retired technologies', () => {
-    expect(CHARTERS).toHaveLength(12);
+    expect(CHARTERS).toHaveLength(14);
     const techs = CHARTERS.map((id) => orderDef(id).charter!.unlocks.tech);
     // The fourteenth charter technology, Scholasticism, belongs to the shared
     // The Schoolmen's Charter in the shared file (Devotion batch DV2).
     const own = CHARTER_TECH_IDS.filter((tech) => !['scholasticism', 'herbals', 'astronomy', 'navalGunnery', 'liturgy', 'medicine', 'militaryArchitecture'].includes(tech));
-    expect(CHARTER_TECH_IDS).toHaveLength(19);
+    expect(CHARTER_TECH_IDS).toHaveLength(21);
     expect(new Set(techs)).toEqual(new Set(own));
     expect(techs).toHaveLength(own.length);
     for (const id of CHARTERS) {
@@ -1190,34 +1192,11 @@ describe('batch DS6: the new and changed cards', () => {
     expect(player.sciencePool).toBeCloseTo(before + (price('monument') + price('shrine')) / 5);
   });
 
-  it('Illuminated Treatises: a Library pays culture and a Monument pays science, each without the other', () => {
-    // Batch DS6 changed the card: it asked for both buildings in one town.
+  it('Illuminated Treatises grants one tenth of the research cost in culture', () => {
     const g = game();
-    const city = found(g.state, 0);
-    slot(g.state, 0, 'illuminatedTreatises' as OrderId);
-    const paid = () => {
-      const lines = explainCity(g.state, city).lines.filter((line) =>
-        line.source.startsWith('Order · Illuminated Treatises'),
-      );
-      return {
-        science: lines.reduce((sum, line) => sum + line.science, 0),
-        culture: lines.reduce((sum, line) => sum + line.culture, 0),
-      };
-    };
-    expect(paid()).toEqual({ science: 0, culture: 0 });
-    city.buildings.push('library');
-    refreshCityDerived(g.state, city);
-    bumpRevision(g.state);
-    expect(paid()).toEqual({ science: 0, culture: 1 });
-    city.buildings.splice(city.buildings.indexOf('library'), 1);
-    city.buildings.push('monument');
-    refreshCityDerived(g.state, city);
-    bumpRevision(g.state);
-    expect(paid()).toEqual({ science: 1, culture: 0 });
-    city.buildings.push('library');
-    refreshCityDerived(g.state, city);
-    bumpRevision(g.state);
-    expect(paid()).toEqual({ science: 1, culture: 1 });
+    slot(g.state, 0, 'illuminatedTreatises');
+    const grants = windfallPayout(g.state, 0, 'tech', 0, 0, { tech: 'mining', techCost: 100 }).grants;
+    expect(grants).toContainEqual(expect.objectContaining({ card: 'illuminatedTreatises', yield: 'culture', amount: 10 }));
   });
 
   it('The House of Wisdom keeps only its +30% toward wonders in a town working an Academy', () => {

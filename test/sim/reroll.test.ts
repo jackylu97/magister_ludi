@@ -1,30 +1,3 @@
-/**
- * The reroll: faith buys another hand (schema 71, ruled 2026-09-06 —
- * `docs/history/fewer-things.md` §1's *"the dice go entirely; faith rerolls a draft"*).
- *
- * Three claims, and the file is in that order:
- *
- *   · **the price**, which is base × the age × the exponent per reroll taken,
- *     printed as an ordered list of differences whose fold *is* the figure — so
- *     the button's number and the bank's charge cannot disagree;
- *   · **the redeal**, drawn inside the command from `state.rng`, so the same
- *     seed rerolls to the same hand and a replay is a replay;
- *   · **what it deliberately leaves alone** — the pity a pass banks, the meter
- *     the draft spent, and a belief hand's price, which is nothing.
- *
- * The tally the shrine engine reads (`SlottedOrder.rerollsSeen`) is written here
- * and nowhere else, so it is pinned here too.
- *
- * **The heavy hands** join at the foot (schema 85, ruled 2026-09-07 — item q,
- * `docs/early-pacing.md` §2f): a Doctrine draft and a great-person draft are
- * rerolled by the same verb, through the same door, on the same lifetime count,
- * at **twice** the Order price. What that section holds still is the arithmetic
- * (a printed line, never a hidden multiplier), the one ladder (rerolling any of
- * the three makes all three dearer), the redeal each hand's own dealer draws, and
- * the two things the doubling did *not* reach — the shrine engine's tally and the
- * belief hand's free first asking.
- */
-
 import { describe, expect, it } from 'vitest';
 
 import { type Command, applyCommand } from '../../src/sim/commands';
@@ -43,10 +16,10 @@ import {
   settleReroll,
 } from '../../src/sim/religion';
 import { RELIGION } from '../../src/sim/religionData';
-import { drawDoctrineOffer, drawOrderOffer } from '../../src/sim/statecraft';
-import { governmentDef, poolDoctrines, slotLayout } from '../../src/sim/statecraftData';
+import { drawDoctrineOffer, drawOrderOffer, tallyOf } from '../../src/sim/statecraft';
+import { type OrderId, governmentDef, poolDoctrines, slotLayout } from '../../src/sim/statecraftData';
 import { drawGreatPersonOffer } from '../../src/sim/greatPeople';
-import { type Family, greatPersonDef } from '../../src/sim/greatPeopleData';
+import { type Family, LIVE_GREAT_PERSON_IDS, greatPersonDef } from '../../src/sim/greatPeopleData';
 import { type GameState, playerById, bumpRevision } from '../../src/sim/state';
 import { ABILITY_TECH } from '../../src/sim/techData';
 import { createGame } from './newGameHelpers';
@@ -130,12 +103,12 @@ function nameDrafting(seed = 7, faith = 500, family?: Family) {
 // --- the price --------------------------------------------------------------
 
 describe('what a reroll costs', () => {
-  it('starts at the ruled thirty-five and folds to its own lines', () => {
+  it('starts at the Order base price and folds to its own lines', () => {
     const g = drafting();
     const price = explainRerollCost(g.state, 0);
-    expect(RELIGION.reroll.base).toBe(35);
-    expect(price.total).toBe(35);
-    expect(price.lines).toEqual([{ source: 'A fresh hand', amount: 35 }]);
+    expect(RELIGION.reroll.base.order).toBe(25);
+    expect(price.total).toBe(25);
+    expect(price.lines).toEqual([{ source: 'A fresh hand', amount: 25 }]);
     // Rule 5, for a price: the fold *is* the figure.
     expect(price.lines.reduce((sum, line) => sum + line.amount, 0)).toBe(price.total);
   });
@@ -145,16 +118,16 @@ describe('what a reroll costs', () => {
     const sc = playerById(g.state, 0)!.statecraft;
     const seen: number[] = [];
     for (let taken = 0; taken < 6; taken++) {
-      sc.rerollsTaken = taken;
+      sc.pendingOrder!.paidRerolls = taken;
       seen.push(nextRerollCost(g.state, 0));
     }
-    expect(seen).toEqual([35, 47, 63, 86, 116, 156]);
+    expect(seen).toEqual([25, 50, 100, 200, 400, 800]);
     // And the rise is a line of its own, so the button can say why.
-    sc.rerollsTaken = 2;
+    sc.pendingOrder!.paidRerolls = 2;
     const price = explainRerollCost(g.state, 0);
     expect(price.lines).toEqual([
-      { source: 'A fresh hand', amount: 35 },
-      { source: '2 rerolls already taken', amount: 28 },
+      { source: 'A fresh hand', amount: 25 },
+      { source: '2 rerolls already taken', amount: 75 },
     ]);
   });
 
@@ -163,15 +136,15 @@ describe('what a reroll costs', () => {
     const player = playerById(g.state, 0)!;
     // Æra III: `highestAge` reads the deepest node held.
     learn(g.state, 0, 'ironWorking');
-    expect(nextRerollCost(g.state, 0)).toBe(56);
+    expect(nextRerollCost(g.state, 0)).toBe(40);
     expect(explainRerollCost(g.state, 0).lines).toEqual([
-      { source: 'A fresh hand', amount: 35 },
-      { source: 'Æra III', amount: 21 },
+      { source: 'A fresh hand', amount: 25 },
+      { source: 'Æra III', amount: 15 },
     ]);
     // Both riders at once, folded in one order and floored once.
-    player.statecraft.rerollsTaken = 3;
-    expect(nextRerollCost(g.state, 0)).toBe(137);
-    expect(explainRerollCost(g.state, 0).lines.reduce((s, l) => s + l.amount, 0)).toBe(137);
+    player.statecraft.pendingOrder!.paidRerolls = 3;
+    expect(nextRerollCost(g.state, 0)).toBe(320);
+    expect(explainRerollCost(g.state, 0).lines.reduce((s, l) => s + l.amount, 0)).toBe(320);
   });
 });
 
@@ -200,7 +173,7 @@ describe('when a reroll is refused', () => {
 
   it('refuses a bank that cannot pay, and says both figures', () => {
     const g = drafting(7, 12);
-    expect(rerollError(g.state, 0)).toBe('A second reading asks 35 faith and Ada has 12');
+    expect(rerollError(g.state, 0)).toBe('A second reading asks 25 faith and Ada has 12');
   });
 
   it('leaves the state byte-identical when it refuses — generator included', () => {
@@ -219,12 +192,33 @@ describe('the redeal', () => {
     const player = playerById(g.state, 0)!;
     const first = player.statecraft.pendingOrder!.options;
     expect(dispatch(g, { type: 'rerollOffer', playerId: 0 } as Command).ok).toBe(true);
-    expect(player.faithPool).toBe(500 - 35);
+    expect(player.faithPool).toBe(500 - 25);
     expect(player.statecraft.rerollsTaken).toBe(1);
     expect(player.statecraft.pendingOrder?.options).not.toBe(first);
     expect(player.statecraft.pendingOrder?.options.length).toBe(first.length);
     // And the next one is dearer, which the button prints before the click.
-    expect(nextRerollCost(g.state, 0)).toBe(47);
+    expect(nextRerollCost(g.state, 0)).toBe(50);
+  });
+
+  it('counts only paid gold rerolls as purchases and pays their renown riders', () => {
+    const g = drafting();
+    const player = g.state.players[0]!;
+    const sc = player.statecraft;
+    const cards = ['theBrokersRedraw', 'theDoubleEntry', 'thePatronsLedger', 'theVotiveAccounts'] as OrderId[];
+    for (const card of cards) sc.slots.push({ card, sealedUntil: g.state.turn });
+    player.gold = 1000;
+    sc.freeRerolls = 1;
+    bumpRevision(g.state);
+    const renown = player.renownPool;
+    const spent = player.goldSpent;
+    expect(settleReroll(g.state, player, 'gold')?.paid).toBe(0);
+    expect(settleReroll(g.state, player, 'faith')?.paid).toBe(25);
+    expect(tallyOf(sc, 'theVotiveAccounts' as OrderId)).toBe(0);
+    expect(player.renownPool).toBe(renown);
+    expect(settleReroll(g.state, player, 'gold')?.paid).toBe(150);
+    expect(player.goldSpent - spent).toBe(150);
+    expect(tallyOf(sc, 'theVotiveAccounts' as OrderId)).toBe(1);
+    expect(player.renownPool - renown).toBeCloseTo(30);
   });
 
   it('deals the same replacement hand from the same seed', () => {
@@ -352,17 +346,17 @@ describe('a belief hand’s own ladder', () => {
     // The second asking is priced: the base at Æra I, one paid asking's worth
     // of exponent — 35 — and nothing of the Order ladder moves.
     const price = nextBeliefRerollCost(g.state, 0);
-    expect(price).toBe(RELIGION.reroll.base);
+    expect(price).toBe(RELIGION.reroll.base.belief);
     expect(explainBeliefRerollCost(g.state, 0).lines.map((line) => line.source))
       .toContain('Asking the gods again');
     expect(dispatch(g, { type: 'rerollOffer', playerId: 0 } as Command).ok).toBe(true);
     expect(player.faithPool).toBe(160 - price);
     expect(player.pantheon.pending?.rerolls).toBe(2);
     expect(player.statecraft.rerollsTaken).toBe(0);
-    expect(nextRerollCost(g.state, 0)).toBe(RELIGION.reroll.base);
+    expect(nextRerollCost(g.state, 0)).toBe(RELIGION.reroll.base.order);
     // A third asking climbs the hand's ladder.
     expect(nextBeliefRerollCost(g.state, 0))
-      .toBe(Math.floor(RELIGION.reroll.base * RELIGION.reroll.exponent));
+      .toBe(Math.floor(RELIGION.reroll.base.belief * RELIGION.reroll.beliefExponent));
     // The rung rides through every redeal, and the pick asks nothing more.
     expect(player.pantheon.pending?.rungCost).toBe(40);
     expect(dispatch(g, { type: 'chooseBelief', playerId: 0, optionIndex: 0 } as Command).ok)
@@ -414,73 +408,72 @@ describe('a belief hand’s own ladder', () => {
     expect(rerollKindFor(player)).toBe('order');
     const outcome = settleReroll(g.state, player);
     expect(outcome?.kind).toBe('order');
-    expect(outcome?.paid).toBe(35);
+    expect(outcome?.paid).toBe(25);
     // The free hand is untouched: one verb, and it answers the one that costs.
     expect(player.pantheon.pending.options).toEqual(gods);
   });
 });
 
-// --- the heavy hands --------------------------------------------------------
-
-/**
- * **Twice the Order price, on the one ladder** (ruled 2026-09-07, item q).
- *
- * The claims, in the order a player meets them: the doubling is a *line* of the
- * fold rather than a multiplier hidden inside the figure; the count is shared, so
- * asking for one hand again makes every hand dearer; the door is the same one;
- * the redeal is each hand's own dealer, with the narrowing kept; and the two
- * things the ruling deliberately did not reach.
- */
-describe('a Doctrine hand and a name, at twice the price', () => {
-  it('doubles the Order price and prints the doubling as a line of its own', () => {
-    const g = doctrineDrafting();
-    const order = explainRerollCost(g.state, 0, 'order');
-    const doctrine = explainRerollCost(g.state, 0, 'doctrine');
-    expect(RELIGION.reroll.heavyMultiple).toBe(2);
-    expect(doctrine.total).toBe(order.total * RELIGION.reroll.heavyMultiple);
-    // Rule 5: the fold *is* the figure, and the last line is what the doubling
-    // is answerable for — never a factor applied beside the list.
-    expect(doctrine.lines.reduce((sum, line) => sum + line.amount, 0)).toBe(doctrine.total);
-    expect(doctrine.lines.slice(0, order.lines.length)).toEqual(order.lines);
-    expect(doctrine.lines).toHaveLength(order.lines.length + 1);
-    const doubling = doctrine.lines[doctrine.lines.length - 1]!;
-    expect(doubling.amount).toBe(order.total);
-    // And no figure in the words: the amount carries it.
-    expect(doubling.source).not.toMatch(/\d/);
+describe('each draft has its own reroll price', () => {
+  it('refuses every reroll when the last eligible name was taken and lets the player close the hand', () => {
+    const g = nameDrafting(7, 1000, 'scholar');
+    const player = playerById(g.state, 0)!;
+    player.gold = 1000;
+    player.statecraft.orders.push('theBrokersRedraw');
+    player.statecraft.slots.push({ card: 'theBrokersRedraw', sealedUntil: 0 });
+    g.state.recruited.push(...LIVE_GREAT_PERSON_IDS.filter(id => greatPersonDef(id).family === 'scholar'));
+    bumpRevision(g.state);
+    for (const stock of [0, 1]) {
+      player.statecraft.freeRerolls = stock;
+      bumpRevision(g.state);
+      for (const currency of ['faith', 'gold'] as const) {
+        const before = snapshotState(g.state);
+        const result = applyCommand(g.state, { type: 'rerollOffer', playerId: 0, currency });
+        expect(result).toEqual({ ok: false, error: expect.stringContaining('No great person remains') });
+        expect(snapshotState(g.state)).toEqual(before);
+      }
+    }
+    expect(applyCommand(g.state, { type: 'chooseGreatPerson', playerId: 0, optionIndex: 0 })).toMatchObject({
+      ok: true,
+      greatPersonOfferRefreshed: expect.stringContaining('already been called'),
+    });
+    expect(player.greatPersonOffer).toBeUndefined();
   });
 
-  it('prices a name the same way, in its own words', () => {
-    const g = nameDrafting();
-    const name = explainRerollCost(g.state, 0, 'greatPerson');
-    expect(name.total).toBe(nextRerollCost(g.state, 0) * RELIGION.reroll.heavyMultiple);
-    const doctrineLines = explainRerollCost(g.state, 0, 'doctrine').lines;
-    expect(name.lines[name.lines.length - 1]!.source).not.toBe(
-      doctrineLines[doctrineLines.length - 1]!.source,
-    );
+  it('lists the base price for each hand', () => {
+    const g = drafting();
+    for (const [kind, base] of [['order', 25], ['doctrine', 100], ['greatPerson', 50]] as const) {
+      const price = explainRerollCost(g.state, 0, kind);
+      expect(price.lines).toEqual([{ source: 'A fresh hand', amount: base }]);
+      expect(price.total).toBe(base);
+    }
   });
 
-  it('climbs the ladder and the age with the Order draft, then doubles what it came to', () => {
+  it('applies the age multiplier to each paid reroll of that hand', () => {
     const g = doctrineDrafting();
     const player = playerById(g.state, 0)!;
     learn(g.state, 0, 'ironWorking');
-    player.statecraft.rerollsTaken = 3;
-    // The Order draft's own figure at this point on the ladder — 137 (pinned
-    // above) — and the heavy hand is that, twice.
-    expect(nextRerollCost(g.state, 0)).toBe(137);
-    expect(nextRerollCost(g.state, 0, 'doctrine')).toBe(274);
+    player.statecraft.pendingDoctrine!.paidRerolls = 3;
+    expect(nextRerollCost(g.state, 0)).toBe(40);
+    expect(nextRerollCost(g.state, 0, 'doctrine')).toBe(1280);
+    expect(nextRerollCost(g.state, 0, 'greatPerson')).toBe(80);
   });
 
-  it('spends one lifetime count: asking for a doctrine makes the next Order dearer', () => {
+  it('spends the stock first, doubles the paid price and resets it on a new deal', () => {
     const g = doctrineDrafting();
     const player = playerById(g.state, 0)!;
-    expect(nextRerollCost(g.state, 0)).toBe(35);
+    const sc = player.statecraft;
+    sc.freeRerolls = 1;
     expect(dispatch(g, { type: 'rerollOffer', playerId: 0 } as Command).ok).toBe(true);
-    expect(player.faithPool).toBe(500 - 70);
-    expect(player.statecraft.rerollsTaken).toBe(1);
-    // The whole of "on the same ladder": every kind is dearer now.
-    expect(nextRerollCost(g.state, 0)).toBe(47);
-    expect(nextRerollCost(g.state, 0, 'doctrine')).toBe(94);
-    expect(nextRerollCost(g.state, 0, 'greatPerson')).toBe(94);
+    expect(player.faithPool).toBe(500);
+    expect(nextRerollCost(g.state, 0, 'doctrine')).toBe(100);
+    expect(dispatch(g, { type: 'rerollOffer', playerId: 0 } as Command).ok).toBe(true);
+    expect(player.faithPool).toBe(400);
+    expect(nextRerollCost(g.state, 0, 'doctrine')).toBe(200);
+    expect(nextRerollCost(g.state, 0, 'order')).toBe(25);
+    expect(nextRerollCost(g.state, 0, 'greatPerson')).toBe(50);
+    sc.pendingDoctrine = drawDoctrineOffer(g.state, player, governmentDef(sc.government).tier);
+    expect(nextRerollCost(g.state, 0, 'doctrine')).toBe(100);
   });
 
   it('deals the Doctrine hand again from the seat’s own tier, and the same seed deals the same', () => {
@@ -542,7 +535,7 @@ describe('a Doctrine hand and a name, at twice the price', () => {
     // Enough for an Order hand and not for a heavy one — the exact seam the
     // doubling opens, and the state must come out of it unchanged.
     const g = doctrineDrafting(7, 40);
-    expect(rerollError(g.state, 0)).toBe('A second reading asks 70 faith and Ada has 40');
+    expect(rerollError(g.state, 0)).toBe('A second reading asks 100 faith and Ada has 40');
     const before = snapshotState(g.state);
     expect(applyCommand(g.state, { type: 'rerollOffer', playerId: 0 } as Command).ok).toBe(false);
     expect(snapshotState(g.state)).toEqual(before);

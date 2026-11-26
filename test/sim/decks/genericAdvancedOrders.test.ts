@@ -49,7 +49,7 @@ describe('The Long Memory', () => {
 
     expect(canDeal()).toBe(false);
     draft(state, PROGRAMME);
-    seat(state, PROGRAMME, 0);
+    expect(sc.slots.every(slot => slot === null)).toBe(true);
     expect(canDeal()).toBe(false);
 
     draft(state, KILNS);

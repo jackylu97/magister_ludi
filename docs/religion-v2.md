@@ -183,29 +183,13 @@ does not hold. Two empires may hold the same god (batch R2a; the user,
 
 ## The reroll (schema 71; the belief ladder the same evening; the heavy hands at 85)
 
-`rerollOffer {playerId}` deals a draft again — one verb, four hands, two ladders:
+`rerollOffer` deals the current hand again. Each new draft starts at its own base price.
 
-- An **Order** hand costs faith — `RELIGION.reroll`,
-  `floor(base × ageMultiplier[age] × exponent^rerollsTaken)`, 35 to start at
-  ×1.35 a use, gated on Chronology's Long Count ability — and raises
-  `PlayerStatecraft.rerollsTaken` (lifetime, never reset) and
-  `SlottedOrder.rerollsSeen` on every chair.
-- A **Doctrine** hand and a **great-person** hand cost **twice** that (item q,
-  2026-09-07): the same ladder, the same age table, the same door and the same
-  lifetime count, times `RELIGION.reroll.heavyMultiple` — printed as a line of
-  `explainRerollCost`'s fold ("A Doctrine is kept for good", "A name the whole
-  world is drawing on"), never as a hidden factor. **One ladder for the three**:
-  rerolling any of them makes the next reroll of all of them dearer. Neither
-  raises `rerollsSeen` — The Votive Tally is written on the Order draft and says
-  so. The redeal is each hand's own dealer: a Doctrine at the seat's own
-  government tier, a name into `GreatPersonOffer.family` when the hand was dealt
-  narrow (The Academy's bought scholar draft is rerollable, and is redealt as
-  scholars).
-- A **belief** hand — the pantheon's or a prophet's — asks nothing the **first**
-  time and faith after that: `explainBeliefRerollCost`, the same base and age
-  multiplier with the exponent raised to the paid askings **on this hand**
-  (`BeliefOffer.rerolls`), reset with the next hand, no door, entirely separate
-  from the Order count. The offer card prints the next asking's price.
+- An Order costs 25 faith, a Doctrine 100 faith, and a great person 50 faith. The age multipliers are 1, 1, 1.6 and 2.2. Each paid reroll of the same hand doubles its next price.
+- Beliefs have a free first reroll. Further rerolls start at 35 faith, use the same age multipliers, and increase by a factor of 1.35 per paid reroll.
+- A free first reroll takes precedence over the player's stock of free rerolls. The stock pays before either bank. A free reroll leaves the next paid price unchanged.
+- The Brokers' Redraw allows the player to spend gold on any hand at three times its price before faith discounts. A paid gold reroll counts as a gold purchase. A paid faith reroll counts as faith spent.
+- Each Order reroll raises `rerollsSeen` on each seated Order. A Doctrine redeal keeps its government tier. A great-person redeal keeps its family restriction.
 
 `rerollKindFor` decides which hand the verb answers when a seat holds several:
 Order · Doctrine · belief · name, which is `firstBlocker`'s order — the order the

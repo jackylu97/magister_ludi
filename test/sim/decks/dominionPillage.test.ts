@@ -256,7 +256,7 @@ describe('Dominion D3 — where a grant lands', () => {
     expect(windfallPayoutIsEmpty(windfallPayout(state, 0, 'discovery'))).toBe(true);
   });
 
-  it('Spoils of War pay 50 gold beside the salvage and 15 culture, on every pillage', () => {
+  it('Spoils of War pays 15 culture immediately and leaves the salvage unchanged', () => {
     // Batch DS2's new effect. The old card paid production to the nearest
     // town and culture on the first pillage of a turn only. The grant is a
     // rider of its own, so it lands in the treasury beside the salvage the
@@ -267,18 +267,17 @@ describe('Dominion D3 — where a grant lands', () => {
     const grants = (): [string, number][] =>
       windfallPayout(state, 0, 'pillage').grants.map((line) => [line.yield, line.amount]);
     expect(grants()).toEqual([
-      ['gold', 50],
       ['culture', 15],
     ]);
     const gold = player.gold;
     const hammers = home.hammerBasket;
     const salvage = pillageAt(state, raider, farm).gold;
-    expect(player.gold - gold).toBe(salvage + 50);
+    expect(player.gold - gold).toBe(salvage);
+    expect(tallyOf(player.statecraft, 'spoilsOfWar' as OrderId)).toBe(1);
     expect(home.hammerBasket).toBe(hammers);
     // The culture has no once-a-turn limit now, so the next raid in the same
     // turn is paid it again.
     expect(grants()).toEqual([
-      ['gold', 50],
       ['culture', 15],
     ]);
   });
@@ -443,7 +442,7 @@ describe('Dominion D3 — the words', () => {
   it('describes each card in a first-time player’s words', () => {
     const said = (id: string): string[] => describeCard(id as never).map((c) => stripRefs(c.text));
     expect(said('theOutriders')).toEqual(['clearing a barbarian camp grants +20 production to every city']);
-    expect(said('spoilsOfWar')).toEqual(['pillaging grants +50 gold', 'pillaging grants +15 culture']);
+    expect(said('spoilsOfWar')).toEqual(['Scaler', 'Gains +3 gold each time you pillage a hex or you plunder a trader', 'pillaging or plundering a caravan grants +15 culture']);
     expect(said('armouryGuilds')).toEqual([
       'losing a unit grants production equal to its strength to your nearest city with an Armoury',
     ]);

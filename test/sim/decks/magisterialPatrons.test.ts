@@ -95,7 +95,7 @@ function know(state: GameState, tech: TechId | undefined, held: boolean): void {
 function seat(state: GameState, card: OrderId): void {
   const sc = playerById(state, 0)!.statecraft;
   if (!sc.orders.includes(card)) sc.orders.push(card);
-  sc.slots.push({ card, sealedUntil: state.turn });
+  if (!orderDef(card).commission) sc.slots.push({ card, sealedUntil: state.turn });
   bumpRevision(state);
 }
 

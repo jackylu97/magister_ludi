@@ -260,6 +260,11 @@ describe('the register of short forms', () => {
     expect(seen).toBeGreaterThan(10);
   });
 
+  it('shows how siege hits affect stored production on the Sapping page', () => {
+    const line = bookLines('sapping').find(text => text.includes('per hit on its city'));
+    expect(line).toMatch(/siege units remove 5% of the production stored for the Magnum Opus/i);
+  });
+
   it('keeps a longer row on its sentence rather than drop a fact', () => {
     // A scope, a cap or a condition is a fact the short form cannot say, so the
     // row goes back to the sentence (`onlyFields`).

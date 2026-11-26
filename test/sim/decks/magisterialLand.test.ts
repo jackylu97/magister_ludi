@@ -87,7 +87,8 @@ const REFUND_RATE = RULES.production.wonderRefundGoldPerHammer;
 function seat(state: GameState, card: OrderId, playerId = 0): void {
   const sc = playerById(state, playerId)!.statecraft;
   if (!sc.orders.includes(card)) sc.orders.push(card);
-  sc.slots.push({ card, sealedUntil: state.turn });
+  if (card === ENVIOUS) (sc.commissionsFulfilled ??= []).push({card, turn: state.turn});
+  else if (!orderDef(card).commission) sc.slots.push({ card, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -175,9 +176,9 @@ describe('Magisterial batch MG9: the rows', () => {
     // Batch DS7 gave The Envious Eye and The Ideal City shorter texts with the
     // same effects.
     expect(orderDef(ENVIOUS).text).toBe(
-      'When a rival finishes a wonder you were building, your production moves to the next item.',
+      'Goal: complete two wonders. Reward: when a rival finishes a wonder you were building, your production is not lost and applied to the next item.',
     );
-    expect(orderDef(ENVIOUS).effects).toEqual([{ kind: 'rule', rule: 'wonderHammersMoveOn' }]);
+    expect(orderDef(ENVIOUS).commission?.reward).toEqual([{ lasting: [{ kind: 'rule', rule: 'wonderHammersMoveOn' }] }]);
     expect(orderDef(IDEAL).text).toBe(
       'Goal: have one town hold two wonders and work two great-person works. Reward: that town\'s culture, science and production are doubled.',
     );
@@ -204,7 +205,8 @@ describe('Magisterial batch MG9: the rows', () => {
     ]);
     expect(words(CUSTODIANS)).toEqual(['+4 combat strength while standing on a great-person work']);
     expect(words(ENVIOUS)).toEqual([
-      'when a rival completes a wonder one of your cities was building, the production that city put into it moves to the next item in its queue',
+      'Commission',
+      'Goal: complete 2 wonders. Reward: when a rival completes a wonder one of your cities was building, the production that city put into it moves to the next item in its queue',
     ]);
     expect(words(IDEAL)).toEqual([
       'Commission',

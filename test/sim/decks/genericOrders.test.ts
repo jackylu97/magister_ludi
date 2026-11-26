@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
-import { explainCommission, explainCommissionChair } from '../../../src/ai/value';
+import { explainCommission } from '../../../src/ai/value';
 import { bestMeleeFor, foundCityAt, growthThreshold, spawnTileFor } from '../../../src/sim/cities';
 import { previewCombat } from '../../../src/sim/combat';
 import { applyCommand } from '../../../src/sim/commands';
 import { commissionProgress, runCommissions } from '../../../src/sim/commissions';
 import { bumpRevision, createUnit, type GameState } from '../../../src/sim/state';
-import { cardCityStat, explainCardCityYields, slotOrderError, slotTypesOf } from '../../../src/sim/statecraft';
+import { cardCityStat, explainCardCityYields, slotOrderError } from '../../../src/sim/statecraft';
 import type { OrderId } from '../../../src/sim/statecraftData';
 import { explainCity, productionModifiers } from '../../../src/sim/yields/town';
 import { at, bareState } from '../improvementHelpers';
@@ -19,12 +19,9 @@ function seatOrders(state: GameState, ...orders: OrderId[]): void {
   bumpRevision(state);
 }
 
-function seatCommission(state: GameState, card: OrderId): number {
-  const player = state.players[0]!;
-  player.statecraft.orders.push(card);
-  const chair = slotTypesOf(player.statecraft).indexOf('wildcard');
-  expect(applyCommand(state, { type: 'slotOrder', playerId: 0, cardId: card, slotIndex: chair }).ok).toBe(true);
-  return chair;
+function holdCommission(state: GameState, card: OrderId): void {
+  state.players[0]!.statecraft.orders.push(card);
+  bumpRevision(state);
 }
 
 describe('Generic population commissions', () => {
@@ -38,24 +35,19 @@ describe('Generic population commissions', () => {
     rival.population = 30;
     const player = state.players[0]!;
     const card = 'theLandRegister';
-    const chair = seatCommission(state, card);
+    holdCommission(state, card);
     const linesFor = (city: typeof capital) => explainCardCityYields(state, city).filter((line) => line.card === card);
     expect(commissionProgress(state, 0, card)[0]).toMatchObject({ have: 29, need: 30, met: false });
     expect(runCommissions(state)).toEqual([]);
     expect(linesFor(capital)).toEqual([]);
     expect(explainCommission(card, valueContext(state, player))!.total).toBeGreaterThan(0);
 
-    // A reached goal keeps no tally. It can be met while unseated and paid once reseated.
-    state.turn = player.statecraft.slots[chair]!.sealedUntil;
-    expect(applyCommand(state, { type: 'unslotOrder', playerId: 0, slotIndex: chair }).ok).toBe(true);
     second.population += 1;
     bumpRevision(state);
     expect(commissionProgress(state, 0, card)[0]).toMatchObject({ have: 30, need: 30, met: true });
-    expect(runCommissions(state)).toEqual([]);
-    expect(applyCommand(state, { type: 'slotOrder', playerId: 0, cardId: card, slotIndex: chair }).ok).toBe(true);
     expect(runCommissions(state).map((report) => report.card)).toEqual([card]);
-    expect(player.statecraft.slots[chair]).toBeNull();
-    expect(slotOrderError(state, 0, card, chair)).toMatch(/fulfilled/);
+    expect(player.statecraft.slots[0]).toBeNull();
+    expect(slotOrderError(state, 0, card, 0)).toMatch(/commission/);
 
     const newTown = foundCityAt(state, 0, at(state, 3, 10));
     second.population = 9;
@@ -77,7 +69,7 @@ describe('Generic population commissions', () => {
     for (const town of [...towns, rival]) town.population = 20;
     fourth.population = 19;
     const card = 'theMasterPlan';
-    const chair = seatCommission(state, card);
+    holdCommission(state, card);
     const opus = { kind: 'building', id: 'theMagnumOpus' } as const;
     const ordinary = { kind: 'building', id: 'granary' } as const;
     const modifiers = (city: typeof fourth, toward: typeof opus | typeof ordinary) =>
@@ -90,8 +82,8 @@ describe('Generic population commissions', () => {
     bumpRevision(state);
     expect(commissionProgress(state, 0, card)[0]).toMatchObject({ have: 4, need: 4, met: true });
     expect(runCommissions(state).map((report) => report.card)).toEqual([card]);
-    expect(state.players[0]!.statecraft.slots[chair]).toBeNull();
-    expect(slotOrderError(state, 0, card, chair)).toMatch(/fulfilled/);
+    expect(state.players[0]!.statecraft.slots[0]).toBeNull();
+    expect(slotOrderError(state, 0, card, 0)).toMatch(/commission/);
     fourth.population = 18;
     state.turn += 1;
     bumpRevision(state);
@@ -101,7 +93,7 @@ describe('Generic population commissions', () => {
     expect(modifiers(rival, opus)).toEqual([]);
   });
 
-  it('prices the growth of four separate towns before offering a chair to The Master Plan', () => {
+  it('prices the growth of four separate towns when drafting The Master Plan', () => {
     const state = bareState(30, 12);
     const towns = [3, 9, 15, 21].map((col) => foundCityAt(state, 0, at(state, col, 5)));
     const player = state.players[0]!;
@@ -120,7 +112,6 @@ describe('Generic population commissions', () => {
     const near = valueContext(state, player);
     expect(commissionProgress(state, 0, card)[0]).toMatchObject({ have: 0, need: 4, met: false });
     expect(explainCommission(card, near)!.total).toBeGreaterThan(far);
-    expect(explainCommissionChair(card, near)!.total).toBe(0);
   });
 });
 

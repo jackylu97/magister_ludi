@@ -54,7 +54,7 @@ already hold. Two empires may hold the same god (batch R2a, 2026-10-28).
 | Lord of the Sea | water | +1 production and +1 gold on every hex with a Fishing Boat. |
 | God of the Forge | war | Each military building gives +2 production. |
 | Rites of Blood | war | When one of your units dies in battle, gain faith equal to twice its strength. |
-| Oracle of the Crossroads | road | Scouts and settlers gain +1 movement and +1 sight. |
+| Oracle of the Crossroads | road | Gain one free reroll every eight turns. |
 | Sacred Fire | none | +2 production in every town. |
 | The Hermits | sun | Desert and tundra hexes gain +1 food and +1 faith. |
 | The Stone Hoard | stone | Mines and quarries on a resource gain +1 culture and +1 faith. |

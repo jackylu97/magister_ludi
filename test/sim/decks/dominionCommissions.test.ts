@@ -54,12 +54,9 @@ import {
   deckPoolOf,
   explainCardPercentYields,
   recordScalingOccasion,
-  slotOrderAt,
-  slotOrderError,
-  slotTypesOf,
   tallyOf,
 } from '../../../src/sim/statecraft';
-import { type CardType, type OrderId, orderDef, orderFitsSlot, orderIsDealt } from '../../../src/sim/statecraftData';
+import { type CardType, type OrderId, orderDef, orderIsDealt } from '../../../src/sim/statecraftData';
 import { unitDef, unitStampStrength } from '../../../src/sim/unitData';
 import { resetVisibility } from '../../../src/sim/visibility';
 import { openWar } from '../../../src/sim/wars';
@@ -118,17 +115,9 @@ function slot(state: GameState, id: OrderId): void {
   bumpRevision(state);
 }
 
-/** Seats a commission for seat 0 in the first empty chair it fits, through the slot verb. */
-function seatCommission(state: GameState, id: OrderId): void {
-  const player = seat(state, 0);
-  if (!player.statecraft.orders.includes(id)) player.statecraft.orders.push(id);
-  const chairs = slotTypesOf(player.statecraft);
-  const index = player.statecraft.slots.findIndex(
-    (held, chair) => held === null && orderFitsSlot(id, chairs[chair]!),
-  );
-  expect(index, 'an empty chair').toBeGreaterThanOrEqual(0);
-  expect(slotOrderError(state, 0, id, index)).toBeNull();
-  slotOrderAt(state, player, id, index);
+function holdCommission(state: GameState, id: OrderId): void {
+  const sc = seat(state, 0).statecraft;
+  if (!sc.orders.includes(id)) sc.orders.push(id);
   bumpRevision(state);
 }
 
@@ -173,7 +162,7 @@ function ovationTimed(state: GameState) {
 
 /** Seat 0 meets The Strongroom (a Commerce commission) at the next check. */
 function meetStrongroom(state: GameState): void {
-  slot(state, STRONGROOM);
+  holdCommission(state, STRONGROOM);
   seat(state, 0).gold = 2500;
   bumpRevision(state);
 }
@@ -200,7 +189,7 @@ describe('Dominion D11 — feature C: a commission met is a moment and a count',
     for (const town of [capital, other, foundCityAt(state, 0, at(state, 7, 9))!]) {
       createUnit(state, 0, 'warrior', town.col, town.row);
     }
-    seatCommission(state, WALLS);
+    holdCommission(state, WALLS);
     expect(runCommissions(state).map((report) => report.card)).toEqual([WALLS]);
     bumpRevision(state);
     const second = ovationTimed(state);
@@ -265,7 +254,7 @@ describe('Dominion D11 — Commission: Man the Walls', () => {
     expect(commissionFigure(state, 0, 'garrisonedTowns')).toBe(1);
     createUnit(state, 0, 'warrior', second.col, second.row);
     bumpRevision(state);
-    seatCommission(state, WALLS);
+    holdCommission(state, WALLS);
     expect(commissionProgress(state, 0, WALLS)[0]).toMatchObject({ have: 2, need: 3, met: false });
     expect(runCommissions(state)).toEqual([]);
     createUnit(state, 0, 'warrior', third.col, third.row);
@@ -302,7 +291,7 @@ describe('Dominion D11 — Commission: The Chosen Men', () => {
     const state = flat(false);
     foundCityAt(state, 0, at(state, 2, 2));
     const sc = seat(state, 0).statecraft;
-    seatCommission(state, CHOSEN);
+    holdCommission(state, CHOSEN);
     const soldier = createUnit(state, 0, 'warrior', 5, 5);
     // A Veteran rank does not count (reading 16).
     settleRanksEarned(state, soldier, ['veteran']);
@@ -340,7 +329,7 @@ describe('Dominion D11 — Commission: The Chosen Men', () => {
     const state = flat(false);
     foundCityAt(state, 0, at(state, 2, 2));
     const sc = seat(state, 0).statecraft;
-    seatCommission(state, RANKS);
+    holdCommission(state, RANKS);
     settleRanksEarned(state, createUnit(state, 0, 'warrior', 5, 5), ['veteran', 'elite']);
     expect(tallyOf(sc, RANKS)).toBe(2);
     expect(seat(state, 0).ranksEarned).toBe(2);
@@ -355,7 +344,7 @@ describe('Dominion D11 — Commission: The Border Fortress', () => {
     const state = flat(false);
     const capital = foundCityAt(state, 0, at(state, 4, 4))!;
     const sc = seat(state, 0).statecraft;
-    seatCommission(state, FORTRESS);
+    holdCommission(state, FORTRESS);
     // A boon and another family's work do not count (reading 15).
     recordScalingOccasion(state, 0, 'greatPersonSpent');
     recordScalingOccasion(state, 0, 'greatPersonSpent', 1, { improvement: 'academy' });
@@ -403,7 +392,7 @@ describe('Dominion D11 — Commission: The Captured Marvel', () => {
     const wonder = WONDER_IDS[0]!;
     marvel.buildings.push(wonder);
     home.buildings.push(WONDER_IDS[1]!);
-    seatCommission(state, MARVEL);
+    holdCommission(state, MARVEL);
     take(state, rivalSeat);
     expect(tallyOf(seat(state, 0).statecraft, MARVEL)).toBe(1);
     const reports = runCommissions(state);
@@ -469,7 +458,7 @@ describe('Dominion D11 — the deal', () => {
   it('deals each card to a Dominion seat, at its tier and with its type', () => {
     const cards: [OrderId, number, CardType][] = [
       [WALLS, 0, 'wildcard'],
-      [OVATION, 1, 'economic'],
+      [OVATION, 2, 'economic'],
       [RES_GESTAE, 2, 'civic'],
       [FORTRESS, 2, 'wildcard'],
       [CHOSEN, 3, 'wildcard'],
@@ -478,7 +467,7 @@ describe('Dominion D11 — the deal', () => {
     // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired four
     // of these. Each keeps its tier and its effects for saves, so the tests
     // above still read them. It has no type and is not dealt.
-    const retiredInDs1 = new Set<OrderId>([WALLS, OVATION, RES_GESTAE, MARVEL]);
+    const retiredInDs1 = new Set<OrderId>([WALLS, RES_GESTAE, MARVEL]);
     const state = flat();
     const player = seat(state, 0);
     player.decks = ['dominion', 'magisterial'];

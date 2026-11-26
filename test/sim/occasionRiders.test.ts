@@ -581,7 +581,6 @@ describe('the member register', () => {
       'takenPopulation',
       'techCost',
       'unitCost',
-      'worksAndWonders',
     ]);
     expect(limiter, 'oncePerTurn').toBe(true);
     expect(shelf, 'buildingCategory').toBe(true);
@@ -632,8 +631,11 @@ describe('the member register', () => {
     // reason as the great-house narrowing above: Learned Commissions' two
     // riders were the only rows that asked for the realm's first building of
     // each kind, and S7 cut them. The seam still marks it (`realiseItem`).
-    expect([...ledgers].sort()).toEqual(['buildingInCity', 'conversion', 'techWorld']);
-    expect(ledgers.has('conversion')).toBe(true);
+    // Mass Baptisms is now a commission. The conversion record still tracks
+    // the first conversion of each town, but no card narrows by it today.
+    expect([...ledgers].sort()).toEqual(['buildingInCity', 'techWorld']);
+    expect(ledgers.has('conversion')).toBe(false);
+    expect(simSource('religion.ts')).toContain("markFirst(state, founder, 'conversion'");
     expect(ledgers.has('purchaseInCity')).toBe(false);
     expect(ledgers.has('buildingKind')).toBe(false);
     // The mark is still made, which is what keeps the member restorable.

@@ -33,6 +33,7 @@ import {
   settleGrowth,
   settlePopulationWindfall,
 } from '../../../src/sim/cities';
+import { runCommissions } from '../../../src/sim/commissions';
 import { runRoadJoinings } from '../../../src/sim/roadJoinings';
 import { layRoad } from '../../../src/sim/roads';
 import {
@@ -53,7 +54,7 @@ import {
   stripRefs,
   tallyOf,
 } from '../../../src/sim/statecraft';
-import { type OrderId } from '../../../src/sim/statecraftData';
+import { orderDef, type OrderId } from '../../../src/sim/statecraftData';
 import { at, bareState } from '../improvementHelpers';
 
 /** Puts a card in a chair for this seat, the way the reading sees it. */
@@ -61,7 +62,7 @@ function slot(state: GameState, playerId: number, id: string): void {
   const sc = playerById(state, playerId)!.statecraft;
   const card = id as OrderId;
   if (!sc.orders.includes(card)) sc.orders.push(card);
-  sc.slots.push({ card, sealedUntil: state.turn });
+  if (!orderDef(card).commission) sc.slots.push({ card, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -150,32 +151,23 @@ describe('the Expansionist batch E2: a town\'s largest size', () => {
     expect(tallyOf(sc, 'theGrainCensus' as OrderId)).toBe(1);
   });
 
-  it('The Freedom of the City pays the first time a town reaches fifteen, and not again at twenty', () => {
-    const state = bareState();
+  it('The Freedom of the City pays each qualifying town once when three towns reach fifteen citizens', () => {
+    const state = bareState(28, 10);
     slot(state, 0, 'theFreedomOfTheCity');
-    const city = town(state, 3, 3, 14);
-    city.hammerBasket = 0;
-    grow(state, city);
-    expect(city.population).toBe(15);
-    expect(city.hammerBasket).toBe(40 * 15);
-    // Lost and regrown: the town has already reached fifteen.
-    loseCitizen(state, city);
-    grow(state, city);
-    expect(city.hammerBasket).toBe(40 * 15);
-    // Batch DS3 removed the second threshold, so twenty pays nothing.
-    settlePopulationWindfall(state, city, 5);
-    expect(city.population).toBe(20);
-    expect(city.hammerBasket).toBe(40 * 15);
-  });
-
-  it('The Freedom of the City pays at fifteen when a grant takes a town from fourteen to sixteen', () => {
-    const state = bareState();
-    slot(state, 0, 'theFreedomOfTheCity');
-    const city = town(state, 3, 3, 14);
-    city.hammerBasket = 0;
-    settlePopulationWindfall(state, city, 2);
-    expect(city.population).toBe(16);
-    expect(city.hammerBasket).toBe(40 * 15);
+    const first = town(state, 3, 3, 15);
+    const second = town(state, 10, 3, 18);
+    const third = town(state, 17, 3, 14);
+    const small = town(state, 24, 3, 3);
+    const towns = [first, second, third, small];
+    for (const city of towns) city.hammerBasket = 0;
+    expect(runCommissions(state)).toEqual([]);
+    settlePopulationWindfall(state, third, 2);
+    expect(runCommissions(state).map(report => report.card)).toEqual(['theFreedomOfTheCity']);
+    expect(towns.map(city => city.hammerBasket)).toEqual([600, 720, 640, 0]);
+    loseCitizen(state, third);
+    grow(state, third);
+    expect(runCommissions(state)).toEqual([]);
+    expect(third.hammerBasket).toBe(640);
   });
 });
 
@@ -359,9 +351,7 @@ describe('the Expansionist batch E2: the words', () => {
     expect(said('theBookOfSettlements')).toEqual([
       '+3% production and +3% gold per city you have founded this game (at most +30% each)',
     ]);
-    expect(said('theFreedomOfTheCity')).toEqual([
-      'a city reaching 15 citizens for the first time grants production equal to 40 times its population',
-    ]);
+    expect(said('theFreedomOfTheCity')).toEqual(['Commission', 'Goal: hold 3 towns of 15 or more citizens. Reward: every city of 15 or more citizens gains production equal to 40 times its population, toward what it is building']);
     expect(said('theToppingOut')).toEqual([
       'completing a building (an empire building) grants each of your cities production equal to 5 times its population',
     ]);

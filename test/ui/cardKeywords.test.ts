@@ -106,8 +106,8 @@ describe('the keyword pages', () => {
       expect(definition.lines).toEqual([entryOf(`concept:${keyword}`).clauses[0]]);
       return stripRefs(definition.lines[0]!.text);
     };
-    expect(rule('commission')).toContain('until you meet its goal');
-    expect(rule('commission')).toContain('leaves the chair');
+    expect(rule('commission')).toContain('starts when you draft it');
+    expect(rule('commission')).toContain('every open commission at the same time');
     expect(rule('charter')).toContain('takes no chair');
     expect(rule('scaler')).toContain('while it is seated');
     expect(rule('scaler')).toContain('The figure on the card shows what it gives now');
@@ -228,7 +228,7 @@ describe('a Scaler’s value on its face', () => {
         expect(seatedOrderLive(state, 0, id, undefined).short, id).toBe(expected);
       }
       check('theOfferedStones', '+12🎭');
-      check('theTwoSwords', `+${Math.floor(authority / 2)}☺`);
+      check('theTwoSwords', `+${authority}☺`);
       check('theCommanderOfTheFaithful', `+${3 * authority}🕯 +${3 * authority}🎭`);
       const faith = foldEmpireRates(state, 0).faithPerTurn;
       expect(faith).toBeGreaterThanOrEqual(40);

@@ -457,7 +457,7 @@ describe('The Strongbox: each purchase with gold (batch R1)', () => {
     expect(tallyOf(sc, STRONGBOX)).toBe(2);
   });
 
-  it('counts a hex, a trade route and a great-person draft bought with gold', () => {
+  it('counts and pays renown on a bought hex, trade route and great-person draft', () => {
     const state = bareState(24, 9);
     const home = foundCityAt(state, 0, at(state, 3, 4));
     foundCityAt(state, 0, at(state, 9, 4));
@@ -466,20 +466,29 @@ describe('The Strongbox: each purchase with gold (batch R1)', () => {
     bumpRevision(state);
     seat(state, 0, STRONGBOX);
     seat(state, 0, MERCHANT_PRINCES);
-    const sc = playerById(state, 0)!.statecraft;
+    seat(state, 0, 'thePatronsLedger');
+    const player = playerById(state, 0)!;
+    const sc = player.statecraft;
+    const goldAtStart = player.gold;
+    const renownAtStart = player.renownPool;
     const hex = applyCommand(state, { type: 'purchaseTile', playerId: 0, cityId: home.id, col: 4, row: 2 } as Command);
     expect(hex.ok, hex.ok ? '' : hex.error).toBe(true);
     expect(tallyOf(sc, STRONGBOX)).toBe(1);
+    expect(player.renownPool - renownAtStart).toBeCloseTo((goldAtStart - player.gold) / 10);
     const ctx = tradeContext(state, 0);
     const row = ctx.rows.find((one) => one.from.id === home.id)!;
     const command = buyCommandFor(ctx, row, row.modes[0]!)!;
     const route = applyCommand(state, { type: 'buyRoute', playerId: 0, ...command } as Command);
     expect(route.ok, route.ok ? '' : route.error).toBe(true);
     expect(tallyOf(sc, STRONGBOX)).toBe(2);
+    expect(player.renownPool - renownAtStart).toBeCloseTo((goldAtStart - player.gold) / 10);
+    const goldBeforeDraft = player.gold;
     expect(greatPersonPurchaseError(state, 0, 'gold')).toBeNull();
     const draft = applyCommand(state, { type: 'purchaseGreatPersonOffer', playerId: 0, buys: 'gold' } as Command);
     expect(draft.ok, draft.ok ? '' : draft.error).toBe(true);
     expect(tallyOf(sc, STRONGBOX)).toBe(3);
+    expect(player.greatPersonOffer).toBeDefined();
+    expect(player.renownPool).toBeCloseTo((goldBeforeDraft - player.gold) / 10);
   });
 
   it('does not count gold or faith given toward a build', () => {
@@ -518,7 +527,7 @@ describe('The Strongbox: each purchase with gold (batch R1)', () => {
     // Batch DS8: a Scaler. The keyword says that it counts only while seated.
     expect(describeCard(STRONGBOX).map((clause) => stripRefs(clause.text))).toEqual([
       'Scaler',
-      'Gains +1 science and +1 culture each time you buy something with gold, up to +15 each',
+      'Gains +1 science and +1 culture each time you buy something with gold or you buy something with faith, up to +15 each',
     ]);
   });
 });

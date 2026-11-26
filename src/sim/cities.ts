@@ -219,7 +219,7 @@ import {
 // Dominion batch D8, from the evaluator for the same reason: the rule that
 // stops an empire founding cities (The Soldiers' Share), and the law's
 // percentages on a unit's cost (The Servian Reforms).
-import { cardBehaviorRule, cardUnitCostLines, cityScopeAdmits } from './statecraft/evaluator';
+import { cardBehaviorRule, cardLevyAftermaths, cardUnitCostLines, cityScopeAdmits } from './statecraft/evaluator';
 import { lawIsCut } from './statecraft/evaluator';
 // Scientific batch S5, The School of Mines: the law's extra copies for the
 // works standing on this empire's deposits, from the evaluator for the same
@@ -1948,8 +1948,9 @@ export function foundCityAt(state: GameState, ownerId: number, tile: Tile): City
   // eighth city counts like a player's.
   const founder = playerById(state, ownerId);
   if (founder) founder.citiesFounded += 1;
+  let claimed = 0;
   for (const near of mapRange(state.map, tileHex(tile), 1)) {
-    claimTile(state, city, near);
+    if (claimTile(state, city, near)) claimed += 1;
   }
   // What this empire's law founds a city *with* (`foundingRider`): Homestead
   // Charters' extra citizen, The Founders' Road's monument. Written before the
@@ -1974,7 +1975,7 @@ export function foundCityAt(state: GameState, ownerId: number, tile: Tile): City
   const radius = rider.claimRadius ?? 0;
   if (radius > 1) {
     for (const near of mapRange(state.map, tileHex(tile), radius)) {
-      claimTile(state, city, near);
+      if (claimTile(state, city, near)) claimed += 1;
     }
   }
   // The Beating of the Bounds: extra hexes beyond the first ring, each the one
@@ -1982,6 +1983,7 @@ export function foundCityAt(state: GameState, ownerId: number, tile: Tile): City
   for (let extra = 0; extra < rider.claims; extra++) {
     const next = bestExpansionTile(state, city);
     if (!next || !claimTile(state, city, next)) break;
+    claimed += 1;
   }
   // Through the one seam, so the free Monument is stamped with the turn the town
   // was founded — which is the turn it went up (`addBuilding`, `state.ts`).
@@ -2038,6 +2040,7 @@ export function foundCityAt(state: GameState, ownerId: number, tile: Tile): City
   // the renown, so the town follows from its first turn. `pressLump` refreshes
   // a town whose citizens turned (entry 14 of the register).
   if (founder) {
+    payClaimedHexes(state, city, claimed);
     const payout = windfallPayout(state, founder.id, 'found', 0, 0, { population: city.population });
     const press = (amount: number, range: number, where: { col: number; row: number }): void => {
       for (const religion of heldReligions(state, founder.id)) {
@@ -2155,7 +2158,7 @@ function takeOutpostLand(state: GameState, city: City, tile: Tile, heldBy: numbe
  * Writing through `layRoad` (`roads.ts`) is still the point: one writer for
  * `Tile.road`, so a decreed highway and a worn one are the same mark.
  */
-function layFoundingRoad(state: GameState, city: City): void {
+export function layFoundingRoad(state: GameState, city: City): void {
   const type = caravanTypeFor(state, city.ownerId);
   if (!type) return;
   const start = getTileAt(state.map, city.col, city.row);
@@ -4765,6 +4768,7 @@ function payGrowthRider(state: GameState, city: City): void {
   // First Fruits pays for the citizen that makes a town two people, and this is
   // the only moment anything knows which citizen this was (`atPopulation`).
   const payout = windfallPayout(state, player.id, 'growth', 0, 0, {
+    townId: city.id,
     population: city.population,
   });
   if (payout.grants.length === 0) return;
@@ -4982,6 +4986,46 @@ export function loseCitizen(state: GameState, city: City): string[] | null {
   bumpEconomy(state);
   shrinkFollowers(city, religionOrder(state));
   return ejectUnbuildableQueue(city);
+}
+
+/** A voluntary cost records the town's population before the citizen leaves. */
+export function spendCitizen(state: GameState, city: City): string[] | null {
+  const population = city.population;
+  const ejected = loseCitizen(state, city);
+  if (ejected === null) return null;
+  const player = state.players[city.ownerId]!;
+  recordScalingOccasion(state, player.id, 'citizenSpent', 1, { cityId: city.id, population });
+  hangAftermaths(state, city, 'citizenSpent');
+  payOccasionRiders(state, player, 'citizenSpent', city, { townId: city.id, population });
+  return ejected;
+}
+
+/**
+ * Hangs every levy aftermath the empire's cards carry on the town that levied
+ * (Seasonal Levies). Each card hangs at most once every `after.every` turns per
+ * town, read off `City.levy.after`; the effects run for `after.turns` turns as
+ * ordinary `City.timed` entries, folded by the readers that fold a rite.
+ */
+export function hangAftermaths(state: GameState, city: City, occasion: 'levy' | 'citizenSpent'): void {
+  let hung = false;
+  for (const { card, after } of cardLevyAftermaths(state, city.ownerId)) {
+    if ((after.on ?? 'levy') !== occasion) continue;
+    const last = city.levy?.after?.[card];
+    if (last !== undefined && state.turn < last + Math.max(1, Math.floor(after.every))) continue;
+    const expiresTurn = state.turn + Math.max(1, Math.floor(after.turns));
+    const list = city.timed ?? [];
+    for (const effect of after.effects) list.push({ card, effect, expiresTurn });
+    city.timed = list;
+    // Spread first, so a record's other fields (The Mit'a's due returns) stay.
+    city.levy = {
+      ...city.levy,
+      after: { ...city.levy?.after, [card]: state.turn },
+    };
+    hung = true;
+  }
+  // A timed effect on a town is folded into the empire's meters (a rite's
+  // reason, `stampRite`), so the write is announced.
+  if (hung) bumpEconomy(state);
 }
 
 /**
@@ -6064,9 +6108,17 @@ export function realiseItem(
     // work built, bought or granted counts the same. Asked of the row's own
     // marker, so nothing here names a Granary.
     if (isPublicWork(item.id)) recordScalingOccasion(state, city.ownerId, 'publicWorkCompleted');
+    const countsAsWonder = added && isEmpireBuilding(item.id) &&
+      (options.fromProduction === true || options.bought !== undefined) &&
+      cardBehaviorRule(state, city.ownerId, 'empireBuildingCountsAsWonderCompletion');
+    if (countsAsWonder) {
+      recordScalingOccasion(state, city.ownerId, 'wonderCompleted', 1, { cityId: city.id });
+    }
     payCompletionRiders(state, city, 'building', {
       wonder: wonder !== undefined,
-      production: wonder !== undefined ? buildingCost : undefined,
+      countsAsWonder: countsAsWonder || undefined,
+      purchase: options.bought === 'gold' || options.bought === 'faith',
+      production: wonder !== undefined || countsAsWonder ? buildingCost : undefined,
       buildingCost,
       firstBuildingKind,
       building: item.id,
@@ -6210,7 +6262,7 @@ export function realiseItem(
     options.free !== true &&
     options.untrained !== true &&
     cardBehaviorRule(state, city.ownerId, 'trainedSettlerCostsCitizen') &&
-    loseCitizen(state, city) !== null
+    spendCitizen(state, city) !== null
   ) {
     refreshCityDerived(state, city);
   }
@@ -6963,6 +7015,10 @@ export function raiseOnDraft(state: GameState, player: Player, id: OrderId): voi
       case 'windfall':
         windfalls.push(grant);
         break;
+      case 'freeRerolls':
+        player.statecraft.freeRerolls = (player.statecraft.freeRerolls ?? 0) + grant.amount;
+        bumpEconomy(state);
+        break;
       case 'citizensInEveryTown':
         for (const town of citiesOf(state, player.id)) settlePopulationWindfall(state, town, grant.amount);
         break;
@@ -7060,6 +7116,18 @@ export function payOccasionRiders(
   if (windfallPayoutIsEmpty(payout)) return false;
   deliverWindfall(state, player, payout, at);
   return true;
+}
+
+/**
+ * Only purchases, outposts and founding pay for a claim. A new town already owns
+ * its centre, so founding counts the surrounding tiles that claimTile accepts.
+ */
+export function payClaimedHexes(state: GameState, city: City, claimed: number, purchase = false): void {
+  const player = playerById(state, city.ownerId);
+  if (!player) return;
+  for (let i = 0; i < claimed; i++) {
+    if (!payOccasionRiders(state, player, 'hexClaimed', city, { townId: city.id, purchase })) break;
+  }
 }
 
 /**
@@ -7936,6 +8004,8 @@ export function purchaseTileAt(state: GameState, city: City, tile: Tile): void {
   // The Wide Country's goal counts each hex bought while it is seated, with the
   // hexes outposts and cleared camps claim (Expansionist batch E4).
   recordScalingOccasion(state, player.id, 'hexClaimed');
+  payClaimedHexes(state, city, 1, true);
+  payOccasionRiders(state, player, 'purchase', tile, { gold: price, hex: tile, townId: city.id });
   // Chartered Companies' survey. A rider on an occasion that has no figure of
   // its own, so the base is zero and only the grants are read.
   //

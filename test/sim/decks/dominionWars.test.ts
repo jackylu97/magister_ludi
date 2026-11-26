@@ -123,10 +123,14 @@ function slot(state: GameState, playerId: number, id: string): void {
 }
 
 /** Seats an Order in the first empty chair it fits, through the slot verb. */
-function seatOrder(state: GameState, id: string): number {
+function activateOrder(state: GameState, id: string): void {
   const player = seat(state, 0);
   const card = id as OrderId;
   if (!player.statecraft.orders.includes(card)) player.statecraft.orders.push(card);
+  if (orderDef(card).commission) {
+    touch(state);
+    return;
+  }
   const chairs = slotTypesOf(player.statecraft);
   const index = player.statecraft.slots.findIndex(
     (held, chair) => held === null && orderFitsSlot(card, chairs[chair]!),
@@ -135,7 +139,6 @@ function seatOrder(state: GameState, id: string): number {
   expect(slotOrderError(state, 0, card, index)).toBeNull();
   slotOrderAt(state, player, card, index);
   touch(state);
-  return index;
 }
 
 /**
@@ -251,7 +254,7 @@ describe('Dominion D6 — Commission: A Victor’s Peace', () => {
     foundCityAt(state, 1, at(state, 16, 9));
     const a = foundCityAt(state, 1, at(state, 6, 4))!;
     const b = foundCityAt(state, 1, at(state, 11, 8))!;
-    seatOrder(state, 'dominionAVictorsPeace');
+    activateOrder(state, 'dominionAVictorsPeace');
     const player = seat(state, 0);
     const sc = player.statecraft;
     take(state, a);
@@ -280,7 +283,7 @@ describe('Dominion D6 — Commission: A Victor’s Peace', () => {
     foundCityAt(state, 0, at(state, 2, 2));
     foundCityAt(state, 1, at(state, 16, 9));
     const a = foundCityAt(state, 1, at(state, 6, 4))!;
-    seatOrder(state, 'dominionAVictorsPeace');
+    activateOrder(state, 'dominionAVictorsPeace');
     take(state, a);
     peace(state);
     expect(tallyOf(seat(state, 0).statecraft, 'dominionAVictorsPeace' as OrderId)).toBe(0);
@@ -292,7 +295,7 @@ describe('Dominion D6 — Commission: A Victor’s Peace', () => {
     foundCityAt(state, 0, at(state, 2, 2));
     const a = foundCityAt(state, 1, at(state, 6, 4))!;
     const b = foundCityAt(state, 1, at(state, 11, 8))!;
-    seatOrder(state, 'dominionAVictorsPeace');
+    activateOrder(state, 'dominionAVictorsPeace');
     take(state, a);
     take(state, b);
     expect(seat(state, 1).eliminated).toBe(true);
@@ -329,7 +332,7 @@ describe('Dominion D6 — a goal keeps the towns it counted', () => {
       const big = foundCityAt(state, 1, at(state, 11, 8))!;
       small.population = 4;
       big.population = 6;
-      seatOrder(state, 'dominionTakeTheCity');
+      activateOrder(state, 'dominionTakeTheCity');
       const sc = seat(state, 0).statecraft;
       take(state, small);
       expect(tallyOf(sc, 'dominionTakeTheCity' as OrderId)).toBe(0);
@@ -362,7 +365,7 @@ describe('Dominion D6 — a goal keeps the towns it counted', () => {
     towns[0]!.population = 2;
     towns[1]!.population = 3;
     towns[2]!.population = 4;
-    seatOrder(state, 'dominionTheGrandCampaign');
+    activateOrder(state, 'dominionTheGrandCampaign');
     for (const town of towns) take(state, town);
     expect(commissionGoalMeasure(state, 0, 'dominionTheGrandCampaign' as OrderId, 'population')).toBe(9);
     seat(state, 0).statecraft.pendingOrder = { options: [] };
@@ -377,7 +380,7 @@ describe('Dominion D6 — a goal keeps the towns it counted', () => {
     expect(home.originalCapitalOf).toBe(0);
     expect(theirs.originalCapitalOf).toBe(1);
     foundCityAt(state, 0, at(state, 16, 2));
-    seatOrder(state, 'dominionTheCapturedMarvel');
+    activateOrder(state, 'dominionTheCapturedMarvel');
     const sc = seat(state, 0).statecraft;
     // Your own first town, handed over and taken back, is not another
     // empire's original capital.
@@ -439,7 +442,7 @@ describe('Dominion D6 — citizens as a reward', () => {
     // commissions traded rewards.
     const state = flat(false);
     const capital = foundCityAt(state, 0, at(state, 2, 2))!;
-    seatOrder(state, 'dominionBattleHonours');
+    activateOrder(state, 'dominionBattleHonours');
     for (let kill = 0; kill < 6; kill++) recordScalingOccasion(state, 0, 'unitKilled');
     const before = capital.population;
     const reports = runCommissions(state);
@@ -461,7 +464,7 @@ describe('Dominion D6 — citizens as a reward', () => {
     const before = spec.reward;
     spec.reward = [{ citizens: 2, citizensTo: { smallest: 2 } }];
     try {
-      seatOrder(state, 'dominionClearTheFrontier');
+      activateOrder(state, 'dominionClearTheFrontier');
       for (let index = 0; index < 2; index++) settleCampBounty(state, 0, { col: 3, row: 3 });
       // The camps' own bounty may feed the nearest town, so the reward is
       // measured from here.
@@ -520,7 +523,7 @@ describe('Dominion D6 — Vae Victis and Looted Art', () => {
    * effects Hegemony hung. The capture's own Triumph pays renown too, so a test
    * compares two runs rather than reading one.
    */
-  function takeMarvel(cards: string[]): { science: number; renown: number; kept: number; hung: number } {
+  function takeMarvel(cards: string[]): { science: number; culture: number; kept: number; hung: number } {
     const state = flat();
     const town = marvel(state);
     town.queue = [OPUS];
@@ -529,23 +532,24 @@ describe('Dominion D6 — Vae Victis and Looted Art', () => {
     // Taking a wonder updates the council. Give each card a chair the empire owns.
     player.statecraft.chairsWon = Math.max(0, cards.length - player.statecraft.slots.length);
     refitSlots(state, player);
-    for (const id of cards) seatOrder(state, id);
+    for (const id of cards) activateOrder(state, id);
     player.researching = null;
     delete player.researchQueue;
     const science = player.sciencePool;
-    const renown = player.renownPool;
+    player.statecraft.drafts = 25;
+    const culture = player.culturePool;
     take(state, town);
     return {
       science: player.sciencePool - science,
-      renown: player.renownPool - renown,
+      culture: player.culturePool - culture,
       kept: player.opusBank ?? 0,
       hung: (player.timed ?? []).filter((entry) => entry.card === 'dominionHegemony').length,
     };
   }
 
-  it('Looted Art grants 20 renown for each great-person work and wonder inside the town', () => {
-    // A wonder and an Academy: two, so 40 renown.
-    expect(takeMarvel(['lootedArt']).renown - takeMarvel([]).renown).toBe(40);
+  it('Looted Art grants 50 culture for each great-person work and wonder held', () => {
+    // A wonder and an Academy: two, so 100 culture.
+    expect(takeMarvel(['lootedArt']).culture - takeMarvel([]).culture).toBe(100);
   });
 
   it('Vae Victis pays an Order’s capture yields, renown and Opus production twice', () => {
@@ -555,8 +559,8 @@ describe('Dominion D6 — Vae Victis and Looted Art', () => {
     // Neither empire knows a technology the other lacks. Each of the four citizens pays 30 science.
     expect(once.science).toBe(120);
     expect(twice.science).toBe(240);
-    // Looted Art's 40 renown, twice.
-    expect(twice.renown - once.renown).toBe(40);
+    // Looted Art's 100 culture, twice.
+    expect(twice.culture - once.culture).toBe(100);
     // Spolia: half of 80 hammers, twice, kept for the Opus.
     expect(once.kept).toBe(40);
     expect(twice.kept).toBe(80);
@@ -616,7 +620,7 @@ describe('Dominion D6 — words and the bot', () => {
     );
     expect(words('vaeVictis')).toBe('what your Orders pay for capturing a city is paid twice');
     expect(words('lootedArt')).toBe(
-      'capturing a city grants +20 renown for each great-person work and wonder inside its borders',
+      'capturing a city grants +50 culture for each wonder or great-person work you hold',
     );
     for (const id of [
       'dominionWarReparations',

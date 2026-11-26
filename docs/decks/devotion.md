@@ -1,25 +1,25 @@
 # Devotion
 
-The deck has 78 Orders of its own, 27 Orders shared with another deck, and 17 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
+The deck has 77 Orders of its own, 27 Orders shared with another deck, and 17 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
 | Tier 0 | 8 | 0 | 0 | 8 | 1 |
-| Tier I | 17 | 0 | 0 | 17 | 2 |
+| Tier I | 18 | 0 | 0 | 18 | 2 |
 | Tier II | 22 | 0 | 0 | 22 | 3 |
-| Tier III | 19 | 0 | 0 | 19 | 1 |
+| Tier III | 20 | 0 | 0 | 20 | 2 |
 | Tier IV | 9 | 0 | 0 | 9 | 0 |
-| All | 75 | 0 | 0 | 75 | 7 |
+| All | 77 | 0 | 0 | 77 | 8 |
 | Shared | 27 | 0 | 0 | 27 | 2 |
 
 | Tier | Military | Economic | Civic | Wildcard |
 | --- | --- | --- | --- | --- |
 | Tier 0 | 1 | 3 | 4 | 0 |
-| Tier I | 1 | 6 | 9 | 1 |
+| Tier I | 1 | 6 | 10 | 1 |
 | Tier II | 3 | 5 | 12 | 2 |
-| Tier III | 2 | 7 | 8 | 2 |
+| Tier III | 2 | 7 | 9 | 2 |
 | Tier IV | 2 | 1 | 5 | 1 |
-| All | 9 | 22 | 38 | 6 |
+| All | 9 | 22 | 40 | 6 |
 | Shared | 5 | 3 | 19 | 0 |
 
 ## Tier 0
@@ -27,8 +27,8 @@ The deck has 78 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
 | **Lay Offerings** | common | implemented | Pastures, camps and plantations gain +1 faith and +1 food. | Economic |
-| **The Calling** | common | implemented | Your capital gains +3 faith. | Civic |
-| **The First Offering** | common | implemented | On draft: gain 60 faith. | Civic |
+| **The Calling** | common | implemented | Your capital gains +2 faith, and +1 faith more for each point of spare authority. | Civic |
+| **The First Offering** | common | implemented | On draft: gain 20 faith and three free rerolls. | Civic |
 | **The Healer-Priests** | common | implemented | Your units gain +10 healing per turn in your own territory. | Military |
 | **The Household Gods** | common | implemented | +2 faith in every town. | Civic |
 | **The Tithe Barns** | common | implemented | Cities with a Granary gain +1 faith and +1 production. | Economic |
@@ -63,10 +63,11 @@ The deck has 78 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | **The Founding Vows** | uncommon | implemented | Goal: start three rites. Reward: 250 faith. | Wildcard |
 | **The Gifts of the Faithful** | uncommon | implemented | Towns with a Shrine may buy culture and faith buildings with faith. | Economic |
 | **The Hallowed Ground** | uncommon | implemented | Towns keeping a rite gain +1 faith on each improved hex. | Economic |
-| **The Martyrology** | uncommon | implemented | Gains +2 faith and +2 culture each time one of your units dies in battle. | Civic |
+| **The Martyrology** | uncommon | implemented | Gains +2 faith and +2 culture each time one of your units dies in battle or one of your towns spends a citizen. | Civic |
 | **The Octave** | uncommon | implemented | Your rites last twice as long. | Civic |
 | **The Rogations** | uncommon | implemented | Gains +1 faith and +1 culture each time a town starts a rite, and again for each ten turns it keeps one. | Civic |
 | **The Rites Commonwealth** | rare | implemented | A rite your capital starts is kept by every town you hold. | Civic |
+| **The Oblates** | uncommon | implemented | Your holy city may spend a citizen for faith equal to ten times its citizens. | Civic |
 
 ## Tier II
 
@@ -86,11 +87,11 @@ The deck has 78 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | **Mission Houses** | common | implemented | Your proclamations reach 50% farther and are 50% more effective in foreign towns. | Civic |
 | **Temple Estates** | common | implemented | A holy site gains +2 food and +2 production for each improved hex beside it. | Economic |
 | **The Anchorites** | common | implemented | Your prophets raise a further holy site for one charge instead of two. | Civic |
-| **The Deaconries** | common | implemented | Devout towns gain +1 happiness for every four citizens. | Civic |
-| **The Parishes** | common | implemented | Each town you found starts out devout. | Civic |
+| **The Deaconries** | common | implemented | Devout towns gain +1 happiness for every three citizens. | Civic |
+| **Commission: The Parishes** | common | implemented | Goal: hold four devout towns. Reward: each town you found starts out devout. | Civic |
 | **The Spiritual Host** | common | implemented | Military units gain +4 strength in land that follows your religion. | Military |
 | **The Temple Herds** | common | implemented | Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town, at most +3 of each. | Economic |
-| **Commission: The State Church** | uncommon | implemented | Goal: hold six towns, all devout. Reward: +1 happiness for every two devout towns. | Wildcard |
+| **Commission: The State Church** | uncommon | implemented | Goal: hold six towns, all devout. Reward: +1 happiness for every devout town. | Wildcard |
 | **The Book of Life** | uncommon | implemented | +1% science and culture for every 150 faith you have spent this game, at most +30%. | Civic |
 | **The Cliff Monasteries** | uncommon | implemented | Workers may build one cliff monastery in each town, on a hex beside a mountain: +3 faith and +3 science, and +1 of each more for each mountain beside it. | Economic |
 | **The Fetials** | uncommon | implemented | Military units you gain in a town keeping a rite start as Veterans. | Military |
@@ -125,12 +126,12 @@ The deck has 78 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | **The Cathedral Works** | common | implemented | Cathedrals give +8 science and +2 happiness. | Civic |
 | **The Defenders of the Faith** | common | implemented | Your units gain +1 strength for every three towns in the world that follow your religion. | Military |
 | **The Fabric Fund** | common | implemented | Buying a building with faith grants its town production equal to a quarter of the faith paid. | Economic |
-| **The Two Swords** | common | implemented | +1 happiness for every two points of spare authority. | Civic |
+| **The Two Swords** | common | implemented | +1 happiness for each point of spare authority. | Civic |
 | **Commission: The Anointing** | uncommon | implemented | Goal: hold 10 spare authority. Reward: every town you hold keeps a rite that your capital starts. | Wildcard |
 | **The Call to Prayer** | uncommon | implemented | Opens Liturgy: your holy sites press your religion twice as far. | Civic |
 | **The Consecration Feast** | uncommon | implemented | Finishing or buying a faith building grants its town food and culture equal to ten times its population. | Economic |
 | **The Holy Inquisition** | uncommon | implemented | Rival religions press your towns 80% less. | Civic |
-| **The Mass Baptisms** | uncommon | implemented | The first time a foreign town turns to your religion, gain science and culture equal to twenty times its population. | Civic |
+| **Commission: The Mass Baptisms** | uncommon | implemented | Goal: six foreign towns follow your religion. Reward: science and culture equal to twenty times the population of each foreign town that follows your religion. | Civic |
 | **The Naming Feasts** | uncommon | implemented | Towns keeping a rite gain +1 food for each citizen. | Economic |
 | **The Offered Stones** | uncommon | implemented | +4 culture for each building you have bought with faith. | Economic |
 | **The Pilgrim Towns** | uncommon | implemented | Holy sites gain +1 production and +1 culture for each town in the world that follows your religion. | Economic |
@@ -141,6 +142,7 @@ The deck has 78 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | **The Doctors of the Church** | rare | implemented | Follower beliefs pay 150% more in your towns. | Civic |
 | **The Pious Masons** | rare | implemented | Towns with a Cathedral may buy a half-built wonder with faith. | Economic |
 | **The Turning of Swords** | rare | implemented | An enemy unit you kill on land that follows your religion joins your side instead, at most once a turn. | Military |
+| **The Almoners' Charter** | uncommon | implemented | Unlocks the Almshouse. It gives +1 culture and lets its town buy civilian units with faith. | Civic |
 
 ## Tier IV
 
@@ -160,7 +162,7 @@ The deck has 78 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | **The Poor Tables** | common | implemented | +1 happiness for every 20 faith you make each turn. | Civic |
 | **The Soldiers of God** | common | implemented | Military units you buy with faith gain +6 strength. | Military |
 | **The Commander of the Faithful** | uncommon | implemented | +3 faith and +3 culture for each point of spare authority. | Civic |
-| **The Host Restored** | uncommon | implemented | Your units heal an additional 20 in your towns keeping a rite. | Military |
+| **Commission: The Host Restored** | uncommon | implemented | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. | Military |
 | **The Last Offering** | uncommon | implemented | In your holy city, faith you pour into the Magnum Opus buys 50% more production. | Economic |
 | **The Year of Release** | uncommon | implemented | On draft: gain faith equal to ten turns of your faith. | Civic |
 | **The Great Commission** | rare | implemented | Goal: more than half the world's towns follow your religion. Reward: each town that follows your religion, at home or abroad, gives you +3 science and +3 culture. | Wildcard |
@@ -178,25 +180,25 @@ The deck has 78 Orders of its own, 27 Orders shared with another deck, and 17 Do
 | **The Blessed Forges** | uncommon | Scientific | I | implemented | Improved strategic resources gain +1 faith and +1 production. | Civic |
 | **The Hearth Fire** | uncommon | Expansionist | I | implemented | Towns you found start with a Shrine. | Economic |
 | **The Incense Road** | common | Commerce | I | implemented | +2 faith for each different luxury you hold. | Civic |
-| **The Monastery Libraries** | common | Scientific | I | implemented | Libraries give +2 faith. Temples give +2 science. | Civic |
+| **The Monastery Libraries** | common | Scientific | I | implemented | Towns with a Shrine may buy science buildings with faith. Temples give +2 science. | Civic |
 | **The Observers' Charter** | uncommon | Scientific | I | implemented | Opens Astronomy: your towns may keep the Night Watch, a rite: for ten turns the city gains +1 science for each citizen. | Civic |
 | **The Oriflamme** | uncommon | Dominion | I | implemented | Military units beside one of your religious units gain +4 strength. | Military |
-| **The Painted Chapels** | uncommon | Magisterial | I | implemented | Religious buildings give +3 culture each. | Civic |
+| **The Painted Chapels** | uncommon | Magisterial | I | implemented | Finishing or buying a faith building gives you one free reroll. | Civic |
 | **The Priest-Astronomers** | common | Scientific | I | implemented | Your capital gains +2 science and +2 faith for each town keeping a rite. | Civic |
 | **The Sacred Host** | uncommon | Dominion | I | implemented | Kills grant faith equal to the strength of the unit you killed. | Military |
 | **The Schoolmen's Charter** | uncommon | Scientific | II | implemented | Opens Scholasticism, which unlocks the Cathedral School: +2 science for each faith building in its town, doubled while the town keeps a rite. | Civic |
 | **The Shrine Guards** | common | Dominion | I | implemented | Towns with a Shrine may buy melee units with faith. | Military |
 | **The Votive Accounts** | uncommon | Commerce | I | implemented | Starts at +2 culture and +2 faith for your empire. Gains +1 of each every time you buy something with gold or faith, or start a rite, at most +20. | Civic |
-| **Pilgrim Markets** | uncommon | Commerce | II | implemented | Trade routes to or from a town with a Holy Site gain +3 gold and +3 faith. | Civic |
+| **Pilgrim Markets** | uncommon | Commerce | II | implemented | Trade routes to or from a town that follows your religion gain +3 gold and +3 faith. | Civic |
 | **Sacred Commissions** | uncommon | Magisterial | II | implemented | Towns with a Holy Site build wonders 30% faster. | Economic |
 | **The Cloister** | rare | Scientific | II | implemented | Towns with a Temple gain science equal to 30% of their faith. | Civic |
 | **The Crusader Orders** | uncommon | Dominion | II | implemented | Military units gain +3 strength in land that does not follow your religion. | Military |
-| **The Festival Calendar** | uncommon | Magisterial | II | implemented | Cities keeping a rite gain +30% food and +30% culture. | Civic |
+| **The Festival Calendar** | uncommon | Magisterial | II | implemented | Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness. | Civic |
 | **The Temple Baths** | common | Expansionist | II | implemented | Each public work gives its town +2 faith and +1 happiness. | Civic |
 | **The Tithe** | rare | Commerce | II | implemented | Towns with a Temple gain gold equal to 25% of their faith. | Economic |
 | **Sacred Patronage** | rare | Magisterial | III | implemented | You may buy a great-person draft with faith, at 5 faith for each point of renown the next great person costs. | Civic |
-| **The Field Mass** | uncommon | Dominion | III | implemented | Your proclamations heal your units within three hexes by 25 health. | Military |
-| **The Monastic University** | rare | Scientific | III | implemented | A Holy Site and an academy standing beside each other each gain +5 science and +3 faith. | Civic |
+| **The Field Mass** | uncommon | Dominion | III | implemented | Capturing a town turns it to your religion. | Military |
+| **The Monastic University** | rare | Scientific | III | implemented | Your Holy Sites count as Academies for your cards, and your Academies count as Holy Sites. | Civic |
 
 ## Retired rows
 

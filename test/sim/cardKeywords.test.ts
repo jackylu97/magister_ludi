@@ -157,7 +157,7 @@ describe('the keyword on the card', () => {
     ]);
     // A lasting reward says no "for the rest of the game".
     expect(said('dominionTheFirstProvince' as OrderId)[1]).toBe(
-      'Goal: capture 1 city. Reward: +5 food, +5 gold in every captured city',
+      'Goal: capture 1 city. Reward: +6 gold and +3 happiness in every captured city',
     );
     // A timed reward says its turns.
     expect(said('dominionHoldTheCapitals' as OrderId)[1]).toContain('Reward: for 20 turns, +25% production in every city');
@@ -179,7 +179,7 @@ describe('the keyword on the card', () => {
 
   it('says a Boon as "On draft: …"', () => {
     expect(said('theFirstCaravan' as OrderId)).toEqual(['Boon', 'On draft: a Trader joins you in your capital', 'On draft: +1 trade route for the rest of the game']);
-    expect(said('theFirstOffering' as OrderId)).toEqual(['Boon', 'On draft: +60 faith']);
+    expect(said('theFirstOffering' as OrderId)).toEqual(['Boon', 'On draft: +20 faith', 'On draft: gain 3 free rerolls']);
   });
 
   it('says a Scaler as "Gains … each time …", with no starting value and the cap kept', () => {
@@ -190,7 +190,7 @@ describe('the keyword on the card', () => {
     ]);
     // Batch R1: The Strongbox counts each purchase with gold.
     expect(said('theStrongbox' as OrderId)[1]).toBe(
-      'Gains +1 science and +1 culture each time you buy something with gold, up to +15 each',
+      'Gains +1 science and +1 culture each time you buy something with gold or you buy something with faith, up to +15 each',
     );
     // Two places: the gain in the capital is said first, so "in your capital"
     // cannot be read as true of the gain to the empire.
@@ -261,7 +261,7 @@ describe('a Boon takes no chair', () => {
     }
   });
 
-  it('leaves a plain card, a commission and a Scaler free to be seated as before', () => {
+  it('keeps commissions out of every chair and permits plain cards and Scalers', () => {
     // Every chair may still refuse one of them for its type, but never because
     // the card takes no chair.
     for (const keyword of [null, 'commission', 'scaler'] as const) {
@@ -269,7 +269,9 @@ describe('a Boon takes no chair', () => {
         const g = hold(id);
         const chairs = playerById(g.state, 0)!.statecraft.slots.length;
         for (let index = 0; index < chairs; index++) {
-          expect(slotOrderError(g.state, 0, id, index) ?? '', id).not.toContain('never sits in a chair');
+          const refusal = slotOrderError(g.state, 0, id, index) ?? '';
+          if (keyword === 'commission') expect(refusal, id).toContain('never sits in a chair');
+          else expect(refusal, id).not.toContain('never sits in a chair');
         }
       }
     }

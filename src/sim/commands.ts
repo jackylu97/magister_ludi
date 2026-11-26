@@ -1,3 +1,4 @@
+import { ranksHeld } from './ranks';
 import { closeMilestoneAge, milestonePickNeeded, pickMilestone, pickMilestoneError } from './wagerMilestones';
 import type { WagerMark } from './wagerMilestoneData';
 import { collectMilestoneAwards } from './wagers';
@@ -4459,6 +4460,7 @@ function applyBuyRoute(state: GameState, command: BuyRouteCommand): CommandResul
   recomputeVisibility(state, actor.id);
 
   startRouteAt(state, unit, from, to, mode);
+  payOccasionRiders(state, actor, 'purchase', from, { gold: price, townId: from.id, actor: type });
   return ok(isEmptyArrival(arrival) ? undefined : [arrival]);
 }
 
@@ -4801,7 +4803,7 @@ function applyDisbandUnit(state: GameState, command: DisbandUnitCommand): Comman
   // a free unit that retires in a town still gives one.
   const at = { col: unit.col, row: unit.row };
   const town = cityAt(state, unit.col, unit.row);
-  const facts: WindfallOccasionFacts = { actor: unit.type };
+  const facts: WindfallOccasionFacts = { actor: unit.type, ranks: ranksHeld(unit) };
   if (town !== undefined && town.ownerId === unit.ownerId) facts.townId = town.id;
   if (unit.freeUpkeep !== true) facts.unitCost = unitProductionCost(state, unit.ownerId, unit.type);
   removeUnit(state, unit.id);

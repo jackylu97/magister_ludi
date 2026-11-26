@@ -88,7 +88,7 @@ function slot(state: GameState, playerId: number, id: string): void {
   const sc = playerById(state, playerId)!.statecraft;
   const card = id as OrderId;
   if (!sc.orders.includes(card)) sc.orders.push(card);
-  sc.slots.push({ card, sealedUntil: state.turn });
+  if (!orderDef(card).commission) sc.slots.push({ card, sealedUntil: state.turn });
   bumpRevision(state);
 }
 
@@ -453,13 +453,13 @@ describe('Devotion batch DV2: the new Devotion cards', () => {
         .filter((line) => line.card === 'theDeaconries')
         .reduce((sum, line) => sum + line.amount, 0);
     expect(deaconries()).toBe(2);
-    // No cap (reading 34): a town of 24 is paid six.
+    // No cap (reading 34): a town of 24 is paid eight.
     devout.population = 24;
     convert(state, devout, 0);
-    expect(deaconries()).toBe(6);
+    expect(deaconries()).toBe(8);
     // The other town, made devout too, adds its own two.
     convert(state, other, 0);
-    expect(deaconries()).toBe(8);
+    expect(deaconries()).toBe(10);
   });
 
   it('The Lives of the Saints pays +2% science and culture for each foreign town turned, at most +30%', () => {
@@ -637,14 +637,14 @@ describe('Devotion batch DV2: the shared cards', () => {
     expect(ordersForDecks(['devotion'])).toContain('theShrineGuards');
   });
 
-  it('The Monastery Libraries leaves deferred: Libraries give +2 faith and Temples +2 science', () => {
+  it('The Monastery Libraries leaves deferred: Temples give +2 science', () => {
     const state = bareState(20, 10);
     const library = town(state, 0, 3, 5, 4);
     const temple = town(state, 0, 12, 5, 4);
     slot(state, 0, 'theMonasteryLibraries');
     raise(state, library, 'library');
     raise(state, temple, 'temple');
-    expect(townPays(state, library, 'theMonasteryLibraries', 'faith')).toBe(2);
+    expect(townPays(state, library, 'theMonasteryLibraries', 'faith')).toBe(0);
     expect(townPays(state, library, 'theMonasteryLibraries', 'science')).toBe(0);
     expect(townPays(state, temple, 'theMonasteryLibraries', 'science')).toBe(2);
     expect(townPays(state, temple, 'theMonasteryLibraries', 'faith')).toBe(0);
@@ -757,7 +757,7 @@ describe('Devotion batch DV2: the word "devout" (feature E)', () => {
     expect(words('theSettledFaith').slice(0, 2)).toEqual([
       '+15% science and +15% culture in every devout city',
     ]);
-    expect(words('theDeaconries')).toEqual(['+1 happiness in every devout city per 4 citizens there']);
+    expect(words('theDeaconries')).toEqual(['+1 happiness in every devout city per 3 citizens there']);
     // Convert It or Tax It (shared with Dominion) keeps its text; only its
     // printed clause changes (reading 2).
     expect(words('convertItOrTaxIt')).toEqual([

@@ -46,15 +46,12 @@ import {
   describeCard,
   explainCardPercentYields,
   groundFactsFor,
-  slotOrderAt,
-  slotOrderError,
-  slotTypesOf,
   stripRefs,
   tallyOf,
   tileConditionHolds,
   windfallPayout,
 } from '../../../src/sim/statecraft';
-import { type DoctrineId, type OrderId, orderDef, orderFitsSlot } from '../../../src/sim/statecraftData';
+import { type DoctrineId, type OrderId, orderDef } from '../../../src/sim/statecraftData';
 import { resetVisibility } from '../../../src/sim/visibility';
 import { openWar } from '../../../src/sim/wars';
 import { cityContext, explainTileYield } from '../../../src/sim/yields/hex';
@@ -119,17 +116,9 @@ function hold(state: GameState, id: DoctrineId): void {
   bumpRevision(state);
 }
 
-/** Seats a commission for seat 0 in the first empty chair it fits, through the slot verb. */
-function seatCommission(state: GameState, id: OrderId): void {
-  const player = seat(state, 0);
-  if (!player.statecraft.orders.includes(id)) player.statecraft.orders.push(id);
-  const chairs = slotTypesOf(player.statecraft);
-  const index = player.statecraft.slots.findIndex(
-    (held, chair) => held === null && orderFitsSlot(id, chairs[chair]!),
-  );
-  expect(index, 'an empty chair').toBeGreaterThanOrEqual(0);
-  expect(slotOrderError(state, 0, id, index)).toBeNull();
-  slotOrderAt(state, player, id, index);
+function holdCommission(state: GameState, id: OrderId): void {
+  const sc = seat(state, 0).statecraft;
+  if (!sc.orders.includes(id)) sc.orders.push(id);
   bumpRevision(state);
 }
 
@@ -169,7 +158,7 @@ function enemyFarms(state: GameState, cols: number[]): Tile[] {
 
 /** Seat 0 meets Harry the Border by burning four farms with a foot soldier. */
 function meetHarry(state: GameState): void {
-  seatCommission(state, HARRY);
+  holdCommission(state, HARRY);
   // Seat 1's town at (8, 5) owns the ring around it; four farms on it.
   const farms = enemyFarms(state, [7, 9]);
   const more = [at(state, 8, 4), at(state, 8, 6)];
@@ -228,7 +217,7 @@ describe('Dominion D12 — Commission: Harry the Border', () => {
   it('pays nothing more while the card is seated and not yet met', () => {
     const state = flat();
     foundCityAt(state, 0, at(state, 2, 2));
-    seatCommission(state, HARRY);
+    holdCommission(state, HARRY);
     expect(windfallPayout(state, 0, 'pillage', 25, 25, { actor: 'horseman' }).amount).toBe(25);
   });
 

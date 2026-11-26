@@ -15,15 +15,15 @@
     "costExponent": 1.5
   },
   "reroll": {
-    "base": 35,
-    "exponent": 1.35,
+    "base": { "order": 25, "doctrine": 100, "greatPerson": 50, "belief": 35 },
+    "exponent": 2,
+    "beliefExponent": 1.35,
     "ageMultiplier": [
       1,
       1,
       1.6,
       2.2
     ],
-    "heavyMultiple": 2,
     "ability": "theLongCount"
   },
   "rite": {
@@ -355,40 +355,9 @@
       "name": "Oracle of the Crossroads",
       "axis": "road",
       "flavor": "Every road is a question. She charges for the answer.",
-      "text": "Scouts and settlers gain +1 movement and +1 sight.",
+      "text": "Gain one free reroll every eight turns.",
       "effects": [
-        {
-          "kind": "unitStat",
-          "stat": "movement",
-          "amount": 1,
-          "class": {
-            "modelClass": "scout"
-          }
-        },
-        {
-          "kind": "unitStat",
-          "stat": "sight",
-          "amount": 1,
-          "class": {
-            "modelClass": "scout"
-          }
-        },
-        {
-          "kind": "unitStat",
-          "stat": "movement",
-          "amount": 1,
-          "class": {
-            "type": "settler"
-          }
-        },
-        {
-          "kind": "unitStat",
-          "stat": "sight",
-          "amount": 1,
-          "class": {
-            "type": "settler"
-          }
-        }
+        { "kind": "periodic", "everyTurns": 8, "pays": "freeRerolls", "amount": 1 }
       ]
     },
     "sacredFire": {

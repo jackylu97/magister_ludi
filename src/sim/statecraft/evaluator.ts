@@ -28,13 +28,14 @@ import {
   cityResources,
   markHexesBeside,
   markTownLand,
+  layFoundingRoad,
   claimUnownedBeside,
   cityTile,
   controlledResources,
   countedLuxuries,
   countedLuxuryCopies,
   isCoastalCity,
-  loseCitizen,
+  spendCitizen,
   nearestOwnedCity,
   ownedTiles,
   openedResource,
@@ -4126,6 +4127,7 @@ function rawCountOf(
       return activeDealCount(state, playerId) * ownerAgeOf(state, playerId);
     case 'dealPartners':
       return tradingPartnerSeats(state, playerId).length;
+    case 'happinessSurplus':
     case 'authoritySurplus': {
       // **The meter's own fold**, so the sheet and the helpings agree by
       // construction — and the cut, because a row paying `to: 'authority'` off
@@ -4134,7 +4136,7 @@ function rawCountOf(
       if (meterDepth > 0) return 0;
       meterDepth += 1;
       try {
-        return Math.max(0, authorityReading(state, playerId));
+        return Math.max(0, count === 'happinessSurplus' ? happinessReading(state, playerId) : authorityReading(state, playerId));
       } finally {
         meterDepth -= 1;
       }
@@ -4180,6 +4182,7 @@ function rawCountOf(
       if (!sc) return 0;
       let total = 0;
       for (const id of sc.orders) {
+        if (orderDef(id).commission !== undefined) continue;
         if (sc.slots.some((slotted) => slotted !== null && slotted.card === id)) continue;
         total += 1;
       }
@@ -5140,11 +5143,17 @@ function scopeRequires(scope: CityScope | undefined, test: (part: CityScope) => 
   return test(scope);
 }
 
+/** A purchase can also trigger a payment for spending faith, gaining a building or claiming a hex. */
+function isPurchaseOccasion(occasion: WindfallOccasion, purchase = false): boolean {
+  return occasion === 'purchase' || occasion === 'tilePurchase' ||
+    (purchase && (occasion === 'faithSpent' || occasion === 'buildingCompletion' || occasion === 'hexClaimed'));
+}
+
 /** Keep the rules for which lines these amplifiers reach in one place for the bot and the folds. */
 export function yieldAmplifierReads(amplifier: YieldAmplifier, card: CardId, effect: CardEffect): boolean {
   if (amplifier.reads === 'purchaseOrders') {
     if (!isOrderId(card)) return false;
-    if (effect.kind === 'windfallRider') return effect.occasion === 'purchase' || effect.occasion === 'tilePurchase';
+    if (effect.kind === 'windfallRider') return isPurchaseOccasion(effect.occasion, true);
     if (effect.kind !== 'pays') return false;
     return orderDef(card).effects.some(row => row.kind === 'pays' && row.count === 'tally' &&
       (row.tally === 'goldPurchase' || row.tally === 'faithPurchase' || row.alsoTallies?.includes('faithPurchase')));
@@ -6652,6 +6661,8 @@ export interface GroundFacts {
    * the one reader.
    */
   standsIn?: WorkStandIn;
+  /** Equivalent works share one final doubling instead of multiplying it twice. */
+  exclusiveWholeWorks?: readonly ImprovementId[];
   /**
    * **What the asking empire's law multiplies a work's real age by** (batch DT12,
    * The Georgics; the triage's reading 42). Built by `cardWorkAgeFactor`, and
@@ -6774,10 +6785,12 @@ function cardWorksCountAs(state: GameState, playerId: number): ImprovementId[] {
  */
 function worksStandInFor(state: GameState, playerId: number): WorkStandIn | undefined {
   const rows = cardWorksCountAs(state, playerId);
-  if (rows.length === 0) return undefined;
+  const paired = cardBehaviorRule(state, playerId, 'holySitesCountAsAcademies');
+  if (rows.length === 0 && !paired) return undefined;
   return (tile, wanted) => {
     const here = tile.improvement;
     if (here === undefined || !isGreatPersonWork(here)) return false;
+    if (paired && ((here === 'holySite' && wanted === 'academy') || (here === 'academy' && wanted === 'holySite'))) return true;
     for (const row of rows) {
       if (!improvementCountsAs(row, wanted)) continue;
       const beside = neighborTiles(state.map, tileHex(tile)).some(
@@ -6835,6 +6848,9 @@ export function groundFactsFor(state: GameState, playerId: number): GroundFacts 
   // makes no work count as another row.
   const standsIn = worksStandInFor(state, playerId);
   if (standsIn !== undefined) facts.standsIn = standsIn;
+  if (cardBehaviorRule(state, playerId, 'holySitesCountAsAcademies')) {
+    facts.exclusiveWholeWorks = ['academy', 'holySite'];
+  }
   // Batch DT12: The Georgics' multiplied age and Arcadia's tended land, and
   // Expansionist batch E9: The Two Harvests' tended fields. Each is absent
   // for an empire whose law says nothing.
@@ -9439,6 +9455,8 @@ function combatScaleCount(
       return strikesOn(state, playerId, situation.targetId);
     case 'greatPeopleGained':
       return playerById(state, playerId)?.greatPeopleRecruited ?? 0;
+    case 'authoritySurplus':
+      return Math.max(0, authorityReading(state, playerId));
     case 'greatPersonFamilies':
       return greatPersonFamiliesGained(state, playerId);
     case 'greatPeopleOfFamily':
@@ -9776,6 +9794,10 @@ export function cardUnitStat(
       // where a horse *runs* rather than how flat the running is.
       const here = getTileAt(state.map, unit.col, unit.row);
       if (!here || (here.terrain !== 'grassland' && here.terrain !== 'plains')) continue;
+    }
+    if (effect.where === 'ownTown') {
+      const town = cityAt(state, unit.col, unit.row);
+      if (!town || town.ownerId !== unit.ownerId) continue;
     }
     if (effect.where === 'ownTownKeepingRite') {
       const town = cityAt(state, unit.col, unit.row);
@@ -10182,6 +10204,8 @@ export function foldCityStat(list: readonly CardCityStatLine[]): number {
  * reading under which two +100% riders are worth +200% rather than ×4.
  */
 export interface WindfallPayout {
+  roads?: true;
+  experienceAllMilitary?: number;
   /** The occasion's own figure with every percentage rider folded in. */
   amount: number;
   /**
@@ -10404,6 +10428,12 @@ export interface WindfallPayout {
  * caller is the only thing that still knows.
  */
 export interface WindfallOccasionFacts {
+  /** A gold or faith purchase caused this spend or completion. */
+  purchase?: boolean;
+  /** A card treats this completion as a wonder without changing its building category. */
+  countsAsWonder?: true;
+  /** Number of ranks held when the unit retired. */
+  ranks?: number;
   /** Own towns within the reach of this proclamation. */
   townsInReach?: number[];
   /** Named identity and recursion guard for a newly gained unit. */
@@ -10588,12 +10618,6 @@ export interface WindfallOccasionFacts {
   takenPopulation?: number;
   hexesPillaged?: number;
   /**
-   * The great-person works and world wonders inside the captured town's
-   * borders, read before it changed hands, on the `capture` occasion (Dominion
-   * batch D6, Looted Art). Filled by `applyCombat` (`combat.ts`).
-   */
-  worksAndWonders?: number;
-  /**
    * The **town the occasion happened in**, where the seam knows one: the town
    * of this empire on whose hex the unit stood, on the `disband` occasion
    * (Dominion batch D7, filled by `applyDisbandUnit`), the town a great
@@ -10677,7 +10701,7 @@ export function windfallPayoutIsEmpty(payout: WindfallPayout): boolean {
     (payout.techGrants ?? []).length === 0 &&
     !payout.orderDrafts && !payout.completeResearch && payout.capturedTechnology === undefined &&
     payout.freeDraft !== true &&
-    !payout.freeRerolls &&
+    !payout.freeRerolls && !payout.roads && !payout.experienceAllMilitary &&
     !payout.nearbyHealing?.length &&
     (payout.healWithin ?? 0) <= 0 &&
     (payout.rankWithin ?? 0) <= 0 &&
@@ -10812,7 +10836,7 @@ export function windfallPayout(
     if (effect.atPopulation !== undefined && facts.population !== effect.atPopulation) return false;
     // And the fourth: Amanitore pays for a wonder raised, not for a granary.
     // An occasion that carries no such fact never satisfies it.
-    if (effect.wonder === true && facts.wonder !== true) return false;
+    if (effect.wonder === true && facts.wonder !== true && facts.countsAsWonder !== true) return false;
     // And its opposite (batch R1, The Apprentices): a building that is neither
     // a world wonder nor the Magnum Opus. Asked of the row that was finished,
     // so a moment that names no building never satisfies it.
@@ -10972,7 +10996,7 @@ export function windfallPayout(
   // figure: a timed effect, a unit, a heal, a free draft (the triage's reading
   // 6). The card is named once on the payout's lines, when it scaled something.
   const captureAmplifiers = occasion === 'capture' ? amplifierRows(state, playerId, 'captureRewards') : [];
-  const purchaseAmplifiers = occasion === 'purchase' || occasion === 'tilePurchase'
+  const purchaseAmplifiers = isPurchaseOccasion(occasion, facts.purchase)
     ? effectsOfKind(state, playerId, 'cardYieldAmplifier').filter(row => row.effect.reads === 'purchaseOrders')
     : [];
   const purchaseBonus = purchaseAmplifiers.reduce((sum, row) => sum + (row.effect.percent ?? 0), 0) / 100;
@@ -11058,6 +11082,23 @@ export function windfallPayout(
     }
     const grant = effect.grant;
     if (!grant) continue;
+    if (grant.roads) {
+      payout.roads = true;
+      payout.lines.push({ card, source, note: 'connects the town by road' });
+    }
+    if (grant.experienceAllMilitary) {
+      const amount = grant.experienceAllMilitary * boostFor(card);
+      payout.experienceAllMilitary = (payout.experienceAllMilitary ?? 0) + amount;
+      payout.lines.push({ card, source, note: `military units gain ${amount} experience` });
+    }
+    if (grant.lastingTownYieldsPerRank && facts.ranks && facts.townId !== undefined) {
+      for (const voice of VOICES) {
+        const amount = (grant.lastingTownYieldsPerRank[voice] ?? 0) * facts.ranks * boostFor(card);
+        if (!amount) continue;
+        payout.grants.push({ card, source, yield: voice, amount, permanentTownYield: true });
+        payout.lines.push({ card, source, note: `town gains ${amount} ${voice} each turn` });
+      }
+    }
     if (grant.orderDraft) {
       payout.orderDrafts = (payout.orderDrafts ?? 0) + 1;
       payout.lines.push({ card, source, note: 'grants an Order hand' });
@@ -11619,8 +11660,6 @@ function occasionMeasure(
       return facts.takenPopulation;
     case 'hexesPillaged':
       return facts.hexesPillaged;
-    case 'worksAndWonders':
-      return facts.worksAndWonders;
     case 'gold':
       return facts.gold;
     case 'payout':
@@ -11870,7 +11909,7 @@ export function musterPeriodicUnits(state: GameState): void {
         // unit is raised. A town of one citizen cannot pay and raises nothing.
         // The town is re-seated, as a levy's is (`refreshCityDerived`).
         if (effect.costsCitizen === true) {
-          if (loseCitizen(state, seat) === null) continue;
+          if (spendCitizen(state, seat) === null) continue;
           refreshCityDerived(state, seat);
         }
         // The row's own mark on the levy it raises — The Levée en Masse's point
@@ -12355,14 +12394,16 @@ function payPeriodicBoon(
   }
   const payout = windfallPayout(state, player.id, 'periodic', figure);
   if (payout.amount !== 0) {
-    payout.grants.push({ card, source, yield: effect.pays, amount: payout.amount });
+    if (effect.pays === 'freeRerolls') payout.freeRerolls = (payout.freeRerolls ?? 0) + payout.amount;
+    else payout.grants.push({ card, source, yield: effect.pays, amount: payout.amount });
   }
   // **The rise of a tier-26 government** (batch G1): a seated card of the type
   // pays its boon and the rise of the boon's own figure, as a grant of its own.
   const raise = cardTypeRaises(state, player.id).get(card);
   const extra = raise === undefined ? 0 : cardTypeRaise(figure, raise.percent);
   if (raise !== undefined && extra !== 0) {
-    payout.grants.push({ card: raise.card, source: raiseLabel(raise, card), yield: effect.pays, amount: extra });
+    if (effect.pays === 'freeRerolls') payout.freeRerolls = (payout.freeRerolls ?? 0) + extra;
+    else payout.grants.push({ card: raise.card, source: raiseLabel(raise, card), yield: effect.pays, amount: extra });
   }
   const touched = payWindfallGrants(state, player, payout);
   // The settlement register's own rule: a grant that filled a basket settles it
@@ -12693,6 +12734,16 @@ export function payWindfallGrants(
   // no town to feed has still cost the card its turn. See `WindfallPayout.
   // claims`, and `stampRiderClaims`, the one writer of the stamps.
   stampRiderClaims(state, player.id, payout.claims);
+  if (payout.roads && at) {
+    const town = cityAt(state, at.col, at.row);
+    if (town?.ownerId === player.id) layFoundingRoad(state, town);
+  }
+  if (payout.experienceAllMilitary) {
+    for (const unit of [...state.units]) {
+      if (unit.ownerId !== player.id || !isCombatant(unitDef(unit.type))) continue;
+      settleRanksEarned(state, unit, grantExperience(state, unit, payout.experienceAllMilitary));
+    }
+  }
   // **The pieces first**, because a gifted soldier is a thing that arrives
   // somewhere and the yields are book-keeping. Delivered through `realiseItem`
   // — the one routine that means "the city now has the thing" — so the spawn
@@ -12952,9 +13003,10 @@ export function cardActionRule(state: GameState, playerId: number, rule: ActionR
 export function cardReturnLeg(
   state: GameState,
   playerId: number,
+  rule: 'homeRoutesPayOrigin' | 'doubleCapturedDestinationRoutes' = 'homeRoutesPayOrigin',
 ): { card: CardId; source: string } | null {
   for (const { card, source, effect } of effectsOfKind(state, playerId, 'rule')) {
-    if (effect.rule === 'homeRoutesPayOrigin') return { card, source };
+    if (effect.rule === rule) return { card, source };
   }
   return null;
 }
@@ -14815,6 +14867,7 @@ export function cardRouteYieldLines(
    * before a mode has been chosen is never promised a sea line.
    */
   mode?: RouteMode,
+  payTo?: 'origin',
 ): CardRouteLine[] {
   const list: CardRouteLine[] = [];
   for (const { source, card, effect } of routeRows(state, from, to)) {
@@ -14822,7 +14875,7 @@ export function cardRouteYieldLines(
     // row could name `payee: 'host'` and pay the town the cart walks to (The
     // Common Road's coin). No row does now, so that reading is gone, and a row
     // that names a payee is not a route line (`CardPaysEffect.payee`).
-    if (effect.payee !== undefined) continue;
+    if (effect.payee !== undefined || effect.payTo !== payTo) continue;
     if (!routeScopesAdmit(state, effect, from, to, age, mode)) continue;
     // **A road counted by a fact about the town that sent it** — Ore Caravans'
     // mines and Luxury Caravans' seams (batch C2). Resolved here rather than
@@ -15014,7 +15067,7 @@ function routeScopesAdmit(
   age?: number,
   mode?: RouteMode,
 ): boolean {
-  if (effect.origin !== undefined && !cityScopeAdmits(state, from, effect.origin)) return false;
+  if (effect.origin !== undefined && !cityScopeAdmits(state, from, effect.origin, from.ownerId)) return false;
   if (effect.destination !== undefined) {
     if (!to) return false;
     // The sender is the viewer, so a destination asked "follows your
@@ -15030,8 +15083,8 @@ function routeScopesAdmit(
   if (effect.eitherEnd !== undefined) {
     if (!to) return false;
     const either =
-      cityScopeAdmits(state, from, effect.eitherEnd) ||
-      cityScopeAdmits(state, to, effect.eitherEnd);
+      cityScopeAdmits(state, from, effect.eitherEnd, from.ownerId) ||
+      cityScopeAdmits(state, to, effect.eitherEnd, from.ownerId);
     if (!either) return false;
   }
   if (effect.crossing !== undefined) {

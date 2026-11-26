@@ -234,16 +234,7 @@ export interface BeliefOffer {
    * routes it where it always went.
    */
   pool?: ReligionBeliefPool;
-  /**
-   * How many times **this hand** has been dealt again (the user, 2026-09-06,
-   * evening): every belief hand — the ladder's and a prophet's alike — may be
-   * asked again once for nothing, and every asking after that costs faith,
-   * rising with each one *on this hand*. The count lives on the offer because
-   * it is the hand's own fact: it starts at nothing with every fresh deal and
-   * has nothing to do with the Order draft's count under its government
-   * (`PlayerStatecraft.rerollsTaken`), which only adoption resets. Absent reads
-   * as none.
-   */
+  /** Counts the free first reroll and each paid reroll of this belief hand. */
   rerolls?: number;
   // `givenBack` — the god this offer was dealt in place of — was removed on
   // 2026-09-06 with the last of Recasting the Omens: no seam writes it any more,
@@ -385,46 +376,12 @@ interface FaithLadderConfig {
   costExponent: number;
 }
 
-/**
- * **What rerolling an Order draft costs**, in faith (ruled 2026-09-06: *"35 to
- * start, rising per use at a slight exponent"*).
- *
- * Three dials and they multiply in one order — `base × ageMultiplier[age] ×
- * exponent^taken`, floored — printed as an ordered list of differences by
- * `explainRerollCost`, which is `explainPurchaseCost`'s discipline: every line
- * carries the difference it makes to the running figure, so the fold *is* the
- * price and no surface computes a total beside it.
- *
- * The **exponent** is the design: a reroll is meant to be used sparingly, and
- * what makes it sparing is that the button prints the *next* price before the
- * click. The **age multiplier** is what keeps 35 faith meaning in Æra IV what
- * it meant in Æra II, and it is a list by age rather than a curve because four
- * ages is a table a designer can read.
- */
+/** Each kind of hand sets its own base price. Beliefs use a separate rate. */
 interface RerollConfig {
-  base: number;
-  /** Multiplied in once per reroll this empire has already taken. */
+  base: Record<'order' | 'doctrine' | 'greatPerson' | 'belief', number>;
   exponent: number;
-  /** By `TechAge`, one entry per age, indexed from Æra I. */
+  beliefExponent: number;
   ageMultiplier: number[];
-  /**
-   * What a **heavy** hand costs, as a multiple of the Order draft's price at the
-   * same point on the same ladder (ruled 2026-09-07, `docs/flags.md` item q:
-   * *"rerolls for Doctrines and great people at twice the Order price, on the
-   * same ladder"*).
-   *
-   * Heavy is what the two of them have in common and what the Order draft does
-   * not: a Doctrine is permanent and slotless, and a name is drawn from a roster
-   * the whole world shares — neither hand comes round again, so seeing another
-   * one is worth more than seeing another Order.
-   *
-   * A **multiple** rather than a second base, because the ruling is a relation:
-   * retune the Order price, or the age table, or the exponent, and these two
-   * follow without a second set of dials to keep in step. It is a line of its own
-   * in `explainRerollCost`'s fold, so the doubling prints rather than hiding
-   * inside a figure.
-   */
-  heavyMultiple: number;
   /**
    * The ability that opens the reroll at all — Chronology's Long Count, which
    * lost its die of the Magister in the same pass (`docs/history/tech-gifts.md` §2).

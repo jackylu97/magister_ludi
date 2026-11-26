@@ -30,7 +30,7 @@ import {
   type UnitFilter,
   orderDef,
 } from "../../src/sim/statecraftData";
-import { effectsGrantAbility } from "../../src/sim/statecraft/evaluator";
+import { effectsGrantAbility, runPeriodicBoons } from "../../src/sim/statecraft/evaluator";
 import { describe, expect, it } from "vitest";
 
 import { type Command, applyCommand } from "../../src/sim/commands";
@@ -63,7 +63,6 @@ import {
   previewCombat,
 } from "../../src/sim/combat";
 import { fullMovement } from "../../src/sim/units";
-import { sightOf } from "../../src/sim/visibility";
 import { dispatch, snapshotState } from "../../src/sim/game";
 import {
   getTileAt,
@@ -823,40 +822,16 @@ describe("a belief is an effect source, not a second evaluator", () => {
     expect(effects).toContainEqual(expect.objectContaining({kind: "authority", amount: 3}));
   });
 
-  it("gives scouts and settlers +1 movement and +1 sight, and nobody else (Oracle of the Crossroads)", () => {
-    const rows = beliefDef("oracleOfTheCrossroads").effects;
-    expect(rows).toHaveLength(4);
-    for (const row of rows) {
-      if (row.kind !== "unitStat") throw new Error("a unit stat row");
-      expect(row.amount).toBe(1);
-      const scout = unitMatches("scout", row.class);
-      const settler = unitMatches("settler", row.class);
-      expect(scout !== settler).toBe(true);
-      expect(unitMatches("warrior", row.class)).toBe(false);
-      // A great person shares the settler's silhouette, and gains nothing.
-      expect(unitMatches("greatPerson", row.class)).toBe(false);
-    }
-    expect(rows.map((row) => (row.kind === "unitStat" ? row.stat : "")).sort()).toEqual([
-      "movement",
-      "movement",
-      "sight",
-      "sight",
-    ]);
-    // And on the pieces themselves: a scout and a settler move and see one
-    // further, a warrior and a great person do not.
+  it("grants a free reroll every eight turns to the player who keeps Oracle of the Crossroads", () => {
     const g = game();
-    const pieces = (["scout", "settler", "warrior", "greatPerson"] as const).map((type, at) =>
-      createUnit(g.state, 0, type, 2 + at, 2),
-    );
-    const before = pieces.map((piece) => [fullMovement(piece, g.state), sightOf(g.state.map, piece, g.state)]);
+    const player = g.state.players[0]!;
     keep(g.state, 0, "oracleOfTheCrossroads");
-    const after = pieces.map((piece) => [fullMovement(piece, g.state), sightOf(g.state.map, piece, g.state)]);
-    const gained = after.map(([move, sight], at) => [move! - before[at]![0]!, sight! - before[at]![1]!]);
-    expect(gained[0]![0]).toBeGreaterThan(0);
-    expect(gained[1]).toEqual(gained[0]);
-    expect(gained[0]![1]).toBe(1);
-    expect(gained[2]).toEqual([0, 0]);
-    expect(gained[3]).toEqual([0, 0]);
+    for (let turn = 1; turn <= 16; turn++) {
+      g.state.turn = turn;
+      runPeriodicBoons(g.state);
+      expect(player.statecraft.freeRerolls ?? 0).toBe(Math.floor(turn / 8));
+      expect(g.state.players[1]!.statecraft.freeRerolls ?? 0).toBe(0);
+    }
   });
 
   it("drops the clauses the simplified gods lost (Lady of the Hunt, River Mother)", () => {
@@ -3046,25 +3021,22 @@ describe("the pressure ledger", () => {
     expect(source.match(/\bunconvertCitizen\(/g)?.length).toBe(1);
     expect(body("purgePressure")).toContain("unconvertCitizen(");
 
-    // **And the lump has exactly four callers**, in three files: the
-    // prophet's proclamation here, The Crusade's kill at the battle seam
-    // (`payBattleRiders`, `combat.ts` — the file that holds both the fight and
-    // the faith, which is why the presser is handed *down* to the one place a
-    // windfall is paid rather than imported by it), the founding seam
-    // (`foundCityAt`, `cities.ts`), which hands down a presser the same way
-    // for The Parishes (Devotion batch DV5), and the conversion moment's seam
-    // here (`drainConversions`), which hands down a presser for Pentecost's
-    // lump (Devotion batch DV6). A fifth way to press a lump joins this pin
-    // or it is a second implementation of what a lump does. In this file the
-    // count is the declaration and its two callers.
+    // Pressure enters through rites, proclamations, conversion rewards,
+    // battle rewards, city founding and Field Mass on capture. Register each
+    // caller here so another entry point cannot bypass the shared rules.
+    // This file has three callers and the declaration.
     expect(source.match(/\bpressLump\(/g)?.length).toBe(4);
     expect(body("payRiteRiders")).toContain("pressLump(");
     expect(body("proclaimAt")).toContain("pressLump(");
     expect(body("drainConversions")).toContain("pressLump(");
     const fight = simSource("combat.ts");
-    expect(fight.match(/\bpressLump\(/g)?.length).toBe(1);
+    expect(fight.match(/\bpressLump\(/g)?.length).toBe(2);
     const riders = fight.slice(fight.indexOf("function payBattleRiders("));
     expect(riders.slice(0, riders.indexOf("\n}\n"))).toContain("pressLump(");
+    const capture = fight.slice(fight.indexOf("function captureCity("));
+    const captureBody = capture.slice(0, capture.indexOf("\n}\n"));
+    expect(captureBody).toContain("pressLump(");
+    expect(captureBody.indexOf("pressLump(")).toBeLessThan(captureBody.indexOf("handOverCity("));
     const towns = simSource("cities.ts");
     expect(towns.match(/\bpressLump\(/g)?.length).toBe(1);
     const founding = towns.slice(towns.indexOf("export function foundCityAt("));
