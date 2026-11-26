@@ -337,10 +337,32 @@ describe('every kind keeps its shape (the user, 2026-11-26: "could we preserve t
     expect(CARD_RATIO.wonder).toBeGreaterThan(1);
   });
 
-  it('draws the timed tags and the open commissions at the shipped tag’s size and shape, 206 by 125', () => {
+  it('draws the timed tags and the open commissions in the shipped tag’s shape (206 by 125), no larger', () => {
     for (const kind of ['timed', 'open'] as const) {
-      expect(shelfMeasures(1280).card[kind]).toBe(206);
-      expect(cardHeight(kind, 206)).toBe(125);
+      expect(CARD_RATIO[kind]).toBe(206 / 125);
+      expect(shelfMeasures(1280).card[kind]).toBeLessThanOrEqual(206);
+    }
+  });
+
+  it('weighs the kinds in a clear order, with no kind at less than half the height of another (the user: the government cards "way too small")', () => {
+    for (const window of [1280, 1728]) {
+      const measures = shelfMeasures(window);
+      const height = (kind: BoardKind): number => cardHeight(kind, measures.card[kind]);
+      const area = (kind: BoardKind): number => measures.card[kind] * height(kind);
+      // The wonders and the government first, then the Orders and Doctrines, the legacies and beliefs, the commissions and charters.
+      expect(area('wonder')).toBeGreaterThan(area('government'));
+      expect(area('government')).toBeGreaterThan(area('order'));
+      expect(area('order')).toBe(area('doctrine'));
+      expect(area('order')).toBeGreaterThan(area('legacy'));
+      expect(area('legacy')).toBe(area('belief'));
+      expect(area('belief')).toBeGreaterThan(area('met'));
+      expect(area('met')).toBe(area('charter'));
+      // The timed tags are the shortest cards on the board.
+      for (const kind of BOARD_KINDS) if (kind !== 'timed' && kind !== 'open') expect(height('timed'), kind).toBeLessThan(height(kind));
+      const heights = BOARD_KINDS.map(height);
+      expect(Math.min(...heights) * 2, `${window}`).toBeGreaterThan(Math.max(...heights));
+      // The council's cards are no smaller than a legacy's.
+      expect(measures.card.order).toBeGreaterThanOrEqual(measures.card.legacy);
     }
   });
 
@@ -365,7 +387,7 @@ describe('the shelves fit the window', () => {
     it(`shows at least one of each kind and fits every row at ${window} wide`, () => {
       const shelves = inPlayShelves(body, window, LATE, 3);
       const measures = shelfMeasures(window);
-      expect(shelves.rightWidth).toBe(rightColumnWidth(measures));
+      expect(shelves.rightWidth).toBe(rightColumnWidth(measures, body));
       expect(shelves.standingWidth + shelves.rightWidth + measures.columnGap).toBe(body);
       for (const kind of BOARD_KINDS) expect(shelves.shown[kind], kind).toBeGreaterThanOrEqual(1);
       expect(shelves.shown.government).toBe(1);

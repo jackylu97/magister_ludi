@@ -346,28 +346,35 @@ export interface ShelfMeasures {
   gap: number;
   /** The gap between the two columns. */
   columnGap: number;
+  /** The share of the body's width the right column (the council and Temporary) takes. */
+  rightShare: number;
 }
 
 /**
  * **Each kind's shape**: its width over its height, one figure at every window
  * size and in the full screen view (the user, 2026-11-26: "could we preserve
- * the aspect ratios? It's fine if we leave space at the bottom"). The shapes
- * are the approved mock-up's at 1280 by 720 (a wonder plate 178 by 158, a
- * legacy's seal and ribbon and a belief's tablet 92 by 144, a commission's
- * scroll and a charter's deed 86 by 138, a council card 80 by 118) and the
- * shipped screen's timed tag, 206 by 125, which an open commission shares (the
- * user: "keep a consistent size and aspect ratio with what we had before").
+ * the aspect ratios? It's fine if we leave space at the bottom").
+ *
+ * The sizes at 1280 by 720 set the order of weight (the user, after the first
+ * play: "the in play screen has the government cards looking way too small
+ * compared to the other cards, could we rebalance the sizing?"): the wonder
+ * plate (160 by 142) and the government (112 by 145, upright and wider than
+ * an Order, as its banner is on the Council screen) first; then an Order's or
+ * a Doctrine's face (98 by 145, the Order face's shape); a legacy's seal and
+ * ribbon and a belief's tablet (90 by 141); a commission's scroll and a
+ * charter's deed (84 by 135); and last the timed tag and the open commission,
+ * in the shipped tag's shape (206 by 125) at 164 by 100.
  */
 export const CARD_RATIO: Readonly<Record<BoardKind, number>> = {
-  wonder: 178 / 158,
-  building: 178 / 158,
-  legacy: 92 / 144,
-  belief: 92 / 144,
-  met: 86 / 138,
-  charter: 86 / 138,
-  government: 80 / 118,
-  doctrine: 80 / 118,
-  order: 80 / 118,
+  wonder: 160 / 142,
+  building: 160 / 142,
+  legacy: 90 / 141,
+  belief: 90 / 141,
+  met: 84 / 135,
+  charter: 84 / 135,
+  government: 112 / 145,
+  doctrine: 98 / 145,
+  order: 98 / 145,
   timed: 206 / 125,
   open: 206 / 125,
 };
@@ -383,22 +390,23 @@ export const LARGE_STEP = 18 / 16;
 const SMALL: ShelfMeasures = {
   large: false,
   card: {
-    wonder: 178,
-    building: 178,
-    legacy: 92,
-    belief: 92,
-    met: 86,
-    charter: 86,
-    government: 80,
-    doctrine: 80,
-    order: 80,
-    timed: 206,
-    open: 206,
+    wonder: 160,
+    building: 160,
+    legacy: 90,
+    belief: 90,
+    met: 84,
+    charter: 84,
+    government: 112,
+    doctrine: 98,
+    order: 98,
+    timed: 164,
+    open: 164,
   },
   more: 42,
   sep: 17,
   gap: 8,
   columnGap: 32,
+  rightShare: 0.48,
 };
 
 /** A large window: every measure one type step larger, so every card keeps its shape. */
@@ -409,19 +417,21 @@ const LARGE: ShelfMeasures = {
   sep: 19,
   gap: Math.round(SMALL.gap * LARGE_STEP),
   columnGap: Math.round(SMALL.columnGap * LARGE_STEP),
+  // A large window gives Standing a little more, so a third wonder fits.
+  rightShare: 0.44,
 };
 
 /** The full screen view's card widths: larger than the board's, the same shapes. */
 const FULL_SMALL: Readonly<Record<BoardKind, number>> = {
   wonder: 192,
   building: 192,
-  legacy: 112,
-  belief: 112,
-  met: 104,
-  charter: 104,
-  government: 104,
-  doctrine: 104,
-  order: 104,
+  legacy: 108,
+  belief: 108,
+  met: 100,
+  charter: 100,
+  government: 134,
+  doctrine: 118,
+  order: 118,
   timed: 206,
   open: 206,
 };
@@ -460,9 +470,13 @@ export const SHELF_ROWS: Readonly<Record<InPlayGroupId, readonly ShelfRow[]>> = 
   ],
 };
 
-/** The width of the right column: six council cards in a row, so the government and five Doctrines fit. */
-export function rightColumnWidth(measures: ShelfMeasures): number {
-  return 6 * measures.card.order + 5 * measures.gap;
+/**
+ * The width of the right column: its share of the body, and never less than
+ * the government, one Doctrine and a "more" tile.
+ */
+export function rightColumnWidth(measures: ShelfMeasures, bodyWidth: number): number {
+  const least = measures.card.government + measures.card.doctrine + measures.more + 2 * measures.gap;
+  return Math.max(least, Math.round(bodyWidth * measures.rightShare));
 }
 
 /** What the shelves show: the two columns' widths, and how many of each kind before its "more" tile. */
@@ -515,8 +529,8 @@ function shareRow(row: ShelfRow, width: number, counts: Readonly<Record<BoardKin
 }
 
 /**
- * **The shelves for a body this wide**: the right column is six council cards
- * wide, Standing takes the rest, and each row shows what fits.
+ * **The shelves for a body this wide**: the right column takes its share
+ * (`rightShare`), Standing takes the rest, and each row shows what fits.
  */
 export function inPlayShelves(
   bodyWidth: number,
@@ -525,7 +539,7 @@ export function inPlayShelves(
   emptyChairs: number,
 ): Shelves {
   const measures = shelfMeasures(windowWidth);
-  const rightWidth = rightColumnWidth(measures);
+  const rightWidth = rightColumnWidth(measures, bodyWidth);
   const standingWidth = Math.max(measures.card.wonder, bodyWidth - rightWidth - measures.columnGap);
   const shown = {} as Record<BoardKind, number>;
   for (const group of ['standing', 'council', 'temporary'] as const) {

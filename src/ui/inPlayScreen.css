@@ -433,7 +433,7 @@
 .ip-right {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -713,6 +713,11 @@
 .ip-card[data-form='charter'],
 .ip-card[data-form='commission'] {
   --ip-nl: 3;
+}
+
+/* A timed tag is wide and short: its name takes one line. */
+.ip-card[data-form='timed'] {
+  --ip-nl: 1;
 }
 
 /* With a voice pressed, a card that pays none of it is dimmed, and goes last. */
@@ -1340,8 +1345,8 @@
 
 .ip-board.is-large .ip-wax,
 .ip-all.is-large .ip-wax {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
 }
 
 .ip-wax::after {
@@ -1438,8 +1443,8 @@
 
 .ip-board.is-large .ip-deed-stamp,
 .ip-all.is-large .ip-deed-stamp {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
 }
 
 .ip-deed-stamp svg {
@@ -1513,6 +1518,13 @@
 
 .ip-all.is-large .ip-grid {
   gap: 22px 16px;
+}
+
+/* The government and its Doctrines are two widths: a wrapping row, so the
+   Doctrines sit at their own width and not in the government's cells. */
+.ip-grid[data-kind='government'] {
+  display: flex;
+  flex-wrap: wrap;
 }
 
 .ip-all-sep {

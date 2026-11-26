@@ -1436,10 +1436,23 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   - the chart is SVG built from the seat's own chart of the map: explored land
     and water, roads on explored hexes, running routes (laid, still paving, by
     sea), and the towns the seat can name (`townIsCharted`: its own, those in
-    sight, those remembered from `citySightings`). Unexplored ground is one
-    plain tone. The wrap is cut at `chartSeam`, so no town of the seat's is
-    split. Wheel, pinch, drag and + - 0 zoom and pan; names show by zoom and
-    by importance (`placeLabels`). No caravan badges;
+    sight, those remembered from `citySightings`). The wrap is cut at
+    `chartSeam`, so no town of the seat's is split. Wheel, pinch, drag and
+    + - 0 zoom and pan; a choice moves the view to it. Names show for the
+    capital, the chosen towns, the top five lines, and on hover and focus
+    (`placeLabels`). No caravan badges;
+  - the look is style A with the gouache planes (ruled 2026-11-26): the sea
+    is the dark table, the land a cream plane with a soft shadow, the seat's
+    land salmon and each other empire a muted plane mixed from its banner
+    colour (`planeColour`), towns as wax seals, an inked coast of uneven
+    weight with waterlines, a few landmarks from the terrain, and the unknown
+    a plain grey lighter than the sea. The outlines are shape 4
+    (`chartShape.ts`: a raster of four cells to a hex, blurred, wobbled by the
+    renderer's hash, contoured, with towns, roads and land routes guarded),
+    cached while the ground is unchanged. A hex's owner is shown as the seat
+    last saw it (`ownershipAsSeen`): in sight as it is, the seat's own always,
+    other land out of sight as unclaimed, because the game keeps no memory of
+    borders;
   - press a town of yours to make it the origin: the towns it can reach stay
     lit, the rest fade, and a note counts both. Press a lit town, or a line of
     the book, to choose that route;
