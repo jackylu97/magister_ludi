@@ -4318,3 +4318,15 @@ Page: https://claude.ai/artifact/LWHxPPitFr4iTuspVU1YBv (source and toys in `~/c
 | City build list, the hover card | "again, i dont like the colorful bar on the left, let's have it feel more integrated with the design." | No coloured side bar in the city's card either. |
 
 Not commented, kept from the design: at most three suggestions on the chart; nothing shown when nothing is clearly best; one switch in the settings, on for a new player.
+
+### Faith sheet, final design: approved with changes (2026-11-26)
+
+Page: https://claude.ai/artifact/T9NhMMBzDBW7hAmnJMu919 (source and toys in `~/code/webciv-review/rites-shots/faith-final.html` and `faith-final/`). The user in chat: "ok commented on the faith sheet. One note, it runs pretty slowly in the browser, pay attention to the performance of the page when building it". Four threads, in the user's words. Ruled: build the Spread tab and the Bonuses tab from this design, with these changes. The sheet's tabs become Rites, Spread, Bonuses.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Spread, units in the field | "let's just not show existing units, i think it'll be hard to place on the map if not on a city." | Units the player already has are not drawn on the chart. |
+| Spread, the land | "for the borders, let's use the same hand drawn shape as the caravans page" | The land outline uses the Caravans chart's shape (`src/ui/chartShape.ts`). |
+| Spread, the unit rail | "unit portraits probably need to be bigger on the bigger window" | Larger portraits at 1600 px wide and above. |
+| Bonuses | "sure, this works" | Approved as drawn. Defaults taken: "where it stands" counts the whole world with unmet religions unnamed; a religion keeps its founder's banner colour. |
+| The whole page | "it runs pretty slowly in the browser, pay attention to the performance of the page when building it" | The built screen must be fast: measure it, no per-frame work, no heavy filters or blurs over the chart. |
