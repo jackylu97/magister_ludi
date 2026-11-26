@@ -4240,3 +4240,18 @@ The user, 2026-11-26, after the builds reached the play server: "ah ok, the in p
 - Open, religious units: recruiting them should feel like choosing a rite, in theme and in interaction, though not the same interface.
 
 - The user, 2026-11-26, on the built chart: "i like it! just to verify, the color of the empire should roughly correspond with your leader choice, right?" It did not for the seat's own land, which was a fixed salmon. Built: the seat's own land takes its banner colour, mixed more strongly than the other empires' (55% against 30%), held light and coloured, and kept apart from neighbours. Pictures with several leaders: https://claude.ai/artifact/Hjpzemp8r56ZPEgc94kvQM . The user: "great".
+
+### Faith sheet tabs: the user's comments on the first mock-ups (2026-11-26)
+
+Page: https://claude.ai/artifact/KcCAaZjgVG9U9YBk2q8hdN (source `~/code/webciv-review/rites-shots/faith-tabs-mockups.html`). Six threads, in the user's words. The first mock-ups reused the Rites tab's ring of towns on every tab, on the orchestrator's brief. The user rejects that.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Clergy, concept A (its own tab) | "this is confusing because it looks exactly like the rites tab, could we make the middle section different? It should have its own bespoke design. I don't like B either, it should be separate from rites." | Ruled: recruiting is its own tab, separate from Rites. It must not look like the Rites tab. It gets its own design. |
+| Followers, concept A (the ring of faith) | "again, the assignment was not to copy past the rites design. could we make a bespoke design that fits the gameplay goals here?" | Rejected. A design made for this tab's own purpose is wanted. |
+| Followers, concept B (bands) | "this is useful information, but too boring." | Rejected as drawn. The information is wanted. |
+| Followers, concept B, the hint text | "the text here is too long, and the descriptions from hovering too verbose." | Ruled: short text, and short hover descriptions. |
+| Followers, concept B | "maybe some kind of star chart here, where the larger the star, the more followers/larger city? links between stars show pressure, and they're arranged visually kind of like the map? Thats just one idea, lets get more creative here." | An idea to try: towns as stars placed as on the map, sized by followers or town size, with links for pressure. More creative options are wanted. |
+| Bonuses | "this is fine. What is the 'founder's share'? I almost feel like the rites and holy city section isn't needed, maybe we can just have this page be more graphic with a larger splash? What other elements are useful here for the player, just having a 'your gods' and 'beliefs' section feels a bit plain" | The tablets are fine. Remove the rites and holy city section. Make the page more graphic, with a larger picture. Open: what else is useful there. A question on the founder's share. |
+
+What stays from the user's first words: every tab is full screen, on the dark ground, with the same tabs in the head; recruiting should feel akin to choosing a rite in theme and interaction, and need not be the same interface.
