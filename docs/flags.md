@@ -4143,3 +4143,15 @@ Page: https://claude.ai/artifact/VpEuQVuK329rB2fxkJdcNA (source `~/code/webciv-r
 | The council group | "the council probably doesn't need to be so large, what if we split the left side into 'the council' and 'passing' and hid more of the council? And then have "standing" on the left and "the council and passing" on the right, which makes more sense to my brain." | Ruled: Standing is on the left. The right side holds The council above and Passing below. The council shows fewer cards, with the rest behind "more". |
 
 The earlier rulings on this screen stand (the third pass comments above): the old art frames, like kinds together with a separator and no heading, each sorted in descending order, "more" opening a full screen view with tabs for Beliefs, Legacies, Wonders, Commissions and Charters, a press on a total sorting by that yield, no small text, and a charter showing only what its technology or buildings pay.
+
+### The fifth age: the user's fourth round of comments (2026-11-26)
+
+Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2026-11-26.md`, the fourth revision: one Work on one bar). The user in chat: "ok commented on the fifth age document". Two new threads with three comments, in the user's words. The user also marked eight earlier threads resolved.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| "The bar has four quarters, and each one is shorter" | "let's just have them be the same length." | Ruled: the four quarters are the same length. The rule that later parts cost less is dropped. |
+| The same passage | "the world is notified after each stage that's completed." | Ruled: when a seat completes a stage, every empire is told. |
+| "The Reddening is Projection, and it needs 7 beads." | "let's remove the mark system, just 7 turns to win." | Ruled: Projection has no marks. With 7 beads, a seat begins it in a town and wins after 7 turns if it still holds the town. |
+
+The orchestrator reads these as acceptance of the simpler shape with these three changes. Open after them, for the builder's first pass unless the user says otherwise: whether the town projects still hurry Projection (the user's words "just 7 turns to win" read as no); whether the first three quarters keep their boons (yes, nothing was said against them).
