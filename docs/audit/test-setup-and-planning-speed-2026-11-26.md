@@ -51,3 +51,15 @@ play-server update is part of these steps.
   intact. The disbanding and memory assertions remain.
 - All 264 checks across the twelve affected files passed after those fixture
   corrections. Typecheck passed. Full-suite validation remains the final gate.
+
+## Step 3: reusable render preparation
+
+- Border and road tests build the world fixture once per file and receive
+  private state copies. Prepared terrain uses the existing worker packet format
+  to preserve hill and wrapping metadata on new map objects.
+- Map contents, wrapping and render-style settings form the cache key. Input
+  changes force preparation again. No border or road plan is cached by this
+  helper; every reference plan still calculates independently.
+- All 25 checks passed across both render files and the helper checks. Typecheck
+  passed. With one worker, the border file fell from 4.83 to 2.69 seconds. Its
+  18 checks, six styles and sequences of ownership changes are unchanged.

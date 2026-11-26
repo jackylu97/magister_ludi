@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createWorldFixture } from '../../src/flairGallery/worldFixture';
+import { createRenderWorldCopies, createPreparedTerrainCopies } from '../support/renderFixtures';
 import { VIEW3D } from '../../src/render3d/lookData';
 import { type GroundPlan, type OrganicRoadStyle, planPaintedRoads } from '../../src/render3d/paintedGround';
 import { foundCityAt } from '../../src/sim/cities';
-import { type GameMap, getTileAt, tileIndex, tileNeighbors } from '../../src/sim/map';
+import { getTileAt, tileIndex, tileNeighbors } from '../../src/sim/map';
 import type { GameState } from '../../src/sim/state';
-// @ts-expect-error Approved terrain JavaScript.
-import { prepareTerrainMap } from '../../src/terrainStudy/surface.js';
+const world = createRenderWorldCopies();
+const terrain = createPreparedTerrainCopies();
 
 /**
  * The road plan keeps each hex's marks and plans again only the hexes a change
@@ -17,7 +17,7 @@ import { prepareTerrainMap } from '../../src/terrainStudy/surface.js';
 
 /** A plan from nothing: a prepared map of its own, which no cache has seen. */
 function fullPlan(state: GameState, organic: OrganicRoadStyle | null): GroundPlan {
-  return planPaintedRoads(state, prepareTerrainMap(state.map, { wrap: true }) as GameMap, organic);
+  return planPaintedRoads(state, terrain(state.map), organic);
 }
 
 /** The same cells, in the same order, with marks equal field by field. */
@@ -48,8 +48,8 @@ describe.each([
   ['the organic roads', VIEW3D.visualTest.organicRoads],
 ] as const)('the road plan, %s', (_name, organic) => {
   it('matches a plan from nothing after a road is laid, a road is pillaged, a town is founded and an owner changes', () => {
-    const state = createWorldFixture();
-    const prepared = prepareTerrainMap(state.map, { wrap: true }) as GameMap;
+    const state = world();
+    const prepared = terrain(state.map);
     const cellAt = (col: number, row: number): number => tileIndex(state.map, col, row);
     let plan = planPaintedRoads(state, prepared, organic);
     expectSamePlan(plan, fullPlan(state, organic));
@@ -99,11 +99,11 @@ describe.each([
   });
 
   it('plans every hex again for a new map, so one game never draws another game\'s roads', () => {
-    const first = createWorldFixture();
-    const prepared = prepareTerrainMap(first.map, { wrap: true }) as GameMap;
+    const first = world();
+    const prepared = terrain(first.map);
     const plan = planPaintedRoads(first, prepared, organic);
     // Another game on the same prepared board, with one road fewer.
-    const second = createWorldFixture();
+    const second = world();
     delete second.map.tiles[tileIndex(second.map, 3, 10)]!.road;
     const other = planPaintedRoads(second, prepared, organic);
     expectSamePlan(other, fullPlan(second, organic));

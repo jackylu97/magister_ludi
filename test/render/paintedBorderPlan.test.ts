@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createWorldFixture } from '../../src/flairGallery/worldFixture';
+import { createRenderWorldCopies, createPreparedTerrainCopies } from '../support/renderFixtures';
 import { VIEW3D } from '../../src/render3d/lookData';
 import { type BorderStyle, type GroundPlan, planPaintedTerritory, planPaintedTerritoryTint } from '../../src/render3d/paintedGround';
 import { foundCityAt } from '../../src/sim/cities';
 import { type GameMap, getTileAt, tileIndex, tileNeighbors } from '../../src/sim/map';
 import type { GameState } from '../../src/sim/state';
-// @ts-expect-error Approved terrain JavaScript.
-import { prepareTerrainMap } from '../../src/terrainStudy/surface.js';
+const world = createRenderWorldCopies();
+const terrain = createPreparedTerrainCopies();
 
 /**
  * The border plans keep each edge's marks and plan again only the edges near a
@@ -32,7 +32,7 @@ const plan = (state: GameState, prepared: GameMap, style: BorderStyle | null): P
   tint: style ? planPaintedTerritoryTint(state, prepared, style) : null,
 });
 /** Plans from nothing: a prepared map of their own, which no cache has seen. */
-const fullPlans = (state: GameState, style: BorderStyle | null): Plans => plan(state, prepareTerrainMap(state.map, { wrap: true }) as GameMap, style);
+const fullPlans = (state: GameState, style: BorderStyle | null): Plans => plan(state, terrain(state.map), style);
 
 /** The same cells, in the same order, with marks equal field by field. */
 function expectSamePlan(kept: GroundPlan | null, full: GroundPlan | null): void {
@@ -71,8 +71,8 @@ function keptFar(before: GroundPlan, after: GroundPlan, far: Set<number>): numbe
 
 describe.each(STYLES)('the border plan, %s', (_name, style) => {
   it('matches a plan from nothing after a hex changes hands, a hex is lost, a hole opens, a town is captured and a town is founded', () => {
-    const state = createWorldFixture();
-    const prepared = prepareTerrainMap(state.map, { wrap: true }) as GameMap;
+    const state = world();
+    const prepared = terrain(state.map);
     const cellAt = (col: number, row: number): number => tileIndex(state.map, col, row);
     const [west, east] = state.cities as [typeof state.cities[number], typeof state.cities[number]];
     let plans = plan(state, prepared, style);
@@ -108,10 +108,10 @@ describe.each(STYLES)('the border plan, %s', (_name, style) => {
   });
 
   it('plans every edge again for another game on the same board', () => {
-    const first = createWorldFixture();
-    const prepared = prepareTerrainMap(first.map, { wrap: true }) as GameMap;
+    const first = world();
+    const prepared = terrain(first.map);
     const before = plan(first, prepared, style);
-    const second = createWorldFixture();
+    const second = world();
     second.tileOwner[tileIndex(second.map, 2, 8)] = null;
     const after = plan(second, prepared, style);
     expectSame(after, fullPlans(second, style));
@@ -123,8 +123,8 @@ describe.each(STYLES)('the border plan, %s', (_name, style) => {
   // also tried on many small changes in a row: hexes taken, lost and swapped at
   // random (a fixed sequence) round both courts.
   it('matches a plan from nothing after each of many changes in a row', () => {
-    const state = createWorldFixture();
-    const prepared = prepareTerrainMap(state.map, { wrap: true }) as GameMap;
+    const state = world();
+    const prepared = terrain(state.map);
     const towns = [state.cities[0]!.id, state.cities[1]!.id, null];
     let seed = 7;
     const next = (n: number): number => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
