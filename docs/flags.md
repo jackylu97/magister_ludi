@@ -4271,3 +4271,18 @@ The user, 2026-11-26: "heads up, i'm having astra re-do our testing suite, tests
 - Ruled: a subagent runs only the test files of its own change.
 - Ruled: the full test suite runs when work is merged into the `decks` branch. `decks` is the testing branch; the play server follows it.
 - Astra is reworking the test suite. The commands in CLAUDE.md ("Commands & test discipline") may be out of date until that lands; the orchestrator reads the current commands before each full run. CLAUDE.md itself is not edited without the user's approval.
+
+### Faith sheet tabs, second pass: the user's comments (2026-11-26)
+
+Page: https://claude.ai/artifact/WzXwkfkG5Cgo3WscpuiihD (source `~/code/webciv-review/rites-shots/faith-tabs-second-pass.html`). Eight threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Followers, the star chart | "lets do the combined version. Could we have a rough outline of the landmass so it's clear its a map. The moving lines are too much, lets just use different thicknesses to show pressure magnitude. The star representing a religion is unclear, lets just have it show influence from whatever city it's coming from. I'm imagining the star chart can zoom in and out to see pressure in other areas of the world. I'd also like to not show actions on unowned cities, that's counterintuitive. Could we have a small rail/panel listing the available religious units, and you can click a unit portrait and then a city to call one there. Make sure its easy to tell at a glance which cities are yours, maybe the outline could be leader color, and the body of the star is the color of your religion." | Ruled: the combined tab (clergy on the map of pressure). Changes: a rough outline of the land; no moving lines, thickness shows how much pressure; no separate star for a religion, pressure is drawn from the town it comes from; the chart zooms in and out; no acts offered on towns the player does not own; a small rail of the religious units, press a unit's portrait and then a town of yours to call it there; own towns clear at a glance, perhaps the outline in the leader's colour and the body in the religion's colour. |
+| The star chart, a line between towns | "would be nice for the link between cities to be hoverable and show a breakdown of the pressure (+X from holy site, +X from trade route, etc)" | Ruled: hover a line to see the parts of its pressure. |
+| The world's religions table | "i like this, it's useful" | Kept. |
+| Clergy, the purposes | "boring, list will be way too long in the late game" | Rejected. |
+| Bonuses, the large painting | "i think the splash isn't helpful, could we redo this with a focus on the beliefs. I think i like what we had earlier better. Maybe statistics like total followers or other important information could go here too?" | Rejected: no large painting. The beliefs are the focus, as in the first pass's tablets. Add figures such as total followers. |
+| Bonuses, "Abroad: the founder's share" | "let's just get rid of the 'abroad: founders share' section, i want to remove that from the game eventually" | Ruled: not shown. Noted for later: the user wants the founder's share removed from the game. |
+| Bonuses, "Where it stands" | "this is interesting, this can reflect global information that the player hasn't seen yet." | Read as approval. The orchestrator's reading: it may count religions and towns the player has not met. To confirm with the user. |
+| Bonuses, "The next belief: draw it" | "i like this, this could also call a prophet when you don't have one" | Kept. When the player has no prophet, the same button calls one. |
