@@ -194,11 +194,9 @@ reading for a once-per-empire row.
 | `townCharter` | Town Charter | small | 8 | 198 |
 | `bank` | Bank | large | 11 | 893 |
 | `bourse` | Bourse | large | 9 | 520 |
-| `bastion` | Bastion | large | 10 | 681 |
 | `specularium` | Glasshouse | medium | 5 | 117 |
 | `mouseion` | Mouseion | large | 4 | 174 |
 | `aldinePress` | Aldine Press | large | 7 | 303 |
-| `bimaristan` | Bimaristan | large | 6 | 231 |
 | `tophane` | Tophane | large | 10 | 681 |
 | `alchemicalSociety` | The Alchemical Society | large | 12 | 1169 |
 | `chartTheStars` | Chart the Stars | large | 4 | 134 |
@@ -227,25 +225,12 @@ reading for a once-per-empire row.
 | `wat` | Wat | medium | 5 | 117 |
 | `gurdwara` | Gurdwara | medium | 5 | 117 |
 | `darEMehr` | Dar-e Mehr | medium | 5 | 117 |
-| `tambo` | The Tambo | large | 8 | 397 |
-| `qollqa` | The Qollqa | large | 11 | 893 |
-| `examinationCourt` | The Examination Court | large | 5 | 176 |
 | `postStation` | The Commandery | large | 11 | 893 |
-| `hordeCamp` | The Horde Camp | medium | 5 | 117 |
-| `obelisk` | The Obelisk | small | 2 | 39 |
-| `sunCourt` | The Sun Court | large | 8 | 397 |
-| `valleyOfKings` | The Valley of Kings | large | 11 | 893 |
 | `houseOfLearning` | The House of Learning | medium | 2 | 52 |
-| `mihnaCourt` | The Mihna Court | large | 5 | 176 |
-| `paperMill` | The Paper Mill | large | 11 | 893 |
-| `mithridatium` | The Mithridatium | medium | 5 | 117 |
-| `ponticHold` | The Mountain Hold | large | 11 | 893 |
 | `sainteChapelle` | The Sainte-Chapelle | medium | 11 | 595 |
 | `sankoreMadrasa` | The Sankore Madrasa | medium | 8 | 264 |
-| `longjiangDockyard` | The Longjiang Dockyard | medium | 8 | 264 |
 | `tetzcotzinco` | The Tetzcotzinco | medium | 5 | 117 |
 | `museion` | The Museion | small | 5 | 88 |
-| `rupertsbergScriptorium` | The Scriptorium of Rupertsberg | large | 8 | 397 |
 | `funduq` | The Funduq | large | 8 | 397 |
 | `cathedralSchool` | Cathedral School | medium | 5 | 117 |
 | `schoolOfMieza` | The School of Mieza | small | 2 | 39 |
@@ -352,21 +337,12 @@ stays whole. See `docs/trade.md`.
 | `numidianCavalry` | Numidian Cavalry | heavy | 7 | 181 |
 | `companyGuard` | Company Guard | heavy | 11 | 534 |
 | `slinger` | Slinger | line | 5 | 73 |
-| `fubing` | Fubing | light | 2 | 23 |
-| `tangCavalry` | Tang Heavy Cavalry | heavy | 7 | 181 |
-| `whistlingArrow` | The Whistling Arrow | heavy | 3 | 61 |
 | `xiongnuHorseArcher` | Keshig | heavy | 7 | 181 |
-| `chanyuGuard` | The Chanyu's Guard | heavy | 11 | 534 |
-| `khopesh` | The Khopesh | line | 4 | 55 |
 | `camelArcher` | Camel Archer | heavy | 7 | 181 |
-| `ponticPeltast` | The Pontic Peltast | line | 2 | 32 |
-| `scythedChariot` | The Scythed Chariot | heavy | 8 | 237 |
 | `gendarme` | The Gendarme | heavy | 11 | 534 |
 | `mandekalu` | The Mandekalu | heavy | 7 | 181 |
-| `treasureShip` | The Treasure Ship | engine | 8 | 273 |
 | `eagleWarrior` | The Eagle Warrior | line | 5 | 73 |
 | `alexandrianGalley` | The Alexandrian Galley | line | 5 | 73 |
-| `canoness` | The Canoness | free | 8 | 0 |
 | `rihlaCaravan` | The Rihla Caravan | engine | 5 | 67 |
 | `hypaspist` | Hypaspist | line | 4 | 55 |
 | `janissary` | Janissary | heavy | 10 | 408 |

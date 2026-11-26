@@ -193,29 +193,6 @@ describe('the Dominion deck — the file', () => {
     expect(new Set(names).size, 'two rows share a name').toBe(names.length);
   });
 
-  it('opens light infantry at the Swordsman’s column when the empire holds the Muster Charter', () => {
-    const { state } = seated();
-    const player = playerById(state, 0)!;
-    const conscript = unitDef('conscript');
-    const sword = unitDef('swordsman');
-    expect(sword.size).toBe('line');
-    expect(conscript).toMatchObject({
-      size: 'light', column: techColumn('bronzePanoply'), category: 'military',
-      modelClass: 'melee', combatStrength: sword.combatStrength - 5, maxHp: 70,
-    });
-    expect(unitRosterCost('conscript')).toBe(39);
-    expect(unitRosterCost('conscript')).toBeLessThan(unitRosterCost('swordsman'));
-    player.statecraft.orders.push('theMusterCharter');
-    bumpRevision(state);
-    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(false);
-    player.techsResearched.push('bronzePanoply');
-    bumpRevision(state);
-    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(true);
-    player.statecraft.orders = player.statecraft.orders.filter(id => id !== 'theMusterCharter');
-    bumpRevision(state);
-    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(false);
-  });
-
   it('mirrors the deck sheet’s five tier tables, card for card', () => {
     const doc = docCards();
     expect(doc.length, 'the doc lists cards under every tier heading').toBeGreaterThan(0);
@@ -365,6 +342,30 @@ describe('the Dominion deck — the file', () => {
       }
     }
   });
+
+
+  it('opens light infantry at the Swordsman’s column when the empire holds the Muster Charter', () => {
+    const { state } = seated();
+    const player = playerById(state, 0)!;
+    const conscript = unitDef('conscript');
+    const sword = unitDef('swordsman');
+    expect(sword.size).toBe('line');
+    expect(conscript).toMatchObject({
+      size: 'light', column: techColumn('bronzePanoply'), category: 'military',
+      modelClass: 'melee', combatStrength: sword.combatStrength - 5, maxHp: 70,
+    });
+    expect(unitRosterCost('conscript')).toBe(39);
+    expect(unitRosterCost('conscript')).toBeLessThan(unitRosterCost('swordsman'));
+    player.statecraft.orders.push('theMusterCharter');
+    bumpRevision(state);
+    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(false);
+    player.techsResearched.push('bronzePanoply');
+    bumpRevision(state);
+    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(true);
+    player.statecraft.orders = player.statecraft.orders.filter(id => id !== 'theMusterCharter');
+    bumpRevision(state);
+    expect(isUnlocked(state, 0, 'unit', 'conscript')).toBe(false);
+  });
 });
 
 // --- the draw -------------------------------------------------------------------
@@ -464,8 +465,6 @@ describe('the Dominion deck — the draw', () => {
     // picks the band (docs/flags.md (eeeeeee)), so the seat needs no
     // technology for this.
     const doubleTime = 'doubleTime' as OrderId;
-    expect(orderDef(doubleTime).retired).toBe(true);
-    expect([orderDef(doubleTime).band, orderDef(doubleTime).lastBand]).toEqual([2, 3]);
     const g = seated(11);
     const ada = playerById(g.state, 0)!;
     const bands = new Set<number>();
@@ -547,6 +546,7 @@ describe('the Dominion deck — its Doctrines', () => {
     // The user's review of 2026-11-05 leaves these.
     expect([1, 2, 3, 4].map((band) => SHEET.filter((row) => row.band === band).length)).toEqual([4, 4, 3, 3]);
   });
+
 
   it('holds The Steppe Confederacy, the first Doctrine built (batch C3)', () => {
     expect(DECK_FILE_DOCTRINES.dominion).toContain('theSteppeConfederacy');

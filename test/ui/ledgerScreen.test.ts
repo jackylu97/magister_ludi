@@ -1,3 +1,5 @@
+import { useFixtures } from '../sim/ledgerScreenFixtures';
+useFixtures();
 /**
  * The Ledger — where this turn's yield comes from, and where the curve goes.
  *
@@ -113,11 +115,7 @@ import { GREAT_PERSON_IDS } from '../../src/sim/greatPeopleData';
 import { BUILDING_IDS, isWonder } from '../../src/sim/buildingData';
 import { TECH_IDS } from '../../src/sim/techData';
 import {
-  BEAD_ENDEAVOUR_IDS,
-  BEAD_FEAT_IDS,
   BEAD_GRANT_IDS,
-  BEAD_QUEST_IDS,
-  BEAD_RECKONING_IDS,
 } from '../../src/sim/beadData';
 import type { City, GameState } from '../../src/sim/state';
 import { bumpRevision, playerById } from '../../src/sim/state';
@@ -199,7 +197,7 @@ function bench(): { state: GameState; playerId: number } {
   const sc = player.statecraft;
   // An Order that pays a yield in every town — the point of the bench is a bar
   // with something in the deck's slice, not a bar with a war bonus in it.
-  const order = 'weightsAndMeasures' as (typeof ORDER_IDS)[number];
+  const order = 'commerceOpenMarket' as (typeof ORDER_IDS)[number];
   if (!sc.orders.includes(order)) sc.orders.push(order);
   sc.slots.push({ card: order, sealedUntil: state.turn });
   bumpRevision(state);
@@ -207,16 +205,16 @@ function bench(): { state: GameState; playerId: number } {
   // bench just built. `explainCardBuildingYields` is the eleventh summand of
   // `explainCity` and the mirror below simply did not walk it; a bench with no
   // such card in it is a bench that cannot tell.
-  const scrivened = 'theScriveners' as (typeof ORDER_IDS)[number];
+  const scrivened = 'commerceSaltTithes' as (typeof ORDER_IDS)[number];
   if (!sc.orders.includes(scrivened)) sc.orders.push(scrivened);
   sc.slots.push({ card: scrivened, sealedUntil: state.turn });
   bumpRevision(state);
-  // **And a card that pays nothing but a percentage** (The Lamp Kept Lit, a
+  // **And a card that pays nothing but a percentage** (Rule input 3, a
   // quarter more science in the capital). The ruling of 2026-09-07: until it
   // landed, this card printed a figure on its own face and added nothing at all
   // to "your cards", because a town's multiplied gain was credited to whoever
   // had put the base flats there. A bench with no such card in it cannot tell.
-  const lamp = 'theLampKeptLit' as (typeof ORDER_IDS)[number];
+  const lamp = 'travellersLetters' as (typeof ORDER_IDS)[number];
   if (!sc.orders.includes(lamp)) sc.orders.push(lamp);
   sc.slots.push({ card: lamp, sealedUntil: state.turn });
   bumpRevision(state);
@@ -253,7 +251,7 @@ function tileCardBench(): { state: GameState; city: City; playerId: number } {
   const player = playerById(state, 0)!;
   const sc = player.statecraft;
   // +2🌾 on every farmed hill — a card whose whole payment is on the ground.
-  const terraces = 'terracedHillsides' as (typeof ORDER_IDS)[number];
+  const terraces = 'thePathfindersCompany' as (typeof ORDER_IDS)[number];
   if (!sc.orders.includes(terraces)) sc.orders.push(terraces);
   sc.slots.push({ card: terraces, sealedUntil: state.turn });
   bumpRevision(state);
@@ -326,16 +324,16 @@ describe('the reading', () => {
    * pays 0.3 of them, the sheet has to carry it, and the bank has to agree.
    */
   it('carries the empire stage, into “other”, and still agrees with the bank', () => {
-    const held = orderDef('waysideShrines').effects;
+    const held = orderDef('theMineralTrade').effects;
     try {
-      (orderDef('waysideShrines') as { effects: CardEffect[] }).effects = [
+      (orderDef('theMineralTrade') as { effects: CardEffect[] }).effects = [
         { kind: 'pays', where: 'empire', science: 3 },
       ];
       const g = game();
       found(g.state, 0);
       const sc = playerById(g.state, 0)!.statecraft;
-      sc.orders.push('waysideShrines');
-      sc.slots[0] = { card: 'waysideShrines', sealedUntil: g.state.turn };
+      sc.orders.push('theMineralTrade');
+      sc.slots[0] = { card: 'theMineralTrade', sealedUntil: g.state.turn };
       bumpRevision(g.state);
 
       const stage = explainEmpireLines(g.state, 0).filter((line) => line.origin === 'stage');
@@ -355,7 +353,7 @@ describe('the reading', () => {
       collectYields(g.state);
       expect(player.sciencePool - opened).toBeCloseTo(headline.science, 10);
     } finally {
-      (orderDef('waysideShrines') as { effects: CardEffect[] }).effects = held as CardEffect[];
+      (orderDef('theMineralTrade') as { effects: CardEffect[] }).effects = held as CardEffect[];
     }
   });
 
@@ -441,7 +439,7 @@ describe('the reading', () => {
     // Take the card out of the slot and the deck's slice falls by exactly what
     // the card was paying, with nothing appearing anywhere else.
     const sc = playerById(state, 0)!.statecraft;
-    sc.slots = sc.slots.filter((entry) => entry?.card !== 'theScriveners');
+    sc.slots = sc.slots.filter((entry) => entry?.card !== 'commerceSaltTithes');
     // **The world moved** (batch E2): a card taken out of a chair by hand is what
     // `unslotOrder` does through the reducer, and every reading on this sheet is
     // remembered under `state.revision`. A bench that mutates by hand says so the
@@ -494,7 +492,7 @@ describe('the gain, and who supplied it', () => {
     // `liveEffects`' sources), so the stones are split by `isWonder` inside
     // `classifyCard` and no arm here has to know one from the other.
     const percent = { source: 'x', yield: 'science' as const, percent: 10, stage: 'city' as const };
-    expect(classifyPercent({ ...percent, card: 'theLampKeptLit' as CardId })).toBe('deck');
+    expect(classifyPercent({ ...percent, card: 'travellersLetters' as CardId })).toBe('deck');
     expect(classifyPercent({ ...percent, card: 'forum' as CardId })).toBe('buildings');
     expect(classifyPercent({ ...percent, card: 'machuPicchu' as CardId })).toBe('wonders');
     expect(classifyPercent({ ...percent, card: 'desertFathers' as CardId })).toBe('religion');
@@ -553,7 +551,7 @@ describe('the gain, and who supplied it', () => {
   });
 
   it('gives a card that pays only a percentage a slice of its own', () => {
-    // The ruling, end to end (`docs/flags.md`, jj). The Lamp Kept Lit pays no
+    // The ruling, end to end (`docs/flags.md`, jj). Rule input 3 pays no
     // flats at all — a quarter more science in the capital and nothing else —
     // so under the old reading its whole worth was credited to the library and
     // the citizens whose beakers it multiplied.
@@ -583,7 +581,7 @@ describe('the gain, and who supplied it', () => {
       if (cls !== 'deck') expect(shares[cls], cls).toBe(0);
     }
 
-    sc.slots = sc.slots.filter((entry) => entry?.card !== 'theLampKeptLit');
+    sc.slots = sc.slots.filter((entry) => entry?.card !== 'travellersLetters');
     bumpRevision(state);
     expect(gainOf(state, town, 'science')).toBe(0);
     // Taking the card out costs the empire the gain, and the deck's slice falls
@@ -700,7 +698,7 @@ describe('a card that pays on the ground', () => {
     // longer, so the deck's slice falls and the land's does not rise.
     const wasLand = flats.tiles.food;
     const sc = playerById(state, playerId)!.statecraft;
-    sc.slots = sc.slots.filter((entry) => entry?.card !== 'terracedHillsides');
+    sc.slots = sc.slots.filter((entry) => entry?.card !== 'thePathfindersCompany');
     bumpRevision(state);
     const after = flatsByClass(readCity(state, city).lines);
     expect(after.deck.food).toBe(0);
@@ -762,9 +760,6 @@ function emptyClasses(): Record<LedgerClass, number> {
 const SHARED_IDS: readonly [string, LedgerClass][] = [
   // Doctrine vs bead endeavour, and Doctrine vs bead quest: the deck is asked
   // first in both files, so the deck wins.
-  ['theEncyclopaedia', 'deck'],
-  ['theTithe', 'deck'],
-  ['theStandingArmy', 'deck'],
   // Building vs bead grant: the bead arm is asked before the building arm in
   // both files, so the bead wins — and a bead is "other".
   ['theTurningHeavens', 'other'],
@@ -781,14 +776,6 @@ const CARD_CLASSES: readonly [string, readonly string[], LedgerClass][] = [
   ['consecrations', CONSECRATION_IDS, 'religion'],
   ['great people', GREAT_PERSON_IDS, 'people'],
   ['technologies', TECH_IDS, 'other'],
-  ['bead feats', BEAD_FEAT_IDS.filter(notShared), 'other'],
-  // Three bead rows share a name with a Doctrine (see `SHARED_IDS` below), so
-  // they are lifted out of these rows rather than papered over: they are the
-  // subject of their own test, and the day the collision is fixed that test is
-  // what points at it.
-  ['bead endeavours', BEAD_ENDEAVOUR_IDS.filter(notShared), 'other'],
-  ['bead quests', BEAD_QUEST_IDS.filter(notShared), 'other'],
-  ['bead reckonings', BEAD_RECKONING_IDS.filter(notShared), 'other'],
   ['bead grants', BEAD_GRANT_IDS.filter(notShared), 'other'],
 ];
 
@@ -816,10 +803,6 @@ describe('the source register', () => {
     // are supposed to be disjoint.
     const tables: readonly string[][] = [
       [
-        ...BEAD_FEAT_IDS,
-        ...BEAD_ENDEAVOUR_IDS,
-        ...BEAD_QUEST_IDS,
-        ...BEAD_RECKONING_IDS,
         ...BEAD_GRANT_IDS,
       ],
       [...GOVERNMENT_IDS, ...DOCTRINE_IDS, ...ORDER_IDS],
@@ -1231,18 +1214,18 @@ describe('the band that prints the lifetime tally', () => {
     const sc = playerById(state, playerId)!.statecraft;
     sc.yieldTallies = [
       {
-        card: 'theLampKeptLit',
+        card: 'travellersLetters',
         paid: { food: 0, production: 0, gold: 0, science: 75, culture: 0, faith: 0 },
       },
       {
-        card: 'weightsAndMeasures',
+        card: 'commerceOpenMarket',
         paid: { food: 0, production: 120, gold: 30, science: 0, culture: 0, faith: 0 },
       },
     ];
     bumpRevision(state);
     const { rows, total } = deckTallyRows(state, playerId);
-    expect(rows.map((row) => row.card)).toEqual(['theLampKeptLit', 'weightsAndMeasures']);
-    expect(rows[0]!.name).toBe(cardName('theLampKeptLit'));
+    expect(rows.map((row) => row.card)).toEqual(['travellersLetters', 'commerceOpenMarket']);
+    expect(rows[0]!.name).toBe(cardName('travellersLetters'));
     // The stamp is the six voices, nonzero ones only, in the voices' order.
     expect(stampText(stampFigures(rows[1]!.reading))).toBe(
       stampText(stampFigures(stampOfVoices(sc.yieldTallies[1]!.paid))),
@@ -1295,19 +1278,19 @@ describe('the band that prints the lifetime tally', () => {
     const sc = playerById(state, playerId)!.statecraft;
     sc.yieldTallies = [
       {
-        card: 'theLampKeptLit',
+        card: 'travellersLetters',
         paid: { food: 0, production: 0, gold: 0, science: 75, culture: 0, faith: 0 },
       },
     ];
     // Out of every chair, and not a Doctrine.
-    sc.slots = sc.slots.map((slot) => (slot?.card === 'theLampKeptLit' ? null : slot));
-    sc.doctrines = sc.doctrines.filter((id) => id !== ('theLampKeptLit' as never));
+    sc.slots = sc.slots.map((slot) => (slot?.card === 'travellersLetters' ? null : slot));
+    sc.doctrines = sc.doctrines.filter((id) => id !== ('travellersLetters' as never));
     bumpRevision(state);
     const out = deckTallyRows(state, playerId);
     expect(out.rows[0]!.paid).toEqual(sc.yieldTallies[0]!.paid);
     // Not in any chair and not a Doctrine: "out of its chair".
     expect(out.rows[0]!.seated).toBe(false);
-    sc.slots.push({ card: 'theLampKeptLit', sealedUntil: state.turn } as never);
+    sc.slots.push({ card: 'travellersLetters', sealedUntil: state.turn } as never);
     expect(deckTallyRows(state, playerId).rows[0]!.seated).toBe(true);
     expect(out.totalPaid).toEqual(foldDeckLedger(sc.yieldTallies));
     expect(source('ledgerScreen.ts')).toContain("element('span', 'ldg-aside', 'out of its chair')");

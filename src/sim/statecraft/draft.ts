@@ -19,10 +19,7 @@
  */
 
 import { humanOrderRarity } from '../difficulty';
-import {
-} from '../yields/town';
-import {
-} from '../yields/empire';
+
 import type { CityYields } from '../cities';
 import { nextFloat } from '../rng';
 import { RULES } from '../rulesData';
@@ -66,11 +63,9 @@ import {
   orderKeyword,
   ordersForDecks,
   poolDoctrines,
-  poolOrders,
   slotCount,
   slotLayout,
 } from '../statecraftData';
-import { awardOrderBeads } from '../beads';
 import { awardOccasion } from '../triumphs';
 import { type TechAge, highestAge } from '../techData';
 import {
@@ -2184,7 +2179,6 @@ export function settleOrderSkip(state: GameState, player: Player): OrderSkip | n
   const price = sc.pendingOrder.price;
   delete sc.pendingOrder;
   sc.orderSkips += 1;
-  awardOrderBeads(state, player.id, 'draftPassed');
   // **And the cards pay on it** (Dominion batch D5): The Open Muster's and The
   // Landsturm's units, at the capital. One call, so the pass keeps one
   // mechanism. The price travels as the moment's `handPrice` fact.
@@ -2537,4 +2531,4 @@ export function hasStatecraftOffer(player: Player): boolean {
 }
 
 /** The Orders of one pool, for the screen's browser. Re-exported for one import. */
-export { poolOrders, slotCount };
+export { slotCount };

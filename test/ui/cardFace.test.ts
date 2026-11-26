@@ -211,8 +211,12 @@ describe('one ink a type', () => {
     // player tells them apart.
     expect(TYPE_WORD.unsorted).toBe('Unsorted');
     expect(TYPE_WORD.unsorted).not.toBe(TYPE_WORD.wildcard);
-    const unsorted = ORDER_IDS.find((id) => orderType(id) === 'unsorted')!;
-    expect(orderSuitFace(unsorted).caption.startsWith('Unsorted · ')).toBe(true);
+    const row = orderDef('provisioningContracts');
+    const previous = row.type;
+    try {
+      delete row.type;
+      expect(orderSuitFace('provisioningContracts').caption.startsWith('Unsorted · ')).toBe(true);
+    } finally { row.type = previous; }
     const typed = ORDER_IDS.find((id) => orderType(id) === 'military')!;
     expect(orderSuitFace(typed).caption.startsWith('Military · ')).toBe(true);
   });
@@ -407,23 +411,6 @@ describe('the flair gallery', () => {
 });
 
 describe('what C1 leaves alone', () => {
-  it('leaves a pre-rework Doctrine reading its archetype thread', () => {
-    // A Doctrine carries `decks` too: the empty list every pre-rework row got,
-    // or the deck it was written in (batch C3). The class is decided by the
-    // caller and never by the row's shape.
-    let threaded = 0;
-    for (const id of DOCTRINE_IDS) {
-      if (doctrineDef(id).decks.length > 0) continue;
-      expect(doctrineDef(id).retired, id).toBe(true);
-      if ((doctrineDef(id).line ?? 'none') !== 'none') threaded += 1;
-    }
-    expect(threaded).toBeGreaterThan(0);
-    // The orders screen's register draws a pre-rework Doctrine in the gilt
-    // frame with the lozenge seal, since it has no deck (batch SS10 part 2).
-    const face = uiSource('orderFace.ts');
-    expect(face).toContain('const name = cardDef(face.id).name;');
-    expect(face).toContain('? doctrineDef(face.id).decks.map((deck) => DECK_SUIT[deck])');
-  });
 
   it('offers a deck’s Doctrine on the emblem face, with its deck’s suit, ink and tier (C3)', () => {
     // The face the Doctrine offer and the Statecraft shelf both draw: the

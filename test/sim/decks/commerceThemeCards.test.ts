@@ -51,14 +51,14 @@ import { scalerFace } from '../../../src/ui/scalerValue';
 import { describe, expect, it } from 'vitest';
 
 import { foundCityAt, ownedTiles, refreshCityDerived, resourceCopies } from '../../../src/sim/cities';
-import { postTermTurns } from '../../../src/sim/routes';
+
 import { explainRouteSenderYieldBetween, explainRouteYieldBetween, foldRouteYield } from '../../../src/sim/routeYields';
 import { runCommissions } from '../../../src/sim/commissions';
 import { type Tile, raiseImprovement } from '../../../src/sim/map';
 import { happinessOf } from '../../../src/sim/meters';
 import { improvementForResource } from '../../../src/sim/improvementData';
 import { RESOURCE_IDS, resourceDef } from '../../../src/sim/resourceData';
-import { type City, type GameState, addBuilding, bumpRevision, createUnit, playerById } from '../../../src/sim/state';
+import { type City, type GameState, addBuilding, bumpRevision, playerById } from '../../../src/sim/state';
 import {
   commissionFulfilledTurn,
   describeCard,
@@ -70,12 +70,10 @@ import {
 import {
   type CommissionGoal,
   type OrderId,
-  DECK_FILE_ORDERS,
   orderDef,
   orderIsDealt,
-  ordersForDecks,
 } from '../../../src/sim/statecraftData';
-import type { UnitTypeId } from '../../../src/sim/unitData';
+
 import { foldEmpireRates } from '../../../src/sim/yields/empire';
 import { explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
 import { productionModifiers } from '../../../src/sim/yields/town';
@@ -105,18 +103,6 @@ function town(state: GameState, col: number, row: number, population: number): C
 /** The hexes a town owns, its own centre left out. */
 function ring(state: GameState, city: City): Tile[] {
   return ownedTiles(state, city).filter((tile) => !(tile.col === city.col && tile.row === city.row));
-}
-
-/** A cart carrying a live route from `from` to `to` for the origin's owner. */
-function send(state: GameState, from: City, to: City): void {
-  const cart = createUnit(state, from.ownerId, 'trader' as UnitTypeId, from.col, from.row);
-  cart.trade = {
-    from: from.id,
-    to: to.id,
-    startedTurn: state.turn,
-    outbound: true,
-  };
-  bumpRevision(state);
 }
 
 /** The percentage one card puts on this town, in one voice. */
@@ -186,23 +172,14 @@ function seated(state: GameState, card: string): boolean {
 }
 
 describe('Commerce batch T1: the gold percentages', () => {
-  it('Private Patronage pays +25% gold and slows no building (batch DS4)', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    slot(state, 0, 'privatePatronage');
-    expect(townPercent(state, city, 'privatePatronage', 'gold')).toBe(25);
-    const slower = productionModifiers(state, city, { kind: 'building', id: 'granary' }).filter((line) =>
-      line.source.includes('Private Patronage'),
-    );
-    expect(slower).toEqual([]);
-  });
+
 
   it('The Market Writ, The Factors’ Houses and Caravanserai Cities keep no gold percentage', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
     addBuilding(state, city, 'caravanserai');
-    for (const card of ['theMarketWrit', 'theFactorsHouses', 'caravanseraiCities']) slot(state, 0, card);
-    for (const card of ['theMarketWrit', 'theFactorsHouses', 'caravanseraiCities']) {
+    for (const card of ['theMarketWrit', 'theFactorsHouses',]) slot(state, 0, card);
+    for (const card of ['theMarketWrit', 'theFactorsHouses',]) {
       expect(townPercent(state, city, card, 'gold'), card).toBe(0);
       expect(orderDef(card as OrderId).effects.some((e) => e.kind === 'percentYields'), card).toBe(false);
     }
@@ -216,33 +193,21 @@ describe('Commerce batch T1: the gold percentages', () => {
       expect.objectContaining({ kind: 'pays', where: 'empire', to: 'gold', amount: 2, count: 'allPostCities' }),
       expect.objectContaining({ kind: 'pays', where: 'empire', to: 'culture', amount: 4, count: 'allPostCities' }),
     ]);
-    expect(orderDef('caravanseraiCities' as OrderId).effects).toEqual([
-      { kind: 'rule', rule: 'buildsEverywhere', building: 'caravanserai' },
-    ]);
+  });
+
+  it('Private Patronage pays +25% gold and slows no building (batch DS4)', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 3);
+    slot(state, 0, 'privatePatronage');
+    expect(townPercent(state, city, 'privatePatronage', 'gold')).toBe(25);
+    const slower = productionModifiers(state, city, { kind: 'building', id: 'granary' }).filter((line) =>
+      line.source.includes('Private Patronage'),
+    );
+    expect(slower).toEqual([]);
   });
 });
 
 describe('Commerce batch T1: the cards that pay something new', () => {
-  it('The Carters’ Guild speeds buildings in a town a domestic trade route reaches, and nothing else', () => {
-    const state = bareState(16, 10);
-    const home = town(state, 2, 5, 4);
-    const market = town(state, 9, 5, 4);
-    const quiet = town(state, 13, 2, 4);
-    slot(state, 0, 'theCartersGuild');
-    const named = (city: City, item: { kind: 'building' | 'unit'; id: string }) =>
-      productionModifiers(state, city, item as never).filter((line) => line.source.includes("The Carters' Guild"));
-    expect(named(market, { kind: 'building', id: 'granary' })).toEqual([]);
-    send(state, home, market);
-    expect(named(market, { kind: 'building', id: 'granary' }).map((line) => line.percent)).toEqual([25]);
-    // Buildings only, and only the town the route reaches.
-    expect(named(market, { kind: 'unit', id: 'warrior' })).toEqual([]);
-    expect(named(home, { kind: 'building', id: 'granary' })).toEqual([]);
-    expect(named(quiet, { kind: 'building', id: 'granary' })).toEqual([]);
-    // A route from another empire does not count: the route must be your own.
-    const foreign = foundCityAt(state, 1, at(state, 13, 8));
-    send(state, foreign, quiet);
-    expect(named(quiet, { kind: 'building', id: 'granary' })).toEqual([]);
-  });
 
   it('keeps the purchase count when a city changes owners and shows the capped percentage', () => {
     const state = bareState(16, 10);
@@ -392,24 +357,6 @@ describe('Commerce batch T1: the commissions', () => {
 });
 
 describe('Commerce batch T1: tiers, retirements and moves', () => {
-  it('moves six Commerce cards to their new tiers, and Established Routes asks for twenty turns', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) moved
-    // Provisioning Contracts on to Tier I, and retired Established Routes. The
-    // retired row keeps its tier and its effect for saves.
-    expect(orderDef('establishedRoutes' as OrderId).retired).toBe(true);
-    const bands: Record<string, number> = {
-      provisioningContracts: 1,
-      theCartersGuild: 2,
-      theFactorsHouses: 2,
-      theCommonRoad: 2,
-      theSpiceExchange: 2,
-      establishedRoutes: 3,
-      theScholarsRoads: 3,
-      theStrongroom: 3,
-    };
-    for (const [id, band] of Object.entries(bands)) expect(orderDef(id as OrderId).band, id).toBe(band);
-    expect(orderDef('establishedRoutes' as OrderId).effects[0]).toMatchObject({ where: 'route', standingTurns: 20 });
-  });
 
   it('gives the three deferred rows their new text, tier and rarity, and deals them once built', () => {
     // Commerce batch T3 built The Return Leg, and batch T5 built Export
@@ -438,71 +385,16 @@ describe('Commerce batch T1: tiers, retirements and moves', () => {
     expect(orderDef('theReturnLeg' as OrderId).text).toContain('everything they pay their destination');
   });
 
-  it('retires the eleven rows the themes pass cut, with no type, and deals none of them', () => {
-    const cut = [
-      'coastalEstates',
-      'boughtSwords',
-      'frontierInvestment',
-      'oreCaravans',
-      'ventureRoutes',
-      'theCaravanseraiNetwork',
-      'patronsAbroad',
-      'theMerchantDynasties',
-      'theConsulate',
-      'thePostRiders',
-      'theEmbargo',
-    ] as OrderId[];
-    const pool = ordersForDecks(['commerce']);
-    for (const id of cut) {
-      expect(DECK_FILE_ORDERS.commerce, id).toContain(id);
-      expect(orderDef(id).retired, id).toBe(true);
-      expect(orderDef(id).type, id).toBeUndefined();
-      expect(orderIsDealt(id), id).toBe(false);
-      expect(pool, id).not.toContain(id);
-    }
-    // A save that holds one keeps it with its effects (reading 39).
-    expect(orderDef('ventureRoutes' as OrderId).effects.length).toBeGreaterThan(0);
-  });
-
-  it('moves four rows to the shared file, with their ids, texts and tiers, and deals each to both decks', () => {
-    const moved: Record<string, [string, string, number]> = {
-      theMerchantShrines: ['devotion', 'civic', 0],
-      theWaqf: ['devotion', 'civic', 2],
-      theSilkRoadMonks: ['devotion', 'civic', 2],
-      theBrokersRedraw: ['magisterial', 'wildcard', 2],
-    };
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Waqf. Its row stays in the shared file under its id, with no type, and
-    // neither deck is dealt it.
-    const retired = ['theWaqf', 'theSilkRoadMonks'];
-    for (const [id, [partner, type, band]] of Object.entries(moved)) {
-      const def = orderDef(id as OrderId);
-      const isRetired = retired.includes(id);
-      expect(DECK_FILE_ORDERS.common, id).toContain(id);
-      expect(DECK_FILE_ORDERS.commerce, id).not.toContain(id);
-      expect(def.decks, id).toEqual(['commerce', partner]);
-      expect(def.type, id).toBe(isRetired ? undefined : type);
-      expect(def.band, id).toBe(band);
-      expect(def.retired === true, id).toBe(isRetired);
-      expect(orderIsDealt(id as OrderId), id).toBe(!isRetired);
-      expect(ordersForDecks(['commerce']).includes(id as OrderId), id).toBe(!isRetired);
-      expect(ordersForDecks([partner as never]).includes(id as OrderId), id).toBe(!isRetired);
-    }
-  });
-
   it('moves the shared route cards to Tier II and The Exchange of Discoveries to Tier I, and types four shared rows', () => {
     const bands: Record<string, number> = {
-      commonTheEscortedRoads: 2,
       pilgrimMarkets: 2,
-      theGrainExchange: 2,
-      travellingPlayers: 2,
       theExchangeOfDiscoveries: 1,
     };
     for (const [id, band] of Object.entries(bands)) expect(orderDef(id as OrderId).band, id).toBe(band);
     // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
     // Grain Exchange, Travelling Players and The Cosmopolitan Court. They keep
     // their tiers and lose their types, as every retired row does.
-    for (const id of ['theGrainExchange', 'travellingPlayers', 'theCosmopolitanCourt']) {
+    for (const id of []) {
       expect(orderDef(id as OrderId).retired, id).toBe(true);
       expect(orderDef(id as OrderId).type, id).toBeUndefined();
     }
@@ -511,12 +403,6 @@ describe('Commerce batch T1: tiers, retirements and moves', () => {
       commonTheTithe: 'economic',
     };
     for (const [id, type] of Object.entries(types)) expect(orderDef(id as OrderId).type, id).toBe(type);
-    // Travelling Players kept its built text until the Magisterial pass
-    // (reading 38). Magisterial batch MG4 gave it that pass's text (the
-    // Magisterial triage's reading 46).
-    expect(orderDef('travellingPlayers' as OrderId).text).toBe(
-      'Foreign routes from a town with a Monument gain +2 culture for each different deck among your seated cards.',
-    );
   });
 });
 
@@ -630,59 +516,6 @@ describe('Commerce batch T2: the percentages on a count', () => {
       expect(line.stage).toBe('city');
     }
   });
-
-  it('Bills of Exchange pays +1% production for every 10 gold you make each turn, at most +30% (batch DS4)', () => {
-    const { state, one, two } = earning('billsOfExchange');
-    const made = goldMade(state);
-    expect(made).toBeGreaterThanOrEqual(40);
-    const percent = Math.min(30, Math.floor(made / 10));
-    expect(townPercent(state, one, 'billsOfExchange', 'production')).toBe(percent);
-    expect(townPercent(state, two, 'billsOfExchange', 'production')).toBe(percent);
-    expect(townPercent(state, one, 'billsOfExchange', 'gold')).toBe(0);
-    // The treasury plays no part now.
-    playerById(state, 0)!.gold = 99999;
-    bumpRevision(state);
-    expect(townPercent(state, one, 'billsOfExchange', 'production')).toBe(percent);
-    // An income of three hundred gold and more reaches the cap. The happiness
-    // is evened again for the town's new citizens, as above.
-    one.population = 400;
-    bumpRevision(state);
-    evenMeter(state, 0, 'happiness');
-    expect(goldMade(state)).toBeGreaterThanOrEqual(300);
-    expect(townPercent(state, one, 'billsOfExchange', 'production')).toBe(30);
-    for (const line of explainCardPercentYields(state, two).filter((l) => l.card === 'billsOfExchange')) {
-      expect(line.stage).toBe('city');
-    }
-  });
-
-  it('The Hanse counts your towns that hold your established trading post, foreign towns left out', () => {
-    const state = bareState(24, 10);
-    const capital = town(state, 3, 5, 3);
-    const second = town(state, 9, 5, 3);
-    const young = town(state, 15, 5, 3);
-    const foreign = foundCityAt(state, 1, at(state, 21, 5));
-    slot(state, 0, 'theHanse');
-    expect(townPercent(state, capital, 'theHanse', 'production')).toBe(0);
-    state.turn = 60;
-    const ripe = state.turn - postTermTurns();
-    capital.posts = [{ by: 0, since: ripe }];
-    second.posts = [{ by: 0, since: ripe }];
-    // A post opened this turn is not established yet.
-    young.posts = [{ by: 0, since: state.turn }];
-    // Your post in another empire's town is not one of your towns.
-    foreign.posts = [{ by: 0, since: ripe }];
-    bumpRevision(state);
-    // Two towns: +6% in every town, the young one included.
-    for (const city of [capital, second, young]) {
-      expect(townPercent(state, city, 'theHanse', 'production')).toBe(6);
-      expect(townPercent(state, city, 'theHanse', 'culture')).toBe(6);
-    }
-    expect(townPercent(state, capital, 'theHanse', 'gold')).toBe(0);
-    // "At most +30%" is ten helpings.
-    for (const effect of orderDef('theHanse' as OrderId).effects) {
-      expect(effect).toMatchObject({ count: 'citiesAdmitted', admits: { test: 'holdsPost' }, percent: 3, max: 10 });
-    }
-  });
 });
 
 describe('Commerce batch T2: the route cards', () => {
@@ -703,31 +536,5 @@ describe('Commerce batch T2: the route cards', () => {
     // A foreign route pays nothing from this card.
     const abroad = named(explainRouteSenderYieldBetween(state, from, foreign));
     expect([abroad.food, abroad.production]).toEqual([0, 0]);
-  });
-
-  it('Retired Merchant Scholars keeps its effect for existing chairs and pays foreign routes +2 science for each Academy in the origin city', () => {
-    const def = orderDef('merchantScholars' as OrderId);
-    expect([def.band, def.rarity, def.type]).toEqual([3, 'uncommon', undefined]);
-    expect(def.decks).toEqual(['commerce', 'scientific']);
-    expect(DECK_FILE_ORDERS.common).toContain('merchantScholars');
-    expect(orderIsDealt('merchantScholars' as OrderId)).toBe(false);
-    const state = bareState(24, 10);
-    const from = town(state, 3, 5, 4);
-    const home = town(state, 9, 5, 4);
-    const foreign = foundCityAt(state, 1, at(state, 18, 5));
-    slot(state, 0, 'merchantScholars');
-    const named = (lines: ReturnType<typeof explainRouteSenderYieldBetween>) =>
-      foldRouteYield(lines.filter((line) => line.source.includes('Merchant Scholars'))).science;
-    // A Library no longer pays anything.
-    addBuilding(state, from, 'library');
-    bumpRevision(state);
-    expect(named(explainRouteSenderYieldBetween(state, from, foreign))).toBe(0);
-    for (const tile of ring(state, from).slice(0, 2)) raiseImprovement(tile, 'academy', state.turn);
-    bumpRevision(state);
-    expect(named(explainRouteSenderYieldBetween(state, from, foreign))).toBe(4);
-    // A domestic route pays nothing from this card.
-    expect(named(explainRouteYieldBetween(state, from, home))).toBe(0);
-    // The count is the origin's: Academies at the far end buy nothing.
-    expect(named(explainRouteSenderYieldBetween(state, home, foreign))).toBe(0);
   });
 });

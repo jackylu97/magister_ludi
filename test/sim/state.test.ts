@@ -135,7 +135,6 @@ describe("newGame", () => {
       // pantheon from turn one, empty though it is, and a lifetime counter for
       // the augurs it has bought — `unitsBuilt`'s twin in a different bank.
       pantheon: newPlayerPantheon(),
-      augursPurchased: 0,
       prophetsPurchased: 0,
       // The fifth Entry XVIII bucket and its history (`docs/great-people.md`):
       // an empty pool, a feed record with all five families at nothing, no
@@ -148,30 +147,13 @@ describe("newGame", () => {
       legacies: [],
       triumphs: [],
       greatPeopleRecruited: 0,
-      // The Bead Race's, present from turn one for the same reason: an empty
-      // Abacus and six counters at nothing. The dice of the Magister used to
-      // sit beside them and went with schema 71 (2026-09-06) — nothing ever
-      // spent one, and faith rerolls a draft in their place.
+      // Current bead rewards and city counts start empty.
       beads: [],
       citiesFounded: 0,
       citiesCaptured: 0,
-      faithOnHolyOrders: 0,
-      tithesGold: 0,
-      scholarshipScience: 0,
-      routeYieldsThisAge: 0,
-      greatPeopleThisAge: 0,
-      // The wager's, present from turn one for `beads`' reason exactly (batch
-      // G2): a lifetime renown total beside the purse that is spent, the
-      // exchange ledger a war writes into, an empty bag of running totals, and
-      // two empty lists — the marks a missed wager leaves and the malices batch
-      // G3's deck will seat. The stake itself (`Player.wager`) is absent until
-      // the world deals a table, exactly as `pendingDiscovery` is.
-      renownEarned: 0,
+      // Combat counts support score and current card effects.
       unitsKilled: 0,
       unitsLost: 0,
-      wagerTotals: {},
-      pendingMalices: [],
-      malices: [],
     };
     expect(state.players).toEqual([
       { id: 0, name: "Ada", color: "#e8503a", isHuman: true, ...pools },
@@ -525,7 +507,7 @@ describe("end-of-turn pipeline", () => {
       // 2026-08-28). Its own beat rather than a clause inside `statecraft`,
       // because a levy is not a draft: nothing is spent, nothing is chosen, and
       // nothing blocks End Turn. See `musterPeriodicUnits`.
-      "muster",
+
       // The cards' drills (Dominion batch D1): units in towns, garrisoned units
       // and units beside a great general gain experience. After `muster`, so a
       // unit raised this turn in a town is drilled too, and before `renown`, so
@@ -567,8 +549,8 @@ describe("end-of-turn pipeline", () => {
       // Migration move citizens on the empires' happiness. After the borders
       // grow, so both read the borders and the worked hexes this turn left. See
       // `runEncroachment` and `runMigrations` (`frontiers.ts`).
-      "encroachment",
-      "migration",
+
+
       "healCities",
       // The wild acts after the towns and before the healing, so a raider that
       // marched or fought is not resting. See `barbarianTurn`.
@@ -712,7 +694,7 @@ describe("the research queue field", () => {
   });
 
   it('uses the current save schema version', () => {
-    expect(SCHEMA_VERSION).toBe(269);
+    expect(SCHEMA_VERSION).toBe(270);
   });
 });
 

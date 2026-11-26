@@ -1,3 +1,5 @@
+import { useCardEffectFixtures } from './cardEffectFixtures';
+useCardEffectFixtures({theHearthFire: {name: 'First Rites', type: 'wildcard', effects: [{kind: 'pays', where: 'city', faith: 2}]}});
 /**
  * **War & diplomacy, phase three: the bot's half.**
  *
@@ -534,7 +536,7 @@ describe('declaring a war', () => {
     const theirs = state.cities.find((city) => city.ownerId === 1)!;
     // Walls the expedition cannot pay for: the same buildings `planCombat`
     // reads, so the bot is weighing the town the rules would make it fight.
-    for (const id of ['palisade', 'stoneWalls', 'castle', 'bastion'] as const) {
+    for (const id of ['palisade', 'stoneWalls', 'castle'] as const) {
       if (!theirs.buildings.includes(id)) theirs.buildings.push(id);
     }
     refreshCityDerived(state, theirs);
@@ -1111,8 +1113,8 @@ describe('slotting is scored rather than first-fit', () => {
     // A wildcard card and a military one: the chiefdom opens one office of each
     // kind plus an economic, so the two cards contend for the wildcard.
     sc.orders = [
-      'firstRites',
-      'bloodedSpears',
+      'theHearthFire',
+      'dominionBloodedSpears',
     ];
     return state;
   }
@@ -1133,7 +1135,7 @@ describe('slotting is scored rather than first-fit', () => {
     // office is the one nothing else can use, so it is filled first. (The
     // decks rework had made every chair universal; batch C2 brought the typed
     // chairs back, and with them this claim.)
-    expect(command.cardId).toBe('bloodedSpears');
+    expect(command.cardId).toBe('dominionBloodedSpears');
     expect(slotLayout(seat(state, 0).statecraft.government)[command.slotIndex]).toBe('military');
     const chosen = decision!.candidates.find((row) => row.chosen)!;
     expect(chosen.terms.some((term) => term.label.includes('would also fit'))).toBe(true);
@@ -1190,7 +1192,7 @@ describe('slotting is scored rather than first-fit', () => {
     // reducer's (`slotOrderError`), so a typed office is on the table only as
     // a refused row carrying the reducer's sentence.
     const state = holding();
-    seat(state, 0).statecraft.orders = ['firstRites'];
+    seat(state, 0).statecraft.orders = ['theHearthFire'];
     let decision = nextBotDecision(state, 0);
     for (let guard = 0; guard < 4 && decision !== null && decision.command.type !== 'slotOrder'; guard++) {
       expect(applyCommand(state, decision.command).ok).toBe(true);
@@ -1199,13 +1201,13 @@ describe('slotting is scored rather than first-fit', () => {
     expect(decision?.command.type).toBe('slotOrder');
     const command = decision!.command as { cardId: string; slotIndex: number };
     const layout = slotLayout(seat(state, 0).statecraft.government);
-    expect(command.cardId).toBe('firstRites');
+    expect(command.cardId).toBe('theHearthFire');
     expect(layout[command.slotIndex]).toBe('wildcard');
     layout.forEach((type, index) => {
       if (type === 'wildcard') return;
       const row = decision!.candidates.find((one) => one.label.startsWith(`First Rites → slot ${index + 1} `));
       expect(row, `slot ${index + 1}`).toBeDefined();
-      expect(row!.rejected).toBe(chairMisfitRefusal('firstRites', index, type));
+      expect(row!.rejected).toBe(chairMisfitRefusal('theHearthFire', index, type));
     });
     expect(applyCommand(state, decision!.command).ok).toBe(true);
   });
@@ -1215,7 +1217,7 @@ describe('slotting is scored rather than first-fit', () => {
     // chairs, and a Wildcard card is priced into a Wildcard office only.
     const state = holding();
     const sc = seat(state, 0).statecraft;
-    sc.orders = ['firstRites'];
+    sc.orders = ['theHearthFire'];
     sc.pendingGovernment = { tier: 4, options: ['warChief'] };
     const decision = nextBotDecision(state, 0);
     expect(decision?.command.type).toBe('adoptGovernment');

@@ -109,8 +109,8 @@ describe('staging an arrangement', () => {
   it('starts as a copy of the law, and a copy of the law is no change at all', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
-    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'bloodedSpears', slotIndex: 0 } as Command);
+    grant(g.state, 0, 'dominionBloodedSpears');
+    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'dominionBloodedSpears', slotIndex: 0 } as Command);
 
     const staged = stage(live(g.state));
     expect(occupants(staged)).toEqual(occupants(live(g.state)));
@@ -126,13 +126,13 @@ describe('staging an arrangement', () => {
   it('empties and fills offices without touching the game', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
+    grant(g.state, 0, 'dominionBloodedSpears');
     const before = occupants(live(g.state));
 
     let staged = stage(live(g.state));
-    staged = place(staged, WILD[0]!, 'bloodedSpears', g.state.turn);
+    staged = place(staged, WILD[0]!, 'dominionBloodedSpears', g.state.turn);
     const filled = emptySlots();
-    filled[WILD[0]!] = 'bloodedSpears';
+    filled[WILD[0]!] = 'dominionBloodedSpears';
     expect(occupants(staged)).toEqual(filled);
     expect(staged[WILD[0]!]!.staged).toBe(true);
     // The law has not heard about any of it.
@@ -148,19 +148,19 @@ describe('the diff', () => {
   it('moves a card between offices as unslot then slot, in that order', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
-    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'bloodedSpears', slotIndex: 0 } as Command);
+    grant(g.state, 0, 'dominionBloodedSpears');
+    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'dominionBloodedSpears', slotIndex: 0 } as Command);
     // The seal has to be off before a card may leave — that is the sim's rule
     // and staging does not get a second opinion about it.
     g.state.turn = live(g.state)[0]!.sealedUntil;
 
     let staged = stage(live(g.state));
     staged = remove(staged, 0);
-    staged = place(staged, WILD[0]!, 'bloodedSpears', g.state.turn);
+    staged = place(staged, WILD[0]!, 'dominionBloodedSpears', g.state.turn);
 
     expect(diff(live(g.state), staged, 0)).toEqual([
       { type: 'unslotOrder', playerId: 0, slotIndex: 0 },
-      { type: 'slotOrder', playerId: 0, cardId: 'bloodedSpears', slotIndex: WILD[0]! },
+      { type: 'slotOrder', playerId: 0, cardId: 'dominionBloodedSpears', slotIndex: WILD[0]! },
     ]);
     // Two offices changed, which is what the screen prints beside Confirm.
     expect(changedOffices(live(g.state), staged)).toBe(2);
@@ -169,13 +169,13 @@ describe('the diff', () => {
   it('puts every unslot before every slot, even when they interleave by office', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
-    grant(g.state, 0, 'firstRites');
+    grant(g.state, 0, 'dominionBloodedSpears');
+    grant(g.state, 0, 'theFieldMass');
     // Both in wildcard offices, which is what makes a swap sayable: a wildcard
     // office takes either card, so the only thing that can refuse the batch is
     // the order it is sent in.
-    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'bloodedSpears', slotIndex: WILD[0]! } as Command);
-    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'firstRites', slotIndex: WILD[1]! } as Command);
+    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'dominionBloodedSpears', slotIndex: WILD[0]! } as Command);
+    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'theFieldMass', slotIndex: WILD[1]! } as Command);
     g.state.turn = live(g.state)[WILD[0]!]!.sealedUntil;
 
     // The swap: each card into the other's office. Emitted office-first this
@@ -183,8 +183,8 @@ describe('the diff', () => {
     let staged = stage(live(g.state));
     staged = remove(staged, WILD[0]!);
     staged = remove(staged, WILD[1]!);
-    staged = place(staged, WILD[1]!, 'bloodedSpears', g.state.turn);
-    staged = place(staged, WILD[0]!, 'firstRites', g.state.turn);
+    staged = place(staged, WILD[1]!, 'dominionBloodedSpears', g.state.turn);
+    staged = place(staged, WILD[0]!, 'theFieldMass', g.state.turn);
 
     const commands = diff(live(g.state), staged, 0);
     expect(commands.map((command) => command.type)).toEqual([
@@ -200,8 +200,8 @@ describe('the diff', () => {
   it('is empty for an arrangement nobody touched', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
-    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'bloodedSpears', slotIndex: 0 } as Command);
+    grant(g.state, 0, 'dominionBloodedSpears');
+    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'dominionBloodedSpears', slotIndex: 0 } as Command);
     expect(diff(live(g.state), stage(live(g.state)), 0)).toEqual([]);
   });
 });
@@ -213,8 +213,8 @@ describe('the refusals are the reducer’s own', () => {
   it('refuses to empty a sealed office, with the sentence and the count', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
-    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'bloodedSpears', slotIndex: 0 } as Command);
+    grant(g.state, 0, 'dominionBloodedSpears');
+    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'dominionBloodedSpears', slotIndex: 0 } as Command);
     expect(sealRemaining(g.state, live(g.state)[0])).toBeGreaterThan(0);
 
     const staged = stage(live(g.state));
@@ -241,38 +241,38 @@ describe('the refusals are the reducer’s own', () => {
     expect(placeError(g.state, 0, staged, wild, 0)).toBe(sentence);
     // Staged past the guard anyway, `validate` is the same sentence again.
     expect(validate(g.state, 0, place(staged, 0, wild, g.state.turn))).toBe(sentence);
-    // An unsorted card still takes any office, as every card did before.
-    grant(g.state, 0, 'firstRites');
-    expect(orderType('firstRites')).toBe('unsorted');
-    expect(placeError(g.state, 0, staged, 'firstRites', 0)).toBeNull();
+    // A Military card fits the Military chair.
+    grant(g.state, 0, 'theFieldMass');
+    expect(orderType('theFieldMass')).toBe('military');
+    expect(placeError(g.state, 0, staged, 'theFieldMass', 0)).toBeNull();
   });
 
   it('refuses the same Order twice, and an office that is already occupied', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
-    grant(g.state, 0, 'firstRites');
-    const staged = place(stage(live(g.state)), WILD[0]!, 'bloodedSpears', g.state.turn);
+    grant(g.state, 0, 'dominionBloodedSpears');
+    grant(g.state, 0, 'theFieldMass');
+    const staged = place(stage(live(g.state)), WILD[0]!, 'dominionBloodedSpears', g.state.turn);
     // A card staged into one office cannot be staged into a second — the
     // reducer's rule, read off the arrangement rather than off the law.
-    expect(placeError(g.state, 0, staged, 'bloodedSpears', WILD[1]!)).toContain('already slotted');
+    expect(placeError(g.state, 0, staged, 'dominionBloodedSpears', WILD[1]!)).toContain('already slotted');
     // And a staged office is occupied, exactly as a slotted one is.
-    expect(placeError(g.state, 0, staged, 'firstRites', WILD[0]!)).toContain('already holds');
+    expect(placeError(g.state, 0, staged, 'theFieldMass', WILD[0]!)).toContain('already holds');
   });
 
   it('asks about the arrangement, not the law: an office emptied in staging takes a card', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
-    grant(g.state, 0, 'firstRites');
-    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'bloodedSpears', slotIndex: WILD[0]! } as Command);
+    grant(g.state, 0, 'dominionBloodedSpears');
+    grant(g.state, 0, 'theFieldMass');
+    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'dominionBloodedSpears', slotIndex: WILD[0]! } as Command);
     g.state.turn = live(g.state)[WILD[0]!]!.sealedUntil;
 
     const staged = stage(live(g.state));
     // The live office holds Blooded Spears, so the live rule refuses…
-    expect(placeError(g.state, 0, staged, 'firstRites', WILD[0]!)).toContain('already holds');
+    expect(placeError(g.state, 0, staged, 'theFieldMass', WILD[0]!)).toContain('already holds');
     // …and the staged one, emptied a click ago, does not.
-    expect(placeError(g.state, 0, remove(staged, WILD[0]!), 'firstRites', WILD[0]!)).toBeNull();
+    expect(placeError(g.state, 0, remove(staged, WILD[0]!), 'theFieldMass', WILD[0]!)).toBeNull();
   });
 });
 
@@ -282,7 +282,7 @@ describe('confirming', () => {
     seatFixture(g.state, 0);
     const chair = WILD[0]!;
     const history = {
-      card: 'bloodedSpears' as const,
+      card: 'dominionBloodedSpears' as const,
       sealedUntil: g.state.turn,
       rerollsSeen: 2,
       nextFiresTurn: g.state.turn + 3,
@@ -313,10 +313,10 @@ describe('confirming', () => {
   it('applies to exactly the arrangement the player was looking at', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
-    grant(g.state, 0, 'firstRites');
-    grant(g.state, 0, 'campFollowers');
-    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'bloodedSpears', slotIndex: 0 } as Command);
+    grant(g.state, 0, 'dominionBloodedSpears');
+    grant(g.state, 0, 'theFieldMass');
+    grant(g.state, 0, 'theWagonTrains');
+    dispatch(g, { type: 'slotOrder', playerId: 0, cardId: 'dominionBloodedSpears', slotIndex: 0 } as Command);
     const original = live(g.state)[0]!;
     g.state.turn = original.sealedUntil;
     Object.assign(original, { rerollsSeen: 3, nextFiresTurn: g.state.turn + 2, firePeriod: 5 });
@@ -324,12 +324,12 @@ describe('confirming', () => {
     // One card moved, one taken out of the collection into a wildcard office.
     let staged = stage(live(g.state));
     staged = remove(staged, 0);
-    staged = place(staged, WILD[1]!, 'bloodedSpears', g.state.turn);
-    staged = place(staged, 0, 'firstRites', g.state.turn);
+    staged = place(staged, WILD[1]!, 'dominionBloodedSpears', g.state.turn);
+    staged = place(staged, 0, 'theFieldMass', g.state.turn);
     const wanted = occupants(staged);
     const preview = live(stagedState(g.state, 0, staged));
-    expect(preview[0]).toEqual({ card: 'firstRites', sealedUntil: g.state.turn });
-    expect(preview[WILD[1]!]).toEqual({ card: 'bloodedSpears', sealedUntil: g.state.turn });
+    expect(preview[0]).toEqual({ card: 'theFieldMass', sealedUntil: g.state.turn });
+    expect(preview[WILD[1]!]).toEqual({ card: 'dominionBloodedSpears', sealedUntil: g.state.turn });
     expect(live(g.state)[0]).toBe(original);
 
     expect(validate(g.state, 0, staged)).toBeNull();
@@ -350,7 +350,7 @@ describe('confirming', () => {
   it('leaves the game untouched when nothing was staged', () => {
     const g = game();
     seatFixture(g.state, 0);
-    grant(g.state, 0, 'bloodedSpears');
+    grant(g.state, 0, 'dominionBloodedSpears');
     const before = occupants(live(g.state));
     const staged = stage(live(g.state));
     expect(diff(live(g.state), staged, 0)).toEqual([]);

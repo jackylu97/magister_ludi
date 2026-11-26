@@ -139,7 +139,6 @@ describe('a seat’s name', () => {
         });
     }
     expect(offenders).toEqual([]);
-    expect(code(SIM['../../src/sim/wagers.ts']!)).toContain('name: seatName(state, player.id),');
   });
 
   it('is the leader’s name on a seat the landing put under a figure', () => {

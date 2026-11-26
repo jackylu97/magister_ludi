@@ -502,24 +502,6 @@ describe('an ability names its bearer', () => {
  * laws in the tech tree").
  */
 describe('techGifts prints only what still exists', () => {
-  it('names no retired building or unit on any node', () => {
-    let dropped = 0;
-    for (const id of TECH_IDS) {
-      const raw = techDef(id).unlocks;
-      const gifts = techGifts(id);
-      for (const building of raw.buildings ?? []) {
-        const named = gifts.some((gift) => gift.kind === 'building' && gift.id === building);
-        expect(named, `${id} → ${building}`).toBe(buildingDef(building).retired !== true);
-        if (!named) dropped += 1;
-      }
-      for (const unit of raw.units ?? []) {
-        const named = gifts.some((gift) => gift.kind === 'unit' && gift.id === unit);
-        expect(named, `${id} → ${unit}`).toBe(unitDef(unit).retired !== true);
-        if (!named) dropped += 1;
-      }
-    }
-    expect(dropped).toBeGreaterThan(0);
-  });
 
   it('keeps Kingship’s Imperial Throne and loses its Stele of Laws', () => {
     const ids = techGifts('kingship').map((gift) => gift.id);

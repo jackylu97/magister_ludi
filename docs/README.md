@@ -195,17 +195,8 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     unowned ring around it for the nearest town (`claimsUnowned`,
     `claimGroundForWork` in `improvements.ts`). A town founded on it takes that
     land (`foundCityAt`), and the outpost goes.
-  - The Garden Frontier (`worksBeyond`) lets tended works go on unowned ground
-    up to two hexes beyond the borders, and the hex joins the nearest town.
   - The Wide Country's tally is `hexClaimed`: hexes claimed by an outpost, a
     cleared camp or buying. Its reward is D6's citizens to the smallest towns.
-- **The ten-turn moves** (Expansionist batch E4, `frontiers.ts`). Two phases
-  after `expandBorders`: `encroachment` (The Encroaching Fields, `encroach`)
-  takes an unworked hex from a smaller foreign town beside a large town, and
-  `migration` (Migration and The Great Migration, `migration`) moves citizens
-  on the empires' happiness. Each fires when `turn % every === 0`. Batch DS1
-  retired The Encroaching Fields and Migration, so The Great Migration is the
-  one dealt card that uses these phases.
 - **What a hex is worth as a place to put a town** is one reading in the same
   three verbs: `explainSite` / `foldSite` (`src/sim/sites.ts`) over the ring's
   hexes through the seat's own eyes, the water, the seams, the coast, the hills
@@ -297,9 +288,7 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   there; everything else sells for gold at `goldPerHammer` × the full production
   cost. **A city buys one unit per turn**, in any currency, by one absolute
   stamp (`City.purchasedUnitTurn`; the user's ruling of 2026-11-23, schema
-  265). Buildings are uncounted. The Capital Arsenal and The Hired Garrison
-  (both retired) lift the limit: the first in the capital, the second for
-  military units bought with gold in a town raising a wonder.
+  265). Buildings are uncounted.
   - A purchased unit takes its free city slot. If that slot is full, the
     city needs a legal adjacent tile and must be free of siege. The game
     checks in map neighbour order before payment and applies arrival effects.
@@ -698,7 +687,7 @@ Reference: **`docs/tech-tree.md`** (Part 2 generated; `TECH_DOC_WRITE=1`) · cod
 - `researchPlan(player)` = `researching` + `researchQueue` (presence is state),
   written only by `writeResearchPlan` and `promoteResearchQueue`.
 
-## Statecraft — governments, doctrines, orders, wagers, malices
+## Statecraft — governments, doctrines, orders and wagers
 
 Reference: **`docs/orders-and-doctrines.md`** (the master list, sync-tested) ·
 code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
@@ -722,8 +711,8 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     seated again by `reseatOrders` (`refitSlots` with `'reseat'`), as an adoption
     seats it; Scutage's closing still returns the card in the closed chair.
   - **A chair that counts twice** (batch DT9, The Arthashastra): a `slotPosition`
-    row with `whole: true`. `position: -1` is the last chair of the flavour that no
-    malice holds, so the chair moves when another chair opens or a malice takes it.
+    row with `whole: true`. `position: -1` is the last chair of that type.
+    The position moves when the council gains or loses a chair.
     `buildLiveEffects` pushes the seated
     card's effects again, right after the seated Orders, under a label of their
     own. `slotRider`, `slotPosition` and `metaRule` are read once.
@@ -750,7 +739,7 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     the plain rule (`settleCouncilFit`): a card that fits its chair keeps it and
     its seal, the rest move with their seals lifted, and a card that fits no
     free chair returns to the collection. Every writer that can empty a chair
-    asks it: the unslot command, a malice taking a chair, a commission leaving,
+    asks it: the unslot command, a commission leaving,
     an adoption and a council that shrinks. The council screen sends its batch
     so the card goes in first and comes out last (`councilDiff`,
     `statecraftStaging.ts`), and that ordering and the flair gallery are the
@@ -769,8 +758,8 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   doc's Governments table, sync-tested: 3, 5, 6, 8 and 11 since batch G1.
 - **The twelve governments** (batch G1, 2026-11-10, `docs/flags.md` (hhhhhhh)):
   three at each of tiers 4, 10, 18 and 26, each with a one- or two-clause
-  signature (the master list's Governments table). The Aristocracy replaced
-  Theocracy, which is retired and kept as it was. Two shapes are new:
+  signature (the master list's Governments table). The Aristocracy is the
+  current third government at tier 10. Two shapes support these rules:
   - **`cardTypeAmplifier`** (the tier-26 governments): every number a seated
     card of the named type gives is 30% larger, rounded to the nearest whole
     number and at least one larger where the number is one or more
@@ -787,11 +776,10 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   - **`greatPersonCost`** (the Aristocracy): a card rule on the renown price of
     the next great person, read by `renownThreshold` beside The Peregrini's
     discount.
-- **Batch DS1** (2026-11-10, `docs/plans/deck-simplification-2026-11-10.md`)
-  retired 146 Order rows and moved 14 to another tier. A retired row keeps its
-  effects, so a save that holds one still plays it, and every shape it uses
-  still runs. So some cards this briefing names as the user of a shape are
-  retired; each deck sheet's "Retired rows" lists them.
+- **Retired-content cleanup** (schema 270, 2026-11-25): retired rows and code
+  used only by them are removed. This build requires a fresh game. Current
+  Orders and Doctrines live in the deck files. Historical rules remain in git
+  and `docs/history/`.
 - **Batch DS4** (Commerce's rows of the same spec) changed four readings:
   - three cards read the empire's **gold income** through the `empireYield`
     count (`voice: 'gold'`, the `goldPerTurn` line of `foldEmpireRates`): The
@@ -934,8 +922,7 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   whole game. A Doctrine takes no chair and is `liveEffects`' second source. 98 are
   live and all are dealt: Dominion 13, Expansionist 24, Commerce 14, Scientific 15,
   Magisterial 16 and Devotion 16. The rows live in the deck files' `doctrines` maps
-  with `decks` and `band` (the sheet tier). The pre-rework rows in
-  `data/statecraft.json` stay retired. Each deck's sheet lists its rows, and
+  with `decks` and `band` (the sheet tier). Each deck's sheet lists its rows, and
   `expectSheetDoctrinesMatchData` (`test/sim/decks/sortedSheets.ts`) fails on a live
   row that is off the sheet or a sheet row with no live row.
   - **The offer:** adopting a government opens a Doctrine offer of its tier. Tier 4
@@ -1008,7 +995,7 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     empire holds (Commission: The State Church).
   - Since Magisterial batch MG7 a goal may ask for a council in order (the
     `councilInOrder` figure: every Military, Economic and Civic chair holds a
-    card that counts as its type, a malice's chair left out), and a reward may
+    card that counts as its type, each occupied chair counted once), and a reward may
     open a Doctrine offer (`doctrineOffer`). While no such offer can open, the
     commission stays open (`commissionRewardWaits`). A non-scholar great-person
     reward also waits while another offer is open, or when neither an offer nor
@@ -1178,21 +1165,9 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
 - **Defer, never bend**: a card whose text needs a missing shape ships deferred
   and annotated, in player-plain prose. This rule repeats across beliefs,
   legacies, wonders and leaders.
-- **Wager redesign integration** (schema 267):
-  `docs/plans/wager-spec-2026-11-22.md` defines the new milestones and the
-  readings for the screens. The implementation includes counters, choices,
-  immediate rewards and calibration tools. Measured marks and the new screens
-  are still needed before this becomes the default. Ordinary configurations
-  retain legacy deals but use the revised score and army reading. Explicit
-  measurement and calibrated configurations are available for validation.
-- **The legacy wager** (**`docs/wager.md`**, the live deck, sync-tested): three cards on
-  the turn an age opens, drawn from three different lines, the same three for
-  every seat. Each seat stakes one privately; all three bars are public on the
-  Abacus. A bar is claimed the turn a seat first meets it — a wager is a bar, not
-  a race. At the age's close a seat that staked and missed takes a **malice**: an
-  Order with a bad face that takes the last chair of its own flavour, cannot be
-  unslotted and survives adoption. Æra I deals nothing; the wager runs in II, III
-  and IV.
+- **Wagers**: [the current rules](wager.md) use calibrated milestones. Measurement
+  configurations record results without rewards. Configurations without wager
+  setup have no wagers. The removed deck and its penalties have no fallback.
 
 ## Religion and the clergy
 
@@ -1230,8 +1205,7 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
 - **The clergy**: the prophet (two charges; founding, a further holy site, or a
   belief takes both; a proclamation or an empire rite takes one), the apostle
   (two charges; proclaim, heal, place a relic), the inquisitor (purge, plus a
-  standing adjacency aura). The **augur is retired** — a rite is a city's verb
-  now. Charge prices are read in one place (`chargeCostOf(state, playerId,
+  standing adjacency aura). Rites are city actions. Charge prices are read in one place (`chargeCostOf(state, playerId,
   verb)`), spent in one, refused in one, printed by one. The price takes the
   empire because a card may set it (the `chargePrice` rule, read through
   `cardChargePrice`; Devotion batch DV7): under The Anchorites a further holy
@@ -1312,9 +1286,7 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
   `docs/plans/belief-update-2026-11-10.md`). Fourteen gods, four follower and
   four enhancer beliefs pay something new, and the Gurdwara and the Dar-e Mehr
   changed; Patron of Merchants, The Muses and The Alms Box joined. Theocratic Mandate and the consecration The Green Cathedral are
-  withdrawn (`retired`, rows kept; the cathedral rolls from
-  `LIVE_CONSECRATION_IDS`). Feast Days is held: no shape adds a flat number of
-  rite turns in one town. The `periodicOffer` shape and the `founderTrickle`
+  removed. Feast Days is held: no shape adds a flat number of rite turns in one town. The `periodicOffer` shape and the `founderTrickle`
   amplifier target lost their last rows and are removed, so the religion phase
   is the faith ladder alone (`openFaithLadder`). A purchase rider on a town's
   own cards (The Alms Box) is read when the price is asked in that town
@@ -1533,8 +1505,7 @@ Reference: **`docs/beads.md`** (the model) and **`docs/wager.md`** (how a bead i
 earned).
 
 - **A bead comes from a wager kept or from a grant, and from nothing else.** The
-  old deeds — feats, endeavours, quests, reckonings — are retired rows with their
-  bodies kept for the Compendium.
+  old deeds and their counters are removed. The Compendium lists current grants.
 - Beads are the **door**: `rules.threshold` (7) is what an empire must hold before
   `buildError` lets it begin the **Magnum Opus**. `opusOpen(state)` is derived
   (any real player holds Alchemy) — no stored flag.
@@ -2394,6 +2365,10 @@ Eight root pages, all named in `vite.config.ts` inputs:
 ## Test discipline
 
 - `npm run dev` · `npm run typecheck` · `npm run test` (core) · `npm run build`.
+- Tests default to two workers. CLI worker flags can override that limit.
+  The full suite starts its two long bot games first.
+- The [cleanup audit](audit/retired-content-and-tests-2026-11-25.md) explains
+  which tests remain, which were replaced, and what each coverage bucket checks.
 - Two tiers: **core** or **slow**; slow lives in `<concern>.slow.test.ts` beside
   its core file, and `test/stress/` is slow wholesale. Slow means slow *by kind*.
   A source-reading register test is always core.
@@ -2427,7 +2402,7 @@ Eight root pages, all named in `vite.config.ts` inputs:
 | `tech-tree.md` | the tree — determinations plus the generated as-built tables |
 | `units.md` | the roster and how a strength is folded (generated) |
 | `orders-and-doctrines.md` | the Statecraft master list |
-| `wager.md` | the wager deck and the malice deck, and the rules they are dealt under |
+| `wager.md` | milestone wagers, calibration and rewards |
 | `beads.md` | the Bead Race model and the Opus door |
 | `religion-v2.md` · `beliefs.md` | the machinery, and every belief/rite/consecration as a row |
 | `great-people.md` | renown, legacies, Triumphs, and the full roster |

@@ -1,3 +1,5 @@
+import { useFixtures } from '../magisterialDoctrinesFixtures';
+useFixtures();
 /**
  * **Doctrine batch DT4: Magisterial's Doctrines that need no new shape**
  * (`docs/plans/doctrines-build-triage.md`). `magisterial.test.ts` holds the rows to
@@ -77,7 +79,6 @@ import {
   eligibleFor,
   expectedHandBags,
   foreignCardBag,
-  maliceAt,
   ghostCouncilUnderDoctrine,
   orderAtSlotPosition,
   positionBag,
@@ -131,7 +132,7 @@ import {
 } from '../../../src/sim/statecraftData';
 import { ABILITY_TECH, TECH_IDS, type TechId, techDef } from '../../../src/sim/techData';
 import { cityContext, explainTileYield, foldTileLines } from '../../../src/sim/yields/hex';
-import { explainCity, foldCity, productionModifiers } from '../../../src/sim/yields/town';
+import { explainCity, productionModifiers } from '../../../src/sim/yields/town';
 import { at, bareState } from '../improvementHelpers';
 import { createGame } from '../newGameHelpers';
 import { lendDoctrineEffects } from '../statecraftHelpers';
@@ -326,6 +327,18 @@ describe('The Choregia', () => {
     expect(explainCity(state, city).flats.culture).toBe(before + 6);
   });
 
+  it('counts a rival’s culture buildings for nothing', () => {
+    const state = bareState(24, 10);
+    town(state, 5, 5);
+    const theirs = town(state, 15, 5, 3, 1);
+    addBuilding(state, theirs, 'monument');
+    bumpRevision(state);
+    hold(state, 'theChoregia');
+    expect(cardRenownLines(state, 0).filter((line) => line.card === 'theChoregia')).toEqual([]);
+    expect(linePays(state, theirs, 'theChoregia', 'culture')).toBe(0);
+  });
+
+
   it('pays +2 renown a turn for each culture building in the empire, and feeds no family', () => {
     const state = bareState(24, 10);
     const first = town(state, 5, 5);
@@ -345,16 +358,6 @@ describe('The Choregia', () => {
     expect(foldRenown(explainRenown(state, 0))).toBe(before + 6);
   });
 
-  it('counts a rival’s culture buildings for nothing', () => {
-    const state = bareState(24, 10);
-    town(state, 5, 5);
-    const theirs = town(state, 15, 5, 3, 1);
-    addBuilding(state, theirs, 'monument');
-    bumpRevision(state);
-    hold(state, 'theChoregia');
-    expect(cardRenownLines(state, 0).filter((line) => line.card === 'theChoregia')).toEqual([]);
-    expect(linePays(state, theirs, 'theChoregia', 'culture')).toBe(0);
-  });
 
   it('counts a wonder on the culture shelf as a culture building, as The Repertory does', () => {
     const state = bareState(24, 10);
@@ -570,11 +573,14 @@ describe('The Kitabkhana', () => {
     return { state, player, capital, site: ring(state, capital)[0]! };
   }
 
-  /** The renown this runs adds. `renownEarned` is never lowered, so it survives an offer opening. */
-  function earned(player: Player, run: () => void): number {
-    const before = player.renownEarned;
+  /** Count the bank change and a paid offer opened by this grant. */
+  function earned(state: GameState, player: Player, run: () => void): number {
+    const before = player.renownPool;
+    const waiting = player.greatPersonOffer;
+    const price = renownThreshold(state, player);
     run();
-    return player.renownEarned - before;
+    const paid = waiting === undefined && player.greatPersonOffer !== undefined ? price : 0;
+    return player.renownPool - before + paid;
   }
 
   for (const age of [1, 2, 3, 4]) {
@@ -583,7 +589,7 @@ describe('The Kitabkhana', () => {
       hold(state, 'theKitabkhana');
       atAge(state, age);
       const merchant = person(state, capital, 'merchant');
-      expect(earned(player, () => greatPersonActAt(state, player, merchant))).toBe(200 * age);
+      expect(earned(state, player, () => greatPersonActAt(state, player, merchant))).toBe(200 * age);
       expect(state.units.some((unit) => unit.id === merchant.id)).toBe(false);
     });
 
@@ -592,7 +598,7 @@ describe('The Kitabkhana', () => {
       hold(state, 'theKitabkhana');
       atAge(state, age);
       const scholar = person(state, site, 'scholar');
-      expect(earned(player, () => greatPersonWorkAt(state, player, scholar, site))).toBe(200 * age);
+      expect(earned(state, player, () => greatPersonWorkAt(state, player, scholar, site))).toBe(200 * age);
       expect(state.units.some((unit) => unit.id === scholar.id)).toBe(false);
     });
   }
@@ -600,7 +606,7 @@ describe('The Kitabkhana', () => {
   it('pays nothing to a seat that does not hold it', () => {
     const { state, player, capital } = board();
     const merchant = person(state, capital, 'merchant');
-    expect(earned(player, () => greatPersonActAt(state, player, merchant))).toBe(0);
+    expect(earned(state, player, () => greatPersonActAt(state, player, merchant))).toBe(0);
   });
 
   it('has no limit in a turn: two people spent pay twice', () => {
@@ -610,7 +616,7 @@ describe('The Kitabkhana', () => {
     const merchant = person(state, capital, 'merchant');
     const scholar = person(state, site, 'scholar');
     expect(
-      earned(player, () => {
+      earned(state, player, () => {
         greatPersonActAt(state, player, merchant);
         greatPersonWorkAt(state, player, scholar, site);
       }),
@@ -635,12 +641,12 @@ describe('The Kitabkhana', () => {
     atAge(state, 3);
     slot(state, 'theUniversalGenius' as OrderId);
     const merchant = person(state, capital, 'merchant');
-    expect(earned(player, () => greatPersonActAt(state, player, merchant))).toBe(0);
+    expect(earned(state, player, () => greatPersonActAt(state, player, merchant))).toBe(0);
     expect(state.units.some((unit) => unit.id === merchant.id)).toBe(true);
     merchant.col = site.col;
     merchant.row = site.row;
     bumpRevision(state);
-    expect(earned(player, () => greatPersonWorkAt(state, player, merchant, site))).toBe(600);
+    expect(earned(state, player, () => greatPersonWorkAt(state, player, merchant, site))).toBe(600);
   });
 
   it('names the card and the figure in the announcement', () => {
@@ -692,7 +698,6 @@ describe('The Escorial', () => {
     realiseItem(state, city, { kind: 'building', id: PLAIN_WONDERS[0] as never });
     expect(player.greatPersonOffer).toBeDefined();
     expect(player.greatPersonOffer!.options.length).toBeGreaterThan(0);
-    expect(player.renownEarned).toBe(plain.player.renownEarned);
     expect(player.renownPool).toBe(plain.player.renownPool);
   });
 
@@ -743,7 +748,6 @@ describe('The Escorial', () => {
     realiseItem(state, city, { kind: 'building', id: PLAIN_WONDERS[0] as never });
     const waiting = player.greatPersonOffer;
     expect(waiting).toBeDefined();
-    const before = player.renownEarned;
     const rung = renownThreshold(state, player);
     player.renownPool = 0;
     bumpRevision(state);
@@ -752,7 +756,6 @@ describe('The Escorial', () => {
     // The grant fills the ladder to its next rung. The second wonder's Triumph
     // may add to that, so this is a floor.
     expect(player.renownPool).toBeGreaterThanOrEqual(rung);
-    expect(player.renownEarned - before).toBeGreaterThanOrEqual(rung);
   });
 
   it('asks the wonder fact of the moment, and the Magnum Opus is not a wonder', () => {
@@ -944,8 +947,8 @@ function lendOrder(id: OrderId, effects: readonly CardEffect[]): void {
 }
 
 /** Two Orders whose rows these tests write for themselves. */
-const CARD = 'waysideShrines' as OrderId;
-const OTHER = 'theChoir' as OrderId;
+const CARD = 'theHouseholdGods' as OrderId;
+const OTHER = 'dominionBloodedSpears' as OrderId;
 
 /** Seat 0 takes a Doctrine through the command, which is what opens its chairs. */
 function take(state: GameState, id: string): void {
@@ -986,105 +989,6 @@ function strengthFrom(state: GameState, unit: Unit, card: string): number {
     .filter((line) => line.card === card)
     .reduce((sum, line) => sum + line.amount, 0);
 }
-
-describe('The Council of Ten (batch DT9)', () => {
-  it('opens two Wildcard chairs at once and moves no seated card', () => {
-    const { state, player } = capital();
-    const before = player.statecraft.slots.length;
-    seatIn(state, 0, CARD);
-    seatIn(state, 1, OTHER);
-    const seated = player.statecraft.slots.map((held) => held?.card ?? null);
-
-    take(state, 'theCouncilOfTen');
-
-    const sc = player.statecraft;
-    expect(sc.slots).toHaveLength(before + 2);
-    expect(sc.slots.slice(0, before).map((held) => held?.card ?? null)).toEqual(seated);
-    expect(sc.slots.slice(before)).toEqual([null, null]);
-    expect(slotTypesOf(sc).slice(before)).toEqual(['wildcard', 'wildcard']);
-    expect(chairCount(state, 0, sc.government)).toBe(before + 2);
-  });
-
-  it('keeps its chairs under a new government', () => {
-    const { state, player } = capital();
-    take(state, 'theCouncilOfTen');
-    const tierFour = governmentsAtTier(4)[0]!;
-    expect(chairCount(state, 0, tierFour)).toBe(slotCount(tierFour) + 2);
-    expect(player.statecraft.doctrines).toContain('theCouncilOfTen');
-  });
-
-  it('reaches the same board whenever the slate was read, in a game of real commands', () => {
-    /**
-     * One game, played by command, with the law read between commands or never.
-     * The same hand edits in both: culture, and which Doctrine the offer deals. A
-     * refit the slate missed would seat the cards differently in the two games, as
-     * The Muses' Call once did (`applyChooseDoctrine`).
-     */
-    const play = (warm: boolean): { snapshot: string; chairs: number; government: GovernmentId } => {
-      const g = createGame({
-        seed: 3,
-        sizeName: 'duel',
-        players: [
-          { name: 'Ada', color: '#a00', isHuman: true, decks: ['magisterial', 'dominion'] },
-          { name: 'Bors', color: '#00a', isHuman: true, decks: ['dominion', 'expansionist'] },
-        ],
-      });
-      const ada = seat(g.state);
-      const read = (): void => {
-        if (!warm) return;
-        chairCount(g.state, 0, ada.statecraft.government);
-        liveEffects(g.state, 0);
-        for (const city of g.state.cities) explainCardCityYields(g.state, city);
-      };
-      for (let turn = 0; turn < 6; turn++) {
-        ada.culturePool += 10_000;
-        seat(g.state, 1).culturePool += 10_000;
-        bumpRevision(g.state);
-        read();
-        expect(dispatch(g, { type: 'endTurn', playerId: 0 }).ok).toBe(true);
-        expect(dispatch(g, { type: 'endTurn', playerId: 1 }).ok).toBe(true);
-        read();
-        for (const id of [0, 1]) {
-          const sc = seat(g.state, id).statecraft;
-          if (sc.pendingOrder !== undefined) {
-            expect(dispatch(g, { type: 'chooseOrder', playerId: id, optionIndex: 0 }).ok).toBe(true);
-          }
-          if (sc.pendingGovernment !== undefined) {
-            expect(dispatch(g, { type: 'adoptGovernment', playerId: id, choiceIndex: 0 }).ok).toBe(true);
-          }
-          read();
-          if (sc.pendingDoctrine !== undefined) {
-            if (id === 0 && !sc.doctrines.includes('theArthashastra' as DoctrineId)) {
-              sc.pendingDoctrine.options = ['theArthashastra' as DoctrineId];
-              expect(dispatch(g, { type: 'chooseDoctrine', playerId: 0, optionIndex: 0 }).ok).toBe(true);
-              read();
-              // Into the chair it just opened, which only a refit can have made.
-              const card = sc.orders.find((held) => !sc.slots.some((slot) => slot?.card === held));
-              if (card !== undefined) {
-                const chair = sc.slots.length - 1;
-                expect(dispatch(g, { type: 'slotOrder', playerId: 0, cardId: card, slotIndex: chair }).ok).toBe(true);
-              }
-            } else {
-              expect(dispatch(g, { type: 'skipDoctrineOffer', playerId: id }).ok).toBe(true);
-            }
-          }
-          read();
-        }
-      }
-      expect(ada.statecraft.doctrines).toContain('theArthashastra');
-      return { snapshot: snapshotState(g.state), chairs: ada.statecraft.slots.length, government: ada.statecraft.government };
-    };
-    setSlateShadow(true);
-    try {
-      const warm = play(true);
-      const cold = play(false);
-      expect(warm.snapshot).toBe(cold.snapshot);
-      expect(warm.chairs).toBe(slotCount(warm.government) + 1);
-    } finally {
-      setSlateShadow(false);
-    }
-  });
-});
 
 describe('The Arthashastra (batch DT9)', () => {
   /** The rows the chair has read again, which leaves out the Doctrine's own. */
@@ -1278,63 +1182,6 @@ describe('The Arthashastra (batch DT9)', () => {
     expect(secondReadings(state)).toEqual([]);
   });
 
-  it('counts the last Wildcard chair no malice holds, so a Wildcard malice does not stop it (batch DT19c)', () => {
-    const { state, player, city } = capital();
-    lendOrder(CARD, [{ kind: 'pays', where: 'city', gold: 4 } as CardEffect]);
-    seatIn(state, 0, CARD);
-    // A Wildcard malice sits in the last Wildcard chair, by its own seating rule.
-    const before = lastChair(player);
-    player.statecraft.slots[before] = null;
-    player.malices.push({ id: 'closedSchools' as never, untilAge: 9, chair: before });
-    bumpRevision(state);
-
-    take(state, 'theArthashastra');
-
-    // The refit re-seats malices, so it moves to the new last chair and frees the old.
-    expect(maliceAt(player, lastChair(player))).toBe('closedSchools');
-    expect(maliceAt(player, before)).toBeNull();
-    // The plate marks the chair the malice left, and not the malice's.
-    expect(chairReadingsAt(state, 0, lastChair(player))).toBe(1);
-    expect(chairReadingsAt(state, 0, before)).toBe(2);
-    expect(secondReadings(state)).toEqual([]);
-    expect(linePays(state, city, CARD, 'gold')).toBe(4);
-
-    // The card in that chair pays 4 and 4 more, with the malice still seated.
-    seatIn(state, before, CARD);
-    expect(linePays(state, city, CARD, 'gold')).toBe(8);
-
-    // When the malice leaves, the mark goes back to the last chair.
-    player.malices = [];
-    bumpRevision(state);
-    expect(chairReadingsAt(state, 0, lastChair(player))).toBe(2);
-    expect(linePays(state, city, CARD, 'gold')).toBe(4);
-  });
-
-  it('marks no chair while malices hold every Wildcard chair', () => {
-    const { state, player, city } = counted([{ kind: 'pays', where: 'city', gold: 4 } as CardEffect]);
-    const flavours = slotTypesOf(player.statecraft);
-    seatIn(state, 0, CARD);
-    flavours.forEach((type, chair) => {
-      if (type !== 'wildcard') return;
-      player.malices.push({ id: 'closedSchools' as never, untilAge: 9, chair });
-    });
-    bumpRevision(state);
-    expect(chairIndexAtPosition(player, -1, 'wildcard')).toBe(-1);
-    expect(player.statecraft.slots.map((_held, chair) => chairReadingsAt(state, 0, chair))).toEqual(
-      player.statecraft.slots.map(() => 1),
-    );
-    expect(linePays(state, city, CARD, 'gold')).toBe(4);
-  });
-
-  it('still counts a chair a malice holds when a position is counted from the front', () => {
-    const { state, player } = capital();
-    const wildcard = slotTypesOf(player.statecraft).indexOf('wildcard');
-    player.malices.push({ id: 'closedSchools' as never, untilAge: 9, chair: wildcard });
-    bumpRevision(state);
-    expect(chairIndexAtPosition(player, 1, 'wildcard')).toBe(wildcard);
-    expect(orderAtSlotPosition(player, 1, 'wildcard')).toBeNull();
-  });
-
   it('says which chair it means, in the clause and the note', () => {
     const row = doctrineDef('theArthashastra' as DoctrineId);
     expect(row.note).toContain('that no malice holds');
@@ -1446,41 +1293,6 @@ describe('where a bot seats the chair that counts twice (batch DT9)', () => {
     bumpRevision(state);
     const after = nextCouncilMove(state);
     expect(after === null || after.type !== 'unslotOrder').toBe(true);
-  });
-
-  it('moves a card into the last Wildcard chair no malice holds, and never the malice’s', () => {
-    const { state, player } = holder();
-    lendOrder(CARD, [{ kind: 'pays', where: 'empire', gold: 6 } as CardEffect]);
-    player.statecraft.orders = [CARD];
-    seatIn(state, 0, CARD);
-    player.statecraft.slots[0]!.sealedUntil = state.turn - 1;
-    player.malices.push({ id: 'closedSchools' as never, untilAge: 9, chair: lastChair(player) });
-    bumpRevision(state);
-    const counted = lastChair(player) - 1;
-    expect(chairReadingsAt(state, 0, counted)).toBe(2);
-
-    const out = nextCouncilMove(state);
-    expect(out?.type).toBe('unslotOrder');
-    expect(out?.slotIndex).toBe(0);
-    expect(applyCommand(state, out as never).ok).toBe(true);
-
-    const back = nextCouncilMove(state);
-    expect(back?.type).toBe('slotOrder');
-    expect(back?.slotIndex).toBe(counted);
-  });
-
-  it('moves no card while malices hold every Wildcard chair', () => {
-    const { state, player } = holder();
-    lendOrder(CARD, [{ kind: 'pays', where: 'empire', gold: 6 } as CardEffect]);
-    player.statecraft.orders = [CARD];
-    seatIn(state, 0, CARD);
-    player.statecraft.slots[0]!.sealedUntil = state.turn - 1;
-    slotTypesOf(player.statecraft).forEach((type, chair) => {
-      if (type === 'wildcard') player.malices.push({ id: 'closedSchools' as never, untilAge: 9, chair });
-    });
-    bumpRevision(state);
-    const move = nextCouncilMove(state);
-    expect(move === null || move.type !== 'unslotOrder').toBe(true);
   });
 
   it('leaves a card with nothing to read again where it sits', () => {
@@ -2192,8 +2004,8 @@ describe('Scutage (batch DT11)', () => {
       // of food went in batch DS4.
       expect(offTheChairRows(orderDef('financedIndustry' as OrderId).effects, 0.5)).toEqual([]);
       // The Guild of Masons' loss of gold went in batch DS7. The retired
-      // Conscription keeps the same -2 gold beside its percentage.
-      expect(offTheChairRows(orderDef('dominionConscription' as OrderId).effects, 0.5)).toEqual([]);
+      // Rule input 1 keeps the same -2 gold beside its percentage.
+      expect(offTheChairRows(orderDef('commerceOpenMarket' as OrderId).effects, 0.5)).toEqual([]);
       // A row that pays and costs: half the pay, and none of the cost. The
       // Mineral Trade's old row (+2 gold, -1 production on mines and quarries),
       // which batch DS4 made a plain +1 gold, written out here.
@@ -2219,7 +2031,7 @@ describe('Scutage (batch DT11)', () => {
     });
 
     it('pays no other empire: a row with a payee stays behind', () => {
-      for (const id of ['theCommonRoad', 'theForeignFactor', 'theExchange'] as OrderId[]) {
+      for (const id of ['theCommonRoad', 'commerceSaltTithes', 'theExchange'] as OrderId[]) {
         const rows = offTheChairRows(orderDef(id).effects, 0.5) as { payee?: unknown }[];
         expect(rows.filter((row) => row.payee !== undefined), id).toEqual([]);
       }
@@ -2285,18 +2097,6 @@ describe('Scutage (batch DT11)', () => {
       expect(slotTypesOf(sc)).not.toContain('wildcard');
     });
 
-    it('cancels one of The Council of Ten’s chairs, whichever came first', () => {
-      const { state, player } = council();
-      const before = player.statecraft.slots.length;
-      take(state, 'theCouncilOfTen');
-      take(state, SCUTAGE);
-      expect(player.statecraft.slots).toHaveLength(before + 1);
-      const other = council();
-      take(other.state, SCUTAGE);
-      take(other.state, 'theCouncilOfTen');
-      expect(other.player.statecraft.slots).toHaveLength(before + 1);
-    });
-
     it('moves The Arthashastra’s chair back one', () => {
       const { state, player } = council();
       take(state, 'theArthashastra');
@@ -2312,20 +2112,6 @@ describe('Scutage (batch DT11)', () => {
       expect(sc.orders).toContain(CARD);
     });
 
-    it('sends a malice back one chair, and the card sitting there returns', () => {
-      const { state, player } = council();
-      const sc = player.statecraft;
-      const last = lastChair(player);
-      seatIn(state, last - 1, CARD);
-      player.malices.push({ id: 'closedSchools' as never, untilAge: 9, chair: last });
-      bumpRevision(state);
-      take(state, SCUTAGE);
-      expect(sc.slots).toHaveLength(last);
-      expect(player.malices[0]!.chair).toBe(last - 1);
-      expect(sc.slots[last - 1]).toBeNull();
-      expect(sc.orders).toContain(CARD);
-    });
-
     it('gives each ghost the chairs the command would leave', () => {
       const { player } = council();
       const sc = player.statecraft;
@@ -2338,50 +2124,26 @@ describe('Scutage (batch DT11)', () => {
       expect(ghostCouncilUnderDoctrine(player, SCUTAGE as DoctrineId, true).slots).toHaveLength(2);
     });
 
-    it('seats a ghost’s malices as the command would, and writes nothing (batch DT19c)', () => {
-      const { state, player } = council();
-      take(state, 'theArthashastra');
-      const last = lastChair(player);
-      seatIn(state, last - 1, CARD);
-      player.malices.push({ id: 'closedSchools' as never, untilAge: 9, chair: last });
-      bumpRevision(state);
-      const before = JSON.stringify(player);
-
-      const ghost = ghostCouncilUnderDoctrine(player, SCUTAGE as DoctrineId, true);
-      expect(JSON.stringify(player)).toBe(before);
-
-      take(state, SCUTAGE);
-      expect(ghost.slots).toEqual(player.statecraft.slots);
-      expect(ghost.malices.map((held) => held.chair)).toEqual(player.malices.map((held) => held.chair));
-    });
-
-    it('prices Scutage for a holder of The Arthashastra at the chair the command leaves', () => {
-      const { state, player, city } = council();
-      lendOrder(CARD, [{ kind: 'pays', where: 'city', gold: 4 } as CardEffect]);
-      lendOrder(OTHER, [{ kind: 'pays', where: 'city', gold: 1 } as CardEffect]);
-      take(state, 'theArthashastra');
-      const last = lastChair(player);
-      // The malice holds the last chair, CARD is counted twice, and OTHER sits below it.
-      player.malices.push({ id: 'closedSchools' as never, untilAge: 9, chair: last });
-      seatIn(state, last - 1, CARD);
-      seatIn(state, last - 2, OTHER);
-      expect(chairReadingsAt(state, 0, last - 1)).toBe(2);
-      expect(linePays(state, city, CARD, 'gold')).toBe(8);
-
-      const quoted = foldCardImpact(explainCardImpact(state, 0, { kind: 'doctrine', id: SCUTAGE as DoctrineId })).gold;
-      const paidBefore = foldCity(state, city).gold;
-      take(state, SCUTAGE);
-      const paidAfter = foldCity(state, city).gold;
-      expect(quoted).toBeCloseTo(paidAfter - paidBefore, 6);
-    });
-
     it('prints both clauses in plain words', () => {
       expect(describeCard(SCUTAGE).map((clause) => stripRefs(clause.text))).toEqual([
         'Orders you hold but have not seated pay half their yields',
         'you have one fewer wildcard chair',
       ]);
     });
-  });
+
+
+    it('cancels one of The Council of Ten’s chairs, whichever came first', () => {
+      const { state, player } = council();
+      const before = player.statecraft.slots.length;
+      take(state, 'theCouncilOfTen');
+      take(state, SCUTAGE);
+      expect(player.statecraft.slots).toHaveLength(before + 1);
+      const other = council();
+      take(other.state, SCUTAGE);
+      take(other.state, 'theCouncilOfTen');
+      expect(other.player.statecraft.slots).toHaveLength(before + 1);
+    });
+});
 
   describe('the memo and the replay', () => {
     it('sees a card drafted, with the slate disbelieved', () => {
@@ -2950,5 +2712,105 @@ describe('The Peregrini (batch DT16)', () => {
       expect(applyCommand(state, { type: 'greatPersonWork', playerId: 0, unitId: laid.id }).ok).toBe(true);
       expect(player.personDiscount).toBe(20);
     });
+  });
+});
+
+
+describe('The Council of Ten (batch DT9)', () => {
+  it('opens two Wildcard chairs at once and moves no seated card', () => {
+    const { state, player } = capital();
+    const before = player.statecraft.slots.length;
+    seatIn(state, 0, CARD);
+    seatIn(state, 1, OTHER);
+    const seated = player.statecraft.slots.map((held) => held?.card ?? null);
+
+    take(state, 'theCouncilOfTen');
+
+    const sc = player.statecraft;
+    expect(sc.slots).toHaveLength(before + 2);
+    expect(sc.slots.slice(0, before).map((held) => held?.card ?? null)).toEqual(seated);
+    expect(sc.slots.slice(before)).toEqual([null, null]);
+    expect(slotTypesOf(sc).slice(before)).toEqual(['wildcard', 'wildcard']);
+    expect(chairCount(state, 0, sc.government)).toBe(before + 2);
+  });
+
+  it('keeps its chairs under a new government', () => {
+    const { state, player } = capital();
+    take(state, 'theCouncilOfTen');
+    const tierFour = governmentsAtTier(4)[0]!;
+    expect(chairCount(state, 0, tierFour)).toBe(slotCount(tierFour) + 2);
+    expect(player.statecraft.doctrines).toContain('theCouncilOfTen');
+  });
+
+  it('reaches the same board whenever the slate was read, in a game of real commands', () => {
+    /**
+     * One game, played by command, with the law read between commands or never.
+     * The same hand edits in both: culture, and which Doctrine the offer deals. A
+     * refit the slate missed would seat the cards differently in the two games, as
+     * The Muses' Call once did (`applyChooseDoctrine`).
+     */
+    const play = (warm: boolean): { snapshot: string; chairs: number; government: GovernmentId } => {
+      const g = createGame({
+        seed: 3,
+        sizeName: 'duel',
+        players: [
+          { name: 'Ada', color: '#a00', isHuman: true, decks: ['magisterial', 'dominion'] },
+          { name: 'Bors', color: '#00a', isHuman: true, decks: ['dominion', 'expansionist'] },
+        ],
+      });
+      const ada = seat(g.state);
+      const read = (): void => {
+        if (!warm) return;
+        chairCount(g.state, 0, ada.statecraft.government);
+        liveEffects(g.state, 0);
+        for (const city of g.state.cities) explainCardCityYields(g.state, city);
+      };
+      for (let turn = 0; turn < 6; turn++) {
+        ada.culturePool += 10_000;
+        seat(g.state, 1).culturePool += 10_000;
+        bumpRevision(g.state);
+        read();
+        expect(dispatch(g, { type: 'endTurn', playerId: 0 }).ok).toBe(true);
+        expect(dispatch(g, { type: 'endTurn', playerId: 1 }).ok).toBe(true);
+        read();
+        for (const id of [0, 1]) {
+          const sc = seat(g.state, id).statecraft;
+          if (sc.pendingOrder !== undefined) {
+            expect(dispatch(g, { type: 'chooseOrder', playerId: id, optionIndex: 0 }).ok).toBe(true);
+          }
+          if (sc.pendingGovernment !== undefined) {
+            expect(dispatch(g, { type: 'adoptGovernment', playerId: id, choiceIndex: 0 }).ok).toBe(true);
+          }
+          read();
+          if (sc.pendingDoctrine !== undefined) {
+            if (id === 0 && !sc.doctrines.includes('theArthashastra' as DoctrineId)) {
+              sc.pendingDoctrine.options = ['theArthashastra' as DoctrineId];
+              expect(dispatch(g, { type: 'chooseDoctrine', playerId: 0, optionIndex: 0 }).ok).toBe(true);
+              read();
+              // Into the chair it just opened, which only a refit can have made.
+              const card = sc.orders.find((held) => !sc.slots.some((slot) => slot?.card === held));
+              if (card !== undefined) {
+                const chair = sc.slots.length - 1;
+                expect(dispatch(g, { type: 'slotOrder', playerId: 0, cardId: card, slotIndex: chair }).ok).toBe(true);
+              }
+            } else {
+              expect(dispatch(g, { type: 'skipDoctrineOffer', playerId: id }).ok).toBe(true);
+            }
+          }
+          read();
+        }
+      }
+      expect(ada.statecraft.doctrines).toContain('theArthashastra');
+      return { snapshot: snapshotState(g.state), chairs: ada.statecraft.slots.length, government: ada.statecraft.government };
+    };
+    setSlateShadow(true);
+    try {
+      const warm = play(true);
+      const cold = play(false);
+      expect(warm.snapshot).toBe(cold.snapshot);
+      expect(warm.chairs).toBe(slotCount(warm.government) + 1);
+    } finally {
+      setSlateShadow(false);
+    }
   });
 });

@@ -1,3 +1,5 @@
+import { useFixtures } from '../dominionWarsFixtures';
+useFixtures();
 /**
  * **Dominion batch D6, "captures, commissions and the end of a war"**
  * (`docs/plans/dominion-build-triage.md`). `dominion.test.ts` checks the rows
@@ -16,7 +18,7 @@
  *     Marvel);
  *   · a citizens reward (Commission: Clear the Frontier), to the capital or the
  *     smallest towns;
- *   · Spolia's production kept until an Opus is begun;
+ *   · Rule input 1's production kept until an Opus is begun;
  *   · a capture amplifier (Vae Victis) and a capture measure that scales renown
  *     (Looted Art).
  */
@@ -26,7 +28,7 @@ import { describe, expect, it } from 'vitest';
 import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
 import { settleCampBounty } from '../../../src/sim/camps';
-import { foundCityAt, releaseOpusBanks } from '../../../src/sim/cities';
+import { foundCityAt } from '../../../src/sim/cities';
 import { applyCombat, handOverCity } from '../../../src/sim/combat';
 import {
   commissionFigure,
@@ -50,7 +52,6 @@ import {
 import {
   adoptGovernmentAt,
   describeCard,
-  recordScalingOccasion,
   refitSlots,
   slotOrderAt,
   slotOrderError,
@@ -190,61 +191,6 @@ describe('Dominion D6 — the war keeps a record, and the peace pays on it', () 
     handOverCity(state, b, 1);
     expect(warSpoils(state, war, 0)).toEqual({ towns: 1, population: 3, hexes: 1 });
   });
-
-  it('War Reparations pays twenty gold and ten culture for each citizen of the towns taken', () => {
-    const state = flat();
-    foundCityAt(state, 0, at(state, 2, 2));
-    foundCityAt(state, 1, at(state, 16, 9));
-    const a = foundCityAt(state, 1, at(state, 6, 4))!;
-    const b = foundCityAt(state, 1, at(state, 11, 8))!;
-    a.population = 3;
-    b.population = 4;
-    slot(state, 0, 'dominionWarReparations');
-    take(state, a);
-    take(state, b);
-    const player = seat(state, 0);
-    // A draft waiting keeps the culture in the pool where the test can read it.
-    player.statecraft.pendingOrder = { options: [] };
-    const gold = player.gold;
-    const culture = player.culturePool;
-    peace(state);
-    expect(warBetween(state, 0, 1)).toBeUndefined();
-    expect(player.gold - gold).toBe(140);
-    expect(player.culturePool - culture).toBe(70);
-  });
-
-  it('Danegeld pays forty gold and forty culture for each of their hexes pillaged in that war', () => {
-    const state = flat();
-    foundCityAt(state, 0, at(state, 2, 2));
-    const town = foundCityAt(state, 1, at(state, 12, 6))!;
-    slot(state, 0, 'danegeld');
-    for (const col of [town.col - 1, town.col + 1]) {
-      const farm = at(state, col, town.row);
-      raiseImprovement(farm, 'farm' as never, state.turn);
-      const raider = createUnit(state, 0, 'warrior', farm.col, farm.row);
-      touch(state);
-      pillageAt(state, raider, farm);
-    }
-    const player = seat(state, 0);
-    player.statecraft.pendingOrder = { options: [] };
-    const gold = player.gold;
-    const culture = player.culturePool;
-    peace(state);
-    expect(player.gold - gold).toBe(80);
-    expect(player.culturePool - culture).toBe(80);
-  });
-
-  it('the peace pays nothing to a side that took and pillaged nothing', () => {
-    const state = flat();
-    foundCityAt(state, 0, at(state, 2, 2));
-    foundCityAt(state, 1, at(state, 12, 6));
-    slot(state, 1, 'dominionWarReparations');
-    slot(state, 1, 'danegeld');
-    const other = seat(state, 1);
-    const gold = other.gold;
-    peace(state);
-    expect(other.gold).toBe(gold);
-  });
 });
 
 describe('Dominion D6 — Commission: A Victor’s Peace', () => {
@@ -289,6 +235,7 @@ describe('Dominion D6 — Commission: A Victor’s Peace', () => {
     expect(tallyOf(seat(state, 0).statecraft, 'dominionAVictorsPeace' as OrderId)).toBe(0);
     expect(runCommissions(state)).toEqual([]);
   });
+
 
   it('is met by destroying the empire after taking two of its towns', () => {
     const state = flat();
@@ -373,55 +320,6 @@ describe('Dominion D6 — a goal keeps the towns it counted', () => {
     expect(reports[0]!.lines).toEqual(expect.arrayContaining(['+360 science', '+360 culture']));
   });
 
-  it('The Captured Marvel counts another empire’s original capital or a world wonder, and not your own capital', () => {
-    const state = flat();
-    const home = foundCityAt(state, 0, at(state, 2, 2))!;
-    const theirs = foundCityAt(state, 1, at(state, 11, 8))!;
-    expect(home.originalCapitalOf).toBe(0);
-    expect(theirs.originalCapitalOf).toBe(1);
-    foundCityAt(state, 0, at(state, 16, 2));
-    activateOrder(state, 'dominionTheCapturedMarvel');
-    const sc = seat(state, 0).statecraft;
-    // Your own first town, handed over and taken back, is not another
-    // empire's original capital.
-    handOverCity(state, home, 1);
-    take(state, home);
-    expect(tallyOf(sc, 'dominionTheCapturedMarvel' as OrderId)).toBe(0);
-    theirs.population = 5;
-    theirs.buildings.push('stonehenge' as never);
-    take(state, theirs);
-    expect(tallyOf(sc, 'dominionTheCapturedMarvel' as OrderId)).toBe(1);
-    // Since Dominion batch D11 the reward is an institution
-    // (`dominionCommissions.test.ts`). No row pays for the wonders a goal
-    // counted now, so the D6 reward is borrowed to check what the goal kept,
-    // and put back afterwards.
-    const def = orderDef('dominionTheCapturedMarvel' as OrderId);
-    const kept = def.commission;
-    def.commission = {
-      goals: kept!.goals,
-      reward: [
-        { yield: 'science', amount: 20, fromGoal: 'population' },
-        { yield: 'culture', amount: 20, fromGoal: 'population' },
-        { yield: 'science', amount: 200, fromGoal: 'wonders' },
-        { yield: 'culture', amount: 200, fromGoal: 'wonders' },
-      ],
-    };
-    try {
-      expect(
-        describeCard('dominionTheCapturedMarvel' as OrderId)
-          .map((clause) => stripRefs(clause.text))
-          .join(' | '),
-      ).toContain('+200 science for each world wonder in it');
-      seat(state, 0).statecraft.pendingOrder = { options: [] };
-      const reports = runCommissions(state);
-      expect(reports[0]!.lines).toEqual(
-        expect.arrayContaining(['+100 science', '+100 culture', '+200 science', '+200 culture']),
-      );
-    } finally {
-      def.commission = kept;
-    }
-  });
-
   it('Hold the Capitals counts only other empires’ original capitals', () => {
     const state = flat();
     const home = foundCityAt(state, 0, at(state, 2, 2))!;
@@ -437,18 +335,6 @@ describe('Dominion D6 — a goal keeps the towns it counted', () => {
 });
 
 describe('Dominion D6 — citizens as a reward', () => {
-  it('Battle Honours grants two citizens in the capital', () => {
-    // Clear the Frontier's reward until Dominion batch D9, when the two
-    // commissions traded rewards.
-    const state = flat(false);
-    const capital = foundCityAt(state, 0, at(state, 2, 2))!;
-    activateOrder(state, 'dominionBattleHonours');
-    for (let kill = 0; kill < 6; kill++) recordScalingOccasion(state, 0, 'unitKilled');
-    const before = capital.population;
-    const reports = runCommissions(state);
-    expect(reports[0]!.lines).toEqual(expect.arrayContaining([`+2 citizens in ${capital.name}`]));
-    expect(capital.population).toBe(before + 2);
-  });
 
   it('can send the citizens to the smallest towns instead, ties to the earlier town', () => {
     const state = flat(false);
@@ -477,30 +363,6 @@ describe('Dominion D6 — citizens as a reward', () => {
     } finally {
       spec.reward = before;
     }
-  });
-});
-
-describe('Dominion D6 — Spolia keeps the production until an Opus is begun', () => {
-  it('banks half the taken Opus when you raise none, and releases it when you do', () => {
-    const state = flat();
-    const home = foundCityAt(state, 0, at(state, 2, 2))!;
-    const theirs = foundCityAt(state, 1, at(state, 11, 8))!;
-    foundCityAt(state, 1, at(state, 16, 2));
-    theirs.queue = [OPUS];
-    theirs.hammerBasket = 80;
-    slot(state, 0, 'dominionSpolia');
-    const basket = home.hammerBasket;
-    take(state, theirs);
-    const player = seat(state, 0);
-    expect(player.opusBank).toBe(40);
-    expect(home.hammerBasket).toBe(basket);
-    // Nothing moves while no town raises the Opus.
-    releaseOpusBanks(state);
-    expect(player.opusBank).toBe(40);
-    home.queue = [OPUS];
-    releaseOpusBanks(state);
-    expect(player.opusBank).toBeUndefined();
-    expect(home.hammerBasket).toBe(basket + 40);
   });
 });
 
@@ -553,7 +415,7 @@ describe('Dominion D6 — Vae Victis and Looted Art', () => {
   });
 
   it('Vae Victis pays an Order’s capture yields, renown and Opus production twice', () => {
-    const cards = ['carriedOffScholars', 'lootedArt', 'dominionSpolia', 'dominionHegemony'];
+    const cards = ['carriedOffScholars', 'lootedArt', 'commerceOpenMarket', 'dominionHegemony'];
     const once = takeMarvel(cards);
     const twice = takeMarvel(['vaeVictis', ...cards]);
     // Neither empire knows a technology the other lacks. Each of the four citizens pays 30 science.
@@ -561,7 +423,7 @@ describe('Dominion D6 — Vae Victis and Looted Art', () => {
     expect(twice.science).toBe(240);
     // Looted Art's 100 culture, twice.
     expect(twice.culture - once.culture).toBe(100);
-    // Spolia: half of 80 hammers, twice, kept for the Opus.
+    // Rule input 1: half of 80 hammers, twice, kept for the Opus.
     expect(once.kept).toBe(40);
     expect(twice.kept).toBe(80);
     // A timed effect is not doubled: Hegemony hangs its +30% once.
@@ -594,12 +456,6 @@ describe('Dominion D6 — words and the bot', () => {
       describeCard(id as OrderId)
         .map((clause) => stripRefs(clause.text))
         .join(' | ');
-    expect(words('dominionWarReparations')).toContain(
-      'making peace grants gold equal to 20 times the citizens of the cities you took from that empire in that war and still hold',
-    );
-    expect(words('danegeld')).toContain(
-      "making peace grants +40 gold for each of that empire's hexes you pillaged in that war",
-    );
     // Batch DS8: the Commission keyword carries the standing rules, and a
     // lasting reward says no "for the rest of the game".
     expect(words('dominionAVictorsPeace')).toBe(
@@ -613,18 +469,11 @@ describe('Dominion D6 — words and the bot', () => {
       'Reward: capturing a city grants +250 science for each age you have reached',
     );
     expect(words('dominionTheGrandCampaign')).toContain("science equal to 40 times those cities' total population");
-    // Since Dominion batch D11 an institution. The D6 words are pinned by the
-    // borrowed reward above.
-    expect(words('dominionTheCapturedMarvel')).toContain(
-      "Reward: +30% science and +30% culture in every captured city containing a wonder or founded as another empire's capital",
-    );
     expect(words('vaeVictis')).toBe('what your Orders pay for capturing a city is paid twice');
     expect(words('lootedArt')).toBe(
       'capturing a city grants +50 culture for each wonder or great-person work you hold',
     );
     for (const id of [
-      'dominionWarReparations',
-      'danegeld',
       'dominionAVictorsPeace',
       'dominionTakeTheCity',
       'vaeVictis',

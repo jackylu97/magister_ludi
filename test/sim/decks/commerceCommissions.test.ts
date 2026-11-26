@@ -42,23 +42,15 @@ import { countOf } from '../../../src/sim/statecraft/evaluator';
 import { type CardPaysEffect, type OrderId, orderDef } from '../../../src/sim/statecraftData';
 import {
   endRoute,
-  explainRouteSlots,
-  routeSlots,
-  runPostEstablishments,
   startRouteAt,
   writeEstablishedPost,
 } from '../../../src/sim/trade';
-import { END_OF_TURN_PHASES, emptyTurnReport } from '../../../src/sim/turn';
+
 import { resetVisibility } from '../../../src/sim/visibility';
 import { newGame } from '../newGameHelpers';
 
 const TERM = Math.floor(RULES.trade.postEstablishTurns);
-
-const GREAT_FAIR = 'commissionTheGreatFair' as OrderId;
 const WORLDS_FAIR = 'theWorldsFair' as OrderId;
-const FONDACI = 'theFondaci' as OrderId;
-
-const DOMESTIC = { test: 'routeEndsHere', crossing: 'domestic' } as const;
 
 /**
  * A blank grassland board at peace with five seats: Ada (seat 0) has five
@@ -117,17 +109,6 @@ function holdDrafts(player: Player): void {
   player.statecraft.pendingOrder = { options: ['marketDay' as OrderId] };
 }
 
-/** The probe that asks the `citiesAdmitted` count for the same towns. */
-const ADMITTED: CardPaysEffect = {
-  kind: 'pays',
-  where: 'empire',
-  basis: 'count',
-  count: 'citiesAdmitted',
-  admits: DOMESTIC,
-  to: 'gold',
-  amount: 1,
-};
-
 /** The probe that asks the `tradePartnerEmpires` count. */
 const PARTNERS: CardPaysEffect = {
   kind: 'pays',
@@ -160,89 +141,6 @@ function fair(): { state: GameState; capitals: City[]; borsSecond: City; traders
   seat(state, 0, WORLDS_FAIR);
   return { state, capitals, borsSecond, traders };
 }
-
-// --- Commission: The Great Fair ------------------------------------------------
-
-describe('Commission: The Great Fair', () => {
-  it('keeps the retired Great Fair objective for existing card records', () => {
-    const def = orderDef(GREAT_FAIR);
-    expect(def.band).toBe(2);
-    expect(def.rarity).toBe('uncommon');
-    expect(def.retired).toBe(true);
-    expect(def.effects).toEqual([]);
-    expect(def.commission).toEqual({
-      goals: [{ kind: 'reached', figure: 'citiesAdmitted', count: 4, admits: DOMESTIC }],
-      reward: [{ lasting: [{ kind: 'routeRider', extra: 2 }] }],
-    });
-  });
-
-  it('counts your towns a domestic route arrives at, as the count of the same towns does', () => {
-    const { state, mine, capitals } = world();
-    const [a, b, c, d, e] = mine as [City, City, City, City, City];
-    const progress = (): number => commissionProgress(state, 0, GREAT_FAIR)[0]!.have;
-    expect(progress()).toBe(0);
-
-    // A town that only sends counts nothing; the town it reaches counts.
-    route(state, a, b);
-    expect(progress()).toBe(1);
-    // Two routes into one town count it once.
-    route(state, a, c);
-    route(state, b, c);
-    expect(progress()).toBe(2);
-    // A route from another empire into your town is not a domestic route, and
-    // your route abroad reaches a town that is not yours.
-    route(state, capitals[0]!, d);
-    route(state, e, capitals[1]!);
-    expect(progress()).toBe(2);
-    expect(countOf(state, 0, GREAT_FAIR, ADMITTED)).toBe(2);
-
-    route(state, a, d);
-    route(state, d, e);
-    expect(progress()).toBe(4);
-    expect(countOf(state, 0, GREAT_FAIR, ADMITTED)).toBe(4);
-    expect(commissionProgress(state, 0, GREAT_FAIR)[0]).toMatchObject({ need: 4, met: true });
-  });
-
-  it('pays two more trade routes for the rest of the game, and leaves its chair', () => {
-    const { state, mine } = world();
-    const [a, b, c, d, e] = mine as [City, City, City, City, City];
-    seat(state, 0, GREAT_FAIR);
-    const before = routeSlots(state, 0);
-    const traders = [route(state, a, b), route(state, a, c), route(state, a, d)];
-    expect(runCommissions(state)).toEqual([]);
-
-    traders.push(route(state, a, e));
-    const reports = runCommissions(state);
-    expect(reports).toHaveLength(1);
-    expect(reports[0]).toMatchObject({ playerId: 0, card: GREAT_FAIR, lines: [] });
-    const sc = playerById(state, 0)!.statecraft;
-    expect(sc.slots.some((slot) => slot?.card === GREAT_FAIR)).toBe(false);
-    expect(sc.commissionsFulfilled).toEqual([{ card: GREAT_FAIR, turn: state.turn }]);
-
-    // The institution: two route slots on the empire's own ledger, labelled
-    // with the card.
-    bumpRevision(state);
-    expect(routeSlots(state, 0)).toBe(before + 2);
-    const line = explainRouteSlots(state, 0).find((entry) => entry.source.includes('The Great Fair'));
-    expect(line?.slots).toBe(2);
-
-    // The slots stay when every route has ended.
-    for (const trader of traders) endRoute(state, trader);
-    bumpRevision(state);
-    expect(routeSlots(state, 0)).toBe(before + 2);
-    expect(runCommissions(state)).toEqual([]);
-  });
-
-  it('prints its goal in the scope’s own words', () => {
-    const text = describeCard(GREAT_FAIR).map((clause) => stripRefs(clause.text));
-    expect(text).toEqual([
-      'Commission',
-      'Goal: have 4 cities one of your own trade routes ends at, at the same time. Reward: +2 trade routes',
-    ]);
-    const goal = orderDef(GREAT_FAIR).commission!.goals[0]!;
-    expect(commissionCounterWords(goal)).toBe('cities one of your own trade routes ends at');
-  });
-});
 
 // --- The World's Fair ----------------------------------------------------------
 
@@ -309,59 +207,13 @@ describe('the third post writer', () => {
     ]);
   });
 
-  it('pays legacy Fondaci rewards only when a post reaches its term', () => {
-    const { state, capitals, borsSecond } = fair();
-    const [bors, cyra, dag, edda] = capitals as [City, City, City, City];
-    const player = playerById(state, 0)!;
-    seat(state, 0, FONDACI);
-    holdDrafts(player);
-    bors.population = 3;
-    cyra.population = 5;
-    dag.population = 7;
-    edda.population = 2;
-    borsSecond.population = 4;
-    bumpRevision(state);
-
-    // The post sweep runs in the `roadJoinings` phase, before `commissions`.
-    const names = END_OF_TURN_PHASES.map((phase) => phase.name);
-    expect(names.indexOf('roadJoinings')).toBeLessThan(names.indexOf('commissions'));
-    const phases = END_OF_TURN_PHASES.filter(
-      (phase) => phase.name === 'roadJoinings' || phase.name === 'commissions',
-    );
-
-    // The Fair changes route income. Only posts that reach their term pay this rider.
-    let science = player.sciencePool;
-    let culture = player.culturePool;
-    for (const phase of phases) phase.run(state, emptyTurnReport());
-    expect(player.sciencePool - science).toBe(0);
-    expect(player.culturePool - culture).toBe(0);
-
-    const opened = state.turn;
-    for (let turn = opened + 1; turn < opened + TERM; turn++) {
-      state.turn = turn;
-      bumpRevision(state);
-      science = player.sciencePool;
-      runPostEstablishments(state);
-      expect(player.sciencePool - science, `turn ${turn}`).toBe(0);
-    }
-    state.turn = opened + TERM;
-    bumpRevision(state);
-    science = player.sciencePool;
-    culture = player.culturePool;
-    const home = state.cities.find((city) => city.ownerId === 0)!;
-    runPostEstablishments(state);
-    expect(player.sciencePool - science).toBe(20 * (home.population + 4 + 5 + 2));
-    expect(player.culturePool - culture).toBe(20 * (home.population + 4 + 5 + 2));
-  });
-
   it('completes the Fair at turn end without maturing posts early', () => {
     // Two copies of one board, one with The Fondaci in a chair. The whole end
     // of turn runs on both, and the only difference in science is what the
     // Fair does not establish a post early.
-    const run = (withFondaci: boolean): { science: number; posts: number; met: boolean } => {
+    const run = (): { science: number; posts: number; met: boolean } => {
       const { state, capitals } = fair();
       const player = playerById(state, 0)!;
-      if (withFondaci) seat(state, 0, FONDACI);
       holdDrafts(player);
       for (const capital of capitals) capital.population = 3;
       bumpRevision(state);
@@ -374,11 +226,8 @@ describe('the third post writer', () => {
         met: (player.statecraft.commissionsFulfilled ?? []).some((entry) => entry.card === WORLDS_FAIR),
       };
     };
-    const without = run(false);
-    const withIt = run(true);
-    expect(without.met).toBe(true);
-    expect(withIt.met).toBe(true);
-    expect(withIt.posts).toBe(1);
-    expect(withIt.science).toBe(without.science);
+    const result = run();
+    expect(result.met).toBe(true);
+    expect(result.posts).toBe(1);
   });
 });

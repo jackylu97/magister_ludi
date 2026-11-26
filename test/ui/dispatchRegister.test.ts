@@ -266,7 +266,7 @@ function ready() {
     player.techsResearched.push(CLOSER as never);
   }
   while (player.beads.length < BEAD_RULES.threshold) {
-    player.beads.push({ id: 'theFounder', kind: 'quest', family: 'economic', turn: state.turn });
+    player.beads.push({ id: 'theWagerOfThePurse', kind: 'grant', family: 'economic', turn: state.turn });
   }
   bumpRevision(state);
   const unit = state.units.find((u) => u.ownerId === 0)!;

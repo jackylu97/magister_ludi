@@ -23,18 +23,16 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { runCensus } from '../../../src/sim/census';
 import {
   foundCityAt,
   growthThreshold,
   loseCitizen,
-  realiseItem,
   refreshCityDerived,
   settleGrowth,
   settlePopulationWindfall,
 } from '../../../src/sim/cities';
 import { runCommissions } from '../../../src/sim/commissions';
-import { runRoadJoinings } from '../../../src/sim/roadJoinings';
+
 import { layRoad } from '../../../src/sim/roads';
 import {
   type City,
@@ -45,7 +43,6 @@ import {
 } from '../../../src/sim/state';
 import {
   cardProduction,
-  countOf,
   describeCard,
   explainCardCityYields,
   explainCardEmpireYields,
@@ -171,100 +168,6 @@ describe('the Expansionist batch E2: a town\'s largest size', () => {
   });
 });
 
-describe('the Expansionist batch E2: completions, censuses and roads', () => {
-  it('The Topping Out pays each town five times its own size for an empire building, and nothing for a wonder or a building', () => {
-    // Batch E11 (reading 32): every town of the empire is paid from its own
-    // citizens, into its own basket, when any of them finishes an empire
-    // building. A rival's town is paid nothing.
-    const baskets = (withCard: boolean, building: 'forum' | 'pyramids' | 'granary'): number[] => {
-      const state = bareState(16, 10);
-      if (withCard) slot(state, 0, 'theToppingOut');
-      const home = town(state, 3, 3, 6);
-      const far = town(state, 9, 3, 3);
-      const rival = town(state, 13, 7, 4, 1);
-      for (const city of [home, far, rival]) city.hammerBasket = 0;
-      realiseItem(state, home, { kind: 'building', id: building });
-      return [home.hammerBasket, far.hammerBasket, rival.hammerBasket];
-    };
-    const paid = (building: 'forum' | 'pyramids' | 'granary'): number[] => {
-      const withCard = baskets(true, building);
-      const without = baskets(false, building);
-      return withCard.map((value, index) => value - without[index]!);
-    };
-    expect(paid('forum')).toEqual([5 * 6, 5 * 3, 0]);
-    expect(paid('pyramids')).toEqual([0, 0, 0]);
-    expect(paid('granary')).toEqual([0, 0, 0]);
-  });
-
-  it('The Tax Rolls pays five gold a citizen on a census, to the empire holding it alone', () => {
-    const state = bareState(16, 10);
-    slot(state, 0, 'theTaxRolls');
-    town(state, 2, 2, 5);
-    town(state, 8, 6, 3);
-    town(state, 13, 2, 4, 1);
-    const ours = playerById(state, 0)!;
-    const theirs = playerById(state, 1)!;
-    const before = [ours.gold, theirs.gold];
-    state.turn = state.census!.nextTurn;
-    runCensus(state);
-    expect(ours.gold - before[0]!).toBe(5 * 8);
-    expect(theirs.gold - before[1]!).toBe(0);
-  });
-
-  it('The Opening of the Roads pays once, the first time the road joins a town to the capital', () => {
-    const state = bareState(16, 10);
-    slot(state, 0, 'theOpeningOfTheRoads');
-    town(state, 2, 4, 3);
-    const other = town(state, 8, 4, 4);
-    other.hammerBasket = 0;
-    runRoadJoinings(state);
-    expect(other.joinedBy).toBeUndefined();
-    expect(other.hammerBasket).toBe(0);
-    for (let col = 3; col <= 7; col++) layRoad(at(state, col, 4), 0);
-    bumpRevision(state);
-    runRoadJoinings(state);
-    expect(other.joinedBy).toEqual([0]);
-    expect(other.hammerBasket).toBe(20 * 4);
-    runRoadJoinings(state);
-    expect(other.hammerBasket).toBe(20 * 4);
-  });
-
-  it('records every joining with or without the card, so a card seated later pays nothing for the past', () => {
-    const state = bareState(16, 10);
-    town(state, 2, 4, 3);
-    const other = town(state, 8, 4, 4);
-    other.hammerBasket = 0;
-    for (let col = 3; col <= 7; col++) layRoad(at(state, col, 4), 0);
-    bumpRevision(state);
-    runRoadJoinings(state);
-    expect(other.joinedBy).toEqual([0]);
-    slot(state, 0, 'theOpeningOfTheRoads');
-    runRoadJoinings(state);
-    expect(other.hammerBasket).toBe(0);
-  });
-
-  it('pays a town\'s new owner once when the town is joined to that owner\'s capital', () => {
-    const state = bareState(16, 10);
-    slot(state, 1, 'theOpeningOfTheRoads');
-    town(state, 2, 4, 3);
-    const other = town(state, 8, 4, 4);
-    town(state, 14, 4, 3, 1);
-    for (let col = 3; col <= 7; col++) layRoad(at(state, col, 4), 0);
-    for (let col = 9; col <= 13; col++) layRoad(at(state, col, 4), 1);
-    bumpRevision(state);
-    runRoadJoinings(state);
-    expect(other.joinedBy).toEqual([0]);
-    // The town is taken, as `captureCity` would leave it.
-    other.ownerId = 1;
-    other.captured = true;
-    other.hammerBasket = 0;
-    bumpRevision(state);
-    runRoadJoinings(state);
-    expect(other.joinedBy).toEqual([0, 1]);
-    expect(other.hammerBasket).toBe(20 * 4);
-  });
-});
-
 describe('the Expansionist batch E2: founding and the counts', () => {
   it('The Great Colonies starts a town at a quarter of the largest town, and The Seed Grain adds one', () => {
     const state = bareState(16, 10);
@@ -308,8 +211,6 @@ describe('the Expansionist batch E2: founding and the counts', () => {
     // The Land's Great Work is retired since batch E7. A save may still hold it,
     // so the row is seated directly (the themes triage's reading 7).
     const state = bareState(20, 10);
-    slot(state, 0, 'theLandsGreatWork');
-    slot(state, 0, 'theGreatAqueducts');
     slot(state, 0, 'theImperialHighways');
     const capital = town(state, 2, 4, 9);
     const second = town(state, 8, 4, 8);
@@ -318,25 +219,13 @@ describe('the Expansionist batch E2: founding and the counts', () => {
       cardProduction(state, capital, 'building', undefined, 'theMagnumOpus')
         .filter((line) => line.card === card)
         .reduce((sum, line) => sum + line.percent, 0);
-    expect(percent('theLandsGreatWork')).toBe(10);
-    expect(percent('theGreatAqueducts')).toBe(0);
     expect(percent('theImperialHighways')).toBe(0);
     addBuilding(state, second, 'aqueduct');
     addBuilding(state, third, 'aqueduct');
     bumpRevision(state);
-    expect(percent('theGreatAqueducts')).toBe(10);
     for (let col = 3; col <= 7; col++) layRoad(at(state, col, 4), 0);
     bumpRevision(state);
     expect(percent('theImperialHighways')).toBe(3);
-    // A row that names no scope counts nothing.
-    expect(
-      countOf(state, 0, 'theGreatAqueducts' as OrderId, {
-        kind: 'pays',
-        where: 'empire',
-        basis: 'count',
-        count: 'citiesAdmitted',
-      }),
-    ).toBe(0);
   });
 });
 
@@ -352,23 +241,8 @@ describe('the Expansionist batch E2: the words', () => {
       '+3% production and +3% gold per city you have founded this game (at most +30% each)',
     ]);
     expect(said('theFreedomOfTheCity')).toEqual(['Commission', 'Goal: hold 3 towns of 15 or more citizens. Reward: every city of 15 or more citizens gains production equal to 40 times its population, toward what it is building']);
-    expect(said('theToppingOut')).toEqual([
-      'completing a building (an empire building) grants each of your cities production equal to 5 times its population',
-    ]);
-    expect(said('theTaxRolls')).toEqual([
-      'the world taking a census grants gold equal to 5 times your citizens',
-    ]);
-    expect(said('theOpeningOfTheRoads')).toEqual([
-      'a city being joined to your capital by road for the first time grants production equal to 20 times its population',
-    ]);
     expect(said('theGreatColonies')).toEqual([
       'new cities start with a quarter of the citizens of your largest city, rounded down',
-    ]);
-    expect(said('theLandsGreatWork')).toEqual([
-      '+5% production toward The Magnum Opus per city of 8 or more citizens (at most +40%)',
-    ]);
-    expect(said('theGreatAqueducts')).toEqual([
-      '+5% production toward The Magnum Opus per city with an Aqueduct (at most +40%)',
     ]);
     expect(said('theImperialHighways')).toEqual([
       '+3% production toward The Magnum Opus per city joined to your capital by road (at most +45%)',

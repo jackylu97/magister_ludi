@@ -64,7 +64,7 @@ import { roundYield } from '../sim/yieldFormat';
 import { COUNCIL_VOICES, type CouncilVoice } from './councilTotals';
 import { element } from './dom';
 import { dressGovernmentBanner, fitGovernmentBanner, governmentBannerNode } from './governmentBanner';
-import { edgeNode, maliceCardNode, moreEdgeNode, topFormNode } from './inPlayForms';
+import { edgeNode, moreEdgeNode, topFormNode } from './inPlayForms';
 import {
   BREAKDOWN_WORDS,
   IN_PLAY_WORDS,
@@ -483,7 +483,6 @@ export function createInPlayScreen(options: InPlayScreenOptions): InPlayScreen {
       face.dataset.key = entry.key;
       return face;
     }
-    if (entry.form === 'malice') return maliceCardNode(entry, plate);
     return topFormNode(entry, plate, { text: true, fresh: fresh.has(entry.key) });
   }
 

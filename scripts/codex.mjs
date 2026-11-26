@@ -15,6 +15,15 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.
 const sc = load('statecraft'), rel = load('religion'), gp = load('greatPeople'),
       beads = load('beads'), bld = load('buildings'), tech = load('techs');
 
+// Card rows now come only from the deck files.
+sc.orders = {};
+sc.doctrines = {};
+for (const deck of ['commerce', 'common', 'devotion', 'dominion', 'expansionist', 'magisterial', 'scientific']) {
+  const rows = load(`decks/${deck}`);
+  Object.assign(sc.orders, rows.orders);
+  Object.assign(sc.doctrines, rows.doctrines);
+}
+
 const mark = (row) => row.name
   + (row.retired ? ' (retired)' : '')
   + (row.deferred ? ' †' : '');
@@ -43,7 +52,7 @@ for (const row of Object.values(rel.rites))
   put('unclaimed', 'faith · rite', mark(row));
 for (const row of Object.values(gp.people))
   put(`family:${row.family}`, `renown · person (Æra ${row.age})`, mark(row));
-for (const kind of ['feats', 'endeavours', 'quests', 'reckonings'])
+for (const kind of ['grants'])
   for (const row of Object.values(beads[kind]))
     put(`bead:${row.family ?? '—'}`, `beads · ${kind.slice(0, -1)}`, mark(row) + (row.system ? ` (${row.system})` : ''));
 for (const row of Object.values(bld.buildings))

@@ -70,7 +70,6 @@ function isRetired(id: OrderId): boolean {
 
 const LIVE = COMMON.filter((id) => !isDeferred(id) && !isRetired(id));
 const DEFERRED = COMMON.filter((id) => isDeferred(id) && !isRetired(id));
-const RETIRED = COMMON.filter((id) => isRetired(id));
 
 const RARITIES = ['common', 'uncommon', 'rare'];
 
@@ -167,68 +166,7 @@ describe('the shared shelf is two kinds of row and no third', () => {
       // The shared shelf carries no archetype thread: a card everybody may draw
       // belongs to nobody's line.
       expect(def.line, `${id} — the thread`).toBe('none');
-      // The old pool and office fields are the retired shelf's; a row written
-      // after the rework carries neither.
-      expect(def.pool, `${id} carries a pre-rework pool`).toBeUndefined();
       expect(def.slot, `${id} carries a pre-rework office`).toBeUndefined();
-    }
-  });
-
-  it('keeps a retired shared row out of every pool', () => {
-    // The generic set retires sixteen older rows. Batch S retired the two
-    // shared cards both their sheets cut, Scientific
-    // batch S1b a third, The Hydraulic Commonwealth, and batch R1 a fourth,
-    // Copying the Enemy. Magisterial batch MG1 retired two more that both
-    // the Dominion and Magisterial sheets cut: The Imperial Examinations and
-    // Triumphal Arches. Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`)
-    // retired seventeen more.
-    expect([...RETIRED].sort()).toEqual([
-      'booksFromTheShips',
-      'civicPeace',
-      'cloisterSchools',
-      'commonBoundaryStones',
-      'commonLedgers',
-      'commonMarcherLords',
-      'commonTheEscortedRoads',
-      'commonTools',
-      'convertItOrTaxIt',
-      'copyingTheEnemy',
-      'emergencyStores',
-      'frontierGarrisons',
-      'harvestOfferings',
-      'hearthStores',
-      'householdAltars',
-      'hydraulicSchools',
-      'localMarkets',
-      'merchantScholars',
-      'militaryColonies',
-      'publicGatherings',
-      'publicHospitals',
-      'publicWells',
-      'restingCamps',
-      'roadCrews',
-      'roadMaintenance',
-      'theCosmopolitanCourt',
-      'theEngineerCorps',
-      'theFloodFestival',
-      'theGrainExchange',
-      'theHolyArmy',
-      'theHydraulicCommonwealth',
-      'theImperialExaminations',
-      'thePenitentsRoll',
-      'theRisingNave',
-      'theRoadGarrisons',
-      'theSilkRoadMonks',
-      'theVillageScribe',
-      'theWaqf',
-      'travellingPlayers',
-      'triumphalArches',
-      'warBonds',
-      'watchmen',
-    ]);
-    for (const id of RETIRED) {
-      expect(orderIsDealt(id), `${id} is retired and dealt`).toBe(false);
-      expect([0, 2], id).toContain(orderDef(id).decks.length);
     }
   });
 

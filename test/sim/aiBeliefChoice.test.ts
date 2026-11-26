@@ -20,7 +20,7 @@
  *   · an enhancer's count of following towns counts the expected towns too.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../src/ai/bot';
 import { explainCard } from '../../src/ai/council';
@@ -42,9 +42,18 @@ import { stampOfTheSim } from './aiCardStampHelpers';
 import { newGame } from './newGameHelpers';
 
 const CATHEDRALS = 'cathedralsOfTheSky' as BeliefId;
-const PILGRIMAGE = 'pilgrimage' as BeliefId;
-const TITHE_HOUSES = 'titheHouses' as BeliefId;
-const PILGRIMS_COIN = 'pilgrimsCoin' as BeliefId;
+const PILGRIMAGE = 'feastDays' as BeliefId;
+const TITHE_HOUSES = 'choirs' as BeliefId;
+const PILGRIMS_COIN = 'marvelsOfTheFaith' as BeliefId;
+
+// These two rows isolate follower counts and expected following towns from balance.
+const beliefInputs: [BeliefId, CardEffect[]][] = [
+  [PILGRIMAGE, [{ kind: 'pays', where: 'city', basis: 'count', to: 'faith', count: 'followersHere', amount: 1, per: 3 }]],
+  [PILGRIMS_COIN, [{ kind: 'pays', where: 'empire', basis: 'count', to: 'gold', count: 'followingCities', amount: 4 }]],
+];
+let originalEffects: CardEffect[][] = [];
+beforeAll(() => { originalEffects = beliefInputs.map(([id, effects]) => { const row = beliefDef(id); const old = row.effects; row.effects = effects; return old; }); });
+afterAll(() => { beliefInputs.forEach(([id], index) => { beliefDef(id).effects = originalEffects[index]!; }); });
 
 /** The improvement a prophet plants, off the table's inverse rather than a name. */
 const HOLY_SITE = workForFamily('prophet')!;
@@ -210,9 +219,9 @@ describe('a follower belief priced as a choice (fault B7)', () => {
 describe('an enhancer belief priced as a choice (fault B7)', () => {
   it('counts the towns the faith can expect to hold among the towns that follow it', () => {
     const { state, player, towns } = board([6, 4, 3]);
-    religionAt(state, towns[0]!, [], ['choirs', 'titheHouses', 'theQuietHours']);
+    religionAt(state, towns[0]!, [], ['choirs', 'commonTable', 'theQuietHours']);
     const ctx = valueContext(state, player);
-    // The retired Pilgrims’ Coin still values its four gold per following town for old saves.
+    // The controlled enhancer pays four gold per following town.
     const effects = beliefDef(PILGRIMS_COIN).effects;
     expect(explainEffects(effects, ctx, PILGRIMS_COIN).total).toBe(0);
     // Three towns the faith can expect to hold (none follows a rival's).

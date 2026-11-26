@@ -24,7 +24,6 @@ import { improvementErrorAt } from '../../../src/sim/improvements';
 import { getTileAt, neighborTiles, tileHex } from '../../../src/sim/map';
 import { explainAuthority } from '../../../src/sim/meters';
 import {
-  apostlesRaiseHolySites,
   chargeCostOf,
   chargeCostWords,
   plantHolySiteError,
@@ -127,6 +126,15 @@ const OPUS: BuildingId = BUILDING_IDS.find((id) => buildingDef(id).endsTheGame =
 // --- the rows -----------------------------------------------------------------
 
 describe('the four rows', () => {
+
+  it('prints every row through the describers in plain words', () => {
+    expect(words(ANCHORITES)).toEqual(['raising a further holy site costs 1 charge']);
+    expect(words(INTERDICT)).toEqual([
+      'a rival city that follows your religion adds no production toward a Magnum Opus',
+    ]);
+    expect(words(CALIPHATE)).toEqual(['the authority a devout city costs is 1']);
+  });
+
   it('deals The Anchorites, The Caliphate, The Abbeys and The Interdict to a Devotion seat', () => {
     const mine = ordersForDecks(['devotion']);
     const expected: [OrderId, number, string][] = [
@@ -146,17 +154,6 @@ describe('the four rows', () => {
       expect(orderDef(id).note ?? '', id).not.toMatch(/[0-9]/);
       expect(orderDef(id).note ?? '', id).not.toMatch(/[a-z][A-Z]/);
     }
-  });
-
-  it('prints every row through the describers in plain words', () => {
-    expect(words(ANCHORITES)).toEqual(['raising a further holy site costs 1 charge']);
-    expect(words(ABBEYS)).toEqual([
-      'your apostles may raise a further holy site, as your prophets do, once you have founded a religion',
-    ]);
-    expect(words(INTERDICT)).toEqual([
-      'a rival city that follows your religion adds no production toward a Magnum Opus',
-    ]);
-    expect(words(CALIPHATE)).toEqual(['the authority a devout city costs is 1']);
   });
 });
 
@@ -251,81 +248,6 @@ describe('The Anchorites', () => {
     expect(plantHolySiteError(state, 0, prophet.id)).toBe(
       'A prophet with one charge left cannot found a faith',
     );
-  });
-});
-
-// --- The Abbeys --------------------------------------------------------------------
-
-describe('The Abbeys', () => {
-  it('lets no apostle plant without the card', () => {
-    const { state, seat } = foundedRealm();
-    const ground = groundBeside(state, seat);
-    const apostle = createUnit(state, 0, 'apostle', ground.col, ground.row);
-    expect(apostlesRaiseHolySites(state, 0)).toBe(false);
-    expect(plantHolySiteError(state, 0, apostle.id)).toMatch(/is no prophet/);
-    expect(plant(state, apostle).ok).toBe(false);
-  });
-
-  it('lets an apostle raise a further site at a prophet’s price, and spends it', () => {
-    const { state, seat, religion } = foundedRealm();
-    slot(state, 0, ABBEYS);
-    expect(apostlesRaiseHolySites(state, 0)).toBe(true);
-    const ground = groundBeside(state, seat);
-    const apostle = createUnit(state, 0, 'apostle', ground.col, ground.row);
-    expect(apostle.chargesLeft).toBe(2);
-    expect(plantHolySiteError(state, 0, apostle.id)).toBeNull();
-    const done = plant(state, apostle);
-    expect(done.ok).toBe(true);
-    expect(done.ok ? done.planted?.founded : undefined).toBe(false);
-    expect(at(state, ground.col, ground.row).improvement).toBe('holySite');
-    // Two charges of two: a further site's book price.
-    expect(unitById(state, apostle.id)).toBeUndefined();
-    // The seat of the faith does not move, and no religion is founded.
-    expect(state.religions).toHaveLength(1);
-    expect(state.religions[religion]!.holySite).toEqual({ col: seat.col, row: seat.row });
-  });
-
-  it('charges an apostle The Anchorites’ price too', () => {
-    const { state, seat } = foundedRealm();
-    slot(state, 0, ABBEYS);
-    slot(state, 0, ANCHORITES);
-    const ground = groundBeside(state, seat);
-    const apostle = createUnit(state, 0, 'apostle', ground.col, ground.row);
-    expect(plant(state, apostle).ok).toBe(true);
-    expect(unitById(state, apostle.id)?.chargesLeft).toBe(1);
-  });
-
-  it('never lets an apostle found a religion', () => {
-    const state = bareState(20, 12);
-    const seat = town(state, 0, 6, 6, 4);
-    slot(state, 0, ABBEYS);
-    playerById(state, 0)!.pantheon.beliefs.push('keeperOfTheHearth' as never);
-    bumpRevision(state);
-    expect(plantingCost(state, 0)).toBe('foundReligion');
-    const ground = groundBeside(state, seat);
-    const apostle = createUnit(state, 0, 'apostle', ground.col, ground.row);
-    expect(plantHolySiteError(state, 0, apostle.id)).toBe(
-      'An apostle can raise a holy site only for a religion you have founded',
-    );
-    expect(plant(state, apostle).ok).toBe(false);
-    expect(state.religions).toHaveLength(0);
-  });
-
-  it('tells an apostle on the city centre to move, in its own word', () => {
-    const { state, seat } = foundedRealm();
-    slot(state, 0, ABBEYS);
-    const apostle = createUnit(state, 0, 'apostle', seat.col, seat.row);
-    expect(plantHolySiteError(state, 0, apostle.id)).toBe(
-      'Move the apostle off the city centre to plant a holy site',
-    );
-  });
-
-  it('still asks every other piece the prophet’s questions', () => {
-    const { state, seat } = foundedRealm();
-    slot(state, 0, ABBEYS);
-    const ground = groundBeside(state, seat);
-    const worker = createUnit(state, 0, 'worker', ground.col, ground.row);
-    expect(plantHolySiteError(state, 0, worker.id)).toMatch(/is no prophet/);
   });
 });
 
@@ -434,14 +356,6 @@ function code(text: string): string {
 }
 
 describe('the seams of the price', () => {
-  it('asks every price of the empire', () => {
-    // A call that names only the act would read the book and miss the card.
-    for (const [path, text] of Object.entries(SOURCES)) {
-      const body = code(text);
-      expect(body, path).not.toMatch(/chargeCostOf\(\s*'/);
-      expect(body, path).not.toMatch(/chargeCostWords\(\s*'/);
-    }
-  });
 
   it('reads a card’s price in chargeCostOf alone', () => {
     const readers = Object.entries(SOURCES)
@@ -454,5 +368,14 @@ describe('the seams of the price', () => {
     expect(religion.split('cardChargePrice(')).toHaveLength(2);
     const reader = /export function chargeCostOf\([\s\S]*?\n\}/.exec(religion)?.[0] ?? '';
     expect(reader).toContain('cardChargePrice(state, playerId, verb)');
+  });
+
+  it('asks every price of the empire', () => {
+    // A call that names only the act would read the book and miss the card.
+    for (const [path, text] of Object.entries(SOURCES)) {
+      const body = code(text);
+      expect(body, path).not.toMatch(/chargeCostOf\(\s*'/);
+      expect(body, path).not.toMatch(/chargeCostWords\(\s*'/);
+    }
   });
 });

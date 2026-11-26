@@ -16,10 +16,7 @@
 
 import { buyingPowerWords } from '../purchaseDiscount';
 import { signedPlain as signed } from '../yieldFormat';
-import {
-} from '../yields/town';
-import {
-} from '../yields/empire';
+
 import {
   type BuildingCategory,
   type BuildingId,
@@ -48,7 +45,7 @@ import {
   isGreatPersonWork,
   workForFamily,
 } from '../improvementData';
-import { projectDef } from '../projectData';
+
 import { beliefKeyword, beliefPoolOf, isBeliefId, isConsecrationId, isRiteId, riteDef } from '../religionData';
 import { type CityYieldKey, resourceDef } from '../resourceData';
 import { type HexMarkId, type HexMarkRule, RULES } from '../rulesData';
@@ -85,7 +82,6 @@ import {
   type OfferRuleId,
   type OnDraftGrant,
   type OnDraftWindfall,
-  type OrderBeadOccasion,
   type OrderId,
   type CardKeyword,
   type RateSource,
@@ -112,16 +108,14 @@ import type { RouteMode } from '../routes';
 // Type-only, so no load-time edge: the acts of the clergy a card may price
 // (Devotion batch DV7, `CHARGE_PRICE_WORDS`).
 import type { ChargeVerbName } from '../religion';
-import { beadGrantDef } from '../beadData';
+
 import {
-  ABILITY_TECH,
   BUILDING_UNLOCK_TECH,
   TECH_IDS,
   type TechAge,
   type TechId,
   type TechTrait,
   UNIT_UNLOCK_TECH,
-  abilityDef,
   isCharterTech,
   isTechId,
   liveUnlocks,
@@ -4225,50 +4219,6 @@ function describeEffect(
         text: `a newly placed Order is locked for ${effect.value} turns instead of ${METER.sealTurns}`,
       });
       return;
-    case 'periodicMuster': {
-      // The piece names itself where the row names one, and asks the roster
-      // where it does not — `grantWords`' sentence, said on a cadence.
-      const what =
-        effect.unit === 'bestMelee'
-          ? grantedClassWords('melee')
-          : `${indefinite(unitDef(effect.unit).name)} ${ref('unit', effect.unit, unitDef(effect.unit).name)}`;
-      // The mark on the levy, where the row makes one — "and moves one further,
-      // for good". Said as a trailing clause because it is a fact about the
-      // *piece* and not about the cadence, and only the marks a row actually
-      // carries are printed.
-      const marks: string[] = [];
-      const stamp = effect.stamp;
-      if (stamp?.movement !== undefined) marks.push(`${signed(stamp.movement)} movement`);
-      if (stamp?.strength !== undefined) marks.push(`${signed(stamp.strength)} combat strength`);
-      if (stamp?.hp !== undefined) marks.push(`${signed(stamp.hp)} health`);
-      const kept =
-        marks.length === 0 ? '' : `, and keeps ${listWords(marks)} for the rest of the game`;
-      // The Nation in Arms musters in every town its scope admits.
-      const where =
-        effect.where === 'city' ? `in ${cityScopeWords(effect.scope)}` : 'in your capital';
-      // Total Mobilisation's price (Dominion batch D5).
-      const price = effect.costsCitizen === true ? ', for a citizen' : '';
-      out.push({
-        text: `every ${effect.every} turns, ${what} musters ${where}${price}${kept}`,
-      });
-      return;
-    }
-    case 'landfall': {
-      // What it hangs is said in the **hung effects' own words**, so a landing
-      // that gives strength and a card that gives strength read the same and a
-      // second shape added to the bag prints itself here. The duration trails,
-      // because "for three turns" is the half a player has to plan around.
-      const inner = describeEffects(effect.effects, subject)
-        .filter((clause) => clause.deferred !== true)
-        .map((clause) => clause.text);
-      if (inner.length === 0) return;
-      out.push({
-        text: `a unit of yours that comes ashore from the water gains ${listWords(inner)} for ${
-          effect.turns
-        } turns`,
-      });
-      return;
-    }
     case 'unlocksBuilding': {
       // No longer struck through: buildings can be bought (Entry XXIX) and
       // `cardUnlocksBuilding` is read by `isUnlocked`, so The Gilded Court
@@ -4295,25 +4245,6 @@ function describeEffect(
       out.push({
         text: `unlocks ${theBuilding(effect.building)}${towns}${does === '' ? '' : ` — ${does}`}`,
       });
-      return;
-    }
-    case 'grantsAbility': {
-      // **The ability's own sentence, and the node it need no longer wait
-      // for.** The summary is the word table `data/techs.json` already keeps
-      // for the star chart's card, so a verb re-worded there re-words itself
-      // here and the two cannot come apart — the same bargain the charter
-      // clause above strikes with `describeBuildingRow`.
-      //
-      // The technology is named because that is the whole of what the card
-      // buys: "great people may be called" says nothing to a player who does
-      // not know they were waiting. It is a keyword ref, so the name leads
-      // where a player would expect it to.
-      const gate = ABILITY_TECH.get(effect.ability);
-      const summary = abilityDef(effect.ability).summary.replace(/\.$/, '');
-      const plain = summary.charAt(0).toLowerCase() + summary.slice(1);
-      const early =
-        gate === undefined ? '' : ` without waiting for ${ref('tech', gate, techDef(gate).name)}`;
-      out.push({ text: `${plain}${early}` });
       return;
     }
     case 'unlocksUnit': {
@@ -4427,11 +4358,6 @@ function describeEffect(
       out.push({
         text: `${what} cost ${percent < 0 ? '−' : '+'}${Math.abs(percent)}% to buy${bank}${where}`,
       });
-      return;
-    }
-    case 'projectRider': {
-      const bag = bagWords(effect.pays);
-      if (bag) out.push({ text: `${projectDef(effect.project).name} pays ${bag}` });
       return;
     }
     case 'renown': {
@@ -4558,21 +4484,6 @@ function describeEffect(
       out.push({ text: `${who} cost ${off} less gold in maintenance${per}${where}` });
       return;
     }
-    // The same sentence with the sign turned round — "more" where the rebate
-    // says "less", and the same two narrowings read the same way.
-    case 'upkeepSurcharge': {
-      // A rank narrows the pieces (Centurions' "Elite units", Dominion batch
-      // D8), said as `rankedWords` says it.
-      const who =
-        effect.rank === undefined
-          ? effect.class
-            ? filterWords(effect.class)
-            : 'all units'
-          : rankedWords(effect.rank, effect.class ? filterWords(effect.class) : 'units');
-      const where = WHERE_WORDS[effect.where ?? 'anywhere'];
-      out.push({ text: `${who} cost ${effect.amount} more gold in maintenance${where}` });
-      return;
-    }
     case 'cardYieldAmplifier': {
       if (effect.reads === 'purchaseOrders') {
         out.push({ text: `Orders that pay for purchases pay ${effect.percent === 100 ? 'twice as much' : signed(effect.percent ?? 0) + '%'}` });
@@ -4669,13 +4580,6 @@ function describeEffect(
       out.push({ text: `${when}, ${each} ${what} for every ${noun}` });
       return;
     }
-    case 'periodShorten':
-      out.push({
-        text:
-          `your Orders that pay on a cadence come round ${effect.turns}` +
-          ` turn${effect.turns === 1 ? '' : 's'} sooner`,
-      });
-      return;
     case 'cityRenownPercent':
       out.push({
         // Two scales, one clause each (batch B2): the empire-wide reading is a
@@ -4697,61 +4601,10 @@ function describeEffect(
               : `${signed(effect.percent)}% renown in ${scopeWordsFor(subject, effect.scope)}`,
       });
       return;
-    case 'beadPerOccasion': {
-      // The deed first and the bead second, because the deed is the part a
-      // player decides. The bead is named — it is a card on the rod like any
-      // other, and a keyword ref so the reader can go and read it — and the
-      // rhythm trails only where there is one to say.
-      const every = Math.max(1, Math.floor(effect.every ?? 1));
-      const deed = ORDER_BEAD_OCCASION_WORDS[effect.occasion];
-      const rhythm = every > 1 ? `every ${ordinalWords(every)} time ` : 'each time ';
-      const name = beadGrantDef(effect.bead).name;
-      out.push({ text: `${rhythm}${deed}, a glass bead of your own — ${ref('bead', effect.bead, name)}` });
-      return;
-    }
     case 'levy':
       describeLevy(effect, out);
       if (effect.freeUpkeep) out.push({ text: 'the unit costs no upkeep' });
       return;
-    case 'unlocksImprovement': {
-      // Expansionist batch E4: the row a seated card opens, with what the row
-      // itself does, read off the row (`workRowFacts`), so a retuned row
-      // re-words itself. Said for the chair, because the card opens it only
-      // while it is seated.
-      const def = improvementDef(effect.improvement);
-      const facts = workRowFacts(effect.improvement);
-      out.push({
-        text: `while this card is seated, your workers may build ${indefinite(def.name)} ${ref('improvement', effect.improvement, def.name)}${facts.length === 0 ? '' : `: ${facts.join('; ')}`}`,
-      });
-      return;
-    }
-    case 'worksBeyond': {
-      // Expansionist batch E4, The Garden Frontier.
-      const hexes = effect.reach === 1 ? 'hex' : 'hexes';
-      out.push({
-        text: `your workers may lay tended works on unowned wild hexes up to ${effect.reach} ${hexes} beyond your borders, and a hex worked there joins your nearest city`,
-      });
-      return;
-    }
-    case 'encroach': {
-      // Expansionist batch E4, The Encroaching Fields (the triage's reading 38).
-      out.push({
-        text: `every ${effect.every} turns, each of your cities of at least ${effect.minPopulation} citizens takes one hex nobody works from the borders of a smaller foreign city next to it`,
-      });
-      return;
-    }
-    case 'migration': {
-      // Expansionist batch E4: Migration (the triage's reading 36) and The
-      // Great Migration (reading 37).
-      const reach = effect.reach ?? 3;
-      out.push({
-        text:
-          effect.source === 'own'
-            ? `every ${effect.every} turns, while your happiness is 0 or below, your largest city sends one citizen to your smallest city joined to your capital`
-            : `every ${effect.every} turns, while your happiness is above 0 and above another empire's, each city of that empire within ${reach} ${reach === 1 ? 'hex' : 'hexes'} of your borders with at least 2 citizens loses one citizen to your nearest city`,
-      });
-      return;
-    }
     case 'workAge': {
       // Batch DT12, The Georgics. The three kinds of work are named, because a
       // card that says "improved" leaves tended works out.
@@ -5011,20 +4864,6 @@ function buildingClassWords(effect: CardBuildingYieldPercentEffect): string {
   const kind = effect.category === undefined ? noun : `${effect.category} ${noun}`;
   return effect.pays === undefined ? kind : `${kind} that ${suppliesWord(false)} ${effect.pays}`;
 }
-
-/**
- * The four last-age deeds, in the words a card says them in.
- *
- * Written as the tail of "each time …" so the clause reads as one sentence, and
- * plain throughout: no identifier, no numeral, and the *deed* rather than the
- * seam that hooks it. See `OrderBeadOccasion`.
- */
-const ORDER_BEAD_OCCASION_WORDS: Record<OrderBeadOccasion, string> = {
-  lastAgeTechnology: 'you finish a technology of the last age',
-  draftPassed: 'you turn down a draft',
-  cityRazed: 'you put a city to the torch',
-  proclamationMade: 'a prophet of yours proclaims',
-};
 
 /** Positions, in the words a slot is counted in. See `CardSlotPositionEffect`. */
 const ORDINAL_WORDS: readonly string[] = [
@@ -6684,10 +6523,8 @@ function unitNounWords(filter: UnitFilter): string {
   // silhouette: an augur is a `worker` by model, and "worker units" is exactly
   // the wrong thing to call one. The Pyramids' half of the same pair reads the
   // other way round — "workers", the ones that are not religious.
-  if (filter.consecrates === true) return 'religious units';
   if (filter.religious === true) return 'religious units';
   if (filter.religious === false) return 'units other than religious units';
-  if (filter.consecrates === false && filter.modelClass === 'worker') return 'workers';
   // "Scouts", and asked before the silhouette for `consecrates`' reason: an
   // explorer is a *vocation*, and its `modelClass` is whatever the roster
   // happens to give it.
@@ -6734,7 +6571,6 @@ function unitNounWords(filter: UnitFilter): string {
   if (filter.ranged === true) return 'units with a ranged attack';
   if (filter.ranged === false) return 'units with no ranged attack';
   if (filter.category !== undefined) return `${filter.category} units`;
-  if (filter.consecrates === false) return 'units other than augurs';
   return 'all units';
 }
 

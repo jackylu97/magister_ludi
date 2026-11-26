@@ -1,4 +1,5 @@
 import { configDefaults, defineConfig } from 'vitest/config';
+import { LongGameFirst } from './test/testSequencer';
 // The one node module this config reads (see `buildCommit`). The tsconfig has
 // no node typings (see `process` below), so the import is untyped on purpose.
 // @ts-expect-error: no `@types/node` in this project.
@@ -129,6 +130,11 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // Each fork retains the game and renderer module graphs. Bound memory use
+    // on the 16 GB development machine; CLI worker flags can override this.
+    maxWorkers: 2,
+    minWorkers: 1,
+    sequence: { sequencer: LongGameFirst },
 
     // Vitest replaces the contents of any `.css` import with an empty string
     // unless this is on — `?raw` included, which is the whole of why it is here.
@@ -165,9 +171,9 @@ export default defineConfig({
         // code rather than luck:
         //
         //   - `src/sim/` is pure and its data tables (`RULES`, `MAPGEN_CONFIG`,
-        //     the resource/tech/unit rows) are read-only at runtime. The one
-        //     helper that edits a table, `withExtraResources`, restores it in a
-        //     `finally`.
+        //     the resource/tech/unit rows) are read-only at runtime. Test
+        //     helpers restore temporary resource and card rows after use.
+        //     Card fixtures also clear cached initial games and yield readings.
         //   - `INSTANCE_WRITES` (`src/render3d/instances.ts`) is the one mutable
         //     module singleton the tests read, and it is an accumulator every
         //     assertion opens with `resetInstanceWrites()` — a leftover count

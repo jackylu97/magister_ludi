@@ -341,57 +341,26 @@ interface LeaderAbility {
  * in both directions.
  */
 export type LeaderAbilityId =
-  // Pachacuti
-  | 'qhapaqNan'
-  | 'goldOfThePeaks'
-  // Emperor Taizong
-  | 'theMandate'
-  | 'garrisonTowns'
-  // Modu Chanyu
-  | 'steppeRiders'
-  | 'theHerds'
-  // Akhenaten
-  | 'greatWorks'
-  | 'nilesGift'
-  // Al-Ma'mun
-  | 'mutazila'
-  | 'theHouseOfWisdom'
-  // Mithridates VI
-  | 'poisonKing'
-  | 'grovesAndHunt'
-  // Joan of Arc
-  | 'theVoices'
-  | 'theMaid'
-  // Mansa Musa
-  | 'goldOfWangara'
-  | 'theHajj'
-  // Zheng He
-  | 'treasureFleet'
-  | 'tributeOfTheWesternOcean'
-  // Nezahualcoyotl
-  | 'theDikes'
-  | 'flowerAndSong'
-  // Hypatia
-  | 'theMuseion'
-  | 'theCommentaries'
-  // Hildegard of Bingen
-  | 'theRites'
-  | 'symphonia'
-  // Ibn Battuta
-  | 'guestAtEveryCourt'
-  | 'theRihla'
   | 'unbrokenCharge'
   | 'royalArmy'
   | 'steppeRidersOfMongolia'
   | 'paxMongolica'
+  | 'theVoices'
+  | 'theMaid'
   | 'enderun'
   | 'greatBombard'
   | 'greatWorksOfQin'
   | 'registeredHouseholds'
+  | 'qhapaqNan'
+  | 'goldOfThePeaks'
   | 'hospitalsOfTheKing'
   | 'greatCityOfAngkor'
+  | 'theDikes'
+  | 'flowerAndSong'
   | 'cyrusCylinder'
   | 'kingsGardeners'
+  | 'goldOfWangara'
+  | 'theHajj'
   | 'booksFromTheShips'
   | 'queensAlliances'
   | 'mediciBank'
@@ -401,7 +370,9 @@ export type LeaderAbilityId =
   | 'surpassedSolomon'
   | 'oneFaithOneEmpire'
   | 'correctSounds'
-  | 'royalLectures';
+  | 'royalLectures'
+  | 'guestAtEveryCourt'
+  | 'theRihla';
 
 /**
  * **The two colours a figure wears** (batch H7, `docs/flags.md` (oooo); the table

@@ -260,35 +260,12 @@ describe('a unique row', () => {
    * and their marker, and are opened by nobody — which is a row waiting for a
    * figure rather than a row deleted.
    */
-  it('that nobody names opens for nobody, however much they have researched', () => {
-    const claimedU = new Set(claimedUnits());
-    const claimed = new Set(claimedSeconds().map((row) => row.id as string));
-    const benchUnits = UNIT_TYPE_IDS.filter(
-      (id) => unitDef(id).unlockedByLeader === true && !claimedU.has(id),
-    );
-    const benchBuildings = BUILDING_IDS.filter(
-      (id) => buildingDef(id).unlockedByLeader === true && !claimed.has(id),
-    );
-    // The **improvements' bench**, which the Terraces opened (batch L8): a work
-    // of the ground carrying the marker that no figure's sheet names is refused
-    // to every seat, the roster's rule read one table over.
-    const benchGround = IMPROVEMENT_IDS.filter(
-      (id) => improvementDef(id).unlockedByLeader === true && !claimed.has(id),
-    );
-    expect(benchUnits.length + benchBuildings.length, 'the bench is not empty').toBeGreaterThan(0);
-    for (const leader of LEADER_IDS) {
-      const g = game(leader);
-      learnEverything(g.state, 0);
-      for (const id of benchUnits) {
-        expect(isUnlocked(g.state, 0, 'unit', id), `${leader} · ${id}`).toBe(false);
-      }
-      for (const id of benchBuildings) {
-        expect(isUnlocked(g.state, 0, 'building', id), `${leader} · ${id}`).toBe(false);
-      }
-      for (const id of benchGround) {
-        expect(improvementOpenTo(g.state, 0, id), `${leader} · ${id}`).toBe(false);
-      }
-    }
+  it('has no leader unit or building without a current leader', () => {
+    const units = new Set(claimedUnits());
+    const seconds = new Set(claimedSeconds().map(row => row.id as string));
+    expect(UNIT_TYPE_IDS.filter(id => unitDef(id).unlockedByLeader && !units.has(id))).toEqual([]);
+    expect(BUILDING_IDS.filter(id => buildingDef(id).unlockedByLeader && !seconds.has(id))).toEqual([]);
+    expect(IMPROVEMENT_IDS.filter(id => improvementDef(id).unlockedByLeader && !seconds.has(id))).toEqual([]);
   });
 
   it('is not opened by the sheet alone — the technology still has to arrive', () => {
@@ -358,7 +335,7 @@ describe('the draft', () => {
   });
 
   it('raises no blocker on a seat under a figure, on turn one or any other', () => {
-    const g = game('akhenaten');
+    const g = game('justinian');
     for (let turn = 0; turn < 3; turn += 1) {
       expect(firstBlocker(g.state, 0)?.kind).not.toBe('leaderDraft');
       g.state.turn += 1;
@@ -370,15 +347,15 @@ describe('the draft', () => {
   });
 
   it('writes no field on the seat — a figure is the whole of the record', () => {
-    const g = game('modu');
+    const g = game('joan');
     const seat = playerById(g.state, 0)! as unknown as Record<string, unknown>;
     expect(seat['leaderPicks']).toBeUndefined();
     expect(seat['leaderOffer']).toBeUndefined();
-    expect(seat['leader']).toBe('modu');
+    expect(seat['leader']).toBe('joan');
   });
 
   it('lets the bots play a seat under a figure without stalling', () => {
-    const g = game('taizong', 'mithridates');
+    const g = game('qinShiHuang', 'alexanderTheGreat');
     for (const playerId of [0, 1]) {
       const command = nextBotCommand(g.state, playerId);
       // Whatever it decides, it decides *something* and it is never the retired
@@ -392,8 +369,8 @@ describe('the draft', () => {
 
 describe('a config naming a figure', () => {
   it('replays byte for byte from its own log', () => {
-    const first = game('hypatiaOfAlexandria', 'hildegard', 4);
-    const second = game('hypatiaOfAlexandria', 'hildegard', 4);
+    const first = game('sejongTheGreat', 'justinian', 4);
+    const second = game('sejongTheGreat', 'justinian', 4);
     expect(snapshotState(second.state)).toEqual(snapshotState(first.state));
   });
 
@@ -840,13 +817,13 @@ describe('a unique’s technology', () => {
 export type { Command };
 
 describe('November leader rulings', () => {
-  it('offers every pair once and resolves retired leader IDs from existing configs', () => {
+  it('offers every deck pair once and uses current leader IDs', () => {
     expect(LEADER_IDS).toHaveLength(16);
     const pairs = LEADER_IDS.filter((id) => !leaderDef(id).rainbow).map((id) => [...leaderDef(id).decks!].sort().join('/'));
     expect(new Set(pairs).size).toBe(15);
-    expect(ALL_LEADER_IDS.filter((id) => leaderDef(id).retired)).toHaveLength(8);
-    expect(LEADER_IDS).not.toContain('modu');
-    expect(raw('modu').state.players[0]!.leader).toBe('modu');
+    expect(ALL_LEADER_IDS.filter((id) => leaderDef(id).retired)).toHaveLength(0);
+    expect(LEADER_IDS).toContain('joan');
+    expect(raw('joan').state.players[0]!.leader).toBe('joan');
   });
 
   it('pays the Royal Army for a gained soldier and prices a completed wonder for Justinian', async () => {
@@ -902,8 +879,8 @@ describe('November leader rulings', () => {
     sc.slots = [null, null, null];
     const held = () => countOf(state, 0, 'cyrusCylinder', { kind: 'pays', where: 'city', basis: 'count', count: 'slottedOrdersOfSlot', slot: 'wildcard', byChair: true });
     expect(held()).toBe(0);
-    sc.slots[0] = { card: 'conscription', sealedUntil: 0 };
-    sc.slots[1] = { card: 'conscription', sealedUntil: 0 };
+    sc.slots[0] = { card: 'dominionBloodedSpears', sealedUntil: 0 };
+    sc.slots[1] = { card: 'dominionBloodedSpears', sealedUntil: 0 };
     expect(held()).toBe(1);
   });
 

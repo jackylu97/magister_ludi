@@ -156,6 +156,25 @@ describe('Generic Order effects', () => {
     expect(player.culturePool).toBe(before + 5);
   });
 
+  it('subtracts strength from Light Kit units on attack and defence', () => {
+    const state = bareState();
+    const own = createUnit(state, 0, 'warrior', 3, 5);
+    const rival = createUnit(state, 1, 'warrior', 4, 5);
+    seatOrders(state, 'lightKit');
+
+    const attack = previewCombat(state, own.id, rival);
+    const defence = previewCombat(state, rival.id, own);
+    expect(attack).toMatchObject({
+      ok: true,
+      attackerLines: expect.arrayContaining([{ source: 'Order · Light Kit', amount: -2 }]),
+    });
+    expect(defence).toMatchObject({
+      ok: true,
+      defenderLines: expect.arrayContaining([{ source: 'Order · Light Kit', amount: -2 }]),
+    });
+  });
+
+
   it('counts citizens across the empire and pays only where the Magnum Opus is first in the queue', () => {
     const state = bareState(20, 10);
     const capital = foundCityAt(state, 0, at(state, 3, 5));
@@ -183,24 +202,6 @@ describe('Generic Order effects', () => {
     bumpRevision(state);
     expect(production()).toEqual([]);
     expect(defence()).toEqual([]);
-  });
-
-  it('subtracts strength from Light Kit units on attack and defence', () => {
-    const state = bareState();
-    const own = createUnit(state, 0, 'warrior', 3, 5);
-    const rival = createUnit(state, 1, 'warrior', 4, 5);
-    seatOrders(state, 'lightKit');
-
-    const attack = previewCombat(state, own.id, rival);
-    const defence = previewCombat(state, rival.id, own);
-    expect(attack).toMatchObject({
-      ok: true,
-      attackerLines: expect.arrayContaining([{ source: 'Order · Light Kit', amount: -2 }]),
-    });
-    expect(defence).toMatchObject({
-      ok: true,
-      defenderLines: expect.arrayContaining([{ source: 'Order · Light Kit', amount: -2 }]),
-    });
   });
 });
 

@@ -105,7 +105,7 @@ describe('The Spirit Way and The Paradise Garden', () => {
   it('pays only card yields on each wonder and adds the Garden, Mausoleum and Commentaries bonuses', () => {
     const { state, city } = board(2, 0);
     addBuilding(state, city, MAUSOLEUM);
-    state.players[0]!.leader = 'hypatiaOfAlexandria';
+    state.players[0]!.leader = 'cleopatra';
     seat(state, MASTERS, HANLIN, DIVINE, GARDEN);
     expect(wonderLines(state, city)).toEqual([]);
     expect(runCommissions(state)).toEqual([]);

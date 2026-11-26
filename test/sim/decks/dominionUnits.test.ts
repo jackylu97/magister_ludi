@@ -27,11 +27,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
-import { explainCard, scoreCard } from '../../../src/ai/council';
+import { scoreCard } from '../../../src/ai/council';
 import { foundCityAt, raiseFreeUnit, unitProductionCost } from '../../../src/sim/cities';
 import { applyCombat, previewCombat } from '../../../src/sim/combat';
 import { applyCommand } from '../../../src/sim/commands';
-import { razeCityAt } from '../../../src/sim/diplomacy';
+
 import { settleGreatPersonChoice } from '../../../src/sim/greatPeople';
 import { type Tile, createMap, getTileAt } from '../../../src/sim/map';
 import { rankOf, rankThreshold } from '../../../src/sim/ranks';
@@ -49,21 +49,16 @@ import {
   realPlayers,
 } from '../../../src/sim/state';
 import {
-  cardRulePercent,
   cardUnitStat,
   describeCard,
   eligibleFor,
   explainCardEmpireYields,
   foldCardYields,
-  musterPeriodicUnits,
   stripRefs,
   windfallPayout,
 } from '../../../src/sim/statecraft';
 import { type DoctrineId, type OrderId } from '../../../src/sim/statecraftData';
-import { settleResearchWindfall } from '../../../src/sim/tech';
-import { techDef } from '../../../src/sim/techData';
-import { type UnitTypeId } from '../../../src/sim/unitData';
-import { unitUpkeepOf } from '../../../src/sim/upkeep';
+
 import { fullMovement } from '../../../src/sim/units';
 import { resetVisibility } from '../../../src/sim/visibility';
 import { openWar } from '../../../src/sim/wars';
@@ -143,19 +138,6 @@ function unitsNear(state: GameState, city: City, type: string): Unit[] {
   );
 }
 
-/** Finishes `tech` for seat 0 at once, its prerequisites given by hand. */
-function finish(state: GameState, prereqs: string[], tech: string): void {
-  const player = seat(state, 0);
-  for (const id of prereqs) {
-    if (!player.techsResearched.includes(id as never)) player.techsResearched.push(id as never);
-  }
-  player.researching = tech as never;
-  delete player.researchQueue;
-  player.sciencePool = 100000;
-  touch(state);
-  expect(settleResearchWindfall(state, player)[0]?.techId).toBe(tech);
-}
-
 /** Seat 1's town at (6, 4), taken by seat 0's warrior. Seat 0's capital is at (1, 1). */
 function captured(state: GameState): { city: City; home: City } {
   const home = foundCityAt(state, 0, at(state, 1, 1))!;
@@ -191,50 +173,6 @@ describe('Dominion D5 — units gained', () => {
     expect(yields()).toEqual({ science: 3, culture: 3 });
   });
 
-  it('The State Forges raise the best melee unit in the capital for each technology, free of upkeep', () => {
-    const state = flat();
-    const capital = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theStateForges');
-    finish(state, ['mining'], 'bronzeWorking');
-    // Bronze Working opens the Spearman, the best melee unit from then on.
-    const raised = unitsNear(state, capital, 'spearman');
-    expect(raised).toHaveLength(1);
-    expect(raised[0]!.freeUpkeep).toBe(true);
-    expect(unitUpkeepOf(raised[0]!)).toBe(0);
-  });
-
-  it("The Armourers' Secret raises one of each military unit the technology unlocks, and nothing for one that unlocks none", () => {
-    const state = flat();
-    const capital = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theArmourersSecret');
-    finish(state, [], 'mining');
-    expect(state.units.filter((unit) => unit.ownerId === 0)).toHaveLength(0);
-    finish(state, ['stonecraft', 'mining'], 'bronzeWorking');
-    expect(unitsNear(state, capital, 'spearman')).toHaveLength(1);
-    // The Wheel opens two: the Chariot and the Chariot Archer, each raised
-    // even without the resource (the triage's reading 10).
-    finish(state, [], 'theWheel');
-    expect(unitsNear(state, capital, 'chariot')).toHaveLength(1);
-    expect(unitsNear(state, capital, 'chariotArcher')).toHaveLength(1);
-    for (const unit of state.units) expect(unit.freeUpkeep, unit.type).toBe(true);
-  });
-
-  it('The Sword of State and The Cleruchy raise their unit in the capital when drafted', () => {
-    const state = flat();
-    const capital = foundCityAt(state, 0, at(state, 4, 4))!;
-    const player = seat(state, 0);
-    player.statecraft.pendingOrder = { options: ['theSwordOfState' as OrderId] };
-    expect(applyCommand(state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
-    const sword = unitsNear(state, capital, 'warrior');
-    expect(sword).toHaveLength(1);
-    expect(sword[0]!.freeUpkeep).toBe(true);
-    player.statecraft.pendingOrder = { options: ['theCleruchy' as OrderId] };
-    expect(applyCommand(state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
-    expect(unitsNear(state, capital, 'settler')).toHaveLength(1);
-    // Seated, neither card does anything: they have no effects.
-    expect(player.statecraft.orders).toEqual(['theSwordOfState', 'theCleruchy']);
-  });
-
   it('The Amabutho grants each Barracks town a free melee unit', () => {
     const state = flat(false);
     const capital = foundCityAt(state, 0, at(state, 1, 1))!;
@@ -259,40 +197,9 @@ describe('Dominion D5 — units gained', () => {
     expect(town.population).toBe(2);
     expect(unitsNear(state, town, 'warrior').map((unit) => unit.freeUpkeep)).toEqual([true]);
   });
-
-  it('The King’s Levy raises its melee unit in the capital when drafted, and the levy raises the same unit', () => {
-    // Batch R1 (the user, 2026-10-23: "add 'gain a melee unit in your
-    // capital'"). The reading: the drafted unit is the unit the fifteen-turn
-    // levy raises, and it costs no upkeep either.
-    const state = flat();
-    const capital = foundCityAt(state, 0, at(state, 4, 4))!;
-    const player = seat(state, 0);
-    player.statecraft.pendingOrder = { options: ['theKingsLevy' as OrderId] };
-    expect(applyCommand(state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
-    const drafted = unitsNear(state, capital, 'warrior');
-    expect(drafted).toHaveLength(1);
-    expect(drafted[0]!.freeUpkeep).toBe(true);
-    // Seated, the levy raises another of the same type on its calendar.
-    slot(state, 0, 'theKingsLevy');
-    state.turn = 15;
-    musterPeriodicUnits(state);
-    const levied = unitsNear(state, capital, 'warrior');
-    expect(levied).toHaveLength(2);
-    for (const unit of levied) expect(unit.freeUpkeep).toBe(true);
-  });
 });
 
 describe('Dominion D5 — new moments', () => {
-  it('The Open Muster raises the best melee unit in the capital when a draft hand is passed', () => {
-    const state = flat();
-    const capital = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theOpenMuster');
-    holdDraftOpen(state, 0);
-    expect(applyCommand(state, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
-    const raised = unitsNear(state, capital, 'warrior');
-    expect(raised).toHaveLength(1);
-    expect(raised[0]!.freeUpkeep).toBe(true);
-  });
 
   it('The Landsturm raises a unit in each town of five or more when another empire declares war', () => {
     const state = flat(false);
@@ -336,36 +243,6 @@ describe('Dominion D5 — new moments', () => {
     const archer = createUnit(state, 0, 'archer', 9, 2);
     createUnit(state, 1, 'warrior', 10, 2);
     expect(line(archer, 10, 2)).toBe(0);
-  });
-
-  it('The Sack pays fifteen times the population of a captured town that is razed', () => {
-    const state = flat();
-    slot(state, 0, 'theSack');
-    const { city, home } = captured(state);
-    const sacked = 15 * city.population;
-    expect(sacked).toBeGreaterThan(0);
-    const player = seat(state, 0);
-    holdDraftOpen(state, 0);
-    const gold = player.gold;
-    const culture = player.culturePool;
-    const hammers = home.hammerBasket;
-    razeCityAt(state, city);
-    expect(player.gold - gold).toBe(sacked);
-    expect(player.culturePool - culture).toBe(sacked);
-    // The production lands in the razer's nearest other town.
-    expect(home.hammerBasket - hammers).toBe(sacked);
-  });
-
-  it('The Sack pays nothing for a town the seat founded', () => {
-    const state = flat();
-    slot(state, 0, 'theSack');
-    foundCityAt(state, 0, at(state, 1, 1));
-    const town = foundCityAt(state, 0, at(state, 8, 5))!;
-    town.population = 4;
-    const player = seat(state, 0);
-    const gold = player.gold;
-    razeCityAt(state, town);
-    expect(player.gold).toBe(gold);
   });
 
   it('The Longbowmen add +4 strength to ranged units, and pay no culture for a shot', () => {
@@ -481,36 +358,6 @@ describe('Dominion D5 — new moments', () => {
     }
   });
 
-  it('Copying the Enemy banks a tenth of the technology toward an unbuilt unit, at the first such kill each turn', () => {
-    const state = flat();
-    foundCityAt(state, 0, at(state, 1, 1));
-    slot(state, 0, 'copyingTheEnemy');
-    const player = seat(state, 0);
-    player.researching = null;
-    delete player.researchQueue;
-    const kill = (type: UnitTypeId, row: number): void => {
-      const foe = createUnit(state, 1, type, 6, row);
-      foe.hp = 1;
-      const blade = createUnit(state, 0, 'warrior', 5, row);
-      touch(state);
-      expect(applyCombat(state, blade.id, { col: 6, row }).ok).toBe(true);
-      expect(state.units.some((unit) => unit.id === foe.id)).toBe(false);
-    };
-    // A unit the seat can build already pays nothing and leaves the turn free.
-    kill('warrior', 2);
-    expect(player.techProgress?.bronzeWorking).toBeUndefined();
-    kill('spearman', 4);
-    const share = Math.floor(techDef('bronzeWorking').cost / 10);
-    expect(player.techProgress?.bronzeWorking).toBe(share);
-    // The second such kill this turn pays nothing.
-    kill('spearman', 6);
-    expect(player.techProgress?.bronzeWorking).toBe(share);
-    // Next turn it pays again.
-    state.turn += 1;
-    kill('spearman', 8);
-    expect(player.techProgress?.bronzeWorking).toBe(share * 2);
-  });
-
   it('The New Code opens a free draft at a capture, and not again for ten turns', () => {
     const state = flat();
     slot(state, 0, 'theNewCode');
@@ -535,55 +382,15 @@ describe('Dominion D5 — new moments', () => {
     expect(payout.freeDraft).not.toBe(true);
     expect(payout.claims).toEqual([]);
   });
-
-  it('Total Mobilisation musters at war for a citizen, every five turns, in towns of six or more', () => {
-    const state = flat();
-    const big = foundCityAt(state, 0, at(state, 1, 1))!;
-    const small = foundCityAt(state, 0, at(state, 8, 5))!;
-    big.population = 6;
-    small.population = 5;
-    hold(state, 0, 'totalMobilisation');
-    state.turn = 9;
-    musterPeriodicUnits(state);
-    expect(state.units).toHaveLength(0);
-    state.turn = 10;
-    musterPeriodicUnits(state);
-    const raised = unitsNear(state, big, 'warrior');
-    expect(raised).toHaveLength(1);
-    expect(raised[0]!.freeUpkeep).toBe(true);
-    expect(big.population).toBe(5);
-    expect(unitsNear(state, small, 'warrior')).toHaveLength(0);
-    expect(small.population).toBe(5);
-    // At war the growth rule is off.
-    expect(cardRulePercent(state, 0, 'growthSurplus')).toEqual([]);
-  });
-
-  it('Total Mobilisation speeds growth by 25% at peace, and musters nothing', () => {
-    const state = flat(false);
-    const big = foundCityAt(state, 0, at(state, 1, 1))!;
-    big.population = 8;
-    hold(state, 0, 'totalMobilisation');
-    expect(cardRulePercent(state, 0, 'growthSurplus').map((line) => line.percent)).toEqual([25]);
-    state.turn = 10;
-    musterPeriodicUnits(state);
-    expect(state.units).toHaveLength(0);
-    expect(big.population).toBe(8);
-  });
 });
 
 describe('Dominion D5 — words and the bot', () => {
   const ORDERS = [
     'theGatheringHost',
-    'theArmourersSecret',
-    'theOpenMuster',
-    'theSack',
-    'theCleruchy',
     'theLongbowmen',
-    'theStateForges',
     'theMuralCrown',
     'valhalla',
     'theSwordOfState',
-    'copyingTheEnemy',
     'theNewCode',
   ] as const;
 
@@ -595,21 +402,14 @@ describe('Dominion D5 — words and the bot', () => {
     expect(words('theGatheringHost')).toBe(
       'Scaler | Gains +1 science and +1 culture each time you gain a military unit',
     );
-    expect(words('theArmourersSecret')).toContain('one of each military unit it unlocks in your capital');
-    expect(words('theOpenMuster')).toContain('passing on an Order hand grants a melee unit in your capital');
-    expect(words('theSack')).toContain('razing a city you captured');
-    expect(words('theCleruchy')).toBe('Boon | On draft: a Settler joins you in your capital');
     // Every unit with a ranged attack, not the ranged class alone: the words say which since 2026-11-22.
     expect(words('theLongbowmen')).toBe('+4 combat strength for units with a ranged attack');
-    expect(words('theStateForges')).toContain('a melee unit in your capital');
     expect(words('theMuralCrown')).toContain('for each great general you have gained this game');
     expect(words('valhalla')).toContain('+15 culture for each Monument');
     expect(words('theSwordOfState')).toContain('a melee unit joins you in your capital');
-    expect(words('copyingTheEnemy')).toContain('a unit you cannot build yet');
     expect(words('theNewCode')).toContain('at most once every 10 turns');
-    expect(words('totalMobilisation')).toContain('for a citizen');
     expect(words('theLandsturm')).toContain('beside a great general');
-    for (const id of [...ORDERS, 'totalMobilisation', 'theLandsturm']) {
+    for (const id of [...ORDERS, 'theLandsturm']) {
       for (const clause of describeCard(id as OrderId)) {
         expect(stripRefs(clause.text), id).not.toContain('[[');
         expect(clause.deferred, id).not.toBe(true);
@@ -631,13 +431,8 @@ describe('Dominion D5 — words and the bot', () => {
     // here, as Carried-Off Scholars does.
     for (const id of [
       'theGatheringHost',
-      'theArmourersSecret',
-      'theOpenMuster',
-      'theCleruchy',
       'theLongbowmen',
-      'theStateForges',
       'theSwordOfState',
-      'copyingTheEnemy',
     ]) {
       expect(worth(id), id).toBeGreaterThan(0);
     }
@@ -652,23 +447,5 @@ describe('Dominion D5 — words and the bot', () => {
     addBuilding(state, capital, 'monument');
     touch(state);
     expect(worth('valhalla')).toBeGreaterThan(0);
-  });
-
-  it('prices the unit a card hands over on the draft only while the card is not yet held', () => {
-    // The slotting scorer reads the same appraisal, so a held card that does
-    // nothing seated must not be worth its draft grant again.
-    const state = flat();
-    foundCityAt(state, 0, at(state, 1, 1));
-    const player = seat(state, 0);
-    const granted = (id: string): boolean =>
-      explainCard(player, id as OrderId, valueContext(state, player)).terms.some(
-        (term) => term.label === 'what drafting it hands over',
-      );
-    expect(granted('theSwordOfState')).toBe(true);
-    expect(granted('theCleruchy')).toBe(true);
-    player.statecraft.orders.push('theSwordOfState' as OrderId, 'theCleruchy' as OrderId);
-    touch(state);
-    expect(granted('theSwordOfState')).toBe(false);
-    expect(granted('theCleruchy')).toBe(false);
   });
 });

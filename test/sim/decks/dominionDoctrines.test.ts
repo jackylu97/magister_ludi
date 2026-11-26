@@ -32,20 +32,19 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
 import { buildError } from '../../../src/sim/tech';
-import { explainUnitCost, foldUnitCost, foundCityAt, foundingError } from '../../../src/sim/cities';
+import { foundCityAt, foundingError } from '../../../src/sim/cities';
 import {
   applyCombat,
   attackTargetAt,
-  fortifyError,
   generalAuraLines,
   pieceStrength,
   previewCombat,
 } from '../../../src/sim/combat';
 import { applyCommand } from '../../../src/sim/commands';
 import { pillageAt } from '../../../src/sim/improvements';
-import { type Tile, createMap, getTileAt, raiseImprovement, tileNeighbors } from '../../../src/sim/map';
-import { explainPurchaseCost } from '../../../src/sim/purchase';
-import { awardExperience, grantExperience, raiseToRank, rankThreshold } from '../../../src/sim/ranks';
+import { type Tile, createMap, getTileAt, raiseImprovement } from '../../../src/sim/map';
+
+import { rankThreshold } from '../../../src/sim/ranks';
 import { explainAuthority, explainFoundingCost } from '../../../src/sim/meters';
 import { explainCardImpact } from '../../../src/sim/cardImpact';
 import { explainRenown } from '../../../src/sim/renown';
@@ -63,7 +62,7 @@ import {
 } from '../../../src/sim/state';
 import { snapshotState } from '../../../src/sim/game';
 import { payWindfallGrants, windfallPayout } from '../../../src/sim/statecraft';
-import { doctrineTakenTurn, strikesOn } from '../../../src/sim/statecraft/evaluator';
+import { doctrineTakenTurn } from '../../../src/sim/statecraft/evaluator';
 import { type CardEffect, type DoctrineId, doctrineDef, poolDoctrines } from '../../../src/sim/statecraftData';
 import { unitMaxHp } from '../../../src/sim/unitData';
 import { fullMovement } from '../../../src/sim/units';
@@ -99,9 +98,6 @@ const OLD_SOLDIERS_SHARE: readonly CardEffect[] = [
   { kind: 'windfallRider', occasion: 'capture', grant: { healWithin: 3, rankWithin: 3 } },
   { kind: 'rule', rule: 'noFounding' },
 ];
-
-/** Centurions' effects before batch DT1. */
-const OLD_CENTURIONS: readonly CardEffect[] = [{ kind: 'upkeepSurcharge', amount: 2, rank: 'elite' }];
 
 /** Two seats on a flat grassland rectangle, at war unless told otherwise. */
 function flat(war = true, width = 20, height = 12): GameState {
@@ -177,11 +173,9 @@ describe('Dominion D8 — the eight rows', () => {
   it('builds every Doctrine on the sheet that had no row, at its tier', () => {
     const rows: [string, number][] = [
       ['theSoldiersShare', 1],
-      ['theServianReforms', 1],
       ['centurions', 2],
       ['thePlunderEconomy', 2],
       ['theStrategoi', 3],
-      ['weightOfNumbers', 2],
       ['combinedArms', 3],
       ['theScourgeOfGod', 4],
     ];
@@ -207,11 +201,9 @@ describe('Dominion D8 — the eight rows', () => {
     const ctx = valueContext(state, player);
     for (const id of [
       'theSoldiersShare',
-      'theServianReforms',
       'centurions',
       'thePlunderEconomy',
       'theStrategoi',
-      'weightOfNumbers',
       'combinedArms',
       'theScourgeOfGod',
     ]) {
@@ -283,42 +275,6 @@ describe('the capture rider that heals and raises, and the ban on founding, on a
   });
 });
 
-describe('Dominion D8 — The Servian Reforms', () => {
-  it('makes military units 25% cheaper to build and to buy, and leaves civilians alone', () => {
-    const state = flat(false);
-    const home = foundCityAt(state, 0, at(state, 3, 3))!;
-    const spearman = foldUnitCost(explainUnitCost(state, 0, 'spearman'));
-    const worker = foldUnitCost(explainUnitCost(state, 0, 'worker'));
-    const gold = explainPurchaseCost(state, 0, home.id, { kind: 'unit', id: 'spearman' }, 'gold')!.total;
-    hold(state, 0, 'theServianReforms');
-    const lines = explainUnitCost(state, 0, 'spearman');
-    expect(lines[lines.length - 1]!.source).toBe('Cards -25%');
-    expect(foldUnitCost(lines)).toBe(Math.max(1, Math.floor((spearman * 75) / 100)));
-    expect(foldUnitCost(explainUnitCost(state, 0, 'worker'))).toBe(worker);
-    const cheaper = explainPurchaseCost(state, 0, home.id, { kind: 'unit', id: 'spearman' }, 'gold')!;
-    expect(cheaper.total).toBeLessThan(gold);
-    // Another seat pays the full price.
-    expect(foldUnitCost(explainUnitCost(state, 1, 'spearman'))).toBe(spearman);
-  });
-
-  it('stops every way a unit gains experience, and keeps what it had', () => {
-    const state = flat();
-    hold(state, 0, 'theServianReforms');
-    const kept = createUnit(state, 0, 'warrior', 4, 4);
-    kept.experience = VETERAN;
-    expect(awardExperience(state, kept, 'kill', 1)).toEqual([]);
-    expect(grantExperience(state, kept, 20)).toEqual([]);
-    expect(raiseToRank(state, kept, 'elite')).toEqual([]);
-    expect(kept.experience).toBe(VETERAN);
-    // A fight pays the holder nothing and the other side as usual.
-    const mine = createUnit(state, 0, 'warrior', 6, 6);
-    const theirs = createUnit(state, 1, 'warrior', 7, 6);
-    strike(state, mine, 7, 6);
-    expect(mine.experience).toBeUndefined();
-    if (theirs.hp > 0) expect(theirs.experience ?? 0).toBeGreaterThan(0);
-  });
-});
-
 describe('Dominion D8 — Centurions', () => {
   it('gives +3 for each adjacent Elite, never for the unit itself or a Veteran', () => {
     const state = flat();
@@ -340,27 +296,6 @@ describe('Dominion D8 — Centurions', () => {
     soldier.experience = ELITE;
     bumpRevision(state);
     expect(line(state, soldier, 7, 6, 'Centurions')).toBe(6);
-  });
-
-  it('charges an Elite 2 more upkeep on a lent row, and nothing when The Marian Reforms makes it free', () => {
-    lend('centurions', OLD_CENTURIONS);
-    const state = flat(false);
-    foundCityAt(state, 0, at(state, 3, 3));
-    hold(state, 0, 'centurions');
-    const surcharge = (): number =>
-      explainUnitUpkeepSurcharge(state, 0).reduce((sum, entry) => sum + entry.gold, 0);
-    const green = createUnit(state, 0, 'warrior', 5, 5);
-    green.experience = VETERAN;
-    bumpRevision(state);
-    expect(surcharge()).toBe(0);
-    const elite = createUnit(state, 0, 'warrior', 6, 5);
-    elite.experience = ELITE;
-    bumpRevision(state);
-    expect(surcharge()).toBe(2);
-    // The Marian Reforms' free soldiers pay no surcharge (the triage's reading 71).
-    hold(state, 0, 'theMarianReforms');
-    expect(surcharge()).toBe(0);
-    expect(explainUnitUpkeepRebate(state, 0).length).toBeGreaterThan(0);
   });
 });
 
@@ -446,6 +381,7 @@ describe('Dominion D8 — The Strategoi', () => {
     expect(home.ownerId).toBe(0);
   });
 
+
   it('adds 30% to the empire’s recurring renown', () => {
     const state = flat(false);
     const home = foundCityAt(state, 0, at(state, 6, 6))!;
@@ -457,72 +393,7 @@ describe('Dominion D8 — The Strategoi', () => {
   });
 });
 
-describe('Dominion D8 — Weight of Numbers', () => {
-  it('adds 3 for each earlier attack on the same target this turn, at most 12', () => {
-    const state = flat(true, 24, 12);
-    hold(state, 0, 'weightOfNumbers');
-    const target = createUnit(state, 1, 'spearman', 10, 6);
-    target.hp = unitMaxHp(target);
-    // One warrior on each of the six hexes around the target.
-    const attackers = tileNeighbors(state.map, at(state, 10, 6)).map((hex) =>
-      createUnit(state, 0, 'warrior', hex.col, hex.row),
-    );
-    expect(attackers).toHaveLength(6);
-    bumpRevision(state);
-    const seen: number[] = [];
-    for (const attacker of attackers) {
-      if (target.hp <= 0) break;
-      target.hp = unitMaxHp(target);
-      seen.push(line(state, attacker, 10, 6, 'Weight of Numbers'));
-      strike(state, attacker, 10, 6);
-    }
-    expect(seen).toEqual([0, 3, 6, 9, 12, 12].slice(0, seen.length));
-    expect(seen.length).toBeGreaterThanOrEqual(5);
-    expect(strikesOn(state, 0, target.id)).toBe(seen.length);
-    // The next turn counts nothing.
-    state.turn += 1;
-    expect(strikesOn(state, 0, target.id)).toBe(0);
-  });
-
-  it('counts a town as one target whichever beat strikes it, and writes no record for a seat without the law', () => {
-    const state = flat();
-    hold(state, 0, 'weightOfNumbers');
-    const town = foundCityAt(state, 1, at(state, 10, 6))!;
-    const first = createUnit(state, 0, 'warrior', 9, 6);
-    const second = createUnit(state, 0, 'warrior', 11, 6);
-    bumpRevision(state);
-    strike(state, first, 10, 6);
-    expect(strikesOn(state, 0, town.id)).toBe(1);
-    expect(line(state, second, 10, 6, 'Weight of Numbers')).toBe(3);
-    // Seat 1 holds no such law, so its attacks are not written down.
-    const theirs = createUnit(state, 1, 'warrior', 4, 4);
-    createUnit(state, 0, 'warrior', 5, 4);
-    bumpRevision(state);
-    strike(state, theirs, 5, 4);
-    expect(seat(state, 1).strikesThisTurn).toBeUndefined();
-  });
-
-  it('forbids fortifying', () => {
-    const state = flat(false);
-    const unit = createUnit(state, 0, 'warrior', 4, 4);
-    expect(fortifyError(unit, state)).toBeNull();
-    hold(state, 0, 'weightOfNumbers');
-    expect(fortifyError(unit, state)).toContain('cannot fortify');
-  });
-});
-
 describe('Dominion D8 — Combined Arms', () => {
-  it('gives +3 everywhere, and +6 beside one of the empire’s siege units', () => {
-    const state = flat();
-    hold(state, 0, 'combinedArms');
-    const soldier = createUnit(state, 0, 'warrior', 6, 6);
-    createUnit(state, 1, 'warrior', 7, 6);
-    bumpRevision(state);
-    expect(line(state, soldier, 7, 6, 'Combined Arms')).toBe(3);
-    createUnit(state, 0, 'catapult', 5, 6);
-    bumpRevision(state);
-    expect(line(state, soldier, 7, 6, 'Combined Arms')).toBe(6);
-  });
 
   it('screens a siege unit from melee while a melee unit of its own stands beside it', () => {
     const state = flat();
@@ -548,6 +419,18 @@ describe('Dominion D8 — Combined Arms', () => {
     bumpRevision(state);
     expect(attackTargetAt(state, 10, 6, 0, melee)).not.toBeNull();
     expect([engine.id, guard.id].length).toBe(2);
+  });
+
+  it('gives +3 everywhere, and +6 beside one of the empire’s siege units', () => {
+    const state = flat();
+    hold(state, 0, 'combinedArms');
+    const soldier = createUnit(state, 0, 'warrior', 6, 6);
+    createUnit(state, 1, 'warrior', 7, 6);
+    bumpRevision(state);
+    expect(line(state, soldier, 7, 6, 'Combined Arms')).toBe(3);
+    createUnit(state, 0, 'catapult', 5, 6);
+    bumpRevision(state);
+    expect(line(state, soldier, 7, 6, 'Combined Arms')).toBe(6);
   });
 });
 
@@ -640,50 +523,6 @@ function foundingQuote(state: GameState, col: number, row: number): number {
   const entry = explainFoundingCost(state, 0, at(state, col, row)).find((one) => one.meter === 'authority')!;
   return 0 - entry.value;
 }
-
-describe('batch DT1: The Steppe Confederacy’s combat line', () => {
-  const STEPPE = 'Steppe Confederacy';
-
-  it('gives a mounted attacker +3 against a wounded unit, and nothing against a whole one', () => {
-    const state = flat();
-    hold(state, 0, 'theSteppeConfederacy');
-    const rider = createUnit(state, 0, 'horseman', 6, 6);
-    const foe = createUnit(state, 1, 'warrior', 7, 6);
-    bumpRevision(state);
-    expect(line(state, rider, 7, 6, STEPPE)).toBe(0);
-    // "Wounded" is any loss at all, not below half.
-    foe.hp = unitMaxHp(foe) - 1;
-    bumpRevision(state);
-    expect(line(state, rider, 7, 6, STEPPE)).toBe(3);
-    foe.hp = 1;
-    bumpRevision(state);
-    expect(line(state, rider, 7, 6, STEPPE)).toBe(3);
-  });
-
-  it('gives nothing against a town, whatever its walls have lost', () => {
-    const state = flat();
-    hold(state, 0, 'theSteppeConfederacy');
-    const town = foundCityAt(state, 1, at(state, 10, 6))!;
-    const rider = createUnit(state, 0, 'horseman', 9, 6);
-    town.hp = 1;
-    bumpRevision(state);
-    expect(line(state, rider, 10, 6, STEPPE)).toBe(0);
-  });
-
-  it('gives nothing to a foot soldier, or to a rider on defence', () => {
-    const state = flat();
-    hold(state, 0, 'theSteppeConfederacy');
-    const foe = createUnit(state, 1, 'warrior', 7, 6);
-    foe.hp = 10;
-    const foot = createUnit(state, 0, 'warrior', 8, 6);
-    const rider = createUnit(state, 0, 'horseman', 6, 6);
-    rider.hp = 10;
-    bumpRevision(state);
-    expect(line(state, foot, 7, 6, STEPPE)).toBe(0);
-    // The wounded foe attacks the rider: the rider is not attacking anything.
-    expect(line(state, foe, 6, 6, STEPPE, 'defender')).toBe(0);
-  });
-});
 
 describe('batch DT1: The Soldiers’ Share', () => {
   it('gives melee units +1 movement and +3 strength, on attack and on defence', () => {
@@ -950,16 +789,6 @@ describe('batch DT1: the offer’s tiers', () => {
     expect(dominion(18)).toContain('theStrategoi');
   });
 
-  it('deals neither retired row, and each keeps its effects and tier for a save', () => {
-    for (const [id, band] of [['weightOfNumbers', 2], ['totalMobilisation', 3]] as const) {
-      const def = doctrineDef(id);
-      expect(def.retired, id).toBe(true);
-      expect(def.band, id).toBe(band);
-      expect(def.effects.length, id).toBeGreaterThan(0);
-      expect(poolDoctrines(def.tier), id).not.toContain(id);
-    }
-  });
-
   it('holds fourteen live rows across the four tiers', () => {
     expect([4, 10, 18, 26].map((tier) => dominion(tier).length)).toEqual([4, 4, 3, 3]);
   });
@@ -969,3 +798,48 @@ describe('batch DT1: the offer’s tiers', () => {
 function accepted(state: GameState, command: object): boolean {
   return applyCommand(state, command as never).ok;
 }
+
+
+describe('batch DT1: The Steppe Confederacy’s combat line', () => {
+  const STEPPE = 'Steppe Confederacy';
+
+  it('gives a mounted attacker +3 against a wounded unit, and nothing against a whole one', () => {
+    const state = flat();
+    hold(state, 0, 'theSteppeConfederacy');
+    const rider = createUnit(state, 0, 'horseman', 6, 6);
+    const foe = createUnit(state, 1, 'warrior', 7, 6);
+    bumpRevision(state);
+    expect(line(state, rider, 7, 6, STEPPE)).toBe(0);
+    // "Wounded" is any loss at all, not below half.
+    foe.hp = unitMaxHp(foe) - 1;
+    bumpRevision(state);
+    expect(line(state, rider, 7, 6, STEPPE)).toBe(3);
+    foe.hp = 1;
+    bumpRevision(state);
+    expect(line(state, rider, 7, 6, STEPPE)).toBe(3);
+  });
+
+  it('gives nothing against a town, whatever its walls have lost', () => {
+    const state = flat();
+    hold(state, 0, 'theSteppeConfederacy');
+    const town = foundCityAt(state, 1, at(state, 10, 6))!;
+    const rider = createUnit(state, 0, 'horseman', 9, 6);
+    town.hp = 1;
+    bumpRevision(state);
+    expect(line(state, rider, 10, 6, STEPPE)).toBe(0);
+  });
+
+  it('gives nothing to a foot soldier, or to a rider on defence', () => {
+    const state = flat();
+    hold(state, 0, 'theSteppeConfederacy');
+    const foe = createUnit(state, 1, 'warrior', 7, 6);
+    foe.hp = 10;
+    const foot = createUnit(state, 0, 'warrior', 8, 6);
+    const rider = createUnit(state, 0, 'horseman', 6, 6);
+    rider.hp = 10;
+    bumpRevision(state);
+    expect(line(state, foot, 7, 6, STEPPE)).toBe(0);
+    // The wounded foe attacks the rider: the rider is not attacking anything.
+    expect(line(state, foe, 6, 6, STEPPE, 'defender')).toBe(0);
+  });
+});

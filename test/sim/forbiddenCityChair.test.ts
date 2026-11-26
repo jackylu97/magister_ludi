@@ -1,3 +1,5 @@
+import { useFixtures } from './forbiddenCityChairFixtures';
+useFixtures();
 /**
  * **The Forbidden City's chair** (bot pass 3, batch BP7; `docs/flags.md`
  * (ooooooo) P9). The user: *"please make sure to implement the forbidden
@@ -191,9 +193,9 @@ describe('the Forbidden City’s chair', () => {
     found(g.state, 1);
     const town = secondTown(g.state, 0);
     finish(g.state, town);
-    // An older save can still hold Hearth Stores after it leaves the draft pool.
-    const loose = 'hearthStores';
-    expect(orderDef(loose).retired).toBe(true);
+    // An older save can still hold Rule input 1 after it leaves the draft pool.
+    const loose = 'commerceOpenMarket';
+    expect(orderDef(loose).type).toBeUndefined();
     expect(orderType(loose)).toBe('unsorted');
     seat(g.state, 0, loose, 3);
     handOverCity(g.state, town, 1);

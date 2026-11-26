@@ -37,8 +37,7 @@ const fullPlans = (state: GameState, style: BorderStyle | null): Plans => plan(s
 /** The same cells, in the same order, with marks equal field by field. */
 function expectSamePlan(kept: GroundPlan | null, full: GroundPlan | null): void {
   if (!kept || !full) { expect(kept).toBe(full); return; }
-  expect([...kept.keys()]).toEqual([...full.keys()]);
-  for (const [cell, marks] of full) expect(kept.get(cell)).toEqual(marks);
+  expect([...kept]).toEqual([...full]);
 }
 const expectSame = (kept: Plans, full: Plans): void => { expectSamePlan(kept.lines, full.lines); expectSamePlan(kept.tint, full.tint); };
 
@@ -64,7 +63,7 @@ function keptFar(before: GroundPlan, after: GroundPlan, far: Set<number>): numbe
     if (!far.has(cell) || !before.has(cell)) continue;
     const old = before.get(cell)!;
     expect(marks.length).toBe(old.length);
-    marks.forEach((mark, i) => expect(mark).toBe(old[i]));
+    expect(marks.every((mark, i) => mark === old[i]), `cell ${cell} kept every mark`).toBe(true);
     kept += marks.length;
   }
   return kept;
@@ -116,7 +115,8 @@ describe.each(STYLES)('the border plan, %s', (_name, style) => {
     second.tileOwner[tileIndex(second.map, 2, 8)] = null;
     const after = plan(second, prepared, style);
     expectSame(after, fullPlans(second, style));
-    for (const [cell, marks] of after.lines) for (const mark of marks) expect(before.lines.get(cell)?.includes(mark) ?? false).toBe(false);
+    expect([...after.lines].every(([cell, marks]) =>
+      marks.every(mark => !before.lines.get(cell)?.includes(mark)))).toBe(true);
   });
 
   // The reach of a change is the one assumption the kept plan makes, so it is

@@ -76,20 +76,20 @@ describe('the score', () => {
     bow.experience = 100;
     bow.stamp = { strength: 9 };
     bow.timed = [{
-      card: 'bloodedSpears',
+      card: 'dominionBloodedSpears',
       expiresTurn: state.turn + 1,
       effect: {
         kind: 'conditionRule', when: { test: 'cityCountAtMost', value: 5 },
         then: [{ kind: 'combatLine', amount: 8, side: 'both', when: { test: 'always' } }],
       },
     }];
-    player.statecraft.slots.push({ card: 'bloodedSpears', sealedUntil: state.turn });
+    player.statecraft.slots.push({ card: 'dominionBloodedSpears', sealedUntil: state.turn });
     citiesOf(state, 0)[0]!.buildings.push('greatLighthouse');
     bumpRevision(state);
     const ranks = rankStrengthLines(bow).reduce((sum, line) => sum + line.amount, 0);
     expect(ranks).toBeGreaterThan(0);
     expect(standingArmyStrength(state, 0)).toBe(
-      unitDef(bow.type).combatStrength + unitDef(ship.type).combatStrength + ranks + 2 * 2 + 3,
+      unitDef(bow.type).combatStrength + unitDef(ship.type).combatStrength + ranks + 2 + 3,
     );
   });
 
@@ -186,11 +186,11 @@ describe('the score', () => {
     const { state, player } = bench();
     player.statecraft.yieldTallies = [
       {
-        card: 'weightsAndMeasures',
+        card: 'theCountryFair',
         paid: { food: 0, production: 120, gold: 30, science: 0, culture: 0, faith: 0 },
       },
       {
-        card: 'theLampKeptLit',
+        card: 'thePalaceSchools',
         paid: { food: 0, production: 0, gold: 0, science: 75, culture: 0, faith: 2 },
       },
     ];
@@ -210,7 +210,7 @@ describe('the score', () => {
   it('adds other In play sources to the lifetime score', () => {
     const { state, player } = bench();
     const paid = { food: 0, production: 0, gold: 30, science: 15, culture: 0, faith: 0 };
-    player.statecraft.yieldTallies = [{ card: 'theLampKeptLit', paid }];
+    player.statecraft.yieldTallies = [{ card: 'thePalaceSchools', paid }];
     player.statecraft.inPlayYieldTallies = [{ card: 'resource:spices', paid }];
     const lines = explainScore(state, 0);
     expect(lines.find((line) => line.voice === 'gold')?.count).toBe(60);
@@ -223,7 +223,7 @@ describe('the score', () => {
     expect(explainDeckLedger(state, 0)).toEqual([]);
     player.statecraft.yieldTallies = [
       {
-        card: 'theScriveners',
+        card: 'theScribes',
         paid: { food: 0, production: 0, gold: 0, science: 40, culture: 0, faith: 0 },
       },
     ];

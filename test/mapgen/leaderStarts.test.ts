@@ -1,3 +1,4 @@
+import { LEADER_IDS } from '../../src/sim/leaderData';
 /**
  * The leaders' three stages, as rules rather than as measurements.
  *
@@ -11,7 +12,6 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { improvementForResource } from '../../src/sim/improvementData';
 import { furnishMatches } from '../../src/sim/leaderData';
 import {
   type LeaderId,
@@ -33,17 +33,15 @@ import {
   startSpacing,
 } from '../../src/sim/startPositions';
 import {
-  HISTORICAL_CAST as LEADER_IDS,
-  CAST_ANCHOR,
   CAST_SIZE,
   SWEEP_SEEDS,
   appearances,
-  historicalCastFor as castFor,
+  castFor,
   seatOf,
 } from './leaderCriteria';
 import { newGame } from '../sim/newGameHelpers';
 
-const SEATS: StartSeat[] = LEADER_IDS.map((leader) => ({ leader }));
+const SEATS: StartSeat[] = castFor(1);
 
 /** Every field of every tile, as one string. The whole map, compared. */
 function fingerprint(map: { tiles: readonly unknown[] }): string {
@@ -70,13 +68,12 @@ describe('the sweeps" cast', () => {
   // `test/mapgen/leaderCriteria.ts`). Its two properties are what make a share
   // in `RATES` a reading of a figure rather than of a sample, so they are pinned
   // here, in core, where the sweeps themselves are too slow to be.
-  it('seats six distinct figures on every board, the anchor always among them', () => {
+  it('seats six distinct current leaders on every board', () => {
     for (let seed = 1; seed <= SWEEP_SEEDS; seed++) {
       const cast = castFor(seed);
       expect(`seed ${seed}: ${cast.length} seated`).toBe(`seed ${seed}: ${CAST_SIZE} seated`);
       const ids = cast.map((seat) => seat.leader);
       expect(`seed ${seed}: ${new Set(ids).size} distinct`).toBe(`seed ${seed}: ${CAST_SIZE} distinct`);
-      expect(`seed ${seed}: anchor ${ids.includes(CAST_ANCHOR)}`).toBe(`seed ${seed}: anchor true`);
       // In sheet order, so `seatOf` is a lookup and never an assumption.
       const sheet = ids.map((id) => LEADER_IDS.indexOf(id!));
       expect(`seed ${seed}: ${sheet.join(',')}`).toBe(
@@ -93,10 +90,10 @@ describe('the sweeps" cast', () => {
     // somebody would fall through it rather than quietly thin a row's
     // denominator.
     const seated = appearances(SWEEP_SEEDS);
-    const floor = Math.floor((SWEEP_SEEDS * (CAST_SIZE - 1)) / (LEADER_IDS.length - 1));
+    const floor = Math.floor(SWEEP_SEEDS * CAST_SIZE / LEADER_IDS.length);
     for (const id of LEADER_IDS) {
       const at = seated.get(id)!;
-      const wanted = id === CAST_ANCHOR ? SWEEP_SEEDS : floor;
+      const wanted = floor;
       expect(`${id} sat at ${at} boards`).toBe(`${id} sat at ${Math.max(at, wanted)} boards`);
     }
   });
@@ -237,7 +234,7 @@ describe('a roster with figures in it', () => {
     // even from the last chair. Without the ordering he would be choosing among
     // what five seats had left, and a mountain within two hexes is the rarest
     // thing any figure asks for.
-    const last = [...LEADER_IDS.filter((id) => id !== 'pachacuti'), 'pachacuti' as LeaderId];
+    const last = [...SEATS.map((seat) => seat.leader!).filter((id) => id !== 'pachacuti'), 'pachacuti' as LeaderId];
     const seats: StartSeat[] = last.map((leader) => ({ leader }));
     expect(wantCount(startBiasOf('pachacuti'))).toBeGreaterThan(
       wantCount(startBiasOf(last[0]!)),
@@ -257,31 +254,15 @@ describe('a roster with figures in it', () => {
     expect(new Set(at).size).toBe(at.length);
   });
 
-  it('furnishes the figure that asks for kinds', () => {
-    // Mithridates' first age pays on plantations and camps, so his start is
-    // furnished with one of each inside `startFurnishRadius`.
-    const seat = LEADER_IDS.indexOf('mithridates');
-    const wanted = startBiasOf('mithridates')!.furnish!;
-    const radius = MAPGEN_CONFIG.resources.startFurnishRadius;
+  it('furnishes a named resource for the current leader that requests it', () => {
     const map = biasedMap();
-    const start = chooseStartPositionsFor(map, SEATS)[seat]!;
-    const near = mapRange(map, tileHex(start), radius);
-    for (const kind of wanted) {
-      const found = near.some(
-        (tile) => tile.resource !== undefined && improvementForResource(tile.resource) === kind,
-      );
-      expect(`${kind} within ${radius}: ${found}`).toBe(`${kind} within ${radius}: true`);
-    }
-
-    // And the entry that names a **row** rather than a kind: Modu's horses,
-    // which `pasture` would have answered with cattle.
-    const steppe = LEADER_IDS.indexOf('modu');
-    const herd = chooseStartPositionsFor(map, SEATS)[steppe]!;
-    for (const entry of startBiasOf('modu')!.furnish ?? []) {
-      const found = mapRange(map, tileHex(herd), radius).some(
-        (tile) => tile.resource !== undefined && furnishMatches(entry, tile.resource),
-      );
-      expect(`${entry} within ${radius}: ${found}`).toBe(`${entry} within ${radius}: true`);
+    const starts = chooseStartPositionsFor(map, SEATS);
+    const seat = SEATS.findIndex((entry) => entry.leader === 'genghisKhan');
+    expect(seat).toBeGreaterThanOrEqual(0);
+    const start = starts[seat]!;
+    for (const entry of startBiasOf('genghisKhan')!.furnish ?? []) {
+      expect(mapRange(map, tileHex(start), MAPGEN_CONFIG.resources.startFurnishRadius)
+        .some((tile) => tile.resource !== undefined && furnishMatches(entry, tile.resource))).toBe(true);
     }
   });
 });

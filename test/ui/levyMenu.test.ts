@@ -1,3 +1,5 @@
+import { useFixtures } from '../sim/levyMenuFixtures';
+useFixtures();
 /**
  * The levy control in the city panel (batch L, `src/ui/levyMenu.ts`): a
  * "Levy a citizen" button and its short menu.
@@ -29,7 +31,7 @@ function bench(population = 6): { g: Game; city: City } {
     sizeName: 'duel',
     players: [
       { name: 'Ada', color: '#d4502e', isHuman: true, leader: 'pachacuti' },
-      { name: 'Bors', color: '#3a7fe8', leader: 'taizong' },
+      { name: 'Bors', color: '#3a7fe8', leader: 'qinShiHuang' },
     ],
   });
   const unit = g.state.units.find((u) => u.ownerId === 0)!;
@@ -93,7 +95,7 @@ describe('the levy menu', () => {
 
   it('prints the newer uses with their own figure and words (Expansionist batch E1)', () => {
     const { g, city } = bench(6);
-    seat(g, 'theWorkGangs');
+    seat(g, 'commerceOpenMarket');
     // Batch R1: The Terraces of Moray grants no levy of its own now. It pays on
     // every levy's production, so it adds no line to the menu.
     seat(g, 'theTerracesOfMoray');
@@ -102,7 +104,7 @@ describe('the levy menu', () => {
     expect(model.lines.map((line) => line.use)).toEqual(['worker']);
     const [worker] = model.lines;
     expect(worker!.label).toBe('Raise Worker');
-    expect(worker!.source).toBe('The Work Gangs: a worker, not counted as trained');
+    expect(worker!.source).toBe('Rule input 1: a worker, not counted as trained');
   });
 
   it('greys the button while the town waits, with the turns left on its hover', () => {
@@ -120,13 +122,12 @@ describe('the levy menu', () => {
 
 describe('the rite line (Human Sacrifice, batch DT19)', () => {
   const FASTING = 'riteOfFasting' as RiteId;
-  const VOTIVE = 'votiveOffering' as RiteId;
 
   function sacrificing(population = 6): { g: Game; city: City } {
     const made = bench(population);
     const player = playerById(made.g.state, 0)!;
     player.statecraft.doctrines.push('humanSacrifice' as DoctrineId);
-    player.charteredRites.push(FASTING, VOTIVE);
+    player.charteredRites.push(FASTING);
     bumpRevision(made.g.state);
     return made;
   }
@@ -143,8 +144,6 @@ describe('the rite line (Human Sacrifice, batch DT19)', () => {
     const fasting = line.rites!.find((entry) => entry.rite === FASTING)!;
     expect(fasting.blocked).toBeNull();
     expect(fasting.words).toBe(riteOfferText(g.state, 0, FASTING));
-    const votive = line.rites!.find((entry) => entry.rite === VOTIVE)!;
-    expect(votive).toBeUndefined();
   });
 
   it('says what the rite costs: the citizen, and the rise in the next rite’s price', () => {

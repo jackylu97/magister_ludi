@@ -13517,37 +13517,6 @@ p.city-trade-link {
   box-shadow: 0 0 0 2px rgba(200, 144, 31, 0.22);
 }
 
-/* **A chair a malice holds** (batch G3, `docs/wager.md` §4).
-
-   The one office on the sheet that is neither filled nor free, and it has to
-   read as *taken from you* rather than as a card you played. So: the filled
-   office's solid rule and parchment ground, in vermilion — the ink this
-   interface already spends on blood and on the thing you cannot undo — with a
-   vermilion wash behind it and the office's own word struck in the same colour.
-   No emblem, because a malice belongs to no archetype line, and no seal, because
-   nothing sealed it: what sits at the end of the line is a struck mark. Ordered
-   after `sc-slot-filled` and `sc-slot-open` and before `sc-slot-staged`, which
-   is the same reading those three already agree on — a proposal is the loudest
-   thing on the sheet, and a malice is never a proposal. */
-.sc-slot-malice {
-  border-style: solid;
-  border-color: var(--vermilion);
-  background: color-mix(in srgb, var(--vermilion) 10%, transparent);
-  box-shadow: var(--shadow-sm);
-  color: var(--vermilion);
-  cursor: not-allowed;
-}
-
-.sc-slot-malice .sc-slot-card {
-  color: var(--vermilion);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-}
-
-.sc-slot-malice .sc-slot-type {
-  color: var(--vermilion);
-}
-
 /* The struck seal: where a wax stamp would be, at the same size and without the
    tilt — a seal is pressed on to finish something, and this finished nothing. */
 .sc-slot-struck {
@@ -13618,25 +13587,10 @@ p.city-trade-link {
 .sc-slot .sc-slot-empty {
   margin: 0;
 }
-
-/* --- the chairs (batch C1, typed in C2) -----------------------------------
-   The council as the A3 board draws it: each chair holds its card as the A3
-   seated card (`.suit-seat`), with a plate under it naming the chair's type and
-   the seal beside the plate. The office states above (open, filled, staged,
-   malice) are kept on the button, and drawn here on the card rather than on a
-   line. Each chair is in its type's ink (`--chair-ink`, above): an empty chair
-   keeps its ink, and the Wildcard chair's plate is purple, as on the board.
-
-   **Compact** (batch C2b): the seated card is three quarters of the board's
-   120 × 186, at 92 × 142, so three chairs fit the 320px column and an
-   eleven-chair council is four rows rather than six. Every length of the face
-   that is set in pixels is restated below at that scale; the lengths in `em`
-   follow the smaller font size by themselves. */
 .sc-slot.sc-chair,
 .sc-slot.sc-chair.sc-slot-filled,
 .sc-slot.sc-chair.sc-slot-open,
-.sc-slot.sc-chair.sc-slot-staged,
-.sc-slot.sc-chair.sc-slot-malice {
+.sc-slot.sc-chair.sc-slot-staged {
   flex-direction: column;
   align-items: center;
   gap: 8px;
@@ -13785,28 +13739,6 @@ p.city-trade-link {
 .sc-chair.sc-slot-staged .sc-chair-card {
   outline: 2px dashed var(--gilt);
   outline-offset: 3px;
-}
-
-/* A chair a malice holds: the office's struck vermilion face, at card size. */
-.sc-chair-malice {
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px;
-  border: 2.5px solid var(--vermilion);
-  background: color-mix(in srgb, var(--vermilion) 10%, transparent);
-  box-shadow: 3px 3px 0 var(--ink);
-  color: var(--vermilion);
-  cursor: not-allowed;
-}
-
-.sc-chair-malice .sc-slot-card {
-  font-size: 12px;
-  text-align: center;
-}
-
-.sc-chair-malice .sc-slot-struck {
-  font-size: 18px;
 }
 
 /* The plate and the seal share a line when they fit in the chair's width,
@@ -18957,12 +18889,6 @@ body.compendium-page {
   line-height: 1.35;
 }
 
-.bead-card-boon {
-  margin: 0;
-  font-size: 0.84rem;
-  color: var(--ink-soft);
-}
-
 .bead-card-deferred {
   margin: 0;
   font-size: 0.82rem;
@@ -19279,20 +19205,6 @@ body.compendium-page {
 }
 
 /* What it paid: the settlement's own sentences, in the order it paid them. */
-.bead-award-boons {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bead-award-boon {
-  margin: 4px 0 0;
-  color: var(--ink);
-  font-family: var(--face-ui);
-  font-size: var(--size-ui);
-  line-height: 1.4;
-}
-
 /* **The clack.** The bead comes down the wire from the empty end, overshoots
    its slot and settles — one animation on one chip, and which chip is the
    sheet's decision (`BeadAwardFace.arriving`), never this file's. */

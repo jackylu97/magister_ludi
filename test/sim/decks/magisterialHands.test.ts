@@ -25,7 +25,6 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { BUILDING_IDS, type BuildingId, buildingDef, isWonder } from '../../../src/sim/buildingData';
 import { foundCityAt, refreshCityDerived } from '../../../src/sim/cities';
 import { applyCommand } from '../../../src/sim/commands';
 import { snapshotState } from '../../../src/sim/game';
@@ -33,11 +32,10 @@ import { drawGreatPersonOffer } from '../../../src/sim/greatPeople';
 import { rerollError } from '../../../src/sim/religion';
 import { RELIGION } from '../../../src/sim/religionData';
 import { renownThreshold } from '../../../src/sim/renown';
-import { RULES } from '../../../src/sim/rulesData';
+
 import { type City, type GameState, bumpRevision, playerById } from '../../../src/sim/state';
 import {
   describeCard,
-  drawOrderOffer,
   explainOfferSize,
   offerSize,
   stripRefs,
@@ -52,8 +50,8 @@ import {
 } from '../../../src/sim/statecraftData';
 import { ABILITY_TECH, type TechId } from '../../../src/sim/techData';
 import { at, bareState } from '../improvementHelpers';
-import { createGame } from '../newGameHelpers';
-import { found } from '../statecraftHelpers';
+
+
 
 const MUSE = 'theWanderingMuse' as OrderId;
 const OFFICIALS = 'officialsByMerit' as OrderId;
@@ -64,20 +62,7 @@ const SECOND_READING = 'theSecondReading' as OrderId;
 const MG6_ROWS: readonly [OrderId, number, string, string][] = [
   [MUSE, 1, 'uncommon', 'civic'],
   [OFFICIALS, 3, 'rare', 'wildcard'],
-  [HALL, 4, 'rare', 'wildcard'],
 ];
-
-/**
- * World wonders whose own effects leave the size of a hand alone, so a test
- * that stands them in a town reads The Hall of Wonders and nothing else. The
- * Oracle widens an Order hand by itself, so it is left out.
- */
-const PLAIN_WONDERS: readonly BuildingId[] = BUILDING_IDS.filter(
-  (id) =>
-    isWonder(id) &&
-    buildingDef(id).endsTheGame !== true &&
-    !(buildingDef(id).effects ?? []).some((effect) => effect.kind === 'offerRider'),
-);
 
 /** Puts a card in a chair for seat 0, the way the reading sees it. */
 function slot(state: GameState, id: OrderId): void {
@@ -96,15 +81,6 @@ function town(state: GameState, col: number, row: number): City {
   refreshCityDerived(state, city);
   bumpRevision(state);
   return city;
-}
-
-/** Stands `count` plain wonders in this town. */
-function raiseWonders(state: GameState, city: City, count: number): void {
-  expect(PLAIN_WONDERS.length).toBeGreaterThanOrEqual(count);
-  for (const id of PLAIN_WONDERS.slice(0, count)) {
-    if (!city.buildings.includes(id)) city.buildings.push(id);
-  }
-  bumpRevision(state);
 }
 
 /** Lays an Order hand in front of seat 0: `price` culture paid for it, or none for a free hand. */
@@ -174,19 +150,12 @@ describe('Magisterial batch MG6: the rows', () => {
       { kind: 'offerRider', offer: 'order', extra: 2 },
       { kind: 'rule', rule: 'noOrderReroll' },
     ]);
-    expect(orderDef(HALL).text).toBe(
-      'Order hands deal one more card for every two wonders you hold, at most two more.',
-    );
-    expect(orderDef(HALL).effects).toEqual([
-      { kind: 'offerRider', offer: 'order', extra: 1, count: 'wonders', per: 2, max: 2 },
-    ]);
   });
 
   it('prints each card in plain words', () => {
     const words = (id: OrderId): string[] => describeCard(id).map((clause) => stripRefs(clause.text));
     expect(words(MUSE)).toEqual(['Boon', 'On draft: you gain a great person to call']);
     expect(words(OFFICIALS)).toEqual(['+2 cards in every Order hand', 'you cannot reroll Order hands']);
-    expect(words(HALL)).toEqual(['+1 card in every Order hand per 2 wonders you hold (at most +2)']);
   });
 });
 
@@ -257,85 +226,6 @@ describe('Officials by Merit (reading 13)', () => {
   });
 });
 
-// --- The Hall of Wonders ---------------------------------------------------------
-
-describe('The Hall of Wonders (reading 13)', () => {
-  it('deals one more card for every two wonders held, at most two more', () => {
-    const { state, capital } = board();
-    slot(state, HALL);
-    const sizes: number[] = [];
-    for (let wonders = 0; wonders <= 6; wonders++) {
-      capital.buildings = capital.buildings.filter((id) => !isWonder(id));
-      raiseWonders(state, capital, wonders);
-      sizes.push(offerSize(state, 0, 'order'));
-    }
-    expect(sizes).toEqual([3, 3, 4, 4, 5, 5, 5]);
-  });
-
-  it('prints one line labelled with the helpings, and no line when the count buys none', () => {
-    const { state, capital } = board();
-    slot(state, HALL);
-    raiseWonders(state, capital, 1);
-    expect(explainOfferSize(state, 0, 'order')).toHaveLength(1);
-    raiseWonders(state, capital, 5);
-    const lines = explainOfferSize(state, 0, 'order');
-    expect(lines).toHaveLength(2);
-    expect(lines[1]!.delta).toBe(2);
-    expect(lines[1]!.source).toMatch(/· ×2$/);
-  });
-
-  it('widens Order hands only', () => {
-    const { state, capital } = board();
-    slot(state, HALL);
-    raiseWonders(state, capital, 4);
-    expect(offerSize(state, 0, 'order')).toBe(5);
-    expect(offerSize(state, 0, 'doctrine')).toBe(3);
-    expect(offerSize(state, 0, 'greatPerson')).toBe(3);
-    expect(offerSize(state, 0, 'belief')).toBe(3);
-    expect(offerSize(state, 0, 'discovery')).toBe(3);
-  });
-
-  it('counts a wonder standing in a town you took from another empire', () => {
-    const { state } = board();
-    slot(state, HALL);
-    // A town seat 1 founded and claimed two wonders in, now held by seat 0.
-    const taken = foundCityAt(state, 1, at(state, 14, 5));
-    raiseWonders(state, taken, 2);
-    expect(offerSize(state, 0, 'order')).toBe(3);
-    taken.ownerId = 0;
-    bumpRevision(state);
-    expect(offerSize(state, 0, 'order')).toBe(4);
-  });
-
-  it('keeps a hand to the cap of five beside Officials by Merit, and says it trimmed the hand', () => {
-    const { state, capital } = board();
-    slot(state, HALL);
-    slot(state, OFFICIALS);
-    raiseWonders(state, capital, 4);
-    const lines = explainOfferSize(state, 0, 'order');
-    expect(lines.map((line) => line.delta)).toEqual([3, 2, 2, RULES.offers.max - 7]);
-    expect(lines[3]!.source).toContain(String(RULES.offers.max));
-    expect(offerSize(state, 0, 'order')).toBe(RULES.offers.max);
-  });
-
-  it('deals the wider hand when the hand is drawn', () => {
-    const g = createGame({
-      seed: 11,
-      sizeName: 'duel',
-      players: [
-        { name: 'Hypatia', color: '#d4502e', isHuman: true, leader: 'hypatiaOfAlexandria' },
-        { name: 'Bors', color: '#3a7fe8', leader: 'pachacuti' },
-      ],
-    });
-    const city = found(g.state, 0);
-    slot(g.state, HALL);
-    raiseWonders(g.state, city, 2);
-    const seat = playerById(g.state, 0)!;
-    expect(offerSize(g.state, 0, 'order')).toBe(4);
-    expect(drawOrderOffer(g.state, seat).options).toHaveLength(4);
-  });
-});
-
 // --- The Wandering Muse ----------------------------------------------------------
 
 describe('The Wandering Muse (reading 15)', () => {
@@ -397,10 +287,10 @@ describe('The Wandering Muse (reading 15)', () => {
     const player = playerById(state, 0)!;
     slot(state, MUSE);
     offer(state, 30, 'marketDay', 'firstRites', 'theMineralTrade');
-    const renown = player.renownEarned;
+    const renown = player.renownPool;
     pick(state);
     expect(player.greatPersonOffer).toBeUndefined();
-    expect(player.renownEarned).toBe(renown);
+    expect(player.renownPool).toBe(renown);
     // A free hand dealt by the game moves nothing for it either.
     expect(openFreeDraft(state, player)).toBe(true);
     expect(player.greatPersonOffer).toBeUndefined();

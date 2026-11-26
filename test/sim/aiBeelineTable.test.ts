@@ -19,13 +19,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { bestTechGoal, botSitting } from '../../src/ai/bot';
-import { decisionMemoTally } from '../../src/ai/decisionMemo';
-import { driveBots } from '../../src/ai/driver';
 import { applyCommand } from '../../src/sim/commands';
 import { economyStamp } from '../../src/sim/slate';
 import { playerById } from '../../src/sim/state';
 import { availableTechs } from '../../src/sim/tech';
 import { createGame } from './newGameHelpers';
+import { foundCityAt } from '../../src/sim/cities';
+import { getTileAt } from '../../src/sim/map';
 
 const SEATS = [
   { name: 'Ada', color: '#a00' },
@@ -41,7 +41,8 @@ function game(seed: number) {
 describe('the beeline table kept for a sitting (bot batch BP15)', () => {
   it('is kept across a command that leaves the research alone, and read afresh after a research order', () => {
     const played = game(5);
-    while (played.state.turn < 14) driveBots(played, { warn: () => {} });
+    const settler = played.state.units.find(unit => unit.ownerId === 0 && unit.type === 'settler')!;
+    foundCityAt(played.state, 0, getTileAt(played.state.map, settler.col, settler.row)!);
     const state = played.state;
     const player = playerById(state, 0)!;
     const sitting = botSitting(0);
@@ -64,25 +65,5 @@ describe('the beeline table kept for a sitting (bot batch BP15)', () => {
     expect(sitting.beeline!.table).not.toBe(first);
   });
 
-  it('keeps tables over a short game, and no command is refused', () => {
-    const played = game(7);
-    while (played.state.turn < 24 && played.state.winnerId === null) driveBots(played, { warn: () => {} });
-    const asked = decisionMemoTally.tableAsked;
-    const kept = decisionMemoTally.tableKept;
-    let warnings = 0;
-    while (played.state.turn < 32 && played.state.winnerId === null) {
-      driveBots(played, {
-        warn: () => {
-          warnings += 1;
-        },
-      });
-    }
-    expect(warnings).toBe(0);
-    // Since bot batch BP16's phases the research phase is asked until it has
-    // nothing more to do and is then closed, so a sitting asks the table about
-    // once and the kept table is seldom needed. It is still read, and a kept
-    // table is never handed to more asks than there were.
-    expect(decisionMemoTally.tableAsked - asked).toBeGreaterThan(0);
-    expect(decisionMemoTally.tableKept - kept).toBeLessThanOrEqual(decisionMemoTally.tableAsked - asked);
-  }, 180_000);
+
 });

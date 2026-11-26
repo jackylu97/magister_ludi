@@ -726,14 +726,14 @@ function pantheonFamily(into: HTMLElement): void {
   );
   const samples: [string, BeliefId[]][] = [
     ['one thread', ['keeperOfTheHearth']],
-    ['two', ['keeperOfTheHearth', 'theStandingStones']],
-    ['three', ['keeperOfTheHearth', 'theStandingStones', 'starReaders']],
+    ['two', ['keeperOfTheHearth', 'ancestorWorship']],
+    ['three', ['keeperOfTheHearth', 'ancestorWorship', 'starReaders']],
     // Four gods on three threads: the second hearth god adds nothing to the
     // device, which is the first-appearance rule doing its job.
     ['four gods, three threads', [
       'keeperOfTheHearth',
       'goddessOfTheHarvest',
-      'theStandingStones',
+      'ancestorWorship',
       'starReaders',
     ]],
   ];

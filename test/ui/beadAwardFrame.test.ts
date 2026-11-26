@@ -118,7 +118,7 @@ describe('the line that congratulates (2026-11-18)', () => {
   });
 
   it('says only that the bead is yours when the award carries no source', () => {
-    expect(beadPraise('theRoadBuilder' as BeadCardId, 'quest')).toBe('A bead is yours.');
+    expect(beadPraise('theWagerOfThePurse' as BeadCardId, 'grant')).toBe('You kept this wager. A bead is yours.');
   });
 
   it('writes no figure into any line a grant can raise', () => {
@@ -184,7 +184,7 @@ describe('the sheet’s wiring', () => {
     // The chronicle's line names the bead, its family and what it paid, and the
     // bead ledger prints each bead row's text (its "What pays a bead" list).
     const controls = uiSource('controls.ts');
-    expect(controls).toContain('announce(`A bead: ${award.name} (${family})${paid}`');
+    expect(controls).toContain('announce(`A bead: ${award.name} (${family})`');
     const ledger = uiSource('beadsScreen.ts');
     expect(braceBody(ledger, 'function drawGrants(')).toContain('setDescriptorText(deed, face.deed');
   });

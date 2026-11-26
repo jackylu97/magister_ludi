@@ -126,7 +126,7 @@ import {
   resourceDef,
   resourceIsVisibleTo,
 } from './resourceData';
-import { type ProjectId, isProjectId, projectDef, projectFinishes } from './projectData';
+import { type ProjectId, isProjectId, projectDef } from './projectData';
 // The figure's own town names, for `nextCityName`. `leaderData.ts` is a leaf —
 // it imports the data tables and stops — so the largest module in the
 // simulation may read a row without a shape of cycle.
@@ -142,7 +142,7 @@ import {
   governmentDef,
   orderDef,
 } from './statecraftData';
-import { isBeadEndeavourId } from './beadData';
+
 import { LIVE_CONSECRATION_IDS, type ConsecrationId, consecrationDef } from './religionData';
 import { nextInt } from './rng';
 import { bumpCitizenFocus, bumpEconomy, slateMemo } from './slate';
@@ -154,7 +154,7 @@ import { anyBeadDef } from './beadData';
 // adds no new one; both calls are inside function bodies, which is what keeps
 // a cycle harmless.
 import { drawGreatPersonOffer, grantGreatPersonOffer, grantOrQueueGreatPersonOffer } from './greatPeople';
-import { awardBeadGrant, claimEndeavour, closeTheGreatWork } from './beads';
+import { awardBeadGrant, closeTheGreatWork } from './beads';
 import { settleRenownWindfall } from './renown';
 import {
   type CitizenFocus,
@@ -165,32 +165,9 @@ import {
   type HexMarkRule,
   RULES,
 } from './rulesData';
-import {
-  cardActionRule,
-  cardAmplifier,
-  cardAmplifierFlat,
-  cardRallyRange,
-  cardGarrisonSeats,
-  cardMeterFlag,
-  cardCityRuleAt,
-  cardFoundingRider,
-  cardRulePercent,
-  cityHasFreshwater,
-  cardProjectPays,
-  forgetTheLaw,
-  cardPurchaseRiders,
-  foldCardRulePercent,
-  payWindfallGrants,
-  onDraftPayout,
-  spendableGold,
-  tileConditionHolds,
-  tileConditionAsks,
-  type WindfallOccasionFacts,
-  type WindfallPayout,
-  windfallPayout,
-  // Bot batch BP7: a wonder that opens a chair for whoever holds it.
-  countsWondersForChairs,
-} from './statecraft/evaluator';
+import { cardActionRule, cardAmplifier, cardAmplifierFlat, cardRallyRange, cardGarrisonSeats, cardMeterFlag, cardCityRuleAt, cardFoundingRider, cardRulePercent, cityHasFreshwater, forgetTheLaw, cardPurchaseRiders, foldCardRulePercent, payWindfallGrants, onDraftPayout, spendableGold, tileConditionHolds, tileConditionAsks, type WindfallOccasionFacts, type WindfallPayout, windfallPayout,
+// Bot batch BP7: a wonder that opens a chair for whoever holds it.
+countsWondersForChairs } from './statecraft/evaluator';
 import {
   doctrineBagFor,
   drawDoctrineOffer,
@@ -325,6 +302,7 @@ import { hasStackingRoom } from './units';
  * bargain with this file, and `test/mapgen/moduleCycles.test.ts` is what keeps
  * the claim honest.
  */
+
 import { siegeField, underSiege } from './combat';
 import { recomputeVisibility, recomputeVisibilityFor } from './visibility';
 import {
@@ -5627,13 +5605,12 @@ function payProject(state: GameState, playerId: number, id: ProjectId): void {
   const player = playerById(state, playerId);
   if (!player) return;
   const { pays } = projectDef(id);
-  const extra = cardProjectPays(state, playerId, id);
-  const gold = (pays.gold ?? 0) + (extra.gold ?? 0);
-  const science = (pays.science ?? 0) + (extra.science ?? 0);
+  const gold = (pays.gold ?? 0);
+  const science = (pays.science ?? 0);
   player.gold += wagerIncome(state, player.id, 'faithGold', gold);
   player.sciencePool += wagerIncome(state, player.id, 'scienceCulture', science);
-  player.faithPool += wagerIncome(state, player.id, 'faithGold', (pays.faith ?? 0) + (extra.faith ?? 0));
-  const culture = (pays.culture ?? 0) + (extra.culture ?? 0);
+  player.faithPool += wagerIncome(state, player.id, 'faithGold', (pays.faith ?? 0));
+  const culture = (pays.culture ?? 0);
   if (culture !== 0) {
     player.culturePool += wagerIncome(state, player.id, 'scienceCulture', culture);
     // The banks are a line of the meters too — see `collectYields` (batch M3).
@@ -5643,14 +5620,7 @@ function payProject(state: GameState, playerId: number, id: ProjectId): void {
     // runs before it.
     settleCultureWindfall(state, player);
   }
-  // The Bead Race's two cumulative counters (The Tithe, The Scholarship). They
-  // count what the *conversion* paid, riders included, because that is what the
-  // card asks — "gather a great sum of gold from tithes" is about the tithes and
-  // not about the treasury, which a war can empty. On the player rather than
-  // derived, for `citiesFounded`' reason: a pool is a bank that moves both ways
-  // and a total spent is not a thing the board remembers.
-  if (id === 'tithes') player.tithesGold += gold;
-  if (id === 'scholarship') player.scholarshipScience += science;
+
 }
 
 export function settleProduction(state: GameState, city: City): ProductionCompletion | null {
@@ -5711,30 +5681,6 @@ function settleProductionPlan(
   // payout that rode the modifier pipeline would charge one conversion twice.
   if (plan.kind === 'project') {
     city.hammerBasket -= plan.cost;
-    // **A race project finishes**, and that is the whole of what separates an
-    // endeavour from Tithes (design ledger Entry VI). It leaves the queue like a
-    // building and claims its bead through `beads.ts` — which refuses a row the
-    // world has already given away, so a later finisher's hammers are simply
-    // spent and nothing here needs a clause about second place.
-    //
-    // It falls through to the *building* half deliberately: the splice, the
-    // overflow and The Common Purse's doubling are all about a thing that
-    // finished, and this one did.
-    if (projectFinishes(plan.id)) {
-      city.queue.splice(plan.index, 1);
-      const done: ProductionCompletion = {
-        city,
-        item: plan.item,
-        name: queueItemName(plan.item),
-        cost: plan.cost,
-      };
-      if (doubles && city.hammerBasket > 0 && cardActionRule(state, city.ownerId, 'doubleOverflow')) {
-        city.hammerBasket += city.hammerBasket;
-      }
-      reaimProduction(city, before, false);
-      if (isBeadEndeavourId(plan.id)) claimEndeavour(state, city, plan.id);
-      return done;
-    }
     payProject(state, city.ownerId, plan.id);
     return { city, item: plan.item, name: queueItemName(plan.item), cost: plan.cost };
   }
@@ -5828,7 +5774,7 @@ export function settleProductionQueue(
     if (plan === null) break;
     const completed = settleProductionPlan(state, city, plan, done.length === 0);
     if (completed !== null) done.push(completed);
-    if (plan.kind === 'project' && !projectFinishes(plan.id)) break;
+    if (plan.kind === 'project') break;
   }
   return done;
 }

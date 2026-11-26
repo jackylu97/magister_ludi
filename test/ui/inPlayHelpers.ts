@@ -1,3 +1,7 @@
+import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
+import { createMap, getTileAt } from '../../src/sim/map';
+import { addBuilding, bumpRevision } from '../../src/sim/state';
+import { resetVisibility } from '../../src/sim/visibility';
 /**
  * **The In play screen's boards and checks** (stage 3 of the Council and In
  * play board), shared by both tiers of `inPlayPieces`. A helper module and not
@@ -15,11 +19,9 @@
  *   - **the sheet adds up**: a clicked total's rows sum to the empire's figure.
  */
 
-import { driveBots } from '../../src/ai/driver';
 import { BUILDING_IDS, isWonder } from '../../src/sim/buildingData';
 import { type CardImpactSubject, cardImpactWorlds, explainCardImpact } from '../../src/sim/cardImpact';
 import { GREAT_PERSON_IDS, greatPersonDef } from '../../src/sim/greatPeopleData';
-import { MALICE_IDS } from '../../src/sim/maliceData';
 import { BELIEF_IDS, RITE_IDS, beliefPoolOf } from '../../src/sim/religionData';
 import type { GameState } from '../../src/sim/state';
 import { liveEffects } from '../../src/sim/statecraft';
@@ -36,31 +38,42 @@ import {
 } from '../../src/ui/inPlayPieces';
 import { createGame } from '../sim/newGameHelpers';
 
-const kept = new Map<number, GameState>();
-
-/** A two-seat duel with leaders, played by the bots to `turns`, once per worker. Read only. */
-export function inPlayGame(turns: number): GameState {
-  const known = kept.get(turns);
-  if (known !== undefined) return known;
+/** Build a private empire with known effects. UI tests do not need bot decisions. */
+export function inPlayFixture(stage: 'opening' | 'mature'): GameState {
   const game = createGame({
-    seed: 20261119,
-    sizeName: 'duel',
+    seed: 20261119, sizeName: 'duel', barbarians: false,
     players: [
       { name: 'Pachacuti', color: '#d4502e', leader: 'pachacuti' },
-      { name: 'Taizong', color: '#3a7fe8', leader: 'taizong' },
+      { name: 'Qin Shi Huang', color: '#3a7fe8', leader: 'qinShiHuang' },
     ],
-    barbarians: true,
   });
-  while (game.state.turn <= turns) driveBots(game, { warn: () => {} });
-  kept.set(turns, game.state);
-  return game.state;
+  const state = game.state;
+  state.turn = stage === 'mature' ? 120 : 30;
+  state.map = createMap({ width: 24, height: 14, terrain: 'grassland' });
+  state.units = [];
+  state.tileOwner = new Array(24 * 14).fill(null);
+  resetVisibility(state);
+  for (const player of state.players) {
+    for (const col of stage === 'mature' ? [3, 11, 19] : [3]) {
+      const city = foundCityAt(state, player.id, getTileAt(state.map, col, 3 + player.id * 7)!);
+      city.population = stage === 'mature' ? 12 : 4;
+      city.largestSize = city.population;
+      for (const id of ['monument', 'library', 'market', 'shrine'] as const) addBuilding(state, city, id);
+      refreshCityDerived(state, city);
+    }
+    const orders = ['theHearthFire', 'theFieldMass', 'magisterialTheHeralds'] as const;
+    player.statecraft.orders = [...orders];
+    player.statecraft.slots = orders.map((card) => ({ card, sealedUntil: state.turn }));
+    player.statecraft.doctrines = ['thePythagoreanBrotherhood'];
+    player.techsResearched.push('mathematics');
+  }
+  bumpRevision(state);
+  return stage === 'mature' ? dressedBoard(state) : state;
 }
 
 /**
- * **A board with one of every piece**: the played board, and on seat 0 a
- * wonder in its first town, a pantheon god, a legacy, a malice with no chair,
- * and a timed effect on the seat and on its first town. Shallow copies: the
- * played board is not changed.
+ * Add a wonder, a pantheon belief, a legacy and timed effects to the fixture.
+ * Copy changed objects so the input state stays unchanged.
  */
 export function dressedBoard(base: GameState): GameState {
   const seat = base.players[0]!;
@@ -87,7 +100,6 @@ export function dressedBoard(base: GameState): GameState {
           ...player,
           pantheon: { ...player.pantheon, beliefs: [...player.pantheon.beliefs, god] },
           legacies: [...player.legacies, { id: person, age: 1 }],
-          malices: [...player.malices, { id: MALICE_IDS[0]!, untilAge: 9 }],
           timed: [...(player.timed ?? []), timed],
         },
   );

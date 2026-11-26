@@ -19,7 +19,7 @@ describe('mounted chess equipment', () => {
     const names = ['Continuous ivory knight bust', 'Low enamel knight seat', 'Enamel base', 'Trim plinth', 'Trim seat bead', 'Gilt socket rim',
       'Small knight ear -1', 'Small knight ear 1', 'Engraved eye -1', 'Engraved eye 1'];
     try {
-      for (const type of ['cataphract', 'knight', 'knightsTemplar', 'tangCavalry', 'chanyuGuard', 'gendarme', 'mandekalu', 'whistlingArrow', 'xiongnuHorseArcher']) {
+      for (const type of ['cataphract', 'knight', 'knightsTemplar', 'gendarme', 'mandekalu', 'xiongnuHorseArcher']) {
         const scene = createPrimitiveUnitScene(type) as Group;
         try {
           scene.updateMatrixWorld(true); baseline.updateMatrixWorld(true);

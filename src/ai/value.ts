@@ -85,6 +85,7 @@ import type { FoundingSite } from './settlerSites';
  * system over. The *term* a route slot is worth is therefore built here, beside
  * `hammerTerm`, and the *reading* it is built from is built there.
  */
+
 import type { RouteOutlook } from './routes';
 
 import {
@@ -321,7 +322,6 @@ import {
 import {
   chairFitFor,
   chairFitWithout,
-  maliceAt,
   neverSeatedError,
 } from '../sim/statecraft/council';
 import {
@@ -482,7 +482,6 @@ import { signed } from './decision';
 // only the `ValueContext` type back, so this value import is not a cycle.
 import {
   type Voice,
-  type WagerLean,
   type YieldBag,
   VOICES,
   ageBand,
@@ -504,7 +503,6 @@ import {
   routeSlotTerm,
   valueOfYields,
   voiceWeight,
-  wagerAppetiteTerm,
   weightWords,
   yieldWeight,
 } from './prices';
@@ -864,23 +862,6 @@ export interface ValueContext {
    */
   spare: ReadonlyMap<ResourceId, number>;
   /**
-   * **The bar this seat staked, and what reaching it is worth** (batch W2,
-   * `docs/wager.md` §6) — or `null` for a seat with no live stake at all, which
-   * is every seat in Æra I and every seat whose card is already cleared.
-   *
-   * A **lean, never a lock**, and the whole of what it does is two bounded
-   * lifts: `voiceWeight` raises the voice a flow reading is quoted in, up to the
-   * same band ceiling every other price is clamped into, and `wagerAppetiteTerm`
-   * adds one printed line to the three things a standing reading of towns,
-   * buildings or wonders is actually asking for. Nothing here refuses anything,
-   * and `ai.wager.leanWeight: 0` plays exactly the bot that shipped before it.
-   *
-   * It rides on the context for `wants`' reason exactly — it is read by every
-   * yield fold in the bot, and a lean rebuilt per candidate would be one wager
-   * standing per appraisal.
-   */
-  wager: WagerLean | null;
-  /**
    * **Read the board as it is today, with no promise** (bot batch BP3). Set only
    * on the copy `todayContext` makes, which also has no tech chains. Under it the
    * readings that would count a shelf, a town or a count still to come count
@@ -1017,7 +998,6 @@ export function explainBuildingRow(
   id: BuildingId,
   ctx: ValueContext,
   city?: City,
-  wager = true,
 ): Appraisal {
   const def = buildingDef(id);
   const terms: ValueTerm[] = [];
@@ -1026,8 +1006,6 @@ export function explainBuildingRow(
       label: `${city.name} already holds the ${def.name} through a card, so it does nothing more here`,
       value: 0,
     });
-    const wagered = wager ? rowWagerTerm(id, ctx, city) : null;
-    if (wagered !== null) terms.push(wagered);
     return appraise(terms);
   }
   const defended = middlingTown(ctx, city);
@@ -1186,8 +1164,6 @@ export function explainBuildingRow(
   const route = routeSlotTerm(def.routeSlots ?? 0, ctx);
   if (route !== null) terms.push(route);
   terms.push(nest('its written effects', explainWrittenEffects(id, ctx, city)));
-  const wagered = wager ? rowWagerTerm(id, ctx, city) : null;
-  if (wagered !== null) terms.push(wagered);
   return appraise(terms);
 }
 
@@ -1293,22 +1269,6 @@ const ONE_TOWN_CONTEXT = new WeakMap<ValueContext, ValueContext>();
 function oneTownContext(ctx: ValueContext): ValueContext {
   if (ctx.cities <= 1) return ctx;
   return onContext(ONE_TOWN_CONTEXT, ctx, () => ({ ...ctx, cities: 1 }));
-}
-
-/**
- * **The bar this seat staked** (batch W2): three of the deck's readings count
- * buildings and two count wonders, and a row that would be one of them is one
- * unit of the shortfall. It is a lean and never a lock: the row is scored
- * exactly as it was, and this is one more printed line on it.
- */
-function rowWagerTerm(id: BuildingId, ctx: ValueContext, city: City | undefined): ValueTerm | null {
-  return wagerAppetiteTerm(
-    ctx,
-    isWonder(id) ? 'wonder' : 'building',
-    1,
-    isWonder(id) ? 'one more wonder' : 'one more building',
-    city?.id,
-  );
 }
 
 /**
@@ -1711,9 +1671,6 @@ export function explainProjectRow(id: ProjectId, ctx: ValueContext): Appraisal {
   const terms: ValueTerm[] = [
     nest('what one completion of it pays, once', explainLump(bag, ctx)),
   ];
-  if (def.bead !== undefined && !raceIsLive(ctx)) {
-    terms.push({ label: 'a glass bead', value: ctx.ai.weights.bead });
-  }
   return appraise(terms);
 }
 
@@ -2373,16 +2330,6 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       // A windfall spread over its period: what one firing pays, divided by how
       // often it comes round. The shortener below is the same figure differenced.
       return periodicWorth(effect, ctx) / periodicPeriodOf(effect, 0);
-    case 'periodShorten': {
-      let gain = 0;
-      for (const held of slottedOrderEffects(ctx)) {
-        if (held.kind !== 'periodic') continue;
-        const worth = periodicWorth(held, ctx);
-        if (worth === 0) continue;
-        gain += worth * (1 / periodicPeriodOf(held, effect.turns) - 1 / periodicPeriodOf(held, 0));
-      }
-      return gain;
-    }
     case 'cityRenownPercent': {
       if (effect.where === 'empire') {
         const shares = cardEmpireRenownShares(ctx.state, ctx.playerId);
@@ -2421,25 +2368,6 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       return offerRiderWorth(effect, ctx);
     case 'rulePercent':
       return scoreRulePercent(effect, ctx, town);
-    case 'upkeepSurcharge':
-      // **The Reckless Levy's coin a soldier** (H1's shape, 2026-09-06), and the
-      // first thing this batch's `never` caught: a charge on every piece the
-      // empire is already paying for, at the same gold price the wage itself is
-      // charged at, so a levy is dearest to the empire whose books are bleeding.
-      // The count is the board's own (`unitsInField` with no filter counts every
-      // piece), which over-reads by the free-upkeep exemptions and is stated as
-      // such — `upkeepRebate` beside it still reads `score.nominalCount`, which
-      // is that arm's pre-existing stand-in and not this batch's to move.
-      // Dominion batch D8: a surcharge narrowed to a rank (Centurions' Elites)
-      // counts only the seat's pieces holding it.
-      if (effect.rank !== undefined) {
-        const rank = effect.rank;
-        const ranked = ctx.state.units.filter(
-          (unit) => unit.ownerId === ctx.playerId && holdsRank(unit, rank),
-        ).length;
-        return -costOfUpkeep(effect.amount * ranked, ctx);
-      }
-      return -costOfUpkeep(effect.amount * countProbe(ctx, 'unitsInField'), ctx);
     // --- batch H2: the shapes that used to fall through the `default` --------
     case 'windfallRider':
       return scoreWindfallRider(effect, ctx);
@@ -2612,16 +2540,6 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
     }
     case 'foundingRider':
       return scoreFoundingRider(effect, ctx);
-    case 'grantsAbility':
-      // **A verb, and this file prices rates.** An ability is not a yield, a
-      // strength line or a rule with a figure on it — it is a door, and what a
-      // door is worth is what stands behind it. The one live grant is the
-      // great-person gate, whose worth is an *offer opened sooner*, and nothing
-      // here prices an offer (`pantheonSlots` above says the same thing about a
-      // belief, for the same reason and with the same stand-in). Named rather
-      // than guessed: a figure invented here would make The Muses' Call read as
-      // whatever number somebody typed.
-      return ctx.ai.score.unknownEffect;
     case 'pantheonSlots':
       // Room for another god, priced at what the faith book says a belief is
       // worth. That book is `wants.ts`, which reads *this* file — so the reading
@@ -2644,52 +2562,6 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       // guessed, and it is the one family in the vocabulary where the stand-in
       // is the honest answer rather than a debt.
       return ctx.ai.score.unknownEffect;
-    case 'projectRider': {
-      // More out of one turn of a project, priced as the payout it adds — but
-      // only for a town actually running that project, which is the reading and
-      // not a silence: a rider on a project nobody is building pays nothing.
-      const bag: YieldBag = {};
-      for (const voice of VOICES) {
-        const amount = (effect.pays as Record<string, unknown>)[voice];
-        if (typeof amount === 'number') bag[voice] = amount;
-      }
-      let running = 0;
-      for (const city of ctx.state.cities) {
-        if (city.ownerId !== ctx.playerId) continue;
-        for (const row of city.queue) {
-          if (row.kind === 'project' && row.id === effect.project) running += 1;
-        }
-      }
-      return valueOfYields(bag, ctx) * running;
-    }
-    case 'periodicMuster': {
-      // A piece mustered on a cadence: a free soldier's worth over the period,
-      // and the soldier is `explainBuildingRow`'s own reading of a gifted piece
-      // so a wonder's spear and a card's spear are worth the same thing.
-      const every = Math.max(1, Math.floor(effect.every));
-      // A muster that costs a citizen (Dominion batch D5, Total Mobilisation)
-      // pays for the soldier with the food that grew the citizen.
-      const price =
-        effect.costsCitizen === true ? explainLump({ food: growthThreshold(ctx) }, ctx).total : 0;
-      return (ctx.ai.weights.military * ctx.ai.score.combatScale - price) / every;
-    }
-    case 'landfall': {
-      // **What the men off the boats are worth** — Admiralty's three turns.
-      // Priced as what it hangs, over the turns it hangs it for: the effects are
-      // ordinary card effects, so they are appraised by *this* function
-      // recursively rather than by a second reading of a combat line, and the
-      // duration is the honest discount — a blessing that runs three turns on
-      // one piece is not a line on every piece for ever.
-      //
-      // It is **not** scaled by how often this empire lands: a bot that could
-      // count its own future amphibious wars would be a bot predicting its own
-      // plan, which is `beadPerOccasion`'s stated refusal one shape over. What
-      // is honest is one landing's worth, and the naval weight is what says how
-      // much this seat cares about the sea at all.
-      let hung = 0;
-      for (const inner of effect.effects) hung += scoreEffect(inner, ctx);
-      return (hung * Math.max(1, Math.floor(effect.turns))) / ctx.ai.score.nominalCount;
-    }
     case 'unitStamp': {
       // Strength on every piece raised from here on reads exactly as `unitStat`
       // does — the same points on the same ledger, paid to pieces not yet built.
@@ -2759,40 +2631,12 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       if (effect.rule === 'godsCountTwice') return godsAgainWorth(effect.value, ctx);
       if (effect.rule === 'governmentsOfTier') return otherGovernmentsWorth(ctx);
       return ctx.ai.score.unknownEffect;
-    case 'beadPerOccasion':
-      // **A glass bead the empire mints itself**, on a deed it chooses to do
-      // (the four Æra V bead Orders, H3). There is no rate for these four
-      // occasions in `tallyForecast` and there should not be one: a raze, a
-      // pass, a proclamation and a last-age node are decisions rather than
-      // tides, so a forecast would be this bot predicting its own future
-      // choices. What is honest is the **floor** — hold the card, do the deed
-      // the number of times the rhythm asks, and it has paid one bead — priced
-      // at `weights.bead`, the same coin the endgame chain prices the Opus and
-      // the Observatory's great works in.
-      return ctx.ai.weights.bead / Math.max(1, Math.floor(effect.every ?? 1));
     case 'levy':
       // **Bots levy since the bot levy batch** (the user's answer of
       // 2026-10-23 to question 2 of `docs/plans/expansionist-themes-triage.md`).
       // A levy row is priced at the levy rate this seat expects, by the four
       // halves a row may carry. See `levyCardWorth`.
       return levyCardWorth(effect, ctx);
-    case 'unlocksImprovement':
-      // **A work row this seat's workers may build while the card is seated**
-      // (Expansionist batch E4: The Keeps, The Polders, Outposts). What the row
-      // is worth is what the improvement plan would lay with it on this seat's
-      // ground (`plan.ts`), and the plan already prices a Keep and a polder when
-      // the card opens them. The card itself meets the stand-in, named.
-      return ctx.ai.score.unknownEffect;
-    case 'worksBeyond':
-      // Tended works beyond the borders (The Garden Frontier). Bots lay no
-      // tended works, so this opens nothing for one.
-      return 0;
-    case 'encroach':
-    case 'migration':
-      // A hex or a citizen every few turns (The Encroaching Fields, Migration,
-      // The Great Migration), on a board this bot cannot read ahead of time.
-      // The stand-in over the cadence.
-      return ctx.ai.score.unknownEffect / Math.max(1, Math.floor(effect.every));
     case 'workAge':
       // **The age lines it brings forward** (The Georgics, batch DT12; priced
       // first in batch E13). See `workAgeWorth`.
@@ -5591,10 +5435,9 @@ function rewritten(
   state: GameState,
   playerId: number,
   sc: PlayerStatecraft,
-  malices?: Player['malices'],
 ): GameState {
   const players = state.players.map((player) =>
-    player.id === playerId ? { ...player, statecraft: sc, malices: malices ?? player.malices } : player,
+    player.id === playerId ? { ...player, statecraft: sc } : player,
   );
   return { ...state, players };
 }
@@ -5944,7 +5787,6 @@ export function stampSight(effect: CardEffect): StampSight {
     case 'happinessTierBoost':
     case 'renown':
     case 'upkeepRebate':
-    case 'upkeepSurcharge':
     case 'buildingYieldPercent':
     case 'cityRenownPercent':
     case 'cardTypeAmplifier':
@@ -5980,27 +5822,17 @@ export function stampSight(effect: CardEffect): StampSight {
     case 'offerRider':
     case 'routeRider':
     case 'cityStat':
-    case 'periodicMuster':
     case 'drill':
     case 'harvest':
     case 'levy':
-    case 'landfall':
     case 'unlocksBuilding':
     case 'unlocksUnit':
-    case 'unlocksImprovement':
-    case 'worksBeyond':
-    case 'encroach':
-    case 'migration':
     case 'pantheonSlots':
     case 'purchaseRider':
-    case 'projectRider':
     case 'buildingRelic':
     case 'pressureRule':
     case 'pressure':
     case 'periodic':
-    case 'periodShorten':
-    case 'beadPerOccasion':
-    case 'grantsAbility':
       return 'none';
     default:
       return unreadSight(kind);
@@ -9853,7 +9685,7 @@ function heldBuildingWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: V
   if (ctx.today === true) return joined * valueOfYields(bag, ctx);
   const towns = joined + ctx.ai.score.expansionist.heldLater * later;
   if (towns <= 0) return 0;
-  const each = valueOfYields(bag, ctx) + explainBuildingRow(id, ctx, undefined, false).total;
+  const each = valueOfYields(bag, ctx) + explainBuildingRow(id, ctx).total;
   return each * towns;
 }
 
@@ -13199,8 +13031,8 @@ function freshChairReading(ctx: ValueContext, empty: ChairReading): ChairReading
   }
   bench.sort((a, b) => b - a);
   let free = 0;
-  sc.slots.forEach((slot, index) => {
-    if (slot === null && maliceAt(player, index) === null) free += 1;
+  sc.slots.forEach((slot) => {
+    if (slot === null) free += 1;
   });
   const pace = draftsPerTurn(ctx);
   const bags = expectedHandBags(ctx.state, player);
@@ -13861,10 +13693,8 @@ function magnificenceWorth(ctx: ValueContext): number {
 const YES_OR_NO_KINDS: readonly CardEffect['kind'][] = [
   'rule',
   'metaRule',
-  'grantsAbility',
   'unlocksBuilding',
   'unlocksUnit',
-  'unlocksImprovement',
 ];
 
 /** A legacy's lines that pay again when read again. */
@@ -14322,7 +14152,6 @@ function widerFitReading(ctx: ValueContext): number {
     let own = false;
     for (let index = 0; index < layout.length; index++) {
       const type = layout[index]!;
-      if (maliceAt(player, index) !== null) continue;
       if (!own && type === 'wildcard') {
         own = true;
         continue;
@@ -14535,7 +14364,7 @@ function magisterialGoalForecast(
       const used: OrderId[] = [];
       for (let index = 0; index < layout.length; index++) {
         const chair = layout[index]!;
-        if (chair === 'wildcard' || maliceAt(player, index) !== null) continue;
+        if (chair === 'wildcard') continue;
         const card = sc.slots[index]?.card;
         // In order when the chair's card counts as the chair's own type
         // (`countedTypeOf`, the reading the goal asks), and fillable by a

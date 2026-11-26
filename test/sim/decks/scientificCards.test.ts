@@ -24,7 +24,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type BuildingId } from '../../../src/sim/buildingData';
 import { foundCityAt, realiseItem, refreshCityDerived } from '../../../src/sim/cities';
-import { type Tile, createMap, getTileAt, raiseImprovement, razeImprovement } from '../../../src/sim/map';
+import { type Tile, createMap, getTileAt } from '../../../src/sim/map';
 import { explainRenown } from '../../../src/sim/renown';
 import {
   type City,
@@ -35,7 +35,6 @@ import {
 } from '../../../src/sim/state';
 import { describeCard, stripRefs } from '../../../src/sim/statecraft';
 import {
-  cardHappiness,
   cardProduction,
   cardUnitStamp,
   explainCardPercentYields,
@@ -162,13 +161,6 @@ const S7: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardT
     text: "Your ranged units gain +2 strength.",
   },
   {
-    id: 'learnedCommissions',
-    band: 1,
-    rarity: 'common',
-    type: 'economic',
-    text: "Cities with a Library build empire buildings 25% faster.",
-  },
-  {
     id: 'theRoyalEstates',
     band: 1,
     rarity: 'common',
@@ -176,34 +168,11 @@ const S7: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardT
     text: "Each empire building gives its town +3 food and +3 production. +50% production towards empire buildings.",
   },
   {
-    id: 'theCommonTables',
-    band: 1,
-    rarity: 'common',
-    type: 'economic',
-    text: "Towns gain +2 food for each science building in them.",
-  },
-  {
     id: 'theFreeCities',
     band: 1,
     rarity: 'uncommon',
     type: 'economic',
     text: "Your towns of eight or more citizens build buildings and wonders 20% faster.",
-  },
-  {
-    id: 'enduringInstitutions',
-    band: 2,
-    rarity: 'uncommon',
-    type: 'economic',
-    // Batch DS6 removed the age and lowered the share.
-    text: "Towns with an empire building gain +20% production.",
-  },
-  {
-    id: 'theQuietFaculties',
-    band: 2,
-    rarity: 'rare',
-    type: 'economic',
-    // Batch DS6 removed the slower military units.
-    text: "Towns working an Academy gain +25% food and +20% production.",
   },
   {
     id: 'theRollOfScholars',
@@ -241,31 +210,16 @@ describe('the register', () => {
   it('deals the twelve rows with the sheet’s tier, rarity, type and text', () => {
     for (const { id, band, rarity, type, text } of S7) {
       const def = orderDef(id);
-      const retired = ['learnedCommissions', 'theCommonTables', 'enduringInstitutions', 'theQuietFaculties'].includes(id);
-      expect(orderIsDealt(id), id).toBe(!retired);
+      expect(orderIsDealt(id), id).toBe(true);
       expect(def.deferred, id).toBeUndefined();
-      expect(def.retired, id).toBe(retired ? true : undefined);
+      expect(def.retired, id).toBeUndefined();
       expect(def.decks, id).toEqual(['scientific']);
       expect(def.band, id).toBe(band);
       expect(def.rarity, id).toBe(rarity);
-      expect(def.type, id).toBe(retired ? undefined : type);
+      expect(def.type, id).toBe(type);
       expect(def.text, id).toBe(text);
       expect(def.effects.length, id).toBeGreaterThan(0);
     }
-  });
-
-  it('renames Learned Commissions to Learned Foundations and keeps the id, with one effect', () => {
-    const def = orderDef('learnedCommissions');
-    expect(def.name).toBe('Learned Foundations');
-    expect(def.effects).toEqual([
-      {
-        kind: 'productionBonus',
-        category: 'building',
-        empireBuilding: true,
-        percent: 25,
-        scope: { test: 'hasBuilding', building: 'library' },
-      },
-    ]);
   });
 
   it('prints each card in plain words through the describers', () => {
@@ -276,24 +230,12 @@ describe('the register', () => {
       // Every unit with a ranged attack: the words say so since 2026-11-22.
       "+2 combat strength for units with a ranged attack",
     ]);
-    expect(said('learnedCommissions')).toEqual([
-      "+25% production toward empire buildings, in every city with a Library",
-    ]);
     expect(said('theRoyalEstates')).toEqual([
       "+3 food and +3 production in every city per empire building you hold there",
       "+50% production toward empire buildings",
     ]);
-    expect(said('theCommonTables')).toEqual([
-      "+2 food in every city per building there that supplies science",
-    ]);
     expect(said('theFreeCities')).toEqual([
       "+20% production toward buildings and +20% production toward wonders, in every city of 8 or more citizens",
-    ]);
-    expect(said('enduringInstitutions')).toEqual([
-      "+20% production in every city holding an empire building",
-    ]);
-    expect(said('theQuietFaculties')).toEqual([
-      "+25% food and +20% production in every city working an Academy",
     ]);
     expect(said('theRollOfScholars')).toEqual([
       "+4% production and +4% culture per great scholar you have gained this game (at most +28% each)",
@@ -358,23 +300,6 @@ describe('Tier 0', () => {
 // --- Tier I ----------------------------------------------------------------------
 
 describe('Tier I', () => {
-  it('Learned Foundations: a Library town builds empire buildings a quarter faster, and nothing else', () => {
-    const state = bench();
-    const city = town(state, 0, 4, 5);
-    const other = town(state, 0, 12, 5);
-    slot(state, 0, 'learnedCommissions');
-    expect(toward(state, city, 'learnedCommissions', 'building', 'forum'), 'no Library yet').toBe(0);
-    raise(state, city, 'library');
-    expect(toward(state, city, 'learnedCommissions', 'building', 'forum')).toBe(25);
-    expect(toward(state, city, 'learnedCommissions', 'building', 'theMagnumOpus')).toBe(25);
-    expect(toward(state, city, 'learnedCommissions', 'building', 'granary')).toBe(0);
-    expect(toward(state, city, 'learnedCommissions', 'wonder', 'pyramids')).toBe(0);
-    expect(toward(state, other, 'learnedCommissions', 'building', 'forum')).toBe(0);
-    // The riders are gone: completing a first empire building grants nothing.
-    const before = playerById(state, 0)!.culturePool;
-    realiseItem(state, city, { kind: 'building', id: 'forum' });
-    expect(playerById(state, 0)!.culturePool).toBe(before);
-  });
 
   it('The Royal Estates: each empire building gives its own town three food and three production', () => {
     const state = bench();
@@ -396,21 +321,6 @@ describe('Tier I', () => {
     // The other town holds none, and the houses in the first pay it nothing.
     expect(townLines(state, other, 'theRoyalEstates', 'food')).toBe(0);
     expect(toward(state, city, 'theRoyalEstates', 'building', 'forum')).toBe(50);
-  });
-
-  it('The Common Tables: two food for each science building in the town', () => {
-    const state = bench();
-    const city = town(state, 0, 4, 5);
-    const other = town(state, 0, 12, 5);
-    slot(state, 0, 'theCommonTables');
-    raise(state, city, 'monument');
-    expect(townLines(state, city, 'theCommonTables', 'food')).toBe(0);
-    raise(state, city, 'library');
-    expect(townLines(state, city, 'theCommonTables', 'food')).toBe(2);
-    raise(state, city, 'university');
-    expect(townLines(state, city, 'theCommonTables', 'food')).toBe(4);
-    expect(townLines(state, city, 'theCommonTables', 'production')).toBe(0);
-    expect(townLines(state, other, 'theCommonTables', 'food')).toBe(0);
   });
 
   it('The Free Cities: towns of eight citizens build buildings and wonders a fifth faster', () => {
@@ -441,51 +351,6 @@ describe('Tier I', () => {
 // --- Tier II ---------------------------------------------------------------------
 
 describe('Tier II', () => {
-  it('Enduring Institutions: +20% production in a town with an empire building, at once, and no happiness', () => {
-    // Batch DS6 removed the twenty-turn age and lowered the share from 25%.
-    const state = bench();
-    const city = town(state, 0, 4, 5);
-    slot(state, 0, 'enduringInstitutions');
-    expect(percentOn(state, city, 'enduringInstitutions', 'production')).toBe(0);
-    // An ordinary building is not an empire building.
-    raise(state, city, 'granary');
-    expect(percentOn(state, city, 'enduringInstitutions', 'production')).toBe(0);
-    state.turn = 4;
-    raise(state, city, 'forum');
-    expect(percentOn(state, city, 'enduringInstitutions', 'production')).toBe(20);
-    // A second house pays nothing more: the town is admitted once.
-    raise(state, city, 'caravanserai');
-    expect(percentOn(state, city, 'enduringInstitutions', 'production')).toBe(20);
-    // The happiness is gone (the themes doc's ruling: civic life is not
-    // Scientific's).
-    expect(cardHappiness(state, 0).filter((line) => line.card === 'enduringInstitutions')).toEqual([]);
-  });
-
-  it('The Quiet Faculties: a town working an Academy grows and builds faster, and trains soldiers as fast as before', () => {
-    // Batch DS6 removed the drawback, the 25% slower military units.
-    const state = bench();
-    const city = town(state, 0, 4, 5);
-    const tile = at(state, city.col + 1, city.row);
-    state.turn = 3;
-    raiseImprovement(tile, 'academy', state.turn);
-    slot(state, 0, 'theQuietFaculties');
-    // An Academy nobody works admits nothing.
-    city.workedTiles = [];
-    bumpRevision(state);
-    expect(percentOn(state, city, 'theQuietFaculties', 'food')).toBe(0);
-    city.workedTiles = [{ col: tile.col, row: tile.row }];
-    bumpRevision(state);
-    expect(percentOn(state, city, 'theQuietFaculties', 'food')).toBe(25);
-    expect(percentOn(state, city, 'theQuietFaculties', 'production')).toBe(20);
-    expect(toward(state, city, 'theQuietFaculties', 'unit', 'warrior')).toBe(0);
-    expect(toward(state, city, 'theQuietFaculties', 'unit', 'worker')).toBe(0);
-    // Another great person's work is not an Academy.
-    razeImprovement(tile);
-    raiseImprovement(tile, 'landmark', state.turn);
-    bumpRevision(state);
-    expect(percentOn(state, city, 'theQuietFaculties', 'food')).toBe(0);
-    expect(toward(state, city, 'theQuietFaculties', 'unit', 'warrior')).toBe(0);
-  });
 
   it('The Roll of Scholars: +4% production and culture for each great scholar gained, at most +28%', () => {
     const state = bench();

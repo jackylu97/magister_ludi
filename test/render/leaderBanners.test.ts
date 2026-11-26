@@ -37,15 +37,8 @@ describe('in-game leader emblems', () => {
   });
 
   it('preserves custom saved colors while improving stock banner contrast', () => {
-    const colors = leaders.leaders.zhengHeOfMing.colors;
-    expect(leaderBannerInk('zhengHeOfMing', colors.primary, colors.secondary)).toBe('#142e58');
-    expect(leaderBannerInk('zhengHeOfMing', '#123456', '#abcdef')).toBe('#abcdef');
-  });
-
-  it('gives Zheng He Commerce and Magisterial without changing his uniques', () => {
-    const ming = leaders.leaders.zhengHeOfMing;
-    expect(ming.decks).toEqual(['commerce', 'magisterial']);
-    expect(ming.unit).toBe('treasureShip');
-    expect(ming.building).toBe('longjiangDockyard');
+    const colors = leaders.leaders.lorenzoDeMedici.colors;
+    expect(leaderBannerInk('lorenzoDeMedici', colors.primary, colors.secondary)).toBe(colors.secondary);
+    expect(leaderBannerInk('lorenzoDeMedici', '#123456', '#abcdef')).toBe('#abcdef');
   });
 });

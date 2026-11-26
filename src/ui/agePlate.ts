@@ -159,7 +159,7 @@ export function ageLineWords(age: number, dealt: boolean): string {
 export function agePlateLine(state: GameState, age: number): string {
   return ageLineWords(
     age,
-    state.wagers.some((deal) => deal.age === age),
+    state.wagerBook?.setup.mode === 'calibrated' && age > 1 && state.wagerBook.ages.some((deal) => deal.age === age),
   );
 }
 

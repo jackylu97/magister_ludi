@@ -1,3 +1,5 @@
+import { useFixtures } from './tilePurchaseGateFixtures';
+useFixtures();
 /**
  * The tile purchase gate's two answers (batch UX7b): the refusal, and how much
  * gold is missing when gold is the only reason.
@@ -11,7 +13,7 @@
  * `tileBuyingError` is the gate's town-wide half — the town, the puppet's purse
  * and the writ's freeze with its one lift — which the city screen's Buy tiles
  * button is greyed by. It used to be greyed whenever the borders were frozen,
- * so a seat holding Purchased Prosperity could not use the card from there.
+ * so a seat holding Rule input 1 could not use the card from there.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -158,11 +160,11 @@ describe('the town-wide half: may this town buy any tile now', () => {
     expect(tileBuyingError(state, 0, city.id)).toBeNull();
   });
 
-  it('refuses while the writ is overdrawn, unless Purchased Prosperity lifts the freeze', () => {
+  it('refuses while the writ is overdrawn, unless Rule input 1 lifts the freeze', () => {
     const { state, city } = ready();
     overdraw(state);
     expect(tileBuyingError(state, 0, city.id)).toBe(FROZEN);
-    seat(state, 'purchasedProsperity');
+    seat(state, 'commerceOpenMarket');
     expect(bordersFrozen(meterEffects(state, 0))).toBe(true);
     expect(tileBuyingError(state, 0, city.id)).toBeNull();
     // And the hexes themselves are on sale again, as the card says.

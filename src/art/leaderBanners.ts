@@ -20,35 +20,17 @@ const existingBanners = {
     source: { label: 'The Met · Inca gold and Inti', url: 'https://www.metmuseum.org/essays/ancient-andean-metalworking' },
     paths: [{ d: 'M20 32a12 12 0 1 0 24 0a12 12 0 1 0 -24 0', fill: true, width: 0 }, { d: 'M28 7H36L35 17H29ZM28 47H36L35 57H29ZM7 28V36L17 35V29ZM47 29V35L57 36V28ZM12 17L17 12L24 20L20 24ZM40 44L44 40L52 47L47 52ZM12 47L20 40L24 44L17 52ZM40 20L47 12L52 17L44 24Z', fill: true, width: 0 }],
   },
-  taizong: {
-    motif: 'Coiled dragon', basis: 'Period motif',
-    note: 'Inspired by Tang dragon mirrors. The curled body is a new reduction of the motif, not an attested imperial flag or later Qing dragon.',
-    source: { label: 'Tokyo National Museum · Tang dragon mirror', url: 'https://emuseum.nich.go.jp/detail?content_base_id=100662&content_part_id=000&content_pict_id=0&langId=en&webView=' },
-    paths: [{ d: 'M41 10L46 5L48 14L55 19L52 25L43 25L40 20C23 15 13 29 19 41C24 52 40 51 44 40C47 32 38 28 32 33L34 39C27 40 25 34 28 29C34 18 52 25 52 38C52 57 25 64 13 47C1 29 14 9 33 10L36 4L39 11Z', fill: true, width: 0 }, { d: 'M19 24L8 19L6 25L14 31ZM23 47L19 57L25 59L29 50ZM45 46L56 48L58 42L50 39Z', fill: true, width: 0 }],
-  },
-  modu: {
+  genghisKhan: {
     motif: 'Xiongnu sun and moon', basis: 'Attested emblem',
     note: 'Gold sun disks and crescent moons decorate excavated Xiongnu elite coffins, including Tomb 64 at Takhiltiin Khotgor. The motif is archaeological; its use here as a banner is a game adaptation, not a verified flag of Modu.',
     source: { label: 'Max Planck Institute · Xiongnu sun and moon finds', url: 'https://www.eurekalert.org/multimedia/980867' },
     paths: [{ d: 'M20 20a12 12 0 1 0 24 0a12 12 0 1 0 -24 0', fill: true, width: 0 }, { d: 'M9 33C10 67 54 67 55 33C44 51 20 51 9 33Z', fill: true, width: 0 }],
   },
-  akhenaten: {
-    motif: 'Egyptian ankh', basis: 'Attested emblem',
-    note: 'The Egyptian sign for life, documented on Eighteenth Dynasty objects. A broad loop and crossbar make a clearer Egyptian silhouette than the earlier tiny Aten hands. This is a cultural emblem, not Akhenaten’s personal flag.',
-    source: { label: 'The Met · Eighteenth Dynasty ceremonial ankh', url: 'https://www.metmuseum.org/art/collection/search/544840' },
-    paths: [{ d: 'M32 5C12 5 12 24 22 31L27 35H10V43H27V60H37V43H54V35H37L42 31C52 24 52 5 32 5ZM32 13C22 13 22 24 32 30C42 24 42 13 32 13Z', fill: true, width: 0, fillRule: 'evenodd' }],
-  },
-  almamun: {
+  harunAlRashid: {
     motif: 'Abbasid palmette', basis: 'Period motif',
     note: 'A gold palmette adapted from ninth-century Abbasid stucco ornament at Samarra, on the Abbasid black field. Samarra became the capital just after Al-Ma’mun’s reign. The ornament is a visible cultural identifier, not an attested dynastic badge or personal standard.',
     source: { label: 'The Met · Architectural ornament of Abbasid Samarra', url: 'https://www.metmuseum.org/perspectives/architectural-ornament-of-abbasid-samarra' },
     paths: [{ d: 'M32 5C22 17 23 28 32 38C41 28 42 17 32 5ZM9 14C8 31 17 40 28 41C26 28 19 20 9 14ZM55 14C56 31 47 40 36 41C38 28 45 20 55 14ZM6 35C9 47 20 52 29 48C24 41 16 37 6 35ZM58 35C55 47 44 52 35 48C40 41 48 37 58 35ZM28 43H36V53H45V59H19V53H28Z', fill: true, width: 0 }],
-  },
-  mithridates: {
-    motif: 'Pontic star and crescent', basis: 'Attested emblem',
-    note: 'Star above crescent from Mithridates VI’s coinage. The open upward crescent and eight-ray star distinguish it from modern national flag compositions.',
-    source: { label: 'Ashmolean · Mithridates VI coin HCR141496', url: 'https://hcr.ashmus.ox.ac.uk/coin/hcr141496' },
-    paths: [{ d: 'M32 5L35 14L43 10L39 18L48 21L39 24L43 32L35 28L32 37L29 28L21 32L25 24L16 21L25 18L21 10L29 14Z', fill: true, width: 0 }, { d: 'M9 30C11 64 53 64 55 30C46 49 18 49 9 30Z', fill: true, width: 0 }],
   },
   joan: {
     motif: 'Fleur-de-lis', basis: 'Attested emblem',
@@ -62,15 +44,6 @@ const existingBanners = {
     source: { label: 'Ibn Battuta · Court ceremonial in Mali', url: 'https://human.libretexts.org/Courses/The_Westminster_Schools/Ibn_Battuta%27s_Travels_in_Africa' },
     paths: [{ d: 'M24 17L18 8L30 12L37 7L42 8L47 13H41C41 19 35 22 27 20L24 23ZM8 38C11 26 23 23 32 23C41 23 53 26 56 38ZM8 42H15V48H8ZM49 42H56V48H49ZM28 42H36V55H44V60H20V55H28Z', fill: true, width: 0 }],
   },
-  zhengHeOfMing: {
-    motif: 'Ming crane', basis: 'Period motif', ink: '#142e58',
-    note: 'A flying crane with a long curved neck, swept feather fan and trailing legs draws on the first-rank civil official’s bird insignia used under the Ming. It represents courtly distinction and cultural prestige; it is not a claim about Zheng He’s own rank badge or an attested Ming naval flag.',
-    source: { label: 'Australian Museum · Mandarin rank badges', url: 'https://australian.museum/learn/cultures/international-collection/chinese/mandarin-square/' },
-    paths: [
-      { d: 'M31 35C17 34 7 22 6 7C13 15 19 21 25 24C17 16 14 10 14 5C22 10 28 16 30 23C26 15 26 9 28 6C36 15 41 25 37 33C43 30 44 25 41 21C37 17 38 11 43 9C47 7 51 9 51 12L61 14L50 16C46 13 42 15 45 19C52 27 47 36 39 40C32 43 26 42 21 39L9 45L15 36L7 36L18 31C21 34 26 36 31 35Z', fill: true, width: 0, fillRule: 'evenodd' },
-      { d: 'M29 40L32 42L16 56L8 56L16 52ZM35 40L38 42L24 58L15 59L23 54Z', fill: true, width: 0, fillRule: 'evenodd' }
-    ],
-  },
   nezahualcoyotl: {
     motif: 'Tlaloc mask', basis: 'Period motif', ink: '#673914',
     note: 'A simplified rain-god mask with ringed eyes, a nose bar, curled upper lip and prominent fangs, based on a Mixtec Tlaloc mask dated 1325–1521. This is a broader Mesoamerican cultural emblem for Texcoco, not a documented standard of Nezahualcoyotl.',
@@ -81,19 +54,6 @@ const existingBanners = {
       { d: 'M29 28H35L37 34H41V39H23V34H27Z', fill: true, width: 0 },
       { d: 'M15 40H49C57 40 60 49 53 53H46V47H18V53H11C4 49 7 40 15 40ZM20 46H27L25 60H21ZM37 46H44L43 60H39ZM29 46H35V52H29Z', fill: true, width: 0 }
     ],
-  },
-
-  hypatiaOfAlexandria: {
-    motif: 'Pharos of Alexandria', basis: 'Attested emblem',
-    note: 'The Pharos lighthouse appears on Roman Alexandrian coins. Its stepped silhouette represents Alexandria rather than Hypatia’s scholarly work. These coin depictions predate her lifetime; the banner is a simplified civic motif, not her personal standard.',
-    source: { label: 'Centre d’Études Alexandrines · Pharos on Roman coins', url: 'https://pharos.cealex.org/ressources-documentaires/iconographie-antique/the-coins/' },
-    paths: [{ d: 'M12 59H52V53H47V34H42V20H37V12H35V5H29V12H27V20H22V34H17V53H12ZM29 25V31H35V25ZM28 40V50H36V40Z', fill: true, width: 0, fillRule: 'evenodd' }, { d: 'M7 19L19 22V26L7 29ZM57 19V29L45 26V22Z', fill: true, width: 0 }],
-  },
-  hildegard: {
-    motif: 'Imperial eagle', basis: 'Attested emblem',
-    note: 'A single-headed eagle for the Holy Roman Empire in which Hildegard lived. This uses the medieval imperial symbol rather than her book and flame. The later double-headed imperial eagle is deliberately avoided; the green and vellum remain game colors.',
-    source: { label: 'German Bundestag · History of the imperial eagle', url: 'https://www.bundestag.de/en/parliament/symbols/eagle' },
-    paths: [{ d: 'M28 21V12L22 9L25 5H36L40 11L35 15V23L41 27L52 11L58 8V23L48 32L58 27V34L46 40L54 39V45L40 45L36 49L42 54L49 52V57H39L34 53L38 62H26L30 53L25 57H15V52L22 54L28 49L24 45H10V39L18 40L6 34V27L16 32L6 23V8L12 11L23 27Z', fill: true, width: 0 }],
   },
   ibnBattutaOfTangier: {
     motif: 'Marinid eight-pointed star', basis: 'Period motif', ink: '#073c3a',
@@ -108,8 +68,6 @@ const rosterDesign = {
 };
 export const LEADER_BANNERS = {
   ...existingBanners,
-  genghisKhan: existingBanners.modu,
-  harunAlRashid: existingBanners.almamun,
   alexanderTheGreat: {
     motif: 'Horns of Ammon', basis: 'Period motif', note: 'Two curled ram horns face out from the central crest.', source: rosterDesign,
     paths: [{ d: 'M30 16Q15 4 7 22Q1 43 20 46Q31 46 29 35Q28 27 20 28Q15 29 17 34Q23 31 23 37Q22 42 15 37Q8 32 13 23Q17 14 28 22ZM34 16Q49 4 57 22Q63 43 44 46Q33 46 35 35Q36 27 44 28Q49 29 47 34Q41 31 41 37Q42 42 49 37Q56 32 51 23Q47 14 36 22ZM26 23L32 18L38 23L36 43L32 51L28 43Z', fill: true, width: 0, fillRule: 'evenodd' }],

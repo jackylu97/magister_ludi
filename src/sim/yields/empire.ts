@@ -46,7 +46,7 @@ import {
 } from '../state';
 import type { TurnReport } from '../turn';
 import { empireResourceYields } from '../resourceEffects';
-import { cityRouteYields, senderRouteYields } from '../routeYields';
+import { senderRouteYields } from '../routeYields';
 import { explainEmpireGold, type TradeGoldLine } from '../empireGold';
 import { disbandCandidate } from '../upkeep';
 import {
@@ -172,8 +172,6 @@ export function collectYields(state: GameState, report?: TurnReport): void {
     player.gold += yields.gold;
     player.sciencePool += yields.science;
     player.culturePool += yields.culture;
-    // The faithful gather, and augurs are what they gather for — see
-    // `Player.faithPool` and `explainPurchaseCost`.
     player.faithPool += yields.faith;
     // **The banks are a line of the meters too** (batch M3, `slate.ts`): a card
     // may pay contentment "for each 50 banked faith" or "for each 100 gold"
@@ -181,15 +179,6 @@ export function collectYields(state: GameState, report?: TurnReport): void {
     // empire whose happiness may have moved with it. The shadow run found this
     // one on turn 110 of a bot game, in `collectYields`' own banking loop.
     bumpEconomy(state);
-    // **What the caravans carried**, counted once a turn for the Richest Roads
-    // reckoning (design ledger Entry VI). Counted *here* and nowhere else,
-    // because this is the one place a route's yields are banked rather than
-    // previewed: `cityRouteYields` is folded into `explainCity` on every estimate
-    // the panel draws, and a counter raised there would count a hover. Reset at
-    // the age's turn-over — see `Player.routeYieldsThisAge`.
-    for (const line of cityRouteYields(state, city)) {
-      player.routeYieldsThisAge += line.food + line.production + line.gold;
-    }
   }
 
   // **The empire's own lines, banked once per player** after every city has
@@ -227,16 +216,6 @@ export function collectYields(state: GameState, report?: TurnReport): void {
     player.faithPool += empire.faith;
     // The banks are a line of the meters too — see `collectYields` (batch M3).
     bumpEconomy(state);
-    // **What the caravans carried**, counted here for the reason the city loop
-    // counts its own: this is the one place these figures are *banked* rather
-    // than previewed. The route lines' own figures, before the stage — a
-    // reckoning of what the caravans brought in is a fact about the caravans,
-    // and the city loop above counts its half the same way (`cityRouteYields`,
-    // before that town's two multiplications).
-    for (const line of lines) {
-      if (line.origin !== 'route') continue;
-      player.routeYieldsThisAge += line.gold + line.science + line.culture;
-    }
   }
 
   // And **last of all**, the creditors. Placed at the very end of the phase for

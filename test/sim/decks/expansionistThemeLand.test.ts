@@ -21,23 +21,14 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { applyCommand } from '../../../src/sim/commands';
 import { foundCityAt, ownedTiles, refreshCityDerived } from '../../../src/sim/cities';
-import { commissionFigure, runCommissions } from '../../../src/sim/commissions';
-import {
-  chargesLeft,
-  improvementError,
-  improvementErrorAt,
-  improvementYieldDelta,
-  payWorkLaidRiders,
-} from '../../../src/sim/improvements';
-import { type Tile, raiseImprovement, razeImprovement, tileIndex, tileNeighbors } from '../../../src/sim/map';
+import { runCommissions } from '../../../src/sim/commissions';
+
+import { type Tile, raiseImprovement } from '../../../src/sim/map';
 import { HEX_MARK_IDS, type HexMarkId, RULES } from '../../../src/sim/rulesData';
-import { type City, type GameState, bumpRevision, createUnit, playerById } from '../../../src/sim/state';
+import { type City, type GameState, bumpRevision, playerById } from '../../../src/sim/state';
 import {
-  cityScopeAdmits,
   describeCard,
-  explainCardPercentYields,
   groundFactsFor,
   stripRefs,
   tileConditionHolds,
@@ -47,7 +38,6 @@ import {
   type OrderId,
   type TileCondition,
   orderDef,
-  orderIsDealt,
 } from '../../../src/sim/statecraftData';
 import { explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
 import { at, bareState } from '../improvementHelpers';
@@ -61,14 +51,6 @@ function slot(state: GameState, playerId: number, id: string): void {
   bumpRevision(state);
 }
 
-/** Puts a charter in this seat's collection: a charter takes no chair. */
-function hold(state: GameState, playerId: number, id: string): void {
-  const sc = playerById(state, playerId)!.statecraft;
-  const card = id as OrderId;
-  if (!sc.orders.includes(card)) sc.orders.push(card);
-  bumpRevision(state);
-}
-
 /** One town of the given size for this seat, with an empty queue. */
 function town(state: GameState, col: number, row: number, population: number, playerId = 0): City {
   const city = foundCityAt(state, playerId, at(state, col, row));
@@ -78,12 +60,6 @@ function town(state: GameState, col: number, row: number, population: number, pl
   refreshCityDerived(state, city);
   bumpRevision(state);
   return city;
-}
-
-/** Hands a hex to a town, as its borders growing there would. */
-function own(state: GameState, city: City, tile: Tile): void {
-  state.tileOwner[tileIndex(state.map, tile.col, tile.row)] = city.id;
-  bumpRevision(state);
 }
 
 /** The hexes a town owns, its own centre left out. */
@@ -114,19 +90,6 @@ function withGoals(id: string, goals: CommissionGoal[], run: () => void): void {
   } finally {
     spec.goals = before;
   }
-}
-
-/** Builds with a worker through the command, and says whether it was taken. */
-function build(state: GameState, col: number, row: number, improvement: string): { ok: boolean; error?: string } {
-  const worker = createUnit(state, 0, 'worker', col, row);
-  bumpRevision(state);
-  const result = applyCommand(state, {
-    type: 'buildImprovement',
-    playerId: 0,
-    unitId: worker.id,
-    improvement: improvement as never,
-  });
-  return result.ok ? { ok: true } : { ok: false, error: result.error };
 }
 
 /** Every test a tile condition asks, nested ones included. */
@@ -175,206 +138,6 @@ describe('the Expansionist batch E9: the three new hex marks', () => {
       expect(tests, id).not.toContain('standingSince');
       if (tests.includes('tended')) expect(tests, id).toContain('improved');
     }
-  });
-});
-
-describe('the Expansionist batch E9: The Burning Season', () => {
-  function board(): { state: GameState; city: City; field: Tile; bare: Tile } {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    const [field, bare] = ring(state, city);
-    work(state, field!, 'farm', 7);
-    hold(state, 0, 'theBurningSeason');
-    return { state, city, field: field!, bare: bare! };
-  }
-
-  it('burns a farm: the farm and its age stay, and the hex gains +1 food while it is improved', () => {
-    const { state, field } = board();
-    const stamp = field.improvedOn;
-    const before = hexPays(state, field, 'Burned land', 'food');
-    expect(before).toBe(0);
-    const worker = createUnit(state, 0, 'worker', field.col, field.row);
-    const charges = chargesLeft(worker);
-    expect(charges).toBeGreaterThan(1);
-    bumpRevision(state);
-    const result = applyCommand(state, {
-      type: 'buildImprovement',
-      playerId: 0,
-      unitId: worker.id,
-      improvement: 'burnedCountry',
-    });
-    expect(result.ok).toBe(true);
-    expect(field.improvement).toBe('farm');
-    expect(field.improvedOn).toBe(stamp);
-    expect(field.marks).toEqual(['burned']);
-    expect(hexPays(state, field, 'Burned land', 'food')).toBe(1);
-    // The worker spends a charge and its movement, as for any build.
-    expect(chargesLeft(worker)).toBe(charges - 1);
-    expect(worker.movesLeft).toBe(0);
-    // A burned farm is improved, not tended (reading 10).
-    expect(tileConditionHolds(field, { test: 'improved' })).toBe(true);
-    expect(tileConditionHolds(field, { test: 'tended' })).toBe(false);
-  });
-
-  it('lays burned country on bare ground, as before', () => {
-    const { state, bare } = board();
-    expect(build(state, bare.col, bare.row, 'burnedCountry').ok).toBe(true);
-    expect(bare.improvement).toBe('burnedCountry');
-    expect(bare.marks).toBeUndefined();
-  });
-
-  it('refuses a hex already burned, with a sentence, whatever stands there now', () => {
-    const { state, field } = board();
-    expect(build(state, field.col, field.row, 'burnedCountry').ok).toBe(true);
-    const again = build(state, field.col, field.row, 'burnedCountry');
-    expect(again.ok).toBe(false);
-    expect(again.error).toBe(`(${field.col}, ${field.row}) is already burned land`);
-    // The farm taken up: the mark stays on the ground and pays nothing, and
-    // the ground is still refused.
-    razeImprovement(field);
-    bumpRevision(state);
-    expect(field.marks).toEqual(['burned']);
-    expect(hexPays(state, field, 'Burned land', 'food')).toBe(0);
-    expect(improvementErrorAt(state, 0, field, 'burnedCountry')).toBe(
-      `(${field.col}, ${field.row}) is already burned land`,
-    );
-  });
-
-  it('keeps the row’s ground: grassland or plains with no feature (reading 9)', () => {
-    const { state, city } = board();
-    const [, , flood, desert, plains] = ring(state, city);
-    flood!.feature = 'floodplain';
-    work(state, flood!, 'farm');
-    desert!.terrain = 'desert';
-    work(state, desert!, 'farm');
-    plains!.terrain = 'plains';
-    work(state, plains!, 'farm');
-    expect(improvementErrorAt(state, 0, flood!, 'burnedCountry')).not.toBeNull();
-    expect(improvementErrorAt(state, 0, desert!, 'burnedCountry')).not.toBeNull();
-    expect(improvementErrorAt(state, 0, plains!, 'burnedCountry')).toBeNull();
-  });
-
-  it('burns a farm on a seam, because the farm that opens the seam stays', () => {
-    const { state, field } = board();
-    field.resource = 'wheat';
-    bumpRevision(state);
-    expect(improvementErrorAt(state, 0, field, 'burnedCountry')).toBeNull();
-    // Bare wheat still wants its farm.
-    const { state: other, bare } = board();
-    bare.resource = 'wheat';
-    bumpRevision(other);
-    expect(improvementErrorAt(other, 0, bare, 'burnedCountry')).not.toBeNull();
-  });
-
-  it('pays The Flood Festival for a burn on a farm too (reading 11)', () => {
-    const { state, field } = board();
-    slot(state, 0, 'theFloodFestival');
-    const player = playerById(state, 0)!;
-    const before = player.faithPool;
-    expect(build(state, field.col, field.row, 'burnedCountry').ok).toBe(true);
-    expect(player.faithPool - before).toBe(8);
-  });
-
-  it('previews the burn on a farm as the mark, not as a new work', () => {
-    const { state, field, bare } = board();
-    const ctx = yieldContextFor(state, 0);
-    const delta = improvementYieldDelta(field, 'burnedCountry', ctx);
-    expect(delta.food).toBe(1);
-    expect(delta.production).toBe(0);
-    expect(improvementYieldDelta(bare, 'burnedCountry', ctx).food).toBe(1);
-    // The worker's sheet offers it, and the reducer takes what the sheet offers.
-    const worker = createUnit(state, 0, 'worker', field.col, field.row);
-    bumpRevision(state);
-    expect(improvementError(state, worker.id, 'burnedCountry')).toBeNull();
-  });
-});
-
-describe('the Expansionist batch E9: The Marl Pits', () => {
-  /**
-   * A town at (5, 5), and a hill at (5, 2) with its six neighbours: two farms
-   * and a pasture inside the borders, a camp inside them, a farm outside them,
-   * and one bare hex inside them.
-   */
-  function board(): { state: GameState; hill: Tile; inFarm: Tile; pasture: Tile; camp: Tile; outFarm: Tile; later: Tile } {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    const hill = at(state, 5, 2);
-    hill.hills = true;
-    own(state, city, hill);
-    const around = tileNeighbors(state.map, hill);
-    expect(around).toHaveLength(6);
-    const [inFarm, pasture, camp, outFarm, later] = around;
-    for (const tile of [inFarm!, pasture!, camp!, later!]) own(state, city, tile);
-    work(state, inFarm!, 'farm');
-    work(state, pasture!, 'pasture');
-    work(state, camp!, 'camp');
-    work(state, outFarm!, 'farm');
-    return { state, hill, inFarm: inFarm!, pasture: pasture!, camp: camp!, outFarm: outFarm!, later: later! };
-  }
-
-  it('is a Tier I row with a rider on each of the two works, retired in batch DS1', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Marl Pits. The row and its riders stay for saves, so the tests below
-    // still read them. It has no type and is not dealt.
-    const def = orderDef('theMarlPits' as OrderId);
-    expect(def.band).toBe(1);
-    expect(def.retired).toBe(true);
-    expect(def.type).toBeUndefined();
-    expect(orderIsDealt('theMarlPits' as OrderId)).toBe(false);
-    expect(def.effects).toEqual([
-      { kind: 'windfallRider', occasion: 'improvementBuilt', improvement: 'mine', grant: { markBeside: 'marl' } },
-      { kind: 'windfallRider', occasion: 'improvementBuilt', improvement: 'quarry', grant: { markBeside: 'marl' } },
-    ]);
-  });
-
-  it('marks the farms and pastures beside a new mine, inside your borders, and nothing else', () => {
-    const { state, hill, inFarm, pasture, camp, outFarm, later } = board();
-    // Not seated: a mine marks nothing.
-    payWorkLaidRiders(state, 0, hill, 'mine');
-    expect(inFarm.marks).toBeUndefined();
-    slot(state, 0, 'theMarlPits');
-    expect(build(state, hill.col, hill.row, 'mine').ok).toBe(true);
-    expect(hill.improvement).toBe('mine');
-    expect(inFarm.marks).toEqual(['marl']);
-    expect(pasture.marks).toEqual(['marl']);
-    expect(camp.marks).toBeUndefined();
-    expect(outFarm.marks).toBeUndefined();
-    expect(later.marks).toBeUndefined();
-    expect(hexPays(state, inFarm, 'Marl', 'food')).toBe(1);
-    // A farm built later beside the old mine gains nothing (reading 12).
-    work(state, later, 'farm');
-    expect(later.marks).toBeUndefined();
-  });
-
-  it('marks a farm twice at most: marl, then the second marl, then nothing', () => {
-    const { state, hill, inFarm } = board();
-    slot(state, 0, 'theMarlPits');
-    payWorkLaidRiders(state, 0, hill, 'mine');
-    payWorkLaidRiders(state, 0, hill, 'quarry');
-    expect(inFarm.marks).toEqual(['marl', 'marlSecond']);
-    payWorkLaidRiders(state, 0, hill, 'mine');
-    expect(inFarm.marks).toEqual(['marl', 'marlSecond']);
-    bumpRevision(state);
-    expect(hexPays(state, inFarm, 'Marl', 'food')).toBe(1);
-    expect(hexPays(state, inFarm, 'Second marl', 'food')).toBe(1);
-    // The marks pay while a farm or pasture stands, whoever works it.
-    razeImprovement(inFarm);
-    bumpRevision(state);
-    expect(hexPays(state, inFarm, 'arl', 'food')).toBe(0);
-    work(state, inFarm, 'pasture');
-    expect(hexPays(state, inFarm, 'arl', 'food')).toBe(2);
-  });
-
-  it('joins the register of mid-turn yield changes beside the town-wide mark', () => {
-    const sources = import.meta.glob('../../../src/sim/cities.ts', {
-      eager: true,
-      query: '?raw',
-      import: 'default',
-    }) as Record<string, string>;
-    const text = Object.values(sources)[0]!;
-    expect(text).toContain('**A lasting mark on the hexes beside a work** (`markHexesBeside`');
-    const body = text.slice(text.indexOf('export function markHexesBeside('));
-    expect(body.slice(0, body.indexOf('\n}\n'))).toContain('refreshCityDerived(state, town)');
   });
 });
 
@@ -467,137 +230,10 @@ describe('the tile test asked with no ground facts', () => {
   });
 });
 
-describe('the Expansionist batch E9: The Two Harvests', () => {
-  const TENDED: TileCondition = { test: 'tended' };
-
-  function board(): { state: GameState; city: City; works: Record<string, Tile> } {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    const hexes = ring(state, city);
-    const rows = ['farm', 'terraces', 'mine', 'lumbermill', 'quarry', 'pasture'];
-    const works: Record<string, Tile> = {};
-    rows.forEach((row, index) => {
-      works[row] = hexes[index]!;
-      work(state, hexes[index]!, row);
-    });
-    return { state, city, works };
-  }
-
-  it('is built, with no deferred half left, and retired in batch DS1', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Two Harvests. The row and its rule stay for saves, so the tests below
-    // still read the rule. It is not dealt.
-    const def = orderDef('theTwoHarvests' as OrderId);
-    expect(def.retired).toBe(true);
-    expect(orderIsDealt('theTwoHarvests' as OrderId)).toBe(false);
-    expect(def.deferred).toBeUndefined();
-    expect(def.note).toBeUndefined();
-    expect(def.effects).toEqual([
-      { kind: 'rule', rule: 'fieldsTended', improvements: ['farm', 'mine', 'lumbermill'] },
-    ]);
-  });
-
-  it('counts farms, mines and lumber mills as tended for the seat, and never as wild', () => {
-    const { state, works } = board();
-    const holds = (row: string, on: TileCondition, seat = 0): boolean =>
-      tileConditionHolds(works[row]!, on, undefined, undefined, state.turn, groundFactsFor(state, seat));
-    expect(holds('farm', TENDED)).toBe(false);
-    slot(state, 0, 'theTwoHarvests');
-    expect(groundFactsFor(state, 0).tendedFields).toEqual(['farm', 'mine', 'lumbermill']);
-    // A terrace counts as a farm (`improvementCountsAs`).
-    for (const row of ['farm', 'terraces', 'mine', 'lumbermill']) expect(holds(row, TENDED), row).toBe(true);
-    for (const row of ['quarry', 'pasture']) expect(holds(row, TENDED), row).toBe(false);
-    // Improved still, and not wild (reading 14).
-    expect(holds('farm', { test: 'improved' })).toBe(true);
-    expect(holds('farm', { test: 'unimproved' })).toBe(false);
-    // The other seat's law is its own.
-    expect(holds('farm', TENDED, 1)).toBe(false);
-  });
-
-  it('pays a tended hex line on a farm, once where a card asks improved or tended', () => {
-    const { state, works } = board();
-    slot(state, 0, 'theTendedCountry');
-    expect(hexPays(state, works.farm!, 'The Tended Country', 'production')).toBe(0);
-    slot(state, 0, 'theTwoHarvests');
-    expect(hexPays(state, works.farm!, 'The Tended Country', 'production')).toBe(2);
-    expect(hexPays(state, works.quarry!, 'The Tended Country', 'production')).toBe(0);
-    // "Improved or tended" is one condition, so a farm that is both counts once.
-    const either: TileCondition = { test: 'any', of: [{ test: 'improved' }, TENDED] };
-    const ground = groundFactsFor(state, 0);
-    expect(tileConditionHolds(works.farm!, either, undefined, undefined, state.turn, ground)).toBe(true);
-  });
-
-  it('counts the fields toward the Six Gardens goal, once, and leaves the worked-tile figure alone', () => {
-    const { state, city, works } = board();
-    const garden = at(state, 5, 2);
-    own(state, city, garden);
-    work(state, garden, 'burnedCountry');
-    const worked = commissionFigure(state, 0, 'improvedTilesWorked');
-    expect(commissionFigure(state, 0, 'tendedTiles')).toBe(1);
-    slot(state, 0, 'theTwoHarvests');
-    // The garden, the farm, the terrace, the mine and the lumber mill.
-    expect(commissionFigure(state, 0, 'tendedTiles')).toBe(5);
-    expect(commissionFigure(state, 0, 'improvedTilesWorked')).toBe(worked);
-    expect(works.quarry!.improvement).toBe('quarry');
-  });
-});
-
-describe('the Expansionist batch E9: The Mountain Schools', () => {
-  function science(state: GameState, city: City): number {
-    return explainCardPercentYields(state, city)
-      .filter((line) => line.card === 'theMountainSchools' && line.yield === 'science')
-      .reduce((sum, line) => sum + line.percent, 0);
-  }
-
-  it('asks for at least two mountains inside the town’s borders, worked or not (reading 15)', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    const [first, second] = ring(state, city);
-    slot(state, 0, 'theMountainSchools');
-    expect(science(state, city)).toBe(0);
-    first!.terrain = 'mountain';
-    bumpRevision(state);
-    // Beside one mountain, which the old text paid, and one is not enough.
-    expect(science(state, city)).toBe(0);
-    // A mountain beyond the borders does not count.
-    at(state, 5, 1).terrain = 'mountain';
-    bumpRevision(state);
-    expect(science(state, city)).toBe(0);
-    second!.terrain = 'mountain';
-    bumpRevision(state);
-    expect(science(state, city)).toBe(15);
-  });
-
-  it('reads a scope with no count as one hex, as before', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    ring(state, city)[0]!.terrain = 'mountain';
-    bumpRevision(state);
-    expect(cityScopeAdmits(state, city, { test: 'terrainInBorders', terrain: 'mountain' })).toBe(true);
-    expect(cityScopeAdmits(state, city, { test: 'terrainInBorders', terrain: 'mountain', atLeast: 2 })).toBe(false);
-  });
-});
-
 describe('the Expansionist batch E9: the words', () => {
   it('prints all five cards in plain words', () => {
-    // Batch DS8: the Charter keyword comes first and says it takes no chair.
-    expect(said('theBurningSeason')).toEqual([
-      'Charter',
-      'opens the Burned Country for your workers to build',
-      'on an improved hex, the work stays, and the hex gains +1 food for the rest of the game while it stays improved; a hex takes this only once',
-    ]);
-    expect(said('theMarlPits')).toEqual([
-      'building a Mine gives every hex with a Farm or Pasture beside it, inside your borders, +1 food for the rest of the game, at most +2 food on one hex',
-      'building a Quarry gives every hex with a Farm or Pasture beside it, inside your borders, +1 food for the rest of the game, at most +2 food on one hex',
-    ]);
     expect(said('commissionBreakTheSod')).toContain(
       'Goal: work 12 improved tiles at the same time. Reward: +1 food on every hex with a Farm',
-    );
-    expect(said('theTwoHarvests')).toEqual([
-      'a Farm, Mine or Lumbermill of yours also counts as tended land for your cards, but not as wild land',
-    ]);
-    expect(said('theMountainSchools')[0]).toBe(
-      '+15% science in every city with at least 2 mountain hexes inside its borders',
     );
   });
 });

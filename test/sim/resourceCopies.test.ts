@@ -1,3 +1,5 @@
+import { useFixtures } from './resourceCopiesFixtures';
+useFixtures();
 /**
  * **The copies model** — batch R1 of `docs/strategic-resources-proposal.md`.
  *
@@ -1091,7 +1093,7 @@ describe('one rule, one place', () => {
 });
 
 /**
- * **Strategic Exports — the empire's totals doubled, and the ground untouched**
+ * **Rule input 1 — the empire's totals doubled, and the ground untouched**
  * (batch C7; the user's ruling: *"it doesn't need to modify map state, just the
  * player data on resource totals"*).
  *
@@ -1130,7 +1132,7 @@ describe('a card that doubles what a realm’s own seams supply', () => {
     expect(resourceCopies(state, 0, 'iron')).toBe(2);
     expect(resourceCopies(state, 0, 'gems')).toBe(1);
 
-    slot(state, 'strategicExports');
+    slot(state, 'commerceOpenMarket');
     expect(resourceCopies(state, 0, 'iron')).toBe(4);
     // The card's own word is *strategic*, and a luxury is not one.
     expect(resourceCopies(state, 0, 'gems')).toBe(1);
@@ -1141,7 +1143,7 @@ describe('a card that doubles what a realm’s own seams supply', () => {
   it('prices the income Widow Qing gains from extra copies separately from their use for units and trade', () => {
     const { state } = ironBench(2);
     const player = state.players[0]!;
-    const id = 'strategicExports';
+    const id = 'commerceOpenMarket';
     slot(state, id);
     const effects = orderDef(id).effects;
 
@@ -1160,7 +1162,7 @@ describe('a card that doubles what a realm’s own seams supply', () => {
   it('writes nothing on the board', () => {
     const { state } = ironBench(2);
     const before = state.map.tiles.map((tile) => tile.resourceCopies);
-    slot(state, 'strategicExports');
+    slot(state, 'commerceOpenMarket');
     expect(resourceCopies(state, 0, 'iron')).toBe(4);
     // The ground is the ground. A card that reached the tiles would have made
     // the doubling permanent and survivable by losing the card.
@@ -1174,7 +1176,7 @@ describe('a card that doubles what a realm’s own seams supply', () => {
     // seat that asked before slotting would go on being told two for the rest of
     // the turn, and a stale copy count is a unit it can or cannot build.
     expect(resourceCopies(state, 0, 'iron')).toBe(2);
-    slot(state, 'strategicExports');
+    slot(state, 'commerceOpenMarket');
     expect(resourceCopies(state, 0, 'iron')).toBe(4);
 
     // And the way back down, which is the same claim from the other side: a
@@ -1187,7 +1189,7 @@ describe('a card that doubles what a realm’s own seams supply', () => {
 
   it('carries the doubled figure to every reading of what an empire holds', () => {
     const { state, cityId } = ironBench(1);
-    slot(state, 'strategicExports');
+    slot(state, 'commerceOpenMarket');
     expect(hasResource(state, 0, 'iron')).toBe(true);
     // One seam, two copies: what is spare is counted off the doubled figure, so
     // a realm under this card fields an army the same seam could not have fed.
@@ -1203,7 +1205,7 @@ describe('a card that doubles what a realm’s own seams supply', () => {
     // comes off afterwards — never the other way round.
     const { state } = ironBench(2);
     expect(resourceCopies(state, 0, 'iron')).toBe(2);
-    slot(state, 'strategicExports');
+    slot(state, 'commerceOpenMarket');
     expect(resourceCopies(state, 0, 'iron')).toBe(4);
     expect(controlledHoldings(state, 0, 'strategic').map((row) => row.id)).toContain('iron');
   });

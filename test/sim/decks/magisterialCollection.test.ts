@@ -30,7 +30,6 @@ import {
   type WindfallPayout,
   cardProduction,
   cardRenownLines,
-  cardRouteYieldLines,
   commissionFulfilledTurn,
   describeCard,
   explainCardEmpireYields,
@@ -58,7 +57,6 @@ const ROLL_OF_THE_SENATE = 'magisterialTheRollOfTheSenate' as OrderId;
 const WONDER_OF_THE_AGE = 'magisterialTheWonderOfTheAge' as OrderId;
 const UNIVERSAL_LIBRARY = 'theUniversalLibrary' as OrderId;
 const POLYMATHS_STUDY = 'thePolymathsStudy' as OrderId;
-const TRAVELLING_PLAYERS = 'travellingPlayers' as OrderId;
 
 /** The five rows batch MG4 dealt, with the tier, rarity and type the sheet gives each. */
 const MG4_ROWS: readonly [OrderId, number, string, string][] = [
@@ -102,7 +100,7 @@ function town(state: GameState, playerId: number, col: number, row: number, popu
  * this file seats, for filling a collection. Taken in registry order.
  */
 function fillers(count: number): OrderId[] {
-  const mine = new Set<OrderId>([...MG4_ROWS.map(([id]) => id), TRAVELLING_PLAYERS]);
+  const mine = new Set<OrderId>([...MG4_ROWS.map(([id]) => id),]);
   const found = ORDER_IDS.filter(
     (id) =>
       orderIsDealt(id) && !isCharter(id) && orderDef(id).commission === undefined && !mine.has(id),
@@ -160,20 +158,11 @@ describe('Magisterial batch MG4: the rows', () => {
       expect(def.type, id).toBe(type);
       expect(def.deferred, id).toBeUndefined();
     }
-    // Travelling Players keeps its id and its tier (reading 46). Batch DS1
-    // (`docs/plans/deck-simplification-2026-11-10.md`) retired it: the row and
-    // its effect stay for saves, so the tests below still read what it pays,
-    // and it has no type and is not dealt.
-    const players = orderDef(TRAVELLING_PLAYERS);
-    expect(players.decks).toEqual(['commerce', 'magisterial']);
-    expect(players.band).toBe(2);
-    expect(players.retired).toBe(true);
-    expect(players.type).toBeUndefined();
-    expect(orderIsDealt(TRAVELLING_PLAYERS)).toBe(false);
+
   });
 
   it('prints every clause plainly, with no keyword mark left raw', () => {
-    for (const id of [...MG4_ROWS.map(([row]) => row), TRAVELLING_PLAYERS]) {
+    for (const id of [...MG4_ROWS.map(([row]) => row),]) {
       const clauses = describeCard(id);
       expect(clauses.length, id).toBeGreaterThan(0);
       for (const clause of clauses) {
@@ -191,9 +180,6 @@ describe('Magisterial batch MG4: the rows', () => {
     expect(said(WONDER_OF_THE_AGE)[1]).toBe(
       'Goal: put 1500 production into wonders or the Magnum Opus. Reward: +250 culture, and one more Wildcard chair',
     );
-    expect(said(TRAVELLING_PLAYERS)).toEqual([
-      '+2 culture per different deck among the cards you have seated, on trade routes sent from a city with a Monument and that end in another empire’s city',
-    ]);
   });
 });
 
@@ -313,38 +299,6 @@ describe('Magisterial batch MG4: the decks among the cards', () => {
     expect(decksHeldCount(state, 0, false)).toBe(6);
     expect(townPercent(state, capital, POLYMATHS_STUDY, 'science')).toBe(40);
     expect(townPercent(state, other, POLYMATHS_STUDY, 'production')).toBe(40);
-  });
-
-  it('Travelling Players pays a foreign route from a Monument town +2 culture for each deck among the seated cards', () => {
-    const state = bareState(20, 10);
-    const home = town(state, 0, 3, 5);
-    const second = town(state, 0, 3, 8);
-    const abroad = town(state, 1, 14, 5);
-    home.buildings.push('monument');
-    second.buildings.push('monument');
-    bumpRevision(state);
-    slot(state, 0, TRAVELLING_PLAYERS);
-    const culture = (from: City, to: City): number =>
-      cardRouteYieldLines(state, from, to)
-        .filter((line) => line.card === TRAVELLING_PLAYERS)
-        .reduce((sum, line) => sum + line.culture, 0);
-    // The card itself is Commerce and Magisterial: two decks.
-    expect(culture(home, abroad)).toBe(4);
-    // A card held and not seated does not count (reading 8).
-    hold(state, 0, cardOfDecks('expansionist'));
-    expect(culture(home, abroad)).toBe(4);
-    // Seated cards do: the cards of no deck make one more, and a Dominion card
-    // another.
-    slot(state, 0, cardOfDecks());
-    expect(culture(home, abroad)).toBe(6);
-    slot(state, 0, cardOfDecks('dominion'));
-    expect(culture(home, abroad)).toBe(8);
-    // A route between two of your own towns is not foreign, and a town with no
-    // Monument sends nothing.
-    expect(culture(home, second)).toBe(0);
-    home.buildings = home.buildings.filter((id) => id !== 'monument');
-    bumpRevision(state);
-    expect(culture(home, abroad)).toBe(0);
   });
 });
 

@@ -106,19 +106,19 @@ const BADGES_SOURCE = (() => {
 
 describe('every named badge cell exists (the trireme bug of 2026-08-30)', () => {
   it('resolves the full leader-expanded roster to existing atlas cells', () => {
-    expect(UNIT_TYPE_IDS).toHaveLength(71);
+    expect(UNIT_TYPE_IDS).toHaveLength(61);
     for (const type of UNIT_TYPE_IDS) {
       expect(BADGE_CELLS, `${type} has no badge in the atlas`).toContain(badgeClassFor(type));
     }
   });
 
   it.each([
-    ['apostle', 'religious'], ['canoness', 'religious'],
+    ['apostle', 'religious'],
     ['trader', 'trader'], ['rihlaCaravan', 'trader'],
     ['worker', 'worker'], ['prophet', 'prophet'], ['greatPerson', 'greatPerson'],
   ] as const)('identifies %s as %s without confusing its shared sculpt class', (type, badge) => {
     expect(badgeClassFor(type)).toBe(badge);
-    if (type === 'apostle' || type === 'canoness' || type === 'trader' || type === 'rihlaCaravan') {
+    if (type === 'apostle' || type === 'trader' || type === 'rihlaCaravan') {
       expect(modelClassFor(type)).toBe('worker');
       expect(badgeClassFor(type)).not.toBe(badgeClassFor('worker'));
     }
@@ -378,7 +378,7 @@ describe('the badge atlas layout', () => {
    * answered by the *rules* ahead of it, and a test that read the table would
    * miss the two rows most likely to break.
    */
-  it('gives each of the twenty-seven unit types a badge no other type wears', () => {
+  it('gives each of the listed unit types a badge no other type wears', () => {
     const roster: UnitTypeId[] = [
       'warrior',
       'scout',
@@ -398,7 +398,7 @@ describe('the badge atlas layout', () => {
       'longswordsman',
       'trebuchet',
       'trader',
-      'augur',
+
       // Religion v2's second called piece. It wore the augur's own candle until
       // the prophet's verbs arrived; the ruling that it must not is on
       // `badgeClassFor`, and it is the *rules* clause rather than the art
@@ -426,14 +426,14 @@ describe('the badge atlas layout', () => {
       expect(taken, `${type} and ${String(taken)} share the ${badge} badge`).toBeUndefined();
       badges.set(badge, type);
     }
-    expect(badges.size).toBe(27);
+    expect(badges.size).toBe(26);
     // Twenty-one types, twenty-one cells — and since the naval line the atlas is
     // eighteen longer, which is the one place this claim had to give. Twelve of
     // those cells are worn by the twelve hulls (the sweep below), and the three
     // class fallbacks are deliberately unworn by any *current* row: they are
     // what a naval row added with no `canton` would get, which is the same
     // insurance `badgeClassFor`'s fourth clause exists to provide.
-    expect(BADGE_CELLS.length).toBe(badges.size + 18);
+    expect(BADGE_CELLS.length).toBe(badges.size + 19);
   });
 
   /**
@@ -454,7 +454,7 @@ describe('the badge atlas layout', () => {
     // hulls: a unique is a roster row and wears its rig and canton like any
     // other, which is the whole of what this holds.
     const hulls = UNIT_TYPE_IDS.filter((id) => unitDef(id).category === 'naval');
-    expect(hulls).toHaveLength(14);
+    expect(hulls).toHaveLength(13);
     const worn = new Set<string>();
     for (const type of hulls) {
       const def = unitDef(type);
@@ -513,7 +513,6 @@ describe('the badge atlas layout', () => {
   it('badges the prophet off its own row, ahead of the augur\'s candle', () => {
     expect(unitDef('prophet').prophesies).toBe(true);
     expect(badgeClassFor('prophet')).toBe('prophet');
-    expect(badgeClassFor('augur')).toBe('religious');
     // The art table has nothing to say about either, which is the fence: what a
     // piece *does* is the simulation's fact.
     expect('prophet' in VIEW3D.badges.byUnitType).toBe(false);

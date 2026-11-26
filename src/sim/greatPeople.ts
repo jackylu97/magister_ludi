@@ -67,7 +67,6 @@ import {
 import {
   foldEmpireRates,
 } from './yields/empire';
-import { awardBeadOccasion } from './beads';
 import {
   FAMILIES,
   type Family,
@@ -918,17 +917,7 @@ export function settleGreatPersonChoice(
   // The next person spends The Peregrini's discount, however this one was called
   // (batch DT16; `Player.personDiscount`).
   delete player.personDiscount;
-  // The Bead Race's per-age counter — the Dynasty's deed and the Most Called
-  // reckoning. Reset in exactly one place, when the world's age turns over
-  // (`openBeadAge`), because a reckoning of the age is a question about the age.
-  player.greatPeopleThisAge += 1;
-
   const def = greatPersonDef(id);
-  // **The first of each family**, a bead occasion the Triumph table has no word
-  // for. Announced here, in the mechanism, so an AI that calls a name earns it
-  // too; the family rides along because "the first artist" is four data rows
-  // rather than a fifth scope (see `awardBeadOccasion`).
-  awardBeadOccasion(state, player.id, 'greatPersonRecruited', def.family);
   // **The family's own count, and the moment the cards pay on** (Dominion batch
   // D5, The Mural Crown). The count is raised first, so a general gained now
   // counts toward its own payout (the triage's reading 33). A count reads the

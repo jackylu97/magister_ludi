@@ -6,7 +6,7 @@
  * Eight charters open a charter technology, and knowing that technology lets
  * the seat build something nobody else can: five new buildings (the
  * Specularium, the Mouseion, the Aldine Press, the Bimaristan and the Tophane),
- * the Scriptorium and the Bastion, and the Physic Garden, a worker row. Herbals
+ * the Scriptorium, and the Physic Garden, a worker row. Herbals
  * also pays happiness for each garden, and Printing gives one more trade route.
  * What this file checks:
  *
@@ -40,7 +40,6 @@ import {
   type GameState,
   addBuilding,
   bumpRevision,
-  createUnit,
   playerById,
 } from '../../../src/sim/state';
 import { describeCard, stripRefs } from '../../../src/sim/statecraft';
@@ -49,8 +48,6 @@ import {
   cardProduction,
   cardRouteYieldLines,
   cardUnitStamp,
-  cardUnitStat,
-  explainCardPercentYields,
 } from '../../../src/sim/statecraft/evaluator';
 import { type OrderId, isCharter, orderDef, orderIsDealt } from '../../../src/sim/statecraftData';
 import { buildError, gatingTech, isUnlocked, researchError } from '../../../src/sim/tech';
@@ -131,10 +128,8 @@ const GIFTS: readonly { charter: OrderId; tech: TechId; building?: BuildingId }[
   { charter: 'theGlassmakersCharter', tech: 'optics', building: 'specularium' },
   { charter: 'theLibrariansCharter', tech: 'cataloguing', building: 'mouseion' },
   { charter: 'thePaperMakersCharter', tech: 'papermaking', building: 'scriptorium' },
-  { charter: 'thePhysiciansCharter', tech: 'medicine', building: 'bimaristan' },
   { charter: 'thePrintersCharter', tech: 'printing', building: 'aldinePress' },
   { charter: 'theGunfoundersCharter', tech: 'gunfounding', building: 'tophane' },
-  { charter: 'theMilitaryEngineersCharter', tech: 'militaryArchitecture', building: 'bastion' },
 ];
 
 describe('the register', () => {
@@ -190,14 +185,14 @@ describe('the register', () => {
   });
 
   it('gives each new row a size and never a figure, and the Mouseion its premium', () => {
-    for (const id of ['specularium', 'mouseion', 'greatArchive', 'aldinePress', 'bimaristan', 'tophane'] as BuildingId[]) {
+    for (const id of ['specularium', 'mouseion', 'greatArchive', 'aldinePress', 'tophane'] as BuildingId[]) {
       const def = buildingDef(id) as unknown as Record<string, unknown>;
       expect(def['size'], id).toBeDefined();
       expect(def['cost'], id).toBeUndefined();
       expect(def['column'], id).toBeUndefined();
     }
     // The three great houses, and the two city buildings.
-    for (const id of ['mouseion', 'greatArchive', 'aldinePress', 'bimaristan', 'tophane'] as BuildingId[]) {
+    for (const id of ['mouseion', 'greatArchive', 'aldinePress', 'tophane'] as BuildingId[]) {
       expect(buildingDef(id).oncePerEmpire, id).toBe(true);
       expect(buildingDef(id).empireBuilding, id).toBe(true);
     }
@@ -208,11 +203,9 @@ describe('the register', () => {
     expect(buildingDef('mouseion').costPercent).toBe(30);
   });
 
-  it('opens the Scriptorium and the Bastion by their technologies, not by a card or a later age', () => {
+  it('opens the Scriptorium by their technologies, not by a card or a later age', () => {
     expect(buildingDef('scriptorium').unlockedByCard).toBeUndefined();
     expect(buildingDef('scriptorium').column).toBeUndefined();
-    expect(buildingDef('bastion').awaitsTech).toBeUndefined();
-    expect(buildingDef('bastion').column).toBeUndefined();
   });
 });
 
@@ -393,25 +386,6 @@ describe('what each building does', () => {
     expect(printed()[0]!.slots).toBe(1);
   });
 
-  it('Bimaristan: a quarter more food in its town, and no healing since batch DS6', () => {
-    // Batch DS6 cut the ten more healing a turn for units in your land.
-    const state = bench();
-    const city = town(state, 0, 4, 5);
-    const other = town(state, 0, 12, 5);
-    learn(state, 0, 'medicine');
-    const home = createUnit(state, 0, 'warrior', 5, 5);
-    expect(cardUnitStat(state, home, 'heal')).toBe(0);
-    raise(state, city, 'bimaristan');
-    const food = (target: City) =>
-      explainCardPercentYields(state, target).filter(
-        (line) => line.source.includes('Bimaristan') && line.yield === 'food',
-      );
-    expect(food(city).map((line) => line.percent)).toEqual([25]);
-    expect(food(other)).toEqual([]);
-    expect(cardUnitStat(state, home, 'heal')).toBe(0);
-    expect(buildingDef('bimaristan').effects!.map((effect) => effect.kind)).toEqual(['percentYields']);
-  });
-
   it('Tophane: soldiers raised in its town start four stronger, and it raises them fifty percent faster', () => {
     const state = bench();
     const city = town(state, 0, 4, 5);
@@ -429,11 +403,8 @@ describe('what each building does', () => {
     expect(faster(other, 'swordsman')).toEqual([]);
   });
 
-  it('Scriptorium and Bastion: priced at their technologies’ columns', () => {
+  it('Scriptorium: priced at their technologies’ columns', () => {
     expect(explainBuildingCost('scriptorium')[1]!.source).toMatch(/^Column 7 /);
-    // Column 10 since batch TT2 moved Castellany, the charter row's parent,
-    // from column 10 to column 9.
-    expect(explainBuildingCost('bastion')[1]!.source).toMatch(/^Column 10 /);
   });
 });
 

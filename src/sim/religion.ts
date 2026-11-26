@@ -160,7 +160,6 @@ import {
 // The one reader of a card row's clauses for "which card teaches this verb",
 // asked by `riteTeachingCard`. Straight from the evaluator, as `levies.ts`
 // imports its readings, so the index needs no new line.
-import { effectsGrantAbility } from './statecraft/evaluator';
 // Expansionist batch E12: what a town holds, a card's grants included.
 import { townHoldsBuilding, townShelf } from './statecraft/evaluator';
 // Devotion batch DV7: a card's price on an act of the clergy (The Anchorites),
@@ -197,7 +196,6 @@ import { type ImprovementId, workForFamily } from './improvementData';
 import { improvementErrorAt } from './improvements';
 import { nextFloat } from './rng';
 import { RULES } from './rulesData';
-import { awardBeadOccasion, awardOrderBeads } from './beads';
 import { awardOccasion } from './triumphs';
 import { unitDef, unitMaxHp } from './unitData';
 // The empire's live share of a piece's maximum health — iron's ten points (R2).
@@ -311,70 +309,6 @@ export function beliefPool(_state: GameState, player: Player): BeliefId[] {
   );
 }
 
-// --- buying an agent --------------------------------------------------------
-
-/**
- * Buying an augur lives in `purchase.ts` now (M9, ledger Entry XXIX).
- *
- * It was written here, in the religion pass, as `explainUnitCost`'s shape in a
- * bank — currency-agnostic in shape and faith-funded in fact, "because the M9
- * gold purchases are the same transaction". They are, and they arrived, so the
- * transaction moved to a module of its own rather than growing a second one:
- * `explainPurchaseCost`, `purchaseError` and `purchaseItemAt` are the same three
- * functions, one bank wider. The augur's own rule did not change and is still a
- * fact about its roster row — `purchase: { currency: "faith", exclusive: true }`
- * — which is what makes `buildError` refuse the production queue and what keeps
- * gold away from it without gold knowing what an augur is.
- */
-
-
-// --- consecration -----------------------------------------------------------
-
-/** Is this piece an augur — a unit whose charges are rites? */
-export function isAugur(unit: Unit): boolean {
-  return unitDef(unit.type).consecrates === true;
-}
-
-// `augurHasActed` stood here until 2026-09-06 — "a rite is the augur's whole
-// turn", read off `movesLeft`. The faith ladder took the consecration over and
-// the verb refuses always (`consecrateError` below), so the sentence had no
-// reader left: a rule nothing asks is a rule that quietly stops being true. The
-// reading it made is one line (`unit.movesLeft <= 0`) and every other piece in
-// the game makes it, so a returning verb writes it again rather than inheriting
-// a function whose docblock outlived the rule.
-
-/**
- * Why this augur cannot consecrate — **always**, since the faith ladder took the
- * consecration over (`docs/history/fewer-things.md` §3, ruled 2026-09-06).
- *
- * The verb is **retired, not deleted**, and the distinction is the whole of why
- * this function still exists and still opens with the ownership clauses. A
- * command in an old log has to be *refused*, not crash; a piece already standing
- * on a board has to have a sentence beside its greyed row; and a reducer arm
- * that had been deleted would have taken the exhaustiveness idiom's guarantee
- * with it. So the gate stands, the refusals a player would think of are asked in
- * their old order so a hand-edited log still gets the honest sentence, and the
- * last one is the design's: a god arrives when the bank crosses a rung
- * (`openFaithLadder`), not when a piece is walked to a town and spent.
- *
- * `consecrateAt` is untouched below it and unreachable, which is deliberate:
- * the day the design wants an agent-bought god back, this clause comes out and
- * nothing else moves.
- */
-export function consecrateError(
-  state: GameState,
-  playerId: number,
-  unitId: number,
-): string | null {
-  const player = playerById(state, playerId);
-  if (!player) return `No player with id ${String(playerId)}`;
-  const unit = unitById(state, unitId);
-  if (!unit) return `No unit with id ${String(unitId)}`;
-  if (unit.ownerId !== playerId) return `Unit ${unit.id} does not belong to player ${playerId}`;
-  if (!isAugur(unit)) return `A ${unitDef(unit.type).name} cannot consecrate`;
-  return 'Your gods arrive on their own, once your faith is deep enough';
-}
-
 /**
  * Deals one belief offer: `offerSize` gods from the pool, without replacement.
  *
@@ -396,22 +330,6 @@ export function drawBeliefOffer(state: GameState, player: Player, reroll = false
       offerSize(state, player.id, 'belief', reroll),
     ),
   };
-}
-
-/**
- * Spends the augur and opens the offer. Validates nothing — `consecrateError` is
- * the rule and the command asks it first.
- *
- * The unit goes **first**, for `claimDiscoveryAt`'s reason exactly: the draw
- * below advances `state.rng`, and a throw between the two that left the augur
- * standing would be an augur that can deal a second hand from a moved generator.
- * Spend, then deal.
- */
-export function consecrateAt(state: GameState, player: Player, unit: Unit): BeliefOffer {
-  removeUnit(state, unit.id);
-  const offer = drawBeliefOffer(state, player);
-  player.pantheon.pending = offer;
-  return offer;
 }
 
 // --- the faith ladder -------------------------------------------------------
@@ -1320,12 +1238,10 @@ export function availableRites(state: GameState, playerId: number): RiteId[] {
  * that reads `CardEffect.kind`.
  */
 export function riteTeachingCard(rite: RiteId): OrderId | null {
-  const ability = riteAbility(rite);
   for (const id of ORDER_IDS) {
     const def = orderDef(id);
     if (def.retired === true) continue;
     if (def.charter?.unlocks.rites?.includes(rite) === true) return id;
-    if (effectsGrantAbility(def.effects, ability)) return id;
   }
   return null;
 }
@@ -2544,7 +2460,6 @@ export function foundReligion(state: GameState, player: Player): Religion {
   // it is hooked here rather than at `awardOccasion` (design ledger Entry VI).
   // In the *mechanism* beside the register write, for `awardFoundingTriumphs`'
   // reason: an AI that founds a faith earns what a player would.
-  awardBeadOccasion(state, player.id, 'religionFounded');
   return religion;
 }
 
@@ -3364,7 +3279,6 @@ export function proclaimAt(state: GameState, player: Player, unit: Unit): Procla
   const townsInReach = state.cities.filter((town) => town.ownerId === player.id &&
     wrappedDistance(state.map, eye, tileHex(getTileAt(state.map, town.col, town.row)!)) <= range).map((town) => town.id);
   payOccasionRiders(state, player, 'proclamationMade', unit, { townsInReach });
-  awardOrderBeads(state, player.id, 'proclamationMade');
   return report;
 }
 

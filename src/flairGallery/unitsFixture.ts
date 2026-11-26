@@ -17,7 +17,7 @@ export const UNIT_REVIEW_TYPES = [
 export type UnitReviewType = typeof UNIT_REVIEW_TYPES[number];
 
 export const INFANTRY_VARIANT_TYPES = [
-  'swordsman', 'legionary', 'longswordsman', 'fireLance', 'khopesh', 'eagleWarrior',
+  'swordsman', 'legionary', 'longswordsman', 'fireLance', 'eagleWarrior',
 ] as const satisfies readonly UnitTypeId[];
 export const INFANTRY_REVIEW_TYPES = ['warrior', ...INFANTRY_VARIANT_TYPES] as const;
 export type InfantryReviewType = typeof INFANTRY_REVIEW_TYPES[number];
@@ -29,7 +29,6 @@ export const INFANTRY_VIEWS = {
   legionary: { col: 7, row: 3, label: 'Legionary', note: 'A broad shield and restrained helmet crest distinguish the legionary.' },
   longswordsman: { col: 9, row: 3, label: 'Longswordsman', note: 'A longer blade and enclosed helmet extend the accepted infantry family.' },
   fireLance: { col: 4, row: 5, label: 'Fire lance', note: 'An upright lance with a tube tip reads beside the other infantry weapons.' },
-  khopesh: { col: 6, row: 5, label: 'Khopesh', note: 'A curved blade identifies the khopesh without relying on owner colour.' },
   eagleWarrior: { col: 8, row: 5, label: 'Eagle warrior', note: 'A compact eagle headpiece distinguishes this infantry variant.' },
 } as const satisfies Record<InfantryReviewType, { col: number; row: number; label: string; note: string }>;
 
@@ -38,8 +37,6 @@ export const POLEARM_VIEWS = {
   phalanx: { col: 6, row: 3, label: 'Phalanx', note: 'A broad round shield and longer spear.' },
   spearWall: { col: 9, row: 3, label: 'Spear wall', note: 'A tall shield with an ivory spine.' },
   pikeman: { col: 3, row: 5, label: 'Pikeman', note: 'The longest pike, a small heater shield and a nasal guard.' },
-  fubing: { col: 6, row: 5, label: 'Fubing', note: 'A broad spearhead, small buckler and short enamel pennant.' },
-  ponticPeltast: { col: 9, row: 5, label: 'Pontic peltast', note: 'A light javelin and crescent shield.' },
 } as const;
 export const RANGED_VIEWS = {
   archer: { col: 3, row: 3, label: 'Archer', note: 'The accepted archer anchors the ranged line.' },
@@ -53,16 +50,12 @@ export const CAVALRY_VIEWS = {
   cataphract: { col: 6, row: 2, label: 'Cataphract', note: 'Layered enamel neck armour and a long lance.' },
   knight: { col: 9, row: 2, label: 'Knight', note: 'A heater shield and upright lance on the shared knight bust.' },
   knightsTemplar: { col: 3, row: 4, label: 'Knights Templar', note: 'An ivory cross on the enamel shield.' },
-  tangCavalry: { col: 6, row: 4, label: 'Tang cavalry', note: 'Banded armour and a short forked pennant.' },
-  chanyuGuard: { col: 9, row: 4, label: 'Chanyu guard', note: 'A shield, long bannered lance and enamel armour.' },
   gendarme: { col: 3, row: 6, label: 'Gendarme', note: 'The longest lance, a crest and fitted neck armour.' },
   mandekalu: { col: 6, row: 6, label: 'Mandekalu', note: 'Ivory quilting across the enamel barding.' },
   chariot: { col: 9, row: 6, label: 'Chariot', note: 'An open carriage with spoked wheels and a spear.' },
-  scythedChariot: { col: 6, row: 8, label: 'Scythed chariot', note: 'Ivory scythes extend from the carriage axle.' },
 } as const;
 export const MOUNTED_RANGED_VIEWS = {
   horseArcher: { col: 3, row: 3, label: 'Horse archer', note: 'The approved ivory horse bust, bow and quiver.' },
-  whistlingArrow: { col: 6, row: 3, label: 'Whistling arrow', note: 'A tall display arrow with an ivory whistle bulb.' },
   xiongnuHorseArcher: { col: 9, row: 3, label: 'Keshig', note: 'A fringed enamel saddlecloth beneath the shared bow and horse.' },
   camelArcher: { col: 4, row: 5, label: 'Camel archer', note: 'A curved camel neck and blunt muzzle above a low saddlecloth.' },
   chariotArcher: { col: 8, row: 5, label: 'Chariot archer', note: 'An open wheeled carriage with an upright bow and arrows.' },
@@ -98,7 +91,6 @@ export const NAVAL_HEAVY_VIEWS = {
   towerShip: { col: 6, row: 3, label: 'Tower ship', note: 'Three masts and a forward fighting tower.' },
   carrack: { col: 9, row: 3, label: 'Carrack', note: 'Four masts and a broad raised sterncastle.' },
   shipOfTheLine: { col: 3, row: 5, label: 'Ship of the line', note: 'Five masts and two rows of broadside guns.' },
-  treasureShip: { col: 6, row: 5, label: 'Treasure ship', note: 'Four masts and paired gilt deckhouses.' },
 } as const;
 export const NAVAL_RANGED_VIEWS = {
   fireShip: { col: 3, row: 3, label: 'Fire ship', note: 'Three masts, a brazier and bronze fire nozzles.' },
@@ -106,11 +98,9 @@ export const NAVAL_RANGED_VIEWS = {
   frigate: { col: 9, row: 3, label: 'Frigate', note: 'Five masts above a long gunned hull.' },
 } as const;
 export const FAITH_VIEWS = {
-  augur: { col: 3, row: 3, label: 'Augur (retired)', note: 'Compatibility piece only: a low ivory cap, offering bowl and curved divining staff.' },
   prophet: { col: 6, row: 3, label: 'Prophet', note: 'The approved mitre, solar staff and closed book.' },
   apostle: { col: 9, row: 3, label: 'Apostle', note: 'A compact mitre, closed book and curved ivory crozier.' },
   inquisitor: { col: 4, row: 5, label: 'Inquisitor', note: 'An enamel hood, sealed book and diamond-topped staff.' },
-  canoness: { col: 8, row: 5, label: 'Canoness', note: 'An ivory-banded veil, open choir book and halo standard.' },
 } as const;
 export const CARAVAN_VIEWS = {
   trader: { col: 4, row: 4, label: 'Caravan', note: 'The approved covered wagon on four spoked wheels.' },
@@ -172,7 +162,7 @@ export const UNIT_CONTEXT_VIEWS = {
   wagonHills: { col: 12, row: 12, label: 'Trader · hills', note: 'The wagon wheels meet the slope without adding a display pedestal.' },
 } as const;
 export type UnitReviewContext = keyof typeof UNIT_CONTEXT_VIEWS;
-export const UNIT_REVIEW_LEADERS = ['pachacuti', 'taizong', 'hypatiaOfAlexandria'] as const satisfies readonly LeaderId[];
+export const UNIT_REVIEW_LEADERS = ['pachacuti', 'qinShiHuang', 'sejongTheGreat'] as const satisfies readonly LeaderId[];
 export type UnitReviewLeader = typeof UNIT_REVIEW_LEADERS[number];
 
 /** Real roster ids: the renderer reads Unit.person to select the family. */

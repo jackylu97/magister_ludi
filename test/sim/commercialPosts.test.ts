@@ -1,3 +1,5 @@
+import { useFixtures } from './commercialPostsFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import { foundCityAt } from '../../src/sim/cities';
@@ -150,7 +152,7 @@ describe('a trading post belongs to one empire', () => {
 
     // A declaration ends the route and sweeps it (`cancelRoutesBetween` goes
     // through `endRoute`, which is where a post would be dropped if war could
-    // drop one). Entrenched Interests' second sentence is that it cannot.
+    // drop one). Rule input 2' second sentence is that it cannot.
     // The caravan a war would send home is the one running between the two,
     // either way round (`routesBetween`, the Declare war card's reading).
     expect(routesBetween(state, 0, 1).map((unit) => unit.id)).toEqual([trader.id]);
@@ -223,16 +225,16 @@ describe('a card may pay another empire', () => {
     ).toBe(false);
   });
 
-  it('pays The Foreign Factor to both sides off the same posts, and stops for war', () => {
+  it('pays Rule input 1 to both sides off the same posts, and stops for war', () => {
     const { state, home, partner, trader } = pair();
-    holds(state, 0, 'theForeignFactor');
+    holds(state, 0, 'commerceOpenMarket');
     expect(applyCommand(state, send(0, trader.id, home.id, partner.id)).ok).toBe(true);
     state.turn += TERM;
 
     // The host's gold arrives in the host's own card lines, named for the card
     // and for the empire that pays it.
     const hostLines = explainCardCityYields(state, partner);
-    const grant = hostLines.filter((line) => line.source.includes('The Foreign Factor'));
+    const grant = hostLines.filter((line) => line.source.includes('Rule input 1'));
     expect(grant).toHaveLength(1);
     expect(grant[0]!.gold).toBe(2);
     expect(grant[0]!.source).toContain(playerById(state, 0)!.name);
@@ -241,7 +243,7 @@ describe('a card may pay another empire', () => {
     // the empire that holds the card does not pay itself twice.
     expect(
       explainCardCityYields(state, home).some((line) =>
-        line.source.includes('The Foreign Factor'),
+        line.source.includes('Rule input 1'),
       ),
     ).toBe(false);
 
@@ -253,7 +255,7 @@ describe('a card may pay another empire', () => {
     openWar(state, 0, 1);
     expect(
       explainCardCityYields(state, partner).some((line) =>
-        line.source.includes('The Foreign Factor'),
+        line.source.includes('Rule input 1'),
       ),
     ).toBe(false);
     expect(foreignPostCities(state, 0)).toBe(0);
@@ -264,18 +266,18 @@ describe('a card may pay another empire', () => {
     // The determinism claim, stated as the thing that could go wrong: A's card
     // pays B's town and B's card pays A's town. Each town's fold reads only the
     // other empire's *cards*, never the other town's totals, so the order of
-    // asking changes nothing. The Foreign Factor since batch DS4, because no
+    // asking changes nothing. Rule input 1 since batch DS4, because no
     // route row pays a host any more.
     const { state, home, partner } = pair();
     const ripe = state.turn - TERM;
     partner.posts = [{ by: 0, since: ripe }];
     home.posts = [{ by: 1, since: ripe }];
     bumpRevision(state);
-    holds(state, 0, 'theForeignFactor');
-    holds(state, 1, 'theForeignFactor');
+    holds(state, 0, 'commerceOpenMarket');
+    holds(state, 1, 'commerceOpenMarket');
 
     const named = (city: City) =>
-      explainCardCityYields(state, city).filter((line) => line.source.includes('The Foreign Factor'));
+      explainCardCityYields(state, city).filter((line) => line.source.includes('Rule input 1'));
     const toThem = named(partner);
     const toUs = named(home);
     expect(toThem).toHaveLength(1);
@@ -293,9 +295,9 @@ describe('a card may pay another empire', () => {
 });
 
 describe('the two cards that read a post without reading its income', () => {
-  it('pays Entrenched Interests in a rival’s streets, and goes on paying at war', () => {
+  it('pays Rule input 2 in a rival’s streets, and goes on paying at war', () => {
     const { state, home, partner, trader } = pair();
-    holds(state, 0, 'entrenchedInterests');
+    holds(state, 0, 'commerceSaltTithes');
     expect(applyCommand(state, send(0, trader.id, home.id, partner.id)).ok).toBe(true);
     state.turn += TERM;
 
@@ -311,7 +313,7 @@ describe('the two cards that read a post without reading its income', () => {
     };
     const named = () =>
       cardCombatLines(state, situation).filter((line) =>
-        line.source.includes('Entrenched Interests'),
+        line.source.includes('Rule input 2'),
       );
     expect(named()).toHaveLength(1);
     expect(named()[0]!.amount).toBe(3);
@@ -328,12 +330,12 @@ describe('the two cards that read a post without reading its income', () => {
     const away = createUnit(state, 0, 'warrior', elsewhere.col, elsewhere.row);
     expect(
       cardCombatLines(state, { ...situation, unit: away, tile: at(state, 13, 6) }).filter(
-        (line) => line.source.includes('Entrenched Interests'),
+        (line) => line.source.includes('Rule input 2'),
       ),
     ).toHaveLength(0);
   });
 
-  it('asks The Merchant Commonwealth for both the post and the road', () => {
+  it('asks Rule input 3 for both the post and the road', () => {
     // Two of this empire's own towns: the post ripens at both ends, and only
     // the town a domestic route *ends* at answers yes to both questions.
     const state = bareState(16, 9);
@@ -342,17 +344,17 @@ describe('the two cards that read a post without reading its income', () => {
     home.buildings.push('market');
     bumpRevision(state);
     const trader = createUnit(state, 0, 'trader', 3, 4);
-    holds(state, 0, 'theMerchantCommonwealth');
+    holds(state, 0, 'travellersLetters');
     expect(applyCommand(state, send(0, trader.id, home.id, inland.id)).ok).toBe(true);
 
     // Before the term: the road is there and the house is not.
-    expect(cardHappiness(state, 0).some((line) => line.source.includes('Commonwealth'))).toBe(
+    expect(cardHappiness(state, 0).some((line) => line.source.includes('Rule input 3'))).toBe(
       false,
     );
     state.turn += TERM;
     // A post ripens after its own term, and a route has no term (batch TR2), so
     // the road is still running on the turn the house is established.
-    const paid = cardHappiness(state, 0).filter((line) => line.source.includes('Commonwealth'));
+    const paid = cardHappiness(state, 0).filter((line) => line.source.includes('Rule input 3'));
     expect(paid).toHaveLength(1);
     // One town, not two: the origin holds a post but no route ends there.
     expect(paid[0]!.amount).toBe(2);

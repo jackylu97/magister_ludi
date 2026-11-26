@@ -1,3 +1,5 @@
+import { useFixtures } from './aiScientificFixtures';
+useFixtures();
 /**
  * **Scientific batch S13: bot pricing** (`docs/plans/scientific-build-triage.md`,
  * the S13 section).
@@ -518,27 +520,27 @@ describe('a Scientific commission is forecast from the research itself (S13)', (
     expect(waitOf('theRoyalCharterCommission' as OrderId, ctx)).toBe(delayDiscount(turns, ctx));
   });
 
-  it('waits for Alchemy at its folded price, for The Great Instrument', () => {
+  it('waits for Alchemy at its folded price, for Rule input 1', () => {
     const { state, player } = board(1);
     const ctx = valueContext(state, player);
     const beakers = foldedRoad(state, player, 'alchemy' as TechId);
     const turns = Math.min(HORIZON, Math.max(1, Math.ceil(beakers / Math.max(1, ctx.scienceRate))));
-    expect(waitOf('theGreatInstrument' as OrderId, ctx)).toBe(delayDiscount(turns, ctx));
+    expect(waitOf('commerceOpenMarket' as OrderId, ctx)).toBe(delayDiscount(turns, ctx));
   });
 });
 
 // --- the Scientific stand-ins ------------------------------------------------------
 
 describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
-  it('prices The Commonplace Book by the beakers it saves, and The Patent Office at nothing (DS9)', () => {
+  it('prices Rule input 2 by the beakers it saves, and Rule input 3 at nothing (DS9)', () => {
     const { state, player } = board(1, 20);
     player.charteredTechs.push('casting' as TechId);
     bumpRevision(state);
     const ctx = valueContext(state, player);
     // One charter opened, and the forecast expects no more than that.
     const folded = techCostFor(ctx, 'casting' as TechId);
-    const book = orderDef('theCommonplaceBook' as OrderId).effects;
-    const office = orderDef('thePatentOffice' as OrderId).effects;
+    const book = orderDef('commerceSaltTithes' as OrderId).effects;
+    const office = orderDef('travellersLetters' as OrderId).effects;
     expect(scoreEffects(book, ctx)).toBe(explainLump({ science: 0.15 * folded }, ctx).total);
     expect(scoreEffects(book, ctx)).toBeGreaterThan(0);
     // Batch DS9 removed the charter premium, so the rule that took it away
@@ -570,9 +572,9 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
     expect(scoreEffects(effects, ctx)).toBeCloseTo(explainLump({ science: missing / 3 }, ctx).total);
   });
 
-  it('prices The Royal Readers by the renown each great person costs less', () => {
+  it('prices Rule input 4 by the renown each great person costs less', () => {
     const { state, player, cities } = board(1, 20);
-    const effects = orderDef('theRoyalReaders' as OrderId).effects;
+    const effects = orderDef('thePathfindersCompany' as OrderId).effects;
     expect(scoreEffects(effects, valueContext(state, player))).toBe(0);
     cities[0]!.buildings.push('library');
     player.greatPeopleRecruited = 2;
@@ -619,9 +621,9 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
     it('reads each capital row once more, for a `where` row and for a scoped row', () => {
       const { state, player } = board(3, 60);
       player.techsResearched = TECH_IDS.slice(0, 2);
-      seatOrders(state, player, ['marketDay', 'hearthStores']);
+      seatOrders(state, player, ['marketDay', 'theMineralTrade']);
       const sum = orderWorth(state, player, 'marketDay');
-      const hearth = orderWorth(state, player, 'hearthStores');
+      const hearth = orderWorth(state, player, 'theMineralTrade');
       expect(sum).toBeGreaterThan(0);
       expect(hearth).toBeGreaterThan(0);
       expect(scoreEffects(SECOND_RULE, valueContext(state, player))).toBeCloseTo(sum + hearth, 8);
@@ -850,9 +852,9 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
     });
   });
 
-  it('prices The Age of Reason by the technology riders seated', () => {
+  it('prices Rule input 6 by the technology riders seated', () => {
     const { state, player } = board(1, 20);
-    const effects = orderDef('theAgeOfReason' as OrderId).effects;
+    const effects = orderDef('landSpeculation' as OrderId).effects;
     expect(scoreEffects(effects, valueContext(state, player))).toBe(0);
     const workshops = 'theRoyalWorkshops' as OrderId;
     player.statecraft.orders.push(workshops);
@@ -911,9 +913,9 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
     expect(scoreEffects([{ kind: 'rule', rule: 'closedBook', turns: 10 }], ctx)).toBe(SCIENTIFIC.closedBook * race);
   });
 
-  it('prices The Prototype Works by the rows the current research opens', () => {
+  it('prices Rule input 7 by the rows the current research opens', () => {
     const { state, player } = board(1, 20);
-    const effects = orderDef('thePrototypeWorks' as OrderId).effects;
+    const effects = orderDef('privatePatronage' as OrderId).effects;
     expect(scoreEffects(effects, valueContext(state, player))).toBe(0);
     player.researching = 'bronzeWorking' as TechId;
     bumpRevision(state);
@@ -924,10 +926,10 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
     expect(scoreEffects(effects, valueContext(state, player))).toBe(SCIENTIFIC.prototypes * rows);
   });
 
-  it('prices The Studium Generale and The School of Mines off the works in the borders', () => {
+  it('prices Rule input 8 and Rule input 9 off the works in the borders', () => {
     const { state, player, cities } = board(1, 20);
-    const studium = orderDef('theStudiumGenerale' as OrderId).effects;
-    const mines = orderDef('theStrategicReserves' as OrderId).effects;
+    const studium = orderDef('civicReceipts' as OrderId).effects;
+    const mines = orderDef('provisioningContracts' as OrderId).effects;
     expect(scoreEffects(studium, valueContext(state, player))).toBe(0);
     expect(scoreEffects(mines, valueContext(state, player))).toBe(0);
     // An Academy, and a manufactory beside it, both inside the town's borders.
@@ -970,8 +972,8 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
 
   it('prices the Scientific scales at the count known and expected', () => {
     const { state, player, cities } = board(1, 20);
-    // The Proving Ground: +1 for each technology of the lead, at most +8.
-    const proving = orderDef('theProvingGround' as OrderId).effects[0]!;
+    // Rule input 10: +1 for each technology of the lead, at most +8.
+    const proving = orderDef('theCommonRoad' as OrderId).effects[0]!;
     meet(state, player, []);
     const ctx = valueContext(state, player);
     const lead = player.techsResearched.length;
@@ -989,11 +991,11 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
     expect(scoreEffects(hoplite, big)).toBe(strength(big, 2) * 1 * 1);
   });
 
-  it('prices The Great Catalogue per held charter, and The Great Designs at its share', () => {
+  it('prices The Great Catalogue per held charter, and Rule input 11 at its share', () => {
     const { state, player, cities } = board(2, 20);
     cities[0]!.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
     const catalogue = orderDef('theGreatCatalogue' as OrderId).effects[0]!;
-    const designs = orderDef('theGreatDesigns' as OrderId).effects[0]!;
+    const designs = orderDef('theReturnLeg' as OrderId).effects[0]!;
     const flat = (effect: CardEffect): CardEffect => {
       const open = { ...effect } as Record<string, unknown>;
       delete open.count;

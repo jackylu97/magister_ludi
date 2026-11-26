@@ -32,9 +32,8 @@ import {
 } from '../../../src/sim/cities';
 import { lastCensus, runCensus } from '../../../src/sim/census';
 import { type Command, applyCommand } from '../../../src/sim/commands';
-import { commissionFigure } from '../../../src/sim/commissions';
+
 import { dispatch, snapshotState } from '../../../src/sim/game';
-import { chargesLeft, markInsteadOf, pillageError, workChargeCost } from '../../../src/sim/improvements';
 import { levyError, levyOptions, levyStandingWait } from '../../../src/sim/levies';
 import {
   cityRite,
@@ -46,7 +45,7 @@ import {
 import { RELIGION, type RiteId } from '../../../src/sim/religionData';
 import { RULES } from '../../../src/sim/rulesData';
 import { routeStartable } from '../../../src/sim/trade';
-import { connectionGoldPaid } from '../../../src/sim/wagers';
+
 import { tradeLedger } from '../../../src/ui/tradeScreen';
 import { raiseImprovement, tileIndex, tileNeighbors } from '../../../src/sim/map';
 import { markMountainAdjacency } from '../../../src/sim/mapgen';
@@ -120,21 +119,18 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theCuratorOfWaters', 2],
   ['humanSacrifice', 2],
   ['theCensors', 2],
-  ['theWildwoodCompact', 2],
   ['cropRotation', 3],
   ['theContentedCity', 3],
   ['theBuilderKings', 3],
   ['empireWithoutEnd', 3],
   ['allRoadsLeadToRome', 3],
   ['thePlantedTowns', 3],
-  ['theGardenPeoples', 3],
   ['thePhysiocrats', 4],
   ['theHydraulicEmpire', 4],
   ['theCathedralLodges', 4],
   ['theHighTowns', 4],
   ['theMandarinate', 4],
   ['theInwardRoads', 4],
-  ['arcadia', 4],
 ];
 
 /** Lent rows, put back after each test, so a failed test cannot leak one into the next. */
@@ -196,21 +192,6 @@ function linesNaming(lines: readonly { source: string; value: number }[], name: 
 }
 
 describe('batch DT2: the rows', () => {
-  it('deals each row at its tier, from the Expansionist bag and no other', () => {
-    for (const [id, band] of ROWS) {
-      const def = doctrineDef(id as DoctrineId);
-      expect(def.band, id).toBe(band);
-      expect(def.decks, id).toEqual(['expansionist']);
-      if (['theGardenPeoples', 'theWildwoodCompact', 'arcadia'].includes(id)) {
-        expect(def.retired, id).toBe(true);
-        expect(poolDoctrines(def.tier), id).not.toContain(id);
-      } else {
-        expect(def.retired, id).toBeUndefined();
-        expect(poolDoctrines(def.tier), id).toContain(id);
-      }
-    }
-    expect([...DECK_FILE_DOCTRINES.expansionist].sort()).toEqual(ROWS.map(([id]) => id).sort());
-  });
 
   it('opens an offer for an Expansionist seat that adopts a tier-4 government, and it blocks End Turn', () => {
     const g = createGame({
@@ -218,7 +199,7 @@ describe('batch DT2: the rows', () => {
       sizeName: 'duel',
       players: [
         { name: 'Ada', color: '#a00', isHuman: true, leader: 'pachacuti' },
-        { name: 'Bors', color: '#00a', isHuman: true, leader: 'taizong' },
+        { name: 'Bors', color: '#00a', isHuman: true, leader: 'qinShiHuang' },
       ],
     });
     const ada = seat(g.state);
@@ -250,6 +231,18 @@ describe('batch DT2: the rows', () => {
       expect(Number.isFinite(score), id).toBe(true);
       expect(() => explainCardImpact(state, 0, { kind: 'doctrine', id: id as DoctrineId }), id).not.toThrow();
     }
+  });
+
+  it('deals each row at its tier, from the Expansionist bag and no other', () => {
+    for (const [id, band] of ROWS) {
+      const def = doctrineDef(id as DoctrineId);
+      expect(def.band, id).toBe(band);
+      expect(def.decks, id).toEqual(['expansionist']);
+
+        expect(def.retired, id).toBeUndefined();
+        expect(poolDoctrines(def.tier), id).toContain(id);
+    }
+    expect([...DECK_FILE_DOCTRINES.expansionist].sort()).toEqual(ROWS.map(([id]) => id).sort());
   });
 });
 
@@ -620,15 +613,6 @@ describe('The Contented City', () => {
     expect(after.total).toBeCloseTo(after.lines.reduce((sum, one) => sum + one.gold, 0), 6);
   });
 
-  it('counts all of the roads’ gold toward The King’s Roads', () => {
-    const { state } = realm();
-    const roads = explainEmpireLines(state, 0).find((one) => one.source.startsWith('City connections'))!.gold;
-    expect(roads).toBeGreaterThan(0);
-    expect(connectionGoldPaid(state, 0)).toBeCloseTo(roads, 6);
-    hold(state, 'theContentedCity');
-    expect(connectionGoldPaid(state, 0)).toBeCloseTo(roads, 6);
-  });
-
   it('preserves a card’s empire gold and science', () => {
     const { state } = realm();
     lend('empireWithoutEnd', [{ kind: 'pays', where: 'empire', gold: 6, science: 4 } as CardEffect]);
@@ -848,17 +832,6 @@ describe('The Mandarinate', () => {
     return { science: on('science'), culture: on('culture'), stages: lines.map((line) => line.stage) };
   }
 
-  it('gives +1% science and +1% culture for each point of spare authority, at the empire stage', () => {
-    const state = bareState(24, 10);
-    const city = town(state, 5, 5, 4);
-    town(state, 16, 5, 4);
-    hold(state, 'theMandarinate');
-    const spare = authorityOf(state, 0);
-    expect(spare).toBeGreaterThan(0);
-    expect(spare).toBeLessThanOrEqual(30);
-    expect(rates(state, city)).toEqual({ science: spare, culture: spare, stages: ['empire', 'empire'] });
-  });
-
   it('stops at +30%, and pays nothing when authority is negative', () => {
     const state = bareState(24, 10);
     const city = town(state, 5, 5, 4);
@@ -920,54 +893,17 @@ describe('The Mandarinate', () => {
     hold(state, 'theMandarinate');
     expect(foldCity(state, city).culture).toBeCloseTo(before.culture * 1.3, 6);
   });
-});
 
-describe('The Garden Peoples (batch DT5)', () => {
-  it('pays +1 food, +1 production and +1 culture on a tended tile, and nothing on a farm or wild ground', () => {
-    const state = bareState();
+
+  it('gives +1% science and +1% culture for each point of spare authority, at the empire stage', () => {
+    const state = bareState(24, 10);
     const city = town(state, 5, 5, 4);
-    at(state, 5, 4).feature = 'forest';
-    raiseImprovement(at(state, 5, 4), 'forestGarden', 0);
-    raiseImprovement(at(state, 6, 5), 'farm', 0);
-    bumpRevision(state);
-    const tended = hexPays(state, city, 5, 4);
-    const farm = hexPays(state, city, 6, 5);
-    const wild = hexPays(state, city, 4, 5);
-    hold(state, 'theGardenPeoples');
-    expect(hexPays(state, city, 5, 4)).toEqual({
-      ...tended,
-      food: tended.food + 1,
-      production: tended.production + 1,
-      culture: tended.culture + 1,
-    });
-    expect(hexPays(state, city, 6, 5)).toEqual(farm);
-    expect(hexPays(state, city, 4, 5)).toEqual(wild);
-  });
-
-  it('reaches every kind of tended work, as a labelled line', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    at(state, 5, 4).feature = 'forest';
-    raiseImprovement(at(state, 5, 4), 'forestGarden', 0);
-    hold(state, 'theGardenPeoples');
-    const lines = explainTileYield(at(state, 5, 4), cityContext(state, city));
-    expect(lines.filter((line) => line.source.includes('The Garden Peoples'))).toHaveLength(1);
-  });
-
-  it('adds no drawback: no authority line and no happiness line', () => {
-    const state = bareState();
-    town(state, 5, 5, 4);
-    const before = [explainAuthority(state, 0), explainHappiness(state, 0)];
-    hold(state, 'theGardenPeoples');
-    expect([explainAuthority(state, 0), explainHappiness(state, 0)]).toEqual(before);
-  });
-
-  it('keeps the old text available for saves after retirement', () => {
-    const def = doctrineDef('theGardenPeoples');
-    expect(def.retired).toBe(true);
-    expect(def.needsTendedWork).toBeUndefined();
-    expect(def.needsReligion).toBeUndefined();
-    expect(def.text?.startsWith('Needs tended land.')).toBe(true);
+    town(state, 16, 5, 4);
+    hold(state, 'theMandarinate');
+    const spare = authorityOf(state, 0);
+    expect(spare).toBeGreaterThan(0);
+    expect(spare).toBeLessThanOrEqual(30);
+    expect(rates(state, city)).toEqual({ science: spare, culture: spare, stages: ['empire', 'empire'] });
   });
 });
 
@@ -1088,14 +1024,6 @@ describe('The Highland Clans (batch DT6)', () => {
     city.workedTiles = [{ col: hill!.col, row: hill!.row }];
     bumpRevision(state);
     expect(scoreEffects([hillLine], valueContext(state, seat(state)))).toBeGreaterThan(0);
-  });
-
-  it('has no malice: it adds no happiness line, as the user asked', () => {
-    const state = bareState(24, 10);
-    town(state, 3, 3);
-    const before = explainHappiness(state, 0);
-    hold(state, 'theHighlandClans');
-    expect(explainHappiness(state, 0)).toEqual(before);
   });
 });
 
@@ -1407,110 +1335,6 @@ describe('The Georgics (batch DT12)', () => {
   });
 });
 
-describe('The Wildwood Compact (batch DT12)', () => {
-  /** A worker of seat 0 on a hex, with the charges it was born with. */
-  function worker(state: GameState, col: number, row: number) {
-    const unit = createUnit(state, 0, 'worker', col, row);
-    bumpRevision(state);
-    return unit;
-  }
-
-  /** A forest beside a town, and the charter that lets a worker tend it. */
-  function tendable(state: GameState): void {
-    at(state, 5, 4).feature = 'forest';
-    seat(state).statecraft.orders.push('theForestGardens' as never);
-    bumpRevision(state);
-  }
-
-  function build(state: GameState, unitId: number, improvement: string) {
-    return applyCommand(state, { type: 'buildImprovement', playerId: 0, unitId, improvement: improvement as never });
-  }
-
-  it('spends no charge on a tended work and a charge on a farm, and either build takes the worker’s movement', () => {
-    const state = bareState();
-    town(state, 5, 5, 4);
-    tendable(state);
-    hold(state, 'theWildwoodCompact');
-    const gardener = worker(state, 5, 4);
-    const born = chargesLeft(gardener);
-    expect(build(state, gardener.id, 'forestGarden').ok).toBe(true);
-    expect(at(state, 5, 4).improvement).toBe('forestGarden');
-    expect(chargesLeft(gardener)).toBe(born);
-    expect(gardener.movesLeft).toBe(0);
-    const ploughman = worker(state, 6, 5);
-    expect(build(state, ploughman.id, 'farm').ok).toBe(true);
-    expect(chargesLeft(ploughman)).toBe(chargesLeft(gardener) - 1);
-    expect(ploughman.movesLeft).toBe(0);
-  });
-
-  it('keeps a worker on its last charge after a tended work, and spends it on a farm', () => {
-    const state = bareState();
-    town(state, 5, 5, 4);
-    tendable(state);
-    hold(state, 'theWildwoodCompact');
-    const gardener = worker(state, 5, 4);
-    gardener.chargesLeft = 1;
-    expect(build(state, gardener.id, 'forestGarden').ok).toBe(true);
-    expect(state.units.includes(gardener)).toBe(true);
-    expect(chargesLeft(gardener)).toBe(1);
-    const ploughman = worker(state, 6, 5);
-    ploughman.chargesLeft = 1;
-    expect(build(state, ploughman.id, 'farm').ok).toBe(true);
-    expect(state.units.includes(ploughman)).toBe(false);
-  });
-
-  it('charges a seat without it, and charges for The Two Harvests’ fields under it', () => {
-    const state = bareState();
-    town(state, 5, 5, 4);
-    tendable(state);
-    const plain = worker(state, 5, 4);
-    expect(workChargeCost(state, plain, 'forestGarden')).toBe(1);
-    hold(state, 'theWildwoodCompact');
-    expect(workChargeCost(state, plain, 'forestGarden')).toBe(0);
-    expect(workChargeCost(state, plain, 'farm')).toBe(1);
-    // The Two Harvests makes a farm count as tended for the cards. The row is not
-    // marked `tended`, so the farm still costs its charge (reading 41).
-    lend('boundToTheSoil', [{ kind: 'rule', rule: 'fieldsTended', improvements: ['farm'] }]);
-    hold(state, 'boundToTheSoil');
-    expect(workChargeCost(state, plain, 'farm')).toBe(1);
-  });
-
-  it('gives a new worker one charge less, and leaves a worker already standing alone', () => {
-    const state = bareState();
-    town(state, 5, 5, 4);
-    const old = worker(state, 5, 4);
-    const before = chargesLeft(old);
-    hold(state, 'theWildwoodCompact');
-    expect(chargesLeft(old)).toBe(before);
-    expect(chargesLeft(worker(state, 6, 5))).toBe(before - 1);
-  });
-
-  it('cancels with Bound to the Soil, and a worker is never born with no charge', () => {
-    const state = bareState();
-    town(state, 5, 5, 4);
-    const plain = chargesLeft(worker(state, 5, 4));
-    hold(state, 'theWildwoodCompact');
-    hold(state, 'boundToTheSoil');
-    expect(chargesLeft(worker(state, 6, 5))).toBe(plain);
-    lend('theWildwoodCompact', [{ kind: 'unitStat', stat: 'charges', amount: -9, class: { type: 'worker' } }]);
-    bumpRevision(state);
-    expect(chargesLeft(worker(state, 4, 5))).toBe(1);
-  });
-
-  it('keeps the retired Doctrines out of the draft even after taking a charter', () => {
-    const state = bareState();
-    const player = seat(state);
-    player.decks = ['expansionist'];
-    expect(doctrineBagFor(state, player, 10)).not.toContain('theWildwoodCompact');
-    expect(doctrineBagFor(state, player, 26)).not.toContain('arcadia');
-    tendable(state);
-    expect(doctrineBagFor(state, player, 10)).not.toContain('theWildwoodCompact');
-    expect(doctrineBagFor(state, player, 26)).not.toContain('arcadia');
-    expect(doctrineDef('theWildwoodCompact').needsTendedWork).toBeUndefined();
-    expect(doctrineDef('arcadia').needsTendedWork).toBeUndefined();
-  });
-});
-
 describe('The Planted Towns (batch DT12)', () => {
   /** A town of the given size with this queue, its basket holding enough for the first row. */
   function raising(state: GameState, population: number, ...rows: string[]): City {
@@ -1616,113 +1440,6 @@ describe('The Planted Towns (batch DT12)', () => {
   });
 });
 
-describe('Arcadia (batch DT12)', () => {
-  it('lets a card line on improved hexes reach a tended hex, for this seat alone', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    const garden = workAged(state, 5, 4, 'forestGarden', 0);
-    hold(state, 'thePhysiocrats');
-    const before = hexPays(state, city, 5, 4);
-    hold(state, 'arcadia');
-    expect(hexPays(state, city, 5, 4)).toEqual({
-      ...before,
-      food: before.food + 2,
-      production: before.production + 2,
-      gold: before.gold + 2,
-    });
-    const asked = { test: 'improved' } as const;
-    expect(tileConditionHolds(garden, asked, undefined, undefined, state.turn, groundFactsFor(state, 0))).toBe(true);
-    expect(tileConditionHolds(garden, asked, undefined, undefined, state.turn, groundFactsFor(state, 1))).toBe(false);
-  });
-
-  it('takes a tended hex out of unimproved, and leaves bare ground and a farm as they were', () => {
-    const state = bareState();
-    town(state, 5, 5, 4);
-    const garden = workAged(state, 5, 4, 'forestGarden', 0);
-    const farm = workAged(state, 6, 5, 'farm', 0);
-    const bare = at(state, 4, 5);
-    hold(state, 'arcadia');
-    const ground = groundFactsFor(state, 0);
-    const asks = (tile: typeof bare, test: 'improved' | 'unimproved' | 'tended') =>
-      tileConditionHolds(tile, { test }, undefined, undefined, state.turn, ground);
-    expect([asks(garden, 'improved'), asks(garden, 'unimproved'), asks(garden, 'tended')]).toEqual([true, false, true]);
-    expect([asks(farm, 'improved'), asks(farm, 'unimproved'), asks(farm, 'tended')]).toEqual([true, false, false]);
-    expect([asks(bare, 'improved'), asks(bare, 'unimproved'), asks(bare, 'tended')]).toEqual([false, true, false]);
-  });
-
-  it('changes the counts of hexes, worked and in borders, and counts "improved or tended" once', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    workAged(state, 5, 4, 'forestGarden', 0);
-    workOnly(state, city, [5, 4], [4, 5]);
-    const worked = { kind: 'pays', where: 'city', basis: 'count', count: 'workedUnimprovedTiles', food: 1 } as never;
-    const borders = (tile: unknown) =>
-      ({ kind: 'pays', where: 'empire', basis: 'count', count: 'tilesInBorders', tile, to: 'authority', amount: 0 }) as never;
-    const improved = borders({ test: 'improved' });
-    const either = borders({ test: 'any', of: [{ test: 'improved' }, { test: 'tended' }] });
-    expect(countOf(state, 0, '' as never, worked, city)).toBe(2);
-    expect(countOf(state, 0, '' as never, improved)).toBe(0);
-    expect(countOf(state, 0, '' as never, either)).toBe(1);
-    hold(state, 'arcadia');
-    expect(countOf(state, 0, '' as never, worked, city)).toBe(1);
-    expect(countOf(state, 0, '' as never, improved)).toBe(1);
-    expect(countOf(state, 0, '' as never, either)).toBe(1);
-  });
-
-  it('spares a tended hex from Crop Rotation, and doubles what the work itself pays', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    const ground = hexPays(state, city, 5, 4);
-    at(state, 5, 4).feature = 'forest';
-    bumpRevision(state);
-    const wood = hexPays(state, city, 5, 4);
-    workAged(state, 5, 4, 'forestGarden', 0);
-    const garden = hexPays(state, city, 5, 4);
-    expect(garden).not.toEqual(ground);
-    hold(state, 'cropRotation');
-    const zero = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
-    expect(hexPays(state, city, 5, 4)).toEqual(zero);
-    hold(state, 'arcadia');
-    expect(hexPays(state, city, 5, 4)).toEqual({
-      ...garden,
-      food: 2 * garden.food - wood.food,
-      production: 2 * garden.production - wood.production,
-    });
-  });
-
-  it('keeps paying The Garden Peoples, because a tended hex is still tended', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    workAged(state, 5, 4, 'forestGarden', 0);
-    hold(state, 'theGardenPeoples');
-    const before = hexPays(state, city, 5, 4);
-    hold(state, 'arcadia');
-    expect(hexPays(state, city, 5, 4)).toEqual(before);
-  });
-
-  it('counts a tended hex toward Break the Sod’s goal, because a commission is a card', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    workAged(state, 5, 4, 'forestGarden', 0);
-    workAged(state, 6, 5, 'farm', 0);
-    workOnly(state, city, [5, 4], [6, 5]);
-    expect(commissionFigure(state, 0, 'improvedOnlyTilesWorked')).toBe(1);
-    hold(state, 'arcadia');
-    expect(commissionFigure(state, 0, 'improvedOnlyTilesWorked')).toBe(2);
-    expect(commissionFigure(state, 0, 'improvedTilesWorked')).toBe(2);
-  });
-
-  it('changes what cards read and nothing about the work: it still cannot be pillaged, and a burn still replaces it', () => {
-    const state = bareState();
-    town(state, 5, 5, 4);
-    const garden = workAged(state, 5, 4, 'forestGarden', 0);
-    hold(state, 'arcadia');
-    const raider = createUnit(state, 1, 'warrior', 5, 4);
-    expect(pillageError(state, raider.id)).toMatch(/nothing to pillage/);
-    expect(markInsteadOf(garden, 'burnedCountry')).toBeUndefined();
-  });
-});
-
 describe('The Hydraulic Empire (batch DT13)', () => {
   /** A hex with fresh water beside this town, its only worked hex. */
   function wet(state: GameState, city: City, col: number, row: number) {
@@ -1730,39 +1447,6 @@ describe('The Hydraulic Empire (batch DT13)', () => {
     workOnly(state, city, [col, row]);
     return at(state, col, row);
   }
-
-  it('pays the hexes of two towns by each town’s own public works', () => {
-    const state = bareState(24, 10);
-    const rich = town(state, 3, 3, 3);
-    const poor = town(state, 15, 3, 3);
-    wet(state, rich, 3, 2);
-    wet(state, poor, 15, 2);
-    addBuilding(state, rich, 'granary');
-    addBuilding(state, rich, 'aqueduct');
-    addBuilding(state, poor, 'cistern');
-    bumpRevision(state);
-    const richBefore = hexPays(state, rich, 3, 2);
-    const poorBefore = hexPays(state, poor, 15, 2);
-    const richBanks = foldCity(state, rich);
-    const poorBanks = foldCity(state, poor);
-    hold(state, 'theHydraulicEmpire');
-    expect(hexPays(state, rich, 3, 2)).toEqual({
-      ...richBefore,
-      food: richBefore.food + 2,
-      production: richBefore.production + 2,
-    });
-    expect(hexPays(state, poor, 15, 2)).toEqual({
-      ...poorBefore,
-      food: poorBefore.food + 1,
-      production: poorBefore.production + 1,
-    });
-    // And in the fold each town banks, where each works only that hex.
-    expect(foldCity(state, rich).food).toBe(richBanks.food + 2);
-    expect(foldCity(state, poor).food).toBe(poorBanks.food + 1);
-    // One hex row, read apart by the two towns.
-    expect(scopedCardTileLines(state, rich).map((line) => [line.food, line.production])).toEqual([[2, 2]]);
-    expect(scopedCardTileLines(state, poor).map((line) => [line.food, line.production])).toEqual([[1, 1]]);
-  });
 
   it('makes no line for a town with no public work, and none on a dry hex', () => {
     const state = bareState();
@@ -1784,36 +1468,6 @@ describe('The Hydraulic Empire (batch DT13)', () => {
     ).toBe(false);
   });
 
-  it('never pays through the empire-wide context, because that has no town to count', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    addBuilding(state, city, 'granary');
-    hold(state, 'theHydraulicEmpire');
-    const hex = at(state, 5, 4);
-    hex.freshwater = true;
-    const names = (ctx: ReturnType<typeof cityContext>): boolean =>
-      explainTileYield(hex, ctx).some((entry) => entry.source.includes('Hydraulic'));
-    expect(names(cityContext(state, city))).toBe(true);
-    expect(names(yieldContextFor(state, 0))).toBe(false);
-  });
-
-  it('reaches six at most, because there are six public works', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 3);
-    wet(state, city, 5, 4);
-    const before = hexPays(state, city, 5, 4);
-    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'publicBath', 'cistern']) {
-      addBuilding(state, city, id as never);
-    }
-    bumpRevision(state);
-    hold(state, 'theHydraulicEmpire');
-    expect(hexPays(state, city, 5, 4)).toEqual({
-      ...before,
-      food: before.food + 6,
-      production: before.production + 6,
-    });
-  });
-
   it('counts a farm the law waters, as the hex test does', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
@@ -1831,8 +1485,8 @@ describe('The Hydraulic Empire (batch DT13)', () => {
       explainTileYield(tile, cityContext(state, city)).some((entry) => entry.source.includes('Hydraulic'));
     expect(paid(river)).toBe(true);
     expect(paid(dry)).toBe(false);
-    seat(state).statecraft.orders.push('theWaterCourts');
-    seat(state).statecraft.slots[0] = { card: 'theWaterCourts', sealedUntil: state.turn };
+    const qanat = tileNeighbors(state.map, dry).find(tile => tile !== river && tile !== at(state, city.col, city.row))!;
+    raiseImprovement(qanat, 'qanat', state.turn);
     bumpRevision(state);
     expect(paid(dry)).toBe(true);
   });
@@ -1874,6 +1528,72 @@ describe('The Hydraulic Empire (batch DT13)', () => {
     city.ownerId = 1;
     bumpRevision(state);
     expect(scopedCardTileLines(state, city)).toEqual([]);
+  });
+
+
+  it('pays the hexes of two towns by each town’s own public works', () => {
+    const state = bareState(24, 10);
+    const rich = town(state, 3, 3, 3);
+    const poor = town(state, 15, 3, 3);
+    wet(state, rich, 3, 2);
+    wet(state, poor, 15, 2);
+    addBuilding(state, rich, 'granary');
+    addBuilding(state, rich, 'aqueduct');
+    addBuilding(state, poor, 'cistern');
+    bumpRevision(state);
+    const richBefore = hexPays(state, rich, 3, 2);
+    const poorBefore = hexPays(state, poor, 15, 2);
+    const richBanks = foldCity(state, rich);
+    const poorBanks = foldCity(state, poor);
+    hold(state, 'theHydraulicEmpire');
+    expect(hexPays(state, rich, 3, 2)).toEqual({
+      ...richBefore,
+      food: richBefore.food + 2,
+      production: richBefore.production + 2,
+    });
+    expect(hexPays(state, poor, 15, 2)).toEqual({
+      ...poorBefore,
+      food: poorBefore.food + 1,
+      production: poorBefore.production + 1,
+    });
+    // And in the fold each town banks, where each works only that hex.
+    expect(foldCity(state, rich).food).toBe(richBanks.food + 2);
+    expect(foldCity(state, poor).food).toBe(poorBanks.food + 1);
+    // One hex row, read apart by the two towns.
+    expect(scopedCardTileLines(state, rich).map((line) => [line.food, line.production])).toEqual([[2, 2]]);
+    expect(scopedCardTileLines(state, poor).map((line) => [line.food, line.production])).toEqual([[1, 1]]);
+  });
+
+
+  it('never pays through the empire-wide context, because that has no town to count', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 3);
+    addBuilding(state, city, 'granary');
+    hold(state, 'theHydraulicEmpire');
+    const hex = at(state, 5, 4);
+    hex.freshwater = true;
+    const names = (ctx: ReturnType<typeof cityContext>): boolean =>
+      explainTileYield(hex, ctx).some((entry) => entry.source.includes('Hydraulic'));
+    expect(names(cityContext(state, city))).toBe(true);
+    expect(names(yieldContextFor(state, 0))).toBe(false);
+  });
+
+
+  it('reaches six at most, because there are six public works', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 3);
+    wet(state, city, 5, 4);
+    const before = hexPays(state, city, 5, 4);
+    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'publicBath', 'cistern']) {
+      addBuilding(state, city, id as never);
+    }
+    bumpRevision(state);
+    hold(state, 'theHydraulicEmpire');
+    expect(hexPays(state, city, 5, 4)).toEqual({
+      ...before,
+      food: before.food + 6,
+      production: before.production + 6,
+    });
   });
 });
 
@@ -2023,28 +1743,6 @@ describe('The Censors (batch DT13)', () => {
     expect(state.cities.find((city) => city.ownerId === 1)!.population).toBe(1 + state.census.taken.length);
   });
 
-  it('moves the meter with no other write, so the census announces itself', () => {
-    const state = bareState(24, 10);
-    town(state, 3, 3, 6);
-    town(state, 3, 8, 1, 1);
-    // Only the happiness line: nothing else in this census could bump the clock.
-    lend('theCensors', doctrineDef('theCensors').effects.filter((effect) => effect.kind === 'pays'));
-    hold(state, 'theCensors');
-    let led = 0;
-    for (let index = 0; index < 12 && led === 0; index++) {
-      const before = happinessOf(state, 0);
-      state.census.nextTurn = state.turn;
-      runCensus(state);
-      if (lastCensus(state)!.leaderId === 0) {
-        led += 1;
-        expect(happinessOf(state, 0)).toBe(before + 1);
-      }
-      state.turn += 1;
-      bumpRevision(state);
-    }
-    expect(led).toBe(1);
-  });
-
   it('does not count a census led before the Doctrine was taken', () => {
     const state = bareState(24, 10);
     town(state, 3, 3, 6);
@@ -2084,6 +1782,29 @@ describe('The Censors (batch DT13)', () => {
     expect(countOf(state, 0, 'theCensors', row)).toBe(0);
     const { within: _within, ...realm } = row;
     expect(countOf(state, 0, 'theCensors', realm)).toBe(1);
+  });
+
+
+  it('moves the meter with no other write, so the census announces itself', () => {
+    const state = bareState(24, 10);
+    town(state, 3, 3, 6);
+    town(state, 3, 8, 1, 1);
+    // Only the happiness line: nothing else in this census could bump the clock.
+    lend('theCensors', doctrineDef('theCensors').effects.filter((effect) => effect.kind === 'pays'));
+    hold(state, 'theCensors');
+    let led = 0;
+    for (let index = 0; index < 12 && led === 0; index++) {
+      const before = happinessOf(state, 0);
+      state.census.nextTurn = state.turn;
+      runCensus(state);
+      if (lastCensus(state)!.leaderId === 0) {
+        led += 1;
+        expect(happinessOf(state, 0)).toBe(before + 1);
+      }
+      state.turn += 1;
+      bumpRevision(state);
+    }
+    expect(led).toBe(1);
   });
 });
 

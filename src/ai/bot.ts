@@ -454,8 +454,6 @@ import { isExploredBy, isVisibleTo } from '../sim/visibility';
 import { atWar } from '../sim/wars';
 import { lossTurnsCounted } from '../sim/warLosses';
 import { type TurnBlocker, firstBlocker } from '../ui/turnBlockers';
-import { wagerBlocker } from '../sim/wagers';
-import { appraiseWagers, wagerLeanOf } from './wager';
 import { censusBlocker } from '../sim/census';
 import { round as round1 } from './decision';
 import { hasFoundedReligion } from './ground';
@@ -619,17 +617,8 @@ export function valueContext(
     // hundred candidate hexes in one decision, and this is what tells the first
     // copy of a kind apart from its ninth. See `ValueContext.spare`.
     spare: spareResourceCopies(state, player.id),
-    // **The lean is built on the prior**, one line down, and is `null` here for
-    // the reason every other price is: a wager appraised against the prices it
-    // is itself about to lift would be the fixed point batch 1 refused.
-    wager: null,
     ...(sitting !== undefined ? { sitting } : {}),
   };
-  // **The bar this seat staked, before everything that reads a price** (batch
-  // W2, `docs/wager.md` §6). It is one `wagerStanding` for one card and it lifts
-  // a voice's weight, so it has to stand before the chains, the book and both
-  // banks — every one of which prices a yield.
-  const staked: ValueContext = { ...prior, wager: wagerLeanOf(state, player, prior) };
   // **The chains, before the book** (batch 3 of `docs/bot-priorities.md`): the
   // purchasing plan's bridge rows price what a delivery would buy a live chain in
   // turns, so the chains have to exist before the book that reads them. Both are
@@ -651,7 +640,7 @@ export function valueContext(
   // building row that opens a route folds what that route would pay, and a
   // building row is priced by the chains, by the book and by the queue. It reads
   // the prior's prices, which is the one honest pass batch 1 shipped.
-  const traded: ValueContext = { ...staked, routes: routeOutlook(state, player, staked) };
+  const traded: ValueContext = { ...prior, routes: routeOutlook(state, player, prior) };
   const raced: ValueContext = { ...traded, race: beadChain(state, player, traded) };
   const engines: ValueContext = { ...raced, chains: liveChains(state, player, raced) };
   if (through === 'chains') return engines;
@@ -675,15 +664,15 @@ export function valueContext(
   // read off it.
   const army = armySupport(state, player, ai, ledger);
   // All soldier prices in this book read the same army and city garrisons.
-  const levy = levyReading(staked);
+  const levy = levyReading(prior);
   const garrisons = new Map(citiesOf(state, player.id).map((city) => [city, garrisonAt(state, player.id, city)]));
   const book = wantBook(state, player, constrained, {
     wageReserve: goldReserveFor(state, player),
     goldRate: netGold,
     faithRate: rates.faithPerTurn ?? 0,
-    soldierWorth: (city, id) => garrisonWorth(city, id, staked, army, levy, garrisons.get(city)!),
+    soldierWorth: (city, id) => garrisonWorth(city, id, prior, army, levy, garrisons.get(city)!),
     army,
-    recruit: () => recruitFor(state, player, staked),
+    recruit: () => recruitFor(state, player, prior),
     // **The draft plan's two readings** (batch 6): the clock the meter fills at,
     // and what one Order is worth to this empire. The card is appraised at the
     // **prior**, like every other row of the book — a hand priced at the culture
@@ -691,7 +680,7 @@ export function valueContext(
     cultureRate: rates.culturePerTurn ?? 0,
     // A whole pool, so walked rather than stamped (bot batch BP3, `CardReading`).
     // Priced as a pick, with the deck terms of a draft (bot batch BP6).
-    cardWorth: (id) => explainDraftCard(player, id, staked, 'walk'),
+    cardWorth: (id) => explainDraftCard(player, id, prior, 'walk'),
     // **The levy the faith book charges a bought soldier against** (batch X3),
     // read at the prior for `soldierWorth`'s reason: the book is what sets the
     // live price, so every row in it is appraised before that price exists.
@@ -700,7 +689,7 @@ export function valueContext(
     // on the context the book is priced on, which holds the expansion chain.
     settlerWorth: (city) => settlerTerms(state, player, city, constrained),
   } satisfies WantInputs);
-  const priced = shadowPrices(book, staked);
+  const priced = shadowPrices(book, prior);
   const final: ValueContext = {
     ...constrained,
     prices: {
@@ -2396,26 +2385,7 @@ function answerBlocker(
   }
 }
 
-/**
- * **Stakes the bar it can actually reach** (`docs/wager.md` §2, §6, batch W2).
- *
- * The whole appraisal is `appraiseWagers` (`src/ai/wager.ts`) and this arm is
- * the command it comes out as: each of the three cards is projected forward to
- * the age's close on this realm's own books, the margin is scored against the
- * extra bead a stake pays and the malice it risks, and the highest wins with
- * ties going to the order the cards were dealt in.
- *
- * What it replaces is the placeholder batch G2 left: **index nought**, the same
- * card the phase's own default gives an empty chair, which on the turn-100 bench
- * was a seat that kept a quarter of a wager and took three eighths of a malice.
- *
- * A card the rules refuse is never proposed — every option carries
- * `chooseWagerError`'s own sentence and a refused one is struck before the best
- * is picked — which is the driver's standing rule that a refusal is a bug. If
- * every card on the table is refused the arm answers `null` and the phase's
- * default fills the chair at the end of the turn, exactly as it does for an
- * absent hot-seat player.
- */
+/** Choose the current milestone with the best forecast at the selected reward mark. */
 function wagerDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision | null {
   if (milestonePickNeeded(state, player.id)) {
     const offer = milestoneOffer(state, player.id)!;
@@ -2429,31 +2399,7 @@ function wagerDecision(state: GameState, player: Player, sitting?: BotSitting): 
       })),
     };
   }
-  const deal = wagerBlocker(state, player.id);
-  if (deal === null) return null;
-  const stake = appraiseWagers(state, player, seatContext(state, player, sitting));
-  if (stake === null || stake.best === null) return null;
-  const best = stake.best;
-  const candidates: BotCandidate[] = stake.options.map((option) =>
-    option.rejected !== null
-      ? refused(option.name, option.rejected)
-      : {
-          label: option.name,
-          score: option.score,
-          chosen: option.index === best.index,
-          terms: option.terms,
-        },
-  );
-  return {
-    kind: 'draft',
-    command: { type: 'chooseWager', playerId: player.id, index: best.index },
-    subject: seatName(state, player.id),
-    summary:
-      `Stakes ${best.name} — ${round1(best.standing)} of ${round1(best.bar)} today and ` +
-      `${round1(best.projected)} by the close in ${stake.turnsLeft} turns, which is ` +
-      `${Math.round(best.margin * 100)}% of the bar; a malice would cost ${round1(stake.malice)}.`,
-    candidates,
-  };
+  return null;
 }
 
 /**
@@ -7335,7 +7281,6 @@ function unitCommand(
     | null => {
     if (def.foundsCity === true) return settlerCommand(state, player, unit, sitting);
     if (trades(def)) return traderCommand(state, player, unit, sitting);
-    if (def.consecrates === true) return augurCommand(state, player, unit);
     if (def.prophesies === true) return prophetCommand(state, player, unit);
     if (def.proclaims === true) return apostleCommand(state, player, unit);
     if (isPlainBuilder(def)) return workerCommand(state, player, unit, sitting);
@@ -7389,7 +7334,6 @@ function isPlainBuilder(def: ReturnType<typeof unitDef>): boolean {
   if (def.charges === undefined) return false;
   if (def.foundsCity === true) return false;
   if (def.greatWork === true) return false;
-  if (def.consecrates === true) return false;
   if (def.prophesies === true) return false;
   // **And the apostle** (batch H12). It carries charges and none of the markers
   // above, so it fell through to the spade's brain and stood in a field it could
@@ -12176,26 +12120,6 @@ function explainAct(
   ctx: ValueContext,
 ): Appraisal | null {
   return explainActFor(state, player, ctx, familyOf(unit), { col: unit.col, row: unit.row });
-}
-
-/**
- * An augur's whole brain, since the piece was **withdrawn**: stand quiet.
- *
- * The rites are a town's verbs now and the gods arrive on a faith threshold
- * (`docs/history/fewer-things.md` §3), so an augur left standing on a board from before
- * the pass has nothing it may legally do — `consecrateError` refuses always and
- * there is no unit-borne rite to refuse. It is kept, with its sentence, rather
- * than deleted: a save may hold one, and a piece the bot had no arm for at all
- * would be a piece it stared at every turn with no reason written down.
- */
-function augurCommand(state: GameState, player: Player, unit: Unit): UnitChoice | null {
-  void state;
-  void player;
-  return standDown(
-    state,
-    unit,
-    'The augur is withdrawn: its rites are a city\'s verbs and its gods arrive on their own.',
-  );
 }
 
 /**

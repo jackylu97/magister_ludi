@@ -26,27 +26,21 @@ import { describe, expect, it } from 'vitest';
 import { valueContext } from '../../src/ai/bot';
 import { scoreEffects } from '../../src/ai/value';
 import { buildingDef, isFaithHouse } from '../../src/sim/buildingData';
-import { foundCityAt, realiseItem } from '../../src/sim/cities';
+import { foundCityAt } from '../../src/sim/cities';
 import { getTileAt } from '../../src/sim/map';
 import { foundReligion } from '../../src/sim/religion';
 import {
   ALL_BELIEF_IDS,
   BELIEF_KEYWORDS,
-  CONSECRATION_IDS,
-  ENHANCER_BELIEF_IDS,
   FOLLOWER_BELIEF_IDS,
-  LIVE_CONSECRATION_IDS,
   LIVE_RITE_IDS,
   type BeliefId,
   beliefDef,
-  poolBeliefs,
   beliefKeyword,
-  consecrationDef,
   riteDef,
 } from '../../src/sim/religionData';
 import { type City, type GameState, bumpRevision, playerById } from '../../src/sim/state';
 import {
-  anyCardDef,
   cardHappiness,
   cardPurchaseRiders,
   describeCard,
@@ -55,7 +49,7 @@ import {
 } from '../../src/sim/statecraft';
 import { cardActionRuleAt } from '../../src/sim/statecraft/evaluator';
 import { abilityDef } from '../../src/sim/techData';
-import { cityYieldPercents } from '../../src/sim/yields/town';
+
 import { createGame } from './newGameHelpers';
 
 /** A two-seat duel, both seats at their starting units. */
@@ -164,40 +158,6 @@ describe('the changed and new follower beliefs, paid in the town that follows', 
       .some(line => line.card === 'theAlmsBox')).toBe(false);
   });
 
-  it('Pilgrimage pays +1 faith for every 3 followers in the town', () => {
-    const g = game();
-    const religion = religionWith(g.state, 'pilgrimage');
-    const city = town(g.state, 0, 6, 6);
-    city.population = 8;
-    follows(g.state, city, religion);
-    expect(paid(g.state, city, 'pilgrimage', 'faith')).toBe(2);
-    city.followers = { [religion.id]: 6 };
-    bumpRevision(g.state);
-    expect(paid(g.state, city, 'pilgrimage', 'faith')).toBe(2);
-    city.followers = { [religion.id]: 5 };
-    bumpRevision(g.state);
-    expect(paid(g.state, city, 'pilgrimage', 'faith')).toBe(1);
-  });
-
-  it('Holy Water pays +10% food in a following town on fresh water, and no flat yield', () => {
-    const g = game();
-    const religion = religionWith(g.state, 'holyWater');
-    const city = follows(g.state, town(g.state, 0, 6, 6), religion);
-    const share = (): number =>
-      cityYieldPercents(g.state, city)
-        .filter((line) => line.source.includes('Holy Water') && line.yield === 'food')
-        .reduce((sum, line) => sum + line.percent, 0);
-    const seat = getTileAt(g.state.map, city.col, city.row)!;
-    seat.freshwater = false;
-    bumpRevision(g.state);
-    expect(share()).toBe(0);
-    seat.freshwater = true;
-    bumpRevision(g.state);
-    expect(share()).toBe(10);
-    expect(paid(g.state, city, 'holyWater', 'food')).toBe(0);
-    expect(paid(g.state, city, 'holyWater', 'faith')).toBe(0);
-  });
-
   it('The Quiet Hours pays +2 culture and +1 happiness for each building that supplies faith', () => {
     const g = game();
     const religion = religionWith(g.state, 'theQuietHours');
@@ -221,47 +181,11 @@ describe('the changed and new follower beliefs, paid in the town that follows', 
   });
 
   it('keeps a follower row a fact about a town: none of the changed rows pays an empire', () => {
-    for (const id of ['theAlmsBox', 'pilgrimage', 'holyWater', 'theQuietHours', 'guildOfTheFaithful'] as const) {
+    for (const id of ['theAlmsBox', 'theQuietHours', 'guildOfTheFaithful'] as const) {
       for (const effect of beliefDef(id).effects) {
         if (effect.kind === 'pays') expect(effect.where, id).not.toBe('empire');
       }
     }
-  });
-});
-
-// --- 3. the withdrawn rows -----------------------------------------------------------
-
-describe('the withdrawn rows', () => {
-  it('takes Theocratic Mandate out of the enhancer pool and keeps the row readable', () => {
-    expect(beliefDef('theocraticMandate').retired).toBe(true);
-    expect(ENHANCER_BELIEF_IDS).toContain('theocraticMandate');
-    expect(poolBeliefs('enhancer')).not.toContain('theocraticMandate');
-    expect(anyCardDef('theocraticMandate' as never).name).toBe('Theocratic Mandate');
-  });
-
-  it('takes The Green Cathedral out of the roll and keeps the row readable', () => {
-    expect(consecrationDef('theGreenCathedral').retired).toBe(true);
-    expect(CONSECRATION_IDS).toContain('theGreenCathedral');
-    expect(LIVE_CONSECRATION_IDS).not.toContain('theGreenCathedral');
-    expect(LIVE_CONSECRATION_IDS).toHaveLength(CONSECRATION_IDS.length - 1);
-    expect(said('theGreenCathedral')).toEqual(['+1 culture, +1 faith on every unimproved hex']);
-  });
-
-  it('never rolls a withdrawn patron, however many cathedrals are finished', () => {
-    const g = game();
-    const city = town(g.state, 0, 6, 6);
-    const seen = new Set<string>();
-    for (let index = 0; index < 60; index += 1) {
-      // The roll sits in `realiseItem`, which every way of finishing a building
-      // goes through. The town is cleared of its cathedral and its patron
-      // before each roll, so each draw is a fresh one off the game's stream.
-      city.buildings = city.buildings.filter((id) => id !== 'cathedral');
-      delete city.consecration;
-      realiseItem(g.state, city, { kind: 'building', id: 'cathedral' });
-      if (city.consecration !== undefined) seen.add(city.consecration);
-    }
-    expect(seen.size).toBe(LIVE_CONSECRATION_IDS.length);
-    expect(seen.has('theGreenCathedral')).toBe(false);
   });
 });
 

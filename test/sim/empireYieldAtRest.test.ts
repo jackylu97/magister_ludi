@@ -1,7 +1,9 @@
+import { useFixtures } from './empireYieldAtRestFixtures';
+useFixtures();
 /**
  * **The `empireYield` count read at rest** (bot batch BP9, fault 1).
  *
- * Money at Work and Bills of Exchange pay in every town by the gold the empire
+ * Money at Work and Rule input 1 pay in every town by the gold the empire
  * makes each turn (`count: 'empireYield'`). Each town's count folds the whole
  * empire, so one reading of an empire of N towns used to fold it N times. In the
  * end check of bot pass 3 that was 70% of seed 7's turns 141 to 146.
@@ -73,7 +75,7 @@ function realm(): { state: GameState; towns: City[] } {
   const state = bareState(24, 12);
   const towns = [town(state, 3, 3, 4), town(state, 11, 3, 4), town(state, 19, 3, 4), town(state, 7, 9, 4)];
   slot(state, 'moneyAtWork');
-  slot(state, 'billsOfExchange');
+  slot(state, 'commerceOpenMarket');
   slot(state, 'marketDay');
   towns[0]!.population = 60;
   bumpRevision(state);
@@ -92,10 +94,10 @@ function science(state: GameState, city: City): number {
     .reduce((sum, line) => sum + line.science, 0);
 }
 
-/** What Bills of Exchange adds to one town's production, in percent. */
+/** What Rule input 1 adds to one town's production, in percent. */
 function hammers(state: GameState, city: City): number {
   return explainCardPercentYields(state, city)
-    .filter((line) => line.card === 'billsOfExchange' && line.yield === 'production')
+    .filter((line) => line.card === 'commerceOpenMarket' && line.yield === 'production')
     .reduce((sum, line) => sum + line.percent, 0);
 }
 

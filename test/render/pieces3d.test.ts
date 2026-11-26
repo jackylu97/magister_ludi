@@ -170,7 +170,7 @@ const fakeIcons = {
 describe('the model-class roster', () => {
   it('gives every unit type in units.json a class model', () => {
     const board = geometry();
-    expect(UNIT_TYPE_IDS).toHaveLength(71);
+    expect(UNIT_TYPE_IDS).toHaveLength(61);
     for (const type of UNIT_TYPE_IDS) {
       const modelClass = modelClassFor(type);
       expect(MINI_SCULPTS[modelClass], `no sculpt registered for ${type}`).toBeDefined();
@@ -266,7 +266,7 @@ describe('the model-class roster', () => {
       const def = unitDef(type);
       // Religious and trading roles identify civilians whose model class is
       // shared with ordinary settlers and workers.
-      if (def.greatWork || def.prophesies || def.consecrates || def.proclaims || def.purges || def.trades) continue;
+      if (def.greatWork || def.prophesies || def.proclaims || def.purges || def.trades) continue;
       // A hull's badge is composed from its rig and canton, which is the fourth
       // rules clause and not the art table's — see `badgeClassFor`.
       if (def.masts !== undefined && def.canton !== undefined) continue;
@@ -324,7 +324,7 @@ describe('the model-class roster', () => {
     // set this pins is *markers*, plural — and the closed half below still
     // holds, which is the half that would rot silently.
     const clergy = UNIT_TYPE_IDS.filter(
-      (type) => unitDef(type).consecrates === true || unitDef(type).proclaims === true || unitDef(type).purges === true,
+      (type) => unitDef(type).proclaims === true || unitDef(type).purges === true,
     );
     expect(clergy.length).toBeGreaterThan(1);
     for (const type of clergy) {
@@ -336,7 +336,7 @@ describe('the model-class roster', () => {
     // back to a table. The prophet is excluded by its own earlier clause, which
     // is why it is not in the set above.
     for (const type of UNIT_TYPE_IDS) {
-      if (unitDef(type).consecrates === true || unitDef(type).proclaims === true || unitDef(type).purges === true) continue;
+      if (unitDef(type).proclaims === true || unitDef(type).purges === true) continue;
       expect(badgeClassFor(type)).not.toBe('religious');
     }
   });
@@ -417,9 +417,6 @@ describe('the model-class roster', () => {
     // the other's price.
     expect(modelClassFor('apostle')).toBe('worker');
     expect(sculptFor('apostle')).toBe('apostle');
-    // The augur keeps the plain worker body, which is the half of that pair the
-    // table does not name — and must not, or the split would say nothing.
-    expect(sculptFor('augur')).toBe('worker');
     // **Ruling (v)** (2026-09-06, `docs/flags.md`: "the phalanx needs its own
     // unit icon"). Six later-age rows were standing in an Æra I forebear's body
     // *and* wearing its mark, and the ruling names the first of them; the other
@@ -457,7 +454,6 @@ describe('the model-class roster', () => {
   });
 
   it.each([
-    ['treasureShip', 'carrack', 'navalHeavy4'],
     ['alexandrianGalley', 'galley', 'navalLight3'],
   ] as const)('uses the existing %s rig matching %s, including at sea', (type, reference, sculpt) => {
     expect(unitDef(type).masts).toBe(unitDef(reference).masts);
@@ -470,7 +466,6 @@ describe('the model-class roster', () => {
   });
 
   it('keeps the leader civilian aliases, including a Rihla caravan loaded or embarked', () => {
-    expect(sculptFor('canoness')).toBe('apostle');
     expect(sculptFor('rihlaCaravan')).toBe('trader');
     expect(sculptFor('worker')).toBe('worker');
     const caravan = { type: 'rihlaCaravan', trade: { from: 1, to: 2, outbound: true } } as never;
@@ -570,28 +565,6 @@ describe('the model-class roster', () => {
     // that can be in it, so the tag lands where it always did.
     expect(MINI_SCULPTS.boat.cls).toBe('foot');
     expect(pieceHeightFor('settler')).toBe(VIEW3D.pieces.heights.foot);
-  });
-
-  it('stands the prophet taller than the augur it is drawn beside', () => {
-    // The one thing that has to survive being forty pixels tall: the staff
-    // breaks the outline *above the head*, where the worker's mallet stops at
-    // the shoulder and the scout's stick at the crown. A prophet is the tallest
-    // civilian on a hex, and that is the difference — not the gilt, which is
-    // what the ring says once a player has looked.
-    const board = geometry();
-    const reach = (id: SculptId): number => {
-      const shape = board.pieces[id].geometry;
-      shape.computeBoundingBox();
-      return shape.boundingBox!.max.y;
-    };
-    expect(reach('prophet')).toBeGreaterThan(reach('worker'));
-    expect(reach('prophet')).toBeGreaterThan(reach('scout'));
-    // The *class* is unchanged, so the badge and the HP bar hang exactly where
-    // they hang over every other civilian — `pieceHeightFor` asks the type, and
-    // a taller staff must not move a tag.
-    expect(MINI_SCULPTS.prophet.cls).toBe(MINI_SCULPTS.worker.cls);
-    expect(pieceHeightFor('prophet')).toBe(pieceHeightFor('augur'));
-    board.dispose();
   });
 
   it('gilds the caravan\'s bale, the prophet\'s rim and the apostle\'s book, and nothing else', () => {

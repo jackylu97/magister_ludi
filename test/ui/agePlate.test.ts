@@ -1,3 +1,5 @@
+import { milestoneUiState } from './milestoneHelpers';
+import { openMilestoneAge } from '../../src/sim/wagerMilestones';
 /**
  * **The age plate** (batch SS7, `src/ui/agePlate.ts`): the page raised when the
  * world's age turns over, and once as a new game's opening plate for age I.
@@ -47,7 +49,8 @@ describe('the age plate, as data', () => {
   it('promises the wager only when the state holds a deal for that age', () => {
     const state = bench();
     expect(agePlateLine(state, 3)).not.toContain('wager');
-    state.wagers.push({ age: 3, dealt: [], dealtOn: state.turn, opening: [], claims: [] } as never);
+    state.wagerBook = milestoneUiState().wagerBook;
+    openMilestoneAge(state, 3);
     expect(agePlateLine(state, 3)).toBe(
       `The Age of ${AGE_NAMES[2]} closes. The Age of ${AGE_NAMES[3]} opens, and its wager is dealt.`,
     );

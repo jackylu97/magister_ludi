@@ -95,7 +95,7 @@ function foundFor(state: GameState, founderId: number): number {
     id,
     founderId,
     name: `Faith ${String(id)}`,
-    pantheon: ['keeperOfTheHearth', 'theStandingStones'],
+    pantheon: ['keeperOfTheHearth', 'ancestorWorship'],
     follower: [],
     enhancer: [],
     foundedTurn: 0,

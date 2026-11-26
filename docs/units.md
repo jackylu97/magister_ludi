@@ -172,7 +172,7 @@ blow read the same plan.
 Generated — do not hand-edit anything below this line except the **Notes**
 column, which is carried through every regeneration.
 
-### Military — 47 rows
+### Military — 40 rows
 
 | Unit | Class | Str | Ranged | Range | Move | HP | Sight | Size | Cost | Escalation | Unlocked by | Upgrades to | Marks | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -204,15 +204,8 @@ column, which is carried through every regeneration.
 | Numidian Cavalry | mounted | 48 | — | — | 4 | 100 | 2 | heavy | 181 | — | — | Knight | opened by a card |  |
 | Company Guard | melee | 66 | — | — | 2 | 120 | 2 | heavy | 534 | — | — | — | opened by a card · bought with gold only |  |
 | Slinger | ranged | 20 | 30 | 2 | 2 | 100 | 2 | line | 73 | — | — | Composite Bowman | unslowed by hills |  |
-| Fubing | melee | 27 | — | — | 2 | 110 | 2 | light | 23 | — | — | Spear Wall | — |  |
-| Tang Heavy Cavalry | mounted | 50 | — | — | 4 | 110 | 2 | heavy | 181 | — | — | Knight | — |  |
-| The Whistling Arrow | mountedRanged | 20 | 26 | 3 | 3 | 100 | 2 | heavy | 61 | — | — | Horse Archer | — |  |
 | Keshig | mountedRanged | 32 | 42 | 2 | 5 | 100 | 2 | heavy | 181 | — | — | — | — |  |
-| The Chanyu's Guard | mounted | 66 | — | — | 5 | 130 | 2 | heavy | 534 | — | — | — | — |  |
-| The Khopesh | melee | 35 | — | — | 2 | 110 | 2 | line | 55 | — | — | Legionary | — |  |
 | Camel Archer | mountedRanged | 32 | 46 | 2 | 4 | 100 | 2 | heavy | 181 | — | — | — | — |  |
-| The Pontic Peltast | melee | 26 | — | — | 2 | 110 | 2 | line | 32 | — | — | Spear Wall | — |  |
-| The Scythed Chariot | mounted | 46 | — | — | 4 | 110 | 2 | heavy | 237 | — | — | — | — |  |
 | The Gendarme | mounted | 66 | — | — | 4 | 130 | 2 | heavy | 534 | — | — | — | — |  |
 | The Mandekalu | mounted | 50 | — | — | 4 | 110 | 2 | heavy | 181 | — | — | Knight | — |  |
 | The Eagle Warrior | melee | 36 | — | — | 2 | 110 | 2 | line | 73 | — | — | Longswordsman | — |  |
@@ -224,7 +217,7 @@ column, which is carried through every regeneration.
 | Condottiere | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | — | — | — |  |
 | Hwacha | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | — | — | — |  |
 
-### Naval — 14 rows
+### Naval — 13 rows
 
 | Unit | Class | Str | Ranged | Range | Move | HP | Sight | Size | Cost | Escalation | Unlocked by | Upgrades to | Marks | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -240,10 +233,9 @@ column, which is carried through every regeneration.
 | Fire Ship | navalRanged | 40 | 50 | 2 | 4 | 100 | 2 | heavy | 181 | — | Shipwrights | Gun Galley | — |  |
 | Gun Galley | navalRanged | 52 | 62 | 2 | 4 | 100 | 2 | engine | 615 | — | The Astrolabe | Frigate | — |  |
 | Frigate | navalRanged | 66 | 80 | 2 | 4 | 100 | 2 | engine | 806 | — | — | — | awaits its node · bombards |  |
-| The Treasure Ship | navalHeavy | 76 | — | — | 4 | 120 | 3 | engine | 273 | — | — | — | blockades |  |
 | The Alexandrian Galley | navalLight | 54 | — | — | 5 | 100 | 3 | line | 73 | — | — | Caravel | hit and run |  |
 
-### Civilian — 7 rows
+### Civilian — 6 rows
 
 | Unit | Class | Str | Ranged | Range | Move | HP | Sight | Size | Cost | Escalation | Unlocked by | Upgrades to | Marks | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -253,7 +245,6 @@ column, which is carried through every regeneration.
 | Apostle | worker | 0 | — | — | 4 | 100 | 2 | free | 0 | — | Theology | — | bought with faith only · 2 charges |  |
 | Inquisitor | worker | 0 | — | — | 2 | 100 | 2 | free | 0 | — | The Holy Office | — | bought with faith only · 1 charge |  |
 | Great Person | settler | 0 | — | — | 2 | 100 | 2 | free | 0 | — | — | — | great person · 1 charge |  |
-| The Canoness | worker | 0 | — | — | 4 | 100 | 2 | free | 0 | — | — | — | bought with faith only · 2 charges |  |
 
 ### Trader — 2 rows
 
@@ -287,9 +278,6 @@ trench). This is the whole of the naval triangle in the simulation.
 | Cataphract | Against ranged | +5 | always · ranged only |
 | Spear Wall | Against mounted | +10 | always · vs mounted |
 | War Elephant | Against cities | +8 | attacking · vs cities |
-| Fubing | Against mounted | +10 | always · vs mounted |
-| The Pontic Peltast | Against mounted | +10 | always · vs mounted |
-| The Scythed Chariot | Against foot | +3 | always · vs melee |
 | The Gendarme | Against cities | +10 | attacking · vs cities |
 | The Alexandrian Galley | Against ranged ships | +10 | always · vs navalRanged |
 | Hypaspist | Against cities | +5 | attacking · vs cities |

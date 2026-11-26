@@ -130,7 +130,6 @@ import {
   foldEmpireRates,
 } from './yields/empire';
 import { type GameState, type Player, type ReligionId, type TimedEffect, foundedReligion, playerById } from './state';
-import type { MaliceId } from './maliceData';
 import {
   type CardEffect,
   type CardId,
@@ -339,7 +338,6 @@ export type InPlayPiece =
   | { kind: 'government' }
   | { kind: 'doctrine'; id: DoctrineId }
   | { kind: 'order'; chair: number }
-  | { kind: 'malice'; id: MaliceId }
   | { kind: 'wonder'; id: BuildingId }
   | { kind: 'belief'; id: BeliefId }
   | { kind: 'holyCity'; religion: ReligionId }
@@ -536,7 +534,6 @@ function ghostPair(
       const ghost = ghostSeatUnderDoctrine(player, subject.id, state.turn);
       const board = swap(ghost.seat);
       ghost.seat.statecraft.slots = sc.slots.slice();
-      ghost.seat.malices = player.malices.map((malice) => ({ ...malice }));
       // Choosing a Doctrine returns the card in a closed chair to the collection.
       refitSlots(board, ghost.seat);
       return ghost.side === 'with' ? { without: state, with: board } : { without: board, with: state };
@@ -563,7 +560,6 @@ function ghostPair(
       }
       const ghost: Player = {
         ...player,
-        malices: player.malices.map((held) => ({ ...held })),
         statecraft: {
           ...sc,
           government: subject.id,
@@ -749,7 +745,6 @@ function boardWithoutPieces(state: GameState, player: Player, pieces: readonly I
       case 'legacy':
         legacies.add(piece.id);
         break;
-      case 'malice':
       case 'bead':
       case 'ability':
         asideCards.add(piece.id);

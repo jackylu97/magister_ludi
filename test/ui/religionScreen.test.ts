@@ -479,8 +479,8 @@ describe('the rites, in words', () => {
   });
 
   it('says one turn, not one turns', () => {
-    expect(riteGrantWords('votiveOffering')).toBe('Kept for 10 turns');
-    expect(riteGrantWords('restoringOfTheHost', 1)).toBe('Kept for 1 turn');
+    expect(riteGrantWords('omenReading')).toBe('Kept for 10 turns');
+    expect(riteGrantWords('omenReading', 1)).toBe('Kept for 1 turn');
     expect(riteGrantWords('omenReading', 15)).toBe('Kept for 15 turns');
     // Without a figure for an empire, the row's own duration.
     expect(riteGrantWords('omenReading')).toBe(`Kept for ${riteDef('omenReading').duration} turns`);

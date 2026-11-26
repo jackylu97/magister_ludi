@@ -1,29 +1,5 @@
 {
   "buildings": {
-    "bellTower": {
-      "name": "Bell Tower",
-      "category": "faith",
-      "size": "small",
-      "column": 4,
-      "unlockedByCard": true,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "faith": 1,
-      "sciencePerPop": 0,
-      "effects": [
-        {
-          "kind": "pressure",
-          "amount": 1,
-          "range": 3,
-          "count": "buildingsSupplying",
-          "voice": "faith"
-        }
-      ],
-      "retired": true
-    },
     "greatArchive": {
       "name": "Great Archive",
       "category": "science",
@@ -410,19 +386,6 @@
       "cityHp": 25,
       "requiresBuilding": "palisade"
     },
-    "funeralGames": {
-      "name": "Funeral Games",
-      "category": "culture",
-      "size": "medium",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "happiness": 3,
-      "retired": true
-    },
     "library": {
       "name": "Library",
       "category": "science",
@@ -554,18 +517,6 @@
       },
       "requiresBuilding": "monument"
     },
-    "monastery": {
-      "name": "Monastery",
-      "category": "faith",
-      "size": "large",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 2,
-      "sciencePerPop": 0.25,
-      "retired": true
-    },
     "university": {
       "name": "University",
       "article": "a",
@@ -603,52 +554,6 @@
         "perTurn": 1
       },
       "faithPurchases": "all"
-    },
-    "reliquary": {
-      "name": "The Reliquary",
-      "category": "faith",
-      "size": "large",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "faith": 0,
-      "sciencePerPop": 0,
-      "happiness": 4,
-      "faithPurchases": "all",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "faith",
-          "percent": 10,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "reliquary"
-          }
-        }
-      ],
-      "renown": {
-        "family": "artist",
-        "perTurn": 1
-      },
-      "retired": true
-    },
-    "mint": {
-      "name": "Mint",
-      "category": "gold",
-      "size": "large",
-      "food": 0,
-      "production": 0,
-      "gold": 3,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "renown": {
-        "family": "merchant",
-        "perTurn": 1
-      },
-      "retired": true
     },
     "armoury": {
       "name": "Armoury",
@@ -1642,46 +1547,6 @@
       },
       "routeSlots": 2
     },
-    "waterClockOfSuSong": {
-      "name": "The Water Clock of Su Song",
-      "category": "science",
-      "wonder": true,
-      "size": "wonder",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 3,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "authorityCapacity": 3,
-      "effects": [
-        {
-          "kind": "projectRider",
-          "project": "scholarship",
-          "pays": {
-            "science": 3
-          }
-        },
-        {
-          "kind": "periodShorten",
-          "turns": 2
-        },
-        {
-          "kind": "periodic",
-          "everyTurns": 7,
-          "pays": "science",
-          "count": "empireYield",
-          "voice": "production"
-        }
-      ],
-      "renown": {
-        "family": "engineer",
-        "onComplete": 10,
-        "perTurn": 2
-      },
-      "retired": true,
-      "column": 8
-    },
     "gildedHall": {
       "name": "Gilded Hall",
       "category": "gold",
@@ -1724,19 +1589,6 @@
           }
         }
       ]
-    },
-    "steleOfLaws": {
-      "name": "Stele of Laws",
-      "category": "culture",
-      "size": "medium",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 3,
-      "sciencePerPop": 0,
-      "authorityCapacity": 1,
-      "retired": true
     },
     "bazaar": {
       "name": "Bazaar",
@@ -1803,23 +1655,6 @@
         }
       ]
     },
-    "baths": {
-      "name": "Baths",
-      "category": "culture",
-      "size": "medium",
-      "food": 2,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "happiness": 2,
-      "renown": {
-        "family": "artist",
-        "perTurn": 1
-      },
-      "retired": true
-    },
     "forum": {
       "name": "Forum",
       "category": "culture",
@@ -1856,23 +1691,6 @@
         "family": "artist",
         "perTurn": 2
       }
-    },
-    "examinationHall": {
-      "name": "Examination Hall",
-      "category": "culture",
-      "size": "large",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 1,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "authorityCapacity": 3,
-      "renown": {
-        "family": "scholar",
-        "perTurn": 1
-      },
-      "retired": true
     },
     "courthouse": {
       "name": "Courthouse",
@@ -2186,22 +2004,6 @@
       "note": "Each city you found after you research Daughter Cities starts with one.",
       "grantedOnly": true
     },
-    "clocktower": {
-      "name": "Clocktower",
-      "category": "science",
-      "size": "large",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 2,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "renown": {
-        "family": "engineer",
-        "perTurn": 1
-      },
-      "retired": true
-    },
     "bank": {
       "name": "Bank",
       "category": "gold",
@@ -2254,26 +2056,6 @@
       "renown": {
         "family": "merchant",
         "perTurn": 2
-      }
-    },
-    "bastion": {
-      "name": "Bastion",
-      "category": "military",
-      "size": "large",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "cityStat": {
-        "stat": "defense",
-        "amount": 5
-      },
-      "cityHp": 30,
-      "renown": {
-        "family": "engineer",
-        "perTurn": 1
       }
     },
     "alchemicalSociety": {
@@ -2538,30 +2320,6 @@
         }
       ]
     },
-    "bimaristan": {
-      "name": "Bimaristan",
-      "category": "food",
-      "size": "large",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "oncePerEmpire": true,
-      "empireBuilding": true,
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "food",
-          "percent": 25,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "bimaristan"
-          }
-        }
-      ]
-    },
     "tophane": {
       "name": "Tophane",
       "category": "military",
@@ -2614,22 +2372,6 @@
       "sciencePerPop": 0,
       "unlockedByCard": true,
       "riteDurationPercent": 50
-    },
-    "keep": {
-      "name": "Keep",
-      "category": "military",
-      "size": "medium",
-      "column": 2,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "unlockedByCard": true,
-      "cityHp": 25,
-      "healsAdjacent": 5,
-      "retired": true
     },
     "scriptorium": {
       "name": "Scriptorium",
@@ -3188,129 +2930,6 @@
         }
       ]
     },
-    "terraces": {
-      "name": "Terraces",
-      "category": "food",
-      "size": "medium",
-      "column": 2,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "unlockedByLeader": true,
-      "retired": true,
-      "tileYields": [
-        {
-          "on": {
-            "test": "all",
-            "of": [
-              {
-                "test": "improvement",
-                "improvement": "farm"
-              },
-              {
-                "test": "hills"
-              }
-            ]
-          },
-          "add": {
-            "food": 1
-          }
-        }
-      ]
-    },
-    "tambo": {
-      "name": "The Tambo",
-      "category": "gold",
-      "size": "large",
-      "column": 8,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "routeSlots": 1,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "route",
-          "crossing": "domestic",
-          "origin": {
-            "test": "hasBuilding",
-            "building": "tambo"
-          },
-          "food": 1,
-          "production": 1
-        },
-        {
-          "kind": "pays",
-          "where": "route",
-          "crossing": "domestic",
-          "destination": {
-            "test": "hasBuilding",
-            "building": "tambo"
-          },
-          "food": 1,
-          "production": 1
-        }
-      ]
-    },
-    "qollqa": {
-      "name": "The Qollqa",
-      "category": "food",
-      "size": "large",
-      "column": 11,
-      "food": 0,
-      "production": 2,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "rulePercent",
-          "rule": "growthCarryover",
-          "percent": 25,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "qollqa"
-          }
-        }
-      ]
-    },
-    "examinationCourt": {
-      "name": "The Examination Court",
-      "category": "science",
-      "size": "large",
-      "column": 5,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "science",
-          "amount": 1,
-          "count": "slottedOrdersOfSlot",
-          "slot": "military",
-          "scope": {
-            "test": "hasBuilding",
-            "building": "examinationCourt"
-          }
-        }
-      ]
-    },
     "postStation": {
       "name": "The Commandery",
       "category": "production",
@@ -3343,107 +2962,6 @@
         }
       ]
     },
-    "hordeCamp": {
-      "name": "The Horde Camp",
-      "category": "military",
-      "size": "medium",
-      "column": 5,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "unlockedByLeader": true,
-      "restoresMovementOn": "pasture",
-      "tileYields": [
-        {
-          "on": {
-            "test": "improvement",
-            "improvement": "pasture"
-          },
-          "add": {
-            "faith": 1
-          }
-        }
-      ]
-    },
-    "obelisk": {
-      "name": "The Obelisk",
-      "category": "faith",
-      "size": "small",
-      "column": 2,
-      "food": 0,
-      "production": 2,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "faith": 2,
-      "sciencePerPop": 0,
-      "unlockedByLeader": true
-    },
-    "sunCourt": {
-      "name": "The Sun Court",
-      "category": "faith",
-      "size": "large",
-      "column": 8,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "happiness": 3,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "faith",
-          "amount": 1,
-          "count": "population",
-          "per": 4,
-          "within": "city",
-          "scope": {
-            "test": "hasBuilding",
-            "building": "sunCourt"
-          }
-        }
-      ]
-    },
-    "valleyOfKings": {
-      "name": "The Valley of Kings",
-      "category": "culture",
-      "size": "large",
-      "column": 11,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "oncePerEmpire": true,
-      "empireBuilding": true,
-      "unlockedByLeader": true,
-      "faithBuysWonders": true,
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "percent": 10,
-          "stage": "city",
-          "count": "wonders",
-          "within": "city",
-          "scope": {
-            "test": "hasBuilding",
-            "building": "valleyOfKings"
-          }
-        }
-      ]
-    },
     "houseOfLearning": {
       "name": "The House of Learning",
       "category": "science",
@@ -3470,109 +2988,6 @@
           }
         }
       ]
-    },
-    "mihnaCourt": {
-      "name": "The Mihna Court",
-      "category": "faith",
-      "size": "large",
-      "column": 5,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "happiness": 2,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "share",
-          "to": "science",
-          "percent": 10,
-          "from": "faith",
-          "scope": {
-            "test": "hasBuilding",
-            "building": "mihnaCourt"
-          }
-        }
-      ]
-    },
-    "paperMill": {
-      "name": "The Paper Mill",
-      "category": "science",
-      "size": "large",
-      "column": 11,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 3,
-      "culture": 3,
-      "sciencePerPop": 0,
-      "unlockedByLeader": true,
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "route",
-          "destination": {
-            "test": "hasBuilding",
-            "building": "paperMill"
-          },
-          "science": 2
-        }
-      ]
-    },
-    "mithridatium": {
-      "name": "The Mithridatium",
-      "category": "culture",
-      "size": "medium",
-      "column": 5,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 1,
-      "happiness": 2,
-      "unlockedByLeader": true,
-      "renown": {
-        "family": "artist",
-        "perTurn": 1
-      },
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "happiness",
-          "amount": 1,
-          "count": "population",
-          "per": 5,
-          "within": "city"
-        },
-        {
-          "kind": "cityRenownPercent",
-          "percent": 15
-        }
-      ]
-    },
-    "ponticHold": {
-      "name": "The Mountain Hold",
-      "category": "military",
-      "size": "large",
-      "column": 11,
-      "food": 2,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "cityStat": {
-        "stat": "defense",
-        "amount": 10
-      },
-      "unlockedByLeader": true
     },
     "sainteChapelle": {
       "name": "The Sainte-Chapelle",
@@ -3624,51 +3039,6 @@
             "building": "sankoreMadrasa"
           }
         }
-      ]
-    },
-    "longjiangDockyard": {
-      "name": "The Longjiang Dockyard",
-      "category": "production",
-      "size": "medium",
-      "column": 8,
-      "food": 0,
-      "production": 3,
-      "gold": 0,
-      "science": 0,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "routeSlots": 1,
-      "requiresBuilding": "harbour",
-      "requiresSite": {
-        "test": "coastal"
-      },
-      "unlockedByLeader": true,
-      "renown": {
-        "family": "merchant",
-        "perTurn": 1
-      },
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "route",
-          "gold": 2,
-          "origin": {
-            "test": "hasBuilding",
-            "building": "longjiangDockyard"
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "route",
-          "gold": 2,
-          "destination": {
-            "test": "hasBuilding",
-            "building": "longjiangDockyard"
-          }
-        }
-      ],
-      "deferred": [
-        "Ships built here do not get more movement yet."
       ]
     },
     "tetzcotzinco": {
@@ -3742,27 +3112,6 @@
             "building": "museion"
           }
         }
-      ]
-    },
-    "rupertsbergScriptorium": {
-      "name": "The Scriptorium of Rupertsberg",
-      "category": "faith",
-      "size": "large",
-      "column": 8,
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 0,
-      "culture": 2,
-      "sciencePerPop": 0.25,
-      "faith": 3,
-      "unlockedByLeader": true,
-      "renown": {
-        "family": "artist",
-        "perTurn": 1
-      },
-      "deferred": [
-        "The faith of this city is not doubled here yet."
       ]
     },
     "funduq": {

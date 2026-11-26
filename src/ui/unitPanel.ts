@@ -41,7 +41,7 @@ import { improvementSites } from './improvementSites';
 import { improvementOpenTo } from '../sim/improvements';
 import { IMPROVEMENT_IDS, type ImprovementId, improvementDef } from '../sim/improvementData';
 import { buildsImprovements, chargesLeft, isBuilder } from '../sim/improvements';
-import { isApostle, isAugur, isInquisitor, isProphet } from '../sim/religion';
+import { isApostle, isInquisitor, isProphet } from '../sim/religion';
 import type { RiteId } from '../sim/religionData';
 import { stripRefs } from '../sim/statecraft';
 import type { GreatPersonView, ProphetRow, ProphetVerb } from './controls';
@@ -257,15 +257,6 @@ interface UnitPanelOptions {
    */
   pillageBlocker: () => string | null | undefined;
   onPillage: () => void;
-  /**
-   * Why the selected augur cannot consecrate a god — the same three-valued
-   * shape as `foundCityBlocker`, answered by `controls.consecrateBlocker()`.
-   *
-   * A blocker rather than a list, because it is one verb: a pantheon with no
-   * room says so in one sentence, and the sentence is the reducer's own.
-   */
-  consecrateBlocker: () => string | null | undefined;
-  onConsecrate: () => void;
   /**
    * The things the selected prophet's or apostle's charges could do —
    * `controls.prophetRows()`, already carrying each row's blocker and its
@@ -673,8 +664,6 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     onProspect,
     pillageBlocker,
     onPillage,
-    consecrateBlocker,
-    onConsecrate,
     prophetRows,
     onProphetAct,
     greatPerson,
@@ -1187,21 +1176,6 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
         run: onProspect,
       });
     }
-    // **The augur's one remaining row.** Its rites are a town's verbs now
-    // (`docs/history/fewer-things.md` §3) and its gods arrive on a faith threshold, so
-    // there is one row left and it is always greyed — with the reducer's own
-    // sentence, which is what says *why*. Kept rather than deleted: a piece
-    // already standing on a board from before the pass must be able to say what
-    // has happened to it.
-    if (isAugur(unit)) {
-      const blocker = consecrateBlocker();
-      actions.push({
-        label: 'Consecrate',
-        blocked: blocker === undefined ? 'No unit selected' : blocker,
-        hint: 'Your gods arrive on their own, once your faith is deep enough',
-        run: onConsecrate,
-      });
-    }
     // The prophet's four verbs, in the order a player meets them: the one that
     // founds first, then the two that spend a charge on the faith it founded,
     // then the one that takes a draft back. Every one of them is offered and
@@ -1681,14 +1655,13 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       // an augur's are **rites** (`UnitDef.consecrates` is the marker, not the
       // type's name). One line rather than two blocks, because it is one number
       // — the scarcest thing about either piece.
-      const rites = isAugur(unit);
       // The same field, **four** vocabularies now: a worker's charges are
       // spadework, an augur's are rites, a prophet's are *ministries* — the four
       // things one charge does to a faith — and a great person's is the one
       // thing they are, spent on the act or on the work and then gone.
       const ministry = isProphet(unit) || isInquisitor(unit);
-      const label = person ? 'Service' : rites ? 'Rites' : ministry ? 'Ministry' : 'Charges';
-      const mark = person ? '✦' : rites ? '✧' : ministry ? '☩' : '⚒';
+      const label = person ? 'Service' : ministry ? 'Ministry' : 'Charges';
+      const mark = person ? '✦' : ministry ? '☩' : '⚒';
       stats.append(stat(label, `${mark} ${left}/${def.charges ?? left}`, left <= 1));
     }
     // The fighting numbers, and only for things that fight: a settler's sheet

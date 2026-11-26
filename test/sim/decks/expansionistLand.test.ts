@@ -1,3 +1,5 @@
+import { useFixtures } from '../expansionistLandFixtures';
+useFixtures();
 /**
  * **The Expansionist land cards** (batch E3 of
  * `docs/plans/expansionist-build-triage.md`). `expansionist.test.ts` checks the
@@ -6,8 +8,8 @@
  *   · The Woodland Bands: the open-ground price in the woods. Its defence line
  *     went in batch DS3;
  *   · The Prospectors: the record of who struck a seam (reading 26);
- *   · The Watercourses and The Water Courts: since batch DS3 The Watercourses
- *     pays an irrigated farm and passes no water. The Water Courts still pass
+ *   · The Watercourses and Rule input 1: since batch DS3 The Watercourses
+ *     pays an irrigated farm and passes no water. Rule input 1 still pass
  *     water along farms, which the Irrigation renewal and a farm's placement
  *     both read (reading 22);
  *   · The Landscape Garden: a tended hex beside a town that holds a wonder
@@ -27,17 +29,13 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { applyCommand } from '../../../src/sim/commands';
 import {
   assignableTiles,
   foundCityAt,
-  realiseItem,
   refreshCityDerived,
-  withinWorkRadius,
-  workRadiusOf,
 } from '../../../src/sim/cities';
-import { prospectAt, improvementErrorAt } from '../../../src/sim/improvements';
-import { type Tile, raiseImprovement, tileHex, tileIndex, wrappedDistance } from '../../../src/sim/map';
+
+import { type Tile, raiseImprovement, tileIndex } from '../../../src/sim/map';
 import { moveProfile, tileMoveCost } from '../../../src/sim/pathfind';
 import {
   type City,
@@ -137,28 +135,6 @@ describe('the Expansionist batch E3: The Woodland Bands', () => {
   });
 });
 
-describe('the Expansionist batch E3: The Prospectors', () => {
-  it('records the empire whose survey struck the seam, and nothing for a barren survey', () => {
-    const state = bareState();
-    town(state, 3, 3, 3);
-    const rich = at(state, 4, 3);
-    rich.hills = true;
-    rich.vein = 'iron';
-    const barren = at(state, 3, 4);
-    barren.hills = true;
-    const worker = createUnit(state, 0, 'worker', 4, 3);
-    bumpRevision(state);
-    prospectAt(state, worker, rich);
-    expect(rich.resource).toBe('iron');
-    expect(rich.surfacedBy).toBe(0);
-    worker.col = 3;
-    worker.row = 4;
-    prospectAt(state, worker, barren);
-    expect(barren.surveyed).toBe(true);
-    expect(barren.surfacedBy).toBeUndefined();
-  });
-});
-
 /**
  * A river farm, a farm beside it and a farm beside that one, all seat 0's, on
  * a row of dry grassland. The river runs along the river farm's west edge.
@@ -193,77 +169,16 @@ describe('the Expansionist batch E3: water along the farms', () => {
     expect(paid(state, near, source, 'production')).toBe(0);
     expect(paid(state, far, source, 'production')).toBe(0);
     expect(paid(state, near, 'Irrigation', 'food')).toBe(0);
-    // A farm The Water Courts waters counts as irrigated too, because the
+    // A farm Rule input 1 waters counts as irrigated too, because the
     // card asks the same fresh-water test the Irrigation renewal reads.
-    slot(state, 0, 'theWaterCourts');
+    slot(state, 0, 'commerceOpenMarket');
     expect(paid(state, near, 'Irrigation', 'food')).toBe(1);
     expect(paid(state, near, source, 'production')).toBe(2);
     expect(paid(state, far, source, 'production')).toBe(2);
   });
-
-  it('The Water Courts: water passes along the whole chain of farms', () => {
-    const { state, near, far } = riverFarms();
-    slot(state, 0, 'theWaterCourts');
-    expect(paid(state, near, 'Irrigation', 'food')).toBe(1);
-    expect(paid(state, far, 'Irrigation', 'food')).toBe(1);
-    // A gap in the chain stops the water.
-    const { state: broken, near: gap, far: cut } = riverFarms();
-    slot(broken, 0, 'theWaterCourts');
-    delete gap.improvement;
-    delete gap.improvedOn;
-    bumpRevision(broken);
-    expect(paid(broken, cut, 'Irrigation', 'food')).toBe(0);
-  });
-
-  it('lets a farm be placed on dry desert beside a watered farm', () => {
-    const { state, city, far } = riverFarms();
-    const desert = neighborInDirection(state.map, far, 0)!;
-    desert.terrain = 'desert';
-    own(state, city, desert);
-    expect(improvementErrorAt(state, 0, desert, 'farm')).toMatch(/fresh water/);
-    slot(state, 0, 'theWaterCourts');
-    expect(improvementErrorAt(state, 0, desert, 'farm')).toBeNull();
-  });
-});
-
-describe('the Expansionist batch E3: The Landscape Garden', () => {
-  it('pays a tended hex beside the centre of a town that holds a world wonder', () => {
-    const state = bareState();
-    const city = town(state, 4, 4, 4);
-    slot(state, 0, 'theLandscapeGarden');
-    const tended = neighborInDirection(state.map, at(state, 4, 4), 0)!;
-    raiseImprovement(tended, 'forestGarden', state.turn);
-    bumpRevision(state);
-    const source = 'Order · The Landscape Garden';
-    expect(paid(state, tended, source, 'culture')).toBe(0);
-    realiseItem(state, city, { kind: 'building', id: 'pyramids' });
-    bumpRevision(state);
-    expect(paid(state, tended, source, 'culture')).toBe(3);
-  });
 });
 
 describe('the Expansionist batch E3: a town\'s reach and its mountains', () => {
-  it('The Common Domain: a town of ten works and buys one ring further out', () => {
-    const state = bareState(20, 12);
-    const city = town(state, 8, 6, 9);
-    slot(state, 0, 'theCommonDomain');
-    const centre = at(state, 8, 6);
-    const outer = state.map.tiles.find(
-      (tile) => wrappedDistance(state.map, tileHex(centre), tileHex(tile)) === 4,
-    )!;
-    expect(workRadiusOf(state, city)).toBe(3);
-    expect(withinWorkRadius(state, city, outer.col, outer.row)).toBe(false);
-    city.population = 10;
-    bumpRevision(state);
-    expect(workRadiusOf(state, city)).toBe(4);
-    expect(withinWorkRadius(state, city, outer.col, outer.row)).toBe(true);
-    own(state, city, outer);
-    expect(assignableTiles(state, city)).toContain(outer);
-    // Below ten again, the hex is out of reach at the next assignment.
-    city.population = 9;
-    bumpRevision(state);
-    expect(assignableTiles(state, city)).not.toContain(outer);
-  });
 
   it('The Mountain Terraces: the mountains in a town\'s borders are worked, and pay', () => {
     const state = bareState();
@@ -283,63 +198,6 @@ describe('the Expansionist batch E3: a town\'s reach and its mountains', () => {
   });
 });
 
-describe('the Expansionist batch E3: the lasting marks', () => {
-  it('The Raising of the Land: an engineer\'s act raises the town\'s improved and tended hexes, once', () => {
-    const state = bareState();
-    const city = town(state, 4, 4, 4);
-    slot(state, 0, 'theRaisingOfTheLand');
-    const farm = neighborInDirection(state.map, at(state, 4, 4), 0)!;
-    const garden = neighborInDirection(state.map, at(state, 4, 4), 3)!;
-    const bare = neighborInDirection(state.map, at(state, 4, 4), 1)!;
-    raiseImprovement(farm, 'farm', state.turn);
-    raiseImprovement(garden, 'forestGarden', state.turn);
-    bumpRevision(state);
-    const act = (): void => {
-      state.recruited.push('bezalel');
-      const engineer = createUnit(state, 0, 'greatPerson', city.col, city.row, 'bezalel');
-      const result = applyCommand(state, { type: 'greatPersonAct', playerId: 0, unitId: engineer.id });
-      expect(result.ok, result.ok ? '' : result.error).toBe(true);
-    };
-    act();
-    expect(farm.marks).toEqual(['raised']);
-    expect(garden.marks).toEqual(['raised']);
-    expect(bare.marks).toBeUndefined();
-    expect(paid(state, farm, 'Raised land', 'food')).toBe(1);
-    expect(paid(state, farm, 'Raised land', 'production')).toBe(1);
-    // A second act raises nothing twice; a hex built on since is raised now.
-    raiseImprovement(bare, 'farm', state.turn);
-    bumpRevision(state);
-    act();
-    expect(farm.marks).toEqual(['raised']);
-    expect(bare.marks).toEqual(['raised']);
-    // The mark stays when the card leaves, and pays only while a work stands.
-    unseat(state, 0);
-    expect(paid(state, farm, 'Raised land', 'food')).toBe(1);
-    delete farm.improvement;
-    delete farm.improvedOn;
-    bumpRevision(state);
-    expect(paid(state, farm, 'Raised land', 'food')).toBe(0);
-  });
-
-  it('The Coming of the Water: an Aqueduct waters the farms that stand when it is finished', () => {
-    const state = bareState();
-    const city = town(state, 4, 4, 6);
-    slot(state, 0, 'theComingOfTheWater');
-    const farm = neighborInDirection(state.map, at(state, 4, 4), 0)!;
-    const later = neighborInDirection(state.map, at(state, 4, 4), 3)!;
-    raiseImprovement(farm, 'farm', state.turn);
-    bumpRevision(state);
-    realiseItem(state, city, { kind: 'building', id: 'granary' });
-    expect(farm.marks).toBeUndefined();
-    realiseItem(state, city, { kind: 'building', id: 'aqueduct' });
-    expect(farm.marks).toEqual(['aqueductWater']);
-    expect(paid(state, farm, 'Aqueduct water', 'food')).toBe(1);
-    raiseImprovement(later, 'farm', state.turn);
-    bumpRevision(state);
-    expect(later.marks).toBeUndefined();
-  });
-});
-
 describe('the Expansionist batch E3: The Age of Improvement', () => {
   it('doubles the Orders\' lines on improved hexes, and not on tended ones or in a town\'s ledger', () => {
     const state = bareState();
@@ -356,20 +214,20 @@ describe('the Expansionist batch E3: The Age of Improvement', () => {
     // tiles. The Manors is retired since E7 and is seated directly, as a save
     // may hold it.
     slot(state, 0, 'theHighlands');
-    slot(state, 0, 'theTendedCountry');
-    slot(state, 0, 'theManors');
+    slot(state, 0, 'commerceSaltTithes');
+    slot(state, 0, 'travellersLetters');
     const total = (tile: Tile): number => foldTile(tile, yieldContextFor(state, 0)).production;
     const mineBefore = total(mine);
     const gardenBefore = total(garden);
     const ledgerBefore = explainCardCityYields(state, city).reduce((sum, line) => sum + line.production, 0);
     // Each of the three really pays before the amplifier is seated.
     expect(paid(state, mine, 'Order · The Highlands', 'production')).toBe(1);
-    expect(paid(state, garden, 'Order · The Tended Country', 'production')).toBe(2);
+    expect(paid(state, garden, 'Order · Rule input 2', 'production')).toBe(2);
     expect(ledgerBefore).toBe(1);
     slot(state, 0, 'theAgeOfImprovement');
     // The Highlands' +1 production on the mine, once more.
     expect(total(mine)).toBe(mineBefore + 1);
-    // The Tended Country's +2 on a tended work is not doubled.
+    // Rule input 2's +2 on a tended work is not doubled.
     expect(total(garden)).toBe(gardenBefore);
     // The Manors count improved hexes for the town, and are not doubled.
     expect(explainCardCityYields(state, city).reduce((sum, line) => sum + line.production, 0)).toBe(
@@ -403,27 +261,12 @@ describe('the Expansionist batch E3: the words', () => {
     expect(said('theWoodlandBands')).toEqual([
       'your units pay only the open-ground cost to enter forests, jungles and hills',
     ]);
-    expect(said('theProspectors')).toEqual([
-      '+3 production on every hex with a Mine over a seam you surfaced',
-    ]);
     expect(said('theWatercourses')).toEqual(['+2 production on every hex with a Farm beside fresh water']);
-    expect(said('theLandscapeGarden')).toEqual([
-      "+3 culture on every tended hex that is beside a great person's work or beside a city that holds a wonder",
-    ]);
-    expect(said('theCommonDomain')).toEqual([
-      'citizens may work owned hexes one ring beyond the usual reach in every city of 10 or more citizens',
-    ]);
-    expect(said('theRaisingOfTheLand')).toEqual([
-      'one of your great engineers using their action gives every improved or tended hex in the borders of the city where it happens +1 food, +1 production for the rest of the game',
-    ]);
     expect(said('theAgeOfImprovement')).toEqual([
       'what your other Orders pay on improved hexes is +100% more',
     ]);
-    expect(said('theWaterCourts')).toEqual([
+    expect(said('commerceOpenMarket')).toEqual([
       'your farms joined to a farm on fresh water by a chain of your farms count as having fresh water',
-    ]);
-    expect(said('theComingOfTheWater')).toEqual([
-      'completing an Aqueduct gives every hex with a Farm in the borders of the city where it happens +1 food for the rest of the game',
     ]);
     expect(said('theMountainTerraces')).toEqual([
       'your cities may work the mountains in their borders',

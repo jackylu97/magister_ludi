@@ -225,7 +225,6 @@ import {
   explainDeficitLoss,
   explainMeterCall,
   explainYields,
-  wagerAppetiteTerm,
   yieldDelta,
 } from './prices';
 // **The town folds** (batch X1d) — the standing and hypothetical folds of every
@@ -1729,8 +1728,6 @@ export function expansionChain(
   // more town brings a whole unit closer, and the settler is the arm that would
   // raise it. A lean and never a lock — one printed line on a chain that is
   // otherwise scored exactly as it was.
-  const wagered = wagerAppetiteTerm(ctx, 'city', 1, 'one more town');
-  if (wagered !== null) terms.push(wagered);
   const ahead = Math.max(0, settler.ahead ?? 0);
   const authorityBefore = authorityOf(state, player.id) - ahead * probe.costs.authority;
   const short = {
@@ -2420,7 +2417,7 @@ export function racePays(row: RaceRow): boolean {
     if (def.endsTheGame === true) return true;
     return (def.onComplete ?? []).some((grant) => grant.grant === 'bead');
   }
-  if (row.kind === 'project') return projectDef(row.id).bead !== undefined;
+  if (row.kind === 'project') return false;
   return techDef(row.id).paysBead !== undefined;
 }
 

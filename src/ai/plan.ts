@@ -1468,7 +1468,6 @@ function laysGround(def: UnitDef): boolean {
   if (def.charges === undefined) return false;
   if (def.foundsCity === true) return false;
   if (def.greatWork === true) return false;
-  if (def.consecrates === true) return false;
   if (def.prophesies === true) return false;
   if (def.proclaims === true) return false;
   return true;

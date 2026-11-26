@@ -7,7 +7,7 @@ import {
   siegeField,
   underSiege,
 } from '../../src/sim/combat';
-import { blockades, cityBlockaded } from '../../src/sim/blockade';
+import { cityBlockaded } from '../../src/sim/blockade';
 import { claimTile, foundCityAt, isCoastalCity, purchasedUnitTile, spawnTileFor, takeTile } from '../../src/sim/cities';
 import { type Command, applyCommand } from '../../src/sim/commands';
 import { type Game, dispatch, snapshotState } from '../../src/sim/game';
@@ -118,12 +118,12 @@ function seeEverything(state: GameState): void {
 // --- the roster -------------------------------------------------------------
 
 describe('the naval roster', () => {
-  it('gives fourteen hulls three classes, a rig and a canton', () => {
+  it('gives thirteen hulls three classes, a rig and a canton', () => {
     // Twelve until batch L6a, and fourteen since: Zheng He's Treasure Ship and
     // Hypatia's Alexandrian Galley are hulls like any other and answer to every
     // claim below — a unique is a row of the roster, never a class of its own.
     const hulls = UNIT_TYPE_IDS.filter((id) => isNaval(unitDef(id)));
-    expect(hulls).toHaveLength(14);
+    expect(hulls).toHaveLength(13);
     for (const id of hulls) {
       const def = unitDef(id);
       // A ship is a combatant and never a civilian: the category is about
@@ -162,7 +162,7 @@ describe('the naval roster', () => {
     // line and the Treasure Ship the heavy, and each carries its line's marker
     // like every other row of it.
     expect(light).toHaveLength(6);
-    expect(heavy).toHaveLength(5);
+    expect(heavy).toHaveLength(4);
     expect(shooters).toHaveLength(3);
     for (const id of light) expect(unitDef(id).hitAndRun, id).toBe(true);
     for (const id of heavy) expect(unitDef(id).blockades, id).toBe(true);
@@ -863,70 +863,6 @@ describe('the blockade', () => {
       culture: 0,
       faith: 0,
     });
-  });
-});
-
-// --- the Galleass ------------------------------------------------------------
-
-/**
- * **The Galleass** (Scientific batch S1, the Naval Gunners' Charter; the
- * triage's readings 4 and 25): knowing Naval Gunnery gives the Gun Galley line
- * +3 strength and the blockade. Whether a piece blockades is a question about
- * the piece now: its row's marker, or its owner's `blockades` rule narrowed to
- * the line. So the harbour and the sea lane both read it.
- */
-describe('the Galleass', () => {
-  it('lets a Gun Galley blockade once its owner knows Naval Gunnery, and no other hull of the line before it', () => {
-    const state = seaState();
-    const town = foundCityAt(state, 0, at(state, 5, 4));
-    const galley = createUnit(state, 1, 'gunGalley', 4, 4);
-    expect(blockades(state, galley)).toBe(false);
-    expect(cityBlockaded(state, town)).toBe(false);
-    state.players[1]!.techsResearched.push('navalGunnery');
-    bumpRevision(state);
-    expect(blockades(state, galley)).toBe(true);
-    expect(cityBlockaded(state, town)).toBe(true);
-    // The Frigate is of the line; the Fire Ship before it is not.
-    galley.type = 'frigate';
-    expect(blockades(state, galley)).toBe(true);
-    galley.type = 'fireShip';
-    expect(blockades(state, galley)).toBe(false);
-    expect(cityBlockaded(state, town)).toBe(false);
-  });
-
-  it('closes the sea lane in the siege field, as a heavy hull does', () => {
-    const state = seaState();
-    for (const player of state.players) player.techsResearched.push('siegecraft');
-    bumpRevision(state);
-    const lane = at(state, 3, 4);
-    createUnit(state, 1, 'gunGalley', 4, 4);
-    const held = (): boolean => {
-      const field = siegeField(state, 0);
-      return field.held[lane.row * state.map.width + lane.col] === 1;
-    };
-    expect(held()).toBe(false);
-    state.players[1]!.techsResearched.push('navalGunnery');
-    bumpRevision(state);
-    expect(held()).toBe(true);
-  });
-
-  it('adds three strength, labelled with the technology and the trait', () => {
-    const state = seaState();
-    seeEverything(state);
-    const galley = createUnit(state, 0, 'gunGalley', 2, 4);
-    createUnit(state, 1, 'trireme', 3, 4);
-    seeEverything(state);
-    const galleass = (): number => {
-      const view = previewCombat(state, galley.id, { col: 3, row: 4 });
-      if (!view.ok) throw new Error(view.error);
-      return view.attackerLines
-        .filter((line) => line.source === 'Naval Gunnery · Galleass')
-        .reduce((sum, line) => sum + line.amount, 0);
-    };
-    expect(galleass()).toBe(0);
-    state.players[0]!.techsResearched.push('navalGunnery');
-    bumpRevision(state);
-    expect(galleass()).toBe(3);
   });
 });
 

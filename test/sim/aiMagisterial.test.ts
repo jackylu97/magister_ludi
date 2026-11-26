@@ -1,3 +1,5 @@
+import { useFixtures } from './aiMagisterialFixtures';
+useFixtures();
 /**
  * **Magisterial batch MG17: bot pricing** (`docs/plans/magisterial-themes-triage.md`,
  * the MG17 section).
@@ -115,12 +117,12 @@ const POLYMATHS_STUDY = 'thePolymathsStudy' as OrderId;
 const PANDECTS = 'thePandects' as OrderId;
 const SED_FESTIVAL = 'theSedFestival' as OrderId;
 const LAST_COMMISSION = 'theLastCommission' as OrderId;
-const UNWRITTEN_CHAPTER = 'theUnwrittenChapter' as OrderId;
+const UNWRITTEN_CHAPTER = 'commerceOpenMarket' as OrderId;
 const ACCESSIONS_REGISTER = 'theAccessionsRegister' as OrderId;
-const SECOND_SITTING = 'theSecondSitting' as OrderId;
+const SECOND_SITTING = 'commerceSaltTithes' as OrderId;
 const OFFICIALS = 'officialsByMerit' as OrderId;
-const HALL_OF_WONDERS = 'theHallOfWonders' as OrderId;
-const OPEN_DOOR = 'theOpenDoor' as OrderId;
+const HALL_OF_WONDERS = 'travellersLetters' as OrderId;
+const OPEN_DOOR = 'thePathfindersCompany' as OrderId;
 const IMMORTALS = 'theImmortals' as OrderId;
 const MAGNIFICENCE = 'magnificence' as OrderId;
 const CONSTITUTION = 'theMixedConstitution' as OrderId;
@@ -131,8 +133,8 @@ const WANDERING_MUSE = 'theWanderingMuse' as OrderId;
 const RETROSPECTIVE = 'theGrandRetrospective' as OrderId;
 const CABINET = 'theCabinetOfCuriosities' as OrderId;
 const LANDMARK_BOUNDS = 'theLandmarkBounds' as OrderId;
-const CUSTODIANS = 'theCustodians' as OrderId;
-const BULWARK = 'theBulwarkOfMarvels' as OrderId;
+const CUSTODIANS = 'theMineralTrade' as OrderId;
+const BULWARK = 'landSpeculation' as OrderId;
 const WORKSHOP = 'theWorkshopAtOlympia' as OrderId;
 const ROLL_OF_THE_SENATE = 'magisterialTheRollOfTheSenate' as OrderId;
 const EIGHTH_WONDER = 'magisterialTheEighthWonder' as OrderId;
@@ -505,7 +507,7 @@ describe('the moments', () => {
     expect(scoreEffects(effectsOf(LAST_COMMISSION), valueContext(state, player))).toBe(0);
   });
 
-  it('reads the hand’s price for a pass and a pick (The Unwritten Chapter, The Accessions Register)', () => {
+  it('reads the hand’s price for a pass and a pick (Rule input 1, The Accessions Register)', () => {
     const { state, player } = board([6]);
     const ctx = valueContext(state, player);
     const culture = Math.max(0, foldEmpireRates(state, 0).culturePerTurn ?? 0);
@@ -519,7 +521,7 @@ describe('the moments', () => {
     expect(scoreEffects(effectsOf(ACCESSIONS_REGISTER), ctx)).toBeCloseTo((culture / after) * production, 10);
   });
 
-  it('prices a free hand at the culture a hand costs, at culture’s price (The Second Sitting)', () => {
+  it('prices a free hand at the culture a hand costs, at culture’s price (Rule input 2)', () => {
     const { state, player } = board([6]);
     const ctx = valueContext(state, player);
     const culture = Math.max(0, foldEmpireRates(state, 0).culturePerTurn ?? 0);
@@ -550,7 +552,7 @@ describe('the hand', () => {
     expect(scoreEffects([rider!], ctx)).toBeCloseTo(expected, 10);
   });
 
-  it('counts The Hall of Wonders’ cards on the wonders held, two wonders a card, at most two', () => {
+  it('counts Rule input 3’ cards on the wonders held, two wonders a card, at most two', () => {
     const { state, player, towns } = board([6]);
     player.culturePool = 400;
     const ids = [WONDER, 'stonehenge', 'pyramids', 'hangingGardens'] as const;
@@ -580,7 +582,7 @@ describe('the hand', () => {
     expect(four.worth).toBeCloseTo(four.expected, 10);
   });
 
-  it('prices The Open Door at the share of the seat’s culture each hand no longer costs', () => {
+  it('prices Rule input 4 at the share of the seat’s culture each hand no longer costs', () => {
     const { state, player } = board([6]);
     const ctx = valueContext(state, player);
     const culture = Math.max(0, foldEmpireRates(state, 0).culturePerTurn ?? 0);
@@ -832,7 +834,7 @@ describe('the grants', () => {
 // --- combat and walls ------------------------------------------------------------------------
 
 describe('combat on a work, and the wall of the Opus town', () => {
-  it('prices The Custodians at the share of fights on a work', () => {
+  it('prices Rule input 5 at the share of fights on a work', () => {
     const { state, player, towns } = board([6]);
     const work = at(state.map, 4, 5);
     own(state, work, towns[0]!);
@@ -856,7 +858,7 @@ describe('combat on a work, and the wall of the Opus town', () => {
     );
   });
 
-  it('counts every wonder the seat holds on The Bulwark of Marvels’ wall in the town raising the Opus', () => {
+  it('counts every wonder the seat holds on Rule input 6’ wall in the town raising the Opus', () => {
     const { state, player, towns } = board([6, 4]);
     towns[1]!.buildings.push(WONDER, 'stonehenge', 'pyramids');
     refreshCityDerived(state, towns[1]!);
@@ -1104,7 +1106,7 @@ describe('the pass candidate', () => {
     return row;
   }
 
-  it('adds The Unwritten Chapter’s science at this hand’s own price', () => {
+  it('adds Rule input 1’s science at this hand’s own price', () => {
     const { state, player } = dealt(120);
     const before = passRow(state).score;
     hold(state, 0, UNWRITTEN_CHAPTER);
@@ -1115,7 +1117,7 @@ describe('the pass candidate', () => {
     expect(row.score).toBeGreaterThan(before);
   });
 
-  it('reads The Second Sitting’s free hand in full and at once for a paid hand, and not for a free one', () => {
+  it('reads Rule input 2’s free hand in full and at once for a paid hand, and not for a free one', () => {
     const { state, player } = dealt(120);
     hold(state, 0, SECOND_SITTING);
     const ctx = valueContext(state, player);

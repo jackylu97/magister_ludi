@@ -446,12 +446,6 @@ describe('the rites are no longer on the unit sheet', () => {
     expect(panel).not.toContain('recastingTheOmens');
   });
 
-  it('keeps the augur’s one row, greyed with the sim’s own sentence', () => {
-    expect(panel).toContain('if (isAugur(unit)) {');
-    expect(panel).toContain("label: 'Consecrate',");
-    expect(panel).toContain('Your gods arrive on their own');
-  });
-
   it('names a town where the verb names one, and asks the sim for the price', () => {
     expect(controls).toContain('function performRite(cityId: number, id: RiteId): void');
     expect(controls).toContain('function riteOptions(cityId: number): RiteOption[]');

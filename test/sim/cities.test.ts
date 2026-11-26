@@ -1,3 +1,5 @@
+import { useFixtures } from './citiesFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 import { BUILDING_IDS, type BuildingId, buildingDef } from '../../src/sim/buildingData';
 import { type Command, applyCommand } from '../../src/sim/commands';
@@ -1195,7 +1197,7 @@ describe('setCitizenFocus', () => {
       effect: { kind: 'pays', where: 'capital', basis: 'count', count: 'empireYield', voice: 'production', to: 'science', amount: 1 },
     }];
     state.players[1]!.timed = [{
-      card: 'theLongWatch', expiresTurn: 999,
+      card: 'commerceOpenMarket', expiresTurn: 999,
       effect: { kind: 'pays', where: 'city', gold: 5, scope: { test: 'routeEndsHere', farEnd: { test: 'workingImprovement', improvements: ['mine'] } } },
     }];
     bumpRevision(state);
@@ -1758,7 +1760,7 @@ describe('city yields', () => {
     // Two gods, one on a granary and one on a monument, so the preview has to
     // pick the right one out for each row — and the granary's own tile line
     // (food on water) rides along with it.
-    state.players[0]!.pantheon.beliefs.push('keeperOfTheHearth', 'theStandingStones');
+    state.players[0]!.pantheon.beliefs.push('keeperOfTheHearth', 'ancestorWorship');
     bumpRevision(state);
 
     for (const id of ['granary', 'monument', 'barracks', 'library'] as const) {
@@ -2144,10 +2146,10 @@ describe('growth off fresh water', () => {
 
   it('lets a card that declares the fact lift it — the one predicate, both arms', () => {
     const { state, city } = dryTown();
-    // Cistern Works: "every city of yours counts as standing on fresh water".
+    // Rule input 2: "every city of yours counts as standing on fresh water".
     const sc = playerById(state, 0)!.statecraft;
-    sc.orders.push('cisternWorks');
-    sc.slots.push({ card: 'cisternWorks', sealedUntil: state.turn });
+    sc.orders.push('commerceSaltTithes');
+    sc.slots.push({ card: 'commerceSaltTithes', sealedUntil: state.turn });
     bumpRevision(state);
 
     expect(cityHasFreshwater(state, city)).toBe(true);
@@ -2408,14 +2410,14 @@ describe('a queue completes as much as it can pay for in one turn', () => {
     expect(city.hammerBasket).toBe(2);
   });
 
-  it('doubles the remainder under The Common Purse once, on the first completion', () => {
+  it('doubles the remainder under Rule input 3 once, on the first completion', () => {
     const run = (held: boolean): number => {
       const state = flatState();
       const city = plant(state, 0, 8, 5);
       if (held) {
         const sc = playerById(state, 0)!.statecraft;
-        sc.orders.push('theCommonPurse');
-        sc.slots.push({ card: 'theCommonPurse', sealedUntil: state.turn });
+        sc.orders.push('travellersLetters');
+        sc.slots.push({ card: 'travellersLetters', sealedUntil: state.turn });
         bumpRevision(state);
       }
       city.queue = [building('shrine'), building('monument')];
@@ -3715,10 +3717,10 @@ describe('the hoisted city quote', () => {
     const player = state.players[0]!;
     player.techsResearched = [...TECH_IDS];
     bumpRevision(state);
-    player.statecraft.orders = ['theLegion'];
-    player.statecraft.slots = [{ card: 'theLegion', sealedUntil: 0 }];
+    player.statecraft.orders = ['thePathfindersCompany'];
+    player.statecraft.slots = [{ card: 'thePathfindersCompany', sealedUntil: 0 }];
     bumpRevision(state);
-    player.statecraft.doctrines = ['theEncyclopaedia'];
+    player.statecraft.doctrines = ['theApoikia'];
     bumpRevision(state);
     city.buildings = ['granary', 'barracks', 'library', 'monument', 'workshop', 'watermill'];
     bumpRevision(state);
@@ -3732,13 +3734,13 @@ describe('the hoisted city quote', () => {
   // pass by being asked of a town where every row happens to price the same.
   it('is a town where the row, not its category, decides the rate', () => {
     const { state, city } = quotedTown();
-    // The Legion narrows by silhouette: a melee row carries a modifier a ranged
+    // Rule input 4 narrows by silhouette: a melee row carries a modifier a ranged
     // row of the same category does not.
     const melee = productionModifiers(state, city, { kind: 'unit', id: 'warrior' });
     const ranged = productionModifiers(state, city, { kind: 'unit', id: 'archer' });
-    expect(melee.map((line) => line.source)).toContain('Order · The Legion');
-    expect(ranged.map((line) => line.source)).not.toContain('Order · The Legion');
-    // And The Encyclopaedia narrows by what a building is *for*, all the way
+    expect(melee.map((line) => line.source)).toContain('Order · Rule input 4');
+    expect(ranged.map((line) => line.source)).not.toContain('Order · Rule input 4');
+    // And Rule input 5 narrows by what a building is *for*, all the way
     // through to the printed figure.
     expect(foldCity(state, city, [], { kind: 'building', id: 'library' }).production)
       .toBeGreaterThan(foldCity(state, city, [], { kind: 'building', id: 'granary' }).production);
@@ -4168,14 +4170,14 @@ describe('the empire stage', () => {
     const g = statecraftGame();
     const city = statecraftFound(g.state, 0);
     const sc = g.state.players[0]!.statecraft;
-    sc.orders.push('waysideShrines');
-    sc.slots[0] = { card: 'waysideShrines', sealedUntil: g.state.turn };
+    sc.orders.push('theMineralTrade');
+    sc.slots[0] = { card: 'theMineralTrade', sealedUntil: g.state.turn };
     bumpRevision(g.state);
     return { state: g.state, city };
   }
 
   it('banks a card’s empire line through the tier, and prints the multiplication as a line', () => {
-    withCard('waysideShrines', [{ kind: 'pays', where: 'empire', science: 3 }], () => {
+    withCard('theMineralTrade', [{ kind: 'pays', where: 'empire', science: 3 }], () => {
       const { state } = tiered();
       const tier = empirePercents(state, 0).meters.find((line) => line.yield === 'science');
       expect(tier?.percent).toBe(10);
@@ -4197,7 +4199,7 @@ describe('the empire stage', () => {
   });
 
   it('is what the resolution banks, and the town’s own science is still staged as before', () => {
-    withCard('waysideShrines', [{ kind: 'pays', where: 'empire', science: 3 }], () => {
+    withCard('theMineralTrade', [{ kind: 'pays', where: 'empire', science: 3 }], () => {
       const { state, city } = tiered();
       const player = playerById(state, 0)!;
       // The town's own basket takes the same tier at its second stage, which is
@@ -4213,7 +4215,7 @@ describe('the empire stage', () => {
   });
 
   it('leaves the treasury’s bills outside the multiplication', () => {
-    withCard('waysideShrines', [{ kind: 'pays', where: 'empire', gold: 4 }], () => {
+    withCard('theMineralTrade', [{ kind: 'pays', where: 'empire', gold: 4 }], () => {
       const { state, city } = tiered();
       // An institution to owe for, so the ledger carries both halves.
       city.buildings.push('market');
@@ -4267,7 +4269,7 @@ describe('the empire stage', () => {
   });
 
   it('folds to what every reader reads, in the phase’s own banking order', () => {
-    withCard('waysideShrines', [{ kind: 'pays', where: 'empire', science: 3, gold: 2 }], () => {
+    withCard('theMineralTrade', [{ kind: 'pays', where: 'empire', science: 3, gold: 2 }], () => {
       const { state } = tiered();
       const lines = explainEmpireLines(state, 0);
       // The additive lines come in the order the phase has always banked in —

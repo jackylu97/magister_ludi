@@ -1,3 +1,5 @@
+import { useFixtures } from '../commerceDoctrinesFixtures';
+useFixtures();
 /**
  * **Doctrine batch DT3: Commerce's Doctrines that need no new shape**
  * (`docs/plans/doctrines-build-triage.md`). `commerce.test.ts` holds the rows to
@@ -67,7 +69,6 @@ import { describeCard, doctrineBagFor, stripRefs } from '../../../src/sim/statec
 import {
   cardRenownLines,
   cardRulePercent,
-  explainCardPercentYields,
 } from '../../../src/sim/statecraft/evaluator';
 import {
   type CardEffect,
@@ -217,7 +218,7 @@ describe('batch DT3: Commerce’s rows', () => {
       sizeName: 'duel',
       players: [
         { name: 'Musa', color: '#a00', isHuman: true, leader: 'mansaMusa' },
-        { name: 'Bors', color: '#00a', isHuman: true, leader: 'taizong' },
+        { name: 'Bors', color: '#00a', isHuman: true, leader: 'qinShiHuang' },
       ],
     });
     expect(doctrineBagFor(g.state, seat(g.state), 4)).toEqual(
@@ -426,22 +427,6 @@ describe('The Sogdian Colonies', () => {
     expect(lines()[0]!.amount).toBe(6);
   });
 
-  it('pays nothing while a foreign hull blockades the town (reading 20)', () => {
-    const state = bareState(24, 9);
-    coastAt(state, 4);
-    const holding = town(state, 3, 4, 3);
-    holding.posts = [{ by: 0, since: state.turn - TERM }];
-    bumpRevision(state);
-    hold(state, 'theSogdianColonies');
-    expect(postCulture(state)).toBe(3);
-    // A heavy hull of another seat stands off the harbour.
-    createUnit(state, 1, 'carrack', 4, 4);
-    bumpRevision(state);
-    expect(cityBlockaded(state, holding)).toBe(true);
-    expect(postCulture(state)).toBe(0);
-    expect(cardRenownLines(state, 0).filter((line) => line.card === 'theSogdianColonies')).toEqual([]);
-  });
-
   it('counts an established foreign post and skips a new domestic post', () => {
     const state = bareState(24, 9);
     state.wars = [];
@@ -456,6 +441,23 @@ describe('The Sogdian Colonies', () => {
     expect(explainCity(state, foreign).flats.culture).toBe(before[1]!);
     expect(postCulture(state)).toBe(3);
     expect(cardRenownLines(state, 0).find(line => line.card === 'theSogdianColonies')?.amount).toBe(3);
+  });
+
+
+  it('pays nothing while a foreign hull blockades the town (reading 20)', () => {
+    const state = bareState(24, 9);
+    coastAt(state, 4);
+    const holding = town(state, 3, 4, 3);
+    holding.posts = [{ by: 0, since: state.turn - TERM }];
+    bumpRevision(state);
+    hold(state, 'theSogdianColonies');
+    expect(postCulture(state)).toBe(3);
+    // A heavy hull of another seat stands off the harbour.
+    createUnit(state, 1, 'carrack', 4, 4);
+    bumpRevision(state);
+    expect(cityBlockaded(state, holding)).toBe(true);
+    expect(postCulture(state)).toBe(0);
+    expect(cardRenownLines(state, 0).filter((line) => line.card === 'theSogdianColonies')).toEqual([]);
   });
 });
 
@@ -654,51 +656,6 @@ describe('The Peace of Lodi', () => {
     state.wars = [];
     bumpRevision(state);
     expect(named()).toContain('+50%');
-  });
-});
-
-describe('The Monte di Pietà', () => {
-  it('gives +1 happiness for every 200 gold in the treasury, at most +20', () => {
-    const state = bareState();
-    town(state, 5, 5, 3);
-    hold(state, 'theMonteDiPieta');
-    const named = (): number =>
-      explainHappiness(state, 0)
-        .filter((line) => line.source.includes('The Monte di Pietà'))
-        .reduce((sum, line) => sum + line.value, 0);
-    const purse = (gold: number): number => {
-      seat(state).gold = gold;
-      bumpRevision(state);
-      return named();
-    };
-    expect(purse(199)).toBe(0);
-    expect(purse(200)).toBe(1);
-    expect(purse(1000)).toBe(5);
-    expect(purse(4000)).toBe(20);
-    expect(purse(9000)).toBe(20);
-    // A treasury in debt counts nothing, and costs nothing.
-    expect(purse(-400)).toBe(0);
-  });
-
-  it('takes 10% off a town’s gold, and leaves its other voices alone', () => {
-    const state = bareState(24, 10);
-    const city = town(state, 5, 5, 4);
-    addBuilding(state, city, 'market');
-    addBuilding(state, city, 'monument');
-    refreshCityDerived(state, city);
-    bumpRevision(state);
-    const before = foldCity(state, city);
-    expect(before.gold).toBeGreaterThan(0);
-    hold(state, 'theMonteDiPieta');
-    refreshCityDerived(state, city);
-    bumpRevision(state);
-    const after = foldCity(state, city);
-    expect(after.gold).toBeLessThan(before.gold);
-    expect(after.culture).toBe(before.culture);
-    expect(after.production).toBe(before.production);
-    expect(explainCardPercentYields(state, city).filter((line) => line.card === 'theMonteDiPieta')).toEqual([
-      expect.objectContaining({ yield: 'gold', percent: -10, stage: 'city' }),
-    ]);
   });
 });
 
@@ -1707,30 +1664,6 @@ describe('The Grand Canal (batch DT18)', () => {
     expect(explainFoodCarried(state, market, (city) => foldCity(state, city))).toEqual([]);
   });
 
-  it('stops at a blockade at either end, and a stopped route takes no share', () => {
-    const { state, farm, market, other } = canalBoard();
-    coastAt(state, 16);
-    const fourth = town(state, 8, 9, 4);
-    fourth.buildings.push('market');
-    refreshCityDerived(state, fourth);
-    bumpRevision(state);
-    running(state, farm, market);
-    running(state, farm, other);
-    running(state, farm, fourth);
-    const grown = own(state, farm);
-    const theirs = own(state, other);
-    hold(state, 'theGrandCanal');
-    expect(growthSurplus(state, other)).toBeCloseTo(theirs + grown / 3, 10);
-    // A heavy hull of another seat stands off the market's harbour.
-    createUnit(state, 1, 'carrack', 16, 4);
-    bumpRevision(state);
-    expect(cityBlockaded(state, market)).toBe(true);
-    const fold = (city: City) => foldCity(state, city);
-    expect(explainFoodCarried(state, market, fold)).toEqual([]);
-    // The two routes left share the farm's food as two routes do: half each.
-    expect(growthSurplus(state, other)).toBeCloseTo(own(state, other) + own(state, farm) / 2, 10);
-  });
-
   it('lets a mover win: a town under The Laws of Lord Shang carries nothing', () => {
     const { state, farm, market } = canalBoard();
     running(state, farm, market);
@@ -1799,13 +1732,13 @@ describe('The Grand Canal (batch DT18)', () => {
   });
 
   it('reads the food before any town banks, so a treasury crossing a mark cannot make food', () => {
-    // The Monte di Pietà ties happiness to the treasury, and happiness scales every
+    // Rule input 1 ties happiness to the treasury, and happiness scales every
     // surplus. A town banking gold can lift the stifle for the towns after it in the
     // same phase. The farm is founded first, so it banks first.
     const { state, farm, market } = canalBoard();
     running(state, farm, market);
     hold(state, 'theGrandCanal');
-    hold(state, 'theMonteDiPieta');
+    hold(state, 'theTemenos');
     const player = seat(state);
     player.gold = 0;
     bumpRevision(state);
@@ -1862,5 +1795,30 @@ describe('The Grand Canal (batch DT18)', () => {
     // The same figure for the pair now it runs, and half for a second route.
     expect(foodAlongRoute(state, farm, market, 50, fold)).toBeCloseTo(grown / 2, 10);
     expect(foodAlongRoute(state, farm, other, 50, fold)).toBeCloseTo(grown / 2, 10);
+  });
+
+
+  it('stops at a blockade at either end, and a stopped route takes no share', () => {
+    const { state, farm, market, other } = canalBoard();
+    coastAt(state, 16);
+    const fourth = town(state, 8, 9, 4);
+    fourth.buildings.push('market');
+    refreshCityDerived(state, fourth);
+    bumpRevision(state);
+    running(state, farm, market);
+    running(state, farm, other);
+    running(state, farm, fourth);
+    const grown = own(state, farm);
+    const theirs = own(state, other);
+    hold(state, 'theGrandCanal');
+    expect(growthSurplus(state, other)).toBeCloseTo(theirs + grown / 3, 10);
+    // A heavy hull of another seat stands off the market's harbour.
+    createUnit(state, 1, 'carrack', 16, 4);
+    bumpRevision(state);
+    expect(cityBlockaded(state, market)).toBe(true);
+    const fold = (city: City) => foldCity(state, city);
+    expect(explainFoodCarried(state, market, fold)).toEqual([]);
+    // The two routes left share the farm's food as two routes do: half each.
+    expect(growthSurplus(state, other)).toBeCloseTo(own(state, other) + own(state, farm) / 2, 10);
   });
 });

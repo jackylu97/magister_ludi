@@ -6,7 +6,7 @@
  *     GLBs already expanded, baked, welded and indexed. A bundle built from an
  *     older sculpt still loads — the version matches, the header is well formed —
  *     and the board quietly draws the old tree.
- *   - `public/terrain-study/asset-bundle/settlements-1.bundle` is the same thing
+ *   - `public/terrain-study/asset-bundle/settlements-2.bundle` is the same thing
  *     for the twenty-eight authored settlement and site sculpts, and goes stale
  *     the same silent way.
  *   - `public/terrain-study/*-grain.png` is the red channel of the authored RGB

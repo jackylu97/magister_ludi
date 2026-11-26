@@ -273,7 +273,6 @@ function isBuilder(def: ReturnType<typeof unitDef>): boolean {
   if (def.charges === undefined) return false;
   if (def.foundsCity === true) return false;
   if (def.greatWork === true) return false;
-  if (def.consecrates === true) return false;
   if (def.prophesies === true) return false;
   return true;
 }

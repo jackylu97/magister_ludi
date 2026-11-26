@@ -14,7 +14,6 @@
  * (CLAUDE.md, "Commands & test discipline").
  */
 
-import { driveBots } from '../../src/ai/driver';
 import { cardImpactWorlds, explainCardImpact } from '../../src/sim/cardImpact';
 import type { GameState } from '../../src/sim/state';
 import { type OrderId, ORDER_IDS, orderIsDealt } from '../../src/sim/statecraftData';
@@ -26,28 +25,11 @@ import {
   explainCouncil,
   foldImpactVoices,
 } from '../../src/ui/councilTotals';
-import { createGame } from '../sim/newGameHelpers';
+import { inPlayFixture } from './inPlayHelpers';
 
-/** The turn the staged game is played to: a council of five or six chairs. */
-const TURNS = 30;
-
-let kept: GameState | null = null;
-
-/** A two-seat duel played by the bots to a mid game, once per worker. Read only. */
+/** The screen needs known effects and totals, not a particular bot strategy. */
 export function midGame(): GameState {
-  if (kept !== null) return kept;
-  const game = createGame({
-    seed: 20261118,
-    sizeName: 'duel',
-    players: [
-      { name: 'Ada', color: '#d4502e' },
-      { name: 'Bors', color: '#3a7fe8' },
-    ],
-    barbarians: true,
-  });
-  while (game.state.turn <= TURNS) driveBots(game, { warn: () => {} });
-  kept = game.state;
-  return kept;
+  return inPlayFixture('mature');
 }
 
 /** Every live Order the seat could be asked to seat, in the data's order. */

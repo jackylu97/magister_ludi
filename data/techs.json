@@ -2,7 +2,7 @@
   "techs": {
     "liturgy": {
       "name": "Liturgy",
-      "glyph": "✛",
+      "glyph": "\u271b",
       "age": 3,
       "row": 3,
       "cost": 360,
@@ -22,7 +22,7 @@
     },
     "ciphers": {
       "name": "Ciphers",
-      "glyph": "🔑",
+      "glyph": "\ud83d\udd11",
       "age": 4,
       "row": 0,
       "cost": 1960,
@@ -42,7 +42,7 @@
     },
     "recordKeeping": {
       "name": "Record-Keeping",
-      "glyph": "📚",
+      "glyph": "\ud83d\udcda",
       "age": 3,
       "row": 2,
       "cost": 360,
@@ -59,7 +59,7 @@
     },
     "astronomy": {
       "name": "Astronomy",
-      "glyph": "✶",
+      "glyph": "\u2736",
       "age": 1,
       "row": 2,
       "cost": 24,
@@ -76,7 +76,7 @@
     },
     "smelting": {
       "name": "Smelting",
-      "glyph": "⚒️",
+      "glyph": "\u2692\ufe0f",
       "age": 1,
       "row": 1,
       "cost": 24,
@@ -89,7 +89,7 @@
     },
     "agriculture": {
       "name": "Agriculture",
-      "glyph": "🌾",
+      "glyph": "\ud83c\udf3e",
       "age": 1,
       "row": 4,
       "cost": 5,
@@ -110,7 +110,7 @@
     },
     "husbandry": {
       "name": "Husbandry",
-      "glyph": "🐄",
+      "glyph": "\ud83d\udc04",
       "age": 1,
       "row": 0,
       "cost": 11,
@@ -127,7 +127,7 @@
     },
     "fletching": {
       "name": "Fletching",
-      "glyph": "🏹",
+      "glyph": "\ud83c\udff9",
       "age": 1,
       "row": 1,
       "cost": 24,
@@ -143,7 +143,7 @@
     },
     "sailing": {
       "name": "Sailing",
-      "glyph": "⛵",
+      "glyph": "\u26f5",
       "age": 1,
       "row": 7,
       "cost": 11,
@@ -166,7 +166,7 @@
     },
     "mining": {
       "name": "Mining",
-      "glyph": "⛏",
+      "glyph": "\u26cf",
       "age": 1,
       "row": 3,
       "cost": 11,
@@ -182,7 +182,7 @@
     },
     "earthenware": {
       "name": "Pottery",
-      "glyph": "⚱",
+      "glyph": "\u26b1",
       "age": 1,
       "row": 6,
       "cost": 11,
@@ -198,7 +198,7 @@
     },
     "bronzeWorking": {
       "name": "Bronzeworking",
-      "glyph": "⚔",
+      "glyph": "\u2694",
       "age": 1,
       "row": 3,
       "cost": 24,
@@ -212,7 +212,6 @@
         "buildings": [
           "barracks",
           "schoolOfMieza",
-          "funeralGames",
           "wallsOfUruk"
         ],
         "abilities": [
@@ -223,7 +222,7 @@
     },
     "stonecraft": {
       "name": "Stonecraft",
-      "glyph": "🧱",
+      "glyph": "\ud83e\uddf1",
       "age": 1,
       "row": 4,
       "cost": 24,
@@ -244,7 +243,7 @@
     },
     "calendar": {
       "name": "Calendar",
-      "glyph": "🌙",
+      "glyph": "\ud83c\udf19",
       "age": 1,
       "row": 1,
       "cost": 11,
@@ -263,7 +262,7 @@
     },
     "divination": {
       "name": "Divination",
-      "glyph": "🔮",
+      "glyph": "\ud83d\udd2e",
       "age": 1,
       "row": 0,
       "cost": 24,
@@ -275,9 +274,7 @@
           "theOracle",
           "templeOfThoth"
         ],
-        "units": [
-          "augur"
-        ],
+        "units": [],
         "abilities": [
           "riteOfTheHarvest",
           "omenReading"
@@ -288,7 +285,7 @@
     },
     "letters": {
       "name": "Writing",
-      "glyph": "📜",
+      "glyph": "\ud83d\udcdc",
       "age": 1,
       "row": 1,
       "cost": 50,
@@ -312,7 +309,7 @@
     },
     "theWheel": {
       "name": "The Wheel",
-      "glyph": "☸",
+      "glyph": "\u2638",
       "age": 1,
       "row": 3,
       "cost": 50,
@@ -344,7 +341,7 @@
     },
     "siegecraft": {
       "name": "Siegecraft",
-      "glyph": "🎯",
+      "glyph": "\ud83c\udfaf",
       "age": 2,
       "row": 4,
       "cost": 190,
@@ -367,7 +364,7 @@
     },
     "irrigation": {
       "name": "Irrigation",
-      "glyph": "💧",
+      "glyph": "\ud83d\udca7",
       "age": 2,
       "row": 2,
       "cost": 190,
@@ -385,7 +382,7 @@
     },
     "wayfinding": {
       "name": "Wayfinding",
-      "glyph": "🧭",
+      "glyph": "\ud83e\udded",
       "age": 2,
       "row": 7,
       "cost": 190,
@@ -410,7 +407,7 @@
     },
     "epicPoetry": {
       "name": "Epic Poetry",
-      "glyph": "🎼",
+      "glyph": "\ud83c\udfbc",
       "age": 2,
       "row": 0,
       "cost": 100,
@@ -432,7 +429,7 @@
     },
     "currency": {
       "name": "Currency",
-      "glyph": "💰",
+      "glyph": "\ud83d\udcb0",
       "age": 2,
       "row": 5,
       "cost": 100,
@@ -455,7 +452,7 @@
     },
     "kingship": {
       "name": "Code of Laws",
-      "glyph": "👑",
+      "glyph": "\ud83d\udc51",
       "age": 2,
       "row": 1,
       "cost": 190,
@@ -464,7 +461,6 @@
       ],
       "unlocks": {
         "buildings": [
-          "steleOfLaws",
           "imperialThrone",
           "libraryOfAshurbanipal",
           "weiyangPalace"
@@ -484,7 +480,7 @@
     },
     "theLongCount": {
       "name": "Chronology",
-      "glyph": "📿",
+      "glyph": "\ud83d\udcff",
       "age": 2,
       "row": 1,
       "cost": 100,
@@ -505,7 +501,7 @@
     },
     "stateWorkforce": {
       "name": "State Workforce",
-      "glyph": "🏗",
+      "glyph": "\ud83c\udfd7",
       "age": 3,
       "row": 5,
       "cost": 360,
@@ -534,7 +530,7 @@
     },
     "theHighTemple": {
       "name": "The High Temple",
-      "glyph": "🕌",
+      "glyph": "\ud83d\udd4c",
       "age": 2,
       "row": 0,
       "cost": 190,
@@ -556,7 +552,7 @@
     },
     "bronzePanoply": {
       "name": "Bronze Panoply",
-      "glyph": "🛡",
+      "glyph": "\ud83d\udee1",
       "age": 2,
       "row": 3,
       "cost": 100,
@@ -579,7 +575,7 @@
     },
     "shipwrights": {
       "name": "Shipwrights",
-      "glyph": "🛠",
+      "glyph": "\ud83d\udee0",
       "age": 3,
       "row": 7,
       "cost": 650,
@@ -600,7 +596,7 @@
     },
     "philosophy": {
       "name": "Rhetoric",
-      "glyph": "🦉",
+      "glyph": "\ud83e\udd89",
       "age": 3,
       "row": 0,
       "cost": 360,
@@ -617,7 +613,7 @@
     },
     "paperMoney": {
       "name": "Paper Money",
-      "glyph": "🧾",
+      "glyph": "\ud83e\uddfe",
       "age": 4,
       "row": 7,
       "cost": 1960,
@@ -627,7 +623,6 @@
       ],
       "unlocks": {
         "buildings": [
-          "mint",
           "bazaar",
           "bourse"
         ]
@@ -636,7 +631,7 @@
     },
     "artisanry": {
       "name": "Guildhalls",
-      "glyph": "🔨",
+      "glyph": "\ud83d\udd28",
       "age": 3,
       "row": 5,
       "cost": 1150,
@@ -653,7 +648,7 @@
     },
     "mathematics": {
       "name": "Mathematics",
-      "glyph": "📐",
+      "glyph": "\ud83d\udcd0",
       "age": 3,
       "row": 2,
       "cost": 650,
@@ -673,7 +668,7 @@
     },
     "theImperialPost": {
       "name": "Satrapies",
-      "glyph": "📯",
+      "glyph": "\ud83d\udcef",
       "age": 3,
       "row": 5,
       "cost": 650,
@@ -689,7 +684,7 @@
     },
     "theExaminationHall": {
       "name": "The Civil Service",
-      "glyph": "🏛",
+      "glyph": "\ud83c\udfdb",
       "age": 3,
       "row": 1,
       "cost": 650,
@@ -698,7 +693,6 @@
       ],
       "unlocks": {
         "buildings": [
-          "examinationHall",
           "courthouse",
           "greatWall"
         ]
@@ -708,7 +702,7 @@
     },
     "colonialCharters": {
       "name": "Daughter Cities",
-      "glyph": "📋",
+      "glyph": "\ud83d\udccb",
       "age": 3,
       "row": 1,
       "cost": 1150,
@@ -732,7 +726,7 @@
     },
     "theology": {
       "name": "Theology",
-      "glyph": "⛪",
+      "glyph": "\u26ea",
       "age": 3,
       "row": 0,
       "cost": 1150,
@@ -744,7 +738,6 @@
           "apostle"
         ],
         "buildings": [
-          "monastery",
           "cathedral",
           "hagiaSophia"
         ]
@@ -755,7 +748,7 @@
     },
     "ironWorking": {
       "name": "Iron Working",
-      "glyph": "⚒",
+      "glyph": "\u2692",
       "age": 3,
       "row": 3,
       "cost": 360,
@@ -777,7 +770,7 @@
     },
     "education": {
       "name": "Scholarship",
-      "glyph": "🎓",
+      "glyph": "\ud83c\udf93",
       "age": 4,
       "row": 0,
       "cost": 1960,
@@ -791,11 +784,11 @@
           "theTurningHeavens"
         ]
       },
-      "flavor": "A school is a city’s second memory."
+      "flavor": "A school is a city\u2019s second memory."
     },
     "horology": {
       "name": "Horology",
-      "glyph": "⏳",
+      "glyph": "\u23f3",
       "age": 3,
       "row": 2,
       "cost": 1150,
@@ -804,7 +797,6 @@
       ],
       "unlocks": {
         "buildings": [
-          "clocktower",
           "chichenItza"
         ]
       },
@@ -812,7 +804,7 @@
     },
     "engineering": {
       "name": "Engineering",
-      "glyph": "🔩",
+      "glyph": "\ud83d\udd29",
       "age": 3,
       "row": 3,
       "cost": 1150,
@@ -822,7 +814,6 @@
       "unlocks": {
         "buildings": [
           "aqueduct",
-          "baths",
           "watermill",
           "circusMaximus"
         ]
@@ -831,7 +822,7 @@
     },
     "theCataphract": {
       "name": "The Saddle",
-      "glyph": "🐎",
+      "glyph": "\ud83d\udc0e",
       "age": 3,
       "row": 3,
       "cost": 650,
@@ -849,7 +840,7 @@
     },
     "prospecting": {
       "name": "Geomancy",
-      "glyph": "🪨",
+      "glyph": "\ud83e\udea8",
       "age": 4,
       "row": 1,
       "cost": 1960,
@@ -862,7 +853,7 @@
     },
     "silkRoad": {
       "name": "The Silk Road",
-      "glyph": "🐪",
+      "glyph": "\ud83d\udc2a",
       "age": 3,
       "row": 7,
       "cost": 360,
@@ -879,7 +870,7 @@
     },
     "banking": {
       "name": "The Counting Houses",
-      "glyph": "🏦",
+      "glyph": "\ud83c\udfe6",
       "age": 4,
       "row": 7,
       "cost": 5150,
@@ -892,11 +883,11 @@
           "bank"
         ]
       },
-      "flavor": "Somebody else’s promise, kept in a strongroom."
+      "flavor": "Somebody else\u2019s promise, kept in a strongroom."
     },
     "machinery": {
       "name": "Machinery",
-      "glyph": "🔧",
+      "glyph": "\ud83d\udd27",
       "age": 4,
       "row": 2,
       "cost": 1960,
@@ -913,7 +904,7 @@
     },
     "theAstrolabe": {
       "name": "The Astrolabe",
-      "glyph": "🌐",
+      "glyph": "\ud83c\udf10",
       "age": 4,
       "row": 1,
       "cost": 5150,
@@ -933,11 +924,11 @@
           "oceanGoing"
         ]
       },
-      "flavor": "The sky is held at arm’s length and measured."
+      "flavor": "The sky is held at arm\u2019s length and measured."
     },
     "theSilkRoad": {
       "name": "The Golden Roads",
-      "glyph": "🧵",
+      "glyph": "\ud83e\uddf5",
       "age": 4,
       "row": 7,
       "cost": 3250,
@@ -956,7 +947,7 @@
     },
     "feudalism": {
       "name": "Castellany",
-      "glyph": "🏰",
+      "glyph": "\ud83c\udff0",
       "age": 4,
       "row": 5,
       "cost": 1960,
@@ -976,7 +967,7 @@
     },
     "theHolyOffice": {
       "name": "The Holy Office",
-      "glyph": "🕊",
+      "glyph": "\ud83d\udd4a",
       "age": 4,
       "row": 0,
       "cost": 5150,
@@ -987,16 +978,14 @@
         "units": [
           "inquisitor"
         ],
-        "buildings": [
-          "reliquary"
-        ]
+        "buildings": []
       },
       "flavor": "The question is asked, and it is not really a question.",
       "columnShift": 1
     },
     "steel": {
       "name": "Steel",
-      "glyph": "🗡",
+      "glyph": "\ud83d\udde1",
       "age": 4,
       "row": 2,
       "cost": 3250,
@@ -1015,7 +1004,7 @@
     },
     "alchemy": {
       "name": "Alchemy",
-      "glyph": "⚗",
+      "glyph": "\u2697",
       "age": 4,
       "row": 3,
       "cost": 8000,
@@ -1041,7 +1030,7 @@
     },
     "movableType": {
       "name": "Movable Type",
-      "glyph": "🔠",
+      "glyph": "\ud83d\udd20",
       "age": 4,
       "row": 5,
       "cost": 5150,
@@ -1058,7 +1047,7 @@
     },
     "physics": {
       "name": "Natural Philosophy",
-      "glyph": "☄",
+      "glyph": "\u2604",
       "age": 4,
       "row": 1,
       "cost": 3250,
@@ -1075,7 +1064,7 @@
     },
     "militantOrders": {
       "name": "Militant Orders",
-      "glyph": "🐴",
+      "glyph": "\ud83d\udc34",
       "age": 4,
       "row": 2,
       "cost": 5150,
@@ -1094,7 +1083,7 @@
     },
     "herbals": {
       "name": "Herbals",
-      "glyph": "🌿",
+      "glyph": "\ud83c\udf3f",
       "age": 1,
       "row": 0,
       "cost": 24,
@@ -1121,7 +1110,7 @@
     },
     "casting": {
       "name": "Casting",
-      "glyph": "🔔",
+      "glyph": "\ud83d\udd14",
       "age": 1,
       "row": 0,
       "cost": 50,
@@ -1170,7 +1159,7 @@
     },
     "surveying": {
       "name": "Surveying",
-      "glyph": "📏",
+      "glyph": "\ud83d\udccf",
       "age": 2,
       "row": 0,
       "cost": 100,
@@ -1189,7 +1178,7 @@
     },
     "cataloguing": {
       "name": "Cataloguing",
-      "glyph": "🗂",
+      "glyph": "\ud83d\uddc2",
       "age": 2,
       "row": 1,
       "cost": 100,
@@ -1206,7 +1195,7 @@
     },
     "optics": {
       "name": "Glassmaking",
-      "glyph": "🔭",
+      "glyph": "\ud83d\udd2d",
       "age": 2,
       "row": 0,
       "cost": 190,
@@ -1221,26 +1210,9 @@
       "charter": true,
       "flavor": "A curve of glass, and the far thing comes near."
     },
-    "medicine": {
-      "name": "Medicine",
-      "glyph": "⚕",
-      "age": 3,
-      "row": 0,
-      "cost": 360,
-      "prereqs": [
-        "theHighTemple"
-      ],
-      "unlocks": {
-        "buildings": [
-          "bimaristan"
-        ]
-      },
-      "charter": true,
-      "flavor": "First the ward for the sick, then the school beside it."
-    },
     "scholasticism": {
       "name": "Scholasticism",
-      "glyph": "📖",
+      "glyph": "\ud83d\udcd6",
       "age": 2,
       "row": 1,
       "cost": 190,
@@ -1257,7 +1229,7 @@
     },
     "papermaking": {
       "name": "Papermaking",
-      "glyph": "📄",
+      "glyph": "\ud83d\udcc4",
       "age": 3,
       "row": 0,
       "cost": 650,
@@ -1274,7 +1246,7 @@
     },
     "printing": {
       "name": "Printing",
-      "glyph": "🖨",
+      "glyph": "\ud83d\udda8",
       "age": 3,
       "row": 1,
       "cost": 650,
@@ -1297,7 +1269,7 @@
     },
     "mechanics": {
       "name": "Mechanics",
-      "glyph": "⚙",
+      "glyph": "\u2699",
       "age": 3,
       "row": 0,
       "cost": 1150,
@@ -1339,7 +1311,7 @@
     },
     "gunfounding": {
       "name": "Gunfounding",
-      "glyph": "💣",
+      "glyph": "\ud83d\udca3",
       "age": 4,
       "row": 0,
       "cost": 3250,
@@ -1356,7 +1328,7 @@
     },
     "chemistry": {
       "name": "Chemistry",
-      "glyph": "🧪",
+      "glyph": "\ud83e\uddea",
       "age": 4,
       "row": 1,
       "cost": 3250,
@@ -1390,65 +1362,9 @@
       ],
       "flavor": "Weigh what goes in, weigh what comes out, and trust the scale."
     },
-    "militaryArchitecture": {
-      "name": "Military Architecture",
-      "glyph": "🏯",
-      "age": 4,
-      "row": 2,
-      "cost": 3250,
-      "prereqs": [
-        "feudalism"
-      ],
-      "unlocks": {
-        "buildings": [
-          "bastion"
-        ]
-      },
-      "charter": true,
-      "flavor": "Angle the walls, and no stretch of stone is left unseen."
-    },
-    "navalGunnery": {
-      "name": "Naval Gunnery",
-      "glyph": "⚓",
-      "age": 4,
-      "row": 0,
-      "cost": 8000,
-      "prereqs": [
-        "theAstrolabe"
-      ],
-      "unlocks": {},
-      "charter": true,
-      "traits": [
-        {
-          "name": "Galleass",
-          "line": "gunGalley",
-          "effects": [
-            {
-              "kind": "combatLine",
-              "amount": 3,
-              "side": "both",
-              "when": {
-                "test": "always"
-              },
-              "class": {
-                "line": "gunGalley"
-              }
-            },
-            {
-              "kind": "rule",
-              "rule": "blockades",
-              "class": {
-                "line": "gunGalley"
-              }
-            }
-          ]
-        }
-      ],
-      "flavor": "A row of guns turns a galley into a moving fort."
-    },
     "sapping": {
       "name": "Sapping",
-      "glyph": "🪏",
+      "glyph": "\ud83e\ude8f",
       "age": 4,
       "row": 3,
       "cost": 3250,
@@ -1471,7 +1387,7 @@
     },
     "instrumentMaking": {
       "name": "Instrument-Making",
-      "glyph": "🧰",
+      "glyph": "\ud83e\uddf0",
       "age": 3,
       "row": 1,
       "cost": 1150,
@@ -1490,96 +1406,82 @@
   "abilities": {
     "nightWatch": {
       "name": "The Night Watch",
-      "glyph": "✦",
+      "glyph": "\u2726",
       "bearer": "city",
       "summary": "Rite: +1 science per citizen"
     },
     "embark": {
       "name": "Embark",
-      "glyph": "⛵",
+      "glyph": "\u26f5",
       "bearer": "civilian",
       "summary": "Civilians and scouts cross coast and lakes"
     },
     "riteOfTheHarvest": {
       "name": "Rite of the Harvest",
-      "glyph": "🌾",
+      "glyph": "\ud83c\udf3e",
       "bearer": "city",
       "summary": "Rite: food hexes +1 food"
     },
     "omenReading": {
       "name": "Omen Reading",
-      "glyph": "🔮",
+      "glyph": "\ud83d\udd2e",
       "bearer": "city",
       "summary": "Rite: +1 science per building"
     },
     "consecrationOfTheBounds": {
       "name": "Consecration of the Bounds",
-      "glyph": "🗿",
+      "glyph": "\ud83d\uddff",
       "bearer": "city",
       "summary": "Rite: luxury hexes +1 culture, borders grow 30% faster"
     },
     "blessingOfArms": {
       "name": "Blessing of Arms",
-      "glyph": "⚔",
+      "glyph": "\u2694",
       "bearer": "city",
       "summary": "Rite: town +10 defence"
     },
     "riteOfPlenty": {
       "name": "Rite of Plenty",
-      "glyph": "🍷",
+      "glyph": "\ud83c\udf77",
       "bearer": "city",
       "summary": "Rite: resource hexes +1 gold"
     },
     "ancestorRites": {
       "name": "Ancestor Rites",
-      "glyph": "🕯",
+      "glyph": "\ud83d\udd6f",
       "bearer": "empire",
       "summary": "Renown earns great people"
     },
     "militaryEmbark": {
       "name": "Sea Legs",
-      "glyph": "🚣",
+      "glyph": "\ud83d\udea3",
       "bearer": "military",
       "summary": "Soldiers cross coast and lakes"
     },
     "siege": {
       "name": "Siege",
-      "glyph": "⛺",
+      "glyph": "\u26fa",
       "bearer": "military",
       "summary": "Surrounded enemy cities lose health each turn and cannot heal",
       "concept": "siege"
     },
     "theLongCount": {
       "name": "The Long Count",
-      "glyph": "📿",
+      "glyph": "\ud83d\udcff",
       "bearer": "empire",
       "summary": "Spend faith to redraw an Order draft"
     },
     "oceanGoing": {
       "name": "Open Ocean",
-      "glyph": "🌐",
+      "glyph": "\ud83c\udf10",
       "bearer": "empire",
       "summary": "Ships and embarked units cross deep ocean"
     },
     "openBorders": {
       "name": "Open Borders",
-      "glyph": "🛣",
+      "glyph": "\ud83d\udee3",
       "bearer": "empire",
       "summary": "Open-borders treaties"
-    },
-    "votiveOffering": {
-      "byCard": true,
-      "name": "Votive Offering",
-      "glyph": "✦",
-      "bearer": "city",
-      "summary": "A city may give faith to whatever it is building: the faith the rite costs becomes production."
-    },
-    "restoringOfTheHost": {
-      "byCard": true,
-      "name": "Restoring of the Host",
-      "glyph": "✚",
-      "bearer": "city",
-      "summary": "A city may spend faith to heal every unit of yours standing in land that follows your religion."
     }
   }
 }

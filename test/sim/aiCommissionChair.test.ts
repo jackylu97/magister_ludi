@@ -1,3 +1,5 @@
+import { useFixtures } from './aiCommissionChairFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../src/ai/bot';
@@ -27,7 +29,7 @@ import { newGame } from './newGameHelpers';
 
 const STRONGROOM = 'theStrongroom' as OrderId;
 const EIGHTH_WONDER = 'magisterialTheEighthWonder' as OrderId;
-const GREAT_INSTRUMENT = 'theGreatInstrument' as OrderId;
+const GREAT_INSTRUMENT = 'commerceOpenMarket' as OrderId;
 const FOUNDING_VOWS = 'theFoundingVows' as OrderId;
 const WONDER = 'theOracle' as const;
 

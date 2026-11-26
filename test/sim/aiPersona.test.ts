@@ -210,15 +210,6 @@ describe('the persona sheet', () => {
     // band: wide calls a town small under six, tall under twelve, in every age.
     expect(wide.growth.smallCityPop).toEqual([6, 6, 6, 6]);
     expect(tall.growth.smallCityPop).toEqual([12, 12, 12, 12]);
-    // And the family lean is all ones on every sheet until the tuner's first
-    // run: the rows are infrastructure at today's defaults (the ruling of
-    // 2026-09-15), so a persona *can* say what it plays for and none yet does.
-    for (const id of PERSONA_IDS) {
-      expect({ persona: id, lean: aiConfigFor(id).wager.familyLean }).toEqual({
-        persona: id,
-        lean: { domination: 1, culture: 1, science: 1, economic: 1 },
-      });
-    }
     // And the deleted knobs are gone from every sheet, not merely from the base.
     for (const id of PERSONA_IDS) {
       const expansion = aiConfigFor(id).expansion as unknown as Record<string, unknown>;

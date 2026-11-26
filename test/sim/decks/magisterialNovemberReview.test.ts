@@ -92,7 +92,7 @@ describe('Magisterial Order changes in November', () => {
     const gate = ABILITY_TECH.get(RELIGION.reroll.ability)!;
     if (!player.techsResearched.includes(gate)) player.techsResearched.push(gate);
     player.faithPool = 5000;
-    sc.pendingOrder = { options: ['marketDay', 'firstRites'] };
+    sc.pendingOrder = { options: ['marketDay', 'theFieldMass'] };
     bumpRevision(state);
     const full = nextRerollCost(state, 0, 'order');
     seat(state, id);

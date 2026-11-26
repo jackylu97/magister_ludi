@@ -83,7 +83,6 @@ const FORM_INK: Readonly<Record<InPlayForm, string>> = {
   government: 'gilt',
   doctrine: 'gilt',
   order: 'order',
-  malice: 'malice',
   chair: 'chair',
   wonder: 'wonder',
   belief: 'belief',
@@ -97,7 +96,6 @@ const FORM_INK: Readonly<Record<InPlayForm, string>> = {
 
 /** The mark in a form's seal. An Order wears its deck's suit; the rest their own mark. */
 const FORM_MARK: Readonly<Record<Exclude<InPlayForm, 'order' | 'government' | 'doctrine' | 'ability'>, InPlayMarkId>> = {
-  malice: 'malice',
   chair: 'chair',
   wonder: 'wonder',
   belief: 'belief',
@@ -297,18 +295,6 @@ export function temporaryTagNode(entry: InPlayEntry, plate: readonly PlateFigure
   return form;
 }
 
-/** **A malice's card**, for the council's tray: the broken seal, the name, its note and its cost. */
-export function maliceCardNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions = {}): HTMLElement {
-  const form = dress(element('div', 'ip-malice'), entry, options);
-  const ring = element('span', 'ip-ring');
-  ring.append(inPlayMarkNode(inPlayMarkDataUri('malice')));
-  form.append(ring, element('b', 'ip-name', entry.name));
-  const text = pieceTextNode(entry);
-  if (text !== null) form.append(text);
-  form.append(figuresNode(plate));
-  return form;
-}
-
 /** The top form of a stack's piece, by its kind. A council piece has none: it is an edge. */
 export function topFormNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions & { text?: boolean } = {}): HTMLElement {
   switch (entry.form) {
@@ -323,8 +309,6 @@ export function topFormNode(entry: InPlayEntry, plate: readonly PlateFigure[] | 
       return legacyMedalNode(entry, plate, options);
     case 'timed':
       return temporaryTagNode(entry, plate, options);
-    case 'malice':
-      return maliceCardNode(entry, plate, options);
     case 'ability':
       return abilityCardNode(entry, plate, options);
     default:

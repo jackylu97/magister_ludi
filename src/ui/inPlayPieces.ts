@@ -44,7 +44,7 @@
 
 import type { CardImpactSubject, InPlayPiece, TimedHolder } from '../sim/cardImpact';
 import { cardImpactWorlds } from '../sim/cardImpact';
-import { beadCapEffects } from '../sim/beads';
+
 import { type LedgerClass, LEDGER_CLASSES } from '../sim/ledgerClass';
 import { explainLedger } from '../sim/ledgerFold';
 import { authorityOf, explainAuthority, explainHappiness, happinessOf } from '../sim/meters';
@@ -55,7 +55,6 @@ import { buildingDef, type BuildingId, isEmpireBuilding } from '../sim/buildingD
 import { tileOwnerCityId } from '../sim/cities';
 import { FAMILIES, type Family, greatPersonDef, type GreatPersonId } from '../sim/greatPeopleData';
 import { leaderDef } from '../sim/leaderData';
-import { isMaliceId, maliceDef, type MaliceId } from '../sim/maliceData';
 import { beliefDef, type BeliefId, isRiteId } from '../sim/religionData';
 import { type GameState, type TimedEffect, cityById, playerById } from '../sim/state';
 import { anyCardDef, buildingOpensChairs, EMPIRE_BUILDING_WORDS, heldReligions, oneOfAKind, timedEffectIsLive } from '../sim/statecraft';
@@ -101,7 +100,6 @@ export const IN_PLAY_WORDS = {
   legacy: 'legacy',
   bead: 'bead',
   commission: 'commission',
-  malice: 'malice',
   endsTurn: 'ends turn',
   bonusIsTemporary: 'Its bonus shows under Temporary while it runs',
   onSeat: 'your realm',
@@ -134,7 +132,6 @@ export type InPlayForm =
   | 'government'
   | 'doctrine'
   | 'order'
-  | 'malice'
   | 'chair'
   | 'wonder'
   | 'belief'
@@ -279,31 +276,7 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
 
   // The council: one edge a chair, in chair order, then a malice with no chair.
   const council: InPlayEntry[] = [];
-  const maliceAt = new Map<number, MaliceId>();
-  const loose: MaliceId[] = [];
-  for (const held of player.malices) {
-    if (!isMaliceId(held.id)) continue;
-    if (held.chair === undefined) loose.push(held.id);
-    else maliceAt.set(held.chair, held.id);
-  }
-  const maliceEntry = (id: MaliceId, chair: number | undefined, index: number): InPlayEntry => ({
-    key: `malice:${id}:${chair ?? `loose${index}`}`,
-    stack: 'council',
-    form: 'malice',
-    name: maliceDef(id).name,
-    sub: IN_PLAY_WORDS.malice,
-    card: id,
-    piece: { kind: 'malice', id },
-    subject: single({ kind: 'malice', id }),
-    ...(chair === undefined ? {} : { chair }),
-    link: { kind: 'council', card: null },
-  });
   sc.slots.forEach((slot, chair) => {
-    const malice = maliceAt.get(chair);
-    if (malice !== undefined) {
-      council.push(maliceEntry(malice, chair, 0));
-      return;
-    }
     if (slot !== null && isOrderId(slot.card)) {
       const id = slot.card;
       // **A card whose whole effect is a timed bonus points at where the bonus
@@ -341,7 +314,6 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       link: { kind: 'council', card: null },
     });
   });
-  loose.forEach((id, index) => council.push(maliceEntry(id, undefined, index)));
 
   // Buildings with an empire effect share a stack. The newest claimed wonder comes first.
   const claimed = new Map<BuildingId, number>();
@@ -444,20 +416,6 @@ export function inPlayLayout(state: GameState, seat: number): InPlayLayout {
       piece: { kind: 'commission', card: met.card },
       subject: single({ kind: 'commission', card: met.card }),
       link: { kind: 'council', card: null },
-    });
-  }
-  const beads = beadCapEffects(player);
-  for (const held of [...beads].reverse()) {
-    legacies.push({
-      key: `bead:${held.id}`,
-      stack: 'legacies',
-      form: 'bead',
-      name: held.name,
-      sub: IN_PLAY_WORDS.bead,
-      card: held.id,
-      piece: { kind: 'bead', id: held.id },
-      subject: single({ kind: 'bead', id: held.id }),
-      link: null,
     });
   }
 
@@ -742,7 +700,7 @@ export function beginInPlayReading(state: GameState, seat: number, layout: InPla
     if (entry.subject !== null) queue.push({ entry, reference });
   };
   for (const stack of layout.stacks) {
-    for (const entry of stack.entries) add(entry, stack.id === 'council' && entry.form !== 'malice' ? council : stacks[stack.id]);
+    for (const entry of stack.entries) add(entry, stack.id === 'council' ? council : stacks[stack.id]);
   }
   for (const entry of layout.government) add(entry, council);
   for (const entry of layout.crest) add(entry, crest);

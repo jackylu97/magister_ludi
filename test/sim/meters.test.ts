@@ -1,3 +1,5 @@
+import { useFixtures } from './metersFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import { buildingDef } from '../../src/sim/buildingData';
@@ -537,7 +539,7 @@ describe('authority: what a city costs', () => {
     const state = flatState();
     const first = foundCityAt(state, 0, at(state.map, 4, 4));
     const second = foundCityAt(state, 0, at(state.map, 10, 4));
-    const monument = buildingDef('examinationHall');
+    const monument = buildingDef('courthouse');
     const capacity = monument.authorityCapacity!;
     const bare = meterStanding(explainAuthority(state, 0)).gain;
 
@@ -545,18 +547,18 @@ describe('authority: what a city costs', () => {
     // everything the player has not done.
     expect(lineFor(explainAuthority(state, 0), monument.name)).toBeUndefined();
 
-    first.buildings.push('examinationHall');
+    first.buildings.push('courthouse');
     bumpRevision(state);
     expect(lineFor(explainAuthority(state, 0), monument.name)).toBe(capacity);
     expect(meterStanding(explainAuthority(state, 0)).gain).toBe(bare + capacity);
 
     // Two of them are one line that counts them, not two lines.
-    second.buildings.push('examinationHall');
+    second.buildings.push('courthouse');
     bumpRevision(state);
     const entries = explainAuthority(state, 0);
     const named = entries.filter((entry) => entry.source.includes(monument.name));
     expect(named).toHaveLength(1);
-    expect(named[0]!.source).toBe(`Examination Halls ×2`);
+    expect(named[0]!.source).toBe(`Courthouses ×2`);
     expect(named[0]!.value).toBe(2 * capacity);
     expect(meterStanding(entries).gain).toBe(bare + 2 * capacity);
 
@@ -589,14 +591,14 @@ describe('authority: what a city costs', () => {
     expect(meterStanding(explainAuthority(state, 0)).gain).toBe(bare + capacity);
 
     // Two kinds of building are two lines, each counting its own type — which is
-    // what makes "Examination Halls ×3" a reading of the halls rather than of the
+    // what makes "Courthouses ×3" a reading of the halls rather than of the
     // whole shelf.
-    city.buildings.push('examinationHall');
+    city.buildings.push('courthouse');
     bumpRevision(state);
     const entries = explainAuthority(state, 0);
     expect(lineFor(entries, stele.name)).toBe(capacity);
-    expect(lineFor(entries, buildingDef('examinationHall').name)).toBe(
-      buildingDef('examinationHall').authorityCapacity!,
+    expect(lineFor(entries, buildingDef('courthouse').name)).toBe(
+      buildingDef('courthouse').authorityCapacity!,
     );
   });
 
@@ -1177,23 +1179,23 @@ describe('what founding a city here would cost', () => {
     // (`rules.authority.coastalCity`). The user ruled the discount confusing and
     // invisible (`docs/flags.md` (iiiiiii)), and it left the rules with the
     // `coastalCityCost` card rule that could move it. The pin on a *card* moving a
-    // founding price is Hill Forts', below.
+    // founding price is Rule input 2', below.
     expect(coast).toBe(inland);
 
     // The happiness half is the citizen, and nothing else.
     // `cityHappinessDemand` — a flat surcharge on governing one more town, and
     // the only card rule that ever put a third line here — was withdrawn in
     // batch B2 (the user, 2026-09-08: *"Don't keep the useless rule"*); the
-    // Manifest of the Steppe is the settlers' card now and says nothing about
+    // Rule input 1 is the settlers' card now and says nothing about
     // contentment, so the preview it moves is the authority half above.
-    playerById(state, 0)!.statecraft.doctrines.push('manifestOfTheSteppe');
+    playerById(state, 0)!.statecraft.doctrines.push('theApoikia');
     bumpRevision(state);
     const happiness = foundingCostLines(explainFoundingCost(state, 0, site), 'happiness');
     expect(happiness).toHaveLength(1);
     expect(happiness.every((line) => !line.source.includes('cost of governing'))).toBe(true);
   });
 
-  it('prices a hill town by Hill Forts, in the meter and in the preview alike', () => {
+  it('prices a hill town by Rule input 2, in the meter and in the preview alike', () => {
     // `hillCityCost`, the Orders pass of 2026-08-29, and the reason `cityCosts`
     // is hoisted out of the meter at all: a preview that priced the ground with
     // a second copy of the reading is a preview that can disagree with the meter
@@ -1205,8 +1207,8 @@ describe('what founding a city here would cost', () => {
     const before = foldMeter(foundingCostLines(explainFoundingCost(state, 0, site), 'authority'));
 
     const sc = playerById(state, 0)!.statecraft;
-    sc.orders.push('hillForts');
-    sc.slots.push({ card: 'hillForts', sealedUntil: 0 });
+    sc.orders.push('commerceOpenMarket');
+    sc.slots.push({ card: 'commerceOpenMarket', sealedUntil: 0 });
     bumpRevision(state);
     const after = foundingCostLines(explainFoundingCost(state, 0, site), 'authority');
     // A cost is signed negative, so a point cheaper is a point *higher*.

@@ -37,9 +37,9 @@
  */
 
 import { techDef } from '../sim/techData';
-import { WAGER_RULES } from '../sim/wagerData';
+
 import type { CompendiumEntry, CompendiumSectionId } from './compendium';
-import { numberWords } from './numberWords';
+
 
 /**
  * The technology that lets an empire pay faith for a new hand of Orders, as a
@@ -79,9 +79,7 @@ function lead(
 }
 
 /** "two beads", "one bead": a count of beads read from data, in words. */
-function beadsInWords(count: number): string {
-  return `${numberWords(count)} ${count === 1 ? 'bead' : 'beads'}`;
-}
+
 
 /**
  * The fourteen lead pages, by shelf.
@@ -191,30 +189,15 @@ export const SHELF_INTROS: Partial<Record<CompendiumSectionId, CompendiumEntry>>
     'How often a Triumph can be earned varies: some once per game, some once per age, some every time it happens, and some go only to the first player in the world to manage it.',
     'Each entry below gives how often a Triumph may be earned, how much renown it pays, and which family of great people that renown counts toward.',
   ]),
-  bead: lead('bead', 'About the Bead Race', '◉', [
-    'The Bead Race is the way to win without conquest. Every empire has one rod of glass beads on the Abacus, where everyone can see it. A full rod does not win the game. It lets you begin the Magnum Opus, and the empire that finishes the Magnum Opus wins, however many beads any other empire holds.',
-    // Since batch Q1 no bead is raced for: a wager's bar can be met by every
-    // empire, and a grant is paid once to each empire (`docs/beads.md`).
-    'Every bead is an announced event, and nothing is counted in private: every rod is on the Abacus, and so is how close every empire stands to each goal the age has set. The one secret is which goal each empire staked.',
-    `There are two ways to earn one. The wager is the first and the ordinary one: every age from the second sets the whole world ${numberWords(WAGER_RULES.dealt)} bars, you stake one of them, and clearing a bar pays. The second is a handful of things that hand a bead over outright — finishing the last technology of the chart, raising one of the few buildings that pay one, raising the Magnum Opus itself.`,
-    'There used to be more. Feats, race projects, quests and reckonings were the older answer — firsts in the world, races in the build list, deeds dealt from an age’s deck, and a measurement of everybody at the age’s close — and the wager replaced all four. Their pages are still below, marked withdrawn, because a game that earned one of those beads keeps it.',
-    'Every bead belongs to one of four families — domination, culture, science, economic — and the family decides the colour of the bead and nothing else: they are all worth the same, and a rod of four colours opens the Magnum Opus exactly as a rod of one does. A bead pays nothing else today. Some of the withdrawn beads below paid a reward when they were earned, and a game that earned one keeps it.',
-    'One slot on every rod is different. The last bead is golden, it can only be earned by completing the Magnum Opus, and its slot sits empty from the first turn — the standing question of the whole game. The pages below give the rules of the race, then everything that has ever paid a bead.',
+  bead: lead('bead', 'About beads', '◉', [
+    'Earn beads by reaching wager milestones or completing a technology or building that grants one.',
+    'Enough beads unlock the Magnum Opus. The empire that completes it wins and receives the golden bead.',
+    'A bead belongs to a family that sets its colour. All families count equally toward the Magnum Opus.',
   ]),
-  wager: lead('wager', 'About the wager', '◈', [
-    // The counts are read from `data/wagers.json` (`rules.dealt`,
-    // `rules.stakeBeads`, `rules.otherBeads`) and written in words.
-    `Every age from the second deals the whole world ${numberWords(WAGER_RULES.dealt)} targets at once, out of a deck cut for that age. Each of them is a bar — a figure to reach, not a race to win — so anybody who clears one clears it, however many others already have.`,
-    `On the turn the cards are dealt you stake one of the ${numberWords(WAGER_RULES.dealt)}, in secret, and you cannot end that turn without staking. Clearing the card you staked pays ${beadsInWords(WAGER_RULES.stakeBeads)}; clearing any of the others pays ${beadsInWords(WAGER_RULES.otherBeads)}; and the beads are minted the moment a bar is met rather than at the age’s close, so a bar met and then lost to a war still paid.`,
-    'Missing the card you staked is the only thing the wager punishes. At the age’s close a seat whose own bar went unmet is dealt a malice — a card with a bad face that takes one of its government’s chairs and stays there until the next age’s wager is judged. The malices are on their own shelf.',
-    'A wager reads one of two ways, and the entry below says which. A standing bar reads your realm as it is now; a flowing bar counts what you have gathered since the cards were dealt. Some cards ask several things at once, and then the bar is how many of their clauses hold on one turn — all of them.',
-    'Each entry below gives the thread a card is dealt under, which rod its beads land on, what it asks in plain words, and the bar it sets in each of the ages it can be dealt in.',
-  ]),
-  malice: lead('malice', 'About malices', '✕', [
-    'A malice is what a missed wager costs you. It is a card like any other — it says what it does in the same words an Order does, and it pays what it says every turn — except that nobody chooses it, it arrives with the age’s judgement, and it cannot be taken out.',
-    'It takes a chair. Each malice names a kind of chair, it seats itself in the last chair of that kind your government has, and whatever Order was sitting there is turned out into your hand with its lock lifted — nothing is refunded, because nothing was spent. A realm with no chair of that kind takes it in a wildcard chair, and a realm with no free chair at all takes it anyway. Losing the chair is the sharper half of the punishment: a wide council is one seat narrower until the debt is paid.',
-    'The debt is paid by the next wager. A malice stays until the next age’s wager is judged: keep the bar you stake that age and it leaves, miss it and the old one stays while a new one joins it. A realm carries at most two at a time, and a third replaces the oldest. Adopting a new government lifts every lock on your Orders and does not lift this — the malice simply takes a chair in the new spread.',
-    'Each entry below gives the kind of chair a malice takes and exactly what it does while it sits there. Its lines are credited to it by name wherever your yields are broken down, so it is always possible to see what it is costing you.',
+  wager: lead('wager', 'About wagers', '◈', [
+    'In the first age, reach score milestones to earn beads. In later ages, choose an offered goal and its low, middle or high milestone.',
+    'A higher milestone awards more beads. The reward arrives when you reach the chosen milestone. Missing it carries no penalty.',
+    'Targets use the calibration selected when the game starts. Some goals measure current strength; others count progress during the age.',
   ]),
   leader: lead('leader', 'About leaders', '♛', [
     'A leader is who you play. You choose one when you set up the game, and the choice does not change.',

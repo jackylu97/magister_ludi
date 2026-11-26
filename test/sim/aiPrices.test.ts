@@ -732,7 +732,7 @@ describe('The Apostolic Camera', () => {
   it('reads a seat with a religion at the towns it can still turn, at what its beliefs pay', () => {
     const { state, player, towns } = board([8]);
     state.wars = [];
-    const faith = religionAt(state, towns[0]!, ['titheHouses']);
+    const faith = religionAt(state, towns[0]!, ['choirs']);
     const abroad = foreignTown(state, 20, 9);
     const ctx = valueContext(state, player);
     const row = doctrineDef(CARD).effects;
@@ -740,14 +740,14 @@ describe('The Apostolic Camera', () => {
     // floor(8 / 3) = 2 gold. One town can be turned, and its gold pays from the turn it
     // turns, so on average half of it over the horizon. The religion's pace is far above
     // one town in sixty turns, so the one known town is the cap.
-    expect(scoreEffects(row, ctx)).toBeCloseTo(0.5 * 2 * voiceWeight(ctx, 'gold'), 8);
+    expect(scoreEffects(row, ctx)).toBeCloseTo(0.5 * 2 * (voiceWeight(ctx, 'gold') + voiceWeight(ctx, 'culture')), 8);
     expect(scoreEffects(row, { ...ctx, today: true })).toBe(0);
     expect(footprintOf(ctx, CARD, row[0]!)).toBe(0);
 
     abroad.followers = { [faith.id]: abroad.population };
     bumpRevision(state);
     const following = valueContext(state, player);
-    const gold = 3 * voiceWeight(following, 'gold');
+    const gold = 3 * (voiceWeight(following, 'gold') + voiceWeight(following, 'culture'));
     expect(scoreEffects(row, { ...following, today: true })).toBeCloseTo(gold, 8);
     expect(scoreEffects(row, following)).toBeCloseTo(gold, 8);
     expect(footprintOf(following, CARD, row[0]!)).toBeGreaterThan(0);
@@ -756,7 +756,7 @@ describe('The Apostolic Camera', () => {
   it('adds what one more town abroad pays to a lump that would turn it', () => {
     const { state, player, towns } = board([8]);
     state.wars = [];
-    religionAt(state, towns[0]!, ['titheHouses']);
+    religionAt(state, towns[0]!, ['choirs']);
     foreignTown(state, 20, 4);
     foreignTown(state, 24, 4);
     const rider: CardEffect = {
@@ -779,7 +779,7 @@ describe('The Apostolic Camera', () => {
     // pays a turn for the rest of the game, so one firing in full is that reading at the
     // lump exchange read the other way (bot batch BP4).
     const rate = aiJson.score.tallyForecast.foreignCityConverted / HORIZON;
-    expect(scoreEffects([rider], ctx) - plain).toBeCloseTo(rate * 2 * voiceWeight(ctx, 'gold') * LUMP, 8);
+    expect(scoreEffects([rider], ctx) - plain).toBeCloseTo(rate * 2 * (voiceWeight(ctx, 'gold') + voiceWeight(ctx, 'culture')) * LUMP, 8);
   });
 });
 
@@ -794,7 +794,7 @@ describe('The Martyr’s Crown', () => {
     // No religion, so nothing to press. The old stand-in read 0.1 here.
     expect(scoreEffects(row, valueContext(state, player))).toBe(0);
     state.cities = state.cities.filter((city) => city.ownerId === 0);
-    religionAt(state, towns[0]!, ['titheHouses']);
+    religionAt(state, towns[0]!, ['choirs']);
     // A religion and no foreign town to turn.
     expect(scoreEffects(row, valueContext(state, player))).toBe(0);
   });
@@ -802,7 +802,7 @@ describe('The Martyr’s Crown', () => {
   it('reads the deaths a turn, times the share of a town the lump turns, times what it pays', () => {
     const { state, player, towns } = board([8]);
     state.wars = [];
-    religionAt(state, towns[0]!, ['titheHouses']);
+    religionAt(state, towns[0]!, ['choirs']);
     foreignTown(state, 20, 4);
     const row = doctrineDef(CARD).effects;
     // A town turned pays the founder's trickle, so the row reads a little with no Camera.
@@ -819,6 +819,6 @@ describe('The Martyr’s Crown', () => {
     // so that is what the card adds beside the trickle, for the rest of the game: one
     // firing in full is that reading at the lump exchange read the other way.
     const deaths = Math.max(player.unitsLost / state.turn, aiJson.score.tallyForecast.unitLost / HORIZON);
-    expect(scoreEffects(row, ctx) - plain).toBeCloseTo(deaths * share * 2 * voiceWeight(ctx, 'gold') * LUMP, 8);
+    expect(scoreEffects(row, ctx) - plain).toBeCloseTo(deaths * share * 2 * (voiceWeight(ctx, 'gold') + voiceWeight(ctx, 'culture')) * LUMP, 8);
   });
 });

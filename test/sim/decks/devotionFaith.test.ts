@@ -46,7 +46,7 @@ import {
   orderIsDealt,
   ordersForDecks,
 } from '../../../src/sim/statecraftData';
-import { isVisibleTo, recomputeVisibility, sightSources } from '../../../src/sim/visibility';
+
 import { at, bareState } from '../improvementHelpers';
 
 const PARISHES = 'theParishes' as OrderId;
@@ -106,6 +106,16 @@ function words(id: string): string[] {
 // --- the rows -----------------------------------------------------------------
 
 describe('the three rows', () => {
+
+  it('prints every row through the describers in plain words', () => {
+    expect(words(PARISHES)).toEqual(['Commission', 'Goal: have 4 devout cities, at the same time. Reward: founding a city turns every citizen of that city to your religion']);
+    const church = words(STATE_CHURCH).join(' ');
+    expect(church).toContain('hold at least 6 cities, all of them devout, at the same time');
+    for (const id of [PARISHES, STATE_CHURCH,]) {
+      for (const clause of words(id)) expect(clause, id).not.toContain('[[');
+    }
+  });
+
   it('deals The Parishes, The State Church and The Confessors to a Devotion seat at Tier II', () => {
     const mine = ordersForDecks(['devotion']);
     for (const id of [PARISHES, STATE_CHURCH]) {
@@ -117,18 +127,6 @@ describe('the three rows', () => {
     expect(orderDef(PARISHES).type).toBe('civic');
     expect(orderDef(STATE_CHURCH).type).toBe('wildcard');
     expect(mine).not.toContain(CONFESSORS);
-  });
-
-  it('prints every row through the describers in plain words', () => {
-    expect(words(PARISHES)).toEqual(['Commission', 'Goal: have 4 devout cities, at the same time. Reward: founding a city turns every citizen of that city to your religion']);
-    expect(words(CONFESSORS)).toEqual([
-      'every city of another empire that follows your religion shares its sight with you',
-    ]);
-    const church = words(STATE_CHURCH).join(' ');
-    expect(church).toContain('hold at least 6 cities, all of them devout, at the same time');
-    for (const id of [PARISHES, STATE_CHURCH, CONFESSORS]) {
-      for (const clause of words(id)) expect(clause, id).not.toContain('[[');
-    }
   });
 });
 
@@ -225,74 +223,6 @@ describe('The Parishes', () => {
     foundCityAt(state, 0, at(state, 10, 5));
     expect(rival.followers?.[religion]).toBeUndefined();
     expect(rival.pressureBank).toBeUndefined();
-  });
-});
-
-// --- The Confessors ---------------------------------------------------------------
-
-describe('The Confessors', () => {
-  /** Seat 0's holy city at (3, 5) and seat 1's town at (16, 5), which follows seat 0's religion. */
-  function board(): { state: GameState; home: City; abroad: City; religion: number } {
-    const state = bareState(24, 10);
-    const home = town(state, 0, 3, 5);
-    const abroad = town(state, 1, 16, 5);
-    const religion = religionAt(state, home, [home, abroad]);
-    recomputeVisibility(state, 0);
-    return { state, home, abroad, religion };
-  }
-
-  it('sees through a foreign town that follows your religion, at the base city sight', () => {
-    const { state, abroad } = board();
-    expect(isVisibleTo(state, 0, abroad.col, abroad.row)).toBe(false);
-    const before = sightSources(state, 0).length;
-    slot(state, 0, CONFESSORS);
-    recomputeVisibility(state, 0);
-    expect(sightSources(state, 0)).toHaveLength(before + 1);
-    expect(isVisibleTo(state, 0, abroad.col, abroad.row)).toBe(true);
-    // Two hexes out is the base city sight; three is past it.
-    const sight = RULES.visibility.citySight;
-    expect(isVisibleTo(state, 0, abroad.col + sight, abroad.row)).toBe(true);
-    expect(isVisibleTo(state, 0, abroad.col + sight + 1, abroad.row)).toBe(false);
-  });
-
-  it('adds none of the owner’s sight bonuses', () => {
-    const { state, abroad } = board();
-    // Militia Levies gives seat 1's towns +1 sight radius.
-    slot(state, 1, 'militiaLevies');
-    slot(state, 0, CONFESSORS);
-    const owners = sightSources(state, 1).find((source) => source.tile === at(state, abroad.col, abroad.row));
-    const borrowed = sightSources(state, 0).find((source) => source.tile === at(state, abroad.col, abroad.row));
-    expect(owners?.radius).toBe(RULES.visibility.citySight + 1);
-    expect(borrowed?.radius).toBe(RULES.visibility.citySight);
-  });
-
-  it('adds no source for a foreign town that does not follow your religion', () => {
-    const { state, abroad } = board();
-    abroad.followers = {};
-    bumpRevision(state);
-    const before = sightSources(state, 0).length;
-    slot(state, 0, CONFESSORS);
-    expect(sightSources(state, 0)).toHaveLength(before);
-  });
-
-  it('adds no second source for your own towns', () => {
-    const { state } = board();
-    const before = sightSources(state, 0).length;
-    slot(state, 0, CONFESSORS);
-    // One foreign town follows, so one more source, and none for the home town.
-    expect(sightSources(state, 0)).toHaveLength(before + 1);
-  });
-
-  it('lets you meet the town’s owner, as any sight does', () => {
-    const { state } = board();
-    const seat = playerById(state, 0)!;
-    seat.metSeats = [];
-    // Without the card, seat 0 sees nothing of seat 1.
-    recomputeVisibility(state, 0);
-    expect(seat.metSeats).not.toContain(1);
-    slot(state, 0, CONFESSORS);
-    recomputeVisibility(state, 0);
-    expect(seat.metSeats).toContain(1);
   });
 });
 

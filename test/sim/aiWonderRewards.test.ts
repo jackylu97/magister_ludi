@@ -1,3 +1,5 @@
+import { useFixtures } from './aiWonderRewardsFixtures';
+useFixtures();
 /**
  * **Bot batch BP7 of bot pass 3, P9: the wonder rewards the bot did not read,
  * and the Forbidden City's chair.** The spec is `docs/flags.md` item (ooooooo),
@@ -35,8 +37,8 @@ import { newGame } from './newGameHelpers';
 
 const GOLDEN_BULL = 'magisterialTheGoldenBull' as OrderId;
 
-/** Old generic Orders that a save can still hold. The tests lend them flat yields. */
-const PLAIN = ['hearthStores', 'watchmen', 'restingCamps', 'localMarkets'] as const satisfies readonly OrderId[];
+/** Current IDs used as controlled effect inputs. */
+const PLAIN = ['commerceOpenMarket', 'commerceSaltTithes', 'travellersLetters', 'thePathfindersCompany'] as const satisfies readonly OrderId[];
 
 function at(map: GameMap, col: number, row: number): Tile {
   const tile = getTileAt(map, col, row);
@@ -137,8 +139,8 @@ describe('one more Wildcard chair', () => {
     const { state, player } = bench();
     const [rich, poor] = PLAIN;
     const lent = [
-      lendOrder(rich, [{ kind: 'pays', where: 'empire', gold: 6 } as CardEffect]),
-      lendOrder(poor, [{ kind: 'pays', where: 'empire', gold: 2 } as CardEffect]),
+      lendOrder(state, rich, [{ kind: 'pays', where: 'empire', gold: 6 } as CardEffect]),
+      lendOrder(state, poor, [{ kind: 'pays', where: 'empire', gold: 2 } as CardEffect]),
     ];
     try {
       player.statecraft.orders.push(rich, poor);
@@ -168,7 +170,7 @@ describe('one more Wildcard chair', () => {
   it('is what the Forbidden City’s row reads for its chair', () => {
     const { state, player } = bench();
     const [rich] = PLAIN;
-    const give = lendOrder(rich, [{ kind: 'pays', where: 'empire', gold: 6 } as CardEffect]);
+    const give = lendOrder(state, rich, [{ kind: 'pays', where: 'empire', gold: 6 } as CardEffect]);
     try {
       player.statecraft.orders.push(rich);
       bumpRevision(state);
@@ -184,7 +186,7 @@ describe('one more Wildcard chair', () => {
   it('is filled by the slot arm once the wonder stands', () => {
     const { state, player, city } = bench();
     const [rich] = PLAIN;
-    const give = lendOrder(rich, [{ kind: 'pays', where: 'empire', gold: 6 } as CardEffect]);
+    const give = lendOrder(state, rich, [{ kind: 'pays', where: 'empire', gold: 6 } as CardEffect]);
     try {
       // Every chair full, and one more card held.
       const sc = player.statecraft;

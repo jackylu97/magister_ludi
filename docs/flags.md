@@ -3917,3 +3917,14 @@ Audit and first mock-ups: https://claude.ai/artifact/Tvp3vjaVS6hjpqc7P9osxu (sou
 - Ruled: the audit's direction stands (the dark table, one painting per screen sized by its job, objects where the player acts, a table where the player compares). The user can make new paintings.
 - Ruled: build the screens one at a time. The Faith sheet and the Standings are first.
 - Open: a second round of mock-ups for both, more graphic and minimal. Faith: all rites in view, and one clear act that applies a rite to a town. Standings: the headline scores first, the calculation behind an expanding graphic.
+
+### Remove retired content and obsolete tests (ruled 2026-11-25)
+
+The user requested a code cleanup and a major test-speed audit. On save
+compatibility, the user chose: "Remove retired content; require a fresh game".
+
+- Remove retired content completely, including code and tests used only by it.
+- Increase the save version. Compatibility with old saves is not required.
+- Keep tests of current mechanics; replace obsolete fixtures where needed.
+- Record test coverage and necessity by functional area.
+- The working audit is `docs/audit/retired-content-and-tests-2026-11-25.md`.

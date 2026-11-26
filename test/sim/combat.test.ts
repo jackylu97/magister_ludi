@@ -1,3 +1,5 @@
+import { useFixtures } from './combatFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import { buildingDef } from '../../src/sim/buildingData';
@@ -2128,7 +2130,6 @@ describe('the unit roster carries the combat data the rules need', () => {
         // whistling arrow the chariot archer's, the Xiongnu and the camel the
         // horse archer's — and shoots by the same pair of fields.
         'slinger',
-        'whistlingArrow',
         'xiongnuHorseArcher',
         'camelArcher',
         'ballistaElephant',
@@ -3174,8 +3175,8 @@ describe('siege', () => {
 // --- what a card and a stamp are worth in a fight ----------------------------
 
 /**
- * The three ways the Orders pass of 2026-08-29 reaches this module: Hill Forts'
- * conditioned defence, Drums of War's stamp on the piece itself, and The
+ * The three ways the Orders pass of 2026-08-29 reaches this module: Rule input 1'
+ * conditioned defence, Rule input 2's stamp on the piece itself, and The
  * Oath-Bound's heal for whoever struck the blow.
  *
  * Every one of them is a **labelled line** in `planCombat`'s fold or a cap read
@@ -3191,18 +3192,18 @@ describe('cards and stamps on the strength ledger', () => {
     bumpRevision(state);
   }
 
-  it('Hill Forts pays the defender on hills, and nobody on the flat', () => {
+  it('Rule input 1 pays the defender on hills, and nobody on the flat', () => {
     const state = flatState();
-    slot(state, 1, 'hillForts');
+    slot(state, 1, 'commerceOpenMarket');
     const a = createUnit(state, 0, 'warrior', 3, 3);
     const d = createUnit(state, 1, 'warrior', 4, 3);
 
     const flat = forecast(state, a.id, 4, 3);
-    expect(flat.defenderLines.some((l) => l.source.includes('Hill Forts'))).toBe(false);
+    expect(flat.defenderLines.some((l) => l.source.includes('Rule input 1'))).toBe(false);
 
     at(state.map, 4, 3).hills = true;
     const hill = forecast(state, a.id, 4, 3);
-    const line = hill.defenderLines.find((l) => l.source.includes('Hill Forts'))!;
+    const line = hill.defenderLines.find((l) => l.source.includes('Rule input 1'))!;
     // U9 doubled the card's own points with the ladder.
     expect(line.amount).toBe(4);
     // The fold is the sum of the list, hills bonus and all.
@@ -3215,11 +3216,11 @@ describe('cards and stamps on the strength ledger', () => {
 
   it('a stamped piece carries its own labelled point, on either side', () => {
     const state = flatState();
-    slot(state, 0, 'drumsOfWar');
+    slot(state, 0, 'commerceSaltTithes');
     // Created *after* the card is slotted, so the stamp is written at the birth.
     const a = createUnit(state, 0, 'warrior', 3, 3);
     const d = createUnit(state, 1, 'warrior', 4, 3);
-    // U9 doubled the stamp with the ladder (Drums of War: +4).
+    // U9 doubled the stamp with the ladder (Rule input 2: +4).
     expect(a.stamp).toEqual({ strength: 4 });
 
     // The line is labelled "Training". It said "Veteran" until batch WC3 gave
@@ -3237,9 +3238,9 @@ describe('cards and stamps on the strength ledger', () => {
     expect(defending.defenderLines.find((l) => l.source === 'Training')!.amount).toBe(4);
   });
 
-  it('The Muster Roll raises the bar a heal fills, not just the number on it', () => {
+  it('Rule input 3 raises the bar a heal fills, not just the number on it', () => {
     const state = flatState();
-    slot(state, 0, 'theMusterRoll');
+    slot(state, 0, 'travellersLetters');
     const a = createUnit(state, 0, 'warrior', 3, 3);
     const plain = createUnit(state, 1, 'warrior', 4, 3);
     expect(unitMaxHp(a)).toBe(unitDef('warrior').maxHp + 10);
@@ -3251,9 +3252,9 @@ describe('cards and stamps on the strength ledger', () => {
     expect(view.defenderMaxHp).toBe(unitMaxHp(plain));
   });
 
-  it('The Oath-Bound heals the killer, capped at that piece’s own maximum', () => {
+  it('Rule input 4 heals the killer, capped at that piece’s own maximum', () => {
     const state = flatState();
-    slot(state, 0, 'theOathBound');
+    slot(state, 0, 'thePathfindersCompany');
     const a = createUnit(state, 0, 'swordsman', 3, 3);
     const d = createUnit(state, 1, 'warrior', 4, 3);
     d.hp = 4;
@@ -3332,16 +3333,16 @@ describe('the strength conditions of batch E4a', () => {
     bumpRevision(state);
   }
 
-  it('The Siege Train pays at a wall, beside an engine, and in no other case', () => {
+  it('Rule input 5 pays at a wall, beside an engine, and in no other case', () => {
     const state = flatState();
-    slotOrder(state, 0, 'theSiegeTrain');
+    slotOrder(state, 0, 'theMineralTrade');
     const town = foundCityAt(state, 1, at(state.map, 8, 3));
     expect(town).toBeDefined();
     const a = createUnit(state, 0, 'warrior', 7, 3);
     bumpRevision(state);
     const paid = (col: number, row: number): number =>
       forecast(state, a.id, col, row)
-        .attackerLines.filter((line) => line.source.includes('Siege Train'))
+        .attackerLines.filter((line) => line.source.includes('Rule input 5'))
         .reduce((sum, line) => sum + line.amount, 0);
 
     // At the wall with nobody beside it: the escort half of the composite fails.
@@ -3362,7 +3363,7 @@ describe('the strength conditions of batch E4a', () => {
     bumpRevision(state);
     expect(
       forecast(state, b.id, 4, 3).attackerLines.some((line) =>
-        line.source.includes('Siege Train'),
+        line.source.includes('Rule input 5'),
       ),
     ).toBe(false);
   });

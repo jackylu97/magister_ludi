@@ -19,12 +19,12 @@ import { overrideNorthStarUnit } from '../../src/render3d/northStarUnits';
 overrideNorthStarUnit('swordsman', null);
 
 const approved = ['warrior', 'spearman', 'horseman', 'archer', 'horseArcher', 'worker', 'prophet', 'scout', 'settler', 'trader', 'greatPerson', 'warElephant'] as const;
-const infantryVariants = ['swordsman', 'legionary', 'longswordsman', 'fireLance', 'khopesh', 'eagleWarrior'] as const;
-const equipmentVariants = ['phalanx', 'spearWall', 'pikeman', 'fubing', 'ponticPeltast', 'bowman', 'compositeBowman', 'crossbowman', 'slinger'] as const;
-const mountedVariants = ['cataphract', 'knight', 'knightsTemplar', 'tangCavalry', 'chanyuGuard', 'gendarme', 'mandekalu', 'whistlingArrow', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'scythedChariot', 'chariotArcher'] as const;
-const navalVariants = ['trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'treasureShip', 'fireShip', 'gunGalley', 'frigate'] as const;
+const infantryVariants = ['swordsman', 'legionary', 'longswordsman', 'fireLance', 'eagleWarrior'] as const;
+const equipmentVariants = ['phalanx', 'spearWall', 'pikeman', 'bowman', 'compositeBowman', 'crossbowman', 'slinger'] as const;
+const mountedVariants = ['cataphract', 'knight', 'knightsTemplar', 'gendarme', 'mandekalu', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'chariotArcher'] as const;
+const navalVariants = ['trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'fireShip', 'gunGalley', 'frigate'] as const;
 const roster = ['hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript'] as const;
-const implemented = [...approved, ...infantryVariants, ...equipmentVariants, ...mountedVariants, 'catapult', 'trebuchet', ...navalVariants, 'augur', 'apostle', 'inquisitor', 'canoness', 'rihlaCaravan', ...roster] as const;
+const implemented = [...approved, ...infantryVariants, ...equipmentVariants, ...mountedVariants, 'catapult', 'trebuchet', ...navalVariants, 'apostle', 'inquisitor', 'rihlaCaravan', ...roster] as const;
 const kits: PaintedUnitKit[] = [];
 const make = (register: (material: MeshStandardMaterial) => void = () => {}): PaintedUnitKit => {
   const kit = new PaintedUnitKit(register); kits.push(kit); return kit;
@@ -122,7 +122,7 @@ describe('production painted unit kit', () => {
       return model.geometry.boundingBox!.max.y - model.height;
     };
     // The user, 2026-11-15: "adjust the lance and staff heights so they fit the bounds of the piece a bit better".
-    for (const type of ['spearman', 'phalanx', 'pikeman', 'knight', 'gendarme', 'chanyuGuard', 'cataphract', 'prophet', 'apostle', 'inquisitor', 'canoness', 'augur', 'settler', 'fireLance']) {
+    for (const type of ['spearman', 'phalanx', 'pikeman', 'knight', 'gendarme', 'cataphract', 'prophet', 'apostle', 'inquisitor', 'settler', 'fireLance']) {
       expect(over(type), type).toBeGreaterThan(.05); expect(over(type), type).toBeLessThan(.40);
     }
     expect(over('pikeman')).toBeGreaterThan(over('phalanx')); expect(over('phalanx')).toBeGreaterThan(over('spearman'));

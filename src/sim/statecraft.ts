@@ -31,7 +31,6 @@ export {
   cardAmplifierFlat,
   cardYieldsOnlyAmplifier,
   cardAuthority,
-  cardBeadOccasions,
   cardBehaviorRule,
   cardBorderZoc,
   cardBuildsEverywhere,
@@ -73,7 +72,6 @@ export {
   cardExtraCharges,
   cardFoundingRider,
   cardHappiness,
-  cardLandfallEffects,
   cardMeterFlag,
   cardMeterRule,
   cardOfferFamily,
@@ -84,7 +82,6 @@ export {
   cardRivalPressurePercent,
   cardPressureSources,
   cardProduction,
-  cardProjectPays,
   cardPurchaseRiders,
   cardCityCostRows,
   cardCityRuleAt,
@@ -106,7 +103,6 @@ export {
   // Scientific batch S6: The Age of Reason's count.
   techCountsFor,
   cardTierBoost,
-  cardGrantsAbility,
   cardTileLines,
   cardUnitStamp,
   // Commerce batch T6: the timed effects a birth hangs on a unit.
@@ -124,7 +120,6 @@ export {
   buildingUpkeepWaived,
   cardBuildingUpkeepRebateLines,
   cardUpkeepRebateLines,
-  cardUpkeepSurchargeLines,
   // Commerce batch T6: the upkeep waiver a unit carries (Mercenary Contracts).
   cardUpkeepWaiverLines,
   upkeepWaived,
@@ -152,7 +147,6 @@ export {
   workLineAt,
   workLinesOf,
   // Expansionist batch E4: tended work beyond the borders.
-  worksBeyondReach,
   filledOrderSlots,
   foldCardRulePercent,
   foldCardYields,
@@ -171,7 +165,6 @@ export {
   liveCityEffects,
   liveEffects,
   liveUnitEffects,
-  musterPeriodicUnits,
   // Magisterial batch MG14: what drafting an Order pays in yields.
   onDraftPayout,
   // Stage 3 of the Council and In play board: which buildings the realm's walk
@@ -389,9 +382,6 @@ export {
   councilRefit,
   ghostCouncilUnderDoctrine,
   ghostSeatUnderDoctrine,
-  maliceAt,
-  maliceChairFor,
-  maliceChairRefusal,
   // Bot pass 3, batch BP2: the card half of `slotOrderError`.
   neverSeatedError,
   chairIndicesAtPosition,
@@ -400,17 +390,14 @@ export {
   orderOpensChairs,
   refitSlots,
   reseatCouncil,
-  reseatMalices,
   reseatOrders,
   sealRemaining,
   settleCouncilFit,
-  shedMalices,
   SLOT_WORDS,
   slotOrderAt,
   slotOrderError,
   slotTypesOf,
-  takeMalice,
   unslotOrderAt,
   unslotOrderError,
 } from './statecraft/council';
-export type { MaliceSeating, SlotOutcome } from './statecraft/council';
+export type { SlotOutcome } from './statecraft/council';

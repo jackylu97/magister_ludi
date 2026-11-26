@@ -158,7 +158,6 @@ describe('the register', () => {
         ['Repeating Crossbow', 'archer'],
       ],
       chemistry: [['Grenadier', 'warrior']],
-      navalGunnery: [['Galleass', 'gunGalley']],
     });
     for (const id of WITH_TRAITS) expect(isCharterTech(id), id).toBe(true);
   });
@@ -186,7 +185,7 @@ describe('a unit line (reading 22)', () => {
     expect(unitMatches('pikeman', { line: 'spearman' })).toBe(true);
     expect(unitMatches('frigate', { line: 'gunGalley' })).toBe(true);
     expect(unitMatches('fireShip', { line: 'gunGalley' })).toBe(false);
-    expect(unitMatches('fubing', { line: 'spearman' })).toBe(false);
+    expect(unitMatches('sparabara', { line: 'spearman' })).toBe(false);
     expect(unitMatches('slinger', { line: 'archer' })).toBe(false);
     expect(unitMatches('chariotArcher', { line: 'chariot' })).toBe(false);
     // A line beside another narrowing must satisfy both, as every pair does.
@@ -263,10 +262,10 @@ describe('what reaches a piece', () => {
   it('tallies a unique that upgrades into a line, and nothing for an upgrade inside one', () => {
     const state = flat();
     learn(state, 0, 'casting');
-    const fubing = createUnit(state, 0, 'fubing', 4, 4);
+    const sparabara = createUnit(state, 0, 'sparabara', 4, 4);
     const spear = createUnit(state, 0, 'spearman', 4, 5);
     const before = researchSnapshot(state, 0);
-    fubing.type = 'spearWall';
+    sparabara.type = 'spearWall';
     spear.type = 'phalanx';
     const report = researchSince(state, 0, before);
     expect(report.traits).toEqual([{ type: 'spearWall', trait: 'Hoplite', tech: 'casting', count: 1 }]);
@@ -439,7 +438,6 @@ describe('the charters', () => {
       expect(orderDef(id).deferred, id).toBeUndefined();
       expect(orderDef(id).text, id).toBeTruthy();
     }
-    expect(orderIsDealt('theNavalGunnersCharter')).toBe(false);
     // Batch S5 built Niter Beds, so the Alchemists' Charter was dealt too.
     // Batch DS6 removed Niter Beds, and the Grenadier is now its whole gift.
     expect(orderIsDealt('theAlchemistsCharter')).toBe(true);
@@ -456,7 +454,7 @@ describe('the charters', () => {
       seed: 13,
       sizeName: 'duel',
       players: [
-        { name: 'Hypatia', color: '#d4502e', isHuman: true, leader: 'hypatiaOfAlexandria' },
+        { name: 'Hypatia', color: '#d4502e', isHuman: true, leader: 'harunAlRashid' },
         { name: 'Rival', color: '#3a7fe8', leader: 'pachacuti' },
       ],
     });
@@ -483,16 +481,5 @@ describe('the charters', () => {
     expect(said('theBronzeFoundersCharter')).toContain(
       'Casting gives the Maryannu trait: War Chariot to Knight +2 combat strength',
     );
-    // A second line about the same units does not repeat their names.
-    expect(said('theNavalGunnersCharter')).toContain(
-      'Naval Gunnery gives the Galleass trait: Gun Galley and Frigate +3 combat strength; ' +
-        'they blockade a foreign city they stand beside on the water: its sea lanes close and its trade routes pay nothing',
-    );
-    // The technology says each trait of itself in full sentences, as the unit panel does.
-    expect(describeCard('navalGunnery' as never).map((clause) => clause.text)).toEqual([
-      'the Gun Galley line (Gun Galley and Frigate) gains the Galleass trait and keeps it through every upgrade',
-      '+3 combat strength for units of the Gun Galley line',
-      'units of the Gun Galley line blockade a foreign city they stand beside on the water: its sea lanes close and its trade routes pay nothing',
-    ]);
   });
 });

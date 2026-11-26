@@ -4,7 +4,7 @@
  * landed: figures and drag"). The core tier checks every fortieth live Order;
  * `councilFigures.slow.test.ts` checks every one.
  *
- * The rule, on a mid game the bots played: a card's plate is the totals with
+ * The rule, on a controlled mature empire: a card's plate is the totals with
  * it less the totals without it, each rounded as the line prints it; the
  * council without a card is the council less that card's stamp, to the last
  * digit; a chip is the difference of two totals, and the same board on both

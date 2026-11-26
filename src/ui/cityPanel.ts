@@ -197,8 +197,7 @@ import {
   requiredResource,
   upgradeTargetForType,
 } from '../sim/tech';
-import { BEAD_FAMILY_MARK } from './beadsScreen';
-import { describeBeadBoon } from '../sim/beads';
+
 import {
   type UnitDef,
   type UnitTypeId,
@@ -232,7 +231,7 @@ import { createInfoCard } from './infoCard';
 import { setDescriptorText } from './keywords';
 import { yieldElement as element } from './yieldMark';
 import { seatName } from '../sim/leaderData';
-import { beadMarkNode } from './newsMark';
+
 
 
 /**
@@ -3124,7 +3123,6 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
    */
   function projectCard(city: City, id: ProjectId, index: number): HTMLElement {
     const def = projectDef(id);
-    const bead = def.bead;
     const box = element('div');
 
     const head = element('div', 'info-card-head');
@@ -3132,13 +3130,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     head.append(
       element(
         'span',
-        'info-card-kind',
-        // A race project is the *opposite* of the repeating kind and must not
-        // wear its word: one finishes and leaves the queue, the other never
-        // does. `finishes` is the one field that separates them.
-        bead === undefined
-          ? 'project · repeats'
-          : `race project · ${BEAD_FAMILY_MARK[bead.family].word.toLowerCase()}`,
+        'info-card-kind','project · repeats',
       ),
     );
     box.append(head);
@@ -3155,7 +3147,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     box.append(figures);
 
     const notes = element('ul', 'info-card-notes');
-    if (bead === undefined) {
+{
       const rate = element('li');
       setYieldText(rate, `Pays ${projectRate(id, PROJECT_GLYPHS)} for every ${def.cost}${HAMMER}`);
       notes.append(rate);
@@ -3163,19 +3155,6 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       // consequences of "it never leaves the queue" rather than extra rules.
       notes.append(note('Never completes — the city pays it again and again'));
       notes.append(note('Anything else you queue goes in front of it'));
-    } else {
-      // The one rule that makes a race a race, and it is the whole of what
-      // separates this row from a wonder: everybody may build it, and every
-      // hammer spent by a seat that does not finish first is spent.
-      notes.append(note('First to finish takes the bead — nobody else gets it'));
-      // The simulation's own sentences, and they may name the thing they hand
-      // over — so they go through the one renderer rather than through `note`,
-      // which takes a plain string. Unlinked, like every hover card's clause.
-      for (const clause of describeBeadBoon(def.boon ?? {})) {
-        const paid = element('li');
-        setDescriptorText(paid, clause.text, { linked: false });
-        notes.append(paid);
-      }
     }
     notes.append(note(def.note));
     box.append(notes);
@@ -4662,29 +4641,17 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     const projectButton = (row: ProjectListRow): HTMLElement => {
       const { id } = row;
       const def = projectDef(id);
-      const bead = def.bead;
       const button = element('button', 'city-buildable is-building');
       button.type = 'button';
       button.disabled = !row.enabled;
       button.setAttribute(
-        'aria-label',
-        bead === undefined
-          ? `${def.name} — repeating project, ${def.cost} production for ${projectRate(id, PROJECT_SPOKEN)}`
-          : `${def.name} — race project, ${def.cost} production, first to finish takes a ` +
-            `${BEAD_FAMILY_MARK[bead.family].word.toLowerCase()} bead`,
+        'aria-label',`${def.name} — repeating project, ${def.cost} production for ${projectRate(id, PROJECT_SPOKEN)}`,
       );
       // The ↻ is "this never leaves the queue" and belongs only to the two
       // conversions; a race wears the bead's own mark in the bead's own ink.
       const name = element('span', 'city-buildable-name');
-      if (bead === undefined) {
+{
         name.textContent = `${def.name} ↻`;
-      } else {
-        // The glass bead on its wire, drawn (batch SS1), in the family's ink.
-        const beadMark = element('span', 'bead-family-mark');
-        beadMark.style.setProperty('--bead-ink', `var(${BEAD_FAMILY_MARK[bead.family].ink})`);
-        beadMark.setAttribute('aria-hidden', 'true');
-        beadMark.append(beadMarkNode());
-        name.append(beadMark, document.createTextNode(def.name));
       }
       button.append(name);
       const figures = element('span', 'city-buildable-cost');

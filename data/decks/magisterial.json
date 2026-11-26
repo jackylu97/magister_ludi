@@ -2,7 +2,9 @@
   "orders": {
     "magisterialTheHeralds": {
       "name": "The Heralds",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 0,
       "line": "none",
       "effects": [
@@ -22,7 +24,9 @@
     },
     "magisterialTheQuarryGangs": {
       "name": "The Quarry Gangs",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 0,
       "line": "none",
       "effects": [
@@ -44,7 +48,9 @@
     },
     "magisterialTheNineJewels": {
       "name": "The Nine Jewels",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "line": "none",
       "effects": [],
@@ -63,7 +69,9 @@
     },
     "magisterialTheDivan": {
       "name": "The Divan",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "line": "none",
       "effects": [
@@ -111,7 +119,9 @@
     },
     "magisterialTheLawgiver": {
       "name": "The Lawgiver",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "line": "none",
       "effects": [],
@@ -127,10 +137,17 @@
     },
     "magisterialTheSpiritWay": {
       "name": "The Spirit Way",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "line": "none",
-      "effects": [{ "kind": "rule", "rule": "wondersAreWorks" }],
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "wondersAreWorks"
+        }
+      ],
       "rarity": "uncommon",
       "type": "civic",
       "text": "Your wonders count as great-person works.",
@@ -139,7 +156,9 @@
     },
     "magisterialTheFriendsofKhufu": {
       "name": "The Friends of Khufu",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "line": "none",
       "effects": [
@@ -156,7 +175,9 @@
     },
     "magisterialTheTwelveTables": {
       "name": "The Twelve Tables",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 0,
       "line": "none",
       "effects": [
@@ -182,30 +203,11 @@
       "text": "Your capital gains +2 production and +2 culture for each card you have seated.",
       "flavor": "A baker dusted the flour from her hands before tracing a line on the bronze."
     },
-    "magisterialMasterMasons": {
-      "name": "Master Masons",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "A guild is a memory of how the last wall was raised.",
-      "text": "Finishing a culture building grants 30 production in its town.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "buildingCompletion",
-          "buildingCategory": "culture",
-          "grant": {
-            "yield": "production",
-            "amount": 30
-          }
-        }
-      ],
-      "retired": true
-    },
     "civicGranaries": {
       "name": "Civic Granaries",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "common",
       "type": "economic",
@@ -235,92 +237,11 @@
         }
       ]
     },
-    "theCivicAccounts": {
-      "name": "The Civic Accounts",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "What a town writes down, a town can argue about.",
-      "text": "Monuments give +2 gold and +2 science.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "gold",
-          "amount": 2,
-          "count": "buildingsOfKind",
-          "building": "monument",
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "science",
-          "amount": 2,
-          "count": "buildingsOfKind",
-          "building": "monument",
-          "within": "city"
-        }
-      ],
-      "retired": true
-    },
-    "magisterialPatronage": {
-      "name": "Patronage",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "A court is a promise that talent will be noticed.",
-      "text": "Your capital gains +1 renown per four citizens. Monuments give +1 culture.",
-      "effects": [
-        { "kind": "renown", "amount": 1, "count": "capitalPopulation", "countPer": 4 },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 1,
-          "count": "buildingsOfKind",
-          "building": "monument",
-          "within": "city"
-        }
-      ],
-      "retired": true
-    },
-    "theCivicGuard": {
-      "name": "The Civic Guard",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Men who drill under the same stone do not break apart under it.",
-      "text": "Cities with a Monument gain +4 defence. Your military units defending beside one gain +3 strength.",
-      "deferred": [
-        "Towns that keep a Monument are harder to storm.",
-        "Soldiers defending beside such a town fight harder. A strength line can be told where the fight is happening — your ground, the hills, a town — but not which buildings stand in the town behind it."
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "festivalCommissions": {
-      "name": "Festival Commissions",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Every new mouth is an excuse for a procession.",
-      "text": "Natural growth in a city with a Monument grants 10 culture and 10 food there.",
-      "deferred": ["a town that holds a monument is paid in song and bread each time it grows"],
-      "effects": [],
-      "note": "Not built, on two counts, and both are small. What an occasion hands over is paid to the realm and cannot be told what stands in the town that grew — that is one narrowing on the rider, beside the several it already carries. And the design pays only for growth past a town's own greatest, which is one number on the town. Neither alone frees this row; together they free it and two others.",
-      "retired": true
-    },
     "theTempleOfTheMuses": {
       "name": "The Temple of the Muses",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 0,
       "rarity": "common",
       "type": "civic",
@@ -340,608 +261,11 @@
         }
       ]
     },
-    "theSculptorsQuarries": {
-      "name": "The Sculptors' Quarries",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The figure was always in the stone; the mason only paid the carter.",
-      "text": "Worked quarries give +1 production and +1 culture. Cities working one gain +15% production toward buildings.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "production": 1,
-          "culture": 1,
-          "on": { "test": "improvement", "improvement": "quarry" }
-        },
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "percent": 15,
-          "scope": { "test": "workingImprovement", "improvements": ["quarry"] }
-        }
-      ],
-      "retired": true
-    },
-    "thePageantFields": {
-      "name": "The Pageant Fields",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The harvest is a rehearsal for the harvest festival.",
-      "text": "Worked farms and plantations in cities with a Monument gain +1 food. Cities working at least three such tiles gain +2 culture, once per city.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "food": 1,
-          "on": { "test": "anyImprovement", "improvements": ["farm", "plantation"] },
-          "scope": { "test": "hasBuilding", "building": "monument" }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "culture": 2,
-          "scope": {
-                     "test": "workingImprovement",
-                     "improvements": ["farm", "plantation"],
-                     "atLeast": 3
-                   }
-        }
-      ],
-      "retired": true
-    },
-    "hearthCeremonies": {
-      "name": "Hearth Ceremonies",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The oldest rite is somebody keeping a fire alight.",
-      "text": "Cities with a Monument and Shrine gain +2 faith and +2 gold.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "faith": 2,
-          "gold": 2,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasBuilding", "building": "monument" },
-              { "test": "hasBuilding", "building": "shrine" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "magisterialTheWonderFeasts": {
-      "name": "The Wonder-Feasts",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Scaffolding draws a crowd, and a crowd must be fed.",
-      "text": "Cities producing a wonder gain +4 food and +2 happiness.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "food": 4,
-          "scope": { "test": "queueHolds", "category": "wonder" }
-        },
-        {
-          "kind": "happiness",
-          "amount": 2,
-          "per": "city",
-          "scope": { "test": "queueHolds", "category": "wonder" }
-        }
-      ],
-      "retired": true
-    },
-    "theChronicleOfWorks": {
-      "name": "The Chronicle of Works",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "A list of what was built is the shortest history there is.",
-      "text": "While active, gains +1 science and +1 gold per turn for each culture building you complete for the first time in a city, at most +30 of each.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "science",
-          "amount": 1,
-          "count": "firstBuildingsInCity",
-          "category": "culture",
-          "max": 30
-        },
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "gold",
-          "amount": 1,
-          "count": "firstBuildingsInCity",
-          "category": "culture",
-          "max": 30
-        }
-      ],
-      "retired": true
-    },
-    "theCivicAnnals": {
-      "name": "The Civic Annals",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Year by year, the clerk records that nothing much happened.",
-      "text": "While active, gains +1 production and +1 culture per turn in your capital each time one of your cities with a Monument grows, at most +24 of each.",
-      "deferred": [
-        "the card keeps count of every time one of your towns that holds a monument grows, and pays a little more each turn for it"
-      ],
-      "effects": [],
-      "note": "Not built, on two counts, and the second is the harder. The design pays only for growth past a town's own greatest, which is one number on the town — but a counter is a number on a card and carries no subject at all, so it cannot be told to watch only the towns that hold a monument. Narrowing what a counter counts is a shape nothing else asks for yet.",
-      "retired": true
-    },
-    "theCivicNursery": {
-      "name": "The Civic Nursery",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "A town that raises children can spare a few for the frontier.",
-      "text": "Cities with a Monument produce workers and settlers 20% faster.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "unit",
-          "percent": 20,
-          "class": { "modelClasses": ["settler", "worker"], "consecrates": false },
-          "scope": { "test": "hasBuilding", "building": "monument" }
-        }
-      ],
-      "retired": true
-    },
-    "publicBenefactors": {
-      "name": "Public Benefactors",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The donor's name is carved larger than the building's purpose.",
-      "text": "Purchasing a building with gold in a city with a Monument grants culture equal to 10% of the gold actually paid, at most 30 per purchase. Only its first acquisition in that city qualifies.",
-      "deferred": [
-        "buying a building in a town that holds a monument pays song in proportion to the coin that actually left the treasury, the first time that town acquires one of that kind"
-      ],
-      "effects": [],
-      "note": "Half built and therefore not built: a purchase now says what it cost and whether it was that town's first, but a windfall is paid to an empire and cannot be told what stands in the town where the money changed hands.",
-      "retired": true
-    },
-    "theCourtStewards": {
-      "name": "The Court Stewards",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Somebody has to count the spoons.",
-      "text": "Your capital gains +1 food and +1 gold per three citizens while it has a Monument.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "food",
-          "amount": 1,
-          "count": "population",
-          "within": "city",
-          "per": 3,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "capital" },
-              { "test": "hasBuilding", "building": "monument" }
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "gold",
-          "amount": 1,
-          "count": "population",
-          "within": "city",
-          "per": 3,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "capital" },
-              { "test": "hasBuilding", "building": "monument" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theFoundingPageant": {
-      "name": "The Founding Pageant",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "First the stone, then the town, then the story about the stone.",
-      "text": "Founding a city grants a free Monument and 25 culture. Your capital produces settlers 25% faster.",
-      "effects": [
-        { "kind": "foundingRider", "building": "monument" },
-        {
-          "kind": "windfallRider",
-          "occasion": "found",
-          "grant": { "yield": "culture", "amount": 25 }
-        },
-        {
-          "kind": "productionBonus",
-          "category": "unit",
-          "percent": 25,
-          "class": { "modelClass": "settler" },
-          "scope": { "test": "capital" }
-        }
-      ],
-      "retired": true
-    },
-    "theCapitalOfLetters": {
-      "name": "The Capital of Letters",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "A city of scribes eats well and marches badly.",
-      "text": "Your capital gains +20% food and +20% gold while it has a Monument and Granary, but trains military units 15% more slowly.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "food",
-          "percent": 20,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "capital" },
-              { "test": "hasBuilding", "building": "monument" },
-              { "test": "hasBuilding", "building": "granary" }
-            ]
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "gold",
-          "percent": 20,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "capital" },
-              { "test": "hasBuilding", "building": "monument" },
-              { "test": "hasBuilding", "building": "granary" }
-            ]
-          }
-        },
-        {
-          "kind": "productionBonus",
-          "category": "unit",
-          "percent": -15,
-          "class": { "category": "military" },
-          "scope": { "test": "capital" }
-        }
-      ],
-      "retired": true
-    },
-    "theChancery": {
-      "name": "The Chancery",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Every seal is a small argument that somebody has already won.",
-      "text": "Gain +1 authority capacity per two Monuments, at most +3. Cities with at least two culture buildings gain +3 gold.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "authority",
-          "amount": 1,
-          "count": "buildingsOfKind",
-          "building": "monument",
-          "per": 2,
-          "max": 3
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "gold": 3,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-        }
-      ],
-      "retired": true
-    },
-    "theCivicStage": {
-      "name": "The Civic Stage",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The play is old; the audience is not.",
-      "text": "Cities with at least two culture buildings gain +2 happiness and +5 food.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "food": 5,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-        },
-        {
-          "kind": "happiness",
-          "amount": 2,
-          "per": "city",
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-        }
-      ],
-      "retired": true
-    },
-    "thePublicCopyists": {
-      "name": "The Public Copyists",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Twenty hands make twenty books, and twenty-one mistakes.",
-      "text": "Cities with a Monument and Library gain +5 science and +3 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "science": 5,
-          "culture": 3,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasBuilding", "building": "monument" },
-              { "test": "hasBuilding", "building": "library" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theArtisanWages": {
-      "name": "The Artisan Wages",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Pay the carver and the carving improves.",
-      "text": "Culture buildings give +2 gold and +1 production each.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "gold",
-          "amount": 2,
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "production",
-          "amount": 1,
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "within": "city"
-        }
-      ],
-      "retired": true
-    },
-    "provincialPatrons": {
-      "name": "Provincial Patrons",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The province keeps its own poets, and reads them.",
-      "text": "Noncapital cities with at least two culture buildings gain +1 renown and +3 culture.",
-      "effects": [
-        {
-          "kind": "renown",
-          "amount": 1,
-          "per": "city",
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "notCapital"
-              },
-              {
-                "test": "buildingsOfCategory",
-                "category": "culture",
-                "atLeast": 2
-              }
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "notCapital"
-              },
-              {
-                "test": "buildingsOfCategory",
-                "category": "culture",
-                "atLeast": 2
-              }
-            ]
-          },
-          "culture": 3
-        }
-      ],
-      "retired": true
-    },
-    "theCitizensWatch": {
-      "name": "The Citizens' Watch",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "A militia is a town that has decided to stay.",
-      "text": "Cities with at least two culture buildings train military units 30% faster and gain +3 defence.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "unit",
-          "class": { "category": "military" },
-          "percent": 30,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-        },
-        {
-          "kind": "cityStat",
-          "stat": "defense",
-          "amount": 3,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-        }
-      ],
-      "retired": true
-    },
-    "theHarbourFestival": {
-      "name": "The Harbour Festival",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Boats dressed in flags catch no fish and sell every seat.",
-      "text": "Harbours give +3 culture and +3 food. Coastal cities with a Monument gain +1 happiness.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 3,
-          "count": "buildingsOfKind",
-          "building": "harbour",
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "food",
-          "amount": 3,
-          "count": "buildingsOfKind",
-          "building": "harbour",
-          "within": "city"
-        },
-        {
-          "kind": "happiness",
-          "amount": 1,
-          "per": "city",
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "coastal" },
-              { "test": "hasBuilding", "building": "monument" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "thePageantSchools": {
-      "name": "The Pageant Schools",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Children taught the procession will teach it again.",
-      "text": "Cities with a Monument and Temple gain +3 science and +3 faith.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "science": 3,
-          "faith": 3,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasBuilding", "building": "monument" },
-              { "test": "hasBuilding", "building": "temple" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theGrandFairs": {
-      "name": "The Grand Fairs",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "A fair is a festival that remembered to charge for the stalls.",
-      "text": "Cities with a Market and Monument gain +5 culture and +5 gold.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "culture": 5,
-          "gold": 5,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasBuilding", "building": "market" },
-              { "test": "hasBuilding", "building": "monument" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "magisterialTheGroundskeepers": {
-      "name": "The Groundskeepers",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The gardener outlasts the genius and keeps the hedges square.",
-      "text": "Worked great-person improvements give +5 food and +5 production.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "food": 5,
-          "production": 5,
-          "on": {
-            "test": "anyImprovement",
-            "improvements": ["academy", "landmark", "manufactory", "customsHouse", "citadel"]
-          }
-        }
-      ],
-      "retired": true
-    },
     "magisterialTheLaureate": {
       "name": "The Laureate",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "uncommon",
       "type": "civic",
@@ -960,241 +284,11 @@
         }
       ]
     },
-    "magisterialTheGuildOfMasons": {
-      "name": "The Guild of Masons",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "They will raise anything, and they will be paid on Fridays.",
-      "text": "+30% production toward wonders.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "wonder",
-          "percent": 30
-        }
-      ],
-      "retired": true
-    },
-    "theCivicAssemblies": {
-      "name": "The Civic Assemblies",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Everyone may speak, and the hall was built for it.",
-      "text": "Gain +1 authority capacity per two culture buildings, at most +4. Culture buildings cost 20% less production in noncapital cities.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "authority",
-          "amount": 1,
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "per": 2,
-          "max": 4
-        },
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "buildingCategory": "culture",
-          "percent": -20,
-          "scope": { "test": "notCapital" }
-        }
-      ],
-      "retired": true
-    },
-    "thePatronsRoad": {
-      "name": "The Patrons' Road",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Money travels to the provinces; taste travels back.",
-      "text": "Connected noncapital cities with a Monument gain +5 gold and +3 production. Domestic routes from such cities give their destination +3 culture; your foreign routes from them give you +3 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "gold": 5,
-          "production": 3,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "connected" },
-              { "test": "notCapital" },
-              { "test": "hasBuilding", "building": "monument" }
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "route",
-          "culture": 3,
-          "origin": {
-            "test": "all",
-            "of": [
-              { "test": "connected" },
-              { "test": "notCapital" },
-              { "test": "hasBuilding", "building": "monument" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theMasterWorkshops": {
-      "name": "The Master Workshops",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The workshop is finished last and used first.",
-      "text": "Completing a culture building for the first time in a city grants 38 production there and 30 gold.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "buildingCompletion",
-          "buildingCategory": "culture",
-          "first": "buildingInCity",
-          "grant": { "yield": "production", "amount": 38 }
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "buildingCompletion",
-          "buildingCategory": "culture",
-          "first": "buildingInCity",
-          "grant": { "yield": "gold", "amount": 30 }
-        }
-      ],
-      "retired": true
-    },
-    "theCommemorativeFeast": {
-      "name": "The Commemorative Feast",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "We ate the ox and agreed he had been a great man.",
-      "text": "Spending a great person grants 30 food and 30 production to your nearest city. Each person pays once.",
-      "deferred": [
-        "Spending a great person feeds and supplies the nearest town. The world announces the moment a great person is spent on a deed, and not the moment one is spent laying down a lasting work — so a card written on the spending would pay for half of the ways a person may be spent."
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theLivingChronicle": {
-      "name": "The Living Chronicle",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The chronicler is behind, and always will be.",
-      "text": "While active, gains +2 production and +2 culture per turn in your capital for each wonder you complete or great person you spend, at most +30 of each.",
-      "deferred": [
-        "the card keeps count of the marvels you finish and the great ones you spend, and pays a little more each turn for both"
-      ],
-      "effects": [],
-      "note": "Not built: a card may count a marvel finished anywhere in the world and a great one spent, but not a marvel finished by you alone; and two counters cannot share one ceiling, so a card whose limit is on the pair of them cannot be written as a pair of lines.",
-      "retired": true
-    },
-    "theCompleteCourt": {
-      "name": "The Complete Court",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "A court wants one of everything, and then another.",
-      "text": "Your capital gains +3% food and +3% production per distinct non-culture building category it holds, at most +18% each.",
-      "deferred": [
-        "Your capital is paid for the breadth of what it has raised. The kinds of building a town holds can be counted now, but not with one of those kinds left out — and this card is paid for everything except its own."
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theGreatPatrons": {
-      "name": "The Great Patrons",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The marvel bears his name; the masons bear the stone.",
-      "text": "Each wonder you hold gives +2 family-neutral renown. Cities containing a wonder purchase culture buildings for 20% less gold.",
-      "effects": [
-        {
-          "kind": "renown",
-          "amount": 2,
-          "per": "wonder"
-        },
-        {
-          "kind": "purchaseRider",
-          "class": {},
-          "on": "building",
-          "buildingCategory": "culture",
-          "scope": {
-            "test": "hasWonder"
-          },
-          "percent": -20
-        }
-      ],
-      "retired": true
-    },
-    "theMusesCall": {
-      "name": "The Muses' Call",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "They do not come when called; they come when there is somewhere to sit.",
-      "text": "Gain +20% renown. Cities working a great-person improvement gain +5 food and +5 production, once per city.",
-      "effects": [
-        { "kind": "cityRenownPercent", "percent": 20, "where": "empire" },
-        {
-          "kind": "pays",
-          "where": "city",
-          "food": 5,
-          "production": 5,
-          "scope": { "test": "workingGreatWork" }
-        }
-      ],
-      "retired": true
-    },
-    "theArtisanCourt": {
-      "name": "The Artisan Court",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "The workshop moved into the palace and changed the palace.",
-      "text": "Cities working a great-person improvement gain +2 renown and purchase culture buildings for 25% less gold.",
-      "effects": [
-        {
-          "kind": "renown",
-          "amount": 2,
-          "per": "city",
-          "scope": {
-            "test": "workingGreatWork"
-          }
-        },
-        {
-          "kind": "purchaseRider",
-          "class": {},
-          "on": "building",
-          "buildingCategory": "culture",
-          "scope": {
-            "test": "workingGreatWork"
-          },
-          "percent": -25
-        }
-      ],
-      "retired": true
-    },
     "theWorkingCourt": {
       "name": "The Working Court",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "rare",
       "type": "economic",
@@ -1209,355 +303,18 @@
           "from": "culture",
           "to": "production",
           "percent": 20,
-          "scope": { "test": "hasBuilding", "building": "monument" }
+          "scope": {
+            "test": "hasBuilding",
+            "building": "monument"
+          }
         }
       ]
     },
-    "theFestivalSeason": {
-      "name": "The Festival Season",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "Four months of holidays, and the accounts to show for it.",
-      "text": "Cities with a Garden and Amphitheater gain +30% food and +30% gold. Each qualifying city costs +2 gold upkeep.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "food",
-          "percent": 30,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasBuilding", "building": "garden" },
-              { "test": "hasBuilding", "building": "amphitheater" }
-            ]
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "gold",
-          "percent": 30,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasBuilding", "building": "garden" },
-              { "test": "hasBuilding", "building": "amphitheater" }
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "gold": -2,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "hasBuilding", "building": "garden" },
-              { "test": "hasBuilding", "building": "amphitheater" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theCourtArchives": {
-      "name": "The Court Archives",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Nothing is thrown away, and nothing is ever found.",
-      "text": "Culture buildings give +3 science each. Cities with at least two gain +8 gold.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "science",
-          "amount": 3,
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "gold": 8,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-        }
-      ],
-      "retired": true
-    },
-    "thePublicGallery": {
-      "name": "The Public Gallery",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Admission free; opinions extra.",
-      "text": "Cities with at least three culture buildings gain +9 food and +3 happiness.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "food": 9,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 3 }
-        },
-        {
-          "kind": "happiness",
-          "amount": 3,
-          "per": "city",
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 3 }
-        }
-      ],
-      "retired": true
-    },
-    "theMonumentalProvinces": {
-      "name": "The Monumental Provinces",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The road arrives, and the province discovers it had ambitions.",
-      "text": "Connected noncapital cities with a Monument gain +8 production and +5 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "production": 8,
-          "culture": 5,
-          "scope": {
-            "test": "all",
-            "of": [
-              { "test": "connected" },
-              { "test": "notCapital" },
-              { "test": "hasBuilding", "building": "monument" }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theCivicFaith": {
-      "name": "The Civic Faith",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The city is the congregation and the square is the nave.",
-      "text": "Culture buildings give +5 faith each. Cities containing a wonder gain +3 happiness.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "faith",
-          "amount": 5,
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "within": "city"
-        },
-        { "kind": "happiness", "amount": 3, "per": "city", "scope": { "test": "hasWonder" } }
-      ],
-      "retired": true
-    },
-    "theProvincialChancery": {
-      "name": "The Provincial Chancery",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Two clerks in a border town outrank a duke.",
-      "text": "Gain +1 authority capacity per noncapital city with at least two culture buildings, at most +8. Such cities gain +5 science.",
-      "effects": [
-        {
-          "kind": "authority",
-          "amount": 1,
-          "per": "city",
-          "max": 8,
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "notCapital"
-              },
-              {
-                "test": "buildingsOfCategory",
-                "category": "culture",
-                "atLeast": 2
-              }
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "notCapital"
-              },
-              {
-                "test": "buildingsOfCategory",
-                "category": "culture",
-                "atLeast": 2
-              }
-            ]
-          },
-          "science": 5
-        }
-      ],
-      "retired": true
-    },
-    "thePalaceGuard": {
-      "name": "The Palace Guard",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Ceremonial armour, sharpened out of habit.",
-      "text": "Cities with at least three culture buildings train military units 30% faster. Your military units defending those cities gain +4 strength.",
-      "deferred": [
-        "Towns that keep several culture buildings raise soldiers faster and are defended harder. A strength line cannot be told which buildings stand in the town behind it."
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theMaritimeGalleries": {
-      "name": "The Maritime Galleries",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Every captain's portrait faces the sea he did not drown in.",
-      "text": "Harbours give +8 culture and +5 science. Ships trained in a city with at least two culture buildings gain +3 strength on creation.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 8,
-          "count": "buildingsOfKind",
-          "building": "harbour",
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "science",
-          "amount": 5,
-          "count": "buildingsOfKind",
-          "building": "harbour",
-          "within": "city"
-        },
-        {
-          "kind": "unitStamp",
-          "strength": 3,
-          "class": { "category": "naval" },
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-        }
-      ],
-      "retired": true
-    },
-    "theProvincialStages": {
-      "name": "The Provincial Stages",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The company tours because the capital is cruel.",
-      "text": "Noncapital cities with at least two culture buildings gain +2 renown and +5 food.",
-      "effects": [
-        {
-          "kind": "renown",
-          "amount": 2,
-          "per": "city",
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "notCapital"
-              },
-              {
-                "test": "buildingsOfCategory",
-                "category": "culture",
-                "atLeast": 2
-              }
-            ]
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "notCapital"
-              },
-              {
-                "test": "buildingsOfCategory",
-                "category": "culture",
-                "atLeast": 2
-              }
-            ]
-          },
-          "food": 5
-        }
-      ],
-      "retired": true
-    },
-    "magisterialTheMastersPresence": {
-      "name": "The Master's Presence",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "He is difficult, and the work is better while he is difficult here.",
-      "text": "Cities working a great-person improvement gain +30% production toward buildings and +23% gold.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "percent": 30,
-          "scope": { "test": "workingGreatWork" }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "gold",
-          "percent": 23,
-          "scope": { "test": "workingGreatWork" }
-        }
-      ],
-      "retired": true
-    },
-    "theGrandTour": {
-      "name": "The Grand Tour",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Young men are sent abroad to come home with opinions.",
-      "text": "Cities containing a wonder gain +8 culture and +8 science. Cities working a great-person improvement gain +2 happiness.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "culture": 8,
-          "science": 8,
-          "scope": { "test": "hasWonder" }
-        },
-        { "kind": "happiness", "amount": 2, "per": "city", "scope": { "test": "workingGreatWork" } }
-      ],
-      "retired": true
-    },
     "theLearnedPatron": {
       "name": "The Learned Patron",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "common",
       "type": "civic",
@@ -1579,78 +336,11 @@
         }
       ]
     },
-    "thePerformersTreasury": {
-      "name": "The Performers' Treasury",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The troupe keeps a strongbox and a grudge.",
-      "text": "Cities with at least two culture buildings gain gold equal to 30% of their base culture, excluding conversion outputs.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "share",
-          "from": "culture",
-          "to": "gold",
-          "percent": 30,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-        }
-      ],
-      "retired": true
-    },
-    "theCivicHarvest": {
-      "name": "The Civic Harvest",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "A great town eats like a province and says grace like a village.",
-      "text": "Cities of at least ten population with at least two culture buildings gain +38% food and +3 happiness, and retain an additional 20% of food spent on growth.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "food",
-          "percent": 38,
-          "scope": {
-                     "test": "all",
-                     "of": [
-                             { "test": "populationAtLeast", "value": 10 },
-                             { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-                           ]
-                   }
-        },
-        {
-          "kind": "happiness",
-          "amount": 3,
-          "per": "city",
-          "scope": {
-                     "test": "all",
-                     "of": [
-                             { "test": "populationAtLeast", "value": 10 },
-                             { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-                           ]
-                   }
-        },
-        {
-          "kind": "rulePercent",
-          "rule": "growthCarryover",
-          "percent": 20,
-          "scope": {
-                     "test": "all",
-                     "of": [
-                             { "test": "populationAtLeast", "value": 10 },
-                             { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-                           ]
-                   }
-        }
-      ],
-      "retired": true
-    },
     "theSenateCharter": {
       "name": "The Senate Charter",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "uncommon",
       "type": "civic",
@@ -1663,159 +353,6 @@
           "building": "assemblyHall"
         }
       }
-    },
-    "theSculptorsSchools": {
-      "name": "The Sculptors' Schools",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The pupil copies the master until the copy is wanted instead.",
-      "text": "Worked great-person improvements give +5 science and +5 gold. Their cities gain +1 renown, once per city.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "on": {
-            "test": "greatWork"
-          },
-          "science": 5,
-          "gold": 5
-        },
-        {
-          "kind": "renown",
-          "amount": 1,
-          "per": "city",
-          "scope": {
-            "test": "workingGreatWork"
-          }
-        }
-      ],
-      "retired": true
-    },
-    "thePatronsFleet": {
-      "name": "The Patrons' Fleet",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "A hull with a poet aboard sails no faster and is remembered longer.",
-      "text": "Cities with a Harbour and at least two culture buildings train ships 53% faster. Your ships gain +1 movement.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "unit",
-          "class": { "category": "naval" },
-          "percent": 53,
-          "scope": {
-                     "test": "all",
-                     "of": [
-                             { "test": "hasBuilding", "building": "harbour" },
-                             { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-                           ]
-                   }
-        },
-        { "kind": "unitStat", "stat": "movement", "amount": 1, "class": { "category": "naval" } }
-      ],
-      "retired": true
-    },
-    "theCulturalEmbassies": {
-      "name": "The Cultural Embassies",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "An ambassador is a spy who has been introduced.",
-      "text": "Each foreign empire you have met and are at peace with gives your capital +3 gold and +2 culture, at most +12 gold and +8 culture. Gain +1 family-neutral renown per two such partners, at most +2.",
-      "deferred": [
-        "Your capital is paid for each foreign realm you have met and are not fighting. Nothing counts the realms you have met, nor the ones you are at peace with — only the ones your caravans trade with."
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "theMonumentalCourt": {
-      "name": "The Monumental Court",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "One marvel makes a town; two make a capital of something.",
-      "text": "Cities containing a wonder gain +3 renown and +38% production toward culture buildings and wonders, once per city.",
-      "effects": [
-        {
-          "kind": "renown",
-          "amount": 3,
-          "per": "city",
-          "scope": {
-            "test": "hasWonder"
-          }
-        },
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "buildingCategory": "culture",
-          "percent": 38,
-          "scope": {
-            "test": "hasWonder"
-          }
-        },
-        {
-          "kind": "productionBonus",
-          "category": "wonder",
-          "percent": 38,
-          "scope": {
-            "test": "hasWonder"
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theCivicCommonwealth": {
-      "name": "The Civic Commonwealth",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "A town that governs itself is cheaper to govern.",
-      "text": "Cities with at least three culture buildings demand 20% less population happiness and cost one less authority, minimum one.",
-      "effects": [
-        {
-          "kind": "rulePercent",
-          "rule": "happinessDemand",
-          "percent": -20,
-          "scope": {
-            "test": "buildingsOfCategory",
-            "category": "culture",
-            "atLeast": 3
-          }
-        },
-        {
-          "kind": "meterRule",
-          "rule": "cityCost",
-          "delta": -1,
-          "scope": {
-            "test": "buildingsOfCategory",
-            "category": "culture",
-            "atLeast": 3
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theGreatExhibition": {
-      "name": "The Great Exhibition",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "Everything the realm can make, under one roof, for a season.",
-      "text": "Worked great-person improvements gain +25% of their native yield. Cities working at least two different types gain +20% gold.",
-      "deferred": [
-        "Great-person works pay half again as much as they were built to pay.",
-        "Towns working several different kinds of such work earn more. The kinds a town works can be counted and paid for one at a time, but a town cannot yet be admitted for working several of them."
-      ],
-      "effects": [],
-      "retired": true
     },
     "theGoldenAge": {
       "name": "The Golden Age",
@@ -1855,190 +392,11 @@
       ],
       "note": "Completing another wonder restarts the bonus."
     },
-    "theLaureateCities": {
-      "name": "The Laureate Cities",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Big enough to argue about itself in public.",
-      "text": "Cities of at least twelve population with at least two culture buildings gain +38% culture and +15% science.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "culture",
-          "percent": 38,
-          "scope": {
-                     "test": "all",
-                     "of": [
-                             { "test": "populationAtLeast", "value": 12 },
-                             { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-                           ]
-                   }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 15,
-          "scope": {
-                     "test": "all",
-                     "of": [
-                             { "test": "populationAtLeast", "value": 12 },
-                             { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-                           ]
-                   }
-        }
-      ],
-      "retired": true
-    },
-    "theNationalGalleries": {
-      "name": "The National Galleries",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The realm buys back what its own towns sold abroad.",
-      "text": "Culture buildings give +5 food and +5 gold each. Cities with at least three gain +4 happiness.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "food",
-          "amount": 5,
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "within": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "gold",
-          "amount": 5,
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "within": "city"
-        },
-        {
-          "kind": "happiness",
-          "amount": 4,
-          "per": "city",
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 3 }
-        }
-      ],
-      "retired": true
-    },
-    "theProvincialAcademies": {
-      "name": "The Provincial Academies",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The best lecture halls are three weeks from the court.",
-      "text": "Connected noncapital cities with a Library and at least two culture buildings gain +30% production and +15% science.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "production",
-          "percent": 30,
-          "scope": {
-                     "test": "all",
-                     "of": [
-                             { "test": "connected" },
-                             { "test": "notCapital" },
-                             { "test": "hasBuilding", "building": "library" },
-                             { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-                           ]
-                   }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 15,
-          "scope": {
-                     "test": "all",
-                     "of": [
-                             { "test": "connected" },
-                             { "test": "notCapital" },
-                             { "test": "hasBuilding", "building": "library" },
-                             { "test": "buildingsOfCategory", "category": "culture", "atLeast": 2 }
-                           ]
-                   }
-        }
-      ],
-      "retired": true
-    },
-    "theCivicPantheon": {
-      "name": "The Civic Pantheon",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Room enough under one dome for everybody's god.",
-      "text": "Cities containing a wonder gain +25% faith and +20% gold. Wonders give +10 culture each.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "faith",
-          "percent": 25,
-          "scope": { "test": "hasWonder" }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "gold",
-          "percent": 20,
-          "scope": { "test": "hasWonder" }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 10,
-          "count": "wonders",
-          "within": "city"
-        }
-      ],
-      "retired": true
-    },
-    "magisterialTheSalon": {
-      "name": "The Salon",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Six chairs, one argument, and a century of consequences.",
-      "text": "Culture buildings give +2 renown each in cities working a great-person improvement, at most +6 per city.",
-      "deferred": [
-        "Culture buildings pay renown in towns whose citizens work a great person's lasting work. A trickle counted off a shelf of buildings is counted across the whole realm, and cannot be held to a class of town or to a ceiling in each one."
-      ],
-      "effects": [],
-      "retired": true
-    },
-    "magisterialTheMagistersCourt": {
-      "name": "The Magister's Court",
-      "decks": ["magisterial"],
-      "band": 4,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The last work is begun where the first one still stands.",
-      "text": "Cities containing a wonder gain +25% production toward the Magnum Opus.",
-      "effects": [
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
-          "percent": 25,
-          "scope": { "test": "hasWonder" }
-        }
-      ],
-      "note": "A town you captured that holds a wonder counts too.",
-      "retired": true
-    },
     "theMastersDomain": {
       "name": "The Masters' Domain",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "uncommon",
       "type": "economic",
@@ -2056,54 +414,6 @@
           }
         }
       ]
-    },
-    "theGreatChancery": {
-      "name": "The Great Chancery",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "An empire is whatever its clerks can keep track of.",
-      "text": "Gain +2 authority capacity per city with at least three culture buildings, at most +12. Such cities gain +30% culture.",
-      "effects": [
-        {
-          "kind": "authority",
-          "amount": 2,
-          "per": "city",
-          "max": 12,
-          "scope": {
-            "test": "buildingsOfCategory",
-            "category": "culture",
-            "atLeast": 3
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "culture",
-          "percent": 30,
-          "scope": {
-            "test": "buildingsOfCategory",
-            "category": "culture",
-            "atLeast": 3
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theImperialPageant": {
-      "name": "The Imperial Pageant",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The parade goes past the monuments on purpose.",
-      "text": "Your military units gain +5 strength when defending within two hexes of your wonder or great-person work. Cities with at least three culture buildings train military units 35% faster.",
-      "deferred": [
-        "Soldiers defending near your marvels and your great people's works fight harder. A strength line can be told whose ground the fight is on, but not what stands two hexes away from it.",
-        "Towns that keep several culture buildings raise soldiers faster."
-      ],
-      "effects": [],
-      "retired": true
     },
     "theHonouredDead": {
       "name": "The Honoured Dead",
@@ -2143,109 +453,11 @@
         }
       ]
     },
-    "thePageantsOfPeace": {
-      "name": "The Pageants of Peace",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "A quiet border is the most expensive thing a realm can own.",
-      "text": "While at peace with every foreign empire, cities with at least two culture buildings gain +30% culture and +2 happiness.",
-      "effects": [
-        {
-          "kind": "conditionRule",
-          "when": { "test": "atPeace" },
-          "then": [
-                    {
-                      "kind": "percentYields",
-                      "yield": "culture",
-                      "percent": 30,
-                      "scope": {
-                                 "test": "buildingsOfCategory",
-                                 "category": "culture",
-                                 "atLeast": 2
-                               }
-                    },
-                    {
-                      "kind": "happiness",
-                      "amount": 2,
-                      "per": "city",
-                      "scope": {
-                                 "test": "buildingsOfCategory",
-                                 "category": "culture",
-                                 "atLeast": 2
-                               }
-                    }
-                  ]
-        }
-      ],
-      "retired": true
-    },
-    "theLivingCanon": {
-      "name": "The Living Canon",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "The list of masters is revised by people who are not on it.",
-      "text": "Your cities gain +4% food and +4% production per distinct great-person family whose legacy you currently hold, at most +20% each.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "legacyFamilies",
-          "to": "food",
-          "percent": 4,
-          "max": 5,
-          "stage": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "legacyFamilies",
-          "to": "production",
-          "percent": 4,
-          "max": 5,
-          "stage": "city"
-        }
-      ],
-      "retired": true
-    },
-    "theUniversalCourt": {
-      "name": "The Universal Court",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "Everything the realm believes, arranged for visitors.",
-      "text": "Cities with at least three culture buildings gain food and gold each equal to 38% of their base culture. Conversion outputs are excluded.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "share",
-          "from": "culture",
-          "to": "food",
-          "percent": 38,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 3 }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "share",
-          "from": "culture",
-          "to": "gold",
-          "percent": 38,
-          "scope": { "test": "buildingsOfCategory", "category": "culture", "atLeast": 3 }
-        }
-      ],
-      "retired": true
-    },
     "theLastCommission": {
       "name": "The Last Commission",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "economic",
@@ -2270,7 +482,9 @@
     },
     "theWonderCommonwealth": {
       "name": "The Wonder Commonwealth",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "rare",
       "type": "economic",
@@ -2282,19 +496,25 @@
           "kind": "percentYields",
           "yield": "production",
           "percent": 35,
-          "scope": { "test": "hasWonder" }
+          "scope": {
+            "test": "hasWonder"
+          }
         },
         {
           "kind": "percentYields",
           "yield": "food",
           "percent": 35,
-          "scope": { "test": "hasWonder" }
+          "scope": {
+            "test": "hasWonder"
+          }
         }
       ]
     },
     "thePrytaneion": {
       "name": "The Prytaneion",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 0,
       "rarity": "uncommon",
       "type": "economic",
@@ -2315,7 +535,9 @@
     },
     "thePolemarch": {
       "name": "The Polemarch",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 0,
       "rarity": "common",
       "type": "military",
@@ -2327,31 +549,17 @@
           "kind": "combatLine",
           "amount": 2,
           "side": "both",
-          "when": { "test": "always" },
-          "scaled": { "count": "slottedOrdersOfSlot", "slot": "military", "per": 1 }
-        }
-      ],
-      "note": "Every unit gains it, on land and at sea, attacking or defending. This card counts itself, and a Military card in a Wildcard chair counts too."
-    },
-    "theCourtPainter": {
-      "name": "The Court Painter",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "Every new minister sits for a portrait, so the painter is never short of work.",
-      "text": "Each card you draft grants 15 renown. A charter counts.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "cardDrafted",
-          "grant": {
-            "renown": 15
+          "when": {
+            "test": "always"
+          },
+          "scaled": {
+            "count": "slottedOrdersOfSlot",
+            "slot": "military",
+            "per": 1
           }
         }
       ],
-      "note": "A card picked from a free hand counts. Passing on a hand does not, and neither does a Doctrine or a great person. This card pays nothing for drafting itself.",
-      "retired": true
+      "note": "Every unit gains it, on land and at sea, attacking or defending. This card counts itself, and a Military card in a Wildcard chair counts too."
     },
     "theCornerstone": {
       "name": "The Cornerstone",
@@ -2392,31 +600,11 @@
         }
       ]
     },
-    "theRepertory": {
-      "name": "The Repertory",
-      "decks": ["magisterial"],
-      "band": 0,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The same plays every season, and the same people cry at the same lines.",
-      "text": "Culture buildings give +1 culture each.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 1,
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "within": "city"
-        }
-      ],
-      "retired": true
-    },
     "theSecondReading": {
       "name": "The Second Reading",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 0,
       "lastBand": 1,
       "rarity": "uncommon",
@@ -2424,12 +612,19 @@
       "line": "none",
       "flavor": "A law read twice is a law somebody has thought about.",
       "text": "The first reroll of each hand is free.",
-      "effects": [{ "kind": "rule", "rule": "rerollOffers" }],
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "rerollOffers"
+        }
+      ],
       "note": "This covers hands of Orders, Doctrines and great people, and it lets you reroll before you know Chronology. A belief hand's first reroll is already free."
     },
     "theNomarchs": {
       "name": "The Nomarchs",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "uncommon",
       "type": "civic",
@@ -2453,19 +648,29 @@
     },
     "theWorkshopAtOlympia": {
       "name": "The Workshop at Olympia",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "common",
       "type": "civic",
       "line": "none",
       "flavor": "The sculptor's shed still stands beside the temple, long after the statue went.",
       "text": "+3 renown a turn for each wonder you hold.",
-      "effects": [{ "kind": "renown", "amount": 3, "per": "wonder" }],
+      "effects": [
+        {
+          "kind": "renown",
+          "amount": 3,
+          "per": "wonder"
+        }
+      ],
       "note": "A wonder you captured counts."
     },
     "theOverseersOfWorks": {
       "name": "The Overseers of Works",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "uncommon",
       "type": "economic",
@@ -2477,38 +682,13 @@
           "kind": "windfallRider",
           "occasion": "greatPersonGained",
           "perAge": true,
-          "grant": { "yield": "production", "amount": 100, "toCapital": true }
+          "grant": {
+            "yield": "production",
+            "amount": 100,
+            "toCapital": true
+          }
         }
       ]
-    },
-    "theSitingMasters": {
-      "name": "The Siting Masters",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "They walk the ground for a week before a single stake goes in.",
-      "text": "Great-person works gain +1 culture for each hill, mountain, forest or water hex beside them, at most +3.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "culture": 1,
-          "on": { "test": "greatWork" },
-          "perNeighbour": {
-            "test": "any",
-            "of": [
-              { "test": "hills" },
-              { "test": "terrain", "terrain": "mountain" },
-              { "test": "feature", "feature": "forest" },
-              { "test": "water" }
-            ]
-          },
-          "max": 3
-        }
-      ],
-      "note": "A hex counts once, even when it is two of these, such as a forested hill.",
-      "retired": true
     },
     "theKeepersOfWonders": {
       "name": "The Keepers of Wonders",
@@ -2543,7 +723,9 @@
     },
     "theCeremonialGuard": {
       "name": "The Ceremonial Guard",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "common",
       "type": "military",
@@ -2571,7 +753,9 @@
     },
     "theUnveiling": {
       "name": "The Unveiling",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "uncommon",
       "type": "civic",
@@ -2639,7 +823,9 @@
     },
     "thePrefects": {
       "name": "The Prefects",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "uncommon",
       "type": "economic",
@@ -2684,7 +870,9 @@
     },
     "lettersPatent": {
       "name": "Letters Patent",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "uncommon",
       "type": "civic",
@@ -2702,7 +890,9 @@
     },
     "magisterialTheQuarterOfMasters": {
       "name": "The Quarter of Masters",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "common",
       "type": "civic",
@@ -2732,44 +922,11 @@
         }
       ]
     },
-    "theGazetteers": {
-      "name": "The Gazetteers",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "They list every marvel in the province, and the tax collectors read the list.",
-      "text": "+3% production and gold for each great-person work in your borders, at most +30%.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "tilesInBorders",
-          "tile": { "test": "greatWork" },
-          "to": "production",
-          "percent": 3,
-          "stage": "city",
-          "max": 10
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "tilesInBorders",
-          "tile": { "test": "greatWork" },
-          "to": "gold",
-          "percent": 3,
-          "stage": "city",
-          "max": 10
-        }
-      ],
-      "note": "A work counts whether or not a town works its hex. A prophet's holy site is a great-person work too.",
-      "retired": true
-    },
     "theSevenSights": {
       "name": "The Seven Sights",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "uncommon",
       "type": "civic",
@@ -2802,7 +959,9 @@
     },
     "theBoule": {
       "name": "The Boule",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "uncommon",
       "type": "civic",
@@ -2831,74 +990,11 @@
       ],
       "note": "Only the Orders sitting in a chair count, this one included. A charter takes no chair, so it does not count, and neither does a Doctrine."
     },
-    "theRollOfMasters": {
-      "name": "The Roll of Masters",
-      "decks": [
-        "magisterial"
-      ],
-      "band": 3,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Each name on the roll makes the next one easier to find.",
-      "text": "+3% science and culture for each great person you have gained this game, at most +30%.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "greatPeopleGained",
-          "to": "science",
-          "percent": 3,
-          "stage": "city",
-          "max": 10
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "greatPeopleGained",
-          "to": "culture",
-          "percent": 3,
-          "stage": "city",
-          "max": 10
-        }
-      ],
-      "note": "A great person counts from the moment you gain it, spent or not. Great people gained before this card was seated count too.",
-      "retired": true
-    },
-    "theGardenCourts": {
-      "name": "The Garden Courts",
-      "decks": [
-        "magisterial"
-      ],
-      "band": 3,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Between the studios, a garden, and in the garden, an argument.",
-      "text": "Towns working a great-person work gain +20% culture and science.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "culture",
-          "percent": 20,
-          "scope": {
-            "test": "workingGreatWork"
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 20,
-          "scope": {
-            "test": "workingGreatWork"
-          }
-        }
-      ],
-      "retired": true
-    },
     "thePrivyCouncil": {
       "name": "The Privy Council",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "wildcard",
@@ -2913,27 +1009,6 @@
           "factor": 2
         }
       ]
-    },
-    "theBulwarkOfMarvels": {
-      "name": "The Bulwark of Marvels",
-      "decks": ["magisterial"],
-      "band": 4,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "The walls are thickest where the city keeps what it cannot build twice.",
-      "text": "The town building your Magnum Opus gains +4 defence for each wonder you hold.",
-      "effects": [
-        {
-          "kind": "cityStat",
-          "stat": "defense",
-          "amount": 4,
-          "count": "wonders",
-          "within": "empire",
-          "scope": { "test": "raisingOpus" }
-        }
-      ],
-      "note": "Every wonder you hold counts, in any of your towns, and a wonder you captured counts too.",
-      "retired": true
     },
     "magisterialTheEighthWonder": {
       "name": "Commission: The Eighth Wonder",
@@ -2977,7 +1052,9 @@
     },
     "magisterialTheRollOfTheSenate": {
       "name": "Commission: The Roll of the Senate",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "uncommon",
       "type": "wildcard",
@@ -3003,7 +1080,9 @@
     },
     "magisterialTheWonderOfTheAge": {
       "name": "Commission: The Wonder of the Age",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "uncommon",
       "type": "wildcard",
@@ -3012,14 +1091,30 @@
       "text": "Goal: put 1,500 production into wonders. Reward: 250 culture and one more Wildcard chair.",
       "effects": [],
       "commission": {
-        "goals": [{ "kind": "counted", "occasion": "wonderProduction", "count": 1500 }],
-        "reward": [{ "yield": "culture", "amount": 250 }, { "wildcardChairs": 1 }]
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "wonderProduction",
+            "count": 1500
+          }
+        ],
+        "reward": [
+          {
+            "yield": "culture",
+            "amount": 250
+          },
+          {
+            "wildcardChairs": 1
+          }
+        ]
       },
       "note": "Only the production a city makes each turn counts, while a wonder or the Magnum Opus is at the front of its queue. Production you buy, or gain all at once, does not."
     },
     "theUniversalLibrary": {
       "name": "The Universal Library",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "economic",
@@ -3040,7 +1135,9 @@
     },
     "thePolymathsStudy": {
       "name": "The Polymath's Study",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "civic",
@@ -3071,27 +1168,11 @@
       ],
       "note": "Every Order you hold counts, seated or not. A card that two decks share counts for both decks. The cards that belong to no deck count together as one more deck."
     },
-    "theOpenDoor": {
-      "name": "The Open Door",
-      "decks": ["magisterial"],
-      "band": 1,
-      "rarity": "uncommon",
-      "line": "none",
-      "flavor": "Leave the council's door open, and the petitions come in on their own.",
-      "text": "Order hands cost 15% less culture.",
-      "effects": [
-        {
-          "kind": "rulePercent",
-          "rule": "draftCost",
-          "percent": -15
-        }
-      ],
-      "note": "The price of each hand you buy with culture is cut, then rounded down. Cuts from more than one card add together first. The number of drafts you have taken, the tiers at which a government is offered, and the better odds a pass buys do not change.",
-      "retired": true
-    },
     "theAccessionsRegister": {
       "name": "The Accessions Register",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "uncommon",
       "type": "economic",
@@ -3113,45 +1194,30 @@
       ],
       "note": "The production is rounded down. A charter counts. A card from a free hand pays nothing, because that hand cost no culture. A hand you reroll keeps the price of the hand it replaced. This card pays nothing for drafting itself."
     },
-    "theUnwrittenChapter": {
-      "name": "The Unwritten Chapter",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "The laws a council turned down are history too.",
-      "text": "Each time you pass on an Order hand, gain science equal to half the culture the hand cost.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "draftPassed",
-          "grant": {
-            "yield": "science",
-            "amount": 0.5,
-            "fromOccasion": "handPrice",
-            "whole": true
-          }
-        }
-      ],
-      "note": "The science is rounded down. Passing on a free hand pays nothing, because that hand cost no culture. A hand you reroll keeps the price of the hand it replaced.",
-      "retired": true
-    },
     "theWanderingMuse": {
       "name": "The Wandering Muse",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "uncommon",
       "type": "civic",
       "line": "none",
       "flavor": "The muse stays at a court for one evening, and someone there is never the same again.",
       "text": "On draft: gain a free great-person draft.",
-      "onDraft": [{ "grant": "greatPerson" }],
+      "onDraft": [
+        {
+          "grant": "greatPerson"
+        }
+      ],
       "effects": [],
       "note": "If a great person is already waiting for your choice, or you cannot call great people yet, you gain the renown still needed for your next great person instead. A card picked from a free hand counts."
     },
     "officialsByMerit": {
       "name": "Officials by Merit",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "rare",
       "type": "wildcard",
@@ -3159,35 +1225,23 @@
       "flavor": "The examiners read every paper, and the list they posted was final.",
       "text": "Order hands deal two extra cards. You cannot reroll Order hands.",
       "effects": [
-        { "kind": "offerRider", "offer": "order", "extra": 2 },
-        { "kind": "rule", "rule": "noOrderReroll" }
-      ],
-      "note": "Hands of Doctrines and great people may still be rerolled. A hand never holds more than five cards."
-    },
-    "theHallOfWonders": {
-      "name": "The Hall of Wonders",
-      "decks": ["magisterial"],
-      "band": 4,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "Every wonder brings visitors, and some of them bring ideas.",
-      "text": "Order hands deal one more card for every two wonders you hold, at most two more.",
-      "effects": [
         {
           "kind": "offerRider",
           "offer": "order",
-          "extra": 1,
-          "count": "wonders",
-          "per": 2,
-          "max": 2
+          "extra": 2
+        },
+        {
+          "kind": "rule",
+          "rule": "noOrderReroll"
         }
       ],
-      "note": "A wonder you captured counts, and the Magnum Opus is not a wonder. The wonders are counted when the hand is dealt. A hand never holds more than five cards.",
-      "retired": true
+      "note": "Hands of Doctrines and great people may still be rerolled. A hand never holds more than five cards."
     },
     "theSedFestival": {
       "name": "The Sed Festival",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "uncommon",
       "type": "civic",
@@ -3265,19 +1319,29 @@
     },
     "theImmortals": {
       "name": "The Immortals",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "civic",
       "line": "none",
       "flavor": "The ranks never thinned: each guard who fell was replaced before dawn.",
       "text": "The legacies of your great people count twice.",
-      "effects": [{ "kind": "metaRule", "rule": "legaciesCountTwice", "value": 2 }],
+      "effects": [
+        {
+          "kind": "metaRule",
+          "rule": "legaciesCountTwice",
+          "value": 2
+        }
+      ],
       "note": "A legacy you have lost counts for nothing. A legacy that only allows something gains nothing from counting twice. The cards that count your great people, or their families, still count each person once."
     },
     "magisterialThePatronsGallery": {
       "name": "Commission: The Patron's Gallery",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "uncommon",
       "type": "wildcard",
@@ -3307,7 +1371,9 @@
     },
     "theLandmarkBounds": {
       "name": "The Landmark Bounds",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "rarity": "uncommon",
       "type": "economic",
@@ -3318,23 +1384,15 @@
         {
           "kind": "windfallRider",
           "occasion": "improvementBuilt",
-          "on": { "test": "greatWork" },
-          "grant": { "claimBeside": true }
+          "on": {
+            "test": "greatWork"
+          },
+          "grant": {
+            "claimBeside": true
+          }
         }
       ],
       "note": "The hexes join your nearest city. A hex that a city already owns, yours or a rival's, is left alone. A Holy Site that a prophet raises is not laid by a great person, so it claims nothing. A Citadel still takes the hexes around it, as it always does."
-    },
-    "theCustodians": {
-      "name": "The Custodians",
-      "decks": ["magisterial"],
-      "band": 2,
-      "rarity": "common",
-      "line": "none",
-      "flavor": "They guard the old works, and they know every stone of them.",
-      "text": "Your units standing on a great-person work gain +4 strength.",
-      "effects": [{ "kind": "combatLine", "amount": 4, "side": "both", "when": { "test": "standingOnWork" } }],
-      "note": "Your units gain it when they attack and when they defend. Any great-person work counts, whoever owns it.",
-      "retired": true
     },
     "theEnviousEye": {
       "name": "Commission: The Envious Eye",
@@ -3371,7 +1429,9 @@
     },
     "magisterialTheIdealCity": {
       "name": "Commission: The Ideal City",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "wildcard",
@@ -3429,64 +1489,72 @@
     },
     "theGrandVizier": {
       "name": "The Grand Vizier",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "rare",
       "type": "wildcard",
       "line": "none",
       "flavor": "The vizier kept the sultan's seal, and every order of state passed through the vizier's hands first.",
       "text": "The card in your first Economic chair pays its yields twice.",
-      "effects": [{ "kind": "slotPosition", "slot": "economic", "position": 1, "factor": 2 }],
+      "effects": [
+        {
+          "kind": "slotPosition",
+          "slot": "economic",
+          "position": 1,
+          "factor": 2
+        }
+      ],
       "note": "While this card is seated, the council screen names each chair by its place, so you can see which Economic chair is first. Only the yields that card pays your cities and your empire count twice. Its bonuses on hexes, its percentages, the yields it pays as a share of another yield, and its rules do not. A loss of gold on that card counts twice too. If the chair is empty, or your government has no Economic chair, this card does nothing."
     },
     "theDivineProportion": {
       "name": "The Divine Proportion",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "rare",
       "type": "wildcard",
       "line": "none",
       "flavor": "The builders used one ratio for the doors, the domes and the gardens, and everything they made looked right.",
       "text": "The bonuses your cards give great-person works are doubled.",
-      "effects": [{ "kind": "cardYieldAmplifier", "yield": "all", "percent": 100, "on": { "test": "greatWork" } }],
-      "note": "Every card you have seated that adds a yield to a great-person work adds it twice, a partner deck's cards included. A bonus paid for each hex beside the work is doubled for each such hex. A bonus a city gains for working a work, a share of a work's own yield, a bonus that depends on the city working the hex, and a leader's bonus are not doubled."
-    },
-    "theSecondSitting": {
-      "name": "The Second Sitting",
-      "decks": ["magisterial"],
-      "band": 3,
-      "rarity": "rare",
-      "line": "none",
-      "flavor": "The council turned down every proposal, so the clerk called the members back that same afternoon.",
-      "text": "Each time you pass on an Order hand you paid culture for, you are dealt a free Order hand at once.",
       "effects": [
         {
-          "kind": "windfallRider",
-          "occasion": "draftPassed",
-          "paidHand": true,
-          "grant": {
-            "freeDraft": true
+          "kind": "cardYieldAmplifier",
+          "yield": "all",
+          "percent": 100,
+          "on": {
+            "test": "greatWork"
           }
         }
       ],
-      "note": "Passing on a free hand deals nothing, because that hand cost no culture. A hand you reroll keeps the price of the hand it replaced. No hand is dealt while a Doctrine offer is waiting for your answer. The free hand does not raise the price of your next hand, and you keep the better odds the pass bought.",
-      "retired": true
+      "note": "Every card you have seated that adds a yield to a great-person work adds it twice, a partner deck's cards included. A bonus paid for each hex beside the work is doubled for each such hex. A bonus a city gains for working a work, a share of a work's own yield, a bonus that depends on the city working the hex, and a leader's bonus are not doubled."
     },
     "magnificence": {
       "name": "Magnificence",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "rare",
       "type": "economic",
       "line": "none",
       "flavor": "The city paid for the dome with its poets and its festivals, and the masons finished a year early.",
       "text": "You may buy a wonder you are building with culture, one culture for each hammer it still needs.",
-      "effects": [{ "kind": "rule", "rule": "cultureBuysWonders" }],
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "cultureBuysWonders"
+        }
+      ],
       "note": "Only the wonder at the front of a city's queue can be bought, and never the Magnum Opus. The production the city has already put into it counts toward the price and is used up. The culture comes from what you are saving for your next Order hand. Every other rule of buying still applies, and cards that make buying cheaper or dearer change this price too. Buying with culture does not count as spending gold or faith."
     },
     "theMixedConstitution": {
       "name": "The Mixed Constitution",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "rarity": "rare",
       "type": "wildcard",
@@ -3503,32 +1571,47 @@
     },
     "theUniversalGenius": {
       "name": "The Universal Genius",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "rare",
       "type": "civic",
       "line": "none",
       "flavor": "Leon Battista Alberti wrote that people can do all things if they will.",
       "text": "Your great people may act, and then still lay their work. Each leaves one legacy.",
-      "effects": [{ "kind": "rule", "rule": "actThenWork" }],
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "actThenWork"
+        }
+      ],
       "note": "What counts is whether this card is seated when a great person acts. If it is, the act pays as usual and the person stays where they stand. They may then lay their work, even after this card has left its chair, but they cannot act again. Their legacy, and anything that pays when you spend a great person, comes once, when the work is laid. A great person who lays their work without acting is spent at once, as usual. Acting does not use their movement."
     },
     "theCabinetOfCuriosities": {
       "name": "The Cabinet of Curiosities",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "rarity": "rare",
       "type": "wildcard",
       "line": "none",
       "flavor": "Ole Worm showed his visitors a narwhal's tusk and told them plainly that no unicorn had ever worn it.",
       "text": "On draft: gain a random card of your tier from a deck you do not hold.",
-      "onDraft": [{ "grant": "foreignCard" }],
+      "onDraft": [
+        {
+          "grant": "foreignCard"
+        }
+      ],
       "effects": [],
       "note": "The card comes from the cards of your current tier in the decks you do not hold. A card two decks share can come only if you hold neither deck. A card you already hold, or a card that belongs to no deck, never comes. Common cards come more often than rare ones, as in an ordinary hand, and passing on hands does not change the odds. The card counts as drafted: a charter opens what it opens, a card that gives something when drafted gives it, and cards that pay when you draft a card pay for it. It came from no hand, so a card that pays a share of a hand's price pays nothing for it. If no such card is left, you gain nothing."
     },
     "theGrandRetrospective": {
       "name": "The Grand Retrospective",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "civic",
@@ -3642,7 +1725,9 @@
     },
     "theProcessionalWay": {
       "name": "The Processional Way",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "civic",
@@ -3667,14 +1752,21 @@
     },
     "thePullOfTheMasters": {
       "name": "The Pull of the Masters",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "rarity": "rare",
       "type": "economic",
       "line": "none",
       "flavor": "After the First Sacred War, the plain below Delphi was taken from the town of Kirrha and given to Apollo's shrine.",
       "text": "Each turn, each great-person work takes one unworked hex beside it from a rival town.",
-      "effects": [{ "kind": "rule", "rule": "worksPullRivalHexes" }],
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "worksPullRivalHexes"
+        }
+      ],
       "note": "This happens at the end of each turn, after borders grow, and peace or war does not matter. Every great-person work in your borders pulls, whoever laid it, and a prophet's Holy Site counts. Each work tries the hexes beside it in turn and takes the first one it may. A hex that a citizen of its town is working stays, and so does a hex with a great-person work on it; anything else on the hex, such as a farm or a road, comes with it. The hex joins your nearest town, but only if it is close enough for that town's own borders to reach; otherwise the work tries its next hex. A hex taken this turn cannot be taken again in the same turn, so when works of two empires reach for the same hex, the empire listed first among the players takes it."
     },
     "theSecondSummons": {
@@ -3886,7 +1978,9 @@
   "doctrines": {
     "magisterialTheSteleofDeeds": {
       "name": "The Stele of Deeds",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "line": "none",
       "effects": [
@@ -3903,20 +1997,33 @@
     },
     "theArthashastra": {
       "name": "The Arthashastra",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "line": "none",
       "flavor": "A king has no friends, only offices, and the manual lists them all.",
       "text": "You have one more Wildcard chair. The card seated in it counts twice.",
       "effects": [
-        { "kind": "slotRider", "extra": 1 },
-        { "kind": "slotPosition", "slot": "wildcard", "position": -1, "factor": 2, "whole": true }
+        {
+          "kind": "slotRider",
+          "extra": 1
+        },
+        {
+          "kind": "slotPosition",
+          "slot": "wildcard",
+          "position": -1,
+          "factor": 2,
+          "whole": true
+        }
       ],
       "note": "This is the last Wildcard chair of your council that no malice holds, and the council screen marks it. If you gain another chair, or a malice takes this one, the mark moves. The card's yields, percentages, combat lines and riders all count twice. A rule that is simply on or off holds once, and the card opens no second chair."
     },
     "theHospitium": {
       "name": "The Hospitium",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "line": "none",
       "flavor": "Each house keeps half a bronze token, and the stranger brings the other half.",
@@ -3931,7 +2038,9 @@
     },
     "theChoregia": {
       "name": "The Choregia",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "line": "none",
       "flavor": "The rich man pays for the chorus, and the city remembers the name on the monument.",
@@ -3947,23 +2056,39 @@
           "to": "culture",
           "amount": 3
         },
-        {"kind": "renown", "amount": 2, "per": "buildingOfCategory", "category": "culture"}
+        {
+          "kind": "renown",
+          "amount": 2,
+          "per": "buildingOfCategory",
+          "category": "culture"
+        }
       ]
     },
     "thePericleanWorks": {
       "name": "The Periclean Works",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 1,
       "line": "none",
       "flavor": "The marble needs a mason, the mason needs a smith, and all of Athens is at work.",
       "text": "Each wonder you hold gives +2 production in every town.",
       "effects": [
-        {"kind": "pays", "where": "city", "basis": "count", "count": "wonders", "to": "production", "amount": 2}
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "wonders",
+          "to": "production",
+          "amount": 2
+        }
       ]
     },
     "theMagnaura": {
       "name": "The Magnaura",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "line": "none",
       "flavor": "The palace pays the masters, and the masters train the palace.",
@@ -3982,7 +2107,9 @@
     },
     "theJinshi": {
       "name": "The Jinshi",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "line": "none",
       "flavor": "Thousands sit the examination, and a handful are presented.",
@@ -4025,28 +2152,53 @@
     },
     "theBarmakids": {
       "name": "The Barmakids",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 2,
       "line": "none",
       "flavor": "The vizier's house fed poets, physicians and the first paper mill.",
       "text": "Each great person you have gained gives every town +1 food and +1 production.",
       "effects": [
-        {"kind": "pays", "where": "city", "basis": "count", "count": "greatPeopleGained", "to": "food", "amount": 1},
-        {"kind": "pays", "where": "city", "basis": "count", "count": "greatPeopleGained", "to": "production", "amount": 1}
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "greatPeopleGained",
+          "to": "food",
+          "amount": 1
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "greatPeopleGained",
+          "to": "production",
+          "amount": 1
+        }
       ]
     },
     "theCouncilOfTen": {
       "name": "The Council of Ten",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "line": "none",
       "flavor": "Set up for one emergency, and never once dismissed.",
       "text": "You have two more Wildcard chairs.",
-      "effects": [{ "kind": "slotRider", "extra": 2 }]
+      "effects": [
+        {
+          "kind": "slotRider",
+          "extra": 2
+        }
+      ]
     },
     "scutage": {
       "name": "Scutage",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "line": "none",
       "flavor": "Those who stayed at home still paid the crown.",
@@ -4057,13 +2209,18 @@
           "rule": "collectionPays",
           "percent": 50
         },
-        { "kind": "slotRider", "extra": -1 }
+        {
+          "kind": "slotRider",
+          "extra": -1
+        }
       ],
       "note": "Off its chair, a card pays half of its flat and counted food, production, gold, science, culture and faith. Its costs do not follow it, and neither do its percentages, combat lines, riders, rules or commissions. Its happiness, authority and renown pay nothing, and a charter pays nothing. It counts what it would count in a chair, and a card that grows pays half of what it has banked. Your last Wildcard chair closes at once, and a card seated there returns to your collection."
     },
     "theBourgs": {
       "name": "The Bourgs",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 3,
       "line": "none",
       "flavor": "Build an abbey, and in a generation there is a street outside its gate.",
@@ -4106,28 +2263,47 @@
     },
     "theUnionOfLublin": {
       "name": "The Union of Lublin",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "line": "none",
       "flavor": "A king, a senate and a chamber of envoys, and each was sure it ruled.",
       "text": "You also gain the abilities of the other two governments of your tier.",
-      "effects": [{ "kind": "metaRule", "rule": "governmentsOfTier", "value": 1 }],
+      "effects": [
+        {
+          "kind": "metaRule",
+          "rule": "governmentsOfTier",
+          "value": 1
+        }
+      ],
       "note": "Your chairs are still your own government's. If you adopt a government of a new tier, you gain the abilities of the other governments of that tier instead."
     },
     "theKitabkhana": {
       "name": "The Kitabkhana",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "line": "none",
       "flavor": "The old master goes blind, and his pupils paint with his hand for a hundred years.",
       "text": "Spending a great person grants 200 renown for each age you have reached.",
       "effects": [
-        {"kind": "windfallRider", "occasion": "greatPersonSpent", "perAge": true, "grant": {"renown": 200}}
+        {
+          "kind": "windfallRider",
+          "occasion": "greatPersonSpent",
+          "perAge": true,
+          "grant": {
+            "renown": 200
+          }
+        }
       ]
     },
     "theGobelins": {
       "name": "The Gobelins",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "line": "none",
       "flavor": "Every trade in the kingdom under one roof, working for one palace.",
@@ -4148,13 +2324,22 @@
     },
     "theEscorial": {
       "name": "The Escorial",
-      "decks": ["magisterial"],
+      "decks": [
+        "magisterial"
+      ],
       "band": 4,
       "line": "none",
       "flavor": "A king builds a monastery, and the painters of Italy pack their brushes.",
       "text": "Completing a wonder gives you a free great-person draft.",
       "effects": [
-        {"kind": "windfallRider", "occasion": "completion", "wonder": true, "grant": {"greatPerson": "any"}}
+        {
+          "kind": "windfallRider",
+          "occasion": "completion",
+          "wonder": true,
+          "grant": {
+            "greatPerson": "any"
+          }
+        }
       ]
     }
   }

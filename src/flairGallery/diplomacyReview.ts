@@ -4,13 +4,13 @@ import './diplomacyReview.css';
 type Luxury = { name: string; copies: number; mark: string };
 type Court = { id: string; name: string; realm: string; color: string; secondary: string; crest: string; greeting: string; goods: Luxury[] };
 const courts: Court[] = [
-  {id:'mithridates',name:'Mithridates VI',realm:'Pontus',color:'#675076',secondary:'#d0d1da',crest:'☾',
+  {id:'cyrus',name:'Cyrus',realm:'Persia',color:'#675076',secondary:'#d0d1da',crest:'☾',
     greeting:'There is room for both our ambitions. Let us begin with trade.',
     goods:[{name:'Silk',copies:3,mark:'≋'},{name:'Spices',copies:2,mark:'✦'},{name:'Pearls',copies:1,mark:'◌'},{name:'Marble',copies:2,mark:'▱'}]},
   {id:'mansa',name:'Mansa Musa',realm:'Mali',color:'#ad8137',secondary:'#343d68',crest:'☀',
     greeting:'A road is worth more when someone waits at the other end. What shall we exchange?',
     goods:[{name:'Gold',copies:2,mark:'◇'},{name:'Salt',copies:3,mark:'◈'},{name:'Coffee',copies:2,mark:'❧'}]},
-  {id:'taizong',name:'Emperor Taizong',realm:'Tang',color:'#427668',secondary:'#f0e5ca',crest:'✶',
+  {id:'qin',name:'Qin Shi Huang',realm:'Qin',color:'#427668',secondary:'#f0e5ca',crest:'✶',
     greeting:'Let us put something useful on the table.',
     goods:[{name:'Tea',copies:3,mark:'❧'},{name:'Jade',copies:1,mark:'◇'},{name:'Silk',copies:2,mark:'≋'}]},
 ];
@@ -18,9 +18,9 @@ const home: Luxury[] = [{name:'Cotton',copies:2,mark:'❋'},{name:'Wine',copies:
 type Town = { name: string; population: number; capital?: boolean };
 const towns: Record<string, Town[]> = {
   home:[{name:'Cusco',population:12,capital:true},{name:'Ollantaytambo',population:6},{name:'Pisac',population:4}],
-  mithridates:[{name:'Sinope',population:11,capital:true},{name:'Amaseia',population:7},{name:'Trapezus',population:5}],
+  cyrus:[{name:'Pasargadae',population:11,capital:true},{name:'Susa',population:7},{name:'Ecbatana',population:5}],
   mansa:[{name:'Niani',population:12,capital:true},{name:'Timbuktu',population:8},{name:'Gao',population:6}],
-  taizong:[{name:'Chang’an',population:14,capital:true},{name:'Luoyang',population:9},{name:'Chengdu',population:7}],
+  qin:[{name:'Xianyang',population:14,capital:true},{name:'Luoyang',population:9},{name:'Chengdu',population:7}],
 };
 const total = (goods: Luxury[]) => goods.reduce((sum,g)=>sum+g.copies,0);
 const crest = (court: Court, large=false) => `<span class="dp-crest ${large?'dp-crest-large':''}" style="--court:${court.color};--metal:${court.secondary}" aria-hidden="true"><span>${court.crest}</span></span>`;
@@ -35,7 +35,7 @@ export function drawDiplomacyReview(root: HTMLElement): void {
   const townsGive = new Set<string>(), townsTake = new Set<string>();
   function clearTowns() { townsGive.clear(); townsTake.clear(); }
   let yourGold = 240;
-  const courtGold: Record<string, number> = {mithridates:180,mansa:320,taizong:210};
+  const courtGold: Record<string, number> = {cyrus:180,mansa:320,qin:210};
   let reply: {kind:string; quote:string; detail:string} | null = null;
   let signed: {court:string; give:string; take:string; goldGive:number; goldTake:number}[] = [];
   const atWar = () => wars.has(selected.id);
@@ -111,7 +111,7 @@ export function drawDiplomacyReview(root: HTMLElement): void {
   function warAlert(confirm=false) {
     const dialog=root.querySelector<HTMLDialogElement>('dialog')!;
     const leader=confirm?selected:courts[0]!;
-    dialog.innerHTML=`<div class="dp-alert-top"><span>TURN 84</span><span>${confirm?'A DECLARATION':'URGENT DISPATCH'}</span></div><div class="dp-alert-body">${crest(leader,true)}<p class="dp-eyebrow">${confirm?'END THE PEACE':'WAR HAS BEEN DECLARED'}</p><h2 id="dp-alert-title">${confirm?`Declare war on<br>${leader.name}?`:'Mithridates VI<br>has declared war on you.'}</h2>${confirm?'':'<blockquote>“The time for bargaining is over.”</blockquote>'}<div class="dp-alert-facts"><p><b>Hostilities begin immediately.</b> Units already inside your borders can attack.</p><p>Your deals and trade routes with ${leader.realm} end when war begins.</p></div><div class="dp-alert-actions">${confirm?'<button class="dp-secondary" data-modal="cancel">Keep the peace</button><button class="dp-danger" data-modal="confirm-war">Declare war</button>':'<button class="dp-secondary" data-modal="acknowledge">Acknowledge</button><button class="dp-danger" data-modal="review">Review diplomacy →</button>'}</div></div>`;
+    dialog.innerHTML=`<div class="dp-alert-top"><span>TURN 84</span><span>${confirm?'A DECLARATION':'URGENT DISPATCH'}</span></div><div class="dp-alert-body">${crest(leader,true)}<p class="dp-eyebrow">${confirm?'END THE PEACE':'WAR HAS BEEN DECLARED'}</p><h2 id="dp-alert-title">${confirm?`Declare war on<br>${leader.name}?`:'Cyrus<br>has declared war on you.'}</h2>${confirm?'':'<blockquote>“The time for bargaining is over.”</blockquote>'}<div class="dp-alert-facts"><p><b>Hostilities begin immediately.</b> Units already inside your borders can attack.</p><p>Your deals and trade routes with ${leader.realm} end when war begins.</p></div><div class="dp-alert-actions">${confirm?'<button class="dp-secondary" data-modal="cancel">Keep the peace</button><button class="dp-danger" data-modal="confirm-war">Declare war</button>':'<button class="dp-secondary" data-modal="acknowledge">Acknowledge</button><button class="dp-danger" data-modal="review">Review diplomacy →</button>'}</div></div>`;
     dialog.showModal();
     dialog.addEventListener('cancel',()=>{acknowledged=true;setTimeout(()=>render(),0);},{once:true});
   }
@@ -130,7 +130,7 @@ export function drawDiplomacyReview(root: HTMLElement): void {
     else if((take?1:0)>(give?1:0) || goldTake>goldGive) reply={kind:'refused',quote:'You ask more than you offer. Bring me something I can use.',detail:'Your offer does not cover what you are asking for. Add something to the offer, or ask for revised terms.'};
     else if(!give&&!take&&!goldGive&&!goldTake) return;
     else {
-      reply={kind:'signed',quote:selected.id==='mansa'?'Then we both leave richer. Let the caravans carry the news.':selected.id==='taizong'?'These terms are sound. You have my agreement.':'A fair exchange. My merchants will see it done.',detail:`Agreed: ${terms(give,goldGive)} for ${terms(take,goldTake)}. Review the terms in Agreements.`};
+      reply={kind:'signed',quote:selected.id==='mansa'?'Then we both leave richer. Let the caravans carry the news.':selected.id==='qin'?'These terms are sound. You have my agreement.':'A fair exchange. My merchants will see it done.',detail:`Agreed: ${terms(give,goldGive)} for ${terms(take,goldTake)}. Review the terms in Agreements.`};
       yourGold+=goldTake-goldGive;courtGold[selected.id]!+=goldGive-goldTake;
       signed.push({court:selected.id,give,take,goldGive,goldTake});give='';take='';goldGive=0;goldTake=0;
     }
@@ -147,7 +147,7 @@ export function drawDiplomacyReview(root: HTMLElement): void {
     }
     if(d.demo==='war') {declareIncoming();return;}
     if(d.demo==='peace') {peacePreview();render();return;}
-    if(d.demo==='reset') {clearTowns();selected=courts[0]!;give='Cotton';take='Silk';goldGive=0;goldTake=0;war=false;wars.clear();acknowledged=false;reply=null;signed=[];yourGold=240;Object.assign(courtGold,{mithridates:180,mansa:320,taizong:210});view='audience';}
+    if(d.demo==='reset') {clearTowns();selected=courts[0]!;give='Cotton';take='Silk';goldGive=0;goldTake=0;war=false;wars.clear();acknowledged=false;reply=null;signed=[];yourGold=240;Object.assign(courtGold,{cyrus:180,mansa:320,qin:210});view='audience';}
     else if(d.demo==='refusal') {clearTowns();selected=courts[0]!;war=false;wars.clear();signed=[];view='audience';give='Cotton';take='Pearls';goldGive=0;goldTake=0;answer();return;}
     else if(d.court) {clearTowns();selected=courts.find(c=>c.id===d.court)!;give='';take='';goldGive=0;goldTake=0;reply=null;view='audience';}
     else if(d.town && d.townSide) {

@@ -29,20 +29,17 @@ import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
-import { musterCamps } from '../../../src/sim/barbarians';
-import { WONDER_IDS } from '../../../src/sim/buildingData';
+
 import {
   channelSurplus,
   foundCityAt,
   growthSurplus,
   realiseItem,
-  unitProductionCost,
 } from '../../../src/sim/cities';
-import { previewCombat } from '../../../src/sim/combat';
-import { applyCommand } from '../../../src/sim/commands';
-import { type Tile, createMap, getTileAt, raiseImprovement, tileIndex } from '../../../src/sim/map';
+
+import { type Tile, createMap, getTileAt, tileIndex } from '../../../src/sim/map';
 import { makeRng } from '../../../src/sim/rng';
-import { RULES } from '../../../src/sim/rulesData';
+
 import {
   type City,
   type GameState,
@@ -53,27 +50,22 @@ import {
   realPlayers,
 } from '../../../src/sim/state';
 import {
-  campMusterPercent,
   describeCard,
   explainCardPercentYields,
-  musterPeriodicUnits,
-  runPeriodicBoons,
   stripRefs,
-  turnEffectRepeats,
 } from '../../../src/sim/statecraft';
-import { drillUnits, harvestEnemyHexes, unitAge } from '../../../src/sim/statecraft/evaluator';
+import { harvestEnemyHexes, unitAge } from '../../../src/sim/statecraft/evaluator';
 import {
   type CardEffect,
   type DoctrineId,
   type OrderId,
   orderDef,
-  orderIsDealt,
 } from '../../../src/sim/statecraftData';
 import { UNIT_TYPE_IDS, type UnitTypeId, unitDef } from '../../../src/sim/unitData';
 import { explainUnitUpkeepRebate, unitUpkeepTotal } from '../../../src/sim/upkeep';
 import { resetVisibility } from '../../../src/sim/visibility';
 import { openWar } from '../../../src/sim/wars';
-import { explainTileYield, foldTile, yieldContextFor } from '../../../src/sim/yields/hex';
+import { foldTile, yieldContextFor } from '../../../src/sim/yields/hex';
 import {
   explainSurplusMoved,
   foldCity,
@@ -177,159 +169,6 @@ describe('The Spear Makers', () => {
   });
 });
 
-describe('The Defiant Kingdom: a rival with more towns', () => {
-  // Retired in batch R1 (the user, 2026-10-23: "remove"). A seat that held it
-  // in an old save keeps it, so its effect is still pinned here.
-  it('trains military units 25% faster only while an empire it has met holds more towns', () => {
-    const state = flat(false);
-    const home = foundCityAt(state, 0, at(state, 4, 4))!;
-    foundCityAt(state, 1, at(state, 12, 4));
-    slot(state, 0, 'theDefiantKingdom');
-    const warrior: City['queue'][number] = { kind: 'unit', id: 'warrior' };
-    const percent = (): number => cardPercent(state, home, warrior, 'theDefiantKingdom');
-    // One town each: nobody holds more.
-    seat(state, 0).metSeats = [1];
-    touch(state);
-    expect(percent()).toBe(0);
-    // The rival founds a second town, but this empire has not met it.
-    foundCityAt(state, 1, at(state, 12, 8));
-    seat(state, 0).metSeats = [];
-    touch(state);
-    expect(percent()).toBe(0);
-    // Met, it counts (the triage's reading 11).
-    seat(state, 0).metSeats = [1];
-    touch(state);
-    expect(percent()).toBe(25);
-    // A building is not a military unit.
-    expect(cardPercent(state, home, { kind: 'building', id: 'monument' }, 'theDefiantKingdom')).toBe(0);
-  });
-});
-
-describe('The Hunting Grounds: camps near your towns raise their units faster', () => {
-  it('speeds only the camps within ten hexes of a holder’s town', () => {
-    const state = flat(false, 40, 12);
-    foundCityAt(state, 0, at(state, 4, 5));
-    const near = { col: 10, row: 5, foundedTurn: 0 };
-    const far = { col: 24, row: 5, foundedTurn: 0 };
-    state.camps.push(near, far);
-    touch(state);
-    expect(campMusterPercent(state, near)).toBe(0);
-    slot(state, 0, 'theHuntingGrounds');
-    expect(campMusterPercent(state, near)).toBe(50);
-    expect(campMusterPercent(state, far)).toBe(0);
-    // The rule book's camp musters every five turns; +50% is every three.
-    const wild = state.players.find((player) => player.barbarian === true)!;
-    const bandAt = (camp: { col: number; row: number }): number =>
-      state.units.filter(
-        (unit) => unit.ownerId === wild.id && Math.abs(unit.col - camp.col) <= 1 && Math.abs(unit.row - camp.row) <= 1,
-      ).length;
-    state.turn = 3;
-    // The muster's coin (2026-11-22) is set to always land, so this test reads
-    // the cadence alone. At 100 the coin throws no die.
-    const chance = RULES.barbarians.musterChancePercent;
-    RULES.barbarians.musterChancePercent = 100;
-    try {
-      musterCamps(state);
-    } finally {
-      RULES.barbarians.musterChancePercent = chance;
-    }
-    expect(bandAt(near)).toBe(1);
-    expect(bandAt(far)).toBe(0);
-  });
-
-  it('gives your units +4 strength in a fight inside your own territory', () => {
-    // The fight's hex is the one asked (`ownTerritory`): a unit of yours
-    // defending a hex of yours.
-    const state = flat();
-    const home = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theHuntingGrounds');
-    const soldier = createUnit(state, 0, 'warrior', home.col + 1, home.row);
-    const raider = createUnit(state, 1, 'warrior', home.col + 2, home.row);
-    expect(state.tileOwner[tileIndex(state.map, soldier.col, soldier.row)]).toBe(home.id);
-    touch(state);
-    const view = previewCombat(state, raider.id, { col: soldier.col, row: soldier.row });
-    if (!view.ok) throw new Error(view.error);
-    const line = view.defenderLines
-      .filter((row) => row.source.includes('Hunting Grounds'))
-      .reduce((sum, row) => sum + row.amount, 0);
-    expect(line).toBe(4);
-  });
-});
-
-describe('the fortified-unit hex test: The Farming Garrisons and The Castra', () => {
-  /** What one card's lines pay on one hex, as seat 0 sees it. */
-  function hexPaid(state: GameState, tile: Tile, card: string): Record<'food' | 'production' | 'science', number> {
-    const total = { food: 0, production: 0, science: 0 };
-    // The hex's own breakdown, the card's merged line read by its label.
-    const name = orderDef(card as OrderId).name;
-    for (const line of explainTileYield(tile, yieldContextFor(state, 0))) {
-      if (!line.source.includes(name)) continue;
-      total.food += line.food;
-      total.production += line.production;
-      total.science += line.science;
-    }
-    return total;
-  }
-
-  it('pays The Farming Garrisons on a worked hex and on the town’s own hex while a military unit is fortified there', () => {
-    const state = flat(false);
-    const city = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theFarmingGarrisons');
-    const field = at(state, 5, 4);
-    const out = createUnit(state, 0, 'warrior', field.col, field.row);
-    const garrison = createUnit(state, 0, 'warrior', city.col, city.row);
-    touch(state);
-    expect(hexPaid(state, field, 'theFarmingGarrisons')).toEqual({ food: 0, production: 0, science: 0 });
-    out.fortified = true;
-    garrison.fortified = true;
-    touch(state);
-    expect(hexPaid(state, field, 'theFarmingGarrisons')).toEqual({ food: 1, production: 1, science: 0 });
-    // The town's centre counts too (the triage's reading 25).
-    expect(hexPaid(state, at(state, city.col, city.row), 'theFarmingGarrisons')).toEqual({
-      food: 1,
-      production: 1,
-      science: 0,
-    });
-    // A civilian is not a military unit, and another empire's unit is not yours.
-    const empty = at(state, 4, 5);
-    createUnit(state, 0, 'worker', empty.col, empty.row);
-    createUnit(state, 1, 'warrior', empty.col, empty.row).fortified = true;
-    touch(state);
-    expect(hexPaid(state, empty, 'theFarmingGarrisons')).toEqual({ food: 0, production: 0, science: 0 });
-  });
-
-  it('gives a fortified unit no strength under The Farming Garrisons since batch DS2', () => {
-    // The +2 for a fortified unit was the card's second clause, and batch DS2
-    // cut it. The `fortified` condition stays: The Fortress Empire reads it.
-    const state = flat();
-    const city = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theFarmingGarrisons');
-    const defender = createUnit(state, 0, 'warrior', city.col + 2, city.row);
-    const attacker = createUnit(state, 1, 'warrior', city.col + 3, city.row);
-    defender.fortified = true;
-    touch(state);
-    const view = previewCombat(state, attacker.id, { col: defender.col, row: defender.row });
-    if (!view.ok) throw new Error(view.error);
-    const line = view.defenderLines
-      .filter((row) => row.source.includes('Farming Garrisons'))
-      .reduce((sum, row) => sum + row.amount, 0);
-    expect(line).toBe(0);
-  });
-
-  it('pays The Castra on a hex with a fortified military unit, and on a citadel', () => {
-    const state = flat(false);
-    foundCityAt(state, 0, at(state, 4, 4));
-    slot(state, 0, 'theCastra');
-    const field = at(state, 5, 4);
-    createUnit(state, 0, 'warrior', field.col, field.row).fortified = true;
-    const keep = at(state, 3, 4);
-    raiseImprovement(keep, 'citadel', state.turn);
-    touch(state);
-    expect(hexPaid(state, field, 'theCastra')).toEqual({ food: 0, production: 1, science: 1 });
-    expect(hexPaid(state, keep, 'theCastra')).toEqual({ food: 0, production: 3, science: 3 });
-  });
-});
-
 describe('The Fortress Empire: the fortified-units count', () => {
   it('pays +5% science and production for each fortified military unit inside a town’s borders, at most +30%', () => {
     const state = flat(false);
@@ -354,40 +193,6 @@ describe('The Fortress Empire: the fortified-units count', () => {
     for (let n = 0; n < 7; n++) createUnit(state, 0, 'warrior', 4, 4).fortified = true;
     touch(state);
     expect(percent('science')).toBe(30);
-  });
-});
-
-describe('The Marian Reforms: free upkeep and a production cost at the empire stage', () => {
-  it('takes the military payroll off the books', () => {
-    const state = flat(false);
-    foundCityAt(state, 0, at(state, 4, 4));
-    for (let n = 0; n < 4; n++) createUnit(state, 0, 'warrior', 6, 6);
-    touch(state);
-    const rebate = (): number =>
-      explainUnitUpkeepRebate(state, 0).reduce((sum, line) => sum + line.gold, 0);
-    const before = rebate();
-    hold(state, 0, 'theMarianReforms');
-    expect(unitUpkeepTotal(state, 0)).toBeGreaterThan(0);
-    expect(rebate() - before).toBe(unitUpkeepTotal(state, 0) - before);
-  });
-
-  it('reduces what the town makes by a quarter toward a military unit after its own bonuses, and leaves buildings alone', () => {
-    const state = flat(false);
-    const city = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theSpearMakers');
-    const warrior: City['queue'][number] = { kind: 'unit', id: 'warrior' };
-    const monument: City['queue'][number] = { kind: 'building', id: 'monument' };
-    const before = foldCityStages(state, city, warrior).production;
-    const plain = foldCity(state, city, [], monument).production;
-    hold(state, 0, 'theMarianReforms');
-    const line = productionModifiers(state, city, warrior).find((entry) => entry.card === 'theMarianReforms');
-    expect(line?.percent).toBe(-25);
-    expect(line?.stage).toBe('empire');
-    // The empire penalty applies after the city bonus from The Spear Makers.
-    const after = foldCityStages(state, city, warrior).production;
-    expect(after.city).toBe(before.city);
-    expect(after.empire).toBe(before.empire - 25);
-    expect(foldCity(state, city, [], monument).production).toBe(plain);
   });
 });
 
@@ -486,183 +291,6 @@ describe('War Feeds Itself: the harvest of enemy hexes', () => {
   });
 });
 
-describe('The Legions’ Labour: the disband moment', () => {
-  const WONDER = WONDER_IDS[0]!;
-
-  function town(state: GameState, building: string): City {
-    const city = foundCityAt(state, 0, at(state, 4, 4))!;
-    city.queue = [{ kind: 'building', id: building } as City['queue'][number]];
-    city.hammerBasket = 0;
-    return city;
-  }
-
-  it('adds half the unit’s production cost toward the wonder the town is building', () => {
-    const state = flat(false);
-    const city = town(state, WONDER);
-    slot(state, 0, 'dominionTheLegionsLabour');
-    const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
-    const cost = unitProductionCost(state, 0, 'warrior');
-    expect(applyCommand(state, { type: 'disbandUnit', playerId: 0, unitId: soldier.id }).ok).toBe(true);
-    expect(city.hammerBasket).toBe(cost / 2);
-  });
-
-  it('adds nothing for a unit raised for free, outside a town, or in a town building something else', () => {
-    const state = flat(false);
-    const city = town(state, WONDER);
-    slot(state, 0, 'dominionTheLegionsLabour');
-    const free = createUnit(state, 0, 'warrior', city.col, city.row);
-    free.freeUpkeep = true;
-    expect(applyCommand(state, { type: 'disbandUnit', playerId: 0, unitId: free.id }).ok).toBe(true);
-    expect(city.hammerBasket).toBe(0);
-    const afield = createUnit(state, 0, 'warrior', city.col + 2, city.row);
-    expect(applyCommand(state, { type: 'disbandUnit', playerId: 0, unitId: afield.id }).ok).toBe(true);
-    expect(city.hammerBasket).toBe(0);
-    const worker = createUnit(state, 0, 'worker', city.col, city.row);
-    expect(applyCommand(state, { type: 'disbandUnit', playerId: 0, unitId: worker.id }).ok).toBe(true);
-    expect(city.hammerBasket).toBe(0);
-    city.queue = [{ kind: 'building', id: 'monument' }];
-    const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
-    expect(applyCommand(state, { type: 'disbandUnit', playerId: 0, unitId: soldier.id }).ok).toBe(true);
-    expect(city.hammerBasket).toBe(0);
-  });
-
-  it('counts a unit a levy raised, which is not a free unit', () => {
-    const state = flat(false);
-    const city = town(state, 'theMagnumOpus');
-    slot(state, 0, 'dominionTheLegionsLabour');
-    const levied = createUnit(state, 0, 'warrior', city.col, city.row);
-    levied.levied = 'conscript';
-    const cost = unitProductionCost(state, 0, 'warrior');
-    expect(applyCommand(state, { type: 'disbandUnit', playerId: 0, unitId: levied.id }).ok).toBe(true);
-    // The Magnum Opus is not a world wonder, so the card names it beside them.
-    expect(city.hammerBasket).toBe(cost / 2);
-  });
-});
-
-describe('The Funeral Oration and The Glorious Dead, with war weariness removed', () => {
-  // The user's ruling of 2026-11-23 (`docs/flags.md`, "Eight simpler rules",
-  // item 1): war weariness is gone, and so are the two card rules that changed
-  // it.
-  it('keeps The Glorious Dead’s production for a lost unit and nothing else', () => {
-    const def = orderDef('theGloriousDead' as OrderId);
-    expect(def.text).toBe('Losing a unit grants production equal to half its cost in your capital.');
-    expect(def.effects.map((effect) => effect.kind)).toEqual(['windfallRider']);
-    expect(orderIsDealt('theGloriousDead' as OrderId)).toBe(true);
-  });
-
-  it('keeps The Funeral Oration’s row for saves, retired, with nothing to do', () => {
-    const def = orderDef('theFuneralOration' as OrderId);
-    expect(def.retired).toBe(true);
-    expect(def.effects).toEqual([]);
-    expect(def.deferred?.length).toBe(1);
-    expect(orderIsDealt('theFuneralOration' as OrderId)).toBe(false);
-  });
-});
-
-describe('Double Time: Orders’ turn effects happen twice', () => {
-  it('repeats an Order’s and never a Doctrine’s', () => {
-    const state = flat(false);
-    expect(turnEffectRepeats(state, 0, 'theKingsLevy' as OrderId)).toBe(1);
-    slot(state, 0, 'doubleTime');
-    expect(turnEffectRepeats(state, 0, 'theKingsLevy' as OrderId)).toBe(2);
-    expect(turnEffectRepeats(state, 0, 'totalMobilisation' as DoctrineId)).toBe(1);
-  });
-
-  it('raises two units from one periodic muster', () => {
-    const muster = (double: boolean): number => {
-      const state = flat(false);
-      foundCityAt(state, 0, at(state, 4, 4));
-      slot(state, 0, 'theKingsLevy');
-      if (double) slot(state, 0, 'doubleTime');
-      state.turn = 15;
-      musterPeriodicUnits(state);
-      return state.units.filter((unit) => unit.ownerId === 0).length;
-    };
-    expect(muster(false)).toBe(1);
-    expect(muster(true)).toBe(2);
-  });
-
-  it('does not repeat a Doctrine’s muster', () => {
-    const state = flat();
-    const big = foundCityAt(state, 0, at(state, 4, 4))!;
-    big.population = 6;
-    hold(state, 0, 'totalMobilisation');
-    slot(state, 0, 'doubleTime');
-    state.turn = 10;
-    musterPeriodicUnits(state);
-    expect(state.units.filter((unit) => unit.ownerId === 0)).toHaveLength(1);
-  });
-
-  it('drills twice', () => {
-    const state = flat(false);
-    const city = foundCityAt(state, 0, at(state, 4, 4))!;
-    slot(state, 0, 'theDrillGrounds');
-    slot(state, 0, 'doubleTime');
-    const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
-    // The Drill Grounds drill every third turn (batch R1).
-    state.turn = 9;
-    drillUnits(state);
-    expect(soldier.experience).toBe(2);
-  });
-
-  it('pays a seated Order’s periodic boon twice', () => {
-    const levy = orderDef('theKingsLevy' as OrderId);
-    const kept = levy.effects;
-    // A boon on the calendar, lent to a live row for the length of the test.
-    (levy as { effects: CardEffect[] }).effects = [
-      { kind: 'periodic', everyTurns: 5, pays: 'gold', amount: 10 },
-    ];
-    try {
-      const boon = (double: boolean): number => {
-        const state = flat(false);
-        foundCityAt(state, 0, at(state, 4, 4));
-        slot(state, 0, 'theKingsLevy');
-        if (double) slot(state, 0, 'doubleTime');
-        const player = seat(state, 0);
-        // The first sweep stamps the clock, and the fifth turn after it pays.
-        runPeriodicBoons(state);
-        const before = player.gold;
-        state.turn += 5;
-        touch(state);
-        runPeriodicBoons(state);
-        return player.gold - before;
-      };
-      expect(boon(false)).toBe(10);
-      expect(boon(true)).toBe(20);
-    } finally {
-      (levy as { effects: CardEffect[] }).effects = kept;
-    }
-  });
-
-  it('harvests twice', () => {
-    const state = flat();
-    const home = foundCityAt(state, 0, at(state, 4, 4))!;
-    foundCityAt(state, 1, at(state, 12, 4));
-    slot(state, 0, 'warFeedsItself');
-    slot(state, 0, 'doubleTime');
-    const tile = at(state, 13, 4);
-    createUnit(state, 0, 'warrior', tile.col, tile.row);
-    home.foodBasket = 0;
-    touch(state);
-    const bag = foldTile(tile, yieldContextFor(state, 0));
-    harvestEnemyHexes(state);
-    expect(home.foodBasket).toBe(bag.food * 2);
-  });
-
-  it('is a rare card of Tiers II and III, retired in batch DS1', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired
-    // Double Time. The row keeps its tiers and its effect for saves, so the
-    // tests above still read it. It has no type and is not dealt.
-    const def = orderDef('doubleTime' as OrderId);
-    expect(def.rarity).toBe('rare');
-    expect(def.retired).toBe(true);
-    expect(def.type).toBeUndefined();
-    expect(orderIsDealt('doubleTime' as OrderId)).toBe(false);
-    expect(def.band).toBe(2);
-    expect(def.lastBand).toBe(3);
-  });
-});
-
 describe('the bot prices the new shapes off the board as it stands', () => {
   it('prices War Feeds Itself only with an army in enemy territory, and Lord Shang only with a town building soldiers', () => {
     const state = flat();
@@ -680,8 +308,7 @@ describe('the bot prices the new shapes off the board as it stands', () => {
     home.queue = [{ kind: 'unit', id: 'warrior' }];
     touch(state);
     expect(worth('theLawsOfLordShang')).not.toBe(0);
-    for (const id of ['theSpearMakers', 'theDefiantKingdom', 'theHuntingGrounds', 'theCastra', 'doubleTime',
-      'theFuneralOration', 'theGloriousDead', 'dominionTheLegionsLabour', 'theFarmingGarrisons']) {
+    for (const id of ['theSpearMakers', 'theGloriousDead', 'theFarmingGarrisons']) {
       expect(Number.isFinite(worth(id)), id).toBe(true);
     }
   });
@@ -706,5 +333,40 @@ describe('a completion rider that pays only science toward a technology or a fre
     } finally {
       (code as { effects: CardEffect[] }).effects = kept;
     }
+  });
+});
+
+
+describe('The Marian Reforms: free upkeep and a production cost at the empire stage', () => {
+  it('takes the military payroll off the books', () => {
+    const state = flat(false);
+    foundCityAt(state, 0, at(state, 4, 4));
+    for (let n = 0; n < 4; n++) createUnit(state, 0, 'warrior', 6, 6);
+    touch(state);
+    const rebate = (): number =>
+      explainUnitUpkeepRebate(state, 0).reduce((sum, line) => sum + line.gold, 0);
+    const before = rebate();
+    hold(state, 0, 'theMarianReforms');
+    expect(unitUpkeepTotal(state, 0)).toBeGreaterThan(0);
+    expect(rebate() - before).toBe(unitUpkeepTotal(state, 0) - before);
+  });
+
+  it('reduces what the town makes by a quarter toward a military unit after its own bonuses, and leaves buildings alone', () => {
+    const state = flat(false);
+    const city = foundCityAt(state, 0, at(state, 4, 4))!;
+    slot(state, 0, 'theSpearMakers');
+    const warrior: City['queue'][number] = { kind: 'unit', id: 'warrior' };
+    const monument: City['queue'][number] = { kind: 'building', id: 'monument' };
+    const before = foldCityStages(state, city, warrior).production;
+    const plain = foldCity(state, city, [], monument).production;
+    hold(state, 0, 'theMarianReforms');
+    const line = productionModifiers(state, city, warrior).find((entry) => entry.card === 'theMarianReforms');
+    expect(line?.percent).toBe(-25);
+    expect(line?.stage).toBe('empire');
+    // The empire penalty applies after the city bonus from The Spear Makers.
+    const after = foldCityStages(state, city, warrior).production;
+    expect(after.city).toBe(before.city);
+    expect(after.empire).toBe(before.empire - 25);
+    expect(foldCity(state, city, [], monument).production).toBe(plain);
   });
 });

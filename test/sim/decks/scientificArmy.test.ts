@@ -31,16 +31,9 @@ import { describe, expect, it } from 'vitest';
 import { type BuildingId } from '../../../src/sim/buildingData';
 import { applyCombat, cityMaxHp, previewCombat } from '../../../src/sim/combat';
 import {
-  buildingProductionCost,
-  committedCopies,
-  explainBuildingCost,
-  explainUnitCost,
-  foldUnitCost,
   foundCityAt,
-  planProduction,
-  unitProductionCost,
 } from '../../../src/sim/cities';
-import { commissionFigure, runCommissions } from '../../../src/sim/commissions';
+
 import { type Tile, createMap, getTileAt, raiseImprovement } from '../../../src/sim/map';
 import { makeRng } from '../../../src/sim/rng';
 import {
@@ -54,31 +47,21 @@ import {
   realPlayers,
 } from '../../../src/sim/state';
 import {
-  cardOpusEarlyPercent,
-  cardPrototypePercent,
-  commissionFulfilledTurn,
   describeCard,
-  eligibleFor,
   stripRefs,
   unitMatches,
 } from '../../../src/sim/statecraft';
 import { type CardType, type OrderId, type OrderRarity, orderDef, orderIsDealt } from '../../../src/sim/statecraftData';
 import {
   buildError,
-  completionHeldFor,
   explainTechCost,
   foldTechCost,
-  isUnlocked,
   settleResearch,
-  upgradeTargetFor,
-  upgradeTargetForType,
-  upgradeUnits,
 } from '../../../src/sim/tech';
-import { BEAD_FEAT_IDS, beadFeatDef } from '../../../src/sim/beadData';
+import { BEAD_GRANT_IDS, beadGrantDef } from '../../../src/sim/beadData';
 import { BEAD_RULES } from '../../../src/sim/beadData';
 import { type TechId } from '../../../src/sim/techData';
-import { unitMaxHp } from '../../../src/sim/unitData';
-import { unitHealthBonus } from '../../../src/sim/resourceEffects';
+
 import { resetVisibility } from '../../../src/sim/visibility';
 import { openWar } from '../../../src/sim/wars';
 import { explainCity } from '../../../src/sim/yields/town';
@@ -136,13 +119,6 @@ function slot(state: GameState, playerId: number, id: OrderId): void {
   bumpRevision(state);
 }
 
-/** Takes a card out of its chair and leaves it in the collection. */
-function unseat(state: GameState, playerId: number, id: OrderId): void {
-  const sc = playerById(state, playerId)!.statecraft;
-  sc.slots = sc.slots.filter((held) => held?.card !== id);
-  bumpRevision(state);
-}
-
 /** Teaches a seat technologies, the way a finished research leaves them. */
 function learn(state: GameState, playerId: number, ...techs: TechId[]): void {
   const player = playerById(state, playerId)!;
@@ -173,11 +149,11 @@ function person(state: GameState, playerId: number, col: number, row: number, wh
 
 /** A full rod of beads, of a row whose boon pays no lasting step. */
 function fillRod(state: GameState, playerId: number): void {
-  const id = BEAD_FEAT_IDS[0]!;
-  const family = beadFeatDef(id).family;
+  const id = BEAD_GRANT_IDS.find(id => id === "theWagerOfThePurse")!;
+  const family = beadGrantDef(id).family;
   const rod: EarnedBead[] = Array.from({ length: BEAD_RULES.threshold }, () => ({
     id,
-    kind: 'feat' as const,
+    kind: 'grant' as const,
     family,
     turn: 1,
   }));
@@ -213,15 +189,10 @@ const OPUS: BuildingId = 'theMagnumOpus';
 // --- the rows --------------------------------------------------------------------
 
 const S9: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardType; decks: string[] }[] = [
-  { id: 'theFieldRefits', band: 1, rarity: 'uncommon', type: 'military', decks: ['scientific'] },
   { id: 'theStrategikon', band: 2, rarity: 'common', type: 'military', decks: ['scientific'] },
   { id: 'theArmouryPatterns', band: 2, rarity: 'common', type: 'civic', decks: ['scientific'] },
-  { id: 'theModelArmy', band: 3, rarity: 'uncommon', type: 'military', decks: ['scientific'] },
-  { id: 'theGreatInstrument', band: 4, rarity: 'rare', type: 'wildcard', decks: ['scientific'] },
-  { id: 'theFoundationStone', band: 4, rarity: 'rare', type: 'economic', decks: ['scientific'] },
   { id: 'theClosedBook', band: 3, rarity: 'rare', type: 'civic', decks: ['scientific'] },
   { id: 'theBreachingBatteries', band: 4, rarity: 'uncommon', type: 'military', decks: ['scientific'] },
-  { id: 'thePrototypeWorks', band: 4, rarity: 'rare', type: 'economic', decks: ['scientific'] },
   {
     id: 'scientificTheSoldierScholars',
     band: 2,
@@ -238,9 +209,9 @@ describe('the rows', () => {
     // the tests below still read it. It has no type and is not dealt.
     for (const row of S9) {
       const def = orderDef(row.id);
-      const retired = ['theModelArmy', 'theFieldRefits', 'thePrototypeWorks', 'theFoundationStone', 'theGreatInstrument'].includes(row.id);
-      expect(def.retired === true, row.id).toBe(retired);
-      expect(orderIsDealt(row.id), row.id).toBe(!retired);
+      const retired = false;
+      expect(def.retired === true, row.id).toBe(false);
+      expect(orderIsDealt(row.id), row.id).toBe(true);
       expect(def.band, row.id).toBe(row.band);
       expect(def.rarity, row.id).toBe(row.rarity);
       expect(def.type, row.id).toBe(retired ? undefined : row.type);
@@ -257,22 +228,11 @@ describe('the rows', () => {
   });
 
   it('says what each new shape does in plain words', () => {
-    expect(said('theFieldRefits')).toEqual(['each time research upgrades one of your units, it heals fully']);
     // Batch DS6 left The Strategikon with the Academy alone.
     expect(said('theStrategikon')).toEqual(['+4 combat strength while within 2 hexes of your Academy']);
     expect(said('theArmouryPatterns')).toEqual([
       'killing a unit (against an empire that knows fewer technologies than you) grants science equal to 2 times its strength',
     ]);
-    expect(said('theModelArmy')).toMatchInlineSnapshot(`
-      [
-        "research upgrades your units even when you lack the strategic resource the new unit needs",
-        "each time research upgrades one of your units, it heals fully",
-      ]
-    `);
-    expect(said('theGreatInstrument')).toContain('not dealt to an empire that knows Alchemy');
-    expect(said('theGreatInstrument')).toContain(
-      'Goal: complete Alchemy. Reward: production toward the Magnum Opus equal to 10% of its cost at that moment',
-    );
     expect(said('theClosedBook')).toMatchInlineSnapshot(`
       [
         "Charter",
@@ -289,56 +249,6 @@ describe('the rows', () => {
     expect(said('scientificTheSoldierScholars')).toEqual([
       '+2 science in every city per combat unit standing there',
     ]);
-  });
-});
-
-// --- the army ------------------------------------------------------------------------
-
-describe('The Field Refits (reading 41)', () => {
-  it('heals a unit fully when research upgrades it, and only while seated', () => {
-    const state = bench();
-    town(state, 0, 4, 4);
-    const archer = createUnit(state, 0, 'archer', 6, 6);
-    const other = createUnit(state, 0, 'archer', 7, 6);
-    const empireHp = unitHealthBonus(state, 0);
-    archer.hp = Math.floor(unitMaxHp(archer, empireHp) / 2);
-    other.hp = Math.floor(unitMaxHp(other, empireHp) / 2);
-    // Without the card an upgrade keeps the health fraction.
-    learn(state, 0, 'siegecraft');
-    upgradeUnits(state, playerById(state, 0)!);
-    expect(archer.type).toBe('bowman');
-    expect(archer.hp).toBeLessThan(unitMaxHp(archer, empireHp));
-    // With it, the next upgrade heals fully.
-    slot(state, 0, 'theFieldRefits');
-    other.type = 'archer';
-    upgradeUnits(state, playerById(state, 0)!);
-    expect(other.type).toBe('bowman');
-    expect(other.hp).toBe(unitMaxHp(other, empireHp));
-  });
-});
-
-describe('The Model Army (reading 42)', () => {
-  it('upgrades a piece without the resource, marks it as holding no copy, and leaves the build list alone', () => {
-    const state = bench();
-    town(state, 0, 4, 4);
-    const warrior = createUnit(state, 0, 'warrior', 6, 6);
-    learn(state, 0, 'bronzePanoply');
-    // No copper or obsidian: the ordinary gate stops the climb.
-    expect(upgradeTargetFor(state, warrior)).toBeNull();
-    upgradeUnits(state, playerById(state, 0)!);
-    expect(warrior.type).toBe('warrior');
-    slot(state, 0, 'theModelArmy');
-    expect(upgradeTargetFor(state, warrior)).toBe('swordsman');
-    upgradeUnits(state, playerById(state, 0)!);
-    expect(warrior.type).toBe('swordsman');
-    expect(warrior.unsupplied).toBe(true);
-    // The piece holds no copy, so it claims none on the ledger.
-    expect(committedCopies(state, 0, 'copper')).toBe(0);
-    expect(committedCopies(state, 0, 'obsidian')).toBe(0);
-    // A new unit still needs the resource: the type's reading keeps the gate.
-    expect(upgradeTargetForType(state, 0, 'warrior')).toBeNull();
-    expect(buildError(state, 0, 'unit', 'swordsman')).toMatch(/needs improved/);
-    expect(buildError(state, 0, 'unit', 'warrior')).toBeNull();
   });
 });
 
@@ -481,57 +391,6 @@ describe('The Breaching Batteries (reading 52)', () => {
   });
 });
 
-describe('The Foundation Stone (reading 49)', () => {
-  it('opens the Opus once half of Alchemy is banked, and holds it until the seat knows Alchemy', () => {
-    const state = bench();
-    const city = town(state, 0, 4, 4);
-    fillRod(state, 0);
-    const player = playerById(state, 0)!;
-    expect(isUnlocked(state, 0, 'building', OPUS)).toBe(false);
-    slot(state, 0, 'theFoundationStone');
-    expect(cardOpusEarlyPercent(state, 0)).toBe(50);
-    const cost = foldTechCost(explainTechCost(state, player, 'alchemy'));
-    player.techProgress = { alchemy: Math.ceil(cost / 2) - 1 };
-    bumpRevision(state);
-    expect(isUnlocked(state, 0, 'building', OPUS)).toBe(false);
-    expect(buildError(state, 0, 'building', OPUS, city)).toMatch(/your Order opens it once you have put 50%/);
-    player.techProgress = { alchemy: Math.ceil(cost / 2) };
-    bumpRevision(state);
-    expect(isUnlocked(state, 0, 'building', OPUS)).toBe(true);
-    expect(buildError(state, 0, 'building', OPUS, city)).toBeNull();
-    // A rival without the card may not begin it.
-    expect(isUnlocked(state, 1, 'building', OPUS)).toBe(false);
-    // Begun, paid for in full, and held until the seat knows Alchemy.
-    city.queue = [{ kind: 'building', id: OPUS }];
-    city.hammerBasket = buildingProductionCost(OPUS, state, 0) + 10;
-    bumpRevision(state);
-    expect(completionHeldFor(state, 0, 'building', OPUS, city)).toBe('alchemy');
-    expect(planProduction(state, city)).toBeNull();
-    learn(state, 0, 'alchemy');
-    expect(completionHeldFor(state, 0, 'building', OPUS, city)).toBeNull();
-    expect(planProduction(state, city)?.kind).toBe('building');
-  });
-
-  it('holds an Opus begun early even after the card leaves, and lets the queue be edited', () => {
-    const state = bench();
-    const city = town(state, 0, 4, 4);
-    fillRod(state, 0);
-    const player = playerById(state, 0)!;
-    slot(state, 0, 'theFoundationStone');
-    player.techProgress = { alchemy: foldTechCost(explainTechCost(state, player, 'alchemy')) };
-    city.queue = [{ kind: 'building', id: OPUS }];
-    city.hammerBasket = buildingProductionCost(OPUS, state, 0) + 10;
-    bumpRevision(state);
-    unseat(state, 0, 'theFoundationStone');
-    expect(planProduction(state, city)).toBeNull();
-    // The standing row is excused at the gate, so the town may still queue more.
-    expect(buildError(state, 0, 'building', OPUS, city)).toBeNull();
-    // Another empire learning Alchemy opens the door for everyone.
-    learn(state, 1, 'alchemy');
-    expect(completionHeldFor(state, 0, 'building', OPUS, city)).toBeNull();
-  });
-});
-
 describe('The Closed Book (reading 50)', () => {
   it('writes its record when the holder completes Alchemy first, and refuses the others for ten turns', () => {
     const state = bench();
@@ -569,109 +428,5 @@ describe('The Closed Book (reading 50)', () => {
     complete(second, 1, 'alchemy');
     complete(second, 0, 'alchemy');
     expect(second.closedBook).toBeUndefined();
-  });
-});
-
-describe('The Great Instrument (reading 51)', () => {
-  it('pays a tenth of the Opus toward the town raising it when Alchemy is completed', () => {
-    const state = bench();
-    const city = town(state, 0, 4, 4);
-    learn(state, 1, 'alchemy');
-    city.queue = [{ kind: 'building', id: OPUS }];
-    city.hammerBasket = 0;
-    bumpRevision(state);
-    slot(state, 0, 'theGreatInstrument');
-    const tenth = Math.floor(commissionFigure(state, 0, 'opusCost') * 0.1);
-    expect(commissionFigure(state, 0, 'opusCost')).toBe(buildingProductionCost(OPUS, state, 0));
-    complete(state, 0, 'alchemy');
-    runCommissions(state);
-    expect(commissionFulfilledTurn(playerById(state, 0)!.statecraft, 'theGreatInstrument')).toBe(state.turn);
-    expect(city.hammerBasket).toBe(tenth);
-  });
-
-  it('keeps the production toward the Opus when no town raises it', () => {
-    const state = bench();
-    town(state, 0, 4, 4);
-    slot(state, 0, 'theGreatInstrument');
-    const tenth = Math.floor(commissionFigure(state, 0, 'opusCost') * 0.1);
-    complete(state, 0, 'alchemy');
-    runCommissions(state);
-    expect(playerById(state, 0)!.opusBank).toBe(tenth);
-  });
-
-  it('is not dealt to a seat that knows Alchemy', () => {
-    const state = bench();
-    town(state, 0, 4, 4);
-    const player = playerById(state, 0)!;
-    const late = 40;
-    expect(eligibleFor(state, player, late)).not.toContain('theGreatInstrument');
-    learn(state, 0, 'alchemy');
-    expect(eligibleFor(state, player, late)).not.toContain('theGreatInstrument');
-  });
-});
-
-describe('The Prototype Works (reading 48)', () => {
-  it('opens the rows of the current research at double cost, never a wonder', () => {
-    const state = bench();
-    const city = town(state, 0, 4, 4);
-    const player = playerById(state, 0)!;
-    player.researching = 'mathematics';
-    bumpRevision(state);
-    expect(isUnlocked(state, 0, 'unit', 'catapult')).toBe(false);
-    slot(state, 0, 'thePrototypeWorks');
-    expect(cardPrototypePercent(state, 0)).toBe(100);
-    expect(isUnlocked(state, 0, 'unit', 'catapult')).toBe(true);
-    expect(isUnlocked(state, 0, 'building', 'armoury')).toBe(true);
-    expect(isUnlocked(state, 0, 'building', 'petra')).toBe(false);
-    expect(buildError(state, 0, 'unit', 'catapult', city)).toBeNull();
-    // The price: one labelled line, as much again as everything above it.
-    const unitLines = explainUnitCost(state, 0, 'catapult');
-    const line = unitLines.find((entry) => entry.source === 'Prototype +100%');
-    expect(line).toBeDefined();
-    expect(line!.amount).toBe(foldUnitCost(unitLines) - line!.amount);
-    const building = explainBuildingCost('armoury', state, 0);
-    expect(building.some((entry) => entry.source === 'Prototype +100%')).toBe(true);
-    // A row of another technology is not opened.
-    expect(isUnlocked(state, 0, 'unit', 'bowman')).toBe(false);
-  });
-
-  it('never upgrades the army into a prototype', () => {
-    const state = bench();
-    town(state, 0, 4, 4);
-    const archer = createUnit(state, 0, 'archer', 6, 6);
-    playerById(state, 0)!.researching = 'siegecraft';
-    slot(state, 0, 'thePrototypeWorks');
-    expect(isUnlocked(state, 0, 'unit', 'bowman')).toBe(true);
-    expect(upgradeTargetFor(state, archer)).toBeNull();
-    upgradeUnits(state, playerById(state, 0)!);
-    expect(archer.type).toBe('archer');
-  });
-
-  it('holds a queued row whose research moved on, at its doubled price, until the technology is known', () => {
-    const state = bench();
-    const city = town(state, 0, 4, 4);
-    const player = playerById(state, 0)!;
-    player.researching = 'mathematics';
-    slot(state, 0, 'thePrototypeWorks');
-    const doubled = unitProductionCost(state, 0, 'catapult');
-    city.queue = [{ kind: 'unit', id: 'catapult' }];
-    city.hammerBasket = doubled + 5;
-    bumpRevision(state);
-    // While it is the research under way, the prototype finishes.
-    expect(planProduction(state, city)?.kind).toBe('unit');
-    // Research moves on: the row keeps its price and waits.
-    player.researching = 'philosophy';
-    bumpRevision(state);
-    expect(unitProductionCost(state, 0, 'catapult')).toBe(doubled);
-    expect(completionHeldFor(state, 0, 'unit', 'catapult', city)).toBe('mathematics');
-    expect(planProduction(state, city)).toBeNull();
-    // The standing row is excused at the gate, and a new one is refused.
-    expect(buildError(state, 0, 'unit', 'catapult', city)).toBeNull();
-    const other = town(state, 0, 10, 8);
-    expect(buildError(state, 0, 'unit', 'catapult', other)).toMatch(/needs Mathematics/);
-    // Once the technology is known it finishes at the ordinary price.
-    learn(state, 0, 'mathematics');
-    expect(unitProductionCost(state, 0, 'catapult')).toBeLessThan(doubled);
-    expect(planProduction(state, city)?.kind).toBe('unit');
   });
 });

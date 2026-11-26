@@ -138,8 +138,6 @@ import {
   type ProclamationReport,
   type PurgeReport,
   beliefChoiceError,
-  consecrateAt,
-  consecrateError,
   gainBeliefAt,
   gainBeliefError,
   performRiteAt,
@@ -259,7 +257,6 @@ import {
   startRouteError,
 } from './trade';
 import { type BeadAward, beadMarks, beadsSince } from './beads';
-import { chooseWagerAt, chooseWagerError } from './wagers';
 import { dismissCensusAt, dismissCensusError } from './census';
 import { type TriumphAward, triumphsAwarded } from './triumphs';
 import { runEndOfTurn } from './turn';
@@ -935,30 +932,13 @@ interface ChooseOrderCommand extends PlayerCommand {
   optionIndex: number;
 }
 
-/**
- * **Stakes one of the three wagers the age dealt** (`docs/wager.md` §2, batch
- * G2).
- *
- * An **index rather than an id**, for `chooseOrder`'s reason exactly and one
- * more of its own: the three cards are the *world's* — the same three for every
- * seat — so a stake is a chair at the table rather than a card in a hand, and a
- * log that named the card would be a log that could disagree with the deal it
- * answers. The deal is on the state (`GameState.wagers`) and both halves are in
- * the log, so a replay deals the same three and stakes the same one.
- *
- * There is **no way back**: the pick is written once and never rewritten, which
- * is what makes a secret stake worth keeping secret. The whole of the gate is
- * `chooseWagerError`, so the sheet offers exactly what the reducer takes.
- *
- * Turn-gated like every other act, and not a trap for `chooseDiscovery`'s
- * reason: the End Turn blocker will not let a seat hand over the deal turn with
- * an empty chair.
- */
+/** Choose a milestone and its reward mark for the current age. The age
+ * identifies the offer so a delayed command cannot answer a newer one. */
 interface ChooseWagerCommand extends PlayerCommand {
   type: 'chooseWager';
-  mark?: WagerMark;
-  age?: number;
-  /** Which of the three, by position in `WagerDeal.dealt`. */
+  mark: WagerMark;
+  age: number;
+  /** Position in the current milestone offer. */
   index: number;
 }
 
@@ -1230,37 +1210,7 @@ interface ContributeCommand extends PlayerCommand {
   currency: PurchaseCurrency;
 }
 
-/**
- * Spends an augur — the **whole** augur — to found or widen the pantheon.
- *
- * It names the unit and nothing else, which is `foundCity`'s argument: the augur
- * is what authorises it and there is nothing else to say. And it consumes the
- * piece *whatever charges are left on it*, which is the anti-spam structure
- * rather than an oversight (`docs/deprecated/religion.md`): an augur is three rites **or**
- * one god, so the price of a god is always a whole agent and the decision is
- * live at every point on that curve.
- *
- * Legal only while a **belief slot is open**. It opens a 1-of-3 offer drawn from
- * `state.rng` at this instant and stored on the player, answered by
- * `chooseBelief` — Entry XV's shape for the third time, and both halves in the
- * log so a replay deals the same three gods and takes the same one.
- *
- * Turn-gated like every other act.
- */
-interface ConsecrateCommand extends PlayerCommand {
-  type: 'consecrate';
-  unitId: number;
-}
-
-/**
- * Takes one of the three gods a Consecrate is offering.
- *
- * `chooseOrder`'s shape, refusal for refusal: an **index rather than an id** (an
- * index can only ever name something the player was dealt), no reroll and no
- * decline, and the End Turn blocker is what stops the offer sitting on the
- * empire forever. A belief is **permanent** — there is no unconsecrating, no
- * slot to move it out of, and no later pass that takes it away.
- */
+/** Choose a belief by offer index so the command cannot name an undealt belief. */
 interface ChooseBeliefCommand extends PlayerCommand {
   type: 'chooseBelief';
   optionIndex: number;
@@ -1826,7 +1776,6 @@ export type Command =
   | SkipDoctrineOfferCommand
   | PurchaseItemCommand
   | ContributeCommand
-  | ConsecrateCommand
   | ChooseBeliefCommand
   | PerformRiteCommand
   | PlantHolySiteCommand
@@ -3531,13 +3480,7 @@ function applyChooseOrder(state: GameState, command: ChooseOrderCommand): Comman
   return ok();
 }
 
-/**
- * Stakes a wager. See `ChooseWagerCommand`.
- *
- * `applyChooseOrder`'s shape, refusal for refusal: the seat's two questions
- * here, everything about the *table* delegated whole to `chooseWagerError`, and
- * not one byte moves until both have been answered.
- */
+/** Validate the player, offer and mark before recording the milestone choice. */
 function applyChooseWager(state: GameState, command: ChooseWagerCommand): CommandResult {
   const actor = resolveActor(state, command.playerId);
   if (typeof actor === 'string') return fail(actor);
@@ -3545,16 +3488,9 @@ function applyChooseWager(state: GameState, command: ChooseWagerCommand): Comman
     return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot stake a wager`);
   }
 
-  if (state.wagerBook?.setup.mode === 'calibrated') {
-    const error = pickMilestoneError(state, actor.id, command.index, command.mark, command.age);
-    if (error) return fail(error);
-    pickMilestone(state, actor.id, command.index, command.mark!);
-    return ok();
-  }
-  const problem = chooseWagerError(state, actor.id, command.index);
-  if (problem) return fail(problem);
-
-  chooseWagerAt(state, actor.id, command.index);
+  const error = pickMilestoneError(state, actor.id, command.index, command.mark, command.age);
+  if (error) return fail(error);
+  pickMilestone(state, actor.id, command.index, command.mark);
   return ok();
 }
 
@@ -3914,29 +3850,6 @@ function applyContribute(state: GameState, command: ContributeCommand): CommandR
   const consecrations = done.flatMap((completed) => (completed.consecration ? [completed.consecration] : []));
   if (result.ok && consecrations.length > 0) result.consecrations = consecrations;
   return result;
-}
-
-/**
- * Spends an augur on a god. See `ConsecrateCommand`.
- *
- * `applyChopFeature`'s shape: the seat's questions here, the whole of the act's
- * rule delegated to `consecrateError` — which is also what the augur's panel
- * greys its Consecrate row with, so an offered row is a command this accepts and
- * "Your pantheon has no room for another god" is one sentence in one place.
- */
-function applyConsecrate(state: GameState, command: ConsecrateCommand): CommandResult {
-  const actor = resolveActor(state, command.playerId);
-  if (typeof actor === 'string') return fail(actor);
-  if (hasEndedTurn(state, actor.id)) {
-    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot consecrate`);
-  }
-
-  const problem = consecrateError(state, actor.id, command.unitId);
-  if (problem) return fail(problem);
-
-  const unit = unitById(state, command.unitId)!;
-  consecrateAt(state, actor, unit);
-  return ok();
 }
 
 /** Takes a god. See `ChooseBeliefCommand`. `applyChooseOrder`'s twin. */
@@ -4855,9 +4768,6 @@ function orderedUnitId(command: Command): number | undefined {
     case 'repairImprovement':
     case 'removeImprovement':
     case 'pillage':
-    // An augur told to consecrate is an augur given an order, so it wakes like
-    // anybody else — even though the verb is retired and always refused now.
-    case 'consecrate':
     // A prophet told to plant, to enhance, to proclaim or to say a rite over the
     // realm is a piece given an order, so it wakes like anybody else — even
     // though every one of the four may spend it.
@@ -5051,7 +4961,6 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   skipDoctrineOffer: 'economy',
   purchaseItem: 'economy',
   contribute: 'economy',
-  consecrate: 'economy',
   chooseBelief: 'economy',
   performRite: 'economy',
   plantHolySite: 'economy',
@@ -5302,8 +5211,6 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyPurchaseItem(state, command);
     case 'contribute':
       return applyContribute(state, command);
-    case 'consecrate':
-      return applyConsecrate(state, command);
     case 'chooseBelief':
       return applyChooseBelief(state, command);
     case 'performRite':

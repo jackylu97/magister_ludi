@@ -52,7 +52,6 @@ import {
   getTileAt,
   raiseImprovement,
   razeImprovement,
-  tileIndex,
 } from '../../../src/sim/map';
 import {
   type City,
@@ -76,7 +75,7 @@ import { gatingTech, isUnlocked } from '../../../src/sim/tech';
 import { type TechId, techDef } from '../../../src/sim/techData';
 import { resetVisibility } from '../../../src/sim/visibility';
 import { cityContext, explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
-import { explainCity } from '../../../src/sim/yields/town';
+
 import { newGame } from '../newGameHelpers';
 
 // --- the bench -----------------------------------------------------------------
@@ -188,27 +187,17 @@ describe('the register', () => {
   });
 
   it('deals the eight cards, The Assay from the shared shelf, but the three batch DS1 retired', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Studium Generale, The School of Mines and The Long Inheritance. Their
-    // rows and effects stay for saves, so the tests below still read them.
-    const retiredInDs1 = ['theStudiumGenerale', 'theStrategicReserves', 'theLongInheritance', 'theRepublicOfLetters'];
     for (const id of [
       'theProspectorsNotes',
       'theFoundingGift',
       'theLatinQuarter',
-      'theStudiumGenerale',
       'theNizamiyya',
-      'theRepublicOfLetters',
-      'theStrategicReserves',
-      'theLongInheritance',
       'scientificTheAssay',
     ] as OrderId[]) {
-      const retired = retiredInDs1.includes(id);
-      expect(orderDef(id).retired === true, id).toBe(retired);
-      expect(orderIsDealt(id), id).toBe(!retired);
+      expect(orderDef(id).retired === true, id).toBe(false);
+      expect(orderIsDealt(id), id).toBe(true);
       expect(orderDef(id).deferred, id).toBeUndefined();
     }
-    expect(orderDef('theStrategicReserves').name).toBe('The School of Mines');
     expect(orderDef('scientificTheAssay').decks).toEqual(['expansionist', 'scientific']);
     expect(orderDef('scientificTheAssay').type).toBe('civic');
   });
@@ -351,6 +340,23 @@ describe('a niter seam, since the Niter Beds went (batch DS6)', () => {
     return { state, city, ground };
   }
 
+  it('is counted by the kinds of strategic resource held, a count with no live row', () => {
+    const { state, ground, city } = seam();
+    learn(state, 0, 'physics');
+    const ask = (): number =>
+      countOf(
+        state,
+        0,
+        '' as never,
+        { kind: 'pays', where: 'empire', basis: 'count', count: 'uniqueStrategicResources', to: 'science', amount: 1 },
+        city,
+      );
+    expect(ask()).toBe(0);
+    lay(state, ground, 'mine');
+    expect(ask()).toBe(1);
+  });
+
+
   it('supplies niter only while mined and only once the empire can see niter', () => {
     const { state, ground } = seam();
     expect(resourceCopies(state, 0, 'niter')).toBe(0);
@@ -367,143 +373,27 @@ describe('a niter seam, since the Niter Beds went (batch DS6)', () => {
     expect(resourceCopies(state, 0, 'niter')).toBe(0);
     expect(controlledResources(state, 0, 'strategic')).not.toContain('niter');
   });
-
-  it('is counted by the kinds of strategic resource held, a count with no live row', () => {
-    const { state, ground, city } = seam();
-    learn(state, 0, 'physics');
-    const ask = (): number =>
-      countOf(
-        state,
-        0,
-        '' as never,
-        { kind: 'pays', where: 'empire', basis: 'count', count: 'uniqueStrategicResources', to: 'science', amount: 1 },
-        city,
-      );
-    expect(ask()).toBe(0);
-    lay(state, ground, 'mine');
-    expect(ask()).toBe(1);
-  });
-});
-
-// --- The School of Mines ------------------------------------------------------------
-
-describe('The School of Mines (reading 32)', () => {
-  function deposit(): { state: GameState; city: City; iron: Tile } {
-    const state = bench();
-    const city = town(state, 0, 4, 5);
-    const iron = at(state, 5, 5);
-    iron.resource = 'iron';
-    learn(state, 0, 'bronzePanoply');
-    return { state, city, iron };
-  }
-
-  it('adds one copy for an Academy on a strategic resource, and none for a mine', () => {
-    const { state, iron } = deposit();
-    lay(state, iron, 'academy');
-    expect(resourceCopies(state, 0, 'iron')).toBe(1);
-    slot(state, 0, 'theStrategicReserves');
-    expect(resourceCopies(state, 0, 'iron')).toBe(2);
-    razeImprovement(iron);
-    lay(state, iron, 'mine');
-    expect(resourceCopies(state, 0, 'iron')).toBe(1);
-  });
-
-  it('adds nothing for an Academy on a resource the empire cannot see', () => {
-    const state = bench();
-    town(state, 0, 4, 5);
-    const iron = at(state, 5, 5);
-    iron.resource = 'iron';
-    lay(state, iron, 'academy');
-    slot(state, 0, 'theStrategicReserves');
-    expect(resourceCopies(state, 0, 'iron')).toBe(0);
-  });
-});
-
-// --- The Studium Generale ----------------------------------------------------------
-
-describe('The Studium Generale (reading 33)', () => {
-  /** A town with an Academy at (5,5) and a Landmark beside it at (5,4), both old. */
-  function campus(): { state: GameState; city: City; academy: Tile; landmark: Tile } {
-    const state = bench();
-    const city = town(state, 0, 4, 5);
-    const academy = at(state, 5, 5);
-    const landmark = at(state, 5, 4);
-    state.turn = 2;
-    lay(state, academy, 'academy');
-    lay(state, landmark, 'landmark');
-    state.turn = 30;
-    bumpRevision(state);
-    return { state, city, academy, landmark };
-  }
-
-  it('makes a work beside one of your Academies an Academy for the hex cards', () => {
-    const { state, landmark } = campus();
-    slot(state, 0, 'theOldAcademy');
-    slot(state, 0, 'theNizamiyya');
-    expect(hexLines(state, landmark, 'The Old Academy', 'food')).toBe(0);
-    expect(hexLines(state, landmark, 'The Nizamiyya', 'culture')).toBe(0);
-    slot(state, 0, 'theStudiumGenerale');
-    expect(hexLines(state, landmark, 'The Old Academy', 'food')).toBe(3);
-    expect(hexLines(state, landmark, 'The Nizamiyya', 'culture')).toBeGreaterThan(0);
-    // Never the Academy's own science: that is the work's row, not a card.
-    expect(hexLines(state, landmark, improvementDef('academy').name, 'science')).toBe(0);
-  });
-
-  it('counts it for the counts, the town scopes and the deposits', () => {
-    const { state, city, academy, landmark } = campus();
-    slot(state, 0, 'theRepublicOfLetters');
-    const capital = (): number =>
-      explainCity(state, city)
-        .lines.filter((line) => line.source.includes('The Republic of Letters'))
-        .reduce((sum, line) => sum + line.production, 0);
-    expect(capital()).toBe(4);
-    // A second town whose borders hold the Landmark and not the Academy.
-    const second = town(state, 0, 7, 2);
-    state.tileOwner[tileIndex(state.map, landmark.col, landmark.row)] = second.id;
-    bumpRevision(state);
-    const scope = { test: 'hasImprovement', improvement: 'academy' } as const;
-    expect(cityScopeAdmits(state, second, scope)).toBe(false);
-    // And a citadel on an iron deposit beside the Academy.
-    const iron = at(state, 6, 5);
-    iron.resource = 'iron';
-    claimTile(state, city, iron);
-    learn(state, 0, 'bronzePanoply');
-    lay(state, iron, 'citadel');
-    slot(state, 0, 'theStrategicReserves');
-    expect(resourceCopies(state, 0, 'iron')).toBe(1);
-
-    slot(state, 0, 'theStudiumGenerale');
-    expect(capital()).toBe(12);
-    expect(cityScopeAdmits(state, second, scope)).toBe(true);
-    expect(resourceCopies(state, 0, 'iron')).toBe(2);
-    // The Academy itself is what the works stand beside: without it, nothing.
-    razeImprovement(academy);
-    bumpRevision(state);
-    expect(capital()).toBe(0);
-    expect(cityScopeAdmits(state, second, scope)).toBe(false);
-  });
-
-  it('counts only a work beside an Academy inside your own borders', () => {
-    const state = bench();
-    town(state, 0, 4, 5);
-    const rival = town(state, 1, 9, 5);
-    const theirs = at(state, 7, 5);
-    claimTile(state, rival, theirs);
-    lay(state, theirs, 'academy');
-    const mine = at(state, 6, 5);
-    claimTile(state, state.cities[0]!, mine);
-    state.turn = 2;
-    lay(state, mine, 'landmark');
-    state.turn = 30;
-    slot(state, 0, 'theOldAcademy');
-    slot(state, 0, 'theStudiumGenerale');
-    expect(hexLines(state, mine, 'The Old Academy', 'food')).toBe(0);
-  });
 });
 
 // --- the moments ---------------------------------------------------------------
 
 describe('the moments a work is laid (reading 35)', () => {
+
+  it('The Lecture Halls pay on an Academy for the science buildings in its town', () => {
+    const state = bench();
+    const city = town(state, 0, 4, 5);
+    const academy = at(state, 5, 5);
+    claimTile(state, city, academy);
+    lay(state, academy, 'academy');
+    slot(state, 0, 'theFoundingGift');
+    expect(hexLines(state, academy, 'The Lecture Halls', 'science')).toBe(0);
+    city.buildings.push('library');
+    bumpRevision(state);
+    const line = explainTileYield(academy, cityContext(state, city)).find(row => row.source.includes('The Lecture Halls'));
+    expect(line?.science).toBe(2);
+    expect(hexLines(state, at(state, 4, 5), 'The Lecture Halls', 'science')).toBe(0);
+  });
+
   it('The Prospectors’ Notes: a mine pays the town nearest it', () => {
     const state = bench();
     const city = town(state, 0, 4, 5);
@@ -521,21 +411,6 @@ describe('the moments a work is laid (reading 35)', () => {
     // A farm is neither a mine nor a quarry.
     expect(windfallPayout(state, 0, 'improvementBuilt', 0, 0, { improvement: 'farm' }).grants).toEqual([]);
   });
-
-  it('The Lecture Halls pay on an Academy for the science buildings in its town', () => {
-    const state = bench();
-    const city = town(state, 0, 4, 5);
-    const academy = at(state, 5, 5);
-    claimTile(state, city, academy);
-    lay(state, academy, 'academy');
-    slot(state, 0, 'theFoundingGift');
-    expect(hexLines(state, academy, 'The Lecture Halls', 'science')).toBe(0);
-    city.buildings.push('library');
-    bumpRevision(state);
-    const line = explainTileYield(academy, cityContext(state, city)).find(row => row.source.includes('The Lecture Halls'));
-    expect(line?.science).toBe(2);
-    expect(hexLines(state, at(state, 4, 5), 'The Lecture Halls', 'science')).toBe(0);
-  });
 });
 
 // --- the other cards on a board ------------------------------------------------------
@@ -551,18 +426,6 @@ describe('the other cards on a board', () => {
     lay(state, at(state, 5, 5), 'academy');
     expect(hexLines(state, landmark, 'The Latin Quarter', 'culture')).toBe(1);
     expect(hexLines(state, landmark, 'The Latin Quarter', 'science')).toBe(2);
-  });
-
-  it('The Nizamiyya pays half again of the Academy hex', () => {
-    const state = bench();
-    town(state, 0, 4, 5);
-    const academy = at(state, 5, 5);
-    lay(state, academy, 'academy');
-    const total = (): number =>
-      explainTileYield(academy, yieldContextFor(state, 0)).reduce((sum, line) => sum + line.science, 0);
-    const plain = total();
-    slot(state, 0, 'theNizamiyya');
-    expect(total()).toBe(plain * 1.5);
   });
 
   it('The Assay pays a strategic hex the seat can see, and nothing before', () => {
@@ -595,6 +458,19 @@ describe('the other cards on a board', () => {
       'every city working an Academy that has stood at least 20 turns',
     );
   });
+
+
+  it('The Nizamiyya pays half again of the Academy hex', () => {
+    const state = bench();
+    town(state, 0, 4, 5);
+    const academy = at(state, 5, 5);
+    lay(state, academy, 'academy');
+    const total = (): number =>
+      explainTileYield(academy, yieldContextFor(state, 0)).reduce((sum, line) => sum + line.science, 0);
+    const plain = total();
+    slot(state, 0, 'theNizamiyya');
+    expect(total()).toBe(plain * 1.5);
+  });
 });
 
 // --- the words ---------------------------------------------------------------------
@@ -618,12 +494,6 @@ describe('the words', () => {
   });
 
   it('says the new cards plainly, with no struck half', () => {
-    expect(said('theStrategicReserves')).toEqual([
-      'each Academy of yours standing on a strategic resource supplies one more copy of it',
-    ]);
-    expect(said('theStudiumGenerale')).toEqual([
-      "a great person's work beside an Academy of yours counts as an Academy for your cards",
-    ]);
     expect(said('theFoundingGift')).toMatchInlineSnapshot(`
       [
         "+2 science on every hex with an Academy, for each science building in its town",
@@ -633,11 +503,7 @@ describe('the words', () => {
       'theProspectorsNotes',
       'theFoundingGift',
       'theLatinQuarter',
-      'theStudiumGenerale',
       'theNizamiyya',
-      'theRepublicOfLetters',
-      'theStrategicReserves',
-      'theLongInheritance',
       'theSurveyorsCharter',
       'theAlchemistsCharter',
     ] as OrderId[]) {

@@ -102,7 +102,7 @@ export function createPrimitiveUnitScene(type, options) {
 function baseUnitScene(type,{family='scholar',tier=0,variant=UNIT_VARIANTS[type]??'a'}={}){
  if(UNIT_VARIANT_IDS[type]&&!UNIT_VARIANT_IDS[type].includes(variant))throw new Error(`Unknown ${type} variant ${variant}`);
  const mounted=mountedVariants.includes(type);
- const infantry=['swordsman','legionary','longswordsman','fireLance','khopesh','eagleWarrior'].includes(type);
+ const infantry=['swordsman','legionary','longswordsman','fireLance','eagleWarrior'].includes(type);
  const equipment=polearmVariants.includes(type)||rangedVariants.includes(type);
  if(type!=='embarked'&&!faithVariants.includes(type)&&type!=='rihlaCaravan'&&!navalVariants.includes(type)&&!siegeVariants.includes(type)&&!mounted&&!infantry&&!equipment&&!['warrior','spearman','horseman','archer','horseArcher','worker','prophet','scout','settler','trader','greatPerson','warElephant','siegeElephant'].includes(type))throw new Error(`Unknown primitive unit ${type}`);
  const group=new T.Group();group.name=`Primitive chess ${type}`;group.scale.setScalar(.72);

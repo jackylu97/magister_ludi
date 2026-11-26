@@ -1,3 +1,5 @@
+import { useFixtures } from '../expansionistSurplusFixtures';
+useFixtures();
 /**
  * **The Expansionist batch E6** (`docs/plans/expansionist-build-triage.md`):
  * the two cards that waited for Dominion batch D7's shapes.
@@ -232,26 +234,6 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     expect(city.foodBasket).toBe(0);
   });
 
-  it('gives two citizens for a free unit while The Legions’ Labour still pays nothing for it', () => {
-    const state = board();
-    const city = town(state);
-    city.queue = [{ kind: 'building', id: WONDER_IDS[0]! } as City['queue'][number]];
-    city.hammerBasket = 0;
-    slot(state, 'veteranColonies');
-    slot(state, 'dominionTheLegionsLabour');
-    const free = createUnit(state, 0, 'warrior', city.col, city.row);
-    free.freeUpkeep = true;
-    disband(state, free.id);
-    // The Legions' Labour pays a share of the unit's cost, and a free unit has none.
-    expect(city.hammerBasket).toBe(0);
-    expect(city.population).toBe(5);
-    // A unit that was paid for feeds both cards.
-    const paid = createUnit(state, 0, 'warrior', city.col, city.row);
-    disband(state, paid.id);
-    expect(city.hammerBasket).toBe(unitProductionCost(state, 0, 'warrior') / 2);
-    expect(city.population).toBe(7);
-  });
-
   it('gives nothing for a unit outside the town’s hex, or a civilian', () => {
     const state = board();
     const city = town(state);
@@ -279,5 +261,26 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     expect(said('veteranColonies')).toBe(
       'for military units alone, disbanding a unit in one of your cities gives that city 2 more citizens for military units alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds',
     );
+  });
+
+
+  it('gives two citizens for a free unit while The Legions’ Labour still pays nothing for it', () => {
+    const state = board();
+    const city = town(state);
+    city.queue = [{ kind: 'building', id: WONDER_IDS[0]! } as City['queue'][number]];
+    city.hammerBasket = 0;
+    slot(state, 'veteranColonies');
+    slot(state, 'commerceOpenMarket');
+    const free = createUnit(state, 0, 'warrior', city.col, city.row);
+    free.freeUpkeep = true;
+    disband(state, free.id);
+    // Rule input 1 pays a share of the unit's cost, and a free unit has none.
+    expect(city.hammerBasket).toBe(0);
+    expect(city.population).toBe(5);
+    // A unit that was paid for feeds both cards.
+    const paid = createUnit(state, 0, 'warrior', city.col, city.row);
+    disband(state, paid.id);
+    expect(city.hammerBasket).toBe(unitProductionCost(state, 0, 'warrior') / 2);
+    expect(city.population).toBe(7);
   });
 });

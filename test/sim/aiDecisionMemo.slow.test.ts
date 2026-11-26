@@ -22,7 +22,7 @@ describe('a short game of real bot commands, with both shadow checks on', () => 
     const fields = heldFieldsTally.kept;
     // The spend arm's kept "nothing to buy" (bot batch BP16) is checked under
     // the same switch.
-    const spends = decisionMemoTally.spendKept;
+    const spends = decisionMemoTally.spendAsked;
     const slate = slateShadow();
     setSlateShadow(true);
     setDecisionMemoShadow(true);

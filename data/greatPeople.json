@@ -1117,25 +1117,6 @@
         }
       ]
     },
-    "shenKuo": {
-      "name": "Shen Kuo",
-      "family": "scholar",
-      "age": 4,
-      "tier": "situational",
-      "retired": true,
-      "epigram": "The needle points south, and a little east.",
-      "kernel": "The Dream Pool Essays.",
-      "legacy": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "science",
-          "amount": 2,
-          "count": "improvedStrategicResources"
-        }
-      ]
-    },
     "aryabhata": {
       "name": "Āryabhaṭa",
       "family": "scholar",
@@ -1183,37 +1164,6 @@
           "class": {
             "modelClass": "melee"
           }
-        }
-      ]
-    },
-    "snorriSturluson": {
-      "name": "Snorri Sturluson",
-      "family": "artist",
-      "age": 4,
-      "tier": "defining",
-      "retired": true,
-      "epigram": "He told the kings' lives and lost his own.",
-      "kernel": "The Edda, the Heimskringla.",
-      "legacy": [
-        {
-          "kind": "windfallRider",
-          "occasion": "death",
-          "grant": {
-            "yield": "culture",
-            "amount": 15
-          }
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "death",
-          "grant": {
-            "yield": "faith",
-            "amount": 15
-          }
-        },
-        {
-          "kind": "authority",
-          "amount": -2
         }
       ]
     },
@@ -1754,31 +1704,6 @@
           "class": {},
           "on": "all",
           "percent": -10
-        }
-      ]
-    },
-    "zhengHe": {
-      "name": "Zheng He",
-      "family": "merchant",
-      "age": 5,
-      "tier": "strong",
-      "retired": true,
-      "epigram": "Seven voyages, and then the ships were burned.",
-      "kernel": "The treasure fleet.",
-      "legacy": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "gold": 3,
-          "scope": {
-            "test": "coastal"
-          }
-        },
-        {
-          "kind": "unitStat",
-          "stat": "movement",
-          "amount": 2,
-          "where": "embarked"
         }
       ]
     },

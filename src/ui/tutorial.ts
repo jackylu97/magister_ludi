@@ -388,7 +388,7 @@ export const TIPS: readonly TutorialTip[] = [
       {
         title: 'The wager',
         body:
-          'Most beads come from the wager. Each new age sets every empire the same goals: you stake one in secret, meeting any of them pays beads, and the one you staked pays more. Miss the one you staked and you take a malice, a bad card that holds one of your chairs until the next wager is judged.',
+          'Most beads come from milestones. Each age offers goals for your empire. Choose a goal and a target. Reach the target during that age to earn its beads.',
       },
       {
         title: 'Other beads',

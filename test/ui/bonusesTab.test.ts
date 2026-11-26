@@ -123,7 +123,7 @@ describe('the shelves', () => {
     expect(beliefs.cards.map((one) => [one.key, one.eyebrow])).toEqual([
       ['card:theQuietHours', 'a follower belief'],
       ['card:templeSpires', 'a follower belief'],
-      ['card:pilgrimsCoin', 'an enhancer belief'],
+      ['card:theLongPrayer', 'an enhancer belief'],
     ]);
     const enhancer = beliefs.ghosts.find((ghost) => ghost.key === 'ghost:enhancer')!;
     expect(enhancer.title).toBe('enhancer beliefs · 1 of 2');
@@ -198,7 +198,7 @@ describe('the shelves', () => {
     const { state, eridu, ours } = faithTabsWorld();
     const others = bonusesTabModel(state, 0).shelves.find((shelf) => shelf.id === 'otherFaiths')!;
     expect(others.cards.map((one) => [one.key, one.eyebrow])).toEqual([
-      ['card:titheHouses', 'a follower belief of the Way of the Hearth'],
+      ['card:choirs', 'a follower belief of the Way of the Hearth'],
     ]);
     expect(others.cards[0]!.paid.gold).toBeGreaterThan(0);
     expect(others.cards[0]!.chips.map((chip) => chip.label)).toEqual([eridu.name]);

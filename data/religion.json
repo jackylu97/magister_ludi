@@ -15,7 +15,12 @@
     "costExponent": 1.5
   },
   "reroll": {
-    "base": { "order": 25, "doctrine": 100, "greatPerson": 50, "belief": 35 },
+    "base": {
+      "order": 25,
+      "doctrine": 100,
+      "greatPerson": 50,
+      "belief": 35
+    },
     "exponent": 2,
     "beliefExponent": 1.35,
     "ageMultiplier": [
@@ -39,65 +44,242 @@
   },
   "names": {
     "roster": [
-      {"name": "Nongjia", "axis": "hearth"},
-      {"name": "Vestals", "axis": "hearth"},
-      {"name": "Marzeah", "axis": "hearth"},
-      {"name": "Eleusinia", "axis": "hearth"},
-      {"name": "Kinunites", "axis": "hearth"},
-      {"name": "Epoptai", "axis": "hearth"},
-      {"name": "Harranians", "axis": "sky"},
-      {"name": "Zurvanism", "axis": "sky"},
-      {"name": "Haruspices", "axis": "sky"},
-      {"name": "Yinyangjia", "axis": "sky"},
-      {"name": "Sabaziasts", "axis": "sky"},
-      {"name": "Asterites", "axis": "sky"},
-      {"name": "Pythagoreans", "axis": "sky"},
-      {"name": "Dactyls", "axis": "stone"},
-      {"name": "Metragyrtai", "axis": "stone"},
-      {"name": "Chavin Cult", "axis": "stone"},
-      {"name": "Saxari", "axis": "stone"},
-      {"name": "Eleatics", "axis": "stone"},
-      {"name": "Lokayata", "axis": "stone"},
-      {"name": "Kryptari", "axis": "stone"},
-      {"name": "Selloi", "axis": "wild"},
-      {"name": "Arktoi", "axis": "wild"},
-      {"name": "Maenads", "axis": "wild"},
-      {"name": "Orgeones", "axis": "wild"},
-      {"name": "Silvari", "axis": "wild"},
-      {"name": "Orphism", "axis": "wild"},
-      {"name": "Apkallu", "axis": "water"},
-      {"name": "Isiacs", "axis": "water"},
-      {"name": "Telchines", "axis": "water"},
-      {"name": "Arioi", "axis": "water"},
-      {"name": "Hydrophoroi", "axis": "water"},
-      {"name": "Thalassari", "axis": "water"},
-      {"name": "Huang-Lao", "axis": "water"},
-      {"name": "Salii", "axis": "war"},
-      {"name": "Korybantes", "axis": "war"},
-      {"name": "Mithraism", "axis": "war"},
-      {"name": "Hwarang", "axis": "war"},
-      {"name": "Qarradites", "axis": "war"},
-      {"name": "Mojia", "axis": "war"},
-      {"name": "Pochteca", "axis": "road"},
-      {"name": "Fetials", "axis": "road"},
-      {"name": "Peripatetics", "axis": "road"},
-      {"name": "Hermetism", "axis": "road"},
-      {"name": "Filid", "axis": "road"},
-      {"name": "Ajivika", "axis": "road"},
-      {"name": "Fangshi", "axis": "road"},
-      {"name": "Atenism", "axis": "sun"},
-      {"name": "Manichee", "axis": "sun"},
-      {"name": "Shemsu Hor", "axis": "sun"},
-      {"name": "Mingjiao", "axis": "sun"},
-      {"name": "Solari", "axis": "sun"},
-      {"name": "Shamshites", "axis": "sun"},
-      {"name": "Hypsistarians", "axis": "sun"},
-      {"name": "Hyperboreans", "axis": "frost"},
-      {"name": "Hiemari", "axis": "frost"},
-      {"name": "Nivites", "axis": "frost"},
-      {"name": "Ajnana", "axis": "frost"},
-      {"name": "Kapnobatai", "axis": "frost"},
-      {"name": "Volkhvy", "axis": "frost"}
+      {
+        "name": "Nongjia",
+        "axis": "hearth"
+      },
+      {
+        "name": "Vestals",
+        "axis": "hearth"
+      },
+      {
+        "name": "Marzeah",
+        "axis": "hearth"
+      },
+      {
+        "name": "Eleusinia",
+        "axis": "hearth"
+      },
+      {
+        "name": "Kinunites",
+        "axis": "hearth"
+      },
+      {
+        "name": "Epoptai",
+        "axis": "hearth"
+      },
+      {
+        "name": "Harranians",
+        "axis": "sky"
+      },
+      {
+        "name": "Zurvanism",
+        "axis": "sky"
+      },
+      {
+        "name": "Haruspices",
+        "axis": "sky"
+      },
+      {
+        "name": "Yinyangjia",
+        "axis": "sky"
+      },
+      {
+        "name": "Sabaziasts",
+        "axis": "sky"
+      },
+      {
+        "name": "Asterites",
+        "axis": "sky"
+      },
+      {
+        "name": "Pythagoreans",
+        "axis": "sky"
+      },
+      {
+        "name": "Dactyls",
+        "axis": "stone"
+      },
+      {
+        "name": "Metragyrtai",
+        "axis": "stone"
+      },
+      {
+        "name": "Chavin Cult",
+        "axis": "stone"
+      },
+      {
+        "name": "Saxari",
+        "axis": "stone"
+      },
+      {
+        "name": "Eleatics",
+        "axis": "stone"
+      },
+      {
+        "name": "Lokayata",
+        "axis": "stone"
+      },
+      {
+        "name": "Kryptari",
+        "axis": "stone"
+      },
+      {
+        "name": "Selloi",
+        "axis": "wild"
+      },
+      {
+        "name": "Arktoi",
+        "axis": "wild"
+      },
+      {
+        "name": "Maenads",
+        "axis": "wild"
+      },
+      {
+        "name": "Orgeones",
+        "axis": "wild"
+      },
+      {
+        "name": "Silvari",
+        "axis": "wild"
+      },
+      {
+        "name": "Orphism",
+        "axis": "wild"
+      },
+      {
+        "name": "Apkallu",
+        "axis": "water"
+      },
+      {
+        "name": "Isiacs",
+        "axis": "water"
+      },
+      {
+        "name": "Telchines",
+        "axis": "water"
+      },
+      {
+        "name": "Arioi",
+        "axis": "water"
+      },
+      {
+        "name": "Hydrophoroi",
+        "axis": "water"
+      },
+      {
+        "name": "Thalassari",
+        "axis": "water"
+      },
+      {
+        "name": "Huang-Lao",
+        "axis": "water"
+      },
+      {
+        "name": "Salii",
+        "axis": "war"
+      },
+      {
+        "name": "Korybantes",
+        "axis": "war"
+      },
+      {
+        "name": "Mithraism",
+        "axis": "war"
+      },
+      {
+        "name": "Hwarang",
+        "axis": "war"
+      },
+      {
+        "name": "Qarradites",
+        "axis": "war"
+      },
+      {
+        "name": "Mojia",
+        "axis": "war"
+      },
+      {
+        "name": "Pochteca",
+        "axis": "road"
+      },
+      {
+        "name": "Fetials",
+        "axis": "road"
+      },
+      {
+        "name": "Peripatetics",
+        "axis": "road"
+      },
+      {
+        "name": "Hermetism",
+        "axis": "road"
+      },
+      {
+        "name": "Filid",
+        "axis": "road"
+      },
+      {
+        "name": "Ajivika",
+        "axis": "road"
+      },
+      {
+        "name": "Fangshi",
+        "axis": "road"
+      },
+      {
+        "name": "Atenism",
+        "axis": "sun"
+      },
+      {
+        "name": "Manichee",
+        "axis": "sun"
+      },
+      {
+        "name": "Shemsu Hor",
+        "axis": "sun"
+      },
+      {
+        "name": "Mingjiao",
+        "axis": "sun"
+      },
+      {
+        "name": "Solari",
+        "axis": "sun"
+      },
+      {
+        "name": "Shamshites",
+        "axis": "sun"
+      },
+      {
+        "name": "Hypsistarians",
+        "axis": "sun"
+      },
+      {
+        "name": "Hyperboreans",
+        "axis": "frost"
+      },
+      {
+        "name": "Hiemari",
+        "axis": "frost"
+      },
+      {
+        "name": "Nivites",
+        "axis": "frost"
+      },
+      {
+        "name": "Ajnana",
+        "axis": "frost"
+      },
+      {
+        "name": "Kapnobatai",
+        "axis": "frost"
+      },
+      {
+        "name": "Volkhvy",
+        "axis": "frost"
+      }
     ]
   },
   "founderTrickle": [
@@ -180,43 +362,6 @@
           }
         }
       ]
-    },
-    "keeperOfTheCalendar": {
-      "name": "Keeper of the Calendar",
-      "axis": "sky",
-      "flavor": "Nothing is lost that was written down on the right day.",
-      "text": "Plantations gain +1 science.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "science": 1,
-          "on": {
-            "test": "improvement",
-            "improvement": "plantation"
-          }
-        }
-      ],
-      "retired": true
-    },
-    "theStandingStones": {
-      "name": "The Standing Stones",
-      "axis": "stone",
-      "flavor": "They were raised by people who expected to be remembered, and were.",
-      "text": "Monuments give +2 culture and +1 faith.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "culture": 2,
-          "faith": 1,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "monument"
-          }
-        }
-      ],
-      "retired": true
     },
     "ancestorWorship": {
       "name": "Ancestor Worship",
@@ -357,7 +502,12 @@
       "flavor": "Every road is a question. She charges for the answer.",
       "text": "Gain one free reroll every eight turns.",
       "effects": [
-        { "kind": "periodic", "everyTurns": 8, "pays": "freeRerolls", "amount": 1 }
+        {
+          "kind": "periodic",
+          "everyTurns": 8,
+          "pays": "freeRerolls",
+          "amount": 1
+        }
       ]
     },
     "sacredFire": {
@@ -400,25 +550,6 @@
           }
         }
       ]
-    },
-    "winterMother": {
-      "name": "Winter Mother",
-      "axis": "frost",
-      "flavor": "She does not sleep through it. She is it.",
-      "text": "+1 food and +1 faith on every tundra hex.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "food": 1,
-          "faith": 1,
-          "on": {
-            "test": "terrain",
-            "terrain": "tundra"
-          }
-        }
-      ],
-      "retired": true
     },
     "lordOfTheHoard": {
       "name": "The Stone Hoard",
@@ -472,33 +603,6 @@
           }
         }
       ]
-    },
-    "theLivingRock": {
-      "name": "The Living Rock",
-      "axis": "stone",
-      "flavor": "Cut deep enough and the seam sings back at you.",
-      "text": "+1 culture on every hex with a Mine carrying a resource.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "culture": 1,
-          "on": {
-            "test": "all",
-            "of": [
-              {
-                "test": "improvement",
-                "improvement": "mine"
-              },
-              {
-                "test": "hasResource"
-              }
-            ]
-          }
-        }
-      ],
-      "retired": true,
-      "note": "Withdrawn: this pantheon is no longer offered. A religion that already keeps it keeps it."
     },
     "vineyardRites": {
       "name": "Vineyard Rites",
@@ -565,24 +669,6 @@
           "per": 50
         }
       ]
-    },
-    "theMuses": {
-      "name": "The Muses",
-      "axis": "none",
-      "flavor": "Nine sisters, and each of them expects to be thanked by name.",
-      "text": "+1 faith for every 3 culture you make each turn.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "rate",
-          "to": "faith",
-          "amount": 1,
-          "fromRate": "culturePerTurn",
-          "per": 3
-        }
-      ],
-      "retired": true
     }
   },
   "followerBeliefs": {
@@ -612,24 +698,6 @@
         }
       ]
     },
-    "pilgrimage": {
-      "name": "Pilgrimage",
-      "axis": "road",
-      "flavor": "The road there is the offering; the shrine is only where it stops.",
-      "text": "A town that follows gains +1 faith for every 3 followers.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "faith",
-          "amount": 1,
-          "count": "followersHere",
-          "per": 3
-        }
-      ],
-      "retired": true
-    },
     "feastDays": {
       "name": "Feast Days",
       "axis": "hearth",
@@ -647,61 +715,17 @@
           "within": "city",
           "scope": {
             "test": "all",
-            "of": [{ "test": "follows" }, { "test": "keepingRite" }]
+            "of": [
+              {
+                "test": "follows"
+              },
+              {
+                "test": "keepingRite"
+              }
+            ]
           }
         }
       ]
-    },
-    "holyWater": {
-      "name": "Holy Water",
-      "axis": "water",
-      "flavor": "Any water will do, once somebody has said the words over it.",
-      "text": "Towns that follow and stand on fresh water gain +10% food.",
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "food",
-          "percent": 10,
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "follows"
-              },
-              {
-                "test": "freshwater"
-              }
-            ]
-          }
-        }
-      ],
-      "retired": true
-    },
-    "lampsOfTheShrine": {
-      "name": "Lamps of the Shrine",
-      "axis": "sun",
-      "flavor": "Oil is cheap. Being awake at that hour is not.",
-      "text": "Shrines in towns that follow give +2 science.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "science": 2,
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "follows"
-              },
-              {
-                "test": "hasBuilding",
-                "building": "shrine"
-              }
-            ]
-          }
-        }
-      ],
-      "retired": true
     },
     "choirs": {
       "name": "Choirs",
@@ -730,25 +754,6 @@
           "within": "city"
         }
       ]
-    },
-    "titheHouses": {
-      "name": "Tithe Houses",
-      "axis": "none",
-      "flavor": "A tenth of everything, counted by people who can count.",
-      "text": "+1 gold for every 3 citizens of a city that follows.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "gold",
-          "amount": 1,
-          "count": "population",
-          "per": 3,
-          "within": "city"
-        }
-      ],
-      "retired": true
     },
     "theQuietHours": {
       "name": "The Quiet Hours",
@@ -1052,20 +1057,6 @@
         }
       ]
     },
-    "sacredCartography": {
-      "name": "Sacred Cartography",
-      "axis": "water",
-      "flavor": "The map is drawn from both ends and meets in the middle.",
-      "text": "Your trade routes press your religion at both ends.",
-      "effects": [
-        {
-          "kind": "pressureRule",
-          "rule": "routeBothWays",
-          "delta": 1
-        }
-      ],
-      "retired": true
-    },
     "holyOrder": {
       "name": "Holy Order",
       "axis": "war",
@@ -1089,18 +1080,6 @@
         }
       ]
     },
-    "theocraticMandate": {
-      "name": "Theocratic Mandate",
-      "axis": "none",
-      "flavor": "The throne is a chair the god is not currently using.",
-      "text": "Rulers who share your faith owe you for it.",
-      "effects": [],
-      "deferred": [
-        "a claim on empires that follow you"
-      ],
-      "note": "Withdrawn: this belief is no longer offered. It never had an effect, because the game has no diplomacy for it to act on.",
-      "retired": true
-    },
     "congregation": {
       "name": "Congregation",
       "axis": "hearth",
@@ -1117,23 +1096,6 @@
           "first": "conversion"
         }
       ]
-    },
-    "pilgrimsCoin": {
-      "name": "Pilgrims' Coin",
-      "axis": "road",
-      "flavor": "They arrive with nothing and leave having spent it.",
-      "text": "+4 gold for every city in the world that follows.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "gold",
-          "amount": 4,
-          "count": "followingCities"
-        }
-      ],
-      "retired": true
     },
     "worldChurch": {
       "name": "World Church",
@@ -1185,20 +1147,6 @@
           }
         }
       ]
-    },
-    "thePromisedLand": {
-      "name": "The Promised Land",
-      "axis": "road",
-      "flavor": "It was described to them before any of them had seen it.",
-      "text": "Settlers you send out carry an extra citizen: the cities they found start one larger.",
-      "effects": [
-        {
-          "kind": "foundingRider",
-          "population": 1
-        }
-      ],
-      "retired": true,
-      "note": "Withdrawn: this belief is no longer offered. A religion that already keeps it keeps it."
     },
     "marvelsOfTheFaith": {
       "name": "Marvels of the Faith",
@@ -1273,45 +1221,6 @@
       ],
       "duration": 10,
       "tech": "astronomy"
-    },
-    "riteOfNaming": {
-      "name": "Rite of Naming",
-      "text": "This town gains +2 food for each citizen.",
-      "flavor": "At the reading of the names, every household brings a loaf.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "food",
-          "amount": 2,
-          "count": "population",
-          "within": "city"
-        }
-      ],
-      "duration": 10,
-      "tech": "divination",
-      "byCard": true,
-      "retired": true
-    },
-    "riteOfHallowing": {
-      "name": "Rite of Hallowing",
-      "text": "This town’s improved hexes gain +1 faith.",
-      "flavor": "A small stone at the gate marks a field that has been blessed.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "faith": 1,
-          "on": {
-            "test": "improved"
-          }
-        }
-      ],
-      "duration": 10,
-      "tech": "divination",
-      "byCard": true,
-      "retired": true
     },
     "riteOfTheHarvest": {
       "name": "Rite of the Harvest",
@@ -1403,22 +1312,6 @@
         }
       ]
     },
-    "thePreaching": {
-      "name": "The Preaching",
-      "tech": "theHighTemple",
-      "retired": true,
-      "flavor": "He spoke for two hours. Four people stayed, and they told everyone.",
-      "note": "Withdrawn. A prophet makes this noise now, and makes it louder.",
-      "effects": []
-    },
-    "recastingTheOmens": {
-      "name": "Recasting the Omens",
-      "tech": "divination",
-      "retired": true,
-      "flavor": "The bones fell badly. They were gathered up, and they fell again.",
-      "note": "Withdrawn. A hand of gods may be asked again for faith instead.",
-      "effects": []
-    },
     "riteOfFasting": {
       "name": "Rite of Fasting",
       "tech": "divination",
@@ -1452,39 +1345,6 @@
           "within": "city"
         }
       ]
-    },
-    "votiveOffering": {
-      "name": "Votive Offering",
-      "tech": "theHighTemple",
-      "byCard": true,
-      "flavor": "A candle, a coin and a name, left at the foot of the scaffold.",
-      "text": "This town gains production equal to its faith.",
-      "duration": 10,
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "share",
-          "to": "production",
-          "from": "faith",
-          "percent": 100
-        }
-      ],
-      "retired": true
-    },
-    "restoringOfTheHost": {
-      "name": "Restoring of the Host",
-      "tech": "theHolyOffice",
-      "byCard": true,
-      "flavor": "They came in carried and went out marching.",
-      "text": "Your units within three hexes of this town heal 25 health each turn.",
-      "duration": 10,
-      "effects": [],
-      "healing": {
-        "range": 3,
-        "amount": 25
-      },
-      "retired": true
     },
     "riteOfTheSabbath": {
       "name": "Rite of the Sabbath",
@@ -1577,24 +1437,6 @@
           "count": "followersHere"
         }
       ]
-    },
-    "theGreenCathedral": {
-      "name": "The Green Cathedral",
-      "flavor": "The nave was left roofless on purpose, and the wood grew in.",
-      "text": "+1 faith and +1 culture on every unimproved hex this city works.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "culture": 1,
-          "faith": 1,
-          "on": {
-            "test": "unimproved"
-          }
-        }
-      ],
-      "retired": true,
-      "note": "Withdrawn: a cathedral is no longer dedicated to this patron. A town whose cathedral already has it keeps it."
     }
   }
 }

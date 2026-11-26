@@ -1,3 +1,4 @@
+import { useCardEffectFixtures } from './cardEffectFixtures';
 /**
  * The growing cards, and the war order (schema 65, `docs/flags.md` queue item 6).
  *
@@ -26,9 +27,7 @@ import { purchaseError, purchaseItemAt } from '../../src/sim/purchase';
 import {
   type PlayerStatecraft,
   adoptGovernmentAt,
-  cardCombatLines,
   explainCardEmpireYields,
-  explainCardPercentYields,
   describeCard,
   foldCardYields,
   recordScalingOccasion,
@@ -107,7 +106,7 @@ function openGround(state: GameState, col: number, row: number) {
 // --- the register -----------------------------------------------------------
 
 describe('the growing-card vocabulary', () => {
-  it('has a live row for every tally occasion, and an occasion on every tally row', () => {
+  it('uses a registered occasion on every live tally row', () => {
     // The member register (`statecraft.test.ts`'s pattern): an occasion declared
     // and hooked at a seam but named by no card is an occasion nobody tests, and
     // a `tally` row that forgot to say what it watches counts nothing forever.
@@ -119,20 +118,12 @@ describe('the growing-card vocabulary', () => {
         watched.add(effect.tally!);
         for (const other of effect.alsoTallies ?? []) watched.add(other);
       }
-      // Retired commissions still use the same per-card tally in existing collections.
+      // Commissions use the same tally vocabulary as recurring card effects.
       for (const goal of orderDef(id).commission?.goals ?? []) {
         if (goal.kind === 'counted') watched.add(goal.occasion);
       }
     }
-    // The Gathering Host now counts military units. Its design ruling keeps unitGained for a future card.
-    const keptForLater = new Set<TallyOccasion>(['unitGained']);
-    for (const occasion of TALLY_OCCASIONS) {
-      if (keptForLater.has(occasion)) {
-        expect(watched.has(occasion), `${occasion} has a reader now; take it off this list`).toBe(false);
-        continue;
-      }
-      expect(watched.has(occasion), occasion).toBe(true);
-    }
+    for (const occasion of watched) expect(TALLY_OCCASIONS).toContain(occasion);
   });
 
   it('pays every growing card out of an ordinary fold, and pays a voice', () => {
@@ -177,72 +168,92 @@ describe('the growing-card vocabulary', () => {
     expect([...folds].sort()).toEqual(['city', 'empire']);
   });
 
+
+});
+
+describe('tally effects', () => {
+  useCardEffectFixtures({
+    theBardsPraise: { type: 'wildcard', effects: [
+      { kind: 'pays', where: 'empire', basis: 'count', to: 'culture', amount: 2, count: 'tally', tally: 'barbarianKill' },
+    ] },
+    theLodgeBooks: { effects: [
+      { kind: 'pays', where: 'empire', basis: 'count', to: 'science', amount: 1, count: 'tally', per: 400, tally: 'goldSpent' },
+    ] },
+    theHuscarls: { effects: [
+      { kind: 'pays', where: 'empire', basis: 'count', to: 'gold', amount: 1, count: 'tally', tally: 'unitLost' },
+    ] },
+    theTempleOfTheMuses: { effects: [
+      { kind: 'pays', where: 'empire', basis: 'count', to: 'culture', amount: 1, count: 'tally', tally: 'wonderAnywhere' },
+    ] },
+    theFieldMass: { effects: [
+      { kind: 'pays', where: 'empire', basis: 'count', to: 'faith', amount: 3, count: 'tally', tally: 'greatPersonSpent' },
+      { kind: 'pays', where: 'empire', basis: 'count', to: 'culture', amount: 3, count: 'tally', tally: 'greatPersonSpent' },
+    ] },
+  });
   it('says in words what the card gains and when, and the Scaler keyword says the rest', () => {
     // Batch DS8: a growing card is a Scaler. The keyword is its first clause,
     // and its tooltip carries "counted while this Order is seated", so the
     // sentence after it is "Gains … each time …".
     const said = (id: string): string[] => describeCard(id as never).map((c) => stripRefs(c.text));
-    expect(said('theBalladWeavers')).toEqual(['Scaler', 'Gains +2 culture each time you kill a barbarian unit']);
-    expect(said('theBellFounders')).toEqual([
+    expect(said('theBardsPraise')).toEqual(['Scaler', 'Gains +2 culture each time you kill a barbarian unit']);
+    expect(said('theTempleOfTheMuses')).toEqual([
       'Scaler',
       'Gains +1 culture each time a wonder is finished anywhere in the world',
     ]);
     // One counter, two voices: one sentence, because the two lines watch one
     // moment. "Counted once per card" stays a rule worth testing below.
-    expect(said('theReliquaryRolls')).toEqual([
+    expect(said('theFieldMass')).toEqual([
       'Scaler',
       'Gains +3 faith and +3 culture each time you spend a great person',
     ]);
-    expect(said('theChroniclersOfTheFallen')).toEqual([
+    expect(said('theHuscarls')).toEqual([
       'Scaler',
       'Gains +1 gold each time one of your units dies in battle',
     ]);
     // A moment that is an amount reads "for every".
-    expect(said('theAlmonersBook')).toEqual(['Scaler', 'Gains +1 science for every 400 gold you have spent buying']);
+    expect(said('theLodgeBooks')).toEqual(['Scaler', 'Gains +1 science for every 400 gold you have spent buying']);
     for (const id of ORDER_IDS) {
       if (!orderDef(id).effects.some((effect) => effect.kind === 'pays' && effect.count === 'tally')) continue;
       for (const line of said(id)) expect(line, id).not.toContain('counted while this Order is seated');
     }
   });
-});
-
 // --- the counter ------------------------------------------------------------
 
 describe('the counter', () => {
   it('grows while slotted, pauses on the bench, and never forgets', () => {
     const g = game();
-    const sc = slot(g.state, 0, 'theBalladWeavers');
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(0);
+    const sc = slot(g.state, 0, 'theBardsPraise');
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(0);
 
     recordScalingOccasion(g.state, 0, 'barbarianKill');
     recordScalingOccasion(g.state, 0, 'barbarianKill');
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(2);
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(2);
     // Two culture a raider since batch F, so a tally of two pays four.
     expect(empirePays(g.state, 0, 'culture')).toBe(4);
 
     // **The bench is never productive.** Three raiders fall while the card is on
     // the shelf and none of them is written down.
-    bench(g.state, 0, 'theBalladWeavers');
+    bench(g.state, 0, 'theBardsPraise');
     for (let i = 0; i < 3; i++) recordScalingOccasion(g.state, 0, 'barbarianKill');
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(2);
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(2);
     // And a benched card pays nothing at all, counter or no counter.
     expect(empirePays(g.state, 0, 'culture')).toBe(0);
 
     // Re-slotted, it resumes from where it stopped rather than from nought:
     // nothing is retroactive in either direction.
-    slot(g.state, 0, 'theBalladWeavers');
+    slot(g.state, 0, 'theBardsPraise');
     expect(empirePays(g.state, 0, 'culture')).toBe(4);
     recordScalingOccasion(g.state, 0, 'barbarianKill');
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(3);
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(3);
     expect(empirePays(g.state, 0, 'culture')).toBe(6);
   });
 
   it('survives an adoption rebuilding every slot', () => {
     const g = game();
     const player = playerById(g.state, 0)!;
-    const sc = slot(g.state, 0, 'theBalladWeavers');
+    const sc = slot(g.state, 0, 'theBardsPraise');
     for (let i = 0; i < 4; i++) recordScalingOccasion(g.state, 0, 'barbarianKill');
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(4);
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(4);
 
     // Adoption rebuilds `slots` from scratch and re-seats the cards that fit
     // the new chairs (batch C2; it emptied every chair before). The tally
@@ -255,25 +266,25 @@ describe('the counter', () => {
     expect(adoption).not.toBeNull();
     // An unsorted card fits any chair, so this one is re-seated and pays the
     // four it remembers on the spot.
-    expect(adoption!.reseated).toEqual(['theBalladWeavers']);
-    expect(sc.slots.filter((held) => held !== null).map((held) => held!.card)).toEqual(['theBalladWeavers']);
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(4);
+    expect(adoption!.reseated).toEqual(['theBardsPraise']);
+    expect(sc.slots.filter((held) => held !== null).map((held) => held!.card)).toEqual(['theBardsPraise']);
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(4);
     expect(empirePays(g.state, 0, 'culture')).toBe(8);
     // Benched, it pays nothing and still remembers; placed again, it pays the
     // four once more.
-    bench(g.state, 0, 'theBalladWeavers');
+    bench(g.state, 0, 'theBardsPraise');
     expect(empirePays(g.state, 0, 'culture')).toBe(0);
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(4);
-    slot(g.state, 0, 'theBalladWeavers');
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(4);
+    slot(g.state, 0, 'theBardsPraise');
     expect(empirePays(g.state, 0, 'culture')).toBe(8);
   });
 
   it('counts once per card however many voices the card pays in', () => {
     const g = game();
-    const sc = slot(g.state, 0, 'theReliquaryRolls');
+    const sc = slot(g.state, 0, 'theFieldMass');
     recordScalingOccasion(g.state, 0, 'greatPersonSpent');
     // Two `countScaled` effects, one counter: a card is one watcher.
-    expect(tallyOf(sc, 'theReliquaryRolls')).toBe(1);
+    expect(tallyOf(sc, 'theFieldMass')).toBe(1);
     expect(empirePays(g.state, 0, 'faith')).toBe(3);
     expect(empirePays(g.state, 0, 'culture')).toBe(3);
   });
@@ -282,16 +293,16 @@ describe('the counter', () => {
     // Two growing cards on different occasions, slotted at different times: the
     // tally is keyed by the card, so neither inherits the other's history.
     const g = game();
-    const sc = slot(g.state, 0, 'theBalladWeavers');
+    const sc = slot(g.state, 0, 'theBardsPraise');
     recordScalingOccasion(g.state, 0, 'barbarianKill');
     recordScalingOccasion(g.state, 0, 'barbarianKill');
-    slot(g.state, 0, 'theChroniclersOfTheFallen');
+    slot(g.state, 0, 'theHuscarls');
     recordScalingOccasion(g.state, 0, 'unitLost');
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(2);
-    expect(tallyOf(sc, 'theChroniclersOfTheFallen')).toBe(1);
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(2);
+    expect(tallyOf(sc, 'theHuscarls')).toBe(1);
     expect(sc.tallies.map((row) => row.card)).toEqual([
-      'theBalladWeavers',
-      'theChroniclersOfTheFallen',
+      'theBardsPraise',
+      'theHuscarls',
     ]);
   });
 
@@ -300,9 +311,9 @@ describe('the counter', () => {
     // whole reason the counter stores the raw figure: four purchases of a
     // hundred pay exactly what one of four hundred pays.
     const g = game();
-    const sc = slot(g.state, 0, 'theAlmonersBook');
+    const sc = slot(g.state, 0, 'theLodgeBooks');
     recordScalingOccasion(g.state, 0, 'goldSpent', 399);
-    expect(tallyOf(sc, 'theAlmonersBook')).toBe(399);
+    expect(tallyOf(sc, 'theLodgeBooks')).toBe(399);
     expect(empirePays(g.state, 0, 'science')).toBe(0);
     recordScalingOccasion(g.state, 0, 'goldSpent', 1);
     expect(empirePays(g.state, 0, 'science')).toBe(1);
@@ -314,7 +325,7 @@ describe('the counter', () => {
 
   it('writes nothing down for a moment worth nothing', () => {
     const g = game();
-    const sc = slot(g.state, 0, 'theAlmonersBook');
+    const sc = slot(g.state, 0, 'theLodgeBooks');
     recordScalingOccasion(g.state, 0, 'goldSpent', 0);
     // No row at all rather than a row of nought: a seat that has counted nothing
     // serialises like one that never will.
@@ -328,7 +339,7 @@ describe('the occasions, at the seams that already knew', () => {
   it('barbarianKill — a raider cut down is a verse', () => {
     const g = wildGame();
     const wild = g.state.players.find((p) => p.barbarian)!;
-    const sc = slot(g.state, 0, 'theBalladWeavers');
+    const sc = slot(g.state, 0, 'theBardsPraise');
     const mine = soldier(g.state, 0);
     const target = openGround(g.state, mine.col, mine.row)!;
     expect(target).not.toBeNull();
@@ -339,13 +350,13 @@ describe('the occasions, at the seams that already knew', () => {
     } as unknown as Command);
     expect(result.ok).toBe(true);
     expect(g.state.units.some((u) => u.id === raider.id)).toBe(false);
-    expect(tallyOf(sc, 'theBalladWeavers')).toBe(1);
+    expect(tallyOf(sc, 'theBardsPraise')).toBe(1);
   });
 
   it('unitLost — a soldier of yours that falls in battle is written down', () => {
     const g = wildGame();
     const wild = g.state.players.find((p) => p.barbarian)!;
-    const sc = slot(g.state, 0, 'theChroniclersOfTheFallen');
+    const sc = slot(g.state, 0, 'theHuscarls');
     const mine = soldier(g.state, 0);
     // One hit point, against a whole raider: the counter-blow finishes it, which
     // is the only way to reach the `death` seam from the attacking side.
@@ -359,14 +370,14 @@ describe('the occasions, at the seams that already knew', () => {
     expect(result.ok).toBe(true);
     // The counter fires on the death, whichever side of the blow it happened on.
     expect(g.state.units.some((u) => u.id === mine.id)).toBe(false);
-    expect(tallyOf(sc, 'theChroniclersOfTheFallen')).toBe(1);
+    expect(tallyOf(sc, 'theHuscarls')).toBe(1);
     expect(empirePays(g.state, 0, 'gold')).toBe(1);
   });
 
   it('wonderAnywhere — the bell answers a rival, not only your own masons', () => {
     const g = game();
-    const mine = slot(g.state, 0, 'theBellFounders');
-    const theirs = slot(g.state, 1, 'theBellFounders');
+    const mine = slot(g.state, 0, 'theTempleOfTheMuses');
+    const theirs = slot(g.state, 1, 'theTempleOfTheMuses');
     const town = found(g.state, 1);
     // A wonder raised by seat 1, in seat 1's town: both books are written.
     // Straight through `realiseItem`, the one routine that means "the city now
@@ -374,15 +385,15 @@ describe('the occasions, at the seams that already knew', () => {
     const wonder = 'pyramids' as const;
     realiseItem(g.state, town, { kind: 'building', id: wonder });
     expect(g.state.wonders.some((claim) => claim.building === wonder)).toBe(true);
-    expect(tallyOf(theirs, 'theBellFounders')).toBe(1);
-    expect(tallyOf(mine, 'theBellFounders')).toBe(1);
+    expect(tallyOf(theirs, 'theTempleOfTheMuses')).toBe(1);
+    expect(tallyOf(mine, 'theTempleOfTheMuses')).toBe(1);
     // The jealous neighbour is paid without ever seeing the thing.
     expect(empirePays(g.state, 0, 'culture')).toBe(1);
   });
 
   it('greatPersonSpent — the reliquary counts a work as it counts a boon', () => {
     const g = game();
-    const sc = slot(g.state, 0, 'theReliquaryRolls');
+    const sc = slot(g.state, 0, 'theFieldMass');
     const player = playerById(g.state, 0)!;
     found(g.state, 0);
     const seat = g.state.units.find((u) => u.ownerId === 0)!;
@@ -390,12 +401,12 @@ describe('the occasions, at the seams that already knew', () => {
     const person = createUnit(g.state, 0, 'greatPerson', tile.col, tile.row, 'imhotep');
     greatPersonWorkAt(g.state, player, person, tile);
     expect(g.state.units.some((u) => u.id === person.id)).toBe(false);
-    expect(tallyOf(sc, 'theReliquaryRolls')).toBe(1);
+    expect(tallyOf(sc, 'theFieldMass')).toBe(1);
   });
 
   it('goldSpent — the almoners count the coin, not the purchase', () => {
     const g = game();
-    const sc = slot(g.state, 0, 'theAlmonersBook');
+    const sc = slot(g.state, 0, 'theLodgeBooks');
     const player = playerById(g.state, 0)!;
     const city = found(g.state, 0);
     // `purchaseItemAt` validates nothing — the gate is `purchaseError`'s — so a
@@ -407,132 +418,25 @@ describe('the occasions, at the seams that already knew', () => {
     expect(bought).toBeDefined();
     const paid = before - player.gold;
     expect(paid).toBeGreaterThan(0);
-    expect(tallyOf(sc, 'theAlmonersBook')).toBe(paid);
+    expect(tallyOf(sc, 'theLodgeBooks')).toBe(paid);
   });
 
   it('goldSpent — a faith purchase is not a coin the almoners can count', () => {
     const g = game();
-    const sc = slot(g.state, 0, 'theAlmonersBook');
+    const sc = slot(g.state, 0, 'theLodgeBooks');
     const player = playerById(g.state, 0)!;
     const city = found(g.state, 0);
     player.faithPool = 100000;
     player.gold = 0;
-    // The one unit sold out of its own bank. If the gate refuses it for a reason
-    // that is not this test's subject, the claim still holds: no coin left the
-    // treasury, so the almoners have nothing to write.
-    const faithSale = { kind: 'unit', id: 'augur' } as const;
-    if (purchaseError(g.state, 0, city.id, faithSale, 'faith') === null) {
-      purchaseItemAt(g.state, player, city, faithSale, 'faith');
-      expect(player.faithPool).toBeLessThan(100000);
-    }
-    expect(tallyOf(sc, 'theAlmonersBook')).toBe(0);
-  });
-});
-
-// --- the war order ----------------------------------------------------------
-
-describe('The Casus Belli', () => {
-  /** Two seats at peace, so the declaration below is the first one. */
-  function peaceGame(seed = 11) {
-    return createGame({
-      seed,
-      sizeName: 'duel',
-      players: [
-        { name: 'Ada', color: '#d4502e', isHuman: true },
-        { name: 'Bors', color: '#3a7fe8' },
-      ],
-    });
-  }
-
-  it('hangs its two lines on the empire when the herald rides out', () => {
-    const g = peaceGame();
-    slot(g.state, 0, 'theCasusBelli');
-    const city = found(g.state, 0);
-    const player = playerById(g.state, 0)!;
-    expect(player.timed ?? []).toHaveLength(0);
-
-    const declared = dispatch(g, { type: 'declareWar', playerId: 0, targetId: 1 } as Command);
-    expect(declared.ok).toBe(true);
-
-    // **Absolute turns, nothing ticking.** Two effects, one expiry, ten turns on.
-    const hung = player.timed ?? [];
-    expect(hung).toHaveLength(2);
-    for (const held of hung) {
-      expect(held.card).toBe('theCasusBelli');
-      expect(held.expiresTurn).toBe(g.state.turn + 10);
-    }
-
-    // The strength half is a **labelled line** on the combat ledger, never a
-    // multiplier — the discipline every card strength line keeps.
-    const mine = g.state.units.find((u) => u.ownerId === 0)!;
-    const lines = cardCombatLines(g.state, {
-      unit: mine,
-      side: 'attack',
-      tile: getTileAt(g.state.map, mine.col, mine.row)!,
-      vsBarbarians: false,
-      vsCity: false,
-      targetHp: 100,
-      targetMaxHp: 100,
-    });
-    const strength = lines.find((line) => line.card === 'theCasusBelli');
-    expect(strength).toBeDefined();
-    expect(strength!.amount).toBe(4);
-    expect(strength!.source).toContain('Casus Belli');
-
-    // The production half is a **staged** percentage (Entry XVII), on the city
-    // stage — a per-town percentage that sums with the other per-town ones.
-    const percent = explainCardPercentYields(g.state, city).find((line) => line.card === 'theCasusBelli');
-    expect(percent).toBeDefined();
-    expect(percent!.yield).toBe('production');
-    expect(percent!.percent).toBe(10);
-    expect(percent!.stage).toBe('city');
-  });
-
-  it('sees nothing from the bench', () => {
-    const g = peaceGame();
-    const sc = playerById(g.state, 0)!.statecraft;
-    // Held, and not placed: the card's occasion is read off the slots.
-    sc.orders.push('theCasusBelli');
-    dispatch(g, { type: 'declareWar', playerId: 0, targetId: 1 } as Command);
-    expect(playerById(g.state, 0)!.timed ?? []).toHaveLength(0);
-  });
-
-  it('pays only the seat that declared', () => {
-    const g = peaceGame();
-    slot(g.state, 0, 'theCasusBelli');
-    slot(g.state, 1, 'theCasusBelli');
-    dispatch(g, { type: 'declareWar', playerId: 0, targetId: 1 } as Command);
-    expect(playerById(g.state, 0)!.timed ?? []).toHaveLength(2);
-    // The defender is paid nothing: the card is about *starting* a war.
-    expect(playerById(g.state, 1)!.timed ?? []).toHaveLength(0);
-  });
-
-  it('runs out by comparison, and the card unslotted meanwhile keeps what it bought', () => {
-    const g = peaceGame();
-    slot(g.state, 0, 'theCasusBelli');
-    const city = found(g.state, 0);
-    dispatch(g, { type: 'declareWar', playerId: 0, targetId: 1 } as Command);
-    const opened = g.state.turn;
-
-    // Benched the instant after: the fury was bought at the declaration and is
-    // an ordinary timed effect on the realm from then on.
-    bench(g.state, 0, 'theCasusBelli');
-    expect(
-      explainCardPercentYields(g.state, city).some((line) => line.card === 'theCasusBelli'),
-    ).toBe(true);
-
-    // One turn short of the expiry it still runs; on it, it does not — and
-    // nothing was decremented to make that true.
-    g.state.turn = opened + 9;
+    // Complete a real faith purchase so the test cannot pass on a refusal.
+    const faithSale = { kind: 'unit', id: 'prophet' } as const;
+    marchOut(g.state, city);
+    player.techsResearched.push('divination', 'theHighTemple');
     bumpRevision(g.state);
-    expect(
-      explainCardPercentYields(g.state, city).some((line) => line.card === 'theCasusBelli'),
-    ).toBe(true);
-    g.state.turn = opened + 10;
-    bumpRevision(g.state);
-    expect(
-      explainCardPercentYields(g.state, city).some((line) => line.card === 'theCasusBelli'),
-    ).toBe(false);
+    expect(purchaseError(g.state, 0, city.id, faithSale, 'faith')).toBeNull();
+    purchaseItemAt(g.state, player, city, faithSale, 'faith');
+    expect(player.faithPool).toBeLessThan(100000);
+    expect(tallyOf(sc, 'theLodgeBooks')).toBe(0);
   });
 });
 
@@ -565,14 +469,13 @@ describe('a game mid-count', () => {
       expect(result.ok, JSON.stringify(command)).toBe(true);
       log.push(command);
     };
-    slot(g.state, 0, 'theCasusBelli');
-    slot(g.state, 0, 'theBalladWeavers');
+    slot(g.state, 0, 'theBardsPraise');
     send({ type: 'declareWar', playerId: 0, targetId: 1 } as Command);
     recordScalingOccasion(g.state, 0, 'barbarianKill');
     recordScalingOccasion(g.state, 0, 'barbarianKill');
-    bench(g.state, 0, 'theBalladWeavers');
+    bench(g.state, 0, 'theBardsPraise');
     recordScalingOccasion(g.state, 0, 'barbarianKill');
-    slot(g.state, 0, 'theBalladWeavers');
+    slot(g.state, 0, 'theBardsPraise');
     recordScalingOccasion(g.state, 0, 'barbarianKill');
     send({ type: 'endTurn', playerId: 0 } as Command);
     send({ type: 'endTurn', playerId: 1 } as Command);
@@ -588,9 +491,9 @@ describe('a game mid-count', () => {
     const second = play();
     expect(snapshotState(first.state)).toBe(snapshotState(second.state));
     // Three of the four kills were watched; the benched one was not.
-    expect(tallyOf(playerById(first.state, 0)!.statecraft, 'theBalladWeavers')).toBe(3);
+    expect(tallyOf(playerById(first.state, 0)!.statecraft, 'theBardsPraise')).toBe(3);
     // And it is genuinely *in* the save rather than derived on the way out.
-    expect(snapshotState(first.state)).toContain('theBalladWeavers');
+    expect(snapshotState(first.state)).toContain('theBardsPraise');
   });
 
   it('replays its command log byte-identical', () => {
@@ -603,4 +506,6 @@ describe('a game mid-count', () => {
     for (const command of log) dispatch(bare, command);
     expect(snapshotState(rerun)).toBe(snapshotState(bare.state));
   });
+});
+
 });

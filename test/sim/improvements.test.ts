@@ -1,3 +1,5 @@
+import { useFixtures } from './improvementsFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -1483,10 +1485,10 @@ describe('chopBaseFor — the chop scales with what this empire has learned', ()
     const state = bareState();
     playerWith(state, 12);
     const scaled = chopBaseFor(state, 0, 'forest').production;
-    state.players[0]!.statecraft.doctrines.push('woodwrights');
+    state.players[0]!.statecraft.doctrines.push('theApoikia');
     bumpRevision(state);
     const payout = windfallPayout(state, 0, 'chop', scaled);
-    // The Woodwrights doubles the *scaled* figure — 32 → 64 — never the printed
+    // Rule input 1 doubles the *scaled* figure — 32 → 64 — never the printed
     // twenty the table alone would have paid.
     expect(payout.amount).toBe(scaled * 2);
     expect(payout.amount).toBe(64);

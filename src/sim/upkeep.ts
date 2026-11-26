@@ -96,7 +96,6 @@ import {
   cardRulePercent,
   cardSpendFloor,
   cardUpkeepRebateLines,
-  cardUpkeepSurchargeLines,
   cardUpkeepWaiverLines,
   foldCardRulePercent,
   upkeepWaived,
@@ -430,15 +429,6 @@ export function explainUnitUpkeepSurcharge(state: GameState, playerId: number): 
   const gross = unitUpkeepTotal(state, playerId);
   if (gross <= 0) return [];
   const out: UpkeepLine[] = [];
-  // **The flat half first**, for the reason the rebate takes its flats first: a
-  // figure per soldier is counted off the pieces themselves, and the share of
-  // the payroll below is a fact about the total. What the army still owes is
-  // handed to the card reader so the arrow between the two modules stays
-  // one-way, and so a unit under a waiver (Commerce batch T6, Mercenary
-  // Contracts) pays no surcharge, as a unit the law makes free pays none.
-  for (const flat of cardUpkeepSurchargeLines(state, playerId, owedUpkeepOf(state))) {
-    out.push({ source: flat.source, card: flat.card, gold: flat.gold });
-  }
   const lines = cardRulePercent(state, playerId, 'unitUpkeep');
   const percent = foldCardRulePercent(lines);
   if (percent <= 0) return out;

@@ -33,7 +33,7 @@ import {
   refreshCityDerived,
   settleProduction,
 } from '../../../src/sim/cities';
-import { previewCombat } from '../../../src/sim/combat';
+
 import { commissionFigure, commissionGoalTown, runCommissions, worksTownFor } from '../../../src/sim/commissions';
 import { greatPersonWorkAt } from '../../../src/sim/greatPeople';
 import { type Family, GREAT_PERSON_IDS, type GreatPersonId, greatPersonDef } from '../../../src/sim/greatPeopleData';
@@ -74,7 +74,6 @@ const IDEAL = 'magisterialTheIdealCity' as OrderId;
 /** The four rows batch MG9 dealt, with the tier, rarity and type the sheet gives each. */
 const MG9_ROWS: readonly [OrderId, number, string, string][] = [
   [BOUNDS, 1, 'uncommon', 'economic'],
-  [CUSTODIANS, 2, 'common', 'military'],
   [ENVIOUS, 2, 'uncommon', 'economic'],
   [IDEAL, 4, 'rare', 'wildcard'],
 ];
@@ -146,32 +145,11 @@ function words(id: OrderId): string[] {
 // --- the rows ------------------------------------------------------------------
 
 describe('Magisterial batch MG9: the rows', () => {
-  it('deals all four from the tier, rarity and type the sheet names, but The Custodians, retired', () => {
-    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
-    // Custodians. It keeps its tier, rarity and effect for saves, so the tests
-    // below still read it. It has no type and is not dealt.
-    for (const [id, band, rarity, type] of MG9_ROWS) {
-      const def = orderDef(id);
-      const retired = id === CUSTODIANS;
-      expect(def.retired === true, id).toBe(retired);
-      expect(orderIsDealt(id), id).toBe(!retired);
-      expect(def.decks, id).toEqual(['magisterial']);
-      expect(ordersForDecks(['magisterial']).includes(id), id).toBe(!retired);
-      expect(def.band, id).toBe(band);
-      expect(def.rarity, id).toBe(rarity);
-      expect(def.type, id).toBe(retired ? undefined : type);
-      expect(def.deferred, id).toBeUndefined();
-    }
-  });
 
   it('carries the text of the sheet and the shapes the triage names', () => {
     expect(orderDef(BOUNDS).text).toBe('Laying a great-person work claims every unowned hex beside it.');
     expect(orderDef(BOUNDS).effects).toEqual([
       { kind: 'windfallRider', occasion: 'improvementBuilt', on: { test: 'greatWork' }, grant: { claimBeside: true } },
-    ]);
-    expect(orderDef(CUSTODIANS).text).toBe('Your units standing on a great-person work gain +4 strength.');
-    expect(orderDef(CUSTODIANS).effects).toEqual([
-      { kind: 'combatLine', amount: 4, side: 'both', when: { test: 'standingOnWork' } },
     ]);
     // Batch DS7 gave The Envious Eye and The Ideal City shorter texts with the
     // same effects.
@@ -203,7 +181,6 @@ describe('Magisterial batch MG9: the rows', () => {
     expect(words(BOUNDS)).toEqual([
       'a great person laying a work claims every unowned hex beside it for your nearest city',
     ]);
-    expect(words(CUSTODIANS)).toEqual(['+4 combat strength while standing on a great-person work']);
     expect(words(ENVIOUS)).toEqual([
       'Commission',
       'Goal: complete 2 wonders. Reward: when a rival completes a wonder one of your cities was building, the production that city put into it moves to the next item in its queue',
@@ -213,6 +190,24 @@ describe('Magisterial batch MG9: the rows', () => {
       'Goal: have one of your cities hold 2 wonders and work 2 great-person works. ' +
         'Reward: that city gains +100% culture, +100% science and +100% production',
     ]);
+  });
+
+  it('deals all four from the tier, rarity and type the sheet names, but The Custodians, retired', () => {
+    // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired The
+    // Custodians. It keeps its tier, rarity and effect for saves, so the tests
+    // below still read it. It has no type and is not dealt.
+    for (const [id, band, rarity, type] of MG9_ROWS) {
+      const def = orderDef(id);
+      const retired = id === CUSTODIANS;
+      expect(def.retired === true, id).toBe(retired);
+      expect(orderIsDealt(id), id).toBe(!retired);
+      expect(def.decks, id).toEqual(['magisterial']);
+      expect(ordersForDecks(['magisterial']).includes(id), id).toBe(!retired);
+      expect(def.band, id).toBe(band);
+      expect(def.rarity, id).toBe(rarity);
+      expect(def.type, id).toBe(retired ? undefined : type);
+      expect(def.deferred, id).toBeUndefined();
+    }
   });
 });
 
@@ -290,6 +285,7 @@ describe('The Landmark Bounds (reading 29)', () => {
     for (const tile of open) expect(ownerOf(state, tile)).toBe(capital.id);
   });
 
+
   it('re-seats the town and redraws the empire’s map', () => {
     const { state, capital } = board();
     const site = edgeHex(state, capital);
@@ -302,60 +298,6 @@ describe('The Landmark Bounds (reading 29)', () => {
     }
     // A second claim finds nothing left to take.
     expect(claimUnownedBeside(state, 0, { col: site.col, row: site.row })).toBeNull();
-  });
-});
-
-// --- The Custodians ------------------------------------------------------------
-
-describe('The Custodians (reading 30)', () => {
-  /** The strength lines on one side of a forecast whose label names the card. */
-  function custodians(state: GameState, attacker: Unit, target: Tile, side: 'attacker' | 'defender'): number {
-    for (const player of state.players) state.visibility[player.id]!.fill(2);
-    const view = previewCombat(state, attacker.id, { col: target.col, row: target.row });
-    if (!view.ok) throw new Error(view.error);
-    const list = side === 'attacker' ? view.attackerLines : view.defenderLines;
-    return list.filter((line) => line.source.includes('The Custodians')).reduce((sum, line) => sum + line.amount, 0);
-  }
-
-  /** Two warriors side by side on open ground, at war. */
-  function bench(): { state: GameState; mine: Unit; theirs: Unit; mineAt: Tile; theirsAt: Tile } {
-    const state = bareState(20, 10);
-    const mineAt = at(state, 8, 5);
-    const theirsAt = ringOf(state, mineAt)[0]!;
-    const mine = createUnit(state, 0, 'warrior', mineAt.col, mineAt.row);
-    const theirs = createUnit(state, 1, 'warrior', theirsAt.col, theirsAt.row);
-    bumpRevision(state);
-    return { state, mine, theirs, mineAt, theirsAt };
-  }
-
-  it('gives +4 to a unit that attacks from a great-person work', () => {
-    const { state, mine, mineAt, theirsAt } = bench();
-    seat(state, CUSTODIANS);
-    expect(custodians(state, mine, theirsAt, 'attacker')).toBe(0);
-    raiseImprovement(mineAt, 'academy' as ImprovementId, state.turn);
-    bumpRevision(state);
-    expect(custodians(state, mine, theirsAt, 'attacker')).toBe(4);
-  });
-
-  it('gives +4 to a unit that defends on a great-person work nobody owns', () => {
-    const { state, mineAt, theirs } = bench();
-    seat(state, CUSTODIANS);
-    raiseImprovement(mineAt, 'citadel' as ImprovementId, state.turn);
-    bumpRevision(state);
-    expect(ownerOf(state, mineAt)).toBeNull();
-    expect(custodians(state, theirs, mineAt, 'defender')).toBe(4);
-  });
-
-  it('pays only the holder, and only the piece on the work', () => {
-    const { state, mine, mineAt, theirs, theirsAt } = bench();
-    seat(state, CUSTODIANS);
-    raiseImprovement(theirsAt, 'landmark' as ImprovementId, state.turn);
-    bumpRevision(state);
-    // The rival stands on the work and does not hold the card.
-    expect(custodians(state, mine, theirsAt, 'defender')).toBe(0);
-    // My piece is not on a work.
-    expect(custodians(state, theirs, mineAt, 'defender')).toBe(0);
-    expect(custodians(state, mine, theirsAt, 'attacker')).toBe(0);
   });
 });
 

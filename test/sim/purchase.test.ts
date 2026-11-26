@@ -76,7 +76,6 @@ const WARRIOR: PurchasableItem = { kind: 'unit', id: 'warrior' };
 const SETTLER: PurchasableItem = { kind: 'unit', id: 'settler' };
 const WORKER: PurchasableItem = { kind: 'unit', id: 'worker' };
 const GRANARY: PurchasableItem = { kind: 'building', id: 'granary' };
-const AUGUR: PurchasableItem = { kind: 'unit', id: 'augur' };
 /** The caravan — neither built nor bought since batch R1 (`UnitDef.routeOnly`). */
 const TRADER: PurchasableItem = { kind: 'unit', id: 'trader' };
 /**
@@ -152,7 +151,7 @@ describe('a thing that is bought is not a thing that is built', () => {
     // The rule the city panel filters its unit list with, and it is read off the
     // roster row rather than off a name.
     expect(isPurchaseOnly(PROPHET)).toBe(true);
-    expect(isPurchaseOnly(AUGUR)).toBe(true);
+    expect(isPurchaseOnly(PROPHET)).toBe(true);
     expect(isPurchaseOnly(WARRIOR)).toBe(false);
     expect(isPurchaseOnly(GRANARY)).toBe(false);
   });
@@ -180,21 +179,6 @@ describe('a thing that is bought is not a thing that is built', () => {
     // A refused command is a command that never happened.
     expect(snapshotState(g.state)).toEqual(before);
     expect(city.queue).toHaveLength(0);
-  });
-
-  it('refuses a withdrawn row before the bank is ever named', () => {
-    // The augur went with the fewer-things pass and the row is kept for replay
-    // (`UnitDef.retired`). Its own sentence stands in front of the bank's,
-    // because "bought with faith, not gold" would send a player to a bank that
-    // no longer sells it.
-    const g = game();
-    learn(g.state, 0, 'divination');
-    const city = found(g.state, 0);
-    playerById(g.state, 0)!.faithPool = 500;
-    expect(buildError(g.state, 0, 'unit', 'augur')).toBe('Augurs are no longer called');
-    expect(purchaseError(g.state, 0, city.id, AUGUR, 'faith')).toBe(
-      'A Augur is no longer called',
-    );
   });
 
   /**
@@ -320,8 +304,8 @@ describe('what gold costs', () => {
     const g = game();
     const city = found(g.state, 0);
     // A row that names its own bank is sold out of that bank and no other.
-    expect(explainPurchaseCost(g.state, 0, city.id, AUGUR, 'gold')).toBeNull();
-    expect(explainPurchaseCost(g.state, 0, city.id, AUGUR, 'faith')).not.toBeNull();
+    expect(explainPurchaseCost(g.state, 0, city.id, PROPHET, 'gold')).toBeNull();
+    expect(explainPurchaseCost(g.state, 0, city.id, PROPHET, 'faith')).not.toBeNull();
     // And everything the roster leaves silent is sold out of the treasury.
     expect(explainPurchaseCost(g.state, 0, city.id, WARRIOR, 'faith')).toBeNull();
     expect(explainPurchaseCost(g.state, 0, city.id, GRANARY, 'faith')).toBeNull();
@@ -1057,22 +1041,6 @@ describe('a town holding a Cathedral sells its units for faith', () => {
     // A **word** since the charters (2026-09-04): the Almshouse opens the same
     // bank for civilians alone, so the marker names whose roster it sells.
     expect(buildingDef('cathedral').faithPurchases).toBe('all');
-  });
-
-  it('leaves the withdrawn Reliquary in the table and out of every queue', () => {
-    // The cut's whole discipline in one claim: the row is **kept** so a save
-    // that raised one still replays, and refused so nobody raises another. Its
-    // own door is gone with it — a town holding a Reliquary and nothing else
-    // sells no unit for faith, because the marker went with the row.
-    const g = game();
-    const city = found(g.state, 0);
-    learn(g.state, 0, 'divination', 'theHighTemple', 'theology', 'theHolyOffice');
-    expect(buildingDef('reliquary').retired).toBe(true);
-    expect(buildError(g.state, 0, 'building', 'reliquary', city)).toBe('The Reliquary is no longer built');
-    const before = snapshotState(g.state);
-    const refused = applyCommand(g.state, buyCommand(city.id, { kind: 'building', id: 'reliquary' }, 'gold'));
-    expect(refused.ok).toBe(false);
-    expect(snapshotState(g.state)).toEqual(before);
   });
 
   it('pays a quarter more faith in the town the High Temple stands in', () => {

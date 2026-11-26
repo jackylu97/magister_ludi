@@ -1,3 +1,5 @@
+import { useFixtures } from './aiDevotionFixtures';
+useFixtures();
 /**
  * **Devotion batch DV9: bot pricing** (`docs/plans/devotion-themes-triage.md`,
  * the DV9 section).
@@ -16,7 +18,7 @@
  *   · **the commissions**: The State Church's goal is forecast although its
  *     figure reads nought until every town is devout, and both Devotion
  *     institutions price as their effects;
- *   · **the two behaviours**: an apostle raises a holy site under The Abbeys,
+ *   · **the two behaviours**: an apostle raises a holy site under Rule input 4,
  *     and the rite plan starts a second rite under The Double Feast.
  *
  * Every figure is computed here off the sheet or off the context the arm
@@ -83,19 +85,19 @@ const BOOK_OF_LIFE = 'theBookOfLife' as OrderId;
 const GIFTS = 'theGiftsOfTheFaithful' as OrderId;
 const OFFERING_CHESTS = 'theOfferingChests' as OrderId;
 const SHRINE_GUARDS = 'theShrineGuards' as OrderId;
-const PRECINCTS = 'theSacredPrecincts' as OrderId;
-const RISING_NAVE = 'theRisingNave' as OrderId;
+const PRECINCTS = 'commerceOpenMarket' as OrderId;
+const RISING_NAVE = 'commerceSaltTithes' as OrderId;
 const ROGATIONS = 'theRogations' as OrderId;
 const PSALTER = 'thePsalter' as OrderId;
 const FOUNDING_VOWS = 'theFoundingVows' as OrderId;
 const PARISHES = 'theParishes' as OrderId;
-const CONFESSORS = 'theConfessors' as OrderId;
+const CONFESSORS = 'travellersLetters' as OrderId;
 const STATE_CHURCH = 'commissionTheStateChurch' as OrderId;
 const GREAT_COMMISSION = 'theGreatCommission' as OrderId;
 const PENTECOST = 'pentecost' as OrderId;
 const MASS_BAPTISMS = 'theMassBaptisms' as OrderId;
 const ANCHORITES = 'theAnchorites' as OrderId;
-const ABBEYS = 'theAbbeys' as OrderId;
+const ABBEYS = 'thePathfindersCompany' as OrderId;
 const INTERDICT = 'theInterdict' as OrderId;
 const TURNING = 'theTurningOfSwords' as OrderId;
 const DOUBLE_FEAST = 'theDoubleFeast' as OrderId;
@@ -415,7 +417,7 @@ describe('The Offering Chests', () => {
   });
 });
 
-describe('a counted wall (The Sacred Precincts)', () => {
+describe('a counted wall (Rule input 1)', () => {
   it('pays its defence for each faith building of a middling town', () => {
     const { state, player, towns } = board([6, 6]);
     const ctx0 = valueContext(state, player);
@@ -432,7 +434,7 @@ describe('a counted wall (The Sacred Precincts)', () => {
   });
 });
 
-describe('The Rising Nave', () => {
+describe('Rule input 2', () => {
   it('counts each town’s own front row, and a share of a build in the others', () => {
     const { state, player, towns } = board([6, 6]);
     learn(state, 0, 'theology');
@@ -599,7 +601,7 @@ describe('The Parishes', () => {
   }
 });
 
-describe('The Confessors', () => {
+describe('Rule input 3', () => {
   it('is worth the towns abroad that follow, and the towns the faith will turn', () => {
     const { state, player, towns } = board([6]);
     const theirs = rivalTown(state, 20, 5);
@@ -692,7 +694,7 @@ describe('the conversion moment', () => {
 
 // --- holy sites and the Opus (DV7) ---------------------------------------------------------------
 
-describe('The Anchorites and The Abbeys', () => {
+describe('The Anchorites and Rule input 4', () => {
   /** A seat that founded its faith in its first town, with a second town wanting a site. */
   function founded(): { state: GameState; player: Player; towns: City[] } {
     const made = board([6, 6]);
@@ -895,7 +897,7 @@ function faithfulGame(): { game: Game; player: Player; city: City } {
   return { game, player, city: firstCity(game.state, 0) };
 }
 
-describe('an apostle under The Abbeys', () => {
+describe('an apostle under Rule input 4', () => {
   it('raises a holy site on the ground of a town that has none', () => {
     const { game, city } = faithfulGame();
     hold(game.state, 0, ABBEYS);

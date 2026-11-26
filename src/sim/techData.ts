@@ -358,7 +358,6 @@ export type TechId =
   | 'cataloguing'
   | 'optics'
   | 'liturgy'
-  | 'medicine'
   // The Schoolmen's Charter (Devotion batch DV2), shared by Devotion and
   // Scientific. A placeholder place beside Medicine until the user's chart
   // places it, as the other charter technologies wait.
@@ -368,8 +367,6 @@ export type TechId =
   | 'mechanics'
   | 'gunfounding'
   | 'chemistry'
-  | 'militaryArchitecture'
-  | 'navalGunnery'
   | 'sapping'
   | 'instrumentMaking';
 
@@ -492,14 +489,7 @@ export type AbilityId =
    * sides of the table. Read in exactly one place, `openBordersError`
    * (`diplomacy.ts`), so no rule anywhere names the technology.
    */
-  | 'openBorders'
-  /**
-   * The Devotion deck's two card-taught rites (`RiteDef.byCard`): a seated
-   * The Votive Gifts or The Host Restored grants the verb through
-   * `grantsAbility`, and no node teaches it.
-   */
-  | 'votiveOffering'
-  | 'restoringOfTheHost';
+  | 'openBorders';
 
 /**
  * **Who gains the verb.** `docs/tech-tree.md` prints it in its table of
@@ -514,17 +504,12 @@ export type AbilityId =
  * redraw of an Order draft, the deep ocean opening — and it is what stops those being
  * filed under a piece that has nothing to do with them.
  *
- * `city` is the sixth and the only bearer that is not a piece at all: since the
- * rites became city verbs (`docs/history/fewer-things.md` §3, ruled 2026-09-06) the
- * thing that gains the verb is a **town**, and the card says so. `augur` stays
- * in the union although no live row wears it — the augur's own rows are
- * withdrawn, not deleted, and a save may still name one.
+ * `city` identifies rites performed by a town.
  */
 export type AbilityBearer =
   | 'worker'
   | 'civilian'
   | 'military'
-  | 'augur'
   | 'city'
   | 'empire';
 
@@ -533,7 +518,6 @@ export const ABILITY_BEARERS: readonly AbilityBearer[] = [
   'worker',
   'civilian',
   'military',
-  'augur',
   'city',
   'empire',
 ];
@@ -886,15 +870,9 @@ export const PROJECT_UNLOCK_TECH: ReadonlyMap<ProjectId, TechId> = invert(
  * What a technology hands over **that still exists** — the unlock lists with
  * every retired unit and building row left out.
  *
- * The rows stay in the data on purpose: `BuildingDef.retired` keeps a cut row
- * readable for the saves that hold it, and the tech's own list keeps naming it
- * so the inverted tables above stay honest about who unlocked what. But a
- * player reads the tree to decide what to research next, and a node that
- * promises a Stele of Laws nobody can build is a lie on the one screen where
- * the promise matters (the user, 2026-09-06: "remove stele of laws — and any
- * other stale buildings — from the tech tree UX"). Every surface that *prints*
- * a node's gifts reads this; the gates (`isUnlocked`, `buildError`) read the
- * raw lists, because a retired row's refusal is its own sentence.
+ * Display only the available gifts. The underlying data no longer names
+ * removed units or buildings. Keep the disabled-row filter for temporary
+ * catalog edits, so the tree does not advertise an unavailable item.
  *
  * **A building or unit that the node's own rules open early comes last on the
  * list** (batch TT3, `docs/flags.md` item (kkkkkkk)). Surveying opens the

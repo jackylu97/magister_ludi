@@ -115,13 +115,13 @@ function counts(count: CardPaysEffect['count'], rest: Partial<CardPaysEffect> = 
 describe('a share on one named building, and on the marvels', () => {
   it('reaches the row it names and nothing else — Rūmī’s temples', () => {
     withCards(
-      [['waysideShrines', [{ kind: 'buildingYieldPercent', building: 'temple', percent: 100 }]]],
+      [['theHearthFire', [{ kind: 'buildingYieldPercent', building: 'temple', percent: 100 }]]],
       () => {
         const g = game();
         const city = found(g.state, 0);
         city.buildings.push('temple', 'shrine');
         bumpRevision(g.state);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         const lines = explainCardBuildingYields(g.state, city);
         // One line, and it is worth the Temple's own faith doubled — the Shrine
         // pays faith too and is not a Temple, which is the whole of the test.
@@ -135,7 +135,7 @@ describe('a share on one named building, and on the marvels', () => {
 
   it('reaches the marvels alone — Dürer’s wonders', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         { kind: 'pays', where: 'city', faith: 2, scope: { test: 'hasBuilding', building: 'theOracle' } },
         { kind: 'buildingYieldPercent', wonder: true, percent: 50 },
       ]]],
@@ -145,7 +145,7 @@ describe('a share on one named building, and on the marvels', () => {
         // A marvel and an ordinary house, both paying culture.
         city.buildings.push('theOracle', 'monument');
         bumpRevision(g.state);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         const lines = explainCardBuildingYields(g.state, city);
         expect(lines).toHaveLength(1);
         // Half again of the **Oracle's own row**, and nothing of the Monument's
@@ -163,7 +163,7 @@ describe('a share on one named building, and on the marvels', () => {
   it('folds every selector a row names — a wonder that is also a culture house', () => {
     withCards(
       [[
-        'waysideShrines',
+        'theHearthFire',
         [{ kind: 'buildingYieldPercent', wonder: true, category: 'military', percent: 100 }],
       ]],
       () => {
@@ -171,7 +171,7 @@ describe('a share on one named building, and on the marvels', () => {
         const city = found(g.state, 0);
         city.buildings.push('theOracle');
         bumpRevision(g.state);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         // The Oracle is a marvel, but not a military one — both selectors have
         // to hold, so the share reaches nothing at all.
         expect(explainCardBuildingYields(g.state, city)).toHaveLength(0);
@@ -201,12 +201,12 @@ describe('a share on one named building, and on the marvels', () => {
 describe('a strength line against a wider empire', () => {
   it('pays only while the other realm holds more cities', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         { kind: 'combatLine', amount: 7, side: 'attack', when: { test: 'vsWiderEmpire' } },
       ]]],
       () => {
         const g = game();
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         // One town each: nobody is wider, so the line is silent.
         const home = found(g.state, 0);
         const theirs = found(g.state, 1);
@@ -257,7 +257,7 @@ describe('a strength line against a wider empire', () => {
 describe('trade units that cannot be plundered', () => {
   it('leaves a laden cart off the target list entirely', () => {
     withCards(
-      [['waysideShrines', [{ kind: 'rule', rule: 'tradersUnplunderable' }]]],
+      [['theHearthFire', [{ kind: 'rule', rule: 'tradersUnplunderable' }]]],
       () => {
         const g = game();
         const from = found(g.state, 0);
@@ -269,7 +269,7 @@ describe('trade units that cannot be plundered', () => {
         bumpRevision(g.state);
         // Without the law, the cart is a target: plunder is the standing rule.
         expect(attackTargetAt(g.state, cart.col, cart.row, 1)?.unit?.id).toBe(cart.id);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         // With it, there is nothing on the hex to attack at all.
         const after = attackTargetAt(g.state, cart.col, cart.row, 1);
         expect(after?.unit ?? null).toBeNull();
@@ -279,12 +279,12 @@ describe('trade units that cannot be plundered', () => {
 
   it('leaves an unladen trader alone — the rule is about the cargo', () => {
     withCards(
-      [['waysideShrines', [{ kind: 'rule', rule: 'tradersUnplunderable' }]]],
+      [['theHearthFire', [{ kind: 'rule', rule: 'tradersUnplunderable' }]]],
       () => {
         const g = game();
         const home = found(g.state, 0);
         const idle = createUnit(g.state, 0, 'trader', home.col + 2, home.row);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         // No route on it, so it is an ordinary civilian and is captured like one.
         expect(attackTargetAt(g.state, idle.col, idle.row, 1)?.unit?.id).toBe(idle.id);
       },
@@ -293,14 +293,14 @@ describe('trade units that cannot be plundered', () => {
 
   it('leaves the cart standing when somebody comes to rest on its hex', () => {
     withCards(
-      [['waysideShrines', [{ kind: 'rule', rule: 'tradersUnplunderable' }]]],
+      [['theHearthFire', [{ kind: 'rule', rule: 'tradersUnplunderable' }]]],
       () => {
         const g = game();
         const from = found(g.state, 0);
         const to = found(g.state, 1);
         const cart = createUnit(g.state, 0, 'trader', from.col + 2, from.row);
         startRouteAt(g.state, cart, from, to, 'land');
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         const raider = createUnit(g.state, 1, 'warrior', cart.col, cart.row);
         bumpRevision(g.state);
         const report = arriveOnTile(g.state, raider, getTileAt(g.state.map, cart.col, cart.row)!);
@@ -338,7 +338,7 @@ describe('trade units that cannot be plundered', () => {
 describe('faith buying a building that supplies science', () => {
   it('opens the faith bank for the science houses and for nothing else', () => {
     withCards(
-      [['waysideShrines', [{ kind: 'rule', rule: 'faithBuysScienceBuildings' }]]],
+      [['theHearthFire', [{ kind: 'rule', rule: 'faithBuysScienceBuildings' }]]],
       () => {
         const g = game();
         const city = found(g.state, 0);
@@ -356,7 +356,7 @@ describe('faith buying a building that supplies science', () => {
         expect(
           explainPurchaseCost(g.state, 0, city.id, { kind: 'building', id: 'library' }, 'faith'),
         ).toBeNull();
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         const price = explainPurchaseCost(
           g.state,
           0,
@@ -398,15 +398,15 @@ describe('the counts the pass added', () => {
     const mine = found(g.state, 0);
     const theirs = found(g.state, 1);
     const probe = counts('tradePartnerEmpires');
-    expect(countOf(g.state, 0, 'waysideShrines', probe)).toBe(0);
+    expect(countOf(g.state, 0, 'theHearthFire', probe)).toBe(0);
     for (let i = 0; i < 2; i++) {
       const cart = createUnit(g.state, 0, 'trader', mine.col, mine.row);
       startRouteAt(g.state, cart, mine, theirs, 'land');
     }
     bumpRevision(g.state);
     // Two caravans, one court.
-    expect(countOf(g.state, 0, 'waysideShrines', probe)).toBe(1);
-    expect(countOf(g.state, 0, 'waysideShrines', counts('foreignTradeRoutes'))).toBe(2);
+    expect(countOf(g.state, 0, 'theHearthFire', probe)).toBe(1);
+    expect(countOf(g.state, 0, 'theHearthFire', counts('foreignTradeRoutes'))).toBe(2);
   });
 
   it('counts the spare writ off the meter’s own fold, floored at nothing', () => {
@@ -416,40 +416,40 @@ describe('the counts the pass added', () => {
     // The meter's own fold, so the count cannot drift from the sheet a player
     // reads — which is the whole claim the count makes about itself.
     const standing = foldMeter(explainAuthority(g.state, 0));
-    expect(countOf(g.state, 0, 'waysideShrines', probe)).toBe(Math.max(0, standing));
+    expect(countOf(g.state, 0, 'theHearthFire', probe)).toBe(Math.max(0, standing));
     // Six more towns than the writ covers, and the count is nought rather than
     // a negative helping.
     for (let i = 0; i < 8; i++) {
       g.state.cities.push({ ...g.state.cities[0]!, id: 900 + i, name: `Town ${String(i)}` });
     }
     bumpRevision(g.state);
-    expect(countOf(g.state, 0, 'waysideShrines', probe)).toBe(0);
+    expect(countOf(g.state, 0, 'theHearthFire', probe)).toBe(0);
   });
 
   it('counts the coin an empire has spent, raised at the seam it leaves by', () => {
     const g = game();
     const player = playerById(g.state, 0)!;
     const probe = counts('goldSpent');
-    expect(countOf(g.state, 0, 'waysideShrines', probe)).toBe(0);
+    expect(countOf(g.state, 0, 'theHearthFire', probe)).toBe(0);
     player.gold = 500;
     spendGold(g.state, player, 120);
     expect(player.gold).toBe(380);
-    expect(countOf(g.state, 0, 'waysideShrines', probe)).toBe(120);
+    expect(countOf(g.state, 0, 'theHearthFire', probe)).toBe(120);
     // Nothing lowers it: coin arriving is not coin unspent.
     player.gold += 1000;
-    expect(countOf(g.state, 0, 'waysideShrines', probe)).toBe(120);
+    expect(countOf(g.state, 0, 'theHearthFire', probe)).toBe(120);
   });
 
   it('pays a caravan by the mile, off the distance between its two towns', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         { kind: 'pays', where: 'route', basis: 'count', count: 'routeLength', per: 2, gold: 1 },
       ]]],
       () => {
         const g = game();
         const from = found(g.state, 0);
         const to = found(g.state, 1);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         const hexes = routeHexes(g.state, from, to);
         expect(hexes).toBeGreaterThan(1);
         // The pair is international, so the sender's own fold is where its
@@ -471,7 +471,7 @@ describe('the counts the pass added', () => {
         expect(home!.gold).toBe(Math.floor(routeHexes(g.state, from, near) / 2));
         // And the count itself answers nothing to a reader with no road in hand:
         // only the fold that holds both ends can measure one.
-        expect(countOf(g.state, 0, 'waysideShrines', counts('routeLength'))).toBe(0);
+        expect(countOf(g.state, 0, 'theHearthFire', counts('routeLength'))).toBe(0);
       },
     );
   });
@@ -509,14 +509,14 @@ describe('the counts the pass added', () => {
 
   it('lands an empire count’s percentage at the empire stage, in every town', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         counts('tradePartnerEmpires', { to: 'culture', percent: 50, stage: 'empire' }),
       ]]],
       () => {
         const g = game();
         const mine = found(g.state, 0);
         const theirs = found(g.state, 1);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         const before = foldCity(g.state, mine).culture;
         const cart = createUnit(g.state, 0, 'trader', mine.col, mine.row);
         startRouteAt(g.state, cart, mine, theirs, 'land');
@@ -534,7 +534,7 @@ describe('the counts the pass added', () => {
 describe('a scoped happiness demand', () => {
   it('forgives the big towns and leaves the small ones charged', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         {
           kind: 'rulePercent',
           rule: 'happinessDemand',
@@ -551,7 +551,7 @@ describe('a scoped happiness demand', () => {
         bumpRevision(g.state);
         const plain = costOf(g.state, 'Hamlet');
         const before = costOf(g.state, big.name);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         // The big town's citizens ask for less; the hamlet's ask for exactly
         // what they always did.
         expect(costOf(g.state, big.name)).toBeCloseTo(before * 0.85, 6);
@@ -562,7 +562,7 @@ describe('a scoped happiness demand', () => {
 
   it('leaves the unscoped rate exactly where it was', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         { kind: 'rulePercent', rule: 'happinessDemand', percent: -15 },
       ]]],
       () => {
@@ -571,7 +571,7 @@ describe('a scoped happiness demand', () => {
         city.population = 10;
         bumpRevision(g.state);
         const before = costOf(g.state, city.name);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         expect(costOf(g.state, city.name)).toBeCloseTo(before * 0.85, 6);
       },
     );
@@ -591,7 +591,7 @@ describe('a scoped happiness demand', () => {
 describe('happiness per science building across the realm', () => {
   it('sums a town-scoped count over every town the empire holds', () => {
     withCards(
-      [['waysideShrines', [
+      [['theHearthFire', [
         counts('buildingsSupplying', { voice: 'science', to: 'happiness', amount: 1 }),
       ]]],
       () => {
@@ -605,9 +605,9 @@ describe('happiness per science building across the realm', () => {
           buildings: ['library' as BuildingId],
         };
         g.state.cities.push(second);
-        seat(g.state, 0, 0, 'waysideShrines');
+        seat(g.state, 0, 0, 'theHearthFire');
         bumpRevision(g.state);
-        const line = cardHappiness(g.state, 0).find((row) => row.card === 'waysideShrines');
+        const line = cardHappiness(g.state, 0).find((row) => row.card === 'theHearthFire');
         // **Already sayable** — `isCityScopedCount` sums a town count across the
         // realm at `where: 'empire'`, so Maimonides needed no new arm. Pinned so
         // that stays true. Since batch R2d the row counts the buildings that

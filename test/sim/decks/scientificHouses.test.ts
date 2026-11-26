@@ -32,8 +32,7 @@ import { type Command, applyCommand } from '../../../src/sim/commands';
 import { commissionFigure, runCommissions } from '../../../src/sim/commissions';
 import { greatPersonDef } from '../../../src/sim/greatPeopleData';
 import { type Tile, createMap, getTileAt, raiseImprovement } from '../../../src/sim/map';
-import { renownThreshold } from '../../../src/sim/renown';
-import { RULES } from '../../../src/sim/rulesData';
+
 import {
   type City,
   type GameState,
@@ -49,12 +48,11 @@ import {
   stripRefs,
 } from '../../../src/sim/statecraft';
 import {
-  cardCityStat,
   explainCardPercentYields,
   windfallPayout,
 } from '../../../src/sim/statecraft/evaluator';
 import { type CardType, type OrderId, type OrderRarity, orderDef, orderIsDealt } from '../../../src/sim/statecraftData';
-import { buildError, gatingTech, isUnlocked } from '../../../src/sim/tech';
+import { buildError, gatingTech } from '../../../src/sim/tech';
 import { resetVisibility } from '../../../src/sim/visibility';
 import { foldTile, yieldContextFor } from '../../../src/sim/yields/hex';
 import { foldEmpireRates } from '../../../src/sim/yields/empire';
@@ -145,36 +143,15 @@ function said(id: OrderId): string[] {
   return describeCard(id).map((clause) => stripRefs(clause.text));
 }
 
-/** The draft ladder's price for `n` steps, as `renownThreshold` computes it. */
-function rung(n: number): number {
-  const ladder = RULES.renown;
-  return Math.floor(ladder.base + ladder.linear * n + n ** ladder.exponent);
-}
-
 // --- the rows --------------------------------------------------------------------
 
 const S8: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardType; text: string }[] = [
-  {
-    id: 'theForwardPlans',
-    band: 1,
-    rarity: 'rare',
-    type: 'civic',
-    // Batch DS6 removed the Library's thirty turns.
-    text: "You may build Universities before you know Scholarship.",
-  },
   {
     id: 'theDedications',
     band: 1,
     rarity: 'uncommon',
     type: 'civic',
     text: "Gaining a science building or an empire building grants culture equal to its production cost.",
-  },
-  {
-    id: 'theRoyalReaders',
-    band: 2,
-    rarity: 'rare',
-    type: 'civic',
-    text: "Great scholars raise the price of your next great person by half as much.",
   },
   {
     id: 'theInvitations',
@@ -219,14 +196,6 @@ const S8: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardT
     text: "Towns with a Library gain culture equal to a quarter of their science.",
   },
   {
-    id: 'theWallsOfLearning',
-    band: 4,
-    rarity: 'common',
-    type: 'military',
-    // Batch DS6 removed the +12 for the town raising the Opus.
-    text: "Towns with a University gain +6 defence.",
-  },
-  {
     id: 'theLynxEyedAcademy',
     band: 3,
     rarity: 'uncommon',
@@ -243,26 +212,21 @@ describe('the rows', () => {
     // the tests below still read it. It has no type and is not dealt.
     for (const { id, band, rarity, type, text } of S8) {
       const def = orderDef(id);
-      const retired = ['theRoyalReaders', 'theWallsOfLearning', 'theForwardPlans'].includes(id);
-      expect(orderIsDealt(id), id).toBe(!retired);
+      expect(orderIsDealt(id), id).toBe(true);
       expect(def.deferred, id).toBeUndefined();
-      expect(def.retired, id).toBe(retired ? true : undefined);
+      expect(def.retired, id).toBeUndefined();
       expect(def.decks, id).toEqual(['scientific']);
       expect(def.band, id).toBe(band);
       expect(def.rarity, id).toBe(rarity);
-      expect(def.type, id).toBe(retired ? undefined : type);
+      expect(def.type, id).toBe(type);
       expect(def.text, id).toBe(text);
       expect(def.effects.length > 0 || def.commission !== undefined, id).toBe(true);
     }
   });
 
   it('prints each card in plain words through the describers', () => {
-    expect(said('theForwardPlans')[0]).toMatch(/^unlocks the University — /);
     expect(said('theDedications')).toEqual([
       "completing a building (a science building or an empire building) grants culture equal to the building’s production cost",
-    ]);
-    expect(said('theRoyalReaders')).toEqual([
-      "great scholars raise the price of your next great person by half as much",
     ]);
     expect(said('theInvitations')).toEqual([
       "completing a building (an empire building, the first time you complete each kind) grants a great scholar to call",
@@ -281,9 +245,6 @@ describe('the rows', () => {
     ]);
     expect(said('theHumanists')).toEqual([
       "25% of the science in every city with a Library is gained again as culture",
-    ]);
-    expect(said('theWallsOfLearning')).toEqual([
-      "every city with a University: +6 city defence",
     ]);
     expect(said('theLynxEyedAcademy')).toEqual([
       "Commission",
@@ -331,35 +292,6 @@ describe('great people', () => {
     expect(applyCommand(state, { type: 'chooseGreatPerson', playerId: 0, optionIndex: 0 }).ok).toBe(true);
     expect(player.greatPersonOffer?.family).toBe('scholar');
     expect(player.statecraft.waitingGreatPersonFamilies).toBeUndefined();
-  });
-
-  it('The Royal Readers: each great scholar is half a step on the price ladder', () => {
-    const state = bench();
-    town(state, 0, 4, 5);
-    const player = playerById(state, 0)!;
-    player.greatPeopleRecruited = 4;
-    player.greatPeopleByFamily = { scholar: 4 };
-    bumpRevision(state);
-    expect(renownThreshold(state, player)).toBe(rung(4));
-    expect(renownThreshold(state, player)).toBe(346);
-    slot(state, 0, 'theRoyalReaders');
-    // Four scholars and nobody else: two steps, so 197 instead of 346 (the
-    // ladder of batch GP1, linear 58).
-    expect(renownThreshold(state, player)).toBe(rung(2));
-    expect(renownThreshold(state, player)).toBe(197);
-    // A general is still a whole step: two generals and two scholars are three.
-    player.greatPeopleByFamily = { general: 2, scholar: 2 };
-    bumpRevision(state);
-    expect(renownThreshold(state, player)).toBe(rung(3));
-    // Three scholars are a step and a half, and only the price is floored.
-    player.greatPeopleRecruited = 3;
-    player.greatPeopleByFamily = { scholar: 3 };
-    bumpRevision(state);
-    expect(renownThreshold(state, player)).toBe(rung(1.5));
-    expect(rung(1.5)).toBeLessThan(rung(2));
-    // Unseated, the ladder is the ordinary one again.
-    unseat(state, 0, 'theRoyalReaders');
-    expect(renownThreshold(state, player)).toBe(rung(3));
   });
 
   it('The Doctorate: a great scholar gained pays eight turns of culture, and a general pays nothing', () => {
@@ -481,44 +413,6 @@ describe('the great houses', () => {
     expect(b.queue).toEqual([{ kind: 'building', id: 'forum' }, { kind: 'building', id: 'heroicEpic' }]);
   });
 
-  it('The Second Seat: never reaches the Magnum Opus, and Caravanserai Cities still lifts its yard outright', () => {
-    const state = bench();
-    town(state, 0, 4, 5);
-    slot(state, 0, 'theSecondSeat');
-    expect(cardLimitLifts(state, 0, 'forum')).toEqual([
-      { card: 'theSecondSeat', max: 1 },
-    ]);
-    expect(cardLimitLifts(state, 0, 'theMagnumOpus')).toEqual([]);
-    expect(cardLimitLifts(state, 0, 'granary')).toEqual([]);
-  });
-
-  it('The Forward Plans: a University early in any town with a Library, with no age to wait for (DS6)', () => {
-    // Batch DS6 removed the thirty turns the Library had to stand. The
-    // University still needs a Library in its own town, as its row says.
-    const state = bench();
-    state.turn = 1;
-    const a = town(state, 0, 4, 5);
-    const b = town(state, 0, 12, 5);
-    learnFor(state, 0, 'library');
-    raise(state, a, 'library');
-    expect(isUnlocked(state, 0, 'building', 'university')).toBe(false);
-    expect(buildError(state, 0, 'building', 'university', a)).toMatch(/Scholarship/);
-    slot(state, 0, 'theForwardPlans');
-    // A Library raised this very turn is enough.
-    expect(isUnlocked(state, 0, 'building', 'university')).toBe(true);
-    expect(isUnlocked(state, 0, 'building', 'university', a)).toBe(true);
-    expect(buildError(state, 0, 'building', 'university', a)).toBeNull();
-    // A town with no Library is refused for the Library, not for the age.
-    expect(buildError(state, 0, 'building', 'university', b)).toMatch(/Library/);
-    raise(state, b, 'library');
-    expect(buildError(state, 0, 'building', 'university', b)).toBeNull();
-    // Without the card, Scholarship is the way in again.
-    unseat(state, 0, 'theForwardPlans');
-    expect(buildError(state, 0, 'building', 'university', b)).toMatch(/Scholarship/);
-    learnFor(state, 0, 'university');
-    expect(buildError(state, 0, 'building', 'university', b)).toBeNull();
-  });
-
   it('The Royal Academies: +5% production and culture in every town for each empire building held', () => {
     const state = bench();
     const a = town(state, 0, 4, 5);
@@ -538,24 +432,16 @@ describe('the great houses', () => {
     ).toBe(true);
   });
 
-  it('The Walls of Learning: +6 in a University town, and nothing more for the town raising the Opus (DS6)', () => {
-    // Batch DS6 cut the +12 for the town raising the Magnum Opus.
+
+  it('The Second Seat: never reaches the Magnum Opus, and Caravanserai Cities still lifts its yard outright', () => {
     const state = bench();
-    const city = town(state, 0, 4, 5);
-    slot(state, 0, 'theWallsOfLearning');
-    const walls = () =>
-      cardCityStat(state, city, 'defense')
-        .filter((line) => line.card === 'theWallsOfLearning')
-        .reduce((sum, line) => sum + line.amount, 0);
-    expect(walls()).toBe(0);
-    raise(state, city, 'university');
-    expect(walls()).toBe(6);
-    city.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
-    bumpRevision(state);
-    expect(walls()).toBe(6);
-    city.buildings = city.buildings.filter((id) => id !== 'university');
-    bumpRevision(state);
-    expect(walls()).toBe(0);
+    town(state, 0, 4, 5);
+    slot(state, 0, 'theSecondSeat');
+    expect(cardLimitLifts(state, 0, 'forum')).toEqual([
+      { card: 'theSecondSeat', max: 1 },
+    ]);
+    expect(cardLimitLifts(state, 0, 'theMagnumOpus')).toEqual([]);
+    expect(cardLimitLifts(state, 0, 'granary')).toEqual([]);
   });
 });
 
@@ -600,20 +486,6 @@ describe('great cities', () => {
 // --- the commission ---------------------------------------------------------------
 
 describe('The Lynx-Eyed Academy', () => {
-  it('counts the Academies inside the borders, as The Republic of Letters does', () => {
-    const state = bench();
-    const city = town(state, 0, 6, 5);
-    expect(commissionFigure(state, 0, 'academyHexes')).toBe(0);
-    const ring = [at(state, 7, 5), at(state, 5, 5)];
-    for (const tile of ring) raiseImprovement(tile, 'academy', state.turn);
-    bumpRevision(state);
-    expect(commissionFigure(state, 0, 'academyHexes')).toBe(2);
-    // A hex outside the borders counts for nothing.
-    raiseImprovement(at(state, 15, 10), 'academy', state.turn);
-    bumpRevision(state);
-    expect(commissionFigure(state, 0, 'academyHexes')).toBe(2);
-    expect(city.ownerId).toBe(0);
-  });
 
   it('three Academies grant a scholar and raise the yield of Academy hexes', () => {
     const state = bench();
@@ -648,5 +520,20 @@ describe('The Lynx-Eyed Academy', () => {
     for (const id of offer!.options) expect(greatPersonDef(id).family, id).toBe('scholar');
     expect(commissionFulfilledTurn(sc, 'theLynxEyedAcademy')).toBe(state.turn);
     expect(sc.slots.some((held) => held?.card === 'theLynxEyedAcademy')).toBe(false);
+  });
+
+  it('counts the Academies inside the borders, as The Republic of Letters does', () => {
+    const state = bench();
+    const city = town(state, 0, 6, 5);
+    expect(commissionFigure(state, 0, 'academyHexes')).toBe(0);
+    const ring = [at(state, 7, 5), at(state, 5, 5)];
+    for (const tile of ring) raiseImprovement(tile, 'academy', state.turn);
+    bumpRevision(state);
+    expect(commissionFigure(state, 0, 'academyHexes')).toBe(2);
+    // A hex outside the borders counts for nothing.
+    raiseImprovement(at(state, 15, 10), 'academy', state.turn);
+    bumpRevision(state);
+    expect(commissionFigure(state, 0, 'academyHexes')).toBe(2);
+    expect(city.ownerId).toBe(0);
   });
 });

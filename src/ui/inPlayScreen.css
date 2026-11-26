@@ -431,10 +431,6 @@
   --k: #56505a;
 }
 
-[data-form][data-ink='malice'] {
-  --k: var(--type-military, #a8361b);
-}
-
 [data-form][data-ink='chair'] {
   --k: rgba(232, 195, 94, 0.55);
 }
@@ -660,7 +656,6 @@
 .ip-belief,
 .ip-legacy,
 .ip-tag,
-.ip-malice,
 .ip-ability-card {
   box-sizing: border-box;
   width: 206px;
@@ -944,9 +939,6 @@
   justify-content: center;
   margin: 4px 0 0;
 }
-
-/* A malice's card and an ability's card, for the tray and the hover. */
-.ip-malice,
 .ip-ability-card {
   display: flex;
   flex-direction: column;
@@ -959,7 +951,6 @@
   box-shadow: 4px 4px 0 #0e0c10;
 }
 
-.ip-malice .ip-fig,
 .ip-ability-card .ip-fig {
   margin-top: 4px;
 }

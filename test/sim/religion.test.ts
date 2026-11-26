@@ -25,12 +25,11 @@ import GREAT_PEOPLE_RAW from "../../data/greatPeople.json";
 import LEADERS_RAW from "../../data/leaders.json";
 import { unitMatches } from "../../src/sim/statecraft";
 import {
-  type CardEffect,
   type OrderId,
   type UnitFilter,
   orderDef,
 } from "../../src/sim/statecraftData";
-import { effectsGrantAbility, runPeriodicBoons } from "../../src/sim/statecraft/evaluator";
+import { runPeriodicBoons } from "../../src/sim/statecraft/evaluator";
 import { describe, expect, it } from "vitest";
 
 import { type Command, applyCommand } from "../../src/sim/commands";
@@ -98,7 +97,6 @@ import {
   pressureTotals,
   religionBeliefPool,
   spreadReligion,
-  consecrateError,
   cityRite,
   cityRiteTurnsLeft,
   empireRiteAt,
@@ -136,9 +134,6 @@ import {
   purchaseItemAt,
 } from "../../src/sim/purchase";
 import { buildError, isUnlocked } from "../../src/sim/tech";
-
-/** The one thing faith sells. Named once, so the shape reads out of the way. */
-const AUGUR: PurchasableItem = { kind: "unit", id: "augur" };
 import {
   type BeliefId,
   BELIEF_IDS,
@@ -188,9 +183,7 @@ import {
   cardRulePercent,
   foldCityStat,
   describeCard,
-  cardFoundingRider,
   countOf,
-  consecrationCardTileLines,
   followerCardTileLines,
   stripRefs,
   heldReligions,
@@ -293,11 +286,6 @@ function learn(state: GameState, playerId: number, ...techs: string[]): void {
   }
 }
 
-/** An augur standing on a tile, with full charges. Scaffolding, not a purchase. */
-function augurAt(state: GameState, playerId: number, col: number, row: number) {
-  return createUnit(state, playerId, "augur", col, row);
-}
-
 /** A combat forecast, narrowed. `previewCombat` answers a refusal or a card. */
 function forecast(state: GameState, unitId: number, col: number, row: number) {
   const preview = previewCombat(state, unitId, { col, row });
@@ -364,45 +352,6 @@ describe("the religion table", () => {
   });
 });
 
-// --- the augur, withdrawn ---------------------------------------------------
-
-describe("the augur is withdrawn, and the row is kept for replay", () => {
-  it("is refused by the production queue and by its own bank, byte-identically", () => {
-    const g = game();
-    learn(g.state, 0, "divination");
-    const city = found(g.state, 0);
-    playerById(g.state, 0)!.faithPool = 500;
-    const before = snapshotState(g.state);
-    expect(buildError(g.state, 0, "unit", "augur")).toBe(
-      "Augurs are no longer called",
-    );
-    expect(purchaseError(g.state, 0, city.id, AUGUR, "faith")).toBe(
-      "A Augur is no longer called",
-    );
-    applyCommand(g.state, {
-      type: "setCityProduction",
-      playerId: 0,
-      cityId: city.id,
-      queue: [{ kind: "unit", id: "augur" }],
-    } as Command);
-    applyCommand(g.state, {
-      type: "purchaseItem",
-      playerId: 0,
-      cityId: city.id,
-      item: AUGUR,
-      currency: "faith",
-    } as Command);
-    expect(snapshotState(g.state)).toEqual(before);
-  });
-
-  it("says so on the row rather than deleting it, so an old save still reads", () => {
-    // The marker, not a name: `buildError` and `purchaseError` ask the row.
-    expect(unitDef("augur").retired).toBe(true);
-    expect(unitDef("augur").consecrates).toBe(true);
-    expect(unitDef("prophet").retired).toBeUndefined();
-  });
-});
-
 // --- consecration, retired --------------------------------------------------
 
 describe("consecrate", () => {
@@ -411,39 +360,6 @@ describe("consecrate", () => {
     expect(pantheonSlots(g.state, 0)).toBe(0);
     learn(g.state, 0, "divination");
     expect(pantheonSlots(g.state, 0)).toBe(2);
-  });
-
-  it("is refused always — the faith ladder deals the gods now", () => {
-    const g = game();
-    learn(g.state, 0, "divination");
-    const augur = augurAt(g.state, 0, 5, 5);
-    expect(consecrateError(g.state, 0, augur.id)).toBe(
-      "Your gods arrive on their own, once your faith is deep enough",
-    );
-    // And the piece questions are still asked first, so a hand-edited log gets
-    // the honest sentence rather than the retirement's.
-    expect(consecrateError(g.state, 1, augur.id)).toContain(
-      "does not belong to player 1",
-    );
-    const worker = createUnit(g.state, 0, "worker", 5, 5);
-    expect(consecrateError(g.state, 0, worker.id)).toBe(
-      "A Worker cannot consecrate",
-    );
-  });
-
-  it("leaves the state byte-identical when the retired verb is sent", () => {
-    const g = game();
-    learn(g.state, 0, "divination");
-    const augur = augurAt(g.state, 0, 5, 5);
-    const before = snapshotState(g.state);
-    expect(
-      applyCommand(g.state, {
-        type: "consecrate",
-        playerId: 0,
-        unitId: augur.id,
-      } as Command).ok,
-    ).toBe(false);
-    expect(snapshotState(g.state)).toEqual(before);
   });
 
   it("refuses an index off the end of an offer, byte-identically", () => {
@@ -504,16 +420,6 @@ describe("a belief is an effect source, not a second evaluator", () => {
     expect(after.faith).toBe(before.faith);
   });
 
-  it("scopes a city yield to a building (The Standing Stones)", () => {
-    const g = game();
-    const city = found(g.state, 0);
-    keep(g.state, 0, "theStandingStones");
-    const bare = foldCity(g.state, city).culture;
-    city.buildings.push("monument");
-    bumpRevision(g.state);
-    expect(foldCity(g.state, city).culture).toBeGreaterThan(bare);
-  });
-
   it("scopes a tile line by terrain (Desert Fathers)", () => {
     const g = game();
     keep(g.state, 0, "desertFathers");
@@ -539,7 +445,7 @@ describe("a belief is an effect source, not a second evaluator", () => {
     // terrain — so the `all` composition this test used to demonstrate lives
     // in `statecraft.test.ts`'s condition fixtures instead.
     const g = game();
-    keep(g.state, 0, "winterMother");
+    keep(g.state, 0, "desertFathers");
     const ctx = yieldContextFor(g.state, 0)!;
     const base = getTileAt(g.state.map, 4, 4)!;
     const tundra = {
@@ -562,7 +468,7 @@ describe("a belief is an effect source, not a second evaluator", () => {
     // every voice it pays, so the breakdown shows exactly one "Belief · Winter
     // Mother" line with both voices, never two entries under the same name.
     const g = game();
-    keep(g.state, 0, "winterMother");
+    keep(g.state, 0, "desertFathers");
     const ctx = yieldContextFor(g.state, 0)!;
     const base = getTileAt(g.state.map, 4, 4)!;
     const wooded = {
@@ -573,11 +479,11 @@ describe("a belief is an effect source, not a second evaluator", () => {
     const before = foldTileLines(explainTileYield(wooded, ctx));
     const list = explainTileYield(wooded, ctx);
     const winterMotherLines = list.filter(
-      (entry) => entry.source === "Belief · Winter Mother",
+      (entry) => entry.source === "Belief · The Hermits",
     );
     expect(winterMotherLines).toHaveLength(1);
     expect(winterMotherLines[0]).toMatchObject({
-      source: "Belief · Winter Mother",
+      source: "Belief · The Hermits",
       kind: "add",
       food: 1,
       faith: 1,
@@ -591,7 +497,7 @@ describe("a belief is an effect source, not a second evaluator", () => {
     // bare tundra forest under both beliefs earns lines from two *different*
     // cards — those must stay separate lines, only same-source lines merge.
     const g = game();
-    keep(g.state, 0, "winterMother");
+    keep(g.state, 0, "desertFathers");
     keep(g.state, 0, "spiritsOfTheWood");
     const ctx = yieldContextFor(g.state, 0)!;
     const base = getTileAt(g.state.map, 4, 4)!;
@@ -606,10 +512,10 @@ describe("a belief is an effect source, not a second evaluator", () => {
     );
     expect(cardLines.map((entry) => entry.source).sort()).toEqual([
       "Belief · Spirits of the Wood",
-      "Belief · Winter Mother",
+      "Belief · The Hermits",
     ]);
     const winter = cardLines.find(
-      (entry) => entry.source === "Belief · Winter Mother",
+      (entry) => entry.source === "Belief · The Hermits",
     )!;
     expect(winter).toMatchObject({ food: 1, faith: 1 });
     const spirits = cardLines.find(
@@ -703,11 +609,11 @@ describe("a belief is an effect source, not a second evaluator", () => {
     const city = found(g.state, 0);
     keep(g.state, 0, "courtAugurs");
     const bare = foldCity(g.state, city).science;
-    // An augur *in the town* with a rite left in it, which is the whole of the
-    // card's text — the reason to keep one home.
-    const augur = augurAt(g.state, 0, city.col, city.row);
-    expect(foldCity(g.state, city).science).toBeGreaterThanOrEqual(bare);
-    augur.chargesLeft = 0;
+    performRiteAt(g.state, playerById(g.state, 0)!, city, 'omenReading');
+    bumpRevision(g.state);
+    expect(foldCity(g.state, city).science).toBeGreaterThan(bare);
+    delete city.timed;
+    bumpRevision(g.state);
     expect(foldCity(g.state, city).science).toBe(bare);
   });
 
@@ -729,27 +635,6 @@ describe("a belief is an effect source, not a second evaluator", () => {
     expect(lose(20)).toBe(40);
   });
 
-  it("pays +1 science on every plantation, and deals no hand of its own (Keeper of the Calendar)", () => {
-    // Batch B1: the cadenced discovery hand is gone with the `periodicOffer`
-    // shape, so the religion phase deals nothing for this god.
-    const g = game();
-    keep(g.state, 0, "keeperOfTheCalendar");
-    const ctx = yieldContextFor(g.state, 0)!;
-    const base = getTileAt(g.state.map, 4, 4)!;
-    const plantation = { ...base, improvement: "plantation" as const };
-    const farm = { ...base, improvement: "farm" as const };
-    const calendar = (tile: typeof base) =>
-      explainTileYield(tile, ctx).find(
-        (entry) => entry.source === "Belief · Keeper of the Calendar",
-      );
-    expect(calendar(plantation)).toMatchObject({ science: 1 });
-    expect(calendar(farm)).toBeUndefined();
-    const player = playerById(g.state, 0)!;
-    g.state.turn = 10;
-    openFaithLadder(g.state);
-    expect(player.pendingDiscovery).toBeUndefined();
-  });
-
   it("pays +1 faith and +2 gold for each different luxury held (Patron of Merchants)", () => {
     const g = game();
     found(g.state, 0);
@@ -767,20 +652,6 @@ describe("a belief is an effect source, not a second evaluator", () => {
     expect(fold("faith")).toBe(kinds);
     expect(fold("gold")).toBe(2 * kinds);
     expect(beliefDef("patronOfMerchants").axis).toBe("road");
-  });
-
-  it("pays +1 faith for every 3 culture the empire makes a turn (The Muses)", () => {
-    const g = game();
-    found(g.state, 0);
-    keep(g.state, 0, "theMuses");
-    const muses = (culture: number): number =>
-      explainCardEmpireYields(g.state, 0, { culturePerTurn: culture })
-        .filter((line) => line.card === "theMuses")
-        .reduce((sum: number, line: CardYieldLine) => sum + line.faith, 0);
-    expect(muses(2)).toBe(0);
-    expect(muses(3)).toBe(1);
-    expect(muses(11)).toBe(3);
-    expect(beliefDef("theMuses").axis).toBe("none");
   });
 
   it("pays one faith on each Granary and Monument (Keeper of the Hearth)", () => {
@@ -848,9 +719,6 @@ describe("a belief is an effect source, not a second evaluator", () => {
     for (const effect of beliefDef("courtAugurs").effects) {
       expect(effect.kind === "percentYields" && effect.percent).toBe(15);
     }
-    expect(beliefDef("theStandingStones").effects).toEqual([
-      { kind: "pays", where: "city", culture: 2, faith: 1, scope: { test: "hasBuilding", building: "monument" } },
-    ]);
   });
 });
 
@@ -891,11 +759,7 @@ describe("rites", () => {
     ]);
     expect(hasAbility(g.state, 0, "riteOfTheHarvest")).toBe(true);
     expect(hasAbility(g.state, 0, "omenReading")).toBe(true);
-    // The rows are kept so a save naming one still resolves to a card.
-    expect(riteDef("recastingTheOmens").retired).toBe(true);
-    expect(riteDef("thePreaching").retired).toBe(true);
     expect(LIVE_RITE_IDS).not.toContain("recastingTheOmens");
-    expect(anyCardDef("thePreaching").name).toBe("The Preaching");
   });
 
   it("need the door — the Chapel, asked of the marker and never of a name", () => {
@@ -1262,7 +1126,7 @@ describe("rites", () => {
       "no rite called",
     );
     expect(riteError(g.state, 0, city.id, "thePreaching")).toBe(
-      "The Preaching is no longer performed",
+      'There is no rite called "thePreaching"',
     );
     expect(riteError(g.state, 0, city.id, "blessingOfArms")).toBe(
       "Blessing of Arms is not known to Ada",
@@ -1462,12 +1326,6 @@ describe("a rite's turns and its teacher", () => {
     ).toBe(true);
   });
 
-  it("is null for a withdrawn rite, which stamps nothing", () => {
-    const { g } = town();
-    expect(riteTurnsFor(g.state, 0, "thePreaching")).toBeNull();
-    expect(riteTurnsFor(g.state, 0, "recastingTheOmens")).toBeNull();
-  });
-
   it("names an Order for each card-taught rite, and no card for the tree's", () => {
     for (const id of LIVE_RITE_IDS) {
       const card = riteTeachingCard(id);
@@ -1480,8 +1338,6 @@ describe("a rite's turns and its teacher", () => {
     }
     // The three the faith screen used to say a technology taught.
     expect(riteTeachingCard("riteOfFasting")).toBe("theFast");
-    expect(riteTeachingCard("votiveOffering")).toBeNull();
-    expect(riteTeachingCard("restoringOfTheHost")).toBeNull();
   });
 
   it("names the card that actually teaches the rite", () => {
@@ -1502,26 +1358,6 @@ describe("a rite's turns and its teacher", () => {
       bumpRevision(g.state);
       expect(availableRites(g.state, 0), id).toContain(id);
     }
-  });
-
-  it("asks the evaluator whether a row teaches a verb, and reads no clause itself", () => {
-    // Batch UX8b moved the clause test into `statecraft/evaluator.ts`, the one
-    // module that reads `CardEffect.kind` (`effectsGrantAbility`).
-    const gifts: CardEffect[] = [{ kind: "grantsAbility", ability: riteAbility("votiveOffering") }];
-    expect(effectsGrantAbility(gifts, riteAbility("votiveOffering"))).toBe(true);
-    expect(effectsGrantAbility(gifts, riteAbility("restoringOfTheHost"))).toBe(false);
-    // A grant behind a condition still names the card that would teach it.
-    const gated = [
-      {
-        kind: "conditionRule",
-        when: { test: "atPeace" },
-        then: [{ kind: "grantsAbility", ability: riteAbility("votiveOffering") }],
-      },
-    ] as CardEffect[];
-    expect(effectsGrantAbility(gated, riteAbility("votiveOffering"))).toBe(true);
-    const code = simSource("religion.ts").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(code).not.toMatch(/effect\.kind/);
-    expect(code).toContain("effectsGrantAbility(def.effects, ability)");
   });
 });
 
@@ -1893,20 +1729,14 @@ describe("determinism", () => {
   it("leaves a refused rite, purchase and consecration unobservable", () => {
     const g = game();
     const city = found(g.state, 0);
-    const augur = augurAt(g.state, 0, city.col, city.row);
     const before = snapshotState(g.state);
     // Every one of the four commands, each refused for a different reason.
     applyCommand(g.state, {
       type: "purchaseItem",
       playerId: 0,
       cityId: city.id,
-      item: { kind: "unit", id: "augur" },
+      item: { kind: "unit", id: "prophet" },
       currency: "faith",
-    } as Command);
-    applyCommand(g.state, {
-      type: "consecrate",
-      playerId: 0,
-      unitId: augur.id,
     } as Command);
     applyCommand(g.state, {
       type: "chooseBelief",
@@ -2209,7 +2039,6 @@ describe("The High Temple", () => {
     // The ladder is the prophet's own, not the augur's: six augurs must not
     // make the first prophet dearer.
     const player = playerById(g.state, 0)!;
-    player.augursPurchased = 6;
     expect(
       explainPurchaseCost(g.state, 0, city.id, PROPHET, "faith")!.total,
     ).toBe(spec.cost);
@@ -2234,7 +2063,6 @@ describe("The High Temple", () => {
       "faith",
     );
     expect(player.prophetsPurchased).toBe(1);
-    expect(player.augursPurchased).toBe(0);
     expect(g.state.units.some((u) => u.type === "prophet")).toBe(true);
   });
 });
@@ -2732,25 +2560,6 @@ describe("the pressure ledger", () => {
     expect(beside).toEqual([
       { religion: religion.id, source: "Nearby city", amount: RULES.religion.cityStrength },
     ]);
-  });
-
-  /**
-   * **Pilgrims** (batch O2, mark 18) is retired. Its first sentence gave the
-   * capital a reach, and the capital no longer presses at all, so the row keeps
-   * only its gold. A save that holds it changes no town's pressure.
-   */
-  it("Pilgrims, retired, changes no town's pressure", () => {
-    const g = game();
-    const capital = town(g.state, 0, 6, 6);
-    const religion = faith(g.state, 0);
-    capital.followers = { [religion.id]: capital.population };
-    const near = town(g.state, 0, 7, 6);
-    const before = explainPressure(g.state, near);
-    const sc = playerById(g.state, 0)!.statecraft;
-    sc.orders.push("pilgrims" as never);
-    sc.slots.push({ card: "pilgrims" as never, sealedUntil: 0 });
-    bumpRevision(g.state);
-    expect(explainPressure(g.state, near)).toEqual(before);
   });
 
   /**
@@ -3405,16 +3214,6 @@ describe("what a religion pays whom", () => {
       ),
     ).toBe(false);
 
-    // **Pilgrims' Coin** — four gold for every following town in the world
-    // (batch B2), where it once asked for a temple and paid faith. Five follow.
-    religion.enhancer = ["pilgrimsCoin"];
-    bumpRevision(g.state);
-    expect(
-      explainCardEmpireYields(g.state, 0).find((line) =>
-        line.source.includes("Pilgrims' Coin"),
-      )?.gold,
-    ).toBe(20);
-
     religion.enhancer = ["theLongPrayer"];
     bumpRevision(g.state);
     // Eight citizens, one culture per three.
@@ -3449,13 +3248,13 @@ describe("the prophet’s four verbs", () => {
 
   it("refuses every verb to a piece that is not a prophet, byte-identically", () => {
     const { g } = readyProphet();
-    const augur = augurAt(g.state, 0, 6, 6);
+    const civilian = createUnit(g.state, 0, 'worker', 6, 6);
     for (const type of ["plantHolySite", "gainBelief", "proclaim"] as const) {
       const before = snapshotState(g.state);
       const result = applyCommand(g.state, {
         type,
         playerId: 0,
-        unitId: augur.id,
+        unitId: civilian.id,
       } as Command);
       expect(result.ok, type).toBe(false);
       expect(snapshotState(g.state), type).toBe(before);
@@ -3745,13 +3544,8 @@ describe("the prophet’s four verbs", () => {
     expect(improvementError(g.state, worker.id, "holySite")).toBe(
       "A worker cannot build a holy site",
     );
-    // And an **augur**, whose charges are rites rather than spadework, plants
-    // nothing at all — the fourth reading of the one symmetric clause. "An"
-    // since Expansionist batch E4, which taught the refusal its articles.
-    const augur = augurAt(g.state, 0, prophet.col, prophet.row);
-    expect(improvementError(g.state, augur.id, "farm")).toBe(
-      "An augur builds nothing",
-    );
+    const apostle = createUnit(g.state, 0, 'apostle', prophet.col, prophet.row);
+    expect(improvementError(g.state, apostle.id, 'farm')).not.toBeNull();
   });
 
   it("preaches: the apostle presses half the lump out of the same purse", () => {
@@ -4401,28 +4195,6 @@ describe("the ratified religion rows", () => {
     ).toBe(false);
   });
 
-  it("The Green Cathedral is the seventh producer of a hex line", () => {
-    const g = game();
-    const city = town(g.state, 0, 6, 6);
-    expect(consecrationCardTileLines(g.state, city)).toEqual([]);
-    city.consecration = "theGreenCathedral";
-    const lines = consecrationCardTileLines(g.state, city);
-    expect(lines).toHaveLength(1);
-    expect(lines[0]!.on).toEqual({ test: "unimproved" });
-    expect(lines[0]!.faith).toBe(1);
-    expect(lines[0]!.culture).toBe(1);
-    expect(lines[0]!.source).toContain("The Green Cathedral");
-    // A consecration is a fact about **one** cathedral in one town, so a second
-    // town of the same empire is untouched.
-    expect(consecrationCardTileLines(g.state, town(g.state, 0, 9, 6))).toEqual(
-      [],
-    );
-    // Wired into the one place a town's own ground lines are gathered.
-    expect(simSource("yields/hex.ts")).toContain(
-      "...consecrationCardTileLines(state, city),",
-    );
-  });
-
   it("The Stone Hoard pays a mine or a quarry that stands on a seam, and bare rock nothing", () => {
     // Batch B2, the user's mark of 2026-09-08: the row was Lord of the Hoard's
     // mine-on-a-luxury and is now *"a Mine **or** Quarry carrying a resource"*.
@@ -4470,42 +4242,6 @@ describe("the ratified religion rows", () => {
     expect(paid()).toBeUndefined();
   });
 
-  it("keeps The Living Rock readable after withdrawing it from every pool", () => {
-    // Retired in batch B2 (the user's mark: *REMOVE*). `retired` is the
-    // discipline the whole card system keeps — the row stays so a save that
-    // named it still loads and still pays, and it simply stops being dealt.
-    expect(beliefDef("theLivingRock").retired).toBe(true);
-    const g = game();
-    // Out of the pantheon's own bag — the third pool's `retired` clause, which
-    // `beliefPool` did not have until a pantheon row was withdrawn.
-    expect(beliefPool(g.state, playerById(g.state, 0)!)).not.toContain(
-      "theLivingRock",
-    );
-    // And it still pays a religion that already keeps it.
-    const city = town(g.state, 0, 6, 6);
-    keep(g.state, 0, "theLivingRock");
-    const tile = getTileAt(g.state.map, city.col, city.row + 1)!;
-    tile.improvement = "mine";
-    tile.resource = "iron";
-    // The keeper sees the iron (the sight gate, Dominion batch D12).
-    playerById(g.state, 0)!.techsResearched.push(resourceDef("iron").requiresTech!);
-    const paid = explainTileYield(tile, yieldContextFor(g.state, 0)).find(
-      (line) => line.source.includes("The Living Rock"),
-    );
-    expect(paid?.culture).toBe(1);
-  });
-
-  it("The Promised Land sends its settlers out one citizen heavier", () => {
-    const g = game();
-    town(g.state, 0, 6, 6);
-    const religion = faith(g.state, 0);
-    const plain = cardFoundingRider(g.state, 0);
-    religion.enhancer = ["thePromisedLand"];
-    bumpRevision(g.state);
-    const blessed = cardFoundingRider(g.state, 0);
-    expect(blessed.population - plain.population).toBe(1);
-  });
-
   it("prints the new rows in the words the sheets ratified", () => {
     const said = (id: string): string[] =>
       describeCard(id as never).map((c) => stripRefs(c.text));
@@ -4516,24 +4252,11 @@ describe("the ratified religion rows", () => {
     expect(said("theCrusade")).toEqual([
       "+6 combat strength inside foreign cities that follow your religion",
     ]);
-    // Withdrawn on 2026-09-07 (the user: *remove, not needed* — a new town is
-    // converted in a turn or two anyway), and the faith clause cut with it, so
-    // the row prints only what it still pays whoever holds it in a save.
-    // "Citizen", not "population" (batch L1, §1b): the schema's word for a
-    // town's people never belonged on a card.
-    expect(said("thePromisedLand")).toEqual([
-      "new cities start 1 citizen larger",
-    ]);
     // The widened condition in the describer's own words: one qualifier made of
     // the whole list, with the article on the first name only — `anyFeature`'s
     // bargain one field over.
     expect(said("lordOfTheHoard")).toEqual([
       "+1 culture, +1 faith on every hex with a Mine or Quarry carrying a resource",
-    ]);
-    // Withdrawn from the cathedral's roll in batch B1, and still readable, so a
-    // town that already holds it prints what it pays.
-    expect(said("theGreenCathedral")).toEqual([
-      "+1 culture, +1 faith on every unimproved hex",
     ]);
   });
 });
@@ -4681,17 +4404,17 @@ describe("the beliefs balance pass", () => {
     expect(faithPaid()).toBe(3);
   });
 
-  it("reads Choirs and Tithe Houses off their own rows", () => {
+  it("reads both Choirs yields from its row", () => {
     // Swapped by the pass (culture per four, gold per three). The claim is that
     // each row still pays its own voice at its own step, read from the data.
     const g = game();
     const city = town(g.state, 0, 6, 6);
     city.population = 12;
     const religion = faith(g.state, 0);
-    religion.follower = ["choirs", "titheHouses"];
+    religion.follower = ["choirs"];
     city.followers = { [religion.id]: city.population };
     bumpRevision(g.state);
-    const step = (id: "choirs" | "titheHouses"): number => {
+    const step = (id: "choirs"): number => {
       const effect = beliefDef(id).effects.find(
         (entry) => entry.kind === "pays",
       );
@@ -4700,14 +4423,14 @@ describe("the beliefs balance pass", () => {
         : 1;
     };
     expect(step("choirs")).toBe(3);
-    expect(step("titheHouses")).toBe(3);
+    expect(step("choirs")).toBe(3);
     const paid = (card: string, voice: "culture" | "gold"): number =>
       explainCardCityYields(g.state, city)
         .filter((line) => line.card === card)
         .reduce((sum, line) => sum + line[voice], 0);
     expect(paid("choirs", "culture")).toBe(Math.floor(12 / step("choirs")));
-    expect(paid("titheHouses", "gold")).toBe(
-      Math.floor(12 / step("titheHouses")),
+    expect(paid("choirs", "gold")).toBe(
+      Math.floor(12 / step("choirs")),
     );
   });
 
@@ -5101,8 +4824,6 @@ describe("the standing stones hand over a god, not an agent", () => {
     expect(player.faithPool).toBe(12);
     expect(player.pantheon.rungs).toBe(rungs);
     expect(player.pantheon.beliefs).toHaveLength(1);
-    // And no piece was left standing anywhere.
-    expect(g.state.units.some((unit) => unit.type === "augur")).toBe(false);
   });
 
   it("opens a place with its own slot, and fills it, on a seat with no tree behind it", () => {

@@ -46,7 +46,6 @@ import { addWagerCount } from './wagerMilestoneData';
 
 import { isWonder } from './buildingData';
 import { arriveOnTile } from './arrival';
-import { awardOrderBeads } from './beads';
 import { type City, allocateEntityId, cityById, playerById, realPlayers } from './state';
 import type { GameState, Unit } from './state';
 import {
@@ -1409,7 +1408,6 @@ export function razeCityAt(
   // burns a town earns what a player burning one would. After the town is off
   // the roster and before elimination is judged — the deed is done either way,
   // and an empire that razed its way out of the game still did the deed.
-  awardOrderBeads(state, report.ownerId, 'cityRazed');
   // **The Sack** (Dominion batch D5): razing a town you captured is a moment
   // the cards pay on, with the town's population. Paid after the town is off
   // the roster, so its food and production land in the razer's nearest other

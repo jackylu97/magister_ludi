@@ -15,7 +15,6 @@ import '../ui/inPlayScreen.css';
 import { IN_PLAY_MARK_IDS, IN_PLAY_MARKS, inPlayMarkDataUri } from '../art/inPlayMarks';
 import { BUILDING_IDS, isWonder } from '../sim/buildingData';
 import { GREAT_PERSON_IDS, greatPersonDef } from '../sim/greatPeopleData';
-import { MALICE_IDS, maliceDef } from '../sim/maliceData';
 import { BELIEF_IDS, RITE_IDS, beliefDef, riteDef } from '../sim/religionData';
 import { buildingDef } from '../sim/buildingData';
 import { ORDER_IDS, orderDef, orderIsDealt } from '../sim/statecraftData';
@@ -25,7 +24,6 @@ import {
   beliefTabletNode,
   edgeNode,
   legacyMedalNode,
-  maliceCardNode,
   moreEdgeNode,
   temporaryTagNode,
   wonderPlateNode,
@@ -72,11 +70,6 @@ const METERS: PlateFigure[] = [
   { voice: 'culture', amount: 3 },
   { voice: 'happiness', amount: 1 },
 ];
-const COST: PlateFigure[] = [
-  { voice: 'science', amount: -10 },
-  { voice: 'happiness', amount: -6 },
-];
-
 export function drawInPlayForms(into: HTMLElement): void {
   // The marks.
   const grid = markGrid(
@@ -92,7 +85,6 @@ export function drawInPlayForms(into: HTMLElement): void {
   const belief = BELIEF_IDS[0]!;
   const person = GREAT_PERSON_IDS[0]!;
   const rite = RITE_IDS[0]!;
-  const malice = MALICE_IDS[0]!;
   const order = ORDER_IDS.find((id) => orderIsDealt(id))!;
 
   // The top forms.
@@ -112,11 +104,10 @@ export function drawInPlayForms(into: HTMLElement): void {
 
   // The full forms, as the tray and the hover show them.
   const full = cloth(
-    block(into, 'With their text', 'The same forms with the piece’s own sentences, as the tray and the hover show them. A malice wears its own card in the council’s tray.'),
+    block(into, 'With their text', 'The same forms with the piece’s own sentences, as the tray and the hover show them.'),
   );
   figure(full, wonderPlateNode(sample('wonder', 'wonders', buildingDef(wonder).name, wonder, { sub: 'with Cusco' }), PAYS, { text: true }), 'a wonder, in the tray');
   figure(full, beliefTabletNode(sample('belief', 'beliefs', beliefDef(belief).name, belief, { sub: 'pantheon' }), METERS, { text: true }), 'a belief, in the tray');
-  figure(full, maliceCardNode(sample('malice', 'council', maliceDef(malice).name, malice), COST), 'a malice, in the tray');
 
   // The edges.
   const edges = cloth(
@@ -129,7 +120,6 @@ export function drawInPlayForms(into: HTMLElement): void {
   const column = element('div', 'ip-pile');
   edges.append(column);
   column.append(edgeNode(sample('order', 'council', orderDef(order).name, order, { chair: 1 }), PAYS, { first: true }));
-  column.append(edgeNode(sample('malice', 'council', maliceDef(malice).name, malice, { chair: 2, sub: 'malice' }), COST));
   column.append(edgeNode(sample('chair', 'council', 'an empty chair', null, { chair: 3 }), []));
   column.append(edgeNode(sample('wonder', 'wonders', buildingDef(wonder).name, wonder, { sub: 'with Cusco' }), [{ voice: 'production', amount: 11 }, { voice: 'authority', amount: 2 }]));
   column.append(edgeNode(sample('belief', 'beliefs', beliefDef(belief).name, belief, { sub: 'pantheon' }), []));

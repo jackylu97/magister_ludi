@@ -47,14 +47,12 @@ import { countRoutesAt } from '../../src/sim/routes';
 import {
   type City,
   type GameState,
-  addBuilding,
   bumpRevision,
   createUnit,
   playerById,
 } from '../../src/sim/state';
 import {
   cardCityCostRows,
-  cardRenownLines,
   cityScopeAdmits,
   describeCard,
   explainCardPercentYields,
@@ -233,42 +231,6 @@ describe('the four cards the tally opened', () => {
     expect(marketGold(second)).toBe(second.population);
   });
 
-  it('The Cosmopolitan Court — renown counted per town, and capped per town', () => {
-    const g = bench();
-    const home = plant(g.state, 0, 0);
-    const second = plant(g.state, 0, 3);
-    const abroad = plant(g.state, 1, 0);
-    for (const town of [home, second]) addBuilding(g.state, town, 'monument');
-    slot(g.state, 0, 'theCosmopolitanCourt');
-
-    const paid = (): number =>
-      cardRenownLines(g.state, 0)
-        .filter((line) => line.card === ('theCosmopolitanCourt' as OrderId))
-        .reduce((sum, line) => sum + line.amount, 0);
-    // No caravan abroad, no renown — and a domestic cart is not a foreign one.
-    expect(paid()).toBe(0);
-    send(g.state, home, second);
-    bumpRevision(g.state);
-    expect(paid()).toBe(0);
-
-    // Five carts abroad out of one town pays three: the ceiling is **per town**,
-    // which is the whole reason the trickle is counted town by town.
-    for (let i = 0; i < 5; i += 1) send(g.state, home, abroad);
-    bumpRevision(g.state);
-    expect(paid()).toBe(3);
-    // A second town earns its own three rather than sharing one allowance.
-    for (let i = 0; i < 2; i += 1) send(g.state, second, abroad);
-    bumpRevision(g.state);
-    expect(paid()).toBe(5);
-
-    // The class of town is the scope's, so a town with no culture building on
-    // its shelf earns nothing however many carts it sends.
-    const plain = plant(g.state, 0, 6);
-    for (let i = 0; i < 3; i += 1) send(g.state, plain, abroad);
-    bumpRevision(g.state);
-    expect(paid()).toBe(5);
-  });
-
   it('says what it does in trade-route words, never in road words', () => {
     const said = (id: string): string[] =>
       describeCard(id as OrderId).map((clause) => stripRefs(clause.text));
@@ -281,16 +243,8 @@ describe('the four cards the tally opened', () => {
     expect(said('theCharteredMetropolis')).toEqual([
       '+50% food, +50% production and +50% culture in every city 3 or more trade routes set out from',
     ]);
-    expect(said('theCosmopolitanCourt')).toEqual([
-      '+1 renown per turn in every city with a culture building, ' +
-        'per trade route to another empire leaving it, at most 3 per city',
-      "+3 gold on every hex carrying a great person's work, in every city with a culture building",
-    ]);
-    // The three sentences the scope could already say are printed exactly as
-    // they were, so no live card's words moved when the tally arrived.
-    expect(said('theCaravanseraiNetwork')[0]).toBe(
-      '+2 happiness in every city one of your own trade routes ends at',
-    );
+
+
   });
 
   it('registers exactly which rows write the three things C5 declared', () => {
@@ -327,7 +281,6 @@ describe('the four cards the tally opened', () => {
     // town narrowing. Scientific batch S7's The Royal Tutors also counts town
     // by town: its count, science buildings, can only be asked of a town.
     expect(writers((effect) => effect.kind === 'renown' && effect.within === 'city')).toEqual([
-      'theCosmopolitanCourt',
       'theRoyalTutors',
     ]);
     expect(
@@ -337,6 +290,6 @@ describe('the four cards the tally opened', () => {
           effect.count === 'foreignTradeRoutes' &&
           effect.within === 'city',
       ),
-    ).toEqual(['theCosmopolitanCourt']);
+    ).toEqual([]);
   });
 });

@@ -1,3 +1,5 @@
+import { useFixtures } from '../sim/boardTileYieldsFixtures';
+useFixtures();
 // @ts-expect-error Node is provided by the test runner, outside the browser TS target.
 import { readFileSync } from 'node:fs';
 // @ts-expect-error Node is provided by the test runner, outside the browser TS target.
@@ -20,7 +22,7 @@ import { discardSlates, economyStamp } from '../../src/sim/slate';
 import { orderDef } from '../../src/sim/statecraftData';
 
 function fixture(seat: number) {
-  const path = new URL('../../scripts/input-latency/fixtures/turn120.json.gz', import.meta.url);
+  const path = new URL('../fixtures/tileYieldCache.json.gz', import.meta.url);
   const { state } = JSON.parse(gunzipSync(readFileSync(path)).toString()) as { state: GameState };
   const price = vi.fn(foldTile);
   const cache = new BoardTileYields(price);
@@ -118,9 +120,9 @@ describe('tile yields on the board', () => {
     expect(sample().values).toEqual(seenTileYields(state, 0, sample().tiles));
   });
 
-  it('updates resource tiles when a garrison leaves a city under The Soldier-Farmers', () => {
+  it('updates resource tiles when a garrison leaves a city under Rule input 1', () => {
     const { state, price, draw, sample } = fixture(0);
-    const card = 'dominionTheSoldierFarmers';
+    const card = 'commerceOpenMarket';
     (state.players[0]!.timed ??= []).push({ card, expiresTurn: state.turn + 1, effect: orderDef(card).effects[0]! });
     bumpRevision(state);
     draw();

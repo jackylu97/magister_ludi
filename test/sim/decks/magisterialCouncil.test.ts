@@ -452,6 +452,7 @@ function bodyOf(file: string, name: string): string {
   return new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`).exec(text)?.[0] ?? '';
 }
 
+
 describe('the seams of the council', () => {
   it('pays the adoption moment in one place, after the re-seating and the Triumph and before the Doctrine draw', () => {
     const payers = Object.entries(SOURCES).filter(([, text]) =>

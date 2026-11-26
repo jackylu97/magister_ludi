@@ -1,3 +1,5 @@
+import { useFixtures } from './aiTacticsFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 import { aiConfigFor } from '../../src/ai/aiConfig';
 import { foldTerms } from '../../src/ai/decision';
@@ -88,7 +90,7 @@ describe('shared tactical positions', () => {
 
   it('carries repeated-attack strength and earned experience into a follow-up', () => {
     const state = board();
-    state.players[0]!.statecraft.doctrines.push('weightOfNumbers' as DoctrineId);
+    state.players[0]!.statecraft.doctrines.push('theApoikia' as DoctrineId);
     const first = createUnit(state, 0, 'archer', 5, 5);
     const second = createUnit(state, 0, 'archer', 6, 4);
     const enemy = createUnit(state, 1, 'spearman', 6, 5);
@@ -104,7 +106,7 @@ describe('shared tactical positions', () => {
   });
   it('caps kill healing before taking the counter', () => {
     const state = board();
-    state.players[0]!.statecraft.slots.push({ card: 'theOathBound' as OrderId, sealedUntil: state.turn });
+    state.players[0]!.statecraft.slots.push({ card: 'commerceOpenMarket' as OrderId, sealedUntil: state.turn });
     const mine = createUnit(state, 0, 'spearman', 5, 5);
     mine.hp = 95;
     const enemy = createUnit(state, 1, 'warrior', 6, 5);
@@ -463,7 +465,7 @@ describe('bounded tactical planning', () => {
 describe('tactical dependencies at execution', () => {
   it('includes banked gold when an Order uses it for combat strength', () => {
     const state = board();
-    state.players[0]!.statecraft.slots.push({ card: 'warBonds' as OrderId, sealedUntil: state.turn });
+    state.players[0]!.statecraft.slots.push({ card: 'commerceSaltTithes' as OrderId, sealedUntil: state.turn });
     const mine = createUnit(state, 0, 'spearman', 5, 5);
     createUnit(state, 1, 'warrior', 6, 5);
     recomputeAllVisibility(state);

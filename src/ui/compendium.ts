@@ -127,7 +127,6 @@ import { describeResourceSignature } from '../sim/resourceEffects';
 import { RULES } from '../sim/rulesData';
 import {
   type RefKind,
-  SLOT_WORDS,
   anyCardDef,
   BUILDING_KIND_PAGES,
   IMPROVEMENT_KIND_PAGES,
@@ -218,31 +217,17 @@ import { setDescriptorText } from './keywords';
 import { renderPamphletBody } from './pamphlet';
 import { SHELF_INTROS } from './compendiumShelves';
 import { CONCEPT_ENTRIES, INTRO_ENTRIES } from './compendiumText';
-import { HAMMER, YIELD_GLYPH, eraWord, figure, percentFigure, signedFigure } from './figures';
+import { YIELD_GLYPH, eraWord, figure, percentFigure, signedFigure } from './figures';
 import {
   type BeadCardId,
-  BEAD_ENDEAVOUR_IDS,
-  BEAD_FEAT_IDS,
   BEAD_GRANT_IDS,
-  BEAD_QUEST_IDS,
-  BEAD_RECKONING_IDS,
   BEAD_RULES,
   anyBeadDef,
 } from '../sim/beadData';
-import { BEAD_FAMILY_MARK, deckEraWord } from './beadsScreen';
-import { MALICE_IDS, type MaliceId, maliceDef } from '../sim/maliceData';
-import {
-  WAGER_AGES,
-  WAGER_IDS,
-  type WagerId,
-  wagerAgeIndex,
-  wagerBar,
-  wagerDealtInAge,
-  wagerDef,
-} from '../sim/wagerData';
+import { BEAD_FAMILY_MARK } from './beadsScreen';
+
 import { BEAD_GLYPH, beadMarkNode } from './newsMark';
-import { WAGER_LINE_NAME } from './wagerSheet';
-import { describeBeadBoon } from '../sim/beads';
+
 import { AXIS_MARK } from './religionScreen';
 import { riteTeachingCard } from '../sim/religion';
 import { resourceMarkNode } from './resourceMark';
@@ -283,7 +268,6 @@ export type CompendiumSectionId =
   // The deck was owed a shelf from G2 — every other data table in the game has
   // one — and the malice's arrives with it, which is what made the two one pass.
   | 'wager'
-  | 'malice'
   // **The leaders** (batch L2a, `docs/flags.md` (dddd)). One shelf rather than
   // two: a figure's own line and the twelve cards of its deck are the same
   // choice made at the same moment, and a reader deciding who to play needs them
@@ -430,7 +414,6 @@ const SECTION_NAMES: readonly (readonly [CompendiumSectionId, string])[] = [
   ['triumph', 'Triumphs'],
   ['bead', 'The Bead Race'],
   ['wager', 'The Wager'],
-  ['malice', 'Malices'],
   ['leader', 'Leaders'],
   ['meter', 'The Meters'],
   ['trade', 'Trade'],
@@ -549,7 +532,7 @@ const HILLS_WAIVER_WORDS: Record<HillsWaiver, string> = {
  */
 function badgeClassOf(def: UnitDef): string {
   if (def.greatWork === true) return 'greatPerson';
-  if (def.consecrates === true || def.purges === true) return 'religious';
+  if (def.purges === true) return 'religious';
   return def.modelClass;
 }
 
@@ -2543,7 +2526,6 @@ function orderEntry(id: OrderId): CompendiumEntry {
           : `${BAND_WORDS[def.band] ?? ''} ${def.lastBand === def.band + 1 ? 'and' : 'to'} ${BAND_WORDS[def.lastBand] ?? ''}`,
       ),
       ...(def.slot === undefined ? [] : row('Slot it fitted', def.slot)),
-      ...(def.pool === undefined ? [] : row('Draft pool, retired', def.pool)),
       // **How often it turns up** (the levelling ruling of 2026-09-04). A draft
       // weighs its bag by this and by nothing else, and passing on a hand
       // raises what the next one is likely to hold — so a player who is told
@@ -2896,138 +2878,20 @@ function beadRulesEntry(): CompendiumEntry {
     flavor: null,
   };
 }
-
-/** One bead card — a feat, a race project, a quest, a reckoning or a reward. */
+/** Describe a current bead grant and how to earn it. */
 function beadEntry(id: BeadCardId): CompendiumEntry {
-  const { kind, def } = anyBeadDef(id);
-  const age = 'age' in def && typeof def.age === 'number' ? def.age : null;
-  const boon = 'boon' in def ? def.boon : undefined;
+  const { def } = anyBeadDef(id);
   const family = BEAD_FAMILY_MARK[def.family];
-  const clauses: CompendiumClause[] = [{ text: def.text }];
-  // A reward has no deed, so its own sentence leads: what hands it over.
-  if ('source' in def && typeof def.source === 'string') {
-    clauses.unshift({ text: def.source });
-  }
-  // What it pays, in the words the Beads screen prints; then the halves of the
-  // ratified card this build has not made, and the reason a row is unreachable.
-  // Spread rather than rebuilt: a `CardClause` *is* a `CompendiumClause` minus
-  // the note flag, and copying it field by field is how a deferred half comes to
-  // be dropped the day the vocabulary grows one.
-  for (const paid of describeBeadBoon(boon ?? {})) clauses.push({ ...paid });
-  for (const line of def.deferred ?? []) clauses.push({ text: line, deferred: true });
-  if (def.dormant !== undefined) clauses.push({ text: def.dormant, note: true });
-  // **A withdrawn row keeps its page and says so**, which is the ruling's own
-  // reading of what "kept for the record" means: a bead somebody earned in an
-  // older game still has to be a page somewhere. The book's other kinds are not
-  // consistent about this — a withdrawn building has no page at all, a withdrawn
-  // Order has an ordinary one — and the simplest thing that is true of every
-  // bead is a note, on the retired rite's precedent one shelf over ("nobody —
-  // withdrawn"). It reads off the field rather than off a list of ids, so the
-  // day another row is withdrawn its page says so with no edit here.
-  if (def.retired === true) {
-    clauses.push({
-      text: 'Withdrawn: this is no longer dealt, raced for or earned. A game that earned the bead before it was withdrawn keeps it.',
-      note: true,
-    });
-  }
-
-  // A **repeatable** reward says so instead of saying "once per empire", which
-  // would be the eyebrow contradicting the card underneath it: the four bead
-  // Orders mint theirs every time the deed is done (`BeadGrantDef.repeatable`).
-  const kindWord =
-    kind === 'grant' && (def as { repeatable?: boolean }).repeatable === true
-      ? 'a reward, every time it is earned'
-      : BEAD_KIND_WORD[kind];
-  // A withdrawn row is never dealt, so its eyebrow must not say which age deals
-  // it. It says what class of thing it was and that it is gone.
-  const scope = def.retired === true
-    ? `${kindWord}, withdrawn`
-    : kind === 'feat'
-      ? (def as { once: 'game' | 'age' }).once === 'age'
-        ? 'a first in the world, once in each age'
-        : 'a first in the world, once per game'
-      : age === null
-        ? kindWord
-        : `${kindWord}, dealt in ${deckEraWord(age)}`;
-
-  const rows: CompendiumRow[] = [{ label: 'Family', figures: family.word }];
-  if (kind === 'endeavour') {
-    rows.push({ label: 'Production cost', figures: `${figure((def as { cost: number }).cost)}${HAMMER}` });
-  }
   return {
-    id: compendiumId('bead', id),
-    section: 'bead',
-    name: def.name,
-    eyebrow: scope,
+    id: compendiumId('bead', id), section: 'bead', name: def.name,
+    eyebrow: def.repeatable ? 'a reward, every time it is earned' : 'a reward, once per empire',
     mark: { kind: 'glyph', glyph: family.glyph },
-    rows,
-    clauses,
-    flavor: 'flavor' in def && typeof def.flavor === 'string' ? def.flavor : null,
+    rows: [{ label: 'Family', figures: family.word }],
+    clauses: [{ text: def.source }, { text: def.text }], flavor: null,
   };
 }
-
-/** What class of row a bead card came off, in a player's word. */
-const BEAD_KIND_WORD: Record<string, string> = {
-  feat: 'a first in the world',
-  endeavour: 'a race project',
-  quest: 'a deed',
-  reckoning: 'the age’s snapshot',
-  grant: 'a reward, once per empire',
-};
-
 function beadEntries(): CompendiumEntry[] {
-  return [
-    beadRulesEntry(),
-    ...BEAD_FEAT_IDS.map(beadEntry),
-    ...BEAD_ENDEAVOUR_IDS.map(beadEntry),
-    ...BEAD_QUEST_IDS.map(beadEntry),
-    ...BEAD_RECKONING_IDS.map(beadEntry),
-    // The fifth class (Entry LVIII): the beads a thing hands over. Last, because
-    // they are never dealt and a reader looking for the table's cards wants the
-    // four that are.
-    ...BEAD_GRANT_IDS.map(beadEntry),
-  ];
-}
-
-/**
- * One card of the wager deck (batch G3; owed since G2, `docs/wager.md` §8).
- *
- * Every other data table in the game has a shelf and this one did not, which is
- * the whole reason it is here — the rows already carry a `note` written for a
- * reader and the bars are the balance. Nothing on the page is prose about a
- * number: the sentence is the row's own, and the figures are the row's own,
- * interpolated.
- */
-function wagerEntry(id: WagerId): CompendiumEntry {
-  const def = wagerDef(id);
-  const family = BEAD_FAMILY_MARK[def.family];
-  const clauses: CompendiumClause[] = [{ text: def.note }];
-  for (const line of def.deferred ?? []) clauses.push({ text: line, deferred: true });
-  // A compound card's bar is *how many of its clauses hold at once*, so the ages
-  // carry the clauses' own figures rather than one number that would mean
-  // nothing on its own. Joined the way the worksheet joins them.
-  const barsAt = (age: number): string =>
-    def.reads.shape === 'clauses'
-      ? def.reads.clauses
-          .map((clause) => figure(clause.bars[wagerAgeIndex(age)] ?? 0))
-          .join(' · ')
-      : figure(wagerBar(id, age));
-  const rows: CompendiumRow[] = [{ label: 'Family', figures: family.word }];
-  for (const age of WAGER_AGES) {
-    if (!wagerDealtInAge(id, age)) continue;
-    rows.push({ label: `The bar in ${deckEraWord(age as never)}`, figures: barsAt(age) });
-  }
-  const kindWord = def.kind === 'flow' ? 'counted across the age' : 'read off the board';
-  return {
-    id: compendiumId('wager', id),
-    section: 'wager',
-    name: def.name,
-    eyebrow: `${WAGER_LINE_NAME[def.line]} · a bar ${kindWord}`,
-    mark: { kind: 'glyph', glyph: family.glyph },
-    rows,
-    clauses,
-    flavor: null,
-  };
+  return [beadRulesEntry(), ...BEAD_GRANT_IDS.map(beadEntry)];
 }
 
 /**
@@ -3100,32 +2964,6 @@ function leaderEntry(id: LeaderId): CompendiumEntry {
     rows: [],
     clauses,
     flavor: null,
-  };
-}
-
-/**
- * One malice (batch G3, `docs/wager.md` §4).
- *
- * The row's `note` leads — what it does to your realm, in a first-time player's
- * words — and the clauses under it are the card's own effects through
- * `describeCard`, the same describer the chair's hover and the Ledger's line
- * come out of. A malice is a card in every sense the vocabulary cares about, so
- * its page is built exactly as an Order's is; what its eyebrow says instead of a
- * pool is the chair it takes, because that is the half of the punishment the
- * effect does not state.
- */
-function maliceEntry(id: MaliceId): CompendiumEntry {
-  const def = maliceDef(id);
-  const clauses: CompendiumClause[] = [{ text: def.note }, ...cardClauses(id)];
-  return {
-    id: compendiumId('malice', id),
-    section: 'malice',
-    name: def.name,
-    eyebrow: `a malice, in ${withArticle(SLOT_WORDS[def.chair])} chair`,
-    mark: { kind: 'glyph', glyph: '✕' },
-    rows: [],
-    clauses,
-    flavor: def.flavor,
   };
 }
 
@@ -3474,11 +3312,6 @@ export function compendiumSections(): CompendiumSection[] {
   for (const id of GREAT_PERSON_IDS) push(greatPersonEntry(id));
   for (const id of TRIUMPH_IDS) push(triumphEntry(id));
   for (const entry of beadEntries()) push(entry);
-  // **The wager deck and the malice deck** (batch G3): the two tables that were
-  // walked by no shelf. In file order, like every other generated shelf, so the
-  // book's order is the data's own.
-  for (const id of WAGER_IDS) push(wagerEntry(id));
-  for (const id of MALICE_IDS) push(maliceEntry(id));
   // **The leaders** (batch L2a): one page a figure, carrying its own line and
   // all twelve cards of its deck. In sheet order, like every other generated
   // shelf, so the book's order is the data's own.

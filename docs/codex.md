@@ -6,59 +6,13 @@ theme vocabulary (Entry LII) is the reorganisation. † marks a deferred row._
 
 | taxonomy | themes | cards |
 |---|---|---|
-| The Orders’ lines (`line`) | 12 | 230 |
-| Religion’s axes (`axis`) | 9 | 47 |
-| Great-person families (`family`) | 5 | 80 |
-| Bead families (`family` + `system`) | 4 | 51 |
-| Unclaimed by any taxonomy | — | 114 |
+| The Orders’ lines (`line`) | 0 | 0 |
+| Religion’s axes (`axis`) | 9 | 38 |
+| Great-person families (`family`) | 5 | 157 |
+| Bead families (`family` + `system`) | 4 | 9 |
+| Unclaimed by any taxonomy | — | 760 |
 
 ## The Orders’ lines (`line`)
-
-### forge — 58 cards
-- **culture · Doctrine** (12): Blitz · Hegemony · Mountain Hold · The Burning Way · The Great Warring Tribes · The Horse-Tribes · The Iron Price · The Levée en Masse · The Sacred Path · The Standing Army · The Triumphal Way · The Woodwrights
-- **culture · Order** (46): Conscription · Decisive Blows · Drums of War · Field Hospitals · Field Surgeons · Forced March · Forced Marches · Garrison State (retired) · Horse Lords (retired) · Knightly Orders · Manufactories · March Discipline · Master Masons · Ore Tithes · Quarrymen's Guild · Siege Doctrine · Skirmishers' Creed · Statute Labour (retired) · The Arsenal Law · The Banner-Call · The Casus Belli · The Deep Seams · The Foundry Days · The Guild Compact (retired) · The King's Road · The Legion · The Marshals · The Marshals' Purse · The Masons' Lodge (retired) · The Master Builders · The Muster Roll (retired) · The Muster Rolls · The Oath-Bound · The Quartermasters (retired) · The Reckless Levy · The Salted Earth · The Shield Wall (retired) · The Siege Train · The Tithe of Iron · The Toolmakers' Charter · The Vigil Charter · The War Chest · The Wonder-Feasts · The Workshops’ Rule · Triumphs (retired) · Vanguard (retired)
-
-### caravan — 37 cards
-- **culture · Doctrine** (5): Mare Nostrum · Thalassocracy · The Gilded Court · The Grand Bazaar · The Sea Charter
-- **culture · Order** (32): Admiralty · Chartered Companies · Foreign Quarters (retired) · Harbour Dues · Harbourmasters · Ledger-Keepers · Provincial Mints · Publicani (retired) · Salt Tithes · Silk Roads · Sumptuary Laws · The Assay · The Assayer’s Rule · The Coin Charter · The Counting Houses · The Dry Docks (retired) · The Escorted Roads · The Exchange Charter · The Exchequer · The Factor Houses (retired) · The Golden Scales · The Long Roads (retired) · The Mint Charter · The Nets’ Blessing · The Provisioners · The Salt Road (retired) · The Salting Houses (retired) · The Shipwright Shores · The Silk Exchange · The Tax Farm · The Wayhouses · Weights & Measures
-
-### green — 31 cards
-- **culture · Doctrine** (9): Bread and Circuses · Pax Imperia · Pax Magistri · River Kings · The Gentle Yoke · The Hermit Crown · The Scattered Hearths · The Wandering Court · The Yeomanry
-- **culture · Order** (22): Bread Alone (retired) · Common Granary · Festival Days · First Fruits · Granary Levies · Hearth Songs (retired) · Terraced Hillsides · The Broad Acres · The Grain Dole · The Grain Fleet · The Granary Laws · The Greenwood Law (retired) · The Harvest Home · The Harvest Songs · The King's Table · The Old Ways · The Orchard Tithe · The Quiet Fields (retired) · The Unbroken Land · Tithe Barns (retired) · Universal Suffrage · Village Fairs
-
-### procession — 31 cards
-- **culture · Doctrine** (6): Cuius Regio · Divine Inspiration (retired) · Religious Mandate (retired) † · The Great Litany · The Pilgrim Ways · The Tithe
-- **culture · Order** (25): Cathedral Chapters · Census of Souls · Fire-Keepers · First Fruits (retired) · First Rites · Lamplighters · Mandate of Heaven · Pilgrim Roads · Rites of Passage · Sanctuary (retired) · The Almshouse Charter · The Cantors’ Rule · The Choir · The Congregation (retired) · The Consistory · The Final Proclamation · The Golden Censer · The Inquisition · The Jubilee (retired) · The Pilgrim's Purse (retired) · The Rites Charter · The Sacred Ground · The Saints' Fields · The Votive Tally · Wayside Shrines
-
-### star — 23 cards
-- **culture · Doctrine** (2): The Encyclopaedia · The Natural Philosophers
-- **culture · Order** (21): Court Astronomers (retired) · Curious Elders (retired) · Printing Houses · Scholars' Stipend · Scholastics · Star-Gazers · The Almanac · The Almoners' Book (retired) · The Census Eternal · The Colleges’ Rule · The Drafting Halls · The Encyclopaedists · The Great Enquiry · The Lamp Kept Lit · The Lyceum · The Scholars’ Rule · The Scribes' Hall · The Scriveners · The Scriveners' Charter · The Stargazers' Charter · The Tally Sticks
-
-### court — 19 cards
-- **culture · Doctrine** (1): The Muses' Call
-- **culture · Order** (18): Patrons · The Almanac of Hours · The Bell-Founders (retired) · The Compact of Chairs · The First Chair · The Great Clock · The Groundskeepers · The Guild of Masons · The High Chancery · The Last Laurels · The Laureate · The Laureates’ Rule · The Magister's Court † · The Master's Presence · The Reliquary Rolls · The Salon · The Triumph · The Wild Chair
-
-### hunt — 9 cards
-- **culture · Doctrine** (1): Wolf-Mother's Pact
-- **culture · Order** (8): Blooded Spears · Border Ballads (retired) · Camp Followers · Spoils of the Wild · The Ballad-Weavers · The Last Hunt · The Wolf-Standard (retired) · Wolf-Runners (retired)
-
-### charter — 9 cards
-- **culture · Doctrine** (1): The Founders' Charter
-- **culture · Order** (8): Charter Towns (retired) · The Census · The Charter of the Marches (retired) · The Elders' Writ · The Founding Oath · The Marches · The Prize Grounds (retired) · The Senatus
-
-### wayfarers — 5 cards
-- **culture · Doctrine** (2): Athenaeum of the Road (retired) · Master of Maps
-- **culture · Order** (3): Far Runners · The Cartographers · The Far Charts
-
-### ploughshare — 4 cards
-- **culture · Order** (4): Cistern Works · River Wardens (retired) · The Reeve’s Bell · The Waterwrights' Charter
-
-### highlands — 2 cards
-- **culture · Doctrine** (1): The Deep Delving
-- **culture · Order** (1): Hill Forts
-
-### tide — 2 cards
-- **culture · Order** (2): Boatwrights · Fish Weirs
 
 ## Religion’s axes (`axis`)
 
@@ -67,109 +21,92 @@ theme vocabulary (Entry LII) is the reorganisation. † marks a deferred row._
 - **faith · follower** (5): Common Table · Feast Days · Harvest Blessing · Temple Spires · The Open Kitchen
 - **faith · pantheon** (3): Goddess of the Harvest · Keeper of the Hearth · Vineyard Rites
 
-### stone — 7 cards
-- **faith · enhancer** (2): Ecclesia · Reliquaries
-- **faith · follower** (1): Guild of the Faithful
-- **faith · pantheon** (4): Ancestor Worship · The Living Rock (retired) · The Standing Stones · The Stone Hoard
-
-### sky — 6 cards
-- **faith · enhancer** (2): The Pulse of Bells · The Scriptoria
-- **faith · follower** (2): Cathedrals of the Sky · Minarets
-- **faith · pantheon** (2): Keeper of the Calendar · Star Readers
-
 ### war — 6 cards
 - **faith · enhancer** (3): Holy Order · Inquisition · The Crusade
 - **faith · follower** (1): Warrior Monks
 - **faith · pantheon** (2): God of the Forge · Rites of Blood
 
-### road — 6 cards
-- **faith · enhancer** (4): Itinerant Preachers · Pilgrims' Coin · The Long Road · The Promised Land (retired)
-- **faith · follower** (1): Pilgrimage
-- **faith · pantheon** (1): Oracle of the Crossroads
+### sky — 5 cards
+- **faith · enhancer** (2): The Pulse of Bells · The Scriptoria
+- **faith · follower** (2): Cathedrals of the Sky · Minarets
+- **faith · pantheon** (1): Star Readers
 
-### water — 4 cards
-- **faith · enhancer** (1): Sacred Cartography
-- **faith · follower** (1): Holy Water
-- **faith · pantheon** (2): Lord of the Sea · River Mother
+### stone — 5 cards
+- **faith · enhancer** (2): Ecclesia · Reliquaries
+- **faith · follower** (1): Guild of the Faithful
+- **faith · pantheon** (2): Ancestor Worship · The Stone Hoard
 
-### sun — 4 cards
-- **faith · enhancer** (1): The Long Prayer
-- **faith · follower** (2): Lamps of the Shrine · The Eternal Flame
-- **faith · pantheon** (1): Desert Fathers
+### road — 4 cards
+- **faith · enhancer** (2): Itinerant Preachers · The Long Road
+- **faith · pantheon** (2): Oracle of the Crossroads · Patron of Merchants
 
 ### wild — 3 cards
 - **faith · pantheon** (3): Herd Gods · Lady of the Hunt · Spirits of the Wood
 
-### frost — 2 cards
+### sun — 3 cards
+- **faith · enhancer** (1): The Long Prayer
+- **faith · follower** (1): The Eternal Flame
+- **faith · pantheon** (1): The Hermits
+
+### water — 2 cards
+- **faith · pantheon** (2): Lord of the Sea · River Mother
+
+### frost — 1 cards
 - **faith · follower** (1): The Quiet Hours
-- **faith · pantheon** (1): Winter Mother
 
 ## Great-person families (`family`)
 
-### merchant — 17 cards
-- **renown · person (Æra 2)** (4): Aššur-idī · Ea-nāṣir · Kushim · Lamassī
-- **renown · person (Æra 3)** (5): Crassus · Jang Bogo · Nanaivandak · Zhang Qian · Zoskales
-- **renown · person (Æra 4)** (4): Benjamin of Tudela · Francesco Datini · Ibn Baṭṭūṭa · Marco Polo
-- **renown · person (Æra 5)** (4): Cosimo de' Medici · Gracia Mendes Nasi · Jakob Fugger · Zheng He
+### artist — 33 cards
+- **renown · person (Æra 2)** (10): Aesop · Enheduanna · Exekias · Hesiod · Homer · Ilimilku · Sappho · Sin-lēqi-unninni · Telesilla · Thutmose the Sculptor
+- **renown · person (Æra 3)** (10): Auvaiyar · Cai Yan · Kālidāsa · Phidias · Qu Yuan · Sima Qian · Sophocles · Tiruvalluvar · Virgil · Wang Xizhi
+- **renown · person (Æra 4)** (11): Christine de Pizan · Dante Alighieri · Dürer · Ferdowsi · Hildegard of Bingen · Li Bai · Li Qingzhao · Michelangelo · Murasaki Shikibu · Rūmī · Sei Shōnagon
+- **renown · person (Æra 5)** (2): Bashō · Sor Juana
 
-### scholar — 16 cards
-- **renown · person (Æra 2)** (4): Ahmes · Imhotep · Kidinnu · Ptahhotep
-- **renown · person (Æra 3)** (4): Archimedes · Eratosthenes · Hypatia · Zhang Heng
-- **renown · person (Æra 4)** (4): Ibn Sīnā · Shen Kuo · al-Khwārizmī · Āryabhaṭa
-- **renown · person (Æra 5)** (4): Copernicus · John Dee · Paracelsus · Tycho Brahe
+### general — 32 cards
+- **renown · person (Æra 2)** (10): Ahmose son of Ebana · Deborah · Djehuty · Fu Hao · Leonidas · Piyamaradu · Piye · Sinuhe · Sun Tzu · Tomyris
+- **renown · person (Æra 3)** (10): Boudica · Chanakya · Gaius Marius · Han Xin · Hannibal · Julius Caesar · Modu Chanyu · Spartacus · Trưng Trắc · Zhuge Liang
+- **renown · person (Æra 4)** (11): Amina of Zazzau · Belisarius · El Cid · Gajah Mada · Jan Žižka · Lautaro · Nzinga of Ndongo · Subutai · Tlacaelel · Tomoe Gozen · Yi Sun-sin
+- **renown · person (Æra 5)** (1): Gustavus Adolphus
 
-### artist — 16 cards
-- **renown · person (Æra 2)** (4): Enheduanna · Homer · Ilimilku · Sin-lēqi-unninni
-- **renown · person (Æra 3)** (4): Phidias · Qu Yuan · Sappho · Sima Qian
-- **renown · person (Æra 4)** (4): Murasaki Shikibu · Rūmī · Sei Shōnagon · Snorri Sturluson
-- **renown · person (Æra 5)** (4): Bashō · Christine de Pizan · Dürer · Sor Juana
+### engineer — 31 cards
+- **renown · person (Æra 2)** (10): Amenhotep son of Hapu · Anacharsis · Artachaees · Bezalel · Imhotep · Ineni · Lu Ban · Pushyagupta · Senenmut · Sunshu Ao
+- **renown · person (Æra 3)** (10): Amanitore · Archimedes · Cai Lun · Gyōki · Hemiunu · Hero of Alexandria · Li Bing · Vitruvius · Zheng Guo · al-Hasan ibn Sulayman
+- **renown · person (Æra 4)** (10): Filippo Brunelleschi · Guo Shoujing · Jang Yeong-sil · Johannes Gutenberg · Leonardo · Mimar Sinan · Su Song · Taqī al-Dīn · Villard de Honnecourt · al-Jazarī
+- **renown · person (Æra 5)** (1): Vaucanson
 
-### general — 16 cards
-- **renown · person (Æra 2)** (4): Ahmose son of Ebana · Deborah · Piyamaradu · Sinuhe
-- **renown · person (Æra 3)** (4): Boudica · Han Xin · Hannibal · Spartacus
-- **renown · person (Æra 4)** (4): El Cid · Jan Žižka · Subutai · Tomoe Gozen
-- **renown · person (Æra 5)** (4): Gustavus Adolphus · Lautaro · Nzinga of Ndongo · Yi Sun-sin
+### scholar — 31 cards
+- **renown · person (Æra 2)** (10): Ahmes · Anaximander · Baudhāyana · Hippocrates · Kidinnu · Peseshet · Pāṇini · Solon · Tapputi · Thales of Miletus
+- **renown · person (Æra 3)** (10): Aristotle · Ban Zhao · Eratosthenes · Euclid · Hypatia · Ibn Sīnā · Maria Hebraea · Omar Khayyam · Ptahhotep · Zhang Heng
+- **renown · person (Æra 4)** (11): Brahmagupta · Copernicus · Ibn Khaldun · Ibn al-Haytham · John Dee · Maimonides · Paracelsus · Roger Bacon · Tycho Brahe · al-Khwārizmī · Āryabhaṭa
 
-### engineer — 15 cards
-- **renown · person (Æra 2)** (4): Amenhotep son of Hapu · Bezalel · Hemiunu · Senenmut
-- **renown · person (Æra 3)** (4): Amanitore · Li Bing · Pushyagupta · Vitruvius
-- **renown · person (Æra 4)** (3): Su Song · Villard de Honnecourt · al-Jazarī
-- **renown · person (Æra 5)** (4): Leonardo · Mimar Sinan · Taqī al-Dīn · Vaucanson
+### merchant — 30 cards
+- **renown · person (Æra 2)** (10): Aššur-idī · Colaeus of Samos · Ea-nāṣir · Fan Li · Hanno the Navigator · Harkhuf · Iddin-Marduk · Kushim · Lamassī · Wenamun
+- **renown · person (Æra 3)** (10): Anāthapiṇḍika · Crassus · Jang Bogo · Lü Buwei · Marcus Ulpius Yarhai · Nanaivandak · Sang Hongyang · Widow Qing of Ba · Zhang Qian · Zoskales
+- **renown · person (Æra 4)** (10): Aḥmad ibn Mājid · Benjamin of Tudela · Fatima al-Fihri · Francesco Datini · Gracia Mendes Nasi · Ibn Jubayr · Jacques Cœur · Jakob Fugger · Marco Polo · Willem Beukelszoon
 
 ## Bead families (`family` + `system`)
 
-### culture — 24 cards
-- **beads · endeavour** (3): The Cathedral of the Age · The Exposition · The Great Games
-- **beads · feat** (7): The First Artist · The First Faith · The First General · The First Marvel · The First Merchant · The First Scholar · The Great City
-- **beads · quest** (10): The Apostle (religion) · The Builder † (wonders) · The Dynasty (great people) · The Enhancer (religion) · The Hierophant (religion) · The Laureate's Court (great people) · The Legacy † (great people) · The Long Reign † (Statecraft) · The Metropolis (cities) · Three of the Age † (wonders)
-- **beads · reckoning** (4): The Greatest City · The Most Called · The Most Marvels · The Widest Faith
+### science — 5 cards
+- **beads · grant** (5): The Closing Work · The Codex · The Star Chart · The Turning Heavens · The Wager of the Lamp
 
-### economic — 11 cards
-- **beads · endeavour** (2): The Grand Caravan · The Mint †
-- **beads · quest** (8): The Breadbasket (cities) · The Forge-City (cities) · The Founder (cities) · The Road-Builder (trade) · The Surveyor † (cities) · The Tithe (projects) · The Twelve (cities) · The Waterworks (cities)
-- **beads · reckoning** (1): The Richest Roads
+### culture — 2 cards
+- **beads · grant** (2): The Golden Bead · The Wager of the Muse
 
-### science — 9 cards
-- **beads · endeavour** (2): The Census of the World · The Encyclopaedia †
-- **beads · feat** (2): First Into the Age · The Engine
-- **beads · quest** (4): The Library of the Realm (buildings) · The Patron † (great people) · The Scholar's Wager † (science) · The Scholarship (projects)
-- **beads · reckoning** (1): The Deepest Learning
+### domination — 1 cards
+- **beads · grant** (1): The Wager of Arms
 
-### domination — 7 cards
-- **beads · endeavour** (2): The Grand Satrapy · The Muster of the Realm
-- **beads · feat** (1): The Fallen Palace
-- **beads · quest** (2): The Conqueror (war) · The Standing Army (war)
-- **beads · reckoning** (2): The Most Cities · The Strongest Arm
+### economic — 1 cards
+- **beads · grant** (1): The Wager of the Purse
 
 ## Unclaimed by any taxonomy
 
-### unclaimed — 114 cards
-- **culture · Doctrine** (8): Absolutism · Manifest of the Steppe · The Academy · The Closed Realm † · The Founders' Road · The Grand Tour · The Philosopher's Stone · The Renaissance Court
-- **culture · government** (16): Chiefdom · Council of Elders · Divine Mandate · Imperium · Merchant League · Priest-King · Republic · The Commonwealth · The Curia · The Empire · The Estates · The Magisterium · The Sultanate · Theocracy · Tyranny · War Chief
-- **culture · Order** (30): Assize Courts · Border Wardens · Boundary Stones · Client Kings · Emergency Powers · Frontier Forts (retired) · Homestead Charters · Land Grants (retired) · Militia Levies (retired) · Provincial Governors · Public Granaries (retired) · Royal Surveyors · Scorched Earth · The Annals of Law · The Archives · The Auspicious Seal (retired) · The Chroniclers of the Fallen · The Common Purse (retired) · The Finisher's Art (retired) · The Guild Charter · The Justices' Charter · The Long Watch · The Loose Rein (retired) · The Standing Levy · The Synod · The War Council · The Widow's Levy · The Wintering Grounds (retired) · Tinkers' Guild · Toleration Edicts
-- **faith · enhancer** (4): Apostles · Marvels of the Faith · Theocratic Mandate † · World Church
-- **faith · follower** (2): Choirs · Tithe Houses
+### unclaimed — 760 cards
+- **culture · Doctrine** (98): All Roads Lead to Rome · Bound to the Soil · Canossa · Centurions · Combined Arms · Crop Rotation · Empire Without End · Human Sacrifice · Scutage · Synoecism · The Academy of Gondishapur · The Apoikia · The Apostolic Camera · The Arthashastra · The Barmakids · The Bourgs · The Builder Kings · The Canons of the Holy Sepulchre · The Capitulary of Herstal · The Carroccio · The Cathedral Lodges · The Censors · The Choregia · The Citizen Phalanx · The Colleganza · The Commanderies · The Consular Roads · The Contented City · The Council of Ten · The Court of Rudolf II · The Curator of Waters · The Delian League · The Directorate of Arms · The Escorial · The Flying Money · The Forbidden Silks · The Fortress Empire · The Georgics · The Gift of the River · The Gobelins · The Grand Canal · The High Towns · The Highland Clans · The Hippodamian Plan · The Hospitium · The House of Worship · The Hydraulic Empire · The Imarets · The Inward Roads · The Jinshi · The Jixian Academy · The Kitabkhana · The Landsturm · The Laurion Leases · The Laws of Lord Shang · The Magnaura · The Mandarinate · The Marian Reforms · The Martyr's Crown · The Muda · The Mustansiriya · The Opera del Duomo · The Paean · The Pandidakterion · The Patrimony of Peter · The Peace of Lodi · The Peregrini · The Periclean Works · The Peripatetic School · The Physiocrats · The Planted Towns · The Platonic Academy · The Plunder Economy · The Pythagorean Brotherhood · The Removal to Xianyang · The Ribats · The Rites of Zhou · The Saint Peter's Indulgence · The Scourge of God · The Sea Ban · The Serapeum · The Seven Councils · The Sogdian Colonies · The Soldiers' Share · The Stele of Deeds · The Steppe Confederacy · The Strategoi · The Temenos · The Trace Italienne · The Turnpike Trusts · The Two Capitals · The Two Sanctuaries · The Union of Lublin · The Universal Monarchy · The Universitas · The Volley Fire · The Workshops of Syracuse · The Year and a Day
+- **culture · government** (13): Aristocracy · Chiefdom · Council of Elders · Divine Mandate · Imperium · Merchant League · Priest-King · Republic · The Curia · The Estates · The Sultanate · Tyranny · War Chief
+- **culture · Order** (587): A Court of Engineers · A Court of Merchants · A Guild Commission · Blood Brothers · Blooded Spears · Bought and Paid For · Carried-Off Scholars · Circumvallation · Cistern Works · City Watches · Civic Granaries · Civic Receipts · Commercial Education · Commission: A Victor's Peace · Commission: Bread and Water · Commission: Break the Sod · Commission: Clear the Frontier · Commission: Hold the Capital · Commission: Take the City · Commission: The Anointing · Commission: The Apocrypha · Commission: The Border Fortress · Commission: The Building Programme · Commission: The Chosen Men · Commission: The Citadel Works · Commission: The Customs Houses · Commission: The Decisive Battle · Commission: The Eighth Wonder · Commission: The Engineers' Yards · Commission: The Envious Eye · Commission: The First Province · Commission: The Freedom of the City · Commission: The Golden Bull · Commission: The Grand Campaign · Commission: The Harbour League · Commission: The Host Restored · Commission: The Ideal City · Commission: The Land Register · Commission: The Mass Baptisms · Commission: The Master Plan · Commission: The Measure of the Land · Commission: The Old Learning · Commission: The Paradise Garden · Commission: The Parishes · Commission: The Patron's Gallery · Commission: The Proconsuls · Commission: The Reclaimed Lands · Commission: The Roll of the Senate · Commission: The State Church · Commission: The Stipendium · Commission: The Sum of Knowledge · Commission: The Trade Mission · Commission: The Victory Mint · Commission: The Wonder of the Age · Common Festivals · Conquered Archives · Consecrated Labor · Corner the Market · Dark Earth · Examinations of State · Export Guilds · Far Runners · Field Academies · Financed Industry · First Fruits Feasts · First Rites · Garden Cities · Garden Provinces · Granary Levies · Hegemony · Honours of the Legion · Horse Lords · Houses of Account · Illuminated Treatises · Land Speculation · Lay Offerings · Letters Patent · Letters of Credit · Letters of Marque · Levy of the Land · Light Kit · Local Clerks · Looted Art · Magnificence · Market Day · Market Gardens · Martial Law · Master Bowyers · Mercenary Contracts · Merchant Princes · Mission Houses · Money at Work · Names in Stone · Numidian Cavalry · Officials by Merit · Old Workings · Outposts · Pax Romana · Pentecost · Pilgrim Markets · Plenty · Private Patronage · Professional Soldiers · Provincial Councils · Provisioning Contracts · Rites of Passage · Sacred Commissions · Sacred Groves · Sacred Patronage · Salt Tithes · Seasonal Levies · Siege Works · Smallholdings · Songs of the Fallen · Spear-won Land · Spoils of War · Standing Garrisons · Stockpiles · Sweet Water · Sword and Plough · Temple Estates · The Accessions Register · The Aediles · The Age of Improvement · The Alchemists' Charter · The Alfonsine Tables · The Almanac · The Almoners' Charter · The Amabutho · The Ambarvalia · The Anchorites · The Annexed Provinces · The Anteroom · The Apprentices · The Archivists' Charter · The Armoury Patterns · The Army Contractors · The Art Dealers · The Assay · The Astronomical Diaries · The Auxilia · The Bakufu · The Barays · The Barbarian Frontier · The Barber-Surgeons · The Bards' Praise · The Beacons · The Blessed Forges · The Bonded Warehouses · The Book of Life · The Book of Settlements · The Boule · The Breadbasket · The Brick Kilns · The Brokers' Redraw · The Bronze-Founders' Charter · The Builders' Lodge · The Cabinet of Curiosities · The Cadastre · The Caliphate · The Call to Prayer · The Calling · The Capital's Example · The Capitolia · The Capitulations · The Captive Craftsmen · The Captured Arms · The Casa da Índia · The Castellans · The Casting of Lots · The Castle Demesne · The Cathedral Works · The Centuriation · The Ceremonial Guard · The Changing Council · The Chantries · The Chapter Houses · The Charter Rolls · The Chartered Company · The Chartered Metropolis · The City Architects · The City Benefactors · The Clay Map · The Cliff Monasteries · The Cloister · The Closed Book · The Cloth Halls · The Coast · The Collected Works · The Colonists · The Commander of the Faithful · The Common Road · The Companion Cavalry · The Company of the Staple · The Consecration Feast · The Conversion of Kings · The Cornerstone · The Corvée · The Country Fair · The Creed · The Crusader Orders · The Curators of Works · The Deaconries · The Dedications · The Defenders of the Faith · The Desert and the Snow · The Divan · The Divine Proportion · The Doctorate · The Doctors of the Church · The Domesday Survey · The Double Entry · The Double Feast · The Drill Masters · The Dye Works · The Edge of the Sword · The Emporia · The Encyclopedia · The Endowment · The Estate Lands · The Exchange · The Exchange of Discoveries · The Fabric Fund · The Factors' Houses · The Farming Garrisons · The Fast · The Feitorias · The Festival Calendar · The Fetials · The Field Mass · The Field of Mars · The First Caravan · The First Offering · The Fishing Fleets · The Foederati · The Founders' Rights · The Founders' Schools · The Founders' Stores · The Founding Furrow · The Founding Vows · The Free Cities · The Free Ports · The Friends of Khufu · The Frontier Militia · The Fyrd · The Garden of Epicurus · The Garum Works · The Gathering Grounds · The Gathering Host · The General Levy · The General Staff · The General Summons · The Gifts of the Faithful · The Gilded Country · The Gilded Scaffold · The Glassmakers' Charter · The Glorious Dead · The Golden Age · The Goldsmiths' Charter · The Good Years · The Grain Banks · The Grain Barges · The Grain Census · The Grain Dole · The Grain Merchants · The Grain Tribute · The Grand Army · The Grand Design · The Grand Retrospective · The Grand Vizier · The Grass Crown · The Great Bombards · The Great Catalogue · The Great Colonies · The Great Commission · The Great Households · The Great Loan · The Great Raising · The Gunfounders' Charter · The Hall of Fame · The Hall of Heroes · The Hallowed Ground · The Hanlin Academy · The Harbour Cities · The Hard Country · The Healer-Priests · The Hearth Fire · The Hedgerows · The Heralds · The Herbalists' Charter · The Herring Fleets · The Highlands · The Hillforts · The Holy Inquisition · The Holy Spring · The Home Fields · The Home Market · The Honoured Dead · The Horde · The Horrea · The Horse Herds · The House of Life · The House of Wisdom · The Household Gods · The Humanists · The Huscarls · The Immortals · The Imperial Highways · The Imperial Roads · The Incense Road · The Instrument-Makers' Charter · The Interdict · The Invisible College · The Invitations · The Journeymen · The Justices' Charter · The Keepers of Wonders · The Keeps · The Kermis · The Kontor · The Laboratories · The Land Hunger · The Landmark Bounds · The Last Commission · The Last Offering · The Last Walls · The Latifundia · The Latin Quarter · The Laureate · The Lawgiver · The League of Cities · The Learned Embassy · The Learned Patron · The Lecture Halls · The Librarians' Charter · The Limitanei · The Liturgies · The Living Hymnal · The Local Census · The Lodge Books · The Long Memory · The Longbowmen · The Loyal Provinces · The Lynx-Eyed Academy · The Makers of Land · The Mansiones · The Marchmen · The Market Halls · The Market Writ · The Marshalate · The Martyrology · The Master of Soldiers · The Masters' Domain · The Mechanists' Charter · The Megaliths · The Megalopolis · The Melted Arms · The Merchant Consuls · The Merchant Navigators · The Merchant Shrines · The Mesta · The Mill Wheels · The Mineral Trade · The Mint Charter · The Missi Dominici · The Mission · The Mit'a · The Mixed Constitution · The Monastery Libraries · The Monastic University · The Money Lenders · The Monopoly · The Mother City · The Mountain Observatories · The Mountain Sluices · The Mountain Terraces · The Mural Crown · The Muster Charter · The Muster of the Fields · The Naadam · The Naming Feasts · The National Exhibition · The Nest Egg · The New Code · The Nine Jewels · The Nizamiyya · The Nomarchs · The Oblates · The Observers' Charter · The Octave · The Offered Stones · The Offering Chests · The Office of Works · The Old Academy · The Old Foundations · The Old Holy Places · The Old Patterns · The Open Market · The Ordinance Companies · The Oriflamme · The Outriders · The Ovation · The Overseers of Works · The Pacified Marches · The Painted Chapels · The Palace School · The Palace Schools · The Palace Stores · The Pandects · The Panegyric · The Paper-Makers' Charter · The Patent Trade · The Pathfinders' Company · The Patient Harvest · The Patriarchate · The Patrons' Ledger · The Patrons' Quarter · The Periplus · The Personal Union · The Philosophers' Peaks · The Pilgrim Staff · The Pilgrim Towns · The Pious Masons · The Planters' Charter · The Polders · The Polemarch · The Polymath's Study · The Poor Tables · The Potters' Quarter · The Prefects · The Priest-Astronomers · The Prince-Bishops · The Printers' Charter · The Privy Council · The Processional Way · The Prospectors' Notes · The Provincial Caravans · The Provincial Fair · The Provision Trade · The Prytaneion · The Psalter · The Public Peace · The Pull of the Masters · The Quarry Gangs · The Quarter of Masters · The Quartermasters · The Queen of Cities · The Quitrents · The Reading Rooms · The Reform of the Calendar · The Regimental Schools · The Return Leg · The Revised Edition · The Rites Commonwealth · The Road Home · The Road Towns · The Rogations · The Roll of Scholars · The Rope Stretchers · The Round City · The Royal Academies · The Royal Annals · The Royal Charter Commission · The Royal Cult · The Royal Estates · The Royal Household · The Royal Patents · The Royal Tutors · The Royal Workshops · The Sabbath Laws · The Sacred Band · The Sacred Host · The Salt Pans · The Sappers' Charter · The Scholars' Fame · The Scholars' Roads · The Schoolmen's Charter · The Scribes · The Scribes' Hall · The Sculpted Landscape · The Sea Lords · The Second Prophet · The Second Reading · The Second Seat · The Second Summons · The Secret Arts · The Sed Festival · The Seed Grain · The Senate Charter · The Serried Ranks · The Settled Faith · The Settled Realm · The Seven Fat Years · The Seven Sights · The Shrine Guards · The Sky Watchers · The Slipways · The Smelters' Charter · The Soldier-Scholars · The Soldiers of God · The Soldiers' Households · The Sovereign Writ · The Spear Makers · The Spice Exchange · The Spirit Way · The Spiritual Host · The Staked Claims · The Standing Army · The Staple Right · The Stato da Mar · The Stepwells · The Strategikon · The Strongbox · The Strongroom · The Summer Palace · The Surveyors' Charter · The Sutlers · The Swift Riders · The Sword of State · The Symposium · The Tactica · The Tagmata · The Taker of Cities · The Tea Horse Road · The Temple Baths · The Temple Herds · The Temple Storehouses · The Temple Workshops · The Temple of the Muses · The Ten Thousand · The Terraces of Moray · The Thermae · The Thousand Villages · The Three Sisters · The Threshing Floor · The Timber Yards · The Tiraz · The Tithe · The Tithe Barns · The Totem Poles · The Town Watch · The Training Cadre · The Translation Movement · The Treaty Ports · The Tributary Kings · The Turning of Swords · The Twelve Tables · The Two Swords · The Universal Genius · The Universal Library · The University Roads · The Unveiling · The Upstarts · The Varangian Guard · The Ver Sacrum · The Veterans' Roll · The Victor's Works · The Vigil of Arms · The Vizierate · The Votive Accounts · The Votive Gifts · The Wagon Trains · The Wandering Muse · The Wandering Scholars · The War Manuals · The Water Boards · The Watercourses · The Waterworks · The Weigh House · The Wonder Commonwealth · The Wooden Walls · The Woodland Bands · The Workers' Town · The Working Court · The Workshop at Olympia · The World's Exchange · The World's Fair · The Year of Release · The Zealots · Total War · Travellers' Letters · Up Through the Ranks · Vae Victis · Valhalla · Veteran Colonies · War Feeds Itself · War Foundries
+- **faith · enhancer** (3): Apostles · Marvels of the Faith · World Church
+- **faith · follower** (2): Choirs · The Alms Box
 - **faith · pantheon** (3): Cult of Heroes · Sacred Fire · The Vigil
-- **faith · rite** (7): Blessing of Arms · Consecration of the Bounds · Omen Reading · Recasting the Omens (retired) · Rite of Plenty · Rite of the Harvest · The Preaching (retired)
-- **science · tech effect** (17): Castellany · Chronology · Code of Laws · Daughter Cities · Divine Right · Epic Poetry † · Geomancy · Guildhalls · Horology · Machinery · Movable Type · Raised Fields · Satrapies † · State Workforce · Steel · The Civil Service · The Golden Roads
-- **science · wonder** (27): Angkor Wat · Chichen Itza · Hagia Sophia · Machu Picchu · Notre-Dame · Petra · Stonehenge · The Alhambra † · The Circus Maximus · The Colossus · The Forbidden City † · The Great Library · The Great Lighthouse · The Great Mosque of Djenné · The Great Wall · The Great Ziggurat · The Hanging Gardens · The House of Wisdom · The Mausoleum · The Oracle · The Pyramids · The Statue of Zeus · The Temple of Artemis · The Terracotta Army · The Theatre of Dionysus · The Walls of Uruk · The Water Clock of Su Song
+- **faith · rite** (9): Blessing of Arms · Consecration of the Bounds · Omen Reading · Rite of Fasting · Rite of Plenty · Rite of the Harvest · Rite of the Sabbath · The Night Watch · Vigil of Arms
+- **science · tech effect** (11): Ciphers · Code of Laws · Daughter Cities · Herbals · Liturgy · Printing · Sapping · State Workforce · Surveying · The Golden Roads · The Wheel
+- **science · wonder** (34): Angkor Wat · Chichen Itza · Hagia Sophia · Machu Picchu · Notre-Dame · Petra · Solomon's Temple · Stonehenge · The Alhambra · The Circus Maximus · The Colossus · The Forbidden City · The Great Library · The Great Lighthouse · The Great Mosque of Djenné · The Great Sphinx · The Great Stelae of Aksum · The Great Wall · The Great Ziggurat · The Hanging Gardens · The House of Wisdom · The Iron Pillar · The Library of Ashurbanipal · The Mausoleum · The Oracle · The Pyramid of the Sun · The Pyramids · The Statue of Zeus · The Temple of Artemis · The Temple of Thoth · The Terracotta Army · The Theatre of Dionysus · The Walls of Uruk · The Weiyang Palace

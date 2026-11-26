@@ -1,3 +1,5 @@
+import { useFixtures } from './governmentsG1Fixtures';
+useFixtures();
 /**
  * **Batch G1: the twelve governments** (the user's ruling of 2026-11-10,
  * `docs/flags.md` (hhhhhhh); the spec is
@@ -63,7 +65,7 @@ const SPEAR_MAKERS = 'theSpearMakers' as OrderId;
 const BLOODED_SPEARS = 'dominionBloodedSpears' as OrderId;
 const RITES_OF_PASSAGE = 'commonRitesOfPassage' as OrderId;
 const SCHOLARS_ROADS = 'theScholarsRoads' as OrderId;
-const WALLS_OF_LEARNING = 'theWallsOfLearning' as OrderId;
+const WALLS_OF_LEARNING = 'commerceOpenMarket' as OrderId;
 
 /** One town of three citizens for seat 0, with an empty queue. */
 function town(state: GameState): City {
@@ -103,15 +105,12 @@ function board(): { state: GameState; city: City } {
 // --- 1. the offer -----------------------------------------------------------------
 
 describe('the governments offered', () => {
-  it('offers three at each tier, with the Aristocracy in place of the retired Theocracy', () => {
+  it('offers three governments at each playable tier', () => {
     expect(governmentsAtTier(4)).toEqual(['councilOfElders', 'warChief', 'priestKing']);
     expect(governmentsAtTier(10)).toEqual(['republic', 'tyranny', 'aristocracy']);
     expect(governmentsAtTier(18)).toEqual(['merchantLeague', 'imperium', 'divineMandate']);
     expect(governmentsAtTier(26)).toEqual(['theEstates', 'theSultanate', 'theCuria']);
-    // Retired as the tier-38 rows were: kept, and offered to nobody.
-    const theocracy = governmentDef('theocracy' as GovernmentId);
-    expect(theocracy.retired).toBe(true);
-    expect(theocracy.tier).toBe(10);
+
   });
 
   it('gives each tier-10 government six chairs, and opens Tier II at the tenth draft', () => {
@@ -302,12 +301,12 @@ describe('the card-type amplifier (the tier-26 governments)', () => {
     bumpRevision(state);
     // The Scholars' Roads doubles the science and culture a route
     // carries. Its +2 science and +2 culture on every route went in batch DS4,
-    // so The Pack Trail's +2 gold on every route is the flat line here. 30% of 2
+    // so Rule input 2's +2 gold on every route is the flat line here. 30% of 2
     // is 0.6, which rounds to 1.
     council(state, 'theCuria', [[SCHOLARS_ROADS, 'civic']]);
     expect(cardRouteYieldLines(state, city, far).filter((line) => line.card === 'theCuria')).toEqual([]);
     council(state, 'theEstates', [
-      ['thePackTrail' as OrderId, 'economic'],
+      ['commerceSaltTithes' as OrderId, 'economic'],
     ]);
     const lines = cardRouteYieldLines(state, city, far).filter((line) => line.card === 'theEstates');
     expect(lines.map((line) => line.gold)).toEqual([1]);

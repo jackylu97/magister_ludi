@@ -1,3 +1,5 @@
+import { useFixtures } from './territoryFixtures';
+useFixtures();
 import { describe, expect, it } from 'vitest';
 
 import { type Command, applyCommand } from '../../src/sim/commands';
@@ -369,7 +371,7 @@ describe('the writ and the borders', () => {
     // for being a town. The two culture *seams* below make up the difference,
     // which is the honest fixture rather than a smaller assertion: a town that
     // wants its borders to run needs more than a build order now.
-    city.buildings.push('monument', 'temple', 'amphitheater', 'monastery', 'shrine');
+    city.buildings.push('monument', 'temple', 'amphitheater', 'cathedral', 'shrine');
     bumpRevision(state);
     state.players[0]!.techsResearched = [...TECH_IDS];
     bumpRevision(state);
@@ -621,7 +623,7 @@ describe('what a tile costs', () => {
    *
    * `tilePurchasePrice` applied the deck's `tilePurchase` rule to the *fold* of
    * `explainTilePurchase` until 2026-09-06 — so the docblock that calls the list
-   * "the price" was wrong by a quarter with Royal Surveyors slotted, and the tag
+   * "the price" was wrong by a quarter with Rule input 2 slotted, and the tag
    * a player reads would have shown four lines adding to a number they were not
    * charged. Nothing printed the breakdown yet, which is the only reason it was
    * latent rather than visible.
@@ -639,10 +641,10 @@ describe('what a tile costs', () => {
     const cell = { col: 8, row: 6 };
     const plain = tilePurchasePrice(state, 0, city.id, cell);
 
-    // Chartered Companies: −15% on a deed.
-    slotOrder(state, 0, 'charteredCompanies');
+    // Rule input 1: −15% on a deed.
+    slotOrder(state, 0, 'commerceOpenMarket');
     const lines = explainTilePurchase(state, 0, city.id, cell);
-    const charter = lines.find((line) => line.source.includes('Chartered Companies'));
+    const charter = lines.find((line) => line.source.includes('Rule input 1'));
     expect(charter, 'the charter names itself on its own line').toBeDefined();
     expect(charter!.amount).toBeLessThan(0);
     expect(charter!.source).toContain('Buying power');
@@ -658,15 +660,15 @@ describe('what a tile costs', () => {
     const cell = { col: 8, row: 6 };
     const plain = tilePurchasePrice(state, 0, city.id, cell);
 
-    slotOrder(state, 0, 'charteredCompanies');
-    slotOrder(state, 0, 'royalSurveyors');
+    slotOrder(state, 0, 'commerceOpenMarket');
+    slotOrder(state, 0, 'commerceSaltTithes');
     const lines = explainTilePurchase(state, 0, city.id, cell);
     const cards = lines.filter(
-      (line) => line.source.includes('Chartered Companies') || line.source.includes('Royal Surveyors'),
+      (line) => line.source.includes('Rule input 1') || line.source.includes('Rule input 2'),
     );
     expect(cards).toHaveLength(1);
-    expect(cards[0]!.source).toContain('Chartered Companies');
-    expect(cards[0]!.source).toContain('Royal Surveyors');
+    expect(cards[0]!.source).toContain('Rule input 1');
+    expect(cards[0]!.source).toContain('Rule input 2');
     const price = tilePurchasePrice(state, 0, city.id, cell);
     expect(price).toBe(foldTilePrice(lines));
     expect(price).toBe(Math.ceil(plain / (1 + 15 / 85 + 25 / 75)));

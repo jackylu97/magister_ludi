@@ -1,3 +1,5 @@
+import { useFixtures } from './ranksFixtures';
+useFixtures();
 /**
  * Unit ranks (batch WC3, `docs/flags.md` (rrrrrr) part 3).
  *
@@ -357,7 +359,7 @@ describe('the barbarian cap', () => {
   it('counts a barbarian won over by Blood Brothers as a kill, under the cap', () => {
     const state = bench(true);
     const wild = wildId(state);
-    state.players[0]!.statecraft.doctrines.push('wolfMothersPact' as never);
+    state.players[0]!.statecraft.doctrines.push('theApoikia' as never);
     bumpRevision(state);
     const archer = createUnit(state, 0, 'archer', 4, 4);
     archer.experience = VETERAN - 1;

@@ -75,17 +75,6 @@ export function addInfantryVariant(kit,type){
   ring('Fire lance gilt muzzle lip',.048,1.509,gold,.315,.028,.005);
   cylinder('Fire lance gilt shaft binding',.028,.090,gold,.315,.889,.028,.028,8);
   buckler('Fire lance');
- }else if(type==='khopesh'){
-  lowHelmet('Khopesh');
-  for(const side of [-1,1]){
-   const cloth=relief(`Khopesh short enamel temple cloth ${side}`,[[-.047,.072],[.031,.065],[.047,-.117],[-.018,-.141]],.048,ownerShade,side*.141,1.128,-.019,.002);
-   cloth.rotation.y=side*Math.PI/2;
-  }
-  // One thick curved blade with an open inner shoulder reads in silhouette.
-  relief('Khopesh curved ivory blade',[[-.019,0],[.019,0],[.025,.198],[.087,.226],[.142,.292],[.164,.377],
-   [.141,.450],[.117,.405],[.105,.355],[.076,.326],[.031,.316],[-.016,.322],[-.039,.283],[-.036,.207]],.026,ivory,.295,.783,.040,.003);
-  box('Khopesh gilt blade socket',[.064,.025,.037],gold,.295,.777,.040);
-  grip('Khopesh',.295);buckler('Khopesh');
  }else if(type==='eagleWarrior'){
   lowHelmet('Eagle warrior');
   // A compact eagle hood: a projecting beak and two swept cheek feathers.

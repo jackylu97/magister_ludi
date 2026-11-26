@@ -38,13 +38,11 @@ import {
   describeCard,
   stripRefs,
   tallyOf,
-  techCountsFor,
 } from '../../../src/sim/statecraft';
 import { windfallPayout } from '../../../src/sim/statecraft/evaluator';
 import {
   type CardPaysEffect,
   type CommissionGoal,
-  DOCTRINE_IDS,
   type OrderId,
   orderDef,
   orderIsDealt,
@@ -159,13 +157,11 @@ function said(id: OrderId): string[] {
 
 const S6: readonly OrderId[] = [
   'theRoyalWorkshops',
-  'thePrizeEssay',
   'theSkyWatchers',
   'theAstronomicalDiaries',
   'theScholarsFame',
   'theCharterRolls',
   'theRoyalCharterCommission',
-  'theAgeOfReason',
   'theJourneymen',
   'theSumOfKnowledge',
   'theGreatCatalogue',
@@ -174,33 +170,10 @@ const S6: readonly OrderId[] = [
 // --- the register ----------------------------------------------------------------
 
 describe('the register', () => {
-  it('deals the eleven rows, each typed, with text and no deferred sentence, but The Prize Essay', () => {
-    for (const id of S6) {
-      const def = orderDef(id);
-      expect(def.deferred, id).toBeUndefined();
-      expect(def.text, id).toBeTruthy();
-      expect(def.decks, id).toEqual(['scientific']);
-      // Batch R3 retired The Prize Essay (the user, 2026-10-28: "remove, too
-      // similar to royal workshops"). Its row stays for saves, untyped and
-      // dealt to nobody, and a seat that holds it is still paid (below).
-      if (id === 'thePrizeEssay' || id === 'theAgeOfReason') {
-        expect(def.retired, id).toBe(true);
-        expect(orderIsDealt(id), id).toBe(false);
-        expect(def.type, id).toBeUndefined();
-        continue;
-      }
-      expect(orderIsDealt(id), id).toBe(true);
-      expect(def.type, id).toBeDefined();
-    }
-  });
 
   it('prints each card in plain words through the describers', () => {
     expect(said('theRoyalWorkshops')).toEqual([
       'completing a technology grants +5 production to every city',
-    ]);
-    expect(said('thePrizeEssay')).toEqual([
-      'completing a technology (before any other empire) grants +15 culture',
-      'completing a technology (before any other empire) grants +15 production to your capital',
     ]);
     expect(said('theSkyWatchers')).toMatchInlineSnapshot(`
       [
@@ -224,7 +197,6 @@ describe('the register', () => {
       'Commission',
       'Goal: complete 1 charter technology. Reward: a great scholar to call, and +100 culture',
     ]);
-    expect(said('theAgeOfReason')).toEqual(['your Orders count each technology you complete twice']);
     expect(said('theJourneymen')).toEqual([
       'completing a technology grants each of your cities production equal to 3 times its population',
     ]);
@@ -237,6 +209,17 @@ describe('the register', () => {
     expect(said('theGreatCatalogue')).toEqual([
       '+10% production toward The Magnum Opus per charter you hold',
     ]);
+  });
+
+  it('deals the eleven rows, each typed, with text and no deferred sentence, but The Prize Essay', () => {
+    for (const id of S6) {
+      const def = orderDef(id);
+      expect(def.deferred, id).toBeUndefined();
+      expect(def.text, id).toBeTruthy();
+      expect(def.decks, id).toEqual(['scientific']);
+      expect(orderIsDealt(id), id).toBe(true);
+      expect(def.type, id).toBeDefined();
+    }
   });
 });
 
@@ -273,6 +256,7 @@ describe('the research record: the two tallies', () => {
     complete(state, 0, 'herbals');
     expect(tallyOf(sc, 'theRoyalCharterCommission')).toBe(1);
   });
+
 
   it('carries the technology for a goal’s tech floor (batch S9’s The Great Instrument)', () => {
     // No live row carries a `tech` floor until S9. The test lends one to The
@@ -362,31 +346,6 @@ describe('the cards on a board', () => {
     complete(state, 0, FIRST_AGE[0]!);
     expect(warriors()).toBe(before + 1);
     expect(capital.queue).toEqual([]);
-  });
-
-  it('The Prize Essay: the first empire to a technology is paid, the second is not, and a charter technology never is', () => {
-    const state = bench();
-    const capital = town(state, 0, 4, 4);
-    const theirs = town(state, 1, 14, 8);
-    slot(state, 0, 'thePrizeEssay');
-    slot(state, 1, 'thePrizeEssay');
-    let basket = capital.hammerBasket;
-    complete(state, 0, FIRST_AGE[0]!);
-    expect(capital.hammerBasket - basket, 'first to it').toBe(15);
-    const second = theirs.hammerBasket;
-    complete(state, 1, FIRST_AGE[0]!);
-    expect(theirs.hammerBasket - second, 'second to it').toBe(0);
-    // A charter technology marks no first (reading 16).
-    basket = capital.hammerBasket;
-    complete(state, 0, 'herbals');
-    expect(capital.hammerBasket - basket, 'a charter technology').toBe(0);
-    // The culture half rides the same narrowing.
-    const rides = windfallPayout(state, 0, 'tech', 0, 0, { firsts: ['techWorld'], tech: 'mining' });
-    expect(rides.grants.filter((grant) => grant.card === 'thePrizeEssay').map((grant) => grant.yield)).toEqual([
-      'culture',
-      'production',
-    ]);
-    expect(windfallPayout(state, 0, 'tech', 0, 0, { firsts: [], tech: 'mining' }).grants).toEqual([]);
   });
 
   it('The Sky Watchers grants a tenth of a completed technology’s cost in faith', () => {
@@ -508,53 +467,5 @@ describe('the cards on a board', () => {
         (line) => line.card === 'theGreatCatalogue',
       ),
     ).toEqual([]);
-  });
-});
-
-// --- The Age of Reason -------------------------------------------------------------
-
-describe('The Age of Reason', () => {
-  it('counts each technology twice for an Order, and once for anything else', () => {
-    const state = bench();
-    town(state, 0, 4, 4);
-    expect(techCountsFor(state, 0)).toBe(1);
-    slot(state, 0, 'theAgeOfReason');
-    expect(techCountsFor(state, 0)).toBe(2);
-    expect(techCountsFor(state, 0, 'theRoyalWorkshops')).toBe(2);
-    expect(techCountsFor(state, 0, DOCTRINE_IDS[0]!), 'a Doctrine').toBe(1);
-  });
-
-  it('pays an Order’s technology riders twice', () => {
-    const state = bench();
-    const capital = town(state, 0, 4, 4, 2);
-    town(state, 0, 12, 4, 4);
-    slot(state, 0, 'theRoyalWorkshops');
-    slot(state, 0, 'theJourneymen');
-    slot(state, 0, 'theAgeOfReason');
-    const basket = capital.hammerBasket;
-    complete(state, 0, FIRST_AGE[0]!);
-    // Both production grants apply twice.
-    expect(capital.hammerBasket - basket).toBe(10 + 12);
-  });
-
-  it('writes charter completion tallies twice without advancing the growth card', () => {
-    const state = bench();
-    town(state, 0, 4, 4);
-    const sc = playerById(state, 0)!.statecraft;
-    slot(state, 0, 'theRoyalCharterCommission');
-    slot(state, 0, 'theAstronomicalDiaries');
-    slot(state, 0, 'theAgeOfReason');
-    complete(state, 0, 'herbals');
-    expect(tallyOf(sc, 'theRoyalCharterCommission')).toBe(2);
-    expect(tallyOf(sc, 'theAstronomicalDiaries')).toBe(0);
-  });
-
-  it('pays nothing twice on any other occasion', () => {
-    const state = bench();
-    town(state, 0, 4, 4);
-    slot(state, 0, 'theAgeOfReason');
-    slot(state, 0, 'theProspectorsNotes');
-    const built = windfallPayout(state, 0, 'improvementBuilt', 0, 0, { improvement: 'mine' });
-    expect(built.grants.filter((grant) => grant.card === 'theProspectorsNotes')).toHaveLength(1);
   });
 });

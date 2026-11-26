@@ -28,14 +28,12 @@ import { type City, type GameState, bumpRevision, playerById } from '../../src/s
 import {
   cityTimedWithRite,
   performRiteAt,
-  riteOfferingHammers,
   riteTimedEntries,
 } from '../../src/sim/religion';
 import {
   type CardImpactLine,
   explainRitePreview,
   foldCardImpact,
-  foldCardOccasions,
   riteVoicesByGain,
 } from '../../src/sim/cardImpact';
 import { readEmpire } from '../../src/sim/readings';
@@ -117,21 +115,6 @@ describe('a rite, previewed', () => {
     }
   });
 
-  it("shows the Votive Offering's production each turn", () => {
-    const { state, second } = world();
-    second.buildings.push('shrine');
-    bumpRevision(state);
-    const lines = explainRitePreview(state, 0, second.id, 'votiveOffering');
-    const before = readEmpire(state, 0).totals.production;
-    const basket = second.hammerBasket;
-    expect(foldCardOccasions(lines).production).toBe(0);
-    expect(foldCardImpact(lines).production).toBeGreaterThan(0);
-    performRiteAt(state, playerById(state, 0)!, second, 'votiveOffering');
-    expect(readEmpire(state, 0).totals.production - before).toBeCloseTo(foldCardImpact(lines).production, 9);
-    expect(second.hammerBasket).toBe(basket);
-    expect(riteOfferingHammers(state, 0, 'votiveOffering')).toBe(0);
-  });
-
   it('reads a town keeping a rite with that rite taken off', () => {
     const { state, second } = world();
     performRiteAt(state, playerById(state, 0)!, second, 'omenReading');
@@ -141,13 +124,12 @@ describe('a rite, previewed', () => {
     expect(foldCardImpact(lines).science).toBeLessThan(0);
   });
 
-  it('is nothing for a town the seat does not hold, or for a withdrawn rite', () => {
-    const { state, second } = world();
+  it('returns no preview for a town the player does not own', () => {
+    const { state } = world();
     const theirs = foundCityAt(state, 1, getTileAt(state.map, 9, 9)!);
     bumpRevision(state);
     expect(explainRitePreview(state, 0, theirs.id, 'omenReading')).toEqual([]);
     expect(explainRitePreview(state, 0, 9999, 'omenReading')).toEqual([]);
-    expect(explainRitePreview(state, 0, second.id, 'thePreaching')).toEqual([]);
   });
 });
 
@@ -188,6 +170,5 @@ describe('the stamp and the preview hang the same entries', () => {
     expect(cityTimedWithRite(state, 0, second, 'omenReading')).toEqual(entries);
     performRiteAt(state, playerById(state, 0)!, second, 'omenReading');
     expect(JSON.stringify(second.timed)).toBe(JSON.stringify(entries));
-    expect(riteTimedEntries(state, 0, 'recastingTheOmens')).toBeNull();
   });
 });

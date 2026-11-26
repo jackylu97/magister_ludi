@@ -56,16 +56,13 @@ import {
 } from '../../src/sim/techData';
 import { techGifts } from '../../src/sim/techUnlocks';
 import { TRIUMPH_IDS, triumphDef } from '../../src/sim/triumphData';
-import { MALICE_IDS, maliceDef } from '../../src/sim/maliceData';
+
 import { LEADER_IDS, leaderDef } from '../../src/sim/leaderData';
-import { WAGER_IDS, wagerDef } from '../../src/sim/wagerData';
+
 import {
-  BEAD_ENDEAVOUR_IDS,
-  BEAD_FEAT_IDS,
-  BEAD_QUEST_IDS,
-  BEAD_RECKONING_IDS,
   BEAD_RULES,
-  beadQuestDef,
+  BEAD_GRANT_IDS,
+  beadGrantDef,
 } from '../../src/sim/beadData';
 import { UNIT_TYPE_IDS, requiredResourcesOf, unitDef } from '../../src/sim/unitData';
 import { isLendableResource } from '../../src/sim/deals';
@@ -158,8 +155,7 @@ describe('the shelves', () => {
     expect(shelf('rite').entries).toHaveLength(RITE_IDS.length + LEAD);
     expect(shelf('greatPerson').entries).toHaveLength(GREAT_PERSON_IDS.length + LEAD + 1);
     expect(shelf('triumph').entries).toHaveLength(TRIUMPH_IDS.length + LEAD);
-    expect(shelf('wager').entries).toHaveLength(WAGER_IDS.length + LEAD);
-    expect(shelf('malice').entries).toHaveLength(MALICE_IDS.length + LEAD);
+    expect(shelf('wager').entries).toHaveLength(LEAD);
     // One page a **figure**, not one a card: a leader is chosen once and the
     // whole of what they will ever offer belongs on the page that choice is made
     // from. Seventy-two pages would be seventy-two things nobody could compare.
@@ -228,7 +224,7 @@ describe('the shelves', () => {
     }
   });
 
-  it('has twenty-one of them, every one with something on it', () => {
+  it('has twenty of them, every one with something on it', () => {
     // The index the brief names, plus the Bead Race's — the seventeenth, added
     // with the win condition — plus **Rules**, the eighteenth (batch L1,
     // `docs/audit/legibility.md` §2): the page a technology's named rule points
@@ -242,7 +238,7 @@ describe('the shelves', () => {
     // Twenty-one since batch L2a (`docs/flags.md` (dddd)): **Leaders**, one page
     // a figure carrying its own line and all twelve cards of its deck — a
     // decision a player makes before the first turn and has nowhere else to read.
-    expect(BOOK).toHaveLength(21);
+    expect(BOOK).toHaveLength(20);
     for (const section of BOOK) {
       expect(section.name.length, section.id).toBeGreaterThan(0);
       expect(section.entries.length, section.id).toBeGreaterThan(0);
@@ -373,11 +369,6 @@ describe('an entry', () => {
     expect(wheat?.mark).toEqual({ kind: 'resource', resource: 'wheat' });
     const spears = everyEntry().find((entry) => entry.id === 'order:dominionBloodedSpears');
     expect(spears?.mark).toMatchObject({ kind: 'suit', face: { suits: ['swords'], ink: 'military' } });
-    // The withdrawn row of the same name is a pre-rework card with no deck at
-    // all, and no type: it wears the seal, in the Wildcard ink an unsorted card
-    // borrows.
-    const retired = everyEntry().find((entry) => entry.id === 'order:bloodedSpears');
-    expect(retired?.mark).toMatchObject({ kind: 'suit', face: { suits: [], ink: 'wildcard' } });
   });
 });
 
@@ -703,12 +694,7 @@ describe('the Bead Race shelf', () => {
     const ids = shelf.entries.map((entry) => entry.id);
     expect(ids[0]).toBe('bead:about');
     expect(ids[1]).toBe('bead:rules');
-    for (const id of [
-      ...BEAD_FEAT_IDS,
-      ...BEAD_ENDEAVOUR_IDS,
-      ...BEAD_QUEST_IDS,
-      ...BEAD_RECKONING_IDS,
-    ]) {
+    for (const id of BEAD_GRANT_IDS) {
       expect(ids, id).toContain(`bead:${id}`);
     }
   });
@@ -739,74 +725,9 @@ describe('the Bead Race shelf', () => {
   });
 
   it('says what a card does in the row’s own words', () => {
-    for (const id of BEAD_QUEST_IDS) {
+    for (const id of BEAD_GRANT_IDS) {
       const entry = shelf.entries.find((one) => one.id === `bead:${id}`)!;
-      expect(entry.clauses[0]!.text, id).toBe(beadQuestDef(id).text);
-    }
-  });
-
-  it('keeps a withdrawn row’s page and says on it that it is withdrawn', () => {
-    // **The ruling's own reading of "kept for the record"** (batch Q1, ruling 5):
-    // a bead somebody earned in an older game has to be a page somewhere, so a
-    // retired row keeps its page and carries a note. The book's other kinds are
-    // not consistent about this — a retired building has no page at all, a
-    // retired Order has an ordinary one — and a note is the simplest thing that
-    // is true of every bead, on the retired rite's precedent one shelf over.
-    for (const id of [...BEAD_FEAT_IDS, ...BEAD_ENDEAVOUR_IDS, ...BEAD_QUEST_IDS]) {
-      const entry = shelf.entries.find((one) => one.id === `bead:${id}`)!;
-      expect(entry, id).toBeDefined();
-      expect(entry.eyebrow, id).toContain('withdrawn');
-      // Never "dealt in Æra …": a withdrawn row is dealt in no age at all.
-      expect(entry.eyebrow, id).not.toContain('dealt in');
-      expect(
-        entry.clauses.some((clause) => clause.text.startsWith('Withdrawn:')),
-        id,
-      ).toBe(true);
-    }
-    // And a live row says nothing of the kind.
-    const live = shelf.entries.find((one) => one.id === 'bead:theGoldenBead')!;
-    expect(live.eyebrow).not.toContain('withdrawn');
-  });
-});
-
-/**
- * **The two shelves batch G3 added** (`docs/wager.md` §4/§8).
- *
- * The wager deck was owed a shelf from G2 — every other data table in the game
- * has one — and the malice deck's arrives beside it. Both are generated: the
- * sentence on a card is the row's own `note`, and a malice's clauses come out of
- * the same `describeCard` the chair's hover and the Ledger's line do.
- */
-describe('the wager and malice shelves', () => {
-  it('lists every row of both decks at a stable anchor', () => {
-    const wagers = BOOK.find((section) => section.id === 'wager')!;
-    expect(wagers.name).toBe('The Wager');
-    expect(wagers.entries[0]!.id).toBe('wager:about');
-    for (const id of WAGER_IDS) {
-      const entry = wagers.entries.find((one) => one.id === `wager:${id}`);
-      expect(entry, id).toBeDefined();
-      expect(entry!.name, id).toBe(wagerDef(id).name);
-      expect(entry!.clauses[0]!.text, id).toBe(wagerDef(id).note);
-    }
-    const malices = BOOK.find((section) => section.id === 'malice')!;
-    expect(malices.name).toBe('Malices');
-    expect(malices.entries[0]!.id).toBe('malice:about');
-    for (const id of MALICE_IDS) {
-      const entry = malices.entries.find((one) => one.id === `malice:${id}`);
-      expect(entry, id).toBeDefined();
-      expect(entry!.name, id).toBe(maliceDef(id).name);
-      // The row's plain sentence leads, and the card's own effects follow it.
-      expect(entry!.clauses[0]!.text, id).toBe(maliceDef(id).note);
-      expect(entry!.clauses.length, id).toBeGreaterThan(1);
-      expect(entry!.flavor, id).toBe(maliceDef(id).flavor);
-    }
-  });
-
-  it('says on every malice which chair it takes', () => {
-    const malices = BOOK.find((section) => section.id === 'malice')!;
-    for (const id of MALICE_IDS) {
-      const entry = malices.entries.find((one) => one.id === `malice:${id}`)!;
-      expect(entry.eyebrow, id).toContain(maliceDef(id).chair);
+      expect(entry.clauses[0]!.text, id).toBe(beadGrantDef(id).source);
     }
   });
 });
@@ -928,7 +849,7 @@ describe('never hand-written prose about a number', () => {
    */
   it('drops a withdrawn building and explains a granted one', () => {
     const withdrawn = BUILDING_IDS.filter((id) => buildingDef(id).retired === true);
-    expect(withdrawn.length).toBeGreaterThan(0);
+    expect(withdrawn).toEqual([]);
     for (const id of withdrawn) {
       expect(everyEntry().find((row) => row.id === `building:${id}`), id).toBeUndefined();
     }
@@ -1063,8 +984,6 @@ describe('never hand-written prose about a number', () => {
       }
       expect(row?.figures, id).toMatch(duration === 1 ? / turn$/ : / turns$/);
     }
-    const votive = riteEntryOf('votiveOffering').rows.find((line) => line.label === 'Duration');
-    expect(votive?.figures).toBe('10 turns');
   });
 
   it('says who performs a rite as the reducer allows it, with no chapel needed', () => {

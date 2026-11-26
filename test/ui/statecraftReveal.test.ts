@@ -1,3 +1,5 @@
+import { useFixtures } from '../sim/statecraftRevealFixtures';
+useFixtures();
 /**
  * **The reveal** — what a card shows, and when (`docs/history/fewer-things.md` §1 "The
  * levers", rows *Slot order* and *The reveal*, and §4 "Making the combo
@@ -72,7 +74,7 @@ function bench(): { state: GameState; playerId: number } {
   city.buildings.push('monument', 'library');
   const player = playerById(state, 0)!;
   const sc = player.statecraft;
-  const order = 'weightsAndMeasures' as OrderId;
+  const order = 'commerceOpenMarket' as OrderId;
   if (!sc.orders.includes(order)) sc.orders.push(order);
   sc.slots.push({ card: order, sealedUntil: state.turn });
   return { state, playerId: 0 };
@@ -242,10 +244,10 @@ describe('the offices are ordered, and the word says which', () => {
       if (deckReadsSlotPosition(player.statecraft)) reads.push(id);
     }
     expect(reads).toEqual([
-      'theMusterRolls',
-      'theFirstChair',
-      'theWildChair',
-      'theCompactOfChairs',
+      'commerceSaltTithes',
+      'travellersLetters',
+      'thePathfindersCompany',
+      'theMineralTrade',
       // Magisterial batch MG10: The Grand Vizier pays the card in the first
       // Economic chair twice, the first live chair-reader. Seated, it opens the
       // word, so the player can see which Economic chair is first.

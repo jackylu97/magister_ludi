@@ -75,9 +75,11 @@ function world(): { state: GameState; religion: Religion } {
   religion.holySite = { col: 6, row: 6 };
   const theirs = foundCityAt(state, 1, getTileAt(state.map, 9, 6)!);
   seat.followers = { [religion.id]: seat.population };
+  theirs.population = 3;
+  theirs.population = 3;
   theirs.followers = { [religion.id]: theirs.population };
   religion.follower = ['theQuietHours'];
-  religion.enhancer = ['pilgrimsCoin'];
+  religion.enhancer = ['theLongPrayer'];
   seat.buildings.push('granary');
   player.faithPool = 1000;
   bumpRevision(state);
@@ -110,7 +112,7 @@ describe('the Religion class, split by source', () => {
     expect(paidBy('keeperOfTheHearth')?.faith).toBeGreaterThan(0);
     expect(paidBy('theQuietHours')?.culture).toBeGreaterThan(0);
     expect(paidBy('omenReading')?.science).toBeGreaterThan(0);
-    expect(paidBy('pilgrimsCoin')?.gold).toBeGreaterThan(0);
+    expect(paidBy('theLongPrayer')?.culture).toBeGreaterThan(0);
   });
 });
 
@@ -165,7 +167,7 @@ describe("the founder's share", () => {
     expect(trickle.length).toBeGreaterThan(0);
     // The line still carries the first enhancer's id, because every line must
     // carry a card; its own source is the religion.
-    expect(trickle.every((line) => line.card === 'pilgrimsCoin')).toBe(true);
+    expect(trickle.every((line) => line.card === 'theLongPrayer')).toBe(true);
     const share = explainReligionLedger(state, 0).find(
       (line) => line.source.kind === 'founderShare',
     );
@@ -175,7 +177,7 @@ describe("the founder's share", () => {
     expect(share!.paid.faith).toBe(trickleFaith);
     // Pilgrims' Coin is credited with its own gold and none of the share's faith.
     const coin = explainReligionLedger(state, 0).find(
-      (line) => line.source.kind === 'card' && line.source.card === 'pilgrimsCoin',
+      (line) => line.source.kind === 'card' && line.source.card === 'theLongPrayer',
     );
     expect(coin!.paid.faith).toBe(0);
   });
@@ -218,11 +220,11 @@ describe("the founder's share", () => {
 });
 
 describe('the faith headline', () => {
-  /** The fixture with Household Altars seated: an Order paying faith every turn. */
+  /** The fixture with The Household Gods seated: an Order paying faith every turn. */
   function withAltars(): GameState {
     const { state } = world();
     const player = playerById(state, 0)!;
-    const altars = 'householdAltars' as OrderId;
+    const altars = 'theHouseholdGods' as OrderId;
     player.statecraft.orders = [altars];
     player.statecraft.slots = [{ card: altars, sealedUntil: 0 }];
     bumpRevision(state);
@@ -240,7 +242,7 @@ describe('the faith headline', () => {
   it('opens the Religion class into its sources and keeps every Order in one deck slice', () => {
     const state = withAltars();
     const faith = explainFaithLedger(state, 0);
-    // The deck is one slice, and it is paying: Household Altars pays faith in
+    // The deck is one slice, and it is paying: The Household Gods pays faith in
     // the capital.
     const deck = faith.filter((line) => line.kind === 'class' && line.class === 'deck');
     expect(deck).toHaveLength(1);

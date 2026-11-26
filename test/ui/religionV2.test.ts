@@ -45,7 +45,6 @@ import {
   beliefPoolOf,
   consecrationDef,
   isConsecrationId,
-  riteDef,
 } from '../../src/sim/religionData';
 import { RULES } from '../../src/sim/rulesData';
 import { resetVisibility } from '../../src/sim/visibility';
@@ -61,7 +60,6 @@ import {
   poolTechName,
   pressureLedgerText,
   religionReading,
-  riteGrantWords,
 } from '../../src/ui/religionScreen';
 import { chargeCostWords, proclaimSays } from '../../src/ui/controls';
 import { unitDef } from '../../src/sim/unitData';
@@ -915,14 +913,14 @@ describe('the Compendium’s religion rows', () => {
     BOOK.find((section) => section.id === id)!;
   const entry = (id: string) => BOOK.flatMap((s) => s.entries).find((e) => e.id === id);
 
-  it('carries the prophet, the holy site, The High Temple and The Preaching', () => {
+  it('carries the prophet, the holy site, The High Temple and Night Watch', () => {
     // All four come off the tables the shelves are generated from, so what is
     // pinned is that the rows are *reachable* at their stable addresses — the
     // ids the rest of the interface will link with.
     expect(entry('unit:prophet')).toBeDefined();
     expect(entry('improvement:holySite')).toBeDefined();
     expect(entry('tech:theHighTemple')).toBeDefined();
-    expect(shelf('rite').entries.some((row) => row.id.endsWith(':thePreaching'))).toBe(true);
+    expect(shelf('rite').entries.some((row) => row.id.endsWith(':nightWatch'))).toBe(true);
   });
 
   it('says what a prophet’s charges do, and never that they dig', () => {
@@ -987,72 +985,6 @@ describe('the Compendium’s religion rows', () => {
       // Read off the row's own describer, never hand-written prose.
       expect(card!.clauses.length, id).toBeGreaterThan(0);
     }
-  });
-
-  it('keeps a deferred half struck through rather than claimed', () => {
-    // Five follower rows ship deferred (`docs/religion-v2.md`); `describeCard`
-    // is what marks them, and the shelf only has to carry the flag through.
-    const deferred = shelf('belief')
-      .entries.flatMap((row) => entry(row.id)!.clauses)
-      .filter((clause) => clause.deferred === true);
-    expect(deferred.length).toBeGreaterThan(0);
-  });
-});
-
-// --- recasting the omens ----------------------------------------------------
-
-/**
- * The interface's half of the rite that gives a god back (user, 2026-08-29).
- *
- * Three surfaces have to agree about a rite that pays no bucket at all: the
- * Compendium's shelf, the Religion screen's reference, and the augur's own
- * sheet. What is pinned here is that none of them goes silent on it and none of
- * them invents a second wording — the sentence is the data row's `note`, printed
- * everywhere and composed nowhere.
- */
-describe('the two withdrawn rites', () => {
-  const RECAST = 'recastingTheOmens' as const;
-  const def = riteDef(RECAST);
-
-  it('hangs nothing, so the length words are empty rather than wrong', () => {
-    expect(riteGrantWords(RECAST)).toBe('');
-    // Every live rite still says how long it runs — the arm is a withdrawn
-    // row's, not a regression in the describer.
-    expect(riteGrantWords('riteOfTheHarvest')).toBe('Kept for 10 turns');
-  });
-
-  it('shelves in the Compendium as withdrawn, with the row’s own sentence', () => {
-    const book = compendiumSections();
-    const row = book.flatMap((section) => section.entries).find((e) => e.id === `rite:${RECAST}`);
-    expect(row).toBeDefined();
-    expect(row!.name).toBe('Recasting the Omens');
-    const clauses = row!.clauses.map((clause) => clause.text);
-    // The row's own prose, printed — not a sentence composed here.
-    expect(clauses).toContain(def.note);
-    const performedBy = row!.rows.find((line) => line.label === 'Performed by');
-    expect(performedBy?.figures).toBe('nobody — withdrawn');
-    // No digits in the sentence a player reads (hard rule 7).
-    expect(def.note ?? '').not.toMatch(/[0-9]/);
-  });
-
-  it('says what happened to it, in plain words and with no identifier', () => {
-    expect(def.retired).toBe(true);
-    expect(def.note).toContain('Withdrawn');
-    expect(riteDef('thePreaching').retired).toBe(true);
-    expect(riteDef('thePreaching').note).toContain('Withdrawn');
-  });
-
-  it('shelves a live rite as the city’s own verb', () => {
-    const book = compendiumSections();
-    const row = book
-      .flatMap((section) => section.entries)
-      .find((e) => e.id === 'rite:omenReading')!;
-    // No chapel is needed to say a rite (`riteError` asks for none), and a
-    // prophet may say a lasting rite over every city (batch UX8b).
-    expect(row.rows.find((line) => line.label === 'Performed by')?.figures).toBe(
-      'any of your cities, or a prophet over all of them',
-    );
-    expect(row.rows.find((line) => line.label === 'Duration')?.figures).toContain('10');
   });
 });
 
@@ -1145,9 +1077,9 @@ describe('the faith lens', () => {
     expect(fn('controls.ts', 'effectiveLens')).toContain('lensForSelection(def, manualLens)');
   });
 
-  it('is raised by the two religious pieces, off their markers and not their names', () => {
+  it('uses the prophecy marker to select the faith lens', () => {
     const lens = fn('controls.ts', 'lensForSelection');
-    expect(lens).toContain("def.prophesies === true || def.consecrates === true");
+    expect(lens).toContain("def.prophesies === true");
     expect(lens).not.toContain("'prophet'");
     expect(lens).not.toContain("'augur'");
   });
