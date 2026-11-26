@@ -4185,3 +4185,13 @@ Page of pictures of the built screen: https://claude.ai/artifact/AJMtY9JK8YYqWMJ
 | At rest, late game | "is it possible to make this graphic more readable? maybe hide city names so that aren't selected, make the map a little less detailed, idk" | Ruled: the chart is calmer. Town names show only for chosen or pointed-at towns. The land and water are drawn in less detail. |
 | The Running tab, the roads strip | "roads each turn is just city connections - road maintenence right? Lets just remove." | Ruled: remove "Roads each turn" from the strip. (It is connection income less road maintenance.) |
 | In chat | "Maybe the zoom can focus on a route once it's selected?" | Ruled: when a route is chosen, the chart moves and zooms to show that route. |
+
+### In play: the user's comments on the built screen (2026-11-26)
+
+Page of pictures of the built screen: https://claude.ai/artifact/YHApszfG8R4ffTFvk6Af5m (pictures in `~/code/webciv-review/inplay-shots/`). Three threads, in the user's words.
+
+| Picture | The user's words | Reading |
+|---|---|---|
+| At rest at 1728 by 1117 | "could we preserve the aspect ratios? It's fine if we leave space at the bottom" | Ruled: every object keeps the shape of its own form at every window size. A larger window does not stretch cards taller. Empty space at the foot is acceptable. |
+| An open commission under the pointer | "these feel very large, could we keep a consistent size and aspect ratio with what we had before" | Ruled: the cards in this group, and a card lifted under the pointer, keep the size and shape the screen used before this build. |
+| The same picture | "passing feels unclear now, when its under the council. what's a good word here, something along the lines of temporary, transient, not sure." | Open: a clearer name than "Passing". The orchestrator's default until the user rules: "Temporary", the name today's screen already uses for that column. |
