@@ -18,20 +18,17 @@ import {
   GROUND_LAND,
   GROUND_WATER,
   HEX_ROW,
-  calmGround,
   cellsPath,
   chartGround,
   chartPoint,
   chartSeam,
   chartTowns,
-  contourLoops,
   fitView,
   linePath,
   loopsPath,
   placeLabels,
   roadPath,
   seenColumnsOf,
-  smoothLoop,
   townIsCharted,
   zoomView,
 } from '../../src/ui/caravanChart';
@@ -109,11 +106,6 @@ describe('what the seat has explored', () => {
     expect(known).toBe(2);
     const seen = seenColumnsOf(state.map, ground);
     expect(seen.map((value, col) => (value ? col : -1)).filter((col) => col >= 0)).toEqual([3, 4]);
-    // Nothing is filled in for unexplored ground: the explored mask is the chart.
-    const calm = calmGround(state.map, ground, new Set());
-    let explored = 0;
-    for (const value of calm.explored) explored += value;
-    expect(explored).toBe(2);
   });
 
   it('draws a road only where the seat has looked', () => {
@@ -156,59 +148,22 @@ describe('what the seat has explored', () => {
   });
 });
 
-describe('the ground, drawn calmer (the user, 2026-11-26: "a little less detailed")', () => {
-  it('traces a patch of hexes as one closed, rounded outline, and a lake inside it as a hole', () => {
-    const width = 12;
-    const height = 9;
-    const block = new Set<number>();
-    for (let row = 2; row <= 6; row += 1) for (let col = 3; col <= 8; col += 1) block.add(row * width + col);
-    const one = contourLoops(width, height, 0, (index) => block.has(index));
-    expect(one).toHaveLength(1);
-    // The outline passes between hex centres, inside the patch's outer centres
-    // and outside its inner ones: no scalloped hex edge.
-    for (const point of one[0]!) {
-      expect(point.x).toBeGreaterThan(chartPoint(width, 0, 2, 4).x);
-      expect(point.x).toBeLessThan(chartPoint(width, 0, 9, 4).x + 0.5);
-    }
-    block.delete(4 * width + 5);
-    const holed = contourLoops(width, height, 0, (index) => block.has(index));
-    expect(holed).toHaveLength(2);
-    // Rounding keeps a loop closed and only adds points.
-    const round = smoothLoop(holed[0]!);
-    expect(round.length).toBe(holed[0]!.length * 4);
-    expect(loopsPath([round]).match(/Z/g)).toHaveLength(1);
-  });
-
-  it('draws nothing across the seam', () => {
-    const width = 10;
-    // Land in columns 9 and 0 only: with the seam at 0 they lie at the two
-    // edges of the chart, so they are two loops, never one drawn across it.
-    const inside = (index: number): boolean => index % width === 9 || index % width === 0;
-    expect(contourLoops(width, 4, 0, inside)).toHaveLength(2);
-    expect(contourLoops(width, 4, 5, inside)).toHaveLength(1);
-  });
-
-  it('leaves out a tiny island and a tiny lake, but never the island a town stands on', () => {
-    const state = bareState(20, 10);
-    for (const tile of state.map.tiles) tile.terrain = 'coast' as never;
-    // A one-hex island at (4, 4), a two-hex island with a town at (12, 4) and (13, 4).
-    at(state, 4, 4).terrain = 'grassland' as never;
-    at(state, 12, 4).terrain = 'grassland' as never;
-    at(state, 13, 4).terrain = 'grassland' as never;
-    state.visibility[0]!.fill(EXPLORED);
-    const ground = chartGround(state, 0);
-    const keep = new Set([tileIndex(state.map, 12, 4)]);
-    const calm = calmGround(state.map, ground, keep);
-    expect(calm.land[tileIndex(state.map, 4, 4)]).toBe(0);
-    expect(calm.land[tileIndex(state.map, 12, 4)]).toBe(1);
-    expect(calm.land[tileIndex(state.map, 13, 4)]).toBe(1);
-    // A one-hex lake in a field of land is drawn as land.
-    for (const tile of state.map.tiles) tile.terrain = 'grassland' as never;
-    at(state, 8, 5).terrain = 'coast' as never;
-    const lake = calmGround(state.map, chartGround(state, 0), new Set());
-    expect(lake.land[tileIndex(state.map, 8, 5)]).toBe(1);
-    // The explored mask is never changed.
-    expect([...lake.explored].every((value) => value === 1)).toBe(true);
+describe('closed loops as a path', () => {
+  it('writes each loop as one closed subpath, for an even-odd fill', () => {
+    const d = loopsPath([
+      [
+        { x: 0, y: 0 },
+        { x: 2, y: 0 },
+        { x: 1, y: 2 },
+      ],
+      [
+        { x: 5, y: 5 },
+        { x: 6, y: 5 },
+        { x: 5.5, y: 6 },
+      ],
+    ]);
+    expect(d.match(/M/g)).toHaveLength(2);
+    expect(d.match(/Z/g)).toHaveLength(2);
   });
 });
 

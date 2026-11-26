@@ -44,14 +44,14 @@
  * wrong has to be a function somebody can call.
  */
 
-import { heraldryFor, heraldryMarkDataUri } from '../art/heraldryMarks';
 import { seatInks } from '../art/seatInks';
-import { type GameMap, NEIGHBOUR_SLOTS, neighbourTable, tileIndex } from '../sim/map';
-import { type GameState, capitalCityOf, playerById } from '../sim/state';
+import { hash3, hashUnit } from '../render3d/hash';
+import { type GameMap, NEIGHBOUR_SLOTS, getTileAt, neighbourTable, tileIndex } from '../sim/map';
+import { type GameState, capitalCityOf, playerById, tileOwnerField } from '../sim/state';
 import { isWaterTerrain } from '../sim/terrainData';
 import { HIDDEN, isExploredBy, isVisibleTo } from '../sim/visibility';
 import { atWar } from '../sim/wars';
-import { cornerStarDataUri } from './deviceMarks';
+import { type ChartShape, chartShape, insideLoops } from './chartShape';
 
 // --- geometry -----------------------------------------------------------------
 
@@ -163,189 +163,272 @@ export function seenColumnsOf(map: GameMap, ground: Uint8Array): boolean[] {
 }
 
 /**
- * **The ground made calmer** for the chart (the user, 2026-11-26: "make the map
- * a little less detailed"). Two masks by tile index: what the seat has explored,
- * and the explored land. Two kinds of small detail leave the land mask:
+ * **Who the seat shows as each hex's owner**, by tile index, or -1: the owner
+ * as the seat last saw it, which is the user's ruling for the territory planes
+ * (`docs/flags.md`, "Caravans chart: the style").
  *
- *   · a patch of land smaller than `minIsland` hexes is drawn as water, unless a
- *     town the chart shows stands on it (`keep`);
- *   · a patch of water smaller than `minLake` hexes with land all round it is
- *     drawn as land.
- *
- * The explored mask is the seat's chart as it is: unexplored ground is never
- * filled in, so the fog rule does not change.
+ * The game keeps no memory of who held a hex the seat saw once and no longer
+ * sees (the fog remembers towns, `citySightings`, and nothing about borders),
+ * and this adds none. So a hex in sight shows its owner today, a hex of the
+ * seat's own shows the seat (it always knows its own borders), and any other
+ * explored hex shows no owner: the land is drawn as unclaimed. The wild owns
+ * no plane.
  */
-export function calmGround(
-  map: GameMap,
+export function ownershipAsSeen(state: GameState, seat: number): Int32Array {
+  const field = tileOwnerField(state);
+  const out = new Int32Array(state.map.tiles.length).fill(-1);
+  for (let index = 0; index < out.length; index += 1) {
+    const owner = field.at(index);
+    if (owner === null) continue;
+    if (owner !== seat) {
+      const tile = state.map.tiles[index]!;
+      if (!isVisibleTo(state, seat, tile.col, tile.row)) continue;
+      if (playerById(state, owner)?.barbarian === true) continue;
+    }
+    out[index] = owner;
+  }
+  return out;
+}
+
+/**
+ * The points the coast must keep on land: the centre of every explored road
+ * hex and every hex of the land routes given, and the middle of each step
+ * between two of them (a road drawn between two hexes must not cross a bay).
+ */
+export function wayPoints(
+  state: GameState,
   ground: Uint8Array,
-  keep: ReadonlySet<number>,
-  minIsland = 3,
-  minLake = 4,
-): { explored: Uint8Array; land: Uint8Array } {
-  const explored = new Uint8Array(ground.length);
-  const land = new Uint8Array(ground.length);
-  for (let index = 0; index < ground.length; index += 1) {
-    if (ground[index] !== GROUND_BLANK) explored[index] = 1;
-    if (ground[index] === GROUND_LAND) land[index] = 1;
-  }
-  const table = neighbourTable(map);
-  const seen = new Uint8Array(ground.length);
-  for (let start = 0; start < ground.length; start += 1) {
-    const kind = ground[start]!;
-    if (kind === GROUND_BLANK || seen[start] === 1) continue;
-    // One patch of one kind, by the map's own neighbours (so across the wrap).
-    const patch: number[] = [start];
-    seen[start] = 1;
-    let enclosed = true;
-    let kept = keep.has(start);
-    for (let at = 0; at < patch.length; at += 1) {
-      const index = patch[at]!;
-      let slots = 0;
-      for (let slot = index * NEIGHBOUR_SLOTS; slot < (index + 1) * NEIGHBOUR_SLOTS; slot += 1) {
-        const next = table[slot]!;
-        if (next < 0) break;
-        slots += 1;
-        const other = ground[next]!;
-        if (other === kind) {
-          if (seen[next] === 1) continue;
-          seen[next] = 1;
-          patch.push(next);
-          if (keep.has(next)) kept = true;
-        } else if (other !== GROUND_LAND) {
-          enclosed = false;
-        }
-      }
-      // A hex on the map's north or south edge has fewer neighbours: not enclosed.
-      if (slots < NEIGHBOUR_SLOTS) enclosed = false;
-    }
-    if (kind === GROUND_LAND && patch.length < minIsland && !kept) {
-      for (const index of patch) land[index] = 0;
-    } else if (kind === GROUND_WATER && enclosed && patch.length < minLake) {
-      for (const index of patch) land[index] = 1;
-    }
-  }
-  return { explored, land };
-}
-
-/**
- * The outline of a set of hexes as closed loops, in chart units.
- *
- * Marching triangles on the hex centres: the centres of three neighbouring
- * hexes make a triangle, and where a triangle has hexes inside and outside, the
- * outline crosses it between the middles of its two mixed edges. That cuts
- * every hex corner off, so the outline has none of the scalloped edge a
- * hex-by-hex drawing has. A ring of outside hexes is assumed round the chart,
- * so every loop closes. The lattice is laid out in chart columns from the seam,
- * so no loop is drawn across it.
- */
-export function contourLoops(
-  width: number,
-  height: number,
   seam: number,
-  inside: (index: number) => boolean,
-): ChartPoint[][] {
-  const span = width + 2;
-  const value = (row: number, col: number): number => {
-    if (row < 0 || row >= height || col < 0 || col >= width) return 0;
-    return inside(row * width + ((col + seam) % width)) ? 1 : 0;
+  routes: readonly (readonly { col: number; row: number }[])[],
+): ChartPoint[] {
+  const { map } = state;
+  const seen = new Set<string>();
+  const out: ChartPoint[] = [];
+  const add = (point: ChartPoint): void => {
+    const key = `${Math.round(point.x * 20)}:${Math.round(point.y * 20)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(point);
   };
-  const vertex = (row: number, col: number): number => (row + 1) * span + (col + 1);
-  const place = (id: number): ChartPoint => {
-    const row = Math.floor(id / span) - 1;
-    const col = (id % span) - 1;
-    return { x: col + (row & 1) * 0.5 + 0.5, y: row * HEX_ROW + 0.5 };
+  const step = (a: ChartPoint, b: ChartPoint): void => {
+    if (Math.abs(a.x - b.x) > 2) return;
+    add({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   };
-  const limit = span * (height + 2);
-  const edgeKey = (a: number, b: number): number => (a < b ? a * limit + b : b * limit + a);
-  const links = new Map<number, number[]>();
-  const ends = new Map<number, [number, number]>();
-  const link = (a: number, b: number): void => {
-    links.set(a, [...(links.get(a) ?? []), b]);
-    links.set(b, [...(links.get(b) ?? []), a]);
-  };
-  const triangle = (p: [number, number], q: [number, number], r: [number, number]): void => {
-    const corners = [p, q, r];
-    const values = corners.map(([row, col]) => value(row, col));
-    if (values[0] === values[1] && values[1] === values[2]) return;
-    const crossed: number[] = [];
-    for (const [i, j] of [
-      [0, 1],
-      [1, 2],
-      [2, 0],
-    ] as const) {
-      if (values[i] === values[j]) continue;
-      const a = vertex(corners[i]![0], corners[i]![1]);
-      const b = vertex(corners[j]![0], corners[j]![1]);
-      const key = edgeKey(a, b);
-      ends.set(key, [a, b]);
-      crossed.push(key);
-    }
-    if (crossed.length === 2) link(crossed[0]!, crossed[1]!);
-  };
-  for (let row = -1; row < height; row += 1) {
-    for (let col = -1; col < width; col += 1) {
-      if ((row & 1) === 0) {
-        triangle([row, col], [row, col + 1], [row + 1, col]);
-        triangle([row, col + 1], [row + 1, col], [row + 1, col + 1]);
-      } else {
-        triangle([row, col], [row + 1, col], [row + 1, col + 1]);
-        triangle([row, col], [row, col + 1], [row + 1, col + 1]);
+  const table = neighbourTable(map);
+  for (let index = 0; index < map.tiles.length; index += 1) {
+    const tile = map.tiles[index]!;
+    if (ground[index] === GROUND_BLANK || tile.road === undefined || isWaterTerrain(tile.terrain)) continue;
+    const at = chartPoint(map.width, seam, tile.col, tile.row);
+    add(at);
+    for (let slot = index * NEIGHBOUR_SLOTS; slot < (index + 1) * NEIGHBOUR_SLOTS; slot += 1) {
+      const other = table[slot]!;
+      if (other < 0) break;
+      const next = map.tiles[other]!;
+      if (other > index && next.road !== undefined && ground[other] !== GROUND_BLANK) {
+        step(at, chartPoint(map.width, seam, next.col, next.row));
       }
     }
   }
-  const midpoint = (key: number): ChartPoint => {
-    const [a, b] = ends.get(key)!;
-    const pa = place(a);
-    const pb = place(b);
-    return { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 };
-  };
-  const loops: ChartPoint[][] = [];
-  const done = new Set<number>();
-  // Keys in ascending order, so the loops are drawn in an order that is a fact
-  // about the ground rather than about a map's insertion order.
-  for (const start of [...links.keys()].sort((a, b) => a - b)) {
-    if (done.has(start)) continue;
-    const loop: ChartPoint[] = [];
-    let previous = -1;
-    let current = start;
-    while (!done.has(current)) {
-      done.add(current);
-      loop.push(midpoint(current));
-      const next = (links.get(current) ?? []).find((key) => key !== previous && !done.has(key));
-      if (next === undefined) break;
-      previous = current;
-      current = next;
+  for (const cells of routes) {
+    let last: ChartPoint | null = null;
+    for (const cell of cells) {
+      const tile = getTileAt(map, cell.col, cell.row);
+      if (!tile || isWaterTerrain(tile.terrain)) {
+        last = null;
+        continue;
+      }
+      const at = chartPoint(map.width, seam, cell.col, cell.row);
+      add(at);
+      if (last !== null) step(last, at);
+      last = at;
     }
-    if (loop.length >= 3) loops.push(loop);
   }
-  return loops;
+  return out;
+}
+
+/** The wobble's seed: a hash of the map's own seed, its size and the seam. Never the game's randomness. */
+export function shapeSeed(map: GameMap, seam: number): number {
+  return hash3(map.seed, map.width * 4096 + map.height, seam) & 0x7fffffff;
+}
+
+/** Everything the chart's ground is drawn from, and the outlines (`chartShape`). */
+export interface WorldShape {
+  shape: ChartShape;
+  /** The tile owners as the seat last saw them (`ownershipAsSeen`). */
+  owners: Int32Array;
 }
 
 /**
- * Rounds a closed loop: a few passes that pull each point toward its two
- * neighbours (which irons out the zigzag of a hex lattice), then corner
- * cutting (Chaikin), which rounds what is left.
+ * The chart's land, unknown and territory outlines for one seat (`chartShape`,
+ * shape 4 of the shape study), with the towns and the roads and land routes
+ * guarded. Pure: the same state, seat and routes draw the same outlines.
  */
-export function smoothLoop(points: readonly ChartPoint[], relax = 2, cuts = 2): ChartPoint[] {
-  let loop = [...points];
-  for (let pass = 0; pass < relax; pass += 1) {
-    loop = loop.map((point, at) => {
-      const before = loop[(at - 1 + loop.length) % loop.length]!;
-      const after = loop[(at + 1) % loop.length]!;
-      return { x: point.x * 0.5 + (before.x + after.x) * 0.25, y: point.y * 0.5 + (before.y + after.y) * 0.25 };
-    });
-  }
-  for (let pass = 0; pass < cuts; pass += 1) {
-    const next: ChartPoint[] = [];
-    for (let at = 0; at < loop.length; at += 1) {
-      const a = loop[at]!;
-      const b = loop[(at + 1) % loop.length]!;
-      next.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
-      next.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+export function worldShape(
+  state: GameState,
+  seat: number,
+  seam: number,
+  ground: Uint8Array,
+  towns: readonly ChartTown[],
+  routes: readonly (readonly { col: number; row: number }[])[],
+  cells = 4,
+): WorldShape {
+  const { map } = state;
+  const owners = ownershipAsSeen(state, seat);
+  const shape = chartShape({
+    width: map.width,
+    height: map.height,
+    seam,
+    ground,
+    owner: owners,
+    towns: towns.map((town) => chartPoint(map.width, seam, town.col, town.row)),
+    ways: wayPoints(state, ground, seam, routes),
+    seed: shapeSeed(map, seam),
+    cells,
+  });
+  return { shape, owners };
+}
+
+/** One landmark: a small engraved sign, in chart units. */
+export interface Landmark {
+  kind: 'peak' | 'hill' | 'trees';
+  x: number;
+  y: number;
+}
+
+/**
+ * **A few small engraved landmarks** from the real terrain of explored land
+ * (the user: "i quite like the landmarks"): peaks on mountains, a pair of
+ * rounded hills on hills, two small trees in a forest or a jungle. Sparse and
+ * placed by a hash of the hex (`hashUnit`, the renderer's own), so the same
+ * hexes always carry the same signs. Never on a town or next to one, never on
+ * a road, and only where the drawn land is solid round the sign.
+ */
+export function landmarksOf(
+  state: GameState,
+  ground: Uint8Array,
+  seam: number,
+  towns: readonly ChartTown[],
+  land: readonly (readonly ChartPoint[])[],
+): Landmark[] {
+  const { map } = state;
+  const near = new Set<number>();
+  const table = neighbourTable(map);
+  for (const town of towns) {
+    const index = tileIndex(map, town.col, town.row);
+    near.add(index);
+    for (let slot = index * NEIGHBOUR_SLOTS; slot < (index + 1) * NEIGHBOUR_SLOTS; slot += 1) {
+      const other = table[slot]!;
+      if (other < 0) break;
+      near.add(other);
     }
-    loop = next;
   }
-  return loop;
+  const solid = (x: number, y: number): boolean =>
+    insideLoops(land, x, y) &&
+    [0, 1, 2, 3].every((k) => insideLoops(land, x + Math.cos(k * 1.57) * 0.45, y + Math.sin(k * 1.57) * 0.45));
+  const out: Landmark[] = [];
+  for (let index = 0; index < map.tiles.length; index += 1) {
+    if (ground[index] !== GROUND_LAND || near.has(index)) continue;
+    const tile = map.tiles[index]!;
+    if (tile.road !== undefined) continue;
+    const v = hashUnit(tile.col, tile.row, 41);
+    let kind: Landmark['kind'] | null = null;
+    if (tile.terrain === 'mountain' && v < 0.3) kind = 'peak';
+    else if (tile.hills && v < 0.11) kind = 'hill';
+    else if ((tile.feature === 'forest' || tile.feature === 'jungle') && v < 0.17) kind = 'trees';
+    if (kind === null) continue;
+    const at = chartPoint(map.width, seam, tile.col, tile.row);
+    const x = at.x + (hashUnit(tile.col, tile.row, 42) - 0.5) * 0.25;
+    const y = at.y + (hashUnit(tile.col, tile.row, 43) - 0.5) * 0.2;
+    if (!solid(x, y)) continue;
+    out.push({ kind, x, y });
+  }
+  return out;
+}
+
+/** The engraved signs, drawn about fifteen pixels wide at the chart's usual zoom. */
+const LANDMARK_PATH: Readonly<Record<Landmark['kind'], string>> = {
+  peak: 'M-7 4L-2 -6L1 -1L3 -4L8 4M-2 -6L-3 1M3 -4L3.5 1',
+  hill: 'M-6 3Q-2 -5 2 2M0 3Q3 -3 7 3M-3 0L-3.6 2.4M4 .6L3.6 2.6',
+  trees: 'M-3 4V1M-3 1.4A2.6 3 0 1 1 -2.9 1.4M3 5V2M3 2.4A2.4 2.8 0 1 1 3.1 2.4',
+};
+
+/** The landmarks as one path in chart units: each sign scaled to a twentieth of a hex for each of its pixels. */
+export function landmarkPath(marks: readonly Landmark[]): string {
+  return marks
+    .map(
+      (mark) =>
+        `<path transform="translate(${round(mark.x)} ${round(mark.y)}) scale(0.05)" d="${LANDMARK_PATH[mark.kind]}"/>`,
+    )
+    .join('');
+}
+
+/**
+ * **A wax seal's outline**: nine points round a circle, each a little in or
+ * out, joined by curves. Seeded by the town's id (a hash, the renderer's own),
+ * so a town always wears the same seal.
+ */
+export function sealPath(r: number, seed: number): string {
+  const n = 9;
+  const points: [number, number][] = [];
+  for (let i = 0; i < n; i += 1) {
+    const angle = (i / n) * Math.PI * 2 + hashUnit(seed, i, 51) * 0.3;
+    const radius = r * (0.93 + hashUnit(seed, i, 52) * 0.17);
+    points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
+  }
+  const f = (v: number): string => String(Math.round(v * 10) / 10);
+  const last = points[n - 1]!;
+  let d = `M${f((last[0] + points[0]![0]) / 2)} ${f((last[1] + points[0]![1]) / 2)}`;
+  for (let i = 0; i < n; i += 1) {
+    const p = points[i]!;
+    const q = points[(i + 1) % n]!;
+    d += `Q${f(p[0])} ${f(p[1])} ${f((p[0] + q[0]) / 2)} ${f((p[1] + q[1]) / 2)}`;
+  }
+  return `${d}Z`;
+}
+
+/** A five-pointed star, for the capital's seal. */
+function starPath(r: number): string {
+  let d = '';
+  for (let i = 0; i < 10; i += 1) {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    const radius = i % 2 ? r * 0.45 : r;
+    d += `${i ? 'L' : 'M'}${round(Math.cos(angle) * radius)} ${round(Math.sin(angle) * radius)}`;
+  }
+  return `${d}Z`;
+}
+
+/** The radius of a town's seal, in pixels: yours larger, the capital largest. */
+export function sealRadius(town: { mine: boolean; capital: boolean }): number {
+  if (town.mine) return town.capital ? 11.5 : 7.5;
+  return town.capital ? 6.5 : 5;
+}
+
+/**
+ * **The gouache planes** (the user, 2026-11-26: "use the gauche palette for
+ * land/territory shading"): unclaimed land is cream, the seat's own land
+ * salmon, and every other empire a muted plane, which is the cream mixed three
+ * tenths of the way to that empire's banner colour (style C's rule in the
+ * study). The banner colours are held apart by `MIN_INK_DISTANCE`, so the six
+ * planes stay apart too.
+ */
+export const GOUACHE = { cream: '#f3deb0', salmon: '#eba27c' } as const;
+
+export function planeColour(ownerInk: string, mine: boolean): string {
+  if (mine) return GOUACHE.salmon;
+  return mixInk(GOUACHE.cream, ownerInk, 0.3);
+}
+
+/** Mixes two `#rrggbb` inks, `t` of the way from `a` to `b`. */
+export function mixInk(a: string, b: string, t: number): string {
+  const parse = (ink: string): number[] => {
+    const hex = /^#?([0-9a-f]{6})$/i.exec(ink.trim())?.[1] ?? '56505a';
+    return [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  };
+  const pa = parse(a);
+  const pb = parse(b);
+  return `#${pa
+    .map((v, i) => Math.round(v + (pb[i]! - v) * t).toString(16).padStart(2, '0'))
+    .join('')}`;
 }
 
 /** Closed loops as one path: each loop a subpath, to be filled even-odd so a lake is a hole. */
@@ -651,7 +734,7 @@ export function zoomView(
 export interface ChartLine {
   /** The hexes the line runs through, in order. A spoke has two: it is drawn straight. */
   cells: readonly { col: number; row: number }[];
-  kind: 'laid' | 'paving' | 'sea' | 'pick' | 'pick-sea' | 'pick-pave' | 'spoke';
+  kind: 'laid' | 'paving' | 'sea' | 'pick-case' | 'pick' | 'pick-sea' | 'pick-pave' | 'spoke';
   lit?: boolean;
   /** Which steps are drawn, by the index of each step's far hex. All, when absent. */
   steps?: (step: number) => boolean;
@@ -699,6 +782,11 @@ export interface ChartScene {
 export interface ChartWorld {
   state: GameState;
   seat: number;
+  /**
+   * The hexes of every land route the screen may draw: the running ones and
+   * every one the screen can offer. The coast keeps them all on land.
+   */
+  routes?: readonly (readonly { col: number; row: number }[])[];
 }
 
 export interface CaravanChart {
@@ -726,6 +814,8 @@ export interface CaravanChart {
   handleKey(event: KeyboardEvent): boolean;
   /** The current view, for the tests and the captures. */
   readonly view: ChartView;
+  /** How long the last drawing of the ground's shape took, in milliseconds (0 when it came from the cache). */
+  readonly buildMs: number;
   /** Moves the keyboard to a town's mark. */
   focusTown(id: number): void;
   dispose(): void;
@@ -746,6 +836,9 @@ const FRAME_MS = 220;
 const FRAME_PAD = 2.2;
 /** The pixels a press may move before it is a drag. */
 const DRAG_SLOP = 5;
+/** The coast's ink: how far inside the edge it is drawn, and how far its second stroke moves up and left, in pixels. */
+const INK_INSET = 2.6;
+const INK_OFFSET = 1.25 * 0.75;
 /** Zoom steps: a key press, a wheel notch's scale. */
 const KEY_ZOOM = 1.35;
 const WHEEL_ZOOM = 0.0018;
@@ -768,6 +861,61 @@ function inkOf(state: GameState, ownerId: number): string {
   return seatInks(playerById(state, ownerId)).primary || '#56505a';
 }
 
+/** The ground's drawing as path data, kept between openings. */
+interface DrawnGround {
+  land: string;
+  planes: string;
+  marks: string;
+  unknown: string;
+}
+
+/**
+ * What the ground's shape is drawn from, as one key: the seat, the map's size
+ * and seam, the explored ground, the owners shown, the towns and the guarded
+ * routes. One sweep of the tiles, far cheaper than the shape it saves.
+ */
+function groundKey(
+  state: GameState,
+  seat: number,
+  ground: Uint8Array,
+  towns: readonly ChartTown[],
+  routes: readonly (readonly { col: number; row: number }[])[],
+): string {
+  const owners = ownershipAsSeen(state, seat);
+  let a = 0;
+  let b = 0;
+  for (let index = 0; index < ground.length; index += 1) {
+    a = (Math.imul(a, 31) + ground[index]! * 7 + index) | 0;
+    b = (Math.imul(b, 37) + owners[index]! + 3) | 0;
+  }
+  let c = routes.length;
+  for (const cells of routes) for (const cell of cells) c = (Math.imul(c, 41) + cell.col * 131 + cell.row) | 0;
+  const t = towns.map((town) => `${town.id}.${town.col}.${town.row}.${town.inSight ? 1 : 0}`).join(',');
+  return `${seat}|${state.map.width}x${state.map.height}|${a}|${b}|${c}|${t}`;
+}
+
+/** Style A's compass rose: sixteen points on a dark roundel, gilt rings, and N above. */
+function roseSvg(radius: number): string {
+  const box = radius + 9;
+  const f = (v: number): string => String(Math.round(v * 10) / 10);
+  const kite = (angle: number, length: number, width: number): string => {
+    const tip = [Math.sin(angle) * length, -Math.cos(angle) * length];
+    const left = [Math.sin(angle - Math.PI / 2) * width, -Math.cos(angle - Math.PI / 2) * width];
+    const right = [-left[0]!, -left[1]!];
+    return (
+      `<path class="cc-rose-a" d="M0 0L${f(left[0]!)} ${f(left[1]!)}L${f(tip[0]!)} ${f(tip[1]!)}Z"/>` +
+      `<path class="cc-rose-b" d="M0 0L${f(right[0]!)} ${f(right[1]!)}L${f(tip[0]!)} ${f(tip[1]!)}Z"/>`
+    );
+  };
+  let inner = `<circle class="cc-rose-back" r="${radius + 7}"/>`;
+  inner += `<circle class="cc-rose-ring" r="${f(radius * 0.62)}"/><circle class="cc-rose-ring is-thin" r="${f(radius * 0.5)}"/>`;
+  for (let i = 0; i < 8; i += 1) inner += kite(((i + 0.5) * Math.PI) / 4, radius * 0.5, radius * 0.07);
+  for (let i = 0; i < 4; i += 1) inner += kite(((i + 0.5) * Math.PI) / 2, radius * 0.68, radius * 0.11);
+  for (let i = 0; i < 4; i += 1) inner += kite((i * Math.PI) / 2, i === 0 ? radius * 1.08 : radius, radius * 0.15);
+  inner += `<text class="cc-rose-n" y="${-radius - 9}" text-anchor="middle">N</text>`;
+  return `<svg class="cc-rose" viewBox="${-box} ${-box - 12} ${2 * box} ${2 * box + 12}" width="${2 * box}" height="${2 * box + 12}">${inner}</svg>`;
+}
+
 export function createCaravanChart(options: ChartOptions): CaravanChart {
   const root = div('cc-chart');
   root.tabIndex = 0;
@@ -777,14 +925,51 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     'Chart of your towns and the towns you know. Plus and minus zoom, zero fits, the arrows move the chart.',
   );
 
+  // Style A of the style study, with the gouache planes (the user's rulings
+  // of 2026-11-26): the sea is the dark table, the land lies on it with a soft
+  // shadow, each empire's land is a flat plane, the coast is an inked line of
+  // uneven weight with fine waterlines in the sea, and the unknown is a plain
+  // grey lighter than the sea. Each layer in chart units sits in its own group
+  // under the same transform (`worlds`); the shadow and the unknown's edge are
+  // filters applied outside that transform, so they are measured in pixels.
   const svg = svgNode('svg', 'cc-svg');
   svg.setAttribute('aria-hidden', 'true');
-  const world = svgNode('g', 'cc-world');
-  const groundLayer = svgNode('g', 'cc-ground');
+  const defs = svgNode('defs');
+  defs.innerHTML =
+    '<clipPath id="cc-cland" clipPathUnits="userSpaceOnUse"><path class="cc-clip" clip-rule="evenodd"/></clipPath>' +
+    '<filter id="cc-shadow" filterUnits="userSpaceOnUse"><feDropShadow dx="2.5" dy="4" stdDeviation="3.5" flood-color="#000" flood-opacity=".8"/></filter>' +
+    '<filter id="cc-firm" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0.7"/></filter>';
+  const clip = defs.querySelector('.cc-clip')!;
+  const filters = [...defs.querySelectorAll('filter')];
+  const sea = svgNode('rect', 'cc-sea');
+  sea.setAttribute('width', '100%');
+  sea.setAttribute('height', '100%');
+  const rhumbs = svgNode('g', 'cc-rhumbs');
+  const worlds: SVGGElement[] = [];
+  const inWorld = (className: string): SVGGElement => {
+    const group = svgNode('g', `cc-w ${className}`);
+    worlds.push(group);
+    return group;
+  };
+  const waterLayer = inWorld('cc-waterlines');
+  const shadow = svgNode('g', 'cc-shadowed');
+  shadow.setAttribute('filter', 'url(#cc-shadow)');
+  const landLayer = inWorld('cc-landfill');
+  shadow.append(landLayer);
+  const planeLayer = inWorld('cc-planes');
+  const markLayer = inWorld('cc-landmarks');
+  const inkLayer = inWorld('cc-coastline');
+  const roadWorld = inWorld('cc-roads');
   const roadLayer = svgNode('path', 'cc-road');
-  const lineLayer = svgNode('g', 'cc-lines');
-  world.append(groundLayer, roadLayer, lineLayer);
-  svg.append(world);
+  roadWorld.append(roadLayer);
+  const fog = svgNode('g', 'cc-unknown');
+  fog.setAttribute('filter', 'url(#cc-firm)');
+  const fogLayer = inWorld('cc-fog');
+  fog.append(fogLayer);
+  const lineLayer = inWorld('cc-lines');
+  svg.append(defs, sea, rhumbs, waterLayer, shadow, planeLayer, markLayer, inkLayer, roadWorld, fog, lineLayer);
+  /** The offset copy of the coast's ink, moved up and left by a fixed number of pixels at every zoom. */
+  let inkOffset: SVGGElement | null = null;
 
   const marks = div('cc-marks');
   const labels = div('cc-labels');
@@ -797,8 +982,7 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
   const corner = div('cc-corner');
   const compass = div('cc-compass');
   compass.setAttribute('aria-hidden', 'true');
-  compass.style.setProperty('--cc-star', `url("${cornerStarDataUri()}")`);
-  compass.append(div('cc-compass-star'), div('cc-compass-n', 'N'));
+  compass.innerHTML = roseSvg(21);
   const zoomIn = zoomButton('+', 'Zoom in (+)');
   const zoomOut = zoomButton('−', 'Zoom out (−)');
   const zoomFit = zoomButton('', 'Fit the chart (0)');
@@ -819,11 +1003,21 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
   key.id = 'cc-key';
   key.hidden = true;
   keyToggle.setAttribute('aria-controls', key.id);
+  const sample = (...kinds: string[]): string =>
+    `<svg class="cc-key-line" viewBox="0 0 30 10" width="30" height="10">${kinds
+      .map((kind) => `<path class="cc-line is-${kind}" d="M3 5H27"/>`)
+      .join('')}</svg>`;
+  const sealSample = (kind: string): string =>
+    `<svg class="cc-key-seal is-${kind}" viewBox="-10 -10 20 20" width="18" height="18">` +
+    (kind === 'seen'
+      ? `<path class="cc-seal-seen" d="${sealPath(5.5, 7)}"/><circle class="cc-seal-dot" r="1.4"/>`
+      : `<path class="cc-seal" d="${sealPath(kind === 'mine' ? 6.5 : 4.5, kind === 'mine' ? 3 : 5)}"/>`) +
+    '</svg>';
   key.innerHTML =
-    '<span><i class="k-mine"></i>your town</span><span><i class="k-other"></i>foreign town</span>' +
-    '<span><i class="k-seen"></i>last seen</span><span><i class="k-road"></i>road</span>' +
-    '<span><i class="k-rt"></i>route</span><span><i class="k-paving"></i>route, still paving</span>' +
-    '<span><i class="k-sea"></i>sea route</span>';
+    `<span>${sealSample('mine')}your town</span><span>${sealSample('other')}foreign town</span>` +
+    `<span>${sealSample('seen')}last seen</span><span>${sample('road')}road</span>` +
+    `<span>${sample('laid')}route</span><span>${sample('paving')}route, still paving</span>` +
+    `<span>${sample('sea')}sea route</span><span>${sample('pick-case', 'pick')}chosen route</span>`;
 
   const probeSmall = div('cc-name cc-probe', 'M');
   const probeLarge = div('cc-name is-big cc-probe', 'M');
@@ -850,6 +1044,15 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
   let home: readonly { col: number; row: number }[] = [];
   let framed: readonly { col: number; row: number }[] = [];
   let motion = 0;
+  /**
+   * The last ground drawn, and what it was drawn from: the shape takes tens of
+   * milliseconds, so it is kept while the explored ground, the owners shown,
+   * the towns and the guarded routes are unchanged (a reopening in the same
+   * turn draws it again from here).
+   */
+  let cached: { key: string; ground: DrawnGround } | null = null;
+  /** How long the last shape took, in milliseconds, for the captures. */
+  let lastBuild = 0;
 
   function zoomButton(text: string, label: string): HTMLButtonElement {
     const node = document.createElement('button');
@@ -871,11 +1074,39 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     const height = root.clientHeight;
     if (width === size.width && height === size.height) return false;
     size = { width, height };
+    // The filters work in pixels over the chart's own box, never over the
+    // unknown's huge rectangle.
+    for (const filter of filters) {
+      filter.setAttribute('x', '-40');
+      filter.setAttribute('y', '-40');
+      filter.setAttribute('width', String(width + 80));
+      filter.setAttribute('height', String(height + 80));
+    }
+    drawRhumbs();
     return true;
   }
 
+  /** Style A's rhumb lines: thirty-two rays from the compass across the sea, fixed to the screen. */
+  function drawRhumbs(): void {
+    const cx = size.width - 31;
+    const cy = 39;
+    const rays: string[] = [];
+    for (let i = 0; i < 32; i += 1) {
+      const angle = (i * Math.PI) / 16;
+      const tier = i % 4 === 0 ? 1 : i % 2 === 0 ? 2 : 3;
+      rays.push(
+        `<path class="cc-rh${tier}" d="M${cx} ${cy}L${round(cx + Math.sin(angle) * 2400)} ${round(cy - Math.cos(angle) * 2400)}"/>`,
+      );
+    }
+    rhumbs.innerHTML = rays.join('');
+  }
+
   function applyView(): void {
-    world.setAttribute('transform', `matrix(${view.k} 0 0 ${view.k} ${view.tx} ${view.ty})`);
+    const matrix = `matrix(${view.k} 0 0 ${view.k} ${view.tx} ${view.ty})`;
+    for (const group of worlds) group.setAttribute('transform', matrix);
+    // The ink's second stroke sits a pixel and a quarter up and left at every
+    // zoom, which is what makes the line heavier on its south-east side.
+    inkOffset?.setAttribute('transform', `translate(${round(-INK_OFFSET / view.k)} ${round(-INK_OFFSET / view.k)})`);
     root.style.setProperty('--cc-k', String(view.k));
     for (const town of towns) {
       const mark = markOf.get(town.id);
@@ -971,6 +1202,88 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     setView(zoomView(view, factor, { x: size.width / 2, y: size.height / 2 }, limits()), true);
   }
 
+  /**
+   * The ground in style A with the gouache planes. Bottom to top: the
+   * waterlines (rings of the land's outline at fixed pixel distances, each
+   * covered by the sea inside it); the land in cream with its soft shadow;
+   * each empire's plane, clipped to the land; the landmarks; the coast's ink
+   * (two strokes, the second a little up and left, a third broken stroke for
+   * the uneven weight, and a cream rim along the edge), clipped to the land;
+   * then, above the roads, the unknown with its firm edge.
+   */
+  function drawGround(
+    state: GameState,
+    seat: number,
+    ground: Uint8Array,
+    routes: readonly (readonly { col: number; row: number }[])[],
+  ): void {
+    const key = groundKey(state, seat, ground, towns, routes);
+    if (cached === null || cached.key !== key) {
+      const started = performance.now();
+      const { shape, owners } = worldShape(state, seat, seam, ground, towns, routes);
+      const land = loopsPath(shape.land);
+      const known = loopsPath(shape.known);
+      const planes = shape.owners
+        .map(
+          (entry) =>
+            `<path class="cc-plane" fill-rule="evenodd" style="fill:${planeColour(inkOf(state, entry.owner), entry.owner === seat)}" d="${loopsPath(entry.loops)}"/>`,
+        )
+        .join('');
+      const marks = landmarkPath(landmarksOf(state, ground, seam, towns, shape.land));
+      void owners;
+      const w = map!.width + 400;
+      const h = map!.height * HEX_ROW + 400;
+      lastBuild = performance.now() - started;
+      cached = { key, ground: { land, planes, marks, unknown: `M-400 -400H${round(w)}V${round(h)}H-400Z${known}` } };
+    } else {
+      lastBuild = 0;
+    }
+    const drawn = cached.ground;
+    clip.setAttribute('d', drawn.land);
+    const waterline = (distance: number, at: number, of: number): string =>
+      `<path class="cc-wl" style="stroke-width:${2 * distance + 0.9}px;stroke-opacity:${round(0.3 + (0.5 * (at + 1)) / of)}" d="${drawn.land}"/>` +
+      `<path class="cc-wl-cover" style="stroke-width:${2 * distance - 0.9}px" d="${drawn.land}"/>`;
+    waterLayer.innerHTML = [15, 9.5, 4.5].map((distance, at) => waterline(distance, at, 3)).join('');
+    landLayer.innerHTML = `<path class="cc-land" fill-rule="evenodd" d="${drawn.land}"/>`;
+    planeLayer.innerHTML = `<g clip-path="url(#cc-cland)">${drawn.planes}</g>`;
+    markLayer.innerHTML = drawn.marks;
+    const ink = (more: number, extra = ''): string =>
+      `<path class="cc-ink${extra}" style="stroke-width:calc(${round(2 * (INK_INSET + more))}px + 2 * var(--cc-coast-weight))" d="${drawn.land}"/>`;
+    inkLayer.innerHTML =
+      `<g clip-path="url(#cc-cland)">${ink(0)}<g class="cc-ink-offset">${ink(0)}</g>${ink(0.9, ' is-uneven')}` +
+      `<path class="cc-rim" style="stroke-width:${2 * INK_INSET}px" d="${drawn.land}"/></g>`;
+    inkOffset = inkLayer.querySelector<SVGGElement>('.cc-ink-offset');
+    fogLayer.innerHTML = `<path class="cc-fog" fill-rule="evenodd" d="${drawn.unknown}"/>`;
+  }
+
+  /** A town's wax seal: its owner's colour, the capital larger with a star; a town last seen an empty impression. */
+  function sealNode(town: ChartTown): SVGSVGElement {
+    const r = sealRadius(town);
+    const box = Math.ceil(r + 9);
+    const node = svgNode('svg', 'cc-seal-mark');
+    node.setAttribute('viewBox', `${-box} ${-box} ${2 * box} ${2 * box}`);
+    node.setAttribute('width', String(2 * box));
+    node.setAttribute('height', String(2 * box));
+    node.setAttribute('aria-hidden', 'true');
+    const outline = sealPath(r, town.id);
+    let inner =
+      `<circle class="cc-ring is-o2" r="${r + 6.5}"/><circle class="cc-ring is-o1" r="${r + 3.6}"/>` +
+      `<circle class="cc-ring is-d2" r="${r + 6}"/><circle class="cc-ring is-d1" r="${r + 3.4}"/>` +
+      `<circle class="cc-ring is-lit" r="${r + 3.2}"/>`;
+    if (!town.inSight) {
+      inner += `<path class="cc-seal-seen" d="${outline}"/><circle class="cc-seal-dot" r="1.6"/>`;
+    } else {
+      inner +=
+        `<path class="cc-seal-shadow" transform="translate(1 1.6)" d="${outline}"/>` +
+        `<path class="cc-seal" d="${outline}"/>` +
+        `<circle class="cc-seal-press" r="${round(r * 0.62)}"/>` +
+        `<path class="cc-seal-shine" d="M${round(-r * 0.7)} ${round(-r * 0.25)}A${round(r * 0.75)} ${round(r * 0.75)} 0 0 1 ${round(-r * 0.1)} ${round(-r * 0.74)}"/>` +
+        (town.capital ? `<path class="cc-seal-star" d="${starPath(r * 0.46)}"/>` : '');
+    }
+    node.innerHTML = inner;
+    return node;
+  }
+
   function setWorld(input: ChartWorld): void {
     const { state, seat } = input;
     map = state.map;
@@ -1003,26 +1316,7 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
         : { x0: x0 - 1, y0: y0 - 1, x1: x1 + 1, y1: y1 + 1 };
 
     const junctions = new Set(towns.map((town) => tileIndex(state.map, town.col, town.row)));
-    const calm = calmGround(map, ground, junctions);
-    const smooth = (inside: Uint8Array): string =>
-      loopsPath(
-        contourLoops(map!.width, map!.height, seam, (index) => inside[index] === 1).map((loop) =>
-          smoothLoop(loop),
-        ),
-      );
-    const explored = smooth(calm.explored);
-    const land = smooth(calm.land);
-    const w = map.width + 4;
-    const h = map.height * HEX_ROW + 4;
-    // Bottom to top: the explored water as one flat tone; the coast line round
-    // the land; the unexplored ground over the coast's outer half wherever the
-    // land meets ground the seat has not seen; then the land. So the coast is
-    // drawn only where explored land meets explored water.
-    groundLayer.innerHTML =
-      `<path class="cc-water" fill-rule="evenodd" d="${explored}"/>` +
-      `<path class="cc-coast" d="${land}"/>` +
-      `<path class="cc-blank" fill-rule="evenodd" d="M-4 -4H${w}V${h}H-4Z${explored}"/>` +
-      `<path class="cc-land" fill-rule="evenodd" d="${land}"/>`;
+    drawGround(state, seat, ground, input.routes ?? []);
     roadLayer.setAttribute('d', roadPath(state, ground, seam, junctions));
 
     // The town marks, in reading order (north to south, then west to east), so
@@ -1045,22 +1339,8 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       mark.classList.toggle('is-cap', town.capital);
       mark.classList.toggle('is-remembered', !town.inSight);
       mark.classList.toggle('is-war', town.atWar);
-      mark.style.setProperty('--cc-ink', inkOf(state, town.ownerId));
-      const dot = document.createElement('span');
-      dot.className = 'cc-dot';
-      if (town.capital && town.mine) {
-        // A capital carries its owner's charge on a parchment canton, never
-        // straight in the seat's ink (CLAUDE.md, heraldry).
-        const owner = playerById(state, town.ownerId);
-        const canton = document.createElement('span');
-        canton.className = 'cc-canton';
-        canton.style.setProperty(
-          '--cc-charge',
-          `url("${heraldryMarkDataUri(heraldryFor(town.ownerId, owner?.charge, owner?.leader))}")`,
-        );
-        dot.append(canton);
-      }
-      mark.append(dot);
+      mark.style.setProperty('--cc-seal', inkOf(state, town.ownerId));
+      mark.append(sealNode(town));
       mark.addEventListener('click', () => options.onTown(town.id));
       // Named while pointed at or focused, and only then (unless chosen).
       const point = (): void => {
@@ -1350,6 +1630,9 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     handleKey,
     get view(): ChartView {
       return view;
+    },
+    get buildMs(): number {
+      return lastBuild;
     },
     focusTown(id: number): void {
       markOf.get(id)?.focus({ preventScroll: true });

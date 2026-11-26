@@ -962,6 +962,8 @@ export function chartScene(
     const leg = legOf(chosenRow, choice.chosen.mode);
     if (leg !== undefined) {
       const cells = legCells(chosenRow.from, leg.path, chosenRow.to);
+      // A wide dark casing under the red, so the chosen route reads on salmon.
+      lines.push({ cells, kind: 'pick-case' });
       lines.push({ cells, kind: choice.chosen.mode === 'sea' ? 'pick-sea' : 'pick' });
       if (choice.chosen.mode === 'land') {
         // The steps onto a hex this route would newly pave, under the paving rule.
@@ -1069,6 +1071,22 @@ export function chartScene(
     focused: origin !== null || choice.chosen !== null || choice.lit !== null,
     subject,
   };
+}
+
+/**
+ * The land routes the chart's coast keeps on land: every running land route
+ * and every land route the reading offers, each as the hexes it walks with its
+ * two towns. A sea route is not guarded: it is drawn on the sea.
+ */
+export function guardedRoutes(ctx: TradeContext): { col: number; row: number }[][] {
+  const out: { col: number; row: number }[][] = [];
+  for (const leg of ctx.network.legs) {
+    if (leg.mode === 'land' && leg.path !== null) out.push(legCells(leg.from, leg.path, leg.to));
+  }
+  for (const row of ctx.rows) {
+    for (const leg of row.legs) if (leg.mode === 'land') out.push(legCells(row.from, leg.path, row.to));
+  }
+  return out;
 }
 
 /** How many lines of the open list are numbered, named and given a spoke on the chart. */
@@ -1810,7 +1828,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       if (key !== worldKey) {
         worldKey = key;
         chart.setHome(homeCells(state, chartTowns(state, seat)));
-        chart.setWorld({ state, seat });
+        chart.setWorld({ state, seat, routes: guardedRoutes(ctx) });
       }
       chart.setScene(chartScene(ctx, choice, chart.towns, list, tab));
       // The chart follows the choice: a route, an origin, or home. It moves
