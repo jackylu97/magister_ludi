@@ -508,3 +508,12 @@ The user: "the conscript unit can just be 1 tier cheaper than a swordsman, thats
 | U2 | Gold rerolls (S38, S105). | A reroll paid with gold counts as a reroll for every card that reads a reroll (The Casting of Lots, Commission: The Apocrypha, The Revised Edition, The Painted Chapels' free rerolls are spent the same way). The orchestrator's reading for The Votive Accounts (gains on a purchase or a rite; the user kept its text in S105): a gold reroll does not make it gain. S38 (gold paid for a reroll counts as gold spent on a purchase, for the cards that read gold spent) stands unless the user says otherwise. |
 | U3 | The Host Restored (S93). | The user asked what the card is. Not ruled yet. The default stands: the reward heals in every town of yours. |
 
+### Sixth round, in chat, 2026-11-25
+
+The user: "a gold reroll does not make it gain yes. host restored should be only in cities keeping a rite (if i'm reading your text right). wandering scholar looks good"
+
+| id | Point | Ruling |
+|---|---|---|
+| V1 | The Votive Accounts (Commerce and Devotion: gains culture and faith on each purchase or rite) and gold rerolls. | A gold reroll does not make it gain. Settled. |
+| V2 | Commission: The Host Restored (Devotion, Tier IV; goal: keep a rite in eight towns at once). | The reward heals only in towns keeping a rite: "Reward: your units heal an additional 20 in your towns keeping a rite." This replaces the default "every town of yours" (U3, S93). The live row was built with `where: ownTown`; change it to towns keeping a rite. |
+| V3 | The Wandering Scholars (H1): science at five times and scholar renown at two times the town's citizens; the citizen returns ten turns later. | "looks good". Settled. |
