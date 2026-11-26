@@ -1,69 +1,83 @@
 /**
- * The Faith sheet: rites, the bonuses your religion pays, and the religion
- * itself, on three tabs (`docs/plans/faith-screen-f1.md`; batches UX9 to UX11
- * in `docs/plans/hud-ux-decisions.md`, "Build plan").
+ * The Faith sheet: rites, the spread of the religion, and what it pays, on
+ * three tabs. The tabs are Rites, Spread and Bonuses since the ruling "Faith
+ * sheet, final design: approved with changes (2026-11-26)" in `docs/flags.md`.
  *
  * The sheet is called Faith since the ruling of 2026-10-15 (`docs/flags.md`
  * (ssssss) 4.7), because it holds rites and bonuses as well as the religion.
- * Its three tabs, each drawn by its own module:
+ * Every tab is the dark table, full screen, with the same head and tabs (the
+ * user, 2026-11-26). Each tab is drawn by its own module:
  *
  *   - **Rites** (`ritesTab.ts`): the rites you know as tablets on a rail, your
  *     towns as tokens in a ring (a line for three towns or fewer), and the
  *     altar of the great rite among them. Hold a rite and drop it on a town or
- *     the altar. While it is open the sheet is the dark table of the approved
- *     mock-up, and the overlay says so (`data-faith-tab`).
- *   - **Bonuses** (`bonusesTab.ts`): everything your religion pays, as cards on
- *     shelves under a headline that adds up to the top bar's faith. Dealt every
- *     time the tab opens; a figure counts up only if it changed since the
- *     player last looked (ruling 4.1).
- *   - **Religion & followers** (`followersTab.ts`): the religion's name and
- *     facts, the pantheon wheel, who follows, the rival faiths pressing your
- *     towns, and the clergy.
+ *     the altar.
+ *   - **Spread** (`spreadTab.ts`): a chart of religious pressure, with the
+ *     religious units called on it. Press a unit's portrait, then a town of
+ *     yours: that press sends the ordinary purchase.
+ *   - **Bonuses** (`bonusesTab.ts`): four figures, then your gods and your
+ *     religion's beliefs as tablets, with the next belief lit among them.
  *
- * This module is the frame: the tabs and the bank over them, the conversation
- * each tab keeps (the Rites tab's held rite and its news, the Bonuses tab's
- * memory of what was last seen, the town the clergy is called in), and the
- * commands the page sends for it. The tab a seat last chose is remembered for
- * that seat (`faithTabFor`), as the city screen remembers its add-list tab: a
- * fact about the person at the keyboard, kept for the page's lifetime and
- * never saved.
+ * This module is the frame: the head (the religion's name, renamed in place;
+ * the tabs; the faith bank), the conversation each tab keeps (the held rite,
+ * the held unit and the chosen town, the news), and the commands the page
+ * sends for it. The tab a seat last chose is remembered for that seat
+ * (`faithTabFor`), as the city screen remembers its add-list tab: a fact about
+ * the person at the keyboard, kept for the page's lifetime and never saved.
  *
  * **No retired piece is named on this sheet**, in a sentence or in a comment.
  * `test/ui/religionScreen.test.ts` checks this file, the tab modules, their
  * shared words (`faithReading.ts`, `riteWords.ts`) and the sheet's own block in
- * `index.html`, which holds its title and hint line. A screen that explained a
- * mechanism the reducer refuses would teach a player a rule that is not true.
+ * `index.html`. A screen that explained a mechanism the reducer refuses would
+ * teach a player a rule that is not true.
  *
- * The frame is `modalShell.ts`, like every parchment sheet: `hidden` is the
- * whole of the screen state, and the ×, Escape and a press on the ground arrive
- * at one `close`. Escape on the Rites tab first drops a drag or lets a held rite
- * go, and only then closes the sheet (`escapeRites`, through the shell's
- * `onKey`). The same hook gives the tab its keys: 1 to 9 hold a rite, and B
- * lights the best towns.
+ * The frame is `modalShell.ts`, like every sheet: `hidden` is the whole of the
+ * screen state, and the ×, Escape and a press on the ground arrive at one
+ * `close`. Escape first lets go of what a tab holds (a dragged or held rite, a
+ * held unit, a chosen town), and only then closes the sheet, through the
+ * shell's `onKey`. The same hook gives the tabs their keys: 1 to 9 hold a rite
+ * and B lights the best towns on Rites; + and - zoom and 0 frames your towns on
+ * Spread.
+ *
+ * **The Spread chart is kept between paints** (`createSpreadChart`). It builds
+ * its land, lines and towns only when what they show changes, and a change of
+ * the conversation (a unit held, a town chosen) only patches classes and
+ * redraws the side (`repaintSpread`). The board's readings for it are kept
+ * while the board is unchanged (`spreadReadings`).
  *
  * Nothing on this screen is state. Every figure is a reading of the game, and
  * every change is a command the page sends: a purchase, a rename, a rite in a
- * town (`performRite`, through `controls.performRite`), or the great rite over
- * the realm (`greatRite`).
+ * town (`performRite`), the great rite over the realm (`greatRite`), or a
+ * prophet's belief (`gainBelief`).
  */
 
 import { createModalShell } from './modalShell';
 import { type CardImpactSheet, cardImpactSheet } from '../sim/cardImpact';
-import { cityRites, greatRiteError, riteError } from '../sim/religion';
-import type { PurchasableItem, PurchaseCurrency } from '../sim/purchase';
+import { readEmpire } from '../sim/readings';
+import {
+  RELIGION_NAME_LIMIT,
+  cityRites,
+  gainBeliefError,
+  greatRiteError,
+  renameReligionError,
+  riteError,
+} from '../sim/religion';
+import { type PurchasableItem, type PurchaseCurrency, purchaseError } from '../sim/purchase';
 import type { RiteId } from '../sim/religionData';
-import { type GameState, playerById } from '../sim/state';
+import { type GameState, hasEndedTurn, playerById } from '../sim/state';
+import type { UnitTypeId } from '../sim/unitData';
+import { unitDef } from '../sim/unitData';
 import { element } from './dom';
 import { tileOwnerCityId } from '../sim/cities';
 import { cityDisplayName } from './cityDisplay';
-import { bankLineElement, readBank } from './bankFigure';
-import { wantsMotion } from './motion';
-import { createInfoCard, type InfoCard } from './infoCard';
+import { netFigure, signedFigure } from './figures';
+import { yieldMarkNode } from './yieldMark';
 import {
   type RiteDropTarget,
   type RitesTabDrawing,
   type RitesTabModel,
   type RitesView,
+  RITES_WORDS,
   createRiteDrag,
   createRiteReadingCache,
   drawRitesTab,
@@ -82,8 +96,22 @@ import {
   startedNews,
   stepBestCount,
 } from './ritesTab';
-import { bonusFigures, bonusesTabModel, drawBonusesTab, figureChanged } from './bonusesTab';
-import { drawFollowersTab, followersTabModel } from './followersTab';
+import { type NextBelief, bonusesTabModel, drawBonusesTab } from './bonusesTab';
+import {
+  type SpreadChart,
+  type SpreadGates,
+  type SpreadView,
+  type SpreadWorld,
+  createSpreadChart,
+  drawSpreadSide,
+  freshSpreadView,
+  inFieldElement,
+  railTypes,
+  spreadGates,
+  spreadScene,
+  spreadWorld,
+  unitItem,
+} from './spreadTab';
 import { type ReligionReading, religionReading } from './faithReading';
 
 /**
@@ -110,16 +138,15 @@ export { riteGrantWords, riteTeacherName } from './riteWords';
 // --- the three tabs -------------------------------------------------------------
 
 /** The Faith sheet's three tabs. */
-type FaithTab = 'rites' | 'bonuses' | 'religion';
+type FaithTab = 'rites' | 'spread' | 'bonuses';
 
 /**
- * The tabs in the order they are drawn, with their labels. Bonuses is the third
- * tab since Quiet Table's build stage 3 (the user: "lets move bonuses to the
- * third tab").
+ * The tabs in the order they are drawn, with their labels. The ruling of
+ * 2026-11-26 ("Faith sheet, final design"): Rites, Spread, Bonuses.
  */
 export const FAITH_TABS: readonly { tab: FaithTab; label: string }[] = [
   { tab: 'rites', label: 'Rites' },
-  { tab: 'religion', label: 'Religion & followers' },
+  { tab: 'spread', label: 'Spread' },
   { tab: 'bonuses', label: 'Bonuses' },
 ];
 
@@ -170,6 +197,20 @@ export function chooseFaithTab(seat: number, tab: FaithTab): void {
   tabBySeat.set(seat, tab);
 }
 
+/** The head's bank on Spread and Bonuses: the faith held and what comes in a turn, with an optional slot after them. */
+export function faithBankElement(state: GameState, seat: number, slot: HTMLElement | null = null): HTMLElement {
+  const bank = element('div', 'rt-bank');
+  const pool = playerById(state, seat)?.faithPool ?? 0;
+  const held = element('span', 'rt-fig is-lit rt-bank-faith');
+  held.dataset.voice = 'faith';
+  held.append(element('b', '', netFigure(pool)), yieldMarkNode('faith'));
+  held.setAttribute('aria-label', `${netFigure(pool)} faith`);
+  bank.append(held);
+  bank.append(element('span', 'rt-bank-rate', `${signedFigure(readEmpire(state, seat).totals.faith)} ${RITES_WORDS.aTurn}`));
+  if (slot !== null) bank.append(slot);
+  return bank;
+}
+
 export interface ReligionScreen {
   readonly isOpen: boolean;
   open(): void;
@@ -203,8 +244,8 @@ interface ReligionScreenOptions {
   /** Sends the purchase. The screen never mutates state itself. */
   buy: (cityId: number, item: PurchasableItem, currency: PurchaseCurrency) => void;
   /**
-   * Lights cells on the map. The Rites tab no longer asks for it, because the
-   * tab covers the whole window; closing the sheet still clears what is lit.
+   * Lights cells on the map. No tab asks for it, because every tab covers the
+   * whole window; closing the sheet still clears what is lit.
    */
   onPreview?: (cells: readonly import('./mapView').CellRef[]) => void;
   /**
@@ -220,9 +261,15 @@ interface ReligionScreenOptions {
    */
   sayRiteOverRealm?: (rite: RiteId) => void;
   /**
-   * Opens a town's city screen. The page passes it; since the Rites tab became
-   * the ring of towns (2026-11-26) no tab draws a link with it. The city panel
-   * pass is to link a town's rite to this sheet (`docs/flags.md`).
+   * Draws the next belief with a prophet that has both charges: one
+   * `gainBelief` command, and the belief draft opens (Bonuses, the ruling of
+   * 2026-11-26). Optional for `performRite`'s reason.
+   */
+  drawBelief?: (unitId: number) => void;
+  /**
+   * Opens a town's city screen. The page passes it; no tab draws a link with it
+   * today. The city panel pass is to link a town's rite to this sheet
+   * (`docs/flags.md`).
    */
   openCity?: (cityId: number) => void;
   /**
@@ -230,7 +277,7 @@ interface ReligionScreenOptions {
    * simply shows the name as a heading rather than as a field.
    */
   rename?: (name: string) => void;
-  /** Said in the manicule line — a refusal, in the reducer's own words. */
+  /** Said in the manicule line: a refusal, in the reducer's own words. */
   onRefuse?: (message: string) => void;
   onOpen?: () => void;
   /**
@@ -253,6 +300,16 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
    * moved on from. Set and let go in `draw`, stored nowhere.
    */
   let sheet: CardImpactSheet | null = null;
+
+  /** The seat's faith bank now. */
+  function bankOf(state: GameState, seat: number): number {
+    return playerById(state, seat)?.faithPool ?? 0;
+  }
+
+  /** Why nothing may be sent now: the seat has ended its turn. */
+  function pausedWords(state: GameState, seat: number): string | null {
+    return hasEndedTurn(state, seat) ? `You have ended turn ${state.turn}` : null;
+  }
 
   // --- the Rites tab ------------------------------------------------------------
 
@@ -280,11 +337,6 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
   /** The Rites tab's model, read with this paint's shared sheet when a paint is under way. */
   function ritesModel(state: GameState, seat: number): RitesTabModel {
     return ritesTabModel(state, seat, viewFor(seat), riteReadings.readings(state, seat, sheet ?? undefined));
-  }
-
-  /** The bank a seat holds now. */
-  function bankOf(state: GameState, seat: number): number {
-    return playerById(state, seat)?.faithPool ?? 0;
   }
 
   /** Says a refusal on the tab, in the rule's own words, and shakes what refused. */
@@ -487,103 +539,214 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     },
   });
 
-  // --- the Bonuses tab -----------------------------------------------------------
+  // --- the Spread tab -------------------------------------------------------------
 
+  /** The Spread tab's conversation, and the seat it belongs to. */
+  let spreadView: SpreadView = freshSpreadView();
+  let spreadSeat: number | null = null;
+  /** The chart, made the first time the tab is drawn and kept for the sheet's life. */
+  let spreadChart: SpreadChart | null = null;
+  /** The side as drawn now, so a change of the conversation can replace it alone. */
+  let spreadSide: HTMLElement | null = null;
   /**
-   * What each seat last saw on the Bonuses tab, figure by figure (`bonusFigures`):
-   * the memory ruling 4.1 asks for, so a figure counts up only when it changed
-   * since the player last looked. Kept for the sheet's life, and never saved.
+   * The board's readings the tab draws from, kept while the board is unchanged:
+   * the world (towns, lines, the table) and the purchase gates. The key is the
+   * state, its revision, the turn and the seat.
    */
-  const seenBySeat = new Map<number, Map<string, string>>();
-  /**
-   * True when the next paint of the Bonuses tab is an opening: the sheet has just
-   * opened on it, or the player has just switched to it. Only an opening deals
-   * and counts; a plain repaint moves nothing.
-   */
-  let bonusesOpening = false;
-  /** The opening's timers and counts, stopped by the next paint and by closing. */
-  let timers: number[] = [];
-  let cancels: (() => void)[] = [];
-  /** The hover card the Bonuses cards raise, made the first time one is needed. */
-  let info: InfoCard | null = null;
+  let spreadKept: { state: GameState; revision: number; turn: number; seat: number; world: SpreadWorld; gates: SpreadGates } | null = null;
 
-  /** Stops everything an opening scheduled, and puts the hover card away. */
-  function stopMotion(): void {
-    for (const id of timers) window.clearTimeout(id);
-    for (const cancel of cancels) cancel();
-    timers = [];
-    cancels = [];
-    info?.hide();
+  function spreadReadings(state: GameState, seat: number): { world: SpreadWorld; gates: SpreadGates } {
+    const kept = spreadKept;
+    if (kept !== null && kept.state === state && kept.revision === state.revision && kept.turn === state.turn && kept.seat === seat) {
+      return kept;
+    }
+    const fresh = { state, revision: state.revision, turn: state.turn, seat, world: spreadWorld(state, seat), gates: spreadGates(state, seat) };
+    spreadKept = fresh;
+    return fresh;
   }
 
-  /** The Bonuses tab: its model, the figures that changed, and the opening if this is one. */
-  function drawBonuses(state: GameState, seat: number): HTMLElement {
-    const model = bonusesTabModel(state, seat);
-    const now = bonusFigures(model);
-    const seen = seenBySeat.get(seat);
-    const opening = bonusesOpening && wantsMotion();
-    bonusesOpening = false;
-    const tab = drawBonusesTab(
-      model,
-      {
-        opening,
-        counts: (key) => figureChanged(seen, key, now.get(key) ?? ''),
-        later: (ms, run) => {
-          timers.push(window.setTimeout(run, ms));
-        },
-        keep: (cancel) => {
-          cancels.push(cancel);
-        },
-      },
-      {
-        hover: (anchor, build) => {
-          info ??= createInfoCard({ signal: options.signal, className: 'info-card' });
-          info.bind(anchor, build);
-        },
-      },
-    );
-    seenBySeat.set(seat, now);
-    return tab;
+  /** The conversation for this seat; a seat that changed under the sheet starts afresh. */
+  function spreadViewFor(seat: number): SpreadView {
+    if (spreadSeat !== seat) {
+      spreadView = freshSpreadView();
+      spreadSeat = seat;
+    }
+    return spreadView;
   }
 
-  // --- the Religion & followers tab -------------------------------------------------
+  function chart(): SpreadChart {
+    spreadChart ??= createSpreadChart({ town: pressTown });
+    return spreadChart;
+  }
 
-  /** Which town the clergy is called in. A conversation, not the game. */
-  let aimedCityId: number | null = null;
-
-  /** The Religion & followers tab: its model and its drawing, with the page's verbs. */
-  function drawReligion(state: GameState, seat: number, reading: ReligionReading): HTMLElement {
-    const model = followersTabModel(state, seat, reading, aimedCityId);
-    aimedCityId = model.clergy.cityId;
-    const rename = options.rename;
-    return drawFollowersTab(state, seat, model, {
-      rename:
-        rename === undefined
-          ? undefined
-          : (name) => {
-              rename(name);
-              draw();
-            },
-      refuse: (message) => options.onRefuse?.(message),
-      buy: (cityId, item, currency) => {
-        options.buy(cityId, item, currency);
-        draw();
+  /** The side, drawn from this conversation, with the tab's verbs. */
+  function drawSide(world: SpreadWorld, gates: SpreadGates, view: SpreadView): HTMLElement {
+    const state = options.getState();
+    const seat = options.getPlayerId();
+    const scene = spreadScene(state, seat, world, view, gates);
+    chart().setScene(world, scene, view);
+    return drawSpreadSide(world, scene, view, {
+      pick: (type) => {
+        const now = spreadViewFor(seat);
+        spreadView = { ...now, held: now.held === type ? null : type, news: null };
+        focusKey = `unit:${type}`;
+        repaintSpread();
       },
-      aim: (cityId) => {
-        aimedCityId = cityId;
-        draw();
+      callHere: (cityId, type) => {
+        focusKey = `here:${type}`;
+        callUnit(cityId, type);
       },
-      toBonuses: () => {
-        chooseFaithTab(seat, 'bonuses');
-        bonusesOpening = true;
-        draw();
+      filter: (religion) => {
+        const now = spreadViewFor(seat);
+        spreadView = { ...now, religion: now.religion === religion ? null : religion };
+        focusKey = `religion:${religion}`;
+        repaintSpread();
       },
     });
   }
 
-  // --- the frame: tabs, the bank, and one paint ------------------------------------
+  /**
+   * A change of the conversation only: the chart's classes and the side, and
+   * nothing else. The chart is not built again and the head is unchanged.
+   */
+  function repaintSpread(): void {
+    const state = options.getState();
+    const seat = options.getPlayerId();
+    if (faithTabFor(seat) !== 'spread' || spreadSide === null || !shell.isOpen) {
+      draw();
+      return;
+    }
+    const before = measure();
+    const { world, gates } = spreadReadings(state, seat);
+    const side = drawSide(world, gates, spreadViewFor(seat));
+    spreadSide.replaceWith(side);
+    spreadSide = side;
+    const asked = focusKey;
+    focusKey = null;
+    giveBackFocus(asked ?? before.focus);
+  }
 
-  /** The row over every tab: the three tabs, and the faith bank in the bank display's style. */
+  /** A town's mark was pressed: call the held unit there, or choose the town. */
+  function pressTown(cityId: number): void {
+    const seat = options.getPlayerId();
+    const view = spreadViewFor(seat);
+    focusKey = `town:${cityId}`;
+    if (view.held !== null) {
+      const { world } = spreadReadings(options.getState(), seat);
+      const town = world.towns.find((one) => one.id === cityId);
+      if (town !== undefined && town.mine) {
+        callUnit(cityId, view.held);
+        return;
+      }
+      spreadView = { ...view, news: { say: 'A unit is called in a town of yours.', refused: cityId, called: null } };
+      repaintSpread();
+      return;
+    }
+    spreadView = { ...view, selected: view.selected === cityId ? null : cityId, news: null };
+    repaintSpread();
+  }
+
+  /**
+   * Calls a unit in a town of the seat's own: one `purchaseItem` command, sent
+   * by the page. The gate is asked again first, because the chart was drawn
+   * against the board as it stood; a refusal is said in the reducer's own
+   * words instead of being sent. Whether it was taken is read off the bank.
+   */
+  function callUnit(cityId: number, type: UnitTypeId): void {
+    const state = options.getState();
+    const seat = options.getPlayerId();
+    const view = spreadViewFor(seat);
+    const item = unitItem(type);
+    const refusal = pausedWords(state, seat) ?? purchaseError(state, seat, cityId, item, 'faith');
+    if (refusal !== null) {
+      spreadView = { ...view, news: { say: refusal, refused: cityId, called: null } };
+      repaintSpread();
+      return;
+    }
+    const before = bankOf(state, seat);
+    options.buy(cityId, item, 'faith');
+    const after = options.getState();
+    if (bankOf(after, seat) < before) {
+      const city = after.cities.find((one) => one.id === cityId);
+      const where = city === undefined ? '' : ` in ${cityDisplayName(after, city)}`;
+      spreadView = {
+        held: null,
+        selected: cityId,
+        religion: view.religion,
+        news: { say: `${unitDef(type).name} called${where}.`, refused: null, called: { cityId, type } },
+      };
+    }
+    draw();
+  }
+
+  /** The Spread tab: the kept chart, brought up to date, and a fresh side. */
+  function drawSpread(state: GameState, seat: number): HTMLElement {
+    const { world, gates } = spreadReadings(state, seat);
+    const tab = element('section', 'sp-tab');
+    tab.setAttribute('aria-label', 'Spread');
+    tab.style.setProperty('--sp-own', world.towns.find((town) => town.mine)?.ring ?? 'var(--y-gold-lit)');
+    const stage = chart();
+    stage.setWorld(state, world);
+    const side = drawSide(world, gates, spreadViewFor(seat));
+    spreadSide = side;
+    tab.append(stage.root, side);
+    return tab;
+  }
+
+  // --- the Bonuses tab -------------------------------------------------------------
+
+  /** What the next belief's place says after its button was pressed, until the sheet closes or the tab changes. */
+  let bonusesDone: string | null = null;
+
+  /** The unit row that founds a religion and draws its beliefs: read by its marker. */
+  function prophetType(): UnitTypeId | null {
+    return railTypes().find((type) => unitDef(type).prophesies === true) ?? null;
+  }
+
+  /** The next belief's button: the prophet's own command, or the purchase of one. */
+  function nextBelief(act: NonNullable<NextBelief['act']>): void {
+    const state = options.getState();
+    const seat = options.getPlayerId();
+    focusKey = 'next';
+    if (act.kind === 'draw') {
+      const refusal = pausedWords(state, seat) ?? gainBeliefError(state, seat, act.unitId);
+      if (refusal !== null || options.drawBelief === undefined) {
+        if (refusal !== null) options.onRefuse?.(refusal);
+        draw();
+        return;
+      }
+      bonusesDone = 'The belief draft opens.';
+      options.drawBelief(act.unitId);
+      draw();
+      return;
+    }
+    const type = prophetType();
+    if (type === null) return;
+    const item = unitItem(type);
+    const refusal = pausedWords(state, seat) ?? purchaseError(state, seat, act.cityId, item, 'faith');
+    if (refusal !== null) {
+      options.onRefuse?.(refusal);
+      draw();
+      return;
+    }
+    const before = bankOf(state, seat);
+    options.buy(act.cityId, item, 'faith');
+    const after = options.getState();
+    if (bankOf(after, seat) < before) {
+      const city = after.cities.find((one) => one.id === act.cityId);
+      bonusesDone = `${unitDef(type).name} called${city === undefined ? '' : ` in ${cityDisplayName(after, city)}`}.`;
+    }
+    draw();
+  }
+
+  /** The Bonuses tab: its model and its drawing. */
+  function drawBonuses(state: GameState, seat: number): HTMLElement {
+    return drawBonusesTab(bonusesTabModel(state, seat), { next: nextBelief }, bonusesDone);
+  }
+
+  // --- the frame: the name, the tabs, the bank, and one paint ------------------------
+
+  /** The row over every tab: the three tabs, and the faith bank. */
   function drawHead(state: GameState, seat: number, tab: FaithTab, rites: RitesTabModel | null): HTMLElement {
     const head = element('div', 'faith-head');
     const tabs = element('div', 'faith-tabs');
@@ -598,7 +761,7 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
       button.append(element('span', 'faith-tab-label', label));
       if (which === 'rites') button.append(element('span', 'faith-tab-count', ritesCount(state, seat)));
       button.addEventListener('click', () => {
-        if (which === 'bonuses' && faithTabFor(seat) !== 'bonuses') bonusesOpening = true;
+        if (which !== faithTabFor(seat)) bonusesDone = null;
         chooseFaithTab(seat, which);
         draw();
       });
@@ -606,9 +769,17 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     }
     head.append(tabs);
     // The Rites tab's head carries the faith, what comes in a turn and the price
-    // of a rite (the approved mock-up); the other tabs keep the bank line.
-    head.append(rites !== null ? ritesBankElement(rites) : bankLineElement([readBank(state, seat, 'faith')]));
+    // of a rite (the approved mock-up); Spread carries the units in the field.
+    if (rites !== null) head.append(ritesBankElement(rites));
+    else if (tab === 'spread') head.append(faithBankElement(state, seat, inFieldElement(spreadInField(state, seat))));
+    else head.append(faithBankElement(state, seat));
     return head;
+  }
+
+  /** How many of the seat's religious units are in the field. */
+  function spreadInField(state: GameState, seat: number): number {
+    const types = new Set(railTypes());
+    return state.units.filter((unit) => unit.ownerId === seat && types.has(unit.type)).length;
   }
 
   /** Where things stood before a repaint, so the repaint can keep them. */
@@ -664,13 +835,54 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     }
   }
 
-  /** The sheet's head: the religion's name, and its holy city and towns on one fine line. */
+  /**
+   * The sheet's head: the religion's name, and its holy city and towns on one
+   * fine line. With a religion founded and the rename verb wired, the name is a
+   * field: renaming changes no rule, so it is edited in place. A refusal is the
+   * reducer's own sentence in the manicule line, and the field goes back to the
+   * name it had.
+   */
   function paintTitle(state: GameState, seat: number, reading: ReligionReading): void {
     const words = faithHeadWords(state, seat, reading);
     const titles = overlay.querySelector<HTMLElement>('.statecraft-head-titles');
     const title = titles?.querySelector<HTMLElement>('.statecraft-title');
     if (titles === null || titles === undefined || title === null || title === undefined) return;
-    title.textContent = words.title;
+    const rename = options.rename;
+    if (reading.religion !== null && rename !== undefined) {
+      let field = title.querySelector<HTMLInputElement>('.faith-rename');
+      if (field === null) {
+        field = document.createElement('input');
+        field.type = 'text';
+        field.className = 'faith-rename';
+        field.maxLength = RELIGION_NAME_LIMIT;
+        field.dataset.key = 'rename';
+        field.setAttribute('aria-label', 'The name of your religion');
+        const input = field;
+        const send = (): void => {
+          const now = options.getState();
+          const who = options.getPlayerId();
+          const had = faithHeadWords(now, who).title;
+          const next = input.value.trim();
+          if (next === had) return;
+          const problem = renameReligionError(now, who, next);
+          if (problem !== null) {
+            options.onRefuse?.(problem);
+            input.value = had;
+            return;
+          }
+          rename(next);
+        };
+        field.addEventListener('change', send);
+        field.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') input.blur();
+        });
+        title.replaceChildren(field);
+      }
+      if (document.activeElement !== field) field.value = words.title;
+      field.style.width = `${Math.max(6, words.title.length + 1)}ch`;
+    } else {
+      title.textContent = words.title;
+    }
     let facts = titles.querySelector<HTMLElement>('.faith-head-facts');
     if (facts === null) {
       facts = element('p', 'eyebrow faith-head-facts');
@@ -684,13 +896,13 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     const seat = options.getPlayerId();
     const before = fresh ? null : measure();
     fresh = false;
-    stopMotion();
     ritesDrawing?.dispose();
     ritesDrawing = null;
+    spreadSide = null;
     body.replaceChildren();
     if (!playerById(state, seat)) return;
     const tab = faithTabFor(seat);
-    // The Rites tab is the dark table; the stylesheet reads which tab is open here.
+    // Every tab is the dark table; the stylesheet reads which tab is open here.
     overlay.dataset.faithTab = tab;
     const reading = religionReading(state, seat);
     paintTitle(state, seat, reading);
@@ -700,21 +912,23 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     panel.dataset.tab = tab;
     const drawing = rites === null ? null : drawRites(rites);
     if (drawing !== null) panel.append(drawing.element);
-    else if (tab === 'bonuses') panel.append(drawBonuses(state, seat));
-    else panel.append(drawReligion(state, seat, reading));
+    else if (tab === 'spread') panel.append(drawSpread(state, seat));
+    else panel.append(drawBonuses(state, seat));
     body.append(panel);
     // Laid out at once for the field's size; the drawing's observer follows a resize.
     drawing?.place();
+    if (tab === 'spread') spreadChart?.place();
     settle(panel, tab, before);
   }
 
   /**
-   * The frame (`modalShell.ts`). Opening forgets the last visit's held rite
-   * and news, and makes the Bonuses tab's next paint an opening (`onShow`);
-   * closing drops a drag, stops anything still moving and tells the page
-   * (`onClose`). On the Rites tab the shell's `onKey` gives the tab its keys:
-   * Escape drops a drag or lets a held rite go before the shell closes the
-   * sheet, 1 to 9 hold the rite on that tablet, and B lights the best towns.
+   * The frame (`modalShell.ts`). Opening forgets the last visit's held rite,
+   * held unit and news (`onShow`); closing drops a drag and tells the page
+   * (`onClose`). The shell's `onKey` gives the tabs their keys: Escape lets go
+   * of what a tab holds before the shell closes the sheet; on Rites 1 to 9 hold
+   * the rite on that tablet and B lights the best towns; on Spread + and -
+   * zoom, 0 frames your towns, and the arrows pan the chart while it has the
+   * keyboard.
    */
   const shell = createModalShell({
     overlay,
@@ -726,23 +940,26 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     onShow: () => {
       ritesView = freshRitesView();
       ritesSeat = options.getPlayerId();
-      bonusesOpening = true;
+      spreadView = freshSpreadView();
+      spreadSeat = options.getPlayerId();
+      bonusesDone = null;
       fresh = true;
     },
     onClose: () => {
       drag.cancel();
       options.onPreview?.([]);
-      stopMotion();
       options.onClose?.();
     },
     onKey: (event) => {
-      if (faithTabFor(options.getPlayerId()) !== 'rites') return false;
       if (event.ctrlKey || event.metaKey || event.altKey) return false;
       const claim = (): true => {
         event.preventDefault();
         event.stopPropagation();
         return true;
       };
+      const tab = faithTabFor(options.getPlayerId());
+      if (tab === 'spread') return spreadKey(event, claim);
+      if (tab !== 'rites') return false;
       if (event.key === 'Escape') {
         if (drag.dragging) {
           drag.cancel();
@@ -771,10 +988,36 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
       drag.dispose();
       ritesDrawing?.dispose();
       ritesDrawing = null;
-      stopMotion();
+      spreadChart?.dispose();
+      spreadChart = null;
     },
     draw,
   });
+
+  /**
+   * The Spread tab's keys. Escape lets go of a held unit first, then of the
+   * chosen town and the religion picked out, and only then closes the sheet.
+   */
+  function spreadKey(event: KeyboardEvent, claim: () => true): boolean {
+    const seat = options.getPlayerId();
+    const view = spreadViewFor(seat);
+    if (event.key === 'Escape') {
+      if (view.held !== null) {
+        spreadView = { ...view, held: null, news: null };
+        repaintSpread();
+        return claim();
+      }
+      if (view.selected !== null || view.religion !== null) {
+        spreadView = { ...view, selected: null, religion: null, news: null };
+        repaintSpread();
+        return claim();
+      }
+      return false;
+    }
+    if ((event.target as HTMLElement | null)?.tagName === 'INPUT') return false;
+    if (spreadChart?.handleKey(event) === true) return claim();
+    return false;
+  }
 
   /** The town `openRitesFor` named takes the keyboard, once the sheet has given it to the ×. */
   function focusPendingTown(): void {

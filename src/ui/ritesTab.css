@@ -6,10 +6,11 @@
    under 1600 px wide and 1.25 px from 1600 px, where the type scale also steps
    up (`style.css`).
 
-   - While the Rites tab is open the Faith sheet takes the whole window as the
-     dark table, inside a thin gilt line, as In play does
-     (`inPlayScreen.css`). `religionScreen.ts` says which tab is open on the
-     overlay (`data-faith-tab`). The other two tabs keep the parchment sheet.
+   - On every tab the Faith sheet takes the whole window as the dark table,
+     inside a thin gilt line, as In play does (`inPlayScreen.css`). The frame
+     rules here serve all three tabs (Rites, Spread, Bonuses: the ruling of
+     2026-11-26). `religionScreen.ts` says which tab is open on the overlay
+     (`data-faith-tab`).
    - The head is one row: the religion's name and its fine line, the tabs, the
      faith held, what comes in a turn, and the price of a rite. The sheet's
      head and body give their boxes up (`display: contents`) so their children
@@ -23,13 +24,13 @@
 
 /* --- the frame: the whole window ------------------------------------------- */
 
-#religion-overlay[data-faith-tab='rites'] {
+#religion-overlay[data-faith-tab] {
   place-items: stretch;
   padding: 0;
   background: var(--lampblack);
 }
 
-#religion-overlay[data-faith-tab='rites'] .statecraft-sheet {
+#religion-overlay[data-faith-tab] .statecraft-sheet {
   --u: 1px;
   --fg: rgba(247, 242, 225, 0.92);
   --fg2: rgba(247, 242, 225, 0.6);
@@ -67,19 +68,19 @@
 }
 
 @media (min-width: 1600px) {
-  #religion-overlay[data-faith-tab='rites'] .statecraft-sheet {
+  #religion-overlay[data-faith-tab] .statecraft-sheet {
     --u: 1.25px;
   }
 }
 
 /* On the way out the whole window fades with the ground (`modalShell.ts`), so
    the table does not also sink as a parchment sheet does. */
-#religion-overlay[data-faith-tab='rites'].is-leaving .statecraft-sheet {
+#religion-overlay[data-faith-tab].is-leaving .statecraft-sheet {
   animation: none;
 }
 
 /* The rule under the head, inside the sheet's margins. */
-#religion-overlay[data-faith-tab='rites'] .statecraft-sheet::before {
+#religion-overlay[data-faith-tab] .statecraft-sheet::before {
   content: '';
   position: absolute;
   top: calc(60 * var(--u) - 1px);
@@ -89,24 +90,24 @@
   pointer-events: none;
 }
 
-#religion-overlay[data-faith-tab='rites'] .statecraft-sheet :focus-visible {
+#religion-overlay[data-faith-tab] .statecraft-sheet :focus-visible {
   outline: 2px solid var(--y-gold-lit);
   outline-offset: 2px;
 }
 
-#religion-overlay[data-faith-tab='rites'] .statecraft-head,
-#religion-overlay[data-faith-tab='rites'] .statecraft-body {
+#religion-overlay[data-faith-tab] .statecraft-head,
+#religion-overlay[data-faith-tab] .statecraft-body {
   display: contents;
 }
 
-#religion-overlay[data-faith-tab='rites'] .statecraft-head::after,
-#religion-overlay[data-faith-tab='rites'] .statecraft-hint {
+#religion-overlay[data-faith-tab] .statecraft-head::after,
+#religion-overlay[data-faith-tab] .statecraft-hint {
   display: none;
 }
 
 /* --- the head -------------------------------------------------------------- */
 
-#religion-overlay[data-faith-tab='rites'] .statecraft-head-titles {
+#religion-overlay[data-faith-tab] .statecraft-head-titles {
   grid-row: 1;
   grid-column: 1;
   align-self: center;
@@ -117,7 +118,7 @@
   padding-left: calc(24 * var(--u));
 }
 
-#religion-overlay[data-faith-tab='rites'] .statecraft-title {
+#religion-overlay[data-faith-tab] .statecraft-title {
   margin: 0;
   color: var(--parchment);
   font-family: var(--face-display);
@@ -127,17 +128,38 @@
   white-space: nowrap;
 }
 
-#religion-overlay[data-faith-tab='rites'] .statecraft-title::first-letter {
+#religion-overlay[data-faith-tab] .statecraft-title::first-letter {
   color: var(--vermilion-lit);
 }
 
-#religion-overlay[data-faith-tab='rites'] .faith-head-facts {
+/* The religion's name, renamed in place: the title's own type, a dashed rule under it. */
+#religion-overlay .faith-rename {
+  min-width: 0;
+  max-width: 16em;
+  margin: 0;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px dashed rgba(247, 242, 225, 0.4);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+
+#religion-overlay .faith-rename:hover,
+#religion-overlay .faith-rename:focus {
+  border-bottom-color: var(--y-gold-lit);
+  outline: none;
+}
+
+#religion-overlay[data-faith-tab] .faith-head-facts {
   color: var(--fg2);
   font-size: var(--size-body);
   white-space: nowrap;
 }
 
-#religion-overlay[data-faith-tab='rites'] .faith-head {
+#religion-overlay[data-faith-tab] .faith-head {
   grid-row: 1;
   grid-column: 2;
   align-self: center;
@@ -146,13 +168,13 @@
   min-width: 0;
 }
 
-#religion-overlay[data-faith-tab='rites'] .faith-tabs {
+#religion-overlay[data-faith-tab] .faith-tabs {
   flex-wrap: nowrap;
   gap: calc(14 * var(--u));
   margin-left: calc(10 * var(--u));
 }
 
-#religion-overlay[data-faith-tab='rites'] .faith-tab {
+#religion-overlay[data-faith-tab] .faith-tab {
   padding: 2px 0 3px;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -164,24 +186,24 @@
   white-space: nowrap;
 }
 
-#religion-overlay[data-faith-tab='rites'] .faith-tab:hover:not(.is-on) {
+#religion-overlay[data-faith-tab] .faith-tab:hover:not(.is-on) {
   background: none;
   color: var(--parchment);
 }
 
-#religion-overlay[data-faith-tab='rites'] .faith-tab.is-on {
+#religion-overlay[data-faith-tab] .faith-tab.is-on {
   border-bottom-color: var(--y-gold-lit);
   background: none;
   color: var(--parchment);
 }
 
 /* The count on the Rites tab says what the ring already shows. */
-#religion-overlay[data-faith-tab='rites'] .faith-tab-count {
+#religion-overlay[data-faith-tab] .faith-tab-count {
   display: none;
 }
 
 /* The close control is the star chart's (`.tech-close`, style.css). */
-#religion-overlay[data-faith-tab='rites'] .statecraft-close {
+#religion-overlay[data-faith-tab] .statecraft-close {
   grid-row: 1;
   grid-column: 3;
   align-self: center;
@@ -194,7 +216,7 @@
   font-size: var(--size-name);
 }
 
-#religion-overlay[data-faith-tab='rites'] .statecraft-close:hover {
+#religion-overlay[data-faith-tab] .statecraft-close:hover {
   border-color: var(--gilt);
   color: var(--gilt);
 }
@@ -235,7 +257,7 @@
 
 /* --- the panel --------------------------------------------------------------- */
 
-#religion-overlay[data-faith-tab='rites'] .faith-panel {
+#religion-overlay[data-faith-tab] .faith-panel {
   grid-row: 2;
   grid-column: 1 / -1;
   min-height: 0;
@@ -431,11 +453,11 @@
   transform: translateY(1px);
 }
 
-#religion-overlay[data-faith-tab='rites'] .rt-town:focus-visible {
+#religion-overlay[data-faith-tab] .rt-town:focus-visible {
   outline: none;
 }
 
-#religion-overlay[data-faith-tab='rites'] .rt-town:focus-visible .rt-disc {
+#religion-overlay[data-faith-tab] .rt-town:focus-visible .rt-disc {
   outline: 2px solid var(--y-gold-lit);
   outline-offset: 4px;
 }
@@ -663,11 +685,11 @@
   transform: translateY(calc(-2 * var(--u)));
 }
 
-#religion-overlay[data-faith-tab='rites'] .rt-altar:focus-visible {
+#religion-overlay[data-faith-tab] .rt-altar:focus-visible {
   outline: none;
 }
 
-#religion-overlay[data-faith-tab='rites'] .rt-altar:focus-visible .rt-al-pic {
+#religion-overlay[data-faith-tab] .rt-altar:focus-visible .rt-al-pic {
   outline: 2px solid var(--y-gold-lit);
 }
 

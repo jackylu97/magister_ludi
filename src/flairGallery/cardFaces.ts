@@ -39,10 +39,8 @@ import {
 import { FAMILIES, LIVE_GREAT_PERSON_IDS, greatPersonDef } from '../sim/greatPeopleData';
 import { emptyCityYields } from '../sim/cities';
 import { beliefDef, type BeliefId } from '../sim/religionData';
-import { type BonusCard, drawCard, drawGhost } from '../ui/bonusesTab';
-import { holdCardStamp, stampOfYields } from '../ui/cardStamp';
+import { type BonusCard, drawGhost, drawTablet } from '../ui/bonusesTab';
 import { type OfferBackMark, offerBackNode } from '../ui/cardDeal';
-import { beliefCardType } from '../ui/faithReading';
 import { leaderFaces, leaderPortraitNode } from '../ui/leaderSelect';
 import { fitGreatPersonCard, greatPersonCardNode, greatPersonPicture } from '../ui/greatPersonCard';
 import { greatPersonCard } from '../ui/greatPersonFace';
@@ -533,57 +531,49 @@ function drawLeaderPortraits(into: HTMLElement): void {
   redraw();
 }
 
-/** A tablet for a belief, as the Bonuses tab builds one, with a figure on its stamp. */
+/** A tablet for a belief, as the Bonuses tab builds one, with a figure on its foot plate. */
 function tabletOf(id: BeliefId, kind: BonusCard['kind'], faith: number): BonusCard {
   const def = beliefDef(id);
   return {
     key: `card:${id}`,
+    belief: id,
     kind,
-    eyebrow: beliefCardType(kind === 'follower' || kind === 'enhancer' ? kind : undefined),
     name: def.name,
     axis: def.axis,
     clauses: describeCard(id),
-    notes: [],
-    chips: [],
-    where: null,
-    quiet: null,
     paid: { ...emptyCityYields(), faith },
-    parts: [],
-    wide: false,
+    towns: faith > 0 ? 2 : 0,
+    quiet: null,
   };
 }
 
 /**
- * **The faith tablets** (Quiet Table, build stage 3), through the Bonuses
- * tab's own drawers: a god, a follower belief, the holy city, and an empty
- * place as a dashed tablet. No vignette exists yet, so each round window shows
- * the drawn belief mark (the holy city's own mark on the holy city).
+ * **The faith tablets** (the final Faith sheet design, 2026-11-26), through
+ * the Bonuses tab's own drawers: a god, a follower belief, one that pays
+ * nothing yet, and an empty place as a dashed outline. Each window shows the
+ * belief's painting when one exists, and the drawn belief mark otherwise. The
+ * row stands on the sheet's dark ground, with the frame's unit set to 1 px.
  */
 function drawFaithTablets(into: HTMLElement): void {
   const tablets = block(
     into,
-    'The faith tablets: drawCard and drawGhost in bonusesTab.ts',
-    'The form a god, a belief and the holy city wear on the Faith sheet’s Bonuses tab: an arched tablet with a round window, the name, and the kind of card under it. When a vignette is in public/art/splash/beliefs/ and named in beliefPictures.ts, the window shows it.',
+    'The faith tablets: drawTablet and drawGhost in bonusesTab.ts',
+    'The form a god and a belief wear on the Faith sheet’s Bonuses tab: an arched tablet with the belief’s window, its name, and In play’s foot plate with one figure. An empty place is a dashed outline that says what it waits for.',
   );
-  const row = element('div', 'faith-cards');
-  row.style.maxWidth = '820px';
-  const cards: BonusCard[] = [
+  const ground = element('div', 'bo-tab');
+  ground.style.cssText =
+    '--u: 1px; --fg: rgba(247, 242, 225, 0.92); --fg2: rgba(247, 242, 225, 0.6); --rt-throw: #0e0c10; --rt-night: #1e1b22;' +
+    ' --rt-paper: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6); --bo-w: 132px;' +
+    ' height: auto; padding: 16px; background: var(--lampblack); border-radius: 6px; max-width: 820px;';
+  const row = element('div', 'bo-row');
+  for (const card of [
     tabletOf('sacredFire' as BeliefId, 'god', 2),
     tabletOf('feastDays' as BeliefId, 'follower', 3),
-    {
-      ...tabletOf('feastDays' as BeliefId, 'holyCity', 4),
-      key: 'founderShare:0',
-      eyebrow: 'the holy city',
-      name: 'Uruk',
-      clauses: [],
-      notes: ['The founder’s share of what each follower town pays.'],
-    },
-  ];
-  for (const card of cards) {
-    const { face, stamp } = drawCard(card);
-    holdCardStamp(stamp, stampOfYields(card.paid), 'figure');
-    row.append(face);
+    tabletOf('templeSpires' as BeliefId, 'follower', 0),
+  ]) {
+    row.append(drawTablet(card));
   }
-  row.append(drawGhost({ key: 'ghost:god', title: 'A god', text: 'waits for faith', progress: 0.4 }));
-  tablets.append(row);
+  row.append(drawGhost({ key: 'ghost:god', title: 'A third god', text: 'Next god: 56 faith · 31 banked', progress: 0.4 }));
+  ground.append(row);
+  tablets.append(ground);
 }

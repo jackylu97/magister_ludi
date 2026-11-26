@@ -4,7 +4,7 @@
  * that follows, the pressure ledger as a hover sentence.
  *
  * Moved out of `religionScreen.ts` in batch UX10 so the two tab modules
- * (`bonusesTab.ts`, `followersTab.ts`) can read them without importing the
+ * (`bonusesTab.ts`, `spreadTab.ts`) can read them without importing the
  * sheet that imports them. `religionScreen.ts` hands every name on, so the
  * modules that have always imported them from there (`main.ts`,
  * `compendium.ts`, `faithHover.ts`, `cityPanel.ts`) are unchanged.

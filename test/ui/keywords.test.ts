@@ -333,7 +333,7 @@ const DESCRIPTOR_SURFACES: readonly [string, string][] = [
   ['cityPanel.ts', 'the build list’s hover card'],
   ['offerCard.ts', 'the offer faces, their notes and their clause lists'],
   ['orderFace.ts', 'the emblem face: every Order and Doctrine on the orders screen, and the register'],
-  ['bonusesTab.ts', 'the Faith sheet’s Bonuses cards'],
+  ['bonusesTab.ts', 'the Faith sheet’s Bonuses tablets, in the line of words under them'],
   ['ritesTab.ts', 'the Rites tab’s banner, its menus and a row’s rite words'],
   ['unitPanel.ts', 'the rite card and the caravan’s lines'],
   // Quiet Table, build stage 2: the Reliquary and the great person offer draw
@@ -362,7 +362,6 @@ const CLAUSE_COMPOSERS: readonly string[] = [
 
 const PLAIN_SINKS: readonly [string, string][] = [
   ['controls.ts', 'the rite sentence — a chronicle line and a toast'],
-  ['followersTab.ts', 'the wheel’s title attribute'],
   ['unitPanel.ts', 'a great person’s legacy, in a title attribute'],
   ['compendium.ts', 'the index’s search, which is over words'],
 ];
@@ -418,12 +417,15 @@ describe('the descriptor register', () => {
     // An offer face and an Order on the orders screen sit in `<button>`s, and
     // the click is a decision. The offer card says so outright; the orders
     // screen says its faces are in a control (`inControl`, batch SS10 part 2),
-    // and the face and the Faith sheet's Bonuses cards otherwise ask
-    // `keywordsAllowedIn`, which answers the same thing from the tag they built.
+    // and the face otherwise asks `keywordsAllowedIn`, which answers the same
+    // thing from the tag it built.
     expect(source('offerCard.ts')).toContain('{ linked: false }');
     expect(source('orderFace.ts')).toContain('const linked = state.inControl === true ? false : keywordsAllowedIn(host);');
     expect(source('statecraftScreen.ts')).toContain("dressOrderFace(face, id, { where: 'hand', inControl: true, plate: null });");
-    expect(source('bonusesTab.ts')).toContain('keywordsAllowedIn(into)');
+    // The Bonuses tab writes a tablet's clauses into the line of words under the
+    // tablets, which changes back as soon as the pointer leaves the tablet, so
+    // a keyword there could never be pressed: the clauses are written unlinked.
+    expect(source('bonusesTab.ts')).toContain('setDescriptorText(item, clause.text, { linked: false })');
   });
 
   it('keeps them out of the hover cards no pointer can reach, too', () => {

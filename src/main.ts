@@ -179,6 +179,8 @@ import { type WarDispatch, createWarDispatch } from './ui/warDispatch';
 import { createDiplomacyOffers } from './ui/diplomacyOffers';
 import { type ReligionScreen, createReligionScreen } from './ui/religionScreen';
 import { type TechTree, createTechTree } from './ui/techTree';
+import { readSuggestionsOn, techSuggestions, townSuggestions, writeSuggestionsOn } from './ui/suggestions';
+import { type SuggestionRanker, createSuggestionRanker } from './ui/suggestionRanker';
 import type { ActionPreviewCell } from './ui/actionPreview';
 import { type MapPlates, type TilePriceTags, createMapPlates, createTilePriceTags } from './ui/tilePriceTags';
 import { faithPlates } from './ui/faithPlates';
@@ -604,6 +606,8 @@ const menuLoadButton = requireElement<HTMLButtonElement>('menu-load');
 const menuExportButton = requireElement<HTMLButtonElement>('menu-export');
 const menuTutorialButton = requireElement<HTMLButtonElement>('menu-tutorial');
 const tutorialToggle = requireElement<HTMLInputElement>('tutorial-toggle');
+const suggestionsToggle = requireElement<HTMLInputElement>('suggestions-toggle');
+const menuSuggestionsToggle = requireElement<HTMLInputElement>('menu-suggestions');
 const saveAsForm = requireElement<HTMLFormElement>('save-as');
 const saveAsNameInput = requireElement<HTMLInputElement>('save-as-name');
 const saveAsGoButton = requireElement<HTMLButtonElement>('save-as-go');
@@ -869,6 +873,29 @@ const tutorial = createTutorial({
 // for "has been shown", which is what `TutorialProgress` is.
 tutorialToggle.checked = tutorial.enabled();
 tutorialToggle.addEventListener('change', () => tutorial.setEnabled(tutorialToggle.checked));
+
+/**
+ * **The suggestions switch** (`src/ui/suggestions.ts`): on for a browser that
+ * has never been here, remembered in `localStorage` through the save shelf's
+ * handle (as the guide's is), and never in a save. Two checkboxes show it, the
+ * landing's and the ☰ menu's, and a change to either repaints the chart and
+ * the open town (`repaintSuggestions`, which `boot` fills).
+ */
+let suggestionsOn = readSuggestionsOn(saveStorage);
+let repaintSuggestions: () => void = () => {};
+/** The bots' ranking for the suggestions, read in a worker. One per game; `boot` makes it. */
+let suggestionRanker: SuggestionRanker | null = null;
+function setSuggestionsOn(on: boolean): void {
+  suggestionsOn = on;
+  writeSuggestionsOn(saveStorage, on);
+  suggestionsToggle.checked = on;
+  menuSuggestionsToggle.checked = on;
+  repaintSuggestions();
+}
+suggestionsToggle.checked = suggestionsOn;
+menuSuggestionsToggle.checked = suggestionsOn;
+suggestionsToggle.addEventListener('change', () => setSuggestionsOn(suggestionsToggle.checked));
+menuSuggestionsToggle.addEventListener('change', () => setSuggestionsOn(menuSuggestionsToggle.checked));
 
 /**
  * The difficulty tier chooser on the world step (`src/ui/difficultyTier.ts`).
@@ -3265,6 +3292,10 @@ async function boot(initial: Game | null): Promise<void> {
     // rate and with every completed tech; the star chart writes it, so it
     // refreshes wherever the rest of the HUD does.
     techTree?.render();
+    // The bots' ranking for the suggestions: a request only when the seat's
+    // key has moved (a new turn, research chosen, a build queued or bought),
+    // so a pointer move costs one short string. See `suggestionRanker.ts`.
+    if (suggestionsOn) suggestionRanker?.want(game.state, controls.localPlayerId());
     // The chronicle changes with the seat too — each has its own — so the badge
     // and any open list are re-read here rather than only when something is
     // announced.
@@ -5034,8 +5065,19 @@ async function boot(initial: Game | null): Promise<void> {
    * `controls` through the `techTree` holder above, which is what breaks the
    * knot between the two.
    */
+  // The bots' ranking for the suggestions: one worker for this game, asked at
+  // most once a turn and after a command that changes the answer.
+  const ranker = createSuggestionRanker();
+  suggestionRanker = ranker;
+  gameDisposers.push(() => {
+    ranker.dispose();
+    if (suggestionRanker === ranker) suggestionRanker = null;
+  });
   techTree = createTechTree({
     signal,
+    adviceStrip: requireElement('tech-advice'),
+    suggestTechs: (state, seat) => (suggestionsOn ? techSuggestions(state, seat, ranker.current(state, seat)) : []),
+    adviceStamp: () => (suggestionsOn ? 'on' : 'off'),
     overlay: techOverlayEl,
     chart: techChartEl,
     closeButton: requireElement('tech-close'),
@@ -5195,6 +5237,18 @@ async function boot(initial: Game | null): Promise<void> {
     // The great rite: one rite in every town, with no prophet (2026-11-26).
     sayRiteOverRealm: (rite) => {
       send({ type: 'greatRite', playerId: controls.localPlayerId(), rite });
+    },
+    // Bonuses' next belief: the prophet's own `gainBelief`, sent from the sheet.
+    // The belief draft is the next step, so the sheet closes and the offer
+    // card opens, as it does after the same verb on the board.
+    drawBelief: (unitId) => {
+      const result = send({ type: 'gainBelief', playerId: controls.localPlayerId(), unitId });
+      if (!result.ok) {
+        controls.guide(`☞ ${result.error}`);
+        return;
+      }
+      religion?.close();
+      if (playerById(game.state, controls.localPlayerId())?.pantheon.pending !== undefined) showReligionOffer();
     },
     // A town's name on the Rites tab opens its city screen.
     openCity: (cityId) => controls.setOpenCity(cityId),
@@ -6097,6 +6151,11 @@ async function boot(initial: Game | null): Promise<void> {
 
   const cityPanel: CityPanel = createCityPanel({
     signal,
+    suggestBuilds: (state, seat, city, preview) =>
+      suggestionsOn && suggestionRanker !== null
+        ? townSuggestions(state, seat, city, suggestionRanker.current(state, seat), preview)
+        : { builds: [], buy: null },
+    adviceStamp: () => (suggestionsOn ? 'on' : 'off'),
     container: cityPanelEl,
     getGame: () => game,
     localPlayerId: () => controls.localPlayerId(),
@@ -6133,6 +6192,12 @@ async function boot(initial: Game | null): Promise<void> {
       renderer.invalidate();
       updatePanel(null, renderer.getHover());
     },
+  });
+  // The suggestions switch repaints what shows suggestions: the star chart and
+  // the open town, through the one refresh every other change takes.
+  repaintSuggestions = () => updatePanel(null, renderer.getHover());
+  gameDisposers.push(() => {
+    repaintSuggestions = () => {};
   });
 
   /**

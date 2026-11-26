@@ -309,11 +309,11 @@ describe('the following-cities list', () => {
     expect(rows.map((row) => row.name)).not.toContain('Nippur');
   });
 
-  it('prints it on the row, and never as “+0 a turn”', () => {
-    // The Religion & followers tab's lists since batch UX11.
-    const tab = sourceOf('followersTab.ts');
-    expect(tab).toContain("'faith-follower-press'");
-    expect(tab).toContain('if (row.pressure > 0)');
+  it('prints it on the town’s card, and never as “+0”', () => {
+    // The Spread tab's town card since the Faith sheet's final design
+    // (2026-11-26): a religion with followers and no pressure prints a bare 0.
+    const tab = sourceOf('spreadTab.ts');
+    expect(tab).toContain("'sp-row-figure', row.total > 0 ? signedFigure(row.total) : '0'");
   });
 });
 

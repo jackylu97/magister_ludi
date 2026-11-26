@@ -453,6 +453,8 @@ describe('main.ts keeps no hand-written close lists', () => {
         'lens',
         'menu',
         'menu',
+        // The Bonuses tab's "Draw it": the sheet closes and the belief draft opens.
+        'religion',
         'reliquary',
         'statecraft',
         'tutorial',

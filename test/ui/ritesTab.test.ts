@@ -918,7 +918,9 @@ describe('the sheet’s wiring', () => {
 
   it('gives the tab its keys through the shell, and lets Escape go to the sheet when nothing is held', () => {
     const shell = braceBody(screen(), 'const shell = createModalShell(');
-    expect(shell).toContain("if (faithTabFor(options.getPlayerId()) !== 'rites') return false;");
+    // Spread has its own keys (`spreadKey`); any other tab but Rites has none.
+    expect(shell).toContain("if (tab === 'spread') return spreadKey(event, claim);");
+    expect(shell).toContain("if (tab !== 'rites') return false;");
     expect(shell).toContain('const next = escapeRites(ritesView);');
     expect(shell).toContain('if (next === null) return false;');
     expect(shell).toContain('/^[1-9]$/.test(event.key)');
@@ -944,13 +946,16 @@ describe('the sheet’s wiring', () => {
     expect(entry).toContain('focusPendingTown();');
   });
 
-  it('marks the dark table on the overlay, and keeps the bank line for the other tabs', () => {
+  it('marks the dark table on the overlay for every tab, and gives each tab its bank', () => {
+    // Every tab is the dark table since the Faith sheet's final design
+    // (2026-11-26): full screen, the same head and tabs.
     const paint = braceBody(screen(), '  function paint(): void {');
     expect(paint).toContain('overlay.dataset.faithTab = tab;');
-    expect(braceBody(screen(), '  function drawHead(')).toContain(
-      "head.append(rites !== null ? ritesBankElement(rites) : bankLineElement([readBank(state, seat, 'faith')]));",
-    );
-    expect(uiSource('ritesTab.css')).toContain("#religion-overlay[data-faith-tab='rites'] .statecraft-sheet {");
+    const head = braceBody(screen(), '  function drawHead(');
+    expect(head).toContain('if (rites !== null) head.append(ritesBankElement(rites));');
+    expect(head).toContain('faithBankElement(state, seat');
+    expect(uiSource('ritesTab.css')).toContain('#religion-overlay[data-faith-tab] .statecraft-sheet {');
+    expect(uiSource('ritesTab.css')).not.toContain("[data-faith-tab='rites'] .statecraft-sheet");
   });
 
   it('prints every rite clause through the descriptor writer, and sizes text with the role tokens', () => {

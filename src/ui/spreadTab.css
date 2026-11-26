@@ -1,0 +1,787 @@
+/* --- the Faith sheet's Spread tab ---------------------------------------------
+
+   `src/ui/spreadTab.ts`. The approved design of 2026-11-26
+   (~/code/webciv-review/rites-shots/faith-final.html, its SPREAD rules) gives
+   the sizes and inks here. `--u` is the frame's unit: 1 px under 1600 px wide
+   and 1.25 px from 1600 px (`ritesTab.css`).
+
+   - The chart at the left, the side at the right: the rail of units, one card,
+     and the world's religions at the foot.
+   - The chart is fast on purpose (the user: "it runs pretty slowly in the
+     browser"): no filter, no blur and no large shadow over it, and nothing
+     moves on its own. Zoom and pan move one layer (`.sp-world`): pan is its
+     transform, and zoom is the `--k` it hands its towns.
+   - Text sizes are the role tokens of `style.css`. */
+
+.sp-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sp-side-w);
+  gap: calc(20 * var(--u));
+  height: 100%;
+  min-height: 0;
+  padding: calc(12 * var(--u)) calc(24 * var(--u)) calc(14 * var(--u));
+  color: var(--fg);
+  font-family: var(--face-ui);
+  line-height: 1.3;
+  --sp-side-w: calc(316 * var(--u));
+  --sp-medal: calc(42 * var(--u));
+}
+
+/* The user, 2026-11-26: "unit portraits probably need to be bigger on the bigger window". */
+@media (min-width: 1600px) {
+  .sp-tab {
+    --sp-side-w: calc(340 * var(--u));
+    --sp-medal: calc(52 * var(--u));
+  }
+}
+
+.sp-tab button {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- the chart: the night sky --------------------------------------------------- */
+
+.sp-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(200, 144, 31, 0.45);
+  border-radius: 4px;
+  background:
+    radial-gradient(circle, rgba(247, 242, 225, 0.5) 0 0.7px, transparent 1.2px) 0 0 / 97px 83px,
+    radial-gradient(circle, rgba(247, 242, 225, 0.3) 0 0.6px, transparent 1.1px) 31px 47px / 61px 71px,
+    radial-gradient(circle, rgba(236, 193, 84, 0.35) 0 0.8px, transparent 1.3px) 53px 19px / 131px 113px,
+    radial-gradient(120% 90% at 60% 20%, #1f1c2a, #16141a 60%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sp-stage.is-dragging,
+.sp-stage.is-dragging * {
+  cursor: grabbing !important;
+}
+
+.sp-stage:focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: -2px;
+}
+
+/* The world's layer: everything in chart units, moved as one. */
+.sp-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.sp-svg {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sp-land {
+  fill: rgba(247, 242, 225, 0.045);
+}
+
+.sp-coast {
+  fill: none;
+  stroke: rgba(247, 242, 225, 0.42);
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sp-coast.is-wide {
+  stroke: rgba(247, 242, 225, 0.09);
+  stroke-width: 6px;
+}
+
+.sp-line {
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.sp-line.is-on,
+.sp-line.is-hover {
+  opacity: 0.95;
+}
+
+.sp-line.is-off {
+  display: none;
+}
+
+.sp-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+  cursor: help;
+}
+
+/* The reach of a holy site, while the first prophet is held over a town. */
+.sp-reach {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px dashed rgba(236, 193, 84, 0.6);
+  border-radius: 50%;
+  background: rgba(236, 193, 84, 0.07);
+  pointer-events: none;
+}
+
+/* --- a town: a ring in its owner's colour, a star in its religion's ---------------- */
+
+.sp-towns {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.sp-town {
+  --sz: calc(var(--d) * var(--mk, 1) * var(--u));
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--sz);
+  height: var(--sz);
+  margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg);
+  transform: translate(calc(var(--x) * var(--k, 30) * 1px), calc(var(--y) * var(--k, 30) * 1px));
+  pointer-events: auto;
+}
+
+.sp-town.is-mine {
+  z-index: 2;
+}
+
+.sp-halo {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--ring) 70%, transparent);
+  border-radius: 50%;
+  background: rgba(22, 20, 26, 0.75);
+  transition: transform 90ms ease-out;
+}
+
+.sp-town.is-mine .sp-halo {
+  border: calc(2.5 * var(--u)) solid var(--ring);
+  box-shadow:
+    0 0 0 1.5px #16141a,
+    0 0 0 calc(2.5 * var(--u) + 1.5px) rgba(247, 242, 225, 0.22);
+}
+
+.sp-town.is-remembered .sp-halo {
+  border-style: dashed;
+  background: rgba(22, 20, 26, 0.5);
+}
+
+.sp-town:hover .sp-halo {
+  transform: scale(1.12);
+}
+
+.sp-town.is-sel .sp-halo {
+  box-shadow:
+    0 0 0 2px #16141a,
+    0 0 0 4px var(--parchment);
+}
+
+.sp-town.is-open .sp-halo,
+.sp-town.is-called .sp-halo {
+  box-shadow:
+    0 0 0 2px #16141a,
+    0 0 0 4.5px var(--y-gold-lit);
+}
+
+.sp-stage.is-holding .sp-town.is-open {
+  cursor: copy;
+}
+
+.sp-town.is-dim {
+  opacity: 0.32;
+}
+
+.sp-town.is-refused .sp-halo {
+  animation: rt-nope 180ms;
+}
+
+.sp-town:focus-visible {
+  outline: none;
+}
+
+.sp-town:focus-visible .sp-halo {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 3px;
+}
+
+/* The star: four points, the town's majority religion; eight for a holy city. */
+.sp-star {
+  position: absolute;
+  width: calc(var(--g) * var(--mk, 1) * var(--u));
+  height: calc(var(--g) * var(--mk, 1) * var(--u));
+  background: var(--star);
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+}
+
+.sp-star.is-cross {
+  opacity: 0.85;
+  transform: rotate(45deg) scale(0.72);
+}
+
+.sp-dot {
+  position: absolute;
+  width: calc(5 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 50%;
+  background: rgba(247, 242, 225, 0.5);
+}
+
+/* A name under its town: shown near in, and always for a holy city, the chosen
+   town, and the town under the pointer or the keyboard. */
+.sp-name {
+  position: absolute;
+  top: calc(100% + 3 * var(--u));
+  display: none;
+  color: rgba(247, 242, 225, 0.86);
+  font-family: var(--face-name);
+  font-size: var(--size-note);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow:
+    1px 0 0 #16141a,
+    -1px 0 0 #16141a,
+    0 1px 0 #16141a,
+    0 -1px 0 #16141a;
+  pointer-events: none;
+}
+
+.sp-stage.is-near .sp-name,
+.sp-town.is-holy .sp-name,
+.sp-town.is-sel .sp-name,
+.sp-town:hover .sp-name,
+.sp-town:focus-visible .sp-name {
+  display: block;
+}
+
+/* --- the chart's furniture: the key, the view controls, the tip ------------------- */
+
+.sp-key {
+  position: absolute;
+  z-index: 4;
+  top: calc(8 * var(--u));
+  left: calc(10 * var(--u));
+  display: flex;
+  gap: calc(14 * var(--u));
+  color: var(--fg2);
+  font-size: var(--size-note);
+  pointer-events: none;
+}
+
+.sp-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+}
+
+.sp-key-ring {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  border: 2px solid var(--sp-own, var(--y-gold-lit));
+  border-radius: 50%;
+}
+
+.sp-key-star {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  background: #ecc154;
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+}
+
+.sp-zoom {
+  position: absolute;
+  z-index: 5;
+  right: calc(10 * var(--u));
+  bottom: calc(10 * var(--u));
+  display: flex;
+  gap: 4px;
+}
+
+.sp-zoom-button {
+  min-width: calc(28 * var(--u));
+  padding: calc(4 * var(--u)) calc(9 * var(--u));
+  border: 1px solid rgba(232, 195, 94, 0.6);
+  border-radius: 4px;
+  background: rgba(22, 19, 24, 0.85);
+  color: var(--y-gold-lit);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sp-zoom-button:hover {
+  background: rgba(232, 195, 94, 0.16);
+}
+
+.sp-zoom-button[aria-pressed='true'] {
+  border-color: var(--y-gold-lit);
+  background: var(--y-gold-lit);
+  color: var(--ink);
+}
+
+.sp-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  max-width: 60%;
+  padding: calc(3 * var(--u)) calc(8 * var(--u));
+  border: 1px solid rgba(232, 195, 94, 0.6);
+  border-radius: 3px;
+  background: var(--rt-night);
+  color: var(--fg);
+  font-size: var(--size-label);
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sp-tip.is-wanting {
+  color: var(--vermilion-lit);
+}
+
+.sp-tip[hidden] {
+  display: none;
+}
+
+/* --- the side --------------------------------------------------------------------- */
+
+.sp-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  min-width: 0;
+  min-height: 0;
+}
+
+.sp-head {
+  display: flex;
+  align-items: baseline;
+  gap: calc(8 * var(--u));
+  margin: 0 0 calc(8 * var(--u));
+  color: var(--y-gold-lit);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sp-head-note {
+  overflow: hidden;
+  color: rgba(239, 230, 205, 0.7);
+  font-family: var(--face-num);
+  font-size: var(--size-label);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+/* The rail: a portrait for each religious unit. */
+.sp-run {
+  display: flex;
+  gap: calc(6 * var(--u));
+}
+
+.sp-unit {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  min-width: 0;
+  padding: calc(6 * var(--u)) calc(2 * var(--u)) calc(5 * var(--u));
+  border: 1.5px solid rgba(232, 195, 94, 0.45);
+  border-radius: 6px;
+  background: #2b2631;
+  color: var(--fg);
+  transition: transform 90ms ease-out;
+}
+
+.sp-unit:hover:not(.is-shut) {
+  background: #38313f;
+  transform: translateY(calc(-2 * var(--u)));
+}
+
+.sp-unit.is-held {
+  border-color: var(--y-gold-lit);
+  box-shadow: 0 0 0 2px var(--y-gold-lit);
+  transform: translateY(calc(-3 * var(--u)));
+}
+
+.sp-unit.is-shut {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sp-unit:focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+/* The portrait: the unit's board badge on a parchment medal (no painted
+   portrait exists yet for any religious unit). */
+.sp-medal {
+  display: block;
+  flex: none;
+  width: var(--sp-medal);
+  height: var(--sp-medal);
+  border: 2px solid var(--gilt);
+  border-radius: 50%;
+  background:
+    var(--badge) center / 62% no-repeat,
+    var(--rt-paper);
+  box-shadow: 2px 2px 0 var(--rt-throw);
+}
+
+.sp-unit.is-shut .sp-medal {
+  border-color: rgba(247, 242, 225, 0.35);
+}
+
+/* The name under a portrait, on up to two lines ("Knights / Templar"): the
+   apostle and the inquisitor wear the same badge, so the name tells them apart. */
+.sp-unit-name {
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  min-height: 2em;
+  overflow: hidden;
+  color: var(--fg);
+  font-family: var(--face-name);
+  font-size: var(--size-note);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sp-unit-foot {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+}
+
+.sp-unit .rt-fig {
+  font-size: var(--size-label);
+}
+
+.rt-fig.is-wanting,
+.rt-fig.is-lit.is-wanting {
+  color: var(--vermilion-lit);
+}
+
+.sp-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+}
+
+.sp-pips i {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: var(--y-gold-lit);
+}
+
+/* The card: a held unit, a town, or the religion at rest. */
+.sp-card {
+  position: relative;
+  padding: calc(12 * var(--u)) calc(14 * var(--u));
+  border: 1px solid rgba(232, 195, 94, 0.5);
+  border-radius: 4px;
+  background: #2b2631;
+}
+
+.sp-card-title {
+  margin: 0;
+  color: var(--parchment);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-heading);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.sp-sub {
+  margin: calc(2 * var(--u)) 0 0;
+  color: var(--fg2);
+  font-family: var(--face-num);
+  font-size: var(--size-label);
+}
+
+.sp-sub.is-wanting,
+.sp-say.is-wanting {
+  color: var(--vermilion-lit);
+}
+
+.sp-say {
+  margin: calc(8 * var(--u)) 0 0;
+  color: var(--fg);
+  font-size: var(--size-ui);
+}
+
+.sp-faint {
+  opacity: 0.7;
+}
+
+.sp-bar {
+  display: flex;
+  height: calc(10 * var(--u));
+  margin: calc(9 * var(--u)) 0 calc(7 * var(--u));
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(247, 242, 225, 0.14);
+}
+
+.sp-bar i {
+  flex: var(--w) 0 0;
+  background: var(--c);
+}
+
+.sp-bar i.is-rest {
+  background: none;
+}
+
+.sp-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-row {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  padding: calc(2.5 * var(--u)) 0;
+  font-size: var(--size-ui);
+}
+
+.sp-row-figure {
+  margin-left: auto;
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.sp-from {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(10 * var(--u));
+  padding: calc(1.5 * var(--u)) 0 calc(1.5 * var(--u)) calc(16 * var(--u));
+  color: var(--fg2);
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+}
+
+.sp-from > span:last-child {
+  text-align: right;
+}
+
+.sp-dot-ink {
+  display: inline-block;
+  flex: none;
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.sp-three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(6 * var(--u));
+  margin-top: calc(8 * var(--u));
+  text-align: center;
+}
+
+.sp-three-cell b {
+  display: block;
+  font-family: var(--face-num);
+  font-size: var(--rt-size-title);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.sp-three-cell.is-follow b {
+  color: var(--y-gold-lit);
+}
+
+.sp-three-cell.is-rival b {
+  color: var(--vermilion-lit);
+}
+
+.sp-three-cell span {
+  color: var(--fg2);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+.sp-needs {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  margin-top: calc(9 * var(--u));
+  font-size: var(--size-ui);
+}
+
+.sp-needs .sp-medal {
+  --sp-medal: calc(38 * var(--u));
+}
+
+.sp-call-head {
+  margin-top: calc(8 * var(--u));
+}
+
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(5 * var(--u));
+  margin-top: calc(4 * var(--u));
+}
+
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  padding: calc(4 * var(--u)) calc(9 * var(--u));
+  border: 1px solid rgba(232, 195, 94, 0.5);
+  border-radius: 99px;
+  background: rgba(22, 19, 24, 0.72);
+  color: var(--fg);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sp-chip:hover:not([aria-disabled='true']) {
+  background: rgba(232, 195, 94, 0.16);
+}
+
+.sp-chip[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sp-chip .rt-fig {
+  font-size: var(--size-label);
+}
+
+/* The world's religions, at the foot of the side. */
+.sp-world-table {
+  margin-top: auto;
+}
+
+.sp-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto auto;
+  font-size: var(--size-label);
+}
+
+/* Each row is one control on the table's columns (a subgrid), so a row stays a
+   button the keyboard and a screen reader can reach. */
+.sp-tr {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: 0;
+  color: var(--fg);
+  text-align: left;
+}
+
+.sp-th,
+.sp-td {
+  padding: calc(3 * var(--u)) calc(4 * var(--u));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-th {
+  padding-top: 0;
+  color: var(--fg2);
+  font-family: var(--face-name);
+  font-size: var(--size-note);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.sp-td {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  border-top: 1px solid rgba(232, 195, 94, 0.18);
+}
+
+.sp-th.is-n,
+.sp-td.is-n {
+  justify-content: flex-end;
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+button.sp-tr {
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+button.sp-tr:hover .sp-td {
+  background: rgba(247, 242, 225, 0.06);
+}
+
+button.sp-tr.is-on .sp-td {
+  background: rgba(232, 195, 94, 0.2);
+}
+
+button.sp-tr:focus-visible .sp-td {
+  outline: 1px solid var(--y-gold-lit);
+}
+
+.sp-unmet {
+  margin-top: calc(4 * var(--u));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-tab *,
+  .sp-tab *::before,
+  .sp-tab *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,6 +1,6 @@
 /**
- * The world and the stand-in document the Faith sheet's Bonuses and Religion &
- * followers suites share (`bonusesTab.test.ts`, `followersTab.test.ts`).
+ * The world and the stand-in document the Faith sheet's Bonuses and Spread
+ * suites share (`bonusesTab.test.ts`, `spreadTab.test.ts`).
  *
  * A non-test module on purpose (CLAUDE.md): importing a `.test.ts` file would
  * register its tests twice. The two suites read one world because the two tabs

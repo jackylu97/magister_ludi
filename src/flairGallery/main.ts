@@ -65,7 +65,9 @@ import { drawCourtMarks } from './courtMarks';
 import { drawInPlayForms } from './inPlayForms';
 import { drawAgePlate } from './agePlate';
 import { drawCaravanChart } from './caravanChart';
+import { drawSpreadChart } from './spreadChart';
 import { drawTitleScreen } from './titleScreen';
+import { drawSuggestionMarks } from './suggestionMarks';
 
 const indexNav = requireElement<HTMLElement>('index');
 const sheet = requireElement<HTMLElement>('sheet');
@@ -118,6 +120,16 @@ drawFlourishes(
     'flourishes',
     'Flourishes',
     'Entry VII’s ratified ornament set, each alone on the surface it wears so nothing else competes for the judgement.',
+  ),
+);
+
+// --- 3a. the suggestion marks -------------------------------------------------
+
+drawSuggestionMarks(
+  open(
+    'suggestion-marks',
+    'Suggestion marks',
+    'The four kinds of suggestion (Arms, Growth, Economy, Learning) on the star chart and in a town’s build list, drawn by the game’s own builders.',
   ),
 );
 
@@ -483,6 +495,16 @@ drawCaravanChart(
     'caravan-chart',
     'The Caravans Chart',
     'The map of towns beside the route book: explored land on parchment, water with faint waves, unexplored ground plain, an engraved coast, the compass star, roads, a route laid and still paving, and a town as the origin. Wheel, drag and + - 0 zoom and pan it.',
+  ),
+);
+
+// --- the Faith sheet's Spread chart (the final design, 2026-11-26) -------------
+
+drawSpreadChart(
+  open(
+    'spread-chart',
+    'The Spread Chart',
+    'The Faith sheet’s chart of religious pressure: your towns in a thick ring of your colour, a star for the religion most of a town follows, lines of pressure from the town they come from, the land’s hand-drawn outline, and the rail of religious units. Wheel and drag zoom and pan it.',
   ),
 );
 

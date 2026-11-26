@@ -1,0 +1,321 @@
+/* --- the Faith sheet's Bonuses tab ------------------------------------------------
+
+   `src/ui/bonusesTab.ts`. The approved design of 2026-11-26
+   (~/code/webciv-review/rites-shots/faith-final.html, its BONUSES rules) gives
+   the sizes here. `--u` is the frame's unit: 1 px under 1600 px wide and
+   1.25 px from 1600 px (`ritesTab.css`).
+
+   - Four figures, then two rows of tablets on the dark ground: the gods, and
+     the beliefs with the next belief lit among them. One line of words under
+     them, which a hover rewrites.
+   - A tablet is the Rites tab's (`.rt-tablet`) with the belief's window and In
+     play's foot plate (`.ip-plate`, `inPlayScreen.css`).
+   - Nothing here moves on its own, and nothing is filtered or blurred: the
+     user asked for a fast page. */
+
+.bo-tab {
+  --bo-w: min(calc(150 * var(--u)), calc((100vh - 294 * var(--u)) / 2.84));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--fg);
+  font-family: var(--face-ui);
+  line-height: 1.3;
+}
+
+.bo-tab button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bo-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(16 * var(--u));
+  min-height: 0;
+  padding: calc(12 * var(--u)) calc(24 * var(--u)) 0;
+}
+
+/* --- the four figures ---------------------------------------------------------- */
+
+.bo-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.9fr 1.25fr;
+  gap: calc(12 * var(--u));
+  padding-bottom: calc(14 * var(--u));
+  border-bottom: 1px solid rgba(232, 195, 94, 0.25);
+}
+
+.bo-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0 calc(12 * var(--u));
+  min-width: 0;
+  padding: calc(6 * var(--u)) calc(4 * var(--u));
+}
+
+.bo-stat-value {
+  grid-row: 1 / 3;
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(10 * var(--u));
+  color: var(--parchment);
+  font-family: var(--face-num);
+  font-size: calc(var(--rt-size-title) * 1.6);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.bo-stat-label {
+  align-self: end;
+  color: var(--y-gold-lit);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.bo-stat-note {
+  color: var(--fg2);
+  font-size: var(--size-label);
+  line-height: 1.2;
+}
+
+/* "Paid each turn": its figures across the top, its words under them. */
+.bo-stat.is-wide {
+  grid-template-columns: auto 1fr;
+}
+
+.bo-stat.is-wide .bo-stat-value {
+  grid-row: auto;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: calc(12 * var(--u));
+  margin-bottom: calc(4 * var(--u));
+  font-size: var(--rt-size-title);
+}
+
+.bo-stat.is-wide .bo-stat-value .rt-fig {
+  font-size: inherit;
+}
+
+.bo-stat.is-wide .bo-stat-label,
+.bo-stat.is-wide .bo-stat-note {
+  align-self: baseline;
+}
+
+/* "Where it stands": its place, and a bar for each religion in the world. */
+.bo-stat.is-rank {
+  border-radius: 4px;
+}
+
+.bo-stat.is-rank:hover,
+.bo-stat.is-rank:focus-visible {
+  background: rgba(247, 242, 225, 0.05);
+}
+
+.bo-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: calc(3 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+.bo-bar {
+  width: calc(11 * var(--u));
+  height: calc(var(--h, 0) * 30 * var(--u));
+  min-height: 2px;
+  border-radius: 1px 1px 0 0;
+  background: var(--c);
+}
+
+.bo-bar.is-ours {
+  box-shadow: 0 0 0 1px var(--parchment);
+}
+
+/* --- the rows of tablets ------------------------------------------------------- */
+
+.bo-hd {
+  display: flex;
+  align-items: baseline;
+  gap: calc(8 * var(--u));
+  margin: 0 0 calc(8 * var(--u));
+  color: var(--y-gold-lit);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-name);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bo-hd small {
+  color: rgba(239, 230, 205, 0.7);
+  font-family: var(--face-num);
+  font-size: var(--size-label);
+  font-variant-caps: normal;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.bo-row {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(12 * var(--u));
+}
+
+.bo-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: calc(8 * var(--u));
+  background: rgba(232, 195, 94, 0.32);
+}
+
+/* A tablet: the Rites tab's, in the belief's axis ink (`--line-ink`, style.css). */
+.bo-tab .rt-tablet.bo-tablet {
+  --k: var(--line-ink, var(--ink-soft));
+  width: var(--bo-w);
+  padding-bottom: 0;
+  border-radius: calc(var(--bo-w) / 2) calc(var(--bo-w) / 2) 5px 5px / calc(var(--bo-w) * 0.465) calc(var(--bo-w) * 0.465) 5px 5px;
+  cursor: default;
+  touch-action: auto;
+}
+
+.bo-tab .rt-tablet.bo-tablet:focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+  transform: translateY(calc(-4 * var(--u)));
+}
+
+.bo-tablet .faith-window {
+  margin: 0;
+  border-color: var(--k);
+}
+
+.bo-tablet .faith-window[data-picture='mark'] {
+  aspect-ratio: 1;
+}
+
+.bo-tablet .faith-window-mark {
+  width: 40%;
+  height: auto;
+  aspect-ratio: 1;
+  background-color: var(--k);
+}
+
+.bo-tablet .ip-plate {
+  --ip-plate-h: calc(26 * var(--u));
+  width: calc(100% - 4px);
+  margin: calc(3 * var(--u)) 2px 0;
+}
+
+.bo-tablet .ip-plate .ip-yf {
+  font-size: var(--size-ui);
+  font-weight: 700;
+}
+
+/* An empty place: a dashed tablet that says what it waits for. */
+.bo-ghost {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(7 * var(--u));
+  width: var(--bo-w);
+  min-height: calc(var(--bo-w) * 1.42);
+  padding: calc(18 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u));
+  border: 1.5px dashed rgba(232, 195, 94, 0.5);
+  border-radius: calc(var(--bo-w) / 2) calc(var(--bo-w) / 2) 5px 5px / calc(var(--bo-w) * 0.465) calc(var(--bo-w) * 0.465) 5px 5px;
+  background: rgba(43, 38, 49, 0.55);
+  color: rgba(239, 230, 205, 0.82);
+  font-size: var(--size-label);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.bo-ghost-title {
+  color: var(--y-gold-lit);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-body);
+  font-variant-caps: all-small-caps;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+.bo-ghost-bar {
+  width: 70%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(247, 242, 225, 0.14);
+}
+
+.bo-ghost-fill {
+  display: block;
+  height: 100%;
+  background: var(--y-faith-lit);
+}
+
+/* The next belief: the one lit place, with its one button. */
+.bo-ghost.bo-next {
+  border: 1.5px solid var(--y-gold-lit);
+  background: #2b2631;
+  box-shadow: 0 0 14px 1px rgba(236, 193, 84, 0.22);
+}
+
+.bo-ghost.bo-next.is-shut {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.bo-ghost.bo-next.is-done {
+  border-style: solid;
+}
+
+/* The button stays inside its place: the words may wrap, and the price keeps its line. */
+.bo-ghost .rt-light {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2em 0.45em;
+  max-width: 100%;
+  padding: 0.32em 0.6em;
+  font-size: var(--size-ui);
+  text-align: center;
+  white-space: normal;
+}
+
+.bo-ghost .rt-light .rt-fig {
+  color: var(--parchment);
+  font-size: var(--size-label);
+}
+
+.bo-next-refusal {
+  color: var(--vermilion-lit);
+  font-size: var(--size-note);
+}
+
+/* --- the line under the tablets ----------------------------------------------- */
+
+.bo-tab .bo-cap {
+  height: calc(34 * var(--u));
+  margin-bottom: calc(8 * var(--u));
+}
+
+.bo-tab .rt-say.wanting {
+  color: var(--vermilion-lit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bo-tab * {
+    transition: none !important;
+  }
+}

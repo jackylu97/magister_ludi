@@ -1,115 +1,95 @@
 /**
- * The Faith sheet's Bonuses tab (batch UX10, `src/ui/bonusesTab.ts`), asked on
- * a real board: the shelves and what each card wears, the headline, the memory
- * that decides which figures count up, and the drawing with its opening.
+ * The Faith sheet's Bonuses tab (`src/ui/bonusesTab.ts`), asked on a real
+ * board: the four figures, the tablets and what each wears, the empty places,
+ * the next belief in each of its states, and the drawing.
  *
- * The spec is `docs/plans/faith-screen-f1.md`, Tab 2, with the user's answers of
- * 2026-10-15 (`docs/flags.md` (ssssss) 4): the deal plays every time the tab
- * opens and a figure counts only if it changed (4.1); a card wears the Ledger's
- * figure (4.2); no Order cards, and the headline still sums to the top bar with
- * the Statecraft cards as one slice (4.3).
+ * The spec is the final Faith sheet design (`docs/flags.md`, "Faith sheet,
+ * final design: approved with changes (2026-11-26)"): four figures over the
+ * first pass's tablets; "Paid each turn" leaves out the rites and the
+ * founder's share; "Where it stands" counts the whole world and names no
+ * religion the seat has not met; the next belief draws with a prophet that has
+ * both charges, or calls one.
  *
- * The world is `faithTabsWorld` (`faithTabHelpers.ts`), shared with the Religion
- * & followers suite. The drawing is built in a stand-in document.
+ * The world is `faithTabsWorld` (`faithTabHelpers.ts`). The drawing is built
+ * in a stand-in document.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  explainFaithLedger,
-  explainLedger,
-  explainReligionLedger,
-  foldReligionLedger,
-} from '../../src/sim/ledgerFold';
+import { explainReligionLedgerByPlace } from '../../src/sim/ledgerFold';
 import { readEmpire } from '../../src/sim/readings';
-import { cityRiteTurnsLeft, explainNextRung, nextRungWords, pantheonPlaces } from '../../src/sim/religion';
+import { explainPurchaseCost, purchaseError } from '../../src/sim/purchase';
+import { explainNextRung, maxReligions, nextRungWords, pantheonPlaces } from '../../src/sim/religion';
 import { CITY_YIELD_KEYS } from '../../src/sim/resourceData';
-import { RULES } from '../../src/sim/rulesData';
-import { bumpRevision } from '../../src/sim/state';
-import { isOrderId } from '../../src/sim/statecraftData';
+import { bumpRevision, createUnit, playerById } from '../../src/sim/state';
 import { techDef } from '../../src/sim/techData';
-import { dealtAt, DEAL_STAGGER_MS } from '../../src/ui/cardDeal';
-import { beliefPicture } from '../../src/ui/beliefPictures';
-import { cityDisplayName } from '../../src/ui/cityDisplay';
-import { signedFigure } from '../../src/ui/figures';
 import {
+  BONUS_WORDS,
   type BonusCard,
   type BonusesModel,
-  type BonusesMotion,
-  bonusFigures,
-  bonusSourceKey,
+  type NextBelief,
   bonusesTabModel,
   drawBonusesTab,
-  figureChanged,
-  paidText,
+  prophetReadyToDraw,
 } from '../../src/ui/bonusesTab';
+import { cityDisplayName } from '../../src/ui/cityDisplay';
+import { UNMET_INK, religionInk, religionMet } from '../../src/ui/faithWorld';
+import { signedFigure } from '../../src/ui/figures';
 import {
   type FakeNode,
   all,
   byClass,
+  byKey,
   faithTabsWorld,
   fire,
   installFakeDocument,
   textOf,
 } from './faithTabHelpers';
+import { sourceOf } from './faithHelpers';
 
-/** Every card on every shelf. */
-function cards(model: BonusesModel): BonusCard[] {
-  return model.shelves.flatMap((shelf) => shelf.cards);
+/** Every tablet, gods first. */
+function tablets(model: BonusesModel): BonusCard[] {
+  return [...model.gods.cards, ...model.beliefs.followers, ...model.beliefs.enhancers];
 }
 
-function card(model: BonusesModel, key: string): BonusCard {
-  const found = cards(model).find((one) => one.key === key);
-  if (found === undefined) throw new Error(`no card ${key}`);
+function tablet(model: BonusesModel, key: string): BonusCard {
+  const found = tablets(model).find((one) => one.key === key);
+  if (found === undefined) throw new Error(`no tablet ${key}`);
   return found;
 }
 
-describe('the shelves', () => {
-  it("add up to the right-hand headline, which is the Ledger's Religion slice", () => {
+describe('the tablets', () => {
+  it('wear the Ledger’s figure for their own source, and only the gods and beliefs are tablets', () => {
     const { state } = faithTabsWorld();
     const model = bonusesTabModel(state, 0);
-    const ledger = explainLedger(state, 0);
-    for (const key of CITY_YIELD_KEYS) {
-      const shelves = model.shelves.reduce((sum, shelf) => sum + shelf.total[key], 0);
-      expect(shelves, key).toBeCloseTo(model.religion[key], 9);
-      expect(model.religion[key], key).toBeCloseTo(ledger.find((voice) => voice.key === key)!.byClass.religion, 9);
+    const ledger = explainReligionLedgerByPlace(state, 0);
+    for (const card of tablets(model)) {
+      const entry = ledger.find((line) => line.source.kind === 'card' && `card:${line.source.card}` === card.key);
+      expect(card.paid, card.key).toEqual(entry?.paid ?? card.paid);
     }
-    expect(model.religion).toEqual(foldReligionLedger(explainReligionLedger(state, 0)));
-  });
-
-  it('put every source the Ledger names on exactly one card, wearing its figure', () => {
-    const { state } = faithTabsWorld();
-    const model = bonusesTabModel(state, 0);
-    const keys = cards(model).map((one) => one.key);
-    expect(new Set(keys).size).toBe(keys.length);
-    for (const line of explainReligionLedger(state, 0)) {
-      const key = bonusSourceKey(line.source);
-      expect(keys, key).toContain(key);
-      expect(card(model, key).paid, key).toEqual(line.paid);
-    }
-  });
-
-  it('show no Order card, even one that pays faith (the ruling of 2026-10-15, 4.3)', () => {
-    const { state } = faithTabsWorld();
-    for (const one of cards(bonusesTabModel(state, 0))) {
-      expect(isOrderId(one.key.replace(/^card:/, '')), one.key).toBe(false);
-    }
+    // No rite, no founder's share and no other faith's belief is a tablet.
+    const keys = tablets(model).map((one) => one.key);
+    expect(keys).not.toContain('card:omenReading');
+    expect(keys).not.toContain('card:choirs');
+    expect(keys.some((key) => key.startsWith('founderShare'))).toBe(false);
   });
 
   it('deal the gods in the pantheon’s order, and say what each empty place waits for', () => {
     const { state } = faithTabsWorld();
     const model = bonusesTabModel(state, 0);
-    const gods = model.shelves.find((shelf) => shelf.id === 'gods')!;
-    expect(gods.cards.map((one) => one.key)).toEqual(['card:keeperOfTheHearth', 'card:sacredFire']);
-    expect(gods.cards.every((one) => one.eyebrow === 'a god')).toBe(true);
-    const empty = pantheonPlaces(state, 0).filter((place) => place.belief === null);
-    expect(gods.ghosts).toHaveLength(empty.length);
+    expect(model.gods.cards.map((one) => one.key)).toEqual(['card:keeperOfTheHearth', 'card:sacredFire']);
+    expect(model.gods.cards.every((one) => one.kind === 'god')).toBe(true);
+    const places = pantheonPlaces(state, 0);
+    expect(model.gods.note).toBe(`2 of ${places.length}`);
+    const empty = places.map((place, index) => ({ place, index })).filter(({ place }) => place.belief === null);
+    expect(model.gods.ghosts).toHaveLength(empty.length);
     const rung = explainNextRung(state, 0, readEmpire(state, 0).totals.faith);
     let first = true;
-    empty.forEach((place, index) => {
-      const ghost = gods.ghosts[index]!;
+    empty.forEach(({ place, index }, at) => {
+      const ghost = model.gods.ghosts[at]!;
+      expect(ghost.title).toBe(`A ${['first', 'second', 'third', 'fourth', 'fifth'][index]} god`);
       if (place.awaits !== null) {
-        expect(ghost.text).toBe(`${techDef(place.awaits).name} opens this place`);
+        expect(ghost.text).toBe(`${techDef(place.awaits).name} opens this place.`);
         return;
       }
       if (first && (rung.kind === 'open' || rung.kind === 'waiting')) expect(ghost.text).toBe(nextRungWords(rung));
@@ -117,149 +97,202 @@ describe('the shelves', () => {
     });
   });
 
-  it('hold your religion’s beliefs, with each empty place as an outline', () => {
+  it('hold your religion’s beliefs in their two rows, with the empty places after the next one', () => {
     const { state } = faithTabsWorld();
-    const beliefs = bonusesTabModel(state, 0).shelves.find((shelf) => shelf.id === 'beliefs')!;
-    expect(beliefs.cards.map((one) => [one.key, one.eyebrow])).toEqual([
-      ['card:theQuietHours', 'a follower belief'],
-      ['card:templeSpires', 'a follower belief'],
-      ['card:theLongPrayer', 'an enhancer belief'],
-    ]);
-    const enhancer = beliefs.ghosts.find((ghost) => ghost.key === 'ghost:enhancer')!;
-    expect(enhancer.title).toBe('enhancer beliefs · 1 of 2');
-    // Theology is not known, so the outline says what opens the place.
-    expect(enhancer.text).toBe('a prophet’s charge, once you have Theology');
-    // The follower gate is known (a prophet can be called), so it does not.
-    expect(beliefs.ghosts.find((ghost) => ghost.key === 'ghost:follower')!.text).toBe('a prophet’s charge draws one');
+    const model = bonusesTabModel(state, 0);
+    expect(model.beliefs.title).toBe('Beliefs of the Grain Cult');
+    expect(model.beliefs.followers.map((one) => one.key)).toEqual(['card:theQuietHours', 'card:templeSpires']);
+    expect(model.beliefs.enhancers.map((one) => one.key)).toEqual(['card:theLongPrayer']);
+    expect(model.beliefs.note).toBe('followers 2 of 3 · enhancers 1 of 2');
+    // The third follower place is the next belief, so no follower ghost is left.
+    expect(model.nextPool).toBe('follower');
+    expect(model.beliefs.followerGhosts).toEqual([]);
+    // Theology is not known, so the empty enhancer place says what opens it.
+    expect(model.beliefs.enhancerGhosts.map((ghost) => ghost.text)).toEqual(['Needs Theology.']);
   });
 
   it('count the room The Seven Councils opens (batch DT15)', () => {
     const { state } = faithTabsWorld();
-    const ghost = (key: string): string => {
-      const shelf = bonusesTabModel(state, 0).shelves.find((one) => one.id === 'beliefs')!;
-      return shelf.ghosts.find((one) => one.key === key)!.title;
-    };
-    expect(ghost('ghost:enhancer')).toBe('enhancer beliefs · 1 of 2');
+    expect(bonusesTabModel(state, 0).beliefs.note).toBe('followers 2 of 3 · enhancers 1 of 2');
     state.players[0]!.statecraft.doctrines.push('theSevenCouncils' as never);
     bumpRevision(state);
-    expect(ghost('ghost:enhancer')).toBe('enhancer beliefs · 1 of 3');
-    expect(ghost('ghost:follower')).toBe('follower beliefs · 2 of 4');
+    const model = bonusesTabModel(state, 0);
+    expect(model.beliefs.note).toBe('followers 2 of 4 · enhancers 1 of 3');
+    expect(model.beliefs.followerGhosts).toHaveLength(1);
+    expect(model.beliefs.enhancerGhosts).toHaveLength(2);
   });
 
-  it('say a building-gated belief pays once its building stands, and then where it stands', () => {
+  it('say a building-gated belief pays once its building stands, and then that the building pays', () => {
     const { state, uruk } = faithTabsWorld();
-    const before = card(bonusesTabModel(state, 0), 'card:templeSpires');
-    expect(before.chips).toEqual([]);
-    expect(before.where).toBe('no Wat bought yet');
-    expect(before.quiet).toBe('pays once a Wat stands');
+    const before = tablet(bonusesTabModel(state, 0), 'card:templeSpires');
+    expect(before.quiet).toBe('It pays once a Wat stands.');
     uruk.buildings.push('wat');
     bumpRevision(state);
-    const after = card(bonusesTabModel(state, 0), 'card:templeSpires');
-    // The Wat's own faith is counted with buildings, so the card still pays no
-    // yield, and says where its building stands instead.
-    expect(paidText(after.paid)).toBe('');
-    expect(after.chips.map((chip) => chip.label)).toEqual([cityDisplayName(state, uruk)]);
-    expect(after.where).toBe('has a Wat');
-    expect(after.quiet).toBe('the Wat’s yield is counted with buildings');
+    const after = tablet(bonusesTabModel(state, 0), 'card:templeSpires');
+    expect(CITY_YIELD_KEYS.every((key) => after.paid[key] === 0)).toBe(true);
+    expect(after.quiet).toBe('The Wat pays, and is counted with buildings.');
   });
 
-  it('put the holy city on a wide plaque: the founder’s share, who pays it, and the site’s reach', () => {
-    const { state, ours, lagash } = faithTabsWorld();
-    const plaque = card(bonusesTabModel(state, 0), `founderShare:${ours.id}`);
-    expect(plaque.kind).toBe('holyCity');
-    expect(plaque.wide).toBe(true);
-    expect(plaque.eyebrow).toBe('holy city · the Grain Cult');
-    expect(plaque.chips.map((chip) => chip.label)).toEqual([lagash.name]);
-    expect(plaque.where).toBe('follow by majority');
-    expect(plaque.paid.faith).toBeGreaterThan(0);
-    expect(plaque.clauses.length).toBeGreaterThan(0);
-    expect(plaque.notes).toEqual([
-      `The holy site presses +${RULES.religion.siteStrength} a turn on every town within ${RULES.religion.siteRange} hexes.`,
-    ]);
-    // The share is the empire's own line, so its hover names no town.
-    expect(plaque.parts.map((part) => part.label)).toEqual(['your empire as a whole']);
-  });
-
-  it('draw a rite on a wide card with its towns and their turns', () => {
-    const { state, uruk } = faithTabsWorld();
-    const rite = card(bonusesTabModel(state, 0), 'card:omenReading');
-    expect(rite.kind).toBe('rite');
-    expect(rite.wide).toBe(true);
-    expect(rite.eyebrow).toBe('a rite · kept in 1 town');
-    const left = cityRiteTurnsLeft(state, uruk);
-    expect(rite.chips).toHaveLength(1);
-    expect(rite.chips[0]!.label).toBe(cityDisplayName(state, uruk));
-    expect(rite.chips[0]!.turnsLeft).toBe(left);
-    expect(rite.chips[0]!.turnsTotal).toBeGreaterThanOrEqual(left);
-    expect(rite.paid.science).toBeGreaterThan(0);
-  });
-
-  it('give another faith’s beliefs paying in your towns a shelf of their own', () => {
-    const { state, eridu, ours } = faithTabsWorld();
-    const others = bonusesTabModel(state, 0).shelves.find((shelf) => shelf.id === 'otherFaiths')!;
-    expect(others.cards.map((one) => [one.key, one.eyebrow])).toEqual([
-      ['card:choirs', 'a follower belief of the Way of the Hearth'],
-    ]);
-    expect(others.cards[0]!.paid.gold).toBeGreaterThan(0);
-    expect(others.cards[0]!.chips.map((chip) => chip.label)).toEqual([eridu.name]);
-    // A seat whose towns follow no other faith has no such shelf.
-    eridu.followers = { [ours.id]: eridu.population };
-    bumpRevision(state);
-    expect(bonusesTabModel(state, 0).shelves.map((shelf) => shelf.id)).toEqual(['gods', 'beliefs', 'holy']);
-  });
-
-  it('list each card’s figure town by town for its hover card', () => {
+  it('count the towns a tablet paid in', () => {
     const { state } = faithTabsWorld();
-    const fire = card(bonusesTabModel(state, 0), 'card:sacredFire');
-    // Sacred Fire pays in every town of the seat's, in the towns' own order.
-    const towns = state.cities.filter((city) => city.ownerId === 0).map((city) => cityDisplayName(state, city));
-    expect(fire.parts.map((part) => part.label)).toEqual(towns);
-    expect(fire.chips.map((chip) => chip.label)).toEqual(towns);
+    const fire = tablet(bonusesTabModel(state, 0), 'card:sacredFire');
+    const ours = state.cities.filter((city) => city.ownerId === 0).length;
+    expect(fire.towns).toBe(ours);
+  });
+});
+
+describe('the four figures', () => {
+  it('count the towns that follow by majority, yours and foreign, and every follower', () => {
+    const { state } = faithTabsWorld();
+    const { towns, followers } = bonusesTabModel(state, 0).figures;
+    // Uruk at home and Lagash abroad follow by majority.
+    expect(towns).toEqual({ value: '2', label: 'towns follow', note: '1 yours · 1 foreign' });
+    // Uruk's four and Lagash's three.
+    expect(followers).toEqual({ value: '7', label: 'followers', note: 'citizens, in 2 towns' });
+  });
+
+  it('pay each turn what the gods and beliefs pay, and leave out the rites and the founder’s share', () => {
+    const { state } = faithTabsWorld();
+    const model = bonusesTabModel(state, 0);
+    const own = new Set(tablets(model).map((one) => one.key));
+    const ledger = explainReligionLedgerByPlace(state, 0);
     for (const key of CITY_YIELD_KEYS) {
-      expect(fire.parts.reduce((sum, part) => sum + part.paid[key], 0), key).toBe(fire.paid[key]);
+      const want = ledger
+        .filter((line) => line.source.kind === 'card' && own.has(`card:${line.source.card}`))
+        .reduce((sum, line) => sum + line.paid[key], 0);
+      expect(model.figures.paid.pays[key], key).toBeCloseTo(want, 9);
     }
-  });
-});
-
-describe('the headline', () => {
-  it("sums to the top bar's faith, with the Statecraft cards as one slice", () => {
-    const { state } = faithTabsWorld();
-    const model = bonusesTabModel(state, 0);
-    expect(model.faith.total).toBeCloseTo(readEmpire(state, 0).totals.faith, 9);
-    expect(model.faith.slices.reduce((sum, slice) => sum + slice.faith, 0)).toBeCloseTo(model.faith.total, 9);
-    const deck = model.faith.slices.filter((slice) => slice.ledgerClass === 'deck');
-    expect(deck).toHaveLength(1);
-    expect(deck[0]!.faith).toBeGreaterThan(0);
-    expect(deck[0]!.label).toBe('Statecraft cards (see the Statecraft sheet)');
-    // The rest are the faith Ledger's own lines, in its order.
-    expect(model.faith.slices.map((slice) => slice.faith)).toEqual(explainFaithLedger(state, 0).map((line) => line.faith));
+    // The rite pays science in Uruk, and none of it is here.
+    const rite = ledger.find((line) => line.source.kind === 'card' && line.source.card === 'omenReading')!;
+    expect(rite.paid.science).toBeGreaterThan(0);
+    expect(model.figures.paid.note).toBe('by your gods and beliefs');
   });
 
-  it('gives each of the religion’s slices the key of the card it lights', () => {
-    const { state } = faithTabsWorld();
-    const model = bonusesTabModel(state, 0);
-    const keys = new Set(cards(model).map((one) => one.key));
-    for (const slice of model.faith.slices) {
-      if (slice.ledgerClass === null) expect(keys, slice.key).toContain(slice.key);
-    }
+  it('rank the religion among all the world’s religions by towns', () => {
+    const { state, ours, theirs } = faithTabsWorld();
+    const rank = bonusesTabModel(state, 0).figures.rank;
+    expect(rank.value).toBe('1st');
+    expect(rank.label).toBe('of 2 religions');
+    expect(rank.note).toBe(BONUS_WORDS.overTheWorld);
+    expect(rank.bars.map((bar) => [bar.towns, bar.ours])).toEqual([
+      [2, true],
+      [1, false],
+    ]);
+    expect(rank.bars[0]!.ink).toBe(religionInk(state, ours));
+    expect(rank.bars[1]!.name).toBe(religionMet(state, 0, theirs) ? theirs.name : null);
   });
-});
 
-describe('the memory of what was last seen (the ruling of 2026-10-15, 4.1)', () => {
-  it('counts every figure the first time, and afterwards only a figure that changed', () => {
-    const { state, uruk } = faithTabsWorld();
-    const first = bonusFigures(bonusesTabModel(state, 0));
-    for (const [key, words] of first) expect(figureChanged(undefined, key, words), key).toBe(true);
-    // Looked at again with nothing changed: nothing counts.
-    const again = bonusFigures(bonusesTabModel(state, 0));
-    for (const [key, words] of again) expect(figureChanged(first, key, words), key).toBe(false);
-    // A town grows: Sacred Fire's figure does not move, Omen Reading's does once
-    // a building goes up.
-    uruk.buildings.push('monument');
+  it('counts a religion the seat has not met, and never names it', () => {
+    const { state, theirs, eridu, ours } = faithTabsWorld();
+    // Nobody seat 0 can see follows the other faith, and the two empires have
+    // never met: the faith is counted over the whole world and left unnamed.
+    eridu.followers = { [ours.id]: eridu.population };
+    const lagash = state.cities.find((city) => city.ownerId === 1)!;
+    lagash.followers = { [theirs.id]: lagash.population };
+    playerById(state, 0)!.metSeats = [];
+    state.citySightings[0] = [];
     bumpRevision(state);
-    const later = bonusFigures(bonusesTabModel(state, 0));
-    expect(figureChanged(first, 'card:omenReading', later.get('card:omenReading')!)).toBe(true);
-    expect(figureChanged(first, 'card:sacredFire', later.get('card:sacredFire')!)).toBe(false);
+    expect(religionMet(state, 0, theirs)).toBe(false);
+    const rank = bonusesTabModel(state, 0).figures.rank;
+    const unmet = rank.bars.find((bar) => !bar.ours)!;
+    expect(unmet.name).toBeNull();
+    expect(unmet.ink).toBe(UNMET_INK);
+    expect(unmet.towns).toBe(1);
+  });
+
+  it('with no religion, counts the religions founded against the most the world will hold', () => {
+    const { state, ours } = faithTabsWorld();
+    state.religions = state.religions.filter((one) => one.id !== ours.id);
+    bumpRevision(state);
+    const { figures } = bonusesTabModel(state, 0);
+    expect(figures.rank.value).toBe(String(state.religions.length));
+    expect(figures.rank.label).toBe(`of ${maxReligions(state)} religions`);
+    expect(figures.rank.bars).toEqual([]);
+    expect(figures.towns.note).toBe(BONUS_WORDS.noReligion);
+    expect(figures.paid.note).toBe('by your gods');
+  });
+});
+
+describe('the next belief', () => {
+  it('calls a prophet in the capital when none can draw, at the purchase gate’s price', () => {
+    const { state, uruk } = faithTabsWorld();
+    const next = bonusesTabModel(state, 0).next!;
+    expect(next.title).toBe('A third follower belief');
+    expect(next.text).toBe(BONUS_WORDS.takesAProphet);
+    const item = { kind: 'unit', id: 'prophet' } as const;
+    expect(next.act).toEqual({ kind: 'call', cityId: uruk.id, price: explainPurchaseCost(state, 0, uruk.id, item, 'faith')!.total });
+    expect(next.refusal).toBeNull();
+  });
+
+  it('carries the purchase gate’s sentence when the call is refused', () => {
+    const { state, uruk } = faithTabsWorld();
+    playerById(state, 0)!.faithPool = 0;
+    bumpRevision(state);
+    const next = bonusesTabModel(state, 0).next!;
+    expect(next.refusal).toBe(purchaseError(state, 0, uruk.id, { kind: 'unit', id: 'prophet' }, 'faith'));
+    expect(next.refusal).not.toBeNull();
+  });
+
+  it('draws with a prophet that has both charges, named by the town nearest it', () => {
+    const { state, uruk } = faithTabsWorld();
+    const prophet = createUnit(state, 0, 'prophet', 4, 5);
+    bumpRevision(state);
+    expect(prophetReadyToDraw(state, 0)).toEqual({ unitId: prophet.id, near: cityDisplayName(state, uruk) });
+    const next = bonusesTabModel(state, 0).next!;
+    expect(next.act).toEqual({ kind: 'draw', unitId: prophet.id });
+    expect(next.text).toBe(`Your prophet near ${cityDisplayName(state, uruk)} has both charges.`);
+  });
+
+  it('says what opens the enhancer place once the followers are full', () => {
+    const { state, ours } = faithTabsWorld();
+    ours.follower = ['theQuietHours', 'templeSpires', 'feastDays'];
+    bumpRevision(state);
+    const model = bonusesTabModel(state, 0);
+    expect(model.nextPool).toBe('enhancer');
+    expect(model.next).toEqual({ title: 'A second enhancer belief', text: 'Needs Theology.', act: null, refusal: null });
+  });
+
+  it('is gone when every place is full', () => {
+    const { state, ours } = faithTabsWorld();
+    ours.follower = ['theQuietHours', 'templeSpires', 'feastDays'];
+    ours.enhancer = ['theLongPrayer', 'inquisition'];
+    bumpRevision(state);
+    const model = bonusesTabModel(state, 0);
+    expect(model.next).toBeNull();
+    expect(model.beliefs.followerGhosts).toEqual([]);
+    expect(model.beliefs.enhancerGhosts).toEqual([]);
+  });
+
+  it('founds the religion with a prophet called in the capital, before one is founded', () => {
+    const { state, ours, uruk } = faithTabsWorld();
+    state.religions = state.religions.filter((one) => one.id !== ours.id);
+    bumpRevision(state);
+    const model = bonusesTabModel(state, 0);
+    expect(model.beliefs.title).toBe('Beliefs of your religion');
+    expect(model.next!.title).toBe(BONUS_WORDS.found);
+    expect(model.next!.act?.kind).toBe('call');
+    expect(model.next!.act).toMatchObject({ cityId: uruk.id });
+    // With a prophet already in the field, the place says where it founds.
+    createUnit(state, 0, 'prophet', 4, 5);
+    bumpRevision(state);
+    const waiting = bonusesTabModel(state, 0).next!;
+    expect(waiting.act).toBeNull();
+    expect(waiting.text).toContain('founds it where it plants the holy site');
+  });
+
+  it('says why no religion can be founded with no gods', () => {
+    const { state, ours } = faithTabsWorld();
+    state.religions = state.religions.filter((one) => one.id !== ours.id);
+    playerById(state, 0)!.pantheon.beliefs = [];
+    bumpRevision(state);
+    const model = bonusesTabModel(state, 0);
+    expect(model.next).toEqual({
+      title: BONUS_WORDS.found,
+      text: 'You have no gods to found a religion on.',
+      act: null,
+      refusal: null,
+    });
+    expect(model.rest).toBe(BONUS_WORDS.nothing);
   });
 });
 
@@ -272,175 +305,129 @@ describe('the drawing', () => {
   });
   afterEach(() => undo());
 
-  /** A motion that records what it was asked to schedule, and runs it on demand. */
-  function recorder(opening: boolean, counts: (key: string) => boolean = () => true) {
-    const scheduled: { ms: number; run: () => void }[] = [];
-    const motion: BonusesMotion = {
-      opening,
-      counts,
-      later: (ms, run) => scheduled.push({ ms, run }),
-      keep: () => undefined,
-    };
-    return {
-      motion,
-      scheduled,
-      runAll: () => {
-        for (const item of [...scheduled].sort((a, b) => a.ms - b.ms)) item.run();
-      },
-    };
+  function draw(model: BonusesModel, done: string | null = null, acts: NonNullable<NextBelief['act']>[] = []): FakeNode {
+    return drawBonusesTab(model, { next: (act) => acts.push(act) }, done) as unknown as FakeNode;
   }
 
-  function draw(model: BonusesModel, motion: BonusesMotion, hovers: FakeNode[] = []): FakeNode {
-    return drawBonusesTab(model, motion, {
-      hover: (anchor) => {
-        hovers.push(anchor as unknown as FakeNode);
-      },
-    }) as unknown as FakeNode;
-  }
-
-  /** The drawn faces of the real cards, in shelf order. */
   function faces(tab: FakeNode): FakeNode[] {
-    return byClass(tab, 'faith-card').filter((node) => node.className.includes('sc-card'));
+    return byClass(tab, 'bo-tablet');
   }
 
-  it('deals every card face down on an opening, a beat apart, and settles each once it has come round', () => {
+  it('draws every god and belief as a button tablet with its window and foot plate', () => {
     const { state } = faithTabsWorld();
     const model = bonusesTabModel(state, 0);
-    const { motion, scheduled, runAll } = recorder(true);
-    const tab = draw(model, motion);
-    const dealt = faces(tab);
-    expect(dealt).toHaveLength(cards(model).length);
-    dealt.forEach((face, index) => {
-      expect(face.className.split(' ')).toContain('is-dealing');
-      expect(face.props['--deal-delay']).toBe(`${index * DEAL_STAGGER_MS}ms`);
-      expect(byClass(face, 'card-back')).toHaveLength(1);
-      expect(scheduled.some((item) => item.ms === dealtAt(index))).toBe(true);
-    });
-    // The outlines of empty places are not cards, and are not dealt.
-    for (const ghost of byClass(tab, 'is-ghost')) expect(ghost.className).not.toContain('is-dealing');
-    runAll();
-    for (const face of dealt) {
-      expect(face.className.split(' ')).not.toContain('is-dealing');
-      expect(face.props['--deal-delay']).toBeUndefined();
-      expect(byClass(face, 'card-back')).toHaveLength(0);
+    const tab = draw(model);
+    const drawn = faces(tab);
+    expect(drawn.map((face) => face.dataset.src)).toEqual(tablets(model).map((one) => one.key));
+    for (const face of drawn) {
+      expect(face.tagName).toBe('BUTTON');
+      expect(byClass(face, 'faith-window')).toHaveLength(1);
+      expect(byClass(face, 'ip-plate')).toHaveLength(1);
     }
+    // The figure on Keeper of the Hearth's plate is its faith.
+    const hearth = drawn.find((face) => face.dataset.src === 'card:keeperOfTheHearth')!;
+    const faith = tablet(model, 'card:keeperOfTheHearth').paid.faith;
+    expect(textOf(byClass(hearth, 'ip-plate')[0]!)).toContain(String(Math.round(faith)));
   });
 
-  it('counts a changed figure from nought, and lands an unchanged one', () => {
+  it('draws the four figures, the rows’ headings, and the empty places as outlines', () => {
     const { state } = faithTabsWorld();
     const model = bonusesTabModel(state, 0);
-    // Keeper of the Hearth pays faith (its Granary's +2), so its figure is the
-    // faith the card counts up to. Sacred Fire rests: since batch B1 it pays
-    // +2 production in each of the seat's three towns.
-    const counted = 'card:keeperOfTheHearth';
-    const { motion, runAll } = recorder(true, (key) => key === counted);
-    const tab = draw(model, motion);
-    const stampOf = (key: string): FakeNode =>
-      byClass(faces(tab).find((face) => face.dataset.src === key)!, 'card-stamp')[0]!;
-    const counting = stampOf(counted);
-    const resting = stampOf('card:sacredFire');
-    // Before the card comes round: the counted figure waits at nought, the
-    // unchanged one is already there.
-    expect(counting.dataset.phase).toBe('anticipate');
-    expect(textOf(counting)).toContain('+0');
-    expect(resting.dataset.phase).toBe('held');
-    expect(textOf(resting)).toContain('+6');
-    runAll();
-    // The stand-in window asks for no motion, so the count lands at once.
-    expect(counting.dataset.phase).toBe('landed');
-    expect(textOf(counting)).toContain(signedFigure(card(model, counted).paid.faith));
-    expect(resting.dataset.phase).toBe('landed');
+    const tab = draw(model);
+    const stats = byClass(tab, 'bo-stat');
+    expect(stats).toHaveLength(4);
+    expect(textOf(stats[0]!)).toContain('towns follow');
+    expect(textOf(byClass(stats[2]!, 'bo-pay')[0]!)).toContain(signedFigure(model.figures.paid.pays.faith));
+    expect(byClass(stats[3]!, 'bo-bar')).toHaveLength(model.figures.rank.bars.length);
+    const heads = byClass(tab, 'bo-hd').map(textOf);
+    expect(heads[0]).toContain('Your gods');
+    expect(heads[1]).toContain('Beliefs of the Grain Cult');
+    const ghosts = byClass(tab, 'bo-ghost').filter((node) => !node.className.includes('bo-next'));
+    expect(ghosts).toHaveLength(model.gods.ghosts.length + model.beliefs.enhancerGhosts.length);
+    expect(byClass(tab, 'bo-sep')).toHaveLength(1);
   });
 
-  it('moves nothing on a plain repaint', () => {
-    const { state } = faithTabsWorld();
-    const { motion, scheduled } = recorder(false);
-    const tab = draw(bonusesTabModel(state, 0), motion);
-    expect(scheduled).toEqual([]);
-    expect(byClass(tab, 'is-dealing')).toEqual([]);
-    expect(byClass(tab, 'card-back')).toEqual([]);
-    for (const stamp of byClass(tab, 'card-stamp')) {
-      if (stamp.dataset.face === 'figure') expect(stamp.dataset.phase).toBe('held');
-    }
-  });
-
-  it('puts the headline on one fine line: the faith a turn in its slices, and what the religion pays', () => {
-    // Quiet Table, build stage 3: the two large boxes are one line.
+  it('hands the next belief’s act to the sheet from its one button', () => {
     const { state } = faithTabsWorld();
     const model = bonusesTabModel(state, 0);
-    const tab = draw(model, recorder(false).motion);
-    expect(byClass(tab, 'faith-headline')).toEqual([]);
-    expect(byClass(tab, 'faith-bar')).toEqual([]);
-    const line = byClass(tab, 'faith-pays-line')[0]!;
-    const items = byClass(line, 'faith-key-item').filter((node) => node.dataset.src !== undefined);
-    expect(items.map((node) => node.dataset.src)).toEqual(model.faith.slices.map((slice) => slice.key));
-    const stamps = byClass(line, 'card-stamp').map((node) => node.dataset.key);
-    expect(stamps).toEqual(['headline:faith', 'headline:religion']);
+    const acts: NonNullable<NextBelief['act']>[] = [];
+    const tab = draw(model, null, acts);
+    const button = byKey(tab, 'next')!;
+    expect(button.tagName).toBe('BUTTON');
+    expect(textOf(button)).toContain('Call a prophet');
+    fire(button, 'click');
+    expect(acts).toEqual([model.next!.act]);
   });
 
-  it('draws the gods, the beliefs and the holy city as tablets with an arched window, and an empty place as a dashed tablet', () => {
+  it('shuts the button and prints the gate’s sentence when the act is refused', () => {
+    const { state } = faithTabsWorld();
+    playerById(state, 0)!.faithPool = 0;
+    bumpRevision(state);
+    const model = bonusesTabModel(state, 0);
+    const acts: NonNullable<NextBelief['act']>[] = [];
+    const tab = draw(model, null, acts);
+    const button = byKey(tab, 'next')!;
+    expect(button.disabled).toBe(true);
+    expect(textOf(byClass(tab, 'bo-next-refusal')[0]!)).toBe(model.next!.refusal);
+    fire(button, 'click');
+    expect(acts).toEqual([]);
+  });
+
+  it('says what was just done in the next place, with no button', () => {
+    const { state } = faithTabsWorld();
+    const tab = draw(bonusesTabModel(state, 0), 'The belief draft opens.');
+    expect(byKey(tab, 'next')).toBeUndefined();
+    const done = byClass(tab, 'bo-next')[0]!;
+    expect(done.className).toContain('is-done');
+    expect(textOf(done)).toBe('The belief draft opens.');
+  });
+
+  it('writes a tablet into the one line of words on a hover, and puts the line back after', () => {
     const { state } = faithTabsWorld();
     const model = bonusesTabModel(state, 0);
-    const tab = draw(model, recorder(false).motion);
+    const tab = draw(model);
+    const say = byClass(tab, 'rt-say')[0]!;
+    expect(textOf(say)).toBe(BONUS_WORDS.rest);
+    const before = all(tab).length;
     for (const face of faces(tab)) {
-      const tablet = ['god', 'follower', 'enhancer', 'otherFaith', 'holyCity'].includes(card(model, face.dataset.src!).kind);
-      expect(face.className.split(' ').includes('is-tablet'), face.dataset.src).toBe(tablet);
-      // A belief with a vignette shows it, and every other tablet shows the drawn mark.
-      if (tablet) {
-        const key = face.dataset.src!;
-        const painted = key.startsWith('card:') && beliefPicture(key.slice('card:'.length)).kind === 'painted';
-        expect(byClass(face, 'faith-window')[0]!.dataset.picture, key).toBe(painted ? 'painted' : 'mark');
-      }
+      const card = tablet(model, face.dataset.src!);
+      fire(face, 'pointerenter');
+      expect(textOf(say).startsWith(`${card.name}. `)).toBe(true);
+      // The clauses go through the descriptor writer: no raw keyword mark.
+      expect(textOf(say)).not.toContain('[[');
+      fire(face, 'pointerleave');
+      expect(textOf(say)).toBe(BONUS_WORDS.rest);
     }
-    for (const ghost of byClass(tab, 'is-ghost')) expect(ghost.className).toContain('is-tablet');
-  });
-
-  it('wears the flourish on a card that pays no yield, with what it waits for', () => {
-    const { state } = faithTabsWorld();
-    const tab = draw(bonusesTabModel(state, 0), recorder(false).motion);
+    // A hover rebuilt nothing but the line itself.
+    expect(faces(tab)).toHaveLength(tablets(model).length);
+    expect(all(tab).length).toBe(before);
     const spires = faces(tab).find((face) => face.dataset.src === 'card:templeSpires')!;
-    expect(byClass(spires, 'card-stamp')[0]!.dataset.face).toBe('flourish');
-    expect(textOf(byClass(spires, 'faith-card-quiet')[0]!)).toBe('pays once a Wat stands');
+    fire(spires, 'focus');
+    expect(textOf(say)).toContain('It pays once a Wat stands.');
   });
 
-  it('lights a card’s slice on the line while the card is hovered', () => {
+  it('says what "Where it stands" counts while it has the pointer', () => {
     const { state } = faithTabsWorld();
-    const tab = draw(bonusesTabModel(state, 0), recorder(false).motion);
-    // Keeper of the Hearth, whose Granary faith is a slice of the line. Sacred
-    // Fire pays production since batch B1, so it has no faith slice.
-    const face = faces(tab).find((one) => one.dataset.src === 'card:keeperOfTheHearth')!;
-    const slice = byClass(tab, 'faith-key-item').find((one) => one.dataset.src === 'card:keeperOfTheHearth')!;
-    fire(face, 'pointerenter');
-    expect(slice.className).toContain('is-lit');
-    expect(face.className).toContain('is-lit');
-    fire(face, 'pointerleave');
-    expect(slice.className).not.toContain('is-lit');
+    const tab = draw(bonusesTabModel(state, 0));
+    const rank = byKey(tab, 'rank')!;
+    fire(rank, 'pointerenter');
+    expect(textOf(byClass(tab, 'rt-say')[0]!)).toContain(BONUS_WORDS.rankSay);
   });
 
-  it('hands every card to the hover card, and prints no raw keyword mark', () => {
+  it('prints no raw keyword mark anywhere', () => {
     const { state } = faithTabsWorld();
-    const model = bonusesTabModel(state, 0);
-    const hovers: FakeNode[] = [];
-    const tab = draw(model, recorder(false).motion, hovers);
-    expect(hovers.map((node) => node.dataset.src)).toEqual(cards(model).map((one) => one.key));
-    expect(textOf(tab)).not.toContain('[[');
-    // Every element drawn is an article, a list or a span: no card is a button.
-    expect(all(tab).some((node) => node.tagName === 'BUTTON')).toBe(false);
+    expect(textOf(draw(bonusesTabModel(state, 0)))).not.toContain('[[');
   });
+});
 
-  it('keeps the eyebrow on the card it belongs to', () => {
-    const { state } = faithTabsWorld();
-    const model = bonusesTabModel(state, 0);
-    const tab = draw(model, recorder(false).motion);
-    for (const face of faces(tab)) {
-      const want = card(model, face.dataset.src!).eyebrow;
-      expect(textOf(byClass(face, 'sc-card-type')[0]!)).toBe(want);
-    }
-    // What a shelf adds up to is printed at its head, voice by voice (the marks
-    // are drawn, so only the figures are text here).
-    const gods = byClass(tab, 'faith-shelf').find((node) => node.className.includes('is-gods'))!;
-    const total = textOf(byClass(gods, 'faith-shelf-total')[0]!);
-    const sum = model.shelves.find((shelf) => shelf.id === 'gods')!.total;
-    for (const key of CITY_YIELD_KEYS) if (sum[key] !== 0) expect(total, key).toContain(signedFigure(sum[key]));
+describe('the source', () => {
+  it('draws a window through the one window module, and the clauses through the descriptor writer', () => {
+    const tab = sourceOf('bonusesTab.ts');
+    expect(tab).toContain('beliefWindowNode(card.belief');
+    expect(tab).toContain('setDescriptorText(item, clause.text, { linked: false })');
+    expect(tab).toContain('explainReligionLedgerByPlace(state, seat)');
+    // Nothing on the tab moves on its own.
+    expect(tab).not.toContain('requestAnimationFrame');
+    expect(tab).not.toContain('setTimeout');
   });
 });

@@ -3914,6 +3914,74 @@ export function explainPressure(
   city: City,
   sites: readonly HolySite[] = holySites(state),
 ): PressureLine[] {
+  return pressureWalk(state, city, sites, null);
+}
+
+/**
+ * One part of one religion's pressure on one town, with the town it comes
+ * from. See `explainPressureBySource`.
+ */
+export interface PressureSourceLine extends PressureLine {
+  /**
+   * The town the pressure comes from: the town round a holy site, a nearby
+   * town that follows the religion, the far end of a trade route, or the town
+   * whose building presses. `null` for the town's own two lines ("Resisted"
+   * and "Temple"), which change the town's whole total, and for a holy site
+   * that stands in no town's borders.
+   */
+  fromCityId: number | null;
+  /** The hex the pressure comes from (the source town's, or the holy site's). `null` for the town's own two lines. */
+  from: { col: number; row: number } | null;
+}
+
+/**
+ * What every religion presses on this town this turn, **split by the town it
+ * comes from**: the Faith sheet's Spread tab draws one line from each source
+ * town, and a line's parts are these.
+ *
+ * The same walk as `explainPressure` (`pressureWalk`), so the two cannot
+ * disagree: for each religion the fold of these parts
+ * (`foldPressureBySource`) is the fold of `explainPressure`'s lines, which is
+ * what `spreadReligion` banks for that town and religion (`pressureTotals`).
+ * A kind of source that `explainPressure` leaves out (its sum is nothing) is
+ * left out here too, part by part. The town's own two lines come last, as
+ * there, with no source town.
+ *
+ * Pure, and it changes no rule: the tide still asks `explainPressure`.
+ */
+export function explainPressureBySource(
+  state: GameState,
+  city: City,
+  sites: readonly HolySite[] = holySites(state),
+): PressureSourceLine[] {
+  const parts: PressureSourceLine[] = [];
+  pressureWalk(state, city, sites, parts);
+  return parts;
+}
+
+/**
+ * The one sum of `explainPressureBySource`'s parts for one religion, floored
+ * at zero as `pressureTotals` floors it.
+ */
+export function foldPressureBySource(lines: readonly PressureLine[], religion: ReligionId): number {
+  let total = 0;
+  for (const line of lines) if (line.religion === religion) total += line.amount;
+  return Math.max(0, total);
+}
+
+/**
+ * The walk both readings of the tide share. It returns `explainPressure`'s
+ * lines; when `parts` is given it also writes each line's parts there, one for
+ * each source (a holy site, a town, a route, a building), with the town each
+ * comes from. A kind whose sum `say` drops (nothing, or less) has its parts
+ * taken back, so the parts always fold to the lines.
+ */
+function pressureWalk(
+  state: GameState,
+  city: City,
+  sites: readonly HolySite[],
+  parts: PressureSourceLine[] | null,
+): PressureLine[] {
   const lines: PressureLine[] = [];
   if (state.religions.length === 0) return lines;
   const rules = RULES.religion;
@@ -3934,8 +4002,15 @@ export function explainPressure(
     const rule = (id: PressureRuleId, base: number): number =>
       base + cardPressureRule(state, founder, id);
     const before = lines.length;
+    // Where this kind's parts start, so `say` can take them back.
+    let mark = parts?.length ?? 0;
     const say = (source: string, amount: number): void => {
       if (amount > 0) lines.push({ religion: religion.id, source, amount });
+      else if (parts !== null) parts.length = mark;
+      mark = parts?.length ?? 0;
+    };
+    const part = (source: string, amount: number, fromCityId: number | null, from: { col: number; row: number }): void => {
+      parts?.push({ religion: religion.id, source, amount, fromCityId, from });
     };
 
     // **The anchor.** A site is the strongest thing on the board and the only
@@ -3949,6 +4024,9 @@ export function explainPressure(
       if (!tile) continue;
       if (wrappedDistance(state.map, eye, tileHex(tile)) > siteRange) continue;
       fromSites += siteStrength;
+      if (parts !== null) {
+        part('Holy site', siteStrength, tileOwnerCityId(state, site.col, site.row), { col: site.col, row: site.row });
+      }
     }
     say('Holy site', fromSites);
 
@@ -3965,6 +4043,7 @@ export function explainPressure(
       if (!tile) continue;
       if (wrappedDistance(state.map, eye, tileHex(tile)) > cityRange) continue;
       fromCities += cityStrength;
+      if (parts !== null) part('Nearby city', cityStrength, other.id, { col: other.col, row: other.row });
     }
     say('Nearby city', fromCities);
 
@@ -3980,6 +4059,7 @@ export function explainPressure(
       const origin = state.cities.find((town) => town.id === partner);
       if (!origin || cityReligion(origin) !== religion.id) continue;
       fromRoutes += routeStrength;
+      if (parts !== null) part('Trade route', routeStrength, origin.id, { col: origin.col, row: origin.row });
     }
     say('Trade route', fromRoutes);
 
@@ -3996,6 +4076,7 @@ export function explainPressure(
       if (!tile) continue;
       if (wrappedDistance(state.map, eye, tileHex(tile)) > source.range) continue;
       fromWonders += source.amount;
+      if (parts !== null) part('Wonder', source.amount, source.city.id, { col: source.city.col, row: source.city.row });
     }
     say('Wonder', fromWonders);
 
@@ -4016,11 +4097,13 @@ export function explainPressure(
     const resisted = rivalShare(state, city, religion, subtotal);
     if (resisted !== subtotal) {
       lines.push({ religion: religion.id, source: RESISTED_LINE, amount: resisted - subtotal });
+      parts?.push({ religion: religion.id, source: RESISTED_LINE, amount: resisted - subtotal, fromCityId: null, from: null });
     }
     if (!hasTemple) continue;
     const after = templeShare(state, city, religion, subtotal, founder);
     if (after !== resisted) {
       lines.push({ religion: religion.id, source: TEMPLE_LINE, amount: after - resisted });
+      parts?.push({ religion: religion.id, source: TEMPLE_LINE, amount: after - resisted, fromCityId: null, from: null });
     }
   }
   return lines;

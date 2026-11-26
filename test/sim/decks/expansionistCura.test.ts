@@ -414,7 +414,7 @@ const MOVED_READERS: Record<string, string> = {
   'purchase.ts › clausesBeforeTheBank': 'buying a wonder with faith, and the queue floor',
   'religion.ts › payRiteBuildings': 'what a rite pays',
   'religion.ts › placeRelicError': 'the cathedral a relic is kept in',
-  'religion.ts › explainPressure': 'the temple',
+  'religion.ts › pressureWalk': 'the temple',
   'religion.ts › templeShare': 'the temple',
   'renown.ts › explainRenownByTown': 'the renown',
   'resourceEffects.ts › matchingBuildings': 'a luxury that pays per building of a category',

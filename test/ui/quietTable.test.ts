@@ -290,8 +290,8 @@ describe('build stage 3 (the user: "lets proceed")', () => {
     }
   });
 
-  it('names the religion in the faith sheet head, and orders the tabs Rites, Religion and followers, Bonuses', () => {
-    expect(FAITH_TABS.map((entry) => entry.tab)).toEqual(['rites', 'religion', 'bonuses']);
+  it('names the religion in the faith sheet head, and orders the tabs Rites, Spread, Bonuses', () => {
+    expect(FAITH_TABS.map((entry) => entry.tab)).toEqual(['rites', 'spread', 'bonuses']);
     expect(FAITH_HEAD_WORDS.facts('Uruk', 3)).toBe('holy city Uruk · 3 towns follow');
     expect(FAITH_HEAD_WORDS.facts(null, 1)).toBe('1 town follows');
     expect(FAITH_HEAD_WORDS.none).not.toMatch(/\d/);
@@ -318,7 +318,7 @@ describe('build stage 3 (the user: "lets proceed")', () => {
     expect(gallery).toContain('drawLeaderPortraits(into);');
     expect(gallery).toContain('drawFaithTablets(into);');
     expect(gallery).toContain('leaderPortraitNode(face,');
-    expect(gallery).toContain('const { face, stamp } = drawCard(card);');
+    expect(gallery).toContain('row.append(drawTablet(card));');
     expect(gallery).toContain('drawGhost({');
   });
 });

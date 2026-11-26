@@ -3,10 +3,9 @@
  * keep on its own.
  *
  *   1. **Three tabs, each drawn by its own module.** Rites (`ritesTab.ts`),
- *      Bonuses (`bonusesTab.ts`) and Religion & followers (`followersTab.ts`),
- *      the chosen tab remembered per seat. The third tab keeps the split the
- *      2026-08-27 pass gave both parchment screens: a fixed column of what the
- *      religion is, and a pane that scrolls.
+ *      Spread (`spreadTab.ts`) and Bonuses (`bonusesTab.ts`), the chosen tab
+ *      remembered per seat. The ruling "Faith sheet, final design: approved
+ *      with changes (2026-11-26)" in `docs/flags.md`.
  *   2. **One breakpoint, not two that agree today.** The width at which a split
  *      stops being readable is a fact about the split. Both sheets stack in the
  *      same media query, so this asserts there is exactly one `max-width`
@@ -17,8 +16,8 @@
  * No document in this suite (see `controls.test.ts`), so the sources are read
  * through Vite's raw glob exactly as `cityScreen.test.ts` and
  * `seatRoster.test.ts` read theirs. Each tab's own behaviour is tested on real
- * boards in its own suite: `ritesTab.test.ts`, `bonusesTab.test.ts` and
- * `followersTab.test.ts`.
+ * boards in its own suite: `ritesTab.test.ts`, `spreadTab.test.ts` and
+ * `bonusesTab.test.ts`.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -43,7 +42,10 @@ const SOURCES = import.meta.glob(
     '../../src/ui/ritesTab.css',
     '../../src/ui/riteWords.ts',
     '../../src/ui/bonusesTab.ts',
-    '../../src/ui/followersTab.ts',
+    '../../src/ui/bonusesTab.css',
+    '../../src/ui/spreadTab.ts',
+    '../../src/ui/spreadTab.css',
+    '../../src/ui/faithWorld.ts',
     '../../src/ui/faithReading.ts',
     '../../src/ui/statecraftScreen.ts',
     '../../src/ui/topBar.ts',
@@ -69,7 +71,8 @@ const SHEET_FILES = [
   'ritesTab.ts',
   'riteWords.ts',
   'bonusesTab.ts',
-  'followersTab.ts',
+  'spreadTab.ts',
+  'faithWorld.ts',
   'faithReading.ts',
 ];
 
@@ -138,12 +141,8 @@ function religionSheetHeader(): string {
 }
 
 describe('the Faith sheet has three tabs', () => {
-  it('draws Rites, Religion & followers and Bonuses, in that order (the user: "lets move bonuses to the third tab")', () => {
-    expect(FAITH_TABS.map((entry) => entry.label)).toEqual([
-      'Rites',
-      'Religion & followers',
-      'Bonuses',
-    ]);
+  it('draws Rites, Spread and Bonuses, in that order (the ruling of 2026-11-26)', () => {
+    expect(FAITH_TABS.map((entry) => entry.label)).toEqual(['Rites', 'Spread', 'Bonuses']);
   });
 
   it('opens on Rites, and remembers the tab each seat chose', () => {
@@ -154,9 +153,9 @@ describe('the Faith sheet has three tabs', () => {
     expect(faithTabFor(901)).toBe('bonuses');
     // Another seat is untouched: hot-seat play passes the keyboard round.
     expect(faithTabFor(902)).toBe('rites');
-    chooseFaithTab(902, 'religion');
+    chooseFaithTab(902, 'spread');
     expect(faithTabFor(901)).toBe('bonuses');
-    expect(faithTabFor(902)).toBe('religion');
+    expect(faithTabFor(902)).toBe('spread');
   });
 
   it('paints the head over every tab, then the chosen tab in one panel', () => {
@@ -173,15 +172,16 @@ describe('the Faith sheet has three tabs', () => {
     expect(paint).toContain("const rites = tab === 'rites' ? ritesModel(state, seat) : null;");
     expect(paint).toContain('drawRites(rites)');
     expect(paint).toContain('drawBonuses(state, seat)');
-    expect(paint).toContain('drawReligion(state, seat, reading)');
-    // Anything the last paint set moving is stopped before the next is built.
-    expect(paint.indexOf('stopMotion();')).toBeGreaterThan(-1);
-    expect(paint.indexOf('stopMotion();')).toBeLessThan(paint.indexOf('body.replaceChildren();'));
-    // The bank over every tab is the shared bank display's, not a figure of
-    // this sheet's own.
-    expect(fn('religionScreen.ts', 'drawHead')).toContain(
-      "bankLineElement([readBank(state, seat, 'faith')])",
-    );
+    expect(paint).toContain('drawSpread(state, seat)');
+    // The last Rites drawing's observer is stopped before the next is built.
+    expect(paint.indexOf('ritesDrawing?.dispose();')).toBeGreaterThan(-1);
+    expect(paint.indexOf('ritesDrawing?.dispose();')).toBeLessThan(paint.indexOf('body.replaceChildren();'));
+    // The bank over Spread and Bonuses: the faith held and what comes in a
+    // turn, in the Rites tab's own form; Spread adds the units in the field.
+    const bank = fn('religionScreen.ts', 'drawHead');
+    expect(bank).toContain('if (rites !== null) head.append(ritesBankElement(rites));');
+    expect(bank).toContain('faithBankElement(state, seat, inFieldElement(spreadInField(state, seat)))');
+    expect(fn('religionScreen.ts', 'spreadInField')).toContain('railTypes()');
   });
 
   it('remembers a tab press for the seat that pressed it', () => {
@@ -192,39 +192,36 @@ describe('the Faith sheet has three tabs', () => {
     const sheet = source('religionScreen.ts');
     expect(fn('religionScreen.ts', 'drawBonuses')).toContain('bonusesTabModel(state, seat)');
     expect(fn('religionScreen.ts', 'drawBonuses')).toContain('drawBonusesTab(');
-    expect(fn('religionScreen.ts', 'drawReligion')).toContain(
-      'followersTabModel(state, seat, reading, aimedCityId)',
-    );
-    expect(fn('religionScreen.ts', 'drawReligion')).toContain('drawFollowersTab(state, seat, model, {');
-    // The old drawings are gone from the frame, not kept beside the new ones.
-    for (const old of ['function drawGods(', 'function drawBeliefs(', 'function drawClergy(', 'function drawWheelBlock(']) {
+    expect(fn('religionScreen.ts', 'drawSpread')).toContain('spreadReadings(state, seat)');
+    expect(fn('religionScreen.ts', 'drawSide')).toContain('spreadScene(state, seat, world, view, gates)');
+    expect(fn('religionScreen.ts', 'drawSide')).toContain('drawSpreadSide(world, scene, view, {');
+    // The Religion & followers tab is gone, not kept beside the new ones.
+    expect(sheet).not.toContain('followersTab');
+    for (const old of ['function drawGods(', 'function drawBeliefs(', 'function drawClergy(', 'function drawReligion(']) {
       expect(sheet, old).not.toContain(old);
     }
   });
 
-  it('lays Religion & followers out as tables (Quiet Table, build stage 3)', () => {
-    // The fourth pass's frame 3: the name and the pantheon line, one summary
-    // line, your towns and the foreign towns at the left, and the religions in
-    // the world and the clergy at the right. The wheel is cut.
-    const tab = top('followersTab.ts', 'export function drawFollowersTab(');
-    const order = [
-      'drawTop(',
-      'drawSummary(',
-      "'faith-religion-main'",
-      'drawFollows(model), drawForeign(model)',
-      "'faith-religion-side'",
-      'drawWorld(model), drawClergy(',
-    ].map((landmark) => tab.indexOf(landmark));
-    expect(order.every((at) => at > -1)).toBe(true);
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(source('followersTab.ts')).not.toContain('drawPantheonWheel(');
-    // The four boxes are one line, with the way to Bonuses at its end.
-    const summary = top('followersTab.ts', 'function drawSummary(');
-    expect(summary.indexOf("'faith-summary-facts'")).toBeLessThan(summary.indexOf("'faith-to-bonuses'"));
+  it('lays Spread out as the chart and its side: the rail, the card, the world’s religions', () => {
+    const side = top('spreadTab.ts', 'export function drawSpreadSide(');
+    expect(side).toContain('drawRail(scene, handlers), drawCard(world, scene, handlers), drawWorldTable(world, view, handlers)');
+    const tab = fn('religionScreen.ts', 'drawSpread');
+    expect(tab).toContain('tab.append(stage.root, side);');
   });
 
-  it('keeps no god or belief card on Religion & followers: the Bonuses tab owns them', () => {
-    const tab = source('followersTab.ts');
+  it('keeps the chart between paints, and redraws only the side for a change of the conversation', () => {
+    // The user: "it runs pretty slowly in the browser, pay attention to the
+    // performance of the page when building it".
+    expect(fn('religionScreen.ts', 'chart')).toContain('spreadChart ??= createSpreadChart(');
+    const repaint = fn('religionScreen.ts', 'repaintSpread');
+    expect(repaint).toContain('spreadSide.replaceWith(side);');
+    expect(repaint).not.toContain('body.replaceChildren(');
+    // The board's readings are kept while the board is unchanged (`spreadReadings`).
+    expect(source('religionScreen.ts')).toContain('kept.revision === state.revision');
+  });
+
+  it('keeps no god or belief card on Spread: the Bonuses tab owns them', () => {
+    const tab = source('spreadTab.ts');
     expect(tab).not.toContain('cardStampNode');
     expect(tab).not.toContain('explainReligionLedger');
     expect(tab).not.toContain('setDescriptorText(');
@@ -237,40 +234,42 @@ describe('the Faith sheet has three tabs', () => {
   });
 });
 
-describe('the opening', () => {
+describe('nothing on the sheet moves on its own', () => {
   /**
-   * The Bonuses tab deals and counts when it opens (the ruling of 2026-10-15,
-   * 4.1): on the sheet's own opening and on a switch to the tab, never on a
-   * plain repaint, and never under reduced motion.
+   * The Bonuses tab used to deal its cards and count its figures up on every
+   * opening (the ruling of 2026-10-15, 4.1). The final design draws it still,
+   * and the user asked for a fast page (2026-11-26), so no tab schedules work.
    */
-  it('is armed by opening the sheet or switching to Bonuses, and spent by the paint', () => {
+  it('sets no timer and no frame loop on the sheet, Spread or Bonuses', () => {
+    for (const file of ['religionScreen.ts', 'spreadTab.ts', 'bonusesTab.ts']) {
+      const text = source(file).replace(/\/\*[\s\S]*?\*\//g, '');
+      expect(text, file).not.toContain('setTimeout(');
+      expect(text, file).not.toContain('setInterval(');
+      expect(text, file).not.toContain('requestAnimationFrame(');
+    }
+  });
+
+  it('forgets the last visit on opening, and lets go of the chart and the drag on dispose', () => {
     const sheet = source('religionScreen.ts');
-    expect(sheet).toContain("if (which === 'bonuses' && faithTabFor(seat) !== 'bonuses') bonusesOpening = true;");
     const show = sheet.slice(sheet.indexOf('onShow: () => {'), sheet.indexOf('onClose:'));
-    expect(show).toContain('bonusesOpening = true;');
-    const bonuses = fn('religionScreen.ts', 'drawBonuses');
-    expect(bonuses).toContain('const opening = bonusesOpening && wantsMotion();');
-    expect(bonuses).toContain('bonusesOpening = false;');
-  });
-
-  it('remembers what each seat last saw, so only a changed figure counts', () => {
-    const bonuses = fn('religionScreen.ts', 'drawBonuses');
-    expect(bonuses).toContain('figureChanged(seen, key, now.get(key)');
-    expect(bonuses).toContain('seenBySeat.set(seat, now);');
-  });
-
-  it('stops every timer and count on the next paint, on close and on dispose', () => {
-    const stop = fn('religionScreen.ts', 'stopMotion');
-    expect(stop).toContain('window.clearTimeout(id)');
-    expect(stop).toContain('cancel()');
-    const sheet = source('religionScreen.ts');
-    // Since batch RT1 the close also tells the page, for End Turn's "Renew
-    // rites" prompt; stopping the motion comes first.
-    expect(sheet).toContain('stopMotion();\n      options.onClose?.();\n    },');
-    // The dispose also unbinds the Rites tab's drag and stops its drawing's observer.
+    expect(show).toContain('spreadView = freshSpreadView();');
+    expect(show).toContain('bonusesDone = null;');
+    expect(show).toContain('ritesView = freshRitesView();');
     const dispose = sheet.slice(sheet.indexOf('    onDispose: () => {'), sheet.indexOf('    draw,\n  });'));
     expect(dispose).toContain('drag.dispose();');
-    expect(dispose).toContain('stopMotion();');
+    expect(dispose).toContain('spreadChart?.dispose();');
+    // Since batch RT1 the close also tells the page, for End Turn's "Renew rites" prompt.
+    expect(sheet).toContain('options.onPreview?.([]);\n      options.onClose?.();\n    },');
+  });
+
+  it('lets go of a held unit with Escape before the sheet closes, then of the chosen town', () => {
+    const keys = fn('religionScreen.ts', 'spreadKey');
+    const held = keys.indexOf('if (view.held !== null) {');
+    const chosen = keys.indexOf('if (view.selected !== null || view.religion !== null) {');
+    expect(held).toBeGreaterThan(-1);
+    expect(chosen).toBeGreaterThan(held);
+    expect(keys).toContain('return false;');
+    expect(keys).toContain('spreadChart?.handleKey(event)');
   });
 });
 
@@ -348,21 +347,20 @@ describe("the sheet's controls", () => {
     // The eyebrows are labels and may shout; a button, a field and a select may
     // not.
     for (const selector of [
-      '.rel-city-select',
-      '.rel-name-field',
       '.btn',
       '.btn-primary',
       // The Faith sheet's tabs.
       '.faith-tab',
-      // Batch UX11: the way from Religion & followers to Bonuses.
-      '.faith-to-bonuses',
     ]) {
       const transform = declaration(selector, 'text-transform') ?? 'none';
       expect(`${selector}: ${transform}`).toBe(`${selector}: none`);
     }
-    // The Rites tab's controls (the tablets, the towns, the altar, "Light the
-    // best") have their own stylesheet, which shouts nowhere.
-    expect(source('ritesTab.css').replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/text-transform/);
+    // The tabs' controls (the tablets, the towns, the altar, "Light the best",
+    // the portraits, the chips, the next belief) have their own stylesheets,
+    // which shout nowhere.
+    for (const sheet of ['ritesTab.css', 'spreadTab.css', 'bonusesTab.css']) {
+      expect(source(sheet).replace(/\/\*[\s\S]*?\*\//g, ''), sheet).not.toMatch(/text-transform/);
+    }
   });
 
   it('never sets a control on this sheet in upper case from its own markup', () => {
@@ -375,20 +373,21 @@ describe("the sheet's controls", () => {
     }
   });
 
-  it('takes the clergy card’s words off the roster, never out of this file', () => {
+  it('takes a religious unit’s words off the roster, never out of this file', () => {
     // A verb typed here would be a second name for a piece: "Call a prophet"
     // lives on `UnitDef.purchase.verb` so a designer renaming the piece renames
-    // the button. The price and the refusal come off the price cell's look
-    // (`explainPurchaseCost`'s total, `purchaseError`'s sentence), so a pressable
-    // button is a command the reducer takes, and the gate is asked again at the
-    // press.
-    const model = top('followersTab.ts', 'export function followersTabModel(');
-    expect(model).toContain('def.purchase?.verb');
-    expect(model).toContain('purchaseLook(state, seat, aimed, item, currency)');
-    expect(model).toContain('explainPurchaseCost(state, seat, aimed, item, currency)');
-    const cards = top('followersTab.ts', 'function drawClergy(');
-    expect(cards).toContain('purchaseError(state, seat, aimed, item, look.bank)');
-    expect(cards).toContain("refusalLineElement(look.refusal, 'row')");
+    // the tip. The price and the refusal are the purchase gate's
+    // (`explainPurchaseCost`'s total, `purchaseGate`'s sentence), so a town
+    // that takes a unit is a command the reducer takes, and the sheet asks the
+    // gate again at the press (`spreadTab.test.ts`).
+    const tab = source('spreadTab.ts');
+    expect(tab).toContain('unitDef(held).purchase?.verb');
+    expect(top('spreadTab.ts', 'export function spreadScene(')).toContain(
+      "explainPurchaseCost(state, seat, home.id, item, 'faith')",
+    );
+    expect(top('spreadTab.ts', 'export function spreadGates(')).toContain(
+      "purchaseGate(state, seat, city.id, item, 'faith')",
+    );
   });
 });
 
@@ -427,9 +426,10 @@ describe('the retired agent', () => {
     expect(header).not.toContain('Pantheon &amp; Rites');
   });
 
-  it('sells the three pieces that are still called, in the order they are met', () => {
-    expect(source('followersTab.ts')).toContain(
-      "export const CLERGY: readonly UnitTypeId[] = ['prophet', 'apostle', 'inquisitor']",
+  it('offers every piece faith still calls, read off the roster', () => {
+    // A withdrawn row leaves the rail with no edit here (`UnitDef.retired`).
+    expect(top('spreadTab.ts', 'export function railTypes(')).toContain(
+      "def.purchase?.currency === 'faith' && def.retired !== true",
     );
   });
 });
@@ -503,27 +503,23 @@ describe('the cards on Bonuses wear the Ledger’s figure', () => {
   it('reads the Ledger, place by place, and never the ghost stamp', () => {
     const tab = source('bonusesTab.ts');
     expect(tab).toContain('explainReligionLedgerByPlace(state, seat)');
-    expect(tab).toContain('explainFaithLedger(state, seat)');
     expect(tab).not.toContain('explainCardImpact');
     expect(tab).not.toContain('stampReading(');
   });
 
-  it('keeps the compact stamp compact', () => {
-    // A Bonuses card is the Statecraft hand's face, so it takes the hand's seat
-    // for the stamp: the same height-stable pair and the same smaller digits.
-    expect(source('bonusesTab.ts')).toContain("const classes = ['sc-card', 'faith-card', `is-${card.kind}`];");
+  it('wears In play’s foot plate on every tablet', () => {
+    // The final design: the first pass's tablets, each with In play's plate.
+    expect(source('bonusesTab.ts')).toContain('inPlayPlateNode(plateFace(paysOf(card.paid), null))');
+    // The Statecraft hand's stamp stays compact where it is still drawn.
     expect(declaration('.sc-card .card-stamp', 'min-height')).toBe('20px');
     expect(declaration('.sc-card .card-stamp', 'line-height')).toBe('20px');
   });
 
-  it('prints every clause through the descriptor writer, and the wheel’s tooltip plainly', () => {
+  it('prints every clause through the descriptor writer', () => {
     // Hard rule: a describer emits `[[kind:id|Name]]`, and a clause written with
-    // `textContent` would print the brackets. Both writers are asked: the live
-    // one on a card's face, the stripped one in the platform `title` a wheel
-    // house carries.
-    expect(source('bonusesTab.ts')).toContain('setDescriptorText(item, clause.text, { linked })');
-    expect(source('followersTab.ts')).toContain('stripRefs(clause.text)');
-    for (const file of ['bonusesTab.ts', 'followersTab.ts']) {
+    // `textContent` would print the brackets.
+    expect(source('bonusesTab.ts')).toContain('setDescriptorText(item, clause.text, { linked: false })');
+    for (const file of ['bonusesTab.ts', 'spreadTab.ts']) {
       expect(/textContent = `\$\{[^}]*clause/.test(source(file)), file).toBe(false);
     }
   });
@@ -557,9 +553,9 @@ describe('the places at the fire', () => {
     expect(ghosts).not.toContain('faithRungCost');
   });
 
-  it('prints the same ladder sentence under the wheel', () => {
-    expect(top('followersTab.ts', 'export function followersTabModel(')).toContain(
-      'nextRungWords(explainNextRung(state, seat, readEmpire(state, seat).totals.faith))',
+  it('reads the rung with the top bar’s own figure', () => {
+    expect(top('bonusesTab.ts', 'function godGhosts(')).toContain(
+      'explainNextRung(state, seat, readEmpire(state, seat).totals.faith)',
     );
   });
 

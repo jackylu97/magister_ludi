@@ -601,12 +601,11 @@ describe('the belief offer’s eyebrow', () => {
     expect(beliefCardType('enhancer')).toBe('an enhancer belief');
     const main = sourceOf('main.ts');
     expect(main).toContain('payoff: beliefCardType(offer.pool)');
-    // The Bonuses tab's cards (batch UX10): a god and a pooled belief each take
-    // the word off this table, and the face prints it as its eyebrow.
+    // The Bonuses tab's tablets (the final Faith sheet design, 2026-11-26)
+    // print no eyebrow: a row's heading says which shelf it is. A tablet's
+    // spoken name says what kind it is, off this same table.
     const bonuses = sourceOf('bonusesTab.ts');
-    expect(bonuses).toContain("beliefCard(id, 'god', beliefCardType(undefined), ours)");
-    expect(bonuses).toContain('beliefCard(id, pool, beliefCardType(pool), following)');
-    expect(bonuses).toContain("element('span', 'sc-card-type', card.eyebrow)");
+    expect(bonuses).toContain("beliefCardType(card.kind === 'god' ? undefined : card.kind)");
   });
 
   it('reads a pooled pick back off the shelf it landed on', () => {

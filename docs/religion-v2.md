@@ -285,34 +285,46 @@ The readings the faith screen's Bonuses tab draws (`docs/plans/faith-screen-f1.m
   `explainReligionLedger` with each source's figure split by where it was paid:
   one part per town, and one for the empire's own lines (a founder's share, a
   card's empire payout). The parts add up to the source's figure. The Bonuses
-  tab's hover cards list them.
+  tab's tablets read their figures from it.
 - `religionLinesOfCity(state, city)` is one town's part: the town's Religion
   slice split by card. The Rites tab says what a kept rite pays from it when
   the pointer or the keyboard is on that town, so a town shows the same
   figure on the Rites and Bonuses tabs.
 
-## The Faith sheet's Bonuses and Religion & followers tabs (batches UX10, UX11)
+## The Faith sheet's Spread and Bonuses tabs (the final design, 2026-11-26)
 
-- **Bonuses** (`src/ui/bonusesTab.ts`): every Religion source the Ledger names
-  is one card, on one of four shelves: your gods; your religion's follower and
-  enhancer beliefs; holy cities you hold (a plaque with the founder's share) and
-  rites your towns keep; and the follower beliefs of another religion your
-  towns follow, which pay you there. The cards add up to the Religion slice,
-  and the headline's faith bar to the top bar's faith, with Order cards as one
-  Statecraft slice.
-- A card that pays no yield keeps its place and shows no figure. A belief that
-  only opens a building (Temple Spires opens the Wat) never shows one: the
-  building's yield is counted with buildings, so the card says where it stands.
-- The cards are dealt each time the tab opens. A figure counts up only if it
-  changed since the player last looked at the tab; the sheet remembers what
-  each seat last saw for as long as the page is open, and never saves it.
-- A belief two religions both hold is one Ledger source, so it appears once,
-  on your own religion's shelf.
-- **Religion & followers** (`src/ui/followersTab.ts`): the religion's facts,
-  the pantheon wheel, four counts, who follows at home and abroad, the rival
-  faiths pressing your towns (`explainPressure` for each town of yours; a seat
-  always sees its own towns, so the faith lens's fog rule lists them all), and
-  the clergy, each with its price and, when it cannot be called, the reason.
+The ruling is "Faith sheet, final design: approved with changes (2026-11-26)"
+in `docs/flags.md`. The sheet's tabs are Rites, Spread, Bonuses. Every tab is
+the dark table, full screen, with the same head.
+
+- **Spread** (`src/ui/spreadTab.ts`): a chart of religious pressure.
+  - Towns are rings at their map places, sized by citizens; your towns have a
+    thick ring in your banner's colour. The star inside is the majority
+    religion, in its founder's colour (`faithWorld.ts`). A holy city has eight
+    points.
+  - A line runs from the town the pressure comes from to the town it presses,
+    thicker for more pressure. Its parts are `explainPressureBySource`, the
+    tide's own walk split by source town; for each town and religion the parts
+    fold to what `spreadReligion` banks.
+  - The fog is the faith lens's rule: a town in sight shows everything; a
+    remembered town shows only your own faith's pressure, without "Resisted"
+    and "Temple"; a rival's line is drawn only where both its ends are in
+    sight. A religion the seat has not met is not named.
+  - The rail lists every unit row faith buys. Press a portrait, then a town of
+    yours, to send `purchaseItem`. Every refusal is `purchaseError`'s sentence.
+    Units already in the field are not drawn.
+- **Bonuses** (`src/ui/bonusesTab.ts`): four figures (towns that follow,
+  followers, what your gods and beliefs pay each turn, and where the religion
+  stands by towns over the whole world), then your gods and your religion's
+  beliefs as tablets, each with its Ledger figure on In play's foot plate.
+  - The next belief is a lit place with one button: "Draw it" sends the
+    prophet's `gainBelief` when a prophet has both charges, and "Call a
+    prophet" buys one in the capital otherwise. With no religion the place
+    says "Found your religion".
+  - Rites are on their own tab and the founder's share is not shown (the user
+    wants it removed from the game later). Neither is in "paid each turn".
+  - "Where it stands" counts every town in the world and names no religion the
+    seat has not met.
 
 ## The tide
 
@@ -328,6 +340,13 @@ each trade route (ruled 2026-11-23, `docs/flags.md`, "Eight simpler rules").
 Roads and the founder's capital press nothing. A wonder can add a line. The
 town's own share changes the total last, in two lines: "Resisted", then
 "Temple".
+
+`explainPressureBySource` is the same walk split by the town each part comes
+from (a holy site's town, a following town, a route's far end, a building's
+town); "Resisted" and "Temple" have no source town. `foldPressureBySource` is
+its one sum, equal to `pressureTotals` for each religion
+(`test/sim/pressureBySource.test.ts`). The Spread tab reads it; the tide does
+not.
 
 | Source | Key | Default |
 |---|---|---|

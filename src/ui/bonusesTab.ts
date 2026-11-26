@@ -1,245 +1,229 @@
 /**
- * The Faith sheet's Bonuses tab (batch UX10): everything your religion pays,
- * as cards on shelves, under one fine line.
+ * The Faith sheet's Bonuses tab: what your gods and your religion's beliefs
+ * give you, and what comes next.
  *
- * Since Quiet Table's build stage 3 (the third pass's `frame-c1-bonuses`: "The
- * proposed pages look good") the two large headline boxes are one line, and
- * the gods, the beliefs and the holy city are tablets with an arched window
- * (`beliefWindowNode`: the vignette, or the drawn mark); an empty place is a
- * dashed tablet.
+ * The approved design is the final Faith sheet design of 2026-11-26
+ * (`docs/flags.md`, "Faith sheet, final design: approved with changes"; the
+ * page and its toys are `~/code/webciv-review/rites-shots/faith-final.html`).
+ * The user on Bonuses: "sure, this works". What is on it:
  *
- * The spec is `docs/plans/faith-screen-f1.md`, Tab 2, with the user's answers
- * of 2026-10-15 (`docs/flags.md` (ssssss) 4):
- *
- *   - 4.1: the cards are dealt every time the tab opens, and a figure counts up
- *     only if it changed since the player last looked; otherwise it lands.
- *   - 4.2: a god or belief card wears the Ledger's figure (its share of the
- *     Religion slice), not what giving it up would cost.
- *   - 4.3: no Order cards here. The headline still adds up to the top bar's
- *     faith, with everything the Statecraft cards pay as one slice that says
- *     where to see them.
- *
- * What is on it
- * -------------
- *   - **The line.** Faith a turn, the top bar's figure, with the Ledger's faith
- *     row in words, the Religion class opened into its sources
- *     (`explainFaithLedger`); then what the religion pays a turn, voice by
- *     voice, which is the Ledger's Religion slice (`foldReligionLedger`).
- *   - **The shelves**, each with its total: your gods (and the empty places,
- *     each saying what it waits for); your religion's follower and enhancer
- *     beliefs (and the empty places, as dashed outlines); the holy cities you
- *     hold, cathedral patrons and the rites your towns keep (a plaque per holy
- *     city, a wide card per rite with its towns and their turns); and, when
- *     your towns follow another religion, that religion's follower beliefs,
- *     which pay you in those towns.
- *
- * Every Religion source the Ledger names is on exactly one card, so the cards
- * add up to the right-hand headline and to their slices of the bar. A card that
- * pays no yield this turn keeps its place and wears the flourish, because its
- * clause may be a happiness, a combat strength or a building it opens, which a
- * yield figure cannot show. A belief that opens a building (Temple Spires opens
- * the Wat) never carries a figure of its own: the Ledger counts the building's
- * yield with buildings, so the card says where the building stands instead.
+ *   - **Four figures** over the tablets. Towns follow: the towns where more
+ *     than half the citizens follow your religion, yours and foreign.
+ *     Followers: every citizen in the world who follows it. Paid each turn:
+ *     what your gods and your religion's beliefs pay you, by yield (rites are
+ *     on their own tab and are not in it, and neither is the founder's share,
+ *     which the user wants removed from the game). Where it stands: its place
+ *     among the world's religions by towns, counted over the whole world, with
+ *     a religion the seat has not met counted and not named (`faithWorld.ts`).
+ *   - **Your gods**, as the first pass's tablets: the painting, the name, and
+ *     one figure on In play's foot plate. An empty place is a dashed outline
+ *     that says what it waits for.
+ *   - **Your religion's beliefs**: the follower beliefs, then **the next
+ *     belief** as one lit place with one button, then the empty places, a thin
+ *     line, and the enhancer beliefs. The button draws the belief with a
+ *     prophet that has both charges, or calls a prophet when there is none
+ *     (the user: "this could also call a prophet when you don't have one").
+ *     With no religion, the same place says "Found your religion".
+ *   - **One line of words** under the tablets. Resting on a tablet writes what
+ *     it does into that line. Nothing else is rebuilt on a hover.
  *
  * Every figure is the simulation's: `explainReligionLedgerByPlace` (the
- * Ledger's attribution, split town by town for the hover cards),
- * `explainFaithLedger`, `describeCard` and `describeEffects` for the clauses,
- * `cityRites` and `cityRiteTurnsLeft` for the rites' towns, `explainNextRung` for
- * the next god. The tab sends no command.
+ * Ledger's attribution, so a tablet wears the figure the Ledger counts),
+ * `describeCard` for the clauses, `pantheonPlaces` and `explainNextRung` for
+ * the empty places at the fire, `gainBeliefError` and `purchaseError` for the
+ * next belief. The tab sends no command itself: the button hands its act to
+ * the sheet (`religionScreen.ts`), which asks the gate again and sends it.
  *
- * How it is split
- * ---------------
  * `bonusesTabModel` is pure and is what the tests read. `drawBonusesTab` builds
- * the elements and plays the opening through the scheduler the sheet hands in,
- * so the sheet can cancel all of it on its next paint or when it closes.
+ * the elements once a paint. Nothing on the tab moves: no deal, no count, no
+ * per-frame work (the user on the design: "it runs pretty slowly in the
+ * browser, pay attention to the performance").
  */
 
+// The tablet, the button, the figures and the line of words are the Rites
+// tab's; the foot plate is In play's. Imported here so any page that draws a
+// tablet (the flair gallery) has their rules.
+import './ritesTab.css';
+import './inPlayScreen.css';
+import './bonusesTab.css';
 import { buildingDef } from '../sim/buildingData';
 import type { BuildingId } from '../sim/buildingData';
-import { type CityYields, emptyCityYields, tileOwnerCityId } from '../sim/cities';
-import {
-  type ReligionLedgerPlaces,
-  type ReligionLedgerSource,
-  explainFaithLedger,
-  explainReligionLedgerByPlace,
-  foldFaithLedger,
-  foldReligionLedger,
-} from '../sim/ledgerFold';
-import type { LedgerClass } from '../sim/ledgerClass';
+import { type CityYields, emptyCityYields } from '../sim/cities';
+import { type ReligionLedgerPlaces, explainReligionLedgerByPlace } from '../sim/ledgerFold';
 import { seatName } from '../sim/leaderData';
+import { getTileAt, tileHex, wrappedDistance } from '../sim/map';
+import { explainPurchaseCost, purchaseError } from '../sim/purchase';
 import { readEmpire } from '../sim/readings';
 import {
-  cityRiteTurnsLeft,
-  cityRites,
   explainNextRung,
-  holySites,
+  foundReligionError,
+  gainBeliefError,
+  maxReligions,
+  nextBeliefPool,
   nextRungWords,
   pantheonPlaces,
   poolHeld,
+  poolSlots,
   poolSlotsFor,
-  keptRiteSchedule,
+  religionBeliefPool,
 } from '../sim/religion';
-import {
-  type BeliefAxis,
-  type BeliefId,
-  type ReligionBeliefPool,
-  RELIGION,
-  RELIGION_BELIEF_POOLS,
-  RITE_IDS,
-  beliefDef,
-  isBeliefId,
-  isConsecrationId,
-  riteDef,
-} from '../sim/religionData';
-import { CITY_YIELD_KEYS } from '../sim/resourceData';
-import { RULES } from '../sim/rulesData';
+import { type BeliefAxis, type BeliefId, type ReligionBeliefPool, beliefDef } from '../sim/religionData';
+import { CITY_YIELD_KEYS, type CityYieldKey } from '../sim/resourceData';
 import {
   type City,
   type GameState,
   type Religion,
+  capitalCityOf,
   cityReligion,
+  followerCount,
   foundedReligion,
   playerById,
 } from '../sim/state';
-import {
-  type CardClause,
-  anyCardDef,
-  cardPressureRule,
-  describeCard,
-  describeEffects,
-  heldReligions,
-  religionFounder,
-} from '../sim/statecraft';
+import { type CardClause, describeCard, religionFounder } from '../sim/statecraft';
 import { hasTech } from '../sim/tech';
 import { techDef } from '../sim/techData';
+import { UNIT_TYPE_IDS, type UnitTypeId, unitDef } from '../sim/unitData';
 import { yieldShows } from '../sim/yieldFormat';
 import { beliefWindowNode } from './beliefPictures';
-import {
-  type StampReading,
-  cardStampNode,
-  holdCardStamp,
-  landCardStamp,
-  playCardStamp,
-  stampFigures,
-  stampIsEmpty,
-  stampOfYields,
-  stampText,
-} from './cardStamp';
-import { dealCard, dealtAt, settleDealtCard } from './cardDeal';
 import { cityDisplayName } from './cityDisplay';
 import { element, withArticle } from './dom';
-import { AXIS_MARK, POOL_WORD, SLOT_GLYPH, beliefCardType, listWords, poolTech, poolTechName } from './faithReading';
-import { YIELD_GLYPH, netFigure, signedFigure } from './figures';
-import { keywordsAllowedIn, setDescriptorText } from './keywords';
-import { LEDGER_CLASS_NAME } from './ledgerScreen';
-import { setYieldText } from './yieldMark';
+import { beliefCardType, listWords, poolTech, poolTechName } from './faithReading';
+import { placeWord, religionStandings, standingPlace } from './faithWorld';
+import { figure, netFigure, signedFigure } from './figures';
+import { type Pays, plateFace } from './inPlayBoard';
+import { inPlayPlateNode } from './inPlayForms';
+import { setDescriptorText } from './keywords';
+import { yieldMarkNode } from './yieldMark';
 
 // --- the model ----------------------------------------------------------------------
 
-/** What kind of source a card stands for. */
-type BonusKind =
-  | 'god'
-  | 'follower'
-  | 'enhancer'
-  | 'holyCity'
-  | 'consecration'
-  | 'rite'
-  | 'otherFaith';
+/** What a tablet stands for. */
+type BonusKind = 'god' | 'follower' | 'enhancer';
 
-/** One chip on a card: a town it pays in, or a town keeping its rite. */
-interface BonusChip {
-  label: string;
-  /** For a rite: the turns its town has left, and the length of a fresh one. */
-  turnsLeft?: number;
-  turnsTotal?: number;
-}
-
-/** One line of a card's hover card: a town, or the empire's own lines. */
-interface BonusPart {
-  label: string;
-  paid: CityYields;
-}
-
-/** One card on a shelf. */
+/** One tablet: a god or a belief, with what it paid this turn. */
 export interface BonusCard {
-  /**
-   * The card's key, shared with its slice of the faith bar and with the sheet's
-   * memory of what the player last saw: "card:sacredFire", "founderShare:2".
-   */
+  /** "card:<belief id>", the Ledger's key for the source. */
   key: string;
+  belief: BeliefId;
   kind: BonusKind;
-  /** The small line above the name: "a god", "a rite · kept in 3 towns". */
-  eyebrow: string;
   name: string;
-  /** The belief's axis, which picks the card's accent ink. */
-  axis: BeliefAxis | null;
-  /** The describer's clauses, keyword marks kept for the drawing. */
+  /** The belief's axis, which picks the tablet's ink. */
+  axis: BeliefAxis;
+  /** The describer's clauses, keyword marks kept for the writer. */
   clauses: CardClause[];
-  /** Plain lines under the clauses: whose holy city works an enhancer, the holy site's reach. */
-  notes: string[];
-  /** The towns it pays in, or for a rite the towns keeping it. */
-  chips: BonusChip[];
-  /** Words after the chips, or in their place: "follow by majority", "no Wat bought yet". */
-  where: string | null;
-  /** What the foot says beside the flourish when the card pays no yield: "pays once a Wat stands". */
-  quiet: string | null;
   /** The Ledger's figure for this source this turn. */
   paid: CityYields;
-  /** The same figure by place, for the hover card. */
-  parts: BonusPart[];
-  /** Drawn two columns wide: a holy city's plaque and a rite. */
-  wide: boolean;
+  /** The towns it paid anything in this turn. */
+  towns: number;
+  /** Plain words for a tablet that pays no yield for a reason worth saying, or `null`. */
+  quiet: string | null;
 }
 
-/** An empty place on a shelf, drawn as a dashed outline. */
+/** An empty place, drawn as a dashed outline. */
 export interface BonusGhost {
   key: string;
   title: string;
+  /** What it waits for, or an empty string. */
   text: string;
-  /** How close the bank is to the next god, from 0 to 1, for the first open place. */
+  /** How close the bank is to the next god, from 0 to 1, for the first open place at the fire. */
   progress: number | null;
 }
 
-type BonusShelfId = 'gods' | 'beliefs' | 'holy' | 'otherFaiths';
-
-interface BonusShelf {
-  id: BonusShelfId;
-  title: string;
+/** One of the four figures over the tablets. */
+export interface BonusFigure {
+  value: string;
+  label: string;
   note: string;
-  /** What the shelf says when it has no card and no empty place. */
-  empty: string;
-  /** The shelf's cards' figures, added up. */
-  total: CityYields;
-  cards: BonusCard[];
-  ghosts: BonusGhost[];
 }
 
-/** One slice of the faith bar. */
-interface FaithSlice {
-  /** A religion source's card key, or "class:<class>" for a Ledger class kept whole. */
-  key: string;
-  label: string;
-  faith: number;
-  /** The Ledger class whose ink a whole-class slice wears. */
-  ledgerClass: LedgerClass | null;
-  /** The axis whose ink a belief's slice wears. */
-  axis: BeliefAxis | null;
+/** One religion's bar in "Where it stands". */
+export interface RankBar {
+  towns: number;
+  /** The share of the tallest bar, from 0 to 1. */
+  height: number;
+  ink: string;
+  /** The religion's name, or `null` for one the seat has not met. */
+  name: string | null;
+  ours: boolean;
+}
+
+/** "Where it stands": a place, or with no religion the count founded. */
+export interface RankFigure extends BonusFigure {
+  bars: RankBar[];
+  /** The sentence the foot line says while the figure has the pointer or the keyboard. */
+  say: string;
+}
+
+/**
+ * **The next belief**: the one lit place in the row of beliefs, and its act.
+ * `act` is what the button hands the sheet; `refusal` is the gate's sentence
+ * when the act cannot be taken now (the button is then shut and the sentence
+ * is printed in the place).
+ */
+export interface NextBelief {
+  title: string;
+  text: string;
+  act: { kind: 'draw'; unitId: number } | { kind: 'call'; cityId: number; price: number } | null;
+  refusal: string | null;
 }
 
 /** Everything the Bonuses tab shows. Pure, and the whole of what a test can pin. */
 export interface BonusesModel {
   seat: number;
-  bank: number;
-  /** Faith a turn, the top bar's figure, and the slices it is made of. */
-  faith: { total: number; slices: FaithSlice[] };
-  /** What the religion pays a turn, voice by voice: the Ledger's Religion slice. */
-  religion: CityYields;
-  shelves: BonusShelf[];
+  /** Your religion's name, or `null` before one is founded. */
+  religion: string | null;
+  figures: {
+    towns: BonusFigure;
+    followers: BonusFigure;
+    /** What your gods and beliefs pay a turn, by yield. */
+    paid: { pays: CityYields; label: string; note: string };
+    rank: RankFigure;
+  };
+  gods: { cards: BonusCard[]; ghosts: BonusGhost[]; note: string };
+  beliefs: {
+    title: string;
+    note: string;
+    followers: BonusCard[];
+    enhancers: BonusCard[];
+    /** The empty places after the next belief, in each pool. */
+    followerGhosts: BonusGhost[];
+    enhancerGhosts: BonusGhost[];
+  };
+  /** The next belief, or `null` when every place is full. */
+  next: NextBelief | null;
+  /** The row the next belief stands in. */
+  nextPool: ReligionBeliefPool;
+  /** What the line under the tablets says at rest. */
+  rest: string;
 }
 
-/** A Religion source's key: the card it names, or the religion whose founder's share it is. */
-export function bonusSourceKey(source: ReligionLedgerSource): string {
-  return source.kind === 'card' ? `card:${source.card}` : `founderShare:${source.religion}`;
+/** The words the tab prints. Plain, and no number in any of them. */
+export const BONUS_WORDS = {
+  rest: 'Rest on a tablet to read what it does.',
+  nothing: 'Nothing pays yet.',
+  townsFollow: 'towns follow',
+  followers: 'followers',
+  paid: 'paid each turn',
+  noReligion: 'no religion yet',
+  byGods: 'by your gods',
+  byGodsAndBeliefs: 'by your gods and beliefs',
+  overTheWorld: 'by towns, over the whole world',
+  founded: 'founded in the world',
+  rankSay: 'Its place by towns that follow, over the whole world. A religion you have not met is counted and not named.',
+  foundedSay: 'The religions founded in the world, and the most it will hold.',
+  found: 'Found your religion',
+  takesAProphet: 'It takes a prophet with two charges.',
+  drawIt: 'Draw it',
+  noTown: 'You hold no town to call a prophet in.',
+  bagEmpty: 'No belief is left to draw.',
+  holdingSite: 'A prophet founds it where it plants the holy site.',
+} as const;
+
+/** "first", "second", … for a place's title. */
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+
+function ordinal(place: number): string {
+  return ORDINALS[place - 1] ?? placeWord(place);
 }
 
 /** The six voices of several figures, added up. */
@@ -255,44 +239,15 @@ function pays(paid: CityYields): boolean {
 }
 
 /** "1 town", "3 towns". */
-function towns(count: number): string {
+function townsWord(count: number): string {
   return `${count} ${count === 1 ? 'town' : 'towns'}`;
-}
-
-/** A town's name by id, with the capital's star, or the empire for the empire's own lines. */
-function placeName(state: GameState, cityId: number | null): string {
-  if (cityId === null) return 'your empire as a whole';
-  const city = state.cities.find((one) => one.id === cityId);
-  return city === undefined ? 'a town' : cityDisplayName(state, city);
-}
-
-/** A religion by id. */
-function religionById(state: GameState, id: number): Religion | undefined {
-  return state.religions.find((one) => one.id === id);
-}
-
-/** A source's parts as hover lines and as chips: the places it paid anything in. */
-function placesOf(
-  state: GameState,
-  entry: ReligionLedgerPlaces | undefined,
-): { parts: BonusPart[]; chips: BonusChip[] } {
-  const parts: BonusPart[] = [];
-  const chips: BonusChip[] = [];
-  for (const part of entry?.parts ?? []) {
-    if (!pays(part.paid)) continue;
-    const label = placeName(state, part.cityId);
-    parts.push({ label, paid: part.paid });
-    // The empire's own lines are a line of the hover card, not a place to point at.
-    if (part.cityId !== null) chips.push({ label });
-  }
-  return { parts, chips };
 }
 
 /**
  * The buildings a belief opens (`unlocksBuilding`). Read here for one reason: a
- * card whose only gift is a building never carries a figure, because the Ledger
- * counts the building's yield with buildings, and the card should say so rather
- * than look idle.
+ * tablet whose only gift is a building pays no yield of its own, because the
+ * Ledger counts the building's yield with buildings, and the tablet should say
+ * so rather than look idle.
  */
 function opensBuildings(id: BeliefId): BuildingId[] {
   const out: BuildingId[] = [];
@@ -303,288 +258,92 @@ function opensBuildings(id: BeliefId): BuildingId[] {
 }
 
 /**
- * The pressure a religion's holy site sends out a turn, and how far, as
- * `explainPressure` asks it of whoever holds the faith's seat.
+ * The piece a prophet is: the roster row with the `prophesies` marker. A
+ * marker, never a name, so a renamed piece needs no edit here.
  */
-function siteReach(state: GameState, religion: Religion): { strength: number; range: number } {
-  const holder = religionFounder(state, religion);
-  const rules = RULES.religion;
-  return {
-    strength: rules.siteStrength + cardPressureRule(state, holder, 'siteStrength'),
-    range: rules.siteRange + cardPressureRule(state, holder, 'siteRange'),
-  };
+function prophetType(): UnitTypeId | null {
+  return UNIT_TYPE_IDS.find((id) => unitDef(id).prophesies === true && unitDef(id).retired !== true) ?? null;
+}
+
+/** The town of the seat's own at the least distance from a hex, or `undefined`. */
+function nearestTown(state: GameState, seat: number, at: { col: number; row: number }): City | undefined {
+  const here = getTileAt(state.map, at.col, at.row);
+  if (!here) return undefined;
+  const eye = tileHex(here);
+  let best: City | undefined;
+  let least = Infinity;
+  for (const city of state.cities) {
+    if (city.ownerId !== seat) continue;
+    const tile = getTileAt(state.map, city.col, city.row);
+    if (!tile) continue;
+    const distance = wrappedDistance(state.map, eye, tileHex(tile));
+    if (distance < least) {
+      least = distance;
+      best = city;
+    }
+  }
+  return best;
 }
 
 /**
- * Everything the Bonuses tab shows, for one seat.
- *
- * The cards are built from what the seat holds (its gods, its religion's
- * beliefs, the holy cities it holds, the rites its towns keep, the beliefs of
- * the other faiths its towns follow) and each wears its Religion source's figure
- * from the Ledger. A source left over after that (a cathedral's patron, or
- * anything new) gets a card of its own, so every source is on exactly one card.
+ * **The prophet that can draw a belief now**: the first prophet of the seat's
+ * own that `gainBeliefError` would let draw, in `state.units` order.
  */
-export function bonusesTabModel(state: GameState, seat: number): BonusesModel {
-  const player = playerById(state, seat);
-  const ledger = explainReligionLedgerByPlace(state, seat);
-  const byKey = new Map<string, ReligionLedgerPlaces>();
-  for (const entry of ledger) byKey.set(bonusSourceKey(entry.source), entry);
-  const used = new Set<string>();
-  const take = (key: string): ReligionLedgerPlaces | undefined => {
-    used.add(key);
-    return byKey.get(key);
-  };
-  const mine = foundedReligion(state, seat) ?? null;
-  const ours = state.cities.filter((city) => city.ownerId === seat);
-  const sites = holySites(state);
-
-  /**
-   * One belief's card. `keptIn` is the towns the belief is kept in, which is
-   * where a building it opens may stand.
-   */
-  const beliefCard = (
-    id: BeliefId,
-    kind: BonusKind,
-    eyebrow: string,
-    keptIn: readonly City[],
-  ): BonusCard => {
-    const key = `card:${id}`;
-    const entry = take(key);
-    const { parts, chips } = placesOf(state, entry);
-    const paid = entry?.paid ?? emptyCityYields();
-    const card: BonusCard = {
-      key,
-      kind,
-      eyebrow,
-      name: beliefDef(id).name,
-      axis: beliefDef(id).axis,
-      clauses: describeCard(id),
-      notes: [],
-      chips,
-      where: null,
-      quiet: null,
-      paid,
-      parts,
-      wide: false,
-    };
-    const buildings = opensBuildings(id);
-    if (!pays(paid) && buildings.length > 0) {
-      const names = listWords(buildings.map((building) => buildingDef(building).name));
-      const standing = keptIn.filter((city) => buildings.some((building) => city.buildings.includes(building)));
-      if (standing.length === 0) {
-        card.where = `no ${names} bought yet`;
-        card.quiet = `pays once ${withArticle(names)} stands`;
-      } else {
-        card.chips = standing.map((city) => ({ label: cityDisplayName(state, city) }));
-        card.where = standing.length === 1 ? `has ${withArticle(names)}` : `have ${withArticle(names)}`;
-        card.quiet = `the ${names}’s yield is counted with buildings`;
-      }
-    }
-    return card;
-  };
-
-  // Your gods, in the pantheon's own order, and the places still empty.
-  const gods: BonusCard[] = (player?.pantheon.beliefs ?? []).map((id) =>
-    beliefCard(id, 'god', beliefCardType(undefined), ours),
-  );
-
-  // Your religion's follower and enhancer beliefs, and their empty places.
-  const beliefs: BonusCard[] = [];
-  const beliefGhosts: BonusGhost[] = [];
-  if (mine !== null) {
-    const following = ours.filter((city) => cityReligion(city) === mine.id);
-    const holder = religionFounder(state, mine);
-    for (const pool of RELIGION_BELIEF_POOLS) {
-      const held = pool === 'follower' ? mine.follower : mine.enhancer;
-      for (const id of held) {
-        const card = beliefCard(id, pool, beliefCardType(pool), following);
-        // An enhancer works for whoever holds the holy city, which after a
-        // conquest is not the founder.
-        if (pool === 'enhancer' && holder !== seat) {
-          card.notes.push(`Your holy city is held by ${seatName(state, holder)}, so this belief works for them.`);
-        }
-        beliefs.push(card);
-      }
-      const slots = poolSlotsFor(state, mine, pool);
-      const filled = poolHeld(mine, pool);
-      if (filled < slots) beliefGhosts.push(houseGhost(state, seat, pool, filled, slots));
-    }
+export function prophetReadyToDraw(state: GameState, seat: number): { unitId: number; near: string | null } | null {
+  for (const unit of state.units) {
+    if (unit.ownerId !== seat || unitDef(unit.type).prophesies !== true) continue;
+    if (gainBeliefError(state, seat, unit.id) !== null) continue;
+    const town = nearestTown(state, seat, unit);
+    return { unitId: unit.id, near: town === undefined ? null : cityDisplayName(state, town) };
   }
+  return null;
+}
 
-  // The holy cities you hold, then the rites your towns keep. Every rite row is
-  // asked, a withdrawn one included, because a town may still be keeping one
-  // from before it was withdrawn.
-  const holy: BonusCard[] = [];
-  for (const religion of heldReligions(state, seat)) {
-    holy.push(plaqueCard(state, seat, religion, sites, take(`founderShare:${religion.id}`)));
-  }
-  for (const rite of RITE_IDS) {
-    // Every rite a town keeps, so a town keeping two under The Double Feast
-    // (Devotion batch DV8) is a chip on both cards.
-    const keeping = ours.filter((city) => cityRites(state, city).includes(rite));
-    const key = `card:${rite}`;
-    if (keeping.length === 0 && !byKey.has(key)) continue;
-    const entry = take(key);
-    holy.push({
-      key,
-      kind: 'rite',
-      eyebrow: `a rite · kept in ${towns(keeping.length)}`,
-      name: riteDef(rite).name,
-      axis: null,
-      clauses: describeCard(rite),
-      notes: [],
-      chips: keeping.map((city) => {
-        const left = cityRiteTurnsLeft(state, city, rite);
-        return { label: cityDisplayName(state, city), turnsLeft: left, turnsTotal: Math.max(left, keptRiteSchedule(state, city, rite)?.duration ?? 1) };
-      }),
-      where: null,
-      quiet: null,
-      paid: entry?.paid ?? emptyCityYields(),
-      parts: placesOf(state, entry).parts,
-      wide: true,
-    });
-  }
+/** The act of calling a prophet in the capital (or the first town), with the gate's answer. */
+function callAProphet(state: GameState, seat: number): Pick<NextBelief, 'act' | 'refusal'> & { text?: string } {
+  const type = prophetType();
+  const city = capitalCityOf(state, seat) ?? state.cities.find((one) => one.ownerId === seat);
+  if (type === null || city === undefined) return { act: null, refusal: null, text: BONUS_WORDS.noTown };
+  const item = { kind: 'unit', id: type } as const;
+  const price = explainPurchaseCost(state, seat, city.id, item, 'faith');
+  const refusal = purchaseError(state, seat, city.id, item, 'faith');
+  if (price === null) return { act: null, refusal };
+  return { act: { kind: 'call', cityId: city.id, price: price.total }, refusal };
+}
 
-  // Other faiths: the follower beliefs of any religion your towns follow, which
-  // pay you in those towns because a follower belief pays whoever owns the town.
-  const others: BonusCard[] = [];
-  for (const religion of state.religions) {
-    if (mine !== null && religion.id === mine.id) continue;
-    const keeping = ours.filter((city) => cityReligion(city) === religion.id);
-    if (keeping.length === 0) continue;
-    for (const id of religion.follower) {
-      if (used.has(`card:${id}`)) continue;
-      const card = beliefCard(id, 'otherFaith', `a follower belief of ${religion.name}`, keeping);
-      if (card.chips.length === 0 && card.where === null) {
-        card.where = `kept in ${listWords(keeping.map((city) => cityDisplayName(state, city)))}`;
-      }
-      others.push(card);
+/** The next belief, or `null` when every place is full. */
+function nextBelief(state: GameState, seat: number, mine: Religion | null): { next: NextBelief | null; pool: ReligionBeliefPool } {
+  if (mine === null) {
+    const blocker = foundReligionError(state, seat);
+    if (blocker !== null) return { next: { title: BONUS_WORDS.found, text: `${blocker}.`, act: null, refusal: null }, pool: 'follower' };
+    // A prophet already in the field founds the religion on the map, so the
+    // place says so rather than selling a second one.
+    const waiting = state.units.find((unit) => unit.ownerId === seat && unitDef(unit.type).prophesies === true);
+    if (waiting !== undefined) {
+      const town = nearestTown(state, seat, waiting);
+      const near = town === undefined ? 'Your prophet' : `Your prophet near ${cityDisplayName(state, town)}`;
+      return { next: { title: BONUS_WORDS.found, text: `${near} founds it where it plants the holy site.`, act: null, refusal: null }, pool: 'follower' };
     }
+    const call = callAProphet(state, seat);
+    return { next: { title: BONUS_WORDS.found, text: call.text ?? BONUS_WORDS.takesAProphet, act: call.act, refusal: call.refusal }, pool: 'follower' };
   }
-
-  // Whatever the Ledger names that no card has taken yet: a cathedral's patron
-  // joins the holy shelf, and anything else the other faiths' shelf.
-  for (const entry of ledger) {
-    const key = bonusSourceKey(entry.source);
-    if (used.has(key)) continue;
-    used.add(key);
-    const source = entry.source;
-    if (source.kind === 'founderShare') {
-      const religion = religionById(state, source.religion);
-      if (religion !== undefined) holy.push(plaqueCard(state, seat, religion, sites, entry));
-      continue;
-    }
-    const { parts, chips } = placesOf(state, entry);
-    const id = source.card;
-    const base: BonusCard = {
-      key,
-      kind: 'otherFaith',
-      eyebrow: 'from another faith',
-      name: anyCardDef(id).name,
-      axis: isBeliefId(id) ? beliefDef(id).axis : null,
-      clauses: describeCard(id),
-      notes: [],
-      chips,
-      where: null,
-      quiet: null,
-      paid: entry.paid,
-      parts,
-      wide: false,
-    };
-    if (isConsecrationId(id)) {
-      holy.push({ ...base, kind: 'consecration', eyebrow: 'a cathedral’s patron' });
-      continue;
-    }
-    const faith = isBeliefId(id)
-      ? state.religions.find((one) => one.follower.includes(id) || one.enhancer.includes(id))
-      : undefined;
-    others.push(faith === undefined ? base : { ...base, eyebrow: `a belief of ${faith.name}` });
+  const pool = nextBeliefPool(state, mine);
+  if (pool === null) return { next: null, pool: 'enhancer' };
+  const title = `A ${ordinal(poolHeld(mine, pool) + 1)} ${pool} belief`;
+  const tech = poolTech(pool);
+  if (pool === 'enhancer' && tech !== null && !hasTech(state, seat, tech)) {
+    return { next: { title, text: `Needs ${poolTechName(pool)}.`, act: null, refusal: null }, pool };
   }
-
-  const places = pantheonPlaces(state, seat);
-  const named = places.filter((place) => place.belief !== null).length;
-  const shelves: BonusShelf[] = [
-    {
-      id: 'gods',
-      title: 'Your gods',
-      note: `the pantheon · ${named} of ${places.length} places · every town of yours`,
-      empty: 'No god is named yet.',
-      total: addUp(gods.map((card) => card.paid)),
-      cards: gods,
-      ghosts: godGhosts(state, seat),
-    },
-    {
-      id: 'beliefs',
-      title: 'Your religion’s beliefs',
-      note: mine === null ? 'follower and enhancer beliefs' : followerNote(state, seat, mine),
-      empty: 'You have founded no religion, so no follower or enhancer belief pays yet.',
-      total: addUp(beliefs.map((card) => card.paid)),
-      cards: beliefs,
-      ghosts: beliefGhosts,
-    },
-    {
-      id: 'holy',
-      title: 'Holy cities and rites',
-      note: 'what holding a faith’s seat pays, and the rites your towns are keeping',
-      empty: 'You hold no holy city, and no town of yours is keeping a rite.',
-      total: addUp(holy.map((card) => card.paid)),
-      cards: holy,
-      ghosts: [],
-    },
-  ];
-  if (others.length > 0) {
-    shelves.push({
-      id: 'otherFaiths',
-      title: 'From other faiths',
-      note: 'beliefs of other religions, paying you in your towns that follow them',
-      empty: '',
-      total: addUp(others.map((card) => card.paid)),
-      cards: others,
-      ghosts: [],
-    });
+  if (religionBeliefPool(mine, pool).length === 0) {
+    return { next: { title, text: BONUS_WORDS.bagEmpty, act: null, refusal: null }, pool };
   }
-
-  // The headline: the Ledger's faith row, with the Religion class opened up.
-  const faithLines = explainFaithLedger(state, seat);
-  const slices: FaithSlice[] = faithLines.map((line) => {
-    if (line.kind === 'class') {
-      return {
-        key: `class:${line.class}`,
-        // Order cards are on the Statecraft sheet only (ruling 4.3), so their
-        // faith is one slice that says where to look.
-        label: line.class === 'deck' ? 'Statecraft cards (see the Statecraft sheet)' : LEDGER_CLASS_NAME[line.class],
-        faith: line.faith,
-        ledgerClass: line.class,
-        axis: null,
-      };
-    }
-    const source = line.source;
-    if (source.kind === 'founderShare') {
-      const religion = religionById(state, source.religion);
-      return {
-        key: bonusSourceKey(source),
-        label: religion === undefined ? 'founder’s share' : `founder’s share · ${religion.name}`,
-        faith: line.faith,
-        ledgerClass: null,
-        axis: null,
-      };
-    }
-    return {
-      key: bonusSourceKey(source),
-      label: anyCardDef(source.card).name,
-      faith: line.faith,
-      ledgerClass: null,
-      axis: isBeliefId(source.card) ? beliefDef(source.card).axis : null,
-    };
-  });
-
-  return {
-    seat,
-    bank: player?.faithPool ?? 0,
-    faith: { total: foldFaithLedger(faithLines), slices },
-    religion: foldReligionLedger(ledger),
-    shelves,
-  };
+  const ready = prophetReadyToDraw(state, seat);
+  if (ready !== null) {
+    const who = ready.near === null ? 'Your prophet' : `Your prophet near ${ready.near}`;
+    return { next: { title, text: `${who} has both charges.`, act: { kind: 'draw', unitId: ready.unitId }, refusal: null }, pool };
+  }
+  const call = callAProphet(state, seat);
+  return { next: { title, text: call.text ?? BONUS_WORDS.takesAProphet, act: call.act, refusal: call.refusal }, pool };
 }
 
 /**
@@ -600,324 +359,260 @@ function godGhosts(state: GameState, seat: number): BonusGhost[] {
   pantheonPlaces(state, seat).forEach((place, index) => {
     if (place.belief !== null) return;
     const key = `ghost:god:${index}`;
-    const title = 'A god not yet named';
+    const title = `A ${ordinal(index + 1)} god`;
     if (place.awaits !== null) {
-      ghosts.push({ key, title, text: `${techDef(place.awaits).name} opens this place`, progress: null });
+      ghosts.push({ key, title, text: `${techDef(place.awaits).name} opens this place.`, progress: null });
       return;
     }
     if (first && (rung.kind === 'open' || rung.kind === 'waiting')) {
       const progress = rung.kind === 'open' ? (rung.cost <= 0 ? 1 : Math.min(1, rung.banked / rung.cost)) : null;
       ghosts.push({ key, title, text: nextRungWords(rung), progress });
     } else {
-      ghosts.push({ key, title, text: 'named after the place before it', progress: null });
+      ghosts.push({ key, title, text: 'Named after the place before it.', progress: null });
     }
     first = false;
   });
   return ghosts;
 }
 
-/** The dashed outline for a religion's empty belief places. */
-function houseGhost(
-  state: GameState,
-  seat: number,
-  pool: ReligionBeliefPool,
-  held: number,
-  slots: number,
-): BonusGhost {
+/** The empty places of one pool after `skip` of them (the next belief takes the first). */
+function poolGhosts(state: GameState, seat: number, pool: ReligionBeliefPool, empty: number): BonusGhost[] {
+  const ghosts: BonusGhost[] = [];
   const tech = poolTech(pool);
-  const known = tech === null || hasTech(state, seat, tech);
-  return {
-    key: `ghost:${pool}`,
-    title: `${POOL_WORD[pool].name}s · ${held} of ${slots}`,
-    text: known ? 'a prophet’s charge draws one' : `a prophet’s charge, once you have ${poolTechName(pool)}`,
-    progress: null,
-  };
-}
-
-/** The beliefs shelf's note: how many of your towns follow, and how many abroad. */
-function followerNote(state: GameState, seat: number, mine: Religion): string {
-  let home = 0;
-  let abroad = 0;
-  for (const city of state.cities) {
-    if (cityReligion(city) !== mine.id) continue;
-    if (city.ownerId === seat) home += 1;
-    else abroad += 1;
+  const shut = pool === 'enhancer' && tech !== null && !hasTech(state, seat, tech);
+  const title = pool === 'follower' ? 'Follower belief' : 'Enhancer belief';
+  for (let index = 0; index < empty; index++) {
+    ghosts.push({
+      key: `ghost:${pool}:${index}`,
+      title,
+      text: shut && index === 0 ? `Needs ${poolTechName(pool)}.` : '',
+      progress: null,
+    });
   }
-  const yours =
-    home === 0
-      ? 'no town of yours follows your faith yet, so follower beliefs pay you nothing'
-      : `follower beliefs pay in your ${towns(home)} that follow`;
-  return abroad === 0
-    ? yours
-    : `${yours} · also kept in ${abroad} foreign ${abroad === 1 ? 'town' : 'towns'}, which pay their own owners`;
+  return ghosts;
 }
 
 /**
- * A holy city's plaque: what holding the faith's seat pays (the founder's
- * share), the foreign towns that pay it (those following by majority), and the
- * holy site's pressure when one stands.
+ * Everything the Bonuses tab shows, for one seat.
+ *
+ * A tablet wears its source's figure from the Ledger
+ * (`explainReligionLedgerByPlace`), and "Paid each turn" is the sum of those
+ * figures over your gods and your religion's beliefs only.
  */
-function plaqueCard(
-  state: GameState,
-  seat: number,
-  religion: Religion,
-  sites: ReturnType<typeof holySites>,
-  entry: ReligionLedgerPlaces | undefined,
-): BonusCard {
-  const site = religion.holySite;
-  const cityId = site === undefined ? null : tileOwnerCityId(state, site.col, site.row);
-  const city = cityId === null ? undefined : state.cities.find((one) => one.id === cityId);
-  const followers = state.cities.filter((one) => one.ownerId !== seat && cityReligion(one) === religion.id);
-  const notes: string[] = [];
-  if (sites.some((one) => one.religion === religion.id)) {
-    const reach = siteReach(state, religion);
-    notes.push(`The holy site presses ${signedFigure(reach.strength)} a turn on every town within ${reach.range} hexes.`);
+export function bonusesTabModel(state: GameState, seat: number): BonusesModel {
+  const player = playerById(state, seat);
+  const ledger = explainReligionLedgerByPlace(state, seat);
+  const byKey = new Map<string, ReligionLedgerPlaces>();
+  for (const entry of ledger) {
+    if (entry.source.kind === 'card') byKey.set(`card:${entry.source.card}`, entry);
   }
-  return {
-    key: `founderShare:${religion.id}`,
-    kind: 'holyCity',
-    eyebrow: `holy city · ${religion.name}`,
-    name: city === undefined ? religion.name : cityDisplayName(state, city),
-    axis: null,
-    clauses: describeEffects(RELIGION.founderTrickle),
-    notes,
-    chips: followers.map((one) => ({ label: one.name })),
-    where: followers.length === 0 ? 'no foreign town follows by majority yet' : 'follow by majority',
-    quiet: null,
-    paid: entry?.paid ?? emptyCityYields(),
-    parts: placesOf(state, entry).parts,
-    wide: true,
+  const mine = foundedReligion(state, seat) ?? null;
+  const ours = state.cities.filter((city) => city.ownerId === seat);
+
+  /** One tablet. `keptIn` is the towns the belief is kept in, where a building it opens may stand. */
+  const tablet = (id: BeliefId, kind: BonusKind, keptIn: readonly City[]): BonusCard => {
+    const key = `card:${id}`;
+    const entry = byKey.get(key);
+    const paid = entry?.paid ?? emptyCityYields();
+    const card: BonusCard = {
+      key,
+      belief: id,
+      kind,
+      name: beliefDef(id).name,
+      axis: beliefDef(id).axis,
+      clauses: describeCard(id),
+      paid,
+      towns: (entry?.parts ?? []).filter((part) => part.cityId !== null && pays(part.paid)).length,
+      quiet: null,
+    };
+    const buildings = opensBuildings(id);
+    if (!pays(paid) && buildings.length > 0) {
+      const names = listWords(buildings.map((building) => buildingDef(building).name));
+      const standing = keptIn.filter((city) => buildings.some((building) => city.buildings.includes(building)));
+      card.quiet =
+        standing.length === 0
+          ? `It pays once ${withArticle(names)} stands.`
+          : `The ${names} pays, and is counted with buildings.`;
+    }
+    return card;
   };
-}
 
-// --- the memory of what was last seen ---------------------------------------------------
+  // Your gods, in the pantheon's own order.
+  const gods = (player?.pantheon.beliefs ?? []).map((id) => tablet(id, 'god', ours));
+  const places = pantheonPlaces(state, seat);
 
-/**
- * Each figure on the tab as the words it prints, by its key: what the sheet
- * remembers between two looks, so a figure counts up only when it changed
- * (ruling 4.1). The headline's two figures are "headline:faith" and
- * "headline:religion".
- */
-export function bonusFigures(model: BonusesModel): Map<string, string> {
-  const figures = new Map<string, string>();
-  figures.set('headline:faith', `${signedFigure(model.faith.total)}${YIELD_GLYPH.faith}`);
-  figures.set('headline:religion', paidText(model.religion));
-  for (const shelf of model.shelves) {
-    for (const card of shelf.cards) figures.set(card.key, paidText(card.paid));
+  // Your religion's beliefs.
+  const followers: BonusCard[] = [];
+  const enhancers: BonusCard[] = [];
+  let followerSlots = poolSlots('follower');
+  let enhancerSlots = poolSlots('enhancer');
+  if (mine !== null) {
+    const following = ours.filter((city) => cityReligion(city) === mine.id);
+    const holder = religionFounder(state, mine);
+    for (const id of mine.follower) followers.push(tablet(id, 'follower', following));
+    for (const id of mine.enhancer) {
+      const card = tablet(id, 'enhancer', following);
+      // An enhancer works for whoever holds the holy city, which after a
+      // conquest is not the founder.
+      if (holder !== seat) card.quiet = `Your holy city is held by ${seatName(state, holder)}, so this belief works for them.`;
+      enhancers.push(card);
+    }
+    followerSlots = poolSlotsFor(state, mine, 'follower');
+    enhancerSlots = poolSlotsFor(state, mine, 'enhancer');
   }
-  return figures;
-}
+  const { next, pool: nextPool } = nextBelief(state, seat, mine);
+  const emptyFollowers = Math.max(0, followerSlots - followers.length) - (next !== null && nextPool === 'follower' ? 1 : 0);
+  const emptyEnhancers = Math.max(0, enhancerSlots - enhancers.length) - (next !== null && nextPool === 'enhancer' ? 1 : 0);
 
-/** True when a figure counts up: it has never been seen, or it changed since. */
-export function figureChanged(seen: ReadonlyMap<string, string> | undefined, key: string, now: string): boolean {
-  return seen?.get(key) !== now;
-}
+  // The four figures.
+  let majorityHome = 0;
+  let majorityAbroad = 0;
+  let citizens = 0;
+  let homes = 0;
+  if (mine !== null) {
+    for (const city of state.cities) {
+      if (cityReligion(city) === mine.id) {
+        if (city.ownerId === seat) majorityHome += 1;
+        else majorityAbroad += 1;
+      }
+      const held = followerCount(city, mine.id);
+      if (held > 0) {
+        citizens += held;
+        homes += 1;
+      }
+    }
+  }
+  const paid = addUp([...gods, ...followers, ...enhancers].map((card) => card.paid));
+  const standings = religionStandings(state, seat);
+  const tallest = Math.max(1, ...standings.map((one) => one.towns));
+  const rank: RankFigure =
+    mine === null
+      ? {
+          value: figure(state.religions.length),
+          label: `of ${maxReligions(state)} religions`,
+          note: BONUS_WORDS.founded,
+          bars: [],
+          say: BONUS_WORDS.foundedSay,
+        }
+      : {
+          value: placeWord(standingPlace(standings, mine.id)),
+          label: `of ${standings.length} ${standings.length === 1 ? 'religion' : 'religions'}`,
+          note: BONUS_WORDS.overTheWorld,
+          bars: standings.map((one) => ({
+            towns: one.towns,
+            height: one.towns / tallest,
+            ink: one.ink,
+            name: one.name,
+            ours: one.ours,
+          })),
+          say: BONUS_WORDS.rankSay,
+        };
 
-/** "+3🕯 +1💰": a figure's voices in words, for a shelf's total and a hover line. */
-export function paidText(paid: CityYields): string {
-  return stampText(stampFigures(stampOfYields(paid)));
+  const anything = gods.length + followers.length + enhancers.length > 0;
+  return {
+    seat,
+    religion: mine?.name ?? null,
+    figures: {
+      towns: {
+        value: figure(majorityHome + majorityAbroad),
+        label: BONUS_WORDS.townsFollow,
+        note: mine === null ? BONUS_WORDS.noReligion : `${majorityHome} yours · ${majorityAbroad} foreign`,
+      },
+      followers: {
+        value: figure(citizens),
+        label: BONUS_WORDS.followers,
+        note: mine === null ? BONUS_WORDS.noReligion : `citizens, in ${townsWord(homes)}`,
+      },
+      paid: { pays: paid, label: BONUS_WORDS.paid, note: mine === null ? BONUS_WORDS.byGods : BONUS_WORDS.byGodsAndBeliefs },
+      rank,
+    },
+    gods: {
+      cards: gods,
+      ghosts: godGhosts(state, seat),
+      note: `${gods.length} of ${Math.max(gods.length, places.length)}`,
+    },
+    beliefs: {
+      title: mine === null ? 'Beliefs of your religion' : `Beliefs of ${mine.name}`,
+      note: `followers ${followers.length} of ${followerSlots} · enhancers ${enhancers.length} of ${enhancerSlots}`,
+      followers,
+      enhancers,
+      followerGhosts: poolGhosts(state, seat, 'follower', emptyFollowers),
+      enhancerGhosts: poolGhosts(state, seat, 'enhancer', emptyEnhancers),
+    },
+    next,
+    nextPool,
+    rest: anything ? BONUS_WORDS.rest : BONUS_WORDS.nothing,
+  };
 }
 
 // --- the drawing -----------------------------------------------------------------------
 
-/** How the tab moves this paint. The sheet owns the timers, so it can cancel them. */
-export interface BonusesMotion {
-  /** True when the tab has just opened and motion is allowed: deal, grow and count. */
-  opening: boolean;
-  /** Whether a figure counts up this opening (it changed since the player last looked). */
-  counts(key: string): boolean;
-  /** Runs `run` after `ms` milliseconds, unless the sheet repaints or closes first. */
-  later(ms: number, run: () => void): void;
-  /** Keeps a stamp's canceller, so the sheet can stop a count on its next paint. */
-  keep(cancel: () => void): void;
+/** What the drawing calls out to. The sheet owns the act; the drawing decides nothing. */
+export interface BonusesHandlers {
+  next: (act: NonNullable<NextBelief['act']>) => void;
 }
 
-/** What the drawing calls out to. */
-interface BonusesHandlers {
-  /** Raises a hover card beside a card (`infoCard.ts`). Without it, there is none. */
-  hover?: (anchor: HTMLElement, build: () => Node) => void;
+/** A yield bag as In play's bag of voices, for the foot plate. */
+function paysOf(paid: CityYields): Pays {
+  const out: Pays = {};
+  for (const key of CITY_YIELD_KEYS) if (yieldShows(paid[key])) out[key] = paid[key];
+  return out;
 }
 
-/** How many town chips a narrow card shows before "+N more"; the hover card lists them all. */
-const CHIP_LIMIT = 6;
-
-/**
- * A stamp: held, counted or landed, as this paint's motion says. On an opening
- * a changed figure starts at zero and counts once its card has come round; an
- * unchanged one is there from the start and lands. A plain repaint holds every
- * figure still.
- */
-function seatStamp(stamp: HTMLElement, reading: StampReading, key: string, motion: BonusesMotion, at: number): void {
-  if (!motion.opening) {
-    holdCardStamp(stamp, reading, 'figure');
-    return;
-  }
-  const counts = motion.counts(key);
-  holdCardStamp(stamp, reading, counts ? 'zero' : 'figure');
-  motion.later(at, () => {
-    if (counts) motion.keep(playCardStamp(stamp, reading));
-    else landCardStamp(stamp, reading);
-  });
+/** A figure in its yield's lit ink, with its mark. */
+function figureNode(voice: CityYieldKey, amount: number): HTMLElement {
+  const span = element('span', 'rt-fig is-lit');
+  span.dataset.voice = voice;
+  span.append(element('b', '', signedFigure(amount)), yieldMarkNode(voice));
+  return span;
 }
 
-/** The hover card's content: the card's figure, place by place, and its total. */
-function hoverNode(card: BonusCard): Node {
-  const box = element('div', 'faith-hover');
-  const head = element('div', 'info-card-head');
-  head.append(element('span', 'info-card-name', card.name));
-  head.append(element('span', 'info-card-kind', card.eyebrow));
-  box.append(head);
-  if (card.parts.length === 0) {
-    const said = card.quiet === null ? 'Pays no yield this turn.' : `Pays no yield this turn: it ${card.quiet}.`;
-    box.append(element('p', 'info-card-note', said));
-    return box;
-  }
-  box.append(element('p', 'info-card-heading', 'Where it pays this turn'));
-  const list = element('ul', 'meter-lines ledger');
-  for (const part of card.parts) {
-    const row = element('li', 'meter-line');
-    row.append(element('span', 'meter-line-source', part.label));
-    const value = element('span', 'meter-line-value');
-    setYieldText(value, paidText(part.paid));
-    row.append(value);
-    list.append(row);
-  }
-  box.append(list);
-  const total = element('div', 'meter-total ledger-total');
-  total.append(element('span', 'meter-line-source', 'In all'));
-  const value = element('span', 'meter-line-value');
-  setYieldText(value, paidText(card.paid));
-  total.append(value);
-  box.append(total);
-  return box;
-}
-
-/** A card's clauses. Keywords are links unless the host is itself a control. */
-function drawClauses(into: HTMLElement, clauses: readonly CardClause[]): void {
-  const linked = keywordsAllowedIn(into);
-  for (const clause of clauses) {
-    const item = element('li', 'sc-clause');
-    setDescriptorText(item, clause.text, { linked });
-    into.append(item);
-  }
-}
-
-/** The town chips under a card, and the words after them. */
-function drawWhere(card: BonusCard): HTMLElement | null {
-  if (card.chips.length === 0 && card.where === null) return null;
-  const where = element('div', 'faith-card-where');
-  const shown = card.wide ? card.chips : card.chips.slice(0, CHIP_LIMIT);
-  for (const chip of shown) {
-    const node = element('span', chip.turnsLeft === undefined ? 'faith-chip' : 'faith-chip is-kept');
-    node.append(element('span', 'faith-chip-name', chip.label));
-    if (chip.turnsLeft !== undefined && chip.turnsTotal !== undefined) {
-      const bar = element('i', 'faith-chip-bar');
-      bar.setAttribute('aria-hidden', 'true');
-      const fill = element('b', 'faith-chip-fill');
-      fill.style.width = `${Math.round((Math.min(chip.turnsLeft, chip.turnsTotal) / chip.turnsTotal) * 100)}%`;
-      bar.append(fill);
-      node.append(bar);
-      node.append(element('span', 'faith-chip-left', `${chip.turnsLeft}t`));
-      node.title = `${chip.label}: ${chip.turnsLeft} ${chip.turnsLeft === 1 ? 'turn' : 'turns'} left`;
-    }
-    where.append(node);
-  }
-  const more = card.chips.length - shown.length;
-  if (more > 0) where.append(element('span', 'faith-chip is-more', `+${more} more`));
-  if (card.where !== null) where.append(element('span', 'faith-card-where-words', card.where));
-  return where;
+/** A price in faith's ink, with its mark. */
+function priceNode(amount: number): HTMLElement {
+  const span = element('span', 'rt-fig');
+  span.dataset.voice = 'faith';
+  span.append(element('b', '', netFigure(amount)), yieldMarkNode('faith'));
+  return span;
 }
 
 /**
- * **The cards drawn as tablets** (Quiet Table, build stage 3; the third pass's
- * `frame-c1-bonuses`): the gods, the beliefs and the holy city. A rite and a
- * cathedral's patron keep the card.
- */
-const TABLET_KINDS: ReadonlySet<BonusKind> = new Set<BonusKind>(['god', 'follower', 'enhancer', 'otherFaith', 'holyCity']);
-
-/** The belief a card stands for, read off its key (`card:<belief id>`), or `null`. */
-function cardBelief(card: BonusCard): string | null {
-  return card.key.startsWith('card:') ? card.key.slice('card:'.length) : null;
-}
-
-/**
- * **A tablet's arched window**: the belief's vignette when one exists, and the
- * drawn belief mark otherwise; the holy city's tablet wears the holy city's
- * mark. The window is `beliefWindowNode`'s, which the In play tablet and the
- * belief offer also draw.
+ * **A tablet's arched window**: the belief's painting when one exists, and the
+ * drawn belief mark otherwise (`beliefWindowNode`, the one window the In play
+ * tablet and the belief offer also draw).
  */
 function windowNode(card: BonusCard): HTMLElement {
-  return beliefWindowNode(cardBelief(card), card.kind === 'holyCity' ? 'holyCity' : 'belief');
-}
-
-/** The glyph in a card's emblem chip. */
-function emblemGlyph(card: BonusCard): string {
-  if (card.axis !== null) return AXIS_MARK[card.axis].glyph;
-  if (card.kind === 'rite') return '❂';
-  if (card.kind === 'consecration') return '✚';
-  return '✶';
+  return beliefWindowNode(card.belief, 'belief');
 }
 
 /**
- * One card's face: the Statecraft card's frame, inner rule, mono eyebrow and
- * name (`.sc-card`), an emblem chip, the clauses, the towns, and the figure at
- * the foot. An `article`, not a button: nothing happens when it is pressed, so
- * its keywords stay links.
+ * One tablet: a button, so the keyboard reaches it, with the window, the name
+ * and In play's foot plate. Its clauses are never links, since it is a button.
  */
-export function drawCard(card: BonusCard): { face: HTMLElement; stamp: HTMLElement } {
-  const classes = ['sc-card', 'faith-card', `is-${card.kind}`];
-  if (card.wide) classes.push('is-wide');
-  const tablet = TABLET_KINDS.has(card.kind);
-  if (tablet) classes.push('is-tablet');
-  const face = element('article', classes.join(' '));
-  face.dataset.src = card.key;
-  if (card.axis !== null) face.dataset.axis = card.axis;
-  face.tabIndex = 0;
-  if (tablet) {
-    // **A tablet** (Quiet Table, build stage 3): the arched window, the name
-    // and the eyebrow under it, as the In play screen draws a belief.
-    face.append(windowNode(card));
-    face.append(element('h4', 'sc-card-name', card.name));
-    face.append(element('span', 'sc-card-type', card.eyebrow));
-  } else {
-    const head = element('div', 'sc-card-head');
-    const emblem = element('span', 'faith-card-emblem', emblemGlyph(card));
-    emblem.setAttribute('aria-hidden', 'true');
-    head.append(emblem);
-    head.append(element('span', 'sc-card-type', card.eyebrow));
-    face.append(head);
-    face.append(element('h4', 'sc-card-name', card.name));
-  }
-  if (card.clauses.length > 0) {
-    const list = element('ul', 'sc-clauses');
-    drawClauses(list, card.clauses);
-    face.append(list);
-  }
-  for (const note of card.notes) face.append(element('p', 'faith-card-note', note));
-  const where = drawWhere(card);
-  if (where !== null) face.append(where);
-  const foot = element('div', 'faith-card-foot');
-  const stamp = cardStampNode();
-  foot.append(stamp);
-  if (card.quiet !== null) foot.append(element('span', 'faith-card-quiet', card.quiet));
-  face.append(foot);
-  return { face, stamp };
+export function drawTablet(card: BonusCard): HTMLElement {
+  const button = element('button', 'rt-tablet bo-tablet bo-step');
+  button.type = 'button';
+  button.dataset.key = card.key;
+  button.dataset.src = card.key;
+  button.dataset.axis = card.axis;
+  // What it is, for a screen reader, in the one table's words (`beliefCardType`).
+  button.setAttribute('aria-label', `${card.name}, ${beliefCardType(card.kind === 'god' ? undefined : card.kind)}`);
+  button.append(windowNode(card), element('span', 'rt-tablet-name', card.name));
+  const plate = inPlayPlateNode(plateFace(paysOf(card.paid), null));
+  plate.setAttribute('aria-hidden', 'true');
+  button.append(plate);
+  return button;
 }
 
 /** One empty place, as a dashed outline. */
 export function drawGhost(ghost: BonusGhost): HTMLElement {
-  // A dashed tablet (Quiet Table, build stage 3): an empty place for a god or a belief.
-  const face = element('article', 'faith-card is-ghost is-tablet');
+  const face = element('div', 'bo-ghost');
   face.dataset.src = ghost.key;
-  const glyph = element('span', 'faith-ghost-glyph', SLOT_GLYPH);
-  glyph.setAttribute('aria-hidden', 'true');
-  face.append(glyph);
-  face.append(element('b', 'faith-ghost-title', ghost.title));
-  face.append(element('span', 'faith-ghost-text', ghost.text));
+  face.append(element('b', 'bo-ghost-title', ghost.title));
+  if (ghost.text !== '') face.append(element('span', 'bo-ghost-text', ghost.text));
   if (ghost.progress !== null) {
-    const bar = element('span', 'faith-ghost-bar');
+    const bar = element('span', 'bo-ghost-bar');
     bar.setAttribute('aria-hidden', 'true');
-    const fill = element('span', 'faith-ghost-fill');
+    const fill = element('span', 'bo-ghost-fill');
     fill.style.width = `${Math.round(ghost.progress * 100)}%`;
     bar.append(fill);
     face.append(bar);
@@ -925,123 +620,236 @@ export function drawGhost(ghost: BonusGhost): HTMLElement {
   return face;
 }
 
-/**
- * **The tab's one fine line** (Quiet Table, build stage 3; the two large
- * headline boxes go): faith a turn, the top bar's figure, and the slices it is
- * made of in words; then, at the right, what the religion pays a turn, voice by
- * voice (the Ledger's Religion slice). The two figures are the stamps the
- * opening counts up (`headline:faith`, `headline:religion`).
- */
-function drawFaithLine(model: BonusesModel, motion: BonusesMotion, items: Map<string, HTMLElement>): HTMLElement {
-  const line = element('div', 'faith-pays-line');
-  const faith = element('p', 'faith-pays-faith');
-  const reading = stampOfYields({ ...emptyCityYields(), faith: model.faith.total });
-  if (stampIsEmpty(reading)) {
-    faith.append(element('span', 'faith-head-none', 'no faith'));
-  } else {
-    const stamp = cardStampNode();
-    stamp.dataset.key = 'headline:faith';
-    faith.append(stamp);
-    seatStamp(stamp, reading, 'headline:faith', motion, 0);
+/** The lit place of the next belief, with its one button; or the sentence of what was just done. */
+function drawNext(next: NextBelief, handlers: BonusesHandlers, done: string | null): HTMLElement {
+  if (done !== null) {
+    const face = element('div', 'bo-ghost bo-next is-done');
+    face.dataset.src = 'next';
+    face.append(element('b', 'bo-ghost-title', done));
+    return face;
   }
-  faith.append(element('span', 'faith-pays-words', `a turn, into a bank of ${netFigure(model.bank)}`));
-  // The slices in words, a cost included, so they add up to the figure.
-  const slices = element('span', 'faith-pays-slices');
-  if (model.faith.slices.length === 0) slices.append(element('span', 'faith-key-item is-none', 'Nothing pays faith yet.'));
-  model.faith.slices.forEach((slice, at) => {
-    if (at > 0) slices.append(document.createTextNode(' · '));
-    const item = element('span', slice.faith < 0 ? 'faith-key-item is-cost' : 'faith-key-item');
-    item.dataset.src = slice.key;
-    items.set(slice.key, item);
-    item.append(element('span', 'faith-key-name', slice.label), document.createTextNode(' '));
-    item.append(element('b', 'faith-key-figure', signedFigure(slice.faith)));
-    slices.append(item);
-  });
-  faith.append(slices);
-  line.append(faith);
+  const face = element('div', next.act === null ? 'bo-ghost bo-next is-shut' : 'bo-ghost bo-next');
+  face.dataset.src = 'next';
+  face.dataset.say = 'next';
+  face.append(element('b', 'bo-ghost-title', next.title));
+  face.append(element('span', 'bo-ghost-text', next.text));
+  const act = next.act;
+  if (act === null) return face;
+  const button = element('button', 'rt-light bo-next-act bo-step');
+  button.type = 'button';
+  button.dataset.key = 'next';
+  if (act.kind === 'draw') {
+    button.append(element('span', 'bo-next-words', BONUS_WORDS.drawIt));
+    button.setAttribute('aria-label', `${BONUS_WORDS.drawIt}: ${next.title}`);
+  } else {
+    button.append(element('span', 'bo-next-words', 'Call a prophet'), priceNode(act.price));
+    button.setAttribute('aria-label', `Call a prophet for ${act.price} faith`);
+  }
+  if (next.refusal !== null) {
+    button.disabled = true;
+    button.title = next.refusal;
+    face.append(button, element('span', 'bo-next-refusal', next.refusal));
+    return face;
+  }
+  button.addEventListener('click', () => handlers.next(act));
+  face.append(button);
+  return face;
+}
 
-  const religion = element('p', 'faith-pays-religion');
-  religion.append(element('span', 'faith-pays-words', 'Your religion pays'));
-  const paid = stampOfYields(model.religion);
-  if (stampIsEmpty(paid)) {
-    religion.append(element('span', 'faith-head-none', 'nothing yet'));
-  } else {
-    const stamp = cardStampNode();
-    stamp.dataset.key = 'headline:religion';
-    religion.append(stamp);
-    seatStamp(stamp, paid, 'headline:religion', motion, 0);
+/** One of the three plain figures. */
+function drawStat(stat: BonusFigure, className = 'bo-stat'): HTMLElement {
+  const box = element('div', className);
+  box.append(element('b', 'bo-stat-value', stat.value));
+  box.append(element('span', 'bo-stat-label', stat.label));
+  box.append(element('small', 'bo-stat-note', stat.note));
+  return box;
+}
+
+/** "Paid each turn": one figure for each yield the gods and beliefs pay. */
+function drawPaid(paid: BonusesModel['figures']['paid']): HTMLElement {
+  const box = element('div', 'bo-stat is-wide');
+  const value = element('b', 'bo-stat-value bo-pay');
+  let any = false;
+  for (const key of CITY_YIELD_KEYS) {
+    if (!yieldShows(paid.pays[key])) continue;
+    value.append(figureNode(key, paid.pays[key]));
+    any = true;
   }
-  religion.append(element('span', 'faith-pays-words', 'a turn'));
-  religion.title =
-    'Gods, beliefs, holy cities, cathedrals and rites: the Ledger’s Religion slice. What your Statecraft cards pay is counted with Statecraft, as the Ledger counts it.';
-  line.append(religion);
-  return line;
+  if (!any) value.textContent = '0';
+  box.append(value, element('span', 'bo-stat-label', paid.label), element('small', 'bo-stat-note', paid.note));
+  return box;
+}
+
+/** "Where it stands": the place, the bars of the world's religions, and what it counts. */
+function drawRank(rank: RankFigure): HTMLElement {
+  const box = element('div', 'bo-stat is-rank');
+  box.tabIndex = 0;
+  box.dataset.key = 'rank';
+  box.dataset.say = 'rank';
+  const value = element('b', 'bo-stat-value', rank.value);
+  if (rank.bars.length > 0) {
+    const bars = element('span', 'bo-bars');
+    bars.setAttribute('aria-hidden', 'true');
+    for (const bar of rank.bars) {
+      const one = element('i', bar.ours ? 'bo-bar is-ours' : 'bo-bar');
+      one.style.setProperty('--c', bar.ink);
+      one.style.setProperty('--h', String(Math.round(bar.height * 1000) / 1000));
+      one.title = `${bar.name ?? 'A religion you have not met'}: ${townsWord(bar.towns)}`;
+      bars.append(one);
+    }
+    value.append(bars);
+  }
+  box.append(value, element('span', 'bo-stat-label', rank.label), element('small', 'bo-stat-note', rank.note));
+  box.setAttribute('aria-label', `${rank.value} ${rank.label}, ${rank.note}`);
+  return box;
+}
+
+/** A row's heading: the name in small caps, and a count in mono. */
+function rowHead(title: string, note: string): HTMLElement {
+  const head = element('h3', 'bo-hd', title);
+  head.append(element('small', undefined, note));
+  return head;
 }
 
 /**
- * The Bonuses tab, drawn and set moving.
- *
- * On an opening (`motion.opening`): the line's two figures count up or land;
- * every card on the shelves is dealt face down and turned over in order
- * (`cardDeal.ts`), and its figure then counts up (hold, count, land with the
- * overshoot and glow) or simply lands. A plain repaint moves nothing, and
- * neither does anything under reduced motion: the sheet never asks for an
- * opening then.
- *
- * Hover: a card lifts and lights its slice on the line. Each card's hover card
- * lists its figure place by place.
+ * Writes a tablet's sentence into the foot line: the name as the lead, its
+ * clauses through the descriptor writer, and what it paid. The line changes as
+ * soon as the pointer leaves the tablet, so a keyword there could never be
+ * pressed; the clauses are written as plain words.
  */
-export function drawBonusesTab(model: BonusesModel, motion: BonusesMotion, handlers: BonusesHandlers): HTMLElement {
-  const tab = element('section', 'faith-bonuses');
-  const cards = new Map<string, HTMLElement>();
-
-  const items = new Map<string, HTMLElement>();
-  tab.append(drawFaithLine(model, motion, items));
-
-  let dealt = 0;
-  for (const shelf of model.shelves) {
-    const block = element('section', `faith-shelf is-${shelf.id}`);
-    const head = element('div', 'faith-shelf-head');
-    head.append(element('h5', 'faith-shelf-title', shelf.title));
-    head.append(element('span', 'faith-shelf-note', shelf.note));
-    const total = element('span', 'faith-shelf-total');
-    if (pays(shelf.total)) setYieldText(total, paidText(shelf.total));
-    head.append(total);
-    block.append(head);
-    const grid = element('div', 'faith-cards');
-    if (shelf.cards.length === 0 && shelf.ghosts.length === 0) {
-      grid.append(element('p', 'faith-shelf-empty', shelf.empty));
+function writeTablet(into: HTMLElement, card: BonusCard): void {
+  into.replaceChildren();
+  into.classList.remove('wanting');
+  into.append(element('b', 'rt-say-lead', `${card.name}. `));
+  card.clauses.forEach((clause, at) => {
+    if (at > 0) into.append(document.createTextNode(' · '));
+    const item = element('span', 'bo-say-clause');
+    setDescriptorText(item, clause.text, { linked: false });
+    into.append(item);
+  });
+  if (pays(card.paid)) {
+    into.append(document.createTextNode(' · '));
+    for (const key of CITY_YIELD_KEYS) {
+      if (!yieldShows(card.paid[key])) continue;
+      const num = element('span', 'rt-n', signedFigure(card.paid[key]));
+      num.dataset.voice = key;
+      into.append(num, yieldMarkNode(key), document.createTextNode(' '));
     }
-    for (const card of shelf.cards) {
-      const { face, stamp } = drawCard(card);
-      const reading = stampOfYields(card.paid);
-      const index = dealt;
-      if (!stampIsEmpty(reading)) seatStamp(stamp, reading, card.key, motion, motion.opening ? dealtAt(index) : 0);
-      if (motion.opening) {
-        dealCard(face, index);
-        motion.later(dealtAt(index), () => settleDealtCard(face));
-      }
-      handlers.hover?.(face, () => hoverNode(card));
-      cards.set(card.key, face);
-      grid.append(face);
-      dealt += 1;
-    }
-    // The empty places are outlines, not cards, so nothing deals them.
-    for (const ghost of shelf.ghosts) grid.append(drawGhost(ghost));
-    block.append(grid);
-    tab.append(block);
+    if (card.towns > 0) into.append(document.createTextNode(`in ${townsWord(card.towns)}`));
+  } else if (card.quiet !== null) {
+    into.append(document.createTextNode(` · ${card.quiet}`));
   }
+}
 
-  // A card and its slice of the line light each other.
-  const light = (src: string, on: boolean): void => {
-    cards.get(src)?.classList.toggle('is-lit', on);
-    items.get(src)?.classList.toggle('is-lit', on);
+/** Writes a plain sentence into the foot line, with a lead when one is given. */
+function writePlain(into: HTMLElement, lead: string | null, text: string, wanting = false): void {
+  into.replaceChildren();
+  into.classList.toggle('wanting', wanting);
+  if (lead !== null) into.append(element('b', 'rt-say-lead', `${lead}. `));
+  into.append(document.createTextNode(text));
+}
+
+/** The step an arrow key takes along the tablets. */
+function arrowStep(key: string): number {
+  if (key === 'ArrowRight' || key === 'ArrowDown') return 1;
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return -1;
+  return 0;
+}
+
+/**
+ * The Bonuses tab, drawn from its model. Built once a paint; a hover or a
+ * focus only rewrites the line of words under the tablets.
+ */
+export function drawBonusesTab(model: BonusesModel, handlers: BonusesHandlers, done: string | null): HTMLElement {
+  const tab = element('section', 'bo-tab');
+  tab.setAttribute('aria-label', 'Bonuses');
+  const main = element('div', 'bo-main');
+
+  const stats = element('div', 'bo-stats');
+  stats.append(
+    drawStat(model.figures.towns),
+    drawStat(model.figures.followers),
+    drawPaid(model.figures.paid),
+    drawRank(model.figures.rank),
+  );
+  main.append(stats);
+
+  const tablets: { node: HTMLElement; card: BonusCard }[] = [];
+  const add = (row: HTMLElement, card: BonusCard): void => {
+    const node = drawTablet(card);
+    tablets.push({ node, card });
+    row.append(node);
   };
-  for (const [src, face] of cards) {
-    face.addEventListener('pointerenter', () => light(src, true));
-    face.addEventListener('pointerleave', () => light(src, false));
-    face.addEventListener('focus', () => light(src, true));
-    face.addEventListener('blur', () => light(src, false));
+
+  const godsBlock = element('section', 'bo-block is-gods');
+  godsBlock.append(rowHead('Your gods', model.gods.note));
+  const godsRow = element('div', 'bo-row');
+  for (const card of model.gods.cards) add(godsRow, card);
+  for (const ghost of model.gods.ghosts) godsRow.append(drawGhost(ghost));
+  godsBlock.append(godsRow);
+  main.append(godsBlock);
+
+  const beliefs = model.beliefs;
+  const beliefBlock = element('section', 'bo-block is-beliefs');
+  beliefBlock.append(rowHead(beliefs.title, beliefs.note));
+  const beliefRow = element('div', 'bo-row');
+  for (const card of beliefs.followers) add(beliefRow, card);
+  if (model.next !== null && model.nextPool === 'follower') beliefRow.append(drawNext(model.next, handlers, done));
+  for (const ghost of beliefs.followerGhosts) beliefRow.append(drawGhost(ghost));
+  const line = element('span', 'bo-sep');
+  line.setAttribute('aria-hidden', 'true');
+  beliefRow.append(line);
+  for (const card of beliefs.enhancers) add(beliefRow, card);
+  if (model.next !== null && model.nextPool === 'enhancer') beliefRow.append(drawNext(model.next, handlers, done));
+  for (const ghost of beliefs.enhancerGhosts) beliefRow.append(drawGhost(ghost));
+  beliefBlock.append(beliefRow);
+  main.append(beliefBlock);
+  tab.append(main);
+
+  // The one line of words, and what writes it.
+  const cap = element('div', 'rt-cap bo-cap');
+  const say = element('p', 'rt-say');
+  say.setAttribute('aria-live', 'polite');
+  cap.append(say);
+  tab.append(cap);
+  const rest = (): void => writePlain(say, null, model.rest);
+  rest();
+  for (const { node, card } of tablets) {
+    const speak = (): void => writeTablet(say, card);
+    node.addEventListener('pointerenter', speak);
+    node.addEventListener('focus', speak);
+    node.addEventListener('pointerleave', rest);
+    node.addEventListener('blur', rest);
   }
+  const rank = stats.querySelector<HTMLElement>('.is-rank');
+  if (rank !== null) {
+    const speak = (): void => writePlain(say, 'Where it stands', model.figures.rank.say);
+    rank.addEventListener('pointerenter', speak);
+    rank.addEventListener('focus', speak);
+    rank.addEventListener('pointerleave', rest);
+    rank.addEventListener('blur', rest);
+  }
+  const next = model.next;
+  const nextFace = beliefRow.querySelector<HTMLElement>('.bo-next');
+  if (next !== null && nextFace !== null && done === null) {
+    const words = next.refusal ?? next.text;
+    const speak = (): void => writePlain(say, next.title, words, next.refusal !== null);
+    nextFace.addEventListener('pointerenter', speak);
+    nextFace.addEventListener('pointerleave', rest);
+    const button = nextFace.querySelector<HTMLElement>('.bo-next-act');
+    button?.addEventListener('focus', speak);
+    button?.addEventListener('blur', rest);
+  }
+
+  // The arrows walk the tablets and the next belief's button, in the order drawn.
+  tab.addEventListener('keydown', (event: KeyboardEvent) => {
+    const step = arrowStep(event.key);
+    if (step === 0) return;
+    const steps = [...tab.querySelectorAll<HTMLElement>('.bo-step')];
+    const at = steps.findIndex((node) => node === document.activeElement);
+    if (at < 0) return;
+    event.preventDefault();
+    steps[(at + step + steps.length) % steps.length]?.focus();
+  });
   return tab;
 }

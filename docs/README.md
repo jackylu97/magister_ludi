@@ -2342,13 +2342,15 @@ Eight root pages, all named in `vite.config.ts` inputs:
     improvement only that leader may raise. "No leader" and "Random" stay at
     the foot of the list;
   - **the faith sheet's head** is the religion's name, with its holy city and
-    the number of towns following on one fine line (`faithHeadWords`). The
-    tabs are Rites, Religion and followers, Bonuses;
+    the number of towns following on one fine line (`faithHeadWords`). With a
+    religion founded, the name is a field that sends `renameReligion`. The
+    tabs are Rites, Spread, Bonuses (the ruling "Faith sheet, final design",
+    2026-11-26). Every tab is the dark table, the whole window
+    (`data-faith-tab` on the overlay; the frame's rules are in `ritesTab.css`);
   - **Rites** (`ritesTab.ts`, `ritesTab.css`; the approved mock-up of
-    2026-11-25 with the user's comments of 2026-11-26) is the dark table, the
-    whole window, while it is open (`data-faith-tab` on the overlay; the other
-    two tabs keep the parchment sheet). The head holds the religion's name,
-    the tabs, the faith held, what comes in a turn and the price of a rite.
+    2026-11-25 with the user's comments of 2026-11-26). The head holds the
+    religion's name, the tabs, the faith held, what comes in a turn and the
+    price of a rite.
     A rail of tablets shows only the rites the empire knows, each with a
     stand-in belief painting (`riteEmblems.ts`, until the rite paintings
     come). The towns stand in a line under the great rite's altar with three
@@ -2363,16 +2365,37 @@ Eight root pages, all named in `vite.config.ts` inputs:
     total gain first. A refusal is said in the rule's own words in the line
     under the field. The drag is its own (`createRiteDrag`), made once by the
     sheet;
-  - **Bonuses** has one fine line in place of the two headline boxes, and the
-    gods, the beliefs and the holy city are tablets with a round 1:1 window
-    (`beliefPicture`, `beliefPictures.ts`, none yet, or the drawn belief
-    mark). An empty place is a dashed tablet;
-  - **Religion and followers** is tables: one summary line, your towns (who
-    follows, your pressure, rival pressure), foreign towns, the religions in
-    the world (founder, holy city, towns), and the clergy as rows. A rival's
-    holy city is named only if the seat has seen it, and a rival's towns are
-    counted only among the towns the seat can see; the table says so. The
-    pantheon wheel is cut;
+  - **Spread** (`spreadTab.ts`, `spreadTab.css`) is a chart of religious
+    pressure with the religious units called on it. Towns are rings at their
+    map places: a town of yours has a thick ring in your banner's colour, a
+    foreign town a thin ring in its owner's (`readableInk`, the Caravans
+    chart's own colour rule, `faithWorld.ts`). The star inside is the majority
+    religion, in its founder's colour; a holy city has eight points. A line
+    runs from the town the pressure comes from, thicker for more pressure,
+    and resting on it shows its parts (`explainPressureBySource`). The land is
+    the Caravans chart's hand-drawn outline (`chartShape.ts`), clipped to the
+    explored ground. The fog: the towns `chartTowns` shows; a remembered town
+    shows only your own faith's pressure, without "Resisted" and "Temple"; a
+    rival's line only where both ends are in sight. Units in the field are
+    not drawn. The rail lists every unit row faith buys (`railTypes`). Press a
+    portrait, then a town of yours: that press sends `purchaseItem`; a town
+    that cannot call it is dimmed and says `purchaseError`'s sentence; Escape
+    lets go first. A town of yours chosen shows its pressure by source and a
+    "call here" chip for each unit. The world's religions table names only
+    religions the seat has met, and pressing a row shows only its lines. The
+    chart is made once for the sheet; its land is cached while the explored
+    ground and the towns are unchanged, its lines and towns are built only
+    when what they show changes, and zoom and pan are one transform on one
+    layer. Nothing runs while it is idle;
+  - **Bonuses** (`bonusesTab.ts`, `bonusesTab.css`) is four figures (towns
+    that follow, followers, what your gods and beliefs pay each turn, and
+    where the religion stands among all religions by towns, unmet religions
+    counted and unnamed), then your gods and your religion's beliefs as
+    tablets with In play's foot plate. An empty place is a dashed tablet. The
+    next belief is a lit place with one button: "Draw it" sends the prophet's
+    `gainBelief`, or "Call a prophet" buys one in the capital. Rites and the
+    founder's share are not on this tab. A hover rewrites the line under the
+    tablets and nothing else;
   - **the combat forecast** in the hex card labels its sides "You" and
     "Them", with the unit's name under each, and each side's health bar
     under its unit with the health after the blow. The card is wider while
@@ -2574,6 +2597,36 @@ Eight root pages, all named in `vite.config.ts` inputs:
   `ref()`; a raw `[[` on any surface fails the sweep.
 - Player-facing words are plain, numbers never appear in written prose, and
   flavour is always labelled Flavour.
+- **Suggestions for what to research and what to build** (the user's rulings
+  of 2026-11-26 in `docs/flags.md`):
+  - `src/ui/suggestions.ts` reads facts from the seat's own empire and gives
+    each suggestion a target, a kind and a reason. The four kinds are Arms,
+    Growth, Economy (gold and production) and Learning, each with its own
+    colour and shape. The facts: a resource in the seat's land that a
+    technology lets a Worker improve; a stronger soldier than the best the
+    seat can train; a held charter; a town with no defender and an enemy in
+    sight; a resource with no improvement and no Worker; a seated Order that
+    pays for a building the town lacks. A reason reads only what the seat can
+    see. Names in a reason are keyword refs.
+  - The bots' ranking (`src/ai/advisor.ts`, `readSeatRanking`) orders the
+    suggestions and decides whether one shows: its target must be in the first
+    rows of the bots' table (`data/suggestions.json`, `showRule`). For the
+    bots' first choice with no fact, a general fact is tried (a building no
+    town has, a wonder). The ranking never writes words. It runs in a worker
+    (`suggestionRanker.ts`), once a turn and after a command that changes the
+    answer; until it arrives the fixed order is used (Arms, then Growth, then
+    the rest), and an answer that arrives waits for the next repaint the
+    player causes.
+  - At most three on the star chart and two in a town, one of each kind, and
+    one offer to buy. Nothing shows when nothing passes.
+  - The star chart: a badge at a node's top right, the reason first in its
+    hover card, and the names in the foot beside the plan (a press adds the
+    technology to the plan and shows its card). A town: a badge after a row's
+    name, the reason in the row's card at the left of the list, and a badge at
+    the top right of a suggested buy button. The marks are in the flair
+    gallery.
+  - One switch, on for a new browser: on the landing under the tutorial box
+    and in the ☰ menu, kept in `localStorage` (`magisterludi:suggestions:v1`).
 
 ## Test discipline
 
