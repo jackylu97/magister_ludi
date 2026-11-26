@@ -4017,3 +4017,34 @@ The user, 2026-11-26, in one message. Each part is quoted where it is ruled.
 - Kept: a press on a yield sorts the cards; fewer categories.
 - Ruled: the top of each stack is its highest-paying object, in descending order.
 - Open: a third pass. Other ways to show yields; a reason or a change for Wonders standing apart; a thematic name in place of "Kept for good"; the cards stay the centre; inspiration from other deckbuilding games.
+
+### Foreign courts and Caravans: the user's comments on the first mock-ups (2026-11-26)
+
+Page: https://claude.ai/artifact/R51QJt4huW9ja6fsytxTWD (source `~/code/webciv-review/screen-flair/courts-caravans-mockups.html`). Seventeen comment threads, in the user's words.
+
+**Foreign courts**
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Layout A, the heading | "i think i like A a lot more than B, but it has a lot of issues that we need to design for. take another pass? If it's too hard to make work, B seems fine to me." | A is the direction. A second pass is wanted. B is the fallback. |
+| "An offer waits" | "could we have a visual difference between a pending offer vs open negotiation? I'd love for them to be very different at a glance, maybe the blue ribbon is saved for an offer from them, or the ribbon is a different color depending on the state?" | Ruled: an offer from them and a proposal of yours look clearly different at a glance, for example by the ribbon's colour. |
+| Your side, the whole bar | "i'm worried the top and bottom bars aren't large enough to show everything in the late game." | Open: the shelves must hold a late game's goods. |
+| Towns, a town button | "we need a way to scale this, there are going to be so many cities in the late game." | Open: the towns list must scale. |
+| The paper, "Jayavarman gives" | "for whatever reason, having the player on the left feels more intuitive? Wdyt, i'm not hard set on this." | A question to the orchestrator. |
+| Your side, the portrait | "is the player portrait being smaller intentional?" | A question. |
+| Your side, the lock line | "the text here is awkward, remove" | Ruled: remove "Answer Cleopatra's offer first. Then you can propose." The lock must show another way. |
+| Luxuries, the small text | "remove subtext here, and for strategic resources." | Ruled: no small text under those two headings. |
+| Towns, the small text "peace only" | "no subtext" | Ruled: no small text there. |
+| The refusal line on the paper | "i think this modal doesn't need to go, but it's too repetitive of the text on the right." | Ruled: keep the answer on the paper, and do not repeat it at the right. |
+| "Declare war" | "let's have this be a big button and not hidden here." | Ruled: Declare war is a large, plain control. |
+| The seals on the paper | "lets get rid of the seals, they add to clutter" | Ruled: no seals on the paper. The result of a deal still shows on the paper (ruling of 2026-11-25). |
+| Layout B, the head line | "this text is not needed i think" | Ruled: drop "turn 120 · 5 courts met · 2 offers wait". |
+| Layout B, the offer section | "scaling for this section needs to be expandable" | Ruled: the deal area grows with its content. |
+| Layout B, the leader picture | "leader screen probably too large, i can see the resolution of the image when its scaled up like this." | Ruled: a portrait is never shown larger than its picture holds. |
+
+**Caravans and Roads**
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Layout A | "this is better, but i don't like that it only shows one option for each recommendation. It feels like we're sacrificing a lot of function here. Maybe one idea is a menu where you can select one city and another and see the proposed yields? Maybe something like B, except the cities are arranged geometrically? Not sure exactly how to scale that for all the foreign cities that will be in view. Regardless, i think we need a screen that shows multiple candidates for each of the categories. One more small thing: the road paving preview should assume that all active trade routes will complete, so that the recommendation for 'paves a road' doesn't recommend a road that will be paved by an existing route." | A is closer. Ruled: several candidates in each category, not one. Ruled: the paving preview treats every active route's road as already laid. Open: a way to pick an origin and a destination and see the yields. |
+| Layout B | "this one is interesting but doesn't work in the current build. The UX is confusing to me, you should be able to click a city, and view the routes available from that city, and click a second city to propose a route. I also think the map view will be hard to implement, and would work better if the graphic was a geometric diagram? I'm not sure how this would be implemented otherwise without rendering the actual map. Would it be possible to create a simplified view of the map?" | Ruled: press a town to see the routes from it; press a second town to propose the route. Open: a simplified or geometric view of the map. |
