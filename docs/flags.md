@@ -4087,3 +4087,30 @@ Page: https://claude.ai/artifact/Kjc3P4WrKbRLFA7rhHkkbZ (`docs/plans/fifth-age-2
 | Multiplication, "Each run pays a bead" | "each time the tech is researched, gain a bead." | Ruled. |
 | Multiplication, the project of half a base price | "remove" then "once researched, gain a bead. Also gain: +20% to all yields. The technology doubles in price." | Ruled: the project goes. Each time it is researched: a bead and +20% to all yields, and its price doubles. |
 | The Tier V Orders table | "all great" | The nine Tier V Orders are approved. |
+
+### Foreign courts and Caravans: the user's comments on the second pass (2026-11-26)
+
+Page: https://claude.ai/artifact/U9aVCXk2dMH8VhCmS3sZ84 (source `~/code/webciv-review/screen-flair/courts-caravans-second-pass.html`, sources and captures in `courts2/`). Eleven comment threads, in the user's words.
+
+**Foreign courts**
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The section heading | "great." | The layout is approved: the player's column at the left, the leader's at the right, the paper between. |
+| "Your proposal", the green ground | "this color feels awkward, how about we use blue here, and a purple ribbon for one of their offers?" | Ruled: your proposal is on blue. An offer from them has a purple ribbon. |
+| The heading "Towns" on a shelf | "move towns to bottom" | Ruled: Towns is the last group on each shelf. |
+| Deals in force, the "Back Esc" button | "awkward, because there are two corner exits next to each other." | Ruled: no Back button beside the close button. |
+| Deals in force, the panel | "lets move the CTA to the bottom right instead, maybe a big button that says "return to offers" or something else that makes sense." | Ruled: the way back from Deals in force is one large button at the bottom right, such as "Return to offers". |
+
+**Caravans and Roads**
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Layout C, the chart and the route book | "i like this a lot. The map won't be fully revealed to the player for most of the game, make sure we have a solution for that. I think the map could also use more styling in the final version." | Layout C is chosen. Ruled: the chart shows only what the player has explored. The final chart gets more styling. |
+| The chart, the town marks | "i dont think we need caravan badges on the map. this map should probably be zoomable because its quite cluttered in the late game." | Ruled: no caravan badges on the chart. The chart can be zoomed. |
+| "Deals in force 2" on this screen | "this deals in force isn't needed" | Ruled: no Deals in force door on the Caravans screen. It stays on Foreign courts only. |
+| The head, "Your routes pay each turn" | "this route yield also not needed" | Ruled: remove the totals from the head. |
+| "a hire costs 105 gold" | "this is not needed, it should show on the button" | Ruled: the price of a hire shows on the hire button only. |
+| "Hanseong gets" nothing | "haesong gets nothing should just be omitted" | Ruled: an end of a route that gets nothing is not printed. |
+
+Not commented, taken by the orchestrator's default until the user rules: a bot's offer ends after 10 turns and counts as a refusal (without it, an offer the player ignores blocks that leader for the rest of the game); "Change the terms" stays as a quiet link under Deny.
