@@ -4230,3 +4230,11 @@ Shape study: https://claude.ai/artifact/YJDSuqVyLZeAWdY1ZfxsPc (source `~/code/w
 - Ruled: the unknown is a lighter grey than the sea.
 - Ruled: land and territory use the gouache palette as flat planes: the seat's own land in salmon, unclaimed land in cream, other empires in muted planes. The sea stays style A's plain dark grey.
 - With the dials ruled earlier the same day: medium coast line, waterlines, seals for towns, landmarks, a red chosen route with a dark casing.
+
+### After the first play on the new screens (2026-11-26)
+
+The user, 2026-11-26, after the builds reached the play server: "ah ok, the in play screen has the government cards looking way too small compared to the other cards, could we rebalance the sizing? Also, we need designs for the other religion page tabs outside the rites. We should have the recruitment of religious units also feel similar to the selection of rites (doesn't need to be the exact same UI but similar in theme/interaction). It also needs to feel consistent with the black background of the rites screen (full screen, dark background, same navigation tabs)"
+
+- Ruled, In play: the council's cards (the government, the Doctrines and the Orders) are too small beside the other cards. Rebalance the sizes.
+- Open, the Faith sheet: designs for the tabs other than Rites (Religion and followers, Bonuses), in the Rites tab's form: full screen, the dark ground, the same tabs.
+- Open, religious units: recruiting them should feel like choosing a rite, in theme and in interaction, though not the same interface.
