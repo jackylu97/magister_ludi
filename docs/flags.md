@@ -3929,3 +3929,12 @@ The user, 2026-11-25: "could you use the sizes in typescale.com for the various 
 - Large windows (1600 px wide and above): the same scale at a base of 18 px, so every role moves one step up (12.64, 14.22, 16, 18, 20.25, 22.78, ...). That is 12.5% larger.
 - A floor: no text under the smallest step, at any window size. The technology chart does not shrink under it.
 - Ruled: the Statecraft screen gets a shorter chair card for a crowded council, and the chairs scroll in their own room when even that does not fit. The band and the hand stay at the foot of the window.
+
+### Faith sheet and Standings: the second round of mock-ups is ruled (2026-11-25)
+
+Mock-ups: https://claude.ai/artifact/9bYL2ksqzKgXCc1U22H7FD (source `~/code/webciv-review/screen-flair/faith-standings-mockups.html`). The user, 2026-11-25: "ok i like A, but we need a way of making 'the whole realm' action feel seamless. Right now, it costs one charge on a prophet? is there a way to make this less tedious than buying a prophet, lets rethink how prophets and whole realm rites should work to make this UX feel seamless. Lets also make sure to make the design fit with the arcane style, the current mockup is pretty lo-fi. I like the recommendation, lets combine A and B for the standings. Show the plaques as the main screen, once a plaque is clicked, show B's bars with the clicked plaque highlighted and larger than the others. Let's also condense cards in play to a single value, its too granular currently."
+
+- Ruled, Rites tab: concept A (the rites on a rail, the towns in a ring, drag a rite onto a town or press the rite and then the town), with the recommended additions (the turns left as a shape, one move that starts several rites, an entry from the city panel).
+- Open, a rules question: how the rite over the whole realm works. Today it costs one charge of a prophet (`rules.religion.prophetCosts.empireRite`). The user wants it to feel seamless and less tedious than buying a prophet.
+- Ruled: the screen is drawn in the game's arcane look at full finish, not as a lo-fi mock-up.
+- Ruled, Standings: the six plaques are the main screen. A press on a plaque shows the bars of concept B, with the pressed empire highlighted and larger than the others. The six rows for what the cards paid become one value.
