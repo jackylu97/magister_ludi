@@ -4054,3 +4054,21 @@ Page: https://claude.ai/artifact/R51QJt4huW9ja6fsytxTWD (source `~/code/webciv-r
 On the page of pictures of the built screen (https://claude.ai/artifact/3F4p9d8zmrFxTj6pUL2wAS), on the picture of the full reckoning, the user: "lets get rid of the full reckoning, i dont think this is actually helpful for players"
 
 - Ruled: the Standings has no "Show the full reckoning" control and no table of every row. The plaques and the rods are the whole screen.
+
+### In play: the user's comments on the third pass (2026-11-26)
+
+Page: https://claude.ai/artifact/NurQt8CNPcjxDFH9bUZYRK (source `~/code/webciv-review/inplay-mock/in-play-third-pass.html`). Eleven comment threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| A. The gem | "i like this, but the pile of cards is a bit too haphazard, maybe a tiny bit of grouping/organization here" | Direction A is chosen. It needs a little grouping. |
+| B. The fan | "this one is a lot worse" | Rejected. |
+| C. The table | "this one is interesting, but it doesn't look as visually appealing. Could we fold some of these design ideas, like the focus on a smaller set of cards in a row." | Not chosen. Fold in its focus on a smaller set of cards in a row. |
+| The card and the gem | "let's do a few versions, the badge kind of looks bad, and i feel like the top right is weird considering our yields show on the bottom of the card in the draft screen, lets make them feel like part of the same system. Maybe we can add some indicator of the yields that are hidden." then "dot indicators? Stripes? ribbons? idk" | Open: a few versions of how the one figure shows. It sits at the foot of the card, as yields do on the draft screen, in one system with it. A mark shows that other yields are hidden. The badge in the top right corner is rejected. |
+| The council's group | "same here, maybe the governments/doctrines occupy the first row, with a small space, with a grid of the orders." | Ruled: the government and the Doctrines take the first row, then a small space, then a grid of the Orders. |
+| The second group, the cards | "maybe we can show fewer in the grid, but have them in greater detail. I miss the old art frames and visual appeal of the cards." then "Maybe we could have implicit groupings of like types (legacies, wonders, etc) but don't have explicit headings, just separators and things are sorted in their groups in descending order." | Ruled: fewer cards in the grid, each in more detail, with the old art frames of each kind (the wonder plate, the belief tablet, the legacy seal and so on). Like kinds sit together with a separator and no heading, each kind sorted in descending order. |
+| The name "Monuments" | "instead of monuments, maybe just, 'active'? or 'standing'? something in that vein is better i think" | Ruled: a name in the vein of "Active" or "Standing", not "Monuments". |
+| "seated: you can move these" | "remove subheadings here" | Ruled: no small text beside the group names. |
+| "Each card shows its largest yield on it…" | "i think this text isnt needed" | Ruled: remove the line. |
+| "you cannot move anything here" | "Remove subtext here" | Ruled: remove it. |
+| "43 more, press to open" | "lets have this open full screen" then "the full screen view can have tabs, for beliefs/legacies/wonders/commissions/charters" | Ruled: "more" opens a full screen view with tabs for beliefs, legacies, wonders, commissions and charters. |
