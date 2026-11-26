@@ -229,6 +229,8 @@ import { LARGE_WINDOW_MIN_WIDTH } from './councilLayout';
 import { BEAKER, researchProgress } from './researchProgress';
 import { resourceMarkNode } from './resourceMark';
 import { yieldElement as element } from './yieldMark';
+import type { TechSuggestion } from './suggestions';
+import { adviceBadge, adviceBlock, adviceChip } from './suggestionMarks';
 
 /**
  * The smallest text the chart draws, in pixels, read from the page: every
@@ -677,6 +679,25 @@ interface TechTreeOptions {
    * Abacus), so each closes the other on the way in.
    */
   onOpen?: () => void;
+  /**
+   * The strip of suggestions at the foot, beside the plan (the user's ruling of
+   * 2026-11-26). A sibling of the plan in `.tech-foot`, so the plan can never
+   * run into it. Optional: a page without suggestions draws none.
+   */
+  adviceStrip?: HTMLElement;
+  /**
+   * The technologies to suggest for this seat, best first (`techSuggestions`
+   * in `suggestions.ts`, with the bots' ranking when one is in hand). Empty
+   * while the switch is off. Asked once a render, never on hover.
+   */
+  suggestTechs?: (state: GameState, seat: number) => readonly TechSuggestion[];
+  /**
+   * The switch's state, as part of what a render drew for: turning it on or
+   * off repaints the chart although the state has not moved. A ranking that
+   * arrives on its own is not in it, so it waits for the next repaint the
+   * player causes and never moves the chart under the pointer.
+   */
+  adviceStamp?: () => string;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -748,6 +769,11 @@ interface NodeFace {
   /** The line only a screen reader hears: why this star cannot be pressed. */
   refusal: HTMLElement;
   /**
+   * The suggestion's badge at the top right, or `null` while the node has none.
+   * Made afresh when the kind changes, since the kind is its class and its words.
+   */
+  badge: HTMLElement | null;
+  /**
    * The unlock list. Replaced rather than repainted, because it is the one part
    * of a card whose *shape* changes with the empire — see `refreshNodes`.
    */
@@ -784,6 +810,8 @@ interface Pass {
    * met no rival; see `chartLead`.
    */
   lead: readonly TechId[] | null;
+  /** The suggestions, asked once a pass and only when a printer wants them. See `suggestionsNow`. */
+  suggestions: readonly TechSuggestion[] | null;
 }
 
 export function createTechTree(options: TechTreeOptions): TechTree {
@@ -805,6 +833,9 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     onCommitted,
     onClose,
     onOpen,
+    adviceStrip,
+    suggestTechs,
+    adviceStamp,
   } = options;
 
   let open = false;
@@ -850,8 +881,20 @@ export function createTechTree(options: TechTreeOptions): TechTree {
       plan,
       ended: hasEndedTurn(state, playerId),
       lead: chartLead(state, playerId),
+      suggestions: null,
     };
     return pass;
+  }
+
+  /**
+   * The suggestions for this pass, asked the first time a printer wants them:
+   * the nodes, the hover card and the strip read one list. A closed chart
+   * never asks, so the drawer's research section costs nothing more.
+   */
+  function suggestionsNow(): readonly TechSuggestion[] {
+    const now = passNow();
+    now.suggestions ??= suggestTechs?.(now.state, now.playerId) ?? [];
+    return now.suggestions;
   }
 
   /**
@@ -1172,6 +1215,12 @@ export function createTechTree(options: TechTreeOptions): TechTree {
       figures.append(element('span', 'info-card-rate', `${signedYield(rate)}${BEAKER}/t`));
     }
     box.append(figures);
+
+    // **The suggestion, first after the figures** (the user's ruling of
+    // 2026-11-26): prominent, in the card's own type, and with no coloured bar.
+    // The card is sticky, so its keywords are links.
+    const advice = suggestionsNow().find((entry) => entry.tech === id);
+    if (advice !== undefined) box.append(adviceBlock(advice.kind, advice.reason, { linked: true }));
 
     // **The price as a list** (Scientific batch S10), whenever it is more than
     // one line: the column and each card that changes it, then the total. A list of one line would only repeat the figure
@@ -1535,6 +1584,18 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     // the star, the refusal is the last word about it.
     mark(face.place, card, place !== null, inside(face.refusal, card));
 
+    // **The suggestion's badge**, at the node's top right (the user's ruling of
+    // 2026-11-26): the kind's shape in its colour and no text. Absolutely
+    // placed like the numeral, so it never reflows a lane; beside the numeral
+    // when the node has one. It stays while its fact holds.
+    const advice = suggestionsNow().find((entry) => entry.tech === id);
+    if (face.badge !== null && face.badge.dataset.advice !== advice?.kind) {
+      face.badge.remove();
+      face.badge = null;
+    }
+    if (advice !== undefined && face.badge === null) face.badge = adviceBadge(advice.kind, 'node');
+    if (face.badge !== null) mark(face.badge, card, true, inside(face.place, card) ?? inside(face.refusal, card));
+
     // Every disabled node says why, in the reducer's own words where there are
     // any: a star you cannot press and cannot ask about is a dead end.
     //
@@ -1614,6 +1675,7 @@ export function createTechTree(options: TechTreeOptions): TechTree {
       progress,
       place: element('span', 'tech-node-place'),
       refusal: element('span', 'sr-only'),
+      badge: null,
       unlocks,
       choosable: false,
     };
@@ -1788,6 +1850,76 @@ export function createTechTree(options: TechTreeOptions): TechTree {
   }
 
   /**
+   * **The suggestions along the foot**, beside the plan (the user's rulings of
+   * 2026-11-26): each technology's name with its badge, and nothing else.
+   *
+   * A press **adds the technology to the plan and shows its card**: the same
+   * command a shift-click sends (`chooseResearchCommand` with append), then the
+   * chart travels to the node and the keyboard goes to it, which raises its
+   * hover card. A technology already in the plan is only shown.
+   *
+   * Hidden when there is nothing to suggest. Called before the chart is laid
+   * out, like the plan, because it shares the foot and takes height from the
+   * stage.
+   */
+  function renderAdviceStrip(): void {
+    if (adviceStrip === undefined) return;
+    const suggestions = open ? suggestionsNow() : [];
+    adviceStrip.replaceChildren();
+    adviceStrip.hidden = suggestions.length === 0;
+    if (adviceStrip.hidden) return;
+    adviceStrip.append(element('span', 'tech-plan-label advice-strip-label', 'suggested'));
+    const list = element('div', 'advice-strip-list');
+    for (const suggestion of suggestions) {
+      const chip = adviceChip(suggestion.kind, techDef(suggestion.tech).name, suggestion.reason);
+      chip.addEventListener('click', () => {
+        // Asked at the press, not at the render: the chip outlives its render
+        // as a node card does.
+        const id = suggestion.tech;
+        const { state } = getGame();
+        const playerId = localPlayerId();
+        if (!hasEndedTurn(state, playerId) && researchError(state, playerId, id, 'append') === null) {
+          const result = send(chooseResearchCommand(playerId, id, true));
+          if (!result.ok) {
+            refuse(result.error);
+            return;
+          }
+          render();
+          onChanged();
+        }
+        showNode(id);
+      });
+      list.append(chip);
+    }
+    adviceStrip.append(list);
+  }
+
+  /**
+   * Travels to a node and shows its card: the keyboard goes to the node, and
+   * focus is what raises the card, as a hover does. A node that cannot take
+   * the keyboard (the one being researched is disabled) has its card raised
+   * against its box instead.
+   */
+  function showNode(id: TechId): void {
+    const card = cards.get(id);
+    if (!card) return;
+    centreOn(card);
+    // The travel's scroll is announced on the next frame, and any scroll takes
+    // a hover card down (`infoCard.ts`), so the card is raised after it.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!open || !card.isConnected) return;
+        if (!card.disabled) {
+          if (document.activeElement === card) card.blur();
+          card.focus({ preventScroll: true });
+          if (document.activeElement === card) return;
+        }
+        info.showAt(card.getBoundingClientRect(), () => techCard(id));
+      }),
+    );
+  }
+
+  /**
    * The whole sky, from nothing: twenty-seven cards, the age washes, the
    * connector SVG, and two full layout passes over all of it.
    *
@@ -1808,6 +1940,7 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     // it appearing or going takes real height off `chart.clientHeight` — and
     // `layoutField` below spends exactly that height on the chart.
     renderPlanStrip();
+    renderAdviceStrip();
 
     // Every node is about to be replaced, so an open card would be left
     // pointing at a star that no longer exists. Same reason the city panel
@@ -2672,6 +2805,7 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     seat: number;
     open: boolean;
     field: HTMLElement | null;
+    advice: string;
   } | null = null;
 
   /**
@@ -2695,14 +2829,16 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     // always builds).
     const { state } = getGame();
     const seat = localPlayerId();
+    const advice = adviceStamp?.() ?? '';
     if (drawn !== null && drawn.state === state && drawn.revision === state.revision &&
-        drawn.seat === seat && drawn.open === open && drawn.field === field && (!open || field !== null)) {
+        drawn.seat === seat && drawn.open === open && drawn.field === field && (!open || field !== null) &&
+        drawn.advice === advice) {
       return;
     }
     beginPass();
     renderStatus();
     if (!open) {
-      drawn = { state, revision: state.revision, seat, open, field };
+      drawn = { state, revision: state.revision, seat, open, field, advice };
       return;
     }
     paintLead();
@@ -2711,14 +2847,15 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     if (field !== null && !sameShelf(shelfTechs(passNow().player), shelf)) field = null;
     if (field === null) {
       renderChart();
-      drawn = { state, revision: state.revision, seat, open, field };
+      drawn = { state, revision: state.revision, seat, open, field, advice };
       return;
     }
-    drawn = { state, revision: state.revision, seat, open, field };
+    drawn = { state, revision: state.revision, seat, open, field, advice };
     // Before anything is measured — the strip is a flex sibling of the stage, so
     // it appearing or going takes real height off `chart.clientHeight`, which is
     // the height `refreshNodes` then spends on the lanes.
     renderPlanStrip();
+    renderAdviceStrip();
     refreshNodes();
   }
 

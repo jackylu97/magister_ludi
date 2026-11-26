@@ -1,0 +1,11 @@
+{
+  "chartLimit": 3,
+  "townLimit": 2,
+  "stepLimit": 3,
+  "enemyNear": 3,
+  "showRule": {
+    "techTop": 6,
+    "buildTop": 5,
+    "buyTop": 3
+  }
+}

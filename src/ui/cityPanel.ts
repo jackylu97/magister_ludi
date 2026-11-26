@@ -230,6 +230,17 @@ import { apostlesRaiseHolySites, chargeCostWords } from '../sim/religion';
 import { createInfoCard } from './infoCard';
 import { setDescriptorText } from './keywords';
 import { yieldElement as element } from './yieldMark';
+import {
+  type BuildSuggestion,
+  type BuySuggestion,
+  type TownSuggestions,
+  itemKey,
+  reasonText,
+} from './suggestions';
+import { adviceBadge, adviceBlock } from './suggestionMarks';
+
+/** A town with nothing to suggest. */
+const NO_ADVICE: TownSuggestions = { builds: [], buy: null };
 import { seatName } from '../sim/leaderData';
 
 
@@ -1397,6 +1408,24 @@ interface CityPanelOptions {
    * Optional for `setBuyMode`'s reason: without it the card simply has no link.
    */
   onOpenRites?: (cityId: number) => void;
+  /**
+   * What to build and buy in this town, best first (`townSuggestions` in
+   * `suggestions.ts`, with the bots' ranking when one is in hand). Empty while
+   * the switch is off. `preview` is the panel's kept building preview, so the
+   * list and the suggestions read one answer.
+   */
+  suggestBuilds?: (
+    state: GameState,
+    seat: number,
+    city: City,
+    preview: (id: BuildingId) => readonly BuildingPreviewLine[],
+  ) => TownSuggestions;
+  /**
+   * The switch's state, added to the render key: turning suggestions on or off
+   * repaints the panel. A ranking that arrives on its own is not in it, so it
+   * shows at the next repaint the player causes.
+   */
+  adviceStamp?: () => string;
 }
 
 export interface CityPanel {
@@ -2668,6 +2697,14 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
    * which places itself beside its anchor and so over the board.
    */
   let rowCard: HTMLElement | null = null;
+  /**
+   * The suggestions the build list was last drawn with (`renderBuildables`),
+   * so a row's card says what the row's badge stands for. Written once a
+   * render, before any row is drawn.
+   */
+  let drawnAdvice: TownSuggestions = NO_ADVICE;
+  /** Pixels between the work rail and a row card standing beside it. */
+  const ROW_CARD_GAP = 10;
   /** The element whose card is showing, so a late `pointerleave` from another one is ignored. */
   let rowCardAnchor: HTMLElement | null = null;
 
@@ -2687,13 +2724,39 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     anchor.addEventListener('blur', () => hideRowCard(anchor));
   }
 
+  /**
+   * A row that carries a suggestion (its anchor wears `data-advice`) has its
+   * card **beside the list** (the user's ruling of 2026-11-26: "could we have
+   * this reason show on hover, on the left side?"): at the left of the work
+   * rail, level with the row, so the reason is read beside the row it is about
+   * and covers none of the list.
+   */
   function showRowCard(anchor: HTMLElement, build: () => Node, near = false): void {
     const card = rowCard;
     if (card === null) return;
+    const beside = !near && anchor.dataset.advice !== undefined;
     rowCardAnchor = anchor;
     card.replaceChildren(build());
     card.classList.toggle('is-note', near);
+    card.classList.toggle('is-beside', beside);
+    card.style.right = '';
     const row = anchor.getBoundingClientRect();
+    if (beside) {
+      // Measured before it is seen, then placed against the rail's left edge
+      // inside the frame the card is positioned in (`.city-body`).
+      card.classList.remove('is-low');
+      card.style.visibility = 'hidden';
+      card.hidden = false;
+      const frame = (card.offsetParent ?? card.parentElement ?? card).getBoundingClientRect();
+      const rail = (anchor.closest('.city-rail') ?? anchor).getBoundingClientRect();
+      const size = card.getBoundingClientRect();
+      const top = Math.max(0, Math.min(row.top - frame.top, frame.height - size.height));
+      card.style.top = `${top}px`;
+      card.style.bottom = 'auto';
+      card.style.right = `${Math.max(0, frame.right - rail.left + ROW_CARD_GAP)}px`;
+      card.style.visibility = '';
+      return;
+    }
     if (!near) {
       // The half of the rail the row is not in: a row in the upper half gets the
       // card in the lower half, and the other way round.
@@ -3212,6 +3275,17 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
   ): HTMLElement {
     const box = itemCard(city, item, index, built);
     for (const cell of cells) box.append(buyLine(cell.look));
+    // **The suggestion first** (the user's rulings of 2026-11-26): the reason,
+    // and the offer to buy, in the card's own type with no coloured bar. Read
+    // off what the list drew (`drawnAdvice`), so the card and the badges agree.
+    const advice = drawnAdvice.builds.find((entry) => itemKey(entry.item) === itemKey(item));
+    const buy = drawnAdvice.buy !== null && itemKey(drawnAdvice.buy.item) === itemKey(item) ? drawnAdvice.buy : null;
+    if (built && (advice !== undefined || buy !== null)) {
+      const block = adviceBlock(advice?.kind ?? buy!.kind, advice?.reason ?? null, { linked: false, buy: buy?.reason ?? null });
+      const after = box.querySelector(':scope > .info-card-figures') ?? box.querySelector(':scope > .info-card-head');
+      if (after !== null) after.after(block);
+      else box.prepend(block);
+    }
     return box;
   }
 
@@ -4529,6 +4603,30 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     // vermilion, and the work rail's foot already says the turn is over.
     const paused = hasEndedTurn(state, seat) ? `You have ended turn ${state.turn}` : null;
 
+    // **The suggestions for this town** (the user's rulings of 2026-11-26): a
+    // badge alone on a suggested row, its reason in the row's card at the left
+    // of the list, and a badge at the top right of a suggested buy button. A
+    // locked town (a puppet, or a turn already ended) is offered nothing.
+    drawnAdvice = locked
+      ? NO_ADVICE
+      : (options.suggestBuilds?.(state, seat, city, (id) => buildingPreview(state, city, id, quote)) ?? NO_ADVICE);
+    const adviceFor = (item: QueueItem): BuildSuggestion | undefined =>
+      drawnAdvice.builds.find((entry) => itemKey(entry.item) === itemKey(item));
+    const buyFor = (item: QueueItem): BuySuggestion | null =>
+      drawnAdvice.buy !== null && itemKey(drawnAdvice.buy.item) === itemKey(item) ? drawnAdvice.buy : null;
+    /**
+     * The badge after a suggested row's name, as the name's sibling: the name
+     * cuts a long word short with an ellipsis, and the badge must never be cut.
+     * The button wears `data-advice`, which puts its card beside the list
+     * (`showRowCard`).
+     */
+    const rowBadge = (item: QueueItem, button: HTMLElement): HTMLElement[] => {
+      const entry = adviceFor(item);
+      if (entry === undefined) return [];
+      button.dataset.advice = entry.kind;
+      return [adviceBadge(entry.kind, 'row')];
+    };
+
     /** In front of any standing project, never behind it — see `insertionIndex`. */
     const add = (item: QueueItem): void => {
       commit(city, queueWithAdded(city.queue, item));
@@ -4566,6 +4664,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
         row.blocked !== null ? `${def.name} — ${row.blocked}` : `${def.name} — ${cost} production`,
       );
       button.append(element('span', 'city-buildable-name', def.name));
+      button.append(...rowBadge(item, button));
       const figures = element('span', 'city-buildable-cost');
       setYieldText(figures, schedule(item, cost, city.queue.length));
       button.append(figures);
@@ -4628,7 +4727,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
             ? `${def.name} — ${queuedMark(row.queued)}${adds}`
             : `${def.name} — ${cost} production${adds}`),
       );
-      button.append(name, mark);
+      button.append(name, ...rowBadge(item, button), mark);
       const figures = element('span', 'city-buildable-cost');
       setYieldText(figures, schedule(item, cost, at));
       button.append(figures);
@@ -4784,6 +4883,22 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       for (const bank of columns) {
         const cell = row.cells.find((entry) => entry.look.bank === bank);
         line.append(cell === undefined ? unsoldCell() : priceCell(row, cell));
+      }
+      // **The offer to buy**: a badge at the gold button's top right (the
+      // user's ruling of 2026-11-26), and the row's card, with the reason, on
+      // the button's hover or focus as on the row's.
+      if (row.kind === 'unit' || (row.kind === 'building' && !row.boughtOnly)) {
+        const item: QueueItem = { kind: row.kind, id: row.id } as QueueItem;
+        const offer = buyFor(item);
+        const plate = line.querySelector<HTMLElement>('.price-cell.is-buy.is-gold');
+        if (offer !== null && plate !== null) {
+          plate.classList.add('has-advice');
+          plate.dataset.advice = offer.kind;
+          plate.append(adviceBadge(offer.kind, 'buy'));
+          plate.setAttribute('aria-description', reasonText(offer.reason));
+          const at = row.kind === 'building' && row.queued !== null ? row.queued - 1 : city.queue.length;
+          bindRowCard(plate, () => rowCardContent(city, item, at, row.cells));
+        }
       }
       into.append(line);
       const why = buildReason(row);
@@ -5907,7 +6022,8 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     const key =
       city === null
         ? null
-        : panelRenderKey(drawing, city, localPlayerId(), isBuyMode(), isTutorialActive(), notice) + (isCitizenMode() ? '|citizens' : '');
+        : panelRenderKey(drawing, city, localPlayerId(), isBuyMode(), isTutorialActive(), notice) + (isCitizenMode() ? '|citizens' : '') +
+          `|${options.adviceStamp?.() ?? ''}`;
     if (key !== null && drawing === drawnState && key === drawnKey) return;
     drawnState = drawing;
     drawnKey = key;
@@ -5925,6 +6041,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     chipCard = null;
     rowCard = null;
     rowCardAnchor = null;
+    drawnAdvice = NO_ADVICE;
     anchors = new Map();
     container.className = 'city-mode';
     container.hidden = city === null;

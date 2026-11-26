@@ -297,6 +297,16 @@
                 <label for="tutorial-toggle">Tutorial: walk me through my first turns</label>
               </div>
 
+              <!-- The suggestions (src/ui/suggestions.ts): a mark on the
+                   technology and the build that fit the player's empire, with
+                   a reason on hover. On for a browser that has never been
+                   here, remembered in localStorage and never in a save. The ☰
+                   menu has the same switch. -->
+              <div class="row check landing-tutorial landing-suggestions">
+                <input id="suggestions-toggle" type="checkbox" checked />
+                <label for="suggestions-toggle">Suggestions: mark what to research and build</label>
+              </div>
+
               <!-- The hot-seat harness. It is the switch at the top of this card
                    now, and this row is where the switch writes: the checkbox stays
                    in the document — hidden, never removed — so `currentConfig` and
@@ -785,6 +795,13 @@
           </button>
         </div>
 
+        <!-- The suggestions switch, beside the guide: the landing's checkbox,
+             here for a game already running. -->
+        <div class="row check">
+          <input id="menu-suggestions" type="checkbox" checked />
+          <label for="menu-suggestions">Suggest what to research and build</label>
+        </div>
+
         <!-- A report for the playtest: a note and a save of this game in one
              file, built by src/ui/problemReport.ts. Nothing is sent. -->
         <div class="row">
@@ -1179,7 +1196,14 @@
              single node, which is the state every game starts in. It is a
              sibling of the stage rather than an overlay on it so the lanes are
              spaced inside the height that is actually left — see `spaceLanes`. -->
-        <footer id="tech-plan" class="tech-plan" hidden></footer>
+        <!-- The foot holds the plan and, at its right, the suggestions
+             (src/ui/suggestions.ts). Two boxes side by side: the plan scrolls
+             inside its own box and never runs into the suggestions. The foot
+             is not drawn while both are hidden. -->
+        <div class="tech-foot">
+          <footer id="tech-plan" class="tech-plan" hidden></footer>
+          <div id="tech-advice" class="tech-advice" aria-label="Suggested research" hidden></div>
+        </div>
       </div>
     </div>
 

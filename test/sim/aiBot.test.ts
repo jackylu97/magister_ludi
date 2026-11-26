@@ -1335,7 +1335,10 @@ describe('the bot module', () => {
     // stepper both use it, so it can live in neither. It keeps nothing beside
     // the state: a seat's memories from its copy are merged into the real
     // state's (`mergeSeatMemory`), so it is not in `harnessMemory.ts`.
+    // `advisor.ts` reads the bots' two scoring tables for a human seat, so the
+    // screens can rank their suggestions. It decides nothing for a bot.
     expect(files.sort()).toEqual([
+      'advisor.ts',
       'aiConfig.ts',
       'armySupport.ts',
       'bot.ts',

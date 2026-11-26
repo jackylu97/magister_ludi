@@ -4771,7 +4771,7 @@ export function bestTechGoal(state: GameState, player: Player, sitting?: BotSitt
  * challenger clears it by a tenth; what cannot happen any more is the swap that
  * comes back the next turn.
  */
-function techGoalTable(state: GameState, player: Player, sitting?: BotSitting): TechGoalTable {
+export function techGoalTable(state: GameState, player: Player, sitting?: BotSitting): TechGoalTable {
   const ctx = seatContext(state, player, sitting);
   const own = sitting !== undefined && sitting.playerId === player.id ? sitting : null;
   if (own === null) return readTechGoalTable(state, player, ctx);
@@ -4808,7 +4808,7 @@ function beelineKey(player: Player): string {
 }
 
 /** The beeline's table: the goal, and every node it weighed. */
-interface TechGoalTable {
+export interface TechGoalTable {
   goal: TechId | null;
   candidates: BotCandidate[];
 }
@@ -6075,7 +6075,7 @@ function strandShare(state: GameState, player: Player, city: City): number {
   return progress * weight;
 }
 
-type RankedBuild = Pick<BuildCandidate, 'item' | 'score'>;
+export type RankedBuild = Pick<BuildCandidate, 'item' | 'score'>;
 
 /** A building and a project can have the same display name. Compare their queue identities. */
 function scoreOf(ranked: readonly RankedBuild[], item: QueueItem): number | null {
@@ -6090,7 +6090,7 @@ function scoreOf(ranked: readonly RankedBuild[], item: QueueItem): number | null
  * started a warrior instead of a library gets told the library was struck out by
  * the floor, and by what income figure.
  */
-function productionTable(
+export function productionTable(
   state: GameState,
   player: Player,
   city: City,
