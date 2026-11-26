@@ -1,3 +1,5 @@
+import { buildingDef } from '../../src/sim/buildingData';
+import { cityScopeAdmits } from '../../src/sim/statecraft';
 /**
  * The suggestions for what to research and what to build (`src/ui/suggestions.ts`;
  * the user's rulings of 2026-11-26 in `docs/flags.md`).
@@ -297,6 +299,17 @@ describe('the order, and the bots’ ranking', () => {
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ tech: 'earthenware', fact: 'newBuilding', kind: 'learning' });
     expect(reasonText(list[0]!.reason)).toBe('Pottery lets your towns build a Monument. None of them has one yet.');
+  });
+
+  it('does not give a building as a reason when no town could stand it', () => {
+    // The user's game, 2026-11-26: an inland empire was told to learn Sailing
+    // because none of its towns had a Lighthouse, which needs a coast.
+    const { state, city } = town();
+    const coastal = cityScopeAdmits(state, city, buildingDef('lighthouse').requiresSite!);
+    const list = techSuggestions(state, 0, ranking(state, ['sailing']));
+    const lighthouse = list.some((entry) => entry.fact === 'newBuilding' && reasonText(entry.reason).includes('Lighthouse'));
+    expect(lighthouse).toBe(coastal);
+    expect(coastal).toBe(false);
   });
 
   it('shows nothing when nothing passes', () => {

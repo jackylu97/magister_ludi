@@ -64,7 +64,7 @@ import {
 } from '../sim/resourceData';
 import { RULES } from '../sim/rulesData';
 import { type City, type GameState, type Player, type QueueItem, type Unit, citiesOf, playerById } from '../sim/state';
-import { indefinite, ref, stripRefs } from '../sim/statecraft';
+import { cityScopeAdmits, indefinite, ref, stripRefs } from '../sim/statecraft';
 import { isOrderId, orderDef } from '../sim/statecraftData';
 import { buildError, gatingTech, isUnlocked, researchExpansion, researchPlan } from '../sim/tech';
 import { ALL_TECH_IDS, type TechId, isCharterTech, liveUnlocks, techColumn, techDef } from '../sim/techData';
@@ -552,6 +552,17 @@ function generalTechCandidate(view: SeatView, tech: TechId, steps: number): Cand
     if (gatingTech('building', id) !== tech) continue;
     const kind = kindOfBuilding(id);
     if (kind === null) continue;
+    // A building is a reason only if a town of the seat could stand it: the
+    // site (a coast for a Lighthouse) and the building it needs first. An
+    // inland empire was told to learn Sailing for a Lighthouse it could never
+    // build (the user, 2026-11-26).
+    const def = buildingDef(id);
+    const fits = towns.some(
+      (city) =>
+        (def.requiresSite === undefined || cityScopeAdmits(state, city, def.requiresSite)) &&
+        (def.requiresBuilding === undefined || city.buildings.includes(def.requiresBuilding)),
+    );
+    if (!fits) continue;
     if (isWonder(id)) {
       if (state.wonders.some((claim) => claim.building === id)) continue;
       return {
