@@ -4528,3 +4528,15 @@ Page: https://claude.ai/artifact/PqLqPCQKvUTCgcZUKtirEs . The user in chat: "ok 
 | The guide banner example | "we can do a generic hermes for this splash." | A general picture of Hermes serves there. |
 
 - The user, 2026-11-27, on the simple Ledger (https://claude.ai/artifact/XwVybRkhxwYLMwbz6s7vAk), one comment pinned on the head of the frame of design 2 (one yield at a time): "this is probably right. The white panel is jarring, could we make it grey background, and decorate it like a full screen, you can use the research screen as inspiration." Ruled: the simple Ledger is right; it sits on the dark ground with no light panel, decorated as a full screen in the manner of the research screen. To confirm: whether the comment chooses design 2 (tabs, one yield at a time) or approves the simple direction as a whole; the orchestrator recommended design 1 (one table).
+
+### Victory page and wagers, final design: the user's comments (2026-11-27)
+
+Page: https://claude.ai/artifact/YXaYkP3g6dH5KhpVHjvUSF . The user in chat: "ok we're getting there, more comments on the wagers". Five threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The Abacus, the band and starburst behind the frame | "the background of the abacus is too busy, let's just do the ribbon. the abacus should be much more legible." | No starburst behind the abacus. Only the ribbon. The abacus itself must read clearly. |
+| The offer page, the ribbon with Hermes's plate | "The ribbon here looks weird. Could we just do a vertical splash with text overlaid on top." | On the offer page Hermes is a vertical splash picture with his text laid over it, not a plate on a ribbon. |
+| The offer page, a wager's panel | "this is much better, but i think the bar is still a little too busy. The beads also don't look great. Could we make the progress more readable? Hovering over the left text should also give more info about the criteria for reaching the milestone." | A calmer track with progress that reads at once. Better beads. Hovering the wager's name gives what counts toward it. |
+| The offer page, "Press a milestone" | "what about: when you select a milestone, it populates text for you to 'respond' to Hermes. fill this in for me, but you could say like \"I wager my economy, my trade routes are strong\" or something along those lines idk. And then a confirm button, no need to hold." | Choosing a milestone writes the player's reply to Hermes. A plain Confirm button follows. No hold. The orchestrator writes the replies. |
+| The Abacus page, another wager's panel | "indicators should only appear for those who have chosen the milestone. These should also be labelled as such so that players aren't confused." | A wager's track shows a marker only for a leader who claimed that wager, and each marker is labelled. |
