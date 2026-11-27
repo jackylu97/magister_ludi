@@ -4479,3 +4479,23 @@ Page: https://claude.ai/artifact/NUocDFiByt7w8Rp8hwQcZp . The user in chat: "i d
 | The Magister's table | "are there medieval games we could use as inspiration for styling? Maybe something like backgammon idk" | Open: medieval games as the model for the styling. |
 | Fortune's wheel | "this is interesting but hard to understand." | Rejected. |
 | The reading | "this also feels like it doesn't fit the format. We wager one category and track the milestones, whereas this feels like 9 different things." | Rejected. A wager is one category with milestones. |
+
+### The Ledger and the Census: the user's comments on the mock-ups (2026-11-27)
+
+Page: https://claude.ai/artifact/PkL33RDHgZ11Hpmokcn5H1 (source in `~/code/webciv-review/ledger-census/`). Thirteen threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Ledger A: the account | "i like a combination of A and B. Let's do slightly more detail in A, what is the empire list?" | Build A with somewhat more detail, joined with B (the short lines also in the top bar's hover card). A question about the door named "Empire list". |
+| Ledger A, the six tiles' coloured left bar | "i dont like this side bar coloring, lets do a different decorative flair" | No coloured side bar. Another flourish. |
+| Ledger A, the sheet's top bar | "i don't like this top bar" | The coloured bar across the top of the sheet goes. |
+| Ledger A, a tile's text | "text too small for large resolution" | Larger text at the large window. |
+| Ledger A, "Worth a look" | "this section doesn't seem very important." | Removed. |
+| Ledger B, the line "Building upkeep is your largest cost ..." | "this is unneeded." | Removed. |
+| Ledger B, the note "By town: the list this card shows today ..." | "this comment will be gone in the build right, lets remove it." | A designer's note, not part of the build. |
+| The chronicle | "this looks great." | Approved. |
+| The chronicle, a leader's chip | "chips too small in the large version, text could be bigger throughout too." | Larger chips and text at the large window. |
+| Census A, the left page | "this left side feels too random, but i like the flavour text. \"Flavour\" isn't needed, just write the flavour without marking it." | The left page goes. The flavour text stays. On this screen flavour is written without the "Flavour" label (an exception to hard rule 7, by the user's word). |
+| Census A, the right page | "maybe we just keep this section, with the heading from the left and a splash for each type of census." | Keep the ranking, with the heading, and one splash picture for each kind of census. |
+| Census A, the user's own row | "i like that the flavor text encourages you to feel like you're falling behind. flavour text here is great." | Approved. |
+| Census A, the whole sheet | "i'm not sure if this needs to be full screen, could we have it unfurl kind of liek the wonder screen? not the exact same layout, but i like how it shows as a popup and not a full screen, with a nice furling animation. Something of a similar effect, but don't reuse the exact wonder animation unfurl." | Not full screen. A pop-up that unfurls, in the manner of the wonder screen but with its own layout and its own animation. |
