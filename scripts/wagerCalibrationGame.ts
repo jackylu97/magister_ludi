@@ -3,12 +3,16 @@ import { nextBotCommand } from '../src/ai/bot';
 import { driveBots } from '../src/ai/driver';
 import { appraiseMilestoneWagers } from '../src/ai/wager';
 import { BEAD_RULES } from '../src/sim/beadData';
-import { createGame } from '../src/sim/game';
+import { createGame, type Game } from '../src/sim/game';
 import { leaderDef, type LeaderId } from '../src/sim/leaderData';
 import { foldScore, explainScore } from '../src/sim/score';
 import { realPlayers } from '../src/sim/state';
+import { readEmpireRates } from '../src/sim/readings';
+import { greatWorkOpen } from '../src/sim/greatWorkGate';
+import { isWagerBeadId } from '../src/sim/wagers';
+import { currentWorldAge } from '../src/sim/worldClock';
 import { milestoneOffer } from '../src/sim/wagerMilestones';
-import { currentWagerSeat, type WagerSetup } from '../src/sim/wagerMilestoneData';
+import { currentWagerSeat, type WagerAgeRecord, type WagerSetup } from '../src/sim/wagerMilestoneData';
 import type { Sample } from './wagerCalibrationAnalysis';
 
 export interface Manifest {
@@ -18,9 +22,26 @@ export interface Manifest {
   boards: { sizeName: string; seatCount: number }[];
   leaders: LeaderId[];
   turnLimit: number;
+  stopAfterWagers?: boolean;
 }
 export type Strategy = 'measure' | 'natural' | 'low' | 'middle';
-export function play(manifest: Manifest, seed: number, board: Manifest['boards'][number], strategy: Strategy, setup: WagerSetup) {
+export interface CalibrationProgress {
+  turn: number;
+  age: number;
+  ageVOpened: number | null;
+  cities: number;
+  elapsedMs: number;
+}
+
+/** Count qualified wager rewards separately from other grants and the seven-bead cap. */
+export function wagerRewards(ages: readonly WagerAgeRecord[], playerId: number): number {
+  return ages.reduce((total, age) => total + (age.seats.find(seat => seat.playerId === playerId)?.reached ?? [])
+    .reduce((sum, entry) => sum + (age.age === 1 ? 1 : entry.mark + 1), 0), 0);
+}
+
+export function play(manifest: Manifest, seed: number, board: Manifest['boards'][number], strategy: Strategy, setup: WagerSetup,
+  onProgress?: (progress: CalibrationProgress) => void, onFinish?: (game: Game) => void) {
+  const started = performance.now();
   const offset = ((seed % manifest.leaders.length) + manifest.leaders.length) % manifest.leaders.length;
   const players = Array.from({ length: board.seatCount }, (_, n) => {
     const id = manifest.leaders[(n + offset) % manifest.leaders.length]!;
@@ -31,6 +52,23 @@ export function play(manifest: Manifest, seed: number, board: Manifest['boards']
   const state = game.state;
   const immediate = new Set<string>();
   const warnings: string[] = [];
+  const beadCounts = () => realPlayers(state).map(player => ({
+    playerId: player.id, beads: player.beads.length,
+    wagerBeads: player.beads.filter(bead => isWagerBeadId(bead.id)).length,
+    qualifiedWagerBeads: wagerRewards(state.wagerBook!.ages, player.id),
+  }));
+  let ageIVBeads: ReturnType<typeof beadCounts> | null = null;
+  const observed: { ageV: { turn: number; seats: (ReturnType<typeof beadCounts>[number] & {
+    leader: string; cities: number; rates: ReturnType<typeof readEmpireRates>;
+  })[] } | null } = { ageV: null };
+  const observe = () => {
+    if (!ageIVBeads && state.wagerBook!.ages.some(age => age.age === 4 && age.closed !== undefined)) ageIVBeads = beadCounts();
+    if (!observed.ageV && greatWorkOpen(state)) observed.ageV = { turn: state.turn, seats: beadCounts().map(count => ({
+      ...count, leader: players[count.playerId]!.leader,
+      cities: state.cities.filter(city => city.ownerId === count.playerId).length,
+      rates: readEmpireRates(state, count.playerId),
+    })) };
+  };
   let victoryClosedAge: number | undefined;
   const fixed = strategy === 'low' ? 0 : strategy === 'middle' ? 1 : null;
   try {
@@ -56,14 +94,19 @@ export function play(manifest: Manifest, seed: number, board: Manifest['boards']
           if (cmd.type === 'chooseWager' && currentWagerSeat(state, cmd.playerId)?.reached.length) {
             immediate.add(String(cmd.age) + '/' + cmd.playerId);
           }
+          observe();
         },
       });
+      observe();
+      onProgress?.({ turn: state.turn, age: currentWorldAge(state), ageVOpened: observed.ageV?.turn ?? null,
+        cities: state.cities.length, elapsedMs: performance.now() - started });
       if (state.winnerId !== null) {
         const ages = state.wagerBook!.ages;
         const finalAge = ages[ages.length - 1]!;
         if (finalAge.closed !== undefined && (finalAge.age !== previousAge.age || !alreadyClosed)) victoryClosedAge = finalAge.age;
       }
       if (state.turn === before && state.winnerId === null) throw Error('The bot game stalled on turn ' + before);
+      if (manifest.stopAfterWagers && (ageIVBeads || observed.ageV)) break;
     }
   } finally { clearSeatTuning(); }
   if (warnings.length) throw Error('Bot warnings in seed ' + seed + ': ' + warnings.join('; '));
@@ -82,12 +125,20 @@ export function play(manifest: Manifest, seed: number, board: Manifest['boards']
     });
     const doorTurn = player.beads[BEAD_RULES.threshold - 1]?.turn ?? null;
     const ageIVEnd = ageIV?.closed ?? state.turn;
+    const atClose = ageIVBeads?.find(seat => seat.playerId === player.id);
+    const wagerBeads = atClose?.wagerBeads ?? player.beads.filter(bead => isWagerBeadId(bead.id)).length;
+    const qualifiedWagerBeads = atClose?.qualifiedWagerBeads ?? wagerRewards(ages, player.id);
     return { playerId: player.id, leader: players[player.id]!.leader, eliminated: player.eliminated,
       score: foldScore(explainScore(state, player.id)), won: player.id === state.winnerId,
       beads: player.beads.length, doorTurn,
       enteredAgeIV: !!ageIV, finishedAgeIV: ageIV?.closed !== undefined,
-      atDoorDuringAgeIV: !!ageIV && doorTurn !== null && doorTurn <= ageIVEnd, picks };
+      atDoorDuringAgeIV: !!ageIV && (atClose ? atClose.beads >= BEAD_RULES.threshold : doorTurn !== null && doorTurn <= ageIVEnd),
+      wagerBeads, qualifiedWagerBeads,
+      wagerDoorDuringAgeIV: !!ageIV && wagerBeads >= BEAD_RULES.threshold,
+      qualifiedWagerDoorDuringAgeIV: !!ageIV && qualifiedWagerBeads >= BEAD_RULES.threshold, picks };
   });
-  return { strategy, seed, ...board, winner: state.winnerId, finalTurn: state.turn, samples, seats };
+  onFinish?.(game);
+  return { strategy, seed, ...board, winner: state.winnerId, finalTurn: state.turn, samples, seats,
+    ageV: observed.ageV, events: state.greatWorkEvents ?? [], elapsedMs: performance.now() - started };
 }
 

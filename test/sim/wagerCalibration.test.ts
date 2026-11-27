@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { empiricalMarks, fitCalibration, heldOutReach, type Sample } from '../../scripts/wagerCalibrationAnalysis';
-import { play } from '../../scripts/wagerCalibrationGame';
+import { play, wagerRewards } from '../../scripts/wagerCalibrationGame';
 import { WAGER_METRICS, wagerSetupCopy, type WagerMetric } from '../../src/sim/wagerMilestoneData';
 
 function samples(options: { noAgeTwoBuildings?: boolean } = {}): Sample[] {
@@ -13,6 +13,16 @@ function samples(options: { noAgeTwoBuildings?: boolean } = {}): Sample[] {
 }
 
 describe('wager calibration', () => {
+  it('counts the first-age marks separately from later middle-mark rewards', () => {
+    const ages = ([1, 2, 3, 4] as const).map(age => ({ age, opened: age, dealt: [], seats: [{
+      playerId: 0, scienceCulture: 0, faithGold: 0, purchases: 0, buildings: 0,
+      reached: [{ mark: age === 1 ? 0 as const : 1 as const, turn: age }],
+    }] }));
+    expect(wagerRewards(ages, 0)).toBe(7);
+    expect(wagerRewards(ages.slice(0, 3), 0)).toBe(5);
+    expect(wagerRewards(ages, 1)).toBe(0);
+  });
+
   it('reports an unfinished age for every seat at a one-turn measurement cap', () => {
     const board = { sizeName: 'duel', seatCount: 2 };
     const result = play({

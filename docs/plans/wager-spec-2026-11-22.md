@@ -234,3 +234,23 @@ npx vite-node scripts/wagerCalibration.ts validate manifest.json /tmp/wager-stud
 - **Measurement.** The runner plays one training game at a time. Each seed uses every requested board and seat count. It rotates the list of leaders by seed. Each game file records the raw readings by seat and age, along with each closing score line and the two military counts. Seats whose game ends in victory have a labelled final sample. A turn limit leaves the unfinished age open. The fit excludes that unfinished sample. A stalled game or a bot warning stops the run. Completed games can be reused after an interruption. `plan.json` records the manifest, source revision and a hash of the simulation, bot, data and calibration code.
 - **Proposal.** For a first comparison, the fit prices each new military line like a typical positive existing score line. Within each age it takes the median of the existing lines' mean positive contributions. It averages these four reference values with equal weight per age. Each proposed weight divides that reference by the corresponding mean count, also averaged equally across ages. This is an analysis choice for review. The score sheet's own rounding applies to each new line before the score marks are calculated. `proposal.json` reports every line's mean points and share by age. Each mark is the highest observed figure reached by at least the target fraction of seats. The report includes the count and fraction actually reaching it. Zero, negative or coincident marks and missing age data require review before a calibrated game can run.
 - **Held-out validation.** Each fresh seed runs three times with the same map and seats. One game uses normal bot picks. In the other two games each seat chooses its best wager at a fixed low or middle mark. Payoffs use the real command, rules and turns. Game files show all seats, scores, winners, picks, payout turns, immediate payouts, total beads and the turn each seat reached the Opus bead threshold. `held-out.json` reports actual age-end reach fractions with the fitted marks, the number of seats observed in Age IV, and how many reached the door during or before that age. It counts unfinished Age IV observations separately. Use the per-seat scores and winner flags to inspect the user’s “plays well” condition. A winner or a score rank is an observation, not a new rule of play.
+
+### November 26 study
+
+`wager-study-2026-11-26.json` keeps the current bot settings and personas.
+It rotates through all sixteen leaders, with separate training and validation
+seeds, on three-seat and six-seat standard maps. Games run one at a time.
+
+- `stopAfterWagers` stops after Age IV closes, or Age V opens early. It avoids
+  simulating the whole endgame just to measure an already closed wager book.
+- The runner reports progress and elapsed time. Each finished game writes a
+  compressed checkpoint with its configuration, command log, state and bot
+  memory. `greatWorkStudy.ts` can continue it without replaying the opening.
+- The report separates actual wager beads from all beads and from qualified
+  wager rewards. The latter includes rewards that the seven-bead cap could
+  block when another source has already paid. This prevents other bead
+  sources from making the wager calibration appear to meet its target.
+- Age IV bead counts are recorded when that age closes. Later rewards in
+  Age V cannot make the earlier result appear better.
+- Zero or tied quantiles remain review items. The study does not silently
+  invent positive marks for a wager that most seats did not use.

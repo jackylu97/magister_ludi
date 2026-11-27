@@ -103,3 +103,9 @@ The first matched price comparison is in `great-work-calibration-2026-11-26.md`.
 The provisional faith rate is now 2.5 points. Stage size remains 6,400, gold buys
 1.5 points, and Tier V begins at 34 drafts. Broader leader and wager calibration
 remain open. Alchemy grants no bead under the user's later ruling.
+
+The foundation is committed as `6084bfbb`. The isolated branch also includes
+the two later `decks` fixes at merge `5436cc41`. After that merge and the
+calibration-tool additions, all 12,593 core tests and the production build pass.
+The six normal-leader measurements and the remaining timing question are in
+`wager-calibration-2026-11-26.md`. The wager marks remain disabled.
