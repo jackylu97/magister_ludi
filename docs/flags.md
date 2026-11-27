@@ -4577,3 +4577,12 @@ The user, 2026-11-27: "let's do one pass on the tile yields, when the yields bec
 - Ruled: on the board, a tile yield of ten or more shows in one chip, not one chip for each digit.
 - Open: one page with a Midjourney prompt for every painting the game still lacks.
 - Open: a review of the kinds of census.
+
+### The census kinds (ruled 2026-11-27)
+
+The user, 2026-11-27, after a review of the 13 kinds: "lets remove beads. followers should only arrive in age 3. Lets add one that adds all yields from cards, one for land held, and one for wonders held. Let's have the renown won be 5 renown * world age."
+
+- Ruled: the Beads census is removed.
+- Ruled: the Followers census is drawn only from age III on.
+- Ruled: three new kinds: all yields from cards, land held, and wonders held.
+- Ruled: the empire at the head gains 5 renown times the world's age.
