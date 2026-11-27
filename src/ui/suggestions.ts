@@ -69,7 +69,7 @@ import {
 import { RULES } from '../sim/rulesData';
 import { type City, type GameState, type Player, type QueueItem, type Unit, citiesOf, playerById } from '../sim/state';
 import { cityScopeAdmits, indefinite, ref, stripRefs } from '../sim/statecraft';
-import { isOrderId, orderDef } from '../sim/statecraftData';
+import { type OrderId, isOrderId, orderDef } from '../sim/statecraftData';
 import { buildError, gatingTech, isUnlocked, researchExpansion, researchPlan } from '../sim/tech';
 import { ALL_TECH_IDS, type TechId, isCharterTech, liveUnlocks, techColumn, techDef } from '../sim/techData';
 import { type UnitDef, type UnitTypeId, UNIT_TYPE_IDS, isFieldSoldier, requiredResourcesOf, unitDef } from '../sim/unitData';
@@ -732,6 +732,12 @@ export function itemKey(item: { kind: string; id: string }): string {
   return `${item.kind}:${item.id}`;
 }
 
+/** Does the Order's own row name this building, or the category it belongs to? */
+function orderNamesBuilding(order: OrderId, id: BuildingId): boolean {
+  const row = JSON.stringify(orderDef(order).effects ?? []);
+  return row.includes(`"${id}"`) || row.includes(`"category":"${buildingDef(id).category}"`);
+}
+
 /** The seat's soldiers standing in the town. */
 function hasDefender(state: GameState, city: City): boolean {
   return state.units.some(
@@ -856,9 +862,15 @@ function townCandidates(
           item: { kind: 'building', id },
           fact: 'orderPays',
           reason: [{
-            text:
-              `Your Order ${ref('order', line.card, orderDef(line.card).name)} adds ${YIELD_NAME[key]} ` +
-              `to a town with ${aBuilding(id)}, and ${city.name} has none.`,
+            // "Adds food to a town with a Stable" is true only when the Order's
+            // own row names the building or its category. An Order that pays
+            // for something the building raises (The Kermis pays for spare
+            // happiness, and a Stable gives happiness) gets the plainer words.
+            text: orderNamesBuilding(line.card, id)
+              ? `Your Order ${ref('order', line.card, orderDef(line.card).name)} adds ${YIELD_NAME[key]} ` +
+                `to a town with ${aBuilding(id)}, and ${city.name} has none.`
+              : `${capitalise(aBuilding(id))} in ${city.name} would raise the ${YIELD_NAME[key]} ` +
+                `your Order ${ref('order', line.card, orderDef(line.card).name)} pays there.`,
           }],
         },
         kind: kindOfYield(key),

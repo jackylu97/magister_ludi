@@ -187,7 +187,15 @@ describe('each reason states a fact of the seat’s own empire', () => {
         : [];
     const found = townSuggestions(state, 0, city, null, preview).builds.find((entry) => entry.fact === 'orderPays');
     expect(found).toMatchObject({ kind: 'growth', item: { kind: 'building', id: 'granary' } });
-    expect(reasonText(found!.reason)).toBe(`Your Order ${orderDef(order).name} adds food to a town with a Granary, and ${city.name} has none.`);
+    // The words depend on whether the Order's own row names the building. An
+    // Order that pays for something the building raises must not claim it
+    // "adds food to a town with" it (the user, 2026-11-26, on The Kermis and a Stable).
+    const names = JSON.stringify(orderDef(order).effects ?? []).includes('"granary"');
+    expect(reasonText(found!.reason)).toBe(
+      names
+        ? `Your Order ${orderDef(order).name} adds food to a town with a Granary, and ${city.name} has none.`
+        : `A Granary in ${city.name} would raise the food your Order ${orderDef(order).name} pays there.`,
+    );
   });
 });
 
