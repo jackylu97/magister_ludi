@@ -4465,3 +4465,40 @@ The user, 2026-11-27: "Let's do a pass on the ledger and the census. i don't thi
 - Open: a design pass on the Ledger (far less information; the graphs move to a view offered at the end of a game) and the Census (the same content, in the voice and look of Hesiod or Herodotus writing about the wonders of the world; the user will make splash art).
 - Ruled: CLAUDE.md's list of mutable tile fields gains the mission's field (`missionFaith`).
 - Ruled: a road presses at one quarter of a town's strength. The Long Road (a belief) makes a road press at a town's full strength.
+
+### Victory page and wagers, second pass: the user's comments (2026-11-27)
+
+Page: https://claude.ai/artifact/NUocDFiByt7w8Rp8hwQcZp . The user in chat: "i did not like this design, lets try again. i commented on the abacus page doc." Seven threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The Abacus, the line "7 beads open the Magnum Opus; finishing it mints the golden bead" | "golden bead is no longer valid right?" | The line goes. Under the fifth age design the game is won by Projection, not by a golden bead. |
+| The Abacus, the wager panel at the right | "this panel feels confusing and out of place for me." | Rejected. |
+| The Abacus, the whole sheet | "can we give this a styling pass, didn't we rule that full page screens should be grey? Could we have the abacus render be the entire panel, and the informational items render over it, instead of having it just render in this small box?" and "Can we make the design feel cohesive, like it's one thing and the wager that's chosen with the milestones feel like part of the design? I feel like the left bottom panel jsut rehash the info already on the abacus. The portrait icons also look awkward next to the names." | The sheet takes the dark ground of the other full-page screens. The abacus render fills the whole panel, and information sits over it. The chosen wager and its milestones are part of the one design. The table under the frame that repeats the abacus goes. The small portraits beside the names go or change. |
+| The Magister's table | "this is probably closest to what i was thinking, but the design feels pretty amateur. I was imagining a detailed alchemical table, or a desk with medieval instruments, etc. The portrait of Hermes trismegistus feels haphazardly placed. I think the \"in progress\" and \"kept\" \"lost\" screens should be integrated with the first abacus screen, where it should show progress on the milestones. could we make the entire design between these two cohesive? The offer should be its own page, while the abacus and milestone tracking a separate page i think." | The direction is the Magister's table, drawn far better: a detailed alchemical table or a desk with medieval instruments, with the figure placed with intent. Two pages: the offer is its own page; the Abacus page tracks the milestones and holds the states in progress, kept and lost. The two pages share one design. |
+| The Magister's table | "are there medieval games we could use as inspiration for styling? Maybe something like backgammon idk" | Open: medieval games as the model for the styling. |
+| Fortune's wheel | "this is interesting but hard to understand." | Rejected. |
+| The reading | "this also feels like it doesn't fit the format. We wager one category and track the milestones, whereas this feels like 9 different things." | Rejected. A wager is one category with milestones. |
+
+### The Ledger and the Census: the user's comments on the mock-ups (2026-11-27)
+
+Page: https://claude.ai/artifact/PkL33RDHgZ11Hpmokcn5H1 (source in `~/code/webciv-review/ledger-census/`). Thirteen threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Ledger A: the account | "i like a combination of A and B. Let's do slightly more detail in A, what is the empire list?" | Build A with somewhat more detail, joined with B (the short lines also in the top bar's hover card). A question about the door named "Empire list". |
+| Ledger A, the six tiles' coloured left bar | "i dont like this side bar coloring, lets do a different decorative flair" | No coloured side bar. Another flourish. |
+| Ledger A, the sheet's top bar | "i don't like this top bar" | The coloured bar across the top of the sheet goes. |
+| Ledger A, a tile's text | "text too small for large resolution" | Larger text at the large window. |
+| Ledger A, "Worth a look" | "this section doesn't seem very important." | Removed. |
+| Ledger B, the line "Building upkeep is your largest cost ..." | "this is unneeded." | Removed. |
+| Ledger B, the note "By town: the list this card shows today ..." | "this comment will be gone in the build right, lets remove it." | A designer's note, not part of the build. |
+| The chronicle | "this looks great." | Approved. |
+| The chronicle, a leader's chip | "chips too small in the large version, text could be bigger throughout too." | Larger chips and text at the large window. |
+| Census A, the left page | "this left side feels too random, but i like the flavour text. \"Flavour\" isn't needed, just write the flavour without marking it." | The left page goes. The flavour text stays. On this screen flavour is written without the "Flavour" label (an exception to hard rule 7, by the user's word). |
+| Census A, the right page | "maybe we just keep this section, with the heading from the left and a splash for each type of census." | Keep the ranking, with the heading, and one splash picture for each kind of census. |
+| Census A, the user's own row | "i like that the flavor text encourages you to feel like you're falling behind. flavour text here is great." | Approved. |
+| Census A, the whole sheet | "i'm not sure if this needs to be full screen, could we have it unfurl kind of liek the wonder screen? not the exact same layout, but i like how it shows as a popup and not a full screen, with a nice furling animation. Something of a similar effect, but don't reuse the exact wonder animation unfurl." | Not full screen. A pop-up that unfurls, in the manner of the wonder screen but with its own layout and its own animation. |
+
+- The user, 2026-11-27, on the third pass of the victory page and wagers (https://claude.ai/artifact/VPABHRrUqE2BEw4GCa8Mki), one comment: "this is much better. could we talk about how this should work in practice? The biggest discrepency is that i think the glass beads look different than the abacus. Are we wagering beads or just trying to achieve a certain milestone?" Also in chat, with a draft painting of Hermes Trismegistus (kept at `~/code/webciv-review/victory-mock/hermes-user-draft.png`): "i made this for the hermes trismegorius splash, not final, but a point of inspiration for you". Open: what a wager stakes. Under the rules as built, nothing is staked: the seat picks one wager and one milestone for 1, 2 or 3 beads, and a miss costs nothing.
+- The user, 2026-11-27, asked whether a seat should see which milestone a rival claimed: "yes, you should be able to see all milestones that rivals have claimed". Ruled: every seat's claimed wager and milestone is open to all. (Today a rival's number is open and its pick is hidden: a rule change for the wager build.)
