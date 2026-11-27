@@ -4401,3 +4401,43 @@ The user, 2026-11-27: "ok, lets add one more design pass: i want to combine the 
 
 - Open: a design pass with working mock-ups. One page that joins the bead race screen and the Abacus screen: the abacus, the wagers of the age, and every leader's progress, with victory progress as the focus. The beads on the top bar open it. It leaves out how a bead is gained. A reworked wager screen is part of it; each wager may have its own splash art, which the user will make.
 - Stated intent, not yet a ruling to build: wagers become the only way to gain a bead, and the science projects that gain beads are removed. To reconcile with `docs/plans/fifth-age-2026-11-26.md`, which gives beads from other sources (the Multiplication technology, the Navy Royal, the captor of a Projection town).
+
+### Age IV technologies, improvements and card tiers: the user's comments (2026-11-27)
+
+Page: https://claude.ai/artifact/5Z57Xtox7tcBDaoN8xJWER (source `docs/plans/age-four-and-tiers-2026-11-27.md`). 28 threads, in the user's words, with the place each was pinned. The row a comment sits on is found from the document's tables; the designer maps each one in the document itself.
+
+**E.2 The Observatory and the Printing House**
+- Table row 1: "good"
+- Table row 2 (two comments): "we don't need two science buildings of the age, especially too game defining ones. Let's make this a cultural/economic building" and "+10% culture, trade routes leaving this city gain +3 gold and +3 culture."
+- Row "+2 production, +10% production in its town, +15% production toward units. It takes the Printing House's production": "remove the +15% production towards units. +4 production, +10% production in its town."
+- Row "Natural Philosophy (3,250). The name fits, and a thin technology gains a building": "sure"
+- Row "The Astrolabe. An inland empire then gets something from The Astrolabe": "let's remove the turning heavens. My thoughts on this: I want to re-orient these projects around the alchemy theme. Maybe these become strong empire buildings that fit the theme and don't award a bead, wdyt?"
+
+**E.3 A better unlock for each thin technology**
+- Row "Crossbowman. Mines +1 production (moved from Geomancy). Lumber mills +1 production (new, part M)": "great"
+- Row "Trebuchet, shows Niter, Observatory": "great"
+- Row "One more trade route. Units move twice as far along roads. ...": "How about: 2 more trade routes, trade routes gain +3 gold. Units move twice as far along roads."
+- Row "Bank: +4 gold and +20% gold. The route condition goes. One less thing to read": "good"
+- Row "Inquisitor with two charges. Apostles gain +1 charge. Missions (ruling A ...) ...": "Should missions appear earlier? Lets try this for now. Keep the missions at half strength, i think they're somewhat abusable for the faith player. In terms of counterplay, I think there should be a corresponding age 4 empire building that decreases the pressure from roads, trade routes and missions. A civilization at war with you should also be able to pillage the missions."
+- Row "The same, and quarries +1 production (part M)": "great"
+
+**E.4 Geomancy**
+- Row "+3 authority, the same shape as Code of Laws. Your gold buys 50% more hexes. ...": "how about: +3 authority. New cities start with +3 population and +3 hexes."
+
+**E.5 Surveying, the age II charter technology**
+- "I meant the action, sorry. the current surveying charter is fine."
+
+**M.2 The proposed ladder**
+- Rows "Quarries +1 production" (twice), "Mines +1 production", "Lumber mills +1 production (the sawmill)", "Mines +1 production (moved from Geomancy) and lumber mills +1 production": "great" on each of the five.
+
+**L.5 Options, simplest first**
+- "Option 1: slower growth, no cap (recommended for the counters).": "these are good, unless otherwise noted"
+- Row "+1% science and culture for every rank earned, at most +30%": "this ones fine" and "ranks are earned slowly"
+- Row "+1 faith and +1 culture for each rite started, and again for each ten turns kept": "keep this one."
+- Row "+1 production and +1 gold each time a town grows past its largest size": "this is fine as is."
+- "Option 3: move the 'pays twice' cards from tier 3 to tier 4. Candidates, two for each deck:": "are these in the game currently? These are good to move to tier 4"
+- Row "You may build a second copy of every empire building": "this one keep in tier 3"
+- Row "The bonuses your Orders give to improved tiles are doubled": "let's buff this: the bonuses your _cards_ give to improved tiles are doubled. Includes great people and wonders and doctrines."
+- "What fills tier 3: plain tier 4 cards moved down. ...": "great"
+- Row "Your ships gain +6 strength and +1 movement": "+4 strength"
+- The section heading: "do both option 1 and 3."
