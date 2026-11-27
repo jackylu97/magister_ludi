@@ -4552,3 +4552,4 @@ Page: https://claude.ai/artifact/YXaYkP3g6dH5KhpVHjvUSF (second version). The us
 | The offer page, a wager's panel | "Could we maybe make these borders more interesting. maybe lean into the arcane angle here." | The panels' borders get arcane ornament. |
 | The Abacus page, the ribbon | "let's decorate this ribbon and render it in the background of the abacus." | The ribbon is decorated and passes behind the abacus. |
 | The Abacus page, the wager panel | "keep the same decoration here." | The Abacus page's wager panels carry the same decoration as the offer page's. |
+- The user, 2026-11-27, on the built Ledger's heading "Technologies", which held the leftover lines (science from citizens, the happiness penalty, the empire stage) and read −31 gold; asked whether to split out a "Happiness" row and name the rest "Other": "happiness yes". Ruled: a "Happiness" row of its own, and the rest under "Other".
