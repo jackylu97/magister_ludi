@@ -1,3 +1,4 @@
+import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
 /**
  * **Devotion's Doctrines** (`docs/plans/doctrines-build-triage.md`): batch DT4's
  * three that need no new shape, and batch DT5's five that need only the offer's gate.
@@ -351,7 +352,7 @@ describe('The Rites of Zhou', () => {
 describe('The Saint Peter’s Indulgence', () => {
   /** The percent the card puts on a town's row. */
   const toward = (state: GameState, city: City, id: string): number =>
-    cardProduction(state, city, 'building', undefined, id as never)
+    (id === 'greatWork' ? cardGreatWorkBonuses(state, city) : cardProduction(state, city, 'building', undefined, id as never))
       .filter((line) => line.card === 'theSaintPetersIndulgence')
       .reduce((sum, line) => sum + line.percent, 0);
 
@@ -363,32 +364,32 @@ describe('The Saint Peter’s Indulgence', () => {
     return { state, city, player };
   }
 
-  it('gives +1% toward the Magnum Opus for every 150 faith spent, in whole helpings', () => {
+  it('gives +1% toward the Great Work for every 150 faith spent, in whole helpings', () => {
     const { state, city, player } = board();
-    expect(toward(state, city, 'theMagnumOpus')).toBe(0);
+    expect(toward(state, city, 'greatWork')).toBe(0);
     player.faithSpent = 149;
     bumpRevision(state);
-    expect(toward(state, city, 'theMagnumOpus')).toBe(0);
+    expect(toward(state, city, 'greatWork')).toBe(0);
     player.faithSpent = 150;
     bumpRevision(state);
-    expect(toward(state, city, 'theMagnumOpus')).toBe(1);
+    expect(toward(state, city, 'greatWork')).toBe(1);
     player.faithSpent = 449;
     bumpRevision(state);
-    expect(toward(state, city, 'theMagnumOpus')).toBe(2);
+    expect(toward(state, city, 'greatWork')).toBe(2);
   });
 
   it('has no cap', () => {
     const { state, city, player } = board();
     player.faithSpent = 30_000;
     bumpRevision(state);
-    expect(toward(state, city, 'theMagnumOpus')).toBe(200);
+    expect(toward(state, city, 'greatWork')).toBe(200);
   });
 
-  it('reads the Magnum Opus and nothing else', () => {
+  it('reads the Great Work and nothing else', () => {
     const { state, city, player } = board();
     player.faithSpent = 1500;
     bumpRevision(state);
-    expect(toward(state, city, 'theMagnumOpus')).toBe(10);
+    expect(toward(state, city, 'greatWork')).toBe(10);
     expect(toward(state, city, 'granary')).toBe(0);
     expect(toward(state, city, 'observatory')).toBe(0);
     expect(
@@ -402,14 +403,14 @@ describe('The Saint Peter’s Indulgence', () => {
     const { state, city, player } = board();
     player.faithPool = 1000;
     spendFaith(state, player, 300);
-    expect(toward(state, city, 'theMagnumOpus')).toBe(2);
+    expect(toward(state, city, 'greatWork')).toBe(2);
   });
 
-  it('reaches the town’s production list as a labelled line', () => {
+  it('reaches the town’s Great Work bonus list as a labelled line', () => {
     const { state, city, player } = board();
     player.faithSpent = 600;
     bumpRevision(state);
-    const lines = productionModifiers(state, city, { kind: 'building', id: 'theMagnumOpus' as never });
+    const lines = cardGreatWorkBonuses(state, city);
     const line = lines.find((one) => one.source.includes('The Saint Peter'));
     expect(line).toBeDefined();
     expect(line!.percent).toBe(4);

@@ -1,3 +1,4 @@
+import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
@@ -70,13 +71,13 @@ describe('Generic population commissions', () => {
     fourth.population = 19;
     const card = 'theMasterPlan';
     holdCommission(state, card);
-    const opus = { kind: 'building', id: 'theMagnumOpus' } as const;
+    const work = { kind: 'project', id: 'greatWork' } as const;
     const ordinary = { kind: 'building', id: 'granary' } as const;
-    const modifiers = (city: typeof fourth, toward: typeof opus | typeof ordinary) =>
-      productionModifiers(state, city, toward).filter((line) => line.card === card).map((line) => line.percent);
+    const modifiers = (city: typeof fourth, toward: typeof work | typeof ordinary) =>
+      (toward.kind === 'project' ? cardGreatWorkBonuses(state, city) : productionModifiers(state, city, toward)).filter((line) => line.card === card).map((line) => line.percent);
     expect(commissionProgress(state, 0, card)[0]).toMatchObject({ have: 3, need: 4, met: false });
     expect(runCommissions(state)).toEqual([]);
-    expect(modifiers(fourth, opus)).toEqual([]);
+    expect(modifiers(fourth, work)).toEqual([]);
 
     fourth.population = 20;
     bumpRevision(state);
@@ -88,9 +89,9 @@ describe('Generic population commissions', () => {
     state.turn += 1;
     bumpRevision(state);
     expect(runCommissions(state)).toEqual([]);
-    expect(modifiers(fourth, opus)).toEqual([40]);
+    expect(modifiers(fourth, work)).toEqual([40]);
     expect(modifiers(fourth, ordinary)).toEqual([]);
-    expect(modifiers(rival, opus)).toEqual([]);
+    expect(modifiers(rival, work)).toEqual([]);
   });
 
   it('prices the growth of four separate towns when drafting The Master Plan', () => {
@@ -99,7 +100,8 @@ describe('Generic population commissions', () => {
     const player = state.players[0]!;
     const card = 'theMasterPlan';
     player.statecraft.orders.push(card);
-    towns[0]!.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
+    player.techsResearched.push('alchemy');
+    towns[0]!.queue = [{ kind: 'project', id: 'greatWork', workYield: 'production' }];
     for (const town of towns) town.population = 10;
     bumpRevision(state);
     const far = explainCommission(card, valueContext(state, player))!.total;
@@ -175,34 +177,29 @@ describe('Generic Order effects', () => {
   });
 
 
-  it('counts citizens across the empire and pays only where the Magnum Opus is first in the queue', () => {
+  it('pays the capital for empire citizens and defends only the Projection city', () => {
     const state = bareState(20, 10);
     const capital = foundCityAt(state, 0, at(state, 3, 5));
-    const opusTown = foundCityAt(state, 0, at(state, 8, 5));
+    const projection = foundCityAt(state, 0, at(state, 8, 5));
     const rival = foundCityAt(state, 1, at(state, 13, 5));
     capital.population = 5;
-    opusTown.population = 4;
+    projection.population = 4;
     rival.population = 20;
-    const opus = { kind: 'building', id: 'theMagnumOpus' } as const;
-    opusTown.queue = [opus];
+    state.players[0]!.work = { points: 19200, boons: [], projection: { cityId: projection.id, startedTurn: state.turn, endsTurn: state.turn + 7 } };
     seatOrders(state, 'theGrandDesign', 'theLastWalls');
-
-    const production = () => explainCardCityYields(state, opusTown)
-      .filter((line) => line.card === 'theGrandDesign')
-      .map((line) => line.production);
-    const defence = () => cardCityStat(state, opusTown, 'defense')
-      .filter((line) => line.card === 'theLastWalls')
-      .map((line) => line.amount);
-    expect(production()).toEqual([4]);
+    const production = (city: typeof capital) => explainCardCityYields(state, city)
+      .filter(line => line.card === 'theGrandDesign').map(line => line.production);
+    const defence = () => cardCityStat(state, projection, 'defense')
+      .filter(line => line.card === 'theLastWalls').map(line => line.amount);
+    expect(production(capital)).toEqual([4]);
+    expect(production(projection)).toEqual([]);
     expect(defence()).toEqual([15]);
-    expect(explainCardCityYields(state, capital).some((line) => line.card === 'theGrandDesign')).toBe(false);
-    expect(cardCityStat(state, capital, 'defense').some((line) => line.card === 'theLastWalls')).toBe(false);
-
-    opusTown.queue = [{ kind: 'building', id: 'granary' }, opus];
+    expect(cardCityStat(state, capital, 'defense').some(line => line.card === 'theLastWalls')).toBe(false);
+    delete state.players[0]!.work!.projection;
     bumpRevision(state);
-    expect(production()).toEqual([]);
     expect(defence()).toEqual([]);
   });
+
 });
 
 describe('The General Summons', () => {

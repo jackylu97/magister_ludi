@@ -11,16 +11,27 @@ export function buyingPowerWords(pricePercent: number): string {
 
 /** Apply all buying power to the same price. Round once, after combining
  * the bonuses, so the cost is independent of the order in which they appear. */
+export type PurchaseModifier = { source: string } & (
+  { percent: number; extraBuyingPower?: never } | { extraBuyingPower: number; percent?: never }
+);
+
 export function purchaseDiscountLines(
   base: number,
-  modifiers: readonly { source: string; percent: number }[],
+  modifiers: readonly PurchaseModifier[],
   minimum = 0,
 ): { source: string; amount: number }[] {
   const lines: { source: string; amount: number }[] = [];
   let surcharge = 0;
   let extra = 0;
   const sources: string[] = [];
-  for (const { source, percent } of modifiers) {
+  for (const modifier of modifiers) {
+    const { source } = modifier;
+    if (modifier.extraBuyingPower !== undefined) {
+      extra += modifier.extraBuyingPower;
+      sources.push(source);
+      continue;
+    }
+    const { percent } = modifier;
     if (percent < 0) {
       extra += buyingPower(percent);
       sources.push(source);

@@ -43,7 +43,7 @@ copy has a new identity, so reference render plans still calculate independently
 For a manual CPU profile from a saved position, run:
 
 ```sh
-npx vite-node scripts/profile-bot-continuation.ts six-standard 117 2 /tmp/bot-profile 3 profile
+npx vite-node scripts/profile-bot-continuation.ts six-standard 113 2 /tmp/bot-profile 3 profile
 ```
 
 The arguments are recording, starting turn, turns to play, output prefix, runs

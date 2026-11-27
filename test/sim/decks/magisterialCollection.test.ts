@@ -1,3 +1,4 @@
+import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
 /**
  * **Magisterial batch MG4: the collection and the wonder commissions**
  * (`docs/plans/magisterial-themes-triage.md`). This file checks the new
@@ -178,7 +179,7 @@ describe('Magisterial batch MG4: the rows', () => {
     ]);
     expect(said(EIGHTH_WONDER)[1]).toMatch(/^Goal: complete 1 wonder\. Reward: /);
     expect(said(WONDER_OF_THE_AGE)[1]).toBe(
-      'Goal: put 1500 production into wonders or the Magnum Opus. Reward: +250 culture, and one more Wildcard chair',
+      'Goal: put 1500 production into wonders. Reward: +250 culture, and one more Wildcard chair',
     );
   });
 });
@@ -204,26 +205,26 @@ describe('Magisterial batch MG4: the Orders held', () => {
     expect(commissionFigure(state, 0, 'ordersHeld')).toBe(5);
   });
 
-  it('The Universal Library speeds the Magnum Opus by 2% for each Order held, at most +40%, and nothing else', () => {
+  it('The Universal Library speeds the Great Work by 2% for each Order held, at most +40%, and nothing else', () => {
     const state = bareState(20, 10);
     const city = town(state, 0, 3, 5);
     slot(state, 0, UNIVERSAL_LIBRARY);
     const toward = (id: string): number =>
-      cardProduction(state, city, 'building', undefined, id as never)
+      (id === 'greatWork' ? cardGreatWorkBonuses(state, city) : cardProduction(state, city, 'building', undefined, id as never))
         .filter((line) => line.card === UNIVERSAL_LIBRARY)
         .reduce((sum, line) => sum + line.percent, 0);
     // The card counts itself.
-    expect(toward('theMagnumOpus')).toBe(2);
+    expect(toward('greatWork')).toBe(2);
     // Nine more held and not seated: ten in all.
     hold(state, 0, ...fillers(9));
-    expect(toward('theMagnumOpus')).toBe(20);
+    expect(toward('greatWork')).toBe(20);
     playerById(state, 0)!.statecraft.doctrines.push(DOCTRINE_IDS[0]!);
     bumpRevision(state);
-    expect(toward('theMagnumOpus')).toBe(20);
+    expect(toward('greatWork')).toBe(20);
     // Thirty in all, and the bonus stops at twenty helpings.
     hold(state, 0, ...fillers(29));
     expect(ordersHeldCount(state, 0)).toBe(30);
-    expect(toward('theMagnumOpus')).toBe(40);
+    expect(toward('greatWork')).toBe(40);
     // Only the Opus.
     expect(toward('granary')).toBe(0);
   });

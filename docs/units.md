@@ -225,14 +225,14 @@ column, which is carried through every regeneration.
 | Bireme | navalLight | 40 | — | — | 5 | 100 | 2 | line | 73 | — | Wayfinding | Galley | hit and run |  |
 | Galley | navalLight | 52 | — | — | 5 | 100 | 2 | line | 126 | — | Shipwrights | Caravel | hit and run |  |
 | Caravel | navalLight | 65 | — | — | 6 | 100 | 2 | heavy | 534 | — | The Astrolabe | Corvette | hit and run |  |
-| Corvette | navalLight | 78 | — | — | 6 | 100 | 2 | heavy | 534 | — | — | — | awaits its node · hit and run |  |
+| Corvette | navalLight | 78 | — | — | 6 | 100 | 2 | heavy | 918 | — | The Art of Navigation | — | hit and run |  |
 | War Galley | navalHeavy | 45 | — | — | 3 | 100 | 2 | heavy | 104 | — | Wayfinding | Tower Ship | blockades |  |
 | Tower Ship | navalHeavy | 58 | — | — | 3 | 100 | 2 | engine | 208 | — | Shipwrights | Carrack | blockades |  |
 | Carrack | navalHeavy | 72 | — | — | 3 | 100 | 2 | engine | 615 | — | The Astrolabe | Ship of the Line | blockades |  |
-| Ship of the Line | navalHeavy | 88 | — | — | 3 | 100 | 2 | engine | 806 | — | — | — | awaits its node · blockades |  |
+| Ship of the Line | navalHeavy | 88 | — | — | 3 | 100 | 2 | engine | 1056 | — | The Art of Navigation | — | blockades |  |
 | Fire Ship | navalRanged | 40 | 50 | 2 | 4 | 100 | 2 | heavy | 181 | — | Shipwrights | Gun Galley | — |  |
 | Gun Galley | navalRanged | 52 | 62 | 2 | 4 | 100 | 2 | engine | 615 | — | The Astrolabe | Frigate | — |  |
-| Frigate | navalRanged | 66 | 80 | 2 | 4 | 100 | 2 | engine | 806 | — | — | — | awaits its node · bombards |  |
+| Frigate | navalRanged | 66 | 80 | 2 | 4 | 100 | 2 | engine | 1056 | — | The Art of Navigation | — | bombards |  |
 | The Alexandrian Galley | navalLight | 54 | — | — | 5 | 100 | 3 | line | 73 | — | — | Caravel | hit and run |  |
 
 ### Civilian — 6 rows

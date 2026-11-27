@@ -66,7 +66,7 @@ export function bareState(width = 12, height = 10, wild = false): GameState {
   // the same kind of derivation: half the fixtures in these files are built out
   // of walls of ocean, and a seat holding The Astrolabe walks through them.
   const ruleNodes = new Set<TechId>(
-    TECH_IDS.filter((id) => (techDef(id).effects ?? []).length > 0),
+    TECH_IDS.filter((id) => (techDef(id).effects ?? []).length > 0 || techDef(id).age === 5 || id === 'alchemy'),
   );
   const ocean = ABILITY_TECH.get('oceanGoing');
   if (ocean !== undefined) ruleNodes.add(ocean);

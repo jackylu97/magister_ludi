@@ -683,8 +683,8 @@ describe('the schema, as landed', () => {
     // The Dominion and Magisterial revisions add twelve more live Orders between them.
     // The Open Market adds one live Commerce Order.
     // The Scientific and Devotion passes add 21 live Orders between them.
-    expect(live).toBe(587);
-    expect(ORDER_IDS.filter((id) => orderIsDealt(id))).toHaveLength(587);
+    expect(live).toBe(596);
+    expect(ORDER_IDS.filter((id) => orderIsDealt(id))).toHaveLength(596);
   });
 
   /**
@@ -758,8 +758,8 @@ describe('the schema, as landed', () => {
     // rung's count; which type each chair is, is `statecraft.test.ts`' and
     // `typedChairs.test.ts`'. Since batch G1 (the user's ruling of 2026-11-10)
     // the tier-10 rung has six chairs, one more than the rung below it.
-    expect(TIER_LADDER.map((rung) => rung.drafts)).toEqual([0, 4, 10, 18, 26]);
-    expect(TIER_LADDER.map((rung) => rung.chairs)).toEqual([3, 5, 6, 8, 11]);
+    expect(TIER_LADDER.map((rung) => rung.drafts)).toEqual([0, 4, 10, 18, 26, 34]);
+    expect(TIER_LADDER.map((rung) => rung.chairs)).toEqual([3, 5, 6, 8, 11, 11]);
     expect(TIER_LADDER).toHaveLength(BANDS.length);
     // The later rungs banked a reward hand until batch C3 removed the reward
     // hands. What pairs with a government tier now is a Doctrine tier, one to
@@ -786,9 +786,9 @@ describe('the schema, as landed', () => {
     expect(bandTierAt(26)).toBe(4);
     // The old rungs at 29, 38 and 45 are now simply past the last one.
     expect(bandTierAt(29)).toBe(4);
-    expect(bandTierAt(38)).toBe(4);
-    expect(bandTierAt(45)).toBe(4);
-    expect(bandTierAt(400)).toBe(4);
+    expect(bandTierAt(38)).toBe(5);
+    expect(bandTierAt(45)).toBe(5);
+    expect(bandTierAt(400)).toBe(5);
   });
 
   it('draws rarity first at 60 / 30 / 10, and a pass moves points out of common', () => {
@@ -907,7 +907,7 @@ describe('the leader pools', () => {
 
 describe('the design doc’s numbers', () => {
   it('bands: the five rungs, their draft counts and their chairs are the ladder', () => {
-    const rows = docTable('### Five content bands, independent of government form');
+    const rows = docTable('### Six content bands, independent of government form');
     expect(rows.length).toBe(TIER_LADDER.length);
     rows.forEach((row, index) => {
       const unlock = row[2]!;

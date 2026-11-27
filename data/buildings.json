@@ -2228,7 +2228,8 @@
         "family": "artist",
         "onComplete": 25,
         "perTurn": 3
-      }
+      },
+      "retired": true
     },
     "specularium": {
       "name": "Glasshouse",
@@ -3477,6 +3478,63 @@
         "onComplete": 10,
         "perTurn": 2
       }
+    },
+    "athanor": {
+      "name": "Athanor",
+      "category": "production",
+      "size": "large",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "effects": [
+        {
+          "kind": "greatWorkBonus",
+          "percent": 50,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "athanor"
+          }
+        }
+      ]
+    },
+    "theNavyRoyal": {
+      "name": "The Navy Royal",
+      "category": "gold",
+      "size": "large",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "purchaseOnly": true,
+      "purchase": {
+        "currency": "gold",
+        "cost": 4800
+      },
+      "oncePerEmpire": true,
+      "empireBuilding": true,
+      "requiresBuilding": "harbour",
+      "requiresSite": {
+        "test": "coastal"
+      },
+      "effects": [
+        {
+          "kind": "percentYields",
+          "yield": "gold",
+          "percent": 40,
+          "stage": "empire"
+        }
+      ],
+      "onComplete": [
+        {
+          "grant": "bead",
+          "bead": "beadNavyRoyal"
+        }
+      ]
     }
   },
   "projects": {
@@ -3503,6 +3561,13 @@
         "culture": 5
       },
       "note": "A way to turn spare production into culture when a city has little left worth building."
+    },
+    "greatWork": {
+      "name": "The Great Work",
+      "cost": 1,
+      "pays": {},
+      "greatWork": true,
+      "note": "Choose production, science or culture to contribute. This city stops normal production."
     }
   }
 }

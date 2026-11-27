@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  type Band,
+  BANDS,
   type CardEffect,
   type DeckId,
   type OrderRarity,
@@ -240,7 +240,7 @@ describe('the orders and doctrines doc mirrors the data', () => {
     for (const id of ORDER_IDS) {
       const def = orderDef(id);
       expect(Object.values(MARKS), id).toContain(def.rarity);
-      expect([0, 1, 2, 3, 4] as Band[], id).toContain(def.band);
+      expect(BANDS, id).toContain(def.band);
       expect(Array.isArray(def.decks), id).toBe(true);
       for (const deck of def.decks) expect(DECK_IDS, `${id}: ${deck}`).toContain(deck);
     }

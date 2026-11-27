@@ -207,6 +207,7 @@ export const BAND_NUMERAL: Readonly<Record<Band, string>> = {
   2: 'II',
   3: 'III',
   4: 'IV',
+  5: 'V',
 };
 
 /** The words at a face's foot: its deck, both of its decks, or "Generic" for a card of none. */

@@ -1,0 +1,174 @@
+{
+  "source": "wager-study-results-2026-11-26.json",
+  "method": "75%, 100%, 125% of each metric median; round to positive, distinct integers",
+  "ages": {
+    "1": {
+      "score": {
+        "seats": 27,
+        "median": 413
+      }
+    },
+    "2": {
+      "score": {
+        "seats": 27,
+        "median": 943
+      },
+      "sixYields": {
+        "seats": 27,
+        "median": 624.965
+      },
+      "scienceCulture": {
+        "seats": 27,
+        "median": 3646.279999999999
+      },
+      "faithGold": {
+        "seats": 27,
+        "median": 2651.88
+      },
+      "purchases": {
+        "seats": 27,
+        "median": 1344
+      },
+      "population": {
+        "seats": 27,
+        "median": 43
+      },
+      "cityProduction": {
+        "seats": 27,
+        "median": 54
+      },
+      "buildings": {
+        "seats": 27,
+        "median": 26
+      },
+      "improvements": {
+        "seats": 27,
+        "median": 31
+      },
+      "luxuries": {
+        "seats": 27,
+        "median": 6
+      },
+      "routeYields": {
+        "seats": 27,
+        "median": 14
+      },
+      "peopleYields": {
+        "seats": 27,
+        "median": 20
+      },
+      "armyStrength": {
+        "seats": 27,
+        "median": 706
+      }
+    },
+    "3": {
+      "score": {
+        "seats": 27,
+        "median": 1609
+      },
+      "sixYields": {
+        "seats": 27,
+        "median": 1030.5
+      },
+      "scienceCulture": {
+        "seats": 27,
+        "median": 4191.1842499999975
+      },
+      "faithGold": {
+        "seats": 27,
+        "median": 3486.1029999999996
+      },
+      "purchases": {
+        "seats": 27,
+        "median": 1959
+      },
+      "population": {
+        "seats": 27,
+        "median": 57
+      },
+      "cityProduction": {
+        "seats": 27,
+        "median": 70.47
+      },
+      "buildings": {
+        "seats": 27,
+        "median": 21
+      },
+      "improvements": {
+        "seats": 27,
+        "median": 43
+      },
+      "luxuries": {
+        "seats": 27,
+        "median": 7
+      },
+      "routeYields": {
+        "seats": 27,
+        "median": 93.5
+      },
+      "peopleYields": {
+        "seats": 27,
+        "median": 53
+      },
+      "armyStrength": {
+        "seats": 27,
+        "median": 990
+      }
+    },
+    "4": {
+      "score": {
+        "seats": 6,
+        "median": 3051.0
+      },
+      "sixYields": {
+        "seats": 6,
+        "median": 3678.7119999999995
+      },
+      "scienceCulture": {
+        "seats": 6,
+        "median": 4105.14
+      },
+      "faithGold": {
+        "seats": 6,
+        "median": 1380.25
+      },
+      "purchases": {
+        "seats": 6,
+        "median": 1410.5
+      },
+      "population": {
+        "seats": 6,
+        "median": 92.5
+      },
+      "cityProduction": {
+        "seats": 6,
+        "median": 251.3985
+      },
+      "buildings": {
+        "seats": 6,
+        "median": 17.0
+      },
+      "improvements": {
+        "seats": 6,
+        "median": 61.0
+      },
+      "luxuries": {
+        "seats": 6,
+        "median": 7.5
+      },
+      "routeYields": {
+        "seats": 6,
+        "median": 243.375
+      },
+      "peopleYields": {
+        "seats": 6,
+        "median": 423.0
+      },
+      "armyStrength": {
+        "seats": 6,
+        "median": 1032.0
+      }
+    }
+  }
+}

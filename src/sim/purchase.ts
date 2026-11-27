@@ -407,6 +407,11 @@ export function explainPurchaseCost(
     const lines = explainCulturePrice(state, playerId, city, item.id);
     return { currency, lines, total: foldUnitCost(lines) };
   }
+  if (item.kind === 'building' && buildingDef(item.id).purchase?.cost !== undefined) {
+    const lines = [{ source: buildingDef(item.id).name, amount: buildingDef(item.id).purchase!.cost! }];
+    applyRiders(state, playerId, cityId, item, currency, lines);
+    return { currency, lines, total: foldUnitCost(lines) };
+  }
   if (bank !== undefined && item.kind === 'unit') {
     const spec = unitDef(item.id).purchase!;
     // **A row that mirrors another is priced off it, here and nowhere else**
@@ -1248,9 +1253,9 @@ function clausesBeforeTheBank(
     // so it is asked the tree's own question directly, which is exactly what the
     // augur's branch below does one bank over.
     if (isPurchaseOnly(bought)) {
-      if (!isUnlocked(state, playerId, bought.kind, bought.id)) {
-        return `${name} is not open to ${player.name} yet`;
-      }
+      if (!isUnlocked(state, playerId, bought.kind, bought.id)) return `${name} is not open to ${player.name} yet`;
+      const blocked = buildError(state, playerId, bought.kind, bought.id, city, { purchasing: true });
+      if (blocked !== null) return blocked;
     } else {
       // **With the town in hand**, which is the register's own rule (CLAUDE.md:
       // a caller that has a city passes it). It buys the clauses that are about

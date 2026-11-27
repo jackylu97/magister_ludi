@@ -37,7 +37,8 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 | Tier II | 23 | 0 | 0 | 23 |
 | Tier III | 14 | 0 | 0 | 14 |
 | Tier IV | 10 | 0 | 0 | 10 |
-| **All** | **72** | **0** | **0** | **72** |
+| Tier V | 1 | 0 | 0 | 1 |
+| All | 73 | 0 | 0 | 73 |
 | Shared | 23 | 0 | 0 | 23 |
 
 **By type** (the chair a card fits):
@@ -49,11 +50,11 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 | Tier II | 1 | 4 | 13 | 5 |
 | Tier III | 0 | 3 | 4 | 7 |
 | Tier IV | 0 | 3 | 5 | 2 |
-| **All** | **3** | **18** | **35** | **16** |
+| Tier V | 0 | 0 | 0 | 1 |
+| All | 3 | 18 | 35 | 17 |
 | Shared | 1 | 2 | 15 | 5 |
 
 The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Both take no chair.
-
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
@@ -180,7 +181,7 @@ Tiers III and IV have no Military cards. Earlier tiers and the partner deck supp
 |---|---|---|
 | **The Union of Lublin** | council | You also gain the abilities of the other two governments of your tier. |
 | **The Kitabkhana** | patrons | Spending a great person grants 200 renown for each age you have reached. |
-| **The Gobelins** | landscape | Each great-person work in your borders gives +10% production toward the Magnum Opus, at most +50%. |
+| **The Gobelins** | landscape | +10% to Great Work points sent by your towns per hex carrying a great person's work in your borders (at most +50%). |
 | **The Escorial** | monuments | Completing a wonder gives you a free great-person draft. |
 
 **Orders:**
@@ -189,14 +190,21 @@ Tiers III and IV have no Military cards. Earlier tiers and the partner deck supp
 |---|---|---|---|---|
 | **The Privy Council** | rare | implemented | The cards in your Wildcard chairs pay their yields twice. | Wildcard |
 | **The Immortals** | rare | implemented | The legacies of your great people count twice. | Civic |
-| **The Last Commission** | rare | implemented | Spending a great person adds 150 production to your Magnum Opus for each age you have reached. | Economic |
+| **The Last Commission** | rare | implemented | Spending a great person (at most once a turn, only while a city funds the Great Work) adds 150 Great Work points for each age you have reached. | Economic |
 | **The Processional Way** | rare | implemented | Hexes beside two or more great-person works give +10 culture and +10 science. | Civic |
 | **The Pull of the Masters** | rare | implemented | Each turn, each great-person work takes one unworked hex beside it from a rival town. | Economic |
 | **Commission: The Ideal City** | rare | implemented | Goal: have one town hold two wonders and work two great-person works. Reward: that town's culture, science and production are doubled. | Wildcard |
-| **The Universal Library** | rare | implemented | The city building the Magnum Opus gains +2% production toward it for each Order you hold, seated or not, at most +40%. | Economic |
+| **The Universal Library** | rare | implemented | +2% to Great Work points sent by your towns per Order you hold, seated or not (at most +40%). | Economic |
 | **The Polymath's Study** | rare | implemented | Your towns gain +8% science and production for each different deck among the cards you hold, at most +40%. | Civic |
 | **The Grand Retrospective** | rare | implemented | On draft: gain 40 culture, science and production for each wonder, great-person work and Order you hold. | Civic |
 | **The Nine Jewels** | rare | implemented | On draft: gain two free great-person drafts. | Civic |
+
+## Tier V
+
+| Card | Rarity | Status | Ability | Type |
+|---|---|---|---|---|
+| **Commission: The Theatre of the World** | common | implemented | Goal: hold 20 Orders, seated or not. Reward: a bead, and a great person to call. | Wildcard |
+
 ## Shared with another deck
 
 These rows live in `data/decks/common.json`. A seat holding Magisterial or the deck named beside each one may draw it, so a change here is felt in two decks. Each pair of decks keeps a shared card at Tier I or earlier (ruling (qqqqqq) 14).

@@ -596,7 +596,7 @@ describe('the register', () => {
   it('registers the places where a card grants experience or a rank', () => {
     // A draft can train units already in the field. A new unit or an end-of-turn drill can also grant experience.
     expect(sitesOf(/(?<!function )\bgrantExperience\(/)).toEqual([
-      'cities.ts#raiseOnDraft',
+      'cities.ts#payImmediateGrants',
       'cities.ts#realiseItem',
       'evaluator.ts#drillUnits',
       'evaluator.ts#payWindfallGrants',
@@ -611,7 +611,7 @@ describe('the register', () => {
     // Each caller settles the ranks it awarded so rank rewards and the lifetime count agree.
     expect(sitesOf(/(?<!function )\bsettleRanksEarned\(/)).toEqual([
       'cities.ts#foundCityAt',
-      'cities.ts#raiseOnDraft',
+      'cities.ts#payImmediateGrants',
       'cities.ts#realiseItem',
       'combat.ts#applyCombat',
       'combat.ts#applyCombat',

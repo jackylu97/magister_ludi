@@ -293,7 +293,7 @@ describe('research', () => {
     expect(researchGlance(state, player).next).toBe(techDef(second!).name);
   });
 
-  it('says when nothing is chosen, and when the tree is finished', () => {
+  it('keeps research available for Multiplication after all finite technologies', () => {
     const state = solo();
     const player = seatOf(state);
     player.researching = null;
@@ -302,9 +302,9 @@ describe('research', () => {
     expect(researchTurnsMark(choosing)).toBe('—');
     player.techsResearched = [...TECH_IDS];
     const finished = researchGlance(state, player);
-    expect(finished.stage).toBe('finished');
-    expect(finished.fraction).toBe(1);
-    expect(researchTurnsMark(finished)).toBe('✦');
+    expect(finished.stage).toBe('choosing');
+    expect(finished.fraction).toBe(0);
+    expect(researchTurnsMark(finished)).toBe('—');
   });
 });
 

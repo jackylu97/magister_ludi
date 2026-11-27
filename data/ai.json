@@ -326,7 +326,7 @@
       "vsMoreTechs": 0.5,
       "shoreRaid": 0.5,
       "connectedTown": 0.3,
-      "opusSiege": 60
+      "siegeProductionBlock": 60
     },
     "scientific": {
       "traitLine": 0.3,
@@ -340,8 +340,7 @@
       "upgradeHeals": 0.1,
       "upgradeIgnoresResource": 0.1,
       "upgradeStrength": 0.1,
-      "opusBreach": 30,
-      "opusEarly": 0.05,
+      "workBreach": 30,
       "closedBook": 0.05,
       "prototypes": 3,
       "worksCountAs": 4,
@@ -383,7 +382,7 @@
       "followerSight": 1,
       "parishTurns": 10,
       "sitesOverHorizon": 1,
-      "opusInterdict": 60,
+      "workInterdict": 60,
       "faithfulPeace": 10,
       "beliefSlotShare": 0.5
     },
@@ -391,7 +390,7 @@
       "wonderFrontShare": 0.15,
       "lostRaceShare": 0.25,
       "claimedHexShare": 0.5,
-      "opusShare": 0.5,
+      "workFundingShare": 0.5,
       "workBesideShare": 0.3
     },
     "citizenLevy": {
@@ -482,6 +481,27 @@
         "progress": 1
       }
     }
+  },
+  "greatWork": {
+    "missingBeadsScienceCost": 2,
+    "productionOpportunityCost": 0.25,
+    "switchMargin": 1.1,
+    "projectionPopulation": 1,
+    "projectionFriendlyStrength": 1,
+    "projectionEnemyStrength": 2,
+    "projectionThreatRadius": 6,
+    "defenceRadius": 2,
+    "rivalProjectionPriority": 10000,
+    "boons": {
+      "earth": 1,
+      "water": 1,
+      "air": 300,
+      "metal": 30,
+      "fire": 600,
+      "wood": 150
+    },
+    "repeatedElementBonus": 1200,
+    "upkeepReserveTurns": 3
   },
   "puppetProfile": {
     "weights": {

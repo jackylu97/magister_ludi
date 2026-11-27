@@ -1031,9 +1031,8 @@
           "theAlchemicalCodex"
         ]
       },
-      "paysBead": "theClosingWork",
       "flavor": "The stone is never found; everything else is.",
-      "note": "Finishing this pays a bead. When any empire finishes it, every empire with a full rod of beads can begin the Magnum Opus."
+      "note": "Finishing this opens the Great Work for every empire."
     },
     "movableType": {
       "name": "Movable Type",
@@ -1383,7 +1382,7 @@
       "effects": [
         {
           "kind": "rule",
-          "rule": "opusBreach",
+          "rule": "workBreach",
           "percent": 5,
           "class": {
             "modelClass": "siege"
@@ -1408,6 +1407,134 @@
         ]
       },
       "flavor": "The model followed the planets across a brass sky."
+    },
+    "theSecretFire": {
+      "name": "The Secret Fire",
+      "glyph": "\u2668",
+      "age": 5,
+      "row": 0,
+      "cost": 4000,
+      "prereqs": [
+        "alchemy"
+      ],
+      "unlocks": {
+        "buildings": [
+          "athanor"
+        ]
+      }
+    },
+    "theShewStone": {
+      "name": "The Shew-Stone",
+      "glyph": "\u25c8",
+      "age": 5,
+      "row": 1,
+      "cost": 4000,
+      "prereqs": [
+        "alchemy"
+      ],
+      "unlocks": {},
+      "revealsCityQueues": true,
+      "projectionCaptureBeads": 2
+    },
+    "thePanacea": {
+      "name": "The Panacea",
+      "glyph": "\u2723",
+      "age": 5,
+      "row": 4,
+      "cost": 4000,
+      "prereqs": [
+        "alchemy"
+      ],
+      "unlocks": {},
+      "onComplete": [
+        {
+          "grant": "healAll"
+        },
+        {
+          "grant": "citizensInEveryTown",
+          "amount": 2
+        },
+        {
+          "grant": "greatPerson"
+        }
+      ],
+      "populationBead": {
+        "population": 30,
+        "bead": "beadPanacea"
+      }
+    },
+    "theArtOfNavigation": {
+      "name": "The Art of Navigation",
+      "glyph": "\u2693",
+      "age": 5,
+      "row": 7,
+      "cost": 4000,
+      "prereqs": [
+        "alchemy"
+      ],
+      "unlocks": {
+        "buildings": [
+          "theNavyRoyal"
+        ],
+        "units": [
+          "corvette",
+          "frigate",
+          "shipOfTheLine"
+        ]
+      }
+    },
+    "multiplication": {
+      "name": "Multiplication",
+      "glyph": "\u221e",
+      "age": 5,
+      "row": 3,
+      "cost": 6000,
+      "prereqs": [
+        "alchemy"
+      ],
+      "unlocks": {},
+      "columnShift": 1,
+      "repeatCostMultiplier": 2,
+      "paysBead": "beadMultiplication",
+      "effects": [
+        {
+          "kind": "percentYields",
+          "yield": "food",
+          "percent": 20,
+          "stage": "empire"
+        },
+        {
+          "kind": "percentYields",
+          "yield": "production",
+          "percent": 20,
+          "stage": "empire"
+        },
+        {
+          "kind": "percentYields",
+          "yield": "gold",
+          "percent": 20,
+          "stage": "empire"
+        },
+        {
+          "kind": "percentYields",
+          "yield": "science",
+          "percent": 20,
+          "stage": "empire"
+        },
+        {
+          "kind": "percentYields",
+          "yield": "culture",
+          "percent": 20,
+          "stage": "empire"
+        },
+        {
+          "kind": "percentYields",
+          "yield": "faith",
+          "percent": 20,
+          "stage": "empire"
+        }
+      ],
+      "note": "This research can be repeated. Each completion adds to the earlier yield bonus and raises the next research price."
     }
   },
   "abilities": {

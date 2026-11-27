@@ -3,10 +3,10 @@ import { Session } from 'node:inspector/promises';
 import { writeFileSync } from 'node:fs';
 import { driveBots } from '../src/ai/driver';
 import { recordedGame } from '../test/sim/recordedGameHelpers';
-import { RECORDED_GAMES, type RecordedGameId } from '../test/sim/recordedGameSpecs';
+import { LATE_BOT_TURN, RECORDED_GAMES, type RecordedGameId } from '../test/sim/recordedGameSpecs';
 import { digest, digestOfState } from '../test/sim/aiDigestHelpers';
 
-const [name = 'six-standard', start = '117', length = '2', out = '/tmp/bot-continuation', count = '1', mode = 'profile'] = process.argv.slice(2);
+const [name = 'six-standard', start = String(LATE_BOT_TURN['six-standard']), length = '2', out = '/tmp/bot-continuation', count = '1', mode = 'profile'] = process.argv.slice(2);
 if (!(name in RECORDED_GAMES)) throw new Error(`Unknown fixture ${name}`);
 if (mode !== 'profile' && mode !== 'counts') throw new Error('Use profile or counts mode');
 const turns = Number(length), turn = Number(start), runs = Number(count);

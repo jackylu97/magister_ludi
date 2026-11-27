@@ -77,15 +77,14 @@ describe('the Abacus stage is capped at a third of the sheet', () => {
   });
 
   it('draws the wager band above the bead rods', () => {
-    // The reading order of the mock's second sheet: what the age asks, then
-    // where everybody stands, then the score. The band is appended into the
-    // register before the caption and the rods, and nothing else may come first.
+    // Show the Great Work controls, the current wagers, then the bead rods.
     const draw = braceBody(uiSource('abacusScreen.ts'), 'function drawRegister(');
     const band = draw.indexOf('register.append(band)');
-    const caption = draw.indexOf('register.append(caption)');
+    const work = draw.indexOf('register.append(work)');
     const rod = draw.indexOf('register.append(rod)');
     expect(band).toBeGreaterThan(0);
-    expect(band).toBeLessThan(caption);
-    expect(caption).toBeLessThan(rod);
+    expect(work).toBeGreaterThan(0);
+    expect(work).toBeLessThan(band);
+    expect(band).toBeLessThan(rod);
   });
 });

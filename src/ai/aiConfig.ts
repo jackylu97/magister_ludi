@@ -60,6 +60,20 @@ export interface TacticalRoleWeights {
 }
 
 export interface AiConfig {
+  greatWork: {
+    upkeepReserveTurns: number;
+    missingBeadsScienceCost: number;
+    productionOpportunityCost: number;
+    switchMargin: number;
+    projectionPopulation: number;
+    projectionFriendlyStrength: number;
+    projectionEnemyStrength: number;
+    projectionThreatRadius: number;
+    defenceRadius: number;
+    rivalProjectionPriority: number;
+    boons: Record<'earth' | 'water' | 'air' | 'metal' | 'fire' | 'wood', number>;
+    repeatedElementBonus: number;
+  };
   tactics: {
     /** Zero keeps the control policy available for paired comparisons. */
     enabled: number;
@@ -1609,10 +1623,10 @@ export interface AiConfig {
        */
       connectedTown: number;
       /**
-       * **Circumvallation** (`opusSiege`): points for each met rival raising the
+       * **Circumvallation** (`siegeProductionBlock`): points for each met rival raising the
        * Magnum Opus, whose work the rule could stop.
        */
-      opusSiege: number;
+      siegeProductionBlock: number;
     };
     /**
      * **Stand-in prices for the Scientific shapes of batches S0 to S9**
@@ -1690,16 +1704,10 @@ export interface AiConfig {
        */
       upgradeStrength: number;
       /**
-       * **The Breaching Batteries** (`opusBreach`): points for each met rival
+       * **The Breaching Batteries** (`workBreach`): points for each met rival
        * raising the Magnum Opus, whose banked work the blows could take away.
        */
-      opusBreach: number;
-      /**
-       * **The Foundation Stone** (`opusEarly`): the share of the bead race's
-       * worth that starting the Magnum Opus early adds, while no empire knows
-       * the technology that opens it.
-       */
-      opusEarly: number;
+      workBreach: number;
       /**
        * **The Closed Book** (`closedBook`): the share of the bead race's worth
        * that shutting the other empires out of the Magnum Opus adds, while no
@@ -1979,12 +1987,12 @@ export interface AiConfig {
        */
       sitesOverHorizon: number;
       /**
-       * **The Interdict** (`opusInterdict`): points for each met rival raising
+       * **The Interdict** (`workInterdict`): points for each met rival raising
        * the Magnum Opus in a town that follows this seat's religion, whose
-       * work the rule stops. Circumvallation's `score.dominion.opusSiege`,
+       * work the rule stops. Circumvallation's `score.dominion.siegeProductionBlock`,
        * one rule over.
        */
-      opusInterdict: number;
+      workInterdict: number;
     };
     /**
      * **Prices for the Magisterial shapes of batches MG4 to MG16** (Magisterial
@@ -2037,7 +2045,7 @@ export interface AiConfig {
        * Magnum Opus in a town, when it may raise it but no town does yet. A
        * town raising it now counts in full.
        */
-      opusShare: number;
+      workFundingShare: number;
       /**
        * **Commission: The Paradise Garden's pace**: the share of this seat's
        * new great-person works that it lays beside one of its works. The bot

@@ -1,3 +1,5 @@
+import { addGreatWorkPoints, foldGreatWorkContribution } from '../greatWork';
+import { foldCityAllocation } from './town';
 import { addWagerCount } from '../wagerMilestoneData';
 /**
  * **The empire** — the seat's own list (`docs/yields.md` steps 15–19), the
@@ -110,10 +112,11 @@ export function collectYields(state: GameState, report?: TurnReport): void {
   // The order of both loops is `state.cities`, which is founding order, which is
   // what every other phase sweeps in; nothing in the first loop reads anything
   // the first loop writes.
-  const priced: { city: City; yields: CityYields }[] = [];
+  const priced: { city: City; yields: CityYields; workPoints: number }[] = [];
   for (const city of state.cities) {
     assignCitizens(state, city);
-    priced.push({ city, yields: foldCity(state, city, [], city.queue[0]) });
+    const allocation = foldCityAllocation(state, city, [], city.queue[0]);
+    priced.push({ city, yields: allocation.yields, workPoints: foldGreatWorkContribution(allocation.work) });
   }
 
   // **The food the routes carry is read here, before any town banks** (batch DT18,
@@ -127,7 +130,8 @@ export function collectYields(state: GameState, report?: TurnReport): void {
     explainFoodCarried(state, city, (town) => prices.get(town.id) ?? foldCity(state, town)),
   );
 
-  for (const [index, { city, yields }] of priced.entries()) {
+  for (const [index, { city, yields, workPoints }] of priced.entries()) {
+    addGreatWorkPoints(state, city.ownerId, workPoints);
     // Upkeep, the settler halt and the happiness stifle, all in one function so
     // that what the panel promised is what the basket receives.
     const surplus = growthSurplus(state, city, yields, carried[index]);

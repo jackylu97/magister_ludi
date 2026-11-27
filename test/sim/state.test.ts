@@ -585,6 +585,7 @@ describe("end-of-turn pipeline", () => {
       // moving, which is after the wild has raided *and* after
       // `spendLeftoverMovement` has walked everybody's standing orders. See
       // `wakeSleepers`.
+      "projections",
       "wakeSleepers",
       // Still last and unconditional: clearing a flag moves no piece.
       "refreshVisibility",
@@ -694,7 +695,7 @@ describe("the research queue field", () => {
   });
 
   it('uses the current save schema version', () => {
-    expect(SCHEMA_VERSION).toBe(273);
+    expect(SCHEMA_VERSION).toBe(274);
   });
 });
 

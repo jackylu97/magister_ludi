@@ -423,8 +423,8 @@
     "text": "+30% production toward wonders, in every city with a Manufactory"
    },
    {
-    "raw": "+30% production toward [[building:theMagnumOpus|The Magnum Opus]], in every city with a [[improvement:manufactory|Manufactory]]",
-    "text": "+30% production toward The Magnum Opus, in every city with a Manufactory"
+    "raw": "+30% to Great Work points sent by your towns, in every city with a [[improvement:manufactory|Manufactory]]",
+    "text": "+30% to Great Work points sent by your towns, in every city with a Manufactory"
    }
   ],
   "theHighTowns": [
@@ -571,12 +571,12 @@
   ],
   "theOperaDelDuomo": [
    {
-    "raw": "gold you give to [[building:theMagnumOpus|The Magnum Opus]] buys twice as much production",
-    "text": "gold you give to The Magnum Opus buys twice as much production"
+    "raw": "Your gold buys 100% more Great Work points",
+    "text": "Your gold buys 100% more Great Work points"
    },
    {
-    "raw": "-25% production toward [[building:theMagnumOpus|The Magnum Opus]]",
-    "text": "-25% production toward The Magnum Opus"
+    "raw": "-25% to Great Work points sent by your towns",
+    "text": "-25% to Great Work points sent by your towns"
    }
   ],
   "theColleganza": [
@@ -665,8 +665,8 @@
   ],
   "theSaintPetersIndulgence": [
    {
-    "raw": "+1% production toward [[building:theMagnumOpus|The Magnum Opus]] per 150 faith you have spent",
-    "text": "+1% production toward The Magnum Opus per 150 faith you have spent"
+    "raw": "+1% to Great Work points sent by your towns per 150 faith you have spent",
+    "text": "+1% to Great Work points sent by your towns per 150 faith you have spent"
    }
   ],
   "theSevenCouncils": [
@@ -781,8 +781,8 @@
     "text": "+15% science in every city holding an empire building"
    },
    {
-    "raw": "+20% production toward [[building:setEmpireBuildings|empire buildings]], except the Magnum Opus and its works",
-    "text": "+20% production toward empire buildings, except the Magnum Opus and its works"
+    "raw": "+20% production toward [[building:setEmpireBuildings|empire buildings]], except buildings that grant beads",
+    "text": "+20% production toward empire buildings, except buildings that grant beads"
    }
   ],
   "thePandidakterion": [
@@ -823,14 +823,14 @@
     "text": "you may build more than one copy of an empire building, in a city with an Academy"
    },
    {
-    "raw": "+50% production toward [[building:setEmpireBuildings|empire buildings]], except the Magnum Opus and its works",
-    "text": "+50% production toward empire buildings, except the Magnum Opus and its works"
+    "raw": "+50% production toward [[building:setEmpireBuildings|empire buildings]], except buildings that grant beads",
+    "text": "+50% production toward empire buildings, except buildings that grant beads"
    }
   ],
   "theCourtOfRudolf": [
    {
-    "raw": "every city raising the Magnum Opus gains production equal to 10% of your empire's science",
-    "text": "every city raising the Magnum Opus gains production equal to 10% of your empire's science"
+    "raw": "your capital gains production equal to 10% of your empire's science",
+    "text": "your capital gains production equal to 10% of your empire's science"
    }
   ],
   "thePlatonicAcademy": [
@@ -953,8 +953,8 @@
   ],
   "theGobelins": [
    {
-    "raw": "+10% production toward [[building:theMagnumOpus|The Magnum Opus]] per hex carrying a [[improvement:setGreatPersonWorks|great person's work]] in your borders (at most +50%)",
-    "text": "+10% production toward The Magnum Opus per hex carrying a great person's work in your borders (at most +50%)"
+    "raw": "+10% to Great Work points sent by your towns per hex carrying a [[improvement:setGreatPersonWorks|great person's work]] in your borders (at most +50%)",
+    "text": "+10% to Great Work points sent by your towns per hex carrying a great person's work in your borders (at most +50%)"
    }
   ],
   "theEscorial": [
@@ -1649,6 +1649,16 @@
     "text": "Your gold buys 100% more when buying all units and buildings, in every captured city"
    }
   ],
+  "solveEtCoagula": [
+   {
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: capture 2 cities. Reward: a bead, and all your units heal fully",
+    "text": "Goal: capture 2 cities. Reward: a bead, and all your units heal fully"
+   }
+  ],
   "theThousandVillages": [
    {
     "raw": "+1 culture per 2 citizens",
@@ -2177,8 +2187,8 @@
   ],
   "theCorvee": [
    {
-    "raw": "a town may spend one citizen for production equal to the food it took to grow that citizen. Send it to your other town building [[building:theMagnumOpus|The Magnum Opus]] or your nearest other town building a world wonder (once every 5 turns)",
-    "text": "a town may spend one citizen for production equal to the food it took to grow that citizen. Send it to your other town building The Magnum Opus or your nearest other town building a world wonder (once every 5 turns)"
+    "raw": "a town may spend one citizen for production equal to the food it took to grow that citizen, paid to your nearest other town building a world wonder (once every 5 turns)",
+    "text": "a town may spend one citizen for production equal to the food it took to grow that citizen, paid to your nearest other town building a world wonder (once every 5 turns)"
    }
   ],
   "thePhilosophersPeaks": [
@@ -2221,8 +2231,8 @@
   ],
   "theImperialHighways": [
    {
-    "raw": "+3% production toward [[building:theMagnumOpus|The Magnum Opus]] per city joined to your capital by road (at most +45%)",
-    "text": "+3% production toward The Magnum Opus per city joined to your capital by road (at most +45%)"
+    "raw": "+3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%)",
+    "text": "+3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%)"
    }
   ],
   "theKeeps": [
@@ -2245,6 +2255,16 @@
    {
     "raw": "Your gold buys 100% more when buying a hex",
     "text": "Your gold buys 100% more when buying a hex"
+   }
+  ],
+  "theGreenLion": [
+   {
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: hold 3 towns of 25 or more citizens. Reward: a bead, and +2 citizens in every town",
+    "text": "Goal: hold 3 towns of 25 or more citizens. Reward: a bead, and +2 citizens in every town"
    }
   ],
   "commerceOpenMarket": [
@@ -2435,8 +2455,8 @@
   ],
   "theWorldsExchange": [
    {
-    "raw": "+20% production toward [[building:theMagnumOpus|The Magnum Opus]] per empire you trade with",
-    "text": "+20% production toward The Magnum Opus per empire you trade with"
+    "raw": "+20% to Great Work points sent by your towns per empire you trade with",
+    "text": "+20% to Great Work points sent by your towns per empire you trade with"
    }
   ],
   "theCharteredMetropolis": [
@@ -2901,6 +2921,16 @@
     "text": "for 10 turns: Your gold buys 100% more"
    }
   ],
+  "theEmperorsAlchemists": [
+   {
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: spend 5000 gold buying. Reward: a bead",
+    "text": "Goal: spend 5000 gold buying. Reward: a bead"
+   }
+  ],
   "commissionTheAnointing": [
    {
     "raw": "[[concept:commission|Commission]]",
@@ -3231,8 +3261,8 @@
   ],
   "theLastOffering": [
    {
-    "raw": "faith you give to a build buys 50% more production, in every holy city raising the Magnum Opus",
-    "text": "faith you give to a build buys 50% more production, in every holy city raising the Magnum Opus"
+    "raw": "Your faith buys 50% more Great Work points",
+    "text": "Your faith buys 50% more Great Work points"
    }
   ],
   "theGreatCommission": [
@@ -3253,8 +3283,8 @@
   ],
   "theInterdict": [
    {
-    "raw": "a rival city that follows your religion adds no production toward a Magnum Opus",
-    "text": "a rival city that follows your religion adds no production toward a Magnum Opus"
+    "raw": "a rival city that follows your religion sends no points from its Great Work project",
+    "text": "a rival city that follows your religion sends no points from its Great Work project"
    }
   ],
   "theConversionOfKings": [
@@ -3485,6 +3515,16 @@
    {
     "raw": "you may build the [[building:almshouse|Almshouse]]: +1 culture; settlers, workers and caravans may be bought with faith in this city",
     "text": "you may build the Almshouse: +1 culture; settlers, workers and caravans may be bought with faith in this city"
+   }
+  ],
+  "theEmeraldTablet": [
+   {
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: have 10 foreign towns follow your religion. Reward: a bead, and a [[unit:prophet|Prophet]], trained in your capital free of upkeep",
+    "text": "Goal: have 10 foreign towns follow your religion. Reward: a bead, and a Prophet, trained in your capital free of upkeep"
    }
   ],
   "theReadingRooms": [
@@ -3883,14 +3923,14 @@
     "text": "Commission"
    },
    {
-    "raw": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in every city raising the Magnum Opus per technology you know",
-    "text": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in every city raising the Magnum Opus per technology you know"
+    "raw": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know",
+    "text": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know"
    }
   ],
   "theGreatCatalogue": [
    {
-    "raw": "+10% production toward [[building:theMagnumOpus|The Magnum Opus]] per charter you hold",
-    "text": "+10% production toward The Magnum Opus per charter you hold"
+    "raw": "+10% to Great Work points sent by your towns per charter you hold",
+    "text": "+10% to Great Work points sent by your towns per charter you hold"
    }
   ],
   "theRoyalTutors": [
@@ -4021,8 +4061,8 @@
     "text": "opens Ciphers for you to research"
    },
    {
-    "raw": "with [[tech:ciphers|Ciphers]], if you complete [[tech:alchemy|Alchemy]] before any other empire, empires that do not know [[tech:alchemy|Alchemy]] may not begin the [[building:theMagnumOpus|Magnum Opus]] for 10 turns",
-    "text": "with Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin the Magnum Opus for 10 turns"
+    "raw": "with [[tech:ciphers|Ciphers]], if you complete [[tech:alchemy|Alchemy]] before any other empire, empires that do not know [[tech:alchemy|Alchemy]] may not begin Projection for 10 turns",
+    "text": "with Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin Projection for 10 turns"
    }
   ],
   "theBreachingBatteries": [
@@ -4035,8 +4075,8 @@
     "text": "opens Sapping for you to research"
    },
    {
-    "raw": "with [[tech:sapping|Sapping]], each blow your [[unit:setSiegeUnits|siege units]] land on a city building the [[building:theMagnumOpus|Magnum Opus]] removes 5% of the production banked toward it",
-    "text": "with Sapping, each blow your siege units land on a city building the Magnum Opus removes 5% of the production banked toward it"
+    "raw": "with [[tech:sapping|Sapping]], each hit your [[unit:setSiegeUnits|siege units]] land on a city funding the Great Work removes 5% of its owner's unfinished stage",
+    "text": "with Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner's unfinished stage"
    }
   ],
   "theCuratorsOfWorks": [
@@ -4085,6 +4125,16 @@
    {
     "raw": "the citizen you send comes home to its town 10 turns later",
     "text": "the citizen you send comes home to its town 10 turns later"
+   }
+  ],
+  "theBookOfSecrets": [
+   {
+    "raw": "[[concept:boon|Boon]]",
+    "text": "Boon"
+   },
+   {
+    "raw": "On draft: choose a technology of age 5 to learn, excluding repeatable technologies",
+    "text": "On draft: choose a technology of age 5 to learn, excluding repeatable technologies"
    }
   ],
   "magisterialTheHeralds": [
@@ -4225,8 +4275,8 @@
   ],
   "theLastCommission": [
    {
-    "raw": "spending a great person (at most once a turn, only while you are building the Magnum Opus) grants +150 production to your city raising the Magnum Opus for each age you have reached",
-    "text": "spending a great person (at most once a turn, only while you are building the Magnum Opus) grants +150 production to your city raising the Magnum Opus for each age you have reached"
+    "raw": "spending a great person (at most once a turn, only while a city funds the Great Work) adds 150 Great Work points for each age you have reached",
+    "text": "spending a great person (at most once a turn, only while a city funds the Great Work) adds 150 Great Work points for each age you have reached"
    }
   ],
   "theWonderCommonwealth": [
@@ -4397,14 +4447,14 @@
     "text": "Commission"
    },
    {
-    "raw": "Goal: put 1500 production into wonders or the Magnum Opus. Reward: +250 culture, and one more Wildcard chair",
-    "text": "Goal: put 1500 production into wonders or the Magnum Opus. Reward: +250 culture, and one more Wildcard chair"
+    "raw": "Goal: put 1500 production into wonders. Reward: +250 culture, and one more Wildcard chair",
+    "text": "Goal: put 1500 production into wonders. Reward: +250 culture, and one more Wildcard chair"
    }
   ],
   "theUniversalLibrary": [
    {
-    "raw": "+2% production toward [[building:theMagnumOpus|The Magnum Opus]] per Order you hold, seated or not (at most +40%)",
-    "text": "+2% production toward The Magnum Opus per Order you hold, seated or not (at most +40%)"
+    "raw": "+2% to Great Work points sent by your towns per Order you hold, seated or not (at most +40%)",
+    "text": "+2% to Great Work points sent by your towns per Order you hold, seated or not (at most +40%)"
    }
   ],
   "thePolymathsStudy": [
@@ -4649,6 +4699,16 @@
    {
     "raw": "you may build [[building:viziersHall|The Vizier's Hall]]: +30% production in every city with [[building:viziersHall|The Vizier's Hall]] while it has 2 or more things to build; +1 renown per turn, favouring engineers",
     "text": "you may build The Vizier's Hall: +30% production in every city with The Vizier's Hall while it has 2 or more things to build; +1 renown per turn, favouring engineers"
+   }
+  ],
+  "theTheatreOfTheWorld": [
+   {
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: hold 20 Orders, seated or not. Reward: a bead, and a great person to call",
+    "text": "Goal: hold 20 Orders, seated or not. Reward: a bead, and a great person to call"
    }
   ],
   "theMissiDominici": [
@@ -5043,8 +5103,8 @@
     "text": "Commission"
    },
    {
-    "raw": "Goal: hold 4 towns of 20 or more citizens. Reward: +40% production toward [[building:theMagnumOpus|The Magnum Opus]]",
-    "text": "Goal: hold 4 towns of 20 or more citizens. Reward: +40% production toward The Magnum Opus"
+    "raw": "Goal: hold 4 towns of 20 or more citizens. Reward: +40% to Great Work points sent by your towns",
+    "text": "Goal: hold 4 towns of 20 or more citizens. Reward: +40% to Great Work points sent by your towns"
    }
   ],
   "theGeneralSummons": [
@@ -5069,14 +5129,14 @@
   ],
   "theGrandDesign": [
    {
-    "raw": "+1 production in every city raising the Magnum Opus per 2 citizens in your empire",
-    "text": "+1 production in every city raising the Magnum Opus per 2 citizens in your empire"
+    "raw": "+1 production in your capital per 2 citizens in your empire",
+    "text": "+1 production in your capital per 2 citizens in your empire"
    }
   ],
   "theLastWalls": [
    {
-    "raw": "every city raising the Magnum Opus: +15 city defence",
-    "text": "every city raising the Magnum Opus: +15 city defence"
+    "raw": "every city holding your Projection: +15 city defence",
+    "text": "every city holding your Projection: +15 city defence"
    }
   ],
   "theSettledRealm": [
@@ -5357,8 +5417,8 @@
     "text": "Boon"
    },
    {
-    "raw": "On draft: each town completes its current unit or building, except wonders and the Magnum Opus",
-    "text": "On draft: each town completes its current unit or building, except wonders and the Magnum Opus"
+    "raw": "On draft: each town completes its current unit or building, except wonders",
+    "text": "On draft: each town completes its current unit or building, except wonders"
    }
   ],
   "theSutlers": [
@@ -5473,6 +5533,36 @@
    {
     "raw": "your cards count completing an [[building:setEmpireBuildings|empire building]] as completing a wonder",
     "text": "your cards count completing an empire building as completing a wonder"
+   }
+  ],
+  "theRoyalArt": [
+   {
+    "raw": "[[concept:commission|Commission]]",
+    "text": "Commission"
+   },
+   {
+    "raw": "Goal: choose the same element at 2 Great Work stages. Reward: a bead",
+    "text": "Goal: choose the same element at 2 Great Work stages. Reward: a bead"
+   }
+  ],
+  "thePeacocksTail": [
+   {
+    "raw": "[[concept:boon|Boon]]",
+    "text": "Boon"
+   },
+   {
+    "raw": "On draft: gain 8 turns of your strongest yield",
+    "text": "On draft: gain 8 turns of your strongest yield"
+   }
+  ],
+  "theBlackSun": [
+   {
+    "raw": "[[concept:boon|Boon]]",
+    "text": "Boon"
+   },
+   {
+    "raw": "On draft: +10 combat strength when attacking cities for 15 turns",
+    "text": "On draft: +10 combat strength when attacking cities for 15 turns"
    }
   ]
  },
@@ -6670,6 +6760,22 @@
    {
     "raw": "+2 culture, +2 faith on every trade route you send",
     "text": "+2 culture, +2 faith on every trade route you send"
+   }
+  ],
+  "athanor": [
+   {
+    "raw": "+50% to Great Work points sent by your towns, in every city with an [[building:athanor|Athanor]]",
+    "text": "+50% to Great Work points sent by your towns, in every city with an Athanor"
+   }
+  ],
+  "theNavyRoyal": [
+   {
+    "raw": "+40% gold in this city",
+    "text": "+40% gold in this city"
+   },
+   {
+    "raw": "on completion, a glass bead is yours",
+    "text": "on completion, a glass bead is yours"
    }
   ]
  },
@@ -7940,7 +8046,17 @@
   "alchemy": [],
   "movableType": [],
   "physics": [],
-  "militantOrders": []
+  "militantOrders": [],
+  "theSecretFire": [],
+  "theShewStone": [],
+  "thePanacea": [],
+  "theArtOfNavigation": [],
+  "multiplication": [
+   {
+    "raw": "+20% food, +20% production, +20% gold, +20% science, +20% culture and +20% faith in every city",
+    "text": "+20% food, +20% production, +20% gold, +20% science, +20% culture and +20% faith in every city"
+   }
+  ]
  },
  "leader": {
   "alexanderTheGreat": [
@@ -8428,7 +8544,6 @@
  },
  "bead": {
   "theGoldenBead": [],
-  "theClosingWork": [],
   "theStarChart": [],
   "theTurningHeavens": [
    {
@@ -8444,7 +8559,17 @@
   "theWagerOfArms": [],
   "theWagerOfTheMuse": [],
   "theWagerOfTheLamp": [],
-  "theWagerOfThePurse": []
+  "theWagerOfThePurse": [],
+  "brokenProjection": [],
+  "beadMultiplication": [],
+  "beadPanacea": [],
+  "beadNavyRoyal": [],
+  "beadRoyalArt": [],
+  "beadSolveEtCoagula": [],
+  "beadEmperorsAlchemists": [],
+  "beadEmeraldTablet": [],
+  "beadGreenLion": [],
+  "beadTheatreOfTheWorld": []
  },
  "resource": {
   "copper": [

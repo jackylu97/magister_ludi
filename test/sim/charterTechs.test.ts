@@ -62,7 +62,7 @@ import { RULES } from '../../src/sim/rulesData';
 import { choose, researchingGame } from './techHelpers';
 
 /** The column prices of the sky, `tech.test.ts`'s `COLUMN_COSTS`. */
-const COLUMN_COSTS = [5, 11, 24, 50, 100, 190, 360, 650, 1150, 1960, 3250, 5150, 8000];
+const COLUMN_COSTS = [5, 11, 24, 50, 100, 190, 360, 650, 1150, 1960, 3250, 5150, 8000, 4000, 6000];
 
 /**
  * The placeholder placement table of the triage, row for row: the technology,
@@ -137,8 +137,8 @@ describe('the register', () => {
 
   it('keeps the sky its forty-nine rows, and every row in the full list', () => {
     // Forty-nine since batch TT2 removed Divine Right.
-    expect(TECH_IDS).toHaveLength(49);
-    expect(ALL_TECH_IDS).toHaveLength(67);
+    expect(TECH_IDS).toHaveLength(54);
+    expect(ALL_TECH_IDS).toHaveLength(72);
     for (const id of CHARTER_TECH_IDS) expect(TECH_IDS, id).not.toContain(id);
     expect(new Set([...TECH_IDS, ...CHARTER_TECH_IDS])).toEqual(new Set(ALL_TECH_IDS));
   });
@@ -207,16 +207,17 @@ describe('the placement (reading 19)', () => {
   });
 
   it('leaves the sky the user drew exactly as it was', () => {
-    expect(techColumnCount()).toBe(13);
+    expect(techColumnCount()).toBe(15);
     expect(techRowCount()).toBe(8);
     expect(techAgeBands()).toEqual([
       { age: 1, from: 0, to: 3 },
       { age: 2, from: 4, to: 5 },
       { age: 3, from: 6, to: 8 },
       { age: 4, from: 9, to: 12 },
+      { age: 5, from: 13, to: 14 },
     ]);
     const layout = techChartLayout();
-    expect(layout.cells.size).toBe(49);
+    expect(layout.cells.size).toBe(54);
     for (const id of CHARTER_TECH_IDS) expect(layout.cells.has(id), id).toBe(false);
     // No ordinary row stands behind a charter row.
     for (const id of TECH_IDS) {
@@ -278,7 +279,7 @@ describe('the price (readings 13 and 14)', () => {
     const g = researchingGame();
     for (const id of TECH_IDS) {
       const lines = explainTechCost(g.state, playerById(g.state, 0)!, id);
-      expect(lines, id).toEqual([{ source: `Column ${techColumn(id)}`, amount: techDef(id).cost }]);
+      expect(lines, id).toEqual([{ source: techDef(id).repeatCostMultiplier ? `${techDef(id).name} · completion 1` : `Column ${techColumn(id)}`, amount: techDef(id).cost }]);
       expect(price(g.state, id), id).toBe(techDef(id).cost);
     }
   });
@@ -331,11 +332,11 @@ describe('who may research one (reading 20)', () => {
     player.techsResearched = [...TECH_IDS];
     player.researching = null;
     delete player.researchQueue;
-    expect(availableTechs(g.state, 0)).toEqual([]);
+    expect(availableTechs(g.state, 0)).toEqual(['multiplication']);
     for (const id of CHARTER_TECH_IDS) expect(researchError(g.state, 0, id), id).toMatch(/charter/);
     player.charteredTechs.push('optics', 'gunfounding');
     bumpRevision(g.state);
-    expect(availableTechs(g.state, 0)).toEqual(['optics', 'gunfounding']);
+    expect(availableTechs(g.state, 0)).toEqual(['optics', 'gunfounding', 'multiplication']);
     for (const id of availableTechs(g.state, 0)) expect(researchError(g.state, 0, id), id).toBeNull();
   });
 
@@ -345,7 +346,7 @@ describe('who may research one (reading 20)', () => {
     player.techsResearched = [...TECH_IDS];
     player.researching = null;
     delete player.researchQueue;
-    expect(bestTechGoal(g.state, player)).toBeNull();
+    expect(bestTechGoal(g.state, player)).toBe('multiplication');
     player.charteredTechs.push('optics');
     bumpRevision(g.state);
     expect(bestTechGoal(g.state, player)).toBe('optics');

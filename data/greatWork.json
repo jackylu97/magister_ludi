@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "openingTech": "alchemy",
+    "openingBand": 5,
+    "stages": ["Blackening", "Whitening", "Yellowing"],
+    "stagePoints": 6400,
+    "maximumBeads": 7,
+    "projectionBeads": 7,
+    "projectionTurns": 7,
+    "captureBeads": 1,
+    "pointsPerGold": 1.5,
+    "pointsPerFaith": 2.5
+  },
+  "boons": {
+    "workEarth": { "name": "Earth", "element": "earth", "flavor": "", "effects": [], "grants": [{ "grant": "completeQueues" }] },
+    "workWater": { "name": "Water", "element": "water", "flavor": "", "effects": [], "grants": [{ "grant": "tech" }] },
+    "workAir": { "name": "Air", "element": "air", "flavor": "", "effects": [], "grants": [{ "grant": "doctrineOffer" }, { "grant": "freeRerolls", "amount": 3 }] },
+    "workMetal": { "name": "Metal", "element": "metal", "flavor": "", "effects": [], "grants": [{ "grant": "unit", "unit": "bestMelee", "count": 5 }] },
+    "workFire": { "name": "Fire", "element": "fire", "flavor": "", "effects": [], "grants": [{ "grant": "effects", "turns": 10, "effects": [{ "kind": "combatLine", "amount": 8, "when": { "test": "always" }, "side": "both" }] }] },
+    "workWood": { "name": "Wood", "element": "wood", "flavor": "", "effects": [], "grants": [{ "grant": "citizensInEveryTown", "amount": 2 }] }
+  }
+}

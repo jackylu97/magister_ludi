@@ -1748,7 +1748,7 @@ function buildingEntry(id: BuildingId): CompendiumEntry {
   const wonder = isWonder(id);
   // A row nobody builds has no price to print: a granted row and a placed row
   // are refused by the queue and by the bank (`buildError`, `purchaseError`).
-  const unbuildable = def.grantedOnly === true || def.placed === true;
+  const unbuildable = def.grantedOnly === true || def.placed === true || def.purchaseOnly === true;
   const kinds = kindsOf(id);
   const supplies = BUILDING_KINDS.filter((kind) => kind.page.startsWith('setSupplies') && kind.has(id));
   const rows: CompendiumRow[] = [
@@ -1765,6 +1765,7 @@ function buildingEntry(id: BuildingId): CompendiumEntry {
       'Production cost',
       unbuildable ? '' : `${figure(buildingProductionCost(id))}${YIELD_GLYPH.production}`,
     ),
+    ...row('Purchase cost', def.purchase?.cost === undefined ? '' : `${figure(def.purchase.cost)} ${def.purchase.currency}`),
     ...row('Cost premium', costPremiumFigures(id)),
     // `None` rather than an omission, as on the unit shelf. A wonder reads
     // `None` on purpose: a wonder has no upkeep.
@@ -2460,7 +2461,7 @@ function rarityFigure(rarity: OrderRarity): string {
  * halves of it (how many drafts, which age) are live data and a sentence that
  * named either would go stale on the next pass.
  */
-const BAND_WORDS: readonly string[] = ['early', 'middle', 'late', 'advanced', 'final'];
+const BAND_WORDS: readonly string[] = ['early', 'middle', 'late', 'advanced', 'final', 'Great Work'];
 
 /**
  * **Why a card a reader can read is a card they cannot draw**, or nothing.

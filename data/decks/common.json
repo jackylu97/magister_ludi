@@ -1354,7 +1354,7 @@
       "rarity": "uncommon",
       "type": "wildcard",
       "flavor": "Four towns sent their plans. The builders drew one.",
-      "text": "Goal: hold four towns of 20 or more citizens. Reward: +40% production toward the Magnum Opus.",
+      "text": "Goal: hold 4 towns of 20 or more citizens. Reward: +40% to Great Work points sent by your towns.",
       "effects": [],
       "commission": {
         "goals": [
@@ -1369,9 +1369,7 @@
           {
             "lasting": [
               {
-                "kind": "productionBonus",
-                "category": "building",
-                "building": "theMagnumOpus",
+                "kind": "greatWorkBonus",
                 "percent": 40
               }
             ]
@@ -1423,7 +1421,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Every town sends names for the work crews.",
-      "text": "The town raising your Magnum Opus gains +1 production for every two citizens in your empire.",
+      "text": "+1 production in your capital per 2 citizens in your empire.",
       "effects": [
         {
           "kind": "pays",
@@ -1434,7 +1432,7 @@
           "amount": 1,
           "per": 2,
           "scope": {
-            "test": "raisingOpus"
+            "test": "capital"
           }
         }
       ]
@@ -1447,14 +1445,14 @@
       "rarity": "common",
       "type": "military",
       "flavor": "The plans give the work yard its own walls.",
-      "text": "The town raising your Magnum Opus gains +15 defence.",
+      "text": "Every city holding your Projection: +15 city defence.",
       "effects": [
         {
           "kind": "cityStat",
           "stat": "defense",
           "amount": 15,
           "scope": {
-            "test": "raisingOpus"
+            "test": "projectionCity"
           }
         }
       ]
@@ -2850,6 +2848,75 @@
         }
       ],
       "text": "Completing an empire building counts as completing a wonder for your cards."
+    },
+    "theRoyalArt": {
+      "name": "Commission: The Royal Art",
+      "decks": [],
+      "band": 5,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "Each stage leaves a trace in the next.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "sameElementStages",
+            "count": 2
+          }
+        ],
+        "reward": [
+          {
+            "bead": "beadRoyalArt"
+          }
+        ]
+      },
+      "text": "Goal: choose the same element at 2 Great Work stages. Reward: a bead."
+    },
+    "thePeacocksTail": {
+      "name": "The Peacock's Tail",
+      "decks": [],
+      "band": 5,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "Every colour appears before the work is done.",
+      "effects": [],
+      "onDraft": [
+        {
+          "grant": "strongestYield",
+          "turns": 8
+        }
+      ],
+      "text": "On draft: gain 8 turns of your strongest yield."
+    },
+    "theBlackSun": {
+      "name": "The Black Sun",
+      "decks": [],
+      "band": 5,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "The furnace stays lit through the siege.",
+      "effects": [],
+      "onDraft": [
+        {
+          "grant": "effects",
+          "turns": 15,
+          "effects": [
+            {
+              "kind": "combatLine",
+              "amount": 10,
+              "when": {
+                "test": "vsCity"
+              },
+              "side": "attack"
+            }
+          ]
+        }
+      ],
+      "text": "On draft: +10 combat strength when attacking cities for 15 turns."
     }
   }
 }

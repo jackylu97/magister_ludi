@@ -1,4 +1,5 @@
 import table from '../../data/wagerMilestones.json';
+import calibration from '../../data/wagerCalibration.json';
 import type { GameState } from './state';
 
 export const WAGER_GROUPS = table.groups;
@@ -18,6 +19,11 @@ export interface WagerCalibration {
   marks: { 1: { score: WagerMarks } } & Record<2 | 3 | 4, Record<WagerMetric, WagerMarks>>;
 }
 export type WagerSetup = { mode: 'measure' } | { mode: 'calibrated'; calibration: WagerCalibration; humanMarksPercent?: number };
+
+/** Copy the playtest marks into the game config so later tuning cannot change a saved game. */
+export function defaultWagerSetup(): WagerSetup {
+  return wagerSetupCopy({ mode: 'calibrated', calibration: calibration as unknown as WagerCalibration });
+}
 export const WAGER_METRICS = ['score', ...Object.values(table.groups).flat()] as WagerMetric[];
 
 export interface WagerAgeSeat {

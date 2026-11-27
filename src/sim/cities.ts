@@ -1,3 +1,7 @@
+import { grantTechnologyChoice } from './researchOffers';
+import { foldEmpireRates } from './yields/empire';
+import { anyCardDef } from './statecraft/evaluator';
+import type { CardId, OnDraftGrant } from './statecraftData';
 import { wagerIncome, addWagerCount } from './wagerMilestoneData';
 /**
  * Everything a city *is*: territory, citizens, growth, production and borders.
@@ -5130,17 +5134,20 @@ export function spawnTileFor(
   state: GameState,
   city: City,
   type: UnitTypeId,
-  opts: { onCityHexOnly?: boolean } = {},
+  opts: { onCityHexOnly?: boolean; reserved?: readonly Tile[] } = {},
 ): Tile | null {
-  const rallied = rallyTileFor(state, city, type);
+  const reserved = opts.reserved ?? [];
+  const available = (tile: Tile) => !reserved.some(other => other.col === tile.col && other.row === tile.row);
+  const rallied = rallyTileFor(state, city, type, reserved);
   if (rallied !== null) return rallied;
   const def = unitDef(type);
   const { category } = def;
   const centre = cityTile(state.map, city);
   if (isNaval(def)) return navalLaunchTile(state, city, type, () => opts.onCityHexOnly === true);
-  if (hasStackingRoom(state, centre.col, centre.row, category)) return centre;
+  if (available(centre) && hasStackingRoom(state, centre.col, centre.row, category)) return centre;
   if (opts.onCityHexOnly === true) return null;
   for (const tile of neighborTiles(state.map, tileHex(centre))) {
+    if (!available(tile)) continue;
     if (!isPassable(tile)) continue;
     if (foreignUnitAt(state, city.ownerId, tile.col, tile.row)) continue;
     if (hasStackingRoom(state, tile.col, tile.row, category)) return tile;
@@ -5168,7 +5175,7 @@ export function spawnTileFor(
  * because that module imports this one and a value import back would close a
  * load-time cycle.
  */
-function rallyTileFor(state: GameState, city: City, type: UnitTypeId): Tile | null {
+function rallyTileFor(state: GameState, city: City, type: UnitTypeId, reserved: readonly Tile[] = []): Tile | null {
   const range = cardRallyRange(state, city.ownerId, type);
   if (range === null) return null;
   const centre = cityTile(state.map, city);
@@ -5195,6 +5202,7 @@ function rallyTileFor(state: GameState, city: City, type: UnitTypeId): Tile | nu
   const probe = placementProbe(city, type, at);
   const mover = moveProfile(state, probe);
   for (const tile of neighborTiles(state.map, tileHex(at))) {
+    if (reserved.some(other => other.col === tile.col && other.row === tile.row)) continue;
     if (!isPassable(tile)) continue;
     if (tile.discovery !== undefined) continue;
     if (state.camps.some((camp) => camp.col === tile.col && camp.row === tile.row)) continue;
@@ -5392,6 +5400,7 @@ function planQueueItem(
   if (item.kind === 'project') {
     if (!isProjectId(item.id)) return null;
     const id: ProjectId = item.id;
+    if (projectDef(id).greatWork === true) return null;
     const cost = projectDef(id).cost;
     if (hammers < cost) return null;
     return { kind: 'project', item, index, id, cost };
@@ -6922,12 +6931,36 @@ export function raiseFreeUnit(
 export function raiseOnDraft(state: GameState, player: Player, id: OrderId): void {
   const grants = orderDef(id).onDraft;
   if (grants === undefined || grants.length === 0) return;
+  payImmediateGrants(state, player, id, grants);
+}
+
+/** Boons and drafted cards settle their grants through the same mutation paths. */
+export function payImmediateGrants(state: GameState, player: Player, id: CardId, grants: readonly OnDraftGrant[]): void {
   const capital = capitalCityOf(state, player.id);
   const windfalls: OnDraftWindfall[] = [];
   const timed: WindfallPayout['timed'] = [];
+  let healAll = false;
   const multiplePersonOffers = grants.filter(grant => grant.grant === 'greatPerson').length > 1;
   for (const grant of grants) {
     switch (grant.grant) {
+      case 'healAll':
+        healAll = true;
+        break;
+      case 'technologyChoice':
+        grantTechnologyChoice(state, player, id, grant.age);
+        break;
+      case 'strongestYield': {
+        const rates = foldEmpireRates(state, player.id);
+        const voices = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
+        let best: typeof voices[number] = voices[0];
+        let amount = 0;
+        for (const voice of voices) {
+          const rate = rates[`${voice}PerTurn`] ?? 0;
+          if (rate > amount) { best = voice; amount = rate; }
+        }
+        windfalls.push({ grant: 'windfall', yield: best, amount: amount * grant.turns });
+        break;
+      }
       case 'tech':
         completeCurrentResearch(state, player);
         break;
@@ -6964,7 +6997,7 @@ export function raiseOnDraft(state: GameState, player: Player, id: OrderId): voi
       }
       case 'effects':
         if (grant.turns !== undefined) timed.push({
-          card: id, source: orderDef(id).name, turns: grant.turns, effects: grant.effects,
+          card: id, source: anyCardDef(id).name, turns: grant.turns, effects: grant.effects,
         });
         break;
       case 'windfall':
@@ -6998,9 +7031,10 @@ export function raiseOnDraft(state: GameState, player: Player, id: OrderId): voi
       }
     }
   }
-  if (windfalls.length === 0 && timed.length === 0) return;
+  if (windfalls.length === 0 && timed.length === 0 && !healAll) return;
   const payout = onDraftPayout(state, player.id, id, windfalls);
   payout.timed.push(...timed);
+  payout.healAll ||= healAll;
   if (!windfallPayoutIsEmpty(payout)) deliverWindfall(state, player, payout);
 }
 

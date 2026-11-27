@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { snapshotState } from '../src/sim/game';
+import { readHarnessMemory } from '../src/ai/harnessMemory';
 import { isLeaderId } from '../src/sim/leaderData';
 import { getMapSize } from '../src/sim/mapgenData';
 import { wagerSetupCopy, type WagerCalibration, type WagerSetup } from '../src/sim/wagerMilestoneData';
@@ -18,7 +21,8 @@ const seeds = [...manifest.trainingSeeds, ...manifest.heldOutSeeds];
 if (!manifest.policy?.name || !Number.isSafeInteger(manifest.turnLimit) || manifest.turnLimit < 1 ||
     !manifest.trainingSeeds.length || !manifest.heldOutSeeds.length || !seeds.every(Number.isSafeInteger) ||
     new Set(seeds).size !== seeds.length || !manifest.boards.length || !manifest.leaders.every(isLeaderId) ||
-    new Set(manifest.leaders).size !== manifest.leaders.length) {
+    new Set(manifest.leaders).size !== manifest.leaders.length ||
+    (manifest.stopAfterWagers !== undefined && typeof manifest.stopAfterWagers !== 'boolean')) {
   throw Error('Supply two nonempty, disjoint seed lists, a policy name, unique leaders, boards and a positive turn limit.');
 }
 const boards = new Set<string>();
@@ -62,7 +66,22 @@ function runs(strategy: Strategy, setup: WagerSetup, runSeeds: number[], create:
     const name = [strategy, seed, board.sizeName, board.seatCount].join('-') + '.json';
     if (create && !existsSync(join(outputDir, name))) {
       console.log('Playing', name);
-      writeJson(name, play(manifest, seed, board, strategy, setup));
+      let lastAge = 0;
+      const result = play(manifest, seed, board, strategy, setup, progress => {
+        if (progress.turn % 10 === 0 || progress.age !== lastAge) {
+          writeJson('progress.json', { run: name, ...progress });
+          console.log(JSON.stringify({ run: name, ...progress }));
+        }
+        lastAge = progress.age;
+      }, game => {
+        const checkpoint = join(outputDir, 'checkpoint-' + name + '.gz');
+        const temporary = checkpoint + '.' + process.pid + '.tmp';
+        writeFileSync(temporary, gzipSync(JSON.stringify({ config: game.config, log: game.log,
+          snapshot: snapshotState(game.state), memory: readHarnessMemory(game.state) })));
+        renameSync(temporary, checkpoint);
+      });
+      writeJson(name, result);
+      console.log('Finished', name, 'in', Math.round(result.elapsedMs / 1000), 'seconds');
     }
     reports.push(readJson<Run>(name));
   }
@@ -97,6 +116,8 @@ if (action === 'measure' || action === 'fit') {
     }));
     return { strategy, games: games.length, picksByAge, seeds: manifest.heldOutSeeds, seats: seats.length,
       reachedAgeIV: fourthAge.length, atDoorDuringObservedAgeIV: fourthAge.filter((s) => s.atDoorDuringAgeIV).length,
+      atDoorFromWagersDuringAgeIV: fourthAge.filter(s => s.wagerDoorDuringAgeIV).length,
+      qualifiedForSevenWagerBeadsDuringAgeIV: fourthAge.filter(s => s.qualifiedWagerDoorDuringAgeIV).length,
       ageIVCutShortByTurnLimit: fourthAge.filter((s) => !s.finishedAgeIV).length,
       ageIVWinners: fourthAge.filter((s) => s.won).length,
       unfinishedGames: games.filter((g) => g.winner === null).length,

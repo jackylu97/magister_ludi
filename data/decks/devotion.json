@@ -1129,23 +1129,12 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "What the faithful gave was counted twice: once in the treasury and once in the stone.",
-      "text": "In your holy city, faith you pour into the Magnum Opus buys 50% more production.",
+      "text": "Your faith buys 50% more Great Work points.",
       "effects": [
         {
-          "kind": "rulePercent",
-          "rule": "faithContribution",
-          "percent": 50,
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "holyCity"
-              },
-              {
-                "test": "raisingOpus"
-              }
-            ]
-          }
+          "kind": "greatWorkBonus",
+          "currency": "faith",
+          "percent": 50
         }
       ]
     },
@@ -1245,14 +1234,14 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "The bells were silent and the doors were barred until the king came to terms.",
-      "text": "A rival's town that follows your religion adds no production toward a Magnum Opus.",
+      "text": "A rival city that follows your religion sends no points from its Great Work project.",
       "effects": [
         {
           "kind": "rule",
-          "rule": "opusInterdict"
+          "rule": "workInterdict"
         }
       ],
-      "note": "Only a town building the Magnum Opus is stopped, and only while it follows your religion. Your own towns are never stopped."
+      "note": "Only a rival city funding the Great Work is stopped, and only while it follows your religion. Its other yields continue. Your own cities are never stopped."
     },
     "theConversionOfKings": {
       "name": "The Conversion of Kings",
@@ -2082,6 +2071,36 @@
         }
       },
       "text": "Unlocks the Almshouse. It gives +1 culture and lets its town buy civilian units with faith."
+    },
+    "theEmeraldTablet": {
+      "name": "Commission: The Emerald Tablet",
+      "decks": [
+        "devotion"
+      ],
+      "band": 5,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "Knowledge travels with those who teach it.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "foreignTownsFollowing",
+            "count": 10
+          }
+        ],
+        "reward": [
+          {
+            "bead": "beadEmeraldTablet"
+          },
+          {
+            "unit": "prophet"
+          }
+        ]
+      },
+      "text": "Goal: have 10 foreign towns follow your religion. Reward: a bead, and a Prophet, trained in your capital free of upkeep."
     }
   },
   "doctrines": {
@@ -2350,12 +2369,10 @@
       "band": 4,
       "line": "none",
       "flavor": "A coin in the chest, a stone in the dome.",
-      "text": "+1% production toward the Magnum Opus for every 150 faith you have spent this game.",
+      "text": "+1% to Great Work points sent by your towns per 150 faith you have spent.",
       "effects": [
         {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
+          "kind": "greatWorkBonus",
           "percent": 1,
           "count": "faithSpent",
           "per": 150

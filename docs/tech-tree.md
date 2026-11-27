@@ -301,13 +301,40 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | The Astrolabe | 5150 | Natural Philosophy | Caravel, Carrack, Gun Galley | Observatory | Open Ocean |
 | The Counting Houses | 5150 | The Golden Roads, Castellany | — | Bank | — |
 | The Holy Office | 5150 | Scholarship | Inquisitor | — | — |
-| Alchemy | 8000 | Militant Orders, Movable Type, The Counting Houses, The Astrolabe, The Holy Office | The Fire Lance *(needs improved Niter)* | The Alchemical Society, The Alchemical Codex ‡ | pays a **bead** to every completer |
+| Alchemy | 8000 | Militant Orders, Movable Type, The Counting Houses, The Astrolabe, The Holy Office | The Fire Lance *(needs improved Niter)* | The Alchemical Society, The Alchemical Codex ‡ | — |
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
 - **The Golden Roads** — Trade routes +1
 - **The Golden Roads** — *Your empire can run another trade route.*
-- **Alchemy** — *Finishing this pays a bead. When any empire finishes it, every empire with a full rod of beads can begin the Magnum Opus.*
+- **Alchemy** — *Finishing this opens the Great Work for every empire.*
+
+### Æra V — The Age of Magister (5 nodes, 4000–6000🔬)
+
+| node | 🔬 | prereqs | units | buildings | abilities & gifts |
+|---|---|---|---|---|---|
+| The Art of Navigation | 4000 | Alchemy | Corvette, Frigate, Ship of the Line | The Navy Royal ‡ | — |
+| The Panacea | 4000 | Alchemy | — | — | — |
+| The Secret Fire | 4000 | Alchemy | — | Athanor | — |
+| The Shew-Stone | 4000 | Alchemy | — | — | — |
+| Multiplication | 6000 | Alchemy | — | — | pays a **bead** to every completer |
+
+What the nodes say (the rules the chart prints, then each node's own note in *italics*):
+
+- **The Panacea** — On completion: all your units heal fully
+- **The Panacea** — On completion: each of your towns gains 2 citizens
+- **The Panacea** — On completion: you gain a great person to call
+- **The Panacea** — Gain a bead once when one of your cities reaches 30 population.
+- **The Shew-Stone** — See every enemy city production queue, without revealing nearby land or units.
+- **The Shew-Stone** — Gain 2 beads when you capture a rival Projection city.
+- **Multiplication** — +20% food in every city
+- **Multiplication** — +20% production in every city
+- **Multiplication** — +20% gold in every city
+- **Multiplication** — +20% science in every city
+- **Multiplication** — +20% culture in every city
+- **Multiplication** — +20% faith in every city
+- **Multiplication** — Repeatable research. Each completion multiplies its next price by 2. Yield bonuses add together.
+- **Multiplication** — *This research can be repeated. Each completion adds to the earlier yield bonus and raises the next research price.*
 
 ### The charter technologies
 
@@ -335,7 +362,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 | Instrument-Making | III | 8 | 1150 | Mathematics | The Instrument-Makers' Charter | — | Orrery | — |
 
 - **Liturgy** — Holy site pressure range +6 hexes
-- **Ciphers** — First to Alchemy: rivals without it cannot start The Magnum Opus for 10 turns
+- **Ciphers** — First to Alchemy: rivals without it cannot begin Projection for 10 turns
 - **Herbals** — Physic Garden +2 happiness
 - **Casting** — Hoplite: Spearman to Pikeman +2 combat strength
 - **Casting** — Maryannu: War Chariot to Knight +2 combat strength
@@ -343,7 +370,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Mechanics** — Onager: Catapult and Trebuchet +1 range
 - **Mechanics** — Repeating Crossbow: Archer to Crossbowman move after attacking
 - **Chemistry** — Grenadier: Warrior to Longswordsman +1 combat strength per charter you hold
-- **Sapping** — Siege units remove 5% of the production stored for The Magnum Opus per hit on its city
+- **Sapping** — Siege units remove 5% of the owner's unfinished Great Work stage per hit on a city funding it
 
 ### The verbs the tree hands over
 

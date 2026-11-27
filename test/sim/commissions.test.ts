@@ -107,7 +107,7 @@ describe('the commission rows', () => {
           reward.doctrineOffer === true ||
           // Magisterial batch MG15, The Paradise Garden: the unowned land
           // around the work that met the goal.
-          (reward.claimWithin !== undefined && reward.claimWithin > 0);
+          (reward.claimWithin !== undefined && reward.claimWithin > 0) || reward.bead !== undefined || reward.healAll === true || (reward.citizens ?? 0) > 0;
         expect(says, `${id} has a reward line that pays nothing`).toBe(true);
         if (reward.fromFigure !== undefined) expect(COMMISSION_FIGURES, id).toContain(reward.fromFigure);
       }

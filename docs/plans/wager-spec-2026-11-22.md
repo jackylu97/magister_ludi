@@ -9,6 +9,18 @@ form of this that's fun and engaging and feels like a wager".
 Owner of the rules and the bots: Astra. Owner of the screens: the Claude
 session.
 
+## Later endgame ruling, November 26
+
+The user: "seven wager beads before Alchemy, alchemy should not supply a bead".
+Calibrate for seven wager beads by the end of Age IV for a strong seat choosing
+the middle mark. Alchemy grants no bead. Three completed Great Work stages and
+seven beads permit Projection. Age V deals no wager.
+
+The user, November 26: "keep the immediate age 5 logic,  lets figure out how to tune the game after".
+Keep the immediate opening through Alchemy or a Tier V Order, even when
+Age IV has not finished or has not opened. Do not add a delay for wagers.
+Further calibration is deferred; the measured marks are not enabled.
+
 ## 1. The rule
 
 **Age I: one bar, no choice.**
@@ -175,9 +187,13 @@ numbers based on the bots."
 
 ## Candidate integration
 
-The integrated engine uses schema 267. Ordinary configurations keep legacy wager dealing while calibration is pending. They already use the redesigned score and army reading. These can change final scores and the outcome of legacy army wagers. Measurement mode uses those same readings. Run policy comparisons on a fixed rules version. Measure marks with the selected bot policy on the integrated rules. The legacy rows carry `retired: true` for the new rules. The old game mode still uses their original eligibility.
+The Great Work build uses schema 273. The earlier retired-content cleanup
+removed the legacy wager deck. Ordinary configurations have no milestone
+setup while calibration is pending. Measurement and calibrated configurations
+use the redesigned score and army readings. Measure marks with the selected
+bot policy on the integrated rules.
 
-- Set `GameConfig.wagerSetup` to `{ mode: 'measure' }` to collect age opening and closing readings. This adds no milestone deal or RNG draw. Ordinary legacy deals still occur. Read `state.wagerBook.ages` after play. Each closing seat record includes all thirteen readings, the raw defeat and army values, and the score breakdown. The winning command also closes an unfinished age.
+- Set `GameConfig.wagerSetup` to `{ mode: 'measure' }` to collect age opening and closing readings. This adds no milestone deal or RNG draw. Read `state.wagerBook.ages` after play. Each closing seat record includes all thirteen readings, the raw defeat and army values, and the score breakdown. The winning command also closes an unfinished age.
 - To try calibrated rules, pass `{ mode: 'calibrated', calibration: { weights, marks } }`. Supply both proposed score weights and three strictly increasing positive marks per reading. Age I requires score only. Each later age requires all thirteen readings. The game checks the whole payload before map generation and copies it into the normalized replay config. No production weight or mark ships with this candidate.
 - For difficulty tests only, the candidate setup accepts `humanMarksPercent`. Ordinary config validation still admits only implemented difficulty tiers. Once the difficulty table admits tier 13, human bars at and above that tier use the increase in the milestone data. Bot bars keep the calibrated marks.
 - In Claude's screens, use `milestoneOffer(state, playerId)`. It returns the age, opening and closing turn, each option's reading and marks, the seat's pick, and the turn it reached each mark. The command is `{ type: 'chooseWager', playerId, age, index, mark }`. Marks use indices zero, one and two. The age field protects against a click on an expired offer. The old wager sheet uses the old command payload.
@@ -223,3 +239,23 @@ npx vite-node scripts/wagerCalibration.ts validate manifest.json /tmp/wager-stud
 - **Measurement.** The runner plays one training game at a time. Each seed uses every requested board and seat count. It rotates the list of leaders by seed. Each game file records the raw readings by seat and age, along with each closing score line and the two military counts. Seats whose game ends in victory have a labelled final sample. A turn limit leaves the unfinished age open. The fit excludes that unfinished sample. A stalled game or a bot warning stops the run. Completed games can be reused after an interruption. `plan.json` records the manifest, source revision and a hash of the simulation, bot, data and calibration code.
 - **Proposal.** For a first comparison, the fit prices each new military line like a typical positive existing score line. Within each age it takes the median of the existing lines' mean positive contributions. It averages these four reference values with equal weight per age. Each proposed weight divides that reference by the corresponding mean count, also averaged equally across ages. This is an analysis choice for review. The score sheet's own rounding applies to each new line before the score marks are calculated. `proposal.json` reports every line's mean points and share by age. Each mark is the highest observed figure reached by at least the target fraction of seats. The report includes the count and fraction actually reaching it. Zero, negative or coincident marks and missing age data require review before a calibrated game can run.
 - **Held-out validation.** Each fresh seed runs three times with the same map and seats. One game uses normal bot picks. In the other two games each seat chooses its best wager at a fixed low or middle mark. Payoffs use the real command, rules and turns. Game files show all seats, scores, winners, picks, payout turns, immediate payouts, total beads and the turn each seat reached the Opus bead threshold. `held-out.json` reports actual age-end reach fractions with the fitted marks, the number of seats observed in Age IV, and how many reached the door during or before that age. It counts unfinished Age IV observations separately. Use the per-seat scores and winner flags to inspect the user’s “plays well” condition. A winner or a score rank is an observation, not a new rule of play.
+
+### November 26 study
+
+`wager-study-2026-11-26.json` keeps the current bot settings and personas.
+It rotates through all sixteen leaders, with separate training and validation
+seeds, on three-seat and six-seat standard maps. Games run one at a time.
+
+- `stopAfterWagers` stops after Age IV closes, or Age V opens early. It avoids
+  simulating the whole endgame just to measure an already closed wager book.
+- The runner reports progress and elapsed time. Each finished game writes a
+  compressed checkpoint with its configuration, command log, state and bot
+  memory. `greatWorkStudy.ts` can continue it without replaying the opening.
+- The report separates actual wager beads from all beads and from qualified
+  wager rewards. The latter includes rewards that the seven-bead cap could
+  block when another source has already paid. This prevents other bead
+  sources from making the wager calibration appear to meet its target.
+- Age IV bead counts are recorded when that age closes. Later rewards in
+  Age V cannot make the earlier result appear better.
+- Zero or tied quantiles remain review items. The study does not silently
+  invent positive marks for a wager that most seats did not use.

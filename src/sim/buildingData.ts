@@ -213,6 +213,8 @@ interface BuildingRenown {
  */
 interface BuildingPurchaseSpec {
   currency: 'faith' | 'gold';
+  /** Purchase-only endgame buildings can set a price independent of production. */
+  cost?: number;
 }
 
 /** A percentage of a city's hammers, behind one category. See `BuildingDef`. */

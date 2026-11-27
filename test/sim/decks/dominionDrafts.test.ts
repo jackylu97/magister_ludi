@@ -13,7 +13,7 @@
  *   · The Relay Stations (`unitStat` with `where: 'connectedTown'`): +2
  *     movement for a land military unit in one of its owner's towns joined to
  *     the capital by road, read where the allowance refills;
- *   · Circumvallation (`opusSiege`): a rival town under siege, with a unit of
+ *   · Circumvallation (`siegeProductionBlock`): a rival town under siege, with a unit of
  *     the holder beside it, makes no production toward a Magnum Opus, and its
  *     own breakdown names the card.
  */
@@ -127,7 +127,7 @@ describe('Dominion D14 — Circumvallation', () => {
     expect(def.type).toBe('military');
     expect(def.deferred).toBeUndefined();
     expect(orderIsDealt(CIRCUMVALLATION)).toBe(true);
-    expect(def.effects).toEqual([{ kind: 'rule', rule: 'opusSiege' }, { kind: 'rulePercent', rule: 'siegeDamage', percent: 100 }]);
+    expect(def.effects).toEqual([{ kind: 'rule', rule: 'siegeProductionBlock' }, { kind: 'rulePercent', rule: 'siegeDamage', percent: 100 }]);
     expect(words(CIRCUMVALLATION)).toBe(
       'a rival city under siege by your units makes no production | a city under siege by your units takes 100% more siege damage',
     );

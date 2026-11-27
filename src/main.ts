@@ -128,6 +128,8 @@ import {
   summaryStrip,
 } from './ui/landingFlow';
 import { type AbacusRow, type AbacusScreen, createAbacusScreen } from './ui/abacusScreen';
+import { defaultWagerSetup } from './sim/wagerMilestoneData';
+import { renderGreatWorkPanel } from './ui/greatWorkPanel';
 import { type BeadsScreen, createBeadsScreen, isGoldenBead } from './ui/beadsScreen';
 import { type VictoryScreen, createVictoryScreen, wonByOpus } from './ui/victoryScreen';
 import { type AgePlate, agePlateReading, createAgePlate } from './ui/agePlate';
@@ -2001,6 +2003,7 @@ function parseSeed(raw: string): number {
 function currentConfig(): GameConfig {
   const seed = parseSeed(seedInput.value);
   return {
+    wagerSetup: defaultWagerSetup(),
     // The difficulty tier. Tier 0 writes no key (`tierConfig`).
     ...tierConfig(tierChooser?.tier ?? 0),
     seed,
@@ -5382,6 +5385,11 @@ async function boot(initial: Game | null): Promise<void> {
     overlay: abacusOverlayEl,
     stage: abacusStageEl,
     register: abacusRegisterEl,
+    work: () => renderGreatWorkPanel(game.state, controls.localPlayerId(), command => {
+      const result = send(command);
+      if (result.ok) abacus?.refresh();
+      return result;
+    }),
     closeButton: requireElement('abacus-close'),
     // The door in the standings sheet's header (batch UX1: the Abacus left
     // the top bar). `A` opens it from anywhere.

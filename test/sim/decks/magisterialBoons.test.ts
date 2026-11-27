@@ -551,7 +551,7 @@ function body(file: string, name: string): string {
 
 describe('the seams of the boons', () => {
   it('pays the yields on the draft through one composed payout and the one delivery', () => {
-    const raise = body('sim/cities.ts', 'raiseOnDraft');
+    const raise = body('sim/cities.ts', 'payImmediateGrants');
     expect(raise).toContain('onDraftPayout(state, player.id, id, windfalls)');
     expect(raise).toContain('deliverWindfall(state, player, payout)');
     const cities = code(SOURCES['../../../src/sim/cities.ts']!);

@@ -224,7 +224,7 @@ describe('one ink a type', () => {
 
 describe('one rank a rarity', () => {
   it('ranks every row by its rarity, with its band as the numeral', () => {
-    expect(BAND_NUMERAL).toEqual({ 0: '0', 1: 'I', 2: 'II', 3: 'III', 4: 'IV' });
+    expect(BAND_NUMERAL).toEqual({ 0: '0', 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' });
     for (const id of ORDER_IDS) {
       const face = orderSuitFace(id);
       expect(face.rank, id).toBe(orderDef(id).rarity);

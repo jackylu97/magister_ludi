@@ -976,7 +976,7 @@ describe('The Külliye (batch DT6)', () => {
     expect(canBuild(state, 'chartTheStars', second)).toMatch(/already stands/);
   });
 
-  it('puts +50% behind an empire building, and none behind the Opus, its works or anything else', () => {
+  it('adds production toward empire buildings but excludes bead buildings', () => {
     const { state, first } = board();
     hold(state, 'theKulliye');
     expect(buildPercent(state, first, 'greatArchive', 'theKulliye')).toBe(50);
@@ -986,12 +986,12 @@ describe('The Külliye (batch DT6)', () => {
     }
     // The card says so, in its text and its clause (the user's answer of 2026-11-06).
     expect(doctrineDef('theKulliye').text).toContain(
-      '+50% production toward empire buildings, except the Magnum Opus and its works.',
+      '+50% production toward empire buildings, except buildings that grant beads.',
     );
     expect(describeCard('theKulliye').map((clause) => stripRefs(clause.text))).toContain(
-      '+50% production toward empire buildings, except the Magnum Opus and its works',
+      '+50% production toward empire buildings, except buildings that grant beads',
     );
-    expect(doctrineDef('theKulliye').note).toMatch(/Magnum Opus or its works/);
+    expect(doctrineDef('theKulliye').note).toMatch(/buildings that grant beads/);
     expect(doctrineDef('theKulliye').note).toContain('such as the Bourse, pays once however many copies stand');
     expect(doctrineDef('theKulliye').note).toContain("The Imperial Throne's authority is the exception: each copy adds its own.");
   });
@@ -2167,7 +2167,7 @@ describe('The Academy of Gondishapur', () => {
 
   it('finds the Magnum Opus and the three works by their bead grant', () => {
     expect([...BEAD_ROWS].sort()).toEqual(
-      ['chartTheStars', 'theAlchemicalCodex', 'theMagnumOpus', 'theTurningHeavens'].sort(),
+      ['chartTheStars', 'theAlchemicalCodex', 'theMagnumOpus', 'theTurningHeavens', 'theNavyRoyal'].sort(),
     );
     for (const id of BEAD_ROWS) expect(buildingDef(id).empireBuilding, id).toBe(true);
   });
@@ -2205,11 +2205,11 @@ describe('The Academy of Gondishapur', () => {
     }
     // The card says so, in its text and its clause (the user's answer of 2026-11-06).
     expect(doctrineDef('theAcademyOfGondishapur' as DoctrineId).text).toContain(
-      '+20% production toward empire buildings, except the Magnum Opus and its works.',
+      '+20% production toward empire buildings, except buildings that grant beads.',
     );
     // Read with the marks taken out: "empire buildings" is a link to the page of that kind since 2026-11-22.
     expect(describeCard('theAcademyOfGondishapur' as DoctrineId).map((clause) => stripRefs(clause.text))).toContain(
-      '+20% production toward empire buildings, except the Magnum Opus and its works',
+      '+20% production toward empire buildings, except buildings that grant beads',
     );
   });
 

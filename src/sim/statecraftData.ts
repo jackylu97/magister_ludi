@@ -1,3 +1,4 @@
+import type { WorkBoonId } from './greatWorkData';
 /**
  * Typed access to `data/statecraft.json` — governments, Doctrines, Orders, and
  * the **effect vocabulary** all three are written in.
@@ -161,6 +162,7 @@ export type OrderId = keyof (typeof dominionDeck.orders &
  * pins that.
  */
 export type CardId =
+  | WorkBoonId
   | GovernmentId
   | DoctrineId
   | OrderId
@@ -248,10 +250,10 @@ export function isDeckId(value: unknown): value is DeckId {
  *
  * Band 4 (Tier IV) was added in the deck implementation's foundation batch.
  */
-export type Band = 0 | 1 | 2 | 3 | 4;
+export type Band = 0 | 1 | 2 | 3 | 4 | 5;
 
 /** The five bands in order. `tierLadder` has one rung per member. */
-export const BANDS: readonly Band[] = [0, 1, 2, 3, 4];
+export const BANDS: readonly Band[] = [0, 1, 2, 3, 4, 5];
 
 /** The highest band. `bandTierAt` never answers more than this. */
 export const LAST_BAND: Band = BANDS[BANDS.length - 1]!;
@@ -1243,6 +1245,7 @@ export type CityScope =
    * Magnum Opus" should use this scope.
    */
   | { test: 'raisingOpus' }
+  | { test: 'projectionCity' }
   /**
    * The **front of the town's queue** is a row of this category, and, for a
    * unit, one the filter admits (Dominion batch D7): The Laws of Lord Shang's
@@ -4988,7 +4991,7 @@ export type BehaviorRuleId =
    * unit of a holder who can lay a siege stands beside it
    * (`cardOpusSiegeBy`). Step 13 of `docs/yields.md`, beside the unrest gate.
    */
-  | 'opusSiege'
+  | 'siegeProductionBlock'
   /**
    * **This empire's ships blockade** as the heavy hulls do (Scientific batch
    * S1, the Galleass trait; the triage's reading 25), narrowed by the row's
@@ -5045,7 +5048,7 @@ export type BehaviorRuleId =
    * `applyCombat` (`combat.ts`) through `cardOpusBreachPercent`, after the
    * blow lands, on any beat of the siege. The loss is floored.
    */
-  | 'opusBreach'
+  | 'workBreach'
   /**
    * **Completing the Opus's technology before any other empire closes the
    * door on the others for a while** (Scientific batch S9, The Closed Book;
@@ -5074,10 +5077,10 @@ export type BehaviorRuleId =
    * in the rival's town: `explainOpusGate` (`yields/town.ts`) holds the
    * town's production at nothing while the Opus is what it builds and the
    * town follows a religion the holder is paid by (`cardOpusInterdictBy`).
-   * The holder's own towns are never stopped. `opusSiege`'s sibling, at the
+   * The holder's own towns are never stopped. `siegeProductionBlock`'s sibling, at the
    * same gate of step 13 of `docs/yields.md`.
    */
-  | 'opusInterdict'
+  | 'workInterdict'
   /**
    * **An enemy soldier this empire kills on ground that follows its religion
    * joins its side instead** (Devotion batch DV8, The Turning of Swords; the
@@ -6191,6 +6194,7 @@ export interface WindfallGrantSpec {
    * every other production grant goes (the nearest town, or the capital).
    */
   toOpus?: true;
+  toGreatWork?: true;
   /**
    * A **piece**, gifted outright — Camp Followers' "and gift a random military
    * unit".
@@ -7173,6 +7177,8 @@ interface CardPercentYieldsEffect {
  * lets the ratified great-person legacies say "+30%⚙ toward wonders" as a data
  * row. Nothing supplies one yet.
  */
+export type CardGreatWorkBonusEffect = { kind: 'greatWorkBonus'; currency?: 'gold' | 'faith' } & Pick<CardProductionBonusEffect, 'percent' | 'scope' | 'count' | 'admits' | 'tile' | 'per' | 'max'>;
+
 interface CardProductionBonusEffect {
   /** Match the yield a building supplies when the city builds it. */
   supplies?: CityYieldKey;
@@ -8216,6 +8222,7 @@ export interface CardWindfallRiderEffect {
    * it pays nothing at all in that case.
    */
   whileRaisingOpus?: true;
+  whileFundingGreatWork?: true;
   /**
    * **The rider fires only when the Order hand on the moment cost culture**
    * (Magisterial batch MG10, The Second Sitting; the triage's reading 16).
@@ -8808,7 +8815,7 @@ interface CardRuleEffect {
    *     folded cost that must be banked toward it before the Opus may begin;
    *   - `prototypes` (The Prototype Works): the extra production a row of the
    *     current research costs, so 100 is double;
-   *   - `opusBreach` (The Breaching Batteries): the share of the banked Opus
+   *   - `workBreach` (The Breaching Batteries): the share of the banked Opus
    *     production one blow removes;
    *   - `rareWeight` (The Jinshi): how much the rare rung of an Order hand's odds
    *     rises, so 100 is double;
@@ -10154,6 +10161,7 @@ export type CardEffect =
   | CardPaysEffect
   | CardPercentYieldsEffect
   | CardProductionBonusEffect
+  | CardGreatWorkBonusEffect
   | CardRulePercentEffect
   | CardHappinessEffect
   | CardAuthorityEffect
@@ -10414,7 +10422,10 @@ export type OnDraftGrant =
   | OnDraftForeignCard
   | { grant: 'effects'; effects: CardEffect[]; turns?: number }
   | { grant: 'doctrineOffer' }
-  | { grant: 'completeQueues' };
+  | { grant: 'completeQueues' }
+  | { grant: 'healAll' }
+  | { grant: 'strongestYield'; turns: number }
+  | { grant: 'technologyChoice'; age: TechAge };
 
 /** The number of units an on-draft grant attempts to raise. */
 export function onDraftUnitCount(count?: number): number {
@@ -10474,6 +10485,7 @@ interface OnDraftForeignCard {
  * measured.
  */
 export type CommissionFigure =
+  | 'sameElementStages'
   | 'namedWorkHexes'
   | 'researchBeforeAlchemyComplete'
   | 'foreignTownsFollowing'
@@ -10636,6 +10648,7 @@ export type CommissionFigure =
 
 /** Every figure, for validation and the register test. */
 export const COMMISSION_FIGURES: readonly CommissionFigure[] = [
+  'sameElementStages',
   'namedWorkHexes',
   'researchBeforeAlchemyComplete',
   'foreignTownsFollowing',
@@ -10814,7 +10827,7 @@ export interface TallyFacts {
  * `{ smallest: n }` is the empire's `n` smallest towns, each one getting the
  * whole figure, ties going to the earlier town (The Wide Country).
  */
-export type CitizensTarget = 'capital' | { smallest: number };
+export type CitizensTarget = 'capital' | 'eachTown' | { smallest: number };
 
 /**
  * **What a reward reads off the goal it pays for** (`CommissionReward.fromGoal`,
@@ -10831,6 +10844,8 @@ export type GoalMeasure = 'population' | 'wonders';
  * the renown ladder; nothing here is a new way to pay.
  */
 export interface CommissionReward {
+  bead?: import('./beadData').BeadGrantId;
+  healAll?: true;
   /**
    * A bank or a basket. Gold, science, culture and faith go to the empire's
    * pools; food and production land in the capital's baskets.
@@ -10851,6 +10866,7 @@ export interface CommissionReward {
    * only with `yield: 'production'`.
    */
   toOpus?: true;
+  toGreatWork?: true;
   /**
    * A great person. A family narrows the offer to that family (a great
    * merchant); `'any'` deals the ordinary offer.

@@ -554,14 +554,14 @@ describe('firstBlocker · research', () => {
     expect(firstBlocker(state, 0)).toEqual({ kind: 'research' });
   });
 
-  it('is silent when the tree is exhausted', () => {
+  it('asks for repeat research after all finite technologies are known', () => {
     const state = settled();
     const player = state.players[0]!;
     player.researching = null;
     player.techsResearched = [...TECH_IDS];
     bumpRevision(state);
-    expect(availableTechs(state, 0)).toEqual([]);
-    expect(firstBlocker(state, 0)).toBeNull();
+    expect(availableTechs(state, 0)).toEqual(['multiplication']);
+    expect(firstBlocker(state, 0)).toEqual({ kind: 'research' });
   });
 
   it('is silent while a technology is being researched', () => {

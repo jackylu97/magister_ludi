@@ -361,6 +361,15 @@ export function sightSources(state: GameState, playerId: number): SightSource[] 
       sources.push({ tile, radius: VIS.citySight });
     }
   }
+  // Projection reveals only the city hex, not the rival's surrounding army.
+  for (const player of state.players) {
+    const projection = player.work?.projection;
+    if (player.barbarian || !projection || player.id === playerId) continue;
+    const city = state.cities.find(town => town.id === projection.cityId && town.ownerId === player.id);
+    if (!city) continue;
+    const tile = getTileAt(state.map, city.col, city.row);
+    if (tile) sources.push({ tile, radius: 0 });
+  }
   return sources;
 }
 

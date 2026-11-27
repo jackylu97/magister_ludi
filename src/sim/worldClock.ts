@@ -1,3 +1,5 @@
+import { greatWorkOpen } from './greatWorkGate';
+import { GREAT_WORK } from './greatWorkData';
 /**
  * **The world's clock** (`docs/wager.md`, "Rules"; batch G1, and the faster
  * turn-over rule of 2026-11-18 in `docs/flags.md`, "Age turn-over: a missing
@@ -69,10 +71,13 @@
 
 import { type GameState, type Player, realPlayers } from './state';
 import { RULES } from './rulesData';
-import { type TechAge, LAST_TECH_AGE, TECH_AGES, highestAge } from './techData';
+import { type TechAge, TECH_AGES, highestAge } from './techData';
 
 /** The age a world begins in. The chart's own first, never a numeral here. */
 const FIRST_TECH_AGE: TechAge = TECH_AGES[0]!;
+/** The fifth age opens through research or a draft, never a calendar deadline. */
+export const CALENDAR_AGES = TECH_AGES.filter(age => age < GREAT_WORK.openingBand);
+export const LAST_CALENDAR_AGE = CALENDAR_AGES[CALENDAR_AGES.length - 1]!;
 
 /** Every seat the clock counts: real, and still in the game. */
 function livingSeats(state: GameState): Player[] {
@@ -87,7 +92,7 @@ function livingSeats(state: GameState): Player[] {
 /** Keeps an age inside the chart. The last age is the last the chart has. */
 function clampAge(age: number): TechAge {
   if (age <= FIRST_TECH_AGE) return FIRST_TECH_AGE;
-  if (age >= LAST_TECH_AGE) return LAST_TECH_AGE;
+  if (age >= LAST_CALENDAR_AGE) return LAST_CALENDAR_AGE;
   return age as TechAge;
 }
 
@@ -178,8 +183,9 @@ export function worldProgress(
  * reading, so an empire's age here is the same number its own screens print.
  */
 export function worldAge(state: GameState): TechAge {
+  if (greatWorkOpen(state)) return 5;
   const seatAges = livingSeats(state).map((player) => highestAge(player.techsResearched));
-  return clampAge(worldProgress(seatAges, TECH_AGES));
+  return clampAge(worldProgress(seatAges, CALENDAR_AGES));
 }
 
 /**
@@ -197,6 +203,7 @@ export function worldAge(state: GameState): TechAge {
  * the tables read must agree with the announcement.
  */
 export function currentWorldAge(state: GameState): TechAge {
+  if (greatWorkOpen(state)) return 5;
   const close = state.ageClose;
   if (close === undefined) return FIRST_TECH_AGE;
   return clampAge(state.turn >= close.turn ? close.age + 1 : close.age);
@@ -220,6 +227,7 @@ interface AgeCountdown {
  * reached answers `null`: the age it named is over.
  */
 export function worldAgeCountdown(state: GameState): AgeCountdown | null {
+  if (greatWorkOpen(state)) return null;
   const close = state.ageClose;
   if (close === undefined || state.turn >= close.turn) return null;
   return { age: clampAge(close.age), closesOn: close.turn, turnsLeft: close.turn - state.turn };
@@ -233,7 +241,7 @@ export function worldAgeCountdown(state: GameState): AgeCountdown | null {
  * every later turn.
  */
 export function ageClosesThisTurn(state: GameState): boolean {
-  return state.ageClose !== undefined && state.ageClose.turn === state.turn;
+  return !greatWorkOpen(state) && state.ageClose !== undefined && state.ageClose.turn === state.turn;
 }
 
 /** How many turns an age is given to close once its countdown starts. */

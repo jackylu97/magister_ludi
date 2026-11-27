@@ -1,28 +1,5 @@
-/**
- * The endgame — design ledger Entry LVIII, phase 3B.
- *
- * Four things land together here, and they are one file because they are one
- * mechanism seen from four sides:
- *
- *   · **The Magnum Opus.** A per-empire building the *world* opens — the moment
- *     any seat anywhere completes the closing technology, every seat with a full
- *     rod of beads may begin one (the threshold's job since 2026-09-04, schema
- *     64). Contributions and production can finish it. The builder wins.
- *   · **A bead a thing hands over.** The fifth class of bead row (`grants`),
- *     which is once *per empire* rather than once in the world — because the
- *     closing technology pays every empire that reaches it, and every realm that
- *     raises Chart the Stars is paid for it.
- *   · **The three great works of the Observatory**, which are `oncePerEmpire`
- *     buildings gated on a building standing in the same town.
- *   · **Two payouts inside `settleResearch`**: The Long Count's die for every
- *     age its holder enters afterwards, and Alchemy's closing bead.
- *
- * The claims this file pins are the ones a behavioural test elsewhere would pass
- * either way: that the unlock is **derived** and nothing is stored, that the
- * marker is a marker (no module names the Opus), that the announcement is the
- * reducer's own diff and is said exactly once, and that identical starting
- * states and commands produce identical final states.
- */
+/** Completion grants and the live empire buildings. Great Work commands,
+ * timing, capture and replay are covered in greatWork.test.ts. */
 
 import { describe, expect, it } from 'vitest';
 
@@ -32,21 +9,16 @@ import {
   anyBeadDef,
   beadGrantDef,
   beadDataProblems,
-  isBeadGrantId,
 } from '../../src/sim/beadData';
 import { awardBeadGrant, beadGrantedTo, closeTheGreatWork } from '../../src/sim/beads';
 import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
-import { type Command, applyCommand } from '../../src/sim/commands';
+import { type Command } from '../../src/sim/commands';
 import {
-  buildingProductionCost,
   foundCityAt,
   realiseItem,
-  settleProductionWindfall,
 } from '../../src/sim/cities';
 import { dispatch, snapshotState } from '../../src/sim/game';
 import { getTileAt } from '../../src/sim/map';
-import { nextBotCommand } from '../../src/ai/bot';
-import { RULES } from '../../src/sim/rulesData';
 import {
   type City,
   type GameState,
@@ -58,10 +30,8 @@ import { cardCombatLines, cardUnitStat } from '../../src/sim/statecraft';
 import { buildError, hasAbility, opusOpen, worldTechReached } from '../../src/sim/tech';
 import { unlockDataProblems } from '../../src/sim/techUnlocks';
 import { BUILDING_UNLOCK_TECH, techDef } from '../../src/sim/techData';
-import { unitDef } from '../../src/sim/unitData';
 import { fullMovement } from '../../src/sim/units';
 import { game } from './purchaseHelpers';
-import { createGame } from './newGameHelpers';
 
 // --- harness ----------------------------------------------------------------
 
@@ -83,7 +53,7 @@ const OPUS = BUILDING_IDS.find((id) => buildingDef(id).endsTheGame === true)!;
 const CLOSER = buildingDef(OPUS).worldUnlockTech!;
 
 /** Every row that is one per realm. Derived, so a fifth is covered for free. */
-const CAPSTONES = BUILDING_IDS.filter((id) => buildingDef(id).oncePerEmpire === true);
+const CAPSTONES = BUILDING_IDS.filter(id => buildingDef(id).oncePerEmpire === true && !buildingDef(id).retired && !buildingDef(id).purchaseOnly && buildingDef(id).onComplete?.some(grant => grant.grant === 'bead'));
 
 function found(state: GameState, playerId: number): City {
   const unit = state.units.find((u) => u.ownerId === playerId)!;
@@ -181,61 +151,30 @@ describe('a bead a thing hands over', () => {
 
 // --- the Opus's unlock ------------------------------------------------------
 
-describe('the Magnum Opus opens for the world, not for a seat', () => {
-  it('is shut to everybody before anybody has the closing technology', () => {
+describe('the retired victory building', () => {
+  it('cannot be queued even with Alchemy and enough beads', () => {
+    const g = game();
+    learn(g.state, 0, CLOSER);
+    fillRod(g.state, 0);
+    const town = found(g.state, 0);
+    const before = snapshotState(g.state);
+    const result = dispatch(g, { type: 'setCityProduction', playerId: 0, cityId: town.id, queue: [{ kind: 'building', id: OPUS }] });
+    expect(result.ok).toBe(false);
+    expect(snapshotState(g.state)).toBe(before);
+    expect(BUILDING_IDS.filter(id => !buildingDef(id).retired && buildingDef(id).endsTheGame)).toEqual([]);
+  });
+
+  it('derives the global age from the completed technology', () => {
     const g = game();
     expect(opusOpen(g.state)).toBe(false);
     expect(worldTechReached(g.state, CLOSER)).toBe(false);
-    const why = buildError(g.state, 0, 'building', OPUS);
-    expect(why).toContain(techDef(CLOSER).name);
-    // And the sentence is about the *world*, not about this player's tree — a
-    // seat told "needs a technology you do not have" has been told something
-    // false.
-    expect(why).toContain('some empire in the world');
-  });
-
-  it('opens for a seat that did not research it, the moment a rival does', () => {
-    const g = game();
     learn(g.state, 1, CLOSER);
     expect(opusOpen(g.state)).toBe(true);
-    // Seat 0 has researched nothing at all and may still begin the great work —
-    // once its own rod is full, which is the empire's half of the gate.
-    expect(playerById(g.state, 0)!.techsResearched).not.toContain(CLOSER);
-    fillRod(g.state, 0);
-    expect(buildError(g.state, 0, 'building', OPUS)).toBeNull();
-  });
-
-  it('asks the beginner for a full rod, and says how far off it is', () => {
-    // Ruled 2026-09-04 (schema 64): the world's technology opens the row, and
-    // the threshold — the number that used to win the game outright — opens it
-    // to an empire. Refused one bead short, taken on the last one.
-    const g = game();
-    learn(g.state, 1, CLOSER);
-    const player = playerById(g.state, 0)!;
-    fillRod(g.state, 0);
-    player.beads.pop();
-    expect(buildError(g.state, 0, 'building', OPUS)).toBe(
-      `${buildingDef(OPUS).name} asks for ${BEAD_RULES.threshold} beads; ${player.name} holds ${
-        BEAD_RULES.threshold - 1
-      }`,
-    );
-    fillRod(g.state, 0);
-    expect(buildError(g.state, 0, 'building', OPUS)).toBeNull();
-  });
-
-  it('stores no flag — the reading is derived from the tech lists', () => {
-    const g = game();
-    learn(g.state, 1, CLOSER);
-    expect(opusOpen(g.state)).toBe(true);
-    // Nothing in the serialised state says so. A stored answer would be a second
-    // answer to a question the tech lists already answer.
     expect(JSON.stringify(snapshotState(g.state))).not.toContain('opusOpen');
   });
 
-  it('is a marker everywhere — no module in the simulation names the row', () => {
+  it('keeps the retired building name out of simulation algorithms', () => {
     for (const [path, text] of Object.entries(SIM_SOURCE)) {
-      // The table that *declares* the id is the one place it may appear —
-      // `CONSECRATOR`'s exemption, and every marker's before it.
       if (path.endsWith('/buildingData.ts')) continue;
       expect(text.includes(`'${OPUS}'`), path).toBe(false);
       expect(text.includes(`"${OPUS}"`), path).toBe(false);
@@ -271,21 +210,17 @@ describe('the finish line announces itself, once', () => {
 
 // --- the closing bead and the Long Count's die ------------------------------
 
-describe('the closing node pays every empire that reaches it', () => {
-  it('hands the completer a bead, inside the one research routine', () => {
+describe('Alchemy opens the age without a bead reward', () => {
+  it('leaves both completers at their existing bead counts', () => {
     const g = game();
-    const bead = techDef(CLOSER).paysBead!;
-    expect(isBeadGrantId(bead)).toBe(true);
-
-    aim(g.state, 0, CLOSER);
-    resolve(g);
-    expect(playerById(g.state, 0)!.beads.map((b) => b.id)).toContain(bead);
-
-    // And the *other* seat, later — the user's ruling in full: every completer,
-    // not merely the first.
-    aim(g.state, 1, CLOSER);
-    resolve(g);
-    expect(playerById(g.state, 1)!.beads.map((b) => b.id)).toContain(bead);
+    expect(techDef(CLOSER).paysBead).toBeUndefined();
+    const before = g.state.players.map(player => player.beads.length);
+    for (const playerId of [0, 1]) {
+      aim(g.state, playerId, CLOSER);
+      resolve(g);
+      expect(playerById(g.state, playerId)!.techsResearched).toContain(CLOSER);
+      expect(playerById(g.state, playerId)!.beads).toHaveLength(before[playerId]!);
+    }
   });
 });
 
@@ -330,49 +265,42 @@ describe('the Long Count, after the dice', () => {
 
 // --- the capstones ----------------------------------------------------------
 
-describe('a capstone is one per realm', () => {
-  it('covers the Opus and the three great works, by marker', () => {
-    expect(CAPSTONES).toContain(OPUS);
-    expect(CAPSTONES.length).toBeGreaterThanOrEqual(4);
-  });
-
-  it('refuses a second copy once one stands, naming the town', () => {
+describe('an empire building is one per empire', () => {
+  const id = CAPSTONES[0]!;
+  function prepared() {
     const g = game();
-    learn(g.state, 1, CLOSER);
     const town = found(g.state, 0);
-    town.buildings.push(OPUS);
+    learn(g.state, 0, BUILDING_UNLOCK_TECH.get(id)!);
+    const site = buildingDef(id).requiresSite;
+    if (site?.test === 'hasBuilding') town.buildings.push(site.building);
     bumpRevision(g.state);
-    const why = buildError(g.state, 0, 'building', OPUS, town);
-    expect(why).toContain(town.name);
-    expect(why).toContain('already stands');
+    return { g, town };
+  }
+  it('keeps the three buildable completion works and excludes the retired Opus', () => {
+    expect(CAPSTONES).toHaveLength(3);
+    expect(CAPSTONES).not.toContain(OPUS);
   });
-
-  it('refuses a second copy while another town of the realm is building one', () => {
-    const g = game();
-    learn(g.state, 1, CLOSER);
-    fillRod(g.state, 0);
-    const first = found(g.state, 0);
-    first.queue.length = 0;
-    first.queue.push({ kind: 'building', id: OPUS });
-    // A different town of the same empire.
-    const elsewhere = getTileAt(g.state.map, first.col + 4, first.row)!;
-    const second = foundCityAt(g.state, 0, elsewhere);
-    const why = buildError(g.state, 0, 'building', OPUS, second);
-    expect(why).toContain(first.name);
-    expect(why).toContain('already building');
-    // …and the town that legitimately holds it is not refused its own queue.
-    expect(buildError(g.state, 0, 'building', OPUS, first)).toBeNull();
-  });
-
-  it('does not refuse a rival for holding one — it is per realm, not per world', () => {
-    const g = game();
-    learn(g.state, 1, CLOSER);
-    fillRod(g.state, 0);
-    const mine = found(g.state, 0);
-    const theirs = found(g.state, 1);
-    theirs.buildings.push(OPUS);
+  it('refuses a second copy once one stands', () => {
+    const { g, town } = prepared();
+    town.buildings.push(id);
     bumpRevision(g.state);
-    expect(buildError(g.state, 0, 'building', OPUS, mine)).toBeNull();
+    expect(buildError(g.state, 0, 'building', id, town)).toContain('already stands');
+  });
+  it('refuses a second city while the first is building it', () => {
+    const { g, town } = prepared();
+    town.queue = [{ kind: 'building', id }];
+    const second = foundCityAt(g.state, 0, getTileAt(g.state.map, town.col + 4, town.row)!);
+    const site = buildingDef(id).requiresSite;
+    if (site?.test === 'hasBuilding') second.buildings.push(site.building);
+    bumpRevision(g.state);
+    expect(buildError(g.state, 0, 'building', id, second)).toContain('already building');
+    expect(buildError(g.state, 0, 'building', id, town)).toBeNull();
+  });
+  it('allows a rival to hold its own copy', () => {
+    const { g, town } = prepared();
+    found(g.state, 1).buildings.push(id);
+    bumpRevision(g.state);
+    expect(buildError(g.state, 0, 'building', id, town)).toBeNull();
   });
 });
 
@@ -535,320 +463,12 @@ describe('a bead-paying build pays through the beads system', () => {
   });
 });
 
-// --- the finish line --------------------------------------------------------
-
-describe('finishing the Opus wins the game for whoever raised it', () => {
-  /** Two seats, both with a town, the world past the closer. */
-  function board() {
+describe('Projection completion', () => {
+  it('does not replace an existing winner', () => {
     const g = game();
-    learn(g.state, 0, CLOSER);
-    const mine = found(g.state, 0);
-    const theirs = found(g.state, 1);
-    return { g, mine, theirs };
-  }
-
-  it('names the builder even when a rival holds far more beads', () => {
-    // **The victory ruling of 2026-09-05 (schema 69), arranged.** The rival's
-    // rod is three times the builder's and it changes nothing: beads open the
-    // door the work is begun through, and the finished work takes the game.
-    const { g, mine } = board();
-    const rival = playerById(g.state, 1)!;
-    for (const id of BEAD_GRANT_IDS.slice(0, 3)) awardBeadGrant(g.state, rival.id, id);
-    expect(g.state.winnerId).toBeNull();
-
-    realiseItem(g.state, mine, { kind: 'building', id: OPUS });
-
-    // The builder has exactly the golden bead; the rival has three; the builder
-    // has the game. Until this ruling the rival took it on the count.
-    expect(playerById(g.state, 0)!.beads.length).toBe(1);
-    expect(rival.beads.length).toBeGreaterThan(playerById(g.state, 0)!.beads.length);
-    expect(g.state.winnerId).toBe(0);
-  });
-
-  it('asks nothing of the rods — a level rod wins for the builder too', () => {
-    // The old tie-break's board, kept because the *outcome* is what it pinned
-    // and the outcome still holds: what is retired is the reading that reached
-    // it, not the answer.
-    const { g, mine } = board();
-    const rival = playerById(g.state, 1)!;
-    awardBeadGrant(g.state, rival.id, BEAD_GRANT_IDS[1]!);
-    realiseItem(g.state, mine, { kind: 'building', id: OPUS });
-    expect(playerById(g.state, 0)!.beads.length).toBe(rival.beads.length);
-    expect(g.state.winnerId).toBe(0);
-  });
-
-  it('banks the golden bead on the builder’s rod — history, not arithmetic', () => {
-    const { g, mine } = board();
-    realiseItem(g.state, mine, { kind: 'building', id: OPUS });
-    const golden = (buildingDef(OPUS).onComplete ?? []).find(
-      (grant) => grant.grant === 'bead',
-    ) as { bead: string };
-    expect(playerById(g.state, 0)!.beads.map((b) => b.id)).toContain(golden.bead);
-    expect(g.state.winnerId).toBe(0);
-  });
-
-  it('measures nothing at the curtain, and says so on the report', () => {
-    // **Re-aimed by batch Q1.** Beat one of the close used to be
-    // `takeReckonings` — history rather than arithmetic, so that an age ending
-    // at the curtain was measured like every age before it. The reckonings
-    // retired in G2 and the table they were taken off in Q1, so the close puts
-    // exactly one thing on the register: the golden bead the row's own
-    // completion grant handed over.
-    const { g, mine } = board();
-    const before = g.state.beads.claimed.length;
-    realiseItem(g.state, mine, { kind: 'building', id: OPUS });
-    expect(g.state.beads.claimed.length).toBe(before + 1);
-    closeTheGreatWork(g.state, mine);
-    expect(g.state.beads.claimed.length).toBe(before + 1);
-  });
-
-  it('never unseats a winner somebody else already is', () => {
-    const { g, mine } = board();
+    const town = found(g.state, 0);
     g.state.winnerId = 1;
-    const close = closeTheGreatWork(g.state, mine);
-    expect(close.winnerId).toBeNull();
+    expect(closeTheGreatWork(g.state, town).winnerId).toBeNull();
     expect(g.state.winnerId).toBe(1);
-  });
-});
-
-// --- the contribution path --------------------------------------------------
-
-describe('the Opus is funded the cathedral’s way', () => {
-  it('takes gold and faith into its basket, and finishing it that way ends the game', () => {
-    const g = game();
-    learn(g.state, 0, CLOSER);
-    const town = found(g.state, 0);
-    town.queue.length = 0;
-    town.queue.push({ kind: 'building', id: OPUS });
-    town.hammerBasket = 0;
-
-    const player = playerById(g.state, 0)!;
-    // Enough coin to cover the whole row at the printed rate, in one press.
-    // **Asked with the empire in hand** (2026-09-07, `docs/flags.md` item dd):
-    // the Opus is a `oncePerEmpire` row, so a one-city seat is charged half the
-    // breakeven price and a context-less quote would leave coin in the bank.
-    player.gold = buildingProductionCost(OPUS, g.state, 0) * RULES.production.goldPerHammer;
-    const result = applyCommand(g.state, {
-      type: 'contribute',
-      playerId: 0,
-      cityId: town.id,
-      currency: 'gold',
-    } as Command);
-
-    expect(result.ok).toBe(true);
-    expect(town.buildings).toContain(OPUS);
-    // The bank lost the printed figure, the age closed, and the race is settled.
-    expect(player.gold).toBe(0);
-    expect(g.state.winnerId).toBe(0);
-    expect(result.ok && result.beads!.length).toBeGreaterThan(0);
-  });
-});
-
-// --- how many ways the age can close ----------------------------------------
-
-/**
- * **The evidence for the interface ruling of 2026-09-17** (`docs/flags.md`
- * (llllll)): the user finished the Magnum Opus and no victory screen appeared.
- *
- * The sim was never the fault, and this is where that is put beyond argument.
- * `closeTheGreatWork` hangs off `BuildingDef.endsTheGame` inside `realiseItem` —
- * the one routine that means "the town now has the thing" — so the age closes
- * however the work was finished, and the ways to finish it are many: the turn
- * phase settling production, a contribution of gold or faith, an outright
- * purchase, and **every one-time grant of hammers there is**, which all reach
- * the same `settleProductionWindfall`. The interface had bolted its check onto
- * two handlers, so all but one of these won the game in silence.
- *
- * Driven for real where it can be, and read off the source where the claim is
- * about *which modules* can reach the seam at all.
- */
-describe('the Opus closes the age by every road into a town', () => {
-  /** A seat holding the closer, with its rod full and a town to build in. */
-  function ready() {
-    const g = game();
-    learn(g.state, 0, CLOSER);
-    fillRod(g.state, 0);
-    const town = found(g.state, 0);
-    town.queue.length = 0;
-    town.queue.push({ kind: 'building', id: OPUS });
-    town.hammerBasket = 0;
-    return { g, town };
-  }
-
-  it('is bought outright, and the purchase ends the game', () => {
-    // The Opus is deliberately not flagged `wonder: true` — its own row says
-    // gold and faith may be poured into it — so the refusal that keeps a marvel
-    // off the market does not cover it, and a purchase is a real road in.
-    const { g, town } = ready();
-    const player = playerById(g.state, 0)!;
-    player.gold = buildingProductionCost(OPUS, g.state, 0) * RULES.production.goldPerHammer;
-
-    const result = applyCommand(g.state, {
-      type: 'purchaseItem',
-      playerId: 0,
-      cityId: town.id,
-      item: { kind: 'building', id: OPUS },
-      currency: 'gold',
-    } as Command);
-
-    expect(result.ok).toBe(true);
-    expect(town.buildings).toContain(OPUS);
-    expect(g.state.winnerId).toBe(0);
-  });
-
-  it('is finished by a one-time grant of hammers, and that ends the game too', () => {
-    // `payRiteRiders`' two lines, and a chop's, and a claimed ruin's, and an
-    // engineer's: hammers into the basket, then the one settlement routine.
-    // CLAUDE.md names the rite as a known silent seam ("a rite's hammers
-    // completing a wonder carry no toast") and this is the sim half of it —
-    // the age closes, whatever the interface then says about it.
-    const { g, town } = ready();
-    const cost = buildingProductionCost(OPUS, g.state, 0);
-    town.hammerBasket = cost - 5;
-    expect(g.state.winnerId).toBeNull();
-
-    town.hammerBasket += 5;
-    const done = settleProductionWindfall(g.state, town);
-
-    expect(done).toHaveLength(1);
-    expect(town.buildings).toContain(OPUS);
-    expect(g.state.winnerId).toBe(0);
-  });
-
-  /**
-   * The register the ruling was argued from: the completion seam is reached
-   * from far more than the turn phase, so a victory check that lived on the End
-   * Turn press could only ever cover one of these.
-   */
-  it('is reached from every grant of hammers in the simulation', () => {
-    const callers = Object.entries(SIM_SOURCE)
-      .filter(([, text]) => /settleProductionWindfall\(state, /.test(text))
-      .map(([path]) => path.slice(path.lastIndexOf('/') + 1))
-      .sort();
-    for (const module of [
-      // The turn phase's own mid-turn twin, and the contribution beside it.
-      'cities.ts',
-      'purchase.ts',
-      // A rite's riders, a chop, a claimed ruin, an engineer, a trade route,
-      // a card grant, a battle reward, or a city received through a treaty.
-      'religion.ts',
-      'improvements.ts',
-      'discoveries.ts',
-      'greatPeople.ts',
-      'trade.ts',
-      'combat.ts',
-      'diplomacy.ts',
-    ]) {
-      expect(callers).toContain(module);
-    }
-    // And the marker is read in exactly one place, which is why every one of
-    // them closes the age without knowing it can.
-    const closers = Object.entries(SIM_SOURCE).filter(([, text]) =>
-      text.includes('closeTheGreatWork(state, city)'),
-    );
-    expect(closers.length).toBe(1);
-    expect(closers[0]![0].endsWith('/cities.ts')).toBe(true);
-  });
-});
-
-// --- the properties every command owes --------------------------------------
-
-describe('the endgame is deterministic', () => {
-  /**
-   * The same board twice, set up identically, driven by the same commands.
-   *
-   * It is deliberately **not** a `{config, log}` round-trip, and the reason is
-   * worth stating: the setup writes a technology and a treasury straight onto
-   * the state, and neither is a command, so a log replayed from `newGame` would
-   * reach a board where the row is not yet open. What determinism means here is
-   * the property a replay actually rests on — *the same state plus the same
-   * commands reach the same bytes* — and every roll the finish line spends (the
-   * completion grants and drafts) is inside it. Full config/log replay is
-   * checked in the two long bot games. This fixture checks the finish itself.
-   */
-  function endgameBoard(seed: number) {
-    const g = createGame({
-      seed,
-      sizeName: 'duel',
-      players: [
-        { name: 'Ada', color: '#d4502e', isHuman: true },
-        { name: 'Bors', color: '#3a7fe8' },
-      ],
-    });
-    const settler = g.state.units.find(
-      (u) => u.ownerId === 0 && unitDef(u.type).foundsCity === true,
-    )!;
-    dispatch(g, { type: 'foundCity', playerId: 0, settlerUnitId: settler.id } as Command);
-    learn(g.state, 0, CLOSER);
-    // The empire's half of the gate (schema 64), written straight onto the state
-    // like the technology and the treasury beside it, and for the same reason:
-    // This fixture checks completion, not how quickly a player earns beads.
-    fillRod(g.state, 0);
-    const town = g.state.cities.find((c) => c.ownerId === 0)!;
-    playerById(g.state, 0)!.gold =
-      buildingProductionCost(OPUS) * RULES.production.goldPerHammer;
-    dispatch(g, {
-      type: 'setCityProduction',
-      playerId: 0,
-      cityId: town.id,
-      queue: [{ kind: 'building', id: OPUS }],
-    } as Command);
-    dispatch(g, {
-      type: 'contribute',
-      playerId: 0,
-      cityId: town.id,
-      currency: 'gold',
-    } as Command);
-    return g;
-  }
-
-  it('reaches the same bytes from the same board and the same commands', () => {
-    const first = endgameBoard(7);
-    const second = endgameBoard(7);
-    expect(first.state.cities[0]!.buildings).toContain(OPUS);
-    expect(first.state.winnerId).toBe(0);
-    expect(snapshotState(second.state)).toEqual(snapshotState(first.state));
-  });
-
-  it('leaves the log a plain list of the commands it took', () => {
-    const g = endgameBoard(7);
-    expect(g.log.map((c) => c.type)).toEqual([
-      'foundCity',
-      'setCityProduction',
-      'contribute',
-    ]);
-  });
-});
-
-// --- the bot ----------------------------------------------------------------
-
-describe('a bot reaches for the Opus', () => {
-  it('queues it in its busiest town once the world has opened it', () => {
-    const g = game();
-    learn(g.state, 1, CLOSER);
-    // And the bot's own rod, since 2026-09-04: a seat short of beads is refused
-    // the row by `buildError`, and the bot never proposes a refused command.
-    fillRod(g.state, 0);
-    const town = found(g.state, 0);
-    town.queue.length = 0;
-
-    // Walk the bot's proposals until it either offers the Opus or runs dry: the
-    // arm sits in `chooseProduction`, and a bot has other verbs to spend first.
-    let queued = false;
-    for (let i = 0; i < 40 && !queued; i++) {
-      const command = nextBotCommand(g.state, 0);
-      if (command === null) break;
-      if (
-        command.type === 'setCityProduction' &&
-        command.cityId === town.id &&
-        command.queue.some((item) => item.kind === 'building' && item.id === OPUS)
-      ) {
-        queued = true;
-        break;
-      }
-      const done = applyCommand(g.state, command);
-      if (!done.ok) break;
-    }
-    expect(queued).toBe(true);
   });
 });

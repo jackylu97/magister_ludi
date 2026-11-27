@@ -112,8 +112,8 @@ describe('the line that congratulates (2026-11-18)', () => {
 
   it('names a grant’s source in its own plain words', () => {
     expect(beadPraise('theStarChart' as BeadCardId, 'grant')).toBe('A bead is yours, for raising Chart the Stars.');
-    expect(beadPraise('theClosingWork' as BeadCardId, 'grant')).toBe(
-      'A bead is yours, for completing Alchemy, the last technology of the age.',
+    expect(beadPraise('theCodex' as BeadCardId, 'grant')).toBe(
+      'A bead is yours, for raising The Alchemical Codex.',
     );
   });
 

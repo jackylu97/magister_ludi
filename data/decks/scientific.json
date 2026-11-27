@@ -980,7 +980,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Everything we know, in one place, in order.",
-      "text": "Goal: know all technologies prior to Alchemy. Reward: the town raising your Magnum Opus gains +2 production for each technology you know.",
+      "text": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know.",
       "effects": [],
       "commission": {
         "goals": [
@@ -1001,7 +1001,7 @@
                 "to": "production",
                 "amount": 2,
                 "scope": {
-                  "test": "raisingOpus"
+                  "test": "capital"
                 }
               }
             ]
@@ -1019,12 +1019,10 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Every chartered art has its page, and the last page is the Great Work.",
-      "text": "+10% production toward the Magnum Opus for each charter you hold.",
+      "text": "+10% to Great Work points sent by your towns per charter you hold.",
       "effects": [
         {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
+          "kind": "greatWorkBonus",
           "percent": 10,
           "count": "chartersDrafted"
         }
@@ -1540,7 +1538,7 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "What was learnt first is shared last.",
-      "text": "Opens Ciphers: if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin the Magnum Opus for 10 turns.",
+      "text": "Opens Ciphers for you to research. With Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin Projection for 10 turns.",
       "effects": [],
       "charter": {
         "unlocks": {
@@ -1558,7 +1556,7 @@
       "rarity": "uncommon",
       "type": "military",
       "flavor": "The gunners aim at the scaffolding, not at the walls.",
-      "text": "Opens Sapping: each hit your siege units land on a city removes 5% of its Magnum Opus progress.",
+      "text": "Opens Sapping for you to research. With Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner's unfinished stage.",
       "effects": [],
       "charter": {
         "unlocks": {
@@ -1640,7 +1638,7 @@
           }
         }
       ],
-      "note": "A world wonder and the Magnum Opus do not count."
+      "note": "World wonders do not count."
     },
     "theCityBenefactors": {
       "name": "The City Benefactors",
@@ -1707,6 +1705,25 @@
           "returnsAfter": 10
         }
       ]
+    },
+    "theBookOfSecrets": {
+      "name": "The Book of Secrets",
+      "decks": [
+        "scientific"
+      ],
+      "band": 5,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "A margin note saves a year of work.",
+      "effects": [],
+      "onDraft": [
+        {
+          "grant": "technologyChoice",
+          "age": 5
+        }
+      ],
+      "text": "On draft: choose a technology of age 5 to learn, excluding repeatable technologies."
     }
   },
   "doctrines": {
@@ -1910,7 +1927,7 @@
       "band": 2,
       "line": "none",
       "flavor": "Athens closed its schools, and Persia opened its doors.",
-      "text": "Towns with an empire building gain +15% science. +20% production toward empire buildings, except the Magnum Opus and its works.",
+      "text": "+15% science in every city holding an empire building. +20% production toward empire buildings, except buildings that grant beads.",
       "effects": [
         {
           "kind": "percentYields",
@@ -2050,7 +2067,7 @@
       "band": 3,
       "line": "none",
       "flavor": "The mosque, the school, the hospital and the kitchen share one wall.",
-      "text": "Towns with an Academy may build their own copy of each empire building. +50% production toward empire buildings, except the Magnum Opus and its works.",
+      "text": "You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads.",
       "effects": [
         {
           "kind": "rule",
@@ -2070,7 +2087,7 @@
           "skipsBeadRows": true
         }
       ],
-      "note": "The extra copies do not reach the Magnum Opus or its works either. A building whose effect reaches your whole empire, such as the Bourse, pays once however many copies stand. The Imperial Throne's authority is the exception: each copy adds its own."
+      "note": "The extra copies do not include buildings that grant beads. A building whose effect reaches your whole empire, such as the Bourse, pays once however many copies stand. The Imperial Throne's authority is the exception: each copy adds its own."
     },
     "theCourtOfRudolf": {
       "name": "The Court of Rudolf II",
@@ -2080,7 +2097,7 @@
       "band": 4,
       "line": "none",
       "flavor": "The emperor's alchemists work late in the castle, and the empire waits.",
-      "text": "The town raising your Magnum Opus gains production equal to a tenth of your science.",
+      "text": "Your capital gains production equal to 10% of your empire's science.",
       "effects": [
         {
           "kind": "pays",
@@ -2091,7 +2108,7 @@
           "fromEmpire": true,
           "percent": 10,
           "scope": {
-            "test": "raisingOpus"
+            "test": "capital"
           }
         }
       ]

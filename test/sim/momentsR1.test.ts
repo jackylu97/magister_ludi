@@ -107,18 +107,18 @@ describe('the levy moment', () => {
     expect(player.sciencePool).toBe(pool + hammers / 2);
   });
 
-  it('pays the science for a levy sent to the Magnum Opus, which pays production too', () => {
+  it('pays science for a levy sent to a wonder', () => {
     const state = bareState(20, 10);
     const city = town(state, 3, 5, 6);
     const workshop = town(state, 11, 5, 3);
-    workshop.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
+    workshop.queue = [{ kind: 'building', id: 'pyramids' }];
     bumpRevision(state);
     seat(state, TERRACES);
     seat(state, 'theCorvee' as OrderId);
     idle(state);
     const player = playerById(state, 0)!;
     const pool = player.sciencePool;
-    const result = levy(state, city, 'opus');
+    const result = levy(state, city, 'wonder');
     expect(result.ok, result.ok ? '' : result.error).toBe(true);
     expect(player.sciencePool).toBe(pool + growthThreshold(5) / 2);
   });
@@ -193,7 +193,7 @@ describe('the purchase-with-gold moment', () => {
           [...text.matchAll(new RegExp(`\\b${needle}\\(state, `, 'g'))].map(() => path.split('/').pop()!),
         )
         .sort();
-    expect(callers('buyWithGold')).toEqual(['cities.ts', 'commands.ts', 'greatPeople.ts', 'purchase.ts', 'religion.ts']);
+    expect(callers('buyWithGold')).toEqual(['cities.ts', 'commands.ts', 'greatPeople.ts', 'greatWork.ts', 'purchase.ts', 'religion.ts']);
     expect(callers('spendGold')).toEqual(['purchase.ts', 'state.ts']);
     expect(body(sim, 'purchase.ts', 'contributeAt')).toContain('spendGold(state, player, offer.spend)');
     expect(body(sim, 'purchase.ts', 'contributeAt')).not.toContain('buyWithGold');

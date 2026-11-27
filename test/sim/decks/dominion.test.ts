@@ -103,7 +103,7 @@ const docFiles = import.meta.glob('../../../docs/decks/dominion.md', {
 const DOC = Object.values(docFiles)[0] as string;
 
 /** The sheet's tier headings, which are the bands. */
-const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4 };
+const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4, V: 5 };
 
 const docCards = () => sheetCards(DOC);
 
@@ -448,7 +448,7 @@ describe('the Dominion deck — the draw', () => {
     // names the row's last band (`OrderDef.lastBand`, Dominion batch D7; the
     // user, 2026-10-16). Every live row with a last band has such a line, and
     // every line names a row with that last band.
-    const also = [...DOC.matchAll(/^\*\*(.+?)\*\* is also dealt in Tier (0|I|II|III|IV)\b/gm)].map(
+    const also = [...DOC.matchAll(/^\*\*(.+?)\*\* is also dealt in Tier (0|I|II|III|IV|V)\b/gm)].map(
       (match) => ({ name: match[1]!, band: TIERS[match[2]!]! }),
     );
     // Double Time was the one such card. Batch DS1 retired it, so the sheet
@@ -474,7 +474,7 @@ describe('the Dominion deck — the draw', () => {
       const dealtHere = eligibleFor(g.state, ada, drafts).includes(doubleTime);
       expect(dealtHere, `band ${band}`).toBe(false);
     }
-    expect([...bands].sort()).toEqual([0, 1, 2, 3, 4]);
+    expect([...bands].sort()).toEqual([0, 1, 2, 3, 4, 5]);
     // The deal still reads a last band. A live Tier II row borrows Double
     // Time's last band for this check alone, as `aiAppraisal.test.ts` borrows
     // a row's effects, and gets its own row back after. It is then dealt in

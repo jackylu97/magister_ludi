@@ -310,7 +310,7 @@ describe("the card table", () => {
     // `tierLadder` is the ladder of bands and chairs: one rung per band, at
     // the government tiers since the user's ruling of 2026-10-17 (the next
     // test pins the two together).
-    expect(TIER_LADDER.map((rung) => rung.drafts)).toEqual([0, 4, 10, 18, 26]);
+    expect(TIER_LADDER.map((rung) => rung.drafts)).toEqual([0, 4, 10, 18, 26, 34]);
     for (const tier of GOVERNMENT_TIERS) {
       expect(governmentsAtTier(tier), `tier ${tier}`).toHaveLength(3);
     }
@@ -326,7 +326,7 @@ describe("the card table", () => {
     // two lists together.
     expect(TIER_LADDER).toHaveLength(BANDS.length);
     expect(TIER_LADDER[0]!.drafts).toBe(0);
-    expect(TIER_LADDER.slice(1).map((rung) => rung.drafts)).toEqual([...GOVERNMENT_TIERS]);
+    expect(TIER_LADDER.slice(1, 5).map((rung) => rung.drafts)).toEqual([...GOVERNMENT_TIERS]);
     GOVERNMENT_TIERS.forEach((tier, index) => {
       // The draft that reaches a government tier opens the next band, and the
       // draft before it does not.
@@ -336,11 +336,11 @@ describe("the card table", () => {
     // The retired tier-38 governments are not a rung, so draft 38 opens
     // nothing new: Tier IV, the last band, has been open since tier 29.
     expect(bandTierAt(38)).toBe(LAST_BAND);
-    expect(bandTierAt(GOVERNMENT_TIERS[GOVERNMENT_TIERS.length - 1]!)).toBe(LAST_BAND);
+    expect(bandTierAt(GOVERNMENT_TIERS[GOVERNMENT_TIERS.length - 1]!)).toBe(4);
     // Every live government's chairs are its tier's rung. Since batch G1 the
     // tier-10 rung has six chairs, one more than the rung below it. The retired
     // Theocracy keeps the five chairs it was written with.
-    expect(TIER_LADDER.map((rung) => rung.chairs)).toEqual([3, 5, 6, 8, 11]);
+    expect(TIER_LADDER.map((rung) => rung.chairs)).toEqual([3, 5, 6, 8, 11, 11]);
     for (const id of GOVERNMENT_IDS) {
       expect(slotCount(id), id).toBe(chairsAtTier(governmentDef(id).tier));
     }

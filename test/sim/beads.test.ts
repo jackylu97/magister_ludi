@@ -1,3 +1,5 @@
+import { projectionError } from '../../src/sim/greatWork';
+import { GREAT_WORK } from '../../src/sim/greatWorkData';
 /** Current bead grants, victory gates, reports and world-age transitions. */
 import { describe, expect, it } from "vitest";
 
@@ -114,11 +116,10 @@ describe("the bead catalogue", () => {
     expect(beadDataProblems()).toEqual([]);
   });
 
-  it("contains the four wager grants and five completion grants", () => {
+  it("contains the current wager and endgame grants", () => {
     const live = BEAD_GRANT_IDS;
     expect(live).toEqual([
       "theGoldenBead",
-      "theClosingWork",
       "theStarChart",
       "theTurningHeavens",
       "theCodex",
@@ -126,6 +127,7 @@ describe("the bead catalogue", () => {
       "theWagerOfTheMuse",
       "theWagerOfTheLamp",
       "theWagerOfThePurse",
+      "brokenProjection", "beadMultiplication", "beadPanacea", "beadNavyRoyal", "beadRoyalArt", "beadSolveEtCoagula", "beadEmperorsAlchemists", "beadEmeraldTablet", "beadGreenLion", "beadTheatreOfTheWorld",
     ]);
 
   });
@@ -278,31 +280,18 @@ describe("the threshold", () => {
     }
   };
 
-  /**
-   * The row that ends the game, read off the marker exactly as the rule does —
-   * so a second capstone joins this test without being named in it.
-   */
-  const opus = BUILDING_IDS.find((id) => buildingDef(id).endsTheGame === true)!;
-
-  it("opens the Magnum Opus, and nothing below it", () => {
-    // Ruled 2026-09-04 (schema 64): the threshold used to name a winner in the
-    // `beads` phase — a reading that never once fired, because the Opus always
-    // closed the age first — and now it opens the Opus instead.
+  it('requires the bead threshold before Projection can begin', () => {
     const state = flatState();
     const city = plant(state, 0, 4, 4);
-    // Everything else the row asks for: the world's technology, and the town.
-    for (const player of state.players) player.techsResearched = [...TECH_IDS];
+    const player = state.players[0]!;
+    player.techsResearched.push(GREAT_WORK.openingTech);
+    player.work = { points: GREAT_WORK.stagePoints * GREAT_WORK.stages.length,
+      boons: ['earth', 'water', 'wood'].map(element => ({ element: element as 'earth' | 'water' | 'wood', turn: state.turn })) };
+    clack(state, 0, GREAT_WORK.projectionBeads - 1);
     bumpRevision(state);
-
-    clack(state, 0, BEAD_RULES.threshold - 1);
-    expect(buildError(state, 0, "building", opus, city)).toBe(
-      `The Magnum Opus asks for ${BEAD_RULES.threshold} beads; ${state.players[0]!.name} holds ${
-        BEAD_RULES.threshold - 1
-      }`,
-    );
-
+    expect(projectionError(state, 0, city.id)).toContain(`${GREAT_WORK.projectionBeads} beads`);
     clack(state, 0, 1);
-    expect(buildError(state, 0, "building", opus, city)).toBeNull();
+    expect(projectionError(state, 0, city.id)).toBeNull();
   });
 
   it("no longer names a winner in the phase", () => {
@@ -384,15 +373,15 @@ describe("every award reaches the caller", () => {
     const state = flatState();
     plant(state, 0, 4, 4);
     const mark = state.players[0]!.beads.length;
-    const award = awardBeadGrant(state, 0, "theClosingWork");
-    expect(award?.name).toBe("The Closing Work");
+    const award = awardBeadGrant(state, 0, "theCodex");
+    expect(award?.name).toBe("The Codex");
     expect(beadsAwarded(state.players[0]!, mark).map((one) => one.id)).toEqual([
-      "theClosingWork",
+      "theCodex",
     ]);
     // Once per empire, and on the world's register with the seat that took it.
-    expect(awardBeadGrant(state, 0, "theClosingWork")).toBeNull();
+    expect(awardBeadGrant(state, 0, "theCodex")).toBeNull();
     expect(state.beads.claimed.map((claim) => claim.id)).toEqual([
-      "theClosingWork",
+      "theCodex",
     ]);
   });
 });

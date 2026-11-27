@@ -189,7 +189,7 @@
   "score.devotion.followerSight": { "min": 0, "max": 5 },
   "score.devotion.parishTurns": { "min": 0, "max": 40 },
   "score.devotion.sitesOverHorizon": { "min": 0, "max": 4 },
-  "score.devotion.opusInterdict": { "min": 0, "max": 200 },
+  "score.devotion.workInterdict": { "min": 0, "max": 200 },
   "score.devotion.faithfulPeace": { "min": 0, "max": 60 },
   "score.devotion.beliefSlotShare": { "min": 0, "max": 1 },
   "score.tallyForecast.orderGained": { "min": 0, "max": 40 },
@@ -198,7 +198,7 @@
   "score.magisterial.wonderFrontShare": { "min": 0, "max": 0.6 },
   "score.magisterial.lostRaceShare": { "min": 0, "max": 0.8 },
   "score.magisterial.claimedHexShare": { "min": 0.1, "max": 1 },
-  "score.magisterial.opusShare": { "min": 0, "max": 1 },
+  "score.magisterial.workFundingShare": { "min": 0, "max": 1 },
   "score.magisterial.workBesideShare": { "min": 0, "max": 1 },
   "threat.radius": { "min": 2, "max": 8, "integer": true },
   "threat.militaryBonus": { "min": 0, "max": 120 },
@@ -269,5 +269,22 @@
   "score.tallyForecast.draftRerolled": {
     "min": 0,
     "max": 20
-  }
+  },
+  "greatWork.switchMargin": { "min": 1, "max": 1.5 },
+  "greatWork.missingBeadsScienceCost": { "min": 0, "max": 2 },
+  "greatWork.productionOpportunityCost": { "min": 0, "max": 1 },
+  "greatWork.defenceRadius": { "min": 1, "max": 3, "integer": true },
+  "greatWork.projectionThreatRadius": { "min": 2, "max": 8, "integer": true },
+  "greatWork.projectionPopulation": { "min": 0, "max": 30 },
+  "greatWork.projectionFriendlyStrength": { "min": 0, "max": 10 },
+  "greatWork.projectionEnemyStrength": { "min": 0, "max": 20 },
+  "greatWork.rivalProjectionPriority": { "min": 1, "max": 10000 },
+  "greatWork.repeatedElementBonus": { "min": 0, "max": 3000 },
+  "greatWork.upkeepReserveTurns": { "min": 0, "max": 10 },
+  "greatWork.boons.earth": { "min": 0, "max": 5 },
+  "greatWork.boons.water": { "min": 0, "max": 5 },
+  "greatWork.boons.air": { "min": 0, "max": 2000 },
+  "greatWork.boons.metal": { "min": 0, "max": 100 },
+  "greatWork.boons.fire": { "min": 0, "max": 3000 },
+  "greatWork.boons.wood": { "min": 0, "max": 1000 }
 }
