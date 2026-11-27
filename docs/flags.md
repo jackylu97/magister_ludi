@@ -4503,3 +4503,15 @@ Page: https://claude.ai/artifact/PkL33RDHgZ11Hpmokcn5H1 (source in `~/code/webci
 - The user, 2026-11-27, on the third pass of the victory page and wagers (https://claude.ai/artifact/VPABHRrUqE2BEw4GCa8Mki), one comment: "this is much better. could we talk about how this should work in practice? The biggest discrepency is that i think the glass beads look different than the abacus. Are we wagering beads or just trying to achieve a certain milestone?" Also in chat, with a draft painting of Hermes Trismegistus (kept at `~/code/webciv-review/victory-mock/hermes-user-draft.png`): "i made this for the hermes trismegorius splash, not final, but a point of inspiration for you". Open: what a wager stakes. Under the rules as built, nothing is staked: the seat picks one wager and one milestone for 1, 2 or 3 beads, and a miss costs nothing.
 - The user, 2026-11-27, asked whether a seat should see which milestone a rival claimed: "yes, you should be able to see all milestones that rivals have claimed". Ruled: every seat's claimed wager and milestone is open to all. (Today a rival's number is open and its pick is hidden: a rule change for the wager build.)
 - The user, 2026-11-27, asked what a wager stakes: "todays rules yes". Ruled: nothing of the seat's is staked. A seat claims one milestone of one wager for 1, 2 or 3 beads, and a miss costs nothing. The beads shown on a wager's board are the prize, drawn like the abacus's beads.
+
+### Ledger and Census, final design: the user's comments (2026-11-27)
+
+Page: https://claude.ai/artifact/S8NxBRudU4mpguF8cp78H5 . Five threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The Census scroll | "this is great. The scroll design feels a bit too simple (the gradient and flat outline feel a bit too plain) but it otherwise is great. Have the final build decorate the scroll somehow, like how the ribbon is decorated for the wonder screen." | Approved for the build. The build decorates the scroll in the manner of the wonder screen's ribbon. |
+| The Ledger, a yield tile at the left | "i still dont like this design. lets keep it simple, i think this is doing too much." | The Ledger design is rejected again. Simpler. |
+| The Ledger, the "comes in" lines | "could we do more headings? Also, linking to just a single city feels wrong. THere should probably be headings for government, wonders, resources, etc. We had this in the previous ledger, lets just use those, but don't give as much information." | Use the old Ledger's source headings (government, wonders, resources and the rest), with less information under each. No door to a single town. |
+| The Ledger, the parts under a line | "table is way too small for this view, the text on the left column is too." | Larger table and larger text. |
+| The top bar's hover card, its headline | "this headlin text isn't needed, since it just repeats the number in the bar." | The hover card has no headline figure. |
