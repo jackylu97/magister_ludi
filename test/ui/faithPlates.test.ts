@@ -19,13 +19,18 @@
 import { describe, expect, it } from 'vitest';
 
 import { getTileAt, tileIndex } from '../../src/sim/map';
+import { ROAD_LINE, explainPressure } from '../../src/sim/religion';
+import { bumpRevision } from '../../src/sim/state';
 import { VISIBLE } from '../../src/sim/visibility';
 import { RULES } from '../../src/sim/rulesData';
 import { cityFaithHeadline } from '../../src/ui/cityPanel';
 import { faithPlates, religionDevice } from '../../src/ui/faithPlates';
+import { pressureLedgerText } from '../../src/ui/faithReading';
+import { pressureFigure, signedPressure } from '../../src/ui/figures';
 import { religionReading } from '../../src/ui/religionScreen';
 import type { MapPlate } from '../../src/ui/tilePriceTags';
 import { NIPPUR, faithWorld, fn, sourceOf } from './faithHelpers';
+import { faithTabsWorld } from './faithTabHelpers';
 
 /** The plate on one hex, or `undefined`. What every case below asks for. */
 function plateAt(plates: readonly MapPlate[], col: number, row: number): MapPlate | undefined {
@@ -316,8 +321,77 @@ describe('the following-cities list', () => {
   it('prints it on the town’s card, and never as “+0”', () => {
     // The Spread tab's town card since the Faith sheet's final design
     // (2026-11-26): a religion with followers and no pressure prints a bare 0.
+    // The figure keeps a road's half or quarter (`signedPressure`).
     const tab = sourceOf('spreadTab.ts');
-    expect(tab).toContain("'sp-row-figure', row.total > 0 ? signedFigure(row.total) : '0'");
+    expect(tab).toContain("'sp-row-figure', row.total > 0 ? signedPressure(row.total) : '0'");
+  });
+});
+
+// --- a pressure figure with a half or a quarter in it --------------------------
+
+/**
+ * A road presses at a quarter of a town's strength (the ruling of 2026-11-27),
+ * so a town's pressure can be 6.5. Every surface prints it as the Spread
+ * chart's line hover does, through one formatter (`signedPressure` in
+ * `figures.ts`): "+6.5", never "+7", and a quarter as "+0.25", never "+0".
+ */
+describe('a pressure figure with a half or a quarter in it', () => {
+  /** Eridu, pressed by the Grain Cult's holy site (+6) and by a road from Uruk (+0.5). */
+  function roadWorld() {
+    const made = faithTabsWorld();
+    const { state, uruk, eridu } = made;
+    for (let row = uruk.row + 1; row < eridu.row; row++) getTileAt(state.map, uruk.col, row)!.road = 0;
+    bumpRevision(state);
+    const half = (RULES.religion.cityStrength * RULES.religion.roadStrengthPercent) / 100;
+    expect(half % 1).toBe(0.5);
+    return { ...made, half };
+  }
+
+  it('prints the half on the town’s plate, in its text and in its spoken words', () => {
+    const { state, eridu, ours, half } = roadWorld();
+    const tide = explainPressure(state, eridu)
+      .filter((line) => line.religion === ours.id)
+      .reduce((sum, line) => sum + line.amount, 0);
+    expect(tide % 1).toBe(half);
+    const plate = plateAt(faithPlates(state, 0), eridu.col, eridu.row)!;
+    expect(plate.text).toContain(`· +${tide} a turn`);
+    expect(plate.spoken).toContain(`presses +${tide} a turn`);
+  });
+
+  it('prints the half on the city panel’s headline', () => {
+    const { state, eridu, half } = roadWorld();
+    // Nobody follows in Eridu, so the headline names the faith that presses it.
+    eridu.followers = {};
+    bumpRevision(state);
+    const head = cityFaithHeadline(state, eridu, 0)!;
+    expect(head.pressure % 1).toBe(half);
+    expect(head.text).toContain(`presses +${head.pressure} a turn`);
+  });
+
+  it('prints each line and the total of a hover ledger to the quarter', () => {
+    const { state, eridu, ours } = roadWorld();
+    const ledger = explainPressure(state, eridu).filter((line) => line.religion === ours.id);
+    expect(pressureLedgerText(ledger)).toBe(`Holy site +6 · ${ROAD_LINE} +0.5 — 6.5 a turn`);
+    expect(pressureLedgerText([{ religion: ours.id, source: ROAD_LINE, amount: 0.25 }])).toBe(
+      `${ROAD_LINE} +0.25 — 0.25 a turn`,
+    );
+  });
+
+  it('is one formatter, which every surface that prints pressure calls', () => {
+    expect(signedPressure(0.5)).toBe('+0.5');
+    expect(signedPressure(0.25)).toBe('+0.25');
+    expect(signedPressure(6.5)).toBe('+6.5');
+    expect(signedPressure(0.1)).toBe('0');
+    expect(signedPressure(-0.75)).toBe('−0.75');
+    expect(pressureFigure(6.5)).toBe('6.5');
+    expect(pressureFigure(0)).toBe('0');
+    expect(fn('faithPlates.ts', 'pressureOf')).toContain('pressureQuarters(');
+    expect(sourceOf('faithPlates.ts')).toContain('${signedPressure(tide)} a turn');
+    expect(sourceOf('faithPlates.ts')).toContain('Holy site · ${signedPressure(strength)}');
+    expect(fn('faithReading.ts', 'pressureLedgerText')).toContain('signedPressure(line.amount)');
+    expect(fn('cityPanel.ts', 'cityFaithHeadline')).toContain('pressureQuarters(');
+    expect(sourceOf('cityPanel.ts')).toContain('${pressureFigure(row.banked)} of ${row.perConvert}');
+    expect(sourceOf('spreadTab.ts')).not.toContain('function signedPressure(');
   });
 });
 

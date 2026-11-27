@@ -1042,8 +1042,10 @@ describe('main.ts', () => {
     ]) {
       expect(main, trigger).toContain(trigger);
     }
-    // One door each: no sheet keeps a second door in the bar.
-    expect(main).not.toContain('doors: () => [');
+    // One door each: no sheet keeps a second door in the bar. The Chronicle
+    // (2026-11-27) is the one sheet with a `doors` list. It has no bar control,
+    // and its list holds one door, the game menu's row.
+    expect(main.match(/doors: \(\) => \[[^\]]*\]/g) ?? []).toEqual(['doors: () => [menuChronicleButton]']);
     const shell = uiSource('modalShell.ts');
     expect(shell).toContain('returnTo = allDoors().find((door) => door === active) ?? trigger ?? null;');
     expect(shell).toContain('returnTo?.focus({ preventScroll: true });');

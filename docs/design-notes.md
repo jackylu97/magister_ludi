@@ -150,8 +150,8 @@ Mapgen is two fields plus passes (`docs/mapgen.md`); resources place once,
 ever. Luxuries: signatures are effect lists on rows, one evaluator; the
 schema-48 rework flattened per-city lines to empire flats, added capital
 scope, building-category tiers, and route/connection/upkeep hooks; perCopy
-survives only on silver/gold Æra III (`docs/luxuries.md`). Veins
-(`Tile.vein`) surface via the prospect verb (Geomancy); discovery kinds gate
+survives only on silver/gold Æra III (`docs/luxuries.md`). The Survey action
+and veins were removed on 2026-11-27; discovery kinds gate
 on tech (antiquity → Geomancy; wrecks in deep ocean). Strategic reveals:
 horses@Husbandry, iron@Bronze Panoply (moved 2026-09-04 so the
 swordsman has a real window before its legionary), niter@Alchemy.

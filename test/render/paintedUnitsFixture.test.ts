@@ -157,7 +157,7 @@ describe('painted unit review fixture', () => {
     expect(state.map.tiles.filter(tile => tile.improvement)).toHaveLength(1);
     for (const [index, tile] of state.map.tiles.entries()) {
       expect(tileIndex(state.map, tile.col, tile.row)).toBe(index);
-      expect(tile.discovery).toBeUndefined(); expect(tile.vein).toBeUndefined(); expect(tile.surveyed).toBeUndefined();
+      expect(tile.discovery).toBeUndefined();
     }
     const ids = [...state.units, ...state.cities].map(entity => entity.id);
     expect(new Set(ids).size).toBe(ids.length); expect(state.nextEntityId).toBeGreaterThan(Math.max(...ids));
@@ -254,7 +254,7 @@ describe('painted unit review fixture', () => {
         expect(models.size).toBe(6); expect(cells.size).toBe(6);
         for (const [index, tile] of state.map.tiles.entries()) {
           expect(tileIndex(state.map, tile.col, tile.row)).toBe(index);
-          expect(tile.discovery).toBeUndefined(); expect(tile.vein).toBeUndefined();
+          expect(tile.discovery).toBeUndefined();
           expect(tile.resource).toBeUndefined(); expect(tile.improvement).toBeUndefined();
         }
         expect(state.citySightings.every(sightings => sightings.length === 0)).toBe(true);

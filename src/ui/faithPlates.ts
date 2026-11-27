@@ -81,7 +81,7 @@ import { holySites } from '../sim/religion';
 import { cardPressureRule, religionFounder } from '../sim/statecraft';
 import { isExploredBy } from '../sim/visibility';
 import { type FaithHoverFaith, faithHoverReading } from './faithHover';
-import { figure } from './figures';
+import { figure, pressureQuarters, signedPressure } from './figures';
 import type { MapPlate } from './tilePriceTags';
 
 /** The class every plate this module makes wears. Its dress lives in `style.css`. */
@@ -111,11 +111,15 @@ function spokenName(name: string): string {
   return name.replace(/\s*✶$/u, '');
 }
 
-/** The fold of one faith's ledger — `pressureTotals`' arithmetic, one religion wide. */
+/**
+ * The fold of one faith's ledger — `pressureTotals`' arithmetic, one religion
+ * wide — to the nearest quarter, the precision the plate prints. A tide that
+ * rounds to nothing is nothing, so the plate never says "+0".
+ */
 function pressureOf(faith: FaithHoverFaith): number {
   let total = 0;
   for (const line of faith.ledger) total += line.amount;
-  return Math.max(0, total);
+  return pressureQuarters(Math.max(0, total));
 }
 
 /** "3 of 5", with the banner mark when this faith is the one the town flies. */
@@ -171,7 +175,7 @@ function faithCityPlate(state: GameState, cityId: number, seat: number): MapPlat
     const face = congregation(ours, population);
     return {
       ...plate,
-      text: (tide > 0 ? `${face} · +${figure(tide)} a turn` : face) + bannerFace,
+      text: (tide > 0 ? `${face} · ${signedPressure(tide)} a turn` : face) + bannerFace,
       spoken: watchedSpoken(town, ours, population, tide) + bannerSaid,
       ink: ours.founderColor,
     };
@@ -226,7 +230,7 @@ function watchedSpoken(
     ? `${town} follows ${ours.name}`
     : `${town} · ${figure(following)} of ${figure(population)} citizens follow ${ours.name}`;
   const press =
-    tide > 0 ? `${ours.name} presses +${figure(tide)} a turn` : `${ours.name} presses nothing here`;
+    tide > 0 ? `${ours.name} presses ${signedPressure(tide)} a turn` : `${ours.name} presses nothing here`;
   return ours.majority
     ? `${head} · ${figure(following)} of ${figure(population)} citizens · ${press}`
     : `${head} · ${press}`;
@@ -272,9 +276,9 @@ function faithSitePlates(state: GameState, seat: number): MapPlate[] {
       className: FAITH_PLATE_CLASS,
       disabled: false,
       inert: true,
-      text: `Holy site · +${figure(strength)} · range ${figure(range)}`,
+      text: `Holy site · ${signedPressure(strength)} · range ${figure(range)}`,
       spoken:
-        `A holy site of ${religion.name} · presses +${figure(strength)} a turn ` +
+        `A holy site of ${religion.name} · presses ${signedPressure(strength)} a turn ` +
         `on every city within ${figure(range)} hexes`,
       // The founder's ink, never the holder's: whose faith this is, is history
       // (`ReligionReading.religion`'s own distinction), and a captured site

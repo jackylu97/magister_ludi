@@ -11,7 +11,7 @@ import {
   beadDataProblems,
 } from '../../src/sim/beadData';
 import { awardBeadGrant, beadGrantedTo, closeTheGreatWork } from '../../src/sim/beads';
-import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
+import { BUILDING_IDS, buildingDef, grantsABead } from '../../src/sim/buildingData';
 import { type Command } from '../../src/sim/commands';
 import {
   foundCityAt,
@@ -22,15 +22,14 @@ import { getTileAt } from '../../src/sim/map';
 import {
   type City,
   type GameState,
-  createUnit,
   playerById,
   bumpRevision,
 } from '../../src/sim/state';
-import { cardCombatLines, cardUnitStat } from '../../src/sim/statecraft';
+import { cardCombatLines, cardUnitStat, explainCardCityYields } from '../../src/sim/statecraft';
 import { buildError, hasAbility, opusOpen, worldTechReached } from '../../src/sim/tech';
 import { unlockDataProblems } from '../../src/sim/techUnlocks';
 import { BUILDING_UNLOCK_TECH, techDef } from '../../src/sim/techData';
-import { fullMovement } from '../../src/sim/units';
+import { cityBuildingLine, explainCityBuildings } from '../../src/sim/yields/town';
 import { game } from './purchaseHelpers';
 
 // --- harness ----------------------------------------------------------------
@@ -52,8 +51,24 @@ const OPUS = BUILDING_IDS.find((id) => buildingDef(id).endsTheGame === true)!;
 /** The technology the world must reach before anybody may begin it. */
 const CLOSER = buildingDef(OPUS).worldUnlockTech!;
 
-/** Every row that is one per realm. Derived, so a fifth is covered for free. */
-const CAPSTONES = BUILDING_IDS.filter(id => buildingDef(id).oncePerEmpire === true && !buildingDef(id).retired && !buildingDef(id).purchaseOnly && buildingDef(id).onComplete?.some(grant => grant.grant === 'bead'));
+/**
+ * The three alchemy buildings of the age IV build (2026-11-27): The Alembic,
+ * Uraniborg and The Book of Fires. They took the places of the three bead
+ * buildings. Each is a live row, one per empire, built and not bought, and each
+ * needs another building in its own town. Derived from those markers, so a
+ * fourth row of the same kind is covered without a test edit.
+ */
+const CAPSTONES = BUILDING_IDS.filter((id) => {
+  const def = buildingDef(id);
+  return def.oncePerEmpire === true && !def.retired && !def.purchaseOnly && def.requiresSite?.test === 'hasBuilding';
+});
+
+/**
+ * The live rows that pay a bead when they are completed, through the
+ * `{ grant: 'bead' }` completion grant. Since the age IV build this is The Navy
+ * Royal alone (a building bought with gold, age V). Found by its grant.
+ */
+const BEAD_PAYERS = BUILDING_IDS.filter((id) => !buildingDef(id).retired && grantsABead(id));
 
 function found(state: GameState, playerId: number): City {
   const unit = state.units.find((u) => u.ownerId === playerId)!;
@@ -263,7 +278,7 @@ describe('the Long Count, after the dice', () => {
   });
 });
 
-// --- the capstones ----------------------------------------------------------
+// --- the alchemy buildings ---------------------------------------------------
 
 describe('an empire building is one per empire', () => {
   const id = CAPSTONES[0]!;
@@ -276,9 +291,10 @@ describe('an empire building is one per empire', () => {
     bumpRevision(g.state);
     return { g, town };
   }
-  it('keeps the three buildable completion works and excludes the retired Opus', () => {
+  it('keeps the three alchemy buildings, none of which pays a bead, and excludes the retired Opus', () => {
     expect(CAPSTONES).toHaveLength(3);
     expect(CAPSTONES).not.toContain(OPUS);
+    for (const capstone of CAPSTONES) expect(grantsABead(capstone), capstone).toBe(false);
   });
   it('refuses a second copy once one stands', () => {
     const { g, town } = prepared();
@@ -304,15 +320,15 @@ describe('an empire building is one per empire', () => {
   });
 });
 
-describe('a great work wants its building in the same town', () => {
-  /** The capstones that name a site — the three works, never the Opus. */
-  const GATED = CAPSTONES.filter((id) => buildingDef(id).requiresSite !== undefined);
+describe('an alchemy building wants its building in the same town', () => {
+  /** The alchemy buildings. Each names a building as its site. */
+  const GATED = CAPSTONES;
 
-  it('names three, each on a building', () => {
-    expect(GATED).toHaveLength(3);
-    for (const id of GATED) {
-      expect(buildingDef(id).requiresSite!.test).toBe('hasBuilding');
-    }
+  it('names a Library, a University and an Alchemical Society, one for each', () => {
+    // As ruled: The Alembic needs a Library, Uraniborg a University and The
+    // Book of Fires an Alchemical Society.
+    const sites = GATED.map((id) => (buildingDef(id).requiresSite as { building: string }).building);
+    expect(sites.sort()).toEqual(['alchemicalSociety', 'library', 'university']);
   });
 
   it('refuses a town without it, and admits the one that has it', () => {
@@ -332,46 +348,54 @@ describe('a great work wants its building in the same town', () => {
   });
 });
 
-// --- what a great work pays -------------------------------------------------
+// --- what an alchemy building pays ------------------------------------------
 
-describe('the three great works pay what their rows say', () => {
-  /** The capstone whose effects move a ship. Found by what it does, not by name. */
-  function workWith(test: (id: string) => boolean): string {
-    return CAPSTONES.find((id) => test(id))!;
+describe('the three alchemy buildings pay what their rows say', () => {
+  /** The alchemy building that passes the test. Found by what it does, not by name. */
+  function workWith(test: (id: (typeof CAPSTONES)[number]) => boolean): (typeof CAPSTONES)[number] {
+    const row = CAPSTONES.find(test);
+    expect(row).toBeDefined();
+    return row!;
   }
 
-  it('Chart the Stars moves ships and anything embarked one hex further', () => {
+  it('The Alembic gives its own town +1 science for every two citizens', () => {
     const g = game();
     const town = found(g.state, 0);
-    const chart = workWith((id) =>
-      (buildingDef(id as never).effects ?? []).some(
-        (e) => e.kind === 'unitStat' && e.stat === 'movement' && e.where === 'embarked',
-      ),
-    );
-    const hull = g.state.units.find((u) => u.ownerId === 0)!;
-    const before = fullMovement(hull, g.state);
-
-    town.buildings.push(chart as never);
+    const alembic = workWith((id) => buildingDef(id).sciencePerPop > 0);
+    town.population = 8;
+    town.buildings.push(alembic);
     bumpRevision(g.state);
-    // The land piece is unmoved — the lines are a ship's and an embarked
-    // piece's, and this one is neither.
-    expect(fullMovement(hull, g.state)).toBe(before);
-
-    // A naval row, if the roster has one: it gains the point on dry accounting,
-    // because the line is about the *class*, not about the hex.
-    const naval = g.state.units.length;
-    void naval;
-    const boat = createUnit(g.state, 0, 'trireme', hull.col, hull.row);
-    expect(fullMovement(boat, g.state)).toBeGreaterThan(
-      fullMovement({ ...boat, ownerId: 1 }, g.state),
-    );
+    const lines = explainCityBuildings(g.state, town)
+      .filter((entry) => entry.building === alembic)
+      .map((entry) => cityBuildingLine(entry, town.population));
+    expect(lines.reduce((sum, line) => sum + line.science, 0)).toBe(4);
   });
 
-  it('The Alchemical Codex is worth three points of strength to every soldier', () => {
+  it('Uraniborg gives +3 science to each town with a University, and nothing to a town without one', () => {
+    const g = game();
+    const seat = found(g.state, 0);
+    const other = foundCityAt(g.state, 0, getTileAt(g.state.map, seat.col + 4, seat.row)!);
+    const uraniborg = workWith((id) => (buildingDef(id).effects ?? []).some((e) => e.kind === 'pays'));
+    seat.buildings.push('university', uraniborg);
+    bumpRevision(g.state);
+    const paid = (city: City): number =>
+      explainCardCityYields(g.state, city)
+        .filter((line) => line.card === uraniborg)
+        .reduce((sum, line) => sum + line.science, 0);
+    expect(paid(seat)).toBe(3);
+    expect(paid(other)).toBe(0);
+
+    // The pay is read live: a University raised later pays at once.
+    other.buildings.push('university');
+    bumpRevision(g.state);
+    expect(paid(other)).toBe(3);
+  });
+
+  it('The Book of Fires is worth six points of strength to every soldier, and mends nothing', () => {
     const g = game();
     const town = found(g.state, 0);
-    const codex = workWith((id) =>
-      (buildingDef(id as never).effects ?? []).some((e) => e.kind === 'combatLine'),
+    const book = workWith((id) =>
+      (buildingDef(id).effects ?? []).some((e) => e.kind === 'combatLine'),
     );
     const soldier = g.state.units.find((u) => u.ownerId === 0)!;
     const tile = getTileAt(g.state.map, soldier.col, soldier.row)!;
@@ -386,63 +410,46 @@ describe('the three great works pay what their rows say', () => {
     };
     expect(cardCombatLines(g.state, situation)).toHaveLength(0);
 
-    town.buildings.push(codex as never);
+    town.buildings.push(book);
     bumpRevision(g.state);
     const lines = cardCombatLines(g.state, situation);
     expect(lines).toHaveLength(1);
-    // Six points since U9's ladder.
     expect(lines[0]!.amount).toBe(6);
-  });
 
-  it('The Alchemical Codex mends a piece that has dug in, and only one that has', () => {
-    const g = game();
-    const town = found(g.state, 0);
-    const codex = workWith((id) =>
-      (buildingDef(id as never).effects ?? []).some(
-        (e) => e.kind === 'unitStat' && e.stat === 'heal',
-      ),
-    );
-    town.buildings.push(codex as never);
-    bumpRevision(g.state);
-    const soldier = g.state.units.find((u) => u.ownerId === 0)!;
-
-    // Presence is the state: no key, no extra mending.
-    expect(cardUnitStat(g.state, soldier, 'heal')).toBe(0);
+    // The Alchemical Codex also healed a fortified unit by 5. The ruling took
+    // that line away, so a fortified unit heals no faster here.
     soldier.fortified = true;
-    expect(cardUnitStat(g.state, soldier, 'heal')).toBe(5);
+    expect(cardUnitStat(g.state, soldier, 'heal')).toBe(0);
   });
 
-  it('The Turning Heavens deals a draft of scholars alone', () => {
-    const g = game();
-    const town = found(g.state, 0);
-    const heavens = CAPSTONES.find((id) =>
-      (buildingDef(id).onComplete ?? []).some((grant) => grant.grant === 'greatPerson'),
-    )!;
-    const player = playerById(g.state, 0)!;
-    expect(player.greatPersonOffer).toBeUndefined();
-
-    const realised = realiseItem(g.state, town, { kind: 'building', id: heavens });
-    const drafted = realised.grants!.find((r) => r.grant === 'greatPerson')!;
-    expect(drafted.done).toBe(true);
-    expect(player.greatPersonOffer).toBeDefined();
-    // Every name on the table is of the family the row asked for.
-    const family = (buildingDef(heavens).onComplete ?? []).find(
-      (g2) => g2.grant === 'greatPerson',
-    ) as { family: string };
-    for (const id of player.greatPersonOffer!.options) {
-      expect(id.length).toBeGreaterThan(0);
+  it('hands over nothing on completion: no bead and no great person', () => {
+    for (const id of CAPSTONES) {
+      const g = game();
+      const town = found(g.state, 0);
+      const player = playerById(g.state, 0)!;
+      const beads = player.beads.length;
+      const realised = realiseItem(g.state, town, { kind: 'building', id });
+      expect(realised.grants ?? [], id).toEqual([]);
+      expect(player.beads, id).toHaveLength(beads);
+      expect(town.buildings, id).toContain(id);
     }
-    expect(family.family).toBe('scholar');
   });
 });
 
+// --- a bead from a building --------------------------------------------------
+
 describe('a bead-paying build pays through the beads system', () => {
+  it('is one row since the age IV build, and that row is bought, not built', () => {
+    // The Navy Royal. The three bead buildings it shared the path with became
+    // the alchemy buildings above, which pay no bead.
+    expect(BEAD_PAYERS).toHaveLength(1);
+    expect(buildingDef(BEAD_PAYERS[0]!).purchaseOnly).toBe(true);
+  });
+
   it('banks the row its data names, once, and reports the second attempt', () => {
     const g = game();
     const town = found(g.state, 0);
-    const payer = CAPSTONES.find((id) =>
-      (buildingDef(id).onComplete ?? []).some((grant) => grant.grant === 'bead'),
-    )!;
+    const payer = BEAD_PAYERS[0]!;
     const named = (buildingDef(payer).onComplete ?? []).find(
       (grant) => grant.grant === 'bead',
     ) as { bead: string };

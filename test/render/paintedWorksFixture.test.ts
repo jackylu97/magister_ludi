@@ -78,7 +78,7 @@ describe('painted improvement review fixture', () => {
     expect(state.map.tiles.filter(tile => tile.resource)).toHaveLength(12);
     for (const [index, tile] of state.map.tiles.entries()) {
       expect(tileIndex(state.map, tile.col, tile.row)).toBe(index);
-      expect(tile.discovery).toBeUndefined(); expect(tile.vein).toBeUndefined(); expect(tile.surveyed).toBeUndefined();
+      expect(tile.discovery).toBeUndefined();
     }
     expect(state.camps).toEqual([]);
     expect(state.cities).toHaveLength(1);

@@ -279,7 +279,9 @@ describe('what ends a mission', () => {
     raise(state, 0, 20);
     const target = town(state, 1, 30);
     const tile = at(state, 20);
-    // Nobody's ground is nobody's business: no war is needed to burn it.
+    // Only an empire at war with the religion's founder may burn it (the
+    // ruling of 2026-11-27); `missionPillage.test.ts` asks each case.
+    state.wars.push({ a: 0, b: 1, declaredTurn: state.turn });
     const raider = createUnit(state, 1, 'warrior', 20, ROW);
     expect(pillageError(state, raider.id)).toBeNull();
     pillageAt(state, raider, tile);
@@ -380,13 +382,13 @@ describe('pressure along roads, restored', () => {
     bumpRevision(state);
   }
 
-  it('presses nothing without a road, and the road strength at any distance with one', () => {
+  it('presses nothing without a road, and a quarter of a town’s strength at any distance with one', () => {
     const { state, religion, target, source } = roadWorld();
     expect(linesOf(state, target, ROAD_LINE)).toEqual([]);
     pave(state, source.col + 1, target.col - 1);
-    expect(R.roadStrength).toBe(4);
+    expect(R.roadStrengthPercent).toBe(25);
     expect(linesOf(state, target, ROAD_LINE)).toEqual([
-      { religion: religion.id, source: ROAD_LINE, amount: R.roadStrength },
+      { religion: religion.id, source: ROAD_LINE, amount: (R.cityStrength * R.roadStrengthPercent) / 100 },
     ]);
     const parts = explainPressureBySource(state, target).filter((part) => part.source === ROAD_LINE);
     expect(parts.map((part) => part.fromCityId)).toEqual([source.id]);

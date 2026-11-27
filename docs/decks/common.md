@@ -20,8 +20,8 @@ The generic Orders, by tier: name, rarity, status, ability and type. They belong
 | Tier 0 | 9 | 0 | 0 | 9 | 8 | 0 | 1 |
 | Tier I | 10 | 0 | 0 | 10 | 6 | 2 | 2 |
 | Tier II | 8 | 0 | 0 | 8 | 4 | 2 | 2 |
-| Tier III | 8 | 0 | 0 | 8 | 2 | 4 | 2 |
-| Tier IV | 4 | 0 | 0 | 4 | 2 | 1 | 1 |
+| Tier III | 7 | 0 | 0 | 7 | 3 | 4 | 0 |
+| Tier IV | 5 | 0 | 0 | 5 | 1 | 1 | 3 |
 | Tier V | 3 | 0 | 0 | 3 | 3 | 0 | 0 |
 | **All** | **42** | **0** | **0** | **42** | **25** | **9** | **8** |
 
@@ -32,8 +32,8 @@ The generic Orders, by tier: name, rarity, status, ability and type. They belong
 | Tier 0 | 4 | 2 | 3 | 0 |
 | Tier I | 0 | 4 | 4 | 2 |
 | Tier II | 1 | 2 | 2 | 3 |
-| Tier III | 2 | 2 | 2 | 2 |
-| Tier IV | 1 | 1 | 1 | 1 |
+| Tier III | 2 | 2 | 2 | 1 |
+| Tier IV | 1 | 1 | 1 | 2 |
 | Tier V | 0 | 0 | 0 | 3 |
 | **All** | **8** | **11** | **12** | **11** |
 
@@ -85,13 +85,12 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 
 | Card | Rarity | Status | Ability | Type | Keyword | Id |
 |---|---|---|---|---|---|---|
-| **The Good Years** | rare | implemented | Your bonus from spare happiness is doubled. | Civic |  | G3-1 |
 | **City Watches** | common | implemented | Your towns gain +8 defence. | Military |  | G3-2 |
+| **The Settled Realm** | common | implemented | Every town gains +2 happiness. | Civic |  | G4-4 |
 | **Commission: The Master Plan** | uncommon | implemented | Goal: hold 4 towns of 20 or more citizens. Reward: +40% to Great Work points sent by your towns. | Wildcard | Commission | G3-3 |
 | **The General Summons** | uncommon | implemented | On draft: your capital raises up to three melee units. They cost no upkeep. | Military | Boon | G3-4 |
 | **The Old Patterns** | uncommon | implemented | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. | Economic |  | G3-6 |
 | **The Old Foundations** | common | implemented | Buildings of the first two ages cost no gold upkeep. | Economic |  | G3-7 |
-| **The Long Memory** | rare | implemented | Your scalers gain twice as much each time. | Wildcard |  | G3-8 |
 | **The Office of Works** | uncommon | implemented | On draft: gain a great engineer draft. | Civic | Boon | G3-9 |
 
 ## Tier IV
@@ -101,7 +100,8 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 | **The Grand Design** | uncommon | implemented | +1 production in your capital per 2 citizens in your empire. | Economic |  | G4-1 |
 | **The Last Walls** | common | implemented | Every city holding your Projection: +15 city defence. | Military |  | G4-2 |
 | **The Great Raising** | rare | implemented | On draft: every town finishes what it is building. Not wonders. | Wildcard | Boon | G4-3 |
-| **The Settled Realm** | common | implemented | Every town gains +2 happiness. | Civic |  | G4-4 |
+| **The Long Memory** | rare | implemented | Your scalers gain twice as much each time. | Wildcard |  | G3-8 |
+| **The Good Years** | rare | implemented | Your bonus from spare happiness is doubled. | Civic |  | G3-1 |
 
 ## Tier V
 

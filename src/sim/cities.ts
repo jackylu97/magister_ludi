@@ -1231,8 +1231,8 @@ interface SweptCopies {
  * A clock tick asks for the copies of about thirty resources from each of six seats,
  * and each ask used to walk the whole board to find its handful of hexes. This is
  * one walk a tick. It remembers on the economy clock, as the copies it feeds do, and
- * for their reason: `Tile.improvement` and `prospectAt`'s write of `Tile.resource`
- * both announce on that clock, and nothing else writes either during a game. It is
+ * for their reason: `Tile.improvement` announces on that clock, and nothing
+ * writes `Tile.resource` during a game. It is
  * made of plain records and arrays, so the slate's shadow check can print it.
  */
 function resourceSites(state: GameState): ResourceSites {

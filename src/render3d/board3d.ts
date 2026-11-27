@@ -46,7 +46,6 @@ import {
 
 import type { CityMarkId } from '../art/cityMarks';
 import type { HeraldryId } from '../art/heraldryMarks';
-import type { SurveyMarkId } from '../art/surveyMarks';
 import type { SettleMarkId } from '../art/settleMarks';
 import type { DiscoveryKind } from '../sim/discoveryData';
 import { IMPROVEMENT_IDS, type ImprovementId, improvementBaseRow } from '../sim/improvementData';
@@ -70,7 +69,6 @@ import {
   NUMERAL_CELLS,
   RANK_MARK_CELLS,
   SITE_MARK_CELLS,
-  SURVEY_MARK_CELLS,
   SETTLE_MARK_CELLS,
   YIELD_KEYS,
   type YieldKey,
@@ -1052,25 +1050,7 @@ function buildSiteMarkers(): Record<DiscoveryKind, BufferGeometry> {
 }
 
 /**
- * The survey notes, standing up: `buildSiteMarkers` against one more set of
- * atlas rectangles.
- *
- * `SURVEY_MARK_CELLS` is asked rather than the art module's own id list, for
- * `buildSiteMarkers`' reason: the atlas's cell list is the authority on what has
- * a rectangle, and a mark drawn but never given a cell would throw from inside
- * `tileIconRect` rather than quietly printing somebody else's picture.
- */
-function buildSurveyMarkers(): Record<SurveyMarkId, BufferGeometry> {
-  const out: Partial<Record<SurveyMarkId, BufferGeometry>> = {};
-  for (const id of SURVEY_MARK_CELLS) {
-    const rect = tileIconRect({ set: 'survey', id });
-    out[id] = atlasQuad(rect.u0, rect.v0, rect.u1, rect.v1);
-  }
-  return out as Record<SurveyMarkId, BufferGeometry>;
-}
-
-/**
- * The settler lens's staked pennants, standing up: `buildSurveyMarkers` against
+ * The settler lens's staked pennants, standing up: `buildSiteMarkers` against
  * one more set of atlas rectangles, and asked of `SETTLE_MARK_CELLS` for that
  * function's stated reason.
  */
@@ -1302,15 +1282,6 @@ export class BoardGeometry {
    */
   readonly siteMarkers: Record<DiscoveryKind, BufferGeometry>;
   /**
-   * And once more for the **survey notes** — the faint mark an empire holding
-   * Geomancy sees over a hill with a seam still sleeping under it. Same quad,
-   * same pin, same atlas, one more set of rectangles; planted by `sites3d.ts`
-   * on the opposite shoulder of the hex from the site marker, because a ruin
-   * may stand on a hill that has something under it and the two pins must never
-   * be driven into the same spot.
-   */
-  readonly surveyMarkers: Record<SurveyMarkId, BufferGeometry>;
-  /**
    * And once more for the **settle marks** — the staked pennant the settler lens
    * plants on a hex the simulation recommends (`src/sim/sites.ts`). Same quad,
    * same pin, same atlas; planted by `lens3d.ts` and only while a settler is in
@@ -1454,7 +1425,6 @@ export class BoardGeometry {
     this.medallions = icons.medallions;
     this.resourceMarkers = buildResourceMarkers();
     this.siteMarkers = buildSiteMarkers();
-    this.surveyMarkers = buildSurveyMarkers();
     this.settleMarkers = buildSettleMarkers();
     this.resourceStem = markerPin(VIEW3D.lens.resourceStemTaper);
     this.numeralMarkers = buildNumeralMarkers();
@@ -1542,7 +1512,6 @@ export class BoardGeometry {
     for (const prop of Object.values(this.siteProps)) prop.dispose();
     for (const quad of Object.values(this.resourceMarkers)) quad.dispose();
     for (const quad of Object.values(this.siteMarkers)) quad.dispose();
-    for (const quad of Object.values(this.surveyMarkers)) quad.dispose();
     for (const quad of Object.values(this.settleMarkers)) quad.dispose();
     this.resourceStem.dispose();
     for (const quad of this.numeralMarkers) quad.dispose();
@@ -1629,20 +1598,6 @@ export interface ResourcePropCell {
   cell: number;
   resource: ResourceId;
   handles: InstanceHandle[];
-  /**
-   * True when these props are a **buried seam** the board baked ahead of time —
-   * the hex carries `Tile.vein` and no surface resource, so nothing is standing
-   * there yet (`veins.ts`).
-   *
-   * Presence is the marker, and it changes exactly one thing for the reveal
-   * pass: a vein cell is veiled until the tile actually *carries* the resource,
-   * which is what a survey striking it writes. Baked rather than left out
-   * because the board is built once per game and a resource that appears
-   * mid-game would otherwise have no prop at all until a new map — see the vein
-   * clause in `addDecorations`, and note that the hex still wears its ordinary
-   * clutter, so an unsurveyed hill is not readable off the board.
-   */
-  vein?: true;
 }
 
 export interface BuiltBoard {
@@ -2016,7 +1971,7 @@ function addDecorations(
   collector: InstanceCollector,
   /** `tileIndex` of `tile`, so every scrap of scatter is fog-addressable. */
   cell: number,
-): { treed: boolean; props: InstanceHandle[]; veinProps: InstanceHandle[]; vein?: ResourceId } {
+): { treed: boolean; props: InstanceHandle[] } {
   const position = new Vector3();
   const quaternion = new Quaternion();
   const scale = new Vector3();
@@ -2081,12 +2036,6 @@ function addDecorations(
   let treed = false;
   /** The tile's resource props, for the reveal pass. See the docblock above. */
   const props: InstanceHandle[] = [];
-  /**
-   * The veiled seam's props, kept apart from `props` so the caller can record
-   * them as a **vein** cell rather than as an ordinary resource cell. Almost
-   * always empty; see the vein clause below.
-   */
-  const veinProps: InstanceHandle[] = [];
   if (tile.feature === 'forest') {
     // Two or three, hashed — an even count everywhere looks planted by a
     // machine, and the sim has no per-tile density to read.
@@ -2210,53 +2159,11 @@ function addDecorations(
     addGroundClutter(tile, geometry, place);
   }
 
-  /**
-   * **The seam under the hill, baked and veiled** (`Tile.vein`).
-   *
-   * The board is built once per game, so a resource that *appears* mid-game has
-   * no prop unless one was baked for it — and a survey does exactly that. Rather
-   * than rebuild ninety thousand instances when a worker strikes ore, the bake
-   * lays the ore down where the vein is and hands the instances to `RevealView`,
-   * which holds them **veiled** until the strike. That is fog's sibling doing
-   * precisely the job it was written for: per-instance writes, never a rebuild,
-   * on a per-*answer* question the frame re-asks anyway.
-   *
-   * Two things make it safe rather than a leak. The prop is veiled from the
-   * first frame — a veiled instance is zero-scaled, so nothing is drawn and no
-   * matrix is written — and, crucially, this runs **after** the clutter above
-   * rather than instead of it: a hill with a vein under it wears exactly the
-   * boulders and grass a hill without one wears, so there is no bare patch on
-   * the board for a player to read the map through. The `else` branch above is
-   * what would have given it away, which is why this is not in it.
-   */
-  const veinSpec = tile.vein === undefined || resource !== undefined
-    ? null
-    : resourcePropSpec(tile.vein);
-  if (veinSpec && tile.vein !== undefined) {
-    const count = hashedCount(
-      tile.col,
-      tile.row,
-      STREAM.resourceCount,
-      Math.max(1, veinSpec.count),
-    );
-    for (let i = 0; i < count; i++) {
-      veinProps.push(
-        place(
-          geometry.resourceProps[tile.vein],
-          shade(veinSpec.color, veinSpec.shade),
-          STREAM.resourcePlace,
-          i,
-          1,
-          { spread: RESOURCES.spread },
-        ),
-      );
-    }
-  }
   // The bank dressing stays either way: reeds are a fact about where the water
   // is, not about what is growing on the field beside it.
   addWaterEdge(map, tile, geometry, place);
 
-  return { treed, props, veinProps, vein: tile.vein };
+  return { treed, props };
 
   /**
    * Ground clutter and reeds share the scatter above; both are below.
@@ -2497,18 +2404,6 @@ export function buildBoard(
       // below really are every prop on the board.
       if (dressing.props.length > 0 && tile.resource !== undefined) {
         resourceCells.push({ cell, resource: tile.resource, handles: dressing.props });
-      }
-      // The buried seam's props, recorded as a **vein** cell. Same list, same
-      // pass, one flag — because `RevealView` asks the same question of both
-      // ("may this seat be shown this") and a second list would be a second
-      // place to forget the answer. See `ResourcePropCell.vein`.
-      if (dressing.veinProps.length > 0 && dressing.vein !== undefined) {
-        resourceCells.push({
-          cell,
-          resource: dressing.vein,
-          handles: dressing.veinProps,
-          vein: true,
-        });
       }
     }
 

@@ -1,0 +1,355 @@
+/*
+ * **The Ledger** (`ledgerScreen.ts`): design 2 of the simple Ledger, chosen by
+ * the user on 2026-11-27 ("design 2, please note my decoration comment
+ * though"). Six plain tabs and one list of the source headings, one large
+ * figure each.
+ *
+ * The comment: "The white panel is jarring, could we make it grey background,
+ * and decorate it like a full screen, you can use the research screen as
+ * inspiration." So there is no paper. The list sits on the dark ground of the
+ * full-page screens (In play's cloth, with its inset gilt line round the
+ * window), under a head ruled as the research screen's is. The research
+ * screen sets each age's numeral large and nearly out behind its columns; this
+ * screen sets the open yield's mark the same way behind its list. A small gilt
+ * lozenge ends each side of the rule under the tabs.
+ *
+ * The user's other rulings on these mock-ups, kept here: no coloured bar down
+ * the side of a row or a tab, no coloured bar across the top of a panel, and
+ * text that is large at a large window. Every size is a step of the type scale,
+ * so the list steps up with the rest of the game at 1600 px wide.
+ *
+ * It stays on the shared frame (`modalShell.ts`, `.statecraft-overlay`): every
+ * rule here is under the overlay's id or an `ldg-` class.
+ */
+
+/* --- the frame: the whole window ---------------------------------------- */
+
+#ledger-overlay {
+  place-items: stretch;
+  padding: 0;
+  background: var(--lampblack);
+}
+
+#ledger-overlay .ledger-sheet {
+  --ldg-fg: rgba(247, 242, 225, 0.92);
+  --ldg-fg2: rgba(247, 242, 225, 0.62);
+  --ldg-fg3: rgba(247, 242, 225, 0.3);
+  --ldg-hair: rgba(247, 242, 225, 0.1);
+  --ldg-gilt: rgba(200, 144, 31, 0.55);
+  --ldg-gilt-faint: rgba(200, 144, 31, 0.35);
+  /* The list's width: 736 px under 1600 px wide, 828 px at 1600 or more. */
+  --ldg-w: calc(var(--scale-0) * 46);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0 28px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, var(--lampblack) 55%, #161318);
+  box-shadow:
+    inset 0 0 0 4px var(--lampblack),
+    inset 0 0 0 5px var(--ldg-gilt);
+  color: var(--ldg-fg);
+  animation: offer-fade 160ms ease-out both;
+}
+
+#ledger-overlay .ledger-sheet :focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+/* The yield inks, lifted for the dark ground: a tab's mark, the faint device
+   behind the list, and the figure each turn. */
+#ledger-overlay [data-voice='food'] { --ldg-ink: var(--y-food-lit); }
+#ledger-overlay [data-voice='production'] { --ldg-ink: var(--y-prod-lit); }
+#ledger-overlay [data-voice='gold'] { --ldg-ink: var(--y-gold-lit); }
+#ledger-overlay [data-voice='science'] { --ldg-ink: var(--y-sci-lit); }
+#ledger-overlay [data-voice='culture'] { --ldg-ink: var(--y-cul-lit); }
+#ledger-overlay [data-voice='faith'] { --ldg-ink: var(--y-faith-lit); }
+
+/* --- the head: the research screen's ------------------------------------- */
+
+#ledger-overlay .statecraft-head {
+  align-items: center;
+  flex: none;
+  gap: 14px;
+  height: 60px;
+  padding: 0;
+  border-bottom: 1.5px solid var(--ldg-gilt-faint);
+}
+
+/* The dark sheets keep their own gilt rule and draw no second hairline. */
+#ledger-overlay .statecraft-head::after {
+  content: none;
+}
+
+#ledger-overlay .statecraft-head-titles {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 22px;
+  min-width: 0;
+}
+
+#ledger-overlay .statecraft-title {
+  margin: 0;
+  color: var(--parchment);
+  font-size: var(--scale-5);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#ledger-overlay .statecraft-title::first-letter {
+  color: var(--rubric-lit);
+}
+
+/* The seat, its age and the turn: a letterspaced inscription. */
+.ledger-subtitle {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ldg-fg2);
+  font-family: var(--face-name);
+  font-size: var(--size-ui);
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--inscription-tracking);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Escape closes it, said quietly beside the ×, the star chart's way. */
+.ledger-esc {
+  flex: none;
+  border-color: rgba(247, 242, 225, 0.4);
+  background: transparent;
+  color: rgba(247, 242, 225, 0.7);
+}
+
+#ledger-overlay .tech-close {
+  margin-left: 0;
+}
+
+/* --- the body ------------------------------------------------------------ */
+
+#ledger-overlay .ledger-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: clamp(8px, 1.4vh, 28px) 0 clamp(10px, 1.6vh, 32px);
+  overflow-y: auto;
+}
+
+/* --- the tabs: plain, one a yield ------------------------------------------ */
+
+.ldg-tabs {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: var(--ldg-w);
+  max-width: 100%;
+  border-bottom: 1px solid var(--ldg-gilt);
+}
+
+/* A gilt lozenge at each end of the rule, the engraved rule's own ending. */
+.ldg-tabs::before,
+.ldg-tabs::after {
+  position: absolute;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--gilt);
+  content: '';
+  transform: rotate(45deg);
+}
+
+.ldg-tabs::before {
+  left: -4px;
+}
+
+.ldg-tabs::after {
+  right: -4px;
+}
+
+.ldg-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: -1px;
+  padding: 9px 4px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ldg-fg2);
+  font-family: var(--face-name);
+  font-size: var(--size-name);
+  font-variant-caps: small-caps;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ldg-tab .yield-mark {
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0;
+  color: var(--ldg-ink);
+  opacity: 0.75;
+}
+
+.ldg-tab:hover {
+  background: rgba(247, 242, 225, 0.05);
+  color: var(--ldg-fg);
+}
+
+/* The open tab: brighter words and a gilt rule under it, never a colour. */
+.ldg-tab.is-open {
+  border-bottom-color: var(--gilt);
+  color: var(--parchment);
+  font-weight: 600;
+}
+
+.ldg-tab.is-open .yield-mark {
+  opacity: 1;
+}
+
+/* --- the list ------------------------------------------------------------ */
+
+/* The rows share the height that is left, as the mock-up's did, up to a cap so
+   a very tall window does not spread eleven lines over the whole of it. */
+.ldg-panel {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-rows: minmax(0, 1fr);
+  width: var(--ldg-w);
+  max-width: 100%;
+  max-height: calc(var(--scale-0) * 58);
+  min-height: 0;
+  margin-top: 6px;
+}
+
+/* The open yield's mark, set large and nearly out, as the research screen
+   sets an age's numeral behind its columns. */
+.ldg-device {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ldg-ink);
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.ldg-device .yield-mark {
+  width: min(62vh, 560px);
+  height: min(62vh, 560px);
+  margin: 0;
+}
+
+.ldg-table {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  color: var(--ldg-fg);
+  font-family: var(--face-ui);
+  font-size: var(--scale-3);
+  line-height: 1.2;
+}
+
+.ldg-table .ldg-name,
+.ldg-table .ldg-figure {
+  padding: clamp(3px, 0.45vh, 12px) 12px;
+  border-bottom: 1px solid var(--ldg-hair);
+}
+
+.ldg-table .ldg-name {
+  font-weight: 400;
+  text-align: left;
+}
+
+/* Every figure in tabular mono, so the column lines up digit for digit. */
+.ldg-table .ldg-figure {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* A heading that pays nothing for this yield keeps its place, dimmed. */
+.ldg-row.is-empty .ldg-name {
+  color: var(--ldg-fg3);
+}
+
+.ldg-row.is-cost .ldg-name {
+  color: var(--ldg-fg2);
+}
+
+.ldg-table .ldg-figure.is-cost {
+  color: var(--rubric-lit);
+}
+
+/* "Comes in": a gilt rule over it and the account book's double rule under it. */
+.ldg-row.is-total > * {
+  border-top: 1px solid var(--ldg-gilt);
+  border-bottom: 3px double var(--ldg-gilt-faint);
+  font-weight: 700;
+}
+
+/* "Each turn": the double rule over it, larger, the figure in the yield's ink. */
+.ldg-row.is-net > * {
+  border-top: 3px double var(--ldg-gilt);
+  border-bottom: 0;
+  font-size: var(--scale-5);
+  font-weight: 700;
+}
+
+.ldg-row.is-net .ldg-figure {
+  color: var(--ldg-ink);
+}
+
+/* --- the top bar's yield card (`topBar.ts`) --------------------------------
+   The same headings and figures for one yield, with no headline figure: the
+   bar already shows it. Set a step larger than the other strip cards' lines,
+   so it reads on a large window. */
+.ldg-card .meter-line,
+.ldg-card .meter-line-value {
+  font-size: var(--size-ui);
+}
+
+.ldg-card .meter-line {
+  padding: 2px 0;
+}
+
+.ldg-card .meter-line.is-cost .meter-line-source {
+  color: var(--ink-soft);
+}
+
+.ldg-card .meter-line-value.is-cost {
+  color: var(--rubric);
+}
+
+.ldg-card .ldg-card-hint {
+  margin: 6px 0 0;
+  padding-top: 5px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-faint);
+  font-size: var(--size-label);
+}

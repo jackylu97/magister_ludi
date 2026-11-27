@@ -228,6 +228,47 @@ export function signedFigure(value: number): string {
 }
 
 /**
+ * Religious pressure to the nearest quarter of a point. Every surface that
+ * prints pressure rounds it here.
+ *
+ * Pressure is not a whole yield. A road presses at a quarter of a town's
+ * strength (the ruling of 2026-11-27), so one road line is 0.5. The
+ * whole-number rule of `signedFigure` would print it as "+1", and a line of
+ * 0.25 as "+0". `roundYield` on four times the value keeps its symmetric
+ * rounding and its allowance for float error.
+ */
+export function pressureQuarters(value: number): number {
+  return roundYield(value * 4) / 4;
+}
+
+/** A quarter-point magnitude as text: "6", "0.5", "1.25". */
+function quarterBody(magnitude: number): string {
+  return magnitude >= 1000 ? compact(magnitude) : String(magnitude);
+}
+
+/**
+ * A pressure figure, signed, with its half or quarter kept: "+6", "+0.5",
+ * "+1.25", "−1.5". Nothing reads "0", never "+0".
+ *
+ * The town plates, the hover cards, the city panel and the Spread chart all
+ * print pressure through this one function, so a road's 0.5 reads the same
+ * on each of them.
+ */
+export function signedPressure(value: number): string {
+  const quarters = pressureQuarters(value);
+  if (quarters === 0) return '0';
+  const body = quarterBody(Math.abs(quarters));
+  return quarters > 0 ? `+${body}` : `−${body}`;
+}
+
+/** `signedPressure` with no plus sign, for a total or a bank: "6.5", "0". */
+export function pressureFigure(value: number): string {
+  const quarters = pressureQuarters(value);
+  const body = quarterBody(Math.abs(quarters));
+  return quarters < 0 ? `−${body}` : body;
+}
+
+/**
  * The voices of a change to a hex's yield that a player can see, in the
  * table's order (`TILE_YIELD_KEYS`): every voice that does not round to
  * nought, all six included.

@@ -57,7 +57,7 @@ New units first act on the next turn.
   never Map/Set order. Contention resolves by log or sweep order.
 - **Phase order** (`turn.ts`) leads with `settleDiplomacy` and runs through
   religion, yields, production, research, renown, `worldClock`, `wagers`,
-  `census`. `collectYields` prices every city before any bank is touched.
+  `census`, and near the end `chronicle` (one row of figures a turn). `collectYields` prices every city before any bank is touched.
 - **Timed effects are comparisons, never countdowns.** `TimedEffect` carries an
   absolute `expiresTurn`; `pruneTimedEffects` is a broom. Seals, stamps and
   purchase marks all work the same way — nothing ticks.
@@ -76,7 +76,7 @@ Reference: **`docs/mapgen.md`** · data: `data/mapgen.json` · code:
   that made the map is in the config.
 - **Nothing may regenerate a tile mid-game.** Features and resources are placed
   once, in `newGame`. The only mutable tile fields include `improvement`, `improvedOn`, `damagedImprovement`, `feature`,
-  `discovery`, `road`, `vein`, `surveyed`.
+  `discovery`, `road`, `missionFaith`.
 - A pillaged work stops providing yields, resource access and bonuses. Orders
   count the tile as unimproved. Damaged models and ash mark the site. Land
   improvements also show embers on the turn of the raid. Crossed spears mark
@@ -160,9 +160,9 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     card now pays a farm on fresh water.
   - A hex question can ask what the tile alone cannot (`GroundFacts`: the
     empire asking, its farm water, which town centres hold a wonder, and since
-    Dominion batch D7 where its fortified military units stand), so three
-    tile tests are new: `river`, `wonderTown` and `surfaced` (the empire that
-    struck a seam, `Tile.surfacedBy`).
+    Dominion batch D7 where its fortified military units stand), so two
+    tile tests are new: `river` and `wonderTown`. A third, `surfaced`, left
+    with the Survey action on 2026-11-27.
   - Since Magisterial batch MG15 a tile test can ask whether a hex's
     great-person work stands on a straight line of works (`workLine`, with a
     `length`): along one hex axis, with no gap, every work in the asking
@@ -646,13 +646,23 @@ Reference: **`docs/tech-tree.md`** (Part 2 generated; `TECH_DOC_WRITE=1`) · cod
   `TechDef` may carry card effects and `paysBead`.
 - **Few passive bonuses on technologies** (batch TT1, `docs/flags.md`
   (iiiiiii)). The user ruled that an unlock is obvious and a passive bonus is
-  easy to miss, and cut most of them. Six ordinary nodes still carry a rule:
+  easy to miss, and cut most of them. These ordinary nodes still carry a rule:
   Code of Laws (+3 authority), The Wheel and State Workforce (each gives
   workers an extra charge), Daughter Cities (a founded town starts with a Town
-  Charter), Currency and The Golden Roads (each an extra trade route; Currency's
-  is the ruling of 2026-11-27, `docs/flags.md` part G). Four improvement
-  renewals stay in `data/improvements.json`: Irrigation, Currency, The Saddle
-  and Geomancy. The charter technologies keep their own rules.
+  Charter), Currency (an extra trade route; the ruling of 2026-11-27,
+  `docs/flags.md` part G), and, from the age IV build of 2026-11-27
+  (`docs/plans/age-four-and-tiers-build-2026-11-27.md`):
+  - The Golden Roads: two more trade routes, +3 gold on each of your routes,
+    and a road step costs 50% less (`roadStepCost` −50);
+  - Cartography (id `prospecting`, formerly Geomancy): +3 authority, and a
+    founded town starts with +3 population and claims 3 more hexes
+    (`foundingRider`);
+  - The Holy Office: apostles made after it gain +1 charge.
+- The improvement renewals in `data/improvements.json` are Irrigation,
+  Currency (plantations), The Saddle (pastures), and the production ladder of
+  2026-11-27: mines +1 at Iron Working and at Machinery, lumber mills +1 at
+  Engineering and at Machinery, quarries +1 at Siegecraft and at Castellany.
+  The charter technologies keep their own rules.
 - **Batch TT2** (`docs/flags.md` (jjjjjjj)). Divine Right left the tree with
   its bonus, and Castellany takes Guildhalls as its parent, so it sits in
   column 9 and costs 1960. The Military Engineers' charter row follows it to
@@ -1188,6 +1198,25 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
   hex as `Tile.missionFaith`). A wonder can add a line. A Temple doubles the
   pressure of the faith its city follows, and other religions press it at full
   strength.
+- **A road presses a quarter of a town's strength** (`roadStrengthPercent` 25,
+  the user's ruling of 2026-11-27), and the belief The Long Road makes it a
+  town's full strength (`pressureRule roadStrengthPercent` +75). The figure is
+  kept in quarters of a point (`quarterShareOf`, `religion.ts`), which are
+  exact in a JavaScript number, so a line, `City.pressureBank` and the convert
+  may hold 0.5. The Spread tab prints the quarter (`signedPressure`); the other
+  faith surfaces still round to a whole point.
+- **Only an empire at war with a mission's founder, or a barbarian, may
+  pillage the mission** (`missionPillageError`, `improvements.ts`; the ruling
+  of 2026-11-27). The founder is `religionFounder` of `Tile.missionFaith`.
+  Inside an empire's borders the ground's own war rule applies too.
+- **The Consistory** (age IV empire building, The Holy Office): rival
+  religions press the owner's towns 50% less along roads, trade routes and
+  missions (`pressureRule rivalPressurePercent` −50 with `sources`, read by
+  `cardRivalPressureBySource`). It adds to Inquisition and The Holy
+  Inquisition on those lines only, each line floored at nothing, in the one
+  "Resisted" line.
+- **Missions on the Spread chart**: a small cross in the religion's colour at
+  each mission on explored ground, with its own lines (`SpreadWorld.missions`).
 - **The enhancer belief Inquisition** (ruled 2026-11-23, `docs/flags.md`,
   "Follow-ups to the eight simpler rules"): rival religions press the holder's
   towns at 70% strength (`pressureRule rivalPressurePercent` −30, read by
@@ -1637,6 +1666,19 @@ earned).
   - The plaques and the rods are the whole screen: no table of every line
     (ruled 2026-11-26). Escape in the rods goes back to the plaques; on the
     plaques it closes the screen.
+  - Once the game has ended, the head carries a third door, "The Chronicle".
+- **The Chronicle** (`src/ui/chronicleScreen.ts`, approved 2026-11-27) is the
+  game's figures turn by turn: one chart, a line for each leader in the banner
+  colour, with tabs for the score, towns, beads, wonders and the six yields a
+  turn. A triangle on the turn axis marks each census; a diamond and a dot mark
+  each wonder and bead on one leader's line. It opens from the Standings' door
+  and from the game menu's row, both shown only once `state.winnerId` is set.
+  - The figures are `GameState.chronicle` (schema 276): one row a turn, eleven
+    whole numbers for each empire still in the game (`CHRONICLE_MEASURES`,
+    `src/sim/chronicle.ts`). The `chronicle` phase writes it, after every phase
+    that moves a figure and before `wakeSleepers`. No rule reads it, and a
+    replay writes the same rows. A state with no list starts one at its next
+    turn.
 - **The score** (`explainScore`, `src/sim/score.ts`; weights in
   `rules.score`). Eight result lines, then nine lines marked with a `voice`
   (`ScoreVoice`): the six yields the sources in play paid over the game

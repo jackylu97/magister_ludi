@@ -1247,8 +1247,8 @@
   ],
   "spearWonLand": [
    {
-    "raw": "+5% production and +5% science per city you have captured this game",
-    "text": "+5% production and +5% science per city you have captured this game"
+    "raw": "+3% production and +3% science per city you have captured this game",
+    "text": "+3% production and +3% science per city you have captured this game"
    }
   ],
   "theLongbowmen": [
@@ -2063,8 +2063,8 @@
   ],
   "theBookOfSettlements": [
    {
-    "raw": "+3% production and +3% gold per city you have founded this game (at most +30% each)",
-    "text": "+3% production and +3% gold per city you have founded this game (at most +30% each)"
+    "raw": "+2% production and +2% gold per city you have founded this game",
+    "text": "+2% production and +2% gold per city you have founded this game"
    }
   ],
   "seasonalLevies": [
@@ -2147,8 +2147,8 @@
   ],
   "theAgeOfImprovement": [
    {
-    "raw": "what your other Orders pay on improved hexes is +100% more",
-    "text": "what your other Orders pay on improved hexes is +100% more"
+    "raw": "what your other Orders and your Doctrines, wonders and great people pay on improved hexes is +100% more",
+    "text": "what your other Orders and your Doctrines, wonders and great people pay on improved hexes is +100% more"
    }
   ],
   "theMountainTerraces": [
@@ -2569,8 +2569,8 @@
   ],
   "theSpiceExchange": [
    {
-    "raw": "+4% science and +4% culture in every city per unique luxury (at most +32% each)",
-    "text": "+4% science and +4% culture in every city per unique luxury (at most +32% each)"
+    "raw": "+2% science and +2% culture in every city per unique luxury",
+    "text": "+2% science and +2% culture in every city per unique luxury"
    }
   ],
   "moneyAtWork": [
@@ -2639,8 +2639,8 @@
   ],
   "namesInStone": [
    {
-    "raw": "+1% science and +1% culture in every city per 200 gold you have spent buying (at most +30% each)",
-    "text": "+1% science and +1% culture in every city per 200 gold you have spent buying (at most +30% each)"
+    "raw": "+1% science and +1% culture in every city per 400 gold you have spent buying",
+    "text": "+1% science and +1% culture in every city per 400 gold you have spent buying"
    }
   ],
   "theGrainBarges": [
@@ -2827,8 +2827,8 @@
   ],
   "theWoodenWalls": [
    {
-    "raw": "+6 combat strength for [[unit:setShips|ships]]",
-    "text": "+6 combat strength for ships"
+    "raw": "+4 combat strength for [[unit:setShips|ships]]",
+    "text": "+4 combat strength for ships"
    },
    {
     "raw": "[[unit:setShips|ships]]: +1 movement",
@@ -3357,8 +3357,8 @@
   ],
   "theBookOfLife": [
    {
-    "raw": "+1% science and +1% culture in every city per 150 faith you have spent (at most +30% each)",
-    "text": "+1% science and +1% culture in every city per 150 faith you have spent (at most +30% each)"
+    "raw": "+1% science and +1% culture in every city per 300 faith you have spent",
+    "text": "+1% science and +1% culture in every city per 300 faith you have spent"
    }
   ],
   "theOfferingChests": [
@@ -3975,8 +3975,8 @@
   ],
   "theRoundCity": [
    {
-    "raw": "+1% production and +1% culture per citizen in your capital",
-    "text": "+1% production and +1% culture per citizen in your capital"
+    "raw": "+1% production and +1% culture per 2 citizens in your capital",
+    "text": "+1% production and +1% culture per 2 citizens in your capital"
    }
   ],
   "theCityArchitects": [
@@ -4405,8 +4405,8 @@
   ],
   "theSevenSights": [
    {
-    "raw": "+5% culture and +5% science in every city per wonder you hold (at most +30% each)",
-    "text": "+5% culture and +5% science in every city per wonder you hold (at most +30% each)"
+    "raw": "+3% culture and +3% science in every city per wonder you hold",
+    "text": "+3% culture and +3% science in every city per wonder you hold"
    }
   ],
   "theBoule": [
@@ -5813,6 +5813,10 @@
   ],
   "theLongRoad": [
    {
+    "raw": "cities that follow press your religion along roads at a city's full strength",
+    "text": "cities that follow press your religion along roads at a city's full strength"
+   },
+   {
     "raw": "your religion presses +2 harder along trade routes",
     "text": "your religion presses +2 harder along trade routes"
    },
@@ -6386,7 +6390,12 @@
   ],
   "shipyard": [],
   "castle": [],
-  "forge": [],
+  "forge": [
+   {
+    "raw": "+10% production in every city with a [[building:forge|Forge]]",
+    "text": "+10% production in every city with a Forge"
+   }
+  ],
   "caravanserai": [
    {
     "raw": "+1 food, +1 production on every trade route sent from every city with a [[building:caravanserai|Caravanserai]]",
@@ -6395,22 +6404,18 @@
   ],
   "printingHouse": [
    {
-    "raw": "+10% science and +10% production in every city with a [[building:printingHouse|Printing House]]",
-    "text": "+10% science and +10% production in every city with a Printing House"
+    "raw": "+10% culture in every city with a [[building:printingHouse|Printing House]]",
+    "text": "+10% culture in every city with a Printing House"
    },
    {
-    "raw": "+2 science, +2 culture on every trade route that ends in a city with a [[building:printingHouse|Printing House]]",
-    "text": "+2 science, +2 culture on every trade route that ends in a city with a Printing House"
+    "raw": "+3 gold, +3 culture on every trade route sent from every city with a [[building:printingHouse|Printing House]]",
+    "text": "+3 gold, +3 culture on every trade route sent from every city with a Printing House"
    }
   ],
   "observatory": [
    {
     "raw": "+10% science in every city with an [[building:observatory|Observatory]]",
     "text": "+10% science in every city with an Observatory"
-   },
-   {
-    "raw": "+10% science in every city with an [[building:observatory|Observatory]] with a mountain hex inside its borders",
-    "text": "+10% science in every city with an Observatory with a mountain hex inside its borders"
    }
   ],
   "garden": [
@@ -6433,8 +6438,8 @@
   "townCharter": [],
   "bank": [
    {
-    "raw": "+20% gold in every city a trade route ends at",
-    "text": "+20% gold in every city a trade route ends at"
+    "raw": "+20% gold in every city with a [[building:bank|Bank]]",
+    "text": "+20% gold in every city with a Bank"
    }
   ],
   "bourse": [
@@ -6449,42 +6454,17 @@
     "text": "+1 production per building in this city"
    }
   ],
-  "chartTheStars": [
+  "theAlembic": [],
+  "uraniborg": [
    {
-    "raw": "[[unit:setShips|ships]]: +1 movement",
-    "text": "ships: +1 movement"
-   },
-   {
-    "raw": "all units: +1 movement while embarked",
-    "text": "all units: +1 movement while embarked"
-   },
-   {
-    "raw": "on completion, a glass bead is yours",
-    "text": "on completion, a glass bead is yours"
+    "raw": "+3 science in every city with a [[building:university|University]]",
+    "text": "+3 science in every city with a University"
    }
   ],
-  "theTurningHeavens": [
-   {
-    "raw": "on completion, a glass bead is yours",
-    "text": "on completion, a glass bead is yours"
-   },
-   {
-    "raw": "on completion, a great person of the scholars is offered",
-    "text": "on completion, a great person of the scholars is offered"
-   }
-  ],
-  "theAlchemicalCodex": [
-   {
-    "raw": "all units: +5 healing per turn while dug in",
-    "text": "all units: +5 healing per turn while dug in"
-   },
+  "theBookOfFires": [
    {
     "raw": "+6 combat strength",
     "text": "+6 combat strength"
-   },
-   {
-    "raw": "on completion, a glass bead is yours",
-    "text": "on completion, a glass bead is yours"
    }
   ],
   "theMagnumOpus": [
@@ -6601,6 +6581,12 @@
    {
     "raw": "+25% faith in every city with a [[building:highTemple|High Temple]]",
     "text": "+25% faith in every city with a High Temple"
+   }
+  ],
+  "theConsistory": [
+   {
+    "raw": "rival religions press your cities 50% less along roads, along trade routes and from missions",
+    "text": "rival religions press your cities 50% less along roads, along trade routes and from missions"
    }
   ],
   "mosque": [
@@ -8029,19 +8015,45 @@
   "horology": [],
   "engineering": [],
   "theCataphract": [],
-  "prospecting": [],
+  "prospecting": [
+   {
+    "raw": "+3 authority capacity",
+    "text": "+3 authority capacity"
+   },
+   {
+    "raw": "new cities start 3 citizens larger",
+    "text": "new cities start 3 citizens larger"
+   },
+   {
+    "raw": "new cities claim 3 more hexes beside their borders at once",
+    "text": "new cities claim 3 more hexes beside their borders at once"
+   }
+  ],
   "silkRoad": [],
   "banking": [],
   "machinery": [],
   "theAstrolabe": [],
   "theSilkRoad": [
    {
-    "raw": "+1 trade route",
-    "text": "+1 trade route"
+    "raw": "+2 trade routes",
+    "text": "+2 trade routes"
+   },
+   {
+    "raw": "+3 gold on every trade route you send",
+    "text": "+3 gold on every trade route you send"
+   },
+   {
+    "raw": "a step along a road costs 50% less movement",
+    "text": "a step along a road costs 50% less movement"
    }
   ],
   "feudalism": [],
-  "theHolyOffice": [],
+  "theHolyOffice": [
+   {
+    "raw": "newly created apostles gain +1 charge",
+    "text": "newly created apostles gain +1 charge"
+   }
+  ],
   "steel": [],
   "alchemy": [],
   "movableType": [],
@@ -8544,18 +8556,6 @@
  },
  "bead": {
   "theGoldenBead": [],
-  "theStarChart": [],
-  "theTurningHeavens": [
-   {
-    "raw": "on completion, a glass bead is yours",
-    "text": "on completion, a glass bead is yours"
-   },
-   {
-    "raw": "on completion, a great person of the scholars is offered",
-    "text": "on completion, a great person of the scholars is offered"
-   }
-  ],
-  "theCodex": [],
   "theWagerOfArms": [],
   "theWagerOfTheMuse": [],
   "theWagerOfTheLamp": [],

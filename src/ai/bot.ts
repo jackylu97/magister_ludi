@@ -374,7 +374,7 @@ import {
   familyLayingWork,
   familyWork,
 } from '../sim/greatPeople';
-import { buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, missionGroundError, prospectError, repairImprovementError, workChargeCost } from '../sim/improvements';
+import { buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, missionGroundError, repairImprovementError, workChargeCost } from '../sim/improvements';
 import { type ImprovementId, workForFamily } from '../sim/improvementData';
 import { type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from '../sim/map';
 import type { ResourceId } from '../sim/resourceData';
@@ -10102,7 +10102,7 @@ function workerCommand(
  * stays there for the turn. It is not ordered out again in the same turn."*).
  *
  * The worker's ordinary answer, with any march replaced by a stand-down. A
- * build or a survey on the hex it stands on is kept once it has arrived,
+ * build on the hex it stands on is kept once it has arrived,
  * because it does not move the worker. A stand-down is a sleep: `wakeIdleWorker`
  * asks the worker again at the next sitting, when the threat is read afresh.
  * While the worker still walks to its shelter, every answer is the stand-down,
@@ -10150,9 +10150,9 @@ function workerTargetError(
   const id = entry.improvement;
   if (unit.col === entry.col && unit.row === entry.row) {
     if (entry.repair) return repairImprovementError(state, unit.id);
-    return id === null ? prospectError(state, unit.id) : improvementError(state, unit.id, id);
+    return improvementError(state, unit.id, id);
   }
-  if (id && !entry.repair && chargesLeft(unit) < workChargeCost(state, unit, id)) return 'too few worker charges';
+  if (!entry.repair && chargesLeft(unit) < workChargeCost(state, unit, id)) return 'too few worker charges';
   const tile = getTileAt(state.map, entry.col, entry.row);
   if (!tile) return 'no route to it';
   const danger = threatenedTarget(state, player, ai, tile, sitting);
@@ -10203,7 +10203,7 @@ export function workerAdvice(
     for (const row of rankPlanFor(plan, state, worker, ctx)) {
       if (rows.length > 0 && row.score < rows[0]!.score * near) break;
       const { col, row: y, improvement, repair } = row.entry;
-      if (improvement === null || (immediate && row.distance !== 0)) continue;
+      if (immediate && row.distance !== 0) continue;
       if (workerTargetError(state, player, worker, row.entry, ctx.ai, budget, sitting, true) !== null) continue;
       const tile = getTileAt(state.map, col, y)!;
       rows.push({ col, row: y, improvement, action: repair ? 'repair' : 'build',
@@ -10286,20 +10286,12 @@ function workerChoice(
         continue;
       }
       tried.push({ label, score: row.score, chosen: true, terms: row.terms });
-      taken =
-        improvement === null
-          ? {
-              command: { type: 'prospect', playerId: player.id, unitId: unit.id },
-              summary:
-                `Asks the hill it is standing on — the best thing on this ground at ${round1(row.score)}, ` +
-                'the assay and whatever sleeps under it.',
-            }
-          : {
-              command: { type: 'buildImprovement', playerId: player.id, unitId: unit.id, improvement },
-              summary:
-                `Lays ${improvementDef(improvement).name} where it stands — the best-scoring hex in reach at ` +
-                `${round1(row.score)} a turn, and it is under its feet.`,
-            };
+      taken = {
+        command: { type: 'buildImprovement', playerId: player.id, unitId: unit.id, improvement },
+        summary:
+          `Lays ${improvementDef(improvement).name} where it stands — the best-scoring hex in reach at ` +
+          `${round1(row.score)} a turn, and it is under its feet.`,
+      };
       continue;
     }
     tried.push({ label, score: row.score, chosen: true, terms: row.terms });
@@ -10354,34 +10346,10 @@ function workerChoice(
     };
   }
 
-  /**
-   * **The survey, kept as the free fallback it always was.**
-   *
-   * A marked seam is a plan entry now and is compared against the spade like
-   * everything else. This is the other case: a worker with nothing in the plan
-   * it can reach, standing on unasked high ground inside its own borders. The
-   * alternative on that hex is `standDown`, so the survey costs the bot nothing
-   * it was going to do anyway — and once in a while the hill is not barren.
-   *
-   * The territory clause is the bot's own, not the rule's (`prospectError` lets
-   * anybody survey anywhere): a bot that wandered off to read hills in the wild
-   * would be an exploration policy wearing a worker.
-   */
-  if (
-    prospectError(state, unit.id) === null &&
-    tileOwnerPlayerId(state, unit.col, unit.row) === player.id
-  ) {
-    tried.push(chosenAt('survey the ground it stands on', tried.length));
-    return {
-      command: { type: 'prospect', playerId: player.id, unitId: unit.id },
-      summary: 'Nothing in the plan it can reach: surveys the high ground it is standing on instead, which is free.',
-      candidates: tried,
-    };
-  }
   return standDown(
     state,
     unit,
-    'The plan has nothing this piece can reach, and no hill under it to ask.',
+    'The plan has nothing this piece can reach.',
   );
 }
 

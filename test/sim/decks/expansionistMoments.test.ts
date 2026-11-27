@@ -188,7 +188,8 @@ describe('the Expansionist batch E2: founding and the counts', () => {
     expect(foundCityAt(state, 0, at(state, 9, 6)).population).toBe(1);
   });
 
-  it('The Book of Settlements pays 3% for every town founded, at most 30%', () => {
+  it('The Book of Settlements pays 2% for every town founded, with no cap', () => {
+    // The age IV build of 2026-11-27 cut the rate from 3% to 2% and the cap.
     const state = bareState(16, 10);
     slot(state, 0, 'theBookOfSettlements');
     const home = town(state, 2, 2, 3);
@@ -196,15 +197,16 @@ describe('the Expansionist batch E2: founding and the counts', () => {
       explainCardPercentYields(state, home)
         .filter((line) => line.yield === voice)
         .reduce((sum, line) => sum + line.percent, 0);
-    expect(percent('production')).toBe(3);
-    expect(percent('gold')).toBe(3);
+    expect(percent('production')).toBe(2);
+    expect(percent('gold')).toBe(2);
     town(state, 8, 6, 2);
     town(state, 13, 2, 2);
-    expect(percent('production')).toBe(9);
-    // A town lost still counts: the record is of towns founded.
-    playerById(state, 0)!.citiesFounded = 14;
+    expect(percent('production')).toBe(6);
+    // A town lost still counts: the record is of towns founded. Past the old
+    // cap of ten towns, every town still counts.
+    playerById(state, 0)!.citiesFounded = 20;
     bumpRevision(state);
-    expect(percent('gold')).toBe(30);
+    expect(percent('gold')).toBe(40);
   });
 
   it('counts the towns a scope admits for the three Opus cards, the capital never joined to itself', () => {
@@ -238,7 +240,7 @@ describe('the Expansionist batch E2: the words', () => {
       'Gains +1 production in your capital and +1 gold each time one of your cities grows past its largest size',
     ]);
     expect(said('theBookOfSettlements')).toEqual([
-      '+3% production and +3% gold per city you have founded this game (at most +30% each)',
+      '+2% production and +2% gold per city you have founded this game',
     ]);
     expect(said('theFreedomOfTheCity')).toEqual(['Commission', 'Goal: hold 3 towns of 15 or more citizens. Reward: every city of 15 or more citizens gains production equal to 40 times its population, toward what it is building']);
     expect(said('theGreatColonies')).toEqual([

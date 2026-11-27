@@ -61,6 +61,7 @@ import {
 } from '../../src/ui/tradeLines';
 import { YIELD_GLYPH, type YieldKey } from '../../src/ui/figures';
 import { explainBuildingUpkeep, explainUnitUpkeep } from '../../src/sim/upkeep';
+import { EMPIRE_GOLD_COST } from '../../src/sim/ledgerFold';
 import { at, bareState } from '../sim/improvementHelpers';
 import { evenMeter } from '../sim/meterHelpers';
 
@@ -485,14 +486,11 @@ describe('the treasury’s empire lines', () => {
 
   it('reads by voice rather than by a hand-rolled gold comparison', () => {
     const bar = source('topBar.ts');
-    // The empire's lines are one list in the simulation since batch H19, so the
-    // card walks `explainEmpireLines` — the very list the resolution banks the
-    // fold of — instead of an adapter of its own over the four gold lines.
-    // Through `readEmpire` since batch E2 — the same list, taken once for the
-    // revision and shared with the chip above it, the Ledger and the bot.
-    expect(bar).toMatch(/const reading = readEmpire\(state, playerId\);/);
-    expect(bar).toMatch(/for \(const line of reading\.lines\) \{/);
-    expect(bar).toMatch(/const value = line\[key\];/);
+    // The card prints the Ledger's rows for its yield (the simple Ledger,
+    // 2026-11-27): the headings and, for gold, the three costs, all read off
+    // `explainLedgerSheet`, the empire's lines filed under the Ledger's names.
+    expect(bar).toContain('const view = ledgerView(state, playerId, key);');
+    expect(bar).toContain('for (const row of view.costs) {');
     // The banked register's rule, one surface over: no site re-asks which yield
     // it is looking at.
     const code = bar.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -500,24 +498,20 @@ describe('the treasury’s empire lines', () => {
   });
 
   /**
-   * **The per-item lists sit one hover deeper**, and the coupling that carries
-   * them is the only fragile thing in this pass: `TradeGoldLine` offers no
-   * discriminant, so the adapter keys on the head of the label. It degrades to
-   * *no* detail rather than to a wrong one — which is a silent failure, and
-   * therefore this test, which is the thing that makes the coupling a decision.
+   * **The two maintenance bills are the Ledger's unit and building upkeep.**
+   * The card used to hang each bill's per-piece list on a `title`, but a strip
+   * card takes no pointer, so the list could not be reached; the simple
+   * Ledger's card prints the bill alone. The per-piece lists are still the
+   * simulation's, for any surface that wants them.
    */
-  it('hangs the per-piece lists behind the two maintenance lines', () => {
+  it('names the two maintenance bills the Ledger prints as upkeep', () => {
     const state = connectedWorld();
     createUnit(state, 0, 'warrior', 3, 4);
     const heads = explainEmpireGold(state, 0).map((line) => line.source.split(' · ')[0]);
     expect(heads).toContain('Unit maintenance');
     expect(heads).toContain('Building maintenance');
-    // And the adapter looks them up under exactly those names.
-    const bar = source('topBar.ts');
-    expect(bar).toContain("['Unit maintenance', upkeepDetail(explainUnitUpkeep(state, playerId))]");
-    expect(bar).toContain(
-      "['Building maintenance', upkeepDetail(explainBuildingUpkeep(state, playerId))]",
-    );
+    expect(EMPIRE_GOLD_COST['Unit maintenance']).toBe('unitUpkeep');
+    expect(EMPIRE_GOLD_COST['Building maintenance']).toBe('buildingUpkeep');
     // The per-item lists themselves are the simulation's, not a second walk.
     expect(explainUnitUpkeep(state, 0).map((line) => line.source)).toContain('Warrior');
     expect(explainBuildingUpkeep(state, 0)[0]!.source).toMatch(/^Market · /);

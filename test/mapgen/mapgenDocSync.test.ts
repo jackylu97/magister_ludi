@@ -37,12 +37,8 @@ beforeAll(async () => {
 });
 
 /**
- * Every block of the sheet whose keys the reference tabulates.
- *
- * `veins` is deliberately absent: pass 8 is documented in its own module and its
- * two keys have never been named here, so listing it would be this test failing
- * for a gap it did not find. A block joins this list when the reference gains
- * its table, and never the other way round.
+ * Every block of the sheet whose keys the reference tabulates. A block joins
+ * this list when the reference gains its table, and never the other way round.
  */
 const BLOCKS = ['starts', 'resources', 'rivers', 'coast', 'lakes'] as const;
 

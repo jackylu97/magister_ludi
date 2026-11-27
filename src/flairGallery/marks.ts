@@ -72,7 +72,6 @@ import {
 } from '../art/navalMarks';
 import { RANK_MARK_IDS, rankMark, rankMarkDataUri } from '../art/rankMarks';
 import { siteMark } from '../art/siteMarks';
-import { SURVEY_MARK_IDS, surveyMark, surveyMarkDataUri } from '../art/surveyMarks';
 import { SETTLE_MARK_IDS, settleMark, settleMarkDataUri } from '../art/settleMarks';
 import { adviceShapes, cornerTicks, ruinLightMaterials } from '../render3d/adviceMarks';
 import { pinHeadMaterial, plaqueBackMaterial, plaqueMaterial } from '../render3d/citizenMarks';
@@ -140,7 +139,6 @@ export function drawMarkFamilies(into: HTMLElement): void {
   lineFamily(into);
   resourceFamily(into);
   siteFamily(into);
-  surveyFamily(into);
   settleFamily(into);
   adviceFamily(into);
   pantheonFamily(into);
@@ -359,28 +357,6 @@ function siteFamily(into: HTMLElement): void {
 }
 
 /**
- * The survey's notes.
- *
- * Shown in the page's own ink like every other family — `markCell` masks each
- * swatch, so a mark's *drawn* colour never reaches this page anyway — and the
- * one thing that costs is said out loud in the block instead: on the board this
- * is the only family printed in the chart's faded hand rather than in ink,
- * because "faint" in an alpha-tested atlas is a colour and never an opacity.
- */
-function surveyFamily(into: HTMLElement): void {
-  const grid = markGrid(
-    block(
-      into,
-      'Survey notes — src/art/surveyMarks.ts',
-      `What an empire holding Geomancy sees over a hill with a seam still sleeping under it: the ground line, the hill on it, and two broken courses under both. Drawn bare into the vellum with no paper behind it — a note the surveyor pencilled on his own chart rather than a token laid on the board — and deliberately not a picture of any commodity, because which seam it is costs a worker’s turn. Printed on the hex in ${paletteNameOf(VIEW3D.icons.inscriptionColor)}, the chart’s remark ink, which it shares with the marginalia below.`,
-    ),
-  );
-  for (const id of SURVEY_MARK_IDS) {
-    markCell(grid, id, surveyMarkDataUri(id), surveyMark(id).note);
-  }
-}
-
-/**
  * The settler's recommendation, and the one knob that decides whether it works.
  *
  * The block carries a **live slider** as well as the swatch table, and it is the
@@ -400,7 +376,7 @@ function settleFamily(into: HTMLElement): void {
   const panel = block(
     into,
     'Settle marks — src/art/settleMarks.ts',
-    'What the settler lens plants on a hex the simulation recommends — the same appraisal the bot’s own settler is re-based on, so the mark and the march cannot disagree. A stake driven into the ground line under a swallow-tailed pennant: a claim rather than a building, because the board already draws towns in three dimensions and a mark that looked like a small one would read as somebody else’s. Printed on parchment like the charges and the town marks, and against the survey note’s bare faded ink — this is an answer, not a guess.',
+    'What the settler lens plants on a hex the simulation recommends — the same appraisal the bot’s own settler is re-based on, so the mark and the march cannot disagree. A stake driven into the ground line under a swallow-tailed pennant: a claim rather than a building, because the board already draws towns in three dimensions and a mark that looked like a small one would read as somebody else’s. Printed on parchment like the charges and the town marks, because this is an answer, not a guess.',
   );
   const grid = markGrid(panel);
   for (const id of SETTLE_MARK_IDS) {

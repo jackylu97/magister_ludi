@@ -491,26 +491,29 @@ describe('Commerce batch T2: the town and capital cards', () => {
 });
 
 describe('Commerce batch T2: the percentages on a count', () => {
-  it('Names in Stone pays +1% science and culture for every 200 gold spent, at most +30%', () => {
+  it('Names in Stone pays +1% science and culture for every 400 gold spent, with no cap', () => {
+    // The age IV build of 2026-11-27: half the old rate (one step for every
+    // 400 gold, not 200), and the +30% cap is gone.
     const state = bareState(16, 10);
     const one = town(state, 3, 5, 3);
     const two = town(state, 11, 5, 3);
     slot(state, 0, 'namesInStone');
     const player = playerById(state, 0)!;
-    player.goldSpent = 199;
+    player.goldSpent = 399;
     bumpRevision(state);
     expect(townPercent(state, one, 'namesInStone', 'science')).toBe(0);
-    player.goldSpent = 1000;
+    player.goldSpent = 2000;
     bumpRevision(state);
     for (const city of [one, two]) {
       expect(townPercent(state, city, 'namesInStone', 'science')).toBe(5);
       expect(townPercent(state, city, 'namesInStone', 'culture')).toBe(5);
       expect(townPercent(state, city, 'namesInStone', 'production')).toBe(0);
     }
+    // Past the old cap: 100,000 gold is +250%.
     player.goldSpent = 100000;
     bumpRevision(state);
-    expect(townPercent(state, one, 'namesInStone', 'science')).toBe(30);
-    expect(townPercent(state, one, 'namesInStone', 'culture')).toBe(30);
+    expect(townPercent(state, one, 'namesInStone', 'science')).toBe(250);
+    expect(townPercent(state, one, 'namesInStone', 'culture')).toBe(250);
     // City-stage lines (reading 30).
     for (const line of explainCardPercentYields(state, one).filter((l) => l.card === 'namesInStone')) {
       expect(line.stage).toBe('city');

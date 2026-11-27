@@ -124,23 +124,6 @@ describe('the aggregate', () => {
       'your cards: nothing yet',
     );
   });
-
-  /**
-   * The Ledger prints it at the head of band 1, from the same call — the other
-   * half of ruling 5, and the half a stylesheet change could quietly drop.
-   */
-  it('stands at the head of the Ledger’s first band', () => {
-    const ledger = source('ledgerScreen.ts');
-    const band = ledger.slice(ledger.indexOf('function drawThisTurn()'), ledger.indexOf('function drawCurve()'));
-    expect(band).toContain('drawDeckLine(');
-    const line = ledger.slice(ledger.indexOf('function drawDeckLine('), ledger.indexOf('function drawThisTurn()'));
-    expect(line).toContain('foldDeck(state, playerId)');
-    // Landed, never played: the ceremony belongs to the moment the law was
-    // signed, and this sheet is a place a player comes to read.
-    expect(line).toContain('landCardStamp(stamp, reading)');
-    expect(line).not.toContain('playCardStamp');
-    expect(STYLE).toContain('.ldg-deck {');
-  });
 });
 
 // --- the reveal -------------------------------------------------------------

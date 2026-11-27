@@ -1495,7 +1495,9 @@ describe('the building rows of batch E4a', () => {
     expect(behind('warrior')).toBe(0);
   });
 
-  it('the Observatory reads better with a mountain inside the borders', () => {
+  it('the Observatory pays +10% science, with or without a mountain inside the borders', () => {
+    // The age IV build of 2026-11-27 removed the mountain line and raised the
+    // flat science from 2 to 3.
     const g = game(4114);
     const city = found(g.state, 0);
     city.buildings.push('observatory');
@@ -1508,10 +1510,11 @@ describe('the building rows of batch E4a', () => {
     const owned = ownedTiles(g.state, city);
     expect(owned.every((tile) => tile.terrain !== 'mountain')).toBe(true);
     expect(share()).toBe(10);
-    // One inside the borders, and the second line lands beside the first.
+    // One inside the borders changes nothing now.
     const hex = owned.find((tile) => tile.col !== city.col || tile.row !== city.row)!;
     hex.terrain = 'mountain';
     bumpRevision(g.state);
-    expect(share()).toBe(20);
+    expect(share()).toBe(10);
+    expect(buildingDef('observatory').science).toBe(3);
   });
 });

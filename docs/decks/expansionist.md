@@ -20,8 +20,8 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | Tier 0 | 1 | 7 | 3 | 0 |
 | Tier I | 1 | 13 | 3 | 1 |
 | Tier II | 1 | 11 | 9 | 2 |
-| Tier III | 1 | 13 | 7 | 1 |
-| Tier IV | 0 | 2 | 4 | 1 |
+| Tier III | 1 | 12 | 9 | 0 |
+| Tier IV | 0 | 3 | 2 | 2 |
 | Tier V | 0 | 0 | 0 | 1 |
 | All | 4 | 46 | 26 | 6 |
 | Shared | 3 | 8 | 12 | 0 |
@@ -103,7 +103,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Great Households** | common | implemented | Each town gains +1 production for every 2 citizens. | Economic |
 | **The Harbour Cities** | common | implemented | Coastal towns gain +1 culture for every two citizens. | Civic |
 | **The Terraces of Moray** | uncommon | implemented | A levy also grants science equal to half its production. | Civic |
-| **The Book of Settlements** | uncommon | implemented | +3% production and gold for every town you have founded this game, at most +30%. | Economic |
+| **The Book of Settlements** | uncommon | implemented | +2% production and gold for every town you have founded this game. | Economic |
 | **The Colonists** | uncommon | implemented | Towns of at least six citizens may spend a citizen to raise a settler. | Economic |
 | **The Great Colonies** | rare | implemented | Towns you found start with a fourth of the citizens of your largest town. | Economic |
 | **The Thermae** | uncommon | implemented | Each public work gives its town +2 science. | Civic |
@@ -132,12 +132,12 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
+| **The Thousand Villages** | common | implemented | +1 culture for every two citizens in your empire. | Civic |
+| **The Philosophers' Peaks** | common | implemented | Each town gains +4 science for every mountain in its borders, at most +12. | Civic |
 | **The Megalopolis** | rare | implemented | Each town gains +2 science and +2 production for each citizen above ten. | Civic |
-| **The Water Boards** | uncommon | implemented | Your public works yield twice as much. | Economic |
 | **Seasonal Levies** | common | implemented | After a town levies a citizen, it gains +60% food for ten turns. | Economic |
 | **The Polders** | uncommon | implemented | Workers may build a polder on a coast tile beside three of your land tiles. A polder is a farm. | Economic |
 | **A Court of Engineers** | uncommon | implemented | Gain +50% renown, but great-person offers contain only great engineers. | Civic |
-| **The Age of Improvement** | rare | implemented | The bonuses your Orders give to improved tiles are doubled. | Wildcard |
 | **Old Workings** | common | implemented | Mines, quarries and lumber mills gain +3 production. | Economic |
 | **Commission: The Freedom of the City** | common | implemented | Goal: hold three towns of 15 or more citizens. Reward: each of your towns of 15 or more citizens gains production equal to forty times its population. | Economic |
 | **Plenty** | common | implemented | When a town grows, it gains production equal to five times its new population. | Economic |
@@ -172,13 +172,13 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
+| **The Water Boards** | uncommon | implemented | Your public works yield twice as much. | Economic |
 | **The Mother City** | rare | implemented | Your capital gains +1 production and +1 culture for each citizen in the towns joined to it by road. | Civic |
 | **The Keeps** | rare | implemented | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. | Economic |
-| **The Philosophers' Peaks** | common | implemented | Each town gains +4 science for every mountain in its borders, at most +12. | Civic |
 | **Commission: The Measure of the Land** | uncommon | implemented | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. | Civic |
 | **The Domesday Survey** | uncommon | implemented | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. | Wildcard |
 | **The Imperial Highways** | uncommon | implemented | +3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%). | Economic |
-| **The Thousand Villages** | common | implemented | +1 culture for every two citizens in your empire. | Civic |
+| **The Age of Improvement** | rare | implemented | The bonuses your cards give to improved tiles are doubled. This includes Doctrines, wonders and great people. | Wildcard |
 
 ## Tier V
 

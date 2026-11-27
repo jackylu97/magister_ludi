@@ -279,6 +279,43 @@
   display: block;
 }
 
+/* --- a mission: a small cross in its religion's colour, at its hex ---------------- */
+
+/* Smaller than any town (`MISSION_MARK_SIZE`), on a dark disc so the cross
+   reads on the land. A town's mark has a ring and a four-point star; a
+   mission has neither. */
+.sp-mission {
+  --sz: calc(var(--d) * var(--mk, 1) * var(--u));
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--sz);
+  height: var(--sz);
+  margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);
+  border: 1px solid color-mix(in srgb, var(--ink) 70%, transparent);
+  border-radius: 50%;
+  background: rgba(22, 20, 26, 0.8);
+  transform: translate(calc(var(--x) * var(--k, 30) * 1px), calc(var(--y) * var(--k, 30) * 1px));
+  pointer-events: auto;
+  cursor: help;
+}
+
+.sp-mission.is-dim {
+  opacity: 0.32;
+}
+
+/* A Latin cross: the long arm down. */
+.sp-mission-cross,
+.sp-key-mission {
+  width: 64%;
+  height: 72%;
+  background: var(--ink);
+  clip-path: polygon(40% 0, 60% 0, 60% 24%, 88% 24%, 88% 42%, 60% 42%, 60% 100%, 40% 100%, 40% 42%, 12% 42%, 12% 24%, 40% 24%);
+}
+
 /* --- the chart's furniture: the key, the view controls, the tip ------------------- */
 
 .sp-key {
@@ -311,6 +348,12 @@
   height: calc(14 * var(--u));
   background: #ecc154;
   clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+}
+
+.sp-key-mission {
+  --ink: #ecc154;
+  width: calc(10 * var(--u));
+  height: calc(13 * var(--u));
 }
 
 .sp-zoom {

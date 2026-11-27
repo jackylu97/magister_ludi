@@ -19,8 +19,8 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier 0 | 10 | 0 | 0 | 10 | none |
 | Tier I | 20 | 0 | 0 | 20 | 4 |
 | Tier II | 26 | 0 | 0 | 26 | 4 |
-| Tier III | 20 | 0 | 0 | 20 | 3 |
-| Tier IV | 12 | 0 | 0 | 12 | 3 |
+| Tier III | 19 | 0 | 0 | 19 | 3 |
+| Tier IV | 13 | 0 | 0 | 13 | 3 |
 | **All** | **88** | **0** | **0** | **88** | **14** |
 | Shared | 27 | 0 | 0 | 27 |  |
 
@@ -31,8 +31,8 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier 0 | 4 | 4 | 2 | 0 |
 | Tier I | 5 | 5 | 8 | 2 |
 | Tier II | 11 | 7 | 5 | 3 |
-| Tier III | 5 | 4 | 8 | 3 |
-| Tier IV | 4 | 2 | 3 | 3 |
+| Tier III | 4 | 5 | 8 | 2 |
+| Tier IV | 5 | 1 | 3 | 4 |
 | **All** | **29** | **22** | **26** | **11** |
 | Shared | 15 | 5 | 6 | 1 |
 
@@ -118,7 +118,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 | **Siege Works** | common | implemented | Siege units gain +1 movement and +4 strength against towns. | Military |
 | **Conquered Archives** | common | implemented | Captured cities gain +5 science and +5 culture, and +5 more of each for each science building they hold. | Civic |
 | **Commission: The Citadel Works** | common | implemented | Goal: hold two citadels. Reward: citadels gain +6 science and +6 general renown. | Civic |
-| **Spear-won Land** | uncommon | implemented | +5% production and science for each town you have captured. | Civic |
+| **Spear-won Land** | uncommon | implemented | +3% production and science for each town you have captured. | Civic |
 | **The Longbowmen** | common | implemented | Ranged units gain +4 strength. | Military |
 | **Commission: The Border Fortress** | uncommon | implemented | Goal: plant a citadel. Reward: choose a great general. | Wildcard |
 | **The Amabutho** | uncommon | implemented | On draft: every town with a Barracks gains a melee unit. | Military |
@@ -145,9 +145,8 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Huscarls** | rare | implemented | Elite units in a garrison give twice the per-unit garrison bonuses of your other cards. | Wildcard |
+| **The Castellans** | uncommon | implemented | Towns gain +6 production for each military and defensive building. | Economic |
 | **The Sacred Band** | rare | implemented | When one of your Elite units dies, gain a melee unit in your capital. It starts as a Veteran. | Military |
-| **The Companion Cavalry** | rare | implemented | A unit of yours that kills a unit regains its movement and may attack again. | Military |
 | **The Tributary Kings** | uncommon | implemented | Your capital gains +1 production and +1 gold for each citizen in towns you captured. | Economic |
 | **Pax Romana** | rare | implemented | Towns you capture are pacified at once, and each gains +5 food and +5 production for good. | Civic |
 | **The Horde** | rare | implemented | Pillaging a hex also pillages every enemy improvement beside it. | Military |
@@ -191,7 +190,8 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 | **Commission: The Proconsuls** | uncommon | implemented | Goal: hold five captured towns. Reward: captured towns gain +20% production and +20% gold. | Economic |
 | **Commission: The Grand Campaign** | uncommon | implemented | Goal: capture three cities. Reward: a great general, and science and culture equal to forty times their population. | Wildcard |
 | **The Glorious Dead** | rare | implemented | Losing a unit grants production equal to half its cost in your capital. | Civic |
-| **The Castellans** | uncommon | implemented | Towns gain +6 production for each military and defensive building. | Economic |
+| **The Huscarls** | rare | implemented | Elite units in a garrison give twice the per-unit garrison bonuses of your other cards. | Wildcard |
+| **The Companion Cavalry** | rare | implemented | A unit of yours that kills a unit regains its movement and may attack again. | Military |
 
 ## Tier V
 

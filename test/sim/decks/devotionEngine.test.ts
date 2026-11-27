@@ -286,7 +286,9 @@ describe('Devotion batch DV3: the record of faith spent', () => {
 });
 
 describe('Devotion batch DV3: The Book of Life', () => {
-  it('pays +1% science and culture for every 150 faith spent, at most +30%', () => {
+  it('pays +1% science and culture for every 300 faith spent, with no cap', () => {
+    // The age IV build of 2026-11-27: half the old rate (300 faith a step, not
+    // 150), and the +30% cap is gone.
     const state = bareState();
     const city = town(state, 0, 5, 5);
     const player = playerById(state, 0)!;
@@ -300,11 +302,11 @@ describe('Devotion batch DV3: The Book of Life', () => {
       ];
     };
     expect(paidAfter(0)).toEqual([0, 0]);
-    expect(paidAfter(149)).toEqual([0, 0]);
-    expect(paidAfter(150)).toEqual([1, 1]);
-    expect(paidAfter(1700)).toEqual([11, 11]);
-    expect(paidAfter(4500)).toEqual([30, 30]);
-    expect(paidAfter(100_000)).toEqual([30, 30]);
+    expect(paidAfter(299)).toEqual([0, 0]);
+    expect(paidAfter(300)).toEqual([1, 1]);
+    expect(paidAfter(3400)).toEqual([11, 11]);
+    expect(paidAfter(9000)).toEqual([30, 30]);
+    expect(paidAfter(100_000)).toEqual([333, 333]);
   });
 
   it('reads the record through the count, and prints it in a player’s words', () => {
@@ -315,7 +317,7 @@ describe('Devotion batch DV3: The Book of Life', () => {
     const probe: CardPaysEffect = { kind: 'pays', where: 'city', basis: 'count', count: 'faithSpent' };
     expect(countOf(state, 0, 'theBookOfLife' as OrderId, probe)).toBe(321);
     expect(words('theBookOfLife')).toEqual([
-      '+1% science and +1% culture in every city per 150 faith you have spent (at most +30% each)',
+      '+1% science and +1% culture in every city per 300 faith you have spent',
     ]);
   });
 });

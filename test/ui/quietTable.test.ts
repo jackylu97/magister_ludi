@@ -189,16 +189,12 @@ describe('build stage 2: the offers (the user: "yeah proceed")', () => {
     expect(rule(CSS, '.offer-overlay')).toContain('background: rgba(29, 26, 32, 0.42);');
   });
 
-  it('gives the Ledger the kit’s head by hand: each page ruled, and the kit’s ×', () => {
-    expect(rule(CSS, '.ldg-titles')).toContain('border-bottom: 1px solid var(--ink);');
-    expect(rule(CSS, '.ldg-open-title')).toContain('border-bottom: 1px solid var(--ink);');
-    expect(CSS).toContain('.ldg-titles::after,\n.ldg-open-title::after {');
-    // The × keeps only its place: its look is `.statecraft-close`'s.
-    const close = rule(CSS, '#ledger-overlay .ledger-close');
-    expect(close).not.toContain('width:');
-    expect(close).not.toContain('border:');
-    expect(close).not.toContain('background:');
-    expect(HTML).toContain('class="statecraft-close ledger-close"');
+  it('gives the Ledger the dark screens’ head and the star chart’s ×', () => {
+    // The simple Ledger (2026-11-27) left the paper for the dark ground, so its
+    // head is ruled as the research screen's (`ledgerScreen.css`, pinned in
+    // `ledgerScreen.test.ts`) and its × is the star chart's, as In play's is.
+    expect(HTML).toContain('class="tech-close ledger-close"');
+    expect(CSS).not.toContain('.ldg-titles');
   });
 
   it('writes the great person card’s words plainly, and does not say what a person does when spent', () => {

@@ -349,11 +349,14 @@ part A) added three more:
    `capitalStrengthPercent` (200) of a town's strength, so twice. It is this
    line in place of "Nearby city". Every empire's capital counts.
 4. "Road": every following town joined to this town by road presses
-   `roadStrength`, at any distance. This is the rule as it stood before
-   2026-11-23, restored with its figure. "Joined by road" is a fill over paved
-   hexes, any empire's, through any land; it reaches a town and goes on
-   through it only when the town's own hex is paved (`roadJoinedCities`). A
-   following town both in reach and joined by road presses on both lines.
+   `roadStrengthPercent` (25) of a town's strength, at any distance: 0.5 at
+   `cityStrength` 2 (the user's ruling of 2026-11-27: "roads press at 1/4th
+   the strength of cities, and long road makes it 1:1"). The belief The Long
+   Road adds 75, so a road presses at a town's full strength. "Joined by
+   road" is a fill over paved hexes, any empire's, through any land; it
+   reaches a town and goes on through it only when the town's own hex is paved
+   (`roadJoinedCities`). A following town both in reach and joined by road
+   presses on both lines.
 5. "Trade route": each caravan from a following town.
 6. "Mission": each mission of the religion within `missionRange` presses
    `missionStrengthPercent` of a town's strength (see Missions).
@@ -375,10 +378,10 @@ not.
 | Holy site in range | `siteRange`/`siteStrength` | 10 / 6 |
 | Following city | `cityRange`/`cityStrength` | 6 / 2 |
 | Following capital, percent of a town's strength | `capitalStrengthPercent` | 200 |
-| Following city joined by road (any distance) | `roadStrength` | 4 |
+| Following city joined by road (any distance), percent of a town's strength | `roadStrengthPercent` | 25 |
 | Trade route from a following city | `routeStrength` | 3 |
 | Mission in range, percent of a town's strength | `missionRange`/`missionStrengthPercent` | 12 / 50 |
-| The town owner's cards on a rival religion ("Resisted") | `rivalPressurePercent` (card rule only) | 0 |
+| The town owner's cards on a rival religion ("Resisted") | `rivalPressurePercent` (card rule only; `sources` names the lines it cuts) | 0 |
 | Temple in the city (own faith only) | `templeOwnPercent` | 200 |
 | Wonders | `{ kind: 'pressure', amount, range }` rows | per row |
 
@@ -392,6 +395,20 @@ not.
   the enhancer belief Inquisition says −30% (rivals press at 70% strength), and
   the Order The Holy Inquisition says −80%. The same share applies to the tide
   and to every lump (`templeShare`).
+- **The Consistory** (an age IV empire building, opened by The Holy Office):
+  rival pressure along roads, along trade routes and from missions is 50% less
+  (`rivalPressurePercent` −50 with `sources: road, route, mission`,
+  `cardRivalPressureBySource`). It does not touch the other lines or a lump,
+  and an empire with no religion can build it. Its −50 adds to the all-line
+  figure for those three lines only: with Inquisition they press at 20%, and
+  with The Holy Inquisition at nothing (each line's figure is floored at
+  nothing). The "Resisted" line is still one line, floored to a whole point
+  once.
+- **Quarters.** A road's figure is floored to a quarter of a point
+  (`quarterShareOf`), not to a whole point, so one road presses 0.5. Quarters
+  are exact in a JavaScript number, so the lines, the bank and the convert
+  arithmetic stay exact, and a save holds them exactly. "Resisted" and
+  "Temple" still floor to a whole point.
 
 - `pressurePerConvert` 10; one citizen converts per full bank.
 - `cityReligion(city)` is DERIVED: the faith more than half the citizens
@@ -427,10 +444,18 @@ part A.
   hexes, as the "Mission" line (`missionStrength`, `missionSites`). Each
   mission's figure is floored once; today's figures divide exactly.
 - **What ends it.** A pillage razes it, and no worker can repair it
-  (`repairGroundError`); an apostle can raise a new one. If an empire's borders
-  grow over it, it stays and keeps pressing its builder's religion; that
-  empire's worker can take it out or build over it. The row's `note` says so in
-  the Compendium.
+  (`repairGroundError`); an apostle can raise a new one. Only a unit of an
+  empire at war with the religion's founder (`religionFounder`), or a
+  barbarian, may pillage it (`missionPillageError`, the user's ruling of
+  2026-11-27: "A civilization at war with you should also be able to pillage
+  the missions"). The founder's own units and an empire at peace with the
+  founder may not. If an empire's borders grow over it, it stays and keeps
+  pressing its builder's religion; a pillage then also needs a war with that
+  empire, and that empire's worker can take it out or build over it. The
+  row's `note` says so in the Compendium.
+- **On the Spread chart.** Each mission on ground the seat has explored is a
+  small cross in its religion's colour at its hex, with its own lines to the
+  towns it presses (`SpreadWorld.missions`, `src/ui/spreadTab.ts`).
 - **The bots** raise one when the apostle stands on ground that takes it, the
   mission would reach more citizens still to win than a proclamation from the
   same hex would turn, and some town in reach has citizens to win. An apostle

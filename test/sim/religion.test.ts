@@ -2503,7 +2503,9 @@ describe("the citizen model", () => {
   it("presses along a road again, at any distance", () => {
     // The user's ruling of 2026-11-27 (`docs/flags.md` part A) restored the
     // rule the ruling of 2026-11-23 removed: a following city joined to a town
-    // by road presses `roadStrength` there, however far away it is.
+    // by road presses there, however far away it is. A later ruling the same
+    // day set the figure at a quarter of a town's strength
+    // (`roadStrengthPercent`), kept in quarters of a point.
     const g = game();
     dryField(g.state);
     const seat = town(g.state, 0, 6, 6);
@@ -2518,10 +2520,11 @@ describe("the citizen model", () => {
     for (let col = 7; col < targetCol; col++)
       getTileAt(g.state.map, col, 6)!.road = 0;
     bumpRevision(g.state);
+    const road = (RULES.religion.cityStrength * RULES.religion.roadStrengthPercent) / 100;
     expect(explainPressure(g.state, target)).toEqual([
-      { religion: religion.id, source: "Road", amount: RULES.religion.roadStrength },
+      { religion: religion.id, source: "Road", amount: road },
     ]);
-    expect(pressureTotals(g.state, target)[religion.id]).toBe(RULES.religion.roadStrength);
+    expect(pressureTotals(g.state, target)[religion.id]).toBe(road);
   });
 
   it("takes from the smallest congregation once nobody is unconverted", () => {
@@ -3695,20 +3698,28 @@ describe("no charge line anywhere reaches the prophet", () => {
     // The tables really do say it, several times over — a walk that found
     // nothing would be a walk reading the wrong shape.
     expect(lines.length).toBeGreaterThanOrEqual(5);
-    // **The exception, named by the row it was granted to.** Both of the
-    // Mosque's lines are found, and nothing else in any table is allowed to
-    // reach a preacher.
+    // **The exceptions, named by the rows they were granted to.** Both of the
+    // Mosque's lines are found. The Holy Office's apostle line is the second
+    // exception: the age IV build of 2026-11-27 gives apostles +1 charge there
+    // (`docs/plans/age-four-and-tiers-build-2026-11-27.md`). Nothing else in
+    // any table is allowed to reach a preacher.
     const MOSQUE = "greatMosqueOfDjenne";
+    const HOLY_OFFICE = "techs.techs.theHolyOffice.effects";
     const mosque = lines.filter((line) => line.path.includes(MOSQUE));
     expect(mosque.length).toBe(2);
+    const office = lines.filter((line) => line.path === HOLY_OFFICE);
+    expect(office.length).toBe(1);
     for (const agent of ["prophet", "apostle"] as const) {
       const reaching = lines.filter((line) => unitMatches(agent, line.filter));
       expect(
         reaching.map((line) => line.path),
         `${agent} is dealt a charge by ${reaching.map((l) => l.path).join(", ")}`,
-      ).toEqual(mosque.filter((line) => unitMatches(agent, line.filter)).map((line) => line.path));
-      // …and the Mosque really does reach it: exactly one of its two lines.
-      expect(reaching.length).toBe(1);
+      ).toEqual(
+        [...mosque, ...office].filter((line) => unitMatches(agent, line.filter)).map((line) => line.path),
+      );
+      // …and the Mosque really does reach it: exactly one of its two lines,
+      // and The Holy Office reaches the apostle alone.
+      expect(reaching.length).toBe(agent === "apostle" ? 2 : 1);
     }
     // **The inquisitor is reached by nothing at all**, the Mosque included: the
     // ruling names two preachers and a purge is not a sermon.
@@ -3903,11 +3914,12 @@ describe("the prophet’s price ladder", () => {
     expect(proclaimError(g.state, 0, prophet.id)).toBeNull();
   });
 
-  it("leaves the apostle and the inquisitor where they were", () => {
+  it("leaves the apostle where it was, and gives the inquisitor two charges", () => {
     // The ruling touched the prophet alone: two charges, three acts of one
-    // charge each for the apostle, and one act for the inquisitor.
+    // charge each for the apostle, and one charge for each of the inquisitor's
+    // acts. The age IV build of 2026-11-27 gave the inquisitor two charges.
     expect(unitDef("apostle").charges).toBe(2);
-    expect(unitDef("inquisitor").charges).toBe(1);
+    expect(unitDef("inquisitor").charges).toBe(2);
     const g = game(9);
     const seat = town(g.state, 0, 6, 6);
     faith(g.state, 0, "starReaders");
@@ -3943,8 +3955,9 @@ describe("the inquisitor", () => {
     return { g, mine, theirs, ours, rival, piece };
   }
 
-  it("carries one charge and is bought out of the faith bank", () => {
-    expect(unitDef("inquisitor").charges).toBe(1);
+  it("carries two charges and is bought out of the faith bank", () => {
+    // Two since the age IV build of 2026-11-27.
+    expect(unitDef("inquisitor").charges).toBe(2);
     expect(unitDef("inquisitor").purges).toBe(true);
     expect(unitDef("inquisitor").purchase?.currency).toBe("faith");
     expect(unitDef("inquisitor").purchase?.exclusive).toBe(true);
@@ -3952,7 +3965,7 @@ describe("the inquisitor", () => {
     expect(isCombatant(unitDef("inquisitor"))).toBe(false);
   });
 
-  it("strips every rival faith’s bank, spares its own, and spends the piece", () => {
+  it("strips every rival faith’s bank, spares its own, and spends a charge", () => {
     const { g, mine, theirs, ours, rival, piece } = ready();
     // Both faiths have banked something on both towns.
     mine.pressureBank = { [ours.id]: 7, [rival.id]: 9 };
@@ -3968,8 +3981,9 @@ describe("the inquisitor", () => {
     expect(mine.pressureBank?.[ours.id]).toBe(7);
     expect(mine.pressureBank?.[rival.id]).toBeUndefined();
     expect(theirs.pressureBank?.[rival.id]).toBeUndefined();
-    // One charge, one deed.
-    expect(g.state.units.find((u) => u.id === piece.id)).toBeUndefined();
+    // One charge, one deed. The piece has two since the age IV build of
+    // 2026-11-27, so one is left.
+    expect(g.state.units.find((u) => u.id === piece.id)?.chargesLeft).toBe(1);
     // And the report names the faith it spared and every town it reached.
     expect(result.ok && result.purged?.religionId).toBe(ours.id);
     expect(

@@ -954,7 +954,7 @@ describe('The Külliye (batch DT6)', () => {
     expect(canBuild(state, 'forum', third)).toBeNull();
   });
 
-  it('lifts no limit on the Magnum Opus or the three works of the Observatory (reading 25)', () => {
+  it('lifts no limit on a building that grants a bead (reading 25)', () => {
     const { state } = board();
     hold(state, 'theKulliye');
     for (const id of BUILDING_IDS.filter(grantsABead)) {
@@ -965,15 +965,20 @@ describe('The Külliye (batch DT6)', () => {
     ]);
   });
 
-  it('refuses a second Observatory work in a town with an Academy', () => {
+  it('lets a town with an Academy raise a second Alembic, which grants no bead', () => {
+    // The age IV build of 2026-11-27 replaced Chart the Stars, a bead
+    // building, with The Alembic, which grants no bead. So the Doctrine's
+    // second copy now reaches it. The bead buildings stay out (the test above).
     const { state, first, second } = board();
     addBuilding(state, first, 'library');
     addBuilding(state, second, 'library');
-    addBuilding(state, first, 'chartTheStars');
-    seat(state).techsResearched.push(BUILDING_UNLOCK_TECH.get('chartTheStars')!);
+    addBuilding(state, first, 'theAlembic');
+    seat(state).techsResearched.push(BUILDING_UNLOCK_TECH.get('theAlembic')!);
     bumpRevision(state);
+    expect(grantsABead('theAlembic')).toBe(false);
+    expect(canBuild(state, 'theAlembic', second)).toMatch(/already stands/);
     hold(state, 'theKulliye');
-    expect(canBuild(state, 'chartTheStars', second)).toMatch(/already stands/);
+    expect(canBuild(state, 'theAlembic', second)).toBeNull();
   });
 
   it('adds production toward empire buildings but excludes bead buildings', () => {
@@ -1489,12 +1494,14 @@ describe('The Two Capitals (batch DT17)', () => {
         explainCardPercentYields(state, city)
           .filter((entry) => entry.card === 'theRoundCity' && entry.yield === 'production')
           .reduce((sum, entry) => sum + entry.percent, 0);
+      // The Round City pays for every two citizens since the age IV build of
+      // 2026-11-27, so the figure is half the count, rounded down.
       const both = capital.population + second.population;
       // The same figure in every town, because the row is about the empire.
-      for (const city of [capital, second, third]) expect(percent(city)).toBe(both);
+      for (const city of [capital, second, third]) expect(percent(city)).toBe(Math.floor(both / 2));
       second.population = 40;
       bumpRevision(state);
-      expect(percent(third)).toBe(capital.population + second.population);
+      expect(percent(third)).toBe(Math.floor((capital.population + second.population) / 2));
     });
 
     it('counts the capital’s citizens alone on the same row without the Doctrine', () => {
@@ -1503,7 +1510,7 @@ describe('The Two Capitals (batch DT17)', () => {
       const line = explainCardPercentYields(state, second).find(
         (entry) => entry.card === 'theRoundCity' && entry.yield === 'production',
       );
-      expect(line?.percent).toBe(capital.population);
+      expect(line?.percent).toBe(Math.floor(capital.population / 2));
     });
 
     it('reads a percentage scoped to the capital in both towns', () => {
@@ -2165,10 +2172,10 @@ describe('The Two Capitals (batch DT17)', () => {
 describe('The Academy of Gondishapur', () => {
   const BEAD_ROWS = BUILDING_IDS.filter(grantsABead);
 
-  it('finds the Magnum Opus and the three works by their bead grant', () => {
-    expect([...BEAD_ROWS].sort()).toEqual(
-      ['chartTheStars', 'theAlchemicalCodex', 'theMagnumOpus', 'theTurningHeavens', 'theNavyRoyal'].sort(),
-    );
+  it('finds the Magnum Opus and The Navy Royal by their bead grant', () => {
+    // The three alchemy buildings of 2026-11-27 (The Alembic, Uraniborg, The
+    // Book of Fires) took the place of the three bead works and grant no bead.
+    expect([...BEAD_ROWS].sort()).toEqual(['theMagnumOpus', 'theNavyRoyal'].sort());
     for (const id of BEAD_ROWS) expect(buildingDef(id).empireBuilding, id).toBe(true);
   });
 

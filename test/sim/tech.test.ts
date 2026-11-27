@@ -1927,7 +1927,8 @@ describe('the shape of the tree', () => {
     expect(techDef('theCataphract').name).toBe('The Saddle');
     expect(techDef('artisanry').name).toBe('Guildhalls');
     expect(techDef('colonialCharters').name).toBe('Daughter Cities');
-    expect(techDef('prospecting').name).toBe('Geomancy');
+    // Geomancy until the age IV build of 2026-11-27 renamed it; the id stays.
+    expect(techDef('prospecting').name).toBe('Cartography');
     expect(techDef('education').name).toBe('Scholarship');
     expect(techDef('physics').name).toBe('Natural Philosophy');
     expect(techDef('theSilkRoad').name).toBe('The Golden Roads');
@@ -2302,28 +2303,56 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
     expect(player).toEqual(before);
   });
 
-  it('keeps Geomancy’s mine bonus and cuts the extra on a seam', () => {
-    // The renewal is the improvement's row; the node's own rule is gone.
-    expect(techDef('prospecting').effects).toBeUndefined();
+  it('gives Cartography authority and a founding rider, and moves the mine bonus to Machinery', () => {
+    // The age IV build of 2026-11-27: Geomancy became Cartography (+3
+    // authority; new cities start with +3 population and +3 hexes), and its
+    // mine renewal moved to Machinery.
+    expect(techDef('prospecting').effects).toEqual([
+      { kind: 'authority', amount: 3 },
+      { kind: 'foundingRider', population: 3, claims: 3 },
+    ]);
     const mine = improvementDef('mine').upgrades ?? [];
-    expect(mine.filter((upgrade) => upgrade.tech === 'prospecting').map((upgrade) => upgrade.add)).toEqual([
-      { food: 0, production: 1, gold: 0 },
+    expect(mine.filter((upgrade) => upgrade.tech === 'prospecting')).toEqual([]);
+  });
+
+  it('gives The Golden Roads two routes, +3 gold on each route and roads at half price', () => {
+    // The age IV build of 2026-11-27 (the user: "2 more trade routes, trade
+    // routes gain +3 gold. Units move twice as far along roads.").
+    expect(techDef('theSilkRoad').effects).toEqual([
+      { kind: 'routeRider', extra: 2 },
+      { kind: 'pays', where: 'route', gold: 3 },
+      { kind: 'rulePercent', rule: 'roadStepCost', percent: -50 },
     ]);
   });
 
-  it('keeps The Golden Roads’ extra route and cuts the coin for each luxury', () => {
-    expect(techDef('theSilkRoad').effects).toEqual([{ kind: 'routeRider', extra: 1 }]);
-  });
-
-  it('moves Movable Type’s two shares onto the Printing House', () => {
-    // Batch TT1: the node opens the house, and the house carries the shares for
-    // the town that holds it.
+  it('makes the Printing House a culture and trade building', () => {
+    // Batch TT1 put the node's shares on the house. The age IV build of
+    // 2026-11-27 made it +10% culture in its town and +3 gold, +3 culture on
+    // each route that leaves it, with no flat yield.
     expect(techDef('movableType').effects).toBeUndefined();
     const own = { test: 'hasBuilding', building: 'printingHouse' };
-    expect((buildingDef('printingHouse').effects ?? []).slice(0, 2)).toEqual([
-      { kind: 'percentYields', yield: 'science', percent: 10, scope: own },
-      { kind: 'percentYields', yield: 'production', percent: 10, scope: own },
+    const house = buildingDef('printingHouse');
+    expect(house.category).toBe('culture');
+    expect([house.science, house.culture]).toEqual([0, 0]);
+    expect(house.effects).toEqual([
+      { kind: 'percentYields', yield: 'culture', percent: 10, scope: own },
+      { kind: 'pays', where: 'route', gold: 3, culture: 3, origin: own },
     ]);
+  });
+
+  it('gives The Holy Office apostles an extra charge, and the Inquisitor two', () => {
+    expect(techDef('theHolyOffice').effects).toEqual([
+      { kind: 'unitStat', stat: 'charges', amount: 1, class: { type: 'apostle' } },
+    ]);
+    expect(unitDef('inquisitor').charges).toBe(2);
+  });
+
+  it('moves the Observatory to Natural Philosophy and retires The Turning Heavens', () => {
+    expect(techDef('physics').unlocks.buildings).toContain('observatory');
+    expect(techDef('theAstrolabe').unlocks.buildings ?? []).not.toContain('observatory');
+    expect(techDef('education').unlocks.buildings).toEqual(['university', 'houseOfWisdom', 'uraniborg']);
+    expect(techDef('theLongCount').unlocks.buildings).toContain('theAlembic');
+    expect(techDef('alchemy').unlocks.buildings).toEqual(['alchemicalSociety', 'theBookOfFires']);
   });
 
   it('gives The Wheel the second extra charge for workers, in State Workforce’s shape (batch TT2)', () => {

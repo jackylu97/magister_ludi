@@ -5,7 +5,7 @@
       "decks": [
         "dominion"
       ],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "rarity": "rare",
       "type": "wildcard",
@@ -1020,14 +1020,14 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Land taken by the spear is held by the spear.",
-      "text": "+5% production and science for each town you have captured.",
+      "text": "+3% production and science for each town you have captured.",
       "effects": [
         {
           "kind": "pays",
           "where": "empire",
           "basis": "count",
           "to": "production",
-          "percent": 5,
+          "percent": 3,
           "stage": "empire",
           "count": "citiesCaptured"
         },
@@ -1036,7 +1036,7 @@
           "where": "empire",
           "basis": "count",
           "to": "science",
-          "percent": 5,
+          "percent": 3,
           "stage": "empire",
           "count": "citiesCaptured"
         }
@@ -2420,7 +2420,7 @@
       "decks": [
         "dominion"
       ],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "effects": [
         {
@@ -2438,7 +2438,7 @@
       "decks": [
         "dominion"
       ],
-      "band": 4,
+      "band": 3,
       "line": "none",
       "effects": [
         {

@@ -899,8 +899,7 @@ export function isCivilian(def: UnitDef): boolean {
  * **"Explorer" is code vocabulary; the plain word is "scout"** (ruled
  * 2026-09-03). The marker stays named for the *kind* because the day a second
  * pathfinder ships it will be one too — but the roster has exactly one of these
- * today, so every player-facing string says the unit a player actually has, and
- * the surveying hand reads "a worker or a scout" wherever it is written down.
+ * today, so every player-facing string says the unit a player actually has.
  */
 export function isExplorer(def: UnitDef): boolean {
   return def.ignoresTerrainCost === true;

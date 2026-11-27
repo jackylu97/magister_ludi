@@ -586,6 +586,9 @@ describe("end-of-turn pipeline", () => {
       // `spendLeftoverMovement` has walked everybody's standing orders. See
       // `wakeSleepers`.
       "projections",
+      // One row of figures for each empire, after every phase that can move a
+      // figure (schema 276). No rule reads it. See `recordChronicle`.
+      "chronicle",
       "wakeSleepers",
       // Still last and unconditional: clearing a flag moves no piece.
       "refreshVisibility",
@@ -608,6 +611,10 @@ describe("end-of-turn pipeline", () => {
     // because "once per phase, after that phase has run" is the contract.
     expect(state.revision - before.revision).toBe(END_OF_TURN_PHASES.length);
     state.revision = before.revision;
+    // And except the chronicle (schema 276), which gains one row every turn
+    // whatever anybody did: it is the record of the turn, and no rule reads it.
+    expect(state.chronicle?.length).toBe((before.chronicle?.length ?? 0) + 1);
+    state.chronicle = before.chronicle;
     // Nothing else moved — which is what the rest of this comparison says.
     expect(state).toEqual(before);
   });
@@ -695,7 +702,7 @@ describe("the research queue field", () => {
   });
 
   it('uses the current save schema version', () => {
-    expect(SCHEMA_VERSION).toBe(274);
+    expect(SCHEMA_VERSION).toBe(276);
   });
 });
 

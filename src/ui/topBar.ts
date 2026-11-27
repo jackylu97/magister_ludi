@@ -49,7 +49,8 @@
  *   hover             where the number comes from and what it is doing: for a
  *                     meter, its ledger grouped into the two sides it is the
  *                     difference of, then its effects in words; for a yield,
- *                     which city paid for it.
+ *                     the Ledger's headings for it (`ledgerView`), with no
+ *                     headline figure, since the chip is the headline.
  *   click (meters)    the whole signed ledger, every line in the order the rules
  *                     produced it, folding to the headline figure.
  *
@@ -63,8 +64,8 @@
  * Traders' hoard, a tile purchase that appears to do nothing, or a hundred turns
  * of piety with nothing to show for them. Both chips are pool-first —
  * `poolFigure` (`figures.ts`) — with the per-turn total every other chip shows
- * on its own moved into parens beside it, and both hover cards lead with the
- * banked row before the same per-city breakdown the other four have always had.
+ * on its own moved into parens beside it. The hover cards print no bank: the
+ * chip already shows it (2026-11-27).
  * Which yields those are, and what their pools are called, is the `BANKED`
  * register below rather than a comparison repeated at each of the three sites.
  *
@@ -90,18 +91,14 @@ import {
   meterStanding,
 } from '../sim/meters';
 import {
-  type UpkeepLine,
-  explainBuildingUpkeep,
-  explainUnitUpkeep,
-} from '../sim/upkeep';
-import {
   type GameState,
   type Player,
   hasEndedTurn,
   playerById,
   realPlayers,
 } from '../sim/state';
-import { cityDisplayName, starCapitalSource } from './cityDisplay';
+import { starCapitalSource } from './cityDisplay';
+import { LEDGER_CARD_HINT, ledgerFigure, ledgerView } from './ledgerScreen';
 import {
   type YieldKey,
   METER_GLYPH,
@@ -135,56 +132,8 @@ import { meterMarkNode, renownMarkNode } from './meterMark';
 import { beadMarkNode } from './newsMark';
 import { type Popover, createPopover } from './popover';
 import { routeSlots, usedRouteSlots } from '../sim/trade';
-import { YIELD_GLYPH, yieldMarkNode } from './yieldMark';
+import { yieldMarkNode } from './yieldMark';
 import { element } from './dom';
-
-/**
- * The per-item list behind a maintenance line, as one plain string.
- *
- * "Warrior 1💰 · Swordsman 2💰 · Library · Aldermarch 2💰". A `title` rather
- * than a nested ledger, because the card it hangs off is *already* a hover: a
- * forty-unit army spelled out inline would push the six-voice breakdown off the
- * bottom of the screen, and the question this answers ("which pieces am I
- * paying for") is the second one a player asks, never the first.
- *
- * Capped, and the cap says so. A line that ended mid-army would read as an army
- * that ends there.
- */
-function upkeepDetail(lines: readonly UpkeepLine[]): string {
-  const CAP = 12;
-  const shown = lines
-    .slice(0, CAP)
-    .map((line) => `${line.source} ${figure(line.gold)}${YIELD_GLYPH.gold}`);
-  if (lines.length > CAP) shown.push(`and ${figure(lines.length - CAP)} more`);
-  return shown.join(' · ');
-}
-
-/**
- * The per-item list behind each maintenance line, by the **head** of its label —
- * what the yield card hangs on a `title` one hover deeper.
- *
- * The two maintenance lines carry a detail; the connections line deliberately
- * does not, because a per-city ledger of the same money is the thing the fold
- * exists to prevent. `connectedCities` is still the per-city answer for a
- * surface that ever wants it.
- *
- * Keyed on the head of the label — everything before the ` · count` tail —
- * because that is the handle every reader of `explainEmpireGold` uses
- * (`classifyEmpireGold`, `empireLinesOf`). It degrades to no detail rather than
- * to a wrong one if the simulation ever renames a line, and
- * `test/ui/tradePanels.test.ts` pins that the two names still meet.
- *
- * A **lookup rather than an adapter** since batch H19: the empire's lines are
- * one list in the simulation now (`explainEmpireLines`, six voices a line), so
- * the card walks that list and asks this only for the hover text. What used to
- * be a second shape of the same four lines is a map of two strings.
- */
-function empireGoldDetail(state: GameState, playerId: number): Map<string, string> {
-  return new Map<string, string>([
-    ['Unit maintenance', upkeepDetail(explainUnitUpkeep(state, playerId))],
-    ['Building maintenance', upkeepDetail(explainBuildingUpkeep(state, playerId))],
-  ]);
-}
 
 /**
  * The six yields, in the order the city panel's chip row lists them. The
@@ -203,10 +152,11 @@ const YIELDS: readonly YieldKey[] = ['food', 'production', 'gold', 'science', 'c
  * The yields the empire **banks** rather than only earns, and where the pool is.
  *
  * Two of the six, and the register is here rather than as a pair of `key ===`
- * tests because it is read in three places — the chip's figure, the chip's
- * title, and the hover card's leading row — and three hand-rolled comparisons
- * are how gold came to read one way and faith another. A third banked yield
- * joins by adding a row.
+ * tests because it is read in two places, the chip's figure and the chip's
+ * title, and hand-rolled comparisons are how gold came to read one way and
+ * faith another. A third banked yield joins by adding a row. (The hover card
+ * led with the bank until 2026-11-27; the simple Ledger's card does not repeat
+ * what the chip prints.)
  *
  * The rule for membership is a fact about the simulation, not a preference:
  * `Player` carries a running pool for this yield. Gold has `gold`, which
@@ -221,11 +171,9 @@ const YIELDS: readonly YieldKey[] = ['food', 'production', 'gold', 'science', 'c
  * `CLAUDE.md` said it would be the day something did — and this row did not
  * change, which is what that note predicted too.
  */
-const BANKED: Partial<
-  Record<YieldKey, { pool: (player: Player) => number; line: string; title: string }>
-> = {
-  gold: { pool: (player) => player.gold, line: 'On hand', title: 'Gold on hand' },
-  faith: { pool: (player) => player.faithPool, line: 'Gathered', title: 'Faith gathered' },
+const BANKED: Partial<Record<YieldKey, { pool: (player: Player) => number; title: string }>> = {
+  gold: { pool: (player) => player.gold, title: 'Gold on hand' },
+  faith: { pool: (player) => player.faithPool, title: 'Faith gathered' },
 };
 
 /**
@@ -655,96 +603,45 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
       });
     }
     values.set(key, value);
-    info.bind(item, () => yieldCard(key, label));
+    info.bind(item, () => yieldCard(key));
     container.append(item);
   }
 
   /**
-   * Which city paid for a total — one line each, folding to the headline figure.
+   * **A yield's card: the Ledger's headings for that yield**, with their
+   * figures and, for gold, the three costs (the user, 2026-11-27: the top bar's
+   * card shows the same headings as the Ledger, with no headline figure).
    *
-   * `foldCity` per city, which is exactly what `readEmpire`’s totals sum: the card is
-   * the summands of the number beside it, never a second derivation of it.
+   * No headline, because the chip already prints the figure ("this headlin text
+   * isn't needed, since it just repeats the number in the bar"), and no bank
+   * for the same reason. The rows are `ledgerView`'s, the very rows the Ledger
+   * draws on that yield's tab, so the card and the screen cannot disagree; a
+   * heading that pays nothing is left off, because a card is short. A press on
+   * the chip opens the Ledger on this yield, and the last line says so.
+   *
+   * Culture's and faith's ladders stay under the rows: they say what the figure
+   * buys next, which no heading does.
    */
-  function yieldCard(key: YieldKey, label: string): Node {
+  function yieldCard(key: YieldKey): Node {
     const { state } = getGame();
     const playerId = localPlayerId();
-    const box = element('div');
-    const head = element('div', 'info-card-head');
-    head.append(element('span', 'info-card-name', label));
-    head.append(
-      element(
-        'span',
-        'info-card-kind',
-        // `netFigure`, because a rate goes negative — a starving empire's food, a
-        // treasury paying more maintenance than it takes — and a magnitude here
-        // would print the loss as a gain.
-        `${netFigure(readEmpire(state, playerId).totals[key])} per turn`,
-      ),
-    );
-    box.append(head);
-
-    // A banked yield leads with its pool: what is on hand, which for gold is the
-    // figure `purchaseTile` checks against and for faith is the whole of what
-    // the yield has ever been. Led before the per-city breakdown for the same
-    // reason the chip leads with it — a treasury is read before an income is. It
-    // is its own row, ruled off from the breakdown rather than folded into it,
-    // because it is not a summand of the "per turn" headline above (rule 5's
-    // fold is still exactly the city lines below; this is a second, independent
-    // number).
-    const banked = BANKED[key];
-    if (banked) {
-      const player = playerById(state, playerId);
-      if (player) {
-        const onHand = element('div', 'meter-total ledger-total');
-        onHand.append(element('span', 'meter-line-source', banked.line));
-        onHand.append(element('span', 'meter-line-value', netFigure(banked.pool(player))));
-        box.append(onHand);
-      }
-    }
-
+    const box = element('div', 'ldg-card');
+    const view = ledgerView(state, playerId, key);
     const lines = element('ul', 'meter-lines ledger');
-    // The empire's whole reading once for the breakdown, and it is the very
-    // object `readEmpire`’s own folded for the chip above — the card is the summands of
-    // that headline, so the two are now the same arithmetic by construction and
-    // not merely by inspection (batch E2).
-    const reading = readEmpire(state, playerId);
-    for (const town of reading.towns) {
-      lines.append(meterLine(cityDisplayName(state, town.city), town.total[key], false));
+    for (const row of view.headings) {
+      if (row.amount === 0) continue;
+      lines.append(ledgerCardLine(row.name, row.amount, false));
     }
-    // Then the empire's own lines, after the cities because that is where they
-    // are banked and because "Silk +2" belongs to no town — a luxury's empire
-    // signature, a caravan abroad, a city connection, a road bill, an army's
-    // wages, an institution's, a card's empire payout, and at the foot the
-    // empire stage over the additive fold of them (batch H19). One list, the
-    // one `collectYields` banks the fold of, so these rows and the figure they
-    // sum into can never disagree (rule 5) — and the per-voice read rather than
-    // a `key === 'gold'` for the reason the banked register was taken away from
-    // hand-rolled comparisons (`figures.test.ts`): the zero-skip is the gate.
-    const details = empireGoldDetail(state, playerId);
-    for (const line of reading.lines) {
-      const value = line[key];
-      if (value === 0) continue;
-      // Signed on the treasury's own lines: they are one income and several
-      // bills in one list, and a cost shown unsigned under a heading that says
-      // "per turn" would be the ledger lying about itself. A luxury's signature
-      // reads as a gain, which is what it is.
-      const label = line.origin === 'resource' ? `${line.source} · empire` : line.source;
-      const row = meterLine(label, value, line.origin !== 'resource');
-      // The per-item list, one hover deeper. Plain text, because a `title` is a
-      // plain-text sink (`keywords.ts`) and the platform draws it.
-      const detail = details.get(line.source.split(' · ')[0] ?? '');
-      if (detail !== undefined) row.title = detail;
-      lines.append(row);
+    for (const row of view.costs) {
+      if (row.amount === 0) continue;
+      lines.append(ledgerCardLine(row.name, row.amount, true));
     }
-    // Culture's card gains the ladder it now buys (Entry XV): the tier, the
-    // basket against the next threshold, and whatever offer is outstanding.
-    // Here rather than as a second chip because it is not a second number — it
-    // is what this number is *for*, and a player reading their culture rate
-    // wants the answer in the same breath.
-    // Faith's card gains its own, for the same reason (ruled 2026-09-06: the
-    // faith hover shows what the next pantheon rung costs). Both come off the
-    // one `LADDERS` register, `BANKED`'s twin: which yields buy a ladder is
-    // decided in one place, never re-asked by key at the site.
+    if (lines.childElementCount === 0) box.append(element('p', 'hint', 'Nothing yet.'));
+    else box.append(lines);
+
+    // Culture's card gains the ladder it buys (Entry XV), and faith's the next
+    // pantheon rung (ruled 2026-09-06). Both come off the one `LADDERS`
+    // register: which yields buy a ladder is decided in one place.
     const ladder = LADDERS[key]?.(state, playerId);
     if (ladder) {
       const row = element('div', 'meter-total ledger-total');
@@ -752,14 +649,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
       if (ladder.value !== undefined) row.append(element('span', 'meter-line-value', ladder.value));
       box.append(row);
     }
-
     const note = YIELD_NOTE[key];
-    if (lines.childElementCount === 0) {
-      box.append(element('p', 'hint', 'No cities yet.'));
-      if (note) box.append(element('p', 'hint', note));
-      return box;
-    }
-    box.append(lines);
     if (note) box.append(element('p', 'hint', note));
     if (key === 'culture') {
       const player = playerById(state, playerId);
@@ -769,7 +659,16 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
         box.append(element('p', 'hint hint-alert', '☞ a charter is ready to be sworn — press C.'));
       }
     }
+    if (onOpenLedger) box.append(element('p', 'ldg-card-hint', LEDGER_CARD_HINT));
     return box;
+  }
+
+  /** One row of a yield's card: a heading or a cost, and its whole figure. */
+  function ledgerCardLine(source: string, amount: number, cost: boolean): HTMLElement {
+    const line = element('li', cost ? 'meter-line is-cost' : 'meter-line');
+    line.append(element('span', 'meter-line-source', source));
+    line.append(element('span', amount < 0 ? 'meter-line-value is-cost' : 'meter-line-value', ledgerFigure(amount)));
+    return line;
   }
 
   // --- renown and beads, the end of the left group --------------------------

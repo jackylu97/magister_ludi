@@ -7,8 +7,8 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | Tier 0 | 8 | 0 | 0 | 8 | 1 |
 | Tier I | 18 | 0 | 0 | 18 | 2 |
 | Tier II | 22 | 0 | 0 | 22 | 3 |
-| Tier III | 20 | 0 | 0 | 20 | 2 |
-| Tier IV | 9 | 0 | 0 | 9 | 0 |
+| Tier III | 22 | 0 | 0 | 22 | 2 |
+| Tier IV | 7 | 0 | 0 | 7 | 0 |
 | Tier V | 1 | 0 | 0 | 1 | 0 |
 | All | 78 | 0 | 0 | 78 | 8 |
 | Shared | 29 | 0 | 0 | 29 | 2 |
@@ -18,8 +18,8 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | Tier 0 | 1 | 3 | 4 | 0 |
 | Tier I | 1 | 6 | 10 | 1 |
 | Tier II | 3 | 5 | 12 | 2 |
-| Tier III | 2 | 7 | 9 | 2 |
-| Tier IV | 2 | 1 | 5 | 1 |
+| Tier III | 3 | 6 | 11 | 2 |
+| Tier IV | 1 | 2 | 3 | 1 |
 | Tier V | 0 | 0 | 0 | 1 |
 | All | 9 | 22 | 40 | 7 |
 | Shared | 5 | 3 | 20 | 1 |
@@ -93,7 +93,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **The Spiritual Host** | common | implemented | Military units gain +4 strength in land that follows your religion. | Military |
 | **The Temple Herds** | common | implemented | Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town, at most +3 of each. | Economic |
 | **Commission: The State Church** | uncommon | implemented | Goal: hold six towns, all devout. Reward: +1 happiness for every devout town. | Wildcard |
-| **The Book of Life** | uncommon | implemented | +1% science and culture for every 150 faith you have spent this game, at most +30%. | Civic |
+| **The Book of Life** | uncommon | implemented | +1% science and culture for every 300 faith you have spent this game. | Civic |
 | **The Cliff Monasteries** | uncommon | implemented | Workers may build one cliff monastery in each town, on a hex beside a mountain: +3 faith and +3 science, and +1 of each more for each mountain beside it. | Economic |
 | **The Fetials** | uncommon | implemented | Military units you gain in a town keeping a rite start as Veterans. | Military |
 | **The Patriarchate** | uncommon | implemented | Your holy city gains +2 production and +2 science for each point of spare authority. | Civic |
@@ -128,6 +128,9 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **The Defenders of the Faith** | common | implemented | Your units gain +1 strength for every three towns in the world that follow your religion. | Military |
 | **The Fabric Fund** | common | implemented | Buying a building with faith grants its town production equal to a quarter of the faith paid. | Economic |
 | **The Two Swords** | common | implemented | +1 happiness for each point of spare authority. | Civic |
+| **The Chapter Houses** | common | implemented | Every town with a Cathedral gains +2 science and +2 culture for each Cathedral you hold, at most +12 of each. | Civic |
+| **The Poor Tables** | common | implemented | +1 happiness for every 20 faith you make each turn. | Civic |
+| **The Soldiers of God** | common | implemented | Military units you buy with faith gain +6 strength. | Military |
 | **Commission: The Anointing** | uncommon | implemented | Goal: hold 10 spare authority. Reward: every town you hold keeps a rite that your capital starts. | Wildcard |
 | **The Call to Prayer** | uncommon | implemented | Opens Liturgy: your holy sites press your religion 6 hexes further. | Civic |
 | **The Consecration Feast** | uncommon | implemented | Finishing or buying a faith building grants its town food and culture equal to ten times its population. | Economic |
@@ -136,11 +139,10 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **The Naming Feasts** | uncommon | implemented | Towns keeping a rite gain +1 food for each citizen. | Economic |
 | **The Offered Stones** | uncommon | implemented | +4 culture for each building you have bought with faith. | Economic |
 | **The Pilgrim Towns** | uncommon | implemented | Holy sites gain +1 production and +1 culture for each town in the world that follows your religion. | Economic |
-| **The Prince-Bishops** | uncommon | implemented | Your faith buildings yield twice as much. | Economic |
 | **The Psalter** | uncommon | implemented | Each rite a town starts grants science and culture equal to five times the town's population, and again for each ten turns it keeps the rite. | Civic |
+| **The Commander of the Faithful** | uncommon | implemented | +3 faith and +3 culture for each point of spare authority. | Civic |
 | **The Caliphate** | rare | implemented | Devout towns cost 1 authority. | Civic |
 | **The Conversion of Kings** | rare | implemented | Goal: convert a rival's capital. Reward: a Prophet and 1,000 culture. | Wildcard |
-| **The Doctors of the Church** | rare | implemented | Follower beliefs pay 150% more in your towns. | Civic |
 | **The Pious Masons** | rare | implemented | Towns with a Cathedral may buy a half-built wonder with faith. | Economic |
 | **The Turning of Swords** | rare | implemented | An enemy unit you kill on land that follows your religion joins your side instead, at most once a turn. | Military |
 | **The Almoners' Charter** | uncommon | implemented | Unlocks the Almshouse. It gives +1 culture and lets its town buy civilian units with faith. | Civic |
@@ -159,15 +161,13 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
-| **The Chapter Houses** | common | implemented | Every town with a Cathedral gains +2 science and +2 culture for each Cathedral you hold, at most +12 of each. | Civic |
-| **The Poor Tables** | common | implemented | +1 happiness for every 20 faith you make each turn. | Civic |
-| **The Soldiers of God** | common | implemented | Military units you buy with faith gain +6 strength. | Military |
-| **The Commander of the Faithful** | uncommon | implemented | +3 faith and +3 culture for each point of spare authority. | Civic |
 | **Commission: The Host Restored** | uncommon | implemented | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. | Military |
 | **The Last Offering** | uncommon | implemented | Your faith buys 50% more Great Work points. | Economic |
 | **The Year of Release** | uncommon | implemented | On draft: gain faith equal to ten turns of your faith. | Civic |
+| **The Prince-Bishops** | uncommon | implemented | Your faith buildings yield twice as much. | Economic |
 | **The Great Commission** | rare | implemented | Goal: more than half the world's towns follow your religion. Reward: each town that follows your religion, at home or abroad, gives you +3 science and +3 culture. | Wildcard |
 | **The Interdict** | rare | implemented | A rival city that follows your religion sends no points from its Great Work project. | Civic |
+| **The Doctors of the Church** | rare | implemented | Follower beliefs pay 150% more in your towns. | Civic |
 
 ## Tier V
 

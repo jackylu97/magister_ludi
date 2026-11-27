@@ -1,11 +1,10 @@
 import type { GameState } from '../sim/state';
 import type { FogLevels } from './fog3d';
-import { seatSeesSleepingVein } from '../sim/improvements';
 
 export type LayerVisibility = Record<'cities' | 'improvements' | 'works' | 'roads' | 'sites' | 'territory', number>;
 
 /** Only visibility on cells a layer can draw affects its buffers. No sim writes. */
-export function layerVisibility(state: GameState, levels: FogLevels, seat: number | null): LayerVisibility {
+export function layerVisibility(state: GameState, levels: FogLevels): LayerVisibility {
   const hashes: LayerVisibility = {cities: 0, improvements: 0, works: 0, roads: 0, sites: 0, territory: 0};
   const add = (key: keyof LayerVisibility, cell: number, knownOnly = false): void => {
     const level = levels === null ? 2 : levels[cell] ?? 0;
@@ -20,7 +19,7 @@ export function layerVisibility(state: GameState, levels: FogLevels, seat: numbe
     if (tile.improvement) add('improvements', cell);
     if (tile.improvement || tile.damagedImprovement || tile.resource) add('works', cell);
     if (tile.road !== undefined) add('roads', cell);
-    if (tile.damagedImprovement || tile.discovery || (seat !== null && seatSeesSleepingVein(state, seat, tile))) add('sites', cell);
+    if (tile.damagedImprovement || tile.discovery) add('sites', cell);
     if (state.tileOwner[cell] != null) add('territory', cell);
   }
   return hashes;

@@ -13,6 +13,7 @@ painting shows are in `docs/splash-art.md`.
 | `people/` | One portrait a great person, written by `scripts/splashArt.py people` | 5:6 | made from the master, 720 x 864 | the person's id, for example `imhotep.jpg` |
 | `title/` | The title screen's painting. None yet: the page shows a stand-in | 16:9 | at most 1600 wide | `title.jpg` |
 | `governments/` | One banner painting a government | 3:1 | 990 x 330 | the government's id, for example `imperium.jpg` |
+| `census/` | One painting a kind of census, for the head of the census scroll. None yet: each kind borrows a wonder painting (`src/ui/censusPaintings.ts`; prompts in `docs/plans/census-art.md`) | 16:9 | at most 1600 wide | the kind's id, for example `science.jpg` |
 
 - Use JPEG (quality about 85) or WebP for the files in this folder. Keep
   each under about 600 KB; the game loads them in the browser.

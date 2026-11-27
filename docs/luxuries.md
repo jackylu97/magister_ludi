@@ -482,7 +482,7 @@ against the list: only **fish** changed (`+1🌾` → `+2🌾`).
 | Reeds | +1🌾 +1🔬 | flat grassland/plains |
 | Crabs | +1🌾 +1🪙 | coast · **fishing boats** |
 | Bison | +1🌾 | flat plains |
-| Rich Ore | +2⚙ +1🪙 | **buried** — a vein, revealed only by a worker/explorer's Prospect (`docs/mapgen.md`, pass 8) |
+| Rich Ore | +2⚙ +1🪙 | **buried**: nothing places it (the Survey action was removed on 2026-11-27) |
 
 Reeds is the first bonus resource to pay **science** off a tile, which is one of
 the three reasons `TileYield` widened.
@@ -490,9 +490,10 @@ the three reasons `TileYield` widened.
 There is no sheep row: the candidate menu had one, the ratified list does not.
 
 **Rich Ore (2026-08-31, the veins pass)** is the fifteenth bonus row and the odd
-one out: `frequency: 0` — the ordinary scatter never places it. It exists only as
-a **vein** (`Tile.vein`, mapgen pass 8, ~62% of veins) and surfaces when a unit
-prospects the hex. The `buried` marker is what keeps it off the open map.
+one out: `frequency: 0`, so the ordinary scatter never places it. It used to come
+up only from a vein when a unit surveyed a hill. The Survey action and the vein
+pass were removed on 2026-11-27, so nothing places the row now. It stays because
+resources have no `retired` marker, and the `buried` marker keeps it off the map.
 
 ---
 

@@ -251,10 +251,13 @@ describe('the Devotion deck folds', () => {
     // Martyrology and The Votive Gifts from Tier II to Tier I, and The
     // Cathedral Works from Tier II to Tier III. Batch DS5 added The Household
     // Gods and The First Offering at Tier 0. Batch R1 added The Pilgrim Staff
-    // at Tier I.
+    // at Tier I. The age IV build of 2026-11-27 moved The Doctors of the
+    // Church and The Prince-Bishops to Tier IV, and The Chapter Houses, The
+    // Poor Tables, The Soldiers of God and The Commander of the Faithful to
+    // Tier III.
     expect(STANDING).toHaveLength(78);
     const perBand = BANDS.map((band) => STANDING.filter((id) => orderDef(id).band === band).length);
-    expect(perBand).toEqual([8, 18, 22, 20, 9, 1]);
+    expect(perBand).toEqual([8, 18, 22, 22, 7, 1]);
   });
 
   it('names its own deck on every row, with a band and a rarity', () => {

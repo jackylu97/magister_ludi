@@ -397,8 +397,8 @@ gold/economy'"*); the tab rule is ink alone, with no gilt hairline under it.
   towns' own shelves** (the destination's only on a domestic road, because a
   foreign host's presses are not the sender's to harvest). `routeYield.origin`
   and `.destination` are ordinary `CityScope`s asked of the two ends: the
-  Caravanserai is a hub (`origin`), the Printing House a terminus
-  (`destination`).
+  Caravanserai and the Printing House are hubs (`origin`). The Printing
+  House was a terminus (`destination`) until the age IV build of 2026-11-27.
 - **A sea route pays `rules.trade.seaYieldPercent` more** (50; ruled
   2026-09-09) — a labelled line of the same fold, taken after the flats, the
   cards' lines and their shares and **before** the percent amplifiers, so a
@@ -418,8 +418,9 @@ gold/economy'"*); the tab rule is ink alone, with no gilt hairline under it.
   - the three wonders about trade routes give 2 each: the Colossus, Machu
     Picchu and the Great Stelae of Aksum (the ruling of 2026-11-27,
     `docs/flags.md` part G);
-  - Currency gives 1, through a `routeRider` on its row, as The Golden Roads
-    and Printing do (the same ruling);
+  - Currency gives 1, through a `routeRider` on its row, as Printing does
+    (the same ruling), and The Golden Roads gives 2 (the age IV build of
+    2026-11-27);
   - the Harbour and the Shipyard give none.
 
 ## International routes (ruled 2026-09-03)

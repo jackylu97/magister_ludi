@@ -254,6 +254,9 @@ const REGISTER: readonly (readonly [string, SurfaceKind])[] = [
   ['ledger', 'screen'],
   ['capture', 'screen'],
   ['standings', 'screen'],
+  // The Chronicle (2026-11-27): the end-of-game chart, offered from the
+  // Standings and the menu once the game has ended.
+  ['chronicleChart', 'screen'],
   // Report a problem, from the game menu (beta checklist row 10).
   ['report', 'screen'],
   ['warDispatch', 'screen'],
@@ -360,10 +363,9 @@ describe('the register in main.ts', () => {
     ]) {
       builders.add(own);
     }
-    // Built by those modules but not surfaces: the Ledger's curve is a ring of
-    // samples and the dispatch's queue is a list. The loading sheet is a
-    // surface left out on purpose (the next test says why).
-    builders.delete('createLedgerHistory');
+    // Built by those modules but not surfaces: the dispatch's queue is a list.
+    // The loading sheet is a surface left out on purpose (the next test says
+    // why).
     builders.delete('createWarDispatchQueue');
     builders.delete('createLoadingSheet');
 

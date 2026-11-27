@@ -560,7 +560,7 @@ describe('the work rail’s button notes open over the rail', () => {
 describe('the site sentence’s article', () => {
   it('says "wants The Alchemical Society", never "wants a The Alchemical Society"', () => {
     const { state, city } = developed();
-    const refusal = buildError(state, 0, 'building', 'theAlchemicalCodex', city);
+    const refusal = buildError(state, 0, 'building', 'theBookOfFires', city);
     expect(refusal).toContain('wants The Alchemical Society;');
     expect(refusal).not.toContain('a The ');
     // And a name that takes "a" still takes it.

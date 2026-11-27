@@ -96,8 +96,15 @@ describe('techGifts', () => {
       ['unit', 'horseArcher'],
       ['unit', 'warElephant'],
     ]);
+    // Cartography (formerly Geomancy) since the age IV build of 2026-11-27: its
+    // own rules, and the mine renewal moved to Machinery.
     expect(techGifts('prospecting').map((gift) => [gift.kind, gift.id])).toEqual([
+      ['techEffect', 'prospecting'],
+    ]);
+    expect(techGifts('machinery').map((gift) => [gift.kind, gift.id])).toEqual([
       ['renewal', 'mine'],
+      ['renewal', 'lumbermill'],
+      ['unit', 'crossbowman'],
     ]);
     // A node's own rules come after its renewals and before everything it opens.
     expect(techGifts('kingship').map((gift) => gift.kind)[0]).toBe('techEffect');
@@ -114,12 +121,15 @@ describe('techGifts', () => {
       ['unit', 'compositeBowman'],
       ['building', 'armoury'],
     ]);
+    // The lumber mill's renewal leads since the age IV build of 2026-11-27.
     expect(techGifts('engineering').map((gift) => gift.kind)).toEqual([
+      'renewal',
       'building',
       'building',
       'building',
     ]);
     expect(techGifts('siegecraft').map((gift) => [gift.kind, gift.id])).toEqual([
+      ['renewal', 'quarry'],
       ['unit', 'bowman'],
       ['building', 'stoneWalls'],
       ['building', 'ironPillar'],

@@ -240,17 +240,6 @@ interface UnitPanelOptions {
   repairImprovementBlocker: () => string | null | undefined;
   onRepairImprovement: () => void;
   /**
-   * Why the selected piece cannot survey the hill it stands on —
-   * `controls.prospectBlocker()`. `chopBlocker`'s shape.
-   */
-  prospectBlocker: () => string | null | undefined;
-  /**
-   * The technology a greyed Survey row is waiting on, or `null` —
-   * `controls.prospectTechName()`. Never parsed out of the blocker's sentence.
-   */
-  prospectTechName: () => string | null;
-  onProspect: () => void;
-  /**
    * Why the selected unit cannot pillage — the same three-valued shape as
    * `foundCityBlocker`, answered by `controls.pillageBlocker()`.
    */
@@ -665,9 +654,6 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     onRemoveImprovement,
     repairImprovementBlocker,
     onRepairImprovement,
-    prospectBlocker,
-    prospectTechName,
-    onProspect,
     pillageBlocker,
     onPillage,
     prophetRows,
@@ -1064,12 +1050,6 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     // this block. So their sheets show no improvement rows and no axe. Before
     // Z1 this test named the pieces one by one and missed the apostle, whose
     // sheet offered farms the build command then took.
-    /**
-     * Who is ever offered the survey row: the same pieces `prospectError` will
-     * accept — a worker, or the empire's eyes. A piece whose charges buy some
-     * other act is not offered it, as the improvement rows one line down.
-     */
-    const canSurvey = buildsImprovements(unit) || isExplorer(unitDef(unit.type));
     if (buildsImprovements(unit)) {
       const { repair, builds } = workerImprovementRows(getGame().state, unit, improvementOptions());
       if (repair) {
@@ -1165,33 +1145,6 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
           run: onRemoveImprovement,
         });
       }
-    }
-    /**
-     * The survey, and it is **outside** the builder block on purpose: a scout
-     * reads a hillside as well as a worker does (`prospectError` asks
-     * `buildsImprovements || isExplorer`, of the data and never of a type name), so a row
-     * gated on being a builder would have hidden half the act.
-     *
-     * *Greyed* rather than hidden when the ground refuses, which is the axe's
-     * reading and Fortify's before it: "this is not a hill" is a fact about this
-     * hex this turn, and the piece will be standing somewhere else tomorrow.
-     * Hiding it would make the verb something a player discovers by wandering
-     * onto high ground.
-     *
-     * No payout on the label, unlike the axe's, and that is the act itself
-     * rather than an omission: what a survey buys is an *answer*, and a label
-     * that quoted the assay would be advertising the consolation prize as the
-     * reason to spend the turn.
-     */
-    if (canSurvey) {
-      const prospectBlocked = prospectBlocker();
-      actions.push({
-        label: 'Survey',
-        blocked: prospectBlocked === undefined ? 'No unit selected' : prospectBlocked,
-        hint: 'Spend the turn: ask this hill what is under it',
-        title: techHoverTitle(prospectTechName(), prospectBlocked ?? null),
-        run: onProspect,
-      });
     }
     // The prophet's four verbs, in the order a player meets them: the one that
     // founds first, then the two that spend a charge on the faith it founded,

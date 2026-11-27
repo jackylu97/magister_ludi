@@ -183,7 +183,8 @@ const S8: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardT
   },
   {
     id: 'theQueenOfCities',
-    band: 3,
+    // Band 4 since the age IV build of 2026-11-27.
+    band: 4,
     rarity: 'rare',
     type: 'economic',
     text: "Towns of at least 15 citizens produce 50% more food and production.",
@@ -327,9 +328,9 @@ describe('great people', () => {
     expect(culture('granary')).toBe(0);
     expect(culture('library')).toBe(buildingProductionCost('library', state, 0));
     expect(culture('forum')).toBe(buildingProductionCost('forum', state, 0));
-    // Chart the Stars is a science building and an empire building: once
-    // (the triage's reading 36).
-    expect(culture('chartTheStars')).toBe(buildingProductionCost('chartTheStars', state, 0));
+    // The Alembic is a science building and an empire building: once (the
+    // triage's reading 36). It took Chart the Stars' place in 2026-11-27.
+    expect(culture('theAlembic')).toBe(buildingProductionCost('theAlembic', state, 0));
     // On the board, through the one completion routine. The next draft is put
     // out of reach so the pool is not spent on one.
     const player = playerById(state, 0)!;

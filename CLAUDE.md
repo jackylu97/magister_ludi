@@ -185,7 +185,7 @@ mean those things.
 
 ## Traps — sim
 - **Mutable tile fields are exactly**: `improvement`, `improvedOn`, `damagedImprovement`, `feature`,
-  `discovery`, `road`, `vein`, `surveyed`, `missionFaith`. `discovery` only ever *removed*
+  `discovery`, `road`, `missionFaith`. `discovery` only ever *removed*
   (`claimDiscoveryAt`); `missionFaith` is the religion a mission presses, written and
   cleared only beside `improvement` through `raiseImprovement`/`razeImprovement`; `improvedOn` (D2d, the age stamp) is the turn the work on
   the hex went up, written and cleared **only** beside `improvement` through
@@ -193,13 +193,14 @@ mean those things.
   Camps live in `GameState.camps`, not on the map. Features/resources are placed
   only by `generateMap` + `placeResources`, once, in `newGame` — **nothing may
   regenerate a tile mid-game** (`chopErrorAt` guards the canopy-resource case).
-  Veins: `Tile.vein` (mapgen pass 8, `veins.ts` leaf) surfaces via the `prospect`
-  verb (worker|explorer); `richOre` is a `buried`-marker bonus row.
+  The Survey action, `Tile.vein`, `Tile.surveyed` and the vein pass were removed
+  on 2026-11-27. `richOre` is a `buried`-marker bonus row that nothing places.
 - **Roads**: `Tile.road = builderId`, written only by `layRoad` (`roads.ts`, a
   leaf — `cities.ts` never imports `trade.ts`; pinned). A road step (both hexes
   paved) costs `MoveProfile.roadStep` inside `stepCost` — fifteenths
   (`MOVEMENT_DENOMINATOR` 15): a third by default, less under a `roadStepCost` rule
-  (the Horses resource and the Order Interior Lines); read in exactly two places (`stepCost`,
+  (the Horses resource, the Order Interior Lines and the technology The Golden
+  Roads); read in exactly two places (`stepCost`,
   `cheapestStepCostFor`). `roadFree` = a decreed hex (free
   for maintenance count). A trader is its own stacking-free `UnitCategory`;
   `Unit.trade` presence IS the route (no route register). `startRoute` may

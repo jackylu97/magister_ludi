@@ -32,17 +32,6 @@
  * three rows for one hex would let a town's craving for workers count the same
  * ground three times.
  *
- * The survey is an entry too
- * --------------------------
- * A hill this seat can see a sleeping seam under (`seatSeesSleepingVein`, the
- * Geomancy reveal) is worth asking: the assay is a one-time purse the rules
- * print themselves (`RULES.improvements.assayGold`), and the seam under it is
- * worth **nothing at all** — the reveal shows *that* something sleeps there and
- * never *what*, so there is no reading to take (batch H2 retired the
- * `workers.veinValue` stand-in that used to guess one). It sits in the same
- * table as a farm, so a worker compares digging to asking rather than only
- * reaching the survey when it has nothing else to do.
- *
  * The second reading of the same ground (2026-09-04, re-ruled 2026-09-09)
  * -----------------------------------------------------------------------
  * A **renewal** is priced exactly as a building is: the town's own fold with the
@@ -83,7 +72,6 @@ import {
 import {
   type YieldBag,
   delayTerm,
-  explainLump,
   explainYields,
   hammerTerm,
   newResourceTerms,
@@ -121,7 +109,6 @@ import {
   improvementGroundError,
   improvementOpenTo,
   improvementYieldDelta,
-  seatSeesSleepingVein,
 } from '../sim/improvements';
 import { type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from '../sim/map';
 import { isExploredBy } from '../sim/visibility';
@@ -146,17 +133,12 @@ import { type UnitDef, type UnitTypeId, UNIT_TYPE_IDS, unitDef } from '../sim/un
 import { type TileYieldContext, cityContext, foldTile, yieldContextFor } from '../sim/yields/hex';
 import { round } from './decision';
 
-/**
- * One thing a spade could do, and what it would be worth per turn.
- *
- * `improvement` is `null` for the survey arm — asking a hill is not laying
- * anything, and the two verbs are different commands.
- */
+/** One thing a spade could do, and what it would be worth per turn. */
 export interface PlanEntry {
   col: number;
   row: number;
-  /** The improvement to lay, or `null` when the entry is a survey. */
-  improvement: ImprovementId | null;
+  /** The improvement to lay. */
+  improvement: ImprovementId;
   /** A worker can restore the original work without a charge. */
   repair?: true;
   /** What a candidate row calls it. */
@@ -166,17 +148,16 @@ export interface PlanEntry {
   terms: ValueTerm[];
   /**
    * The part of `value` that needs no citizen on the hex (bot batch BP13b), and the
-   * terms it folds from: what the spade opens under the hex (`seamOpeningTerms`),
-   * or the whole of a survey. A seam the empire can draw on pays whether or not
-   * anybody works the hex; a farm's food does not.
+   * terms it folds from: what the spade opens under the hex (`seamOpeningTerms`).
+   * A seam the empire can draw on pays whether or not anybody works the hex; a
+   * farm's food does not.
    */
   seatless: number;
   seatlessTerms: ValueTerm[];
   /**
    * The hex's yield with the improvement on it, through the owning town's own
    * context, and that town's id (bot batch BP13b). `rankPlanFor` asks that town's
-   * citizen scorer about this yield. Both are `null` for a survey, and the town is
-   * `null` on ground no town owns.
+   * citizen scorer about this yield. The town is `null` on ground no town owns.
    */
   improved: TileYield | null;
   town: number | null;
@@ -213,8 +194,8 @@ export interface ImprovementPlan {
  * do not change for the life of the context, and of these, each of which moves the
  * clock when it is written:
  *
- *   - the ground: a tile's terrain and its `improvement`, `feature`, `marks`, `vein`,
- *     `surveyed` and `resource`, who owns each hex, and which hexes hold towns;
+ *   - the ground: a tile's terrain and its `improvement`, `feature`, `marks` and
+ *     `resource`, who owns each hex, and which hexes hold towns;
  *   - the law and the technologies that open a row, and the farm water the law gives;
  *   - each town's tile context (`cityContext`), whose reads of a piece are the list in
  *     `stepIsSeen`'s docblock;
@@ -453,8 +434,6 @@ function bestEntryOn(
     const entry = pricedEntry(state, player, ctx, tile, improvement, ground, bare);
     if (best === null || entry.value > best.value) best = entry;
   }
-  const survey = surveyEntry(state, player, ctx, tile);
-  if (survey !== null && (best === null || survey.value > best.value)) best = survey;
   // A hex whose best idea is worth nothing is not an idea. Zero-value entries
   // are dropped rather than kept at zero, so a town ringed by finished ground
   // stops craving workers instead of craving them for free.
@@ -975,54 +954,6 @@ export function reachableGroundOn(ctx: ValueContext, tile: Tile): readonly HexPr
   return promises;
 }
 
-/**
- * Asking a marked hill, as a plan entry.
- *
- * Two halves and only one of them is a number: the **assay** is a one-time purse
- * the rules print (`RULES.improvements.assayGold`), converted to a per-turn
- * figure by `explainLump` so it can sit beside a farm; the **seam** is worth
- * nothing, and prints as a zero-valued label saying why. The whole point of the
- * Geomancy reveal is that the empire is shown *that* something sleeps there and
- * never *what*, so a bot that priced the actual resource would be reading a card
- * face-down — and a bot that priced an *average* resource (`workers.veinValue`,
- * retired in batch H2) would be doing the same thing with the number rounded
- * off. The layer is shelved besides (`veins.share` is 0 on every board).
- *
- * The territory clause is this bot's own, not the rule's (`prospectError` lets
- * anybody survey anywhere): a seat that walked off to read hills in the wild
- * would be an exploration policy wearing a worker.
- */
-function surveyEntry(
-  state: GameState,
-  player: Player,
-  ctx: ValueContext,
-  tile: Tile,
-): PlanEntry | null {
-  if (!seatSeesSleepingVein(state, player.id, tile)) return null;
-  if (tileOwnerPlayerId(state, tile.col, tile.row) !== player.id) return null;
-  const assay = explainLump({ gold: RULES.improvements.assayGold }, ctx);
-  const terms: ValueTerm[] = [
-    nest('the assay it pays out', assay),
-    {
-      label: 'the seam itself, unpriced — the reveal shows that something sleeps there, never what',
-      value: 0,
-    },
-  ];
-  // The assay is a purse paid to the empire, so the whole entry needs no citizen.
-  return {
-    col: tile.col,
-    row: tile.row,
-    improvement: null,
-    label: `survey the hill at (${tile.col},${tile.row})`,
-    value: assay.total,
-    terms,
-    seatless: assay.total,
-    seatlessTerms: terms,
-    improved: null,
-    town: null,
-    unclaimed: true,
-  };
-}
 
 // --- what a renewal would pay -----------------------------------------------
 
@@ -1215,7 +1146,7 @@ function readOpenedGround(ctx: ValueContext, tech: TechId): OpenedGround {
       const entry = pricedEntry(state, player, ctx, tile, row, ground, bare, opened);
       if (best === null || entry.value > best.value) best = entry;
     }
-    if (best === null || best.improvement === null || best.town === null) continue;
+    if (best === null || best.town === null) continue;
     const town = cityById(state, best.town);
     if (town === undefined || town.ownerId !== player.id) continue;
     // The seam it opens is now in hand for the rest of the walk.
@@ -1294,12 +1225,11 @@ function readOpenedGround(ctx: ValueContext, tech: TechId): OpenedGround {
 
 /**
  * What a hex's best entry today counts for, by the worker's own rule
- * (`rankPlanFor`): the whole entry where a citizen would work it, the part
- * that needs no citizen elsewhere, and a survey whole.
+ * (`rankPlanFor`): the whole entry where a citizen would work it, and the part
+ * that needs no citizen elsewhere.
  */
 function countedToday(state: GameState, ctx: ValueContext, entry: PlanEntry | null): number {
   if (entry === null) return 0;
-  if (entry.improvement === null) return entry.value;
   return citizenWouldWork(state, ctx, entry).works ? entry.value : entry.seatless;
 }
 
@@ -1508,8 +1438,8 @@ function walkTheList(
     if (!seats.has(at) || taken.has(at)) continue;
     const tile = getTileAt(state.map, entry.col, entry.row);
     if (!tile) continue;
-    // A survey spends no charge at all (`prospectAt` takes the turn and nothing
-    // else), which is why the cost is read off the row rather than assumed.
+    // A repair spends no charge, which is why the cost is read off the entry
+    // rather than assumed.
     const cost = entryChargeCost(entry);
     if (cost > walk.charges) continue;
     const hex = tileHex(tile);
@@ -1523,9 +1453,9 @@ function walkTheList(
   }
 }
 
-/** The charges one entry costs: its row's `chargeCost`, nothing for a survey. */
+/** The charges one entry costs: its row's `chargeCost`, nothing for a repair. */
 function entryChargeCost(entry: PlanEntry): number {
-  return entry.repair || entry.improvement === null ? 0 : improvementDef(entry.improvement).chargeCost;
+  return entry.repair ? 0 : improvementDef(entry.improvement).chargeCost;
 }
 
 /** Every hex a citizen of this seat works or will work next, over all its towns. */
@@ -1753,20 +1683,18 @@ export function rankPlanFor(
     let counted = entry.value;
     let body: readonly ValueTerm[] = entry.terms;
     const head: ValueTerm[] = [];
-    if (entry.improvement !== null) {
-      const seat = citizenWouldWork(state, ctx, entry);
-      // A line that scores nothing, at the head of the fold: it says which reading
-      // the row was counted by and changes no figure.
-      head.push({ label: seat.label, value: 0 });
-      if (!seat.works) {
-        counted = entry.seatless;
-        body = entry.seatlessTerms;
-        if (entry.value !== entry.seatless) {
-          head.push({
-            label: `the ${round(entry.value - entry.seatless)} a turn it would pay a citizen counts for nothing`,
-            value: 0,
-          });
-        }
+    const seat = citizenWouldWork(state, ctx, entry);
+    // A line that scores nothing, at the head of the fold: it says which reading
+    // the row was counted by and changes no figure.
+    head.push({ label: seat.label, value: 0 });
+    if (!seat.works) {
+      counted = entry.seatless;
+      body = entry.seatlessTerms;
+      if (entry.value !== entry.seatless) {
+        head.push({
+          label: `the ${round(entry.value - entry.seatless)} a turn it would pay a citizen counts for nothing`,
+          value: 0,
+        });
       }
     }
     if (counted <= 0) continue;
@@ -1941,7 +1869,7 @@ export function citizenWouldWork(
   entry: PlanEntry,
 ): { works: boolean; label: string } {
   const where = `(${entry.col},${entry.row})`;
-  const name = entry.improvement === null ? 'survey' : improvementDef(entry.improvement).name;
+  const name = improvementDef(entry.improvement).name;
   const town = entry.town === null ? undefined : cityById(state, entry.town);
   if (town === undefined || town.ownerId !== ctx.playerId || entry.improved === null) {
     return { works: false, label: `no town of ours can put a citizen on ${where}` };

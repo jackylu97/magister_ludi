@@ -614,21 +614,16 @@ export interface ResourceDef {
   /** Relative weight in the placement draw. Not a count. */
   frequency: number;
   /**
-   * This row is **never scattered on the surface** — it exists only under the
-   * ground, and the one thing that ever puts it on a tile is a survey striking
-   * a vein (`veins.ts`, `prospectAt` in `improvements.ts`).
+   * This row is **never placed on the map**. Rich Ore is the only such row. The
+   * Survey action used to dig it out from under a hill, and that action was
+   * removed on 2026-11-27, so nothing puts a buried row on a tile now. The row
+   * stays because resources have no `retired` marker.
    *
-   * **Presence is the marker**, `charges`' and `consecrates`' convention: a
-   * buried row is filtered out of the scatter's own table in `resources.ts`, so
-   * the dice `placeResources` spends are the dice it spent before this field
-   * existed and every surface map on every seed is bit-identical.
-   *
-   * Its `validTerrain` / `validFeatures` / `hills` are still honest and still
-   * load-bearing — they are what `placeVeins` asks before it may seed one, so a
-   * struck vein leaves the tile in a state the generator could have produced.
-   * What it may *not* have is a `frequency`, which is why the table's
-   * non-positive check excuses a buried row: a weight in a draw it is never in
-   * would be a dial a designer turned expecting something to happen.
+   * The scatter in `resources.ts` filters a buried row out of its table rather
+   * than giving it a zero weight, so the dice it spends, and every surface map,
+   * are the same as before this field existed. A buried row may not have a
+   * `frequency` for the same reason: a weight in a draw it is never in would be
+   * a dial with no effect.
    */
   buried?: true;
   /** Inclusive `[min, max]` tiles one find spreads over. Absent means 1. */

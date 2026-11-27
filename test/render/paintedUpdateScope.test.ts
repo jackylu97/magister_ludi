@@ -255,9 +255,9 @@ describe('incremental renderer updates', () => {
   it('tracks work and discovery fog outside visible-only unit cells', () => {
     const f = fixture(), levels = f.state.visibility[0]!;
     f.state.map.tiles[3]!.resource = 'cattle'; f.state.map.tiles[4]!.discovery = 'ruins';
-    const before = layerVisibility(f.state, levels, 0), pieces = signUnits(f.state, 0);
+    const before = layerVisibility(f.state, levels), pieces = signUnits(f.state, 0);
     levels[3] = 0; levels[4] = 1;
-    const after = layerVisibility(f.state, levels, 0);
+    const after = layerVisibility(f.state, levels);
     expect(after.works).not.toBe(before.works); expect(after.sites).not.toBe(before.sites);
     expect(signUnits(f.state, 0)).toBe(pieces); expect(after.cities).toBe(before.cities);
   });

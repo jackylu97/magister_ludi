@@ -19,9 +19,6 @@
       }
     }
   },
-  "prospect": {
-    "tech": "prospecting"
-  },
   "improvements": {
     "cliffMonastery": {
       "name": "Cliff Monastery",
@@ -258,7 +255,15 @@
       "clearsClutter": true,
       "upgrades": [
         {
-          "tech": "prospecting",
+          "tech": "ironWorking",
+          "add": {
+            "food": 0,
+            "production": 1,
+            "gold": 0
+          }
+        },
+        {
+          "tech": "machinery",
           "add": {
             "food": 0,
             "production": 1,
@@ -347,7 +352,25 @@
         "jade",
         "clay"
       ],
-      "clearsClutter": false
+      "clearsClutter": false,
+      "upgrades": [
+        {
+          "tech": "siegecraft",
+          "add": {
+            "food": 0,
+            "production": 1,
+            "gold": 0
+          }
+        },
+        {
+          "tech": "feudalism",
+          "add": {
+            "food": 0,
+            "production": 1,
+            "gold": 0
+          }
+        }
+      ]
     },
     "fishingBoats": {
       "name": "Fishing Boat",
@@ -446,7 +469,25 @@
         "forest",
         "jungle"
       ],
-      "clearsClutter": false
+      "clearsClutter": false,
+      "upgrades": [
+        {
+          "tech": "engineering",
+          "add": {
+            "food": 0,
+            "production": 1,
+            "gold": 0
+          }
+        },
+        {
+          "tech": "machinery",
+          "add": {
+            "food": 0,
+            "production": 1,
+            "gold": 0
+          }
+        }
+      ]
     },
     "floatingGardens": {
       "name": "Floating Gardens",
@@ -655,7 +696,7 @@
       },
       "clearsClutter": false,
       "claimsNeighbours": false,
-      "note": "An apostle raises a mission on land that no empire owns. It presses the apostle's religion on the towns around it, more weakly than a town that follows, but much further. It pays no yields. A pillage destroys it, and no worker can repair it. If an empire's borders grow over it, it stays and keeps pressing; that empire's worker can take it out or build over it."
+      "note": "An apostle raises a mission on land that no empire owns. It presses the apostle's religion on the towns around it, more weakly than a town that follows, but much further. It pays no yields. A pillage destroys it, and no worker can repair it. Only an empire at war with the religion's founder, or barbarians, may pillage it. If an empire's borders grow over it, it stays and keeps pressing; that empire's worker can take it out or build over it."
     },
     "forestGarden": {
       "name": "Forest Garden",

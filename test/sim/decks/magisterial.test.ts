@@ -237,9 +237,10 @@ describe('the Magisterial deck', () => {
     for (const id of MAGISTERIAL.filter(isRetired)) {
       expect(orderIsDealt(id), `${id} is retired and still dealt`).toBe(false);
     }
-    // The rows the sheet lists, by band: Tiers 0 to IV.
+    // The rows the sheet lists, by band: Tiers 0 to IV. The age IV build of
+    // 2026-11-27 moved The Second Summons and The Divine Proportion to Tier IV.
     const kept = MAGISTERIAL.filter((id) => !isRetired(id)).map((id) => orderDef(id).band);
-    expect(BANDS.map((band) => kept.filter((b) => b === band).length)).toEqual([8, 17, 23, 14, 10, 1]);
+    expect(BANDS.map((band) => kept.filter((b) => b === band).length)).toEqual([8, 17, 23, 12, 12, 1]);
   });
 
   it('gives every row an id nothing else in the eight files uses', () => {

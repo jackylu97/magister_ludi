@@ -111,10 +111,12 @@ describe('the line that congratulates (2026-11-18)', () => {
   });
 
   it('names a grant’s source in its own plain words', () => {
-    expect(beadPraise('theStarChart' as BeadCardId, 'grant')).toBe('A bead is yours, for raising Chart the Stars.');
-    expect(beadPraise('theCodex' as BeadCardId, 'grant')).toBe(
-      'A bead is yours, for raising The Alchemical Codex.',
+    // The Star Chart and The Codex left with their buildings in the age IV
+    // build of 2026-11-27, so two grants that stay are asked instead.
+    expect(beadPraise('brokenProjection' as BeadCardId, 'grant')).toBe(
+      'A bead is yours, for capturing a city holding Projection.',
     );
+    expect(beadPraise('beadNavyRoyal' as BeadCardId, 'grant')).toBe('A bead is yours, for the Navy Royal.');
   });
 
   it('says only that the bead is yours when the award carries no source', () => {

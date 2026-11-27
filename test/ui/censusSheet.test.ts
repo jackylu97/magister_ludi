@@ -13,23 +13,21 @@ import { RULES } from '../../src/sim/rulesData';
 import { braceBody, uiSource } from './sourceHelpers';
 
 /**
- * **The census's two surfaces** — the sheet and the Abacus's memory of it
- * (`docs/wager.md` §10/§11; the mock of 2026-09-09's third and fourth sheets are
- * the spec of record).
+ * **The census's two surfaces**: the scroll and the Abacus's memory of it
+ * (`docs/wager.md` §10/§11; the scroll is the design the user approved on
+ * 2026-11-27, `docs/flags.md`, "Ledger and Census, final design").
  *
- * Pure builders and `?raw` source reading, no jsdom: this suite's discipline
- * (`wagerSheet.test.ts`'s, and `beadsScreen.test.ts`' before it). Everything
- * that can be quietly wrong is a fold — the masthead's sentence, the order of
- * the rows, how long a track is, which row is lifted, whether the Triumph block
- * is drawn — and the drawing is `append` calls that fail loudly.
- *
- * Three of the user's marks on the mock are pinned here as *absences*, because
- * an absence is exactly the kind of ruling that comes back by accident: no
- * "flavour" label on the taker, no age-progression line in the masthead, and no
- * second Triumph sheet on top of this one.
+ * Pure builders and `?raw` source reading, no DOM. Everything that can be
+ * quietly wrong is a fold: the order of the rows, a tie's shared place, the
+ * historian's line on each row, which row is lifted, whether the Triumph is
+ * drawn and which picture shows. The lines themselves are pinned one by one in
+ * `censusWords.test.ts`.
  */
 
-/** A census of four seats on one figure, with the middle seat's own row lifted. */
+/**
+ * A census of four seats on one figure. Seat 1's capital stands on a hex seat
+ * 0 has explored; seat 2's on one it has not; seat 3 holds no town.
+ */
 function board(leaderId: number | null): { state: GameState; record: CensusRecord } {
   const record: CensusRecord = {
     turn: 42,
@@ -43,13 +41,23 @@ function board(leaderId: number | null): { state: GameState; record: CensusRecor
     leaderId,
     taker: 'Hipparchus',
   };
+  const tiles = [0, 1, 2, 3].map((col) => ({ col, row: 0 }));
   const state = {
     players: [
-      { id: 0, name: 'Ada', color: '#a00' },
-      { id: 1, name: 'Bors', color: '#0a0' },
-      { id: 2, name: 'Cleo', color: '#00a' },
-      { id: 3, name: 'Dag', color: '#aa0' },
+      { id: 0, name: 'Ada', color: '#aa0000' },
+      { id: 1, name: 'Bors', color: '#00aa00', secondary: '#ffffff' },
+      { id: 2, name: 'Cleo', color: '#0000aa' },
+      { id: 3, name: 'Dag', color: '#aaaa00' },
     ],
+    cities: [
+      { id: 10, ownerId: 1, name: 'Borsby', col: 1, row: 0 },
+      { id: 11, ownerId: 2, name: 'Cleoton', col: 2, row: 0 },
+      { id: 12, ownerId: 0, name: 'Adahome', col: 0, row: 0 },
+    ],
+    map: { width: 4, height: 1, wrapX: false, tiles },
+    // Seat 0 has explored its own hex and Bors's, and not Cleo's.
+    visibility: [[1, 1, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 0]],
+    census: { nextTurn: 60, taken: [{ ...record, turn: 20 }, record] },
   } as unknown as GameState;
   return { state, record };
 }
@@ -61,37 +69,78 @@ describe('the census page', () => {
     const { state, record } = board(1);
     const page = censusPage(state, 0, record)!;
     expect(page.turn).toBe(42);
+    expect(page.stat).toBe('science');
     expect(page.rows.map((row) => row.name)).toEqual(['Bors', 'Ada', 'Cleo', 'Dag']);
     expect(page.rows.map((row) => row.rank)).toEqual(['i', 'ii', 'iii', 'iv']);
+    expect(page.rows.map((row) => row.count)).toEqual(['41', '33', '23', '0']);
   });
 
-  it('says who took it and what was measured — and labels neither as flavour', () => {
+  it('counts the book: the second census is Book II', () => {
+    const { state, record } = board(1);
+    expect(censusPage(state, 0, record)!.book).toBe('II');
+    expect(censusPage(state, 0, state.census.taken[0]!)!.book).toBe('I');
+  });
+
+  it('heads the scroll with who took it, and labels nothing as flavour', () => {
     const { state, record } = board(1);
     const page = censusPage(state, 0, record)!;
+    expect(page.headLine).toBe(
+      'The inquiries of Hipparchus, set down so that what the peoples have done may not fade with time.',
+    );
+    // The Abacus band's own line is kept for it.
     expect(page.takerLine).toBe('Hipparchus has taken the census of the world’s');
     expect(page.statWord).toBe('science');
     expect(page.statRate).toBe(' a turn');
-    // The user's mark of 2026-09-09: **no "flavour" label** on the taker's name.
-    expect(page.takerLine.toLowerCase()).not.toContain('flavour');
+    // The user, 2026-11-27: the flavour is written without the label.
+    for (const line of [page.headLine, page.takerLine, ...page.rows.map((row) => row.account)]) {
+      expect(line.toLowerCase()).not.toContain('flavour');
+    }
+  });
+
+  it('writes the historian’s line for each row from the reader’s map', () => {
+    const { state, record } = board(1);
+    const lines = censusPage(state, 0, record)!.rows.map((row) => row.account);
+    // Bors's capital is on a hex the reader has explored: seen.
+    expect(lines[0]).toBe(
+      'Of all the peoples I have visited, the Bors are the greatest in science. I was at Borsby and saw it for myself.',
+    );
+    // The reader's own row, at a little over four fifths of the first figure.
+    expect(lines[1]).toContain('whose guest I was. They follow close behind');
+    // Cleo's capital is on a hex the reader has not explored: heard of.
+    expect(lines[2]).toBe('Then come the Cleo of Cleoton. Of them I know only what others told me.');
+    // Dag holds no town, and is last.
+    expect(lines[3]).toBe('Last, as I am told, are the Dag. No traveller I met had gone to any town of theirs to make sure.');
+  });
+
+  it('shares a place between tied rows', () => {
+    const { state, record } = board(1);
+    record.rows = [
+      { playerId: 1, figure: 30 },
+      { playerId: 0, figure: 30 },
+      { playerId: 2, figure: 9 },
+    ];
+    const page = censusPage(state, 0, record)!;
+    expect(page.rows.map((row) => row.rank)).toEqual(['i', 'i', 'iii']);
+    expect(page.rows[1]!.account).toBe('The Ada, whose guest I was, stand level with the Bors. Ada would like it otherwise.');
   });
 
   it('lifts the local seat’s row and nobody else’s', () => {
     const { state, record } = board(1);
-    expect(censusPage(state, 0, record)!.rows.filter((row) => row.you).map((row) => row.name)).toEqual(
-      ['Ada'],
-    );
-    expect(censusPage(state, 2, record)!.rows.filter((row) => row.you).map((row) => row.name)).toEqual(
-      ['Cleo'],
-    );
+    expect(censusPage(state, 0, record)!.rows.filter((row) => row.you).map((row) => row.name)).toEqual(['Ada']);
+    expect(censusPage(state, 2, record)!.rows.filter((row) => row.you).map((row) => row.name)).toEqual(['Cleo']);
   });
 
-  it('scales every track to the leading figure, and never backwards', () => {
+  it('wears each seat’s two banner inks', () => {
+    const { state, record } = board(1);
+    const page = censusPage(state, 0, record)!;
+    expect(page.rows[0]!.color).toBe('#00aa00');
+    expect(page.rows[0]!.secondary).toBe('#ffffff');
+  });
+
+  it('scales every bar to the leading figure, and never backwards', () => {
     const { state, record } = board(1);
     const page = censusPage(state, 0, record)!;
     expect(page.rows.map((row) => Math.round(row.fraction * 100))).toEqual([100, 80, 56, 0]);
-
-    // A signed reading — a treasury in the red — clamps to nothing rather than
-    // drawing a track the wrong way.
     record.rows = [
       { playerId: 0, figure: 4 },
       { playerId: 1, figure: -9 },
@@ -100,35 +149,37 @@ describe('the census page', () => {
     expect(red.rows[1]!.fraction).toBe(0);
   });
 
-  it('draws no track at all on a page of noughts', () => {
+  it('draws no bar at all on a page of noughts, and says there is nothing to count', () => {
     const { state, record } = board(null);
     record.rows = record.rows.map((row) => ({ ...row, figure: 0 }));
     const page = censusPage(state, 0, record)!;
     expect(page.rows.every((row) => row.fraction === 0)).toBe(true);
     expect(page.rows.every((row) => !row.leader)).toBe(true);
+    expect(page.rows.every((row) => row.account.endsWith('there is nothing yet to count.'))).toBe(true);
+  });
+
+  it('shows the picture for its kind of census', () => {
+    const { state, record } = board(1);
+    expect(censusPage(state, 0, record)!.picture.url).toBe('/art/splash/wonders/houseOfWisdom.jpg');
   });
 
   it('skips a census measured on a figure this build no longer knows', () => {
-    // A save is a save: half a page is a worse answer than a blank screen, but a
-    // *wrong* page is worse than either, so a record naming a retired figure is
-    // skipped whole.
     const { state, record } = board(1);
     record.stat = 'somethingRetired';
     expect(censusPage(state, 0, record)).toBeNull();
   });
 });
 
-// --- 2. the Triumph, inside the sheet ---------------------------------------
+// --- 2. the Triumph, inside the scroll --------------------------------------
 
-describe('the Triumph inside the sheet', () => {
-  it('is drawn on the leader’s own sheet and on nobody else’s', () => {
+describe('the Triumph inside the scroll', () => {
+  it('is drawn on the leader’s own page and on nobody else’s', () => {
     const { state, record } = board(0);
     const mine = censusPage(state, 0, record)!;
     expect(mine.triumph).not.toBeNull();
     expect(mine.triumph!.pays).toBe(RULES.census.renown);
     expect(mine.triumph!.name).toBe(triumphDef('censusLeader').name);
     expect(mine.triumph!.text).toBe(triumphDef('censusLeader').text);
-    // A rival's renown is not news that belongs on a page about the world.
     expect(censusPage(state, 1, record)!.triumph).toBeNull();
     expect(censusPage(state, 0, board(null).record)!.triumph).toBeNull();
   });
@@ -140,14 +191,10 @@ describe('the Triumph inside the sheet', () => {
   });
 
   it('raises no second sheet, and the suppression is a marker on the row', () => {
-    // The user, 2026-09-09: "let's not show both a triumph modal for winning the
-    // census and the census modal". `reportTriumphs` keeps its chronicle line —
-    // the log is the record — and skips the *sheet* for a row that says so.
     const controls = uiSource('controls.ts');
     const body = braceBody(controls, 'function reportTriumphs(');
     expect(body).toContain('announce(');
     expect(body).toContain('triumphDef(triumph.id).quiet === true');
-    // And it is a marker, never a name: nothing anywhere compares an id.
     expect(controls).not.toContain("'censusLeader'");
     expect(uiSource('censusSheet.ts')).not.toContain("'censusLeader'");
   });
@@ -161,14 +208,13 @@ describe('the words', () => {
       const words = CENSUS_STAT_WORDS[stat];
       expect(words, stat).toBeDefined();
       expect(words.word.length, stat).toBeGreaterThan(0);
-      // Hard rule 7: no digits in prose, and no identifiers.
       expect(/\d/.test(words.word), stat).toBe(false);
       expect(words.word, stat).toBe(words.word.toLowerCase());
     }
   });
 
-  it('counts the ranks the way the mock does', () => {
-    expect([1, 2, 3, 4, 5, 8, 9, 10].map(censusRankMark)).toEqual([
+  it('counts the ranks in Roman numerals', () => {
+    expect([1, 2, 3, 4, 5, 8, 9, 10, 14, 40, 49].map(censusRankMark)).toEqual([
       'i',
       'ii',
       'iii',
@@ -177,6 +223,9 @@ describe('the words', () => {
       'viii',
       'ix',
       'x',
+      'xiv',
+      'xl',
+      'xlix',
     ]);
   });
 
@@ -185,39 +234,95 @@ describe('the words', () => {
   });
 });
 
-// --- 4. the sheet, the blocker and the band ---------------------------------
+// --- 4. the scroll, the blocker and the band --------------------------------
 
-describe('the sheet', () => {
-  it('is the twelfth on the shell, with its overlay and its disposer', () => {
+describe('the scroll', () => {
+  it('is a pop-up on the shell, not a full-screen sheet', () => {
     const sheet = uiSource('censusSheet.ts');
     expect(sheet).toContain('createModalShell(');
     const html = uiSource('index.html');
-    expect(html).toContain('id="census-overlay"');
-    expect(html).toContain('class="statecraft-overlay"');
-    expect(html).toContain('id="census-close"');
-    expect(html).toContain('id="census-body"');
+    const overlay = html.slice(html.indexOf('id="census-overlay"'), html.indexOf('</div>', html.indexOf('id="census-overlay"')));
+    expect(overlay).toContain('class="census-overlay"');
+    expect(overlay).not.toContain('statecraft-overlay');
+    expect(overlay).toContain('id="census-close"');
     expect(uiSource('main.ts')).toContain('gameDisposers.push(() => censusSheet?.dispose());');
   });
 
   it('sends the dismissal down one path and one path only', () => {
-    // Every door — the ×, Escape, the ground, "Close the book" — reaches the
-    // shell's `onClose`, which is where the command is sent. Two writers would
-    // be one refusal the reducer never had to see.
+    // "Close the book" is the shell's own close button, so it, Escape, Enter
+    // and a press on the board all reach the shell's `onClose`.
     const sheet = uiSource('censusSheet.ts');
-    expect(sheet).toContain("close.addEventListener('click', () => shell.close())");
-    expect(sheet).toContain('onClose: () => {\n      options.dismiss();');
+    const create = braceBody(sheet, 'export function createCensusSheet(');
+    expect(create).toContain('closeButton,');
+    expect(create).toContain("if (event.key !== 'Enter') return false;");
+    expect(create).toContain('onClose: () => {\n      endUnroll();\n      options.dismiss();');
+    expect(create.match(/options\.dismiss\(/g)).toHaveLength(1);
     expect(uiSource('main.ts')).toContain("type: 'dismissCensus'");
   });
 
-  it('carries no age-progression line in its masthead', () => {
-    // The user's mark of 2026-09-09: the clock's mechanics are not shown to the
-    // player, and the top bar's age card is the one place the deadline lives.
-    const html = uiSource('index.html');
-    const overlay = html.slice(html.indexOf('id="census-overlay"'));
-    const head = overlay.slice(0, overlay.indexOf('census-body'));
-    expect(head).not.toContain('Æra');
-    expect(head.toLowerCase()).not.toContain('closes in');
-    expect(uiSource('censusSheet.ts')).not.toContain('eraWord');
+  it('puts the close button back on dispose, so the next game finds it', () => {
+    const create = braceBody(uiSource('censusSheet.ts'), 'export function createCensusSheet(');
+    expect(create).toContain('overlay.append(closeButton);');
+    expect(create).toContain('frame.scroll.remove();');
+  });
+
+  it('unrolls once on an opening, not on a repaint, and not with reduced motion', () => {
+    const create = braceBody(uiSource('censusSheet.ts'), 'export function createCensusSheet(');
+    expect(create).toContain('unrollNext = true;');
+    expect(braceBody(create, 'function render(')).toContain('if (stillMotion()) return;');
+    const css = uiSource('censusSheet.css');
+    expect(css).toContain('@keyframes census-unroll');
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.census-scroll\.is-unrolling \.census-wrap/);
+    // Kin to the wonder's ribbon, not its motion: none of the plate's keyframes.
+    expect(css).not.toContain('plate-ribbon-draw');
+    expect(css).not.toContain('plate-painting-rise');
+  });
+
+  it('is decorated from the game’s own marks, in the manner of the ribbon', () => {
+    const sheet = uiSource('censusSheet.ts');
+    for (const mark of ["orderFaceMarkUri('star')", "orderFaceMarkUri('sun')", "orderFaceMarkUri('moon')", "orderFaceMarkUri('flourish')"]) {
+      expect(sheet).toContain(mark);
+    }
+    expect(sheet).toContain("'census-band plate-ribbon-edge'");
+    const css = uiSource('censusSheet.css');
+    for (const rule of ['.census-rod-marks', '.census-finial.is-sun', '.census-finial.is-moon', '.census-edge::before', '.census-corner']) {
+      expect(css, rule).toContain(`${rule} {`);
+    }
+  });
+
+  it('carries no age-progression line', () => {
+    const sheet = uiSource('censusSheet.ts');
+    expect(sheet).not.toContain('eraWord');
+    expect(sheet).not.toContain('Æra');
+  });
+
+  it('has a style for every class it draws', () => {
+    const css = uiSource('censusSheet.css');
+    for (const rule of [
+      '.census-overlay',
+      '.census-scroll',
+      '.census-rod',
+      '.census-wrap',
+      '.census-paper',
+      '.census-head',
+      '.census-book',
+      '.census-title',
+      '.census-by',
+      '.census-rows',
+      '.census-row',
+      '.census-row.is-you',
+      '.census-rank',
+      '.census-people',
+      '.census-account',
+      '.census-figure',
+      '.census-track',
+      '.census-triumph',
+      '.census-end',
+      '.census-foot',
+      '.census-close-book',
+    ]) {
+      expect(css, rule).toContain(`${rule} {`);
+    }
   });
 });
 
@@ -226,13 +331,9 @@ describe('the blocker', () => {
     const blockers = uiSource('turnBlockers.ts');
     expect(blockers).toContain("{ kind: 'census' }");
     expect(blockers).toContain('censusBlocker(state, playerId)');
-    // Below the fifth: all six can be outstanding at once and something has to
-    // be last, and a page of figures waits behind every open decision.
     expect(blockers.indexOf('censusBlocker(state, playerId)')).toBeGreaterThan(
       blockers.indexOf('wagerBlocker(state, playerId)'),
     );
-    // The button's word for it. The label table lives with End Turn's waiting
-    // list since batch UX4, and `main.ts` prints the label from it.
     expect(uiSource('endTurnList.ts')).toContain("census: 'Read the census'");
     expect(uiSource('main.ts')).toContain('END_TURN_LABELS[blocker.kind]');
   });
@@ -243,8 +344,6 @@ describe('the Abacus band', () => {
     const abacus = uiSource('abacusScreen.ts');
     expect(abacus).toContain('function drawCensusBand(');
     expect(braceBody(abacus, 'function drawRegister(')).toContain('drawCensusBand()');
-    // The band reads the same fold the sheet does, handed in as a closure — the
-    // screen has never known about the simulation.
     expect(abacus).toContain('census?: () => CensusPage | null');
     const main = uiSource('main.ts');
     expect(main).toContain('censusPage(game.state, controls.localPlayerId(), record)');
@@ -257,24 +356,9 @@ describe('the Abacus band', () => {
     expect(band).not.toContain('renown');
   });
 
-  it('has a style for every class it draws', () => {
+  it('keeps its styles in the main stylesheet', () => {
     const css = uiSource('style.css');
-    for (const rule of [
-      '.census-title',
-      '.census-taker',
-      '.census-stat',
-      '.census-ranking',
-      '.census-row',
-      '.census-row.is-you',
-      '.census-track',
-      '.census-figure',
-      '.census-triumph',
-      '.census-close-book',
-      '.census-foot',
-      '.abacus-census',
-      '.abacus-census-row',
-      '.abacus-census-mark',
-    ]) {
+    for (const rule of ['.abacus-census', '.abacus-census-row', '.abacus-census-mark']) {
       expect(css, rule).toContain(`${rule} {`);
     }
   });

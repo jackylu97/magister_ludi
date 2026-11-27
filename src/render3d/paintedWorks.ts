@@ -151,7 +151,7 @@ export function workAgeSteps(state: GameState): (cell: number, improvement: stri
   };
 }
 
-/** Only presentation facts: hidden veins and simulation RNG never participate. */
+/** Only presentation facts: simulation RNG never participates. */
 export function signPaintedWorks(state: GameState, seat: number | null = null): number {
   let hash = 2166136261;
   const add = (value: number): void => { hash = Math.imul(hash ^ (value | 0), 16777619); };

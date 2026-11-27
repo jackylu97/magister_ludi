@@ -422,7 +422,8 @@ describe('the religious agents’ sheet', () => {
     // Driven: the charge counts on the roster are what make the prices spendable.
     expect(unitDef('prophet').charges).toBe(2);
     expect(unitDef('apostle').charges).toBe(2);
-    expect(unitDef('inquisitor').charges).toBe(1);
+    // Two since the age IV build of 2026-11-27.
+    expect(unitDef('inquisitor').charges).toBe(2);
   });
 
   it('prints a clergy row’s charges on the city panel’s card, through the same formatter', () => {
@@ -501,7 +502,8 @@ describe('the religious agents’ sheet', () => {
     // improvement rows and the axe: their charges are not for building, so
     // the rows are shown only to a piece that builds (tidy batch Z1).
     expect(sheet).toContain('if (buildsImprovements(unit)) {');
-    expect(sheet).toContain('const canSurvey = buildsImprovements(unit) || isExplorer(unitDef(unit.type));');
+    // The Survey row left with the action in the age IV build of 2026-11-27.
+    expect(sheet).not.toContain('canSurvey');
   });
 
   it('shows a prophet’s charges the way the augur’s rites are shown', () => {

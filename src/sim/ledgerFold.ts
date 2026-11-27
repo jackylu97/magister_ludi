@@ -67,6 +67,15 @@
  * broken down by town (batch UX10), and `religionLinesOfCity` is one town's
  * part of it, so the faith screen's two tabs quote one figure for a town.
  *
+ * The Ledger screen's ten headings (2026-11-27)
+ * ---------------------------------------------
+ * `explainLedgerSheet` is what the Ledger screen and the top bar's yield cards
+ * print: the eight classes with the land split into the land and resources,
+ * the deck into government and Orders, `other` into the meters and other, and
+ * the three upkeep bills taken out as costs. Fourteen lines that add up to
+ * `explainLedger`'s totals
+ * (`foldLedgerSheet`). The classes themselves do not change.
+ *
  * A leaf above the readings, deliberately: this module imports the empire's
  * reading, the town's own list, the meters, the renown list and the class
  * vocabulary, and **nothing imports it back**. `wagers.ts`, `score.ts`, `turn.ts` (the writer's one caller) and
@@ -78,12 +87,12 @@ import { type LedgerClass, LEDGER_CLASSES, classifyCard } from './ledgerClass';
 import { buildingOpensChairs } from './statecraft/council';
 import { oneOfAKind } from './statecraft/evaluator';
 import { isBuildingId, isWonder, type BuildingId } from './buildingData';
-import { type TownReading, readEmpire, readMeter } from './readings';
-import { type MeterContribution, meterCardShares } from './meters';
+import { type TownReading, readEmpire, readEmpirePercents, readMeter } from './readings';
+import { type MeterContribution, type MeterId, meterCardShares } from './meters';
 import { explainRenownByTown } from './renown';
 import { CITY_YIELD_KEYS, resourceDef, type ResourceId, type CityYieldKey } from './resourceData';
 import { type City, type GameState, type ReligionId, realPlayers } from './state';
-import { type CardId, type OrderId, orderDef } from './statecraftData';
+import { type CardId, type OrderId, isDoctrineId, isGovernmentId, orderDef } from './statecraftData';
 import { techDef } from './techData';
 import type { EmpireYieldLine } from './yields/empire';
 import {
@@ -478,7 +487,7 @@ function classLinesOfCity(state: GameState, city: City, cls: LedgerClass): DeckL
   return sourceLinesOfTown(state, town, [cls], (line) => line.card);
 }
 
-type SourceHandles = { card?: CardId; building?: BuildingId; resource?: ResourceId };
+type SourceHandles = { card?: CardId; building?: BuildingId; resource?: ResourceId; meter?: MeterId };
 type PaidSource<T extends string> = { card: T; paid: CityYields };
 
 function sourceLinesOfTown<T extends string>(
@@ -486,6 +495,7 @@ function sourceLinesOfTown<T extends string>(
   town: TownReading,
   classes: readonly LedgerClass[],
   sourceOf: (line: SourceHandles) => T | undefined,
+  unclaimed?: T,
 ): PaidSource<T>[] {
   const result: PaidSource<T>[] = [];
   const flats = flatsByClass(town.reading.lines);
@@ -520,7 +530,9 @@ function sourceLinesOfTown<T extends string>(
           classifyPercent(line) === cls && Math.sign(line.percent) === Math.sign(change));
         const sum = weights.reduce((total, line) => total + Math.abs(line.percent), 0);
         for (const line of weights) owe(sourceOf(line), change * Math.abs(line.percent) / sum);
-        if (sum === 0) owe(undefined, change);
+        // A gain no percentage of the class supplied (`shareGain`'s fallback to
+        // `other`) goes to `unclaimed` when the caller names one.
+        if (sum === 0) owe(unclaimed, change);
       }
       if (!sources.some((source) => source !== undefined)) continue;
       // Include ordinary income in the split so a source shares its class with
@@ -815,6 +827,220 @@ export function ledgerBagOfEmpire(state: GameState, playerId: number): LedgerBag
     for (const cls of LEDGER_CLASSES) bag[cls][voice.key] += voice.byClass[cls];
   }
   return bag;
+}
+
+// --- the Ledger's ten headings and three costs (2026-11-27) -----------------
+
+/**
+ * The eleven headings the Ledger screen prints, in the order it prints them.
+ *
+ * The user's ruling of 2026-11-27 (`docs/flags.md`, "Ledger and Census, final
+ * design"): use the old Ledger's source headings, with "headings for
+ * government, wonders, resources". The eight classes (`LedgerClass`) have no
+ * heading for government or for resources, so classes are split here:
+ *
+ *   · `tiles` becomes **land** and **resources**. A line that names a resource
+ *     (`CityYieldLine.resource`, `EmpireYieldLine.resource`) is the resource's;
+ *     every other line of the class is the land's. A resource's own yield on a
+ *     worked hex is part of the hex's fold and stays with the land, because
+ *     `foldTile` cannot give it back as a line of its own (the docblock on
+ *     `classifyImprovement` says why).
+ *   · `deck` becomes **government** and **orders**. A government card and a
+ *     Doctrine are the government's; every other card of the class (an Order,
+ *     a malice) is the Orders'.
+ *
+ * `other` is split too, on the user's ruling of 2026-11-27 ("happiness yes";
+ * the built Ledger's "Technologies" held the leftovers and read −31 gold):
+ *
+ *   · **meters**: what the happiness and authority tiers and deficits add to or
+ *     take from a yield. In a town, the share of the gain that a percentage
+ *     carrying a `meter` supplied; in the empire's own lines, the same share of
+ *     the empire stage line (`splitStageLine`). Both meters change yields
+ *     (happiness: science, culture and the deficit's yields; authority:
+ *     production, and its deficit's yields), so the row says both.
+ *   · **other**: everything else in the class. What a town makes by being a
+ *     town (a citizen's science, a town's base culture), a technology's card
+ *     effects, a bead's cap, the difficulty and arrears percentages, a gain no
+ *     percentage supplied, and the rounding of a town's shares.
+ *
+ * The eight classes stay as they are. Wagers and the score read them, so the
+ * split is a second reading over the same lines and never a new class.
+ */
+export const LEDGER_HEADINGS = [
+  'land',
+  'resources',
+  'buildings',
+  'wonders',
+  'government',
+  'orders',
+  'religion',
+  'people',
+  'trade',
+  'meters',
+  'other',
+] as const;
+export type LedgerHeading = (typeof LEDGER_HEADINGS)[number];
+
+/**
+ * The three costs the Ledger prints under the headings: the three bills of
+ * `explainEmpireGold` that the old Ledger summed into one "out again" row. Each
+ * is taken out of the class its line is filed under (`EMPIRE_GOLD_CLASS`), so
+ * a heading prints what came in and the cost prints what went out again.
+ */
+export const LEDGER_COSTS = ['buildingUpkeep', 'unitUpkeep', 'roadUpkeep'] as const;
+export type LedgerCost = (typeof LEDGER_COSTS)[number];
+
+/** A line of the Ledger screen: a heading or a cost. */
+export type LedgerSheetKey = LedgerHeading | LedgerCost;
+
+/**
+ * Which empire-gold line is which cost, by the head of its label. The same
+ * handle `EMPIRE_GOLD_CLASS` keys on, for the same reason: `TradeGoldLine`
+ * offers no other. A line whose head is not here stays under its heading.
+ */
+export const EMPIRE_GOLD_COST: Record<string, LedgerCost> = {
+  'Building maintenance': 'buildingUpkeep',
+  'Unit maintenance': 'unitUpkeep',
+  'Road maintenance': 'roadUpkeep',
+};
+
+/** The heading each class prints under when nothing splits it. */
+const CLASS_HEADING: Record<LedgerClass, LedgerHeading> = {
+  tiles: 'land',
+  buildings: 'buildings',
+  deck: 'orders',
+  religion: 'religion',
+  people: 'people',
+  trade: 'trade',
+  wonders: 'wonders',
+  other: 'other',
+};
+
+/** One line of the Ledger screen: what one heading or one cost paid this turn, six voices. */
+export interface LedgerSheetLine {
+  line: LedgerSheetKey;
+  /** True for the three costs. */
+  cost: boolean;
+  paid: CityYields;
+}
+
+/** A land line names a resource; every other line of the class is the land's. */
+function landOrResource(line: SourceHandles): LedgerHeading {
+  return line.resource === undefined ? 'land' : 'resources';
+}
+
+/** A government card or a Doctrine is the government's; every other card of the deck is the Orders'. */
+function governmentOrOrders(line: SourceHandles): LedgerHeading {
+  const card = line.card;
+  return card !== undefined && (isGovernmentId(card) || isDoctrineId(card)) ? 'government' : 'orders';
+}
+
+/** A percentage a meter supplied is the meters'; every other line of the class is other. */
+function metersOrOther(line: SourceHandles): 'meters' | 'other' {
+  return line.meter === undefined ? 'other' : 'meters';
+}
+
+/**
+ * **The empire stage line, shared between the meters and the rest** — the
+ * empire's own half of the `other` split. The line is what the empire stage's
+ * percentages added over the empire's additive lines (`explainEmpireLines`):
+ * the meter tiers, the difficulty and the arrears together. The stage has one
+ * multiplication and no city stage, so what each percentage added is in
+ * proportion to it, and the line is shared by `shareGain`'s rule: same sign
+ * only, by magnitude, and a gain with no same-signed percentage is other's.
+ */
+function splitStageLine(line: EmpireYieldLine, state: GameState, playerId: number): Record<'meters' | 'other', CityYields> {
+  const parts = { meters: emptyCityYields(), other: emptyCityYields() };
+  const empire = readEmpirePercents(state, playerId);
+  const percents = [...empire.meters, ...empire.arrears];
+  for (const key of VOICES) {
+    const gain = line[key];
+    if (gain === 0) continue;
+    const weights = percents.filter((one) => one.yield === key && Math.sign(one.percent) === Math.sign(gain));
+    let sum = 0;
+    for (const one of weights) sum += Math.abs(one.percent);
+    if (sum === 0) {
+      parts.other[key] += gain;
+      continue;
+    }
+    for (const one of weights) parts[metersOrOther(one)][key] += (gain * Math.abs(one.percent)) / sum;
+  }
+  return parts;
+}
+
+/** Where one empire-scale line prints: a cost, a split heading, or its class's heading. */
+function sheetKeyOfEmpireLine(line: EmpireYieldLine): LedgerSheetKey {
+  if (line.origin === 'gold' && line.card === undefined) {
+    const cost = EMPIRE_GOLD_COST[line.source.split(' · ')[0] ?? ''];
+    if (cost !== undefined) return cost;
+  }
+  const cls = classifyEmpireLine(line);
+  if (cls === 'tiles') return landOrResource(line);
+  if (cls === 'deck') return governmentOrOrders(line);
+  return CLASS_HEADING[cls];
+}
+
+/**
+ * **The Ledger screen's reading**: the eleven headings and the three costs,
+ * each with what it paid this turn, in the order the screen prints them.
+ * Fourteen lines always, so a heading keeps its place when it pays nothing.
+ *
+ * It is `explainLedger` read one level finer, from the same lines:
+ *
+ *   · in each town, five classes are taken whole from `ledgerBagOfCity`; the
+ *     land, the deck and `other` are split by `sourceLinesOfTown`, the
+ *     arithmetic the deck ledger uses, which shares the class's own rounded
+ *     figure, so the parts add up to the class exactly;
+ *   · each empire line is filed whole under one heading or one cost
+ *     (`sheetKeyOfEmpireLine`), except the empire stage line, which is shared
+ *     between the meters and other (`splitStageLine`).
+ *
+ * So the fourteen lines add up, voice by voice, to `explainLedger`'s totals,
+ * which are `readEmpire`'s (the top bar's figures). `foldLedgerSheet` is that
+ * sum, and the test pins it. A reading only.
+ */
+export function explainLedgerSheet(state: GameState, playerId: number): LedgerSheetLine[] {
+  const lines: LedgerSheetLine[] = [
+    ...LEDGER_HEADINGS.map((line) => ({ line, cost: false, paid: emptyCityYields() })),
+    ...LEDGER_COSTS.map((line) => ({ line, cost: true, paid: emptyCityYields() })),
+  ];
+  const at = (key: LedgerSheetKey): CityYields => lines.find((entry) => entry.line === key)!.paid;
+  const reading = readEmpire(state, playerId);
+  for (const town of reading.towns) {
+    const bag = ledgerBagOfCity(state, town.city);
+    for (const cls of LEDGER_CLASSES) {
+      if (cls === 'tiles' || cls === 'deck' || cls === 'other') continue;
+      addVoices(at(CLASS_HEADING[cls]), bag[cls]);
+    }
+    for (const part of sourceLinesOfTown(state, town, ['tiles'], landOrResource)) addVoices(at(part.card), part.paid);
+    for (const part of sourceLinesOfTown(state, town, ['deck'], governmentOrOrders)) addVoices(at(part.card), part.paid);
+    for (const part of sourceLinesOfTown(state, town, ['other'], metersOrOther, 'other')) addVoices(at(part.card), part.paid);
+  }
+  for (const line of reading.lines) {
+    if (line.origin === 'stage') {
+      const parts = splitStageLine(line, state, playerId);
+      addVoices(at('meters'), parts.meters);
+      addVoices(at('other'), parts.other);
+    } else addVoices(at(sheetKeyOfEmpireLine(line)), line);
+  }
+  return lines;
+}
+
+/** Adds six voices into a bag. */
+function addVoices(into: CityYields, from: Partial<CityYields>): void {
+  for (const key of VOICES) into[key] += from[key] ?? 0;
+}
+
+/** What every line of the Ledger screen adds up to: what the empire banks each turn. The only sum of one. */
+export function foldLedgerSheet(lines: readonly LedgerSheetLine[]): CityYields {
+  const total = emptyCityYields();
+  for (const line of lines) addVoices(total, line.paid);
+  return total;
+}
+
+/** What the ten headings add up to, before the costs: what comes in. */
+export function foldLedgerIncome(lines: readonly LedgerSheetLine[]): CityYields {
+  return foldLedgerSheet(lines.filter((line) => !line.cost));
 }
 
 // --- the religion, per source (batch UX8b) ----------------------------------

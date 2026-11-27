@@ -553,10 +553,9 @@ export const RESOURCE_MARKS: Readonly<Record<string, ResourceMark>> = {
   // Saltpetre, which the alchemists' node names: the flask it is boiled in, on
   // its own base, with the level of the liquor across it. A vessel rather than a
   // mineral because the seam is a *worked* one — a niter bed is a built thing.
-  // The seam a survey turns up: a split boulder with two nodules showing in the
-  // break. Read against `iron` (an anvil — the *worked* metal) and `stone` (a cut
-  // block — the *quarried* one), this is neither: it is rock that has been broken
-  // open, which is the whole of what a strike is.
+  // Rich Ore, a buried row that nothing places since the Survey action was
+  // removed (`ResourceDef.buried`): a split boulder with two nodules showing in
+  // the break. Kept because the row is kept and every row needs a mark.
   richOre: drawn(
     'a split boulder, two nodules showing in the break',
     'M4 20L2 11L7 4H17L22 11L20 20Z',

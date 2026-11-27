@@ -40,8 +40,8 @@ export function sameTileYieldSamples(a: TileYieldSample, b: TileYieldSample): bo
 
 // These selectors read the static ground or the explicit numbers in the context. A new selector gets a fresh fold.
 const GROUND_SELECTORS = new Set([
-  'hasResource', 'hills', 'feature', 'anyFeature', 'improved', 'unimproved', 'tended', 'surveyed', 'any',
-  'water', 'river', 'wonderTown', 'townCentre', 'surfaced', 'improvement', 'anyImprovement', 'greatWork',
+  'hasResource', 'hills', 'feature', 'anyFeature', 'improved', 'unimproved', 'tended', 'any',
+  'water', 'river', 'wonderTown', 'townCentre', 'improvement', 'anyImprovement', 'greatWork',
   'terrain', 'resourceKind', 'resource', 'freshwater', 'adjacentMountain', 'yields', 'road',
   'standingSince', 'beside', 'all', 'workLine',
 ]);

@@ -80,6 +80,7 @@ export {
   buildingRelicOffer,
   cardPressureRule,
   cardRivalPressurePercent,
+  cardRivalPressureBySource,
   cardPressureSources,
   cardGreatWorkBonuses,
   cardProduction,

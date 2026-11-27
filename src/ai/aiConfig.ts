@@ -519,11 +519,6 @@ export interface AiConfig {
      * every farm on the board, and a general's citadel is a *hex* that defends
      * itself rather than an army. A number nobody can derive, written down where
      * a tuner can reach it.
-     *
-     * (`veinValue` stood beside it until batch H2 and is **retired**: the
-     * Geomancy layer is shelved — `veins.share` is 0 on every board — and an
-     * unread seam is worth nothing rather than an average, so `surveyEntry`
-     * prints a zero-valued label instead of a guess.)
      */
     workDefenseValue: number;
     /**

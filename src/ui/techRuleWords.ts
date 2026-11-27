@@ -94,9 +94,8 @@ const RULE_CHARACTER_BAR = 96;
  * A prose note broken at its sentence boundaries, each sentence kept whole.
  *
  * Split on a full stop followed by space, and **only** a full stop: a note in
- * this voice uses semicolons to join clauses that belong in one breath (the
- * survey's "a seam comes up as a resource anyone can see; an empty hill is
- * marked surveyed") and splitting those would break a sentence in half. The
+ * this voice uses semicolons to join clauses that belong in one breath, and
+ * splitting those would break a sentence in half. The
  * terminator rides along with the sentence it ends, so a line still reads as a
  * sentence rather than as a fragment.
  */

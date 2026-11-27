@@ -471,7 +471,7 @@
       "decks": [
         "commerce"
       ],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "rarity": "rare",
       "type": "economic",
@@ -1039,27 +1039,25 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "Pepper bought the ships. The ships bought everything else.",
-      "text": "Every city gains +4% science and +4% culture for each different luxury you hold, at most +32%.",
+      "text": "Every city gains +2% science and +2% culture for each different luxury you hold.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
           "basis": "count",
           "to": "science",
-          "percent": 4,
+          "percent": 2,
           "stage": "city",
-          "count": "uniqueLuxuries",
-          "max": 8
+          "count": "uniqueLuxuries"
         },
         {
           "kind": "pays",
           "where": "city",
           "basis": "count",
           "to": "culture",
-          "percent": 4,
+          "percent": 2,
           "stage": "city",
-          "count": "uniqueLuxuries",
-          "max": 8
+          "count": "uniqueLuxuries"
         }
       ]
     },
@@ -1344,7 +1342,7 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "Every donor wants a name over the door.",
-      "text": "+1% science and culture for every 200 gold you have spent buying this game, at most +30%.",
+      "text": "+1% science and culture for every 400 gold you have spent buying this game.",
       "effects": [
         {
           "kind": "pays",
@@ -1353,9 +1351,8 @@
           "count": "goldSpent",
           "to": "science",
           "percent": 1,
-          "per": 200,
-          "stage": "city",
-          "max": 30
+          "per": 400,
+          "stage": "city"
         },
         {
           "kind": "pays",
@@ -1364,9 +1361,8 @@
           "count": "goldSpent",
           "to": "culture",
           "percent": 1,
-          "per": 200,
-          "stage": "city",
-          "max": 30
+          "per": 400,
+          "stage": "city"
         }
       ],
       "note": "Gold counts when you spend it on units, buildings, hexes, caravans and great people, and when you buy Great Work points. Upgrades, gold given in a deal and gold spent to reroll a draft do not count."
@@ -2052,7 +2048,7 @@
       ],
       "line": "none",
       "flavor": "Salt barrels waited ashore before the fish appeared.",
-      "band": 4,
+      "band": 3,
       "rarity": "uncommon",
       "type": "civic",
       "effects": [
@@ -2076,13 +2072,13 @@
       ],
       "line": "none",
       "flavor": "The city counted its ships before it counted its gates.",
-      "band": 4,
+      "band": 3,
       "rarity": "uncommon",
       "type": "military",
       "effects": [
         {
           "kind": "combatLine",
-          "amount": 6,
+          "amount": 4,
           "side": "both",
           "when": {
             "test": "always"
@@ -2100,7 +2096,7 @@
           }
         }
       ],
-      "text": "Your ships gain +6 strength and +1 movement."
+      "text": "Your ships gain +4 strength and +1 movement."
     },
     "thePottersQuarter": {
       "name": "The Potters' Quarter",
@@ -2260,7 +2256,7 @@
       ],
       "line": "none",
       "flavor": "The factor kept the town roll beside his accounts.",
-      "band": 4,
+      "band": 3,
       "rarity": "uncommon",
       "type": "civic",
       "effects": [
@@ -2313,7 +2309,7 @@
       ],
       "line": "none",
       "flavor": "The clerk entered each sum on facing pages.",
-      "band": 3,
+      "band": 4,
       "rarity": "rare",
       "type": "wildcard",
       "effects": [

@@ -169,9 +169,10 @@ describe('the banked yields', () => {
   });
 
   it('decides who is banked in one register, not at each site', () => {
-    // The three readers — the chip's figure, its title, the card's leading row.
+    // The two readers: the chip's figure and its title. The hover card stopped
+    // leading with the bank on 2026-11-27, because the chip already shows it.
     const uses = code.match(/BANKED\[/g) ?? [];
-    expect(uses.length).toBeGreaterThanOrEqual(3);
+    expect(uses.length).toBeGreaterThanOrEqual(2);
     // And no site re-asks the question by hand. This is the assertion that
     // would have caught faith being added to the chip and forgotten on the card.
     expect(code).not.toContain("key === 'gold'");

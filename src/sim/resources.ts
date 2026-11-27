@@ -1218,11 +1218,9 @@ export function placeResources(
     ['strategic', config.strategicPer1000LandTiles],
   ] as const) {
     const budget = Math.max(0, Math.round((land / 1000) * per1000));
-    // A **buried** row is not on this table at all (`ResourceDef.buried`): rich
-    // ore is under the hill, and the only thing that ever puts it on a tile is a
-    // survey striking a vein. Filtered here rather than given a zero weight so
-    // the draw's own arithmetic is untouched — every seed's surface resources are
-    // bit-identical to what they were before veins existed.
+    // A **buried** row is not on this table at all (`ResourceDef.buried`), and
+    // nothing places one. It is filtered here rather than given a zero weight, so
+    // the draw's own arithmetic, and every seed's surface resources, stay the same.
     const table = resourcesOfKind(kind).filter(
       (id) => candidates.has(id) && resourceDef(id).buried !== true,
     );
@@ -1791,7 +1789,7 @@ function ensureStartFood(
  * shape that makes this safe to add to a shipped generator: the resource
  * stream is untouched, so every tile the scatter dealt on a given seed is where
  * it was, and this pass only fills the gaps that are left. (A pass that drew
- * from `rng` here would move every discovery and every vein on every seed; a
+ * from `rng` here would move every discovery on every seed; a
  * pass that drew from a side stream would be honest but would still be a
  * choice, and there is nothing to choose — nearest legal hex, ties by tile
  * index, is a better answer than a random one.)

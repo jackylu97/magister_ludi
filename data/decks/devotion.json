@@ -122,7 +122,7 @@
       "text": "Your faith buildings yield twice as much.",
       "rarity": "uncommon",
       "type": "economic",
-      "band": 3
+      "band": 4
     },
     "theYearOfRelease": {
       "decks": [
@@ -168,7 +168,7 @@
       "text": "+1 happiness for every 20 faith you make each turn.",
       "rarity": "common",
       "type": "civic",
-      "band": 4
+      "band": 3
     },
     "theTwoSwords": {
       "showCountValue": true,
@@ -213,7 +213,7 @@
       "text": "Military units you buy with faith gain +6 strength.",
       "rarity": "common",
       "type": "military",
-      "band": 4
+      "band": 3
     },
     "theTempleHerds": {
       "decks": [
@@ -277,7 +277,7 @@
       "text": "+3 faith and +3 culture for each point of spare authority.",
       "rarity": "uncommon",
       "type": "civic",
-      "band": 4
+      "band": 3
     },
     "theFetials": {
       "decks": [
@@ -1104,7 +1104,7 @@
       "decks": [
         "devotion"
       ],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "rarity": "rare",
       "type": "civic",
@@ -1187,7 +1187,7 @@
       "decks": [
         "devotion"
       ],
-      "band": 4,
+      "band": 3,
       "line": "none",
       "rarity": "common",
       "type": "civic",
@@ -1503,7 +1503,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Every gift is written in the book, and every name in it is read aloud at the altar.",
-      "text": "+1% science and culture for every 150 faith you have spent this game, at most +30%.",
+      "text": "+1% science and culture for every 300 faith you have spent this game.",
       "effects": [
         {
           "kind": "pays",
@@ -1512,9 +1512,8 @@
           "count": "faithSpent",
           "to": "science",
           "percent": 1,
-          "per": 150,
-          "stage": "city",
-          "max": 30
+          "per": 300,
+          "stage": "city"
         },
         {
           "kind": "pays",
@@ -1523,9 +1522,8 @@
           "count": "faithSpent",
           "to": "culture",
           "percent": 1,
-          "per": 150,
-          "stage": "city",
-          "max": 30
+          "per": 300,
+          "stage": "city"
         }
       ],
       "note": "Faith counts when you spend it on units, buildings, rites, rerolls, gods and great people, and when you pour it into a build."

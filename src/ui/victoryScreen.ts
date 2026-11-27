@@ -90,6 +90,7 @@ import { yieldMarkDataUri } from '../art/yieldMarks';
 import { eraNumeralWord } from './figures';
 import { element } from './dom';
 import { createModalShell } from './modalShell';
+import { chronicleOffered } from './chronicleScreen';
 import { tierLine, tierOf } from './difficultyTier';
 import { isGoldenBead } from './beadsScreen';
 import { leaderPortraitFace, leaderPortraitUrl } from './leaderPortraits';
@@ -576,6 +577,11 @@ interface VictoryScreenOptions {
   getPlayerId: () => number;
   /** The landing screen's own journey, handed down rather than reached from here. */
   toTitle: () => void;
+  /**
+   * Opens the Chronicle (`chronicleScreen.ts`). Its door shows only once the
+   * game has ended, so this is the victory and defeat screen's way to it.
+   */
+  openChronicle?: () => void;
   onOpen?: () => void;
 }
 
@@ -668,7 +674,9 @@ export function createVictoryScreen(options: VictoryScreenOptions): VictoryScree
   const resultLine = element('p', 'standings-line');
   const tierLineNode = element('p', 'standings-tier');
 
-  /** The two doors beside the Abacus's. */
+  /** The Chronicle's door: shown only once the game has ended (`drawHead`). */
+  const chronicleDoor = element('button', 'st-door');
+  /** The doors beside the Abacus's. */
   const doors = drawDoors();
 
   sheet.insertBefore(band, sheet.firstChild);
@@ -695,12 +703,24 @@ export function createVictoryScreen(options: VictoryScreenOptions): VictoryScree
       options.toTitle();
     });
 
+    // The Chronicle: the game's figures turn by turn, offered once the game
+    // has ended. This screen is shut first, as for the title.
+    chronicleDoor.type = 'button';
+    chronicleDoor.textContent = 'The Chronicle';
+    chronicleDoor.hidden = true;
+    chronicleDoor.addEventListener('click', () => {
+      shell.close();
+      options.openChronicle?.();
+    });
+
+    if (options.openChronicle !== undefined) row.append(chronicleDoor);
     row.append(stay, title);
     return row;
   }
 
   /** The line under the title, the tier and the turn. */
   function drawHead(at: VictoryPage): void {
+    chronicleDoor.hidden = !chronicleOffered(options.getState());
     resultLine.classList.toggle('is-won', at.head.won);
     resultLine.replaceChildren();
     for (const part of at.head.parts) {

@@ -177,31 +177,6 @@
     "startBiasRadius": 4,
     "startFurnishRadius": 3
   },
-  "veins": {
-    "share": 0,
-    "kinds": [
-      {
-        "resource": "richOre",
-        "weight": 62
-      },
-      {
-        "resource": "iron",
-        "weight": 26
-      },
-      {
-        "resource": "gems",
-        "weight": 5
-      },
-      {
-        "resource": "silver",
-        "weight": 4
-      },
-      {
-        "resource": "gold",
-        "weight": 3
-      }
-    ]
-  },
   "starts": {
     "spacingFactor": 0.55,
     "minDistance": 10,

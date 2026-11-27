@@ -118,11 +118,11 @@ describe("the bead catalogue", () => {
 
   it("contains the current wager and endgame grants", () => {
     const live = BEAD_GRANT_IDS;
+    // The three building beads (The Star Chart, The Turning Heavens, The
+    // Codex) left in the age IV build of 2026-11-27: their buildings became
+    // alchemy buildings that grant no bead.
     expect(live).toEqual([
       "theGoldenBead",
-      "theStarChart",
-      "theTurningHeavens",
-      "theCodex",
       "theWagerOfArms",
       "theWagerOfTheMuse",
       "theWagerOfTheLamp",
@@ -373,15 +373,17 @@ describe("every award reaches the caller", () => {
     const state = flatState();
     plant(state, 0, 4, 4);
     const mark = state.players[0]!.beads.length;
-    const award = awardBeadGrant(state, 0, "theCodex");
-    expect(award?.name).toBe("The Codex");
+    // The Codex left with its building in the age IV build of 2026-11-27, so
+    // the grant is The Panacea's, another bead an empire takes once.
+    const award = awardBeadGrant(state, 0, "beadPanacea");
+    expect(award?.name).toBe("The Panacea");
     expect(beadsAwarded(state.players[0]!, mark).map((one) => one.id)).toEqual([
-      "theCodex",
+      "beadPanacea",
     ]);
     // Once per empire, and on the world's register with the seat that took it.
-    expect(awardBeadGrant(state, 0, "theCodex")).toBeNull();
+    expect(awardBeadGrant(state, 0, "beadPanacea")).toBeNull();
     expect(state.beads.claimed.map((claim) => claim.id)).toEqual([
-      "theCodex",
+      "beadPanacea",
     ]);
   });
 });

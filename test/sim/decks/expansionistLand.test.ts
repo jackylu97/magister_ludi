@@ -243,8 +243,10 @@ const SIM_SOURCES = import.meta.glob('../../../src/sim/**/*.ts', {
   import: 'default',
 }) as Record<string, string>;
 
-describe('the Expansionist batch E3: the two new tile fields', () => {
-  it('writes `Tile.marks` only in `markHex`, and `Tile.surfacedBy` only in `prospectAt`', () => {
+describe('the Expansionist batch E3: the tile field', () => {
+  // `Tile.surfacedBy`, the second field of this batch, left with the Survey
+  // action on 2026-11-27, so nothing in the simulation may write it.
+  it('writes `Tile.marks` only in `markHex`, and `Tile.surfacedBy` nowhere', () => {
     const marks: string[] = [];
     const surfaced: string[] = [];
     for (const [path, text] of Object.entries(SIM_SOURCES)) {
@@ -252,7 +254,7 @@ describe('the Expansionist batch E3: the two new tile fields', () => {
       if (/\.surfacedBy\s*=[^=]/.test(text)) surfaced.push(path.replace('../../../', ''));
     }
     expect(marks).toEqual(['src/sim/map.ts']);
-    expect(surfaced).toEqual(['src/sim/improvements.ts']);
+    expect(surfaced).toEqual([]);
   });
 });
 
@@ -263,7 +265,7 @@ describe('the Expansionist batch E3: the words', () => {
     ]);
     expect(said('theWatercourses')).toEqual(['+2 production on every hex with a Farm beside fresh water']);
     expect(said('theAgeOfImprovement')).toEqual([
-      'what your other Orders pay on improved hexes is +100% more',
+      'what your other Orders and your Doctrines, wonders and great people pay on improved hexes is +100% more',
     ]);
     expect(said('commerceOpenMarket')).toEqual([
       'your farms joined to a farm on fresh water by a chain of your farms count as having fresh water',

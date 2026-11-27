@@ -932,7 +932,7 @@
       "type": "civic",
       "line": "none",
       "flavor": "Travellers came a long way to see seven things, and paid for their supper at every one.",
-      "text": "+5% culture and science for each wonder you hold, at most +30%.",
+      "text": "+3% culture and science for each wonder you hold.",
       "effects": [
         {
           "kind": "pays",
@@ -940,9 +940,8 @@
           "basis": "count",
           "count": "wonders",
           "to": "culture",
-          "percent": 5,
-          "stage": "city",
-          "max": 6
+          "percent": 3,
+          "stage": "city"
         },
         {
           "kind": "pays",
@@ -950,9 +949,8 @@
           "basis": "count",
           "count": "wonders",
           "to": "science",
-          "percent": 5,
-          "stage": "city",
-          "max": 6
+          "percent": 3,
+          "stage": "city"
         }
       ],
       "note": "A wonder you captured counts."
@@ -1511,7 +1509,7 @@
       "decks": [
         "magisterial"
       ],
-      "band": 3,
+      "band": 4,
       "rarity": "rare",
       "type": "wildcard",
       "line": "none",
@@ -1772,7 +1770,7 @@
       "decks": [
         "magisterial"
       ],
-      "band": 3,
+      "band": 4,
       "rarity": "rare",
       "type": "wildcard",
       "line": "none",

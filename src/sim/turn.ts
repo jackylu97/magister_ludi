@@ -154,6 +154,7 @@ import { type GuildReport, runGuilds } from "./guilds";
 import { type BeadAward, beadMarks, beadsSince, runWorldClock } from "./beads";
 import { runWagers } from "./wagers";
 import { runCensus } from "./census";
+import { recordChronicle } from "./chronicle";
 import { type CommissionReport, runCommissions } from "./commissions";
 import type { TechAge } from "./techData";
 import { runRenown } from "./renown";
@@ -998,6 +999,19 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
       settleGreatWorkMilestones(state);
       settleProjections(state, state.turn + 1);
     },
+  },
+  {
+    name: "chronicle",
+    // One row of figures for each empire still in the game: the score, the six
+    // yields a turn, towns, citizens, beads and wonders (`chronicle.ts`). The
+    // end of a game draws them as a chart. No rule reads the rows.
+    //
+    // The position is a rules decision. It is after every phase that can change
+    // one of the figures (the yields, growth, the wagers and the census, the
+    // borders, the wild, unrest and the projections), so a row is the turn as
+    // it ended. The two phases below it move no figure: one wakes sleepers and
+    // the other redraws the fog.
+    run: recordChronicle,
   },
   {
     name: "wakeSleepers",

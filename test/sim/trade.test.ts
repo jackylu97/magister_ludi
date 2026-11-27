@@ -1480,10 +1480,11 @@ describe('a road', () => {
     expect(snapMovement(1 / 3 + 1 / 3 + 1 / 3)).toBe(1);
   });
 
-  it('pays no coin for the goods at either end under The Golden Roads (batch TT1)', () => {
+  it('pays a flat +3 gold and no coin for the goods at either end under The Golden Roads', () => {
     // Batch E gave The Golden Roads a coin for every luxury at a road's two
-    // ends. Batch TT1 cut it (`docs/flags.md` (iiiiiii)); the node keeps its
-    // extra route, and the goods on a road pay its gold nothing.
+    // ends. Batch TT1 cut it (`docs/flags.md` (iiiiiii)), and the goods on a
+    // road pay its gold nothing. The age IV build of 2026-11-27 gave every
+    // route a flat +3 gold, whatever goods stand at its ends.
     const state = bareState(20, 9);
     const from = foundCityAt(state, 0, at(state, 4, 4));
     const to = foundCityAt(state, 0, at(state, 14, 4));
@@ -1497,7 +1498,12 @@ describe('a road', () => {
     const bare = gold();
     playerById(state, 0)!.techsResearched.push('theSilkRoad');
     bumpRevision(state);
-    expect(gold()).toBe(bare);
+    expect(gold()).toBe(bare + 3);
+    // The same +3 with no goods at either end.
+    at(state, 4, 4).resource = undefined as never;
+    at(state, 14, 4).resource = undefined as never;
+    bumpRevision(state);
+    expect(gold()).toBe(bare + 3);
   });
 
   it('costs a fifth under Interior Lines’ road rule, and a third before it — the four readers agree', () => {

@@ -18,7 +18,7 @@
           "per": 2
         }
       ],
-      "band": 4,
+      "band": 3,
       "text": "+1 culture for every two citizens in your empire.",
       "rarity": "common",
       "type": "civic"
@@ -37,7 +37,7 @@
           "publicWork": true
         }
       ],
-      "band": 3,
+      "band": 4,
       "text": "Your public works yield twice as much.",
       "rarity": "uncommon",
       "type": "economic"
@@ -1487,27 +1487,25 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Every name in the book is a town that somebody walked out to found.",
-      "text": "+3% production and gold for every town you have founded this game, at most +30%.",
+      "text": "+2% production and gold for every town you have founded this game.",
       "effects": [
         {
           "kind": "pays",
           "where": "empire",
           "basis": "count",
           "to": "production",
-          "percent": 3,
+          "percent": 2,
           "stage": "empire",
-          "count": "citiesFounded",
-          "max": 10
+          "count": "citiesFounded"
         },
         {
           "kind": "pays",
           "where": "empire",
           "basis": "count",
           "to": "gold",
-          "percent": 3,
+          "percent": 2,
           "stage": "empire",
-          "count": "citiesFounded",
-          "max": 10
+          "count": "citiesFounded"
         }
       ]
     },
@@ -1800,17 +1798,18 @@
       "decks": [
         "expansionist"
       ],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "rarity": "rare",
       "type": "wildcard",
       "flavor": "Every field drained, every road straightened, every mill rebuilt.",
-      "text": "The bonuses your Orders give to improved tiles are doubled.",
+      "text": "The bonuses your cards give to improved tiles are doubled. This includes Doctrines, wonders and great people.",
       "effects": [
         {
           "kind": "cardYieldAmplifier",
           "yield": "all",
           "percent": 100,
+          "reads": "allCards",
           "on": {
             "test": "improved"
           }
@@ -1949,7 +1948,7 @@
       "decks": [
         "expansionist"
       ],
-      "band": 4,
+      "band": 3,
       "line": "none",
       "rarity": "common",
       "type": "civic",

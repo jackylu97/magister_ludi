@@ -35,8 +35,8 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 | Tier 0 | 8 | 0 | 0 | 8 |
 | Tier I | 17 | 0 | 0 | 17 |
 | Tier II | 23 | 0 | 0 | 23 |
-| Tier III | 14 | 0 | 0 | 14 |
-| Tier IV | 10 | 0 | 0 | 10 |
+| Tier III | 12 | 0 | 0 | 12 |
+| Tier IV | 12 | 0 | 0 | 12 |
 | Tier V | 1 | 0 | 0 | 1 |
 | All | 73 | 0 | 0 | 73 |
 | Shared | 23 | 0 | 0 | 23 |
@@ -48,8 +48,8 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 | Tier 0 | 1 | 3 | 3 | 1 |
 | Tier I | 1 | 5 | 10 | 1 |
 | Tier II | 1 | 4 | 13 | 5 |
-| Tier III | 0 | 3 | 4 | 7 |
-| Tier IV | 0 | 3 | 5 | 2 |
+| Tier III | 0 | 3 | 4 | 5 |
+| Tier IV | 0 | 3 | 5 | 4 |
 | Tier V | 0 | 0 | 0 | 1 |
 | All | 3 | 18 | 35 | 17 |
 | Shared | 1 | 2 | 15 | 5 |
@@ -130,7 +130,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Honoured Dead** | uncommon | implemented | Gains +5 science and +5 production in your capital each time you gain a great person. | Civic |
 | **Commission: The Patron's Gallery** | uncommon | implemented | Goal: hold three great-person works. Reward: a free great-person draft and 200 culture. | Wildcard |
 | **The Quarter of Masters** | common | implemented | A great-person work beside another great-person work gives +4 culture and +4 production. | Civic |
-| **The Seven Sights** | uncommon | implemented | +5% culture and science for each wonder you hold, at most +30%. | Civic |
+| **The Seven Sights** | uncommon | implemented | +3% culture and science for each wonder you hold. | Civic |
 | **The Golden Age** | rare | implemented | Completing a wonder gives your cities +25% production and culture for ten turns. A later one restarts the ten turns. | Civic |
 | **Commission: The Envious Eye** | uncommon | implemented | Goal: complete two wonders. Reward: when a rival finishes a wonder you were building, your production is not lost and applied to the next item. | Economic |
 | **The Accessions Register** | uncommon | implemented | Each card you draft grants your capital production equal to half the culture its hand cost. | Economic |
@@ -157,10 +157,8 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
 | **The Changing Council** | rare | implemented | Each Order you seat while this is active adds +2 culture and +2 production in your capital. Orders are locked for two turns. | Wildcard |
-| **The Second Summons** | rare | implemented | Your great people may act twice. | Wildcard |
 | **The Boule** | uncommon | implemented | +2% science and culture for each card you have seated. | Civic |
 | **The Universal Genius** | rare | implemented | Your great people may act, and then still lay their work. Each leaves one legacy. | Civic |
-| **The Divine Proportion** | rare | implemented | The bonuses your cards give great-person works are doubled. | Wildcard |
 | **The Masters' Domain** | uncommon | implemented | Worked great-person works give +6 food and +6 production. | Economic |
 | **Commission: The Paradise Garden** | rare | implemented | Goal: have one town work three great-person works. Reward: each great-person work gives +2 of its own yield for each other work in its town. | Wildcard |
 | **Magnificence** | rare | implemented | You may buy a wonder you are building with culture, one culture for each hammer it still needs. | Economic |
@@ -198,6 +196,8 @@ Tiers III and IV have no Military cards. Earlier tiers and the partner deck supp
 | **The Polymath's Study** | rare | implemented | Your towns gain +8% science and production for each different deck among the cards you hold, at most +40%. | Civic |
 | **The Grand Retrospective** | rare | implemented | On draft: gain 40 culture, science and production for each wonder, great-person work and Order you hold. | Civic |
 | **The Nine Jewels** | rare | implemented | On draft: gain two free great-person drafts. | Civic |
+| **The Second Summons** | rare | implemented | Your great people may act twice. | Wildcard |
+| **The Divine Proportion** | rare | implemented | The bonuses your cards give great-person works are doubled. | Wildcard |
 
 ## Tier V
 

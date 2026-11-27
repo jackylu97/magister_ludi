@@ -68,9 +68,10 @@ describe('the resource table', () => {
     // Table order is iteration order and therefore part of every seeded outcome,
     // so each kind is asserted in order rather than sorted.
     //
-    // **Rich ore is last on purpose** (the vein pass, 2026-09-02). It is the
-    // one row nothing scatters — `ResourceDef.buried`, filtered out of the
-    // surface draw's own table — and appending it rather than filing it beside
+    // **Rich ore is last on purpose** (2026-09-02). It is the one row nothing
+    // places (`ResourceDef.buried`, filtered out of the surface draw's own
+    // table; the Survey action that dug it up was removed on 2026-11-27), and
+    // appending it rather than filing it beside
     // the other minerals is what keeps every seed's surface bit-identical: the
     // draw walks `resourcesOfKind('bonus')` in order, and a row inserted in the
     // middle would have moved every wheat field in the game.

@@ -1,4 +1,5 @@
 import type { GreatWorkProgress, GreatWorkEvent, WorkYield } from './greatWorkData';
+import type { ChronicleRow } from './chronicle';
 import { addWagerCount, wagerSetupCopy, type WagerSetup, type WagerBook } from './wagerMilestoneData';
 import { collectMilestoneAwards } from './wagers';
 import { openMilestoneAge } from './wagerMilestones';
@@ -716,7 +717,21 @@ import {
 // Great Stelae of Aksum grant two each. No field joins the state.
 // Version 274 combines those rules with Age V, the Great Work and calibrated
 // wagers. Both development branches used 273, so neither format may load here.
-export const SCHEMA_VERSION = 274;
+// Version 275: the Survey action is removed (the user's ruling of 2026-11-27,
+// `docs/plans/age-four-and-tiers-build-2026-11-27.md`, batch 3). The command
+// `prospect` is gone, and `Tile.vein`, `Tile.surveyed` and `Tile.surfacedBy`
+// leave the state. A v274 save does not load here. Start a new game. The same
+// version carries the rest of that build's rows: the age IV buildings and
+// technologies, the production ladder of improvements, the three alchemy
+// buildings that replace the bead buildings, and the card tiers.
+// Version 276: `GameState.chronicle` joins the state (the user's ruling of
+// 2026-11-27, `docs/flags.md`, "Ledger and Census, final design"). A new phase
+// at the end of each turn, `chronicle` (`src/sim/chronicle.ts`), adds one row:
+// eleven whole numbers for each empire still in the game. No rule reads it, so
+// a v275 log replays to the same outcomes, with the rows added. The version
+// moves because the phase raises the revision once more each turn. The field
+// is optional: a state with no list starts one at its next turn.
+export const SCHEMA_VERSION = 276;
 
 /**
  * One effect that expires on a city or a unit
@@ -3909,6 +3924,18 @@ export interface GameState {
    */
   census: CensusRegister;
   /**
+   * **The chronicle**: one row for each turn that has ended, oldest first. Each
+   * row holds eleven whole numbers for every empire still in the game (the
+   * score, the six yields a turn, towns, citizens, beads and wonders). The end
+   * of a game draws them as a chart (`src/ui/chronicleScreen.ts`).
+   *
+   * Written in one place, the `chronicle` phase (`recordChronicle`,
+   * `chronicle.ts`), and read by no rule. Optional because a state made before
+   * schema 276 has no list: the writer starts one at the next turn, so such a
+   * game shows the chronicle from that turn on.
+   */
+  chronicle?: ChronicleRow[];
+  /**
    * The winner, once there is one; `null` while the game is live.
    *
    * **One field, two ways to reach it** (Entry VI.3): the last empire standing
@@ -4237,6 +4264,8 @@ export function newGame(config: GameConfig): GameState {
     // (batch C1), and it is drawn *here* — after the decks above — so the
     // opening hands are unmoved and only what follows the first census shifts.
     census: newCensusRegister(rng, RULES.game.startingTurn),
+    // No turn has ended, so the chronicle has no rows.
+    chronicle: [],
     winnerId: null,
   };
   placeStartingUnits(state, normalized.players);

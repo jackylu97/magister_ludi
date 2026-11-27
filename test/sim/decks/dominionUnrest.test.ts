@@ -211,16 +211,17 @@ describe('Dominion D4: the counts over this game', () => {
     expect(wild.enemiesKilled).toBeUndefined();
   });
 
-  it('Spear-won Land pays +5% for every town captured, with no cap', () => {
-    // Batch DS2 cut the +30% cap: conquest limits itself.
+  it('Spear-won Land pays +3% for every town captured, with no cap', () => {
+    // Batch DS2 cut the +30% cap: conquest limits itself. The age IV build of
+    // 2026-11-27 cut the rate from +5% to +3%.
     const { state, home } = captured({ orders: ['spearWonLand'] });
     expect(playerById(state, 0)!.citiesCaptured).toBe(1);
-    expect(percentOf(state, home, 'production')).toBe(5);
-    expect(percentOf(state, home, 'science')).toBe(5);
+    expect(percentOf(state, home, 'production')).toBe(3);
+    expect(percentOf(state, home, 'science')).toBe(3);
     playerById(state, 0)!.citiesCaptured = 20;
     touch(state);
-    expect(percentOf(state, home, 'science')).toBe(100);
-    expect(percentOf(state, home, 'production')).toBe(100);
+    expect(percentOf(state, home, 'science')).toBe(60);
+    expect(percentOf(state, home, 'production')).toBe(60);
   });
 });
 
@@ -352,7 +353,7 @@ describe('Dominion D4: the words', () => {
       'pacifying a city grants science equal to 20 times its population',
     ]);
     expect(said('spearWonLand')).toEqual([
-      '+5% production and +5% science per city you have captured this game',
+      '+3% production and +3% science per city you have captured this game',
     ]);
     expect(said('theBakufu')).toEqual([
       '+25% production, +25% science and +25% culture in every city with a Citadel',

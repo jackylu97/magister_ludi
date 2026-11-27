@@ -9,8 +9,8 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | Tier 0 | 15 | 0 | 0 | 15 | 0 |
 | Tier I | 19 | 0 | 0 | 19 | 1 |
 | Tier II | 20 | 0 | 0 | 20 | 2 |
-| Tier III | 22 | 0 | 0 | 22 | 1 |
-| Tier IV | 9 | 0 | 0 | 9 | 0 |
+| Tier III | 23 | 0 | 0 | 23 | 1 |
+| Tier IV | 8 | 0 | 0 | 8 | 0 |
 | Tier V | 1 | 0 | 0 | 1 | 0 |
 | All | 86 | 0 | 0 | 86 | 4 |
 | Shared | 28 | 0 | 0 | 28 | 1 |
@@ -20,8 +20,8 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | Tier 0 | 1 | 7 | 7 | 0 |
 | Tier I | 2 | 9 | 7 | 1 |
 | Tier II | 1 | 9 | 9 | 1 |
-| Tier III | 1 | 12 | 5 | 4 |
-| Tier IV | 1 | 3 | 4 | 1 |
+| Tier III | 2 | 11 | 7 | 3 |
+| Tier IV | 0 | 4 | 2 | 2 |
 | Tier V | 0 | 0 | 0 | 1 |
 | All | 6 | 40 | 32 | 8 |
 | Shared | 5 | 11 | 10 | 2 |
@@ -110,8 +110,8 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | **The Bonded Warehouses** | uncommon | implemented | Hexes on or beside a customs house gain +2 production and +2 gold. | Economic |
 | **The Merchant Consuls** | uncommon | implemented | On draft: choose a great merchant. | Civic |
 | **The Weigh House** | uncommon | implemented | A customs house gains +3 gold and +3 production for each improved resource beside it. | Economic |
-| **The Spice Exchange** | rare | implemented | Every city gains +4% science and +4% culture for each different luxury you hold, at most +32%. | Civic |
-| **Names in Stone** | rare | implemented | +1% science and culture for every 200 gold you have spent buying this game, at most +30%. | Civic |
+| **The Spice Exchange** | rare | implemented | Every city gains +2% science and +2% culture for each different luxury you hold. | Civic |
+| **Names in Stone** | rare | implemented | +1% science and culture for every 400 gold you have spent buying this game. | Civic |
 | **The Sea Lords** | rare | implemented | Coastal towns work water hexes one ring further out. | Economic |
 | **The Mint Charter** | uncommon | implemented | Unlocks the Coinworks. It gives +2 gold and +1 merchant renown a turn. Its town gains culture equal to 10% of its gold. | Economic |
 
@@ -142,14 +142,15 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | **The Stato da Mar** | uncommon | implemented | Water hexes pay twice their yields. | Economic |
 | **Commission: The Harbour League** | uncommon | implemented | Goal: hold five towns with a Harbour. Reward: water hexes gain +1 science and +1 culture. | Wildcard |
 | **The Free Ports** | common | implemented | Towns with a Harbour gain +20% production and culture. | Economic |
+| **The Herring Fleets** | uncommon | implemented | Coast hexes gain +2 culture and +1 production. | Civic |
+| **The Wooden Walls** | uncommon | implemented | Your ships gain +4 strength and +1 movement. | Military |
+| **The Feitorias** | uncommon | implemented | Each town holding your trading post gives you +1 science and +1 culture for every two of its citizens. | Civic |
 | **The Gilded Scaffold** | rare | implemented | You may buy world wonders with gold. | Economic |
 | **The Return Leg** | rare | implemented | Your trade routes between your own towns also pay their origin everything they pay their destination. | Economic |
 | **The Monopoly** | rare | implemented | For each luxury that only you hold, every town gains +5 gold and +3 culture. | Economic |
-| **The Money Lenders** | rare | implemented | Earn interest equal to 4% of your treasury each turn, with no cap. | Economic |
 | **A Court of Merchants** | rare | implemented | Gain +50% renown, but great-person offers contain only Great Merchants. | Civic |
 | **Merchant Princes** | rare | implemented | You may buy great-person drafts with gold. | Civic |
 | **The Company of the Staple** | rare | implemented | Your great merchants may act twice. | Civic |
-| **The Double Entry** | rare | implemented | Cards that pay when you buy something pay twice. | Wildcard |
 | **The Grain Barges** | uncommon | implemented | Your domestic trade routes pay their destination +1 food and +1 production for every three citizens of their origin. | Economic |
 | **The Goldsmiths' Charter** | uncommon | implemented | Unlocks the Gilded Hall, a building you buy with gold. It gives +6 gold, +2 culture and +1 merchant renown a turn. | Economic |
 
@@ -168,14 +169,13 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
 | **The World's Exchange** | uncommon | implemented | +20% to Great Work points sent by your towns per empire you trade with. | Economic |
-| **The Feitorias** | uncommon | implemented | Each town holding your trading post gives you +1 science and +1 culture for every two of its citizens. | Civic |
-| **The Herring Fleets** | uncommon | implemented | Coast hexes gain +2 culture and +1 production. | Civic |
-| **The Wooden Walls** | uncommon | implemented | Your ships gain +6 strength and +1 movement. | Military |
 | **Bought and Paid For** | rare | implemented | +2% production and culture for each building you have bought with gold or faith, at most +30%. | Civic |
 | **The Great Loan** | rare | implemented | On draft: gain twenty turns of gold income. Your towns make 25% less gold for forty turns. | Economic |
 | **The World's Fair** | rare | implemented | Goal: trade with four empires. Reward: your trade routes to other empires pay twice as much. | Wildcard |
 | **The Casa da Índia** | rare | implemented | Your cards count every copy of a luxury you hold. Extra copies pay the luxury's yields but give no extra innate happiness. | Economic |
 | **Money at Work** | rare | implemented | Every town gains +1 science for every 20 gold you make each turn. | Civic |
+| **The Double Entry** | rare | implemented | Cards that pay when you buy something pay twice. | Wildcard |
+| **The Money Lenders** | rare | implemented | Earn interest equal to 4% of your treasury each turn, with no cap. | Economic |
 
 ## Tier V
 

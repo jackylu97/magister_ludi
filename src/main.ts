@@ -77,7 +77,6 @@ import {
   describeOccupant,
   describeOwner,
   describeTile,
-  describeSurvey,
   describeWater,
   foundingCostRow,
   siteReasons,
@@ -132,6 +131,7 @@ import { defaultWagerSetup } from './sim/wagerMilestoneData';
 import { renderGreatWorkPanel } from './ui/greatWorkPanel';
 import { type BeadsScreen, createBeadsScreen, isGoldenBead } from './ui/beadsScreen';
 import { type VictoryScreen, createVictoryScreen, wonByOpus } from './ui/victoryScreen';
+import { type ChronicleScreen, createChronicleScreen } from './ui/chronicleScreen';
 import { type AgePlate, agePlateReading, createAgePlate } from './ui/agePlate';
 import { type WonderPlate, type WonderPlateReading, createWonderPlate, wonderPlateReading } from './ui/wonderPlate';
 import { type OpusClose, createOpusClose, opusCloseReading } from './ui/opusClose';
@@ -213,12 +213,7 @@ import { personOf } from './sim/greatPeople';
 import { greatPersonDef } from './sim/greatPeopleData';
 import { FAMILY_EMBLEM, TIER_ACCENT, TIER_NAME } from './ui/greatPersonFace';
 import { type ReliquaryScreen, createReliquaryScreen } from './ui/reliquaryScreen';
-import {
-  type LedgerScreen,
-  createLedgerHistory,
-  createLedgerScreen,
-  ledgerSample,
-} from './ui/ledgerScreen';
+import { type LedgerScreen, createLedgerScreen } from './ui/ledgerScreen';
 import {
   type GreatPersonCeremony,
   createGreatPersonCeremony,
@@ -532,10 +527,10 @@ const tradeBodyEl = requireElement<HTMLElement>('trade-body');
    age deals its bars, and by nothing else (`docs/wager.md` §2). */
 const wagerOverlayEl = requireElement<HTMLElement>('wager-overlay');
 const wagerBodyEl = requireElement<HTMLElement>('wager-body');
-/* The census sheet — raised by the End Turn blocker on the turn after the
-   clerks have counted, and by nothing else (`docs/wager.md` §10). */
+/* The census scroll: raised by the End Turn blocker on the turn after a
+   census is taken, and by nothing else (`docs/wager.md` §10). The sheet builds
+   the scroll inside the overlay. */
 const censusOverlayEl = requireElement<HTMLElement>('census-overlay');
-const censusBodyEl = requireElement<HTMLElement>('census-body');
 /* The leader's sheet (batch L2b, re-aimed in L6b): the record of what your civ
    does, behind the empire drawer's Leader row and `L`. Its draft retired with
    the deck. */
@@ -579,6 +574,13 @@ const opusCloseOverlayEl = requireElement<HTMLElement>('opus-close-overlay');
    from the corner panel's Standings mark or `S` on any other turn. */
 const victoryOverlayEl = requireElement<HTMLElement>('victory-overlay');
 const victoryBodyEl = requireElement<HTMLElement>('victory-body');
+/* The Chronicle: the game's figures turn by turn (`chronicleScreen.ts`).
+   Offered once a game has ended, from the Standings and from the game menu,
+   whose row is shown only then. */
+const chronicleOverlayEl = requireElement<HTMLElement>('chronicle-overlay');
+const chronicleBodyEl = requireElement<HTMLElement>('chronicle-body');
+const menuChronicleRow = requireElement<HTMLElement>('menu-chronicle-row');
+const menuChronicleButton = requireElement<HTMLButtonElement>('menu-chronicle');
 /**
  * Saving and loading: the title screen's Continue and its shelf of recent
  * worlds, the ☰ menu's four verbs, and the load list that all of them open. See
@@ -650,7 +652,6 @@ const infoSite = requireElement<HTMLElement>('info-site');
 const infoYields = requireElement<HTMLElement>('info-yields');
 const infoResource = requireElement<HTMLElement>('info-resource');
 const infoImprovement = requireElement<HTMLElement>('info-improvement');
-const infoSurvey = requireElement<HTMLElement>('info-survey');
 const infoOccupant = requireElement<HTMLElement>('info-occupant');
 const infoUnit = requireElement<HTMLElement>('info-unit');
 
@@ -809,6 +810,8 @@ const menu = createPopover({
     // of its own: its message line reports a moment, and the moment has passed.
     setRestartConfirm(false);
     resetSaveMenu();
+    // The Chronicle's row is offered only once the game has ended.
+    menuChronicleRow.hidden = !(chronicle?.offered ?? false);
   },
 });
 const help = createPopover({
@@ -1046,6 +1049,8 @@ let abacus: AbacusScreen | null = null;
  */
 let beads: BeadsScreen | null = null;
 let victory: VictoryScreen | null = null;
+/* The Chronicle, built in `boot` beside the Standings, which opens it. */
+let chronicle: ChronicleScreen | null = null;
 /* Declared before `controls` for `techTree`'s reason exactly: the controls reach
    it (the End Turn blocker steers here), and it reaches the controls. */
 let statecraft: StatecraftScreen | null = null;
@@ -1081,7 +1086,7 @@ function disposeGameScreens(): void {
   wagerSheet = censusSheet = abacus = beads = reliquary = null;
   ledger = capture = ceremony = meterCards = empireDrawer = null;
   commissionRail = diplomacy = diplomacyOffers = warDispatch = null;
-  leaderSheet = victory = offerCardHolder = triumphSheet = beadSheet = null;
+  leaderSheet = victory = chronicle = offerCardHolder = triumphSheet = beadSheet = null;
   agePlate = wonderPlate = opusClose = endTurnList = problemReport = null;
   notifications = toasts = tutorialBoardAnchor = null;
   tutorialWaits = () => false;
@@ -1089,7 +1094,6 @@ function disposeGameScreens(): void {
   graphicsResetting = false;
   graphicsFallbackNotice = null;
   notificationLog.clear();
-  ledgerHistory.clear();
   clearBeadNews();
   pamphlet.cancel();
   tutorial.close();
@@ -1141,20 +1145,6 @@ let ceremony: GreatPersonCeremony | null = null;
 let capture: CaptureSheet | null = null;
 /* The Ledger, held here for the Reliquary's reason exactly. */
 let ledger: LedgerScreen | null = null;
-
-/**
- * The Ledger's curve, and the one piece of *history* this interface keeps.
- *
- * The simulation stores none and must not grow any for a view
- * (`docs/history/loop-review.md` §3), so the six per-turn totals are sampled here, once
- * per resolved turn, into a capped ring. It lives at module scope rather than
- * inside the screen because it has to outlive every open and shut of the sheet
- * — a player who has never opened the Ledger still wants a curve when they do —
- * and it is emptied in `adoptGame`, because a curve belongs to the game that
- * drew it. It is deliberately not saved: a reloaded game starts its curve at
- * the reload, and the band says so.
- */
-const ledgerHistory = createLedgerHistory();
 
 /**
  * The top bar's meter chips, once `boot` has built them. A holder for the same
@@ -1369,6 +1359,9 @@ menuCompendiumButton.addEventListener('click', () => {
   menu.close();
   compendium.open();
 });
+/* The menu's door to the Chronicle, shown once the game has ended. Opening a
+   screen closes the cards, the menu among them (`screenRegistry.ts`). */
+menuChronicleButton.addEventListener('click', () => chronicle?.open());
 /* **Where the keyboard goes when the book closes.** The shell gives it back to
    the book's trigger, the menu row, which is hidden by then, so focus would
    fall to the page. ☰ is the door the book is reached through in a game, so it
@@ -1453,6 +1446,9 @@ screens.register(held('reliquary', 'screen', () => reliquary));
 screens.register(held('ledger', 'screen', () => ledger));
 screens.register(held('capture', 'screen', () => capture));
 screens.register(held('standings', 'screen', () => victory));
+// The Chronicle (2026-11-27). "chronicle" already names the card of notices
+// beside End Turn, so this one is named for its chart.
+screens.register(held('chronicleChart', 'screen', () => chronicle));
 screens.register(held('report', 'screen', () => problemReport));
 // The war dispatch is a screen rather than news: it is built last, so its
 // Escape listener runs after every sheet's, and over an open sheet Escape would
@@ -2090,7 +2086,6 @@ function clearInfoRows(): void {
     infoYields,
     infoResource,
     infoImprovement,
-    infoSurvey,
     infoOccupant,
     infoUnit,
   ]) {
@@ -3085,9 +3080,6 @@ async function boot(initial: Game | null): Promise<void> {
       showTileYields(game.state, seat, hover.tile);
       showTileResource(game.state, seat, hover.tile);
       setInfoRow(infoImprovement, describeImprovement(hover.tile));
-      // The survey mark: seatless and gateless, because it is a fact about the
-      // hillside rather than about who is looking at it. See `describeSurvey`.
-      setInfoRow(infoSurvey, describeSurvey(hover.tile));
       // And, with a city screen open, the take a click would make: "Take from
       // Sinope" over a hex another of this seat's towns owns inside the open
       // town's reach (`docs/flags.md` (aaaaaaa)). `controls` decides, through
@@ -4820,11 +4812,7 @@ async function boot(initial: Game | null): Promise<void> {
       // second would otherwise have lost the turn.
       autosave.save(game, Date.now());
       botPreparation.cancel();
-      // And the Ledger's curve takes its reading, at the same clean moment and
-      // for a related reason: this is the one instant where the six totals are
-      // the turn that just resolved rather than a turn being played. One sample
-      // per resolved turn, never per command — see `ledgerScreen.ts`.
-      ledgerHistory.push(ledgerSample(game.state, controls.localPlayerId()));
+      // A Ledger left open shows the turn that just resolved.
       ledger?.refresh();
     },
     onTurnHandedOver: (_turn, research) => {
@@ -5356,7 +5344,6 @@ async function boot(initial: Game | null): Promise<void> {
    */
   censusSheet = createCensusSheet({
     overlay: censusOverlayEl,
-    body: censusBodyEl,
     closeButton: requireElement('census-close'),
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
@@ -5498,14 +5485,9 @@ async function boot(initial: Game | null): Promise<void> {
   gameDisposers.push(() => reliquary?.dispose());
 
   /**
-   * The Ledger: where this turn's yield came from, and which way the curve is
-   * heading.
-   *
-   * The eighth parchment sheet (`ledgerScreen.ts`, `docs/history/loop-review.md` §3),
-   * built on each open off the state and off the session's curve — the one
-   * thing on it that is not derived, and the reason `history` is handed in
-   * rather than held by the screen: the ring outlives every open and belongs to
-   * the game, not to the sheet.
+   * The Ledger: where this turn's yield comes from, one yield at a time
+   * (`ledgerScreen.ts`). Built on each open off the state; nothing on it is
+   * stored. The graphs it used to keep left it on 2026-11-27.
    */
   ledger = createLedgerScreen({
     overlay: ledgerOverlayEl,
@@ -5513,7 +5495,6 @@ async function boot(initial: Game | null): Promise<void> {
     closeButton: requireElement('ledger-close'),
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
-    history: () => ledgerHistory.samples(),
     onOpen: () => screens.opening('ledger'),
   });
   gameDisposers.push(() => ledger?.dispose());
@@ -5868,9 +5849,30 @@ async function boot(initial: Game | null): Promise<void> {
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
     toTitle: () => showLanding(),
+    // The Standings' door to the Chronicle, shown once the game has ended.
+    openChronicle: () => chronicle?.open(),
     onOpen: () => screens.opening('standings'),
   });
   gameDisposers.push(() => victory?.dispose());
+
+  /**
+   * **The Chronicle** (`chronicleScreen.ts`, approved 2026-11-27): the game's
+   * figures turn by turn, one line a leader. Offered once the game has ended,
+   * from the Standings' door and from the game menu's row. Its own doors go to
+   * the Standings and to the title.
+   */
+  chronicle = createChronicleScreen({
+    overlay: chronicleOverlayEl,
+    body: chronicleBodyEl,
+    closeButton: requireElement('chronicle-close'),
+    doors: () => [menuChronicleButton],
+    getState: () => game.state,
+    getPlayerId: () => controls.localPlayerId(),
+    openStandings: () => victory?.open(),
+    toTitle: () => showLanding(),
+    onOpen: () => screens.opening('chronicleChart'),
+  });
+  gameDisposers.push(() => chronicle?.dispose());
 
   /**
    * **Report a problem** (`src/ui/problemReport.ts`), from the game menu: a
@@ -6132,12 +6134,12 @@ async function boot(initial: Game | null): Promise<void> {
   // stands still behind a sheet): the star chart, and every parchment sheet on
   // the shared frame (`.statecraft-overlay`, so a new sheet joins by wearing
   // the class): Religion, Trade, Diplomacy, the Ledger, the Reliquary, the
-  // Bead Race, the Compendium, the wager, the Leader sheet, the census, the
-  // standings and "A town has fallen". The loading sheet wears the class too
+  // Bead Race, the Compendium, the wager, the Leader sheet, the standings and
+  // "A town has fallen". The loading sheet wears the class too
   // and is left out: it is up while a game is built, not while one is played.
   // The cards an event raises (an offer, a Triumph, a bead, a confirm, the age
-  // plate, the war dispatch, the great person's ceremony) are not on the frame
-  // and are left out; so is everything the player uses while watching the
+  // plate, the census scroll, the war dispatch, the great person's ceremony)
+  // are not on the frame and are left out; so is everything the player uses while watching the
   // board (the city screen, the unit card, Buy Tiles, the lens), which is not
   // an overlay at all.
   //
@@ -6272,12 +6274,6 @@ async function boot(initial: Game | null): Promise<void> {
       controls.chop();
       updatePanel(null, renderer.getHover());
     },
-    prospectBlocker: () => controls.prospectBlocker(),
-    prospectTechName: () => controls.prospectTechName(),
-    onProspect: () => {
-      controls.prospect();
-      updatePanel(null, renderer.getHover());
-    },
     repairImprovementBlocker: () => controls.repairImprovementBlocker(),
     onRepairImprovement: () => {
       controls.repairImprovement();
@@ -6386,10 +6382,6 @@ async function boot(initial: Game | null): Promise<void> {
     // A decided game belongs to the game that decided it, and so does every
     // bead taken in it, and the bead news still queued.
     clearBeadNews();
-    // And so does the Ledger's curve: it is a hundred turns of a game that is
-    // over, and a curve carried into the next one would be the same lie as a
-    // chronicle carried across (`notifications.ts`, two lines up).
-    ledgerHistory.clear();
     // The scoreboard's rods are re-strung — the new table may seat different
     // people — but not now: `refresh` only marks them stale, and the rebuild
     // happens on the next open, if there ever is one.

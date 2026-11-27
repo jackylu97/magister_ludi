@@ -1455,9 +1455,14 @@ describe('determinism', () => {
   // only within eight hexes, and camps are founded every three turns. These
   // games hold camps, so both hashes changed. The earlier pair was
   // '4900e09e:190684' and '1060a0b4:190844'.
+  // Version 276 adds `GameState.chronicle`: the new `chronicle` phase adds one
+  // row each turn and raises the revision once more. No move changed. With the
+  // list deleted and the revision lowered by 20, both games print the previous
+  // pair again: '84523a1b:188588' and '57775e65:188110'. The Survey removal
+  // (version 275) changed neither game.
   const RANGED_BOARDS: Record<number, string> = {
-    11: '84523a1b:188588',
-    2026: '57775e65:188110',
+    11: 'd79949b9:191033',
+    2026: '51c6b85f:190555',
   };
 
   for (const seed of [11, 2026]) {

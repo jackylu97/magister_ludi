@@ -205,6 +205,7 @@ import {
   greatRiteShortfall,
   greatRiteUnavailable,
   roadJoinedCities,
+  roadStrength,
 } from '../sim/religion';
 import { RULES } from '../sim/rulesData';
 import { canStopOn, moveProfile, stepCost, transitField, zocField } from '../sim/pathfind';
@@ -213,6 +214,7 @@ import type { City, GameState, Player, Unit } from '../sim/state';
 import { isExploredBy } from '../sim/visibility';
 import {
   anyCardDef,
+  cardPressureRule,
   cardRareWeight,
   expectedHandBags,
   nextDraftCost,
@@ -1811,7 +1813,10 @@ function explainNextRung(
  * **The roads count too** (the ruling of 2026-11-27, which restored pressure
  * along roads): a foreign town joined by road to one of this empire's towns is
  * pressed at any distance once that town follows, so it is reached whatever
- * the range. The fill crosses only hexes this seat has explored
+ * the range. A road presses less than a holy site, so a town reached only by
+ * road counts as the road's strength over the site's (`roadStrength`, a
+ * quarter of a town's strength since the ruling of 2026-11-27), never more
+ * than one town. The fill crosses only hexes this seat has explored
  * (`roadJoinedCities`' `admits`), so a road the seat has never seen joins
  * nothing.
  *
@@ -1835,23 +1840,23 @@ function tideReach(state: GameState, player: Player, ctx: ValueContext): number 
       (city) => city.id,
     ),
   );
+  // A town reached only by road counts as the share of a holy site's pressure
+  // that a road carries (a quarter of a town's strength against a site's
+  // strength), so the reading follows `rules.religion` and this seat's cards.
+  const site = RULES.religion.siteStrength + cardPressureRule(state, player.id, 'siteStrength');
+  const roadShare = site > 0 ? Math.min(1, roadStrength(state, player.id) / site) : 0;
   let reached = 0;
   for (const city of state.cities) {
     if (city.ownerId === player.id) continue;
     if (!isExploredBy(state, player.id, city.col, city.row)) continue;
-    if (byRoad.has(city.id)) {
-      reached += 1;
-      continue;
-    }
     const tile = getTileAt(state.map, city.col, city.row);
     if (!tile) continue;
     const where = tileHex(tile);
-    for (const seat of seats) {
-      if (wrappedDistance(state.map, seat, where) <= range) {
-        reached += 1;
-        break;
-      }
+    if (seats.some((seat) => wrappedDistance(state.map, seat, where) <= range)) {
+      reached += 1;
+      continue;
     }
+    if (byRoad.has(city.id)) reached += roadShare;
   }
   return reached * Math.max(0, ctx.ai.religion.tideShare);
 }

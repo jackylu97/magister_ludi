@@ -61,7 +61,6 @@
     "pillageGold": 25,
     "pillageHeal": 25,
     "chopPerTech": 0.05,
-    "assayGold": 15,
     "hexMarks": {
       "raised": {
         "name": "Raised land",
@@ -395,7 +394,7 @@
     "cityRange": 6,
     "cityStrength": 2,
     "capitalStrengthPercent": 200,
-    "roadStrength": 4,
+    "roadStrengthPercent": 25,
     "routeStrength": 3,
     "missionRange": 12,
     "missionStrengthPercent": 50,

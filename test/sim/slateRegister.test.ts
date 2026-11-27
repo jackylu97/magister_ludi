@@ -266,7 +266,6 @@ const ANNOUNCING = new Set([
   'tech.ts#upgradeUnits',
   'religion.ts#payRiteBuildings',
   'religion.ts#settleReroll',
-  'improvements.ts#prospectAt',
   'greatPeople.ts#greatPersonActAt',
   'empire.ts#collectYields',
   'draft.ts#settleDraft',
@@ -848,7 +847,11 @@ describe('the register of announced writes', () => {
     // yield.
     // Milestone checks run after a command publishes its revision, at the end of
     // map setup, or at the wager phase. Each bead grant publishes its own economy change.
-    expect(importers).toEqual(['cardImpact.ts', 'ledgerFold.ts', 'wagerMilestones.ts']);
+    // `chronicle.ts` (schema 276) asks `readEmpireRates` once a turn from the
+    // `chronicle` phase, on the `wagers` phase's terms: every phase above it has
+    // announced its writes, so the reading is fresh, and the one thing the phase
+    // writes (`GameState.chronicle`) is folded by no tenant and read by no rule.
+    expect(importers).toEqual(['cardImpact.ts', 'chronicle.ts', 'ledgerFold.ts', 'wagerMilestones.ts']);
 
     // And it is a leaf of the simulation: no module in `src/sim` reaches it, so
     // no handler and no phase can ask a `read…` verb through it.

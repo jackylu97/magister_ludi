@@ -251,10 +251,13 @@ describe('the Commerce deck is one deck', () => {
     // at Tier IV: 8 / 13 / 20 / 16 / 11.
     // Batch DS4 adds two rows at Tier 0 (The Pack Trail, The First Caravan):
     // 10 / 13 / 20 / 16 / 11.
-    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([15, 19, 20, 22, 9]);
+    // The age IV build of 2026-11-27 moves The Double Entry and The Money
+    // Lenders from Tier III to Tier IV, and The Herring Fleets, The Wooden
+    // Walls and The Feitorias from Tier IV to Tier III.
+    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([15, 19, 20, 23, 8]);
     const kept = COMMERCE.filter((id) => orderDef(id).retired !== true).map((id) => orderDef(id).band);
     expect([0, 1, 2, 3, 4].map((band) => kept.filter((b) => b === band).length)).toEqual([
-      15, 19, 20, 22, 9,
+      15, 19, 20, 23, 8,
     ]);
     expect(orderDef('civicReceipts' as OrderId).band).toBe(1);
   });

@@ -499,7 +499,7 @@
           "theLongCount"
         ],
         "buildings": [
-          "chartTheStars",
+          "theAlembic",
           "pyramidOfTheSun"
         ]
       },
@@ -788,7 +788,7 @@
         "buildings": [
           "university",
           "houseOfWisdom",
-          "theTurningHeavens"
+          "uraniborg"
         ]
       },
       "flavor": "A school is a city\u2019s second memory."
@@ -846,8 +846,8 @@
       "flavor": "Man and horse, both in iron, both surprised by it."
     },
     "prospecting": {
-      "name": "Geomancy",
-      "glyph": "\ud83e\udea8",
+      "name": "Cartography",
+      "glyph": "\ud83d\uddfa",
       "age": 4,
       "row": 1,
       "cost": 1960,
@@ -856,7 +856,19 @@
         "horology"
       ],
       "unlocks": {},
-      "flavor": "The hill is asked again, and this time it answers."
+      "effects": [
+        {
+          "kind": "authority",
+          "amount": 3
+        },
+        {
+          "kind": "foundingRider",
+          "population": 3,
+          "claims": 3
+        }
+      ],
+      "flavor": "The map is drawn first, and the town is built to fit it.",
+      "note": "Your empire can govern more cities, each city you found after this starts larger and claims more land, and buried antiquities appear on the map."
     },
     "silkRoad": {
       "name": "The Silk Road",
@@ -924,9 +936,6 @@
           "carrack",
           "gunGalley"
         ],
-        "buildings": [
-          "observatory"
-        ],
         "abilities": [
           "oceanGoing"
         ]
@@ -946,11 +955,21 @@
       "effects": [
         {
           "kind": "routeRider",
-          "extra": 1
+          "extra": 2
+        },
+        {
+          "kind": "pays",
+          "where": "route",
+          "gold": 3
+        },
+        {
+          "kind": "rulePercent",
+          "rule": "roadStepCost",
+          "percent": -50
         }
       ],
       "flavor": "No one walks all of it; the cloth does.",
-      "note": "Your empire can run another trade route."
+      "note": "Your empire can run more trade routes, each of your trade routes brings more gold, and your units move further along roads."
     },
     "feudalism": {
       "name": "Castellany",
@@ -985,9 +1004,22 @@
         "units": [
           "inquisitor"
         ],
-        "buildings": []
+        "buildings": [
+          "theConsistory"
+        ]
       },
+      "effects": [
+        {
+          "kind": "unitStat",
+          "stat": "charges",
+          "amount": 1,
+          "class": {
+            "type": "apostle"
+          }
+        }
+      ],
       "flavor": "The question is asked, and it is not really a question.",
+      "note": "Each apostle you make after this has an extra charge. Apostles you have already do not change.",
       "columnShift": 1
     },
     "steel": {
@@ -1028,7 +1060,7 @@
         ],
         "buildings": [
           "alchemicalSociety",
-          "theAlchemicalCodex"
+          "theBookOfFires"
         ]
       },
       "flavor": "The stone is never found; everything else is.",
@@ -1064,7 +1096,9 @@
         "units": [
           "trebuchet"
         ],
-        "buildings": []
+        "buildings": [
+          "observatory"
+        ]
       },
       "flavor": "Weight, argued into flight."
     },

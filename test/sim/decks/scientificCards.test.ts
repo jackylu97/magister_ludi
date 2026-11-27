@@ -193,7 +193,7 @@ const S7: readonly { id: OrderId; band: number; rarity: OrderRarity; type: CardT
     band: 2,
     rarity: 'uncommon',
     type: 'civic',
-    text: "+1% production and culture for each citizen in your capital.",
+    text: "+1% production and culture for every two citizens in your capital.",
   },
   {
     id: 'theCityArchitects',
@@ -244,7 +244,7 @@ describe('the register', () => {
       "newly created military units in every city holding an empire building gain +4 combat strength",
     ]);
     expect(said('theRoundCity')).toEqual([
-      "+1% production and +1% culture per citizen in your capital",
+      "+1% production and +1% culture per 2 citizens in your capital",
     ]);
     expect(said('theCityArchitects')).toEqual([
       "+30% production toward buildings of your current age",
@@ -395,18 +395,19 @@ describe('Tier II', () => {
   });
 
   it('The Round City scales every town from the capital population without a cap', () => {
+    // The age IV build of 2026-11-27: +1% for every two citizens, not each.
     const state = bench();
     const capital = town(state, 0, 4, 5, 6);
     const other = town(state, 0, 12, 5, 15);
     slot(state, 0, 'theRoundCity');
     // The capital's citizens, not the other town's.
-    expect(percentOn(state, capital, 'theRoundCity', 'production')).toBe(6);
-    expect(percentOn(state, capital, 'theRoundCity', 'culture')).toBe(6);
-    expect(percentOn(state, other, 'theRoundCity', 'production')).toBe(6);
-    capital.population = 40;
+    expect(percentOn(state, capital, 'theRoundCity', 'production')).toBe(3);
+    expect(percentOn(state, capital, 'theRoundCity', 'culture')).toBe(3);
+    expect(percentOn(state, other, 'theRoundCity', 'production')).toBe(3);
+    capital.population = 41;
     bumpRevision(state);
-    expect(percentOn(state, capital, 'theRoundCity', 'production')).toBe(40);
-    expect(percentOn(state, other, 'theRoundCity', 'culture')).toBe(40);
+    expect(percentOn(state, capital, 'theRoundCity', 'production')).toBe(20);
+    expect(percentOn(state, other, 'theRoundCity', 'culture')).toBe(20);
   });
 
   it('The City Architects pays for buildings and wonders of the current age', () => {

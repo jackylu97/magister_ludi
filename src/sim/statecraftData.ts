@@ -2178,12 +2178,6 @@ export type TileCondition =
    */
   | { test: 'any'; of: TileCondition[] }
   /**
-   * The hill has been **surveyed** by a prospecting worker or explorer
-   * (`Tile.surveyed`). The Prospectors pays on mines standing on a seam
-   * surfaced this way.
-   */
-  | { test: 'surveyed' }
-  /**
    * **A river runs along one of this hex's edges** (Expansionist batch E3). The
    * Doctrine The Gift of the River asks it: "worked tiles beside a river".
    *
@@ -2212,13 +2206,6 @@ export type TileCondition =
    */
   | { test: 'townCentre'; building?: BuildingId }
   | { test: 'ownCapital' }
-  /**
-   * **The empire reading this hex surfaced a seam here**: its survey struck the
-   * vein (`Tile.surfacedBy`), Expansionist batch E3, The Prospectors. The
-   * empire is the caller's (`GroundFacts.player`); a caller that names none
-   * reads no.
-   */
-  | { test: 'surfaced' }
   /**
    * **A fortified military unit of this empire stands on the hex** (Dominion
    * batch D7: The Farming Garrisons and The Castra). A tile carries no units,
@@ -5553,29 +5540,6 @@ export type WindfallOccasion =
    * what now stands there: The Landmark Bounds asks for a great-person work.
    */
   | 'improvementBuilt'
-  /**
-   * A **vein surfaced** (`prospectAt`, on a strike and only on a strike) — the
-   * Geomancy pass of 2026-09-05.
-   *
-   * `prospect`'s other half, and a member of its own rather than a flag on it
-   * for the reason that occasion's own docblock states so plainly: the survey
-   * pays for the *asking*, because certainty is the thing being bought, and a
-   * rider on it that only fired on a strike would be a second rule about what a
-   * survey is. So the two moments are two occasions on one verb — the hill was
-   * asked, and the hill answered yes — and a card written on either says which
-   * one it means. Fired after the seam has surfaced, so a rider reading the
-   * board sees the ore.
-   */
-  | 'veinFound'
-  /**
-   * A hill **surveyed** (`prospectAt`, the vein pass) — strike or barren.
-   *
-   * The occasion is the *asking*, not the finding, exactly as the assay it pays
-   * is (`rules.improvements.assayGold`). A rider that only paid on a strike
-   * would be a second rule about what a survey is, and the layer's whole thesis
-   * is that certainty is the thing being bought.
-   */
-  | 'prospect'
   /** A laden caravan destroyed (`settleTraderPlunder`, the trade pass). */
   | 'pillageTrader'
   /** A technology completed (`settleResearch`). */
@@ -9612,10 +9576,9 @@ export type PressureRuleId =
   | 'siteStrength'
   | 'cityRange'
   | 'cityStrength'
-  // Restored with pressure along roads (the ruling of 2026-11-27). No card
-  // shifts it today; The Long Road's road half went with the rule on
-  // 2026-11-23 and was not restored.
-  | 'roadStrength'
+  // What a road carries, as a percentage of a town's strength (the ruling of
+  // 2026-11-27: a quarter, and a town's full strength with The Long Road).
+  | 'roadStrengthPercent'
   | 'routeStrength'
   | 'templeOwnPercent'
   | 'bombRange'
@@ -9632,6 +9595,15 @@ export type PressureRuleId =
    */
   | 'rivalPressurePercent';
 
+/**
+ * The kinds of pressure line a `pressureRule` may name in `sources`: the
+ * three that reach far (a road at any distance, a trade route, a mission out
+ * to its range). The Consistory names all three. A new member needs an arm in
+ * `explainPressure`'s walk (`religion.ts`), which reports each kind's sum.
+ */
+export const PRESSURE_SOURCE_KINDS = ['road', 'route', 'mission'] as const;
+export type PressureSourceKind = (typeof PRESSURE_SOURCE_KINDS)[number];
+
 /** A signed shift on one number of the tide. See `PressureRuleId`. */
 interface CardPressureRuleEffect {
   kind: 'pressureRule';
@@ -9643,6 +9615,15 @@ interface CardPressureRuleEffect {
    * of God's city building the Magnum Opus). Absent means every town.
    */
   scope?: CityScope;
+  /**
+   * Which kinds of pressure line the shift applies to. Read only for
+   * `rivalPressurePercent` (`cardRivalPressureBySource`), so a row can weaken
+   * rival pressure along roads, trade routes and missions and leave the rest
+   * alone (The Consistory, the age IV build spec of 2026-11-27). Absent means
+   * every line, a proclamation's lump included. A row with `sources` never
+   * touches a lump, because a lump comes from none of these.
+   */
+  sources?: readonly PressureSourceKind[];
 }
 
 /**
@@ -9785,8 +9766,14 @@ interface CardYieldAmplifierEffect {
    * yield lines from Orders that require or count buildings in a town.
    * `capitalCards` selects recurring payments that Orders and Doctrines
    * direct to a capital.
+   * `allCards` selects the hex lines of Orders, Doctrines, wonders and great
+   * people's legacies, scoped lines included. It needs `on`, and it reaches
+   * hexes only. The user asked for it on The Age of Improvement (2026-11-27):
+   * "the bonuses your cards give to improved tiles are doubled. Includes great
+   * people and wonders and doctrines." It does not raise a hex's own yield or
+   * the yield of a great-person work itself, because no card pays those.
    */
-  reads?: 'followerBeliefs' | 'buildingOrders' | 'capitalCards' | 'purchaseOrders';
+  reads?: 'followerBeliefs' | 'buildingOrders' | 'capitalCards' | 'purchaseOrders' | 'allCards';
   /**
    * **Only on hexes where this holds** (Expansionist batch E3, The Age of
    * Improvement's improved hexes).

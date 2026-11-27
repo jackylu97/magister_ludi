@@ -38,7 +38,13 @@ import {
 import { techGifts } from '../../src/sim/techUnlocks';
 import { compendiumId, compendiumSections } from '../../src/ui/compendium';
 import { techHeadlines } from '../../src/ui/techTree';
-import { abilityConcept, abilityNote, renewalNote, techRuleClauses } from '../../src/ui/techRuleWords';
+import {
+  abilityConcept,
+  abilityNote,
+  renewalNote,
+  techRuleClauses,
+  techRuleFullClauses,
+} from '../../src/ui/techRuleWords';
 import { braceBody, uiSource } from './sourceHelpers';
 
 const BOOK = compendiumSections().flatMap((section) => section.entries);
@@ -75,7 +81,10 @@ const RULE_ROWS: readonly (readonly [TechId, string])[] = [
   ['theWheel', 'Workers +1 charge'],
   ['stateWorkforce', 'Workers +1 charge'],
   ['kingship', 'Authority capacity +3'],
-  ['theSilkRoad', 'Trade routes +1'],
+  // The age IV build of 2026-11-27: The Holy Office's apostle charge. The
+  // Golden Roads' three rules run past the bar, so its face prints the rule's
+  // name (the test below).
+  ['theHolyOffice', 'Apostles +1 charge'],
   // The ruling of 2026-11-27 (`docs/flags.md` part G): Currency grants a route.
   ['currency', 'Trade routes +1'],
   ['printing', 'Trade routes +1'],
@@ -106,6 +115,19 @@ const ABILITY_ROWS: readonly (readonly [TechId, string, string])[] = [
 ];
 
 describe('the spec table’s rows', () => {
+  it('prints the age IV rules of 2026-11-27 as short lines', () => {
+    // Cartography fits under the bar, so its two lines are its face.
+    expect(faceLines('prospecting')).toEqual(['Authority capacity +3', 'New cities +3 citizens, +3 hexes']);
+    // The Golden Roads carries three rules, past the bar: the face names the
+    // rule, and the Rules shelf prints every line.
+    expect(faceLines('theSilkRoad')).toEqual(['The Golden Roads']);
+    expect(techRuleFullClauses('theSilkRoad').map(stripRefs)).toEqual([
+      'Trade routes +2',
+      'Trade routes +3 gold',
+      'Road step cost -50%',
+    ]);
+  });
+
   it('prints each rule as its short line on the face, the hover card and the Compendium', () => {
     for (const [id, line] of RULE_ROWS) {
       expect(faceLines(id), id).toEqual([line]);

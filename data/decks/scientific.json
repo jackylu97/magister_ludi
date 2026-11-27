@@ -107,7 +107,7 @@
       "line": "none",
       "flavor": "Each school kept a workshop for its instruments.",
       "text": "Science buildings give +10% production.",
-      "band": 4,
+      "band": 3,
       "rarity": "common",
       "type": "economic",
       "effects": [
@@ -1215,7 +1215,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Every road runs to the centre, and the centre keeps growing.",
-      "text": "+1% production and culture for each citizen in your capital.",
+      "text": "+1% production and culture for every two citizens in your capital.",
       "effects": [
         {
           "kind": "pays",
@@ -1224,7 +1224,8 @@
           "to": "production",
           "percent": 1,
           "stage": "empire",
-          "count": "capitalPopulation"
+          "count": "capitalPopulation",
+          "per": 2
         },
         {
           "kind": "pays",
@@ -1233,7 +1234,8 @@
           "to": "culture",
           "percent": 1,
           "stage": "empire",
-          "count": "capitalPopulation"
+          "count": "capitalPopulation",
+          "per": 2
         }
       ]
     },
@@ -1386,7 +1388,7 @@
       "decks": [
         "scientific"
       ],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "rarity": "rare",
       "type": "economic",

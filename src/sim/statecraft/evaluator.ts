@@ -188,6 +188,7 @@ import {
   type AmplifierTarget,
   type CardPressureEffect,
   type PressureRuleId,
+  type PressureSourceKind,
   type BehaviorRuleId,
   type CardBuildingYieldPercentEffect,
   type CardPeriodicEffect,
@@ -6460,8 +6461,6 @@ export function tileConditionHolds(
       // hex once and it is never wild.
       return ground?.tendedFields?.some((row) => improvementCountsAs(work, row)) === true;
     }
-    case 'surveyed':
-      return tile.surveyed === true;
     case 'any': {
       for (const inner of on.of) {
         if (tileConditionHolds(tile, inner, paid, beside, turn, ground)) return true;
@@ -6482,10 +6481,6 @@ export function tileConditionHolds(
     case 'townCentre':
       // The Highland Clans (batch DT6): the board's answer, or no.
       return ground?.townCentre?.(tile, on.building) === true;
-    case 'surfaced':
-      // The Prospectors (Expansionist batch E3): this empire's survey struck the
-      // seam here. A caller that names no empire reads no.
-      return ground?.player !== undefined && tile.surfacedBy === ground.player;
     case 'improvement':
       // **Through `improvementCountsAs`, never by comparing the two ids**
       // (batch L8). A card written about a farm is true of a row that *is* a
@@ -6627,7 +6622,7 @@ function resourceSeen(id: ResourceId, ground: GroundFacts | undefined): boolean 
  * caller that holds the board (`groundFactsFor`) and handed to
  * `tileConditionHolds`:
  *
- *   · `player`, the empire asking, for `surfaced` (The Prospectors);
+ *   · `player`, the empire asking;
  *   · `watered`, this empire's farm water (`farmWaterOf`): a farm that counts
  *     as having fresh water by a Qanat beside it or by its law (The Water
  *     Courts). Absent when nothing passes water, which is almost every empire;
@@ -7236,7 +7231,10 @@ export function cardTileLines(state: GameState, playerId: number): CardTileLine[
  *     line cannot be resolved here for exactly the same reason;
  *   · **the scoped tile lines are not amplified either** (`scopedCardTileLines`).
  *     They already name which town they landed in, and a second scope question on
- *     one fold would be two answers to one question.
+ *     one fold would be two answers to one question. The one exception is an
+ *     `allCards` amplifier (The Age of Improvement). It has no scope of its own,
+ *     and `scopedCardTileLines` calls this with `scoped` set, so a scoped line
+ *     on an improved hex is doubled in the town it landed in.
  *
  * The percentage variant is taken off the line's own printed figure and floored
  * per voice, exactly as it is in the ledger folds.
@@ -7250,6 +7248,22 @@ export function cardTileLines(state: GameState, playerId: number): CardTileLine[
  * line on each hex. A row that carries both is pushed as two lines with one
  * label, which the hex fold merges into one entry.
  */
+/**
+ * Whether a tile amplifier raises a hex line that this card put on the ground.
+ *
+ * An Order's line always qualifies. A work multiplier (The Divine Proportion)
+ * also raises a great person's legacy on the work. An `allCards` amplifier (The
+ * Age of Improvement) also raises Doctrines, wonders and every legacy, because
+ * the user ruled that "cards" includes them. A government, a belief, a
+ * technology and a plain building are still out: the user named only these.
+ */
+function tileAmplifierReaches(effect: YieldAmplifier, card: CardId): boolean {
+  if (isOrderId(card)) return true;
+  if (effect.on?.test === 'greatWork' && isGreatPersonId(card)) return true;
+  if (effect.reads !== 'allCards') return false;
+  return isDoctrineId(card) || isGreatPersonId(card) || (isBuildingId(card) && isWonder(card));
+}
+
 function tileAmplifierLines(
   state: GameState,
   playerId: number,
@@ -7258,17 +7272,21 @@ function tileAmplifierLines(
     card: CardId;
     effect: CardPaysEffect & { on: TileCondition };
   }[],
+  scoped = false,
 ): CardTileLine[] {
   const out: CardTileLine[] = [];
   for (const { source, card, effect } of effectsOfKind(state, playerId, 'cardYieldAmplifier')) {
     if (effect.scope !== undefined) continue;
-    // The follower beliefs' reader reaches town lines only.
-    if (effect.reads !== undefined) continue;
+    // The other readers (follower beliefs, buildings, the capital, purchases)
+    // reach town lines only. `allCards` reaches hexes only.
+    if (effect.reads !== undefined && effect.reads !== 'allCards') continue;
+    // A scoped hex line is raised only by an amplifier that reaches every
+    // card. The Age of Improvement must double the Hanging Gardens' farms and
+    // a scoped Order's mines too. The older amplifiers keep their old reach.
+    if (scoped && effect.reads !== 'allCards') continue;
     for (const dressed of found) {
       if (dressed.card === card) continue;
-      // A work multiplier also applies to yields a great person's legacy adds there.
-      const workLegacy = effect.on?.test === 'greatWork' && isGreatPersonId(dressed.card);
-      if (!isOrderId(dressed.card) && !workLegacy) continue;
+      if (!tileAmplifierReaches(effect, dressed.card)) continue;
       // **Only where the amplifier's own tile test holds too** (The Age of
       // Improvement's improved hexes, Expansionist batch E3): the helping lands
       // on the hexes both tests admit.
@@ -7347,7 +7365,12 @@ export function scopedCardTileLines(
   // the flat row this town pays, so the rise is taken of what the town counts.
   const targeted = targetedYieldRises<CardTileLine>(state, city.ownerId, scaleTileYieldLine);
   const lines = tileLinesFrom(found, targeted.record);
-  return [...lines, ...cardTypeRaiseTileLines(state, city.ownerId, found), ...targeted.rises];
+  return [
+    ...lines,
+    ...tileAmplifierLines(state, city.ownerId, found, true),
+    ...cardTypeRaiseTileLines(state, city.ownerId, found),
+    ...targeted.rises,
+  ];
 }
 
 function scaleTileYieldLine(line: CardTileLine, amplifier: YieldAmplifier): CardTileLine | undefined {
@@ -14125,8 +14148,10 @@ export function cardPressureRule(
   for (const entry of effectsOfKind(state, playerId, 'pressureRule')) {
     if (entry.effect.rule !== rule) continue;
     // A scoped row is a fact about one town and is read only with the town in
-    // hand (`cardRivalPressurePercent`).
+    // hand (`cardRivalPressurePercent`). A row that names its kinds of line is
+    // read only with the lines in hand (`cardRivalPressureBySource`).
     if (entry.effect.scope !== undefined) continue;
+    if (entry.effect.sources !== undefined) continue;
     total += entry.effect.delta;
   }
   return total;
@@ -14134,21 +14159,47 @@ export function cardPressureRule(
 
 /**
  * The percentage this town's owner's cards put on **rival** pressure entering
- * it: the belief Inquisition's −30 and the Order The Holy Inquisition's −80 in
- * every town, and the retired The Peace of God's −100 in the city building the
- * Magnum Opus. Summed, floored at −100 by the caller. Read in `rivalShare`
- * (`religion.ts`), which the tide and every lump go through.
+ * it from every source: the belief Inquisition's −30 and the Order The Holy
+ * Inquisition's −80 in every town, and the retired The Peace of God's −100 in
+ * the city building the Magnum Opus. Summed, floored at −100 by the caller.
+ * Read in `rivalShare` (`religion.ts`), which the tide and every lump go
+ * through. A row that names kinds of line (`sources`) is not counted here; see
+ * `cardRivalPressureBySource`.
  */
 export function cardRivalPressurePercent(state: GameState, city: City): number {
   let total = 0;
   for (const entry of effectsOfKind(state, city.ownerId, 'pressureRule')) {
     if (entry.effect.rule !== 'rivalPressurePercent') continue;
+    if (entry.effect.sources !== undefined) continue;
     if (entry.effect.scope !== undefined && !cityScopeAdmits(state, city, entry.effect.scope)) {
       continue;
     }
     total += entry.effect.delta;
   }
   return total;
+}
+
+/**
+ * The percentage this town's owner's cards put on **rival** pressure that
+ * comes by one kind of line, for each kind a row names (`sources`): The
+ * Consistory's −50 on roads, trade routes and missions. Summed per kind. The
+ * caller adds the all-source figure (`cardRivalPressurePercent`) to each, so
+ * the two kinds of row add like any two rows of one rule, and it floors each
+ * sum at −100. Read only in `rivalShare` (`religion.ts`), and only for the
+ * tide: a lump comes by none of these lines.
+ */
+export function cardRivalPressureBySource(
+  state: GameState,
+  city: City,
+): Partial<Record<PressureSourceKind, number>> {
+  const out: Partial<Record<PressureSourceKind, number>> = {};
+  for (const entry of effectsOfKind(state, city.ownerId, 'pressureRule')) {
+    const { effect } = entry;
+    if (effect.rule !== 'rivalPressurePercent' || effect.sources === undefined) continue;
+    if (effect.scope !== undefined && !cityScopeAdmits(state, city, effect.scope)) continue;
+    for (const kind of effect.sources) out[kind] = (out[kind] ?? 0) + effect.delta;
+  }
+  return out;
 }
 
 /** One standing source of pressure a building projects. See `cardPressureSources`. */

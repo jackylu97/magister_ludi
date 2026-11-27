@@ -63,7 +63,6 @@ import {
   improvementYieldDelta,
   isBuilder,
   pillageError,
-  prospectError,
   removeImprovementError,
 } from '../../src/sim/improvements';
 import { type Tile, createMap, getTileAt, raiseImprovement } from '../../src/sim/map';
@@ -275,13 +274,9 @@ describe('the improvement table', () => {
       const def = resourceDef(id);
       const wet = def.validTerrain.every(isWaterTerrain);
       const wants = improvementForResource(id);
-      // **Rich ore is the one row with no improver, and deliberately** (the
-      // vein pass): it pays its yield off the ground the moment a survey turns
-      // it up, so a seam clause would have taken a forested hill the strike
-      // landed on and refused it both the mine (no trees allowed) and the
-      // lumbermill (the seam wants a mine) — a hex nothing could be built on.
-      // "A bonus resource nothing improves stays free" is `improvementErrorAt`'s
-      // own stated rule, and this is the first row that stands on it.
+      // **Rich ore is the one row with no improver.** It is a buried row that
+      // nothing places since the Survey action was removed on 2026-11-27, and
+      // it keeps the rule it had: a bonus resource nothing improves stays free.
       if (def.buried) {
         expect(wants, `${id} is buried and wants nothing`).toBeNull();
         continue;
@@ -456,7 +451,7 @@ describe('buildImprovement', () => {
     expect(unitById(state, person.id)).toBeDefined();
   });
 
-  it('builds, chops, takes out and surveys only with a piece whose charges are for building', () => {
+  it('builds, chops and takes out only with a piece whose charges are for building', () => {
     // The apostle and the inquisitor carry charges for acts of their own, and
     // before tidy batch Z1 the build command took them as workers.
     const state = bareState();
@@ -481,12 +476,11 @@ describe('buildImprovement', () => {
       expect(applyCommand(state, build(0, piece.id, 'farm')).ok, piece.type).toBe(false);
       expect(snapshotState(state), piece.type).toBe(before);
     }
-    // The axe, the take-out and the survey are refused on the same rule.
+    // The axe and the take-out are refused on the same rule.
     tile.feature = 'forest';
     tile.hills = true;
     for (const piece of pieces) {
       expect(chopError(state, piece.id), piece.type).toMatch(/cannot clear features$/);
-      expect(prospectError(state, piece.id), piece.type).toMatch(/cannot survey ground$/);
     }
     tile.feature = 'none';
     tile.improvement = 'farm' as ImprovementId;
@@ -918,9 +912,9 @@ describe('buildImprovement', () => {
         const tile = at(state, 5, 4);
         tile.resource = undefined;
         expect(improvementError(state, worker.id, 'farm')).toBeNull();
-        // "A bonus resource nobody improves stays free" now has a land row
-        // standing on it: rich ore, which a survey turns up and which no
-        // improvement claims (see the table test above for why). Every *other*
+        // "A bonus resource nobody improves stays free" has one land row
+        // standing on it: rich ore, a buried row that nothing places and no
+        // improvement claims (see the table test above). Every *other*
         // unimproved row is still at sea. Pinned as a property of the table, so
         // a second unimproved land row is a decision rather than a drift.
         for (const resource of RESOURCE_IDS) {

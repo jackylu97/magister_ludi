@@ -1,94 +1,79 @@
 import { useFixtures } from '../sim/ledgerScreenFixtures';
 useFixtures();
 /**
- * The Ledger — where this turn's yield comes from, and where the curve goes.
+ * The Ledger: where this turn's yield comes from, one yield at a time.
  *
- * `docs/history/loop-review.md` §3, bands 1 and 2 (band 3 is a labelled hole until the
- * lifetime tally has a schema field). Three kinds of test, and the split is this
- * suite's usual one (`reliquaryScreen.test.ts` says why): the **reading** is a
- * fold over the state and is driven for real, the **register** is a walk over
- * every id the game can hand a breakdown line, and the drawing lives in
- * browser-only code with no jsdom here, so it is asserted by reading the source
- * and the stylesheet.
+ * The simple Ledger (design 2, `docs/flags.md`, the lines on the simple Ledger,
+ * 2026-11-27): six tabs, one list of eleven source headings with one figure each,
+ * and for gold the three costs. Three kinds of test, as before. The **reading**
+ * is a fold over the state and is driven for real. The **register** is a walk
+ * over every id the game can hand a breakdown line. The drawing lives in
+ * browser-only code and this suite has no DOM, so it is checked by reading the
+ * source and the stylesheet, and by the pure builder the screen and the top
+ * bar's card both draw from (`ledgerViewOf`).
  *
- * What is guarded here is not cosmetic. Four things render perfectly and are
- * wrong:
+ * What is guarded here:
  *
- *   1. **The bands disagreeing with the chip that opened them.** The sheet is
- *      reached from the yield strip, so a total that is not `readEmpire`' total
- *      is a sheet contradicting the number the player clicked. Pinned voice by
- *      voice on a real bench.
- *   2. **A source quietly falling to "other".** A card class nobody classified,
- *      or a maintenance label the simulation renamed, does not throw — it grows
- *      the grey slice and tells nobody. So every id in every table is walked,
- *      and every label `explainEmpireGold` can emit is read out of its own
- *      source.
- *   3. **A summand added to `explainCity` and not classed.** The mirror is gone
- *      (batch E2): the town publishes its own labelled list and every line
- *      carries the class its source belongs to, so this is now pinned by folding
- *      the classified bag and comparing against `CityReading.flats` itself — a
- *      line that reached the list without a class would fail here.
- *   4. **A leaked window listener, or a curve carried into the next game.**
- *      Entry LVII's bug in a new costume, and the ring buffer's own version of
- *      it.
- *   5. **A card paying a figure the sheet credits to somebody else.** The
- *      bands added up perfectly while a card that paid only a *percentage*, and
- *      every late Order that pays on *ground*, showed as nothing in "your
- *      cards" — the whole of ruling jj (2026-09-07). So the crediting is pinned
- *      twice: on the arithmetic (`shareGain`'s same-sign rule, `classifyPercent`
- *      over every handle a percentage can carry) and on the **seams**, by
- *      reading `statecraft.ts` and `cities.ts` for the card id being handed on.
- *      A dropped id is not an error — it is a slice landing in the grey bar and
- *      nobody hearing about it.
+ *   1. **The list disagreeing with the chip that opened it.** The fourteen
+ *      lines of `explainLedgerSheet` must add up to `readEmpire`'s figure,
+ *      voice by voice, on every bench, and the printed column must add up to
+ *      the printed total.
+ *   2. **A source falling into the wrong heading.** The eight classes are split
+ *      only where the screen asks for it (the land into the land and
+ *      resources, the deck into government and Orders) and the three costs are
+ *      taken only out of the classes their lines are filed under.
+ *   3. **A source quietly falling to "other".** Every id in every table is
+ *      walked, and every label `explainEmpireGold` can emit is read out of its
+ *      own source.
+ *   4. **A card paying a figure the sheet credits to somebody else** (ruling
+ *      jj, 2026-09-07): the crediting is pinned on the arithmetic and on the
+ *      seams where the card id is handed on.
+ *   5. **The removed parts coming back.** No graph, no session curve, no
+ *      lifetime tally, no light paper, no coloured bar on a row, a tab or the
+ *      top of a panel.
  */
 
 import { describe, expect, it } from 'vitest';
 
 import {
-  DECK_TALLY_LABEL,
-  DECK_TALLY_LABEL_TITLE,
   EMPIRE_GOLD_CLASS,
-  LEDGER_BAND3_TITLE,
-  LEDGER_LAST_TURNS,
-  LEDGER_PLATE_NOTE,
-  curveTicks,
-  lastTurnsRows,
-  sharePercent,
-  turnTicks,
-  LEDGER_BAND3_EMPTY,
-  LEDGER_BAND3_EYEBROW,
-  LEDGER_BAND3_FOOTNOTE,
+  LEDGER_CARD_HINT,
   LEDGER_CLASSES,
-  LEDGER_CLASS_NAME,
-  LEDGER_CURVE_FOOTNOTE,
-  LEDGER_CURVE_SERIES,
-  LEDGER_HISTORY_CAP,
+  LEDGER_LINE_NAME,
+  LEDGER_TOTAL_NAME,
+  LEDGER_VOICES,
+  UPKEEP_VOICE,
   type LedgerClass,
-  type LedgerSample,
   classifyCard,
   classifyEmpireGold,
   classifyEmpireLine,
   classifyPercent,
-  createLedgerHistory,
-  deckTallyRows,
+  explainLedger,
   flatsByClass,
   foldLedgerBag,
-  ledgerCaption,
-  ledgerCurveLegend,
-  stackedSeries,
-  explainLedger,
-  ledgerSample,
-  netFigure,
+  ledgerFigure,
+  ledgerViewOf,
   percentWeights,
   shareGain,
   shareOut,
-  sparkPoints,
-  stampOfVoices,
+  signedLedgerFigure,
+  wholeParts,
 } from '../../src/ui/ledgerScreen';
-import { LEDGER_INK, ledgerInk } from '../../src/ui/ledgerInk';
-import { foldDeckLedger } from '../../src/sim/ledgerFold';
-import { cardName } from '../../src/sim/statecraftData';
-import { stampFigures, stampText } from '../../src/ui/cardStamp';
+import {
+  EMPIRE_GOLD_COST,
+  LEDGER_COSTS,
+  LEDGER_HEADINGS,
+  type LedgerSheetKey,
+  type LedgerSheetLine,
+  explainDeckLedger,
+  explainLedgerSheet,
+  foldLedgerIncome,
+  foldLedgerSheet,
+} from '../../src/sim/ledgerFold';
+import { explainEmpireGold } from '../../src/sim/empireGold';
+import { roundYield } from '../../src/sim/yieldFormat';
+import { type CityYields } from '../../src/sim/cities';
+import { isDoctrineId, isGovernmentId } from '../../src/sim/statecraftData';
 import { readEmpire } from '../../src/sim/readings';
 import { readCity } from '../../src/sim/readings';
 import {
@@ -129,6 +114,11 @@ const SOURCES = {
     import: 'default',
     eager: true,
   }) as Record<string, string>),
+  ...(import.meta.glob('../../src/ui/ledgerScreen.css', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }) as Record<string, string>),
   ...(import.meta.glob('../../src/{main.ts,style.css}', {
     query: '?raw',
     import: 'default',
@@ -138,7 +128,7 @@ const SOURCES = {
   // percent list and the hex's breakdown are three files now, and each register
   // below reads the one that owns its claim.
   ...(import.meta.glob(
-    '../../src/sim/{empireGold.ts,statecraft/evaluator.ts,cities.ts,yields/town.ts,yields/hex.ts}',
+    '../../src/sim/{empireGold.ts,ledgerFold.ts,statecraft/evaluator.ts,cities.ts,yields/town.ts,yields/hex.ts}',
     {
       query: '?raw',
       import: 'default',
@@ -449,30 +439,13 @@ describe('the reading', () => {
     expect(held - flatsByClass(readCity(state, town).lines).deck.science).toBe(paid);
   });
 
-  it('finds the deck’s own slice, and says so in the caption’s words', () => {
+  it('finds the deck’s own slice', () => {
     const { state, playerId } = bench();
     const reading = explainLedger(state, playerId);
-    // Something, somewhere, is the deck's: the bench slots an Order and swears a
-    // government, and a government always pays *something*.
+    // Something, somewhere, is the deck's: the bench slots an Order that pays a
+    // coin in every town.
     const deck = reading.reduce((sum, voice) => sum + voice.byClass.deck, 0);
     expect(deck).not.toBe(0);
-    const science = reading.find((voice) => voice.key === 'science')!;
-    const caption = ledgerCaption(science);
-    expect(caption.startsWith(`${LEDGER_CLASS_NAME.deck} makes`)).toBe(true);
-    expect(caption.endsWith('science')).toBe(true);
-  });
-
-  it('says “no science yet” rather than “0 of 0” for an empire with nothing', () => {
-    const empty = { key: 'science' as const, total: 0, byClass: emptyClasses() };
-    expect(ledgerCaption(empty)).toBe('statecraft makes no science yet');
-    const noDeck = { key: 'gold' as const, total: 9, byClass: { ...emptyClasses(), tiles: 9 } };
-    expect(ledgerCaption(noDeck)).toBe('statecraft makes none of your 9 gold');
-    // A treasury in arrears keeps its sign: `figure` prints a magnitude, and an
-    // empire paying twelve gold a turn more than it earns must not read as one
-    // earning twelve.
-    const owing = { key: 'gold' as const, total: -12, byClass: { ...emptyClasses(), other: -12 } };
-    expect(netFigure(-12)).toBe('\u221212');
-    expect(ledgerCaption(owing)).toContain('\u221212 gold');
   });
 });
 
@@ -727,12 +700,6 @@ describe('a card that pays on the ground', () => {
   });
 });
 
-function emptyClasses(): Record<LedgerClass, number> {
-  const bag = {} as Record<LedgerClass, number>;
-  for (const cls of LEDGER_CLASSES) bag[cls] = 0;
-  return bag;
-}
-
 // --- the register -----------------------------------------------------------
 
 /**
@@ -761,8 +728,9 @@ const SHARED_IDS: readonly [string, LedgerClass][] = [
   // Doctrine vs bead endeavour, and Doctrine vs bead quest: the deck is asked
   // first in both files, so the deck wins.
   // Building vs bead grant: the bead arm is asked before the building arm in
-  // both files, so the bead wins — and a bead is "other".
-  ['theTurningHeavens', 'other'],
+  // both files, so the bead wins, and a bead is "other". The one such id, The
+  // Turning Heavens, left both tables in the age IV build of 2026-11-27, so
+  // no id is shared today.
 ];
 
 const notShared = (id: string): boolean => !SHARED_IDS.some(([shared]) => shared === id);
@@ -948,19 +916,23 @@ describe('the source register', () => {
     expect(tile.split('card: soleCard(')).toHaveLength(4);
   });
 
-  it('gives every class a plain name, with no identifier in it', () => {
-    for (const cls of LEDGER_CLASSES) {
-      const name = LEDGER_CLASS_NAME[cls];
-      expect(name.length, cls).toBeGreaterThan(0);
-      expect(name, cls).toBe(name.toLowerCase());
+  it('gives every heading and cost a plain name, with no identifier or number in it', () => {
+    expect(Object.keys(LEDGER_LINE_NAME).sort()).toEqual([...LEDGER_HEADINGS, ...LEDGER_COSTS].sort());
+    for (const [key, name] of Object.entries(LEDGER_LINE_NAME)) {
+      // Sentence case and plain letters: "The land", "Great people", "Road upkeep".
+      expect(name, key).toMatch(/^[A-Z][a-z]*( [a-z]+)*$/);
     }
-    // The user's ruling of 2026-09-15: the deck's class reads **statecraft**,
-    // which is what every other surface in the interface already calls it. It
-    // is a *name* pin and not a spelling preference — the caption under a bar
-    // is built out of this table, so a word changed here changes the sentence
-    // and the legend together or fails.
-    expect(LEDGER_CLASS_NAME.deck).toBe('statecraft');
-    expect(source('ledgerScreen.ts')).not.toContain('your deck');
+    // The user, 2026-11-27, "happiness yes": the leftovers are "Other", and what
+    // the two meters do to a yield has a row of its own.
+    expect(LEDGER_LINE_NAME.meters).toBe('Happiness and authority');
+    expect(LEDGER_LINE_NAME.other).toBe('Other');
+    expect(Object.values(LEDGER_LINE_NAME)).not.toContain('Technologies');
+    expect(LEDGER_LINE_NAME.government).toBe('Government');
+    expect(LEDGER_TOTAL_NAME).toEqual({ income: 'Comes in', net: 'Each turn' });
+    for (const words of [LEDGER_CARD_HINT, ...Object.values(LEDGER_TOTAL_NAME)]) {
+      expect(words).not.toMatch(/\d/);
+      expect(words).not.toContain('—');
+    }
   });
 });
 
@@ -988,508 +960,448 @@ describe('sharing a multiplied total back out', () => {
   });
 });
 
-describe('the sparkline', () => {
-  it('spans the box, first sample at the left and last at the right', () => {
-    const points = sparkPoints([0, 5, 10], 100, 40, 0, 10);
-    expect(points[0]).toEqual([0, 40]);
-    expect(points[2]).toEqual([100, 0]);
-  });
+// --- the eleven headings and three costs (the simple Ledger, 2026-11-27) -----
 
-  it('draws one sample as a reading, not as a dot in the corner', () => {
-    expect(sparkPoints([4], 100, 40, 0, 10)).toEqual([[100, 24]]);
-  });
+const VOICES = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
 
-  it('stacks the three shaded classes from the axis, in the legend’s order', () => {
-    const zero = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
-    const one: LedgerSample = {
-      turn: 1,
-      age: 1,
-      totals: { ...zero, science: 20 },
-      deck: { ...zero, science: 5 },
-      people: { ...zero, science: 3 },
-      religion: { ...zero, science: 2 },
-    };
-    const two: LedgerSample = { ...one, turn: 2, deck: { ...zero, science: 9 } };
-    // Cumulative, in order: statecraft from the axis, the people on top of it,
-    // religion on top of both — so a band's *thickness* is what that class made
-    // and the topmost curve is what the three made together.
-    expect(stackedSeries([one, two], 'science')).toEqual([
-      [5, 9],
-      [8, 12],
-      [10, 14],
-    ]);
-    expect(LEDGER_CURVE_SERIES).toEqual(['deck', 'people', 'religion']);
-  });
-
-  it('never stacks a band downward from a class in the red', () => {
-    // Band 1's bar is positives only for a stated reason — a stack with a
-    // negative segment no longer means "this is the whole" — and a curve is
-    // that bar over time. The dip belongs to the total's own line.
-    const zero = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
-    const owing: LedgerSample = {
-      turn: 1,
-      age: 1,
-      totals: { ...zero, gold: -4 },
-      deck: { ...zero, gold: -6 },
-      people: { ...zero, gold: 2 },
-      religion: { ...zero },
-    };
-    expect(stackedSeries([owing], 'gold')).toEqual([[0], [2], [2]]);
-  });
-});
-
-// --- the palette: one ink a class, everywhere the class appears --------------
-
-/**
- * The user's ruling of 2026-09-15 (`docs/flags.md` (vvvvv)): *"let's add more
- * colors to the ledger … the other colors should be glanceable."*
- *
- * What can go quietly wrong here is a **half-painted** sheet — a class coloured
- * on the bar and grey on the chart, or a ninth class added to `LedgerClass` with
- * no ink at all, which draws perfectly as a transparent gap in a bar that is
- * supposed to be a whole. There is no DOM in this suite (the head of this file
- * says why), so the palette is read three ways: the table itself, the stylesheet
- * it names, and the drawing's own source for the one function that paints.
- */
-describe('the Ledger’s palette', () => {
-  /** `--ldg-deck: var(--grape);` → `#7b3fa8`. One level of indirection is all the palette uses. */
-  function inkValue(css: string, property: string): string {
-    const declared = [...css.matchAll(new RegExp(`\\n\\s*${property}:\\s*([^;]+);`, 'g'))];
-    expect(declared, property).toHaveLength(1);
-    const value = declared[0]![1]!.trim();
-    const indirect = value.match(/^var\((--[a-z0-9-]+)\)$/);
-    return indirect ? inkValue(css, indirect[1]!) : value;
-  }
-
-  it('gives every class exactly one ink, and no two classes the same one', () => {
-    expect(Object.keys(LEDGER_INK).sort()).toEqual([...LEDGER_CLASSES].sort());
-    const css = raw('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    const inks = new Map<string, LedgerClass>();
-    for (const cls of LEDGER_CLASSES) {
-      const value = inkValue(css, LEDGER_INK[cls]);
-      expect(value, `${cls} resolves to a colour`).toMatch(/^(#[0-9a-f]{3,8}|rgba?\()/);
-      const held = inks.get(value);
-      expect(held, `${cls} and ${held ?? ''} share ${value}`).toBeUndefined();
-      inks.set(value, cls);
-    }
-    expect(inks.size).toBe(LEDGER_CLASSES.length);
-  });
-
-  it('draws every class through the one painter, on every surface it appears', () => {
-    const screen = source('ledgerScreen.ts');
-    // The head of band 1, a bar's slice, the legend's swatch, a curve's band —
-    // four surfaces, one function, and no colour named on this page.
-    for (const surface of ['drawBar', 'drawLegend', 'drawBands']) {
-      const at = screen.indexOf(`function ${surface}(`);
-      expect(at, surface).toBeGreaterThan(-1);
-      expect(screen.slice(at, screen.indexOf('\n}', at)), surface).toContain('paintLedgerInk(');
-    }
-    expect(screen).toContain("paintLedgerInk(label, 'deck')");
-    expect(screen).not.toMatch(/#[0-9a-f]{6}/i);
-    // And the stylesheet names no class of its own: a rule per class is how the
-    // two halves drift apart.
-    const css = raw('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const cls of LEDGER_CLASSES) expect(css, cls).not.toContain(`.ldg-slice.is-${cls}`);
-    expect(css).toContain('background: var(--ldg-ink');
-    expect(css).toContain('fill: var(--ldg-ink');
-    expect(ledgerInk('deck')).toBe('var(--ldg-deck)');
-  });
-
-  it('names every class once at the foot, and says what the curves shade', () => {
-    const screen = source('ledgerScreen.ts');
-    // One legend, and it is the sheet's rather than band 1's: two keys saying
-    // the same eight words would be the sheet answering the same question twice.
-    // Since batch SS5 the legend is the last thing on the sheet, under the
-    // fold-out plate (the Ledger board).
-    expect(screen).toContain('body.replaceChildren(closeButton, book, drawPlate(), drawLegend());');
-    expect(screen.match(/element\('ul', 'ldg-key'\)/g)).toHaveLength(1);
-    // Every class, by the table rather than by a written list: a legend that
-    // named seven of eight would be a bar with an unexplained colour in it.
-    const drawn = screen.slice(screen.indexOf('function drawLegend('));
-    const body = drawn.slice(0, drawn.indexOf('\n}'));
-    expect(body).toContain('for (const cls of LEDGER_CLASSES)');
-    expect(body).toContain('LEDGER_CLASS_NAME[cls]');
-    const legend = ledgerCurveLegend();
-    for (const cls of LEDGER_CURVE_SERIES) expect(legend, cls).toContain(LEDGER_CLASS_NAME[cls]);
-    // Plain words, in the order they stack, and no number in a sentence.
-    expect(legend.indexOf('statecraft')).toBeLessThan(legend.indexOf('great people'));
-    expect(legend.indexOf('great people')).toBeLessThan(legend.indexOf('religion'));
-    expect(legend).not.toMatch(/\d/);
-    expect(LEDGER_PLATE_NOTE).not.toMatch(/\d/);
-    expect(body).toContain('LEDGER_PLATE_NOTE');
-  });
-});
-
-// --- band 2: the session's curve --------------------------------------------
-
-function sample(turn: number): LedgerSample {
-  const zero = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
-  return {
-    turn,
-    age: 1,
-    totals: { ...zero },
-    deck: { ...zero },
-    people: { ...zero },
-    religion: { ...zero },
-  };
+/** One line's six voices, by its key. */
+function lineOf(lines: readonly LedgerSheetLine[], key: LedgerSheetKey): CityYields {
+  const found = lines.find((line) => line.line === key);
+  expect(found, key).toBeDefined();
+  return found!.paid;
 }
 
-describe('the curve’s ring buffer', () => {
-  it('keeps the newest turns and drops the oldest, at the cap', () => {
-    const history = createLedgerHistory(4);
-    for (let turn = 1; turn <= 9; turn += 1) history.push(sample(turn));
-    expect(history.samples().map((entry) => entry.turn)).toEqual([6, 7, 8, 9]);
-  });
+/** The benches every fold case is run on: a town, a caravan abroad, cards on the ground. */
+function benches(): [string, { state: GameState; playerId: number }][] {
+  return [
+    ['town', bench()],
+    ['caravan abroad', foreignRouteBench()],
+    ['cards on the ground', tileCardBench()],
+  ];
+}
 
-  it('caps at a figure the module names, not one a screen made up', () => {
-    expect(LEDGER_HISTORY_CAP).toBe(400);
-    const history = createLedgerHistory();
-    expect(history.cap).toBe(LEDGER_HISTORY_CAP);
-  });
-
-  it('empties on a new game — a curve belongs to the game that drew it', () => {
-    const history = createLedgerHistory(4);
-    history.push(sample(1));
-    history.clear();
-    expect(history.samples()).toEqual([]);
-  });
-
-  it('samples the six totals and the three shaded classes of each', () => {
+describe('the eleven headings and three costs', () => {
+  it('prints fourteen lines, always, in the order the screen prints them', () => {
+    expect([...LEDGER_HEADINGS]).toEqual([
+      'land',
+      'resources',
+      'buildings',
+      'wonders',
+      'government',
+      'orders',
+      'religion',
+      'people',
+      'trade',
+      'meters',
+      'other',
+    ]);
+    expect([...LEDGER_COSTS]).toEqual(['buildingUpkeep', 'unitUpkeep', 'roadUpkeep']);
     const { state, playerId } = bench();
-    const taken = ledgerSample(state, playerId);
-    expect(taken.turn).toBe(state.turn);
-    expect(taken.age).toBeGreaterThanOrEqual(1);
-    const headline = readEmpire(state, playerId).totals;
-    const reading = explainLedger(state, playerId);
-    for (const key of ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const) {
-      expect(taken.totals[key], key).toBe(headline[key]);
-      const voice = reading.find((one) => one.key === key)!;
-      // The three series are **columns of the one fold** the totals came out of
-      // (the ruling of 2026-09-15), not three readings of their own: a sample
-      // that asked `explainLedger` again per class would be four empire folds a
-      // turn, and could disagree with the bar drawn from the same turn.
-      for (const cls of LEDGER_CURVE_SERIES) {
-        expect(taken[cls][key], `${cls} ${key}`).toBe(voice.byClass[cls]);
+    const lines = explainLedgerSheet(state, playerId);
+    expect(lines.map((line) => line.line)).toEqual([...LEDGER_HEADINGS, ...LEDGER_COSTS]);
+    expect(lines.filter((line) => line.cost).map((line) => line.line)).toEqual([...LEDGER_COSTS]);
+  });
+
+  it('adds up, voice by voice, to the figure the top bar prints, on every bench', () => {
+    // The whole bargain of the screen: the list is `readEmpire`'s summands, so
+    // the figure at its foot is the chip the player pressed to open it.
+    for (const [name, { state, playerId }] of benches()) {
+      const fold = foldLedgerSheet(explainLedgerSheet(state, playerId));
+      const headline = readEmpire(state, playerId).totals;
+      for (const key of VOICES) expect(fold[key], `${name} ${key}`).toBeCloseTo(headline[key], 9);
+    }
+  });
+
+  it('splits only the land and the deck, and takes each cost out of its own class', () => {
+    for (const [name, { state, playerId }] of benches()) {
+      const lines = explainLedgerSheet(state, playerId);
+      const at = (key: LedgerSheetKey): CityYields => lineOf(lines, key);
+      for (const voice of explainLedger(state, playerId)) {
+        const key = voice.key;
+        const byClass = voice.byClass;
+        const where = `${name} ${key}`;
+        expect(at('land')[key] + at('resources')[key], where).toBeCloseTo(byClass.tiles, 9);
+        expect(at('government')[key] + at('orders')[key], where).toBeCloseTo(byClass.deck, 9);
+        expect(at('buildings')[key] + at('buildingUpkeep')[key], where).toBeCloseTo(byClass.buildings, 9);
+        expect(at('trade')[key] + at('roadUpkeep')[key], where).toBeCloseTo(byClass.trade, 9);
+        expect(at('meters')[key] + at('other')[key] + at('unitUpkeep')[key], where).toBeCloseTo(byClass.other, 9);
+        expect(at('wonders')[key], where).toBeCloseTo(byClass.wonders, 9);
+        expect(at('religion')[key], where).toBeCloseTo(byClass.religion, 9);
+        expect(at('people')[key], where).toBeCloseTo(byClass.people, 9);
       }
     }
   });
 
-  it('keeps the other five classes as "the rest", from the same fold, so a row adds to its total', () => {
-    const { state, playerId } = bench();
-    const taken = ledgerSample(state, playerId);
-    for (const key of ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const) {
-      const parts = taken.deck[key] + taken.people[key] + taken.religion[key] + taken.rest![key];
-      expect(parts, key).toBe(taken.totals[key]);
+  it('prints each cost as the treasury line it is, in gold alone', () => {
+    const { state, playerId } = foreignRouteBench();
+    const lines = explainLedgerSheet(state, playerId);
+    const gold = explainEmpireGold(state, playerId);
+    for (const cost of LEDGER_COSTS) {
+      const heads = Object.keys(EMPIRE_GOLD_COST).filter((head) => EMPIRE_GOLD_COST[head] === cost);
+      expect(heads, cost).toHaveLength(1);
+      const want = gold
+        .filter((line) => line.source.split(' · ')[0] === heads[0])
+        .reduce((sum, line) => sum + line.gold, 0);
+      expect(lineOf(lines, cost).gold, cost).toBeCloseTo(want, 9);
+      for (const key of VOICES) if (key !== 'gold') expect(lineOf(lines, cost)[key], `${cost} ${key}`).toBe(0);
     }
+    // The bench pays for its market and library, so the case is not empty.
+    expect(lineOf(lines, 'buildingUpkeep').gold).toBeLessThan(0);
   });
 
-  it('draws a chart off a ring that predates the two new series', () => {
-    // A sample is view state and is never saved, so the only way an old shape
-    // reaches the chart is a page kept open across a reload of this module —
-    // but a chart that *threw* on one would take the whole sheet down with it,
-    // which is a worse answer than two flat bands.
-    const zero = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
-    const old = { turn: 3, age: 1, totals: { ...zero, science: 9 }, deck: { ...zero, science: 4 } };
-    const stacks = stackedSeries([old as LedgerSample], 'science');
-    expect(stacks).toEqual([[4], [4], [4]]);
+  it('takes the costs out of the classes the treasury files them under, by the label the treasury writes', () => {
+    expect(Object.keys(EMPIRE_GOLD_COST).sort()).toEqual(['Building maintenance', 'Road maintenance', 'Unit maintenance']);
+    expect(EMPIRE_GOLD_CLASS['Building maintenance']).toBe('buildings');
+    expect(EMPIRE_GOLD_CLASS['Unit maintenance']).toBe('other');
+    expect(EMPIRE_GOLD_CLASS['Road maintenance']).toBe('trade');
+    // Every head is one `explainEmpireGold` writes, read out of its own source,
+    // so a renamed bill fails here rather than moving back into a heading.
+    const treasury = source('empireGold.ts');
+    for (const head of Object.keys(EMPIRE_GOLD_COST)) expect(treasury, head).toContain(`\`${head} · `);
   });
 
-  it('says out loud that the curve is the session’s and not the save’s', () => {
-    expect(LEDGER_CURVE_FOOTNOTE).toContain('while the game is open');
-    expect(LEDGER_CURVE_FOOTNOTE).toContain('save');
-    expect(LEDGER_CURVE_FOOTNOTE).not.toMatch(/\d/);
-  });
-});
-
-// --- band 3: what the deck has produced -------------------------------------
-
-describe('the band that prints the lifetime tally', () => {
-  it('carries the eyebrow the doc of record names', () => {
-    expect(LEDGER_BAND3_EYEBROW).toBe('what the deck has produced');
-    expect(source('ledgerScreen.ts')).toContain('LEDGER_BAND3_EYEBROW');
-  });
-
-  it('prints one row a card, in the tally’s own order, named and stamped', () => {
+  it('gives a government card and a Doctrine to the government, and every other card to the Orders', () => {
     const { state, playerId } = bench();
-    const sc = playerById(state, playerId)!.statecraft;
-    sc.yieldTallies = [
-      {
-        card: 'travellersLetters',
-        paid: { food: 0, production: 0, gold: 0, science: 75, culture: 0, faith: 0 },
-      },
-      {
-        card: 'commerceOpenMarket',
-        paid: { food: 0, production: 120, gold: 30, science: 0, culture: 0, faith: 0 },
-      },
-    ];
+    const lines = explainLedgerSheet(state, playerId);
+    const government = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
+    const orders = { ...government };
+    for (const line of explainDeckLedger(state, playerId)) {
+      const into = isGovernmentId(line.card) || isDoctrineId(line.card) ? government : orders;
+      for (const key of VOICES) into[key] += line.paid[key];
+    }
+    for (const key of VOICES) {
+      expect(lineOf(lines, 'government')[key], key).toBeCloseTo(government[key], 9);
+      expect(lineOf(lines, 'orders')[key], key).toBeCloseTo(orders[key], 9);
+    }
+    // The bench's Order pays a coin in its town, so the Orders' line is not empty.
+    expect(lineOf(lines, 'orders').gold).toBeGreaterThan(0);
+  });
+
+  it('gives a line that names a resource to the resources, and keeps the rest of the land the land’s', () => {
+    // A town founded on gems: the seat holds the seam, and the gems' empire
+    // signature pays the treasury.
+    const state = bareState(16, 9);
+    state.wars = [];
+    at(state, 4, 4).resource = 'gems';
+    const city = foundCityAt(state, 0, at(state, 4, 4));
+    city.population = 3;
     bumpRevision(state);
-    const { rows, total } = deckTallyRows(state, playerId);
-    expect(rows.map((row) => row.card)).toEqual(['travellersLetters', 'commerceOpenMarket']);
-    expect(rows[0]!.name).toBe(cardName('travellersLetters'));
-    // The stamp is the six voices, nonzero ones only, in the voices' order.
-    expect(stampText(stampFigures(rows[1]!.reading))).toBe(
-      stampText(stampFigures(stampOfVoices(sc.yieldTallies[1]!.paid))),
-    );
-    expect(stampFigures(rows[1]!.reading).map((figure) => figure.amount)).toEqual([120, 30]);
-    // And the foot is the simulation's fold of the rows, never a sum taken here.
-    expect(stampFigures(total).map((figure) => figure.amount)).toEqual(
-      stampFigures(stampOfVoices(foldDeckLedger(sc.yieldTallies))).map((figure) => figure.amount),
-    );
-  });
-
-  it('reads a seat with no rows — or from a print older than the tally — as nothing yet', () => {
-    const { state, playerId } = bench();
-    const sc = playerById(state, playerId)!.statecraft;
-    sc.yieldTallies = [];
-    expect(deckTallyRows(state, playerId).rows).toEqual([]);
-    delete (sc as { yieldTallies?: unknown }).yieldTallies;
-    expect(deckTallyRows(state, playerId).rows).toEqual([]);
-    expect(stampFigures(deckTallyRows(state, playerId).total)).toEqual([]);
-  });
-
-  it('says its words in plain words, with no number standing in', () => {
-    // The Reliquary's ruling one screen over: an em dash where a figure should
-    // be is a number the screen does not have, printed as though it did.
-    for (const words of [LEDGER_BAND3_EMPTY, LEDGER_BAND3_FOOTNOTE, DECK_TALLY_LABEL]) {
-      expect(words).not.toMatch(/\d/);
-      expect(words).not.toContain('—');
-    }
-    expect(LEDGER_BAND3_FOOTNOTE).toContain('once a turn');
-  });
-
-  it('draws the rows off the pure builder as ruled columns, with the fold in statecraft’s ink', () => {
-    // Batch SS5 (the Ledger board): one row a card and one column a yield, so
-    // the six figures stand in the columns the turn's table above uses, and the
-    // foot is the simulation's own fold (`totalPaid`, from `foldDeckLedger`).
-    const drawn = region(source('ledgerScreen.ts'), 'function drawProduced()', 'function drawPlate()');
-    expect(drawn).toContain('const { rows, total, totalPaid } = deckTallyRows(options.getState(), options.getPlayerId());');
-    expect(drawn).toContain('LEDGER_BAND3_EMPTY');
-    expect(drawn).toContain('DECK_TALLY_LABEL_TITLE');
-    expect(drawn).toContain('LEDGER_BAND3_FOOTNOTE');
-    expect(drawn).toContain("paintLedgerInk(label, 'deck')");
-    expect(drawn).toContain("for (const key of VOICES) line.append(cell('td', row.paid[key] ?? 0");
-    expect(drawn).toContain("cell('td', totalPaid[key] ?? 0");
-    expect(LEDGER_BAND3_TITLE).toBe('What the deck has produced');
-    expect(DECK_TALLY_LABEL_TITLE).toBe('All cards, so far');
-  });
-
-  it('gives each row its six figures and says when a card is out of its chair', () => {
-    const { state, playerId } = bench();
-    const sc = playerById(state, playerId)!.statecraft;
-    sc.yieldTallies = [
-      {
-        card: 'travellersLetters',
-        paid: { food: 0, production: 0, gold: 0, science: 75, culture: 0, faith: 0 },
-      },
-    ];
-    // Out of every chair, and not a Doctrine.
-    sc.slots = sc.slots.map((slot) => (slot?.card === 'travellersLetters' ? null : slot));
-    sc.doctrines = sc.doctrines.filter((id) => id !== ('travellersLetters' as never));
+    const signature = explainEmpireLines(state, 0).filter((line) => line.origin === 'resource');
+    expect(signature.length, 'the seam pays the empire').toBeGreaterThan(0);
+    const named = signature.reduce((sum, line) => sum + line.gold, 0);
+    const lines = explainLedgerSheet(state, 0);
+    expect(lineOf(lines, 'resources').gold).toBeGreaterThanOrEqual(named);
+    expect(lineOf(lines, 'resources').gold).toBeGreaterThan(0);
+    // Take the seam away and the resources' line is empty in every voice,
+    // while the land still pays: nothing moved into it but the ground.
+    at(state, 4, 4).resource = undefined;
     bumpRevision(state);
-    const out = deckTallyRows(state, playerId);
-    expect(out.rows[0]!.paid).toEqual(sc.yieldTallies[0]!.paid);
-    // Not in any chair and not a Doctrine: "out of its chair".
-    expect(out.rows[0]!.seated).toBe(false);
-    sc.slots.push({ card: 'travellersLetters', sealedUntil: state.turn } as never);
-    expect(deckTallyRows(state, playerId).rows[0]!.seated).toBe(true);
-    expect(out.totalPaid).toEqual(foldDeckLedger(sc.yieldTallies));
-    expect(source('ledgerScreen.ts')).toContain("element('span', 'ldg-aside', 'out of its chair')");
+    const after = explainLedgerSheet(state, 0);
+    for (const key of VOICES) expect(lineOf(after, 'resources')[key], key).toBe(0);
+    expect(lineOf(after, 'land').food).toBeGreaterThan(0);
   });
 });
 
-// --- the account book (batch SS5) -------------------------------------------
+describe('the meters’ row', () => {
+  it('holds what a happiness deficit takes from a town, and leaves a citizen’s science in Other', () => {
+    // Thirty citizens ask for more contentment than the town supplies, so the
+    // happiness deficit takes a share of its science.
+    const { state, playerId } = bench();
+    const town = state.cities.find((city) => city.ownerId === playerId)!;
+    town.population = 30;
+    bumpRevision(state);
+    const deficit = readCity(state, town).percents.filter(
+      (line) => line.meter === 'happiness' && line.yield === 'science' && line.percent < 0,
+    );
+    expect(deficit.length, 'the bench is under water').toBeGreaterThan(0);
+    const lines = explainLedgerSheet(state, playerId);
+    expect(lineOf(lines, 'meters').science).toBeLessThan(0);
+    // What a town makes by being a town is no meter's.
+    expect(lineOf(lines, 'other').science).toBeGreaterThan(0);
+  });
 
-describe('the open yield’s curve and its last eight turns', () => {
-  it('rules the curve at round figures from nought, at most four lines', () => {
-    expect(curveTicks(0, 127)).toEqual([0, 50, 100]);
-    expect(curveTicks(0, 0)).toEqual([0, 0.5, 1]);
-    expect(curveTicks(0, 9)).toEqual([0, 5]);
-    expect(curveTicks(-20, 80)).toEqual([-50, 0, 50]);
-    for (const [low, high] of [[0, 3], [0, 470], [0, 12345], [-40, 10]] as const) {
-      const ticks = curveTicks(low, high);
-      expect(ticks.length, `${low}..${high}`).toBeLessThanOrEqual(5);
-      expect(ticks).toContain(0);
+  it('takes the meters’ share of the empire stage, and nothing else', () => {
+    // The empire-stage bench of "the reading": a single-citizen capital over the
+    // first contentment tier, with an Order paying the realm three beakers. The
+    // tier is the only percentage at the empire's scale, so the whole stage line
+    // is the meters'.
+    const held = orderDef('theMineralTrade').effects;
+    try {
+      (orderDef('theMineralTrade') as { effects: CardEffect[] }).effects = [{ kind: 'pays', where: 'empire', science: 3 }];
+      const g = game();
+      found(g.state, 0);
+      const sc = playerById(g.state, 0)!.statecraft;
+      sc.orders.push('theMineralTrade');
+      sc.slots[0] = { card: 'theMineralTrade', sealedUntil: g.state.turn };
+      bumpRevision(g.state);
+      const stage = explainEmpireLines(g.state, 0).filter((line) => line.origin === 'stage');
+      const staged = stage.reduce((sum, line) => sum + line.science, 0);
+      expect(staged, 'the tier is standing').toBeGreaterThan(0);
+      const lines = explainLedgerSheet(g.state, 0);
+      expect(lineOf(lines, 'meters').science).toBeGreaterThanOrEqual(staged - 1e-9);
+      const fold = foldLedgerSheet(lines);
+      const headline = readEmpire(g.state, 0).totals;
+      for (const key of VOICES) expect(fold[key], key).toBeCloseTo(headline[key], 9);
+    } finally {
+      (orderDef('theMineralTrade') as { effects: CardEffect[] }).effects = held as CardEffect[];
     }
   });
 
-  it('names the turns along the foot, never on top of the ends', () => {
-    // Turn 50 is too close to the first turn's own place to carry a label.
-    expect(turnTicks(48, 91)).toEqual([60, 70, 80]);
-    expect(turnTicks(1, 4)).toEqual([]);
-    for (const turn of turnTicks(10, 150)) {
-      expect(turn).toBeGreaterThan(10);
-      expect(turn).toBeLessThan(150);
-    }
-  });
-
-  it('reads the last eight turns off the samples themselves', () => {
-    const rows = Array.from({ length: 12 }, (_, at) => {
-      const one = sample(80 + at);
-      one.totals.production = 100 + at;
-      one.deck.production = 20;
-      one.people.production = 5;
-      one.rest = { ...one.totals, production: 75 + at };
-      return one;
-    });
-    const last = lastTurnsRows(rows, 'production');
-    expect(last).toHaveLength(LEDGER_LAST_TURNS);
-    expect(last.map((row) => row.turn)).toEqual([84, 85, 86, 87, 88, 89, 90, 91]);
-    for (const row of last) expect(row.deck + row.people + row.religion + row.rest!).toBe(row.total);
-    // A sample from before batch SS5 has no "rest", and the row says so rather than guessing.
-    expect(lastTurnsRows([sample(3)], 'production')[0]!.rest).toBeNull();
-  });
-
-  it('gives a source its share of what came in, and upkeep none', () => {
-    expect(sharePercent(31, 127)).toBe(24);
-    expect(sharePercent(0, 127)).toBe(0);
-    expect(sharePercent(-37, 100)).toBe(0);
-    expect(sharePercent(5, 0)).toBe(0);
+  it('files a technology’s own card effects under Other', () => {
+    // A technology's card line is the `other` class (`classifyCard`) and names
+    // no meter, so the split leaves it in Other.
+    expect(classifyCard(TECH_IDS[0] as CardId)).toBe('other');
+    expect(region(source('ledgerFold.ts'), 'function metersOrOther(', 'function splitStageLine(')).toContain(
+      "line.meter === undefined ? 'other' : 'meters'",
+    );
   });
 });
 
-describe('the account book’s markup', () => {
+// --- the printed column -----------------------------------------------------
+
+describe('the printed column', () => {
+  it('rounds the parts so they add up to the printed whole', () => {
+    expect(wholeParts([1.4, 1.4, 1.4], 4)).toEqual([2, 1, 1]);
+    // A tie goes to the first part.
+    expect(wholeParts([2.6, 2.6], 5)).toEqual([2, 3]);
+    expect(wholeParts([-0.4, 3.2], 3)).toEqual([0, 3]);
+    // A part that is exactly nothing never takes a unit: a heading that pays
+    // nothing stays blank.
+    expect(wholeParts([0, 0.4, 0.4], 1)).toEqual([0, 1, 0]);
+    for (const parts of [[0.5, 0.5, 0.5, 0.5], [10.3, -2.6, 0.2, 7.7], [99.49, 0.49, 0.02]]) {
+      const whole = roundYield(parts.reduce((sum, part) => sum + part, 0));
+      const shown = wholeParts(parts, whole);
+      expect(shown.reduce((sum, part) => sum + part, 0), String(parts)).toBe(whole);
+      shown.forEach((part, at) => expect(Math.abs(part - parts[at]!), String(parts)).toBeLessThan(1.5));
+    }
+  });
+
+  it('prints each yield’s headings to add up to “Comes in”, and the costs to “Each turn”', () => {
+    for (const [name, { state, playerId }] of benches()) {
+      const lines = explainLedgerSheet(state, playerId);
+      const headline = readEmpire(state, playerId).totals;
+      for (const voice of LEDGER_VOICES) {
+        const view = ledgerViewOf(lines, voice);
+        const where = `${name} ${voice}`;
+        expect(view.headings.map((row) => row.key), where).toEqual([...LEDGER_HEADINGS]);
+        expect(view.income, where).toBe(roundYield(foldLedgerIncome(lines)[voice]));
+        expect(view.net, where).toBe(roundYield(headline[voice]));
+        expect(view.headings.reduce((sum, row) => sum + row.amount, 0), where).toBe(view.income);
+        if (voice === UPKEEP_VOICE) {
+          expect(view.costs.map((row) => row.key), where).toEqual([...LEDGER_COSTS]);
+          expect(view.income + view.costs.reduce((sum, row) => sum + row.amount, 0), where).toBe(view.net);
+        } else {
+          expect(view.costs, where).toEqual([]);
+          expect(view.net, where).toBe(view.income);
+        }
+        for (const row of [...view.headings, ...view.costs]) expect(row.name).toBe(LEDGER_LINE_NAME[row.key]);
+      }
+    }
+  });
+
+  it('prints a figure whole, with every digit and a true minus', () => {
+    expect(ledgerFigure(1545)).toBe('1,545');
+    expect(ledgerFigure(-262)).toBe('−262');
+    expect(ledgerFigure(0.4)).toBe('0');
+    expect(ledgerFigure(-0.4)).toBe('0');
+    expect(signedLedgerFigure(92)).toBe('+92');
+    expect(signedLedgerFigure(3131)).toBe('+3,131');
+    expect(signedLedgerFigure(-4)).toBe('−4');
+    expect(signedLedgerFigure(0)).toBe('0');
+  });
+});
+
+// --- the screen -------------------------------------------------------------
+
+/** One rule's body in a stylesheet, by its exact selector, alone and not in a list of selectors. */
+function cssRule(css: string, selector: string): string {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  let at = text.indexOf(`\n${selector} {`);
+  while (at > 0 && text.slice(0, at).trimEnd().endsWith(',')) at = text.indexOf(`\n${selector} {`, at + 1);
+  expect(at, selector).toBeGreaterThan(-1);
+  return text.slice(at, text.indexOf('\n}', at));
+}
+
+describe('the screen', () => {
+  const screen = source('ledgerScreen.ts');
+  const css = raw('ledgerScreen.css');
+
+  it('draws six tabs and one list, and nothing else', () => {
+    const draw = region(screen, 'function draw(): void {', 'function onKey(');
+    expect(draw).toContain('body.replaceChildren(drawTabs(), drawPanel(ledgerView(state, playerId, voice)));');
+    const tabs = region(screen, 'function drawTabs(', 'function drawPanel(');
+    expect(tabs).toContain('for (const key of LEDGER_VOICES)');
+    expect(tabs).toContain("tabs.setAttribute('role', 'tablist');");
+    expect(tabs).toContain("tab.setAttribute('role', 'tab');");
+    expect(tabs).toContain("tab.setAttribute('aria-selected', String(open));");
+    expect(tabs).toContain('tab.addEventListener(\'click\', () => choose(key));');
+    const panel = region(screen, 'function drawPanel(', 'function draw(): void {');
+    expect(panel).toContain("panel.setAttribute('role', 'tabpanel');");
+    expect(panel).toContain('panel.append(device, ledgerTableNode(view));');
+    // The user's ruling: far less information. No graph, no curve kept between
+    // turns, no lifetime tally, no door to a town, no note.
+    for (const gone of ['svg', 'spark', 'curve', 'history', 'yieldTallies', 'cityDisplayName', 'openCity', 'ldg-note', 'sharePercent']) {
+      expect(screen, gone).not.toContain(gone);
+    }
+  });
+
+  it('prints every row from the view, and each total from the simulation’s fold', () => {
+    const table = region(screen, 'export function ledgerTableNode(', 'export function createLedgerScreen(');
+    expect(table).toContain('for (const row of view.headings)');
+    expect(table).toContain('if (view.costs.length > 0) {');
+    expect(table).toContain('ledgerFigure(view.income)');
+    expect(table).toContain('signedLedgerFigure(view.net)');
+    const view = region(screen, 'export function ledgerViewOf(', 'export function ledgerView(');
+    expect(view).toContain('roundYield(foldLedgerIncome(lines)[voice])');
+    expect(view).toContain('roundYield(foldLedgerSheet(lines)[voice])');
+    expect(view).toContain('voice === UPKEEP_VOICE');
+    // A heading that pays nothing keeps its place, dimmed and blank.
+    const row = region(screen, 'function rowNode(', 'function totalNode(');
+    expect(row).toContain("empty ? `${className} is-empty` : className");
+    expect(row).toContain("empty ? '' : ledgerFigure(row.amount)");
+  });
+
+  it('sits on the dark ground with the research screen’s head and gilt rules, and no paper', () => {
+    expect(cssRule(css, '#ledger-overlay')).toContain('background: var(--lampblack);');
+    const sheet = cssRule(css, '#ledger-overlay .ledger-sheet');
+    expect(sheet).toContain('background: radial-gradient(');
+    expect(sheet).not.toContain('parchment');
+    expect(sheet).toContain('inset 0 0 0 5px var(--ldg-gilt)');
+    // The head is ruled as the research screen's: the same gilt at the same weight.
+    expect(cssRule(raw('style.css'), '.tech-head')).toContain('border-bottom: 1.5px solid rgba(200, 144, 31, 0.35);');
+    expect(cssRule(css, '#ledger-overlay .statecraft-head')).toContain('border-bottom: 1.5px solid var(--ldg-gilt-faint);');
+    expect(sheet).toContain('--ldg-gilt-faint: rgba(200, 144, 31, 0.35);');
+    expect(cssRule(css, '#ledger-overlay .statecraft-title::first-letter')).toContain('color: var(--rubric-lit);');
+    // The research screen's faint large device: the open yield's mark behind the list.
+    expect(cssRule(css, '.ldg-device')).toContain('opacity: 0.07;');
+    expect(screen).toContain('device.append(yieldMarkNode(view.voice));');
+    // The old paper is gone from the shared stylesheet.
+    expect(raw('style.css')).not.toContain('.ldg-');
+    expect(raw('style.css')).not.toContain('--ldg-');
+  });
+
+  it('draws no coloured bar down a row or a tab, or across a panel’s top', () => {
+    const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    // No border anywhere on this screen is painted in a yield's ink; the open
+    // tab's rule is gilt.
+    expect(text).not.toMatch(/border[\w-]*:[^;]*var\(--(ldg-ink|y-)/);
+    expect(text).not.toMatch(/border-(left|right):/);
+    expect(cssRule(css, '.ldg-tab.is-open')).toContain('border-bottom-color: var(--gilt);');
+    expect(text).not.toMatch(/box-shadow:[^;]*var\(--(ldg-ink|y-)/);
+  });
+
+  it('sets its figures in tabular mono, and every size on the type scale', () => {
+    const figure = cssRule(css, '.ldg-table .ldg-figure');
+    expect(figure).toContain('font-family: var(--face-num);');
+    expect(figure).toContain('tabular-nums');
+    expect(cssRule(css, '.ldg-table')).toContain('font-size: var(--scale-3);');
+    // Every size names a step or a role, so the list steps up with the rest of
+    // the game at 1600 px wide.
+    const sizes = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/font-size:\s*([^;]+);/g)].map((match) => match[1]!.trim());
+    expect(sizes.length).toBeGreaterThan(0);
+    for (const size of sizes) expect(size).toMatch(/^var\(--(scale|size)-[\w-]+\)$/);
+  });
+
+  it('is a dialog with its own head, the star chart’s ×, and a body the screen draws', () => {
+    const html = raw('index.html');
+    expect(html).toMatch(/id="ledger-overlay"\s*\n\s*class="statecraft-overlay"/);
+    const sheet = html.slice(html.indexOf('id="ledger-overlay"'), html.indexOf('<!-- ================= the capture sheet'));
+    expect(sheet).toContain('<h2 class="statecraft-title">The Ledger</h2>');
+    expect(sheet).toContain('class="ledger-subtitle"');
+    expect(sheet).toContain('id="ledger-close" class="tech-close ledger-close"');
+    expect(sheet).toContain('id="ledger-body" class="ledger-body"');
+    expect(screen).toContain("overlay.querySelector<HTMLElement>('.ledger-subtitle')");
+    expect(screen).toContain("import './ledgerScreen.css';");
+  });
+});
+
+// --- the doors --------------------------------------------------------------
+
+describe('the doors', () => {
   const screen = source('ledgerScreen.ts');
 
-  it('opens as a book: the turn on the left page, the open yield on the right, the plate and the key at the foot', () => {
-    const draw = region(screen, 'function draw(): void {', 'const shell = createModalShell({');
-    expect(draw).toContain("left.append(titles, drawThisTurn(), drawProduced(), pageFoot(state.turn, 'left'));");
-    expect(draw).toContain("right.append(drawOpenVoice(), drawCurve(), pageFoot(state.turn, 'right'));");
-    // The × goes first in the part that scrolls, so it scrolls with the book
-    // and never covers a figure, and the keyboard reaches it first.
-    expect(draw).toContain('body.replaceChildren(closeButton, book, drawPlate(), drawLegend());');
-    const html = raw('index.html');
-    const sheet = html.slice(html.indexOf('id="ledger-overlay"'), html.indexOf('<!-- ================= the capture sheet'));
-    expect(sheet).toContain('id="ledger-close"');
+  it('opens on the tab the door names, and on food when it names none', () => {
+    const open = region(screen, '    open(next?: YieldKey): void {', '    close: shell.close,');
+    expect(open).toContain('voice = next ?? LEDGER_VOICES[0]!;');
+    expect(open).toContain('shell.open();');
+    expect(LEDGER_VOICES[0]).toBe('food');
+    // The shell repaints a sheet already up, so a second chip pressed while the
+    // Ledger stands opens that yield's tab.
+    expect(source('modalShell.ts')).toContain('    if (isOpen()) {\n      options.draw();\n      return;\n    }');
   });
 
-  it('opens one yield from the chip, the tabs at the page’s edge, or a row of the plate', () => {
-    expect(screen).toContain('return focus ?? VOICES[0]!;');
-    const tabs = region(screen, 'function drawTabs(', 'function draw(): void {');
-    expect(tabs).toContain('for (const key of VOICES)');
-    expect(tabs).toContain("tab.setAttribute('aria-pressed', String(key === open));");
-    expect(tabs).toContain('choose(key, `tab-${key}`)');
-    const plate = region(screen, 'function drawPlate(', 'function drawTabs(');
-    expect(plate).toContain('choose(voice.key, `plate-${voice.key}`)');
-    // The plate marks each yield with its drawn mark, as the top bar does.
-    expect(plate).toContain('voiceMark(voice.key)');
-    expect(screen).toContain('mark.append(yieldMarkNode(key, true));');
-  });
-
-  it('draws the open yield’s curve with the sparkline’s own two functions', () => {
-    const plate = region(screen, 'function drawCurvePlate(', 'function pageFoot(');
-    expect(plate).toContain('stackedSeries(samples, key)');
-    expect(plate).toContain('sparkPoints(values, WIDTH, HEIGHT, low, ceiling)');
-    expect(plate).toContain('curveTicks(low, high)');
-    expect(plate).toContain('turnTicks(first.turn, last.turn)');
-  });
-
-  it('prints each total as the fold’s own figure, never a sum taken on the page', () => {
-    const turn = region(screen, 'function drawThisTurn()', 'function drawOpenVoice()');
-    expect(turn).toContain("cell('td', voice.total,");
-    const open = region(screen, 'function drawOpenVoice()', 'function drawCurve()');
-    expect(open).toContain("cell('td', voice.total, 'is-total')");
-    const plate = region(screen, 'function drawPlate(', 'function drawTabs(');
-    expect(plate).toContain('netFigure(voice.total)');
-  });
-
-  it('rules its tables as the board does: red money rules and a double rule under each total', () => {
-    const css = raw('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(css).toContain('border-left: 1px solid rgba(171, 61, 30, 0.42);');
-    expect(css).toMatch(/\.ldg-table tfoot tr \{\s*border-top: 3px double var\(--ink\);/);
-    expect(css).toContain('grid-template-columns: 150px 56px minmax(0, 1fr) 300px 120px;');
-  });
-});
-
-// --- the sheet, and the door ------------------------------------------------
-
-describe('the eighth parchment sheet', () => {
-  it('joins the one capped-overlay rule rather than growing a block of its own', () => {
-    // Batch H5: the cap used to name the eight overlay ids in five places, and
-    // now belongs to the paper — `.statecraft-overlay` is what a sheet wears to
-    // borrow this furniture, and the cap is part of what it is borrowing. So
-    // what this sheet has to show is that it wears the class and says nothing
-    // about the cap of its own.
-    const css = raw('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    const capped = css.match(/\.statecraft-overlay \{[^}]*overflow: hidden;/);
-    expect(capped, 'the capped-overlay rule').not.toBeNull();
-    const sheets = css.match(/\.statecraft-overlay \.statecraft-sheet \{[\s\S]*?max-height: 100%/);
-    expect(sheets, 'the capped sheet rule').not.toBeNull();
-    expect(raw('index.html')).toMatch(/id="ledger-overlay"\s*\n\s*class="statecraft-overlay"/);
-    // And it names itself in no cap rule of its own. One would be the sheet
-    // growing a block that agreed with the shared one today.
-    expect(css).not.toContain('#ledger-overlay .statecraft-sheet');
-  });
-
-  it('stacks its bands at the breakpoint the other sheets share', () => {
-    const css = raw('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    const queries = [...css.matchAll(/@media \(max-width: (\d+)px\) \{([\s\S]*?)\n\}/g)].filter(
-      ([, , body]) => body.includes('.statecraft-overlay'),
-    );
-    expect(queries).toHaveLength(1);
-    expect(Number(queries[0]![1])).toBe(860);
-    expect(queries[0]![2]).toContain('.ldg-sparks');
-  });
-
-  it('is a dialog on the page, with a close button the screen can focus', () => {
-    const html = raw('index.html');
-    expect(html).toContain('id="ledger-overlay"');
-    expect(html).toContain('id="ledger-body"');
-    expect(html).toContain('id="ledger-close"');
-  });
-});
-
-describe('the door in the yield strip', () => {
-  it('makes a yield chip a button, with the strip’s own four lines', () => {
+  it('is opened from each yield chip and from In play, on the yield they name', () => {
+    const main = source('main.ts');
+    expect(main).toContain('onOpenLedger: (key) => ledger?.open(key),');
+    expect(main).toContain('openLedger: (voice) => ledger?.open(voice),');
     const bar = source('topBar.ts');
     expect(bar).toContain('onOpenLedger?: (key: YieldKey) => void;');
-    // The affordance, the role, the click and the key — the culture chip's own
-    // four, said again. A `role` without the class is a button that does not
-    // look like one; the class without the keydown is a button a keyboard
-    // cannot press.
     const at = bar.indexOf('onOpenLedger(key)');
     expect(at).toBeGreaterThan(-1);
     const window = bar.slice(Math.max(0, at - 800), at + 200);
     expect(window).toContain("classList.add('civ-yield-clickable')");
     expect(window).toContain("setAttribute('role', 'button')");
-    expect(window).toContain('open the Ledger');
+    expect(window).toContain("event.key !== 'Enter' && event.key !== ' '");
   });
 
-  it('is wired from main, and hands the chip’s own voice through', () => {
+  it('moves between the tabs with the arrow keys', () => {
+    const keys = region(screen, 'function onKey(', 'const shell = createModalShell({');
+    expect(keys).toContain("event.key !== 'ArrowLeft' && event.key !== 'ArrowRight'");
+    expect(keys).toContain('choose(LEDGER_VOICES[(at + step + LEDGER_VOICES.length) % LEDGER_VOICES.length]!);');
+    expect(region(screen, 'const shell = createModalShell({', '  return {')).toContain('    onKey,');
+  });
+
+  it('keeps no curve: nothing is sampled or held between turns', () => {
     const main = source('main.ts');
-    // The sheet's own opening closes whatever else is up (the screen
-    // registry, batch UX2), so the chip's door only opens it.
-    expect(main).toContain('onOpenLedger: (key) => ledger?.open(key),');
+    for (const gone of ['ledgerHistory', 'ledgerSample', 'createLedgerHistory']) expect(main, gone).not.toContain(gone);
+    expect(region(main, '  ledger = createLedgerScreen({', 'gameDisposers.push(() => ledger?.dispose());')).not.toContain('history');
   });
 
   it('pushes its disposer into the register every per-game screen joins', () => {
     // Entry LVII: the Ledger binds a capturing `keydown` on the window like
-    // every other parchment sheet, so a leaked one would answer Escape for a
+    // every other sheet on the frame, so a leaked one would answer Escape for a
     // game that is over.
     expect(source('main.ts')).toContain('gameDisposers.push(() => ledger?.dispose());');
-    // The listener itself is the shell's since batch H5 — one binding for all
-    // eight sheets, unbound by the `dispose` the register above holds.
     const shell = source('modalShell.ts');
     expect(shell).toContain("window.addEventListener('keydown', onKeyDown, true)");
     expect(shell).toContain("window.removeEventListener('keydown', onKeyDown, true)");
-    expect(source('ledgerScreen.ts')).toContain('const shell = createModalShell({');
-  });
-
-  it('samples the curve at the one clean moment, and empties it on a new game', () => {
-    const main = source('main.ts');
-    const at = main.indexOf('onTurnResolved: () => {');
-    expect(at).toBeGreaterThan(-1);
-    expect(main.slice(at, at + 900)).toContain('ledgerHistory.push(ledgerSample(');
-    expect(main).toContain('ledgerHistory.clear();');
+    expect(screen).toContain('const shell = createModalShell({');
   });
 
   it('takes its turn in the one-sheet-at-a-time rule, both ways', () => {
     const main = source('main.ts');
-    // One registration in the screen registry (batch UX2) is both ways: its
-    // opening closes the rest, and any other opening or the sweep closes it.
     expect(main).toContain("screens.register(held('ledger', 'screen', () => ledger));");
     expect(main).toContain("onOpen: () => screens.opening('ledger'),");
-    // The way out is the register's, not a call in `showLanding`: `boot` sweeps
-    // the same list, so a save loaded without visiting the landing is covered.
-    expect(main).toContain('gameDisposers.push(() => ledger?.dispose());');
+  });
+});
+
+// --- the top bar's yield card -----------------------------------------------
+
+describe('the top bar’s yield card', () => {
+  const bar = source('topBar.ts');
+  const card = region(bar, '  function yieldCard(key: YieldKey): Node {', '  function ledgerCardLine(');
+
+  it('prints the Ledger’s rows for its yield, from the same reading', () => {
+    expect(card).toContain('const view = ledgerView(state, playerId, key);');
+    expect(card).toContain('for (const row of view.headings) {');
+    expect(card).toContain('for (const row of view.costs) {');
+    // A heading that pays nothing is left off: a card is short.
+    expect(card.match(/if \(row\.amount === 0\) continue;/g)).toHaveLength(2);
+    expect(region(bar, '  function ledgerCardLine(', '  function sheetButton(')).toContain('ledgerFigure(amount)');
+  });
+
+  it('prints no headline figure and no bank: the chip already shows both', () => {
+    expect(card).not.toContain('per turn');
+    expect(card).not.toContain('info-card-head');
+    expect(card).not.toContain('readEmpire(');
+    expect(card).not.toContain('BANKED');
+    expect(card).not.toContain('reading.towns');
+  });
+
+  it('says a press opens the Ledger, and keeps the keyboard’s reach', () => {
+    expect(card).toContain("if (onOpenLedger) box.append(element('p', 'ldg-card-hint', LEDGER_CARD_HINT));");
+    expect(LEDGER_CARD_HINT).toBe('Press to open the Ledger');
+    expect(bar).toContain('info.bind(item, () => yieldCard(key));');
+    expect(bar).toContain('item.tabIndex = 0;');
   });
 });

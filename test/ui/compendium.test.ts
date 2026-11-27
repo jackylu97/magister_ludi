@@ -1153,7 +1153,9 @@ describe('a technology says its rules once', () => {
     // Batch TT1 (`docs/flags.md` (iiiiiii)) cut most of the tree's passive rules,
     // and every node that keeps one fits on its own card, so the roster is empty.
     // The bar, the shelf and this test stay for the next node that runs past it.
-    expect(named).toEqual(['theShewStone', 'thePanacea', 'multiplication']);
+    // The age IV build of 2026-11-27 gave The Golden Roads three rules (two
+    // more routes, +3 gold on each, roads at half price), past the bar.
+    expect(named).toEqual(['theSilkRoad', 'theShewStone', 'thePanacea', 'multiplication']);
     const entries = shelf('rule').entries;
     for (const id of named) {
       const entry = entries.find((row) => row.id === compendiumId('rule', id));

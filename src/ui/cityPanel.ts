@@ -222,7 +222,10 @@ import {
   figure,
   netFigure,
   percentFigure,
+  pressureFigure,
+  pressureQuarters,
   signedFigure,
+  signedPressure,
   turnsLabel,
 } from './figures';
 import { prefersReducedMotion } from './motion';
@@ -379,10 +382,12 @@ export function cityFaithHeadline(
 ): CityFaithHeadline | null {
   const rows = cityFaithRows(state, city, seat);
   if (state.religions.length === 0) return null;
+  // To the nearest quarter, the precision every pressure figure prints at, so
+  // a tide that rounds to nothing is nothing and never prints as "+0".
   const tideOf = (row: CityFaithRow): number => {
     let total = 0;
     for (const line of row.ledger) total += line.amount;
-    return Math.max(0, total);
+    return pressureQuarters(Math.max(0, total));
   };
   const bare: CityFaithHeadline = {
     text: 'Follows no religion',
@@ -402,7 +407,7 @@ export function cityFaithHeadline(
       text:
         `Following ${banner.name} ✶ · ${figure(banner.following)} of ` +
         `${figure(banner.population)} citizens` +
-        (tide > 0 ? ` · +${figure(tide)} a turn` : ''),
+        (tide > 0 ? ` · ${signedPressure(tide)} a turn` : ''),
       religion: banner.religion,
       name: banner.name,
       founderColor: banner.founderColor,
@@ -426,7 +431,7 @@ export function cityFaithHeadline(
   const tide = tideOf(pull);
   return {
     ...bare,
-    text: `Follows no religion · ${pull.name} presses +${figure(tide)} a turn`,
+    text: `Follows no religion · ${pull.name} presses ${signedPressure(tide)} a turn`,
     religion: pull.religion,
     name: pull.name,
     founderColor: pull.founderColor,
@@ -5582,7 +5587,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       noteOn(
         line,
         row.banked > 0
-          ? `${ledger} · ${row.banked} of ${row.perConvert} toward the next citizen`
+          ? `${ledger} · ${pressureFigure(row.banked)} of ${row.perConvert} toward the next citizen`
           : ledger,
       );
       box.append(line);

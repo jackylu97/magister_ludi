@@ -1312,7 +1312,9 @@ export function signReligion(state: GameState): number {
     h = Math.imul(h ^ city.id, 16777619);
     for (const religion of state.religions) {
       h = Math.imul(h ^ ((followers?.[religion.id] ?? 0) + 1), 16777619);
-      h = Math.imul(h ^ ((bank?.[religion.id] ?? 0) + 1), 16777619);
+      // A bank may hold quarters of a point (a road's pressure), so it is
+      // counted in quarters: XOR would drop the fraction.
+      h = Math.imul(h ^ (Math.round((bank?.[religion.id] ?? 0) * 4) + 1), 16777619);
     }
   }
   return h >>> 0;

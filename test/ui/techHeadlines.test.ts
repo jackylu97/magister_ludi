@@ -31,12 +31,19 @@ function said(id: TechId): string[] {
 }
 
 describe('a kept bonus is a headline line', () => {
-  it('prints the four improvement renewals the ruling keeps', () => {
+  it('prints the improvement renewals the ruling keeps', () => {
     expect(said('irrigation')).toEqual(['Farm +1🌾 on fresh water']);
     // Currency also grants a trade route (2026-11-27), printed after its renewal.
     expect(said('currency')).toEqual(['Plantation +1💰', 'Trade routes +1']);
     expect(said('theCataphract')).toEqual(['Pasture +1⚙']);
-    expect(said('prospecting')).toEqual(['Mine +1⚙']);
+    // The production ladder of the age IV build of 2026-11-27. Geomancy's mine
+    // renewal moved to Machinery, and the node became Cartography.
+    expect(said('siegecraft')).toEqual(['Quarry +1⚙']);
+    expect(said('ironWorking')).toEqual(['Mine +1⚙']);
+    expect(said('engineering')).toEqual(['Lumbermill +1⚙']);
+    expect(said('machinery')).toEqual(['Mine +1⚙', 'Lumbermill +1⚙']);
+    expect(said('feudalism')).toEqual(['Quarry +1⚙']);
+    expect(said('prospecting')).toEqual(['Authority capacity +3', 'New cities +3 citizens, +3 hexes']);
   });
 
   it('prints the rules the ruling keeps, in the describers’ short lines', () => {
@@ -45,7 +52,9 @@ describe('a kept bonus is a headline line', () => {
     expect(said('stateWorkforce')).toEqual(['Workers +1 charge']);
     // Batch TT2 moved the second worker charge from Bronze Panoply to The Wheel.
     expect(said('theWheel')).toEqual(['Workers +1 charge']);
-    expect(said('theSilkRoad')).toEqual(['Trade routes +1']);
+    // Three rules since the age IV build of 2026-11-27: past the bar, so the
+    // headline is the rule's name.
+    expect(said('theSilkRoad')).toEqual(['The Golden Roads']);
     expect(said('colonialCharters')).toEqual(['New cities start with a Town Charter']);
   });
 
@@ -61,15 +70,14 @@ describe('a kept bonus is a headline line', () => {
   });
 
   it('gives a node whose bonuses were cut no headline at all', () => {
+    // Siegecraft, Machinery and Castellany left this list in the age IV build
+    // of 2026-11-27: each carries an improvement renewal now.
     for (const id of [
-      'siegecraft',
       'epicPoetry',
       'theLongCount',
       'artisanry',
       'horology',
       'silkRoad',
-      'machinery',
-      'feudalism',
       'steel',
       'movableType',
       'theImperialPost',

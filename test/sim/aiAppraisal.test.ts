@@ -3252,16 +3252,20 @@ describe('the scope, evaluated (batch X2)', () => {
     expect(townsAdmitting(valueContext(state, player), site!)).toBe(1);
   });
 
-  it('reads the Bank’s share in the towns a caravan actually ends at', () => {
+  it('reads a share scoped to the towns a caravan actually ends at', () => {
     // **The acceptance's third row.** `routeEndsHere` is a `CityScope` test and
     // `Unit.trade` **is** the route — there is no register — so the arrangement
     // is a caravan with a live leg and nothing else, and the count is the towns
-    // it comes to.
-    const bank = buildingDef('bank');
-    const scoped = (bank.effects ?? []).find(
-      (effect) => (effect as { scope?: { test: string } }).scope?.test === 'routeEndsHere',
-    );
-    expect(scoped).toBeDefined();
+    // it comes to. The Bank carried this scope until the age IV build of
+    // 2026-11-27 dropped its route condition, so the row is written here: the
+    // Bank's old twenty percent.
+    expect(JSON.stringify(buildingDef('bank').effects)).not.toContain('routeEndsHere');
+    const scoped = {
+      kind: 'percentYields',
+      yield: 'gold',
+      percent: 20,
+      scope: { test: 'routeEndsHere' },
+    } as CardEffect;
     const scope = (scoped as { scope: NonNullable<Parameters<typeof townsAdmitting>[1]> }).scope;
 
     const { state, player, cities } = realm(3);

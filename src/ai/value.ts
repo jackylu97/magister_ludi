@@ -3258,11 +3258,8 @@ function classShare(filter: UnitFilter, ctx: ValueContext): number {
  * has sighted, all read as "these get answered over a planning horizon". That is
  * crude and is written down as crude; it is not a forecast dressed as a fact.
  *
- * Two families answer nothing, each for a stated reason: the survey pair is
- * worth nothing because **the vein layer is shelved** (`veins.share` is 0, so
- * no board has a seam); and a rite is a town's verb this bot now says, so it is
- * the tempo the rules allow: a town keeps one for its blessing's length (batch
- * H12).
+ * A rite is a town's verb this bot now says, so its reading is the tempo the
+ * rules allow: a town keeps one for its blessing's length (batch H12).
  *
  * **The war moments read the seat's war plans and its fighting** (bot batch
  * BP4, `docs/flags.md` (ooooooo) B2). They used to read `ValueContext.threat`,
@@ -3363,11 +3360,6 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       // it is priced at a modest one a town over the horizon rather than
       // guessed per improvement.
       return ctx.cities / horizon;
-    case 'veinFound':
-    case 'prospect':
-      // The Geomancy layer is shelved (`docs/flags.md`, 2026-09-06): `veins.share`
-      // is 0, so no board carries a seam and no hill can be asked.
-      return 0;
     case 'rite':
       // **A season started** (Devotion batch DV4's season rule; priced in
       // batch DV9). The moment is paid only for a rite with no `atOnce`, so

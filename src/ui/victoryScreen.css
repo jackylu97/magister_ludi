@@ -244,6 +244,11 @@
   transform: translateY(1px);
 }
 
+/* The Chronicle's door shows only once the game has ended. */
+#victory-overlay .st-door[hidden] {
+  display: none;
+}
+
 /* The key a door answers to. */
 #victory-overlay .victory-abacus kbd,
 .st-kbd {

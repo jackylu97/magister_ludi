@@ -1,0 +1,698 @@
+/* --- the census scroll -----------------------------------------------------
+
+   `src/ui/censusSheet.ts` builds the markup. The approved design is the
+   scroll on `~/code/webciv-review/ledger-census/ledger-census-final.html`
+   (the user, 2026-11-27: "this is great"), decorated in the manner of the
+   wonder plate's ribbon (`plateRibbon.css`) at the user's request: "the
+   gradient and flat outline feel a bit too plain".
+
+   - The board stays in view under a light dim. The scroll is a pop-up, not a
+     full-screen sheet, so it does not wear `.statecraft-overlay`.
+   - The rods are lapis with gilt rules and a line of stars, moons and suns,
+     and end in gilt finials: a sun on the left, a moon on the right. The
+     paper's sides carry a lapis edge with a line of gilt stars. The ribbon's
+     own edge strip runs under the painting, and four gilt corner flourishes
+     frame the ranking. The marks are the card corners' own
+     (`orderFaceMarks.ts`), handed in as masks.
+   - The unroll: the upper rod stays where it is and the paper's height grows
+     from nothing to its full height in about a second and a quarter, with the
+     lower rod on its edge. The head's words and then the rows come in one
+     after the other. The scroll hangs where its full height will fit
+     (`--census-h`, measured by the script), so the upper rod never moves.
+   - With reduced motion there is no unroll: the scroll is open at once.
+
+   Every size names a role of the type scale (`--size-*`) or a step of it
+   (`--scale-*`), so at 1600 px wide or more the whole scroll grows one step
+   with the type. */
+
+.census-overlay {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(22, 19, 24, 0.5);
+  animation: census-dim 280ms ease-out both;
+}
+
+.census-overlay[hidden] {
+  display: none;
+}
+
+/* Leaving (`modalShell.ts`): drawn, inert, while the whole scroll fades. */
+.census-overlay[hidden].is-leaving {
+  display: flex;
+  pointer-events: none;
+  animation: census-leave 200ms ease-in both;
+}
+
+.census-scroll {
+  /* The rod's thickness, how far each rod reaches past the paper, the room
+     kept above and below, and the paper's lapis edge. */
+  --census-rod: calc(var(--scale-0) * 1.125);
+  --census-reach: calc(var(--scale-0) * 0.875);
+  --census-room: 20px;
+  --census-edge: calc(var(--scale-0) * 0.8125);
+  /* The room the unrolling part has: the window, less the rods, the room above
+     and below, and the foot (`--census-end`, measured by the script). */
+  --census-max: calc(100vh - 2 * var(--census-rod) - 2 * var(--census-room) - var(--census-end, 56px));
+  --census-dur: 1250ms;
+  /* The ribbon's three values (`plateRibbon.css` reads them on its edge strip). */
+  --plate-gilt: var(--gilt);
+  --plate-gilt-lit: var(--y-gold-lit);
+  --census-lapis: #142350;
+  --census-lapis-deep: #0b1430;
+  position: relative;
+  width: min(calc(var(--scale-0) * 41.25), calc(100vw - 2 * var(--census-reach) - 32px));
+  margin-top: max(
+    var(--census-room),
+    calc((100vh - min(var(--census-h, 480px), var(--census-max)) - var(--census-end, 56px) - 2 * var(--census-rod)) / 2)
+  );
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  line-height: 1.35;
+}
+
+/* --- the rods ---------------------------------------------------------------- */
+
+.census-rod {
+  position: relative;
+  z-index: 2;
+  height: var(--census-rod);
+  margin: 0 calc(-1 * var(--census-reach));
+  border-top: 1px solid var(--plate-gilt);
+  border-bottom: 1px solid var(--plate-gilt);
+  border-radius: 99px;
+  background:
+    linear-gradient(rgba(255, 236, 190, 0.3), rgba(255, 236, 190, 0) 46%),
+    linear-gradient(#22397a, var(--census-lapis) 55%, var(--census-lapis-deep));
+  box-shadow:
+    0 0 0 1px var(--census-lapis-deep),
+    0 3px 7px rgba(0, 0, 0, 0.5);
+}
+
+/* The line of marks along the rod: stars, and a moon and a sun in turn
+   between them, cut out of the gilt (the ribbon's edge, at the rod's size). */
+.census-rod-marks {
+  position: absolute;
+  top: 22%;
+  right: calc(var(--census-rod) * 1.5);
+  bottom: 22%;
+  left: calc(var(--census-rod) * 1.5);
+  background: var(--plate-gilt-lit);
+  opacity: 0.9;
+  -webkit-mask:
+    var(--plate-star) 0 50% / 36px 80% repeat-x,
+    var(--plate-moon) 18px 50% / 72px 100% repeat-x,
+    var(--plate-sun) 54px 50% / 72px 100% repeat-x;
+  mask:
+    var(--plate-star) 0 50% / 36px 80% repeat-x,
+    var(--plate-moon) 18px 50% / 72px 100% repeat-x,
+    var(--plate-sun) 54px 50% / 72px 100% repeat-x;
+}
+
+/* The finials: a gilt boss at each end, the sun cut into the left one and the
+   moon into the right, as the ribbon carries a sun and a moon on its band. */
+.census-finial {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--census-rod) * 1.75);
+  height: calc(var(--census-rod) * 1.75);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--y-gold-lit) 34%, var(--gilt) 68%, var(--deep-gilt));
+  box-shadow:
+    0 0 0 1px var(--deep-gilt),
+    0 2px 5px rgba(0, 0, 0, 0.55);
+  transform: translateY(-50%);
+}
+
+.census-finial.is-sun {
+  left: calc(var(--census-rod) * -0.7);
+}
+
+.census-finial.is-moon {
+  right: calc(var(--census-rod) * -0.7);
+}
+
+.census-finial::before {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  background: var(--census-lapis);
+  -webkit-mask: var(--plate-sun) center / contain no-repeat;
+  mask: var(--plate-sun) center / contain no-repeat;
+}
+
+.census-finial.is-moon::before {
+  -webkit-mask-image: var(--plate-moon);
+  mask-image: var(--plate-moon);
+}
+
+/* --- the paper --------------------------------------------------------------- */
+
+/* The part that unrolls. At rest it is as tall as the paper, up to the room
+   the window has, and scrolls inside when the paper is taller. The foot below
+   it does not scroll, so the way out is always in view. */
+.census-wrap {
+  position: relative;
+  z-index: 1;
+  max-height: var(--census-max);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.census-wrap,
+.census-end {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.census-paper {
+  position: relative;
+  padding: 0 var(--census-edge);
+  background: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+}
+
+/* The paper's two sides: a lapis edge between gilt hairlines, with a line of
+   gilt stars down it, and a moon and a sun in turn between them. */
+.census-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--census-edge);
+  background: var(--census-lapis);
+}
+
+.census-edge.is-left {
+  left: 0;
+  border-right: 1px solid var(--plate-gilt);
+  box-shadow: inset 1px 0 0 rgba(200, 144, 31, 0.7);
+}
+
+.census-edge.is-right {
+  right: 0;
+  border-left: 1px solid var(--plate-gilt);
+  box-shadow: inset -1px 0 0 rgba(200, 144, 31, 0.7);
+}
+
+.census-edge::before {
+  content: '';
+  position: absolute;
+  inset: 0 2px;
+  background: var(--plate-gilt-lit);
+  -webkit-mask:
+    var(--plate-star) 50% 0 / 70% 28px repeat-y,
+    var(--plate-moon) 50% 14px / 80% 56px repeat-y,
+    var(--plate-sun) 50% 42px / 80% 56px repeat-y;
+  mask:
+    var(--plate-star) 50% 0 / 70% 28px repeat-y,
+    var(--plate-moon) 50% 14px / 80% 56px repeat-y,
+    var(--plate-sun) 50% 42px / 80% 56px repeat-y;
+}
+
+/* --- the painted head ---------------------------------------------------------- */
+
+/* A wide band cut from the middle of a 16:9 painting. Deep lapis shows until
+   the painting has loaded. A gilt hairline frames it inside, as the ribbon's
+   painting is framed. */
+.census-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 16 / 4.3;
+  overflow: hidden;
+  background: var(--deep-lapis);
+}
+
+.census-head::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(236, 193, 84, 0.55);
+  pointer-events: none;
+}
+
+.census-head-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+.census-head.is-painted .census-head-picture {
+  opacity: 1;
+}
+
+.census-head-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(20, 16, 24, 0) 20%, rgba(20, 16, 24, 0.82));
+}
+
+.census-head-words {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
+  padding: 0 24px 12px;
+  color: #fbf6e6;
+}
+
+.census-head-titles {
+  min-width: 0;
+}
+
+.census-book {
+  margin: 0;
+  color: var(--y-gold-lit);
+  font-family: var(--face-name);
+  font-size: var(--size-note);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.census-title {
+  margin: 2px 0 0;
+  font-family: var(--face-display);
+  font-size: var(--size-title);
+  font-weight: 400;
+  line-height: 1.05;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.census-title em {
+  color: var(--rubric-lit);
+}
+
+.census-title small {
+  color: rgba(251, 246, 230, 0.8);
+  font-size: 0.45em;
+}
+
+.census-by {
+  max-width: 44%;
+  margin: 0 0 0 auto;
+  color: rgba(251, 246, 230, 0.92);
+  font-family: var(--face-display);
+  font-size: var(--size-body);
+  font-style: italic;
+  line-height: 1.25;
+  text-align: right;
+  text-wrap: balance;
+}
+
+/* The ribbon's own edge strip (`.plate-ribbon-edge`), in the flow under the
+   painting rather than on a ribbon. */
+.census-band.plate-ribbon-edge {
+  position: relative;
+  display: block;
+  box-shadow: 0 1px 0 var(--census-lapis-deep);
+}
+
+/* --- the ranking --------------------------------------------------------------- */
+
+.census-rows {
+  position: relative;
+  padding: 8px 18px 6px;
+}
+
+/* The corner flourish of an uncommon card, in deep gilt, at the four corners
+   of the ranking. The mark is drawn for the top left; the others mirror it. */
+.census-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: var(--deep-gilt);
+  opacity: 0.85;
+  -webkit-mask: var(--census-flourish) center / contain no-repeat;
+  mask: var(--census-flourish) center / contain no-repeat;
+}
+
+.census-corner.is-tl {
+  top: 6px;
+  left: 4px;
+}
+
+.census-corner.is-tr {
+  top: 6px;
+  right: 4px;
+  transform: scaleX(-1);
+}
+
+.census-corner.is-bl {
+  bottom: 2px;
+  left: 4px;
+  transform: scaleY(-1);
+}
+
+.census-corner.is-br {
+  right: 4px;
+  bottom: 2px;
+  transform: scale(-1, -1);
+}
+
+.census-ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.census-row {
+  display: grid;
+  grid-template-columns: calc(var(--scale-0) * 1.875) minmax(0, 1fr) calc(var(--scale-0) * 5.75);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* The reader's own row: a gold ground. */
+.census-row.is-you {
+  border-bottom-color: transparent;
+  border-radius: 2px;
+  background: rgba(236, 193, 84, 0.24);
+  outline: 1px solid rgba(127, 91, 14, 0.45);
+}
+
+.census-rank {
+  color: var(--rubric);
+  font-family: var(--face-display);
+  font-size: var(--size-heading);
+  font-style: italic;
+  text-align: right;
+}
+
+.census-words {
+  min-width: 0;
+}
+
+.census-people {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0;
+  font-family: var(--face-name);
+  font-size: var(--size-body);
+  font-variant-caps: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.census-swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--census-ink);
+  box-shadow: 0 0 0 1.5px var(--census-ink-2);
+  transform: translateY(1px);
+}
+
+.census-leader {
+  color: var(--ink-soft);
+  font-family: var(--face-ui);
+  font-size: var(--size-label);
+  font-variant-caps: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.census-you {
+  color: var(--rubric);
+  font-weight: 600;
+}
+
+.census-account {
+  margin: 1px 0 0;
+  color: #2c2730;
+  font-family: var(--face-display);
+  font-size: var(--size-ui);
+  line-height: 1.3;
+}
+
+.census-figure {
+  display: block;
+  font-family: var(--face-num);
+  font-size: var(--size-heading);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.census-track {
+  display: block;
+  height: 4px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(29, 26, 32, 0.12);
+}
+
+.census-fill {
+  display: block;
+  height: 100%;
+  background: var(--census-ink, var(--ink));
+}
+
+/* --- the Triumph, inside the scroll --------------------------------------------- */
+
+.census-triumph {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 18px 10px;
+  padding: 8px 14px;
+  border: 1px solid rgba(127, 91, 14, 0.45);
+  border-radius: 2px;
+  background: rgba(236, 193, 84, 0.12);
+}
+
+.census-laurel {
+  color: var(--deep-gilt);
+  font-family: var(--face-display);
+  font-size: var(--size-heading);
+  line-height: 1;
+}
+
+.census-triumph-words {
+  flex: 1;
+  min-width: 0;
+}
+
+.census-triumph-name {
+  margin: 0;
+  font-family: var(--face-name);
+  font-size: var(--size-body);
+  font-weight: 600;
+}
+
+.census-triumph-text {
+  margin: 1px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--size-label);
+}
+
+.census-triumph-pays {
+  font-family: var(--face-num);
+  font-size: var(--size-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- the foot ------------------------------------------------------------------ */
+
+.census-paper.census-end {
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px calc(var(--census-edge) + 20px) 12px;
+  /* A hairline between the lapis edges where the ranking ends, over the paper. */
+  background:
+    linear-gradient(var(--rule), var(--rule)) center top / calc(100% - 2 * var(--census-edge)) 1px no-repeat,
+    radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+}
+
+.census-foot {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--size-label);
+}
+
+.census-foot kbd {
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+}
+
+.census-close-book {
+  margin-left: auto;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--parchment);
+  cursor: pointer;
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  font-weight: 600;
+}
+
+.census-close-book:hover {
+  background: #2f2b32;
+}
+
+.census-close-book:focus-visible {
+  outline: 2px solid var(--deep-gilt);
+  outline-offset: 2px;
+}
+
+.census-empty {
+  margin: 0;
+  padding: 24px;
+  color: var(--ink-faint);
+}
+
+/* --- the unroll ------------------------------------------------------------------ */
+
+.census-scroll.is-unrolling .census-wrap {
+  overflow: hidden;
+  animation: census-unroll var(--census-dur) cubic-bezier(0.3, 0.05, 0.2, 1) both;
+}
+
+.census-scroll.is-unrolling .census-rod {
+  animation: census-rod-in 280ms ease-out both;
+}
+
+.census-scroll.is-unrolling .census-head-words {
+  animation: census-line-in 400ms ease-out both;
+  animation-delay: calc(var(--census-dur) * 0.3);
+}
+
+.census-scroll.is-unrolling .census-row {
+  animation: census-line-in 320ms ease-out both;
+  animation-delay: calc(var(--census-dur) * 0.45 + var(--i, 0) * 70ms);
+}
+
+@keyframes census-dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes census-leave {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The paper's height, from nothing to the measured full height. The
+   wrapper's `max-height` still caps it at the room the window has. */
+@keyframes census-unroll {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--census-h);
+  }
+}
+
+@keyframes census-rod-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes census-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A short window (820 px high or less, so 1280 x 720 among them): six peoples,
+   each with a two-line account, and a Triumph fit in the room the window has,
+   so the ranking does not scroll. The painted head is a lower band, the rows
+   sit closer, and less room is kept above and below. The text keeps its sizes.
+   At 1280 x 720 this takes about 85 px off the scroll. */
+@media (max-height: 820px) {
+  .census-scroll {
+    --census-room: 14px;
+  }
+
+  .census-head {
+    aspect-ratio: 16 / 3.2;
+  }
+
+  .census-head-words {
+    padding-bottom: 10px;
+  }
+
+  .census-rows {
+    padding: 6px 18px 4px;
+  }
+
+  .census-row {
+    padding: 4px 8px;
+  }
+
+  .census-account {
+    line-height: 1.25;
+  }
+
+  .census-triumph {
+    margin: 6px 18px 8px;
+    padding: 6px 14px;
+  }
+}
+
+/* A narrow window: the line about the taker goes under the title. */
+@media (max-width: 700px) {
+  .census-head-words {
+    flex-wrap: wrap;
+  }
+
+  .census-by {
+    max-width: none;
+    margin: 0;
+    text-align: left;
+  }
+}
+
+/* Less motion: no unroll (the script does not start one either). The board
+   still dims in and out, which is a fade and not a move. */
+@media (prefers-reduced-motion: reduce) {
+  .census-scroll.is-unrolling .census-wrap,
+  .census-scroll.is-unrolling .census-rod,
+  .census-scroll.is-unrolling .census-head-words,
+  .census-scroll.is-unrolling .census-row {
+    animation: none;
+  }
+}

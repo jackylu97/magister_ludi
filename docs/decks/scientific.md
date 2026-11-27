@@ -104,7 +104,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Mechanists' Charter** | uncommon | implemented | Opens Mechanics: catapults gain +1 range, and your archer line may move after it shoots. | Military |
 | **The Ordinance Companies** | uncommon | implemented | Entering a new age grants a melee unit, a ranged unit and a siege unit in your capital. They cost no upkeep. | Military |
 | **The Printers' Charter** | uncommon | implemented | Opens Printing: +1 trade route, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | Civic |
-| **The Round City** | uncommon | implemented | +1% production and culture for each citizen in your capital. | Civic |
+| **The Round City** | uncommon | implemented | +1% production and culture for every two citizens in your capital. | Civic |
 | **The Royal Charter Commission** | uncommon | implemented | Goal: complete a charter technology. Reward: a great scholar and 100 culture. | Wildcard |
 | **The Translation Movement** | uncommon | implemented | Technologies of an age before your newest cost you a third less research. | Civic |
 | **The Alfonsine Tables** | rare | implemented | On draft: complete the technology you are researching. −30% gold for fifteen turns. | Civic |
@@ -131,6 +131,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Humanists** | common | implemented | Towns with a Library gain culture equal to a quarter of their science. | Civic |
 | **The Journeymen** | common | implemented | Completing a technology grants each town production equal to three times its population. | Economic |
 | **The Nizamiyya** | common | implemented | Academies yield 50% more. | Civic |
+| **The Laboratories** | common | implemented | Science buildings give +10% production. | Economic |
 | **The Alchemists' Charter** | uncommon | implemented | Opens Chemistry: your warrior line gains +1 strength for each charter you hold. | Military |
 | **The Gunfounders' Charter** | uncommon | implemented | Opens Gunfounding, which unlocks the Tophane: its town builds military units 50% faster, with +4 strength. | Military |
 | **The Lynx-Eyed Academy** | uncommon | implemented | Goal: hold three Academies. Reward: a great scholar, and Academies gain +5 science and +5 culture. | Wildcard |
@@ -138,7 +139,6 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Closed Book** | rare | implemented | Opens Ciphers for you to research. With Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin Projection for 10 turns. | Civic |
 | **The Collected Works** | rare | implemented | Your great scholars may act twice. | Civic |
 | **The Garden of Epicurus** | rare | implemented | The bonus from spare happiness has no upper limit. | Civic |
-| **The Queen of Cities** | rare | implemented | Towns of at least 15 citizens produce 50% more food and production. | Economic |
 | **The Second Seat** | rare | implemented | You may build a second copy of all empire buildings, while this is active. | Civic |
 | **The Instrument-Makers' Charter** | common | implemented | Opens Instrument-Making, which unlocks the Orrery. | Civic |
 
@@ -157,10 +157,10 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
 | **The Great Catalogue** | common | implemented | +10% to Great Work points sent by your towns per charter you hold. | Economic |
-| **The Laboratories** | common | implemented | Science buildings give +10% production. | Economic |
 | **The Sappers' Charter** | uncommon | implemented | Opens Sapping for you to research. With Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner's unfinished stage. | Military |
 | **Commission: The Sum of Knowledge** | uncommon | implemented | Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know. | Economic |
 | **The Invisible College** | rare | implemented | On draft: choose two great scholars. | Civic |
+| **The Queen of Cities** | rare | implemented | Towns of at least 15 citizens produce 50% more food and production. | Economic |
 
 ## Tier V
 

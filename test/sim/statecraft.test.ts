@@ -2836,7 +2836,8 @@ describe("the balance pass of 2026-08-31", () => {
     expect(happinessOf(g.state, 0)).toBe(before + 1);
     // Movable Type's shares moved onto the Printing House, for the town that
     // holds it: the node alone shares nothing, and the house shares in its own
-    // town whether or not the road reaches it.
+    // town whether or not the road reaches it. Since the age IV build of
+    // 2026-11-27 the house's one share is +10% culture.
     playerById(g.state, 0)!.techsResearched.push("movableType");
     bumpRevision(g.state);
     const shares = (city: City): { yield: string; percent: number }[] =>
@@ -2847,10 +2848,7 @@ describe("the balance pass of 2026-08-31", () => {
     expect(shares(capital)).toEqual([]);
     capital.buildings.push("printingHouse");
     bumpRevision(g.state);
-    expect(shares(capital)).toEqual([
-      { yield: "science", percent: 10 },
-      { yield: "production", percent: 10 },
-    ]);
+    expect(shares(capital)).toEqual([{ yield: "culture", percent: 10 }]);
     expect(shares(second)).toEqual([]);
   });
 });
@@ -4578,7 +4576,7 @@ describe("the Governments marks of 2026-09-08", () => {
  */
 describe("the deferred rows of batch E4b", () => {
 
-  it("the Bank's share counts a road that ends here, and not one that leaves", () => {
+  it("the route scope counts a road that ends here, and not one that leaves", () => {
     const g = game(4206);
     const city = found(g.state, 0);
     const other = found(g.state, 1);
@@ -4603,13 +4601,14 @@ describe("the deferred rows of batch E4b", () => {
     expect(cityScopeAdmits(g.state, city, scope)).toBe(false);
     other.ownerId = 0;
 
-    // And the row that reads it.
+    // The Bank read this scope until the age IV build of 2026-11-27. Its +20%
+    // gold now needs only the Bank in its town.
     expect(buildingDef("bank").effects).toEqual([
       {
         kind: "percentYields",
         yield: "gold",
         percent: 20,
-        scope: { test: "routeEndsHere" },
+        scope: { test: "hasBuilding", building: "bank" },
       },
     ]);
   });
@@ -4683,25 +4682,27 @@ describe("the deferred rows of batch E4b", () => {
     expect(culture(0)).toBe(0);
   });
 
-  it("the Printing House is paid by the roads that end at its presses", () => {
+  it("the Printing House pays the roads that leave its presses", () => {
+    // The age IV build of 2026-11-27 turned the clause round: +3 gold and +3
+    // culture on each route that leaves its town (`origin`), where it paid +2
+    // science and +2 culture on each route that ended there.
     const g = game(4209);
     const from = found(g.state, 0);
     const to = found(g.state, 1);
     to.ownerId = 0;
     const plain = foldRouteYield(explainRouteYieldBetween(g.state, from, to));
-    // At the **origin** it pays nothing: the clause asks about the town the
-    // caravan is walking to.
-    from.buildings.push("printingHouse");
-    bumpRevision(g.state);
-    expect(
-      foldRouteYield(explainRouteYieldBetween(g.state, from, to)).science,
-    ).toBe(plain.science);
-    from.buildings.length = 0;
+    // At the **destination** it pays nothing: the clause asks about the town
+    // the caravan left.
     to.buildings.push("printingHouse");
     bumpRevision(g.state);
+    expect(foldRouteYield(explainRouteYieldBetween(g.state, from, to))).toEqual(plain);
+    to.buildings.length = 0;
+    from.buildings.push("printingHouse");
+    bumpRevision(g.state);
     const paid = foldRouteYield(explainRouteYieldBetween(g.state, from, to));
-    expect(paid.science).toBe(plain.science + 2);
-    expect(paid.culture).toBe(plain.culture + 2);
+    expect(paid.gold).toBe(plain.gold + 3);
+    expect(paid.culture).toBe(plain.culture + 3);
+    expect(paid.science).toBe(plain.science);
   });
 });
 

@@ -32,8 +32,7 @@
  *   · the tended works: the card gate, counting as wild land, no pillage, the
  *     felled wood taking its garden with it, and Six Gardens' count;
  *   · the other shapes the deck added: the "Needs tended land" draft gate, the
- *     bought-hex tally, the founding claim, the worked-hex scope and the
- *     surveyed-hill test.
+ *     bought-hex tally, the founding claim and the worked-hex scope.
  *
  * The sheet's four Doctrine tables are held to the data rows through
  * `expectSheetDoctrinesMatchData` (batch DT2). What each row does is checked in

@@ -63,7 +63,6 @@ import { type GameMap, getTileAt, offsetToAxial, tileIndex } from '../sim/map';
 import { RULES } from '../sim/rulesData';
 import type { GameState, Unit } from '../sim/state';
 import { HIDDEN, isVisibleTo } from '../sim/visibility';
-import { seatSeesSleepingVein } from '../sim/improvements';
 // A piece's rank (batch WC3), for the boss the walking copy's badge carries.
 import { rankOf } from '../sim/ranks';
 import { layerVisibility, type LayerVisibility } from './layerVisibility';
@@ -225,8 +224,7 @@ export function signDrawnProps(entries: readonly PaintedWorksEntry[]): number {
  * painted site props (`entries`); without it, the plain layer's own props. Either
  * way a discovery or camp on uncharted ground is not drawn, and neither is a
  * discovery whose kind the seat cannot name. The plain layer's pins stand over
- * the same discoveries, plus the survey notes over sleeping seams, and exist
- * only once the icon atlas has loaded (`markers`).
+ * the same discoveries and exist only once the icon atlas has loaded (`markers`).
  */
 export function signDrawnSites(
   state: GameState, levels: FogLevels, seat: number | null,
@@ -248,7 +246,6 @@ export function signDrawnSites(
   if (markers) state.map.tiles.forEach((tile, cell) => {
     if (!charted(cell)) return;
     if (tile.damagedImprovement) hash = hashText(Math.imul(hash ^ cell, 16777619), 'pillaged');
-    if (seat !== null && seatSeesSleepingVein(state, seat, tile)) hash = hashText(Math.imul(hash ^ cell, 16777619), 'note');
   });
   return hash >>> 0;
 }
@@ -627,8 +624,7 @@ export class Renderer3D implements MapView {
   /** The same for the roads. See `signRoadCells`. */
   private roadsSignature = 0;
   /**
-   * The same for the ruins, the villages, the camps and the seat's survey
-   * notes. See `signSites`.
+   * The same for the ruins, the villages and the camps. See `signSites`.
    */
   private sitesSignature = 0;
   /**
@@ -2975,9 +2971,8 @@ export class Renderer3D implements MapView {
       this.materials,
       this.shadows,
       this.fogLevels(),
-      // The layer plants a standing marker over every ruin and village — and,
-      // since the Geomancy reveal, a faint note over every hill with a seam
-      // still sleeping under it — in the resource roundels' idiom and off the
+      // The layer plants a standing marker over every ruin and village, in the
+      // resource roundels' idiom and off the
       // same atlas, so it wants the same two things the lens does and for the
       // same reasons. See `sites3d.ts` for why both belong to this layer rather
       // than to the lens.
@@ -4424,7 +4419,7 @@ export class Renderer3D implements MapView {
     // sweep. See `facingTurned` and `DioramaCamera.facing`.
     const facingTurned = this.facingTurned;
     this.facingTurned = false;
-    const visibility = this.state ? layerVisibility(this.state, this.fogLevels(), this.fogSeat) : null;
+    const visibility = this.state ? layerVisibility(this.state, this.fogLevels()) : null;
     const fogChanged = (layer: keyof LayerVisibility): boolean => force ||
       visibility?.[layer] !== this.visibilitySignatures?.[layer];
     const terrainRevision = this.paintedTerrainRevision;
@@ -4494,7 +4489,7 @@ export class Renderer3D implements MapView {
         else if (this.lensView.resources && visualOn('pins')) this.markLensDirty();
       }
     }
-    // A reveal technology or a surveyed vein can change a yield without changing an improvement.
+    // A reveal technology can change a yield without changing an improvement.
     if ((worksChanged || terrainChanged) && (this.lensView.yields || this.lensView.resources)) this.markLensDirty();
     // A lasting mark or a finished wonder changes what the ground pays with no
     // other fingerprint moving (Expansionist batch E3). Kept current whether or
@@ -4514,9 +4509,7 @@ export class Renderer3D implements MapView {
     }
     // Sites are seat-filtered twice over — a ruin fades on remembered ground and
     // a camp is not drawn at all off it — so a fog move reaches this layer for
-    // both of its tenants. The survey notes ride the same trigger: the seat's
-    // own answer is inside the fingerprint, so the turn Geomancy lands the marks
-    // appear on the very next frame. See `sites3d.ts`.
+    // both of its tenants. See `sites3d.ts`.
     if (this.state && (facingTurned || fogChanged('sites') || signSites(this.state, this.fogSeat) !== this.sitesSignature)) {
       const previous = this.sitesSignature;
       this.rebuildSites(force);

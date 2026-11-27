@@ -970,8 +970,13 @@
       "name": "The Long Road",
       "axis": "road",
       "flavor": "Every cart that leaves carries two things, and only one is grain.",
-      "text": "Your trade routes press your religion at both ends and press 2 harder.",
+      "text": "Towns that follow press your religion along roads at a town's full strength. Your trade routes press your religion at both ends and press 2 harder.",
       "effects": [
+        {
+          "kind": "pressureRule",
+          "rule": "roadStrengthPercent",
+          "delta": 75
+        },
         {
           "kind": "pressureRule",
           "rule": "routeStrength",

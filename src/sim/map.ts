@@ -44,14 +44,10 @@
  * `Tile.improvement` is the farm or the mine a worker built; `Tile.feature` is
  * what a chop takes away; `Tile.discovery` is the ruin or village a scout
  * consumes by walking into it; `Tile.road` is the highway a caravan wore into
- * the ground; `Tile.vein` is the seam a survey turns over into `resource`, and
- * `Tile.surveyed` is the mark it leaves whether it found anything or not. Those
- * **six** are the fields that change during a
- * game, and each docblock says why that is compatible with a save file carrying a
- * seed rather than a board. The discovery and the vein are the mildest of them —
- * each can only ever be *removed*, and `surveyed` only ever *added* — and they
- * forbid exactly what the others do: nothing
- * regenerates the map mid-game.
+ * the ground. Those are among the fields that change during a game, and each
+ * docblock says why that is compatible with a save file carrying a seed rather
+ * than a board. The discovery is the mildest of them, because it can only ever
+ * be removed. None of them allows the map to be regenerated mid-game.
  *
  * THE INVARIANT: an edge is flagged on *both* of the tiles that share it. Bit
  * `d` of tile A implies bit `(d + 3) % 6` of A's neighbour in direction `d`,
@@ -163,8 +159,7 @@ export interface Tile {
    * which it is on every bare hex and on every map the generator ever produced.
    *
    * **The seventh field on a tile that changes during a game** (batch D2d, the
-   * age stamp; `roadFree` was the sixth to be added and `surveyed` the sixth to
-   * be numbered — the register in `CLAUDE.md` is the list of record and this
+   * age stamp; the register in `CLAUDE.md` is the list of record and this
    * entry joins it). It is the stamp `City.buildingTurns` is one scale up: a
    * card may ask how long an academy has stood, and a hex that has forgotten
    * when its stones went down cannot be asked.
@@ -182,8 +177,8 @@ export interface Tile {
    * is a new farm, which is the honest reading of "how long has this stood" and
    * the one a player can act on by tearing it up.
    *
-   * It is a fact about the **ground and not about a seat**, exactly as
-   * `surveyed` is: a hex that changes hands keeps the age of what stands on it,
+   * It is a fact about the **ground and not about a seat**: a hex that changes
+   * hands keeps the age of what stands on it,
    * because the stones did not move. Pay follows the stones — the wonders
    * framework's rule, read on a hex.
    *
@@ -281,65 +276,6 @@ export interface Tile {
    * a design decision and not a convenience.
    */
   roadFree?: true;
-  /**
-   * The seam buried under this hill, or the key is **absent** — which it is on
-   * every hex nothing is under, and on every hex a survey has already turned
-   * over. Absence rather than a `'none'` sentinel, for the reason `resource`
-   * gives above.
-   *
-   * **The fifth field on a tile that changes during a game**, and the strangest
-   * of them: it is generation output like `discovery` — `placeVeins`
-   * (`veins.ts`, run after the ruins as the last pass of `generateMap`) seeds it
-   * from the seed and nothing else ever writes one — and like `discovery` it can
-   * only ever be *removed*. What it removes *into* is the difference: the one
-   * thing that deletes a vein is a survey striking it (`prospectAt`,
-   * `improvements.ts`), and the same act writes the seam onto `resource`. So the
-   * pair is a move rather than two edits, and a struck hill is a hill the
-   * generator could have produced in the first place — which is exactly what
-   * `placeVeins` checks before it seeds one.
-   *
-   * **Nothing may read this but the survey.** It is a secret the map keeps: a
-   * yield that counted it, a lens that drew it or an AI that steered by it would
-   * be the map leaking through a surface, and the whole design of the layer is
-   * that certainty costs a worker's turn. `test/mapgen/veins.test.ts` reads the
-   * sources and fails on a second reader.
-   *
-   * The save-file promise survives exactly as it does for `discovery`: a strike
-   * is caused by a *logged command*, and a replay sends the same worker onto the
-   * same hill and turns over the same ground.
-   */
-  vein?: ResourceId;
-  /**
-   * A survey has asked this hill, or the key is **absent**. Public, permanent,
-   * and set **whether or not anything was found** — which is the whole point of
-   * it: "surveyed" means *asked*, so the barren mark and the strike are one
-   * field and the map fills in with certainty either way.
-   *
-   * **The sixth field on a tile that changes during a game**, and the mildest of
-   * all of them — it can only ever be *added*, once, by `prospectAt`, and
-   * nothing takes it off again. It is `roadFree`'s shape (`presence is the
-   * state`) rather than a boolean that is usually `false`, so a map nobody has
-   * ever surveyed serialises exactly as it did before the field existed.
-   *
-   * It is a fact about the **ground**, not about a seat: everybody's chart says
-   * this hill has been read, because a survey is a thing that visibly happens to
-   * a hillside. The per-seat alternative — every empire asking the same hill for
-   * itself — is docblocked on `prospectAt` and deliberately not built.
-   */
-  surveyed?: true;
-  /**
-   * **The empire whose survey struck the seam on this hex**, or the key is
-   * absent (Expansionist batch E3, The Prospectors).
-   *
-   * The eighth field on a tile that changes during a game. It is written once,
-   * by `prospectAt`, on the same line that turns the vein into `resource`, and
-   * nothing removes it. A barren survey writes nothing here: `surveyed` says a
-   * hill was asked, and this says who found something. It stays with the hex
-   * when the hex changes hands, because the seam was found where it was found.
-   * The Prospectors pays on a mine over a seam the reading empire surfaced,
-   * wherever the hex now lies inside its borders (the triage's reading 26).
-   */
-  surfacedBy?: number;
   /**
    * **The lasting marks this hex carries**, in the order they were written, or
    * the key is absent (Expansionist batch E3: The Raising of the Land, The

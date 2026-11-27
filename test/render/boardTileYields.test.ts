@@ -82,7 +82,9 @@ describe('tile yields on the board', () => {
     const start = sample();
     expect(start.tiles).toHaveLength(97);
     const cell = start.tiles.findIndex(tile => tile.col === 7 && tile.row === 40);
-    expect(yieldLightHex(start.values[cell]!)?.score).toBe(8.5);
+    // A mine on hills. Its production includes the +1 step that Iron Working
+    // gives mines (the age IV build of 2026-11-27, batch 2).
+    expect(yieldLightHex(start.values[cell]!)?.score).toBe(9.5);
     const extra = state.map.tiles.find(tile => !start.tiles.includes(tile))!;
     cache.sample(state, 1, [extra]);
     expect(applyCommand(state, { type: 'unslotOrder', playerId: 1, slotIndex: 5 }).ok).toBe(true);
@@ -92,7 +94,7 @@ describe('tile yields on the board', () => {
     expect(end.tiles).toEqual(start.tiles);
     expect(end.values).toEqual(seenTileYields(state, 1, end.tiles));
     expect(end.values.filter((v, i) => yieldLightHex(v)?.step !== yieldLightHex(start.values[i]!)?.step)).toHaveLength(14);
-    expect(yieldLightHex(end.values[cell]!)?.score).toBe(4.5);
+    expect(yieldLightHex(end.values[cell]!)?.score).toBe(5.5);
     expect(cache.sample(state, 1, [extra]).values).toEqual(seenTileYields(state, 1, [extra]));
   });
 

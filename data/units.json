@@ -702,7 +702,7 @@
       "maxHp": 100,
       "combatStrength": 0,
       "size": "free",
-      "charges": 1,
+      "charges": 2,
       "purges": true,
       "purchase": {
         "currency": "faith",

@@ -786,6 +786,20 @@
           </button>
         </div>
 
+        <!-- The Chronicle: the game's figures turn by turn. Shown only once
+             the game has ended (src/ui/chronicleScreen.ts). -->
+        <div class="row" id="menu-chronicle-row" hidden>
+          <button
+            id="menu-chronicle"
+            class="btn btn-quiet"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="chronicle-overlay"
+          >
+            The Chronicle…
+          </button>
+        </div>
+
         <!-- The guide, asked for again. It starts the opening sequence from the
              top and forgets every one-time note, so a player showing the game
              to somebody else gets the whole of it back. -->
@@ -1445,38 +1459,27 @@
     </div>
 
     <!-- ================= the Census ==============================
-         The world measured on one figure, and where this seat stands in it.
-         The twelfth sheet on `modalShell.ts` (`docs/wager.md` §10/§11, batch
-         C1; the mock of 2026-09-09 is the spec of record). Raised by the End
-         Turn blocker on the turn after a census is taken, and by nothing else:
-         it is read once and then it is on the Abacus.
+         The world measured on one figure, and where this seat stands in it:
+         a scroll that unrolls over the dimmed board (the design the user
+         approved on 2026-11-27). Raised by the End Turn blocker on the turn
+         after a census is taken, and by nothing else: it is read once and
+         then it is on the Abacus.
 
-         Three absences here are marked rulings: no "flavour" label on the
-         taker's name, no age-progression line in the masthead, and no second
-         Triumph sheet — the leader's Triumph is drawn inside the body.
+         `censusSheet.ts` builds the scroll (the rods, the paper, the painted
+         head and the ranking) and moves the one button below into the
+         paper's foot. The button is the sheet's close button on
+         `modalShell.ts`. It is not a full-screen sheet, so the overlay does
+         not wear `.statecraft-overlay`.
          ============================================================ -->
     <div
       id="census-overlay"
-      class="statecraft-overlay"
+      class="census-overlay"
       role="dialog"
       aria-modal="true"
       aria-label="The census"
       hidden
     >
-      <div class="statecraft-sheet">
-        <header class="statecraft-head">
-          <div class="statecraft-head-titles">
-            <h2 class="statecraft-title">The <em>Census</em></h2>
-          </div>
-          <p class="statecraft-hint">
-            <kbd>Esc</kbd> closes the book.
-          </p>
-          <button id="census-close" class="statecraft-close" type="button" aria-label="Close">
-            &times;
-          </button>
-        </header>
-        <div id="census-body" class="statecraft-body"></div>
-      </div>
+      <button id="census-close" class="census-close-book" type="button">Close the book</button>
     </div>
 
     <!-- ================= the Diplomacy screen ==================
@@ -1600,14 +1603,12 @@
     </div>
 
     <!-- ================= the Ledger ============================
-         Where this turn's yield came from, and which way the curve is
-         heading. A parchment sheet laid out as an account book since batch
-         SS5 (the Ledger board): this turn by source and what the deck has
-         produced on the left page; the open yield, its curve and its last
-         eight turns on the right; the fold-out plate with each yield's bar
-         and curve at the foot. Built by src/ui/ledgerScreen.ts on each open;
-         nothing on it is stored except the curve, which is this page's and
-         not the save's. Reached from any yield chip in the top bar.
+         Where this turn's yield comes from, one yield at a time: six tabs and
+         one list of the source headings, with one figure each (the simple
+         Ledger, design 2, 2026-11-27). Full screen on the dark ground, with
+         the research screen's head. Built by src/ui/ledgerScreen.ts on each
+         open; nothing on it is stored. Reached from any yield chip in the
+         top bar, which opens it on that yield's tab.
          ============================================================ -->
     <div
       id="ledger-overlay"
@@ -1618,15 +1619,21 @@
       hidden
     >
       <div class="statecraft-sheet ledger-sheet">
-        <!-- The book: its two pages, the fold-out plate and the legend, all
-             drawn by src/ui/ledgerScreen.ts. The title is on the left page.
-             Each draw moves the × into the top of the part that scrolls, at
-             the right page's top corner, and puts the yield tabs at the right
-             page's edge. -->
+        <header class="statecraft-head">
+          <div class="statecraft-head-titles">
+            <h2 class="statecraft-title">The Ledger</h2>
+            <!-- The seat, its age and the turn. Written by
+                 src/ui/ledgerScreen.ts on every draw. -->
+            <p class="ledger-subtitle"></p>
+          </div>
+          <kbd class="ledger-esc" aria-hidden="true">Esc</kbd>
+          <!-- The star chart's close control, as In play has it. -->
+          <button id="ledger-close" class="tech-close ledger-close" type="button" aria-label="Close" title="Close (Esc)">
+            &times;
+          </button>
+        </header>
+        <!-- The tabs and the list, drawn by src/ui/ledgerScreen.ts. -->
         <div id="ledger-body" class="ledger-body"></div>
-        <button id="ledger-close" class="statecraft-close ledger-close" type="button" aria-label="Close">
-          &times;
-        </button>
       </div>
     </div>
 
@@ -1844,6 +1851,35 @@
       </div>
     </div>
 
+    <!-- ================= the Chronicle ===========================
+         The game's figures turn by turn, one line a leader
+         (src/ui/chronicleScreen.ts; the design the user approved on
+         2026-11-27). Offered once a game has ended: from the Standings and
+         from the game menu. A full-screen sheet on modalShell. The tabs are
+         added to the head by the screen when it is built.
+         ============================================================ -->
+    <div
+      id="chronicle-overlay"
+      class="statecraft-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="chronicle-title"
+      hidden
+    >
+      <div class="statecraft-sheet chronicle-sheet">
+        <header class="chronicle-head">
+          <h2 id="chronicle-title" class="chronicle-title">The Chronicle</h2>
+          <span class="chronicle-x">
+            <kbd>Esc</kbd>
+            <button id="chronicle-close" class="statecraft-close chronicle-close" type="button" aria-label="Close">
+              &times;
+            </button>
+          </span>
+        </header>
+        <div id="chronicle-body" class="statecraft-body chronicle-body"></div>
+      </div>
+    </div>
+
     <!-- ================= the Abacus ============================
          The score, as a counting frame standing on the table: one rod per
          player, thirteen beads on each, slid left as they are earned and
@@ -1967,13 +2003,6 @@
              the terrain rows above it — see `describeImprovement`. -->
         <dt>Built</dt>
         <dd id="info-improvement">—</dd>
-        <!-- Whether anybody has ever asked this hill what is under it. Public,
-             permanent and seatless — a survey is a thing that visibly happens to
-             a hillside — and it says *asked*, never *paid*: a strike leaves the
-             ore in the Resource row above and this row saying the hill was read.
-             See `describeSurvey`. -->
-        <dt>Survey</dt>
-        <dd id="info-survey">—</dd>
         <!-- What is *planted* on the hex, as opposed to what has been built on
              it or who is walking over it: a town, a camp, a ruin or a village.
              Each obeys its own fog rule — see `describeOccupant` — so a camp is

@@ -67,13 +67,17 @@ history (proposals, re-cuts, the five-age plan) lives in git and
   comes back if that access is lost. A row already standing in a town's queue is
   excused by the gate (so the queue stays editable) and builds out: nothing is
   dropped, and no queue stalls.
-- **Five ordinary techs carry a rule** since batch TT2 (`docs/flags.md`
+- **Few ordinary techs carry a rule** since batch TT2 (`docs/flags.md`
   (iiiiiii) and (jjjjjjj)): Code of Laws, The Wheel, State Workforce, Daughter
-  Cities and The Golden Roads. The user ruled that an unlock is obvious and a
-  passive bonus is easy to miss, and cut the rest in batch TT1. Four
-  improvement renewals stay (Irrigation, Currency, The Saddle, Geomancy). The
-  charter technologies keep their own rules. Before the cut, batch E had given
-  the re-gifted nodes their own rules (`docs/history/tech-gifts.md` §7).
+  Cities, Currency and The Golden Roads. The age IV build of 2026-11-27 added
+  Cartography (formerly Geomancy) and The Holy Office
+  (`docs/plans/age-four-and-tiers-build-2026-11-27.md`). The user ruled that
+  an unlock is obvious and a passive bonus is easy to miss, and cut the rest in
+  batch TT1. The improvement renewals are Irrigation, Currency, The Saddle and
+  the production ladder of mines, lumber mills and quarries (Siegecraft, Iron
+  Working, Engineering, Machinery, Castellany). The charter technologies keep
+  their own rules. Before the cut, batch E had given the re-gifted nodes their
+  own rules (`docs/history/tech-gifts.md` §7).
 - **A kept bonus is the node's headline.** It is listed first among the node's
   gifts (`techGifts`), and the star chart prints it first on the node's face,
   above the units and buildings (`techHeadlines`, `src/ui/techTree.ts`).
@@ -237,12 +241,12 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
 | Bronze Panoply | 100 | The Wheel | Phalanx *(needs improved Obsidian or Copper)*, Swordsman *(needs improved Obsidian or Copper)* | Smithy, War Hall, **The Statue of Zeus** | reveals **Iron** |
-| Chronology | 100 | Writing | — | Chart the Stars ‡, **The Pyramid of the Sun** | The Long Count |
+| Chronology | 100 | Writing | — | The Alembic ‡, **The Pyramid of the Sun** | The Long Count |
 | Currency | 100 | The Wheel | Trader *(never built — comes with a route bought in gold)* | Market, **The Mausoleum** | Rite of Plenty · renewals: Plantation +1💰 |
 | Epic Poetry | 100 | Writing | — | Amphitheater, **The Theatre of Dionysus**, Heroic Epic ‡ | Ancestor Rites |
 | Code of Laws | 190 | Chronology | — | Imperial Throne ‡, **The Library of Ashurbanipal**, **The Weiyang Palace**, *Pageants* (project) | — |
 | Irrigation | 190 | Chronology, Bronze Panoply | — | Garden, **Petra** | renewals: Farm +1🌾 on fresh water |
-| Siegecraft | 190 | Bronze Panoply | Bowman | Stone Walls, **The Iron Pillar** | Siege |
+| Siegecraft | 190 | Bronze Panoply | Bowman | Stone Walls, **The Iron Pillar** | Siege · renewals: Quarry +1⚙ |
 | The High Temple | 190 | Epic Poetry | Prophet | Temple, The Basilica, High Temple ‡, **Solomon's Temple** | — |
 | Wayfinding | 190 | Sailing, Currency | Bireme, War Galley | Harbour, **The Colossus** | Sea Legs |
 
@@ -260,7 +264,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
-| Iron Working | 360 | Irrigation, Siegecraft | Legionary *(needs improved Iron)*, Spear Wall | **The Terracotta Army** | — |
+| Iron Working | 360 | Irrigation, Siegecraft | Legionary *(needs improved Iron)*, Spear Wall | **The Terracotta Army** | renewals: Mine +1⚙ |
 | Rhetoric | 360 | The High Temple | — | Forum ‡, **The Great Library** | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
 | State Workforce | 360 | Currency | — | Public Bath, **Angkor Wat** | — |
 | The Silk Road | 360 | Wayfinding | — | Caravanserai ‡, **The Great Stelae of Aksum** | — |
@@ -270,7 +274,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | The Civil Service | 650 | Code of Laws | — | Courthouse, **The Great Wall** | — |
 | The Saddle | 650 | Iron Working | Horseman *(needs improved Horses or Camels)*, Horse Archer *(needs improved Horses or Camels)*, War Elephant *(needs improved Ivory)* | — | renewals: Pasture +1⚙ |
 | Daughter Cities | 1150 | The Civil Service | — | Town Charter ◇, **Machu Picchu** | — |
-| Engineering | 1150 | The Saddle | — | Aqueduct, Watermill, **The Circus Maximus** | — |
+| Engineering | 1150 | The Saddle | — | Aqueduct, Watermill, **The Circus Maximus** | renewals: Lumbermill +1⚙ |
 | Guildhalls | 1150 | Satrapies | — | Workshop, **The Great Mosque of Djenné** | — |
 | Horology | 1150 | Mathematics | — | **Chichen Itza** | — |
 | Theology | 1150 | Rhetoric | Apostle | Cathedral, **Hagia Sophia** | — |
@@ -288,25 +292,32 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
-| Castellany | 1960 | Guildhalls | Pikeman | Castle, **Notre-Dame** | — |
-| Geomancy | 1960 | Daughter Cities, Horology | — | — | renewals: Mine +1⚙ |
-| Machinery | 1960 | Horology, Engineering | Crossbowman | — | — |
+| Cartography | 1960 | Daughter Cities, Horology | — | — | — |
+| Castellany | 1960 | Guildhalls | Pikeman | Castle, **Notre-Dame** | renewals: Quarry +1⚙ |
+| Machinery | 1960 | Horology, Engineering | Crossbowman | — | renewals: Mine +1⚙, Lumbermill +1⚙ |
 | Paper Money | 1960 | Shipwrights, Guildhalls | — | Bazaar, Bourse ‡ | — |
-| Scholarship | 1960 | Theology | — | University, **The House of Wisdom**, The Turning Heavens ‡ | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
-| Natural Philosophy | 3250 | Scholarship | Trebuchet | — | reveals **Niter** |
+| Scholarship | 1960 | Theology | — | University, **The House of Wisdom**, Uraniborg ‡ | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
+| Natural Philosophy | 3250 | Scholarship | Trebuchet | Observatory | reveals **Niter** |
 | Steel | 3250 | Machinery | Longswordsman *(needs improved Iron)* | Forge | — |
 | The Golden Roads | 3250 | Paper Money | — | — | — |
 | Militant Orders | 5150 | Steel | Knight *(needs improved Horses or Camels)* | **The Alhambra** | — |
 | Movable Type | 5150 | Steel, The Golden Roads | — | Printing House | — |
-| The Astrolabe | 5150 | Natural Philosophy | Caravel, Carrack, Gun Galley | Observatory | Open Ocean |
+| The Astrolabe | 5150 | Natural Philosophy | Caravel, Carrack, Gun Galley | — | Open Ocean |
 | The Counting Houses | 5150 | The Golden Roads, Castellany | — | Bank | — |
-| The Holy Office | 5150 | Scholarship | Inquisitor | — | — |
-| Alchemy | 8000 | Militant Orders, Movable Type, The Counting Houses, The Astrolabe, The Holy Office | The Fire Lance *(needs improved Niter)* | The Alchemical Society, The Alchemical Codex ‡ | — |
+| The Holy Office | 5150 | Scholarship | Inquisitor | The Consistory ‡ | — |
+| Alchemy | 8000 | Militant Orders, Movable Type, The Counting Houses, The Astrolabe, The Holy Office | The Fire Lance *(needs improved Niter)* | The Alchemical Society, The Book of Fires ‡ | — |
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
-- **The Golden Roads** — Trade routes +1
-- **The Golden Roads** — *Your empire can run another trade route.*
+- **Cartography** — Authority capacity +3
+- **Cartography** — New cities +3 citizens, +3 hexes
+- **Cartography** — *Your empire can govern more cities, each city you found after this starts larger and claims more land, and buried antiquities appear on the map.*
+- **The Golden Roads** — Trade routes +2
+- **The Golden Roads** — Trade routes +3 gold
+- **The Golden Roads** — Road step cost -50%
+- **The Golden Roads** — *Your empire can run more trade routes, each of your trade routes brings more gold, and your units move further along roads.*
+- **The Holy Office** — Apostles +1 charge
+- **The Holy Office** — *Each apostle you make after this has an extra charge. Apostles you have already do not change.*
 - **Alchemy** — *Finishing this opens the Great Work for every empire.*
 
 ### Æra V — The Age of Magister (5 nodes, 4000–6000🔬)
@@ -357,7 +368,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 | Printing | III | 7 | 650 | Rhetoric | The Printers' Charter | — | Aldine Press ‡ | — |
 | Mechanics | III | 8 | 1150 | Mathematics | The Mechanists' Charter | — | — | — |
 | Gunfounding | IV | 10 | 3250 | Machinery | The Gunfounders' Charter | — | Tophane ‡ | — |
-| Chemistry | IV | 10 | 3250 | Geomancy | The Alchemists' Charter | — | — | — |
+| Chemistry | IV | 10 | 3250 | Cartography | The Alchemists' Charter | — | — | — |
 | Sapping | IV | 10 | 3250 | Machinery | The Sappers' Charter | — | — | — |
 | Instrument-Making | III | 8 | 1150 | Mathematics | The Instrument-Makers' Charter | — | Orrery | — |
 

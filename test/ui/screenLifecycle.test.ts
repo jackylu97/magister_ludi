@@ -269,6 +269,7 @@ describe('the screen registry beside the disposal register', () => {
       ['ledger', 'ledger'],
       ['capture', 'capture'],
       ['victory', 'standings'],
+      ['chronicle', 'chronicleChart'],
       ['ceremony', 'ceremony'],
       // The empire drawer (batch UX3), the one card here built per game.
       ['empireDrawer', 'drawer'],

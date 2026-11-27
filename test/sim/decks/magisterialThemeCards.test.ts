@@ -475,7 +475,8 @@ describe('Magisterial batch MG3: works on the land', () => {
 });
 
 describe('Magisterial batch MG3: the monuments', () => {
-  it('The Seven Sights pays every town +5% culture and science for each wonder held, at most +30%', () => {
+  it('The Seven Sights pays every town +3% culture and science for each wonder held, with no cap', () => {
+    // The age IV build of 2026-11-27 cut the rate from +5% to +3% and the cap.
     const state = bareState(20, 10);
     const first = town(state, 3, 5, 3);
     const second = town(state, 12, 5, 3);
@@ -484,13 +485,13 @@ describe('Magisterial batch MG3: the monuments', () => {
     raise(state, first, WONDERS[0]);
     raise(state, second, WONDERS[1], WONDERS[2]);
     for (const city of [first, second]) {
-      expect(townPercent(state, city, 'theSevenSights', 'culture')).toBe(15);
-      expect(townPercent(state, city, 'theSevenSights', 'science')).toBe(15);
+      expect(townPercent(state, city, 'theSevenSights', 'culture')).toBe(9);
+      expect(townPercent(state, city, 'theSevenSights', 'science')).toBe(9);
     }
-    // Seven wonders, and the pay stops at six: +30%.
+    // Seven wonders: the old cap stopped the pay at six. Now every one counts.
     raise(state, second, ...WONDERS.slice(3, 7));
-    expect(townPercent(state, first, 'theSevenSights', 'culture')).toBe(30);
-    expect(townPercent(state, second, 'theSevenSights', 'science')).toBe(30);
+    expect(townPercent(state, first, 'theSevenSights', 'culture')).toBe(21);
+    expect(townPercent(state, second, 'theSevenSights', 'science')).toBe(21);
   });
 
   it('The Golden Age gives every city +25% production and culture for ten turns after a wonder, and a later wonder restarts them', () => {

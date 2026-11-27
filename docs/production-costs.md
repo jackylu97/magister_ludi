@@ -187,7 +187,7 @@ reading for a once-per-empire row.
 | `forge` | Forge | large | 10 | 681 |
 | `caravanserai` | Caravanserai | large | 6 | 231 |
 | `printingHouse` | Printing House | large | 11 | 893 |
-| `observatory` | Observatory | large | 11 | 893 |
+| `observatory` | Observatory | large | 10 | 681 |
 | `garden` | Garden | medium | 5 | 117 |
 | `publicBath` | Public Bath | medium | 6 | 154 |
 | `lighthouse` | Lighthouse | small | 1 | 30 |
@@ -199,9 +199,9 @@ reading for a once-per-empire row.
 | `aldinePress` | Aldine Press | large | 7 | 303 |
 | `tophane` | Tophane | large | 10 | 681 |
 | `alchemicalSociety` | The Alchemical Society | large | 12 | 1169 |
-| `chartTheStars` | Chart the Stars | large | 4 | 134 |
-| `theTurningHeavens` | The Turning Heavens | large | 9 | 520 |
-| `theAlchemicalCodex` | The Alchemical Codex | large | 12 | 1169 |
+| `theAlembic` | The Alembic | large | 4 | 134 |
+| `uraniborg` | Uraniborg | large | 9 | 520 |
+| `theBookOfFires` | The Book of Fires | large | 12 | 1169 |
 | `greatArchive` | Great Archive | large | 6 | 231 |
 | `chapel` | Chapel | medium | 2 | 52 |
 | `scriptorium` | Scriptorium | large | 7 | 303 |
@@ -220,6 +220,7 @@ reading for a once-per-empire row.
 | `heroicEpic` | Heroic Epic | large | 4 | 134 |
 | `imperialThrone` | Imperial Throne | large | 5 | 176 |
 | `highTemple` | High Temple | large | 5 | 176 |
+| `theConsistory` | The Consistory | large | 11 | 893 |
 | `mosque` | Mosque | medium | 5 | 117 |
 | `wat` | Wat | medium | 5 | 117 |
 | `gurdwara` | Gurdwara | medium | 5 | 117 |

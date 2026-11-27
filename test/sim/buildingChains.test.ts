@@ -231,9 +231,11 @@ describe('the Town Charter is granted and never built', () => {
 // --- empire buildings --------------------------------------------------------
 
 describe('empire buildings on the ordinary research tree', () => {
-  const expected = ['caravanserai', 'forum', 'hallOfDeeds', 'heroicEpic', 'highTemple', 'imperialThrone'] as const;
+  // The Alembic joined in the age IV build of 2026-11-27: it took Chart the
+  // Stars' place at Chronology and grants no bead.
+  const expected = ['caravanserai', 'forum', 'hallOfDeeds', 'heroicEpic', 'highTemple', 'imperialThrone', 'theAlembic'] as const;
 
-  it('prices each of the six buildings as large, at about half the base price of a wonder', () => {
+  it('prices each of the seven buildings as large, at about half the base price of a wonder', () => {
     const priced = UNIQUES.filter((id) => BUILDING_UNLOCK_TECH.has(id));
     // Charter buildings require a specific deck. National wonders grant a bead.
     const set = priced.filter(
@@ -271,6 +273,9 @@ describe('empire buildings on the ordinary research tree', () => {
       (tile) => tile.terrain === 'grassland' && Math.abs(tile.col - first.col) > 5,
     )!;
     const second = foundCityAt(g.state, 0, spot);
+    // The Alembic wants a Library in its town (`requiresSite`).
+    second.buildings.push('library');
+    bumpRevision(g.state);
     for (const id of expected) {
       learnUpTo(g.state, 0, id);
       expect(buildError(g.state, 0, 'building', id, second), id).toBeNull();

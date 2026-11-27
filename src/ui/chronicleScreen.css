@@ -1,0 +1,465 @@
+/* --- the Chronicle ---------------------------------------------------------------
+
+   `src/ui/chronicleScreen.ts`. The design the user approved on 2026-11-27
+   (`~/code/webciv-review/ledger-census/ledger-census-final.html`, "The
+   chronicle"): the dark table of the full-window screens inside a thin gilt
+   line, the tabs in the head, a paper plate with the chart, and the leaders'
+   chips at the side.
+
+   The user's note on the large window: "chips too small in the large version,
+   text could be bigger throughout too". The sizes name the type scale's
+   roles, which grow one step at 1600 px wide or more, and `--chron-k` adds a
+   little more there, so the chips and the text are about 30% larger than at
+   1280. */
+
+#chronicle-overlay {
+  place-items: stretch;
+  padding: 0;
+  background: var(--lampblack);
+}
+
+#chronicle-overlay .chronicle-sheet {
+  --chron-k: 1;
+  --chron-fg: rgba(247, 242, 225, 0.92);
+  --chron-fg-2: rgba(247, 242, 225, 0.62);
+  --chron-gilt-line: rgba(200, 144, 31, 0.45);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 10px 24px 14px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, var(--lampblack) 55%, #161318);
+  box-shadow: none;
+  color: var(--chron-fg);
+  font-family: var(--face-ui);
+  animation: offer-fade 160ms ease-out both;
+}
+
+@media (min-width: 1600px) {
+  #chronicle-overlay .chronicle-sheet {
+    --chron-k: 1.15;
+  }
+}
+
+/* The thin gilt line inside the window's edge. */
+#chronicle-overlay .chronicle-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--chron-gilt-line);
+  pointer-events: none;
+}
+
+#chronicle-overlay :focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+/* --- the head -------------------------------------------------------------------- */
+
+.chronicle-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  min-height: calc(48px * var(--chron-k));
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(247, 242, 225, 0.14);
+}
+
+.chronicle-title {
+  margin: 0;
+  color: #fbf6e6;
+  font-family: var(--face-display);
+  font-size: calc(var(--size-title) * var(--chron-k));
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.chronicle-title::first-letter {
+  color: var(--rubric-lit);
+}
+
+.chronicle-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.chronicle-tab {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--y-gold-lit);
+  cursor: pointer;
+  font-family: var(--face-ui);
+  font-size: calc(var(--size-body) * var(--chron-k));
+  font-weight: 600;
+}
+
+.chronicle-tab[aria-pressed='true'] {
+  border-bottom-color: var(--y-gold-lit);
+  color: #fff;
+}
+
+.chronicle-x {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--chron-fg-2);
+  font-size: var(--size-note);
+}
+
+.chronicle-x kbd,
+.chronicle-foot kbd {
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--face-num);
+  font-size: calc(var(--size-note) * var(--chron-k));
+}
+
+#chronicle-overlay .chronicle-close {
+  width: calc(28px * var(--chron-k));
+  height: calc(28px * var(--chron-k));
+  border: 1.5px solid var(--y-gold-lit);
+  border-radius: 5px;
+  color: #fff;
+}
+
+/* --- the field: the plate and the side ------------------------------------------- */
+
+#chronicle-overlay .chronicle-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 0;
+}
+
+.chronicle-field {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) calc(264px * var(--chron-k));
+  gap: 20px;
+  min-height: 0;
+}
+
+.chronicle-plate {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 20px 12px;
+  border-radius: 3px;
+  background: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.5),
+    0 14px 30px rgba(0, 0, 0, 0.35);
+  color: var(--ink);
+}
+
+.chronicle-plate :focus-visible {
+  outline-color: var(--deep-lapis);
+}
+
+.chronicle-plate-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.chronicle-plate-title {
+  margin: 0;
+  font-family: var(--face-display);
+  font-size: calc(var(--size-heading) * var(--chron-k));
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.chronicle-plate-note {
+  color: var(--ink-soft);
+  font-size: calc(var(--size-label) * var(--chron-k));
+}
+
+.chronicle-scale {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.chronicle-scale-button {
+  padding: 1px 10px;
+  border: 1px solid var(--ink-line);
+  border-radius: 99px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--face-ui);
+  font-size: calc(var(--size-note) * var(--chron-k));
+  font-weight: 600;
+}
+
+.chronicle-scale-button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--parchment);
+}
+
+.chronicle-chart {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 8px;
+  cursor: crosshair;
+}
+
+.chronicle-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chronicle-axis {
+  fill: var(--ink-soft);
+  font-family: var(--face-num);
+}
+
+.chronicle-rule {
+  stroke: rgba(29, 26, 32, 0.12);
+}
+
+.chronicle-rule.is-zero,
+.chronicle-tick {
+  stroke: rgba(29, 26, 32, 0.5);
+}
+
+.chronicle-census {
+  fill: rgba(171, 61, 30, 0.75);
+}
+
+.chronicle-line-under,
+.chronicle-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chronicle-line-under {
+  stroke: #1d1a20;
+}
+
+.chronicle-wonder {
+  fill: #fbf6e6;
+  stroke: #1d1a20;
+  stroke-width: 1.3;
+}
+
+.chronicle-bead {
+  fill: var(--y-gold-lit);
+  stroke: #1d1a20;
+  stroke-width: 1.3;
+}
+
+.chronicle-over {
+  stroke: #1d1a20;
+}
+
+.chronicle-cursor {
+  stroke: var(--rubric);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+}
+
+.chronicle-dot {
+  stroke: #1d1a20;
+  stroke-width: 1.5;
+}
+
+/* --- the side -------------------------------------------------------------------- */
+
+.chronicle-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.chronicle-turn {
+  margin: 0;
+  color: var(--y-gold-lit);
+  font-family: var(--face-num);
+  font-size: calc(var(--size-title) * var(--chron-k));
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.chronicle-turn small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--chron-fg-2);
+  font-family: var(--face-name);
+  font-size: calc(var(--size-note) * var(--chron-k));
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.chronicle-chips {
+  display: grid;
+  gap: 8px;
+}
+
+.chronicle-chip {
+  display: grid;
+  grid-template-columns: calc(38px * var(--chron-k)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: calc(7px * var(--chron-k)) calc(12px * var(--chron-k)) calc(7px * var(--chron-k)) calc(9px * var(--chron-k));
+  border: 1px solid rgba(247, 242, 225, 0.12);
+  border-left: 1px solid var(--chip-ink);
+  border-radius: 3px;
+  background: rgba(247, 242, 225, 0.04);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 90ms;
+}
+
+.chronicle-chip:hover {
+  background: rgba(247, 242, 225, 0.09);
+}
+
+.chronicle-chip[aria-pressed='true'] {
+  border-color: var(--y-gold-lit);
+  border-left-color: var(--chip-ink);
+  background: rgba(236, 193, 84, 0.14);
+}
+
+.chronicle-chip-face {
+  display: block;
+  width: calc(38px * var(--chron-k));
+  height: calc(38px * var(--chron-k));
+  border: calc(2.5px * var(--chron-k)) solid var(--chip-ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--chip-ink-2);
+  object-fit: cover;
+}
+
+.chronicle-chip-face.is-plain {
+  background: var(--chip-ink);
+}
+
+.chronicle-chip-words {
+  min-width: 0;
+}
+
+.chronicle-chip-words b {
+  display: block;
+  overflow: hidden;
+  font-family: var(--face-name);
+  font-size: calc(var(--size-ui) * var(--chron-k));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chronicle-chip-words small {
+  display: block;
+  color: var(--chron-fg-2);
+  font-size: calc(var(--size-note) * var(--chron-k));
+}
+
+.chronicle-chip-figure {
+  font-family: var(--face-num);
+  font-size: calc(var(--scale-1) * var(--chron-k));
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.chronicle-doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.chronicle-door {
+  padding: calc(6px * var(--chron-k)) calc(14px * var(--chron-k));
+  border: 1px solid var(--chron-gilt-line);
+  border-radius: 4px;
+  background: none;
+  color: var(--y-gold-lit);
+  cursor: pointer;
+  font-family: var(--face-ui);
+  font-size: calc(var(--size-ui) * var(--chron-k));
+  font-weight: 600;
+}
+
+.chronicle-door.is-primary {
+  border-color: var(--y-gold-lit);
+  background: var(--y-gold-lit);
+  color: var(--ink);
+}
+
+.chronicle-door:active {
+  transform: translateY(1px);
+}
+
+/* --- the foot -------------------------------------------------------------------- */
+
+.chronicle-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 16px;
+  color: var(--chron-fg-2);
+  font-size: calc(var(--size-label) * var(--chron-k));
+}
+
+.chronicle-legend {
+  margin-left: auto;
+}
+
+.chronicle-empty {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--chron-fg-2);
+  font-size: var(--size-body);
+}
+
+/* A narrow window: the side goes under the chart. */
+@media (max-width: 860px) {
+  .chronicle-head {
+    flex-wrap: wrap;
+  }
+
+  .chronicle-field {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(260px, 1fr) auto;
+  }
+}
+
+/* The game menu's row for this screen: shown only once a game has ended. The
+   menu's rows are flex, which would override the `hidden` attribute. */
+#menu-chronicle-row[hidden] {
+  display: none;
+}

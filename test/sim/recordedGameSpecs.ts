@@ -8,8 +8,13 @@ import type { RecordedRules } from './recordedRules';
 
 export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?: RecordedRules }
 
-/** Leave a complete late-game window before the recorded Projection finishes. */
-export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 113 } as const;
+/**
+ * Leave a complete late-game window before the recorded Projection finishes.
+ * The standard game moved from 113 to 117 with the age IV build (2026-11-27):
+ * the alchemy buildings pay no bead, so its Projection now starts on turn 119
+ * and ends on turn 126, and turns 117 to 121 hold it.
+ */
+export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 117 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

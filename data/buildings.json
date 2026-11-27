@@ -1771,15 +1771,22 @@
       "category": "production",
       "size": "large",
       "food": 0,
-      "production": 2,
+      "production": 4,
       "gold": 0,
       "science": 0,
       "culture": 0,
       "sciencePerPop": 0,
-      "productionBonus": {
-        "category": "unit",
-        "percent": 15
-      },
+      "effects": [
+        {
+          "kind": "percentYields",
+          "yield": "production",
+          "percent": 10,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "forge"
+          }
+        }
+      ],
       "renown": {
         "family": "engineer",
         "perTurn": 1
@@ -1818,31 +1825,22 @@
     },
     "printingHouse": {
       "name": "Printing House",
-      "category": "science",
+      "category": "culture",
       "size": "large",
       "food": 0,
       "production": 0,
       "gold": 0,
-      "science": 2,
-      "culture": 2,
+      "science": 0,
+      "culture": 0,
       "sciencePerPop": 0,
       "renown": {
-        "family": "scholar",
+        "family": "merchant",
         "perTurn": 1
       },
       "effects": [
         {
           "kind": "percentYields",
-          "yield": "science",
-          "percent": 10,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "printingHouse"
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "production",
+          "yield": "culture",
           "percent": 10,
           "scope": {
             "test": "hasBuilding",
@@ -1852,9 +1850,9 @@
         {
           "kind": "pays",
           "where": "route",
-          "science": 2,
-          "culture": 2,
-          "destination": {
+          "gold": 3,
+          "culture": 3,
+          "origin": {
             "test": "hasBuilding",
             "building": "printingHouse"
           }
@@ -1868,7 +1866,7 @@
       "food": 0,
       "production": 0,
       "gold": 0,
-      "science": 2,
+      "science": 3,
       "culture": 0,
       "sciencePerPop": 0,
       "renown": {
@@ -1883,24 +1881,6 @@
           "scope": {
             "test": "hasBuilding",
             "building": "observatory"
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 10,
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "hasBuilding",
-                "building": "observatory"
-              },
-              {
-                "test": "terrainInBorders",
-                "terrain": "mountain"
-              }
-            ]
           }
         }
       ],
@@ -2025,7 +2005,8 @@
           "yield": "gold",
           "percent": 20,
           "scope": {
-            "test": "routeEndsHere"
+            "test": "hasBuilding",
+            "building": "bank"
           }
         }
       ]
@@ -2083,58 +2064,36 @@
         "perTurn": 2
       }
     },
-    "chartTheStars": {
-      "name": "Chart the Stars",
+    "theAlembic": {
+      "name": "The Alembic",
       "category": "science",
       "size": "large",
       "food": 0,
       "production": 0,
       "gold": 0,
-      "science": 2,
+      "science": 0,
       "culture": 0,
-      "sciencePerPop": 0,
+      "sciencePerPop": 0.5,
       "oncePerEmpire": true,
       "empireBuilding": true,
       "requiresSite": {
         "test": "hasBuilding",
         "building": "library"
       },
-      "effects": [
-        {
-          "kind": "unitStat",
-          "stat": "movement",
-          "amount": 1,
-          "class": {
-            "category": "naval"
-          }
-        },
-        {
-          "kind": "unitStat",
-          "stat": "movement",
-          "amount": 1,
-          "where": "embarked"
-        }
-      ],
-      "onComplete": [
-        {
-          "grant": "bead",
-          "bead": "theStarChart"
-        }
-      ],
       "renown": {
         "family": "scholar",
         "onComplete": 10,
         "perTurn": 1
       }
     },
-    "theTurningHeavens": {
-      "name": "The Turning Heavens",
+    "uraniborg": {
+      "name": "Uraniborg",
       "category": "science",
       "size": "large",
       "food": 0,
       "production": 0,
       "gold": 0,
-      "science": 2,
+      "science": 0,
       "culture": 0,
       "sciencePerPop": 0,
       "oncePerEmpire": true,
@@ -2143,14 +2102,15 @@
         "test": "hasBuilding",
         "building": "university"
       },
-      "onComplete": [
+      "effects": [
         {
-          "grant": "bead",
-          "bead": "theTurningHeavens"
-        },
-        {
-          "grant": "greatPerson",
-          "family": "scholar"
+          "kind": "pays",
+          "where": "city",
+          "science": 3,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "university"
+          }
         }
       ],
       "renown": {
@@ -2159,14 +2119,14 @@
         "perTurn": 1
       }
     },
-    "theAlchemicalCodex": {
-      "name": "The Alchemical Codex",
+    "theBookOfFires": {
+      "name": "The Book of Fires",
       "category": "military",
       "size": "large",
       "food": 0,
       "production": 0,
       "gold": 0,
-      "science": 2,
+      "science": 0,
       "culture": 0,
       "sciencePerPop": 0,
       "oncePerEmpire": true,
@@ -2177,24 +2137,12 @@
       },
       "effects": [
         {
-          "kind": "unitStat",
-          "stat": "heal",
-          "amount": 5,
-          "where": "fortified"
-        },
-        {
           "kind": "combatLine",
           "amount": 6,
           "when": {
             "test": "always"
           },
           "side": "both"
-        }
-      ],
-      "onComplete": [
-        {
-          "grant": "bead",
-          "bead": "theCodex"
         }
       ],
       "renown": {
@@ -2810,6 +2758,32 @@
         "family": "artist",
         "perTurn": 1
       }
+    },
+    "theConsistory": {
+      "name": "The Consistory",
+      "category": "faith",
+      "size": "large",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "oncePerEmpire": true,
+      "empireBuilding": true,
+      "note": "It weakens only rival religions, and only the pressure that comes along roads, along trade routes and from missions. Pressure from nearby towns, holy sites, wonders and proclamations is not changed. An empire with no religion can build it.",
+      "effects": [
+        {
+          "kind": "pressureRule",
+          "rule": "rivalPressurePercent",
+          "delta": -50,
+          "sources": [
+            "road",
+            "route",
+            "mission"
+          ]
+        }
+      ]
     },
     "mosque": {
       "name": "Mosque",

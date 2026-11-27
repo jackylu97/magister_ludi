@@ -54,6 +54,7 @@ import { TILE_YIELD_KEYS, type TileYield, emptyTileYield, readTileYield, terrain
 import {
   type AmplifierTarget,
   type PressureRuleId,
+  type PressureSourceKind,
   type CardBuildingYieldPercentEffect,
   type CommissionFigure,
   type CommissionGoal,
@@ -1922,11 +1923,32 @@ export function effectLine(effect: CardEffect, who?: string): string | null {
       return onlyFields(effect, ['amount']) ? `Authority capacity ${signed(effect.amount)}` : null;
     case 'routeRider':
       return onlyFields(effect, ['extra']) ? `Trade routes ${signed(effect.extra ?? 1)}` : null;
-    case 'foundingRider':
-      return effect.building !== undefined && onlyFields(effect, ['building'])
-        ? `New cities start with ${buildingWords(effect.building)}`
+    case 'foundingRider': {
+      if (effect.building !== undefined && onlyFields(effect, ['building'])) {
+        return `New cities start with ${buildingWords(effect.building)}`;
+      }
+      // Cartography (the age IV build of 2026-11-27): "New cities +3 citizens,
+      // +3 hexes". A claim is a hex the border would take next.
+      if (!onlyFields(effect, ['population', 'claims'])) return null;
+      const parts: string[] = [];
+      const population = effect.population ?? 0;
+      const claims = effect.claims ?? 0;
+      if (population !== 0) parts.push(`${signed(population)} ${Math.abs(population) === 1 ? 'citizen' : 'citizens'}`);
+      if (claims !== 0) parts.push(`${signed(claims)} ${Math.abs(claims) === 1 ? 'hex' : 'hexes'}`);
+      return parts.length === 0 ? null : `New cities ${parts.join(', ')}`;
+    }
+    case 'rulePercent':
+      // The Golden Roads (the age IV build of 2026-11-27). Said as the price of
+      // a step, as `RULE_WORDS.roadStepCost` says it.
+      return effect.rule === 'roadStepCost' && onlyFields(effect, ['rule', 'percent'])
+        ? `Road step cost ${signed(effect.percent)}%`
         : null;
     case 'pays': {
+      // The Golden Roads: "Trade routes +3 gold", a flat bag on every route.
+      if (effect.where === 'route' && onlyFields(effect, ['where', ...VOICES])) {
+        const bag = bagWords(Object.fromEntries(VOICES.map((key) => [key, effect[key] ?? 0])));
+        return bag === '' ? null : `Trade routes ${bag}`;
+      }
       // Herbals: "+2 happiness per hex with a Physic Garden in your borders"
       // reads as the improvement line does, "Physic Garden +2 happiness".
       const tile = effect.tile;
@@ -4446,14 +4468,17 @@ function describeEffect(
     case 'pressureRule': {
       const delta = effect.delta;
       // A scoped shift names the towns it shields in place of "your cities"
-      // (The Peace of God: the city building the Magnum Opus).
-      if (effect.rule === 'rivalPressurePercent' && effect.scope !== undefined) {
-        const whom = scopeWordsFor(subject, effect.scope);
+      // (The Peace of God: the city building the Magnum Opus). A shift that
+      // names kinds of line says which ones (The Consistory: roads, trade
+      // routes and missions).
+      if (effect.rule === 'rivalPressurePercent' && (effect.scope !== undefined || effect.sources !== undefined)) {
+        const whom = effect.scope === undefined ? 'your cities' : scopeWordsFor(subject, effect.scope);
+        const along = effect.sources === undefined ? '' : ` ${pressureSourceWords(effect.sources)}`;
         out.push({
           text:
             delta <= -100
-              ? `rival religions cannot press ${whom}`
-              : `rival religions press ${whom} ${Math.abs(delta)}% ${delta < 0 ? 'less' : 'more'}`,
+              ? `rival religions cannot press ${whom}${along}`
+              : `rival religions press ${whom} ${Math.abs(delta)}% ${delta < 0 ? 'less' : 'more'}${along}`,
         });
         return;
       }
@@ -4545,8 +4570,14 @@ function describeEffect(
           effect.on === undefined
             ? `in ${voice}`
             : `on ${tileConditionWords(effect.on).replace(/\bhex\b/, 'hexes')}`;
+        // `allCards` (The Age of Improvement): the user's "cards" with the
+        // three classes the ruling names.
+        const whose =
+          effect.reads === 'allCards'
+            ? 'your other Orders and your Doctrines, wonders and great people'
+            : 'your other Orders';
         out.push({
-          text: `what your other Orders pay ${ground} is ${signed(effect.percent ?? 0)}% more${where}`,
+          text: `what ${whose} pay ${ground} is ${signed(effect.percent ?? 0)}% more${where}`,
         });
       }
       return;
@@ -4937,6 +4968,22 @@ export function periodicProbe(effect: CardPeriodicEffect): CardPaysEffect {
 }
 
 /**
+ * The kinds of pressure line a rule names (`CardPressureRuleEffect.sources`),
+ * as one phrase: "along roads, along trade routes and from missions".
+ */
+const PRESSURE_SOURCE_WORDS: Record<PressureSourceKind, string> = {
+  road: 'along roads',
+  route: 'along trade routes',
+  mission: 'from missions',
+};
+
+function pressureSourceWords(sources: readonly PressureSourceKind[]): string {
+  const words = sources.map((kind) => PRESSURE_SOURCE_WORDS[kind]);
+  if (words.length <= 1) return words.join('');
+  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]!}`;
+}
+
+/**
  * The rules of the tide, as **formatters** rather than as stems — `AMPLIFIER_WORDS`'
  * bargain, and for its reason: a range, a strength and a percentage do not take
  * the same sentence, so a shared "+N to X" would print some of them wrongly.
@@ -4947,8 +4994,15 @@ const PRESSURE_RULE_WORDS: Record<PressureRuleId, (delta: number) => string> = {
   // Batch B1: Itinerant Preachers' words, which say what reaches further.
   cityRange: (delta) => `cities that follow press your religion ${signed(delta)} hexes further`,
   cityStrength: (delta) => `cities that follow spread ${signed(delta)} faith`,
-  // Pressure along roads came back on 2026-11-27. No card shifts it today.
-  roadStrength: (delta) => `your religion presses ${signed(delta)} harder along roads`,
+  // A road presses a share of a town's strength (the ruling of 2026-11-27).
+  // The words give the share the card makes, from the base: The Long Road's
+  // +75 on the base 25 is a town's full strength.
+  roadStrengthPercent: (delta) => {
+    const total = RULES.religion.roadStrengthPercent + delta;
+    return total === 100
+      ? 'cities that follow press your religion along roads at a city\'s full strength'
+      : `cities that follow press your religion along roads at ${total}% of a city's strength`;
+  },
   // Batch B1: The Long Road's words, which say that the pressure is stronger.
   routeStrength: (delta) => `your religion presses ${signed(delta)} harder along trade routes`,
   templeOwnPercent: (delta) => `a Temple holds its own faith ${signed(delta)}% harder`,
@@ -6790,9 +6844,6 @@ function tilePhrase(on: TileCondition, into: TilePhrase): void {
       // Read through `beside`, which takes "with" off: "beside a city".
       into.qualifiers.push('with a city');
       return;
-    case 'surfaced':
-      into.qualifiers.push('over a seam you surfaced');
-      return;
     case 'adjacentMountain':
       into.qualifiers.push('beside a mountain');
       return;
@@ -6821,9 +6872,6 @@ function tilePhrase(on: TileCondition, into: TilePhrase): void {
       return;
     case 'tended':
       into.adjectives.push('tended');
-      return;
-    case 'surveyed':
-      into.adjectives.push('surveyed');
       return;
     case 'any': {
       // A condition that admits every hex, improved or not, says nothing, so a
@@ -7361,8 +7409,6 @@ const OCCASION_WORDS: Record<WindfallOccasion, string> = {
   death: 'losing a unit',
   kill: 'killing a unit',
   pillage: 'pillaging',
-  prospect: 'surveying a hill',
-  veinFound: 'surfacing a vein',
   pillageTrader: 'plundering a caravan',
   tech: 'completing a technology',
   tilePurchase: 'buying a hex',

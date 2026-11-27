@@ -142,6 +142,7 @@ import {
   cardPressureSources,
   cardRulePercent,
   cardRivalPressurePercent,
+  cardRivalPressureBySource,
   heldReligions,
   payWindfallGrants,
   nearbyHealingTargets,
@@ -183,7 +184,9 @@ import {
   type CardEffect,
   type OrderId,
   type PressureRuleId,
+  type PressureSourceKind,
   ORDER_IDS,
+  PRESSURE_SOURCE_KINDS,
   STATECRAFT,
   governmentDef,
   orderDef,
@@ -3662,6 +3665,35 @@ function shareOf(value: number, percent: number): number {
 }
 
 /**
+ * **Pressure can be a fraction of a point, in quarters.** A road presses a
+ * quarter of a town's strength (the user's ruling of 2026-11-27), which is
+ * 0.5 at today's `cityStrength` of 2, and a whole-point floor would make one
+ * road press nothing.
+ *
+ * So a road's figure is floored to a quarter, not to a whole point. A quarter
+ * is a binary fraction, so every sum of quarters is exact in a JavaScript
+ * number: the tide's lines, the bank (`City.pressureBank`), and
+ * `bankPressure`'s arithmetic against the whole `pressurePerConvert` (a
+ * floor of a quarter divided by a whole number never lands beside a whole
+ * number, and the remainder subtracts exactly). A save writes and reads a
+ * quarter exactly. Nothing is scaled and no field is added.
+ *
+ * The town's own two lines ("Resisted", "Temple") still floor to a whole
+ * point, as they did, so a town with either may drop a quarter.
+ */
+const PRESSURE_QUARTERS = 4;
+
+/**
+ * Whole percent of a whole figure, floored to a quarter of a point and never
+ * below nought. A road's share of a town's strength. `value × percent` is a
+ * whole number, so the floor is exact.
+ */
+function quarterShareOf(value: number, percent: number): number {
+  const quarters = Math.floor((value * Math.max(0, percent) * PRESSURE_QUARTERS) / 100);
+  return Math.max(0, quarters) / PRESSURE_QUARTERS;
+}
+
+/**
  * What one mission of this religion presses on each town in reach: a
  * following town's strength (as the holder of the holy city's cards shift it)
  * at `missionStrengthPercent`. The tide, the apostle's row and the bots all
@@ -3671,6 +3703,21 @@ export function missionStrength(state: GameState, religion: Religion): number {
   const founder = religionFounder(state, religion);
   const town = RULES.religion.cityStrength + cardPressureRule(state, founder, 'cityStrength');
   return shareOf(town, RULES.religion.missionStrengthPercent);
+}
+
+/**
+ * What one following town joined by road presses on another, for the empire
+ * whose cards bend this faith (`founder`): a town's strength at
+ * `roadStrengthPercent`, both shifted by that empire's cards (The Long Road
+ * adds 75, which makes it a town's full strength). In quarters of a point
+ * (`quarterShareOf`). The tide reads it, and so does the bots' reach of a
+ * faith not yet founded (`tideReach`, `ai/wants.ts`), with the seat itself as
+ * the founder.
+ */
+export function roadStrength(state: GameState, founder: number): number {
+  const town = RULES.religion.cityStrength + cardPressureRule(state, founder, 'cityStrength');
+  const percent = RULES.religion.roadStrengthPercent + cardPressureRule(state, founder, 'roadStrengthPercent');
+  return quarterShareOf(town, percent);
 }
 
 /**
@@ -4145,7 +4192,10 @@ export interface PressureLine {
   religion: ReligionId;
   /** Player-facing, and plain: "Holy site", "Trade route", "Temple". */
   source: string;
-  /** The faith this line presses. Whole, and already what the bank receives. */
+  /**
+   * The faith this line presses, already what the bank receives. Whole, or a
+   * quarter of a point when a road's part is in it (`quarterShareOf`).
+   */
   amount: number;
 }
 
@@ -4163,7 +4213,8 @@ export interface PressureLine {
  *      at `capitalStrengthPercent` of a town's strength (the ruling of
  *      2026-11-27), in place of its "Nearby city" part;
  *   4. "Road": each following town joined to this one by road, at any
- *      distance (`roadJoinedCities`; restored by the same ruling);
+ *      distance (`roadJoinedCities`; restored by the same ruling), at
+ *      `roadStrengthPercent` of a town's strength, in quarters of a point;
  *   5. "Trade route": each caravan from a following town;
  *   6. "Mission": each mission of the religion in reach, at
  *      `missionStrengthPercent` of a town's strength (the same ruling).
@@ -4360,10 +4411,13 @@ function pressureWalk(
     }
     say(CAPITAL_LINE, fromCapitals);
 
-    // **Along the roads**, restored by the ruling of 2026-11-27 as it stood
-    // before 2026-11-23: every following town joined to this one by road
-    // presses `roadStrength`, at any distance and on top of any line above.
-    const roadStrength = rule('roadStrength', rules.roadStrength);
+    // **Along the roads**, restored by the ruling of 2026-11-27: every
+    // following town joined to this one by road presses, at any distance and
+    // on top of any line above, a quarter of a town's strength
+    // (`roadStrengthPercent`; a town's full strength with The Long Road). In
+    // quarters of a point, so one road presses something (`quarterShareOf`).
+    const roadPercent = rule('roadStrengthPercent', rules.roadStrengthPercent);
+    const roadStrength = quarterShareOf(cityStrength, roadPercent);
     let fromRoads = 0;
     for (const other of byRoad) {
       if (cityReligion(other) !== religion.id) continue;
@@ -4431,7 +4485,8 @@ function pressureWalk(
     // `templeShare` takes them:
     //   1. "Resisted": the town owner's cards on a rival religion
     //      (`rivalShare`; the belief Inquisition and the Order The Holy
-    //      Inquisition). No temple is needed (the user's ruling of 2026-11-23,
+    //      Inquisition on every line, The Consistory on the three lines that
+    //      reach far). No temple is needed (the user's ruling of 2026-11-23,
     //      "Follow-ups to the eight simpler rules").
     //   2. "Temple": a Temple doubles the faith the town already keeps. Other
     //      religions press at full strength (the user's ruling of 2026-11-23).
@@ -4440,13 +4495,16 @@ function pressureWalk(
     let subtotal = 0;
     for (let i = before; i < lines.length; i++) subtotal += lines[i]!.amount;
     if (subtotal === 0) continue;
-    const resisted = rivalShare(state, city, religion, subtotal);
+    // The part of the subtotal each far-reaching kind of line brought, for a
+    // card that weakens only those (`CardPressureRuleEffect.sources`).
+    const far: FarPressure = { road: fromRoads, route: fromRoutes, mission: fromMissions };
+    const resisted = rivalShare(state, city, religion, subtotal, far);
     if (resisted !== subtotal) {
       lines.push({ religion: religion.id, source: RESISTED_LINE, amount: resisted - subtotal });
       parts?.push({ religion: religion.id, source: RESISTED_LINE, amount: resisted - subtotal, fromCityId: null, from: null });
     }
     if (!hasTemple) continue;
-    const after = templeShare(state, city, religion, subtotal, founder);
+    const after = templeShare(state, city, religion, subtotal, founder, far);
     if (after !== resisted) {
       lines.push({ religion: religion.id, source: TEMPLE_LINE, amount: after - resisted });
       parts?.push({ religion: religion.id, source: TEMPLE_LINE, amount: after - resisted, fromCityId: null, from: null });
@@ -4793,8 +4851,9 @@ export function templeShare(
   religion: Religion,
   amount: number,
   founder: number = religionFounder(state, religion),
+  far?: FarPressure,
 ): number {
-  const shielded = rivalShare(state, city, religion, amount);
+  const shielded = rivalShare(state, city, religion, amount, far);
   // What the town holds (`townHoldsBuilding`, Expansionist batch E12).
   if (!townHoldsBuilding(state, city, TEMPLE)) return shielded;
   if (cityReligion(city) !== religion.id) return shielded;
@@ -4804,18 +4863,58 @@ export function templeShare(
 }
 
 /**
- * What the town's **owner's** cards let through of a rival religion's pressure
- * (`rivalPressurePercent`: the belief Inquisition's −30, the Order The Holy
- * Inquisition's −80, and the retired The Peace of God's −100). A religion the
- * owner is paid by (`heldReligions`) is not a rival and passes untouched; so
- * does everything when no card speaks. The percentages add, and the share is
- * floored at nothing. Applied before the temple, so the two multiply.
+ * The part of one religion's pressure on one town that came by each kind of
+ * line that reaches far: roads, trade routes and missions. Each is part of the
+ * `amount` handed beside it. A lump has none of these.
  */
-function rivalShare(state: GameState, city: City, religion: Religion, amount: number): number {
+type FarPressure = Readonly<Record<PressureSourceKind, number>>;
+
+/**
+ * What the town's **owner's** cards let through of a rival religion's pressure
+ * (`rivalPressurePercent`). A religion the owner is paid by (`heldReligions`)
+ * is not a rival and passes untouched; so does everything when no card speaks.
+ *
+ * **How the defences stack.** Every row's percentage adds, as any two rows of
+ * one rule do:
+ *
+ *   - a row for every line (`cardRivalPressurePercent`): the belief
+ *     Inquisition's −30, the Order The Holy Inquisition's −80, and the retired
+ *     The Peace of God's −100;
+ *   - a row for some kinds of line (`cardRivalPressureBySource`): The
+ *     Consistory's −50 on roads, trade routes and missions. Its figure is
+ *     added to the all-line figure for the part of `amount` that came by
+ *     those lines (`far`), and only for that part.
+ *
+ * So with Inquisition and The Consistory a road presses at 20% (−80), and
+ * with The Holy Inquisition and The Consistory at nothing (−130, floored).
+ * Each part's percentage is floored at nothing, so a cut never turns into a
+ * push. The parts are summed and the result floored to a whole point once.
+ * Applied before the temple, so the two multiply.
+ */
+function rivalShare(
+  state: GameState,
+  city: City,
+  religion: Religion,
+  amount: number,
+  far?: FarPressure,
+): number {
   const percent = cardRivalPressurePercent(state, city);
-  if (percent === 0) return amount;
+  const bySource = far === undefined ? {} : cardRivalPressureBySource(state, city);
+  const narrow = PRESSURE_SOURCE_KINDS.some((kind) => (bySource[kind] ?? 0) !== 0 && (far?.[kind] ?? 0) > 0);
+  if (percent === 0 && !narrow) return amount;
   if (heldReligions(state, city.ownerId).some((held) => held.id === religion.id)) return amount;
-  return Math.max(0, Math.floor((amount * Math.max(0, 100 + percent)) / 100));
+  // In hundredths of a point: each part at its own percentage, then the rest
+  // of the amount at the all-line percentage.
+  let kept = 0;
+  let rest = amount;
+  for (const kind of PRESSURE_SOURCE_KINDS) {
+    const part = far?.[kind] ?? 0;
+    if (part <= 0) continue;
+    kept += part * Math.max(0, 100 + percent + (bySource[kind] ?? 0));
+    rest -= part;
+  }
+  kept += rest * Math.max(0, 100 + percent);
+  return Math.max(0, Math.floor(kept / 100));
 }
 
 /** One town a proclamation reaches, and the figure it will actually bank there. */

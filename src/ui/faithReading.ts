@@ -34,8 +34,8 @@ import { seatName } from '../sim/leaderData';
 import { gatingTech } from '../sim/tech';
 import { type TechId, techDef } from '../sim/techData';
 import type { UnitTypeId } from '../sim/unitData';
-import { roundYield, signedPlain as signed } from '../sim/yieldFormat';
 import { cityDisplayName } from './cityDisplay';
+import { pressureFigure, signedPressure } from './figures';
 
 /**
  * The mark each axis wears, and the accent it is drawn in.
@@ -287,11 +287,11 @@ export function pressureLedgerText(lines: readonly PressureLine[]): string {
   const said: string[] = [];
   for (const line of lines) {
     total += line.amount;
-    said.push(`${line.source} ${signed(line.amount)}`);
+    said.push(`${line.source} ${signedPressure(line.amount)}`);
   }
-  // Rounded by the rule every printed figure follows, so a total of lines that
-  // were each rounded never prints a fraction they did not.
-  return `${said.join(' · ')} — ${roundYield(Math.max(0, total))} a turn`;
+  // Pressure prints to the nearest quarter (`signedPressure`), so a road's
+  // 0.5 reads "+0.5" on its line and in the total, never "+0" or "+1".
+  return `${said.join(' · ')} — ${pressureFigure(Math.max(0, total))} a turn`;
 }
 
 /**

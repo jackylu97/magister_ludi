@@ -24,7 +24,6 @@ import {
   NUMERAL_CELLS,
   RANK_MARK_CELLS,
   SITE_MARK_CELLS,
-  SURVEY_MARK_CELLS,
   TILE_ICON_CELLS,
   type TileIcons,
   YIELD_COLORS,
@@ -61,7 +60,6 @@ import { type GameState, bumpRevision } from '../../src/sim/state';
 import { visibleResourceAt } from '../../src/sim/tech';
 import { type Tile, createMap, getTileAt } from '../../src/sim/map';
 import { siteMark } from '../../src/art/siteMarks';
-import { SURVEY_MARK_IDS, surveyMark } from '../../src/art/surveyMarks';
 import { DISCOVERY_KINDS } from '../../src/sim/discoveryData';
 import { RESOURCE_IDS, type ResourceId, resourceDef } from '../../src/sim/resourceData';
 import { TECH_IDS } from '../../src/sim/techData';
@@ -348,7 +346,6 @@ describe('the tile-icon atlas', () => {
     const sites = TILE_ICON_CELLS.filter((cell) => cell.set === 'site').map((c) => c.id);
     const charges = TILE_ICON_CELLS.filter((cell) => cell.set === 'charge').map((c) => c.id);
     const axes = TILE_ICON_CELLS.filter((cell) => cell.set === 'axis').map((c) => c.id);
-    const surveys = TILE_ICON_CELLS.filter((cell) => cell.set === 'survey').map((c) => c.id);
     expect(resources).toEqual([...RESOURCE_IDS]);
     expect(yields).toEqual([...YIELD_KEYS]);
     expect(numerals).toEqual([...NUMERAL_CELLS]);
@@ -371,13 +368,10 @@ describe('the tile-icon atlas', () => {
     // threads it can be made of are exactly what is fixed.
     expect(axes).toEqual([...AXIS_CELLS]);
     expect(AXIS_CELLS).toEqual([...BELIEF_AXES]);
-    // And the eighth, appended by the Geomancy reveal: the survey's own notes,
-    // which are the only cells in the atlas that name *no* thing at all. A mark
-    // the board can plant with no cell here throws from inside the rasterisation
-    // exactly as a discovery kind would.
-    expect(surveys).toEqual([...SURVEY_MARK_CELLS]);
-    expect(SURVEY_MARK_CELLS).toEqual([...SURVEY_MARK_IDS]);
-    // And the ninth, appended by batch U1: the turn medallions — one cell per
+    // No survey set: the Survey action and its marks were removed on
+    // 2026-11-27, so no cell is set aside for them.
+    expect(TILE_ICON_CELLS.some((cell) => (cell.set as string) === 'survey')).toBe(false);
+    // And the eighth, appended by batch U1: the turn medallions — one cell per
     // number a march's rest can wear, plus the overflow the set stops at. A
     // turn number with no cell here is a mark that throws from inside the
     // rasterisation, which `medallionIdFor` is the one guard against.
@@ -387,7 +381,7 @@ describe('the tile-icon atlas', () => {
     expect(medallions).toEqual([...MEDALLION_CELLS]);
     expect(MEDALLION_CELLS).toHaveLength(MEDALLION_TURNS + 1);
     expect(MEDALLION_CELLS[MEDALLION_CELLS.length - 1]).toBe('more');
-    // And the tenth, appended by batch U4: the **town** marks, which are what a
+    // And the ninth, appended by batch U4: the **town** marks, which are what a
     // town flies about itself rather than about its seat — one today, the
     // puppet's yoke. Its own set and not a thirteenth charge, for
     // `cityMarks.ts`'s reason: a charge belongs to a player and this belongs to
@@ -395,15 +389,14 @@ describe('the tile-icon atlas', () => {
     const towns = TILE_ICON_CELLS.filter((cell) => cell.set === 'cityMark').map((c) => c.id);
     expect(towns).toEqual([...CITY_MARK_CELLS]);
     expect(CITY_MARK_CELLS).toEqual([...CITY_MARK_IDS]);
-    // And the eleventh, appended by item (ttttt): the settle marks — what the
+    // And the tenth, appended by item (ttttt): the settle marks — what the
     // settler lens plants on a hex the simulation recommends. Its own set for
     // the town marks' reason read once more: a recommendation belongs to a
-    // *hex*, and it is printed on parchment rather than in the survey's faded
-    // hand because it is an answer and not a guess.
+    // *hex*, and it is printed on parchment because it is an answer.
     const settles = TILE_ICON_CELLS.filter((cell) => cell.set === 'settle').map((c) => c.id);
     expect(settles).toEqual([...SETTLE_MARK_CELLS]);
     expect(SETTLE_MARK_CELLS).toEqual([...SETTLE_MARK_IDS]);
-    // And the twelfth, appended by batch WC3: the rank marks, the chevrons a
+    // And the eleventh, appended by batch WC3: the rank marks, the chevrons a
     // ranked piece's badge carries at its corner. One cell per rank, in the
     // simulation's own rank order.
     const ranks = TILE_ICON_CELLS.filter((cell) => cell.set === 'rank').map((c) => c.id);
@@ -417,7 +410,6 @@ describe('the tile-icon atlas', () => {
         SITE_MARK_CELLS.length +
         CHARGE_CELLS.length +
         AXIS_CELLS.length +
-        SURVEY_MARK_CELLS.length +
         MEDALLION_CELLS.length +
         CITY_MARK_CELLS.length +
         SETTLE_MARK_CELLS.length +
@@ -473,7 +465,6 @@ describe('the tile-icon atlas', () => {
         SITE_MARK_CELLS.length -
         CHARGE_CELLS.length -
         AXIS_CELLS.length -
-        SURVEY_MARK_CELLS.length -
         MEDALLION_CELLS.length -
         CITY_MARK_CELLS.length -
         SETTLE_MARK_CELLS.length -
@@ -488,29 +479,15 @@ describe('the tile-icon atlas', () => {
     expect(tileIconIndex({ set: 'charge', id: CHARGE_CELLS[CHARGE_CELLS.length - 1]! })).toBe(
       TILE_ICON_CELLS.length -
         AXIS_CELLS.length -
-        SURVEY_MARK_CELLS.length -
         MEDALLION_CELLS.length -
         CITY_MARK_CELLS.length -
         SETTLE_MARK_CELLS.length -
         RANK_MARK_CELLS.length -
         1,
     );
-    // The axes kept their place when the survey notes arrived behind them, which
+    // The axes kept their place when the medallions arrived behind them, which
     // is the property this suite is really about.
     expect(tileIconIndex({ set: 'axis', id: AXIS_CELLS[AXIS_CELLS.length - 1]! })).toBe(
-      TILE_ICON_CELLS.length -
-        SURVEY_MARK_CELLS.length -
-        MEDALLION_CELLS.length -
-        CITY_MARK_CELLS.length -
-        SETTLE_MARK_CELLS.length -
-        RANK_MARK_CELLS.length -
-        1,
-    );
-    // The survey notes kept their place when the medallions arrived behind
-    // them, which is the property this suite is really about.
-    expect(
-      tileIconIndex({ set: 'survey', id: SURVEY_MARK_CELLS[SURVEY_MARK_CELLS.length - 1]! }),
-    ).toBe(
       TILE_ICON_CELLS.length -
         MEDALLION_CELLS.length -
         CITY_MARK_CELLS.length -
@@ -781,30 +758,6 @@ describe('discovery site markers', () => {
         .join('|'),
     );
     expect(new Set(drawings).size).toBe(DISCOVERY_KINDS.length);
-  });
-
-  it('draws the survey note in the same hand, and as nothing you could buy', () => {
-    // The one hard constraint on this drawing: it must not read as a commodity,
-    // because the whole promise of the Geomancy reveal is that the *kind* still
-    // costs a worker's turn. Asserted as far as a test can — same house grid and
-    // weight as every original mark, and no path shared with any resource mark,
-    // which is the mechanical half of "it is not a picture of iron".
-    const drawings = new Set<string>();
-    for (const [, mark] of Object.entries(RESOURCE_MARKS)) {
-      for (const path of mark.paths) drawings.add(path.d);
-    }
-    for (const id of SURVEY_MARK_IDS) {
-      const mark = surveyMark(id);
-      expect(mark.note.length, id).toBeGreaterThan(0);
-      expect(mark.paths.length, id).toBeGreaterThan(0);
-      for (const path of mark.paths) {
-        expect(path.d.length, id).toBeGreaterThan(0);
-        const width = path.width ?? MARK_STROKE;
-        expect(width, id).toBeGreaterThan(0);
-        expect(width, id).toBeLessThanOrEqual(MARK_STROKE);
-        expect(drawings.has(path.d), `${id} borrows a resource's stroke`).toBe(false);
-      }
-    }
   });
 
   it('is drawn in the same hand as the resource marks', () => {

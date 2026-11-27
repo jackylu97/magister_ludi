@@ -1460,7 +1460,7 @@
     "theSettledRealm": {
       "name": "The Settled Realm",
       "decks": [],
-      "band": 4,
+      "band": 3,
       "line": "none",
       "rarity": "common",
       "type": "civic",
@@ -2287,7 +2287,7 @@
     "theGoodYears": {
       "name": "The Good Years",
       "decks": [],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "rarity": "rare",
       "type": "civic",
@@ -2357,7 +2357,7 @@
     "theLongMemory": {
       "name": "The Long Memory",
       "decks": [],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "rarity": "rare",
       "type": "wildcard",

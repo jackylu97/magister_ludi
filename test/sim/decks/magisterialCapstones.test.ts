@@ -70,7 +70,8 @@ const LAUREATE = 'magisterialTheLaureate' as OrderId;
 /** The three rows batch MG10 dealt, with the tier, rarity and type the sheet gives each. */
 const MG10_ROWS: readonly [OrderId, number, string, string][] = [
   [VIZIER, 2, 'rare', 'wildcard'],
-  [PROPORTION, 3, 'rare', 'wildcard'],
+  // Band 4 since the age IV build of 2026-11-27.
+  [PROPORTION, 4, 'rare', 'wildcard'],
 ];
 
 type Voice = 'food' | 'production' | 'gold' | 'science' | 'culture';

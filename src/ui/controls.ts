@@ -231,11 +231,9 @@ import {
   type ImprovementId,
   chopDef,
   improvementDef,
-  prospectDef,
 } from '../sim/improvementData';
 import {
   type PillageReport,
-  barrenHillError,
   buildsImprovements,
   chopBaseFor,
   chopCity,
@@ -247,14 +245,11 @@ import {
   improvementOpenTo,
   workChargeCost,
   pillageError,
-  prospectError,
-  prospectTechError,
   repairImprovementError,
   removeImprovementError,
 } from '../sim/improvements';
 import { createWorkerAdviceReader, type WorkerAdvice } from './workerAdvice';
 import { type Tile, getTileAt, mapRange, tileHex, wrappedDistance } from '../sim/map';
-import { resourceDef } from '../sim/resourceData';
 import { authorityOf, happinessOf } from '../sim/meters';
 import { slateMemo } from '../sim/slate';
 import { canStopOn, findPath, pathTurnMarks, planSwap, reachableTiles, takesByWalking } from '../sim/pathfind';
@@ -2342,22 +2337,6 @@ export interface GameControls {
    * `chopDef(feature).tech` field that sentence was built from.
    */
   chopTechName(): string | null;
-  /**
-   * Why the selected piece cannot survey the hill it stands on, `null` when it
-   * can, `undefined` when nothing is selected — `chopBlocker`'s shape exactly,
-   * and the same guarantee: an enabled Survey row is a command the reducer
-   * takes.
-   */
-  prospectBlocker(): string | null | undefined;
-  /**
-   * The technology a greyed Survey row is waiting on, or `null` —
-   * `chopTechName`'s sibling, and derived the same way: by comparing
-   * `prospectBlocker`'s sentence against `prospectTechError`'s, never by
-   * parsing it.
-   */
-  prospectTechName(): string | null;
-  /** Surveys the hill the selected piece is standing on. */
-  prospect(): void;
   chop(): void;
   /**
    * Why the selected worker cannot take the improvement it is standing on back
@@ -6903,86 +6882,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   }
 
   /**
-   * Why the selected piece cannot survey where it stands. The seat's question
-   * here, the act's delegated to `prospectError` — `chopBlocker`'s split, and
-   * the same guarantee.
-   *
-   * With one clause the reducer does not have. Once an empire holds Geomancy the
-   * board tells it where every sleeping seam is (`seatSeesSleepingVein`), so a
-   * hill with no mark on it is a hill whose answer is already printed — and the
-   * row greys with the chart's own sentence rather than offering a turn spent
-   * confirming it. `prospectError` is deliberately untouched: surveying an
-   * unmarked hill stays legal, a replayed log still replays, and an empire
-   * without the technology still sees the tree's refusal and none of this. See
-   * `barrenHillError`, which is the interface's sentence and says so.
-   */
-  function prospectBlocker(): string | null | undefined {
-    const unit = selectedUnit();
-    if (!unit) return undefined;
-    if (!canOrder()) return `You have ended turn ${getGame().state.turn}`;
-    const state = getGame().state;
-    const problem = prospectError(state, unit.id);
-    if (problem !== null) return problem;
-    const tile = getTileAt(state.map, unit.col, unit.row);
-    return tile ? barrenHillError(state, unit.ownerId, tile) : null;
-  }
-
-  /**
-   * See `GameControls.prospectTechName`. `chopTechName`'s twin, and it asks
-   * `prospectBlocker` rather than `prospectError` a second time so it agrees
-   * with whatever the panel is actually showing.
-   */
-  function prospectTechName(): string | null {
-    const unit = selectedUnit();
-    if (!unit) return null;
-    const blocked = prospectBlocker();
-    if (!blocked) return null;
-    // Equal to `blocked` iff the technology is the *only* thing refusing this
-    // hill — `chopTechName`'s reading of the comparison.
-    if (prospectTechError(getGame().state, unit.ownerId) !== blocked) return null;
-    return techDef(prospectDef().tech).name;
-  }
-
-  /**
-   * Asks the hill. The command, then the one line that says what came of it.
-   *
-   * The report rides out on the `CommandResult` rather than being re-derived
-   * here, and it has to: by the time this returns the seam is an ordinary
-   * resource and the hill is marked surveyed, so nothing on the board would say
-   * whether the ore was struck this turn. See `applyProspect`.
-   *
-   * A **strike names the seam** and a barren hill says so plainly, because
-   * "nothing here" is the thing the player just bought and a silent row would
-   * read as a command that failed.
-   */
-  function prospect(): void {
-    const unit = selectedUnit();
-    if (!unit || prospectBlocker() !== null) return;
-    const at = { col: unit.col, row: unit.row };
-    const command: Command = { type: 'prospect', playerId: localPlayerId, unitId: unit.id };
-    const result = commit(command);
-    if (!result.ok) {
-      reject(result.error);
-      return;
-    }
-    const report = result.prospect;
-    if (report) {
-      const struck = report.struck === null ? null : resourceDef(report.struck).name;
-      const assay =
-        report.cityName === null
-          ? ''
-          : ` · ${signedYield(report.gold)}${YIELD_GLYPH.gold} → ${report.cityName}`;
-      announce(
-        struck === null ? `Surveyed: nothing found${assay}` : `Struck ${struck}!${assay}`,
-        { cell: at },
-      );
-    }
-    renderer.invalidate();
-    refreshOverlays();
-    onUpdate(selectedUnit(), renderer.getHover());
-  }
-
-  /**
    * Why the selected unit cannot pillage. The seat's questions here, the raid's
    * delegated to `pillageError` — the same split as `foundCityBlocker`.
    */
@@ -8889,9 +8788,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     improvementOptions,
     buildImprovement,
     chopBlocker,
-    prospect,
-    prospectBlocker,
-    prospectTechName,
     chopPreview,
     chopTechName,
     chop,

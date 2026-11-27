@@ -106,7 +106,6 @@ import {
   isUniqueImprovement,
   isImprovementId,
   isTendedWork,
-  prospectDef,
 } from './improvementData';
 // The figure's half of a unique row's gate. A leaf over the roster and the
 // chart, which this module does not import back — the same bargain `tech.ts`
@@ -125,7 +124,7 @@ import {
   tileNeighbors,
   wrappedDistance,
 } from './map';
-import { type ResourceId, resourceDef, resourceIsVisibleTo } from './resourceData';
+import { resourceDef, resourceIsVisibleTo } from './resourceData';
 import { type HexMarkId, RULES } from './rulesData';
 import { cardThatOpensImprovement, orderDef } from './statecraftData';
 import { type FeatureId } from './terrainData';
@@ -140,6 +139,7 @@ import {
   windfallPayout,
   windfallPayoutIsEmpty,
   timedEffectIsLive,
+  religionFounder,
 } from './statecraft/evaluator';
 import { recordScalingOccasion, settleCultureWindfall } from './statecraft/draft';
 import {
@@ -168,7 +168,7 @@ import {
   isWaterTerrain,
   terrainDef,
 } from './terrainData';
-import { isExplorer, unitDef, unitMaxHp } from './unitData';
+import { unitDef, unitMaxHp } from './unitData';
 // The empire's live share of a piece's maximum health — iron's ten points (R2).
 import { unitHealthBonus } from './resourceEffects';
 import { greatPersonDef, isGreatPersonId } from './greatPeopleData';
@@ -1793,276 +1793,6 @@ export function chopFeatureAt(state: GameState, unit: Unit, tile: Tile): boolean
   return true;
 }
 
-// --- surveying --------------------------------------------------------------
-
-/**
- * Why this unit cannot survey the hill it is standing on, or `null` when it can.
- *
- * **The** gate: the `prospect` command refuses with this sentence and the unit
- * sheet enables its Survey row with it, so an offered button is a command the
- * reducer takes — `chopError`'s bargain for a third verb.
- *
- * The clauses, and each is a rule rather than a guard:
- *
- *   · **alive, and the right kind of piece.** A worker or an **explorer**: the
- *     one reads ground for a living and the other is the empire's eyes, and
- *     both are asked of the data (`buildsImprovements`, `isExplorer`) rather
- *     than of a type name, exactly as every other verb in this file asks.
- *   · **movement left.** The act *is* the turn (see `prospectAt`), so a piece
- *     that has already spent its purse has already spent its turn.
- *   · **a hill.** The layer is under the hills and nowhere else.
- *   · **not asked before.** `Tile.surveyed` is permanent and public; asking a
- *     hill twice is spending a turn on an answer already written on the map.
- *   · **not under a town.** Where every other verb in this file refuses one, and
- *     for the same reason: a city tile has a town on it instead of ground.
- *   · **the technology.** Last, after every question about the ground, which is
- *     `improvementErrorAt`'s order and is what makes the sheet readable: "the
- *     only thing refusing this is the tree" is exactly
- *     `prospectError(…) === prospectTechError(…)`.
- *
- * There is deliberately **no territory clause** and **no resource clause**.
- * Surveying is what an explorer does in the wilds, so it does not ask whose
- * ground this is; and a hill that already carries a seam is surveyable and
- * simply comes up barren, because a refusal there would be the map leaking
- * through a button — the seam a player has not researched the word for is
- * exactly the one a refusal would announce.
- */
-export function prospectError(state: GameState, unitId: number): string | null {
-  const unit = unitById(state, unitId);
-  if (!unit) return `No unit with id ${String(unitId)}`;
-  if (unit.hp <= 0) return `Unit ${unit.id} is not alive`;
-
-  const def = unitDef(unit.type);
-  if (!buildsImprovements(unit) && !isExplorer(def)) return `A ${def.name} cannot survey ground`;
-  if (unit.movesLeft <= 0) return `This ${unitDef(unit.type).name.toLowerCase()} has no movement left`;
-
-  const tile = getTileAt(state.map, unit.col, unit.row);
-  if (!tile) return `Unit ${unit.id} is not on the map`;
-  const where = `(${tile.col}, ${tile.row})`;
-  if (!tile.hills) return `${where} is not a hill`;
-  if (tile.surveyed) return `${where} has already been surveyed`;
-  for (const city of state.cities) {
-    if (city.col === tile.col && city.row === tile.row) {
-      return `${city.name} stands on ${where}`;
-    }
-  }
-
-  return prospectTechError(state, unit.ownerId);
-}
-
-/**
- * Why the *tree* refuses this empire the survey, or `null`.
- *
- * `chopTechError`'s sibling and split out for its two callers: the last clause
- * of `prospectError`, and the worker sheet, which greys its Survey row with the
- * technology named rather than hiding it. The gate is `data/improvements.json`'s
- * `prospect.tech`, so nothing here spells a tech id.
- */
-export function prospectTechError(state: GameState, ownerId: number): string | null {
-  const { tech } = prospectDef();
-  if (hasTech(state, ownerId, tech)) return null;
-  return `Surveying a hill needs ${techDef(tech).name}`;
-}
-
-/**
- * Does this empire know that **something sleeps** under this hill?
- *
- * The whole of the Geomancy reveal (ruled 2026-09-03), and it is one derived
- * reading in one place rather than a field, a flag or a per-seat map: an empire
- * that holds the survey's own technology is shown *where* the seams are and
- * never *which*, so the turn a worker spends still buys the only thing it ever
- * bought — the name of the thing under the hill.
- *
- * The clauses, cheapest and rarest first, because this is asked once per tile
- * per fingerprint on the render side:
- *
- *   · **a seam is actually there** (`Tile.vein`). Rare — a few dozen hexes on a
- *     board — so it is asked first and every other clause is paid for only by
- *     the hills that carry one.
- *   · **nobody has asked yet** (`Tile.surveyed`). A surveyed hill has its answer
- *     written on the map for everybody; the mark is for the question, not the
- *     answer, and `prospectAt` deletes the vein on a strike anyway.
- *   · **it is a hill.** Implied by the placement rule (`veinGroundAt`) and asked
- *     anyway, because `prospectError` refuses on exactly this and a marker that
- *     could appear where the verb refuses would be a promise the sheet breaks.
- *   · **the empire holds the technology.** Asked of `prospectDef().tech` like
- *     every other gate in this file, so nothing here spells a tech id.
- *
- * What it deliberately does **not** ask is the fog: that is the drawing layer's
- * question and it has a rule for it already (a survey note follows the
- * *improvement* rule — drawn on any hex the seat has ever charted — see
- * `sites3d.ts`), exactly as `seatSeesKind` leaves the fog to the layer that
- * knows what a fog level is.
- *
- * The kind is not returned and must not be: this answers "is there a question
- * here", and the answer to the question is the resource itself, which surfaces
- * through the ordinary reveal flow the moment a survey turns it over.
- */
-export function seatSeesSleepingVein(state: GameState, playerId: number, tile: Tile): boolean {
-  if (tile.vein === undefined) return false;
-  if (tile.surveyed === true) return false;
-  if (!tile.hills) return false;
-  return hasTech(state, playerId, prospectDef().tech);
-}
-
-/**
- * Why surveying this hill would tell this empire nothing it does not already
- * know, or `null`.
- *
- * **Not a rule** — `prospectError` is unchanged and the reducer still takes the
- * command, which is deliberate (ruled 2026-09-03): a survey of an unmarked hill
- * is legal, it simply confirms what the chart already says. This is the
- * *interface's* sentence, and it exists because once an empire holds Geomancy
- * the board is telling it where every seam is: a Survey row still offered on
- * the ninety hills in between would be an invitation to spend a turn on an
- * answer already printed on the hex.
- *
- * So it fires only for an empire that can see the marks. Before Geomancy the
- * row is greyed by the tree (`prospectTechError`) and the hills all look alike,
- * which is the game the survey used to be and is still the game a replayed old
- * log plays.
- */
-export function barrenHillError(state: GameState, playerId: number, tile: Tile): string | null {
-  if (!hasTech(state, playerId, prospectDef().tech)) return null;
-  if (tile.surveyed === true) return null;
-  if (!tile.hills) return null;
-  if (seatSeesSleepingVein(state, playerId, tile)) return null;
-  return 'Nothing sleeps under this hill';
-}
-
-/** What asking a hill turned out to be worth. */
-export interface ProspectReport {
-  /** The seam that came up, or `null` — the hill was barren. */
-  struck: ResourceId | null;
-  /** The assay, riders folded in. Zero when there was nowhere to bank it. */
-  gold: number;
-  /** The city that received the assay, or `null` when none did. */
-  cityName: string | null;
-  /** Why the assay was forfeited, or `null`. */
-  warning: string | null;
-  /**
-   * Every rider that touched the occasion, verbatim from
-   * `WindfallPayout.lines` — Entry XVIII.5's record of what changed a printed
-   * number. Empty when no card touched it.
-   */
-  lines: WindfallPayout['lines'];
-}
-
-/**
- * Asks the hill. Validates nothing — the rules are `prospectError`'s job; this
- * is the mechanism.
- *
- * **Deterministic, and resolved off the map rather than off the dice.** The
- * answer was seeded at generation (`placeVeins`, `veins.ts`) and this only turns
- * it over, which is what makes a survey replay: `state.rng` is not touched, so a
- * log that surveys twenty hills produces the same twenty answers in the same
- * order however the rest of the turn went.
- *
- * Three mutations, and the first two are one move:
- *
- *   · **the seam surfaces.** `tile.vein` becomes `tile.resource` and the vein
- *     key is deleted. A *move*, never a write beside a write, because a vein is
- *     only ever seeded under a hill that carries no surface resource — so there
- *     is nothing to overwrite and no rule needed for what would happen if there
- *     were.
- *   · **the hill is marked asked.** `tile.surveyed`, on a strike and on a barren
- *     hill alike, which is the whole design: the map fills in with certainty
- *     either way, and "surveyed" means *asked* rather than *paid*.
- *   · **the surveyor's turn is spent.** All of it, exactly as felling a wood
- *     spends it, and **no charge**: the cost of a survey is the turn, so a
- *     worker is not one job closer to being used up for having read a hillside.
- *
- * **A strike is public.** Everybody's board shows ore on that hill from then on,
- * because it is an ordinary `Tile.resource` from then on — the reveal machinery,
- * the lens, the hover card and the yield all read it through the rules they
- * already had, and no seat needs to be told. The per-seat alternative (each
- * empire surveying the same hill for itself) would have meant a resource that is
- * on the tile for one player and not for another, which is a second kind of
- * resource and a second implementation of every rule that reads one. It is
- * deliberately not built.
- *
- * The **assay** is an Entry XVIII windfall like the camp bounty it is shaped
- * after: `windfallPayout` composes the printed figure with every rider *before*
- * anything is banked, and it lands in the treasury with the empire's nearest
- * owned city named for the ledger line. An empire with no cities at all collects
- * nothing and is told so, which is `settleCampBounty`'s honest reading of the
- * same situation.
- */
-export function prospectAt(state: GameState, unit: Unit, tile: Tile): ProspectReport {
-  const report: ProspectReport = {
-    struck: null,
-    gold: 0,
-    cityName: null,
-    warning: null,
-    lines: [],
-  };
-
-  // The seam first, then the mark, then the turn. Order is not load-bearing
-  // here — nothing below reads what is above — but it is the order the sentence
-  // is read in, and the mark going on last would be a hill that was struck
-  // without ever having been asked.
-  if (tile.vein !== undefined && tile.resource === undefined) {
-    report.struck = tile.vein;
-    tile.resource = tile.vein;
-    // Who found it (Expansionist batch E3, The Prospectors): written once,
-    // here, on the strike and never on a barren survey. See `Tile.surfacedBy`.
-    tile.surfacedBy = unit.ownerId;
-  }
-  delete tile.vein;
-  tile.surveyed = true;
-  unit.movesLeft = 0;
-
-  const player = playerById(state, unit.ownerId);
-  if (player) {
-    const payout = windfallPayout(state, unit.ownerId, 'prospect', IMPROVEMENTS.assayGold);
-    report.lines = payout.lines;
-    const city = nearestOwnedCity(state, unit.ownerId, { col: tile.col, row: tile.row });
-    if (city) {
-      report.gold = payout.amount;
-      report.cityName = city.name;
-      player.gold += wagerIncome(state, player.id, 'faithGold', report.gold);
-    // The banks are a line of the meters too — see `collectYields` (batch M3).
-    bumpEconomy(state);
-    } else {
-      // Nowhere to carry the samples. Said out loud rather than banked into
-      // nothing — `settleCampBounty`'s ruling, and for its reason.
-      report.warning = 'no city to receive the assay';
-    }
-    const touched = payWindfallGrants(state, player, payout, { col: tile.col, row: tile.row });
-    // **The strike is an occasion of its own** (the Geomancy pass, 2026-09-05).
-    // The survey above pays for the *asking* — barren or not, which is the
-    // layer's whole thesis — and this pays for the answer, so a card written on
-    // one is silent on the other. Composed after the seam has surfaced, so a
-    // rider that reads the board reads ore; `base` is nothing, because a strike
-    // has no figure of its own until a card names one.
-    if (report.struck !== null) {
-      const strike = windfallPayout(state, unit.ownerId, 'veinFound');
-      report.lines = [...report.lines, ...strike.lines];
-      for (const grown of payWindfallGrants(state, player, strike, {
-        col: tile.col,
-        row: tile.row,
-      })) {
-        if (!touched.includes(grown)) touched.push(grown);
-      }
-    }
-    // The three settlements every windfall that pays into a bucket owes — the
-    // register in CLAUDE.md, entries 3 and 9: a hammer, a beaker or a point of
-    // culture banked here is banked *now*, and a draft it fills opens on the
-    // spot rather than at the end of the turn.
-    for (const grown of touched) settleProductionWindfall(state, grown);
-    settleCultureWindfall(state, player);
-    settleResearchWindfall(state, player);
-  }
-
-  // A struck hill is a hill worth a different amount to a citizen standing on
-  // it *now*, whether or not anybody ends the turn — register entry 17 (see
-  // `refreshCityDerived`). A barren one changed nothing and is refreshed anyway,
-  // because the ground it stands on is the same ground either way and a
-  // conditional refresh is a second rule about when a tile counts.
-  refreshTileDerived(state, tile);
-  return report;
-}
-
 // --- pillaging --------------------------------------------------------------
 
 /* A tended improvement survives a raid, even if the road below it is destroyed. */
@@ -2127,7 +1857,38 @@ export function pillageError(state: GameState, unitId: number): string | null {
     const them = seatPeople(state, owner);
     return `You are not at war with the ${them}`;
   }
-  return null;
+  return missionPillageError(state, unit.ownerId, tile);
+}
+
+/**
+ * Why this empire's unit may not pillage the mission on this hex, or `null`
+ * when it may or when the hex holds no mission.
+ *
+ * The user's ruling of 2026-11-27: "A civilization at war with you should
+ * also be able to pillage the missions." A mission stands on land no empire
+ * owns, so the ground's owner, which is what `pillageError` asks about any
+ * other work, is nobody. The mission is asked about its religion's founder
+ * instead (`Tile.missionFaith`, `religionFounder`: the empire that holds the
+ * holy city):
+ *
+ *   - the founder's own units may not pillage it;
+ *   - another empire's unit may, only while that empire is at war with the
+ *     founder;
+ *   - a barbarian always may, because `atWar` is true for the wild.
+ *
+ * This is asked after the ground's own rule, so a mission inside an empire's
+ * borders also needs a war with the ground's owner, and that owner removes it
+ * with a worker (`removeImprovementAt`) rather than by a pillage.
+ */
+function missionPillageError(state: GameState, playerId: number, tile: Tile): string | null {
+  const work = pillageableImprovement(tile);
+  if (work === undefined || !isApostleWork(work)) return null;
+  const religion = tile.missionFaith === undefined ? undefined : state.religions[tile.missionFaith];
+  if (religion === undefined) return null;
+  const founder = religionFounder(state, religion);
+  if (founder === playerId) return 'This mission spreads your own religion';
+  if (atWar(state, playerId, founder)) return null;
+  return `You are not at war with the ${seatPeople(state, founder)}, whose religion this mission spreads`;
 }
 
 /**

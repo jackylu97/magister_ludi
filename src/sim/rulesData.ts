@@ -398,22 +398,6 @@ interface ImprovementRules {
    */
   chopPerTech: number;
   /**
-   * The **assay**: gold banked to the surveying empire's nearest owned city
-   * every time a hill is prospected, strike or barren (the ratified vein spec,
-   * `docs/themes/11-the-cartographers.md`).
-   *
-   * Paid on the *asking* rather than on the finding, which is the whole thesis
-   * of the layer: what a survey buys is **certainty**, and a hill proved barren
-   * has been made worth exactly as much to know about as a hill proved rich. A
-   * bounty that paid only on a strike would have made the act a lottery ticket
-   * and the barren mark a wasted turn.
-   *
-   * An Entry XVIII windfall like every other figure in this block — a printed
-   * number, composed with its riders by `windfallPayout` before a coin is
-   * banked, and modifier-immune afterwards.
-   */
-  assayGold: number;
-  /**
    * **The lasting marks a hex can carry** (Expansionist batch E3): what each
    * pays and while what stands on the hex. `Tile.marks` holds the ids.
    *
@@ -1974,11 +1958,17 @@ interface ReligionRules {
   capitalStrengthPercent: number;
   /**
    * What a following city **joined to this town by road** presses, at any
-   * distance. Restored by the ruling of 2026-11-27 with the figure it had
-   * before the ruling of 2026-11-23 removed it. See `roadReach` (`religion.ts`)
+   * distance, as a whole percentage of `cityStrength` after the cards have
+   * shifted it. 25 is a quarter of a town's strength (the user's ruling of
+   * 2026-11-27: "roads press at 1/4th the strength of cities"), so 0.5 at
+   * today's `cityStrength` of 2. The belief The Long Road adds 75, so a road
+   * presses at a town's full strength. See `roadJoinedCities` (`religion.ts`)
    * for what "joined by road" means.
+   *
+   * The figure is kept in quarters of a point (`quarterShareOf`, `religion.ts`),
+   * not floored to a whole point, so one road still presses something.
    */
-  roadStrength: number;
+  roadStrengthPercent: number;
   /** What a caravan from a following city presses on its destination. */
   routeStrength: number;
   /**

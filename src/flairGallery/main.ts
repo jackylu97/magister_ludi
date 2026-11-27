@@ -64,6 +64,7 @@ import { requireElement } from '../ui/dom';
 import { drawCourtMarks } from './courtMarks';
 import { drawInPlayForms } from './inPlayForms';
 import { drawAgePlate } from './agePlate';
+import { drawCensusScroll } from './censusScroll';
 import { drawCaravanChart } from './caravanChart';
 import { drawSpreadChart } from './spreadChart';
 import { drawTitleScreen } from './titleScreen';
@@ -485,6 +486,16 @@ drawAgePlate(
     'age-plate',
     'The Age Plate',
     'The age plate on the ribbon with each of the three sets of age paintings, the opening plate for age I, and the lapis page a plate without a painting shows.',
+  ),
+);
+
+// --- the census scroll (2026-11-27) ---------------------------------------------
+
+drawCensusScroll(
+  open(
+    'census-scroll',
+    'The Census Scroll',
+    'The census as a scroll over the board: decorated rods and edges, the painted head for each kind of census, and the historian’s line for each people.',
   ),
 );
 

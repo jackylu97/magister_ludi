@@ -18,14 +18,12 @@
  * spoken for* — neither of them is a building, and neither of them is on any
  * other cell of this atlas.
  *
- * Printed on parchment, unlike the survey's
- * -----------------------------------------
- * A survey note is the surveyor's guess pencilled onto his own chart, and it is
- * drawn into the vellum in the faded hand to say so. This is not a guess and not
- * a marginale — it is the board handing the player an *answer to the question
- * the settler in his hand is asking* — so it is printed the way a charge and a
- * town mark are: ink on a small parchment disc, which reads at a glance over
- * jungle, over snow and over a dark tincture alike.
+ * Printed on parchment
+ * --------------------
+ * This is not a guess and not a marginale. It is the board handing the player
+ * an answer to the question the settler in hand is asking, so it is printed the
+ * way a charge and a town mark are: ink on a small parchment disc, which reads
+ * at a glance over jungle, over snow and over a dark tincture alike.
  *
  * House grid, house weight, like every other original mark here: 64 units at
  * `MARK_STROKE`, so it sets at the same optical size as the site tablets it will
@@ -36,8 +34,8 @@
 import { MARK_BOX, MARK_STROKE, type MarkPath, ink, markSvg, poly } from './resourceMarks';
 
 /**
- * The settle marks that are drawn. A list of one, declared as a list for the
- * survey's reason: the atlas addresses cells by set *and* member, so a set with
+ * The settle marks that are drawn. A list of one, declared as a list because
+ * the atlas addresses cells by set *and* member, so a set with
  * one member and a set with six are the same shape to every consumer, and the
  * day a site is recommended *against* (a hex the rules would take but the
  * appraisal argues away from) it costs a row rather than a refactor.
@@ -89,7 +87,7 @@ function settleMarkSvg(id: SettleMarkId, color = '#000'): string {
 
 /**
  * The same document as a `data:` URI, for a DOM surface that masks it in
- * `currentColor`. Memoised exactly as the survey's is.
+ * `currentColor`. Memoised.
  */
 const uriCache = new Map<string, string>();
 

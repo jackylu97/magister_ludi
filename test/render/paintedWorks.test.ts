@@ -157,15 +157,6 @@ describe('painted resources and core improvements', () => {
     f.build(null); expect(f.layer.entries).toHaveLength(3);
   });
 
-  it('never draws an unstruck vein, even for an observer, and follows a public strike', () => {
-    const state = world(), tile = getTileAt(state.map, 3, 2)!; tile.hills = true; tile.vein = 'richOre';
-    const f = fixtures(state); f.build(null); expect(f.layer.entries).toHaveLength(0); expect(f.propMeshes()).toHaveLength(0);
-    const hidden = signPaintedWorks(state, null);
-    tile.resource = tile.vein; delete tile.vein; tile.surveyed = true;
-    expect(signPaintedWorks(state, null)).not.toBe(hidden);
-    f.build(1); expect(f.layer.entries.map(entry => entry.resource)).toEqual(['richOre']);
-  });
-
   it('keeps a herd inside its new pasture and honors resource clearing independently', () => {
     const state = world(), tile = getTileAt(state.map, 3, 2)!; tile.resource = 'cattle';
     const f = fixtures(state); f.build(); const herd = f.assetCount('cattle'); expect(herd).toBeGreaterThan(0);
@@ -524,14 +515,14 @@ describe('painted special improvements', () => {
     assertFittedFields(f, supports);
   });
 
-  it('retains underlying resource props and access through clutter clearing while respecting seat research and hidden veins', () => {
+  it('retains underlying resource props and access through clutter clearing while respecting seat research', () => {
     const state = world(14, 8), resources = ['horses', 'iron', 'niter', 'deer', 'wine', 'wheat'] as const;
     const tiles = SPECIAL_WORKS.map((improvement, index) => {
       const tile = getTileAt(state.map, index * 2, 2)!, resource = resources[index]!, def = resourceDef(resource);
       Object.assign(tile, { resource, terrain: def.validTerrain[0], feature: def.validFeatures?.[0] ?? 'none', hills: def.hills ?? false, improvement });
       return tile;
     });
-    const buried = getTileAt(state.map, 11, 5)!; buried.improvement = 'holySite'; buried.vein = 'richOre';
+    const buried = getTileAt(state.map, 11, 5)!; buried.improvement = 'holySite';
     const town = foundCityAt(state, 0, getTileAt(state.map, 3, 6)!); state.tileOwner.fill(town.id);
     state.visibility.forEach(levels => levels.fill(VISIBLE));
     const f = fixtures(state);
@@ -558,7 +549,6 @@ describe('painted special improvements', () => {
     }
     const hiddenCell = tileIndex(state.map, buried.col, buried.row);
     f.build(null); expect(f.layer.entries.find(entry => entry.cell === hiddenCell)).toMatchObject({ improvement: 'holySite', resource: null });
-    expect(f.layer.entries.some(entry => entry.resource === 'richOre')).toBe(false);
     // Remove only resource silhouettes through the stronger decor scope. A
     // player's existing work still stands and still opens the actual seam.
     const deer = tiles[3]!, deerCell = tileIndex(state.map, deer.col, deer.row);

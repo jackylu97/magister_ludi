@@ -36,7 +36,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { figure, meterFigure, signedFigure, signedMeterFigure } from '../../src/ui/figures';
+import { figure, meterFigure, pressureFigure, signedFigure, signedMeterFigure, signedPressure } from '../../src/ui/figures';
 import { roundYield, signedYield } from '../../src/sim/yieldFormat';
 
 /**
@@ -76,6 +76,26 @@ describe('the house printers round through the sim’s one rule', () => {
     // whole reason the pair exists.
     expect(signedMeterFigure(-2.44)).not.toBe(signedFigure(-2.44));
   });
+
+  /**
+   * Religious pressure has a third pair, at a quarter of a point. A road
+   * presses at a quarter of a town's strength (the ruling of 2026-11-27), so
+   * a road's line is 0.5, and the whole-number rule would print it as "+1".
+   * The pair still rounds through `roundYield`, on four times the value.
+   */
+  it('keeps pressure on its own printer, at a quarter, through roundYield', () => {
+    const source = read('src/ui/figures.ts');
+    expect(source).toContain('return roundYield(value * 4) / 4;');
+    expect(signedPressure(0.5)).toBe('+0.5');
+    expect(signedPressure(0.25)).toBe('+0.25');
+    expect(pressureFigure(6.5)).toBe('6.5');
+    expect(signedPressure(0.5)).not.toBe(signedFigure(0.5));
+    // The Faith sheet's pressure ledger prints through the pair, so it no
+    // longer composes a figure itself.
+    const reading = read('src/ui/faithReading.ts');
+    expect(reading).toContain("import { pressureFigure, signedPressure } from './figures';");
+    expect(reading).not.toMatch(/import \{[^}]*\b(roundYield|signedYield|signedPlain)\b[^}]*\} from '[^']*yieldFormat';/);
+  });
 });
 
 /**
@@ -95,9 +115,6 @@ const COMPOSERS: readonly { path: string; what: string }[] = [
   { path: 'src/ui/tradeLines.ts', what: 'a plunder’s spoils sentence' },
   { path: 'src/ui/controls.ts', what: 'the toasts: a raid, a camp’s bounty, a beaten wonder’s refund, a great person’s act, a chop, a survey' },
   { path: 'src/ui/statecraftScreen.ts', what: 'the culture ladder’s banked figure' },
-  // The Faith sheet's shared words since batch UX10 (`religionScreen.ts` hands
-  // them on): a town's pressure ledger, its signed lines and its total.
-  { path: 'src/ui/faithReading.ts', what: 'the pressure ledger’s signed lines and its total' },
   { path: 'src/ui/techTree.ts', what: 'a node’s gifts: a renewal’s tile delta, a clearing’s one-off, and the empire’s science rate on the hover card and the HUD research card (the user, 2026-09-09: the star chart was printing that fold raw)' },
   { path: 'src/spectate/main.ts', what: 'the spectator’s seat line: the treasury and the faith pool' },
 ];
@@ -130,7 +147,6 @@ describe('every surface that composes a figure itself names the rule', () => {
       // The words' own file since batch E3b split `statecraft.ts` by layer.
       'src/sim/statecraft/describers.ts',
       'src/sim/resourceEffects.ts',
-      'src/ui/faithReading.ts',
     ]) {
       const source = read(path);
       expect(source, path).toMatch(

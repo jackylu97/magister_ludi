@@ -456,27 +456,6 @@ export function describeImprovement(tile: Tile): string | null {
 }
 
 /**
- * Whether this hill has been surveyed, and what came of it — or `null` on ground
- * nobody has ever asked.
- *
- * `describeWater`'s shape and its bargain: `null` rather than "Survey: none",
- * because a row telling a player there is nothing to read is a line spent
- * saying nothing. An **unsurveyed** hill therefore says nothing at all, which
- * is exactly right — a hill is a hill, and the whole design of the layer is
- * that the map is silent about what is under it until somebody spends a turn.
- *
- * No seat and no technology gate, unlike almost everything else on this card:
- * `Tile.surveyed` is a fact about the **ground**, so everybody's chart says the
- * hill has been read. And it says *asked* rather than *found* — a strike leaves
- * the ore standing in the Resource row above, so this row's only job on a lucky
- * hill is to explain why there is no second survey to spend.
- */
-export function describeSurvey(tile: Tile): string | null {
-  if (tile.surveyed !== true) return null;
-  return tile.resource === undefined ? 'Surveyed — nothing found' : 'Surveyed';
-}
-
-/**
  * What kind of water this hex has, or `null` when it has none.
  *
  * Two independent facts, and they are two because the game treats them as two.
