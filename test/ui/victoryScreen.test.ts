@@ -516,7 +516,7 @@ describe('the sheet itself', () => {
     const main = uiSource('main.ts');
     expect(main).toContain('trigger: victoryAbacusButton,');
     const abacus = main.slice(main.indexOf('abacus = createAbacusScreen({'));
-    const onOpen = abacus.slice(abacus.indexOf('onOpen:'), abacus.indexOf('onOpenBeads:'));
+    const onOpen = abacus.slice(abacus.indexOf('onOpen:'), abacus.indexOf('onChooseWager:'));
     expect(onOpen).toContain("screens.opening('abacus')");
     expect(main).toContain("screens.register(held('abacus', 'screen', () => abacus));");
     expect(main).toContain("screens.register(held('standings', 'screen', () => victory));");

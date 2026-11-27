@@ -8,7 +8,8 @@
  * (`src/ui/tutorial.ts`) and the pamphlet (`src/ui/pamphlet.ts`). Batch T0b
  * added the pages those point at: the Compendium's written shelves
  * (`compendiumText.ts`), the lead page of every generated shelf
- * (`compendiumShelves.ts`) and the bead ledger (`beadsScreen.ts`). All five are
+ * (`compendiumShelves.ts`) and the bead faces (`beadMarks.ts`, the bead
+ * ledger's until the Abacus page took the ledger in, 2026-11-27). All five are
  * held to three rules.
  *
  *   1. **No retired system is named.** The names come from data where the data
@@ -41,7 +42,7 @@ import { describe, expect, it } from 'vitest';
 import { BEAD_GRANT_IDS, BEAD_RULES } from '../../src/sim/beadData';
 import { stripRefs } from '../../src/sim/statecraft';
 
-import { beadCardFace, opusStandingLine } from '../../src/ui/beadsScreen';
+import { beadCardFace } from '../../src/ui/beadMarks';
 import { SHELF_INTROS } from '../../src/ui/compendiumShelves';
 import { CONCEPT_ENTRIES, INTRO_ENTRIES } from '../../src/ui/compendiumText';
 import { numberWords } from '../../src/ui/numberWords';
@@ -57,7 +58,7 @@ const SCANNED: readonly { file: string; why: string }[] = [
   { file: 'pamphlet.ts', why: 'the pamphlet' },
   { file: 'compendiumText.ts', why: 'the written shelves the guide sends players to' },
   { file: 'compendiumShelves.ts', why: 'the lead page of every generated shelf' },
-  { file: 'beadsScreen.ts', why: 'the bead ledger, which the bead note points at' },
+  { file: 'beadMarks.ts', why: 'the bead faces the bead page and the Compendium print' },
 ];
 
 /**
@@ -183,13 +184,11 @@ function renderedCopy(): { where: string; text: string }[] {
     out.push({ where: entry.id, text: `${entry.name}. ${entry.eyebrow}` });
     for (const clause of entry.clauses) out.push({ where: entry.id, text: stripRefs(clause.text) });
   }
-  // The ledger: every grant it lists, and the Opus line in both states.
+  // The bead faces: every grant row, as the bead page prints it.
   for (const id of BEAD_GRANT_IDS) {
     const face = beadCardFace(id);
-    out.push({ where: `ledger ${id}`, text: `${face.name}. ${face.eyebrow}. ${stripRefs(face.deed)}` });
+    out.push({ where: `bead ${id}`, text: `${face.name}. ${face.eyebrow}. ${stripRefs(face.deed)}` });
   }
-  out.push({ where: 'ledger opus', text: opusStandingLine(true) });
-  out.push({ where: 'ledger opus', text: opusStandingLine(false) });
   return out;
 }
 

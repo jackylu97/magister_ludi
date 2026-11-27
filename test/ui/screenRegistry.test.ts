@@ -249,7 +249,6 @@ const REGISTER: readonly (readonly [string, SurfaceKind])[] = [
   ['census', 'screen'],
   ['leader', 'screen'],
   ['diplomacy', 'screen'],
-  ['beadLedger', 'screen'],
   ['reliquary', 'screen'],
   ['ledger', 'screen'],
   ['capture', 'screen'],

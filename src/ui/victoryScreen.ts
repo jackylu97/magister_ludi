@@ -92,7 +92,7 @@ import { element } from './dom';
 import { createModalShell } from './modalShell';
 import { chronicleOffered } from './chronicleScreen';
 import { tierLine, tierOf } from './difficultyTier';
-import { isGoldenBead } from './beadsScreen';
+import { isGoldenBead } from './beadMarks';
 import { leaderPortraitFace, leaderPortraitUrl } from './leaderPortraits';
 import { screenBand } from './screenBands';
 import './plateRibbon.css';
@@ -334,7 +334,7 @@ export function opusCity(state: GameState, winnerId: number | null): City | null
 
 /**
  * **Was the game closed by the Opus?** Only finishing the Magnum Opus mints the
- * golden bead, and it goes onto the builder's rod (`beadsScreen.ts`'s
+ * golden bead, and it goes onto the builder's rod (`beadMarks.ts`'s
  * `isGoldenBead`). A game won any other way leaves the winner without one.
  */
 export function wonByOpus(state: GameState): boolean {

@@ -39,7 +39,8 @@ import type { EarnedBead } from '../../src/sim/state';
 const SOURCES = import.meta.glob(
   [
     '../../src/ui/beadModal.ts',
-    '../../src/ui/beadsScreen.ts',
+    '../../src/ui/beadMarks.ts',
+    '../../src/ui/abacusScreen.ts',
     '../../src/ui/triumphModal.ts',
     '../../src/ui/controls.ts',
     '../../src/main.ts',
@@ -222,28 +223,14 @@ describe('beadRodsFor', () => {
 });
 
 describe('the age-opening list, retired', () => {
-  const screen = source('beadsScreen.ts');
-
-  it('no longer raises itself on the age', () => {
-    // Batch G2 (`docs/wager.md` §5/§11): what an age asks of everybody is the
-    // three bars it sets, so the **wager's deal sheet** is the age's sheet now
-    // and two full-screen sheets on one turn is one too many. The banner, its
-    // two pure builders and the raising that put it there all went together.
-    expect(screen).not.toContain('announceAge');
-    expect(screen).not.toContain('drawBanner');
-    expect(screen).not.toContain('ageOpeningGroups');
-  });
-
-  it('leaves a ledger where the table was, behind the same three doors', () => {
-    // **Re-aimed by batch Q1.** The banner was an index over cards the sheet
-    // drew, and the cards themselves are retired now — so what the sheet keeps
-    // is the ledger: the rods, the rows that still pay a bead, and the Opus's
-    // line. The three ordinary doors are unchanged.
-    expect(screen).not.toContain('function drawAge(');
-    expect(screen).not.toContain('function drawFeats(');
-    expect(screen).not.toContain('function drawReckonings(');
-    expect(screen).toContain('function drawGrants(');
-    expect(screen).toContain('function drawRods(');
+  it('raises the wager offer on the age, and the bead ledger is gone into the Abacus page', () => {
+    // Batch G2 (`docs/wager.md`): what an age asks of everybody is its wagers,
+    // so the wager offer is the age's page. The bead ledger joined the Abacus
+    // page on 2026-11-27, so no ledger screen is left to raise.
+    const main = source('main.ts');
+    expect(main).toContain('if (milestonePickNeeded(game.state, seat)) wagerSheet.open();');
+    expect(main).not.toContain('createBeadsScreen');
+    expect(source('abacusScreen.ts')).not.toContain('announceAge');
   });
 });
 
@@ -283,8 +270,8 @@ describe('the sheet itself', () => {
     expect(modal).toContain("if (index === face.arriving) chip.classList.add('is-arriving')");
   });
 
-  it('draws the rod with the Beads screen’s own bead, not a second one', () => {
-    expect(modal).toContain("from './beadsScreen'");
+  it('draws the rod with the one bead drawing, not a second one', () => {
+    expect(modal).toContain("from './beadMarks'");
     expect(modal).toContain('beadChipNode(');
     expect(modal).toContain('abacusRodSlots(');
     // And its golden slot, empty or held.

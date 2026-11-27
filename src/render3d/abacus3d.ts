@@ -411,6 +411,15 @@ export interface AbacusPlayer {
 export interface AbacusStageOptions {
   /** The world's age, for the plaque's numeral. Null or absent leaves the plate plain. */
   age?: number | null;
+  /**
+   * False draws the frame with no ground under it, on a clear canvas, so the
+   * page behind the canvas shows round the frame and between its rods. The
+   * Abacus page and the bead page do this, so the ribbon behind the frame shows
+   * (the user, 2026-11-27: "decorate this ribbon and render it in the
+   * background of the abacus"). Absent or true is the ground every other page
+   * has: the desk, its pool of light and the frame's shadow.
+   */
+  ground?: boolean;
 }
 
 /** One bead on one rod: a mesh, where it is, and where it is going. */
@@ -616,14 +625,17 @@ export class AbacusStage {
     this.age = options.age ?? null;
     this.layout = rodLayout(players.length, this.places);
 
-    this.renderer = new WebGLRenderer({ canvas, antialias: true });
+    const ground = options.ground !== false;
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: !ground });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = LOOK.shadows;
     // `PCFSoftShadowMap` is deprecated in three r185, which warns and uses this.
     this.renderer.shadowMap.type = PCFShadowMap;
     // The colour at the edge of the ground, so the view has no edge where the
-    // ground plane stops. `frameGround` gives the pages the same colour.
-    this.scene.background = new Color(ABACUS.ground.edgeColor);
+    // ground plane stops. `frameGround` gives the pages the same colour. With
+    // no ground the canvas clears to nothing and the page shows through.
+    if (ground) this.scene.background = new Color(ABACUS.ground.edgeColor);
+    else this.renderer.setClearColor(0x000000, 0);
 
     this.materials = new MaterialLibrary(LOOK.rampSteps, ABACUS.outline.color);
     this.materials.outlineWidth.value = LOOK.outline * ABACUS.outline.share;
@@ -642,7 +654,7 @@ export class AbacusStage {
 
     this.scene.add(this.object);
     this.object.add(this.rodGroup);
-    this.buildGround();
+    if (ground) this.buildGround();
     this.buildFrame();
     this.buildRods();
 
@@ -996,6 +1008,29 @@ export class AbacusStage {
     const y = (this.layout.rodY[rodIndex] ?? 0) + this.layout.pitch * 0.62;
     const reach = frameMetrics().innerHalfSpan - ABACUS.rod.finialSize;
     return { left: this.project(-reach, y, 0), right: this.project(reach, y, 0) };
+  }
+
+  /**
+   * **The frame's opening**, the clear span between the posts and the rails
+   * where the rods run, in CSS pixels from the canvas corner. The Abacus page
+   * lays a dark veil there behind a clear canvas, so the beads stand on a
+   * plain dark ground and not on the ribbon behind the frame.
+   */
+  openingRect(): { left: number; top: number; right: number; bottom: number } {
+    const metrics = frameMetrics();
+    const half = metrics.innerHalfSpan;
+    const corners = [
+      this.project(-half, metrics.innerBottom, 0),
+      this.project(half, metrics.innerBottom, 0),
+      this.project(-half, metrics.innerTop, 0),
+      this.project(half, metrics.innerTop, 0),
+    ];
+    return {
+      left: Math.min(...corners.map((point) => point.x)),
+      right: Math.max(...corners.map((point) => point.x)),
+      top: Math.min(...corners.map((point) => point.y)),
+      bottom: Math.max(...corners.map((point) => point.y)),
+    };
   }
 
   /** How far the camera has moved in, from 0 (the fitted view) to 1. */

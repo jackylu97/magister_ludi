@@ -166,7 +166,7 @@ describe('a seat’s name', () => {
       'ui/topBar.ts',
       'ui/diplomacyScreen.ts',
       'ui/controls.ts',
-      'ui/beadsScreen.ts',
+      'ui/wagerPanel.ts',
       'ui/censusSheet.ts',
       'ui/tileReadout.ts',
       'main.ts',

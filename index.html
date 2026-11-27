@@ -605,7 +605,7 @@
       <div id="civ-yields" class="civ-yields" aria-label="Empire yields and meters"></div>
 
       <!-- Renown and beads, the two other things the empire banks: renown
-           opens the Reliquary and the beads open the Bead Race (V). Built by
+           opens the Reliquary and the beads open the Abacus (V). Built by
            src/ui/topBar.ts, because their marks are drawn at runtime and their
            figures are the strip's to keep current. -->
       <div id="topbar-banks" class="topbar-banks" role="group" aria-label="Renown and beads"></div>
@@ -937,11 +937,11 @@
           <li>
             <kbd>C</kbd> Statecraft · <kbd>I</kbd> In play · <kbd>H</kbd> Faith · <kbd>L</kbd> your leader ·
             <kbd>W</kbd> Diplomacy · <kbd>E</kbd> Trade · <kbd>S</kbd> the Standings ·
-            <kbd>A</kbd> the Abacus · <kbd>V</kbd> the Bead Race
+            <kbd>A</kbd> or <kbd>V</kbd> the Abacus
           </li>
           <li>
             In the top bar, click any yield to see where it comes from. The
-            renown figure opens the Reliquary and the bead figure the Bead Race;
+            renown figure opens the Reliquary and the bead figure the Abacus;
             the standings sheet opens the Abacus
           </li>
           <li>
@@ -1391,38 +1391,33 @@
       </div>
     </div>
 
-    <!-- ================= the Wager's deal sheet ==================
-         The three bars the age has just set, and the one this seat stakes. The
-         eleventh sheet on `modalShell.ts` (`docs/wager.md` §2, batch G2). It is
-         raised by the End Turn blocker on the one turn an age deals, and by
-         nothing else: the table is answered in one window, so there is no bar
-         control and no hotkey.
-
-         There is deliberately no countdown and no line about how an age turns
-         over in this masthead — the clock's mechanics are not shown to the
-         player, and the top bar's age card is the one place the deadline lives.
+    <!-- ================= the wager offer ==========================
+         Hermes Trismegistus across the top of the page, his words and the
+         player's reply over his painting, and the age's wagers under him
+         (src/ui/wagerOffer.ts; the design the user approved on 2026-11-27).
+         A full-screen sheet on modalShell. It comes up when an age deals its
+         wagers, from the End Turn blocker while the seat has not claimed, and
+         from the Abacus page until it does. The page under the head is built
+         by the script on every draw.
          ============================================================ -->
     <div
       id="wager-overlay"
-      class="statecraft-overlay"
+      class="statecraft-overlay wager-pages"
       role="dialog"
       aria-modal="true"
       aria-label="The wager"
       hidden
     >
-      <div class="statecraft-sheet">
-        <header class="statecraft-head">
-          <div class="statecraft-head-titles">
-            <h2 class="statecraft-title">Three <em>Bars</em></h2>
+      <div class="statecraft-sheet wv-sheet">
+        <header class="wv-head">
+          <h2 class="wv-title">The Wager</h2>
+          <p id="wager-line" class="wv-line"></p>
+          <div class="wv-right">
+            <span id="wager-beads" class="wv-beads"></span>
+            <button id="wager-close" class="wv-close" type="button" aria-label="Close">&times;</button>
           </div>
-          <p class="statecraft-hint">
-            Stake one. Nobody is told which. <kbd>Esc</kbd> to close.
-          </p>
-          <button id="wager-close" class="statecraft-close" type="button" aria-label="Close">
-            &times;
-          </button>
         </header>
-        <div id="wager-body" class="statecraft-body"></div>
+        <div id="wager-body" class="wo-body"></div>
       </div>
     </div>
 
@@ -1520,44 +1515,6 @@
           </button>
         </header>
         <div id="diplomacy-body" class="statecraft-body dp-body"></div>
-      </div>
-    </div>
-
-    <!-- ================= the Beads screen ======================
-         The Bead Race's table (design ledger Entry VI, docs/beads.md): every
-         card on offer this age, who has taken which, the pile still face down,
-         the feats that are always in play, and one rod per seat with the golden
-         slot on it. The Abacus is the *score*; this is the table the score is
-         played on.
-
-         Statecraft's sibling and deliberately the same sheet, for the reason
-         the Religion overlay gives above it: three systems that deal cards from
-         a pool must not look like three different games. Built by
-         src/ui/beadsScreen.ts on each open; nothing on it is stored. Reached
-         from the bead figure in the top bar, from the Abacus,
-         or with V.
-         ============================================================ -->
-    <div
-      id="beads-overlay"
-      class="statecraft-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label="The Bead Race"
-      hidden
-    >
-      <div class="statecraft-sheet">
-        <header class="statecraft-head">
-          <div class="statecraft-head-titles">
-            <h2 class="statecraft-title">The Bead <em>Race</em></h2>
-          </div>
-          <p class="statecraft-hint">
-            The last bead is golden. <kbd>Esc</kbd> closes.
-          </p>
-          <button id="beads-close" class="statecraft-close" type="button" aria-label="Close">
-            &times;
-          </button>
-        </header>
-        <div id="beads-body" class="statecraft-body bead-body"></div>
       </div>
     </div>
 
@@ -1881,49 +1838,48 @@
     </div>
 
     <!-- ================= the Abacus ============================
-         The score, as a counting frame standing on the table: one rod per
-         player, thirteen beads on each, slid left as they are earned and
-         coloured by the family that earned them (Entry VI, the Bead Race).
-         Built by src/ui/abacusScreen.ts on the shared 3D stage in
-         src/render3d/abacus3d.ts; opened from the standings sheet's header or
-         with A, closed with Esc, the ×, or a click on the table around the
-         sheet.
+         The score as a counting frame on a decorated ribbon, and under it the
+         age's wagers with every claimant's progress (src/ui/abacusScreen.ts;
+         the design the user approved on 2026-11-27). Opened from the bead
+         figure in the top bar, the standings sheet's header, A or V; closed
+         with Esc, the ×, or a click on the ground around the sheet.
 
-         The canvas and the floating name/tally labels are created by that file
-         on the first open — the stage is not built at boot, and nothing in here
-         costs a WebGL context until somebody asks for the score.
-
-         The beads are real (design ledger Entry VI, the Bead Race): the rods
-         read Player.beads and nothing else. There is deliberately no control on
-         this screen that would slide one — the look-dev page (abacus.html)
-         keeps those, because faking things is what a bench is for.
+         The canvas and the floating labels are created by that file on the
+         first open, on the shared 3D stage in src/render3d/abacus3d.ts. The
+         canvas is clear, so the ribbon behind it passes behind the frame, and
+         the veil is placed in the frame's opening. The page under the frame
+         is written by the script on every open.
          ============================================================ -->
     <div
       id="abacus-overlay"
-      class="abacus-overlay"
+      class="abacus-overlay wager-pages"
       role="dialog"
       aria-modal="true"
       aria-label="The Abacus"
       hidden
     >
       <div class="abacus-sheet">
-        <header class="abacus-head">
-          <div class="abacus-head-titles">
-            <h2 class="abacus-title">The Abacus</h2>
+        <header class="wv-head">
+          <h2 class="wv-title abacus-title">The Abacus</h2>
+          <p id="abacus-line" class="wv-line"></p>
+          <div class="wv-right">
+            <span id="abacus-beads" class="wv-beads"></span>
+            <button id="abacus-close" class="wv-close abacus-close" type="button" aria-label="Close">&times;</button>
           </div>
-          <button id="abacus-close" class="abacus-close" type="button" aria-label="Close">
-            ×
-          </button>
         </header>
-        <div id="abacus-stage" class="abacus-stage"></div>
-        <!-- The same rods in DOM, showing what the 3D frame cannot. Each rod
-             has one slot for each bead the threshold asks for (not as many as
-             the frame holds), then the golden slot at the far end. Every bead
-             shows the card it came off when the pointer rests on it. The
-             golden slot is drawn empty with a gilt rim until its seat finishes
-             the Magnum Opus and holds the golden bead. Written by
-             src/ui/abacusScreen.ts on each open. -->
-        <div id="abacus-register" class="abacus-register"></div>
+        <div class="ab-stage-wrap">
+          <div class="ab-altar">
+            <div class="ab-ribbon" aria-hidden="true">
+              <i class="ab-ribbon-edge is-top"></i>
+              <i class="ab-ribbon-edge is-foot"></i>
+            </div>
+            <i class="ab-medal is-sun" aria-hidden="true"></i>
+            <i class="ab-medal is-moon" aria-hidden="true"></i>
+            <i id="abacus-veil" class="ab-veil" aria-hidden="true"></i>
+            <div id="abacus-stage" class="abacus-stage"></div>
+          </div>
+          <div id="abacus-body" class="ab-body"></div>
+        </div>
       </div>
     </div>
 

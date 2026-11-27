@@ -13,7 +13,7 @@
  *   - **One meters chip**, happiness and authority side by side. Each half is
  *     its own button with its own hover card and its own breakdown card.
  *   - **Renown and beads**, the two other things the empire banks: renown
- *     opens the Reliquary, the beads open the Bead Race.
+ *     opens the Reliquary, the beads open the Abacus page.
  *   - **Right: the turn line**: the turn, the world's age and the turns left
  *     before the age closes. Once this seat has ended its turn it names who
  *     the turn is waiting for instead of the age. The ? and ☰ buttons after
@@ -120,7 +120,7 @@ import { foldRenownLedger, renownLedgerRows, renownOddsNode, renownOddsReading }
 import { TRIUMPH_IDS, type TriumphScope, triumphDef } from '../sim/triumphData';
 import { BEAD_RULES, anyBeadDef } from '../sim/beadData';
 import { RULES } from '../sim/rulesData';
-import { BEAD_FAMILY_MARK } from './beadsScreen';
+import { BEAD_FAMILY_MARK } from './beadMarks';
 import { ABILITY_TECH, eraNumeral, highestAge, techDef } from '../sim/techData';
 import { hasAbility } from '../sim/tech';
 import { seatName } from '../sim/leaderData';
@@ -327,7 +327,7 @@ interface CivYieldStripOptions {
   authority: MeterCardElements;
   /** Told whenever one of these cards opens, so the HUD's others can shut. */
   onOpenPopover?: () => void;
-  /** Opens the bead ledger (the Bead Race). The bead figure's door, and `V`'s. */
+  /** Opens the Abacus page, where the beads and the wagers are. The bead figure's door, and `V`'s. */
   onOpenBeads?: () => void;
   /**
    * Opens the Reliquary, the legacies of the great people this empire has spent
@@ -496,7 +496,7 @@ export function bankFigures(state: GameState, playerId: number): BankFigures {
     renownSpoken: `Renown: ${netFigure(pool)} of ${figure(rung)}, ${signedFigure(rate)} a turn. Opens the Reliquary`,
     renownWaiting: player !== undefined && greatPersonBlocker(player) !== null,
     beads: `${figure(beadCount)}/${figure(BEAD_RULES.threshold)}`,
-    beadsSpoken: `Beads: ${figure(beadCount)} of ${figure(BEAD_RULES.threshold)}. Opens the Bead Race`,
+    beadsSpoken: `Beads: ${figure(beadCount)} of ${figure(BEAD_RULES.threshold)}. Opens the Abacus`,
   };
 }
 
@@ -698,7 +698,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
 
   // Beads: earned against the number that opens the Magnum Opus. A ratio, not a
   // rate: nothing accrues, every bead is an announced event.
-  const beadsItem = sheetButton('topbar-bank is-beads', 'beads-overlay');
+  const beadsItem = sheetButton('topbar-bank is-beads', 'abacus-overlay');
   {
     // The glass bead on its wire, drawn (batch SS1), in place of `◉`.
     const icon = element('span', 'topbar-figure-mark');
@@ -707,7 +707,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
   }
   const beadsValue = element('span', 'topbar-figure-value', '—');
   beadsItem.append(beadsValue);
-  beadsItem.title = 'Beads earned, against the number that opens the Magnum Opus. Click for the bead ledger (V)';
+  beadsItem.title = 'Beads earned, against the number that opens the Magnum Opus. Click for the Abacus (V)';
   beadsItem.setAttribute('aria-keyshortcuts', 'V');
   if (onOpenBeads) beadsItem.addEventListener('click', () => onOpenBeads());
   info.bind(beadsItem, () => beadsCard());

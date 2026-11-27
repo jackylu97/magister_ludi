@@ -8,7 +8,8 @@ import { at, bareState } from './improvementHelpers';
 import { applyCommand } from '../../src/sim/commands';
 import { newGame } from './newGameHelpers';
 import { bumpRevision, buyWithFaith, buyWithGold, spendFaith, spendGold } from '../../src/sim/state';
-import { closeMilestoneAge, milestoneOffer, milestonePickNeeded, openMilestoneAge, wagerMetricNow } from '../../src/sim/wagerMilestones';
+import { closeMilestoneAge, milestoneOffer, milestonePickNeeded, openMilestoneAge, wagerClaims, wagerMetricNow } from '../../src/sim/wagerMilestones';
+import { explainStandingArmy, standingArmyStrength } from '../../src/sim/score';
 import { collectMilestoneAwards, runWagers } from '../../src/sim/wagers';
 import { WAGER_GROUPS, WAGER_METRICS, addWagerCount, wagerIncome, wagerSetupCopy, type WagerCalibration } from '../../src/sim/wagerMilestoneData';
 
@@ -220,5 +221,87 @@ describe('age milestones', () => {
     expect(state.players[0]!.beads.length).toBe(before);
     expect(state.wagerBook!.ages[1]!.seats[0]!.reached).toEqual([]);
     expect(milestonePickNeeded(state, 0)).toBe(true);
+  });
+});
+
+/**
+ * **Every seat's claim is open to all** (the user's ruling of 2026-11-27 on the
+ * third pass of the victory page, `docs/flags.md`: "yes, you should be able to
+ * see all milestones that rivals have claimed"). The claims were always in the
+ * state; `wagerClaims` is the one reading of them, for the pages and the bots.
+ */
+describe('open claims', () => {
+  it('has no claims in the first age, where nobody chooses', () => {
+    expect(wagerClaims(board())).toEqual([]);
+  });
+
+  it('reads a rival’s claim, with its own milestone figure, once the claim is made', () => {
+    const marks = calibration();
+    marks.marks[2].sixYields = [400, 500, 600];
+    const state = newGame({ ...config, wagerSetup: { mode: 'calibrated', calibration: marks, humanMarksPercent: 40 } });
+    openMilestoneAge(state, 2);
+    expect(wagerClaims(state)).toEqual([]);
+    const dealt = state.wagerBook!.ages[1]!.dealt;
+    const index = dealt.indexOf('sixYields') >= 0 ? dealt.indexOf('sixYields') : 2;
+    const metric = milestoneOffer(state, 1)!.options[index]!.metric;
+    expect(applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index, mark: 1 }).ok).toBe(true);
+    const claims = wagerClaims(state);
+    expect(claims).toHaveLength(1);
+    const claim = claims[0]!;
+    expect(claim).toMatchObject({ playerId: 1, metric, index, mark: 1 });
+    // The figure is the claimant's own mark: a bot's is the calibrated one.
+    expect(claim.figure).toBe(milestoneOffer(state, 1)!.options[index]!.marks[1]);
+    expect(claim.now).toBe(milestoneOffer(state, 1)!.options[index]!.now);
+    // The human seat sees it too, through the same reading.
+    expect(applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 2, mark: 0 }).ok).toBe(true);
+    expect(wagerClaims(state).map((entry) => entry.playerId)).toEqual([0, 1]);
+    // The human's own figure carries its higher marks.
+    const mine = wagerClaims(state)[0]!;
+    expect(mine.figure).toBe(milestoneOffer(state, 0)!.options[2]!.marks[0]);
+  });
+
+  it('changes nothing it reads', () => {
+    const state = board();
+    openMilestoneAge(state, 2);
+    applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index: 0, mark: 2 });
+    const before = JSON.stringify(state);
+    wagerClaims(state);
+    expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it('reads the same claims from two games run from the same config and commands', () => {
+    const play = () => {
+      const game = createGame({ ...config, wagerSetup: { mode: 'calibrated', calibration: calibration() } });
+      openMilestoneAge(game.state, 2);
+      applyCommand(game.state, { type: 'chooseWager', playerId: 1, age: 2, index: 1, mark: 2 });
+      applyCommand(game.state, { type: 'chooseWager', playerId: 0, age: 2, index: 0, mark: 1 });
+      return game.state;
+    };
+    const first = play();
+    const second = play();
+    expect(wagerClaims(first)).toEqual(wagerClaims(second));
+    expect(JSON.stringify(first)).toBe(JSON.stringify(second));
+  });
+
+  it('keeps the claim and its reached turn readable once the age closes', () => {
+    const state = board();
+    openMilestoneAge(state, 2);
+    applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index: 2, mark: 0 });
+    closeMilestoneAge(state);
+    const claim = wagerClaims(state).find((entry) => entry.playerId === 1)!;
+    expect(claim.metric).toBe('score');
+    expect(claim.reachedTurn).toBe(state.turn);
+  });
+});
+
+describe('the army reading as a list', () => {
+  it('adds up, in its own order, to the army reading', () => {
+    const state = board();
+    for (const seat of [0, 1]) {
+      let total = 0;
+      for (const line of explainStandingArmy(state, seat)) total += line.amount;
+      expect(total).toBe(standingArmyStrength(state, seat));
+      expect(total).toBeGreaterThan(0);
+    }
   });
 });

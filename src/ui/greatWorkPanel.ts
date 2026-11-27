@@ -32,7 +32,7 @@ export function renderGreatWorkPanel(state: GameState, playerId: number, send: (
   status.setAttribute('role', 'status');
   const blocked = state.winnerId !== null || hasEndedTurn(state, playerId);
   const button = (label: string, command: Command, problem: string | null = null) => {
-    const node = element('button', 'wager-stake', label);
+    const node = element('button', 'great-work-button', label);
     node.type = 'button';
     node.disabled = blocked || problem !== null;
     if (problem) node.title = problem;

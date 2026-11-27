@@ -184,11 +184,11 @@ describe('the sheet’s wiring', () => {
 
   it('leaves the page’s text where the player can still read it', () => {
     // The chronicle's line names the bead, its family and what it paid, and the
-    // bead ledger prints each bead row's text (its "What pays a bead" list).
+    // Compendium prints each bead row's text (the bead ledger that printed it
+    // joined the Abacus page on 2026-11-27).
     const controls = uiSource('controls.ts');
     expect(controls).toContain('announce(`A bead: ${award.name} (${family})`');
-    const ledger = uiSource('beadsScreen.ts');
-    expect(braceBody(ledger, 'function drawGrants(')).toContain('setDescriptorText(deed, face.deed');
+    expect(uiSource('compendium.ts')).toContain("['bead', 'The Bead Race']");
   });
 
   it('gives the WebGL context back when the sheet moves on or closes', () => {
@@ -213,7 +213,7 @@ describe('the sheet’s wiring', () => {
     expect(sheet.slice(0, sheet.indexOf('});'))).toContain(
       'table: () => ({ rows: abacusRows(), seat: controls.localPlayerId(), age: shownAge(game.state).age }),',
     );
-    expect(frame).toContain('{ age: table.age ?? null }');
+    expect(frame).toContain('{ age: table.age ?? null, ground: false }');
   });
 });
 
@@ -222,8 +222,17 @@ describe('the ground under the frame (look B, 2026-11-19)', () => {
     expect(frameGround()).toBe(cssHex(VIEW3D.abacus.ground.edgeColor));
   });
 
-  it('is the background of the bead page and of the Opus close’s page', () => {
-    expect(braceBody(uiSource('beadModal.ts'), 'function renderPage(')).toContain('page.style.background = frameGround();');
+  it('is the background of the Opus close’s page', () => {
     expect(uiSource('opusClose.ts')).toContain('page.style.background = frameGround();');
+  });
+
+  it('is not the bead page’s since its light restyle (2026-11-27): the page is dark and the frame stands on no ground', () => {
+    // The user: "leave the current abacus animation ... Maybe do a bit of light
+    // styling to make it match the new screen".
+    expect(braceBody(uiSource('beadModal.ts'), 'function renderPage(')).not.toContain('frameGround()');
+    expect(uiSource('beadAwardFrame.ts')).toContain('{ age: table.age ?? null, ground: false }');
+    const css = uiSource('style.css');
+    const page = css.slice(css.indexOf('.bead-page {'));
+    expect(page.slice(0, page.indexOf('}'))).toContain('background: radial-gradient(');
   });
 });

@@ -68,6 +68,9 @@ IV wager count; score on offer in every age removes the low roll.
 - For difficulty tier 13 ("Wager milestones are 40% higher for you"), every
   mark of the player's bars, the age I bar included, is 40% higher.
 - A wager does not repeat as a dealt wager in the next age.
+- Ruled 2026-11-27: every seat's claimed wager and milestone is open to all
+  seats. The user: "yes, you should be able to see all milestones that rivals
+  have claimed". Nothing of the seat's is staked ("todays rules yes").
 - The 24 wagers of today, the secret stake and the malice for a missed stake
   are retired (`retired: true` rows, kept for saves and the Compendium).
   Malices from other sources do not change.

@@ -763,7 +763,7 @@ describe('the wiring', () => {
     // corner panel's Standings mark.
     const welcome = STEPS.find((step) => step.id === 'welcome');
     expect(welcome?.anchor).toBe('.topbar-bank.is-beads');
-    expect(source('ui/topBar.ts')).toContain("sheetButton('topbar-bank is-beads', 'beads-overlay')");
+    expect(source('ui/topBar.ts')).toContain("sheetButton('topbar-bank is-beads', 'abacus-overlay')");
     expect(welcome?.body).toContain('Standings mark');
     expect(welcome?.body).toContain('Abacus');
     // The closing step sends the player to the menu for the Compendium, since

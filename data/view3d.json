@@ -43,6 +43,7 @@
     "giltLine": "#e3b84c",
     "paleBrass": "#dcb659",
     "ivory": "#ece2c9",
+    "dimBrass": "#8c7444",
     "deskLight": "#eadfc2",
     "deskShade": "#cbb98f",
     "enamelRed": "#b5402f",
@@ -1114,18 +1115,18 @@
       "stoneRamp": "gloss"
     },
     "bead": {
-      "perRod": 13,
+      "perRod": 7,
       "segments": 14,
-      "maxRadius": 0.3,
-      "pitchFraction": 0.36,
-      "thicknessRatio": 0.43,
+      "maxRadius": 0.36,
+      "pitchFraction": 0.46,
+      "thicknessRatio": 0.62,
       "clearance": 0.014,
       "boreClearance": 0.006,
       "finialClearance": 0.05,
       "ramp": "gloss",
-      "waitingColor": "ivory",
+      "waitingColor": "dimBrass",
       "waitingRamp": "matte",
-      "waitingScale": 0.78,
+      "waitingScale": 0.62,
       "growShare": 0.6
     },
     "slide": {
@@ -1146,8 +1147,8 @@
       "tiltPeriod": 1.37
     },
     "camera": {
-      "elevation": 20,
-      "azimuth": 71,
+      "elevation": 7,
+      "azimuth": 90,
       "eyeDistance": 240,
       "padding": 1.1,
       "labelGutter": 1.3

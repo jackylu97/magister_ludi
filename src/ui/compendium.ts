@@ -225,7 +225,7 @@ import {
   BEAD_RULES,
   anyBeadDef,
 } from '../sim/beadData';
-import { BEAD_FAMILY_MARK } from './beadsScreen';
+import { BEAD_FAMILY_MARK } from './beadMarks';
 
 import { BEAD_GLYPH, beadMarkNode } from './newsMark';
 

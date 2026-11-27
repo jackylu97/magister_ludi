@@ -22,6 +22,7 @@ import '../style.css';
 import { VIEW3D } from '../render3d/lookData';
 import type { EarnedBead } from '../sim/state';
 import { type AbacusRow, createAbacusScreen } from '../ui/abacusScreen';
+import '../ui/wagerPages.css';
 import { createBeadModal } from '../ui/beadModal';
 import { requireElement } from '../ui/dom';
 import { endingPaintingUrl } from '../ui/endingPaintings';
@@ -65,14 +66,21 @@ const OVERLAYS = `
   <div id="opus-close-overlay" class="opus-close" role="dialog" aria-modal="true"
        aria-label="The Great Work is closed" tabindex="-1" hidden></div>
   <button id="abacus-trigger" type="button" hidden>Abacus</button>
-  <div id="abacus-overlay" class="abacus-overlay" role="dialog" aria-modal="true" aria-label="The Abacus" hidden>
+  <div id="abacus-overlay" class="abacus-overlay wager-pages" role="dialog" aria-modal="true" aria-label="The Abacus" hidden>
     <div class="abacus-sheet">
-      <header class="abacus-head">
-        <div class="abacus-head-titles"><h2 class="abacus-title">The Abacus</h2></div>
-        <button id="abacus-close" class="abacus-close" type="button" aria-label="Close">×</button>
+      <header class="wv-head">
+        <h2 class="wv-title abacus-title">The Abacus</h2>
+        <div class="wv-right"><button id="abacus-close" class="wv-close" type="button" aria-label="Close">×</button></div>
       </header>
-      <div id="abacus-stage" class="abacus-stage"></div>
-      <div id="abacus-register" class="abacus-register"></div>
+      <div class="ab-stage-wrap">
+        <div class="ab-altar">
+          <div class="ab-ribbon" aria-hidden="true"><i class="ab-ribbon-edge is-top"></i><i class="ab-ribbon-edge is-foot"></i></div>
+          <i class="ab-medal is-sun" aria-hidden="true"></i>
+          <i class="ab-medal is-moon" aria-hidden="true"></i>
+          <i id="abacus-veil" class="ab-veil" aria-hidden="true"></i>
+          <div id="abacus-stage" class="abacus-stage"></div>
+        </div>
+      </div>
     </div>
   </div>`;
 
@@ -84,12 +92,10 @@ export function mountStage(stage: 'bead' | 'screen' | 'close'): void {
     const screen = createAbacusScreen({
       overlay: requireElement('abacus-overlay'),
       stage: requireElement('abacus-stage'),
-      register: requireElement('abacus-register'),
+      veil: requireElement('abacus-veil'),
       closeButton: requireElement('abacus-close'),
       trigger: requireElement('abacus-trigger'),
       rows: () => ROWS,
-      wagers: () => [],
-      census: () => null,
       age: () => AGE,
     });
     screen.open();

@@ -241,7 +241,6 @@ describe('the wanting voice', () => {
     for (const host of [
       '.city-rite-says',
       '.info-card-state',
-      '.bead-card-gate',
       '.rel-call-note',
       // The build row's schedule cell (`.city-buildable-cost`) was a host until
       // batch UX7 took the reason out of the row: a refusal is a line under the
@@ -301,7 +300,7 @@ describe('the wanting voice', () => {
     // three surfaces. The trade sheet keeps a class of the same name for a
     // different job — greying a whole refused row — which is why this looks for
     // the pair rather than for the word.
-    for (const file of ['cityPanel.ts', 'techTree.ts', 'beadsScreen.ts', 'unitPanel.ts']) {
+    for (const file of ['cityPanel.ts', 'techTree.ts', 'unitPanel.ts']) {
       expect(uiSource(file)).not.toContain("'info-card-state is-blocked'");
     }
   });
@@ -346,7 +345,6 @@ describe('the wanting voice', () => {
       ['a refusal under its one row', [on('city-buildable-grid'), on('refusal-line', 'is-row', 'wanting')]],
       ['a refused command', [on('city-rail', 'is-right'), on('refusal-line', 'is-command', 'wanting')]],
       ['the unit sheet\'s "Why not"', [on('unit-card'), on('unit-card-blocked', 'wanting')]],
-      ['the bead gate, unmet', [on('bead-card'), on('bead-card-gate', 'wanting')]],
       [
         'the trade row that cannot start',
         [on('trade-candidate', 'is-blocked'), on('trade-candidate-why', 'wanting')],
@@ -377,7 +375,6 @@ describe('the wanting voice', () => {
       ['"Researched"', [on('info-card'), on('info-card-state')], 'var(--ink-soft)'],
       // Deep gilt since batch SS1: plain gilt is never text on paper.
       ['"3 in the plan"', [on('info-card'), on('info-card-state', 'is-planned')], 'var(--deep-gilt)'],
-      ['the bead gate, met', [on('bead-card'), on('bead-card-gate', 'is-met')], 'var(--teal)'],
       ['what a call does', [on('rel-call-note')], 'var(--ink-soft)'],
       [
         'an ordinary price on a greyed row',

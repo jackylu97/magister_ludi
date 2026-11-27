@@ -57,22 +57,85 @@ export function wagerMetricNow(state: GameState, playerId: number, metric: Wager
     }
     case 'luxuries': return countedLuxuries(state, playerId).length;
     case 'routeYields': {
-      const lines: RouteYieldLine[] = [];
-      for (const unit of state.units) {
-        if (unit.ownerId !== playerId || !unit.trade) continue;
-        const pair = liveRouteCities(state, unit);
-        if (!pair) continue;
-        lines.push(...(routeIsInternational(pair.from, pair.to)
-          ? explainRouteSenderYield(state, unit) : explainRouteYield(state, unit)));
-      }
-      for (const city of citiesOf(state, playerId)) lines.push(...cityReturnLegYields(state, city));
-      const sum = foldRouteYield(lines);
+      const sum = routeYieldSum(state, playerId);
       return CITY_YIELD_KEYS.reduce((n, key) => n + sum[key], 0);
     }
     case 'peopleYields': return foldLedgerClass(ledgerBagOfEmpire(state, playerId), 'people');
     case 'armyStrength': return standingArmyStrength(state, playerId);
   }
 }
+/**
+ * What a seat's trade routes pay it this turn, one figure for each yield. The
+ * route wager is the sum of this bag, and the wager pages show it by yield.
+ */
+export function routeYieldSum(state: GameState, playerId: number): ReturnType<typeof foldRouteYield> {
+  const lines: RouteYieldLine[] = [];
+  for (const unit of state.units) {
+    if (unit.ownerId !== playerId || !unit.trade) continue;
+    const pair = liveRouteCities(state, unit);
+    if (!pair) continue;
+    lines.push(...(routeIsInternational(pair.from, pair.to)
+      ? explainRouteSenderYield(state, unit) : explainRouteYield(state, unit)));
+  }
+  for (const city of citiesOf(state, playerId)) lines.push(...cityReturnLegYields(state, city));
+  return foldRouteYield(lines);
+}
+
+/**
+ * One seat's claim in the current age: the wager and the milestone it chose,
+ * its own figure for that milestone, and where it stands now.
+ */
+export interface WagerClaim {
+  playerId: number;
+  metric: WagerMetric;
+  /** The claimed wager's place in the age's offer (the score is last). */
+  index: number;
+  mark: WagerMark;
+  /** The claimed milestone, from the seat's own marks (a human's can be higher). */
+  figure: number;
+  /** The seat's reading of the wager now, or at the close once the age has closed. */
+  now: number;
+  /** The turn the seat reached its milestone, or null while it has not. */
+  reachedTurn: number | null;
+}
+
+/**
+ * **Every seat's claim in the current age, open to all.** The user's ruling of
+ * 2026-11-27 on the third pass of the victory page (`docs/flags.md`): "yes, you
+ * should be able to see all milestones that rivals have claimed". The claims
+ * were always in the state; before the ruling only the interface hid a rival's
+ * pick. This is the one reading of them, for the wager pages and for the bots.
+ *
+ * Seats in roster order. Age I has no claims, since every seat has the score
+ * bar there and chooses nothing. A seat that is out of the game is left out.
+ * It reads the state and changes nothing.
+ */
+export function wagerClaims(state: GameState): WagerClaim[] {
+  const age = currentWagerAge(state);
+  if (!age || age.age === 1 || state.wagerBook?.setup.mode !== 'calibrated') return [];
+  const claims: WagerClaim[] = [];
+  for (const player of realPlayers(state)) {
+    if (player.eliminated) continue;
+    const seat = currentWagerSeat(state, player.id);
+    const pick = seat?.pick;
+    if (!seat || !pick) continue;
+    const offer = milestoneOffer(state, player.id);
+    const index = offer?.options.findIndex((option) => option.metric === pick.metric) ?? -1;
+    const option = offer?.options[index];
+    if (!offer || !option) continue;
+    claims.push({
+      playerId: player.id,
+      metric: pick.metric,
+      index,
+      mark: pick.mark,
+      figure: option.marks[pick.mark],
+      now: option.now,
+      reachedTurn: seat.reached.find((entry) => entry.mark === pick.mark)?.turn ?? null,
+    });
+  }
+  return claims;
+}
+
 function marksFor(state: GameState, playerId: number, metric: WagerMetric): WagerMarks {
   const setup = state.wagerBook?.setup;
   const age = currentWagerAge(state)!.age;

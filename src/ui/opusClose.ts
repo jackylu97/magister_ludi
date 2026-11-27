@@ -88,7 +88,7 @@ import { seatName } from '../sim/leaderData';
 import type { GameState } from '../sim/state';
 import { type AbacusRow, frameBeads } from './abacusScreen';
 import { frameGround } from './beadAwardFrame';
-import { beadsTowardThreshold } from './beadsScreen';
+import { beadsTowardThreshold } from './beadMarks';
 import { endingPaintingUrl } from './endingPaintings';
 import { shownAge } from './topBar';
 import { element } from './dom';

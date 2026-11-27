@@ -65,6 +65,7 @@ import { drawCourtMarks } from './courtMarks';
 import { drawInPlayForms } from './inPlayForms';
 import { drawAgePlate } from './agePlate';
 import { drawCensusScroll } from './censusScroll';
+import { drawWagerPanels } from './wagerPanels';
 import { drawCaravanChart } from './caravanChart';
 import { drawSpreadChart } from './spreadChart';
 import { drawTitleScreen } from './titleScreen';
@@ -496,6 +497,16 @@ drawCensusScroll(
     'census-scroll',
     'The Census Scroll',
     'The census as a scroll over the board: decorated rods and edges, the painted head for each kind of census, and the historian’s line for each people.',
+  ),
+);
+
+// --- the wager panels (2026-11-27) -----------------------------------------------
+
+drawWagerPanels(
+  open(
+    'wager-panels',
+    'The Wager Panels',
+    'One wager as the offer page and the Abacus page draw it, in each of its dresses: chosen, plain, small, closed, kept and lost.',
   ),
 );
 

@@ -323,7 +323,7 @@ import type { TileYield } from '../sim/terrainData';
 import type { TriumphAward } from '../sim/triumphs';
 import { triumphDef } from '../sim/triumphData';
 import type { BeadAward } from '../sim/beads';
-import { BEAD_FAMILY_MARK, deckEraWord } from './beadsScreen';
+import { BEAD_FAMILY_MARK, deckEraWord } from './beadMarks';
 import { riteTeacherName } from './religionScreen';
 import type { RouteMode, TraderPlunder } from '../sim/trade';
 import { autoExploreError } from '../sim/explore';
@@ -1925,7 +1925,8 @@ export interface GameControlsOptions {
   onToggleAbacus?: () => void;
 
   /**
-   * Opens or closes the Beads screen — the Bead Race's table. `V`, on the same
+   * Opens or closes the Abacus page, where the beads and the wagers are (the
+   * bead ledger joined it on 2026-11-27). `V`, on the same
    * terms as `A` and `T`: the screen owns its own Escape while it is up and
    * reports itself through `inputBlocked`, so this module never sees a key while
    * it is open.
@@ -8666,7 +8667,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       return;
     }
     if (event.key === 'v' || event.key === 'V') {
-      // The Bead Race's table. `B` is the settler's key and always has been, so
+      // The Abacus page, as the bead ledger was. `B` is the settler's key and always has been, so
       // the screen takes the letter next to what it is about — victory — on the
       // Abacus's own terms: it owns the keyboard while it is up.
       onToggleBeads?.();

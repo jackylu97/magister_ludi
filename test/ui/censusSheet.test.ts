@@ -229,8 +229,10 @@ describe('the words', () => {
     ]);
   });
 
-  it('sends the reader to the Abacus for the last one', () => {
-    expect(CENSUS_FOOT).toContain('Abacus');
+  it('says at its foot that the clerks count again, in words and with no figure', () => {
+    expect(CENSUS_FOOT).not.toContain('Abacus');
+    expect(CENSUS_FOOT).toContain('again');
+    expect(CENSUS_FOOT).not.toMatch(/\d/);
   });
 });
 
@@ -339,27 +341,12 @@ describe('the blocker', () => {
   });
 });
 
-describe('the Abacus band', () => {
-  it('keeps the last census readable, off the record and not a second store', () => {
-    const abacus = uiSource('abacusScreen.ts');
-    expect(abacus).toContain('function drawCensusBand(');
-    expect(braceBody(abacus, 'function drawRegister(')).toContain('drawCensusBand()');
-    expect(abacus).toContain('census?: () => CensusPage | null');
-    const main = uiSource('main.ts');
-    expect(main).toContain('censusPage(game.state, controls.localPlayerId(), record)');
-    expect(main).toContain('lastCensus(game.state)');
-  });
-
-  it('marks the leader’s row rather than re-awarding anything', () => {
-    const band = braceBody(uiSource('abacusScreen.ts'), 'function drawCensusBand(');
-    expect(band).toContain('row.leader');
-    expect(band).not.toContain('renown');
-  });
-
-  it('keeps its styles in the main stylesheet', () => {
-    const css = uiSource('style.css');
-    for (const rule of ['.abacus-census', '.abacus-census-row', '.abacus-census-mark']) {
-      expect(css, rule).toContain(`${rule} {`);
-    }
+describe('the Abacus page', () => {
+  it('no longer keeps the last census, so the scroll does not send the reader there (2026-11-27)', () => {
+    // The redesigned Abacus page shows the abacus, the wagers and the Great
+    // Work. The census band is not part of it, so the scroll's foot says that
+    // another census follows instead.
+    expect(uiSource('abacusScreen.ts')).not.toContain('census');
+    expect(uiSource('main.ts')).not.toContain('lastCensus(game.state)');
   });
 });

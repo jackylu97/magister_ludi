@@ -76,15 +76,33 @@ function voiceLabel(key: string): string {
 /** Each military unit contributes the strength it can use in every fight. */
 export function standingArmyStrength(state: GameState, playerId: number): number {
   let total = 0;
+  for (const line of explainStandingArmy(state, playerId)) total += line.amount;
+  return total;
+}
+
+/** One part of the army reading: a unit's base strength, a rank, or a card line. */
+export interface ArmyStrengthLine {
+  part: 'base' | 'rank' | 'card';
+  amount: number;
+}
+
+/**
+ * The army reading as a list, so the wager pages can show its three parts.
+ * `standingArmyStrength` is the sum of this list, taken in the list's order,
+ * which is the order the reading always added in: each unit's base strength,
+ * then its rank, then its card lines.
+ */
+export function explainStandingArmy(state: GameState, playerId: number): ArmyStrengthLine[] {
+  const lines: ArmyStrengthLine[] = [];
   for (const unit of state.units) {
     if (unit.ownerId !== playerId) continue;
     const def = unitDef(unit.type);
     if (!isCombatant(def)) continue;
-    total += def.combatStrength;
-    for (const rank of rankStrengthLines(unit)) total += rank.amount;
-    for (const line of standingCardCombatLines(state, unit)) total += line.amount;
+    lines.push({ part: 'base', amount: def.combatStrength });
+    for (const rank of rankStrengthLines(unit)) lines.push({ part: 'rank', amount: rank.amount });
+    for (const line of standingCardCombatLines(state, unit)) lines.push({ part: 'card', amount: line.amount });
   }
-  return total;
+  return lines;
 }
 
 /** Both counts survive the removal of the unit or camp from the board. */

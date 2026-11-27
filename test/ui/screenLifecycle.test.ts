@@ -36,7 +36,8 @@ describe('the game-screen disposal register', () => {
       // further down with the dock door it hands the keyboard back to.
       'victory?.dispose()',
       'techTree?.dispose()',
-      'beads?.dispose()',
+      // The Abacus page holds a WebGL context and window listeners.
+      'abacus?.dispose()',
       // The Diplomacy sheet, third door on the HUD dock (schema 56). It binds a
       // capturing `keydown` on the window like every other parchment screen, so
       // it joins the register the pass that ships it — which is the whole point
@@ -256,7 +257,6 @@ describe('the screen registry beside the disposal register', () => {
     for (const [holder, name] of [
       ['techTree', 'starChart'],
       ['abacus', 'abacus'],
-      ['beads', 'beadLedger'],
       ['statecraft', 'statecraft'],
       // The reward sheet stood here until batch C3 removed the reward hands.
       ['religion', 'religion'],

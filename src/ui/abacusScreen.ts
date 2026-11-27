@@ -1,121 +1,88 @@
 /**
- * The Abacus: the score, as a counting frame standing on the table.
+ * **The Abacus page**: the score as a counting frame on a decorated ribbon,
+ * and under it the age's wagers with every claimant's progress.
  *
- * A full-screen overlay opened from the bar or `A`, built on the same stage the
- * look-dev page is judged on (`src/render3d/abacus3d.ts`). One rod per seat at
- * the current table, thirteen beads on each, and the player's name and tally
- * hung off the ends of their own rod.
+ * The approved design of 2026-11-27 (`docs/flags.md`, "Victory page and wagers:
+ * approved for the build"; `~/code/webciv-review/victory-mock/victory-final.html`,
+ * "Page 2. The Abacus"). The page joined the old Abacus screen and the bead race
+ * screen (`beadsScreen.ts`, removed), as the user asked ("combine the bead race
+ * screen and the abacus screen so they're just a single page").
  *
- * It follows the star chart's shape exactly — `hidden` is the whole of the
- * screen state, Escape closes it and hands the keyboard back, the × and a click
- * on the ground around the sheet do the same, and opening it closes whatever
- * else was up.
+ * What it shows, from the top
+ * ---------------------------
+ * - The dark ground of the other full-page screens, and the head: the title,
+ *   the age and the turn, and the seat's beads out of seven.
+ * - The 3D abacus (`src/render3d/abacus3d.ts`), drawn head on and large, with
+ *   seven places on each rod (`data/view3d.json`'s `abacus.camera` and
+ *   `abacus.bead`). It stands in front of a cobalt ribbon with gilt rules, rows
+ *   of stars and a sun and a moon at its ends; the canvas is clear, so the
+ *   ribbon passes behind the frame, and a dark veil in the frame's opening
+ *   keeps the beads clear. Each leader's banner and name hang at the left end
+ *   of the rod, and the beads out of seven at the right, large.
+ * - The seat's claimed wager as the large panel, and the age's other wagers as
+ *   two small panels, in the offer page's form and frame (`wagerPanel.ts`). A
+ *   track shows a marker only for a leader who claimed that wager, and the
+ *   seat's own fill shows only on its claimed wager. Before the seat claims,
+ *   the three are small and a button leads back to the offer. The first age
+ *   shows its one score panel.
+ * - At the foot, the earlier ages and their results, and the Great Work's band.
+ *   Before the fifth age the band is a quiet dashed place; once the age opens it
+ *   is a button that opens the Great Work's controls (`greatWorkPanel.ts`) on a
+ *   panel over the lower part of the page.
  *
- * **Not on `modalShell.ts`, and it is the chart's reasons.** This screen and the
- * chart are the two full-screen overlays batch H5 deliberately left off the
- * parchment sheets' shared frame: both own a *measured stage* rather than a
- * document, so the opening is a sequence with the sizing in the middle of it
- * (a canvas measures zero while `display: none`) rather than a paint at the end;
- * both put the keyboard back where they found it rather than on a bar control;
- * and both claim Escape on the **overlay** instead of the window precisely so
- * the same handler can swallow the hotkey — `A` reaches `controls.ts` through a
- * window listener, and a screen that closed on `A` without stopping the press
- * would be reopened by it on the way out.
- * The two screens are deliberately opposite in tone: the chart is
- * the table at night, this is the table in daylight, vellum ground and a real
- * object sitting on it.
+ * A bead won is announced by the bead page (`beadModal.ts`), exactly as before;
+ * this page shows the claim as kept once the bead is on the rod.
  *
- * The object, and the register under it
- * -------------------------------------
- * Two readings of one fact, and they are not redundant. The **frame** is the
- * score as a thing on a table — glass beads in the four families' colours, slid
- * left as they are earned, and it is what makes a lead legible across the room.
- * The **register** beneath it is the same rods in DOM, and it carries the three
- * things a WebGL object cannot: it has one slot for each bead the *threshold*
- * asks for rather than as many as the frame was cut for, every bead answers a
- * pointer with the card it came off, and the **golden slot** sits after those
- * slots at the far end of every rod, drawn empty with a gilt rim until its seat
- * holds the golden bead (Entry VI.3: only finishing the Magnum Opus mints that
- * bead, so it is never one of the beads the threshold counts).
- *
- * `AbacusRow.beads` is `Player.beads` itself — the earned record, in the order
- * it was earned — and the rods read it and nothing else. The 3D stage wants a
- * scoring-family id per bead (`data/view3d.json`'s four), so the one translation
- * between the simulation's family names and the look file's lives here, in
- * `STAGE_FAMILY`, and nowhere else.
- *
- * **A third of the sheet, not the sheet** (the user, 2026-09-09: *"the abacus is
- * a bit too large compared to the other wagers"*). The counting frame is the
- * object; the wager band under it is what the age is actually *asking*, and it
- * had been given whatever the frame left over. The cap is one rule in
- * `src/style.css` (`.abacus-stage`, a third of the window) rather than a
- * measurement taken here, and that is load-bearing rather than tidy: the stage
- * sizes itself off its host box on the first open, so the cap has to be in place
- * **before** the measure — a stylesheet rule always is, and a height written from
- * script after `ensureStage` would have sized the canvas twice. The floating
- * labels project into the same capped box, so they follow it without being told.
+ * **Not on `modalShell.ts`**, for the star chart's reasons: this screen owns a
+ * *measured stage* rather than a document, so its opening is a sequence with
+ * the sizing in the middle of it (a canvas measures zero while `display: none`).
+ * It puts the keyboard back where it found it, and it claims Escape on the
+ * **overlay** so the same handler can swallow its own hotkeys: `A` and `V`
+ * reach `controls.ts` through a window listener, and a screen that closed on
+ * `A` without stopping the press would be reopened by it on the way out.
  *
  * Lifecycle
  * ---------
- * The stage is built on the *first open*, never at boot: five thousand
- * triangles and a WebGL context are not something a player who never presses `A`
- * should pay for. While the screen is closed its animation loop is stopped
- * outright rather than throttled, so a closed Abacus costs exactly nothing. A
- * new game re-strings the rods in place (the roster can change size and names);
- * a trip back to the landing disposes the stage and takes its canvas out of the
- * document, so the context goes with the game it belonged to.
+ * The stage is built on the *first open*, never at boot. While the screen is
+ * closed its animation loop is stopped outright, so a closed Abacus costs
+ * nothing. A new game re-strings the rods in place; a trip back to the landing
+ * disposes the stage and takes its canvas out of the document. The frame does
+ * not sway on this page: it is read straight on, and the labels and the veil
+ * stay where they were placed.
  */
 
-import {
-  AbacusStage,
-  type AbacusPlayer,
-  type FamilyId,
-  cssHex,
-} from '../render3d/abacus3d';
-import { BEAD_RULES } from '../sim/beadData';
-import type { BeadFamily } from '../sim/beadData';
-import type { EarnedBead } from '../sim/state';
-import {
-  BEAD_FAMILY_MARK,
-  abacusRodSlots,
-  beadHoverText,
-  beadsTowardThreshold,
-  goldenSlotNode,
-  isGoldenBead,
-} from './beadsScreen';
-import { figure } from './figures';
+import { type AbacusPlayer, AbacusStage, type FamilyId, cssHex } from '../render3d/abacus3d';
+import { BEAD_RULES, type BeadFamily } from '../sim/beadData';
+import { greatWorkProgress } from '../sim/greatWork';
+import { GREAT_WORK } from '../sim/greatWorkData';
+import type { EarnedBead, GameState } from '../sim/state';
+import { playerById } from '../sim/state';
+import { MILESTONE_RULES, wagerMetricText } from '../sim/wagerMilestoneData';
+import { milestonePickNeeded } from '../sim/wagerMilestones';
+import { STAGE_FAMILY, abacusBeadInk } from './abacusFamilies';
+import { beadsTowardThreshold, isGoldenBead } from './beadMarks';
 import { element } from './dom';
-import { type WagerBoard, wagerFigure, wagerTrackFraction } from './wagerSheet';
-import type { CensusPage } from './censusSheet';
+import { eraNumeralWord } from './figures';
 import { noteSheetShown } from './modalShell';
-
-/**
- * The simulation's four bead families, in the look file's four scoring-family
- * ids — **the one translation between the two vocabularies**.
- *
- * They are the same four things named twice: `data/view3d.json` was written
- * before the rules were and calls them conquest, culture, philosophy and
- * commerce; `data/beads.json` calls them domination, culture, science and
- * economic. Rather than rename a look file (and every colour keyed off it) or
- * bend the rules' words, the map lives here, at the one seam that needs both.
- */
-const STAGE_FAMILY: Record<BeadFamily, FamilyId> = {
-  domination: 'conquest',
-  culture: 'culture',
-  science: 'philosophy',
-  economic: 'commerce',
-};
+import { drawBeads } from './wagerOffer';
+import {
+  type WagerPanelModel,
+  drawWagerPanel,
+  seatBannerNode,
+  setOrnamentMarks,
+  spreadClaimLabels,
+  wagerFigure,
+  wagerHeadLine,
+  wagerPanels,
+} from './wagerPanel';
+import { WAGER_PAGE_WORDS } from './wagerWords';
 
 /**
  * **A rod's beads as the frame draws them**: in the order they were earned,
- * cut to the frame's size, in the look file's family ids.
- *
- * The frame is cut for a fixed number of beads (`beadsPerRod`), which is a fact
- * about the object and not about the rules, so a longer run is cut here rather
- * than overflowing the rod. The golden bead is left off: drawn in its row's
- * family ink it would read as one more ordinary bead. The register's golden
- * slot shows it on this screen, and the Opus close (`opusClose.ts`) lights it
- * on the frame itself. Both pages ask this one function.
+ * cut to the frame's size, in the look file's family ids. The golden bead is
+ * left off: drawn in its row's family ink it would read as one more ordinary
+ * bead. The Opus close lights it on the frame itself. The bead page asks this
+ * one function too.
  */
 export function frameBeads(beads: readonly EarnedBead[], perRod: number): FamilyId[] {
   return beads
@@ -125,25 +92,119 @@ export function frameBeads(beads: readonly EarnedBead[], perRod: number): Family
 }
 
 /**
- * One player's rod.
- *
- * `beads` is `Player.beads` — every bead this empire has clacked, in the order
- * it was earned. The rods read it and nothing else.
+ * One player's rod. `beads` is `Player.beads`: every bead this empire has
+ * earned, in the order it was earned. The rods read it and nothing else.
  */
 export interface AbacusRow {
   playerId: number;
   name: string;
-  /** The player's diorama ink, for the label swatch. Never painted on a bead. */
+  /** The player's diorama ink, for the stud on the post and the label. Never painted on a bead. */
   color: number;
   beads: readonly EarnedBead[];
 }
+
+// --- the page as data -------------------------------------------------------------
+
+/** One earlier age at the page's foot, and what the seat took from it. */
+export interface PastAge {
+  /** "Age II". */
+  age: string;
+  /** The wager the seat claimed, or the score in the first age. */
+  name: string;
+  /** The beads the seat took from the age. */
+  beads: number;
+  beadInk: string;
+  /** "two of three" in the first age; "missed" for a claim not reached; else empty. */
+  result: string;
+}
+
+/** The Great Work's band at the foot. */
+export interface WorkBand {
+  open: boolean;
+  /** "1,200 / 3,000 points · 1 / 3 stages", once the fifth age is open. */
+  summary: string;
+}
+
+export interface AbacusPageReading {
+  line: string;
+  beads: number;
+  threshold: number;
+  /** The claimed or first-age panel first, then the small ones. */
+  panels: WagerPanelModel[];
+  /** The seat still owes this age a claim, so the page shows the door to the offer. */
+  pickNeeded: boolean;
+  past: PastAge[];
+  work: WorkBand;
+}
+
+const PASSED_WORDS = ['none', 'one', 'two', 'three'];
+
+/**
+ * The earlier ages, oldest first: every closed age before the one the page
+ * shows. The first age's result is how many of its marks the seat passed; a
+ * later age's is the beads its claim paid, or "missed".
+ */
+export function pastAges(state: GameState, seat: number): PastAge[] {
+  const ages = state.wagerBook?.ages ?? [];
+  const out: PastAge[] = [];
+  for (const record of ages.slice(0, -1)) {
+    const entry = record.seats.find((row) => row.playerId === seat);
+    const age = `Age ${eraNumeralWord(record.age)}`;
+    if (record.age === 1) {
+      const passed = entry?.reached.length ?? 0;
+      out.push({
+        age,
+        name: wagerMetricText('score').name,
+        beads: passed,
+        beadInk: abacusBeadInk(MILESTONE_RULES.families.score as BeadFamily),
+        result: `${PASSED_WORDS[Math.min(3, passed)]} of three`,
+      });
+      continue;
+    }
+    const pick = entry?.pick;
+    if (!pick) continue;
+    const kept = entry.reached.some((row) => row.mark === pick.mark);
+    out.push({
+      age,
+      name: wagerMetricText(pick.metric).name,
+      beads: kept ? pick.mark + 1 : 0,
+      beadInk: abacusBeadInk(MILESTONE_RULES.families[pick.metric] as BeadFamily),
+      result: kept ? '' : 'missed',
+    });
+  }
+  return out;
+}
+
+/** The Abacus page for a seat, as data. */
+export function abacusPageReading(state: GameState, seat: number): AbacusPageReading {
+  const panels = wagerPanels(state, seat, { page: 'abacus' });
+  // The claimed (or first-age) panel leads; the small ones follow in deal order.
+  panels.sort((a, b) => Number(b.size === 'large') - Number(a.size === 'large'));
+  const progress = greatWorkProgress(state, seat);
+  return {
+    line: wagerHeadLine(state),
+    beads: beadsTowardThreshold(playerById(state, seat)?.beads ?? []),
+    threshold: BEAD_RULES.threshold,
+    panels,
+    pickNeeded: milestonePickNeeded(state, seat),
+    past: pastAges(state, seat),
+    work: {
+      open: progress.open,
+      summary: progress.open
+        ? `${wagerFigure(progress.points)} / ${wagerFigure(progress.totalPoints)} points · ${progress.stages} / ${GREAT_WORK.stages.length} stages`
+        : '',
+    },
+  };
+}
+
+// --- the screen ---------------------------------------------------------------------
 
 export interface AbacusScreen {
   readonly isOpen: boolean;
   open(): void;
   close(): void;
   toggle(): void;
-  /** The table changed. Re-strings the rods the next time the screen is opened. */
+  /** The table changed. Re-strings the rods on the next open and repaints the page if it is up. */
   refresh(): void;
   /** Gives the WebGL context back. The landing flow, and nothing else. */
   dispose(): void;
@@ -156,66 +217,36 @@ interface AbacusScreenOptions {
   stage: HTMLElement;
   /** The overlay's own × button. */
   closeButton: HTMLElement;
-  /** The top bar's button, which opens this and reflects whether it is open. */
+  /** The control that opens this and reflects whether it is open. */
   trigger: HTMLElement;
-  /** The current table, local seat first is not required — rod order is roster order. */
+  /** The current table. Rod order is roster order. */
   rows: () => readonly AbacusRow[];
+  /** The page under the frame: the wagers and the foot. Rewritten on every open and refresh. */
+  body?: HTMLElement;
+  /** The dark veil in the frame's opening, behind the clear canvas. */
+  veil?: HTMLElement;
+  /** The head's line and the seat's beads. */
+  line?: HTMLElement;
+  beads?: HTMLElement;
   /**
-   * The element under the stage that the DOM rods are written into.
-   *
-   * Separate from `stage` because the two are different in kind: the stage holds
-   * a WebGL canvas built once and left alone, and this is rewritten on every
-   * open off the live roster.
+   * The game and the seat reading the page, for the wagers and the foot.
+   * Absent on the look-dev page, which shows the frame alone.
    */
-  register: HTMLElement;
+  game?: { state: () => GameState; seat: () => number };
+  /** The world's age, for the numeral on the frame's plaque. Asked on every open. */
+  age?: () => number;
+  /** The Great Work's controls, built fresh each time the band opens them. */
+  work?: () => HTMLElement;
+  /** The door back to the offer, while the seat has not claimed. */
+  onChooseWager?: () => void;
   /** Called as this opens, so whatever else was up can get out of the way. */
   onOpen?: () => void;
-  /** Opens the Bead Race's ledger. A rod is the door to the rows behind it. */
-  onOpenBeads?: () => void;
-  /**
-   * **The age's three bars, with every seat's standing against each** — the
-   * wager band this screen grew in batch G2 (`docs/wager.md` §11; the mock of
-   * 2026-09-09 is the spec).
-   *
-   * A closure rather than a state handle, for `rows`' reason exactly: this
-   * screen knows about names, figures and inks and has never known about the
-   * simulation, and the reading it wants (`wagerBoards`) is a pure fold
-   * somebody else already publishes.
-   *
-   * Answering an empty list is a world with no wager on the table — the whole of
-   * Æra I — and the band simply is not drawn.
-   */
-  wagers?: () => readonly WagerBoard[];
-  /**
-   * **The last census, still readable** — the band this screen grew in batch C1
-   * (`docs/wager.md` §10: *"the last census stays readable on the Abacus… so a
-   * player who dismissed it can look again"*).
-   *
-   * A closure over the same fold the sheet itself draws (`censusPage`), for
-   * `wagers`' reason exactly: this screen knows about names, figures and inks
-   * and has never known about the simulation. It is **the record**, not a fresh
-   * reading — the ranking as the clerks found it, which is the whole point of
-   * storing one.
-   *
-   * Answering `null` is a world nobody has counted yet, and the band is simply
-   * not drawn.
-   */
-  census?: () => CensusPage | null;
-  /**
-   * **The world's age**, for the numeral on the frame's plaque. A closure for
-   * `rows`' reason, asked on every open: the stage outlives an age. Absent
-   * leaves the plate plain.
-   */
-  age?: () => number;
-  /** The current Great Work controls, rebuilt with the public standings. */
-  work?: () => HTMLElement;
 }
 
-/** Two DOM labels per rod: the name at the earned end, the tally at the waiting end. */
+/** Two DOM labels per rod: the name at the left end, the beads at the right. */
 interface RodLabels {
   name: HTMLElement;
   tally: HTMLElement;
-  count: HTMLElement;
 }
 
 /** What the rods are cut from, so a change of table can be recognised. */
@@ -224,8 +255,7 @@ function rosterKey(rows: readonly AbacusRow[]): string {
 }
 
 export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
-  const { overlay, stage: host, register, closeButton, trigger, rows, onOpen, onOpenBeads } =
-    options;
+  const { overlay, stage: host, closeButton, trigger, rows, onOpen } = options;
 
   let open = false;
   let restoreTo: HTMLElement | null = null;
@@ -236,49 +266,43 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
   let labels: RodLabels[] = [];
   /** The roster the rods were cut for, or null when there are no rods. */
   let builtFor: string | null = null;
+  /** The veil's last place, so it is written only when it moves. */
+  let veilAt = '';
+  /** Whether the Great Work's controls are open over the page. View state only. */
+  let workOpen = false;
 
-  /**
-   * Reduced motion stops the idle sway outright rather than slowing it.
-   *
-   * The object is entirely readable still — it is framed at the angle it is
-   * meant to be judged from. The bead slide would stay for the same reason it
-   * does on the look-dev page (it answers something the player did), but nothing
-   * on this screen slides yet.
-   */
-  function swayWanted(): boolean {
-    return !(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-  }
+  setOrnamentMarks(overlay);
 
   // --- the labels ----------------------------------------------------------
 
   /**
-   * The name and the tally, in DOM rather than in the scene.
-   *
-   * The Armory's reasons: crisp at any device pixel ratio, selectable, and
-   * typeset in the interface's own faces. The name is Fraunces because that is
-   * the face this product names things in; the tally is mono and tabular because
-   * it is a count, and a count that reflows as it climbs is a count nobody
-   * trusts. Both are placed every frame from a point projected off the frame
-   * itself, so they sway with the object instead of floating in front of it.
+   * The name and the beads, in DOM rather than in the scene: crisp at any pixel
+   * ratio and set in the interface's own faces. The count is mono and tabular,
+   * because a count that reflows as it climbs is a count nobody trusts.
    */
-  function buildLabels(table: readonly AbacusRow[], perRod: number): void {
+  function buildLabels(table: readonly AbacusRow[]): void {
     const layer = labelLayer;
     if (!layer) return;
     layer.replaceChildren();
+    const state = options.game?.state();
+    const seat = options.game?.seat();
     labels = table.map((row) => {
-      const name = element('div', 'abacus-label is-name');
-      const swatch = element('span', 'abacus-swatch');
-      swatch.style.background = cssHex(row.color);
-      name.append(swatch, element('span', undefined, row.name));
-
-      const tally = element('div', 'abacus-label is-tally');
-      // The register's count, which leaves the golden bead out.
-      const count = element('span', 'abacus-count', String(beadsTowardThreshold(row.beads)));
-      const total = element('span', 'abacus-total', ` / ${perRod}`);
-      tally.append(count, total);
-
+      const you = row.playerId === seat;
+      const name = element('div', `abacus-label is-name${you ? ' is-you' : ''}`);
+      if (state !== undefined) name.append(seatBannerNode(state, row.playerId));
+      else {
+        const swatch = element('span', 'abacus-swatch');
+        swatch.style.background = cssHex(row.color);
+        name.append(swatch);
+      }
+      name.append(element('span', undefined, row.name));
+      const tally = element('div', `abacus-label is-tally${you ? ' is-you' : ''}`);
+      tally.append(
+        element('span', 'abacus-count', String(beadsTowardThreshold(row.beads))),
+        element('span', 'abacus-total', ` / ${BEAD_RULES.threshold}`),
+      );
       layer.append(name, tally);
-      return { name, tally, count };
+      return { name, tally };
     });
   }
 
@@ -293,258 +317,58 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
       entry.name.style.opacity = `${place.opacity}`;
       entry.tally.style.opacity = `${place.opacity}`;
     });
+    const veil = options.veil;
+    if (veil) {
+      const rect = abacus.openingRect();
+      const at = `${rect.left}|${rect.top}|${rect.right}|${rect.bottom}`;
+      if (at !== veilAt) {
+        veilAt = at;
+        veil.style.display = 'block';
+        veil.style.left = `${host.offsetLeft + rect.left}px`;
+        veil.style.top = `${host.offsetTop + rect.top}px`;
+        veil.style.width = `${Math.max(0, rect.right - rect.left)}px`;
+        veil.style.height = `${Math.max(0, rect.bottom - rect.top)}px`;
+      }
+    }
   }
 
   // --- the stage -----------------------------------------------------------
 
-  /** The roster as the stage wants it: a name and an ink per rod. */
   function seats(table: readonly AbacusRow[]): AbacusPlayer[] {
     return table.map((row) => ({ name: row.name, color: row.color }));
   }
 
-  /**
-   * Slides each rod straight to the state it is in. No animation: this is a load.
-   *
-   * The frame is cut for a fixed number of beads (`beadsPerRod`), which is a
-   * fact about the *object* and not about the rules — so a run longer than the
-   * frame is truncated here rather than overflowing it. The register below is
-   * the reading sized by the rules: a slot for each bead the threshold asks
-   * for, then the golden slot.
-   *
-   * The golden bead is left off the frame. The frame has no golden bead to draw
-   * it as, and drawn in its row's family ink it would read as one more ordinary
-   * bead; the register's golden slot is where it shows.
-   */
+  /** Slides each rod straight to the state it is in. No animation: this is a load. */
   function seedRods(table: readonly AbacusRow[]): void {
     const perRod = abacus?.beadsPerRod ?? 0;
     table.forEach((row, index) => abacus?.seed(index, frameBeads(row.beads, perRod)));
   }
 
-  // --- the register --------------------------------------------------------
-
-  /**
-   * **The three bars of the age, and every seat's standing against each** — the
-   * wager band (`docs/wager.md` §3b's ruling of 2026-09-09: *progress is public,
-   * the pick is private*).
-   *
-   * One column per dealt card. Under each, every real seat ranked highest first,
-   * with a track scaled to the bar, the figure it has reached, and a **mark on
-   * the row of any seat that has cleared it** — a wager is a bar rather than a
-   * race, so any number of rows may wear it and **no line names a first
-   * claimant** (§11).
-   *
-   * The **stake is marked on the local seat's own card and nowhere else**, which
-   * is the secrecy rule kept by construction rather than by discipline: a
-   * rival's stake is not in `WagerBoard` at all, so this drawing could not leak
-   * one if it tried.
-   *
-   * There is no countdown here and no line about how an age turns over: the
-   * clock's mechanics are not shown to the player, and the age card on the top
-   * bar is the one place the deadline is written (§11's mark on the mock).
-   */
-  function drawWagerBand(): HTMLElement | null {
-    const boards = options.wagers?.() ?? [];
-    if (boards.length === 0) return null;
-    const band = element('section', 'abacus-wagers');
-    band.append(element('p', 'eyebrow', 'the age asks'));
-    const grid = element('div', 'abacus-wager-grid');
-    for (const board of boards) {
-      const column = element('article', 'abacus-wager');
-      const mark = BEAD_FAMILY_MARK[board.face.family];
-      column.style.setProperty('--wager-ink', `var(${mark.ink})`);
-      if (board.face.staked) column.classList.add('is-staked');
-      const name = element('h4', 'abacus-wager-name');
-      name.append(element('span', undefined, board.face.name));
-      // The one thing on this band that is about *you*: your own chair at the
-      // table, on your own card. Nothing marks anybody else's.
-      if (board.face.staked) name.append(element('span', 'abacus-wager-stake', 'your stake'));
-      column.append(name);
-      // The wager's family is a fact under its name (batch SS1).
-      column.append(element('p', 'eyebrow abacus-wager-eyebrow', board.face.eyebrow));
-      column.append(element('p', 'abacus-wager-note', board.face.note));
-
-      const bar = element('p', 'abacus-wager-bar');
-      bar.append(element('span', 'abacus-wager-figure', figure(board.face.bar)));
-      bar.append(element('span', 'abacus-wager-label', board.face.clauses ?? 'the bar'));
-      column.append(bar);
-
-      const list = element('ul', 'abacus-wager-rows');
-      for (const row of board.rows) {
-        const line = element('li', 'abacus-wager-row');
-        if (row.met) line.classList.add('is-met');
-        line.append(element('span', 'abacus-wager-seat', row.name));
-        const track = element('span', 'abacus-wager-track');
-        const fill = element('span', 'abacus-wager-fill');
-        fill.style.width = `${Math.round(wagerTrackFraction(row.at, board.face.bar) * 100)}%`;
-        track.append(fill);
-        line.append(track);
-        line.append(
-          element('span', 'abacus-wager-at', wagerFigure(row.at, board.face.bar)),
-        );
-        // A kept bar wears its mark on the seat's own row, which is the whole of
-        // what "who has met it" means when everybody may.
-        line.append(element('span', 'abacus-wager-mark', row.met ? '✓' : ''));
-        list.append(line);
-      }
-      column.append(list);
-      grid.append(column);
-    }
-    band.append(grid);
-    return band;
-  }
-
-  /**
-   * **The last census, kept where it can be read again** (batch C1,
-   * `docs/wager.md` §10).
-   *
-   * The sheet is raised once and dismissed; this is the copy that stays. It is
-   * the record's own ranking rather than a fresh reading of the board, which is
-   * what makes it a *census* and not a leaderboard: the figures are the ones the
-   * clerks wrote down, on the turn they wrote them.
-   *
-   * The **Triumph mark** rides the leader's row rather than a block of its own —
-   * the sheet is where the Triumph is announced, and this is a memory of the
-   * page, so it names what happened in one mark and does not re-award anything.
-   */
-  function drawCensusBand(): HTMLElement | null {
-    const page = options.census?.() ?? null;
-    if (!page) return null;
-    const band = element('section', 'abacus-census');
-    band.append(element('p', 'eyebrow', 'the last census'));
-
-    const head = element('p', 'abacus-census-head');
-    head.append(element('span', 'abacus-census-taker', page.takerLine));
-    head.append(
-      element(
-        'span',
-        'abacus-census-stat',
-        `${page.statGlyph} ${page.statWord}${page.statRate}`.trim(),
-      ),
-    );
-    band.append(head);
-
-    const list = element('ol', 'abacus-census-rows');
-    for (const row of page.rows) {
-      const line = element('li', 'abacus-census-row');
-      if (row.you) line.classList.add('is-you');
-      line.style.setProperty('--census-ink', row.color);
-      line.append(element('span', 'abacus-census-rank', row.rank));
-      const seat = element('span', 'abacus-census-seat');
-      const swatch = element('span', 'abacus-swatch');
-      swatch.style.background = row.color;
-      seat.append(swatch, element('span', undefined, row.name));
-      line.append(seat);
-      const track = element('span', 'abacus-census-track');
-      const fill = element('span', 'abacus-census-fill');
-      fill.style.width = `${Math.round(row.fraction * 100)}%`;
-      track.append(fill);
-      line.append(track);
-      line.append(element('span', 'abacus-census-at', row.figure));
-      // The Triumph, as a mark on the row that took it. One laurel, no figure:
-      // what it paid was said on the sheet, and this is the memory of a page.
-      line.append(element('span', 'abacus-census-mark', row.leader ? '❧' : ''));
-      list.append(line);
-    }
-    band.append(list);
-    return band;
-  }
-
-  /**
-   * The rods in DOM: one row per seat, with a slot for each of the `threshold`
-   * beads that open the Magnum Opus and the golden slot after them, so
-   * `threshold + 1` slots in all.
-   *
-   * `abacusRodSlots` is the arithmetic and it is pure and pinned by a test —
-   * "which slot, and is it the gilt one" is exactly the half of a drawing no
-   * screenshot catches. Everything here is `append` calls over its answer.
-   */
-  function drawRegister(table: readonly AbacusRow[]): void {
-    register.replaceChildren();
-    const work = options.work?.();
-    if (work) register.append(work);
-    const threshold = BEAD_RULES.threshold;
-
-    // **The wager band, above the rods** (batch G2). The order on the sheet is
-    // the order of the question: what the age is asking, then where everybody
-    // stands on it, then the score it all adds up to. The bead rods stay exactly
-    // as they were beneath it — this screen gained a band, it did not become a
-    // different screen.
-    const band = drawWagerBand();
-    if (band) register.append(band);
-
-    // **The last census, under the age's bars and above the rods** (batch C1).
-    // The order on the sheet is the order of the questions: what the age is
-    // asking, then how the world was last measured, then the score it all adds
-    // up to.
-    const census = drawCensusBand();
-    if (census) register.append(census);
-
-    for (const row of table) {
-      const rod = element('div', 'abacus-rod');
-      const name = element('span', 'abacus-rod-name');
-      const swatch = element('span', 'abacus-swatch');
-      swatch.style.background = cssHex(row.color);
-      name.append(swatch, element('span', undefined, row.name));
-      rod.append(name);
-
-      const wire = element('div', 'abacus-rod-wire');
-      abacusRodSlots(row.beads, threshold).forEach((slot) => {
-        if (slot.kind === 'golden') {
-          wire.append(goldenSlotNode(slot));
-          return;
-        }
-        if (slot.kind === 'empty') {
-          wire.append(element('span', 'bead-slot is-empty'));
-          return;
-        }
-        const earned = slot.bead!;
-        const chip = element('span', 'bead-chip');
-        chip.style.setProperty('--bead-ink', `var(${BEAD_FAMILY_MARK[earned.family].ink})`);
-        chip.title = beadHoverText(earned);
-        wire.append(chip);
-      });
-      rod.append(wire);
-      // The tally leaves the golden bead out: it is not one of the threshold's.
-      rod.append(element('span', 'abacus-rod-tally', figure(beadsTowardThreshold(row.beads))));
-
-      if (onOpenBeads) {
-        const open = document.createElement('button');
-        open.type = 'button';
-        open.className = 'abacus-rod-open';
-        open.textContent = 'The ledger';
-        open.setAttribute('aria-label', `Open the Bead Race — ${row.name}`);
-        open.addEventListener('click', () => onOpenBeads());
-        rod.append(open);
-      }
-      register.append(rod);
-    }
-  }
-
   /**
    * Builds the stage if it is not there, and re-strings it if the table changed.
-   *
-   * Called from `open` and from nowhere else, which is what makes "lazy" true
-   * rather than aspirational.
+   * Called from `open` and from nowhere else, which is what makes "lazy" true.
    */
   function ensureStage(): void {
     const table = rows();
     const key = rosterKey(table);
 
     if (!abacus) {
-      // A fresh canvas each time rather than a reused one: a canvas only ever
-      // hands out the one WebGL context, so a disposed stage's element has to
-      // leave with it or the next stage would be handed a dead context.
+      // A fresh canvas each time: a canvas only ever hands out one WebGL
+      // context, so a disposed stage's element has to leave with it.
       canvas = document.createElement('canvas');
       canvas.className = 'abacus-canvas';
       labelLayer = element('div', 'abacus-labels');
       labelLayer.setAttribute('aria-hidden', 'true');
       host.replaceChildren(canvas, labelLayer);
 
-      abacus = new AbacusStage(canvas, seats(table));
-      abacus.setSway(swayWanted());
+      // No ground: the ribbon and the veil behind the clear canvas are the
+      // ground on this page.
+      abacus = new AbacusStage(canvas, seats(table), { ground: false });
+      // Read straight on, so it stands still (the approved design).
+      abacus.setSway(false);
       abacus.onFrame = layoutLabels;
       builtFor = key;
-      buildLabels(table, abacus.beadsPerRod);
+      buildLabels(table);
       seedRods(table);
       return;
     }
@@ -552,9 +376,91 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
     if (key !== builtFor) {
       abacus.setPlayers(seats(table));
       builtFor = key;
-      buildLabels(table, abacus.beadsPerRod);
     }
+    buildLabels(table);
     seedRods(table);
+  }
+
+  // --- the page under the frame ----------------------------------------------
+
+  /** One earlier age: "Age II  Buildings finished  (beads)". */
+  function pastNode(past: PastAge): HTMLElement {
+    const node = element('div', 'ab-past');
+    node.append(element('b', undefined, past.age), element('span', undefined, past.name));
+    const tray = element('span', 'wp-tray');
+    for (let i = 0; i < past.beads; i++) {
+      const bead = element('i', 'wp-bead');
+      bead.style.setProperty('--bc', past.beadInk);
+      tray.append(bead);
+    }
+    if (past.beads > 0) node.append(tray);
+    if (past.result !== '') node.append(element('span', 'ab-past-result', past.result));
+    return node;
+  }
+
+  /** The Great Work's band: a quiet place before the fifth age, a door once it opens. */
+  function workBandNode(band: WorkBand, panel: HTMLElement): HTMLElement {
+    if (!band.open) {
+      const quiet = element('div', 'ab-work-band');
+      quiet.append(element('span', undefined, WAGER_PAGE_WORDS.workWaiting));
+      for (let i = 0; i < 4; i++) quiet.append(element('i'));
+      return quiet;
+    }
+    const button = element('button', 'ab-work-band') as HTMLButtonElement;
+    button.type = 'button';
+    button.setAttribute('aria-expanded', String(workOpen));
+    button.setAttribute('aria-controls', 'abacus-work');
+    button.append(element('b', undefined, WAGER_PAGE_WORDS.workOpen), element('span', 'ab-work-figure', band.summary));
+    button.addEventListener('click', () => {
+      workOpen = !workOpen;
+      button.setAttribute('aria-expanded', String(workOpen));
+      fillWork(panel);
+    });
+    return button;
+  }
+
+  /** Writes the Great Work's controls into their panel, or hides it. */
+  function fillWork(panel: HTMLElement): void {
+    panel.hidden = !workOpen;
+    panel.replaceChildren();
+    if (workOpen && options.work) panel.append(options.work());
+  }
+
+  function drawPage(): void {
+    const body = options.body;
+    const game = options.game;
+    if (!body || !game) return;
+    const state = game.state();
+    const seat = game.seat();
+    const reading = abacusPageReading(state, seat);
+    if (options.line) options.line.textContent = reading.line;
+    if (options.beads) drawBeads(options.beads, reading.beads, reading.threshold);
+
+    body.replaceChildren();
+    const large = reading.panels.filter((panel) => panel.size === 'large');
+    const small = reading.panels.filter((panel) => panel.size === 'small');
+    for (const panel of large) body.append(drawWagerPanel(panel, {}, 'ab'));
+    if (small.length > 0) {
+      const pair = element('div', 'ab-pair');
+      for (const panel of small) pair.append(drawWagerPanel(panel, {}, 'ab'));
+      body.append(pair);
+    }
+    if (reading.pickNeeded && options.onChooseWager) {
+      const choose = element('button', 'wo-confirm ab-choose', WAGER_PAGE_WORDS.choose) as HTMLButtonElement;
+      choose.type = 'button';
+      choose.addEventListener('click', () => options.onChooseWager?.());
+      body.append(choose);
+    }
+
+    const foot = element('div', 'ab-foot');
+    for (const past of reading.past) foot.append(pastNode(past));
+    const work = element('div', 'ab-work');
+    work.id = 'abacus-work';
+    if (!reading.work.open) workOpen = false;
+    foot.append(workBandNode(reading.work, work));
+    fillWork(work);
+    body.append(foot, work);
+    spreadClaimLabels(body);
   }
 
   // --- opening and closing -------------------------------------------------
@@ -572,6 +478,7 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
       // The loop stops before anything else, so a closed screen is not drawing
       // a frame into a hidden element on the way out.
       abacus?.setRunning(false);
+      workOpen = false;
       restoreTo?.focus();
       restoreTo = null;
       return;
@@ -580,16 +487,16 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
     onOpen?.();
     const active = document.activeElement as HTMLElement | null;
     restoreTo = active && active !== document.body ? active : trigger;
-    // After `hidden` is cleared, never before: the stage measures the element it
-    // is being built into, and an element with `display: none` measures zero.
+    // The page first, so the altar has its final height when the stage
+    // measures it; then the stage, after `hidden` is cleared, because an
+    // element with `display: none` measures zero.
+    drawPage();
     ensureStage();
     abacus?.setAge(options.age?.() ?? null);
-    drawRegister(rows());
     abacus?.setRunning(true);
     abacus?.resize();
+    veilAt = '';
     layoutLabels();
-    // There is nothing on this screen to press but the way out, so that is what
-    // holds the keyboard — and it is what Escape would do anyway.
     closeButton.focus({ preventScroll: true });
   }
 
@@ -597,21 +504,22 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
   trigger.addEventListener('click', () => setOpen(!open));
 
   // Escape belongs to whatever is in front, and while this is up that is this.
-  // `main.ts` reports the overlay as blocking, so `controls.ts` never sees the
-  // key — two listeners racing for one Escape is how a key starts doing two
-  // things at once.
   overlay.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       event.stopPropagation();
+      if (workOpen) {
+        workOpen = false;
+        drawPage();
+        return;
+      }
       setOpen(false);
       return;
     }
     const target = event.target as HTMLElement | null;
     if (target?.tagName === 'INPUT' || target?.isContentEditable) return;
-    if (event.key === 'a' || event.key === 'A') {
-      // Like the Escape branch: stop here, or the window listener in
-      // controls.ts sees the same press with the overlay now closed and
-      // immediately reopens the screen it just shut.
+    if (event.key === 'a' || event.key === 'A' || event.key === 'v' || event.key === 'V') {
+      // Stop here, or the window listener in controls.ts sees the same press
+      // with the overlay now closed and reopens the screen it just shut.
       event.stopPropagation();
       setOpen(false);
     }
@@ -625,6 +533,7 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
   window.addEventListener('resize', () => {
     if (!open || !abacus) return;
     abacus.resize();
+    veilAt = '';
     layoutLabels();
   });
 
@@ -636,15 +545,17 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
     close: () => setOpen(false),
     toggle: () => setOpen(!open),
     // **Two halves, and only one of them is lazy.** The 3D frame is marked
-    // stale and re-strung on the way in — a rebuild is only ever worth paying
-    // for then, and a screen nobody has opened has no rods to re-string. The
-    // register underneath is *repainted now* when the screen is up, which is how
-    // the sheet flips on a wager kept: a claim is announced the turn its bar is
-    // first met (`docs/wager.md` §3b), and a standings board that waited for the
-    // next open would be showing the age before the one it is in.
+    // stale and re-strung on the way in. The page under it is repainted now
+    // when the screen is up, so a claim kept shows on the turn it is kept.
     refresh: () => {
-      builtFor = null;
-      if (open) drawRegister(rows());
+      if (!open) {
+        builtFor = null;
+        return;
+      }
+      drawPage();
+      ensureStage();
+      veilAt = '';
+      layoutLabels();
     },
     dispose: () => {
       setOpen(false);

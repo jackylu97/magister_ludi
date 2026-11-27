@@ -337,13 +337,13 @@ describe('the doors left on the bar', () => {
 
   it('opens the Reliquary from the renown figure and the Bead Race from the beads', () => {
     expect(bar).toContain("sheetButton('topbar-bank is-renown', 'reliquary-overlay')");
-    expect(bar).toContain("sheetButton('topbar-bank is-beads', 'beads-overlay')");
+    expect(bar).toContain("sheetButton('topbar-bank is-beads', 'abacus-overlay')");
     expect(bar).toContain("if (onOpenReliquary) renownItem.addEventListener('click', () => onOpenReliquary());");
     expect(bar).toContain("if (onOpenBeads) beadsItem.addEventListener('click', () => onOpenBeads());");
     expect(bar).toContain('info.bind(renownItem, () => renownCard());');
     expect(bar).toContain('info.bind(beadsItem, () => beadsCard());');
     expect(main).toContain('onOpenReliquary: () => reliquary?.open(),');
-    expect(main).toContain('onOpenBeads: () => beads?.open(),');
+    expect(main).toContain('onOpenBeads: () => abacus?.open(),');
   });
 
   it('gives Diplomacy, Trade and the Standings their one door in the corner panel', () => {

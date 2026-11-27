@@ -303,7 +303,8 @@ describe('the paper', () => {
       'trade',
       'compendium',
       'diplomacy',
-      'beads',
+      // The bead race screen is gone (2026-11-27): the Abacus page took its place,
+      // and the Abacus is a measured stage, not a sheet on this paper.
       'reliquary',
       'ledger',
     ]) {

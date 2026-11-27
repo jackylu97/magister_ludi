@@ -1634,8 +1634,10 @@ earned).
   `greatWorkEvents` supplies stage, start and capture notifications to every seat.
 - The old Magnum Opus building is retired. Claude owns the new screens;
   `docs/plans/great-work-build-2026-11-26.md` records their shared interface.
-  Basic playtest controls in the Abacus screen allow funding, purchases, boon
-  choices, free technology choices and Projection. Press `A` to open it.
+  Basic playtest controls on the Abacus page allow funding, purchases, boon
+  choices, free technology choices and Projection. Press `A` to open the page;
+  once the fifth age is open, the Great Work band at its foot opens the controls
+  on a panel over the page (`src/ui/abacusScreen.ts`).
 - **The Opus close** (`src/ui/opusClose.ts`) is what every seat sees then. It
   opens on the **ending page**: one painting over the whole window
   (`endings/win.jpg` for the seat that closed the work, `endings/loss.jpg` for

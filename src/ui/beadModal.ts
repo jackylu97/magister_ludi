@@ -66,12 +66,12 @@ import {
   beadChipNode,
   beadsTowardThreshold,
   goldenSlotNode,
-} from './beadsScreen';
+} from './beadMarks';
 import { figure } from './figures';
 import { setDescriptorText } from './keywords';
 import { element } from './dom';
 import { prefersReducedMotion } from './motion';
-import { type BeadAwardFrame, type BeadTable, frameGround, mountBeadAwardFrame } from './beadAwardFrame';
+import { type BeadAwardFrame, type BeadTable, mountBeadAwardFrame } from './beadAwardFrame';
 
 /**
  * **The one switch for the bead page** (2026-11-18). On, a bead is a
@@ -352,16 +352,16 @@ export function createBeadModal(
    * bead award screen needs some text congratulating the player") one line
    * under the name says why the bead came (`beadPraise`). What the page leaves out is still in
    * the game: the chronicle's line for the bead names it, its family and what
-   * it paid, and the bead ledger (V) prints each bead row's text.
+   * it paid, and the Compendium prints each bead row's text.
    *
    * Answers false, and leaves the overlay empty, when the frame cannot be
    * built: the caller then draws the old sheet with the 2D rod.
    */
   function renderPage(news: BeadNews, face: BeadAwardFace, table: BeadTable): boolean {
     container.classList.add('is-bead-page');
+    // The new Abacus page's dark ground, from the stylesheet (2026-11-27). The
+    // canvas is clear, so the frame stands on it with no edge.
     const page = element('section', 'bead-page');
-    // The table the frame stands on, so the canvas has no edge against the page.
-    page.style.background = frameGround();
     // The name and, under it, the one line that congratulates (`beadPraise`).
     const head = element('header', 'bead-page-head');
     head.append(element('h2', 'bead-page-title', face.name), element('p', 'bead-page-praise', face.praise));

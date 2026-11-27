@@ -10551,15 +10551,14 @@ p.city-trade-link {
 }
 
 /* --- the Abacus -----------------------------------------------------------
-   The score, as an object rather than a table of numbers (Entry VI, the Bead
-   Race). The star chart's twin in structure and its opposite in tone: that
-   screen is the table at night, this one is the table in daylight — the
-   diorama's own vellum, so the canvas has no visible edge at all and the
-   counting frame simply *is* standing on the surface the chrome is drawn on.
+   The overlay and the stage's furniture. The page itself (its dark ground,
+   the ribbon, the head and the wager panels) is in `src/ui/wagerPages.css`,
+   with the offer page it shares a design with (2026-11-27).
 
    Everything inside #abacus-stage is created by src/ui/abacusScreen.ts on the
    first open: one canvas, and a label layer over it whose tags are placed every
-   frame from points projected off the frame itself. */
+   frame from points projected off the frame itself. The bead page and the Opus
+   close use the same canvas and label classes. */
 .abacus-overlay {
   position: fixed;
   inset: 0;
@@ -10567,9 +10566,8 @@ p.city-trade-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  place-items: center;
-  padding: 18px;
-  background: var(--table);
+  place-items: stretch;
+  background: var(--lampblack);
   animation: tech-in 160ms ease-out both;
 }
 
@@ -10577,77 +10575,12 @@ p.city-trade-link {
   display: none;
 }
 
-/* No border and no shadow, unlike every other card: this sheet is not a piece
-   of paper laid on the table, it is the room the object is standing in. A rule
-   under the head is the only line on it. */
-.abacus-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: min(1200px, 100%);
-  height: 100%;
-  padding: 16px 18px 18px;
-}
-
-.abacus-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding-bottom: 10px;
-  /* A sheet head is ruled off by a hairline (the Main board), not a thick ink line. */
-  border-bottom: 1px solid var(--rule);
-}
-
-.abacus-head-titles {
-  flex: 1;
-}
-
-.abacus-title {
-  margin: 0;
-  font-family: var(--face-display);
-  font-size: var(--scale-4);
-  font-weight: 400;
-  line-height: 1;
-  color: var(--ink);
-}
-
-.abacus-close {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border: var(--border-thin) solid var(--ink);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink);
-  font-size: var(--size-body);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.abacus-close:hover {
-  border-color: var(--vermilion);
-  color: var(--vermilion);
-}
-
 /* The stage. `position: relative` is load-bearing: the label layer is placed
-   against this box, and `abacusScreen.ts` projects into the same coordinates.
-
-   **A third of the sheet, not the sheet** (the user, 2026-09-09: "the abacus is
-   a bit too large compared to the other wagers"). The counting frame is the
-   object on the table and the wager band is what the age is actually asking, so
-   the frame is capped at about a third of the window and the band and the rods
-   take the rest. The cap is CSS rather than a measurement taken in script for
-   the reason the screen's docblock gives: the stage sizes itself off this box on
-   the first open, so the cap has to be in place *before* the measure — and a
-   rule in the stylesheet always is. The labels project into the same capped box,
-   so they follow it without being told. `test/ui/abacusLayout.test.ts` pins it. */
+   against this box, and the script projects into the same coordinates. Its
+   size is the page's (`wagerPages.css`), set before the stage measures it. */
 .abacus-stage {
   position: relative;
-  /* A basis rather than a grow: the canvas inside is `height: 100%`, so a stage
-     sized off its own content measures nothing at all. */
-  flex: 0 0 33vh;
   min-height: 0;
-  max-height: 33vh;
 }
 
 .abacus-canvas {
@@ -17313,7 +17246,7 @@ body.compendium-page {
 
 /* ===========================================================================
    The Bead Race — the beads themselves, the rods they sit on, and the table
-   the cards are dealt onto (design ledger Entry VI, src/ui/beadsScreen.ts).
+   the cards are dealt onto (design ledger Entry VI, src/ui/beadMarks.ts).
 
    **A bead is the one place this interface is allowed a saturated colour.**
    Everything else on the parchment is ink, ink-soft or one restrained accent
@@ -17322,7 +17255,7 @@ body.compendium-page {
    accents used for what they already mean (vermilion is blood, grape is rite,
    lapis is knowledge, gilt is money) and they arrive per element as
    `--bead-ink`, never hard-coded here, so the family table in
-   `beadsScreen.ts` stays the one place a family has a colour.
+   `beadMarks.ts` stays the one place a family has a colour.
    =========================================================================== */
 
 /* One bead. A disc with a highlight, because the highlight is the whole of
@@ -17372,58 +17305,8 @@ body.compendium-page {
     var(--gilt);
 }
 
-/* A family's glyph, in the family's ink. `rel-axis-mark`'s twin. */
-.bead-family-mark {
-  color: var(--bead-ink, var(--ink-soft));
-  font-size: 0.95em;
-  line-height: 1;
-}
+/* --- the bead page's 2D rod ----------------------------------------------- */
 
-/* --- the register under the Abacus ---------------------------------------- */
-
-/* Everything the stage's third leaves. The band of wager cards leads it and the
-   bead rods sit under them, which is the order of the question: what the age is
-   asking, then where everybody stands on it, then the score it adds up to. It
-   scrolls rather than squeezing, because a rod that shrank to nothing would be a
-   score you cannot read. */
-.abacus-register {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding-top: 8px;
-  border-top: var(--border-thin) solid var(--ink-line);
-}
-
-.abacus-caption {
-  margin: 0 0 2px;
-  text-align: center;
-  font-family: var(--face-display);
-  font-style: italic;
-  font-size: var(--size-name);
-  color: var(--ink-soft);
-}
-
-.abacus-rod {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.abacus-rod-name {
-  display: flex;
-  flex: 0 0 168px;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--face-name);
-  font-size: var(--size-body);
-}
-
-/* The wire: the beads in a row, wrapping rather than scrolling, because a rod
-   that ran off the edge would be a score you cannot read. */
-.abacus-rod-wire,
 .bead-rod-wire {
   display: flex;
   flex: 1 1 auto;
@@ -17432,292 +17315,6 @@ body.compendium-page {
   gap: 3px;
   min-width: 0;
   padding: 3px 0;
-}
-
-.abacus-rod-tally,
-.bead-rod-tally {
-  flex: 0 0 auto;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--size-body);
-  color: var(--ink-soft);
-}
-
-.abacus-rod-open {
-  flex: 0 0 auto;
-  border: 1px solid var(--ink-line);
-  border-radius: 2px;
-  background: transparent;
-  padding: 2px 8px;
-  font-family: var(--face-ui);
-  font-size: var(--size-label);
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
-.abacus-rod-open:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-/* --- the Beads screen ------------------------------------------------------ */
-
-/* The Statecraft split, borrowed whole: the rods are the half you read *from*
-   and never move, the table is the half that scrolls. */
-.bead-body {
-  display: flex;
-  flex-direction: row;
-  gap: 18px;
-  min-height: 0;
-}
-
-.bead-rods {
-  display: flex;
-  flex: 0 0 300px;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 16px;
-  border-right: var(--border-thin) solid var(--ink);
-}
-
-.bead-threshold {
-  margin: 0 0 4px;
-  font-family: var(--face-display);
-  font-style: italic;
-  font-size: var(--size-name);
-  color: var(--ink-soft);
-}
-
-.bead-rod {
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.bead-rod.is-local .bead-rod-name {
-  font-weight: 600;
-}
-
-.bead-rod-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.bead-rod-name {
-  font-family: var(--face-name);
-  font-size: var(--size-name);
-}
-
-.bead-pane {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 18px;
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.bead-age-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 4px;
-  border-bottom: var(--border-thin) solid var(--ink);
-}
-
-.bead-age-title {
-  margin: 0;
-  font-family: var(--face-display);
-  font-size: var(--size-heading);
-  font-weight: 400;
-}
-
-.bead-age-count,
-.bead-deck-line {
-  margin: 0;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--size-ui);
-  color: var(--ink-soft);
-}
-
-/* The cards. A grid rather than a hand of tarot faces: the ceremony belongs to
-   the offer card, and this is a table you read across. */
-.bead-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-
-/* No stripe at its edge (batch SS1, the Ornament board): the family's mark
-   leads the card instead, as it leads a row of "What pays a bead". No surface
-   builds a bead card today (the deeds were retired in batch Q1); the rule is
-   kept for the day one does. */
-.bead-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--edge);
-  border-radius: var(--paper-radius);
-  background: var(--parchment);
-}
-
-.bead-card.is-taken,
-.bead-card.is-dormant {
-  opacity: 0.55;
-}
-
-.bead-card-head {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.bead-card-name {
-  margin: 0;
-  font-family: var(--face-name);
-  font-size: var(--size-name);
-  font-weight: 600;
-}
-
-.bead-card-eyebrow {
-  margin: 0;
-  color: var(--ink-soft);
-}
-
-.bead-card-deed {
-  margin: 4px 0 0;
-  font-size: var(--size-body);
-  line-height: 1.35;
-}
-
-.bead-card-deferred {
-  margin: 0;
-  font-size: var(--size-ui);
-  font-style: italic;
-  color: var(--ink-faint);
-}
-
-/* The race's gate, in the reducer's own sentence. The unmet half wears
-   `.wanting` from batch U3 — it names a condition this empire has not met, and
-   the ruling of 2026-09-08 is that every such line reads the same — which
-   supersedes the earlier note here that the gate is never vermilion. The met
-   half keeps the teal below: a condition already answered is not a lack. */
-.bead-card-gate {
-  margin: 4px 0 0;
-  font-family: var(--face-num);
-  font-size: var(--size-label);
-  color: var(--ink-soft);
-}
-
-.bead-card-gate.is-met {
-  color: var(--teal);
-}
-
-.bead-card-claim {
-  margin: 4px 0 0;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--size-label);
-  color: var(--ink-faint);
-}
-
-/* The pile: backs, and a count. The backs are furniture — the count is the
-   sentence — so they are aria-hidden and drawn as blank cards. */
-.bead-facedown {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.bead-backs {
-  display: flex;
-  gap: 3px;
-}
-
-.bead-back {
-  width: 16px;
-  height: 24px;
-  border: 1px solid var(--ink-line);
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-    45deg,
-    var(--table) 0 3px,
-    var(--parchment) 3px 6px
-  );
-}
-
-.bead-facedown-line {
-  margin: 0;
-}
-
-/* The feats and the reckonings: rows, not cards. A feat is always in play and
-   there are a dozen of them — a grid of a dozen cards is a wall. */
-.bead-feat-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bead-feat {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-/* The family's mark leads the row at the size the Ornament board draws it on
-   the bead card (batch SS8): 17 px, in the family's ink. The star for science,
-   the current mark of each other family (the user, 2026-11-16: "use the star
-   mark for now"; the four drawn cuts were cancelled). */
-.bead-feat > .bead-family-mark {
-  flex: none;
-  width: 18px;
-  font-size: var(--scale-1);
-  text-align: center;
-}
-
-.bead-feat.is-dormant {
-  opacity: 0.5;
-}
-
-.bead-feat-words {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.bead-feat-name {
-  font-family: var(--face-name);
-  font-weight: 500;
-  font-size: var(--size-body);
-}
-
-.bead-feat-deed {
-  font-size: var(--size-ui);
-  color: var(--ink-soft);
-}
-
-.bead-feat-claim {
-  flex: 0 0 auto;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--size-label);
-  color: var(--ink-faint);
 }
 
 /* --- the standings ----------------------------------------------------------
@@ -17821,15 +17418,30 @@ body.compendium-page {
 
 /* The frame fills the window, as it does on the Opus close's page, so the
    canvas has no edge against the page; the name, the count line and Proceed
-   stand over it. */
+   stand over it.
+
+   The light restyle of 2026-11-27 (the user: "a bit of light styling to make it
+   match the new screen"): the new Abacus page's dark ground and its thin gilt
+   line round the window, its title face and colours, and its Confirm button's
+   dress on Proceed. The motion is unchanged (`beadAwardFrame.ts`). */
 .bead-page {
   position: relative;
   box-sizing: border-box;
   flex: 1 0 auto;
   min-height: 100%;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, #1e1b22 55%, #161318);
   text-align: center;
-  color: var(--ink);
+  color: rgba(247, 242, 225, 0.92);
   animation: offer-fade 220ms ease-out both;
+}
+
+.bead-page::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 4px;
+  border: 1px solid rgba(200, 144, 31, 0.55);
+  pointer-events: none;
 }
 
 /* The name and, under it, the one line that congratulates (`beadPraise`). The
@@ -17846,10 +17458,15 @@ body.compendium-page {
 
 .bead-page-title {
   margin: 0;
+  color: var(--parchment);
   font-family: var(--face-display);
   font-size: clamp(var(--size-title), 5.6vh, 60px);
   font-weight: 400;
   line-height: 1.05;
+}
+
+.bead-page-title::first-letter {
+  color: var(--rubric-lit);
 }
 
 /* Quieter than the name: the reading serif, smaller, in the soft ink. */
@@ -17858,7 +17475,7 @@ body.compendium-page {
   font-family: var(--face-name);
   font-size: clamp(var(--size-body), 2.2vh, 20px);
   line-height: 1.35;
-  color: var(--ink-soft);
+  color: rgba(247, 242, 225, 0.72);
 }
 
 .bead-page-abacus {
@@ -17878,7 +17495,18 @@ body.compendium-page {
   inset: 0;
 }
 
+.bead-award-stage .abacus-label.is-name {
+  padding: 4px 9px;
+  border: 1px solid rgba(201, 162, 74, 0.5);
+  border-radius: 3px;
+  background: #0b0c18;
+  color: #f4efe2;
+  transform: translate(calc(-100% - 8px), -50%);
+}
+
 .bead-award-stage .abacus-label.is-you {
+  border-color: #e6c877;
+  color: #e6c877;
   font-weight: 700;
 }
 
@@ -17889,6 +17517,28 @@ body.compendium-page {
   right: 0;
   bottom: calc(4vh + 52px);
   margin: 0;
+  color: #e6c877;
+  font-size: var(--size-body);
+}
+
+/* Proceed in the dress of the wager page's Confirm. */
+.bead-page .triumph-proceed {
+  padding: 8px 22px;
+  border: 2px solid #e6c877;
+  border-radius: 4px;
+  background: #8f2a1c;
+  color: #fff;
+  font-family: var(--face-name);
+  font-size: var(--size-name);
+}
+
+.bead-page .triumph-proceed:hover,
+.bead-page .triumph-proceed:focus-visible {
+  background: #a83524;
+}
+
+.bead-page .triumph-queue {
+  color: rgba(247, 242, 225, 0.62);
 }
 
 .bead-page .triumph-foot {
@@ -19910,335 +19560,6 @@ body.compendium-page {
    missing X" line on every surface wears (batch U3). */
 .capture-blocked {
   margin: 0;
-}
-
-/* ================= the Wager ==========================================
-   The deal sheet's three cards, and the standings band the Abacus grew
-   (`docs/wager.md` §2/§11; the mock of 2026-09-09 is the spec of record).
-
-   Two surfaces, one language: a card carries its thread's ink on a hairline
-   rule down its left edge, its bar is one large tabular figure, and a staked
-   card wears the ink as a filled corner. Every figure on both is mono and
-   tabular, because every figure in this interface is.
-   ====================================================================== */
-
-.wager-lead {
-  margin: 0 0 4px;
-}
-
-.wager-headline {
-  font-family: var(--face-display);
-  font-size: var(--scale-4);
-  margin: 2px 0 6px;
-}
-
-.wager-lead-text {
-  margin: 0;
-  max-width: 62ch;
-  color: var(--ink-soft);
-}
-
-/* Why a card may not be staked, said once above the cards (batch UX4): on a
-   visit after the stake, the cards not staked are refused, and the reason is
-   the simulation's own sentence. */
-.wager-refusals {
-  margin: 0 0 10px;
-}
-
-.wager-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
-  /* Room for the first card's tab, so a scrolling pane does not clip it. */
-  padding-left: 9px;
-}
-
-.wager-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  background: var(--parchment);
-  border: 1px solid var(--edge);
-  border-radius: var(--paper-radius);
-  box-shadow: var(--paper-shadow);
-}
-
-/* A thumb-index tab in the ink of the wager's family, half over the card's
-   left edge, in place of the thick stripe it wore (batch SS1, the Ornament
-   board). The Abacus's band wears the same tab. */
-.wager-card::before,
-.abacus-wager::before {
-  position: absolute;
-  top: 12px;
-  left: -9px;
-  width: 9px;
-  height: 26px;
-  border-radius: 3px 0 0 3px;
-  background: var(--wager-ink, var(--ink));
-  content: '';
-}
-
-.wager-card.is-staked {
-  outline: 2px solid var(--wager-ink, var(--ink));
-  outline-offset: 3px;
-}
-
-.wager-name {
-  font-family: var(--face-display);
-  font-size: var(--scale-1);
-  margin: 0;
-}
-
-.wager-note {
-  margin: 0;
-  color: var(--ink-soft);
-  flex: 1 1 auto;
-}
-
-.wager-bar {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 4px 0 0;
-}
-
-.wager-bar-figure {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--size-title);
-  line-height: 1;
-  color: var(--wager-ink, var(--ink));
-}
-
-.wager-bar-label {
-  font-size: var(--size-label);
-  letter-spacing: 0.06em;
-  text-transform: lowercase;
-  color: var(--ink-faint);
-}
-
-.wager-stake {
-  align-self: flex-start;
-  font-family: var(--face-ui);
-  padding: 5px 12px;
-  border: var(--border) solid var(--ink);
-  background: var(--wager-ink, var(--ink));
-  color: var(--parchment);
-  cursor: pointer;
-}
-
-.wager-stake:disabled {
-  background: transparent;
-  color: var(--ink-line);
-  cursor: default;
-}
-
-.wager-empty {
-  color: var(--ink-faint);
-}
-
-/* --- the Abacus's band ------------------------------------------------- */
-
-.abacus-wagers {
-  margin: 0 0 14px;
-}
-
-.abacus-wager-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 12px;
-  padding-left: 9px;
-}
-
-.abacus-wager {
-  position: relative;
-  padding: 10px 12px;
-  background: var(--parchment);
-  border: 1px solid var(--edge);
-  border-radius: var(--paper-radius);
-}
-
-.abacus-wager.is-staked {
-  outline: 2px solid var(--wager-ink, var(--ink));
-  outline-offset: 2px;
-}
-
-.abacus-wager-name {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: var(--face-display);
-  font-size: var(--size-name);
-  margin: 0 0 2px;
-}
-
-.abacus-wager-stake {
-  font-family: var(--face-ui);
-  font-size: var(--size-note);
-  letter-spacing: 0.06em;
-  color: var(--wager-ink, var(--ink));
-}
-
-.abacus-wager-note {
-  margin: 0 0 6px;
-  font-size: var(--size-label);
-  color: var(--ink-soft);
-}
-
-.abacus-wager-bar {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin: 0 0 6px;
-}
-
-.abacus-wager-figure {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--scale-3);
-  line-height: 1;
-  color: var(--wager-ink, var(--ink));
-}
-
-.abacus-wager-label {
-  font-size: var(--size-note);
-  letter-spacing: 0.06em;
-  color: var(--ink-faint);
-}
-
-.abacus-wager-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.abacus-wager-row {
-  display: grid;
-  grid-template-columns: minmax(56px, 1fr) 2fr auto 14px;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--size-label);
-}
-
-.abacus-wager-row.is-met .abacus-wager-seat {
-  font-weight: 600;
-}
-
-.abacus-wager-track {
-  display: block;
-  height: 6px;
-  background: var(--table);
-  border: 1px solid var(--rule);
-}
-
-.abacus-wager-fill {
-  display: block;
-  height: 100%;
-  background: var(--wager-ink, var(--ink));
-}
-
-.abacus-wager-at,
-.abacus-wager-mark {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-}
-
-.abacus-wager-mark {
-  color: var(--wager-ink, var(--ink));
-}
-
-/* ================= the Census, on the Abacus ===========================
-   The census scroll itself has its own stylesheet (`src/ui/censusSheet.css`,
-   imported by `censusSheet.ts`). What stays here is the Abacus's band: the
-   last census, kept where it can be read again, beneath the age's bars.
-   ====================================================================== */
-
-/* --- the Abacus's memory of it ----------------------------------------- */
-
-.abacus-census {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border: var(--border) solid var(--ink);
-  background: var(--parchment);
-}
-
-.abacus-census-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 6px;
-}
-
-.abacus-census-taker {
-  font-family: var(--face-display);
-  font-style: italic;
-  font-size: var(--size-ui);
-  color: var(--ink-soft);
-}
-
-.abacus-census-stat {
-  font-family: var(--face-display);
-  font-size: var(--scale-1);
-}
-
-.abacus-census-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.abacus-census-row {
-  display: grid;
-  grid-template-columns: 22px minmax(56px, 1fr) 2fr auto 14px;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--size-label);
-}
-
-.abacus-census-row.is-you .abacus-census-seat {
-  font-weight: 600;
-}
-
-.abacus-census-rank {
-  font-family: var(--face-display);
-  color: var(--ink-faint);
-}
-
-.abacus-census-seat {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.abacus-census-track {
-  display: block;
-  height: 6px;
-  background: var(--table);
-  border: 1px solid var(--rule);
-}
-
-.abacus-census-fill {
-  display: block;
-  height: 100%;
-  background: var(--census-ink, var(--ink));
-}
-
-.abacus-census-at {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-}
-
-.abacus-census-mark {
-  color: var(--gilt, var(--ink));
 }
 
 /* ============================================================

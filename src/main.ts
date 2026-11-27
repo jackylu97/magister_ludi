@@ -129,7 +129,7 @@ import {
 import { type AbacusRow, type AbacusScreen, createAbacusScreen } from './ui/abacusScreen';
 import { defaultWagerSetup } from './sim/wagerMilestoneData';
 import { renderGreatWorkPanel } from './ui/greatWorkPanel';
-import { type BeadsScreen, createBeadsScreen, isGoldenBead } from './ui/beadsScreen';
+import { isGoldenBead } from './ui/beadMarks';
 import { type VictoryScreen, createVictoryScreen, wonByOpus } from './ui/victoryScreen';
 import { type ChronicleScreen, createChronicleScreen } from './ui/chronicleScreen';
 import { type AgePlate, agePlateReading, createAgePlate } from './ui/agePlate';
@@ -259,11 +259,11 @@ import { setKeywordOpener } from './ui/keywords';
 import { mountKeywordCards } from './ui/keywordCards';
 import { createStaleDeployNotice } from './ui/staleDeploy';
 import { type TradeScreen, createTradeScreen } from './ui/tradeScreen';
-import { type WagerSheet, createWagerSheet, wagerBoards } from './ui/wagerSheet';
+import { type WagerOffer, createWagerOffer } from './ui/wagerOffer';
 import { type LeaderSheet, createLeaderSheet } from './ui/leaderSheet';
 import { type LeaderSelect, createLeaderSelect, seatLeaders } from './ui/leaderSelect';
-import { type CensusSheet, censusPage, createCensusSheet } from './ui/censusSheet';
-import { censusBlocker, lastCensus } from './sim/census';
+import { type CensusSheet, createCensusSheet } from './ui/censusSheet';
+import { censusBlocker } from './sim/census';
 import { milestonePickNeeded } from './sim/wagerMilestones';
 import { type UnitPanel, createUnitPanel, disbandPrompt } from './ui/unitPanel';
 import { YIELD_GLYPH, figure as countFigure } from './ui/figures';
@@ -523,8 +523,8 @@ const religionBodyEl = requireElement<HTMLElement>('religion-body');
    panel's Routes row. */
 const tradeOverlayEl = requireElement<HTMLElement>('trade-overlay');
 const tradeBodyEl = requireElement<HTMLElement>('trade-body');
-/* The wager's deal sheet — raised by the End Turn blocker on the one turn an
-   age deals its bars, and by nothing else (`docs/wager.md` §2). */
+/* The wager offer: raised when an age deals its wagers, by the End Turn
+   blocker, and from the Abacus page until the seat has claimed. */
 const wagerOverlayEl = requireElement<HTMLElement>('wager-overlay');
 const wagerBodyEl = requireElement<HTMLElement>('wager-body');
 /* The census scroll: raised by the End Turn blocker on the turn after a
@@ -548,9 +548,8 @@ const compendiumOverlayEl = requireElement<HTMLElement>('compendium-overlay');
 const compendiumBodyEl = requireElement<HTMLElement>('compendium-body');
 const abacusOverlayEl = requireElement<HTMLElement>('abacus-overlay');
 const abacusStageEl = requireElement<HTMLElement>('abacus-stage');
-const abacusRegisterEl = requireElement<HTMLElement>('abacus-register');
-const beadsOverlayEl = requireElement<HTMLElement>('beads-overlay');
-const beadsBodyEl = requireElement<HTMLElement>('beads-body');
+const abacusBodyEl = requireElement<HTMLElement>('abacus-body');
+const abacusVeilEl = requireElement<HTMLElement>('abacus-veil');
 /* The Reliquary sheet and the ceremony's own bare overlay — the second is built
    whole by its module (`greatPersonCeremony.ts`), the triumph sheet's shape. */
 const reliquaryOverlayEl = requireElement<HTMLElement>('reliquary-overlay');
@@ -1043,11 +1042,10 @@ let techTree: TechTree | null = null;
 let abacus: AbacusScreen | null = null;
 
 /**
- * The Bead Race's table, and the sheet that says the race is over. Holders for
- * the Abacus's reason exactly: both are built inside `boot`, and everything
- * above it that has to close a screen reaches them through here.
+ * The sheet that says the race is over. A holder for the Abacus's reason
+ * exactly: it is built inside `boot`, and everything above it that has to close
+ * a screen reaches it through here.
  */
-let beads: BeadsScreen | null = null;
 let victory: VictoryScreen | null = null;
 /* The Chronicle, built in `boot` beside the Standings, which opens it. */
 let chronicle: ChronicleScreen | null = null;
@@ -1083,7 +1081,7 @@ function disposeGameScreens(): void {
     }
   }
   techTree = statecraft = inPlay = religion = trade = null;
-  wagerSheet = censusSheet = abacus = beads = reliquary = null;
+  wagerSheet = censusSheet = abacus = reliquary = null;
   ledger = capture = ceremony = meterCards = empireDrawer = null;
   commissionRail = diplomacy = diplomacyOffers = warDispatch = null;
   leaderSheet = victory = chronicle = offerCardHolder = triumphSheet = beadSheet = null;
@@ -1102,7 +1100,9 @@ let religion: ReligionScreen | null = null;
 /* Trade's screen, built in `boot` for `religion`'s reason: it asks whose seat
    this is, and the screen registry's list is written before there is one. */
 let trade: TradeScreen | null = null;
-let wagerSheet: WagerSheet | null = null;
+/* The wager offer (`wagerOffer.ts`). The holder keeps the old sheet's name,
+   which the registers and the news queue know it by. */
+let wagerSheet: WagerOffer | null = null;
 /* The census sheet, built in `boot` for `wagerSheet`'s reason exactly. */
 let censusSheet: CensusSheet | null = null;
 /* The leader's sheet, built in `boot` for `wagerSheet`'s reason exactly: it asks
@@ -1441,7 +1441,6 @@ screens.register(held('wager', 'screen', () => wagerSheet));
 screens.register(held('census', 'screen', () => censusSheet));
 screens.register(held('leader', 'screen', () => leaderSheet));
 screens.register(held('diplomacy', 'screen', () => diplomacy));
-screens.register(held('beadLedger', 'screen', () => beads));
 screens.register(held('reliquary', 'screen', () => reliquary));
 screens.register(held('ledger', 'screen', () => ledger));
 screens.register(held('capture', 'screen', () => capture));
@@ -4463,8 +4462,8 @@ async function boot(initial: Game | null): Promise<void> {
    *
    * **The queue discipline the Triumph sheet has inside itself, one level up**,
    * because these two moments live on two different surfaces: an award is a
-   * sheet (`beadModal.ts`) and an age opening is the Beads table wearing a
-   * banner (`beadsScreen.ts`'s `announceAge`). Awards go first — a bead is
+   * sheet (`beadModal.ts`) and an age opening is the wager offer
+   * (`wagerOffer.ts`). Awards go first — a bead is
    * *yours* and the table is the world's — and the age's list is raised only
    * once every sheet behind it has been proceeded past, so the player reads one
    * thing at a time.
@@ -4492,12 +4491,9 @@ async function boot(initial: Game | null): Promise<void> {
       agePlate.show(agePlateReading(game.state, controls.localPlayerId(), age, game.config.seed));
       return;
     }
-    // **The age's own sheet is the wager's now** (batch G2, `docs/wager.md`
-    // §5/§11). It used to be the Bead Race's table wearing a banner; what an age
-    // asks of everybody is the three bars it sets. The table itself is retired
-    // with the deeds (batch Q1) and what is one press away behind the same three
-    // doors — the bead figure in the top bar, an Abacus rod, `V` — is the
-    // bead ledger.
+    // **The age's own page is the wager offer** (`wagerOffer.ts`): Hermes and
+    // the age's wagers. The Abacus page, behind the bead figure in the top bar,
+    // `A` and `V`, shows every claim once it is made.
     //
     // Raised only for a seat that still owes the table an answer, which is
     // `firstBlocker`'s own reading: a hot-seat player who has already staked
@@ -4681,7 +4677,8 @@ async function boot(initial: Game | null): Promise<void> {
     onOfferWager: () => wagerSheet?.open(),
     // The sixth blocker's "there": a page of figures, not a hex.
     onOfferCensus: () => censusSheet?.open(),
-    onToggleBeads: () => beads?.toggle(),
+    // `V` was the bead ledger's; the ledger joined the Abacus page (2026-11-27).
+    onToggleBeads: () => abacus?.toggle(),
     // End Turn's research blocker puts the chart up; it never takes it down.
     onOpenTechTree: () => techTree?.open(),
     // And End Turn's idle-cart blocker puts the trade sheet up, on the same
@@ -5300,29 +5297,30 @@ async function boot(initial: Game | null): Promise<void> {
   gameDisposers.push(() => trade?.dispose());
 
   /**
-   * **The wager's deal sheet** — the eleventh sheet on the shell.
+   * **The wager offer** (`wagerOffer.ts`, the design approved on 2026-11-27).
    *
-   * Raised by the End Turn blocker on the one turn an age deals its bars and by
-   * nothing else (`docs/wager.md` §2): the table is answered in one window, so a
-   * bar control or a hotkey would be a door onto a decision that is already made.
-   * The stake goes straight through `dispatch`, and the result is *checked* for
-   * the Order draft's reason exactly — a seat that Shift-ended its turn with the
-   * sheet up is refused, and a refusal nobody says out loud is a button that
-   * silently does nothing.
+   * Raised when an age deals its wagers (the news queue), by the End Turn
+   * blocker, and from the Abacus page until the seat has claimed. The claim
+   * goes straight through `dispatch` and the result is *checked*: a refusal is
+   * the reducer's own sentence, printed on the page under Confirm and in the
+   * guide, never a button that silently does nothing.
    */
-  wagerSheet = createWagerSheet({
+  wagerSheet = createWagerOffer({
     overlay: wagerOverlayEl,
     body: wagerBodyEl,
     closeButton: requireElement('wager-close'),
+    line: requireElement('wager-line'),
+    beads: requireElement('wager-beads'),
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
-    stake: (index, mark, age) => {
+    claim: (index, mark, age) => {
       const seat = controls.localPlayerId();
       const result = send({ type: 'chooseWager', playerId: seat, index, mark, age });
       if (!result.ok) controls.guide(`☞ ${result.error}`);
       abacus?.refresh();
-      return result.ok;
+      return result.ok ? { ok: true } : { ok: false, error: result.error };
     },
+    onOpenAbacus: () => abacus?.open(),
     onOpen: () => screens.opening('wager'),
   });
 
@@ -5371,7 +5369,12 @@ async function boot(initial: Game | null): Promise<void> {
   abacus = createAbacusScreen({
     overlay: abacusOverlayEl,
     stage: abacusStageEl,
-    register: abacusRegisterEl,
+    body: abacusBodyEl,
+    veil: abacusVeilEl,
+    line: requireElement('abacus-line'),
+    beads: requireElement('abacus-beads'),
+    game: { state: () => game.state, seat: () => controls.localPlayerId() },
+    // The fifth age's Great Work controls, on the panel the page's foot opens.
     work: () => renderGreatWorkPanel(game.state, controls.localPlayerId(), command => {
       const result = send(command);
       if (result.ok) abacus?.refresh();
@@ -5387,21 +5390,9 @@ async function boot(initial: Game | null): Promise<void> {
     // Abacus remembers who had the keyboard, so closing the Abacus gives the
     // keyboard to the Standings mark rather than to a hidden sheet.
     onOpen: () => screens.opening('abacus'),
-    // A rod is the door to the cards behind it. The bead ledger's opening
-    // closes the Abacus.
-    onOpenBeads: () => beads?.open(),
-    // **The age's three bars**, ranked across the table (batch G2). A closure
-    // over the live state, for `rows`' reason: the screen knows names, figures
-    // and inks, and the fold is somebody else's.
-    wagers: () => wagerBoards(game.state, controls.localPlayerId()),
-    // **The last census, still readable** (batch C1, `docs/wager.md` §10). The
-    // same fold the sheet draws, over the same stored record — one reading, so
-    // the page a player dismissed and the page they come back to cannot
-    // disagree. `null` is a world nobody has counted yet.
-    census: () => {
-      const record = lastCensus(game.state);
-      return record ? censusPage(game.state, controls.localPlayerId(), record) : null;
-    },
+    // Back to the offer while the seat has not claimed. The offer's opening
+    // closes the Abacus through the registry.
+    onChooseWager: () => wagerSheet?.open(),
     // The plaque on the frame shows the world's age, as the top bar prints it.
     age: () => shownAge(game.state).age,
   });
@@ -5411,24 +5402,6 @@ async function boot(initial: Game | null): Promise<void> {
   // that goes straight from a save to a board never passes the landing.
   gameDisposers.push(() => abacus?.dispose());
 
-  /**
-   * The Beads screen: the Bead Race's **ledger** — the rods, what pays a bead,
-   * and the Opus's door. It was the *table* until batch Q1 retired the deeds.
-   *
-   * Statecraft's sibling in every respect — see `beadsScreen.ts` — and reached
-   * three ways: the bead figure in the top bar, a rod on the
-   * Abacus, and `V`.
-   * Nothing on it is stored, so it is built on each open off the live state.
-   */
-  beads = createBeadsScreen({
-    overlay: beadsOverlayEl,
-    body: beadsBodyEl,
-    closeButton: requireElement('beads-close'),
-    getState: () => game.state,
-    getPlayerId: () => controls.localPlayerId(),
-    onOpen: () => screens.opening('beadLedger'),
-  });
-  gameDisposers.push(() => beads?.dispose());
 
   /**
    * The Reliquary: every great person this empire has spent, and what their
@@ -5589,7 +5562,7 @@ async function boot(initial: Game | null): Promise<void> {
     // The doors on the bar. Each sheet's own opening closes whatever else is
     // up, so a door only has to open its sheet. Diplomacy, Trade and the
     // Standings have no door here any more: each is a mark in the corner panel.
-    onOpenBeads: () => beads?.open(),
+    onOpenBeads: () => abacus?.open(),
     onOpenReliquary: () => reliquary?.open(),
     // Every yield chip's door, culture's included since batch UX1: the Ledger
     // is about all six yields, and the way in is the figure the player is

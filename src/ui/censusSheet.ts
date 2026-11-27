@@ -56,8 +56,10 @@
  * written and the renown already paid, so the only thing left to record is
  * that this seat has read it.
  *
- * The End Turn blocker raises it, and nothing else does: a census is read once
- * and then it is on the Abacus.
+ * The End Turn blocker raises it, and nothing else does: a census is read
+ * once. The Abacus page kept a copy of the last one until its redesign of
+ * 2026-11-27, which left it out, so the scroll's foot now says that another
+ * census follows rather than where to read this one again.
  *
  * The pure half
  * -------------
@@ -88,8 +90,8 @@ import { censusPainting } from './censusPaintings';
  * How each figure is **said**: the word the title ends on, the mark beside a
  * row's number, and whether it is a rate.
  *
- * One table for both surfaces, this scroll and the Abacus band, so the two
- * cannot come to disagree about what was measured. Hard rule 7: a first-time
+ * One table for every surface that says a census, so no two of them can come
+ * to disagree about what was measured. Hard rule 7: a first-time
  * player's words, no identifiers, and no digits in prose.
  *
  * The six yields wear their own glyph (`YIELD_GLYPH`); the other seven print
@@ -312,8 +314,8 @@ function censusTriumph(): CensusTriumphLine | null {
   return { name: def.name, text: def.text, pays: def.pays };
 }
 
-/** The line at the foot. Where the census can be read again. */
-export const CENSUS_FOOT = 'The last census stays on the Abacus.';
+/** The line at the foot: the clerks count again (every thirteen to seventeen turns, `census.ts`). */
+export const CENSUS_FOOT = 'The clerks will count the world again before long.';
 
 // --- the drawing --------------------------------------------------------------
 
@@ -345,7 +347,7 @@ function rodNode(where: 'top' | 'foot'): HTMLElement {
 
 /**
  * The scroll's frame. `closeButton` is the button that closes the book; it is
- * placed at the paper's foot beside the line about the Abacus. The Flair
+ * placed at the paper's foot beside the line about the next census. The Flair
  * Cabinet builds the same frame with a button of its own.
  */
 export function censusScrollFrame(closeButton: HTMLElement): CensusScrollFrame {

@@ -26,6 +26,17 @@ export function defaultWagerSetup(): WagerSetup {
 }
 export const WAGER_METRICS = ['score', ...Object.values(table.groups).flat()] as WagerMetric[];
 
+/**
+ * The four wagers that count from the first turn of the age, with a counter on
+ * the seat's record (`addWagerCount`). Every other wager reads the board as it
+ * stands now. The wager pages say which kind a wager is.
+ */
+export const WAGER_COUNTED_METRICS = ['scienceCulture', 'faithGold', 'purchases', 'buildings'] as const;
+export type WagerCountedMetric = (typeof WAGER_COUNTED_METRICS)[number];
+export function wagerMetricIsCounted(metric: WagerMetric): metric is WagerCountedMetric {
+  return (WAGER_COUNTED_METRICS as readonly string[]).includes(metric);
+}
+
 export interface WagerAgeSeat {
   playerId: number;
   scienceCulture: number;
@@ -95,7 +106,7 @@ export function currentWagerSeat(state: GameState, playerId: number): WagerAgeSe
   return currentWagerAge(state)?.seats.find((seat) => seat.playerId === playerId);
 }
 /** Writers call this at the point of payment so switching production or spending income cannot erase it. */
-export function addWagerCount(state: GameState, playerId: number, field: 'scienceCulture' | 'faithGold' | 'purchases' | 'buildings', amount: number): void {
+export function addWagerCount(state: GameState, playerId: number, field: WagerCountedMetric, amount: number): void {
   if (!state.wagerBook || amount === 0) return;
   const seat = currentWagerSeat(state, playerId);
   if (seat && currentWagerAge(state)?.closed === undefined) seat[field] += amount;

@@ -24,6 +24,17 @@
  * - Reduced motion: the sheet shows the rod as it now stands, with no slide,
  *   which is the 2D rod's rule (`BeadAwardFace.arriving` is null).
  *
+ * The light restyle of 2026-11-27
+ * -------------------------------
+ * The user, approving the new Abacus page: "leave the current abacus animation
+ * when one is achieved, i really like how that screen is now. Maybe do a bit of
+ * light styling to make it match the new screen". So the slide, the knock, the
+ * timing, the sway and the words are as they were. Only the dress changed: the
+ * frame stands on the new page's dark ground with no desk under it (the stage's
+ * `ground: false`), and the page's frame, type and colours are the new page's
+ * (`style.css`, "the bead page"). The frame itself is the Abacus page's: head
+ * on, with seven places on each rod, because both read one look file.
+ *
  * How to turn it off
  * ------------------
  * One switch, `BEAD_SHEET_FRAME_3D` in `beadModal.ts`. With it off, the sheet
@@ -41,7 +52,7 @@ import { AbacusStage, Clack, type FamilyId, cssHex } from '../render3d/abacus3d'
 import { VIEW3D } from '../render3d/lookData';
 import type { EarnedBead } from '../sim/state';
 import { type AbacusRow, frameBeads } from './abacusScreen';
-import { isGoldenBead } from './beadsScreen';
+import { isGoldenBead } from './beadMarks';
 import { element } from './dom';
 import { prefersReducedMotion } from './motion';
 
@@ -155,7 +166,7 @@ export function mountBeadAwardFrame(
     stage = new AbacusStage(
       canvas,
       table.rows.map((row) => ({ name: row.name, color: row.color })),
-      { age: table.age ?? null },
+      { age: table.age ?? null, ground: false },
     );
   } catch {
     box.remove();

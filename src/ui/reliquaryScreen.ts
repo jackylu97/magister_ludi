@@ -84,7 +84,7 @@
  *
  * Pure builders, because this suite has no jsdom
  * ----------------------------------------------
- * `beadsScreen.ts`'s discipline: everything that can be *quietly wrong* — which
+ * `beadMarks.ts`'s discipline: everything that can be *quietly wrong* — which
  * cards are in the roll, in what order, what the count line says, whether a
  * revoked record is still drawn — is a pure function exported above the DOM.
  * Drawing them is a page of `append` calls that fail loudly or not at all.

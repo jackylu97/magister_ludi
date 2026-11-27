@@ -1,0 +1,1310 @@
+/* --- the wager pages: the offer and the Abacus ------------------------------
+
+   `src/ui/wagerOffer.ts`, `src/ui/abacusScreen.ts` and the panel both draw,
+   `src/ui/wagerPanel.ts`. The approved design of 2026-11-27 (`docs/flags.md`,
+   "Victory page and wagers: approved for the build";
+   `~/code/webciv-review/victory-mock/victory-final.html`) gives the sizes,
+   inks and curves here.
+
+   - Both pages take the whole window as the dark table, inside a thin gilt
+     line, as the Faith sheet does (`ritesTab.css`).
+   - `--u` is 1 px under 1600 px wide and 1.25 px from 1600 px, where the type
+     scale also steps up (`style.css`). Text sizes are the type scale's roles.
+   - The stars, the sun and the moon are the card corners' own marks, handed
+     in as masks (`--plate-star`, `--plate-sun`, `--plate-moon`), as on the
+     Census scroll and the Rites tab.
+   - Nothing here moves for ever: the only motions are a fill that grows to a
+     new figure and a closed panel that folds, each once. */
+
+.wager-pages {
+  --u: 1px;
+  --wp-cobalt: #16308f;
+  --wp-cobalt-deep: #10246f;
+  --wp-night: #0b0c18;
+  --wp-gilt: #c9a24a;
+  --wp-gilt-lit: #e6c877;
+  --wp-white: #f4efe2;
+  --wp-ground: radial-gradient(130% 110% at 50% 0, #2b2631, #1e1b22 55%, #161318);
+  --fg: rgba(247, 242, 225, 0.92);
+  --fg2: rgba(247, 242, 225, 0.62);
+  --fg3: rgba(247, 242, 225, 0.34);
+  --wp-size-count: var(--scale-3);
+}
+
+@media (min-width: 1600px) {
+  .wager-pages {
+    --u: 1.25px;
+  }
+}
+
+/* --- the frame: the whole window -------------------------------------------- */
+
+#wager-overlay.wager-pages {
+  place-items: stretch;
+  padding: 0;
+  background: var(--lampblack);
+}
+
+#wager-overlay .wv-sheet,
+#abacus-overlay .abacus-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--wp-ground);
+  box-shadow: none;
+  color: var(--fg);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  line-height: 1.3;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The thin gilt line round the window, over everything the page draws. */
+#wager-overlay .wv-sheet::after,
+#abacus-overlay .abacus-sheet::after {
+  content: '';
+  position: absolute;
+  z-index: 30;
+  inset: 4px;
+  border: 1px solid rgba(200, 144, 31, 0.55);
+  pointer-events: none;
+}
+
+#wager-overlay .wv-sheet {
+  animation: offer-fade 160ms ease-out both;
+}
+
+#wager-overlay.is-leaving .wv-sheet {
+  animation: none;
+}
+
+#abacus-overlay.wager-pages {
+  padding: 0;
+  place-items: stretch;
+  background: var(--lampblack);
+}
+
+.wager-pages button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wager-pages :focus-visible {
+  outline: 2px solid var(--wp-gilt-lit);
+  outline-offset: 2px;
+}
+
+/* --- the head ------------------------------------------------------------------ */
+
+.wv-head {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  height: calc(56 * var(--u));
+  margin: 0 calc(24 * var(--u));
+  border-bottom: 1px solid var(--fg3);
+}
+
+.wv-title {
+  margin: 0;
+  color: var(--parchment);
+  font-family: var(--face-display);
+  font-size: var(--size-title);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wv-title::first-letter {
+  color: var(--rubric-lit);
+}
+
+.wv-line {
+  margin: 0;
+  color: var(--fg2);
+  font-family: var(--face-name);
+  font-size: var(--size-note);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wv-right {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  margin-left: auto;
+}
+
+/* The seat's beads, large: "4 of 7". */
+.wv-beads {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--wp-gilt-lit);
+  font-family: var(--face-num);
+  font-size: var(--size-title);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.wv-beads small {
+  color: var(--fg2);
+  font-size: var(--size-body);
+}
+
+.wv-beads .wp-bead {
+  align-self: center;
+  width: 0.6em;
+  height: 0.6em;
+}
+
+.wv-close {
+  flex: none;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  padding: 0;
+  border: 2px solid var(--wp-gilt-lit);
+  border-radius: 5px;
+  background: var(--lampblack);
+  color: var(--fg);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wv-close:hover {
+  color: var(--rubric-lit);
+}
+
+/* --- the offer: Hermes, full bleed -------------------------------------------- */
+
+.wo-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The painting at the page's full width, no frame, its upper part shown, and
+   fading to the page's black at its foot (the user: "lets have this be full
+   width, left to right ... a full bleed that fades to black at the bottom"). */
+.wo-splash {
+  position: relative;
+  flex: none;
+  height: min(42vh, 23vw);
+  background: var(--wp-night) 50% 2.5% / 100% auto no-repeat;
+}
+
+.wo-splash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(22, 19, 24, 0) 52%, rgba(22, 19, 24, 0.75) 78%, #161318 100%);
+  pointer-events: none;
+}
+
+/* His words and the reply, at the right of his head, on a dark band: never
+   over his face, his hand or the orb (the art brief keeps 61% to 85% clear). */
+.wo-talk {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 18%;
+  left: 61.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(9 * var(--u));
+  width: 23%;
+  padding: calc(10 * var(--u)) calc(22 * var(--u));
+  background: linear-gradient(90deg, rgba(11, 12, 24, 0), rgba(11, 12, 24, 0.88) 12%, rgba(11, 12, 24, 0.88) 88%, rgba(11, 12, 24, 0));
+}
+
+.wo-talk q {
+  display: block;
+  quotes: none;
+}
+
+.wo-who {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  margin-top: calc(4 * var(--u));
+  font-family: var(--face-name);
+  font-size: var(--size-note);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.wo-he q {
+  color: var(--wp-white);
+  font-family: var(--face-display);
+  font-size: var(--size-heading);
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.wo-he .wo-who {
+  color: var(--wp-gilt-lit);
+}
+
+/* The reply: upright, in the player's own voice, marked by the seat's banner
+   and name. No coloured side bar (the ruling of 2026-11-27). */
+.wo-me {
+  min-height: calc(58 * var(--u));
+}
+
+.wo-me q {
+  color: var(--wp-white);
+  font-family: var(--face-name);
+  font-size: var(--size-name);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.wo-me.is-empty q {
+  color: var(--fg2);
+  font-weight: 400;
+}
+
+.wo-me .wo-who {
+  color: var(--fg);
+}
+
+.wo-me .wp-banner {
+  width: calc(11 * var(--u));
+  height: calc(14 * var(--u));
+}
+
+.wo-confirm {
+  align-self: flex-start;
+  padding: calc(9 * var(--u)) calc(24 * var(--u));
+  border: 2px solid var(--wp-gilt-lit);
+  border-radius: 4px;
+  background: #8f2a1c;
+  color: #fff;
+  font-family: var(--face-name) !important;
+  font-size: var(--size-name) !important;
+  font-weight: 600 !important;
+  line-height: 1;
+  transition: transform 90ms;
+}
+
+.wo-confirm:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.wo-confirm:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.wo-confirm:disabled {
+  border-color: var(--fg3);
+  background: #3a3540;
+  color: var(--fg2);
+  cursor: default;
+}
+
+/* A refused claim: the game's own sentence, under the button. */
+.wo-refusal {
+  margin: 0;
+  color: var(--vermilion-lit);
+  font-size: var(--size-label);
+}
+
+/* The panels lie over the painting's faded foot. */
+.wo-rows {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  min-height: 0;
+  margin-top: calc(-52 * var(--u));
+  padding: 0 calc(40 * var(--u)) calc(14 * var(--u));
+}
+
+/* --- one wager: a panel -------------------------------------------------------- */
+
+.wp {
+  --cs: 16;
+  --idw: 214;
+  --bt: 46;
+  --bh: 20;
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  min-height: 0;
+  max-height: calc(190 * var(--u));
+  padding: calc(7 * var(--u)) calc(18 * var(--u));
+  border: 1.5px solid var(--wp-gilt);
+  background: var(--wp-night);
+  box-shadow:
+    inset 0 0 0 calc(3 * var(--u)) var(--wp-night),
+    inset 0 0 0 calc(4 * var(--u)) rgba(201, 162, 74, 0.5);
+  transition: flex-grow 350ms ease, flex-basis 350ms ease;
+}
+
+/* A corner: a small dark square on the gilt rule with a star cut in gilt. */
+.wp-cn {
+  position: absolute;
+  z-index: 1;
+  width: calc(var(--cs) * var(--u));
+  height: calc(var(--cs) * var(--u));
+  border: 1.5px solid var(--wp-gilt);
+  background: var(--wp-night);
+}
+
+.wp-cn::after,
+.wp-sun::after,
+.wp-moon::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  background: var(--wp-gilt-lit);
+  -webkit-mask: var(--plate-star) center / contain no-repeat;
+  mask: var(--plate-star) center / contain no-repeat;
+}
+
+.wp-cn.is-a {
+  top: calc(-5 * var(--u));
+  left: calc(-5 * var(--u));
+}
+
+.wp-cn.is-b {
+  top: calc(-5 * var(--u));
+  right: calc(-5 * var(--u));
+}
+
+.wp-cn.is-c {
+  bottom: calc(-5 * var(--u));
+  left: calc(-5 * var(--u));
+}
+
+.wp-cn.is-d {
+  right: calc(-5 * var(--u));
+  bottom: calc(-5 * var(--u));
+}
+
+/* The chosen panel's sun and moon, at its two ends. */
+.wp-sun,
+.wp-moon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  display: none;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  margin-top: calc(-13 * var(--u));
+  border: 1.5px solid var(--wp-gilt-lit);
+  border-radius: 50%;
+  background: var(--wp-night);
+}
+
+.wp-sun {
+  left: calc(-14 * var(--u));
+}
+
+.wp-moon {
+  right: calc(-14 * var(--u));
+}
+
+.wp-sun::after {
+  inset: 16%;
+  -webkit-mask-image: var(--plate-sun);
+  mask-image: var(--plate-sun);
+}
+
+.wp-moon::after {
+  inset: 16%;
+  -webkit-mask-image: var(--plate-moon);
+  mask-image: var(--plate-moon);
+}
+
+/* The chosen panel: the richest frame. A second rule, rows of small stars along
+   its top and its foot, and the sun and the moon. */
+.wp.is-chosen {
+  --cs: 22;
+  padding-top: calc(13 * var(--u));
+  padding-bottom: calc(13 * var(--u));
+  border: 2px solid var(--wp-gilt-lit);
+  box-shadow:
+    inset 0 0 0 calc(3 * var(--u)) var(--wp-night),
+    inset 0 0 0 calc(4.5 * var(--u)) var(--wp-gilt),
+    inset 0 0 0 calc(13 * var(--u)) var(--wp-night),
+    inset 0 0 0 calc(14 * var(--u)) rgba(201, 162, 74, 0.6),
+    0 0 0 3px var(--wp-night),
+    0 0 0 4.5px var(--wp-gilt);
+}
+
+.wp.is-chosen::before,
+.wp.is-chosen::after {
+  content: '';
+  position: absolute;
+  right: calc(30 * var(--u));
+  left: calc(30 * var(--u));
+  height: calc(7 * var(--u));
+  background: var(--wp-gilt-lit);
+  opacity: 0.85;
+  -webkit-mask: var(--plate-star) 0 50% / calc(16 * var(--u)) 100% repeat-x;
+  mask: var(--plate-star) 0 50% / calc(16 * var(--u)) 100% repeat-x;
+  pointer-events: none;
+}
+
+.wp.is-chosen::before {
+  top: calc(5 * var(--u));
+}
+
+.wp.is-chosen::after {
+  bottom: calc(5 * var(--u));
+}
+
+.wp.is-chosen .wp-sun,
+.wp.is-chosen .wp-moon {
+  display: block;
+}
+
+/* A closed wager: plain, folded to its name. */
+.wp.is-closed {
+  flex: 0 0 calc(42 * var(--u));
+  border-color: rgba(201, 162, 74, 0.35);
+  box-shadow: none;
+}
+
+.wp.is-closed .wp-cn,
+.wp.is-closed .wp-track,
+.wp.is-closed .wp-art,
+.wp.is-closed .wp-you,
+.wp.is-closed .wp-note {
+  display: none;
+}
+
+.wp.is-closed .wp-id {
+  flex: 1;
+  cursor: default;
+}
+
+.wp.is-closed .wp-name {
+  color: var(--fg2);
+  font-size: var(--size-name);
+  text-decoration: none;
+}
+
+.wp-shutnote {
+  display: none;
+  margin-left: auto;
+  color: var(--fg2);
+  font-size: var(--size-label);
+}
+
+.wp.is-closed .wp-shutnote {
+  display: block;
+}
+
+/* The left part: the painting, the name and the seat's figure. */
+.wp-id {
+  position: relative;
+  display: flex;
+  flex: 0 0 calc(var(--idw) * var(--u));
+  align-items: center;
+  gap: calc(12 * var(--u));
+  min-width: 0;
+  border-radius: 3px;
+  cursor: help;
+}
+
+.wp-art {
+  flex: none;
+  width: calc(56 * var(--u));
+  height: calc(68 * var(--u));
+  border: 1.5px solid var(--wp-gilt-lit);
+  border-radius: 50% 50% 3px 3px / 42% 42% 3px 3px;
+  background: var(--wp-cobalt) center / cover no-repeat;
+}
+
+.wp-words {
+  min-width: 0;
+}
+
+.wp-name {
+  margin: 0;
+  color: var(--wp-white);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-heading);
+  font-weight: 400;
+  line-height: 1.05;
+  text-decoration: underline dotted rgba(244, 239, 226, 0.4);
+  text-underline-offset: 4px;
+}
+
+.wp-you {
+  display: flex;
+  align-items: baseline;
+  gap: calc(8 * var(--u));
+  margin-top: calc(4 * var(--u));
+}
+
+.wp-you small {
+  color: var(--fg2);
+  font-size: var(--size-label);
+}
+
+.wp-you b {
+  color: var(--wp-white);
+  font-family: var(--face-num);
+  font-size: var(--size-title);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.wp-note {
+  display: block;
+  margin-top: calc(3 * var(--u));
+  color: var(--fg2);
+  font-size: var(--size-label);
+  line-height: 1.3;
+}
+
+/* The card: what counts, when it is read, and the parts of the figure. */
+.wp-card {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6 * var(--u));
+  left: calc(40 * var(--u));
+  display: none;
+  width: calc(330 * var(--u));
+  padding: calc(12 * var(--u)) calc(14 * var(--u));
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  box-shadow: 4px 5px 0 #0e0c10;
+  color: var(--ink);
+  font-size: var(--size-ui);
+  line-height: 1.4;
+  cursor: default;
+}
+
+.wp-id:hover .wp-card,
+.wp-id:focus .wp-card,
+.wp-id:focus-within .wp-card {
+  display: block;
+}
+
+/* Near the page's foot the card opens upward. */
+.wo-rows .wp:last-child .wp-card,
+.ab-body .wp-card {
+  top: auto;
+  bottom: calc(100% + 6 * var(--u));
+}
+
+.wp-card-name {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--face-name);
+  font-size: var(--size-body);
+  font-weight: 600;
+}
+
+.wp-card p {
+  max-width: none;
+  margin: 0 0 calc(7 * var(--u));
+}
+
+.wp-card-parts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 0;
+  padding-top: calc(6 * var(--u));
+  border-top: 1px solid var(--rule);
+}
+
+.wp-card-parts dt {
+  color: var(--ink-soft);
+}
+
+.wp-card-parts dd {
+  margin: 0;
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.wp-card-parts .is-total {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The track: one flat cobalt bar with a faint row of ticks. */
+.wp-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: calc((var(--bt) + var(--bh) + 40) * var(--u));
+  margin-right: calc(26 * var(--u));
+}
+
+.wp-bar {
+  position: absolute;
+  top: calc(var(--bt) * var(--u));
+  right: calc(-26 * var(--u));
+  left: 0;
+  height: calc(var(--bh) * var(--u));
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(90deg, rgba(230, 200, 119, 0.4) 0 1px, transparent 1px calc(16 * var(--u))) 0 100% / 100% calc(5 * var(--u)) no-repeat,
+    var(--wp-cobalt);
+  box-shadow: 0 0 0 1.5px rgba(201, 162, 74, 0.7);
+}
+
+/* The track's start, when it is not nought. */
+.wp-floor {
+  position: absolute;
+  top: calc((var(--bt) - 16) * var(--u));
+  left: 0;
+  color: var(--fg2);
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The seat's own figure: a white fill from the start, the number at its end. */
+.wp-fill {
+  position: absolute;
+  top: calc(var(--bt) * var(--u));
+  left: 0;
+  width: calc(var(--p) * 1%);
+  height: calc(var(--bh) * var(--u));
+  border-radius: 2px 0 0 2px;
+  background: var(--wp-white);
+  transition: width 700ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+.wp-nowtag {
+  position: absolute;
+  z-index: 2;
+  top: calc((var(--bt) + var(--bh) / 2) * var(--u));
+  left: calc(var(--p) * 1%);
+  color: var(--wp-white);
+  font-family: var(--face-num);
+  font-size: var(--size-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  text-shadow: 0 0 3px var(--wp-cobalt), 0 0 3px var(--wp-cobalt);
+  transform: translate(calc(6 * var(--u)), -50%);
+  transition: left 700ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+/* A milestone: a gold tick through the bar, its figure large, its beads in a tray. */
+.wp-ms {
+  position: absolute;
+  top: 0;
+  left: calc(var(--p) * 1%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(120 * var(--u));
+  height: calc((var(--bt) + var(--bh) + 5) * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateX(-50%);
+}
+
+.wp-ms::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(4 * var(--u));
+  height: calc((var(--bh) + 12) * var(--u));
+  margin-left: calc(-2 * var(--u));
+  border-radius: 1px;
+  background: var(--wp-gilt-lit);
+}
+
+.wp-fig {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  color: var(--wp-gilt-lit);
+  font-family: var(--face-num);
+  font-size: var(--size-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wp-ms:not(:disabled):hover .wp-fig,
+.wp-ms:focus-visible .wp-fig {
+  border-color: var(--wp-gilt-lit);
+  background: rgba(230, 200, 119, 0.14);
+}
+
+.wp-ms:focus-visible {
+  outline: none;
+}
+
+.wp-ms:disabled {
+  cursor: default;
+}
+
+.wp-ms.is-mine .wp-fig {
+  background: var(--wp-gilt-lit);
+  color: var(--wp-night);
+}
+
+.wp-ms.is-off .wp-tray {
+  visibility: hidden;
+}
+
+/* The prize: round beads in a small dark tray, in the abacus's own colours. */
+.wp-tray {
+  display: inline-flex;
+  gap: calc(3 * var(--u));
+  padding: calc(3 * var(--u)) calc(6 * var(--u));
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 99px;
+  background: #05060e;
+}
+
+.wp-bead {
+  display: inline-block;
+  flex: none;
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 10%, rgba(255, 255, 255, 0) 22%), var(--bc, #c77f1c);
+  box-shadow: inset 0 0 0 calc(1.2 * var(--u)) rgba(0, 0, 0, 0.35);
+}
+
+/* A leader who claimed this wager: a dot in the seat's colour under the bar, at
+   its figure now, a stem up to the bar, and "<leader> · <milestone>". */
+.wp-claim {
+  position: absolute;
+  top: calc((var(--bt) + var(--bh) + 3 + var(--r) * 19) * var(--u));
+  left: calc(var(--p) * 1%);
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  color: var(--wp-white);
+  font-size: var(--size-label);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(calc(-6 * var(--u)));
+  transition: left 700ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+.wp-claim.is-right {
+  flex-direction: row-reverse;
+  transform: translateX(calc(-100% + 6 * var(--u)));
+}
+
+.wp-claim-dot {
+  position: relative;
+  flex: none;
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1.5px var(--wp-white);
+}
+
+.wp-claim-dot::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2px;
+  height: calc((var(--bh) + 5 + var(--r) * 19) * var(--u));
+  margin-left: -1px;
+  background: var(--c);
+}
+
+.wp-claim b {
+  font-weight: 600;
+}
+
+.wp-claim-figure {
+  color: var(--wp-gilt-lit);
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-claim.is-you b {
+  color: var(--wp-gilt-lit);
+}
+
+/* A small panel: the Abacus page's other wagers. */
+.wp.is-small {
+  --idw: 150;
+  --bt: 44;
+  --bh: 14;
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+}
+
+.wp.is-small .wp-art {
+  width: calc(40 * var(--u));
+  height: calc(48 * var(--u));
+}
+
+.wp.is-small .wp-name {
+  font-size: var(--size-name);
+}
+
+.wp.is-small .wp-you b {
+  color: var(--fg2);
+  font-size: var(--size-heading);
+}
+
+.wp.is-small .wp-fig {
+  flex-direction: column;
+  gap: calc(3 * var(--u));
+  padding: 0 calc(4 * var(--u));
+  font-size: var(--size-body);
+}
+
+.wp.is-small .wp-ms {
+  width: calc(64 * var(--u));
+}
+
+.wp.is-small .wp-bead {
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+}
+
+.wp.is-small .wp-tray {
+  padding: calc(2 * var(--u)) calc(4 * var(--u));
+}
+
+/* Milestones close together: each figure stands over its tray. */
+.wp.is-tight {
+  --bt: 62;
+}
+
+.wp.is-tight .wp-fig {
+  flex-direction: column;
+  gap: calc(4 * var(--u));
+  padding: calc(2 * var(--u)) calc(4 * var(--u));
+}
+
+.wp.is-tight .wp-ms {
+  width: calc(84 * var(--u));
+}
+
+/* A claim lost when the age closed: the bar and the fill go grey. */
+.wp.is-lost .wp-bar {
+  background: #2a2730;
+}
+
+.wp.is-lost .wp-fill {
+  background: #8d8690;
+}
+
+.wp.is-lost .wp-name,
+.wp.is-lost .wp-you b {
+  color: var(--fg2);
+}
+
+/* A seat's banner mark: the game's banner shape in the seat's colour. */
+.wp-banner {
+  display: inline-block;
+  flex: none;
+  width: calc(12 * var(--u));
+  height: calc(15 * var(--u));
+}
+
+.wp-banner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- the Abacus page -------------------------------------------------------------- */
+
+.ab-stage-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  min-height: 0;
+  padding: calc(12 * var(--u)) calc(40 * var(--u)) calc(14 * var(--u));
+}
+
+/* The altar: the decorated ribbon, and the frame standing in front of it. */
+.ab-altar {
+  position: relative;
+  flex: none;
+  height: clamp(240px, 44vh, 560px);
+}
+
+/* The ribbon: cobalt between gilt rules, a band of small stars along each edge,
+   and plain behind the rods (the user: "let's decorate this ribbon and render
+   it in the background of the abacus"). */
+.ab-ribbon {
+  position: absolute;
+  top: 50%;
+  right: calc(26 * var(--u));
+  left: calc(26 * var(--u));
+  height: 74%;
+  border-top: 2px solid var(--wp-gilt-lit);
+  border-bottom: 2px solid var(--wp-gilt-lit);
+  background: var(--wp-cobalt);
+  box-shadow: 0 0 0 4px #0f1a3d, 0 0 0 5px rgba(201, 162, 74, 0.8);
+  transform: translateY(-50%);
+}
+
+.ab-ribbon-edge {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: calc(18 * var(--u));
+  background: var(--wp-cobalt-deep);
+}
+
+.ab-ribbon-edge.is-top {
+  top: 0;
+  border-bottom: 1.5px solid var(--wp-gilt);
+}
+
+.ab-ribbon-edge.is-foot {
+  bottom: 0;
+  border-top: 1.5px solid var(--wp-gilt);
+}
+
+.ab-ribbon-edge::after {
+  content: '';
+  position: absolute;
+  inset: 22% calc(60 * var(--u));
+  background: var(--wp-gilt-lit);
+  -webkit-mask: var(--plate-star) 0 50% / calc(22 * var(--u)) 100% repeat-x;
+  mask: var(--plate-star) 0 50% / calc(22 * var(--u)) 100% repeat-x;
+}
+
+/* The sun and the moon at the ribbon's two ends. */
+.ab-medal {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: calc(58 * var(--u));
+  height: calc(58 * var(--u));
+  margin-top: calc(-29 * var(--u));
+  border: 2px solid var(--wp-gilt-lit);
+  border-radius: 50%;
+  background: var(--wp-night);
+  box-shadow: 0 0 0 3px var(--wp-night), 0 0 0 4.5px var(--wp-gilt);
+}
+
+.ab-medal.is-sun {
+  left: 0;
+}
+
+.ab-medal.is-moon {
+  right: 0;
+}
+
+.ab-medal::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  background: var(--wp-gilt-lit);
+  -webkit-mask: var(--plate-sun) center / contain no-repeat;
+  mask: var(--plate-sun) center / contain no-repeat;
+}
+
+.ab-medal.is-moon::after {
+  -webkit-mask-image: var(--plate-moon);
+  mask-image: var(--plate-moon);
+}
+
+/* The dark veil in the frame's opening, behind the clear canvas, so the beads
+   stand on a plain dark ground and the ribbon is quiet behind the rods. Placed
+   by the script off the frame's own opening (`openingRect`). */
+.ab-veil {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  background: rgba(11, 12, 24, 0.86);
+}
+
+#abacus-overlay .abacus-stage {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  flex: none;
+  max-height: none;
+}
+
+/* The labels at the two ends of each rod: the leader's banner and name at the
+   left, the beads out of seven at the right, large. */
+#abacus-overlay .abacus-label.is-name {
+  gap: calc(8 * var(--u));
+  padding: calc(5 * var(--u)) calc(10 * var(--u));
+  border: 1px solid rgba(201, 162, 74, 0.5);
+  border-radius: 3px;
+  background: var(--wp-night);
+  color: var(--wp-white);
+  font-family: var(--face-name);
+  font-size: var(--size-name);
+  font-weight: 500;
+  line-height: 1;
+  transform: translate(calc(-100% - 10 * var(--u)), -50%);
+}
+
+#abacus-overlay .abacus-label.is-tally {
+  align-items: baseline;
+  gap: 2px;
+  padding: calc(2 * var(--u)) calc(10 * var(--u));
+  border: 1px solid rgba(201, 162, 74, 0.5);
+  border-radius: 3px;
+  background: var(--wp-night);
+  color: var(--wp-white);
+  font-family: var(--face-num);
+  font-size: var(--wp-size-count);
+  font-weight: 600;
+  line-height: 1;
+  transform: translate(calc(10 * var(--u)), -50%);
+}
+
+#abacus-overlay .abacus-label.is-you {
+  border-color: var(--wp-gilt-lit);
+  color: var(--wp-gilt-lit);
+}
+
+#abacus-overlay .abacus-label.is-name.is-you {
+  font-weight: 700;
+}
+
+#abacus-overlay .abacus-total {
+  color: var(--fg2);
+  font-size: var(--size-body);
+  font-weight: 400;
+}
+
+/* The wagers under the frame: the claimed one large, the others small beside
+   each other. */
+.ab-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  min-height: 0;
+}
+
+.ab-pair {
+  display: flex;
+  flex: 0.8 1 0;
+  gap: calc(10 * var(--u));
+  min-height: 0;
+}
+
+.ab-pair > .wp {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Before the seat has claimed: its door back to the offer. */
+.ab-choose {
+  align-self: center;
+}
+
+/* --- the foot: the earlier ages and the Great Work ------------------------------- */
+
+.ab-foot {
+  display: flex;
+  flex: none;
+  gap: calc(10 * var(--u));
+  height: calc(34 * var(--u));
+}
+
+.ab-past {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  border: 1px solid rgba(201, 162, 74, 0.4);
+  border-radius: 3px;
+  background: var(--wp-night);
+  color: var(--fg);
+  font-size: var(--size-ui);
+  white-space: nowrap;
+}
+
+.ab-past b {
+  color: var(--wp-white);
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-body);
+  font-weight: 400;
+}
+
+.ab-past .wp-tray {
+  padding: calc(2 * var(--u)) calc(5 * var(--u));
+}
+
+.ab-past .wp-bead {
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+}
+
+.ab-past-result {
+  color: var(--fg2);
+}
+
+/* The Great Work's place: a quiet dashed band before the fifth age, a door to
+   its controls once the age is open. */
+.ab-work-band {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  border: 1px dashed rgba(247, 242, 225, 0.3);
+  border-radius: 3px;
+  background: none;
+  color: var(--fg2);
+  font-size: var(--size-ui);
+}
+
+.ab-work-band i {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  border: 1px dashed var(--fg3);
+  border-radius: 2px;
+}
+
+.ab-work-band i:last-of-type {
+  border-radius: 50%;
+}
+
+button.ab-work-band {
+  border: 1.5px solid var(--wp-gilt);
+  background: var(--wp-night);
+  color: var(--wp-white);
+}
+
+button.ab-work-band:hover,
+button.ab-work-band[aria-expanded='true'] {
+  border-color: var(--wp-gilt-lit);
+  color: var(--wp-gilt-lit);
+}
+
+.ab-work-band b {
+  font-family: var(--face-card-title, var(--face-name));
+  font-size: var(--size-body);
+  font-weight: 400;
+}
+
+.ab-work-band .ab-work-figure {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Great Work's controls, on a panel the band opens, over the lower part of
+   the page. The controls are the playtest's own (`greatWorkPanel.ts`); this is
+   their home on the page, styled with it. */
+.ab-work {
+  position: absolute;
+  z-index: 10;
+  right: calc(40 * var(--u));
+  bottom: calc(56 * var(--u));
+  left: calc(40 * var(--u));
+  max-height: 62%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--wp-gilt-lit);
+  background: var(--wp-night);
+  box-shadow:
+    inset 0 0 0 calc(3 * var(--u)) var(--wp-night),
+    inset 0 0 0 calc(4 * var(--u)) rgba(201, 162, 74, 0.5),
+    0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+.ab-work[hidden] {
+  display: none;
+}
+
+.ab-work .great-work-panel {
+  padding: calc(16 * var(--u)) calc(22 * var(--u));
+  border: 0;
+  color: var(--fg);
+}
+
+.ab-work .great-work-panel h3 {
+  color: var(--wp-white);
+  font-family: var(--face-display);
+  font-size: var(--size-heading);
+  font-weight: 400;
+}
+
+.ab-work .great-work-panel h4 {
+  color: var(--wp-gilt-lit);
+  font-family: var(--face-name);
+  font-size: var(--size-body);
+  font-weight: 600;
+}
+
+.ab-work .great-work-panel progress {
+  accent-color: var(--wp-gilt-lit);
+}
+
+.ab-work .great-work-panel button {
+  padding: calc(5 * var(--u)) calc(12 * var(--u));
+  border: 1.5px solid var(--wp-gilt);
+  border-radius: 3px;
+  background: #15172a;
+  color: var(--wp-white);
+}
+
+.ab-work .great-work-panel button:not(:disabled):hover {
+  border-color: var(--wp-gilt-lit);
+  color: var(--wp-gilt-lit);
+}
+
+.ab-work .great-work-panel input {
+  border: 1px solid var(--wp-gilt);
+  background: #15172a;
+  color: var(--wp-white);
+}
+
+.ab-work .great-work-status {
+  color: var(--vermilion-lit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wager-pages .wp,
+  .wager-pages .wp-fill,
+  .wager-pages .wp-nowtag,
+  .wager-pages .wp-claim,
+  .wager-pages .wo-confirm {
+    transition-duration: 1ms;
+  }
+}
