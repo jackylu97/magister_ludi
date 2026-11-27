@@ -4447,3 +4447,13 @@ Page: https://claude.ai/artifact/5Z57Xtox7tcBDaoN8xJWER (source `docs/plans/age-
 The user, 2026-11-27: "In the city panel, hovering over the build queue item should make the hover panel appear on the side to the left, instead of the top of the page. It should also link to the compendium item. I notice some of the descriptions are missing the building effects, could you build a description there that explains what a given building will yield, similar to how tile yields are explained in the hover over panel? for example, the smithy should say that it gains 3 production from 3 strategic resources, or something along those lines"
 
 - Ruled: the card for an item in the build queue opens at the left of the list, not at the top of the page. It links to the item's Compendium entry. A building's card lists what the building will pay in this town, line by line with the cause of each line, as a hex's card does for its yields (for example the Smithy: production from each strategic resource the town works).
+
+- The user, 2026-11-27, on the age IV build spec (`docs/plans/age-four-and-tiers-build-2026-11-27.md`), asked whether to include the three alchemy buildings, The Consistory and the pillage rule for missions: "thats fine, remove the survey action." Ruled: build the spec with those included. The Survey action is removed.
+
+### The victory page and the wager screen: the user's reply to the first mock-ups (2026-11-27)
+
+Page: https://claude.ai/artifact/XjfbnHsVWw9vPSCQufC1Rs . The user, 2026-11-27: "For the abacaus screen, please re-use the abacus screen that's already in the game. I don't like either of the mocks for the wager screen, tbh. I want it to feel like an actual wager, like some element of gamblin with a mystic figure, or some high stakes decision at the magister table playing this game. Maybe we lean into the magister's desk imagery? Or some kind of renaissance era game of chance?"
+
+- Ruled: the victory page is built on the Abacus screen the game already has (`src/ui/abacusScreen.ts`), not on a new counting frame.
+- Rejected: both wager concepts (the Vessel and the Deed).
+- Open: a second pass on the wager screen. It should feel like a real wager: gambling with a mystic figure, or a high-stakes decision at the Magister's table, or a Renaissance game of chance.
