@@ -20,6 +20,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BUILDING_IDS, isEmpireBuilding, isWonder } from '../../src/sim/buildingData';
 import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
+import { explainBuildingPreview } from '../../src/sim/yields/town';
 import { type Command, applyCommand } from '../../src/sim/commands';
 import { type Game } from '../../src/sim/game';
 import { getTileAt } from '../../src/sim/map';
@@ -606,5 +607,26 @@ describe('the third step: the user’s comments on the second step', () => {
     expect(card).toContain("const rites = element('div', 'city-faith-rites');");
     expect(card).toContain('if (rites.childElementCount > 1) card.append(rites);');
     expect(rule('.city-faith-rites')).toContain('border-top: 1px solid var(--rule);');
+  });
+});
+
+describe('the building preview, when one card pays twice under one label', () => {
+  it('shows no change for a building that changes neither of The Kermis\'s lines', () => {
+    // The user's screenshot, 2026-11-26: a Palisade's card read "Order · The
+    // Kermis · ×43 +43 food −43 production" and the same figures reversed
+    // under "Multipliers and rounding". The Kermis pays food and production
+    // for one count, as two lines with one label, and the preview kept one.
+    const { g, city } = bench();
+    seat(g, 'theKermis');
+    refreshCityDerived(g.state, city);
+    const lines = explainBuildingPreview(g.state, city, 'palisade');
+    const kermis = lines.filter((line) => line.card === 'theKermis');
+    for (const line of kermis) {
+      // A Palisade gives no happiness, so neither line may move against the other.
+      expect(Math.sign(line.food)).toBe(Math.sign(line.production));
+    }
+    const rest = lines.find((line) => line.source === 'Multipliers and rounding');
+    expect(Math.abs(rest?.food ?? 0)).toBeLessThan(1);
+    expect(Math.abs(rest?.production ?? 0)).toBeLessThan(1);
   });
 });
