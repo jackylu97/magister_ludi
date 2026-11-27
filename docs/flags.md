@@ -4541,3 +4541,14 @@ Page: https://claude.ai/artifact/YXaYkP3g6dH5KhpVHjvUSF . The user in chat: "ok 
 | The offer page, "Press a milestone" | "what about: when you select a milestone, it populates text for you to 'respond' to Hermes. fill this in for me, but you could say like \"I wager my economy, my trade routes are strong\" or something along those lines idk. And then a confirm button, no need to hold." | Choosing a milestone writes the player's reply to Hermes. A plain Confirm button follows. No hold. The orchestrator writes the replies. |
 | The Abacus page, another wager's panel | "indicators should only appear for those who have chosen the milestone. These should also be labelled as such so that players aren't confused." | A wager's track shows a marker only for a leader who claimed that wager, and each marker is labelled. |
 - The user, 2026-11-27, on which simple Ledger to build: "design 2, please note my decoration comment though." Ruled: design 2 (six yield tabs, one list of source headings with one figure each for the chosen yield, the gold costs), on the dark ground with no light panel, decorated as a full screen in the manner of the research screen. The top bar's hover card shows the same headings for its yield with no headline figure, and a press opens the Ledger.
+
+### Victory page and wagers, revised final design: the user's comments (2026-11-27)
+
+Page: https://claude.ai/artifact/YXaYkP3g6dH5KhpVHjvUSF (second version). The user in chat: "sorry, i gave bad directions, i commented on the victory page. it's really close". Four new threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The offer page, Hermes's picture | "Sorry, i meant horizontal splash." | Hermes is a wide splash picture across the page, with the text laid over it, not a tall one at the side. |
+| The offer page, a wager's panel | "Could we maybe make these borders more interesting. maybe lean into the arcane angle here." | The panels' borders get arcane ornament. |
+| The Abacus page, the ribbon | "let's decorate this ribbon and render it in the background of the abacus." | The ribbon is decorated and passes behind the abacus. |
+| The Abacus page, the wager panel | "keep the same decoration here." | The Abacus page's wager panels carry the same decoration as the offer page's. |
