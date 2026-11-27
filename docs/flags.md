@@ -4569,3 +4569,11 @@ Page: https://claude.ai/artifact/YXaYkP3g6dH5KhpVHjvUSF (third version; source `
 
 - The user, 2026-11-27, asked whether age V keeps its own bead sources or wagers become the only source: "age 5 beads yes." Ruled: the age V bead sources stay as designed in `docs/plans/fifth-age-2026-11-26.md`. Wagers are not the only source of beads. Build the two missing shelf technologies, Aqua Regia and Automata, with their beads.
 - The user, 2026-11-27, on the Ledger's row "Happiness and authority": "the ledger: two rows". Ruled: a "Happiness" row and an "Authority" row.
+
+### Tile yields, a prompts page, the census kinds (2026-11-27)
+
+The user, 2026-11-27: "let's do one pass on the tile yields, when the yields become double digits, they should show in a single chip instead of one for each digit. could you giv me an artifact with midjourney prompts for all remaining paintings? Also, run me through the current census types, i'd like to review them."
+
+- Ruled: on the board, a tile yield of ten or more shows in one chip, not one chip for each digit.
+- Open: one page with a Midjourney prompt for every painting the game still lacks.
+- Open: a review of the kinds of census.
