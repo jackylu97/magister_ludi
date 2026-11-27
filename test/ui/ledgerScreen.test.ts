@@ -4,7 +4,7 @@ useFixtures();
  * The Ledger: where this turn's yield comes from, one yield at a time.
  *
  * The simple Ledger (design 2, `docs/flags.md`, the lines on the simple Ledger,
- * 2026-11-27): six tabs, one list of eleven source headings with one figure each,
+ * 2026-11-27): six tabs, one list of twelve source headings with one figure each,
  * and for gold the three costs. Three kinds of test, as before. The **reading**
  * is a fold over the state and is driven for real. The **register** is a walk
  * over every id the game can hand a breakdown line. The drawing lives in
@@ -14,7 +14,7 @@ useFixtures();
  *
  * What is guarded here:
  *
- *   1. **The list disagreeing with the chip that opened it.** The fourteen
+ *   1. **The list disagreeing with the chip that opened it.** The fifteen
  *      lines of `explainLedgerSheet` must add up to `readEmpire`'s figure,
  *      voice by voice, on every bench, and the printed column must add up to
  *      the printed total.
@@ -922,9 +922,10 @@ describe('the source register', () => {
       // Sentence case and plain letters: "The land", "Great people", "Road upkeep".
       expect(name, key).toMatch(/^[A-Z][a-z]*( [a-z]+)*$/);
     }
-    // The user, 2026-11-27, "happiness yes": the leftovers are "Other", and what
-    // the two meters do to a yield has a row of its own.
-    expect(LEDGER_LINE_NAME.meters).toBe('Happiness and authority');
+    // The user, 2026-11-27, "happiness yes" and "the ledger: two rows": what each
+    // meter does to a yield has a row of its own, and the leftovers are "Other".
+    expect(LEDGER_LINE_NAME.happiness).toBe('Happiness');
+    expect(LEDGER_LINE_NAME.authority).toBe('Authority');
     expect(LEDGER_LINE_NAME.other).toBe('Other');
     expect(Object.values(LEDGER_LINE_NAME)).not.toContain('Technologies');
     expect(LEDGER_LINE_NAME.government).toBe('Government');
@@ -960,7 +961,7 @@ describe('sharing a multiplied total back out', () => {
   });
 });
 
-// --- the eleven headings and three costs (the simple Ledger, 2026-11-27) -----
+// --- the twelve headings and three costs (the simple Ledger, 2026-11-27) -----
 
 const VOICES = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
 
@@ -980,8 +981,8 @@ function benches(): [string, { state: GameState; playerId: number }][] {
   ];
 }
 
-describe('the eleven headings and three costs', () => {
-  it('prints fourteen lines, always, in the order the screen prints them', () => {
+describe('the twelve headings and three costs', () => {
+  it('prints fifteen lines, always, in the order the screen prints them', () => {
     expect([...LEDGER_HEADINGS]).toEqual([
       'land',
       'resources',
@@ -992,7 +993,8 @@ describe('the eleven headings and three costs', () => {
       'religion',
       'people',
       'trade',
-      'meters',
+      'happiness',
+      'authority',
       'other',
     ]);
     expect([...LEDGER_COSTS]).toEqual(['buildingUpkeep', 'unitUpkeep', 'roadUpkeep']);
@@ -1024,7 +1026,10 @@ describe('the eleven headings and three costs', () => {
         expect(at('government')[key] + at('orders')[key], where).toBeCloseTo(byClass.deck, 9);
         expect(at('buildings')[key] + at('buildingUpkeep')[key], where).toBeCloseTo(byClass.buildings, 9);
         expect(at('trade')[key] + at('roadUpkeep')[key], where).toBeCloseTo(byClass.trade, 9);
-        expect(at('meters')[key] + at('other')[key] + at('unitUpkeep')[key], where).toBeCloseTo(byClass.other, 9);
+        expect(at('happiness')[key] + at('authority')[key] + at('other')[key] + at('unitUpkeep')[key], where).toBeCloseTo(
+          byClass.other,
+          9,
+        );
         expect(at('wonders')[key], where).toBeCloseTo(byClass.wonders, 9);
         expect(at('religion')[key], where).toBeCloseTo(byClass.religion, 9);
         expect(at('people')[key], where).toBeCloseTo(byClass.people, 9);
@@ -1102,7 +1107,7 @@ describe('the eleven headings and three costs', () => {
   });
 });
 
-describe('the meters’ row', () => {
+describe('the meters’ rows', () => {
   it('holds what a happiness deficit takes from a town, and leaves a citizen’s science in Other', () => {
     // Thirty citizens ask for more contentment than the town supplies, so the
     // happiness deficit takes a share of its science.
@@ -1115,16 +1120,18 @@ describe('the meters’ row', () => {
     );
     expect(deficit.length, 'the bench is under water').toBeGreaterThan(0);
     const lines = explainLedgerSheet(state, playerId);
-    expect(lineOf(lines, 'meters').science).toBeLessThan(0);
+    expect(lineOf(lines, 'happiness').science).toBeLessThan(0);
+    // No authority percentage stands on science here, so its row is empty there.
+    expect(lineOf(lines, 'authority').science).toBe(0);
     // What a town makes by being a town is no meter's.
     expect(lineOf(lines, 'other').science).toBeGreaterThan(0);
   });
 
-  it('takes the meters’ share of the empire stage, and nothing else', () => {
+  it('takes the happiness tier’s share of the empire stage', () => {
     // The empire-stage bench of "the reading": a single-citizen capital over the
     // first contentment tier, with an Order paying the realm three beakers. The
     // tier is the only percentage at the empire's scale, so the whole stage line
-    // is the meters'.
+    // is happiness's.
     const held = orderDef('theMineralTrade').effects;
     try {
       (orderDef('theMineralTrade') as { effects: CardEffect[] }).effects = [{ kind: 'pays', where: 'empire', science: 3 }];
@@ -1138,7 +1145,7 @@ describe('the meters’ row', () => {
       const staged = stage.reduce((sum, line) => sum + line.science, 0);
       expect(staged, 'the tier is standing').toBeGreaterThan(0);
       const lines = explainLedgerSheet(g.state, 0);
-      expect(lineOf(lines, 'meters').science).toBeGreaterThanOrEqual(staged - 1e-9);
+      expect(lineOf(lines, 'happiness').science).toBeGreaterThanOrEqual(staged - 1e-9);
       const fold = foldLedgerSheet(lines);
       const headline = readEmpire(g.state, 0).totals;
       for (const key of VOICES) expect(fold[key], key).toBeCloseTo(headline[key], 9);
@@ -1151,8 +1158,8 @@ describe('the meters’ row', () => {
     // A technology's card line is the `other` class (`classifyCard`) and names
     // no meter, so the split leaves it in Other.
     expect(classifyCard(TECH_IDS[0] as CardId)).toBe('other');
-    expect(region(source('ledgerFold.ts'), 'function metersOrOther(', 'function splitStageLine(')).toContain(
-      "line.meter === undefined ? 'other' : 'meters'",
+    expect(region(source('ledgerFold.ts'), 'function meterOrOther(', 'function splitStageLine(')).toContain(
+      "return line.meter ?? 'other';",
     );
   });
 });

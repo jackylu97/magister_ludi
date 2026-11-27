@@ -9,7 +9,7 @@
  * What it shows
  * -------------
  *   · six plain tabs, one for each yield;
- *   · under them, one list: the eleven source headings, each with one large figure
+ *   · under them, one list: the twelve source headings, each with one large figure
  *     for the chosen yield. A heading that pays nothing keeps its place, dimmed
  *     and with no figure, so a heading does not move when the tab changes;
  *   · for gold, "Comes in", then the three costs (building, unit and road
@@ -32,7 +32,7 @@
  * -----------------------------------------
  * The headings and costs are `explainLedgerSheet` (`src/sim/ledgerFold.ts`):
  * the eight Ledger classes read one level finer, from the same lines, so the
- * fourteen lines add up to the top bar's figure. "Comes in" is
+ * fifteen lines add up to the top bar's figure. "Comes in" is
  * `foldLedgerIncome` and "Each turn" is `foldLedgerSheet`. This file computes
  * no yield. It only rounds the printed column so it adds up to the printed
  * total (`wholeParts`).
@@ -157,9 +157,9 @@ export function deckCaption(reading: StampReading): string {
 /**
  * What each line of the Ledger is called. Plain words (hard rule 7), the
  * mock-up's own: the user approved design 2 with these names on it. The last
- * two replaced the mock-up's "Technologies" on the user's ruling of
- * 2026-11-27 ("happiness yes"). Both meters' tiers and deficits change yields,
- * so the row names both.
+ * three replaced the mock-up's "Technologies" on the user's rulings of
+ * 2026-11-27 ("happiness yes", then "the ledger: two rows"): each meter's
+ * tiers, deficit and bonuses on yields have a row, and the rest is "Other".
  */
 export const LEDGER_LINE_NAME: Record<LedgerSheetKey, string> = {
   land: 'The land',
@@ -171,7 +171,8 @@ export const LEDGER_LINE_NAME: Record<LedgerSheetKey, string> = {
   religion: 'Religion',
   people: 'Great people',
   trade: 'Trade',
-  meters: 'Happiness and authority',
+  happiness: 'Happiness',
+  authority: 'Authority',
   other: 'Other',
   buildingUpkeep: 'Building upkeep',
   unitUpkeep: 'Unit upkeep',
@@ -230,7 +231,7 @@ export interface LedgerRow {
   amount: number;
 }
 
-/** One yield's tab, as data: the eleven headings, the costs (gold only), and the two totals. */
+/** One yield's tab, as data: the twelve headings, the costs (gold only), and the two totals. */
 export interface LedgerView {
   voice: YieldKey;
   headings: LedgerRow[];
@@ -243,7 +244,7 @@ export interface LedgerView {
 }
 
 /**
- * **One yield's rows, from the simulation's fourteen lines.** Pure, so the
+ * **One yield's rows, from the simulation's fifteen lines.** Pure, so the
  * screen, the top bar's card and the tests read one function.
  *
  * The totals are the simulation's two folds. The headings are rounded to add

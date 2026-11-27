@@ -228,7 +228,7 @@
 /* --- the list ------------------------------------------------------------ */
 
 /* The rows share the height that is left, as the mock-up's did, up to a cap so
-   a very tall window does not spread eleven lines over the whole of it. */
+   a very tall window does not spread twelve lines over the whole of it. */
 .ldg-panel {
   position: relative;
   display: grid;
@@ -275,7 +275,7 @@
 
 .ldg-table .ldg-name,
 .ldg-table .ldg-figure {
-  padding: clamp(3px, 0.45vh, 12px) 12px;
+  padding: clamp(2px, 0.3vh, 12px) 12px;
   border-bottom: 1px solid var(--ldg-hair);
 }
 

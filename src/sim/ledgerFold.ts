@@ -71,8 +71,8 @@
  * ---------------------------------------------
  * `explainLedgerSheet` is what the Ledger screen and the top bar's yield cards
  * print: the eight classes with the land split into the land and resources,
- * the deck into government and Orders, `other` into the meters and other, and
- * the three upkeep bills taken out as costs. Fourteen lines that add up to
+ * the deck into government and Orders, `other` into happiness, authority and other, and
+ * the three upkeep bills taken out as costs. Fifteen lines that add up to
  * `explainLedger`'s totals
  * (`foldLedgerSheet`). The classes themselves do not change.
  *
@@ -832,7 +832,7 @@ export function ledgerBagOfEmpire(state: GameState, playerId: number): LedgerBag
 // --- the Ledger's ten headings and three costs (2026-11-27) -----------------
 
 /**
- * The eleven headings the Ledger screen prints, in the order it prints them.
+ * The twelve headings the Ledger screen prints, in the order it prints them.
  *
  * The user's ruling of 2026-11-27 (`docs/flags.md`, "Ledger and Census, final
  * design"): use the old Ledger's source headings, with "headings for
@@ -849,15 +849,14 @@ export function ledgerBagOfEmpire(state: GameState, playerId: number): LedgerBag
  *     Doctrine are the government's; every other card of the class (an Order,
  *     a malice) is the Orders'.
  *
- * `other` is split too, on the user's ruling of 2026-11-27 ("happiness yes";
- * the built Ledger's "Technologies" held the leftovers and read −31 gold):
+ * `other` is split too, on the user's rulings of 2026-11-27 ("happiness yes";
+ * the built Ledger's "Technologies" held the leftovers and read −31 gold; then
+ * "the ledger: two rows"):
  *
- *   · **meters**: what the happiness and authority tiers and deficits add to or
- *     take from a yield. In a town, the share of the gain that a percentage
- *     carrying a `meter` supplied; in the empire's own lines, the same share of
- *     the empire stage line (`splitStageLine`). Both meters change yields
- *     (happiness: science, culture and the deficit's yields; authority:
- *     production, and its deficit's yields), so the row says both.
+ *   · **happiness** and **authority**: what each meter's tiers, deficit and
+ *     bonuses add to or take from a yield. In a town, the share of the gain
+ *     that a percentage carrying that `meter` supplied; in the empire's own
+ *     lines, the same share of the empire stage line (`splitStageLine`).
  *   · **other**: everything else in the class. What a town makes by being a
  *     town (a citizen's science, a town's base culture), a technology's card
  *     effects, a bead's cap, the difficulty and arrears percentages, a gain no
@@ -876,7 +875,8 @@ export const LEDGER_HEADINGS = [
   'religion',
   'people',
   'trade',
-  'meters',
+  'happiness',
+  'authority',
   'other',
 ] as const;
 export type LedgerHeading = (typeof LEDGER_HEADINGS)[number];
@@ -935,13 +935,16 @@ function governmentOrOrders(line: SourceHandles): LedgerHeading {
   return card !== undefined && (isGovernmentId(card) || isDoctrineId(card)) ? 'government' : 'orders';
 }
 
-/** A percentage a meter supplied is the meters'; every other line of the class is other. */
-function metersOrOther(line: SourceHandles): 'meters' | 'other' {
-  return line.meter === undefined ? 'other' : 'meters';
+/** The `other` class's three headings: a meter's two, and the rest. */
+type OtherHeading = MeterId | 'other';
+
+/** A percentage a meter supplied is that meter's; every other line of the class is other. */
+function meterOrOther(line: SourceHandles): OtherHeading {
+  return line.meter ?? 'other';
 }
 
 /**
- * **The empire stage line, shared between the meters and the rest** — the
+ * **The empire stage line, shared between the two meters and the rest** — the
  * empire's own half of the `other` split. The line is what the empire stage's
  * percentages added over the empire's additive lines (`explainEmpireLines`):
  * the meter tiers, the difficulty and the arrears together. The stage has one
@@ -949,8 +952,8 @@ function metersOrOther(line: SourceHandles): 'meters' | 'other' {
  * proportion to it, and the line is shared by `shareGain`'s rule: same sign
  * only, by magnitude, and a gain with no same-signed percentage is other's.
  */
-function splitStageLine(line: EmpireYieldLine, state: GameState, playerId: number): Record<'meters' | 'other', CityYields> {
-  const parts = { meters: emptyCityYields(), other: emptyCityYields() };
+function splitStageLine(line: EmpireYieldLine, state: GameState, playerId: number): Record<OtherHeading, CityYields> {
+  const parts = { happiness: emptyCityYields(), authority: emptyCityYields(), other: emptyCityYields() };
   const empire = readEmpirePercents(state, playerId);
   const percents = [...empire.meters, ...empire.arrears];
   for (const key of VOICES) {
@@ -963,7 +966,7 @@ function splitStageLine(line: EmpireYieldLine, state: GameState, playerId: numbe
       parts.other[key] += gain;
       continue;
     }
-    for (const one of weights) parts[metersOrOther(one)][key] += (gain * Math.abs(one.percent)) / sum;
+    for (const one of weights) parts[meterOrOther(one)][key] += (gain * Math.abs(one.percent)) / sum;
   }
   return parts;
 }
@@ -981,9 +984,9 @@ function sheetKeyOfEmpireLine(line: EmpireYieldLine): LedgerSheetKey {
 }
 
 /**
- * **The Ledger screen's reading**: the eleven headings and the three costs,
+ * **The Ledger screen's reading**: the twelve headings and the three costs,
  * each with what it paid this turn, in the order the screen prints them.
- * Fourteen lines always, so a heading keeps its place when it pays nothing.
+ * Fifteen lines always, so a heading keeps its place when it pays nothing.
  *
  * It is `explainLedger` read one level finer, from the same lines:
  *
@@ -993,9 +996,9 @@ function sheetKeyOfEmpireLine(line: EmpireYieldLine): LedgerSheetKey {
  *     figure, so the parts add up to the class exactly;
  *   · each empire line is filed whole under one heading or one cost
  *     (`sheetKeyOfEmpireLine`), except the empire stage line, which is shared
- *     between the meters and other (`splitStageLine`).
+ *     between happiness, authority and other (`splitStageLine`).
  *
- * So the fourteen lines add up, voice by voice, to `explainLedger`'s totals,
+ * So the fifteen lines add up, voice by voice, to `explainLedger`'s totals,
  * which are `readEmpire`'s (the top bar's figures). `foldLedgerSheet` is that
  * sum, and the test pins it. A reading only.
  */
@@ -1014,13 +1017,12 @@ export function explainLedgerSheet(state: GameState, playerId: number): LedgerSh
     }
     for (const part of sourceLinesOfTown(state, town, ['tiles'], landOrResource)) addVoices(at(part.card), part.paid);
     for (const part of sourceLinesOfTown(state, town, ['deck'], governmentOrOrders)) addVoices(at(part.card), part.paid);
-    for (const part of sourceLinesOfTown(state, town, ['other'], metersOrOther, 'other')) addVoices(at(part.card), part.paid);
+    for (const part of sourceLinesOfTown(state, town, ['other'], meterOrOther, 'other')) addVoices(at(part.card), part.paid);
   }
   for (const line of reading.lines) {
     if (line.origin === 'stage') {
       const parts = splitStageLine(line, state, playerId);
-      addVoices(at('meters'), parts.meters);
-      addVoices(at('other'), parts.other);
+      for (const key of ['happiness', 'authority', 'other'] as const) addVoices(at(key), parts[key]);
     } else addVoices(at(sheetKeyOfEmpireLine(line)), line);
   }
   return lines;
