@@ -6,7 +6,7 @@ import { mergePaintedPatches } from './paintedPatchPicking';
 import { type GameMap, type Tile, getTileAt, tileIndex } from '../sim/map';
 import type { City, GameState } from '../sim/state';
 import { type CityLook, capitalIds, cityLook } from './cities3d';
-import { type FogLevels, knowsCell, seesCell } from './fog3d';
+import { type FogLevels, knowsCell } from './fog3d';
 import { createTileSurfaceSampler } from './paintedTileSurface';
 import { VIEW3D } from './lookData';
 import { createWonderGeometries, wonderLandmarkForAge, type WonderLandmark } from './wonderLandmarks';
@@ -180,12 +180,10 @@ export class PaintedCityLayer {
    * with. The renderer re-bakes the static shadows when this changes, instead
    * of whenever any town anywhere changes.
    *
-   * A town the seat cannot see is never re-cut, so a rival's town growing out
-   * of sight leaves this alone. A town that drops from sight to memory keeps its
-   * cut and so keeps its place here: the flip between seen and remembered is
-   * deliberately not a bake (it happens on most unit steps near a border), as it
-   * was before this key existed. A town seen again after it changed is re-cut on
-   * that build, and the key moves then.
+   * A town on explored ground is cut as it is now, in sight or not (the user's
+   * ruling of 2026-11-27), so a rival's town growing out of sight is re-cut and
+   * moves this key. The flip between seen and explored changes nothing here (it
+   * happens on most unit steps near a border), so it is never a bake.
    */
   get shadowKey(): string { return this.casters; }
 
@@ -249,7 +247,9 @@ export class PaintedCityLayer {
     const living = new Set<number>();
     for (const city of state.cities) {
       living.add(city.id);
-      if (!seesCell(levels, state.map, city.col, city.row)) continue;
+      // Every town on explored ground, drawn the same in sight or not
+      // (`townKnownTo`; the user's ruling of 2026-11-27).
+      if (!knowsCell(levels, state.map, city.col, city.row)) continue;
       const original = getTileAt(state.map, city.col, city.row);
       const tile = getTileAt(preparedMap, city.col, city.row);
       if (!original || !tile) continue;
@@ -274,8 +274,8 @@ export class PaintedCityLayer {
       this.cityHeights.set(city.id, recipe.tallest);
       if (recipe.smoke !== undefined) this.smokeAnchors.set(city.id, recipe.smoke);
     }
-    // A town razed takes its cut with it; a town merely out of sight keeps it,
-    // because the fog will hand it back and nothing about the stones moved.
+    // A town razed takes its cut with it. A town on ground the seat has not
+    // explored keeps any cut it has, because nothing about the stones moved.
     for (const id of [...this.recipes.keys()]) if (!living.has(id)) this.deleteRecipe(id);
     // In the order of `state.cities`, so the key does not move when the recipe
     // map's insertion order does.

@@ -217,7 +217,8 @@ import { setDescriptorText } from './keywords';
 import { renderPamphletBody } from './pamphlet';
 import { SHELF_INTROS } from './compendiumShelves';
 import { CONCEPT_ENTRIES, INTRO_ENTRIES } from './compendiumText';
-import { YIELD_GLYPH, eraWord, figure, percentFigure, signedFigure } from './figures';
+import { PROJECT_GLYPHS, YIELD_GLYPH, eraWord, figure, percentFigure, signedFigure } from './figures';
+import { PROJECT_IDS, type ProjectId, projectDef, projectRate } from '../sim/projectData';
 import {
   type BeadCardId,
   BEAD_GRANT_IDS,
@@ -246,6 +247,9 @@ export type CompendiumSectionId =
   | 'unit'
   | 'building'
   | 'wonder'
+  // The city projects (2026-11-27): the build queue's card links each item to
+  // its own page, and a project had none to link to.
+  | 'project'
   | 'improvement'
   | 'resource'
   | 'tech'
@@ -402,6 +406,7 @@ const SECTION_NAMES: readonly (readonly [CompendiumSectionId, string])[] = [
   ['unit', 'Units'],
   ['building', 'Buildings'],
   ['wonder', 'Wonders'],
+  ['project', 'Projects'],
   ['improvement', 'Improvements'],
   ['resource', 'Resources'],
   ['tech', 'Technologies'],
@@ -876,7 +881,9 @@ function improvementOpening(id: ImprovementId): CompendiumClause {
       text:
         def.greatPerson === 'prophet'
           ? 'Unlocked by no technology: only a prophet builds it.'
-          : 'Unlocked by no technology: only a great person builds it.',
+          : def.greatPerson === 'apostle'
+            ? 'Unlocked by no technology: only an apostle builds it.'
+            : 'Unlocked by no technology: only a great person builds it.',
     };
   }
   if (def.requiresTech !== undefined) return openedByTech(def.requiresTech);
@@ -1058,6 +1065,11 @@ function unitMarkers(def: UnitDef): CompendiumClause[] {
     out.push({
       text: `Spends one charge on each act: ${proclaim} the faith over a small area, heal your units beside it, or leave ${withArticle(buildingRef('relic'))} in a city with ${withArticle(buildingRef('cathedral'))}.`,
     });
+    // The fourth act (the ruling of 2026-11-27), whose price is a data row.
+    const charges = RULES.religion.missionCharges;
+    out.push({
+      text: `Raises ${withArticle(improvementRef('mission'))} on land that no empire owns, for ${figure(charges)} ${plural(charges, 'charge')}. It presses your religion on the towns around it for as long as it stands.`,
+    });
     out.push(seeFaith);
   }
   if (def.purges === true) {
@@ -1208,7 +1220,9 @@ const IMPROVEMENT_KINDS: readonly { page: string; name: string; has: (id: Improv
 const IMPROVEMENT_KINDS_GROUP = 'Kinds of improvement';
 
 function improvementKindEntry(kind: (typeof IMPROVEMENT_KINDS)[number]): CompendiumEntry {
-  const members = IMPROVEMENT_IDS.filter((id) => !improvementIsAbsent(id) && kind.has(id));
+  const members = IMPROVEMENT_IDS.filter(
+    (id) => improvementDef(id).retired !== true && !improvementIsAbsent(id) && kind.has(id),
+  );
   const works = kind.page === IMPROVEMENT_KIND_PAGES.greatPersonWork;
   const labels = members.map(id => {
     const link = improvementRef(id);
@@ -1648,8 +1662,12 @@ function kindsOf(id: BuildingId): BuildingKind[] {
  * `describeBuildingRow` leaves out on purpose (its docblock: the gates are the
  * Compendium's to state). A fact every wonder shares is on the lead page of
  * the Wonders shelf, not here.
+ *
+ * Exported for the city panel's build card (`buildingCardClauses`), which
+ * prints these after the row's clauses, so the card and this page cannot say
+ * different things about one building.
  */
-function buildingMarkers(id: BuildingId): CompendiumClause[] {
+export function buildingMarkers(id: BuildingId): CompendiumClause[] {
   const def = buildingDef(id);
   const out: CompendiumClause[] = [];
   // The class first, then its limit: a card that asks for "an empire building"
@@ -1802,6 +1820,40 @@ function buildingEntry(id: BuildingId): CompendiumEntry {
   };
 }
 
+// --- projects ---------------------------------------------------------------
+
+/**
+ * A city project's page. The build queue's card links every item to its own
+ * entry (the user, 2026-11-27), and before this a project had no entry.
+ *
+ * Every figure is read from the row (`projectDef`, `projectRate`) and the
+ * opening line from the tree (`gatingTech`), as on the other shelves. The two
+ * rules under the rate are what "it never leaves the queue" means in play, and
+ * they are the card's own two lines (`projectCard` in `cityPanel.ts`).
+ */
+function projectEntry(id: ProjectId): CompendiumEntry {
+  const def = projectDef(id);
+  const gate = gatingTech('project', id);
+  return {
+    id: compendiumId('project', id),
+    section: 'project',
+    name: def.name,
+    eyebrow: 'city project',
+    mark: { kind: 'glyph', glyph: '↻' },
+    rows: [
+      ...row('Production cost', `${figure(def.cost)}${YIELD_GLYPH.production}`),
+      ...row('Pays each time', projectRate(id, PROJECT_GLYPHS)),
+    ],
+    clauses: [
+      { text: 'It never finishes. Each time the city puts in the production cost, it pays the figure above and starts again.' },
+      { text: 'Anything else you add to the build queue goes in front of it.' },
+      gate === null ? { text: 'Every city can run it from the start of the game.' } : openedByTech(gate),
+      { text: def.note, note: true },
+    ],
+    flavor: null,
+  };
+}
+
 // --- improvements -----------------------------------------------------------
 
 /** Is this improvement out of the game? A leader's row that no leader holds. */
@@ -1816,6 +1868,9 @@ function improvementGroup(id: ImprovementId): string | undefined {
   if (improvementIsAbsent(id)) return ABSENT_GROUP;
   if (def.unlockedByLeader === true) return LEADER_GROUP;
   if (def.tended === true || def.unlockedByCard === true) return CARD_GROUP;
+  // An apostle's mission is not a great person's work (`isGreatPersonWork`),
+  // so it stands with the other improvements.
+  if (def.greatPerson === 'apostle') return undefined;
   if (def.greatPerson !== undefined) return WORKS_GROUP;
   return undefined;
 }
@@ -1831,7 +1886,17 @@ function improvementMarkers(id: ImprovementId): CompendiumClause[] {
   // A great person's work stands on any land hex but a mountain. The holy site
   // has its own rules for where a prophet may build it, which the prophet's
   // sheet states, so the sentence is not said for it.
-  if (def.greatPerson !== undefined && def.greatPerson !== 'prophet') {
+  if (def.greatPerson === 'apostle') {
+    // The mission (the ruling of 2026-11-27). Every figure is read from
+    // `RULES`, and the row's `note` says what ends it.
+    const faith = RULES.religion;
+    out.push({
+      text: `Built by an apostle for ${figure(faith.missionCharges)} ${plural(faith.missionCharges, 'charge')}, on a land hex that no empire owns and that has no improvement or barbarian camp on it. It may stand on a resource, and gives access to none.`,
+    });
+    out.push({
+      text: `Presses the apostle’s religion on every town within ${figure(faith.missionRange)} hexes, at ${figure(faith.missionStrengthPercent)}% of the strength of a town that follows it. See ${ref('concept', 'religion', 'Faith and religion')}.`,
+    });
+  } else if (def.greatPerson !== undefined && def.greatPerson !== 'prophet') {
     out.push({ text: 'Can be built on any land hex that is not a mountain.' });
   }
   if (def.hillsIf !== undefined && def.hillsIf.length > 0) {
@@ -1976,6 +2041,9 @@ function improvementEntry(id: ImprovementId): CompendiumEntry {
   clauses.push({ ...improvementOpening(id), ...(improvementIsAbsent(id) ? { standing: true } : {}) });
   // The parts of the row's design the game does not have yet, struck through.
   for (const waiting of def.deferred ?? []) clauses.push({ text: waiting, deferred: true });
+  // The row's own note: a fact a player needs that no field of the row can
+  // print (the mission's, on what ends it), as a building's note is printed.
+  if (def.note !== undefined) clauses.push({ text: def.note, note: true });
   // Whose row this is, read off the roster so a row that changes hands changes
   // the eyebrow with it.
   const whoseRow = def.unlockedByLeader === true ? leaderThatOpensImprovement(id) : null;
@@ -1987,7 +2055,9 @@ function improvementEntry(id: ImprovementId): CompendiumEntry {
     eyebrow:
       def.greatPerson === 'prophet'
         ? 'improvement built by a prophet'
-        : def.greatPerson !== undefined
+        : def.greatPerson === 'apostle'
+          ? 'improvement built by an apostle'
+          : def.greatPerson !== undefined
           ? 'improvement built by a great person'
           : whoseRow !== null
           ? `improvement, ${whoseRow}'s alone`
@@ -3260,8 +3330,13 @@ export function compendiumSections(): CompendiumSection[] {
   ];
   const buildings = BUILDING_IDS.filter((id) => buildingDef(id).retired !== true).map(buildingEntry);
   for (const entry of filed(buildings, buildingOrder)) push(entry);
+  for (const id of PROJECT_IDS) push(projectEntry(id));
   for (const kind of IMPROVEMENT_KINDS) push(improvementKindEntry(kind));
-  for (const entry of filed(IMPROVEMENT_IDS.map(improvementEntry))) push(entry);
+  // A retired improvement has no page, as a retired building has none: the
+  // Floating Gardens left the game on 2026-11-27, and the data keeps the row
+  // only for the works already on the board.
+  const improvements = IMPROVEMENT_IDS.filter((id) => improvementDef(id).retired !== true);
+  for (const entry of filed(improvements.map(improvementEntry))) push(entry);
   for (const id of RESOURCE_IDS) push(resourceEntry(id));
   // Age order, then the table's own order inside an age: a reference is read
   // forwards through the tree, which is not the order `techs.json` happens to

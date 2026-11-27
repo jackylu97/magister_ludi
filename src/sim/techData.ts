@@ -326,9 +326,10 @@ export type TechId =
   // (uuu) mark 6). It stands in Raised Fields' slot — the same column, the same
   // lane, the same prerequisite, with Shipwrights still chaining off it — and
   // the terraces are gone with the node that taught them. The **id** is fresh
-  // rather than the old one reused, because Floating Gardens are still built and
-  // a row called `raisedFields` that unlocked a caravanserai would be a lie the
-  // improvement table would go on reading.
+  // rather than the old one reused, because Floating Gardens were still built
+  // then (they were retired on 2026-11-27) and a row called `raisedFields` that
+  // unlocked a caravanserai would have been a lie the improvement table went on
+  // reading.
   | 'silkRoad'
   // Æra IV — The Age of Cathedrals
   | 'feudalism'

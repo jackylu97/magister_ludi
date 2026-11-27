@@ -26,7 +26,7 @@ balance worksheet, sync-tested against the data — is `docs/beliefs.md`.
 |---|---|---|
 | **Augur** | — | **Retired** (`UnitDef.retired`, row kept for replay). Its rites are a town's verbs and its consecration the faith ladder's; `buildError`, `purchaseError` and `consecrateError` all refuse it. |
 | **Prophet** (The High Temple) | faith ladder 120 +60, own ladder | **TWO charges**, priced per act (see below). Both charges: `plantHolySite` (with no faith, founds the religion, raises the site, opens the founding drafts; with a faith, raises a **further** site — see Founding) · `gainBelief` (one belief rung, pool by `nextBeliefPool` — followers to 3, then enhancers to 2, enhancers gated on Theology). One charge: `proclaim`. (The rite over every town left the prophet on 2026-11-26: it is the great rite, see Rites.) |
-| **Apostle** (Theology) | faith ladder 90 +40 | **TWO charges**, movement 4, marker `proclaims`. One charge each: `proclaim` at half a prophet's lump within 10 hexes · `healAdjacent` (25 to every friendly piece on its hex and the six touching it) · `placeRelic` (one per town holding a cathedral). |
+| **Apostle** (Theology) | faith ladder 90 +40 | **TWO charges**, movement 4, marker `proclaims`. One charge each: `proclaim` at half a prophet's lump within 10 hexes · `healAdjacent` (25 to every friendly piece on its hex and the six touching it) · `placeRelic` (one per town holding a cathedral). `rules.religion.missionCharges` (1): `buildMission`, a mission on land no empire owns (see Missions). |
 | **Inquisitor** (The Holy Office) | flat 200 faith | Purge: a negative lump vs rival pressure (range 5, `purgeLump` 60; unconverted go to **nobody**) + a standing +2 adjacency aura (the general-aura twin). |
 
 `plantingHandOf` says who may plant what (worker → improvements, great person →
@@ -61,7 +61,9 @@ record and is sync-tested against the data.
   price with none, the later planting's with one. The founding refusals are
   asked on the founding arm only. Both are live figures.
 - The apostle (2 charges) and the inquisitor (1) are unchanged: their acts are
-  one charge each, by construction rather than by a data row. Under The Abbeys
+  one charge each, by construction rather than by a data row. The one
+  exception is the apostle's mission (2026-11-27), whose price is
+  `rules.religion.missionCharges`, read by `chargeCostOf`. Under The Abbeys
   (Devotion batch DV7, the `apostlesPlantHolySites` rule) an apostle may also
   raise a further holy site, for an empire that has founded a religion, and it
   pays the planting price, as a prophet does.
@@ -306,10 +308,11 @@ the dark table, full screen, with the same head.
     thicker for more pressure. Its parts are `explainPressureBySource`, the
     tide's own walk split by source town; for each town and religion the parts
     fold to what `spreadReligion` banks.
-  - The fog is the faith lens's rule: a town in sight shows everything; a
-    remembered town shows only your own faith's pressure, without "Resisted"
-    and "Temple"; a rival's line is drawn only where both its ends are in
-    sight. A religion the seat has not met is not named.
+  - The fog is the board's rule for towns (`townKnownTo`): every town on
+    explored ground shows everything, in sight or not, new towns included
+    (the user's ruling of 2026-11-27, `docs/flags.md` part F). A line is
+    drawn where both its ends are on the chart. A religion the seat has not
+    met is not named; a religion a known town follows counts as met.
   - The rail lists every unit row faith buys. Press a portrait, then a town of
     yours, to send `purchaseItem`. Every refusal is `purchaseError`'s sentence.
     Units already in the field are not drawn.
@@ -335,15 +338,34 @@ carry, cap) has exactly two callers: the phase and `pressLump`;
 source test.
 
 Pressure sources (`explainPressure`, rule-5 list; numbers in
-`rules.religion`). There are three: the holy site, each city that follows, and
-each trade route (ruled 2026-11-23, `docs/flags.md`, "Eight simpler rules").
-Roads and the founder's capital press nothing. A wonder can add a line. The
-town's own share changes the total last, in two lines: "Resisted", then
-"Temple".
+`rules.religion`), in the order the list prints them. The ruling of 2026-11-23
+(`docs/flags.md`, "Eight simpler rules") cut the sources to three. The ruling
+of 2026-11-27 (`docs/flags.md`, "Playtest notes and rulings of 2026-11-27",
+part A) added three more:
+
+1. "Holy site": each holy site in reach.
+2. "Nearby city": each town in reach that follows the religion.
+3. "Capital": a following town in reach that is its owner's capital presses at
+   `capitalStrengthPercent` (200) of a town's strength, so twice. It is this
+   line in place of "Nearby city". Every empire's capital counts.
+4. "Road": every following town joined to this town by road presses
+   `roadStrength`, at any distance. This is the rule as it stood before
+   2026-11-23, restored with its figure. "Joined by road" is a fill over paved
+   hexes, any empire's, through any land; it reaches a town and goes on
+   through it only when the town's own hex is paved (`roadJoinedCities`). A
+   following town both in reach and joined by road presses on both lines.
+5. "Trade route": each caravan from a following town.
+6. "Mission": each mission of the religion within `missionRange` presses
+   `missionStrengthPercent` of a town's strength (see Missions).
+
+A wonder can add a line. The town's own share changes the total last, in two
+lines: "Resisted", then "Temple".
 
 `explainPressureBySource` is the same walk split by the town each part comes
-from (a holy site's town, a following town, a route's far end, a building's
-town); "Resisted" and "Temple" have no source town. `foldPressureBySource` is
+from (a holy site's town, a following town, a road's far town, a route's far
+end, a mission's town, a building's town), each with its hex in `from`; a
+mission's `from` is the mission's own hex, and its town is `null` while the hex
+is no empire's. "Resisted" and "Temple" have no source town. `foldPressureBySource` is
 its one sum, equal to `pressureTotals` for each religion
 (`test/sim/pressureBySource.test.ts`). The Spread tab reads it; the tide does
 not.
@@ -352,7 +374,10 @@ not.
 |---|---|---|
 | Holy site in range | `siteRange`/`siteStrength` | 10 / 6 |
 | Following city | `cityRange`/`cityStrength` | 6 / 2 |
+| Following capital, percent of a town's strength | `capitalStrengthPercent` | 200 |
+| Following city joined by road (any distance) | `roadStrength` | 4 |
 | Trade route from a following city | `routeStrength` | 3 |
+| Mission in range, percent of a town's strength | `missionRange`/`missionStrengthPercent` | 12 / 50 |
 | The town owner's cards on a rival religion ("Resisted") | `rivalPressurePercent` (card rule only) | 0 |
 | Temple in the city (own faith only) | `templeOwnPercent` | 200 |
 | Wonders | `{ kind: 'pressure', amount, range }` rows | per row |
@@ -377,6 +402,39 @@ not.
   largest congregation.
 - Taking a belief refreshes the whole empire (`refreshBeliefDerived` —
   register entry).
+
+## Missions (ruled 2026-11-27)
+
+The ruling is `docs/flags.md`, "Playtest notes and rulings of 2026-11-27",
+part A.
+
+- **The act.** An apostle raises a mission on the hex it stands on: the command
+  `buildMission`, gated by `buildMissionError` and done by `buildMissionAt`. It
+  costs `rules.religion.missionCharges` (1) charge.
+- **Where.** On land that no empire owns, not water, not a mountain, with no
+  improvement and no barbarian camp on it (`missionGroundError`). A pillaged
+  work on the hex does not refuse it. A resource does not refuse it either: the
+  mission opens nothing, because it is not a great person's work.
+- **The row.** `mission` in `data/improvements.json`, marked
+  `greatPerson: 'apostle'` so no worker builds it (`isApostleWork`). It pays no
+  yields and is not a great person's work (`isGreatPersonWork`).
+- **Whose religion.** The builder's, stored on the hex as `Tile.missionFaith`
+  and written and cleared only beside `Tile.improvement` by `raiseImprovement`
+  and `razeImprovement`. It cannot be derived: a holy site presses for its
+  hex's owner, but a mission's hex has no owner.
+- **What it presses.** `missionStrengthPercent` (50) of a following town's
+  strength, so 1 at `cityStrength` 2, on every town within `missionRange` (12)
+  hexes, as the "Mission" line (`missionStrength`, `missionSites`). Each
+  mission's figure is floored once; today's figures divide exactly.
+- **What ends it.** A pillage razes it, and no worker can repair it
+  (`repairGroundError`); an apostle can raise a new one. If an empire's borders
+  grow over it, it stays and keeps pressing its builder's religion; that
+  empire's worker can take it out or build over it. The row's `note` says so in
+  the Compendium.
+- **The bots** raise one when the apostle stands on ground that takes it, the
+  mission would reach more citizens still to win than a proclamation from the
+  same hex would turn, and some town in reach has citizens to win. An apostle
+  with no relic to leave walks to the best such hex near it.
 
 ## Lumps (instant, nothing lingers)
 

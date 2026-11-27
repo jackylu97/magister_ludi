@@ -2889,7 +2889,7 @@ export class Renderer3D implements MapView {
       // The shelves are ground; the farmhouse remains a prop above that ground.
       installPaintedSurface(this.state.map, this.paintedBoard.renderMap,
         [...this.paintedBoard.pickMeshes, ...this.paintedWorks.surfaceMeshes]);
-      // A remembered town can use the ground height when its flag model is absent.
+      // A town with no flag model uses the ground height for its banner.
       this.cityBannerAnchorRevision++;
       this.overlays.invalidateSurface();
     }

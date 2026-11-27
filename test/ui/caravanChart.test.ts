@@ -118,33 +118,65 @@ describe('what the seat has explored', () => {
     expect(roadPath(state, ground, 0, new Set()).match(/M/g)).toHaveLength(1);
   });
 
-  it('draws every town of the seat’s, a foreign town in sight as it is, one out of sight as last seen, and none it never found', () => {
+  it('draws every town of the seat’s and every town on explored ground as it is now, and none on ground never explored', () => {
+    // The user's ruling of 2026-11-27 (`docs/flags.md` part F): "new cities
+    // and city borders should appear there".
     const state = bareState(30, 8);
     state.wars = [];
     const mine = foundCityAt(state, 0, at(state, 3, 3));
     const seenNow = foundCityAt(state, 1, at(state, 10, 3));
-    const remembered = foundCityAt(state, 1, at(state, 16, 3));
+    const outOfSight = foundCityAt(state, 1, at(state, 16, 3));
+    const foundedSince = foundCityAt(state, 1, at(state, 20, 3));
     const unknown = foundCityAt(state, 1, at(state, 24, 3));
     const grid = state.visibility[0]!;
     grid.fill(HIDDEN);
     grid[tileIndex(state.map, mine.col, mine.row)] = VISIBLE;
     grid[tileIndex(state.map, seenNow.col, seenNow.row)] = VISIBLE;
-    grid[tileIndex(state.map, remembered.col, remembered.row)] = EXPLORED;
-    // Explored, but the town was founded after the seat last looked.
-    grid[tileIndex(state.map, unknown.col, unknown.row)] = EXPLORED;
+    grid[tileIndex(state.map, outOfSight.col, outOfSight.row)] = EXPLORED;
+    // Explored, but the town was founded after the seat last looked: it has
+    // no sighting, and it still shows.
+    grid[tileIndex(state.map, foundedSince.col, foundedSince.row)] = EXPLORED;
+    // An old sighting under an old name does not change what is drawn.
     state.citySightings[0] = [
-      { cityId: remembered.id, col: remembered.col, row: remembered.row, name: 'Old Name', ownerId: 1 },
+      { cityId: outOfSight.id, col: outOfSight.col, row: outOfSight.row, name: 'Old Name', ownerId: 1 },
     ];
+    outOfSight.population = 4;
     bumpRevision(state);
     const towns = chartTowns(state, 0);
-    expect(towns.map((town) => town.id).sort()).toEqual([mine.id, seenNow.id, remembered.id].sort());
-    expect(towns.find((town) => town.id === seenNow.id)!.inSight).toBe(true);
-    const old = towns.find((town) => town.id === remembered.id)!;
-    expect(old.inSight).toBe(false);
-    expect(old.name).toBe('Old Name');
+    expect(towns.map((town) => town.id).sort()).toEqual(
+      [mine.id, seenNow.id, outOfSight.id, foundedSince.id].sort(),
+    );
+    const far = towns.find((town) => town.id === outOfSight.id)!;
+    expect(far.name).toBe(outOfSight.name);
+    expect(far.population).toBe(4);
+    expect(townIsCharted(state, 0, foundedSince)).toBe(true);
+    expect(townIsCharted(state, 0, outOfSight)).toBe(true);
     expect(townIsCharted(state, 0, unknown)).toBe(false);
-    expect(townIsCharted(state, 0, remembered)).toBe(true);
     expect(townIsCharted(state, 0, mine)).toBe(true);
+  });
+
+  it('shows a town out of sight under its owner now, and drops a razed one', () => {
+    const state = bareState(30, 8);
+    state.wars = [];
+    foundCityAt(state, 0, at(state, 3, 3));
+    const far = foundCityAt(state, 1, at(state, 16, 3));
+    const grid = state.visibility[0]!;
+    grid.fill(HIDDEN);
+    grid[tileIndex(state.map, 3, 3)] = VISIBLE;
+    grid[tileIndex(state.map, far.col, far.row)] = EXPLORED;
+    // Seat 0 last saw this town as its own: it was lost while nobody of seat
+    // 0's was looking, so the sighting still names seat 0.
+    state.citySightings[0] = [
+      { cityId: far.id, col: far.col, row: far.row, name: far.name, ownerId: 0 },
+    ];
+    bumpRevision(state);
+    const drawn = chartTowns(state, 0).find((town) => town.id === far.id)!;
+    expect(drawn.ownerId).toBe(1);
+    expect(drawn.mine).toBe(false);
+    // Razed: the sighting is still there, and the chart does not draw it.
+    state.cities = state.cities.filter((city) => city.id !== far.id);
+    bumpRevision(state);
+    expect(chartTowns(state, 0).some((town) => town.id === far.id)).toBe(false);
   });
 });
 

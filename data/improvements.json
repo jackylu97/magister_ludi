@@ -452,6 +452,7 @@
       "name": "Floating Gardens",
       "emoji": "🪷",
       "chargeCost": 1,
+      "retired": true,
       "requiresTech": "irrigation",
       "yields": {
         "food": 1,
@@ -641,6 +642,20 @@
       },
       "clearsClutter": true,
       "claimsNeighbours": false
+    },
+    "mission": {
+      "name": "Mission",
+      "emoji": "⛪",
+      "chargeCost": 1,
+      "greatPerson": "apostle",
+      "yields": {
+        "food": 0,
+        "production": 0,
+        "gold": 0
+      },
+      "clearsClutter": false,
+      "claimsNeighbours": false,
+      "note": "An apostle raises a mission on land that no empire owns. It presses the apostle's religion on the towns around it, more weakly than a town that follows, but much further. It pays no yields. A pillage destroys it, and no worker can repair it. If an empire's borders grow over it, it stays and keeps pressing; that empire's worker can take it out or build over it."
     },
     "forestGarden": {
       "name": "Forest Garden",

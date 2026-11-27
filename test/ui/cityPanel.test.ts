@@ -134,11 +134,12 @@ describe('the hover card: every preview line, the sim’s own label', () => {
     // at the eye while staying in the fold.
     expect(lines.map((line) => line.source).slice(1)).toEqual(['Multipliers and rounding']);
 
-    const hover = lines.map(previewLineText);
+    const hover = lines.map((line) => previewLineText(line));
     expect(hover).toHaveLength(2);
-    // The sim's own label, printed exactly as it labelled it — never reworded
-    // or re-derived by the panel.
-    expect(hover[0]).toBe(`${lines[0]!.source} +2⚙`);
+    // The sim's own label, printed exactly as it labelled it, never reworded
+    // or re-derived by the panel. The figures come first, as on a hex's card
+    // (the user, 2026-11-27).
+    expect(hover[0]).toBe(`+2⚙ ${lines[0]!.source}`);
     expect(hover[0]).toContain(beliefDef('godOfTheForge').name);
     expect(hover[1]).toBe('Multipliers and rounding');
   });
@@ -146,10 +147,10 @@ describe('the hover card: every preview line, the sim’s own label', () => {
   it('prints no line at all without the belief', () => {
     const state = flatState();
     const city = plant(state, 0, 8, 5);
-    expect(explainBuildingPreview(state, city, 'barracks').map(previewLineText)).toEqual([]);
+    expect(explainBuildingPreview(state, city, 'barracks').map((line) => previewLineText(line))).toEqual([]);
   });
 
-  it('joins a source and its figures with one space, and a figure-less line — the reconciliation floor, say — with none', () => {
+  it('joins the figures and the source with one space, a figure-less line with none, and a cause after a middle dot', () => {
     // `previewPays` never lets a line worth *nothing* into the sim's list, but
     // since 2026-09-08 (ruling ddd — the writ) it does let through a line worth
     // a tenth of a hammer, which `roundYield` prints as no figure at all: the
@@ -161,7 +162,13 @@ describe('the hover card: every preview line, the sim’s own label', () => {
     );
     expect(
       previewLineText({ source: 'Granary', food: 3, production: 0, gold: 0, science: 0, culture: 0, faith: 0 }),
-    ).toBe('Granary +3🌾');
+    ).toBe('+3🌾 Granary');
+    expect(
+      previewLineText(
+        { source: 'Smithy', food: 0, production: 2, gold: 0, science: 0, culture: 0, faith: 0, hexes: 2 },
+        '2 worked hexes',
+      ),
+    ).toBe('+2⚙ Smithy · 2 worked hexes');
   });
 });
 

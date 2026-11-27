@@ -241,7 +241,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | Currency | 100 | The Wheel | Trader *(never built — comes with a route bought in gold)* | Market, **The Mausoleum** | Rite of Plenty · renewals: Plantation +1💰 |
 | Epic Poetry | 100 | Writing | — | Amphitheater, **The Theatre of Dionysus**, Heroic Epic ‡ | Ancestor Rites |
 | Code of Laws | 190 | Chronology | — | Imperial Throne ‡, **The Library of Ashurbanipal**, **The Weiyang Palace**, *Pageants* (project) | — |
-| Irrigation | 190 | Chronology, Bronze Panoply | — | Garden, **Petra** | workers may build Floating Gardens · renewals: Farm +1🌾 on fresh water |
+| Irrigation | 190 | Chronology, Bronze Panoply | — | Garden, **Petra** | renewals: Farm +1🌾 on fresh water |
 | Siegecraft | 190 | Bronze Panoply | Bowman | Stone Walls, **The Iron Pillar** | Siege |
 | The High Temple | 190 | Epic Poetry | Prophet | Temple, The Basilica, High Temple ‡, **Solomon's Temple** | — |
 | Wayfinding | 190 | Sailing, Currency | Bireme, War Galley | Harbour, **The Colossus** | Sea Legs |
@@ -250,6 +250,8 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 - **Bronze Panoply** — *Your spearmen become phalanxes and your warriors become swordsmen, if you have improved copper or obsidian.*
 - **Chronology** — *You may spend faith to draw a new hand of Orders in place of the one you were offered.*
+- **Currency** — Trade routes +1
+- **Currency** — *Your empire can run another trade route, even before it builds a Market.*
 - **Epic Poetry** — *Great people come only after you research this. Renown you earn before then is kept.*
 - **Code of Laws** — Authority capacity +3
 - **Code of Laws** — *Your empire can govern more cities.*

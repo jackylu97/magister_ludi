@@ -98,6 +98,9 @@ const INTEGER_LEAVES = [
   'war.musterRadius',
   'war.escortRadius',
   'war.refusalMemoryTurns',
+  // The ruling of 2026-11-27 (`docs/flags.md` part J): turns a bot waits
+  // before it offers a player the same goods again.
+  'war.refusedDealCooldownTurns',
   'war.siegePiecesWanted',
   'war.siegeWithin',
   'war.goalTowns',

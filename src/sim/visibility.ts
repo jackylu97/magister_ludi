@@ -6,7 +6,8 @@
  *
  *   0 `hidden`    never seen. **Terra Incognita** — the blank chart.
  *   1 `explored`  seen once, not seen now. The terrain is remembered; nothing
- *                 that moves is.
+ *                 that moves is. Towns and borders on it show as they are now
+ *                 (`townKnownTo`).
  *   2 `visible`   seen right now, by a unit or a city or a border.
  *
  * `explored` is monotone and that is load-bearing: a tile that has been walked
@@ -78,18 +79,22 @@ export const VISIBLE = 2;
 type VisibilityLevel = typeof HIDDEN | typeof EXPLORED | typeof VISIBLE;
 
 /**
- * A city as some player last saw it.
+ * A city as some player last saw it with their own eyes.
  *
- * The whole of "city memory": a banner on an explored-but-unwatched site should
- * still say what was there, dimmed, exactly as a paper chart keeps the town it
- * was drawn with. Kept per player and per city rather than as a flag on the city
- * itself, because two empires remember different things about the same town —
- * one may have watched it change hands and the other may not.
+ * Since the user's ruling of 2026-11-27 (`docs/flags.md`, part F) no surface
+ * draws a town from this record. A town on explored ground is drawn as it is
+ * now (`townKnownTo`), so the board, the banners and the charts read the live
+ * town and not this memory.
  *
- * Deliberately minimal: where it was, what it was called, whose it was. Not its
- * size, not its buildings, not its garrison. A remembered city is a name on a
- * map, and a memory that grew richer than that would be the interface quietly
- * telling the player things nobody scouted.
+ * The record is still written on every sweep, for two reasons:
+ *
+ *   · two rules still read it: the "foreign cities you have sighted" count a
+ *     card can pay on (`sightedCities` in `statecraft/evaluator.ts`, with its
+ *     twin in `sightFigures`), and clause 2 of `hasMetSeat` (`diplomacy.ts`);
+ *   · it is part of `GameState`, so writing it as before keeps every state the
+ *     same as it was.
+ *
+ * Where the town was, what it was called, and whose it was. Nothing more.
  */
 export interface CitySighting {
   cityId: number;
@@ -189,6 +194,33 @@ export function isExploredBy(
   row: number,
 ): boolean {
   return visibilityAt(state, playerId, col, row) !== HIDDEN;
+}
+
+/**
+ * Whether this seat knows of a town: the town stands on a hex the seat has
+ * explored.
+ *
+ * The fog rule for towns since the user's ruling of 2026-11-27 (`docs/flags.md`,
+ * part F), which copies Civilization V. On explored ground a town shows as it
+ * is now, in sight or not: a town founded there appears, a captured town shows
+ * its new owner, and a razed town is gone. Unexplored ground stays unknown.
+ *
+ * A seat's own towns are always known, because a town lights its own hex for
+ * its owner (`sweepSight`). What stays hidden out of sight is the pieces, and
+ * through them the garrison, the health and the siege; each surface keeps
+ * those behind `isVisibleTo`.
+ */
+export function townKnownTo(
+  state: GameState,
+  playerId: number,
+  city: { col: number; row: number },
+): boolean {
+  return isExploredBy(state, playerId, city.col, city.row);
+}
+
+/** Every town this seat knows of (`townKnownTo`), in `state.cities` order. */
+export function knownTowns(state: GameState, playerId: number): City[] {
+  return state.cities.filter((city) => townKnownTo(state, playerId, city));
 }
 
 /** What this player remembers of a city, or `null` if they never saw it. */
@@ -509,7 +541,7 @@ export function recomputeVisibilityFor(
 /**
  * Folds what is visible right now into this player's memory of cities.
  *
- * Three rules, and each one is a thing the board has to be able to draw:
+ * No surface draws from this memory now (see `CitySighting`). Three rules:
  *
  *   · a city standing on a currently-visible tile is (re)recorded, so a town
  *     that changed hands under watch is remembered under its new flag.

@@ -499,6 +499,14 @@ export interface BuildingPreviewLine {
   building?: BuildingId;
   /** The card that paid this, or absent. */
   card?: CardId;
+  /**
+   * For a line of the ground (step 3 of `explainBuildingPreview`): how many of
+   * the hexes the town works this line changes. Absent on every other line.
+   * The build card prints it as the line's cause ("3 worked hexes with a
+   * Mine"), so the count is the sim's own and never a number the card works
+   * out.
+   */
+  hexes?: number;
   food: number;
   production: number;
   gold: number;
@@ -671,6 +679,12 @@ export function explainBuildingPreview(
   //    lands: per worked tile, per source, summed. Only `add` entries can
   //    differ (terrain and features do not care what has been built), which is
   //    what makes a diff by source exact rather than approximate.
+  //
+  //    Both sides are summed by source per hex before the diff, for the reason
+  //    step 2 sums by key: one source may put two lines on one hex, and
+  //    subtracting the whole "before" sum from each "after" line counted it
+  //    twice. Each line also counts the hexes it changes (`hexes`), which is
+  //    the cause the build card prints beside it.
   const groundBefore = cityContext(state, city);
   const groundAfter = cityContext(state, ghost);
   const ground = new Map<string, BuildingPreviewLine>();
@@ -679,16 +693,21 @@ export function explainBuildingPreview(
     const tile = getTileAt(state.map, cell.col, cell.row);
     if (!tile) continue;
     const was = addsBySource(explainTileYield(tile, groundBefore));
-    for (const entry of explainTileYield(tile, groundAfter)) {
-      if (entry.kind !== 'add') continue;
-      let line = ground.get(entry.source);
+    for (const [source, sum] of addsBySource(explainTileYield(tile, groundAfter))) {
+      let line = ground.get(source);
       if (!line) {
-        line = emptyPreviewLine(entry.source);
-        ground.set(entry.source, line);
-        order.push(entry.source);
+        line = { ...emptyPreviewLine(source), hexes: 0 };
+        ground.set(source, line);
+        order.push(source);
       }
-      const old = was.get(entry.source);
-      for (const key of CITY_YIELD_KEYS) line[key] += entry[key] - (old?.[key] ?? 0);
+      const old = was.get(source);
+      let changed = false;
+      for (const key of CITY_YIELD_KEYS) {
+        const diff = sum[key] - (old?.[key] ?? 0);
+        if (diff !== 0) changed = true;
+        line[key] += diff;
+      }
+      if (changed) line.hexes = (line.hexes ?? 0) + 1;
     }
   }
   for (const source of order) {

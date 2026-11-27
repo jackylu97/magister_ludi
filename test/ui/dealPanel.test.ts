@@ -154,7 +154,7 @@ describe('the two columns', () => {
     expect(model.yours.strategics[0]!.error).toBeNull();
   });
 
-  it('drops a lent seam out of the giver’s column and into the receiver’s', () => {
+  it('drops a lent seam out of the giver’s column, and keeps it out of the receiver’s', () => {
     const state = bench();
     const mine = town(state, 0, 3, 4);
     town(state, 1, 10, 4);
@@ -175,7 +175,11 @@ describe('the two columns', () => {
     // The list *is* the gate: a seam already promised away is not in the
     // column at all, so there is nothing to grey.
     expect(model.yours.luxuries).toEqual([]);
-    expect(model.theirs.luxuries.map((row) => row.label)).toEqual(['Silk']);
+    // The Bors hold it only on loan, so it is not on their side of the table
+    // either (the user, 2026-11-27, docs/flags.md part K). Before that ruling
+    // it was a row the reducer refused.
+    expect(model.theirs.luxuries).toEqual([]);
+    expect(dealSideError(state, 1, 0, { luxuries: ['silk'] }, false)).not.toBeNull();
   });
 
   it('greys the right of way and names the technology, on both sides', () => {
@@ -448,18 +452,19 @@ describe('a seat under The Forbidden Silks (batch DT7)', () => {
   });
 });
 
-// --- the luxury rule (batch SS4) ----------------------------------------------
+// --- the luxury rule (batch SS4, and part K of 2026-11-27) -----------------------
 
 /**
- * The luxury rule in the deal table (the user, 2026-11-16, ruled as option 1 in
- * `docs/plans/ui-critique-2026-10-16.md`): a luxury is not shown when both
- * sides have their own copy; it is shown greyed, with who lent it and the turns
- * left, when the other side has it only on loan; it is shown as usual when the
- * other side does not have it. A giver's borrowed copy cannot be lent on (the
- * ruling "A borrowed luxury cannot be lent on", `docs/flags.md`):
- * `dealSideError` asks `lendableCopies`, which counts only the copies the giver
- * owns, so a row whose only copy is borrowed is refused in the reducer's words,
- * with a line saying where the copy came from.
+ * The luxury rule in the deal table. A luxury is not shown when both sides
+ * have their own copy, and the tray names it (the user, 2026-11-16, ruled as
+ * option 1 in `docs/plans/ui-critique-2026-10-16.md`). A luxury either side
+ * holds only on loan is not shown either, and is not named (the user,
+ * 2026-11-27, `docs/flags.md` part K: "Luxuries on loan should just not show on
+ * the trade screen"). Before that ruling the receiver's loan was a greyed row
+ * and the giver's borrowed copy a refused one. The reducer still refuses a
+ * borrowed copy (the ruling "A borrowed luxury cannot be lent on"), so the
+ * table and the reducer agree. A luxury the other side does not have is shown
+ * as usual.
  */
 describe('the luxury rule', () => {
   /** Three seats: Ada (0) and Bors (1) at the table, Cyd (2) a third empire. */
@@ -519,80 +524,56 @@ describe('the luxury rule', () => {
     expect(model.yours.stock).toEqual({ kinds: 1, copies: 1 });
   });
 
-  it('greys a luxury the other side holds only on loan, with the lender and the turns left', () => {
+  it('leaves off a luxury the other side holds only on loan, and does not name it', () => {
     const { state, ada, cyd } = setUp();
     giveSilk(state, ada, 1, 2);
     giveSilk(state, cyd, 12, 5);
     lend(state, 2, 1, 4);
-    const row = silk(dealPanel(state, 0, 1).yours.luxuries)!;
-    expect(row.onLoan).toEqual({
-      head: 'They have it only on loan',
-      parts: [{ from: 'from the Cyd', turns: '4 turns left' }],
-    });
-    // Still chosen like any row the reducer accepts: the loan will end.
-    expect(row.error).toBeNull();
-    expect(row.borrowed).toBeUndefined();
+    const model = dealPanel(state, 0, 1);
+    expect(silk(model.yours.luxuries)).toBeUndefined();
+    expect(model.yours.hidden).toEqual([]);
+    // The column's head still counts what the empire holds.
+    expect(model.yours.stock).toEqual({ kinds: 1, copies: 1 });
   });
 
-  it('says "from you" when the loan is the seat’s own, and words one turn as one', () => {
+  it('leaves it off when the loan is the seat’s own', () => {
     const { state, ada } = setUp();
     giveSilk(state, ada, 1, 2);
     giveSilk(state, ada, 3, 3);
     lend(state, 0, 1, 1);
-    const row = silk(dealPanel(state, 0, 1).yours.luxuries)!;
-    expect(row.onLoan).toEqual({
-      head: 'They have it only on loan',
-      parts: [{ from: 'from you', turns: '1 turn left' }],
-    });
-    expect(row.error).toBeNull();
+    expect(silk(dealPanel(state, 0, 1).yours.luxuries)).toBeUndefined();
   });
 
-  it('greys their column too when the seat holds the luxury only on loan', () => {
+  it('leaves their luxury off when the seat holds it only on loan', () => {
     const { state, bors, cyd } = setUp();
     giveSilk(state, bors, 8, 2);
     giveSilk(state, cyd, 12, 5);
     lend(state, 2, 0, 6);
-    const row = silk(dealPanel(state, 0, 1).theirs.luxuries)!;
-    expect(row.onLoan).toEqual({
-      head: 'You have it only on loan',
-      parts: [{ from: 'from the Cyd', turns: '6 turns left' }],
-    });
-    expect(row.error).toBeNull();
+    const model = dealPanel(state, 0, 1);
+    expect(silk(model.theirs.luxuries)).toBeUndefined();
+    expect(model.theirs.hidden).toEqual([]);
   });
 
   it('shows a luxury the other side does not have as an ordinary row', () => {
     const { state, ada } = setUp();
     giveSilk(state, ada, 1, 2);
     const row = silk(dealPanel(state, 0, 1).yours.luxuries)!;
-    expect(row.onLoan).toBeUndefined();
     expect(row.borrowed).toBeUndefined();
     expect(row.error).toBeNull();
   });
 
-  it('refuses a copy the giver only borrowed, in the reducer’s own words, and says where it came from', () => {
+  it('leaves off a copy the giver only borrowed, which the reducer refuses to lend on', () => {
     // The user's ruling, "A borrowed luxury cannot be lent on" (`docs/flags.md`):
-    // the reducer refuses it, and the chip says so with the reducer's sentence.
+    // the reducer refuses it, and the table does not offer it.
     const { state, cyd } = setUp();
     giveSilk(state, cyd, 12, 5);
     lend(state, 2, 0, 5);
-    const refusal = dealSideError(state, 0, 1, { luxuries: ['silk'] }, false);
-    expect(refusal).not.toBeNull();
-    const row = silk(dealPanel(state, 0, 1).yours.luxuries)!;
-    expect(row.error).toBe(refusal);
-    expect(row.spare).toBe(0);
-    expect(row.borrowed).toEqual({
-      head: 'Your copy is on loan',
-      parts: [{ from: 'from the Cyd', turns: '5 turns left' }],
-    });
-    // And from their side: the Bors' only silk is a loan from the Cyd, refused
-    // to them in their own words.
-    const back = dealPanel(state, 1, 0);
-    const theirs = silk(back.theirs.luxuries)!;
-    expect(theirs.error).toBe(dealSideError(state, 0, 1, { luxuries: ['silk'] }, false));
-    expect(theirs.borrowed).toEqual({
-      head: 'Their copy is on loan',
-      parts: [{ from: 'from the Cyd', turns: '5 turns left' }],
-    });
+    expect(dealSideError(state, 0, 1, { luxuries: ['silk'] }, false)).not.toBeNull();
+    const model = dealPanel(state, 0, 1);
+    expect(silk(model.yours.luxuries)).toBeUndefined();
+    expect(model.yours.hidden).toEqual([]);
+    // And from their side: the Bors' screen does not offer them Ada's borrowed silk.
+    expect(silk(dealPanel(state, 1, 0).theirs.luxuries)).toBeUndefined();
   });
 
   it('counts only the owned copy as one to give, beside a borrowed one', () => {
@@ -629,44 +610,56 @@ describe('the luxury rule', () => {
     lend(state, 2, 0, 3);
     expect(resourceHold(state, 0, 'silk')).toEqual({ own: 1, loans: [{ lenderId: 2, turnsLeft: 3 }] });
     expect(resourceHold(state, 1, 'silk')).toEqual({ own: 0, loans: [] });
-    expect(luxuryRowShow({ own: 1, loans: [] })).toBe('hidden');
-    expect(luxuryRowShow({ own: 0, loans: [{ lenderId: 2, turnsLeft: 3 }] })).toBe('onLoan');
-    expect(luxuryRowShow({ own: 0, loans: [] })).toBe('open');
-    // The words carry no identifier, and the turns are their own figure.
-    const note = loanNote(state, 0, 1, 1, [{ lenderId: 2, turnsLeft: 3 }], 'receiver');
-    expect(note.head).not.toMatch(/\d/);
+    const owns = { own: 1, loans: [] };
+    const none = { own: 0, loans: [] };
+    const borrows = { own: 0, loans: [{ lenderId: 2, turnsLeft: 3 }] };
+    const both = { own: 1, loans: [{ lenderId: 2, turnsLeft: 3 }] };
+    expect(luxuryRowShow(owns, owns)).toBe('hidden');
+    expect(luxuryRowShow(owns, borrows)).toBe('onLoan');
+    expect(luxuryRowShow(borrows, none)).toBe('onLoan');
+    expect(luxuryRowShow(both, none)).toBe('open');
+    expect(luxuryRowShow(owns, none)).toBe('open');
   });
 
-  it('draws a greyed row pressable, and a refused row with the reducer’s words', () => {
+  it('words a borrowed copy from the seat’s side, with each loan’s turns as a figure', () => {
+    const { state } = setUp();
+    expect(loanNote(state, 0, 1, 0, [{ lenderId: 1, turnsLeft: 1 }])).toEqual({
+      head: 'Your copy is on loan',
+      parts: [{ from: 'from them', turns: '1 turn left' }],
+    });
+    const theirs = loanNote(state, 0, 1, 1, [
+      { lenderId: 0, turnsLeft: 6 },
+      { lenderId: 2, turnsLeft: 4 },
+    ]);
+    // The words carry no identifier, and the turns are their own figure.
+    expect(theirs.head).not.toMatch(/\d/);
+    expect(loanSentence(theirs)).toBe('Their copy is on loan from you · 6 turns left; from the Cyd · 4 turns left');
+    expect(loanTurnsMark(4)).toBe('4t');
+  });
+
+  it('draws no luxury token greyed for a loan: a row is offered or it is not there', () => {
     const screen = uiSource('diplomacyScreen.ts');
     expect(screen).toContain('const error = dealSideError(state, giverId, receiverId, { luxuries: [holding.id] }, war);');
-    // Greyed is a look, not a lock: only `error` disables the token. The shelf
-    // reads `onLoan` for the token's look and its hover, never for whether it
-    // can be pressed.
+    expect(screen).toContain("if (show === 'onLoan') continue;");
     const shelf = braceBody(screen, '  function drawShelf(');
-    expect(shelf).toContain('greyed: choice.onLoan !== undefined');
-    expect(shelf).toContain('titles.push(loanSentence(choice.onLoan));');
+    expect(shelf).not.toContain('greyed');
+    expect(shelf).not.toContain('onLoan');
     const token = between(screen, '  function drawToken(', '  function drawShelf(');
-    expect(token).toContain("${extra.greyed === true ? ' is-greyed' : ''}");
+    expect(token).not.toContain('is-greyed');
     expect(token).toContain("if (error !== null) {\n      token.setAttribute('aria-disabled', 'true');");
     expect(token.match(/aria-disabled/g)).toHaveLength(1);
-    expect(token).not.toMatch(/greyed[^\n]*(disabled|aria-disabled)/);
+    expect(uiSource('diplomacyScreen.css')).not.toContain('is-greyed');
   });
 
-  it('carries the turns left for the chip, and names the luxuries it leaves off (batch SS6)', () => {
+  it('names in the tray only the luxuries both sides own (batch SS6)', () => {
     const { state, ada, bors, cyd } = setUp();
     giveSilk(state, ada, 1, 2);
     giveSilk(state, ada, 3, 3);
     giveSilk(state, cyd, 12, 5);
     lend(state, 0, 1, 6);
     lend(state, 2, 1, 4);
-    const row = silk(dealPanel(state, 0, 1).yours.luxuries)!;
-    // Two loans to them: the chip prints the one that ends first.
-    expect(row.onLoanTurns).toBe(4);
-    expect(loanTurnsMark(row.onLoanTurns!)).toBe('4t');
-    expect(loanSentence(row.onLoan!)).toBe(
-      'They have it only on loan from you · 6 turns left; from the Cyd · 4 turns left',
-    );
+    // Two loans to them: silk is left off Ada's column and not named.
+    expect(dealPanel(state, 0, 1).yours.hidden).toEqual([]);
     // Bors with a copy of his own: silk leaves Ada's column, and the tray says so.
     giveSilk(state, bors, 8, 2);
     const model = dealPanel(state, 0, 1);

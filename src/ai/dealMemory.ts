@@ -28,6 +28,12 @@
  *     stamp compared against `state.turn` in the reading — nothing ticks, the
  *     same discipline `TimedEffect` keeps one system over.
  *
+ * **A second, coarser reading for a human receiver** (the user's ruling of
+ * 2026-11-27, `docs/flags.md` part J): a bot does not offer a player a deal
+ * of the same goods each way again for `ai.war.refusedDealCooldownTurns`
+ * turns, whatever the copies, the coin or the board (`readRefusedDealCooldown`).
+ * It reads the same records, so it adds nothing to the save either.
+ *
  * **A save loaded mid-game forgets, and that is accepted.** `loadGame` replays
  * the log into a *new* state object, so the `WeakMap` finds nothing and the
  * seat writes its paper once more; the rival sends it back once more, and the
@@ -62,6 +68,11 @@ interface RefusalRecord {
   paper: string;
   /** The same paper with the coin lines taken out — see `sweetened`. */
   substance: string;
+  /**
+   * The kinds of goods each way, with no copies and no coin (`kindsKey`).
+   * Read by the player cooldown, `readRefusedDealCooldown`.
+   */
+  kinds: string;
   /** True when the writer's side carried coin: this was already a sweetened paper. */
   sweetened: boolean;
   /** What the refuser held that the paper asks after (`holdingsKey`). */
@@ -138,6 +149,23 @@ function paperKey(give: DealTerms, take: DealTerms): string {
 function substanceKey(give: DealTerms, take: DealTerms): string {
   const bare = (terms: DealTerms): DealTerms => ({ ...terms, gold: 0, goldPerTurn: 0 });
   return paperKey(bare(give), bare(take));
+}
+
+/**
+ * **The kinds of goods each way**: the resource ids, the right of way and the
+ * towns, with the copies and the coin left out. This is the key of the player
+ * cooldown (the user's ruling of 2026-11-27, `docs/flags.md` part J): a deal
+ * of the same goods each way is the same deal, whatever the number of copies
+ * and whatever gold rides on it. Sorted, as `termsKey` is, so the order the
+ * goods are written in does not matter.
+ */
+function kindsKey(give: DealTerms, take: DealTerms): string {
+  const kinds = (terms: DealTerms): string[] => [
+    ...loanedResources(terms).map((id) => `res:${id}`),
+    ...(terms.openBorders === true ? ['openBorders'] : []),
+    ...(terms.cities ?? []).map((city) => `town:${city}`),
+  ].sort();
+  return `${kinds(give).join(',')}»${kinds(take).join(',')}`;
 }
 
 /** Did the writer's side carry coin? Then the paper was already a sweetened one. */
@@ -222,6 +250,7 @@ function refusalOf(state: GameState, row: DealProposal): RefusalRecord {
     to: row.to,
     paper: paperKey(row.give, row.take),
     substance: substanceKey(row.give, row.take),
+    kinds: kindsKey(row.give, row.take),
     sweetened: carriesCoin(row.give),
     holdings: holdingsKey(state, row.to, row.give, row.take),
     turn: state.turn,
@@ -304,6 +333,40 @@ export function readDealRefusal(
     }
   }
   return reading;
+}
+
+/**
+ * **The player cooldown** (the user's ruling of 2026-11-27, `docs/flags.md`
+ * part J): the latest turn on which `to` sent back a deal from `by` with the
+ * same kinds of goods each way (`kindsKey`), if that turn is fewer than
+ * `cooldownTurns` turns ago, or `null`.
+ *
+ * Unlike `readDealRefusal`, it ignores the copies, the coin and the holdings
+ * of the receiver, so neither a sweetened copy nor a change on the board
+ * opens the deal again before the turns have passed. A lapsed offer is a
+ * refusal here too, because `pendingLapses` banks it as one. The turn of the
+ * refusal is absolute and compared against `state.turn`; nothing counts down.
+ * `cooldownTurns` is the seat's own `ai.war.refusedDealCooldownTurns`.
+ */
+export function readRefusedDealCooldown(
+  state: GameState,
+  by: number,
+  to: number,
+  give: DealTerms,
+  take: DealTerms,
+  cooldownTurns: number,
+): number | null {
+  const memory = MEMORIES.get(state);
+  if (memory === undefined || memory.length === 0) return null;
+  const kinds = kindsKey(give, take);
+  const span = Math.max(0, cooldownTurns);
+  let latest: number | null = null;
+  for (const record of memory) {
+    if (record.by !== by || record.to !== to || record.kinds !== kinds) continue;
+    if (state.turn - record.turn >= span) continue;
+    if (latest === null || record.turn > latest) latest = record.turn;
+  }
+  return latest;
 }
 
 /** How many refusals this game is holding. For tests and a future profiler. */

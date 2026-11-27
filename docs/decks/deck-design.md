@@ -472,7 +472,7 @@ Each entry says what each deck gives the other, which improvements the pair shar
 | Scientific | Strategic resources, mines, quarries, plantations | Academy |
 | Magisterial | None of its own; it reads great-person works of every family, and their arrangement | Landmark |
 
-Unique improvements (terraces, floating gardens) are kept out of these families.
+Unique improvements (such as the terraces) are kept out of these families. The floating gardens were retired on 2026-11-27.
 
 Strategic resources sit on three improvements: **mines** (copper, iron, obsidian, niter), **pastures** (horses) and **camps** (camels, ivory).
 

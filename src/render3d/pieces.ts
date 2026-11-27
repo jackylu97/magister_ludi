@@ -980,10 +980,10 @@ export function unitGhostColor(state: GameState, unit: Unit, seat: number | null
  * over the hex is carrying both. See the module docblock's "The one piece that
  * wears no badge".
  *
- * The gate is `visibleCityBanners`' own, clause for clause, and that is the
- * whole correctness argument: **watched**, never merely explored, because a
- * remembered town's plate carries no garrison at all (an army is not something a
- * chart remembers), so a piece drawn on one must keep the furniture naming it. A
+ * The gate is the garrison row's own (`visibleCityBanners`), and that is the
+ * whole correctness argument: **in sight**, never merely explored, because the
+ * banner of a town out of sight carries no garrison row, so a piece drawn on
+ * one must keep the furniture naming it. A
  * board with no seat — the galleries' omniscient one — has no banners over it
  * either, and returns an empty set rather than hiding tags nothing replaced.
  *

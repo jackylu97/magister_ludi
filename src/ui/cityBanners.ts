@@ -141,7 +141,7 @@
  * the DOM under a town is rewritten when a siege closes and when it lifts, and
  * at no other time — nothing here polls.
  *
- * Whose banners carry it: **every watched town, yours and theirs**, which is
+ * Whose banners carry it: **every town in sight, yours and theirs**, which is
  * the wound's rule and its reason. The pieces that close a ring are pieces on
  * the board, and the board already draws every one of them this seat can see.
  *
@@ -151,14 +151,12 @@
  * condition that can change twice in three turns is not a thing to rebuild a
  * sculpt for.
  *
- * Whose banners carry one: **every watched town, yours and theirs**, which is
- * the size figure's rule and not the ring's. A rival's countdown is that
- * empire's food ledger read off tiles this seat cannot see; a rival's hit points
- * are a fact about a thing this seat is looking at, and the board already draws
- * exactly that bar over every hurt *piece* on the map whoever owns it. A
- * remembered town has none at all — memory keeps a name and a flag (see
- * `rememberedFacts`), and hit points twenty turns stale would be the worst
- * number on this surface to quote as current.
+ * Whose banners carry one: **every town in sight, yours and theirs**. A
+ * rival's countdown is that empire's food ledger read off tiles this seat
+ * cannot see; a rival's hit points are a fact about a thing this seat is
+ * looking at, and the board already draws exactly that bar over every hurt
+ * *piece* on the map whoever owns it. A town out of sight has no bar: its
+ * health is hidden with the pieces that would be fighting over it.
  *
  * The garrison row
  * ----------------
@@ -214,9 +212,8 @@
  * rewritten. The *projection* still runs per drawn frame, which is what the
  * plate has always done — see `reposition`.
  *
- * A **remembered** town carries no row at all. An army is not something a chart
- * remembers, and a twenty-turn-old garrison quoted as current is the worst
- * reading this surface could offer: it is the one a player would march at.
+ * A town **out of sight** carries no row at all. Pieces are hidden out of
+ * sight everywhere on the board, and the row is a list of pieces.
  *
  * Where the plate hangs
  * ---------------------
@@ -234,25 +231,21 @@
  * the camera says it sits at every zoom, where the `-46px` it replaced was right
  * at exactly one.
  *
- * Three states, since fog of war
- * ------------------------------
- * The shape that was predicted here before M8 turned out to be right, and it
- * grew a third case rather than changing:
+ * Two states, since the ruling of 2026-11-27
+ * ------------------------------------------
+ * The user, 2026-11-27 (`docs/flags.md`, part F): "Lets not fade cities that
+ * are out of view, the 'last seen' indicator is confusing and unneeded."
  *
- *   watched     a city on a tile the local seat can see. The banner it always
- *               had, read live from the city itself.
- *   remembered  a city on a tile the seat has *explored* and is not watching.
- *               The banner is drawn from `state.citySightings` — the name and
- *               the flag as they were when last seen — and marked stale, so a
- *               town that has since changed hands or been renamed says what the
- *               player actually knows rather than what is true. No size, and no
- *               production even on your own: a besieged city you cannot see is
- *               not a city you can report the queue of.
- *   unseen      no banner at all.
+ *   known       a town on a hex the local seat has explored (`townKnownTo`).
+ *               The banner is read live from the town, in sight or not: its
+ *               name, its owner and its size as they are now. Out of sight it
+ *               is drawn the same way, with no fade and no mark, but it leaves
+ *               out what the pieces would tell: the health bar, the garrison
+ *               row and the siege mark.
+ *   unknown     a town on ground the seat has never explored: no banner.
  *
- * Your own cities are always watched (a city sees its own centre), so the button
- * half of this is untouched by fog — which is the property that made it safe to
- * add the third state without rewriting the first two.
+ * Your own cities are always in sight (a city sees its own centre), so the
+ * button half of this is untouched by fog.
  *
  * The open city has no banner
  * ----------------------------
@@ -292,7 +285,7 @@ import { type City, type GameState, type Unit, isBarbarian } from '../sim/state'
 import { unitDef, unitHp, unitMaxHp } from '../sim/unitData';
 // The empire's live share of a piece's maximum health — iron's ten points (R2).
 import { unitHealthBonus } from '../sim/resourceEffects';
-import { type CitySighting, isExploredBy, isVisibleTo } from '../sim/visibility';
+import { isVisibleTo, townKnownTo } from '../sim/visibility';
 import { cityDisplayName } from './cityDisplay';
 import { cityMarkDataUri } from '../art/cityMarks';
 // A piece's rank and its chevrons (batch WC3), for the corner chip on a
@@ -423,12 +416,12 @@ interface Banner {
 }
 
 /**
- * What one banner should say, whoever it is about and however it is known.
+ * What one banner should say, whoever it is about, in sight or not.
  *
- * A single shape for the watched case and the remembered one, because the DOM
- * element is the same element: a city that slips out of sight must *become*
- * stale rather than being torn down and rebuilt somewhere else, or every banner
- * on a contested frontier would flicker as the fog breathed.
+ * A single shape for both, because the DOM element is the same element: a town
+ * that slips out of sight loses its bar and its row rather than being torn
+ * down and rebuilt somewhere else, or every banner on a contested frontier
+ * would flicker as the fog breathed.
  */
 interface BannerFacts {
   cityId: number;
@@ -436,28 +429,28 @@ interface BannerFacts {
   row: number;
   name: string;
   ownerId: number;
-  /** Empty on a remembered city: population is not something memory keeps. */
+  /** The town's size now. */
   pop: string;
   /**
    * When the next citizen arrives, or `null` on a banner that has no business
-   * saying — a rival's, and a memory of your own. See "The growth ring".
+   * saying: a rival's. See "The growth ring".
    */
   growth: GrowthRing | null;
   /**
    * The wound on the banner's foot, or `null` for a town that is whole — and
-   * for a remembered one, which keeps no figures at all. See "The wound on the
-   * foot". Not behind the `mine` gate the ring and the queue sit behind: this
-   * is the size figure's kind of fact, not the food ledger's.
+   * for a town out of sight. See "The wound on the foot". Not behind the `mine`
+   * gate the ring and the queue sit behind: this is a fact about a thing this
+   * seat is looking at, not the food ledger's kind of fact.
    */
   health: HealthBar | null;
   /**
    * What is standing on the town's own hex, or `null` for a hex with nothing on
-   * it — and for a remembered town, which keeps no army at all. See "The
+   * it, and for a town out of sight, where pieces are hidden. See "The
    * garrison row".
    *
-   * On the watched side of the `mine` gate for the wound's reason exactly: a
-   * garrison is a thing this seat is *looking at*, and the board already draws
-   * every piece it can see whoever owns it.
+   * Outside the `mine` gate for the wound's reason exactly: a garrison in sight
+   * is a thing this seat is *looking at*, and the board already draws every
+   * piece it can see whoever owns it.
    */
   garrison: GarrisonRow | null;
   production: string;
@@ -480,8 +473,7 @@ interface BannerFacts {
    *
    * Beside the wound rather than behind the `mine` gate, and for the wound's
    * reason: a ring of enemies round a town is a thing this seat is *looking
-   * at*. False on a remembered one, which keeps no conditions — a siege
-   * twenty turns stale may have been lifted, lost or won.
+   * at*. False out of sight, where the pieces that make a siege are hidden.
    */
   besieged: boolean;
   /**
@@ -489,15 +481,12 @@ interface BannerFacts {
    * batch WC1). The DOM half of the torch the board flies under the banner's
    * fly (`CityLook.unrest`).
    *
-   * On the siege mark's side of the `mine` gate, and for the board's reason:
-   * the flag over every town this seat can see already flies the torch, so the
-   * label beside it says the same. False on a remembered town, which keeps no
-   * conditions — unrest twenty turns stale may long since have settled.
+   * Outside the `mine` gate, and for the board's reason: the flag over every
+   * town this seat knows of already flies the torch (`CityLook.unrest`), so the
+   * label beside it says the same, in sight or not.
    */
   unrest: boolean;
   mine: boolean;
-  /** Drawn from `citySightings` rather than from the city itself. */
-  stale: boolean;
 }
 
 /**
@@ -847,20 +836,25 @@ export function selectedRim(ink: number): string {
 }
 
 /**
- * What a live, watched city's banner says.
+ * What a known town's banner says, read live from the town.
+ *
+ * `inSight` is false for a town on explored ground the seat cannot see now. It
+ * is drawn the same way, without the three things the pieces would tell: the
+ * health bar, the garrison row and the siege mark.
  *
  * Production and its turn estimate are computed from the same functions the
  * city panel and the simulation use, so a banner can never promise a turn
  * count the panel disagrees with.
  */
-function watchedFacts(
+function townFacts(
   state: GameState,
   city: City,
   mine: boolean,
   seat: number,
   garrison: readonly Unit[],
   selectedUnitId: number | null,
-  besieged: boolean,
+  besieged: () => boolean,
+  inSight: boolean,
 ): BannerFacts {
   const facts: BannerFacts = {
     cityId: city.id,
@@ -870,23 +864,23 @@ function watchedFacts(
     ownerId: city.ownerId,
     pop: `${city.population}`,
     growth: null,
-    // On this side of the `mine` gate, deliberately: a town's hurt is a fact
-    // about a thing this seat is watching, exactly like the size figure, and
-    // the board already draws the same bar over every hurt piece it can see
-    // whoever owns it. See "The wound on the foot".
-    health: cityHealthBar(city, state),
-    // On this side of the gate for the wound's reason exactly — a garrison is a
-    // thing this seat is watching. See "The garrison row".
-    garrison: garrisonRow(state, garrison, seat, selectedUnitId),
+    // Outside the `mine` gate, deliberately: a town's hurt is a fact about a
+    // thing this seat is looking at, and the board already draws the same bar
+    // over every hurt piece it can see whoever owns it. See "The wound on the
+    // foot".
+    health: inSight ? cityHealthBar(city, state) : null,
+    // For the wound's reason: a garrison in sight is a thing this
+    // seat is looking at. See "The garrison row".
+    garrison: inSight ? garrisonRow(state, garrison, seat, selectedUnitId) : null,
     production: '',
     puppet: mine && city.puppet === true,
     // Read off the sweep's own field rather than asked here, so the whole
-    // refresh builds one field per empire — see "The siege mark".
-    besieged,
+    // refresh builds one field per empire — see "The siege mark". Asked only
+    // in sight, so a town out of sight builds no field.
+    besieged: inSight && besieged(),
     // Presence of the record is the state. See `BannerFacts.unrest`.
     unrest: city.unrest !== undefined,
     mine,
-    stale: false,
   };
   if (!mine) return facts;
 
@@ -915,62 +909,11 @@ function watchedFacts(
 }
 
 /**
- * What a remembered city's banner says: its name and its flag as they were,
- * and nothing else.
- *
- * No population, no growth, no hurt and no production even on your own city,
- * because none of the four is a thing a chart remembers — a size on a banner over
- * ground nobody is watching would be the interface quoting a number twenty
- * turns stale as though it were current, and a countdown there would be worse:
- * it would be counting. The name and the flag are exactly what a paper map
- * keeps.
- */
-function rememberedFacts(state: GameState, sighting: CitySighting, mine: boolean): BannerFacts {
-  return {
-    cityId: sighting.cityId,
-    col: sighting.col,
-    row: sighting.row,
-    // Checked against the *current* capital (see `cityDisplayName`), not the
-    // sighting's own stale facts: the palace is live state, so a remembered
-    // town still gets a true star, never a stale one.
-    name: cityDisplayName(state, {
-      id: sighting.cityId,
-      ownerId: sighting.ownerId,
-      name: sighting.name,
-    }),
-    ownerId: sighting.ownerId,
-    pop: '',
-    growth: null,
-    // Nor its hurt: a sighting is a name and a flag, and a bar drawn from a
-    // twenty-turn-old assault would be the interface reporting a siege that may
-    // already have been lifted or lost.
-    health: null,
-    // Nor what was standing in it. An army is not something a chart remembers,
-    // and a twenty-turn-old garrison quoted as current is the worst reading on
-    // this surface — it is the one a player would march at.
-    garrison: null,
-    production: '',
-    // A memory keeps a name and a flag and nothing else — see the docblock. Who
-    // governs a town this seat has not looked at in twenty turns is exactly the
-    // kind of figure that would be stale and read as current.
-    puppet: false,
-    // Nor whether it is cut off. A siege is where armies are standing *now*,
-    // and a memory of one is the reading a player would march at.
-    besieged: false,
-    // Nor whether it is in unrest, for the siege's reason.
-    unrest: false,
-    mine,
-    stale: true,
-  };
-}
-
-/**
- * Every banner that should be on screen: the rule per city is one of three
- * (see the module docblock's "Three states"), asked of the simulation's own
- * visibility rather than re-derived here, plus the one further exclusion —
- * `hiddenCityId`'s banner is left out no matter which of the three it would
- * otherwise be, because its name is on a panel instead (see "The open city
- * has no banner").
+ * Every banner that should be on screen: every town the seat knows of (see the
+ * module docblock's "Two states"), asked of the simulation's own visibility
+ * rather than re-derived here, plus one further exclusion: `hiddenCityId`'s
+ * banner is left out, because its name is on a panel instead (see "The open
+ * city has no banner").
  *
  * Exported and pure — `state`, `seat` and `hiddenCityId` are plain arguments
  * rather than closures — so the derivation can be pinned by a test with no
@@ -989,7 +932,6 @@ export function visibleCityBanners(
   garrisons: ReadonlyMap<number, Unit[]> = garrisonsByCell(state),
 ): BannerFacts[] {
   const facts: BannerFacts[] = [];
-  const shown = new Set<number>();
   // One siege field per empire that owns a banner on screen, built the first
   // time one of its towns is asked about and kept for the rest of the sweep —
   // `tileOwnerField`'s bargain, one surface up. `underSiege` is derived from
@@ -1006,29 +948,20 @@ export function visibleCityBanners(
   };
 
   for (const city of state.cities) {
-    if (!isVisibleTo(state, seat, city.col, city.row)) continue;
-    shown.add(city.id);
+    if (!townKnownTo(state, seat, city)) continue;
     if (city.id === hiddenCityId) continue;
     facts.push(
-      watchedFacts(
+      townFacts(
         state,
         city,
         city.ownerId === seat,
         seat,
         garrisons.get(tileIndex(state.map, city.col, city.row)) ?? [],
         selectedUnitId,
-        besieged(city),
+        () => besieged(city),
+        isVisibleTo(state, seat, city.col, city.row),
       ),
     );
-  }
-  for (const sighting of state.citySightings[seat] ?? []) {
-    if (shown.has(sighting.cityId)) continue;
-    // A memory of a site the seat has never explored is not reachable — the
-    // sighting was recorded by looking at it — but a hand-edited save could
-    // hold one, and a banner floating over Terra Incognita would be the fog
-    // leaking through the one surface that is meant to respect it.
-    if (!isExploredBy(state, seat, sighting.col, sighting.row)) continue;
-    facts.push(rememberedFacts(state, sighting, sighting.ownerId === seat));
   }
   return facts;
 }
@@ -1600,10 +1533,6 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
 
       const player = state.players[facts.ownerId];
       banner.root.classList.toggle('is-mine', facts.mine);
-      // The stale class is what dims it. A separate class rather than a second
-      // colour, so the styling of "remembered" is one rule in the stylesheet and
-      // applies to the name, the flag rim and the whole card at once.
-      banner.root.classList.toggle('is-stale', facts.stale);
       // **The seat's pair**, through the one door (batch H7): the primary is the
       // plate's rim and the size roundel's ground, the secondary the canton's
       // device. Written outside the signature gate beside the classes above, for
@@ -1661,7 +1590,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
       // "The siege mark".
       const signature = `${facts.pop}|${arcs}|${growth?.label ?? ''}|${wound}|${held}|${
         facts.name
-      }|${facts.production}|${facts.stale ? 1 : 0}|${facts.puppet ? 1 : 0}|${
+      }|${facts.production}|${facts.puppet ? 1 : 0}|${
         facts.besieged ? 1 : 0
       }|${facts.unrest ? 1 : 0}`;
       if (signature !== banner.signature) {
@@ -1674,8 +1603,8 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
         paintUnrestMark(banner.unrest, facts.unrest);
         banner.pop.textContent = facts.pop;
         banner.pop.hidden = facts.pop === '';
-        // A memory keeps neither figure, so the whole box goes rather than
-        // leaving the banner with a hole where a badge used to be. Hidden with
+        // A banner with neither figure loses the whole box rather than keeping
+        // a hole where a badge used to be. Hidden with
         // `display` and not the attribute, because the rules below give this
         // box a `display` of its own and an author rule outranks `[hidden]`.
         banner.size.style.display = facts.pop === '' && growth === null ? 'none' : '';
@@ -1709,10 +1638,8 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
       }
 
       // Rebound every refresh: the seat can change under a banner, and a label
-      // that used to be yours must stop being a button. A remembered city is
-      // never a button either — there is no panel to open on a memory.
-      banner.root.onclick =
-        facts.mine && !facts.stale ? () => onOpenCity(facts.cityId) : null;
+      // that used to be yours must stop being a button.
+      banner.root.onclick = facts.mine ? () => onOpenCity(facts.cityId) : null;
     }
 
     for (const [id, banner] of [...banners]) {

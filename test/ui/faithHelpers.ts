@@ -79,8 +79,8 @@ export const NIPPUR = { col: 17, row: 9 } as const;
  *   Uruk    (4,4)   seat 0's capital, watched — it is its own.
  *   Lagash  (10,6)  seat 1's capital, **watched** by a seat-0 scout standing
  *                   beside it.
- *   Nippur  (17,9)  seat 1's, **remembered**: a scout stood on it, was seen to,
- *                   and left. The sighting survives; the sight does not.
+ *   Nippur  (17,9)  seat 1's, **out of sight**: a scout stood on it and left.
+ *                   The ground stays explored, so the town is known.
  *
  * The distances matter. The holy site reaches Uruk and Lagash and not Nippur,
  * and no two towns are close enough for a following town to press another.
@@ -99,8 +99,8 @@ export const NIPPUR = { col: 17, row: 9 } as const;
  * long-range source, and a trade route is the surgical one: it is a fact about
  * two named towns and touches nothing else on the board (a road would have
  * joined every town to every other and rewritten three ledgers to fix one).
- * Both faiths get one, which is what keeps the leak test a filter doing work
- * rather than a world with nothing in it to leak.
+ * Both faiths get one, so a town out of sight has a rival faith's pressure on
+ * it for the card to show (the user's ruling of 2026-11-27).
  */
 export function faithWorld(): { state: GameState; ours: Religion; theirs: Religion } {
   const state = newGame({

@@ -10,7 +10,7 @@ import { installPaintedSurface, uninstallPaintedSurface } from '../../src/render
 import { foundCityAt } from '../../src/sim/cities';
 import { createMap, getTileAt, tileIndex, type GameMap } from '../../src/sim/map';
 import { type GameState } from '../../src/sim/state';
-import { EXPLORED, VISIBLE, resetVisibility } from '../../src/sim/visibility';
+import { EXPLORED, HIDDEN, VISIBLE, resetVisibility } from '../../src/sim/visibility';
 // @ts-expect-error No declarations for the shared study geometry.
 import { prepareTerrainMap } from '../../src/terrainStudy/surface.js';
 // @ts-expect-error No declarations for the shared study geometry.
@@ -121,7 +121,7 @@ describe('the painted city recipes', () => {
 
     const disposed: InstancedMesh[] = [];
     for (const mesh of pieces) mesh.addEventListener('dispose', () => disposed.push(mesh));
-    f.state.visibility[0]!.fill(EXPLORED);
+    f.state.visibility[0]!.fill(HIDDEN);
     f.build();
     expect(disposed).toHaveLength(pieces.length);
     expect(new Set(disposed)).toEqual(new Set(pieces));
@@ -178,11 +178,18 @@ describe('the painted city recipes', () => {
     expect(cut(f.layer, f.city.id)).toBe(before);
   });
 
-  /** A town out of sight is a town still standing; a town razed is not. */
-  it('holds a hidden town\'s cut and drops a razed one\'s', () => {
+  /**
+   * A town out of sight is drawn as it is in sight (the user's ruling of
+   * 2026-11-27); a town on ground the seat has not explored is not drawn but
+   * keeps its cut; a town razed is not.
+   */
+  it('draws a town out of sight with its cut, holds an unexplored one\'s, and drops a razed one\'s', () => {
     const f = fixture(); f.build();
     const before = cut(f.layer, f.city.id);
     f.state.visibility[0]!.fill(EXPLORED); f.build();
+    expect(f.layer.flagAnchors.has(f.city.id)).toBe(true);
+    expect(cut(f.layer, f.city.id)).toBe(before);
+    f.state.visibility[0]!.fill(HIDDEN); f.build();
     expect(f.layer.flagAnchors.has(f.city.id)).toBe(false);
     f.state.visibility[0]!.fill(VISIBLE); f.build();
     expect(cut(f.layer, f.city.id)).toBe(before);
@@ -192,6 +199,15 @@ describe('the painted city recipes', () => {
     expect(f.layer.placements.every(placement => placement.cityId !== razed)).toBe(true);
     // The other town's cut is untouched by its neighbour's fall.
     expect(f.layer.flagAnchors.has(f.other.id)).toBe(true);
+  });
+
+  /** A town that grows out of sight is re-cut: the board draws it as it is now. */
+  it('re-cuts a town that grows out of sight', () => {
+    const f = fixture(); f.build();
+    const before = cut(f.layer, f.city.id);
+    f.state.visibility[0]!.fill(EXPLORED);
+    f.city.population = 6; f.build();
+    expect(cut(f.layer, f.city.id)).not.toBe(before);
   });
 
   /** One town changing must not re-cut the one next to it. */
@@ -209,8 +225,8 @@ describe('the painted city recipes', () => {
     expect(new Set(f.layer.placements.map(placement => placement.cityId))).toEqual(drawn);
     expect(new Set(f.layer.flagAnchors.keys())).toEqual(drawn);
     expect(new Set(f.layer.cityHeights.keys())).toEqual(drawn);
-    f.state.visibility[0]!.fill(EXPLORED);
-    f.state.visibility[0]![tileIndex(f.state.map, f.city.col, f.city.row)] = VISIBLE;
+    f.state.visibility[0]!.fill(HIDDEN);
+    f.state.visibility[0]![tileIndex(f.state.map, f.city.col, f.city.row)] = EXPLORED;
     f.build();
     expect(new Set(f.layer.placements.map(placement => placement.cityId))).toEqual(new Set([f.city.id]));
     expect([...f.layer.flagAnchors.keys()]).toEqual([f.city.id]);

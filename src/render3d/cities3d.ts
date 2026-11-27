@@ -94,7 +94,7 @@ import { DIRECTION_COUNT, neighborInDirection } from '../sim/water';
 
 import type { TileIcons } from './badges3d';
 import type { BoardGeometry } from './board3d';
-import { type FogLevels, levelAt, seesCell } from './fog3d';
+import { type FogLevels, knowsCell, levelAt } from './fog3d';
 import { hashSigned } from './hash';
 import { InstanceCollector, disposeInstancedGroup } from './instances';
 import {
@@ -369,13 +369,11 @@ export class CityLayer {
     const capitals = capitalIds(state);
 
     for (const city of state.cities) {
-      // A town is drawn only where the seat is watching. A city on ground this
-      // player merely *remembers* keeps its (dimmed) DOM banner — see
-      // `citySightings` in `src/sim/visibility.ts` and `cityBanners.ts` — but no
-      // houses: a memory of a town is a name on a chart, not a model of it, and
-      // drawing the model would be the board reporting a population nobody has
-      // counted in twenty turns.
-      if (!seesCell(levels, map, city.col, city.row)) continue;
+      // A town is drawn on every hex the seat has explored, as it is now and
+      // the same in sight or not (`townKnownTo` in `src/sim/visibility.ts`; the
+      // user's ruling of 2026-11-27, `docs/flags.md` part F). Nothing at all on
+      // ground nobody has seen.
+      if (!knowsCell(levels, map, city.col, city.row)) continue;
       const tile = getTileAt(map, city.col, city.row);
       if (!tile) continue;
       const centre = cellCenter(city.col, city.row);
@@ -1003,12 +1001,10 @@ export class TerritoryLayer {
       // ground the seat has merely explored — dimmed, along with everything else
       // on a remembered tile. Nothing at all on ground nobody has seen.
       //
-      // The deliberate simplification: what is drawn on an explored tile is the
-      // *current* owner rather than the remembered one, so a border that moved
-      // while nobody was watching updates itself. Remembering territory properly
-      // would mean a second per-player grid the size of `tileOwner`, to correct a
-      // leak the player learns nothing actionable from. City *identity* does get
-      // remembered honestly, because a banner names a thing (see `citySightings`).
+      // What is drawn on an explored tile is the *current* owner, so a border
+      // that moved while nobody was watching updates itself. That is the user's
+      // ruling of 2026-11-27 (`docs/flags.md` part F): towns and borders on
+      // explored ground show as they are now.
       const level = levelAt(levels, map, tile.col, tile.row);
       if (level === HIDDEN) continue;
       const faded = level === EXPLORED ? TERRITORY_FADE : 1;

@@ -18,7 +18,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { getTileAt } from '../../src/sim/map';
+import { getTileAt, tileIndex } from '../../src/sim/map';
+import { VISIBLE } from '../../src/sim/visibility';
 import { RULES } from '../../src/sim/rulesData';
 import { cityFaithHeadline } from '../../src/ui/cityPanel';
 import { faithPlates, religionDevice } from '../../src/ui/faithPlates';
@@ -135,38 +136,39 @@ describe('the plate on a town your faith has not reached', () => {
   });
 });
 
-describe('the plate on a town the seat only remembers', () => {
+describe('the plate on a town out of sight', () => {
   /**
-   * **The leak, one surface over.** A sighting is a name, an owner and a position
-   * — nothing about belief — so the plate prints no count at all, and only the
-   * seat's own faith. It is `faithHoverReading`'s filter doing the work, which is
-   * exactly why this module folds that reading rather than `explainPressure`.
+   * The user's ruling of 2026-11-27 (`docs/flags.md` part F): a town on
+   * explored ground is read whole, in sight or not, and nothing says "last
+   * seen". The plate folds `faithHoverReading`, so it follows the card.
    */
-  it('prints the seat’s own tide, no congregation, and says it is a memory', () => {
+  it('is the plate the town wears in sight, with its congregation and the rival’s banner', () => {
     const { state, theirs } = faithWorld();
     const plate = plateAt(faithPlates(state, 0), NIPPUR.col, NIPPUR.row)!;
-    expect(plate.text).toBe('G +3 a turn · last seen');
-    expect(plate.spoken).toBe('Nippur · last seen · the Grain Cult presses +3 a turn');
-    // The rival genuinely presses there — a filter doing work, not a world with
-    // nothing in it to leak.
-    expect(plate.text).not.toContain(religionDevice(theirs.name));
-    expect(plate.text).not.toContain(' of ');
+    expect(plate.text).not.toMatch(/last seen/i);
+    expect(plate.spoken).not.toMatch(/last seen/i);
+    expect(plate.text).toContain(`${religionDevice(theirs.name)} ✶ 2 of 3`);
+    expect(plate.text).toContain('+3 a turn');
+    state.visibility[0]![tileIndex(state.map, NIPPUR.col, NIPPUR.row)] = VISIBLE;
+    expect(plateAt(faithPlates(state, 0), NIPPUR.col, NIPPUR.row)).toEqual(plate);
   });
 
-  it('is the bare memory when nothing of yours reaches it', () => {
+  it('names whose town it is when nothing of yours reaches it', () => {
     const { state } = faithWorld();
     // Azure's caravan is what carries its faith out there; without it there is
     // nothing of the seat's own on that town's ledger.
     state.units = state.units.filter((unit) => unit.trade === undefined || unit.ownerId !== 0);
     const plate = plateAt(faithPlates(state, 0), NIPPUR.col, NIPPUR.row)!;
-    expect(plate.text).toBe('last seen');
-    expect(plate.spoken).toBe('Nippur · last seen · nothing of yours presses here');
+    expect(plate.text).toBe('W ✶ 2 of 3');
+    expect(plate.spoken).toBe(
+      'Nippur · 2 of 3 citizens follow the Way of the Hearth · the Grain Cult does not reach it',
+    );
   });
 
-  it('has no plate at all on a town the seat has never sighted', () => {
+  it('has no plate at all on a town on ground the seat has never explored', () => {
     const { state } = faithWorld();
-    // Seat 1 has never seen Uruk: no plate, not an empty one — the readout's own
-    // Terra Incognita rule.
+    // Seat 1 has never explored Uruk's ground: no plate, not an empty one — the
+    // readout's own Terra Incognita rule.
     expect(plateAt(faithPlates(state, 1), 4, 4)).toBeUndefined();
   });
 });

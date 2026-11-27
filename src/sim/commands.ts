@@ -140,6 +140,7 @@ import { type RerouteReport, advanceAlongPath, rerouteReport, swapPlaces } from 
 import { type Cell, canStopOn, findPath, isPassable, planSwap } from './pathfind';
 import {
   type HolySitePlanting,
+  type MissionRaising,
   type ProclamationReport,
   type PurgeReport,
   beliefChoiceError,
@@ -158,6 +159,8 @@ import {
   healAdjacentError,
   placeRelicAt,
   placeRelicError,
+  buildMissionAt,
+  buildMissionError,
   renameReligionAt,
   renameReligionError,
   rerollError,
@@ -1293,6 +1296,22 @@ interface PlaceRelicCommand extends PlayerCommand {
 }
 
 /**
+ * Spends an apostle's mission price in charges (`rules.religion.missionCharges`)
+ * on **raising a mission** on the hex it stands on (the ruling of 2026-11-27,
+ * `docs/flags.md` part A).
+ *
+ * `placeRelic`'s shape: it names the piece, and the hex it stands on is where
+ * the mission goes. The hex must be land that no empire owns, with no
+ * improvement and no camp on it: `buildMissionError`.
+ *
+ * Turn-gated like every other act.
+ */
+interface BuildMissionCommand extends PlayerCommand {
+  type: 'buildMission';
+  unitId: number;
+}
+
+/**
  * Spends the prophet on **raising a holy site** — which founds the religion when
  * the empire has none, and extends the tide of the one it has when it does.
  *
@@ -1796,6 +1815,7 @@ export type Command =
   | GreatRiteCommand
   | HealAdjacentCommand
   | PlaceRelicCommand
+  | BuildMissionCommand
   | RenameReligionCommand
   | ChooseGreatPersonCommand
   | PurchaseGreatPersonOfferCommand
@@ -1862,6 +1882,8 @@ export type CommandResult =
       proclaimed?: ProclamationReport;
       purged?: PurgeReport;
       planted?: HolySitePlanting;
+      /** The mission an apostle raised (`buildMission`), for the announcement. */
+      missionRaised?: MissionRaising;
       prospect?: ProspectReport;
       campBounties?: { ownerId: number; col: number; row: number; bounty: CampBounty }[];
       beads?: BeadAward[];
@@ -4105,6 +4127,31 @@ function applyPlaceRelic(state: GameState, command: PlaceRelicCommand): CommandR
 }
 
 /**
+ * Raises a mission where the apostle stands. See `BuildMissionCommand`.
+ *
+ * The stones go up through `buildMissionAt`, which writes the hex through the
+ * one writer of a work (`raiseImprovement`) with the apostle's religion, so the
+ * tide presses from it the next time it walks the board.
+ */
+function applyBuildMission(state: GameState, command: BuildMissionCommand): CommandResult {
+  const actor = resolveActor(state, command.playerId);
+  if (typeof actor === 'string') return fail(actor);
+  if (hasEndedTurn(state, actor.id)) {
+    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot raise a mission`);
+  }
+
+  const problem = buildMissionError(state, actor.id, command.unitId);
+  if (problem) return fail(problem);
+
+  const unit = unitById(state, command.unitId)!;
+  const tile = getTileAt(state.map, unit.col, unit.row)!;
+  const done = buildMissionAt(state, actor, unit, tile);
+  const result = ok();
+  if (result.ok) result.missionRaised = done;
+  return result;
+}
+
+/**
  * Renames this empire's religion. See `RenameReligionCommand`.
  *
  * The one command in the game whose whole effect is a string. It is still
@@ -4826,6 +4873,8 @@ function orderedUnitId(command: Command): number | undefined {
     // order, and both spend a charge of it.
     case 'healAdjacent':
     case 'placeRelic':
+    // An apostle told to raise a mission is a piece given an order too.
+    case 'buildMission':
     // An inquisitor told to purge is a piece given an order, like every other.
     case 'purge':
     // A great person told to act or to plant is a piece given an order, so it
@@ -5027,6 +5076,7 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   greatRite: 'economy',
   healAdjacent: 'economy',
   placeRelic: 'economy',
+  buildMission: 'economy',
   renameReligion: 'economy',
   chooseGreatPerson: 'economy',
   purchaseGreatPersonOffer: 'economy',
@@ -5300,6 +5350,8 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyHealAdjacent(state, command);
     case 'placeRelic':
       return applyPlaceRelic(state, command);
+    case 'buildMission':
+      return applyBuildMission(state, command);
     case 'renameReligion':
       return applyRenameReligion(state, command);
     case 'chooseGreatPerson':

@@ -198,18 +198,35 @@ describe('painted cities in the live game', () => {
     expect(f.layer.placements.filter(p => p.kind === 'wonder')).toHaveLength(1);
   });
 
-  it('keeps every town mesh and flag out of remembered and hidden cells', () => {
+  it('keeps every town mesh and flag out of unexplored cells', () => {
     const f = fixture(); f.city.population = 4; f.city.buildings.push('palisade', 'shrine', 'temple');
-    for (const level of [HIDDEN, EXPLORED]) {
-      f.state.visibility[0]![tileIndex(f.state.map, f.city.col, f.city.row)] = level;
-      f.build();
-      expect(f.layer.placements).toHaveLength(0);
-      expect(instances(f.layer.group)).toHaveLength(0);
-      expect(f.layer.flagAnchors.size).toBe(0);
-      expect(instances(flags(f.state, f.layer.flagAnchors).layer.group)).toHaveLength(0);
-    }
+    f.state.visibility[0]![tileIndex(f.state.map, f.city.col, f.city.row)] = HIDDEN;
+    f.build();
+    expect(f.layer.placements).toHaveLength(0);
+    expect(instances(f.layer.group)).toHaveLength(0);
+    expect(f.layer.flagAnchors.size).toBe(0);
+    expect(instances(flags(f.state, f.layer.flagAnchors).layer.group)).toHaveLength(0);
     f.build(null); expect(f.layer.placements.length).toBeGreaterThan(0);
     expect(f.layer.flagAnchors.has(f.city.id)).toBe(true);
+  });
+
+  it('draws a town out of sight with every mesh and flag it has in sight', () => {
+    // The user's ruling of 2026-11-27 (`docs/flags.md` part F): "Lets not fade
+    // cities that are out of view".
+    const f = fixture(); f.city.population = 4; f.city.buildings.push('palisade', 'shrine', 'temple');
+    const cell = tileIndex(f.state.map, f.city.col, f.city.row);
+    f.state.visibility[0]![cell] = VISIBLE;
+    f.build();
+    const placements = JSON.stringify(f.layer.placements);
+    const pieces = instances(f.layer.group).length;
+    const flagged = instances(flags(f.state, f.layer.flagAnchors).layer.group).length;
+    expect(pieces).toBeGreaterThan(0);
+    f.state.visibility[0]![cell] = EXPLORED;
+    f.build();
+    expect(JSON.stringify(f.layer.placements)).toBe(placements);
+    expect(instances(f.layer.group)).toHaveLength(pieces);
+    expect(f.layer.flagAnchors.has(f.city.id)).toBe(true);
+    expect(instances(flags(f.state, f.layer.flagAnchors).layer.group)).toHaveLength(flagged);
   });
 
   it('captures into the new owner’s kit and flag while retaining faith and puppet marks', () => {

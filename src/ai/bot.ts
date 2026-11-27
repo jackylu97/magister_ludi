@@ -312,6 +312,8 @@ import {
   citiesOf,
   cityById,
   hasEndedTurn,
+  followerCount,
+  foundedReligion,
   playerById,
   queueItemKey,
   realPlayers,
@@ -372,7 +374,7 @@ import {
   familyLayingWork,
   familyWork,
 } from '../sim/greatPeople';
-import { buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, prospectError, repairImprovementError, workChargeCost } from '../sim/improvements';
+import { buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, missionGroundError, prospectError, repairImprovementError, workChargeCost } from '../sim/improvements';
 import { type ImprovementId, workForFamily } from '../sim/improvementData';
 import { type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from '../sim/map';
 import type { ResourceId } from '../sim/resourceData';
@@ -402,11 +404,15 @@ import {
 } from '../sim/purchase';
 import {
   apostlesRaiseHolySites,
+  buildMissionError,
+  chargeCostOf,
   gainBeliefError,
   holySites,
   placeRelicError,
   plantHolySiteError,
   plantingCost,
+  proclaimError,
+  proclaimPreview,
   greatRiteError,
   riteError,
 } from '../sim/religion';
@@ -12358,6 +12364,37 @@ function apostleCommand(state: GameState, player: Player, unit: Unit): UnitChoic
     };
   }
   tried.push(refused('leave the relic', here));
+  // **The mission, or a proclamation** (the ruling of 2026-11-27,
+  // `docs/religion-v2.md`, "Missions"). Asked only where the reducer would
+  // take a mission, which is land no empire owns. The two acts are weighed by
+  // the citizens each reaches: the citizens still to win in the towns a
+  // mission would press, against the citizens a proclamation from this hex
+  // would turn at once (`proclaimPreview`, the reading the player's row
+  // prints). A mission wins a tie, because it keeps pressing.
+  const raise = buildMissionError(state, player.id, unit.id);
+  if (raise === null) {
+    const reach = citizensToWin(state, player, unit);
+    const spoken = proclaimError(state, player.id, unit.id) === null ? citizensProclaimed(state, unit) : 0;
+    if (reach > 0 && reach >= spoken) {
+      tried.push(chosenAt('raise a mission', tried.length));
+      return {
+        command: { type: 'buildMission', playerId: player.id, unitId: unit.id },
+        summary: `Raises a mission here, which presses the faith on ${reach} citizens still to win in its reach.`,
+        candidates: tried,
+      };
+    }
+    if (spoken > 0) {
+      tried.push(chosenAt('proclaim', tried.length));
+      return {
+        command: { type: 'proclaim', playerId: player.id, unitId: unit.id },
+        summary: `Proclaims here, which turns ${spoken} citizens at once, more than a mission here would reach.`,
+        candidates: tried,
+      };
+    }
+    tried.push(refused('raise a mission', 'no town in its reach has a citizen left to win'));
+  } else {
+    tried.push(refused('raise a mission', raise));
+  }
   // **The Abbeys' planting** (Devotion batch DV9). Asked only while the rule
   // holds, so an apostle of an empire without the card reads exactly as before.
   const abbeys = apostlesRaiseHolySites(state, player.id);
@@ -12423,12 +12460,124 @@ function apostleCommand(state: GameState, player: Player, unit: Unit): UnitChoic
       };
     }
   }
+  // **A walk to a mission's ground** (the ruling of 2026-11-27): an apostle
+  // with no relic to leave, and no holy site to step toward under The Abbeys,
+  // walks to the hex near it where a mission would reach the most citizens
+  // still to win (`missionSiteFor`).
+  const site = missionSiteFor(state, player, unit);
+  if (site !== null) {
+    tried.push(chosenAt(`walk to (${site.col},${site.row})`, tried.length));
+    return {
+      command: { type: 'moveUnit', playerId: player.id, unitId: unit.id, target: { col: site.col, row: site.row } },
+      summary: `Walks to (${site.col},${site.row}), to raise a mission on land no empire owns.`,
+      candidates: tried,
+      focus: { col: site.col, row: site.row },
+    };
+  }
   return standDown(
     state,
     unit,
-    'No town of this empire would keep a relic, and its other charges are unpriced.',
+    'No town of this empire would keep a relic, no mission nearby would reach a citizen to win, and its other charges are unpriced.',
   );
 }
+
+/**
+ * The towns a mission of this empire's religion could still win citizens in,
+ * with their hexes and how many: every town this seat has explored
+ * (`isExploredBy`, the fog rule for every reading of the world), whoever owns
+ * it, with citizens who do not follow the religion. Empty when the empire has
+ * founded none. Asked once for a search, so each hex it weighs is only a
+ * distance test.
+ */
+function townsToWin(state: GameState, player: Player): { hex: ReturnType<typeof tileHex>; citizens: number }[] {
+  const religion = foundedReligion(state, player.id);
+  if (religion === undefined) return [];
+  const out: { hex: ReturnType<typeof tileHex>; citizens: number }[] = [];
+  for (const city of state.cities) {
+    if (!isExploredBy(state, player.id, city.col, city.row)) continue;
+    const citizens = Math.max(0, city.population - followerCount(city, religion.id));
+    if (citizens === 0) continue;
+    const tile = getTileAt(state.map, city.col, city.row);
+    if (tile) out.push({ hex: tileHex(tile), citizens });
+  }
+  return out;
+}
+
+/**
+ * The citizens still to win in every town a mission raised on this hex would
+ * press: the towns within `rules.religion.missionRange` (`townsToWin`).
+ */
+function citizensToWin(
+  state: GameState,
+  player: Player,
+  at: { col: number; row: number },
+  towns = townsToWin(state, player),
+): number {
+  const tile = getTileAt(state.map, at.col, at.row);
+  if (!tile) return 0;
+  const eye = tileHex(tile);
+  const range = RULES.religion.missionRange;
+  let citizens = 0;
+  for (const town of towns) {
+    if (wrappedDistance(state.map, eye, town.hex) <= range) citizens += town.citizens;
+  }
+  return citizens;
+}
+
+/** The citizens a proclamation from where this apostle stands would turn at once. */
+function citizensProclaimed(state: GameState, unit: Unit): number {
+  const preview = proclaimPreview(state, unit.id);
+  if (preview === null) return 0;
+  let turned = 0;
+  for (const town of preview.cities) turned += town.wouldConvert;
+  return turned;
+}
+
+/**
+ * **The hex near this apostle where a mission would win most**, or `null`
+ * (the ruling of 2026-11-27).
+ *
+ * The search is the mission's own reach around the apostle
+ * (`rules.religion.missionRange`), so the file keeps no number of its own. A
+ * hex qualifies when this seat has explored it, the ground would take a
+ * mission (`missionGroundError`, the reducer's own gate for the ground), and
+ * some town in a mission's reach from it has citizens to win
+ * (`citizensToWin`). The most citizens win, then the nearer hex, then map
+ * order. The first few are asked for a path, best first.
+ */
+function missionSiteFor(state: GameState, player: Player, unit: Unit): Tile | null {
+  // The reducer's own price (`chargeCostOf`), so a piece too poor to raise
+  // one never walks to the ground for it.
+  if ((unit.chargesLeft ?? 0) < chargeCostOf(state, player.id, 'buildMission')) return null;
+  const towns = townsToWin(state, player);
+  if (towns.length === 0) return null;
+  const from = getTileAt(state.map, unit.col, unit.row);
+  if (!from) return null;
+  const eye = tileHex(from);
+  const scored: { tile: Tile; citizens: number; distance: number }[] = [];
+  for (const tile of mapRange(state.map, eye, RULES.religion.missionRange)) {
+    if (tile.col === unit.col && tile.row === unit.row) continue;
+    if (!isExploredBy(state, player.id, tile.col, tile.row)) continue;
+    if (missionGroundError(state, tile) !== null) continue;
+    const citizens = citizensToWin(state, player, tile, towns);
+    if (citizens === 0) continue;
+    scored.push({ tile, citizens, distance: wrappedDistance(state.map, eye, tileHex(tile)) });
+  }
+  // A stable sort, so ties keep `mapRange`'s order, which is the map's.
+  scored.sort((a, b) => b.citizens - a.citizens || a.distance - b.distance);
+  for (const entry of scored.slice(0, MISSION_PATHS_ASKED)) {
+    if (findPath(state, unit, entry.tile) !== null) return entry.tile;
+  }
+  return null;
+}
+
+/**
+ * How many of the best mission sites are asked for a path before the apostle
+ * gives up. A bound on the work of one decision, not a tuned figure: a site
+ * with no path is one the sea or a mountain range cuts off, and its
+ * neighbours usually are too.
+ */
+const MISSION_PATHS_ASKED = 4;
 
 /**
  * Has this town a consecrated shelf, the clause `placeRelicError` calls

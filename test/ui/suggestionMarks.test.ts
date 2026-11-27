@@ -169,10 +169,11 @@ describe('the city panel', () => {
   it('shows the reason in the row’s card, at the left of the list', () => {
     const content = braceBody(PANEL, 'function rowCardContent(');
     expect(content).toContain('adviceBlock(advice?.kind ?? buy!.kind, advice?.reason ?? null, { linked: false, buy: buy?.reason ?? null })');
+    // Every item card stands there since 2026-11-27, a suggested row's among
+    // them (`rowCardSpot`).
     const show = braceBody(PANEL, 'function showRowCard(');
-    expect(show).toContain('const beside = !near && anchor.dataset.advice !== undefined;');
-    expect(show).toContain("card.classList.toggle('is-beside', beside);");
-    expect(show).toContain('frame.right - rail.left + ROW_CARD_GAP');
+    expect(show).toContain('const spot = rowCardSpot(row, rail, frame, size, ROW_CARD_GAP);');
+    expect(PANEL).toContain('const beside = Math.max(0, frame.right - rail.left + gap);');
     // Focus raises it as hover does.
     const bind = braceBody(PANEL, 'function bindRowCard(');
     expect(bind).toContain("anchor.addEventListener('focus', () => showRowCard(anchor, build, near));");

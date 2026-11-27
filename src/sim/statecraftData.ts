@@ -9612,6 +9612,10 @@ export type PressureRuleId =
   | 'siteStrength'
   | 'cityRange'
   | 'cityStrength'
+  // Restored with pressure along roads (the ruling of 2026-11-27). No card
+  // shifts it today; The Long Road's road half went with the rule on
+  // 2026-11-23 and was not restored.
+  | 'roadStrength'
   | 'routeStrength'
   | 'templeOwnPercent'
   | 'bombRange'

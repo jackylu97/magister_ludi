@@ -33,7 +33,8 @@ function said(id: TechId): string[] {
 describe('a kept bonus is a headline line', () => {
   it('prints the four improvement renewals the ruling keeps', () => {
     expect(said('irrigation')).toEqual(['Farm +1🌾 on fresh water']);
-    expect(said('currency')).toEqual(['Plantation +1💰']);
+    // Currency also grants a trade route (2026-11-27), printed after its renewal.
+    expect(said('currency')).toEqual(['Plantation +1💰', 'Trade routes +1']);
     expect(said('theCataphract')).toEqual(['Pasture +1⚙']);
     expect(said('prospecting')).toEqual(['Mine +1⚙']);
   });

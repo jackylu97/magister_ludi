@@ -5,7 +5,7 @@
  * has, the ink it is drawn in and the one seat it is shown to — and, since the
  * hit-point bar landed beside it, the wound on the banner's foot: the town that
  * carries none because it is whole, the one that carries none because it is
- * only remembered, and the walls that are a longer bar rather than a second
+ * out of sight, and the walls that are a longer bar rather than a second
  * segment. Since U7, the one thing about this plate that is not a fact about a
  * town at all: **where it hangs** — a world rise over the flagpole, clear of
  * every roundel and hit bar the pieces on that hex float.
@@ -51,6 +51,7 @@ import {
   selectedRim,
   visibleCityBanners,
 } from '../../src/ui/cityBanners';
+import { cityDisplayName } from '../../src/ui/cityDisplay';
 import { uiSource } from './sourceHelpers';
 import { newGame } from '../sim/newGameHelpers';
 
@@ -170,30 +171,45 @@ describe('visibleCityBanners', () => {
   });
 
   /**
-   * The fog rule the banner already keeps, kept: a sighting is a name and a
-   * flag (`rememberedFacts`), and hit points twenty turns stale would be the
-   * worst number on this surface to quote as current — a siege that may have
-   * been lifted, or lost.
+   * The user's ruling of 2026-11-27 (`docs/flags.md` part F): a town out of
+   * sight is drawn like a town in sight, read live, with no "last seen" mark.
+   * Its health is hidden with the pieces that would be fighting over it.
    */
-  it('draws no bar on a remembered town, however hurt it was', () => {
+  it('draws a town out of sight live, with its size and no bar, however hurt it is', () => {
     const state = boardState();
     foundCityAt(state, 0, getTileAt(state.map, 2, 2)!);
-    // Far outside seat 0's sight, then wounded and *remembered*.
+    // Far outside seat 0's sight, on ground it has explored, then wounded.
     const far = foundCityAt(state, 1, getTileAt(state.map, 13, 8)!);
     far.hp = 3;
+    far.population = 5;
     const tile = getTileAt(state.map, far.col, far.row)!;
     state.visibility[0]![tileIndex(state.map, tile.col, tile.row)] = EXPLORED;
+    // A sighting under an old name does not change what the banner says.
     state.citySightings[0] = [
-      { cityId: far.id, col: far.col, row: far.row, name: far.name, ownerId: far.ownerId },
+      { cityId: far.id, col: far.col, row: far.row, name: 'Old Name', ownerId: far.ownerId },
     ];
 
-    const remembered = visibleCityBanners(state, 0, null).find((b) => b.cityId === far.id)!;
-    expect(remembered.stale).toBe(true);
-    expect(remembered.health).toBeNull();
-    // The other two memory-less figures are still absent, which is the rule
-    // this one joined rather than a rule of its own.
-    expect(remembered.pop).toBe('');
-    expect(remembered.growth).toBeNull();
+    const banner = visibleCityBanners(state, 0, null).find((b) => b.cityId === far.id)!;
+    expect(banner.name).toBe(cityDisplayName(state, far));
+    expect(banner.name).not.toContain('Old Name');
+    expect(banner.pop).toBe('5');
+    expect(banner.health).toBeNull();
+    expect(banner.growth).toBeNull();
+    expect(banner).not.toHaveProperty('stale');
+  });
+
+  it('names a town founded on explored ground out of sight, and none on ground never explored', () => {
+    const state = boardState();
+    foundCityAt(state, 0, getTileAt(state.map, 2, 2)!);
+    const known = foundCityAt(state, 1, getTileAt(state.map, 13, 8)!);
+    const unknown = foundCityAt(state, 1, getTileAt(state.map, 9, 8)!);
+    // Explored once and out of sight now; the town has no sighting at all.
+    state.visibility[0]![tileIndex(state.map, known.col, known.row)] = EXPLORED;
+    state.visibility[0]![tileIndex(state.map, unknown.col, unknown.row)] = 0;
+    state.citySightings[0] = [];
+    const ids = visibleCityBanners(state, 0, null).map((b) => b.cityId);
+    expect(ids).toContain(known.id);
+    expect(ids).not.toContain(unknown.id);
   });
 });
 
@@ -719,18 +735,18 @@ describe('a town in unrest says so beside its name (batch WC1)', () => {
     expect(read(mine.id).unrest).toBe(false);
   });
 
-  it('never marks a remembered town', () => {
+  it('marks a town out of sight too, as the flag over it does', () => {
+    // The board draws a town on explored ground the same in sight or not
+    // (the user's ruling of 2026-11-27), and its flag flies the torch
+    // (`CityLook.unrest`), so the label beside it says the same.
     const state = boardState();
     foundCityAt(state, 0, getTileAt(state.map, 2, 2)!);
     const town = foundCityAt(state, 1, getTileAt(state.map, 8, 4)!);
     town.unrest = { ...restless };
     state.visibility[0]!.fill(EXPLORED);
-    state.citySightings[0] = [
-      { cityId: town.id, ownerId: town.ownerId, name: town.name, col: town.col, row: town.row },
-    ];
+    state.citySightings[0] = [];
     const facts = visibleCityBanners(state, 0, null).find((one) => one.cityId === town.id)!;
-    expect(facts.stale).toBe(true);
-    expect(facts.unrest).toBe(false);
+    expect(facts.unrest).toBe(true);
   });
 
   it('is drawn from the town-mark alphabet, appended after the siege mark', () => {
@@ -906,20 +922,21 @@ describe('the garrison row', () => {
     expect(row.pieces.map((piece) => piece.mine)).toEqual([true, false, false]);
   });
 
-  /** A memory keeps a name and a flag. An army is not something a chart keeps. */
-  it('carries no row on a remembered town, whoever was standing in it', () => {
+  /** Pieces are hidden out of sight, and the row is a list of pieces. */
+  it('carries no row on a town out of sight, whoever is standing in it', () => {
     const state = boardState();
     const city = foundCityAt(state, 1, getTileAt(state.map, 4, 4)!);
     createUnit(state, 1, 'warrior', city.col, city.row);
-    state.citySightings[0] = [
-      { cityId: city.id, col: city.col, row: city.row, name: city.name, ownerId: 1 },
-    ];
     const seen = state.visibility[0]!;
     for (let i = 0; i < seen.length; i += 1) seen[i] = EXPLORED;
     bumpRevision(state);
     const banner = visibleCityBanners(state, 0, null).find((b) => b.cityId === city.id)!;
-    expect(banner.stale).toBe(true);
+    // The town shows, live; the piece in it does not.
+    expect(banner.pop).toBe(String(city.population));
     expect(banner.garrison).toBeNull();
+    // In sight, the same town carries the row.
+    seen[tileIndex(state.map, city.col, city.row)] = VISIBLE;
+    expect(visibleCityBanners(state, 0, null).find((b) => b.cityId === city.id)!.garrison).not.toBeNull();
   });
 
   /** Fog is the whole gate: a town this seat is not watching has no banner. */
@@ -1393,24 +1410,14 @@ describe('the siege mark', () => {
     expect(lifted.besieged).toBe(underSiege(state, town, siegeField(state, town.ownerId)));
   });
 
-  it('never marks a remembered town, whatever is standing round it', () => {
+  it('never marks a town out of sight, whatever is standing round it', () => {
     const { state, town } = encircled();
-    // Seat 0 remembers the ground and is no longer watching it: a siege twenty
-    // turns stale is the reading a player would march at.
+    // Seat 0 has explored the ground and is no longer watching it. The pieces
+    // that make a siege are hidden out of sight, so the mark is too.
     state.visibility[0]!.fill(EXPLORED);
-    state.citySightings[0] = [
-      {
-        cityId: town.id,
-        ownerId: town.ownerId,
-        name: town.name,
-        col: town.col,
-        row: town.row,
-      },
-    ];
     const facts = visibleCityBanners(state, 0, null).find((one) => one.cityId === town.id)!;
-    expect(facts.stale).toBe(true);
     expect(facts.besieged).toBe(false);
-    // And the town really is cut off — the memory is refusing to say so.
+    // And the town really is cut off — the banner is refusing to say so.
     expect(underSiege(state, town, siegeField(state, town.ownerId))).toBe(true);
   });
 

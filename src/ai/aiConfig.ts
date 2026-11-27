@@ -1160,6 +1160,21 @@ export interface AiConfig {
      * once at turn 20 silent for the rest of the age.
      */
     refusalMemoryTurns: number;
+    /**
+     * **How many turns a bot waits before it offers a player the same deal
+     * again** (the user's ruling of 2026-11-27, `docs/flags.md`, "Playtest
+     * notes and rulings of 2026-11-27", part J).
+     *
+     * "The same deal" is the same giver, the same receiver and the same kinds
+     * of goods each way: the same resource ids, whatever the copies and the
+     * gold (`readRefusedDealCooldown`, `dealMemory.ts`). A deal that lapses
+     * unanswered counts as refused. It applies only when the receiver is a
+     * human seat, and it does not look at the receiver's holdings, so a bot
+     * also stops sending the sweetened copy of a refused deal. Between bots,
+     * `refusalMemoryTurns` alone still decides. The turn of the refusal is
+     * absolute and compared against `state.turn`; nothing counts down.
+     */
+    refusedDealCooldownTurns: number;
   };
   /**
    * **The value vector**: what one per-turn point of each voice is worth, per

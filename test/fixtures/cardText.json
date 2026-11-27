@@ -7989,7 +7989,12 @@
   "irrigation": [],
   "wayfinding": [],
   "epicPoetry": [],
-  "currency": [],
+  "currency": [
+   {
+    "raw": "+1 trade route",
+    "text": "+1 trade route"
+   }
+  ],
   "kingship": [
    {
     "raw": "+3 authority capacity",

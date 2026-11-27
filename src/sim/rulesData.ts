@@ -1945,12 +1945,14 @@ interface OfferRules {
  * inside five turns at 10 a convert. The user's ruling of 2026-08-27 was "make
  * religion spread more aggressive than in Civ".
  *
- * There are three sources: the holy site, each city that follows, and each
- * trade route (the user's ruling of 2026-11-23, `docs/flags.md` "Eight simpler
- * rules"). Pressure along roads and the capital's own pressure were removed
- * then, with their three numbers.
+ * The sources are the holy site, each city that follows, each following city
+ * joined by road, each trade route, and each mission. The ruling of 2026-11-23
+ * (`docs/flags.md` "Eight simpler rules") removed the roads and the capital's
+ * own pressure. The ruling of 2026-11-27 (`docs/flags.md`, "Playtest notes and
+ * rulings of 2026-11-27", part A) restored the roads, made a following capital
+ * press at twice a town's strength, and added the apostle's mission.
  *
- * Every one of these may be shifted by an enhancer belief through one shape
+ * Most of these may be shifted by an enhancer belief through one shape
  * (`pressureRule`) read in one place (`explainPressure`).
  */
 interface ReligionRules {
@@ -1962,8 +1964,38 @@ interface ReligionRules {
   /** How far a following city reaches, and what it presses. */
   cityRange: number;
   cityStrength: number;
+  /**
+   * What a **capital** that follows a religion presses, as a whole percentage
+   * of `cityStrength` after the cards have shifted it. 200 is twice a town's
+   * strength (the ruling of 2026-11-27). The capital uses a town's reach
+   * (`cityRange`), and its line is labelled "Capital" in place of "Nearby
+   * city". Every empire's capital counts, whoever founded the religion.
+   */
+  capitalStrengthPercent: number;
+  /**
+   * What a following city **joined to this town by road** presses, at any
+   * distance. Restored by the ruling of 2026-11-27 with the figure it had
+   * before the ruling of 2026-11-23 removed it. See `roadReach` (`religion.ts`)
+   * for what "joined by road" means.
+   */
+  roadStrength: number;
   /** What a caravan from a following city presses on its destination. */
   routeStrength: number;
+  /**
+   * An apostle's **mission** (the ruling of 2026-11-27): how far it presses
+   * its religion, in hexes, and what it presses as a whole percentage of
+   * `cityStrength` after the cards have shifted it. 50 is half a town's
+   * strength, which is exactly 1 at today's `cityStrength` of 2. Each
+   * mission's figure is floored once, so an odd `cityStrength` would lose the
+   * half; a test pins that today's figures divide exactly.
+   */
+  missionRange: number;
+  missionStrengthPercent: number;
+  /**
+   * What raising a mission costs an apostle, in charges. Read in one place,
+   * `chargeCostOf` (`religion.ts`), like the prophet's prices below.
+   */
+  missionCharges: number;
   /**
    * What a Temple does to the pressure of the faith its town already follows,
    * in whole percent: 200 doubles it. Other religions press a town with a

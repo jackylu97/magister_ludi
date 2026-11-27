@@ -115,27 +115,30 @@ describe('the interface fills the refusal memory', () => {
     expect(applyCommand(state, decline).ok).toBe(true);
     rememberDealRefusal(state, refusal!);
 
-    // Next turn, on a board that has not otherwise moved. Not the same paper —
-    // and against a person the sweetened one is reachable, which it is not
-    // between two bots (a rival holding two copies signs the plain swap), so
-    // this is also the one place the counter is asked for in anger.
-    state.turn += 1;
-    bumpRevision(state);
-    const second = diplomacyDecision(state, playerById(state, 1)!, ctxFor(state, 1))!;
-    expect(JSON.stringify(second.command)).not.toBe(JSON.stringify(first.command));
-    const sweetened = second.command as unknown as { give: { gold?: number } };
-    expect(sweetened.give.gold ?? 0).toBeGreaterThan(0);
-
-    // And refused a second time, the rival stops asking altogether.
-    expect(applyCommand(state, second.command).ok).toBe(true);
-    const again = state.dealProposals[0]!;
-    const twice = { type: 'declineDeal', playerId: 0, dealId: again.id } as unknown as Command;
-    const banked = pendingDealRefusal(state, twice);
-    expect(applyCommand(state, twice).ok).toBe(true);
-    rememberDealRefusal(state, banked!);
+    // Next turn, on a board that has not otherwise moved, the rival writes
+    // nothing. A player who refused a deal is not offered the same goods again,
+    // plain or sweetened, for `ai.war.refusedDealCooldownTurns` turns (the
+    // user's ruling of 2026-11-27, `docs/flags.md` part J). The cooldown reads
+    // the records this seam banks, so the silence shows the seam works.
     state.turn += 1;
     bumpRevision(state);
     expect(diplomacyDecision(state, playerById(state, 1)!, ctxFor(state, 1))).toBeNull();
+  });
+
+  it('lets the rival write the same paper again when the refusal is not banked', () => {
+    // The control for the test above: the same refusal, not banked, and the
+    // rival sends the same paper next turn. So the silence comes from the
+    // memory, and not from the decline itself.
+    const state = table();
+    const first = diplomacyDecision(state, playerById(state, 1)!, ctxFor(state, 1))!;
+    expect(applyCommand(state, first.command).ok).toBe(true);
+    const row = state.dealProposals[0]!;
+    const decline = { type: 'declineDeal', playerId: 0, dealId: row.id } as unknown as Command;
+    expect(applyCommand(state, decline).ok).toBe(true);
+    state.turn += 1;
+    bumpRevision(state);
+    const second = diplomacyDecision(state, playerById(state, 1)!, ctxFor(state, 1))!;
+    expect(JSON.stringify(second.command)).toBe(JSON.stringify(first.command));
   });
 });
 

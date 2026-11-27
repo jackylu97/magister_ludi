@@ -1,46 +1,46 @@
 {
-  "schemaVersion": 273,
+  "schemaVersion": 274,
   "turns": 2,
   "pins": {
     "six-duel/1": {
-      "state": "40df6164:199946",
+      "state": "3505ef11:199946",
       "commands": "7e587c26:2253",
       "count": 38
     },
     "six-duel/41": {
-      "state": "4b15b27e:237692",
-      "commands": "edf297af:5802",
-      "count": 82
+      "state": "952403ec:237537",
+      "commands": "b2d89867:5047",
+      "count": 78
     },
     "six-duel/81": {
-      "state": "27c32416:319038",
-      "commands": "69a2fb47:13511",
-      "count": 192
+      "state": "518e32d9:318451",
+      "commands": "42d60598:15336",
+      "count": 221
     },
     "six-duel/117": {
-      "state": "4c4a08f5:432935",
-      "commands": "7db7625c:11302",
-      "count": 165
+      "state": "718a1be6:427000",
+      "commands": "64068b7a:18120",
+      "count": 255
     },
     "six-standard/1": {
-      "state": "7481a3bf:799483",
+      "state": "4bf0cc60:799483",
       "commands": "4f82f802:2332",
       "count": 39
     },
     "six-standard/41": {
-      "state": "6d87374b:836651",
-      "commands": "87086208:5147",
-      "count": 79
+      "state": "fa40527b:843021",
+      "commands": "aa1c6ab0:6395",
+      "count": 98
     },
     "six-standard/81": {
-      "state": "9a35d43c:916252",
-      "commands": "86ce90ad:10908",
-      "count": 154
+      "state": "e190f704:954639",
+      "commands": "fdce1aac:12062",
+      "count": 168
     },
     "six-standard/113": {
-      "state": "947b587a:1090722",
-      "commands": "1e7a381d:25223",
-      "count": 328
+      "state": "46f49544:1161286",
+      "commands": "1447ab13:28247",
+      "count": 342
     }
   }
 }

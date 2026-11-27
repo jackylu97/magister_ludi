@@ -802,26 +802,28 @@ describe('the build list', () => {
     // itself so a greyed row can still raise it, and asked at the place the row
     // would land, or, for a building already in the queue, the place it stands.
     const text = source('cityPanel.ts');
-    expect(text).toContain('previewList.append(note(previewLineText(line)))');
+    // Each line with its cause (`buildingPayLines`, the user's ruling of
+    // 2026-11-27), drawn as a descriptor because a cause names an improvement.
+    expect(text).toContain('const pays = buildingPayLines(getGame().state, city, id, preview);');
+    expect(text).toContain('setDescriptorText(line, text, { linked: false });');
     expect(text).toContain("adds.append(element('span', 'info-card-adds-label', 'Would add'));");
     expect(text).toContain('bindRowCard(button, () => rowCardContent(city, item, at, row.cells));');
     expect(text).toContain('const at = row.queued === null ? city.queue.length : row.queued - 1;');
     expect(fn('cityPanel.ts', 'rowCardContent')).toContain('box.append(buyLine(cell.look));');
   });
 
-  it('stands the rows’ card over the work rail, in the half the row is not in', () => {
-    // Over the right column and never over the board (city-screen iterations,
-    // "Settled"), at the rail's width; a row in the upper half gets the card in
-    // the lower half (`is-low`), so the card never covers the row it is about.
+  it('stands the rows’ card at the left of the work rail, level with the row', () => {
+    // At the rail's width, beside the rail, so it never covers the row it is
+    // about (the rulings of 2026-11-26 and 2026-11-27; `rowCardSpot`, pinned
+    // at 1280x720 in `cityPanelCards.test.ts`). A note takes no pointer; an
+    // item's card, which holds its Compendium link, does (`is-linked`).
     expect(declaration('.city-row-card', 'position')).toBe('absolute');
-    expect(declaration('.city-row-card', 'right')).toBe('14px');
     expect(declaration('.city-row-card', 'width')).toBe(declaration('.city-rail.is-right', 'width'));
     expect(declaration('.city-row-card', 'pointer-events')).toBe('none');
-    expect(declaration('.city-row-card.is-low', 'top')).toBe('auto');
+    expect(declaration('.city-row-card.is-linked', 'pointer-events')).toBe('auto');
     const show = fn('cityPanel.ts', 'showRowCard');
-    expect(show).toContain(
-      "card.classList.toggle('is-low', row.top + row.height / 2 < frame.top + frame.height / 2);",
-    );
+    expect(show).toContain('const spot = rowCardSpot(row, rail, frame, size, ROW_CARD_GAP);');
+    expect(show).not.toContain('is-low');
   });
 
   it('offers no row for a piece that is called rather than built', () => {

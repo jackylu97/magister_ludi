@@ -189,11 +189,6 @@
     0 0 0 calc(2.5 * var(--u) + 1.5px) rgba(247, 242, 225, 0.22);
 }
 
-.sp-town.is-remembered .sp-halo {
-  border-style: dashed;
-  background: rgba(22, 20, 26, 0.5);
-}
-
 .sp-town:hover .sp-halo {
   transform: scale(1.12);
 }

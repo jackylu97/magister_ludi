@@ -15,10 +15,9 @@
  *     seat has seen never reads as a coast.
  *   · **Roads.** One short line for each pair of neighbour hexes that both carry
  *     `Tile.road`, on explored hexes only. A town is a junction.
- *   · **Towns.** The seat's own towns and the foreign towns it knows, at their
- *     true places. A foreign town follows the board's fog rule
- *     (`visibleCityBanners`): seen now, it is drawn as it is; explored but not
- *     in sight, it is drawn as the seat last saw it (`citySightings`).
+ *   · **Towns.** The seat's own towns and every foreign town on ground it has
+ *     explored, at their true places and as they are now, in sight or not. This
+ *     is the board's fog rule (`townKnownTo`; the user's ruling of 2026-11-27).
  *   · **Routes** and the chosen route come from the screen (`ChartScene`).
  *
  * **The wrap.** The map wraps east to west, so the chart cuts it at one
@@ -52,7 +51,7 @@ import { hash3, hashUnit } from '../render3d/hash';
 import { type GameMap, NEIGHBOUR_SLOTS, getTileAt, neighbourTable, tileIndex } from '../sim/map';
 import { type GameState, capitalCityOf, playerById, realPlayers, tileOwnerField } from '../sim/state';
 import { isWaterTerrain } from '../sim/terrainData';
-import { HIDDEN, isExploredBy, isVisibleTo } from '../sim/visibility';
+import { HIDDEN, townKnownTo } from '../sim/visibility';
 import { atWar } from '../sim/wars';
 import { type ChartShape, chartShape, insideLoops } from './chartShape';
 
@@ -166,26 +165,23 @@ export function seenColumnsOf(map: GameMap, ground: Uint8Array): boolean[] {
 }
 
 /**
- * **Who the seat shows as each hex's owner**, by tile index, or -1: the owner
- * as the seat last saw it, which is the user's ruling for the territory planes
- * (`docs/flags.md`, "Caravans chart: the style").
+ * **Who the seat shows as each hex's owner**, by tile index, or -1.
  *
- * The game keeps no memory of who held a hex the seat saw once and no longer
- * sees (the fog remembers towns, `citySightings`, and nothing about borders),
- * and this adds none. So a hex in sight shows its owner today, a hex of the
- * seat's own shows the seat (it always knows its own borders), and any other
- * explored hex shows no owner: the land is drawn as unclaimed. The wild owns
- * no plane.
+ * Every explored hex shows its owner today, in sight or not, as the board's
+ * borders do (the user's ruling of 2026-11-27, `docs/flags.md` part F: "new
+ * cities and city borders should appear there"). An unexplored hex shows no
+ * owner. The seat's own ground is always explored, because a town lights the
+ * ground it owns for its owner. The wild owns no plane.
  */
 export function ownershipAsSeen(state: GameState, seat: number): Int32Array {
   const field = tileOwnerField(state);
+  const grid = state.visibility[seat];
   const out = new Int32Array(state.map.tiles.length).fill(-1);
   for (let index = 0; index < out.length; index += 1) {
     const owner = field.at(index);
     if (owner === null) continue;
     if (owner !== seat) {
-      const tile = state.map.tiles[index]!;
-      if (!isVisibleTo(state, seat, tile.col, tile.row)) continue;
+      if (grid === undefined || (grid[index] ?? HIDDEN) === HIDDEN) continue;
       if (playerById(state, owner)?.barbarian === true) continue;
     }
     out[index] = owner;
@@ -257,7 +253,7 @@ export function shapeSeed(map: GameMap, seam: number): number {
 /** Everything the chart's ground is drawn from, and the outlines (`chartShape`). */
 export interface WorldShape {
   shape: ChartShape;
-  /** The tile owners as the seat last saw them (`ownershipAsSeen`). */
+  /** The tile owners the seat is shown (`ownershipAsSeen`). */
   owners: Int32Array;
 }
 
@@ -659,54 +655,44 @@ export interface ChartTown {
   id: number;
   col: number;
   row: number;
-  /** The name the seat knows it by: the live name, or the name it was last seen with. */
+  /** The town's name now. */
   name: string;
   ownerId: number;
   mine: boolean;
   capital: boolean;
-  /** False when the town is explored but not in sight: it is drawn as last seen. */
-  inSight: boolean;
   /** At war with its owner. */
   atWar: boolean;
   population: number;
 }
 
 /**
- * Whether the seat can name this town: its own, one in sight, or one it
- * remembers on an explored hex. The chart draws exactly these towns, and the
- * route book offers routes to these towns only, so the book never names a town
- * the chart does not show (a town founded on ground the seat explored before
- * the town was there is not one it can name).
+ * Whether the seat can name this town: its own, or any town on ground it has
+ * explored (`townKnownTo`), in sight or not. The chart draws exactly these
+ * towns, and the route book offers routes to these towns only, so the book
+ * never names a town the chart does not show.
  */
 export function townIsCharted(
   state: GameState,
   seat: number,
   city: { id: number; ownerId: number; col: number; row: number },
 ): boolean {
-  if (city.ownerId === seat) return true;
-  if (isVisibleTo(state, seat, city.col, city.row)) return true;
-  for (const sighting of state.citySightings[seat] ?? []) {
-    if (sighting.cityId === city.id) return isExploredBy(state, seat, sighting.col, sighting.row);
-  }
-  return false;
+  return city.ownerId === seat || townKnownTo(state, seat, city);
 }
 
 /**
- * **The fog rule for towns**, the board's (`visibleCityBanners`): every town of
- * the seat's own; every foreign town whose centre the seat can see now, as it
- * is; and every town the seat remembers on an explored hex, as it was last seen.
- * A town the seat has never found is not on the chart at all. `state.cities`
- * order, then the remembered towns in the order they were seen.
+ * **The fog rule for towns**, the board's (`townKnownTo`): every town of the
+ * seat's own, and every foreign town on ground the seat has explored, as it is
+ * now. A town founded on explored ground appears, a captured town shows its new
+ * owner, and a razed town is gone. A town on ground the seat has never explored
+ * is not on the chart at all. The wild's towns are left out. `state.cities`
+ * order.
  */
 export function chartTowns(state: GameState, seat: number): ChartTown[] {
   const towns: ChartTown[] = [];
-  const shown = new Set<number>();
   for (const city of state.cities) {
     const mine = city.ownerId === seat;
-    if (!mine && !isVisibleTo(state, seat, city.col, city.row)) continue;
-    shown.add(city.id);
-    const owner = playerById(state, city.ownerId);
-    if (!mine && owner?.barbarian === true) continue;
+    if (!townIsCharted(state, seat, city)) continue;
+    if (!mine && playerById(state, city.ownerId)?.barbarian === true) continue;
     towns.push({
       id: city.id,
       col: city.col,
@@ -715,31 +701,8 @@ export function chartTowns(state: GameState, seat: number): ChartTown[] {
       ownerId: city.ownerId,
       mine,
       capital: capitalCityOf(state, city.ownerId)?.id === city.id,
-      inSight: true,
       atWar: !mine && atWar(state, seat, city.ownerId),
       population: city.population,
-    });
-  }
-  for (const sighting of state.citySightings[seat] ?? []) {
-    if (shown.has(sighting.cityId)) continue;
-    if (!isExploredBy(state, seat, sighting.col, sighting.row)) continue;
-    const owner = playerById(state, sighting.ownerId);
-    if (owner?.barbarian === true) continue;
-    shown.add(sighting.cityId);
-    const live = state.cities.find((city) => city.id === sighting.cityId);
-    towns.push({
-      id: sighting.cityId,
-      col: sighting.col,
-      row: sighting.row,
-      name: sighting.name,
-      ownerId: sighting.ownerId,
-      mine: false,
-      // A capital is a fact the seat could see from the banner, so it is read
-      // only while the remembered owner still holds the town.
-      capital: live !== undefined && live.ownerId === sighting.ownerId && capitalCityOf(state, live.ownerId)?.id === live.id,
-      inSight: false,
-      atWar: sighting.ownerId !== seat && atWar(state, seat, sighting.ownerId),
-      population: 0,
     });
   }
   return towns;
@@ -1019,7 +982,7 @@ function groundKey(
   }
   let c = routes.length;
   for (const cells of routes) for (const cell of cells) c = (Math.imul(c, 41) + cell.col * 131 + cell.row) | 0;
-  const t = towns.map((town) => `${town.id}.${town.col}.${town.row}.${town.inSight ? 1 : 0}`).join(',');
+  const t = towns.map((town) => `${town.id}.${town.col}.${town.row}`).join(',');
   // The planes' colours come from the banners, so the banners are part of the key.
   const inks = realPlayers(state).map((player) => {
     const { primary, secondary } = seatInks(player);
@@ -1156,13 +1119,11 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       .join('')}</svg>`;
   const sealSample = (kind: string): string =>
     `<svg class="cc-key-seal is-${kind}" viewBox="-10 -10 20 20" width="18" height="18">` +
-    (kind === 'seen'
-      ? `<path class="cc-seal-seen" d="${sealPath(5.5, 7)}"/><circle class="cc-seal-dot" r="1.4"/>`
-      : `<path class="cc-seal" d="${sealPath(kind === 'mine' ? 6.5 : 4.5, kind === 'mine' ? 3 : 5)}"/>`) +
+    `<path class="cc-seal" d="${sealPath(kind === 'mine' ? 6.5 : 4.5, kind === 'mine' ? 3 : 5)}"/>` +
     '</svg>';
   key.innerHTML =
     `<span>${sealSample('mine')}your town</span><span>${sealSample('other')}foreign town</span>` +
-    `<span>${sealSample('seen')}last seen</span><span>${sample('road')}road</span>` +
+    `<span>${sample('road')}road</span>` +
     `<span>${sample('laid')}route</span><span>${sample('paving')}route, still paving</span>` +
     `<span>${sample('sea')}sea route</span><span>${sample('pick-case', 'pick')}chosen route</span>`;
 
@@ -1501,7 +1462,7 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     fogLayer.innerHTML = `<path class="cc-fog" fill-rule="evenodd" d="${drawn.unknown}"/>`;
   }
 
-  /** A town's wax seal: its owner's colour, the capital larger with a star; a town last seen an empty impression. */
+  /** A town's wax seal: its owner's colour, the capital larger with a star. */
   function sealNode(town: ChartTown): SVGSVGElement {
     const r = sealRadius(town);
     const box = Math.ceil(r + 9);
@@ -1515,17 +1476,13 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       `<circle class="cc-ring is-o2" r="${r + 6.5}"/><circle class="cc-ring is-o1" r="${r + 3.6}"/>` +
       `<circle class="cc-ring is-d2" r="${r + 6}"/><circle class="cc-ring is-d1" r="${r + 3.4}"/>` +
       `<circle class="cc-ring is-lit" r="${r + 3.2}"/>`;
-    if (!town.inSight) {
-      inner += `<path class="cc-seal-seen" d="${outline}"/><circle class="cc-seal-dot" r="1.6"/>`;
-    } else {
-      inner +=
-        `<path class="cc-seal-shadow" d="${sealPath(r, town.id, 1, 1.6)}"/>` +
-        `<path class="cc-seal-halo" d="${outline}"/>` +
-        `<path class="cc-seal" d="${outline}"/>` +
-        `<circle class="cc-seal-press" r="${round(r * 0.62)}"/>` +
-        `<path class="cc-seal-shine" d="M${round(-r * 0.7)} ${round(-r * 0.25)}A${round(r * 0.75)} ${round(r * 0.75)} 0 0 1 ${round(-r * 0.1)} ${round(-r * 0.74)}"/>` +
-        (town.capital ? `<path class="cc-seal-star" d="${starPath(r * 0.46)}"/>` : '');
-    }
+    inner +=
+      `<path class="cc-seal-shadow" d="${sealPath(r, town.id, 1, 1.6)}"/>` +
+      `<path class="cc-seal-halo" d="${outline}"/>` +
+      `<path class="cc-seal" d="${outline}"/>` +
+      `<circle class="cc-seal-press" r="${round(r * 0.62)}"/>` +
+      `<path class="cc-seal-shine" d="M${round(-r * 0.7)} ${round(-r * 0.25)}A${round(r * 0.75)} ${round(r * 0.75)} 0 0 1 ${round(-r * 0.1)} ${round(-r * 0.74)}"/>` +
+      (town.capital ? `<path class="cc-seal-star" d="${starPath(r * 0.46)}"/>` : '');
     node.innerHTML = inner;
     return node;
   }
@@ -1583,7 +1540,6 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       mark.dataset.town = String(town.id);
       mark.classList.toggle('is-mine', town.mine);
       mark.classList.toggle('is-cap', town.capital);
-      mark.classList.toggle('is-remembered', !town.inSight);
       mark.classList.toggle('is-war', town.atWar);
       mark.style.setProperty('--cc-seal', inkOf(state, town.ownerId));
       mark.append(sealNode(town));
@@ -1721,7 +1677,6 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       if (said?.origin === true) cls.push('is-origin');
       else if (said?.dest === true) cls.push('is-dest');
       else if (said?.dim === true) cls.push('is-dim');
-      if (!town.inSight) cls.push('is-remembered');
       classes.set(town.id, cls.join(' '));
     }
     const placed = placeLabels(asks, markBoxes, size);

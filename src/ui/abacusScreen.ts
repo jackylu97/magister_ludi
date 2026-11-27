@@ -79,7 +79,6 @@ import {
   BEAD_FAMILY_MARK,
   abacusRodSlots,
   beadHoverText,
-  beadThresholdLine,
   beadsTowardThreshold,
   goldenSlotNode,
   isGoldenBead,
@@ -479,13 +478,6 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
     // up to.
     const census = drawCensusBand();
     if (census) register.append(census);
-
-    // The beads screen's own line, so the two screens describe the rod the same
-    // way: the golden bead comes from finishing the Opus, not from the threshold.
-    const caption = document.createElement('p');
-    caption.className = 'abacus-caption';
-    caption.textContent = beadThresholdLine(threshold);
-    register.append(caption);
 
     for (const row of table) {
       const rod = element('div', 'abacus-rod');

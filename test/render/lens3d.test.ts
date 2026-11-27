@@ -410,28 +410,26 @@ describe('the faith lens', () => {
       layer.dispose();
     });
 
-    it('keeps a remembered foreign town’s congregation out of the ring', () => {
-      // The fog rule `faithHoverReading` keeps: memory names only the viewing
-      // seat's own faith, never a rival's. Seat 0's own town follows a faith
-      // seat 1 founded — real, and unreadable from memory to anybody but seat 1.
+    it('rings a town out of sight whoever its faith names, and nothing on unexplored ground', () => {
+      // The fog rule `faithHoverReading` keeps since the user's ruling of
+      // 2026-11-27: a town on explored ground is read whole, in sight or not.
+      // Seat 0's own town follows a faith seat 1 founded.
       const state = faithState();
       const id = found(state, 1);
       state.cities[0]!.followers = { [id]: state.cities[0]!.population };
-      // Watched: the omniscient answer, whoever it names.
       const watched = build(state, grid(state, VISIBLE));
       expect(ringOn(watched, 4, 4)).toEqual([playerColor(state, 1)]);
       watched.dispose();
-      // Remembered by seat 0, who founded no faith of its own to confirm it
-      // with — nothing is revealed.
-      const remembered = build(state, grid(state, EXPLORED));
-      expect(ringOn(remembered, 4, 4)).toEqual([]);
-      remembered.dispose();
+      // Out of sight, and seat 0 founded no faith of its own: the same ring.
+      const outOfSight = build(state, grid(state, EXPLORED));
+      expect(ringOn(outOfSight, 4, 4)).toEqual([playerColor(state, 1)]);
+      outOfSight.dispose();
+      const unknown = build(state, grid(state, HIDDEN));
+      expect(ringOn(unknown, 4, 4)).toEqual([]);
+      unknown.dispose();
     });
 
-    it('still rings a remembered town when it is the viewer’s own faith', () => {
-      // The one case memory may confirm: seat 0's own faith is what is
-      // following (or pressing) the town, which is a fact about seat 0's own
-      // board and not a leak of anybody else's.
+    it('rings a town out of sight when it is the viewer’s own faith', () => {
       const state = faithState();
       const id = found(state, 0);
       state.cities[0]!.followers = { [id]: state.cities[0]!.population };

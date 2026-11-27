@@ -3206,6 +3206,10 @@ function chooseCitizens(
  *      holds such a line. Entry 30's reason, for a different row.
  *  36. A worker restores a pillaged work (`repairImprovementAt`). The town can
  *      work the tile again. Water and nearby great works can affect other towns.
+ *  37. An apostle raises a mission (`buildMissionAt`, `religion.ts`; the ruling
+ *      of 2026-11-27). The mission pays no yields, but the hex now carries an
+ *      improvement, which a line about the hexes beside a work can read, so
+ *      the hex and the towns beside it are refreshed as for a holy site.
  *
  * `assignCitizens` therefore has exactly two callers in the simulation: this,
  * and `collectYields` — the phase that owns it. `test/sim/cities.test.ts`

@@ -5819,23 +5819,6 @@ body.has-diplomatic-offers .end-turn-list {
   box-shadow: 4px 4px 0 rgba(29, 26, 32, 0.5);
 }
 
-/* A remembered city: last seen, not currently watched (see `cityBanners.ts`).
-   Faded and flattened — the drop shadow is what makes a banner sit *over* the
-   board, and a memory should not. `is-mine` never survives here: a memory has
-   no panel to open, so the rule also takes the pointer back. */
-.city-banner.is-stale {
-  opacity: 0.5;
-  background: rgba(47, 43, 50, 0.82);
-  border-style: dashed;
-  box-shadow: none;
-  pointer-events: none;
-  cursor: default;
-}
-
-.city-banner.is-stale .city-banner-name {
-  font-style: italic;
-}
-
 /* --- the right-hand slot --------------------------------------------------
    The unit sheet's dock, and **the city screen's no longer**: the city became a
    full-screen mode on 2026-09-03 (`docs/city-screen.md`, revision 3) and its
@@ -8548,9 +8531,11 @@ p.city-trade-link {
 }
 
 /* --- the work rail's hover card (batch UX7) --------------------------------
-   What a build row is, what it would add and what it costs outright, standing
-   over the work rail at its width, in the half the hovered row is not in. A
-   note the pointer passes through. The chips' card's frame. */
+   What a build row is, what it would add and what it costs outright, at the
+   rail's width. `rowCardSpot` places it at the left of the rail, level with
+   the row, for every row of the rail (the rulings of 2026-11-26 and
+   2026-11-27); a short note on a button goes under or over the button. The
+   chips' card's frame. */
 .city-row-card {
   position: absolute;
   top: 12px;
@@ -8575,10 +8560,42 @@ p.city-trade-link {
   display: none;
 }
 
-/* A row in the upper half of the rail: the card takes the lower half. */
-.city-row-card.is-low {
-  top: auto;
-  bottom: max(calc(14px + 46px), var(--end-turn-clearance));
+/* An item's card holds the link to its Compendium entry, so it takes the
+   pointer: the pointer can cross from the row to the card and press the link
+   (`stickyStep`'s rule, as on the star chart). A note takes none. */
+.city-row-card.is-linked {
+  pointer-events: auto;
+}
+
+/* "Compendium entry ›" under the card's head, against its right edge. */
+.city-row-card-entry {
+  display: flex;
+  justify-content: flex-end;
+  margin: 2px 0 0;
+}
+
+.city-row-card-link {
+  padding: 1px 7px;
+  border: var(--border-thin) solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.city-row-card-link:hover,
+.city-row-card-link:focus-visible {
+  background: var(--ink);
+  color: var(--parchment);
+}
+
+.city-row-card-link:focus-visible {
+  outline: var(--border-thin) solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* A short note on one of the rail's own buttons (batch UX7b): as wide as its
@@ -15553,13 +15570,6 @@ button.faith-rite-chip:hover:not(.is-on) {
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
-}
-
-/* "last seen": the banner overlay's stale mark, in words. A card drawn from
-   memory says so before it says anything else. */
-.faith-card-stale {
-  font-style: italic;
-  color: var(--ink-faint);
 }
 
 .faith-card-banner {

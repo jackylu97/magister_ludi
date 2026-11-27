@@ -1359,7 +1359,9 @@ export interface RazeReport {
  *   · **every route with an end here is dropped**, on both sides, because a
  *     caravan cannot arrive at a town that is not there;
  *   · **every seat's memory of it is forgotten** (`citySightings`), or an
- *     empire that once saw it would keep a banner over an empty field forever.
+ *     empire that once saw it would go on counting it among the foreign towns
+ *     it has sighted (`sightedCities`) and among the towns that prove a
+ *     meeting (`hasMetSeat`). No surface draws a town from this memory.
  *
  * `updateElimination` is asked at the end because razing can be the blow that
  * finishes an empire — a seat whose last town this was, with nothing left on

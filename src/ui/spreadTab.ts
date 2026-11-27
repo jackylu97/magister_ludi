@@ -26,11 +26,12 @@
  * sentence. Units already in the field are not drawn (the user, 2026-11-26).
  *
  * **What the seat may know.** The chart shows the towns the board's fog rule
- * shows (`chartTowns`): the seat's own, those in sight, and those it
- * remembers. A town in sight shows everything; a remembered town shows only
- * the pressure of the seat's own faith on it, without the town's own two lines
- * ("Resisted" and "Temple"), which is the faith lens's rule (`faithHover.ts`).
- * A rival's line is drawn only where the seat sees both its ends.
+ * shows (`chartTowns`): the seat's own, and every town on ground it has
+ * explored, new ones included, in sight or not (the user's ruling of
+ * 2026-11-27, `docs/flags.md` part F). Every town on the chart shows its
+ * citizens, its followers by religion, its majority and every pressure on it.
+ * A line is drawn where both its ends are on the chart. A source town on
+ * ground the seat has never explored is named "a town not seen", with no line.
  *
  * **Cost.** The land is built once and cached while the explored ground and
  * the towns are unchanged. The lines and the towns are built only when what
@@ -118,7 +119,6 @@ export const SPREAD_WORDS = {
   keyLine: 'a thicker line is more pressure',
   yourTowns: 'Your towns',
   knownWorld: 'Known world',
-  lastSeen: 'last seen',
   follow: 'follow',
   undecided: 'undecided',
   followRival: 'follow a rival',
@@ -181,23 +181,21 @@ export interface SpreadTown {
   y: number;
   ownerId: number;
   mine: boolean;
-  /** True for a town of the seat's own or one in sight; false for a town only remembered. */
-  watched: boolean;
-  /** Citizens, or `null` for a town only remembered. */
-  population: number | null;
+  /** Citizens. */
+  population: number;
   /** The owner's colour on the dark ground. */
   ring: string;
-  /** The religion more than half the town follows, or `null` (none, or not known). */
+  /** The religion more than half the town follows, or `null` for none. */
   majority: number | null;
   /** How many follow the majority religion, or the largest, for the star's size. */
   starFollowers: number;
-  /** The star's colour, or `null` when no religion holds the town (or it is not known). */
+  /** The star's colour, or `null` when no religion holds the town. */
   star: string | null;
   /** The religion whose holy city this is, when the seat may know it, or `null`. */
   holyOf: number | null;
   /** The town's own name for the card's head: its owner, or "yours". */
   owner: string;
-  /** Followers by religion, for a town the seat sees. */
+  /** Followers by religion. */
   followers: { religion: number; count: number }[];
   /** The spoken name of the mark. */
   label: string;
@@ -220,8 +218,8 @@ export interface TownPressure {
   religion: number;
   name: string;
   ink: string;
-  /** Citizens who follow it, or `null` when the seat cannot see the town. */
-  following: number | null;
+  /** Citizens who follow it. */
+  following: number;
   /** What it presses a turn: the fold of the parts the seat may read. */
   total: number;
   /** Each source town's parts in words. */
@@ -238,7 +236,7 @@ export interface WorldRow {
   ours: boolean;
   /** The holy city's name, or the words for one not seen or none standing. */
   holyCity: string;
-  /** Towns that follow it by majority, among the seat's own towns and those in sight. */
+  /** Towns that follow it by majority, among the towns on the chart. */
   towns: number;
   /** What it presses on the seat's own towns a turn, added up. */
   onYou: number;
@@ -282,9 +280,8 @@ export function partWords(parts: readonly { source: string; amount: number }[]):
  * Everything the chart shows for one seat, read off the board. Pure.
  *
  * The towns are `chartTowns`' (the board's fog rule). Each town's pressure is
- * `explainPressureBySource`, read under the faith lens's rule: a town the seat
- * sees shows every religion; a remembered town shows the seat's own religion
- * only, without the town's own two lines.
+ * `explainPressureBySource`, every religion and every line of it, in sight or
+ * not.
  */
 export function spreadWorld(state: GameState, seat: number): SpreadWorld {
   const { map } = state;
@@ -329,7 +326,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
   }
 
   // The religions the seat may name: met by the rule in `faithWorld.ts`, or
-  // seen on a town it watches below.
+  // seen on a town on the chart below.
   const named = new Set<number>(state.religions.filter((one) => religionMet(state, seat, one)).map((one) => one.id));
 
   // Reading order (north to south, then west to east), so the Tab key walks
@@ -344,12 +341,11 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
   const townById = new Map<number, SpreadTown>();
   for (const chartTown of ordered) {
     const live = liveById.get(chartTown.id);
-    const watched = chartTown.mine || chartTown.inSight;
     const at = chartPoint(map.width, seam, chartTown.col, chartTown.row);
     const followers: { religion: number; count: number }[] = [];
     let majority: number | null = null;
     let starFollowers = 0;
-    if (watched && live !== undefined) {
+    if (live !== undefined) {
       for (const religion of state.religions) {
         const count = followerCount(live, religion.id);
         if (count > 0) {
@@ -365,7 +361,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
     }
     const holy = holyByTown.get(chartTown.id);
     const holyOf = holy !== undefined && named.has(holy) ? holy : null;
-    const name = live !== undefined && watched ? cityDisplayName(state, live) : chartTown.name;
+    const name = live !== undefined ? cityDisplayName(state, live) : chartTown.name;
     const owner = chartTown.mine ? SPREAD_WORDS.yours : seatName(state, chartTown.ownerId);
     const town: SpreadTown = {
       id: chartTown.id,
@@ -376,8 +372,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
       y: at.y,
       ownerId: chartTown.ownerId,
       mine: chartTown.mine,
-      watched,
-      population: watched && live !== undefined ? live.population : null,
+      population: live?.population ?? chartTown.population,
       ring: ringOf(chartTown.ownerId),
       majority,
       starFollowers,
@@ -398,11 +393,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
   for (const town of towns) {
     const live = liveById.get(town.id);
     if (live === undefined) continue;
-    let parts: PressureSourceLine[] = explainPressureBySource(state, live, sites);
-    if (!town.watched) {
-      // A remembered town: the seat's own faith only, and none of the town's own lines.
-      parts = mine === null ? [] : parts.filter((part) => part.religion === mine.id && part.fromCityId !== null);
-    }
+    const parts: PressureSourceLine[] = explainPressureBySource(state, live, sites);
     const rows: TownPressure[] = [];
     for (const religion of state.religions) {
       const own = parts.filter((part) => part.religion === religion.id);
@@ -432,10 +423,8 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
       for (const group of groups.values()) {
         const source = group.fromCityId === null ? undefined : townById.get(group.fromCityId);
         sources.push({ from: source === undefined ? SPREAD_WORDS.unseenTown : source.name, words: partWords(group.parts) });
+        // A line only where both its ends are on the chart.
         if (source === undefined || group.fromCityId === town.id) continue;
-        // A rival's line only where the seat sees both its ends.
-        const ours = mine !== null && religion.id === mine.id;
-        if (!ours && !(source.watched && town.watched)) continue;
         lines.push({
           key: `${source.id}>${town.id}:${religion.id}`,
           from: source.id,
@@ -450,7 +439,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
         religion: religion.id,
         name: religion.name,
         ink: inkOf(religion.id),
-        following: town.watched ? following : null,
+        following,
         total,
         sources,
         extras,
@@ -463,8 +452,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
   // The spoken names, now every religion's name is decided.
   for (const town of towns) {
     const parts = [town.name, town.owner];
-    if (!town.watched) parts.push(SPREAD_WORDS.lastSeen);
-    else if (town.majority !== null) parts.push(`follows ${religionById.get(town.majority)?.name ?? ''}`);
+    if (town.majority !== null) parts.push(`follows ${religionById.get(town.majority)?.name ?? ''}`);
     else parts.push('no religion has more than half');
     if (town.holyOf !== null) parts.push(`holy city of ${religionById.get(town.holyOf)?.name ?? ''}`);
     town.label = parts.join(', ');
@@ -483,7 +471,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
         ink: inkOf(one.id),
         ours: one.founderId === seat,
         holyCity: one.holySite === undefined || holyId === undefined ? SPREAD_WORDS.noSite : holyTown === undefined ? SPREAD_WORDS.notSeen : holyTown.name,
-        towns: towns.filter((town) => town.watched && town.majority === one.id).length,
+        towns: towns.filter((town) => town.majority === one.id).length,
         onYou: onYou.get(one.id) ?? 0,
       };
     });
@@ -508,7 +496,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
     seat,
     map.width,
     seam,
-    towns.map((town) => `${town.id}.${town.x}.${town.y}.${town.ring}.${town.star ?? ''}.${town.population ?? ''}.${town.starFollowers}.${town.holyOf ?? ''}.${town.watched ? 1 : 0}.${town.name}`).join(','),
+    towns.map((town) => `${town.id}.${town.x}.${town.y}.${town.ring}.${town.star ?? ''}.${town.population}.${town.starFollowers}.${town.holyOf ?? ''}.${town.name}`).join(','),
     lines.map((line) => `${line.key}.${line.total}`).join(','),
   ].join('|');
 
@@ -812,7 +800,6 @@ export function drawTownMark(town: SpreadTown, onPress: (cityId: number) => void
   mark.type = 'button';
   mark.dataset.town = String(town.id);
   mark.dataset.key = `town:${town.id}`;
-  if (!town.watched) mark.classList.add('is-remembered');
   if (town.holyOf !== null) mark.classList.add('is-holy');
   const d = markSize(town.population);
   mark.style.setProperty('--x', round(town.x));
@@ -824,7 +811,7 @@ export function drawTownMark(town: SpreadTown, onPress: (cityId: number) => void
   halo.setAttribute('aria-hidden', 'true');
   mark.append(halo);
   const g = starSize(town.starFollowers, d);
-  if (town.watched && g > 0) {
+  if (g > 0) {
     mark.style.setProperty('--g', round(g));
     mark.style.setProperty('--star', town.star ?? 'rgba(247, 242, 225, 0.55)');
     if (town.holyOf !== null) {
@@ -1126,11 +1113,10 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
     const rows = world.pressure.get(cityId) ?? [];
     const focus = world.religion?.id ?? town.majority;
     const row = rows.find((one) => one.religion === focus);
-    if (town.population === null) return { text: `${town.name} · ${town.owner} · ${SPREAD_WORDS.lastSeen}`, wanting: false };
-    if (row !== undefined && (row.following ?? 0) + row.total > 0) {
+    if (row !== undefined && row.following + row.total > 0) {
       const who = world.religion !== null && row.religion === world.religion.id ? 'you' : row.name;
       const press = row.total > 0 ? ` · ${signedFigure(row.total)}` : '';
-      return { text: `${town.name} · ${row.following ?? 0} of ${town.population} follow ${who}${press}`, wanting: false };
+      return { text: `${town.name} · ${row.following} of ${town.population} follow ${who}${press}`, wanting: false };
     }
     return { text: `${town.name} · ${citizensWords(town.population)}`, wanting: false };
   }
@@ -1472,15 +1458,13 @@ function drawCard(world: SpreadWorld, scene: SpreadScene, handlers: SpreadSideHa
   }
   const town = info.town;
   card.append(element('h3', 'sp-card-title', town.name));
-  const facts = [town.owner];
-  if (town.population !== null) facts.push(citizensWords(town.population));
-  else facts.push(SPREAD_WORDS.lastSeen);
+  const facts = [town.owner, citizensWords(town.population)];
   if (town.holyOf !== null) {
     const holy = world.table.find((row) => row.religion === town.holyOf);
     if (holy !== undefined) facts.push(`holy city of ${holy.name}`);
   }
   card.append(sub(facts.join(' · ')));
-  if (town.population !== null && town.population > 0) {
+  if (town.population > 0) {
     const bar = element('div', 'sp-bar');
     bar.setAttribute('aria-hidden', 'true');
     let used = 0;
@@ -1504,7 +1488,7 @@ function drawCard(world: SpreadWorld, scene: SpreadScene, handlers: SpreadSideHa
       const line = element('li', 'sp-row');
       const dot = element('i', 'sp-dot-ink');
       dot.style.setProperty('--c', row.ink);
-      line.append(dot, element('span', 'sp-row-name', row.following === null ? row.name : `${row.name} · ${row.following}`));
+      line.append(dot, element('span', 'sp-row-name', `${row.name} · ${row.following}`));
       line.append(element('b', 'sp-row-figure', row.total > 0 ? signedFigure(row.total) : '0'));
       rows.append(line);
       for (const source of row.sources) {

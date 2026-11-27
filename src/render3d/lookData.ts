@@ -2876,6 +2876,8 @@ export interface VisualTestSpec {
     bridgeLength: number; bridgeWidth: number; bridge: string; rail: string; railWidth: number;
     raised: boolean; raisedHeight: number; raisedShoulder: number; bridgeHeight: number; railHeight: number;
     slabSteps: number; slabShade: number; kerbSteps: number; kerbGaps: number; kerbSize: number; kerbHeight: number; kerb: string;
+    /** The hand-drawn line: see `OrganicRoadStyle` in `paintedGround.ts`. */
+    flow: number; flowLimit: number; wobble: number; wobbleLength: number; widthVary: number; taperTip: number; taperLength: number;
   };
 }
 

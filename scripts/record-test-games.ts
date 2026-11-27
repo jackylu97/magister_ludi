@@ -64,6 +64,9 @@ for (const name of names) {
       fixture.positions = [];
       capture();
       for (const command of save.log) {
+        // The fixture only needs its declared window. A newer victory rule can
+        // make commands after that window invalid without changing its inputs.
+        if (replayExisting && game.state.turn >= Math.max(...spec.turns)) break;
         if (resumeTurn !== undefined && game.state.turn >= resumeTurn) break;
         if (resumeCommand !== undefined && game.log.length >= resumeCommand) break;
         const result = dispatch(game, command);

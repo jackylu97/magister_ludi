@@ -325,7 +325,7 @@ describe('the Expansionist batch E4: The Fish Traps', () => {
     expect(findPath(state, worker, lake)).toBeNull();
   });
 
-  it('walks onto the lake through the reducer, and lays fish traps and floating gardens there', () => {
+  it('walks onto the lake through the reducer, and lays fish traps there', () => {
     const state = bareState();
     town(state, 0, 3, 5, 3);
     const lake = at(state, 4, 5);
@@ -345,12 +345,12 @@ describe('the Expansionist batch E4: The Fish Traps', () => {
     const worker = createUnit(state, 0, 'worker', 4, 5);
     bumpRevision(state);
     expect(improvementError(state, worker.id, 'fishTraps')).toBeNull();
-    // Floating gardens need Irrigation, which the fixture holds, and no card.
-    expect(improvementError(state, worker.id, 'floatingGardens')).toBeNull();
+    // The Floating Gardens were retired on 2026-11-27, so the lake takes no
+    // garden, though the fixture holds Irrigation.
+    expect(improvementError(state, worker.id, 'floatingGardens')).toBe('Floating gardens are no longer built');
     build(state, worker.id, 'fishTraps');
     expect(lake.improvement).toBe('fishTraps');
     expect(improvementDef('fishTraps').deferred).toBeUndefined();
-    expect(improvementDef('floatingGardens').deferred).toBeUndefined();
   });
 });
 

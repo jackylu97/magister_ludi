@@ -76,6 +76,8 @@ const RULE_ROWS: readonly (readonly [TechId, string])[] = [
   ['stateWorkforce', 'Workers +1 charge'],
   ['kingship', 'Authority capacity +3'],
   ['theSilkRoad', 'Trade routes +1'],
+  // The ruling of 2026-11-27 (`docs/flags.md` part G): Currency grants a route.
+  ['currency', 'Trade routes +1'],
   ['printing', 'Trade routes +1'],
   ['colonialCharters', 'New cities start with a Town Charter'],
   ['herbals', 'Physic Garden +2 happiness'],

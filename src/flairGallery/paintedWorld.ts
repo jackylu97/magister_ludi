@@ -2,7 +2,8 @@ import { Renderer3D } from '../render3d/renderer3d';
 import { EXPLORED, HIDDEN, VISIBLE } from '../sim/visibility';
 import { discoveryKindTech } from '../sim/discoveryData';
 import { createWorldFixture, WORLD_VIEWS, type WorldView } from './worldFixture';
-import { button, checkbox, controls, element, select } from './sheet';
+import { button, checkbox, controls, element, select, slider } from './sheet';
+import { VIEW3D } from '../render3d/lookData';
 import { BORDER_STYLES, type BorderStyleKey, VISUAL_SWITCHES, setVisualTest, visualTest } from '../render3d/visualTest';
 
 /** Real game layers in a small, isolated world for the visual checkpoint. */
@@ -57,6 +58,18 @@ export async function drawPaintedWorld(into: HTMLElement): Promise<() => void> {
   const tested = visualTest();
   for (const def of VISUAL_SWITCHES) checkbox(knobs, `${def.id}. ${def.label}`, tested[def.key], value => setVisualTest({ [def.key]: value }));
   select(knobs, '3. Border style', BORDER_STYLES.map(style => [style.key, style.label] as const), tested.border, value => setVisualTest({ border: value as BorderStyleKey }));
+  // The hand-drawn road line (`visualTest.organicRoads` in `data/view3d.json`).
+  // A slider changes the sheet in memory for this page only; the road layer is
+  // built again by switching the organic roads off and on.
+  const roadKnobs = VIEW3D.visualTest.organicRoads as unknown as Record<string, number>;
+  for (const [key, label, max] of [['flow', 'Road flow', 1], ['wobble', 'Road wobble', .08], ['widthVary', 'Road width variation', .6]] as const) {
+    slider(knobs, label, { min: 0, max, step: max / 40, value: roadKnobs[key]! }, value => value.toFixed(3), value => {
+      if (roadKnobs[key] === value) return;
+      roadKnobs[key] = value;
+      if (!ready || !visualTest().organicRoads) return;
+      setVisualTest({ organicRoads: false }); setVisualTest({ organicRoads: true });
+    });
+  }
   button(knobs, 'Reset view', frame);
   let drag: { id: number; x: number; y: number } | null = null;
   canvas.addEventListener('pointerdown', event => {

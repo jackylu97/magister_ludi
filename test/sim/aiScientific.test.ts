@@ -302,9 +302,10 @@ describe('a technology charter is priced as what knowing its technology gives (S
   });
 
   it('lists every ordinary worker improvement once in the default plan', () => {
+    // A retired row (the Floating Gardens, 2026-11-27) is in no plan.
     const workerWorks = IMPROVEMENT_IDS.filter(id => {
       const row = improvementDef(id);
-      return row.greatPerson === undefined && row.tended !== true;
+      return row.greatPerson === undefined && row.tended !== true && row.retired !== true;
     });
     expect([...aiJson.workers.improvements].sort()).toEqual([...workerWorks].sort());
   });

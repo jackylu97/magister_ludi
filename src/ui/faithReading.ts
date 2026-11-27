@@ -13,7 +13,7 @@
  * sheet's own reason (`test/ui/religionScreen.test.ts` reads this file too).
  */
 
-import { explainPressure, foundReligionError, holySites, maxReligions, poolHeld, poolSlotsFor, type PressureLine } from '../sim/religion';
+import { explainPressure, foundReligionError, holySites, maxReligions, missionSites, poolHeld, poolSlotsFor, type PressureLine } from '../sim/religion';
 import type { PurchasePrice } from '../sim/purchase';
 import {
   type BeliefAxis,
@@ -223,11 +223,14 @@ export function religionReading(state: GameState, seat: number): ReligionReading
     trickle = explainCardEmpireYields(state, seat).filter((line) => line.founderShare === mine.id);
 
     const sites = holySites(state);
+    // The missions are hoisted with the sites (the ruling of 2026-11-27), so
+    // the board is walked once for the whole list.
+    const missions = missionSites(state);
     for (const city of state.cities) {
       const held = followerCount(city, mine.id);
       if (held <= 0) continue;
       const owner = playerById(state, city.ownerId);
-      const ledger = explainPressure(state, city, sites).filter(
+      const ledger = explainPressure(state, city, sites, missions).filter(
         (line) => line.religion === mine.id,
       );
       following.push({

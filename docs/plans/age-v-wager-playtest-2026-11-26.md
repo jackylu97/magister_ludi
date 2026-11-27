@@ -23,9 +23,9 @@ this playtest.
 - Add basic Great Work controls to the existing screen for funding, boon
   choices, technology offers and Projection. The foundation has no human
   controls for these actions yet. Claude can replace their presentation later.
-- This isolated build uses save version 273 and requires a fresh game. Claude's
-  ongoing rule changes also reserve version 273. The final merge must choose a
-  new version and refresh its test recordings before deployment.
+- The combined build uses save version 274 and requires a fresh game. Both
+  development branches used version 273 with different rules. Neither old
+  format can load into the combined build.
 
 The source data is `docs/plans/wager-study-results-2026-11-26.json`. The checked-in
 calibration and its source medians must agree in a focused test.
@@ -33,11 +33,9 @@ calibration and its source medians must agree in a focused test.
 ## Merge coordination
 
 - Integration branch: `codex/age-v-wager-playtest-2026-11-26`.
-- The user confirmed that Claude is still editing the main `decks` checkout.
-  Keep that checkout and port 5199 unchanged during this work.
-- Finish and commit the isolated integration. Once Claude commits its work,
-  merge the latest `decks` into it, resolve the save version, and validate the
-  combined rules. Then merge into `decks` before updating 5199.
+- The user confirmed that Claude finished and authorized the merge.
+- Merge `3d51c930` from `decks`, refresh the recordings under the combined rules,
+  and validate the result. Then merge into `decks` before updating 5199.
 - The basic Abacus controls are temporary playtest controls. The unified
   victory-screen design remains Claude's task. No bead sources change here.
 
@@ -48,8 +46,21 @@ recording from its accepted command prefix, then use normal bot decisions for
 the remaining turns. Do not skip rejected commands or change game rules for a
 test recording.
 
-The refreshed standard six-player recording ends with Projection on turn 117.
-Its late test window now starts at turn 113 and includes the victory state.
+The first refreshed standard recording ended with Projection on turn 117, so
+its late test window moved to turns 113 through 117. Under the final combined
+rules, that window includes an active Projection due to end on turn 122.
 `LATE_BOT_TURN` shares that starting point between policy, economy and profiling
 tools. The two-turn policy checks and four-turn economy checks retain their
 coverage. The duel recording still uses its original late window.
+
+## Validation and rollback
+
+- Type checking passed on the combined rules and final UI text.
+- Core: 12,685 tests passed across 619 files.
+- Affected slow checks: all 12 policy, economy and replay checks passed.
+- The production build passed. Vite still reports its existing large-chunk warning.
+- No full slow-suite run or merge to `main` is part of this playtest update.
+- The old Opus caption is removed from the Abacus, as requested in the latest
+  victory-screen feedback. The new controls explain Projection.
+- Rollback branch: `codex/playtest-before-age-v-274`, at `3d51c930`.
+- The bot development changes in `codex/great-work-foundation` remain separate.

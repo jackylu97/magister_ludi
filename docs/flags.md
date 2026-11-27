@@ -4394,3 +4394,74 @@ The user, 2026-11-27, in one message. Each part is quoted and given a letter tha
 
 **M. Improvements through the ages.** "I also think the tech tree should upgrade mines and lumber mills throughout the ages. Quarries probably need a bit of love too."
 - Open: part of the design pass E.
+
+### One victory screen: the bead race and the Abacus together (2026-11-27)
+
+The user, 2026-11-27: "ok, lets add one more design pass: i want to combine the bead race screen and the abacus screen so they're just a single page. For now, leave out the information in the bead race screen about how to gain a bead, because i want to go through and make it such that wagers are the only way to gain a bead (remove the science projects that gain beads). Clicking the beads on the top bar should bring up this screen, which should show the abacus and the wagers of the age, along with every leader's progress. Let's include a reworked wager screen for this too, i don't mind making splash art for each of the wagers. Victory progress should be the focus of this screen. Try to be creative, and make these screens feel like a game in a similar way we did for the trade/faith screens"
+
+- Open: a design pass with working mock-ups. One page that joins the bead race screen and the Abacus screen: the abacus, the wagers of the age, and every leader's progress, with victory progress as the focus. The beads on the top bar open it. It leaves out how a bead is gained. A reworked wager screen is part of it; each wager may have its own splash art, which the user will make.
+- Stated intent, not yet a ruling to build: wagers become the only way to gain a bead, and the science projects that gain beads are removed. To reconcile with `docs/plans/fifth-age-2026-11-26.md`, which gives beads from other sources (the Multiplication technology, the Navy Royal, the captor of a Projection town).
+
+### Age IV technologies, improvements and card tiers: the user's comments (2026-11-27)
+
+Page: https://claude.ai/artifact/5Z57Xtox7tcBDaoN8xJWER (source `docs/plans/age-four-and-tiers-2026-11-27.md`). 28 threads, in the user's words, with the place each was pinned. The row a comment sits on is found from the document's tables; the designer maps each one in the document itself.
+
+**E.2 The Observatory and the Printing House**
+- Table row 1: "good"
+- Table row 2 (two comments): "we don't need two science buildings of the age, especially too game defining ones. Let's make this a cultural/economic building" and "+10% culture, trade routes leaving this city gain +3 gold and +3 culture."
+- Row "+2 production, +10% production in its town, +15% production toward units. It takes the Printing House's production": "remove the +15% production towards units. +4 production, +10% production in its town."
+- Row "Natural Philosophy (3,250). The name fits, and a thin technology gains a building": "sure"
+- Row "The Astrolabe. An inland empire then gets something from The Astrolabe": "let's remove the turning heavens. My thoughts on this: I want to re-orient these projects around the alchemy theme. Maybe these become strong empire buildings that fit the theme and don't award a bead, wdyt?"
+
+**E.3 A better unlock for each thin technology**
+- Row "Crossbowman. Mines +1 production (moved from Geomancy). Lumber mills +1 production (new, part M)": "great"
+- Row "Trebuchet, shows Niter, Observatory": "great"
+- Row "One more trade route. Units move twice as far along roads. ...": "How about: 2 more trade routes, trade routes gain +3 gold. Units move twice as far along roads."
+- Row "Bank: +4 gold and +20% gold. The route condition goes. One less thing to read": "good"
+- Row "Inquisitor with two charges. Apostles gain +1 charge. Missions (ruling A ...) ...": "Should missions appear earlier? Lets try this for now. Keep the missions at half strength, i think they're somewhat abusable for the faith player. In terms of counterplay, I think there should be a corresponding age 4 empire building that decreases the pressure from roads, trade routes and missions. A civilization at war with you should also be able to pillage the missions."
+- Row "The same, and quarries +1 production (part M)": "great"
+
+**E.4 Geomancy**
+- Row "+3 authority, the same shape as Code of Laws. Your gold buys 50% more hexes. ...": "how about: +3 authority. New cities start with +3 population and +3 hexes."
+
+**E.5 Surveying, the age II charter technology**
+- "I meant the action, sorry. the current surveying charter is fine."
+
+**M.2 The proposed ladder**
+- Rows "Quarries +1 production" (twice), "Mines +1 production", "Lumber mills +1 production (the sawmill)", "Mines +1 production (moved from Geomancy) and lumber mills +1 production": "great" on each of the five.
+
+**L.5 Options, simplest first**
+- "Option 1: slower growth, no cap (recommended for the counters).": "these are good, unless otherwise noted"
+- Row "+1% science and culture for every rank earned, at most +30%": "this ones fine" and "ranks are earned slowly"
+- Row "+1 faith and +1 culture for each rite started, and again for each ten turns kept": "keep this one."
+- Row "+1 production and +1 gold each time a town grows past its largest size": "this is fine as is."
+- "Option 3: move the 'pays twice' cards from tier 3 to tier 4. Candidates, two for each deck:": "are these in the game currently? These are good to move to tier 4"
+- Row "You may build a second copy of every empire building": "this one keep in tier 3"
+- Row "The bonuses your Orders give to improved tiles are doubled": "let's buff this: the bonuses your _cards_ give to improved tiles are doubled. Includes great people and wonders and doctrines."
+- "What fills tier 3: plain tier 4 cards moved down. ...": "great"
+- Row "Your ships gain +6 strength and +1 movement": "+4 strength"
+- The section heading: "do both option 1 and 3."
+
+### City panel: the build queue's hover card (2026-11-27)
+
+The user, 2026-11-27: "In the city panel, hovering over the build queue item should make the hover panel appear on the side to the left, instead of the top of the page. It should also link to the compendium item. I notice some of the descriptions are missing the building effects, could you build a description there that explains what a given building will yield, similar to how tile yields are explained in the hover over panel? for example, the smithy should say that it gains 3 production from 3 strategic resources, or something along those lines"
+
+- Ruled: the card for an item in the build queue opens at the left of the list, not at the top of the page. It links to the item's Compendium entry. A building's card lists what the building will pay in this town, line by line with the cause of each line, as a hex's card does for its yields (for example the Smithy: production from each strategic resource the town works).
+
+- The user, 2026-11-27, on the age IV build spec (`docs/plans/age-four-and-tiers-build-2026-11-27.md`), asked whether to include the three alchemy buildings, The Consistory and the pillage rule for missions: "thats fine, remove the survey action." Ruled: build the spec with those included. The Survey action is removed.
+
+### The victory page and the wager screen: the user's reply to the first mock-ups (2026-11-27)
+
+Page: https://claude.ai/artifact/XjfbnHsVWw9vPSCQufC1Rs . The user, 2026-11-27: "For the abacaus screen, please re-use the abacus screen that's already in the game. I don't like either of the mocks for the wager screen, tbh. I want it to feel like an actual wager, like some element of gamblin with a mystic figure, or some high stakes decision at the magister table playing this game. Maybe we lean into the magister's desk imagery? Or some kind of renaissance era game of chance?"
+
+- Ruled: the victory page is built on the Abacus screen the game already has (`src/ui/abacusScreen.ts`), not on a new counting frame.
+- Rejected: both wager concepts (the Vessel and the Deed).
+- Open: a second pass on the wager screen. It should feel like a real wager: gambling with a mystic figure, or a high-stakes decision at the Magister's table, or a Renaissance game of chance.
+
+### The Ledger and the Census; roads' pressure; the mission field (2026-11-27)
+
+The user, 2026-11-27: "Let's do a pass on the ledger and the census. i don't think the player really needs all the information currently in the ledger, lets cut down on the information massively, and move the graphs to an endgame option to view. The census works as is, but i want it to feel more thematic, like it's hesiod or herodotus writing about the wonders of the world, i'd love for that to come across. happy to make splash for this as always. And yes, you're ok to make the mission change to the hexes. For roads: let's say roads press at 1/4th the strength of cities, and long road makes it 1:1."
+
+- Open: a design pass on the Ledger (far less information; the graphs move to a view offered at the end of a game) and the Census (the same content, in the voice and look of Hesiod or Herodotus writing about the wonders of the world; the user will make splash art).
+- Ruled: CLAUDE.md's list of mutable tile fields gains the mission's field (`missionFaith`).
+- Ruled: a road presses at one quarter of a town's strength. The Long Road (a belief) makes a road press at a town's full strength.

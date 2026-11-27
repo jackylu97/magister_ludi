@@ -191,6 +191,9 @@ export type ImprovementId =
   // without a seam under it: the fishing boat needs its fish, and this needs
   // only a lake, or a coast a boat is already working. See `adjacentImprovement`
   // for the half of that rule the ground cannot state by itself.
+  // Retired on 2026-11-27 (`docs/flags.md`, "Playtest notes and rulings of
+  // 2026-11-27", part B). The row stays so that a garden already on the
+  // board keeps its name, its yield and its model. See `ImprovementDef.retired`.
   | 'floatingGardens'
   // The five **great-person works** (`docs/great-people.md`). Ordinary rows in
   // every respect but one: `greatPerson` names the family whose piece plants
@@ -206,6 +209,12 @@ export type ImprovementId =
   // `WorkFamily` is for. The strongest source of religious pressure there is,
   // and the one thing a rival can pillage to hurt a religion.
   | 'holySite'
+  // The **mission** (the ruling of 2026-11-27, `docs/flags.md` part A): an
+  // apostle's work, raised on land no empire owns, which presses the
+  // apostle's religion far around it (`docs/religion-v2.md`). Marked
+  // `greatPerson: 'apostle'` for the holy site's reason, so no worker builds
+  // it; it is not a great person's work (`isApostleWork`).
+  | 'mission'
   // The four **tended works** of the Expansionist deck (`docs/decks/
   // expansionist.md`, "Tended land"). Ordinary worker rows marked `tended`:
   // each is opened by its own charter, counts as wild land for the cards,
@@ -252,11 +261,14 @@ export type ImprovementId =
  * Presence of `ImprovementDef.greatPerson` is still the marker for "this is a
  * work"; the value says which piece, and `workForFamily` inverts it.
  */
-export type WorkFamily = Family | 'prophet';
+export type WorkFamily = Family | 'prophet' | 'apostle';
 
-/** Is this a family whose piece plants a work — one of the five, or the prophet? */
+/**
+ * Is this a family whose piece plants a work: one of the five, the prophet,
+ * or the apostle (the mission, ruled 2026-11-27)?
+ */
 function isWorkFamily(value: unknown): value is WorkFamily {
-  return value === 'prophet' || isFamily(value);
+  return value === 'prophet' || value === 'apostle' || isFamily(value);
 }
 
 /**
@@ -321,6 +333,15 @@ export interface ImprovementDef {
   emoji: string;
   /** Charges one build spends. The per-improvement half of the charge model. */
   chargeCost: number;
+  /**
+   * True when the row is **out of the game** (the Floating Gardens, retired on
+   * 2026-11-27). No worker may build it (`improvementRetiredError`), so it
+   * leaves the worker's menu, the bots' plans, the technology's unlock list and
+   * the Compendium. The row stays in the table because a hex that already
+   * carries the work still names it: the yield, the model and a repair read the
+   * row as before.
+   */
+  retired?: boolean;
   /**
    * The technology a worker's owner must hold before this may be built at all,
    * or absent for "from turn one".
@@ -615,6 +636,13 @@ export interface ImprovementDef {
    * `docs/flags.md` (wwwwww)).
    */
   deferred?: string[];
+  /**
+   * A fact a player needs that no field of the row can print, in a first-time
+   * player's words with no identifiers and no numbers (hard rule 7). The
+   * Compendium prints it, as it prints a building's `note`. The mission's is
+   * the first: it says where the row stands and what ends it.
+   */
+  note?: string;
 }
 
 /**
@@ -783,7 +811,26 @@ export function workForFamily(family: WorkFamily): ImprovementId | null {
 /** Read the work category separately from the unit that can build it. */
 export function isGreatPersonWork(id: ImprovementId): boolean {
   const def = improvementDef(id);
+  // An apostle's mission is planted by a hand of its own, like a work, but it
+  // is not a great person's work: it opens no resource and no card counts it.
+  if (isApostleWork(id)) return def.countsAsGreatWork === true;
   return def.greatPerson !== undefined || def.countsAsGreatWork === true;
+}
+
+/**
+ * Is this the row an **apostle** raises, the mission (the ruling of
+ * 2026-11-27)? Asked of the marker (`greatPerson: 'apostle'`), never of the
+ * id. The row is planted by its own command (`buildMission`), so no worker
+ * builds it; it is not a great person's work (`isGreatPersonWork`), and no
+ * worker repairs it (`repairGroundError`).
+ */
+export function isApostleWork(id: ImprovementId): boolean {
+  return improvementDef(id).greatPerson === 'apostle';
+}
+
+/** Is this row out of the game? See `ImprovementDef.retired`. */
+export function isRetiredImprovement(id: ImprovementId): boolean {
+  return improvementDef(id).retired === true;
 }
 
 /** Is this row a tended work? See `ImprovementDef.tended`. */

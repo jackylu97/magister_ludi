@@ -121,7 +121,7 @@ import {
 } from '../sim/cities';
 import { type GameMap, type Tile, getTileAt, tileIndex } from '../sim/map';
 import { holySites, pressureTotals } from '../sim/religion';
-import { type GameState, type ReligionId, cityReligion, foundedReligion } from '../sim/state';
+import { type GameState, type ReligionId, cityReligion } from '../sim/state';
 import { readSites } from '../sim/readings';
 import { visibleResourceAt } from '../sim/tech';
 import { isWaterTerrain } from '../sim/terrainData';
@@ -135,7 +135,7 @@ export { seenTileYields } from './boardTileYields';
 import { playerColor } from './cities3d';
 import { type OutlineStrip, type PlaqueBack, citizenCells, citizenGroundKinds, CitizenMarks, pinHeadMaterial, plaqueBackMaterial, plaqueMargin, workedOutline } from './citizenMarks';
 import type { BoardGeometry } from './board3d';
-import { type FogLevels, knowsCell, seesCell } from './fog3d';
+import { type FogLevels, knowsCell } from './fog3d';
 import { InstanceCollector, RENDER_ORDER, disposeInstancedGroup } from './instances';
 import { seatSeesKind } from './sites3d';
 import { cellCenter, tileTopY, wrapWidth } from './layout';
@@ -387,7 +387,6 @@ export class LensLayer {
         collector,
         geometry,
         levels,
-        lens.playerId,
       );
     }
     if (lens.mode === 'explorer') {
@@ -880,17 +879,11 @@ export class LensLayer {
    * outside, and the ring says which is which where the wash alone could not.
    *
    * Fog gates the two city rings the way the faith hover card does
-   * (`faithHoverReading` in `faithHover.ts`), and deliberately not the way the
-   * holy site's does: a holy site is ground and a captured or converted secret
-   * cannot be un-rung, but a rival town's congregation is exactly the kind of
-   * fact a seat should not be handed for free out of memory. In live sight the
-   * omniscient answer is drawn, whoever it names; on remembered ground the ring
-   * is drawn only when the qualifying faith is the *viewing seat's own* — the
-   * same restriction that empties the hover card's foreign lines from memory.
-   * Nothing is drawn for ground the seat has never explored, which needs no
-   * separate check: a town it cannot see cannot be found in `resolveTiles`'s
-   * fog rule either, and the seat's fog view already refuses the tile beneath a
-   * city the site layer itself would not draw.
+   * (`faithHoverReading` in `faithHover.ts`): a town on explored ground is
+   * ringed whoever its faith names, in sight or not (the user's ruling of
+   * 2026-11-27, `docs/flags.md` part F, which shows rival towns' religion on
+   * the Spread chart out of sight too). Nothing is drawn for a town on ground
+   * the seat has never explored.
    *
    * The sweep is hoisted the way the simulation hoists its own: `holySites` once
    * for the whole layer, and `pressureTotals` once per city rather than once per
@@ -903,7 +896,6 @@ export class LensLayer {
     collector: InstanceCollector,
     geometry: BoardGeometry,
     levels: FogLevels,
-    viewerId: number,
   ): void {
     if (state.religions.length === 0) return;
     const identity = new Quaternion();
@@ -994,18 +986,12 @@ export class LensLayer {
       );
     }
 
-    // The city rings. Watched, the omniscient answer; remembered, only the
-    // viewing seat's own faith — see the docblock above and `faithHoverReading`,
-    // whose split this mirrors.
-    const mine = foundedReligion(state, viewerId);
+    // The city rings, on every town on explored ground. See the docblock
+    // above and `faithHoverReading`, whose rule this mirrors.
     for (const city of state.cities) {
       const ring = rings.get(city.id);
       if (!ring) continue;
-      const watched = seesCell(levels, state.map, city.col, city.row);
-      if (!watched) {
-        if (!knowsCell(levels, state.map, city.col, city.row)) continue;
-        if (mine === undefined || ring.religion !== mine.id) continue;
-      }
+      if (!knowsCell(levels, state.map, city.col, city.row)) continue;
       const tile = getTileAt(state.map, city.col, city.row);
       if (!tile) continue;
       const religion = state.religions[ring.religion];

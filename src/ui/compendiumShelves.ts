@@ -118,6 +118,11 @@ export const SHELF_INTROS: Partial<Record<CompendiumSectionId, CompendiumEntry>>
     'The effects of a wonder belong to the city that holds it, so an empire that captures the city gets them. Finishing a wonder pays renown.',
     'Each entry below gives the cost of a wonder, where it can be built, every effect it has, and the technology that unlocks it.',
   ]),
+  project: lead('project', 'About projects', '↻', [
+    'A project turns a city’s production into gold, science or culture. It is a choice for a city that has little left worth building.',
+    'A project never finishes. Each time the city puts in its cost, the project pays once and starts again. Anything else you add to the build queue goes in front of it, so a project only uses production that nothing else wants.',
+    'Each entry below gives the cost of a project, what it pays each time, and the technology that unlocks it.',
+  ]),
   improvement: lead('improvement', 'About improvements', '⛏', [
     'An improvement is built on one hex and makes that hex pay more. It is also how you get the use of a resource: most resources give nothing until the improvement they need stands on them.',
     'A worker builds most improvements, and each one costs work charges. A new improvement replaces the one that was on the hex.',

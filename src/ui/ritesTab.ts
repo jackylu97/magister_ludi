@@ -27,9 +27,17 @@
  *   - "Light the best N" starts the held rite in the N best free towns: N
  *     ordinary commands in rank order, stopped at the first refusal.
  *   - Drop the rite on the altar, or press it: the great rite (`greatRite`),
- *     which starts the rite in every town. Before the drop the ribbon beside
- *     the altar shows the price, how many kept rites it replaces and the total
- *     gain; a closed altar says why in the rule's own words.
+ *     which starts the rite in every town. A closed altar says why in the
+ *     rule's own words.
+ *
+ * The price is on the altar's ribbon, the plate in the middle of the field
+ * (the user, 2026-11-27, `docs/flags.md` part D: the head was "not a good
+ * place to put the cost of a rite"). While a rite is in hand, held or under
+ * the pointer on the rail, the plate's left wing shows the price of one rite,
+ * large in the faith ink, and what the bank lacks for it. While a held rite is
+ * over the open altar, the wings show the great rite instead: its price the
+ * same way, how many kept rites it replaces, and the total gain
+ * (`plateHand`). The head keeps the faith held and what comes in a turn.
  *
  * How it is split
  * ---------------
@@ -154,7 +162,8 @@ export const RITES_WORDS = {
   noTowns: 'You have no towns yet.',
   noRites: 'You know no rite yet.',
   greatRite: 'The great rite',
-  aRite: 'a rite',
+  /** The caption beside the price of one rite on the altar's plate. */
+  oneTown: 'for one town',
   aTurn: 'a turn',
   bestLabel: (count: number): string => `Light the best ${count}`,
   paused: (turn: number): string => `You have ended turn ${turn}. Rites can start again next turn.`,
@@ -580,6 +589,12 @@ export interface RitesTabModel {
   perTurn: number;
   /** The price of a rite now (`riteCostFor`): flat for the age. */
   cost: number;
+  /**
+   * The faith the bank lacks for one rite at `cost`, or `null` when it holds
+   * enough. The comparison is the one in `riteGate`'s bank clause. The altar's
+   * plate prints it under the price while a rite is in hand.
+   */
+  costShortfall: number | null;
   /** How many rites a town of this seat may keep at once (`ritePlacesFor`). */
   places: number;
   /** "You have ended turn 131 …" while the seat's turn is over. */
@@ -881,6 +896,7 @@ export function ritesTabModel(
     bank,
     perTurn,
     cost,
+    costShortfall: bank < cost ? Math.max(1, Math.ceil(cost - bank)) : null,
     places,
     paused,
     held: held === null ? null : { rite: held, name: heldName },
@@ -1147,8 +1163,11 @@ export function writeSay(into: HTMLElement, say: SayLine): void {
   }
 }
 
-/** One tablet on the rail: the belief tablet's form, with the rite's picture. */
-function drawTablet(tablet: RiteTablet, handlers: RitesTabHandlers): HTMLElement {
+/**
+ * One tablet on the rail: the belief tablet's form, with the rite's picture.
+ * Its accessible name carries the price, which the eye reads on the plate.
+ */
+function drawTablet(tablet: RiteTablet, cost: number, handlers: RitesTabHandlers): HTMLElement {
   const emblem = riteEmblem(tablet.rite);
   const button = element('button', tablet.held ? 'rt-tablet is-held' : 'rt-tablet');
   button.type = 'button';
@@ -1158,7 +1177,7 @@ function drawTablet(tablet: RiteTablet, handlers: RitesTabHandlers): HTMLElement
   button.style.setProperty('--k', emblem.ink);
   button.setAttribute('aria-pressed', tablet.held ? 'true' : 'false');
   const kept = tablet.keptIn > 0 ? `, kept in ${tablet.keptIn} ${townsWord(tablet.keptIn)}` : '';
-  button.setAttribute('aria-label', `${tablet.name}${kept}`);
+  button.setAttribute('aria-label', `${tablet.name}, ${cost} faith for one town${kept}`);
   if (tablet.key !== null) button.setAttribute('aria-keyshortcuts', String(tablet.key));
   const picture = element('span', 'rt-window');
   picture.setAttribute('aria-hidden', 'true');
@@ -1252,8 +1271,46 @@ function spentElement(amount: number): HTMLElement {
   return spent;
 }
 
-/** The altar of the great rite: the painting over a short ribbon, with the price and the gain at its sides. */
-function drawAltar(model: RitesTabModel, handlers: RitesTabHandlers): HTMLElement {
+/**
+ * What the altar's plate shows:
+ *
+ *   - `rest`: nothing in hand, so the sun and the moon;
+ *   - `rite`: a rite is held, or the pointer or the keyboard is on a rite's
+ *     tablet. The left wing shows the price of one rite (a rite's price is
+ *     the same for every rite, `riteCostFor`), and what the bank lacks for it;
+ *   - `great`: a held rite is over the open altar, so the great rite is in
+ *     hand. Its price shows the same way, with how many kept rites it replaces
+ *     and the total gain.
+ */
+export type PlateHand = 'rest' | 'rite' | 'great';
+
+/**
+ * The plate's face for the object under the pointer or the keyboard: `say` is
+ * that object's `data-say` key, or `null` for none. A dragged rite over the
+ * altar names the altar too (the sheet hands its target to `sayFor`).
+ */
+export function plateHand(model: RitesTabModel, say: string | null): PlateHand {
+  if (model.held !== null) return say === 'altar' && model.altar.held !== null ? 'great' : 'rite';
+  return say !== null && say.startsWith('rite:') ? 'rite' : 'rest';
+}
+
+/** A price on the plate: the figure large in the faith ink, and beside it its caption or what the bank lacks. */
+function platePrice(price: number, caption: string, shortfall: number | null): HTMLElement {
+  const cost = element('span', 'rt-al-cost');
+  cost.append(faithElement(price, 'rt-fig is-lit'));
+  if (shortfall !== null) cost.append(element('small', 'rt-al-small wanting', `short ${netFigure(shortfall)}`));
+  else cost.append(element('small', 'rt-al-small', caption));
+  return cost;
+}
+
+/** The drawn altar, and the call that fills its plate for what is in hand. */
+interface AltarDrawing {
+  element: HTMLElement;
+  paint(hand: PlateHand): void;
+}
+
+/** The altar of the great rite: the painting over a short ribbon, the plate, with a price or the gain at its sides. */
+function drawAltar(model: RitesTabModel, handlers: RitesTabHandlers): AltarDrawing {
   const altar = model.altar;
   const news = model.news;
   const classes = ['rt-altar'];
@@ -1271,32 +1328,28 @@ function drawAltar(model: RitesTabModel, handlers: RitesTabHandlers): HTMLElemen
   ribbon.append(element('span', 'plate-ribbon-edge is-top'), element('span', 'plate-ribbon-edge is-foot'));
   const left = element('span', 'rt-al-side is-left');
   const right = element('span', 'rt-al-side is-right');
-  const heldRite = altar.held;
-  if (heldRite !== null) {
-    const price = element('span', 'rt-al-col');
-    price.append(faithElement(altar.price, 'rt-fig is-lit'));
-    const look = heldRite.look;
-    if (look.look === 'short') {
-      price.append(element('small', 'rt-al-small wanting', `short ${netFigure(look.need)}`));
+  const paint = (hand: PlateHand): void => {
+    button.dataset.hand = hand;
+    const heldRite = altar.held;
+    if (hand === 'great' && heldRite !== null) {
+      const look = heldRite.look;
+      const replaces =
+        heldRite.replaces > 0 ? `replaces ${heldRite.replaces} ${heldRite.replaces === 1 ? 'rite' : 'rites'}` : 'replaces none';
+      left.replaceChildren(platePrice(altar.price, replaces, look.look === 'short' ? look.need : null));
+      const gain = element('span', 'rt-al-col');
+      if (heldRite.gain !== null) gain.append(figureElement(heldRite.gain, 'rt-fig is-lit'));
+      else gain.append(riteWax(heldRite.rite, 'is-small'));
+      gain.append(element('small', 'rt-al-small', `in ${heldRite.towns} ${townsWord(heldRite.towns)}`));
+      right.replaceChildren(gain);
+    } else if (hand === 'rite') {
+      left.replaceChildren(platePrice(model.cost, RITES_WORDS.oneTown, model.costShortfall));
+      right.replaceChildren(element('span', 'rt-big-mark is-moon'));
     } else {
-      price.append(
-        element(
-          'small',
-          'rt-al-small',
-          heldRite.replaces > 0 ? `replaces ${heldRite.replaces} ${heldRite.replaces === 1 ? 'rite' : 'rites'}` : 'replaces none',
-        ),
-      );
+      left.replaceChildren(element('span', 'rt-big-mark is-sun'));
+      right.replaceChildren(element('span', 'rt-big-mark is-moon'));
     }
-    left.append(price);
-    const gain = element('span', 'rt-al-col');
-    if (heldRite.gain !== null) gain.append(figureElement(heldRite.gain, 'rt-fig is-lit'));
-    else gain.append(riteWax(heldRite.rite, 'is-small'));
-    gain.append(element('small', 'rt-al-small', `in ${heldRite.towns} ${townsWord(heldRite.towns)}`));
-    right.append(gain);
-  } else {
-    left.append(element('span', 'rt-big-mark is-sun'));
-    right.append(element('span', 'rt-big-mark is-moon'));
-  }
+  };
+  paint(plateHand(model, null));
   ribbon.append(left, right);
   const picture = element('span', 'rt-al-pic');
   picture.setAttribute('aria-hidden', 'true');
@@ -1312,7 +1365,7 @@ function drawAltar(model: RitesTabModel, handlers: RitesTabHandlers): HTMLElemen
   button.addEventListener('click', () => {
     if (model.held !== null && altar.closed === null) handlers.greatRite();
   });
-  return button;
+  return { element: button, paint };
 }
 
 /** "Light the best N": a stepper round one control that shows the total price. */
@@ -1352,7 +1405,10 @@ function drawBest(best: BestPlan, model: RitesTabModel, handlers: RitesTabHandle
   return box;
 }
 
-/** The head's bank for the Rites tab: the faith held, what comes in a turn, and the price of a rite now. */
+/**
+ * The head's bank for the Rites tab: the faith held and what comes in a turn.
+ * The price of a rite is on the altar's plate (`plateHand`), not here.
+ */
 export function ritesBankElement(model: RitesTabModel): HTMLElement {
   const bank = element('div', 'rt-bank');
   const held = element('span', 'rt-fig is-lit rt-bank-faith');
@@ -1363,12 +1419,6 @@ export function ritesBankElement(model: RitesTabModel): HTMLElement {
   bank.append(held);
   const rate = element('span', 'rt-bank-rate', `${signedFigure(model.perTurn)} ${RITES_WORDS.aTurn}`);
   bank.append(rate);
-  const price = element('span', 'rt-bank-price');
-  price.append(element('span', 'rt-bank-label', RITES_WORDS.aRite));
-  const wax = element('span', 'rt-wax is-price', netFigure(model.cost));
-  wax.setAttribute('aria-label', `A rite costs ${model.cost} faith`);
-  price.append(wax);
-  bank.append(price);
   const news = model.news;
   if (news !== null && news.fresh && news.bankFrom !== null && news.bankFrom !== model.bank) {
     countDown(count, news.bankFrom, model.bank);
@@ -1429,7 +1479,8 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
   const orbit = element('span', 'rt-orbit');
   orbit.setAttribute('aria-hidden', 'true');
   if (model.layout === 'ring') field.append(orbit);
-  const altar = drawAltar(model, handlers);
+  const plate = drawAltar(model, handlers);
+  const altar = plate.element;
   field.append(altar);
   const towns = element('div', 'rt-towns');
   towns.setAttribute('role', 'group');
@@ -1456,10 +1507,12 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
   band.setAttribute('aria-hidden', 'true');
   band.append(element('span', 'plate-ribbon-edge is-top'), element('span', 'plate-ribbon-edge is-foot'));
   rail.append(band);
-  for (const tablet of model.rail) rail.append(drawTablet(tablet, handlers));
+  for (const tablet of model.rail) rail.append(drawTablet(tablet, model.cost, handlers));
   tab.append(rail);
 
   // The one sentence: what the pointer or the keyboard is on, else the rest.
+  // The plate follows the same object, so the price in view is the price of
+  // what is in hand.
   const sayings = new Map<string, SayLine>();
   for (const tablet of model.rail) sayings.set(`rite:${tablet.rite}`, tablet.say);
   for (const town of model.towns) sayings.set(`town:${town.cityId}`, town.say);
@@ -1471,6 +1524,7 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
     if (key === showing) return;
     showing = key;
     writeSay(say, (key === null ? undefined : sayings.get(key)) ?? model.say);
+    plate.paint(plateHand(model, key));
   };
   // A refusal or a start stays in view until the pointer moves to another object.
   const holdNews = model.news !== null && model.news.fresh;
@@ -1500,7 +1554,10 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
   });
   // The news is about the object the player just pressed, so it holds the line
   // while the pointer stays on that object, and gives way when another is named.
-  if (holdNews) showing = newsKey(model.news!);
+  if (holdNews) {
+    showing = newsKey(model.news!);
+    plate.paint(plateHand(model, showing));
+  }
 
   // A press on the bare field lets a held rite go, as in the mock-up.
   field.addEventListener('click', (event) => {

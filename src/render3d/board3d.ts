@@ -791,6 +791,9 @@ const DRAWN_IMPROVEMENT_PROPS: Partial<
   // pass said so out loud — and has its own sculpt now: a ring of six leaning
   // monoliths about an altar. See `standingStones`.
   holySite: standingStones,
+  // **The mission** (the ruling of 2026-11-27): the outpost's hut and flag in
+  // bone, a placeholder from an existing sculpt until the art pass draws one.
+  mission: outpostFlag,
   // **The tended works** (the Expansionist deck): placeholder art, each the
   // nearest existing sculpt, until the art pass draws their own. A garden and
   // an orchard are the plantation's rows under the trees, the traps are the

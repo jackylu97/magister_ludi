@@ -2,15 +2,16 @@
  * Smoke over the towns: part of switch 8 (small idle motion) of the visual
  * test version (batch V1, `visualTest.ts`).
  *
- * A few small faceted puffs rise from each town the seat can see now, grow,
+ * A few small faceted puffs rise from each town the seat knows of, grow,
  * drift and shrink away. The whole layer is one instanced mesh, drawn once for
  * each wrap copy, so it costs three draw calls however many towns there are.
  * Nothing moves on the CPU: each puff carries a seed, and the vertex shader
  * places it from the shared clock (`vtestTime`). The layer is built again only
  * when the towns are (`Renderer3D.rebuildCities`), never on a frame.
  *
- * A town on remembered ground has no smoke: smoke would tell the player the
- * town is still there, which is news the fog must not give.
+ * A town on explored ground smokes in sight or not, because the board draws it
+ * the same either way (the user's ruling of 2026-11-27, `docs/flags.md` part
+ * F). A chimney that is not a town's (`chimneys`) smokes only in sight.
  */
 
 import {
@@ -18,7 +19,7 @@ import {
 } from 'three';
 
 import type { GameState } from '../sim/state';
-import { VISIBLE } from '../sim/visibility';
+import { HIDDEN, VISIBLE } from '../sim/visibility';
 import { type FogLevels, levelAt } from './fog3d';
 import { hashUnit } from './hash';
 import { VIEW3D } from './lookData';
@@ -59,12 +60,12 @@ transformed = transformed * smokeSize + vec3(vtestSmoke.w * smokeRise * (.6 + sm
   }
 
   /**
-   * One chimney a town the seat watches now, `idle.smokePuffs` puffs a
+   * One chimney a town the seat knows of, `idle.smokePuffs` puffs a
    * chimney. `heights` is the tallest stone of each town
    * (`PaintedCityLayer.cityHeights`), so the smoke starts at the roofs.
    * `chimneys` are more places that smoke, each the top of a chimney in world
    * units with the hex it stands on (the manufactory's tall chimney). They
-   * follow the same fog rule as a town. `anchors` is where a town's smoke
+   * smoke only in sight. `anchors` is where a town's smoke
    * starts, by city id, for the towns that say so. A town whose anchor is
    * null has no centre building to smoke from, so it has no smoke.
    */
@@ -72,7 +73,7 @@ transformed = transformed * smokeSize + vec3(vtestSmoke.w * smokeRise * (.6 + sm
     anchors: ReadonlyMap<number, { x: number; y: number; z: number } | null> = new Map()): void {
     this.clear();
     if (!state || !on) return;
-    const towns = state.cities.filter((city) => levelAt(levels, state.map, city.col, city.row) === VISIBLE && anchors.get(city.id) !== null);
+    const towns = state.cities.filter((city) => levelAt(levels, state.map, city.col, city.row) !== HIDDEN && anchors.get(city.id) !== null);
     const stacks = chimneys.filter((stack) => levelAt(levels, state.map, stack.col, stack.row) === VISIBLE);
     const puffs = Math.max(1, Math.round(IDLE.smokePuffs));
     const count = (towns.length + stacks.length) * puffs;

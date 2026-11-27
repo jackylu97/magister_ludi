@@ -237,11 +237,11 @@ describe('route capacity is a flat figure per building (batch TR1)', () => {
     expect(buildingDef('lighthouse').routeSlots).toBe(1);
     expect(buildingDef('caravanserai').routeSlots).toBe(3);
     // The readings taken without a ruling: the Harbour's route moved to the
-    // Lighthouse, and the Colossus and the three leaders' rows keep their one.
+    // Lighthouse, and the three leaders' rows keep their one. The Colossus
+    // gives 2 since the ruling of 2026-11-27 (`docs/flags.md` part G).
     expect(buildingDef('harbour').routeSlots).toBeUndefined();
-    for (const id of ['colossus', 'funduq'] as const) {
-      expect(buildingDef(id).routeSlots, id).toBe(1);
-    }
+    expect(buildingDef('funduq').routeSlots).toBe(1);
+    expect(buildingDef('colossus').routeSlots).toBe(2);
   });
 
   it('leaves no building row with a slot that grows with its town', () => {

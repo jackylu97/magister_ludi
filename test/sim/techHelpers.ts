@@ -77,6 +77,10 @@ export function plainTechs(upTo: TechAge = 4): TechId[] {
   return TECH_IDS.filter((id) => {
     const def = techDef(id);
     if (def.age > upTo) return false;
+    // Currency stays held, although it carries a rule since 2026-11-27 (one
+    // more trade route, `docs/flags.md` part G): it opens the trader, the
+    // Market and the plantation's gold, which the fixtures here need.
+    if (id === 'currency') return true;
     if ((def.effects ?? []).length > 0) return false;
     return id !== ocean;
   });

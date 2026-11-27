@@ -274,8 +274,8 @@ export interface TradeContext {
   reading: RoutesReading;
   /**
    * The reading's rows, less the pairs this seat may not be told about: a town
-   * of an empire it has not met, the wild's towns, and a town the seat cannot
-   * name because it has never seen it (`townIsCharted`, the chart's fog rule).
+   * of an empire it has not met, the wild's towns, and a town on ground the
+   * seat has never explored (`townIsCharted`, the chart's fog rule).
    */
   rows: readonly RouteReadingRow[];
   /** The treasury. */
@@ -1010,9 +1010,8 @@ export function chartScene(
   const chosenTo = choice.chosen?.to ?? null;
   for (const town of towns) {
     const owner = town.mine ? 'your town' : `the ${seatPeople(state, town.ownerId)}`;
-    const seen = town.inSight ? '' : ', last seen';
     const war = town.atWar ? ', at war' : '';
-    const base = `${town.name}, ${owner}${seen}${war}`;
+    const base = `${town.name}, ${owner}${war}`;
     const isOrigin = town.id === origin || (origin === null && town.id === chosenFrom);
     const isDest = town.id === chosenTo;
     if (origin === null) {

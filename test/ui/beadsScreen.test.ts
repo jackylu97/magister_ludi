@@ -302,11 +302,10 @@ describe('the Abacus’s rods', () => {
     expect(source('beadsScreen.ts')).toContain('beadsTowardThreshold(player.beads)');
   });
 
-  it('captions the rods with the same line as the beads screen', () => {
-    // The caption said "the last is golden", from when the golden bead was the
-    // last of the threshold's beads. Both screens print one line now: how many
-    // beads open the Magnum Opus, and that finishing it mints the golden bead.
-    expect(abacus).toContain('caption.textContent = beadThresholdLine(threshold);');
+  it('leaves the obsolete Opus caption out of the Abacus', () => {
+    // The Great Work controls explain Projection. The old caption contradicts it.
+    expect(abacus).not.toContain('beadThresholdLine');
+    expect(abacus).toContain('options.work?.()');
     expect(abacus).not.toContain('the last is golden');
     expect(source('beadsScreen.ts')).toContain('beadThresholdLine(BEAD_RULES.threshold)');
   });

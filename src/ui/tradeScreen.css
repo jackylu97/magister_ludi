@@ -466,18 +466,6 @@
   fill: #f7f2e1;
 }
 
-/* A town last seen: an empty impression with a broken edge. */
-.cc-seal-seen {
-  fill: rgba(247, 242, 225, 0.8);
-  stroke: var(--cc-seal, #56505a);
-  stroke-width: 1.5;
-  stroke-dasharray: 2.4 1.8;
-}
-
-.cc-seal-dot {
-  fill: var(--cc-seal, #56505a);
-}
-
 .cc-town.is-war .cc-seal {
   stroke: var(--rubric);
   stroke-width: 1.6;
@@ -580,10 +568,6 @@
 
 .cc-name.is-big {
   font-size: var(--size-label);
-}
-
-.cc-name.is-remembered {
-  font-style: italic;
 }
 
 .cc-name.is-dim {
