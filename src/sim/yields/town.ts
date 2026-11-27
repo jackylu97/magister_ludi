@@ -633,17 +633,34 @@ export function explainBuildingPreview(
   //    The Mausoleum" is the change; the ×20 belongs to the city screen's own
   //    breakdown, not to a diff.
   const sourceKey = (source: string): string => source.replace(/ · ×\d+$/, '');
-  const before = new Map<string, CardYieldLine>();
-  for (const line of explainCardCityYields(state, city)) {
-    before.set(`${line.card}\x00${sourceKey(line.source)}`, line);
-  }
-  for (const after of explainCardCityYields(state, ghost)) {
-    const was = before.get(`${after.card}\x00${sourceKey(after.source)}`);
+  //
+  //    Lines that share a key are **summed**, on both sides, before the diff.
+  //    One card may pay a town twice under one label: The Kermis pays food and
+  //    production for the same count, as two lines both named "Order · The
+  //    Kermis · ×43". Kept one line to a key, the second overwrote the first,
+  //    and every row of the build list showed +43 food and −43 production for
+  //    a building that changed neither (the user's screenshot, 2026-11-26).
+  const sumByKey = (list: readonly CardYieldLine[]): Map<string, CardYieldLine> => {
+    const sums = new Map<string, CardYieldLine>();
+    for (const line of list) {
+      const key = `${line.card}\x00${sourceKey(line.source)}`;
+      const held = sums.get(key);
+      if (held === undefined) {
+        sums.set(key, { ...line });
+        continue;
+      }
+      for (const each of CITY_YIELD_KEYS) held[each] += line[each];
+    }
+    return sums;
+  };
+  const before = sumByKey(explainCardCityYields(state, city));
+  for (const [key, after] of sumByKey(explainCardCityYields(state, ghost))) {
+    const was = before.get(key);
     const line = emptyPreviewLine(
       was !== undefined && was.source !== after.source ? sourceKey(after.source) : after.source,
     );
     line.card = after.card;
-    for (const key of CITY_YIELD_KEYS) line[key] = after[key] - (was?.[key] ?? 0);
+    for (const each of CITY_YIELD_KEYS) line[each] = after[each] - (was?.[each] ?? 0);
     if (previewPays(line)) lines.push(line);
   }
 
