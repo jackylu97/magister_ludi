@@ -4515,3 +4515,14 @@ Page: https://claude.ai/artifact/S8NxBRudU4mpguF8cp78H5 . Five threads, in the u
 | The Ledger, the "comes in" lines | "could we do more headings? Also, linking to just a single city feels wrong. THere should probably be headings for government, wonders, resources, etc. We had this in the previous ledger, lets just use those, but don't give as much information." | Use the old Ledger's source headings (government, wonders, resources and the rest), with less information under each. No door to a single town. |
 | The Ledger, the parts under a line | "table is way too small for this view, the text on the left column is too." | Larger table and larger text. |
 | The top bar's hover card, its headline | "this headlin text isn't needed, since it just repeats the number in the bar." | The hover card has no headline figure. |
+
+### Victory page and wagers, fourth pass: the user's comments (2026-11-27)
+
+Page: https://claude.ai/artifact/PqLqPCQKvUTCgcZUKtirEs . The user in chat: "ok i think we're close, i commented on the victory page." Four threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The Wager (the offer page) | "i think this is conceptually there. Let's just have this be a flat UX, but have this be the concept. Could we design this similar to how we did the rites, the decorative elements arranged flat, with the charts more clearly laid out? Let's split the difference between the game board and a milestones UX, it needs to be slightly more readable." | The concept is approved. The layout becomes flat, as the Rites tab is: decorative elements arranged flat, no desk in perspective. A wager is shown half as a game board and half as a plain milestone track, and reads more easily. |
+| The Abacus page | "same here. Let's show all available milestones (with your own claim being the focus) so that you can see your rivals' progress on the other wagers." | Flat as well. Every wager of the age shows with its milestones and every leader's progress; the player's own claim is the focus. |
+| The Abacus, the 3D frame | "render this more head on? so its not tilted" | The abacus is drawn from the front, not at an angle. |
+| The guide banner example | "we can do a generic hermes for this splash." | A general picture of Hermes serves there. |
