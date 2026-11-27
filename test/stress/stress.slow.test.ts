@@ -11,6 +11,7 @@
  * `npm run test:stress` therefore names the `all` tier: `test/stress/` holds
  * exactly this file, and a core-tier run of the directory would collect nothing.
  */
+import { improvementDef } from '../../src/sim/improvementData';
 import { describe, expect, it } from 'vitest';
 import { InstancedMesh, Matrix4 } from 'three';
 
@@ -727,6 +728,9 @@ describe('a full turn at scale', () => {
             // refuse, so without this skip a tile whose only legal improvement
             // is a work counts as a site with nothing a worker can build there.
             if (isGreatPersonWork(id)) continue;
+            // An agent's work is the same case: a prophet plants a holy site and an
+            // apostle raises a mission (2026-11-27), and no worker builds either.
+            if (improvementDef(id).greatPerson !== undefined) continue;
             if (improvementErrorAt(state, player.id, tile, id) === null) {
               chosen = id;
               break;

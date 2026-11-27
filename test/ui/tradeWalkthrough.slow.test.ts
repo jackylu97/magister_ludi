@@ -60,7 +60,9 @@ describe('a caravan, from the treasury to the ledger', () => {
     const state = bareState(16, 9);
     const home = foundCityAt(state, 0, at(state, 3, 4));
     const partner = foundCityAt(state, 0, at(state, 10, 4));
-    home.buildings.push('market');
+    // No Market: the one slot this walkthrough spends is the one Currency
+    // grants (2026-11-27). A Market beside it would leave a second slot free
+    // and step 5 could not find the book empty.
     // Read off the **origin** now (2026-08-27) — see `test/sim/trade.test.ts`.
     // Two food-side buildings: the 2026-09-03 nerf pays a food per two, and
     // the walkthrough's inbound row wants a 🌾 figure to read.
@@ -120,7 +122,7 @@ describe('a caravan, from the treasury to the ledger', () => {
     expect(sent.figures).not.toBe('nothing yet');
     expect(routeSlotsLine(state, 0)).toBe('1 of 1 route');
 
-    // 5. **And the book has nothing left to send**: the one market's slot is
+    // 5. **And the book has nothing left to send**: the one slot is
     //    spent, so every pair is refused by the slot clause, the button says
     //    so, and the user's own sentence is the one the book prints.
     const full = tradeContext(state, 0);
