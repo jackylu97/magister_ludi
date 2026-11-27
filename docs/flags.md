@@ -4566,3 +4566,6 @@ Page: https://claude.ai/artifact/YXaYkP3g6dH5KhpVHjvUSF (third version; source `
 
 - Ruled: build the design with these changes.
 - Ruled: the present animation when a bead is won (the bead award on the Abacus) stays as it is, with light styling to match the new screen.
+
+- The user, 2026-11-27, asked whether age V keeps its own bead sources or wagers become the only source: "age 5 beads yes." Ruled: the age V bead sources stay as designed in `docs/plans/fifth-age-2026-11-26.md`. Wagers are not the only source of beads. Build the two missing shelf technologies, Aqua Regia and Automata, with their beads.
+- The user, 2026-11-27, on the Ledger's row "Happiness and authority": "the ledger: two rows". Ruled: a "Happiness" row and an "Authority" row.
