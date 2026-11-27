@@ -4553,3 +4553,16 @@ Page: https://claude.ai/artifact/YXaYkP3g6dH5KhpVHjvUSF (second version). The us
 | The Abacus page, the ribbon | "let's decorate this ribbon and render it in the background of the abacus." | The ribbon is decorated and passes behind the abacus. |
 | The Abacus page, the wager panel | "keep the same decoration here." | The Abacus page's wager panels carry the same decoration as the offer page's. |
 - The user, 2026-11-27, on the built Ledger's heading "Technologies", which held the leftover lines (science from citizens, the happiness penalty, the empire stage) and read −31 gold; asked whether to split out a "Happiness" row and name the rest "Other": "happiness yes". Ruled: a "Happiness" row of its own, and the rest under "Other".
+
+### Victory page and wagers: approved for the build (2026-11-27)
+
+Page: https://claude.ai/artifact/YXaYkP3g6dH5KhpVHjvUSF (third version; source `~/code/webciv-review/victory-mock/victory-final.html`). The user in chat: "Ok i left a few comments, but it's basically there. Could we also make sure to leave the current abacus animation when one is achieved, i really like how that screen is now. Maybe do a bit of light styling to make it match the new screen." Three new threads, in the user's words:
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The offer page, Hermes's picture | "lets have this be full width, left to right, the panels on the bottom can overlay on top. Have it be a full bleed that fades to black at the bottom." | The picture bleeds to the full width of the page with no frame, and fades to black at its foot. The wager panels may lie over its lower part. |
+| A claimant's label on a track | "no need for 'claims'" | The label is the leader's name and the milestone's figure, without the word "claims". |
+| The Abacus page, "won" beside a count | "'won' is not needed" | Removed. |
+
+- Ruled: build the design with these changes.
+- Ruled: the present animation when a bead is won (the bead award on the Abacus) stays as it is, with light styling to match the new screen.
