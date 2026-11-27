@@ -4457,3 +4457,11 @@ Page: https://claude.ai/artifact/XjfbnHsVWw9vPSCQufC1Rs . The user, 2026-11-27: 
 - Ruled: the victory page is built on the Abacus screen the game already has (`src/ui/abacusScreen.ts`), not on a new counting frame.
 - Rejected: both wager concepts (the Vessel and the Deed).
 - Open: a second pass on the wager screen. It should feel like a real wager: gambling with a mystic figure, or a high-stakes decision at the Magister's table, or a Renaissance game of chance.
+
+### The Ledger and the Census; roads' pressure; the mission field (2026-11-27)
+
+The user, 2026-11-27: "Let's do a pass on the ledger and the census. i don't think the player really needs all the information currently in the ledger, lets cut down on the information massively, and move the graphs to an endgame option to view. The census works as is, but i want it to feel more thematic, like it's hesiod or herodotus writing about the wonders of the world, i'd love for that to come across. happy to make splash for this as always. And yes, you're ok to make the mission change to the hexes. For roads: let's say roads press at 1/4th the strength of cities, and long road makes it 1:1."
+
+- Open: a design pass on the Ledger (far less information; the graphs move to a view offered at the end of a game) and the Census (the same content, in the voice and look of Hesiod or Herodotus writing about the wonders of the world; the user will make splash art).
+- Ruled: CLAUDE.md's list of mutable tile fields gains the mission's field (`missionFaith`).
+- Ruled: a road presses at one quarter of a town's strength. The Long Road (a belief) makes a road press at a town's full strength.
