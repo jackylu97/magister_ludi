@@ -185,8 +185,9 @@ mean those things.
 
 ## Traps — sim
 - **Mutable tile fields are exactly**: `improvement`, `improvedOn`, `damagedImprovement`, `feature`,
-  `discovery`, `road`, `vein`, `surveyed`. `discovery` only ever *removed*
-  (`claimDiscoveryAt`); `improvedOn` (D2d, the age stamp) is the turn the work on
+  `discovery`, `road`, `vein`, `surveyed`, `missionFaith`. `discovery` only ever *removed*
+  (`claimDiscoveryAt`); `missionFaith` is the religion a mission presses, written and
+  cleared only beside `improvement` through `raiseImprovement`/`razeImprovement`; `improvedOn` (D2d, the age stamp) is the turn the work on
   the hex went up, written and cleared **only** beside `improvement` through
   `raiseImprovement`/`razeImprovement` (`map.ts`, the one pair of writers).
   Camps live in `GameState.camps`, not on the map. Features/resources are placed
