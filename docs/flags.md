@@ -4394,3 +4394,10 @@ The user, 2026-11-27, in one message. Each part is quoted and given a letter tha
 
 **M. Improvements through the ages.** "I also think the tech tree should upgrade mines and lumber mills throughout the ages. Quarries probably need a bit of love too."
 - Open: part of the design pass E.
+
+### One victory screen: the bead race and the Abacus together (2026-11-27)
+
+The user, 2026-11-27: "ok, lets add one more design pass: i want to combine the bead race screen and the abacus screen so they're just a single page. For now, leave out the information in the bead race screen about how to gain a bead, because i want to go through and make it such that wagers are the only way to gain a bead (remove the science projects that gain beads). Clicking the beads on the top bar should bring up this screen, which should show the abacus and the wagers of the age, along with every leader's progress. Let's include a reworked wager screen for this too, i don't mind making splash art for each of the wagers. Victory progress should be the focus of this screen. Try to be creative, and make these screens feel like a game in a similar way we did for the trade/faith screens"
+
+- Open: a design pass with working mock-ups. One page that joins the bead race screen and the Abacus screen: the abacus, the wagers of the age, and every leader's progress, with victory progress as the focus. The beads on the top bar open it. It leaves out how a bead is gained. A reworked wager screen is part of it; each wager may have its own splash art, which the user will make.
+- Stated intent, not yet a ruling to build: wagers become the only way to gain a bead, and the science projects that gain beads are removed. To reconcile with `docs/plans/fifth-age-2026-11-26.md`, which gives beads from other sources (the Multiplication technology, the Navy Royal, the captor of a Projection town).
