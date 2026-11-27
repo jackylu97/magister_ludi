@@ -4441,3 +4441,9 @@ Page: https://claude.ai/artifact/5Z57Xtox7tcBDaoN8xJWER (source `docs/plans/age-
 - "What fills tier 3: plain tier 4 cards moved down. ...": "great"
 - Row "Your ships gain +6 strength and +1 movement": "+4 strength"
 - The section heading: "do both option 1 and 3."
+
+### City panel: the build queue's hover card (2026-11-27)
+
+The user, 2026-11-27: "In the city panel, hovering over the build queue item should make the hover panel appear on the side to the left, instead of the top of the page. It should also link to the compendium item. I notice some of the descriptions are missing the building effects, could you build a description there that explains what a given building will yield, similar to how tile yields are explained in the hover over panel? for example, the smithy should say that it gains 3 production from 3 strategic resources, or something along those lines"
+
+- Ruled: the card for an item in the build queue opens at the left of the list, not at the top of the page. It links to the item's Compendium entry. A building's card lists what the building will pay in this town, line by line with the cause of each line, as a hex's card does for its yields (for example the Smithy: production from each strategic resource the town works).
