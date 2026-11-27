@@ -16,7 +16,7 @@
 import { seatInks } from '../art/seatInks';
 import { hasMetSeat } from '../sim/diplomacy';
 import { type GameState, type Religion, cityReligion, followerCount, playerById } from '../sim/state';
-import { isVisibleTo } from '../sim/visibility';
+import { townKnownTo } from '../sim/visibility';
 import { planeColour } from './caravanChart';
 
 /** The grey a religion the seat has not met is drawn in. */
@@ -39,16 +39,17 @@ export function religionInk(state: GameState, religion: Religion): string {
 
 /**
  * Whether a seat has met a religion, so the sheet may name it: its own, or one
- * founded by an empire the seat has met, or one that a town of the seat's own
- * or a town in its sight holds followers of. The last two are facts the city
- * screen and the faith lens already print.
+ * founded by an empire the seat has met, or one that a town the seat knows of
+ * holds followers of. A known town is one on explored ground, in sight or not
+ * (`townKnownTo`, the user's ruling of 2026-11-27); its followers are facts the
+ * Spread chart and the faith lens already print.
  */
 export function religionMet(state: GameState, seat: number, religion: Religion): boolean {
   if (religion.founderId === seat) return true;
   if (hasMetSeat(state, seat, religion.founderId)) return true;
   for (const city of state.cities) {
     if (followerCount(city, religion.id) <= 0) continue;
-    if (city.ownerId === seat || isVisibleTo(state, seat, city.col, city.row)) return true;
+    if (townKnownTo(state, seat, city)) return true;
   }
   return false;
 }

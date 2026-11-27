@@ -14,8 +14,8 @@
  * - **the table**: a ribbon that names the state, and the paper between you;
  * - **the leader's side**: the leader's portrait and goods, as yours, and
  *   Declare war, a large plain button at the foot;
- * - **the list of courts** at the right edge, a court with an offer waiting
- *   first.
+ * - **the list of courts** at the right edge, each shown by its empire's
+ *   banner, a court with an offer waiting first.
  *
  * The table has three states, and each has its own ground (`tableView`):
  *
@@ -322,22 +322,12 @@ interface DealChoice {
   /** Why this cannot be put on the table, or `null` when it can. */
   error: string | null;
   /**
-   * A luxury row the other side holds **only on loan** (batch SS4, the luxury
-   * rule's option 1): the row is drawn greyed, with who lent it and the turns
-   * its deal has left. Still chosen like any row the reducer accepts, because a
-   * copy lent now still counts when that loan ends. Absent on every other row.
-   */
-  onLoan?: LoanNote;
-  /**
-   * The turns left on the soonest of the receiver's loans, beside `onLoan`
-   * (batch SS6): the figure a chip prints, "5t". Absent when `onLoan` is.
-   */
-  onLoanTurns?: number;
-  /**
-   * A luxury row whose giver holds **only a borrowed copy**. The user's ruling
-   * "A borrowed luxury cannot be lent on" (`docs/flags.md`) has the reducer
-   * refuse it, so the row carries `dealSideError`'s sentence in `error`, and
-   * this says where the copy came from.
+   * A strategic row whose giver holds **only borrowed copies**. The user's
+   * ruling "A borrowed luxury cannot be lent on" (`docs/flags.md`) covers
+   * strategic resources too, so the reducer refuses it, the row carries
+   * `dealSideError`'s sentence in `error`, and this says where the copy came
+   * from. A luxury held only on loan is not on the table at all
+   * (`luxuryRowShow`, 2026-11-27).
    */
   borrowed?: LoanNote;
   /** The turns left on the giver's soonest borrowed copy, beside `borrowed`. */
@@ -374,7 +364,8 @@ interface DealSideModel {
   /**
    * Every luxury this empire may put on this table, in the resource table's own
    * order. Since batch SS4 a luxury the other side has its own copy of is left
-   * off (`luxuryRowShow`).
+   * off, and since 2026-11-27 a luxury either side holds only on loan
+   * (`luxuryRowShow`).
    */
   luxuries: DealChoice[];
   /**
@@ -605,44 +596,49 @@ export function resourceHold(state: GameState, playerId: number, id: ResourceId)
 }
 
 /**
- * What a luxury row shows, by the receiving side's hold on it (batch SS4; the
- * user, 2026-11-16, and the ruling "option 1" in
- * `docs/plans/ui-critique-2026-10-16.md`):
+ * Whether a luxury row is on the table, by both sides' hold on it (batch SS4;
+ * the user, 2026-11-16, and again on 2026-11-27, `docs/flags.md` part K:
+ * "Luxuries on loan should just not show on the trade screen"):
  *
  * - **hidden** when the receiver has a copy of its own. The giver holds the
  *   luxury too (it is on the giver's list), so both have it and a copy across
- *   the table would add nothing;
- * - **onLoan** when the receiver holds it only on loan from a deal that will
- *   end: drawn greyed, with the lender and the turns left;
- * - **open** when the receiver does not hold it at all.
+ *   the table would add nothing. The tray names these (`hiddenLuxuriesLine`);
+ * - **onLoan** when either side holds it only on loan from a deal. The row is
+ *   left off and not named. If the giver's only copy is borrowed, the reducer
+ *   refuses to lend it on (`dealSideError`, the ruling "A borrowed luxury
+ *   cannot be lent on"). If the receiver's copy is borrowed, the receiver
+ *   already has its use. Before 2026-11-27 the first was a refused row and
+ *   the second a greyed one;
+ * - **open** when the giver owns a copy and the receiver holds none at all.
  */
 export type LuxuryRowShow = 'hidden' | 'onLoan' | 'open';
 
-export function luxuryRowShow(receiver: ResourceHold): LuxuryRowShow {
+export function luxuryRowShow(giver: ResourceHold, receiver: ResourceHold): LuxuryRowShow {
   if (receiver.own > 0) return 'hidden';
   if (receiver.loans.length > 0) return 'onLoan';
+  if (giver.own === 0 && giver.loans.length > 0) return 'onLoan';
   return 'open';
 }
 
 /**
  * A row's loan line, as the table prints it: the words, then each loan's turns
- * as a figure. "They have it only on loan from you" over "4 turns left".
+ * as a figure. "Your copy is on loan from the Tang" over "4 turns left".
  */
 export interface LoanNote {
-  /** "They have it only on loan", "Your copy is on loan". */
+  /** "Your copy is on loan", "Their copy is on loan". */
   head: string;
   /** One part a loan: "from you", "from them", "from the Tang". */
   parts: { from: string; turns: string }[];
 }
 
 /**
- * The words of a loan line, from the seat's side of the table.
+ * The words of a giver's borrowed copy, from the seat's side of the table.
+ * Only a strategic row carries one: a luxury held only on loan is left off
+ * the table (`luxuryRowShow`, 2026-11-27).
  *
  * `holderId` is the empire holding the borrowed copy; `otherId` is the other
- * empire at this table. `kind` says which rule the line belongs to: the
- * receiver's loan (the greyed row) or the giver's own borrowed copy. A lender
- * is "you" when it is the seat, "them" when it is the other empire at the
- * table, and the people's name otherwise.
+ * empire at this table. A lender is "you" when it is the seat, "them" when it
+ * is the other empire at the table, and the people's name otherwise.
  */
 export function loanNote(
   state: GameState,
@@ -650,17 +646,8 @@ export function loanNote(
   otherId: number,
   holderId: number,
   loans: readonly ResourceLoan[],
-  kind: 'receiver' | 'giver',
 ): LoanNote {
-  const mine = holderId === seat;
-  const head =
-    kind === 'receiver'
-      ? mine
-        ? 'You have it only on loan'
-        : 'They have it only on loan'
-      : mine
-        ? 'Your copy is on loan'
-        : 'Their copy is on loan';
+  const head = holderId === seat ? 'Your copy is on loan' : 'Their copy is on loan';
   const lender = (id: number): string => {
     if (id === seat) return 'from you';
     if (id === otherId) return 'from them';
@@ -686,22 +673,21 @@ function dealSide(
   const giver = playerById(state, giverId);
   const luxuries: DealChoice[] = [];
   const hidden: string[] = [];
-  const other = giverId === seat ? receiverId : giverId;
   const holdings = controlledHoldings(state, giverId, 'luxury');
   const stock = {
     kinds: holdings.length,
     copies: holdings.reduce((sum, holding) => sum + resourceCopies(state, giverId, holding.id), 0),
   };
   for (const holding of holdings) {
-    // The luxury rule (batch SS4): the receiver's hold decides whether the row
-    // is drawn at all, and whether it is drawn greyed.
-    const theirs = resourceHold(state, receiverId, holding.id);
-    const show = luxuryRowShow(theirs);
+    // The luxury rule (batch SS4, and part K of 2026-11-27): both sides' holds
+    // decide whether the row is drawn at all. A row both own is named in the
+    // tray; a row either side holds only on loan is left off without a word.
+    const show = luxuryRowShow(resourceHold(state, giverId, holding.id), resourceHold(state, receiverId, holding.id));
     if (show === 'hidden') {
       hidden.push(resourceDef(holding.id).name);
       continue;
     }
-    const mine = resourceHold(state, giverId, holding.id);
+    if (show === 'onLoan') continue;
     const copies = resourceCopies(state, giverId, holding.id);
     // **What may actually be promised** (batch R1, ruling 4 — "only trade away
     // available copies"). A copy a unit of this empire is standing on is spoken
@@ -714,9 +700,10 @@ function dealSide(
     // units do spend, have their own group (`strategicChoices`) on the same
     // gate.
     // The reducer's own sentence for this one term, asked through a probe side
-    // (`dealSideError`): the Forbidden Silks' ban (batch DT7), a copy that is
-    // already spoken for and a copy that is only borrowed are all its words, so
-    // the row greys before a player writes a paper the reducer would throw out.
+    // (`dealSideError`): the Forbidden Silks' ban (batch DT7) and a copy that is
+    // already spoken for are its words, so the row greys before a player writes
+    // a paper the reducer would throw out. A copy that is only borrowed never
+    // reaches here (`luxuryRowShow`).
     //
     // What can be given is `lendableCopies`, the reading the gate asks, and not
     // `availableCopies`: an empire with its own silk and a borrowed silk can use
@@ -742,18 +729,6 @@ function dealSide(
       // what this greys; the row prints both figures beside it (batch R4), so a
       // player reads why before the refusal rather than after it.
       error,
-      ...(show === 'onLoan'
-        ? {
-            onLoan: loanNote(state, seat, other, receiverId, theirs.loans, 'receiver'),
-            onLoanTurns: soonestLoan(theirs.loans),
-          }
-        : {}),
-      ...(mine.own === 0 && mine.loans.length > 0
-        ? {
-            borrowed: loanNote(state, seat, other, giverId, mine.loans, 'giver'),
-            borrowedTurns: soonestLoan(mine.loans),
-          }
-        : {}),
     });
   }
   const cities: DealChoice[] = [];
@@ -859,7 +834,7 @@ function strategicChoices(
       free,
       ...(mine.own === 0 && mine.loans.length > 0
         ? {
-            borrowed: loanNote(state, seat, other, giverId, mine.loans, 'giver'),
+            borrowed: loanNote(state, seat, other, giverId, mine.loans),
             borrowedTurns: soonestLoan(mine.loans),
           }
         : {}),
@@ -1030,7 +1005,7 @@ export function loanTurnsMark(turns: number): string {
   return `${figure(turns)}t`;
 }
 
-/** A loan note as one plain sentence, for a chip's title: "They have it only on loan from you · 5 turns left". */
+/** A loan note as one plain sentence, for a chip's title: "Your copy is on loan from the Tang · 5 turns left". */
 export function loanSentence(note: LoanNote): string {
   return `${note.head} ${note.parts.map((part) => `${part.from} · ${part.turns}`).join('; ')}`;
 }
@@ -1777,6 +1752,30 @@ export function courtSeal(state: GameState, playerId: number, size: 'small' | 'l
 }
 
 /**
+ * A court's banner, for the list of courts: the game's banner shape
+ * (`src/art/leaderBanners.ts`) cut from the seat's colour, with its charge in
+ * the banner's ink (`heraldryFor`, `leaderBannerInk`). It is the pennant the
+ * Standings hang over each seat (`victoryScreen.ts`), drawn here with a clip
+ * and a mask so it needs no SVG. The user, 2026-11-27 (`docs/flags.md` part K):
+ * the list shows "their civ banners and not the leader portrait".
+ */
+function courtBanner(state: GameState, playerId: number): HTMLElement {
+  const player = playerById(state, playerId);
+  const inks = seatInks(player);
+  const banner = element('span', 'dp-banner');
+  banner.setAttribute('aria-hidden', 'true');
+  if (inks.primary !== '') banner.style.setProperty('--court', inks.primary);
+  banner.style.setProperty('--metal', leaderBannerInk(player?.leader, inks.primary, inks.secondary));
+  const mark = element('span', 'dp-banner-mark');
+  mark.style.setProperty(
+    '--charge',
+    `url("${heraldryMarkDataUri(heraldryFor(playerId, player?.charge, player?.leader))}")`,
+  );
+  banner.append(element('span', 'dp-banner-field'), mark);
+  return banner;
+}
+
+/**
  * A court mark (`src/art/courtMarks.ts`) as a span that masks `currentColor`
  * through the mark, so it takes the ink of the text beside it. Its size is the
  * board's box, handed to the stylesheet as two custom properties so a rule
@@ -1862,8 +1861,8 @@ function courtPicture(state: GameState, playerId: number): HTMLElement {
 }
 
 /**
- * A court's face in a small circle, for the list of courts and the Deals in
- * force panel: the portrait zoomed and moved so the face point
+ * A court's face in a small circle, for the Deals in force panel: the
+ * portrait zoomed and moved so the face point
  * (`leaderPortraitFace`) is in the middle, or the charge on its ink.
  */
 function courtFace(state: GameState, playerId: number): HTMLElement {
@@ -2056,9 +2055,9 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
   }
 
   /**
-   * One court on the list: its face in a circle, a badge for an offer that
-   * waits (the envelope, on the offer's purple) or a war, its short name and
-   * one word of where you stand. The list is a list box: the chosen court
+   * One court on the list: its banner (`courtBanner`), a badge for an offer
+   * that waits (the envelope, on the offer's purple) or a war, its short name
+   * and one word of where you stand. The list is a list box: the chosen court
    * holds the one tab stop, the arrow keys move between courts (`stripStep`),
    * and Enter or a press chooses.
    */
@@ -2073,7 +2072,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     node.dataset.focus = `court:${row.playerId}`;
     node.dataset.court = String(row.playerId);
     node.title = court.label;
-    node.append(courtFace(state, row.playerId));
+    node.append(courtBanner(state, row.playerId));
     if (court.offer) {
       const badge = element('span', 'dp-court-badge is-offer');
       badge.append(courtMarkNode('envelope', 'dp-badge-mark'));
@@ -2158,9 +2157,9 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     error: string | null,
     view: TableView,
     write: (on: boolean) => void,
-    extra: { id?: ResourceId; count?: number | null; titles?: string[]; greyed?: boolean } = {},
+    extra: { id?: ResourceId; count?: number | null; titles?: string[] } = {},
   ): HTMLElement {
-    const token = button(`dp-tok is-${kind}${picked ? ' is-on' : ''}${error !== null ? ' is-refused' : ''}${extra.greyed === true ? ' is-greyed' : ''}`, '');
+    const token = button(`dp-tok is-${kind}${picked ? ' is-on' : ''}${error !== null ? ' is-refused' : ''}`, '');
     token.dataset.tok = '';
     token.dataset.half = half;
     token.dataset.key = key;
@@ -2203,7 +2202,9 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
    * One side's shelf: every good that side may put on the paper, under its
    * heading, in `SHELF_KINDS`' order (towns last, and only in a peace). The
    * shelf scrolls by itself. A luxury both sides own is left off (the luxury
-   * rule, batch SS4); the Luxuries heading names them on hover.
+   * rule, batch SS4), and the Luxuries heading names them on hover. A luxury
+   * either side holds only on loan is left off too, and is not named
+   * (`luxuryRowShow`, 2026-11-27).
    */
   function drawShelf(row: DiplomacyRow, model: DealPanelModel, side: DealSideModel, terms: DealTerms, half: 'give' | 'take', view: TableView): HTMLElement {
     const shelf = element('div', `dp-shelf${view.edit ? '' : ' is-off'}`);
@@ -2246,15 +2247,13 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
         if (id === undefined) continue;
         const titles: string[] = [];
         if (choice.copies === 1 && choice.error === null) titles.push('Your last copy');
-        if (choice.onLoan) titles.push(loanSentence(choice.onLoan));
-        if (choice.borrowed) titles.push(loanSentence(choice.borrowed));
         lux.tokens.append(
           drawToken(row, half, 'luxury', `luxury:${id}`, choice.label, (terms.luxuries ?? []).includes(id), choice.error, view, (on) => {
             const held = (terms.luxuries ?? []).filter((kept) => kept !== id);
             if (on) held.push(id);
             if (held.length > 0) terms.luxuries = held;
             else delete terms.luxuries;
-          }, { id, count: choice.spare ?? choice.copies ?? null, titles, greyed: choice.onLoan !== undefined }),
+          }, { id, count: choice.spare ?? choice.copies ?? null, titles }),
         );
       }
       shelf.append(lux.block);

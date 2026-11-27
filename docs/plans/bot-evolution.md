@@ -151,6 +151,7 @@ marked *via*. The two unread knobs are marked **dead**.
 | `war.openBordersPrice` | a right of way's coin, either way | `diplomacy.ts:explainSide` |
 | `war.counterMarkup` | the premium over even a counter asks | `diplomacy.ts:counterTerms` |
 | `war.refusalMemoryTurns` | how long a refused swap stays refused (0 = never remembered) | `diplomacy.ts:writeSwap` → `dealMemory.ts:readDealRefusal` |
+| `war.refusedDealCooldownTurns` | turns before a bot offers a player the same goods again, after a refusal or a lapse | `diplomacy.ts:writeSwap` → `dealMemory.ts:readRefusedDealCooldown` |
 | `weights.{food,production}[age]` | table weight of a basket / a hammer; `production` also the hammer price's prior | `value.ts:yieldWeight/baseVoiceWeight/hammerPrice/hammerTerm` |
 | `weights.{gold,faith,culture}[age]` | the **prior** a bank's shadow price is banded around (gold's × `goldPressure`); science/faith also the floor of their premium prices | `wants.ts:priorPrice` · `value.ts:sciencePrice/faithPrice` · `bot.ts:valueContext` |
 | `weights.science[age]` | the science price's table half and floor | `value.ts:sciencePrice` |

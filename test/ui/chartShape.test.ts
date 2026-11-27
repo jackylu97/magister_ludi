@@ -266,15 +266,20 @@ describe('the gouache palette and the unknown', () => {
     expect(uiSource('tradeScreen.css')).toContain('--cc-cream: #f3deb0;');
   });
 
-  it('shows each hex’s owner as the seat last saw it: in sight as it is, its own always, else unclaimed', () => {
+  it('shows each explored hex’s owner as it is now, in sight or not, and no owner on unexplored ground', () => {
+    // The user's ruling of 2026-11-27 (`docs/flags.md` part F): "new cities and
+    // city borders should appear there".
     const { state } = world();
     const theirs = state.cities.find((city) => city.ownerId === 1)!;
     const mine = state.cities.find((city) => city.ownerId === 0)!;
     const index = tileIndex(state.map, theirs.col, theirs.row);
     state.visibility[0]![index] = VISIBLE;
     expect(ownershipAsSeen(state, 0)[index]).toBe(1);
-    // Out of sight now: the game keeps no memory of borders, so it is unclaimed.
+    // Out of sight now: still shown, with its owner today.
     state.visibility[0]![index] = EXPLORED;
+    expect(ownershipAsSeen(state, 0)[index]).toBe(1);
+    // Never explored: no owner.
+    state.visibility[0]![index] = HIDDEN;
     expect(ownershipAsSeen(state, 0)[index]).toBe(-1);
     // The seat's own land always shows as its own.
     const own = tileIndex(state.map, mine.col, mine.row);

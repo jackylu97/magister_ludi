@@ -16,12 +16,11 @@
  * One reading, two surfaces
  * -------------------------
  * Every figure here is `faithHoverReading`'s, and that is the load-bearing
- * decision rather than a convenience. That function is where the **leak** is
- * stopped — a town the seat has sighted and cannot currently see reports no
- * congregation, no banner and no faith but the seat's own — and a plate layer
- * that folded `explainPressure` itself would be a second reading of exactly the
- * rule that is silent when it is wrong. The card and the plate therefore cannot
- * come to disagree about a town, and the fog rule is written once.
+ * decision rather than a convenience. That function holds the fog rule (a town
+ * on explored ground is read whole, in sight or not; one on unexplored ground
+ * has no plate), and a plate layer that folded `explainPressure` itself would
+ * be a second copy of that rule. The card and the plate therefore cannot come
+ * to disagree about a town, and the fog rule is written once.
  *
  * What a plate says, and why it is that short
  * -------------------------------------------
@@ -130,8 +129,8 @@ function congregation(faith: FaithHoverFaith, population: number): string {
 /**
  * One town's plate, or `null` when this seat may read nothing about it at all.
  *
- * Three shapes, and they are the three the ruling names — the seat's own faith
- * has a claim here, it has none, or the town is a memory. Exported because the
+ * Two shapes, and they are the two the ruling names: the seat's own faith
+ * has a claim here, or it has none. Exported because the
  * *words* are the whole of what a test can pin, and a test that had to build a
  * renderer to read them would be pinning the lifecycle instead.
  */
@@ -150,29 +149,7 @@ function faithCityPlate(state: GameState, cityId: number, seat: number): MapPlat
     inert: true,
   };
 
-  // Remembered. No counts — a sighting holds none — so the plate is the one
-  // half the seat genuinely owns: what its own faith presses there, and the fact
-  // that this is a memory. See `faithHover.ts`'s leak rule, which is where that
-  // filter actually lives.
   const town = spokenName(reading.cityName);
-  if (reading.knowledge === 'remembered') {
-    if (ours === undefined) {
-      return {
-        ...plate,
-        text: 'last seen',
-        spoken: `${town} · last seen · nothing of yours presses here`,
-        ink: NEUTRAL_INK,
-      };
-    }
-    const tide = pressureOf(ours);
-    return {
-      ...plate,
-      text: `${religionDevice(ours.name)} +${figure(tide)} a turn · last seen`,
-      spoken: `${town} · last seen · ${ours.name} presses +${figure(tide)} a turn`,
-      ink: ours.founderColor,
-    };
-  }
-
   const population = reading.population ?? 0;
   // The **banner clause**: whichever faith more than half the town follows, when
   // that is not yours. It is on the plate for the contrast and only for the

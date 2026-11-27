@@ -9,12 +9,11 @@
  * the source, because its failure mode is a surface asking the wrong function
  * and that is visible in which name a file called, never in a rendered output.
  *
- * The claim worth the most here is the **leak**. `explainPressure` is omniscient
- * and a hover card is not: a town the seat has sighted and cannot currently see
- * must not report its congregation, its banner, or any faith but the seat's own.
- * That is one filter in one function, it is silent when it is wrong, and no
- * behavioural test in this repo would notice — so it is pinned three ways here,
- * on a fixture built by driving visibility rather than by writing grids.
+ * The claim worth the most here is the **fog rule**. Since the user's ruling of
+ * 2026-11-27 (`docs/flags.md` part F) a town on explored ground is read whole,
+ * in sight or not, and a town on ground the seat has never explored is not read
+ * at all. It is pinned on a fixture built by driving visibility rather than by
+ * writing grids.
  *
  * That fixture now lives in `faithHelpers.ts`, because the lens grew a second
  * surface (`faithPlates.test.ts`, the standing plates) and the claim worth the
@@ -30,6 +29,8 @@ import { lensForSelection } from '../../src/ui/controls';
 import { faithHoverReading, faithHoverText } from '../../src/ui/faithHover';
 import { faithWorld, fn, sourceOf } from './faithHelpers';
 import { bumpRevision } from '../../src/sim/state';
+import { tileIndex } from '../../src/sim/map';
+import { VISIBLE, isVisibleTo } from '../../src/sim/visibility';
 
 // --- which lens a piece raises ----------------------------------------------
 
@@ -84,11 +85,11 @@ describe('lensForSelection', () => {
 });
 
 describe('the fixture itself', () => {
-  it('is watched, watched and remembered — the three readings the card has', () => {
+  it('is in sight, in sight and out of sight, and the card reads all three', () => {
     const { state } = faithWorld();
-    expect(faithHoverReading(state, state.cities[0]!, 0)?.knowledge).toBe('watched');
-    expect(faithHoverReading(state, state.cities[1]!, 0)?.knowledge).toBe('watched');
-    expect(faithHoverReading(state, state.cities[2]!, 0)?.knowledge).toBe('remembered');
+    const sight = state.cities.map((city) => isVisibleTo(state, 0, city.col, city.row));
+    expect(sight).toEqual([true, true, false]);
+    for (const city of state.cities) expect(faithHoverReading(state, city, 0)).not.toBeNull();
   });
 });
 
@@ -127,65 +128,56 @@ describe('faithHoverText, on a foreign town the seat can see', () => {
   });
 });
 
-describe('faithHoverText, on a foreign town the seat only remembers', () => {
+describe('faithHoverText, on a foreign town out of sight', () => {
   /**
-   * **The leak test.** A sighting is a name, an owner and a position
-   * (`CitySighting`) — nothing about belief — so the card prints the one half
-   * the seat genuinely owns: what its *own* faith presses there.
+   * The user's ruling of 2026-11-27: the chart and the card show a rival
+   * town's religion figures and its pressure out of sight, and nothing says
+   * "last seen".
    */
-  it('says only what the seat’s own faith presses, and says it is a memory', () => {
+  it('reads the town whole, exactly as it reads in sight', () => {
     const { state } = faithWorld();
-    const text = faithHoverText(state, state.cities[2]!, 0);
-    expect(text.split('\n')).toEqual([
-      'Nippur · Crimson · last seen',
-      // No count, because a sighting holds none. No banner, for the same
-      // reason. And no rival faith at all — see below.
-      'the Grain Cult — Trade route +3 — 3 a turn',
-    ]);
+    const nippur = state.cities[2]!;
+    const out = faithHoverText(state, nippur, 0);
+    expect(out.split('\n')[0]).toBe('Nippur · Crimson · 3 citizens · follows the Way of the Hearth');
+    expect(out).not.toMatch(/last seen/i);
+    // The same card as the one seat 0 would read with the town in sight.
+    state.visibility[0]![tileIndex(state.map, nippur.col, nippur.row)] = VISIBLE;
+    expect(faithHoverText(state, nippur, 0)).toBe(out);
   });
 
-  it('leaks no congregation, no banner and no rival faith', () => {
+  it('shows the congregation, the banner and the rival faith', () => {
     const { state, theirs } = faithWorld();
-    // The rival genuinely presses here — this is a filter doing work, not a
-    // world in which there was nothing to leak.
-    expect(
-      explainPressure(state, state.cities[2]!).some((line) => line.religion === theirs.id),
-    ).toBe(true);
-    const reading = faithHoverReading(state, state.cities[2]!, 0)!;
-    expect(reading.population).toBeNull();
-    expect(reading.majority).toBeNull();
-    expect(reading.unconverted).toBeNull();
-    expect(reading.faiths.map((faith) => faith.religion)).not.toContain(theirs.id);
-    for (const faith of reading.faiths) expect(faith.following).toBeNull();
+    const nippur = state.cities[2]!;
+    expect(explainPressure(state, nippur).some((line) => line.religion === theirs.id)).toBe(true);
+    const reading = faithHoverReading(state, nippur, 0)!;
+    expect(reading.population).toBe(3);
+    expect(reading.majority).toBe(theirs.name);
+    expect(reading.unconverted).toBe(1);
+    const rival = reading.faiths.find((faith) => faith.religion === theirs.id)!;
+    expect(rival.following).toBe(2);
+    expect(rival.majority).toBe(true);
   });
 
-  /**
-   * And no temple line. It is a percentage taken because *that town* built a
-   * temple, and which way the multiplier falls turns on the banner the town
-   * currently flies — both of them facts a seat who cannot see the place does
-   * not have. Dropping the line rather than the ledger keeps rule 5 intact: the
-   * total printed is the fold of the lines printed.
-   */
-  it('drops the temple’s line, which is a fact about the town', () => {
+  it('prints every line of the ledger, the temple’s included', () => {
     const { state } = faithWorld();
-    state.cities[2]!.buildings.push('temple');
+    const nippur = state.cities[2]!;
+    nippur.buildings.push('temple');
     bumpRevision(state);
-    const reading = faithHoverReading(state, state.cities[2]!, 0)!;
+    const reading = faithHoverReading(state, nippur, 0)!;
+    const lines = explainPressure(state, nippur);
     for (const faith of reading.faiths) {
-      expect(faith.ledger.map((line) => line.source)).not.toContain('Temple');
+      expect(faith.ledger).toEqual(lines.filter((line) => line.religion === faith.religion));
     }
-    // Still the fold of what it shows.
-    expect(faithHoverText(state, state.cities[2]!, 0)).toContain('Trade route +3 — 3 a turn');
   });
 
-  it('has nothing to say when the seat has founded no faith at all', () => {
-    const { state } = faithWorld();
+  it('reads a known town for a seat with no faith of its own', () => {
+    const { state, theirs } = faithWorld();
     // Seat 2 has walked nowhere, so it may not read the town at all…
     expect(faithHoverReading(state, state.cities[2]!, 2)).toBeNull();
-    // …and a seat that remembers it but keeps no faith says exactly that.
+    // …and once the ground is explored, it reads the town whole.
     state.visibility[2] = state.visibility[0]!.slice();
-    const reading = faithHoverReading(state, state.cities[2]!, 2);
-    expect(reading).toBeNull();
+    const reading = faithHoverReading(state, state.cities[2]!, 2)!;
+    expect(reading.faiths.map((faith) => faith.religion)).toContain(theirs.id);
   });
 });
 

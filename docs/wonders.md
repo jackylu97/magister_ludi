@@ -21,6 +21,8 @@ The Terracotta Army creates a second unit of the same type whenever its city gai
 
 Solomon’s Temple increases renown earned each turn and keeps its extra great-person choice. Chichen Itza doubles rite duration. Machu Picchu pays gold for each adjacent mountain and keeps its trade route capacity.
 
+The three wonders about trade routes each give 2 trade routes: the Colossus, Machu Picchu and the Great Stelae of Aksum (the ruling of 2026-11-27, `docs/flags.md`, part G).
+
 The Forbidden City adds a Wildcard chair. The Alhambra adds a Military chair. Capture transfers the chair to the new owner. Losing a chair moves its Order to an available chair that accepts it, or returns it to the collection.
 
 | Row | Wonder | Age | Technology |

@@ -40,7 +40,7 @@ import {
   discoveryKindTech,
 } from '../sim/discoveryData';
 import { improvementDef, improvementForResource } from '../sim/improvementData';
-import { type Tile, getTileAt } from '../sim/map';
+import type { Tile } from '../sim/map';
 import { resourceDef } from '../sim/resourceData';
 import { describeResourceEffect } from '../sim/resourceEffects';
 import {
@@ -56,7 +56,7 @@ import { hasTech, visibleResourceAt } from '../sim/tech';
 import { techDef } from '../sim/techData';
 import { TILE_YIELD_KEYS, featureDef, terrainDef } from '../sim/terrainData';
 import { hasFreshWater, isCoastal } from '../sim/water';
-import { citySightingOf, isExploredBy, isVisibleTo } from '../sim/visibility';
+import { isExploredBy, isVisibleTo, townKnownTo } from '../sim/visibility';
 import { cityDisplayName } from './cityDisplay';
 import { YIELD_GLYPH, YIELD_NAME, type YieldKey, signedMeterFigure } from './figures';
 import { roundYield } from '../sim/yieldFormat';
@@ -98,10 +98,9 @@ export function describeTile(tile: Tile): {
  * collects. Asked of the **city owner's** context inside `explainCentreYield`,
  * which is the standing rule for owned ground (`yieldContextFor`).
  *
- * Fog decides whether the town is there at all, by the same rule the banners
- * keep: a city currently in sight, or one this seat has a sighting of on ground
- * it has explored. A town nobody has seen leaves the ground reading as ground,
- * which is the honest report and not a leak.
+ * Fog decides whether the town is there at all, by the rule the banners keep:
+ * a town on ground this seat has explored (`knowsCity`). On ground the seat has
+ * never explored, the hex reads as plain ground, so the card tells nothing.
  */
 export function tileYieldContributions(
   state: GameState,
@@ -109,7 +108,7 @@ export function tileYieldContributions(
   tile: Tile,
 ): TileYieldContribution[] {
   const city = cityAt(state, tile.col, tile.row);
-  if (city && knowsCity(state, playerId, city.id, tile)) return explainCentreYield(state, city);
+  if (city && knowsCity(state, playerId, tile)) return explainCentreYield(state, city);
   return explainTileYield(tile, tileContextAt(state, playerId, tile));
 }
 
@@ -340,26 +339,18 @@ export function tileYieldLineNodes(
 // --- what stands on the hex -------------------------------------------------
 
 /**
- * Does this seat know there is a town here?
+ * Does this seat know there is a town here? `tile` is the town's own hex.
  *
- * The banners' rule, asked in one place so the card and the label over the
- * board cannot disagree: a city **in sight**, or one this seat holds a sighting
- * of on ground it has explored. The explored check is what keeps a hand-edited
- * save from floating a remembered town over Terra Incognita — the same guard
- * `cityBanners.ts` makes, and for the same reason.
+ * The banners' rule (`townKnownTo` in `visibility.ts`), asked in one place so
+ * the card and the label over the board cannot disagree: a town on ground the
+ * seat has explored, in sight or not (the user's ruling of 2026-11-27).
  *
- * Exported since the unit sheet started *naming* a march's destination
- * (`marchDestination`, `unitPanel.ts`): "marching to Uruk" about a town this
- * seat has never laid eyes on would be a leak dressed as a convenience, and a
- * second copy of this rule is how the two surfaces would come to disagree about
- * a remembered city.
+ * Exported because the unit sheet names a march's destination
+ * (`marchDestination`, `unitPanel.ts`). "Marching to Uruk" about a town on
+ * ground the seat has never explored would tell the player about the map.
  */
-export function knowsCity(state: GameState, playerId: number, cityId: number, tile: Tile): boolean {
-  if (isVisibleTo(state, playerId, tile.col, tile.row)) return true;
-  return (
-    citySightingOf(state, playerId, cityId) !== null &&
-    isExploredBy(state, playerId, tile.col, tile.row)
-  );
+export function knowsCity(state: GameState, playerId: number, tile: Tile): boolean {
+  return townKnownTo(state, playerId, tile);
 }
 
 /**
@@ -387,10 +378,8 @@ function siteName(kind: DiscoveryKind): string {
  * Each obeys the fog rule its own kind obeys everywhere else, which is the
  * whole reason this is one function rather than three lines in a page:
  *
- *   city       in sight, or remembered from a sighting on explored ground —
- *              the banners' rule (`knowsCity`), so a town read from memory is
- *              named and marked `remembered` rather than silently quoted as
- *              current.
+ *   city       on explored ground, in sight or not: the banners' rule
+ *              (`knowsCity`). The name and the owner are the town's own now.
  *   camp       **currently visible only.** A camp is an *occupation*, not
  *              ground: a remembered one would be a banner a player sends a
  *              warrior at ten turns after it burnt out (the split in
@@ -418,13 +407,11 @@ export function describeOccupant(
   omniscient = false,
 ): string | null {
   const city = cityAt(state, tile.col, tile.row);
-  if (city && (omniscient || knowsCity(state, playerId, city.id, tile))) {
+  if (city && (omniscient || knowsCity(state, playerId, tile))) {
     const owner = seatName(state, city.ownerId);
-    const seen = omniscient || isVisibleTo(state, playerId, tile.col, tile.row);
     // The star and the name come from `cityDisplayName`, the one formatter a
-    // city's name reaches a player through — capital-ness is a live fact, so a
-    // remembered town still gets a true star (see that module).
-    return `${cityDisplayName(state, city)} — ${owner}${seen ? '' : ' · remembered'}`;
+    // city's name reaches a player through.
+    return `${cityDisplayName(state, city)} — ${owner}`;
   }
 
   if (
@@ -535,20 +522,16 @@ export const OWN_REALM_WORDS = 'Your realm';
  * anything"), or `null` for a hex nobody holds.
  *
  * Read off the sim's own owner reading (`tileOwnerCityId`, the coordinate
- * reading a verb may take). Fog is kept: the caller asks only of explored
- * ground, and a hex out of sight names its holder only when the seat knows the
- * town that holds it (`knowsCity`, the banners' rule), so the card never
- * names a holder the seat has had no way to learn.
+ * reading a verb may take). On explored ground the board draws every border
+ * as it is now (the user's ruling of 2026-11-27), so the card names the holder
+ * of any explored hex, in sight or not. An unexplored hex names nobody.
  */
 export function describeOwner(state: GameState, playerId: number, tile: Tile): TileOwnerLine | null {
+  if (!isExploredBy(state, playerId, tile.col, tile.row)) return null;
   const cityId = tileOwnerCityId(state, tile.col, tile.row);
   if (cityId === null) return null;
   const city = cityById(state, cityId);
   if (city === undefined) return null;
-  if (!isVisibleTo(state, playerId, tile.col, tile.row)) {
-    const seat = getTileAt(state.map, city.col, city.row);
-    if (seat === undefined || !knowsCity(state, playerId, city.id, seat)) return null;
-  }
   const you = city.ownerId === playerId;
   return {
     name: you ? OWN_REALM_WORDS : seatName(state, city.ownerId),

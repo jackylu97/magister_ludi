@@ -14,14 +14,11 @@
  * through this one formatter rather than reading `city.name` for itself.
  *
  * Capital-ness is a fact about the city, not the viewer: a seat sees the star
- * on every capital it knows about, its own or an enemy's, once it has seen or
- * explored the town — the same visibility rule that lets a banner or sighting
- * name the city at all decides whether the star is on it, not a second check
- * here. The parameter takes the minimal shape rather than a full `City` so a
- * fog-of-war `CitySighting` — which does not keep the palace fact as it stood
- * when last seen — can be named through the same formatter, checked against
- * the *current* capital: the palace is live state, and a remembered name still
- * deserves a true star rather than a stale one.
+ * on every capital it knows about, its own or an enemy's. The visibility rule
+ * that lets a banner name the city at all (`townKnownTo`) decides whether the
+ * star is on it, not a second check here. The parameter takes the minimal
+ * shape rather than a full `City`, so a caller holding only an id, an owner and
+ * a name can use the same formatter, checked against the current capital.
  */
 import { capitalCityOf } from '../sim/cities';
 import type { GameState } from '../sim/state';

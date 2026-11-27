@@ -250,6 +250,17 @@ describe('an idle caravan’s sheet', () => {
       fromCityId: home.id,
       toCityId: partner.id,
     });
+    // The Market's slot and Currency's (the ruling of 2026-11-27): the reverse
+    // leg fills the ledger.
+    const back = createUnit(state, 0, 'trader', partner.col, partner.row);
+    applyCommand(state, {
+      type: 'startRoute',
+      playerId: 0,
+      unitId: back.id,
+      fromCityId: partner.id,
+      toCityId: home.id,
+    });
+    expect(usedRouteSlots(state, 0)).toBe(2);
     expect(usedRouteSlots(state, 0)).toBe(routeSlots(state, 0));
     expect(hasFreeRouteSlot(state, 0)).toBe(false);
     // The blocker in `controls.ts` is that question and that sentence, read off
@@ -266,6 +277,10 @@ describe('an idle caravan’s sheet', () => {
   it('says so with no market at all, which is the ledger’s other empty state', () => {
     const { state, home } = tradeWorld();
     home.buildings.length = 0;
+    // And no Currency, which gives a route of its own since 2026-11-27.
+    const seat = state.players[0]!;
+    seat.techsResearched = seat.techsResearched.filter((id) => id !== 'currency');
+    bumpRevision(state);
     expect(routeSlots(state, 0)).toBe(0);
     expect(hasFreeRouteSlot(state, 0)).toBe(false);
   });
@@ -301,6 +316,11 @@ describe('an idle caravan’s sheet', () => {
 describe('the route slot figure', () => {
   it('counts the caravans out against the buildings that allow them', () => {
     const { state, trader, home, partner } = tradeWorld();
+    // The Market alone: Currency's route (2026-11-27) is taken away so the
+    // singular is the one printed.
+    const seat = state.players[0]!;
+    seat.techsResearched = seat.techsResearched.filter((id) => id !== 'currency');
+    bumpRevision(state);
     expect(routeSlotsLine(state, 0)).toBe('0 of 1 route');
     applyCommand(state, {
       type: 'startRoute',
@@ -315,7 +335,8 @@ describe('the route slot figure', () => {
   it('pluralises off the figure it prints, not off the one it counts', () => {
     const { state, home } = tradeWorld();
     home.buildings.push('market');
-    expect(routeSlotsLine(state, 0)).toBe('0 of 2 routes');
+    // Two Markets and Currency's route (2026-11-27).
+    expect(routeSlotsLine(state, 0)).toBe('0 of 3 routes');
   });
 });
 

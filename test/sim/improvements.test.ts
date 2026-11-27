@@ -2,6 +2,8 @@ import { useFixtures } from './improvementsFixtures';
 useFixtures();
 import { describe, expect, it } from 'vitest';
 
+import aiSheet from '../../data/ai.json';
+
 import {
   assignCitizens,
   foundCityAt,
@@ -22,6 +24,7 @@ import {
   dispatch,
   loadGame,
   replay,
+  restoreState,
   saveGame,
   snapshotState,
 } from '../../src/sim/game';
@@ -37,6 +40,7 @@ import {
   improvementForResource,
   improvementYield,
   isCardOpenedWork,
+  isApostleWork,
   isGreatPersonWork,
   isImprovementId,
 } from '../../src/sim/improvementData';
@@ -53,6 +57,8 @@ import {
   improvementGroundError,
   improvementCardError,
   improvementLeaderError,
+  improvementOpenTo,
+  improvementRetiredError,
   improvementTechError,
   improvementYieldDelta,
   isBuilder,
@@ -186,7 +192,8 @@ describe('the improvement table', () => {
       // floated on still water, and the row that replaced the Standing Stones
       // the tree pass had put here. The first improvement that stands on water
       // with no seam under it — see `adjacentImprovement`, the third seam in
-      // the constraint shape and the only reason it reaches the coast.
+      // the constraint shape and the only reason it reaches the coast. Retired
+      // on 2026-11-27: the row stays for the gardens already on the board.
       'floatingGardens',
       'academy',
       'landmark',
@@ -194,6 +201,9 @@ describe('the improvement table', () => {
       'customsHouse',
       'citadel',
       'holySite',
+      // The mission (the ruling of 2026-11-27): an apostle's work, marked
+      // `greatPerson: 'apostle'`, raised on land no empire owns.
+      'mission',
       // The four tended works (the Expansionist deck): worker rows marked
       // `tended`, each opened by its own charter rather than by the tree.
       'forestGarden',
@@ -940,24 +950,23 @@ describe('buildImprovement', () => {
     });
 
     /**
-     * **The third seam in the constraint shape** (`adjacentImprovement`), which
-     * is the floating gardens' whole placement rule and the only widening in the
-     * table that asks about a hex the worker is *not* standing on.
+     * **The third seam in the constraint shape** (`adjacentImprovement`). The
+     * Floating Gardens were its only user, and they were retired on 2026-11-27
+     * (`docs/flags.md`, "Playtest notes and rulings of 2026-11-27", part B).
+     * The row stays in the table so that a garden already on the board keeps
+     * its name and its yield.
      *
-     * The claims are the two halves of a widening: `validTerrain` still says
-     * outright where the row goes, and the seam only ever *adds* ground — never
-     * refuses ground the list already took, and never opens ground without the
-     * neighbour that is the reason for it.
+     * So the claims are in two parts. The ground still answers for the row as
+     * it did (`improvementGroundError`), which keeps the seam covered: the
+     * seam only adds ground, never refuses ground the list already took, and
+     * never opens ground without the neighbour. And the reducer refuses every
+     * new garden, wherever it stands (`improvementRetiredError`).
      */
-    describe('the floating gardens and their neighbour', () => {
+    describe('the floating gardens: retired, and the seam their row declares', () => {
       /**
        * A worker on the coast at (5, 4), with the shore two columns wide.
-       *
-       * Raised Fields is granted by hand because the shared fixture withholds
-       * every node that carries a *rule* (`bareState`, and its docblock says
-       * why) — and Raised Fields is one of those now: its farm renewal is a card
-       * effect. The gardens' gate is the thing under test here, so it is opened
-       * deliberately rather than by widening a fixture six files share.
+       * Irrigation is granted by hand, because it is the technology the
+       * row still names.
        */
       function shore(): { state: GameState; worker: Unit } {
         const built = workerState();
@@ -969,35 +978,36 @@ describe('buildImprovement', () => {
         return built;
       }
 
-      it('takes a lake outright, with nothing beside it', () => {
-        // The row's own `validTerrain`, untouched by the seam: a lake needs no
-        // reason. A worker reaches a lake embarked, as it reaches the coast
-        // (the user's lake ruling of 2026-10-16), so this half is built.
+      it('takes a lake outright on the ground, with nothing beside it', () => {
         const { state, worker } = shore();
-        at(state, 5, 4).terrain = 'lake';
-        expect(improvementError(state, worker.id, 'floatingGardens')).toBeNull();
+        const tile = at(state, 5, 4);
+        tile.terrain = 'lake';
+        expect(improvementGroundError(state, 0, tile, 'floatingGardens')).toBeNull();
+        // But no worker may build the row any more.
+        expect(improvementError(state, worker.id, 'floatingGardens')).toBe(
+          'Floating gardens are no longer built',
+        );
       });
 
       it('refuses bare coast by naming the boat, not the terrain', () => {
         const { state, worker } = shore();
-        // The sentence a player can act on. "Cannot be built on coast" would be
-        // a lie — it can, next to a fishery — so the refusal names what is
-        // missing instead of what the hex is.
+        // The ground's sentence comes first, as for any row.
         expect(improvementError(state, worker.id, 'floatingGardens')).toBe(
           'Floating gardens on coast need a fishing boat beside it',
         );
       });
 
-      it('opens the coast the moment a boat stands next to it', () => {
-        const { state, worker } = shore();
+      it('opens the coast on the ground the moment a boat stands next to it', () => {
+        const { state } = shore();
+        const tile = at(state, 5, 4);
         const neighbour = at(state, 4, 4);
         neighbour.improvement = 'fishingBoats';
-        expect(improvementError(state, worker.id, 'floatingGardens')).toBeNull();
+        expect(improvementGroundError(state, 0, tile, 'floatingGardens')).toBeNull();
         // And it is the *ring*, not the hex: a boat cannot be on the same hex
         // the gardens are going on, so a rule that counted the tile itself would
         // be a clause that never fires.
         delete neighbour.improvement;
-        expect(improvementError(state, worker.id, 'floatingGardens')).not.toBeNull();
+        expect(improvementGroundError(state, 0, tile, 'floatingGardens')).not.toBeNull();
       });
 
       it('never widens onto ground the row does not name', () => {
@@ -1023,13 +1033,47 @@ describe('buildImprovement', () => {
           improvement: 'fishingBoats',
           terrain: ['coast'],
         });
-        // The widening is a widening: the row still names its own ground, which
-        // is the invariant the load validator holds every future user to.
         expect(def.validTerrain).toEqual(['lake']);
-        // The lake half waited, as a deferred note on the row, until a worker
-        // could stand on a lake. Since the lake ruling of 2026-10-16 one can,
-        // so the row carries no deferred half.
         expect(def.deferred).toBeUndefined();
+        expect(def.retired).toBe(true);
+      });
+
+      it('cannot be built: the reducer refuses it and leaves the state as it was', () => {
+        const { state, worker } = shore();
+        at(state, 5, 4).terrain = 'lake';
+        bumpRevision(state);
+        expect(improvementOpenTo(state, 0, 'floatingGardens')).toBe(false);
+        expect(improvementRetiredError('floatingGardens')).toBe('Floating gardens are no longer built');
+        // A live row answers nothing here.
+        expect(improvementRetiredError('farm')).toBeNull();
+        const before = snapshotState(state);
+        const result = applyCommand(state, build(0, worker.id, 'floatingGardens'));
+        expect(result.ok).toBe(false);
+        expect(snapshotState(state)).toBe(before);
+        // And the bots' list no longer names it.
+        expect(aiSheet.workers.improvements).not.toContain('floatingGardens');
+      });
+
+      it('keeps a garden already on the board: it loads and still pays', () => {
+        const { state } = shore();
+        const tile = at(state, 5, 4);
+        tile.terrain = 'lake';
+        raiseImprovement(tile, 'floatingGardens', state.turn);
+        bumpRevision(state);
+        // A snapshot of a board that carries one comes back whole.
+        const restored = restoreState(snapshotState(state));
+        const again = at(restored, 5, 4);
+        expect(again.improvement).toBe('floatingGardens');
+        expect(isImprovementId(again.improvement)).toBe(true);
+        // The work still pays its row's figures on top of the lake.
+        const ctx = yieldContextFor(restored, 0);
+        const withGarden = foldTile(again, ctx);
+        delete again.improvement;
+        const bare = foldTile(again, ctx);
+        const garden = improvementYield('floatingGardens');
+        expect(withGarden.food - bare.food).toBe(garden.food);
+        expect(withGarden.gold - bare.gold).toBe(garden.gold);
+        expect(garden.food + garden.gold).toBeGreaterThan(0);
       });
     });
 
@@ -2277,7 +2321,10 @@ describe('explainTileYield', () => {
       // (`claimsUnowned`). A Qanat's worth is the water it gives the farms
       // beside it (`watersBeside`); `scientificLand.test.ts` reads it. Niter
       // Beds were a fourth until batch DS6 removed the row.
+      // An apostle's mission (2026-11-27) pays nothing either: its worth is
+      // the religious pressure it adds (`missions.test.ts`).
       if (
+        isApostleWork(id) ||
         def.copiesNeighbours === true ||
         def.claimsUnowned !== undefined ||
         (def.watersBeside === true && !Object.values(def.yields).some(amount => amount !== 0))
@@ -2512,7 +2559,8 @@ describe('improvements in the log', () => {
   ): { tile: Tile; id: ImprovementId } | null {
     for (const tile of state.map.tiles) {
       for (const id of IMPROVEMENT_IDS) {
-        if (isGreatPersonWork(id)) continue;
+        // An apostle's mission is no worker's row either (2026-11-27).
+        if (isGreatPersonWork(id) || isApostleWork(id)) continue;
         if (improvementErrorAt(state, playerId, tile, id) === null) return { tile, id };
       }
     }

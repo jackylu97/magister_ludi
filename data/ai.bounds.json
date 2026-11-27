@@ -140,6 +140,7 @@
   "war.openBordersPrice": { "min": 10, "max": 200 },
   "war.counterMarkup": { "min": 0, "max": 0.5 },
   "war.refusalMemoryTurns": { "min": 5, "max": 60, "integer": true },
+  "war.refusedDealCooldownTurns": { "min": 5, "max": 60, "integer": true },
   "weights.food": { "min": 2, "max": 20 },
   "weights.production": { "min": 2, "max": 15 },
   "weights.gold": { "min": 1, "max": 10 },

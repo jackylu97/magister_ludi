@@ -701,7 +701,19 @@ import {
 // phase takes the offer off at the end of its last turn (`endLapsedProposals`).
 // A v270 log replays to different offers and bot choices. Nothing is migrated.
 // Version 272 also removes retired content and its saved state. Start a fresh game.
-export const SCHEMA_VERSION = 272;
+// Version 273: the religion rulings of 2026-11-27 (`docs/flags.md`, "Playtest
+// notes and rulings of 2026-11-27", part A). An apostle may raise a mission
+// (command `buildMission`) on land no empire owns, and `Tile.missionFaith`
+// joins the state: the religion the mission presses, written and cleared only
+// beside `Tile.improvement` by `raiseImprovement` and `razeImprovement`. A
+// following capital presses at twice a town's strength, and a following town
+// joined by road presses again. A v272 log replays to different pressure and
+// bot choices. Nothing is migrated.
+// Version 273 also carries parts B and G of the same rulings: no worker may
+// build Floating Gardens (the row is `retired`; a garden on the board stays),
+// Currency grants one trade route, and the Colossus, Machu Picchu and the
+// Great Stelae of Aksum grant two each. No field joins the state.
+export const SCHEMA_VERSION = 273;
 
 /**
  * One effect that expires on a city or a unit

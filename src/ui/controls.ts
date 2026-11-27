@@ -275,6 +275,7 @@ import {
 } from '../sim/state';
 import {
   apostlesRaiseHolySites,
+  buildMissionError,
   chargeCostWords,
   gainBeliefError,
   healAdjacentError,
@@ -282,6 +283,7 @@ import {
   isApostle,
   isInquisitor,
   isProphet,
+  missionPreview,
   placeRelicError,
   plantHolySiteError,
   plantingCost,
@@ -735,6 +737,8 @@ export type ProphetVerb =
   | 'healAdjacent'
   | 'placeRelic'
   | 'placeBuildingRelic'
+  // The apostle's mission (the ruling of 2026-11-27).
+  | 'buildMission'
   | 'purge';
 
 /**
@@ -846,6 +850,32 @@ export function proclaimSays(state: GameState, unitId: number): string {
   return (
     `Converts ${towns.join(', ')} — every city within ${preview.range} hexes — ` +
     `by applying ${preview.lump} pressure at once.`
+  );
+}
+
+/**
+ * What raising a mission here would do, in the interface's own sentence over
+ * the simulation's facts (`missionPreview`): the price, how many towns in
+ * reach still have citizens to win, how far it reaches and what it presses on
+ * each a turn. The figures are the ones a proclamation's row prints, and every
+ * one of them comes from the function the tide reads.
+ *
+ * Pure and module-level for `proclaimSays`' reason.
+ */
+export function missionSays(state: GameState, playerId: number, at: { col: number; row: number }): string {
+  const charge = chargeCostWords(state, playerId, 'buildMission');
+  const preview = missionPreview(state, playerId, at);
+  const range = RULES.religion.missionRange;
+  if (preview === null) {
+    return `${charge}: raise a mission on land no empire owns; it presses your religion on every town within ${range} hexes`;
+  }
+  const open = preview.cities.filter((town) => town.unconverted > 0).length;
+  const towns = open === 0
+    ? 'no town within reach has a citizen left to win'
+    : `${open} ${open === 1 ? 'town' : 'towns'} within reach ${open === 1 ? 'has' : 'have'} citizens left to win`;
+  return (
+    `${charge}: raise a mission here. It presses your religion by ${preview.strength} a turn ` +
+    `on every town within ${preview.range} hexes, and stays until it is pillaged; ${towns}`
   );
 }
 
@@ -6220,6 +6250,20 @@ export function createGameControls(options: GameControlsOptions): GameControls {
           says: `${chargeCostWords(state, localPlayerId, 'placeRelic')}: leave a relic in this city, which pays it faith for ever`,
           cost: chargeCostWords(state, localPlayerId, 'placeRelic'),
         },
+        // **The mission** (the ruling of 2026-11-27): greyed with the gate's
+        // own sentence wherever the apostle stands on land an empire owns.
+        {
+          verb: 'buildMission',
+          name: 'Raise a mission',
+          blocked: ended ?? buildMissionError(state, localPlayerId, unit.id),
+          says: missionSays(state, localPlayerId, unit),
+          previewCells: () =>
+            (missionPreview(state, localPlayerId, unit)?.cities ?? []).flatMap((town) => {
+              const city = state.cities.find((one) => one.id === town.cityId);
+              return city ? [{ col: city.col, row: city.row }] : [];
+            }),
+          cost: chargeCostWords(state, localPlayerId, 'buildMission'),
+        },
       ];
       const city = cityAt(state, unit.col, unit.row);
       const offer = city?.ownerId === localPlayerId ? buildingRelicOffer(state, city) : undefined;
@@ -6382,6 +6426,13 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // where it is said.
     if (result.planted && !result.planted.founded) {
       reportPlanting(result.planted);
+    }
+    // A mission is news to the seat that raised it alone, so it is said here.
+    if (result.missionRaised) {
+      const raised = result.missionRaised;
+      announce(`A mission stands, and ${raised.religion.name} presses from it on the towns around it`, {
+        cell: { col: raised.col, row: raised.row },
+      });
     }
     renderer.invalidate();
     refreshOverlays();

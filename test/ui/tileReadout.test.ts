@@ -429,13 +429,13 @@ describe('describeOccupant', () => {
     expect(describeOccupant(state, 0, hex)).toBe('Barbarian camp');
   });
 
-  it('names a town, its owner and its star, live or remembered', () => {
+  it('names a town, its owner and its star, in sight or not', () => {
     const state = boardState();
     const hex = at(state, 4, 4);
     const city = foundCityAt(state, 0, hex);
     city.name = 'Uruk';
 
-    // Seat 1 has not seen it: the hex is ground.
+    // Seat 1 has not explored it: the hex is ground.
     see(state, 1, hex, HIDDEN);
     expect(describeOccupant(state, 1, hex)).toBeNull();
 
@@ -444,13 +444,12 @@ describe('describeOccupant', () => {
     // city's name reaches a player through.
     expect(describeOccupant(state, 1, hex)).toBe('Uruk ✶ — Crimson');
 
-    // Out of sight, but remembered: named, and *marked* as a memory rather
-    // than quoted as current.
+    // Out of sight, with no sighting at all: still named, as it is now, and
+    // with no "remembered" mark (the user's ruling of 2026-11-27).
     see(state, 1, hex, EXPLORED);
-    state.citySightings[1] = [
-      { cityId: city.id, col: hex.col, row: hex.row, name: 'Uruk', ownerId: 0 },
-    ];
-    expect(describeOccupant(state, 1, hex)).toBe('Uruk ✶ — Crimson · remembered');
+    state.citySightings[1] = [];
+    city.name = 'New Uruk';
+    expect(describeOccupant(state, 1, hex)).toBe('New Uruk ✶ — Crimson');
   });
 
   it('outranks a camp and a site with the walls that stand over them', () => {

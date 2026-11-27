@@ -4929,6 +4929,8 @@ const PRESSURE_RULE_WORDS: Record<PressureRuleId, (delta: number) => string> = {
   // Batch B1: Itinerant Preachers' words, which say what reaches further.
   cityRange: (delta) => `cities that follow press your religion ${signed(delta)} hexes further`,
   cityStrength: (delta) => `cities that follow spread ${signed(delta)} faith`,
+  // Pressure along roads came back on 2026-11-27. No card shifts it today.
+  roadStrength: (delta) => `your religion presses ${signed(delta)} harder along roads`,
   // Batch B1: The Long Road's words, which say that the pressure is stronger.
   routeStrength: (delta) => `your religion presses ${signed(delta)} harder along trade routes`,
   templeOwnPercent: (delta) => `a Temple holds its own faith ${signed(delta)}% harder`,
@@ -8609,6 +8611,7 @@ const CHARGE_PRICE_WORDS: Record<ChargeVerbName, string> = {
   healAdjacent: 'laying on hands',
   placeRelic: 'leaving a relic',
   purge: 'a purge',
+  buildMission: 'raising a mission',
 };
 
 /**

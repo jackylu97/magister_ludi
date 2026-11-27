@@ -466,8 +466,9 @@ Reference: **`docs/units.md`** (the roster; generated) and
   `openWater` reads that flag in `tileMoveCost`, so all four readers agree:
   - a land piece that may embark (Sailing; soldiers at Wayfinding) may cross a
     lake, and a hull may enter one from a port beside it;
-  - a worker lays fish traps (and floating gardens) on a lake as on the coast,
-    standing on the hex, embarked;
+  - a worker lays fish traps on a lake as on the coast, standing on the hex,
+    embarked (the Floating Gardens are retired, `docs/flags.md`, "Playtest
+    notes and rulings of 2026-11-27", part B);
   - whether a town is coastal is a separate question, and the ruling leaves
     it alone: `isCoastal` asks for a `coast` hex beside the town. A town beside
     only a lake builds no ship and no harbour, and its hex is no port.
@@ -647,10 +648,11 @@ Reference: **`docs/tech-tree.md`** (Part 2 generated; `TECH_DOC_WRITE=1`) · cod
   `TechDef` may carry card effects and `paysBead`.
 - **Few passive bonuses on technologies** (batch TT1, `docs/flags.md`
   (iiiiiii)). The user ruled that an unlock is obvious and a passive bonus is
-  easy to miss, and cut most of them. Five ordinary nodes still carry a rule:
+  easy to miss, and cut most of them. Six ordinary nodes still carry a rule:
   Code of Laws (+3 authority), The Wheel and State Workforce (each gives
   workers an extra charge), Daughter Cities (a founded town starts with a Town
-  Charter) and The Golden Roads (an extra trade route). Four improvement
+  Charter), Currency and The Golden Roads (each an extra trade route; Currency's
+  is the ruling of 2026-11-27, `docs/flags.md` part G). Four improvement
   renewals stay in `data/improvements.json`: Irrigation, Currency, The Saddle
   and Geomancy. The charter technologies keep their own rules.
 - **Batch TT2** (`docs/flags.md` (jjjjjjj)). Divine Right left the tree with
@@ -1174,11 +1176,16 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
 Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
 (every row, sync-tested) · code: `src/sim/religion.ts`.
 
-- **Pressure has three sources** (ruled 2026-11-23, `docs/flags.md`, "Eight
-  simpler rules"): the holy site, each city that follows, and each trade route
-  from a city that follows (`explainPressure`). Roads and the founder's capital
-  press nothing. A wonder can add a line. A Temple doubles the pressure of the
-  faith its city follows, and other religions press it at full strength.
+- **Pressure has six sources** (`explainPressure`): the holy site, each city
+  that follows, a following capital at twice a town's strength, each following
+  city joined by road at any distance, each trade route from a city that
+  follows, and each mission. The ruling of 2026-11-23 cut them to three; the
+  ruling of 2026-11-27 (`docs/flags.md` part A) restored the roads, doubled the
+  capital and added the apostle's mission (`buildMission`, on land no empire
+  owns, half a town's strength out to 12 hexes; the religion is stored on the
+  hex as `Tile.missionFaith`). A wonder can add a line. A Temple doubles the
+  pressure of the faith its city follows, and other religions press it at full
+  strength.
 - **The enhancer belief Inquisition** (ruled 2026-11-23, `docs/flags.md`,
   "Follow-ups to the eight simpler rules"): rival religions press the holder's
   towns at 70% strength (`pressureRule rivalPressurePercent` −30, read by
@@ -1398,7 +1405,10 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   flats and the host a gold line; a card's route row may name the **crossing**
   (domestic or international). Route slots fold over building `routeSlots`.
   The figures are flat: the Market and the Lighthouse give 1 each and the
-  Caravanserai gives 3, and no building's slots grow with its town.
+  Caravanserai gives 3, and no building's slots grow with its town. The three
+  route wonders (the Colossus, Machu Picchu, the Great Stelae of Aksum) give 2
+  each, and Currency gives 1 through its route rider (the rulings of
+  2026-11-27, `docs/flags.md` part G).
 - **Roads**: `Tile.road = builderId`, written only by `layRoad`. Maintenance is
   charged only on roads this empire's traders laid, excluding city centers. City connections are a road
   path from centre to capital.
@@ -1407,8 +1417,8 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   towns beside a route book, with a roads strip at the foot:
   - the chart is SVG built from the seat's own chart of the map: explored land
     and water, roads on explored hexes, running routes (laid, still paving, by
-    sea), and the towns the seat can name (`townIsCharted`: its own, those in
-    sight, those remembered from `citySightings`). The wrap is cut at
+    sea), and the towns the seat can name (`townIsCharted`: its own, and every
+    town on explored ground, as it is now). The wrap is cut at
     `chartSeam`, so no town of the seat's is split. Wheel, pinch, drag and
     + - 0 zoom and pan; a choice moves the view to it. Names show for the
     capital, the chosen towns, the top five lines, and on hover and focus
@@ -1422,10 +1432,8 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
     a plain grey lighter than the sea. The outlines are shape 4
     (`chartShape.ts`: a raster of four cells to a hex, blurred, wobbled by the
     renderer's hash, contoured, with towns, roads and land routes guarded),
-    cached while the ground is unchanged. A hex's owner is shown as the seat
-    last saw it (`ownershipAsSeen`): in sight as it is, the seat's own always,
-    other land out of sight as unclaimed, because the game keeps no memory of
-    borders;
+    cached while the ground is unchanged. Every explored hex shows its owner
+    now, in sight or not (`ownershipAsSeen`); an unexplored hex shows none;
   - press a town of yours to make it the origin: the towns it can reach stay
     lit, the rest fade, and a note counts both. Press a lit town, or a line of
     the book, to choose that route;
@@ -1759,6 +1767,18 @@ Eight root pages, all named in `vite.config.ts` inputs:
   the filter blends hexes that are actually neighbours). A register change is
   therefore a **light-texture write** — no geometry, no rebake — and the reveal
   eases over `painted.fog.revealMs` off an absolute stamp, never a countdown.
+- **Towns and borders on explored ground show as they are now** (the user's
+  ruling of 2026-11-27, `docs/flags.md` part F, after Civilization V). The rule
+  is `townKnownTo` (`src/sim/visibility.ts`): a town on a hex the seat has
+  explored. In sight or not, it is drawn the same, with no fade and no "last
+  seen" mark: a new town appears, a captured town shows its new owner, a razed
+  town is gone. Borders on explored ground draw the current owner. Out of sight
+  the board hides the pieces, and the banner leaves out the health bar, the
+  garrison row and the siege mark; yields and what a rival builds stay hidden.
+  The board, the banners, the tile card, the faith card and plates, the faith
+  lens, the Spread chart and the Caravans chart all read this rule.
+  `GameState.citySightings` is still written but no surface draws from it; it
+  feeds only the `sightedCities` count and clause 2 of `hasMetSeat`.
 - **The land has two meshes, switched by zoom** (the ground paint texture,
   `src/render3d/groundPaint.js`; `docs/plans/ground-paint-texture-2026-11-18.md`).
   The cut land has every brush patch cut into its triangles; it is drawn at the
@@ -2387,9 +2407,9 @@ Eight root pages, all named in `vite.config.ts` inputs:
     runs from the town the pressure comes from, thicker for more pressure,
     and resting on it shows its parts (`explainPressureBySource`). The land is
     the Caravans chart's hand-drawn outline (`chartShape.ts`), clipped to the
-    explored ground. The fog: the towns `chartTowns` shows; a remembered town
-    shows only your own faith's pressure, without "Resisted" and "Temple"; a
-    rival's line only where both ends are in sight. Units in the field are
+    explored ground. The fog: the towns `chartTowns` shows (every town on
+    explored ground, in sight or not), each with its citizens, followers and
+    every pressure on it; a line where both ends are on the chart. Units in the field are
     not drawn. The rail lists every unit row faith buys (`railTypes`). Press a
     portrait, then a town of yours: that press sends `purchaseItem`; a town
     that cannot call it is dimmed and says `purchaseError`'s sentence; Escape
@@ -2602,7 +2622,16 @@ Eight root pages, all named in `vite.config.ts` inputs:
     `chip` option); a price the bank cannot pay yet is the same chip with its
     figure in red and no "need" line; a dash where the bank does not sell the
     row. There is no "Buy outright" line, no caravans line, no Supply strip and
-    no "No Iron spare" chip (a unit with no supply is greyed in the list);
+    no "No Iron spare" chip (a unit with no supply is greyed in the list).
+    An item's card, for a row of the queue and of the add list alike, stands
+    at the left of the panel, level with its row (`rowCardSpot`), and links
+    to the item's Compendium entry ("Compendium entry ›"; Tab on the row
+    reaches it; projects have a shelf for this). A building's card lists what
+    it does in the Compendium's own reading (`buildingCardClauses`:
+    `describeBuildingRow`, then `buildingMarkers`; a register test in
+    `test/ui/cityPanelCards.test.ts` walks every live row), then what it
+    would pay in this town, each line with its cause (`buildingPayLines`:
+    "+3⚙ Smithy · 3 worked hexes with a Mine ...", or "0 now" and the rate);
   - **the foot** carries Buy tiles, its own button at the bottom centre
     (`renderBuyDock`); while it is on, the board caption over it says what the
     treasury holds and why a hex's plate is a dash.

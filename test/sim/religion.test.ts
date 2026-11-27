@@ -2500,10 +2500,12 @@ describe("the citizen model", () => {
     expect(cityReligion(target)).toBe(religion.id);
   });
 
-  it("presses nothing along a road", () => {
-    // The user's ruling of 2026-11-23: the sources are the holy site, each city
-    // that follows, and each trade route. A road is not one of them.
+  it("presses along a road again, at any distance", () => {
+    // The user's ruling of 2026-11-27 (`docs/flags.md` part A) restored the
+    // rule the ruling of 2026-11-23 removed: a following city joined to a town
+    // by road presses `roadStrength` there, however far away it is.
     const g = game();
+    dryField(g.state);
     const seat = town(g.state, 0, 6, 6);
     const religion = faith(g.state, 0);
     seat.followers = { [religion.id]: seat.population };
@@ -2511,14 +2513,15 @@ describe("the citizen model", () => {
     const targetCol = 6 + RULES.religion.cityRange + 1;
     const target = town(g.state, 1, targetCol, 6);
     target.population = 4;
+    expect(explainPressure(g.state, target)).toEqual([]);
     // A paved line between the two, and nothing else.
     for (let col = 7; col < targetCol; col++)
       getTileAt(g.state.map, col, 6)!.road = 0;
-    expect(explainPressure(g.state, target)).toEqual([]);
-    expect(pressureTotals(g.state, target)[religion.id]).toBe(0);
-
-    for (let turn = 0; turn < 8; turn++) spreadReligion(g.state);
-    expect(cityReligion(target)).toBeNull();
+    bumpRevision(g.state);
+    expect(explainPressure(g.state, target)).toEqual([
+      { religion: religion.id, source: "Road", amount: RULES.religion.roadStrength },
+    ]);
+    expect(pressureTotals(g.state, target)[religion.id]).toBe(RULES.religion.roadStrength);
   });
 
   it("takes from the smallest congregation once nobody is unconverted", () => {
@@ -2575,8 +2578,9 @@ describe("the pressure ledger", () => {
     );
   });
 
-  it("gives a founder’s capital no pressure of its own, and a following neighbour the tide", () => {
-    // The capital's own pressure went with the user's ruling of 2026-11-23.
+  it("gives a following capital twice a town’s strength, on a line of its own", () => {
+    // The user's ruling of 2026-11-27: a capital that follows a religion presses
+    // it at twice a town's strength. The capital presses nothing on itself.
     const g = game();
     const capital = town(g.state, 0, 6, 6);
     const religion = faith(g.state, 0);
@@ -2587,6 +2591,16 @@ describe("the pressure ledger", () => {
     expect(explainPressure(g.state, capital)).toEqual([]);
     const beside = explainPressure(g.state, near);
     expect(beside).toEqual([
+      {
+        religion: religion.id,
+        source: "Capital",
+        amount: (RULES.religion.cityStrength * RULES.religion.capitalStrengthPercent) / 100,
+      },
+    ]);
+    // And a following town that is not a capital presses as a nearby city.
+    near.followers = { [religion.id]: near.population };
+    capital.followers = {};
+    expect(explainPressure(g.state, capital)).toEqual([
       { religion: religion.id, source: "Nearby city", amount: RULES.religion.cityStrength },
     ]);
   });
@@ -2711,11 +2725,13 @@ describe("the pressure ledger", () => {
     // No pulse, no decay, no lingering source. What the next turn presses is
     // what the *board* presses — here the speaker's own town, three hexes off
     // and newly converted by the same lump — and there is no 'Proclamation'
-    // line anywhere in the ledger any more.
+    // line anywhere in the ledger any more. The speaker's town is its seat's
+    // capital, so it presses at twice a town's strength (the ruling of
+    // 2026-11-27).
     const lines = explainPressure(g.state, target);
     expect(lines.every((line) => line.source !== "Proclamation")).toBe(true);
     expect(pressureTotals(g.state, target)[religion.id]).toBe(
-      RULES.religion.cityStrength,
+      (RULES.religion.cityStrength * RULES.religion.capitalStrengthPercent) / 100,
     );
   });
 

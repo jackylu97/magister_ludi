@@ -83,11 +83,12 @@ describe('techGifts', () => {
     // technology's headline, printed where an unlock is printed. So the
     // renewals and the node's own rules lead the list every surface reads.
     expect(techGifts('currency').map((gift) => gift.kind)[0]).toBe('renewal');
+    // The Floating Gardens were retired on 2026-11-27, so Irrigation lists
+    // its farm renewal and its two buildings.
     expect(techGifts('irrigation').map((gift) => [gift.kind, gift.id])).toEqual([
       ['renewal', 'farm'],
       ['building', 'garden'],
       ['building', 'petra'],
-      ['improvement', 'floatingGardens'],
     ]);
     expect(techGifts('theCataphract').map((gift) => [gift.kind, gift.id])).toEqual([
       ['renewal', 'pasture'],
@@ -391,7 +392,10 @@ describe('techGifts', () => {
       // filters it out and must be held to doing so. A node promising twelve
       // seats a row they can never build is the Stele of Laws' lie in a new
       // place, on the one screen where the promise matters.
-      const mine = improvementDef(improvement).unlockedByLeader === true;
+      // A retired row (the Floating Gardens, 2026-11-27) is announced by no
+      // node either: no worker may build it.
+      const mine = improvementDef(improvement).unlockedByLeader === true ||
+        improvementDef(improvement).retired === true;
       const gate = improvementDef(improvement).requiresTech;
       if (gate !== undefined) {
         expect(seen.includes(`improvement:${improvement}`), improvement).toBe(!mine);

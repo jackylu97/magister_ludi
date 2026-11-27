@@ -21,32 +21,11 @@
  *
  * What the seat may know
  * ----------------------
- * `explainPressure` is omniscient; a hover card is not. Two readings, and the
- * split is the one the city banners already make (`cityBanners.ts`):
- *
- *   **watched** — the seat can see the hex right now. Everything: the town's
- *   size, the banner it flies, every faith with a claim on it and each one's
- *   ledger. The player is looking at the place.
- *
- *   **remembered** — explored, sighted, not currently seen. `CitySighting`
- *   records a name, an owner and a position and *nothing about belief*, so
- *   there is no last-known congregation to print and the card does not invent
- *   one. What it prints instead is the half the seat genuinely owns: the
- *   pressure **their own** faith exerts on that town, which is composed of their
- *   sites, their following cities, their roads, their caravans and their
- *   proclamations — every one of them a fact about the seat's own board, and
- *   every one already listed to the founder on the Religion sheet. Nothing about
- *   any other faith, and no follower counts at all.
- *
- *   The **temple line is dropped** from a remembered reading, and it is the one
- *   line that needed a decision: it is a percentage taken because *that town*
- *   built a temple, and whether it did — and which way the multiplier falls,
- *   which turns on the banner the town currently flies — is exactly what a seat
- *   who cannot see the place does not know. Dropping the line rather than the
- *   ledger keeps rule 5 intact, because the total this card prints is the fold
- *   of the lines this card shows (`pressureLedgerText` folds what it is given).
- *   The "Resisted" line (the town owner's cards on a rival religion, such as
- *   the belief Inquisition) is dropped for the same reason.
+ * The card reads any town on ground the seat has explored, in sight or not
+ * (`townKnownTo`; the user's ruling of 2026-11-27, `docs/flags.md` part F):
+ * the town's size, the banner it flies, every faith with a claim on it and
+ * each one's ledger. A rival's congregation and the pressure on it are things
+ * the Spread chart shows out of sight too, so the card and the chart agree.
  *
  * Unexplored ground has no card at all — the readout's own Terra Incognita rule,
  * and a card floating over a hex nobody has walked would be the fog leaking
@@ -54,8 +33,8 @@
  *
  * Pure reading, dressed separately
  * --------------------------------
- * `faithHoverReading` is the whole rule and holds no DOM, so the leak above is
- * pinnable by a test with no jsdom behind it (this suite has none);
+ * `faithHoverReading` is the whole rule and holds no DOM, so the fog rule above
+ * is pinnable by a test with no jsdom behind it (this suite has none);
  * `faithHoverText` is its plain-text fold, which is what a test quotes and what
  * a platform `title` can carry; `faithHoverCard` is the dressing. The
  * `pressureLedgerText` in every one of them is the Religion sheet's own, so the
@@ -67,21 +46,17 @@ import {
   type GameState,
   type ReligionId,
   cityReligion,
-  foundedReligion,
   playerById,
   unconvertedCitizens,
 } from '../sim/state';
-import { type PressureLine, RESISTED_LINE, TEMPLE_LINE, explainPressure } from '../sim/religion';
-import { citySightingOf, isExploredBy, isVisibleTo } from '../sim/visibility';
+import type { PressureLine } from '../sim/religion';
+import { townKnownTo } from '../sim/visibility';
 import { cityFaithRows } from './cityPanel';
 import { cityDisplayName } from './cityDisplay';
 import { figure } from './figures';
 import { pressureLedgerText } from './religionScreen';
 import { element } from './dom';
 import { seatName } from '../sim/leaderData';
-
-/** How well the seat knows this town right now. See the module docblock. */
-type FaithKnowledge = 'watched' | 'remembered';
 
 /** One faith's claim on one town, as this seat is allowed to read it. */
 export interface FaithHoverFaith {
@@ -93,11 +68,11 @@ export interface FaithHoverFaith {
   founderName: string;
   /** The founder's banner ink — a foreign faith is named in its founder's colour. */
   founderColor: string;
-  /** Citizens here who follow it — `null` from memory, where nobody could know. */
+  /** Citizens here who follow it. */
   following: number | null;
-  /** True when more than half the town follows it. Never set from memory. */
+  /** True when more than half the town follows it. */
   majority: boolean;
-  /** `explainPressure`'s lines, filtered to what this seat may read. */
+  /** `explainPressure`'s lines for this faith. */
   ledger: readonly PressureLine[];
 }
 
@@ -108,20 +83,19 @@ interface FaithHoverReading {
   ownerName: string;
   ownerColor: string;
   ours: boolean;
-  knowledge: FaithKnowledge;
-  /** Citizens — `null` from memory. */
+  /** Citizens. */
   population: number | null;
-  /** The faith the town flies, or `null` for none. Never read from memory. */
+  /** The faith the town flies, or `null` for none. */
   majority: string | null;
-  /** Citizens following nothing — `null` from memory, `0` when everyone follows. */
+  /** Citizens following nothing, `0` when everyone follows. */
   unconverted: number | null;
   /** In founding order, the order `state.religions` carries. */
   faiths: FaithHoverFaith[];
 }
 
 /**
- * What this seat may read about this town's faith, or `null` when it may read
- * nothing at all — unexplored ground, or a town it has never once sighted.
+ * What this seat may read about this town's faith, or `null` when the town
+ * stands on ground the seat has never explored.
  *
  * The argument order is the ruling's: state, the town, then who is looking.
  */
@@ -130,91 +104,31 @@ export function faithHoverReading(
   city: City,
   seat: number,
 ): FaithHoverReading | null {
-  if (!isExploredBy(state, seat, city.col, city.row)) return null;
+  if (!townKnownTo(state, seat, city)) return null;
   const owner = playerById(state, city.ownerId);
-  if (isVisibleTo(state, seat, city.col, city.row)) {
-    const banner = cityReligion(city);
-    return {
-      cityId: city.id,
-      cityName: cityDisplayName(state, city),
-      ownerName: seatName(state, city.ownerId),
-      ownerColor: owner?.color ?? 'var(--ink)',
-      ours: city.ownerId === seat,
-      knowledge: 'watched',
-      population: city.population,
-      majority: banner === null ? null : (state.religions[banner]?.name ?? null),
-      unconverted: unconvertedCitizens(city),
-      // The city panel's own fold, so the card and the sheet print one reading
-      // of a town's congregation rather than two that agree today.
-      faiths: cityFaithRows(state, city, seat).map((row) => ({
-        religion: row.religion,
-        name: row.name,
-        ours: row.ours,
-        founderName: row.founderName,
-        founderColor: row.founderColor,
-        following: row.following,
-        majority: row.majority,
-        ledger: row.ledger,
-      })),
-    };
-  }
-
-  // Remembered. The name and the flag are what was *seen*, never what is true —
-  // a town that has since changed hands or been renamed says what the player
-  // actually knows, exactly as its banner does.
-  const seen = citySightingOf(state, seat, city.id);
-  if (seen === null) return null;
-  const sighted = playerById(state, seen.ownerId);
-  const mine = foundedReligion(state, seat);
-  const faiths: FaithHoverFaith[] = [];
-  if (mine !== undefined) {
-    const ledger = ownPressureLines(state, city, mine.id);
-    if (ledger.length > 0) {
-      const founder = playerById(state, mine.founderId);
-      faiths.push({
-        religion: mine.id,
-        name: mine.name,
-        ours: true,
-        founderName: seatName(state, mine.founderId),
-        founderColor: founder?.color ?? 'var(--ink)',
-        following: null,
-        majority: false,
-        ledger,
-      });
-    }
-  }
+  const banner = cityReligion(city);
   return {
     cityId: city.id,
-    cityName: seen.name,
-    ownerName: sighted?.name ?? 'somebody',
-    ownerColor: sighted?.color ?? 'var(--ink)',
-    ours: seen.ownerId === seat,
-    knowledge: 'remembered',
-    population: null,
-    majority: null,
-    unconverted: null,
-    faiths,
+    cityName: cityDisplayName(state, city),
+    ownerName: seatName(state, city.ownerId),
+    ownerColor: owner?.color ?? 'var(--ink)',
+    ours: city.ownerId === seat,
+    population: city.population,
+    majority: banner === null ? null : (state.religions[banner]?.name ?? null),
+    unconverted: unconvertedCitizens(city),
+    // The city panel's own fold, so the card and the sheet print one reading
+    // of a town's congregation rather than two that agree today.
+    faiths: cityFaithRows(state, city, seat).map((row) => ({
+      religion: row.religion,
+      name: row.name,
+      ours: row.ours,
+      founderName: row.founderName,
+      founderColor: row.founderColor,
+      following: row.following,
+      majority: row.majority,
+      ledger: row.ledger,
+    })),
   };
-}
-
-/**
- * The seat's own faith's lines on a town it cannot currently see, minus the
- * temple's and the "Resisted" line. See the module docblock: both are facts
- * about the *town* and its owner, and every other source on the list is a fact
- * about the seat's own board.
- *
- * `cityFaithRows` is deliberately not reused here: it reads `followerCount` and
- * `cityReligion` off the live town, which is precisely what memory does not
- * hold.
- */
-function ownPressureLines(
-  state: GameState,
-  city: City,
-  religion: ReligionId,
-): PressureLine[] {
-  return explainPressure(state, city).filter(
-    (line) => line.religion === religion && line.source !== TEMPLE_LINE && line.source !== RESISTED_LINE,
-  );
 }
 
 // --- words ------------------------------------------------------------------
@@ -236,13 +150,7 @@ export function faithHoverText(state: GameState, city: City, seat: number): stri
 export function faithHoverLines(reading: FaithHoverReading): string[] {
   const lines: string[] = [headLine(reading)];
   for (const faith of reading.faiths) lines.push(faithLine(faith, reading.population));
-  if (reading.faiths.length === 0) {
-    lines.push(
-      reading.knowledge === 'watched'
-        ? 'Nothing presses here.'
-        : 'Nothing of yours presses here.',
-    );
-  }
+  if (reading.faiths.length === 0) lines.push('Nothing presses here.');
   if (reading.unconverted !== null && reading.unconverted > 0 && reading.population !== null) {
     lines.push(
       `${figure(reading.unconverted)} of ${figure(reading.population)} follow the old gods.`,
@@ -253,10 +161,6 @@ export function faithHoverLines(reading: FaithHoverReading): string[] {
 
 function headLine(reading: FaithHoverReading): string {
   const parts = [reading.cityName, reading.ownerName];
-  if (reading.knowledge === 'remembered') {
-    parts.push('last seen');
-    return parts.join(' · ');
-  }
   if (reading.population !== null) parts.push(`${figure(reading.population)} citizens`);
   parts.push(reading.majority === null ? 'follows no religion' : `follows ${reading.majority}`);
   return parts.join(' · ');
@@ -302,22 +206,18 @@ export function faithHoverCard(reading: FaithHoverReading): HTMLElement {
   const owner = element('span', 'faith-card-owner', reading.ownerName);
   if (!reading.ours) owner.style.setProperty('--seat-ink', reading.ownerColor);
   head.append(owner);
-  if (reading.knowledge === 'remembered') {
-    head.append(element('span', 'faith-card-stale', 'last seen'));
-  } else if (reading.population !== null) {
+  if (reading.population !== null) {
     head.append(element('span', 'faith-card-size', `${figure(reading.population)} citizens`));
   }
   box.append(head);
 
-  if (reading.knowledge === 'watched') {
-    box.append(
-      element(
-        'p',
-        'faith-card-banner',
-        reading.majority === null ? 'Follows no religion' : `Follows ${reading.majority}`,
-      ),
-    );
-  }
+  box.append(
+    element(
+      'p',
+      'faith-card-banner',
+      reading.majority === null ? 'Follows no religion' : `Follows ${reading.majority}`,
+    ),
+  );
 
   for (const faith of reading.faiths) {
     const row = element('div', faith.ours ? 'faith-card-faith' : 'faith-card-faith is-foreign');
@@ -347,17 +247,7 @@ export function faithHoverCard(reading: FaithHoverReading): HTMLElement {
     box.append(row);
   }
 
-  if (reading.faiths.length === 0) {
-    box.append(
-      element(
-        'p',
-        'faith-card-none',
-        reading.knowledge === 'watched'
-          ? 'Nothing presses here.'
-          : 'Nothing of yours presses here.',
-      ),
-    );
-  }
+  if (reading.faiths.length === 0) box.append(element('p', 'faith-card-none', 'Nothing presses here.'));
 
   if (reading.unconverted !== null && reading.unconverted > 0 && reading.population !== null) {
     box.append(

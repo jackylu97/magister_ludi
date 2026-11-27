@@ -131,8 +131,11 @@ describe('the shelves', () => {
       shelf(id).entries.filter((entry) => entry.group === heading).length;
     expect(kindsOn('unit', 'Kinds of unit')).toBeGreaterThan(0);
     expect(shelf('unit').entries).toHaveLength(UNIT_TYPE_IDS.length + LEAD + kindsOn('unit', 'Kinds of unit'));
+    // A retired improvement has no page (the Floating Gardens, 2026-11-27).
+    const liveImprovements = IMPROVEMENT_IDS.filter((id) => improvementDef(id).retired !== true);
+    expect(liveImprovements.length).toBeLessThan(IMPROVEMENT_IDS.length);
     expect(shelf('improvement').entries).toHaveLength(
-      IMPROVEMENT_IDS.length + LEAD + kindsOn('improvement', 'Kinds of improvement'),
+      liveImprovements.length + LEAD + kindsOn('improvement', 'Kinds of improvement'),
     );
     expect(shelf('resource').entries).toHaveLength(RESOURCE_IDS.length + LEAD);
     // Every technology row has a page, the charter technologies included
@@ -238,7 +241,10 @@ describe('the shelves', () => {
     // Twenty-one since batch L2a (`docs/flags.md` (dddd)): **Leaders**, one page
     // a figure carrying its own line and all twelve cards of its deck — a
     // decision a player makes before the first turn and has nowhere else to read.
-    expect(BOOK).toHaveLength(20);
+    // Twenty-one since 2026-11-27: **Projects**, so the build queue's card can
+    // link a project to its own page as it links a unit, a building and a
+    // wonder.
+    expect(BOOK).toHaveLength(21);
     for (const section of BOOK) {
       expect(section.name.length, section.id).toBeGreaterThan(0);
       expect(section.entries.length, section.id).toBeGreaterThan(0);
@@ -1418,6 +1424,7 @@ describe('what opens a thing', () => {
       if (gate !== null) expect(line, id).toContain(techDef(gate).name);
     }
     for (const id of IMPROVEMENT_IDS) {
+      if (improvementDef(id).retired === true) continue;
       const line = openingOf(entryOf(compendiumId('improvement', id)));
       const gate = improvementDef(id).requiresTech;
       expect(techsNamed(line), id).toEqual(linkedGate(gate));

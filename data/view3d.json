@@ -858,6 +858,12 @@
         "size": 0.42,
         "jitter": 0.08
       },
+      "mission": {
+        "color": "bone",
+        "shade": -0.04,
+        "size": 0.42,
+        "jitter": 0.0
+      },
       "paradiseGarden": { "color": "sage", "shade": -0.08, "size": 0.56, "jitter": 0.04 },
       "physicGarden": {
         "color": "sage",
@@ -1778,7 +1784,14 @@
       "rut": "#a08b63",
       "crownWidth": 0,
       "crown": "#cfbc93",
-      "edgeWander": 0.05
+      "edgeWander": 0.05,
+      "flow": 0.7,
+      "flowLimit": 0.6,
+      "wobble": 0.026,
+      "wobbleLength": 0.8,
+      "widthVary": 0.24,
+      "taperTip": 0.3,
+      "taperLength": 0.5
     },
     "grounding": {
       "intensity": 0.72,

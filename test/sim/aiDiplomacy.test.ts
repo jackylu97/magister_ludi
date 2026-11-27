@@ -30,14 +30,19 @@ import { describe, expect, it } from 'vitest';
 
 import { AI } from '../../src/ai/aiConfig';
 import { type BotSitting, botSitting, nextBotDecision, valueContext } from '../../src/ai/bot';
-import { dealMemorySize, pendingDealRefusal, rememberDealRefusal } from '../../src/ai/dealMemory';
+import {
+  dealMemorySize,
+  pendingDealRefusal,
+  readRefusedDealCooldown,
+  rememberDealRefusal,
+} from '../../src/ai/dealMemory';
 import type { BotDecision } from '../../src/ai/decision';
 import { foldTerms } from '../../src/ai/decision';
 import { counterRefusal, counterTerms, diplomacyDecision } from '../../src/ai/diplomacy';
 import { answerAudience } from '../../src/ai/driver';
 import { applyCommand } from '../../src/sim/commands';
 import { type Command } from '../../src/sim/commands';
-import { type DealTerms, proposalsFor } from '../../src/sim/deals';
+import { type DealTerms, endLapsedProposals, proposalsFor } from '../../src/sim/deals';
 import { foundCityAt, hasResource, lendableCopies, resourceCopies } from '../../src/sim/cities';
 import { dealSideError } from '../../src/sim/diplomacy';
 import { type Game, dispatch } from '../../src/sim/game';
@@ -567,6 +572,107 @@ describe('the paper remembers', () => {
     expect(policy).not.toContain('rememberDealRefusal');
     // And the knob is the sheet's, read through the seat's own config.
     expect(policy).toContain('war.refusalMemoryTurns');
+  });
+});
+
+/**
+ * **The player cooldown** (the user's ruling of 2026-11-27, `docs/flags.md`,
+ * "Playtest notes and rulings of 2026-11-27", part J): a bot does not offer a
+ * player a deal of the same goods each way again for
+ * `war.refusedDealCooldownTurns` turns. The copies and the coin do not make it
+ * a new deal, and an offer that lapses unanswered counts as refused.
+ */
+describe('a player who refused a deal is not asked again for a while', () => {
+  /** No deal goes to the player now. */
+  function nothingProposed(game: Game): void {
+    const paper = swapPaper(game);
+    expect(paper === null || paper.command.type !== 'proposeDeal').toBe(true);
+  }
+
+  it('does not send the same goods again, plain or sweetened, within the cooldown', () => {
+    const game = swapBench({ silk: 2 }, true);
+    const first = swapPaper(game)!;
+    expect(halves(first)).toEqual({ give: { luxuries: ['wine'] }, take: { luxuries: ['silk'] } });
+    expect(dispatch(game, first.command).ok).toBe(true);
+    sendItBack(game);
+    // A bot receiver would get the sweetened copy now (the tests above); a
+    // player gets nothing.
+    nothingProposed(game);
+    expect(
+      readRefusedDealCooldown(game.state, 0, 1, { luxuries: ['wine'], gold: 9 }, { luxuries: ['silk'] },
+        AI.war.refusedDealCooldownTurns),
+    ).toBe(game.state.turn);
+    // Other goods are another deal.
+    expect(
+      readRefusedDealCooldown(game.state, 0, 1, { luxuries: ['wine'] }, { luxuries: ['spices'] },
+        AI.war.refusedDealCooldownTurns),
+    ).toBeNull();
+    // And a different receiver or giver is another deal too.
+    expect(
+      readRefusedDealCooldown(game.state, 1, 0, { luxuries: ['wine'] }, { luxuries: ['silk'] },
+        AI.war.refusedDealCooldownTurns),
+    ).toBeNull();
+  });
+
+  it('holds when the player’s holdings move, which the bots’ own memory would not', () => {
+    const game = swapBench({ silk: 2 }, true);
+    expect(dispatch(game, swapPaper(game)!.command).ok).toBe(true);
+    sendItBack(game);
+    const theirs = game.state.cities.find((city) => city.ownerId === 1)!;
+    giveLuxury(game.state, theirs, 11, 5, 'silk');
+    bumpRevision(game.state);
+    expect(resourceCopies(game.state, 1, 'silk')).toBe(3);
+    nothingProposed(game);
+  });
+
+  it('offers the deal again once the cooldown has passed, and not one turn before', () => {
+    const game = swapBench({ silk: 2 }, true);
+    expect(dispatch(game, swapPaper(game)!.command).ok).toBe(true);
+    sendItBack(game);
+    const stamped = game.state.turn;
+    const cooldown = AI.war.refusedDealCooldownTurns;
+    expect(cooldown).toBe(20);
+    game.state.turn = stamped + cooldown - 1;
+    bumpRevision(game.state);
+    nothingProposed(game);
+    game.state.turn = stamped + cooldown;
+    bumpRevision(game.state);
+    const again = swapPaper(game)!;
+    expect(again.command.type).toBe('proposeDeal');
+    expect(halves(again).take).toEqual({ luxuries: ['silk'] });
+  });
+
+  it('counts an offer that lapses unanswered as a refusal', () => {
+    const game = swapBench({ silk: 2 }, true);
+    expect(dispatch(game, swapPaper(game)!.command).ok).toBe(true);
+    const row = game.state.dealProposals[0]!;
+    // The offer's last turn is this one, and the bot has ended its turn, so
+    // the player's end of turn resolves it: the harness reads the lapse first.
+    row.untilTurn = game.state.turn + 1;
+    game.state.turnEnded[0] = true;
+    const lapse = pendingDealRefusal(game.state, { type: 'endTurn', playerId: 1 } as Command);
+    expect(lapse).not.toBeNull();
+    expect(endLapsedProposals(game.state)).toHaveLength(1);
+    rememberDealRefusal(game.state, lapse!);
+    game.state.turnEnded[0] = false;
+    bumpRevision(game.state);
+    expect(game.state.dealProposals).toHaveLength(0);
+    nothingProposed(game);
+  });
+
+  it('leaves a bot receiver to the bots’ own memory', () => {
+    // The ruling is about the player. Between bots the sweetened copy still
+    // goes once (`does not repeat a refused offer without an added payment`).
+    const game = swapBench({ silk: 2 });
+    expect(dispatch(game, swapPaper(game)!.command).ok).toBe(true);
+    sendItBack(game);
+    expect(halves(swapPaper(game)!).give.gold ?? 0).toBeGreaterThan(0);
+  });
+
+  it('reads the knob from the seat’s own sheet', () => {
+    const policy = aiSource('diplomacy.ts');
+    expect(policy).toContain('readRefusedDealCooldown');
+    expect(policy).toContain('war.refusedDealCooldownTurns');
   });
 });
 

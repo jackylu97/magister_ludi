@@ -107,8 +107,10 @@ import { buildingDef, isBuildingId, isWonder } from './buildingData';
 import {
   type Tile,
   getTileAt,
+  neighborTiles,
   raiseImprovement,
   tileHex,
+  tileIndex,
   wrappedDistance,
 } from './map';
 import {
@@ -193,7 +195,7 @@ import {
 // is: it is called from inside one arm of one verb.
 import { drawGreatPersonOffer, greatPersonBag } from './greatPeople';
 import { type ImprovementId, workForFamily } from './improvementData';
-import { improvementErrorAt } from './improvements';
+import { improvementErrorAt, missionGroundError } from './improvements';
 import { nextFloat } from './rng';
 import { RULES } from './rulesData';
 import { awardOccasion } from './triumphs';
@@ -2803,7 +2805,14 @@ type ProphetVerbName =
  * piece whose whole existence is one or two deeds prices them at one charge, and
  * a table entry for each would be a knob that cannot move on its own.
  */
-export type ChargeVerbName = ProphetVerbName | 'healAdjacent' | 'placeRelic' | 'purge';
+export type ChargeVerbName =
+  | ProphetVerbName
+  | 'healAdjacent'
+  | 'placeRelic'
+  | 'purge'
+  // The apostle's fourth act (the ruling of 2026-11-27), and the one of the
+  // small deeds whose price is a data row: `rules.religion.missionCharges`.
+  | 'buildMission';
 
 /**
  * What one act costs this empire's piece — **the one read of
@@ -2844,6 +2853,10 @@ export function chargeCostOf(state: GameState, playerId: number, verb: ChargeVer
     case 'placeRelic':
     case 'purge':
       return 1;
+    // A mission's price is in the data (`rules.religion.missionCharges`), and
+    // this is the one place it is read.
+    case 'buildMission':
+      return RULES.religion.missionCharges;
   }
 }
 
@@ -2934,6 +2947,7 @@ const CHARGE_ACT_WORDS: Record<ChargeVerbName, string> = {
   healAdjacent: 'lay on hands',
   placeRelic: 'leave a relic',
   purge: 'purge',
+  buildMission: 'raise a mission',
 };
 
 /** "one charge", "two charges" — a count small enough to be a word, said as one. */
@@ -3411,6 +3425,10 @@ export function proclaimPreview(state: GameState, unitId: number): ProclaimPrevi
 // It founds nothing, plants no stones and draws no belief. That is the whole of
 // what keeps it from being a cheap prophet: an empire's *identity* still costs
 // the expensive piece, and this one only carries it about.
+//
+// A fourth act joined on 2026-11-27: the mission, raised on land no empire
+// owns (see "the mission" below). Its price is a data row,
+// `rules.religion.missionCharges`.
 
 /**
  * Why this apostle cannot mend the pieces beside it, or `null` when it can.
@@ -3616,6 +3634,144 @@ export function placeRelicAt(state: GameState, _player: Player, unit: Unit, host
     faith: offer ? 0 : Math.max(0, Math.floor(RELIGION.relicFaith)),
     apostleSpent,
   };
+}
+
+// --- the mission -------------------------------------------------------------
+//
+// **The apostle's fourth act** (the ruling of 2026-11-27, `docs/flags.md`,
+// "Playtest notes and rulings of 2026-11-27", part A): a mission raised on land
+// no empire owns. It presses the apostle's religion on every town within
+// `rules.religion.missionRange` hexes, at `missionStrengthPercent` of a
+// following town's strength (half), as its own line in `explainPressure`.
+//
+// What ends one: it is an improvement, so a pillage razes it, and no worker can
+// repair it (`repairGroundError`). If an empire's borders grow over it, it
+// stays and keeps pressing its builder's religion; that empire's worker can
+// take it out or build over it, as with any improvement on its land. The row's
+// `note` says the same to the player.
+
+/** The improvement an apostle raises, read off the table's own inverse. */
+const MISSION: ImprovementId = workForFamily('apostle') ?? 'mission';
+
+/**
+ * Whole percent of a figure, floored once and never below nought. The
+ * capital's and the mission's shares of a town's strength.
+ */
+function shareOf(value: number, percent: number): number {
+  return Math.max(0, Math.floor((value * Math.max(0, percent)) / 100));
+}
+
+/**
+ * What one mission of this religion presses on each town in reach: a
+ * following town's strength (as the holder of the holy city's cards shift it)
+ * at `missionStrengthPercent`. The tide, the apostle's row and the bots all
+ * read this figure.
+ */
+export function missionStrength(state: GameState, religion: Religion): number {
+  const founder = religionFounder(state, religion);
+  const town = RULES.religion.cityStrength + cardPressureRule(state, founder, 'cityStrength');
+  return shareOf(town, RULES.religion.missionStrengthPercent);
+}
+
+/**
+ * Why this apostle cannot raise a mission where it stands, or `null` when it
+ * can. The piece's questions first (`apostleProblem`, with the mission's price
+ * in charges), then the religion, then the ground (`missionGroundError`).
+ */
+export function buildMissionError(state: GameState, playerId: number, unitId: number): string | null {
+  const problem = apostleProblem(state, playerId, unitId, 'buildMission');
+  if (problem !== null) return problem;
+  if (foundedReligion(state, playerId) === undefined) {
+    return 'You have founded no religion for a mission to press';
+  }
+  const unit = unitById(state, unitId)!;
+  const tile = getTileAt(state.map, unit.col, unit.row);
+  if (!tile) return `Unit ${unit.id} is not on the map`;
+  return missionGroundError(state, tile);
+}
+
+/** What raising a mission did, for the announcement. */
+export interface MissionRaising {
+  religion: Religion;
+  col: number;
+  row: number;
+  /** True when the apostle was spent by this act's last charge. */
+  apostleSpent: boolean;
+}
+
+/**
+ * Raises a mission where the apostle stands, and spends the mission's price in
+ * charges. Validates nothing: `buildMissionError` is the rule.
+ *
+ * The stones go up through `raiseImprovement`, the one writer of a hex's work,
+ * with the builder's religion handed in, so the hex stores whose faith it
+ * presses (`Tile.missionFaith`). The tide finds it the next time it walks the
+ * board (`missionSites`), so there is no register to keep in step.
+ *
+ * The refreshes are `plantHolySiteAt`'s: the mission pays no yields, but a
+ * town that owns a hex beside it may hold a line about works beside a hex
+ * (`refreshRingDerived`), so the register of mid-turn yield mutations lists
+ * this act (`refreshCityDerived`'s docblock, `cities.ts`).
+ */
+export function buildMissionAt(state: GameState, player: Player, unit: Unit, tile: Tile): MissionRaising {
+  const religion = foundedReligion(state, player.id)!;
+  const previous = { ...tile };
+  raiseImprovement(tile, MISSION, state.turn, religion.id);
+  bumpEconomy(state);
+  refreshTileDerived(state, tile);
+  refreshRingDerived(state, tile, previous);
+  const apostleSpent = spendCharge(state, unit, 'buildMission');
+  return { religion, col: tile.col, row: tile.row, apostleSpent };
+}
+
+/** One town a mission raised here would press. See `missionPreview`. */
+interface MissionPreviewCity {
+  cityId: number;
+  population: number;
+  /** Citizens of the town who do not yet follow the apostle's religion. */
+  unconverted: number;
+}
+
+/** What a mission raised where an apostle stands would press. See `missionPreview`. */
+export interface MissionPreview {
+  range: number;
+  /** What it would press on each town in reach, a turn. */
+  strength: number;
+  /** Every town in reach, in `state.cities` order. */
+  cities: MissionPreviewCity[];
+}
+
+/**
+ * What a mission raised on this hex would press, town by town: the facts the
+ * apostle's row and the bots read (`proclaimPreview`'s bargain). `null` when
+ * the empire has founded no religion.
+ *
+ * Every town in reach is listed, whoever owns it and whatever it follows,
+ * because the tide presses them all. `unconverted` is what is left for the
+ * mission to win there.
+ */
+export function missionPreview(
+  state: GameState,
+  playerId: number,
+  at: { col: number; row: number },
+): MissionPreview | null {
+  const religion = foundedReligion(state, playerId);
+  if (!religion) return null;
+  const from = getTileAt(state.map, at.col, at.row);
+  if (!from) return null;
+  const range = RULES.religion.missionRange;
+  const eye = tileHex(from);
+  const cities: MissionPreviewCity[] = [];
+  for (const city of state.cities) {
+    const tile = getTileAt(state.map, city.col, city.row);
+    if (!tile || wrappedDistance(state.map, eye, tileHex(tile)) > range) continue;
+    cities.push({
+      cityId: city.id,
+      population: city.population,
+      unconverted: Math.max(0, city.population - followerCount(city, religion.id)),
+    });
+  }
+  return { range, strength: missionStrength(state, religion), cities };
 }
 
 // --- the inquisitor ---------------------------------------------------------
@@ -3877,6 +4033,113 @@ export function holySites(state: GameState): HolySite[] {
   return out;
 }
 
+/**
+ * One mission standing on the board, and the religion it presses (the ruling
+ * of 2026-11-27). See `missionSites`.
+ */
+export interface MissionSite {
+  col: number;
+  row: number;
+  religion: ReligionId;
+}
+
+/**
+ * Every mission on the board, in map order. It is `holySites`' twin, and it is
+ * hoisted for one sweep for the same reason.
+ *
+ * A mission presses the religion stored on its hex (`Tile.missionFaith`), not
+ * the religion of whoever owns the hex: it stands on land no empire owns when
+ * it is raised, and it keeps its builder's religion when an empire's borders
+ * grow over it. A pillage razes the improvement and the religion with it, so
+ * a damaged mission is not listed.
+ */
+export function missionSites(state: GameState): MissionSite[] {
+  const out: MissionSite[] = [];
+  if (state.religions.length === 0) return out;
+  for (const tile of state.map.tiles) {
+    if (tile.improvement !== MISSION) continue;
+    const faith = tile.missionFaith;
+    if (faith === undefined || state.religions[faith] === undefined) continue;
+    out.push({ col: tile.col, row: tile.row, religion: faith });
+  }
+  return out;
+}
+
+/**
+ * The cities joined to any of these towns by **road**, in `state.cities` order.
+ * The start towns themselves are left out. Restored with pressure along roads
+ * (the ruling of 2026-11-27); this is the fill the tide used before the ruling
+ * of 2026-11-23 removed it, unchanged.
+ *
+ * A flood fill over paved hexes and the towns standing on them, asked when it
+ * is wanted and never stored. Whose road it is does not matter, and whose
+ * ground it crosses does not matter: belief walks every road. A town is where
+ * a road ends: the fill reaches it, and goes on through it only when its own
+ * hex is paved. So two networks meet at a town only if a road crosses its
+ * centre.
+ *
+ * `admits` narrows the fill to hexes a reader may know about. The bots pass
+ * their own explored hexes (`tideReach`, `src/ai/wants.ts`), so a road the seat
+ * has never seen joins nothing. The tide passes nothing.
+ */
+export function roadJoinedCities(
+  state: GameState,
+  from: readonly City[],
+  admits?: (tile: Tile) => boolean,
+): City[] {
+  const { map } = state;
+  const cityAtIndex = new Map<number, City>();
+  for (const city of state.cities) cityAtIndex.set(tileIndex(map, city.col, city.row), city);
+  const seen = new Uint8Array(map.tiles.length);
+  const starts = new Set<number>();
+  const frontier: Tile[] = [];
+  for (const town of from) {
+    const start = getTileAt(map, town.col, town.row);
+    if (!start) continue;
+    const index = tileIndex(map, start.col, start.row);
+    starts.add(town.id);
+    if (seen[index] === 1) continue;
+    seen[index] = 1;
+    frontier.push(start);
+  }
+  const reached = new Set<number>();
+  while (frontier.length > 0) {
+    const tile = frontier.pop()!;
+    for (const neighbour of neighborTiles(map, tileHex(tile))) {
+      const index = tileIndex(map, neighbour.col, neighbour.row);
+      if (seen[index] === 1) continue;
+      const paved = neighbour.road !== undefined;
+      const town = cityAtIndex.get(index);
+      if (!paved && town === undefined) continue;
+      if (admits !== undefined && !admits(neighbour)) continue;
+      seen[index] = 1;
+      // A town is where a road ends, not a hex a road runs through: the fill
+      // stops at an unpaved gate rather than treating every town as a
+      // junction onto whatever is paved on the other side of it. It is still
+      // *reached*, which is the whole of what pressure asks.
+      if (town !== undefined) {
+        if (!starts.has(town.id)) reached.add(town.id);
+        if (!paved) continue;
+      }
+      frontier.push(neighbour);
+    }
+  }
+  // In `state.cities` order rather than fill order, because a fill's order is
+  // an artefact of the frontier and an outcome may only depend on an order the
+  // state carries. The sets are read for membership only.
+  return state.cities.filter((city) => reached.has(city.id));
+}
+
+/**
+ * The labels of the three source lines the ruling of 2026-11-27 added. They
+ * are exported for the screens that draw the tide, so a chart that wants to
+ * draw a mission's line finds it by its label: a mission's parts carry the
+ * mission's hex as `from` (`explainPressureBySource`).
+ */
+export const CAPITAL_LINE = 'Capital';
+export const ROAD_LINE = 'Road';
+export const MISSION_LINE = 'Mission';
+
 /** One labelled contribution to one religion's pull on one town. Rule 5, for a tide. */
 export interface PressureLine {
   religion: ReligionId;
@@ -3891,13 +4154,23 @@ export interface PressureLine {
  * fold is the figure the bank receives.
  *
  * **The** reading of the tide (hard rule 5 at the scale of a faith), and it is
- * derived from the board with nothing stored. There are three sources: the holy
- * sites, the cities that follow the religion, and the trade routes from those
- * cities (the user's ruling of 2026-11-23, `docs/flags.md` "Eight simpler
- * rules"). A wonder that presses adds its own line, and the town's own share
- * changes the total last. Roads and the founder's capital press nothing.
- * Recomputed every turn by the `spreadReligion` phase and by any surface that
- * explains a banner.
+ * derived from the board with nothing stored but the missions' religions. The
+ * sources, in the order the list prints them:
+ *
+ *   1. "Holy site": each holy site in reach;
+ *   2. "Nearby city": each town in reach that follows the religion;
+ *   3. "Capital": each following town in reach that is its owner's capital,
+ *      at `capitalStrengthPercent` of a town's strength (the ruling of
+ *      2026-11-27), in place of its "Nearby city" part;
+ *   4. "Road": each following town joined to this one by road, at any
+ *      distance (`roadJoinedCities`; restored by the same ruling);
+ *   5. "Trade route": each caravan from a following town;
+ *   6. "Mission": each mission of the religion in reach, at
+ *      `missionStrengthPercent` of a town's strength (the same ruling).
+ *
+ * A wonder that presses adds its own line, and the town's own share changes
+ * the total last. Recomputed every turn by the `spreadReligion` phase and by
+ * any surface that explains a banner.
  *
  * Two orderings are load-bearing and neither is negotiable. The **religions** are
  * walked in `state.religions` order, which is founding order, so a fold is the
@@ -3914,8 +4187,9 @@ export function explainPressure(
   state: GameState,
   city: City,
   sites: readonly HolySite[] = holySites(state),
+  missions: readonly MissionSite[] = missionSites(state),
 ): PressureLine[] {
-  return pressureWalk(state, city, sites, null);
+  return pressureWalk(state, city, sites, missions, null);
 }
 
 /**
@@ -3924,14 +4198,19 @@ export function explainPressure(
  */
 export interface PressureSourceLine extends PressureLine {
   /**
-   * The town the pressure comes from: the town round a holy site, a nearby
-   * town that follows the religion, the far end of a trade route, or the town
+   * The town the pressure comes from: the town round a holy site or a
+   * mission, a nearby town that follows the religion (a capital included), a
+   * following town joined by road, the far end of a trade route, or the town
    * whose building presses. `null` for the town's own two lines ("Resisted"
-   * and "Temple"), which change the town's whole total, and for a holy site
-   * that stands in no town's borders.
+   * and "Temple"), which change the town's whole total, and for a holy site or
+   * a mission outside every town's borders, which is where a mission is raised.
    */
   fromCityId: number | null;
-  /** The hex the pressure comes from (the source town's, or the holy site's). `null` for the town's own two lines. */
+  /**
+   * The hex the pressure comes from: the source town's, or the holy site's or
+   * the mission's own hex. `null` for the town's own two lines. A chart draws
+   * a mission's line from here, because a mission has no town.
+   */
   from: { col: number; row: number } | null;
 }
 
@@ -3954,9 +4233,10 @@ export function explainPressureBySource(
   state: GameState,
   city: City,
   sites: readonly HolySite[] = holySites(state),
+  missions: readonly MissionSite[] = missionSites(state),
 ): PressureSourceLine[] {
   const parts: PressureSourceLine[] = [];
-  pressureWalk(state, city, sites, parts);
+  pressureWalk(state, city, sites, missions, parts);
   return parts;
 }
 
@@ -3973,14 +4253,16 @@ export function foldPressureBySource(lines: readonly PressureLine[], religion: R
 /**
  * The walk both readings of the tide share. It returns `explainPressure`'s
  * lines; when `parts` is given it also writes each line's parts there, one for
- * each source (a holy site, a town, a route, a building), with the town each
- * comes from. A kind whose sum `say` drops (nothing, or less) has its parts
- * taken back, so the parts always fold to the lines.
+ * each source (a holy site, a town, a road, a route, a mission, a building),
+ * with the town and the hex each comes from. A kind whose sum `say` drops
+ * (nothing, or less) has its parts taken back, so the parts always fold to the
+ * lines.
  */
 function pressureWalk(
   state: GameState,
   city: City,
   sites: readonly HolySite[],
+  missions: readonly MissionSite[],
   parts: PressureSourceLine[] | null,
 ): PressureLine[] {
   const lines: PressureLine[] = [];
@@ -3992,6 +4274,19 @@ function pressureWalk(
   // What the town holds (`townHoldsBuilding`, Expansionist batch E12). Asked
   // once for the town rather than once for each religion.
   const hasTemple = townHoldsBuilding(state, city, TEMPLE);
+  // Every empire's capital, asked once for the town (the ruling of
+  // 2026-11-27). Read for membership only.
+  const capitals = new Set<number>();
+  for (const player of state.players) {
+    const seat = capitalCityOf(state, player.id);
+    if (seat) capitals.add(seat.id);
+  }
+  // One fill for the whole town rather than one per religion: which towns this
+  // one is joined to by road is a fact about the board, not about a faith. The
+  // fill reaches nothing when no paved hex touches the town, so it is skipped
+  // then, which is most towns early in a game.
+  const paved = neighborTiles(state.map, eye).some((tile) => tile.road !== undefined);
+  const byRoad = paved ? roadJoinedCities(state, [city]) : [];
 
   for (const religion of state.religions) {
     // **The tide is bent by whoever holds the seat**, not by whoever first
@@ -4037,16 +4332,45 @@ function pressureWalk(
     const cityRange = rule('cityRange', rules.cityRange);
     const cityStrength = rule('cityStrength', rules.cityStrength);
     let fromCities = 0;
+    // **A capital presses twice** (the ruling of 2026-11-27): a following
+    // capital in reach is its own line, "Capital", at `capitalStrengthPercent`
+    // of a town's strength, and it is not counted again as a nearby city.
+    // Gathered here and walked below, so each kind's parts stay together.
+    const capitalsInReach: City[] = [];
     for (const other of state.cities) {
       if (other.id === city.id) continue;
       if (cityReligion(other) !== religion.id) continue;
       const tile = getTileAt(state.map, other.col, other.row);
       if (!tile) continue;
       if (wrappedDistance(state.map, eye, tileHex(tile)) > cityRange) continue;
+      if (capitals.has(other.id)) {
+        capitalsInReach.push(other);
+        continue;
+      }
       fromCities += cityStrength;
       if (parts !== null) part('Nearby city', cityStrength, other.id, { col: other.col, row: other.row });
     }
     say('Nearby city', fromCities);
+
+    const capitalStrength = shareOf(cityStrength, rules.capitalStrengthPercent);
+    let fromCapitals = 0;
+    for (const seat of capitalsInReach) {
+      fromCapitals += capitalStrength;
+      if (parts !== null) part(CAPITAL_LINE, capitalStrength, seat.id, { col: seat.col, row: seat.row });
+    }
+    say(CAPITAL_LINE, fromCapitals);
+
+    // **Along the roads**, restored by the ruling of 2026-11-27 as it stood
+    // before 2026-11-23: every following town joined to this one by road
+    // presses `roadStrength`, at any distance and on top of any line above.
+    const roadStrength = rule('roadStrength', rules.roadStrength);
+    let fromRoads = 0;
+    for (const other of byRoad) {
+      if (cityReligion(other) !== religion.id) continue;
+      fromRoads += roadStrength;
+      if (parts !== null) part(ROAD_LINE, roadStrength, other.id, { col: other.col, row: other.row });
+    }
+    say(ROAD_LINE, fromRoads);
 
     const routeStrength = rule('routeStrength', rules.routeStrength);
     const bothWays = rule('routeBothWays', 0) > 0;
@@ -4063,6 +4387,27 @@ function pressureWalk(
       if (parts !== null) part('Trade route', routeStrength, origin.id, { col: origin.col, row: origin.row });
     }
     say('Trade route', fromRoutes);
+
+    // **The missions** (the ruling of 2026-11-27): each mission of this
+    // religion within `missionRange` presses `missionStrengthPercent` of a
+    // town's strength. Its part comes from the mission's own hex, and from the
+    // town that holds the hex when an empire's borders have grown over it.
+    const missionStrength = shareOf(cityStrength, rules.missionStrengthPercent);
+    let fromMissions = 0;
+    for (const mission of missions) {
+      if (mission.religion !== religion.id) continue;
+      const tile = getTileAt(state.map, mission.col, mission.row);
+      if (!tile) continue;
+      if (wrappedDistance(state.map, eye, tileHex(tile)) > rules.missionRange) continue;
+      fromMissions += missionStrength;
+      if (parts !== null) {
+        part(MISSION_LINE, missionStrength, tileOwnerCityId(state, mission.col, mission.row), {
+          col: mission.col,
+          row: mission.row,
+        });
+      }
+    }
+    say(MISSION_LINE, fromMissions);
 
     // There is no proclamation line, and the absence is the 2026-08-28 ruling
     // rather than an omission: a faith bomb is a **lump** banked at the moment
@@ -4134,9 +4479,10 @@ export function pressureTotals(
   state: GameState,
   city: City,
   sites?: readonly HolySite[],
+  missions?: readonly MissionSite[],
 ): number[] {
   const totals = new Array<number>(state.religions.length).fill(0);
-  for (const line of explainPressure(state, city, sites)) {
+  for (const line of explainPressure(state, city, sites, missions)) {
     totals[line.religion] = (totals[line.religion] ?? 0) + line.amount;
   }
   for (let i = 0; i < totals.length; i++) totals[i] = Math.max(0, totals[i]!);
@@ -4674,6 +5020,7 @@ export function spreadReligion(state: GameState): void {
   const order = state.religions.map((religion) => religion.id);
   const perConvert = Math.max(1, Math.floor(RULES.religion.pressurePerConvert));
   const sites = holySites(state);
+  const missions = missionSites(state);
   const turned: PendingConversion[] = [];
   // **Every town is measured against the same board, and then every town is
   // moved.** Two passes rather than one, and it is the pipeline's own rule read
@@ -4682,7 +5029,7 @@ export function spreadReligion(state: GameState): void {
   // founded first"). A single pass would have let a town that converted early in
   // `state.cities` order press on its neighbour *in the same turn* — deterministic,
   // but a tide that runs faster along founding order than against it.
-  const measured = state.cities.map((city) => pressureTotals(state, city, sites));
+  const measured = state.cities.map((city) => pressureTotals(state, city, sites, missions));
   for (const [index, city] of state.cities.entries()) {
     const totals = measured[index]!;
     for (const religion of state.religions) {

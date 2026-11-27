@@ -581,9 +581,9 @@ export interface RoutesReading {
  * user's second mark of 2026-09-09: *"the unavailable routes tab should not
  * display routes to cities that haven't been discovered by the player (city
  * center needs to be revealed)"*). The clause is `isExploredBy` on the
- * partner's own centre hex — the seat's **chart**, not its sight, so a town
- * seen once and now under fog stays a partner a player may reason about, which
- * is the same rule the board's remembered towns are drawn by.
+ * partner's own centre hex — the seat's **chart**, not its sight, so a town on
+ * explored ground stays a partner a player may reason about, which is the same
+ * rule the board's towns are drawn by (`townKnownTo`).
  *
  * It sits here rather than on the screen because this is *the seat's* reading:
  * `readRoutes` takes a seat and answers for that seat, and a row filtered out

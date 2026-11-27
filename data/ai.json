@@ -51,7 +51,6 @@
       "quarry",
       "fishingBoats",
       "lumbermill",
-      "floatingGardens",
       "townKeep",
       "polder",
       "fishTraps",
@@ -187,7 +186,8 @@
     "cityBuildingShare": 1,
     "openBordersPrice": 60,
     "counterMarkup": 0.1,
-    "refusalMemoryTurns": 20
+    "refusalMemoryTurns": 20,
+    "refusedDealCooldownTurns": 20
   },
   "weights": {
     "food": [

@@ -19,7 +19,7 @@ import { foundCityAt } from '../../src/sim/cities';
 import { createMap, getTileAt, tileIndex } from '../../src/sim/map';
 import { type City, type GameState } from '../../src/sim/state';
 import { BELIEF_AXES } from '../../src/sim/religionData';
-import { HIDDEN, VISIBLE, resetVisibility } from '../../src/sim/visibility';
+import { EXPLORED, HIDDEN, VISIBLE, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from '../sim/newGameHelpers';
 
 /**
@@ -622,8 +622,8 @@ describe('a town in unrest says so on its banner', () => {
 
 // --- fog --------------------------------------------------------------------
 
-describe('a town is drawn only where its owner is watching', () => {
-  it('draws nothing at all for a seat that cannot see the hex', () => {
+describe('a town is drawn wherever the seat has explored', () => {
+  it('draws nothing at all for a seat that has never explored the hex', () => {
     const state = townState();
     ageUp(state, 0, 3);
     state.cities[0]!.buildings.push('palisade', 'shrine', 'temple');
@@ -633,17 +633,31 @@ describe('a town is drawn only where its owner is watching', () => {
     expect(shapes).toBeGreaterThan(0);
     watched.layer.dispose();
 
-    // Seat 1 has never seen it: no houses, no walls, no palace, no flag. A
-    // memory of a town is a name on a chart (`citySightings`), not a model.
+    // Seat 1 has never explored it: no houses, no walls, no palace, no flag.
     const unseen = build(state, 1);
     expect(unseen.shapes.size).toBe(0);
     unseen.layer.dispose();
   });
 
+  it('draws a town out of sight exactly as it draws it in sight', () => {
+    // The user's ruling of 2026-11-27 (`docs/flags.md` part F): "Lets not fade
+    // cities that are out of view". The same parts, the same counts.
+    const state = townState();
+    ageUp(state, 0, 3);
+    state.cities[0]!.buildings.push('palisade', 'shrine', 'temple');
+    const inSight = build(state, 0);
+    const counts = [...inSight.shapes.values()];
+    inSight.layer.dispose();
+
+    state.visibility[1]![tileIndex(state.map, 6, 5)] = EXPLORED;
+    const outOfSight = build(state, 1);
+    expect([...outOfSight.shapes.values()]).toEqual(counts);
+    outOfSight.layer.dispose();
+  });
+
   it('keeps every aged part inside the one seat filter', () => {
-    // The parts the age pass added must be filtered by the same `seesCell` call
-    // the houses always were, rather than by one of their own — a palisade drawn
-    // on remembered ground would be a fortification a seat is only guessing at.
+    // The parts the age pass added must be filtered by the same `knowsCell`
+    // call the houses always were, rather than by one of their own.
     const state = townState();
     ageUp(state, 0, 3);
     state.cities[0]!.buildings.push('palisade', 'shrine', 'temple');

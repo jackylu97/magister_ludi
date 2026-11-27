@@ -207,6 +207,9 @@ export function techGifts(id: TechId): TechGift[] {
     // The same filter one gift over: a renewal of a row this reader may never
     // lay is a promise about somebody else's fields.
     if (improvementDef(improvement).unlockedByLeader === true) continue;
+    // And a renewal of a row nobody may build any more pays only the works that
+    // already stand, so it is not a gift either.
+    if (improvementDef(improvement).retired === true) continue;
     for (const upgrade of improvementDef(improvement).upgrades ?? []) {
       if (upgrade.tech !== id) continue;
       gifts.push({
@@ -267,6 +270,9 @@ export function techGifts(id: TechId): TechGift[] {
     // in a new place: a node read to decide what to research next must not
     // promise what the reader can never build.
     if (improvementDef(improvement).unlockedByLeader === true) continue;
+    // A retired row (the Floating Gardens, 2026-11-27) is not a gift: no
+    // worker may build it, whatever the empire knows.
+    if (improvementDef(improvement).retired === true) continue;
     gifts.push({
       kind: 'improvement',
       id: improvement,

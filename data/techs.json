@@ -448,7 +448,14 @@
           "riteOfPlenty"
         ]
       },
-      "flavor": "A promise small enough to carry."
+      "effects": [
+        {
+          "kind": "routeRider",
+          "extra": 1
+        }
+      ],
+      "flavor": "A promise small enough to carry.",
+      "note": "Your empire can run another trade route, even before it builds a Market."
     },
     "kingship": {
       "name": "Code of Laws",

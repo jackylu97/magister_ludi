@@ -29,7 +29,17 @@ import {
   IMPROVEMENT_IDS,
   type ImprovementId,
   improvementDef,
+  isApostleWork,
 } from '../../src/sim/improvementData';
+
+/**
+ * The works a great person or a prophet plants. An apostle's mission (the
+ * ruling of 2026-11-27) carries the same marker so no worker builds it, but it
+ * is no great work, so it wears no gilt and keeps a job's size.
+ */
+function isGreatWorkRow(id: ImprovementId): boolean {
+  return improvementDef(id).greatPerson !== undefined && !isApostleWork(id);
+}
 import { type Tile, createMap, getTileAt, tileIndex } from '../../src/sim/map';
 import { type GameState } from '../../src/sim/state';
 import { TECH_IDS, techDef } from '../../src/sim/techData';
@@ -184,7 +194,7 @@ describe('the improvement prop registry', () => {
     // Six since religion v2: the five great people's, and the **holy site** a
     // prophet plants. `ImprovementDef.greatPerson` is still the whole test —
     // it names the hand, and a prophet is one (`WorkFamily`).
-    const works = IMPROVEMENT_IDS.filter((id) => improvementDef(id).greatPerson !== undefined);
+    const works = IMPROVEMENT_IDS.filter(isGreatWorkRow);
     expect(works.length).toBe(6);
     for (const id of IMPROVEMENT_IDS) {
       const wanted = works.includes(id);
@@ -232,7 +242,7 @@ describe('the improvement prop registry', () => {
     const gap = VIEW3D.board.tileGap;
     const inradius = VIEW3D.board.hexRadius * (1 - gap) * Math.cos(Math.PI / 6);
     for (const id of IMPROVEMENT_IDS) {
-      if (improvementDef(id).greatPerson === undefined) continue;
+      if (!isGreatWorkRow(id)) continue;
       const spec = VIEW3D.improvements.props[id];
       const shapes = [geometry.improvementProps[id], geometry.improvementGilt[id]!];
       let reach = 0;
@@ -278,8 +288,8 @@ describe('the improvement prop registry', () => {
     // The first of the three things that separate a monument from a job of work
     // (see the great-works docblock in `geometry.ts`), and the only one a test
     // can hold still: size. A citadel the size of a camp would be scatter.
-    const works = IMPROVEMENT_IDS.filter((id) => improvementDef(id).greatPerson !== undefined);
-    const ordinary = IMPROVEMENT_IDS.filter((id) => improvementDef(id).greatPerson === undefined);
+    const works = IMPROVEMENT_IDS.filter(isGreatWorkRow);
+    const ordinary = IMPROVEMENT_IDS.filter((id) => !isGreatWorkRow(id));
     const biggestJob = Math.max(...ordinary.map((id) => VIEW3D.improvements.props[id].size));
     for (const id of works) {
       expect(VIEW3D.improvements.props[id].size, id).toBeGreaterThan(biggestJob * 0.7);

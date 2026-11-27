@@ -460,6 +460,10 @@ describe('the sheet\'s frame (the second pass, 2026-11-26)', () => {
     const portrait = rule('.dp-seat .dp-portrait');
     expect(portrait).toContain('max-width: 360px;');
     expect(portrait).toContain('aspect-ratio: 3 / 4;');
+    // About 14 per cent larger than the mock-up's 66 and 132 (the user,
+    // 2026-11-27, docs/flags.md part K: "slightly larger").
+    expect(portrait).toContain('width: calc(75 * var(--u));');
+    expect(rule("[data-mode='letter'] .dp-seat .dp-portrait")).toContain('width: min(calc(150 * var(--u)), 100%);');
     // One rule for both seats in each state: no rule names one side's portrait.
     expect(css).not.toMatch(/\.is-(you|them)[^{]*\.dp-portrait/);
     const screen = uiSource('diplomacyScreen.ts');
@@ -584,7 +588,7 @@ describe('the list of courts', () => {
     expect(uiSource('main.ts')).toContain('review: (id, offer) => diplomacy?.open(id, offer),');
   });
 
-  it('prints a short name under each face and the whole name for a screen reader', () => {
+  it('prints a short name under each banner and the whole name for a screen reader', () => {
     expect(shortName('Alexander the Great')).toBe('Alexander');
     expect(shortName('Jayavarman VII')).toBe('Jayavarman');
     expect(shortName('Genghis Khan')).toBe('Genghis');
@@ -600,12 +604,31 @@ describe('the list of courts', () => {
     expect(court).toContain("node.setAttribute('role', 'option');");
     expect(court).toContain('node.tabIndex = active ? 0 : -1;');
     expect(court).toContain("node.addEventListener('click', () => choose(row.playerId));");
-    // An offer that waits and a war are badges on the face.
+    // An offer that waits and a war are badges on the banner.
     expect(court).toContain("courtMarkNode('envelope', 'dp-badge-mark')");
     expect(court).toContain("courtMarkNode('war', 'dp-badge-mark')");
     const rail = braceBody(screen, '  function drawRail(');
     expect(rail).toContain("list.setAttribute('role', 'listbox');");
     expect(rail).toContain("list.setAttribute('aria-orientation', 'vertical');");
+  });
+
+  it('shows each court by its empire’s banner, not its leader’s portrait', () => {
+    // The user, 2026-11-27 (docs/flags.md part K): "the banners on the right
+    // be their civ banners and not the leader portrait".
+    const court = braceBody(screen, '  function drawCourt(');
+    expect(court).toContain('node.append(courtBanner(state, row.playerId));');
+    expect(court).not.toContain('courtFace(');
+    // The banner is the seat's colour and its charge, in the banner's ink.
+    const banner = braceBody(screen, 'function courtBanner(');
+    expect(banner).toContain("banner.style.setProperty('--court', inks.primary);");
+    expect(banner).toContain("banner.style.setProperty('--metal', leaderBannerInk(player?.leader, inks.primary, inks.secondary));");
+    expect(banner).toContain('heraldryMarkDataUri(heraldryFor(playerId, player?.charge, player?.leader))');
+    // Cut to the game's banner shape (`src/art/leaderBanners.ts`, M3 2H61V65L32 79L3 65Z on 64 by 80).
+    const css = uiSource('diplomacyScreen.css');
+    const at = (selector: string): string => css.slice(css.indexOf(`\n${selector} {`), css.indexOf('}', css.indexOf(`\n${selector} {`)));
+    expect(at('.dp-banner')).toContain('aspect-ratio: 64 / 80;');
+    expect(at('.dp-banner-field')).toContain('clip-path: polygon(4.69% 2.5%, 95.31% 2.5%, 95.31% 81.25%, 50% 98.75%, 4.69% 81.25%);');
+    expect(at('.dp-banner-mark')).toContain('mask: var(--charge) center / contain no-repeat;');
   });
 
   it('moves the keyboard between courts with the arrow keys, and only Enter chooses', () => {
@@ -823,11 +846,51 @@ describe('the grounds of the table', () => {
     expect(new Set(grounds).size).toBe(3);
     const ribbons = ['offer', 'proposal', 'war'].map((ground) => body(`[data-ground='${ground}'] .dp-ribbon`));
     expect(new Set(ribbons).size).toBe(3);
-    // Purple for their offer, blue for your proposal (the user, 2026-11-26).
+    // Purple for their offer, blue for your proposal (the user, 2026-11-26),
+    // both muted: a little less saturated and a little darker (2026-11-27).
     expect(ribbons[0]).toContain('var(--dp-offer)');
     expect(ribbons[1]).toContain('var(--dp-blue)');
-    expect(body('#diplomacy-overlay .dp-sheet')).toContain('--dp-offer: #6b2f93;');
-    expect(body('#diplomacy-overlay .dp-sheet')).toContain('--dp-blue: #2a62a6;');
+    expect(body('#diplomacy-overlay .dp-sheet')).toContain('--dp-offer: #5e327b;');
+    expect(body('#diplomacy-overlay .dp-sheet')).toContain('--dp-blue: #2e578a;');
+  });
+
+  it('mutes the purple and the blue: the same hue, less saturated and darker than 2026-11-26', () => {
+    const hsl = (hex: string): { h: number; s: number; l: number } => {
+      const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      const d = max - min;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = 60 * (((g - b) / d) % 6);
+        else if (max === g) h = 60 * ((b - r) / d + 2);
+        else h = 60 * ((r - g) / d + 4);
+      }
+      return { h: (h + 360) % 360, s, l };
+    };
+    // Each pair: the colour of 2026-11-26, and the token or cloth that holds it now.
+    const pairs: [string, string][] = [
+      ['#6b2f93', '#5e327b'],
+      ['#2a62a6', '#2e578a'],
+      ['#3a1a50', '#311b41'],
+      ['#26103a', '#21112f'],
+      ['#17406f', '#1b395a'],
+      ['#0e2a4d', '#11253e'],
+      ['#24102f', '#1f1128'],
+    ];
+    for (const [was, now] of pairs) {
+      expect(css, now).toContain(now);
+      expect(css, was).not.toContain(was);
+      const a = hsl(was);
+      const b = hsl(now);
+      expect(Math.abs(a.h - b.h), `${was} to ${now}: hue`).toBeLessThan(4);
+      expect(b.s, `${was} to ${now}: saturation`).toBeLessThan(a.s);
+      expect(b.s, `${was} to ${now}: only slightly`).toBeGreaterThan(a.s * 0.7);
+      expect(b.l, `${was} to ${now}: lightness`).toBeLessThan(a.l);
+      expect(b.l, `${was} to ${now}: only slightly`).toBeGreaterThan(a.l * 0.8);
+    }
   });
 
   it('keeps the shelves live after a refusal, and still after an agreement', () => {

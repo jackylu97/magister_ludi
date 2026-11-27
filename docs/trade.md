@@ -414,7 +414,12 @@ gold/economy'"*); the tab rule is ink alone, with no gilt hairline under it.
   - the Market gives 1 (the land source) and the Lighthouse gives 1 (the sea
     source, coastal towns only);
   - the Caravanserai gives 3;
-  - the Colossus, the Tambo, the Longjiang Dockyard and the Funduq give 1 each;
+  - the Tambo, the Longjiang Dockyard and the Funduq give 1 each;
+  - the three wonders about trade routes give 2 each: the Colossus, Machu
+    Picchu and the Great Stelae of Aksum (the ruling of 2026-11-27,
+    `docs/flags.md` part G);
+  - Currency gives 1, through a `routeRider` on its row, as The Golden Roads
+    and Printing do (the same ruling);
   - the Harbour and the Shipyard give none.
 
 ## International routes (ruled 2026-09-03)

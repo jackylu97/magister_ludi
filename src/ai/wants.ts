@@ -204,6 +204,7 @@ import {
   greatRiteError,
   greatRiteShortfall,
   greatRiteUnavailable,
+  roadJoinedCities,
 } from '../sim/religion';
 import { RULES } from '../sim/rulesData';
 import { canStopOn, moveProfile, stepCost, transitField, zocField } from '../sim/pathfind';
@@ -1434,7 +1435,7 @@ function faithRowTerms(
       return [
         nest(`the relic it would leave at ${relic.town}`, relic.worth),
         {
-          label: 'its other two charges — a proclamation and a healing — are unpriced stand-ins',
+          label: 'its proclamation, its healing and its mission are unpriced stand-ins',
           value: ctx.ai.score.unknownEffect,
         },
       ];
@@ -1807,6 +1808,13 @@ function explainNextRung(
  * neighbour nobody has met presses nobody, as far as this empire can honestly
  * say.
  *
+ * **The roads count too** (the ruling of 2026-11-27, which restored pressure
+ * along roads): a foreign town joined by road to one of this empire's towns is
+ * pressed at any distance once that town follows, so it is reached whatever
+ * the range. The fill crosses only hexes this seat has explored
+ * (`roadJoinedCities`' `admits`), so a road the seat has never seen joins
+ * nothing.
+ *
  * Crude in one stated way: a town inside the range is counted whether or not it
  * already follows somebody else's faith, and a temple there doubles what that
  * faith presses. That is what `religion.tideShare` is for — the sheet's
@@ -1821,10 +1829,20 @@ function tideReach(state: GameState, player: Player, ctx: ValueContext): number 
     .map((city) => getTileAt(state.map, city.col, city.row))
     .filter((tile): tile is NonNullable<typeof tile> => tile !== undefined)
     .map((tile) => tileHex(tile));
+  // Read for membership only.
+  const byRoad = new Set(
+    roadJoinedCities(state, towns, (tile) => isExploredBy(state, player.id, tile.col, tile.row)).map(
+      (city) => city.id,
+    ),
+  );
   let reached = 0;
   for (const city of state.cities) {
     if (city.ownerId === player.id) continue;
     if (!isExploredBy(state, player.id, city.col, city.row)) continue;
+    if (byRoad.has(city.id)) {
+      reached += 1;
+      continue;
+    }
     const tile = getTileAt(state.map, city.col, city.row);
     if (!tile) continue;
     const where = tileHex(tile);

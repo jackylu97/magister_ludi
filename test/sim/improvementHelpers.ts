@@ -70,6 +70,11 @@ export function bareState(width = 12, height = 10, wild = false): GameState {
   );
   const ocean = ABILITY_TECH.get('oceanGoing');
   if (ocean !== undefined) ruleNodes.add(ocean);
+  // **Currency stays held**, although it carries a rule since 2026-11-27 (one
+  // more trade route, `docs/flags.md` part G). It opens the trader, the Market
+  // and the Rite of Plenty, which these files need. A file that counts route
+  // slots counts Currency's route too.
+  ruleNodes.delete('currency');
   for (const player of state.players) {
     player.techsResearched = TECH_IDS.filter((id) => !ruleNodes.has(id));
   }

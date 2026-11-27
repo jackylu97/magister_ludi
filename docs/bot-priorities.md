@@ -1020,6 +1020,16 @@ measurements are the section "BP13" of `docs/plans/performance-pass-2026-11-06.m
   same kind or offers it the same kind (`standingRefusal`).
 - The refusal memory (`dealMemory.ts`) governs repeat offers to either type
   of player. A refused plain offer needs an added payment before one retry.
+- **A player who refused a deal is not asked again for a while** (the user's
+  ruling of 2026-11-27, `docs/flags.md`, "Playtest notes and rulings of
+  2026-11-27", part J). When the receiver is a human seat, a bot does not
+  offer a deal of the same goods each way for `war.refusedDealCooldownTurns`
+  turns (20) after the player refused it or let it lapse. The same giver, the
+  same receiver and the same resource ids each way make the same deal; the
+  copies and the gold do not count, so the sweetened copy is not sent either.
+  The reading is `readRefusedDealCooldown`, over the same records as the
+  memory above, so nothing joins the save. A bot receiver keeps the memory
+  above alone.
 - **The escort plan's cost** (`routeMemo.ts`). The plan is read at each
   revision of the board while the seat holds a settler. Its route searches are
   kept for the sitting and given back only while every input of the search is

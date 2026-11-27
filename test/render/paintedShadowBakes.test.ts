@@ -129,7 +129,9 @@ describe('the static shadow bake', () => {
     expect(f.frame()).toBe(0);
   });
 
-  it('keeps a town through the seen/remembered flip, and re-cuts it seen again after it grew', () => {
+  it('keeps a town through the seen/explored flip, and re-cuts it when it grows out of sight', () => {
+    // A town on explored ground is drawn as it is now, in sight or not (the
+    // user's ruling of 2026-11-27).
     const f = fixture();
     const at = cell(THEIRS.col, THEIRS.row);
     f.levels[at] = VISIBLE;
@@ -137,9 +139,9 @@ describe('the static shadow bake', () => {
     f.levels[at] = EXPLORED;
     expect(f.frame()).toBe(0); // out of sight: not a bake, as before
     f.theirs.population += 2;
-    expect(f.frame()).toBe(0); // grew while remembered: nobody saw it
+    expect(f.frame()).toBe(1); // grew out of sight: the new cut casts a new shadow
     f.levels[at] = VISIBLE;
-    expect(f.frame()).toBe(1); // seen again: the new cut casts a new shadow
+    expect(f.frame()).toBe(0); // in sight again: nothing new to cast
   });
 
   it('bakes when a charted town drops back to uncharted ground', () => {

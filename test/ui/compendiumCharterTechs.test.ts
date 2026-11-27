@@ -287,6 +287,8 @@ describe('the rows the charter technologies open', () => {
     let said = 0;
     for (const id of IMPROVEMENT_IDS) {
       const def = improvementDef(id);
+      // A retired row has no page (the Floating Gardens, 2026-11-27).
+      if (def.retired === true) continue;
       const texts = entryOf(compendiumId('improvement', id)).clauses.map((clause) => clause.text);
       const has = (part: string): boolean => texts.some((text) => text.includes(part));
       expect(has('count as having fresh water'), id).toBe(def.watersBeside === true && !def.watersAllNeighbours);

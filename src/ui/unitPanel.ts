@@ -485,9 +485,9 @@ export function rankNote(unit: Unit): string | null {
  * a function and not three lines inside `render`:
  *
  *   · **`knowsCity`** (`tileReadout.ts`) decides whether the town may be named
- *     at all. "Marching to Uruk" about a city this seat has never seen would be
- *     the unit sheet leaking the map, and the banners' rule is the one already
- *     written down for exactly this question.
+ *     at all: a town on ground this seat has explored. "Marching to Uruk" about a
+ *     town on unexplored ground would tell the player about the map, and the
+ *     banners' rule is the one already written down for this question.
  *   · **`describeTile`** names the ground, so a hex reads the same here as it
  *     does in the context card under the pointer.
  *
@@ -622,7 +622,7 @@ export function marchDestination(
   if (!tile) return where;
 
   const city = cityAt(state, tile.col, tile.row);
-  if (city && knowsCity(state, playerId, city.id, tile)) {
+  if (city && knowsCity(state, playerId, tile)) {
     return cityDisplayName(state, city);
   }
 
@@ -1219,7 +1219,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
           // piece. A sentence that long has to be readable somewhere the row's
           // width does not clip it.
           card:
-            row.verb === 'proclaim' || row.verb === 'purge'
+            row.verb === 'proclaim' || row.verb === 'purge' || row.verb === 'buildMission'
               ? () => prophetCard(row)
               : undefined,
           preview: row.previewCells,

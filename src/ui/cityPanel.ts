@@ -104,12 +104,15 @@ import {
   cardBuildsEverywhere,
   cardCityStat,
   cityScopeAdmits,
+  describeBuildingRow,
   describeCard,
+  describeUnitRow,
   EMPIRE_BUILDING_WORDS,
   productionMoverFor,
   ref,
+  tileConditionWords,
 } from '../sim/statecraft';
-import type { CityScope, LevyUse } from '../sim/statecraftData';
+import type { CityScope, LevyUse, TileCondition } from '../sim/statecraftData';
 import { consecrationDef } from '../sim/religionData';
 import { type CitizenFocus, CITIZEN_FOCUSES, RULES } from '../sim/rulesData';
 import {
@@ -127,7 +130,7 @@ import {
   siegeField,
   underSiege,
 } from '../sim/combat';
-import { buildingCityStat, cityQueueFloor, queueFloorRefusal } from '../sim/buildingEffects';
+import { buildingCityStat, cityQueueFloor, queueFloorRefusal, rowTileLines } from '../sim/buildingEffects';
 import {
   type PurchasableItem,
   type PurchaseCurrency,
@@ -227,8 +230,9 @@ import type { RiteOption } from './controls';
 import { cityRiteTurnsLeft, cityRites, riteGate, keptRiteSchedule } from '../sim/religion';
 import { type RiteId, riteDef } from '../sim/religionData';
 import { apostlesRaiseHolySites, chargeCostWords } from '../sim/religion';
-import { createInfoCard } from './infoCard';
-import { setDescriptorText } from './keywords';
+import { STICKY_CLOSED, STICKY_GRACE_MS, type StickyState, createInfoCard, stickyClosing, stickyStep } from './infoCard';
+import { openKeyword, setDescriptorText } from './keywords';
+import { type CompendiumClause, buildingMarkers, compendiumId } from './compendium';
 import { yieldElement as element } from './yieldMark';
 import {
   type BuildSuggestion,
@@ -1595,10 +1599,155 @@ export function focusHint(focus: CitizenFocus): string {
  * labelled it: the building's own row, a card that woke, the ground that
  * changed, or the reconciliation line last. Never re-derived — the source and
  * the figures are both the sim's own.
+ *
+ * The figures come first and the source after them, as a hex's card prints
+ * its yields (the user, 2026-11-27). `cause` is what `buildingPayLines` adds
+ * after a middle dot: for a line of the ground, the hexes it pays on.
  */
-export function previewLineText(line: BuildingPreviewLine): string {
+export function previewLineText(line: BuildingPreviewLine, cause?: string): string {
   const figures = previewFigures(line);
-  return figures ? `${line.source} ${figures}` : line.source;
+  const head = figures ? `${figures} ${line.source}` : line.source;
+  return cause === undefined || cause === '' ? head : `${head} · ${cause}`;
+}
+
+/**
+ * "3 worked hexes with a Mine or Quarry carrying a resource": a count of the
+ * hexes a town works, and what kind they are, in the describer's words
+ * (`tileConditionWords`, the words every card uses for a kind of hex). Two
+ * kinds are joined with "or", as the Stable's pasture and camp lines are.
+ */
+function workedHexWords(count: number, kinds: readonly TileCondition[]): string {
+  const hexes = (words: string): string => (count === 1 ? words : words.replace(/\bhex\b/, 'hexes'));
+  const named = kinds.map((on) => hexes(tileConditionWords(on)));
+  return `${figure(count)} worked ${named.length > 0 ? named.join(' or ') : hexes('hex')}`;
+}
+
+/**
+ * **What a building would pay in this town, line by line with the cause of
+ * each line**, as a hex's card explains a hex. The user, 2026-11-27: "the
+ * smithy should say that it gains 3 production from 3 strategic resources, or
+ * something along those lines".
+ *
+ * Each line is one of `explainBuildingPreview`'s, in the sim's order, so the
+ * lines still fold to the card's "Would add" figure (rule 5). A line of the
+ * ground carries the count of worked hexes it changes (`hexes`, the sim's own
+ * count). When the line is the row's own tile line, the kind of hex is read
+ * off the row (`rowTileLines`). Any other line of the ground says only how
+ * many hexes it pays on.
+ *
+ * A tile line of the row that pays on no hex the town works is listed too, as
+ * "0 now", with the rate it would pay, so a player can see what would make it
+ * pay: "Smithy · 0 now. +1⚙ for each worked hex with a Mine ...".
+ *
+ * Pure and module-level, `previewLineText`'s reason: the strings are what a
+ * test pins, and this suite has no document.
+ */
+export function buildingPayLines(
+  state: GameState,
+  city: City,
+  id: BuildingId,
+  preview: readonly BuildingPreviewLine[],
+): string[] {
+  const def = buildingDef(id);
+  const own = rowTileLines(id, playerById(state, city.ownerId)?.techsResearched ?? []);
+  const kinds = own.map((line) => line.on);
+  const out: string[] = [];
+  let ownGround = false;
+  for (const line of preview) {
+    if (line.hexes === undefined) {
+      out.push(previewLineText(line));
+      continue;
+    }
+    const mine = own.length > 0 && line.source === def.name;
+    if (mine) ownGround = true;
+    out.push(previewLineText(line, workedHexWords(line.hexes, mine ? kinds : [])));
+  }
+  // A building the town already has previews as nothing, and is not "0 now".
+  if (!ownGround && !city.buildings.includes(id)) {
+    for (const line of own) {
+      out.push(`${def.name} · ${figure(0)} now. ${previewFigures(line)} for each worked ${tileConditionWords(line.on)}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * **What a building does once it stands**, as its build card lists it: the
+ * row's own clauses (`describeBuildingRow`), then the facts the Compendium
+ * adds about it (`buildingMarkers`: a consecration, the queue's floor, gold or
+ * faith paid toward it, the limit of one), then the halves of the row that are
+ * not built yet, then the row's note.
+ *
+ * The Compendium's building and wonder pages read the same two functions, so
+ * the card and the page cannot say different things about one building. The
+ * user, 2026-11-27: "some of the descriptions are missing the building
+ * effects", and "i didn't realize that colossus gave a trade route". The card
+ * printed its own short list (the flat yields, the production bonus, the city
+ * stat and the card effects) and left out trade routes, hit points, renown,
+ * tile lines, fresh water and the other row fields. `cityPanelCards.test.ts`
+ * walks every live row and fails on an effect field this list says nothing
+ * about.
+ */
+export function buildingCardClauses(id: BuildingId): CompendiumClause[] {
+  const row = describeBuildingRow(id);
+  const out: CompendiumClause[] = [];
+  // A composer: it hands the clauses on and prints none of them. The card
+  // draws each through `setDescriptorText` (`buildingCard`).
+  for (const { text, deferred } of row) if (deferred !== true) out.push({ text });
+  // Plain lines on the card: they are rules of the building, not caveats.
+  for (const { text } of buildingMarkers(id)) out.push({ text });
+  for (const { text, deferred } of row) if (deferred === true) out.push({ text, deferred: true });
+  const def = buildingDef(id);
+  if (def.note !== undefined && def.note !== '') out.push({ text: def.note, note: true });
+  if (isWonder(id)) out.push({ text: 'A wonder: one of these stands in the whole world' });
+  return out;
+}
+
+/**
+ * The Compendium entry a queue item links to: its own page, at the stable
+ * `kind:id` anchor the book files it under. A wonder is on the Wonders shelf
+ * and every other building on the Buildings shelf (`buildingEntry`).
+ */
+export function queueItemEntryId(item: QueueItem): string {
+  if (item.kind === 'unit') return compendiumId('unit', item.id);
+  if (item.kind === 'project') return compendiumId('project', item.id);
+  return compendiumId(isWonder(item.id) ? 'wonder' : 'building', item.id);
+}
+
+/** A box on screen: what `getBoundingClientRect` returns, minus what is unused. */
+export interface PanelBox {
+  left: number;
+  top: number;
+  right: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * **Where the work rail's card stands**: at the left of the rail, level with
+ * the row it is about, inside the frame it is positioned in (`.city-body`).
+ * Returns the card's `top` and `right` in the frame's coordinates.
+ *
+ * One rule for every row of the rail (the user, 2026-11-27: the queue item's
+ * card should "appear on the side to the left, instead of the top of the
+ * page"). Before this, only a row with a suggestion had its card here, and
+ * every other row's card stood over the rail in the half the row was not in,
+ * which for the queue near the top of the rail was the far end of the column.
+ *
+ * The card never covers the rail, so it never covers the row. It is clamped
+ * into the frame: down to the frame's foot, and, on a window too narrow for a
+ * card beside the rail, in from the frame's left edge.
+ */
+export function rowCardSpot(
+  row: PanelBox,
+  rail: PanelBox,
+  frame: PanelBox,
+  card: { width: number; height: number },
+  gap: number,
+): { top: number; right: number } {
+  const top = Math.max(0, Math.min(row.top - frame.top, frame.height - card.height));
+  const beside = Math.max(0, frame.right - rail.left + gap);
+  return { top, right: Math.min(beside, Math.max(0, frame.width - card.width)) };
 }
 
 /**
@@ -2687,14 +2836,20 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
    * **The work rail's hover card** (batch UX7): what a row of the build list, a
    * queue row or the thing being built is, what it would add, and what it costs
    * to buy outright. The user's hover rule (2026-10-12): the "would add" figures
-   * and the buy line are on hover, in a card over the right column, and never
-   * inline or over the board.
+   * and the buy line are on hover, in a card, and never inline.
    *
-   * It stands over the work rail at the rail's width, in the half of the rail
-   * the hovered row is not in, so it never covers the row it is about. A note
-   * the pointer passes through, like the chips' card before it is pinned. The
-   * panel's own element, rebuilt with the panel, rather than an `infoCard`,
-   * which places itself beside its anchor and so over the board.
+   * It stands at the left of the work rail, level with the row it is about
+   * (`rowCardSpot`), for every row of the rail: the rulings of 2026-11-26 (a
+   * suggested row) and 2026-11-27 (the queue's rows). It never covers the rail,
+   * so it never covers the row. The panel's own element, rebuilt with the
+   * panel, rather than an `infoCard`.
+   *
+   * An item's card can be entered, because it holds the link to the item's
+   * Compendium entry (the user, 2026-11-27). It uses the star chart's rule
+   * (`stickyStep` in `infoCard.ts`): the card stays while the pointer is on the
+   * row or on the card, and goes `STICKY_GRACE_MS` after it is on neither, so
+   * the pointer can cross the gap. A short note on one of the rail's buttons
+   * (`railNoteOn`) holds no link, takes no pointer, and goes at once.
    */
   let rowCard: HTMLElement | null = null;
   /**
@@ -2707,75 +2862,116 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
   const ROW_CARD_GAP = 10;
   /** The element whose card is showing, so a late `pointerleave` from another one is ignored. */
   let rowCardAnchor: HTMLElement | null = null;
+  /** Where the pointer is, for an item's card that can be entered. See `stickyStep`. */
+  let rowCardHover: StickyState = STICKY_CLOSED;
+  /** The timer that takes an item's card down once the pointer is on neither. */
+  let rowCardGrace: ReturnType<typeof setTimeout> | null = null;
+  /** What a focusable element in the panel is, for the keyboard's way out of a card. */
+  const TAB_STOPS = 'button, a[href], input, select, textarea, summary, [tabindex]';
 
   /**
    * Shows the work rail's card for `anchor` on pointer rest or focus, and hides
    * it after. `near` is for a short note on one of the rail's buttons (batch
    * UX7b): the card then stands just under the button, or just over it when
-   * there is no room under, rather than in the other half of the rail.
+   * there is no room under.
+   *
+   * The keyboard reaches an item card's link with Tab: Tab on a row whose card
+   * is showing moves focus to the link, and Tab on the link moves on to what
+   * follows the row (`focusAfter`), so the card adds one stop to the order and
+   * takes none away. Shift+Tab on the link goes back to the row.
    */
   function bindRowCard(anchor: HTMLElement, build: () => Node, near = false): void {
     // A tap is not a hover (`infoCard.ts`'s rule): touch is left alone.
     anchor.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'touch') showRowCard(anchor, build, near);
     });
-    anchor.addEventListener('pointerleave', () => hideRowCard(anchor));
+    anchor.addEventListener('pointerleave', () => leaveRowCard(anchor));
     anchor.addEventListener('focus', () => showRowCard(anchor, build, near));
-    anchor.addEventListener('blur', () => hideRowCard(anchor));
+    anchor.addEventListener('blur', (event) => {
+      // Focus going into the card (Tab, below) keeps the card up.
+      const to = event.relatedTarget;
+      if (rowCard !== null && to !== null && rowCard.contains(to as Node)) return;
+      hideRowCard(anchor);
+    });
+    if (near) return;
+    anchor.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (anchor !== rowCardAnchor || rowCard === null || rowCard.hidden) return;
+      const link = rowCard.querySelector<HTMLElement>('.city-row-card-link');
+      if (link === null) return;
+      event.preventDefault();
+      link.focus({ preventScroll: true });
+    });
+  }
+
+  /** One step of an item card's hover rule, then the card and the timer made to agree with it. */
+  function rowCardStep(event: Parameters<typeof stickyStep>[1]): void {
+    rowCardHover = stickyStep(rowCardHover, event);
+    if (rowCardGrace !== null) clearTimeout(rowCardGrace);
+    rowCardGrace = null;
+    if (!rowCardHover.open) {
+      hideRowCard();
+      return;
+    }
+    if (stickyClosing(rowCardHover)) rowCardGrace = setTimeout(() => rowCardStep('grace'), STICKY_GRACE_MS);
+  }
+
+  /** The pointer left `anchor`: a note goes at once, an item's card after the grace. */
+  function leaveRowCard(anchor: HTMLElement): void {
+    if (anchor !== rowCardAnchor) return;
+    if (rowCard?.classList.contains('is-note') !== false) hideRowCard(anchor);
+    else rowCardStep('leaveAnchor');
   }
 
   /**
-   * A row that carries a suggestion (its anchor wears `data-advice`) has its
-   * card **beside the list** (the user's ruling of 2026-11-26: "could we have
-   * this reason show on hover, on the left side?"): at the left of the work
-   * rail, level with the row, so the reason is read beside the row it is about
-   * and covers none of the list.
+   * Focus on the element that follows `anchor` in the panel, for Tab on a
+   * card's link. The card is drawn at the end of the panel, so the browser's
+   * own Tab from the link would skip the rest of the rail. Closed folds,
+   * hidden parts, disabled controls and the card itself are not stops.
+   */
+  function focusAfter(anchor: HTMLElement): void {
+    const stops = Array.from(container.querySelectorAll<HTMLElement>(TAB_STOPS)).filter((node) => {
+      if (node.tabIndex < 0 || (node as HTMLButtonElement).disabled === true) return false;
+      if (node.closest('.city-row-card') !== null || node.closest('[hidden]') !== null) return false;
+      const fold = node.closest('details');
+      return fold === null || fold.open || (node.tagName === 'SUMMARY' && node.parentElement === fold);
+    });
+    const at = stops.indexOf(anchor);
+    (at >= 0 ? (stops[at + 1] ?? anchor) : anchor).focus({ preventScroll: true });
+  }
+
+  /**
+   * Draws the card for `anchor` and places it: an item's card at the left of
+   * the rail (`rowCardSpot`), a note against its button.
    */
   function showRowCard(anchor: HTMLElement, build: () => Node, near = false): void {
     const card = rowCard;
     if (card === null) return;
-    const beside = !near && anchor.dataset.advice !== undefined;
     rowCardAnchor = anchor;
     card.replaceChildren(build());
     card.classList.toggle('is-note', near);
-    card.classList.toggle('is-beside', beside);
+    // An item's card holds its Compendium link, so it takes the pointer.
+    card.classList.toggle('is-linked', card.querySelector('.city-row-card-link') !== null);
     card.style.right = '';
     const row = anchor.getBoundingClientRect();
-    if (beside) {
-      // Measured before it is seen, then placed against the rail's left edge
-      // inside the frame the card is positioned in (`.city-body`).
-      card.classList.remove('is-low');
-      card.style.visibility = 'hidden';
-      card.hidden = false;
-      const frame = (card.offsetParent ?? card.parentElement ?? card).getBoundingClientRect();
-      const rail = (anchor.closest('.city-rail') ?? anchor).getBoundingClientRect();
-      const size = card.getBoundingClientRect();
-      const top = Math.max(0, Math.min(row.top - frame.top, frame.height - size.height));
-      card.style.top = `${top}px`;
-      card.style.bottom = 'auto';
-      card.style.right = `${Math.max(0, frame.right - rail.left + ROW_CARD_GAP)}px`;
-      card.style.visibility = '';
-      return;
-    }
-    if (!near) {
-      // The half of the rail the row is not in: a row in the upper half gets the
-      // card in the lower half, and the other way round.
-      const rail = anchor.closest('.city-rail') ?? anchor;
-      const frame = rail.getBoundingClientRect();
-      card.style.top = '';
-      card.style.bottom = '';
-      card.classList.toggle('is-low', row.top + row.height / 2 < frame.top + frame.height / 2);
-      card.hidden = false;
-      return;
-    }
-    // A note: measured before it is seen, then placed against its button inside
-    // the frame the card is positioned in (`.city-body`), under the button when
-    // it fits there and over it when it does not.
-    card.classList.remove('is-low');
+    // Measured before it is seen, then placed inside the frame the card is
+    // positioned in (`.city-body`).
     card.style.visibility = 'hidden';
     card.hidden = false;
     const frame = (card.offsetParent ?? card.parentElement ?? card).getBoundingClientRect();
     const size = card.getBoundingClientRect();
+    if (!near) {
+      const rail = (anchor.closest('.city-rail') ?? anchor).getBoundingClientRect();
+      const spot = rowCardSpot(row, rail, frame, size, ROW_CARD_GAP);
+      card.style.top = `${spot.top}px`;
+      card.style.bottom = 'auto';
+      card.style.right = `${spot.right}px`;
+      card.style.visibility = '';
+      rowCardHover = STICKY_CLOSED;
+      rowCardStep('enterAnchor');
+      return;
+    }
+    // A note: under the button when it fits there and over it when it does not.
     const under = row.bottom - frame.top + 4;
     const over = row.top - frame.top - 4 - size.height;
     card.style.top = `${under + size.height <= frame.height || over < 0 ? under : over}px`;
@@ -2805,9 +3001,61 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
   function hideRowCard(anchor?: HTMLElement): void {
     if (anchor !== undefined && anchor !== rowCardAnchor) return;
     rowCardAnchor = null;
+    rowCardHover = STICKY_CLOSED;
+    if (rowCardGrace !== null) clearTimeout(rowCardGrace);
+    rowCardGrace = null;
     if (rowCard === null) return;
     rowCard.hidden = true;
     rowCard.replaceChildren();
+  }
+
+  /**
+   * The work rail's card element, with the listeners an item's card needs to
+   * be entered: the pointer on it keeps it up, and focus leaving it for
+   * anything but its own row takes it down. Tab and Shift+Tab on its link go
+   * on past the row and back to the row (`bindRowCard`).
+   */
+  function createRowCard(): HTMLElement {
+    const card = element('div', 'city-row-card');
+    card.hidden = true;
+    card.addEventListener('pointerenter', () => {
+      if (!card.hidden && card.classList.contains('is-linked')) rowCardStep('enterCard');
+    });
+    card.addEventListener('pointerleave', () => {
+      if (!card.hidden && card.classList.contains('is-linked')) rowCardStep('leaveCard');
+    });
+    card.addEventListener('focusout', (event) => {
+      const to = event.relatedTarget;
+      if (to !== null && (card.contains(to as Node) || to === rowCardAnchor)) return;
+      hideRowCard();
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || rowCardAnchor === null) return;
+      event.preventDefault();
+      const anchor = rowCardAnchor;
+      if (event.shiftKey) anchor.focus({ preventScroll: true });
+      else focusAfter(anchor);
+    });
+    return card;
+  }
+
+  /**
+   * The link at the head of an item's card: "Compendium entry ›", which opens
+   * the in-game Compendium at the item's own page (`queueItemEntryId`).
+   */
+  function entryLink(item: QueueItem): HTMLElement {
+    const line = element('p', 'city-row-card-entry');
+    const link = element('button', 'city-row-card-link', 'Compendium entry ›');
+    link.type = 'button';
+    const entry = queueItemEntryId(item);
+    link.dataset.entry = entry;
+    link.setAttribute('aria-label', `Open the Compendium entry for ${queueItemName(item)}`);
+    link.addEventListener('click', () => {
+      hideRowCard();
+      openKeyword(entry);
+    });
+    line.append(link);
+    return line;
   }
 
   /** A figure chip: the number large, its name small and quiet beneath it. */
@@ -2985,22 +3233,26 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     if (def.upgradesTo !== undefined) {
       notes.append(note(`Becomes a ${unitDef(def.upgradesTo).name} in time`));
     }
+    // The row's own combat lines and card effects, in the words the
+    // Compendium's unit page prints (`describeUnitRow`).
+    for (const clause of describeUnitRow(id)) {
+      const line = note('');
+      setDescriptorText(line, clause.text, { linked: false });
+      if (clause.deferred === true) line.classList.add('is-deferred');
+      notes.append(line);
+    }
     if (notes.childElementCount > 0) box.append(notes);
     return box;
   }
 
   /**
-   * What a building does, out of `data/buildings.json` and nothing else.
+   * What a building is and does, and what it would pay in this town.
    *
-   * A building's effect is a handful of flat numbers by design (see
-   * `buildingData.ts`), so the card is those numbers with their voices on. The
-   * *empire-wide* worth of one — what it would add to the cities this player
-   * has today — is `buildingYieldDelta`'s answer, and it is not shown anywhere
-   * today: the star chart printed it until the ruling of 2026-09-09
-   * (`docs/flags.md` (mmm), "the buildings don't need yield previews, as they
-   * need to be built in your empire"), and the panel a building is actually
-   * built from is the place a preview would belong if one comes back. This card
-   * is the smaller, plainer statement of what the building itself is.
+   * Three parts: the price; what the building does once it stands, in the
+   * Compendium's own reading (`buildingCardClauses`), so every field of the
+   * row has its line; and "Would add", the town's own preview, line by line
+   * with the cause of each line (`buildingPayLines`). The same card shows for
+   * the building in the queue and in the add list (`itemCard`).
    *
    * `standing` is for a building that already stands in the town: the hover of
    * its chip in the Buildings, Empire buildings and Wonders rows (the user,
@@ -3054,80 +3306,20 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     if (buildingBill) figures.append(buildingBill);
     box.append(figures);
 
+    // **What it does once it stands**, in the Compendium's own reading
+    // (`buildingCardClauses`): the row's yields and every other field of it,
+    // its card effects and completion grants, then the facts the book adds.
+    // A clause names things (`ref`), so it is drawn as a descriptor. **Bold,
+    // never a link**: the card's one link is its Compendium entry, at its head.
     const notes = element('ul', 'info-card-notes');
-    // Only what it actually pays: a row of four zeroes would say a monument does
-    // three things badly rather than one thing well.
-    const flat: [string, number][] = [
-      [YIELD_GLYPH.food, def.food],
-      [YIELD_GLYPH.production, def.production],
-      [YIELD_GLYPH.gold, def.gold],
-      [YIELD_GLYPH.science, def.science],
-      [YIELD_GLYPH.culture, def.culture],
-      [YIELD_GLYPH.faith, def.faith ?? 0],
-    ];
-    for (const [glyph, value] of flat) {
-      if (value !== 0) notes.append(note(`${value > 0 ? '+' : ''}${value}${glyph} every turn`));
-    }
-    // Fractional and floored per building when it is applied (`foldCity`), so
-    // it is quoted per citizen rather than as a total this card cannot know.
-    if (def.sciencePerPop !== 0) {
-      notes.append(note(`+${def.sciencePerPop}${YIELD_GLYPH.science} per citizen`));
-    }
-    // The fields that name a behaviour rather than a yield. Written off the
-    // presence of the field, exactly as the unit card is: the second building
-    // that raises the writ describes itself here without being taught.
-    //
-    // **`authorityCapacity` and `happiness` are no longer among them**: both are
-    // now clauses of `describeCard` below, because a wonder is a card and the
-    // card was printing four of Circus Maximus's five points of cheer and none
-    // of The Forbidden City's writ at all. Two lines said one way each is the
-    // whole of the bargain — a copy here would be the same fact in two voices,
-    // and the one that drifts is always the copy.
-    if (def.productionBonus !== undefined && def.productionBonus.percent !== 0) {
-      const { category, percent } = def.productionBonus;
-        const toward =
-        category === 'unit' ? 'units' : category === 'wonder' ? 'wonders' : 'buildings';
-      notes.append(note(`${percentFigure(percent)}${HAMMER} toward ${toward} here`));
-    }
-    if (def.cityStat !== undefined && def.cityStat.amount !== 0) {
-      const { stat, amount } = def.cityStat;
-      notes.append(note(`${amount > 0 ? '+' : ''}${amount} city ${stat}`));
-    }
-    // **No renewal line** (the renewals axe, 2026-09-04). A card used to promise
-    // every technology that would one day make this building pay more; the rows
-    // that promised it are gone, and a building is worth what the figures above
-    // say in every empire that raises it.
-    //
-    // What a **wonder** does beyond its yields, in the vocabulary's own words —
-    // `describeCard`, the same function the offer, the collection and the slot
-    // hover call, so a wonder's clause reads exactly as a Doctrine's does. A
-    // building with no `effects` (which is every other row) adds nothing here.
-    for (const clause of describeCard(id)) {
-      // A clause names things (`ref`/`stripRefs`), so it is drawn as a
-      // descriptor rather than written as text. **Bold, never a link**: this is
-      // a hover card, and a hover card takes no pointer at all
-      // (`infoCard.ts` — `pointer-events: none`), so a keyword that offered
-      // itself as clickable here would be an affordance for a click that can
-      // never land. The star chart's card is the one that is sticky, and it is
-      // the one that links.
+    for (const clause of buildingCardClauses(id)) {
       const line = note('');
       setDescriptorText(line, clause.text, { linked: false });
-      if (clause.deferred) line.classList.add('is-deferred');
+      // `deferred` is "this half is missing", struck; `note` is "this half is
+      // here and there is something to know about it", in italics.
+      if (clause.deferred === true) line.classList.add('is-deferred');
+      if (clause.note === true) line.classList.add('is-caveat');
       notes.append(line);
-    }
-    // The standing caveat, italic rather than struck: `deferred` is "this half
-    // is missing" and `note` is "this half is here and there is something to
-    // know about it" (Hagia Sophia hands over an augur where the ratified text
-    // says a prophet). Two different things a row can say about itself, and a
-    // card that painted them alike would be telling the player a promise was
-    // broken when it was only bent.
-    if (def.note !== undefined && def.note !== '') {
-      const caveat = note(def.note);
-      caveat.classList.add('is-caveat');
-      notes.append(caveat);
-    }
-    if (isWonder(id)) {
-      notes.append(note('A wonder: one of these stands in the whole world'));
     }
     if (notes.childElementCount === 0) notes.append(note('No yields of its own'));
     box.append(notes);
@@ -3143,7 +3335,11 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     // printed exactly as given — `explainBuildingPreview`'s reconciliation line,
     // when it emits one, lands last because that is where the sim put it.
     const preview = explainBuildingPreview(getGame().state, city, id);
-    if (preview.length > 0) {
+    // Each line with its cause, as a hex's card explains a hex: "+3⚙ Smithy ·
+    // 3 worked hexes with a Mine ...", and "0 now" for a tile line that pays
+    // on no hex the town works (`buildingPayLines`).
+    const pays = buildingPayLines(getGame().state, city, id, preview);
+    if (pays.length > 0) {
       // "Would add" and the fold first (batch UX7): the row carries one mark of
       // it, and this is the whole of it, with each line's source under it.
       const fold = previewFigures(foldBuildingPreview(preview));
@@ -3156,7 +3352,11 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
         box.append(adds);
       }
       const previewList = element('ul', 'info-card-notes info-card-preview');
-      for (const line of preview) previewList.append(note(previewLineText(line)));
+      for (const text of pays) {
+        const line = note('');
+        setDescriptorText(line, text, { linked: false });
+        previewList.append(line);
+      }
       box.append(previewList);
     }
     // Why this town cannot start it, in the reducer's own sentence — "The
@@ -3235,9 +3435,18 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
    * or, for a row in the "add to queue" grid, the position it would land in.
    */
   function itemCard(city: City, item: QueueItem, index: number, built = true): HTMLElement {
-    if (item.kind === 'unit') return unitCard(city, item.id, index, built);
-    if (item.kind === 'project') return projectCard(city, item.id, index);
-    return buildingCard(city, item.id, index, built);
+    const box =
+      item.kind === 'unit'
+        ? unitCard(city, item.id, index, built)
+        : item.kind === 'project'
+          ? projectCard(city, item.id, index)
+          : buildingCard(city, item.id, index, built);
+    // The link to the item's own Compendium page (the user, 2026-11-27), under
+    // the head, where a long card cannot push it out of sight.
+    const head = box.querySelector(':scope > .info-card-head');
+    if (head !== null) head.after(entryLink(item));
+    else box.prepend(entryLink(item));
+    return box;
   }
 
   /**
@@ -6038,9 +6247,11 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     container.replaceChildren();
     // The cards over the work rail and the short-of chips' places are drawn
     // afresh below.
+    // `hideRowCard` first, so an item card's grace timer cannot outlive the
+    // card it was started for.
+    hideRowCard();
     chipCard = null;
     rowCard = null;
-    rowCardAnchor = null;
     drawnAdvice = NO_ADVICE;
     anchors = new Map();
     container.className = 'city-mode';
@@ -6090,8 +6301,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     chipCard.hidden = true;
     // And the build rows' card (batch UX7), drawn over the chips' card so a
     // row hovered under a pinned list still shows its own.
-    rowCard = element('div', 'city-row-card');
-    rowCard.hidden = true;
+    rowCard = createRowCard();
     container.append(renderBand(city, quote));
     const body = element('div', 'city-body');
     const townRail = renderTownRail(city, locked, quote);

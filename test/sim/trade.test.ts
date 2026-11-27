@@ -510,20 +510,26 @@ describe('startRoute', () => {
   it('refuses at the cap, and says how many routes there are', () => {
     const { state, home, partner, trader } = tradeWorld();
     const third = foundCityAt(state, 0, at(state, 3, 0));
-    expect(routeSlots(state, 0)).toBe(1);
+    // The Market's route and Currency's (the ruling of 2026-11-27).
+    expect(routeSlots(state, 0)).toBe(2);
     expect(applyCommand(state, send(0, trader.id, home.id, partner.id)).ok).toBe(true);
-    expect(usedRouteSlots(state, 0)).toBe(1);
-
     const second = createUnit(state, 0, 'trader', 5, 4);
+    expect(applyCommand(state, send(0, second.id, home.id, third.id)).ok).toBe(true);
+    expect(usedRouteSlots(state, 0)).toBe(2);
+
+    const extra = createUnit(state, 0, 'trader', 10, 4);
     const before = snapshotState(state);
-    const result = applyCommand(state, send(0, second.id, home.id, third.id));
-    expect(result).toEqual({ ok: false, error: 'All 1 of your trade routes are running' });
+    const result = applyCommand(state, send(0, extra.id, partner.id, third.id));
+    expect(result).toEqual({ ok: false, error: 'All 2 of your trade routes are running' });
     expect(snapshotState(state)).toBe(before);
 
-    // And with no market at all the sentence is the one that tells a player what
-    // to build.
+    // And with no market and no Currency the sentence is the one that tells a
+    // player what to build.
     home.buildings.length = 0;
-    expect(startRouteError(state, 0, second.id, home.id, third.id)).toBe(
+    const seat = playerById(state, 0)!;
+    seat.techsResearched = seat.techsResearched.filter((id) => id !== 'currency');
+    bumpRevision(state);
+    expect(startRouteError(state, 0, extra.id, partner.id, third.id)).toBe(
       'You have no trade routes — build a market',
     );
   });
@@ -791,10 +797,13 @@ describe('buyRoute', () => {
     expect(applyCommand(state, hire(0, home.id, partner.id)).ok).toBe(true);
     const third = foundCityAt(state, 0, at(state, 6, 7));
     bumpRevision(state);
-    const gated = routeStartable(state, 0, home.id, third.id);
+    // The Market's slot and Currency's (the ruling of 2026-11-27): a second
+    // hire fills the ledger.
+    expect(applyCommand(state, hire(0, home.id, third.id)).ok).toBe(true);
+    const gated = routeStartable(state, 0, partner.id, third.id);
     expect(gated).toMatch(/trade routes are running/);
     const before = snapshotState(state);
-    const result = applyCommand(state, hire(0, home.id, third.id));
+    const result = applyCommand(state, hire(0, partner.id, third.id));
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toBe(gated);
     expect(snapshotState(state)).toBe(before);
@@ -875,8 +884,9 @@ describe('a cart whose route has ended', () => {
     expect(result.ok, result.ok ? '' : result.error).toBe(true);
     expect(cart.trade).toMatchObject({ from: third.id, to: partner.id });
     expect(standsIn(cart, third)).toBe(true);
-    // And the old pair is free again, which is the whole of "re-sent".
-    expect(routeStartable(state, 0, home.id, partner.id)).toMatch(/trade routes are running/);
+    // And the old pair is free again, which is the whole of "re-sent": with
+    // Currency's slot beside the Market's (2026-11-27) it may start again.
+    expect(routeStartable(state, 0, home.id, partner.id)).toBeNull();
   });
 
   it('goes out again to a **foreign** partner, on the hire’s own terms', () => {
@@ -914,8 +924,11 @@ describe('a cart whose route has ended', () => {
 
   it('is nothing to send at all once the partner is running and the slot is spent', () => {
     const { state, home, partner, cart } = lapsed();
-    // The one slot back on the road, and one town left to send to — itself.
+    // The Market's slot back on the road, and Currency's (2026-11-27) on the
+    // reverse leg: every slot is spent.
     expect(applyCommand(state, send(0, cart.id, home.id, partner.id)).ok).toBe(true);
+    const other = createUnit(state, 0, 'trader', partner.col, partner.row);
+    expect(applyCommand(state, send(0, other.id, partner.id, home.id)).ok).toBe(true);
     expect(idleTraders(state, 0)).toEqual([]);
     expect(hasSendablePair(state, 0)).toBe(false);
   });
@@ -1736,8 +1749,10 @@ describe('route slots', () => {
     expect(explainRouteSlots(state, 0)).toEqual([
       { source: `Market · ${home.name}`, slots: 1 },
       { source: `Market · ${partner.name}`, slots: 1 },
+      // Currency's own line (the ruling of 2026-11-27), after the buildings.
+      { source: 'Technology · Currency', slots: 1 },
     ]);
-    expect(routeSlots(state, 0)).toBe(2);
+    expect(routeSlots(state, 0)).toBe(3);
   });
 
   it('adds both of Machu Picchu’s routes to the empire', () => {
@@ -2826,6 +2841,9 @@ describe('the gate is asked once and hands back what it measured', () => {
     // reason this reading stays cheap on a board with every route running.
     const { state, home, partner, trader } = tradeWorld();
     expect(applyCommand(state, send(0, trader.id, home.id, partner.id)).ok).toBe(true);
+    // Currency's slot (2026-11-27) is spent on the reverse leg.
+    const back = createUnit(state, 0, 'trader', partner.col, partner.row);
+    expect(applyCommand(state, send(0, back.id, partner.id, home.id)).ok).toBe(true);
     const second = foundCityAt(state, 0, at(state, 6, 7));
     bumpRevision(state);
     for (const line of explainRouteGates(state, 0, home.id, second.id)) {
@@ -2993,6 +3011,12 @@ describe('a route’s reach', () => {
 
     // And the slot table still binds. One market is one route, so the reverse
     // leg is refused for capacity with the waiver held and both posts standing.
+    // Currency's route (2026-11-27) is taken away here so that the Market's is
+    // the only one.
+    const seat = playerById(state, 0)!;
+    seat.techsResearched = seat.techsResearched.filter((id) => id !== 'currency');
+    bumpRevision(state);
+    expect(routeSlots(state, 0)).toBe(1);
     const trader = state.units.find((unit) => unit.ownerId === 0 && trades(unitDef(unit.type)))!;
     expect(
       applyCommand(state, {

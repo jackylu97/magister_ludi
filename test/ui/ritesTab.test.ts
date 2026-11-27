@@ -59,9 +59,11 @@ import {
   linePlan,
   newsKey,
   noteNews,
+  plateHand,
   refusedNews,
   riteChipVoice,
   ritePaysNow,
+  ritesBankElement,
   ritesCount,
   ritesTabModel,
   ringPlan,
@@ -499,6 +501,46 @@ describe('the great rite’s altar', () => {
   });
 });
 
+// --- the price on the plate (the user, 2026-11-27, docs/flags.md part D) ---------------
+
+describe('the price on the altar’s plate', () => {
+  it('says what the bank lacks for one rite, and nothing when it holds enough', () => {
+    const { state } = world();
+    const cost = riteCostFor(state, 0);
+    expect(model(state, freshRitesView()).costShortfall).toBeNull();
+    playerById(state, 0)!.faithPool = cost;
+    bumpRevision(state);
+    expect(model(state, freshRitesView()).costShortfall).toBeNull();
+    playerById(state, 0)!.faithPool = cost - 7;
+    bumpRevision(state);
+    expect(model(state, freshRitesView()).costShortfall).toBe(7);
+  });
+
+  it('shows one rite’s price while a rite is in hand, and the great rite’s while a held rite is over the altar', () => {
+    const { state, towns } = world();
+    holdHolyCity(state);
+    const rest = model(state, freshRitesView());
+    // Nothing in hand: the sun and the moon, whatever the pointer is on but a tablet.
+    expect(plateHand(rest, null)).toBe('rest');
+    expect(plateHand(rest, 'altar')).toBe('rest');
+    expect(plateHand(rest, `town:${towns[0]!.id}`)).toBe('rest');
+    // A tablet under the pointer puts its rite in hand.
+    expect(plateHand(rest, `rite:${OMEN}`)).toBe('rite');
+    const holding = model(state, held(OMEN));
+    expect(plateHand(holding, null)).toBe('rite');
+    expect(plateHand(holding, `town:${towns[0]!.id}`)).toBe('rite');
+    expect(plateHand(holding, 'best')).toBe('rite');
+    expect(plateHand(holding, 'altar')).toBe('great');
+  });
+
+  it('never puts a closed great rite in hand', () => {
+    const { state } = world();
+    const holding = model(state, held(OMEN));
+    expect(holding.altar.closed).not.toBeNull();
+    expect(plateHand(holding, 'altar')).toBe('rite');
+  });
+});
+
 // --- the geometry -----------------------------------------------------------------------
 
 /** A town's token box: its name's room, from the disc's top to the name's foot. */
@@ -802,6 +844,56 @@ describe('the drawing', () => {
     expect(byClass(later, 'rt-spent')).toEqual([]);
   });
 
+  it('prints the price of a rite on the plate, large in the faith ink, and not in the head', () => {
+    const { state } = world();
+    holdHolyCity(state);
+    const cost = riteCostFor(state, 0);
+    const great = foldGreatRiteCost(explainGreatRiteCost(state, 0));
+    // The head keeps the faith held and what comes in a turn, and no price.
+    const head = ritesBankElement(model(state, held(OMEN))) as unknown as FakeNode;
+    expect(byClass(head, 'rt-bank-price')).toEqual([]);
+    expect(byClass(head, 'rt-wax')).toEqual([]);
+    // At rest the plate has no price on it.
+    const rest = byKey(draw(state, freshRitesView(), recorder().handlers), 'altar')!;
+    expect(byClass(rest, 'rt-al-cost')).toEqual([]);
+    expect(byClass(rest, 'is-sun')).toHaveLength(1);
+    // A rite held: the price of one rite, in the faith ink, for one town.
+    const drawing = drawRitesTab(model(state, held(OMEN)), recorder().handlers);
+    const altar = byKey(drawing.element as unknown as FakeNode, 'altar')!;
+    const one = byClass(altar, 'rt-al-cost');
+    expect(one).toHaveLength(1);
+    expect(textOf(one[0]!)).toBe(`${cost}for one town`);
+    expect(byClass(one[0]!, 'rt-fig')[0]!.dataset.voice).toBe('faith');
+    expect(byClass(one[0]!, 'is-lit')).toHaveLength(1);
+    // Over the altar: the great rite's price the same way, and the kept rites it replaces.
+    const onAltar = { closest: () => altar } as unknown as Element;
+    drawing.sayFor(onAltar);
+    const both = byClass(altar, 'rt-al-cost');
+    expect(both).toHaveLength(1);
+    expect(textOf(both[0]!)).toBe(`${great}replaces none`);
+    expect(altar.dataset.hand).toBe('great');
+    // Off the altar again: one rite's price.
+    drawing.sayFor(null);
+    expect(textOf(byClass(altar, 'rt-al-cost')[0]!)).toBe(`${cost}for one town`);
+  });
+
+  it('prints what the bank lacks beside the price, in the wanting ink', () => {
+    const { state } = world();
+    const cost = riteCostFor(state, 0);
+    playerById(state, 0)!.faithPool = cost - 7;
+    bumpRevision(state);
+    const altar = byKey(draw(state, held(OMEN), recorder().handlers), 'altar')!;
+    const price = byClass(altar, 'rt-al-cost')[0]!;
+    expect(textOf(price)).toBe(`${cost}short 7`);
+    expect(byClass(price, 'wanting')).toHaveLength(1);
+  });
+
+  it('names the price of a rite on each tablet for the keyboard', () => {
+    const { state } = world();
+    const tab = draw(state, freshRitesView(), recorder().handlers);
+    expect(byKey(tab, `rite:${OMEN}`)!.attributes['aria-label']).toBe(`Omen Reading, ${riteCostFor(state, 0)} faith for one town`);
+  });
+
   it('prints no raw keyword mark anywhere on the tab', () => {
     const { state, towns } = world();
     holdHolyCity(state);
@@ -994,7 +1086,7 @@ describe('the readings the sheet keeps', () => {
 // --- a card on the price (batch DT8) -----------------------------------------------
 
 describe('under The Capitulary of Herstal', () => {
-  it('quotes the halved price in the head, on "Light the best" and on the gate’s look', () => {
+  it('quotes the halved price on the plate, on "Light the best" and on the gate’s look', () => {
     const { state } = world();
     const player = playerById(state, 0)!;
     const plain = riteCostFor(state, 0);

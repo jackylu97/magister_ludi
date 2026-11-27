@@ -383,8 +383,9 @@ describe('Send', () => {
 
   it('says there is no route free when every slot is in use', () => {
     const { state, home, near, far } = tradeWorld();
-    for (const to of [near, far]) {
-      const result = applyCommand(state, { type: 'buyRoute', playerId: 0, fromCityId: home.id, toCityId: to.id, mode: 'land' });
+    // Two Markets and Currency's route (the ruling of 2026-11-27): three slots.
+    for (const [from, to] of [[home, near], [home, far], [near, far]] as const) {
+      const result = applyCommand(state, { type: 'buyRoute', playerId: 0, fromCityId: from.id, toCityId: to.id, mode: 'land' });
       expect(result.ok, result.ok ? '' : result.error).toBe(true);
     }
     const ctx = tradeContext(state, 0);
@@ -643,17 +644,25 @@ describe('the one reading', () => {
     expect(uiSource('caravanChart.ts')).not.toMatch(/findPath|routeLegPath|readRoutes/);
   });
 
-  it('offers no route to a town the seat cannot name', () => {
-    const { state, mine, theirs } = wideWorld();
-    // Explored, so the reading has it, but never seen: no sighting, not in sight.
-    seeHex(state, 0, theirs[2]!.col, theirs[2]!.row, EXPLORED);
-    state.citySightings[0] = state.citySightings[0]!.filter((seen) => seen.cityId !== theirs[2]!.id);
+  it('offers a route to a town on explored ground out of sight, and none to a town on ground never explored', () => {
+    // The user's ruling of 2026-11-27 (`docs/flags.md` part F): "new cities
+    // and city borders should appear there".
+    const { state, theirs } = wideWorld();
+    const far = theirs[2]!;
+    // Explored and out of sight, with no sighting (founded after the seat last
+    // looked): the town is on the chart, so the book offers it.
+    seeHex(state, 0, far.col, far.row, EXPLORED);
+    state.citySightings[0] = state.citySightings[0]!.filter((seen) => seen.cityId !== far.id);
     bumpRevision(state);
-    const ctx = tradeContext(state, 0);
-    expect(ctx.reading.rows.some((row) => row.to.id === theirs[2]!.id)).toBe(true);
-    expect(ctx.rows.some((row) => row.to.id === theirs[2]!.id)).toBe(false);
-    expect(chartTowns(state, 0).some((town) => town.id === theirs[2]!.id)).toBe(false);
-    void mine;
+    let ctx = tradeContext(state, 0);
+    expect(ctx.rows.some((row) => row.to.id === far.id)).toBe(true);
+    expect(chartTowns(state, 0).some((town) => town.id === far.id)).toBe(true);
+    // Never explored: off the chart, and the book offers nothing there.
+    seeHex(state, 0, far.col, far.row, HIDDEN);
+    bumpRevision(state);
+    ctx = tradeContext(state, 0);
+    expect(ctx.rows.some((row) => row.to.id === far.id)).toBe(false);
+    expect(chartTowns(state, 0).some((town) => town.id === far.id)).toBe(false);
   });
 
   it('keeps a refused pair’s sentence for the chart to say', () => {

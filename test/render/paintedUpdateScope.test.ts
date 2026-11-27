@@ -177,10 +177,14 @@ describe('incremental renderer updates', () => {
     // The argument is only "force a bake"; whether a fog move re-bakes the static
     // shadows is decided inside the rebuild from what the layer drew, and is
     // pinned in `paintedShadowBakes.test.ts`.
+    // A town is drawn the same in sight or out of it (the user's ruling of
+    // 2026-11-27), so its hex dropping out of sight rebuilds the borders and
+    // not the towns; dropping off the chart rebuilds both.
     f.state.visibility[0]![5 * 12 + 8] = 1; f.runtime.setGameState(f.state);
-    expect(f.calls.cities).toHaveBeenCalledOnce(); expect(f.calls.cities).toHaveBeenCalledWith(false); expect(f.calls.territory).toHaveBeenCalledOnce();
+    expect(f.calls.cities).not.toHaveBeenCalled(); expect(f.calls.territory).toHaveBeenCalledOnce();
     f.state.visibility[0]![5 * 12 + 8] = 0; f.runtime.setGameState(f.state);
-    expect(f.calls.cities).toHaveBeenCalledTimes(2); expect(f.calls.cities).toHaveBeenLastCalledWith(false);
+    expect(f.calls.cities).toHaveBeenCalledOnce(); expect(f.calls.cities).toHaveBeenLastCalledWith(false);
+    expect(f.calls.territory).toHaveBeenCalledTimes(2);
   });
   it('moves a standing unit’s badge and click target to a new town and back after razing', () => {
     const {state, unit, units, runtime, calls, badgeMaterial} = fixture();

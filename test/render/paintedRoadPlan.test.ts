@@ -1,3 +1,4 @@
+import { Color } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createRenderWorldCopies, createPreparedTerrainCopies } from '../support/renderFixtures';
 import { VIEW3D } from '../../src/render3d/lookData';
@@ -26,10 +27,17 @@ function expectSamePlan(kept: GroundPlan, full: GroundPlan): void {
   for (const [cell, marks] of full) expect(kept.get(cell)).toEqual(marks);
 }
 
-/** The cells a change at `cell` can reach: the hex itself and its neighbours. */
-function reach(state: GameState, cell: number): Set<number> {
-  const tile = state.map.tiles[cell]!;
-  return new Set([cell, ...tileNeighbors(state.map, tile).map(other => tileIndex(state.map, other.col, other.row))]);
+/**
+ * The cells a change at `cell` can reach: the hex itself and the hexes up to
+ * `rings` away. A straight road reads its own links (one ring). An organic road
+ * also reads the links of its linked neighbours (two rings).
+ */
+function reach(state: GameState, cell: number, rings: number): Set<number> {
+  const near = new Set([cell]);
+  for (let ring = 0; ring < rings; ring++) for (const at of [...near]) {
+    for (const other of tileNeighbors(state.map, state.map.tiles[at]!)) near.add(tileIndex(state.map, other.col, other.row));
+  }
+  return near;
 }
 
 /** Every hex outside `near` that is in both plans holds the same marks object in both. */
@@ -51,6 +59,7 @@ describe.each([
     const state = world();
     const prepared = terrain(state.map);
     const cellAt = (col: number, row: number): number => tileIndex(state.map, col, row);
+    const rings = organic ? 2 : 1;
     let plan = planPaintedRoads(state, prepared, organic);
     expectSamePlan(plan, fullPlan(state, organic));
 
@@ -61,7 +70,7 @@ describe.each([
     let next = planPaintedRoads(state, prepared, organic);
     expectSamePlan(next, fullPlan(state, organic));
     expect(next.has(laid)).toBe(true);
-    expectKeptOutside(plan, next, reach(state, laid));
+    expectKeptOutside(plan, next, reach(state, laid, rings));
     plan = next;
 
     // A road pillaged on the east bank of the river crossing on row 7: the west
@@ -72,7 +81,7 @@ describe.each([
     next = planPaintedRoads(state, prepared, organic);
     expectSamePlan(next, fullPlan(state, organic));
     expect(next.has(bank)).toBe(false);
-    expectKeptOutside(plan, next, reach(state, bank));
+    expectKeptOutside(plan, next, reach(state, bank, rings));
     plan = next;
 
     // A town founded beside the lone road hex at (3, 10), and then a road laid
@@ -86,7 +95,7 @@ describe.each([
     next = planPaintedRoads(state, prepared, organic);
     expectSamePlan(next, fullPlan(state, organic));
     expect(next.has(founded)).toBe(true);
-    expectKeptOutside(plan, next, reach(state, founded));
+    expectKeptOutside(plan, next, reach(state, founded, rings));
     plan = next;
 
     // A road hex changes hands: the plan reads whether a hex is paved, not by whom.
@@ -108,5 +117,42 @@ describe.each([
     const other = planPaintedRoads(second, prepared, organic);
     expectSamePlan(other, fullPlan(second, organic));
     for (const [cell, marks] of other) expect(marks).not.toBe(plan.get(cell));
+  });
+});
+
+describe('the hand-drawn road line', () => {
+  const style = VIEW3D.visualTest.organicRoads;
+
+  it('is the same line for the same roads, on two boards that share nothing', () => {
+    const first = fullPlan(world(), style), second = fullPlan(world(), style);
+    expect(first.size).toBeGreaterThan(0);
+    expect(first).not.toBe(second);
+    expectSamePlan(first, second);
+  });
+
+  it('moves with each of its knobs, and with nothing else', () => {
+    const drawn = fullPlan(world(), style);
+    for (const knob of ['flow', 'wobble', 'widthVary'] as const) {
+      expect(style[knob]).toBeGreaterThan(0);
+      const plain = fullPlan(world(), { ...style, [knob]: 0 });
+      expect([...plain.keys()]).toEqual([...drawn.keys()]);
+      expect([...plain].some(([cell, marks]) => JSON.stringify(marks) !== JSON.stringify(drawn.get(cell)))).toBe(true);
+    }
+  });
+
+  it('narrows a dead end toward its tip', () => {
+    const state = world();
+    for (const tile of state.map.tiles) delete tile.road;
+    // Two road hexes side by side: each is a dead end.
+    state.map.tiles[tileIndex(state.map, 12, 10)]!.road = 0;
+    state.map.tiles[tileIndex(state.map, 13, 10)]!.road = 0;
+    const marks = fullPlan(state, { ...style, widthVary: 0, wobble: 0 }).get(tileIndex(state.map, 12, 10))!;
+    // The road's top is the quads in the two paving tones; each quad's first and last corners are the two edges at one sample.
+    const tones = new Set([new Color(style.core).getHexString(), new Color(style.core).multiplyScalar(style.slabShade).getHexString()]);
+    const widths = marks.filter(mark => mark.polygon.length === 4 && mark.heights && tones.has(mark.color.getHexString()))
+      .map(mark => Math.hypot(mark.polygon[0]![0] - mark.polygon[3]![0], mark.polygon[0]![1] - mark.polygon[3]![1]));
+    expect(widths.length).toBeGreaterThan(4);
+    expect(widths[0]!).toBeCloseTo(style.coreWidth, 3);
+    expect(widths[widths.length - 1]!).toBeLessThan(style.coreWidth * .6);
   });
 });

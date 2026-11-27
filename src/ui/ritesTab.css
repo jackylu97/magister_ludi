@@ -12,11 +12,11 @@
      2026-11-26). `religionScreen.ts` says which tab is open on the overlay
      (`data-faith-tab`).
    - The head is one row: the religion's name and its fine line, the tabs, the
-     faith held, what comes in a turn, and the price of a rite. The sheet's
-     head and body give their boxes up (`display: contents`) so their children
-     share one grid.
+     faith held, and what comes in a turn. The sheet's head and body give their
+     boxes up (`display: contents`) so their children share one grid.
    - Under it, the field (the towns and the altar), one line of words, and the
-     rail of tablets on a short ribbon (`plateRibbon.css`).
+     rail of tablets on a short ribbon (`plateRibbon.css`). The price of a rite
+     in hand is on the altar's ribbon, the plate (`plateHand` in the script).
 
    Text sizes are the role tokens of `style.css`. The few sizes the mock-up
    sets between two roles are defined on the sheet from a role token and the
@@ -221,7 +221,7 @@
   color: var(--gilt);
 }
 
-/* The bank: the faith held, what comes in a turn, and the price of a rite. */
+/* The bank: the faith held and what comes in a turn. */
 .rt-bank {
   display: flex;
   align-items: center;
@@ -242,6 +242,8 @@
   font-weight: 500;
 }
 
+/* A labelled count after the rate, with a line before it. The Spread tab
+   prints the pieces in the field in it (`spreadTab.ts`). */
 .rt-bank-price {
   display: flex;
   align-items: center;
@@ -350,17 +352,6 @@
   background-color: currentColor;
   -webkit-mask: var(--rt-mark) center / contain no-repeat;
   mask: var(--rt-mark) center / contain no-repeat;
-}
-
-.rt-wax.is-price {
-  width: calc(40 * var(--u));
-  height: calc(40 * var(--u));
-  color: #fbe9de;
-  font-family: var(--face-num);
-  font-size: var(--size-body);
-  font-weight: 600;
-  font-variant-caps: normal;
-  letter-spacing: 0;
 }
 
 .rt-wax.is-ghost {
@@ -749,6 +740,24 @@
 .rt-al-side .rt-fig {
   font-size: var(--rt-size-side);
   line-height: 1.05;
+}
+
+/* The price of what is in hand: the figure large in the faith ink, with its
+   caption beside it rather than under it, so both fit between the ribbon's
+   two rows of stars. */
+.rt-al-cost {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+
+.rt-al-side .rt-al-cost .rt-fig {
+  font-size: var(--size-title);
+  line-height: 1;
+}
+
+.rt-al-cost .rt-al-small {
+  white-space: nowrap;
 }
 
 .rt-al-side .rt-wax.is-small {

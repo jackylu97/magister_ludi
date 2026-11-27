@@ -253,6 +253,11 @@ export function planPaintedRoads(state: GameState, prepared: GameMap, organic: O
  * paved neighbours. Every other hex keeps the marks it had, the same objects.
  * Planning the whole map again took about 600 ms at a turn end at turn 130.
  *
+ * An organic road also reads the links of each hex it is linked to: the
+ * direction it crosses an edge in follows the road on both sides
+ * (`planOrganicRoads`). So an organic hex is kept with its own links and those
+ * of its linked neighbours, and a change plans again the hexes up to two away.
+ *
  * The plan comes out in cell order, as a full plan does, because the ground
  * layer merges a region's ink in the order the plan lists it.
  * `test/render/paintedRoadPlan.test.ts` holds the output equal to a full plan
@@ -284,9 +289,19 @@ function planRoadCells(state: GameState, prepared: GameMap, organic: OrganicRoad
     roadCells.set(prepared, kept);
   }
   const links: [cell: number, links: number][] = [], stale: number[] = [];
-  for (let cell = 0; cell < state.map.tiles.length; cell++) {
-    const mask = roadLinks(state, prepared, cell);
+  const masks = state.map.tiles.map((_, cell) => roadLinks(state, prepared, cell));
+  for (let cell = 0; cell < masks.length; cell++) {
+    let mask = masks[cell]!;
     if (mask < 0) continue;
+    if (organic) {
+      // Six bits for the hex, then six for each linked neighbour: 42 bits at most, exact in a number.
+      const tile = prepared.tiles[cell]!, own = mask;
+      for (let d = 0; d < 6; d++) {
+        if (!(own & (1 << d))) continue;
+        const other = neighbour(tile, prepared, d) as Tile;
+        mask = mask * 64 + masks[other.row * prepared.width + other.col]!;
+      }
+    }
     links.push([cell, mask]);
     if (kept.cells.get(cell)?.links !== mask) stale.push(cell);
   }
@@ -350,6 +365,45 @@ export interface OrganicRoadStyle {
   raised: boolean; raisedHeight: number; raisedShoulder: number; bridgeHeight: number; railHeight: number;
   /** Paving and kerbs on a raised road: the top changes tone every `slabSteps` samples by `slabShade`; a kerb stone stands on each edge every `kerbSteps` samples, less the share `kerbGaps`. */
   slabSteps: number; slabShade: number; kerbSteps: number; kerbGaps: number; kerbSize: number; kerbHeight: number; kerb: string;
+  /**
+   * The hand-drawn line (2026-11-27, `docs/flags.md` part I):
+   * - `flow`: how far the road's direction at an edge turns from square to the edge toward the line of the road on both sides, 0 to 1. `flowLimit` is the largest turn, in radians;
+   * - `wobble`: how far the line drifts sideways along its length; `wobbleLength` is the length of one drift;
+   * - `widthVary`: how much each edge of the road moves in and out, as a share of half the width;
+   * - `taperTip`: the share of the width a dead end keeps at its tip; `taperLength` is the share of the last hex the taper takes.
+   */
+  flow: number; flowLimit: number; wobble: number; wobbleLength: number; widthVary: number; taperTip: number; taperLength: number;
+}
+
+/** A unit vector along `v`, or zero for a zero vector. */
+function unit(v: Point): Point {
+  const l = Math.hypot(v[0], v[1]);
+  return l ? [v[0] / l, v[1] / l] : [0, 0];
+}
+
+/**
+ * Two slow waves that make a hand-drawn line uneven: `drift` moves a point of
+ * the road's line, and `swell` scales the width at a point of its edge.
+ *
+ * Both read the world position only, so two hexes that share a crossing point
+ * get the same answer there, and the line and its edges join with no step. The
+ * waves repeat exactly once round the map (`period`), so the join also holds
+ * over the wrap seam. The phases are fixed hashes: the line is the same on
+ * every machine and after every rebuild.
+ */
+function handDrawn(period: number, length: number): { drift: (p: Point) => Point; swell: (p: Point) => number } {
+  const turn = 2 * Math.PI, phase = (stream: number): number => hashUnit(977, 31, stream) * turn;
+  // A wave of about `length * scale`, at `lean` to the x axis, with a whole number of crests round the map.
+  const wave = (scale: number, lean: number, stream: number): ((p: Point) => number) => {
+    const kx = turn * Math.max(1, Math.round(period / (length * scale))) / period, kz = turn * lean / (length * scale), at = phase(stream);
+    return (p) => Math.sin(p[0] * kx + p[1] * kz + at);
+  };
+  const ax = wave(1, .7, 1), bx = wave(.47, -1.3, 2), az = wave(1.15, -.6, 3), bz = wave(.53, 1.2, 4);
+  const aw = wave(.8, 1.1, 5), bw = wave(.37, -.9, 6);
+  return {
+    drift: (p) => [ax(p) * .65 + bx(p) * .35, az(p) * .65 + bz(p) * .35],
+    swell: (p) => aw(p) * .6 + bw(p) * .4,
+  };
 }
 
 /**
@@ -371,6 +425,16 @@ export interface OrganicRoadStyle {
  *   wander is nothing at both ends;
  * - a link over a river edge gets a small plank bridge. The road crosses the
  *   edge square to it, so it meets the river at a right angle.
+ *
+ * The hand-drawn line (2026-11-27, the user: "let's have them also look hand
+ * drawn and approximate"):
+ * - at a dry edge the road does not cross square. It turns toward the line
+ *   between the road's far point in this hex and its far point in the next
+ *   (`flow`), as a Catmull-Rom curve does, so a road that zigzags over the
+ *   hexes runs as one line. Both hexes work out the same direction;
+ * - the whole line drifts sideways by a slow wave, and each edge of the road
+ *   moves in and out by another (`handDrawn`), so the width is uneven;
+ * - a dead end narrows to a point and has no round cap.
  * A road still reads as joined or not joined: a link is drawn exactly where the
  * old spoke was, and nowhere else.
  */
@@ -378,11 +442,15 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
   const result: GroundPlan = new Map();
   const width = prepared.width;
   const bed = new Color(style.bed), core = new Color(style.core), plank = new Color(style.bridge), rail = new Color(style.rail);
-  for (const cell of cells) {
-    const original = state.map.tiles[cell]!, tile = prepared.tiles[cell]!;
-    if (original.road === undefined || water(original)) continue;
-    const c = centre(tile) as { x: number; z: number };
-    const links: { d: number; at: Point; inward: Point; other: Tile }[] = [];
+  const hand = handDrawn(root3 * width, style.wobbleLength);
+  // A hex's links, each with its crossing point measured from the hex's own centre.
+  type Spoke = { d: number; other: Tile; otherCell: number; rel: Point };
+  const spokes = new Map<number, Spoke[]>();
+  const spokesOf = (cell: number): Spoke[] => {
+    let list = spokes.get(cell);
+    if (list) return list;
+    list = [];
+    const tile = prepared.tiles[cell]!;
     for (let d = 0; d < 6; d++) {
       const other = neighbour(tile, prepared, d) as Tile | null;
       if (!other) continue;
@@ -392,27 +460,71 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
       // One crossing point for both hexes: the shift is a hash of the pair and
       // runs along the edge in the lower cell's sense.
       const shift = hashSigned(Math.min(cell, otherCell), Math.max(cell, otherCell), 911) * style.edgeShift * (cell < otherCell ? 1 : -1);
-      links.push({ d, other, inward: [-dx, -dz], at: [c.x + dx * apothem - dz * shift, c.z + dz * apothem + dx * shift] });
+      list.push({ d, other, otherCell, rel: [dx * apothem - dz * shift, dz * apothem + dx * shift] });
     }
-    const curves: Point[][] = [], caps: Point[] = [];
+    spokes.set(cell, list);
+    return list;
+  };
+  // The two links of a hex that turn least: its through road.
+  const throughPair = (links: readonly { d: number }[]): [number, number] => {
+    let best: [number, number] = [0, 1], widest = -1;
+    for (let i = 0; i < links.length; i++) for (let j = i + 1; j < links.length; j++) {
+      const turn = Math.min(Math.abs(links[i]!.d - links[j]!.d), 6 - Math.abs(links[i]!.d - links[j]!.d));
+      if (turn > widest) { widest = turn; best = [i, j]; }
+    }
+    return best;
+  };
+  // Where the road that enters a hex by link `d` goes: the other end of a plain
+  // road or of the through road, and the middle of the hex for a dead end or a branch.
+  const farEnd = (links: readonly Spoke[], d: number): Point => {
+    if (links.length === 2) return (links[0]!.d === d ? links[1]! : links[0]!).rel;
+    if (links.length > 2) {
+      const [i, j] = throughPair(links);
+      if (links[i]!.d === d) return links[j]!.rel;
+      if (links[j]!.d === d) return links[i]!.rel;
+    }
+    return [0, 0];
+  };
+  for (const cell of cells) {
+    const original = state.map.tiles[cell]!, tile = prepared.tiles[cell]!;
+    if (original.road === undefined || water(original)) continue;
+    const c = centre(tile) as { x: number; z: number };
+    const links: { d: number; at: Point; inward: Point; heading: Point; other: Tile }[] = [];
+    const mine = spokesOf(cell);
+    for (const spoke of mine) {
+      const d = spoke.d, angle = d * Math.PI / 3, dx = Math.cos(angle), dz = Math.sin(angle);
+      // The direction the road leaves this hex in. Square to the edge at a
+      // river, where a bridge stands. At a dry edge it turns toward the line
+      // from this hex's far point to the next hex's far point.
+      let out: Point = [dx, dz];
+      const back = (d + 3) % 6, theirs = spokesOf(spoke.otherCell), their = theirs.find((one) => one.d === back);
+      const river = ((tile.riverEdges ?? 0) & (1 << d)) !== 0 || ((spoke.other.riverEdges ?? 0) & (1 << back)) !== 0;
+      if (their && !river && style.flow > 0) {
+        const near = farEnd(mine, d), far = farEnd(theirs, back);
+        // Each hex measures in its own frame, so the map's wrap does not enter. The other hex adds the same two vectors, negated.
+        const here = unit([spoke.rel[0] - near[0], spoke.rel[1] - near[1]]), there = unit([far[0] - their.rel[0], far[1] - their.rel[1]]);
+        const chord = unit([here[0] + there[0], here[1] + there[1]]);
+        const mixed = unit([dx * (1 - style.flow) + chord[0] * style.flow, dz * (1 - style.flow) + chord[1] * style.flow]);
+        const turn = Math.max(-style.flowLimit, Math.min(style.flowLimit, Math.atan2(dx * mixed[1] - dz * mixed[0], dx * mixed[0] + dz * mixed[1])));
+        out = [dx * Math.cos(turn) - dz * Math.sin(turn), dx * Math.sin(turn) + dz * Math.cos(turn)];
+      }
+      links.push({ d, other: spoke.other, inward: [-dx, -dz], heading: [-out[0], -out[1]], at: [c.x + spoke.rel[0], c.z + spoke.rel[1]] });
+    }
+    let curves: Point[][] = [], caps: Point[] = [];
     const lean = hashSigned(tile.col, tile.row, 921) * style.wander;
     const pull = style.pull * apothem;
-    const along = (a: { at: Point; inward: Point }, b: { at: Point; inward: Point }): Point[] =>
-      bezier(a.at, [a.at[0] + a.inward[0] * pull, a.at[1] + a.inward[1] * pull],
-        [b.at[0] + b.inward[0] * pull, b.at[1] + b.inward[1] * pull], b.at, style.step, lean);
+    const along = (a: { at: Point; heading: Point }, b: { at: Point; heading: Point }): Point[] =>
+      bezier(a.at, [a.at[0] + a.heading[0] * pull, a.at[1] + a.heading[1] * pull],
+        [b.at[0] + b.heading[0] * pull, b.at[1] + b.heading[1] * pull], b.at, style.step, lean);
     if (links.length === 0) caps.push([c.x, c.z]);
     else if (links.length === 1) {
       // A road that ends here: into the hex, a little past its middle.
       const link = links[0]!, end: Point = [c.x - link.inward[0] * .08, c.z - link.inward[1] * .08];
-      curves.push(bezier(link.at, [link.at[0] + link.inward[0] * pull, link.at[1] + link.inward[1] * pull], end, end, style.step, lean));
+      curves.push(bezier(link.at, [link.at[0] + link.heading[0] * pull, link.at[1] + link.heading[1] * pull], end, end, style.step, lean));
       caps.push(end);
     } else {
       // The straightest pair is the through road.
-      let best: [number, number] = [0, 1], widest = -1;
-      for (let i = 0; i < links.length; i++) for (let j = i + 1; j < links.length; j++) {
-        const turn = Math.min(Math.abs(links[i]!.d - links[j]!.d), 6 - Math.abs(links[i]!.d - links[j]!.d));
-        if (turn > widest) { widest = turn; best = [i, j]; }
-      }
+      const best = throughPair(links);
       const a = links[best[0]]!, b = links[best[1]]!, main = along(a, b);
       curves.push(main);
       for (let i = 0; i < links.length; i++) {
@@ -424,10 +536,15 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         const s = toB ? style.forkAt : 1 - style.forkAt, at = pointOn(main, s), ahead = pointOn(main, toB ? Math.min(1, s + .05) : Math.max(0, s - .05));
         const tx = ahead[0] - at[0], tz = ahead[1] - at[1], tl = Math.hypot(tx, tz) || 1;
         const reach = style.forkPull;
-        curves.push(bezier(branch.at, [branch.at[0] + branch.inward[0] * pull, branch.at[1] + branch.inward[1] * pull],
+        curves.push(bezier(branch.at, [branch.at[0] + branch.heading[0] * pull, branch.at[1] + branch.heading[1] * pull],
           [at[0] - tx / tl * reach, at[1] - tz / tl * reach], at, style.step, 0));
       }
     }
+    // The drift moves every point by what the wave says at its own place, so a
+    // branch still ends on the through road and two hexes still meet at an edge.
+    const drifted = (p: Point): Point => { const by = hand.drift(p); return [p[0] + by[0] * style.wobble, p[1] + by[1] * style.wobble]; };
+    curves = curves.map((curve) => curve.map(drifted)); caps = caps.map(drifted);
+    const deadEnd = links.length === 1;
     const marks: Mark[] = [];
     // A worn track, built from five stacked bands: a dusty shoulder where the
     // traffic has thinned the grass, the dark bed, the pale trodden core, two
@@ -497,6 +614,15 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
           return [-dz / l, dx / l] as Point;
         });
         const at = (k: number, across: number): Point => [curve[k]![0] + normal[k]![0] * across, curve[k]![1] + normal[k]![1] * across];
+        // Each edge has its own width at each sample: the swell at the edge's
+        // own place, and a dead end's taper over its last stretch.
+        const taper = (k: number): number => {
+          if (!deadEnd) return 1;
+          const t = Math.max(0, Math.min(1, (k / last - (1 - style.taperLength)) / Math.max(1e-6, style.taperLength)));
+          return 1 - (1 - style.taperTip) * t * t * (3 - 2 * t);
+        };
+        const halves = [1, -1].map((side) => curve.map((_, k) => half * taper(k) * (1 + style.widthVary * hand.swell(at(k, side * half)))));
+        const halfOf = (k: number, side: number): number => halves[side > 0 ? 0 : 1]![k]!;
         // Each side falls from the road's edge at one fixed slope until it
         // meets the ground. With one slope everywhere, the four corners of a
         // side's face lie in one plane, so its two triangles take the same
@@ -507,7 +633,7 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         const falls = [1, -1].map((side) => {
           let fall = curve.map((_, k) => {
             let t = Math.max(top - foot, line[k]! + top - ground[k]! - foot);
-            for (let pass = 0; pass < 4; pass++) t = Math.max(top - foot, line[k]! + top - foot - groundAt(at(k, side * (half + t * run))));
+            for (let pass = 0; pass < 4; pass++) t = Math.max(top - foot, line[k]! + top - foot - groundAt(at(k, side * (halfOf(k, side) + t * run))));
             return t;
           });
           // The longest fall nearby, then smoothed, so the foot never hangs above the ground and never jumps.
@@ -516,14 +642,14 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
           return fall;
         });
         const fallOf = (k: number, side: number): number => falls[side > 0 ? 0 : 1]![k]!;
-        const reach = (k: number, side = 1): number => half + fallOf(k, side) * run;
+        const reach = (k: number, side = 1): number => halfOf(k, side) + fallOf(k, side) * run;
         const footOf = (k: number, side: number): number => line[k]! + top - fallOf(k, side);
         for (let k = 0; k < last; k++) {
           const ha = line[k]! + top, hb = line[k + 1]! + top;
           // Paving: the top changes between two close tones every few steps, so the road reads as laid slabs.
           const slab = Math.floor(k / Math.max(1, style.slabSteps)), tone = hashUnit(tile.col * 31 + index, tile.row * 17 + slab, 931) > .5 ? core : coreDeep;
-          quad([at(k, half), at(k + 1, half), at(k + 1, -half), at(k, -half)], [ha, hb, hb, ha], tone);
-          for (const side of [1, -1]) quad([at(k, side * reach(k, side)), at(k + 1, side * reach(k + 1, side)), at(k + 1, side * half), at(k, side * half)],
+          quad([at(k, halfOf(k, 1)), at(k + 1, halfOf(k + 1, 1)), at(k + 1, -halfOf(k + 1, -1)), at(k, -halfOf(k, -1))], [ha, hb, hb, ha], tone);
+          for (const side of [1, -1]) quad([at(k, side * reach(k, side)), at(k + 1, side * reach(k + 1, side)), at(k + 1, side * halfOf(k + 1, side)), at(k, side * halfOf(k, side))],
             [footOf(k, side), footOf(k + 1, side), hb, ha], bed, [turf, turf, bed, bed]);
         }
         // Kerb stones: a small pale stone on each edge every few steps, set a little into the road.
@@ -531,7 +657,7 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         for (let k = Math.floor(every / 2); k < last; k += every) for (const side of [1, -1]) {
           if (hashUnit(tile.col * 13 + k, tile.row * 7 + index, side > 0 ? 941 : 942) < style.kerbGaps) continue;
           const a = curve[Math.max(0, k - 1)]!, b = curve[Math.min(last, k + 1)]!, dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
-          const tx = dx / l * style.kerbSize / 2, tz = dz / l * style.kerbSize / 2, out = at(k, side * (half + style.kerbSize * .55)), inn = at(k, side * (half - style.kerbSize * .25));
+          const tx = dx / l * style.kerbSize / 2, tz = dz / l * style.kerbSize / 2, out = at(k, side * (halfOf(k, side) + style.kerbSize * .55)), inn = at(k, side * (halfOf(k, side) - style.kerbSize * .25));
           const low = line[k]! + top - .004, high = line[k]! + top + style.kerbHeight;
           const p0: Point = [inn[0] - tx, inn[1] - tz], p1: Point = [inn[0] + tx, inn[1] + tz], p2: Point = [out[0] + tx, out[1] + tz], p3: Point = [out[0] - tx, out[1] - tz];
           quad([p0, p1, p2, p3], [high, high, high, high], kerb);
@@ -539,10 +665,12 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         }
       });
       const disc = (x: number, z: number, radius: number): Point[] => Array.from({ length: style.capSides }, (_, i) => [x + Math.cos(i * 2 * Math.PI / style.capSides) * radius, z + Math.sin(i * 2 * Math.PI / style.capSides) * radius] as Point);
+      // A dead end has tapered to its tip, so its cap is the tip's size; a lone road hex keeps the full round patch.
+      const tip = deadEnd ? half * style.taperTip : half, skirt = deadEnd ? (top - foot) * (style.sideRun ?? wide / Math.max(.001, top - foot)) : wide;
       for (const [x, z] of caps) {
         const level = groundAt([x, z]);
-        marks.push({ ...marking(disc(x, z, half + wide), '#ffffff', foot), color: bed } as Mark);
-        marks.push({ ...marking(disc(x, z, half), '#ffffff', 0), color: core, deck: level + top } as Mark);
+        marks.push({ ...marking(disc(x, z, tip + skirt), '#ffffff', foot), color: bed } as Mark);
+        marks.push({ ...marking(disc(x, z, tip), '#ffffff', 0), color: core, deck: level + top } as Mark);
       }
     } else
     for (const [offset, half, color, lift, wander, capped] of bands) {

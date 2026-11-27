@@ -1344,7 +1344,7 @@ describe('badges in the units layer', () => {
  * The rule is the banner's own gate clause for clause (`banneredTownCells`), so
  * what is asserted here is the two halves that could drift: a piece on the town
  * hex loses the furniture, a piece on the hex *beside* it keeps every bit of it,
- * and a remembered town — whose plate carries no row — is not a town for this
+ * and a town out of sight — whose plate carries no row — is not a town for this
  * purpose at all.
  */
 describe('the piece standing in a town wears no roundel', () => {
@@ -1535,17 +1535,17 @@ describe('the piece standing in a town wears no roundel', () => {
   });
 
   /**
-   * **The gate is watched, never merely explored.** A remembered town's plate
-   * carries no row at all (an army is not something a chart remembers), so a
-   * piece drawn on one keeps the tag naming it — and, since a piece is only
-   * drawn where the seat is watching, the case is unreachable in play and is
-   * pinned as a property of the helper rather than of a build.
+   * **The gate is in sight, never merely explored.** The banner of a town out
+   * of sight carries no row at all (pieces are hidden out of sight), so a piece
+   * drawn on one keeps the tag naming it — and, since a piece is only drawn
+   * where the seat is watching, the case is unreachable in play and is pinned
+   * as a property of the helper rather than of a build.
    */
   it('counts only the towns this seat is watching', () => {
     const game = board();
     const town = foundCityAt(game, 0, getTileAt(game.map, 4, 4)!);
     expect(banneredTownCells(game, 0).has(tileIndex(game.map, town.col, town.row))).toBe(true);
-    // Explored and not watched: no banner facts, so nothing to suppress.
+    // Explored and not in sight: the banner carries no row, so nothing to suppress.
     const seen = game.visibility[0]!;
     for (let i = 0; i < seen.length; i += 1) seen[i] = EXPLORED;
     bumpRevision(game);

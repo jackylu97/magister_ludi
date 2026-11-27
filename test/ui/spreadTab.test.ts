@@ -17,12 +17,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { applyCommand } from '../../src/sim/commands';
 import { hasMetSeat } from '../../src/sim/diplomacy';
+import { foundCityAt } from '../../src/sim/cities';
 import { getTileAt, tileIndex } from '../../src/sim/map';
 import { explainPurchaseCost, purchaseError } from '../../src/sim/purchase';
 import { explainPressureBySource, foldPressureBySource, holySites } from '../../src/sim/religion';
 import { type City, type GameState, bumpRevision, playerById } from '../../src/sim/state';
 import { UNIT_TYPE_IDS, unitDef } from '../../src/sim/unitData';
 import { EXPLORED, HIDDEN, VISIBLE } from '../../src/sim/visibility';
+import { cityDisplayName } from '../../src/ui/cityDisplay';
 import { readableInk, religionInk } from '../../src/ui/faithWorld';
 import {
   SPREAD_WORDS,
@@ -64,13 +66,13 @@ function lagashInSight(state: GameState, lagash: City): void {
   bumpRevision(state);
 }
 
-/** Lagash only remembered by seat 0: explored, out of sight, and sighted once. */
-function lagashRemembered(state: GameState, lagash: City): void {
+/**
+ * Lagash out of seat 0's sight on ground it has explored, with no sighting of
+ * it at all: a town founded after the seat last looked.
+ */
+function lagashOutOfSight(state: GameState, lagash: City): void {
   see(state, lagash.col, lagash.row, EXPLORED);
-  state.citySightings[0] = [
-    ...(state.citySightings[0] ?? []).filter((one) => one.cityId !== lagash.id),
-    { cityId: lagash.id, col: lagash.col, row: lagash.row, name: lagash.name, ownerId: lagash.ownerId },
-  ];
+  state.citySightings[0] = (state.citySightings[0] ?? []).filter((one) => one.cityId !== lagash.id);
   bumpRevision(state);
 }
 
@@ -94,7 +96,6 @@ describe('the chart’s towns follow the fog rule', () => {
     for (const city of [uruk, eridu, ur]) {
       const town = world.towns.find((one) => one.id === city.id)!;
       expect(town.mine).toBe(true);
-      expect(town.watched).toBe(true);
       expect(town.ring).toBe(readableInk(state, 0));
       expect(town.population).toBe(city.population);
     }
@@ -110,29 +111,57 @@ describe('the chart’s towns follow the fog rule', () => {
     lagashInSight(state, lagash);
     const town = spreadWorld(state, 0).towns.find((one) => one.id === lagash.id)!;
     expect(town.mine).toBe(false);
-    expect(town.watched).toBe(true);
     expect(town.population).toBe(lagash.population);
     expect(town.majority).toBe(ours.id);
     expect(town.ring).toBe(readableInk(state, 1));
   });
 
-  it('shows a remembered town by name only, with your own faith’s pressure and none of the town’s own lines', () => {
+  it('shows a town out of sight whole, never sighted or not: its citizens, its followers and every pressure on it', () => {
+    // The user's ruling of 2026-11-27 (`docs/flags.md` part F): "The star chart
+    // should show the relevant religion stats of rival cities, and their
+    // religious pressure should just show on the chart even when they're not
+    // visible. new cities should appear here too."
     const { state, lagash, ours, theirs } = faithTabsWorld();
     theirSiteOnLagash(state, lagash, theirs);
-    lagashRemembered(state, lagash);
+    lagash.followers = { [ours.id]: 1, [theirs.id]: 2 };
+    lagashInSight(state, lagash);
+    const inSight = spreadWorld(state, 0);
+    lagashOutOfSight(state, lagash);
     const world = spreadWorld(state, 0);
     const town = world.towns.find((one) => one.id === lagash.id)!;
-    expect(town.watched).toBe(false);
-    expect(town.population).toBeNull();
-    expect(town.majority).toBeNull();
-    expect(town.followers).toEqual([]);
+    expect(town.name).toBe(cityDisplayName(state, lagash));
+    expect(town.population).toBe(lagash.population);
+    expect(town.majority).toBe(theirs.id);
+    expect(town.followers).toEqual([
+      { religion: ours.id, count: 1 },
+      { religion: theirs.id, count: 2 },
+    ]);
+    expect(town.label).not.toMatch(/last seen/i);
+    // Every religion, every line, the town's own included: what it shows in sight.
     const rows = world.pressure.get(lagash.id)!;
-    expect(rows.map((row) => row.religion)).toEqual([ours.id]);
-    expect(rows[0]!.following).toBeNull();
-    expect(rows[0]!.extras).toEqual([]);
+    expect(rows.map((row) => row.religion)).toContain(theirs.id);
+    expect(rows.find((row) => row.religion === theirs.id)!.following).toBe(2);
+    expect(rows).toEqual(inSight.pressure.get(lagash.id));
+    expect(world.towns.find((one) => one.id === lagash.id)).toEqual(inSight.towns.find((one) => one.id === lagash.id));
   });
 
-  it('leaves out a town the seat has never found', () => {
+  it('shows a town founded on explored ground out of sight, with its religion', () => {
+    const { state, theirs } = faithTabsWorld();
+    // Explored once, out of sight now, and empty when seat 0 last looked.
+    see(state, 14, 2, EXPLORED);
+    const nina = foundCityAt(state, 1, getTileAt(state.map, 14, 2)!);
+    nina.population = 3;
+    nina.followers = { [theirs.id]: 2 };
+    bumpRevision(state);
+    expect(state.citySightings[0]!.some((one) => one.cityId === nina.id)).toBe(false);
+    const town = spreadWorld(state, 0).towns.find((one) => one.id === nina.id)!;
+    expect(town).toBeDefined();
+    expect(town.population).toBe(3);
+    expect(town.majority).toBe(theirs.id);
+    expect(town.star).toBe(religionInk(state, theirs));
+  });
+
+  it('leaves out a town on ground the seat has never explored', () => {
     const { state, lagash } = faithTabsWorld();
     see(state, lagash.col, lagash.row, HIDDEN);
     state.citySightings[0] = (state.citySightings[0] ?? []).filter((one) => one.cityId !== lagash.id);
@@ -165,24 +194,27 @@ describe('the lines of pressure', () => {
     }
   });
 
-  it('draws a rival’s line only where the seat sees both its ends', () => {
+  it('draws a rival’s line out of sight, and none from a town on ground never explored', () => {
     const { state, lagash, uruk, theirs } = faithTabsWorld();
     theirSiteOnLagash(state, lagash, theirs);
+    const rival = (world: ReturnType<typeof spreadWorld>): boolean =>
+      world.lines.some((one) => one.from === lagash.id && one.to === uruk.id && one.religion === theirs.id);
     lagashInSight(state, lagash);
-    const seen = spreadWorld(state, 0);
-    expect(seen.lines.some((one) => one.from === lagash.id && one.to === uruk.id && one.religion === theirs.id)).toBe(true);
-    lagashRemembered(state, lagash);
-    const remembered = spreadWorld(state, 0);
-    expect(remembered.lines.some((one) => one.religion === theirs.id && one.from === lagash.id)).toBe(false);
-    // Uruk's card still says what presses it, and from where.
-    const row = remembered.pressure.get(uruk.id)!.find((one) => one.religion === theirs.id)!;
-    expect(row.sources.map((one) => one.from)).toEqual([lagash.name]);
-    for (const line of remembered.lines) {
-      if (line.religion === theirs.id) {
-        const from = remembered.towns.find((one) => one.id === line.from)!;
-        const to = remembered.towns.find((one) => one.id === line.to)!;
-        expect(from.watched && to.watched).toBe(true);
-      }
+    expect(rival(spreadWorld(state, 0))).toBe(true);
+    // Out of sight: the line stays (the ruling of 2026-11-27).
+    lagashOutOfSight(state, lagash);
+    expect(rival(spreadWorld(state, 0))).toBe(true);
+    // Never explored: Lagash is off the chart, so there is no line, and Uruk's
+    // card still says what presses it, from a town not seen.
+    see(state, lagash.col, lagash.row, HIDDEN);
+    bumpRevision(state);
+    const hidden = spreadWorld(state, 0);
+    expect(hidden.lines.some((one) => one.from === lagash.id)).toBe(false);
+    const row = hidden.pressure.get(uruk.id)!.find((one) => one.religion === theirs.id)!;
+    expect(row.sources.map((one) => one.from)).toEqual([SPREAD_WORDS.unseenTown]);
+    for (const line of hidden.lines) {
+      expect(hidden.towns.some((one) => one.id === line.from)).toBe(true);
+      expect(hidden.towns.some((one) => one.id === line.to)).toBe(true);
     }
   });
 
@@ -366,9 +398,9 @@ describe('the drawing', () => {
     };
   }
 
-  it('draws your town with a thick ring in your colour and a star in its religion’s, and a remembered town hollow', () => {
+  it('draws your town with a thick ring in your colour and a star in its religion’s, and a town out of sight the same way', () => {
     const { state, uruk, lagash } = faithTabsWorld();
-    lagashRemembered(state, lagash);
+    lagashOutOfSight(state, lagash);
     const world = spreadWorld(state, 0);
     const pressed: number[] = [];
     const own = drawTownMark(world.towns.find((one) => one.id === uruk.id)!, (id) => pressed.push(id)) as unknown as FakeNode;
@@ -379,10 +411,12 @@ describe('the drawing', () => {
     expect(own.attributes['aria-label']).toContain('yours');
     fire(own, 'click');
     expect(pressed).toEqual([uruk.id]);
+    // Out of sight, Lagash is drawn as it would be in sight: no hollow ring,
+    // and the star of the religion it follows.
     const far = drawTownMark(world.towns.find((one) => one.id === lagash.id)!, () => undefined) as unknown as FakeNode;
-    expect(far.className).toContain('is-remembered');
-    expect(byClass(far, 'sp-star')).toHaveLength(0);
-    expect(byClass(far, 'sp-dot')).toHaveLength(1);
+    expect(far.className).not.toContain('is-remembered');
+    expect(byClass(far, 'sp-star')).toHaveLength(1);
+    expect(byClass(far, 'sp-dot')).toHaveLength(0);
   });
 
   it('draws the rail as buttons, a shut one with its reason, and a held one pressed', () => {

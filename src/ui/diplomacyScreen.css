@@ -34,10 +34,14 @@
   --dp-throw: #0e0c10;
   --dp-paper: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
   /* The offer's purple and the proposal's blue: far apart in hue, so the two
-     states are never confused (the user, 2026-11-26). */
-  --dp-offer: #6b2f93;
+     states are never confused (the user, 2026-11-26). Both are muted, a little
+     less saturated and a little darker, with the same hue (the user,
+     2026-11-27: "slightly desaturate and darken the color"). The two cloths
+     under `.dp-table[data-ground]` and the offer's edge are muted the same way.
+     These tokens are this screen's own; no other screen reads them. */
+  --dp-offer: #5e327b;
   --dp-offer-lit: #dcbcf2;
-  --dp-blue: #2a62a6;
+  --dp-blue: #2e578a;
 
   position: relative;
   display: flex;
@@ -263,10 +267,12 @@
 
 /* Both portraits are the same size in each state, and never wider than
    360 px: the pictures are 720 by 960, so on a 2x screen that is all they
-   hold (the user, 2026-11-26). */
+   hold (the user, 2026-11-26). The user, 2026-11-27: "make the leader
+   banners on the two sides slightly larger", so both sizes are about 14 per
+   cent larger than the mock-up's 66 and 132. */
 .dp-seat .dp-portrait {
   flex: none;
-  width: calc(66 * var(--u));
+  width: calc(75 * var(--u));
   max-width: 360px;
   max-height: none;
   aspect-ratio: 3 / 4;
@@ -293,7 +299,7 @@
 }
 
 [data-mode='letter'] .dp-seat .dp-portrait {
-  width: min(calc(132 * var(--u)), 100%);
+  width: min(calc(150 * var(--u)), 100%);
 }
 
 [data-mode='letter'] .dp-who {
@@ -605,11 +611,6 @@
   font: 700 var(--size-name) / 1 var(--face-num);
 }
 
-/* A good the other side holds only on loan: drawn faint, still pressable. */
-.dp-tok.is-greyed .dp-tok-disc {
-  opacity: 0.6;
-}
-
 /* A good the reducer refuses: struck, and a press says why. */
 .dp-tok.is-refused .dp-tok-disc {
   filter: grayscale(1);
@@ -799,14 +800,14 @@
 .dp-table[data-ground='offer'] {
   background:
     radial-gradient(circle, rgba(236, 193, 84, 0.32) 0 1px, transparent 1.6px) 0 0 / 22px 22px,
-    linear-gradient(#3a1a50, #26103a);
+    linear-gradient(#311b41, #21112f);
 }
 
 /* Your proposal: blue, with a fine diagonal weave. */
 .dp-table[data-ground='proposal'] {
   background:
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 9px),
-    linear-gradient(#17406f, #0e2a4d);
+    linear-gradient(#1b395a, #11253e);
 }
 
 /* A war: red. */
@@ -865,7 +866,7 @@
   bottom: auto;
   flex: none;
   height: calc(13 * var(--u));
-  background: #24102f;
+  background: #1f1128;
 }
 
 .dp-mid {
@@ -1511,7 +1512,39 @@
   box-shadow: none;
 }
 
-.dp-court:hover .dp-face {
+/* A court's banner on the list (`courtBanner`, the user, 2026-11-27): the
+   game's banner shape on the 64 by 80 grid of `src/art/leaderBanners.ts`, cut
+   from the seat's colour, with the charge masked in the banner's ink where the
+   art module puts it (a 64 square, 5 units down). */
+.dp-banner {
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(40 * var(--u));
+  aspect-ratio: 64 / 80;
+  filter: drop-shadow(2px 2px 0 var(--dp-throw));
+  transition: transform 0.12s;
+}
+
+.dp-banner-field {
+  position: absolute;
+  inset: 0;
+  background: var(--court, #56505a);
+  clip-path: polygon(4.69% 2.5%, 95.31% 2.5%, 95.31% 81.25%, 50% 98.75%, 4.69% 81.25%);
+}
+
+.dp-banner-mark {
+  position: absolute;
+  top: 6.25%;
+  left: 0;
+  width: 100%;
+  height: 80%;
+  background: var(--metal);
+  -webkit-mask: var(--charge) center / contain no-repeat;
+  mask: var(--charge) center / contain no-repeat;
+}
+
+.dp-court:hover .dp-banner {
   transform: translateY(-2px);
 }
 
@@ -1519,11 +1552,14 @@
   color: var(--parchment);
 }
 
-.dp-court[aria-selected='true'] .dp-face {
-  box-shadow:
-    0 0 0 2px #161318,
-    0 0 0 4px var(--y-gold-lit),
-    3px 3px 0 var(--dp-throw);
+/* The chosen court: a gilt edge round the banner's own shape, then its throw. */
+.dp-court[aria-selected='true'] .dp-banner {
+  filter:
+    drop-shadow(2px 0 0 var(--y-gold-lit))
+    drop-shadow(-2px 0 0 var(--y-gold-lit))
+    drop-shadow(0 2px 0 var(--y-gold-lit))
+    drop-shadow(0 -2px 0 var(--y-gold-lit))
+    drop-shadow(2px 2px 0 var(--dp-throw));
 }
 
 .dp-court-name {

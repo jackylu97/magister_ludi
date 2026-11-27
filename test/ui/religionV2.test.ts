@@ -329,10 +329,10 @@ describe('the religious agents’ sheet', () => {
   it('asks the seat’s own question in front of every one of them', () => {
     // `chopBlocker`'s split: this client's question first, the act's delegated
     // whole. Three prophet rows (the rite over the realm left the prophet on
-    // 2026-11-26), the apostle's three and its building relic, the apostle's
-    // planting row under The Abbeys (Devotion batch DV7) and the inquisitor's
-    // one — every row, one `ended ??`.
-    expect(rows.match(/ended \?\?/g) ?? []).toHaveLength(9);
+    // 2026-11-26), the apostle's three and its building relic, its mission
+    // (2026-11-27), the apostle's planting row under The Abbeys (Devotion
+    // batch DV7) and the inquisitor's one — every row, one `ended ??`.
+    expect(rows.match(/ended \?\?/g) ?? []).toHaveLength(10);
   });
 
   it('is offered only to the two agents, and asked of the markers rather than names', () => {
@@ -403,12 +403,14 @@ describe('the religious agents’ sheet', () => {
     expect(chargeCostWords(state, 0, 'proclaim')).toBe('1 charge');
     expect(chargeCostWords(state, 0, 'purge')).toBe('1 charge');
     // Every row on the sheet prices itself through that one formatter, asked of
-    // the seat — nine rows, seven of them asking on the spot, the founding's
-    // asked once and shared with its own sentence, and the apostle's planting
-    // row the same way. Not one figure is written into the interface.
+    // the seat — ten rows, eight of them asking on the spot (the apostle's
+    // mission, 2026-11-27, among them), the founding's asked once and shared
+    // with its own sentence, and the apostle's planting row the same way. Not
+    // one figure is written into the interface.
     expect(
       (rows.match(/cost: chargeCostWords\(state, localPlayerId, '[a-zA-Z]+'\)/g) ?? []).length,
-    ).toBe(7);
+    ).toBe(8);
+    expect(chargeCostWords(state, 0, 'buildMission')).toBe('1 charge');
     expect(rows).toContain('cost: founding,');
     expect(rows).toContain('cost: site,');
     expect(rows).toContain("const site = chargeCostWords(state, localPlayerId, 'plantHolySite');");

@@ -148,7 +148,14 @@ describe('fault 3, one arm over: the apostle\'s walk', () => {
       addBuilding(game.state, town, 'relic' as never);
     }
     bumpRevision(game.state);
-    expect(nextCommandFor(game, 0, apostle.id)?.type).not.toBe('moveUnit');
+    // Since the ruling of 2026-11-27 an apostle with a charge left may walk to
+    // ground where it would raise a mission, but never to a town that keeps a
+    // relic already.
+    const after = nextCommandFor(game, 0, apostle.id);
+    if (after?.type === 'moveUnit') {
+      const target = after.target!;
+      expect([home, other].some((town) => town.col === target.col && town.row === target.row)).toBe(false);
+    }
     // And a town that keeps none is still worth the walk.
     other.buildings = other.buildings.filter((id) => id !== 'relic');
     bumpRevision(game.state);

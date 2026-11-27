@@ -78,7 +78,7 @@
 
 import { type AiConfig, aiConfigFor } from './aiConfig';
 import { campaignRoad, fieldSoldiersOf, garrisonAt, strikeForce } from './campaign';
-import { readDealRefusal } from './dealMemory';
+import { readDealRefusal, readRefusedDealCooldown } from './dealMemory';
 import { readWarExchange } from './warLedger';
 import {
   type Appraisal,
@@ -2200,6 +2200,24 @@ function writeSwap(
   reader: PaperReader,
   writer: PaperReader,
 ): WrittenSwap {
+  const plain: WrittenSwap = { give, take, appraisal: appraise([]), sweetener: null };
+  // **A player who refused this deal is not asked again for a while** (the
+  // user's ruling of 2026-11-27, `docs/flags.md` part J). The same goods each
+  // way is the same deal, whatever the copies and the coin, and a lapsed offer
+  // counts as refused. Asked before the memory below, so a refused deal is not
+  // sent back sweetened either.
+  if (enemy.isHuman) {
+    const cooldown = ctx.ai.war.refusedDealCooldownTurns;
+    const refused = readRefusedDealCooldown(state, player.id, enemy.id, give, take, cooldown);
+    if (refused !== null) {
+      return {
+        ...plain,
+        rejected:
+          `the ${seatPeople(state, enemy.id)} refused a deal for the same goods on turn ${refused}; ` +
+          `not offered again before turn ${refused + cooldown}`,
+      };
+    }
+  }
   const memory = readDealRefusal(
     state,
     player.id,
@@ -2208,7 +2226,6 @@ function writeSwap(
     take,
     ctx.ai.war.refusalMemoryTurns,
   );
-  const plain: WrittenSwap = { give, take, appraisal: appraise([]), sweetener: null };
   if (memory.sweetenedTurn !== null) {
     return {
       ...plain,
