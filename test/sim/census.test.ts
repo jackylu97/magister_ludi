@@ -14,6 +14,8 @@ import {
   censusProblems,
   censusRanking,
   censusSeats,
+  censusStatFromAge,
+  censusStatOpen,
   censusTriumphIds,
   dismissCensusError,
   drawCensusStat,
@@ -27,9 +29,19 @@ import { RULES } from "../../src/sim/rulesData";
 import { readEmpire } from "../../src/sim/readings";
 import { applyCommand } from "../../src/sim/commands";
 import { explainRenown } from "../../src/sim/renown";
-import { triumphDef } from "../../src/sim/triumphData";
+import { earnedTriumphPays, triumphDef } from "../../src/sim/triumphData";
+import { awardOccasion, triumphPaysNow, triumphsAwarded } from "../../src/sim/triumphs";
 import { firstBlocker } from "../../src/ui/turnBlockers";
 import { makeRng } from "../../src/sim/rng";
+import { currentWorldAge } from "../../src/sim/worldClock";
+import { GREAT_WORK } from "../../src/sim/greatWorkData";
+import { foundCityAt } from "../../src/sim/cities";
+import { getTileAt } from "../../src/sim/map";
+import { WONDER_IDS } from "../../src/sim/buildingData";
+import { addBuilding, type City } from "../../src/sim/state";
+import { explainLedgerSheet } from "../../src/sim/ledgerFold";
+import { CITY_YIELD_KEYS } from "../../src/sim/resourceData";
+import type { OrderId } from "../../src/sim/statecraftData";
 // A bench that moves the board by hand says so (`test/sim/benches.test.ts`).
 import { bumpRevision } from "../../src/sim/state";
 import { newGame } from './newGameHelpers';
@@ -84,12 +96,36 @@ function tick(state: GameState): void {
 /** The turns the first `count` censuses of this game fall on. */
 function censusTurns(state: GameState, count: number): number[] {
   const turns: number[] = [];
-  for (let step = 0; step < 400 && turns.length < count; step += 1) {
+  for (let step = 0; step < 1000 && turns.length < count; step += 1) {
     tick(state);
     const last = lastCensus(state);
     if (last && !turns.includes(last.turn)) turns.push(last.turn);
   }
   return turns;
+}
+
+/**
+ * Puts the world in an age, the way the calendar reads it (`currentWorldAge`):
+ * a closed age stamp for ages II to IV, and the Great Work's opening technology
+ * for age V. A bench, so it says so with `bumpRevision`.
+ */
+function atWorldAge(state: GameState, age: number): void {
+  delete state.ageClose;
+  if (age >= 5) {
+    state.players[0]!.techsResearched.push(GREAT_WORK.openingTech);
+  } else if (age > 1) {
+    state.ageClose = { age: age - 1, turn: 0 };
+  }
+  bumpRevision(state);
+  expect(currentWorldAge(state), `world age ${age}`).toBe(age);
+}
+
+/** A town for a seat, on the hex its first piece stands on. */
+function found(state: GameState, playerId: number): City {
+  const piece = state.units.find((unit) => unit.ownerId === playerId)!;
+  const city = foundCityAt(state, playerId, getTileAt(state.map, piece.col, piece.row)!);
+  bumpRevision(state);
+  return city;
 }
 
 // --- 1. the calendar --------------------------------------------------------
@@ -136,6 +172,119 @@ describe("the calendar", () => {
     expect(censusTurns(buildNewGame(config({ seed: 44 })), 5)).toEqual(
       censusTurns(buildNewGame(config({ seed: 44 })), 5),
     );
+  });
+
+  it("replays: the same seed draws the same kinds and takers, across a change of age", () => {
+    // The age gate changes the bag, not the number of rolls, so two builds of
+    // one seed that pass through age III at the same census read the same pages.
+    const pages = (): string[] => {
+      const state = buildNewGame(config({ seed: 44 }));
+      censusTurns(state, 4);
+      atWorldAge(state, 3);
+      censusTurns(state, 4);
+      return state.census.taken.map((record) => `${record.turn}:${record.stat}:${record.taker}`);
+    };
+    const first = pages();
+    // Censuses were taken on both sides of the change of age.
+    expect(first.length).toBeGreaterThan(4);
+    expect(pages()).toEqual(first);
+  });
+});
+
+// --- 1b. the kinds ----------------------------------------------------------
+
+describe("the kinds", () => {
+  it("are fifteen, in the order the draw indexes, and the beads are not one of them", () => {
+    // The user's review of 2026-11-27 (`docs/flags.md`, "The census kinds"):
+    // the Beads census is removed and three kinds join at the end.
+    expect([...CENSUS_STATS]).toEqual([
+      "technologies",
+      "science",
+      "culture",
+      "food",
+      "production",
+      "gold",
+      "faith",
+      "drafts",
+      "followers",
+      "cities",
+      "citizens",
+      "armyStrength",
+      "cardYields",
+      "landHeld",
+      "wondersHeld",
+    ]);
+    expect(isCensusStat("beads")).toBe(false);
+  });
+
+  it("skips a last census on a kind this build no longer knows", () => {
+    // A record that names `beads` excludes nothing from the next draw, and the
+    // draw still answers a kind of this build.
+    const state = newGame(config());
+    state.census.taken.push({ turn: 1, stat: "beads", rows: [], leaderId: null, taker: "The clerks" });
+    state.turn = state.census.nextTurn;
+    bumpRevision(state);
+    runCensus(state);
+    expect(isCensusStat(lastCensus(state)!.stat)).toBe(true);
+  });
+});
+
+// --- 1c. the kinds by the world's age ---------------------------------------
+
+describe("the kinds by the world's age", () => {
+  it("reads the first age of each kind from the rules, as a table by kind", () => {
+    expect(RULES.census.fromAge).toEqual({ followers: 3 });
+    expect(censusStatFromAge("followers")).toBe(3);
+    expect(censusStatFromAge("science")).toBe(1);
+    expect(censusStatOpen("followers", 2)).toBe(false);
+    expect(censusStatOpen("followers", 3)).toBe(true);
+    expect(censusStatOpen("cardYields", 1)).toBe(true);
+  });
+
+  it("never draws followers before world age III, over many seeds", () => {
+    const state = newGame(config());
+    for (const age of [1, 2]) {
+      atWorldAge(state, age);
+      const seen = new Set<CensusStat>();
+      for (let seed = 1; seed <= 200; seed += 1) {
+        state.rng = makeRng(seed);
+        let previous: CensusStat | null = null;
+        for (let draw = 0; draw < 10; draw += 1) {
+          const stat = drawCensusStat(state, previous);
+          expect(stat, `age ${age}, seed ${seed}`).not.toBe("followers");
+          expect(stat).not.toBe(previous);
+          seen.add(stat);
+          previous = stat;
+        }
+      }
+      // Every other kind is still drawn.
+      expect(seen.size, `age ${age}`).toBe(CENSUS_STATS.length - 1);
+    }
+  });
+
+  it("draws followers from world age III on", () => {
+    const state = newGame(config());
+    for (const age of [3, 4, 5]) {
+      atWorldAge(state, age);
+      let followers = 0;
+      for (let seed = 1; seed <= 200; seed += 1) {
+        state.rng = makeRng(seed);
+        if (drawCensusStat(state, null) === "followers") followers += 1;
+      }
+      expect(followers, `age ${age}`).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps followers out of a whole early calendar, and lets it in once the world is in age III", () => {
+    const early = newGame(config({ seed: 5 }));
+    censusTurns(early, 40);
+    expect(early.census.taken.length).toBe(40);
+    expect(early.census.taken.some((record) => record.stat === "followers")).toBe(false);
+
+    const late = newGame(config({ seed: 5 }));
+    atWorldAge(late, 3);
+    censusTurns(late, 40);
+    expect(late.census.taken.some((record) => record.stat === "followers")).toBe(true);
   });
 });
 
@@ -232,6 +381,78 @@ describe("the ranking", () => {
   });
 });
 
+// --- 3b. the three kinds of 2026-11-27, counted by hand ---------------------
+
+describe("the new kinds, against a hand count", () => {
+  it("counts the land a seat's towns own, and a town's hexes move with the town", () => {
+    const state = newGame(config());
+    const mine = found(state, 0);
+    found(state, 1);
+    // The hand count: the board's raw owner list, a town id per hex.
+    const held = (playerId: number): number =>
+      state.tileOwner.filter(
+        (cityId) => cityId !== null && state.cities.find((city) => city.id === cityId)?.ownerId === playerId,
+      ).length;
+    expect(held(0)).toBeGreaterThan(0);
+    expect(censusFigure(state, 0, "landHeld")).toBe(held(0));
+    expect(censusFigure(state, 1, "landHeld")).toBe(held(1));
+
+    const before = held(0) + held(1);
+    mine.ownerId = 1;
+    bumpRevision(state);
+    expect(censusFigure(state, 0, "landHeld")).toBe(0);
+    expect(censusFigure(state, 1, "landHeld")).toBe(before);
+  });
+
+  it("counts the wonders standing in a seat's towns, and a captured wonder counts for its holder", () => {
+    const state = newGame(config());
+    const mine = found(state, 0);
+    const theirs = found(state, 1);
+    const [first, second, third] = WONDER_IDS;
+    addBuilding(state, mine, first!);
+    addBuilding(state, mine, second!);
+    addBuilding(state, theirs, third!);
+    // An ordinary building is not a wonder.
+    addBuilding(state, mine, "monument");
+    bumpRevision(state);
+    expect(censusFigure(state, 0, "wondersHeld")).toBe(2);
+    expect(censusFigure(state, 1, "wondersHeld")).toBe(1);
+
+    // Pay follows the stones: the town changes hands and its wonders go with it.
+    mine.ownerId = 1;
+    bumpRevision(state);
+    expect(censusFigure(state, 0, "wondersHeld")).toBe(0);
+    expect(censusFigure(state, 1, "wondersHeld")).toBe(3);
+  });
+
+  it("adds the six yields the seat's government, Doctrines and Orders pay it, from the Ledger's two card headings", () => {
+    const state = newGame(config());
+    found(state, 0);
+    const before = censusFigure(state, 0, "cardYields");
+
+    // The Grain Tribute: one food and one production in every town. One town,
+    // so the cards pay two more a turn.
+    const order = "theGrainTribute" as OrderId;
+    const statecraft = state.players[0]!.statecraft;
+    if (!statecraft.orders.includes(order)) statecraft.orders.push(order);
+    statecraft.slots.push({ card: order, sealedUntil: state.turn });
+    bumpRevision(state);
+    const after = censusFigure(state, 0, "cardYields");
+    expect(after - before).toBe(2);
+
+    // And it is the Ledger's Government and Orders lines, six voices each, and
+    // no other heading.
+    let hand = 0;
+    for (const line of explainLedgerSheet(state, 0)) {
+      if (line.line !== "government" && line.line !== "orders") continue;
+      for (const key of CITY_YIELD_KEYS) hand += line.paid[key];
+    }
+    expect(after).toBe(Math.floor(hand));
+    // A rival with no cards in play reads nothing from them.
+    expect(censusFigure(state, 1, "cardYields")).toBe(0);
+  });
+});
+
 // --- 4. the pay -------------------------------------------------------------
 
 describe("the leader’s Triumph", () => {
@@ -242,6 +463,9 @@ describe("the leader’s Triumph", () => {
     const def = triumphDef(ids[0]!);
     expect(def.pays).toBe(RULES.census.renown);
     expect(def.pays).toBe(5);
+    // Five for each age of the world (the user's ruling of 2026-11-27).
+    expect(def.perWorldAge).toBe(true);
+    expect(def.text).toContain("multiplied by the age the world is in");
     expect(def.scope).toBe("perEvent");
     // The user's ruling of 2026-09-09: the Triumph is inside the census sheet
     // and there is no second sheet. The marker is what `controls.ts` reads.
@@ -295,6 +519,62 @@ describe("the leader’s Triumph", () => {
       ).length,
     ).toBe(1);
     expect(state.players[1]!.triumphs.length).toBe(0);
+  });
+
+  it("pays five renown times the world's age, from age I to age V", () => {
+    const name = `Triumph · ${triumphDef("censusLeader").name}`;
+    for (const age of [1, 2, 3, 4, 5]) {
+      const state = newGame(config());
+      atWorldAge(state, age);
+      const player = state.players[0]!;
+      const pool = player.renownPool;
+      const marks = player.triumphs.length;
+      const awards = awardOccasion(state, 0, "censusTaken");
+      const expected = RULES.census.renown * age;
+      expect(awards.map((award) => award.pays), `age ${age}`).toEqual([expected]);
+      // Banked once, through the one renown seam.
+      expect(player.renownPool - pool, `age ${age}`).toBe(expected);
+      // The record carries the age, so every reading of it agrees.
+      const earned = player.triumphs[player.triumphs.length - 1]!;
+      expect(earned.worldAge).toBe(age);
+      expect(earnedTriumphPays(earned)).toBe(expected);
+      expect(triumphsAwarded(player, marks).map((award) => award.pays)).toEqual([expected]);
+      const line = explainRenown(state, 0).find((row) => row.source === name);
+      expect(line?.amount, `age ${age}`).toBe(expected);
+      expect(triumphPaysNow(state, "censusLeader")).toBe(expected);
+    }
+  });
+
+  it("keeps the figure it paid after the world's age moves on", () => {
+    const state = newGame(config());
+    atWorldAge(state, 2);
+    awardOccasion(state, 0, "censusTaken");
+    atWorldAge(state, 4);
+    const line = explainRenown(state, 0).find(
+      (row) => row.source === `Triumph · ${triumphDef("censusLeader").name}`,
+    );
+    expect(line?.amount).toBe(RULES.census.renown * 2);
+    // What the row would pay now is the new age's figure.
+    expect(triumphPaysNow(state, "censusLeader")).toBe(RULES.census.renown * 4);
+  });
+
+  it("pays the leader of a census taken in age III fifteen", () => {
+    const state = newGame(config());
+    state.units = [];
+    bumpRevision(state);
+    atWorldAge(state, 3);
+    state.players[0]!.techsResearched = ["agriculture", "earthenware", "mining"];
+    state.players[1]!.techsResearched = [];
+    bumpRevision(state);
+    for (let step = 0; step < 200; step += 1) {
+      state.turn = state.census.nextTurn;
+      bumpRevision(state);
+      runCensus(state);
+      if (lastCensus(state)!.stat === "technologies") break;
+    }
+    expect(lastCensus(state)!.stat).toBe("technologies");
+    expect(lastCensus(state)!.leaderId).toBe(0);
+    expect(state.players[0]!.renownPool).toBe(RULES.census.renown * 3);
   });
 });
 
@@ -460,5 +740,9 @@ describe("the blocker", () => {
 describe("the schema", () => {
   it('requires the version that records the census', () => {
     expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(106);
+  });
+
+  it('moved when the census kinds changed, so a save that names the beads census does not load', () => {
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(278);
   });
 });

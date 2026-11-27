@@ -702,7 +702,9 @@ describe("the research queue field", () => {
   });
 
   it('uses the current save schema version', () => {
-    expect(SCHEMA_VERSION).toBe(277);
+    // 278: the census kinds changed (no beads census, followers from age III,
+    // three new kinds) and the leader's renown is five times the world's age.
+    expect(SCHEMA_VERSION).toBe(278);
   });
 });
 

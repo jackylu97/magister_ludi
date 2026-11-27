@@ -73,9 +73,9 @@ import './plateRibbon.css';
 import './censusSheet.css';
 
 import type { CensusRecord, GameState } from '../sim/state';
-import { capitalCityOf } from '../sim/state';
+import { capitalCityOf, playerById } from '../sim/state';
 import { type CensusStat, censusTriumphIds, isCensusStat, lastCensus } from '../sim/census';
-import { triumphDef } from '../sim/triumphData';
+import { earnedTriumphPays, triumphDef } from '../sim/triumphData';
 import { isExploredBy } from '../sim/visibility';
 import { seatName, seatPeople } from '../sim/leaderData';
 import { orderFaceMarkUri } from '../art/orderFaceMarks';
@@ -94,8 +94,9 @@ import { censusPainting } from './censusPaintings';
  * to disagree about what was measured. Hard rule 7: a first-time
  * player's words, no identifiers, and no digits in prose.
  *
- * The six yields wear their own glyph (`YIELD_GLYPH`); the other seven print
- * the word alone.
+ * The six yields wear their own glyph (`YIELD_GLYPH`); the other nine print
+ * the word alone. The yields from cards is a rate with no glyph, because it
+ * adds all six yields together.
  */
 export const CENSUS_STAT_WORDS: Record<CensusStat, { word: string; glyph: string; rate: boolean }> =
   {
@@ -111,7 +112,9 @@ export const CENSUS_STAT_WORDS: Record<CensusStat, { word: string; glyph: string
     cities: { word: 'towns', glyph: '', rate: false },
     citizens: { word: 'citizens', glyph: '', rate: false },
     armyStrength: { word: 'armies', glyph: '', rate: false },
-    beads: { word: 'beads', glyph: '', rate: false },
+    cardYields: { word: 'yields from cards', glyph: '', rate: true },
+    landHeld: { word: 'land', glyph: '', rate: false },
+    wondersHeld: { word: 'wonders', glyph: '', rate: false },
   };
 
 /** The scroll's fixed words. Plain, and no number inside a sentence. */
@@ -298,20 +301,26 @@ export function censusPage(
     statRate: words.rate ? ` ${CENSUS_SCROLL_WORDS.rate}` : '',
     picture: censusPainting(stat),
     rows,
-    triumph: record.leaderId === playerId ? censusTriumph() : null,
+    triumph: record.leaderId === playerId ? censusTriumph(state, playerId, record) : null,
   };
 }
 
 /**
- * The Triumph row the census pays, as words and a figure, found through its
- * **trigger** (`censusTriumphIds`), never by name. `null` if the table names
- * none, which `censusProblems` fails the build over.
+ * The Triumph this census paid the reader, as words and a figure. The rows are
+ * found through their **trigger** (`censusTriumphIds`), never by name, and the
+ * figure is the reader's own earned record for the census's turn
+ * (`earnedTriumphPays`): the row's renown times the world age stamped on it,
+ * so the scroll prints what was banked. `null` when the reader has no such
+ * record, so the scroll never prints a renown that was not paid.
  */
-function censusTriumph(): CensusTriumphLine | null {
-  const id = censusTriumphIds()[0];
-  if (id === undefined) return null;
-  const def = triumphDef(id);
-  return { name: def.name, text: def.text, pays: def.pays };
+function censusTriumph(state: GameState, playerId: number, record: CensusRecord): CensusTriumphLine | null {
+  const ids = censusTriumphIds();
+  const earned = (playerById(state, playerId)?.triumphs ?? []).find(
+    (one) => one.turn === record.turn && ids.includes(one.id),
+  );
+  if (earned === undefined) return null;
+  const def = triumphDef(earned.id);
+  return { name: def.name, text: def.text, pays: earnedTriumphPays(earned) };
 }
 
 /** The line at the foot: the clerks count again (every thirteen to seventeen turns, `census.ts`). */

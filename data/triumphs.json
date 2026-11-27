@@ -197,11 +197,12 @@
     "censusLeader": {
       "name": "First in the Census",
       "epigram": "The clerks counted the world, and set your name at the head of the page.",
-      "text": "You led the world on the figure the census measured.",
+      "text": "You led the world on the figure the census measured. Its renown is multiplied by the age the world is in.",
       "when": {
         "kind": "censusTaken"
       },
       "pays": 5,
+      "perWorldAge": true,
       "scope": "perEvent",
       "quiet": true
     }

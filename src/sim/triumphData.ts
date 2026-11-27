@@ -145,6 +145,16 @@ interface TriumphDef {
   when: TriumphTrigger;
   /** Renown paid, once, the turn it is earned. */
   pays: number;
+  /**
+   * True when `pays` is the figure for each age of the world: the row pays
+   * `pays` times the age the world is in (`currentWorldAge`) at the moment it
+   * is earned. The census's row is the only one (the user's ruling of
+   * 2026-11-27, "5 renown * world age"). `awardTriumph` stamps that age on the
+   * earned record (`EarnedTriumph.worldAge`), and `earnedTriumphPays` reads
+   * it, so a reading taken after the world has moved on still prints what was
+   * paid.
+   */
+  perWorldAge?: boolean;
   scope: TriumphScope;
   /**
    * Which family this feeds, or absent for a triumph that feeds none.
@@ -195,6 +205,22 @@ export function triumphDef(id: TriumphId): TriumphDef {
   return def;
 }
 
+/**
+ * **The renown one earned Triumph paid**, before a card's share of it (the
+ * `triumphRenown` amplifier in `awardTriumph`). The row's `pays`, times the
+ * world age stamped on the record when the row is `perWorldAge`.
+ *
+ * The one formula for the figure: `awardTriumph` banks it, and `explainRenown`,
+ * `triumphsAwarded` and the census scroll print it. The record is the input,
+ * not the board, so the figure stays true after the world's age has moved on.
+ * A `perWorldAge` record with no stamp reads as age one.
+ */
+export function earnedTriumphPays(earned: { id: TriumphId; worldAge?: number }): number {
+  const def = triumphDef(earned.id);
+  if (def.perWorldAge !== true) return def.pays;
+  return def.pays * (earned.worldAge ?? 1);
+}
+
 /** Every trigger kind a row may name. The register the evaluator's switch answers. */
 const TRIGGER_KINDS: readonly TriumphTriggerKind[] = [
   'cityFounded',
@@ -231,6 +257,9 @@ function validateTable(): void {
       throw new Error(`${where} names unknown scope "${String(def.scope)}"`);
     }
     if (!(def.pays > 0)) throw new Error(`${where} pays nothing`);
+    if (def.perWorldAge !== undefined && typeof def.perWorldAge !== 'boolean') {
+      throw new Error(`${where} has a perWorldAge that is not true or false`);
+    }
     // The cause line, and the two things the ruling asks of it. A row with no
     // `text` is a sheet that says what it is called and never what you did; a
     // digit in it is hard rule 7's prose rule broken, and the figure it would

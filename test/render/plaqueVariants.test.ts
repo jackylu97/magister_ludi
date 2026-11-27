@@ -74,7 +74,7 @@ describe('the plaque variants', () => {
     // Past the stack limit a row is one coin and a figure, which is what the compact layouts always use.
     expect(yieldRowLayout(VIEW3D.lens.yieldStackMax + 1)).toEqual(numberedRowLayout(VIEW3D.lens.yieldStackMax + 1));
     expect(numberedRowLayout(2).glyphs).toHaveLength(1);
-    expect(numberedRowLayout(2).numerals).toHaveLength(1);
+    expect(numberedRowLayout(2).figure).toHaveLength(1);
   });
 
   it('puts the foot of a tag on the centre of the hex, and every other variant at one fixed place', () => {

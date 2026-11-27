@@ -2169,8 +2169,21 @@ interface CensusRules {
    * because that is where every other Triumph's pay lives, and the census's own
    * rules block is where a balance pass looks for what a census is worth.
    * `censusProblems` (`census.ts`) fails the build the day the two disagree.
+   *
+   * It is the figure for each age of the world (the user's ruling of
+   * 2026-11-27: "5 renown * world age"). The row's `perWorldAge` marker does
+   * the multiplication, so five in age I and twenty-five in age V.
    */
   renown: number;
+  /**
+   * The first world age each kind of census may be drawn in, keyed by the
+   * kind's id (`CensusStat`). A kind that is not named here may be drawn from
+   * the first age. The user's ruling of 2026-11-27: "followers should only
+   * arrive in age 3", because nobody has a religion to count before then.
+   * `censusProblems` fails the build on a key that is not a kind, or an age
+   * the tree does not have.
+   */
+  fromAge: Record<string, number>;
 }
 
 /**

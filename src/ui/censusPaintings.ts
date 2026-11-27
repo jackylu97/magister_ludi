@@ -5,7 +5,7 @@
  * The user asked for "a splash for each type of census" (`docs/flags.md`, "The
  * Ledger and the Census: the user's comments on the mock-ups (2026-11-27)").
  * No painting exists yet. Until one does, each kind borrows the wonder
- * painting the approved design chose for it. The prompts for the thirteen
+ * painting the approved design chose for it. The prompts for the fifteen
  * paintings are in `docs/plans/census-art.md`.
  *
  * How a painting drops in
@@ -58,7 +58,12 @@ export const CENSUS_PAINTINGS: Readonly<Record<CensusStat, CensusPainting>> = {
   cities: { file: 'wallsOfUruk.jpg', position: WONDER_BAND, standIn: true },
   citizens: { file: 'circusMaximus.jpg', position: WONDER_BAND, standIn: true },
   armyStrength: { file: 'terracottaArmy.jpg', position: WONDER_BAND, standIn: true },
-  beads: { file: 'templeOfThoth.jpg', position: WONDER_BAND, standIn: true },
+  // The three kinds of 2026-11-27 have no design yet. Each borrows a wonder
+  // painting near its subject: a palace for the cards, a border wall for the
+  // land, and a wonder of the old world for the wonders.
+  cardYields: { file: 'weiyangPalace.jpg', position: WONDER_BAND, standIn: true },
+  landHeld: { file: 'greatWall.jpg', position: WONDER_BAND, standIn: true },
+  wondersHeld: { file: 'statueOfZeus.jpg', position: WONDER_BAND, standIn: true },
 };
 
 /** The picture a kind of census shows: its address and where the band is cut. */

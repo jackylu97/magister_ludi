@@ -9,20 +9,22 @@
  *      (`drawCensusInterval`, `state.ts`) and stamped as one absolute
  *      `GameState.census.nextTurn`, so a **seed is a calendar** and no empire
  *      can count the turns to the next one.
- *   2. **The figure.** One reading out of a closed list of thirteen —
+ *   2. **The figure.** One reading out of a closed list of fifteen —
  *      `CensusStat` — drawn from the same generator, and **never the same one
  *      twice running**: the world does not measure learning two censuses in a
  *      row, so a realm that is behind on one figure is asked a different
- *      question soon.
+ *      question soon. A kind named in `rules.census.fromAge` is left out of
+ *      the draw until the world reaches that age (Followers from age III).
  *   3. **The ranking.** Every living seat's figure, highest first, ties by seat
  *      order. Every figure is a fold the simulation already prints for the
  *      local seat, which is what makes a rival's row *exact* rather than an
  *      estimate — the wager's own ruling of 2026-09-09, read one system over.
  *   4. **The pay.** The seat at the head takes a repeatable Triumph worth
- *      `rules.census.renown`, through `awardOccasion` → `awardTriumph` →
- *      `settleRenownWindfall`, which is the one place renown is ever added. It
- *      is shown *inside the census sheet* and never as a Triumph card of its
- *      own (the row's `quiet` marker).
+ *      `rules.census.renown` times the age the world is in (the row's
+ *      `perWorldAge` marker: five in age I, twenty-five in age V), through
+ *      `awardOccasion` → `awardTriumph` → `settleRenownWindfall`, which is the
+ *      one place renown is ever added. It is shown *inside the census sheet*
+ *      and never as a Triumph card of its own (the row's `quiet` marker).
  *
  * Why this is a phase and where it sits
  * -------------------------------------
@@ -52,7 +54,12 @@
  */
 
 import { settleGrowthWindfall, settleProductionWindfall } from './cities';
+import { commissionFigure } from './commissions';
 import { LIVE_GREAT_PERSON_IDS, greatPersonDef } from './greatPeopleData';
+import { type LedgerHeading, explainLedgerSheet, foldLedgerSheet } from './ledgerFold';
+import { CITY_YIELD_KEYS } from './resourceData';
+import { TECH_AGES } from './techData';
+import { currentWorldAge } from './worldClock';
 // Straight from the two statecraft modules rather than through the index, as
 // `cities.ts` takes `windfallPayoutIsEmpty`: the index re-exports across a
 // cycle, and the build splits such re-exports into chunks it warns about.
@@ -76,6 +83,7 @@ import {
   followerCount,
   playerById,
   realPlayers,
+  wondersHeldBy,
 } from './state';
 import { foldEmpireRates } from './yields/empire';
 import { standingArmyStrength } from './score';
@@ -86,7 +94,9 @@ import { standingArmyStrength } from './score';
  * **What the world may be measured on** — the user's own list (`docs/wager.md`
  * §10: *"total technologies, culture/science/food/production/gold per turn,
  * total statecraft drafts, number of followers of each religion"*, plus the
- * cities, the citizens, the army and the beads the orchestrator's row added).
+ * cities, the citizens and the army the orchestrator's row added). The user's
+ * review of 2026-11-27 (`docs/flags.md`, "The census kinds") took out the
+ * beads and added the yields from cards, the land held and the wonders held.
  *
  * A closed union, so adding a figure is a decision somebody makes and a `switch`
  * that stops compiling until they have written down what it means — `beadCount`
@@ -122,8 +132,16 @@ export type CensusStat =
   | 'citizens'
   /** Combat strength of every piece in the field. */
   | 'armyStrength'
-  /** Beads on the rod. */
-  | 'beads';
+  /**
+   * What the seat's cards pay it in one turn, the six yields added together:
+   * the Ledger's Government heading (the government and its Doctrines) and its
+   * Orders heading (the Orders in chairs, and a malice's cost).
+   */
+  | 'cardYields'
+  /** Hexes the seat's towns own. */
+  | 'landHeld'
+  /** Wonders standing in the seat's towns. */
+  | 'wondersHeld';
 
 /**
  * Every figure, in declaration order — **the bag the rotation draws from** and
@@ -145,7 +163,9 @@ export const CENSUS_STATS: readonly CensusStat[] = [
   'cities',
   'citizens',
   'armyStrength',
-  'beads',
+  'cardYields',
+  'landHeld',
+  'wondersHeld',
 ];
 
 export function isCensusStat(value: unknown): value is CensusStat {
@@ -204,8 +224,16 @@ export function censusFigure(state: GameState, playerId: number, stat: CensusSta
       for (const city of citiesOf(state, playerId)) people += city.population;
       return people;
     }
-    case 'beads':
-      return player.beads.length;
+    case 'cardYields':
+      return cardYields(state, playerId);
+    case 'landHeld':
+      // The commission's own count of the hexes a seat's towns own, a sweep of
+      // `tileOwnerField`, so a goal and a census cannot count land two ways.
+      return commissionFigure(state, playerId, 'hexesOwned');
+    case 'wondersHeld':
+      // Pay follows the stones: a wonder in a captured town counts for the
+      // seat that holds the town now.
+      return wondersHeldBy(state, playerId);
     default: {
       const unhandled: never = kind;
       void unhandled;
@@ -240,6 +268,36 @@ function ownFaithful(state: GameState, playerId: number): number {
   let kept = 0;
   for (const city of citiesOf(state, playerId)) kept += followerCount(city, faith);
   return kept;
+}
+
+/**
+ * The two Ledger headings a player calls cards: **Government** (the government
+ * card and its Doctrines) and **Orders** (the Orders in chairs, and a malice,
+ * which is an Order dealt against the seat). These are the cards the In play
+ * screen shows in its council group. Beliefs, legacies and a technology's card
+ * effects have headings of their own (Religion, People, Other) and are not
+ * counted: a player does not play them from the council.
+ */
+const CARD_HEADINGS: readonly LedgerHeading[] = ['government', 'orders'];
+
+/**
+ * **What the seat's cards pay it in one turn**, the six yields added together.
+ *
+ * The Ledger screen's own lines (`explainLedgerSheet`), kept to the two card
+ * headings and summed by the sheet's own fold (`foldLedgerSheet`), so the
+ * census reads the number the Ledger prints and folds no yield a second time.
+ * The two headings are the deck class split in two, so together they are the
+ * whole of what the deck pays. Floored once at the end, as the six voices are.
+ * A malice or a government's cost can take it below nought.
+ */
+function cardYields(state: GameState, playerId: number): number {
+  const lines = explainLedgerSheet(state, playerId).filter(
+    (line) => !line.cost && (CARD_HEADINGS as readonly string[]).includes(line.line),
+  );
+  const paid = foldLedgerSheet(lines);
+  let total = 0;
+  for (const key of CITY_YIELD_KEYS) total += paid[key];
+  return Math.floor(total);
 }
 
 // --- the ranking ------------------------------------------------------------
@@ -303,11 +361,32 @@ function censusLeaderOf(rows: readonly CensusRow[]): number | null {
  * the generator and cannot loop, so a seed reaches the same page on every
  * machine and a world of one figure (which cannot happen, but the arithmetic
  * should not care) still answers something.
+ *
+ * The bag also leaves out every kind the world is too young for
+ * (`censusStatOpen`): the age is the one the world is in (`currentWorldAge`),
+ * the calendar the wagers and the fifth age read. The bag keeps the list's own
+ * order, so the draw is still one roll on the generator and a seed still
+ * reaches the same page.
  */
 export function drawCensusStat(state: GameState, previous: CensusStat | null): CensusStat {
-  const bag = CENSUS_STATS.filter((stat) => stat !== previous);
-  const pool = bag.length > 0 ? bag : CENSUS_STATS;
+  const age = currentWorldAge(state);
+  const open = CENSUS_STATS.filter((stat) => censusStatOpen(stat, age));
+  const bag = open.filter((stat) => stat !== previous);
+  const pool = bag.length > 0 ? bag : open.length > 0 ? open : CENSUS_STATS;
   return pool[nextInt(state.rng, 0, pool.length)]!;
+}
+
+/**
+ * The first world age this kind of census may be drawn in: its row in
+ * `rules.census.fromAge`, or the first age when it has none.
+ */
+export function censusStatFromAge(stat: CensusStat): number {
+  return RULES.census.fromAge[stat] ?? TECH_AGES[0]!;
+}
+
+/** May this kind of census be drawn in a world of this age? */
+export function censusStatOpen(stat: CensusStat, worldAge: number): boolean {
+  return worldAge >= censusStatFromAge(stat);
 }
 
 /**
@@ -559,8 +638,20 @@ export function censusProblems(): string[] {
     if (def.quiet !== true) {
       problems.push(`${id} would raise a Triumph sheet on top of the census sheet`);
     }
+    if (def.perWorldAge !== true) {
+      problems.push(`${id} pays the same in every age, where the census pays its renown for each age of the world`);
+    }
   }
   if (RULES.census.min > RULES.census.max) problems.push('the census calendar runs backwards');
   if (RULES.census.min < 1) problems.push('the census would be taken every turn or oftener');
+  for (const [stat, age] of Object.entries(RULES.census.fromAge)) {
+    if (!isCensusStat(stat)) problems.push(`rules.census.fromAge names "${stat}", which is not a kind of census`);
+    if (!(TECH_AGES as readonly number[]).includes(age)) {
+      problems.push(`rules.census.fromAge opens "${stat}" in age ${age}, which the tree does not have`);
+    }
+  }
+  if (!CENSUS_STATS.some((stat) => censusStatFromAge(stat) <= TECH_AGES[0]!)) {
+    problems.push('no kind of census may be drawn in the first age');
+  }
   return problems;
 }

@@ -84,7 +84,7 @@ import {
 import { cardBuildingRenown, townShelf } from './statecraft/evaluator';
 import type { CardId, RenownShareRows } from './statecraftData';
 import type { BuildingShelf } from './buildingEffects';
-import { triumphDef } from './triumphData';
+import { earnedTriumphPays, triumphDef } from './triumphData';
 import { awardCountTriumphs } from './triumphs';
 
 const RENOWN = RULES.renown;
@@ -250,7 +250,9 @@ export function explainRenownByTown(state: GameState, playerId: number): RenownT
     push(null, {
       source: `Triumph · ${def.name}`,
       family: def.family ?? null,
-      amount: def.pays,
+      // The record's own figure: the census's row pays its renown times the
+      // world age stamped on the record.
+      amount: earnedTriumphPays(earned),
       perTurn: false,
     });
   }

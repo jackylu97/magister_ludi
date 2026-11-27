@@ -975,6 +975,8 @@ export function drawNavalBadgeCell(
  *              flame — inked on a disc of that voice's own colour. See
  *              `drawYieldCell` for why the disc survived the pips it replaced.
  *   numerals   ten digits on parchment, for the "and more than four" case.
+ *   chips      the same parchment made wider, for a figure of two or three
+ *              digits. See `NUMBER_CHIP_CELLS`.
  *
  * The cell order below is the authority on which cell is which, exactly as
  * `BADGE_CELLS` is for the badges, and for the same reason: it decides texture
@@ -993,6 +995,45 @@ export type YieldKey = (typeof YIELD_KEYS)[number];
 
 /** The ten digits, in value order. `NUMERAL_CELLS[3]` is the glyph for 3. */
 export const NUMERAL_CELLS: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+/**
+ * **The number chips**: one cell for each number from 10 to 99, so that a yield
+ * of two digits prints as one chip and not as one disc for each digit (the
+ * user, 2026-11-27, `docs/flags.md`).
+ *
+ * A chip is the one-digit numeral made wider: the same bone paper, the same
+ * height, the same ink and face, with rounded ends of the disc's own radius.
+ * Each digit after the first adds `lens.numeralChipStep` of `numeralSize` to
+ * its width (`numberChipSpan`). The cell is square, so the painter squeezes the
+ * chip across to fill it, and the lens stretches the quad back to the chip's
+ * own width. One quad for the whole number keeps the readout at one mark for
+ * each figure, which is fewer vertices than a disc for each digit.
+ *
+ * A cell for each number is affordable for two digits and not for three: nine
+ * hundred more cells would not fit in a texture. A number of three digits is
+ * therefore built from two smaller sets, so that the count of cells stays
+ * small and the chip still reads as one:
+ *
+ *   - `WIDE_CHIP_CELLS`: the paper of a three-digit chip, with its leading
+ *     digit already printed on it. Nine cells, for 1 to 9.
+ *   - `BARE_DIGIT_CELLS`: a digit in ink with no paper, printed over the wide
+ *     chip at the second and third places. Ten cells.
+ *
+ * So 104 is three quads (the wide chip with "1", then a bare "0" and a bare
+ * "4"), which is one fewer than the three discs it used to be.
+ */
+export const NUMBER_CHIP_CELLS: readonly number[] = Array.from({ length: 90 }, (_, i) => i + 10);
+export const WIDE_CHIP_CELLS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+export const BARE_DIGIT_CELLS: readonly number[] = NUMERAL_CELLS;
+
+/**
+ * The width of a number chip with this many digits, as a multiple of
+ * `numeralSize`. One digit is the disc, at exactly one. The lens sizes the quad
+ * with it and the painter draws the paper with it, so the two cannot disagree.
+ */
+export function numberChipSpan(digits: number): number {
+  return 1 + Math.max(0, digits - 1) * LENS.numeralChipStep;
+}
 
 /**
  * **The turn medallions**: one cell per number a march's rest can wear
@@ -1178,7 +1219,10 @@ type TileIconCell =
   | { set: 'axis'; id: BeliefAxis }
   | { set: 'cityMark'; id: CityMarkId }
   | { set: 'settle'; id: SettleMarkId }
-  | { set: 'rank'; id: RankId };
+  | { set: 'rank'; id: RankId }
+  | { set: 'numberChip'; id: number }
+  | { set: 'wideChip'; id: number }
+  | { set: 'bareDigit'; id: number };
 
 /**
  * Every cell of the tile atlas, in layout order: the resources, then the six
@@ -1206,6 +1250,10 @@ export const TILE_ICON_CELLS: readonly TileIconCell[] = [
   ...SETTLE_MARK_CELLS.map((id) => ({ set: 'settle', id }) as TileIconCell),
   // Batch WC3's rank marks, on the end for this list's one rule.
   ...RANK_MARK_CELLS.map((id) => ({ set: 'rank', id }) as TileIconCell),
+  // The yield figures of two and three digits (2026-11-27). See `NUMBER_CHIP_CELLS`.
+  ...NUMBER_CHIP_CELLS.map((id) => ({ set: 'numberChip', id }) as TileIconCell),
+  ...WIDE_CHIP_CELLS.map((id) => ({ set: 'wideChip', id }) as TileIconCell),
+  ...BARE_DIGIT_CELLS.map((id) => ({ set: 'bareDigit', id }) as TileIconCell),
 ];
 
 /**
@@ -2146,6 +2194,63 @@ function drawNumeralCell(
 }
 
 /**
+ * Paints one cell of a yield figure that is wider than one digit: a number
+ * chip, a wide chip, or a bare digit (see `NUMBER_CHIP_CELLS`).
+ *
+ * `slots` has one entry for each digit place of the chip, left to right. A
+ * number is printed there and `null` leaves the place empty, for the bare
+ * digits that the lens prints over it. `paper` is false for a bare digit.
+ *
+ * The chip is drawn at its own width, `numberChipSpan(slots.length)` cells
+ * across, and squeezed across to fit the square cell. The lens stretches the
+ * quad by the same span, so the paper and the digits come back to the shape
+ * of the one-digit numeral (`drawNumeralCell`): the same paper radius, the same
+ * face and size, the same baseline. Each digit is set at its own place,
+ * `lens.numeralChipStep` apart, and not as one run of text, so that a bare
+ * digit printed later lands where a printed one would have been whatever face
+ * the browser has.
+ */
+function drawNumberChipCell(
+  context: CanvasRenderingContext2D,
+  index: number,
+  layout: AtlasLayout,
+  slots: readonly (number | null)[],
+  paper: boolean,
+): void {
+  const origin = badgeCellOrigin(index, layout);
+  const cell = layout.cell;
+  const span = numberChipSpan(slots.length);
+  const width = cell * span;
+  const radius = paperRadiusFraction() * cell;
+  context.save();
+  // Nothing may reach a neighbouring cell: the atlas has no gutter.
+  context.beginPath();
+  context.rect(origin.x, origin.y, cell, cell);
+  context.clip();
+  context.translate(origin.x, origin.y);
+  context.scale(1 / span, 1);
+  if (paper) {
+    // A stadium: the disc's two halves, their centres a half cell in from each end.
+    context.fillStyle = cssHex(ICONS.paperColor);
+    context.beginPath();
+    context.arc(cell / 2, cell / 2, radius, Math.PI / 2, (Math.PI * 3) / 2);
+    context.arc(width - cell / 2, cell / 2, radius, -Math.PI / 2, Math.PI / 2);
+    context.closePath();
+    context.fill();
+  }
+  context.fillStyle = cssHex(ICONS.inkColor);
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.font = `700 ${Math.round(cell * ICONS.numeralScale)}px "IBM Plex Mono", ui-monospace, monospace`;
+  const step = cell * LENS.numeralChipStep;
+  slots.forEach((digit, place) => {
+    if (digit === null) return;
+    context.fillText(String(digit), width / 2 + (place - (slots.length - 1) / 2) * step, cell * 0.54);
+  });
+  context.restore();
+}
+
+/**
  * The four numbers the turn counter is drawn from, so the flair cabinet can
  * move them without the atlas being rebuilt around it.
  *
@@ -2520,6 +2625,19 @@ export class TileIcons {
     TILE_ICON_CELLS.forEach((cell, index) => {
       if (cell.set === 'numeral') {
         drawNumeralCell(context, cell.id, index, layout);
+        return;
+      }
+      // The yield figures past one digit. See `NUMBER_CHIP_CELLS`.
+      if (cell.set === 'numberChip') {
+        drawNumberChipCell(context, index, layout, String(cell.id).split('').map(Number), true);
+        return;
+      }
+      if (cell.set === 'wideChip') {
+        drawNumberChipCell(context, index, layout, [cell.id, null, null], true);
+        return;
+      }
+      if (cell.set === 'bareDigit') {
+        drawNumberChipCell(context, index, layout, [cell.id], false);
         return;
       }
       // A turn medallion: the same parchment, an inked border of its own, and

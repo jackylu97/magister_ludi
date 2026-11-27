@@ -118,6 +118,7 @@ import { explainNextRung, nextRungWords } from '../sim/religion';
 import { renownPerTurn, renownThreshold } from '../sim/renown';
 import { foldRenownLedger, renownLedgerRows, renownOddsNode, renownOddsReading } from './renownTab';
 import { TRIUMPH_IDS, type TriumphScope, triumphDef } from '../sim/triumphData';
+import { triumphPaysNow } from '../sim/triumphs';
 import { BEAD_RULES, anyBeadDef } from '../sim/beadData';
 import { RULES } from '../sim/rulesData';
 import { BEAD_FAMILY_MARK } from './beadMarks';
@@ -1021,7 +1022,9 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
       row.append(
         element('span', 'meter-line-source', `${def.name} · ${TRIUMPH_SCOPE_WORD[def.scope]}`),
       );
-      row.append(element('span', 'meter-line-value', signedFigure(def.pays)));
+      // What the row pays if earned now: the census's row is its renown times
+      // the age the world is in.
+      row.append(element('span', 'meter-line-value', signedFigure(triumphPaysNow(state, id))));
       board.append(row);
     }
     box.append(board);

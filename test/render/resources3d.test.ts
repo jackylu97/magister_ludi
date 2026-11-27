@@ -15,17 +15,20 @@ import { SETTLE_MARK_IDS } from '../../src/art/settleMarks';
 import { RANK_MARK_IDS } from '../../src/art/rankMarks';
 import {
   AXIS_CELLS,
+  BARE_DIGIT_CELLS,
   CHARGE_CELLS,
   CITY_MARK_CELLS,
   SETTLE_MARK_CELLS,
   MARGINALIA_CELLS,
   MEDALLION_CELLS,
   MEDALLION_TURNS,
+  NUMBER_CHIP_CELLS,
   NUMERAL_CELLS,
   RANK_MARK_CELLS,
   SITE_MARK_CELLS,
   TILE_ICON_CELLS,
   type TileIcons,
+  WIDE_CHIP_CELLS,
   YIELD_COLORS,
   YIELD_KEYS,
   badgeAtlasLayout,
@@ -337,6 +340,9 @@ describe('resource props on the board', () => {
 
 // --- the tile atlas ---------------------------------------------------------
 
+/** Where the sets before the yield figures end: the index arithmetic below counts back from here. */
+const BEFORE_FIGURES = TILE_ICON_CELLS.length - NUMBER_CHIP_CELLS.length - WIDE_CHIP_CELLS.length - BARE_DIGIT_CELLS.length;
+
 describe('the tile-icon atlas', () => {
   it('has a cell for every resource, every yield voice, every digit and the marginalia', () => {
     const resources = TILE_ICON_CELLS.filter((cell) => cell.set === 'resource').map((c) => c.id);
@@ -402,6 +408,14 @@ describe('the tile-icon atlas', () => {
     const ranks = TILE_ICON_CELLS.filter((cell) => cell.set === 'rank').map((c) => c.id);
     expect(ranks).toEqual([...RANK_MARK_CELLS]);
     expect(RANK_MARK_CELLS).toEqual([...RANK_MARK_IDS]);
+    // And the twelfth to fourteenth, appended on 2026-11-27: the yield figures of
+    // two and three digits (`NUMBER_CHIP_CELLS`). `yieldFigures.test.ts` reads them.
+    const chips = TILE_ICON_CELLS.filter((cell) => cell.set === 'numberChip').map((c) => c.id);
+    const wide = TILE_ICON_CELLS.filter((cell) => cell.set === 'wideChip').map((c) => c.id);
+    const bare = TILE_ICON_CELLS.filter((cell) => cell.set === 'bareDigit').map((c) => c.id);
+    expect(chips).toEqual([...NUMBER_CHIP_CELLS]);
+    expect(wide).toEqual([...WIDE_CHIP_CELLS]);
+    expect(bare).toEqual([...BARE_DIGIT_CELLS]);
     expect(TILE_ICON_CELLS).toHaveLength(
       RESOURCE_IDS.length +
         6 +
@@ -413,7 +427,10 @@ describe('the tile-icon atlas', () => {
         MEDALLION_CELLS.length +
         CITY_MARK_CELLS.length +
         SETTLE_MARK_CELLS.length +
-        RANK_MARK_CELLS.length,
+        RANK_MARK_CELLS.length +
+        NUMBER_CHIP_CELLS.length +
+        WIDE_CHIP_CELLS.length +
+        BARE_DIGIT_CELLS.length,
     );
   });
 
@@ -440,7 +457,7 @@ describe('the tile-icon atlas', () => {
     // moves nothing in front of it — which is exactly the property this file is
     // about.
     expect(tileIconIndex({ set: 'medallion', id: 'more' })).toBe(
-      TILE_ICON_CELLS.length -
+      BEFORE_FIGURES -
         CITY_MARK_CELLS.length -
         SETTLE_MARK_CELLS.length -
         RANK_MARK_CELLS.length -
@@ -461,7 +478,7 @@ describe('the tile-icon atlas', () => {
     // the charges arrived behind those — which is the property this suite is
     // really about: an appended set moves nothing in front of it.
     expect(tileIconIndex({ set: 'marginalia', id: 'serpent' })).toBe(
-      TILE_ICON_CELLS.length -
+      BEFORE_FIGURES -
         SITE_MARK_CELLS.length -
         CHARGE_CELLS.length -
         AXIS_CELLS.length -
@@ -477,7 +494,7 @@ describe('the tile-icon atlas', () => {
       tileIconIndex({ set: 'marginalia', id: 'serpent' }) + 1,
     );
     expect(tileIconIndex({ set: 'charge', id: CHARGE_CELLS[CHARGE_CELLS.length - 1]! })).toBe(
-      TILE_ICON_CELLS.length -
+      BEFORE_FIGURES -
         AXIS_CELLS.length -
         MEDALLION_CELLS.length -
         CITY_MARK_CELLS.length -
@@ -488,7 +505,7 @@ describe('the tile-icon atlas', () => {
     // The axes kept their place when the medallions arrived behind them, which
     // is the property this suite is really about.
     expect(tileIconIndex({ set: 'axis', id: AXIS_CELLS[AXIS_CELLS.length - 1]! })).toBe(
-      TILE_ICON_CELLS.length -
+      BEFORE_FIGURES -
         MEDALLION_CELLS.length -
         CITY_MARK_CELLS.length -
         SETTLE_MARK_CELLS.length -
@@ -499,18 +516,18 @@ describe('the tile-icon atlas', () => {
     // which is that property once more and the reason the new set went last.
     expect(
       tileIconIndex({ set: 'cityMark', id: CITY_MARK_CELLS[CITY_MARK_CELLS.length - 1]! }),
-    ).toBe(TILE_ICON_CELLS.length - SETTLE_MARK_CELLS.length - RANK_MARK_CELLS.length - 1);
+    ).toBe(BEFORE_FIGURES - SETTLE_MARK_CELLS.length - RANK_MARK_CELLS.length - 1);
     // The medallions kept their place when the town marks arrived behind them,
     // and again when the settle marks arrived behind those.
     expect(tileIconIndex({ set: 'medallion', id: 1 })).toBe(
-      TILE_ICON_CELLS.length -
+      BEFORE_FIGURES -
         MEDALLION_CELLS.length -
         CITY_MARK_CELLS.length -
         SETTLE_MARK_CELLS.length -
         RANK_MARK_CELLS.length,
     );
     expect(tileIconIndex({ set: 'cityMark', id: CITY_MARK_IDS[0]! })).toBe(
-      TILE_ICON_CELLS.length -
+      BEFORE_FIGURES -
         CITY_MARK_CELLS.length -
         SETTLE_MARK_CELLS.length -
         RANK_MARK_CELLS.length,
@@ -518,12 +535,15 @@ describe('the tile-icon atlas', () => {
     // The settle marks kept their place when the rank marks arrived behind
     // them (batch WC3).
     expect(tileIconIndex({ set: 'settle', id: SETTLE_MARK_IDS[0]! })).toBe(
-      TILE_ICON_CELLS.length - SETTLE_MARK_CELLS.length - RANK_MARK_CELLS.length,
+      BEFORE_FIGURES - SETTLE_MARK_CELLS.length - RANK_MARK_CELLS.length,
     );
-    // The rank marks are the newest set and are on the end, which is the rule.
+    // The rank marks kept their place when the yield figures arrived behind them.
     expect(tileIconIndex({ set: 'rank', id: RANK_MARK_IDS[0]! })).toBe(
-      TILE_ICON_CELLS.length - RANK_MARK_CELLS.length,
+      BEFORE_FIGURES - RANK_MARK_CELLS.length,
     );
+    // The yield figures (2026-11-27) are the newest sets and are on the end, which is the rule.
+    expect(tileIconIndex({ set: 'numberChip', id: 10 })).toBe(BEFORE_FIGURES);
+    expect(tileIconIndex({ set: 'bareDigit', id: 9 })).toBe(TILE_ICON_CELLS.length - 1);
   });
 
   /**
@@ -1240,7 +1260,7 @@ describe('the yield glyphs', () => {
     it('stacks the discs at a fraction of their own diameter, in order', () => {
       const row = yieldRowLayout(4);
       expect(row.glyphs).toHaveLength(4);
-      expect(row.numerals).toEqual([]);
+      expect(row.figure).toEqual([]);
 
       const steps = row.glyphs.slice(1).map((x, i) => x - row.glyphs[i]!);
       // Monotone left to right, and every step the same one.
@@ -1271,31 +1291,33 @@ describe('the yield glyphs', () => {
     it('collapses to one glyph and a count at the stack maximum plus one', () => {
       expect(VIEW3D.lens.yieldStackMax).toBe(4);
       // Four is the last stack…
-      expect(yieldRowLayout(4).numerals).toEqual([]);
+      expect(yieldRowLayout(4).figure).toEqual([]);
       expect(yieldRowLayout(4).glyphs).toHaveLength(4);
       // …and five is the first count.
       const five = yieldRowLayout(5);
       expect(five.glyphs).toHaveLength(1);
-      expect(five.numerals.map((mark) => mark.digit)).toEqual([5]);
+      expect(five.figure.map((mark) => [mark.set, mark.id])).toEqual([['numeral', 5]]);
     });
 
-    it('lays a two-figure count out as two numerals, left to right', () => {
+    it('lays a two-figure count out as one chip after the glyph', () => {
       const row = yieldRowLayout(12);
       expect(row.glyphs).toHaveLength(1);
-      expect(row.numerals.map((mark) => mark.digit)).toEqual([1, 2]);
-      expect(row.numerals[1]!.x).toBeGreaterThan(row.numerals[0]!.x);
+      expect(row.figure.map((mark) => [mark.set, mark.id])).toEqual([['numberChip', 12]]);
       // The glyph leads, and the pair is centred like a stack is.
-      expect(row.glyphs[0]!).toBeLessThan(row.numerals[0]!.x);
-      const span = row.numerals[1]!.x + VIEW3D.lens.numeralSize / 2;
+      const chip = row.figure[0]!;
+      expect(row.glyphs[0]!).toBeLessThan(chip.x);
+      const end = chip.x + chip.width / 2;
       const start = row.glyphs[0]! - yieldDiscWidth() / 2;
-      expect((start + span) / 2).toBeCloseTo(0, 10);
-      // Every digit has a cell to be drawn from: ten of them, all distinct.
+      expect((start + end) / 2).toBeCloseTo(0, 10);
+      // Every digit and every chip has a cell to be drawn from, all distinct.
       expect(geometry.numerals).toHaveLength(10);
       expect(new Set(geometry.numerals).size).toBe(10);
+      expect(geometry.numberChips).toHaveLength(90);
+      expect(new Set(geometry.numberChips).size).toBe(90);
     });
 
     it('says nothing at all about a yield of zero', () => {
-      expect(yieldRowLayout(0)).toEqual({ glyphs: [], numerals: [] });
+      expect(yieldRowLayout(0)).toEqual({ glyphs: [], figure: [] });
     });
   });
 

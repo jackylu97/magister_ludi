@@ -112,7 +112,7 @@
  * both — so it stays four buckets however large the map is.
  */
 
-import { Color, Group, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { type BufferGeometry, Color, Group, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
 
 import {
   cityAt,
@@ -129,7 +129,7 @@ import { hasFreshWater, isCoastal } from '../sim/water';
 import type { CellRef, LensView } from '../ui/mapView';
 
 import { type TickStyle, addCornerTicks, addPips, addRuinLight, pipsFor } from './adviceMarks';
-import { type TileIcons, YIELD_KEYS } from './badges3d';
+import { BARE_DIGIT_CELLS, NUMBER_CHIP_CELLS, type TileIcons, WIDE_CHIP_CELLS, YIELD_KEYS, numberChipSpan } from './badges3d';
 import { type BoardTileYields, type TileYieldSample, sameTileYieldSamples, seenTileYields } from './boardTileYields';
 export { seenTileYields } from './boardTileYields';
 import { playerColor } from './cities3d';
@@ -467,9 +467,13 @@ export class LensLayer {
    * the one before it (see `drawYieldCell` in `badges3d.ts`).
    *
    * Each mark is one cell of the shared tile atlas, so a whole board of yields
-   * is *one* instanced draw per distinct cell — sixteen at the very most (six
-   * voices plus the digits actually on screen) however large the map is, and the
+   * is *one* instanced draw per distinct cell: the six voices, plus one for each
+   * distinct figure on screen (a digit from 5 to 9, a number chip from 10 to 99,
+   * and the pieces of a three-digit chip), however large the map is. The
    * shadows cost none of their own because they travel inside the same stamp.
+   *
+   * A count of ten or more is one chip, not a disc for each digit (the user,
+   * 2026-11-27): see `yieldFigure` and `NUMBER_CHIP_CELLS` in `badges3d.ts`.
    */
   private addYieldGlyphs(
     tiles: readonly Tile[],
@@ -499,7 +503,8 @@ export class LensLayer {
     const kinds = marks?.kinds;
     const identity = new Quaternion();
     const glyph = new Vector3(LENS.glyphSize, 1, LENS.glyphSize);
-    const numeral = new Vector3(LENS.numeralSize, 1, LENS.numeralSize);
+    // Scratch for each figure mark's size: `compose` copies it into the matrix.
+    const figureScale = new Vector3();
 
     const sample = this.yieldPrices?.sample(state, playerId, tiles);
     this.lastGlyphs = sample;
@@ -550,8 +555,10 @@ export class LensLayer {
         for (const offset of cell.row.glyphs) {
           collector.add(shape, [], new Matrix4().compose(new Vector3(x + offset, y, z), identity, glyph), { material, order: RENDER_ORDER.tileIcon });
         }
-        for (const mark of cell.row.numerals) {
-          collector.add(geometry.numerals[mark.digit]!, [], new Matrix4().compose(new Vector3(x + mark.x, y, z), identity, numeral), { material, order: RENDER_ORDER.tileIcon });
+        // The count: one mark, or for three digits a wide chip and two bare digits over it.
+        for (const mark of cell.row.figure) {
+          collector.add(figureShape(geometry, mark), [], new Matrix4().compose(new Vector3(x + mark.x, y, z), identity, figureScale.set(mark.width, 1, LENS.numeralSize)),
+            { material, order: mark.set === 'bareDigit' ? BARE_DIGIT_ORDER : RENDER_ORDER.tileIcon });
         }
       });
     }
@@ -1190,21 +1197,89 @@ export function plaqueAnchor(style: PlaqueStyle, depth: number): number {
 }
 
 /** The width of one row as laid out: from the left edge of its first mark to the right edge of its last. */
-function yieldRowWidth(row: YieldRowLayout): number {
+export function yieldRowWidth(row: YieldRowLayout): number {
   const disc = yieldDiscWidth();
   let left = Infinity, right = -Infinity;
   for (const x of row.glyphs) { left = Math.min(left, x - disc / 2); right = Math.max(right, x + disc / 2); }
-  for (const mark of row.numerals) { left = Math.min(left, mark.x - LENS.numeralSize / 2); right = Math.max(right, mark.x + LENS.numeralSize / 2); }
+  for (const mark of row.figure) { left = Math.min(left, mark.x - mark.width / 2); right = Math.max(right, mark.x + mark.width / 2); }
   return right > left ? right - left : 0;
 }
 
 /** Where one row's marks sit along x, as offsets from the tile's centre. */
-interface YieldRowLayout {
+export interface YieldRowLayout {
   /** One centre per disc of the stack, left to right. A single entry when the
    * row has collapsed to a glyph and a count. */
   glyphs: number[];
-  /** The digits of the count, most significant first. Empty for a stack. */
-  numerals: { digit: number; x: number }[];
+  /** The marks that print the count, in the order they are drawn. Empty for a stack. */
+  figure: FigureMark[];
+}
+
+/**
+ * One mark of a yield's count: which cell of the tile atlas, where the centre
+ * of its quad sits along x, and how wide the quad is. Every quad is
+ * `numeralSize` deep.
+ *
+ *   - `numeral`: a digit on a disc, for a count from 5 to 9.
+ *   - `numberChip`: one chip with the whole number on it, from 10 to 99.
+ *   - `wideChip` and `bareDigit`: a three-digit chip with its leading digit,
+ *     and the two digits printed over it after it.
+ */
+export interface FigureMark {
+  set: 'numeral' | 'numberChip' | 'wideChip' | 'bareDigit';
+  id: number;
+  x: number;
+  width: number;
+}
+
+/**
+ * The largest count a chip prints. No hex comes near it, and a larger yield
+ * prints as this rather than as a mark the atlas does not have.
+ */
+export const YIELD_FIGURE_MAX = 999;
+
+/**
+ * Bare digits are drawn after every chip's paper. Each atlas cell is its own
+ * mesh, and meshes at one render order draw in the order their buckets were
+ * first filled, so without this a wide chip collected later would cover the
+ * digits of an earlier one. Between the figures and a pin head (`+0.5`).
+ */
+const BARE_DIGIT_ORDER = RENDER_ORDER.tileIcon + 0.25;
+
+/**
+ * The marks that print one count, centred on `centre` along x. Pure, like
+ * `yieldRowLayout`, so a test can read the figure for any number.
+ *
+ * One digit is the numeral disc. Two digits are one chip. Three digits are the
+ * wide chip with the leading digit and the other two printed over it, each at
+ * its own place `numeralChipStep` apart, which is where the painter sets the
+ * digits of a two-digit chip too (`drawNumberChipCell` in `badges3d.ts`).
+ */
+export function yieldFigure(amount: number, centre = 0): FigureMark[] {
+  const value = Math.min(YIELD_FIGURE_MAX, Math.max(0, Math.round(amount)));
+  const digits = digitsOf(value);
+  const size = LENS.numeralSize;
+  if (digits.length === 1) return [{ set: 'numeral', id: digits[0]!, x: centre, width: size }];
+  if (digits.length === 2) return [{ set: 'numberChip', id: value, x: centre, width: size * numberChipSpan(2) }];
+  const step = size * LENS.numeralChipStep;
+  return [
+    { set: 'wideChip', id: digits[0]!, x: centre, width: size * numberChipSpan(3) },
+    ...digits.slice(1).map((digit, i): FigureMark => ({ set: 'bareDigit', id: digit, x: centre + i * step, width: size })),
+  ];
+}
+
+/** The width of a count's figure: the chip's, which the bare digits of a three-digit chip stay inside. */
+export function yieldFigureWidth(amount: number): number {
+  return LENS.numeralSize * numberChipSpan(digitsOf(Math.min(YIELD_FIGURE_MAX, Math.max(0, Math.round(amount)))).length);
+}
+
+/** The board's quad for one figure mark. The arrays are indexed by the cell lists in `badges3d.ts`. */
+export function figureShape(geometry: BoardGeometry, mark: FigureMark): BufferGeometry {
+  switch (mark.set) {
+    case 'numeral': return geometry.numerals[mark.id]!;
+    case 'numberChip': return geometry.numberChips[NUMBER_CHIP_CELLS.indexOf(mark.id)]!;
+    case 'wideChip': return geometry.wideChips[WIDE_CHIP_CELLS.indexOf(mark.id)]!;
+    case 'bareDigit': return geometry.bareDigits[BARE_DIGIT_CELLS.indexOf(mark.id)]!;
+  }
 }
 
 export function yieldDiscWidth(): number {
@@ -1226,20 +1301,21 @@ export function yieldDiscWidth(): number {
  *   1…max   a stack. Each disc steps `yieldStackStep` of its own *printed*
  *           diameter, so they overlap like fanned coins, and the run is centred
  *           as a whole.
- *   max+1…  one disc and the number, as a pair centred the same way. `digitsOf`
- *           returns a list, so a two-figure count is two numerals and a wider
- *           pair rather than a figure that will not fit in one.
+ *   max+1…  one disc and the number, as a pair centred the same way. The
+ *           number is one mark however many digits it has: a numeral disc
+ *           for one digit, and a chip as wide as its digits for more
+ *           (`yieldFigure`).
  */
 export function yieldRowLayout(amount: number): YieldRowLayout {
   const disc = yieldDiscWidth();
   const count = Math.max(0, Math.round(amount));
-  if (count === 0) return { glyphs: [], numerals: [] };
+  if (count === 0) return { glyphs: [], figure: [] };
 
   if (count <= LENS.yieldStackMax) {
     const step = disc * LENS.yieldStackStep;
     const glyphs: number[] = [];
     for (let i = 0; i < count; i++) glyphs.push((i - (count - 1) / 2) * step);
-    return { glyphs, numerals: [] };
+    return { glyphs, figure: [] };
   }
 
   return numberedRowLayout(count);
@@ -1249,17 +1325,11 @@ export function yieldRowLayout(amount: number): YieldRowLayout {
 export function numberedRowLayout(amount: number): YieldRowLayout {
   const disc = yieldDiscWidth();
   const count = Math.max(0, Math.round(amount));
-  if (count === 0) return { glyphs: [], numerals: [] };
-  const digits = digitsOf(count);
-  const width = disc + LENS.numeralGap + digits.length * LENS.numeralSize;
+  if (count === 0) return { glyphs: [], figure: [] };
+  const chip = yieldFigureWidth(count);
+  const width = disc + LENS.numeralGap + chip;
   const glyphX = -width / 2 + disc / 2;
-  let x = glyphX + disc / 2 + LENS.numeralGap + LENS.numeralSize / 2;
-  const numerals = digits.map((digit) => {
-    const mark = { digit, x };
-    x += LENS.numeralSize;
-    return mark;
-  });
-  return { glyphs: [glyphX], numerals };
+  return { glyphs: [glyphX], figure: yieldFigure(count, glyphX + disc / 2 + LENS.numeralGap + chip / 2) };
 }
 
 /**

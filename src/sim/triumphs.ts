@@ -67,9 +67,11 @@ import {
   TRIUMPH_IDS,
   type TriumphId,
   type TriumphTriggerKind,
+  earnedTriumphPays,
   triumphDef,
 } from './triumphData';
 import { isWonder } from './buildingData';
+import { currentWorldAge } from './worldClock';
 
 /**
  * The trigger kinds a *seam* announces — everything that is not a standing
@@ -165,6 +167,9 @@ export function awardTriumph(
   // Stamped only on the scopes that count per era, so a `once` row in a save
   // serialises as small as it reads.
   if (def.scope === 'perAge' || def.scope === 'contested') earned.age = age;
+  // A row that pays for each age of the world records the age it was paid in,
+  // so every later reading of the record prints the same figure.
+  if (def.perWorldAge === true) earned.worldAge = currentWorldAge(state);
   player.triumphs.push(earned);
   if (def.scope === 'contested') {
     state.contested.push({ id, playerId: player.id, age, turn: state.turn });
@@ -177,7 +182,9 @@ export function awardTriumph(
   // `explainRenown` and a different sentence.
   const boost = cardAmplifier(state, player.id, 'triumphRenown');
   // Exact since batch X — Entry XVIII.5's one composed figure, unfloored.
-  const pays = (def.pays * (100 + boost)) / 100;
+  // `base` is the row's figure, times the world's age on a `perWorldAge` row.
+  const base = earnedTriumphPays(earned);
+  const pays = (base * (100 + boost)) / 100;
   const grant: RenownGrant = { family: def.family ?? null, amount: pays };
   settleRenownWindfall(state, player, [grant]);
 
@@ -396,7 +403,7 @@ export function triumphsAwarded(player: Player, from: number): TriumphAward[] {
     const award: TriumphAward = {
       id: earned.id,
       name: def.name,
-      pays: def.pays,
+      pays: earnedTriumphPays(earned),
       family: def.family ?? null,
       playerId: player.id,
       turn: earned.turn,
@@ -425,4 +432,15 @@ export function triumphsSince(state: GameState, lengths: readonly number[]): Tri
 /** One remembered length per player id. The other half of `triumphsSince`. */
 export function triumphMarks(state: GameState): number[] {
   return state.players.map((player) => player.triumphs.length);
+}
+
+/**
+ * What a row would pay if it were earned now, before a card's share: the
+ * figure a list of the rows prints (the renown hover's checklist). It asks
+ * `earnedTriumphPays` with the record `awardTriumph` would write, so the list
+ * and the award use one formula.
+ */
+export function triumphPaysNow(state: GameState, id: TriumphId): number {
+  if (triumphDef(id).perWorldAge !== true) return earnedTriumphPays({ id });
+  return earnedTriumphPays({ id, worldAge: currentWorldAge(state) });
 }

@@ -283,10 +283,10 @@ describe('kept leg surveys give the plain answer', () => {
 describe('the bots choose the same commands with the surveys kept', () => {
   // Two seeds, one turn each: every seat's sitting and the turn's phases.
   // Each start is a recorded position whose next turn holds a route command.
-  // The duel game moved from turn 117 to 81 when its recording was rebuilt
-  // under the age IV rules (2026-11-27): its bots no longer send a route on
-  // turn 117, and its next routes come on turn 120, which is not recorded.
-  for (const [id, turn, turns] of [['six-duel', 81, 1], ['six-standard', 81, 1]] as const) {
+  // The duel game moved from turn 81 to 121 when its recording was rebuilt
+  // under the census kinds (2026-11-27). The census changed the game's course,
+  // and of its recorded positions only turn 121 sends a route the next turn.
+  for (const [id, turn, turns] of [['six-duel', 121, 1], ['six-standard', 81, 1]] as const) {
     it(`${id} from turn ${turn}, ${turns} turn(s)`, () => {
       const play = (on: boolean) =>
         keeping(on, () => {

@@ -10,11 +10,12 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
 
 /**
  * Leave a complete late-game window before the recorded Projection finishes.
- * The standard game moved from 113 to 117 with the age IV build (2026-11-27):
- * the alchemy buildings pay no bead, so its Projection now starts on turn 119
- * and ends on turn 126, and turns 117 to 121 hold it.
+ * The standard game moved from 117 back to 113 with the census kinds
+ * (2026-11-27). Its census pays seat 0 on turn 41, so the game takes a
+ * different course from turn 61. Seat 0 now has seven beads on turn 111, its
+ * Projection ends on turn 118, and turns 113 to 117 hold it.
  */
-export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 117 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 113 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

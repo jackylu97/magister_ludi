@@ -1460,8 +1460,12 @@ describe('determinism', () => {
   // list deleted and the revision lowered by 20, both games print the previous
   // pair again: '84523a1b:188588' and '57775e65:188110'. The Survey removal
   // (version 275) changed neither game.
+  // Version 278 changes the list of census kinds. The seed-11 game's first
+  // census now measures cities where it measured drafts, with the same leader.
+  // Nothing else in the state differs. Its earlier hash was 'd79949b9:191033'.
+  // The seed-2026 game draws the same kind under both lists.
   const RANGED_BOARDS: Record<number, string> = {
-    11: 'd79949b9:191033',
+    11: '7a43cad2:191033',
     2026: '51c6b85f:190555',
   };
 

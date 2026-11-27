@@ -1,4 +1,4 @@
-# Census paintings: the thirteen prompts
+# Census paintings: the fifteen prompts
 
 The census scroll (`src/ui/censusSheet.ts`) shows one painting for each kind of census in its painted head. The user asked for "a splash for each type of census" on 2026-11-27 (`docs/flags.md`, "The Ledger and the Census: the user's comments on the mock-ups (2026-11-27)"). No painting exists yet. Until one does, each kind shows the wonder painting the approved design chose for it.
 
@@ -23,7 +23,9 @@ Painted gouache illustration in the style of an animation background. Warm low e
 
 Add the subject of the kind before the shared part.
 
-## The thirteen kinds
+## The fifteen kinds
+
+The user's review of 2026-11-27 (`docs/flags.md`, "The census kinds") removed the Beads census and added the last three rows. Those three have no design yet, so their stand-ins are wonder paintings near the subject.
 
 | Kind (id) | What it measures | Stand-in today | Subject for the prompt |
 |---|---|---|---|
@@ -35,8 +37,10 @@ Add the subject of the kind before the shared part.
 | `gold` | Gold a turn | `colossus.jpg` | A rich harbour market: ships unloading, stalls of cloth and spice, a money-changer's table with scales and coins. |
 | `faith` | Faith a turn | `hagiaSophia.jpg` | A procession with banners and lamps climbing wide steps to a domed temple at sunset. |
 | `drafts` | Card drafts taken | `forbiddenCity.jpg` | A council in an open colonnade: ministers round a long table with maps and sealed documents, a ruler's empty chair at the head. |
-| `followers` | Followers of the empire's own religion | `notreDame.jpg` | A great crowd of pilgrims on a road toward a distant shrine on a hill, seen from behind. |
+| `followers` | Followers of the empire's own religion, drawn from world age III on | `notreDame.jpg` | A great crowd of pilgrims on a road toward a distant shrine on a hill, seen from behind. |
 | `cities` | Towns held | `wallsOfUruk.jpg` | A wide land seen from a height with several walled towns joined by roads, smoke rising from each. |
 | `citizens` | Citizens in all towns | `circusMaximus.jpg` | A crowded city square on a feast day: thousands of small figures, awnings, balconies full of people. |
 | `armyStrength` | Strength of the standing army | `terracottaArmy.jpg` | An army drawn up in ranks on a plain at dawn: spears, shields and banners in long lines, a general on a low hill. |
-| `beads` | Beads on the Abacus | `templeOfThoth.jpg` | A scholar's table by a window with a tall abacus of gold and coloured beads, an hourglass and an astrolabe. |
+| `cardYields` | Yields a turn from the empire's cards: its government, Doctrines and Orders | `weiyangPalace.jpg` | A royal court in a great open hall: a ruler on a raised seat, ministers reading decrees from scrolls, clerks writing at low desks, and carts of grain and chests of coin brought in through the doors. |
+| `landHeld` | Hexes the empire's towns own | `greatWall.jpg` | Surveyors marking a border across wide green hills: a long line of boundary stones and small flags running to the horizon, a mapmaker with a measuring chain, a watchtower on a far ridge. |
+| `wondersHeld` | Wonders standing in the empire's towns | `statueOfZeus.jpg` | Travellers on a hilltop looking out over a wide valley that holds several great monuments at once: a giant seated statue, a tall lighthouse, a stepped pyramid and a domed temple, each catching the sun. |

@@ -1182,6 +1182,19 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   `data/wagerCalibration.json`. The config stores a copy for replay. The source
   results and the small Age IV sample are documented in
   `docs/plans/age-v-wager-playtest-2026-11-26.md`.
+- **The census** (`census.ts`, the `census` phase after `wagers`): every 13 to
+  17 turns (`rules.census.min`/`max`), every living seat is ranked on one of
+  fifteen kinds (`CENSUS_STATS`). The kind is drawn from `state.rng` and is
+  never the kind of the census before. A kind in `rules.census.fromAge` is
+  drawn only from that world age on (`currentWorldAge`): Followers from age III.
+  The kinds of 2026-11-27 are `cardYields` (the Ledger's Government and Orders
+  headings, six yields added), `landHeld` (the commission's `hexesOwned`) and
+  `wondersHeld` (`wondersHeldBy`). `censusFigure` is the one switch.
+  - The seat at the head earns the `censusLeader` Triumph:
+    `rules.census.renown` (5) times the world's age, so 5 in age I and 25 in
+    age V. The row's `perWorldAge` marker does it. `awardTriumph` stamps
+    `EarnedTriumph.worldAge`, and `earnedTriumphPays` is the one formula that
+    `explainRenown`, the Triumph diff and the census scroll read.
 
 ## Religion and the clergy
 

@@ -741,7 +741,16 @@ import {
 // the town whose capture paid a rival capital's bead, absent on every other
 // claim. A v276 log replays to different upgrades, city strengths and bot
 // choices. Nothing is migrated.
-export const SCHEMA_VERSION = 277;
+// Version 278: the census kinds (the user's ruling of 2026-11-27, `docs/flags.md`,
+// "The census kinds"). The `beads` census is gone. The `followers` census is
+// drawn only from world age III on (`rules.census.fromAge`). Three kinds join:
+// `cardYields` (the yields the seat's government, Doctrines and Orders pay it
+// a turn), `landHeld` (hexes its towns own) and `wondersHeld`. The leader's
+// Triumph pays five renown times the world's age, and `EarnedTriumph.worldAge`
+// joins the state on that row. A v277 save does not load here: its census
+// register may name `beads`, and its log replays to different census kinds and
+// renown. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 278;
 
 /**
  * One effect that expires on a city or a unit
@@ -1874,6 +1883,13 @@ export interface EarnedTriumph {
    * per-age triumphs in it serialises as small as it reads.
    */
   age?: number;
+  /**
+   * The age the world was in (`currentWorldAge`) when it was earned, on a row
+   * that pays for each age of the world (`TriumphDef.perWorldAge`, the census's
+   * row) and absent on the others. `earnedTriumphPays` multiplies by it, so
+   * the figure printed later is the figure that was paid.
+   */
+  worldAge?: number;
 }
 
 /**

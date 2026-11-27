@@ -9,7 +9,7 @@
  * each of the historian's lines can be seen; "Unroll" plays the opening again.
  */
 
-import { CENSUS_STATS, type CensusStat } from '../sim/census';
+import { CENSUS_STATS, type CensusStat, censusTriumphIds } from '../sim/census';
 import type { CensusRecord, GameState } from '../sim/state';
 import { censusPage, censusPageNodes, censusScrollFrame } from '../ui/censusSheet';
 import { block, checkbox, controls, element, select } from './sheet';
@@ -31,11 +31,26 @@ const READER = 2;
 const FIGURES = [5779, 1250, 675, 448, 361, 185];
 const ORDER = [0, 1, 2, 3, 4, 5];
 
-/** A sample world just big enough for `censusPage`. */
+/** The world age the sample's Triumph was paid in, so the scroll shows a scaled figure. */
+const SAMPLE_WORLD_AGE = 3;
+
+/**
+ * A sample world just big enough for `censusPage`. The leader carries the
+ * census's Triumph for this turn, as the phase would have written it, because
+ * the scroll prints the renown from that record.
+ */
 function sampleState(record: CensusRecord): GameState {
   const width = SEATS.length;
+  const triumphs = censusTriumphIds().map((id) => ({ id, turn: record.turn, worldAge: SAMPLE_WORLD_AGE }));
   return {
-    players: SEATS.map((seat, id) => ({ id, name: seat.leader, leader: seat.leader, color: seat.color, secondary: seat.secondary })),
+    players: SEATS.map((seat, id) => ({
+      id,
+      name: seat.leader,
+      leader: seat.leader,
+      color: seat.color,
+      secondary: seat.secondary,
+      triumphs: id === record.leaderId ? triumphs : [],
+    })),
     cities: SEATS.map((seat, id) => ({ id: 100 + id, ownerId: id, name: seat.capital, col: id, row: 0 })),
     map: { width, height: 1, wrapX: true, tiles: SEATS.map((_, col) => ({ col, row: 0 })) },
     visibility: SEATS.map((_, viewer) => SEATS.map((seat, col) => (viewer === READER && (seat.seen || col === READER) ? 1 : 0))),

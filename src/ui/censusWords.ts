@@ -116,7 +116,9 @@ export const CENSUS_MEASURED_IN: Readonly<Record<CensusStat, string>> = {
   cities: 'in towns',
   citizens: 'in citizens',
   armyStrength: 'in arms',
-  beads: 'in beads',
+  cardYields: 'in yields from their cards',
+  landHeld: 'in land',
+  wondersHeld: 'in wonders',
 };
 
 /** The word for a capital that is not there: an empire that holds no town. */

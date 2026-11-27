@@ -752,6 +752,14 @@ interface LensSpec {
   /** The "and this many" numeral beside a stacked-out glyph. */
   numeralSize: number;
   numeralGap: number;
+  /**
+   * The width that each digit after the first adds to a number chip, and the
+   * distance between the centres of its digits, as a fraction of
+   * `numeralSize`. It is the advance of one digit of the mono face at
+   * `icons.numeralScale`, so a chip keeps the side clearance of the one-digit
+   * disc (see `NUMBER_CHIP_CELLS` in `badges3d.ts`).
+   */
+  numeralChipStep: number;
   /** How far the flat icons sit above the tile face, on top of `overlay.lift`. */
   glyphLift: number;
   /** Side of a resource roundel's quad, in world units. */
@@ -3361,6 +3369,7 @@ export const VIEW3D: View3DData = {
     yieldShadowShade: viewJson.lens.yieldShadowShade,
     numeralSize: viewJson.lens.numeralSize,
     numeralGap: viewJson.lens.numeralGap,
+    numeralChipStep: viewJson.lens.numeralChipStep,
     glyphLift: viewJson.lens.glyphLift,
     resourceIconSize: viewJson.lens.resourceIconSize,
     resourceMarkerLift: viewJson.lens.resourceMarkerLift,

@@ -138,7 +138,7 @@ describe('the reader’s own line', () => {
   it('last: the sting for a player who trails', () => {
     const rows = [row('Malians', 100), row('Joseon', 90, { you: true })];
     expect(censusAccountKey(rows, 1)).toBe('youLast');
-    expect(censusAccounts(rows, 'beads')[1]).toBe(
+    expect(censusAccounts(rows, 'wondersHeld')[1]).toBe(
       'Last are the Joseon, whose guest I was. Joseon Leader asked me not to write it. I have written it.',
     );
   });
@@ -156,7 +156,7 @@ describe('the census as a whole', () => {
   it('says there is nothing yet to count when every figure is zero', () => {
     const rows = [row('Malians', 0), row('Joseon', 0, { you: true }), row('Qin', 0)];
     expect(keys(rows)).toEqual(['nothingYet', 'nothingYet', 'nothingYet']);
-    expect(censusAccounts(rows, 'beads')[1]).toBe('Of the Joseon there is nothing yet to count.');
+    expect(censusAccounts(rows, 'landHeld')[1]).toBe('Of the Joseon there is nothing yet to count.');
   });
 
   it('gives tied rows the same place, and the census’s order still prints them', () => {
@@ -222,6 +222,13 @@ describe('the words', () => {
     for (const stat of CENSUS_STATS) {
       expect(CENSUS_MEASURED_IN[stat], stat).toMatch(/^in [a-z ]+$/);
     }
+  });
+
+  it('names the three kinds of 2026-11-27 plainly', () => {
+    const rows = [row('Malians', 100), row('Joseon', 50, { you: true })];
+    expect(censusAccounts(rows, 'cardYields')[0]).toContain('the greatest in yields from their cards.');
+    expect(censusAccounts(rows, 'landHeld')[0]).toContain('the greatest in land.');
+    expect(censusAccounts(rows, 'wondersHeld')[0]).toContain('the greatest in wonders.');
   });
 
   it('carries no Flavour label, and the file says why (the user, 2026-11-27)', () => {

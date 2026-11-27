@@ -381,7 +381,7 @@ describe('the audit holds in the source', () => {
     // (`payroll`, the gross with no waiver): still the exact product.
     { path: 'src/sim/upkeep.ts', snippet: 'const rebate = Math.min(gross - given, (payroll * -percent) / 100);' },
     { path: 'src/sim/resourceEffects.ts', snippet: '(bag[key] ?? 0) * copies * scale;' },
-    { path: 'src/sim/triumphs.ts', snippet: 'const pays = (def.pays * (100 + boost)) / 100;' },
+    { path: 'src/sim/triumphs.ts', snippet: 'const pays = (base * (100 + boost)) / 100;' },
   ];
 
   it('keeps every audited fold unrounded, line by line', () => {

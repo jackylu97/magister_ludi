@@ -175,13 +175,28 @@ describe('the census page', () => {
 describe('the Triumph inside the scroll', () => {
   it('is drawn on the leader’s own page and on nobody else’s', () => {
     const { state, record } = board(0);
+    // The leader's record, as the phase writes it: earned on the census's turn,
+    // in world age III.
+    (state.players[0] as unknown as { triumphs: unknown[] }).triumphs = [
+      { id: 'censusLeader', turn: record.turn, worldAge: 3 },
+    ];
     const mine = censusPage(state, 0, record)!;
     expect(mine.triumph).not.toBeNull();
-    expect(mine.triumph!.pays).toBe(RULES.census.renown);
+    // The renown the record paid: five for each age of the world.
+    expect(mine.triumph!.pays).toBe(RULES.census.renown * 3);
     expect(mine.triumph!.name).toBe(triumphDef('censusLeader').name);
     expect(mine.triumph!.text).toBe(triumphDef('censusLeader').text);
     expect(censusPage(state, 1, record)!.triumph).toBeNull();
     expect(censusPage(state, 0, board(null).record)!.triumph).toBeNull();
+  });
+
+  it('prints no renown that was not paid: no record for the census’s turn, no block', () => {
+    const { state, record } = board(0);
+    expect(censusPage(state, 0, record)!.triumph).toBeNull();
+    (state.players[0] as unknown as { triumphs: unknown[] }).triumphs = [
+      { id: 'censusLeader', turn: record.turn - 1, worldAge: 2 },
+    ];
+    expect(censusPage(state, 0, record)!.triumph).toBeNull();
   });
 
   it('marks the leader’s row', () => {
@@ -211,6 +226,16 @@ describe('the words', () => {
       expect(/\d/.test(words.word), stat).toBe(false);
       expect(words.word, stat).toBe(words.word.toLowerCase());
     }
+  });
+
+  it('heads the three kinds of 2026-11-27 with plain words, and only the cards as a rate', () => {
+    expect(CENSUS_STAT_WORDS.cardYields).toEqual({ word: 'yields from cards', glyph: '', rate: true });
+    expect(CENSUS_STAT_WORDS.landHeld).toEqual({ word: 'land', glyph: '', rate: false });
+    expect(CENSUS_STAT_WORDS.wondersHeld).toEqual({ word: 'wonders', glyph: '', rate: false });
+    const { state, record } = board(1);
+    record.stat = 'cardYields';
+    const page = censusPage(state, 0, record)!;
+    expect(`${page.statWord}${page.statRate}`).toBe('yields from cards a turn');
   });
 
   it('counts the ranks in Roman numerals', () => {

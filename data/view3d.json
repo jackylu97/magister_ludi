@@ -654,6 +654,7 @@
     "yieldShadowShade": 0.5,
     "numeralSize": 0.21,
     "numeralGap": 0.015,
+    "numeralChipStep": 0.36,
     "glyphLift": 0.002,
     "resourceIconSize": 0.52,
     "resourceMarkerLift": 0.62,
@@ -714,7 +715,7 @@
   },
   "icons": {
     "atlasCell": 128,
-    "atlasColumns": 5,
+    "atlasColumns": 10,
     "iconScale": 0.74,
     "numeralScale": 0.6,
     "alphaTest": 0.4,

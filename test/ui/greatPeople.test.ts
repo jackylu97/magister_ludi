@@ -111,7 +111,9 @@ describe("the renown hover's Triumph checklist", () => {
     expect(source).toContain('for (const id of TRIUMPH_IDS)');
     // Name, what it pays and how often — the three things the row prints.
     expect(source).toContain('TRIUMPH_SCOPE_WORD[def.scope]');
-    expect(source).toContain('signedFigure(def.pays)');
+    // What a row pays if earned now, so the census's row shows its renown
+    // times the world's age.
+    expect(source).toContain('signedFigure(triumphPaysNow(state, id))');
   });
 
   it('has a word for every scope the table can name', () => {

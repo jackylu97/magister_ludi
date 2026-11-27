@@ -488,7 +488,10 @@
   "census": {
     "min": 13,
     "max": 17,
-    "renown": 5
+    "renown": 5,
+    "fromAge": {
+      "followers": 3
+    }
   },
   "sites": {
     "ringRadius": 2,

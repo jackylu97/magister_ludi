@@ -2880,7 +2880,9 @@ function triumphEntry(id: TriumphId): CompendiumEntry {
     eyebrow: SCOPE_WORD[def.scope] ?? def.scope,
     mark: { kind: 'glyph', glyph: '✵' },
     rows: [
-      ...row('Renown awarded', signedFigure(def.pays)),
+      // A row that pays for each age of the world says so in its label, and
+      // the figure is the one for each age.
+      ...row(def.perWorldAge === true ? 'Renown awarded for each age of the world' : 'Renown awarded', signedFigure(def.pays)),
       ...row('Renown counts toward', def.family ?? ''),
     ],
     clauses,

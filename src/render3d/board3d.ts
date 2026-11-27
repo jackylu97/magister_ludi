@@ -65,11 +65,14 @@ import {
   navalBadgeId,
   CHARGE_CELLS,
   CITY_MARK_CELLS,
+  BARE_DIGIT_CELLS,
   MEDALLION_CELLS,
+  NUMBER_CHIP_CELLS,
   NUMERAL_CELLS,
   RANK_MARK_CELLS,
   SITE_MARK_CELLS,
   SETTLE_MARK_CELLS,
+  WIDE_CHIP_CELLS,
   YIELD_KEYS,
   type YieldKey,
   badgeCellRect,
@@ -927,7 +930,7 @@ function buildSiteProps(): Record<SiteKind, BufferGeometry> {
 
 /**
  * One flat quad per tile-atlas cell: the twelve resource roundels, the six
- * yield glyphs and the ten numerals.
+ * yield glyphs, the ten numerals and the number chips past them.
  *
  * The same bargain `buildBadgeQuads` makes, one plane down: the atlas rectangle
  * is baked into the geometry, so every mark of one kind on the whole board is a
@@ -942,6 +945,9 @@ function buildSiteProps(): Record<SiteKind, BufferGeometry> {
 function buildIconDecals(): {
   yields: Record<YieldKey, BufferGeometry>;
   numerals: BufferGeometry[];
+  numberChips: BufferGeometry[];
+  wideChips: BufferGeometry[];
+  bareDigits: BufferGeometry[];
   medallions: BufferGeometry[];
 } {
   const decal = (cell: Parameters<typeof tileIconRect>[0]): BufferGeometry => {
@@ -953,6 +959,10 @@ function buildIconDecals(): {
   return {
     yields: yields as Record<YieldKey, BufferGeometry>,
     numerals: NUMERAL_CELLS.map((digit) => decal({ set: 'numeral', id: digit })),
+    // The yield figures past one digit, indexed by their cell lists (`NUMBER_CHIP_CELLS` and the two after it).
+    numberChips: NUMBER_CHIP_CELLS.map((id) => decal({ set: 'numberChip', id })),
+    wideChips: WIDE_CHIP_CELLS.map((id) => decal({ set: 'wideChip', id })),
+    bareDigits: BARE_DIGIT_CELLS.map((id) => decal({ set: 'bareDigit', id })),
     // The turn medallions lie on the ground like the numerals and for the same
     // reason: a mark on the route is a mark on the *route*, which is drawn on
     // the board. Indexed by `MEDALLION_CELLS`, whose order is the atlas's.
@@ -1259,6 +1269,15 @@ export class BoardGeometry {
   readonly yieldGlyphs: Record<YieldKey, BufferGeometry>;
   readonly numerals: BufferGeometry[];
   /**
+   * The flat quads of a yield figure past one digit (`NUMBER_CHIP_CELLS` in
+   * `badges3d.ts`): one chip for each number from 10 to 99, indexed by the
+   * number less ten; the paper of a three-digit chip, by its leading digit less
+   * one; and a bare digit, by the digit. `yieldFigure` in `lens3d.ts` says which.
+   */
+  readonly numberChips: BufferGeometry[];
+  readonly wideChips: BufferGeometry[];
+  readonly bareDigits: BufferGeometry[];
+  /**
    * One flat quad per **turn medallion** cell — the mark `overlays.ts` prints
    * on the hex each turn of a march ends on. Indexed by `MEDALLION_CELLS`, so
    * `medallionIdFor(turn)` and this array are read together (see
@@ -1422,6 +1441,9 @@ export class BoardGeometry {
     const icons = buildIconDecals();
     this.yieldGlyphs = icons.yields;
     this.numerals = icons.numerals;
+    this.numberChips = icons.numberChips;
+    this.wideChips = icons.wideChips;
+    this.bareDigits = icons.bareDigits;
     this.medallions = icons.medallions;
     this.resourceMarkers = buildResourceMarkers();
     this.siteMarkers = buildSiteMarkers();
@@ -1518,6 +1540,7 @@ export class BoardGeometry {
     for (const quad of Object.values(this.rankMarkers)) quad.dispose();
     for (const quad of Object.values(this.yieldGlyphs)) quad.dispose();
     for (const quad of this.numerals) quad.dispose();
+    for (const quad of [...this.numberChips, ...this.wideChips, ...this.bareDigits]) quad.dispose();
     for (const quad of this.medallions) quad.dispose();
     this.river.dispose();
     this.borderBand.dispose();
