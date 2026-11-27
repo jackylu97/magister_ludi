@@ -1947,5 +1947,1983 @@
     "turn": 41,
     "activeDealAgesValue": 43.23968544428435,
     "dealPartnersValue": 0
+  },
+  "followUp": {
+    "userObservation": {
+      "turnApprox": 80,
+      "leader": "cleopatra",
+      "cities": 3,
+      "citiesLost": 0
+    },
+    "cpuSeconds": 20.48,
+    "elapsedProbeSeconds": 94.04,
+    "method": "Five isolated saved-position probes, run sequentially. Source snapshots unchanged. No full games or game tuning changed.",
+    "probes": [
+      {
+        "turn": 61,
+        "leader": "nezahualcoyotl",
+        "tuning": null,
+        "authority": 7,
+        "happiness": 15,
+        "sites": 149,
+        "claims": [
+          {
+            "col": 40,
+            "row": 19,
+            "by": "standing",
+            "unitId": 441,
+            "cityId": null
+          }
+        ],
+        "cities": [
+          {
+            "name": "Texcoco",
+            "population": 9,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "palisade"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "palisade"
+                },
+                "score": 74.21750739845304
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 17.013347857661582
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "shrine"
+                },
+                "score": 9.964444444444444
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "stable"
+                },
+                "score": 9.200066817955168
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 9.052459840810823
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 8.48846962962963
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 17.013347857661582
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 8.48846962962963
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 4.8135484749455335
+              }
+            ],
+            "focusTable": {
+              "best": "default",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": -21.69754212395562,
+                  "gated": false
+                },
+                "food": {
+                  "score": -21.69754212395562,
+                  "gated": false
+                },
+                "gold": {
+                  "score": -7.938640343023561,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": -21.69754212395562,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -41.456862745098036
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 19.759320621142415
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": -21.69754212395562,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -41.456862745098036
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 19.759320621142415
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": -7.938640343023561,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -17.81830065359477
+                    },
+                    {
+                      "label": "+1 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 9.879660310571207
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 42,
+                  "production": 12.1,
+                  "gold": 18,
+                  "science": 12.3,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 42,
+                  "production": 14.3,
+                  "gold": 21,
+                  "science": 7.5,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 42,
+                  "production": 14.3,
+                  "gold": 21,
+                  "science": 7.5,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 39,
+                  "production": 13.2,
+                  "gold": 26,
+                  "science": 8.7,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "Tenochtitlan",
+            "population": 5,
+            "focus": "default",
+            "queue": [],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 53.868114015976765
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "smithy"
+                },
+                "score": 23.803332197112447
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 18.528240924723754
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 17.58325851851852
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "scout"
+                },
+                "score": 12.585959248668601
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 10.615631808278867
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 53.868114015976765
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 17.58325851851852
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 10.615631808278867
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 34.470928823984174,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 34.470928823984174,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -5.047712418300655
+                    },
+                    {
+                      "label": "+4 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 39.51864124228483
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 12,
+                  "production": 19.8,
+                  "gold": 6,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 61,
+        "leader": "nezahualcoyotl",
+        "tuning": {
+          "expansion": {
+            "cityValueFalloffByAge": [
+              0.9,
+              0.9,
+              0.9,
+              0.9
+            ]
+          }
+        },
+        "authority": 7,
+        "happiness": 15,
+        "sites": 149,
+        "claims": [
+          {
+            "col": 40,
+            "row": 19,
+            "by": "standing",
+            "unitId": 441,
+            "cityId": null
+          }
+        ],
+        "cities": [
+          {
+            "name": "Texcoco",
+            "population": 9,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "palisade"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "palisade"
+                },
+                "score": 74.21750739845304
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 25.707944629629633
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 17.013347857661582
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "shrine"
+                },
+                "score": 9.964444444444444
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "stable"
+                },
+                "score": 9.200066817955168
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 9.052459840810823
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 25.707944629629633
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 17.013347857661582
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 4.8135484749455335
+              }
+            ],
+            "focusTable": {
+              "best": "default",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": -21.69754212395562,
+                  "gated": false
+                },
+                "food": {
+                  "score": -21.69754212395562,
+                  "gated": false
+                },
+                "gold": {
+                  "score": -7.938640343023561,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": -21.69754212395562,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -41.456862745098036
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 19.759320621142415
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": -21.69754212395562,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -41.456862745098036
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 19.759320621142415
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": -7.938640343023561,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -17.81830065359477
+                    },
+                    {
+                      "label": "+1 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 9.879660310571207
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 42,
+                  "production": 12.1,
+                  "gold": 18,
+                  "science": 12.3,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 42,
+                  "production": 14.3,
+                  "gold": 21,
+                  "science": 7.5,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 42,
+                  "production": 14.3,
+                  "gold": 21,
+                  "science": 7.5,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 39,
+                  "production": 13.2,
+                  "gold": 26,
+                  "science": 8.7,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "Tenochtitlan",
+            "population": 5,
+            "focus": "default",
+            "queue": [],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 53.868114015976765
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 53.252171018518524
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "smithy"
+                },
+                "score": 23.803332197112447
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 18.528240924723754
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "scout"
+                },
+                "score": 12.585959248668601
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 10.615631808278867
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 53.868114015976765
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 53.252171018518524
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 10.615631808278867
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 34.470928823984174,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 34.470928823984174,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -5.047712418300655
+                    },
+                    {
+                      "label": "+4 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 39.51864124228483
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 12,
+                  "production": 19.8,
+                  "gold": 6,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 41,
+        "leader": "harunAlRashid",
+        "tuning": null,
+        "authority": 5,
+        "happiness": 8,
+        "sites": 212,
+        "claims": [
+          {
+            "col": 45,
+            "row": 36,
+            "by": "queued",
+            "unitId": null,
+            "cityId": 13
+          }
+        ],
+        "cities": [
+          {
+            "name": "Baghdad",
+            "population": 4,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "unit",
+                "id": "settler"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 144.53366435539425
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 13.249025324204593
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 6.691167066346921
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 6.275416529036952
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "shrine"
+                },
+                "score": 5.442962962962962
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "scout"
+                },
+                "score": 5.191256830601092
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 144.53366435539425
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 13.249025324204593
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 6.275416529036952
+              }
+            ],
+            "focusTable": {
+              "best": "default",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 0,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": -7.59,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": -7.59,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 20.799999999999997
+                    },
+                    {
+                      "label": "the next citizen arrives in 60 turns instead of 9, against a 60-turn horizon",
+                      "value": -28.389999999999997
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 12,
+                  "production": 6.6,
+                  "gold": 10,
+                  "science": 4.4,
+                  "culture": 8.8,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 12,
+                  "production": 6.6,
+                  "gold": 10,
+                  "science": 4.4,
+                  "culture": 8.8,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 12,
+                  "production": 6.6,
+                  "gold": 10,
+                  "science": 4.4,
+                  "culture": 8.8,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 8,
+                  "production": 6.6,
+                  "gold": 14,
+                  "science": 4.4,
+                  "culture": 8.8,
+                  "faith": 4
+                }
+              }
+            ]
+          },
+          {
+            "name": "Raqqa",
+            "population": 2,
+            "focus": "production",
+            "queue": [],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 18.547903658198294
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 13.006343072977227
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 6.691167066346921
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "palisade"
+                },
+                "score": 6.566295289855073
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 6.275416529036952
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "shrine"
+                },
+                "score": 5.442962962962962
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 18.547903658198294
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 13.006343072977227
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 6.275416529036952
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 0.6336198908488541,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 0.6336198908488541,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -4.200000000000001
+                    },
+                    {
+                      "label": "+1 hammers a turn buy the engines this empire is raising \u2014 10.7 a hammer against the table's 5.6",
+                      "value": 5.146953224182187
+                    },
+                    {
+                      "label": "the next citizen arrives in 2 turns instead of 1, against a 60-turn horizon",
+                      "value": -0.31333333333333224
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 9,
+                  "production": 5.5,
+                  "gold": 0,
+                  "science": 0.55,
+                  "culture": 1.1,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 9,
+                  "production": 5.5,
+                  "gold": 0,
+                  "science": 0.55,
+                  "culture": 1.1,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 8,
+                  "production": 6.6,
+                  "gold": 0,
+                  "science": 0.55,
+                  "culture": 1.1,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 9,
+                  "production": 5.5,
+                  "gold": 0,
+                  "science": 0.55,
+                  "culture": 1.1,
+                  "faith": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 21,
+        "leader": "cleopatra",
+        "tuning": null,
+        "authority": 8,
+        "happiness": 5,
+        "sites": 113,
+        "claims": [
+          {
+            "col": 56,
+            "row": 15,
+            "by": "standing",
+            "unitId": 67,
+            "cityId": null
+          }
+        ],
+        "cities": [
+          {
+            "name": "Alexandria",
+            "population": 3,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "granary"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "granary"
+                },
+                "score": 86.8287407423249
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 11.047205819241626
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 5.984999999999999
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 5.309836301663982
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "greatSphinx"
+                },
+                "score": 1.3099999999999998
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "warrior"
+                },
+                "score": -1.7071856287425151
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "granary"
+                },
+                "score": 86.8287407423249
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 11.047205819241626
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 5.984999999999999
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 5.309836301663982
+              }
+            ],
+            "focusTable": {
+              "best": "gold",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": -1.8912142481490992,
+                  "gated": false
+                },
+                "food": {
+                  "score": -8.514469399523652,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 2.5141084213854894,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": -1.8912142481490992,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -4.800000000000001
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 7.1 a hammer against the table's 5.6",
+                      "value": 2.9087857518509015
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": -8.514469399523652,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -9.968862275449103
+                    },
+                    {
+                      "label": "+1 hammers a turn buy the engines this empire is raising \u2014 7.1 a hammer against the table's 5.6",
+                      "value": 1.4543928759254507
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 2.5141084213854894,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 1.9688622754491032
+                    },
+                    {
+                      "label": "-1 hammers a turn, each worth 4.8 to this empire against the table's 5.6",
+                      "value": 0.7719128126030537
+                    },
+                    {
+                      "label": "the next citizen arrives in 5 turns instead of 4, against a 60-turn horizon",
+                      "value": -0.2266666666666674
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 10,
+                  "production": 6.6,
+                  "gold": 4,
+                  "science": 1.925,
+                  "culture": 9.9,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 10,
+                  "production": 7.7,
+                  "gold": 2,
+                  "science": 1.925,
+                  "culture": 9.9,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 8,
+                  "production": 8.8,
+                  "gold": 4,
+                  "science": 1.925,
+                  "culture": 9.9,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 9,
+                  "production": 5.5,
+                  "gold": 6,
+                  "science": 1.925,
+                  "culture": 9.9,
+                  "faith": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 81,
+        "leader": "lorenzoDeMedici",
+        "tuning": null,
+        "authority": 5,
+        "happiness": -9.999999999999996,
+        "sites": 106,
+        "claims": [
+          {
+            "col": 52,
+            "row": 24,
+            "by": "march",
+            "unitId": 478,
+            "cityId": null
+          }
+        ],
+        "cities": [
+          {
+            "name": "Florence",
+            "population": 14,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "caravanserai"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "caravanserai"
+                },
+                "score": 236.88756666666666
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 30.27582314332952
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "publicBath"
+                },
+                "score": 28.64807056388601
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "barracks"
+                },
+                "score": 24.10559721420457
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "chariotArcher"
+                },
+                "score": 20.361923436720534
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "greatLibrary"
+                },
+                "score": 19.034138975004016
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 30.27582314332952
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": -297.8498993566645
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 24.463648354919982,
+                  "gated": false
+                },
+                "food": {
+                  "score": -40.92438908732785,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 24.463648354919982,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -7.600000000000001
+                    },
+                    {
+                      "label": "+4 hammers a turn buy the engines this empire is raising \u2014 13.5 a hammer against the table's 5.6",
+                      "value": 31.55274009199308
+                    },
+                    {
+                      "label": "the next citizen arrives in 11 turns instead of 9, against a 60-turn horizon",
+                      "value": 0.5109082629269057
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": -40.92438908732785,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -20
+                    },
+                    {
+                      "label": "-10 hammers a turn, each worth 7.6 to this empire against the table's 5.6",
+                      "value": -19.902572561474045
+                    },
+                    {
+                      "label": "the next citizen arrives in 5 turns instead of 9, against a 60-turn horizon",
+                      "value": -1.0218165258538114
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 40,
+                  "production": 59.675,
+                  "gold": 16,
+                  "science": 34.5,
+                  "culture": 25.76,
+                  "faith": 8
+                },
+                "growth": {
+                  "surplus": 3,
+                  "unstaged": 12,
+                  "percentages": [
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 33,
+                  "turnsBeforeModifiers": 9
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 48,
+                  "production": 48.675,
+                  "gold": 13.6,
+                  "science": 34.5,
+                  "culture": 25.76,
+                  "faith": 8
+                },
+                "growth": {
+                  "surplus": 5,
+                  "unstaged": 20,
+                  "percentages": [
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 20,
+                  "turnsBeforeModifiers": 5
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 37,
+                  "production": 64.075,
+                  "gold": 13.6,
+                  "science": 34.5,
+                  "culture": 25.76,
+                  "faith": 8
+                },
+                "growth": {
+                  "surplus": 2.25,
+                  "unstaged": 9,
+                  "percentages": [
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 43,
+                  "turnsBeforeModifiers": 11
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 40,
+                  "production": 59.675,
+                  "gold": 16,
+                  "science": 34.5,
+                  "culture": 25.76,
+                  "faith": 8
+                },
+                "growth": {
+                  "surplus": 3,
+                  "unstaged": 12,
+                  "percentages": [
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 33,
+                  "turnsBeforeModifiers": 9
+                }
+              }
+            ]
+          },
+          {
+            "name": "Pisa",
+            "population": 9,
+            "focus": "production",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "warHall"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "warHall"
+                },
+                "score": 18.896103593520056
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 14.072038994541206
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "smithy"
+                },
+                "score": 13.493245922710686
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "publicBath"
+                },
+                "score": 13.464875530261795
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "garden"
+                },
+                "score": 10.860662112764647
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "chariotArcher"
+                },
+                "score": 9.974504740082976
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 14.072038994541206
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": -195.1430375095388
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 0.46455506899480525,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 0.46455506899480525,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -23.200000000000003
+                    },
+                    {
+                      "label": "+3 hammers a turn buy the engines this empire is raising \u2014 13.5 a hammer against the table's 5.6",
+                      "value": 23.664555068994808
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 41,
+                  "production": 25.575,
+                  "gold": 20,
+                  "science": 27.83,
+                  "culture": 5.52,
+                  "faith": 3.2
+                },
+                "growth": {
+                  "surplus": 4.0249999999999995,
+                  "unstaged": 23,
+                  "percentages": [
+                    {
+                      "source": "No fresh water",
+                      "percent": -30
+                    },
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 9,
+                  "turnsBeforeModifiers": 2
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 41,
+                  "production": 25.575,
+                  "gold": 20,
+                  "science": 27.83,
+                  "culture": 5.52,
+                  "faith": 3.2
+                },
+                "growth": {
+                  "surplus": 4.0249999999999995,
+                  "unstaged": 23,
+                  "percentages": [
+                    {
+                      "source": "No fresh water",
+                      "percent": -30
+                    },
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 9,
+                  "turnsBeforeModifiers": 2
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 37,
+                  "production": 28.875,
+                  "gold": 16.8,
+                  "science": 27.83,
+                  "culture": 5.52,
+                  "faith": 3.2
+                },
+                "growth": {
+                  "surplus": 3.3249999999999997,
+                  "unstaged": 19,
+                  "percentages": [
+                    {
+                      "source": "No fresh water",
+                      "percent": -30
+                    },
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 10,
+                  "turnsBeforeModifiers": 2
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 41,
+                  "production": 25.575,
+                  "gold": 20,
+                  "science": 27.83,
+                  "culture": 5.52,
+                  "faith": 3.2
+                },
+                "growth": {
+                  "surplus": 4.0249999999999995,
+                  "unstaged": 23,
+                  "percentages": [
+                    {
+                      "source": "No fresh water",
+                      "percent": -30
+                    },
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 9,
+                  "turnsBeforeModifiers": 2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 }
