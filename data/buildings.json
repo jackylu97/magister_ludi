@@ -2786,12 +2786,12 @@
         {
           "kind": "pressure",
           "amount": 6,
-          "range": 6
+          "range": 10
         },
         {
           "kind": "pressure",
           "amount": 1,
-          "range": 6,
+          "range": 10,
           "count": "population",
           "per": 4
         },

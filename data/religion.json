@@ -38,7 +38,7 @@
   },
   "relicFaith": 3,
   "apostle": {
-    "proclaimRange": 6,
+    "proclaimRange": 10,
     "proclaimPercent": 50,
     "heal": 25
   },

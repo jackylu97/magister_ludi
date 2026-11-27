@@ -19,6 +19,7 @@ import {
   playerById,
 } from '../../src/sim/state';
 import { foundReligion, performRiteAt } from '../../src/sim/religion';
+import { RULES } from '../../src/sim/rulesData';
 import type { OrderId } from '../../src/sim/statecraftData';
 import type { TechId } from '../../src/sim/techData';
 import { recomputeVisibility, resetVisibility } from '../../src/sim/visibility';
@@ -76,11 +77,14 @@ export function faithTabsWorld(): FaithTabsWorld {
   computeFreshwater(state.map);
   const uruk = foundCityAt(state, 0, getTileAt(state.map, 4, 4)!);
   uruk.name = 'Uruk';
-  const eridu = foundCityAt(state, 0, getTileAt(state.map, 4, 9)!);
+  // Eridu stands one hex past a following town's reach of Uruk, so the two
+  // towns do not press each other, and inside the reach of Uruk's holy site.
+  const eridu = foundCityAt(state, 0, getTileAt(state.map, 4, 4 + RULES.religion.cityRange + 1)!);
   eridu.name = 'Eridu';
   const lagash = foundCityAt(state, 1, getTileAt(state.map, 9, 5)!);
   lagash.name = 'Lagash';
-  const ur = foundCityAt(state, 0, getTileAt(state.map, 16, 10)!);
+  // Out of the reach of Uruk's holy site and of every town that follows.
+  const ur = foundCityAt(state, 0, getTileAt(state.map, 14, 10)!);
   ur.name = 'Ur';
 
   const azure = playerById(state, 0)!;

@@ -69,6 +69,9 @@ export function fn(file: string, name: string): string {
   throw new Error(`${file}'s ${name} never closes`);
 }
 
+/** Where Nippur stands, so the suites can find its plate. */
+export const NIPPUR = { col: 17, row: 9 } as const;
+
 /**
  * Three seats, three towns, two religions, and a seat-0 holy site pressing on
  * the near half of the world.
@@ -76,8 +79,13 @@ export function fn(file: string, name: string): string {
  *   Uruk    (4,4)   seat 0's capital, watched — it is its own.
  *   Lagash  (10,6)  seat 1's capital, **watched** by a seat-0 scout standing
  *                   beside it.
- *   Nippur  (13,9)  seat 1's, **remembered**: a scout stood on it, was seen to,
+ *   Nippur  (17,9)  seat 1's, **remembered**: a scout stood on it, was seen to,
  *                   and left. The sighting survives; the sight does not.
+ *
+ * The distances matter. The holy site reaches Uruk and Lagash and not Nippur,
+ * and no two towns are close enough for a following town to press another.
+ * The map is 24 hexes wide because it wraps east to west: on a narrower map
+ * Nippur would sit inside the holy site's reach the other way round.
  *
  * Visibility is *driven* rather than written — a scout placed, a recompute, the
  * scout removed, a second recompute — because the rule under test is "what may
@@ -104,7 +112,7 @@ export function faithWorld(): { state: GameState; ours: Religion; theirs: Religi
       { name: 'Verdant', color: '#2a8f4d', isHuman: false },
     ],
   });
-  state.map = createMap({ width: 16, height: 12, terrain: 'grassland' });
+  state.map = createMap({ width: 24, height: 12, terrain: 'grassland' });
   resetVisibility(state);
   state.units = [];
   state.cities = [];
@@ -114,7 +122,7 @@ export function faithWorld(): { state: GameState; ours: Religion; theirs: Religi
   state.cities[0]!.name = 'Uruk';
   foundCityAt(state, 1, getTileAt(state.map, 10, 6)!);
   state.cities[1]!.name = 'Lagash';
-  foundCityAt(state, 1, getTileAt(state.map, 13, 9)!);
+  foundCityAt(state, 1, getTileAt(state.map, NIPPUR.col, NIPPUR.row)!);
   state.cities[2]!.name = 'Nippur';
 
   const ours = found(state, 0);
@@ -129,8 +137,8 @@ export function faithWorld(): { state: GameState; ours: Religion; theirs: Religi
   ours.name = 'the Grain Cult';
   theirs.name = 'the Way of the Hearth';
 
-  // Seat 0's holy site, on ground Uruk claimed — what its faith presses on the
-  // near half of the world (`siteRange` 6).
+  // Seat 0's holy site, on ground Uruk claimed. It reaches Uruk and Lagash and
+  // not Nippur (`rules.religion.siteRange`).
   getTileAt(state.map, 5, 4)!.improvement = 'holySite';
   // Who follows what. Uruk is split — the case a count has to survive — and
   // Lagash flies Crimson's banner outright.
@@ -158,7 +166,7 @@ export function faithWorld(): { state: GameState; ours: Religion; theirs: Religi
 
   // A scout beside Lagash, and one on Nippur that then leaves.
   createUnit(state, 0, 'scout', 10, 5);
-  const wanderer = createUnit(state, 0, 'scout', 13, 9);
+  const wanderer = createUnit(state, 0, 'scout', NIPPUR.col, NIPPUR.row);
   recomputeVisibility(state, 0);
   removeUnit(state, wanderer.id);
   recomputeVisibility(state, 0);

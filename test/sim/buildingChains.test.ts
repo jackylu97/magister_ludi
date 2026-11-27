@@ -409,12 +409,16 @@ describe('empire buildings on the ordinary research tree', () => {
     // Read off `rules.religion` rather than off the row's own two numbers, so
     // "as a holy site" stays true through a retune of the tide.
     const effects = buildingDef('highTemple').effects ?? [];
-    const pressure = effects.find((effect) => effect.kind === 'pressure');
-    expect(pressure).toBeDefined();
-    expect(pressure).toMatchObject({
+    const pressures = effects.filter((effect) => effect.kind === 'pressure');
+    expect(pressures.length).toBeGreaterThan(0);
+    expect(pressures[0]).toMatchObject({
       amount: RULES.religion.siteStrength,
       range: RULES.religion.siteRange,
     });
+    // The row that presses per citizen reaches as far as the flat row.
+    for (const pressure of pressures) {
+      expect(pressure).toMatchObject({ range: RULES.religion.siteRange });
+    }
   });
 
   it('gives a free piece no rebate, because it costs nothing to keep', () => {

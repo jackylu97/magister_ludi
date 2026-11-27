@@ -26,7 +26,7 @@ balance worksheet, sync-tested against the data — is `docs/beliefs.md`.
 |---|---|---|
 | **Augur** | — | **Retired** (`UnitDef.retired`, row kept for replay). Its rites are a town's verbs and its consecration the faith ladder's; `buildError`, `purchaseError` and `consecrateError` all refuse it. |
 | **Prophet** (The High Temple) | faith ladder 120 +60, own ladder | **TWO charges**, priced per act (see below). Both charges: `plantHolySite` (with no faith, founds the religion, raises the site, opens the founding drafts; with a faith, raises a **further** site — see Founding) · `gainBelief` (one belief rung, pool by `nextBeliefPool` — followers to 3, then enhancers to 2, enhancers gated on Theology). One charge: `proclaim`. (The rite over every town left the prophet on 2026-11-26: it is the great rite, see Rites.) |
-| **Apostle** (Theology) | faith ladder 90 +40 | **TWO charges**, movement 4, marker `proclaims`. One charge each: `proclaim` at half a prophet's lump within 6 hexes · `healAdjacent` (25 to every friendly piece on its hex and the six touching it) · `placeRelic` (one per town holding a cathedral). |
+| **Apostle** (Theology) | faith ladder 90 +40 | **TWO charges**, movement 4, marker `proclaims`. One charge each: `proclaim` at half a prophet's lump within 10 hexes · `healAdjacent` (25 to every friendly piece on its hex and the six touching it) · `placeRelic` (one per town holding a cathedral). |
 | **Inquisitor** (The Holy Office) | flat 200 faith | Purge: a negative lump vs rival pressure (range 5, `purgeLump` 60; unconverted go to **nobody**) + a standing +2 adjacency aura (the general-aura twin). |
 
 `plantingHandOf` says who may plant what (worker → improvements, great person →
@@ -350,8 +350,8 @@ not.
 
 | Source | Key | Default |
 |---|---|---|
-| Holy site in range | `siteRange`/`siteStrength` | 6 / 6 |
-| Following city | `cityRange`/`cityStrength` | 3 / 2 |
+| Holy site in range | `siteRange`/`siteStrength` | 10 / 6 |
+| Following city | `cityRange`/`cityStrength` | 6 / 2 |
 | Trade route from a following city | `routeStrength` | 3 |
 | The town owner's cards on a rival religion ("Resisted") | `rivalPressurePercent` (card rule only) | 0 |
 | Temple in the city (own faith only) | `templeOwnPercent` | 200 |
@@ -380,11 +380,11 @@ not.
 
 ## Lumps (instant, nothing lingers)
 
-- **Proclaim** (prophet charge): `bombRange` 10, `bombLump` 60, temple share
+- **Proclaim** (prophet charge): `bombRange` 15, `bombLump` 60, temple share
   taken on the way in (same `templeShare` as the tide), banked then converted
   on the spot. Reports `CommandResult.proclaimed`; previews via
   `proclaimPreview`. A bomb converts; a holy site keeps.
-- **Proclaim** (apostle charge): the same act at `apostle.proclaimRange` 6 and
+- **Proclaim** (apostle charge): the same act at `apostle.proclaimRange` 10 and
   `apostle.proclaimPercent` 50 — a *share* of whatever a prophet's lump is worth
   today, so a retune moves both together.
 - **Purge** (inquisitor): the negative lump; converts to nobody.

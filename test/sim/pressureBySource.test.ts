@@ -61,18 +61,22 @@ function tideWorld() {
   const state = g.state;
   dryLand(state);
   state.units = [];
-  const holy = town(state, 0, 6, 6);
+  // The holy city stands one hex past a following town's reach of the contested
+  // town, so it presses there only through its site.
+  const contestedCol = 10;
+  const holyCol = contestedCol - RULES.religion.cityRange - 1;
+  const holy = town(state, 0, holyCol, 6);
   playerById(state, 0)!.pantheon.beliefs.push('keeperOfTheHearth' as BeliefId);
   const mine = foundReligion(state, playerById(state, 0)!);
-  getTileAt(state.map, 6, 6)!.improvement = 'holySite';
-  state.tileOwner[tileIndex(state.map, 6, 6)] = holy.id;
+  getTileAt(state.map, holyCol, 6)!.improvement = 'holySite';
+  state.tileOwner[tileIndex(state.map, holyCol, 6)] = holy.id;
   holy.population = 4;
   holy.followers = { [mine.id]: 4 };
   holy.buildings.push('temple');
   const near = town(state, 0, 8, 7);
   near.population = 3;
   near.followers = { [mine.id]: 3 };
-  const contested = town(state, 0, 10, 6);
+  const contested = town(state, 0, contestedCol, 6);
   contested.population = 7;
   const far = town(state, 0, 18, 9);
   far.population = 2;

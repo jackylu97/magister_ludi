@@ -401,7 +401,8 @@ interface RiteCostConfig {
  * day somebody retuned a prophet. What the apostle borrows it borrows as a
  * **share** — `proclaimPercent` of whatever a prophet's lump is worth today — so
  * the ruled sentence ("half a prophet's strength") stays true through a retune,
- * while the reach is its own figure because six hexes is not half of ten.
+ * while the reach is its own figure, because the ruled reaches of the two
+ * pieces are not in that proportion.
  */
 interface ApostleConfig {
   /** How far its proclamation carries, in hexes. */

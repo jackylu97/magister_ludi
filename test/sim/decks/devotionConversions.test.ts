@@ -203,8 +203,10 @@ describe('the conversion moment', () => {
   });
 
   it('pays nothing for a town of your own that turns', () => {
-    const state = bareState(30, 10);
-    const rivalSeat = town(state, 1, 24, 5);
+    // Wide enough that the proclamation at (8, 5) cannot reach the rival's
+    // own town, either way round the map.
+    const state = bareState(60, 10);
+    const rivalSeat = town(state, 1, 38, 5);
     const rival = religionAt(state, rivalSeat, [rivalSeat]);
     const home = town(state, 0, 3, 5);
     const mine = religionAt(state, home, [home]);
@@ -350,10 +352,14 @@ describe('Pentecost', () => {
    * reach and within four hexes of the first.
    */
   function board(): { state: GameState; near: City; far: City; religion: number } {
-    const state = bareState(40, 10);
+    // The prophet stands at (5, 5). The near town is one hex inside the
+    // proclamation's reach and the far town four hexes past it, which is
+    // outside the proclamation and inside Pentecost's own reach of four.
+    const reach = RULES.religion.bombRange;
+    const state = bareState(70, 10);
     const home = town(state, 0, 2, 5);
-    const near = town(state, 1, 14, 5);
-    const far = town(state, 1, 18, 5);
+    const near = town(state, 1, 5 + reach - 1, 5);
+    const far = town(state, 1, 5 + reach + 3, 5);
     const religion = religionAt(state, home, [home]);
     return { state, near, far, religion };
   }

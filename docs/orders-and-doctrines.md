@@ -661,7 +661,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Temple Herds | 2 | ● | P | Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town, at most +3 of each. |
 | The Commander of the Faithful | 4 | ◆ | P | +3 faith and +3 culture for each point of spare authority. |
 | The Fetials | 2 | ◆ | S | Military units you gain in a town keeping a rite start as Veterans. |
-| The Call to Prayer | 3 | ◆ | S | Opens Liturgy: your holy sites press your religion twice as far. |
+| The Call to Prayer | 3 | ◆ | S | Opens Liturgy: your holy sites press your religion 6 hexes further. |
 | The Naming Feasts | 3 | ◆ | P | Towns keeping a rite gain +1 food for each citizen. |
 | The Vigil of Arms | 2 | ◆ | S | Unlocks the Vigil of Arms, a rite: all your units within three hexes of the town gain +4 strength, and keep it while the rite lasts. |
 | The Cliff Monasteries | 2 | ◆ | S | Workers may build one cliff monastery in each town, on a hex beside a mountain: +3 faith and +3 science, and +1 of each more for each mountain beside it. |

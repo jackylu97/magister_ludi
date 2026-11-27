@@ -4343,3 +4343,12 @@ The user, 2026-11-26: "i actually don't mind if the bots valued a technology tha
 
 - Ruled: fix the bots' valuation where it is wrong, at its cause. The suggestions reuse the bots' valuation; they hold no ranking logic of their own.
 - Ruled: remove from `src/ui/suggestions.ts` the evaluation added for the suggestions alone: the ordering of resource suggestions by the land they open, and the rule that a resource suggestion shows whatever the bots rank. What stays is fact gathering and honest wording: reading the hexes in a town's reach, counting every hex a technology opens, a reason only for a building a town can stand, and the user's ruling that the strongest show whatever their kinds.
+
+### Religious reach (ruled 2026-11-26)
+
+The user, 2026-11-26: "ok lets modify - holy sites should reach 10 tiles, towns should reach 6 tiles. proclaim from a prophet should reach 15 tiles, an apostle should reach 10 tiles. I find religious combat to be quite boring in civ, what's a good way to fight for religious pressure with some kind of historical analog?"
+
+- Ruled and built: `rules.religion.siteRange` 6 to 10, `cityRange` 3 to 6, `bombRange` 10 to 15 (`data/rules.json`); `apostle.proclaimRange` 6 to 10 (`data/religion.json`). Strengths are unchanged.
+- Not changed, to confirm with the user: the cards that add to these reaches now add to larger figures. Liturgy (a technology) adds 6 hexes to a holy site, so 16. Itinerant Preachers (a belief) adds 5 to a town, so 11. Mission Houses (a Devotion Order) adds 50% to a proclamation's reach, so 22 for a prophet and 15 for an apostle.
+- Open: a way to contest religious pressure that is not unit combat, with a historical model. Ideas given in chat; nothing built.
+- The user, 2026-11-26, on the totals with the cards that add reach (Liturgy 16, Itinerant Preachers 11, Mission Houses 22 for a prophet and 15 for an apostle): "The totals are fine." Ruled: the additions stay.

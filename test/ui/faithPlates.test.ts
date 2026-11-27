@@ -19,11 +19,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { getTileAt } from '../../src/sim/map';
+import { RULES } from '../../src/sim/rulesData';
 import { cityFaithHeadline } from '../../src/ui/cityPanel';
 import { faithPlates, religionDevice } from '../../src/ui/faithPlates';
 import { religionReading } from '../../src/ui/religionScreen';
 import type { MapPlate } from '../../src/ui/tilePriceTags';
-import { faithWorld, fn, sourceOf } from './faithHelpers';
+import { NIPPUR, faithWorld, fn, sourceOf } from './faithHelpers';
 
 /** The plate on one hex, or `undefined`. What every case below asks for. */
 function plateAt(plates: readonly MapPlate[], col: number, row: number): MapPlate | undefined {
@@ -143,7 +144,7 @@ describe('the plate on a town the seat only remembers', () => {
    */
   it('prints the seat’s own tide, no congregation, and says it is a memory', () => {
     const { state, theirs } = faithWorld();
-    const plate = plateAt(faithPlates(state, 0), 13, 9)!;
+    const plate = plateAt(faithPlates(state, 0), NIPPUR.col, NIPPUR.row)!;
     expect(plate.text).toBe('G +3 a turn · last seen');
     expect(plate.spoken).toBe('Nippur · last seen · the Grain Cult presses +3 a turn');
     // The rival genuinely presses there — a filter doing work, not a world with
@@ -157,7 +158,7 @@ describe('the plate on a town the seat only remembers', () => {
     // Azure's caravan is what carries its faith out there; without it there is
     // nothing of the seat's own on that town's ledger.
     state.units = state.units.filter((unit) => unit.trade === undefined || unit.ownerId !== 0);
-    const plate = plateAt(faithPlates(state, 0), 13, 9)!;
+    const plate = plateAt(faithPlates(state, 0), NIPPUR.col, NIPPUR.row)!;
     expect(plate.text).toBe('last seen');
     expect(plate.spoken).toBe('Nippur · last seen · nothing of yours presses here');
   });
@@ -182,9 +183,10 @@ describe('the holy site’s own plate', () => {
   it('says what it projects and how far, in its religion’s ink', () => {
     const { state } = faithWorld();
     const plate = plateAt(faithPlates(state, 0), 5, 4)!;
-    expect(plate.text).toBe('Holy site · +6 · range 6');
+    const range = RULES.religion.siteRange;
+    expect(plate.text).toBe(`Holy site · +6 · range ${range}`);
     expect(plate.spoken).toBe(
-      'A holy site of the Grain Cult · presses +6 a turn on every city within 6 hexes',
+      `A holy site of the Grain Cult · presses +6 a turn on every city within ${range} hexes`,
     );
     expect(plate.ink).toBe('#2a4d8f');
     expect(plate.inert).toBe(true);
@@ -211,7 +213,7 @@ describe('the holy site’s own plate', () => {
     getTileAt(state.map, 4, 4)!.improvement = 'holySite';
     const here = faithPlates(state, 0).filter((plate) => plate.col === 4 && plate.row === 4);
     expect(here).toHaveLength(1);
-    expect(here[0]!.text).toBe('G ✶ 3 of 5 · +12 a turn · Holy site · +6 · range 6');
+    expect(here[0]!.text).toBe(`G ✶ 3 of 5 · +12 a turn · Holy site · +6 · range ${RULES.religion.siteRange}`);
   });
 });
 

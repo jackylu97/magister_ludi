@@ -3270,7 +3270,8 @@ function bombFigures(state: GameState, playerId: number, unit?: Unit): BombFigur
   // an empire whose cards have made its prophets louder has made its apostles
   // louder in the same proportion — which is the ruled sentence ("half a
   // prophet's strength") read as a rule rather than as a number. The reach is
-  // its own figure, because six hexes is not half of ten.
+  // its own figure (`apostle.proclaimRange`), because the ruled reaches of the
+  // two pieces are not in that proportion.
   const apostle = RELIGION.apostle;
   return {
     range: Math.max(0, Math.floor(apostle.proclaimRange * rangeScale)),
@@ -3355,7 +3356,7 @@ interface ProclaimPreview {
 
 /**
  * What this prophet's proclamation would do, town by town — the facts the
- * interface's sentence is made of ("Converts 3 cities within 10 hexes — Uruk,
+ * interface's sentence is made of ("Converts 3 cities within 15 hexes — Uruk,
  * Nippur, Ur").
  *
  * The *sentence* is the interface's and the *facts* are the simulation's, which

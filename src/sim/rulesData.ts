@@ -1998,10 +1998,11 @@ interface ReligionRules {
    * converter (`purgePressure` beside `bankPressure`) rather than growing a
    * second theory of what banked faith is worth.
    *
-   * The reach is deliberately **half** the bomb's. A proclamation is a thing you
-   * do to a region from outside it; a purge is a thing you do to your own realm,
-   * and an inquisitor that could sterilise ten hexes from the capital would
-   * never have to march.
+   * The reach is shorter than the bomb's. A proclamation acts on a region from
+   * outside it. A purge acts on your own realm, and an inquisitor that reached
+   * far from the capital would never have to march. The purge was set at half
+   * the bomb's reach; the ruling of 2026-11-26 raised the bomb's reach and left
+   * this one unchanged.
    */
   purgeRange: number;
   purgeLump: number;

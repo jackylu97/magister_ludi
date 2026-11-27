@@ -128,7 +128,7 @@ The deck has 77 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **The Fabric Fund** | common | implemented | Buying a building with faith grants its town production equal to a quarter of the faith paid. | Economic |
 | **The Two Swords** | common | implemented | +1 happiness for each point of spare authority. | Civic |
 | **Commission: The Anointing** | uncommon | implemented | Goal: hold 10 spare authority. Reward: every town you hold keeps a rite that your capital starts. | Wildcard |
-| **The Call to Prayer** | uncommon | implemented | Opens Liturgy: your holy sites press your religion twice as far. | Civic |
+| **The Call to Prayer** | uncommon | implemented | Opens Liturgy: your holy sites press your religion 6 hexes further. | Civic |
 | **The Consecration Feast** | uncommon | implemented | Finishing or buying a faith building grants its town food and culture equal to ten times its population. | Economic |
 | **The Holy Inquisition** | uncommon | implemented | Rival religions press your towns 80% less. | Civic |
 | **Commission: The Mass Baptisms** | uncommon | implemented | Goal: six foreign towns follow your religion. Reward: science and culture equal to twenty times the population of each foreign town that follows your religion. | Civic |

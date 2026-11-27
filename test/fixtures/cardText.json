@@ -6501,12 +6501,12 @@
   ],
   "highTemple": [
    {
-    "raw": "spreads your religion +6 faith to every city within 6 hexes",
-    "text": "spreads your religion +6 faith to every city within 6 hexes"
+    "raw": "spreads your religion +6 faith to every city within 10 hexes",
+    "text": "spreads your religion +6 faith to every city within 10 hexes"
    },
    {
-    "raw": "spreads your religion +1 faith per 4 citizens to every city within 6 hexes",
-    "text": "spreads your religion +1 faith per 4 citizens to every city within 6 hexes"
+    "raw": "spreads your religion +1 faith per 4 citizens to every city within 10 hexes",
+    "text": "spreads your religion +1 faith per 4 citizens to every city within 10 hexes"
    },
    {
     "raw": "+25% faith in every city with a [[building:highTemple|High Temple]]",

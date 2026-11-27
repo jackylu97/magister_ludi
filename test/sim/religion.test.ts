@@ -2464,9 +2464,10 @@ describe("the citizen model", () => {
     const seat = town(g.state, 0, 6, 6);
     const religion = faith(g.state, 0);
     // Far enough that only the site presses: the founder's own capital converts
-    // itself on turn one and would otherwise be a second source three hexes on.
+    // itself early and would otherwise be a second source. So the target stands
+    // one hex past a following city's reach from the capital.
     siteAt(g.state, seat, 10, 6);
-    const target = town(g.state, 1, 12, 6);
+    const target = town(g.state, 1, 6 + RULES.religion.cityRange + 1, 6);
     target.population = 4;
 
     const per = RULES.religion.pressurePerConvert;
@@ -2485,10 +2486,13 @@ describe("the citizen model", () => {
     const seat = town(g.state, 0, 6, 6);
     const religion = faith(g.state, 0);
     siteAt(g.state, seat, 10, 6);
-    const target = town(g.state, 1, 12, 6);
+    // Out of the capital's reach as a following city, as in the case above.
+    const target = town(g.state, 1, 6 + RULES.religion.cityRange + 1, 6);
     target.population = 4;
 
     for (let turn = 0; turn < 4; turn++) spreadReligion(g.state);
+    // The capital follows by now, and still only the site reaches the target.
+    expect(explainPressure(g.state, target).map((line) => line.source)).toEqual(["Holy site"]);
     // Two of four is not a majority: the town still follows nothing.
     expect(cityReligion(target)).toBeNull();
     spreadReligion(g.state);
@@ -2503,11 +2507,12 @@ describe("the citizen model", () => {
     const seat = town(g.state, 0, 6, 6);
     const religion = faith(g.state, 0);
     seat.followers = { [religion.id]: seat.population };
-    const target = town(g.state, 1, 12, 6);
+    // One hex past a following city's own reach, so only a road could press here.
+    const targetCol = 6 + RULES.religion.cityRange + 1;
+    const target = town(g.state, 1, targetCol, 6);
     target.population = 4;
-    // A paved line between the two, and nothing else: six hexes is well beyond
-    // a following city's own reach, so only a road could press here.
-    for (let col = 7; col <= 11; col++)
+    // A paved line between the two, and nothing else.
+    for (let col = 7; col < targetCol; col++)
       getTileAt(g.state.map, col, 6)!.road = 0;
     expect(explainPressure(g.state, target)).toEqual([]);
     expect(pressureTotals(g.state, target)[religion.id]).toBe(0);
@@ -2728,7 +2733,8 @@ describe("the pressure ledger", () => {
 
   it("does not reach a town one hex past its range", () => {
     const { g, prophet } = bombWorld(7);
-    const far = town(g.state, 1, 18, 6);
+    // One hex past the proclamation's reach, on the prophet's row.
+    const far = town(g.state, 1, prophet.col + RULES.religion.bombRange + 1, 6);
     far.population = 7;
     const here = tileHex(getTileAt(g.state.map, prophet.col, prophet.row)!);
     const there = tileHex(getTileAt(g.state.map, far.col, far.row)!);
@@ -3982,15 +3988,19 @@ describe("the inquisitor", () => {
     expect(theirs.pressureBank).toBeUndefined();
   });
 
-  it("reaches half as far as a proclamation, and the preview promises what it pays", () => {
+  it("reaches as far as its own purge range, and the preview promises what it pays", () => {
     const { g, theirs, rival, piece } = ready();
+    // The purge keeps its own reach. The ruling of 2026-11-26 raised the
+    // proclamation's reach and left this one alone.
     expect(RULES.religion.purgeRange).toBe(5);
-    expect(RULES.religion.purgeRange * 2).toBe(RULES.religion.bombRange);
     theirs.population = 8;
     theirs.followers = { [rival.id]: 8 };
+    // A rival town one hex past the purge's reach, on the inquisitor's row.
+    const beyond = town(g.state, 1, piece.col + RULES.religion.purgeRange + 1, 6);
 
     const preview = purgePreview(g.state, piece.id)!;
-    expect(preview.range).toBe(5);
+    expect(preview.range).toBe(RULES.religion.purgeRange);
+    expect(preview.cities.some((city) => city.cityId === beyond.id)).toBe(false);
     const promised = preview.cities.find((city) => city.cityId === theirs.id)!;
     applyCommand(g.state, {
       type: "purge",
