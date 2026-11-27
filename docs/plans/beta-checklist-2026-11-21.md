@@ -83,3 +83,7 @@ that this file had missed. Their state today:
   `docs/plans/great-people-cultures-2026-11-21.md`): rename with a save
   version change.
 - Remote multiplayer.
+
+- **A coastal mapgen pass (the user, 2026-11-27).** "I think there are too few sea resources to go predominantly coastal currently."
+- **A mapgen pass (the user, 2026-11-27).** "i think the current map is a tad too big for 6 players."
+- **Age IV cards, after the fifth age build (the user, 2026-11-27).** "The age 4 cards are boring, they're all related to the magnum opus, so we'll need to rework them once astra completes its age 5 build."

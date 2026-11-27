@@ -4352,3 +4352,45 @@ The user, 2026-11-26: "ok lets modify - holy sites should reach 10 tiles, towns 
 - Not changed, to confirm with the user: the cards that add to these reaches now add to larger figures. Liturgy (a technology) adds 6 hexes to a holy site, so 16. Itinerant Preachers (a belief) adds 5 to a town, so 11. Mission Houses (a Devotion Order) adds 50% to a proclamation's reach, so 22 for a prophet and 15 for an apostle.
 - Open: a way to contest religious pressure that is not unit combat, with a historical model. Ideas given in chat; nothing built.
 - The user, 2026-11-26, on the totals with the cards that add reach (Liturgy 16, Itinerant Preachers 11, Mission Houses 22 for a prophet and 15 for an apostle): "The totals are fine." Ruled: the additions stay.
+
+### Playtest notes and rulings of 2026-11-27 (after the user's game)
+
+The user, 2026-11-27, in one message. Each part is quoted and given a letter that the build briefs cite.
+
+**A. Religion.** "let's give the apostle a build ability (mission) that can only be built in neutral territory. It presses with half the strength of a city, but extends 12 tiles. We'd probably also need to add missions to the star chart. Let's deem it that capital cities press with twice the strength. Otherwise, i don't want to add too many complicated mechanics. Let's also add back pressing through roads."
+- Ruled: an apostle may build a mission on a hex no empire owns. A mission presses its builder's religion at half a town's strength, out to 12 hexes. A capital that follows a religion presses it at twice a town's strength. Pressure travels along roads again (the earlier rule, restored). Missions show on the Spread chart. No other new mechanics.
+
+**B. Floating gardens.** "floating gardens should be removed from the game, i thought we'd done that earlier."
+- Ruled: remove (retire the row; keep saves loading).
+
+**C. Age IV cards.** "The age 4 cards are boring, they're all related to the magnum opus, so we'll need to rework them once astra completes its age 5 build."
+- Noted for after the fifth age build.
+
+**D. Rites tab.** "For the rites screen, the upper right is not a good place to put the cost of a rite, could we have it integrated in that middle section, so its very clear how much a rite costs?"
+- Ruled: the price of a rite shows in the middle section.
+
+**E. Age IV technologies.** "The age 4 tech tree needs some work, the observatory and printing house are extremely strong, but everything else in that age feels lackluster. We probably need better unlocks for some of the age 4 techs, some of them basically unlock jsut a single unit. Geomancy should probably be removed, along with surveying and replaced with something else."
+- Open: a design pass, for the user's approval.
+
+**F. Fog of war.** "We should update how fog of war works: players should be able to see the position of new cities and city borders. Lets not fade cities that are out of view, the 'last seen' indicator is confusing and unneeded. lets try to copy civ's rules on this. The star chart should show the relevant religion stats of rival cities, and their religious pressure should just show on the chart even when they're not visible. new cities should appear here too. Same with the trade route screen, new cities and city borders should appear there."
+- Ruled: on land a seat has explored, towns and borders show as they are now, new towns included. A town out of sight is not faded and carries no "last seen" mark. The Spread chart shows rival towns' religion figures and their pressure when they are not in sight, and new towns. The Caravans chart shows new towns and borders too.
+
+**G. Trade routes.** "Unlocking currency should unlock 1 trade route for free. All trade route related wonders should give 2 additional trade routes."
+- Ruled as written.
+
+**H. Beta checklist.** "Add \"coastal mapgen pass\" to the beta checklist, I think there are too few sea resources to go predominantly coastal currently. Also add \"mapgen pass\" to the checklist, i think the current map is a tad too big for 6 players."
+
+**I. Roads.** "I wish the styling/rendering for the roads wasn't so straight and rigid, let's have them also look hand drawn and approximate."
+- Ruled: roads on the board drawn with a hand-drawn, approximate line.
+
+**J. Bots' deals.** "The bots tend to offer too many strategic for luxury deals that i deny, at the very least let's prevent the bots from proposing the same deal multiple times within some turn cooldown."
+- Ruled: a bot does not propose a deal the player refused again within a number of turns.
+
+**K. Foreign courts.** "Let's have the banners on the right be their civ banners and not the leader portrait, and make the leader banners on the two sides slightly larger. Let's also mute the blue/purple slightly, slightly desaturate and darken the color. Luxuries on loan should just not show on the trade screen."
+- Ruled as written.
+
+**L. Card tiers.** "One more meta point: it feels like some of the scaling options on tier 2 are too good, and are competitive with tier 3/4 cards. Also, I think we should tone down the power level in tier 3, and move some of the build defining cards to tier 4, what do you think?"
+- Open: the orchestrator's view is asked; then a pass with C.
+
+**M. Improvements through the ages.** "I also think the tech tree should upgrade mines and lumber mills throughout the ages. Quarries probably need a bit of love too."
+- Open: part of the design pass E.
