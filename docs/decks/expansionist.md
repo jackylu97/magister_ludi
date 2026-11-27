@@ -11,7 +11,8 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | Tier II | 23 | 0 | 0 | 23 | 5 built |
 | Tier III | 22 | 0 | 0 | 22 | 6 built |
 | Tier IV | 7 | 0 | 0 | 7 | 6 built |
-| All | 81 | 0 | 0 | 81 | 21 built |
+| Tier V | 1 | 0 | 0 | 1 | none |
+| All | 82 | 0 | 0 | 82 | 21 built |
 | Shared | 23 | 0 | 0 | 23 |  |
 
 | Tier | Military | Economic | Civic | Wildcard |
@@ -21,9 +22,9 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | Tier II | 1 | 11 | 9 | 2 |
 | Tier III | 1 | 13 | 7 | 1 |
 | Tier IV | 0 | 2 | 4 | 1 |
-| All | 4 | 46 | 26 | 5 |
+| Tier V | 0 | 0 | 0 | 1 |
+| All | 4 | 46 | 26 | 6 |
 | Shared | 3 | 8 | 12 | 0 |
-
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
@@ -152,7 +153,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Barays** | uncommon | implemented | Workers may dig one baray in each town, on flat land beside a river: +2 food, and +2 production for each farm beside it. | Economic |
 | **The Cadastre** | uncommon | implemented | Unique improvements gain +2 science, and +1 more for each charter you hold. | Civic |
 | **The Mountain Sluices** | uncommon | implemented | Mines and quarries gain +1 production for each mountain, mine or quarry beside them. | Economic |
-| **The Corvée** | uncommon | implemented | Your towns may levy a citizen toward a wonder or the Magnum Opus. | Economic |
+| **The Corvée** | uncommon | implemented | A town may spend one citizen for production equal to the food it took to grow that citizen, paid to your nearest other town building a world wonder (once every 5 turns). | Economic |
 
 ## Tier IV
 
@@ -162,7 +163,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 |---|---|---|
 | **The Physiocrats** | improvement | Every improved tile gains +2 food, +2 production and +2 gold. |
 | **The Hydraulic Empire** | tall: waterworks | Worked tiles with fresh water gain +1 food and +1 production for each public work in their town. |
-| **The Cathedral Lodges** | tall: great works | Manufactories yield twice as much. Towns with a Manufactory gain +30% production toward wonders and the Magnum Opus. |
+| **The Cathedral Lodges** | tall: great works | The yields of every hex with a Manufactory are doubled. +30% production toward wonders, in every city with a Manufactory. +30% to Great Work points sent by your towns, in every city with a Manufactory. |
 | **The High Towns** | wide: highlands | Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it. |
 | **The Mandarinate** | wide: well-ordered realm | Each point of spare authority gives +1% science and culture, at most +30%. Each of your towns costs 1 more authority. |
 | **The Inward Roads** | wide: road network | Towns joined to your capital by road gain +20% science and culture. Your caravans may not travel to other empires. |
@@ -176,8 +177,14 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Philosophers' Peaks** | common | implemented | Each town gains +4 science for every mountain in its borders, at most +12. | Civic |
 | **Commission: The Measure of the Land** | uncommon | implemented | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. | Civic |
 | **The Domesday Survey** | uncommon | implemented | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. | Wildcard |
-| **The Imperial Highways** | uncommon | implemented | The town raising the Magnum Opus gains +3% production toward it for every town joined to your capital by road, at most +45%. | Economic |
+| **The Imperial Highways** | uncommon | implemented | +3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%). | Economic |
 | **The Thousand Villages** | common | implemented | +1 culture for every two citizens in your empire. | Civic |
+
+## Tier V
+
+| Card | Rarity | Status | Ability | Type |
+|---|---|---|---|---|
+| **Commission: The Green Lion** | common | implemented | Goal: hold 3 towns of 25 or more citizens. Reward: a bead, and +2 citizens in every town. | Wildcard |
 
 ## Shared with another deck
 

@@ -80,7 +80,7 @@ const RULE_ROWS: readonly (readonly [TechId, string])[] = [
   ['colonialCharters', 'New cities start with a Town Charter'],
   ['herbals', 'Physic Garden +2 happiness'],
   ['liturgy', 'Holy site pressure range +6 hexes'],
-  ['ciphers', 'First to Alchemy: rivals without it cannot start The Magnum Opus for 10 turns'],
+  ['ciphers', 'First to Alchemy: rivals without it cannot begin Projection for 10 turns'],
 ];
 
 /**
@@ -261,8 +261,8 @@ describe('the register of short forms', () => {
   });
 
   it('shows how siege hits affect stored production on the Sapping page', () => {
-    const line = bookLines('sapping').find(text => text.includes('per hit on its city'));
-    expect(line).toMatch(/siege units remove 5% of the production stored for the Magnum Opus/i);
+    const line = bookLines('sapping').find(text => text.includes('unfinished Great Work'));
+    expect(line).toMatch(/siege.*5%.*unfinished Great Work/i);
   });
 
   it('keeps a longer row on its sentence rather than drop a fact', () => {

@@ -1936,12 +1936,8 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Every town sends hands to the one great building.",
-      "text": "Your towns may levy a citizen toward a wonder or the Magnum Opus.",
+      "text": "A town may spend one citizen for production equal to the food it took to grow that citizen, paid to your nearest other town building a world wonder (once every 5 turns).",
       "effects": [
-        {
-          "kind": "levy",
-          "use": "opus"
-        },
         {
           "kind": "levy",
           "use": "wonder"
@@ -2123,12 +2119,10 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Every road in the empire leads to the great work.",
-      "text": "The town raising the Magnum Opus gains +3% production toward it for every town joined to your capital by road, at most +45%.",
+      "text": "+3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%).",
       "effects": [
         {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
+          "kind": "greatWorkBonus",
           "percent": 3,
           "count": "citiesAdmitted",
           "admits": {
@@ -2204,6 +2198,38 @@
         }
       ],
       "text": "Your gold buys 100% more hexes."
+    },
+    "theGreenLion": {
+      "name": "Commission: The Green Lion",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 5,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "An empire grows one household at a time.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "townsAtPopulation",
+            "populationAtLeast": 25,
+            "count": 3
+          }
+        ],
+        "reward": [
+          {
+            "bead": "beadGreenLion"
+          },
+          {
+            "citizens": 2,
+            "citizensTo": "eachTown"
+          }
+        ]
+      },
+      "text": "Goal: hold 3 towns of 25 or more citizens. Reward: a bead, and +2 citizens in every town."
     }
   },
   "doctrines": {
@@ -2693,7 +2719,7 @@
       "band": 4,
       "line": "none",
       "flavor": "The masons' lodge outlives the mason, and sometimes the bishop.",
-      "text": "Manufactories yield twice as much. Towns with a Manufactory gain +30% production toward wonders and the Magnum Opus.",
+      "text": "The yields of every hex with a Manufactory are doubled. +30% production toward wonders, in every city with a Manufactory. +30% to Great Work points sent by your towns, in every city with a Manufactory.",
       "effects": [
         {
           "kind": "pays",
@@ -2714,9 +2740,7 @@
           }
         },
         {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
+          "kind": "greatWorkBonus",
           "percent": 30,
           "scope": {
             "test": "hasImprovement",

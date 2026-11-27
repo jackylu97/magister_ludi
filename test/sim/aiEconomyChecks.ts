@@ -8,7 +8,7 @@ import aiJson from '../../data/ai.json';
 import { type Played, type Reading, PATIENCE } from './aiBotHelpers';
 
 import type { createBotContinuations } from '../support/botContinuations';
-import type { RecordedGameId } from './recordedGameSpecs';
+import { LATE_BOT_TURN, type RecordedGameId } from './recordedGameSpecs';
 import type { Command } from '../../src/sim/commands';
 
 /**
@@ -58,7 +58,7 @@ export function registerEconomyChecks(
     const windows: Continued['windows'] = [];
     let stalls = 0;
     let faithRungsGained = 0;
-    const runs = [61, 81, 101, 117].map((turn) => ({ turn, result: pool.get('six-standard', turn, 4) }));
+    const runs = [61, 81, 101, LATE_BOT_TURN['six-standard']].map((turn) => ({ turn, result: pool.get('six-standard', turn, 4) }));
     for (const { turn, result } of runs) {
       warnings.push(...result.warnings);
       stalls += result.stalls;
@@ -80,7 +80,7 @@ export function registerEconomyChecks(
         expect(played.warnings).toEqual([]);
         expect(played.stalls).toBe(0);
 
-        if (played.decidedAt === null) expect(played.game.state.turn).toBe(121);
+        if (played.decidedAt === null) expect(played.game.state.turn).toBe(LATE_BOT_TURN['six-standard'] + 4);
       },
       PATIENCE,
     );

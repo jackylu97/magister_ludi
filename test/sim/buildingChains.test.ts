@@ -103,6 +103,7 @@ describe('a chained building wants its parent standing in the same town', () => 
       bazaar: 'market',
       bank: 'market',
       shipyard: 'harbour',
+      theNavyRoyal: 'harbour',
       university: 'library',
       observatory: 'university',
       forge: 'workshop',

@@ -1,3 +1,8 @@
+import { technologyOfferError, chooseTechnologyOffer } from './researchOffers';
+import { recomputeAllVisibility } from './visibility';
+import { greatWorkPurchaseError, purchaseGreatWorkPoints, greatWorkBoonError, chooseGreatWorkBoon, projectionError, beginProjection, greatWorkEventsSince } from './greatWork';
+import { type GreatWorkEvent, type WorkElement, type WorkCurrency, isWorkYield } from './greatWorkData';
+import { projectDef } from './projectData';
 import { ranksHeld } from './ranks';
 import { closeMilestoneAge, milestonePickNeeded, pickMilestone, pickMilestoneError } from './wagerMilestones';
 import type { WagerMark } from './wagerMilestoneData';
@@ -1738,7 +1743,14 @@ interface RazeCityCommand extends PlayerCommand {
 }
 
 /** Every legal mutation of the game, as serializable data. */
+export type GreatWorkCommand =
+  | { type: 'chooseTechnologyOffer'; playerId: number; optionIndex: number }
+  | { type: 'buyGreatWorkPoints'; playerId: number; cityId: number; points: number; currency: WorkCurrency }
+  | { type: 'chooseGreatWorkBoon'; playerId: number; element: WorkElement }
+  | { type: 'beginProjection'; playerId: number; cityId: number };
+
 export type Command =
+  | GreatWorkCommand
   | EndTurnCommand
   | MoveUnitCommand
   | CancelOrderCommand
@@ -1831,6 +1843,7 @@ type CommandType = Command['type'];
 export type CommandResult =
   | {
       ok: true;
+      greatWorkEvents?: GreatWorkEvent[];
       arrivals?: ArrivalReport[];
       combats?: CombatOutcome[];
       wonders?: WonderCompletion[];
@@ -2557,7 +2570,11 @@ function readQueueItem(value: unknown): QueueItem | undefined {
   const { kind, id } = value as { kind?: unknown; id?: unknown };
   if (kind === 'unit' && isUnitTypeId(id)) return { kind, id };
   if (kind === 'building' && isBuildingId(id)) return { kind, id };
-  if (kind === 'project' && isProjectId(id)) return { kind, id };
+  if (kind === 'project' && isProjectId(id)) {
+    const workYield = (value as { workYield?: unknown }).workYield;
+    if (workYield !== undefined && (projectDef(id).greatWork !== true || !isWorkYield(workYield))) return undefined;
+    return { kind, id, ...(workYield === undefined ? {} : { workYield }) };
+  }
   return undefined;
 }
 
@@ -2691,7 +2708,7 @@ function applySetCityProduction(
   // the state, or a caller reusing its array would rewrite history.
   city.queue = queue.map((item): QueueItem => {
     if (item.kind === 'unit') return { kind: 'unit', id: item.id };
-    if (item.kind === 'project') return { kind: 'project', id: item.id };
+    if (item.kind === 'project') return { ...item };
     return { kind: 'building', id: item.id };
   });
   reaimProduction(city, before, true);
@@ -3487,7 +3504,33 @@ function applyChooseOrder(state: GameState, command: ChooseOrderCommand): Comman
   return ok();
 }
 
-/** Validate the player, offer and mark before recording the milestone choice. */
+/** Validate every choice before spending a bank or recording progress. */
+function applyGreatWorkCommand(state: GameState, command: GreatWorkCommand): CommandResult {
+  const actor = resolveActor(state, command.playerId);
+  if (typeof actor === 'string') return fail(actor);
+  if (actor.barbarian || actor.eliminated) return fail('This player cannot advance the Great Work.');
+  if (hasEndedTurn(state, actor.id)) return fail('You have already ended this turn.');
+  if (state.winnerId !== null) return fail('This game has ended.');
+  if (command.type === 'chooseTechnologyOffer') {
+    const blocked = technologyOfferError(actor, command.optionIndex);
+    if (blocked) return fail(blocked);
+    chooseTechnologyOffer(state, actor, command.optionIndex);
+  } else if (command.type === 'buyGreatWorkPoints') {
+    const blocked = greatWorkPurchaseError(state, actor.id, command.cityId, command.points, command.currency);
+    if (blocked) return fail(blocked);
+    purchaseGreatWorkPoints(state, actor, command.points, command.currency);
+  } else if (command.type === 'chooseGreatWorkBoon') {
+    const blocked = greatWorkBoonError(state, actor.id, command.element);
+    if (blocked) return fail(blocked);
+    chooseGreatWorkBoon(state, actor, command.element);
+  } else {
+    const blocked = projectionError(state, actor.id, command.cityId);
+    if (blocked) return fail(blocked);
+    beginProjection(state, actor, command.cityId);
+  }
+  return ok();
+}
+
 function applyChooseWager(state: GameState, command: ChooseWagerCommand): CommandResult {
   const actor = resolveActor(state, command.playerId);
   if (typeof actor === 'string') return fail(actor);
@@ -4834,6 +4877,10 @@ function orderedUnitId(command: Command): number | undefined {
     // is the same kind of act one currency over.
     case 'chooseOrder':
     // Staking a wager names a card on the world's table, not a piece.
+    case 'chooseTechnologyOffer':
+    case 'buyGreatWorkPoints':
+    case 'chooseGreatWorkBoon':
+    case 'beginProjection':
     case 'chooseWager':
     // Closing the book on the census names a page. There is nothing standing on
     // the board to wake, and reading is not an order.
@@ -4957,6 +5004,10 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   chooseDiscovery: 'economy',
   chooseOrder: 'economy',
   chooseWager: 'economy',
+  chooseTechnologyOffer: 'economy',
+  buyGreatWorkPoints: 'economy',
+  chooseGreatWorkBoon: 'economy',
+  beginProjection: 'economy',
   dismissCensus: 'receipt',
   skipOrderOffer: 'economy',
   rerollOffer: 'economy',
@@ -5071,6 +5122,7 @@ export function applyCommand(state: GameState, command: Command): CommandResult 
   // produced; the merge below leaves those alone.
   const milestoneRevision = state.wagerBook?.setup.mode === 'calibrated' ? standingYieldRevision(state) : undefined;
   const marks = beadMarks(state);
+  const workMark = state.greatWorkEvents?.length ?? 0;
   // **Was the finish line open before this command?** The same before-and-after
   // the bead marks take, one scalar over, and taken here for that field's reason
   // exactly — the closing technology can land in a resolution's research phase
@@ -5080,7 +5132,13 @@ export function applyCommand(state: GameState, command: Command): CommandResult 
   const opusWasOpen = opusOpen(state);
   const result = runCommand(state, command);
   if (!result.ok) return result;
-  if (!opusWasOpen && opusOpen(state)) result.opusOpened = true;
+  const workEvents = greatWorkEventsSince(state, workMark);
+  if (workEvents.length > 0) {
+    result.greatWorkEvents = workEvents;
+    if (workEvents.some(event => event.kind !== 'stageComplete')) recomputeAllVisibility(state);
+  }
+  const workOpened = !opusWasOpen && opusOpen(state);
+  if (workOpened) { result.opusOpened = true; result.beadAgeOpened = 5; }
   const already = new Set((result.beads ?? []).map((award) => `${award.playerId}:${award.id}`));
   for (const award of beadsSince(state, marks)) {
     if (already.has(`${award.playerId}:${award.id}`)) continue;
@@ -5132,7 +5190,9 @@ export function applyCommand(state: GameState, command: Command): CommandResult 
     collectMilestoneAwards(state, awards);
     if (awards.length) (result.beads ??= []).push(...awards);
   }
-  if (state.wagerBook && state.winnerId !== null) closeMilestoneAge(state);
+  // A mid-turn draft or research reward can open Age V before the next resolution.
+  // Close the old wager after its final payment, before any later command can add income.
+  if (state.wagerBook && (state.winnerId !== null || workOpened)) closeMilestoneAge(state);
   return result;
 }
 
@@ -5195,6 +5255,11 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyChooseDiscovery(state, command);
     case 'chooseOrder':
       return applyChooseOrder(state, command);
+    case 'chooseTechnologyOffer':
+    case 'buyGreatWorkPoints':
+    case 'chooseGreatWorkBoon':
+    case 'beginProjection':
+      return applyGreatWorkCommand(state, command);
     case 'chooseWager':
       return applyChooseWager(state, command);
     case 'dismissCensus':

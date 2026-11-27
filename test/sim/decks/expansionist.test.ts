@@ -113,7 +113,7 @@ const docFiles = import.meta.glob('../../../docs/decks/expansionist.md', {
 const DOC = Object.values(docFiles)[0] as string;
 
 /** The sheet's tier headings, which are the bands. */
-const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4 };
+const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4, V: 5 };
 
 /** How a sheet row relates to the data: the first word of its Status cell. */
 type DocStatus = 'implemented' | 'modify' | 'add';
@@ -182,7 +182,7 @@ function docCards(): DocCard[] {
   const cards: DocCard[] = [];
   let band: Band | null = null;
   for (const line of DOC.slice(start + 1).split('\n')) {
-    const heading = /^## Tier (0|I|II|III|IV)$/.exec(line);
+    const heading = /^## Tier (0|I|II|III|IV|V)$/.exec(line);
     if (heading) {
       band = TIERS[heading[1]!]!;
       continue;
@@ -326,7 +326,7 @@ describe('the Expansionist deck, as entered', () => {
   it('spreads the rows across the five bands the design doc’s tiers name', () => {
     const bands = new Set(ROWS.map((id) => orderDef(id).band));
     // Band 4 is Tier IV (batch F); The Corvée and The General Levy sit there.
-    expect([...bands].sort()).toEqual([0, 1, 2, 3, 4]);
+    expect([...bands].sort()).toEqual([0, 1, 2, 3, 4, 5]);
   });
 });
 
@@ -487,7 +487,8 @@ describe('the live rows', () => {
     // is exactly what the house rule forbids.
     const kinds = new Set<CardEffectKind>([
       'pays',
-      'percentYields',
+      'greatWorkBonus',
+  'percentYields',
       'productionBonus',
       'rulePercent',
       'happiness',

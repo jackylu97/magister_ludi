@@ -382,6 +382,7 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   'triumphs.ts › standingHolds': { reads: 1, why: 'one of a kind: wonders in one town, for a triumph' },
   'upkeep.ts › explainBuildingUpkeep': { reads: 1, why: 'built: maintenance' },
   'yields/hex.ts › cityContext': { reads: 1, why: 'shelf: reads the `townShelf` it took' },
+  'yields/town.ts › foldCityAllocation': { reads: 2, why: 'the hypothetical building contributes to Great Work bonuses' },
   'yields/town.ts › explainBuildingPreview': {
     reads: 2,
     why: 'built: the build list, and the what-if adds the candidate to what was built',
@@ -411,6 +412,7 @@ const MOVED_READERS: Record<string, string> = {
   'meters.ts › buildingCapacity': 'the authority capacity',
   'purchase.ts › faithBankOpen': 'the faith bank a building opens, and buying a wonder with faith',
   'purchase.ts › applyRiders': 'the discount on purchases',
+  'greatWork.ts › workPurchaseModifiers': 'the capital building discounts on Great Work points',
   'purchase.ts › clausesBeforeTheBank': 'buying a wonder with faith, and the queue floor',
   'religion.ts › payRiteBuildings': 'what a rite pays',
   'religion.ts › placeRelicError': 'the cathedral a relic is kept in',

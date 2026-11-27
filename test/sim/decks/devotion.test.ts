@@ -1,3 +1,4 @@
+import { explainGreatWorkPurchase, foldGreatWorkPurchase } from '../../../src/sim/greatWork';
 /**
  * **The Devotion deck, as entered** — `docs/decks/devotion.md` is the spec of
  * record, implemented by the deck batch of `docs/plans/deck-implementation.md`.
@@ -49,7 +50,7 @@ import {
   riteError,
   templeShare,
 } from '../../../src/sim/religion';
-import { explainContribution, purchaseError } from '../../../src/sim/purchase';
+import { purchaseError } from '../../../src/sim/purchase';
 import { commissionFigure } from '../../../src/sim/commissions';
 import { cardUnitStat } from '../../../src/sim/statecraft/evaluator';
 import { foldCity } from '../../../src/sim/yields/town';
@@ -109,6 +110,7 @@ const KINDS_USED = [
   'pays',
   'unitStamp',
   'buildingYieldPercent',
+  'greatWorkBonus',
   'percentYields',
   // `productionBonus` left with First Rites' and The Cathedral Works' lines
   // toward a building, and `conditionRule` with The Calling's, The Spiritual
@@ -117,7 +119,6 @@ const KINDS_USED = [
   'combatLine',
   'happiness',
   'unitStat',
-  'rulePercent',
   // `pantheonSlots` left with The Old Gods Remain, retired in batch R2c.
   'rule',
   'effectAmplifier',
@@ -223,8 +224,8 @@ describe('the Devotion deck folds', () => {
     // (`docs/plans/deck-simplification-2026-11-10.md`) retired six live rows.
     // Batch DS5 added The Household Gods and The First Offering. Batch R1
     // added The Pilgrim Staff.
-    expect(DEVOTION).toHaveLength(77);
-    expect(LIVE).toHaveLength(77);
+    expect(DEVOTION).toHaveLength(78);
+    expect(LIVE).toHaveLength(78);
     expect(DEFERRED).toHaveLength(0);
     expect(RETIRED).toHaveLength(0);
   });
@@ -251,9 +252,9 @@ describe('the Devotion deck folds', () => {
     // Cathedral Works from Tier II to Tier III. Batch DS5 added The Household
     // Gods and The First Offering at Tier 0. Batch R1 added The Pilgrim Staff
     // at Tier I.
-    expect(STANDING).toHaveLength(77);
+    expect(STANDING).toHaveLength(78);
     const perBand = BANDS.map((band) => STANDING.filter((id) => orderDef(id).band === band).length);
-    expect(perBand).toEqual([8, 18, 22, 20, 9]);
+    expect(perBand).toEqual([8, 18, 22, 20, 9, 1]);
   });
 
   it('names its own deck on every row, with a band and a rarity', () => {
@@ -328,6 +329,7 @@ describe('the live rows', () => {
         'theFoundingVows',
         'theGreatCommission',
         'theMission',
+        'theEmeraldTablet',
       ].sort(),
     );
     // Batch DV4 added The Sabbath Laws.
@@ -554,19 +556,16 @@ describe('the religion readings', () => {
     expect(templeShare(g.state, city, rival, 100)).toBe(20);
   });
 
-  it('The Last Offering eases the faith rate on the Magnum Opus in the holy city', () => {
+  it('The Last Offering reduces the capital faith price for Great Work points', () => {
     const g = akhenaten();
-    const { seat: player, city } = town(g);
-    holyCity(g.state, city);
-    player.faithPool = 1000;
-    city.queue = [{ kind: 'building', id: 'theMagnumOpus' as BuildingId }];
-    city.hammerBasket = 0;
-    const before = explainContribution(g.state, 0, city.id, 'faith');
-    expect(before).not.toBeNull();
+    const { seat: player } = town(g);
+    player.techsResearched.push('alchemy');
+    const before = foldGreatWorkPurchase(explainGreatWorkPurchase(375, 'faith', g.state, 0));
     seat(g.state, ['theLastOffering' as OrderId]);
-    const after = explainContribution(g.state, 0, city.id, 'faith')!;
-    expect(after.rate).toBeLessThan(before!.rate);
-    expect(after.hammers).toBeGreaterThan(before!.hammers);
+    const after = foldGreatWorkPurchase(explainGreatWorkPurchase(375, 'faith', g.state, 0));
+    expect(before).toBe(150);
+    expect(after).toBe(100);
+    expect(foldGreatWorkPurchase(explainGreatWorkPurchase(375, 'gold', g.state, 0))).toBe(250);
   });
 
   it('reads the two new commission figures as nought before any religion', () => {
@@ -729,7 +728,7 @@ const sheetFiles = import.meta.glob('../../../docs/decks/devotion.md', {
 const SHEET = Object.values(sheetFiles)[0] as string;
 
 /** The sheet's tier headings, which are the bands. */
-const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4 };
+const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4, V: 5 };
 
 /** How a sheet row relates to the data: the first word of its Status cell. */
 type SheetStatus = 'implemented' | 'modify' | 'add';
@@ -805,7 +804,7 @@ function sheetCards(): SheetCard[] {
   const cards: SheetCard[] = [];
   let band: Band | null = null;
   for (const line of SHEET.slice(start + 1).split('\n')) {
-    const heading = /^## Tier (0|I|II|III|IV)$/.exec(line);
+    const heading = /^## Tier (0|I|II|III|IV|V)$/.exec(line);
     if (heading) {
       band = TIERS[heading[1]!]!;
       continue;
@@ -1047,7 +1046,7 @@ describe('the Devotion deck: the sheet of record', () => {
     // with data rows (The Household Gods, The First Offering) and two marked
     // `add` (The Votive Lamp, The Pilgrim Staff). Batch R1 dropped The Votive
     // Lamp and built The Pilgrim Staff, so no row is `add`.
-    expect(sheet).toHaveLength(77);
+    expect(sheet).toHaveLength(78);
     expect(sheet.filter((card) => card.status === 'add').map((card) => card.name)).toEqual([]);
     expect(sheet.some((card) => card.name === 'The Votive Lamp')).toBe(false);
     expect(sheet.filter(isCharterRow)).toHaveLength(8);
@@ -1055,7 +1054,7 @@ describe('the Devotion deck: the sheet of record', () => {
   });
 
   it('types every listed row, 77 of this file and 29 shared, and nothing else of this file', () => {
-    expect(LISTED).toHaveLength(77);
+    expect(LISTED).toHaveLength(78);
     for (const id of DEVOTION) {
       const def = orderDef(id);
       if (def.retired === true) expect(def.type, id).toBeUndefined();

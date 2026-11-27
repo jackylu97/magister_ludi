@@ -283,7 +283,8 @@ describe('a project is gated, once, by the tree', () => {
     // hand, unclaimed, and the empire must meet its prerequisite), asked in
     // `isUnlocked`'s project arm exactly as the Gilded Hall's card gate is.
     for (const id of PROJECT_IDS) {
-      expect(gatingTech('project', id), id).not.toBeNull();
+      if (projectDef(id).greatWork) expect(gatingTech('project', id), id).toBeNull();
+      else expect(gatingTech('project', id), id).not.toBeNull();
     }
 
     const state = flatState();
@@ -454,7 +455,7 @@ describe('the roster is priced by its size and its column', () => {
     expect(unitProductionCost(state, 0, 'trebuchet')).toBe(469);
     // A hull that shipped ahead of its node carries its own column and is
     // priced by it, rather than falling to the first one.
-    expect(unitProductionCost(state, 0, 'frigate')).toBe(806);
+    expect(unitProductionCost(state, 0, 'frigate')).toBe(1056);
   });
 
   it('is the fold of its own labelled lines, escalation included', () => {

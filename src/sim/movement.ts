@@ -84,7 +84,7 @@ import type { GameState, Unit } from './state';
 // A **function-level edge**, the documented kind: nothing here is called at load
 // time, and the alternative — this file deciding what a landing is worth — would
 // be a second evaluator of a card.
-import { lawReadsTrenches, opusSiegeInForce, upkeepAsksWhere } from './statecraft/evaluator';
+import { lawReadsTrenches, siegeProductionBlockInForce, upkeepAsksWhere } from './statecraft/evaluator';
 import { isWaterTerrain } from './terrainData';
 import { isCombatant, unitDef } from './unitData';
 import { type CityGateReadings, bumpCityGate, bumpEconomy, restoreAfterCityGate } from './slate';
@@ -166,7 +166,7 @@ interface AdvanceResult {
  *      upkeep rebate or surcharge with `where: 'ownTerritory'` or
  *      `'foreignTerritory'` asks only which side a piece is on (`upkeepAsksWhere`).
  *   4. **The piece blockades.** `cityBlockaded` cuts a town's route lines.
- *   5. **A soldier moves while an empire holds `opusSiege`.** `cardOpusSiegeBy` and
+ *   5. **A soldier moves while an empire holds `siegeProductionBlock`.** `cardOpusSiegeBy` and
  *      `siegeField` ask who stands around a town building the Opus. A town's what-if
  *      can ask about the Opus before it reaches the front of a queue, so the test is
  *      the rule and not the queue.
@@ -190,7 +190,7 @@ function stepIsSeen(
   const isHome = tileOwnerPlayerId(state, to.col, to.row) === unit.ownerId;
   if (wasHome !== isHome && upkeepAsksWhere(state, unit, 'border')) return true;
   if (blockades(state, unit)) return true;
-  if (soldier && opusSiegeInForce(state)) return true;
+  if (soldier && siegeProductionBlockInForce(state)) return true;
   const town = left ?? entered;
   if (town && (soldier || def.greatWork === true || upkeepAsksWhere(state, unit, 'gate'))) {
     if (left && entered) return true;

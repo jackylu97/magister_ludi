@@ -1,3 +1,4 @@
+import { explainGreatWorkContribution, type WorkContributionLine } from '../greatWork';
 /**
  * **The town** — the fourteen steps of `docs/yields.md`, from the centre to the
  * food surplus a card moves into production and the production a rite moves
@@ -1199,6 +1200,17 @@ export function foldCity(
   toward?: QueueItem | null,
   quote: CityReading = explainCity(state, city, hypothetical),
 ): CityYields {
+  return foldCityAllocation(state, city, hypothetical, toward, quote).yields;
+}
+
+/** One calculation supplies the normal banks and the Great Work contribution. */
+export function foldCityAllocation(
+  state: GameState,
+  city: City,
+  hypothetical: readonly BuildingId[] = [],
+  toward?: QueueItem | null,
+  quote: CityReading = explainCity(state, city, hypothetical),
+): { yields: CityYields; work: WorkContributionLine[] } {
   // Entry XVII, and the only place in the simulation a yield meets a percentage.
   // The hammers behind *this build* join the city stage rather than standing
   // beside it, because a barracks is a fact about the town in exactly the way
@@ -1228,7 +1240,10 @@ export function foldCity(
     total.production -= moved.amount;
     total.culture += moved.amount;
   }
-  return total;
+  const workCity = hypothetical.length === 0 ? city : { ...city, buildings: [...city.buildings, ...hypothetical.filter(id => !city.buildings.includes(id))] };
+  const work = explainGreatWorkContribution(state, workCity, total, toward === undefined ? city.queue[0] : toward);
+  for (const line of work) total[line.yield] -= line.amount;
+  return { yields: total, work };
 }
 
 /** One line of step 14: food moved into production. See `explainSurplusMoved`. */

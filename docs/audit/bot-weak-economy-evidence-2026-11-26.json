@@ -1,0 +1,3929 @@
+{
+  "method": "Recorded command replay; samples after each named turn. Different starts, not a controlled leader comparison.",
+  "games": [
+    {
+      "seed": 166,
+      "config": {
+        "seed": 166,
+        "sizeName": "standard",
+        "players": [
+          {
+            "name": "Jayavarman VII",
+            "color": "#c9a27a",
+            "isHuman": false,
+            "persona": "wide",
+            "leader": "jayavarmanVII"
+          },
+          {
+            "name": "Nezahualcoyotl",
+            "color": "#1fb3a5",
+            "isHuman": false,
+            "persona": "tall",
+            "leader": "nezahualcoyotl"
+          },
+          {
+            "name": "Cyrus the Great",
+            "color": "#0f7c8c",
+            "isHuman": false,
+            "persona": "wide",
+            "leader": "cyrusTheGreat"
+          },
+          {
+            "name": "Mansa Musa",
+            "color": "#e6c419",
+            "isHuman": false,
+            "persona": "balanced",
+            "leader": "mansaMusa"
+          },
+          {
+            "name": "Cleopatra",
+            "color": "#e8dcae",
+            "isHuman": false,
+            "persona": "tall",
+            "leader": "cleopatra"
+          },
+          {
+            "name": "Lorenzo de' Medici",
+            "color": "#7b5ea7",
+            "isHuman": false,
+            "persona": "tall",
+            "leader": "lorenzoDeMedici"
+          }
+        ],
+        "barbarians": true,
+        "wagerSetup": {
+          "mode": "measure"
+        }
+      },
+      "wars": [],
+      "samples": [
+        {
+          "turn": 20,
+          "seats": [
+            {
+              "leader": "jayavarmanVII",
+              "cities": 2,
+              "population": 4,
+              "total": 54,
+              "rates": {
+                "food": 15,
+                "production": 13,
+                "gold": 8,
+                "science": 5,
+                "culture": 12,
+                "faith": 1
+              },
+              "techs": 4,
+              "drafts": 3,
+              "military": 2,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 3,
+              "worked": 4,
+              "workedImproved": 2,
+              "citiesLost": 0
+            },
+            {
+              "leader": "nezahualcoyotl",
+              "cities": 1,
+              "population": 3,
+              "total": 28,
+              "rates": {
+                "food": 10,
+                "production": 2,
+                "gold": 6,
+                "science": 3,
+                "culture": 7,
+                "faith": 0
+              },
+              "techs": 3,
+              "drafts": 2,
+              "military": 4,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 0,
+              "worked": 3,
+              "workedImproved": 0,
+              "citiesLost": 0
+            },
+            {
+              "leader": "cyrusTheGreat",
+              "cities": 4,
+              "population": 15,
+              "total": 152,
+              "rates": {
+                "food": 88,
+                "production": 24,
+                "gold": 6,
+                "science": 5,
+                "culture": 29,
+                "faith": 0
+              },
+              "techs": 4,
+              "drafts": 5,
+              "military": 7,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 7,
+              "worked": 13,
+              "workedImproved": 6,
+              "citiesLost": 0
+            },
+            {
+              "leader": "mansaMusa",
+              "cities": 2,
+              "population": 6,
+              "total": 49,
+              "rates": {
+                "food": 25,
+                "production": 7,
+                "gold": 3,
+                "science": 5,
+                "culture": 10,
+                "faith": 0
+              },
+              "techs": 4,
+              "drafts": 4,
+              "military": 4,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 0,
+              "worked": 6,
+              "workedImproved": 0,
+              "citiesLost": 0
+            },
+            {
+              "leader": "cleopatra",
+              "cities": 1,
+              "population": 3,
+              "total": 31,
+              "rates": {
+                "food": 9,
+                "production": 6,
+                "gold": 5,
+                "science": 2,
+                "culture": 10,
+                "faith": 0
+              },
+              "techs": 3,
+              "drafts": 3,
+              "military": 4,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 0,
+              "worked": 3,
+              "workedImproved": 0,
+              "citiesLost": 0,
+              "deck": [
+                {
+                  "card": "theHomeFields",
+                  "paid": {
+                    "food": 3,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 3
+                },
+                {
+                  "card": "theRoyalHousehold",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 3,
+                    "faith": 0
+                  },
+                  "total": 3
+                }
+              ]
+            },
+            {
+              "leader": "lorenzoDeMedici",
+              "cities": 1,
+              "population": 5,
+              "total": 54,
+              "rates": {
+                "food": 27,
+                "production": 11,
+                "gold": 2,
+                "science": 2,
+                "culture": 12,
+                "faith": 0
+              },
+              "techs": 3,
+              "drafts": 3,
+              "military": 5,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 0,
+              "worked": 5,
+              "workedImproved": 0,
+              "citiesLost": 0
+            }
+          ]
+        },
+        {
+          "turn": 40,
+          "seats": [
+            {
+              "leader": "jayavarmanVII",
+              "cities": 4,
+              "population": 15,
+              "total": 159,
+              "rates": {
+                "food": 75,
+                "production": 36,
+                "gold": 6,
+                "science": 6,
+                "culture": 20,
+                "faith": 15
+              },
+              "techs": 8,
+              "drafts": 7,
+              "military": 6,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 14,
+              "worked": 15,
+              "workedImproved": 12,
+              "citiesLost": 0
+            },
+            {
+              "leader": "nezahualcoyotl",
+              "cities": 2,
+              "population": 7,
+              "total": 87,
+              "rates": {
+                "food": 24,
+                "production": 15,
+                "gold": 25,
+                "science": 9,
+                "culture": 13,
+                "faith": 0
+              },
+              "techs": 11,
+              "drafts": 7,
+              "military": 8,
+              "routes": 0,
+              "activeDeals": 1,
+              "improved": 11,
+              "worked": 7,
+              "workedImproved": 6,
+              "citiesLost": 0
+            },
+            {
+              "leader": "cyrusTheGreat",
+              "cities": 5,
+              "population": 33,
+              "total": 419,
+              "rates": {
+                "food": 130,
+                "production": 70,
+                "gold": 32,
+                "science": 82,
+                "culture": 82,
+                "faith": 24
+              },
+              "techs": 13,
+              "drafts": 11,
+              "military": 15,
+              "routes": 0,
+              "activeDeals": 2,
+              "improved": 25,
+              "worked": 31,
+              "workedImproved": 24,
+              "citiesLost": 0
+            },
+            {
+              "leader": "mansaMusa",
+              "cities": 3,
+              "population": 15,
+              "total": 143,
+              "rates": {
+                "food": 65,
+                "production": 12,
+                "gold": 24,
+                "science": 12,
+                "culture": 25,
+                "faith": 5
+              },
+              "techs": 10,
+              "drafts": 7,
+              "military": 7,
+              "routes": 1,
+              "activeDeals": 2,
+              "improved": 5,
+              "worked": 15,
+              "workedImproved": 4,
+              "citiesLost": 0
+            },
+            {
+              "leader": "cleopatra",
+              "cities": 4,
+              "population": 13,
+              "total": 214,
+              "rates": {
+                "food": 48,
+                "production": 46,
+                "gold": 53,
+                "science": 30,
+                "culture": 29,
+                "faith": 8
+              },
+              "techs": 11,
+              "drafts": 7,
+              "military": 8,
+              "routes": 2,
+              "activeDeals": 3,
+              "improved": 7,
+              "worked": 12,
+              "workedImproved": 7,
+              "citiesLost": 0,
+              "deck": [
+                {
+                  "card": "theBrickKilns",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 7,
+                    "science": 7,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 14
+                },
+                {
+                  "card": "theDelianLeague",
+                  "paid": {
+                    "food": 0,
+                    "production": 6,
+                    "gold": 6,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 12
+                },
+                {
+                  "card": "financedIndustry",
+                  "paid": {
+                    "food": 0,
+                    "production": 9,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 9
+                },
+                {
+                  "card": "priestKing",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 4,
+                    "culture": 0,
+                    "faith": 4
+                  },
+                  "total": 8
+                },
+                {
+                  "card": "theHomeFields",
+                  "paid": {
+                    "food": 5,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 5
+                },
+                {
+                  "card": "theRoyalHousehold",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 3,
+                    "faith": 0
+                  },
+                  "total": 3
+                }
+              ]
+            },
+            {
+              "leader": "lorenzoDeMedici",
+              "cities": 3,
+              "population": 16,
+              "total": 147,
+              "rates": {
+                "food": 56,
+                "production": 41,
+                "gold": 22,
+                "science": 7,
+                "culture": 19,
+                "faith": 2
+              },
+              "techs": 7,
+              "drafts": 7,
+              "military": 9,
+              "routes": 0,
+              "activeDeals": 2,
+              "improved": 8,
+              "worked": 16,
+              "workedImproved": 8,
+              "citiesLost": 0
+            }
+          ]
+        },
+        {
+          "turn": 60,
+          "seats": [
+            {
+              "leader": "jayavarmanVII",
+              "cities": 7,
+              "population": 32,
+              "total": 328,
+              "rates": {
+                "food": 124,
+                "production": 49,
+                "gold": 64,
+                "science": 21,
+                "culture": 34,
+                "faith": 36
+              },
+              "techs": 12,
+              "drafts": 10,
+              "military": 17,
+              "routes": 1,
+              "activeDeals": 2,
+              "improved": 26,
+              "worked": 30,
+              "workedImproved": 20,
+              "citiesLost": 0
+            },
+            {
+              "leader": "nezahualcoyotl",
+              "cities": 3,
+              "population": 19,
+              "total": 208,
+              "rates": {
+                "food": 69,
+                "production": 39,
+                "gold": 36,
+                "science": 37,
+                "culture": 25,
+                "faith": 2
+              },
+              "techs": 15,
+              "drafts": 9,
+              "military": 10,
+              "routes": 1,
+              "activeDeals": 1,
+              "improved": 23,
+              "worked": 17,
+              "workedImproved": 17,
+              "citiesLost": 0
+            },
+            {
+              "leader": "cyrusTheGreat",
+              "cities": 10,
+              "population": 87,
+              "total": 1440,
+              "rates": {
+                "food": 330,
+                "production": 478,
+                "gold": 95,
+                "science": 213,
+                "culture": 269,
+                "faith": 55
+              },
+              "techs": 25,
+              "drafts": 19,
+              "military": 20,
+              "routes": 4,
+              "activeDeals": 6,
+              "improved": 60,
+              "worked": 81,
+              "workedImproved": 50,
+              "citiesLost": 0
+            },
+            {
+              "leader": "mansaMusa",
+              "cities": 5,
+              "population": 28,
+              "total": 354,
+              "rates": {
+                "food": 104,
+                "production": 63,
+                "gold": 43,
+                "science": 41,
+                "culture": 60,
+                "faith": 43
+              },
+              "techs": 14,
+              "drafts": 11,
+              "military": 16,
+              "routes": 1,
+              "activeDeals": 6,
+              "improved": 14,
+              "worked": 24,
+              "workedImproved": 11,
+              "citiesLost": 0
+            },
+            {
+              "leader": "cleopatra",
+              "cities": 6,
+              "population": 28,
+              "total": 595,
+              "rates": {
+                "food": 91,
+                "production": 121,
+                "gold": 201,
+                "science": 97,
+                "culture": 70,
+                "faith": 15
+              },
+              "techs": 23,
+              "drafts": 12,
+              "military": 19,
+              "routes": 3,
+              "activeDeals": 5,
+              "improved": 23,
+              "worked": 25,
+              "workedImproved": 21,
+              "citiesLost": 0,
+              "deck": [
+                {
+                  "card": "privatePatronage",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 41,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 41
+                },
+                {
+                  "card": "theBrickKilns",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 20,
+                    "science": 20,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 40
+                },
+                {
+                  "card": "financedIndustry",
+                  "paid": {
+                    "food": 0,
+                    "production": 33,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 33
+                },
+                {
+                  "card": "aristocracy",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 12,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 12
+                },
+                {
+                  "card": "theDelianLeague",
+                  "paid": {
+                    "food": 0,
+                    "production": 6,
+                    "gold": 6,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 12
+                },
+                {
+                  "card": "theSogdianColonies",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 9,
+                    "faith": 0
+                  },
+                  "total": 9
+                },
+                {
+                  "card": "theAstronomicalDiaries",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 2,
+                    "culture": 2,
+                    "faith": 0
+                  },
+                  "total": 4
+                },
+                {
+                  "card": "theRoyalHousehold",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 3,
+                    "faith": 0
+                  },
+                  "total": 3
+                }
+              ]
+            },
+            {
+              "leader": "lorenzoDeMedici",
+              "cities": 4,
+              "population": 27,
+              "total": 342,
+              "rates": {
+                "food": 98,
+                "production": 94,
+                "gold": 45,
+                "science": 65,
+                "culture": 30,
+                "faith": 10
+              },
+              "techs": 13,
+              "drafts": 10,
+              "military": 13,
+              "routes": 0,
+              "activeDeals": 4,
+              "improved": 23,
+              "worked": 25,
+              "workedImproved": 21,
+              "citiesLost": 0
+            }
+          ]
+        },
+        {
+          "turn": 80,
+          "seats": [
+            {
+              "leader": "jayavarmanVII",
+              "cities": 12,
+              "population": 78,
+              "total": 754,
+              "rates": {
+                "food": 288,
+                "production": 93,
+                "gold": 138,
+                "science": 37,
+                "culture": 80,
+                "faith": 118
+              },
+              "techs": 16,
+              "drafts": 15,
+              "military": 30,
+              "routes": 4,
+              "activeDeals": 2,
+              "improved": 43,
+              "worked": 66,
+              "workedImproved": 40,
+              "citiesLost": 0
+            },
+            {
+              "leader": "nezahualcoyotl",
+              "cities": 5,
+              "population": 43,
+              "total": 512,
+              "rates": {
+                "food": 205,
+                "production": 108,
+                "gold": 64,
+                "science": 81,
+                "culture": 44,
+                "faith": 10
+              },
+              "techs": 25,
+              "drafts": 12,
+              "military": 10,
+              "routes": 4,
+              "activeDeals": 0,
+              "improved": 39,
+              "worked": 38,
+              "workedImproved": 31,
+              "citiesLost": 0
+            },
+            {
+              "leader": "cyrusTheGreat",
+              "cities": 15,
+              "population": 167,
+              "total": 4553,
+              "rates": {
+                "food": 620,
+                "production": 1207,
+                "gold": 99,
+                "science": 1191,
+                "culture": 1198,
+                "faith": 238
+              },
+              "techs": 40,
+              "drafts": 34,
+              "military": 25,
+              "routes": 10,
+              "activeDeals": 4,
+              "improved": 121,
+              "worked": 140,
+              "workedImproved": 100,
+              "citiesLost": 0
+            },
+            {
+              "leader": "mansaMusa",
+              "cities": 6,
+              "population": 57,
+              "total": 1031,
+              "rates": {
+                "food": 258,
+                "production": 238,
+                "gold": 140,
+                "science": 208,
+                "culture": 98,
+                "faith": 88
+              },
+              "techs": 25,
+              "drafts": 15,
+              "military": 16,
+              "routes": 6,
+              "activeDeals": 3,
+              "improved": 33,
+              "worked": 48,
+              "workedImproved": 30,
+              "citiesLost": 0
+            },
+            {
+              "leader": "cleopatra",
+              "cities": 8,
+              "population": 42,
+              "total": 1276,
+              "rates": {
+                "food": 139,
+                "production": 260,
+                "gold": 325,
+                "science": 380,
+                "culture": 144,
+                "faith": 27
+              },
+              "techs": 31,
+              "drafts": 17,
+              "military": 23,
+              "routes": 13,
+              "activeDeals": 3,
+              "improved": 37,
+              "worked": 33,
+              "workedImproved": 28,
+              "citiesLost": 0,
+              "deck": [
+                {
+                  "card": "theTreatyPorts",
+                  "paid": {
+                    "food": 0,
+                    "production": 62,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 62
+                },
+                {
+                  "card": "theExchange",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 44,
+                    "culture": 14,
+                    "faith": 0
+                  },
+                  "total": 58
+                },
+                {
+                  "card": "financedIndustry",
+                  "paid": {
+                    "food": 0,
+                    "production": 42,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 42
+                },
+                {
+                  "card": "theBrickKilns",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 20,
+                    "science": 20,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 40
+                },
+                {
+                  "card": "theSogdianColonies",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 18,
+                    "faith": 0
+                  },
+                  "total": 18
+                },
+                {
+                  "card": "aristocracy",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 16,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 16
+                },
+                {
+                  "card": "theDelianLeague",
+                  "paid": {
+                    "food": 0,
+                    "production": 6,
+                    "gold": 6,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 12
+                }
+              ]
+            },
+            {
+              "leader": "lorenzoDeMedici",
+              "cities": 5,
+              "population": 40,
+              "total": 542,
+              "rates": {
+                "food": 147,
+                "production": 140,
+                "gold": 31,
+                "science": 161,
+                "culture": 45,
+                "faith": 18
+              },
+              "techs": 25,
+              "drafts": 13,
+              "military": 18,
+              "routes": 4,
+              "activeDeals": 4,
+              "improved": 34,
+              "worked": 34,
+              "workedImproved": 25,
+              "citiesLost": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 172,
+      "config": {
+        "seed": 172,
+        "sizeName": "standard",
+        "players": [
+          {
+            "name": "Harun al-Rashid",
+            "color": "#1c1a1a",
+            "isHuman": false,
+            "persona": "zealot",
+            "leader": "harunAlRashid"
+          },
+          {
+            "name": "Justinian",
+            "color": "#5a1e4a",
+            "isHuman": false,
+            "persona": "tall",
+            "leader": "justinian"
+          },
+          {
+            "name": "Sejong the Great",
+            "color": "#25346b",
+            "isHuman": false,
+            "persona": "tall",
+            "leader": "sejongTheGreat"
+          },
+          {
+            "name": "Ibn Battuta",
+            "color": "#b5651d",
+            "isHuman": false,
+            "persona": "balanced",
+            "leader": "ibnBattutaOfTangier"
+          },
+          {
+            "name": "Alexander the Great",
+            "color": "#6b2d7a",
+            "isHuman": false,
+            "persona": "warmonger",
+            "leader": "alexanderTheGreat"
+          },
+          {
+            "name": "Genghis Khan",
+            "color": "#3a78b5",
+            "isHuman": false,
+            "persona": "warmonger",
+            "leader": "genghisKhan"
+          }
+        ],
+        "barbarians": true,
+        "wagerSetup": {
+          "mode": "measure"
+        }
+      },
+      "wars": [
+        {
+          "turn": 46,
+          "command": {
+            "type": "declareWar",
+            "playerId": 5,
+            "targetId": 3
+          }
+        },
+        {
+          "turn": 55,
+          "command": {
+            "type": "declareWar",
+            "playerId": 4,
+            "targetId": 0
+          }
+        },
+        {
+          "turn": 60,
+          "command": {
+            "type": "declareWar",
+            "playerId": 4,
+            "targetId": 1
+          }
+        },
+        {
+          "turn": 70,
+          "command": {
+            "type": "declareWar",
+            "playerId": 5,
+            "targetId": 4
+          }
+        },
+        {
+          "turn": 73,
+          "command": {
+            "type": "declareWar",
+            "playerId": 5,
+            "targetId": 3
+          }
+        }
+      ],
+      "samples": [
+        {
+          "turn": 20,
+          "seats": [
+            {
+              "leader": "harunAlRashid",
+              "cities": 1,
+              "population": 2,
+              "total": 29,
+              "rates": {
+                "food": 8,
+                "production": 4,
+                "gold": 1,
+                "science": 4,
+                "culture": 12,
+                "faith": 0
+              },
+              "techs": 6,
+              "drafts": 4,
+              "military": 3,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 0,
+              "worked": 2,
+              "workedImproved": 0,
+              "citiesLost": 0
+            },
+            {
+              "leader": "justinian",
+              "cities": 1,
+              "population": 3,
+              "total": 49,
+              "rates": {
+                "food": 14,
+                "production": 9,
+                "gold": 3,
+                "science": 4,
+                "culture": 9,
+                "faith": 10
+              },
+              "techs": 4,
+              "drafts": 4,
+              "military": 4,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 0,
+              "worked": 3,
+              "workedImproved": 0,
+              "citiesLost": 0
+            },
+            {
+              "leader": "sejongTheGreat",
+              "cities": 2,
+              "population": 3,
+              "total": 74,
+              "rates": {
+                "food": 11,
+                "production": 21,
+                "gold": 3,
+                "science": 12,
+                "culture": 25,
+                "faith": 2
+              },
+              "techs": 5,
+              "drafts": 4,
+              "military": 5,
+              "routes": 0,
+              "activeDeals": 1,
+              "improved": 2,
+              "worked": 3,
+              "workedImproved": 2,
+              "citiesLost": 0,
+              "deck": [
+                {
+                  "card": "magisterialTheTwelveTables",
+                  "paid": {
+                    "food": 0,
+                    "production": 8,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 8,
+                    "faith": 0
+                  },
+                  "total": 16
+                },
+                {
+                  "card": "theAstronomicalDiaries",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 4,
+                    "culture": 4,
+                    "faith": 0
+                  },
+                  "total": 8
+                },
+                {
+                  "card": "priestKing",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 2,
+                    "culture": 0,
+                    "faith": 2
+                  },
+                  "total": 4
+                },
+                {
+                  "card": "theScribes",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 2,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 2
+                }
+              ]
+            },
+            {
+              "leader": "ibnBattutaOfTangier",
+              "cities": 2,
+              "population": 3,
+              "total": 42,
+              "rates": {
+                "food": 8,
+                "production": 7,
+                "gold": 7,
+                "science": 6,
+                "culture": 15,
+                "faith": 0
+              },
+              "techs": 6,
+              "drafts": 4,
+              "military": 3,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 0,
+              "worked": 3,
+              "workedImproved": 0,
+              "citiesLost": 0
+            },
+            {
+              "leader": "alexanderTheGreat",
+              "cities": 1,
+              "population": 4,
+              "total": 41,
+              "rates": {
+                "food": 11,
+                "production": 6,
+                "gold": 15,
+                "science": 2,
+                "culture": 7,
+                "faith": 0
+              },
+              "techs": 6,
+              "drafts": 3,
+              "military": 5,
+              "routes": 0,
+              "activeDeals": 1,
+              "improved": 3,
+              "worked": 3,
+              "workedImproved": 2,
+              "citiesLost": 0
+            },
+            {
+              "leader": "genghisKhan",
+              "cities": 2,
+              "population": 3,
+              "total": 49,
+              "rates": {
+                "food": 17,
+                "production": 10,
+                "gold": 3,
+                "science": 6,
+                "culture": 11,
+                "faith": 2
+              },
+              "techs": 5,
+              "drafts": 4,
+              "military": 3,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 0,
+              "worked": 3,
+              "workedImproved": 0,
+              "citiesLost": 0
+            }
+          ]
+        },
+        {
+          "turn": 40,
+          "seats": [
+            {
+              "leader": "harunAlRashid",
+              "cities": 2,
+              "population": 6,
+              "total": 64,
+              "rates": {
+                "food": 16,
+                "production": 13,
+                "gold": 13,
+                "science": 6,
+                "culture": 10,
+                "faith": 6
+              },
+              "techs": 11,
+              "drafts": 8,
+              "military": 5,
+              "routes": 0,
+              "activeDeals": 1,
+              "improved": 2,
+              "worked": 6,
+              "workedImproved": 2,
+              "citiesLost": 0
+            },
+            {
+              "leader": "justinian",
+              "cities": 2,
+              "population": 14,
+              "total": 137,
+              "rates": {
+                "food": 65,
+                "production": 29,
+                "gold": 10,
+                "science": 9,
+                "culture": 15,
+                "faith": 9
+              },
+              "techs": 10,
+              "drafts": 7,
+              "military": 5,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 7,
+              "worked": 14,
+              "workedImproved": 6,
+              "citiesLost": 0
+            },
+            {
+              "leader": "sejongTheGreat",
+              "cities": 2,
+              "population": 7,
+              "total": 124,
+              "rates": {
+                "food": 20,
+                "production": 48,
+                "gold": 0,
+                "science": 14,
+                "culture": 36,
+                "faith": 6
+              },
+              "techs": 11,
+              "drafts": 9,
+              "military": 7,
+              "routes": 0,
+              "activeDeals": 1,
+              "improved": 5,
+              "worked": 7,
+              "workedImproved": 4,
+              "citiesLost": 0,
+              "deck": [
+                {
+                  "card": "magisterialTheTwelveTables",
+                  "paid": {
+                    "food": 0,
+                    "production": 12,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 12,
+                    "faith": 0
+                  },
+                  "total": 24
+                },
+                {
+                  "card": "theAstronomicalDiaries",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 4,
+                    "culture": 4,
+                    "faith": 0
+                  },
+                  "total": 8
+                },
+                {
+                  "card": "priestKing",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 2,
+                    "culture": 0,
+                    "faith": 2
+                  },
+                  "total": 4
+                },
+                {
+                  "card": "theScribes",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 2,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 2
+                }
+              ]
+            },
+            {
+              "leader": "ibnBattutaOfTangier",
+              "cities": 2,
+              "population": 5,
+              "total": 115,
+              "rates": {
+                "food": 19,
+                "production": 9,
+                "gold": 25,
+                "science": 25,
+                "culture": 37,
+                "faith": 0
+              },
+              "techs": 10,
+              "drafts": 9,
+              "military": 5,
+              "routes": 2,
+              "activeDeals": 1,
+              "improved": 3,
+              "worked": 5,
+              "workedImproved": 3,
+              "citiesLost": 0
+            },
+            {
+              "leader": "alexanderTheGreat",
+              "cities": 1,
+              "population": 8,
+              "total": 63,
+              "rates": {
+                "food": 26,
+                "production": 14,
+                "gold": 7,
+                "science": 4,
+                "culture": 10,
+                "faith": 2
+              },
+              "techs": 12,
+              "drafts": 7,
+              "military": 10,
+              "routes": 0,
+              "activeDeals": 2,
+              "improved": 5,
+              "worked": 8,
+              "workedImproved": 5,
+              "citiesLost": 0
+            },
+            {
+              "leader": "genghisKhan",
+              "cities": 3,
+              "population": 14,
+              "total": 133,
+              "rates": {
+                "food": 57,
+                "production": 27,
+                "gold": 23,
+                "science": 15,
+                "culture": 8,
+                "faith": 3
+              },
+              "techs": 9,
+              "drafts": 7,
+              "military": 10,
+              "routes": 0,
+              "activeDeals": 1,
+              "improved": 5,
+              "worked": 14,
+              "workedImproved": 5,
+              "citiesLost": 0
+            }
+          ]
+        },
+        {
+          "turn": 60,
+          "seats": [
+            {
+              "leader": "harunAlRashid",
+              "cities": 4,
+              "population": 14,
+              "total": 124,
+              "rates": {
+                "food": 47,
+                "production": 33,
+                "gold": 12,
+                "science": 11,
+                "culture": 15,
+                "faith": 6
+              },
+              "techs": 14,
+              "drafts": 10,
+              "military": 12,
+              "routes": 0,
+              "activeDeals": 3,
+              "improved": 10,
+              "worked": 12,
+              "workedImproved": 8,
+              "citiesLost": 0
+            },
+            {
+              "leader": "justinian",
+              "cities": 4,
+              "population": 28,
+              "total": 298,
+              "rates": {
+                "food": 113,
+                "production": 80,
+                "gold": 7,
+                "science": 43,
+                "culture": 27,
+                "faith": 28
+              },
+              "techs": 14,
+              "drafts": 10,
+              "military": 8,
+              "routes": 0,
+              "activeDeals": 0,
+              "improved": 18,
+              "worked": 27,
+              "workedImproved": 15,
+              "citiesLost": 0
+            },
+            {
+              "leader": "sejongTheGreat",
+              "cities": 6,
+              "population": 23,
+              "total": 684,
+              "rates": {
+                "food": 75,
+                "production": 182,
+                "gold": 21,
+                "science": 243,
+                "culture": 123,
+                "faith": 40
+              },
+              "techs": 27,
+              "drafts": 14,
+              "military": 25,
+              "routes": 1,
+              "activeDeals": 2,
+              "improved": 16,
+              "worked": 21,
+              "workedImproved": 13,
+              "citiesLost": 0,
+              "deck": [
+                {
+                  "card": "theMagnaura",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 72,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 72
+                },
+                {
+                  "card": "theLearnedPatron",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 37,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 37
+                },
+                {
+                  "card": "magisterialTheTwelveTables",
+                  "paid": {
+                    "food": 0,
+                    "production": 18,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 18,
+                    "faith": 0
+                  },
+                  "total": 36
+                },
+                {
+                  "card": "theRollOfScholars",
+                  "paid": {
+                    "food": 0,
+                    "production": 18,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 8,
+                    "faith": 0
+                  },
+                  "total": 26
+                },
+                {
+                  "card": "scientificTheAssay",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 16,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 16
+                },
+                {
+                  "card": "theRoyalEstates",
+                  "paid": {
+                    "food": 6,
+                    "production": 6,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 12
+                },
+                {
+                  "card": "aristocracy",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 12,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 12
+                },
+                {
+                  "card": "theScribes",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 6,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 6
+                }
+              ]
+            },
+            {
+              "leader": "ibnBattutaOfTangier",
+              "cities": 4,
+              "population": 16,
+              "total": 204,
+              "rates": {
+                "food": 51,
+                "production": 36,
+                "gold": 2,
+                "science": 57,
+                "culture": 53,
+                "faith": 5
+              },
+              "techs": 18,
+              "drafts": 12,
+              "military": 17,
+              "routes": 0,
+              "activeDeals": 2,
+              "improved": 9,
+              "worked": 14,
+              "workedImproved": 8,
+              "citiesLost": 0
+            },
+            {
+              "leader": "alexanderTheGreat",
+              "cities": 7,
+              "population": 26,
+              "total": 312,
+              "rates": {
+                "food": 90,
+                "production": 88,
+                "gold": 34,
+                "science": 45,
+                "culture": 54,
+                "faith": 2
+              },
+              "techs": 15,
+              "drafts": 10,
+              "military": 20,
+              "routes": 0,
+              "activeDeals": 3,
+              "improved": 11,
+              "worked": 25,
+              "workedImproved": 10,
+              "citiesLost": 0
+            },
+            {
+              "leader": "genghisKhan",
+              "cities": 6,
+              "population": 25,
+              "total": 293,
+              "rates": {
+                "food": 97,
+                "production": 73,
+                "gold": 47,
+                "science": 45,
+                "culture": 18,
+                "faith": 13
+              },
+              "techs": 16,
+              "drafts": 9,
+              "military": 20,
+              "routes": 2,
+              "activeDeals": 2,
+              "improved": 12,
+              "worked": 21,
+              "workedImproved": 10,
+              "citiesLost": 0
+            }
+          ]
+        },
+        {
+          "turn": 80,
+          "seats": [
+            {
+              "leader": "harunAlRashid",
+              "cities": 6,
+              "population": 27,
+              "total": 270,
+              "rates": {
+                "food": 81,
+                "production": 83,
+                "gold": 34,
+                "science": 35,
+                "culture": 18,
+                "faith": 20
+              },
+              "techs": 18,
+              "drafts": 11,
+              "military": 24,
+              "routes": 0,
+              "activeDeals": 8,
+              "improved": 18,
+              "worked": 27,
+              "workedImproved": 16,
+              "citiesLost": 0
+            },
+            {
+              "leader": "justinian",
+              "cities": 5,
+              "population": 48,
+              "total": 600,
+              "rates": {
+                "food": 153,
+                "production": 156,
+                "gold": 18,
+                "science": 126,
+                "culture": 65,
+                "faith": 82
+              },
+              "techs": 22,
+              "drafts": 14,
+              "military": 21,
+              "routes": 2,
+              "activeDeals": 5,
+              "improved": 30,
+              "worked": 42,
+              "workedImproved": 23,
+              "citiesLost": 0
+            },
+            {
+              "leader": "sejongTheGreat",
+              "cities": 13,
+              "population": 101,
+              "total": 5440,
+              "rates": {
+                "food": 520,
+                "production": 2324,
+                "gold": 366,
+                "science": 878,
+                "culture": 1200,
+                "faith": 154
+              },
+              "techs": 41,
+              "drafts": 28,
+              "military": 48,
+              "routes": 13,
+              "activeDeals": 11,
+              "improved": 45,
+              "worked": 90,
+              "workedImproved": 42,
+              "citiesLost": 0,
+              "deck": [
+                {
+                  "card": "theRollOfScholars",
+                  "paid": {
+                    "food": 0,
+                    "production": 357,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 106,
+                    "faith": 0
+                  },
+                  "total": 463
+                },
+                {
+                  "card": "theBarmakids",
+                  "paid": {
+                    "food": 182,
+                    "production": 182,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 364
+                },
+                {
+                  "card": "theCuria",
+                  "paid": {
+                    "food": 0,
+                    "production": 126,
+                    "gold": 0,
+                    "science": 62,
+                    "culture": 41,
+                    "faith": 0
+                  },
+                  "total": 229
+                },
+                {
+                  "card": "theMagnaura",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 182,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 182
+                },
+                {
+                  "card": "theCourtOfRudolf",
+                  "paid": {
+                    "food": 0,
+                    "production": 176,
+                    "gold": 0,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 176
+                },
+                {
+                  "card": "theHonouredDead",
+                  "paid": {
+                    "food": 0,
+                    "production": 70,
+                    "gold": 0,
+                    "science": 70,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 140
+                },
+                {
+                  "card": "theOldFoundations",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 89,
+                    "science": 0,
+                    "culture": 0,
+                    "faith": 0
+                  },
+                  "total": 89
+                },
+                {
+                  "card": "theAstronomicalDiaries",
+                  "paid": {
+                    "food": 0,
+                    "production": 0,
+                    "gold": 0,
+                    "science": 28,
+                    "culture": 28,
+                    "faith": 0
+                  },
+                  "total": 56
+                }
+              ]
+            },
+            {
+              "leader": "ibnBattutaOfTangier",
+              "cities": 4,
+              "population": 22,
+              "total": 382,
+              "rates": {
+                "food": 72,
+                "production": 45,
+                "gold": 116,
+                "science": 69,
+                "culture": 66,
+                "faith": 15
+              },
+              "techs": 22,
+              "drafts": 15,
+              "military": 28,
+              "routes": 1,
+              "activeDeals": 5,
+              "improved": 16,
+              "worked": 20,
+              "workedImproved": 11,
+              "citiesLost": 0
+            },
+            {
+              "leader": "alexanderTheGreat",
+              "cities": 8,
+              "population": 44,
+              "total": 667,
+              "rates": {
+                "food": 155,
+                "production": 248,
+                "gold": 52,
+                "science": 107,
+                "culture": 102,
+                "faith": 4
+              },
+              "techs": 22,
+              "drafts": 14,
+              "military": 38,
+              "routes": 1,
+              "activeDeals": 5,
+              "improved": 39,
+              "worked": 41,
+              "workedImproved": 33,
+              "citiesLost": 0
+            },
+            {
+              "leader": "genghisKhan",
+              "cities": 8,
+              "population": 53,
+              "total": 684,
+              "rates": {
+                "food": 192,
+                "production": 143,
+                "gold": 153,
+                "science": 104,
+                "culture": 76,
+                "faith": 16
+              },
+              "techs": 22,
+              "drafts": 13,
+              "military": 50,
+              "routes": 5,
+              "activeDeals": 2,
+              "improved": 29,
+              "worked": 46,
+              "workedImproved": 26,
+              "citiesLost": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "workerProbe": {
+    "turn": 41,
+    "workerId": 206,
+    "remainingPathSteps": 55,
+    "workerValueBefore": 7.733333333333333,
+    "workerValueWithoutRemoteWorker": 18.19752815262201,
+    "rankedBefore": [
+      {
+        "item": {
+          "kind": "building",
+          "id": "library"
+        },
+        "score": 16.488524628747744
+      },
+      {
+        "item": {
+          "kind": "building",
+          "id": "palisade"
+        },
+        "score": 12.435701063165235
+      },
+      {
+        "item": {
+          "kind": "building",
+          "id": "templeOfArtemis"
+        },
+        "score": 8.00429281989628
+      },
+      {
+        "item": {
+          "kind": "unit",
+          "id": "worker"
+        },
+        "score": 7.604444444444444
+      }
+    ],
+    "rankedWithoutRemoteWorker": [
+      {
+        "item": {
+          "kind": "unit",
+          "id": "worker"
+        },
+        "score": 17.894236016744976
+      },
+      {
+        "item": {
+          "kind": "building",
+          "id": "library"
+        },
+        "score": 16.488524628747744
+      },
+      {
+        "item": {
+          "kind": "building",
+          "id": "palisade"
+        },
+        "score": 12.435701063165235
+      }
+    ]
+  },
+  "cleopatraDealProbe": {
+    "turn": 41,
+    "activeDealAgesValue": 43.23968544428435,
+    "dealPartnersValue": 0
+  },
+  "followUp": {
+    "userObservation": {
+      "turnApprox": 80,
+      "leader": "cleopatra",
+      "cities": 3,
+      "citiesLost": 0
+    },
+    "cpuSeconds": 20.48,
+    "elapsedProbeSeconds": 94.04,
+    "method": "Five isolated saved-position probes, run sequentially. Source snapshots unchanged. No full games or game tuning changed.",
+    "probes": [
+      {
+        "turn": 61,
+        "leader": "nezahualcoyotl",
+        "tuning": null,
+        "authority": 7,
+        "happiness": 15,
+        "sites": 149,
+        "claims": [
+          {
+            "col": 40,
+            "row": 19,
+            "by": "standing",
+            "unitId": 441,
+            "cityId": null
+          }
+        ],
+        "cities": [
+          {
+            "name": "Texcoco",
+            "population": 9,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "palisade"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "palisade"
+                },
+                "score": 74.21750739845304
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 17.013347857661582
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "shrine"
+                },
+                "score": 9.964444444444444
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "stable"
+                },
+                "score": 9.200066817955168
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 9.052459840810823
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 8.48846962962963
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 17.013347857661582
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 8.48846962962963
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 4.8135484749455335
+              }
+            ],
+            "focusTable": {
+              "best": "default",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": -21.69754212395562,
+                  "gated": false
+                },
+                "food": {
+                  "score": -21.69754212395562,
+                  "gated": false
+                },
+                "gold": {
+                  "score": -7.938640343023561,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": -21.69754212395562,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -41.456862745098036
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 19.759320621142415
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": -21.69754212395562,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -41.456862745098036
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 19.759320621142415
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": -7.938640343023561,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -17.81830065359477
+                    },
+                    {
+                      "label": "+1 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 9.879660310571207
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 42,
+                  "production": 12.1,
+                  "gold": 18,
+                  "science": 12.3,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 42,
+                  "production": 14.3,
+                  "gold": 21,
+                  "science": 7.5,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 42,
+                  "production": 14.3,
+                  "gold": 21,
+                  "science": 7.5,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 39,
+                  "production": 13.2,
+                  "gold": 26,
+                  "science": 8.7,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "Tenochtitlan",
+            "population": 5,
+            "focus": "default",
+            "queue": [],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 53.868114015976765
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "smithy"
+                },
+                "score": 23.803332197112447
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 18.528240924723754
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 17.58325851851852
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "scout"
+                },
+                "score": 12.585959248668601
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 10.615631808278867
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 53.868114015976765
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 17.58325851851852
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 10.615631808278867
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 34.470928823984174,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 34.470928823984174,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -5.047712418300655
+                    },
+                    {
+                      "label": "+4 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 39.51864124228483
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 12,
+                  "production": 19.8,
+                  "gold": 6,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 61,
+        "leader": "nezahualcoyotl",
+        "tuning": {
+          "expansion": {
+            "cityValueFalloffByAge": [
+              0.9,
+              0.9,
+              0.9,
+              0.9
+            ]
+          }
+        },
+        "authority": 7,
+        "happiness": 15,
+        "sites": 149,
+        "claims": [
+          {
+            "col": 40,
+            "row": 19,
+            "by": "standing",
+            "unitId": 441,
+            "cityId": null
+          }
+        ],
+        "cities": [
+          {
+            "name": "Texcoco",
+            "population": 9,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "palisade"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "palisade"
+                },
+                "score": 74.21750739845304
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 25.707944629629633
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 17.013347857661582
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "shrine"
+                },
+                "score": 9.964444444444444
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "stable"
+                },
+                "score": 9.200066817955168
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 9.052459840810823
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 25.707944629629633
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 17.013347857661582
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 4.8135484749455335
+              }
+            ],
+            "focusTable": {
+              "best": "default",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": -21.69754212395562,
+                  "gated": false
+                },
+                "food": {
+                  "score": -21.69754212395562,
+                  "gated": false
+                },
+                "gold": {
+                  "score": -7.938640343023561,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": -21.69754212395562,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -41.456862745098036
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 19.759320621142415
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": -21.69754212395562,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -41.456862745098036
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 19.759320621142415
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": -7.938640343023561,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -17.81830065359477
+                    },
+                    {
+                      "label": "+1 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 9.879660310571207
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 42,
+                  "production": 12.1,
+                  "gold": 18,
+                  "science": 12.3,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 42,
+                  "production": 14.3,
+                  "gold": 21,
+                  "science": 7.5,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 42,
+                  "production": 14.3,
+                  "gold": 21,
+                  "science": 7.5,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 39,
+                  "production": 13.2,
+                  "gold": 26,
+                  "science": 8.7,
+                  "culture": 14.4,
+                  "faith": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "Tenochtitlan",
+            "population": 5,
+            "focus": "default",
+            "queue": [],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 53.868114015976765
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 53.252171018518524
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "smithy"
+                },
+                "score": 23.803332197112447
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 18.528240924723754
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "scout"
+                },
+                "score": 12.585959248668601
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 10.615631808278867
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 53.868114015976765
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 53.252171018518524
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "market"
+                },
+                "score": 10.615631808278867
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 34.470928823984174,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 34.470928823984174,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -5.047712418300655
+                    },
+                    {
+                      "label": "+4 hammers a turn buy the engines this empire is raising \u2014 15.5 a hammer against the table's 5.6",
+                      "value": 39.51864124228483
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 12,
+                  "production": 19.8,
+                  "gold": 6,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 15,
+                  "production": 15.4,
+                  "gold": 7,
+                  "science": 5.1,
+                  "culture": 3.6,
+                  "faith": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 41,
+        "leader": "harunAlRashid",
+        "tuning": null,
+        "authority": 5,
+        "happiness": 8,
+        "sites": 212,
+        "claims": [
+          {
+            "col": 45,
+            "row": 36,
+            "by": "queued",
+            "unitId": null,
+            "cityId": 13
+          }
+        ],
+        "cities": [
+          {
+            "name": "Baghdad",
+            "population": 4,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "unit",
+                "id": "settler"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 144.53366435539425
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 13.249025324204593
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 6.691167066346921
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 6.275416529036952
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "shrine"
+                },
+                "score": 5.442962962962962
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "scout"
+                },
+                "score": 5.191256830601092
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 144.53366435539425
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 13.249025324204593
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 6.275416529036952
+              }
+            ],
+            "focusTable": {
+              "best": "default",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 0,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": -7.59,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": -7.59,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 20.799999999999997
+                    },
+                    {
+                      "label": "the next citizen arrives in 60 turns instead of 9, against a 60-turn horizon",
+                      "value": -28.389999999999997
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 12,
+                  "production": 6.6,
+                  "gold": 10,
+                  "science": 4.4,
+                  "culture": 8.8,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 12,
+                  "production": 6.6,
+                  "gold": 10,
+                  "science": 4.4,
+                  "culture": 8.8,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 12,
+                  "production": 6.6,
+                  "gold": 10,
+                  "science": 4.4,
+                  "culture": 8.8,
+                  "faith": 2
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 8,
+                  "production": 6.6,
+                  "gold": 14,
+                  "science": 4.4,
+                  "culture": 8.8,
+                  "faith": 4
+                }
+              }
+            ]
+          },
+          {
+            "name": "Raqqa",
+            "population": 2,
+            "focus": "production",
+            "queue": [],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 18.547903658198294
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 13.006343072977227
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "archer"
+                },
+                "score": 6.691167066346921
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "palisade"
+                },
+                "score": 6.566295289855073
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 6.275416529036952
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "shrine"
+                },
+                "score": 5.442962962962962
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 18.547903658198294
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 13.006343072977227
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 6.275416529036952
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 0.6336198908488541,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 0.6336198908488541,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -4.200000000000001
+                    },
+                    {
+                      "label": "+1 hammers a turn buy the engines this empire is raising \u2014 10.7 a hammer against the table's 5.6",
+                      "value": 5.146953224182187
+                    },
+                    {
+                      "label": "the next citizen arrives in 2 turns instead of 1, against a 60-turn horizon",
+                      "value": -0.31333333333333224
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 9,
+                  "production": 5.5,
+                  "gold": 0,
+                  "science": 0.55,
+                  "culture": 1.1,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 9,
+                  "production": 5.5,
+                  "gold": 0,
+                  "science": 0.55,
+                  "culture": 1.1,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 8,
+                  "production": 6.6,
+                  "gold": 0,
+                  "science": 0.55,
+                  "culture": 1.1,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 9,
+                  "production": 5.5,
+                  "gold": 0,
+                  "science": 0.55,
+                  "culture": 1.1,
+                  "faith": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 21,
+        "leader": "cleopatra",
+        "tuning": null,
+        "authority": 8,
+        "happiness": 5,
+        "sites": 113,
+        "claims": [
+          {
+            "col": 56,
+            "row": 15,
+            "by": "standing",
+            "unitId": 67,
+            "cityId": null
+          }
+        ],
+        "cities": [
+          {
+            "name": "Alexandria",
+            "population": 3,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "granary"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "granary"
+                },
+                "score": 86.8287407423249
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 11.047205819241626
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 5.984999999999999
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 5.309836301663982
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "greatSphinx"
+                },
+                "score": 1.3099999999999998
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "warrior"
+                },
+                "score": -1.7071856287425151
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "granary"
+                },
+                "score": 86.8287407423249
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 11.047205819241626
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "monument"
+                },
+                "score": 5.984999999999999
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": 5.309836301663982
+              }
+            ],
+            "focusTable": {
+              "best": "gold",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": -1.8912142481490992,
+                  "gated": false
+                },
+                "food": {
+                  "score": -8.514469399523652,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 2.5141084213854894,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": -1.8912142481490992,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -4.800000000000001
+                    },
+                    {
+                      "label": "+2 hammers a turn buy the engines this empire is raising \u2014 7.1 a hammer against the table's 5.6",
+                      "value": 2.9087857518509015
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": -8.514469399523652,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -9.968862275449103
+                    },
+                    {
+                      "label": "+1 hammers a turn buy the engines this empire is raising \u2014 7.1 a hammer against the table's 5.6",
+                      "value": 1.4543928759254507
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 2.5141084213854894,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 1.9688622754491032
+                    },
+                    {
+                      "label": "-1 hammers a turn, each worth 4.8 to this empire against the table's 5.6",
+                      "value": 0.7719128126030537
+                    },
+                    {
+                      "label": "the next citizen arrives in 5 turns instead of 4, against a 60-turn horizon",
+                      "value": -0.2266666666666674
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 10,
+                  "production": 6.6,
+                  "gold": 4,
+                  "science": 1.925,
+                  "culture": 9.9,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 10,
+                  "production": 7.7,
+                  "gold": 2,
+                  "science": 1.925,
+                  "culture": 9.9,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 8,
+                  "production": 8.8,
+                  "gold": 4,
+                  "science": 1.925,
+                  "culture": 9.9,
+                  "faith": 0
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 9,
+                  "production": 5.5,
+                  "gold": 6,
+                  "science": 1.925,
+                  "culture": 9.9,
+                  "faith": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 81,
+        "leader": "lorenzoDeMedici",
+        "tuning": null,
+        "authority": 5,
+        "happiness": -9.999999999999996,
+        "sites": 106,
+        "claims": [
+          {
+            "col": 52,
+            "row": 24,
+            "by": "march",
+            "unitId": 478,
+            "cityId": null
+          }
+        ],
+        "cities": [
+          {
+            "name": "Florence",
+            "population": 14,
+            "focus": "gold",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "caravanserai"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "caravanserai"
+                },
+                "score": 236.88756666666666
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 30.27582314332952
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "publicBath"
+                },
+                "score": 28.64807056388601
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "barracks"
+                },
+                "score": 24.10559721420457
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "chariotArcher"
+                },
+                "score": 20.361923436720534
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "greatLibrary"
+                },
+                "score": 19.034138975004016
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 30.27582314332952
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": -297.8498993566645
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 24.463648354919982,
+                  "gated": false
+                },
+                "food": {
+                  "score": -40.92438908732785,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 24.463648354919982,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -7.600000000000001
+                    },
+                    {
+                      "label": "+4 hammers a turn buy the engines this empire is raising \u2014 13.5 a hammer against the table's 5.6",
+                      "value": 31.55274009199308
+                    },
+                    {
+                      "label": "the next citizen arrives in 11 turns instead of 9, against a 60-turn horizon",
+                      "value": 0.5109082629269057
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": -40.92438908732785,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -20
+                    },
+                    {
+                      "label": "-10 hammers a turn, each worth 7.6 to this empire against the table's 5.6",
+                      "value": -19.902572561474045
+                    },
+                    {
+                      "label": "the next citizen arrives in 5 turns instead of 9, against a 60-turn horizon",
+                      "value": -1.0218165258538114
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 40,
+                  "production": 59.675,
+                  "gold": 16,
+                  "science": 34.5,
+                  "culture": 25.76,
+                  "faith": 8
+                },
+                "growth": {
+                  "surplus": 3,
+                  "unstaged": 12,
+                  "percentages": [
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 33,
+                  "turnsBeforeModifiers": 9
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 48,
+                  "production": 48.675,
+                  "gold": 13.6,
+                  "science": 34.5,
+                  "culture": 25.76,
+                  "faith": 8
+                },
+                "growth": {
+                  "surplus": 5,
+                  "unstaged": 20,
+                  "percentages": [
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 20,
+                  "turnsBeforeModifiers": 5
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 37,
+                  "production": 64.075,
+                  "gold": 13.6,
+                  "science": 34.5,
+                  "culture": 25.76,
+                  "faith": 8
+                },
+                "growth": {
+                  "surplus": 2.25,
+                  "unstaged": 9,
+                  "percentages": [
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 43,
+                  "turnsBeforeModifiers": 11
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 40,
+                  "production": 59.675,
+                  "gold": 16,
+                  "science": 34.5,
+                  "culture": 25.76,
+                  "faith": 8
+                },
+                "growth": {
+                  "surplus": 3,
+                  "unstaged": 12,
+                  "percentages": [
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 33,
+                  "turnsBeforeModifiers": 9
+                }
+              }
+            ]
+          },
+          {
+            "name": "Pisa",
+            "population": 9,
+            "focus": "production",
+            "queue": [
+              {
+                "kind": "building",
+                "id": "warHall"
+              }
+            ],
+            "ranked": [
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "warHall"
+                },
+                "score": 18.896103593520056
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 14.072038994541206
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "smithy"
+                },
+                "score": 13.493245922710686
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "publicBath"
+                },
+                "score": 13.464875530261795
+              },
+              {
+                "item": {
+                  "kind": "building",
+                  "id": "garden"
+                },
+                "score": 10.860662112764647
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "chariotArcher"
+                },
+                "score": 9.974504740082976
+              }
+            ],
+            "development": [
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "worker"
+                },
+                "score": 14.072038994541206
+              },
+              {
+                "item": {
+                  "kind": "unit",
+                  "id": "settler"
+                },
+                "score": -195.1430375095388
+              }
+            ],
+            "focusTable": {
+              "best": "production",
+              "sheets": {
+                "default": {
+                  "score": 0,
+                  "gated": false
+                },
+                "production": {
+                  "score": 0.46455506899480525,
+                  "gated": false
+                },
+                "food": {
+                  "score": 0,
+                  "gated": false
+                },
+                "gold": {
+                  "score": 0,
+                  "gated": false
+                }
+              },
+              "candidates": [
+                {
+                  "label": "work the hammers",
+                  "score": 0.46455506899480525,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": -23.200000000000003
+                    },
+                    {
+                      "label": "+3 hammers a turn buy the engines this empire is raising \u2014 13.5 a hammer against the table's 5.6",
+                      "value": 23.664555068994808
+                    }
+                  ]
+                },
+                {
+                  "label": "work the harvest",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "work the coin",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "what the people would make on the other hexes",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "the balanced ordering",
+                  "score": 0,
+                  "terms": [
+                    {
+                      "label": "the balanced sheet, the baseline the others are measured from",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "placements": [
+              {
+                "focus": "default",
+                "yields": {
+                  "food": 41,
+                  "production": 25.575,
+                  "gold": 20,
+                  "science": 27.83,
+                  "culture": 5.52,
+                  "faith": 3.2
+                },
+                "growth": {
+                  "surplus": 4.0249999999999995,
+                  "unstaged": 23,
+                  "percentages": [
+                    {
+                      "source": "No fresh water",
+                      "percent": -30
+                    },
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 9,
+                  "turnsBeforeModifiers": 2
+                }
+              },
+              {
+                "focus": "food",
+                "yields": {
+                  "food": 41,
+                  "production": 25.575,
+                  "gold": 20,
+                  "science": 27.83,
+                  "culture": 5.52,
+                  "faith": 3.2
+                },
+                "growth": {
+                  "surplus": 4.0249999999999995,
+                  "unstaged": 23,
+                  "percentages": [
+                    {
+                      "source": "No fresh water",
+                      "percent": -30
+                    },
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 9,
+                  "turnsBeforeModifiers": 2
+                }
+              },
+              {
+                "focus": "production",
+                "yields": {
+                  "food": 37,
+                  "production": 28.875,
+                  "gold": 16.8,
+                  "science": 27.83,
+                  "culture": 5.52,
+                  "faith": 3.2
+                },
+                "growth": {
+                  "surplus": 3.3249999999999997,
+                  "unstaged": 19,
+                  "percentages": [
+                    {
+                      "source": "No fresh water",
+                      "percent": -30
+                    },
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 10,
+                  "turnsBeforeModifiers": 2
+                }
+              },
+              {
+                "focus": "gold",
+                "yields": {
+                  "food": 41,
+                  "production": 25.575,
+                  "gold": 20,
+                  "science": 27.83,
+                  "culture": 5.52,
+                  "faith": 3.2
+                },
+                "growth": {
+                  "surplus": 4.0249999999999995,
+                  "unstaged": 23,
+                  "percentages": [
+                    {
+                      "source": "No fresh water",
+                      "percent": -30
+                    },
+                    {
+                      "source": "Happiness",
+                      "percent": -75,
+                      "ownStep": true
+                    }
+                  ],
+                  "turnsByRules": 9,
+                  "turnsBeforeModifiers": 2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

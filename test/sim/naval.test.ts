@@ -383,7 +383,11 @@ describe('a row shipped ahead of its age', () => {
     const port = foundCityAt(state, 0, at(state, 5, 4));
     state.players[0]!.gold = 9999;
     const waiting = UNIT_TYPE_IDS.filter((id) => unitDef(id).awaitsTech === true);
-    expect(waiting.sort()).toEqual(['corvette', 'frigate', 'shipOfTheLine'].sort());
+    expect(waiting).toEqual([]);
+    for (const id of ['corvette', 'frigate', 'shipOfTheLine'] as const) {
+      expect(buildError(state, 0, 'unit', id, port)).toContain('The Art of Navigation');
+      expect(purchaseError(state, 0, port.id, { kind: 'unit', id }, 'gold')).not.toBeNull();
+    }
     for (const id of waiting) {
       const sentence =
         unitDef(id).retired === true

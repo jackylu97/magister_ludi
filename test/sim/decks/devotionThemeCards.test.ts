@@ -327,11 +327,11 @@ describe('Devotion batch DV1: tiers, retirements and moves', () => {
 
   it('gives The Interdict its new text', () => {
     const def = orderDef('theInterdict' as OrderId);
-    expect(def.text).toBe("A rival's town that follows your religion adds no production toward a Magnum Opus.");
+    expect(def.text).toBe("A rival city that follows your religion sends no points from its Great Work project.");
     expect([def.band, def.rarity]).toEqual([4, 'rare']);
     // Batch DV7 built it: one rule, read at the Opus gate, and it is dealt.
     // `devotionHolySites.test.ts` plays it.
-    expect(def.effects).toEqual([{ kind: 'rule', rule: 'opusInterdict' }]);
+    expect(def.effects).toEqual([{ kind: 'rule', rule: 'workInterdict' }]);
     expect(orderIsDealt('theInterdict' as OrderId)).toBe(true);
     // Player prose with no figure and no identifier in it (rule 7).
     for (const sentence of [...(def.deferred ?? []), def.note ?? '']) {

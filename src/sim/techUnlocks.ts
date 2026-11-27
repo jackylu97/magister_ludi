@@ -229,7 +229,8 @@ export function techGifts(id: TechId): TechGift[] {
   // a building or a unit is not here: `liveUnlocks` lists what it opens, below,
   // as an ordinary unlock (batch TT3, Surveying's Aqueduct).
   const effects = techRuleEffects(id);
-  if (effects.length > 0) {
+  const def = techDef(id);
+  if (effects.length > 0 || def.onComplete || def.populationBead || def.revealsCityQueues || def.projectionCaptureBeads) {
     gifts.push({
       kind: 'techEffect',
       id,

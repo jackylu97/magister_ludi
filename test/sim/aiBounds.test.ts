@@ -123,6 +123,8 @@ const INTEGER_LEAVES = [
   'camps.marchReach',
   'workers.waitingTurns',
   'wager.ageTurns',
+  'greatWork.defenceRadius',
+  'greatWork.projectionThreatRadius',
 ];
 
 describe('the bounds sheet', () => {

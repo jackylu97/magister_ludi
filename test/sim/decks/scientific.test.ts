@@ -183,7 +183,7 @@ describe('the rows', () => {
     // R3 added two (The Kept Secret and The Curators of Works) and retired
     // The Prize Essay, which stays in the file for saves. DS6 added The
     // Scribes and The Apprentices.
-    expect(DECK).toHaveLength(68);
+    expect(DECK).toHaveLength(69);
     expect(new Set(DECK).size).toBe(DECK.length);
     for (const id of CURRENT) {
       const def = orderDef(id);
@@ -235,7 +235,7 @@ describe('the rows', () => {
     // a commission: 68 became 77. R3 retired The Prize Essay and added two
     // live rows: 77 became 78. DS1 retired twelve: 78 became 66. DS6 added
     // two: 66 became 68.
-    expect(LIVE).toHaveLength(68);
+    expect(LIVE).toHaveLength(69);
     expect(DEFERRED).toEqual([]);
     for (const id of LIVE) {
       const def = orderDef(id);
@@ -276,7 +276,7 @@ const sheetFiles = import.meta.glob('../../../docs/decks/scientific.md', {
 const SHEET = Object.values(sheetFiles)[0] as string;
 
 /** The sheet's tier headings, which are the bands. */
-const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4 };
+const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4, V: 5 };
 
 /** How a sheet row relates to the data: the first word of its Status cell. */
 type SheetStatus = 'implemented' | 'modify' | 'add';
@@ -356,7 +356,7 @@ function sheetCards(): SheetCard[] {
   const cards: SheetCard[] = [];
   let band: Band | null = null;
   for (const line of SHEET.slice(start + 1).split('\n')) {
-    const heading = /^## Tier (0|I|II|III|IV)$/.exec(line);
+    const heading = /^## Tier (0|I|II|III|IV|V)$/.exec(line);
     if (heading) {
       band = TIERS[heading[1]!]!;
       continue;

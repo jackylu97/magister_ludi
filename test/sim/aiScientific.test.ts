@@ -898,18 +898,19 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
 
   it('prices the Opus rules off the race and the rivals raising it', () => {
     const { state, player } = board(1, 20);
-    const breach: CardEffect[] = [{ kind: 'rule', rule: 'opusBreach', percent: 5 }];
+    const breach: CardEffect[] = [{ kind: 'rule', rule: 'workBreach', percent: 5 }];
     expect(scoreEffects(breach, valueContext(state, player))).toBe(0);
     const rival = foundCityAt(state, 1, at(state.map, 18, 5));
-    rival.queue = [{ kind: 'building', id: 'theMagnumOpus' as never }];
+    rival.queue = [{ kind: 'project', id: 'greatWork' }];
+    state.players[1]!.work = { points: 100, boons: [] };
     player.metSeats = [1];
     bumpRevision(state);
-    expect(scoreEffects(breach, valueContext(state, player))).toBe(SCIENTIFIC.opusBreach);
+    expect(scoreEffects(breach, valueContext(state, player))).toBe(SCIENTIFIC.workBreach);
     // The race is out of reach on this young board, so the early start and the
     // closed door are worth nothing yet.
     const ctx = valueContext(state, player);
     const race = ctx.race === null || ctx.race.open ? 0 : Math.max(0, ctx.race.worth);
-    expect(scoreEffects([{ kind: 'rule', rule: 'opusEarly', percent: 50 }], ctx)).toBe(SCIENTIFIC.opusEarly * race);
+    expect(scoreEffects([{ kind: 'rule', rule: 'opusEarly', percent: 50 }], ctx)).toBe(0);
     expect(scoreEffects([{ kind: 'rule', rule: 'closedBook', turns: 10 }], ctx)).toBe(SCIENTIFIC.closedBook * race);
   });
 
@@ -993,7 +994,8 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
 
   it('prices The Great Catalogue per held charter, and Rule input 11 at its share', () => {
     const { state, player, cities } = board(2, 20);
-    cities[0]!.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
+    cities[0]!.queue = [{ kind: 'project', id: 'greatWork' }];
+    player.techsResearched.push('alchemy');
     const catalogue = orderDef('theGreatCatalogue' as OrderId).effects[0]!;
     const designs = orderDef('theReturnLeg' as OrderId).effects[0]!;
     const flat = (effect: CardEffect): CardEffect => {

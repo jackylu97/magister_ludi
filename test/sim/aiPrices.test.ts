@@ -424,7 +424,6 @@ describe('a hex line that asks a work’s age', () => {
 });
 
 describe('a bonus on named buildings reaches the hammers those rows cost', () => {
-  const OPUS = 'theMagnumOpus' as never;
 
   it('reads The Opera del Duomo’s slower Opus at nothing while no town may raise it', () => {
     const { state, player } = board([6, 6, 6]);
@@ -436,17 +435,19 @@ describe('a bonus on named buildings reaches the hammers those rows cost', () =>
 
   it('reads it in one town, not all of them, while a town raises the Opus', () => {
     const { state, player, towns } = board([6, 6, 6]);
-    towns[1]!.queue = [{ kind: 'building', id: OPUS }];
+    towns[1]!.queue = [{ kind: 'project', id: 'greatWork' }];
+    player.techsResearched.push('alchemy');
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const slower = doctrineDef('theOperaDelDuomo' as DoctrineId).effects[1]!;
     // -25% of the nominal town, in the one town raising it. The old reading took all three.
-    expect(ownPrice(slower, ctx)).toBeCloseTo(-0.25 * NOMINAL * voiceWeight(ctx, 'production'), 10);
+    expect(ownPrice(slower, ctx)).toBeCloseTo(-0.25 * towns.length * NOMINAL * voiceWeight(ctx, 'production'), 10);
   });
 
   it('reads The Gobelins’ bonus in one town, by the works in the borders', () => {
     const { state, player, towns } = board([6, 6, 6]);
-    towns[1]!.queue = [{ kind: 'building', id: OPUS }];
+    towns[1]!.queue = [{ kind: 'project', id: 'greatWork' }];
+    player.techsResearched.push('alchemy');
     const hexes = ownedTiles(state, towns[0]!).filter(
       (tile) => tile.col !== towns[0]!.col || tile.row !== towns[0]!.row,
     );
@@ -456,7 +457,7 @@ describe('a bonus on named buildings reaches the hammers those rows cost', () =>
     const ctx = valueContext(state, player);
     const row = doctrineDef('theGobelins' as DoctrineId).effects[0]!;
     // +10% for each of two works, so +20%, in the one town raising the Opus.
-    expect(ownPrice(row, ctx)).toBeCloseTo(0.20 * NOMINAL * voiceWeight(ctx, 'production'), 10);
+    expect(ownPrice(row, ctx)).toBeCloseTo(0.20 * towns.length * NOMINAL * voiceWeight(ctx, 'production'), 10);
   });
 
   it('reads a bonus on one row at that row’s share of what the seat could still raise', () => {

@@ -34,7 +34,6 @@ import {
   AI,
   type BotDecision,
   botSitting,
-  chooseProduction,
   explainSiteValue,
   nextBotCommand,
   nextBotDecision,
@@ -961,7 +960,7 @@ describe('the bead race', () => {
       expect(race.worth).toBe(0);
       expect(race.needed).toBe(race.threshold - player.beads.length);
       // The door itself, asked of the one row that closes the game.
-      expect(raceTerm(ctx, { kind: 'building', id: race.opus })).toBeNull();
+      expect(raceTerm(ctx, { kind: 'project', id: race.project })).toBeNull();
       // And the book it feeds: not a want in either bank mentions the race.
       expect(JSON.stringify(ctx.wants)).not.toContain('bead race');
     }
@@ -990,108 +989,49 @@ describe('the bead race', () => {
     // The curtain, undiscounted, plus what the four beads still owed are worth.
     expect(race.worth).toBeGreaterThan(AI.weights.victory);
     expect(race.terms.map((term) => term.label)).toContain(
-      'closing the great work — the realm that finishes it takes the game',
+      'complete the Great Work and hold Projection',
     );
-    expect(JSON.stringify(race.terms)).toContain('the 4 beads still owed for the rod');
+    expect(JSON.stringify(race.terms)).toContain('4 beads still needed');
 
     // And a row that pays a bead outbids what the same town would otherwise
     // raise. The comparison is the build arm's own, off the same context.
     const town = state.cities.find((city) => city.ownerId === player.id)!;
-    const term = raceTerm(ctx, { kind: 'building', id: race.opus });
+    const term = raceTerm(ctx, { kind: 'project', id: race.project });
     expect(term).not.toBeNull();
     expect(term!.value).toBeGreaterThan(0);
-    expect(term!.label).toContain('one of 5 things still to happen');
+    expect(term!.label).toContain('one of 6 things still to happen');
     // A row that pays nothing toward the race carries no term at all.
     expect(raceTerm(ctx, { kind: 'building', id: 'granary' })).toBeNull();
     expect(town).toBeDefined();
   });
 
-  it('takes the book over when the rod is full: the work, then the rows that pay beads', () => {
-    // **The takeover, measured on an arranged board.** A full rod over an open
-    // work: the busiest town starts the great work itself, and every other town
-    // starts a row that pays a bead over the soldier and the caravan it would
-    // otherwise have raised — because the race is now one thing away and its
-    // whole worth is on that one thing (`stepsRemaining` is 1).
-    //
-    // Measured on this board (2026-09-05): the Magnum Opus scores 333 against
-    // 150 for the next candidate, and Chart the Stars 169 against the same 150.
-    // The race term is 150 of that 169 — the whole race over one remaining
-    // thing, divided by the ten turns of patience a bead row is read at — so
-    // without it Chart the Stars scores 19 and the soldier wins, which is what
-    // the bot did before this batch.
-    const { state, player } = raceBench({
-      towns: 3,
-      turn: 120,
-      beads: BEAD_RULES.threshold,
-      alchemy: true,
-    });
-    // A library apiece, so the age-four rows that pay beads are legal at all:
-    // what is under test is the *ranking*, not whether a bench has a site.
-    for (const city of state.cities) {
-      if (city.ownerId !== player.id) continue;
-      city.buildings.push('library');
-      bumpRevision(state);
-      refreshCityDerived(state, city);
-    }
-    const ctx = valueContext(state, player);
-    const race = ctx.race!;
+  it('values the shared project and excludes the retired building', () => {
+    const { state, player } = raceBench({ towns: 3, turn: 120, beads: BEAD_RULES.threshold, alchemy: true });
+    const race = valueContext(state, player).race!;
     expect(race.needed).toBe(0);
     expect(race.live).toBe(true);
-    expect(race.stepsRemaining).toBe(1);
-
-    const started: string[] = [];
-    for (const city of state.cities) {
-      if (city.ownerId !== player.id) continue;
-      const item = chooseProduction(state, player, city);
-      expect(item).not.toBeNull();
-      expect(item!.kind).toBe('building');
-      started.push(item!.id);
-      // Every row chosen is a row that carries the race forward.
-      expect(racePays({ kind: 'building', id: item!.id as never })).toBe(true);
-    }
-    // Exactly one town raises the work — the busiest, `isOpusTown`'s reading —
-    // and the others take rows that pay beads.
-    expect(started.filter((id) => id === race.opus).length).toBe(1);
-
-    // And the winning candidate prints the race as one of its reasons.
-    const decision = nextBotDecision(state, player.id);
-    expect(decision?.kind).toBe('build');
-    const chosen = decision!.candidates.find((candidate) => candidate.chosen)!;
-    expect(JSON.stringify(chosen.terms)).toContain('a step of the bead race');
+    expect(race.stepsRemaining).toBe(2);
+    expect(race.points).toBeGreaterThan(0);
+    expect(race.fundingRate).toBeGreaterThan(0);
+    expect(racePays({ kind: 'project', id: race.project })).toBe(true);
+    expect(racePays({ kind: 'building', id: 'theMagnumOpus' })).toBe(false);
   });
 
-  it('prints its zero when a rival holds the race whatever this empire builds', () => {
-    // **Out of reach.** A rival one bead short of the door against a straggler,
-    // on a rate several times ours:
-    // the rival closes long before this empire could, and since the victory
-    // ruling of 2026-09-05 (schema 69) that is the whole of the reading —
-    // whoever finishes the work wins it, so a rod this empire might still fill
-    // behind them buys nothing. The chain is worth nothing and names them rather
-    // than merely reading low, because a bot pouring hammers into a lost race is
-    // the failure this clause exists to prevent.
-    const { state, player } = raceBench({
-      towns: 3,
-      turn: 120,
-      beads: BEHIND_ROD,
-      rivalBeads: NEARLY_ROD,
-    });
+  it('keeps racing when a rival has an earlier Projection that can be broken', () => {
+    const { state, player } = raceBench({ towns: 3, turn: 120, beads: BEHIND_ROD, rivalBeads: NEARLY_ROD, alchemy: true });
+    state.cities[state.cities.length - 1]!.ownerId = 1;
+    state.players[1]!.work = { points: 19200, boons: [], projection: { cityId: state.cities.find(city => city.ownerId === 1)!.id, startedTurn: state.turn, endsTurn: state.turn + 7 } };
+    bumpRevision(state);
     const ctx = valueContext(state, player);
     const race = ctx.race!;
-    expect(race.rival?.beads).toBe(NEARLY_ROD);
-    expect(race.rival!.close).toBeLessThan(race.delay);
+    expect(race.rival!.close).toBe(7);
     expect(race.lost).toBe(true);
-    expect(race.live).toBe(false);
-    expect(race.worth).toBe(0);
-    // The *last* multiplication, which is the lost clause: the delay discount
-    // ahead of it has already read zero on its own, and that is not the same
-    // sentence — one says "not in this lifetime", the other names the winner.
-    const zero = race.terms[race.terms.length - 1]!;
-    expect(zero.op).toBe('mul');
-    expect(zero.value).toBe(0);
-    expect(zero.label).toContain('Brun');
-    expect(zero.label).toContain(`${NEARLY_ROD} beads`);
-    expect(raceTerm(ctx, { kind: 'building', id: race.opus })).toBeNull();
+    expect(race.live).toBe(true);
+    expect(race.worth).toBeGreaterThan(0);
+    expect(JSON.stringify(race.terms)).toContain('Projection may need to be stopped');
+    expect(raceTerm(ctx, { kind: 'project', id: race.project })).not.toBeNull();
   });
+
 });
 
 // --- batch 6 -----------------------------------------------------------------

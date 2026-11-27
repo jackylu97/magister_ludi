@@ -1,3 +1,6 @@
+import { removeUnfinishedWork } from './greatWorkLedger';
+import { greatWorkYield } from './greatWork';
+import { breakProjection } from './greatWork';
 /**
  * The fight: who may attack what, how much it hurts, and what is left standing.
  *
@@ -363,7 +366,7 @@ import { cardBehaviorRuleFor, cardTraderShielded } from './statecraft/evaluator'
 import { cardAmplifier, cardAmplifierFlat, lawCountsStrikes } from './statecraft/evaluator';
 // Scientific batch S9, The Breaching Batteries: the share of a town's banked
 // Opus production one blow removes, and whether the town is raising the Opus.
-import { cardOpusBreachPercent, cardRulePercent, foldCardRulePercent, isRaisingOpus } from './statecraft/evaluator';
+import { cardOpusBreachPercent, cardRulePercent, foldCardRulePercent } from './statecraft/evaluator';
 // Devotion batch DV8, The Turning of Swords: the card that turns a soldier
 // killed on the faith's ground, and its once-a-turn stamp.
 import { cardTurningSides, stampSidesTurned } from './statecraft/evaluator';
@@ -3459,8 +3462,9 @@ function payBattleRiders(
  * (batch WC2): a town handed over at a treaty table is not a war loss of its old
  * owner, so `recordWarLoss` is called from `captureCity` only.
  */
-export function handOverCity(state: GameState, city: City, ownerId: number): void {
+export function handOverCity(state: GameState, city: City, ownerId: number, captured = false): void {
   const loser = city.ownerId;
+  if (loser !== ownerId) breakProjection(state, city.id, ownerId, captured);
   const wasCapital = capitalCityOf(state, loser)?.id === city.id;
   city.ownerId = ownerId;
   city.captured = true;
@@ -3524,7 +3528,7 @@ const OPUS_IDS: readonly BuildingId[] = BUILDING_IDS.filter((id) => buildingDef(
 /**
  * **The Breaching Batteries' blow** (Scientific batch S9; the triage's reading
  * 52): when the struck hex holds another empire's town raising the Magnum
- * Opus, and the attacker's law gives this piece an `opusBreach` share
+ * Opus, and the attacker's law gives this piece an `workBreach` share
  * (`cardOpusBreachPercent`, narrowed by the row's `class`), that share of the
  * production banked toward the Opus (`opusHammersIn`) comes off the town's
  * basket, floored. The Opus is the front row while the town raises it, so the
@@ -3532,14 +3536,11 @@ const OPUS_IDS: readonly BuildingId[] = BUILDING_IDS.filter((id) => buildingDef(
  */
 function breachOpus(state: GameState, attacker: Unit, tile: Tile): { cityId: number; hammers: number } | null {
   const town = cityAt(state, tile.col, tile.row);
-  if (!town || town.ownerId === attacker.ownerId || !isRaisingOpus(town)) return null;
+  if (!town || town.ownerId === attacker.ownerId || greatWorkYield(town.queue[0]) === undefined) return null;
   const percent = cardOpusBreachPercent(state, attacker);
   if (percent <= 0) return null;
-  const hammers = Math.min(town.hammerBasket, Math.floor((opusHammersIn(town) * percent) / 100));
+  const hammers = removeUnfinishedWork(state, town.ownerId, percent);
   if (hammers <= 0) return null;
-  town.hammerBasket -= hammers;
-  // The town's own estimates read the basket (the slate register).
-  bumpEconomy(state);
   return { cityId: town.id, hammers };
 }
 
@@ -3566,7 +3567,7 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
     const religion = heldReligions(state, ownerId)[0];
     if (religion) pressLump(state, religion, city, 0, 0, undefined, true);
   }
-  handOverCity(state, city, ownerId);
+  handOverCity(state, city, ownerId, true);
   // A fraction of the **new** maximum, which is the same maximum as the old one
   // — buildings survive a capture, so the walls a conqueror inherits are the
   // walls the town was defended with. Clamped afterwards anyway, because the

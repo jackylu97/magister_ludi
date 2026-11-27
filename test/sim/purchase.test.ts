@@ -1214,7 +1214,7 @@ describe('a building that names its own bank', () => {
       const hammers = buildingProductionCost(id, g.state, 0);
       const rate =
         bank === 'faith' ? RULES.production.faithPerHammer : RULES.production.goldPerHammer;
-      expect(price.total, id).toBe(Math.floor(hammers * rate));
+      expect(price.total, id).toBe(buildingDef(id).purchase!.cost ?? Math.floor(hammers * rate));
       // Rule 5, for a price.
       expect(price.lines.reduce((sum, line) => sum + line.amount, 0), id).toBe(price.total);
     }

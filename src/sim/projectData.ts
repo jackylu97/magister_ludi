@@ -69,7 +69,9 @@ export interface ProjectPayout {
   faith?: number;
   culture?: number;
 }
-interface ProjectDef {
+export interface ProjectDef {
+  /** Sends a selected city yield to the Great Work instead of converting production. */
+  greatWork?: true;
   name: string;
   cost: number;
   pays: ProjectPayout;
@@ -77,7 +79,7 @@ interface ProjectDef {
 }
 
 interface ProjectTable {
-  projects: Record<'tithes' | 'scholarship' | 'pageants', ProjectDef>;
+  projects: Record<ProjectId, ProjectDef>;
 }
 
 const BASE_PROJECTS: ProjectTable = buildingsJson as unknown as ProjectTable;
@@ -110,6 +112,7 @@ export function isProjectId(value: unknown): value is ProjectId {
  * The glyphs are passed in, because `src/sim` may not know what a UI prints.
  */
 export function projectRate(id: ProjectId, glyphs: Record<keyof ProjectPayout, string>): string {
+  if (projectDef(id).greatWork === true) return 'Selected yield becomes Great Work points';
   const def = projectDef(id);
   const parts: string[] = [];
   for (const key of ['gold', 'science', 'faith', 'culture'] as const) {

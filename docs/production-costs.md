@@ -184,7 +184,7 @@ reading for a once-per-empire row.
 | `shipyard` | Shipyard | medium | 7 | 202 |
 | `armoury` | Armoury | medium | 7 | 202 |
 | `castle` | Castle | large | 9 | 520 |
-| `forge` | Foundry | large | 10 | 681 |
+| `forge` | Forge | large | 10 | 681 |
 | `caravanserai` | Caravanserai | large | 6 | 231 |
 | `printingHouse` | Printing House | large | 11 | 893 |
 | `observatory` | Observatory | large | 11 | 893 |
@@ -202,7 +202,6 @@ reading for a once-per-empire row.
 | `chartTheStars` | Chart the Stars | large | 4 | 134 |
 | `theTurningHeavens` | The Turning Heavens | large | 9 | 520 |
 | `theAlchemicalCodex` | The Alchemical Codex | large | 12 | 1169 |
-| `theMagnumOpus` | The Magnum Opus | wonder | 12 | 2534 |
 | `greatArchive` | Great Archive | large | 6 | 231 |
 | `chapel` | Chapel | medium | 2 | 52 |
 | `scriptorium` | Scriptorium | large | 7 | 303 |
@@ -240,6 +239,8 @@ reading for a once-per-empire row.
 | `houseOfFire` | The House of Fire | medium | 4 | 89 |
 | `kulliye` | The Külliye | medium | 7 | 202 |
 | `relayYam` | The Yam | medium | 6 | 154 |
+| `athanor` | Athanor | large | 13 | 1532 |
+| `theNavyRoyal` | The Navy Royal | large | 13 | 1532 |
 
 ### Wonders
 
@@ -315,14 +316,14 @@ stays whole. See `docs/trade.md`.
 | `bireme` | Bireme | line | 5 | 73 |
 | `galley` | Galley | line | 7 | 126 |
 | `caravel` | Caravel | heavy | 11 | 534 |
-| `corvette` | Corvette | heavy | 11 | 534 |
+| `corvette` | Corvette | heavy | 13 | 918 |
 | `warGalley` | War Galley | heavy | 5 | 104 |
 | `towerShip` | Tower Ship | engine | 7 | 208 |
 | `carrack` | Carrack | engine | 11 | 615 |
-| `shipOfTheLine` | Ship of the Line | engine | 12 | 806 |
+| `shipOfTheLine` | Ship of the Line | engine | 13 | 1056 |
 | `fireShip` | Fire Ship | heavy | 7 | 181 |
 | `gunGalley` | Gun Galley | engine | 11 | 615 |
-| `frigate` | Frigate | engine | 12 | 806 |
+| `frigate` | Frigate | engine | 13 | 1056 |
 | `prophet` | Prophet | free | 5 | 0 |
 | `apostle` | Apostle | free | 8 | 0 |
 | `inquisitor` | Inquisitor | free | 11 | 0 |

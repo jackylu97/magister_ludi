@@ -147,7 +147,6 @@ const PATRONS_GALLERY = 'magisterialThePatronsGallery' as OrderId;
 
 /** A world wonder a bare town may raise, and the Opus. */
 const WONDER = 'theOracle' as const;
-const OPUS = 'theMagnumOpus' as const;
 const WORK = 'academy' as const;
 
 // --- the bench ---------------------------------------------------------------
@@ -290,7 +289,7 @@ const VALUE_SOURCE = (
 describe('the sheet', () => {
   it('carries the score.magisterial group, and a bounds row for every knob in it', () => {
     expect(Object.keys(MAGISTERIAL).sort()).toEqual(
-      ['claimedHexShare', 'lostRaceShare', 'opusShare', 'wonderFrontShare', 'workBesideShare'].sort(),
+      ['claimedHexShare', 'lostRaceShare', 'workFundingShare', 'wonderFrontShare', 'workBesideShare'].sort(),
     );
     const bounds = boundsJson as Record<string, { min: number; max: number }>;
     for (const [knob, value] of Object.entries(MAGISTERIAL)) {
@@ -361,7 +360,8 @@ describe('the counts of the collection', () => {
     const { state, player } = collector();
     // The Opus is raised in one town, and only a seat raising it reads the bonus
     // (batch DT19b). `opusRaisingShare` is one while a town raises it.
-    citiesOf(state, player.id)[0]!.queue = [{ kind: 'building', id: 'theMagnumOpus' as never }];
+    citiesOf(state, player.id)[0]!.queue = [{ kind: 'project', id: 'greatWork' }];
+    player.techsResearched.push('alchemy');
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const [bonus] = effectsOf(UNIVERSAL_LIBRARY) as Extract<CardEffect, { kind: 'productionBonus' }>[];
@@ -478,14 +478,15 @@ describe('the moments', () => {
     const { state, player, towns } = board([6]);
     hold(state, 0, WORKSHOP);
     towns[0]!.buildings.push(WONDER);
-    towns[0]!.queue = [{ kind: 'building', id: OPUS }];
+    towns[0]!.queue = [{ kind: 'project', id: 'greatWork' }];
+    player.techsResearched.push('alchemy');
     refreshCityDerived(state, towns[0]!);
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const pace = personRateOf(state, player);
     expect(pace).toBeGreaterThan(0);
     // Each firing in full, times the pace (bot batch BP4).
-    const lump = valueOfYields({ production: 150 }, ctx);
+    const lump = valueOfYields({ production: 600 }, ctx);
     expect(scoreEffects(effectsOf(LAST_COMMISSION), ctx)).toBeCloseTo(pace * lump, 10);
     // A person standing now is one more moment over the horizon.
     const person = LIVE_GREAT_PERSON_IDS[0]!;
@@ -493,7 +494,7 @@ describe('the moments', () => {
     bumpRevision(state);
     const standing = valueContext(state, player);
     expect(scoreEffects(effectsOf(LAST_COMMISSION), standing)).toBeCloseTo(
-      (personRateOf(state, player) + 1 / HORIZON) * valueOfYields({ production: 150 }, standing),
+      (personRateOf(state, player) + 1 / HORIZON) * valueOfYields({ production: 600 }, standing),
       10,
     );
   });
@@ -864,7 +865,7 @@ describe('combat on a work, and the wall of the Opus town', () => {
     refreshCityDerived(state, towns[1]!);
     bumpRevision(state);
     expect(scoreEffects(effectsOf(BULWARK), valueContext(state, player))).toBe(0);
-    towns[0]!.queue = [{ kind: 'building', id: OPUS }];
+    towns[0]!.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
     bumpRevision(state);
     const ctx = valueContext(state, player);
     expect(scoreEffects(effectsOf(BULWARK), ctx)).toBeCloseTo(4 * 3 * aiJson.weights.military * (1 + ctx.threat), 10);

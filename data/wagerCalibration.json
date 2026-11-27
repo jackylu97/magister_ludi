@@ -1,0 +1,216 @@
+{
+  "weights": {
+    "perDefeat": 26.97730138713745,
+    "perArmyStrength": 0.10927563326539681
+  },
+  "marks": {
+    "1": {
+      "score": [
+        309,
+        413,
+        517
+      ]
+    },
+    "2": {
+      "score": [
+        707,
+        943,
+        1179
+      ],
+      "sixYields": [
+        468,
+        625,
+        782
+      ],
+      "scienceCulture": [
+        2734,
+        3646,
+        4558
+      ],
+      "faithGold": [
+        1988,
+        2652,
+        3315
+      ],
+      "purchases": [
+        1008,
+        1344,
+        1680
+      ],
+      "population": [
+        32,
+        43,
+        54
+      ],
+      "cityProduction": [
+        40,
+        54,
+        68
+      ],
+      "buildings": [
+        19,
+        26,
+        33
+      ],
+      "improvements": [
+        23,
+        31,
+        39
+      ],
+      "luxuries": [
+        4,
+        6,
+        8
+      ],
+      "routeYields": [
+        10,
+        14,
+        18
+      ],
+      "peopleYields": [
+        15,
+        20,
+        25
+      ],
+      "armyStrength": [
+        529,
+        706,
+        883
+      ]
+    },
+    "3": {
+      "score": [
+        1206,
+        1609,
+        2012
+      ],
+      "sixYields": [
+        772,
+        1031,
+        1289
+      ],
+      "scienceCulture": [
+        3143,
+        4191,
+        5239
+      ],
+      "faithGold": [
+        2614,
+        3486,
+        4358
+      ],
+      "purchases": [
+        1469,
+        1959,
+        2449
+      ],
+      "population": [
+        42,
+        57,
+        72
+      ],
+      "cityProduction": [
+        52,
+        70,
+        89
+      ],
+      "buildings": [
+        15,
+        21,
+        27
+      ],
+      "improvements": [
+        32,
+        43,
+        54
+      ],
+      "luxuries": [
+        5,
+        7,
+        9
+      ],
+      "routeYields": [
+        70,
+        94,
+        117
+      ],
+      "peopleYields": [
+        39,
+        53,
+        67
+      ],
+      "armyStrength": [
+        742,
+        990,
+        1238
+      ]
+    },
+    "4": {
+      "score": [
+        2288,
+        3051,
+        3814
+      ],
+      "sixYields": [
+        2759,
+        3679,
+        4599
+      ],
+      "scienceCulture": [
+        3078,
+        4105,
+        5132
+      ],
+      "faithGold": [
+        1035,
+        1380,
+        1726
+      ],
+      "purchases": [
+        1057,
+        1411,
+        1764
+      ],
+      "population": [
+        69,
+        93,
+        116
+      ],
+      "cityProduction": [
+        188,
+        251,
+        315
+      ],
+      "buildings": [
+        12,
+        17,
+        22
+      ],
+      "improvements": [
+        45,
+        61,
+        77
+      ],
+      "luxuries": [
+        5,
+        8,
+        10
+      ],
+      "routeYields": [
+        182,
+        243,
+        305
+      ],
+      "peopleYields": [
+        317,
+        423,
+        529
+      ],
+      "armyStrength": [
+        774,
+        1032,
+        1290
+      ]
+    }
+  }
+}

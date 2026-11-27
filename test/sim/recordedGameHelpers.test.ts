@@ -3,11 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { readHarnessMemory, adoptHarnessMemory } from '../../src/ai/harnessMemory';
 import { SCHEMA_VERSION, bumpRevision } from '../../src/sim/state';
 import { recordedGame } from './recordedGameHelpers';
-import { RECORDED_GAMES, type RecordedGameId, type RecordedGameSpec } from './recordedGameSpecs';
+import { LATE_BOT_TURN, RECORDED_GAMES, type RecordedGameId, type RecordedGameSpec } from './recordedGameSpecs';
 
 import { installRecordedRules } from './recordedRules';
 
 describe('recorded test positions', () => {
+  it('keeps a playable late-game start and the resulting Projection victory', () => {
+    const start = recordedGame('six-standard', LATE_BOT_TURN['six-standard']);
+    const end = recordedGame('six-standard', LATE_BOT_TURN['six-standard'] + 4);
+    expect(start.state.winnerId).toBeNull();
+    expect(end.state.winnerId).not.toBeNull();
+    expect(end.state.players[end.state.winnerId!]!.work?.projection?.endsTurn).toBe(end.state.turn);
+  });
   it('loads every declared position at its intended turn and schema', () => {
     for (const id of Object.keys(RECORDED_GAMES) as RecordedGameId[]) {
       const spec: RecordedGameSpec = RECORDED_GAMES[id];

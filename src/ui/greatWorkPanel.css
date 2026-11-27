@@ -1,0 +1,18 @@
+.great-work-panel {
+  padding: 16px;
+  border-bottom: var(--border-thin) solid var(--ink-line);
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-variant-numeric: tabular-nums;
+}
+.great-work-panel h3, .great-work-panel h4 { margin: 12px 0 8px; }
+.great-work-panel p { margin: 6px 0; line-height: 1.45; }
+.great-work-panel progress { width: 100%; accent-color: var(--ink); }
+.great-work-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.great-work-choice, .great-work-city, .great-work-purchase { padding: 8px 0; }
+.great-work-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.great-work-panel button { font: inherit; cursor: pointer; }
+.great-work-panel button:disabled { cursor: default; opacity: .5; }
+.great-work-panel input { width: 100px; font-family: var(--face-num); font-variant-numeric: tabular-nums; }
+.great-work-status { color: var(--vermilion); }
+.great-work-standings { padding-left: 20px; line-height: 1.6; }

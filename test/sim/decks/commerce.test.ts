@@ -187,7 +187,7 @@ describe('the Commerce deck is one deck', () => {
     // live rows, which stay in the file for saves. Batch DS4 adds two Tier 0
     // rows, The Pack Trail and The First Caravan, so 111 rows become 113.
     // The Open Market adds one live Tier 0 row.
-    expect(COMMERCE.length).toBe(85);
+    expect(COMMERCE.length).toBe(86);
     expect(retired().length).toBe(0);
     for (const id of COMMERCE) {
       expect(orderDef(id).decks, id).toEqual(['commerce']);
@@ -378,7 +378,7 @@ describe('a live Commerce row is a card', () => {
     // Strongbox, The Merchant Guilds).
     // **Batch DS1**: sixty-eight. Nine live rows are retired.
     // **Batch DS4**: seventy. The Pack Trail and The First Caravan are new.
-    expect(live().length).toBe(85);
+    expect(live().length).toBe(86);
     for (const id of live()) {
       expect(orderIsDealt(id), id).toBe(true);
       expect(orderDef(id).deferred, id).toBeUndefined();
@@ -499,6 +499,7 @@ describe('a live Commerce row is a card', () => {
       'cityRenownPercent',
       'combatLine',
       'effectAmplifier',
+      'greatWorkBonus',
       'levy',
       'offerRider',
       'pays',
@@ -704,7 +705,7 @@ const sheetFiles = import.meta.glob('../../../docs/decks/commerce.md', {
 const SHEET = Object.values(sheetFiles)[0] as string;
 
 /** The sheet's tier headings, which are the bands. */
-const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4 };
+const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4, V: 5 };
 
 /** How a sheet row relates to the data: the first word of its Status cell. */
 type SheetStatus = 'implemented' | 'modify' | 'add';
@@ -784,7 +785,7 @@ function sheetCards(): SheetCard[] {
   const cards: SheetCard[] = [];
   let band: Band | null = null;
   for (const line of SHEET.slice(start + 1).split('\n')) {
-    const heading = /^## Tier (0|I|II|III|IV)$/.exec(line);
+    const heading = /^## Tier (0|I|II|III|IV|V)$/.exec(line);
     if (heading) {
       band = TIERS[heading[1]!]!;
       continue;
@@ -1012,7 +1013,7 @@ describe('the Commerce deck: the sheet of record', () => {
     // Batch DS1 retires nine of the sheet's cards and six shared cards.
     // Batch DS4 adds The Pack Trail and The First Caravan. Batch R1 adds the
     // shared The Country Fair.
-    expect(sheet).toHaveLength(85);
+    expect(sheet).toHaveLength(86);
     expect(shared).toHaveLength(28);
   });
 
@@ -1020,7 +1021,7 @@ describe('the Commerce deck: the sheet of record', () => {
     // 59 after batch T1, the eight new rows of batch T2, the three of batch
     // T3, the one of batch T4, the three of batch T5 and the three of batch T6.
     // Batch DS1 retires nine. Batch DS4 adds two.
-    expect(LISTED).toHaveLength(85);
+    expect(LISTED).toHaveLength(86);
     for (const id of COMMERCE) {
       const def = orderDef(id);
       if (def.retired === true) expect(def.type, id).toBeUndefined();

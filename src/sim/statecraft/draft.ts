@@ -18,6 +18,7 @@
  * `../statecraft.ts` re-exports it, so no import path in the tree changed.
  */
 
+import { greatWorkOpen } from '../greatWorkGate';
 import { humanOrderRarity } from '../difficulty';
 
 import type { CityYields } from '../cities';
@@ -946,6 +947,10 @@ export function researchAgeOf(player: Player): TechAge {
  * next hand is dealt (`settleDraft`) and the draft that reaches a new rung is
  * already dealt from the new band.
  */
+export function dealtBandOf(state: GameState, player: Player, drafts: number = player.statecraft.drafts): Band {
+  return greatWorkOpen(state) ? 5 : currentBandOf(player, drafts);
+}
+
 export function currentBandOf(player: Player, drafts: number = player.statecraft.drafts): Band {
   return bandTierAt(drafts);
 }
@@ -992,7 +997,7 @@ export function eligibleFor(
 function dealGateFor(state: GameState, player: Player, drafts: number): (id: OrderId) => boolean {
   const sc = player.statecraft;
   const age = researchAgeOf(player);
-  const band = currentBandOf(player, drafts);
+  const band = dealtBandOf(state, player, drafts);
   const held = new Set(sc.orders);
   // Asked once: whether the seat holds a tended-work unlock decides every card
   // marked "Needs tended land" (`OrderDef.needsTendedWork`) at once, and

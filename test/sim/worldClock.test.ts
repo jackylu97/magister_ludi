@@ -7,7 +7,7 @@ import {
   SCHEMA_VERSION,
   bumpRevision,
 } from "../../src/sim/state";
-import { LAST_TECH_AGE, type TechId } from "../../src/sim/techData";
+import { type TechId } from "../../src/sim/techData";
 import { closeTheGreatWork, runWorldClock } from "../../src/sim/beads";
 
 import { END_OF_TURN_PHASES } from "../../src/sim/turn";
@@ -21,6 +21,7 @@ import {
   worldAge,
   worldAgeCountdown,
   worldProgress,
+  LAST_CALENDAR_AGE,
 } from "../../src/sim/worldClock";
 import { newGame } from './newGameHelpers';
 
@@ -224,17 +225,17 @@ describe("the world's age", () => {
 
   it("stays at most one age behind a runaway seat", () => {
     const state = newGame(seated(3));
-    reach(state, 0, LAST_TECH_AGE);
+    reach(state, 0, LAST_CALENDAR_AGE);
     // Every age up to the one before the leader's is due to close, and no
     // further: the world never passes the leader on the lead rule alone.
-    expect(worldAge(state)).toBe(LAST_TECH_AGE - 1);
+    expect(worldAge(state)).toBe(LAST_CALENDAR_AGE - 1);
   });
 
   it("never reads past the last age", () => {
     const state = newGame(seated(2));
-    reach(state, 0, LAST_TECH_AGE);
-    reach(state, 1, LAST_TECH_AGE);
-    expect(worldAge(state)).toBe(LAST_TECH_AGE);
+    reach(state, 0, LAST_CALENDAR_AGE);
+    reach(state, 1, LAST_CALENDAR_AGE);
+    expect(worldAge(state)).toBe(LAST_CALENDAR_AGE);
   });
 
   it("is derived, never stored — the state carries one stamp and no age", () => {
@@ -372,7 +373,7 @@ describe("the countdown", () => {
   it("closes one age at a time behind a runaway seat, each with a full countdown", () => {
     const state = newGame(seated(3));
     // One seat in the last age while the world is in the first.
-    reach(state, 0, LAST_TECH_AGE);
+    reach(state, 0, LAST_CALENDAR_AGE);
     const started = state.turn + 1;
     tick(state);
     expect(state.ageClose).toEqual({ age: 1, turn: started + RULES.wager.countdown });
@@ -381,7 +382,7 @@ describe("the countdown", () => {
     // full countdown from the turn it opened.
     let opened = started;
     const closes: number[] = [];
-    for (let age = 1; age < LAST_TECH_AGE - 1; age++) {
+    for (let age = 1; age < LAST_CALENDAR_AGE - 1; age++) {
       const closedOn = runToClose(state);
       closes.push(closedOn);
       expect(closedOn - opened).toBe(RULES.wager.countdown);
@@ -391,11 +392,11 @@ describe("the countdown", () => {
 
     // The world stops one age behind the leader: nobody is two ages past it
     // and one seat of three is not half.
-    expect(currentWorldAge(state)).toBe(LAST_TECH_AGE - 1);
+    expect(currentWorldAge(state)).toBe(LAST_CALENDAR_AGE - 1);
     expect(worldAgeCountdown(state)).toBeNull();
     for (let step = 0; step < 3 * RULES.wager.countdown; step++) tick(state);
-    expect(currentWorldAge(state)).toBe(LAST_TECH_AGE - 1);
-    expect(closes.length).toBe(LAST_TECH_AGE - 2);
+    expect(currentWorldAge(state)).toBe(LAST_CALENDAR_AGE - 1);
+    expect(closes.length).toBe(LAST_CALENDAR_AGE - 2);
   });
 });
 
@@ -404,11 +405,11 @@ describe("the countdown", () => {
 describe("the last age", () => {
   /** Walks the world up to the last age the chart has, one countdown an age. */
   function reachLastAge(state: GameState): number {
-    reach(state, 0, LAST_TECH_AGE);
-    reach(state, 1, LAST_TECH_AGE);
+    reach(state, 0, LAST_CALENDAR_AGE);
+    reach(state, 1, LAST_CALENDAR_AGE);
     tick(state);
     let openedOn = state.turn;
-    while (currentWorldAge(state) < LAST_TECH_AGE) openedOn = runToClose(state);
+    while (currentWorldAge(state) < LAST_CALENDAR_AGE) openedOn = runToClose(state);
     return openedOn;
   }
 
@@ -418,17 +419,17 @@ describe("the last age", () => {
     // Nothing is above it for the mean to cross into, so its end is measured
     // from its beginning instead (`docs/wager.md` §1).
     expect(state.ageClose).toEqual({
-      age: LAST_TECH_AGE,
+      age: LAST_CALENDAR_AGE,
       turn: openedOn + RULES.wager.lastAgeTurns,
     });
-    expect(worldAgeCountdown(state)?.age).toBe(LAST_TECH_AGE);
+    expect(worldAgeCountdown(state)?.age).toBe(LAST_CALENDAR_AGE);
   });
 
   it("closes once and stays in the last age — there is nothing above it", () => {
     const state = newGame(config());
     reachLastAge(state);
     runToClose(state);
-    expect(currentWorldAge(state)).toBe(LAST_TECH_AGE);
+    expect(currentWorldAge(state)).toBe(LAST_CALENDAR_AGE);
     // No new countdown: the mean cannot exceed the chart's last age.
     tick(state);
     expect(worldAgeCountdown(state)).toBeNull();
@@ -447,7 +448,7 @@ describe("the last age", () => {
     const city = foundCityAt(state, 0, getTileAt(state.map, 4, 4)!);
     closeTheGreatWork(state, city);
     // Pulled forward to *now*, never pushed out: one comparison, not two rules.
-    expect(state.ageClose).toEqual({ age: LAST_TECH_AGE, turn: state.turn });
+    expect(state.ageClose).toEqual({ age: LAST_CALENDAR_AGE, turn: state.turn });
     expect(state.ageClose!.turn).toBeLessThan(backstop);
     expect(ageClosesThisTurn(state)).toBe(true);
   });

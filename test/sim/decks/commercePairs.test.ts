@@ -282,7 +282,7 @@ describe('the seams of the card-drafted moment', () => {
     expect(price).toBeLessThan(settled);
     expect(taken, 'and the tail runs after the card is settled').toBeGreaterThan(settled);
     // The tail's other caller is the granted card, with no price.
-    const raise = /export function raiseOnDraft\([\s\S]*?\n\}/.exec(cities)?.[0] ?? '';
+    const raise = /export function payImmediateGrants\([\s\S]*?\n\}/.exec(cities)?.[0] ?? '';
     expect(raise).toContain('settleCardTaken(state, player, addToCollection(player, drawn))');
     expect(cities.split('settleCardTaken(')).toHaveLength(3);
     expect(filesWith('settleCardTaken(')).toEqual(['cities.ts', 'commands.ts']);

@@ -1,3 +1,4 @@
+import type { GreatWorkProgress, GreatWorkEvent, WorkYield } from './greatWorkData';
 import { addWagerCount, wagerSetupCopy, type WagerSetup, type WagerBook } from './wagerMilestoneData';
 import { collectMilestoneAwards } from './wagers';
 import { openMilestoneAge } from './wagerMilestones';
@@ -701,7 +702,7 @@ import {
 // phase takes the offer off at the end of its last turn (`endLapsedProposals`).
 // A v270 log replays to different offers and bot choices. Nothing is migrated.
 // Version 272 also removes retired content and its saved state. Start a fresh game.
-export const SCHEMA_VERSION = 272;
+export const SCHEMA_VERSION = 273;
 
 /**
  * One effect that expires on a city or a unit
@@ -878,6 +879,8 @@ interface LegacyRecord {
 }
 
 export interface Player {
+  /** Endgame points and choices. Absent until this player contributes. */
+  work?: GreatWorkProgress;
   /** Stable id, equal to the player's index in `GameState.players`. */
   id: number;
   name: string;
@@ -1020,6 +1023,8 @@ export interface Player {
    * something on turn one.
    */
   techsResearched: TechId[];
+  researchRepeats?: Partial<Record<TechId, number>>;
+  techOffers?: { source: CardId; options: TechId[] }[];
   /**
    * Every seat this empire has **met**, in seat order — and it is a memory, not
    * a reading of the board (user, 2026-09-04: *"meeting should be permanent, and
@@ -2423,7 +2428,7 @@ export interface TradeRoute {
 export type QueueItem =
   | { kind: "unit"; id: UnitTypeId }
   | { kind: "building"; id: BuildingId }
-  | { kind: "project"; id: ProjectId };
+  | { kind: "project"; id: ProjectId; workYield?: WorkYield };
 
 /**
  * The three kinds of row a queue holds, for the gates that ask one question of
@@ -3578,6 +3583,8 @@ export interface GameConfig {
 }
 
 export interface GameState {
+  /** Public endgame history, used to report command and turn events. */
+  greatWorkEvents?: GreatWorkEvent[];
   wagerBook?: WagerBook;
   /** Fixed when the game is created. The selected rules apply to the configured seats. */
   tier?: number;

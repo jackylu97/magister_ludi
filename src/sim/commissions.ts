@@ -1,3 +1,4 @@
+import { awardBeadGrant } from './beads';
 /**
  * A commission tracks its goal from draft until the commissions phase pays its reward.
  * Reached goals read the current board. Counted goals read events since the draft.
@@ -112,6 +113,10 @@ export function commissionFigure(
   const player = state.players[playerId];
   if (!player) return 0;
   switch (figure) {
+    case 'sameElementStages': {
+      const boons = player.work?.boons ?? [];
+      return boons.reduce((largest, boon) => Math.max(largest, boons.filter(other => other.element === boon.element).length), 0);
+    }
     case 'authoritySurplus':
       return Math.max(0, authorityOf(state, playerId));
     case 'publicWorks':
@@ -701,6 +706,8 @@ function payCommission(
   let doctrine = false;
   let claimRadius = 0;
   for (const reward of spec.reward) {
+    if (reward.bead && awardBeadGrant(state, player.id, reward.bead)) lines.push('Gain a bead.');
+    if (reward.healAll) payout.healAll = true;
     if (reward.markTown === true) mark = true;
     if (reward.doctrineOffer === true) doctrine = true;
     if (reward.claimWithin !== undefined && reward.claimWithin > 0) {
@@ -960,6 +967,7 @@ export function commissionGoalMeasure(
  * Expansionist triage's reading 35).
  */
 function citizenTowns(state: GameState, playerId: number, to: CitizensTarget): City[] {
+  if (to === 'eachTown') return citiesOf(state, playerId);
   if (to === 'capital') {
     const capital = capitalCityOf(state, playerId);
     return capital ? [capital] : [];

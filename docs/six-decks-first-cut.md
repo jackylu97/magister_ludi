@@ -11,7 +11,7 @@ Sources: [live Orders, doctrines and governments](orders-and-doctrines.md), [ear
 - **Leader:** two fixed decks, plus shared commons and eligible cross-type cards. Ibn Battuta has access to all six decks plus the same shared commons.
 - **Cards:** C common, U uncommon, R rare. All enter one owned collection. Ordinary Orders occupy **one normal chair** when active and follow the same entry seals and replacement rules. Five Scientific research Charters and three Commerce building Charters instead unlock their named content once drafted and never occupy a chair. Rarity alone creates no passive effect.
 - **Doctrines:** a **rare-only reward draft**, not a permanent card class. Take one rare into the collection: an ordinary Order must be seated for ongoing effects; a rare Charter grants its named research or building access immediately; the technology or building still needs investment. The same rare can appear in normal drafts and cannot be owned twice.
-- **Government:** supplies **3 / 5 / 6 / 8 / 11** baseline chairs by tier (was 3 / 4 / 6 / 9; tier 10 has six chairs since batch G1, 2026-11-10; see "Five content bands") and a small proposed administrative tradeoff. Extra-chair leader abilities remain additive.
+- **Government:** supplies **3 / 5 / 6 / 8 / 11** baseline chairs by tier (was 3 / 4 / 6 / 9; tier 10 has six chairs since batch G1, 2026-11-10; see "Six content bands") and a small proposed administrative tradeoff. Extra-chair leader abilities remain additive.
 - **Cross-type:** one card definition with two deck memberships. Either membership grants access; matching both does not double chance or effect.
 - **Generic:** common rarity, no deck membership, accessible to everyone. A safety net of modest fundamentals rather than the best route to every yield.
 
@@ -55,7 +55,7 @@ The fifteen paired leaders each draw from a different pair of decks. Ibn Battuta
 
 ## Availability and offer rules
 
-### Five content bands, independent of government form
+### Six content bands, independent of government form
 
 **User timing direction (2026-09-16):** cumulative scaling cards belong mainly in the first two ages; every deck needs faith by age 1–2; age 3 is the main tall/wide, authority and happiness step. For this worksheet, that means early scaling and faith in tier 0 / Government I, with empire-building choices concentrated in Government II. These are balance-stage correspondences, not a change that synchronizes the live technology and government clocks.
 
@@ -66,6 +66,7 @@ The fifteen paired leaders each draw from a different pair of decks. Ibn Battuta
 | Late (Tier II) | Government II | Regular draft count 10 | 6 | Add conversion engines, developed-city rewards and specialization. |
 | Advanced (Tier III) | Government III | Regular draft count 18 | 8 | Complete larger combinations; new uses for established assets. |
 | Final (Tier IV) | Government IV | Regular draft count 26 | 11 | Endgame cards: finishers, late engines and the decks' signatures at full size. |
+| Great Work (Tier V) | No new government | Regular draft count 34 | 11 | Commissions and immediate rewards for the endgame. |
 
 **Band 4 and the chairs (deck implementation, foundation batch, 2026-10-12).** The deck sheets' Tier IV is band 4. Its rung sits at draft count 38, where the last governments are offered. There is no fifth research age, so band 4 asks for age 4, the same as band 3, and only the ladder rung separates them. The chairs are the user's ruling in `docs/decks/deck-design.md` "More chairs" (3 / 5 / 8 / 11, replacing 3 / 4 / 6 / 9); the fifth rung keeps eleven.
 

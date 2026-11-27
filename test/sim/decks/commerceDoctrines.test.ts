@@ -1,3 +1,6 @@
+import { fixture as workFixture } from '../greatWorkHelpers';
+import { GREAT_WORK } from '../../../src/sim/greatWorkData';
+import { explainGreatWorkPurchase, foldGreatWorkPurchase, greatWorkPurchaseError, explainGreatWorkContribution, foldGreatWorkContribution } from '../../../src/sim/greatWork';
 import { useFixtures } from '../commerceDoctrinesFixtures';
 useFixtures();
 /**
@@ -44,7 +47,6 @@ import { pruneDeals } from '../../../src/sim/deals';
 import { raiseImprovement, tileIndex } from '../../../src/sim/map';
 import { explainAuthority, explainFoundingCost, explainHappiness, happinessOf } from '../../../src/sim/meters';
 import {
-  contributeError,
   explainContribution,
   explainPurchaseCost,
   explainRoutePrice,
@@ -1313,123 +1315,85 @@ describe('The Sea Ban (batch DT7)', () => {
   });
 });
 
-describe('The Opera del Duomo (batch DT8)', () => {
-  const GOLD_RATE = RULES.production.goldPerHammer;
-  const FAITH_RATE = RULES.production.faithPerHammer;
+describe('The Opera del Duomo', () => {
+  const quote = (state: GameState, points: number, currency: 'gold' | 'faith' = 'gold') =>
+    foldGreatWorkPurchase(explainGreatWorkPurchase(points, currency, state, 0));
 
-  /** A town of seat 0 with one row at the front of its queue. */
-  function raising(id: string): { state: GameState; city: City } {
-    const state = bareState(24, 9);
-    const city = town(state, 5, 4, 5);
-    city.queue = [{ kind: 'building', id: id as never }];
-    seat(state).gold = 100;
-    seat(state).faithPool = 100;
-    bumpRevision(state);
-    return { state, city };
-  }
-
-  it('buys twice as many hammers for gold poured into the Magnum Opus', () => {
-    const { state, city } = raising('theMagnumOpus');
-    const plain = explainContribution(state, 0, city.id, 'gold')!;
-    expect(plain).toMatchObject({ rate: GOLD_RATE, hammers: 100 / GOLD_RATE, spend: 100 });
+  it('doubles the Great Work points bought with gold', () => {
+    const { state } = workFixture();
+    expect(quote(state, 300)).toBe(200);
     hold(state, 'theOperaDelDuomo');
-    const offer = explainContribution(state, 0, city.id, 'gold')!;
-    expect(offer).toMatchObject({ rate: GOLD_RATE / 2, hammers: (2 * 100) / GOLD_RATE, spend: 100 });
+    expect(quote(state, 300)).toBe(100);
   });
 
-  it('does not touch a Cathedral, which takes contributions too (reading 22)', () => {
-    const { state, city } = raising('cathedral');
-    const plain = explainContribution(state, 0, city.id, 'gold')!;
+  it('leaves Cathedral contributions unchanged', () => {
+    const { state, capital } = workFixture();
+    capital.queue = [{ kind: 'building', id: 'cathedral' }];
+    const plain = explainContribution(state, 0, capital.id, 'gold');
+    expect(plain).not.toBeNull();
     hold(state, 'theOperaDelDuomo');
-    expect(explainContribution(state, 0, city.id, 'gold')).toEqual(plain);
-    expect(plain.rate).toBe(GOLD_RATE);
+    expect(explainContribution(state, 0, capital.id, 'gold')).toEqual(plain);
   });
 
-  it('does not touch faith poured into the Magnum Opus', () => {
-    const { state, city } = raising('theMagnumOpus');
+  it('leaves faith point purchases unchanged', () => {
+    const { state } = workFixture();
+    const plain = quote(state, 350, 'faith');
     hold(state, 'theOperaDelDuomo');
-    expect(explainContribution(state, 0, city.id, 'faith')).toMatchObject({ rate: FAITH_RATE });
+    expect(quote(state, 350, 'faith')).toBe(plain);
   });
 
-  it('charges through the reducer exactly what the button prints', () => {
-    const { state, city } = raising('theMagnumOpus');
+  it('charges the price shown by the shared quote', () => {
+    const { state, capital, player } = workFixture();
     hold(state, 'theOperaDelDuomo');
-    seat(state).gold = 90;
-    const offer = explainContribution(state, 0, city.id, 'gold')!;
-    expect(offer.spend).toBe(90);
-    expect(offer.hammers).toBe(Math.floor(90 / (GOLD_RATE / 2)));
-    const result = applyCommand(state, { type: 'contribute', playerId: 0, cityId: city.id, currency: 'gold' });
-    expect(result.ok, JSON.stringify(result)).toBe(true);
-    expect(seat(state).gold).toBe(0);
-    // The hammers arrive whole. The quarter is off the town's own making.
-    expect(city.hammerBasket).toBe(offer.hammers);
+    player.gold = 90;
+    const points = 270;
+    const cost = quote(state, points);
+    expect(cost).toBe(90);
+    expect(applyCommand(state, { type: 'buyGreatWorkPoints', playerId: 0, cityId: capital.id, currency: 'gold', points }).ok).toBe(true);
+    expect(player.gold).toBe(0);
+    expect(player.work!.points).toBe(points);
   });
 
-  it('caps the press at what the row still needs, at the new rate', () => {
-    const { state, city } = raising('theMagnumOpus');
+  it('refuses points beyond the complete bar', () => {
+    const { state, capital, player } = workFixture();
     hold(state, 'theOperaDelDuomo');
-    seat(state).gold = 900;
-    const whole = explainContribution(state, 0, city.id, 'gold')!;
-    city.hammerBasket = whole.remaining - 3;
-    bumpRevision(state);
-    expect(explainContribution(state, 0, city.id, 'gold')).toMatchObject({
-      hammers: 3,
-      spend: 3 * (GOLD_RATE / 2),
-    });
+    player.work = { points: GREAT_WORK.stagePoints * GREAT_WORK.stages.length - 3, boons: [] };
+    expect(greatWorkPurchaseError(state, 0, capital.id, 4, 'gold')).toMatch(/exceeds/);
+    expect(greatWorkPurchaseError(state, 0, capital.id, 3, 'gold')).toBeNull();
+    expect(quote(state, 3)).toBe(1);
   });
 
-  it('asks the gate at the new rate, so a refusal leaves the state byte-identical', () => {
-    const { state, city } = raising('theMagnumOpus');
-    const half = GOLD_RATE / 2;
-    seat(state).gold = half;
-    bumpRevision(state);
-    expect(contributeError(state, 0, city.id, 'gold')).toMatch(/too little gold/);
+  it('leaves a purchase unchanged when the modified price is unaffordable', () => {
+    const { state, capital, player } = workFixture();
+    player.gold = 1;
+    expect(greatWorkPurchaseError(state, 0, capital.id, 3, 'gold')).toMatch(/enough gold/);
     hold(state, 'theOperaDelDuomo');
-    expect(contributeError(state, 0, city.id, 'gold')).toBeNull();
-    seat(state).gold = half - 1;
-    bumpRevision(state);
-    expect(contributeError(state, 0, city.id, 'gold')).toMatch(/too little gold/);
-    expect(explainContribution(state, 0, city.id, 'gold')).toBeNull();
+    expect(greatWorkPurchaseError(state, 0, capital.id, 3, 'gold')).toBeNull();
+    player.gold = 0;
     const before = JSON.stringify(state);
-    const refused = applyCommand(state, { type: 'contribute', playerId: 0, cityId: city.id, currency: 'gold' });
-    expect(refused.ok).toBe(false);
+    expect(applyCommand(state, { type: 'buyGreatWorkPoints', playerId: 0, cityId: capital.id, currency: 'gold', points: 3 }).ok).toBe(false);
     expect(JSON.stringify(state)).toBe(before);
   });
 
-  it('takes a quarter off what a town makes toward the Magnum Opus, and nothing else', () => {
-    const { state, city } = raising('theMagnumOpus');
-    const lineOn = (id: string) =>
-      productionModifiers(state, city, { kind: 'building', id: id as never }).filter(
-        (entry) => entry.card === 'theOperaDelDuomo',
-      );
-    expect(lineOn('theMagnumOpus')).toEqual([]);
+  it('reduces city points without changing ordinary production modifiers', () => {
+    const { state, capital } = workFixture();
+    const gross = { food: 100, production: 100, gold: 100, science: 100, culture: 100, faith: 100 };
+    const project = { kind: 'project', id: 'greatWork', workYield: 'culture' } as const;
+    expect(foldGreatWorkContribution(explainGreatWorkContribution(state, capital, gross, project))).toBe(100);
     hold(state, 'theOperaDelDuomo');
-    expect(lineOn('theMagnumOpus')).toEqual([expect.objectContaining({ percent: -25 })]);
-    expect(lineOn('cathedral')).toEqual([]);
-    expect(lineOn('granary')).toEqual([]);
+    expect(foldGreatWorkContribution(explainGreatWorkContribution(state, capital, gross, project))).toBe(75);
+    expect(productionModifiers(state, capital, { kind: 'building', id: 'granary' }).filter(line => line.card === 'theOperaDelDuomo')).toEqual([]);
   });
 
-  it('prices the rate by the gold made, and at nothing while no town may raise the Opus', () => {
-    const rate = doctrineDef('theOperaDelDuomo' as DoctrineId).effects.filter(
-      (effect) => effect.kind === 'rulePercent',
-    );
-    // A seat that lacks the technology that opens the Opus, with nobody else ahead.
-    const shut = raising('granary');
-    seat(shut.state).techsResearched = [];
-    bumpRevision(shut.state);
-    expect(scoreEffects(rate, valueContext(shut.state, seat(shut.state)))).toBe(0);
-
-    const { state } = raising('theMagnumOpus');
-    const poor = scoreEffects(rate, valueContext(state, seat(state)));
-    // Forty more gold a turn in the town, from a row lent for this test.
-    lent.push(
-      lendDoctrineEffects('theApoikia' as DoctrineId, [
-        { kind: 'pays', where: 'city', gold: 40 } as CardEffect,
-      ]),
-    );
+  it('values gold buying power once the Work opens and increases with gold income', () => {
+    const effects = doctrineDef('theOperaDelDuomo').effects.filter(effect => effect.kind === 'greatWorkBonus' && effect.currency === 'gold');
+    const shut = workFixture(false);
+    expect(scoreEffects(effects, valueContext(shut.state, shut.player))).toBe(0);
+    const { state, player } = workFixture();
+    const poor = scoreEffects(effects, valueContext(state, player));
+    lent.push(lendDoctrineEffects('theApoikia', [{ kind: 'pays', where: 'city', gold: 40 }]));
     hold(state, 'theApoikia');
-    const rich = scoreEffects(rate, valueContext(state, seat(state)));
-    expect(rich).toBeGreaterThan(poor);
+    expect(scoreEffects(effects, valueContext(state, player))).toBeGreaterThan(poor);
   });
 });
 

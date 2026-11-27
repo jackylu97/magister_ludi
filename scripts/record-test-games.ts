@@ -13,9 +13,18 @@ import type { RecordedGame } from '../test/sim/recordedGameHelpers';
 import { installRecordedRules, recordedRulesKey } from '../test/sim/recordedRules';
 
 const args = process.argv.slice(2);
+const resumeAt = args.indexOf('--resume-at');
+const resumeTurn = resumeAt < 0 ? undefined : Number(args.splice(resumeAt, 2)[1]);
+if (resumeTurn !== undefined && (!Number.isInteger(resumeTurn) || resumeTurn < 1)) throw new Error('--resume-at needs a positive turn');
+const commandAt = args.indexOf('--resume-before-command');
+const resumeCommand = commandAt < 0 ? undefined : Number(args.splice(commandAt, 2)[1]);
+if (resumeCommand !== undefined && (!Number.isInteger(resumeCommand) || resumeCommand < 1)) throw new Error('--resume-before-command needs a positive command count');
+if (resumeCommand !== undefined && resumeTurn !== undefined) throw new Error('Choose a turn or a command boundary, not both');
+const resuming = resumeTurn !== undefined || resumeCommand !== undefined;
 const replayAt = args.indexOf('--replay-existing');
 const replayExisting = replayAt >= 0;
 if (replayExisting) args.splice(replayAt, 1);
+if (replayExisting && resuming) throw new Error('A full replay cannot also resume bot planning');
 const saveAt = args.indexOf('--save-dir');
 const saveDir = saveAt < 0 ? undefined : args.splice(saveAt, 2)[1];
 const names = args.length ? args : Object.keys(RECORDED_GAMES);
@@ -38,14 +47,15 @@ for (const name of names) {
       }
     };
     capture();
-    if (replayExisting || (saveDir && id.startsWith('six-'))) {
-      const save = replayExisting
+    if (replayExisting || resuming || (saveDir && id.startsWith('six-'))) {
+      const save = replayExisting || resuming
         ? JSON.parse(gunzipSync(readFileSync(`test/fixtures/games/${id}.json.gz`)).toString()) as RecordedGame
         : JSON.parse(readFileSync(`${saveDir}/${id.slice(4)}.save.json`, 'utf8'));
-      if (!replayExisting && save.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible input save');
+      if (!replayExisting && !resuming && save.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible input save');
       // Rebuild with current rules. Never accept old state bytes or skip a rejected command.
       // Driver memory starts empty, as it does when loading a player command log.
-      if (replayExisting) fixture.source += `; command replay from ${save.schemaVersion}`;
+      if (replayExisting || resuming) fixture.source += `; command replay from ${save.schemaVersion}`;
+      if (resumeCommand !== undefined) fixture.source += `; new bot decisions after command ${resumeCommand}`;
       // The saved config is authoritative, including omitted default persona fields.
       fixture.config = save.config;
       const replayed = createGame(save.config);
@@ -54,8 +64,10 @@ for (const name of names) {
       fixture.positions = [];
       capture();
       for (const command of save.log) {
+        if (resumeTurn !== undefined && game.state.turn >= resumeTurn) break;
+        if (resumeCommand !== undefined && game.log.length >= resumeCommand) break;
         const result = dispatch(game, command);
-        if (!result.ok) throw new Error(`${id}: refused saved command ${game.log.length}: ${result.error}`);
+        if (!result.ok) throw new Error(`${id}: turn ${game.state.turn}, refused saved command ${game.log.length}: ${result.error}`);
         capture();
       }
       if (replayExisting && save.schemaVersion === SCHEMA_VERSION) {
@@ -66,7 +78,10 @@ for (const name of names) {
           if (previous?.snapshot === position.snapshot) position.memory = previous.memory;
         }
       }
-    } else {
+    }
+    if (resumeTurn !== undefined && game.state.turn !== resumeTurn) throw new Error(`${id}: saved commands do not reach turn ${resumeTurn}`);
+    if (resumeCommand !== undefined && game.log.length !== resumeCommand) throw new Error(`${id}: saved commands do not reach command ${resumeCommand}`);
+    if ((!replayExisting && !(saveDir && id.startsWith('six-'))) || resuming) {
       const last = Math.max(...spec.turns);
       while (game.state.turn < last && game.state.winnerId === null) {
         const before = game.state.turn;
@@ -78,7 +93,13 @@ for (const name of names) {
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
       }
     }
-    if (fixture.positions.length !== spec.turns.length) throw new Error(`${id}: game ended before all required positions`);
+    if (fixture.positions.length !== spec.turns.length) {
+      const partial = `test/fixtures/games/${id}.partial.json.gz`;
+      writeFileSync(partial, gzipSync(JSON.stringify({ ...fixture, terminal: {
+        turn: game.state.turn, winnerId: game.state.winnerId, snapshot: snapshotState(game.state), memory: readHarnessMemory(game.state),
+      } }), { level: 9 }));
+      throw new Error(`${id}: winner ${game.state.winnerId} at turn ${game.state.turn}, before all required positions; saved ${partial}`);
+    }
     const path = `test/fixtures/games/${id}.json.gz`;
     writeFileSync(`${path}.tmp`, gzipSync(JSON.stringify(fixture), { level: 9 }));
     renameSync(`${path}.tmp`, path);

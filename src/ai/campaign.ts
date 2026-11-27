@@ -524,6 +524,7 @@ export function campaignTarget(
       if (distance < nearest) nearest = distance;
     }
     if (!Number.isFinite(nearest)) continue;
+    if (enemy.work?.projection?.cityId === city.id) return { city, distance: nearest };
     const garrison = defendersAt(state, enemy.id, city);
     if (
       best === null ||

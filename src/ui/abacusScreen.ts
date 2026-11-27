@@ -208,6 +208,8 @@ interface AbacusScreenOptions {
    * leaves the plate plain.
    */
   age?: () => number;
+  /** The current Great Work controls, rebuilt with the public standings. */
+  work?: () => HTMLElement;
 }
 
 /** Two DOM labels per rod: the name at the earned end, the tally at the waiting end. */
@@ -459,6 +461,8 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
    */
   function drawRegister(table: readonly AbacusRow[]): void {
     register.replaceChildren();
+    const work = options.work?.();
+    if (work) register.append(work);
     const threshold = BEAD_RULES.threshold;
 
     // **The wager band, above the rods** (batch G2). The order on the sheet is

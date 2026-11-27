@@ -92,7 +92,7 @@ describe('the generic Orders sheet', () => {
     const cards = sheetCards(commonSheet);
     const generic = COMMON.filter((id) => orderDef(id).decks.length === 0);
     const all = new Map(generic.map((id) => [orderDef(id).name, id] as const));
-    expect(new Set(cards.map((card) => card.band))).toEqual(new Set([0, 1, 2, 3, 4]));
+    expect(new Set(cards.map((card) => card.band))).toEqual(new Set([0, 1, 2, 3, 4, 5]));
     expect(new Set(cards.map((card) => card.name)).size).toBe(cards.length);
     for (const card of cards) {
       const id = all.get(card.was ?? card.name);

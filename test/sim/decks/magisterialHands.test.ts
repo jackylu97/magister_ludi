@@ -336,7 +336,7 @@ describe('the seams of the hand', () => {
 
   it('pays a great person on the draft through the one routine a rider uses', () => {
     const cities = code(SOURCES['../../../src/sim/cities.ts']!);
-    const raise = /export function raiseOnDraft\([\s\S]*?\n\}/.exec(cities)?.[0] ?? '';
+    const raise = /export function payImmediateGrants\([\s\S]*?\n\}/.exec(cities)?.[0] ?? '';
     expect(raise).toContain("grantGreatPersonOffer(state, player, grant.family ?? 'any')");
   });
 });

@@ -233,5 +233,5 @@ it('describes the yield threshold, Scaler rule, and draft completion', () => {
   expect(words(GILDED)).toContain('makes at least 1 gold');
   expect(words(MEMORY)).toContain('your Scalers gain twice as much each time');
   expect(words(MEMORY)).toContain('if you own a Scaler');
-  expect(words(RAISING)).toContain('each town completes its current unit or building, except wonders and the Magnum Opus');
+  expect(words(RAISING)).toContain('each town completes its current unit or building, except wonders');
 });

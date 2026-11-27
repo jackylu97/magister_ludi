@@ -711,7 +711,7 @@ describe('a soldier while an empire holds the siege of the Opus', () => {
     town.population = 6;
     town.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
     state.players[1]!.techsResearched.push('siegecraft');
-    give(state, 1, [{ kind: 'rule', rule: 'opusSiege' }] as unknown as CardEffect[]);
+    give(state, 1, [{ kind: 'rule', rule: 'siegeProductionBlock' }] as unknown as CardEffect[]);
     // Two soldiers on opposite hexes of the ring deny every hex of it, and the
     // second one's step is what closes the siege.
     const ring = neighborTiles(state.map, tileHex(at(state, town.col, town.row)));

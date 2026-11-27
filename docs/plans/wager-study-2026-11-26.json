@@ -1,0 +1,45 @@
+{
+  "policy": {
+    "name": "great-work-5436cc41-default-personas"
+  },
+  "trainingSeeds": [
+    160,
+    166,
+    172
+  ],
+  "heldOutSeeds": [
+    320,
+    326,
+    332
+  ],
+  "boards": [
+    {
+      "sizeName": "standard",
+      "seatCount": 3
+    },
+    {
+      "sizeName": "standard",
+      "seatCount": 6
+    }
+  ],
+  "leaders": [
+    "alexanderTheGreat",
+    "genghisKhan",
+    "joan",
+    "mehmedTheConqueror",
+    "qinShiHuang",
+    "pachacuti",
+    "jayavarmanVII",
+    "nezahualcoyotl",
+    "cyrusTheGreat",
+    "mansaMusa",
+    "cleopatra",
+    "lorenzoDeMedici",
+    "harunAlRashid",
+    "justinian",
+    "sejongTheGreat",
+    "ibnBattutaOfTangier"
+  ],
+  "turnLimit": 240,
+  "stopAfterWagers": true
+}

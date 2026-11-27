@@ -1,3 +1,5 @@
+import { projectionError } from '../../../src/sim/greatWork';
+import { ready } from '../greatWorkHelpers';
 /**
  * **Scientific batch S9, the army and the Opus**
  * (`docs/plans/scientific-build-triage.md`, the S9 section and readings 9, 11
@@ -16,7 +18,7 @@
  *         owner's age in hand;
  *       - the combat condition `nearLearning` (`standingInOwnTown` was
  *         The Soldier-Scholars' and left with that clause in batch DS2);
- *       - the `opusBreach` rule and the blow that takes hammers off an Opus;
+ *       - the `workBreach` rule and the blow that takes hammers off an Opus;
  *       - the `opusEarly` door and the Opus's completion hold;
  *       - the `closedBook` record on the state and the refusal it brings;
  *       - the `opusCost` commission figure, a reward toward the Opus, and the
@@ -28,7 +30,6 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { type BuildingId } from '../../../src/sim/buildingData';
 import { applyCombat, cityMaxHp, previewCombat } from '../../../src/sim/combat';
 import {
   foundCityAt,
@@ -38,7 +39,6 @@ import { type Tile, createMap, getTileAt, raiseImprovement } from '../../../src/
 import { makeRng } from '../../../src/sim/rng';
 import {
   type City,
-  type EarnedBead,
   type GameState,
   type Unit,
   bumpRevision,
@@ -53,13 +53,10 @@ import {
 } from '../../../src/sim/statecraft';
 import { type CardType, type OrderId, type OrderRarity, orderDef, orderIsDealt } from '../../../src/sim/statecraftData';
 import {
-  buildError,
   explainTechCost,
   foldTechCost,
   settleResearch,
 } from '../../../src/sim/tech';
-import { BEAD_GRANT_IDS, beadGrantDef } from '../../../src/sim/beadData';
-import { BEAD_RULES } from '../../../src/sim/beadData';
 import { type TechId } from '../../../src/sim/techData';
 
 import { resetVisibility } from '../../../src/sim/visibility';
@@ -148,18 +145,7 @@ function person(state: GameState, playerId: number, col: number, row: number, wh
 }
 
 /** A full rod of beads, of a row whose boon pays no lasting step. */
-function fillRod(state: GameState, playerId: number): void {
-  const id = BEAD_GRANT_IDS.find(id => id === "theWagerOfThePurse")!;
-  const family = beadGrantDef(id).family;
-  const rod: EarnedBead[] = Array.from({ length: BEAD_RULES.threshold }, () => ({
-    id,
-    kind: 'grant' as const,
-    family,
-    turn: 1,
-  }));
-  playerById(state, playerId)!.beads = rod;
-  bumpRevision(state);
-}
+
 
 /** Completes a technology through the one completion routine, with exactly its price banked. */
 function complete(state: GameState, playerId: number, tech: TechId): void {
@@ -184,7 +170,6 @@ function said(id: OrderId): string[] {
   return describeCard(id).map((clause) => stripRefs(clause.text));
 }
 
-const OPUS: BuildingId = 'theMagnumOpus';
 
 // --- the rows --------------------------------------------------------------------
 
@@ -237,14 +222,14 @@ describe('the rows', () => {
       [
         "Charter",
         "opens Ciphers for you to research",
-        "with Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin the Magnum Opus for 10 turns",
+        "with Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin Projection for 10 turns",
       ]
     `);
     // Batch DS6 cut the +5 strength against cities.
     expect(said('theBreachingBatteries')).toEqual([
       'Charter',
       'opens Sapping for you to research',
-      'with Sapping, each blow your siege units land on a city building the Magnum Opus removes 5% of the production banked toward it',
+      'with Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner\'s unfinished stage',
     ]);
     expect(said('scientificTheSoldierScholars')).toEqual([
       '+2 science in every city per combat unit standing there',
@@ -352,7 +337,7 @@ describe('The Soldier-Scholars (reading 9)', () => {
 // --- the Opus ------------------------------------------------------------------------
 
 describe('The Breaching Batteries (reading 52)', () => {
-  it('gives siege units no strength since batch DS6, and each blow takes 5% of the banked Opus', () => {
+  it('removes five percent of unfinished Work progress after a siege hit', () => {
     const state = bench();
     playerById(state, 0)!.charteredTechs.push('sapping');
     learn(state, 0, 'sapping');
@@ -370,14 +355,16 @@ describe('The Breaching Batteries (reading 52)', () => {
     expect(first.ok).toBe(true);
     expect(target.hammerBasket).toBe(400);
     // Raising the Opus, a blow takes a twentieth of what is banked, floored.
-    target.queue = [{ kind: 'building', id: OPUS }];
+    target.queue = [{ kind: 'project', id: 'greatWork' }];
+    state.players[1]!.work = { points: 6400 + 410, boons: [] };
     target.hammerBasket = 410;
     bumpRevision(state);
     const second = createUnit(state, 0, 'catapult', 6, 5);
     seeAll(state);
     const blow = applyCombat(state, second.id, { col: 8, row: 4 });
     expect(blow.ok).toBe(true);
-    expect(target.hammerBasket).toBe(410 - 20);
+    expect(state.players[1]!.work!.points).toBe(6400 + 390);
+    expect(target.hammerBasket).toBe(410);
     if (blow.ok) expect(blow.outcome.opusLoss).toEqual({ cityId: target.id, hammers: 20 });
     // A melee unit is not a siege unit, and takes nothing. The walls are
     // mended first, so the blow is not the one that takes the town.
@@ -387,32 +374,32 @@ describe('The Breaching Batteries (reading 52)', () => {
     seeAll(state);
     const melee = applyCombat(state, sword.id, { col: 8, row: 4 });
     expect(melee.ok).toBe(true);
-    expect(target.hammerBasket).toBe(390);
+    expect(state.players[1]!.work!.points).toBe(6400 + 390);
   });
 });
 
 describe('The Closed Book (reading 50)', () => {
   it('writes its record when the holder completes Alchemy first, and refuses the others for ten turns', () => {
     const state = bench();
-    town(state, 0, 4, 4);
+    const home = town(state, 0, 4, 4);
     const rivalTown = town(state, 1, 12, 4);
-    fillRod(state, 1);
+    ready(state, 1);
     learn(state, 0, 'ciphers');
     state.turn = 40;
     complete(state, 0, 'alchemy');
     expect(state.closedBook).toEqual({ playerId: 0, turn: 40, until: 50 });
-    expect(buildError(state, 1, 'building', OPUS, rivalTown)).toMatch(/Closed Book/);
+    expect(projectionError(state, 1, rivalTown.id)).toMatch(/Closed Book/);
     // The holder itself is never refused by it.
-    fillRod(state, 0);
-    expect(buildError(state, 0, 'building', OPUS)).toBeNull();
+    ready(state, 0);
+    expect(projectionError(state, 0, home.id)).toBeNull();
     // On the tenth turn after, the door opens again.
     state.turn = 50;
     bumpRevision(state);
-    expect(buildError(state, 1, 'building', OPUS, rivalTown)).toBeNull();
+    expect(projectionError(state, 1, rivalTown.id)).toBeNull();
     // And an empire that knows Alchemy is never refused by it.
     state.turn = 45;
     learn(state, 1, 'alchemy');
-    expect(buildError(state, 1, 'building', OPUS, rivalTown)).toBeNull();
+    expect(projectionError(state, 1, rivalTown.id)).toBeNull();
   });
 
   it('writes nothing when the card is not seated, or when the holder is second', () => {

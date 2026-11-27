@@ -81,6 +81,7 @@ const deferred = (id: OrderId): boolean => !orderIsDealt(id) && !isRetired(id);
  */
 const KNOWN_KINDS = new Set<CardEffectKind>([
   'pays',
+  'greatWorkBonus',
   'percentYields',
   'productionBonus',
   'rulePercent',
@@ -229,8 +230,8 @@ describe('the Magisterial deck', () => {
     // Batch DS1 (`docs/plans/deck-simplification-2026-11-10.md`) retired seven
     // live rows and moved Civic Granaries and Commission: The Eighth Wonder
     // from Tier 0 to Tier I.
-    expect(MAGISTERIAL).toHaveLength(72);
-    expect(MAGISTERIAL.filter(live)).toHaveLength(72);
+    expect(MAGISTERIAL).toHaveLength(73);
+    expect(MAGISTERIAL.filter(live)).toHaveLength(73);
     expect(MAGISTERIAL.filter(deferred)).toHaveLength(0);
     expect(MAGISTERIAL.filter(isRetired)).toHaveLength(0);
     for (const id of MAGISTERIAL.filter(isRetired)) {
@@ -238,7 +239,7 @@ describe('the Magisterial deck', () => {
     }
     // The rows the sheet lists, by band: Tiers 0 to IV.
     const kept = MAGISTERIAL.filter((id) => !isRetired(id)).map((id) => orderDef(id).band);
-    expect(BANDS.map((band) => kept.filter((b) => b === band).length)).toEqual([8, 17, 23, 14, 10]);
+    expect(BANDS.map((band) => kept.filter((b) => b === band).length)).toEqual([8, 17, 23, 14, 10, 1]);
   });
 
   it('gives every row an id nothing else in the eight files uses', () => {
@@ -484,7 +485,7 @@ const sheetFiles = import.meta.glob('../../../docs/decks/magisterial.md', {
 const SHEET = Object.values(sheetFiles)[0] as string;
 
 /** The sheet's tier headings, which are the bands. */
-const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4 };
+const TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4, V: 5 };
 
 /** How a sheet row relates to the data: the first word of its Status cell. */
 type SheetStatus = 'implemented' | 'modify' | 'add';
@@ -560,7 +561,7 @@ function sheetCards(): SheetCard[] {
   const cards: SheetCard[] = [];
   let band: Band | null = null;
   for (const line of SHEET.slice(start + 1).split('\n')) {
-    const heading = /^## Tier (0|I|II|III|IV)$/.exec(line);
+    const heading = /^## Tier (0|I|II|III|IV|V)$/.exec(line);
     if (heading) {
       band = TIERS[heading[1]!]!;
       continue;
@@ -776,7 +777,7 @@ describe('the Magisterial deck: the sheet of record', () => {
     // Chapels, The Festival Calendar and The Penitents' Roll to the shared
     // file, and the merge of the two batches added them here. Batch DS1
     // retired seven rows of the tier tables and four shared rows.
-    expect(sheet).toHaveLength(72);
+    expect(sheet).toHaveLength(73);
     expect(shared).toHaveLength(23);
   });
 
@@ -787,7 +788,7 @@ describe('the Magisterial deck: the sheet of record', () => {
     // four of batch MG9, the three of batch MG10, the one each of batches
     // MG11, MG12 and MG13, the two each of batches MG14 and MG15, and the
     // one of batch MG16: 71. Batch DS1 retired seven.
-    expect(LISTED).toHaveLength(72);
+    expect(LISTED).toHaveLength(73);
     for (const id of MAGISTERIAL) {
       const def = orderDef(id);
       if (isRetired(id)) expect(def.type, id).toBeUndefined();

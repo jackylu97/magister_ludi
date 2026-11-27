@@ -448,6 +448,7 @@ export const AGE_NAMES: Readonly<Record<TechAge, string>> = {
   2: 'Heroes',
   3: 'Empire',
   4: 'Cathedrals',
+  5: 'The Great Work',
 };
 
 /** "The Age of Empire": an age by its name. */

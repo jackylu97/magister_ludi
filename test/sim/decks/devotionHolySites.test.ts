@@ -1,3 +1,4 @@
+import { explainGreatWorkContribution, foldGreatWorkContribution } from '../../../src/sim/greatWork';
 /**
  * **The holy sites, the Opus and the authority capstone** (batch DV7 of
  * `docs/plans/devotion-themes-triage.md`). `devotion.test.ts` checks the rows
@@ -130,7 +131,7 @@ describe('the four rows', () => {
   it('prints every row through the describers in plain words', () => {
     expect(words(ANCHORITES)).toEqual(['raising a further holy site costs 1 charge']);
     expect(words(INTERDICT)).toEqual([
-      'a rival city that follows your religion adds no production toward a Magnum Opus',
+      'a rival city that follows your religion sends no points from its Great Work project',
     ]);
     expect(words(CALIPHATE)).toEqual(['the authority a devout city costs is 1']);
   });
@@ -265,10 +266,36 @@ describe('The Interdict', () => {
     const rival = town(state, 1, 16, 6, 6);
     religionAt(state, home, follows ? [home, rival] : [home]);
     rival.queue = [{ kind: 'building', id: OPUS }];
+    rival.buildings.push('library');
+    home.buildings.push('library');
     home.queue = [{ kind: 'building', id: OPUS }];
     bumpRevision(state);
     return { state, home, rival };
   }
+
+  it('blocks points from a following foreign city without removing its other yields', () => {
+    const { state, home, rival } = rivalOpus();
+    state.players[0]!.techsResearched.push('alchemy');
+    const project = { kind: 'project', id: 'greatWork', workYield: 'science' } as const;
+    const gross = foldCity(state, rival, [], null);
+    slot(state, 0, INTERDICT);
+    const lines = explainGreatWorkContribution(state, rival, gross, project);
+    expect(foldGreatWorkContribution(lines)).toBe(0);
+    expect(gross.science).toBeGreaterThan(0);
+    expect(lines).toContainEqual(expect.objectContaining({ source: 'Order · The Interdict', points: -gross.science }));
+    const net = foldCity(state, rival, [], project);
+    expect(net.science).toBe(0);
+    expect(net.production).toBe(0);
+    expect(net.culture).toBe(gross.culture);
+    expect(net.gold).toBe(gross.gold);
+    expect(foldGreatWorkContribution(explainGreatWorkContribution(state, home,
+      foldCity(state, home, [], null), project))).toBeGreaterThan(0);
+    const unfollowed = rivalOpus(false);
+    unfollowed.state.players[0]!.techsResearched.push('alchemy');
+    slot(unfollowed.state, 0, INTERDICT);
+    expect(foldGreatWorkContribution(explainGreatWorkContribution(unfollowed.state,
+      unfollowed.rival, foldCity(unfollowed.state, unfollowed.rival, [], null), project))).toBeGreaterThan(0);
+  });
 
   it('holds a rival town’s production on the Opus at nothing, in one line that names the card', () => {
     const { state, rival } = rivalOpus();

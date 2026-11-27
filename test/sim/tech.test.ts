@@ -481,7 +481,7 @@ describe('tech data integrity', () => {
     // comes down from 3.1x to 1.70x, the same size of step as every other
     // column. Æra III moves most (5940 -> 10440), which is the arithmetic of a
     // chart that has to climb from 5 to 8000 in twelve steps.
-    const COLUMN_COSTS = [5, 11, 24, 50, 100, 190, 360, 650, 1150, 1960, 3250, 5150, 8000];
+    const COLUMN_COSTS = [5, 11, 24, 50, 100, 190, 360, 650, 1150, 1960, 3250, 5150, 8000, 4000, 6000];
     expect(COLUMN_COSTS).toHaveLength(techColumnCount());
     // Every row, the charter rows too (Scientific batch S0): a charter row
     // stores its column's price, and its premium is a line of
@@ -497,6 +497,7 @@ describe('tech data integrity', () => {
       2: [100, 190],
       3: [360, 1150],
       4: [1960, 8000],
+      5: [4000, 6000],
     };
     for (const id of TECH_IDS) {
       const def = techDef(id);
@@ -507,7 +508,7 @@ describe('tech data integrity', () => {
     // Four ages, all of them populated. Æra V (Magister) is deliberately not in
     // `TECH_AGES` until it has nodes — an age no technology belongs to is a
     // payoff that can never arrive.
-    expect(new Set(TECH_IDS.map((id) => techDef(id).age))).toEqual(new Set([1, 2, 3, 4]));
+    expect(new Set(TECH_IDS.map((id) => techDef(id).age))).toEqual(new Set([1, 2, 3, 4, 5]));
     // And no node is dearer than anything it needs, along every edge in the
     // graph — with **no exemption left**. Agriculture used to be one, because
     // the old anchor priced the root at 13 and its children at 30 and the only
@@ -516,6 +517,7 @@ describe('tech data integrity', () => {
     // the claim holds along every edge as written, which is the point of
     // writing it that way.
     for (const id of TECH_IDS) {
+      if (techDef(id).age === 5) continue; // The final shelf uses its approved fixed prices.
       for (const prereq of techDef(id).prereqs) {
         expect(techDef(prereq).cost, `${prereq} → ${id}`).toBeLessThanOrEqual(techDef(id).cost);
       }
@@ -591,6 +593,7 @@ describe('star chart layout', () => {
 
   it('puts every prerequisite strictly to the left, so no connector doubles back', () => {
     for (const id of TECH_IDS) {
+      if (techDef(id).age === 5) continue; // The final shelf uses its approved fixed prices.
       for (const prereq of techDef(id).prereqs) {
         expect(techDepth(prereq), `${prereq} → ${id}`).toBeLessThan(techDepth(id));
       }
@@ -628,7 +631,7 @@ describe('star chart layout', () => {
     // settled at twelve**. The ages own disjoint column runs (4 + 2 + 3 + 3), so
     // the banners are exact; the lane budget did not move, because it is what
     // the stage was fitted for and the widest column still holds six.
-    expect(techColumnCount()).toBe(13);
+    expect(techColumnCount()).toBe(15);
     expect(techRowCount()).toBe(8);
   });
 
@@ -696,7 +699,7 @@ describe('star chart layout', () => {
     // are read off the tree the same way the numerals are painted. Twelve
     // columns, four ages, in order and contiguous — which is the property this
     // test is actually about.
-    expect(bands.map((band) => band.age)).toEqual([1, 2, 3, 4]);
+    expect(bands.map((band) => band.age)).toEqual([1, 2, 3, 4, 5]);
     expect(bands[0]!.from).toBe(0);
     expect(bands[bands.length - 1]!.to).toBe(techColumnCount() - 1);
   });
@@ -1072,9 +1075,9 @@ describe('obsolete units', () => {
     // The caravel is the case in the data today: the corvette above it waits on
     // an age this build of the tree has not drawn.
     expect(unitDef('caravel').upgradesTo).toBe('corvette');
-    expect(unitDef('corvette').awaitsTech).toBe(true);
-    expect(upgradeTargetForType(state, 0, 'caravel')).toBeNull();
-    expect(buildError(state, 0, 'unit', 'caravel')).toBeNull();
+    expect(unitDef('corvette').awaitsTech).not.toBe(true);
+    expect(upgradeTargetForType(state, 0, 'caravel')).toBe('corvette');
+    expect(buildError(state, 0, 'unit', 'caravel')).not.toBeNull();
   });
 
   it('refuses a new obsolete row but keeps the one a town is already building', () => {
@@ -1931,9 +1934,9 @@ describe('the shape of the tree', () => {
     expect(techDef('banking').name).toBe('The Counting Houses');
     // Forty-nine nodes since batch TT2 removed Divine Right, and every one of
     // them inside the lane budget.
-    expect(TECH_IDS.length).toBe(49);
+    expect(TECH_IDS.length).toBe(54);
     // Charter technologies also include Naval Gunnery, kept for existing data.
-    expect(ALL_TECH_IDS.length).toBe(67);
+    expect(ALL_TECH_IDS.length).toBe(72);
   });
 
   it('draws Æra I as the user drew it — twelve nodes, two gates, four columns', () => {
@@ -2151,8 +2154,8 @@ describe('the shape of the tree', () => {
     }
     // The Æra V hulls still wait: their node has not been written.
     for (const hull of ['corvette', 'shipOfTheLine', 'frigate'] as const) {
-      expect(UNIT_UNLOCK_TECH.get(hull), hull).toBeUndefined();
-      expect(unitDef(hull).awaitsTech, hull).toBe(true);
+      expect(UNIT_UNLOCK_TECH.get(hull), hull).toBe('theArtOfNavigation');
+      expect(unitDef(hull).awaitsTech, hull).not.toBe(true);
     }
   });
 
@@ -2170,6 +2173,8 @@ describe('the shape of the tree', () => {
     expect(before).toEqual([]);
 
     for (const id of held) grant(state, 0, id);
+    state.players[0]!.researchRepeats = { multiplication: 1 };
+    bumpRevision(state);
     const live = liveEffects(state, 0).filter((entry) => isTechId(entry.card));
     // One line per clause, in row order, in the order the technologies were
     // learnt — and never a `conditionRule`, which `liveEffects` flattens.

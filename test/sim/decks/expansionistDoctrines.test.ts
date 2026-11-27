@@ -1,3 +1,4 @@
+import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
 /**
  * **Doctrine batch DT2: Expansionist's Doctrines that need no new shape**
  * (`docs/plans/doctrines-build-triage.md`). `expansionist.test.ts` holds the rows
@@ -721,7 +722,7 @@ describe('The Cathedral Lodges', () => {
     expect(hexPays(state, city, 6, 5)).toEqual(farm);
   });
 
-  it('gives a town with a Manufactory +30% toward wonders and the Magnum Opus, and nothing else', () => {
+  it('gives a town with a Manufactory +30% toward wonders and Great Work points, and nothing else', () => {
     const state = bareState(24, 10);
     const works = town(state, 5, 5, 4);
     const other = town(state, 16, 5, 4);
@@ -730,19 +731,19 @@ describe('The Cathedral Lodges', () => {
     expect(state.tileOwner[tileIndex(state.map, 5, 4)]).toBe(works.id);
     hold(state, 'theCathedralLodges');
     const lodges = (city: City, item: Parameters<typeof productionModifiers>[2]): number =>
-      productionModifiers(state, city, item)
+      (item?.kind === 'project' ? cardGreatWorkBonuses(state, city) : productionModifiers(state, city, item))
         .filter((line) => line.card === 'theCathedralLodges')
         .reduce((sum, line) => sum + line.percent, 0);
     const wonder = { kind: 'building', id: 'pyramids' } as never;
-    const opus = { kind: 'building', id: 'theMagnumOpus' } as never;
+    const work = { kind: 'project', id: 'greatWork' } as never;
     const monument = { kind: 'building', id: 'monument' } as never;
     const warrior = { kind: 'unit', id: 'warrior' } as never;
     expect(lodges(works, wonder)).toBe(30);
-    expect(lodges(works, opus)).toBe(30);
+    expect(lodges(works, work)).toBe(30);
     expect(lodges(works, monument)).toBe(0);
     expect(lodges(works, warrior)).toBe(0);
     expect(lodges(other, wonder)).toBe(0);
-    expect(lodges(other, opus)).toBe(0);
+    expect(lodges(other, work)).toBe(0);
   });
 });
 

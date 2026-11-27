@@ -232,7 +232,9 @@ import {
 // on it: `wants.ts` stands on this file.
 import { type TownFolds, townFolds } from './townFolds';
 
-import { BEAD_RULES } from '../sim/beadData';
+import { GREAT_WORK } from '../sim/greatWorkData';
+import { greatWorkProgress, explainGreatWorkContribution, foldGreatWorkContribution } from '../sim/greatWork';
+import { readEmpireRates } from '../sim/readings';
 import { BUILDING_IDS, type BuildingId, buildingDef } from '../sim/buildingData';
 import {
   buildingProductionCost,
@@ -1097,8 +1099,7 @@ function readNodeGifts(ctx: ValueContext, node: TechId, levy: LevyReading, folds
   // own clock is the reading and this term withdraws. Off at nought, so the
   // node prints exactly what it printed before the row existed.
   if (ai.research.doorValue > 0 && !opusOpen(ctx.state)) {
-    const opus = opusRow();
-    if (opus !== null && gatingTech('building', opus) === node) {
+    if (node === GREAT_WORK.openingTech) {
       flat.push({
         label: 'the door to the great work, while nobody in the world holds it',
         value: ai.research.doorValue,
@@ -2281,333 +2282,124 @@ interface RaceRival {
 }
 
 /**
- * **The bead race, as a chain** — batch 5 of `docs/bot-priorities.md`, and the
- * spec's last template: *"the bead race and the Opus as chains with huge terminal
- * values and honest delays — they take the book over in the late game because the
- * numbers say so, not because a rule fires."*
- *
- * The shape is `techChain`'s and `expansionChain`'s, one goal further out:
- *
- *   · the **terminal value** is `weights.victory` — the game, and there is only
- *     one of it;
- *   · the **delay** is the whole road from here to a closed great work: the beads
- *     the rod is still short of, at this seat's own bead rate; the road to the
- *     technology that opens the work, when nobody in the world holds it; and the
- *     twelve hundred hammers of the raising itself in the busiest town. The rod
- *     and the road fill *together* — an empire researches while it earns — so the
- *     two are a maximum rather than a sum, and the raising follows both;
- *   · the **intermediate payoffs** are the beads still owed, at `weights.bead`
- *     each, discounted for the turns the rod takes to fill. The existing weights
- *     keep their meaning exactly: a bead is worth what the table has always said
- *     a bead is worth, and what batch 5 adds is *when* it arrives.
- *
- * **The null half is the point.** A seat far from the race prices the whole thing
- * at nothing and prints why: twenty beads owed at a bead every thirty turns is
- * six hundred turns against a forty-turn horizon, so the terminal discounts to
- * zero, the bead line discounts to zero, and no candidate anywhere carries a
- * race term. Nothing about the early game moves, which is exactly what the
- * acceptance measures.
- *
- * **Two readings decide how loud the chain is**, and both are written down here
- * because both are choices:
- *
- *   · **the rate is crude, deliberately.** Beads are *lumpy* — a quest answered,
- *     a first taken, a node that pays one — and nothing in this bot can forecast
- *     which of twenty-five cards a board will hand a seat. So the rate is the
- *     seat's own record: beads earned over turns played, floored at one bead a
- *     horizon so an empire that has earned none is treated as slow rather than as
- *     never arriving. It under-reads a seat that has just entered a new age (a
- *     fresh hand of cards it has not answered yet) and over-reads one that took
- *     three firsts in the opening. An honest forecast would need a model of the
- *     deck, and a guess dressed as a forecast is worse than a crude average that
- *     says it is one.
- *   · **when the race is open, the planning horizon stops applying.** While no
- *     empire holds the closing technology the race is one plan among many and is
- *     discounted like any other, `(H − delay)/H`. The turn somebody reaches it
- *     (`opusOpen`) the race is *on*: the game now ends when a work is finished
- *     rather than when a horizon runs out, so the only clock that matters is the
- *     nearest rival's. The chain stops discounting by H entirely and asks one
- *     question instead — **can this empire get there first?** If it can, the
- *     curtain is worth the whole of `weights.victory`; if it cannot, it is worth
- *     nothing and says so. That is the batch's one deliberate departure from the
- *     brief, which suggested `min(H, the rival's close)`: clamping the live-race
- *     horizon at forty turns would let the *planning* horizon kill a race an
- *     empire is comfortably winning, which is the thing an open race is supposed
- *     to stop doing.
- *
- * **Out of reach is a printed zero.** The winner is whoever *finishes* the work
- * (`closeTheGreatWork`, schema 69), so a rival who would close first has the
- * game whatever this empire builds and however long its own rod is. The rods
- * used to enter this reading — a rival had to close first *and* hold more beads
- * when they did — and that half is gone with the rule it read: beads are the
- * door now, and a door somebody else has already walked through settles nothing
- * about who is behind them. The chain folds a `× 0` term naming the rival rather
- * than quietly reading low: a bot that keeps pouring hammers into a race it has
- * lost is the failure this clause exists to prevent, and a reader of the feed
- * should be able to see it decline.
+ * Forecast the shared bar, missing beads and Projection together. Beads and
+ * funding can progress in parallel. A rival's earlier forecast is a warning,
+ * not a zero value: capturing its Projection city can still prevent the win.
  */
 export interface BeadChain {
-  /** The row that closes the game, and the beads it asks for. */
-  opus: BuildingId;
+  project: ProjectId;
   threshold: number;
   held: number;
-  /** Beads still owed for the rod. Zero for an empire that may already begin. */
   needed: number;
-  /** Beads a turn, floored. Crude — see the interface docblock. */
   rate: number;
-  /** `needed ÷ rate` — the turns the rod takes to fill. */
   beadDelay: number;
-  /** The road to the technology that opens the work. Empty once the race is open. */
   road: TechId[];
   remainingBeakers: number;
   researchDelay: number;
-  /** The work's own hammers, and the turns the busiest town would take over them. */
-  hammers: number;
-  buildDelay: number;
-  /** `max(beadDelay, researchDelay) + buildDelay` — the whole road from here. */
+  points: number;
+  fundingRate: number;
+  fundingDelay: number;
   delay: number;
-  /** `opusOpen(state)` — somebody in the world holds the closing technology. */
   open: boolean;
-  /** The clock the race runs against: the rival's close while it is open, else H. */
   raceHorizon: number;
   rival: RaceRival | null;
-  /** True when a rival would close the work first. Folds a `× 0`. */
+  /** A rival currently has an earlier estimated finish. It can still be stopped. */
   lost: boolean;
-  /** True when a candidate of this race may fold the chain's share. */
   live: boolean;
-  /**
-   * The beads still owed **and** the raising — `needed + 1`, the things that have
-   * still to happen.
-   *
-   * There is no `steps` list beside it, and that is the one place this chain's
-   * shape differs from its two siblings: the outstanding events of a race are
-   * mostly **occasions** — a quest answered, a first taken — and an occasion is
-   * not a row a town can be told to raise. The one thing that *is* a row is the
-   * work itself, and `opus` names it. What the count is for is the share, and it
-   * is over events rather than rows for the reason `TechChain.stepsRemaining`
-   * counts raisings: a rod one bead short should hand the work half the race
-   * rather than a twentieth of it, which is what makes the race concentrate as
-   * it is run.
-   */
   stepsRemaining: number;
-  /** The fold of `terms`, and never anything else. */
   worth: number;
   terms: ValueTerm[];
 }
 
-/**
- * **The race, read off the board** — `null` only when no row on the table is the
- * finish line at all, which is the honest reading of a set of rules that has not
- * shipped one.
- *
- * Nothing is stored and nothing is remembered: the rod, the road and the rival
- * are all facts about `GameState`, which is principle 3 of the spec said for the
- * fifth time.
- */
-export function beadChain(state: GameState, player: Player, ctx: ValueContext): BeadChain | null {
-  const opus = opusRow();
-  if (opus === null) return null;
-  const ai = ctx.ai;
-  const def = buildingDef(opus);
-  const horizon = Math.max(1, ai.priorities.horizonTurns);
-  const threshold = Math.max(1, Math.floor(BEAD_RULES.threshold));
-
-  const held = player.beads.length;
+export function beadChain(state: GameState, player: Player, ctx: ValueContext): BeadChain {
+  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const progress = greatWorkProgress(state, player.id);
+  const threshold = GREAT_WORK.projectionBeads;
+  const held = progress.beads;
   const needed = Math.max(0, threshold - held);
   const rate = beadRate(held, state.turn, horizon);
   const beadDelay = needed / rate;
-
-  const open = opusOpen(state);
-  // **The road is owed only while the work is shut.** `worldUnlockTech` is a
-  // *world* gate — the first empire anywhere to reach it opens the row for
-  // everybody — so an empire whose rival has already reached it owes no beakers
-  // at all, and `opusOpen` is the one reading of that (`isUnlocked`' own).
-  const unlock = def.worldUnlockTech;
-  const owed =
-    open || unlock === undefined
-      ? { road: [] as TechId[], beakers: 0, delay: 0 }
-      : researchRoad(state, player, ctx, unlock);
-  // **The folded price** (batch P1), asked of this empire: the Opus is a
-  // once-per-empire row, so what it costs to raise is a fact about how many
-  // towns this realm holds and never the row's own figure — which the row no
-  // longer carries at all.
-  const hammers = buildingProductionCost(opus, state, player.id);
-  const buildDelay = Math.ceil(hammers / Math.max(1, ctx.bestProduction));
-  // The rod and the road fill together: an empire earns beads while it researches,
-  // so what it waits for is the later of the two, and then the raising.
-  const delay = Math.max(beadDelay, owed.delay) + buildDelay;
-
-  const rival = leadingRival(state, player, threshold, horizon, buildDelay);
-  const raceHorizon = open ? (rival === null ? Number.POSITIVE_INFINITY : rival.close) : horizon;
-  const inTime = delay < raceHorizon;
-  // **Out of reach**, crudely and on public numbers: a rival that closes before
-  // this empire could has the game, full stop. One clause, because the rule is
-  // one clause since schema 69 — finishing the work wins it — and the tally
-  // comparison that used to sit beside this would now be a bot reading a rule
-  // the game does not have.
+  const open = progress.open;
+  const research = open ? { road: [] as TechId[], beakers: 0, delay: 0 }
+    : researchRoad(state, player, ctx, GREAT_WORK.openingTech);
+  const points = Math.max(0, progress.totalPoints - progress.points);
+  // Reuse the build planner's gross city readings. A running Work project
+  // removes its yield from normal income, so net income would under-read it.
+  const towns = townFolds(state, player);
+  let fundingRate = 0;
+  for (let index = 0; index < towns.towns.length; index++) {
+    const city = towns.towns[index]!;
+    const gross = towns.standing(index);
+    const best = Math.max(...(['production', 'science', 'culture'] as const).map(workYield =>
+      foldGreatWorkContribution(explainGreatWorkContribution(state, city, gross,
+        { kind: 'project', id: 'greatWork', workYield }))));
+    // Before the gate opens, the contribution reader correctly returns zero.
+    fundingRate += open ? best : Math.max(gross.production, gross.science, gross.culture);
+  }
+  const rates = readEmpireRates(state, player.id);
+  fundingRate += Math.max(0, rates.goldPerTurn ?? 0) * GREAT_WORK.pointsPerGold
+    + Math.max(0, rates.faithPerTurn ?? 0) * GREAT_WORK.pointsPerFaith;
+  const fundingDelay = Math.ceil(points / Math.max(1, fundingRate));
+  const delay = progress.projection ? Math.max(0, progress.projection.endsTurn - state.turn)
+    : Math.max(beadDelay, research.delay + fundingDelay) + GREAT_WORK.projectionTurns;
+  const rival = leadingRival(state, player, threshold, horizon, fundingRate);
+  const raceHorizon = open ? rival?.close ?? Number.POSITIVE_INFINITY : horizon;
   const lost = rival !== null && rival.close < delay;
-
-  const urgency: ValueTerm = open
-    ? {
-        label: inTime
-          ? `× 1 — the great work is open and nothing here waits on a horizon: ` +
-            `${round(delay)} turns to close it, ${rivalWords(rival)}`
-          : `× 0 — the great work is open and this empire is ${round(delay)} turns from closing it, ` +
-            `${rivalWords(rival)}`,
-        value: inTime ? 1 : 0,
-        op: 'mul',
-      }
-    : delayTerm(delay, ctx, 'the rod, the road to the work and the raising');
-
   const terms: ValueTerm[] = [
-    {
-      label: 'closing the great work — the realm that finishes it takes the game',
-      value: ai.weights.victory,
-    },
-    urgency,
+    { label: 'complete the Great Work and hold Projection', value: ctx.ai.weights.victory },
+    open ? { label: 'the fifth age is open', value: 1, op: 'mul' }
+      : delayTerm(delay, ctx, 'research, funding, beads and Projection'),
   ];
   if (needed > 0) {
-    const fills = delayTerm(beadDelay, ctx, 'the rod fills at this empire’s own pace');
-    terms.push({
-      label: `the ${needed} bead${needed === 1 ? '' : 's'} still owed for the rod`,
-      value: ai.weights.bead * needed * fills.value,
-      parts: [
-        { label: `${ai.weights.bead} a bead`, value: ai.weights.bead },
-        { label: `× ${needed} still owed`, value: needed, op: 'mul' },
-        fills,
-      ],
-    });
+    const fills = delayTerm(beadDelay, ctx, 'time to earn the missing beads');
+    terms.push({ label: `${needed} beads still needed`, value: ctx.ai.weights.bead * needed * fills.value,
+      parts: [{ label: 'value per bead', value: ctx.ai.weights.bead },
+        { label: 'missing beads', value: needed, op: 'mul' }, fills] });
   }
-  // Printed and folded at nothing, `expansionChain`'s two zero-valued labels one
-  // chain over: the road a reader of the feed wants to see, beside the numbers
-  // that were actually multiplied.
-  terms.push({
-    label:
-      `(${held} of ${threshold} beads at ${round(rate)} a turn — ${round(beadDelay)} turns; ` +
-      `${Math.round(owed.beakers)} beakers for the road — ${round(owed.delay)} turns; ` +
-      `${Math.round(hammers)} hammers in the busiest town — ${buildDelay} turns)`,
-    value: 0,
-  });
-  if (lost) {
-    terms.push({
-      label:
-        `× 0 — ${rival!.name} holds ${rival!.beads} beads and would close the work in ` +
-        `${round(rival!.close)} turns, before this empire could raise it`,
-      value: 0,
-      op: 'mul',
-    });
-  }
-
+  terms.push({ label: `${Math.round(points)} points at ${round(fundingRate)} per turn; `
+    + `${round(beadDelay)} turns for beads; ${GREAT_WORK.projectionTurns} turns for Projection`, value: 0 });
+  if (lost) terms.push({ label: `${rival!.name} could finish in ${round(rival!.close)} turns. Its Projection may need to be stopped.`, value: 0 });
   const worth = foldTerms(terms);
-  const stepsRemaining = needed + 1;
-  const live =
-    !lost && worth > 0 && (open ? inTime : delay <= horizon * Math.max(0, ai.priorities.raceLiveHorizons));
-
-  return {
-    opus,
-    threshold,
-    held,
-    needed,
-    rate,
-    beadDelay,
-    road: owed.road,
-    remainingBeakers: owed.beakers,
-    researchDelay: owed.delay,
-    hammers,
-    buildDelay,
-    delay,
-    open,
-    raceHorizon,
-    rival,
-    lost,
-    live,
-    stepsRemaining,
-    worth,
-    terms,
-  };
+  return { project: 'greatWork', threshold, held, needed, rate, beadDelay,
+    road: research.road, remainingBeakers: research.beakers, researchDelay: research.delay,
+    points, fundingRate, fundingDelay, delay, open, raceHorizon, rival, lost,
+    live: worth > 0 && (open || delay <= horizon * Math.max(0, ctx.ai.priorities.raceLiveHorizons)),
+    stepsRemaining: needed + (points > 0 ? 1 : 0) + (progress.projection ? 0 : 1), worth, terms };
 }
 
-/** The row that closes the game, read off the marker and never off a name. */
-function opusRow(): BuildingId | null {
-  for (const id of BUILDING_IDS) {
-    if (buildingDef(id).endsTheGame === true) return id;
-  }
-  return null;
-}
-
-/**
- * **Beads a turn** — earned over played, floored at one a horizon.
- *
- * Crude, and the interface docblock says why at length: beads are lumpy and
- * nothing here can forecast a deck. The floor is `savingRows`' bargain said once
- * more — an empire that has earned nothing is slow, not stationary — and it is
- * what keeps every division below finite.
- */
+/** A simple estimate from public history. The floor keeps an empty record finite. */
 function beadRate(beads: number, turn: number, horizon: number): number {
   return Math.max(beads / Math.max(1, turn), 1 / horizon);
 }
 
-/**
- * The rival nearest the finish line, over `realPlayers` in seat order — an
- * eliminated seat races nobody and the wild has no rod at all.
- *
- * Their raising is priced at **this** empire's build delay, which is the one
- * frankly optimistic line in the reading: what a rival's busiest town makes is a
- * sweep of towns this seat may not even have charted, and the alternative to a
- * stand-in is a second empire-wide reading per decision. Written down rather
- * than hidden.
- */
-function leadingRival(
-  state: GameState,
-  player: Player,
-  threshold: number,
-  horizon: number,
-  buildDelay: number,
-): RaceRival | null {
+/** Rivals' bars and Projections are public. Use our funding rate as an estimate. */
+function leadingRival(state: GameState, player: Player, threshold: number, horizon: number, fundingRate: number): RaceRival | null {
   let best: RaceRival | null = null;
   for (const other of realPlayers(state)) {
     if (other.id === player.id || other.eliminated) continue;
-    const beads = other.beads.length;
-    const rate = beadRate(beads, state.turn, horizon);
-    const close = Math.max(0, threshold - beads) / rate + buildDelay;
-    if (best === null || close < best.close) {
-      best = { playerId: other.id, name: seatName(state, other.id), beads, rate, close };
-    }
+    const progress = greatWorkProgress(state, other.id);
+    const rate = beadRate(progress.beads, state.turn, horizon);
+    const close = progress.projection ? Math.max(0, progress.projection.endsTurn - state.turn)
+      : Math.max(Math.max(0, threshold - progress.beads) / rate,
+        (progress.totalPoints - progress.points) / Math.max(1, fundingRate)) + GREAT_WORK.projectionTurns;
+    if (best === null || close < best.close) best = { playerId: other.id,
+      name: seatName(state, other.id), beads: progress.beads, rate, close };
   }
   return best;
 }
 
-/** What the nearest rival's clock reads, for a label. */
-function rivalWords(rival: RaceRival | null): string {
-  if (rival === null) return 'no rival could close it at all';
-  return `${rival.name} holds ${rival.beads} and could close it in ${round(rival.close)}`;
-}
-
-/** The three shapes of row that carry the race forward. See `raceTerm`. */
 type RaceRow =
   | { kind: 'building'; id: BuildingId }
   | { kind: 'project'; id: ProjectId }
   | { kind: 'tech'; id: TechId };
 
-/**
- * **Does this row pay a bead, or close the game?** — read off the row's own
- * markers, never against a name, which is the discipline `src/sim/` keeps and a
- * reader of the same tables has no business breaking.
- *
- * Three markers and no fourth: a building's `endsTheGame` or an `onComplete`
- * grant of a bead, a race project's `bead`, a node's `paysBead`. A quest or a
- * feat is *not* here and that is batch 5's one written-down non-delivery — a
- * count deed ("twelve cities of six citizens") would need the bot to evaluate
- * `beadCount` hypothetically against a row it has not built, which is the
- * per-candidate empire sweep the brief rules out everywhere else.
- */
+/** Use live row markers so retired victory buildings never attract production. */
 export function racePays(row: RaceRow): boolean {
   if (row.kind === 'building') {
     const def = buildingDef(row.id);
-    if (def.endsTheGame === true) return true;
-    return (def.onComplete ?? []).some((grant) => grant.grant === 'bead');
+    return def.retired !== true && (def.onComplete ?? []).some(grant => grant.grant === 'bead');
   }
-  if (row.kind === 'project') return false;
+  if (row.kind === 'project') return projectDef(row.id).greatWork === true;
   return techDef(row.id).paysBead !== undefined;
 }
 

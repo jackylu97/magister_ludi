@@ -3940,7 +3940,7 @@ describe('the five charter lines (batch X8)', () => {
 describe('the site, refused out loud (batch X8)', () => {
   it('gives the simulation’s own sentence for a row the town has no ground for', () => {
     const sited = BUILDING_IDS.filter((id) => buildingDef(id).requiresSite !== undefined);
-    expect(sited).toHaveLength(14);
+    expect(sited).toHaveLength(15);
     expect(sited).toContain('templeOfThoth');
     const { state, player, cities } = x8Realm(1, 6);
     player.techsResearched.push('sailing');

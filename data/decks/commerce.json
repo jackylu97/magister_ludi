@@ -683,12 +683,10 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "The last work of the age is paid for by every market in it.",
-      "text": "+20% production toward the Opus for each empire you trade with.",
+      "text": "+20% to Great Work points sent by your towns per empire you trade with.",
       "effects": [
         {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
+          "kind": "greatWorkBonus",
           "percent": 20,
           "count": "dealPartners"
         }
@@ -1371,7 +1369,7 @@
           "max": 30
         }
       ],
-      "note": "Gold counts when you spend it on units, buildings, hexes, caravans and great people, and when you pour it into the Opus. Upgrades, gold given in a deal and gold spent to reroll a draft do not count."
+      "note": "Gold counts when you spend it on units, buildings, hexes, caravans and great people, and when you buy Great Work points. Upgrades, gold given in a deal and gold spent to reroll a draft do not count."
     },
     "theGrainBarges": {
       "name": "The Grain Barges",
@@ -2397,6 +2395,33 @@
           }
         }
       ]
+    },
+    "theEmperorsAlchemists": {
+      "name": "Commission: The Emperor's Alchemists",
+      "decks": [
+        "commerce"
+      ],
+      "band": 5,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "Someone must pay for the experiments.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "goldSpent",
+            "count": 5000
+          }
+        ],
+        "reward": [
+          {
+            "bead": "beadEmperorsAlchemists"
+          }
+        ]
+      },
+      "text": "Goal: spend 5000 gold buying. Reward: a bead."
     }
   },
   "doctrines": {
@@ -2734,18 +2759,15 @@
       "band": 4,
       "line": "none",
       "flavor": "The wool guild pays for the dome, and the wool guild checks the bill.",
-      "text": "Gold you pour into the Magnum Opus buys twice as many hammers. Your towns build the Magnum Opus 25% more slowly.",
+      "text": "Your gold buys 100% more Great Work points. -25% to Great Work points sent by your towns.",
       "effects": [
         {
-          "kind": "rulePercent",
-          "rule": "goldContribution",
-          "percent": 100,
-          "building": "theMagnumOpus"
+          "kind": "greatWorkBonus",
+          "currency": "gold",
+          "percent": 100
         },
         {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
+          "kind": "greatWorkBonus",
           "percent": -25
         }
       ]

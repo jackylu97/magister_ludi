@@ -62,6 +62,8 @@
  */
 
 import { humanOrderRarity } from '../sim/difficulty';
+import { GREAT_WORK as GREAT_WORK_RULES } from '../sim/greatWorkData';
+import { foldEmpireRates } from '../sim/yields/empire';
 import { type TileContextField, tileContextField } from './ground';
 import type { AiConfig } from './aiConfig';
 // The seat's books, a type only: `armySupport.ts` is a leaf this file only names.
@@ -2100,6 +2102,17 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       }
       return voiceWeight(ctx, effect.yield as Voice) * percent * nominal * towns + income;
     }
+    case 'greatWorkBonus': {
+      const funding = workFundingShare(ctx);
+      if (funding === 0) return 0;
+      if (effect.currency) {
+        const rates = ratesOf(ctx);
+        const rate = effect.currency === 'gold' ? rates.goldPerTurn : rates.faithPerTurn;
+        const conversion = effect.currency === 'gold' ? GREAT_WORK_RULES.pointsPerGold : GREAT_WORK_RULES.pointsPerFaith;
+        return Math.max(0, rate ?? 0) * conversion * effect.percent / 100 * voiceWeight(ctx, 'production') * funding;
+      }
+      return voiceWeight(ctx, 'production') * nominal * townsAdmitting(ctx, effect.scope) * effect.percent * countedBonusShare(effect, ctx, town) / 100 * funding;
+    }
     case 'productionBonus':
       // A bonus counted per charter technology known (The Great Catalogue) or
       // held only while ahead of the met empires (The Great Designs) is scaled
@@ -2783,8 +2796,8 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
       return garrisonWorksWorth(effect.max, effect.scope, ctx);
     case 'shoreRaid':
       return shoreRaidWorth(ctx);
-    case 'opusSiege':
-      return opusSiegeWorth(ctx) + warIntent(ctx) * ctx.ai.score.dominion.opusSiege;
+    case 'siegeProductionBlock':
+      return siegeProductionBlockWorth(ctx) + warIntent(ctx) * ctx.ai.score.dominion.siegeProductionBlock;
 
     // --- Expansionist batches E9 and E12, and batch DT12 (knobs in
     // `score.expansionist`, batch E13) ---------------------------------------
@@ -2815,12 +2828,12 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'upgradeStrength':
       return scientific.upgradeStrength * (effect.value ?? 0) * upgradeableUnits(ctx) * strength;
     // Points for each met rival raising the Magnum Opus.
-    case 'opusBreach':
-      return scientific.opusBreach * rivalsRaisingOpus(ctx);
+    case 'workBreach':
+      return scientific.workBreach * rivalsFundingWork(ctx);
     // A share of the bead race's worth, while no empire knows the technology that
     // opens the Opus.
     case 'opusEarly':
-      return scientific.opusEarly * raceWorthWhileShut(ctx);
+      return 0;
     case 'closedBook':
       return scientific.closedBook * raceWorthWhileShut(ctx);
     // Points for each building or unit the current research opens.
@@ -2888,8 +2901,8 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
       return chargePriceWorth(effect, ctx);
     case 'apostlesPlantHolySites': // The Abbeys
       return abbeysWorth(ctx);
-    case 'opusInterdict': // The Interdict
-      return opusInterdictWorth(ctx);
+    case 'workInterdict': // The Interdict
+      return workInterdictWorth(ctx);
     case 'faithfulKillsConvert': // The Turning of Swords
       return turningWorth(ctx);
     case 'twoRites': // The Double Feast
@@ -3641,6 +3654,7 @@ function scoreWindfallRider(
   // Commission's `whileRaisingOpus`; priced in batch MG17): the share of the
   // horizon the seat raises it. See `opusRaisingShare`.
   if (effect.whileRaisingOpus === true) rate *= opusRaisingShare(ctx);
+  if (effect.whileFundingGreatWork === true) rate *= workFundingShare(ctx);
   // **Only a hand the seat paid for** (Magisterial batch MG10, The Second
   // Sitting's `paidHand`) narrows nothing here: the pass's rate is already
   // read off the hands the seat buys with culture (`draftPassed`), and a
@@ -3902,6 +3916,22 @@ export function onDraftWorth(id: CardId, ctx: ValueContext): number {
       case 'tech':
         once += currentResearchWorth(ctx);
         break;
+      case 'healAll':
+        once += ctx.state.units.filter(unit => unit.ownerId === ctx.playerId).reduce((sum, unit) => sum + Math.max(0, unitDef(unit.type).maxHp - unit.hp), 0) * ctx.ai.weights.military;
+        break;
+      case 'strongestYield': {
+        const rates = foldEmpireRates(ctx.state, ctx.playerId);
+        const voices = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
+        const best = voices.reduce((held, voice) => (rates[`${voice}PerTurn`] ?? 0) > (rates[`${held}PerTurn`] ?? 0) ? voice : held);
+        once += grant.turns * (rates[`${best}PerTurn`] ?? 0) * voiceWeight(ctx, best);
+        break;
+      }
+      case 'technologyChoice': {
+        const player = playerById(ctx.state, ctx.playerId)!;
+        const options = ALL_TECH_IDS.filter(tech => techDef(tech).age === grant.age && !techDef(tech).repeatCostMultiplier && !player.techsResearched.includes(tech));
+        once += Math.max(0, ...options.map(tech => foldTechCost(explainTechCost(ctx.state, player, tech)))) * voiceWeight(ctx, 'science');
+        break;
+      }
       case 'completeQueues': {
         const hammers = citiesOf(ctx.state, ctx.playerId)
           .reduce((sum, city) => sum + draftCompletionHammers(ctx.state, city), 0);
@@ -4484,7 +4514,7 @@ function ruleRewriteValue(
       // the bot does not forecast how long its towns will stay in unrest.
       return share * ctx.ai.score.unknownEffect * occasionRate('capture', ctx);
     case 'siegeDamage':
-      return share * warIntent(ctx) * ctx.ai.score.dominion.opusSiege;
+      return share * warIntent(ctx) * ctx.ai.score.dominion.siegeProductionBlock;
     case 'campMuster':
       // **Not priced** (Dominion batch D7, The Hunting Grounds). More raiders
       // near home are a cost and a supply of kills at once, and the bot
@@ -5814,6 +5844,7 @@ export function stampSight(effect: CardEffect): StampSight {
     case 'slotRider':
       return 'own';
     // --- nothing the books carry: moments, pieces, rules of play, unlocks ---
+    case 'greatWorkBonus':
     case 'combatLine':
     case 'unitStat':
     case 'unitStamp':
@@ -6173,7 +6204,7 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'rallyToGeneral':
     case 'garrisonWorks':
     case 'shoreRaid':
-    case 'opusSiege':
+    case 'siegeProductionBlock':
     case 'tendedWorksFree':
     case 'trainedSettlerCostsCitizen':
     case 'moveAfterAttack':
@@ -6181,7 +6212,7 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'upgradeHeals':
     case 'upgradeIgnoresResource':
     case 'upgradeStrength':
-    case 'opusBreach':
+    case 'workBreach':
     case 'opusEarly':
     case 'closedBook':
     case 'prototypes':
@@ -6194,7 +6225,7 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'followersShareSight':
     case 'chargePrice':
     case 'apostlesPlantHolySites':
-    case 'opusInterdict':
+    case 'workInterdict':
     case 'faithfulKillsConvert':
     case 'twoRites':
     case 'noOrderReroll':
@@ -7373,6 +7404,16 @@ function commissionForecast(id: OrderId, ctx: ValueContext): { turns: number; wh
     // instead. See `everyTownProgress`.
     const standing = everyTownProgress(goal, ctx) ?? { have: part.have, need: part.need };
     const remaining = standing.need - standing.have;
+    if (goal.kind === 'reached' && goal.figure === 'sameElementStages' && ctx.race) {
+      const player = ctx.state.players[ctx.playerId]!;
+      const completed = Math.floor((player.work?.points ?? 0) / GREAT_WORK_RULES.stagePoints);
+      const choicesLeft = GREAT_WORK_RULES.stages.length - (player.work?.boons.length ?? 0);
+      const possible = standing.have + choicesLeft >= standing.need;
+      const nextPoints = Math.max(0, (completed + remaining) * GREAT_WORK_RULES.stagePoints - (player.work?.points ?? 0));
+      turns = Math.max(turns, possible ? Math.ceil(nextPoints / Math.max(1, ctx.race.fundingRate)) : horizon);
+      why = possible ? 'repeat an element as the remaining stages complete' : 'not enough stage choices remain';
+      continue;
+    }
     // A goal met by completing a technology is forecast from the research
     // itself (Scientific batch S13): The Great Instrument's Alchemy and The
     // Royal Charter Commission's charter technology. See `researchGoalForecast`.
@@ -7687,6 +7728,9 @@ function rewardTerms(
   ctx: ValueContext,
 ): ValueTerm[] {
   const terms: ValueTerm[] = [];
+  if (reward.bead !== undefined && (ctx.state.players[ctx.playerId]?.beads.length ?? 0) < GREAT_WORK_RULES.maximumBeads) {
+    terms.push(nest('a bead toward Projection', lumpOfPoints(ctx.ai.weights.bead, ctx)));
+  }
   if (reward.eachTown === true) {
     if (reward.yield === undefined || reward.amount === undefined) return terms;
     if (reward.fromFigure !== undefined) {
@@ -7762,7 +7806,7 @@ function rewardTerms(
   }
   if (reward.citizens !== undefined && reward.citizens > 0) {
     const to = reward.citizensTo ?? 'capital';
-    const towns = to === 'capital' ? 1 : Math.min(Math.max(0, to.smallest), ctx.cities);
+    const towns = to === 'capital' ? 1 : to === 'eachTown' ? ctx.cities : Math.min(Math.max(0, to.smallest), ctx.cities);
     const food = reward.citizens * towns * growthThreshold(ctx);
     terms.push(nest(`${reward.citizens} citizens in ${towns} towns, once`, explainLump({ food }, ctx)));
   }
@@ -8108,17 +8152,13 @@ function shoreRaidWorth(ctx: ValueContext): number {
   return ships * ctx.ai.score.dominion.shoreRaid * pillagePlunderWorth(ctx);
 }
 
-/**
- * **Circumvallation**: `score.dominion.opusSiege` for each empire this seat
- * has met that is raising the Magnum Opus now (`opusCityOf`). Nothing while
- * nobody raises it, because then the rule stops nothing.
- */
-function opusSiegeWorth(ctx: ValueContext): number {
+/** A siege can stop ordinary production as well as Great Work funding. */
+function siegeProductionBlockWorth(ctx: ValueContext): number {
   let raising = 0;
   for (const rival of metRivals(ctx.state, ctx.playerId)) {
-    if (opusCityOf(ctx.state, rival.id) !== null) raising += 1;
+    if (citiesOf(ctx.state, rival.id).length > 0) raising += 1;
   }
-  return raising * ctx.ai.score.dominion.opusSiege;
+  return raising * ctx.ai.score.dominion.siegeProductionBlock;
 }
 
 // --- the Scientific stand-ins (batch S13) ------------------------------------
@@ -8702,25 +8742,31 @@ function scientificBonusShare(
 ): number {
   let share = 1;
   if (effect.aheadOfMet === true) share *= ctx.ai.score.scientific.aheadOfMet;
-  if (effect.count !== undefined) {
-    // **The Orders held** (The Universal Library, Magisterial batch MG4;
-    // priced in batch MG17) grow at the seat's drafting pace, read the same
-    // way. See `magisterialCountAhead`.
-    const ahead = scientificCountAhead(effect.count, ctx) ?? magisterialCountAhead(effect.count, ctx);
-    if (ahead !== null) {
-      const per = effect.per === undefined || effect.per <= 0 ? 1 : effect.per;
-      let helpings = (countProbe(ctx, effect.count) + ahead.more) / per;
-      if (effect.max !== undefined) helpings = Math.min(helpings, Math.max(0, effect.max));
-      share *= helpings;
-    }
-    if (effect.count === 'tilesInBorders' && effect.tile !== undefined) {
-      const per = effect.per === undefined || effect.per <= 0 ? 1 : effect.per;
-      let helpings = tilesInBordersWhere(ctx, effect.tile) / per;
-      if (effect.max !== undefined) helpings = Math.min(helpings, Math.max(0, effect.max));
-      share *= helpings;
-    }
-  }
-  return share * buildingBonusReach(effect, ctx);
+  return share * countedBonusShare(effect, ctx) * buildingBonusReach(effect, ctx);
+}
+
+/** Both production and Work bonuses use the same forecast for counted cards. */
+function countedBonusShare(
+  effect: Extract<CardEffect, { kind: 'productionBonus' | 'greatWorkBonus' }>,
+  ctx: ValueContext,
+  town?: City,
+): number {
+  if (effect.count === undefined) return 1;
+  const ahead = scientificCountAhead(effect.count, ctx) ?? magisterialCountAhead(effect.count, ctx);
+  const count = countOf(ctx.state, ctx.playerId, '' as CardId, {
+    kind: 'pays', where: 'empire', basis: 'count', to: 'production', amount: 0,
+    count: effect.count, admits: effect.admits, tile: effect.tile,
+  }, town);
+  const per = effect.per === undefined || effect.per <= 0 ? 1 : effect.per;
+  const forecast = (count + (ahead?.more ?? 0)) / per;
+  return effect.max === undefined ? forecast : Math.min(forecast, Math.max(0, effect.max));
+}
+
+/** Only value dedicated funding after the victory path enters the planning horizon. */
+function workFundingShare(ctx: ValueContext): number {
+  if (!ctx.race?.live) return 0;
+  if (ctx.race.open) return 1;
+  return Math.max(0, Math.min(1, ctx.ai.score.magisterial.workFundingShare));
 }
 
 /**
@@ -8984,11 +9030,11 @@ function upgradeableUnits(ctx: ValueContext): number {
   return units;
 }
 
-/** Met rivals raising the Magnum Opus now (`opusCityOf`). */
-function rivalsRaisingOpus(ctx: ValueContext): number {
+/** Met rivals with unfinished Great Work stages. */
+function rivalsFundingWork(ctx: ValueContext): number {
   let raising = 0;
   for (const rival of metRivals(ctx.state, ctx.playerId)) {
-    if (opusCityOf(ctx.state, rival.id) !== null) raising += 1;
+    if ((rival.work?.points ?? 0) > 0 && (rival.work?.points ?? 0) < GREAT_WORK_RULES.stagePoints * GREAT_WORK_RULES.stages.length) raising += 1;
   }
   return raising;
 }
@@ -12453,23 +12499,22 @@ function followerSightWorth(ctx: ValueContext): number {
 }
 
 /**
- * **The Interdict** (`opusInterdict`): Circumvallation's reading, one rule over
- * (`opusSiegeWorth`). For each met rival raising the Magnum Opus now
- * (`opusCityOf`), `score.devotion.opusInterdict` points when the town raising
+ * **The Interdict** (`workInterdict`): Circumvallation's reading, one rule over
+ * (`siegeProductionBlockWorth`). For each met rival raising the Magnum Opus now
+ * (`opusCityOf`), `score.devotion.workInterdict` points when the town raising
  * it follows this seat's religion, and that share of them when it does not:
  * the share of that rival's towns that follow it, as the chance the faith
  * reaches the Opus town. Nothing while nobody raises it, or while the seat is
  * paid by no religion.
  */
-function opusInterdictWorth(ctx: ValueContext): number {
+function workInterdictWorth(ctx: ValueContext): number {
   if (!holdsFaith(ctx)) return 0;
   let reach = 0;
   for (const rival of metRivals(ctx.state, ctx.playerId)) {
-    const town = opusCityOf(ctx.state, rival.id);
-    if (town === null) continue;
-    reach += followsSeatFaith(ctx, town) ? 1 : followingShareOf(ctx, [rival.id]);
+    if ((rival.work?.points ?? 0) >= GREAT_WORK_RULES.stagePoints * GREAT_WORK_RULES.stages.length) continue;
+    reach += followingShareOf(ctx, [rival.id]);
   }
-  return reach * Math.max(0, ctx.ai.score.devotion.opusInterdict);
+  return reach * Math.max(0, ctx.ai.score.devotion.workInterdict);
 }
 
 /** The share of these empires' towns that follow this seat's religion. */
@@ -13600,7 +13645,7 @@ const OPUS_ID: BuildingId | undefined = BUILDING_IDS.find((id) => buildingDef(id
  * **How much of the horizon this seat raises the Magnum Opus** (The Last
  * Commission's `whileRaisingOpus`, The Bulwark of Marvels' `raisingOpus`
  * scope): all of it while one of its towns raises the Opus now
- * (`opusCityOf`), `score.magisterial.opusShare` while some town may begin it
+ * (`opusCityOf`), `score.magisterial.workFundingShare` while some town may begin it
  * (`buildError`), and none while no town may.
  */
 function opusRaisingShare(ctx: ValueContext): number {
@@ -13608,7 +13653,7 @@ function opusRaisingShare(ctx: ValueContext): number {
   if (OPUS_ID === undefined) return 0;
   for (const city of citiesOf(ctx.state, ctx.playerId)) {
     if (buildError(ctx.state, ctx.playerId, 'building', OPUS_ID, city) === null) {
-      return Math.max(0, Math.min(1, ctx.ai.score.magisterial.opusShare));
+      return Math.max(0, Math.min(1, ctx.ai.score.magisterial.workFundingShare));
     }
   }
   return 0;

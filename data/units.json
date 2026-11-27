@@ -485,7 +485,6 @@
       "foundsCity": false,
       "haltsGrowth": false,
       "minCityPop": 0,
-      "awaitsTech": true,
       "modelClass": "navalLight",
       "glyph": "O"
     },
@@ -558,7 +557,6 @@
       "foundsCity": false,
       "haltsGrowth": false,
       "minCityPop": 0,
-      "awaitsTech": true,
       "modelClass": "navalHeavy",
       "glyph": "L"
     },
@@ -647,7 +645,6 @@
       "foundsCity": false,
       "haltsGrowth": false,
       "minCityPop": 0,
-      "awaitsTech": true,
       "modelClass": "navalRanged",
       "glyph": "R"
     },

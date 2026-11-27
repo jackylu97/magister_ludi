@@ -1,3 +1,5 @@
+import { settleGreatWorkMilestones, settleProjections, greatWorkEventsSince } from './greatWork';
+import type { GreatWorkEvent } from './greatWorkData';
 /**
  * The end-of-turn resolution pipeline.
  *
@@ -211,6 +213,7 @@ import { foreignSoldierInSight, recomputeAllVisibility } from "./visibility";
  * two-argument signature). `barbarianTurn` and `advanceProduction` read it.
  */
 export interface TurnReport {
+  greatWorkEvents?: GreatWorkEvent[];
   /** Every blow struck during the resolution, in the order they landed. */
   combats: CombatOutcome[];
   /**
@@ -990,6 +993,13 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
       runUnrest(state, report.unrest, (at) => barbarianUnitType(state, at)),
   },
   {
+    name: "projections",
+    run: (state) => {
+      settleGreatWorkMilestones(state);
+      settleProjections(state, state.turn + 1);
+    },
+  },
+  {
     name: "wakeSleepers",
     // A sleeping civilian with a foreign combatant inside its own sight wakes.
     // **Last**, and the position is the rule — see `wakeSleepers`.
@@ -1470,6 +1480,7 @@ function resetMovement(state: GameState): void {
  */
 export function runEndOfTurn(state: GameState): TurnReport {
   const report = emptyTurnReport();
+  const workMark = state.greatWorkEvents?.length ?? 0;
   // The marks are taken **before** a phase runs, because a triumph can be earned
   // by nearly any of them — a wonder in `advanceProduction`, an era in
   // `advanceResearch`, a camp burnt out by a raider's own march in
@@ -1514,5 +1525,7 @@ export function runEndOfTurn(state: GameState): TurnReport {
     if (already.has(`${award.playerId}:${award.id}`)) continue;
     report.beads.push(award);
   }
+  const workEvents = greatWorkEventsSince(state, workMark);
+  if (workEvents.length > 0) report.greatWorkEvents = workEvents;
   return report;
 }

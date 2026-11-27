@@ -1,3 +1,4 @@
+import { cardGreatWorkBonuses } from '../../../src/sim/statecraft';
 /**
  * **The Expansionist moments, records and counts** (batch E2 of
  * `docs/plans/expansionist-build-triage.md`). `expansionist.test.ts` checks the
@@ -42,7 +43,6 @@ import {
   playerById,
 } from '../../../src/sim/state';
 import {
-  cardProduction,
   describeCard,
   explainCardCityYields,
   explainCardEmpireYields,
@@ -216,7 +216,7 @@ describe('the Expansionist batch E2: founding and the counts', () => {
     const second = town(state, 8, 4, 8);
     const third = town(state, 14, 4, 3);
     const percent = (card: string): number =>
-      cardProduction(state, capital, 'building', undefined, 'theMagnumOpus')
+      cardGreatWorkBonuses(state, capital)
         .filter((line) => line.card === card)
         .reduce((sum, line) => sum + line.percent, 0);
     expect(percent('theImperialHighways')).toBe(0);
@@ -245,7 +245,7 @@ describe('the Expansionist batch E2: the words', () => {
       'new cities start with a quarter of the citizens of your largest city, rounded down',
     ]);
     expect(said('theImperialHighways')).toEqual([
-      '+3% production toward The Magnum Opus per city joined to your capital by road (at most +45%)',
+      '+3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%)',
     ]);
   });
 });

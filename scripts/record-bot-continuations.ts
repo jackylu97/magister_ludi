@@ -4,9 +4,10 @@ import { driveBots } from '../src/ai/driver';
 import { recordedGame } from '../test/sim/recordedGameHelpers';
 import { digest, digestOfState } from '../test/sim/aiDigestHelpers';
 import { SCHEMA_VERSION } from '../src/sim/state';
+import { LATE_BOT_TURN } from '../test/sim/recordedGameSpecs';
 const pins: Record<string, { state: string; commands: string; count: number }> = {};
 for (const id of ['six-duel', 'six-standard'] as const) {
-  for (const turn of [1, 41, 81, 117]) {
+  for (const turn of [1, 41, 81, LATE_BOT_TURN[id]]) {
     const game = recordedGame(id, turn);
     const start = game.log.length;
     for (let i = 0; i < 2 && game.state.winnerId === null; i++) {
