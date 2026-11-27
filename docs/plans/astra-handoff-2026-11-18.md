@@ -549,6 +549,9 @@ Implementation and screen imports: `great-work-build-2026-11-26.md`.
 The first price comparison: `great-work-calibration-2026-11-26.md`.
 The later user ruling removes the bead from Alchemy and sets the wager target
 at seven beads before Alchemy. It overrides earlier bead descriptions below.
+The user also confirmed immediate Age V opening through Alchemy or a Tier V
+Order, even if it skips the Age IV wager. Further tuning is deferred. See the
+later rulings in `fifth-age-2026-11-26.md`.
 
 - **The design:** `docs/plans/fifth-age-2026-11-26.md`, in its fifth revision. **The specification of record is its section "The user's comments"** (comments 1 to 46: four rounds on the page and one ruling in chat). A later round outranks an earlier one, and every round outranks the body. Section 2 is the five rules. Section 3 has the first numbers.
 - **In short.** The fifth age is only about winning. A seat completes three stages of one bar, the Great Work, with a town project. With the three stages complete and 7 beads, it begins Projection in a town. If it still holds the town 7 turns later, it wins. This replaces the Magnum Opus (the empire building that ends the game for its builder today).

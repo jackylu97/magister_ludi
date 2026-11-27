@@ -7,7 +7,7 @@ on November 26. Start from `decks` at 76d5b405 in an isolated checkout.
 This batch implements R1 through R5: funding, stages, boons, Projection,
 capture, card conversions, Age V content, shared readings and bot support.
 Claude owns the screens. The play server stays on its current build.
-Broader price measurement and wager calibration remain open.
+The user deferred further price measurement and wager calibration on November 26.
 
 Implementation details:
 
@@ -59,6 +59,11 @@ The user, November 26: "seven wager beads before Alchemy, alchemy should not sup
 - This ruling replaces the proposed six-wager-bead target and the earlier
   statement that Alchemy provides the seventh bead.
 
+The user, November 26: "keep the immediate age 5 logic,  lets figure out how to tune the game after".
+Keep immediate Age V opening through Alchemy or a Tier V Order. Do not wait
+for the Age IV wager. Further tuning is deferred, and no measured wager marks
+are enabled. No runtime change is needed for this ruling.
+
 ## Interface for Claude
 
 - Import `greatWorkProgress`, `explainGreatWorkContribution`,
@@ -101,11 +106,11 @@ The recorder now preserves early finishes and can replay an existing valid prefi
 with `--resume-at TURN`, then generate only the remaining turns.
 The first matched price comparison is in `great-work-calibration-2026-11-26.md`.
 The provisional faith rate is now 2.5 points. Stage size remains 6,400, gold buys
-1.5 points, and Tier V begins at 34 drafts. Broader leader and wager calibration
-remain open. Alchemy grants no bead under the user's later ruling.
+1.5 points, and Tier V begins at 34 drafts. Further leader and wager calibration
+are deferred by the user. Alchemy grants no bead under the user's later ruling.
 
 The foundation is committed as `6084bfbb`. The isolated branch also includes
 the two later `decks` fixes at merge `5436cc41`. After that merge and the
 calibration-tool additions, all 12,593 core tests and the production build pass.
-The six normal-leader measurements and the remaining timing question are in
+The six normal-leader measurements and the resolved timing decision are in
 `wager-calibration-2026-11-26.md`. The wager marks remain disabled.

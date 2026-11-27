@@ -74,6 +74,7 @@ Local outputs for this comparison:
 Six new games cover all sixteen leaders. Four skip the Age IV wager, and the
 other two give it nine turns and one turn. Raising the draft threshold from
 thirty-four to forty-two in one matched continuation still allows Alchemy to
-open Age V during Age III. The timing question is pending. See
+open Age V during Age III. The user kept immediate Age V opening and deferred
+further tuning on November 26. See
 `wager-calibration-2026-11-26.md` for the measurements and the exact opening actions.
 No stage size or draft-threshold change has been adopted from these games.

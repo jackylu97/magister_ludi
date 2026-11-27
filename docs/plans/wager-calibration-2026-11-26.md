@@ -67,14 +67,16 @@ Age IV sample, so it should not become a production value yet. The full report
 includes every raw closing reading, score-line share and proposed mark.
 
 No held-out validation has run. The immediate Age V rule can cut off an age
-before its wager has time to pay. That needs a timing ruling before the study
-can establish the seven-wager-bead target:
+before its wager has time to pay. These measurements remain evidence for later
+tuning; they do not establish the seven-wager-bead target.
 
-- Keep immediate Age V opening and calibrate for games with fewer wager ages.
-- Make Age V wait until the Age IV wager closes. This changes the approved
-  opening rule and requires the user's decision.
+## Resolved timing decision, November 26
 
-The question is pending. The engine retains the approved immediate opening.
+The user, November 26: "keep the immediate age 5 logic,  lets figure out how to tune the game after".
+
+Keep Age V opening immediately through Alchemy or a Tier V Order. It does not
+wait for the Age IV wager. The user deferred further tuning. Keep the current
+draft threshold and prices, and leave the measured wager marks disabled.
 
 ## Files and reproduction
 

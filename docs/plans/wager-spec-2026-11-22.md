@@ -16,6 +16,11 @@ Calibrate for seven wager beads by the end of Age IV for a strong seat choosing
 the middle mark. Alchemy grants no bead. Three completed Great Work stages and
 seven beads permit Projection. Age V deals no wager.
 
+The user, November 26: "keep the immediate age 5 logic,  lets figure out how to tune the game after".
+Keep the immediate opening through Alchemy or a Tier V Order, even when
+Age IV has not finished or has not opened. Do not add a delay for wagers.
+Further calibration is deferred; the measured marks are not enabled.
+
 ## 1. The rule
 
 **Age I: one bar, no choice.**
