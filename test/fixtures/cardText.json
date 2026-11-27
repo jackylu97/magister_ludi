@@ -3701,8 +3701,8 @@
     "text": "opens Mechanics for you to research"
    },
    {
-    "raw": "[[tech:mechanics|Mechanics]] gives the Onager trait: Catapult and Trebuchet +1 range",
-    "text": "Mechanics gives the Onager trait: Catapult and Trebuchet +1 range"
+    "raw": "[[tech:mechanics|Mechanics]] gives the Onager trait: Catapult to Basilisk +1 range",
+    "text": "Mechanics gives the Onager trait: Catapult to Basilisk +1 range"
    },
    {
     "raw": "[[tech:mechanics|Mechanics]] gives the Repeating Crossbow trait: Archer to Crossbowman move after attacking",
@@ -6756,8 +6756,18 @@
   ],
   "theNavyRoyal": [
    {
-    "raw": "+40% gold in this city",
-    "text": "+40% gold in this city"
+    "raw": "+40% gold in every city",
+    "text": "+40% gold in every city"
+   },
+   {
+    "raw": "on completion, a glass bead is yours",
+    "text": "on completion, a glass bead is yours"
+   }
+  ],
+  "theBrazenHead": [
+   {
+    "raw": "+25% science in every city",
+    "text": "+25% science in every city"
    },
    {
     "raw": "on completion, a glass bead is yours",
@@ -8063,6 +8073,8 @@
   "theShewStone": [],
   "thePanacea": [],
   "theArtOfNavigation": [],
+  "aquaRegia": [],
+  "automata": [],
   "multiplication": [
    {
     "raw": "+20% food, +20% production, +20% gold, +20% science, +20% culture and +20% faith in every city",
@@ -8564,6 +8576,9 @@
   "beadMultiplication": [],
   "beadPanacea": [],
   "beadNavyRoyal": [],
+  "beadAquaRegia": [],
+  "beadRivalCapital": [],
+  "beadBrazenHead": [],
   "beadRoyalArt": [],
   "beadSolveEtCoagula": [],
   "beadEmperorsAlchemists": [],

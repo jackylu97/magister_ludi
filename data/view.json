@@ -104,7 +104,10 @@
       "mandekalu": "person",
       "eagleWarrior": "pawn",
       "alexandrianGalley": "boat",
-      "rihlaCaravan": "boat"
+      "rihlaCaravan": "boat",
+      "basilisk": "tower",
+      "arquebusier": "pawn",
+      "leonardosKnight": "person"
     },
     "byPlayerColor": {
       "#d4502e": "red",

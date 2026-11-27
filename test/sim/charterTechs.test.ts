@@ -137,8 +137,8 @@ describe('the register', () => {
 
   it('keeps the sky its forty-nine rows, and every row in the full list', () => {
     // Forty-nine since batch TT2 removed Divine Right.
-    expect(TECH_IDS).toHaveLength(54);
-    expect(ALL_TECH_IDS).toHaveLength(72);
+    expect(TECH_IDS).toHaveLength(56);
+    expect(ALL_TECH_IDS).toHaveLength(74);
     for (const id of CHARTER_TECH_IDS) expect(TECH_IDS, id).not.toContain(id);
     expect(new Set([...TECH_IDS, ...CHARTER_TECH_IDS])).toEqual(new Set(ALL_TECH_IDS));
   });
@@ -217,7 +217,8 @@ describe('the placement (reading 19)', () => {
       { age: 5, from: 13, to: 14 },
     ]);
     const layout = techChartLayout();
-    expect(layout.cells.size).toBe(54);
+    // Fifty-six since Aqua Regia and Automata joined the age V shelf (2026-11-27).
+    expect(layout.cells.size).toBe(56);
     for (const id of CHARTER_TECH_IDS) expect(layout.cells.has(id), id).toBe(false);
     // No ordinary row stands behind a charter row.
     for (const id of TECH_IDS) {

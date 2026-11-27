@@ -150,7 +150,9 @@ describe('fifth-age Orders', () => {
     const { state, player } = take('theBookOfSecrets');
     accepted(state, { type: 'chooseResearch', playerId: 0, techId: 'mining' });
     const offer = player.techOffers![0]!;
-    expect(offer.options).toHaveLength(4);
+    // The six shelf technologies, Multiplication excepted: Aqua Regia and
+    // Automata joined the four on 2026-11-27.
+    expect(offer.options).toHaveLength(6);
     expect(offer.options).not.toContain('multiplication');
     const before = snapshotState(state);
     expect(applyCommand(state, { type: 'chooseTechnologyOffer', playerId: 0, optionIndex: 99 }).ok).toBe(false);
@@ -189,7 +191,7 @@ describe('fifth-age Orders', () => {
     expect(capital.population).toBe(27);
   });
 
-  it('keeps the four shelf prices fixed and exposes every reward through generated descriptions', () => {
-    expect(TECH_IDS.filter(id => techDef(id).age === 5 && !techDef(id).repeatCostMultiplier).map(id => techDef(id).cost)).toEqual([4000, 4000, 4000, 4000]);
+  it('keeps the six shelf prices fixed and exposes every reward through generated descriptions', () => {
+    expect(TECH_IDS.filter(id => techDef(id).age === 5 && !techDef(id).repeatCostMultiplier).map(id => techDef(id).cost)).toEqual([4000, 4000, 4000, 4000, 4000, 4000]);
   });
 });

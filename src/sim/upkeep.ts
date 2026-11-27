@@ -34,7 +34,8 @@
  *
  * Who is exempt, and why each
  * ---------------------------
- * Three exemptions on the *type*, and they are three different sentences:
+ * Four exemptions on the *type*. The first three are readings of what the piece
+ * is, and the fourth is a row that says so outright:
  *
  *   · a **non-combatant** (`isCivilian`) — a settler, a worker, an augur, a
  *     prophet, a great person. An empire is not taxed for its people, only for
@@ -46,7 +47,10 @@
  *     grass is a piece built to *look*, and the opening kit is a settler and a
  *     scout (`rules.startingUnits`), which must not open the game in debt;
  *   · a **trader** (`trades`) — a caravan is the thing that *pays*, and charging
- *     it maintenance would be charging a road twice.
+ *     it maintenance would be charging a road twice;
+ *   · a row marked **`noUpkeep`** (`UnitDef.noUpkeep`): Leonardo's Knight, which
+ *     the fifth age's design sells as a unit with no upkeep. The empire paid for
+ *     it in gold, so this is a fact about the type and not `Unit.freeUpkeep`.
  *
  * And one exemption on the *piece*: `Unit.freeUpkeep`, which says "this empire
  * never paid for this". See its docblock in `state.ts` for the register of the
@@ -150,7 +154,7 @@ interface BuildingUpkeepLine extends UpkeepLine {
  */
 export function unitUpkeep(type: UnitTypeId): number {
   const def = unitDef(type);
-  if (isCivilian(def) || isExplorer(def) || trades(def)) return 0;
+  if (isCivilian(def) || isExplorer(def) || trades(def) || def.noUpkeep === true) return 0;
   const tech = UNIT_UNLOCK_TECH.get(type);
   const age = tech === undefined ? ageThatOpens(type) : techDef(tech).age;
   if (age === undefined) return 0;

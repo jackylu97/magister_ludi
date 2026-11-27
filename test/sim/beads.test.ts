@@ -127,7 +127,8 @@ describe("the bead catalogue", () => {
       "theWagerOfTheMuse",
       "theWagerOfTheLamp",
       "theWagerOfThePurse",
-      "brokenProjection", "beadMultiplication", "beadPanacea", "beadNavyRoyal", "beadRoyalArt", "beadSolveEtCoagula", "beadEmperorsAlchemists", "beadEmeraldTablet", "beadGreenLion", "beadTheatreOfTheWorld",
+      // Aqua Regia's two capture beads and The Brazen Head's joined on 2026-11-27.
+      "brokenProjection", "beadMultiplication", "beadPanacea", "beadNavyRoyal", "beadAquaRegia", "beadRivalCapital", "beadBrazenHead", "beadRoyalArt", "beadSolveEtCoagula", "beadEmperorsAlchemists", "beadEmeraldTablet", "beadGreenLion", "beadTheatreOfTheWorld",
     ]);
 
   });

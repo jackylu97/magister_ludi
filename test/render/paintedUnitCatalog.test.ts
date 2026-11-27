@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import units from '../../data/units.json';
 import leaders from '../../data/leaders.json';
+import techs from '../../data/techs.json';
 // @ts-expect-error The shared study catalog remains JavaScript.
 import { unitLines, unitArtSpecs, leaderUnitArtSpecs, unitExamples, unitReviewVariants, paintedUnitTypes, civilianUnitExamples, newUnitExamples, greatPersonFamilies, greatPersonFamily } from '../../src/terrainStudy/unitCatalog.js';
 
@@ -35,7 +36,7 @@ const additions = leaderUnitArtSpecs as Record<string, Omit<Art, 'ready' | 'impl
 describe('painted unit inventory after leader integration', () => {
   it('covers all current roster IDs exactly once and preserves every original rank and example', () => {
     const ids = Object.values(lines).flatMap(line => line.types);
-    expect(ids).toHaveLength(61); expect(new Set(ids).size).toBe(61);
+    expect(ids).toHaveLength(64); expect(new Set(ids).size).toBe(64);
     expect([...ids].sort()).toEqual(Object.keys(units.units).sort());
     expect(Object.keys(art).sort()).toEqual([...ids].sort());
     expect(Object.values(original).flat()).toHaveLength(43);
@@ -49,12 +50,13 @@ describe('painted unit inventory after leader integration', () => {
     expect(Object.keys(art).filter(id => art[id]!.ready).sort()).toEqual([...unitExamples].sort());
   });
 
-  it('assigns the leader and charter pieces to their original lines and ranks', () => {
+  it('assigns the leader, charter and age V pieces to their original lines and ranks', () => {
     // Twenty-four leader alternatives and two deck charters' units (Numidian Cavalry,
-    // and the shared Chartered Company's Company Guard).
+    // and the shared Chartered Company's Company Guard), and the three age V pieces
+    // that Aqua Regia and Automata open.
     const originalIds = new Set(Object.values(original).flat());
     const extra = Object.keys(units.units).filter(id => !originalIds.has(id));
-    expect(Object.keys(additions).sort()).toEqual(extra.sort()); expect(extra).toHaveLength(18);
+    expect(Object.keys(additions).sort()).toEqual(extra.sort()); expect(extra).toHaveLength(21);
     for (const id of extra) {
       const spec = additions[id]!;
       expect(art[id]).toEqual({ ...spec, ready: false, implemented: paintedUnitTypes.includes(id) });
@@ -67,6 +69,8 @@ describe('painted unit inventory after leader integration', () => {
       hypaspist: 'swordsman', janissary: 'longswordsman', qinCrossbowman: 'bowman',
       ballistaElephant: 'warElephant', sparabara: 'phalanx', condottiere: 'longswordsman',
       hwacha: 'trebuchet',
+      // The age V pieces stand on their line's top piece until the art pass.
+      basilisk: 'trebuchet', arquebusier: 'fireLance', leonardosKnight: 'knight',
     };
     for (const [id, base] of Object.entries(bases)) {
       expect(art[id]).toMatchObject({ line: art[base]!.line, rank: art[base]!.rank, ready: false, implemented: true });
@@ -83,11 +87,11 @@ describe('painted unit inventory after leader integration', () => {
   it('tracks six implemented infantry variants separately from the accepted examples', () => {
     const variants = ['swordsman', 'legionary', 'longswordsman', 'fireLance', 'eagleWarrior'];
     expect(unitReviewVariants).toEqual(variants);
-    expect(paintedUnitTypes).toEqual([...unitExamples, ...variants, 'phalanx', 'spearWall', 'pikeman', 'bowman', 'compositeBowman', 'crossbowman', 'slinger', 'cataphract', 'knight', 'knightsTemplar', 'gendarme', 'mandekalu', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'chariotArcher', 'catapult', 'trebuchet', 'trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'fireShip', 'gunGalley', 'frigate', 'apostle', 'inquisitor', 'rihlaCaravan', 'hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript']);
+    expect(paintedUnitTypes).toEqual([...unitExamples, ...variants, 'phalanx', 'spearWall', 'pikeman', 'bowman', 'compositeBowman', 'crossbowman', 'slinger', 'cataphract', 'knight', 'knightsTemplar', 'gendarme', 'mandekalu', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'chariotArcher', 'catapult', 'trebuchet', 'trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'fireShip', 'gunGalley', 'frigate', 'apostle', 'inquisitor', 'rihlaCaravan', 'hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript', 'basilisk', 'arquebusier', 'leonardosKnight']);
     expect([...paintedUnitTypes].sort()).toEqual(Object.keys(units.units).sort());
     expect(Object.keys(art).filter(id => art[id]!.implemented).sort()).toEqual([...paintedUnitTypes].sort());
     for (const id of variants) expect(art[id]).toMatchObject({ line: 'infantry', ready: false, implemented: true });
-    const rosterInfantry = ['conscript', 'companyGuard', 'hypaspist', 'janissary', 'condottiere'];
+    const rosterInfantry = ['conscript', 'companyGuard', 'hypaspist', 'janissary', 'condottiere', 'arquebusier'];
     expect([...lines.infantry!.types].sort()).toEqual(['warrior', ...variants, ...rosterInfantry].sort());
     for (const id of rosterInfantry) expect(art[id]!.implemented).toBe(true);
   });
@@ -99,14 +103,18 @@ describe('painted unit inventory after leader integration', () => {
     // implementation batch's Numidian Cavalry).
     const chartered = (id: string): boolean =>
       (units.units as Record<string, { unlockedByCard?: boolean }>)[id]?.unlockedByCard === true;
-    const parked = Object.keys(additions).filter(id => !active.has(id) && !chartered(id));
+    // A row a technology opens is neither a leader's nor parked either (the age V
+    // pieces of Aqua Regia and Automata).
+    const opened = (id: string): boolean =>
+      Object.values(techs.techs as Record<string, { unlocks?: { units?: string[] } }>).some(tech => tech.unlocks?.units?.includes(id) === true);
+    const parked = Object.keys(additions).filter(id => !active.has(id) && !chartered(id) && !opened(id));
     expect(parked.sort()).toEqual([]);
     const doc = readFileSync(new URL('../../docs/plans/terrain-study-units.md', import.meta.url), 'utf8');
-    const rows = [...doc.matchAll(/^\| `([^`]+)` \| `([^`]+)` \| (\d+) \| `([^`]+)` \| (active|parked|charter) \|$/gm)];
-    expect(rows).toHaveLength(18); expect(rows.map(row => row[1]).sort()).toEqual(Object.keys(additions).sort());
+    const rows = [...doc.matchAll(/^\| `([^`]+)` \| `([^`]+)` \| (\d+) \| `([^`]+)` \| (active|parked|charter|technology) \|$/gm)];
+    expect(rows).toHaveLength(21); expect(rows.map(row => row[1]).sort()).toEqual(Object.keys(additions).sort());
     for (const [, id, line, rank, variant, status] of rows) {
       expect(additions[id!]).toEqual({ line, rank: Number(rank), variant });
-      expect(status).toBe(active.has(id!) ? 'active' : chartered(id!) ? 'charter' : 'parked');
+      expect(status).toBe(active.has(id!) ? 'active' : chartered(id!) ? 'charter' : opened(id!) ? 'technology' : 'parked');
     }
   });
 

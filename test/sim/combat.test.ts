@@ -2120,6 +2120,8 @@ describe('the unit roster carries the combat data the rules need', () => {
         'compositeBowman',
         'crossbowman',
         'trebuchet',
+        // Aqua Regia's great cannon, the top of the siege line (2026-11-27).
+        'basilisk',
         // And the naval ranged line, whose three hulls shoot for the same
         // reason and by the same pair of fields (2026-08-29).
         'fireShip',
@@ -2178,9 +2180,10 @@ describe('the strength ladder', () => {
       if (SHOOTS.has(def.modelClass)) row.shoots = Math.max(row.shoots, def.rangedStrength ?? 0);
       if (row.closes > 0 || row.shoots > 0) byEra.set(era, row);
     }
-    // The four ages that have a roster at all — a guard against the walk finding
-    // nothing and the loop below passing vacuously.
-    expect([...byEra.keys()].sort()).toEqual([1, 2, 3, 4]);
+    // The five ages that have a land roster: a guard against the walk finding
+    // nothing and the loop below passing vacuously. Age V joined on 2026-11-27
+    // with Aqua Regia and Automata (the Basilisk's 60 under the Arquebusier's 92).
+    expect([...byEra.keys()].sort()).toEqual([1, 2, 3, 4, 5]);
     for (const [era, row] of byEra) {
       expect(row.closes, `era ${era} has something that closes`).toBeGreaterThan(0);
       expect(row.shoots, `era ${era} has something that shoots`).toBeGreaterThan(0);

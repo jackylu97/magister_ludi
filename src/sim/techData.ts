@@ -349,6 +349,8 @@ export type TechId =
   | 'theShewStone'
   | 'thePanacea'
   | 'theArtOfNavigation'
+  | 'aquaRegia'
+  | 'automata'
   | 'multiplication'
   // The charter technologies (Scientific batch S0). Only a seat that drafted
   // the charter may research one (`TechDef.charter`). Their places are the
@@ -691,6 +693,25 @@ interface TechDef {
   /** Enemy queues become public without revealing their surrounding tiles. */
   revealsCityQueues?: true;
   projectionCaptureBeads?: number;
+  /**
+   * **Beads for taking towns** (Aqua Regia, `docs/plans/fifth-age-2026-11-26.md`
+   * section 5: "a bead for the first city that you capture, and one for each
+   * rival capital").
+   *
+   * Two grant rows, both paid in `settleCaptureBeads` (`greatWork.ts`), which
+   * `captureCity` calls for a town taken by force. A town handed over at a
+   * treaty table pays nothing.
+   *
+   *   - `firstCity` is an ordinary grant, once for each empire, so it is paid
+   *     by the first capture after the empire learns the technology.
+   *   - `rivalCapital` must be `repeatable`, and it is paid once for each town
+   *     that is another empire's original capital (`City.originalCapitalOf`).
+   *     So each rival pays it once at most, and a capital that a rival moves
+   *     after its first one falls pays nothing. The town's id is kept on the
+   *     claim (`BeadClaim.cityId`), so a capital taken, lost and taken again
+   *     pays once.
+   */
+  captureBeads?: { firstCity: BeadGrantId; rivalCapital: BeadGrantId };
   /** One-line epigram for the tech screen. Flavour only. */
   flavor?: string;
   /**

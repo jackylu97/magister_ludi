@@ -42,7 +42,7 @@ import {
   chopYield,
   improvementDef,
 } from './improvementData';
-import { isBeadGrantId } from './beadData';
+import { beadGrantDef, isBeadGrantId } from './beadData';
 import { type ProjectId, projectDef } from './projectData';
 import { RESOURCE_IDS, type ResourceId, resourceDef } from './resourceData';
 import type { CardEffect, TileCondition } from './statecraftData';
@@ -233,7 +233,7 @@ export function techGifts(id: TechId): TechGift[] {
   // as an ordinary unlock (batch TT3, Surveying's Aqueduct).
   const effects = techRuleEffects(id);
   const def = techDef(id);
-  if (effects.length > 0 || def.onComplete || def.populationBead || def.revealsCityQueues || def.projectionCaptureBeads) {
+  if (effects.length > 0 || def.onComplete || def.populationBead || def.revealsCityQueues || def.projectionCaptureBeads || def.captureBeads) {
     gifts.push({
       kind: 'techEffect',
       id,
@@ -354,7 +354,8 @@ export function techGifts(id: TechId): TechGift[] {
  *     `buildingData` deliberately cannot: it may only import `TechId` as a type
  *     (see the note on that import), so the check lands here.
  *   · **Every bead a row names is a real grant row.** The two tables that name
- *     one — a node's `paysBead` and a building's `{ grant: 'bead' }` — both hold
+ *     one — a node's `paysBead` and `captureBeads`, and a building's
+ *     `{ grant: 'bead' }` — both hold
  *     `BeadGrantId` as a *type only*, for that same import reason one table
  *     over, so neither can check it. This module already imports both and is
  *     imported by neither, which is exactly what makes it the place a dangling
@@ -392,6 +393,19 @@ export function unlockDataProblems(): string[] {
     const bead = techDef(id).paysBead;
     if (bead !== undefined && !isBeadGrantId(bead)) {
       problems.push(`tech "${id}" pays bead "${String(bead)}", which is not a grant row`);
+    }
+    // The capture beads (Aqua Regia): both rows must exist, and the capital's
+    // row must repeat, or only the first rival's capital would ever pay.
+    const capture = techDef(id).captureBeads;
+    if (capture !== undefined) {
+      for (const named of [capture.firstCity, capture.rivalCapital]) {
+        if (!isBeadGrantId(named)) {
+          problems.push(`tech "${id}" pays capture bead "${String(named)}", which is not a grant row`);
+        }
+      }
+      if (isBeadGrantId(capture.rivalCapital) && beadGrantDef(capture.rivalCapital).repeatable !== true) {
+        problems.push(`tech "${id}" pays "${capture.rivalCapital}" for each rival capital, so that row must be repeatable`);
+      }
     }
   }
   return problems;

@@ -698,9 +698,10 @@ describe('packChart', () => {
         (column) => cards.filter((card) => card.column === column).length,
       ),
     );
-    // Six nodes is the deepest column the tree has, and the packed chart is
-    // those six cards and the air between them and nothing else.
-    expect(deepest).toBe(5);
+    // Six nodes is the deepest column the tree has (the age V shelf, since Aqua
+    // Regia and Automata joined it on 2026-11-27), and the packed chart is those
+    // six cards and the air between them and nothing else.
+    expect(deepest).toBe(6);
     expect(packed.height).toBeLessThanOrEqual(6.5 * tallest + PACK_GAP_MAX * (deepest - 1));
   });
 

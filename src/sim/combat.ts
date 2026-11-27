@@ -1,6 +1,6 @@
 import { removeUnfinishedWork } from './greatWorkLedger';
 import { greatWorkYield } from './greatWork';
-import { breakProjection } from './greatWork';
+import { breakProjection, settleCaptureBeads } from './greatWork';
 /**
  * The fight: who may attack what, how much it hurts, and what is left standing.
  *
@@ -3586,6 +3586,10 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
   // hands rather than at `awardOccasion`.
   const captor = playerById(state, ownerId);
   if (captor) captor.citiesCaptured += 1;
+  // **Aqua Regia's capture beads** (`TechDef.captureBeads`). Here and not in
+  // `handOverCity`, for `capturedOn`'s reason below: a town handed over at a
+  // treaty table was not taken by force, so it pays no bead.
+  settleCaptureBeads(state, city, ownerId);
   // Since Dominion batch D4 a count reads the record (Spear-won Land), and a
   // count can reach the meters, so the write is announced (the slate register).
   bumpEconomy(state);

@@ -731,7 +731,17 @@ import {
 // a v275 log replays to the same outcomes, with the rows added. The version
 // moves because the phase raises the revision once more each turn. The field
 // is optional: a state with no list starts one at its next turn.
-export const SCHEMA_VERSION = 276;
+// Version 277: the last two age V technologies (the user's ruling of
+// 2026-11-27, `docs/flags.md`, "age 5 beads yes"). Aqua Regia opens the
+// Basilisk and the Arquebusier and pays a bead for the first city an empire
+// captures after it and one for each rival's original capital. Automata opens
+// Leonardo's Knight (bought with gold only, no upkeep) and The Brazen Head (an
+// empire building that pays a bead). The Trebuchet and the Hwacha now upgrade to
+// the Basilisk, and the Fire Lance to the Arquebusier. `BeadClaim.cityId` joins the state:
+// the town whose capture paid a rival capital's bead, absent on every other
+// claim. A v276 log replays to different upgrades, city strengths and bot
+// choices. Nothing is migrated.
+export const SCHEMA_VERSION = 277;
 
 /**
  * One effect that expires on a city or a unit
@@ -1699,6 +1709,14 @@ interface BeadClaim {
   age: number;
   playerId: number;
   turn: number;
+  /**
+   * The town whose capture paid this bead, or the key is **absent** on every
+   * other claim (schema 277). Only a rival's capital (Aqua Regia's
+   * `captureBeads.rivalCapital`) writes it. That row repeats, and this id is
+   * what keeps it to once for each town, so a capital taken, lost and taken
+   * again pays once. Presence is the state.
+   */
+  cityId?: number;
 }
 
 /*

@@ -99,10 +99,11 @@ describe('nothing the tree already named has moved', () => {
       const tech = UNIT_UNLOCK_TECH.get(type);
       if (tech === undefined) continue;
       const def = unitDef(type);
-      // The three exemptions are the docblock's and are asked first, so this
+      // The four exemptions are the docblock's and are asked first, so this
       // walk is about the soldiers. Asked through the roster's own predicates,
       // never off the raw fields — a scout is an explorer by what it *does*.
-      if (isCivilian(def) || isExplorer(def) || trades(def)) continue;
+      // The fourth is a row marker (`noUpkeep`, Leonardo's Knight).
+      if (isCivilian(def) || isExplorer(def) || trades(def) || def.noUpkeep === true) continue;
       expect(unitUpkeep(type), `${def.name}`).toBe(techDef(tech).age * PER_AGE);
     }
     // The plain rows the ruling named, spelled out so the walk above cannot
@@ -126,6 +127,10 @@ describe('nothing the tree already named has moved', () => {
     // fallback reads columns.
     expect(unitUpkeep('greatPerson')).toBe(0);
     expect(unitUpkeep('prophet')).toBe(0);
+    // And the row that says so outright: Leonardo's Knight is bought with gold,
+    // so the empire paid for it, and its row carries no upkeep (`noUpkeep`).
+    expect(UNIT_UNLOCK_TECH.get('leonardosKnight')).toBe('automata');
+    expect(unitUpkeep('leonardosKnight')).toBe(0);
   });
 
   it('still charges nothing for a piece the empire never paid for', () => {

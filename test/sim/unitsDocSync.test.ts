@@ -145,6 +145,7 @@ function marks(def: UnitDef): string {
     out.push(def.purchase.exclusive === true ? `bought with ${bank} only` : `bought with ${bank}`);
   }
   if (def.mirrors !== undefined) out.push(`mirrors the best ${def.mirrors.modelClass}`);
+  if (def.noUpkeep === true) out.push('no upkeep');
   // A list since batch R1; see the same cell in `techDocSync.test.ts`.
   const wants = requiredResourcesOf(def);
   if (wants.length > 0) out.push(`needs improved ${eitherResourceWords(wants)}`);

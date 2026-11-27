@@ -1077,6 +1077,13 @@ function readNodeGifts(ctx: ValueContext, node: TechId, levy: LevyReading, folds
     if (race === null) flat.push({ label: 'a glass bead when the node lands', value: ai.weights.bead });
     else undiscounted.push(race);
   }
+  // **A node whose captures pay beads** (`TechDef.captureBeads`, Aqua Regia).
+  // Priced as one bead, the first capture's: that one is the seat's own to
+  // take, while a rival capital's bead waits on a war this arm does not plan.
+  // Flat, so the road's discount applies as it does to every other gift.
+  if (def.captureBeads !== undefined) {
+    flat.push({ label: 'a glass bead for the next city it captures', value: ai.weights.bead });
+  }
   const effects = def.effects ?? [];
   if (charter) {
     // The draft's own reading of a charter technology (see above). It holds the

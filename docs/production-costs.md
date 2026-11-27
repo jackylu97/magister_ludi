@@ -242,6 +242,7 @@ reading for a once-per-empire row.
 | `relayYam` | The Yam | medium | 6 | 154 |
 | `athanor` | Athanor | large | 13 | 1532 |
 | `theNavyRoyal` | The Navy Royal | large | 13 | 1532 |
+| `theBrazenHead` | The Brazen Head | large | 13 | 1532 |
 
 ### Wonders
 
@@ -354,3 +355,6 @@ stays whole. See `docs/trade.md`.
 | `condottiere` | Condottiere | heavy | 10 | 408 |
 | `hwacha` | Hwacha | engine | 10 | 469 |
 | `cataphract` | Cataphract | heavy | 7 | 181 |
+| `basilisk` | Basilisk | engine | 13 | 1056 |
+| `arquebusier` | Arquebusier | heavy | 13 | 918 |
+| `leonardosKnight` | Leonardo's Knight | heavy | 13 | 918 |

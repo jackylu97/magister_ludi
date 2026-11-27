@@ -65,8 +65,9 @@ const CAPSTONES = BUILDING_IDS.filter((id) => {
 
 /**
  * The live rows that pay a bead when they are completed, through the
- * `{ grant: 'bead' }` completion grant. Since the age IV build this is The Navy
- * Royal alone (a building bought with gold, age V). Found by its grant.
+ * `{ grant: 'bead' }` completion grant. Since the age V build of 2026-11-27 these
+ * are The Navy Royal (bought with gold) and The Brazen Head (built). Found by
+ * their grant.
  */
 const BEAD_PAYERS = BUILDING_IDS.filter((id) => !buildingDef(id).retired && grantsABead(id));
 
@@ -439,34 +440,40 @@ describe('the three alchemy buildings pay what their rows say', () => {
 // --- a bead from a building --------------------------------------------------
 
 describe('a bead-paying build pays through the beads system', () => {
-  it('is one row since the age IV build, and that row is bought, not built', () => {
-    // The Navy Royal. The three bead buildings it shared the path with became
-    // the alchemy buildings above, which pay no bead.
-    expect(BEAD_PAYERS).toHaveLength(1);
-    expect(buildingDef(BEAD_PAYERS[0]!).purchaseOnly).toBe(true);
+  it('is two rows since the age V build: one bought and one built', () => {
+    // The Navy Royal is bought. The Brazen Head (Automata) is built, and it pays
+    // its bead through the same grant. The three bead buildings of the age IV
+    // build became the alchemy buildings above, which pay no bead.
+    expect(BEAD_PAYERS).toEqual(['theNavyRoyal', 'theBrazenHead']);
+    expect(buildingDef('theNavyRoyal').purchaseOnly).toBe(true);
+    expect(buildingDef('theBrazenHead').purchaseOnly).toBeUndefined();
   });
 
   it('banks the row its data names, once, and reports the second attempt', () => {
-    const g = game();
-    const town = found(g.state, 0);
-    const payer = BEAD_PAYERS[0]!;
-    const named = (buildingDef(payer).onComplete ?? []).find(
-      (grant) => grant.grant === 'bead',
-    ) as { bead: string };
+    // Every payer, each in a fresh game: the bought row and the built row pay
+    // through the same grant.
+    for (const payer of BEAD_PAYERS) {
+      const g = game();
+      const town = found(g.state, 0);
+      const named = (buildingDef(payer).onComplete ?? []).find(
+        (grant) => grant.grant === 'bead',
+      ) as { bead: string };
 
-    const first = realiseItem(g.state, town, { kind: 'building', id: payer });
-    const paid = first.grants!.find((r) => r.grant === 'bead')!;
-    expect(paid.done).toBe(true);
-    expect(playerById(g.state, 0)!.beads.map((b) => b.id)).toContain(named.bead);
+      const first = realiseItem(g.state, town, { kind: 'building', id: payer });
+      const paid = first.grants!.find((r) => r.grant === 'bead')!;
+      expect(paid.done, payer).toBe(true);
+      expect(playerById(g.state, 0)!.beads.map((b) => b.id), payer).toContain(named.bead);
 
-    // A second copy pays nothing: the grant class is once per empire and the
-    // report says so rather than the rod growing a twin.
-    town.buildings.pop();
-    const second = realiseItem(g.state, town, { kind: 'building', id: payer });
-    expect(second.grants!.find((r) => r.grant === 'bead')!.done).toBe(false);
-    expect(
-      playerById(g.state, 0)!.beads.filter((b) => b.id === named.bead),
-    ).toHaveLength(1);
+      // A second copy pays nothing: the grant class is once per empire and the
+      // report says so rather than the rod growing a twin.
+      town.buildings.pop();
+      const second = realiseItem(g.state, town, { kind: 'building', id: payer });
+      expect(second.grants!.find((r) => r.grant === 'bead')!.done, payer).toBe(false);
+      expect(
+        playerById(g.state, 0)!.beads.filter((b) => b.id === named.bead),
+        payer,
+      ).toHaveLength(1);
+    }
   });
 });
 

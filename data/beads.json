@@ -63,6 +63,25 @@
       "source": "The Navy Royal",
       "text": "Gain a bead."
     },
+    "beadAquaRegia": {
+      "name": "Aqua Regia",
+      "family": "domination",
+      "source": "Your first city captured after Aqua Regia",
+      "text": "Gain a bead."
+    },
+    "beadRivalCapital": {
+      "name": "A Rival Capital",
+      "family": "domination",
+      "source": "Capturing a rival's capital after Aqua Regia",
+      "text": "Gain a bead, once for each rival.",
+      "repeatable": true
+    },
+    "beadBrazenHead": {
+      "name": "The Brazen Head",
+      "family": "science",
+      "source": "The Brazen Head",
+      "text": "Gain a bead."
+    },
     "beadRoyalArt": {
       "name": "The Royal Art",
       "family": "science",

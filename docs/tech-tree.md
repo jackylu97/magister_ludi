@@ -320,10 +320,12 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 - **The Holy Office** — *Each apostle you make after this has an extra charge. Apostles you have already do not change.*
 - **Alchemy** — *Finishing this opens the Great Work for every empire.*
 
-### Æra V — The Age of Magister (5 nodes, 4000–6000🔬)
+### Æra V — The Age of Magister (7 nodes, 4000–6000🔬)
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
+| Aqua Regia | 4000 | Alchemy | Basilisk, Arquebusier *(needs improved Niter)* | — | — |
+| Automata | 4000 | Alchemy | Leonardo's Knight | The Brazen Head ‡ | — |
 | The Art of Navigation | 4000 | Alchemy | Corvette, Frigate, Ship of the Line | The Navy Royal ‡ | — |
 | The Panacea | 4000 | Alchemy | — | — | — |
 | The Secret Fire | 4000 | Alchemy | — | Athanor | — |
@@ -332,6 +334,9 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
+- **Aqua Regia** — First city you capture +1 bead
+- **Aqua Regia** — Each rival capital you capture +1 bead
+- **Aqua Regia** — *Taking towns pays beads. The first city you capture after this pays a bead. Each rival's capital pays a bead too, once for each rival. A rival's capital is the first town that empire founded.*
 - **The Panacea** — On completion: all your units heal fully
 - **The Panacea** — On completion: each of your towns gains 2 citizens
 - **The Panacea** — On completion: you gain a great person to call
@@ -378,7 +383,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Casting** — Hoplite: Spearman to Pikeman +2 combat strength
 - **Casting** — Maryannu: War Chariot to Knight +2 combat strength
 - **Printing** — Trade routes +1
-- **Mechanics** — Onager: Catapult and Trebuchet +1 range
+- **Mechanics** — Onager: Catapult to Basilisk +1 range
 - **Mechanics** — Repeating Crossbow: Archer to Crossbowman move after attacking
 - **Chemistry** — Grenadier: Warrior to Longswordsman +1 combat strength per charter you hold
 - **Sapping** — Siege units remove 5% of the owner's unfinished Great Work stage per hit on a city funding it

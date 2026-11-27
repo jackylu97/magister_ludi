@@ -172,7 +172,7 @@ blow read the same plan.
 Generated — do not hand-edit anything below this line except the **Notes**
 column, which is carried through every regeneration.
 
-### Military — 40 rows
+### Military — 43 rows
 
 | Unit | Class | Str | Ranged | Range | Move | HP | Sight | Size | Cost | Escalation | Unlocked by | Upgrades to | Marks | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -192,14 +192,14 @@ column, which is carried through every regeneration.
 | Crossbowman | ranged | 45 | 50 | 2 | 2 | 110 | 2 | line | 217 | — | Machinery | — | — |  |
 | Knight | mounted | 60 | — | — | 4 | 120 | 2 | heavy | 534 | — | Militant Orders | — | needs improved Horses or Camels |  |
 | Longswordsman | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | Steel | — | needs improved Iron |  |
-| Trebuchet | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | Natural Philosophy | — | — |  |
+| Trebuchet | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | Natural Philosophy | Basilisk | — |  |
 | Phalanx | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | Bronze Panoply | Spear Wall | needs improved Obsidian or Copper |  |
 | Legionary | melee | 45 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Longswordsman | needs improved Iron |  |
 | Horse Archer | mountedRanged | 32 | 42 | 2 | 4 | 100 | 2 | heavy | 181 | — | The Saddle | — | needs improved Horses or Camels |  |
 | Cataphract | mounted | 42 | — | — | 4 | 120 | 2 | heavy | 181 | — | — | Knight | — |  |
 | Spear Wall | melee | 42 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Pikeman | — |  |
 | War Elephant | mounted | 50 | — | — | 3 | 130 | 2 | heavy | 181 | — | The Saddle | — | needs improved Ivory |  |
-| The Fire Lance | melee | 80 | — | — | 2 | 120 | 2 | heavy | 700 | — | Alchemy | — | needs improved Niter |  |
+| The Fire Lance | melee | 80 | — | — | 2 | 120 | 2 | heavy | 700 | — | Alchemy | Arquebusier | needs improved Niter |  |
 | Knights Templar | mounted | 60 | — | — | 4 | 120 | 2 | heavy | 534 | — | — | — | opened by a card · bought with faith only · mirrors the best mounted |  |
 | Numidian Cavalry | mounted | 48 | — | — | 4 | 100 | 2 | heavy | 181 | — | — | Knight | opened by a card |  |
 | Company Guard | melee | 66 | — | — | 2 | 120 | 2 | heavy | 534 | — | — | — | opened by a card · bought with gold only |  |
@@ -215,7 +215,10 @@ column, which is carried through every regeneration.
 | Ballista Elephant | mounted | 50 | 50 | 2 | 3 | 130 | 2 | heavy | 181 | — | — | — | — |  |
 | Sparabara | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | — | Spear Wall | — |  |
 | Condottiere | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | — | — | — |  |
-| Hwacha | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | — | — | — |  |
+| Hwacha | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | — | Basilisk | — |  |
+| Basilisk | siege | 45 | 60 | 3 | 1 | 120 | 2 | engine | 1056 | — | Aqua Regia | — | bombards |  |
+| Arquebusier | melee | 92 | — | — | 2 | 120 | 2 | heavy | 918 | — | Aqua Regia | — | needs improved Niter |  |
+| Leonardo's Knight | mounted | 84 | — | — | 3 | 130 | 2 | heavy | 918 | — | Automata | — | bought with gold only · no upkeep |  |
 
 ### Naval — 13 rows
 
@@ -285,6 +288,7 @@ trench). This is the whole of the naval triangle in the simulation.
 | Sparabara | Against mounted | +10 | always · vs mounted |
 | Sparabara | When defending | +5 | defending |
 | Hwacha | Against units | +10 | attacking · vs pieces · ranged only |
+| Basilisk | Against cities | +25 | attacking · vs cities |
 
 ### The figures (`data/rules.json`)
 

@@ -459,9 +459,11 @@ describe('the median-tier rule', () => {
     // swordsman until the re-cut of 2026-09-02 moved the iron rung a node on.)
     expect(rung(['agriculture', 'bronzeWorking', 'ironWorking'])).toBe('legionary');
     expect(unitDef('legionary').requiresResource).toBe('iron');
-    // The whole tree ends at the Fire Lance — Alchemy's closer, the strongest
-    // footman on the roster since the re-cut of 2026-09-02.
-    expect(rung([...TECH_IDS])).toBe('fireLance');
+    // The whole tree ends at the Arquebusier, Aqua Regia's gun and the strongest
+    // footman on the roster since the age V build of 2026-11-27. Alchemy alone
+    // still ends at the Fire Lance.
+    expect(rung([...TECH_IDS])).toBe('arquebusier');
+    expect(rung([...TECH_IDS].filter((id) => id !== 'aquaRegia'))).toBe('fireLance');
   });
 
   it('ignores the eliminated, and still answers with nobody left', () => {

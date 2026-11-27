@@ -354,6 +354,7 @@
       "minCityPop": 0,
       "modelClass": "siege",
       "glyph": "E",
+      "upgradesTo": "basilisk",
       "combatLines": [
         {
           "label": "Against cities",
@@ -877,7 +878,8 @@
       "haltsGrowth": false,
       "minCityPop": 0,
       "modelClass": "melee",
-      "glyph": "F"
+      "glyph": "F",
+      "upgradesTo": "arquebusier"
     },
     "knightsTemplar": {
       "name": "Knights Templar",
@@ -1346,6 +1348,7 @@
       "minCityPop": 0,
       "modelClass": "siege",
       "glyph": "E",
+      "upgradesTo": "basilisk",
       "combatLines": [
         {
           "label": "Against units",
@@ -1357,6 +1360,68 @@
       ],
       "column": 10,
       "unlockedByLeader": true
+    },
+    "basilisk": {
+      "name": "Basilisk",
+      "category": "military",
+      "movement": 1,
+      "sight": 2,
+      "maxHp": 120,
+      "combatStrength": 45,
+      "rangedStrength": 60,
+      "range": 3,
+      "size": "engine",
+      "foundsCity": false,
+      "haltsGrowth": false,
+      "minCityPop": 0,
+      "modelClass": "siege",
+      "glyph": "B",
+      "bombard": true,
+      "combatLines": [
+        {
+          "label": "Against cities",
+          "amount": 25,
+          "side": "attack",
+          "vsCity": true
+        }
+      ],
+      "note": "A great cannon. It strikes towns far harder than it strikes armies, and from further away than any other gun."
+    },
+    "arquebusier": {
+      "name": "Arquebusier",
+      "category": "military",
+      "movement": 2,
+      "sight": 2,
+      "maxHp": 120,
+      "combatStrength": 92,
+      "size": "heavy",
+      "requiresResource": "niter",
+      "foundsCity": false,
+      "haltsGrowth": false,
+      "minCityPop": 0,
+      "modelClass": "melee",
+      "glyph": "Q"
+    },
+    "leonardosKnight": {
+      "name": "Leonardo's Knight",
+      "category": "military",
+      "movement": 3,
+      "sight": 2,
+      "maxHp": 130,
+      "combatStrength": 84,
+      "size": "heavy",
+      "purchase": {
+        "currency": "gold",
+        "cost": 3000,
+        "exclusive": true
+      },
+      "noUpkeep": true,
+      "foundsCity": false,
+      "haltsGrowth": false,
+      "minCityPop": 0,
+      "modelClass": "mounted",
+      "glyph": "K",
+      "note": "A clockwork knight. It is bought with gold and never built, needs no strategic resource, and costs nothing to keep."
     }
   }
 }

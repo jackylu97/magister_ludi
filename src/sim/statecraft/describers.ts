@@ -201,8 +201,40 @@ type ClauseSubject = 'empire' | 'follower' | 'here';
 function subjectOfCard(id: CardId): ClauseSubject {
   if (isBeliefId(id)) return beliefPoolOf(id) === 'follower' ? 'follower' : 'empire';
   if (isRiteId(id) || isConsecrationId(id)) return 'here';
+  // An empire building is 'here' too, but its unscoped clauses are not. See
+  // `empireBuildingClauses`.
   if (isBuildingId(id)) return 'here';
   return 'empire';
+}
+
+/**
+ * **An empire building's clauses**, each worded against its own subject.
+ *
+ * An empire building's effects are read once for the whole empire
+ * (`liveEffects`' one-of-a-kind walk). So a clause with no scope is about every
+ * city and must not say "this city": The Navy Royal's +40% gold and The Brazen
+ * Head's +25% science are two such clauses. A clause scoped to the towns that
+ * hold the building (the Forum, the Great Archive) keeps the building's own
+ * words, as on any building.
+ *
+ * The effects are worded in runs of one subject, as `faithHouseClauses` does,
+ * so two neighbouring clauses of one subject still fold into one sentence.
+ */
+function empireBuildingClauses(effects: readonly CardEffect[]): CardClause[] {
+  const out: CardClause[] = [];
+  let run: CardEffect[] = [];
+  let runSubject: ClauseSubject = 'here';
+  for (const effect of effects) {
+    const subject: ClauseSubject = 'scope' in effect && effect.scope !== undefined ? 'here' : 'empire';
+    if (subject !== runSubject && run.length > 0) {
+      out.push(...describeEffects(run, runSubject));
+      run = [];
+    }
+    runSubject = subject;
+    run.push(effect);
+  }
+  if (run.length > 0) out.push(...describeEffects(run, runSubject));
+  return out;
 }
 
 /**
@@ -1043,7 +1075,11 @@ export function describeCard(id: CardId): CardClause[] {
   // below is worded against the subject the card's own class reads it against.
   // See `ClauseSubject`.
   const clauses: CardClause[] =
-    keyword === 'faithHouse' ? faithHouseClauses(effects, subjectOfCard(id)) : describeEffects(effects, subjectOfCard(id));
+    keyword === 'faithHouse'
+      ? faithHouseClauses(effects, subjectOfCard(id))
+      : isBuildingId(id) && buildingDef(id).empireBuilding === true
+        ? empireBuildingClauses(effects)
+        : describeEffects(effects, subjectOfCard(id));
   if (scaler !== null && scaler.parts.length > 0) clauses.unshift({ text: scalerWords(scaler.parts) });
   // **A technology's line traits** (Scientific batch S1) are not in `effects`,
   // and they are the whole of what Casting or Mechanics gives, so they are
@@ -1824,6 +1860,12 @@ export function describeTechRules(id: TechId): CardClause[] {
   if (def.revealsCityQueues) lines.push({ text: 'See every enemy city production queue, without revealing nearby land or units.' });
   if (def.projectionCaptureBeads) lines.push({ text: `Gain ${def.projectionCaptureBeads} beads when you capture a rival Projection city.` });
   if (def.populationBead) lines.push({ text: `Gain a bead once when one of your cities reaches ${def.populationBead.population} population.` });
+  // Aqua Regia's two capture beads, in the short form: the subject, then the
+  // figure, with no full stop (`test/ui/techLines.test.ts`).
+  if (def.captureBeads) {
+    lines.push({ text: 'First city you capture +1 bead' });
+    lines.push({ text: 'Each rival capital you capture +1 bead' });
+  }
   for (const missing of techDef(id).deferred ?? []) {
     lines.push({ text: `${missing} — not built yet`, deferred: true });
   }

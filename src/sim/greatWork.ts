@@ -248,6 +248,36 @@ export function canSeeCityQueue(state: GameState, playerId: number, city: City):
   return city.ownerId === playerId || (playerById(state, playerId)?.techsResearched.some(id => techDef(id).revealsCityQueues === true) ?? false);
 }
 
+/**
+ * **Aqua Regia's beads for taking towns** (`TechDef.captureBeads`). Called by
+ * `captureCity` (`combat.ts`) for a town taken by force, after it changes hands.
+ *
+ * Two payments, asked in this order, and both may pay on one capture:
+ *
+ *   - the first city the captor takes after learning the technology. The row
+ *     is paid once for each empire, so a later capture is refused by the beads
+ *     system and pays nothing;
+ *   - another empire's original capital (`City.originalCapitalOf`), once for
+ *     each town. The town's id goes on the claim, so a capital taken, lost and
+ *     taken again pays once, and a captor taking back its own first town is
+ *     not paid for a rival's.
+ *
+ * The cap of seven is the beads system's (`awardBead`). The walk is the
+ * captor's `techsResearched`, which is an array, so a replay pays the same
+ * beads in the same order.
+ */
+export function settleCaptureBeads(state: GameState, city: City, captorId: number): void {
+  const captor = playerById(state, captorId);
+  if (!captor || captor.barbarian) return;
+  for (const tech of captor.techsResearched) {
+    const beads = techDef(tech).captureBeads;
+    if (!beads) continue;
+    awardBeadGrant(state, captorId, beads.firstCity);
+    const rival = city.originalCapitalOf;
+    if (rival !== undefined && rival !== captorId) awardBeadGrant(state, captorId, beads.rivalCapital, city.id);
+  }
+}
+
 /** A researched milestone can pay once, even when a city already meets it. */
 export function settleGreatWorkMilestones(state: GameState): void {
   for (const player of realPlayers(state)) {

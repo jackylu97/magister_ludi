@@ -587,7 +587,10 @@
       "spearWall": "spearWall",
       "horseArcher": "horseArcher",
       "cataphract": "cataphract",
-      "warElephant": "warElephant"
+      "warElephant": "warElephant",
+      "basilisk": "trebuchet",
+      "arquebusier": "longswordsman",
+      "leonardosKnight": "knight"
     },
     "selectedRimShade": 0.3,
     "spentOpacity": 0.45,

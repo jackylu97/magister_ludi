@@ -36,11 +36,27 @@ export function beadGrantedTo(state: GameState, id: BeadCardId, playerId: number
   return state.beads.claimed.some((claim) => claim.id === id && claim.playerId === playerId);
 }
 
+/** Has this seat already been paid this row for this town? See `BeadClaim.cityId`. */
+export function beadGrantedForTown(state: GameState, id: BeadCardId, playerId: number, cityId: number): boolean {
+  return state.beads.claimed.some(
+    (claim) => claim.id === id && claim.playerId === playerId && claim.cityId === cityId,
+  );
+}
+
+/**
+ * Pay one bead, or refuse and return `null`.
+ *
+ * It refuses a seat at the cap (`GREAT_WORK.maximumBeads`, seven), a row the
+ * seat already holds that does not repeat, and, when `cityId` is given, a row
+ * this seat was already paid for that town. The town is written on the claim,
+ * which is the whole record of "once for each town".
+ */
 export function awardBead(
   state: GameState,
   playerId: number,
   id: BeadCardId,
   age: number,
+  cityId?: number,
 ): BeadAward | null {
   const player = playerById(state, playerId);
   if (!player || player.barbarian || player.beads.length >= GREAT_WORK.maximumBeads) return null;
@@ -48,7 +64,12 @@ export function awardBead(
   const repeats = def.repeatable === true;
   const held = beadGrantedTo(state, id, playerId);
   if (held && !repeats) return null;
-  state.beads.claimed.push({ id, age, playerId: player.id, turn: state.turn });
+  if (cityId !== undefined && beadGrantedForTown(state, id, playerId, cityId)) return null;
+  state.beads.claimed.push(
+    cityId === undefined
+      ? { id, age, playerId: player.id, turn: state.turn }
+      : { id, age, playerId: player.id, turn: state.turn, cityId },
+  );
   const earned: EarnedBead = { id, kind, family: def.family, turn: state.turn };
   player.beads.push(earned);
   // Bead counts affect the Opus gate and any current card that reads the total.
@@ -69,8 +90,9 @@ export function awardBeadGrant(
   state: GameState,
   playerId: number,
   id: BeadGrantId,
+  cityId?: number,
 ): BeadAward | null {
-  return awardBead(state, playerId, id, 0);
+  return awardBead(state, playerId, id, 0, cityId);
 }
 
 interface GreatWorkClose {

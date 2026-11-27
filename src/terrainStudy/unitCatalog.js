@@ -50,6 +50,9 @@ export const leaderUnitArtSpecs={
  sparabara:{line:'polearm',rank:1,variant:'wicker-shield'},
  condottiere:{line:'infantry',rank:3,variant:'mercenary-sword'},
  hwacha:{line:'siege',rank:1,variant:'rocket-cart'},
+ basilisk:{line:'siege',rank:1,variant:'great-cannon'},
+ arquebusier:{line:'infantry',rank:4,variant:'arquebus'},
+ leonardosKnight:{line:'cavalry',rank:3,variant:'clockwork-knight'},
 };
 export const unitLines=Object.fromEntries(Object.entries(originalUnitLines).map(([line,spec])=>[line,{
  ...spec,types:[...spec.types,...Object.entries(leaderUnitArtSpecs).filter(([,art])=>art.line===line).map(([id])=>id)],

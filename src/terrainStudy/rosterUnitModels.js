@@ -210,6 +210,11 @@ export const rosterUnitModels = {
   companyGuard: { base: 'swordsman', tier: 2, equip: companyGuard },
   ballistaElephant: { base: 'siegeElephant', tier: 2 },
   conscript: { base: 'swordsman', tier: 1, equip: conscript },
+  // The age V pieces (Aqua Regia and Automata) stand on their line's top piece,
+  // at the fifth age's decoration, until the art pass draws their own equipment.
+  basilisk: { base: 'trebuchet', tier: 3 },
+  arquebusier: { base: 'fireLance', tier: 3 },
+  leonardosKnight: { base: 'knight', tier: 3 },
 };
 
 export function equipRosterUnit(scene, type, equip) {

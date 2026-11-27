@@ -8,10 +8,11 @@
  *   1. **The price is the age**, read off the tree rather than off the roster —
  *      so a designer moving the swordsman to a different node moves its upkeep
  *      with it and nobody has to remember to come back;
- *   2. **The exemptions are three readings and a marker.** A civilian, an
- *      explorer and a trader are exempt by *type*; a piece nobody paid for is
- *      exempt by `Unit.freeUpkeep`, which is written at five seams and — the
- *      load-bearing half — is *not* written by a completion or a purchase;
+ *   2. **The exemptions are three readings and two markers.** A civilian, an
+ *      explorer and a trader are exempt by *type*; a row marked `noUpkeep`
+ *      (Leonardo's Knight, age V) is exempt by its row; a piece nobody paid for
+ *      is exempt by `Unit.freeUpkeep`, which is written at five seams and, the
+ *      load-bearing half, is *not* written by a completion or a purchase;
  *   3. **The ledger is one fold of four lines** (rule 5). `explainEmpireGold` is
  *      what the treasury moves by, and the two per-item lists are what a hover
  *      prints;
@@ -54,7 +55,7 @@ import {
 } from '../../src/sim/state';
 import { explainEmpireGold } from '../../src/sim/trade';
 import { emptyTurnReport, runEndOfTurn } from '../../src/sim/turn';
-import { unitDef } from '../../src/sim/unitData';
+import { UNIT_TYPE_IDS, unitDef } from '../../src/sim/unitData';
 import {
   buildingUpkeep,
   disbandCandidate,
@@ -114,6 +115,26 @@ describe('what a unit costs to keep', () => {
     expect(unitUpkeep('scout')).toBe(0);
     // The caravan is the thing that *pays*.
     expect(unitUpkeep('trader')).toBe(0);
+  });
+
+  it('exempts a row marked noUpkeep, which is a fact about the type and not the piece flag', () => {
+    // Leonardo's Knight is the one row that carries the marker. It is bought
+    // with gold, so the empire paid for it and `Unit.freeUpkeep` stays unset.
+    const marked = UNIT_TYPE_IDS.filter((type) => unitDef(type).noUpkeep === true);
+    expect(marked).toEqual(['leonardosKnight']);
+    for (const type of marked) expect(unitUpkeep(type), type).toBe(0);
+    // The marker is read in one place, `unitUpkeep`, beside the three readings.
+    // A second reader would be a second payroll rule.
+    const modules = import.meta.glob(['../../src/**/*.ts'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>;
+    const readers = Object.entries(modules)
+      .filter(([, text]) => /\.noUpkeep\b/.test(text))
+      .map(([path]) => path.slice(path.indexOf('/src/') + '/src/'.length))
+      .sort();
+    expect(readers).toEqual(['sim/upkeep.ts']);
   });
 
   it('exempts a piece the empire never paid for, whatever its type', () => {

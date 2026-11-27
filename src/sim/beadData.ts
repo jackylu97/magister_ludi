@@ -11,7 +11,11 @@ export interface BeadGrantDef {
   family: BeadFamily;
   source: string;
   text: string;
-  /** Wagers can award the same family of bead more than once. */
+  /**
+   * The row may be awarded more than once: the wagers, Multiplication, a broken
+   * Projection, and a rival's capital. A rival's capital pays once for each
+   * town, which `awardBeadGrant` checks with the town's id (`BeadClaim.cityId`).
+   */
   repeatable?: boolean;
 }
 

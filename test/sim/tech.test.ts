@@ -1935,9 +1935,9 @@ describe('the shape of the tree', () => {
     expect(techDef('banking').name).toBe('The Counting Houses');
     // Forty-nine nodes since batch TT2 removed Divine Right, and every one of
     // them inside the lane budget.
-    expect(TECH_IDS.length).toBe(54);
+    expect(TECH_IDS.length).toBe(56);
     // Charter technologies also include Naval Gunnery, kept for existing data.
-    expect(ALL_TECH_IDS.length).toBe(72);
+    expect(ALL_TECH_IDS.length).toBe(74);
   });
 
   it('draws Æra I as the user drew it — twelve nodes, two gates, four columns', () => {

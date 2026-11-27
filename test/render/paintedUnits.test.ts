@@ -23,7 +23,8 @@ const infantryVariants = ['swordsman', 'legionary', 'longswordsman', 'fireLance'
 const equipmentVariants = ['phalanx', 'spearWall', 'pikeman', 'bowman', 'compositeBowman', 'crossbowman', 'slinger'] as const;
 const mountedVariants = ['cataphract', 'knight', 'knightsTemplar', 'gendarme', 'mandekalu', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'chariotArcher'] as const;
 const navalVariants = ['trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'fireShip', 'gunGalley', 'frigate'] as const;
-const roster = ['hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript'] as const;
+// The age V pieces (Aqua Regia and Automata) stand on their line's top piece until the art pass.
+const roster = ['hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript', 'basilisk', 'arquebusier', 'leonardosKnight'] as const;
 const implemented = [...approved, ...infantryVariants, ...equipmentVariants, ...mountedVariants, 'catapult', 'trebuchet', ...navalVariants, 'apostle', 'inquisitor', 'rihlaCaravan', ...roster] as const;
 const kits: PaintedUnitKit[] = [];
 const make = (register: (material: MeshStandardMaterial) => void = () => {}): PaintedUnitKit => {

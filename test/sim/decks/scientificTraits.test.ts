@@ -176,7 +176,8 @@ describe('a unit line (reading 22)', () => {
     expect(unitLine('spearman')).toEqual(['spearman', 'phalanx', 'spearWall', 'pikeman']);
     expect(unitLine('chariot')).toEqual(['chariot', 'horseman', 'knight']);
     expect(unitLine('archer')).toEqual(['archer', 'bowman', 'compositeBowman', 'crossbowman']);
-    expect(unitLine('catapult')).toEqual(['catapult', 'trebuchet']);
+    // The Basilisk (Aqua Regia, age V) joined the siege line on 2026-11-27.
+    expect(unitLine('catapult')).toEqual(['catapult', 'trebuchet', 'basilisk']);
     expect(unitLine('warrior')).toEqual(['warrior', 'swordsman', 'legionary', 'longswordsman']);
     expect(unitLine('gunGalley')).toEqual(['gunGalley', 'frigate']);
   });
@@ -472,7 +473,7 @@ describe('the charters', () => {
     expect(said('theMechanistsCharter')).toEqual([
       'Charter',
       'opens Mechanics for you to research',
-      'Mechanics gives the Onager trait: Catapult and Trebuchet +1 range',
+      'Mechanics gives the Onager trait: Catapult to Basilisk +1 range',
       'Mechanics gives the Repeating Crossbow trait: Archer to Crossbowman move after attacking',
     ]);
     expect(said('theBronzeFoundersCharter')).toContain(

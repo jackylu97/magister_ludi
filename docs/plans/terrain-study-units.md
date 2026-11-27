@@ -96,6 +96,14 @@ preview placement. Their individual sculpts still need art review.
 | `sparabara` | `polearm` | 1 | `wicker-shield` | active |
 | `condottiere` | `infantry` | 3 | `mercenary-sword` | active |
 | `hwacha` | `siege` | 1 | `rocket-cart` | active |
+| `basilisk` | `siege` | 1 | `great-cannon` | technology |
+| `arquebusier` | `infantry` | 4 | `arquebus` | technology |
+| `leonardosKnight` | `cavalry` | 3 | `clockwork-knight` | technology |
+
+The three `technology` rows are the age V pieces that Aqua Regia and Automata
+open. Each one uses its line's top piece for now: the Basilisk uses the
+Trebuchet, the Arquebusier uses the Fire Lance, and Leonardo's Knight uses the
+Knight. Each still needs its own equipment in the art pass.
 
 Ranks identify visual positions within a line, not technology columns or a new
 gameplay upgrade chain. The slinger shares the bowman's early ranged rank but

@@ -2172,10 +2172,11 @@ describe('The Two Capitals (batch DT17)', () => {
 describe('The Academy of Gondishapur', () => {
   const BEAD_ROWS = BUILDING_IDS.filter(grantsABead);
 
-  it('finds the Magnum Opus and The Navy Royal by their bead grant', () => {
+  it('finds the Magnum Opus, The Navy Royal and The Brazen Head by their bead grant', () => {
     // The three alchemy buildings of 2026-11-27 (The Alembic, Uraniborg, The
     // Book of Fires) took the place of the three bead works and grant no bead.
-    expect([...BEAD_ROWS].sort()).toEqual(['theMagnumOpus', 'theNavyRoyal'].sort());
+    // The Brazen Head (Automata, the age V build) joined by its grant.
+    expect([...BEAD_ROWS].sort()).toEqual(['theBrazenHead', 'theMagnumOpus', 'theNavyRoyal'].sort());
     for (const id of BEAD_ROWS) expect(buildingDef(id).empireBuilding, id).toBe(true);
   });
 

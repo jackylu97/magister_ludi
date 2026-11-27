@@ -256,7 +256,7 @@ describe('the form, over every line any technology prints', () => {
       'Spearman to Pikeman +2 combat strength',
     ]);
     expect(describeTraitLines(techDef('mechanics').traits![0]!).map((line) => line.text)).toEqual([
-      'Catapult and Trebuchet +1 range',
+      'Catapult to Basilisk +1 range',
     ]);
     expect(describeTraitLines(techDef('mechanics').traits![1]!).map((line) => line.text)).toEqual([
       'Archer to Crossbowman move after attacking',

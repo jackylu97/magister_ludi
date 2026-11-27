@@ -516,6 +516,23 @@ export interface UnitDef {
   /** What one costs to buy outright, or absent. See `UnitPurchaseSpec`. */
   purchase?: UnitPurchaseSpec;
   /**
+   * True when **no piece of this type costs maintenance**, or the field is
+   * absent for every row the payroll charges by its age.
+   *
+   * Leonardo's Knight's marker (the fifth age, `docs/plans/fifth-age-2026-11-26.md`
+   * section 5: "a unit bought with gold only: no upkeep, no resource"). It is a
+   * fact about the type, so it lives on the row and `unitUpkeep` reads it beside
+   * the three other type exemptions (`upkeep.ts`). The Compendium's figure and
+   * the build list's hover then print nothing to keep, with no piece to ask.
+   *
+   * It is deliberately not `Unit.freeUpkeep`. That flag says "this empire never
+   * paid for this piece", and it is written only at the free-unit seams. A
+   * Knight is bought with gold, so the empire did pay for it, and the losses a
+   * card counts still read its price. A sixth writer of the flag at the purchase
+   * seam would have been a second meaning for one field.
+   */
+  noUpkeep?: true;
+  /**
    * This row's strength and price are another row's. See `UnitMirrorSpec`.
    *
    * Presence is the marker, `charges`' and `foundsCity`' convention: nothing in

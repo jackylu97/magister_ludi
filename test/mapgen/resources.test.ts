@@ -421,6 +421,8 @@ describe('strategic resources gate production', () => {
       'horseArcher',
       'warElephant',
       'fireLance',
+      // Aqua Regia's gun asks for Niter, as the Fire Lance below it does.
+      'arquebusier',
     ]);
   });
 

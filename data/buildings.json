@@ -3509,6 +3509,33 @@
           "bead": "beadNavyRoyal"
         }
       ]
+    },
+    "theBrazenHead": {
+      "name": "The Brazen Head",
+      "category": "science",
+      "size": "large",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "oncePerEmpire": true,
+      "empireBuilding": true,
+      "effects": [
+        {
+          "kind": "percentYields",
+          "yield": "science",
+          "percent": 25,
+          "stage": "empire"
+        }
+      ],
+      "onComplete": [
+        {
+          "grant": "bead",
+          "bead": "beadBrazenHead"
+        }
+      ]
     }
   },
   "projects": {

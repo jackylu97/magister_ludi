@@ -1517,6 +1517,47 @@
         ]
       }
     },
+    "aquaRegia": {
+      "name": "Aqua Regia",
+      "glyph": "▽",
+      "age": 5,
+      "row": 2,
+      "cost": 4000,
+      "prereqs": [
+        "alchemy"
+      ],
+      "unlocks": {
+        "units": [
+          "basilisk",
+          "arquebusier"
+        ]
+      },
+      "captureBeads": {
+        "firstCity": "beadAquaRegia",
+        "rivalCapital": "beadRivalCapital"
+      },
+      "flavor": "The royal water dissolves even gold.",
+      "note": "Taking towns pays beads. The first city you capture after this pays a bead. Each rival's capital pays a bead too, once for each rival. A rival's capital is the first town that empire founded."
+    },
+    "automata": {
+      "name": "Automata",
+      "glyph": "♞",
+      "age": 5,
+      "row": 5,
+      "cost": 4000,
+      "prereqs": [
+        "alchemy"
+      ],
+      "unlocks": {
+        "units": [
+          "leonardosKnight"
+        ],
+        "buildings": [
+          "theBrazenHead"
+        ]
+      },
+      "flavor": "Time is. Time was. Time is past."
+    },
     "multiplication": {
       "name": "Multiplication",
       "glyph": "\u221e",
