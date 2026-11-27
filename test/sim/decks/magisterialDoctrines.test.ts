@@ -1,3 +1,4 @@
+import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
 import { useFixtures } from '../magisterialDoctrinesFixtures';
 useFixtures();
 /**
@@ -849,12 +850,12 @@ describe('The Gobelins (batch DT6)', () => {
 
   /** What this card puts behind one row in this town. */
   function percent(state: GameState, city: City, id: string): number {
-    return productionModifiers(state, city, { kind: 'building', id: id as never })
+    return (id === 'greatWork' ? cardGreatWorkBonuses(state, city) : productionModifiers(state, city, { kind: 'building', id: id as never }))
       .filter((entry) => entry.card === NAME)
       .reduce((sum, entry) => sum + entry.percent, 0);
   }
 
-  it('gives +10% toward the Opus for each great-person work in the borders, in any of the seat’s towns', () => {
+  it('gives +10% to Great Work points for each great-person work in the borders, in any of the seat’s towns', () => {
     const state = bareState(30, 10);
     const first = town(state, 5, 5);
     const second = town(state, 20, 5);
@@ -862,8 +863,8 @@ describe('The Gobelins (batch DT6)', () => {
     raiseImprovement(at(state, 20, 4), 'manufactory', 0);
     bumpRevision(state);
     hold(state, NAME);
-    expect(percent(state, first, 'theMagnumOpus')).toBe(20);
-    expect(percent(state, second, 'theMagnumOpus')).toBe(20);
+    expect(percent(state, first, 'greatWork')).toBe(20);
+    expect(percent(state, second, 'greatWork')).toBe(20);
   });
 
   it('counts a holy site, and no farm, and no work outside the borders', () => {
@@ -874,7 +875,7 @@ describe('The Gobelins (batch DT6)', () => {
     raiseImprovement(at(state, 25, 5), 'academy', 0);
     bumpRevision(state);
     hold(state, NAME);
-    expect(percent(state, city, 'theMagnumOpus')).toBe(10);
+    expect(percent(state, city, 'greatWork')).toBe(10);
   });
 
   it('stops at +50%', () => {
@@ -893,10 +894,10 @@ describe('The Gobelins (batch DT6)', () => {
     bumpRevision(state);
     expect(ownedTiles(state, city).length).toBeGreaterThan(11);
     hold(state, NAME);
-    expect(percent(state, city, 'theMagnumOpus')).toBe(50);
+    expect(percent(state, city, 'greatWork')).toBe(50);
   });
 
-  it('reaches nothing but the Magnum Opus', () => {
+  it('reaches nothing but the Great Work', () => {
     const state = bareState(30, 10);
     const city = town(state, 5, 5);
     raiseImprovement(at(state, 5, 4), 'academy', 0);
@@ -913,7 +914,8 @@ describe('The Gobelins (batch DT6)', () => {
     const state = bareState(30, 10);
     const city = town(state, 5, 5);
     // The bonus reaches only a town raising the Opus (batch DT19b).
-    city.queue = [{ kind: 'building', id: 'theMagnumOpus' as never }];
+    city.queue = [{ kind: 'project', id: 'greatWork' }];
+    seat(state).techsResearched.push('alchemy');
     bumpRevision(state);
     const row = doctrineDef(NAME).effects;
     expect(scoreEffects(row, valueContext(state, seat(state)))).toBe(0);

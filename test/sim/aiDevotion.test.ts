@@ -284,7 +284,7 @@ describe('the sheet', () => {
         'faithfulPeace',
         'followerSight',
         'frontRowShare',
-        'opusInterdict',
+        'workInterdict',
         'parishTurns',
         'sitesOverHorizon',
       ].sort(),
@@ -305,7 +305,7 @@ describe('the sheet', () => {
       'followersShareSight',
       'chargePrice',
       'apostlesPlantHolySites',
-      'opusInterdict',
+      'workInterdict',
       'twoRites',
       'faithfulKillsConvert',
     ]) {
@@ -759,13 +759,13 @@ describe('The Interdict', () => {
     other.followers = { 0: other.population };
     bumpRevision(state);
     expect(scoreEffects(effectsOf(INTERDICT), valueContext(state, player))).toBeCloseTo(
-      0.5 * DEVOTION.opusInterdict,
+      0.5 * DEVOTION.workInterdict,
       10,
     );
     // The Opus town follows: the whole knob.
     opus.followers = { 0: opus.population };
     bumpRevision(state);
-    expect(scoreEffects(effectsOf(INTERDICT), valueContext(state, player))).toBeCloseTo(DEVOTION.opusInterdict, 10);
+    expect(scoreEffects(effectsOf(INTERDICT), valueContext(state, player))).toBeCloseTo(DEVOTION.workInterdict, 10);
   });
 });
 

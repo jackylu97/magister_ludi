@@ -451,6 +451,9 @@ import {
 import { unitHealthBonus } from '../sim/resourceEffects';
 import { fullMovement, sleepError, unitOfferedForOrders } from '../sim/units';
 import { isExploredBy, isVisibleTo } from '../sim/visibility';
+import { greatWorkChoice, greatWorkFunding, greatWorkResearch, greatWorkSpending, projectionWar, projectionDefence } from './greatWork';
+import { greatWorkOpen, greatWorkYield } from '../sim/greatWork';
+import { GREAT_WORK } from '../sim/greatWorkData';
 import { atWar } from '../sim/wars';
 import { lossTurnsCounted } from '../sim/warLosses';
 import { type TurnBlocker, firstBlocker } from '../ui/turnBlockers';
@@ -1974,6 +1977,9 @@ function decideNext(
   // to act with, and a seat that has ended its turn has said so.
   if (player.barbarian || player.eliminated) return null;
   if (hasEndedTurn(state, playerId)) return null;
+  if (state.winnerId !== null) return null;
+  const workChoice = greatWorkChoice(state, player, aiFor(player));
+  if (workChoice !== null) return workChoice;
   // The muster roll's mark for this turn (batch BP1): the first decision of a
   // turn writes down the next entity id, so the disband arm can tell a unit
   // raised in the last few turns from an old one. See `musterRoll.ts`.
@@ -2103,6 +2109,9 @@ function askPhase(
 ): BotDecision | null {
   switch (phase) {
     case 'research': {
+      if (greatWorkOpen(state) && player.beads.length < GREAT_WORK.projectionBeads) {
+        return ask('greatWorkResearch', () => greatWorkResearch(state, player));
+      }
       if (player.researching === null) {
         const chosen = ask('blocker:research', () => researchCommand(state, player.id, sitting));
         if (chosen !== null) return chosen;
@@ -2110,7 +2119,7 @@ function askPhase(
       return ask('reaimBeeline', () => reaimBeeline(state, player, sitting));
     }
     case 'diplomacy':
-      return ask('diplomacy', () => diplomacyDecision(state, player, seatContext(state, player, sitting)));
+      return ask('diplomacy', () => projectionWar(state, player, aiFor(player)) ?? diplomacyDecision(state, player, seatContext(state, player, sitting)));
     case 'council': {
       if (blocker !== null && (isOfferBlocker(blocker) || blocker.kind === 'wager' || blocker.kind === 'census')) {
         const answer = ask(`offer:${blocker.kind}`, () => answerBlocker(state, player, blocker, sitting));
@@ -2125,11 +2134,15 @@ function askPhase(
       return ask('reslot', () => reslotDecision(state, player, () => seatContext(state, player, sitting)));
     }
     case 'spending': {
+      const workPurchase = ask('greatWorkSpending', () => greatWorkSpending(state, player, aiFor(player)));
+      if (workPurchase !== null) return workPurchase;
       const cut = ask('disband', () => disbandCommand(state, player, sitting));
       if (cut !== null) return cut;
       return ask('spend', () => spendCommand(state, player, sitting));
     }
     case 'housekeeping': {
+      const workFunding = ask('greatWorkFunding', () => greatWorkFunding(state, player, aiFor(player)));
+      if (workFunding !== null) return workFunding;
       const retired = ask('retire', () => retireCommand(state, player, sitting));
       if (retired !== null) return retired;
       const idle = ask('projectIdle', () => projectIdleCommand(state, player, sitting));
@@ -2246,6 +2259,10 @@ function copyOfSitting(sitting: BotSitting): BotSitting {
  * with no sitting of this seat's, and by the end check on a copy of a sitting.
  */
 function theOldPass(state: GameState, player: Player, sitting?: BotSitting): BotDecision | null {
+  const workPurchase = greatWorkSpending(state, player, aiFor(player));
+  if (workPurchase !== null) return workPurchase;
+  const workWar = projectionWar(state, player, aiFor(player));
+  if (workWar !== null) return workWar;
   const playerId = player.id;
   const blocker = firstBlocker(state, playerId, awakeTrenches(state, playerId));
   // **An offer outranks a purse.** The four drafts are decisions the reducer is
@@ -2447,6 +2464,8 @@ function housekeeping(
   player: Player,
   sitting?: BotSitting,
 ): BotDecision | null {
+  const workFunding = greatWorkFunding(state, player, aiFor(player));
+  if (workFunding !== null) return workFunding;
   if (player.statecraft.pendingGovernment !== undefined) return adoptionDecision(state, player, sitting);
   // **A worker asleep while ground waits** (batch BP8, P6). See `wakeIdleWorker`.
   // Asked before the town on a conversion re-decides its build below (bot batch
@@ -3961,6 +3980,7 @@ function projectIdleCommand(
     if (city.ownerId !== player.id) continue;
     const front = city.queue[0];
     if (front === undefined || front.kind !== 'project') continue;
+    if (greatWorkYield(front) !== undefined) continue;
     if (city.puppet === true) {
       const turn = puppetRedecisionTable(state, player, city, sitting);
       if (turn === null) continue;
@@ -4080,7 +4100,7 @@ function puppetTurnDecision(
 
 /** Two queue rows naming the same thing. `validateQueue`'s own reading. */
 function sameItem(a: QueueItem, b: QueueItem): boolean {
-  return a.kind === b.kind && a.id === b.id;
+  return a.kind === b.kind && a.id === b.id && greatWorkYield(a) === greatWorkYield(b);
 }
 
 // --- solvency ---------------------------------------------------------------
@@ -4684,6 +4704,9 @@ function researchCommand(
 ): BotDecision | null {
   const player = playerById(state, playerId);
   if (!player) return null;
+  const workResearch = greatWorkResearch(state, player);
+  if (workResearch !== null) return workResearch;
+  if (greatWorkOpen(state) && player.beads.length < GREAT_WORK.projectionBeads) return null;
   const table = techGoalTable(state, player, sitting);
   const goal = table.goal;
   if (goal === null) return null;
@@ -10568,6 +10591,13 @@ function soldierCommand(
       focus: screen.at,
     };
   }
+  const defence = projectionDefence(state, player, unit, aiFor(player));
+  if (defence === 'hold') return standDown(state, unit, 'Defend the Projection city until the final turn.');
+  if (defence !== null) return {
+    command: { type: 'moveUnit', playerId: player.id, unitId: unit.id, target: defence },
+    summary: 'Move into the defence area around the Projection city.',
+    candidates: [chosenAt('defend Projection', 0)], focus: defence,
+  };
   const camp = campMarch(state, player, unit, sitting);
   if (camp === 'hold') {
     // **At a camp's door** (batch BP8): the piece is part of the force and holds

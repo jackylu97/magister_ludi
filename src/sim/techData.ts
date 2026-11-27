@@ -266,7 +266,7 @@ import { type BuildingId, buildingDef, isBuildingId } from './buildingData';
 // imports `TechId` from here for `CardId`'s tenth class, and a *value* import
 // either way would turn a type cycle into a runtime one. The same bargain
 // `religionData.ts` and `beadData.ts` already keep with that file.
-import type { CardEffect } from './statecraftData';
+import type { CardEffect, OnDraftGrant } from './statecraftData';
 // Type-only, and it must stay that way for `buildingData.ts`'s reason exactly:
 // `beadData.ts` imports this module for nothing, but it imports `buildingData`
 // for values, and a value edge from here would put three tables in one load-time
@@ -344,6 +344,11 @@ export type TechId =
   | 'banking'
   | 'theHolyOffice'
   | 'alchemy'
+  | 'theSecretFire'
+  | 'theShewStone'
+  | 'thePanacea'
+  | 'theArtOfNavigation'
+  | 'multiplication'
   // The charter technologies (Scientific batch S0). Only a seat that drafted
   // the charter may research one (`TechDef.charter`). Their places are the
   // placeholders of `docs/plans/scientific-build-triage.md` until the user's
@@ -384,7 +389,7 @@ export type TechId =
  * entry no technology belongs to is a payoff that can never arrive
  * (`resourceData.ts` refuses one, and would be right to).
  */
-export type TechAge = 1 | 2 | 3 | 4;
+export type TechAge = 1 | 2 | 3 | 4 | 5;
 
 /**
  * Every age, in order. Written down beside the type because a *value* is what a
@@ -392,7 +397,7 @@ export type TechAge = 1 | 2 | 3 | 4;
  * technology has, which would otherwise be a payoff that can never arrive and
  * would fail as silence rather than as an error.
  */
-export const TECH_AGES: readonly TechAge[] = [1, 2, 3, 4];
+export const TECH_AGES: readonly TechAge[] = [1, 2, 3, 4, 5];
 
 /**
  * **The last age the chart has** — read, never written down as a numeral.
@@ -677,6 +682,14 @@ interface TechDef {
    * pays the same bead by the same line.
    */
   paysBead?: BeadGrantId;
+  /** A repeat keeps one known node and records each completion separately. */
+  repeatCostMultiplier?: number;
+  onComplete?: OnDraftGrant[];
+  /** A one-time bead when an owned city reaches this population after research. */
+  populationBead?: { population: number; bead: BeadGrantId };
+  /** Enemy queues become public without revealing their surrounding tiles. */
+  revealsCityQueues?: true;
+  projectionCaptureBeads?: number;
   /** One-line epigram for the tech screen. Flavour only. */
   flavor?: string;
   /**

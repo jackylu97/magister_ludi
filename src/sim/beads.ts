@@ -1,3 +1,5 @@
+import { greatWorkOpen } from './greatWorkGate';
+import { GREAT_WORK } from './greatWorkData';
 /** Award current bead grants and advance the world-age clock. */
 
 import {
@@ -9,15 +11,13 @@ import {
 } from './beadData';
 import { type City, type EarnedBead, type GameState, type Player, playerById } from './state';
 import { bumpEconomy } from './slate';
-import {
-  LAST_TECH_AGE,
-  type TechAge,
-} from './techData';
+import type { TechAge } from './techData';
 import {
   ageCountdownTurns,
   ageClosesThisTurn,
   currentWorldAge,
   lastAgeTurns,
+  LAST_CALENDAR_AGE,
   worldAge,
 } from './worldClock';
 
@@ -43,7 +43,7 @@ export function awardBead(
   age: number,
 ): BeadAward | null {
   const player = playerById(state, playerId);
-  if (!player || player.barbarian) return null;
+  if (!player || player.barbarian || player.beads.length >= GREAT_WORK.maximumBeads) return null;
   const { kind, def } = anyBeadDef(id);
   const repeats = def.repeatable === true;
   const held = beadGrantedTo(state, id, playerId);
@@ -112,6 +112,8 @@ interface BeadReport {
 }
 
 export function runWorldClock(state: GameState, report?: BeadReport): void {
+  // The fifth age opens immediately and ends only through Projection.
+  if (greatWorkOpen(state)) return;
   // Read **before** anything is written, so every branch below is deciding
   // about the same board. The close is fired first: the age it opens is the age
   // the countdown clause one paragraph down is then measured against.
@@ -136,7 +138,7 @@ export function runWorldClock(state: GameState, report?: BeadReport): void {
   const standing = state.ageClose;
   if (standing === undefined || standing.age < now) {
     // Nothing is counting down for the age the world is in. Two ways one starts:
-    if (now >= LAST_TECH_AGE) {
+    if (now >= LAST_CALENDAR_AGE) {
       // **The last age**, which has no age above it and therefore no crossing to
       // wait for. It is given its length the moment it opens, so the card can
       // print a deadline from the first turn of it — and `state.turn` *is* that

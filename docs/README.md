@@ -16,8 +16,9 @@ here). The condensed design state is `docs/design-notes.md`. Open rulings are
 A browser Civ V-style 4X. TypeScript + Vite, deterministic simulation, a
 procedural toon-shaded 3D diorama, and every balance number in `data/*.json`.
 
-Four ages are built — **I Omens · II Heroes · III Empire · IV Cathedrals** — and
-**Æra V Magister** exists as a deliberately unbuilt shelf. Theme: the magister's
+The first four ages are **I Omens · II Heroes · III Empire · IV Cathedrals**.
+Age V opens when an empire learns Alchemy or takes a Tier V Order. It adds
+the Great Work, three funded stages followed by a seven-turn Projection. Theme: the magister's
 study; hermetic, renaissance-punk, "vaguely alternate history". Names are
 mythologised, never historically over-specific.
 
@@ -297,7 +298,7 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     in its own town and The Pious Masons for a wonder at least half built
     (faith), The Gilded Scaffold (gold), and since Magisterial batch MG11
     Magnificence (culture, `cultureBuysWonders`). Every other gate still runs.
-    The Magnum Opus is not a wonder and is never bought.
+    Great Work points have a separate purchase in the capital.
   - **Culture is the third bank** (`PurchaseCurrency`, Magisterial batch MG11).
     It buys only the world wonder at the front of a town's queue, under
     Magnificence, and it is the one price that is not the full cost: one
@@ -315,8 +316,7 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
 - **Levies** (`levies.ts`, batch L): `levyCitizen {cityId, use}` spends one of a
   town's citizens. What it buys comes only from held cards (the `levy` effect
   kind, read in `evaluator.ts`): `production` (hammers equal to the food the
-  citizen took to grow), `muster` (best melee unit, trained), `opus` (the same
-  hammers sent to the town with the Magnum Opus at the front of its queue),
+  citizen took to grow), `muster` (best melee unit, trained),
   `conscript` (best melee unit, not trained), and since Expansionist batch E1
   `worker` and `settler` (not trained) and `wonder` (that food as hammers, sent
   to the nearest other town with a world wonder at the front of its queue). A
@@ -622,10 +622,8 @@ Reference: **`docs/units.md`** (the roster; generated) and
   (`updateElimination`), is the `warEnded` tally.
 - **A capture** carries the town's works and wonders (`worksAndWonders`), and
   an Order's capture riders can be scaled (`captureRewards`, Vae Victis).
-  Production a capture sends to the Magnum Opus with no town raising it is
-  kept on `Player.opusBank` and moved into the Opus town at the start of the
-  production phase (`releaseOpusBanks`). `City.originalCapitalOf` says whose
-  first town a town is.
+  Capturing a Projection city breaks the Projection and pays its captor a bead.
+  `City.originalCapitalOf` records which empire founded the city as its capital.
 
 ## The tech tree and the ages
 
@@ -1154,7 +1152,7 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     the unit stands in one of its owner's towns that the `connected` scope
     admits. `fullMovement` reads it, so the allowance refilled in
     `resetMovement` carries it.
-  - The `opusSiege` behaviour rule (Circumvallation) is read in the *rival's*
+  - The `siegeProductionBlock` behaviour rule (Circumvallation) is read in the *rival's*
     town: `explainOpusGate` (`yields/town.ts`), the second gate of step 13 in
     `docs/yields.md`, stops production while
     the town is `underSiege` and a holder that can lay a siege has a
@@ -1261,11 +1259,10 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
     the same queue, so a town it turns is paid in its turn.
   - A town queues the moment at most once a turn for each religion, by an
     absolute turn stamp (`City.convertedOn`), so a chain always ends.
-- **The interdict** (Devotion batch DV7). The behaviour rule `opusInterdict`
-  (The Interdict) is `opusSiege`'s sibling at the same gate,
-  `explainOpusGate`: a rival's town that follows a religion the holder is
-  paid by makes no production while it builds a Magnum Opus
-  (`cardOpusInterdictBy`). The siege names the line when both hold.
+- **The Interdict** uses the `workInterdict` rule. A foreign city that
+  follows the holder's religion sends no points from its Great Work project.
+  `explainGreatWorkContribution` names the card in its point breakdown.
+  The project's selected yield and normal production are spent. Other yields continue.
 - **The two largest rule-breakers** (Devotion batch DV8).
   - The action rule `twoRites` (The Double Feast) gives each town of its
     holder two places for rites (`ritePlacesFor`, the one reading).
@@ -1348,8 +1345,8 @@ Reference: **`docs/great-people.md`** (generated roster, sync-tested).
   (`greatPersonSpent`). `spendGreatPerson` pays it once for each person, for
   an act or a work, at the capital, with the work as a fact, after the legacy,
   the tally and the piece's removal. A rider can pay only while one of the
-  empire's towns raises the Magnum Opus (`whileRaisingOpus`, The Last
-  Commission).
+  empire's cities funds the Great Work (`whileFundingGreatWork`, The Last
+  Commission). Its points use `addGreatWorkPoints`, not a city production bank.
 - Since Magisterial batch MG9 the work-laid moment (`improvementBuilt`, paid by
   `payWorkLaidRiders` for a worker's build and a great person's work) carries
   its hex when the row now stands on it, so a rider's tile test can ask for a
@@ -1580,12 +1577,22 @@ earned).
 
 - **A bead comes from a wager kept or from a grant, and from nothing else.** The
   old deeds and their counters are removed. The Compendium lists current grants.
-- Beads are the **door**: `rules.threshold` (7) is what an empire must hold before
-  `buildError` lets it begin the **Magnum Opus**. `opusOpen(state)` is derived
-  (any real player holds Alchemy) — no stored flag.
-- The Opus's completion mints the **golden bead**, closes the age, and
-  `winnerId` = **the empire that raised it**. Beads gate the door; the finished
-  work decides the game.
+- Age V opens for every empire when one knows Alchemy or takes a Tier V Order.
+  `greatWorkOpen` derives this from the state. There is no stored opening flag.
+- Each city can run the Great Work project with production, science or culture.
+  Its chosen yield funds the empire's bar. Normal production pauses. The capital
+  can also buy points with gold or faith through `explainGreatWorkPurchase`.
+- Three stages each use `rules.stagePoints` in `data/greatWork.json`. Each stage
+  allows one element boon. Repeated elements are allowed. Beads stop at seven.
+- Three completed stages, their chosen boons and seven beads permit Projection
+  in an owned city. `projectionError` checks the command. It lasts seven turns.
+- Holding that city at Projection's absolute end turn wins through
+  `closeTheGreatWork`. A capture breaks it, pays the captor a bead and leaves
+  the former owner's stages and beads intact. A new Projection takes seven turns.
+- `greatWorkProgress` supplies public bars, boons and Projection details.
+  `greatWorkEvents` supplies stage, start and capture notifications to every seat.
+- The old Magnum Opus building is retired. Claude owns the new screens;
+  `docs/plans/great-work-build-2026-11-26.md` records their shared interface.
 - **The Opus close** (`src/ui/opusClose.ts`) is what every seat sees then. It
   opens on the **ending page**: one painting over the whole window
   (`endings/win.jpg` for the seat that closed the work, `endings/loss.jpg` for

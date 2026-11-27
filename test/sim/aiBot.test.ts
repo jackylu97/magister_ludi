@@ -1356,6 +1356,7 @@ describe('the bot module', () => {
       'driver.ts',
       'focusRoll.ts',
       'frozenBoard.ts',
+      'greatWork.ts',
       'ground.ts',
       'harnessMemory.ts',
       'musterRoll.ts',
@@ -1433,6 +1434,7 @@ describe('the bot module', () => {
       'camps',
       'driver',
       'expansion',
+      'greatWork',
       'growth',
       // The meter floors (E1a; the user's (iii), `docs/flags.md` (zzzzz)): two
       // refusals rather than prices, read by the expansion chain. Their own

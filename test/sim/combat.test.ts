@@ -2176,7 +2176,7 @@ describe('the strength ladder', () => {
       const row = byEra.get(era) ?? { closes: 0, shoots: 0 };
       if (CLOSES.has(def.modelClass)) row.closes = Math.max(row.closes, def.combatStrength);
       if (SHOOTS.has(def.modelClass)) row.shoots = Math.max(row.shoots, def.rangedStrength ?? 0);
-      byEra.set(era, row);
+      if (row.closes > 0 || row.shoots > 0) byEra.set(era, row);
     }
     // The four ages that have a roster at all — a guard against the walk finding
     // nothing and the loop below passing vacuously.

@@ -81,6 +81,10 @@ describe('a project prints its rate from the table', () => {
       }
       // And the drawn form is the figure beside its mark, off the same row the
       // cost comes from — whichever of the four banks the row happens to name.
+      if (projectDef(id).greatWork) {
+        expect(spoken).toContain('Great Work points');
+        continue;
+      }
       const pays = projectDef(id).pays;
       const figure = pays.gold ?? pays.science ?? pays.faith ?? pays.culture;
       expect(figure, id).toBeDefined();

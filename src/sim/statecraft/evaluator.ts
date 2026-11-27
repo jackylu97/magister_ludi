@@ -1,3 +1,7 @@
+import { addGreatWorkPoints } from '../greatWorkLedger';
+import { greatWorkOpen } from '../greatWorkGate';
+import { projectDef } from '../projectData';
+import { isWorkBoonId, WORK_BOONS } from '../greatWorkData';
 import { wagerIncome } from '../wagerMilestoneData';
 /**
  * **The evaluator** — the one switch on `CardEffect.kind`, and every reader
@@ -431,6 +435,7 @@ export function anyCardDef(id: CardId): CardDefBase {
 
 /** `anyCardDef`'s cascade, walked once per id. See the docblock above. */
 function readCardDef(id: CardId): CardDefBase {
+  if (isWorkBoonId(id)) return WORK_BOONS[id];
   if (isBeliefId(id)) return beliefDef(id);
   if (isRiteId(id)) return riteDef(id);
   // The **tenth** class (Entry LV): a cathedral's patron. It is already a
@@ -1098,7 +1103,10 @@ function buildLiveEffects(state: GameState, playerId: number): LiveCardEffect[] 
     if (!isTechId(id)) continue;
     const def = techDef(id);
     const effects = def.effects;
-    if (effects !== undefined && effects.length > 0) push(id, CLASS_WORD.tech, effects);
+    if (effects !== undefined && effects.length > 0) {
+      const count = def.repeatCostMultiplier === undefined ? 1 : playerById(state, playerId)?.researchRepeats?.[id] ?? 0;
+      for (let repeat = 0; repeat < count; repeat++) push(id, CLASS_WORD.tech, effects);
+    }
     // **The line traits** (Scientific batch S1): read with the technology,
     // after its own effects, one trait at a time in row order. Each line is
     // labelled "<technology> · <trait>" ("Mechanics · Onager", reading 23), so
@@ -3069,6 +3077,8 @@ export function cityScopeAdmits(
       // The Heartland (Expansionist batch E5): the card's mark, set by the
       // empire that holds the town now. See the scope.
       return (city.markedBy ?? []).some((mark) => mark.card === scope.card && mark.owner === city.ownerId);
+    case 'projectionCity':
+      return state.players[city.ownerId]?.work?.projection?.cityId === city.id;
     case 'raisingOpus':
       return isRaisingOpus(city);
     case 'producing':
@@ -3281,6 +3291,8 @@ function scopeNote(scope?: CityScope): string | null {
       // The composite's own word, so a label reads "pasture or camp" where the
       // conjunction reads "pasture + camp".
       return scope.of.map((inner) => scopeNote(inner)).filter((note) => note !== null).join(' or ');
+    case 'projectionCity':
+      return 'holding Projection';
     case 'raisingOpus':
       return 'raising the Magnum Opus';
     case 'producing':
@@ -5106,7 +5118,7 @@ export function yieldAmplifierReads(amplifier: YieldAmplifier, card: CardId, eff
           (effect.count === 'buildingsOfKind' || effect.count === 'buildingsOfCategory' ||
            effect.count === 'buildingsOfCategories' || effect.count === 'buildingsSupplying' ||
            effect.count === 'publicWorks')) return true;
-    } else if (effect.kind !== 'percentYields' && effect.kind !== 'productionBonus') {
+    } else if (effect.kind !== 'percentYields' && effect.kind !== 'productionBonus' && effect.kind !== 'greatWorkBonus') {
       return false;
     }
     return scopeRequires(effect.scope, (part) => part.test === 'hasBuilding' ||
@@ -5129,6 +5141,7 @@ export function yieldAmplifierReads(amplifier: YieldAmplifier, card: CardId, eff
       if (effect.where === 'empire') return false;
       break;
     case 'productionBonus':
+    case 'greatWorkBonus':
     case 'percentYields':
       break;
     default:
@@ -5353,6 +5366,7 @@ export const CARD_TYPE_RAISED_KINDS: readonly CardEffect['kind'][] = [
   'pays',
   'percentYields',
   'productionBonus',
+  'greatWorkBonus',
   'combatLine',
   'cityStat',
   'windfallRider',
@@ -10164,7 +10178,7 @@ export interface WindfallPayout {
     yield: CityYieldKey;
     amount: number;
     permanentTownYield?: true;
-    toOpus?: true;
+    toOpus?: true; toGreatWork?: true;
     toCapital?: true;
     toEveryTown?: true | CityScope;
     toNearest?: CityScope;
@@ -10199,7 +10213,7 @@ export interface WindfallPayout {
      * town a scope admits. Absent is the town nearest the occasion, or the
      * capital when there is no hex.
      */
-    toOpus?: true;
+    toOpus?: true; toGreatWork?: true;
     toCapital?: true;
     toEveryTown?: true | CityScope;
     toNearest?: CityScope;
@@ -10893,6 +10907,7 @@ export function windfallPayout(
     // Opus. Asked of the board now, through the reading a `toOpus` grant lands
     // by, so the rider never banks its production toward an Opus not begun.
     if (effect.whileRaisingOpus === true && opusCityOf(state, playerId) === null) return false;
+    if (effect.whileFundingGreatWork === true && (!greatWorkOpen(state) || !citiesOf(state, playerId).some(city => city.queue[0]?.kind === 'project' && projectDef(city.queue[0].id).greatWork))) return false;
     // The Second Sitting (Magisterial batch MG10, the triage's reading 16):
     // the rider pays only for a hand the seat paid culture for. The price is
     // the moment's own fact (`handPrice`), read before the pick or the pass
@@ -12379,10 +12394,10 @@ function grantCountHelpings(
 export function onDraftPayout(
   state: GameState,
   playerId: number,
-  card: OrderId,
+  card: CardId,
   grants: readonly OnDraftWindfall[],
 ): WindfallPayout {
-  const source = orderDef(card).name;
+  const source = anyCardDef(card).name;
   const payout: WindfallPayout = {
     amount: 0,
     grants: [],
@@ -12441,8 +12456,9 @@ function grantHasTown(state: GameState, playerId: number, grant: WindfallGrantSp
 /** The delivery marks a grant spec carries onto its payout line. */
 function deliveryOf(
   grant: WindfallGrantSpec,
-): { permanentTownYield?: true; toOpus?: true; toCapital?: true; toEveryTown?: true | CityScope; toNearest?: CityScope } {
+): { permanentTownYield?: true; toOpus?: true; toGreatWork?: true; toCapital?: true; toEveryTown?: true | CityScope; toNearest?: CityScope } {
   if (grant.permanentTownYield) return { permanentTownYield: true };
+  if (grant.toGreatWork === true) return { toGreatWork: true };
   if (grant.toOpus === true) return { toOpus: true };
   if (grant.toCapital === true) return { toCapital: true };
   if (grant.toEveryTown !== undefined) return { toEveryTown: grant.toEveryTown };
@@ -12461,7 +12477,7 @@ function grantTowns(
   state: GameState,
   playerId: number,
   grant: {
-    toOpus?: true;
+    toOpus?: true; toGreatWork?: true;
     toCapital?: true;
     toEveryTown?: true | CityScope;
     toNearest?: CityScope;
@@ -12637,6 +12653,10 @@ export function payWindfallGrants(
   if (payout.freeRerolls) player.statecraft.freeRerolls = (player.statecraft.freeRerolls ?? 0) + payout.freeRerolls;
   const capturedTown = at && payout.grants.some(grant => grant.permanentTownYield) ? cityAt(state, at.col, at.row) : undefined;
   for (const grant of payout.grants) {
+    if (grant.toGreatWork === true) {
+      if (greatWorkOpen(state)) addGreatWorkPoints(state, player.id, grant.amount);
+      continue;
+    }
     if (grant.permanentTownYield) {
       if (!capturedTown || capturedTown.ownerId !== player.id) continue;
       const totals = (capturedTown.captureGrants ??= []);
@@ -13100,7 +13120,7 @@ export function cardShoreRaids(state: GameState, unit: Unit): number {
 
 /** The besieger that stops a town's Magnum Opus, and the card its line names. */
 export interface OpusSiege {
-  /** The empire whose law holds the `opusSiege` rule. */
+  /** The empire whose law holds the `siegeProductionBlock` rule. */
   playerId: number;
   /** The card that holds the rule. */
   card: CardId;
@@ -13110,7 +13130,7 @@ export interface OpusSiege {
 
 /**
  * **Which rival stops this town's work on a Magnum Opus** (Dominion batch D14,
- * Circumvallation: the `opusSiege` rule, the triage's reading 37), or `null`.
+ * Circumvallation: the `siegeProductionBlock` rule, the triage's reading 37), or `null`.
  *
  * The first empire in `realPlayers` order that:
  *
@@ -13127,12 +13147,12 @@ export interface OpusSiege {
  * (`underSiege`) lives in `combat.ts`, which this module does not import.
  */
 export function cardOpusSiegeBy(state: GameState, city: City): OpusSiege | null {
-  if (!opusSiegeInForce(state)) return null;
+  if (!siegeProductionBlockInForce(state)) return null;
   const centre = getTileAt(state.map, city.col, city.row);
   if (!centre) return null;
   for (const player of realPlayers(state)) {
     if (player.id === city.ownerId) continue;
-    const row = effectsOfKind(state, player.id, 'rule').find(({ effect }) => effect.rule === 'opusSiege');
+    const row = effectsOfKind(state, player.id, 'rule').find(({ effect }) => effect.rule === 'siegeProductionBlock');
     if (row === undefined) continue;
     if (!canBesiegeFrom(state, player, centre)) continue;
     return { playerId: player.id, card: row.card, source: row.source };
@@ -13159,15 +13179,15 @@ export function siegeDamageBonus(state: GameState, city: City): number {
 }
 
 /**
- * **Does any empire hold the `opusSiege` rule?** `stepIsSeen` (`movement.ts`) asks
+ * **Does any empire hold the `siegeProductionBlock` rule?** `stepIsSeen` (`movement.ts`) asks
  * this on a soldier's step, because `cardOpusSiegeBy` can read where soldiers stand
  * only for such an empire. Remembered on the economy clock, because a step asks it
  * and a law that changes announces.
  */
-export function opusSiegeInForce(state: GameState): boolean {
-  return slateMemo(state, 'economy', 'opusSiege', '', () =>
+export function siegeProductionBlockInForce(state: GameState): boolean {
+  return slateMemo(state, 'economy', 'siegeProductionBlock', '', () =>
     realPlayers(state).some((player) =>
-      effectsOfKind(state, player.id, 'rule').some(({ effect }) => effect.rule === 'opusSiege'),
+      effectsOfKind(state, player.id, 'rule').some(({ effect }) => effect.rule === 'siegeProductionBlock'),
     ),
   );
 }
@@ -13177,7 +13197,7 @@ const FOLLOWS_READERS_RELIGION: CityScope = { test: 'follows' };
 
 /**
  * **Which rival stops this town's work on a Magnum Opus by its faith**
- * (Devotion batch DV7, The Interdict: the `opusInterdict` rule, the triage's
+ * (Devotion batch DV7, The Interdict: the `workInterdict` rule, the triage's
  * reading 29), or `null`.
  *
  * The first empire in `realPlayers` order that:
@@ -13193,7 +13213,7 @@ const FOLLOWS_READERS_RELIGION: CityScope = { test: 'follows' };
 export function cardOpusInterdictBy(state: GameState, city: City): OpusSiege | null {
   for (const player of realPlayers(state)) {
     if (player.id === city.ownerId) continue;
-    const row = effectsOfKind(state, player.id, 'rule').find(({ effect }) => effect.rule === 'opusInterdict');
+    const row = effectsOfKind(state, player.id, 'rule').find(({ effect }) => effect.rule === 'workInterdict');
     if (row === undefined) continue;
     if (!cityScopeAdmits(state, city, FOLLOWS_READERS_RELIGION, player.id)) continue;
     return { playerId: player.id, card: row.card, source: row.source };
@@ -13587,13 +13607,13 @@ export function cardPrototypePercent(state: GameState, playerId: number): number
 
 /**
  * **The share of a town's banked Opus production one blow from this piece
- * removes** (Scientific batch S9, The Breaching Batteries): the `opusBreach`
+ * removes** (Scientific batch S9, The Breaching Batteries): the `workBreach`
  * rows whose `class` admits the piece, added together. Zero when none does.
  * Read by `applyCombat`.
  */
 export function cardOpusBreachPercent(state: GameState, unit: Unit): number {
   let total = 0;
-  for (const share of ruleFigures(state, unit.ownerId, 'opusBreach', 'percent', unit.type)) total += share;
+  for (const share of ruleFigures(state, unit.ownerId, 'workBreach', 'percent', unit.type)) total += share;
   return Math.max(0, total);
 }
 
@@ -13719,7 +13739,7 @@ export interface CardPurchaseLine {
 export function cardPurchaseRiders(
   state: GameState,
   playerId: number,
-  kind: 'unit' | 'building' | 'route' | 'tile' | 'greatPerson',
+  kind: 'unit' | 'building' | 'route' | 'tile' | 'greatPerson' | 'greatWork',
   type?: UnitTypeId,
   /**
    * The town the price is being asked in — `applyRiders` (`purchase.ts`) always
@@ -15302,4 +15322,28 @@ export function sealTurnsFor(state: GameState, playerId: number): number {
     turns += effect.value - METER.sealTurns;
   }
   return Math.max(0, turns);
+}
+
+/** Point bonuses use the ordinary card counts and add before one rounding step. */
+export function cardGreatWorkBonuses(state: GameState, city: City, currency?: 'gold' | 'faith'): CardRuleLine[] {
+  const lines: CardRuleLine[] = [];
+  const targeted = targetedYieldRises<CardRuleLine>(state, city.ownerId, scaleYieldPercent);
+  for (const { source, card, effect } of cityEffectsOfKind(state, city, 'greatWorkBonus')) {
+    if (effect.currency !== currency) continue;
+    if (!cityScopeAdmits(state, city, effect.scope)) continue;
+    const count = effect.count === undefined ? 1 : helpings(countOf(state, city.ownerId, card, {
+      kind: 'pays', where: 'empire', basis: 'count', to: 'production', amount: 0,
+      count: effect.count, admits: effect.admits, tile: effect.tile,
+    }, city), effect.per, effect.max);
+    if (count !== 0) lines.push(targeted.record(effect, { card, source, percent: effect.percent * count }));
+  }
+  const raises = cardTypeRaises(state, city.ownerId);
+  for (const line of lines.slice()) {
+    const raise = raises.get(line.card);
+    if (raise === undefined) continue;
+    const percent = cardTypeRaise(line.percent, raise.percent);
+    if (percent !== 0) lines.push({ card: raise.card, source: raiseLabel(raise, line.card), percent });
+  }
+  lines.push(...targeted.rises);
+  return lines;
 }

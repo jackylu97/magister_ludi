@@ -258,7 +258,7 @@ function smallestTextPx(root: HTMLElement): number {
  * ÆRA I … IV — the ages, in the numerals the specimen sets them in. Their names
  * are `AGE_NAMES` in `figures.ts`, which the age plate reads too.
  */
-const AGE_NUMERALS: Record<TechAge, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
+const AGE_NUMERALS: Record<TechAge, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
 
 /** How a gift's mark is drawn: which class the small box beside it wears. */
 const GIFT_MARK: Record<TechGift['kind'], string> = {

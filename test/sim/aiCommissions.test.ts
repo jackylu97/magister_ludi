@@ -473,15 +473,15 @@ describe('a stand-in price for each shape of D11 to D15, off its own knob (D16)'
     expect(scoreEffects([effect], ctx)).toBe(unbound * ((1 / 2) * DOMINION.connectedTown));
   });
 
-  it('prices Circumvallation by the met empires raising the Opus', () => {
+  it('prices Circumvallation by met empires with cities', () => {
     const effect = orderDef('dominionCircumvallation' as OrderId).effects[0]!;
     const { state, player } = board(1, 20);
     expect(scoreEffects([effect], valueContext(state, player))).toBe(0);
     const rival = foundCityAt(state, 1, at(state.map, 18, 5));
-    rival.queue = [{ kind: 'building', id: 'theMagnumOpus' as never }];
+    rival.queue = [{ kind: 'building', id: 'granary' }];
     player.metSeats = [1];
     bumpRevision(state);
-    expect(scoreEffects([effect], valueContext(state, player))).toBe(DOMINION.opusSiege);
+    expect(scoreEffects([effect], valueContext(state, player))).toBe(DOMINION.siegeProductionBlock);
   });
 });
 

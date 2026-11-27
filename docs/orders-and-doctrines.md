@@ -19,7 +19,7 @@ structure paragraphs are sync-tested where they state a number):
   decks; Ibn Battuta's says `rainbow`; a seat under nobody holds all six. A seat's pool is
   its decks' single-type rows, the cross-types naming either, and the commons
   (`deckPoolOf`).
-- **Five bands, one gate.** A band is open to a seat once the seat's regular draft count has
+- **Six bands.** A band is open to a seat once the seat's regular draft count has
   reached its band's rung of the ladder (`currentBandOf`). The research age plays no part (the
   user, 2026-10-17, `docs/flags.md` (eeeeeee): *"lets remove the research age altogether"*).
   This replaces the rule of 2026-09-16, under which each band also needed the research age one
@@ -94,6 +94,8 @@ changes shape changes its letter or fails the build.
 A row with a struck half carries **†** in its line under Notes, where the words after the
 dagger are what the row does *not* do.
 
+When the fifth age opens, every new Order offer uses Tier V. This adds no chairs or government.
+
 ## The ladder
 
 | Rung | Band | Regular draft count | Chairs |
@@ -103,6 +105,7 @@ dagger are what the row does *not* do.
 | Government II | 2 | 10 | 6 |
 | Government III | 3 | 18 | 8 |
 | Government IV | 4 | 26 | 11 |
+| Great Work | 5 | 34 | 11 |
 
 A government is offered at its row's own tier (4 · 10 · 18 · 26), and each tier is a rung, so
 an Order tier opens at the same draft count as its government. Adopting one opens a Doctrine
@@ -238,7 +241,7 @@ governments, so Tier IV opened at 29.
 | The Planted Towns | Expansionist | III | tier 18 | Towns you found start with four citizens and a Monument. Training a settler also costs its town a citizen. |
 | The Physiocrats | Expansionist | IV | tier 26 | Every improved tile gains +2 food, +2 production and +2 gold. |
 | The Hydraulic Empire | Expansionist | IV | tier 26 | Worked tiles with fresh water gain +1 food and +1 production for each public work in their town. |
-| The Cathedral Lodges | Expansionist | IV | tier 26 | Manufactories yield twice as much. Towns with a Manufactory gain +30% production toward wonders and the Magnum Opus. |
+| The Cathedral Lodges | Expansionist | IV | tier 26 | The yields of every hex with a Manufactory are doubled. +30% production toward wonders, in every city with a Manufactory. +30% to Great Work points sent by your towns, in every city with a Manufactory. |
 | The High Towns | Expansionist | IV | tier 26 | Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it. |
 | The Mandarinate | Expansionist | IV | tier 26 | Each point of spare authority gives +1% science and culture, at most +30%. Each of your towns costs 1 more authority. |
 | The Inward Roads | Expansionist | IV | tier 26 | Towns joined to your capital by road gain +20% science and culture. Your caravans may not travel to other empires. |
@@ -254,18 +257,18 @@ governments, so Tier IV opened at 29.
 | The Turnpike Trusts | Commerce | III | tier 18 | Your gold buys 100% more when hiring caravans. Hexes with a road gain +1 gold. |
 | The Sea Ban | Commerce | IV | tier 26 | Your domestic routes pay twice as much. You cannot send trade routes to other empires. |
 | The Peace of Lodi | Commerce | IV | tier 26 | While you are at peace, your trade routes pay 50% more. While you are at war, they pay 25% less. |
-| The Opera del Duomo | Commerce | IV | tier 26 | Gold you pour into the Magnum Opus buys twice as many hammers. Your towns build the Magnum Opus 25% more slowly. |
+| The Opera del Duomo | Commerce | IV | tier 26 | Your gold buys 100% more Great Work points. -25% to Great Work points sent by your towns. |
 | The Pythagorean Brotherhood | Scientific | I | tier 4 | +2 science in every city, doubled in cities with a Shrine. |
 | The Removal to Xianyang | Scientific | I | tier 4 | Your towns grow 30% faster. Settlers cost twice as much. |
 | The Workshops of Syracuse | Scientific | I | tier 4 | Your military units gain +5 combat strength. They cost 50% more to build and to buy. |
 | The Peripatetic School | Scientific | II | tier 10 | Academies gain +2 science and +2 production. Science buildings and wonders give +30% renown. |
 | The Jixian Academy | Scientific | II | tier 10 | Completing a technology grants culture equal to a fifth of its cost. |
-| The Academy of Gondishapur | Scientific | II | tier 10 | Towns with an empire building gain +15% science. +20% production toward empire buildings, except the Magnum Opus and its works. |
+| The Academy of Gondishapur | Scientific | II | tier 10 | +15% science in every city holding an empire building. +20% production toward empire buildings, except buildings that grant beads. |
 | The Pandidakterion | Scientific | II | tier 10 | Hexes with an Academy have double yields, applied after every other change to the hex. |
 | The Directorate of Arms | Scientific | III | tier 18 | While no empire you have met knows more technologies than you, your units gain +3 combat strength. |
 | The Universitas | Scientific | III | tier 18 | Science buildings in your towns of twelve or more citizens produce twice their yields. In your smaller towns they produce half. |
 | The Volley Fire | Scientific | III | tier 18 | Your archer line may attack twice a turn. These units lose 4 strength when defending against a melee attack. |
-| The Court of Rudolf II | Scientific | IV | tier 26 | The town raising your Magnum Opus gains production equal to a tenth of your science. |
+| The Court of Rudolf II | Scientific | IV | tier 26 | Your capital gains production equal to 10% of your empire's science. |
 | The Platonic Academy | Scientific | III | tier 18 | Your great people of every family found an Academy as their work, in place of their own. |
 | The Two Capitals | Scientific | IV | tier 26 | Your largest town besides your capital also counts as your capital for your cards. Your other towns grow 25% more slowly. |
 | The Arthashastra | Magisterial | I | tier 4 | You have one more Wildcard chair. The card seated in it counts twice. |
@@ -283,7 +286,7 @@ governments, so Tier IV opened at 29.
 | The Carroccio | Magisterial | III | tier 18 | Your units gain +1 strength for each wonder you hold, at most +8. |
 | The Union of Lublin | Magisterial | IV | tier 26 | You also gain the abilities of the other two governments of your tier. |
 | The Kitabkhana | Magisterial | IV | tier 26 | Spending a great person grants 200 renown for each age you have reached. |
-| The Gobelins | Magisterial | IV | tier 26 | Each great-person work in your borders gives +10% production toward the Magnum Opus, at most +50%. |
+| The Gobelins | Magisterial | IV | tier 26 | +10% to Great Work points sent by your towns per hex carrying a great person's work in your borders (at most +50%). |
 | The Escorial | Magisterial | IV | tier 26 | Completing a wonder gives you a free great-person draft. |
 | The Rites of Zhou | Devotion | I | tier 4 | Each town holding a rite gains +2 food and +2 happiness. |
 | The Serapeum | Devotion | I | tier 4 | Each of your gods gives twice its effects. |
@@ -296,14 +299,14 @@ governments, so Tier IV opened at 29.
 | Canossa | Devotion | III | tier 18 | You and an empire whose capital follows your religion cannot declare war on each other. |
 | The Canons of the Holy Sepulchre | Devotion | III | tier 18 | In towns with a holy site, your faith buys 40% more. |
 | The Martyr's Crown | Devotion | III | tier 18 | Each of your units that dies in battle presses your religion on every town within three hexes. |
-| The Saint Peter's Indulgence | Devotion | IV | tier 26 | +1% production toward the Magnum Opus for every 150 faith you have spent this game. |
+| The Saint Peter's Indulgence | Devotion | IV | tier 26 | +1% to Great Work points sent by your towns per 150 faith you have spent. |
 | The House of Worship | Devotion | III | tier 18 | Your devout towns may hold all four faith houses: the Mosque, the Wat, the Gurdwara and the Dar-e Mehr. Each is bought with faith. Buildings that supply faith give +1 science and +1 culture. |
 | The Apostolic Camera | Devotion | IV | tier 26 | Your follower beliefs also pay you in every foreign town that follows your religion. |
 | The Two Sanctuaries | Devotion | IV | tier 26 | Hexes with a holy site have double yields, applied after every other change to the hex. |
 | The Colleganza | Commerce | III | tier 18 | Luxuries you lend in a deal still count for you. Your units lose 4 strength. A luxury you have traded away cannot be traded to a second empire. |
 | The Temenos | Devotion | I | tier 4 | The hexes beside your towns with a Shrine gain +1 food and +1 faith. |
 | The Trace Italienne | Scientific | IV | tier 26 | Your towns gain +10 defence. Your units gain +4 strength inside your borders and lose 4 strength outside them. |
-| The Mustansiriya | Scientific | III | tier 18 | Towns with an Academy may build their own copy of each empire building. +50% production toward empire buildings, except the Magnum Opus and its works. |
+| The Mustansiriya | Scientific | III | tier 18 | You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads. |
 
 ## Decks
 
@@ -378,7 +381,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Grand Army | 4 | ○ | P | Your capital gains +6 science and +6 culture for each military unit you have. |
 | The Annexed Provinces | 4 | ○ | P | Each captured city you hold gives +5% science and +5% culture in every city, at most +25%. |
 | The Marshalate | 4 | ○ | P | Your great generals' aura gives +1 more strength for each great general you have gained this game, at most +5. |
-| Circumvallation | 4 | ◆ | S | A town under siege by your units makes no production and takes twice the siege damage. |
+| Circumvallation | 4 | ◆ | S | A rival city under siege by your units makes no production. A city under siege by your units takes 100% more siege damage. |
 | Commission: The Proconsuls | 4 | ◆ | S | Goal: hold five captured towns. Reward: captured towns gain +20% production and +20% gold. |
 | Commission: The Grand Campaign | 4 | ◆ | S | Goal: capture three cities. Reward: a great general, and science and culture equal to forty times their population. |
 | The Varangian Guard | 4 | ○ | S | Elite units may attack twice a turn. |
@@ -414,6 +417,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Muster Charter | 1 | ◆ | S | Unlocks the Conscript, a light melee unit with 30 strength and 70 health. |
 | The Soldiers' Households | 1 | ◆ | S | Needs a levy. After a town spends a citizen, it gains +3 happiness for ten turns. |
 | The Victor's Works | 2 | ◆ | S | In towns you captured, your gold buys 100% more. |
+| Commission: Solve et Coagula | 5 | ● | S | Goal: capture 2 cities. Reward: a bead, and all your units heal fully. |
 
 ### Expansionist
 
@@ -491,15 +495,16 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The General Levy | 3 | ◆ | S | Your towns may spend a citizen to raise a melee unit. At war, they may do it every 2 turns. |
 | The Thousand Villages | 4 | ● | P | +1 culture for every two citizens in your empire. |
 | The Water Boards | 3 | ◆ | E | Your public works yield twice as much. |
-| The Corvée | 3 | ◆ | S | Your towns may levy a citizen toward a wonder or the Magnum Opus. |
+| The Corvée | 3 | ◆ | S | A town may spend one citizen for production equal to the food it took to grow that citizen, paid to your nearest other town building a world wonder (once every 5 turns). |
 | The Philosophers' Peaks | 4 | ● | P | Each town gains +4 science for every mountain in its borders, at most +12. |
 | Commission: The Measure of the Land | 4 | ◆ | S | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. |
 | The Mother City | 4 | ○ | P | Your capital gains +1 production and +1 culture for each citizen in the towns joined to it by road. |
 | The Domesday Survey | 4 | ◆ | S | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. |
-| The Imperial Highways | 4 | ◆ | S | The town raising the Magnum Opus gains +3% production toward it for every town joined to your capital by road, at most +45%. |
+| The Imperial Highways | 4 | ◆ | S | +3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%). |
 | The Keeps | 4 | ○ | S | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. |
 | The Kermis | 2 | ● | P | Each town gains +1 food and +1 production for each point of spare happiness. |
 | The Centuriation | 1 | ◆ | S | Your gold buys 100% more hexes. |
+| Commission: The Green Lion | 5 | ● | S | Goal: hold 3 towns of 25 or more citizens. Reward: a bead, and +2 citizens in every town. |
 
 ### Commerce
 
@@ -528,7 +533,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Commission: The Customs Houses | 2 | ◆ | S | Goal: hold two customs houses. Reward: customs houses gain +6 science and +6 culture. |
 | The Endowment | 3 | ● | S | Buying a building grants science equal to 25% of the gold or faith paid. |
 | Merchant Princes | 3 | ○ | S | You may buy great-person drafts with gold. |
-| The World's Exchange | 4 | ◆ | S | +20% production toward the Opus for each empire you trade with. |
+| The World's Exchange | 4 | ◆ | S | +20% to Great Work points sent by your towns per empire you trade with. |
 | The Chartered Metropolis | 3 | ◆ | P | Towns that send three trade routes gain +50% food, production and culture. |
 | The Gilded Scaffold | 3 | ○ | S | You may buy world wonders with gold. |
 | A Court of Merchants | 3 | ○ | S | Gain +50% renown, but great-person offers contain only Great Merchants. |
@@ -590,6 +595,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Double Entry | 3 | ○ | E | Cards that pay when you buy something pay twice. |
 | The Mint Charter | 2 | ◆ | S | Unlocks the Coinworks. It gives +2 gold and +1 merchant renown a turn. Its town gains culture equal to 10% of its gold. |
 | The Goldsmiths' Charter | 3 | ◆ | S | Unlocks the Gilded Hall, a building you buy with gold. It gives +6 gold, +2 culture and +1 merchant renown a turn. |
+| Commission: The Emperor's Alchemists | 5 | ● | S | Goal: spend 5000 gold buying. Reward: a bead. |
 
 ### Devotion
 
@@ -619,7 +625,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Holy Inquisition | 3 | ◆ | S | Rival religions press your towns 80% less. |
 | The Offered Stones | 3 | ◆ | P | +4 culture for each building you have bought with faith. |
 | The Doctors of the Church | 3 | ○ | E | Follower beliefs pay 150% more in your towns. |
-| The Last Offering | 4 | ◆ | S | In your holy city, faith you pour into the Magnum Opus buys 50% more production. |
+| The Last Offering | 4 | ◆ | S | Your faith buys 50% more Great Work points. |
 | The Great Commission | 4 | ○ | S | Goal: more than half the world's towns follow your religion. Reward: each town that follows your religion, at home or abroad, gives you +3 science and +3 culture. |
 | The Chapter Houses | 4 | ● | P | Every town with a Cathedral gains +2 science and +2 culture for each Cathedral you hold, at most +12 of each. |
 | The Conversion of Kings | 3 | ○ | S | Goal: convert a rival's capital. Reward: a Prophet and 1,000 culture. |
@@ -641,7 +647,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Commission: The Mass Baptisms | 3 | ◆ | S | Goal: six foreign towns follow your religion. Reward: science and culture equal to twenty times the population of each foreign town that follows your religion. |
 | The Anchorites | 2 | ● | S | Your prophets raise a further holy site for one charge instead of two. |
 | The Caliphate | 3 | ○ | S | Devout towns cost 1 authority. |
-| The Interdict | 4 | ○ | S | A rival's town that follows your religion adds no production toward a Magnum Opus. |
+| The Interdict | 4 | ○ | S | A rival city that follows your religion sends no points from its Great Work project. |
 | The Turning of Swords | 3 | ○ | S | An enemy unit you kill on land that follows your religion joins your side instead, at most once a turn. |
 | The Double Feast | 2 | ○ | S | Your towns may keep two rites at once. |
 | The Tithe Barns | 0 | ● | P | Cities with a Granary gain +1 faith and +1 production. |
@@ -672,6 +678,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Fabric Fund | 3 | ● | S | Buying a building with faith grants its town production equal to a quarter of the faith paid. |
 | The Oblates | 1 | ◆ | S | Your holy city may spend a citizen for faith equal to ten times its citizens. |
 | The Almoners' Charter | 3 | ◆ | S | Unlocks the Almshouse. It gives +1 culture and lets its town buy civilian units with faith. |
+| Commission: The Emerald Tablet | 5 | ● | S | Goal: have 10 foreign towns follow your religion. Reward: a bead, and a Prophet, trained in your capital free of upkeep. |
 
 ### Scientific
 
@@ -723,11 +730,11 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Queen of Cities | 3 | ○ | P | Towns of at least 15 citizens produce 50% more food and production. |
 | The Humanists | 3 | ● | P | Towns with a Library gain culture equal to a quarter of their science. |
 | The Wandering Scholars | 2 | ◆ | S | Towns of twelve or more citizens may send a citizen away for science equal to five times their citizens and scholar renown equal to two times their citizens. The citizen returns ten turns later. |
-| Commission: The Sum of Knowledge | 4 | ◆ | S | Goal: know all technologies prior to Alchemy. Reward: the town raising your Magnum Opus gains +2 production for each technology you know. |
-| The Great Catalogue | 4 | ● | S | +10% production toward the Magnum Opus for each charter you hold. |
+| Commission: The Sum of Knowledge | 4 | ◆ | S | Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know. |
+| The Great Catalogue | 4 | ● | S | +10% to Great Work points sent by your towns per charter you hold. |
 | The Lynx-Eyed Academy | 3 | ◆ | S | Goal: hold three Academies. Reward: a great scholar, and Academies gain +5 science and +5 culture. |
-| The Closed Book | 3 | ○ | S | Opens Ciphers: if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin the Magnum Opus for 10 turns. |
-| The Sappers' Charter | 4 | ◆ | S | Opens Sapping: each hit your siege units land on a city removes 5% of its Magnum Opus progress. |
+| The Closed Book | 3 | ○ | S | Opens Ciphers for you to research. With Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin Projection for 10 turns. |
+| The Sappers' Charter | 4 | ◆ | S | Opens Sapping for you to research. With Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner's unfinished stage. |
 | The Scribes | 0 | ● | S | +1 science in every town. |
 | The Apprentices | 0 | ● | S | Gaining a building grants science equal to a fifth of its production cost. Wonders do not count. |
 | Commission: The Old Learning | 1 | ◆ | S | Goal: know every technology of the first age. Reward: choose a great scholar. |
@@ -745,6 +752,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Lecture Halls | 2 | ◆ | P | An Academy gains +2 science for each science building in its town. |
 | The City Benefactors | 2 | ◆ | S | In towns of ten or more citizens, your gold buys 50% more when buying buildings. |
 | The Instrument-Makers' Charter | 3 | ● | S | Opens Instrument-Making, which unlocks the Orrery. |
+| The Book of Secrets | 5 | ● | S | On draft: choose a technology of age 5 to learn, excluding repeatable technologies. |
 
 ### Magisterial
 
@@ -802,9 +810,9 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Cabinet of Curiosities | 3 | ○ | S | On draft: gain a random card of your tier from a deck you do not hold. |
 | Commission: The Paradise Garden | 3 | ○ | S | Goal: have one town work three great-person works. Reward: each great-person work gives +2 of its own yield for each other work in its town. |
 | The Privy Council | 4 | ○ | E | The cards in your Wildcard chairs pay their yields twice. |
-| The Universal Library | 4 | ○ | S | The city building the Magnum Opus gains +2% production toward it for each Order you hold, seated or not, at most +40%. |
+| The Universal Library | 4 | ○ | S | +2% to Great Work points sent by your towns per Order you hold, seated or not (at most +40%). |
 | The Polymath's Study | 4 | ○ | E | Your towns gain +8% science and production for each different deck among the cards you hold, at most +40%. |
-| The Last Commission | 4 | ○ | S | Spending a great person adds 150 production to your Magnum Opus for each age you have reached. |
+| The Last Commission | 4 | ○ | S | Spending a great person (at most once a turn, only while a city funds the Great Work) adds 150 Great Work points for each age you have reached. |
 | The Immortals | 4 | ○ | S | The legacies of your great people count twice. |
 | Commission: The Ideal City | 4 | ○ | S | Goal: have one town hold two wonders and work two great-person works. Reward: that town's culture, science and production are doubled. |
 | The Grand Retrospective | 4 | ○ | S | On draft: gain 40 culture, science and production for each wonder, great-person work and Order you hold. |
@@ -822,6 +830,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Workers' Town | 2 | ◆ | S | Needs a levy. Each time a town spends a citizen, gain culture equal to five times its citizens. |
 | The Justices' Charter | 3 | ◆ | S | Unlocks the Assize Court. Its town asks 15% less happiness. |
 | The Vizierate | 2 | ◆ | S | Unlocks The Vizier's Hall. It gives +1 engineer renown a turn and +30% production while its town queues two or more items. |
+| Commission: The Theatre of the World | 5 | ● | S | Goal: hold 20 Orders, seated or not. Reward: a bead, and a great person to call. |
 
 ### Cross-type
 
@@ -938,16 +947,19 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Personal Union | 2 | ○ | E | Cards that belong to two decks pay 50% more. |
 | The Good Years | 3 | ○ | S | Your bonus from spare happiness is doubled. |
 | City Watches | 3 | ● | S | Your towns gain +8 defence. |
-| Commission: The Master Plan | 3 | ◆ | S | Goal: hold four towns of 20 or more citizens. Reward: +40% production toward the Magnum Opus. |
+| Commission: The Master Plan | 3 | ◆ | S | Goal: hold 4 towns of 20 or more citizens. Reward: +40% to Great Work points sent by your towns. |
 | The General Summons | 3 | ◆ | S | On draft: your capital raises up to three melee units. They cost no upkeep. |
 | The Old Patterns | 3 | ◆ | S | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. |
 | The Old Foundations | 3 | ● | S | Buildings of the first two ages cost no gold upkeep. |
 | The Long Memory | 3 | ○ | S | Your scalers gain twice as much each time. |
 | The Office of Works | 3 | ◆ | S | On draft: gain a great engineer draft. |
-| The Grand Design | 4 | ◆ | P | The town raising your Magnum Opus gains +1 production for every two citizens in your empire. |
-| The Last Walls | 4 | ● | S | The town raising your Magnum Opus gains +15 defence. |
+| The Grand Design | 4 | ◆ | P | +1 production in your capital per 2 citizens in your empire. |
+| The Last Walls | 4 | ● | S | Every city holding your Projection: +15 city defence. |
 | The Great Raising | 4 | ○ | S | On draft: every town finishes what it is building. Not wonders. |
 | The Settled Realm | 4 | ● | S | Every town gains +2 happiness. |
+| Commission: The Royal Art | 5 | ● | S | Goal: choose the same element at 2 Great Work stages. Reward: a bead. |
+| The Peacock's Tail | 5 | ● | S | On draft: gain 8 turns of your strongest yield. |
+| The Black Sun | 5 | ● | S | On draft: +10 combat strength when attacking cities for 15 turns. |
 
 ### Notes and deferred halves (from the data rows)
 

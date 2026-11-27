@@ -1,3 +1,4 @@
+import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
 /**
  * **Scientific batch S6, the research record** (`docs/plans/scientific-build-
  * triage.md`, the S6 section and readings 16, 17, 39 and 40).
@@ -203,11 +204,11 @@ describe('the register', () => {
     expect(said('theSumOfKnowledge')).toMatchInlineSnapshot(`
       [
         "Commission",
-        "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in every city raising the Magnum Opus per technology you know",
+        "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know",
       ]
     `);
     expect(said('theGreatCatalogue')).toEqual([
-      '+10% production toward The Magnum Opus per charter you hold',
+      '+10% to Great Work points sent by your towns per charter you hold',
     ]);
   });
 
@@ -428,7 +429,7 @@ describe('the cards on a board', () => {
     expect(sc.slots.some((held) => held?.card === 'theRoyalCharterCommission')).toBe(false);
   });
 
-  it('The Sum of Knowledge pays the town raising the Magnum Opus for each known technology', () => {
+  it('The Sum of Knowledge pays the capital for each known technology', () => {
     const state = bench();
     const capital = town(state, 0, 4, 4);
     const player = playerById(state, 0)!;
@@ -437,8 +438,8 @@ describe('the cards on a board', () => {
     bumpRevision(state);
     const known = techsKnownCount(player);
     expect(known).toBeGreaterThan(0);
-    expect(cityLines(state, capital, 'The Sum of Knowledge', 'production')).toBe(0);
-    capital.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
+    const other = town(state, 0, 12, 4);
+    expect(cityLines(state, other, 'The Sum of Knowledge', 'production')).toBe(0);
     bumpRevision(state);
     expect(cityLines(state, capital, 'The Sum of Knowledge', 'production')).toBe(known * 2);
     complete(state, 0, 'herbals');
@@ -451,7 +452,7 @@ describe('the cards on a board', () => {
     const player = playerById(state, 0)!;
     slot(state, 0, 'theGreatCatalogue');
     const toward = (): number =>
-      cardProduction(state, capital, 'building', undefined, 'theMagnumOpus')
+      cardGreatWorkBonuses(state, capital)
         .filter((line) => line.card === 'theGreatCatalogue')
         .reduce((sum, line) => sum + line.percent, 0);
     expect(toward()).toBe(0);

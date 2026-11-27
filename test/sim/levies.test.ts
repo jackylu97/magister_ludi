@@ -262,45 +262,32 @@ describe('The General Levy — an untrained melee unit', () => {
   });
 });
 
-describe('The Corvée — hammers sent to the Magnum Opus', () => {
-  it('pays the town with the Opus at the front of its queue', () => {
+describe('The Corvée', () => {
+  it('refuses an Opus levy without changing the game', () => {
     const { g, city } = bench(10);
     seat(g, 'theCorvee');
-    expect(levyError(g.state, 0, city, 'opus')).toMatch(/building the Magnum Opus/);
-
-    const far = getTileAt(g.state.map, city.col + 5, city.row)!;
-    const opus = foundCityAt(g.state, 0, far)!;
-    opus.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
+    const other = foundCityAt(g.state, 0, getTileAt(g.state.map, city.col + 5, city.row)!)!;
+    other.queue = [{ kind: 'project', id: 'greatWork' }];
     bumpRevision(g.state);
-
-    const [line] = levyOptions(g.state, 0, city);
-    expect(line!.use).toBe('opus');
-    expect(line!.targetCityId).toBe(opus.id);
-    const hammers = growthThreshold(9);
-    expect(line!.hammers).toBe(hammers);
-
-    const own = city.hammerBasket;
-    const sent = opus.hammerBasket;
-    expect(levy(g, city, 'opus').ok).toBe(true);
-    expect(opus.hammerBasket).toBe(sent + hammers);
-    expect(city.hammerBasket).toBe(own);
-    expect(city.population).toBe(9);
-    // The Opus town cannot send to itself.
-    opus.population = 12;
-    expect(levyError(g.state, 0, opus, 'opus')).toMatch(/building the Magnum Opus/);
+    const before = JSON.stringify(g.state);
+    expect(levy(g, city, 'opus').ok).toBe(false);
+    expect(JSON.stringify(g.state)).toBe(before);
   });
 
-  it('asks only the levy’s own town size, since batch DS3 removed the floor of ten', () => {
+  it('keeps the wonder levy and its minimum population', () => {
     const { g, city } = bench(2);
     seat(g, 'theCorvee');
-    const far = getTileAt(g.state.map, city.col + 5, city.row)!;
-    const opus = foundCityAt(g.state, 0, far)!;
-    opus.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
+    const other = foundCityAt(g.state, 0, getTileAt(g.state.map, city.col + 5, city.row)!)!;
+    other.queue = [{ kind: 'building', id: 'pyramids' }];
     bumpRevision(g.state);
-    expect(levyError(g.state, 0, city, 'opus')).toBeNull();
-    city.population = 1;
-    bumpRevision(g.state);
-    expect(levyError(g.state, 0, city, 'opus')).toMatch(/at least 2 citizens/);
+    expect(levyError(g.state, 0, city, 'wonder')).toBeNull();
+    const [line] = levyOptions(g.state, 0, city);
+    expect(line!.targetCityId).toBe(other.id);
+    const before = other.hammerBasket;
+    expect(levy(g, city, 'wonder').ok).toBe(true);
+    expect(other.hammerBasket).toBeGreaterThan(before);
+    city.levy = undefined;
+    expect(levyError(g.state, 0, city, 'wonder')).toMatch(/at least 2 citizens/);
   });
 });
 

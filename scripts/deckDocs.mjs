@@ -80,7 +80,7 @@ const DECKS = [
  * IV) was added in the deck implementation's foundation batch. The loops below
  * walk this list, so a sixth band needs only a sixth word here.
  */
-const BAND_WORDS = ['Tier 0', 'Tier I', 'Tier II', 'Tier III', 'Tier IV'];
+const BAND_WORDS = ['Tier 0', 'Tier I', 'Tier II', 'Tier III', 'Tier IV', 'Tier V'];
 
 const RARITY_WORDS = { common: 'common', uncommon: 'uncommon', rare: 'rare' };
 

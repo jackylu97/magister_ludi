@@ -1816,6 +1816,12 @@ function lineReachWords(line: UnitTypeId): string {
  */
 export function describeTechRules(id: TechId): CardClause[] {
   const lines = describeEffectLines(techRuleEffects(id));
+  const def = techDef(id);
+  for (const text of onDraftClauses(def.onComplete ?? [], 'On completion: ')) lines.push({ text });
+  if (def.repeatCostMultiplier) lines.push({ text: `Repeatable research. Each completion multiplies its next price by ${def.repeatCostMultiplier}. Yield bonuses add together.` });
+  if (def.revealsCityQueues) lines.push({ text: 'See every enemy city production queue, without revealing nearby land or units.' });
+  if (def.projectionCaptureBeads) lines.push({ text: `Gain ${def.projectionCaptureBeads} beads when you capture a rival Projection city.` });
+  if (def.populationBead) lines.push({ text: `Gain a bead once when one of your cities reaches ${def.populationBead.population} population.` });
   for (const missing of techDef(id).deferred ?? []) {
     lines.push({ text: `${missing} — not built yet`, deferred: true });
   }
@@ -1870,6 +1876,10 @@ export function effectLine(effect: CardEffect, who?: string): string | null {
   const subject = (filter: UnitFilter | undefined): string =>
     who ?? (filter === undefined ? 'All units' : upperFirst(filterWords(filter)));
   switch (effect.kind) {
+    case 'percentYields': {
+      if (!onlyFields(effect, ['yield', 'percent', 'stage'])) return null;
+      return effect.yield === 'all' ? `All city yields ${signed(effect.percent)}%` : `${signed(effect.percent)}% ${effect.yield} in every city`;
+    }
     case 'unitStat': {
       // The charge is still written once, when the worker is made, so the
       // short line means only workers trained after the technology lands. The
@@ -1897,16 +1907,11 @@ export function effectLine(effect: CardEffect, who?: string): string | null {
         ? `Holy site pressure range ${signed(effect.delta)} hexes`
         : null;
     case 'rule': {
-      if (effect.rule === 'opusBreach' && effect.percent !== undefined && onlyFields(effect, ['rule', 'percent', 'class'])) {
-        const opus = BUILDING_IDS.find(id => buildingDef(id).endsTheGame === true);
-        if (opus === undefined) return null;
-        return `${subject(effect.class)} remove ${effect.percent}% of the production stored for ${buildingWords(opus)} per hit on its city`;
+      if (effect.rule === 'workBreach' && effect.percent !== undefined && onlyFields(effect, ['rule', 'percent', 'class'])) {
+        return `${subject(effect.class)} remove ${effect.percent}% of the owner's unfinished Great Work stage per hit on a city funding it`;
       }
       if (effect.rule === 'closedBook' && effect.turns !== undefined && onlyFields(effect, ['rule', 'turns'])) {
-        const opus = BUILDING_IDS.find((id) => buildingDef(id).endsTheGame === true);
-        const tech = opus === undefined ? undefined : buildingDef(opus).worldUnlockTech;
-        if (opus === undefined || tech === undefined) return null;
-        return `First to ${ref('tech', tech, techDef(tech).name)}: rivals without it cannot start ${ref('building', opus, buildingDef(opus).name)} for ${effect.turns} turns`;
+        return `First to ${ref('tech', 'alchemy', techDef('alchemy').name)}: rivals without it cannot begin Projection for ${effect.turns} turns`;
       }
       if (!onlyFields(effect, ['rule', 'class']) || effect.class === undefined) return null;
       const words = LINE_RULE_WORDS[effect.rule] ?? FLAG_RULE_CLASS_WORDS[effect.rule];
@@ -2788,6 +2793,13 @@ function describeEffect(
       });
       return;
     }
+    case 'greatWorkBonus': {
+      const count = effect.count === undefined ? '' : ` per ${countWords(effect.per, countNoun({ kind: 'pays', where: 'empire', basis: 'count', count: effect.count, admits: effect.admits, tile: effect.tile }, ''))}`;
+      const cap = effect.max === undefined ? '' : ` (at most ${signed(effect.percent * effect.max)}%)`;
+      const scope = effect.scope === undefined ? '' : `, in ${cityScopeWords(effect.scope)}`;
+      out.push({ text: effect.currency ? `Your ${effect.currency} buys ${effect.percent}% more Great Work points${count}${cap}${scope}` : `${signed(effect.percent)}% to Great Work points sent by your towns${count}${cap}${scope}` });
+      return;
+    }
     case 'productionBonus': {
       if (effect.buildingFilter === 'capitalHas') {
         out.push({ text: `Your other towns build buildings your capital already has ${effect.percent}% faster` });
@@ -2894,7 +2906,7 @@ function describeEffect(
           : '';
       // The Academy of Gondishapur and The Külliye (batch DT19c): the clause says
       // what the bonus leaves out, in the words of the row's text.
-      const except = effect.skipsBeadRows === true ? ', except the Magnum Opus and its works' : '';
+      const except = effect.skipsBeadRows === true ? ', except buildings that grant beads' : '';
       out.push({
         text: `${signed(effect.percent)}% production toward ${what}${except}${counted}${whose}${staged}${ahead}`,
       });
@@ -3295,6 +3307,7 @@ function describeEffect(
       // The Last Commission (Magisterial batch MG8): the rider pays only while
       // a town of yours builds the Magnum Opus.
       if (effect.whileRaisingOpus === true) narrowings.push('only while you are building the Magnum Opus');
+      if (effect.whileFundingGreatWork === true) narrowings.push('only while a city funds the Great Work');
       // The Second Sitting (Magisterial batch MG10): the rider pays only for
       // a hand you paid culture for. Said inside the occasion's own phrase
       // where the moment has a hand, and in the parenthesis otherwise.
@@ -3464,6 +3477,10 @@ function describeEffect(
       // so its Opus town is named alone.
       const opusOnly = effect.whileRaisingOpus === true;
       if (grant?.yield !== undefined && grant.amount !== undefined) {
+        if (grant.toGreatWork === true) {
+          out.push({ text: `${occasion} adds ${grant.amount} Great Work points${age}${per}` });
+          return;
+        }
         if (grant.permanentTownYield) {
           out.push({ text: `${occasion} permanently adds ${signed(grant.amount)} ${grant.yield} per turn to that city` });
           return;
@@ -5086,8 +5103,17 @@ function onDraftClauses(grants: readonly OnDraftGrant[], lead: string): string[]
       case 'tech':
         out.push(`${lead}you complete the technology you are researching`);
         break;
+      case 'healAll':
+        out.push(`${lead}all your units heal fully`);
+        break;
+      case 'strongestYield':
+        out.push(`${lead}gain ${grant.turns} turns of your strongest yield`);
+        break;
+      case 'technologyChoice':
+        out.push(`${lead}choose a technology of age ${grant.age} to learn, excluding repeatable technologies`);
+        break;
       case 'completeQueues':
-        out.push(`${lead}each town completes its current unit or building, except wonders and the Magnum Opus`);
+        out.push(`${lead}each town completes its current unit or building, except wonders`);
         break;
       case 'foreignCard':
         out.push(`${lead}a random Order of your tier from a deck you do not hold joins your collection`);
@@ -5913,6 +5939,9 @@ function scopePhrase(scope: CityScope, into: ScopePhrase): void {
       // form does not.
       into.qualifiers.push('that holds your trading post');
       return;
+    case 'projectionCity':
+      into.qualifiers.push('holding your Projection');
+      return;
     case 'raisingOpus':
       into.qualifiers.push('raising the Magnum Opus');
       return;
@@ -6363,6 +6392,7 @@ const TECH_AGE_WORDS: Readonly<Record<TechAge, string>> = {
   2: 'second-age',
   3: 'third-age',
   4: 'fourth-age',
+  5: 'fifth-age',
 };
 
 /** A `rulePercent` row, as `RULE_WORDS` and `techPriceSubject` read it. */
@@ -8030,8 +8060,8 @@ const TALLY_WORDS: Record<TallyOccasion, PluralWords> = {
   greatPersonGained: { one: 'great person you have gained', many: 'great people you have gained' },
   wonderCompleted: { one: 'wonder you have completed', many: 'wonders you have completed' },
   wonderProduction: {
-    one: 'production you have put into wonders or the Magnum Opus',
-    many: 'production you have put into wonders or the Magnum Opus',
+    one: 'production you have put into wonders',
+    many: 'production you have put into wonders',
   },
 };
 
@@ -8557,7 +8587,7 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // "Enemy" is an empire at war with you, the word the cards already use.
   shoreRaid:
     'at the end of your turn, each of your ships pillages one enemy improvement on the shore beside it',
-  opusSiege: 'a rival city under siege by your units makes no production',
+  siegeProductionBlock: 'a rival city under siege by your units makes no production',
   // Scientific batch S1, the Galleass. What a blockade does, said once, because
   // a player has met it only on a heavy warship's own description.
   blockades:
@@ -8576,7 +8606,7 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // Scientific batch S9. These four carry a figure and are said whole by
   // `figureRuleWords`; these are the sentences for a row with no figure,
   // which changes nothing.
-  opusBreach: 'your units’ blows on a city building the Magnum Opus remove some of the production banked toward it',
+  workBreach: 'your units’ blows on a city building the Magnum Opus remove some of the production banked toward it',
   closedBook: 'completing the technology that opens the Magnum Opus first shuts it to the other empires for a while',
   opusEarly: 'you may begin the Magnum Opus before any empire knows the technology that opens it',
   prototypes: 'you may build the buildings and train the units of the technology you are researching',
@@ -8587,7 +8617,7 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // Devotion batch DV7, The Interdict (`BehaviorRuleId`). Circumvallation's
   // sentence with the faith in place of the siege. Your own cities are never
   // stopped, so "rival" stays.
-  opusInterdict: 'a rival city that follows your religion adds no production toward a Magnum Opus',
+  workInterdict: 'a rival city that follows your religion sends no points from its Great Work project',
   // Devotion batch DV8, The Turning of Swords (`BehaviorRuleId`). Blood
   // Brothers' sentence for an empire's soldier on the faith's ground. It says
   // "your attack" and "outside a city", because a soldier that kills yours, or
@@ -8633,16 +8663,16 @@ function figureRuleWords(effect: Extract<CardEffect, { kind: 'rule' }>): string 
       : `the ${ref('building', opus, buildingDef(opus).name.replace(/^the\s+/i, ''))}`;
   const tech = world === undefined ? 'the technology that opens it' : ref('tech', world, techDef(world).name);
   switch (effect.rule) {
-    case 'opusBreach': {
+    case 'workBreach': {
       if (effect.percent === undefined) return null;
       const who = effect.class === undefined ? 'your units' : `your ${filterWords(effect.class)}`;
-      return `each blow ${who} land on a city building ${opusName} removes ${effect.percent}% of the production banked toward it`;
+      return `each hit ${who} land on a city funding the Great Work removes ${effect.percent}% of its owner's unfinished stage`;
     }
     case 'closedBook':
       if (effect.turns === undefined) return null;
       return (
         `if you complete ${tech} before any other empire, empires that do not know ${tech} ` +
-        `may not begin ${opusName} for ${effect.turns} turns`
+        `may not begin Projection for ${effect.turns} turns`
       );
     case 'opusEarly':
       if (effect.percent === undefined) return null;
@@ -9032,8 +9062,8 @@ const COMMISSION_COUNTED_WORDS: Record<
   wonderCompleted: { verb: 'complete', one: 'wonder', many: 'wonders', counter: 'wonders completed' },
   wonderProduction: {
     verb: 'put',
-    one: 'production into wonders or the Magnum Opus',
-    many: 'production into wonders or the Magnum Opus',
+    one: 'production into wonders',
+    many: 'production into wonders',
     counter: 'production into wonders',
   },
 };
@@ -9048,6 +9078,7 @@ const COMMISSION_FIGURE_WORDS: Record<
 > = {
   namedWorkHexes: { goal: n => `hold ${n} great-person works of the required kind`, counter: 'great-person works held', noun: 'the great-person works you hold' },
   researchBeforeAlchemyComplete: { goal: () => 'research every technology except Alchemy and charter technologies', counter: 'all required technologies researched', noun: 'your completed research' },
+  sameElementStages: { goal: n => `choose the same element at ${n} Great Work stages`, counter: 'stages with the same element', noun: 'stages with the same element' },
   foreignTownsFollowing: { goal: n => `have ${n} foreign towns follow your religion`, counter: 'foreign towns following your religion', noun: 'the foreign towns that follow your religion' },
   townPopulation: { goal: n => `have ${n} citizens across your towns`, counter: 'citizens in your towns', noun: 'the population of your towns' },
   foreignFollowingPopulation: { goal: n => `have ${n} citizens living in foreign towns that follow your religion`, counter: 'citizens in foreign towns following your religion', noun: 'the total population of foreign towns that follow your religion' },
@@ -9386,6 +9417,8 @@ function lastingMarkOf(lasting: readonly CardEffect[] | undefined): OrderId | un
  */
 export function commissionRewardWords(reward: CommissionReward, towns = 1, markSaid = false): string[] {
   const out: string[] = [];
+  if (reward.bead) out.push('a bead');
+  if (reward.healAll) out.push('all your units heal fully');
   const one = towns <= 1;
   if (reward.eachTown === true && reward.yield !== undefined && reward.amount !== undefined) {
     // The Domesday Survey (Expansionist batch E5): each town from its own count.
@@ -9447,7 +9480,7 @@ export function commissionRewardWords(reward: CommissionReward, towns = 1, markS
     const where =
       to === 'capital'
         ? 'in your capital'
-        : to.smallest === 1
+        : to === 'eachTown' ? 'in every town' : to.smallest === 1
           ? 'in your smallest city'
           : `in each of your ${to.smallest} smallest cities`;
     out.push(`${citizens} ${where}`);

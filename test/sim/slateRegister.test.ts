@@ -432,7 +432,7 @@ const EXCUSED = new Map<string, string>([
     'writes the turn report, not the board — the bead diff, already announced by `awardBead`',
   ],
   [
-    'cities.ts#raiseOnDraft',
+    'cities.ts#payImmediateGrants',
     'adds the draft penalty to the payout. payWindfallGrants writes the player effect and advances the economy clock',
   ],
   [
@@ -637,7 +637,7 @@ const POSITION_READERS = new Map<string, string>([
   ['evaluator.ts#generalPresent', 'clause 2: a town’s own hex'],
   ['evaluator.ts#garrisonOf', 'clause 2: a town’s own hex'],
   ['evaluator.ts#rebateReaches', 'clauses 2 and 3: `where` asks the gate or the border'],
-  ['evaluator.ts#combatUnitBeside', 'clause 5: a soldier while an empire holds `opusSiege`'],
+  ['evaluator.ts#combatUnitBeside', 'clause 5: a soldier while an empire holds `siegeProductionBlock`'],
   // Under no town's list, empire's lines or meters: the call graph does not reach
   // them. Each answers a question about a fight, a piece's own stat, or a grant being
   // paid, and none of those is folded into a yield.
@@ -703,7 +703,7 @@ describe('the register of what can see a piece', () => {
   it('keeps `siegeField` under the Opus gate and nowhere else in the yields', () => {
     // The one reader outside the files above. If a second yield reader asks it,
     // clause 5 of `stepIsSeen` no longer covers it, because that clause depends on
-    // a seat holding `opusSiege`.
+    // a seat holding `siegeProductionBlock`.
     for (const { file, text } of simFiles()) {
       if (!/^(town|empire|hex|stages|evaluator|describers|draft)\.ts$/.test(file)) continue;
       const askers = text.split('\n').filter((line) => /\bsiegeField\(/.test(line.split('//')[0]!));

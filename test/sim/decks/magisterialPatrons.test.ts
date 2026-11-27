@@ -76,7 +76,7 @@ const MG8_ROWS: readonly [OrderId, readonly string[], number, string, string][] 
 ];
 
 /** The Magnum Opus as the front row of a queue. */
-const OPUS = { kind: 'building', id: 'theMagnumOpus' } as City['queue'][number];
+const WORK = { kind: 'project', id: 'greatWork' } as City['queue'][number];
 
 /** The technology that lets a seat call great people. */
 const RITES = ABILITY_TECH.get('ancestorRites');
@@ -193,15 +193,15 @@ describe('Magisterial batch MG8: the rows', () => {
   it('carries the shapes the triage names', () => {
     // Batch DS7 gave it a shorter text. The effect is the same: it still pays
     // at most once a turn, and only while a town builds the Opus.
-    expect(orderDef(LAST).text).toBe('Spending a great person adds 150 production to your Magnum Opus for each age you have reached.');
+    expect(orderDef(LAST).text).toBe("Spending a great person (at most once a turn, only while a city funds the Great Work) adds 150 Great Work points for each age you have reached.");
     expect(orderDef(LAST).effects).toEqual([
       {
         kind: 'windfallRider',
         occasion: 'greatPersonSpent',
         perAge: true,
-        whileRaisingOpus: true,
+        whileFundingGreatWork: true,
         oncePerTurn: true,
-        grant: { yield: 'production', amount: 150, toOpus: true },
+        grant: { yield: 'production', amount: 150, toGreatWork: true },
       },
     ]);
     // Devotion batch DS5 removed Sacred Patronage's second clause.
@@ -223,7 +223,7 @@ describe('Magisterial batch MG8: the rows', () => {
   it('prints each card in plain words', () => {
     const words = (id: OrderId): string[] => describeCard(id).map((clause) => stripRefs(clause.text));
     expect(words(LAST)).toEqual([
-      'spending a great person (at most once a turn, only while you are building the Magnum Opus) grants +150 production to your city raising the Magnum Opus for each age you have reached',
+      'spending a great person (at most once a turn, only while a city funds the Great Work) adds 150 Great Work points for each age you have reached',
     ]);
     expect(words(PATRONAGE)).toEqual(['a great person waiting to be called may be bought with faith']);
     expect(words(IMMORTALS)).toEqual(['the legacy of each great person you have spent counts twice']);
@@ -317,55 +317,59 @@ describe('a great person spent is a moment (reading 21)', () => {
 // --- The Last Commission ---------------------------------------------------------
 
 describe('The Last Commission', () => {
-  it('pays 600 production at age four into the town raising the Magnum Opus', () => {
+  it('pays 600 points at age four while a city funds the Great Work', () => {
     const { state, player, capital } = board();
+    player.techsResearched.push('alchemy');
     const raiser = town(state, 12, 5);
-    raiser.queue = [OPUS];
+    raiser.queue = [WORK];
     bumpRevision(state);
     seat(state, LAST);
     const capitalBasket = capital.hammerBasket;
-    const basket = raiser.hammerBasket;
+    const basket = player.work?.points ?? 0;
     spendMerchant(state, player, capital);
-    expect(raiser.hammerBasket - basket).toBe(600);
+    expect((player.work?.points ?? 0) - basket).toBe(600);
     expect(capital.hammerBasket).toBe(capitalBasket);
     expect(player.opusBank).toBeUndefined();
   });
 
   it('pays at most once a turn', () => {
     const { state, player, capital } = board();
-    capital.queue = [OPUS];
+    player.techsResearched.push('alchemy');
+    capital.queue = [WORK];
     bumpRevision(state);
     seat(state, LAST);
-    const basket = capital.hammerBasket;
+    const basket = player.work?.points ?? 0;
     spendMerchant(state, player, capital);
     spendMerchant(state, player, capital);
-    expect(capital.hammerBasket - basket).toBe(600);
+    expect((player.work?.points ?? 0) - basket).toBe(600);
     nextTurn(state);
     spendMerchant(state, player, capital);
-    expect(capital.hammerBasket - basket).toBe(1200);
+    expect((player.work?.points ?? 0) - basket).toBe(1200);
   });
 
-  it('pays nothing and keeps nothing while no town raises the Opus', () => {
+  it('pays nothing and keeps its allowance while no city funds the Work', () => {
     const { state, player, capital } = board();
+    player.techsResearched.push('alchemy');
     seat(state, LAST);
     // The Opus second in the queue is not raised: the front row is.
-    capital.queue = [{ kind: 'building', id: 'monument' } as City['queue'][number], OPUS];
+    capital.queue = [{ kind: 'building', id: 'monument' } as City['queue'][number], WORK];
     bumpRevision(state);
-    const basket = capital.hammerBasket;
+    const basket = player.work?.points ?? 0;
     spendMerchant(state, player, capital);
-    expect(capital.hammerBasket).toBe(basket);
+    expect(player.work?.points ?? 0).toBe(basket);
     expect(player.opusBank).toBeUndefined();
     // The once-a-turn stamp was not spent on a moment that paid nothing.
-    capital.queue = [OPUS];
+    capital.queue = [WORK];
     bumpRevision(state);
     spendMerchant(state, player, capital);
-    expect(capital.hammerBasket - basket).toBe(600);
+    expect((player.work?.points ?? 0) - basket).toBe(600);
   });
 
   it('gives the same board twice from the same spending', () => {
     const run = (): string => {
       const { state, player, capital } = board();
-      capital.queue = [OPUS];
+    player.techsResearched.push('alchemy');
+      capital.queue = [WORK];
       seat(state, LAST);
       seat(state, PATRONAGE);
       spendMerchant(state, player, capital);

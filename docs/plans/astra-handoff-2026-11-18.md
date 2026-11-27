@@ -545,6 +545,11 @@ the post-build Qin Shi Huang comparison remains with Claude.
 
 The user, 2026-11-26, on whether the fifth age ships before or after the beta: "before."
 
+Implementation and screen imports: `great-work-build-2026-11-26.md`.
+The first price comparison: `great-work-calibration-2026-11-26.md`.
+The later user ruling removes the bead from Alchemy and sets the wager target
+at seven beads before Alchemy. It overrides earlier bead descriptions below.
+
 - **The design:** `docs/plans/fifth-age-2026-11-26.md`, in its fifth revision. **The specification of record is its section "The user's comments"** (comments 1 to 46: four rounds on the page and one ruling in chat). A later round outranks an earlier one, and every round outranks the body. Section 2 is the five rules. Section 3 has the first numbers.
 - **In short.** The fifth age is only about winning. A seat completes three stages of one bar, the Great Work, with a town project. With the three stages complete and 7 beads, it begins Projection in a town. If it still holds the town 7 turns later, it wins. This replaces the Magnum Opus (the empire building that ends the game for its builder today).
 - **You build the rules, the cards and the bots.** The Claude session builds the screens. This changes the table in section 1 for this work only.
@@ -619,7 +624,7 @@ Each batch is done when its own tests pass, its own files typecheck, and a save 
    - Four wager ages. Age I has the score bar and ages II to IV have a pick. The fifth age deals no wager.
    - A seat holds at most 7 beads. A wager mark that would take a seat above 7 pays only up to 7.
    - The door of 7 beads gates Projection, not a building.
-   - Proposed and not ruled: a seat on the middle mark holds 6 beads at the end of age IV, so that Alchemy's bead is the seventh.
+   - The later user ruling, November 26: target seven wager beads before Alchemy. Alchemy grants no bead. This replaces the earlier six-bead proposal.
 
 ### What is the Claude session's
 

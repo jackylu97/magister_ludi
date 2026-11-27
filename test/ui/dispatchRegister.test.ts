@@ -1,3 +1,4 @@
+import { GREAT_WORK } from '../../src/sim/greatWorkData';
 /**
  * **Every command a surface sends leaves through a door that reports it** —
  * `docs/flags.md` (mmmmmm), the hole the victory ruling (llllll) walked into.
@@ -32,11 +33,9 @@ import { braceBody, uiSource } from './sourceHelpers';
 
 import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
 import { BEAD_RULES } from '../../src/sim/beadData';
-import { buildingProductionCost, foundCityAt } from '../../src/sim/cities';
-import type { Command } from '../../src/sim/commands';
+import { foundCityAt } from '../../src/sim/cities';
 import { dispatch } from '../../src/sim/game';
 import { getTileAt } from '../../src/sim/map';
-import { RULES } from '../../src/sim/rulesData';
 import { type GameState, bumpRevision, playerById } from '../../src/sim/state';
 import { game } from '../sim/purchaseHelpers';
 
@@ -274,12 +273,13 @@ function ready() {
   const unit = state.units.find((u) => u.ownerId === 0)!;
   const town = foundCityAt(state, 0, getTileAt(state.map, unit.col, unit.row)!);
   town.queue.length = 0;
-  town.queue.push({ kind: 'building', id: OPUS });
+  player.work = { points: GREAT_WORK.stagePoints * GREAT_WORK.stages.length,
+    boons: ['earth', 'air', 'wood'].map(element => ({ element: element as 'earth' | 'air' | 'wood', turn: state.turn })) };
   town.hammerBasket = 0;
   return { g, state, town, player };
 }
 
-describe('a purchase off the faith sheet can win the game, and now says so', () => {
+describe('Projection uses the shared victory reporter', () => {
   /**
    * The sim half is pinned in `test/sim/endgame.test.ts`; what is pinned here is
    * that the *page's* faith purchase is the same command, and that the state it
@@ -291,18 +291,13 @@ describe('a purchase off the faith sheet can win the game, and now says so', () 
    */
   it('leaves a winner on the state, which is what the sheet is raised off', () => {
     const { g, state, town, player } = ready();
-    player.gold = buildingProductionCost(OPUS, state, 0) * RULES.production.goldPerHammer;
     expect(state.winnerId).toBeNull();
-
-    const result = dispatch(g, {
-      type: 'purchaseItem',
-      playerId: 0,
-      cityId: town.id,
-      item: { kind: 'building', id: OPUS },
-      currency: 'gold',
-    } as Command);
-
-    expect(result.ok).toBe(true);
+    expect(dispatch(g, { type: 'beginProjection', playerId: player.id, cityId: town.id }).ok).toBe(true);
+    for (let n = 0; n < GREAT_WORK.projectionTurns; n++) {
+      for (const seat of state.players.filter(seat => !seat.barbarian && !seat.eliminated)) {
+        expect(dispatch(g, { type: 'endTurn', playerId: seat.id }).ok).toBe(true);
+      }
+    }
     expect(state.winnerId).toBe(0);
     // `reportVictory` is a reading of the board rather than of the result —
     // which is exactly why it had to be inside a reporter something calls.

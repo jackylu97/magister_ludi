@@ -1,3 +1,6 @@
+import { GREAT_WORK } from './greatWorkData';
+import { greatWorkProjectError } from './greatWork';
+import { greatWorkOpen } from './greatWorkGate';
 import { addWagerCount } from './wagerMilestoneData';
 /**
  * Research: what a player knows, what that lets them build, and what happens the
@@ -395,7 +398,7 @@ import { addWagerCount } from './wagerMilestoneData';
  * rather than a formality.
  */
 
-import { BUILDING_IDS, type BuildingId, buildingDef, isBuildingId, isWonder } from './buildingData';
+import { type BuildingId, buildingDef, isBuildingId, isWonder } from './buildingData';
 import {
   type QueueReplacement,
   canSpareAnyOf,
@@ -420,6 +423,7 @@ import {
   resourceIsVisibleTo,
 } from './resourceData';
 import { improvementDef } from './improvementData';
+import { payImmediateGrants } from './cities';
 // The figure's own sheet, a leaf (`leaderData.ts`'s docblock), so the unique's
 // gate below costs this module no edge it did not already have.
 import { leaderOpensBuilding, leaderOpensUnit, seatName } from './leaderData';
@@ -645,16 +649,8 @@ export function worldTechReached(state: GameState, tech: TechId): boolean {
  * line and the one announcement the reducer rides out (`CommandResult
  * .opusOpened`) — because the *rule* is `isUnlocked`'s and is asked of the row.
  */
-export function opusOpen(state: GameState): boolean {
-  for (const id of BUILDING_IDS) {
-    const def = buildingDef(id);
-    if (def.endsTheGame !== true) continue;
-    const tech = def.worldUnlockTech;
-    if (tech === undefined) return true;
-    if (worldTechReached(state, tech)) return true;
-  }
-  return false;
-}
+/** Compatibility name for callers being migrated to the Great Work. */
+export function opusOpen(state: GameState): boolean { return greatWorkOpen(state); }
 
 /** Are every one of a technology's prerequisites already in hand? */
 export function prereqsMet(state: GameState, playerId: number, techId: TechId): boolean {
@@ -924,10 +920,7 @@ export function completionHeldFor(
  */
 function closeTheBook(state: GameState, player: Player, tech: TechId): void {
   if (state.closedBook !== undefined) return;
-  const opensOpus = BUILDING_IDS.some(
-    (id) => buildingDef(id).endsTheGame === true && buildingDef(id).worldUnlockTech === tech,
-  );
-  if (!opensOpus) return;
+  if (tech !== GREAT_WORK.openingTech) return;
   const turns = cardClosedBookTurns(state, player.id);
   if (turns === null || turns <= 0) return;
   state.closedBook = { playerId: player.id, turn: state.turn, until: state.turn + turns };
@@ -1056,6 +1049,8 @@ const NO_REQUIRED_RESOURCES: readonly ResourceId[] = [];
  * decide to want it.
  */
 interface BuildGateOptions {
+  /** A purchase uses every building gate except the requirement to buy it. */
+  purchasing?: boolean;
   /**
    * The queue this town is about to be given, when the caller is validating a
    * replacement rather than asking about one more row. See `QueueReplacement`
@@ -1350,10 +1345,14 @@ export function buildError(
   // true of nobody and confusing to everybody. The row itself stays in the
   // table so a save that raised one still replays, and a copy already standing
   // keeps paying — this refuses the *decision*, not the stones.
+  if (kind === 'project' && isProjectId(id) && projectDef(id).greatWork === true) {
+    const blocked = greatWorkProjectError(state, playerId);
+    if (blocked) return blocked;
+  }
   if (kind === 'building' && isBuildingId(id) && buildingDef(id).retired === true) {
     return `${itemName(kind, id)} is no longer built`;
   }
-  if (!waits && !isUnlocked(state, playerId, kind, id, city)) {
+  if (!waits && !isUnlocked(state, playerId, kind, id, options?.purchasing ? undefined : city)) {
     const gate = gatingTech(kind, id);
     // **A card that opens the row early in some towns, and not in this one**
     // (Scientific batch S8, The Forward Plans): the sentence names the tree's
@@ -1433,7 +1432,7 @@ export function buildError(
   // the coin. Beside the unit clause rather than folded into it because the two
   // fields are on two tables (`UnitDef.purchase.exclusive`, `BuildingDef
   // .purchaseOnly`) and a row that named both would be a row of nothing.
-  if (kind === 'building' && isBuildingId(id) && buildingDef(id).purchaseOnly === true) {
+  if (kind === 'building' && isBuildingId(id) && buildingDef(id).purchaseOnly === true && options?.purchasing !== true) {
     return `${itemName(kind, id)} is not built — it is bought`;
   }
   // And a row may be **granted and nothing else**: the Town Charter, which a
@@ -1817,7 +1816,7 @@ export function researchExpansion(
 ): TechId[] {
   const needed = new Set<TechId>();
   const walk = (id: TechId): void => {
-    if (needed.has(id) || hasTech(state, playerId, id)) return;
+    if (needed.has(id) || (hasTech(state, playerId, id) && !(id === techId && techDef(id).repeatCostMultiplier !== undefined))) return;
     needed.add(id);
     for (const prereq of techDef(id).prereqs) walk(prereq);
   };
@@ -1886,7 +1885,7 @@ export function researchError(
   if (!isTechId(techId)) return `Unknown technology "${String(techId)}"`;
 
   const def = techDef(techId);
-  if (player.techsResearched.includes(techId)) {
+  if (player.techsResearched.includes(techId) && def.repeatCostMultiplier === undefined) {
     return `${player.name} has already researched ${def.name}`;
   }
   // A withdrawn charter still locks its technology for new empires.
@@ -2006,7 +2005,7 @@ function promoteResearchQueue(state: GameState, player: Player): void {
   if (!queue) return;
   while (queue.length > 0) {
     const next = queue.shift()!;
-    if (player.techsResearched.includes(next)) continue;
+    if (player.techsResearched.includes(next) && techDef(next).repeatCostMultiplier === undefined) continue;
     if (!prereqsMet(state, player.id, next)) continue;
     // Through the one seam, with the aim already cleared by `settleResearch` —
     // so what is in the pool is overflow, it carries into the promoted node, and
@@ -2045,7 +2044,7 @@ export function availableTechs(state: GameState, playerId: number): TechId[] {
   const shut = techsShutByCharter(player);
   return ALL_TECH_IDS.filter(
     (id) =>
-      !player.techsResearched.includes(id) && !shut.includes(id) && prereqsMet(state, playerId, id),
+      (!player.techsResearched.includes(id) || techDef(id).repeatCostMultiplier !== undefined) && !shut.includes(id) && prereqsMet(state, playerId, id),
   );
 }
 
@@ -2188,8 +2187,10 @@ export interface TechCostLine {
  */
 export function explainTechCost(state: GameState, player: Player, tech: TechId): TechCostLine[] {
   const def = techDef(tech);
-  const column = def.cost;
-  const lines: TechCostLine[] = [{ source: `Column ${techColumn(tech)}`, amount: column }];
+  const repeats = player.researchRepeats?.[tech] ?? 0;
+  const column = def.cost * (def.repeatCostMultiplier ?? 1) ** repeats;
+  const source = def.repeatCostMultiplier === undefined ? `Column ${techColumn(tech)}` : `${def.name} · completion ${repeats + 1}`;
+  const lines: TechCostLine[] = [{ source, amount: column }];
   const charter = def.charter === true;
   let running = column;
   const basePrice = charter ? column * RULES.research.charterCostPercent / 100 : column;
@@ -2303,7 +2304,17 @@ export function settleResearch(state: GameState, player: Player): ResearchComple
   // a technology arrived at by a grant while beakers sat under its name must not
   // hand them back as a windfall.
   clearTechProgress(player, plan.techId);
-  player.techsResearched.push(plan.techId);
+  if (!player.techsResearched.includes(plan.techId)) player.techsResearched.push(plan.techId);
+  if (player.techOffers !== undefined) {
+    player.techOffers = player.techOffers.map(offer => ({ ...offer,
+      options: offer.options.filter(id => !player.techsResearched.includes(id)),
+    })).filter(offer => offer.options.length > 0);
+    if (player.techOffers.length === 0) delete player.techOffers;
+  }
+  if (techDef(plan.techId).repeatCostMultiplier !== undefined) {
+    const repeats = player.researchRepeats ??= {};
+    repeats[plan.techId] = (repeats[plan.techId] ?? 0) + 1;
+  }
   // **A technology is `liveEffects`' tenth source and a reveal for the ground**
   // (batch M3, `slate.ts`): a node's gift can be a rule the meters fold, and
   // `resourceIsVisibleTo` gates what `controlledHoldings` may even name. The age
@@ -2328,13 +2339,12 @@ export function settleResearch(state: GameState, player: Player): ResearchComple
     awardOccasion(state, player.id, 'ageEntered');
     payWindfallGrants(state, player, windfallPayout(state, player.id, 'ageEntered', 0, 0));
   }
-  // **The closer's own bead** (`TechDef.paysBead`), after the push so the node
-  // is already in the list, and inside this routine so a technology finished by
-  // a windfall pays it exactly as one finished by a turn's beakers does. It is a
-  // grant bead and therefore once per empire — every seat that reaches the end
-  // of the chart is paid for it, which is the user's ruling in full.
+  // Completion grants use the same path for ordinary research and windfalls.
+  // The grant row decides whether a repeated technology can pay another bead.
   const bead = techDef(plan.techId).paysBead;
   if (bead !== undefined) awardBeadGrant(state, player.id, bead);
+  const grants = techDef(plan.techId).onComplete;
+  if (grants) payImmediateGrants(state, player, plan.techId, grants);
   // **The Great Enquiry's**, beside it and on the same principle: a node of the
   // *last* age of the chart is the deed, the running tally is a read of the list
   // the line above just pushed to, and the card decides whether that tally is

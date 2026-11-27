@@ -9,6 +9,13 @@ form of this that's fun and engaging and feels like a wager".
 Owner of the rules and the bots: Astra. Owner of the screens: the Claude
 session.
 
+## Later endgame ruling, November 26
+
+The user: "seven wager beads before Alchemy, alchemy should not supply a bead".
+Calibrate for seven wager beads by the end of Age IV for a strong seat choosing
+the middle mark. Alchemy grants no bead. Three completed Great Work stages and
+seven beads permit Projection. Age V deals no wager.
+
 ## 1. The rule
 
 **Age I: one bar, no choice.**
@@ -175,9 +182,13 @@ numbers based on the bots."
 
 ## Candidate integration
 
-The integrated engine uses schema 267. Ordinary configurations keep legacy wager dealing while calibration is pending. They already use the redesigned score and army reading. These can change final scores and the outcome of legacy army wagers. Measurement mode uses those same readings. Run policy comparisons on a fixed rules version. Measure marks with the selected bot policy on the integrated rules. The legacy rows carry `retired: true` for the new rules. The old game mode still uses their original eligibility.
+The Great Work build uses schema 273. The earlier retired-content cleanup
+removed the legacy wager deck. Ordinary configurations have no milestone
+setup while calibration is pending. Measurement and calibrated configurations
+use the redesigned score and army readings. Measure marks with the selected
+bot policy on the integrated rules.
 
-- Set `GameConfig.wagerSetup` to `{ mode: 'measure' }` to collect age opening and closing readings. This adds no milestone deal or RNG draw. Ordinary legacy deals still occur. Read `state.wagerBook.ages` after play. Each closing seat record includes all thirteen readings, the raw defeat and army values, and the score breakdown. The winning command also closes an unfinished age.
+- Set `GameConfig.wagerSetup` to `{ mode: 'measure' }` to collect age opening and closing readings. This adds no milestone deal or RNG draw. Read `state.wagerBook.ages` after play. Each closing seat record includes all thirteen readings, the raw defeat and army values, and the score breakdown. The winning command also closes an unfinished age.
 - To try calibrated rules, pass `{ mode: 'calibrated', calibration: { weights, marks } }`. Supply both proposed score weights and three strictly increasing positive marks per reading. Age I requires score only. Each later age requires all thirteen readings. The game checks the whole payload before map generation and copies it into the normalized replay config. No production weight or mark ships with this candidate.
 - For difficulty tests only, the candidate setup accepts `humanMarksPercent`. Ordinary config validation still admits only implemented difficulty tiers. Once the difficulty table admits tier 13, human bars at and above that tier use the increase in the milestone data. Bot bars keep the calibrated marks.
 - In Claude's screens, use `milestoneOffer(state, playerId)`. It returns the age, opening and closing turn, each option's reading and marks, the seat's pick, and the turn it reached each mark. The command is `{ type: 'chooseWager', playerId, age, index, mark }`. Marks use indices zero, one and two. The age field protects against a click on an expired offer. The old wager sheet uses the old command payload.

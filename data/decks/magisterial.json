@@ -463,22 +463,22 @@
       "type": "economic",
       "line": "none",
       "flavor": "One more, the patron said, and meant it this time.",
-      "text": "Spending a great person adds 150 production to your Magnum Opus for each age you have reached.",
+      "text": "Spending a great person (at most once a turn, only while a city funds the Great Work) adds 150 Great Work points for each age you have reached.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "greatPersonSpent",
-          "whileRaisingOpus": true,
           "oncePerTurn": true,
           "grant": {
             "yield": "production",
             "amount": 150,
-            "toOpus": true
+            "toGreatWork": true
           },
-          "perAge": true
+          "perAge": true,
+          "whileFundingGreatWork": true
         }
       ],
-      "note": "A great person counts whether they act or lay a work. A city is building the Magnum Opus while it stands at the front of its queue. While none of your cities is building it, the card pays nothing, and nothing is kept for later."
+      "note": "A great person counts whether they act or lay a work. The points are granted only while one of your cities runs the Great Work project. The card pays once per turn."
     },
     "theWonderCommonwealth": {
       "name": "The Wonder Commonwealth",
@@ -1048,7 +1048,7 @@
           }
         ]
       },
-      "note": "Only a wonder finished in one of your own cities after you draft this card meets the goal. A wonder you captured does not, and the Magnum Opus is not a wonder. After that, every wonder you hold pays each turn, those built before the goal and those you captured included."
+      "note": "Only a wonder finished in one of your own cities after you draft this card meets the goal. A wonder you captured does not, and the Great Work is not a wonder. After that, every wonder you hold pays each turn, those built before the goal and those you captured included."
     },
     "magisterialTheRollOfTheSenate": {
       "name": "Commission: The Roll of the Senate",
@@ -1108,7 +1108,7 @@
           }
         ]
       },
-      "note": "Only the production a city makes each turn counts, while a wonder or the Magnum Opus is at the front of its queue. Production you buy, or gain all at once, does not."
+      "note": "Only the production a city makes each turn counts, while a wonder is at the front of its queue. Production you buy, or gain all at once, does not."
     },
     "theUniversalLibrary": {
       "name": "The Universal Library",
@@ -1120,12 +1120,10 @@
       "type": "economic",
       "line": "none",
       "flavor": "Every book ever written, and one empty shelf for the last.",
-      "text": "The city building the Magnum Opus gains +2% production toward it for each Order you hold, seated or not, at most +40%.",
+      "text": "+2% to Great Work points sent by your towns per Order you hold, seated or not (at most +40%).",
       "effects": [
         {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
+          "kind": "greatWorkBonus",
           "percent": 2,
           "count": "ordersHeld",
           "max": 20
@@ -1485,7 +1483,7 @@
           }
         ]
       },
-      "note": "A wonder you captured counts, and the Magnum Opus is not a wonder. A great-person work counts when one of the city's citizens works it, whoever laid it. If more than one city meets the goal, the oldest of them gains the bonus."
+      "note": "A wonder you captured counts, and the Great Work is not a wonder. A great-person work counts when one of the city's citizens works it, whoever laid it. If more than one city meets the goal, the oldest of them gains the bonus."
     },
     "theGrandVizier": {
       "name": "The Grand Vizier",
@@ -1548,7 +1546,7 @@
           "rule": "cultureBuysWonders"
         }
       ],
-      "note": "Only the wonder at the front of a city's queue can be bought, and never the Magnum Opus. The production the city has already put into it counts toward the price and is used up. The culture comes from what you are saving for your next Order hand. Every other rule of buying still applies, and cards that make buying cheaper or dearer change this price too. Buying with culture does not count as spending gold or faith."
+      "note": "Only the wonder at the front of a city's queue can be bought, and never the Great Work. The production the city has already put into it counts toward the price and is used up. The culture comes from what you are saving for your next Order hand. Every other rule of buying still applies, and cards that make buying cheaper or dearer change this price too. Buying with culture does not count as spending gold or faith."
     },
     "theMixedConstitution": {
       "name": "The Mixed Constitution",
@@ -1671,7 +1669,7 @@
         }
       ],
       "effects": [],
-      "note": "Everything is counted once, at the moment you draft this card. Every Order you hold counts, seated or not, this card included; charters and finished commissions count, and a Doctrine does not. A wonder you captured counts, and the Magnum Opus is not a wonder. A great-person work counts wherever it stands in your borders, whoever laid it, and whether or not a city works it; a prophet's Holy Site counts too. The culture and science go to your empire, and the production goes to your capital."
+      "note": "Everything is counted once, at the moment you draft this card. Every Order you hold counts, seated or not, this card included; charters and finished commissions count, and a Doctrine does not. A wonder you captured counts, and the Great Work is not a wonder. A great-person work counts wherever it stands in your borders, whoever laid it, and whether or not a city works it; a prophet's Holy Site counts too. The culture and science go to your empire, and the production goes to your capital."
     },
     "magisterialTheParadiseGarden": {
       "name": "Commission: The Paradise Garden",
@@ -1973,6 +1971,36 @@
         }
       },
       "text": "Unlocks The Vizier's Hall. It gives +1 engineer renown a turn and +30% production while its town queues two or more items."
+    },
+    "theTheatreOfTheWorld": {
+      "name": "Commission: The Theatre of the World",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 5,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "The collection becomes a method.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "ordersHeld",
+            "count": 20
+          }
+        ],
+        "reward": [
+          {
+            "bead": "beadTheatreOfTheWorld"
+          },
+          {
+            "greatPerson": "any"
+          }
+        ]
+      },
+      "text": "Goal: hold 20 Orders, seated or not. Reward: a bead, and a great person to call."
     }
   },
   "doctrines": {
@@ -2307,12 +2335,10 @@
       "band": 4,
       "line": "none",
       "flavor": "Every trade in the kingdom under one roof, working for one palace.",
-      "text": "Each great-person work in your borders gives +10% production toward the Magnum Opus, at most +50%.",
+      "text": "+10% to Great Work points sent by your towns per hex carrying a great person's work in your borders (at most +50%).",
       "effects": [
         {
-          "kind": "productionBonus",
-          "category": "building",
-          "building": "theMagnumOpus",
+          "kind": "greatWorkBonus",
           "percent": 10,
           "count": "tilesInBorders",
           "tile": {

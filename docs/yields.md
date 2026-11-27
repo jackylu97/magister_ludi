@@ -117,7 +117,7 @@ a town's list, an empire's lines or its meters read where a piece stands, and
 | upkeep rebate with `where: 'garrison'` | who stands in a town | either hex is a town, and the owner's law holds such a row |
 | upkeep rebate or surcharge with `where: 'ownTerritory'` or `'foreignTerritory'` | which side of the border | the step crosses the owner's border, and the owner's law holds such a row (`upkeepAsksWhere`) |
 | `cityBlockaded` | a foreign hull in a harbour mouth | the piece blockades |
-| `cardOpusSiegeBy`, `siegeField` under `explainOpusGate` | who stands around a besieged town | the piece is a soldier, and an empire holds `opusSiege` |
+| `cardOpusSiegeBy`, `siegeField` under `explainOpusGate` | who stands around a besieged town | the piece is a soldier, and an empire holds `siegeProductionBlock` |
 
 Three other writes of a plain order announce for themselves. A road announces when a
 laden caravan paved a hex (`advanceAlongPath`). A seat's sight announces when a hex is
@@ -181,7 +181,7 @@ moves into culture.
 | 10 | **The conversions** — `cardYieldConversions` | the **running flats** of one voice, paid again as another | multiplicative *within the step*, lands as a flat | — |
 | 11 | **The percent list** — `cityYieldPercents` (+ `productionModifiers` via `foldCityStages`) | the meter tiers, rival difficulty, the luxuries', the cards', the arrears | gathered, never applied | city and empire |
 | 12 | **The two stages** — `applyStages` (`foldCity`) | step 11's list, folded per voice by `foldStageSums` | multiplicative | city, then empire |
-| 13 | **The gates** — `explainUnrestGate`, then `explainOpusGate` (`foldCity`) | `City.unrest`: a town in unrest makes none of the voices `rules.war.unrest.halts` names (production, science, culture), one labelled line a voice. A town makes no production while it is under siege (`underSiege`) and a rival whose law holds the `opusSiege` rule has a combat unit beside it (Circumvallation, Dominion batch D14), or while it is building the Magnum Opus and follows a religion a rival is paid by and that rival's law holds the `opusInterdict` rule (`cardOpusInterdictBy`; The Interdict, Devotion batch DV7). One line that names the rival's card; the siege names it when both hold | holds the voice at nothing | — |
+| 13 | **The gates** — `explainUnrestGate`, then `explainOpusGate` (`foldCityAllocation`) | `City.unrest` stops the yields named in `rules.war.unrest.halts`. Circumvallation's `siegeProductionBlock` stops production while a rival besieges the city. Each gate returns labelled lines | holds the affected yield at zero | — |
 | 14 | **The surplus moved** — `explainSurplusMoved`, then **the production moved** — `explainProductionMoved` (`foldCity`) | a card that moves the town's food surplus into production while it builds a row the card names (The Laws of Lord Shang, Dominion batch D7), or while its owner has told it to stop growing (The Breadbasket, Expansionist batch E6): the surplus as the growth channel computes it (`channelSurplus`), one labelled line; the food basket gains none of it. A deficit is never moved, and a town whose production a gate of step 13 stops moves nothing. Then the production moved (Devotion batch DV4): while the town keeps a rite that moves its production into culture (the Rite of the Sabbath, `productionMoverFor`), all of its production after the lines above becomes culture, one labelled line, and the basket gains none of it | additive; the surplus moved adds to production, and the production moved takes it all and adds it to culture | — |
 
 ### Inside step 2 — the hex
@@ -425,14 +425,11 @@ banking (Entry XVIII.5).
   with the rule and Siegecraft has a combat unit beside it. The besieger's
   card labels the production line. Step 14 also stops moving food into
   production. The town takes double the normal siege damage.
-- **The interdict is the same gate's second question** (Devotion batch DV7,
-  The Interdict). If the siege does not stop the town, the gate asks whether
-  the town is building the Magnum Opus, a rival holds `opusInterdict`, and the town follows a
-  religion that rival is paid by (`cardOpusInterdictBy`, the `follows` scope
-  with the rival as the reader). The first such rival in `realPlayers` order
-  names the line. A town is never stopped by its own owner's card. When the
-  siege and the interdict both hold, the siege names the line, and the gate
-  is still one line, because production is held at nothing once.
+- **The Interdict blocks Great Work points after the city yield calculation.**
+  `explainGreatWorkContribution` calls `cardOpusInterdictBy`. A foreign city
+  following the card holder's religion contributes no points. Its chosen yield
+  and normal production are still spent by the project. Other yields continue.
+  The `workInterdict` rule does not change ordinary production or research.
 - **The Return Leg's copy is not a route line** (Commerce batch T3). Step 6
   reads it after the routes arriving: for each domestic route leaving the
   town, the route's own list as its destination receives it (the base, every
@@ -514,9 +511,10 @@ Itself) pays the yields of the hexes a unit stands on in enemy territory at the
 end of a turn, through `payWindfallGrants`, as a one-time grant does.
 
 Every other `CardEffect` kind moves no voice at all: it is a rule, a stat, a
-meter, a stamp, an unlock or an offer. Two rules stop a voice without paying
-one, both read by the second gate of step 13: `opusSiege` (Circumvallation)
-and `opusInterdict` (The Interdict, Devotion batch DV7).
+meter, a stamp, an unlock or an offer. The `siegeProductionBlock` rule
+(Circumvallation) stops production at step 13. The `workInterdict` rule
+(The Interdict) blocks points in `explainGreatWorkContribution`, after the
+city yields have been calculated.
 Three rules pay a voice. At step 6, `doubleCapturedDestinationRoutes` doubles the entire route payment when the sender owns the captured destination. `homeRoutesPayOrigin` (The Return Leg, Commerce batch
 T3) pays a voice, and it pays at step 6: it copies a home route's pay to the
 town it left (`cityReturnLegYields`). `followerBeliefsPayAbroad` (The Apostolic
@@ -557,3 +555,12 @@ territory and citizens — is function-level, the documented kind, and
 turn to prove it. `collectYields` lives with the empire's list rather than in
 `turn.ts` because step 20 *is* the banks; `turn.ts` stays the fixed order of
 phases.
+
+## Great Work allocation
+
+After step 14, `foldCityAllocation` applies `explainGreatWorkContribution`.
+The project sends its selected city yield to the Great Work and stops normal
+production. The labelled lines record the selected yield and any production
+that is paused. `foldCity` returns the resulting normal yields.
+`collectYields` uses the same allocation for the banks and Work points, so it
+does not recalculate the city or pay a contributed yield twice.

@@ -1,6 +1,6 @@
 # Devotion
 
-The deck has 77 Orders of its own, 29 Orders shared with another deck, and 17 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
+The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
@@ -9,7 +9,8 @@ The deck has 77 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | Tier II | 22 | 0 | 0 | 22 | 3 |
 | Tier III | 20 | 0 | 0 | 20 | 2 |
 | Tier IV | 9 | 0 | 0 | 9 | 0 |
-| All | 77 | 0 | 0 | 77 | 8 |
+| Tier V | 1 | 0 | 0 | 1 | 0 |
+| All | 78 | 0 | 0 | 78 | 8 |
 | Shared | 29 | 0 | 0 | 29 | 2 |
 
 | Tier | Military | Economic | Civic | Wildcard |
@@ -19,9 +20,9 @@ The deck has 77 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | Tier II | 3 | 5 | 12 | 2 |
 | Tier III | 2 | 7 | 9 | 2 |
 | Tier IV | 2 | 1 | 5 | 1 |
-| All | 9 | 22 | 40 | 6 |
+| Tier V | 0 | 0 | 0 | 1 |
+| All | 9 | 22 | 40 | 7 |
 | Shared | 5 | 3 | 20 | 1 |
-
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
@@ -150,7 +151,7 @@ The deck has 77 Orders of its own, 29 Orders shared with another deck, and 17 Do
 
 | Doctrine | Build | Text |
 | --- | --- | --- |
-| **The Saint Peter's Indulgence** | the purse | +1% production toward the Magnum Opus for every 150 faith you have spent this game. |
+| **The Saint Peter's Indulgence** | the purse | +1% to Great Work points sent by your towns per 150 faith you have spent. |
 | **The Apostolic Camera** | the spreading faith | Your follower beliefs also pay you in every foreign town that follows your religion. |
 | **The Two Sanctuaries** | holy ground | Hexes with a holy site have double yields, applied after every other change to the hex. |
 
@@ -163,10 +164,16 @@ The deck has 77 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **The Soldiers of God** | common | implemented | Military units you buy with faith gain +6 strength. | Military |
 | **The Commander of the Faithful** | uncommon | implemented | +3 faith and +3 culture for each point of spare authority. | Civic |
 | **Commission: The Host Restored** | uncommon | implemented | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. | Military |
-| **The Last Offering** | uncommon | implemented | In your holy city, faith you pour into the Magnum Opus buys 50% more production. | Economic |
+| **The Last Offering** | uncommon | implemented | Your faith buys 50% more Great Work points. | Economic |
 | **The Year of Release** | uncommon | implemented | On draft: gain faith equal to ten turns of your faith. | Civic |
 | **The Great Commission** | rare | implemented | Goal: more than half the world's towns follow your religion. Reward: each town that follows your religion, at home or abroad, gives you +3 science and +3 culture. | Wildcard |
-| **The Interdict** | rare | implemented | A rival's town that follows your religion adds no production toward a Magnum Opus. | Civic |
+| **The Interdict** | rare | implemented | A rival city that follows your religion sends no points from its Great Work project. | Civic |
+
+## Tier V
+
+| Card | Rarity | Status | Ability | Type |
+|---|---|---|---|---|
+| **Commission: The Emerald Tablet** | common | implemented | Goal: have 10 foreign towns follow your religion. Reward: a bead, and a Prophet, trained in your capital free of upkeep. | Wildcard |
 
 ## Shared with another deck
 

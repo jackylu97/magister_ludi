@@ -6,14 +6,8 @@
     "theGoldenBead": {
       "name": "The Golden Bead",
       "family": "culture",
-      "source": "Raising the Magnum Opus.",
-      "text": "The last bead on the rod. Only the empire that finishes the Magnum Opus mints it, and finishing the Opus closes the age."
-    },
-    "theClosingWork": {
-      "name": "The Closing Work",
-      "family": "science",
-      "source": "Completing Alchemy, the last technology of the age.",
-      "text": "Every empire that reaches the end of the chart is paid for the journey."
+      "source": "Completing Projection.",
+      "text": "Projection completes the Great Work and wins the game."
     },
     "theStarChart": {
       "name": "The Star Chart",
@@ -60,6 +54,68 @@
       "repeatable": true,
       "source": "Completing a milestone wager in this family.",
       "text": "The completed milestone awards its listed bead reward."
+    },
+    "brokenProjection": {
+      "name": "Projection interrupted",
+      "family": "domination",
+      "source": "Capturing a city holding Projection.",
+      "text": "A reward for stopping a rival from winning.",
+      "repeatable": true
+    },
+    "beadMultiplication": {
+      "name": "Multiplication",
+      "family": "science",
+      "source": "Multiplication",
+      "text": "Gain a bead.",
+      "repeatable": true
+    },
+    "beadPanacea": {
+      "name": "The Panacea",
+      "family": "science",
+      "source": "The Panacea",
+      "text": "Gain a bead."
+    },
+    "beadNavyRoyal": {
+      "name": "The Navy Royal",
+      "family": "economic",
+      "source": "The Navy Royal",
+      "text": "Gain a bead."
+    },
+    "beadRoyalArt": {
+      "name": "The Royal Art",
+      "family": "science",
+      "source": "The Royal Art",
+      "text": "Gain a bead."
+    },
+    "beadSolveEtCoagula": {
+      "name": "Solve et Coagula",
+      "family": "domination",
+      "source": "Solve et Coagula",
+      "text": "Gain a bead."
+    },
+    "beadEmperorsAlchemists": {
+      "name": "The Emperor’s Alchemists",
+      "family": "economic",
+      "source": "The Emperor’s Alchemists",
+      "text": "Gain a bead."
+    },
+    "beadEmeraldTablet": {
+      "name": "The Emerald Tablet",
+      "family": "science",
+      "source": "The Emerald Tablet",
+      "text": "Gain a bead."
+    },
+    "beadGreenLion": {
+      "name": "The Green Lion",
+      "family": "science",
+      "source": "The Green Lion",
+      "text": "Gain a bead."
+    },
+    "beadTheatreOfTheWorld": {
+      "name": "The Theatre of the World",
+      "family": "culture",
+      "source": "The Theatre of the World",
+      "text": "Gain a bead."
     }
   }
 }

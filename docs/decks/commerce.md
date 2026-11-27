@@ -2,7 +2,7 @@
 
 The November 20 design pass defines the Orders and Doctrines below. Earlier changes are recorded in the previous revisions of this sheet.
 
-The deck has 85 private Orders, 28 shared Orders and 15 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
+The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
@@ -11,7 +11,8 @@ The deck has 85 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | Tier II | 20 | 0 | 0 | 20 | 2 |
 | Tier III | 22 | 0 | 0 | 22 | 1 |
 | Tier IV | 9 | 0 | 0 | 9 | 0 |
-| **All** | 85 | 0 | 0 | 85 | 4 |
+| Tier V | 1 | 0 | 0 | 1 | 0 |
+| All | 86 | 0 | 0 | 86 | 4 |
 | Shared | 28 | 0 | 0 | 28 | 1 |
 
 | Tier | Military | Economic | Civic | Wildcard |
@@ -21,9 +22,9 @@ The deck has 85 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | Tier II | 1 | 9 | 9 | 1 |
 | Tier III | 1 | 12 | 5 | 4 |
 | Tier IV | 1 | 3 | 4 | 1 |
-| **All** | 6 | 40 | 32 | 7 |
+| Tier V | 0 | 0 | 0 | 1 |
+| All | 6 | 40 | 32 | 8 |
 | Shared | 5 | 11 | 10 | 2 |
-
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
@@ -160,13 +161,13 @@ The deck has 85 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | --- | --- | --- |
 | **The Sea Ban** | home market | Your domestic routes pay twice as much. You cannot send trade routes to other empires. |
 | **The Peace of Lodi** | far trade | While you are at peace, your trade routes pay 50% more. While you are at war, they pay 25% less. |
-| **The Opera del Duomo** | engine | Gold you pour into the Magnum Opus buys twice as many hammers. Your towns build the Magnum Opus 25% more slowly. |
+| **The Opera del Duomo** | engine | Your gold buys 100% more Great Work points. -25% to Great Work points sent by your towns. |
 
 **Orders:**
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
-| **The World's Exchange** | uncommon | implemented | +20% production toward the Opus for each empire you trade with. | Economic |
+| **The World's Exchange** | uncommon | implemented | +20% to Great Work points sent by your towns per empire you trade with. | Economic |
 | **The Feitorias** | uncommon | implemented | Each town holding your trading post gives you +1 science and +1 culture for every two of its citizens. | Civic |
 | **The Herring Fleets** | uncommon | implemented | Coast hexes gain +2 culture and +1 production. | Civic |
 | **The Wooden Walls** | uncommon | implemented | Your ships gain +6 strength and +1 movement. | Military |
@@ -175,6 +176,12 @@ The deck has 85 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | **The World's Fair** | rare | implemented | Goal: trade with four empires. Reward: your trade routes to other empires pay twice as much. | Wildcard |
 | **The Casa da Índia** | rare | implemented | Your cards count every copy of a luxury you hold. Extra copies pay the luxury's yields but give no extra innate happiness. | Economic |
 | **Money at Work** | rare | implemented | Every town gains +1 science for every 20 gold you make each turn. | Civic |
+
+## Tier V
+
+| Card | Rarity | Status | Ability | Type |
+|---|---|---|---|---|
+| **Commission: The Emperor's Alchemists** | common | implemented | Goal: spend 5000 gold buying. Reward: a bead. | Wildcard |
 
 ## Shared with another deck
 

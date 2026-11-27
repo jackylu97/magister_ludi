@@ -1,6 +1,6 @@
 # The Scientific deck
 
-The deck connects research, charter works, scholars and army upgrades. The approved roster has 68 Scientific Orders, 24 shared Orders and 16 Doctrines. Fourteen Scientific Orders and three shared Orders open charter technologies.
+The deck connects research, charter works, scholars and army upgrades. The approved roster has 69 Scientific Orders, 24 shared Orders and 16 Doctrines. Fourteen Scientific Orders and three shared Orders open charter technologies.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 |---|---|---|---|---|---|
@@ -9,7 +9,8 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | Tier II | 21 | 0 | 0 | 21 | 4 |
 | Tier III | 14 | 0 | 0 | 14 | 4 |
 | Tier IV | 5 | 0 | 0 | 5 | 1 |
-| **All** | **68** | **0** | **0** | **68** | **14** |
+| Tier V | 1 | 0 | 0 | 1 | 0 |
+| All | 69 | 0 | 0 | 69 | 14 |
 | Shared | 24 | 0 | 0 | 24 | 3 |
 
 **By type**
@@ -21,9 +22,9 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | Tier II | 5 | 3 | 12 | 1 |
 | Tier III | 2 | 2 | 9 | 1 |
 | Tier IV | 1 | 3 | 1 | 0 |
-| **All** | **12** | **17** | **36** | **3** |
+| Tier V | 0 | 0 | 0 | 1 |
+| All | 12 | 17 | 36 | 4 |
 | Shared | 1 | 1 | 21 | 1 |
-
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
@@ -80,7 +81,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 |---|---|---|
 | **The Peripatetic School** | learned land | Academies gain +2 science and +2 production. Science buildings and wonders give +30% renown. |
 | **The Jixian Academy** | engine | Completing a technology grants culture equal to a fifth of its cost. |
-| **The Academy of Gondishapur** | institutions | Towns with an empire building gain +15% science. +20% production toward empire buildings, except the Magnum Opus and its works. |
+| **The Academy of Gondishapur** | institutions | +15% science in every city holding an empire building. +20% production toward empire buildings, except buildings that grant beads. |
 | **The Hippodamian Plan** | great cities | Your towns of ten or more citizens ask 30% less happiness. Towns you found cost 1 more authority. |
 | **The Pandidakterion** | learned land | Hexes with an Academy have double yields, applied after every other change to the hex. |
 
@@ -119,7 +120,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Directorate of Arms** | engine | While no empire you have met knows more technologies than you, your units gain +3 combat strength. |
 | **The Universitas** | great cities | Science buildings in your towns of twelve or more citizens produce twice their yields. In your smaller towns they produce half. |
 | **The Volley Fire** | elite army | Your archer line may attack twice a turn. These units lose 4 strength when defending against a melee attack. |
-| **The Mustansiriya** | institutions | Towns with an Academy may build their own copy of each empire building. +50% production toward empire buildings, except the Magnum Opus and its works. |
+| **The Mustansiriya** | institutions | You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads. |
 | **The Platonic Academy** | learned land | Your great people of every family found an Academy as their work, in place of their own. |
 
 **Orders:**
@@ -134,7 +135,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Gunfounders' Charter** | uncommon | implemented | Opens Gunfounding, which unlocks the Tophane: its town builds military units 50% faster, with +4 strength. | Military |
 | **The Lynx-Eyed Academy** | uncommon | implemented | Goal: hold three Academies. Reward: a great scholar, and Academies gain +5 science and +5 culture. | Wildcard |
 | **The Royal Academies** | rare | implemented | +5% production and culture for each empire building you hold. | Civic |
-| **The Closed Book** | rare | implemented | Opens Ciphers: if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin the Magnum Opus for 10 turns. | Civic |
+| **The Closed Book** | rare | implemented | Opens Ciphers for you to research. With Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin Projection for 10 turns. | Civic |
 | **The Collected Works** | rare | implemented | Your great scholars may act twice. | Civic |
 | **The Garden of Epicurus** | rare | implemented | The bonus from spare happiness has no upper limit. | Civic |
 | **The Queen of Cities** | rare | implemented | Towns of at least 15 citizens produce 50% more food and production. | Economic |
@@ -148,18 +149,24 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | Doctrine | Build | Text |
 |---|---|---|
 | **The Trace Italienne** | elite army | Your towns gain +10 defence. Your units gain +4 strength inside your borders and lose 4 strength outside them. |
-| **The Court of Rudolf II** | engine | The town raising your Magnum Opus gains production equal to a tenth of your science. |
+| **The Court of Rudolf II** | engine | Your capital gains production equal to 10% of your empire's science. |
 | **The Two Capitals** | great cities | Your largest town besides your capital also counts as your capital for your cards. Your other towns grow 25% more slowly. |
 
 **Orders:**
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Great Catalogue** | common | implemented | +10% production toward the Magnum Opus for each charter you hold. | Economic |
+| **The Great Catalogue** | common | implemented | +10% to Great Work points sent by your towns per charter you hold. | Economic |
 | **The Laboratories** | common | implemented | Science buildings give +10% production. | Economic |
-| **The Sappers' Charter** | uncommon | implemented | Opens Sapping: each hit your siege units land on a city removes 5% of its Magnum Opus progress. | Military |
-| **Commission: The Sum of Knowledge** | uncommon | implemented | Goal: know all technologies prior to Alchemy. Reward: the town raising your Magnum Opus gains +2 production for each technology you know. | Economic |
+| **The Sappers' Charter** | uncommon | implemented | Opens Sapping for you to research. With Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner's unfinished stage. | Military |
+| **Commission: The Sum of Knowledge** | uncommon | implemented | Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know. | Economic |
 | **The Invisible College** | rare | implemented | On draft: choose two great scholars. | Civic |
+
+## Tier V
+
+| Card | Rarity | Status | Ability | Type |
+|---|---|---|---|---|
+| **The Book of Secrets** | common | implemented | On draft: choose a technology of age 5 to learn, excluding repeatable technologies. | Wildcard |
 
 ## Shared with another deck
 

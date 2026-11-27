@@ -187,11 +187,17 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 | **The Great Bombards** | rare | implemented | Your siege units break a town's walls in one blow. | Military |
 | **Commission: Hold the Capital** | rare | implemented | Goal: hold a rival capital. Reward: a great general, and +25% production in every town for twenty turns. | Wildcard |
 | **The Grand Army** | rare | implemented | Your capital gains +6 science and +6 culture for each military unit you have. | Civic |
-| **Circumvallation** | uncommon | implemented | A town under siege by your units makes no production and takes twice the siege damage. | Military |
+| **Circumvallation** | uncommon | implemented | A rival city under siege by your units makes no production. A city under siege by your units takes 100% more siege damage. | Military |
 | **Commission: The Proconsuls** | uncommon | implemented | Goal: hold five captured towns. Reward: captured towns gain +20% production and +20% gold. | Economic |
 | **Commission: The Grand Campaign** | uncommon | implemented | Goal: capture three cities. Reward: a great general, and science and culture equal to forty times their population. | Wildcard |
 | **The Glorious Dead** | rare | implemented | Losing a unit grants production equal to half its cost in your capital. | Civic |
 | **The Castellans** | uncommon | implemented | Towns gain +6 production for each military and defensive building. | Economic |
+
+## Tier V
+
+| Card | Rarity | Status | Ability | Type |
+|---|---|---|---|---|
+| **Commission: Solve et Coagula** | common | implemented | Goal: capture 2 cities. Reward: a bead, and all your units heal fully. | Wildcard |
 
 ## Shared with another deck
 

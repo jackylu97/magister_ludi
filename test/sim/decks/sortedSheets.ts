@@ -89,7 +89,7 @@ export function sheetCards(DOC: string): DocCard[] {
   const cards: DocCard[] = [];
   let band: Band | null = null;
   for (const line of DOC.slice(start + 1).split('\n')) {
-    const heading = /^## Tier (0|I|II|III|IV)$/.exec(line);
+    const heading = /^## Tier (0|I|II|III|IV|V)$/.exec(line);
     if (heading) {
       band = SHEET_TIERS[heading[1]!]!;
       continue;
@@ -183,7 +183,7 @@ export function rowsListedOnSortedSheets(): Set<OrderId> {
 // --- the Doctrine tables ---------------------------------------------------------
 
 /** The sheets' tier headings, which are the bands. */
-const SHEET_TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4 };
+const SHEET_TIERS: Record<string, Band> = { '0': 0, I: 1, II: 2, III: 3, IV: 4, V: 5 };
 
 /** One Doctrine a sheet's tier tables list. */
 export interface SheetDoctrine {
@@ -212,7 +212,7 @@ export function sheetDoctrines(deck: DeckId): SheetDoctrine[] {
   let band: Band | null = null;
   let offeredAt: number | null = null;
   for (const line of sheet.slice(start + 1).split('\n')) {
-    const heading = /^## Tier (0|I|II|III|IV)$/.exec(line);
+    const heading = /^## Tier (0|I|II|III|IV|V)$/.exec(line);
     if (heading) {
       band = SHEET_TIERS[heading[1]!]!;
       offeredAt = null;
