@@ -1,67 +1,51 @@
 /**
- * **The forms of the In play screen.** The screen (`inPlayScreen.ts`) and the
- * Flair Cabinet (`src/flairGallery/inPlayForms.ts`) both draw from here, so
- * the cabinet shows the forms the game draws.
+ * **The forms of the In play screen** (stage 3 of the Council and In play
+ * board, `docs/plans/mockups/scholars-study/council-and-in-play/`, the forms
+ * of frames I1 to I5): a wonder's plate, a belief's tablet, a legacy's medal,
+ * a temporary effect's tag, a charter's deed, the tucked edge every other
+ * piece is drawn as, and the "more" edge a deep stack ends in. The screen
+ * (`inPlayScreen.ts`) and the Flair Cabinet (`src/flairGallery/inPlayForms.ts`)
+ * both draw from here, so the cabinet shows the forms the game draws.
  *
- * Two families:
+ * **Every edge has one width and one layout** (the user: "each card the same
+ * size"): a seal, the name, and at its foot the small line and the yield
+ * preview. A piece that is a rule shows its name and no figure, as on the
+ * Council screen.
  *
- *   - **The cards on the board** (`inPlayCardNode`; the fourth pass, approved
- *     2026-11-26 in `docs/flags.md`). Each kind keeps its own frame: an Order's
- *     face in the frame of its rarity with its engraved device, a Doctrine's
- *     gilt card, the government's banner, a wonder's plate with its painting
- *     and its name band, an empire building's plate with the engraved mark, a
- *     belief's arched tablet, a legacy's portrait seal on its ribbon, a timed
- *     tag, a met commission's scroll with its seal, an open commission's scroll
- *     with its goal and progress, and a charter's deed with a toothed top
- *     edge. At the foot of every card is one **pay plate** in the same place
- *     and form: one figure, and a thin stripe for each other voice the object
- *     pays (`inPlayPlateNode`, from `plateFace` in `inPlayBoard.ts`).
- *   - **The full faces** (`topFormNode` and the scroll and deed faces), shown on
- *     hover or focus with the piece's own sentences and its whole list of
- *     figures, and flown to the door when a piece arrives (frame A2).
+ * **The yield preview** (the user's choice of 2026-11-26, kept when the
+ * screen went back to its stacks on 2026-11-29): a piece at rest shows one
+ * headline figure on its pay plate, and a thin stripe on the plate's foot edge
+ * for each other voice it pays (`inPlayPlateNode`, read by `plateFace` in
+ * `yieldPreview.ts`). The full forms, with the piece's own sentences, show
+ * every figure: the tray and the hover draw them (`text: true`). The figures
+ * of a full form wrap between whole figures, a figure and its mark never
+ * part, and a form with more figures grows taller (the user's comments on
+ * stage 3, 2026-11-18).
  *
  * **A wonder's picture window has one source** (`wonderPicture`, drawn by
  * `wonderWindowNode`). A wonder with a painting shows it (the user: "the
  * wonders should eventually have splash art"; the first paintings landed
- * 2026-11-19, listed in `wonderPaintings.ts`). A wonder without one, and every
- * empire building, draws the engraved stand-in: the temple mark over a line of
- * hills.
+ * 2026-11-19, listed in `wonderPaintings.ts`). A wonder without one draws the
+ * engraved stand-in: the temple mark over a line of hills.
  */
 
 import { type InPlayMarkId, inPlayMarkDataUri } from '../art/inPlayMarks';
-import { type BuildingId, buildingDef } from '../sim/buildingData';
-import { improvementDef } from '../sim/improvementData';
-import { riteDef } from '../sim/religionData';
+import type { BuildingId } from '../sim/buildingData';
 import { describeBuildingRow, describeCard } from '../sim/statecraft';
-import { type GovernmentId, type OrderId, charterImprovements, orderDef } from '../sim/statecraftData';
-import { techDef } from '../sim/techData';
-import { unitDef } from '../sim/unitData';
 import { beliefWindowNode } from './beliefPictures';
 import { charterSealNode } from './charterTech';
-import { COUNCIL_VOICES, type CouncilVoice } from './councilTotals';
+import { type CouncilVoice } from './councilTotals';
 import { element } from './dom';
-import { governmentPicture } from './governmentBanner';
-import { greatPersonPaintingUrl } from './greatPersonPaintings';
-import {
-  type InPlayLens,
-  type InPlayObject,
-  type Pays,
-  type PlateFace,
-  cardHeight,
-  exactFigure,
-  headlineVoice,
-  paysLens,
-  plateFace,
-  shortFigure,
-} from './inPlayBoard';
 import type { InPlayEntry, InPlayForm } from './inPlayPieces';
 import { IN_PLAY_WORDS, VOICE_WORDS } from './inPlayPieces';
 import { meterMarkNode, renownMarkNode } from './meterMark';
-import { turnsLeftNode } from './turnsLeft';
+import { turnsLeftNode, turnsLeftWords } from './turnsLeft';
 import { setDescriptorText } from './keywords';
-import { GOVERNMENT_SUIT, type PlateFigure, deviceNode, orderFaceModel, plateFigureNode } from './orderFace';
+import { type PlateFigure, orderFaceModel, plateFigureNode } from './orderFace';
+import { suitMarkDataUri } from './suitFace';
 import { wonderPaintingUrl } from './wonderPaintings';
 import { yieldMarkNode } from './yieldMark';
+import { type PlateFace, exactFigure, paysOf, plateFace, shortFigure } from './yieldPreview';
 
 /** What a wonder's picture window shows: its painting, or the engraved stand-in. */
 export type WonderPicture = { kind: 'engraved'; mark: InPlayMarkId } | { kind: 'painted'; url: string };
@@ -102,8 +86,6 @@ export function wonderWindowNode(id: BuildingId, className = 'ip-window'): HTMLE
 
 /** The ink a form's seal and border wear, as a CSS class word. */
 const FORM_INK: Readonly<Record<InPlayForm, string>> = {
-  charter: 'charter',
-  open: 'commission',
   government: 'gilt',
   doctrine: 'gilt',
   order: 'order',
@@ -113,15 +95,15 @@ const FORM_INK: Readonly<Record<InPlayForm, string>> = {
   holyCity: 'belief',
   legacy: 'legacy',
   bead: 'bead',
-  commission: 'commission',
+  commission: 'legacy',
+  open: 'commission',
+  charter: 'charter',
   timed: 'timed',
   ability: 'leader',
 };
 
-/** The mark in a form's seal. An Order wears its deck's suit; the rest their own mark. */
-export const FORM_MARK: Readonly<Record<Exclude<InPlayForm, 'order' | 'government' | 'doctrine' | 'ability'>, InPlayMarkId>> = {
-  charter: 'commission',
-  open: 'commission',
+/** The mark in a form's seal. An Order wears its deck's suit, a charter the charter's seal; the rest their own mark. */
+const FORM_MARK: Readonly<Record<Exclude<InPlayForm, 'order' | 'government' | 'doctrine' | 'ability' | 'charter'>, InPlayMarkId>> = {
   chair: 'chair',
   wonder: 'wonder',
   belief: 'belief',
@@ -129,6 +111,7 @@ export const FORM_MARK: Readonly<Record<Exclude<InPlayForm, 'order' | 'governmen
   legacy: 'legacy',
   bead: 'bead',
   commission: 'commission',
+  open: 'commission',
   timed: 'timed',
 };
 
@@ -140,7 +123,28 @@ export function inPlayMarkNode(uri: string, className = 'ip-mark'): HTMLElement 
   return mark;
 }
 
-/** The figures of a plate, or nothing for a rule; a faint mark while the figure is being read. */
+/** The seal of an edge: the piece's mark in a ring. */
+function sealNode(entry: InPlayEntry): HTMLElement {
+  const seal = element('span', 'ip-seal');
+  if (entry.form === 'charter') {
+    seal.append(charterSealNode());
+    return seal;
+  }
+  let uri: string;
+  if (entry.form === 'order') {
+    const model = entry.card === null ? null : orderFaceModel(entry.card as Parameters<typeof orderFaceModel>[0], { where: 'played' });
+    uri = suitMarkDataUri(model?.suits[0] ?? 'seal');
+    if (model !== null) seal.dataset.ink = model.ink;
+  } else if (entry.form === 'government' || entry.form === 'doctrine' || entry.form === 'ability') {
+    uri = suitMarkDataUri(entry.form === 'ability' ? 'seal' : 'crowns');
+  } else {
+    uri = inPlayMarkDataUri(FORM_MARK[entry.form]);
+  }
+  seal.append(inPlayMarkNode(uri));
+  return seal;
+}
+
+/** Every figure of a plate, for a full form; a faint mark while the figure is being read. */
 function figuresNode(plate: readonly PlateFigure[] | undefined, className = 'ip-fig'): HTMLElement {
   const node = element('span', className);
   if (plate === undefined) {
@@ -151,10 +155,124 @@ function figuresNode(plate: readonly PlateFigure[] | undefined, className = 'ip-
   return node;
 }
 
-/** Options every form takes: the arrival's glow. */
+// --- the yield preview ---------------------------------------------------------
+
+/** The preview's own words. Plain, and no number inside a sentence. */
+export const PREVIEW_WORDS = {
+  eachTurn: (figure: string, voice: string) => `${figure} ${voice} each turn`,
+  alsoPays: (voices: string) => `It also pays ${voices}`,
+} as const;
+
+/** One figure on a plate: the number in tabular mono and the voice's mark, in the voice's ink. */
+export function inPlayFigureNode(voice: CouncilVoice, amount: number, exact = false, className = 'ip-yf'): HTMLElement {
+  const node = element('span', className);
+  node.dataset.voice = voice;
+  if (amount < 0) node.dataset.sign = 'minus';
+  node.title = PREVIEW_WORDS.eachTurn(exactFigure(amount), VOICE_WORDS[voice]);
+  node.append(element('b', undefined, exact ? exactFigure(amount) : shortFigure(amount)));
+  node.append(
+    voice === 'renown' ? renownMarkNode() : voice === 'happiness' || voice === 'authority' ? meterMarkNode(voice) : yieldMarkNode(voice),
+  );
+  return node;
+}
+
+/** The thin stripes on a plate's foot edge: one for each other voice, in the fixed order. */
+export function inPlayStripesNode(voices: readonly CouncilVoice[]): HTMLElement {
+  const stripes = element('span', 'ip-stripes');
+  stripes.setAttribute('aria-hidden', 'true');
+  for (const voice of voices) {
+    const stripe = element('i');
+    stripe.dataset.voice = voice;
+    stripes.append(stripe);
+  }
+  return stripes;
+}
+
+/**
+ * **The pay plate**: a heavy rule, one figure, and a thin stripe on the foot
+ * edge for each other voice the object pays, in the fixed order. With nothing
+ * to show, the plate holds the idle words, or a faint rule while the figure is
+ * being read. A charter's figure is in no sum: a dotted rule and an italic
+ * figure. `inline` is the plate at the foot of an In play piece, where the
+ * piece's own foot draws the rule and the plate sits at the line's end.
+ */
+export function inPlayPlateNode(
+  face: PlateFace,
+  options: { idle?: string; inNoSum?: boolean; reading?: boolean; inline?: boolean } = {},
+): HTMLElement {
+  const plate = element('span', 'ip-plate');
+  if (options.inline === true) plate.classList.add('is-inline');
+  if (options.inNoSum === true) plate.classList.add('is-ref');
+  if (face.voice !== null) plate.append(inPlayFigureNode(face.voice, face.amount));
+  else {
+    plate.classList.add('is-idle');
+    if (options.reading === true) plate.dataset.reading = 'true';
+    else if (options.idle !== undefined && face.others.length === 0) plate.append(element('span', 'ip-idle', options.idle));
+  }
+  if (face.others.length > 0) plate.append(inPlayStripesNode(face.others));
+  return plate;
+}
+
+/** **The yield preview of a piece at rest**: its headline figure and the stripes, from its plate. */
+export function inPlayPreviewNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined): HTMLElement {
+  return inPlayPlateNode(plateFace(paysOf(plate)), { inline: true, reading: plate === undefined, inNoSum: entry.form === 'charter' });
+}
+
+/** What the preview says to a reader who cannot see it: the headline in words, and the other voices. Empty for a rule. */
+export function previewWords(plate: readonly PlateFigure[] | undefined): string {
+  const face = plateFace(paysOf(plate));
+  const words: string[] = [];
+  if (face.voice !== null) words.push(PREVIEW_WORDS.eachTurn(exactFigure(face.amount), VOICE_WORDS[face.voice]));
+  if (face.others.length > 0) words.push(PREVIEW_WORDS.alsoPays(face.others.map((voice) => VOICE_WORDS[voice]).join(', ')));
+  return words.join('. ');
+}
+
+// --- an open commission's goal ---------------------------------------------------
+
+/** An open commission's goal, read by the screen: the measure in words, "have / need", and how far it has come. */
+export interface InPlayGoal {
+  words: string;
+  count: string;
+  /** From 0 to 1. */
+  share: number;
+}
+
+/** An open commission's count, "have / need", in tabular mono, where a figure would be. */
+function goalCountNode(goal: InPlayGoal | undefined): HTMLElement {
+  return element('span', 'ip-have', goal?.count ?? '');
+}
+
+/** A thin bar of how far an open commission has come. */
+function progressNode(share: number): HTMLElement {
+  const bar = element('span', 'ip-progress');
+  bar.setAttribute('aria-hidden', 'true');
+  const fill = element('i');
+  fill.style.width = `${Math.round(Math.min(1, Math.max(0, share)) * 100)}%`;
+  bar.append(fill);
+  return bar;
+}
+
+// --- the edges ------------------------------------------------------------------
+
+/**
+ * The small line a piece with a duration carries: "6 turns left", the number
+ * in the tabular figures (the user, 2026-11-22). The turn it ends on is the
+ * tooltip. Derived from the absolute turn each time the screen is built.
+ */
+function endsNode(entry: InPlayEntry): HTMLElement {
+  const node = turnsLeftNode(entry.turnsLeft ?? 0, 'ip-ends');
+  if (entry.endsTurn !== undefined) node.title = `${turnsLeftWords(entry.turnsLeft ?? 0)}: ${IN_PLAY_WORDS.endsTurn} ${entry.endsTurn}`;
+  return node;
+}
+
+/** Options every form takes: the arrival's glow, whether it is the top of its stack, and an open commission's goal. */
 export interface FormOptions {
-  /** Arrived since the seat last looked: first in its kind, with the glow (frame A3). */
+  /** Arrived since the seat last looked: on top, with the glow (frame A3). */
   fresh?: boolean;
+  /** The first edge of a stack with no top form: it has its own top border. */
+  first?: boolean;
+  /** An open commission's goal, which the screen reads (`commissionSlip`). */
+  goal?: InPlayGoal;
 }
 
 /** Marks a form with its key, its ink and its arrival. */
@@ -165,6 +283,45 @@ function dress(node: HTMLElement, entry: InPlayEntry, options: FormOptions): HTM
   if (options.fresh === true) node.classList.add('is-fresh');
   return node;
 }
+
+/**
+ * **The tucked edge** (frame I3): 206 by 46 px, a seal, the name, and at the
+ * foot the small line and the yield preview. A council edge counts its chair;
+ * a temporary edge carries the turns it has left; an open commission's carries
+ * its measure and "have / need".
+ */
+export function edgeNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions = {}): HTMLElement {
+  const edge = dress(element('div', 'ip-edge'), entry, options);
+  if (options.first === true) edge.classList.add('is-first');
+  edge.append(sealNode(entry));
+  const text = element('span', 'ip-edge-text');
+  const name = element('b', 'ip-edge-name');
+  if (entry.chair !== undefined) name.append(element('i', 'ip-chair', String(entry.chair + 1)));
+  name.append(entry.name);
+  text.append(name);
+  // The foot: the small line at the left, and the preview at the right of the
+  // same line. A chair has no plate.
+  const foot = element('span', 'ip-edge-foot');
+  if (entry.endsTurn !== undefined) foot.append(endsNode(entry));
+  else if (entry.waiting !== undefined) foot.append(element('small', 'ip-edge-sub ip-waiting', entry.waiting));
+  else if (entry.form === 'open') foot.append(element('small', 'ip-edge-sub', options.goal?.words ?? entry.sub ?? ''));
+  else if (entry.sub !== null && entry.form !== 'order') foot.append(element('small', 'ip-edge-sub', entry.sub));
+  if (entry.form === 'open') foot.append(goalCountNode(options.goal));
+  else if (entry.form !== 'chair') foot.append(inPlayPreviewNode(entry, plate));
+  text.append(foot);
+  edge.append(text);
+  return edge;
+}
+
+/** **The "more" edge** (frame I5): the same size, and how many pieces are under it. */
+export function moreEdgeNode(count: number): HTMLElement {
+  const edge = element('div', 'ip-edge ip-more');
+  edge.append(element('span', 'ip-more-count', IN_PLAY_WORDS.more(count)));
+  edge.append(element('span', 'ip-more-hint', IN_PLAY_WORDS.moreHint));
+  return edge;
+}
+
+// --- the top forms --------------------------------------------------------------
 
 /** The piece's own sentences, through the describers: a named thing is a keyword. */
 export function pieceTextNode(entry: InPlayEntry, className = 'ip-text'): HTMLElement | null {
@@ -185,6 +342,11 @@ export function pieceTextNode(entry: InPlayEntry, className = 'ip-text'): HTMLEl
 /** What the founder's share is, in plain words: the holy city has no card row of its own. */
 const HOLY_CITY_TEXT = 'Whoever holds the holy city is paid a share for the faith’s followers across the world.';
 
+/** The figures at a form's foot: the preview at rest, every figure in the full form. */
+function footFigures(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, full: boolean): HTMLElement {
+  return full ? figuresNode(plate, entry.form === 'charter' ? 'ip-fig is-ref' : 'ip-fig') : inPlayPreviewNode(entry, plate);
+}
+
 /** **A wonder's plate**: the picture window, the name, its town and its figure. */
 export function wonderPlateNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions & { text?: boolean } = {}): HTMLElement {
   const form = dress(element('div', 'ip-wonder'), entry, options);
@@ -196,7 +358,7 @@ export function wonderPlateNode(entry: InPlayEntry, plate: readonly PlateFigure[
     if (text !== null) body.append(text);
   }
   const foot = element('div', 'ip-foot');
-  foot.append(element('span', 'ip-sub', entry.sub ?? ''), figuresNode(plate));
+  foot.append(element('span', 'ip-sub', entry.sub ?? ''), footFigures(entry, plate, options.text === true));
   body.append(foot);
   form.append(body);
   return form;
@@ -218,29 +380,40 @@ export function beliefTabletNode(entry: InPlayEntry, plate: readonly PlateFigure
     if (text !== null) form.append(text);
   }
   const foot = element('div', 'ip-foot');
-  foot.append(element('span', 'ip-sub', entry.sub ?? ''), figuresNode(plate));
+  foot.append(element('span', 'ip-sub', entry.sub ?? ''), footFigures(entry, plate, options.text === true));
   form.append(foot);
   return form;
 }
 
-/** **A legacy's medal**: the medal, a ribbon with the name and its figure. Beads and commissions wear it too. */
+/**
+ * **A legacy's medal**: the medal, a ribbon with the name and its figure.
+ * Beads and commissions wear it too. An open commission's ribbon carries its
+ * measure, "have / need" and a thin bar of how far it has come in place of a
+ * figure.
+ */
 export function legacyMedalNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions & { text?: boolean } = {}): HTMLElement {
   const form = dress(element('div', 'ip-legacy'), entry, options);
   const medal = element('span', 'ip-medal');
-  medal.append(inPlayMarkNode(inPlayMarkDataUri(entry.form === 'bead' ? 'bead' : entry.form === 'commission' ? 'commission' : 'legacy')));
+  const mark: InPlayMarkId = entry.form === 'bead' ? 'bead' : entry.form === 'commission' || entry.form === 'open' ? 'commission' : 'legacy';
+  medal.append(inPlayMarkNode(inPlayMarkDataUri(mark)));
   const ribbon = element('div', 'ip-ribbon');
   ribbon.append(element('b', 'ip-name', entry.name));
-  if (entry.form !== 'legacy' && entry.sub !== null) ribbon.append(element('small', 'ip-sub', entry.sub));
+  if (entry.form === 'open') ribbon.append(element('small', 'ip-sub', options.goal?.words ?? entry.sub ?? ''));
+  else if (entry.form !== 'legacy' && entry.sub !== null) ribbon.append(element('small', 'ip-sub', entry.sub));
   if (options.text === true) {
     const text = pieceTextNode(entry);
     if (text !== null) ribbon.append(text);
   }
-  ribbon.append(figuresNode(plate));
+  if (entry.form === 'open') {
+    const goal = element('span', 'ip-goal');
+    goal.append(goalCountNode(options.goal), progressNode(options.goal?.share ?? 0));
+    ribbon.append(goal);
+  } else ribbon.append(footFigures(entry, plate, options.text === true));
   form.append(medal, ribbon);
   return form;
 }
 
-/** **A temporary effect's tag**: the turn it ends on, the name, where it hangs and its figure. */
+/** **A temporary effect's tag**: the turns it has left, the name, where it hangs and its figure. */
 export function temporaryTagNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions & { text?: boolean } = {}): HTMLElement {
   const form = dress(element('div', 'ip-tag'), entry, options);
   const turn = turnsLeftNode(entry.turnsLeft ?? 0, 'ip-turn');
@@ -250,7 +423,33 @@ export function temporaryTagNode(entry: InPlayEntry, plate: readonly PlateFigure
     const text = pieceTextNode(entry);
     if (text !== null) form.append(text);
   }
-  form.append(figuresNode(plate));
+  form.append(footFigures(entry, plate, options.text === true));
+  return form;
+}
+
+/**
+ * **A charter's deed**: the toothed top edge, the charter's seal, the name,
+ * what it opens and its figure. The figure is what the charter's building or
+ * technology pays now, and it is counted in another place, so it is in no
+ * sum: a dotted rule and an italic figure, and the full form says so.
+ */
+export function charterDeedNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions & { text?: boolean } = {}): HTMLElement {
+  const form = dress(element('div', 'ip-deed'), entry, options);
+  const inner = element('div', 'ip-deed-in');
+  const head = element('div', 'ip-deed-head');
+  const stamp = element('span', 'ip-deed-stamp');
+  stamp.append(charterSealNode());
+  head.append(stamp, element('b', 'ip-name', entry.name));
+  inner.append(head);
+  if (options.text === true) {
+    const text = pieceTextNode(entry);
+    if (text !== null) inner.append(text);
+  }
+  const foot = element('div', 'ip-foot');
+  foot.append(element('span', 'ip-sub', entry.sub ?? ''), footFigures(entry, plate, options.text === true));
+  inner.append(foot);
+  if (options.text === true && plate !== undefined && plate.length > 0) inner.append(element('p', 'ip-deed-note', IN_PLAY_WORDS.inNoSum));
+  form.append(inner);
   return form;
 }
 
@@ -265,13 +464,16 @@ export function topFormNode(entry: InPlayEntry, plate: readonly PlateFigure[] | 
     case 'legacy':
     case 'bead':
     case 'commission':
+    case 'open':
       return legacyMedalNode(entry, plate, options);
+    case 'charter':
+      return charterDeedNode(entry, plate, options);
     case 'timed':
       return temporaryTagNode(entry, plate, options);
     case 'ability':
       return abilityCardNode(entry, plate, options);
     default:
-      return abilityCardNode(entry, plate, options);
+      return edgeNode(entry, plate, { ...options, first: true });
   }
 }
 
@@ -317,7 +519,7 @@ export function flyToDoor(face: HTMLElement, from: DOMRect, door: HTMLElement | 
   flight.addEventListener('cancel', land);
 }
 
-/** **A leader's ability**, shown on hover over the crest: the name, its text and its figure. */
+/** **A leader's ability**, shown on hover over the crest: the name, its text and every figure. */
 export function abilityCardNode(entry: InPlayEntry, plate: readonly PlateFigure[] | undefined, options: FormOptions = {}): HTMLElement {
   const form = dress(element('div', 'ip-ability-card'), entry, options);
   form.append(element('b', 'ip-name', entry.name));
@@ -325,471 +527,4 @@ export function abilityCardNode(entry: InPlayEntry, plate: readonly PlateFigure[
   if (text !== null) form.append(text);
   form.append(figuresNode(plate));
   return form;
-}
-
-// --- the cards on the board (the fourth pass) ------------------------------------
-
-/** The cards' own words. Plain, and no number inside a sentence. */
-export const CARD_WORDS = {
-  more: 'more',
-  moreLabel: (count: number, what: string) => `${count} more ${what}. Open the full screen view`,
-  emptyChairs: 'empty',
-  emptyChair: 'an empty chair',
-  emptyChairsLabel: (count: number) => `${count} empty chair${count === 1 ? '' : 's'}`,
-  researching: 'researching',
-  notYet: 'not yet',
-  setAside: 'set aside',
-  metOnTurn: 'met on turn',
-  turnsLeft: 'turns left',
-  turnsTo: (most: number) => `to ${most}`,
-  turnsWord: 'turns',
-  opens: (name: string) => `opens ${name}`,
-  paysNothing: 'pays nothing',
-  paysNothingYet: 'pays nothing yet',
-  nothingYet: 'nothing yet',
-  paidOnce: 'paid once',
-  kept: 'kept',
-  eachTurn: (figure: string, voice: string) => `${figure} ${voice} each turn`,
-  noneOf: (voice: string) => `no ${voice}`,
-  alsoPays: (voices: string) => `It also pays ${voices}`,
-  inNoSum: 'Already counted in your other sources, so it is in no sum here',
-  ofThem: (count: number) => `${count} of them`,
-  goal: 'Goal',
-  reward: 'Reward',
-  rewardKept: 'Reward kept',
-  paysNow: 'What it pays now',
-  chairFrom: (source: string) => `Its chair came from ${source}`,
-} as const;
-
-/** One figure on a plate: the number in tabular mono and the voice's mark, in the voice's ink. */
-export function inPlayFigureNode(voice: CouncilVoice, amount: number, exact = false, className = 'ip-yf'): HTMLElement {
-  const node = element('span', className);
-  node.dataset.voice = voice;
-  if (amount < 0) node.dataset.sign = 'minus';
-  node.title = CARD_WORDS.eachTurn(exactFigure(amount), VOICE_WORDS[voice]);
-  node.append(element('b', undefined, exact ? exactFigure(amount) : shortFigure(amount)));
-  node.append(
-    voice === 'renown' ? renownMarkNode() : voice === 'happiness' || voice === 'authority' ? meterMarkNode(voice) : yieldMarkNode(voice),
-  );
-  return node;
-}
-
-/** Every figure in the fixed order, exact: the full list a hover shows. */
-export function inPlayFullListNode(pays: Pays, className = 'ip-full-list'): HTMLElement {
-  const node = element('span', className);
-  for (const voice of COUNCIL_VOICES) {
-    const amount = pays[voice] ?? 0;
-    if (amount !== 0) node.append(inPlayFigureNode(voice, amount, true));
-  }
-  return node;
-}
-
-/**
- * **The pay plate** at the foot of every card: a heavy rule, one figure, and a
- * thin stripe on the foot edge for each other voice the object pays, in the
- * fixed order. With nothing to show, the plate holds the idle words, or a
- * faint rule while the figure is being read. A charter's figure is in no sum:
- * a dotted rule and an italic figure.
- */
-export function inPlayPlateNode(face: PlateFace, options: { idle?: string; inNoSum?: boolean; reading?: boolean } = {}): HTMLElement {
-  const plate = element('span', 'ip-plate');
-  if (options.inNoSum === true) plate.classList.add('is-ref');
-  if (face.voice !== null) plate.append(inPlayFigureNode(face.voice, face.amount));
-  else {
-    plate.classList.add('is-idle');
-    if (options.reading === true) plate.dataset.reading = 'true';
-    else if (options.idle !== undefined && face.others.length === 0) plate.append(element('span', 'ip-idle', options.idle));
-  }
-  if (face.others.length > 0) {
-    const stripes = element('span', 'ip-stripes');
-    stripes.setAttribute('aria-hidden', 'true');
-    for (const voice of face.others) {
-      const stripe = element('i');
-      stripe.dataset.voice = voice;
-      stripes.append(stripe);
-    }
-    plate.append(stripes);
-  }
-  return plate;
-}
-
-/** What the screen hands a card beside its object: its small line, its idle words, an open commission's goal. */
-export interface CardDetails {
-  /** The small line on the card: a met commission's turn, a charter's "opens". */
-  note?: { words: string; figure?: string };
-  /** The words on an empty plate: "paid once", "pays nothing yet". */
-  idle?: string;
-  /** An open commission: the goal's measure, its count, and how far it has come. */
-  goal?: { words: string; count: string; share: number };
-  /** Where an Order's chair came from, when the chair is not the government's own. */
-  chairFrom?: string;
-}
-
-/** The name on a card, cut to its lines by the stylesheet. */
-function cardName(name: string, className = 'ip-card-name'): HTMLElement {
-  const node = element('b', className);
-  node.append(element('span', undefined, name));
-  return node;
-}
-
-/** Use the card's rarity frame and device on both Orders and Doctrines. */
-function councilCard(object: InPlayObject, plate: HTMLElement): HTMLElement {
-  const entry = object.entry;
-  const frame = element('span', 'ip-pc');
-  const paper = element('span', 'ip-card-paper');
-  const art = element('span', 'ip-art is-device');
-  if (entry.card !== null) {
-    const model = orderFaceModel(entry.card as Parameters<typeof orderFaceModel>[0], { where: 'played' });
-    frame.dataset.frame = model.frame;
-    frame.dataset.ink = model.ink;
-    art.append(deviceNode(model.suits, (object.pays !== null && headlineVoice(object.pays) !== null) || entry.form === 'doctrine'));
-  }
-  paper.append(art, cardName(entry.name), plate);
-  frame.append(paper);
-  return frame;
-}
-
-/** The government's banner: its painting or its crown, its name, and its plate. */
-function governmentCard(object: InPlayObject, plate: HTMLElement): HTMLElement {
-  const frame = element('span', 'ip-pc');
-  const window = element('span', 'ip-gov-window');
-  const picture = governmentPicture(object.entry.card as GovernmentId);
-  if (picture.kind === 'painted') window.style.backgroundImage = `url("${picture.url}")`;
-  else {
-    const device = deviceNode([GOVERNMENT_SUIT], true);
-    window.append(device);
-  }
-  window.dataset.picture = picture.kind;
-  frame.append(window, cardName(object.entry.name), plate);
-  return frame;
-}
-
-/** A wonder's or an empire building's plate: the picture window, the name band, the plate. */
-function plateCard(object: InPlayObject, plate: HTMLElement): HTMLElement {
-  const frame = element('span', 'ip-pc');
-  frame.append(wonderWindowNode((object.entry.card ?? '') as BuildingId), cardName(object.entry.name, 'ip-band'), plate);
-  return frame;
-}
-
-/** A belief's arched tablet, and the holy city's share in the same frame. */
-function tabletCard(object: InPlayObject, plate: HTMLElement): HTMLElement {
-  const frame = element('span', 'ip-pc');
-  const holyCity = object.entry.form === 'holyCity';
-  frame.append(beliefWindowNode(holyCity ? null : object.entry.card, holyCity ? 'holyCity' : 'belief'), cardName(object.entry.name), plate);
-  return frame;
-}
-
-/** A legacy's seal with the great person's portrait, on its ribbon; a bead's cap wears the seal with the bead. */
-function sealCard(object: InPlayObject, plate: HTMLElement): HTMLElement {
-  const frame = element('span', 'ip-pc');
-  const seal = element('span', 'ip-medallion');
-  const url = object.entry.form === 'legacy' && object.entry.card !== null ? greatPersonPaintingUrl(object.entry.card) : null;
-  if (url !== null) {
-    seal.dataset.picture = 'painted';
-    seal.style.backgroundImage = `url("${url}")`;
-  } else seal.append(inPlayMarkNode(inPlayMarkDataUri(object.entry.form === 'bead' ? 'bead' : 'legacy')));
-  const ribbon = element('span', 'ip-ribbon-card');
-  ribbon.append(cardName(object.entry.name), plate);
-  frame.append(seal, ribbon);
-  return frame;
-}
-
-/** A timed tag: the turns left (the fewest, and to the most for a pile), the name, the plate. */
-function tagCard(object: InPlayObject, plate: HTMLElement): HTMLElement {
-  const frame = element('span', 'ip-pc');
-  const turns = element('span', 'ip-tag-turns');
-  const least = object.turns?.least ?? object.entry.turnsLeft ?? 0;
-  const most = object.turns?.most ?? least;
-  turns.append(element('b', undefined, String(least)), element('small', undefined, most > least ? `${CARD_WORDS.turnsTo(most)} ${CARD_WORDS.turnsWord}` : CARD_WORDS.turnsLeft));
-  if (object.entry.endsTurn !== undefined) turns.title = `${IN_PLAY_WORDS.endsTurn} ${object.entry.endsTurn}`;
-  frame.append(turns, cardName(object.entry.name), plate);
-  return frame;
-}
-
-/** The wax seal of a commission: whole once met; a ring that fills as an open one comes along. */
-function waxNode(share: number | null): HTMLElement {
-  const wax = element('span', share === null ? 'ip-wax' : 'ip-wax is-open');
-  wax.setAttribute('aria-hidden', 'true');
-  if (share !== null) wax.style.setProperty('--p', String(Math.round(Math.min(1, Math.max(0, share)) * 100)));
-  return wax;
-}
-
-/** A met commission's scroll: the roll, the seal and the turn, the name, the plate. An open one's: the name, the goal, the progress. */
-function scrollCard(object: InPlayObject, plate: HTMLElement, details: CardDetails): HTMLElement {
-  const frame = element('span', 'ip-pc');
-  const sheet = element('span', 'ip-scroll-sheet');
-  if (object.entry.form === 'open') {
-    sheet.append(cardName(object.entry.name));
-    const goal = element('span', 'ip-goal');
-    goal.append(element('span', undefined, details.goal?.words ?? ''));
-    const bar = element('span', 'ip-progress');
-    bar.setAttribute('aria-hidden', 'true');
-    const fill = element('i');
-    fill.style.width = `${Math.round(Math.min(1, Math.max(0, details.goal?.share ?? 0)) * 100)}%`;
-    bar.append(fill);
-    sheet.append(goal, bar, plate);
-  } else {
-    const seal = element('span', 'ip-scroll-seal');
-    const note = element('small');
-    note.append(details.note?.words ?? '');
-    if (details.note?.figure !== undefined) note.append(' ', element('b', undefined, details.note.figure));
-    seal.append(waxNode(null), note);
-    sheet.append(seal, cardName(object.entry.name), plate);
-  }
-  frame.append(element('span', 'ip-scroll-roll'), sheet);
-  return frame;
-}
-
-/** A charter's deed: the toothed top edge, the charter's seal, what it opens, the name, the plate. */
-function deedCard(object: InPlayObject, plate: HTMLElement, details: CardDetails): HTMLElement {
-  const frame = element('span', 'ip-pc');
-  const inner = element('span', 'ip-deed-in');
-  const stamp = element('span', 'ip-deed-stamp');
-  stamp.append(charterSealNode());
-  const head = element('span', 'ip-deed-head');
-  head.append(stamp, element('small', undefined, details.note?.words ?? ''));
-  inner.append(head, cardName(object.entry.name), plate);
-  frame.append(inner);
-  return frame;
-}
-
-/** What a card says to a reader who cannot see it: its name, its figure in words, and the other voices it pays. */
-export function cardLabel(object: InPlayObject, lens: InPlayLens, details: CardDetails): string {
-  const count = object.members.length;
-  let words = count > 1 ? `${object.entry.name}, ${CARD_WORDS.ofThem(count)}` : object.entry.name;
-  if (object.entry.form === 'open') {
-    return `${words}. ${details.goal?.words ?? ''} ${details.goal?.count ?? ''}`.trim();
-  }
-  const face = plateFace(object.pays, lens);
-  if (face.voice !== null) {
-    words += `: ${CARD_WORDS.eachTurn(exactFigure(face.amount), VOICE_WORDS[face.voice])}`;
-    if (object.inNoSum) words += `. ${CARD_WORDS.inNoSum}`;
-  } else if (lens !== null) words += `: ${CARD_WORDS.noneOf(VOICE_WORDS[lens])}`;
-  else if (details.idle !== undefined) words += `: ${details.idle}`;
-  if (object.entry.waiting !== undefined) words += `. ${object.entry.waiting}`;
-  if (face.others.length > 0) words += `. ${CARD_WORDS.alsoPays(face.others.map((voice) => VOICE_WORDS[voice]).join(', '))}`;
-  if (details.chairFrom !== undefined) words += `. ${CARD_WORDS.chairFrom(details.chairFrom)}`;
-  return words;
-}
-
-/**
- * **A card on the board**, in its own frame with the pay plate at its foot.
- * Its width is its kind's (`ShelfMeasures.card`) and its height follows from
- * its kind's shape (`CARD_RATIO`); the stylesheet reads both from
- * `--ip-card-w` and `--ip-card-h`. With a voice pressed, the plate shows that voice, and a card
- * that pays none of it is dimmed. A pile wears its count.
- */
-export function inPlayCardNode(
-  object: InPlayObject,
-  lens: InPlayLens,
-  details: CardDetails,
-  options: { width: number; fresh?: boolean },
-): HTMLElement {
-  const card = element('div', 'ip-card');
-  card.dataset.key = object.key;
-  card.dataset.kind = object.kind;
-  card.dataset.form = object.entry.form;
-  card.dataset.ink = FORM_INK[object.entry.form];
-  // One width, and the height its kind's shape gives it: a card is never stretched to fill a row.
-  card.style.setProperty('--ip-card-w', `${options.width}px`);
-  card.style.setProperty('--ip-card-h', `${cardHeight(object.kind, options.width)}px`);
-  card.tabIndex = -1;
-  card.setAttribute('role', 'listitem');
-  card.setAttribute('aria-label', cardLabel(object, lens, details));
-  if (options.fresh === true) card.classList.add('is-fresh');
-  const dim = lens !== null && !paysLens(object, lens);
-  if (dim) card.classList.add('is-dim');
-  const face = object.entry.form === 'open' ? { voice: null, amount: 0, others: [] } : plateFace(object.pays, lens);
-  const plate =
-    object.entry.form === 'open'
-      ? openPlate(details)
-      : inPlayPlateNode(face, { inNoSum: object.inNoSum, reading: object.pays === null, ...(details.idle === undefined || lens !== null ? {} : { idle: details.idle }) });
-  let piece: HTMLElement;
-  switch (object.entry.form) {
-    case 'order':
-    case 'doctrine':
-      piece = councilCard(object, plate);
-      break;
-    case 'government':
-      piece = governmentCard(object, plate);
-      break;
-    case 'wonder':
-      piece = plateCard(object, plate);
-      break;
-    case 'belief':
-    case 'holyCity':
-      piece = tabletCard(object, plate);
-      break;
-    case 'legacy':
-    case 'bead':
-      piece = sealCard(object, plate);
-      break;
-    case 'timed':
-      piece = tagCard(object, plate);
-      break;
-    case 'commission':
-    case 'open':
-      piece = scrollCard(object, plate, details);
-      break;
-    case 'charter':
-      piece = deedCard(object, plate, details);
-      break;
-    default:
-      piece = element('span', 'ip-pc');
-      piece.append(cardName(object.entry.name), plate);
-  }
-  card.append(piece);
-  if (object.members.length > 1) {
-    card.classList.add('is-pile');
-    card.append(element('span', 'ip-count', `×${object.members.length}`));
-  }
-  return card;
-}
-
-/** An open commission's plate: its count, "have / need", in tabular mono. No yield figure. */
-function openPlate(details: CardDetails): HTMLElement {
-  const plate = element('span', 'ip-plate is-count');
-  plate.append(element('span', 'ip-have', details.goal?.count ?? ''));
-  return plate;
-}
-
-/** **The "more" tile**: how many of a kind are not shown. It opens the full screen view on the kind's tab. */
-export function inPlayMoreNode(count: number, what: string): HTMLButtonElement {
-  const more = element('button', 'ip-more-tile') as HTMLButtonElement;
-  more.type = 'button';
-  more.tabIndex = -1;
-  more.setAttribute('aria-label', CARD_WORDS.moreLabel(count, what));
-  more.append(element('b', undefined, String(count)), element('span', undefined, CARD_WORDS.more));
-  return more;
-}
-
-/**
- * **The empty chairs' tile**: how many chairs hold no card, beside the
- * council's Orders. In the full screen view each empty chair is one tile in a
- * card's place (`single`), with no count.
- */
-export function inPlayEmptyChairsNode(count: number, sources: readonly string[], single = false): HTMLElement {
-  const tile = element('div', single ? 'ip-chairs-tile is-chair' : 'ip-chairs-tile');
-  tile.tabIndex = -1;
-  tile.setAttribute('role', 'listitem');
-  const label = [single ? CARD_WORDS.emptyChair : CARD_WORDS.emptyChairsLabel(count), ...sources.map((source) => CARD_WORDS.chairFrom(source))].join('. ');
-  tile.setAttribute('aria-label', label);
-  tile.title = label;
-  if (single) tile.append(element('span', undefined, CARD_WORDS.emptyChair));
-  else tile.append(element('b', undefined, String(count)), element('span', undefined, CARD_WORDS.emptyChairs));
-  return tile;
-}
-
-// --- the full faces of the new forms -----------------------------------------------
-
-/** One line of a scroll: a small label, then its words through the describers. */
-function scrollLine(label: string, text: string): HTMLElement {
-  const line = element('p', 'ip-scroll-line');
-  const words = element('span');
-  setDescriptorText(words, text, { linked: false });
-  line.append(element('b', undefined, label), ' ', words);
-  return line;
-}
-
-/**
- * **A commission's full face**: the scroll with its name, its goal and its
- * reward, and at its foot the turn it was met and what it pays now, or the
- * measure of an open one with "have / need" and its progress.
- */
-export function scrollFaceNode(
-  object: InPlayObject,
-  parts: { goal: string; reward: string; met: boolean; foot: string; figure: string; share: number; pays: Pays | null },
-): HTMLElement {
-  const face = element('div', parts.met ? 'ip-scroll-face is-met' : 'ip-scroll-face is-open');
-  face.dataset.form = object.entry.form;
-  face.dataset.ink = FORM_INK[object.entry.form];
-  const sheet = element('div', 'ip-scroll-face-sheet');
-  sheet.append(element('b', 'ip-name', object.entry.name));
-  sheet.append(scrollLine(CARD_WORDS.goal, parts.goal), scrollLine(parts.met ? CARD_WORDS.rewardKept : CARD_WORDS.reward, parts.reward));
-  if (!parts.met) {
-    const bar = element('div', 'ip-progress');
-    const fill = element('i');
-    fill.style.width = `${Math.round(Math.min(1, Math.max(0, parts.share)) * 100)}%`;
-    bar.append(fill);
-    sheet.append(bar);
-  }
-  const foot = element('div', 'ip-foot');
-  foot.append(element('span', 'ip-sub', parts.foot));
-  if (parts.pays !== null && headlineVoice(parts.pays) !== null) foot.append(inPlayFullListNode(parts.pays));
-  else if (parts.figure !== '') foot.append(element('span', 'ip-have', parts.figure));
-  sheet.append(foot);
-  face.append(element('div', 'ip-scroll-roll'), sheet);
-  return face;
-}
-
-/**
- * **A charter's full face**: the deed with its seal, its name, what it opens
- * and where that stands, its own sentences, and what its building or
- * technology pays now, in full and marked as in no sum.
- */
-export function deedFaceNode(
-  object: InPlayObject,
-  parts: { opens: string; standing: string | null; clauses: readonly { text: string }[] },
-): HTMLElement {
-  const face = element('div', 'ip-deed-face');
-  face.dataset.form = 'charter';
-  face.dataset.ink = FORM_INK.charter;
-  const inner = element('div', 'ip-deed-in');
-  const head = element('div', 'ip-deed-head');
-  const stamp = element('span', 'ip-deed-stamp');
-  stamp.append(charterSealNode());
-  const title = element('div');
-  title.append(element('b', 'ip-name', object.entry.name));
-  const opens = element('span', 'ip-sub');
-  setDescriptorText(opens, parts.opens, { linked: false });
-  title.append(opens);
-  if (parts.standing !== null) title.append(element('span', 'ip-sub ip-standing', parts.standing));
-  head.append(stamp, title);
-  inner.append(head);
-  if (parts.clauses.length > 0) {
-    const text = element('div', 'ip-text');
-    for (const clause of parts.clauses) {
-      const line = element('p');
-      setDescriptorText(line, clause.text, { linked: false });
-      text.append(line);
-    }
-    inner.append(text);
-  }
-  const pays = element('div', 'ip-deed-pays');
-  if (object.pays !== null && headlineVoice(object.pays) !== null) {
-    pays.append(element('small', undefined, CARD_WORDS.paysNow), inPlayFullListNode(object.pays, 'ip-full-list is-ref'), element('small', undefined, CARD_WORDS.inNoSum));
-  } else pays.append(element('small', undefined, CARD_WORDS.paysNothingYet));
-  inner.append(pays);
-  face.append(inner);
-  return face;
-}
-
-/** **A pile's full face**: its first member's tag with its text, and under it each member, where it hangs, its turns and its figure. */
-export function pileFaceNode(object: InPlayObject, plates: (entry: InPlayEntry) => readonly PlateFigure[] | undefined, lens: InPlayLens): HTMLElement {
-  const holder = element('div', 'ip-pile-face');
-  holder.append(temporaryTagNode(object.entry, plates(object.entry), { text: true }));
-  const roster = element('div', 'ip-roster');
-  for (const member of object.members) {
-    const row = element('div');
-    row.append(element('span', undefined, `${member.sub ?? ''} · ${member.turnsLeft ?? 0} ${CARD_WORDS.turnsWord}`));
-    const own: Pays = {};
-    for (const figure of plates(member) ?? []) own[figure.voice] = figure.amount;
-    const voice = lens ?? headlineVoice(own);
-    if (voice !== null && (own[voice] ?? 0) !== 0) row.append(inPlayFigureNode(voice, own[voice]!, true));
-    roster.append(row);
-  }
-  holder.append(roster);
-  return holder;
-}
-
-/** The name of what a charter opens, in plain words: a technology, a building, works, a unit or rites. */
-export function charterThingName(id: OrderId): string {
-  const unlocks = orderDef(id).charter?.unlocks;
-  if (unlocks === undefined) return '';
-  if (unlocks.tech !== undefined) return techDef(unlocks.tech).name;
-  if (unlocks.building !== undefined) return buildingDef(unlocks.building).name;
-  const works = charterImprovements(orderDef(id).charter);
-  if (works.length > 0) return works.map((work) => improvementDef(work).name).join(', ');
-  if (unlocks.unit !== undefined) return unitDef(unlocks.unit).name;
-  return (unlocks.rites ?? []).map((rite) => riteDef(rite).name).join(', ');
 }

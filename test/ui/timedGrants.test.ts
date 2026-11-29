@@ -47,7 +47,7 @@ function percent(state: GameState, city: City, voice: 'production' | 'culture'):
 }
 
 function row(state: GameState): ReturnType<typeof inPlayLayout>['stacks'][number]['entries'][number] {
-  const council = inPlayLayout(state, 0).stacks.find((stack) => stack.id === 'order')!;
+  const council = inPlayLayout(state, 0).stacks.find((stack) => stack.id === 'council')!;
   return council.entries.find((entry) => entry.card === CARD)!;
 }
 
@@ -105,9 +105,9 @@ describe('which wonders start it', () => {
   });
 });
 
-/** The card's bonus, as a timed piece under Temporary. */
+/** The card's bonus, as a piece of the Temporary stack. */
 function temporary(state: GameState): ReturnType<typeof row> | undefined {
-  const stack = inPlayLayout(state, 0).stacks.find((one) => one.id === 'timed')!;
+  const stack = inPlayLayout(state, 0).stacks.find((one) => one.id === 'temporary')!;
   return stack.entries.find((entry) => entry.card === CARD);
 }
 

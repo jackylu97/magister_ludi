@@ -4594,3 +4594,4 @@ The user, 2026-11-29: "i'm sorry to do this, but i think i like the old in-play 
 - Ruled: the In play screen returns to the layout it had before the rebuild of 2026-11-26 (commit `e0c603d4`): the columns of stacked cards, exactly as they were at `e0c603d4^`.
 - Ruled: one thing stays from the rebuild: the yield preview on each object (one headline figure on the pay plate at the foot, with thin stripes on the foot edge for the other yields).
 - The three groups (Standing, The council, Temporary), the full screen view with tabs and the sorting by a press on a total go with the rebuilt layout.
+- Built 2026-11-29. The old layout had no place for commissions and charters, so Charters is a stack under Wonders and Commissions a stack under Legacies. A charter's figure is in no sum. The yield preview's reading moved to `src/ui/yieldPreview.ts`. Open: whether the line "you cannot move anything here" stays (the user removed it from a mock-up on 2026-11-26).

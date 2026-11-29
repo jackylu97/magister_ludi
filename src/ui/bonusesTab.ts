@@ -90,7 +90,7 @@ import { element, withArticle } from './dom';
 import { beliefCardType, listWords, poolTech, poolTechName } from './faithReading';
 import { placeWord, religionStandings, standingPlace } from './faithWorld';
 import { figure, netFigure, signedFigure } from './figures';
-import { type Pays, plateFace } from './inPlayBoard';
+import { type Pays, plateFace } from './yieldPreview';
 import { inPlayPlateNode } from './inPlayForms';
 import { setDescriptorText } from './keywords';
 import { yieldMarkNode } from './yieldMark';

@@ -2178,81 +2178,81 @@ Eight root pages, all named in `vite.config.ts` inputs:
     at most (one at each of the four government tiers, one from a wonder and
     one from a commission); above four they give up their pictures to their
     words.
-- **In play** (the fourth pass, ruled 2026-11-26 in `docs/flags.md`, "In
-  play: the user's comments on the fourth pass"; layout II of
-  `~/code/webciv-review/inplay-mock/in-play-fourth-pass.html` with foot
-  figure (b)). A read-only full-screen sheet of everything in force for the
-  seat. `src/ui/inPlayScreen.ts` builds it on `modalShell.ts`; the pieces and
-  their figures are `src/ui/inPlayPieces.ts`; the order, the plate and the
-  shelves are `src/ui/inPlayBoard.ts`; the forms are `src/ui/inPlayForms.ts`.
-  - Three groups. **Standing** at the left: wonders, empire buildings,
-    legacies (and beads' caps), beliefs (and the holy city's share), met
-    commissions and charters. **The council** at the right, above
-    **Temporary**: the government and its Doctrines in the first row, then the
-    Orders and malices that pay most, then a tile for the empty chairs;
-    timed effects (one card's on several holders is one pile with a count)
-    and open commissions. Like kinds sit in runs with a quiet line between
-    two kinds and no heading. A group's name carries its count and nothing
-    else. The leader's crest is a chip in the head; its abilities show on
-    hover.
-  - Each kind keeps its own frame (an Order's rarity frame and device, the
-    gilt Doctrine, the government's painting, the wonder plate with its
-    painting and name band, an empire building's engraved mark, the belief
-    tablet, the legacy's portrait seal, the timed tag, a met commission's
-    scroll and seal, an open commission's scroll with its goal and progress, a
-    charter's deed with a toothed top edge). At the foot of every card is
-    one pay plate: one headline figure (tabular mono, the voice's ink and
-    mark, whole, 1.2k from 1,000, no plus sign, never wrapped) and a thin
-    stripe for each other voice it pays, in the fixed voice order.
-  - Each kind has one fixed shape (`CARD_RATIO`; the user, 2026-11-26:
-    "could we preserve the aspect ratios?"): a card's height follows from its
-    width, a window of 1,600 px or more makes every card one type step larger
-    and no taller in proportion, and a tall window leaves room at the foot.
-    The timed tags and the open commissions are the shipped tag's size, 206 by
-    125. Each row shows what fits (`inPlayShelves`), and a "more" tile with
-    the count of the rest. "More" opens the full screen view: a tab for each kind with
-    its count (Wonders, Buildings, Legacies, Beliefs, Commissions, Charters,
-    The council, Temporary), each a grid in the same frames. "← In play",
-    Escape and the close control return.
-  - At rest each kind is in descending order of its headline figure; an
-    arrival not yet seen comes first with a glow. A press on a total (or
-    its key, 1 to 9) sorts every group by that voice, shows it on every
-    plate, and dims and moves last what pays none of it. The line under the
-    head then says how the total is made: everything in play, other sources
-    (hover lists the Ledger's classes or the meter's lines; a press opens
-    the Ledger for a yield) and your empire, which add up (`inPlayBreakdown`).
-  - Hover or focus shows a card's full face: its text and its whole list of
-    figures. An Order in a chair beyond the government's says where the
-    chair came from (`chairSources`), when the data can place every chair.
-    A press on a card goes to the screen that owns it.
+- **In play** (stage 3 of the Council and In play board,
+  `docs/plans/mockups/scholars-study/council-and-in-play/`; back to its
+  stacks of cards on 2026-11-29, `docs/flags.md`, "In play: back to the
+  stacks of cards"). A read-only full-screen sheet of everything in force for
+  the seat. `src/ui/inPlayScreen.ts` builds it on `modalShell.ts`; the pieces
+  and their figures are `src/ui/inPlayPieces.ts`; the forms are
+  `src/ui/inPlayForms.ts`; the yield preview's reading is
+  `src/ui/yieldPreview.ts`.
+  - Seven stacks in five columns (`IN_PLAY_COLUMNS`): The council (one edge
+    a chair); Wonders, with Charters under it; Beliefs; Legacies, with
+    Commissions under it; and Temporary. The government and its Doctrines
+    sit in the left column under the leader's crest, as on the Council
+    screen. Each stack has its name, its count and its total. The top piece
+    wears its own form (the wonder plate, the belief tablet, the legacy's or
+    the commission's medal, the charter's deed, the timed tag); every other
+    piece is one tucked edge of one width. Past eight edges a "more" edge
+    ends the stack; a stack under another shows four. The first stacks'
+    heads share one row's height, and the cloth scrolls when a column runs
+    past the window's foot. A wonder's picture window is 2:1 on its piece.
+  - **The yield preview** (the user's choice of 2026-11-26, kept on
+    2026-11-29): every piece at rest shows one headline figure on its pay
+    plate, the largest of the six yields it pays (or of happiness, authority
+    and renown when it pays none of the six), in tabular mono, whole, 1.2k
+    from 1,000, with no plus sign. A thin stripe under it stands for each
+    other voice it pays, in the fixed voice order. The government's banner,
+    the tucked Doctrines and the crest's abilities wear it too.
+  - A click on a stack opens it as a tray of full pieces, and a click on a
+    piece in the tray goes to the screen that owns it. Hover or focus on a
+    piece shows its full form. The tray and the hover show a piece's text
+    and every figure. The tray scrolls when a piece is taller than it.
+  - At 1600 px wide and above the type is one step larger (the role tokens),
+    and the columns, the edges and the forms are one step wider with it, so
+    every piece keeps its shape.
+  - **Commissions**: every commission met, the newest first, then every open
+    one. A met commission whose reward lasts is a piece; one whose reward
+    was paid once shows no figure. An open commission's edge and medal show
+    the part of its goal still to do, its count ("have / need") and a thin
+    bar of how far it has come.
+  - **Charters**: every charter held, with what it opens. Its figure is
+    `explainCharterPays` (`src/sim/ledgerFold.ts`), a reading: the lines whose
+    handle names the charter's building (in each town that has it, with the
+    Ledger's share of the town's stages, and its meter lines) or its
+    technology (its card lines, and the buildings only it opens). Those lines
+    already count under the Ledger's classes, so the figure is in no sum
+    (italic, on a dotted rule): not in its stack's total, not in the totals
+    line and not a row of the sheet of sources. A charter that opens an
+    improvement, a unit or a rite has no figure. The Statecraft slip shows
+    the same figures in place of the count of towns.
   - The pieces are read off the records the rules' walk (`liveEffects`)
     reads. Technologies and resources are never pieces. A follower belief
     pays the towns that follow it and is not a piece. `test/ui/inPlayPieces`
     holds every entry of the walk to a piece or a technology.
   - Every figure is the card stamp's reading (`cardImpact.ts`, the `pieces`
-    subject), taken on the books of its two boards. The totals are the books
-    with everything on the screen less the books with none of it. A piece's
-    plate rounds against its group's total; the council's cards round
-    against the Council screen's own line. A met commission whose reward
-    lasts is a piece; one paid once says so and has no figure.
-  - **A charter's figure** is `explainCharterPays` (`src/sim/ledgerFold.ts`),
-    a reading: the lines whose handle names the charter's building (in each
-    town that has it, with the Ledger's share of the town's stages, and its
-    meter lines) or its technology (its card lines, and the buildings only it
-    opens). Those lines already count under the Ledger's classes, so the
-    figure is in no sum (a dotted rule, italic). A charter that opens an
-    improvement, a unit or a rite has no figure. The Statecraft slip shows
-    the same figures in place of the count of towns.
+    subject), taken on the books of its two boards. The totals line is the
+    books with everything on the screen less the books with none of it. A
+    piece's plate rounds against its stack's total; the council's cards
+    round against the Council screen's own line.
   - **Renown each turn** is the ninth figure on both screens (stage 7; the
     user, 2026-11-19: "cards should show additional renown that they
-    generate"): on the totals, after happiness and authority, and on every
-    plate that pays it. It is `renownPerTurn` (the fold of `explainRenown`'s
-    recurring half, summed over every family) with the card or piece, less
-    without it. A one-time grant (a Triumph, a completion) is not a rate.
+    generate"): on the totals lines, after happiness and authority, and on
+    every plate that moves it. It is `renownPerTurn` (the fold of
+    `explainRenown`'s recurring half, summed over every family) with the
+    card or piece, less without it. A one-time grant (a Triumph, a
+    completion) is not a rate and is not on it.
+  - A total clicked lights the pieces that pay it and opens a sheet of every
+    source, ending in what does not come from In play (the Ledger's classes,
+    the meter's own lines, or for renown `explainRenown`'s recurring lines by
+    the family they favour), so it adds up to the empire's figure. The line
+    for everything in play is the head's own figure. The renown sheet ends
+    with the whole figure split by family, not added in again.
   - Its doors: the corner panel's fifth mark with the count, the link in the
     Council screen's head, and the I key. A wonder finished or a belief
-    chosen since the seat last looked puts a dot on the door; a chosen
-    belief flies to the door from the card it was chosen on.
+    chosen since the seat last looked puts a dot on the door and sits on top
+    of its stack with a glow until the screen closes; a chosen belief flies
+    to the door from the card it was chosen on.
   - **The wonder plate** (`src/ui/wonderPlate.ts`, frame A1): a wonder the
     seat's own town finishes is a full-screen page in the news queue, on the
     age plate's lapis with its gilt frame. Its picture window is exactly
@@ -2386,8 +2386,8 @@ Eight root pages, all named in `vite.config.ts` inputs:
   label under the name (a keyword to the Concepts page
   `concept:empireBuilding`) and the node's face fills the building's block;
   each one's Compendium page and the buildings shelf's lead say what one is;
-  its In play piece sits in its own Buildings run and tab with the engraved
-  mark and says "Empire building, with" its town on hover, and its row in the
+  its In play piece sits in the Wonders stack and says "Empire building,
+  with" its town, and its row in the
   city screen's build list carries the small-caps word, as a wonder's does.
 - **A unit refused only for want of supply stays in the build list, greyed**
   (the user, 2026-11-19), with the requirement and its counts under it, the
@@ -2543,9 +2543,9 @@ Eight root pages, all named in `vite.config.ts` inputs:
     window's size;
   - **the chairs**: one small card shape a chair in its type's ink with the
     type's own mark, grouped by type, and the mix in words.
-  The In play screen draws the held government as a small card with its
-  painting and its plate, and lifts the whole banner, in the seat form, on
-  hover as the Council does. The Compendium has no government entry.
+  The In play screen draws the held government on the same banner, in the
+  seat form, with the yield preview on its plate, and lifts it on hover as
+  the Council does. The Compendium has no government entry.
 - **Foreign courts, the diplomacy screen** (the approved second pass of
   2026-11-26: `docs/flags.md`, "Foreign courts and Caravans: the user's
   comments on the second pass", and the mock-up

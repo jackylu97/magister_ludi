@@ -1,25 +1,29 @@
 /*
- * **In play** (`inPlayScreen.ts`): the fourth pass, approved 2026-11-26
- * (`docs/flags.md`, "In play: the user's comments on the fourth pass"), from
- * layout II of `~/code/webciv-review/inplay-mock/in-play-fourth-pass.html`
- * with the foot figure of version (b), Stripes.
+ * **In play** (`inPlayScreen.ts`), stage 3 of the approved Council and In play
+ * board (`docs/plans/mockups/scholars-study/council-and-in-play/`, frames I1 to
+ * I5 and IH). The values are the board's at 1440 by 900: the head 46 px; the
+ * left column 214 px; five columns 206 px wide, except the beliefs and the
+ * legacies at 150 px (2026-11-21), with one gap between columns that fits
+ * them to the window (`--ip-gap`); each tucked edge as wide as its stack and
+ * 46 px tall, laid 4 px over the one above it. The screen went back to these
+ * stacks on 2026-11-29 (`docs/flags.md`, "In play: back to the stacks of
+ * cards"), with the rebuild's yield preview on every piece at rest.
+ *
+ * At 1600 px wide and above the type is one step larger (the role tokens in
+ * `style.css`), and the columns and the forms are one step wider with it, so
+ * a piece keeps its shape.
  *
  * Full screen on the dark cloth, as the Council screen is. It stays on the
  * shared frame (`modalShell.ts`, `.statecraft-overlay`): every rule here is
  * under the overlay's id or an `ip-` class, and none is set on
- * `.statecraft-sheet`. The totals wear the Council screen's line
- * (`.council-totals`, `statecraftScreen.css`).
+ * `.statecraft-sheet`. The government column and the totals line wear the
+ * Council screen's own classes (`statecraftScreen.css`).
  *
- * The widths of the cards and of the right column come from one table,
- * `ShelfMeasures` in `inPlayBoard.ts`: the screen sets them on each card
- * (`--ip-card-w`) and on the board (`--ip-right`, `--ip-gap`, `--ip-more`),
- * so the count of cards a row shows and the drawn width are one figure. The
- * heights of the rows are set here, for a window under 1,600 px wide and,
- * under `.is-large`, for a larger one.
+ * Happiness and authority are in the ink of the text, on the cloth and on the
+ * paper (the ruling of 2026-11-18); the six yields wear their own inks.
  *
- * Every text size is a role token (`--size-*`). Figures are in tabular mono.
- * Happiness, authority and renown are in the ink of the text, on the cloth and
- * on the paper (the ruling of 2026-11-18); the six yields wear their own inks.
+ * The pay plate (`.ip-plate`, `.ip-yf`, `.ip-stripes`) is shared: the Faith
+ * sheet's Bonuses tab wears it too (`bonusesTab.css`).
  */
 
 /* --- the frame: the whole window ---------------------------------------- */
@@ -36,9 +40,11 @@
   --council-gilt: rgba(232, 195, 94, 0.9);
   --ip-paper: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
   --ip-shadow: 3px 3px 0 #0e0c10;
+  /* The gap between the columns: the window's width less the sheet's
+     margins, the left column (214 px), three 206 px stacks and two 150 px
+     stacks, shared between five gaps. */
+  --ip-gap: clamp(16px, calc((100vw - 48px - 214px - 3 * 206px - 2 * 150px) / 5), 40px);
   position: relative;
-  display: flex;
-  flex-direction: column;
   width: 100%;
   max-width: none;
   height: 100%;
@@ -67,7 +73,7 @@
   z-index: 2;
   align-items: center;
   flex: none;
-  gap: 14px;
+  gap: 16px;
   /* 60 px, from 46 (the user, 2026-11-20: a bit more room above and below). */
   height: 60px;
   padding: 0;
@@ -86,7 +92,6 @@
   font-size: var(--scale-5);
   font-weight: 500;
   line-height: 1;
-  white-space: nowrap;
 }
 
 #inplay-overlay .statecraft-title::first-letter {
@@ -118,46 +123,111 @@
   text-underline-offset: 4px;
 }
 
-/* The leader's crest: a small pennant with the seat's charge and the name. The abilities show on hover. */
-.ip-crest {
-  display: inline-flex;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  height: 34px;
-  padding: 0 10px 0 6px;
-  border: 1px solid rgba(232, 195, 94, 0.42);
-  border-radius: 6px;
+/* The totals are buttons here: a click shows where a figure comes from. */
+.ip-total {
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--council-gilt);
   cursor: pointer;
 }
 
-.ip-crest[hidden] {
-  display: none;
+.ip-total.is-on {
+  border-bottom-color: var(--y-gold-lit);
 }
 
-.ip-crest:hover {
-  background: rgba(247, 242, 225, 0.07);
+/* The close control is the star chart's (`.tech-close`, style.css). */
+#inplay-overlay .tech-close {
+  margin-left: 6px;
+}
+
+/* Under the head's rule at the right, clear of it at every size of the type. */
+.ip-readonly {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 2px;
+  color: rgba(239, 230, 205, 0.45);
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+  white-space: nowrap;
+}
+
+/* --- the cloth ------------------------------------------------------------ */
+
+#inplay-overlay .inplay-body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The cloth scrolls when a tall stack runs past the window's foot: an edge
+   grows with its name, so a stack's height is not known in advance. */
+.ip-cloth {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--ip-gap);
+  height: 100%;
+  padding: 24px 0 28px;
+  overflow: hidden auto;
+}
+
+.ip-left {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 18px;
+  width: 214px;
+}
+
+.ip-gov {
+  --council-gov-w: 200px;
+  width: 200px;
+  margin-left: 6px;
+}
+
+.ip-gov .council-gov-card,
+.ip-gov .council-tuck {
+  cursor: pointer;
+}
+
+/* The leader's crest: a pennant with the seat's charge, the name, each ability and its figure. */
+.ip-crest {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 104px;
+  padding: 7px 10px 8px 60px;
+  border: 1px solid rgba(232, 195, 94, 0.42);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
 }
 
 .ip-pennant {
+  position: absolute;
+  top: -1px;
+  left: 9px;
   display: grid;
-  flex: none;
   place-items: start center;
-  width: 20px;
-  height: 28px;
-  padding-top: 3px;
+  width: 44px;
+  height: 58px;
+  padding-top: 5px;
   background: var(--pennant, #8f1f33);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  filter: drop-shadow(2px 2px 0 #1d1a20);
 }
 
 .ip-charge {
-  width: 14px;
-  height: 14px;
-  border: 1px solid #c8901f;
-  border-radius: 2px;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #c8901f;
+  border-radius: 3px;
   background: var(--parchment);
 }
 
@@ -167,61 +237,469 @@
   height: 100%;
   background-color: var(--ink);
   content: '';
-  -webkit-mask: var(--charge) center / 10px 10px no-repeat;
-  mask: var(--charge) center / 10px 10px no-repeat;
+  -webkit-mask: var(--charge) center / 22px 22px no-repeat;
+  mask: var(--charge) center / 22px 22px no-repeat;
 }
 
 .ip-crest-name {
+  color: var(--council-gilt);
+  font-family: var(--face-card-title);
+  font-size: var(--size-name);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.ip-ability {
+  display: flex;
+  flex-direction: column;
+  color: #efe6cd;
+  font-family: var(--face-card-text);
+  font-size: var(--size-ui);
+  line-height: 1.1;
+}
+
+/* An ability's preview sits under its name, on the cloth. */
+.ip-ability .ip-plate.is-inline {
+  margin-left: 0;
+}
+
+/* --- the stacks ----------------------------------------------------------- */
+
+/* Five columns on one grid, so every stack's head takes the height of the
+   tallest and every pile starts at one line, however many lines of figures a
+   head holds (each column's first stack is a subgrid of the head and the
+   pile). Each column is as wide as its stack (`--ip-w`), and the gaps are one
+   width: the room the window leaves, shared evenly between the six columns,
+   from 16 to 40 px. So all six fit at 1280 px and do not spread apart at
+   1440 px. */
+.ip-stacks {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(5, max-content);
+  grid-template-rows: auto auto;
+  column-gap: var(--ip-gap);
+  align-content: start;
+}
+
+.ip-stack {
+  --ip-w: 206px;
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  width: var(--ip-w);
+}
+
+/* The beliefs and the legacies are thinner (the user, 2026-11-21: "could we
+   make the card slightly thinner to fit the art better?"; "maybe we can make
+   these the same width as beliefs"). 150 px is the width the board first drew
+   the tablet and the medal at. The rows under the top piece take it too. */
+.ip-stack[data-stack='beliefs'],
+.ip-stack[data-stack='legacies'] {
+  --ip-w: 150px;
+}
+
+/* A column's second stack (Charters under Wonders, Commissions under
+   Legacies) follows the first stack's pile, at the column's width. It is not
+   a subgrid: only the first stacks share the heads' row. */
+.ip-stack-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.ip-stack.is-under {
+  --ip-w: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  grid-row: auto;
+}
+
+.ip-stack.is-open::before {
+  position: absolute;
+  inset: -6px -9px -10px;
+  border: 1.5px solid #e8c35e;
+  border-radius: 10px;
+  box-shadow: 0 0 18px rgba(232, 195, 94, 0.45);
+  content: '';
+  pointer-events: none;
+}
+
+/* A first stack with a stack under it: the outline ends where its own pile
+   ends (`--ip-own-h`, measured on each paint), not at the foot of the column. */
+.ip-stack.has-under.is-open::before {
+  bottom: auto;
+  height: calc(var(--ip-own-h, 100%) + 16px);
+}
+
+/* The stack's head: its name, its count and its total. */
+.ip-legend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: start;
+  justify-self: start;
+  gap: 1px;
+  /* The name and count, then the total's figures on as many lines as they
+     need; the grid gives every head the tallest one's height. */
+  width: var(--ip-w, 206px);
+  margin-bottom: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--council-gilt);
+  font-family: var(--face-card-title);
+  font-size: var(--size-name);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ip-legend-count {
+  color: #efe6cd;
+  font-family: var(--face-num);
+  font-size: var(--size-ui);
+}
+
+.ip-legend-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ip-legend .ip-fig {
+  justify-content: flex-start;
+  gap: 0 5px;
+  margin-left: 0;
+  font-size: var(--size-ui);
+  line-height: 1.2;
+}
+
+.ip-legend .of-pay-fig {
+  color: var(--fg);
+}
+
+.ip-legend .of-pay-fig[data-voice='food'] {
+  color: var(--y-food-lit);
+}
+
+.ip-legend .of-pay-fig[data-voice='production'] {
+  color: var(--y-prod-lit);
+}
+
+.ip-legend .of-pay-fig[data-voice='gold'] {
+  color: var(--y-gold-lit);
+}
+
+.ip-legend .of-pay-fig[data-voice='science'] {
+  color: var(--y-sci-lit);
+}
+
+.ip-legend .of-pay-fig[data-voice='culture'] {
+  color: var(--y-cul-lit);
+}
+
+.ip-legend .of-pay-fig[data-voice='faith'] {
+  color: var(--y-faith-lit);
+}
+
+.ip-legend .of-pay-fig[data-sign='minus'] {
+  color: var(--rubric-lit);
+}
+
+.ip-pile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--ip-w, 206px);
+}
+
+.ip-pile > * {
+  position: relative;
+}
+
+.ip-empty {
+  box-sizing: border-box;
+  width: var(--ip-w, 206px);
+  height: 46px;
+  padding-top: 13px;
+  border: 1px dashed rgba(232, 195, 94, 0.45);
+  border-radius: 6px;
+  color: rgba(239, 230, 205, 0.6);
+  font-family: var(--face-card-text);
+  font-size: var(--size-ui);
+  font-style: italic;
+  text-align: center;
+}
+
+/* The inks: a piece's border and seal. */
+[data-form][data-ink='gilt'] {
+  --k: #9a6c0c;
+}
+
+[data-form][data-ink='order'] {
+  --k: #56505a;
+}
+
+[data-form][data-ink='chair'] {
+  --k: rgba(232, 195, 94, 0.55);
+}
+
+[data-form][data-ink='wonder'] {
+  --k: #2757b8;
+}
+
+[data-form][data-ink='belief'] {
+  --k: #a8467e;
+}
+
+[data-form][data-ink='legacy'] {
+  --k: #7a6338;
+}
+
+[data-form][data-ink='bead'] {
+  --k: #c8901f;
+}
+
+[data-form][data-ink='timed'] {
+  --k: #56505a;
+}
+
+[data-form][data-ink='leader'] {
+  --k: #8f1f33;
+}
+
+[data-form][data-ink='commission'] {
+  --k: #56505a;
+}
+
+[data-form][data-ink='charter'] {
+  --k: var(--deck-charter, #7a6338);
+}
+
+.ip-seal[data-ink='military'] {
+  --k: var(--type-military, #a8361b);
+}
+
+.ip-seal[data-ink='economic'] {
+  --k: var(--type-economic, #b5791b);
+}
+
+.ip-seal[data-ink='civic'] {
+  --k: var(--type-civic, #4f78be);
+}
+
+.ip-seal[data-ink='wildcard'] {
+  --k: var(--type-wildcard, #4a2a72);
+}
+
+.ip-mark {
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  background-color: currentColor;
+  -webkit-mask: var(--ip-mark) center / contain no-repeat;
+  mask: var(--ip-mark) center / contain no-repeat;
+}
+
+/* --- the tucked edge (frame I3): one size, one layout ----------------------- */
+
+/* One width for every edge, and at least the board's 46 px; an edge whose
+   name takes two lines grows taller (the user's comments on stage 3). */
+.ip-edge {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: var(--ip-w, 206px);
+  min-height: 46px;
+  margin-top: -4px;
+  padding: 8px 8px 5px 5px;
+  border: 1.5px solid var(--k, #56505a);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: var(--ip-paper);
+  box-shadow: var(--ip-shadow);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ip-edge.is-first {
+  margin-top: 0;
+  border-top: 1.5px solid var(--k, #56505a);
+  border-radius: 6px;
+}
+
+.ip-edge[data-form='chair'] {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(239, 230, 205, 0.6);
+}
+
+/* An open commission is not met yet: its edge is dashed. */
+.ip-edge[data-form='open'] {
+  border-style: dashed;
+}
+
+.ip-seal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--k, #56505a);
+  border-radius: 50%;
+  background: #fbf5e3;
+  color: var(--k, #56505a);
+}
+
+.ip-seal .ip-mark {
+  width: 17px;
+  height: 17px;
+}
+
+/* A charter's edge wears the charter's seal (`charterSealNode`). */
+.ip-seal .charter-seal {
+  width: 16px;
+  height: 16px;
+  color: var(--k);
+}
+
+.ip-edge-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ip-edge-name {
   overflow: hidden;
   font-family: var(--face-card-title);
-  font-size: var(--size-body);
-  line-height: 1;
+  font-size: var(--size-ui);
+  font-weight: 400;
+  line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The totals: one exact figure a voice, in mono. A press sorts every group by it. */
-#inplay-overlay .ip-totals {
-  gap: 10px;
+/* In the two thin stacks a long name takes a second line rather than lose
+   its end, and the row grows to hold it. A name longer than two lines is cut. */
+.ip-stack[data-stack='beliefs'] .ip-edge-name,
+.ip-stack[data-stack='legacies'] .ip-edge-name {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.ip-total {
+.ip-chair {
+  margin-right: 5px;
+  color: var(--ink-soft);
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+  font-style: normal;
+}
+
+/* The bottom of the edge is its foot: the small line at the left and the
+   yield preview at the right of the same line. */
+.ip-edge-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 6px;
+  min-height: 17px;
+}
+
+.ip-edge-foot > .ip-fig {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ip-edge-sub,
+.ip-ends small {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The small line gives way to the preview, never the other way. */
+.ip-edge-sub {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.ip-ends b {
+  /* The number stands before its words since 2026-11-22: "6 turns left". */
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--rubric);
+  font-family: var(--face-num);
+  font-size: var(--size-note);
+}
+
+/* Every figure of a full form, in a row that wraps between whole figures. */
+.ip-fig {
   display: inline-flex;
-  align-items: center;
-  padding: 3px 4px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 3px 3px 0 0;
-  background: transparent;
-  cursor: pointer;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 6px;
+  max-width: 100%;
+  margin-left: auto;
+  font-family: var(--face-card-text);
+  font-size: var(--size-name);
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 
-.ip-total:hover {
-  background: rgba(247, 242, 225, 0.08);
+/* While a piece's figure is being read: a faint rule where it will be. */
+.ip-fig[data-reading] {
+  width: 26px;
+  height: 2px;
+  margin-bottom: 4px;
+  background: rgba(29, 26, 32, 0.15);
 }
 
-.ip-total[aria-pressed='true'] {
-  border-bottom-color: var(--y-gold-lit);
-  background: rgba(247, 242, 225, 0.08);
+/* A charter's figures in its full form: counted in another place, in no sum. */
+.ip-fig.is-ref .of-pay-fig {
+  font-style: italic;
+  font-weight: 400;
+  border-bottom: 1px dotted currentColor;
 }
 
-#inplay-overlay [data-lens] .ip-total[aria-pressed='false'] {
-  opacity: 0.45;
+/* The "more" edge (frame I5). */
+.ip-more {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  border-color: var(--k, #56505a);
+  background: #e9dfc4;
+  color: var(--ink-soft);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  font-weight: 600;
 }
 
-.ip-yf.ip-total-fig {
-  font-size: var(--size-heading);
+.ip-more-hint {
+  font-size: var(--size-note);
+  font-weight: 400;
 }
 
-/* The close control is the star chart's (`.tech-close`, style.css). */
-#inplay-overlay .tech-close {
-  margin-left: 4px;
-}
+/* --- the yield preview: one figure, and a stripe for each other voice ------ */
 
-/* --- a figure ------------------------------------------------------------- */
-
-/* One rule for a figure everywhere on this screen: tabular mono, the voice's
-   ink, its mark after it, never broken across a line. */
+/* One rule for a figure: tabular mono, the voice's ink, its mark after it,
+   never broken across a line. */
 .ip-yf {
   display: inline-flex;
   flex: none;
@@ -277,60 +755,36 @@
   color: var(--rubric);
 }
 
-/* On the cloth: the head, the line under it, a roster, a sum. */
-.statecraft-head .ip-yf,
-.ip-lens .ip-yf,
-.ip-roster .ip-yf,
-.ip-sum-face .ip-yf {
+/* On the cloth: a leader's ability under the crest. */
+.ip-ability .ip-yf {
   color: var(--fg);
 }
 
-.statecraft-head .ip-yf[data-voice='food'],
-.ip-lens .ip-yf[data-voice='food'],
-.ip-roster .ip-yf[data-voice='food'],
-.ip-sum-face .ip-yf[data-voice='food'] {
+.ip-ability .ip-yf[data-voice='food'] {
   color: var(--y-food-lit);
 }
 
-.statecraft-head .ip-yf[data-voice='production'],
-.ip-lens .ip-yf[data-voice='production'],
-.ip-roster .ip-yf[data-voice='production'],
-.ip-sum-face .ip-yf[data-voice='production'] {
+.ip-ability .ip-yf[data-voice='production'] {
   color: var(--y-prod-lit);
 }
 
-.statecraft-head .ip-yf[data-voice='gold'],
-.ip-lens .ip-yf[data-voice='gold'],
-.ip-roster .ip-yf[data-voice='gold'],
-.ip-sum-face .ip-yf[data-voice='gold'] {
+.ip-ability .ip-yf[data-voice='gold'] {
   color: var(--y-gold-lit);
 }
 
-.statecraft-head .ip-yf[data-voice='science'],
-.ip-lens .ip-yf[data-voice='science'],
-.ip-roster .ip-yf[data-voice='science'],
-.ip-sum-face .ip-yf[data-voice='science'] {
+.ip-ability .ip-yf[data-voice='science'] {
   color: var(--y-sci-lit);
 }
 
-.statecraft-head .ip-yf[data-voice='culture'],
-.ip-lens .ip-yf[data-voice='culture'],
-.ip-roster .ip-yf[data-voice='culture'],
-.ip-sum-face .ip-yf[data-voice='culture'] {
+.ip-ability .ip-yf[data-voice='culture'] {
   color: var(--y-cul-lit);
 }
 
-.statecraft-head .ip-yf[data-voice='faith'],
-.ip-lens .ip-yf[data-voice='faith'],
-.ip-roster .ip-yf[data-voice='faith'],
-.ip-sum-face .ip-yf[data-voice='faith'] {
+.ip-ability .ip-yf[data-voice='faith'] {
   color: var(--y-faith-lit);
 }
 
-.statecraft-head .ip-yf[data-sign='minus'],
-.ip-lens .ip-yf[data-sign='minus'],
-.ip-roster .ip-yf[data-sign='minus'],
-.ip-sum-face .ip-yf[data-sign='minus'] {
+.ip-ability .ip-yf[data-sign='minus'] {
   color: var(--vermilion-lit);
 }
 
@@ -339,437 +793,6 @@
   font-style: italic;
   font-weight: 400;
   border-bottom: 1px dotted currentColor;
-}
-
-/* --- the line under the head ----------------------------------------------- */
-
-#inplay-overlay .inplay-body {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-.ip-lens {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px 16px;
-  height: 26px;
-  margin-top: 4px;
-  overflow: hidden;
-  color: var(--fg2);
-  font-family: var(--face-ui);
-  font-size: var(--size-note);
-  white-space: nowrap;
-}
-
-.ip-lens-voice {
-  color: var(--council-gilt);
-  font-family: var(--face-card-title);
-  font-size: var(--size-body);
-  font-weight: 400;
-}
-
-.ip-lens-part {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.ip-lens-other {
-  padding: 1px 4px;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.ip-lens-other:hover {
-  background: rgba(247, 242, 225, 0.08);
-}
-
-.ip-lens-sep {
-  flex: none;
-  width: 1px;
-  height: 14px;
-  background: rgba(247, 242, 225, 0.25);
-}
-
-/* --- the cloth and the board ------------------------------------------------ */
-
-/* The cloth scrolls only when the window is too short for the board. */
-.ip-cloth {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 6px 6px 12px 0;
-  overflow: hidden auto;
-  scrollbar-color: rgba(232, 195, 94, 0.4) transparent;
-  scrollbar-width: thin;
-}
-
-/* Standing at the left; the council above Temporary at the right. */
-.ip-board {
-  --ip-row-gap: 10px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--ip-right, 520px);
-  column-gap: var(--ip-column-gap, 32px);
-  align-items: start;
-}
-
-.ip-board.is-large {
-  --ip-row-gap: 14px;
-}
-
-.ip-right {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.ip-board.is-large .ip-right {
-  gap: 22px;
-}
-
-.ip-right > .ip-group + .ip-group {
-  padding-top: 12px;
-  border-top: 1px solid rgba(200, 144, 31, 0.45);
-}
-
-.ip-group {
-  min-width: 0;
-}
-
-/* A group's name and its count, and nothing more. */
-.ip-group-name {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  height: 22px;
-  margin: 0 0 6px;
-  color: var(--council-gilt);
-  font-family: var(--face-card-title);
-  font-size: var(--size-name);
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.ip-board.is-large .ip-group-name {
-  height: 26px;
-  margin-bottom: 8px;
-}
-
-.ip-group-count {
-  color: rgba(239, 230, 205, 0.7);
-  font-family: var(--face-num);
-  font-size: var(--size-label);
-  font-variant-numeric: tabular-nums;
-}
-
-.ip-empty {
-  margin: 0;
-  padding: 14px 0;
-  color: rgba(239, 230, 205, 0.55);
-  font-family: var(--face-card-text);
-  font-size: var(--size-ui);
-  font-style: italic;
-}
-
-/* A row: one or two runs, a quiet line between two kinds. A row is as tall
-   as its cards, and its cards are as tall as their shapes (`CARD_RATIO`): a
-   tall window leaves room at the foot rather than stretch them. */
-.ip-row {
-  display: flex;
-  align-items: flex-start;
-}
-
-.ip-row + .ip-row {
-  margin-top: var(--ip-row-gap);
-  padding-top: var(--ip-row-gap);
-  border-top: 1px solid rgba(232, 195, 94, 0.2);
-}
-
-/* The council's two rows: a small space between the government's row and the Orders, and no line. */
-.ip-group[data-group='council'] .ip-row + .ip-row {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.ip-run {
-  display: flex;
-  align-items: stretch;
-  gap: var(--ip-gap, 8px);
-  min-width: 0;
-}
-
-.ip-run + .ip-run {
-  margin-left: var(--ip-gap, 8px);
-}
-
-/* The quiet line between two kinds in a row: 1 px and its margins, as `ShelfMeasures.sep`. */
-.ip-sep {
-  flex: none;
-  align-self: stretch;
-  width: 1px;
-  margin: 4px 8px;
-  background: rgba(232, 195, 94, 0.32);
-}
-
-.ip-board.is-large .ip-sep {
-  margin: 6px 9px;
-}
-
-/* "More": how many of the kind are not shown. It opens the full screen view. */
-.ip-more-tile,
-.ip-chairs-tile {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  box-sizing: border-box;
-  width: var(--ip-more, 42px);
-  padding: 0;
-  border: 1.5px solid rgba(232, 195, 94, 0.6);
-  border-radius: 6px;
-  background: #2b2631;
-  box-shadow:
-    3px 3px 0 #1e1b22,
-    4.5px 4.5px 0 rgba(232, 195, 94, 0.4);
-  color: rgba(239, 230, 205, 0.75);
-  font-family: var(--face-ui);
-  font-size: var(--size-note);
-  line-height: 1.15;
-  cursor: pointer;
-}
-
-.ip-more-tile:hover {
-  background: #38313f;
-}
-
-.ip-more-tile b,
-.ip-chairs-tile b {
-  color: #e8c35e;
-  font-family: var(--face-num);
-  font-size: var(--size-name);
-  font-weight: 600;
-  line-height: 1;
-}
-
-/* The empty chairs: dashed, as a chair with no card is drawn on the Council screen. */
-.ip-chairs-tile {
-  border-style: dashed;
-  background: transparent;
-  box-shadow: none;
-  cursor: default;
-}
-
-.ip-chairs-tile b {
-  color: rgba(239, 230, 205, 0.9);
-}
-
-.ip-chairs-tile.is-chair {
-  width: var(--ip-card-w);
-  height: var(--ip-card-h);
-}
-
-/* --- a card --------------------------------------------------------------- */
-
-/* The grounds and the deed's toothed edge, on every card and full face, so the
-   Flair Cabinet draws them as the screen does. */
-.ip-card,
-.ip-scroll-face,
-.ip-deed-face {
-  --ip-met-ground: #f3e5c8;
-  --ip-seal-ground: #fbf5e3;
-  --ip-zig: polygon(0 6px, 6.25% 0, 12.5% 6px, 18.75% 0, 25% 6px, 31.25% 0, 37.5% 6px, 43.75% 0, 50% 6px, 56.25% 0, 62.5% 6px, 68.75% 0, 75% 6px, 81.25% 0, 87.5% 6px, 93.75% 0, 100% 6px, 100% 100%, 0 100%);
-}
-
-/* The inks: a card's border, seal and stripes' frame. */
-[data-form][data-ink='gilt'] {
-  --k: #9a6c0c;
-}
-
-[data-form][data-ink='order'] {
-  --k: #56505a;
-}
-
-[data-form][data-ink='chair'] {
-  --k: rgba(232, 195, 94, 0.55);
-}
-
-[data-form][data-ink='wonder'] {
-  --k: #2757b8;
-}
-
-[data-form][data-ink='belief'] {
-  --k: #a8467e;
-}
-
-[data-form][data-ink='legacy'] {
-  --k: #7a6338;
-}
-
-[data-form][data-ink='bead'] {
-  --k: #c8901f;
-}
-
-[data-form][data-ink='timed'] {
-  --k: #56505a;
-}
-
-[data-form][data-ink='leader'] {
-  --k: #8f1f33;
-}
-
-[data-form][data-ink='commission'] {
-  --k: #56505a;
-}
-
-[data-form][data-ink='charter'] {
-  --k: var(--deck-charter, #7a6338);
-}
-
-/* A commission's and a charter's own card ink (the type of the Order it is). */
-[data-form][data-type-ink='military'],
-.ip-pc[data-ink='military'] {
-  --k: var(--type-military, #a8361b);
-}
-
-[data-form][data-type-ink='economic'],
-.ip-pc[data-ink='economic'] {
-  --k: var(--type-economic, #b5791b);
-}
-
-[data-form][data-type-ink='civic'],
-.ip-pc[data-ink='civic'] {
-  --k: var(--type-civic, #4f78be);
-}
-
-[data-form][data-type-ink='wildcard'],
-.ip-pc[data-ink='wildcard'] {
-  --k: var(--type-wildcard, #4a2a72);
-}
-
-.ip-pc[data-ink='gilt'] {
-  --k: #7f5b0e;
-}
-
-.ip-mark {
-  display: inline-block;
-  width: 100%;
-  height: 100%;
-  background-color: currentColor;
-  -webkit-mask: var(--ip-mark) center / contain no-repeat;
-  mask: var(--ip-mark) center / contain no-repeat;
-}
-
-.ip-card {
-  --ip-nl: 2;
-  --ip-plate-h: 25px;
-  position: relative;
-  flex: none;
-  box-sizing: border-box;
-  width: var(--ip-card-w, 96px);
-  height: var(--ip-card-h, 160px);
-  color: var(--ink);
-  text-align: center;
-  cursor: pointer;
-  transition:
-    transform 0.12s ease-out,
-    opacity 0.15s;
-}
-
-.ip-board.is-large .ip-card,
-.ip-all.is-large .ip-card {
-  --ip-plate-h: 30px;
-}
-
-.ip-card:hover,
-.ip-card:focus-visible {
-  z-index: 6;
-  transform: translateY(-3px);
-}
-
-.ip-card[data-form='order'],
-.ip-card[data-form='doctrine'],
-.ip-card[data-form='malice'],
-.ip-card[data-form='charter'],
-.ip-card[data-form='commission'] {
-  --ip-nl: 3;
-}
-
-/* A timed tag is wide and short: its name takes one line. */
-.ip-card[data-form='timed'] {
-  --ip-nl: 1;
-}
-
-/* With a voice pressed, a card that pays none of it is dimmed, and goes last. */
-.ip-card.is-dim {
-  opacity: 0.3;
-  filter: saturate(0.35);
-}
-
-/* The piece's own frame fills the card. */
-.ip-pc {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-}
-
-.ip-card-name,
-.ip-band {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: calc(var(--ip-nl) * 1.06em + 7px);
-  padding: 2px 4px;
-  overflow: hidden;
-  font-family: var(--face-card-title);
-  font-size: var(--size-label);
-  font-weight: 400;
-  line-height: 1.06;
-  text-wrap: balance;
-}
-
-.ip-card-name > span,
-.ip-band > span {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--ip-nl);
-  hyphens: manual;
-}
-
-/* A name with a word longer than its card is wide is set one step smaller
-   (`fitNames` in `inPlayScreen.ts`), and only if it still does not fit does
-   the word break. */
-.ip-card-name.is-tight,
-.ip-band.is-tight {
-  font-size: var(--size-note);
-  letter-spacing: -0.02em;
-}
-
-.ip-card-name.is-broken > span,
-.ip-band.is-broken > span {
-  overflow-wrap: anywhere;
 }
 
 /* The pay plate: a heavy rule, one figure, and the stripes on its foot edge. */
@@ -815,17 +838,13 @@
   text-overflow: ellipsis;
 }
 
-.ip-plate.is-count {
-  padding-bottom: 0;
-  border-top: 1px solid rgba(29, 26, 32, 0.32);
-}
-
 .ip-have {
   color: var(--ink);
   font-family: var(--face-num);
   font-size: var(--size-ui);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .ip-stripes {
@@ -839,20 +858,10 @@
   height: 3px;
 }
 
-.ip-board.is-large .ip-stripes,
-.ip-all.is-large .ip-stripes {
-  height: 4px;
-}
-
 .ip-stripes i {
   flex: 0 1 14px;
   border-radius: 1px;
   background: var(--ink);
-}
-
-.ip-board.is-large .ip-stripes i,
-.ip-all.is-large .ip-stripes i {
-  flex-basis: 18px;
 }
 
 .ip-stripes i[data-voice='food'] {
@@ -879,671 +888,84 @@
   background: var(--y-faith);
 }
 
-/* A pile: its count, and the cards under it. */
-.ip-count {
-  position: absolute;
-  top: -7px;
-  left: -7px;
-  z-index: 4;
-  box-sizing: border-box;
-  min-width: 24px;
-  height: 22px;
-  padding: 0 5px;
-  border: 1.5px solid #e8c35e;
-  border-radius: 11px;
-  background: #1d1a20;
-  color: #f7f2e1;
-  font-family: var(--face-num);
-  font-size: var(--size-label);
-  font-weight: 600;
-  line-height: 19px;
-  text-align: center;
-}
-
-/* --- the frames ------------------------------------------------------------ */
-
-/* An Order, a Doctrine and a malice: the frame of its rarity, the engraved device, the name. */
-.ip-card[data-form='order'] .ip-pc,
-.ip-card[data-form='doctrine'] .ip-pc,
-.ip-card[data-form='malice'] .ip-pc {
-  padding: 3px;
-  border: 1.5px solid var(--k, #56505a);
-  border-radius: 6px;
-  background: #f8f1dc;
-  box-shadow: var(--ip-shadow);
-}
-
-.ip-pc[data-frame='uncommon'] {
-  background: repeating-linear-gradient(45deg, rgba(29, 26, 32, 0.34) 0 1px, transparent 1px 3px), #f8f1dc;
-}
-
-.ip-pc[data-frame='rare'],
-.ip-pc[data-frame='doctrine'] {
-  background: radial-gradient(circle, #7f5b0e 0 0.7px, transparent 0.9px) 0 0 / 4px 4px, linear-gradient(135deg, #e2b243, #c8901f 45%, #e8c35e 60%, #b47d12);
-}
-
-.ip-pc[data-frame='malice'] {
-  background: repeating-linear-gradient(-45deg, rgba(168, 54, 27, 0.3) 0 1px, transparent 1px 4px), #f8f1dc;
-}
-
-.ip-card-paper {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  box-sizing: border-box;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-  background: var(--ip-paper);
-}
-
-.ip-art {
-  position: relative;
-  display: grid;
-  flex: 1 1 0;
-  place-items: center;
-  box-sizing: border-box;
-  min-height: 0;
-  overflow: hidden;
-  --dv: var(--k, #56505a);
-}
-
-.ip-art.is-device {
-  background: repeating-linear-gradient(0deg, rgba(29, 26, 32, 0.2) 0 1px, transparent 1px 3.4px), #f8f1dc;
-}
-
-.ip-pc[data-frame='rare'] .ip-art.is-device,
-.ip-pc[data-frame='doctrine'] .ip-art.is-device {
-  --dv: #9a6c0c;
-  background: radial-gradient(circle, #7f5b0e 0 0.6px, transparent 0.8px) 0 0 / 4px 4px, linear-gradient(135deg, #e6ba50, #cf9a28 50%, #e8c35e);
-}
-
-.ip-art svg {
-  width: auto;
-  max-width: 96%;
-  height: 96%;
-  aspect-ratio: 1;
-}
-
-.ip-art .of-rays {
-  fill: none;
-  stroke: var(--dv);
-  stroke-linecap: round;
-  stroke-width: 1;
-}
-
-.ip-art .of-disc {
-  fill: #f8f1dc;
-}
-
-.ip-art .of-hatch {
-  fill: none;
-  stroke: var(--dv);
-  stroke-width: 0.9;
-  opacity: 0.34;
-}
-
-.ip-art .of-ring {
-  fill: none;
-  stroke: var(--dv);
-  stroke-width: 1.4;
-}
-
-.ip-art .of-ring-inner {
-  fill: none;
-  stroke: var(--dv);
-  stroke-width: 0.7;
-}
-
-.ip-art .of-suit {
-  color: var(--dv);
-}
-
-.ip-art .of-suit-shadow {
-  color: var(--ink);
-  opacity: 0.3;
-}
-
-.ip-art > .ip-mark {
-  width: 46%;
-  height: 46%;
-  color: var(--k);
-}
-
-.ip-card[data-form='order'] .ip-card-name,
-.ip-card[data-form='doctrine'] .ip-card-name,
-.ip-card[data-form='malice'] .ip-card-name {
-  border-top: 1px solid var(--ink);
-}
-
-/* The government: its banner, the painting framed in gilt. */
-.ip-card[data-form='government'] {
-  padding: 3px 4px 4px 3px;
-}
-
-.ip-card[data-form='government'] .ip-pc {
-  padding: 4px 4px 0;
-  border: 1px solid var(--ink);
-  border-radius: 5px;
-  background: #f8f1dc;
-  box-shadow:
-    0 0 0 2px #f8f1dc,
-    0 0 0 3.5px var(--gilt, #c8901f),
-    4px 4px 0 3px #0e0c10;
-}
-
-.ip-gov-window {
-  position: relative;
-  display: grid;
-  flex: 1 1 0;
-  place-items: center;
-  min-height: 0;
-  margin: 3px 3px 1px;
-  overflow: hidden;
-  border: 1px solid var(--ink);
-  background: #2a3f73 center / cover no-repeat;
-  box-shadow:
-    0 0 0 2px #f8f1dc,
-    0 0 0 3px var(--gilt, #c8901f);
-}
-
-.ip-gov-window[data-picture='mark'] {
-  background: repeating-linear-gradient(0deg, rgba(29, 26, 32, 0.2) 0 1px, transparent 1px 3.4px), #f8f1dc;
-  --dv: #9a6c0c;
-}
-
-.ip-gov-window svg {
-  width: auto;
-  height: 90%;
-  aspect-ratio: 1;
-}
-
-.ip-gov-window .of-rays,
-.ip-gov-window .of-hatch,
-.ip-gov-window .of-ring,
-.ip-gov-window .of-ring-inner {
-  fill: none;
-  stroke: var(--dv);
-}
-
-.ip-gov-window .of-disc {
-  fill: #f8f1dc;
-}
-
-.ip-gov-window .of-suit {
-  color: var(--dv);
-}
-
-.ip-gov-window .of-suit-shadow {
-  color: var(--ink);
-  opacity: 0.3;
-}
-
-/* A wonder and an empire building: the plate with its picture and its name band. */
-.ip-card[data-form='wonder'] .ip-pc {
-  overflow: hidden;
-  border: 2px solid var(--k);
-  border-radius: 5px;
-  background: #f8f1dc;
-  box-shadow: 4px 4px 0 #0e0c10;
-}
-
-.ip-card .ip-window {
-  flex: 1 1 0;
-  min-height: 0;
-  aspect-ratio: auto;
-  border-bottom: 0;
-}
-
-.ip-band {
-  height: calc(2.12em + 10px);
-  padding: 3px 6px;
-  background:
-    radial-gradient(circle, rgba(232, 195, 94, 0.4) 0 0.6px, transparent 0.8px) 0 0 / 6px 6px,
-    linear-gradient(#27539f, #1c3f7a);
-  box-shadow:
-    inset 0 2px 0 #1c3f7a,
-    inset 0 3px 0 rgba(232, 195, 94, 0.85),
-    inset 0 -2px 0 #1c3f7a,
-    inset 0 -3px 0 rgba(232, 195, 94, 0.85);
-  color: #fbf3e2;
-}
-
-.ip-card[data-form='wonder'] .ip-plate {
-  border-top: 0;
-}
-
-.ip-all .ip-band {
-  font-size: var(--size-ui);
-}
-
-/* A belief: the arched tablet. */
-.ip-card[data-form='belief'] .ip-pc,
-.ip-card[data-form='holyCity'] .ip-pc {
-  padding: 7px 7px 0;
-  border: 2px solid var(--k);
-  border-radius: 50% 50% 5px 5px / 36% 36% 5px 5px;
-  background: var(--ip-paper);
-  box-shadow: 4px 4px 0 #0e0c10;
-}
-
-.ip-card .ip-pc > .faith-window {
-  display: grid;
-  flex: 1 1 0;
-  place-items: center;
-  min-height: 0;
-  margin: 0;
-  aspect-ratio: auto;
-  border: 1px solid var(--k);
-  border-radius: 50% 50% 3px 3px / 46% 46% 3px 3px;
-  background-color: var(--parchment);
-  background-position: center;
-  background-size: cover;
-}
-
-.ip-card .faith-window-mark {
-  width: 34px;
-  height: 34px;
-  background-color: var(--k);
-}
-
-.ip-card[data-form='belief'] .ip-plate,
-.ip-card[data-form='holyCity'] .ip-plate {
-  margin: 0;
-}
-
-/* A legacy: the seal with the portrait, on its ribbon. */
-.ip-card[data-form='legacy'] .ip-pc,
-.ip-card[data-form='bead'] .ip-pc {
-  align-items: center;
-  filter: drop-shadow(3px 3px 0 #0e0c10);
-}
-
-.ip-medallion {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  flex: none;
-  place-items: center;
-  box-sizing: border-box;
-  width: min(calc(var(--ip-card-h) * 0.5), 86%);
-  aspect-ratio: 1;
-  border: 2px solid var(--k);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fcf7e7, #e9dcb8 70%, #cdbb8c);
-  background-position: center 16%;
-  background-size: cover;
-  box-shadow:
-    inset 0 0 0 3px #f3e9cc,
-    inset 0 0 0 4px var(--k);
-  color: var(--k);
-}
-
-.ip-medallion .ip-mark {
-  width: 50%;
-  height: 50%;
-}
-
-.ip-ribbon-card {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: flex-end;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 0;
-  margin-top: calc(var(--ip-card-h) * -0.13);
-  padding: 0 0 10px;
-  border: 1.5px solid var(--k);
-  background: #f8f1dc;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
-}
-
-/* A timed effect: the tag with its timer. A pile is a stack of tags. */
-.ip-card[data-form='timed'] {
-  filter: drop-shadow(3px 3px 0 #0e0c10);
-}
-
-.ip-card[data-form='timed'].is-pile {
-  filter: drop-shadow(2.5px 2.5px 0 #cdbb8c) drop-shadow(1px 1px 0 #1d1a20) drop-shadow(2.5px 2.5px 0 #cdbb8c) drop-shadow(2px 2px 0 #0e0c10);
-}
-
-.ip-card[data-form='timed'] .ip-pc {
-  align-items: center;
-  padding: 15px 3px 0;
-  border: 1.5px dashed #1d1a20;
-  border-radius: 5px;
-  background: #efe6cd;
-  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px);
-}
-
-.ip-card[data-form='timed'] .ip-pc::before {
-  position: absolute;
-  top: 5px;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  border-radius: 50%;
-  background: #1e1b22;
-  content: '';
-}
-
-.ip-tag-turns {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 0;
-}
-
-.ip-tag-turns b {
-  color: var(--rubric);
-  font-family: var(--face-num);
-  font-size: var(--size-heading);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.ip-tag-turns small,
-.ip-scroll-seal small,
-.ip-deed-head small {
-  color: var(--ink-soft);
-  font-family: var(--face-ui);
-  font-size: var(--size-note);
-  line-height: 1.1;
-}
-
-.ip-scroll-seal small b {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.ip-card[data-form='timed'] .ip-plate {
-  align-self: stretch;
-}
-
-/* A commission: the scroll. Met: sealed, on its met ground. Open: dashed, with its goal and its progress. */
-.ip-card[data-form='commission'],
-.ip-card[data-form='open'] {
-  filter: drop-shadow(3px 3px 0 #0e0c10);
-}
-
-.ip-scroll-roll {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  height: 10px;
-  margin: 0 -3px;
-  border: 1.5px solid var(--k);
-  border-radius: 6px;
-  background: linear-gradient(180deg, #fcf7e7, #d9c9a0 60%, #b9a67a);
-}
-
-.ip-scroll-sheet {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  box-sizing: border-box;
-  min-height: 0;
-  margin-top: -3px;
-  padding-top: 5px;
-  border: 1.5px solid var(--k);
-  border-top: 0;
-  background: var(--ip-paper);
-}
-
-.ip-card[data-form='commission'] .ip-scroll-roll,
-.ip-card[data-form='commission'] .ip-scroll-sheet {
-  border-color: var(--gilt, #c8901f);
-}
-
-.ip-card[data-form='commission'] .ip-scroll-sheet {
-  background: var(--ip-met-ground);
-}
-
-.ip-card[data-form='open'] .ip-scroll-sheet {
-  border-style: dashed;
-}
-
-.ip-scroll-seal {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-height: 0;
-  padding: 0 3px;
-  overflow: hidden;
-}
-
-.ip-wax {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
-  background: radial-gradient(circle at 35% 30%, #c9604a, #8f2a1c 58%, #6a1c12);
-  box-shadow:
-    inset 0 0 0 4.5px rgba(70, 12, 6, 0.35),
-    1px 1px 0 rgba(14, 12, 16, 0.55);
-}
-
-.ip-board.is-large .ip-wax,
-.ip-all.is-large .ip-wax {
-  width: 30px;
-  height: 30px;
-}
-
-.ip-wax::after {
-  width: 34%;
-  height: 18%;
-  border-bottom: 2px solid #f6d9c9;
-  border-left: 2px solid #f6d9c9;
-  content: '';
-  transform: rotate(-45deg) translate(6%, -22%);
-}
-
-.ip-goal {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  min-height: 0;
-  padding: 0 5px;
-  overflow: hidden;
-  color: var(--ink-soft);
-  font-family: var(--face-ui);
-  font-size: var(--size-note);
-  line-height: 1.15;
-}
-
-.ip-goal > span {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.ip-progress {
-  flex: none;
-  align-self: stretch;
-  height: 4px;
-  margin: 2px 6px 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: rgba(29, 26, 32, 0.16);
-}
-
-.ip-progress i {
-  display: block;
-  height: 100%;
-  background: var(--k, #56505a);
-}
-
-/* A charter: the deed with a toothed top edge. Its figure is counted in another place. */
-.ip-card[data-form='charter'] {
-  filter: drop-shadow(3px 3px 0 #0e0c10);
-}
-
-.ip-card[data-form='charter'] .ip-pc {
-  padding: 2px;
-  background: var(--k);
-  clip-path: var(--ip-zig);
-}
-
-.ip-deed-in {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: center;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 0;
-  padding-top: 11px;
-  background: var(--ip-paper);
-  clip-path: var(--ip-zig);
-}
-
-.ip-deed-head {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-height: 0;
-  padding: 0 3px;
-  overflow: hidden;
-}
-
-.ip-deed-stamp {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 2px double var(--k);
-  background: var(--ip-seal-ground);
-  color: var(--k);
-}
-
-.ip-board.is-large .ip-deed-stamp,
-.ip-all.is-large .ip-deed-stamp {
-  width: 30px;
-  height: 30px;
-}
-
-.ip-deed-stamp svg {
-  width: 70%;
-  height: 70%;
-  color: var(--k);
-  fill: currentColor;
-}
-
-.ip-card[data-form='charter'] .ip-plate {
-  align-self: stretch;
-}
-
-/* --- the full screen view ---------------------------------------------------- */
-
-.ip-tabs {
-  display: flex;
-  flex: none;
-  align-items: flex-end;
-  gap: 4px;
-  height: 40px;
-  margin-top: 2px;
-  border-bottom: 1px solid rgba(200, 144, 31, 0.45);
-}
-
-.ip-tab {
+/* On the cloth the meters' stripes are the text's light ink. */
+.ip-ability .ip-stripes i:not([data-voice='food'], [data-voice='production'], [data-voice='gold'], [data-voice='science'], [data-voice='culture'], [data-voice='faith']) {
+  background: var(--fg2);
+}
+
+/* The plate at the foot of an In play piece: the piece's foot draws the rule,
+   so the plate is the figure alone, at the end of the foot's line, with its
+   stripes under it. The stripes run from the figure's right edge, so many
+   voices may reach past the figure to the left. */
+.ip-plate.is-inline {
   display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-  padding: 7px 12px 8px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 4px 4px 0 0;
-  background: transparent;
-  color: rgba(239, 230, 205, 0.72);
-  font-family: var(--face-card-title);
-  font-size: var(--size-name);
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
+  align-self: auto;
+  justify-content: flex-end;
+  height: auto;
+  margin: 0 0 0 auto;
+  padding: 0 0 5px;
+  overflow: visible;
+  border-top: 0;
 }
 
-.ip-tab:hover {
-  background: rgba(247, 242, 225, 0.07);
+.ip-plate.is-inline.is-idle,
+.ip-plate.is-inline.is-ref {
+  border-top: 0;
 }
 
-.ip-tab[aria-selected='true'] {
-  border-bottom-color: #e8c35e;
-  background: rgba(247, 242, 225, 0.09);
-  color: #f3d98a;
+.ip-plate.is-inline .ip-yf {
+  font-size: var(--size-body);
 }
 
-.ip-tab-count {
-  color: rgba(239, 230, 205, 0.55);
-  font-family: var(--face-num);
-  font-size: var(--size-label);
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
+.ip-plate.is-inline[data-reading]::after {
+  margin-bottom: 2px;
 }
 
-/* Room at the left and the top for a pile's count and a card's lift. */
-.ip-all {
-  padding: 10px 4px 6px 8px;
+.ip-plate.is-inline .ip-stripes {
+  left: auto;
+  bottom: 0;
+  justify-content: flex-end;
 }
 
-.ip-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, var(--ip-col-w, 128px));
-  gap: 18px 12px;
+.ip-plate.is-inline .ip-stripes i {
+  flex: none;
+  width: 10px;
 }
 
-.ip-all.is-large .ip-grid {
-  gap: 22px 16px;
+/* Where a form centres its figure (a medal's ribbon, a tag), the plate and
+   its stripes are centred too. */
+.ip-ribbon > .ip-plate.is-inline,
+.ip-tag > .ip-plate.is-inline {
+  justify-content: center;
+  margin: 4px auto 0;
 }
 
-/* The government and its Doctrines are two widths: a wrapping row, so the
-   Doctrines sit at their own width and not in the government's cells. */
-.ip-grid[data-kind='government'] {
-  display: flex;
-  flex-wrap: wrap;
+.ip-ribbon > .ip-plate.is-inline .ip-stripes,
+.ip-tag > .ip-plate.is-inline .ip-stripes {
+  right: 50%;
+  transform: translateX(50%);
+  justify-content: center;
 }
 
-.ip-all-sep {
-  display: block;
-  height: 1px;
-  margin: 18px 0;
-  background: rgba(232, 195, 94, 0.25);
+/* The Council's own forms in the left column wear the preview in their
+   plate's place: centred on the banner's heavy rule, and at the right of a
+   tucked Doctrine, where its figures were. */
+.ip-gov .gov-pay > .ip-plate.is-inline {
+  margin: 0 auto;
 }
 
-.ip-all .ip-card {
-  --ip-nl: 2;
-}
-
-/* --- the full faces: on hover or focus, and in flight ----------------------- */
+/* --- the top forms --------------------------------------------------------- */
 
 .ip-wonder,
 .ip-belief,
 .ip-legacy,
 .ip-tag,
+.ip-deed,
 .ip-ability-card {
   box-sizing: border-box;
   width: 206px;
   color: var(--ink);
+  cursor: pointer;
 }
 
 .ip-name {
@@ -1563,8 +985,9 @@
   white-space: nowrap;
 }
 
-/* A full face's foot: its town or faith at the left, its figures at the right,
-   and the figures on the next lines when they do not fit beside it. */
+/* A top form's foot: its town or faith at the left, its figure at the right.
+   In a full form every figure shows, on the next lines when they do not fit
+   beside it. */
 .ip-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1581,6 +1004,11 @@
   min-width: 0;
 }
 
+.ip-foot > .ip-sub {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 .ip-text {
   margin-top: 4px;
   font-family: var(--face-card-text);
@@ -1592,30 +1020,6 @@
   margin: 0 0 2px;
 }
 
-.ip-fig {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 6px;
-  max-width: 100%;
-  margin-left: auto;
-  font-family: var(--face-card-text);
-  font-size: var(--size-name);
-  font-variant-numeric: lining-nums;
-  font-weight: 700;
-  line-height: 1.05;
-  white-space: nowrap;
-}
-
-/* The whole list: every figure, exact, in the fixed order. */
-.ip-full-list {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 2px 9px;
-  margin-left: auto;
-}
-
 /* A wonder's plate: the picture window, the name, its town and its figure. */
 .ip-wonder {
   overflow: hidden;
@@ -1625,12 +1029,13 @@
   box-shadow: 4px 4px 0 #0e0c10;
 }
 
-/* A wonder's picture window on its full face: exactly 2:1 (the user,
-   2026-11-18: "3:1 is possibly too extreme, maybe 2:1 instead?"), set as a
-   ratio so it holds at any width. It shows the middle band of the 16:9
-   painting the wonder plate shows whole (`wonderWindowNode`). The engraved
-   stand-in draws over hatched paper and scales with the window. On a card
-   on the board the window fills what the card leaves (`.ip-card .ip-window`). */
+/* A wonder's picture window on its piece: exactly 2:1 (the user, 2026-11-18:
+   "3:1 is possibly too extreme, maybe 2:1 instead?"), set as a ratio so it
+   holds at any width and the piece grows to hold it. It shows the middle band
+   of the 16:9 painting the wonder plate shows whole: the painting's full width
+   and the middle 89% of its height (`wonderWindowNode`). The engraved
+   stand-in draws over hatched paper until a painting comes, and scales with
+   the window. */
 .ip-window {
   position: relative;
   aspect-ratio: 2 / 1;
@@ -1671,7 +1076,10 @@
 }
 
 /* A belief's tablet: an arch, the belief's arched window, the name, its faith
-   and its figure. 150 px wide. Its arch and the window's arch have one centre. */
+   and its figure. 150 px wide, the width of its column. Its arch and the
+   window's arch have one centre: the window stands 15 px in from the tablet's
+   sides and top (2 px of border and 13 px of padding), and each radius of the
+   tablet is the window's plus 15 px (75 = 60 + 15 across; 70 = 55 + 15 up). */
 .ip-belief {
   position: relative;
   display: flex;
@@ -1693,7 +1101,8 @@
   height: 46px;
   border: 1.5px solid var(--k);
   border-radius: 50%;
-  background: repeating-conic-gradient(color-mix(in srgb, var(--k) 30%, transparent) 0 6deg, transparent 0 12deg);
+  background:
+    repeating-conic-gradient(color-mix(in srgb, var(--k) 30%, transparent) 0 6deg, transparent 0 12deg);
   color: var(--k);
 }
 
@@ -1703,8 +1112,11 @@
 }
 
 /* A belief's window on its tablet: the Faith sheet's arched window
-   (`beliefWindowNode`, shaped by `.faith-window` in `style.css`). The window
-   wears the piece's ink. */
+   (`beliefWindowNode`, shaped by `.faith-window` in `style.css`), square, so a
+   1:1 vignette shows whole but for the two top corners. It fills the tablet's
+   width inside the padding (120 px). A belief with no vignette holds its drawn
+   mark in a window of the same size, so every tablet is the same height. The
+   window wears the piece's ink. */
 .ip-belief > .faith-window {
   align-self: stretch;
   margin: 0;
@@ -1729,7 +1141,8 @@
   width: 100%;
 }
 
-/* A legacy's medal: the medal, then a ribbon with the name and the figure. */
+/* A legacy's medal: the medal, then a ribbon with the name and the figure. A
+   commission wears it too. */
 .ip-legacy {
   display: flex;
   flex-direction: column;
@@ -1777,11 +1190,40 @@
   margin: 4px 0 0;
 }
 
+/* A bead's or a commission's word sits on its own line under the name. */
 .ip-ribbon .ip-sub {
   display: block;
 }
 
-/* A timed tag: the turns left, the name, where it hangs and its figure. */
+/* An open commission: a dashed ribbon, and its count and bar where a figure would be. */
+.ip-legacy[data-form='open'] .ip-ribbon {
+  border-style: dashed;
+}
+
+.ip-goal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.ip-progress {
+  display: block;
+  align-self: stretch;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(29, 26, 32, 0.16);
+}
+
+.ip-progress i {
+  display: block;
+  height: 100%;
+  background: var(--k, #56505a);
+}
+
+/* A temporary tag: the turns it has left, the name, where it hangs and its figure. */
 .ip-tag {
   position: relative;
   display: flex;
@@ -1837,6 +1279,56 @@
   justify-content: center;
   margin: 4px 0 0;
 }
+
+/* A charter's deed: a toothed top edge in the charter's ink, its seal, the
+   name, what it opens and its figure, which is in no sum. */
+.ip-deed {
+  --ip-zig: polygon(0 6px, 6.25% 0, 12.5% 6px, 18.75% 0, 25% 6px, 31.25% 0, 37.5% 6px, 43.75% 0, 50% 6px, 56.25% 0, 62.5% 6px, 68.75% 0, 75% 6px, 81.25% 0, 87.5% 6px, 93.75% 0, 100% 6px, 100% 100%, 0 100%);
+  padding: 2px;
+  background: var(--k);
+  filter: drop-shadow(4px 4px 0 #0e0c10);
+  clip-path: var(--ip-zig);
+}
+
+.ip-deed-in {
+  padding: 14px 9px 7px;
+  background: var(--ip-paper);
+  clip-path: var(--ip-zig);
+}
+
+.ip-deed-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ip-deed-stamp {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px double var(--k);
+  background: #fbf5e3;
+  color: var(--k);
+}
+
+.ip-deed-stamp svg {
+  width: 70%;
+  height: 70%;
+  color: var(--k);
+  fill: currentColor;
+}
+
+.ip-deed-note {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-family: var(--face-ui);
+  font-size: var(--size-note);
+  line-height: 1.25;
+}
+
+/* An ability's card, for the hover. */
 .ip-ability-card {
   display: flex;
   flex-direction: column;
@@ -1853,230 +1345,7 @@
   margin-top: 4px;
 }
 
-.ip-crest-face {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* A commission's full face: the scroll, its goal and reward, and its foot. */
-.ip-scroll-face {
-  position: relative;
-  box-sizing: border-box;
-  width: 206px;
-  color: var(--ink);
-  filter: drop-shadow(3px 3px 0 #0e0c10);
-  text-align: left;
-}
-
-.ip-scroll-face .ip-scroll-roll {
-  height: 11px;
-  margin: 0 -5px;
-}
-
-.ip-scroll-face-sheet {
-  margin-top: -3px;
-  padding: 9px 9px 10px;
-  border: 1.5px solid var(--k);
-  border-top: 0;
-  background: var(--ip-paper);
-}
-
-.ip-scroll-face.is-met .ip-scroll-roll,
-.ip-scroll-face.is-met .ip-scroll-face-sheet {
-  border-color: var(--gilt, #c8901f);
-}
-
-.ip-scroll-face.is-met .ip-scroll-face-sheet {
-  background: var(--ip-met-ground);
-}
-
-.ip-scroll-face.is-open .ip-scroll-face-sheet {
-  border-style: dashed;
-}
-
-.ip-scroll-line {
-  margin: 4px 0 0;
-  font-family: var(--face-card-text);
-  font-size: var(--size-ui);
-  line-height: 1.2;
-}
-
-.ip-scroll-line > b {
-  margin-right: 3px;
-  color: var(--ink-soft);
-  font-family: var(--face-ui);
-  font-size: var(--size-note);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.ip-scroll-face .ip-sub {
-  white-space: normal;
-}
-
-.ip-scroll-face .ip-progress {
-  margin: 6px 0 0;
-}
-
-/* A charter's full face: the deed. */
-.ip-deed-face {
-  box-sizing: border-box;
-  width: 206px;
-  color: var(--ink);
-  filter: drop-shadow(3px 3px 0 #0e0c10);
-  text-align: left;
-}
-
-.ip-deed-face {
-  padding: 2px;
-  background: var(--k);
-  clip-path: var(--ip-zig);
-}
-
-.ip-deed-face .ip-deed-in {
-  display: block;
-  padding: 14px 9px 9px;
-}
-
-.ip-deed-face .ip-deed-head {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 0;
-}
-
-.ip-deed-face .ip-deed-stamp {
-  width: 34px;
-  height: 34px;
-}
-
-.ip-deed-face .ip-sub {
-  display: block;
-  white-space: normal;
-}
-
-.ip-standing {
-  font-weight: 600;
-}
-
-.ip-deed-pays {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-top: 6px;
-  padding-top: 5px;
-  border-top: 1px dotted rgba(29, 26, 32, 0.4);
-}
-
-.ip-deed-pays small {
-  color: var(--ink-soft);
-  font-family: var(--face-ui);
-  font-size: var(--size-note);
-  line-height: 1.25;
-}
-
-.ip-deed-pays .ip-full-list {
-  margin-left: 0;
-  justify-content: flex-start;
-}
-
-/* A pile's full face: its first tag, and a roster of its members. */
-.ip-pile-face {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 206px;
-}
-
-.ip-roster {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 8px;
-  padding: 6px 9px;
-  border: 1.5px solid rgba(232, 195, 94, 0.8);
-  border-radius: 6px;
-  background: #1e1b22;
-  box-shadow: 4px 4px 0 #0e0c10;
-  color: rgba(247, 242, 225, 0.9);
-  font-family: var(--face-num);
-  font-size: var(--size-note);
-}
-
-.ip-roster div {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 1.5px 0;
-}
-
-.ip-roster div + div {
-  border-top: 1px solid rgba(247, 242, 225, 0.12);
-}
-
-.ip-roster .ip-yf {
-  font-size: var(--size-note);
-}
-
-/* The rows behind "other sources", on the cloth. */
-.ip-sum-face {
-  box-sizing: border-box;
-  width: 260px;
-  padding: 10px 12px;
-  border: 1.5px solid rgba(232, 195, 94, 0.8);
-  border-radius: 6px;
-  background: #1e1b22;
-  box-shadow: 4px 4px 0 #0e0c10;
-  color: rgba(247, 242, 225, 0.92);
-  font-family: var(--face-ui);
-}
-
-.ip-sum-title {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--council-gilt);
-  font-family: var(--face-card-title);
-  font-size: var(--size-name);
-  font-weight: 400;
-}
-
-.ip-sum-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 2px 0;
-  border-bottom: 1px solid rgba(247, 242, 225, 0.12);
-  font-size: var(--size-label);
-}
-
-.ip-sum-face p {
-  margin: 6px 0 0;
-  color: rgba(247, 242, 225, 0.6);
-  font-size: var(--size-note);
-  line-height: 1.3;
-}
-
-/* Where an Order's chair came from, under its face. */
-.ip-order-face {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.ip-face-note {
-  max-width: 220px;
-  margin: 8px 0 0;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: #1e1b22;
-  color: rgba(247, 242, 225, 0.85);
-  font-family: var(--face-ui);
-  font-size: var(--size-label);
-  text-align: center;
-}
-
-/* --- the arrival (frame A3) ---------------------------------------------- */
+/* --- the arrival (frame A3), and a total clicked (frame IH) ---------------- */
 
 [data-form].is-fresh {
   box-shadow:
@@ -2096,7 +1365,192 @@
   }
 }
 
-/* --- the hover ------------------------------------------------------------- */
+#inplay-overlay [data-voice-open] .is-dim {
+  opacity: 0.26;
+}
+
+#inplay-overlay [data-voice-open] .is-lit {
+  box-shadow:
+    0 0 0 2px #e8c35e,
+    0 0 20px rgba(232, 195, 94, 0.75),
+    4px 4px 0 #0e0c10;
+}
+
+/* --- the tray ------------------------------------------------------------- */
+
+.ip-tray {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 240px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  max-height: 58%;
+  padding: 12px 16px 14px;
+  border: 1.5px solid #c8901f;
+  border-radius: 10px;
+  background: rgba(30, 27, 34, 0.97);
+  box-shadow: 0 -14px 26px rgba(20, 16, 24, 0.45);
+}
+
+.ip-tray-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: rgba(239, 230, 205, 0.8);
+  font-family: var(--face-ui);
+  font-size: var(--size-label);
+}
+
+.ip-tray-head b {
+  color: var(--council-gilt);
+  font-family: var(--face-card-title);
+  font-size: var(--size-name);
+  font-weight: 400;
+}
+
+.ip-tray-row {
+  --order-face-width: 186px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 2px 4px 10px;
+  /* Both ways: a tall piece scrolls into view rather than lose its figures. */
+  overflow: auto;
+}
+
+.ip-tray-row > * {
+  flex: none;
+}
+
+.ip-tray-row .order-face {
+  width: 186px;
+}
+
+/* --- the sheet of sources (frame IH) --------------------------------------- */
+
+.ip-breakdown {
+  position: absolute;
+  bottom: 16px;
+  left: 240px;
+  z-index: 40;
+  box-sizing: border-box;
+  width: min(660px, calc(100% - 260px));
+  max-height: 60%;
+  padding: 16px 18px 12px;
+  overflow: auto;
+  border: 1px solid var(--rule, #c9b98f);
+  border-radius: 5px;
+  background: var(--parchment);
+  box-shadow: 0 10px 30px rgba(29, 26, 32, 0.28);
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+}
+
+.ip-bd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ip-bd-head h3 {
+  margin: 0;
+  font-family: var(--face-card-title);
+  font-size: var(--scale-1);
+  font-weight: 600;
+}
+
+.ip-bd-head .of-pay-fig {
+  font-family: var(--face-card-text);
+  font-size: var(--size-heading);
+  font-weight: 700;
+}
+
+.ip-bd-columns {
+  columns: 2 260px;
+  column-gap: 28px;
+}
+
+.ip-bd-section {
+  break-inside: avoid;
+}
+
+.ip-bd-section h4 {
+  margin: 10px 0 2px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(29, 26, 32, 0.3);
+  color: var(--ink-soft);
+  font-family: var(--face-name);
+  font-size: var(--size-label);
+  font-variant: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.ip-bd-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(29, 26, 32, 0.12);
+}
+
+.ip-bd-row .of-pay-fig {
+  font-family: var(--face-num);
+  font-size: var(--size-ui);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ip-bd-row.is-alone {
+  padding-left: 12px;
+  color: var(--ink-soft);
+}
+
+.ip-bd-label small {
+  color: var(--ink-soft);
+  font-size: var(--size-note);
+}
+
+.ip-bd-alone {
+  margin: 4px 0 2px 12px;
+  color: var(--ink-soft);
+  font-size: var(--size-note);
+  line-height: 1.3;
+}
+
+.ip-bd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.ip-bd-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ip-bd-close {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* --- the full text on hover or focus ----------------------------------------- */
 
 #inplay-overlay .ip-preview {
   z-index: 60;
@@ -2106,7 +1560,7 @@
   cursor: default;
 }
 
-/* The government lifts its banner larger than the card holds it, at the
+/* The government lifts its banner larger than the column holds it, at the
    Council's lifted size (`statecraftScreen.css`). */
 #inplay-overlay .ip-preview .gov-banner.is-lifted {
   --gov-width: 280px;
@@ -2128,21 +1582,110 @@
   width: 150px;
 }
 
+/* --- a large window: 1600 px wide and above -------------------------------- */
+
+/* The role tokens set the type one step larger here (`style.css`, a base of
+   18 px for 16). The columns, the edges and the forms take the same step
+   (18 / 16), so a name has the room it has at a smaller window and every
+   piece keeps its shape. */
+@media (min-width: 1600px) {
+  #inplay-overlay .inplay-sheet {
+    --ip-gap: clamp(16px, calc((100vw - 48px - 241px - 3 * 232px - 2 * 169px) / 5), 40px);
+  }
+
+  #inplay-overlay .ip-left {
+    width: 241px;
+  }
+
+  #inplay-overlay .ip-gov {
+    --council-gov-w: 225px;
+    width: 225px;
+  }
+
+  #inplay-overlay .ip-stack {
+    --ip-w: 232px;
+  }
+
+  #inplay-overlay .ip-stack[data-stack='beliefs'],
+  #inplay-overlay .ip-stack[data-stack='legacies'] {
+    --ip-w: 169px;
+  }
+
+  /* A stack under another takes its column's width. */
+  #inplay-overlay .ip-stack.is-under {
+    --ip-w: inherit;
+  }
+
+  #inplay-overlay .ip-edge {
+    min-height: 52px;
+  }
+
+  #inplay-overlay .ip-empty {
+    height: 52px;
+  }
+
+  #inplay-overlay .ip-wonder,
+  #inplay-overlay .ip-tag,
+  #inplay-overlay .ip-deed,
+  #inplay-overlay .ip-ability-card {
+    width: 232px;
+  }
+
+  /* The tablet's arch keeps one centre with its window's (75 = 60 + 15 at
+     150 px wide; at 169 px the window is 139 wide, so 85 across and 79 up). */
+  #inplay-overlay .ip-belief {
+    width: 169px;
+    border-radius: 85px 85px 5px 5px / 79px 79px 5px 5px;
+  }
+
+  #inplay-overlay .ip-legacy {
+    width: 169px;
+  }
+
+  #inplay-overlay .ip-medal {
+    width: 68px;
+    height: 68px;
+  }
+
+  #inplay-overlay .ip-medal .ip-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  #inplay-overlay .ip-seal {
+    width: 32px;
+    height: 32px;
+  }
+
+  #inplay-overlay .ip-seal .ip-mark {
+    width: 19px;
+    height: 19px;
+  }
+
+  #inplay-overlay .ip-stripes {
+    height: 4px;
+  }
+
+  #inplay-overlay .ip-plate.is-inline .ip-stripes i {
+    width: 12px;
+  }
+
+  #inplay-overlay .ip-tray,
+  #inplay-overlay .ip-breakdown {
+    left: 267px;
+  }
+
+  #inplay-overlay .ip-tray-row {
+    --order-face-width: 209px;
+  }
+
+  #inplay-overlay .ip-tray-row .order-face {
+    width: 209px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-form].is-fresh {
-    animation: none;
-  }
-
-  .ip-card {
-    transition: none;
-  }
-
-  .ip-card:hover,
-  .ip-card:focus-visible {
-    transform: none;
-  }
-
-  #inplay-overlay .inplay-sheet {
     animation: none;
   }
 }

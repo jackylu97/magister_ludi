@@ -1,9 +1,10 @@
 /**
  * **The In play screen's pieces and figures** (stage 3 of the Council and In
  * play board, `docs/plans/ui-critique-2026-10-16.md`, from "Two tabs" to "The
- * Council and In play board is approved"). Core tier, on a short game dressed
- * with one piece of every kind (`inPlayHelpers.ts`). The slow file plays a long
- * game and checks every piece the bots come to hold.
+ * Council and In play board is approved"; the stacks again since 2026-11-29,
+ * `docs/flags.md`, "In play: back to the stacks of cards"). Core tier, on a
+ * short game dressed with one piece of every kind, and with commissions and a
+ * charter (`inPlayHelpers.ts`). `inPlayMature.test.ts` checks a later empire.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -11,8 +12,11 @@ import { describe, expect, it } from 'vitest';
 import { BUILDING_IDS, type BuildingId, isWonder } from '../../src/sim/buildingData';
 import { cardImpactWorlds } from '../../src/sim/cardImpact';
 import type { WonderCompletion } from '../../src/sim/cities';
+import type { OrderId } from '../../src/sim/statecraftData';
 import { TRIUMPH_IDS, triumphDef } from '../../src/sim/triumphData';
 import type { TriumphAward } from '../../src/sim/triumphs';
+import { roundYield } from '../../src/sim/yieldFormat';
+import { COUNCIL_VOICES } from '../../src/ui/councilTotals';
 import { wonderPlateReading, wonderTriumphPairs } from '../../src/ui/wonderPlate';
 import { isTechId } from '../../src/sim/techData';
 import { bumpRevision } from '../../src/sim/state';
@@ -21,10 +25,11 @@ import { readEmpire } from '../../src/sim/readings';
 import { renownPerTurn } from '../../src/sim/renown';
 import {
   BREAKDOWN_WORDS,
+  IN_PLAY_COLUMNS,
   IN_PLAY_STACKS,
-  STACK_GROUP,
   allPieces,
   arrivalsOnTop,
+  charterPlate,
   createInPlayArrivals,
   inPlayBreakdown,
   inPlayCount,
@@ -35,6 +40,8 @@ import {
   stackPieces,
 } from '../../src/ui/inPlayPieces';
 import {
+  DEEDS,
+  boardWithDeeds,
   booksAgainstStamp,
   dressedBoard,
   inPlayFixture,
@@ -44,6 +51,7 @@ import {
 } from './inPlayHelpers';
 
 const board = (): ReturnType<typeof dressedBoard> => dressedBoard(inPlayFixture('opening'));
+const deeds = (): ReturnType<typeof boardWithDeeds> => boardWithDeeds(inPlayFixture('opening'));
 
 describe('what is in each stack comes from the rules’ own walk', () => {
   it('places every entry of the walk on the screen, or it is a technology', () => {
@@ -54,16 +62,22 @@ describe('what is in each stack comes from the rules’ own walk', () => {
     }
   });
 
-  it('lays out a stack for each kind, the crest and the government column, with one of every piece', () => {
-    const layout = inPlayLayout(board(), 0);
+  it('lays out seven stacks, the crest and the government column, with one of every piece', () => {
+    const layout = inPlayLayout(deeds(), 0);
     expect(layout.stacks.map((stack) => stack.id)).toEqual([...IN_PLAY_STACKS]);
-    // Each stack sits in its group: the council, Standing or Temporary.
-    for (const stack of layout.stacks) expect(stack.group, stack.id).toBe(STACK_GROUP[stack.id]);
     const forms = new Set(layout.stacks.flatMap((stack) => stack.entries.map((entry) => entry.form)));
-    for (const form of ['wonder', 'belief', 'legacy', 'timed']) expect(forms, form).toContain(form);
+    for (const form of ['wonder', 'belief', 'legacy', 'timed', 'commission', 'open', 'charter']) expect(forms, form).toContain(form);
     expect(layout.crest).toHaveLength(2);
     expect(layout.leader).toBe('Pachacuti');
     expect(layout.government[0]!.form).toBe('government');
+  });
+
+  it('sets the seven stacks in the five columns of before, Charters under Wonders and Commissions under Legacies', () => {
+    expect(IN_PLAY_COLUMNS.map((column) => column[0])).toEqual(['council', 'wonders', 'beliefs', 'legacies', 'temporary']);
+    expect(IN_PLAY_COLUMNS.find((column) => column[0] === 'wonders')).toEqual(['wonders', 'charters']);
+    expect(IN_PLAY_COLUMNS.find((column) => column[0] === 'legacies')).toEqual(['legacies', 'commissions']);
+    // Every stack once, and the reading order is down each column, then across.
+    expect(IN_PLAY_COLUMNS.flat()).toEqual([...IN_PLAY_STACKS]);
   });
 
   it('shows one Assembly Hall for the council chair and leaves local buildings to their towns', () => {
@@ -93,7 +107,7 @@ describe('what is in each stack comes from the rules’ own walk', () => {
     });
     bumpRevision(state);
     const visible = (seat: number) => inPlayLayout(state, seat).stacks
-      .find(stack => stack.id === 'timed')!.entries.some(entry => entry.card === 'theKontor');
+      .find(stack => stack.id === 'temporary')!.entries.some(entry => entry.card === 'theKontor');
     expect(visible(0)).toBe(false);
     town.ownerId = 1;
     bumpRevision(state);
@@ -104,18 +118,81 @@ describe('what is in each stack comes from the rules’ own walk', () => {
   });
 
   it('puts the temporary piece that ends first on top, with the turn it ends on', () => {
-    const temporary = inPlayLayout(board(), 0).stacks.find((stack) => stack.id === 'timed')!.entries;
+    const temporary = inPlayLayout(board(), 0).stacks.find((stack) => stack.id === 'temporary')!.entries;
     expect(temporary.length).toBeGreaterThanOrEqual(2);
     const ends = temporary.map((entry) => entry.endsTurn!);
     expect(ends).toEqual([...ends].sort((a, b) => a - b));
   });
 
-  it('counts everything the screen draws for the door, and an empty chair is not one', () => {
-    const layout = inPlayLayout(board(), 0);
-    const pieces = [...layout.government, ...layout.stacks.flatMap((stack) => stack.entries)];
-    expect(pieces.some((entry) => entry.form === 'chair')).toBe(false);
-    expect(layout.emptyChairs.every((entry) => entry.form === 'chair' && entry.piece === null)).toBe(true);
-    expect(inPlayCount(layout)).toBe(pieces.length);
+  it('counts the pieces in the stacks for the door, and an empty chair is not one', () => {
+    for (const state of [board(), deeds()]) {
+      const layout = inPlayLayout(state, 0);
+      const pieces = layout.stacks.flatMap((stack) => stack.entries).filter((entry) => entry.form !== 'chair');
+      expect(inPlayCount(layout)).toBe(pieces.length);
+    }
+  });
+});
+
+describe('commissions and charters (the ruling of 2026-11-25: the screen shows those an empire holds)', () => {
+  it('shows every met commission, then every open one, in the Commissions stack', () => {
+    const layout = inPlayLayout(deeds(), 0);
+    const commissions = layout.stacks.find((stack) => stack.id === 'commissions')!.entries;
+    const met = commissions.filter((entry) => entry.form === 'commission').map((entry) => entry.card);
+    const open = commissions.filter((entry) => entry.form === 'open').map((entry) => entry.card);
+    // The newest met first: the one paid once was met after the lasting one.
+    expect(met).toEqual([DEEDS.once, DEEDS.lasting]);
+    expect(open).toEqual(expect.arrayContaining([...DEEDS.open]));
+    // The met ones come before the open ones.
+    const firstOpen = commissions.findIndex((entry) => entry.form === 'open');
+    expect(commissions.slice(firstOpen).every((entry) => entry.form === 'open')).toBe(true);
+    // A reward that lasts is a piece of the walk; one paid once and an open one are shown with no piece.
+    expect(commissions.find((entry) => entry.card === DEEDS.lasting)!.piece).toEqual({ kind: 'commission', card: DEEDS.lasting });
+    expect(commissions.find((entry) => entry.card === DEEDS.once)!.piece).toBeNull();
+    for (const entry of commissions.filter((one) => one.form === 'open')) expect(entry.piece, entry.key).toBeNull();
+    // No commission stays in Legacies.
+    const legacies = layout.stacks.find((stack) => stack.id === 'legacies')!.entries;
+    expect(legacies.every((entry) => entry.form === 'legacy')).toBe(true);
+  });
+
+  it('shows every charter held in the Charters stack, saying what it opens, with no piece', () => {
+    const layout = inPlayLayout(deeds(), 0);
+    const charters = layout.stacks.find((stack) => stack.id === 'charters')!.entries;
+    expect(charters.map((entry) => entry.card)).toEqual([DEEDS.charter]);
+    expect(charters[0]!.piece).toBeNull();
+    expect(charters[0]!.sub).toMatch(/^opens /);
+    expect(missingFromInPlay(deeds(), 0)).toEqual([]);
+  });
+
+  it('gives a charter what its building or technology pays as its figure, and puts it in no sum', () => {
+    const state = deeds();
+    const layout = inPlayLayout(state, 0);
+    const reading = readInPlay(state, 0, layout);
+    const key = `charter:${DEEDS.charter}`;
+    const own = charterPlate(state, 0, DEEDS.charter as OrderId);
+    expect(reading.plates.get(key)).toEqual(own.plate);
+    // The Chapel in the first town pays: the figure is not empty.
+    expect(own.plate.length).toBeGreaterThan(0);
+    // In no sum: no piece, so not in the totals or its stack's total, and no row of the sheet.
+    expect(allPieces(layout).some((piece) => JSON.stringify(piece).includes(DEEDS.charter))).toBe(false);
+    for (const voice of COUNCIL_VOICES) {
+      expect(reading.stacks.charters[voice], voice).toBe(0);
+      const sheet = inPlayBreakdown(state, 0, layout, reading, voice);
+      expect(sheet.lit.has(key), voice).toBe(false);
+      const rows = sheet.sections.flatMap((section) => section.rows.map((row) => row.label));
+      expect(rows, voice).not.toContain(layout.stacks.find((stack) => stack.id === 'charters')!.entries[0]!.name);
+    }
+  });
+
+  it('reads a lasting commission into its stack’s total, and a reward paid once not at all', () => {
+    const state = deeds();
+    const layout = inPlayLayout(state, 0);
+    const reading = readInPlay(state, 0, layout);
+    expect(stackPieces(layout, 'commissions')).toEqual([{ kind: 'commission', card: DEEDS.lasting }]);
+    expect(reading.plates.has(`commission:${DEEDS.once}`)).toBe(false);
+    for (const entry of layout.stacks.find((stack) => stack.id === 'commissions')!.entries) {
+      if (entry.piece === null) continue;
+      expect(totalsWithoutGap(state, 0, entry.key), entry.key).toBeLessThan(1e-6);
+    }
   });
 });
 
@@ -203,6 +280,19 @@ describe('every figure is one reading by the card stamp’s method', () => {
 describe('a total clicked: the sheet of sources', () => {
   it('adds up to the empire’s own figure, for the six yields and both meters', () => {
     for (const sum of sheetSums(board(), 0)) expect(sum.rows, sum.voice).toBe(sum.empire);
+    for (const sum of sheetSums(deeds(), 0)) expect(sum.rows, sum.voice).toBe(sum.empire);
+  });
+
+  it('puts the head’s own figure on the line for everything in play', () => {
+    const state = deeds();
+    const layout = inPlayLayout(state, 0);
+    const reading = readInPlay(state, 0, layout);
+    for (const voice of COUNCIL_VOICES) {
+      const sheet = inPlayBreakdown(state, 0, layout, reading, voice);
+      const together = sheet.sections[0]!.rows[0]!;
+      expect(together.label, voice).toBe(BREAKDOWN_WORDS.together);
+      expect(together.amount, voice).toBe(roundYield(reading.total[voice]));
+    }
   });
 
   it('rounds a list to a total, moving no row by more than one', () => {
@@ -220,7 +310,7 @@ describe('a total clicked: the sheet of sources', () => {
 describe('the wonder plate’s reading (frame A1)', () => {
   it('reads a wonder the seat holds: its piece, what it pays each turn, its town and the turn', () => {
     const state = board();
-    const wonders = inPlayLayout(state, 0).stacks.find((stack) => stack.id === 'wonder')!.entries;
+    const wonders = inPlayLayout(state, 0).stacks.find((stack) => stack.id === 'wonders')!.entries;
     const piece = wonders.find((entry) => entry.form === 'wonder')!;
     const reading = wonderPlateReading(state, 0, piece.card as BuildingId, piece.cityId!, 74)!;
     expect(reading.entry.key).toBe(piece.key);
@@ -239,7 +329,7 @@ describe('the wonder plate’s reading (frame A1)', () => {
 
   it('carries the Triumph it is handed as its renown line, and none without one', () => {
     const state = board();
-    const piece = inPlayLayout(state, 0).stacks.find((stack) => stack.id === 'wonder')!.entries.find((entry) => entry.form === 'wonder')!;
+    const piece = inPlayLayout(state, 0).stacks.find((stack) => stack.id === 'wonders')!.entries.find((entry) => entry.form === 'wonder')!;
     const award = { id: MARVEL, name: triumphDef(MARVEL).name, pays: 12.5, family: null, playerId: 0, turn: 74 } as TriumphAward;
     expect(wonderPlateReading(state, 0, piece.card as BuildingId, piece.cityId!, 74, award)!.triumph).toEqual({ name: award.name, pays: 12.5 });
     expect(wonderPlateReading(state, 0, piece.card as BuildingId, piece.cityId!, 74)!.triumph).toBeNull();
@@ -296,7 +386,7 @@ describe('the arrival', () => {
   });
 
   it('puts the arrivals on top of their stack, in the order they came', () => {
-    const wonders = inPlayLayout(board(), 0).stacks.find((stack) => stack.id === 'wonder')!.entries;
+    const wonders = inPlayLayout(board(), 0).stacks.find((stack) => stack.id === 'wonders')!.entries;
     const last = wonders[wonders.length - 1]!;
     expect(arrivalsOnTop(wonders, new Set([last.key]))[0]!.key).toBe(last.key);
     expect(arrivalsOnTop(wonders, new Set()).map((entry) => entry.key)).toEqual(wonders.map((entry) => entry.key));
