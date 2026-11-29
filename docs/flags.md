@@ -4586,3 +4586,11 @@ The user, 2026-11-27, after a review of the 13 kinds: "lets remove beads. follow
 - Ruled: the Followers census is drawn only from age III on.
 - Ruled: three new kinds: all yields from cards, land held, and wonders held.
 - Ruled: the empire at the head gains 5 renown times the world's age.
+
+### In play: back to the stacks of cards (ruled 2026-11-29)
+
+The user, 2026-11-29: "i'm sorry to do this, but i think i like the old in-play layout better. Could we revert to the stacks of cards layout again? lets have it exactly as it was before, except with our new yield previews"
+
+- Ruled: the In play screen returns to the layout it had before the rebuild of 2026-11-26 (commit `e0c603d4`): the columns of stacked cards, exactly as they were at `e0c603d4^`.
+- Ruled: one thing stays from the rebuild: the yield preview on each object (one headline figure on the pay plate at the foot, with thin stripes on the foot edge for the other yields).
+- The three groups (Standing, The council, Temporary), the full screen view with tabs and the sorting by a press on a total go with the rebuilt layout.
