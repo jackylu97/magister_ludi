@@ -273,13 +273,17 @@ describe('build stage 3 (the user: "lets proceed")', () => {
     expect(LEADER_STEP_WORDS.title).toBe('Choose your leader');
     expect(HTML).toContain('Choose your leader');
     expect(HTML).not.toContain('Choose your civ');
-    const select = uiSource('leaderSelect.ts');
-    const row = braceBody(select, '  function drawRow(');
-    expect(row).toContain("element('span', 'leader-name', name)");
-    expect(row).toContain("element('span', 'leader-face-id', line)");
+    // The list (R3 of the new game mock-ups, 2026-12-02): each leader's
+    // pennant and full name on one line. No portrait and no colour words in the
+    // list; the people are printed under the name in the facts beside it.
+    const step = uiSource('leaderStep.ts');
+    const row = braceBody(step, '  function rowNode(');
+    expect(row).toContain("element('span', 'ng-leader-name', name)");
     expect(row).not.toContain('colorWords');
-    expect(braceBody(select, '  function render(')).toContain('face.people');
+    expect(row).not.toContain('Portrait');
+    expect(braceBody(step, '  function drawDetail(')).toContain('face.people');
     // The window is one function, which the flair gallery draws too.
+    const select = uiSource('leaderSelect.ts');
     expect(select).toContain('export function leaderPortraitNode(');
     for (const words of Object.values(LEADER_STEP_WORDS)) {
       if (typeof words === 'string') expect(words).not.toMatch(/\d|—/);

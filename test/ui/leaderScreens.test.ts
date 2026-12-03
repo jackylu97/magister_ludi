@@ -16,17 +16,29 @@
  *     lines** a face and names what opens each unique; the chosen figure lands
  *     in the config with the rivals behind it;
  *   · the draft is **gone** — no sheet, no overlay, no command, no blocker;
- *   · the leader sheet is the record of what your civ does: both rules with the
- *     ledger's own lines under them, both uniques with their open-or-coming
- *     state, and the towns the figure founds;
- *   · the sheet is on the shell and in the disposal register;
+ *   · the leader plate (L2 of the new game mock-ups, 2026-12-02) is the record
+ *     of what your civ does: both abilities with "This turn" figures equal to
+ *     the books' own lines, both uniques with their open-or-coming state from
+ *     the simulation, and the next town;
+ *   · the plate is on the shell and in the disposal register;
+ *   · the parts the plate and the leader step share say what the Compendium
+ *     says;
  *   · no surface prints a raw `[[`.
  */
 
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../sim/newGameHelpers';
 
-import { foundCityAt } from '../../src/sim/cities';
+import { foundCityAt, nextCityName } from '../../src/sim/cities';
+import { readEmpire, readMeter } from '../../src/sim/readings';
+import { compendiumSections } from '../../src/ui/compendium';
+import {
+  LEADER_CARD_WORDS,
+  PLATE_CLAUSE_BUDGET,
+  STEP_CLAUSE_BUDGET,
+  leaderUniqueCard,
+  thisTurnText,
+} from '../../src/ui/leaderCards';
 import { getTileAt } from '../../src/sim/map';
 import { buildingDef } from '../../src/sim/buildingData';
 import { unitDef } from '../../src/sim/unitData';
@@ -51,12 +63,11 @@ import {
 import {
   LEADER_PLAIN_SEAT,
   LEADER_SOURCE_WORD,
-  LEADER_UNIQUE_OPEN,
-  LEADER_UNIQUE_OPEN_GROUND,
   foldLeaderLedger,
+  foldThisTurn,
   leaderAbilityRows,
-  leaderCityRows,
   leaderLedgerLines,
+  leaderNextTown,
   leaderUniqueRows,
 } from '../../src/ui/leaderSheet';
 import { DEFAULT_SEATS, rosterFor } from '../../src/ui/gameSetup';
@@ -271,7 +282,7 @@ describe('the new game screen', () => {
     expect(source).not.toContain('Math.random');
   });
 
-  it('is wired into the config and repainted on every showing of the landing', () => {
+  it('is wired into the config and drawn again on every showing of the landing', () => {
     const main = uiSource('main.ts');
     expect(main).toContain('players: seatLeaders(');
     expect(main).toContain('leaderSelect.chosen,');
@@ -324,10 +335,30 @@ describe("the leaders' draft", () => {
   });
 });
 
-// --- 3 · your civ ------------------------------------------------------------
+// --- 3 · your civ: the leader plate -------------------------------------------
 
-describe('the leader sheet', () => {
-  it('lists both rules with the empire’s own lines under them', () => {
+/** A two-seat game under one leader as seat 0, both capitals founded. */
+function benchFor(leader: LeaderId, seed = 11) {
+  const rival = LEADER_IDS.find((id) => id !== leader)!;
+  const g = createGame({
+    seed,
+    sizeName: 'duel',
+    players: [
+      { name: 'Ada', color: '#d4502e', isHuman: true, leader },
+      { name: 'Bors', color: '#3a7fe8', leader: rival },
+    ],
+  });
+  for (const playerId of [0, 1]) {
+    const settler = g.state.units.find(
+      (unit) => unit.ownerId === playerId && unitDef(unit.type).foundsCity,
+    )!;
+    foundCityAt(g.state, playerId, getTileAt(g.state.map, settler.col, settler.row)!);
+  }
+  return g;
+}
+
+describe('the leader plate', () => {
+  it('lists both abilities with the empire’s own lines under them', () => {
     const g = bench();
     const rows = leaderAbilityRows(g.state, 0);
     const def = leaderDef(FIRST);
@@ -358,13 +389,52 @@ describe('the leader sheet', () => {
     }
   });
 
+  it('prints "This turn" figures equal to the books’ own readings, for every leader', () => {
+    // The figures are gathered from `readEmpire` and `readMeter`, never priced
+    // here (rule 5). Read the books again, independently, and compare.
+    let paying = 0;
+    for (const leader of LEADER_IDS) {
+      const g = benchFor(leader);
+      const reading = readEmpire(g.state, 0);
+      const def = leaderDef(leader);
+      for (const row of leaderAbilityRows(g.state, 0)) {
+        const expected: Record<string, number> = {};
+        const lines = [...reading.towns.flatMap((town) => town.reading.lines), ...reading.lines];
+        for (const line of lines) {
+          if (line.card !== row.id) continue;
+          for (const key of ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const) {
+            const value = (line as unknown as Record<string, number>)[key] ?? 0;
+            if (value !== 0) expected[key] = (expected[key] ?? 0) + value;
+          }
+        }
+        const label = `${LEADER_SOURCE_WORD} · ${def.abilities.find((ability) => ability.id === row.id)!.name}`;
+        for (const meter of ['happiness', 'authority'] as const) {
+          for (const entry of readMeter(g.state, 0, meter).entries) {
+            if (entry.source === label && entry.value !== 0) expected[meter] = (expected[meter] ?? 0) + entry.value;
+          }
+        }
+        const shown = Object.fromEntries(foldThisTurn(row.lines).map((part) => [part.key, part.value]));
+        const wanted = Object.fromEntries(Object.entries(expected).filter(([, value]) => value !== 0));
+        expect(shown, `${leader} · ${row.id}`).toEqual(wanted);
+        if (Object.keys(shown).length > 0) paying += 1;
+      }
+    }
+    // Not a test of nothing: some ability pays in the first turns.
+    expect(paying).toBeGreaterThan(0);
+    // An ability that pays nothing says so in plain words, and a figure is a
+    // signed number and a word.
+    expect(LEADER_CARD_WORDS.nothingYet).toBe('Nothing yet');
+    expect(thisTurnText({ key: 'gold', value: 9 })).toBe('+9 gold');
+    expect(thisTurnText({ key: 'happiness', value: 2 })).toBe('+2 happiness');
+    // The plate draws the line from the fold, and from nothing else.
+    expect(uiSource('leaderSheet.ts')).toContain('abilityNode(row, foldThisTurn(row.lines))');
+  });
+
   it('lists both uniques with the simulation’s own open-or-coming state', () => {
     const g = bench();
     const rows = leaderUniqueRows(g.state, 0);
     const def = leaderDef(FIRST);
-    // **The second row is whichever kind the sheet names** (batch L8) — this
-    // seat's figure keeps his in the fields, which is why the sheet may not
-    // assume a hall.
+    // **The second row is whichever kind the sheet names** (batch L8).
     const second = def.improvement ?? def.building!;
     expect(rows.map((row) => row.id)).toEqual([def.unit, second]);
     expect(rows.map((row) => row.kind)).toEqual([
@@ -380,8 +450,8 @@ describe('the leader sheet', () => {
       // The gate is asked of the simulation, never re-derived here.
       expect(row.open).toBe(open(0, row));
       expect(row.word).toBe(LEADER_ROW_WORD[row.kind]);
-      const yours = row.kind === 'improvement' ? LEADER_UNIQUE_OPEN_GROUND : LEADER_UNIQUE_OPEN;
-      expect(row.note).toBe(row.open ? yours : `Not yet — it comes ${row.opens}.`);
+      // The plate's line: the approved words.
+      expect(row.note).toBe(row.open ? 'You can build it now' : `Opens ${row.opens}`);
       // A "coming at" sentence names the opening and carries no numeral.
       if (!row.open) expect(stripRefs(row.note)).not.toMatch(/[0-9]/);
     }
@@ -389,13 +459,13 @@ describe('the leader sheet', () => {
     for (const row of rows) expect(open(1, row)).toBe(false);
   });
 
-  it('lists the towns the figure founds, in order, with the standing ones marked', () => {
+  it('names the next town the simulation will found', () => {
     const g = bench();
-    const rows = leaderCityRows(g.state, 0);
-    expect(rows.map((row) => row.name)).toEqual([...leaderDef(FIRST).cities]);
-    // The capital founded on the bench wears the first name on the list.
-    expect(rows[0]!.founded).toBe(true);
-    expect(rows.filter((row) => row.founded)).toHaveLength(1);
+    expect(leaderNextTown(g.state, 0)).toBe(nextCityName(g.state, 0));
+    // The capital founded on the bench wears the first name on the list, so the
+    // next town is the second.
+    expect(leaderNextTown(g.state, 0)).toBe(leaderDef(FIRST).cities[1]);
+    expect(LEADER_CARD_WORDS.nextTown).toBe('Your next town');
   });
 
   it('pins the class word against the evaluator’s own table', () => {
@@ -406,7 +476,7 @@ describe('the leader sheet', () => {
     expect(uiSource('leaderSheet.ts')).toContain('isUnlocked(state, playerId, row.kind, row.id)');
   });
 
-  it('answers a seat under no figure with a sentence rather than a blank page', () => {
+  it('answers a seat under no leader with a sentence rather than a blank page', () => {
     const g = createGame({
       seed: 3,
       sizeName: 'duel',
@@ -417,7 +487,7 @@ describe('the leader sheet', () => {
     });
     expect(leaderAbilityRows(g.state, 0)).toEqual([]);
     expect(leaderUniqueRows(g.state, 0)).toEqual([]);
-    expect(leaderCityRows(g.state, 0)).toEqual([]);
+    expect(leaderNextTown(g.state, 0)).toBeNull();
     expect(leaderLedgerLines(g.state, 0)).toEqual([]);
     expect(LEADER_PLAIN_SEAT).not.toMatch(/[0-9]/);
     expect(uiSource('leaderSheet.ts')).toContain('LEADER_PLAIN_SEAT');
@@ -426,7 +496,7 @@ describe('the leader sheet', () => {
 
 // --- 4 · the furniture -------------------------------------------------------
 
-describe('the sheet’s furniture', () => {
+describe('the plate’s furniture', () => {
   it('builds on the shell and hands the keyboard back to the door', () => {
     expect(uiSource('leaderSheet.ts')).toContain('createModalShell({');
     expect(uiSource('leaderSheet.ts')).toContain('trigger,');
@@ -434,38 +504,37 @@ describe('the sheet’s furniture', () => {
     expect(uiSource('main.ts')).toContain("trigger: requireElement<HTMLButtonElement>('drawer-leader'),");
   });
 
-  it('wears the overlay class the cap rule reads, and is hidden at rest', () => {
+  it('is a plate over the board, hidden at rest, and closes on the ×, Escape and the ground', () => {
     const html = uiSource('index.html');
     const at = html.indexOf('id="leader-overlay"');
     expect(at).toBeGreaterThan(0);
-    const block = html.slice(at, at + 400);
-    expect(block).toContain('class="statecraft-overlay"');
+    const block = html.slice(at, html.indexOf('</div>', html.indexOf('</div>', at) + 1));
+    expect(block).toContain('class="leader-plate-overlay"');
     expect(block).toContain('hidden');
+    expect(block).toContain('id="leader-close"');
+    expect(block).toContain('<div id="leader-body" class="leader-plate"></div>');
+    // Not a parchment sheet: the board keeps moving behind it.
+    expect(block).not.toContain('statecraft-overlay');
+    // The shell closes on a press whose target is the overlay itself, so every
+    // layer between the overlay and the paper lets a press through.
+    const css = uiSource('leaderPlate.css');
+    const plate = css.slice(css.indexOf('.leader-plate {'));
+    expect(plate.slice(0, plate.indexOf('}'))).toContain('pointer-events: none;');
+    for (const taker of ['.lp-paper {', '.lp-centre {', '.lp-under {']) {
+      const rule = css.slice(css.indexOf(taker));
+      expect(rule.slice(0, rule.indexOf('}')), taker).toContain('pointer-events: auto;');
+    }
+    expect(uiSource('modalShell.ts')).toContain('if (event.target === overlay) close();');
   });
 
-  it('fits the window: its body scrolls inside the sheet, and the × stays in the head (batch SS9b)', () => {
-    // The user, 2026-11-17: "the leader screen could use some work, it's too
-    // large and gets cut off currently". The paper's cap kept the sheet inside
-    // the window but nothing in it scrolled, so the towns ran under its foot.
-    const css = uiSource('style.css');
-    expect(css).toContain('#leader-overlay .leader-body {\n  overflow-y: auto;');
-    // The sheet's own class carries its width, so the cap stays the paper's
-    // one rule (`religionScreen.test.ts`, "the paper").
-    expect(css).not.toContain('#leader-overlay .statecraft-sheet {');
-    const html = uiSource('index.html');
-    expect(html).toContain('<div class="statecraft-sheet leader-sheet">');
-    expect(html).toContain('<div id="leader-body" class="statecraft-body leader-body"></div>');
-    const sheet = html.slice(html.indexOf('id="leader-overlay"'), html.indexOf('id="leader-body"'));
-    expect(sheet).toContain('id="leader-close"');
-    // More compact: the two rules and the two uniques side by side, as ruled
-    // sections rather than boxes.
+  it('draws the L2 layout from the shared parts', () => {
     const code = uiSource('leaderSheet.ts');
-    expect(code).toContain("const rules = element('div', 'leader-pair');");
-    expect(code).toContain("const uniques = element('div', 'leader-pair');");
-    expect(css).toMatch(/\.leader-hold \{\n  padding: 10px 0;\n  border-top: 1px solid var\(--rule\);/);
-    // The figures wear the drawn yield marks, not the glyph table's emoji.
-    expect(code).toContain("yieldFigure('td', 'num leader-ledger-figure', lineFigure(line))");
-    expect(code).toContain('setYieldText(node, text);');
+    expect(code).toContain("trip.append(plateRibbonNode('band'));");
+    expect(code).toContain("const left = element('div', 'lp-wing is-left');");
+    expect(code).toContain("const right = element('div', 'lp-wing is-right');");
+    expect(code).toContain('leaderArchNode(face,');
+    expect(code).toContain('deckRowNode(face)');
+    expect(code).toContain('leaderUniqueCard(row, PLATE_CLAUSE_BUDGET)');
   });
 
   it('registers in the disposal register and nowhere by name', () => {
@@ -476,15 +545,59 @@ describe('the sheet’s furniture', () => {
     expect(main).toContain("screens.register(held('leader', 'screen', () => leaderSheet));");
   });
 
-  it('puts the seat’s own charge on the empire panel, and the sheet behind its Leader row and L', () => {
-    // The dock's Leader button wore the charge until batch UX3; the corner
-    // panel's banner wears it now, and the panel's Leader row opens the sheet.
+  it('puts the seat’s own charge on the empire panel, and the plate behind its Leader row and L', () => {
     const drawer = uiSource('empireDrawer.ts');
     expect(drawer).toContain('heraldryFor(glance.playerId, player?.charge, player?.leader)');
     expect(drawer).toContain("leaderRow.addEventListener('click', () => options.openLeader(), { signal });");
     const main = uiSource('main.ts');
     expect(main).toContain('openLeader: () => leaderSheet?.open(),');
     expect(main).toContain('onToggleLeader: () => leaderSheet?.toggle(),');
+  });
+});
+
+// --- 4b · the shared parts ------------------------------------------------------
+
+describe('the parts the leader step and the plate share', () => {
+  const book = compendiumSections().flatMap((section) => section.entries);
+
+  it('prints each unique’s clauses from its own Compendium page, cut to a budget', () => {
+    for (const face of leaderFaces()) {
+      for (const row of face.uniques) {
+        for (const budget of [STEP_CLAUSE_BUDGET, PLATE_CLAUSE_BUDGET]) {
+          const card = leaderUniqueCard(row, budget);
+          const page = book.find((entry) => entry.id === card.entry);
+          expect(page, card.entry).toBeDefined();
+          const pageTexts = page!.clauses.map((clause) => clause.text);
+          // Every printed clause is a line of the page, in the page's order.
+          let last = -1;
+          for (const clause of card.clauses) {
+            const at = pageTexts.indexOf(clause.text);
+            expect(at, `${card.entry}: ${clause.text}`).toBeGreaterThan(last);
+            last = at;
+            // Never the opening line: the eyebrow or the state line says it.
+            expect(stripRefs(clause.text).startsWith('Unlocked ')).toBe(false);
+          }
+          expect(card.clauses.length).toBeLessThanOrEqual(budget.lines);
+          expect(card.eyebrow).toBe(LEADER_ROW_WORD[row.kind]);
+        }
+      }
+    }
+  });
+
+  it('gives a unit its strength and movement from its row', () => {
+    const face = leaderFaces()[0]!;
+    const card = leaderUniqueCard(face.uniques[0]!, STEP_CLAUSE_BUDGET);
+    const def = unitDef(face.uniques[0]!.id as Parameters<typeof unitDef>[0]);
+    expect(card.stats.map((stat) => stat.label)).toContain(LEADER_CARD_WORDS.strength);
+    expect(card.stats.find((stat) => stat.label === LEADER_CARD_WORDS.movement)!.figure).toBe(String(def.movement));
+  });
+
+  it('links each unique to its card in the Compendium on the leader step', () => {
+    const cards = uiSource('leaderCards.ts');
+    expect(cards).toContain("const more = element('button', 'lc-more', LEADER_CARD_WORDS.more);");
+    expect(cards).toContain('openKeyword(card.entry)');
+    expect(LEADER_CARD_WORDS.more).toBe('More on its card');
+    expect(uiSource('leaderStep.ts')).toContain('opensInEyebrow: true, moreLink: true');
   });
 });
 
@@ -510,8 +623,10 @@ describe('the descriptor sweep', () => {
       expect(stripRefs(text)).not.toContain('[[');
       expect(stripRefs(text).length, text).toBeGreaterThan(0);
     }
-    for (const name of ['leaderSelect.ts', 'leaderSheet.ts']) {
-      expect(uiSource(name)).toContain('setDescriptorText');
+    // The two screens print every clause through the shared parts.
+    expect(uiSource('leaderCards.ts')).toContain('setDescriptorText(item, clause.text)');
+    for (const name of ['leaderStep.ts', 'leaderSheet.ts']) {
+      expect(uiSource(name)).toContain("from './leaderCards'");
     }
   });
 });

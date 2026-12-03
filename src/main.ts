@@ -39,8 +39,7 @@
  */
 
 import './style.css';
-import { MAPGEN_CONFIG, MAP_SIZE_NAMES, getMapSize } from './sim/mapgen';
-import { hashSeed } from './sim/rng';
+import { getMapSize } from './sim/mapgen';
 import { type Game, dispatch } from './sim/game';
 import { humanOrderRarity } from './sim/difficulty';
 import type { Command, CommandResult } from './sim/commands';
@@ -122,10 +121,21 @@ import {
 
 import {
   type LandingFlow,
-  STEP_CRUMB,
   createLandingFlow,
-  summaryStrip,
+  dealsNewSeed,
+  fillCrumb,
+  worldLine,
 } from './ui/landingFlow';
+import {
+  type SeedStamp,
+  createSeedStamp,
+  createSizeSheets,
+  drawPennants,
+  parseSeed,
+  seatsLine,
+  sizeWord,
+  worldWindowNode,
+} from './ui/worldStep';
 import { type AbacusRow, type AbacusScreen, createAbacusScreen } from './ui/abacusScreen';
 import { defaultWagerSetup } from './sim/wagerMilestoneData';
 import { renderGreatWorkPanel } from './ui/greatWorkPanel';
@@ -261,7 +271,8 @@ import { createStaleDeployNotice } from './ui/staleDeploy';
 import { type TradeScreen, createTradeScreen } from './ui/tradeScreen';
 import { type WagerOffer, createWagerOffer } from './ui/wagerOffer';
 import { type LeaderSheet, createLeaderSheet } from './ui/leaderSheet';
-import { type LeaderSelect, createLeaderSelect, seatLeaders } from './ui/leaderSelect';
+import { seatLeaders } from './ui/leaderSelect';
+import { type LeaderStep, createLeaderStep } from './ui/leaderStep';
 import { type CensusSheet, createCensusSheet } from './ui/censusSheet';
 import { censusBlocker } from './sim/census';
 import { milestonePickNeeded } from './sim/wagerMilestones';
@@ -275,7 +286,6 @@ import {
   DEFAULT_SIZE,
   MAX_SEATS,
   MIN_SEATS,
-  SEATS,
   clampSeats,
   rosterFor,
   seatsAskPersona,
@@ -302,6 +312,7 @@ import {
   drawTierRules,
   tierConfig,
   tierLine,
+  tierName,
   tierOf,
 } from './ui/difficultyTier';
 import { createErrorLog } from './ui/errorLog';
@@ -327,7 +338,6 @@ const errorLog = createErrorLog(window);
 createStaleDeployNotice();
 
 const seedInput = requireElement<HTMLInputElement>('seed');
-const sizeSelect = requireElement<HTMLSelectElement>('size');
 /* The Seats stepper. The `<output>` is the value *and* the figure on the screen
    — one element, so `currentConfig` and the tests read one place (batch L4). */
 const seatsValue = requireElement<HTMLOutputElement>('seats');
@@ -336,7 +346,6 @@ const seatsMoreButton = requireElement<HTMLButtonElement>('seats-more');
 const personaSelect = requireElement<HTMLSelectElement>('bot-persona');
 const personaRow = requireElement<HTMLElement>('persona-row');
 const hotSeatToggle = requireElement<HTMLInputElement>('hot-seat');
-const randomSeedButton = requireElement<HTMLButtonElement>('random-seed');
 const endTurnButton = requireElement<HTMLButtonElement>('end-turn');
 const endTurnLabelEl = requireElement<HTMLElement>('end-turn-label');
 
@@ -399,24 +408,20 @@ document.addEventListener(
 );
 const startButton = requireElement<HTMLButtonElement>('start-game');
 /**
- * **The landing's leader half** (batch L2b) — built once at module scope beside
- * the form, because it is part of the same screen and holds the same kind of
- * thing: an answer the player gives before a game exists. It is step two of two
- * since batch L7, which is why it is handed the breadcrumb and the seed.
+ * **The leader step** (R3 of the new game mock-ups, 2026-12-02), built once at
+ * module scope beside the form, because it holds the same kind of thing: an
+ * answer the player gives before a game exists.
  *
- * The canton it draws is seat 0's, which is the seat the person at the keyboard
- * always takes (`rosterFor`). Begin's own label follows the pick, so the button
- * says who it begins as — the mockup's one flourish on this screen.
+ * Random deals off the seed on the world step, read when it deals, so it deals
+ * this world's leader. Begin's own label follows the pick, so the button says
+ * who it begins as. Enter in the list begins the game, through Begin itself.
  */
-const leaderSelect: LeaderSelect = createLeaderSelect({
-  container: requireElement<HTMLElement>('landing-leaders'),
+const leaderSelect: LeaderStep = createLeaderStep({
+  list: requireElement<HTMLElement>('landing-leaders'),
   detail: requireElement<HTMLElement>('landing-detail'),
-  crumb: STEP_CRUMB.civ,
-  color: SEATS[0]!.color,
-  // Read at the press, off the field the world was drawn from: *Random* deals
-  // this world's figure rather than a figure beside it.
   seed: () => parseSeed(seedInput.value),
   onPick: (chosen) => setStartLabel(chosen),
+  onBegin: () => startButton.click(),
 });
 
 /** Begin's label: "Begin", or who it begins as. */
@@ -597,9 +602,14 @@ const shelfOtherBuildEl = requireElement<HTMLElement>('landing-other-build');
 const newGameButton = requireElement<HTMLButtonElement>('landing-new');
 const compendiumMenuButton = requireElement<HTMLButtonElement>('landing-compendium');
 const crumbWorldEl = requireElement<HTMLElement>('landing-crumb-world');
+const crumbCivEl = requireElement<HTMLElement>('landing-crumb-civ');
 const modeSingleButton = requireElement<HTMLButtonElement>('mode-single');
 const modeHotSeatButton = requireElement<HTMLButtonElement>('mode-hotseat');
-const summaryEl = requireElement<HTMLElement>('landing-summary');
+/* The world chosen on step one, repeated beside Begin on step two. */
+const worldLineEl = requireElement<HTMLElement>('landing-world-line');
+/* The seats' pennants and the line under them ("You and five rivals"). */
+const seatPennantsEl = requireElement<HTMLElement>('seat-pennants');
+const seatsLineEl = requireElement<HTMLElement>('seats-line');
 const backToTitleButton = requireElement<HTMLButtonElement>('landing-back-title');
 const backToWorldButton = requireElement<HTMLButtonElement>('landing-back-world');
 const toCivButton = requireElement<HTMLButtonElement>('landing-to-civ');
@@ -654,13 +664,36 @@ const infoImprovement = requireElement<HTMLElement>('info-improvement');
 const infoOccupant = requireElement<HTMLElement>('info-occupant');
 const infoUnit = requireElement<HTMLElement>('info-unit');
 
-for (const name of MAP_SIZE_NAMES) {
-  const option = document.createElement('option');
-  option.value = name;
-  option.textContent = MAPGEN_CONFIG.sizes[name]!.label;
-  sizeSelect.append(option);
-}
-sizeSelect.value = MAP_SIZE_NAMES.includes(DEFAULT_SIZE) ? DEFAULT_SIZE : MAP_SIZE_NAMES[0]!;
+/**
+ * **The map sizes as sheets drawn to scale** (`worldStep.ts`). The control is
+ * the one place the size lives; `currentConfig` reads `sizeSheets.value`. It
+ * opens on `DEFAULT_SIZE`, the map the seat count was chosen against.
+ */
+const sizeSheets = createSizeSheets({
+  container: requireElement<HTMLElement>('size-sheets'),
+  value: DEFAULT_SIZE,
+  onChange: () => refreshSummary(),
+});
+
+/**
+ * **The seed's stamp** (`worldStep.ts`): New seed, Copy and Paste a seed. The
+ * field `#seed` still holds the seed, and `currentConfig` reads it. A new seed
+ * is dealt each time the player enters the world step from the title (see the
+ * walk's `onStep` below).
+ */
+const seedStamp: SeedStamp = createSeedStamp({
+  input: seedInput,
+  stamp: requireElement<HTMLElement>('seed-stamp'),
+  newSeedButton: requireElement<HTMLButtonElement>('random-seed'),
+  copyButton: requireElement<HTMLButtonElement>('seed-copy'),
+  pasteButton: requireElement<HTMLButtonElement>('seed-paste'),
+  problem: requireElement<HTMLElement>('seed-problem'),
+  onChange: () => refreshSummary(),
+});
+
+/* The world step's picture window: the world painting, or the engraved
+   stand-in until the painting exists. Once, at boot. */
+requireElement<HTMLElement>('world-window').replaceChildren(worldWindowNode());
 
 /**
  * The seats a new game can be dealt into. Turns are simultaneous, so these are
@@ -697,6 +730,8 @@ function setSeatCount(seats: number): void {
   seatsValue.setAttribute('aria-valuetext', count === 1 ? '1 seat' : `${count} seats`);
   seatsFewerButton.disabled = count <= MIN_SEATS;
   seatsMoreButton.disabled = count >= MAX_SEATS;
+  drawPennants(seatPennantsEl, count, MAX_SEATS);
+  seatsLineEl.textContent = seatsLine(count);
   refreshPersonaRow();
   // The strip under the card is a reading of the card, so it is re-read wherever
   // the card is written (batch L7).
@@ -910,9 +945,7 @@ menuSuggestionsToggle.addEventListener('change', () => setSuggestionsOn(menuSugg
  * the size keep theirs.
  */
 tierChooser = createTierChooser({
-  steps: requireElement<HTMLElement>('tier-steps'),
-  name: requireElement<HTMLElement>('tier-name'),
-  rules: requireElement<HTMLElement>('tier-rules'),
+  root: requireElement<HTMLElement>('tier-control'),
   storage: saveStorage,
   onChange: () => refreshSummary(),
 });
@@ -1710,10 +1743,9 @@ function showLanding(): void {
   // The shelf may have grown since the last time this screen was up — the game
   // that just ended autosaved every turn of it.
   refreshResumeRow();
-  // The seat's half, painted on every showing for the frontispiece's reason: a
-  // player who restarts is choosing again. The pick itself is *kept* — a
-  // restart is usually the same table with a different seed — and the label
-  // follows it.
+  // The leader step, drawn on every showing for the frontispiece's reason: a
+  // player who restarts is choosing again. A leader taken by name is kept, and
+  // Random deals again off the next seed. Begin's label follows the pick.
   leaderSelect.render();
   setStartLabel(leaderSelect.chosen);
   refreshSummary();
@@ -1875,15 +1907,6 @@ landingForm.addEventListener('submit', (event) => {
   void beginGame();
 });
 
-// On the landing this only rolls a seed — it no longer starts a game behind the
-// player's back, because Start is right there and is the only thing that does.
-randomSeedButton.addEventListener('click', () => {
-  // UI-side only: the simulation itself never calls Math.random().
-  seedInput.value = String(Math.floor(Math.random() * 1_000_000));
-  seedInput.focus();
-  refreshSummary();
-});
-
 /** Continue: the newest save of any kind, loaded straight (`loadSlotId`). */
 continueButton.addEventListener('click', () => {
   landingErrorEl.hidden = true;
@@ -1917,18 +1940,24 @@ const landing: LandingFlow = createLandingFlow({
   },
   // Nothing on a step may open half-scrolled or with the keyboard nowhere, so
   // each one is entered at its own first control.
-  onStep: (step) => {
+  onStep: (step, from) => {
     if (step === 'title') {
       (continueButton.hidden ? newGameButton : continueButton).focus({ preventScroll: true });
     } else if (step === 'world') {
-      seedInput.focus({ preventScroll: true });
+      // A new random seed every time the player enters the world from the
+      // title (the user, 2026-12-02). Back from the leader step keeps it.
+      if (dealsNewSeed(from, step)) seedStamp.reseed();
+      toCivButton.focus({ preventScroll: true });
     } else {
-      startButton.focus({ preventScroll: true });
+      // The seed may have changed since the list was drawn, and Random deals by it.
+      leaderSelect.refresh();
+      leaderSelect.focus();
     }
   },
 });
 
-crumbWorldEl.textContent = STEP_CRUMB.world;
+fillCrumb(crumbWorldEl, 'world');
+fillCrumb(crumbCivEl, 'civ');
 newGameButton.addEventListener('click', () => landing.go('world'));
 compendiumMenuButton.addEventListener('click', () => compendium.open());
 /* Both Backs go through the walk itself (`stepBefore`) rather than naming the
@@ -1955,22 +1984,50 @@ function setMode(hotSeat: boolean): void {
 modeSingleButton.addEventListener('click', () => setMode(false));
 modeHotSeatButton.addEventListener('click', () => setMode(true));
 
-/** The mono line under the map card: what the controls above it currently say. */
+/**
+ * The line beside Begin on the leader step: the world the controls of step one
+ * currently say (`worldLine`). Each control calls this when it changes; a
+ * control written by script fires no `input`, so the refresh rides with the
+ * write.
+ */
 function refreshSummary(): void {
-  summaryEl.textContent = summaryStrip({
-    size: sizeSelect.value,
-    seats: seatCount(),
-    seed: parseSeed(seedInput.value),
-    hotSeat: hotSeatToggle.checked,
-    tier: tierChooser?.tier ?? 0,
-  });
+  setFigureText(
+    worldLineEl,
+    worldLine({
+      size: sizeWord(sizeSheets.value),
+      seats: seatCount(),
+      seed: seedInput.value.trim(),
+      tier: tierName(tierChooser?.tier ?? 0),
+      hotSeat: hotSeatToggle.checked,
+    }),
+  );
 }
-/* The two controls that change under the player's own hand. The seats stepper
-   and the die are not here: both go through a function of their own
-   (`setSeatCount`, the reseed handler), and a control that is written by script
-   fires no `input` — so the refresh rides with the write instead. */
-for (const control of [seedInput, sizeSelect]) {
-  control.addEventListener('input', () => refreshSummary());
+
+/**
+ * Writes the world line: each part apart, with a quiet dot between them, and
+ * each run of digits in the counted face (tabular mono).
+ */
+function setFigureText(target: HTMLElement, text: string): void {
+  target.replaceChildren();
+  text.split(' · ').forEach((part, at) => {
+    if (at > 0) {
+      const dot = document.createElement('span');
+      dot.className = 'ng-dot';
+      dot.textContent = ' · ';
+      target.append(dot);
+    }
+    for (const run of part.split(/(\d+)/)) {
+      if (run === '') continue;
+      if (/^\d/.test(run)) {
+        const figure = document.createElement('span');
+        figure.className = 'ng-figure';
+        figure.textContent = run;
+        target.append(figure);
+      } else {
+        target.append(document.createTextNode(run));
+      }
+    }
+  });
 }
 
 restartButton.addEventListener('click', () => setRestartConfirm(true));
@@ -1979,21 +2036,13 @@ restartNoButton.addEventListener('click', () => {
   restartButton.focus();
 });
 restartYesButton.addEventListener('click', () => {
-  // Back to the landing with this game's seed and size still in the fields —
-  // they are the same two inputs that produced it, so "prefilled" costs nothing.
+  // Back to the landing, with this game's size still chosen. The seed is new:
+  // a new seed is dealt each time the world step is entered from the title.
   // `showLanding` closes the menu this button lives in, and resets this confirm.
   showLanding();
 });
 
 showLanding();
-
-/** Accepts a number or any word (hashed) as a seed. */
-function parseSeed(raw: string): number {
-  const trimmed = raw.trim();
-  if (trimmed === '') return 0;
-  const asNumber = Number(trimmed);
-  return Number.isFinite(asNumber) ? Math.trunc(asNumber) | 0 : hashSeed(trimmed);
-}
 
 function currentConfig(): GameConfig {
   const seed = parseSeed(seedInput.value);
@@ -2002,7 +2051,7 @@ function currentConfig(): GameConfig {
     // The difficulty tier. Tier 0 writes no key (`tierConfig`).
     ...tierConfig(tierChooser?.tier ?? 0),
     seed,
-    sizeName: sizeSelect.value,
+    sizeName: sizeSheets.value,
     // Whose chairs are filled and which of them a person is sitting in. See
     // `rosterFor`: seat 0 is always Crimson and always the human, the rest are
     // driven unless the hot-seat box says every chair is a person.
@@ -6107,12 +6156,13 @@ async function boot(initial: Game | null): Promise<void> {
   // stands still behind a sheet): the star chart, and every parchment sheet on
   // the shared frame (`.statecraft-overlay`, so a new sheet joins by wearing
   // the class): Religion, Trade, Diplomacy, the Ledger, the Reliquary, the
-  // Bead Race, the Compendium, the wager, the Leader sheet, the standings and
-  // "A town has fallen". The loading sheet wears the class too
-  // and is left out: it is up while a game is built, not while one is played.
-  // The cards an event raises (an offer, a Triumph, a bead, a confirm, the age
-  // plate, the census scroll, the war dispatch, the great person's ceremony)
-  // are not on the frame and are left out; so is everything the player uses while watching the
+  // Bead Race, the Compendium, the wager, the standings and "A town has
+  // fallen". The loading sheet wears the class too and is left out: it is up
+  // while a game is built, not while one is played. The leader plate is a
+  // plate on a ribbon over the board, not a sheet, and is left out with the
+  // cards an event raises (an offer, a Triumph, a bead, a confirm, the age
+  // plate, the census scroll, the war dispatch, the great person's ceremony);
+  // so is everything the player uses while watching the
   // board (the city screen, the unit card, Buy Tiles, the lens), which is not
   // an overlay at all.
   //

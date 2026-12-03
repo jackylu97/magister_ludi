@@ -443,8 +443,6 @@ body {
 .abacus-title::first-letter,
 .pamphlet-title::first-letter,
 .offer-title::first-letter,
-.landing-title::first-letter,
-.leader-title::first-letter,
 .compendium-title::first-letter {
   color: var(--rubric);
 }
@@ -861,10 +859,9 @@ body {
 }
 
 /* The leaf: one column of blocks, of which the stylesheet shows the ones
-   belonging to the step on screen. Each block lays out its own columns — the
-   title screen's paper (src/ui/titleScreen.css), the map card's two halves, the roster and its detail
-   card — because the three screens want three different measures and a stage
-   that tried to hold all of them would be a grid nobody could read. */
+   belonging to the step on screen. Each block lays out its own columns: the
+   title screen's paper (src/ui/titleScreen.css), and the two setup steps
+   (src/ui/newGame.css), which each fill the window. */
 .landing-stage {
   display: grid;
   gap: 15px;
@@ -879,8 +876,8 @@ body {
    written by `landingFlow.ts`, read here. A block is off unless the step it
    belongs to is the step on screen; each says how it comes back, because a
    `display: block` restored over a grid is a card that quietly loses its
-   columns. The `#landing[data-step=…]` prefix carries an id, so these beat the
-   `.hud-card.landing-card` recipe wherever either sits in the file. */
+   columns. The `#landing[data-step=…]` prefix carries an id, so these beat a
+   step's own class rules wherever either sits in the file. */
 #landing > .landing-stage > .landing-step {
   display: none;
 }
@@ -889,27 +886,14 @@ body {
   display: block;
 }
 
+/* The two setup steps are columns: the head, the step's own body and the foot
+   (src/ui/newGame.css has the rest of their rules). */
 #landing[data-step='world'] > .landing-stage > .landing-step[data-step-for='world'] {
-  display: block;
+  display: flex;
 }
 
 #landing[data-step='civ'] > .landing-stage > .landing-step[data-step-for='civ'] {
-  display: grid;
-}
-
-/* The breadcrumb that stands in for the masthead on the two setup steps. The
-   poster is shown once, on the title screen, and never again on the way into a
-   game — so these two screens say where they are instead, in the face every
-   counted thing in this interface is set in. */
-/* Since batch SS1 it sits under the step's title as a fact, in the label's
-   small caps (`.eyebrow`). It takes the room the title used to keep below
-   itself, so the step's first row does not move. */
-.landing-title + .landing-crumb {
-  margin: -8px 0 12px;
-}
-
-.leader-title + .landing-crumb {
-  margin: -2px 0 8px;
+  display: flex;
 }
 
 /* --- the title screen ---
@@ -917,160 +901,9 @@ body {
    boards): the painting, the seam, the row of buttons and the recent worlds.
    The banner it falls back to is `.marquee-poster`, further down this file. */
 
-/* --- the world step's mode switch ---
-   One segmented pill: the three ways a table can be filled, of which two exist.
-   It writes the hot-seat checkbox and nothing else (see index.html). */
-.landing-modes {
-  display: inline-flex;
-  margin: 2px 0 12px;
-  border: var(--border-thin) solid var(--ink);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--parchment);
-}
-
-.landing-mode {
-  padding: 5px 14px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
-  font-weight: 400;
-  font-size: var(--size-label);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
-.landing-mode[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--parchment);
-}
-
-.landing-mode:disabled {
-  color: var(--ink-line);
-  cursor: default;
-}
-
-.landing-mode:focus-visible {
-  outline: var(--border-thin) solid var(--vermilion);
-  outline-offset: -3px;
-}
-
-/* The map card's two halves. One column until there is room for two. */
-.landing-setup-grid {
-  display: grid;
-  gap: 0 20px;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 900px) {
-  .landing-setup-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-
-.landing-setup-column {
-  min-width: 0;
-}
-
-/* The reading of the card, in the counted face. */
-.landing-summary {
-  margin: 12px 0 0;
-  font-family: var(--face-num);
-  font-size: var(--size-note);
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-}
-
-/* --- the difficulty tier chooser (src/ui/difficultyTier.ts) ---
-   A row of numbered steps, one for each tier, and the list of rules in force
-   beneath it. The list has a fixed height and scrolls inside itself, so the
-   card keeps its size when the tier changes. */
-.tier-chooser {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: var(--border-thin) solid var(--rule);
-}
-
-.tier-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.tier-label {
-  font-family: var(--face-ui);
-  font-size: var(--size-ui);
-  color: var(--ink);
-}
-
-.tier-steps {
-  display: inline-flex;
-  border: var(--border-thin) solid var(--ink);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--parchment);
-}
-
-.tier-step {
-  min-width: 30px;
-  padding: 4px 0;
-  border: 0;
-  border-left: 1px solid var(--rule);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--size-label);
-  cursor: pointer;
-}
-
-.tier-step:first-child {
-  border-left: 0;
-}
-
-/* A step below the chosen one: its rule is in force too. */
-.tier-step.is-in-force {
-  background: rgba(29, 26, 32, 0.12);
-}
-
-.tier-step[aria-checked='true'] {
-  background: var(--ink);
-  color: var(--parchment);
-}
-
-.tier-step:hover:not([aria-checked='true']) {
-  background: rgba(29, 26, 32, 0.2);
-}
-
-.tier-step:focus-visible {
-  outline: var(--border-thin) solid var(--vermilion);
-  outline-offset: -3px;
-}
-
-.tier-name {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
-}
-
-.tier-name-title {
-  font-family: var(--face-name);
-  font-size: var(--size-ui);
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.tier-name-count {
-  font-size: var(--size-note);
-  color: var(--ink-soft);
-}
-
+/* --- the difficulty tier's figures and the game menu's list of rules ---
+   (src/ui/difficultyTier.ts). The world step's control is in
+   src/ui/newGame.css. */
 .tier-figure {
   font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
@@ -1190,47 +1023,6 @@ body {
   display: none;
 }
 
-/* Back at one end, the way on at the other — the mockup's foot, and the same
-   shape the civ step's own foot takes. */
-.landing-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: var(--border-thin) solid var(--rule);
-}
-
-/* Each button takes its own width. `.btn` carries `flex: 1` for the HUD's rows
-   of equal verbs, and a foot with two unequal ones — a quiet Back and the way on
-   — is the other case: left with Back stretched across the card it read as the
-   primary action, which is the one thing it is not. Both feet, because the civ
-   step's is the same row with the same two jobs. */
-.landing-foot > .btn,
-.landing-begin > .btn {
-  flex: 0 0 auto;
-}
-
-/* Both class names, as `.landing-begin .btn-start` does one screen on: the ink
-   pill has to beat `.btn-primary`'s vermilion, which sits further down the file
-   and would win on source order against a single class. On this leaf the
-   vermilion belongs to the poster's own stamp. */
-.btn.landing-next {
-  flex: 0 0 auto;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--parchment);
-  font-size: var(--size-ui);
-}
-
-.btn.landing-next:hover:not(:disabled) {
-  background: #2c2830;
-}
-
 /* The specimen's marquee card, at HUD scale. */
 .marquee {
   padding: 30px 22px 24px;
@@ -1279,247 +1071,6 @@ body {
   font-size: var(--size-label);
   font-weight: 500;
   letter-spacing: 0.1em;
-}
-
-/* The setup card borrows the HUD card's recipe — and its row, label and field
-   rules — but is laid out by the stage rather than pinned to a corner.
-
-   Both class names, deliberately: `.hud-card` pins itself with `position:
-   fixed`, and a single-class override loses to it on source order alone — this
-   block sits above the HUD section, so `.landing-card` on its own was silently
-   beaten and the card left the flow, landing on top of the marquee. Specificity
-   rather than order, so moving either block cannot bring the bug back. The same
-   trick `#hud-popovers > .hud-card` uses for the popover column. */
-.hud-card.landing-card {
-  /* `relative` rather than `static` — see the note on `#hud-meters > .hud-card`.
-     It cancels the fixed positioning the same way and anchors the corner star. */
-  position: relative;
-  z-index: auto;
-  padding: 16px 18px 18px;
-  display: block;
-  font-size: var(--size-ui);
-}
-
-/* Both cards say what they are for: the eyebrow, the display-face title, and —
-   at the foot — the hint that states the rule the fields do not. The pattern is
-   the specimen's, and it is why the two cards read as siblings. */
-.landing-title {
-  margin: 2px 0 12px;
-  font-family: var(--face-display);
-  font-weight: 400;
-  font-size: var(--scale-3);
-  line-height: 1.1;
-}
-
-.landing-hint {
-  margin: 12px 0 0;
-  max-width: 62ch;
-  font-size: var(--size-ui);
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
-/* --- the setup card's ruled fields ---
-   The mockup's field row: the name at the left in the working face, the control
-   at the right, a hairline under each but the last. A grid rather than the HUD's
-   flex row, because the HUD's fixed 34px label column is a column sized for
-   "Seed" and it clipped "Opponent"; here the label sizes to its own word and the
-   control takes what is left. Specificity carries `.hud-card .row`'s two-class
-   weight so this wins wherever it sits in the file. */
-.landing-card .row.field {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 0;
-  padding: 7px 0;
-  border-bottom: var(--border-thin) solid var(--rule);
-}
-
-/* A row the card has hidden is gone, not merely marked.
-   The UA's `[hidden]` rule is one class-worth of weight and every row rule in
-   this block outranks it — so `hidden` on a `.row` used to leave the row laid
-   out exactly as before, which is how the Opponent row stood at six seats and
-   the hot-seat harness stood under the switch that had replaced it. The same
-   override every other `[hidden]` surface in this file states explicitly. */
-.landing-card .row.field[hidden],
-.landing-card .row.check[hidden] {
-  display: none;
-}
-
-/* The last ruled field carries no rule: a ledger closes on the last entry, it
-   does not underline it. `:last-of-type` cannot see the class, so the checkbox
-   row below takes the rule off whichever field precedes it. */
-.landing-card .row.field:has(+ .row.check),
-.landing-card .row.field:has(+ .row.field[hidden]),
-.landing-card .row.field:last-of-type {
-  border-bottom: 0;
-}
-
-/* Sentence case in the working face, not the HUD's mono inscription: on a title
-   page these are the names of things being asked for, and a row of shouted
-   abbreviations is what made the old card read as a debug panel. The guide's
-   checkbox is one of them and takes the same voice. */
-.landing-card .row.field > label,
-.landing-card .row.check label {
-  width: auto;
-  font-family: var(--face-ui);
-  font-variant-caps: normal;
-  font-size: var(--size-ui);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-}
-
-.landing-card .row.field > select,
-.landing-card .row.field .field-control {
-  justify-self: end;
-  width: min(100%, 230px);
-}
-
-/* The seed and the die that rerolls it, one control: a seed is a value *and* a
-   verb, and the verb belongs beside the value rather than in the button row at
-   the bottom of the card, where it used to sit next to Start and read as a
-   second way to begin. */
-.landing-card .field-control {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.landing-card .field-control > input {
-  flex: 1;
-  min-width: 0;
-}
-
-.btn-reseed {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-  font-size: var(--size-note);
-  font-weight: 600;
-}
-
-/* --- the Seats stepper (batch L4) ---
-   The mockup's ruled pill: − , the count, + , hairlines between them and one
-   border round the lot. A count rather than a dropdown of named shapes, so the
-   control has to *look* like arithmetic — hence the pill, and hence the figure
-   in the tabular face every number in this interface is set in.
-
-   It sits in a `.field-control`, so it inherits that row's `justify-self: end`
-   and takes its own width rather than the field's 230px: a three-character
-   control stretched across a form column reads as a text input. */
-.landing-card .row.field .field-control.seats-stepper {
-  display: inline-flex;
-  width: auto;
-  gap: 0;
-  align-items: stretch;
-  border: var(--border-thin) solid var(--ink);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--parchment);
-}
-
-/* The two ends. Flat against the pill — no border, no radius of their own —
-   because the pill is the frame and a button inside a frame with its own frame
-   is two frames. They keep `.btn-quiet`'s hover and its focus ring. */
-.landing-card .seats-stepper .btn-step {
-  flex: 0 0 auto;
-  min-width: 30px;
-  padding: 3px 9px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-family: var(--face-ui);
-  font-size: var(--size-body);
-  line-height: 1.2;
-  box-shadow: none;
-}
-
-.landing-card .seats-stepper .btn-step:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--parchment);
-}
-
-/* A wound-out stepper says so by going quiet, not by disappearing: the end of
-   the range is information, and a control that vanishes at its own limit leaves
-   the player wondering whether they broke it. */
-.landing-card .seats-stepper .btn-step:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-/* The count. Tabular mono — it is a number, and every number in this interface
-   is (the specimen's one unbreakable rule). The two hairlines are its own, so
-   the figure is boxed by the same rule that separates the buttons from it. */
-.landing-card .seats-count {
-  display: inline-block;
-  min-width: 2.4ch;
-  padding: 3px 11px;
-  border-left: var(--border-thin) solid var(--ink);
-  border-right: var(--border-thin) solid var(--ink);
-  font-family: var(--face-num);
-  font-size: var(--size-ui);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.45;
-  text-align: center;
-  color: var(--ink);
-}
-
-/* It is focusable (a spinbutton the arrow keys drive), so it needs a ring — but
-   drawn *inside* it: the pill clips its own overflow, and the page's default
-   ring sits two pixels outside, where it would be cut in half. The accent
-   rather than ink, because an ink ring on an ink border is a thicker border. */
-.landing-card .seats-count:focus-visible {
-  outline: var(--border-thin) solid var(--vermilion);
-  outline-offset: -2px;
-}
-
-/* The hot-seat harness, under the guide's row and quieter still: it is a dev
-   tool kept reachable rather than a shape of game being offered, so it takes
-   the same soft ink the guide's row does and no extra weight. */
-.landing-hotseat {
-  margin-top: 7px;
-  color: var(--ink-soft);
-}
-
-.landing-card .row.check.landing-hotseat label {
-  color: inherit;
-}
-
-/* --- the one strong action ---
-   The mockup's Begin button: an ink pill at the foot of the figure's own
-   column, saying who the game begins as (`setStartLabel` in main.ts), with Back
-   at the other end of the row — the same foot the map step wears. Ink and not
-   the usual vermilion primary, because on this page the vermilion is the
-   title's own accent and the stamp under it — a third one would be a page with
-   no accent at all. */
-.landing-begin {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.landing-begin .btn-start {
-  flex: 0 0 auto;
-  padding: 11px 30px 12px;
-  border-color: var(--ink);
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--parchment);
-  font-size: var(--size-body);
-  box-shadow: var(--shadow);
-}
-
-.landing-begin .btn-start:hover:not(:disabled) {
-  background: #2c2830;
-}
-
-.btn-start:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: none;
 }
 
 /* A renderer that could not start says so here, where the player is looking. */
@@ -17829,21 +17380,6 @@ body.compendium-page {
 /* The Skip link and the grid that seats it in the card's top-right corner are
    in src/ui/tutorial.css. */
 
-/* The landing's checkbox row: the one place the guide is switched on and off
-   before a game exists. It wears the shared `.row.check` recipe — native box,
-   hot accent, label to the right of it — and adds only the top margin that
-   separates it from the three setup rows above. */
-.landing-tutorial {
-  margin-top: 11px;
-  color: var(--ink-soft);
-}
-
-/* Quieter than a field's name: the guide is an option, not a thing being asked
-   for. It takes the landing's sentence-case voice and the row's own soft ink. */
-.landing-card .row.check.landing-tutorial label {
-  color: inherit;
-}
-
 /* --- the pamphlet ---------------------------------------------------------
    The five-minute read (src/ui/pamphlet.ts): a first-run overlay a brand-new
    player skims before the tutorial's first card, and the same body mounted as
@@ -19563,16 +19099,13 @@ body.compendium-page {
 }
 
 /* ============================================================
-   The leaders (batch L2b; re-aimed at the second cut in L6b, `docs/flags.md`
-   (xxxx))
-
-   Two surfaces in one language, and the language is the specimen's: ink on
-   parchment, every figure tabular mono. The deck's three column inks went with
-   the deck — a figure is two rules and two rows now, and the one accent left is
-   the seat's own pair of colours, which is data and never a stylesheet's.
+   The leaders: what the leader step, the leader plate and other surfaces
+   share in this sheet. The leader step and the leader plate themselves are
+   styled in src/ui/newGame.css, src/ui/leaderCards.css and
+   src/ui/leaderPlate.css (the new game mock-ups approved on 2026-12-02).
    ============================================================ */
 
-/* --- the clauses, shared by both surfaces ------------------------------- */
+/* --- the clauses ------------------------------------------------------- */
 
 .leader-clause {
   margin: 0;
@@ -19585,111 +19118,18 @@ body.compendium-page {
   color: var(--ink-faint);
 }
 
-.leader-note {
-  margin: 8px 0 0;
-  color: var(--ink-soft);
-  max-width: 66ch;
-}
-
 .leader-empty {
   color: var(--ink-faint);
 }
 
-/* --- the new game's civ step (batch L7) ---------------------------------- */
-
-/* The roster at the left and the whole of the chosen figure at the right, with
-   Back and Begin at the foot of the figure's own column — the mockup's
-   composition. One column on a narrow window, roster first: the list is the
-   decision, and the detail card is what the decision opens. */
-.landing-civ {
-  gap: 15px;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-
-/* Quiet Table, build stage 3 (the fourth pass's frame 5): a plain list at the
-   left and one large portrait with the chosen leader's facts at the right. */
-@media (min-width: 900px) {
-  .landing-civ {
-    grid-template-columns: 320px minmax(0, 1fr);
-  }
-}
-
-.landing-civ-detail {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-
-.hud-card.landing-leaders {
-  position: relative;
-  z-index: auto;
-  padding: 16px 18px 18px;
-  display: block;
-  font-size: var(--size-ui);
-}
-
-.leader-title {
-  font-family: var(--face-display);
-  font-weight: 400;
-  font-size: var(--scale-3);
-  margin: 2px 0 6px;
-}
-
-/* **The list** (Quiet Table, build stage 3): one row a leader, then No leader
-   and Random. It scrolls inside the card when it is taller than the window, so
-   nothing depends on how many leaders the table holds. */
-.leader-list {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 230px);
-  margin: 0 -18px -18px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-top: 1px solid var(--ink);
-}
-
-/* A row: the charge, the name, and the civilisation in smaller print under it.
-   Taller than a line of text, so the charge reads. */
-.leader-face {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  min-height: 52px;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  padding: 7px 18px;
-  background: var(--parchment);
-  border: 0;
-  border-bottom: 1px solid var(--rule);
-  border-radius: 0;
-  cursor: pointer;
-  transition: background 120ms ease-out;
-}
-
-.leader-face:hover:not(.is-chosen) {
-  background: #fffdf4;
-}
-
-/* The chosen row: an ink bar at its left edge and the cream ground every picked
-   row in this interface takes. */
-.leader-face.is-chosen {
-  box-shadow: inset 3px 0 0 var(--ink);
-  background: #fff9e6;
-}
-
-.leader-face:focus-visible {
-  outline: 2px solid var(--cobalt);
-  outline-offset: 3px;
-}
+/* --- the pennant -------------------------------------------------------- */
 
 /* The charge, never in the field's own ink — the heraldry rule, kept one ink
    over (batch H7, `docs/flags.md` (oooo)): the canton's **field** is the seat's
    primary and its **device** the secondary, so a mark is still never lost in the
-   ground it stands on. Both are written by `leaderSelect.ts`; the parchment and
-   the ink below are what a surface that sets neither falls back to. */
+   ground it stands on. Both are written by `leaderPennantNode`
+   (`leaderCards.ts`); the parchment and the ink below are what a surface that
+   sets neither falls back to. */
 .leader-canton {
   --canton-field: var(--parchment);
   --canton-device: var(--ink);
@@ -19719,106 +19159,7 @@ body.compendium-page {
   -webkit-mask-position: center;
 }
 
-.leader-face-text {
-  display: block;
-  min-width: 0;
-}
-
-.leader-name {
-  display: block;
-  font-family: var(--face-name);
-  font-variation-settings: 'opsz' 72;
-  font-size: var(--size-body);
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-/* The line under a name: the leader's civilisation (the row's `people`), in
-   smaller print (the user: "a selector that also notes their civ in smaller
-   print"). */
-.leader-face-id {
-  display: block;
-  margin-top: 2px;
-  font-family: var(--face-ui);
-  font-size: var(--size-label);
-  line-height: 1.3;
-  color: var(--ink-soft);
-}
-
-.leader-lines,
-.leader-line-clauses,
-.leader-hold-clauses {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 3px;
-  font-size: var(--size-ui);
-}
-
-/* **The four lines a figure is.** Each one a label over what it says, so a
-   reader comparing two faces is comparing four labelled things rather than four
-   paragraphs. A rule above a hairline, the two rows below it: the first pair are
-   true today and the second pair are promises with a date on them. */
-.leader-lines {
-  margin-top: 7px;
-  gap: 6px;
-}
-
-.leader-line-unit {
-  border-top: 1px solid var(--rule);
-  padding-top: 6px;
-}
-
-.leader-line-label {
-  display: block;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
-  font-weight: 400;
-  font-size: var(--size-label);
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-}
-
-/* A face carries its lines at reading size and its unbuilt halves under them, a
-   size down: the strike-through is the mark that says "declared, not built",
-   and at the roster's scale it has to be an aside rather than a second
-   paragraph competing with the line it qualifies. */
-.leader-line-clauses {
-  font-size: var(--size-ui);
-  line-height: 1.4;
-}
-
-.leader-line-clauses > .leader-clause.is-deferred {
-  font-size: var(--size-label);
-  line-height: 1.35;
-}
-
-/* Random's face says what it dealt once it has dealt; until then it says what
-   it is. Nothing else sets it apart — it is a face like the thirteen above it,
-   which is the point: it *is* one of them, chosen by the seed. */
-.leader-face-random .leader-face-id {
-  color: var(--ink-faint);
-}
-
-/* --- the detail card (batch L7) ---
-   The whole of the chosen figure, beside the roster: the plate, the name, the
-   identity line, the four lines, the two inks and the first towns. */
-.hud-card.leader-detail {
-  position: relative;
-  z-index: auto;
-  display: block;
-  padding: 16px 18px 18px;
-  font-size: var(--size-ui);
-}
-
-/* The portrait window and the facts beside it (Quiet Table, build stage 3). */
-.leader-detail-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
+/* --- the portrait window ------------------------------------------------ */
 
 /* **The portrait window**, 3:4: a portrait when one exists (`leaderPicture`),
    and until then the seat's charge on a parchment plate over the seat's ink. */
@@ -19858,342 +19199,6 @@ body.compendium-page {
   background: var(--ink);
   -webkit-mask: var(--canton-mark) center / contain no-repeat;
   mask: var(--canton-mark) center / contain no-repeat;
-}
-
-/* A labelled block beside the window: the decks, the two rules, the uniques. */
-.leader-block {
-  margin-top: 14px;
-}
-
-.leader-block-label {
-  margin: 0 0 6px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
-  font-size: var(--size-label);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
-}
-
-.leader-decks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-}
-
-.leader-deck {
-  padding: 2px 10px 3px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  font-family: var(--face-ui);
-  font-size: var(--size-label);
-  font-weight: 600;
-}
-
-.leader-block > .leader-line + .leader-line {
-  margin-top: 8px;
-}
-
-.leader-line-name {
-  display: block;
-  font-family: var(--face-ui);
-  font-size: var(--size-ui);
-  font-weight: 700;
-}
-
-.leader-detail-name {
-  margin: 0;
-  font-family: var(--face-display);
-  font-weight: 400;
-  font-size: var(--scale-3);
-  line-height: 1.1;
-}
-
-.leader-detail-id {
-  margin: 3px 0 4px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
-  font-weight: 400;
-  font-size: var(--size-label);
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-}
-
-.leader-cities {
-  margin: 14px 0 0;
-  font-size: var(--size-ui);
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
-/* --- your leader (batch SS9b: the sheet fits the window) -------------------
-   The user, 2026-11-17: "the leader screen could use some work, it's too
-   large and gets cut off currently". The sheet is capped at the window like
-   every parchment sheet, and its body is now the region that scrolls, so
-   nothing runs under the window's edge and the × in the head stays in reach.
-   It is also more compact, in the Scholar's Study language: hairline rules in
-   place of the heavy ink boxes, the two rules and the two uniques side by side,
-   and four type steps (17 px Fraunces for the two titles, 14 px Fraunces for a
-   rule's name, 13 px for a clause, 12 px for notes and figures). Every rule is
-   under `#leader-overlay`, because the landing's civ step shares some classes. */
-/* The sheet's own class, as the Reliquary's: the cap stays the paper's one rule
-   (`.statecraft-overlay .statecraft-sheet`), and this only sets the width. */
-#leader-overlay .leader-sheet {
-  width: min(1120px, 100%);
-}
-
-#leader-overlay .leader-body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  /* Room for the scroll bar, so it never sits on the ledger's edge. */
-  padding-right: 4px;
-}
-
-.leader-sheet-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px 24px;
-  align-items: start;
-}
-
-@media (min-width: 900px) {
-  .leader-sheet-grid {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-}
-
-.leader-held {
-  display: grid;
-}
-
-/* Each block is a ruled section of the page, not a box (the boards' rule). */
-.leader-hold {
-  padding: 10px 0;
-  border-top: 1px solid var(--rule);
-}
-
-.leader-held > .leader-hold:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-/* Two blocks side by side: the two rules, then the two uniques. One column on a
-   narrow window, where each would be too thin to read. */
-.leader-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0 20px;
-  border-top: 1px solid var(--rule);
-}
-
-.leader-pair > .leader-hold {
-  border-top: 0;
-}
-
-@media (min-width: 1000px) {
-  .leader-pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* A row not yet reached is greyed whole: it is a promise rather than a holding,
-   and the sentence under it says how to reach it. */
-.leader-hold.is-locked {
-  opacity: 0.62;
-}
-
-#leader-overlay .eyebrow {
-  margin: 0;
-}
-
-/* The figure's name with the seat's canton beside it (batch H7): the landing's
-   canton, smaller, on the sheet that reads the choice back. */
-.leader-hold-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.leader-hold-head .leader-canton {
-  flex: 0 0 auto;
-  width: 20px;
-  height: 24px;
-}
-
-.leader-hold-name {
-  margin: 0;
-  font-family: var(--face-name);
-  font-variation-settings: 'opsz' 72;
-  font-size: var(--scale-1);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-/* A rule's own name, over its clauses. */
-.leader-hold-title {
-  margin: 2px 0 4px;
-  font-family: var(--face-name);
-  font-variation-settings: 'opsz' 72;
-  font-size: var(--size-body);
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-#leader-overlay .leader-hold-clauses {
-  font-size: var(--size-ui);
-  line-height: 1.45;
-}
-
-/* The two inks the board flies for this seat, said in the row's own words with
-   the pair drawn beside them: the field first, the device after. */
-.leader-inks {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 2px 0 0 30px;
-  font-size: var(--size-label);
-  color: var(--ink-soft);
-}
-
-.leader-ink-chip {
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-  background: var(--chip-ink, var(--parchment));
-}
-
-/* What a rule is putting in the books this turn — the ledger's own lines,
-   gathered under the rule that carries them. A label, and its figure right. */
-.leader-now {
-  display: grid;
-  gap: 2px;
-  margin-top: 6px;
-  padding-top: 4px;
-  border-top: 1px dashed var(--rule);
-}
-
-.leader-now-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0;
-  font-size: var(--size-label);
-}
-
-.leader-now-label {
-  color: var(--ink-soft);
-}
-
-.leader-now-figure {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-#leader-overlay .leader-note {
-  margin: 4px 0 0;
-  font-size: var(--size-label);
-  line-height: 1.45;
-  color: var(--ink-faint);
-}
-
-.leader-now > .leader-note {
-  margin: 0;
-}
-
-/* The row's own line, with the roster's name drawn as a keyword. */
-.leader-unique-line {
-  margin: 2px 0 0;
-  font-size: var(--size-ui);
-}
-
-/* The towns the figure founds, in its own order; a name already standing is
-   inked solid, the rest wait. */
-#leader-overlay .leader-cities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--size-label);
-  line-height: 1.5;
-  color: var(--ink-faint);
-}
-
-.leader-city.is-founded {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* What the leader gives this turn: the right column, set off by a hairline. */
-.leader-ledger {
-  padding: 0 0 0 24px;
-  border-left: 1px solid var(--rule);
-}
-
-@media (max-width: 899px) {
-  .leader-ledger {
-    padding: 12px 0 0;
-    border-top: 1px solid var(--rule);
-    border-left: 0;
-  }
-}
-
-.leader-ledger-title {
-  margin: 2px 0 8px;
-  font-family: var(--face-name);
-  font-variation-settings: 'opsz' 72;
-  font-size: var(--scale-1);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.leader-ledger-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--size-ui);
-}
-
-/* The column heads in the boards' small capitals, as the Ledger's tables. */
-.leader-ledger-table th {
-  padding: 0 3px 5px;
-  border-bottom: 1px solid var(--ink);
-  font-family: var(--face-name);
-  font-size: var(--size-ui);
-  font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.04em;
-  text-align: left;
-  color: var(--ink-soft);
-}
-
-.leader-ledger-table th.num,
-.leader-ledger-table td.num {
-  text-align: right;
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.leader-ledger-table th.num {
-  font-family: var(--face-name);
-}
-
-.leader-ledger-table td {
-  padding: 4px 3px;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: top;
-}
-
-.leader-ledger-total td {
-  padding-top: 6px;
-  border-top: 3px double var(--ink);
-  border-bottom: 0;
-  font-weight: 600;
 }
 
 /* ============================================================================

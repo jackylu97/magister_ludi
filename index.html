@@ -192,214 +192,150 @@
         </div>
 
         <!-- ---- step two of three: the world -------------------------------
-             A form, so Enter submits from either field without a keystroke
-             handler of its own. On this step Enter means "choose your civ"
-             rather than "begin" — see the submit listener in main.ts, which
-             reads the step.
+             W1 of the new game mock-ups (docs/flags.md, "New game and the
+             leader sheet: the second pass is approved", 2026-12-02): a picture
+             window at the left and the choices at the right, in the leader
+             step's layout. src/ui/worldStep.ts builds the controls into the
+             empty elements here and holds the step's words; the styles are
+             src/ui/newGame.css.
 
-             The masthead does not repeat here: the breadcrumb stands in for it
-             (STEP_CRUMB in landingFlow.ts, written once at boot). -->
-        <form id="landing-setup" class="hud-card landing-card landing-step" data-step-for="world">
-          <h2 class="landing-title">Draw a world</h2>
-          <!-- The step, as a fact under the title rather than a label over it
-               (the Type board, batch SS1). -->
-          <p id="landing-crumb-world" class="eyebrow landing-crumb title-fact"></p>
+             A form, so Enter submits from either step without a keystroke
+             handler of its own. On this step Enter means "choose your leader"
+             rather than "begin": see the submit listener in main.ts, which
+             reads the step. The form's fields keep their values the whole way
+             through, and `currentConfig` reads them. -->
+        <form id="landing-setup" class="ng-screen landing-step" data-step-for="world" novalidate>
+          <header class="ng-head">
+            <h1 class="ng-title">New game</h1>
+            <p id="landing-crumb-world" class="ng-crumb"></p>
+          </header>
+          <div class="ng-main">
+            <div id="world-window" class="ng-window"></div>
+            <div class="ng-options">
+              <h2 class="ng-big-name">Draw a world</h2>
 
-          <!-- How the table is filled, as a switch rather than as a checkbox in
-               the fine print. It writes the hot-seat checkbox below, which stays
-               in the document (hidden) so that `currentConfig` and every pin
-               that ever read it still read **one** place. Online is the same
-               "not yet" the title screen's Multiplayer row is. -->
-          <div class="landing-modes" role="group" aria-label="How the table is filled">
-            <button id="mode-single" class="landing-mode" type="button" aria-pressed="true">
-              Single player
-            </button>
-            <button id="mode-hotseat" class="landing-mode" type="button" aria-pressed="false">
-              Hot-seat
-            </button>
-            <button id="mode-online" class="landing-mode" type="button" aria-pressed="false" disabled>
-              Online · soon
-            </button>
-          </div>
-
-          <div class="landing-setup-grid">
-            <div class="landing-setup-column">
-
-              <!-- Every setup row is a ruled field: the name at the left in the
-                   working face, the control at the right. The label sizes to its
-                   own word rather than to the HUD's 34px eyebrow column, which is
-                   what used to clip the longest of them. -->
-              <div class="row field">
-                <label for="seed">Seed</label>
-                <span class="field-control">
-                  <input id="seed" type="text" value="1" spellcheck="false" />
-                  <button id="random-seed" class="btn btn-quiet btn-reseed" type="button">
-                    Random
-                  </button>
-                </span>
-              </div>
-
-              <div class="row field">
-                <label for="size">Size</label>
-                <select id="size"></select>
+              <div class="ng-opt">
+                <span id="size-label" class="ng-opt-label">Size</span>
+                <div id="size-sheets" class="ng-sizes" role="radiogroup" aria-labelledby="size-label"></div>
               </div>
 
               <!-- Seats at one table, not a rotation: turns are simultaneous.
-                   A count and not a list of named shapes (batch L4, docs/flags.md
-                   (nnnn)): you, and the rivals behind you, from the rules' floor to
-                   the palette's ceiling. The <output> is the value — one element
-                   carries both the figure on the screen and what `currentConfig`
-                   reads, so the two cannot drift. It is a spinbutton, so the arrow
-                   keys work on it; the two ends and the roster each count deals are
-                   `src/ui/gameSetup.ts`. -->
-              <div class="row field">
-                <label for="seats">Seats</label>
-                <span class="field-control seats-stepper">
-                  <button
-                    id="seats-fewer"
-                    class="btn btn-quiet btn-step"
-                    type="button"
-                    aria-label="One seat fewer"
-                  >
-                    −
-                  </button>
-                  <output id="seats" class="seats-count" role="spinbutton" tabindex="0"></output>
-                  <button
-                    id="seats-more"
-                    class="btn btn-quiet btn-step"
-                    type="button"
-                    aria-label="One seat more"
-                  >
-                    +
-                  </button>
-                </span>
+                   A count from the rules' floor to the palette's ceiling. The
+                   <output> is the value: one element carries both the figure on
+                   the screen and what `currentConfig` reads. The ends and the
+                   roster each count deals are src/ui/gameSetup.ts. -->
+              <div class="ng-opt">
+                <label class="ng-opt-label" for="seats">Seats</label>
+                <div class="ng-opt-body">
+                  <div class="ng-row">
+                    <span class="ng-stepper">
+                      <button id="seats-fewer" class="ng-step" type="button" aria-label="One seat fewer">−</button>
+                      <output id="seats" class="ng-step-value" role="spinbutton" tabindex="0"></output>
+                      <button id="seats-more" class="ng-step" type="button" aria-label="One seat more">+</button>
+                    </span>
+                    <span id="seat-pennants" class="ng-pennants" aria-hidden="true"></span>
+                  </div>
+                  <p id="seats-line" class="ng-hint"></p>
+                  <!-- How the one rival plays, asked only in a game of two seats
+                       (`seatsAskPersona`). It is config: it rides into the save
+                       with the roster. -->
+                  <div class="ng-row ng-persona" id="persona-row">
+                    <label for="bot-persona">Opponent</label>
+                    <select id="bot-persona" class="ng-select"></select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ng-opt ng-opt-tier">
+                <span id="tier-label" class="ng-opt-label">Difficulty</span>
+                <div id="tier-control" aria-labelledby="tier-label"></div>
+              </div>
+
+              <!-- The seed: the stamp shows it, and the field holds it. The field
+                   shows only while a seed is being pasted (`createSeedStamp`). -->
+              <div class="ng-opt">
+                <label class="ng-opt-label" for="seed">Seed</label>
+                <div class="ng-opt-body">
+                  <div class="ng-row ng-seed">
+                    <span id="seed-stamp" class="ng-stamp"></span>
+                    <input id="seed" class="ng-seed-field" type="text" value="1" spellcheck="false" autocomplete="off" hidden />
+                    <button id="random-seed" class="ng-btn is-small" type="button">New seed</button>
+                    <button id="seed-copy" class="ng-btn is-small" type="button">Copy</button>
+                    <button id="seed-paste" class="ng-btn is-small" type="button">Paste a seed</button>
+                  </div>
+                  <p id="seed-problem" class="ng-problem" role="alert" hidden></p>
+                </div>
               </div>
             </div>
+          </div>
 
-            <div class="landing-setup-column">
-              <!-- How the seat nobody is sitting in plays. It is config, not a
-                   setting: it rides into the save with the roster, so a game
-                   reloaded next year is played by the same opponent rather than
-                   by whatever the default has become. Shown only where there is one
-                   opponent to ask about — a larger table deals its rivals their own
-                   postures (`rivalPersona`). -->
-              <div class="row field" id="persona-row">
-                <label for="bot-persona">Opponent</label>
-                <select id="bot-persona"></select>
+          <footer class="ng-foot">
+            <div class="ng-foot-side">
+              <button id="landing-back-title" class="ng-btn" type="button">← Back</button>
+              <!-- How the table is filled. It writes the hot-seat checkbox below,
+                   which stays in the document (hidden) so that `currentConfig`
+                   reads one place. Online is not built yet. -->
+              <div class="ng-modes" role="group" aria-label="How the table is filled">
+                <button id="mode-single" class="ng-mode" type="button" aria-pressed="true">Single player</button>
+                <button id="mode-hotseat" class="ng-mode" type="button" aria-pressed="false">Hot-seat</button>
+                <button id="mode-online" class="ng-mode" type="button" aria-pressed="false" disabled>Online · soon</button>
               </div>
-
-              <!-- The guide. On for a browser that has never been here, remembered
-                   after that in localStorage and nowhere else — it is never in a
-                   save (see src/ui/tutorial.ts). Unchecking it here is the whole of
-                   turning it off; the ☰ menu is where it is asked for again. -->
-              <div class="row check landing-tutorial">
-                <input id="tutorial-toggle" type="checkbox" checked />
-                <label for="tutorial-toggle">Tutorial: walk me through my first turns</label>
-              </div>
-
-              <!-- The suggestions (src/ui/suggestions.ts): a mark on the
-                   technology and the build that fit the player's empire, with
-                   a reason on hover. On for a browser that has never been
-                   here, remembered in localStorage and never in a save. The ☰
-                   menu has the same switch. -->
-              <div class="row check landing-tutorial landing-suggestions">
-                <input id="suggestions-toggle" type="checkbox" checked />
-                <label for="suggestions-toggle">Suggestions: mark what to research and build</label>
-              </div>
-
-              <!-- The hot-seat harness. It is the switch at the top of this card
-                   now, and this row is where the switch writes: the checkbox stays
-                   in the document — hidden, never removed — so `currentConfig` and
-                   every pin that reads "is this a hot-seat game" read the same one
-                   control they always read (batch L7). A dev tool, off by default
-                   (CLAUDE.md, Direction: hot-seat is a harness). -->
-              <div class="row check landing-hotseat" hidden>
+              <div class="landing-hotseat" hidden>
                 <input id="hot-seat" type="checkbox" />
                 <label for="hot-seat">Hot-seat: every seat is a person</label>
               </div>
-
-              <p class="landing-hint">
-                A seed is a world: the same seed and the same seats draw the same map, the
-                same neighbours and the same opening hands.
-              </p>
-
-              <!-- What the controls above currently say, in one mono line
-                   (`summaryStrip`). A reading of the card, never a second place a
-                   default lives. -->
-              <p id="landing-summary" class="landing-summary"></p>
             </div>
-          </div>
-
-          <!-- The difficulty tier (src/ui/difficultyTier.ts). A radio group with
-               one step for each tier in data/difficulty.json, built by script so
-               that a new tier in the data needs no edit here. The list under it
-               shows every rule in force and has a fixed height, so the card
-               does not change size when the tier changes. -->
-          <div class="tier-chooser">
-            <div class="tier-head">
-              <span id="tier-label" class="tier-label">Difficulty</span>
-              <div
-                id="tier-steps"
-                class="tier-steps"
-                role="radiogroup"
-                aria-labelledby="tier-label"
-                aria-describedby="tier-name"
-              ></div>
-              <p id="tier-name" class="tier-name" aria-live="polite"></p>
+            <div class="ng-foot-side">
+              <!-- The guide and the suggestions. Each is on for a browser that
+                   has never been here, and remembered in localStorage after
+                   that, never in a save (src/ui/tutorial.ts,
+                   src/ui/suggestions.ts). The ☰ menu has the same switches. -->
+              <label class="ng-check">
+                <input id="tutorial-toggle" type="checkbox" checked />
+                <span>Tutorial</span>
+              </label>
+              <label class="ng-check">
+                <input id="suggestions-toggle" type="checkbox" checked />
+                <span>Suggestions</span>
+              </label>
+              <button id="landing-to-civ" class="ng-btn is-primary" type="button">Choose your leader →</button>
             </div>
-            <ol id="tier-rules" class="tier-rules" aria-label="Rules in force" tabindex="0"></ol>
-          </div>
-
-          <div class="landing-foot">
-            <button id="landing-back-title" class="btn btn-quiet" type="button">← Back</button>
-            <button id="landing-to-civ" class="btn btn-primary landing-next" type="button">
-              Choose your leader →
-            </button>
-          </div>
+          </footer>
         </form>
 
-        <!-- ---- step three of three: the civ -------------------------------
-             Who you are in the world step two drew (batch L2b, re-aimed at the
-             second cut in L6b, docs/flags.md (xxxx); given its own screen in L7,
-             (yyyy)). Two empty cards on purpose — the roster of figures and the
-             detail card beside it are both built by src/ui/leaderSelect.ts by
-             *walking* the leader table, so a fourteenth leader added to
-             data/leaders.json appears here with no edit to this file. Nothing on
-             this page names a figure.
+        <!-- ---- step three of three: the leader ----------------------------
+             R3 of the new game mock-ups: a named list at the left, the arched
+             portrait in the middle and the facts in one column at the right.
+             Two empty elements: src/ui/leaderStep.ts builds the list and the
+             leader by walking the leader table, so a new leader in
+             data/leaders.json appears here with no edit to this file. Nothing
+             on this page names a leader.
 
-             "No leader" is the default, so the game that was one press of Start
-             away is still one press of Start away and its config is byte for
-             byte the config it always was. -->
-        <div class="landing-civ landing-step" data-step-for="civ">
-          <section
-            id="landing-leaders"
-            class="hud-card landing-card landing-leaders"
-            aria-label="Choose a leader"
-          ></section>
+             Random is the first choice the step opens on: it deals a leader by
+             the seed. "No leader" is not a choice (the user, 2026-12-02). -->
+        <div class="ng-screen landing-civ landing-step" data-step-for="civ">
+          <header class="ng-head">
+            <h1 class="ng-title">Choose your leader</h1>
+            <p id="landing-crumb-civ" class="ng-crumb"></p>
+          </header>
+          <div class="ng-civ">
+            <div id="landing-leaders" class="ng-leader-list" role="radiogroup" aria-label="Leaders"></div>
+            <div id="landing-detail" class="ng-leader"></div>
+          </div>
 
-          <div class="landing-civ-detail">
-            <div id="landing-detail" class="hud-card landing-card leader-detail"></div>
-
-            <!-- Back, and the one strong action on the page — the mockup's
-                 Begin button, saying who it begins as (`setStartLabel` in
-                 main.ts). It sits *outside* the detail card because that card is
-                 wiped and redrawn on every pick (see src/ui/leaderSelect.ts),
-                 and a button inside it would be a button that stopped existing
-                 between renders; `form=` keeps it the setup form's submit button
-                 all the same, so Enter from the seed field's own step still
-                 walks the flow rather than escaping it. -->
-            <div class="landing-begin">
-              <button id="landing-back-world" class="btn btn-quiet" type="button">← Back</button>
-              <button
-                id="start-game"
-                class="btn btn-primary btn-start"
-                type="submit"
-                form="landing-setup"
-              >
+          <!-- Back, the world chosen on step one, and Begin. Begin sits outside
+               the leader's card because that card is redrawn on every pick, and
+               a button inside it would stop existing between draws. `form=`
+               keeps it the setup form's submit button. -->
+          <footer class="ng-foot landing-begin">
+            <button id="landing-back-world" class="ng-btn" type="button">← The world</button>
+            <div class="ng-foot-side">
+              <p id="landing-world-line" class="ng-world-line"></p>
+              <button id="start-game" class="ng-btn is-primary btn-start" type="submit" form="landing-setup">
                 Begin
               </button>
             </div>
-          </div>
+          </footer>
         </div>
 
         <!-- A renderer that could not start, or a save that would not load: the
@@ -1423,35 +1359,21 @@
     </div>
 
     <!-- ================= your civ ================================
-         Who is at your table, what their two rules are paying you this turn,
-         the two rows nobody else may raise and the towns your realm founds.
-         The thirteenth sheet on `modalShell.ts`, behind the Leader row of the
-         empire drawer and the L key. A record and not a decision: the deck and
-         its draft retired with the second cut (batch L6a/L6b, `docs/flags.md`
-         (xxxx)).
-         ============================================================ -->
-    <div
-      id="leader-overlay"
-      class="statecraft-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Your civ"
-      hidden
-    >
-      <div class="statecraft-sheet leader-sheet">
-        <header class="statecraft-head">
-          <div class="statecraft-head-titles">
-            <h2 class="statecraft-title">Your <em>Civ</em></h2>
-          </div>
-          <p class="statecraft-hint">
-            What you hold, what it pays and what only you may raise. <kbd>Esc</kbd> closes.
-          </p>
-          <button id="leader-close" class="statecraft-close" type="button" aria-label="Close">
-            &times;
-          </button>
-        </header>
-        <div id="leader-body" class="statecraft-body leader-body"></div>
-      </div>
+         The leader plate: L2 of the new game mock-ups (docs/flags.md, "New
+         game and the leader sheet: the second pass is approved", 2026-12-02).
+         A plate on a lapis ribbon over the dimmed board, not a full screen:
+         the portrait on the ribbon, the two abilities on paper at the left,
+         the unique unit and building on paper at the right, the two decks
+         under the portrait and the next town under them.
+
+         It is on `modalShell.ts`, behind the Leader row of the empire drawer
+         and the L key: the ×, Escape and a press on the ground (the overlay
+         itself) close it. src/ui/leaderSheet.ts builds the body; the styles
+         are src/ui/leaderPlate.css. It is not a parchment sheet, so it does not
+         wear `.statecraft-overlay`. -->
+    <div id="leader-overlay" class="leader-plate-overlay" role="dialog" aria-modal="true" aria-label="Your civ" hidden>
+      <button id="leader-close" class="leader-plate-close" type="button" aria-label="Close">&times;</button>
+      <div id="leader-body" class="leader-plate"></div>
     </div>
 
     <!-- ================= the Census ==============================

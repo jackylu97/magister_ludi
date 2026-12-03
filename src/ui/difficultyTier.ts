@@ -5,17 +5,26 @@
  * (`src/sim/difficulty.ts`). A tier includes every rule of the tiers below it,
  * so a game at tier 3 has the rules of tiers 1, 2 and 3.
  *
- * This module has three parts:
+ * This module has four parts:
  * - the readings (`tierRules`, `tierName`, `tierLine`), which every surface
  *   uses: the setup screen, the game menu, the Load sheet, the ending screen
  *   and the problem report;
+ * - the ladder (`tierLadder`), what the world step's control shows at a tier;
  * - the memory (`readTier`, `writeTier`), one key in the same storage handle
  *   the tutorial and the pamphlet use;
- * - the chooser (`createTierChooser`), the control on the setup screen.
+ * - the control (`createTierChooser`), D of the new game mock-ups
+ *   (`docs/flags.md`, "New game and the leader sheet: the second pass is
+ *   approved", 2026-12-02): two arrows, the tier's name, a track with one mark
+ *   for each tier, what the tier adds, and the tiers below it.
  *
  * Each data row owns its full and short descriptions. Placeholders read the
  * row's numbers; `normalRarity` reads the standard Order odds. Adding a rule
  * description needs no UI edit. The tests require words for every data row.
+ *
+ * **Any number of tiers.** The ladder and the control read the data sheet and
+ * nothing else, so a sheet with twenty tiers draws twenty marks and lists
+ * nineteen tiers below the top one with no edit here. All tiers are open (the
+ * user, 2026-12-02: no unlock rule was asked for).
  */
 
 import { DIFFICULTY_RULES, MAX_DIFFICULTY_TIER, isDifficultyTier } from '../sim/difficulty';
@@ -66,9 +75,16 @@ export function clampTier(value: unknown): number {
   return Math.max(0, Math.min(TOP_TIER, tier));
 }
 
-/** Every rule of the ladder, lowest tier first. */
-function allRules(): TierRule[] {
-  const rows = DIFFICULTY_RULES as Record<string, { tier: number; text?: string; short?: string }>;
+/**
+ * A sheet of difficulty rules: `data/difficulty.json`'s shape. Each row names
+ * the tier that adds it and carries its own sentence and short form, with
+ * placeholders for the row's numbers.
+ */
+export type DifficultySheet = Readonly<Record<string, { tier: number; text?: string; short?: string }>>;
+
+/** Every rule of a sheet, lowest tier first. */
+function allRules(sheet: DifficultySheet = DIFFICULTY_RULES as DifficultySheet): TierRule[] {
+  const rows = sheet;
   return Object.entries(rows)
     .map(([key, row]) => {
       const text = row.text === undefined ? keyWords(key) : ruleWords(row.text, row);
@@ -249,7 +265,73 @@ export function drawTierRules(list: HTMLElement, tier: number, form: 'full' | 's
   }
 }
 
-/** The chooser on the setup screen. */
+// --- the ladder -----------------------------------------------------------------
+
+/** The control's words. The user approved them with the mock-ups (2026-12-02). */
+export const TIER_LADDER_WORDS = {
+  adds: (name: string): string => `${name} adds`,
+  below: 'With every tier below it',
+  standard: 'The standard rules. No added rules.',
+  easier: 'Easier',
+  harder: 'Harder',
+  of: (at: number, top: number): string => `${at} / ${top}`,
+} as const;
+
+/** One mark of the track: a tier below the chosen one, the chosen one, or one above it. */
+export type TierMark = 'below' | 'chosen' | 'above';
+
+/** What the difficulty control shows at one tier. */
+export interface TierLadder {
+  /** The chosen tier, held inside the sheet's ladder. */
+  tier: number;
+  /** The highest tier the sheet has. */
+  top: number;
+  /** "Normal" or "Tier 3". */
+  name: string;
+  /** One mark for each tier from 0 to `top`. */
+  marks: TierMark[];
+  /** "Tier 3 adds", or "Normal" at tier 0. */
+  addsLabel: string;
+  /** The chosen tier's own rule, in full; the standard rules' line at tier 0. */
+  adds: string;
+  /** Every tier below the chosen one, highest first, with its short form. */
+  below: { tier: number; short: string }[];
+}
+
+/** "Normal" for tier 0 and "Tier 3" above it, for any sheet's tier. */
+function ladderName(tier: number): string {
+  return tier === 0 ? tierName(0) : `Tier ${tier}`;
+}
+
+/**
+ * **The ladder at a tier**, read off a data sheet: `data/difficulty.json`
+ * through `src/sim/difficulty.ts` by default. A tier adds its own rule and keeps
+ * the rules of every tier below it, so the control shows the chosen tier's rule
+ * in full and the lower tiers in their short form.
+ */
+export function tierLadder(tier: number, sheet: DifficultySheet = DIFFICULTY_RULES as DifficultySheet): TierLadder {
+  const rules = allRules(sheet);
+  const top = Math.max(0, ...rules.map((rule) => rule.tier));
+  const asked = typeof tier === 'number' && Number.isFinite(tier) ? Math.round(tier) : 0;
+  const at = Math.max(0, Math.min(top, asked));
+  const own = rules.filter((rule) => rule.tier === at);
+  return {
+    tier: at,
+    top,
+    name: ladderName(at),
+    marks: Array.from({ length: top + 1 }, (_, step): TierMark => (step === at ? 'chosen' : step < at ? 'below' : 'above')),
+    addsLabel: at === 0 ? ladderName(0) : TIER_LADDER_WORDS.adds(ladderName(at)),
+    adds: at === 0 ? TIER_LADDER_WORDS.standard : own.map((rule) => rule.text).join(' '),
+    below: rules
+      .filter((rule) => rule.tier > 0 && rule.tier < at)
+      .sort((a, b) => b.tier - a.tier)
+      .map((rule) => ({ tier: rule.tier, short: rule.short })),
+  };
+}
+
+// --- the control ------------------------------------------------------------------
+
+/** The control on the world step. */
 export interface TierChooser {
   /** The chosen tier. What `currentConfig` reads. */
   readonly tier: number;
@@ -257,65 +339,115 @@ export interface TierChooser {
 }
 
 interface TierChooserOptions {
-  /** The radio group that takes one step for each tier. It has its label in the markup. */
-  steps: HTMLElement;
-  /** The line beside the steps: the tier's name and how many rules are in force. */
-  name: HTMLElement;
-  /** The list of rules. It has a fixed height in the stylesheet and scrolls inside itself. */
-  rules: HTMLElement;
+  /** The empty element the control is built into. */
+  root: HTMLElement;
   storage: TierStorage;
+  /** The sheet to read. `data/difficulty.json` unless a test or the gallery passes another. */
+  sheet?: DifficultySheet;
   onChange?: (tier: number) => void;
 }
 
 /**
- * Builds the chooser: a radio group with one step for each tier, and the list
- * of rules in force beneath it.
+ * **The difficulty control** (D of the mock-ups): two arrows, the tier's name,
+ * a track with one mark for each tier, "Tier 3 adds" and its rule, and the
+ * tiers below it in their short form. The list of lower tiers scrolls inside
+ * itself when it is long, so the step keeps its size at twenty tiers.
  *
- * The arrow keys move the choice while a step has focus, and Home and End go
- * to the two ends. One step is in the tab order at a time (the chosen one), as
- * a radio group works. The chooser opens on the tier this browser used last
- * and remembers each change.
+ * The track is a slider for the keyboard: the arrow keys move one tier, and
+ * Home and End go to the two ends. A press on a mark chooses that tier. The
+ * control opens on the tier this browser used last and remembers each change.
  */
 export function createTierChooser(options: TierChooserOptions): TierChooser {
-  const { steps, name, rules, storage } = options;
-  let chosen = readTier(storage);
+  const { root, storage } = options;
+  const sheet = options.sheet ?? (DIFFICULTY_RULES as DifficultySheet);
+  let chosen = tierLadder(readTier(storage), sheet).tier;
 
-  const buttons: HTMLButtonElement[] = [];
-  for (let tier = 0; tier <= TOP_TIER; tier++) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'tier-step';
-    button.setAttribute('role', 'radio');
-    button.setAttribute('aria-label', tierLine(tier));
-    button.textContent = String(tier);
-    button.addEventListener('click', () => set(tier));
-    buttons.push(button);
-    steps.append(button);
+  root.replaceChildren();
+  root.classList.add('tier-control');
+  const top = document.createElement('div');
+  top.className = 'tier-top';
+  const easier = document.createElement('button');
+  easier.type = 'button';
+  easier.className = 'tier-arrow';
+  easier.textContent = '‹';
+  easier.setAttribute('aria-label', TIER_LADDER_WORDS.easier);
+  const name = document.createElement('span');
+  name.className = 'tier-current';
+  name.setAttribute('aria-live', 'polite');
+  const harder = document.createElement('button');
+  harder.type = 'button';
+  harder.className = 'tier-arrow';
+  harder.textContent = '›';
+  harder.setAttribute('aria-label', TIER_LADDER_WORDS.harder);
+  const track = document.createElement('div');
+  track.className = 'tier-track';
+  track.setAttribute('role', 'slider');
+  track.tabIndex = 0;
+  const of = document.createElement('span');
+  of.className = 'tier-of';
+  top.append(easier, name, harder, track, of);
+
+  const adds = document.createElement('div');
+  adds.className = 'tier-adds';
+  const addsLabel = document.createElement('p');
+  addsLabel.className = 'tier-adds-label';
+  const addsText = document.createElement('p');
+  addsText.className = 'tier-adds-text';
+  adds.append(addsLabel, addsText);
+
+  const lower = document.createElement('div');
+  lower.className = 'tier-lower';
+  const lowerLabel = document.createElement('p');
+  lowerLabel.className = 'tier-adds-label is-quiet';
+  lowerLabel.textContent = TIER_LADDER_WORDS.below;
+  const below = document.createElement('ol');
+  below.className = 'tier-below';
+  lower.append(lowerLabel, below);
+  root.append(top, adds, lower);
+
+  const ladder0 = tierLadder(chosen, sheet);
+  track.setAttribute('aria-valuemin', '0');
+  track.setAttribute('aria-valuemax', String(ladder0.top));
+  const marks: HTMLElement[] = [];
+  for (let step = 0; step <= ladder0.top; step++) {
+    const mark = document.createElement('i');
+    mark.className = 'tier-mark';
+    mark.title = ladderName(step);
+    mark.addEventListener('click', () => set(step));
+    marks.push(mark);
+    track.append(mark);
   }
 
   function draw(): void {
-    buttons.forEach((button, tier) => {
-      const on = tier === chosen;
-      button.setAttribute('aria-checked', on ? 'true' : 'false');
-      button.tabIndex = on ? 0 : -1;
-      // A step at or below the choice is filled: its rule is in force.
-      button.classList.toggle('is-in-force', tier <= chosen && tier > 0);
+    const ladder = tierLadder(chosen, sheet);
+    name.textContent = ladder.name;
+    of.textContent = TIER_LADDER_WORDS.of(ladder.tier, ladder.top);
+    track.setAttribute('aria-valuenow', String(ladder.tier));
+    track.setAttribute('aria-valuetext', ladder.name);
+    ladder.marks.forEach((state, step) => {
+      marks[step]!.className = `tier-mark is-${state}`;
     });
-    name.replaceChildren();
-    const title = document.createElement('span');
-    title.className = 'tier-name-title';
-    title.textContent = tierName(chosen);
-    const count = document.createElement('span');
-    count.className = 'tier-name-count';
-    setRuleText(count, tierCountLine(chosen));
-    name.append(title, count);
-    drawTierRules(rules, chosen);
-    // The newest rule is the last line. Keep it in view if the list is longer than its frame.
-    rules.scrollTop = rules.scrollHeight;
+    easier.disabled = ladder.tier === 0;
+    harder.disabled = ladder.tier === ladder.top;
+    addsLabel.textContent = ladder.addsLabel;
+    setRuleText(addsText, ladder.adds);
+    below.replaceChildren();
+    for (const rule of ladder.below) {
+      const row = document.createElement('li');
+      const step = document.createElement('b');
+      step.className = 'tier-below-step';
+      step.textContent = String(rule.tier);
+      step.setAttribute('aria-label', ladderName(rule.tier));
+      const words = document.createElement('span');
+      setRuleText(words, rule.short);
+      row.append(step, words);
+      below.append(row);
+    }
+    lower.hidden = ladder.below.length === 0;
   }
 
   function set(tier: number): void {
-    const next = clampTier(tier);
+    const next = tierLadder(tier, sheet).tier;
     if (next === chosen) return;
     chosen = next;
     writeTier(storage, chosen);
@@ -323,17 +455,18 @@ export function createTierChooser(options: TierChooserOptions): TierChooser {
     options.onChange?.(chosen);
   }
 
-  steps.addEventListener('keydown', (event) => {
+  easier.addEventListener('click', () => set(chosen - 1));
+  harder.addEventListener('click', () => set(chosen + 1));
+  track.addEventListener('keydown', (event) => {
     let next: number | null = null;
     if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = chosen + 1;
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next = chosen - 1;
     else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = TOP_TIER;
+    else if (event.key === 'End') next = ladder0.top;
     if (next === null) return;
     // The page under the landing scrolls on these keys.
     event.preventDefault();
     set(next);
-    buttons[chosen]?.focus();
   });
 
   draw();

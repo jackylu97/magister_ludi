@@ -1953,24 +1953,61 @@ Eight root pages, all named in `vite.config.ts` inputs:
     file whose `kind` is `magister-ludi-report` as the save inside it, so Load,
     then Import a file, replays it. No keyboard shortcut: the board's letter
     keys are blocked while a sheet is up, and no free key was obvious.
-- **The landing is three screens and one element** (batch L7, `docs/flags.md`
-  (yyyy); the mockup is `mockups/new-game-flow.html`): `data-step` on `#landing`
-  is the whole of the screen state: **title**, **world** (the mode switch, the
-  map card, a mono summary strip) and **civ** (the roster of figures and the
-  detail card, with Begin). Nothing routes and no field is rebuilt between
-  steps, which is what keeps `currentConfig` byte-identical for the same
-  choices. The step walk, the breadcrumbs, the summary and the keys are
+- **The landing is three screens and one element** (batch L7): `data-step` on
+  `#landing` is the whole of the screen state: **title**, **world** and
+  **civ**. Nothing routes and no field is rebuilt between steps, which is what
+  keeps `currentConfig` byte-identical for the same choices. The step walk, the
+  two steps' names ("1 · The world", "2 · Your leader"), the line beside Begin
+  (`worldLine`), when a new seed is dealt (`dealsNewSeed`) and the keys are
   `src/ui/landingFlow.ts`.
+- **The new game's two setup steps** are W1 and R3 of the mock-ups the user
+  approved on 2026-12-02 (`docs/flags.md`, "New game and the leader sheet: the
+  second pass is approved"). Both are one dark screen in the same layout: a
+  picture window at the left, the choices or the facts at the right, and a
+  foot. The styles are `src/ui/newGame.css`.
+  - **The world** (`src/ui/worldStep.ts`): the picture window is a rounded
+    rectangle at 3:4, not the leader's arch. It shows
+    `public/art/splash/world/world.jpg` when `WORLD_PAINTINGS` lists it (a test
+    holds the list to the folder), and an engraved stand-in until then (a globe
+    and dividers; the prompt is `docs/plans/world-step-art.md`). The choices:
+    the map sizes as sheets drawn to scale, the seats stepper with a pennant for
+    every seat and "You and five rivals" (`seatsLine`), the Opponent row in a
+    game of two seats, the difficulty control, and the seed as a stamp with New
+    seed, Copy and Paste a seed. The foot has Back, the mode switch (Single
+    player, Hot-seat, Online · soon), the tutorial and suggestions switches and
+    "Choose your leader →".
+  - **The seed.** A new random seed is dealt each time the player enters the
+    world step from the title; Back from the leader step keeps it. Paste a seed
+    turns the stamp into a text field, so the page never reads the clipboard;
+    `readSeed` refuses a seed that the config's rule (`parseSeed`, then
+    `seed | 0`) would change. Copy writes inside the press and selects the
+    stamp's text where the browser refuses. `#seed` stays the one place the
+    seed lives.
+  - **The leader** (`src/ui/leaderStep.ts`): a named list at the left (each
+    leader's pennant and full name on one line, Random last), the arched
+    portrait in the middle, and the facts in one column at the right: the
+    name, the people, the two decks as stacks of cards, the two abilities, and
+    the unique unit and building or improvement, each with its figures, its
+    first lines and "More on its card", a link to its Compendium page. Random
+    is chosen when the step opens and deals a leader by the seed
+    (`dealtLeader`); a leader taken by name is kept until another pick. "No
+    leader" is not a choice; a config with no leader still works. The arrow
+    keys move in the list and Enter begins. The foot repeats the world beside
+    Begin.
+  - **The shared parts** (`src/ui/leaderCards.ts`, `leaderCards.css`): the
+    arch, the pennant (`leaderPennantNode`, the seat's two inks), the deck
+    stacks, an ability and a unique. A unique's lines are its own Compendium
+    page's (`leaderRowEntry`), without the opening line. The leader plate in
+    play uses the same parts.
 - **The difficulty tier on the interface** (`src/ui/difficultyTier.ts`,
   2026-11-22; the rules are "Beta difficulty" at the top of this file):
-  - **The chooser** is on the world step, under the two columns. It is a radio
-    group with one numbered step for each tier, from 0 to the top tier in
-    `data/difficulty.json` (`TOP_TIER`). Tier 0 is the default and is named
-    "Normal". The arrow keys move the tier, and Home and End go to the ends.
-  - **The rule list** under the steps shows every rule in force, one line
-    each, lowest tier first. The chosen tier's own rule is marked "new". The
-    list has a fixed height and scrolls inside itself, so the card keeps its
-    size. At tier 0 it holds one line, "No added rules."
+  - **The control** is on the world step: D of the mock-ups of 2026-12-02. Two
+    arrows, the tier's name ("Normal" for tier 0, then "Tier N"), a track with
+    one mark for each tier, "Tier N adds" with the tier's own rule in full, and
+    "With every tier below it" with the lower tiers' short forms. It is built
+    from the data sheet alone (`tierLadder`), so twenty tiers need no edit, and
+    the lower tiers' list scrolls in its own room when it is long. All tiers
+    are open. The track is a slider for the keyboard.
   - **The words** are `RULE_WORDS`: one sentence for each data row, with every
     number read from the row. The data has no player-facing line. A row with
     no sentence shows its key in plain words, and the test fails until it has
@@ -2273,6 +2310,19 @@ Eight root pages, all named in `vite.config.ts` inputs:
     dark fade. The arrival is slow (about 1.8 seconds); reduced motion shows
     it at once. The painted wonder plate and the age plate both use it
     through `placeOnRibbon`, so its markup and rules exist once.
+  - **The leader plate** ("Your Civ", `src/ui/leaderSheet.ts` and
+    `leaderPlate.css`; L2 of the new game mock-ups, 2026-12-02) stands on the
+    same ribbon over the dimmed board, behind the empire drawer's Leader row
+    and `L`. It is on `modalShell.ts`: the ×, Escape and a press on the ground
+    close it. The portrait is on the ribbon with the name on its foot; the two
+    abilities are on paper at the left, each with a "This turn" line
+    (`foldThisTurn`, the one sum of the ability's lines out of `readEmpire` and
+    `readMeter`, or "Nothing yet"); the unique unit and building are on paper at
+    the right, each with "You can build it now" or "Opens with …" from
+    `isUnlocked` or `improvementOpenTo`; the two decks are under the portrait,
+    and "Your next town" is `nextCityName`. It is not a parchment sheet, so it
+    does not wear `.statecraft-overlay` and the board keeps moving behind it.
+    The parts it shares with the leader step are `leaderCards.ts`.
   - **The age plate** (`src/ui/agePlate.ts`, frame A7 of the Quiet Table
     boards): news when the world's age turns over, in front of the wager
     sheet. It stands on the ribbon with the age's painting
@@ -2437,13 +2487,9 @@ Eight root pages, all named in `vite.config.ts` inputs:
   - **one text size in an Order draft.** `fitOrderHand` (`offerFaces.ts`,
     the offer's `fitHand`) gives every card in the hand the smallest step
     any one card needs, so the cards match;
-  - **the setup's leader step** is "Choose your leader": a plain list (the
-    seat's charge, the leader's name, the civilisation under it) and, beside
-    it, a 3:4 portrait window (`leaderPortraitNode`; a portrait from
-    `leaderPortraits.ts`, none yet, or the seat's charge on its ink) with
-    the name, the decks, the two rules and the unit and building or
-    improvement only that leader may raise. "No leader" and "Random" stay at
-    the foot of the list;
+  - **the setup's leader step** is "Choose your leader". Since 2026-12-02 it
+    is R3 of the new game mock-ups (see "The new game's two setup steps"
+    above);
   - **the faith sheet's head** is the religion's name, with its holy city and
     the number of towns following on one fine line (`faithHeadWords`). With a
     religion founded, the name is a field that sends `renameReligion`. The

@@ -282,13 +282,15 @@ describe('the landing screen', () => {
 
   it('says the count in the tabular face, because it is a number', () => {
     const CSS = Object.values(
-      import.meta.glob('../../src/style.css', {
+      import.meta.glob('../../src/ui/newGame.css', {
         query: '?raw',
         import: 'default',
         eager: true,
       }) as Record<string, string>,
     )[0]!;
-    const rule = CSS.slice(CSS.indexOf('.landing-card .seats-count {'));
+    const rule = CSS.slice(CSS.indexOf('.ng-step-value {'));
     expect(rule.slice(0, rule.indexOf('}'))).toContain('var(--face-num)');
+    // And the output that carries it wears that class.
+    expect(INDEX).toContain('<output id="seats" class="ng-step-value"');
   });
 });

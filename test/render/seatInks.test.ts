@@ -336,15 +336,21 @@ describe('the canton', () => {
    * that wrote one and forgot the other would print a mark nobody can see.
    */
   it('paints its field in the primary and its device in the secondary', () => {
-    for (const path of ['ui/leaderSelect.ts', 'ui/leaderSheet.ts', 'ui/cityBanners.ts']) {
+    // The leader's pennant is drawn in one place (`leaderPennantNode`) for the
+    // leader step and the leader plate; the city banner draws its own canton.
+    for (const path of ['ui/leaderCards.ts', 'ui/cityBanners.ts']) {
       const text = source(path);
       expect(text, path).toMatch(/--canton-field/);
       expect(text, path).toMatch(/--canton-device/);
       expect(text, path).toMatch(/inks\.secondary|colors\.secondary/);
     }
+    // The plate hands the pennant the seat's own pair, never the leader row's:
+    // a seat is what carries colours into a game.
+    expect(source('ui/leaderSheet.ts')).toMatch(/const inks = seatInks\(player\);/);
+    expect(source('ui/leaderSheet.ts')).toMatch(/leaderPennantNode\(inks, player\.leader/);
     // And the stylesheet reads them in those two roles and no other.
     const css = source('style.css');
-    const rule = css.slice(css.indexOf('.leader-canton {'), css.indexOf('.leader-face-text {'));
+    const rule = css.slice(css.indexOf('.leader-canton {'), css.indexOf('/* --- the portrait window'));
     expect(rule).toMatch(/background:\s*var\(--canton-field\)/);
     expect(rule).toMatch(/background:\s*var\(--canton-device\)/);
   });

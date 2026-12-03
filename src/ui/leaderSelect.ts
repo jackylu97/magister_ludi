@@ -1,49 +1,36 @@
 /**
- * **The new game's leader half** — step two of the landing (batch L2b; re-aimed
- * at the second cut in L6b, `docs/flags.md` (xxxx), `docs/leaders.md` "The
- * second cut — fixed identity"; given a screen of its own in L7, (yyyy)).
+ * **The leaders as the new game reads them**: what each leader is, which leader
+ * each rival seat gets, and the words and the portrait window the leader step
+ * uses.
  *
- * The map card asks what world to draw; this one asks who you are in it. It is
- * **a roster and a detail card** (batch L7, `mockups/new-game-flow.html`): every
- * figure as a face of a name and its two inks, and beside them the whole of the
- * chosen one — the plate, the identity line, **the four lines a figure is** (its
- * two abilities, its unique unit and its unique building, each unique named with
- * the technology or the age that opens it), the pair of colours and the towns it
- * founds. There is nothing else to say about a figure and nothing left to choose
- * after this screen — which is the second cut's own claim, drawn.
+ * This module is the pure half. It has no screen of its own since the new game
+ * screens were rebuilt (`docs/flags.md`, "New game and the leader sheet: the
+ * second pass is approved", 2026-12-02):
+ * - the leader step is drawn by `leaderStep.ts`;
+ * - the parts the leader step and the leader plate in play share are in
+ *   `leaderCards.ts`;
+ * - the Compendium reads `leaderOpeningWords` and `LEADER_STEP_WORDS.rules`
+ *   from here, so this module must not import `leaderCards.ts` or
+ *   `compendium.ts` (that would make an import cycle).
  *
- * The four lines moved off the faces and into the detail card for the room:
- * thirteen figures each printing four labelled clauses is a page nobody reads,
- * and a roster of names with one figure open beside it is how a player actually
- * compares two. The fold is the same one (`leaderFaceLines`) either way.
+ * **The table is walked, never listed** (CLAUDE.md's rule for the arena's
+ * panel): every face comes out of `LEADER_IDS` and `describeCard`, so a new
+ * leader in `data/leaders.json` appears on every screen with no edit here.
+ * Nothing in this module names a leader.
  *
- * **The table is walked, never listed** (CLAUDE.md's rule for the arena's panel,
- * read one screen over): every face below comes out of `LEADER_IDS` and
- * `describeCard`, so a fourteenth figure added to `data/leaders.json` appears
- * here with no edit to this file, to `index.html` or to the stylesheet. Nothing
- * in this module names a leader, a row or a figure.
- *
- * **No number is written in prose.** The clauses are `describeCard`'s — the same
- * describer the Compendium's leader shelf and the Ledger's own lines come out of
- * — so the figures arrive already worded, already marked, and already carrying
- * their `[[kind:id|Name]]` refs for `setDescriptorText` to draw. The two unique
- * lines carry a ref of their own for the same reason.
- *
- * The pure half is above the DOM, as every sheet in this directory keeps it
- * (`wagerSheet.ts`' discipline): what a face says, and which figure each rival
- * seat sits under, are folds a suite with no jsdom can pin. Drawing them is a
- * page of `append` calls that fail loudly or not at all.
+ * **No number is written in prose.** The clauses are `describeCard`'s, the
+ * describer the Compendium's leader shelf uses, and they carry their
+ * `[[kind:id|Name]]` refs for `setDescriptorText` to draw.
  */
 
-import { leaderBannerInk } from '../art/leaderBanners';
 import {
   type LeaderAbilityId,
   type LeaderId,
   LEADER_IDS,
-  isLeaderId,
   leaderDecks,
   leaderDef,
 } from '../sim/leaderData';
+import type { DeckId } from '../sim/statecraftData';
 import { type CardClause, describeCard, ref } from '../sim/statecraft';
 import { deckWord } from './deckBadges';
 import type { PlayerSpec } from '../sim/state';
@@ -57,7 +44,6 @@ import { heraldryFor, heraldryMarkDataUri } from '../art/heraldryMarks';
 import { hash3 } from '../render3d/hash';
 import { element } from './dom';
 import { eraWord } from './figures';
-import { setDescriptorText } from './keywords';
 import { leaderPortraitUrl } from './leaderPortraits';
 
 /**
@@ -94,10 +80,6 @@ export const LEADER_ROW_WORD: Record<LeaderRowKind, string> = {
   building: 'Unique building',
   improvement: 'Unique improvement',
 };
-
-/** The sentence under the whole card, for a table sitting under no figure. */
-const NO_LEADER_NOTE =
-  'Every seat plays the plain rules, and the world is drawn without anybody pulling on it.';
 
 /** **How many lines a face prints.** Two abilities, one soldier, one building. */
 export const LEADER_FACE_LINES = 4;
@@ -170,8 +152,8 @@ export interface LeaderAbilityFace {
   clauses: CardClause[];
 }
 
-/** One figure, as the picker prints it. */
-interface LeaderFace {
+/** One figure, as the leader step and the leader plate print it. */
+export interface LeaderFace {
   id: LeaderId;
   name: string;
   /** The leader's civilisation, the row's `people`: printed small under the name. */
@@ -188,6 +170,8 @@ interface LeaderFace {
    * asked for and the sheet finally carries.
    */
   decks: string[];
+  /** The same decks by id, for the stacks of cards that show them (`leaderCards.ts`). */
+  deckIds: DeckId[];
   /** True for the figure who holds all six. */
   rainbow: boolean;
   /** Both lines held from the first turn, in the sheet's order. */
@@ -244,6 +228,7 @@ export function leaderFaces(): LeaderFace[] {
       // through at `newGame`, so the face promises exactly the pool the seat
       // gets.
       decks: leaderDecks(id).map(deckWord),
+      deckIds: leaderDecks(id),
       rainbow: def.rainbow === true,
       abilities: def.abilities.map((ability) => ({
         id: ability.id,
@@ -293,31 +278,6 @@ export function leaderFaceLines(face: LeaderFace): LeaderFaceLine[] {
       clauses: [{ text: row.text }],
     })),
   ];
-}
-
-/**
- * **The identity line under a name** — the two inks, and nothing else.
- *
- * The mockup prints a family and a spectrum here ("Egypt · tall · faith and
- * wonders"). `data/leaders.json` has no such field and inventing one on a screen
- * would be the interface making a design decision the user has not made
- * (`docs/flags.md` (dddd), the open item), so the line says the one identifying
- * thing a figure genuinely carries beside its name: the pair of colours its seat
- * flies, in the row's own words.
- */
-export function leaderIdentity(face: LeaderFace): string {
-  // **The two decks** (the decks rework, D1a) — the one thing a figure carries
-  // that says what kind of game it plays; the rainbow says so in a word rather
-  // than listing six. The inks moved to the chips under the detail card.
-  return face.rainbow ? 'Rainbow · every deck' : face.decks.join(' · ');
-}
-
-/** The towns a figure founds first, as the detail card lists them. */
-const LEADER_CITIES_SHOWN = 4;
-
-/** The first towns off the figure's own list, in its own order. */
-export function leaderFirstCities(id: LeaderId): string[] {
-  return leaderDef(id).cities.slice(0, LEADER_CITIES_SHOWN);
 }
 
 /**
@@ -444,31 +404,23 @@ export function seatLeaders(
   });
 }
 
-// --- the leader step's words and window (Quiet Table, build stage 3) ---------
+// --- the leader step's words and window ---------------------------------------
 
 /**
- * **The leader step's own words** (Quiet Table, build stage 3; the fourth
- * pass's `frame-5-proposed`: "Great, love the new layout"). The head says
- * "Choose your leader" (the user: "this should really say choose your
- * leader"); the detail's three labels say what each block is. Plain, and no
- * number in any of them.
+ * **The leader step's own words.** The head says "Choose your leader" (the
+ * user: "this should really say choose your leader"). "No leader" is not a
+ * choice any more (the user, 2026-12-02: "no leader goes"); `NO_LEADER` stays
+ * for configs and tests. Plain, and no number in any of them.
  */
 export const LEADER_STEP_WORDS = {
   title: 'Choose your leader',
-  decks: 'Two decks',
-  everyDeck: 'Every deck',
   // The user, 2026-11-21: "we don't need 'from the first turn' ... Maybe just
   // write 'leader abilities' instead". The Compendium's leader page reads this
-  // word too.
+  // word.
   rules: 'Leader abilities',
-  raise: 'Only this leader may raise',
-  cities: 'First towns',
-  noLeader: 'No leader',
-  noLeaderLine: 'the plain rules',
-  noLeaderTitle: 'The plain rules',
   random: 'Random',
+  /** Said beside the people of the leader that Random dealt. */
   randomLine: 'dealt by the seed',
-  dealt: (name: string): string => `dealt ${name}`,
 } as const;
 
 /** What fills the portrait window: a portrait, or the seat's charge on its ink. */
@@ -518,286 +470,4 @@ export function leaderPortraitNode(
   plate.append(mark);
   window.append(plate);
   return window;
-}
-
-export interface LeaderSelect {
-  /** The chosen figure's id, or `NO_LEADER`. What `currentConfig` reads. */
-  readonly chosen: string;
-  /** Repaints. Called once at boot; the picker keeps its own state after. */
-  render(): void;
-}
-
-interface LeaderSelectOptions {
-  /** The roster's own card, built once and repainted on every pick. */
-  container: HTMLElement;
-  /**
-   * The card beside it, holding the whole of the chosen figure. Repainted on
-   * every pick like the roster — which is why the Begin button is a sibling of
-   * this element and never inside it (`index.html`'s note).
-   */
-  detail: HTMLElement;
-  /** The mono line where the masthead would be: `STEP_CRUMB.civ`. */
-  crumb: string;
-  /**
-   * The seat's own charge, for the canton. `undefined` is by seat order
-   * (`heraldryFor`) — which is what the landing's roster always leaves it at.
-   */
-  charge?: string;
-  /** The seat's ink, for the canton's field. */
-  color: string;
-  /**
-   * The seat's second ink, for the canton's device. Absent falls back through
-   * `seatInks` — which is what a plain seat on the landing always leaves it at.
-   */
-  secondary?: string;
-  /**
-   * The seed in the field, read at the press: *Random* deals from the world's
-   * own number rather than from a number this module remembers (`dealtLeader`).
-   */
-  seed?: () => number;
-  /** Raised on every pick, so the Start button can say who it begins as. */
-  onPick?: (chosen: string) => void;
-}
-
-/**
- * The picker, built once at module scope and never rebuilt.
- *
- * It holds the one thing on this screen that is neither a form field nor a save:
- * which figure the seat has taken. `NO_LEADER` is the default and stays the
- * default, so Start is one press away from the game it has always been.
- */
-export function createLeaderSelect(options: LeaderSelectOptions): LeaderSelect {
-  const { container } = options;
-  let chosen: string = NO_LEADER;
-  /**
-   * The figure the last press of *Random* dealt, or none. Kept only so the
-   * Random face can say what it dealt: the *answer* lives in `chosen` with every
-   * other pick, because a deal that resolved is a figure and not a mode.
-   */
-  let dealt: LeaderId | null = null;
-
-  /**
-   * The seat's banner, as a canton: **the field in the primary and the device in
-   * the secondary** (batch H7, `docs/flags.md` (oooo)).
-   *
-   * The heraldry rule kept, one ink over: a charge is never printed *in the
-   * field's own colour*, which is what a parchment canton was buying and what a
-   * second ink buys better — a figure's canton now says which figure it is twice
-   * over, by the drawing and by the pair. A face wears the figure's own colours;
-   * the *No leader* face wears the seat's, which is the palette's ink with the
-   * board's own ink for a device (`seatInks`, the one door into that fallback).
-   */
-  function canton(inks: SeatInks, leader?: string): HTMLElement {
-    const mark = element('span', 'leader-canton');
-    mark.setAttribute('aria-hidden', 'true');
-    const uri = heraldryMarkDataUri(heraldryFor(0, options.charge, leader), inks.secondary);
-    mark.style.setProperty('--canton-mark', `url("${uri}")`);
-    mark.style.setProperty('--canton-field', inks.primary);
-    mark.style.setProperty('--canton-device', leaderBannerInk(leader, inks.primary, inks.secondary));
-    return mark;
-  }
-
-  /** The seat's own pair, for the face that takes no figure at all. */
-  function seatCanton(): HTMLElement {
-    return canton(seatInks({ color: options.color, ...(options.secondary === undefined ? {} : { secondary: options.secondary }) }));
-  }
-
-  /**
-   * A list of clauses, drawn through the descriptor writer (a raw `[[` never).
-   *
-   * Only the detail card prints clauses, and it is not a button — so the
-   * keywords in them are links, which is `keywordsAllowedIn`'s ruling read the
-   * way it is meant to be read: a click here means "tell me more".
-   */
-  function clauseList(clauses: readonly CardClause[], className: string): HTMLElement {
-    const list = element('ul', className);
-    for (const clause of clauses) {
-      const item = element('li', clause.deferred ? 'leader-clause is-deferred' : 'leader-clause');
-      setDescriptorText(item, clause.text);
-      list.append(item);
-    }
-    return list;
-  }
-
-  /**
-   * **A row of the list** (Quiet Table, build stage 3): the seat's charge on its
-   * ink, the leader's name, and their civilisation in smaller print under it.
-   * Taller than the old faces so the charge reads. No face and no colour words
-   * (the user: "faces on both the chip and the right panel seems unneeded").
-   */
-  function drawRow(
-    className: string,
-    mark: HTMLElement,
-    name: string,
-    line: string,
-    pressed: boolean,
-    onClick: () => void,
-  ): HTMLButtonElement {
-    const button = element('button', className);
-    button.type = 'button';
-    button.setAttribute('aria-pressed', String(pressed));
-    if (pressed) button.classList.add('is-chosen');
-    button.append(mark);
-    const text = element('span', 'leader-face-text');
-    text.append(element('span', 'leader-name', name));
-    text.append(element('span', 'leader-face-id', line));
-    button.append(text);
-    button.addEventListener('click', onClick);
-    return button;
-  }
-
-  /**
-   * Takes a figure, or puts the one already taken back down.
-   *
-   * A pick off the roster forgets the last deal: *Random* says what it dealt
-   * only while the deal is what is chosen, and a figure taken by name is the
-   * player's answer rather than the seed's.
-   */
-  function take(id: string): void {
-    chosen = chosen === id ? NO_LEADER : id;
-    dealt = null;
-    options.onPick?.(chosen);
-    render();
-  }
-
-  function portraitWindow(face: LeaderFace | null): HTMLElement {
-    return leaderPortraitNode(face, options);
-  }
-
-  /** A labelled block of the detail column. */
-  function block(label: string): HTMLElement {
-    const section = element('section', 'leader-block');
-    section.append(element('h4', 'leader-block-label', label));
-    return section;
-  }
-
-  /**
-   * **The chosen leader, beside the list** (Quiet Table, build stage 3): the
-   * portrait window, and beside it the name, the civilisation, the two decks
-   * (or every deck), the two rules from the first turn, and the unit and the
-   * building or improvement only this leader may raise. Every clause is the
-   * describers' (`describeCard`, `leaderFaceLines`), drawn through the keyword
-   * writer, so a named thing is a link here: this card is not a button.
-   */
-  function drawDetail(faces: readonly LeaderFace[]): void {
-    const card = options.detail;
-    card.replaceChildren();
-    const layout = element('div', 'leader-detail-layout');
-    const text = element('div', 'leader-detail-text');
-    if (!isLeaderId(chosen) || leaderDef(chosen).retired) {
-      layout.append(portraitWindow(null));
-      text.append(element('h3', 'leader-detail-name', LEADER_STEP_WORDS.noLeaderTitle));
-      text.append(element('p', 'leader-note', NO_LEADER_NOTE));
-      layout.append(text);
-      card.append(layout);
-      return;
-    }
-    const face = faces.find((entry) => entry.id === chosen)!;
-    layout.append(portraitWindow(face));
-    text.append(element('h3', 'leader-detail-name', face.name));
-    text.append(element('p', 'leader-detail-id', face.people));
-
-    // The decks: two chips, or one that says every deck for the leader who
-    // holds all of them (a row with `rainbow` and no `decks`).
-    const decks = block(face.rainbow ? LEADER_STEP_WORDS.everyDeck : LEADER_STEP_WORDS.decks);
-    const chips = element('p', 'leader-decks');
-    for (const word of face.rainbow ? face.decks : face.decks.slice(0, 2)) {
-      chips.append(element('span', 'leader-deck', word));
-    }
-    decks.append(chips);
-    text.append(decks);
-
-    const lines = leaderFaceLines(face);
-    const rules = block(LEADER_STEP_WORDS.rules);
-    for (const line of lines.filter((one) => one.kind === 'ability')) {
-      const item = element('div', 'leader-line leader-line-ability');
-      item.append(element('span', 'leader-line-name', line.label));
-      item.append(clauseList(line.clauses, 'leader-line-clauses'));
-      rules.append(item);
-    }
-    text.append(rules);
-
-    const raise = block(LEADER_STEP_WORDS.raise);
-    for (const line of lines.filter((one) => one.kind !== 'ability')) {
-      const item = element('div', `leader-line leader-line-${line.kind}`);
-      item.append(element('span', 'leader-line-label', line.label));
-      item.append(clauseList(line.clauses, 'leader-line-clauses'));
-      raise.append(item);
-    }
-    text.append(raise);
-
-    text.append(
-      element('p', 'leader-cities', `${LEADER_STEP_WORDS.cities}: ${leaderFirstCities(face.id).join(' · ')} …`),
-    );
-    layout.append(text);
-    card.append(layout);
-  }
-
-  function render(): void {
-    container.replaceChildren();
-    // The step is a fact under the title, not a label over it (batch SS1).
-    container.append(element('h2', 'leader-title', LEADER_STEP_WORDS.title));
-    container.append(element('p', 'eyebrow landing-crumb title-fact', options.crumb));
-    // Walked once and read twice — the list and the card beside it are two
-    // drawings of one fold. Nothing here depends on which leaders, or how many,
-    // the table holds: the list scrolls when it is longer than the window.
-    const faces = leaderFaces();
-    const list = element('div', 'leader-grid leader-list');
-    list.setAttribute('role', 'group');
-    list.setAttribute('aria-label', 'Leaders');
-    for (const face of faces) {
-      list.append(
-        drawRow(
-          'leader-face',
-          canton(face.colors, face.id),
-          face.name,
-          face.people,
-          chosen === face.id,
-          () => take(face.id),
-        ),
-      );
-    }
-    // *No leader*, the default: the game that was one press of Begin away is
-    // still one press away, and its config is byte for byte what it always was.
-    // At the foot of the list, as the board draws it.
-    list.append(
-      drawRow(
-        'leader-face leader-face-none',
-        seatCanton(),
-        LEADER_STEP_WORDS.noLeader,
-        LEADER_STEP_WORDS.noLeaderLine,
-        chosen === NO_LEADER,
-        () => take(NO_LEADER),
-      ),
-    );
-    // **Random, last.** It deals a figure by the seed and then *is* that figure:
-    // the press resolves, the detail card opens on whoever was dealt, and this
-    // row says which — so the answer is on the screen before Begin is pressed
-    // rather than after the world is drawn.
-    const showsDeal = dealt !== null && dealt === chosen;
-    list.append(
-      drawRow(
-        'leader-face leader-face-random',
-        seatCanton(),
-        LEADER_STEP_WORDS.random,
-        showsDeal ? LEADER_STEP_WORDS.dealt(leaderDef(dealt!).name) : LEADER_STEP_WORDS.randomLine,
-        showsDeal,
-        () => {
-          dealt = dealtLeader(options.seed?.() ?? 0);
-          chosen = dealt;
-          options.onPick?.(chosen);
-          render();
-        },
-      ),
-    );
-    container.append(list);
-    drawDetail(faces);
-  }
-
-  return {
-    get chosen(): string {
-      return chosen;
-    },
-    render,
-  };
 }

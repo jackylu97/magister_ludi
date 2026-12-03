@@ -20,26 +20,30 @@
  *   · the title screen's buttons, its four keys and its panel of recent worlds
  *     (the painting, the stand-in and the fallback are
  *     `titlePainting.test.ts`);
- *   · the world step: the switch writes the hot-seat checkbox, the summary strip
- *     reads the controls, Back keeps the seed by never touching it;
- *   · the civ step: Random deals by the seed, Begin's label follows the pick,
- *     and the roster still names no figure anywhere on the page;
+ *   · the world step (W1 of the new game mock-ups, 2026-12-02): the switch
+ *     writes the hot-seat checkbox, a new seed is dealt on the way in from the
+ *     title, and the line beside Begin reads the controls (the step's own
+ *     controls are `worldStep.test.ts`);
+ *   · the leader step (R3): Random deals by the seed, Begin's label follows the
+ *     pick, "No leader" is not a choice, and the list still names no leader
+ *     anywhere on the page;
  *   · the leaf disposes nothing per game, and prints no raw `[[`.
  */
 
 import { describe, expect, it } from 'vitest';
 
-import { LEADER_IDS, leaderDef } from '../../src/sim/leaderData';
+import { LEADER_IDS, leaderDecks, leaderDef } from '../../src/sim/leaderData';
 import {
   FIRST_STEP,
   LANDING_STEPS,
   STEP_CRUMB,
+  dealsNewSeed,
   keyIsThePage,
   landingKeyAction,
   stepBefore,
-  summaryStrip,
+  worldLine,
 } from '../../src/ui/landingFlow';
-import { dealtLeader, leaderFaces, leaderFirstCities, leaderIdentity } from '../../src/ui/leaderSelect';
+import { LEADER_STEP_WORDS, dealtLeader, leaderFaces } from '../../src/ui/leaderSelect';
 import { relativeWhen } from '../../src/ui/savesPanel';
 import { DEFAULT_SEATS, DEFAULT_SIZE } from '../../src/ui/gameSetup';
 import { uiSource } from './sourceHelpers';
@@ -47,8 +51,10 @@ import { uiSource } from './sourceHelpers';
 const INDEX = uiSource('index.html');
 const MAIN = uiSource('main.ts');
 const CSS = uiSource('style.css');
+const NEW_GAME_CSS = uiSource('newGame.css');
 const TITLE_CSS = uiSource('titleScreen.css');
 const FLOW = uiSource('landingFlow.ts');
+const STEP = uiSource('leaderStep.ts');
 
 describe('the three screens are one screen', () => {
   it('orders the steps title → world → civ, and walks back to the title', () => {
@@ -79,15 +85,23 @@ describe('the three screens are one screen', () => {
   });
 
   it('gives the rules that show a step and hide a row enough weight to win', () => {
-    // Four of the five defects found on screen were one shape: a rule of this
-    // block quietly beaten by a heavier one — `.hud-card.landing-card`'s block,
-    // `.hud-card .row`'s flex over the UA's `[hidden]`, `.double-rule`'s 58%
-    // measure, `.btn`'s `flex: 1`. Each fix is a selector that names enough, and
-    // each is pinned here because no other test in the tree can see a cascade.
-    expect(CSS).toContain('.landing-card .row.field[hidden],');
-    expect(CSS).toContain('.landing-card .row.check[hidden]');
-    expect(CSS).toContain('.landing-foot > .btn,');
-    expect(CSS).toContain('.btn.landing-next {');
+    // A step's own rules set a display, and the UA's `[hidden]` is one class of
+    // weight, so each hidden part of the world step states its own `[hidden]`
+    // rule, and the two setup steps come back as columns from rules carrying
+    // the landing's id. No other test in the tree can see a cascade.
+    expect(CSS).toContain(
+      "#landing[data-step='world'] > .landing-stage > .landing-step[data-step-for='world'] {\n  display: flex;",
+    );
+    expect(CSS).toContain(
+      "#landing[data-step='civ'] > .landing-stage > .landing-step[data-step-for='civ'] {\n  display: flex;",
+    );
+    for (const hidden of ['.ng-persona[hidden]', '.landing-hotseat[hidden]', '.ng-problem[hidden]', '.ng-stamp[hidden],']) {
+      expect(NEW_GAME_CSS, hidden).toContain(hidden);
+    }
+    // The old world card and its parchment rows are gone with their rules.
+    for (const gone of ['.landing-card', '.landing-foot', '.btn.landing-next', '.tier-steps', '.landing-summary']) {
+      expect(CSS, gone).not.toContain(gone);
+    }
     // The title's buttons: two classes beat `.btn`'s `flex: 1`, and a third
     // keeps Continue hidden over their own `display`.
     expect(TITLE_CSS).toContain('.btn.title-button {');
@@ -111,12 +125,13 @@ describe('the three screens are one screen', () => {
     expect(block).toContain('class="title-paper"');
     expect(INDEX.match(/class="title-screen/g)).toHaveLength(1);
     expect(STEP_CRUMB.title).toBe('');
-    expect(STEP_CRUMB.world).toBe('new game · step one of two');
-    expect(STEP_CRUMB.civ).toBe('new game · step two of two');
-    // Each breadcrumb is written from that one table rather than typed twice.
-    expect(MAIN).toContain('crumbWorldEl.textContent = STEP_CRUMB.world');
-    expect(MAIN).toContain('crumb: STEP_CRUMB.civ');
-    expect(INDEX).not.toContain('step one of two');
+    // The two steps' names, as the user approved them with the mock-ups.
+    expect(STEP_CRUMB.world).toBe('1 · The world');
+    expect(STEP_CRUMB.civ).toBe('2 · Your leader');
+    // Both steps print the pair from that one table rather than typing it twice.
+    expect(MAIN).toContain("fillCrumb(crumbWorldEl, 'world');");
+    expect(MAIN).toContain("fillCrumb(crumbCivEl, 'civ');");
+    expect(INDEX).not.toContain('1 · The world');
   });
 
   it('opens on the title step whenever the landing comes back', () => {
@@ -229,7 +244,7 @@ describe('the world step', () => {
     // `hotSeatToggle.checked` exactly as it always did, so a game set up through
     // the switch and one set up through the old checkbox are the same config.
     expect(INDEX).toContain('id="hot-seat"');
-    expect(INDEX).toMatch(/class="row check landing-hotseat" hidden/);
+    expect(INDEX).toMatch(/class="landing-hotseat" hidden/);
     expect(INDEX).not.toMatch(/id="hot-seat"[^>]*checked/);
     for (const id of ['mode-single', 'mode-hotseat', 'mode-online']) {
       expect(INDEX, id).toContain(`id="${id}"`);
@@ -241,32 +256,52 @@ describe('the world step', () => {
     );
   });
 
-  it('builds none of the four rows the game does not have', () => {
-    // The mockup greys rivals, pace, the wild and difficulty. The ruling: not
-    // built, and no placeholder either.
-    for (const absent of ['Rivals', 'Pace', 'The wild', 'Difficulty']) {
+  it('holds today\'s options and no others', () => {
+    // The ruling of 2026-12-02: the world step holds size, seats, difficulty,
+    // seed, tutorial, suggestions and the mode. Nothing the game does not have.
+    for (const absent of ['Rivals', 'Pace', 'The wild']) {
       expect(INDEX, absent).not.toContain(`<label>${absent}</label>`);
     }
     expect(INDEX).not.toContain('Journeyman');
+    const world = INDEX.slice(INDEX.indexOf('data-step-for="world"'), INDEX.indexOf('data-step-for="civ"'));
+    for (const id of ['size-sheets', 'seats', 'tier-control', 'seed-stamp', 'tutorial-toggle', 'suggestions-toggle', 'mode-hotseat']) {
+      expect(world, id).toContain(`id="${id}"`);
+    }
   });
 
-  it('reads the controls into the summary strip, and nothing else', () => {
-    expect(summaryStrip({ size: DEFAULT_SIZE, seats: DEFAULT_SEATS, seed: 1, hotSeat: false })).toBe(
-      'standard · 6 seats · seed 1',
+  it('deals a new seed on the way in from the title, and keeps it on the way back', () => {
+    // The user, 2026-12-02: "every time you enter the screen, have a new seed".
+    expect(dealsNewSeed('title', 'world')).toBe(true);
+    expect(dealsNewSeed(null, 'world')).toBe(true);
+    // Back from the leader step keeps the seed, so a pasted seed survives a look
+    // at the leaders.
+    expect(dealsNewSeed('civ', 'world')).toBe(false);
+    expect(dealsNewSeed('world', 'civ')).toBe(false);
+    expect(dealsNewSeed('world', 'title')).toBe(false);
+    // The walk tells its step where it came from, and the wiring deals the seed.
+    expect(FLOW).toContain('options.onStep?.(next, from);');
+    expect(MAIN).toContain('if (dealsNewSeed(from, step)) seedStamp.reseed();');
+  });
+
+  it('repeats the world beside Begin, read off the controls', () => {
+    expect(worldLine({ size: 'Standard', seats: DEFAULT_SEATS, seed: '48213', tier: 'Normal', hotSeat: false })).toBe(
+      'Standard · 6 seats · Normal · seed 48213',
     );
-    expect(summaryStrip({ size: 'duel', seats: 1, seed: 7, hotSeat: false })).toBe(
-      'duel · 1 seat · seed 7',
+    expect(worldLine({ size: 'Duel', seats: 1, seed: 'river', tier: 'Tier 3', hotSeat: false })).toBe(
+      'Duel · 1 seat · Tier 3 · seed river',
     );
     // Hot-seat leads, because it is the one choice on the step that changes who
     // is at the table rather than what the table is dealt.
-    expect(summaryStrip({ size: 'large', seats: 4, seed: 2, hotSeat: true })).toBe(
-      'hot-seat · large · 4 seats · seed 2',
+    expect(worldLine({ size: 'Large', seats: 4, seed: '2', tier: 'Normal', hotSeat: true })).toBe(
+      'Hot-seat · Large · 4 seats · Normal · seed 2',
     );
-    // It is a reading of the card: the size word is the picker's own value and
-    // the seed is the field's, parsed the one way this page parses a seed.
-    expect(MAIN).toContain('size: sizeSelect.value,');
+    // It is a reading of the controls: the size control's word, the stepper's
+    // count, the difficulty control's name and the stamp's text.
+    expect(MAIN).toContain('size: sizeWord(sizeSheets.value),');
     expect(MAIN).toContain('seats: seatCount(),');
-    expect(MAIN).toContain('seed: parseSeed(seedInput.value),');
+    expect(MAIN).toContain('seed: seedInput.value.trim(),');
+    expect(MAIN).toContain('tier: tierName(tierChooser?.tier ?? 0),');
+    expect(DEFAULT_SIZE).toBe('standard');
   });
 
   it('walks on with Enter and with the button, and back to the title', () => {
@@ -304,23 +339,35 @@ describe('the civ step', () => {
     expect(source).not.toContain('Math.random');
   });
 
-  it('opens the whole of a figure beside the roster, in the game own words', () => {
+  it('shows each leader\'s two decks, or every deck for the one who holds them all', () => {
     for (const face of leaderFaces()) {
-      // **Re-pinned for the decks rework** (D1a): the identity line is the two
-      // decks the figure holds — the "family" the row finally carries
-      // (`LeaderDef.decks`, `docs/six-decks-first-cut.md` "Leader pools") — or
-      // "Rainbow · every deck" for the one who holds all six. The inks moved
-      // to the chips under the detail card and are still printed there.
-      expect(leaderIdentity(face)).toBe(
-        face.rainbow ? 'Rainbow · every deck' : face.decks.join(' · '),
-      );
-      if (!face.rainbow) expect(face.decks).toHaveLength(2);
+      // The stacks are drawn from the ids, and the ids are the seat's own pool
+      // (`leaderDecks`, the door `newGame` writes the seat's list through).
+      expect(face.deckIds, face.id).toEqual(leaderDecks(face.id));
+      if (!face.rainbow) expect(face.deckIds).toHaveLength(2);
       expect(face.colorWords).toHaveLength(2);
-      // The first towns, in the figure's own order.
-      const cities = leaderFirstCities(face.id);
-      expect(cities.length).toBeGreaterThan(0);
-      expect(cities).toEqual(leaderDef(face.id).cities.slice(0, cities.length));
     }
+  });
+
+  it('offers every leader and Random, and no "No leader"', () => {
+    // The user, 2026-12-02: "no leader goes". Random stays, last in the list.
+    expect(STEP).toContain('faces = leaderFaces();');
+    expect(STEP).toContain('rowNode(random, LEADER_STEP_WORDS.random, faces.length)');
+    expect(STEP).not.toContain('NO_LEADER');
+    expect(Object.keys(LEADER_STEP_WORDS).some((key) => /noLeader/i.test(key))).toBe(false);
+    expect(Object.values(LEADER_STEP_WORDS).some((words) => /no leader/i.test(words))).toBe(false);
+    // The page's markup, without its comments, offers no such line.
+    expect(INDEX.replace(/<!--[\s\S]*?-->/g, '')).not.toMatch(/No leader/i);
+    // The step always answers with a leader, so the config carries one.
+    expect(STEP).toContain('return picked ?? dealtLeader(options.seed());');
+  });
+
+  it('moves with the arrow keys and begins with Enter', () => {
+    expect(STEP).toContain("if (event.key === 'Enter') {");
+    expect(STEP).toContain('options.onBegin?.();');
+    expect(STEP).toContain("event.key === 'ArrowDown'");
+    expect(STEP).toContain("event.key === 'ArrowUp'");
+    expect(MAIN).toContain('onBegin: () => startButton.click(),');
   });
 
   it('keeps Begin outside the card that is redrawn, and names the pick', () => {
@@ -331,7 +378,7 @@ describe('the civ step', () => {
     const begin = civ.indexOf('id="start-game"');
     expect(detail).toBeGreaterThan(-1);
     expect(begin).toBeGreaterThan(detail);
-    expect(civ.slice(detail, begin)).toContain('class="landing-begin"');
+    expect(civ.slice(detail, begin)).toContain('landing-begin');
     expect(INDEX).toContain('form="landing-setup"');
     expect(MAIN).toContain('? `Begin as ${leaderDef(chosen).name}`');
     expect(MAIN).toContain("    : 'Begin';");
@@ -344,7 +391,18 @@ describe('the civ step', () => {
     // files L7 rewrote.)
     const names = (source: string, word: string): boolean =>
       new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(source);
-    for (const name of ['index.html', 'style.css', 'leaderSelect.ts', 'landingFlow.ts']) {
+    for (const name of [
+      'index.html',
+      'style.css',
+      'leaderSelect.ts',
+      'leaderStep.ts',
+      'leaderCards.ts',
+      'worldStep.ts',
+      'landingFlow.ts',
+      'newGame.css',
+      'leaderCards.css',
+      'leaderPlate.css',
+    ]) {
       const source = uiSource(name);
       for (const id of LEADER_IDS) {
         expect(names(source, id), `${name} names ${id}`).toBe(false);
@@ -368,8 +426,8 @@ describe('the leaf itself', () => {
   it('prints no raw keyword marker on any of the three screens', () => {
     expect(INDEX).not.toContain('[[');
     expect(FLOW).not.toContain('[[');
-    // Every clause the civ step prints goes through the descriptor writer.
-    expect(uiSource('leaderSelect.ts')).toContain('setDescriptorText(item, clause.text)');
+    // Every clause the leader step prints goes through the descriptor writer.
+    expect(uiSource('leaderCards.ts')).toContain('setDescriptorText(item, clause.text)');
   });
 
   it('is described as three steps in the briefing', () => {

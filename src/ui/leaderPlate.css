@@ -1,0 +1,325 @@
+/* --- the leader plate in play (L2 of the new game mock-ups) ------------------
+
+   `src/ui/leaderSheet.ts` builds the plate and owns this sheet; the parts it
+   shares with the leader step (the arch, the pennant, the decks, an ability,
+   a unique) are styled in `leaderCards.css`.
+
+   A plate over the dimmed board, not a full screen (the user, 2026-12-02: "i
+   like L2"):
+   - the lapis ribbon of the age and wonder plates (`plateRibbon.css`) runs
+     across the window behind the middle row;
+   - the portrait stands on the ribbon, with the name on its foot;
+   - two sheets of paper at each side: the abilities at the left, the unique
+     unit and building at the right, the four of one least height so the two
+     sides line up;
+   - the decks under the portrait, and the next town under them.
+
+   The geometry is the mock-up's at 1440 by 900, scaled by `--lp-u` on a
+   smaller window, so the plate keeps its shape. The text is the type scale's.
+
+   A press on the ground closes the plate (`modalShell.ts`: a press whose
+   target is the overlay itself). So everything between the overlay and the
+   paper lets a press through (`pointer-events: none`), and only the paper,
+   the portrait and the decks take one. */
+
+#leader-overlay {
+  --plate-gilt: var(--gilt);
+  --plate-gilt-lit: var(--y-gold-lit);
+  --plate-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* One pixel of the mock-up, smaller on a window smaller than 1440 by 900. */
+  --lp-u: min(1px, calc(100vh / 900), calc(100vw / 1440));
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  background: radial-gradient(80% 70% at 50% 50%, rgba(14, 12, 17, 0.8), rgba(14, 12, 17, 0.62));
+  animation: offer-fade 200ms ease-out both;
+}
+
+#leader-overlay[hidden] {
+  display: none;
+}
+
+/* On the way out `modalShell.ts` keeps the overlay drawn, inert, while it fades. */
+#leader-overlay[hidden].is-leaving {
+  display: block;
+  pointer-events: none;
+  animation: ground-leave 160ms ease-in both;
+}
+
+.leader-plate-close {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--topbar-h) + 20px);
+  right: 28px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1.5px solid rgba(247, 242, 225, 0.68);
+  border-radius: 6px;
+  background: rgba(22, 19, 24, 0.7);
+  color: rgba(247, 242, 225, 0.95);
+  font-size: var(--scale-1);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.leader-plate-close:hover {
+  border-color: var(--y-gold-lit);
+}
+
+.leader-plate-close:focus-visible {
+  outline: 2px solid var(--y-gold-lit);
+  outline-offset: 2px;
+}
+
+.leader-plate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(16 * var(--lp-u));
+  padding-top: calc(var(--topbar-h) * 0.6);
+  pointer-events: none;
+}
+
+.lp-title {
+  margin: 0;
+  font-family: var(--face-display);
+  font-weight: 400;
+  font-size: var(--size-title);
+  line-height: 1;
+  color: rgba(247, 242, 225, 0.95);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  animation: offer-fade 260ms ease-out 60ms both;
+}
+
+.lp-title::first-letter {
+  color: var(--rubric-lit);
+}
+
+/* The middle row: the abilities, the portrait, the uniques. The ribbon is its
+   first child and runs edge to edge behind it. */
+.lp-trip {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(372 * var(--lp-u)) minmax(0, 1fr);
+  gap: calc(44 * var(--lp-u));
+  align-items: center;
+  width: 100%;
+  padding: 0 calc(56 * var(--lp-u));
+}
+
+.lp-trip > .plate-ribbon {
+  height: calc(372 * var(--lp-u));
+  animation-duration: 460ms;
+  animation-delay: 0ms;
+}
+
+/* No sun and moon on this band: the paper stands where they would. */
+.lp-trip > .plate-ribbon .plate-ribbon-mark {
+  display: none;
+}
+
+.lp-wing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--lp-u));
+}
+
+.lp-wing.is-left {
+  align-items: flex-end;
+}
+
+.lp-wing.is-right {
+  align-items: flex-start;
+}
+
+.lp-paper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 440px;
+  min-height: calc(150 * var(--lp-u));
+  padding: 15px 20px 14px;
+  border-radius: 4px;
+  background: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  box-shadow:
+    0 0 0 1px rgba(29, 26, 32, 0.55),
+    5px 6px 0 #0e0c10;
+  line-height: 1.38;
+  pointer-events: auto;
+  animation: lp-rise 360ms var(--plate-ease) 120ms both;
+}
+
+.lp-wing .lp-paper + .lp-paper {
+  animation-delay: 180ms;
+}
+
+.lp-paper .lc-clauses {
+  font-size: var(--scale-0);
+}
+
+.lp-paper .lc-block-name {
+  font-size: var(--scale-2);
+}
+
+/* The portrait on the ribbon, in the plate's gilt rings. */
+.lp-centre {
+  position: relative;
+  pointer-events: auto;
+  animation: lp-rise 420ms var(--plate-ease) 60ms both;
+}
+
+.lp-centre > .lc-arch {
+  width: 100%;
+  box-shadow:
+    0 0 0 3px #0f1a3d,
+    0 0 0 5px var(--y-gold-lit),
+    0 0 0 9px #0f1a3d,
+    0 0 0 10px rgba(200, 144, 31, 0.7),
+    0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.lp-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: calc(70 * var(--lp-u)) 16px calc(18 * var(--lp-u));
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(transparent, rgba(14, 12, 17, 0.92) 62%);
+  text-align: center;
+}
+
+.lp-name {
+  margin: 0;
+  font-family: var(--face-display);
+  font-weight: 400;
+  font-size: var(--size-title);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #f7f2e1;
+}
+
+.lp-people {
+  margin: 6px 0 0;
+  font-family: var(--face-display);
+  font-size: var(--scale-minus-1);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--y-gold-lit);
+}
+
+.lp-pennant.leader-canton {
+  position: absolute;
+  top: 58%;
+  right: calc(-24 * var(--lp-u));
+  width: calc(62 * var(--lp-u));
+  height: calc(76 * var(--lp-u));
+}
+
+/* The decks under the portrait, and the next town under them, on the dimmed
+   board: the words carry a shadow so they read over it. */
+.lp-under {
+  pointer-events: auto;
+  animation: offer-fade 300ms ease-out 240ms both;
+}
+
+.lp-under .lc-deck-name,
+.lp-under .lc-deck-suit {
+  color: rgba(247, 242, 225, 0.95);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.lp-town {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  pointer-events: auto;
+  animation: offer-fade 300ms ease-out 300ms both;
+}
+
+.lp-town-label {
+  font-family: var(--face-display);
+  font-size: var(--scale-minus-1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(247, 242, 225, 0.95);
+  text-shadow: 0 2px 8px #000;
+}
+
+.lp-town-name {
+  font-size: var(--scale-1);
+  font-weight: 600;
+  color: #f7f2e1;
+  text-shadow: 0 2px 8px #000;
+}
+
+/* A seat under no leader: one sentence on a sheet of paper. */
+.lp-empty {
+  max-width: 52ch;
+  padding: 18px 22px;
+  border-radius: 4px;
+  background: var(--parchment);
+  font-size: var(--scale-0);
+  pointer-events: auto;
+}
+
+/* The arrival plays once, on the opening (`is-arriving`, set by
+   `leaderSheet.ts`). A redraw while the plate is up shows it as it stands. */
+.leader-plate:not(.is-arriving) .lp-title,
+.leader-plate:not(.is-arriving) .lp-paper,
+.leader-plate:not(.is-arriving) .lp-centre,
+.leader-plate:not(.is-arriving) .lp-under,
+.leader-plate:not(.is-arriving) .lp-town,
+.leader-plate:not(.is-arriving) .plate-ribbon {
+  animation: none;
+}
+
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A short window: the paper's text one step down, so the four sheets keep to
+   the portrait's height. */
+@media (max-height: 780px) {
+  .lp-paper .lc-clauses,
+  .lp-paper .lc-now,
+  .lp-paper .lc-state {
+    font-size: var(--size-body);
+  }
+
+  .lp-paper .lc-block-name {
+    font-size: var(--scale-1);
+  }
+
+  .lp-paper {
+    padding: 11px 16px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #leader-overlay,
+  .lp-title,
+  .lp-paper,
+  .lp-centre,
+  .lp-under,
+  .lp-town {
+    animation: none;
+  }
+}

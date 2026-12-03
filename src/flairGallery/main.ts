@@ -69,6 +69,7 @@ import { drawWagerPanels } from './wagerPanels';
 import { drawCaravanChart } from './caravanChart';
 import { drawSpreadChart } from './spreadChart';
 import { drawTitleScreen } from './titleScreen';
+import { drawNewGameParts } from './newGame';
 import { drawSuggestionMarks } from './suggestionMarks';
 
 const indexNav = requireElement<HTMLElement>('index');
@@ -167,6 +168,16 @@ drawTitleScreen(
     'title-screen',
     'Title Screen',
     'The title screen the game opens on: the painting across the window, the title on its sky with a small ornament and the tag line, the ribbon as the seam, and the paper with the buttons and the recent worlds.',
+  ),
+);
+
+// W1, R3, D and L2 of the new game mock-ups (2026-12-02): the world step, the
+// leader step, the difficulty control and the leader plate's parts.
+drawNewGameParts(
+  open(
+    'new-game',
+    'New Game and Leader Plate',
+    'The world step’s picture window, its size sheets, pennants and seed stamp, the difficulty control, and a leader’s parts as the leader step and the leader plate draw them.',
   ),
 );
 

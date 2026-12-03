@@ -1,0 +1,953 @@
+/* --- the new game's two setup steps: the world and your leader --------------
+
+   W1 and R3 of the new game mock-ups (`docs/flags.md`, "New game and the
+   leader sheet: the second pass is approved", 2026-12-02). `worldStep.ts`
+   owns this sheet; `index.html` has the markup; `leaderCards.css` has the
+   parts of a leader that the leader plate in play shares.
+
+   Both steps are one dark screen in the same layout: a picture window at the
+   left, the choices or the facts at the right, and a foot with the ways back
+   and on. The world's window is a rounded rectangle and the leader's is an
+   arch (the user, 2026-12-02: the world "wont be a picture of a leader").
+
+   Sizes are the type scale's steps, so text steps up on a window 1600 px wide
+   or more. The screen fits a window of 1280 by 720 without a scroll bar; on a
+   shorter window the gaps close first (`--ng-gap`), and the page scrolls only
+   under 560 px. */
+
+/* --- the ground ---
+   The title step keeps its paper; the two setup steps are the lamp-black
+   ground of the leader screens, with the gilt hairline inside the window's
+   edge. */
+#landing[data-step='world'],
+#landing[data-step='civ'] {
+  padding: 0;
+  background: radial-gradient(130% 110% at 50% 0, #2b2631, var(--lampblack) 55%, #161318);
+}
+
+#landing[data-step='world'] > .landing-stage,
+#landing[data-step='civ'] > .landing-stage {
+  width: 100%;
+  margin: 0;
+  gap: 0;
+}
+
+#landing[data-step='world'] > .landing-stage > .landing-error,
+#landing[data-step='civ'] > .landing-stage > .landing-error {
+  position: fixed;
+  right: 44px;
+  bottom: 96px;
+  max-width: 60ch;
+  margin: 0;
+}
+
+.ng-screen {
+  --ng-fg: rgba(247, 242, 225, 0.95);
+  --ng-fg2: rgba(247, 242, 225, 0.7);
+  --ng-fg3: rgba(247, 242, 225, 0.48);
+  --ng-gilt-lit: var(--y-gold-lit);
+  --ng-gilt-line: rgba(200, 144, 31, 0.45);
+  --ng-gilt-faint: rgba(200, 144, 31, 0.24);
+  --ng-throw: #0e0c10;
+  --ng-paper: radial-gradient(120% 90% at 30% 15%, #fcf7e7, #f8f1dc 55%, #efe4c6);
+  /* The vertical gaps, which close first on a short window. */
+  --ng-gap: clamp(8px, 2.1vh, 22px);
+  flex-direction: column;
+  height: 100vh;
+  min-height: 560px;
+  padding: clamp(14px, 2.9vh, 26px) clamp(20px, 3vw, 44px);
+  box-shadow:
+    inset 0 0 0 4px var(--lampblack),
+    inset 0 0 0 5px rgba(200, 144, 31, 0.55);
+  color: var(--ng-fg);
+  font-family: var(--face-ui);
+  font-size: var(--scale-0);
+  line-height: 1.42;
+}
+
+/* The two steps lay out as columns. Two ids' worth of weight, so the step
+   rules in style.css cannot put either back to a block. */
+#landing[data-step='world'] > .landing-stage > .ng-screen[data-step-for='world'],
+#landing[data-step='civ'] > .landing-stage > .ng-screen[data-step-for='civ'] {
+  display: flex;
+}
+
+/* --- the head: the title at the left, the two steps' names at the right --- */
+.ng-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ng-title {
+  margin: 0;
+  font-family: var(--face-display);
+  font-weight: 400;
+  font-size: var(--size-title);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ng-fg);
+}
+
+.ng-title::first-letter {
+  color: var(--rubric-lit);
+}
+
+.ng-crumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--face-display);
+  font-size: var(--scale-minus-1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ng-fg3);
+}
+
+.ng-crumb b {
+  font-weight: 500;
+  color: var(--ng-gilt-lit);
+}
+
+.ng-crumb i {
+  width: 26px;
+  height: 1px;
+  background: var(--ng-gilt-line);
+}
+
+.ng-big-name {
+  margin: 0;
+  font-family: var(--face-display);
+  font-weight: 400;
+  font-size: var(--scale-9);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: #f7f2e1;
+}
+
+/* --- the world step --- */
+.ng-main {
+  display: flex;
+  flex: 1;
+  gap: clamp(28px, 4.4vw, 64px);
+  min-height: 0;
+  /* Room for the window's gilt rings and its shadow, which are drawn outside it. */
+  padding: calc(var(--ng-gap) + 8px) 6px 14px 18px;
+}
+
+/* The picture window: 3:4, a rounded rectangle, in the leader frame's gilt
+   rings. The stand-in is an engraving on hatched lapis. */
+.ng-window {
+  flex: none;
+}
+
+.ng-world-window {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    repeating-linear-gradient(135deg, rgba(236, 193, 84, 0.07) 0 10px, transparent 10px 20px),
+    linear-gradient(#1b3068, #142350 60%, #0f1a3d);
+  color: var(--y-gold-lit);
+  box-shadow:
+    0 0 0 3px var(--lampblack),
+    0 0 0 4.5px var(--y-gold-lit),
+    0 0 0 8px var(--lampblack),
+    0 0 0 9px rgba(200, 144, 31, 0.45),
+    12px 14px 0 4px #0e0c10;
+}
+
+.ng-world-engraving {
+  position: absolute;
+  inset: 8% 6%;
+  width: 88%;
+  height: 84%;
+  opacity: 0.72;
+}
+
+.ng-world-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ng-world-window[data-picture='painted'] .ng-world-engraving {
+  display: none;
+}
+
+.ng-options {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.ng-options > .ng-big-name {
+  margin-bottom: var(--ng-gap);
+}
+
+.ng-opt {
+  display: grid;
+  grid-template-columns: clamp(96px, 9vw, 132px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: calc(var(--ng-gap) * 0.8) 0;
+  border-top: 1px solid var(--ng-gilt-faint);
+}
+
+.ng-opt.ng-opt-tier {
+  align-items: start;
+}
+
+.ng-opt-tier > .ng-opt-label {
+  padding-top: 6px;
+}
+
+.ng-opt-label {
+  font-family: var(--face-name);
+  font-weight: 600;
+  font-size: var(--scale-2);
+  color: var(--ng-fg);
+}
+
+.ng-opt-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ng-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.ng-hint {
+  margin: 0;
+  font-size: var(--scale-0);
+  color: var(--ng-fg2);
+}
+
+/* The map sizes: sheets drawn to scale, the widest at `--ng-sheet`. */
+.ng-sizes {
+  --ng-sheet: clamp(72px, 12vh, 108px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px clamp(14px, 1.8vw, 26px);
+}
+
+.ng-size {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ng-fg2);
+  font: inherit;
+  font-size: var(--scale-0);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.ng-size-sheet {
+  display: block;
+  width: calc(var(--sheet-w) * var(--ng-sheet));
+  height: calc(var(--sheet-h) * var(--ng-sheet));
+  margin-bottom: 3px;
+  border: 1.5px solid rgba(247, 242, 225, 0.4);
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 9px, rgba(247, 242, 225, 0.07) 9px 10px),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(247, 242, 225, 0.07) 9px 10px);
+}
+
+.ng-size-figures {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--scale-minus-2);
+  color: var(--ng-fg3);
+}
+
+.ng-size:hover .ng-size-sheet {
+  border-color: rgba(247, 242, 225, 0.7);
+}
+
+.ng-size.is-chosen {
+  color: #f7f2e1;
+  font-weight: 600;
+}
+
+.ng-size.is-chosen .ng-size-sheet {
+  border: 0;
+  background: var(--ng-paper);
+  box-shadow:
+    0 0 0 2px var(--lampblack),
+    0 0 0 4px var(--ng-gilt-lit),
+    5px 6px 0 3px var(--ng-throw);
+}
+
+.ng-size:focus-visible {
+  outline: 2px solid var(--ng-gilt-lit);
+  outline-offset: 2px;
+}
+
+/* The seats: a stepper, and a pennant for every seat the table can hold. */
+.ng-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1.5px solid var(--ng-gilt-line);
+  border-radius: 999px;
+}
+
+.ng-step {
+  padding: 6px 15px;
+  border: 0;
+  background: none;
+  color: var(--ng-fg);
+  font-family: var(--face-ui);
+  font-size: var(--scale-1);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.ng-step:hover:not(:disabled) {
+  background: rgba(236, 193, 84, 0.16);
+}
+
+.ng-step:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.ng-step-value {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  border-right: 1.5px solid var(--ng-gilt-line);
+  border-left: 1.5px solid var(--ng-gilt-line);
+  font-family: var(--face-num);
+  font-weight: 600;
+  font-size: var(--scale-1);
+  font-variant-numeric: tabular-nums;
+  color: var(--ng-fg);
+}
+
+.ng-step-value:focus-visible {
+  outline: 2px solid var(--ng-gilt-lit);
+  outline-offset: -3px;
+}
+
+.ng-pennants {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ng-pennant {
+  width: 22px;
+  height: 30px;
+  background: rgba(247, 242, 225, 0.5);
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+}
+
+.ng-pennant.is-you {
+  background: var(--ng-gilt-lit);
+}
+
+.ng-pennant.is-empty {
+  background: rgba(247, 242, 225, 0.12);
+}
+
+.ng-persona {
+  gap: 10px;
+  color: var(--ng-fg2);
+}
+
+.ng-persona[hidden] {
+  display: none;
+}
+
+.ng-select {
+  padding: 5px 8px;
+  border: 1px solid var(--ng-gilt-line);
+  border-radius: 6px;
+  background: #221f27;
+  color: var(--ng-fg);
+  font: inherit;
+  font-size: var(--scale-0);
+}
+
+/* The seed: a stamp in rubric, set a little crooked, as a stamp is. */
+.ng-seed {
+  gap: 10px 14px;
+}
+
+.ng-stamp {
+  display: inline-block;
+  min-width: 6ch;
+  margin-right: 6px;
+  padding: 5px 16px;
+  border: 2px solid var(--rubric-lit);
+  border-radius: 4px;
+  font-family: var(--face-num);
+  font-weight: 600;
+  font-size: var(--scale-2);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--rubric-lit);
+  transform: rotate(-2deg);
+  user-select: all;
+}
+
+.ng-stamp[hidden],
+.ng-seed-field[hidden] {
+  display: none;
+}
+
+.ng-seed-field {
+  width: 16ch;
+  margin-right: 6px;
+  padding: 7px 10px;
+  border: 2px solid var(--rubric-lit);
+  border-radius: 4px;
+  background: #221f27;
+  color: #f7f2e1;
+  font-family: var(--face-num);
+  font-size: var(--scale-1);
+}
+
+.ng-seed-field::placeholder {
+  color: var(--ng-fg3);
+}
+
+.ng-problem {
+  margin: 0;
+  font-size: var(--scale-minus-1);
+  color: var(--rubric-lit);
+}
+
+.ng-problem[hidden] {
+  display: none;
+}
+
+/* --- the difficulty control (D of the mock-ups; `difficultyTier.ts`) --- */
+.tier-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tier-top {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.3vw, 18px);
+}
+
+.tier-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--ng-gilt-line);
+  border-radius: 50%;
+  background: none;
+  color: var(--ng-fg);
+  font-size: var(--scale-2);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tier-arrow:hover:not(:disabled) {
+  background: rgba(236, 193, 84, 0.16);
+}
+
+.tier-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.tier-current {
+  min-width: 6.5ch;
+  font-family: var(--face-name);
+  font-weight: 600;
+  font-size: var(--scale-3);
+  text-align: center;
+  white-space: nowrap;
+  color: #f7f2e1;
+}
+
+/* The track: one mark for each tier. The marks shrink to share the row, so
+   twenty tiers fit where five do. */
+.tier-track {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.tier-track:focus-visible {
+  outline: 2px solid var(--ng-gilt-lit);
+  outline-offset: 2px;
+}
+
+.tier-mark {
+  flex: 1;
+  max-width: 26px;
+  height: 12px;
+  border-radius: 2px;
+  background: rgba(247, 242, 225, 0.14);
+  cursor: pointer;
+}
+
+.tier-mark.is-below {
+  background: var(--ng-gilt-lit);
+}
+
+.tier-mark.is-chosen {
+  height: 20px;
+  background: #f7f2e1;
+  box-shadow:
+    0 0 0 2px var(--lampblack),
+    0 0 0 3.5px var(--ng-gilt-lit);
+}
+
+.tier-of {
+  flex: none;
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--scale-minus-1);
+  white-space: nowrap;
+  color: var(--ng-fg3);
+}
+
+.tier-adds {
+  display: grid;
+  gap: 2px;
+}
+
+.tier-adds-label {
+  margin: 0;
+  font-family: var(--face-display);
+  font-size: var(--scale-minus-1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ng-gilt-lit);
+}
+
+.tier-adds-label.is-quiet {
+  color: var(--ng-fg3);
+}
+
+.tier-adds-text {
+  margin: 0;
+  font-size: var(--scale-1);
+  color: #f7f2e1;
+}
+
+.tier-lower {
+  display: grid;
+  gap: 2px;
+}
+
+.tier-lower[hidden] {
+  display: none;
+}
+
+/* Every tier below the chosen one, in two columns. At twenty tiers the list
+   scrolls in its own room, so the step keeps its height. */
+.tier-below {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 26px;
+  max-height: calc(var(--scale-0) * 1.4 * 3 + 6px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: var(--scale-0);
+  color: var(--ng-fg2);
+}
+
+.tier-below-step {
+  display: inline-block;
+  min-width: 2ch;
+  margin-right: 8px;
+  font-family: var(--face-num);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ng-fg3);
+}
+
+/* --- the buttons, the mode switch and the two switches at the foot --- */
+.ng-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+  border: 1px solid var(--ng-gilt-line);
+  border-radius: 6px;
+  background: rgba(22, 19, 24, 0.72);
+  color: var(--ng-fg);
+  font-family: var(--face-ui);
+  font-weight: 600;
+  font-size: var(--scale-0);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ng-btn:hover:not(:disabled) {
+  border-color: var(--ng-gilt-lit);
+  background: rgba(236, 193, 84, 0.12);
+}
+
+.ng-btn.is-small {
+  padding: 9px 14px;
+}
+
+.ng-btn.is-primary {
+  padding: 14px 26px;
+  border: 2px solid var(--ng-throw);
+  background: var(--cinnabar);
+  color: #f7f2e1;
+  font-size: var(--scale-1);
+  box-shadow: 4px 4px 0 var(--ng-throw);
+}
+
+.ng-btn.is-primary:hover:not(:disabled) {
+  border-color: var(--ng-throw);
+  background: #cf5332;
+}
+
+.ng-btn.is-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ng-throw);
+}
+
+.ng-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.ng-btn:focus-visible,
+.ng-mode:focus-visible {
+  outline: 2px solid var(--ng-gilt-lit);
+  outline-offset: 3px;
+}
+
+.ng-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: var(--ng-gap);
+}
+
+.ng-foot-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px clamp(16px, 2vw, 28px);
+}
+
+.ng-modes {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1.5px solid var(--ng-gilt-line);
+  border-radius: 999px;
+}
+
+.ng-mode {
+  padding: 7px 14px;
+  border: 0;
+  background: none;
+  color: var(--ng-fg2);
+  font-family: var(--face-display);
+  font-size: var(--scale-minus-1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ng-mode[aria-pressed='true'] {
+  background: var(--ng-paper);
+  color: var(--ink);
+}
+
+.ng-mode:disabled {
+  color: var(--ng-fg3);
+  cursor: default;
+}
+
+.landing-hotseat[hidden] {
+  display: none;
+}
+
+.ng-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--scale-1);
+  color: var(--ng-fg);
+  cursor: pointer;
+}
+
+.ng-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--y-gold-lit);
+}
+
+/* --- the leader step --- */
+.ng-civ {
+  display: flex;
+  flex: 1;
+  gap: clamp(20px, 2.8vw, 40px);
+  min-height: 0;
+  margin-top: calc(var(--ng-gap) * 0.6);
+}
+
+/* The named list: one leader a line. The lines share the list's height and the
+   list scrolls when it holds more than fit. */
+.ng-leader-list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  width: clamp(248px, 20.5vw, 336px);
+  padding-right: clamp(12px, 1.6vw, 22px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--ng-gilt-faint);
+}
+
+.ng-leader-row {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+  max-height: 58px;
+  padding: 2px 10px 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ng-fg2);
+  font-family: var(--face-name);
+  font-weight: 500;
+  font-size: var(--scale-1);
+  line-height: 1.15;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ng-leader-row:hover:not(.is-chosen) {
+  color: var(--ng-fg);
+}
+
+.ng-leader-row.is-chosen {
+  background: var(--ng-paper);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 3px 4px 0 var(--ng-throw);
+}
+
+.ng-leader-row:focus-visible {
+  outline: 2px solid var(--ng-gilt-lit);
+  outline-offset: 1px;
+}
+
+.ng-leader-row .leader-canton,
+.ng-random-mark {
+  flex: none;
+  width: 22px;
+  height: 27px;
+}
+
+.ng-leader-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Random: a dashed pennant with a question mark, until it has a banner of its own. */
+.ng-random-mark {
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--ng-gilt-line);
+  border-radius: 3px;
+  font-family: var(--face-display);
+  font-size: var(--scale-0);
+  color: var(--ng-gilt-lit);
+}
+
+.ng-leader-row.is-chosen .ng-random-mark {
+  border-color: var(--deep-gilt);
+  color: var(--deep-gilt);
+}
+
+/* The leader: the arched portrait and the facts in one column. */
+.ng-leader {
+  display: flex;
+  flex: 1;
+  gap: clamp(24px, 3vw, 44px);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The frame takes most of the row's height and at most two fifths of its
+   width; the arch inside keeps 3:4 within it. */
+.ng-frame {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  height: 88%;
+  max-width: 40%;
+  aspect-ratio: 3 / 4;
+}
+
+.ng-frame > .lc-arch {
+  width: 100%;
+  max-height: 100%;
+  box-shadow:
+    0 0 0 3px var(--lampblack),
+    0 0 0 4.5px var(--ng-gilt-lit),
+    0 0 0 8px var(--lampblack),
+    0 0 0 9px var(--ng-gilt-line),
+    12px 14px 0 4px var(--ng-throw);
+}
+
+.ng-frame-pennant.leader-canton {
+  position: absolute;
+  right: -18px;
+  bottom: calc(6% - 12px);
+  width: clamp(48px, 5vw, 70px);
+  height: clamp(58px, 6vw, 84px);
+}
+
+.ng-facts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--ng-gap) * 0.7);
+  min-width: 0;
+  padding: 4px 4px 4px 0;
+  overflow-y: auto;
+}
+
+.ng-facts > .ng-big-name {
+  font-size: var(--scale-8);
+}
+
+.ng-people {
+  margin: -4px 0 0;
+  font-family: var(--face-display);
+  font-size: var(--scale-minus-1);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ng-gilt-lit);
+}
+
+.ng-facts-block {
+  display: grid;
+  gap: calc(var(--ng-gap) * 0.6);
+  padding-top: calc(var(--ng-gap) * 0.7);
+  border-top: 1px solid var(--ng-gilt-faint);
+}
+
+/* The world chosen on step one, beside Begin. */
+.ng-world-line {
+  margin: 0;
+  font-size: var(--scale-0);
+  white-space: nowrap;
+  color: var(--ng-fg2);
+}
+
+.ng-world-line .ng-dot {
+  margin: 0 0.3em;
+  white-space: pre;
+  color: var(--ng-fg3);
+}
+
+.ng-figure {
+  font-family: var(--face-num);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ng-fg);
+}
+
+/* --- a short window: the same screen with less air ---
+   At 720 px tall the gaps have already closed (`--ng-gap`); these step the
+   largest type down one step so the leader's facts fit beside the portrait. */
+@media (max-height: 780px) {
+  .ng-big-name {
+    font-size: var(--scale-7);
+  }
+
+  .ng-facts > .ng-big-name {
+    font-size: var(--scale-6);
+  }
+
+  .ng-facts .lc-clauses {
+    font-size: var(--size-body);
+  }
+
+  .ng-facts .lc-block-name {
+    font-size: var(--scale-1);
+  }
+
+  .ng-facts .lc-deck-cards {
+    width: calc(var(--scale-0) * 2.2);
+  }
+
+  .ng-sizes {
+    --ng-sheet: clamp(64px, 10vh, 90px);
+  }
+
+  .ng-leader-row {
+    font-size: var(--scale-0);
+  }
+
+  /* The portrait gives up some width, so the facts wrap less. */
+  .ng-frame {
+    height: 84%;
+    max-width: 34%;
+  }
+
+  /* A unique keeps its first line; the rest is one press away, on its card. */
+  .ng-facts .lc-unique .lc-clauses > li + li {
+    display: none;
+  }
+
+  .ng-facts .lc-ability .lc-clauses {
+    gap: 2px;
+  }
+}

@@ -1,42 +1,43 @@
 /**
- * **Your civ** — who is at your table, what their two rules are paying you *this
- * turn*, the two rows nobody else may raise, and the towns your realm founds
- * (batch L2b; re-aimed at the second cut in L6b, `docs/flags.md` (xxxx)).
+ * **Your civ: the leader plate in play** (L2 of the new game mock-ups;
+ * `docs/flags.md`, "New game and the leader sheet: the second pass is
+ * approved", 2026-12-02). A plate on a lapis ribbon over the dimmed board, not
+ * a full screen:
+ * - the portrait on the ribbon, with the leader's name and people on its foot
+ *   and the pennant at its side;
+ * - the two abilities on two sheets of paper at the left, each with a "This
+ *   turn" line;
+ * - the unique unit and the unique building (or improvement) on two sheets at
+ *   the right, each with "You can build it now" or "Opens with …";
+ * - the two decks under the portrait, and one line for the next town.
  *
- * The thirteenth sheet on `modalShell.ts`, behind the fifth door on the HUD dock
- * — the one wearing the seat's own charge. The draft sheet that stood beside it
- * is gone with the deck (L6a): a figure is a **known quantity** from the landing
- * screen onward, so there is no decision left for a sheet to raise and this one
- * is a record and nothing else. The user's ruling is what it exists for:
- * *"we still need to give players a way to see what their civ does"*.
+ * It is on `modalShell.ts` (the ×, Escape and a press on the ground close it),
+ * behind the empire drawer's Leader row and the L key, and it is in
+ * `gameDisposers` and the screen registry like every per-game screen. The
+ * parts it shares with the new game's leader step are `leaderCards.ts`.
  *
- * Four things, and every one of them a reading
- * -------------------------------------------
- * **The head**: the figure's name, the seat's canton, and the pair of inks said
- * in the row's own words.
+ * Every figure is a reading
+ * -------------------------
+ * **This turn**: what each ability pays, gathered from the books and never
+ * computed here (rule 5). The yield lines are `readEmpire`'s, the list the top
+ * bar and the Ledger are built from, filtered by the card id on each line,
+ * which for an ability is the ability's own id. The meter lines are
+ * `readMeter`'s, filtered by the label they carry, because `MeterContribution`
+ * carries no id. `foldThisTurn` is the one sum of those lines.
  *
- * **The two abilities**: each with its clauses and **what it is paying this
- * turn** — gathered, never computed (rule 5). The yield lines are `readEmpire`'s
- * — the very list the top bar's chip and the Ledger's bars are built out of —
- * filtered by the **card id** on the line, which for an ability is the ability's
- * own id; the meter lines are `explainHappiness`/`explainAuthority`'s, filtered
- * by the label they carry, because `MeterContribution` offers no id
- * (`classifyEmpireGold`'s precedent, one screen over, and its reason).
+ * **The uniques**: open or not is `isUnlocked`'s answer for a unit or a
+ * building and `improvementOpenTo`'s for an improvement, asked of the
+ * simulation and not worked out again here.
  *
- * **The two uniques**: the soldier and the building this figure alone may raise,
- * each with the technology or the age that opens it and whether it is open *for
- * this seat* — `isUnlocked`, the simulation's own gate, asked rather than
- * re-derived. A row not yet open says when it comes.
- *
- * **The towns**: the figure's own list in order, with the ones already standing
- * marked — `LeaderDef.cities`, which is what `nextCityName` walks.
- *
- * A line's figure is the line's. This sheet gathers; it does not price.
+ * **The next town**: `nextCityName`, the name the simulation gives the next
+ * town this seat founds.
  */
 
-import { leaderBannerInk } from '../art/leaderBanners';
-import { type LeaderId, leaderDef, seatName } from '../sim/leaderData';
-import type { CardClause } from '../sim/statecraft';
+import './leaderPlate.css';
+
+import { seatInks } from '../art/seatInks';
+import { nextCityName } from '../sim/cities';
+import { type LeaderId, leaderDef } from '../sim/leaderData';
 import { readEmpire, readMeter } from '../sim/readings';
 import { isUnlocked } from '../sim/tech';
 import { improvementOpenTo } from '../sim/improvements';
@@ -50,13 +51,20 @@ import {
   LEADER_ROW_WORD,
   leaderFaces,
 } from './leaderSelect';
-import { heraldryFor, heraldryMarkDataUri } from '../art/heraldryMarks';
-import { seatInks } from '../art/seatInks';
+import {
+  LEADER_CARD_WORDS,
+  PLATE_CLAUSE_BUDGET,
+  type ThisTurnFigure,
+  abilityNode,
+  deckRowNode,
+  leaderArchNode,
+  leaderPennantNode,
+  leaderUniqueCard,
+  uniqueNode,
+} from './leaderCards';
 import { element } from './dom';
-import { YIELD_GLYPH, figure, signedFigure } from './figures';
-import { setDescriptorText } from './keywords';
 import { createModalShell } from './modalShell';
-import { setYieldText } from './yieldMark';
+import { plateRibbonNode } from './plateRibbon';
 
 /**
  * The word the evaluator writes at the head of every line a figure pays
@@ -71,21 +79,15 @@ import { setYieldText } from './yieldMark';
  */
 export const LEADER_SOURCE_WORD = 'Leader';
 
-/** What the sheet says to a seat sitting under nobody. One sentence, no figure. */
-export const LEADER_PLAIN_SEAT =
-  'This seat sits under no leader: it plays the plain rules, with no line of its own and ' +
-  'no row nobody else may raise. A new game is where a figure is chosen.';
-
-/** What a unique's line says once the seat may raise it. */
-export const LEADER_UNIQUE_OPEN = 'Yours to raise, in any city that may build its kind.';
-
 /**
- * The same sentence for a unique that is **ground** rather than a building
- * (batch L8): nobody raises a terrace in a city, a worker cuts one into a
- * hillside, and telling a player to look in a build list would send them to a
- * menu it will never be on.
+ * What the plate says to a seat under no leader: a game set up before leaders,
+ * or a config that names none. One sentence, no figure.
  */
-export const LEADER_UNIQUE_OPEN_GROUND = 'Yours to cut, on any of your hexes its ground will take.';
+export const LEADER_PLAIN_SEAT =
+  'This seat has no leader: it plays the standard rules, with no ability and no unique unit or building of its own.';
+
+/** The plate's title: "Your Civ", with the first letter in rubric as every sheet title. */
+const PLATE_TITLE = 'Your Civ';
 
 /** One line of the leader's ledger: what pays, what it reads, what it is worth. */
 interface LeaderLedgerLine {
@@ -214,6 +216,27 @@ export function foldLeaderLedger(
   return total;
 }
 
+/**
+ * **What an ability pays this turn**, as the plate's "This turn" line prints
+ * it: the yields of its lines (`foldLeaderLedger`, the one fold of the list) in
+ * the top bar's order, then its meter lines summed by meter. An empty list is
+ * "Nothing yet".
+ */
+export function foldThisTurn(lines: readonly LeaderLedgerLine[]): ThisTurnFigure[] {
+  const yields = foldLeaderLedger(lines);
+  const out: ThisTurnFigure[] = [];
+  for (const key of CITY_YIELD_KEYS) {
+    const value = yields[key] ?? 0;
+    if (value !== 0) out.push({ key, value });
+  }
+  for (const meter of ['happiness', 'authority'] as const) {
+    let value = 0;
+    for (const line of lines) if (line.meter?.word === meter) value += line.meter.value;
+    if (value !== 0) out.push({ key: meter, value });
+  }
+  return out;
+}
+
 /** One of the two rules, with what it is paying the empire as the board stands. */
 interface LeaderAbilityRow extends LeaderAbilityFace {
   /** The books' own lines carrying this rule's id. Gathered, never priced. */
@@ -222,18 +245,12 @@ interface LeaderAbilityRow extends LeaderAbilityFace {
 
 /** One of the two rows nobody else may raise, and where this seat stands with it. */
 interface LeaderUniqueRow extends LeaderUniqueFace {
-  /** The eyebrow — "Unique unit" · "Unique building". */
+  /** The eyebrow: "Unique unit", "Unique building". */
   word: string;
-  /** `isUnlocked`'s own answer for this seat, this turn. */
+  /** The simulation's own answer for this seat, this turn. */
   open: boolean;
-  /** One plain sentence: what to do with it, or when it comes. */
+  /** The plate's state line: "You can build it now", or "Opens with …". */
   note: string;
-}
-
-/** One of the figure's towns, and whether the realm has founded it. */
-interface LeaderCityRow {
-  name: string;
-  founded: boolean;
 }
 
 /** The figure this seat plays, as this sheet reads it. `null` for a plain seat. */
@@ -279,35 +296,20 @@ export function leaderUniqueRows(state: GameState, playerId: number): LeaderUniq
       ...row,
       word: LEADER_ROW_WORD[row.kind as LeaderRowKind],
       open,
-      note: open
-        ? row.kind === 'improvement'
-          ? LEADER_UNIQUE_OPEN_GROUND
-          : LEADER_UNIQUE_OPEN
-        : `Not yet — it comes ${row.opens}.`,
+      note: open ? LEADER_CARD_WORDS.buildNow : LEADER_CARD_WORDS.opens(row.opens),
     };
   });
 }
 
 /**
- * The figure's towns in the order it founds them, with the standing ones marked.
- *
- * `nextCityName` walks this same list ahead of the invented one and skips a name
- * a standing town already wears, so "founded" here is exactly what that walk
- * skips — asked of the board rather than counted, because a captured town wears
- * its founder's name wherever it now flies.
+ * **The name of the next town this seat founds**: `nextCityName`, the
+ * simulation's own answer, so the plate and the founding can never disagree.
+ * `null` for a seat under no leader, whose plate prints no line.
  */
-export function leaderCityRows(state: GameState, playerId: number): LeaderCityRow[] {
-  const leader = playerById(state, playerId)?.leader;
-  if (leader === undefined) return [];
-  const standing = new Set(state.cities.map((city) => city.name));
-  return leaderDef(leader).cities.map((name) => ({ name, founded: standing.has(name) }));
-}
-
-/** The figure's two inks said in words — the row's own first cells. */
-function leaderColorWords(state: GameState, playerId: number): [string, string] | null {
-  const leader = playerById(state, playerId)?.leader;
-  if (leader === undefined) return null;
-  return [...leaderDef(leader).colors.names] as [string, string];
+export function leaderNextTown(state: GameState, playerId: number): string | null {
+  const player = playerById(state, playerId);
+  if (player === undefined || player.leader === undefined) return null;
+  return nextCityName(state, playerId);
 }
 
 // --- the sheet --------------------------------------------------------------
@@ -333,212 +335,85 @@ interface LeaderSheetOptions {
 
 export function createLeaderSheet(options: LeaderSheetOptions): LeaderSheet {
   const { overlay, body, closeButton, trigger, getState, getPlayerId } = options;
-
-  function clauseList(clauses: readonly CardClause[], className: string): HTMLElement {
-    const list = element('ul', className);
-    for (const clause of clauses) {
-      const item = element('li', clause.deferred ? 'leader-clause is-deferred' : 'leader-clause');
-      setDescriptorText(item, clause.text, { linked: true });
-      list.append(item);
-    }
-    return list;
-  }
-
   /**
-   * **The seat's canton**, on the block that names the figure (batch H7,
-   * `docs/flags.md` (oooo)).
-   *
-   * The landing's canton exactly — the same drawing, the same class, the same
-   * two custom properties — so the card a player chose a figure on and the sheet
-   * they read it on afterwards wear one banner. The pair comes off the *seat*
-   * rather than off the figure's row: a seat is what carries colours into a
-   * game, and asking the row here would be the second source `seatInks` exists
-   * to prevent.
+   * True from the opening until the first drawing. The plate arrives with a
+   * short rise only then: a redraw while it is up (the books changed under it)
+   * must not play the arrival again.
    */
-  function canton(state: GameState, seat: number): HTMLElement {
-    const player = playerById(state, seat);
-    const inks = seatInks(player);
-    const mark = element('span', 'leader-canton');
-    mark.setAttribute('aria-hidden', 'true');
-    const uri = heraldryMarkDataUri(heraldryFor(seat, player?.charge, player?.leader), inks.secondary);
-    mark.style.setProperty('--canton-mark', `url("${uri}")`);
-    mark.style.setProperty('--canton-field', inks.primary);
-    mark.style.setProperty('--canton-device', leaderBannerInk(player?.leader, inks.primary, inks.secondary));
-    return mark;
-  }
+  let arriving = false;
 
-  /** The head: who is at the table, and the two inks the board flies for them. */
-  function drawHead(state: GameState, seat: number): HTMLElement {
-    const hold = element('article', 'leader-hold leader-hold-figure');
-    const head = element('div', 'leader-hold-head');
-    head.append(canton(state, seat));
-    head.append(element('h3', 'leader-hold-name', seatName(state, seat)));
-    hold.append(head);
-    const words = leaderColorWords(state, seat);
-    if (words) {
-      const inks = seatInks(playerById(state, seat));
-      const swatch = element('p', 'leader-inks');
-      const field = element('span', 'leader-ink-chip');
-      field.style.setProperty('--chip-ink', inks.primary);
-      const device = element('span', 'leader-ink-chip');
-      device.style.setProperty('--chip-ink', inks.secondary);
-      swatch.append(field, device, element('span', '', `${words[0]} and ${words[1]}`));
-      hold.append(swatch);
-    }
-    return hold;
-  }
-
-  /** One rule, and the books' own lines for it. */
-  function drawAbility(row: LeaderAbilityRow, at: number): HTMLElement {
-    const hold = element('article', 'leader-hold');
-    hold.append(element('p', 'eyebrow', at === 0 ? 'its first rule' : 'its second rule'));
-    hold.append(element('h4', 'leader-hold-title', row.name));
-    hold.append(clauseList(row.clauses, 'leader-hold-clauses'));
-    const now = element('div', 'leader-now');
-    if (row.lines.length === 0) {
-      now.append(element('p', 'leader-note', 'Nothing in the books this turn.'));
-    } else {
-      for (const line of row.lines) {
-        const item = element('p', 'leader-now-line');
-        item.append(element('span', 'leader-now-label', line.source));
-        item.append(yieldFigure('span', 'num leader-now-figure', lineFigure(line)));
-        now.append(item);
-      }
-    }
-    hold.append(now);
-    return hold;
-  }
-
-  /** One row nobody else may raise, with its gate and where the seat stands. */
-  function drawUnique(row: LeaderUniqueRow): HTMLElement {
-    const hold = element('article', `leader-hold leader-unique${row.open ? '' : ' is-locked'}`);
-    hold.append(element('p', 'eyebrow', row.word));
-    const line = element('p', 'leader-unique-line');
-    setDescriptorText(line, row.text, { linked: true });
-    hold.append(line);
-    hold.append(element('p', 'leader-note', row.note));
-    return hold;
-  }
-
-  /** The towns, in the order the figure founds them. */
-  function drawCities(rows: readonly LeaderCityRow[]): HTMLElement {
-    const hold = element('article', 'leader-hold');
-    hold.append(element('p', 'eyebrow', 'the towns it founds, in order'));
-    const list = element('ul', 'leader-cities');
-    for (const row of rows) {
-      const item = element('li', row.founded ? 'leader-city is-founded' : 'leader-city', row.name);
-      if (row.founded) item.setAttribute('title', 'standing');
-      list.append(item);
-    }
-    hold.append(list);
-    hold.append(
-      element('p', 'leader-note', 'A name already standing on the board is marked; the next town ' +
-        'your realm founds takes the first that is not.'),
-    );
-    return hold;
-  }
-
-  /** What one line puts in the books — a bag of voices, or a meter's points. */
-  function lineFigure(line: LeaderLedgerLine): string {
-    if (line.meter !== null) return `${signedFigure(line.meter.value)} ${line.meter.word}`;
-    return bagText(line.yields) || '—';
-  }
-
-  /**
-   * A figure with the yield glyphs drawn as the interface's marks
-   * (`setYieldText`), as the top bar and the Ledger draw them, rather than as
-   * the emoji the glyph table holds (batch SS9b).
-   */
-  function yieldFigure(tag: 'span' | 'td', className: string, text: string): HTMLElement {
-    const node = element(tag, className);
-    setYieldText(node, text);
-    return node;
-  }
-
-  /** One ledger row: the label, and the figure it puts in the books this turn. */
-  function drawLedgerLine(line: LeaderLedgerLine): HTMLElement {
-    const item = element('tr', 'leader-ledger-row');
-    item.append(element('td', 'leader-ledger-source', line.source));
-    item.append(yieldFigure('td', 'num leader-ledger-figure', lineFigure(line)));
-    return item;
-  }
-
-  /** "+3⚒ +1🔬" — the voices that moved, in the top bar's own order. */
-  function bagText(bag: Partial<Record<CityYieldKey, number>>): string {
-    const parts: string[] = [];
-    for (const key of CITY_YIELD_KEYS) {
-      const value = bag[key] ?? 0;
-      if (value === 0) continue;
-      parts.push(`${signedFigure(value)}${YIELD_GLYPH[key]}`);
-    }
-    return parts.join(' ');
+  /** A sheet of paper on the plate, holding one ability or one unique. */
+  function paper(content: HTMLElement): HTMLElement {
+    const sheet = element('div', 'lp-paper lc-paper');
+    sheet.append(content);
+    return sheet;
   }
 
   function render(): void {
     const state = getState();
     const seat = getPlayerId();
     body.replaceChildren();
+    body.classList.toggle('is-arriving', arriving);
+    arriving = false;
     const player = playerById(state, seat);
-    const leader = player?.leader;
-    if (!player || leader === undefined) {
-      body.append(element('p', 'leader-empty', LEADER_PLAIN_SEAT));
+    const face = faceOf(state, seat);
+    if (!player || face === null) {
+      const empty = element('p', 'leader-empty lp-empty', LEADER_PLAIN_SEAT);
+      body.append(empty);
       return;
     }
+    const inks = seatInks(player);
 
-    const sheet = element('div', 'leader-sheet-grid');
+    const title = element('h2', 'lp-title', PLATE_TITLE);
 
-    // The two rules side by side, then the two uniques side by side (batch
-    // SS9b): the same blocks in the same order, in half the height, so the
-    // sheet fits a 720 px window with the towns still in view.
-    const held = element('section', 'leader-held');
-    held.append(drawHead(state, seat));
-    const rules = element('div', 'leader-pair');
-    leaderAbilityRows(state, seat).forEach((row, at) => rules.append(drawAbility(row, at)));
-    held.append(rules);
-    const uniques = element('div', 'leader-pair');
-    for (const row of leaderUniqueRows(state, seat)) uniques.append(drawUnique(row));
-    held.append(uniques);
-    held.append(drawCities(leaderCityRows(state, seat)));
-    sheet.append(held);
+    // The ribbon runs from edge to edge behind the middle row.
+    const trip = element('div', 'lp-trip');
+    trip.append(plateRibbonNode('band'));
 
-    const ledger = element('section', 'leader-ledger');
-    ledger.append(element('p', 'eyebrow', 'what your leader is giving you this turn'));
-    ledger.append(
-      element('h3', 'leader-ledger-title', `${seatName(state, seat)} · turn ${figure(state.turn)}`),
-    );
-    const lines = leaderLedgerLines(state, seat);
-    if (lines.length === 0) {
-      ledger.append(
-        element(
-          'p',
-          'leader-note',
-          'Nothing your leader holds is paying into the books this turn.',
+    const left = element('div', 'lp-wing is-left');
+    for (const row of leaderAbilityRows(state, seat)) {
+      left.append(paper(abilityNode(row, foldThisTurn(row.lines))));
+    }
+
+    const centre = element('div', 'lp-centre');
+    // The seat's own pair, for a leader with no portrait: the window shows the
+    // charge on the seat's ink, as the board does.
+    const seatColours = {
+      color: inks.primary,
+      secondary: inks.secondary,
+      ...(player.charge === undefined ? {} : { charge: player.charge }),
+    };
+    centre.append(leaderArchNode(face, seatColours));
+    const caption = element('div', 'lp-caption lc-dark');
+    caption.append(element('p', 'lp-name', face.name), element('p', 'lp-people', face.people));
+    centre.append(caption);
+    const pennant = leaderPennantNode(inks, player.leader, player.charge, seat);
+    pennant.classList.add('lp-pennant');
+    centre.append(pennant);
+
+    const right = element('div', 'lp-wing is-right');
+    for (const row of leaderUniqueRows(state, seat)) {
+      right.append(
+        paper(
+          uniqueNode(leaderUniqueCard(row, PLATE_CLAUSE_BUDGET), {
+            nameLinked: true,
+            state: { open: row.open, text: row.note },
+          }),
         ),
       );
-    } else {
-      const table = element('table', 'leader-ledger-table');
-      const head = element('tr');
-      head.append(element('th', '', 'Source'));
-      head.append(element('th', 'num', 'This turn'));
-      table.append(head);
-      for (const line of lines) table.append(drawLedgerLine(line));
-      const total = element('tr', 'leader-ledger-total');
-      total.append(element('td', '', 'Yields from the seat'));
-      total.append(yieldFigure('td', 'num', bagText(foldLeaderLedger(lines)) || '—'));
-      table.append(total);
-      ledger.append(table);
     }
-    ledger.append(
-      element(
-        'p',
-        'leader-note',
-        'Every line here is a fold the books already print elsewhere; this sheet gathers the ' +
-          'ones that carry your leader’s name. Open the city or the meter to see the same line ' +
-          'in its own breakdown.',
-      ),
-    );
-    sheet.append(ledger);
-    body.append(sheet);
+    trip.append(left, centre, right);
+
+    const under = element('div', 'lp-under lc-dark');
+    under.append(deckRowNode(face));
+
+    body.append(title, trip, under);
+    const town = leaderNextTown(state, seat);
+    if (town !== null) {
+      const line = element('p', 'lp-town lc-dark');
+      line.append(element('span', 'lp-town-label', LEADER_CARD_WORDS.nextTown), element('b', 'lp-town-name', town));
+      body.append(line);
+    }
   }
 
   const shell = createModalShell({
@@ -547,6 +422,9 @@ export function createLeaderSheet(options: LeaderSheetOptions): LeaderSheet {
     closeButton,
     trigger,
     onOpen: () => options.onOpen?.(),
+    onShow: () => {
+      arriving = true;
+    },
     draw: render,
   });
 

@@ -1880,6 +1880,12 @@ function improvementGroup(id: ImprovementId): string | undefined {
  * order a player asks: where it may stand, what it does there, what it counts
  * as.
  */
+/**
+ * The clause that marks a leader's improvement. The leader screens leave it out,
+ * because their eyebrow already says "Unique improvement" (`leaderCards.ts`).
+ */
+export const UNIQUE_IMPROVEMENT_CLAUSE = 'Counts as a unique improvement.';
+
 function improvementMarkers(id: ImprovementId): CompendiumClause[] {
   const def = improvementDef(id);
   const out: CompendiumClause[] = [];
@@ -1916,7 +1922,7 @@ function improvementMarkers(id: ImprovementId): CompendiumClause[] {
       text: `Can also be built on ${eitherWords(near.terrain.map((terrain) => terrain))} when a hex next to it has ${withArticle(improvementRef(near.improvement))}.`,
     });
   }
-  if (isUniqueImprovement(id)) out.push({ text: 'Counts as a unique improvement.' });
+  if (isUniqueImprovement(id)) out.push({ text: UNIQUE_IMPROVEMENT_CLAUSE });
   if (def.requiresDryGround) out.push({ text: 'Needs land without fresh water.' });
   if (def.requiresRiver) out.push({ text: 'Needs a river along this hex.' });
   if (def.renown) out.push({ text: `Adds ${figure(def.renown.amount)} renown per turn toward great ${def.renown.family}s.` });
@@ -2067,6 +2073,21 @@ function improvementEntry(id: ImprovementId): CompendiumEntry {
     clauses,
     flavor: null,
   };
+}
+
+/**
+ * **The page of one row that only a leader may build**, made on its own.
+ *
+ * The new game's leader step and the leader plate in play (`leaderCards.ts`)
+ * print the lines this book prints for the leader's unique unit, building or
+ * improvement, so the screens and the book cannot say two different things.
+ * Those screens ask for one page, so this function makes that one page and not
+ * the whole book.
+ */
+export function leaderRowEntry(kind: 'unit' | 'building' | 'improvement', id: string): CompendiumEntry {
+  if (kind === 'unit') return unitEntry(id as UnitTypeId);
+  if (kind === 'building') return buildingEntry(id as BuildingId);
+  return improvementEntry(id as ImprovementId);
 }
 
 // --- resources --------------------------------------------------------------

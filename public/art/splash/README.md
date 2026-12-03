@@ -12,6 +12,7 @@ painting shows are in `docs/splash-art.md`.
 | `beliefs/` | One vignette a belief, written by `scripts/splashArt.py beliefs` | 1:1 | made from the master, 480 x 480 | the belief's id, for example `sacredFire.jpg` |
 | `people/` | One portrait a great person, written by `scripts/splashArt.py people` | 5:6 | made from the master, 720 x 864 | the person's id, for example `imhotep.jpg` |
 | `title/` | The title screen's painting. None yet: the page shows a stand-in | 16:9 | at most 1600 wide | `title.jpg` |
+| `world/` | The new game's world step: `world.jpg`. None yet: the step shows an engraved stand-in (`src/ui/worldStep.ts`; prompt in `docs/plans/world-step-art.md`) | 3:4 | 960 x 1280 | `world.jpg` |
 | `governments/` | One banner painting a government | 3:1 | 990 x 330 | the government's id, for example `imperium.jpg` |
 | `census/` | One painting a kind of census, for the head of the census scroll. None yet: each kind borrows a wonder painting (`src/ui/censusPaintings.ts`; prompts in `docs/plans/census-art.md`) | 16:9 | at most 1600 wide | the kind's id, for example `science.jpg` |
 | `wagers/` | Hermes's wide painting for the wager offer (`hermes.jpg`, the user's draft for now), and one painting a wager. No wager painting yet: each wager borrows a belief vignette (`src/ui/wagerPaintings.ts`; prompts in `docs/plans/wager-art.md`) | Hermes 2:1, a wager 1:1 | Hermes about 1600 wide, a wager 480 x 480 | `hermes.jpg`; the wager's id, for example `armyStrength.jpg` |

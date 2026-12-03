@@ -4625,3 +4625,4 @@ Page: https://claude.ai/artifact/79mu8jh6saKj7c9ZV5mcKq (source `~/code/webciv-r
 - Ruled: the hot-seat mode switch stays for now.
 - Ruled: the picture window on the world step is not the leader's arch. A rounded rectangle is acceptable.
 - Open: one painting for the world step (a stand-in until the user makes it).
+- Built 2026-12-02: `src/ui/worldStep.ts`, `leaderStep.ts`, `leaderCards.ts`, `leaderSheet.ts` (the plate), `difficultyTier.ts`. The world picture is an engraved stand-in; its prompt is `docs/plans/world-step-art.md`. One reading for the user to confirm: a new seed is made on each entry from the title, but Back from the leader step keeps the seed, so a pasted seed is not lost. Open: whether the step opens on Random or on the last leader picked; the Opponent row stays in the Seats row for a game of two seats.

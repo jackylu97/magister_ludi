@@ -13,8 +13,10 @@ import { createGame } from '../../src/sim/game';
 import type { GameConfig } from '../../src/sim/state';
 import {
   DEFAULT_TIER,
+  type DifficultySheet,
   NO_RULES_LINE,
   TIER_KEY,
+  TIER_LADDER_WORDS,
   TOP_TIER,
   clampTier,
   playedOnLine,
@@ -22,13 +24,14 @@ import {
   ruleHasWords,
   tierConfig,
   tierCountLine,
+  tierLadder,
   tierLine,
   tierName,
   tierOf,
   tierRules,
   writeTier,
 } from '../../src/ui/difficultyTier';
-import { summaryStrip } from '../../src/ui/landingFlow';
+import { worldLine } from '../../src/ui/landingFlow';
 import { opusCloseReading } from '../../src/ui/opusClose';
 import { type ReportHead, reportSummary } from '../../src/ui/problemReport';
 import { type SaveSlot, slotSummary } from '../../src/ui/saves';
@@ -136,10 +139,98 @@ describe('the chosen tier reaches the config', () => {
     expect(uiSource('main.ts')).toMatch(/createTierChooser\(\{[^}]*storage: saveStorage,/s);
   });
 
-  it('joins the summary line above tier 0', () => {
-    const reading = { size: 'standard', seats: 6, seed: 1, hotSeat: false };
-    expect(summaryStrip({ ...reading, tier: 0 })).toBe(summaryStrip(reading));
-    expect(summaryStrip({ ...reading, tier: 2 })).toBe('standard · 6 seats · seed 1 · tier 2');
+  it('is named in the line beside Begin', () => {
+    const reading = { size: 'Standard', seats: 6, seed: '1', hotSeat: false };
+    expect(worldLine({ ...reading, tier: tierName(0) })).toBe('Standard · 6 seats · Normal · seed 1');
+    expect(worldLine({ ...reading, tier: tierName(2) })).toBe('Standard · 6 seats · Tier 2 · seed 1');
+  });
+});
+
+/**
+ * A sheet of twenty tiers in the shape of `data/difficulty.json`: one rule a
+ * tier, each with its sentence and its short form, the numbers in placeholders.
+ * The ladder and the control read a sheet and nothing else, so this is the
+ * control as it will be once the data has twenty tiers.
+ */
+function twentyTiers(): DifficultySheet {
+  const sheet: Record<string, { tier: number; points: number; text: string; short: string }> = {};
+  for (let tier = 1; tier <= 20; tier++) {
+    sheet[`rule${tier}`] = {
+      tier,
+      points: tier * 2,
+      text: `Rivals gain +{points} of something at this tier.`,
+      short: `Rivals +{points}`,
+    };
+  }
+  return sheet;
+}
+
+describe('the difficulty control (D of the new game mock-ups)', () => {
+  it('shows the standard rules at tier 0, and no tier below it', () => {
+    const ladder = tierLadder(0);
+    expect(ladder.name).toBe('Normal');
+    expect(ladder.addsLabel).toBe('Normal');
+    expect(ladder.adds).toBe(TIER_LADDER_WORDS.standard);
+    expect(TIER_LADDER_WORDS.standard).toBe('The standard rules. No added rules.');
+    expect(ladder.below).toEqual([]);
+    expect(ladder.top).toBe(TOP_TIER);
+  });
+
+  it('shows what the chosen tier adds, and every tier below it, from the data', () => {
+    for (let tier = 1; tier <= TOP_TIER; tier++) {
+      const ladder = tierLadder(tier);
+      const rules = tierRules(tier);
+      expect(ladder.addsLabel).toBe(`Tier ${tier} adds`);
+      expect(ladder.adds).toBe(rules[rules.length - 1]!.text);
+      // Highest first, in each rule's short form.
+      expect(ladder.below).toEqual(
+        rules
+          .slice(0, -1)
+          .reverse()
+          .map((rule) => ({ tier: rule.tier, short: rule.short })),
+      );
+      expect(ladder.marks).toHaveLength(TOP_TIER + 1);
+      expect(ladder.marks.filter((mark) => mark === 'chosen')).toHaveLength(1);
+      expect(ladder.marks[tier]).toBe('chosen');
+    }
+    expect(TIER_LADDER_WORDS.below).toBe('With every tier below it');
+    expect(TIER_LADDER_WORDS.of(3, 5)).toBe('3 / 5');
+  });
+
+  it('draws a sheet of twenty tiers with no edit: twenty-one marks and the tiers below', () => {
+    const sheet = twentyTiers();
+    const ladder = tierLadder(12, sheet);
+    expect(ladder.top).toBe(20);
+    expect(ladder.tier).toBe(12);
+    expect(ladder.name).toBe('Tier 12');
+    expect(ladder.addsLabel).toBe('Tier 12 adds');
+    expect(ladder.adds).toBe('Rivals gain +24 of something at this tier.');
+    // One mark for each tier from 0 to 20: the twelve below, the chosen, the eight above.
+    expect(ladder.marks).toHaveLength(21);
+    expect(ladder.marks.filter((mark) => mark === 'below')).toHaveLength(12);
+    expect(ladder.marks.filter((mark) => mark === 'above')).toHaveLength(8);
+    // Tiers 11 to 1, highest first, each with its own numbers.
+    expect(ladder.below.map((rule) => rule.tier)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    expect(ladder.below[0]!.short).toBe('Rivals +22');
+    // The top holds the ladder: nothing past tier 20, nothing under 0.
+    expect(tierLadder(99, sheet).tier).toBe(20);
+    expect(tierLadder(-3, sheet).tier).toBe(0);
+    expect(tierLadder(20, sheet).below).toHaveLength(19);
+  });
+
+  it('is built from the sheet, and lists the lower tiers in a room that scrolls', () => {
+    const source = uiSource('difficultyTier.ts');
+    const control = braceBody(source, 'export function createTierChooser(');
+    expect(control).toContain('const sheet = options.sheet ?? (DIFFICULTY_RULES as DifficultySheet);');
+    expect(control).toContain('for (let step = 0; step <= ladder0.top; step++) {');
+    expect(control).toContain("track.setAttribute('role', 'slider');");
+    expect(control).toContain('setRuleText(addsText, ladder.adds);');
+    // All tiers are open: nothing in the control asks whether one is locked.
+    expect(control).not.toMatch(/lock/i);
+    const css = uiSource('newGame.css');
+    const below = css.slice(css.indexOf('.tier-below {'));
+    expect(below.slice(0, below.indexOf('}'))).toContain('overflow-y: auto;');
+    expect(below.slice(0, below.indexOf('}'))).toContain('max-height:');
   });
 });
 

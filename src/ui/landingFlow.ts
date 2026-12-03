@@ -12,12 +12,17 @@
  * `<input>`, the same `<select>` and the same `<output>` it always read, and
  * those elements never stop existing.
  *
- * What is *here* rather than in `main.ts` is the part that can be wrong quietly:
- * which step follows which, what a breadcrumb says, what the summary strip says,
- * and which key means what. Every one of them is a pure function over plain
- * values, so a suite with no document holds them (this directory's discipline —
- * `leaderSelect.ts`' note). The DOM half below is a dozen lines of attribute
- * writing and one guarded listener.
+ * What is here rather than in `main.ts` is the part that can be wrong quietly:
+ * - which step follows which, and which way in deals a new seed;
+ * - what the two steps' names say, and the line beside Begin that repeats the
+ *   world;
+ * - which key means what.
+ * Each is a pure function over plain values, so a suite with no document can
+ * test it. The DOM half below writes the step's attribute and the names, and
+ * binds one guarded listener.
+ *
+ * The world step and the leader step themselves are `worldStep.ts` and
+ * `leaderStep.ts` (W1 and R3 of the new game mock-ups, 2026-12-02).
  */
 
 /** The three screens, in the order a new game walks them. */
@@ -30,18 +35,25 @@ export const LANDING_STEPS: readonly LandingStep[] = ['title', 'world', 'civ'];
 export const FIRST_STEP: LandingStep = 'title';
 
 /**
- * The small mono line that stands in for the masthead once the player is inside
- * a new game. The poster is shown **once**, on the title step, and never again on
- * the way into a game (the ruling's own words), so the two setup steps say where
- * they are instead of announcing the product a second time.
- *
- * The title step has none: it has the poster.
+ * **The two steps' names**, printed at the top right of both setup steps with
+ * the current one lit (W1 and R3 of the new game mock-ups, 2026-12-02). The
+ * title step has none: it has the painting.
  */
 export const STEP_CRUMB: Record<LandingStep, string> = {
   title: '',
-  world: 'new game · step one of two',
-  civ: 'new game · step two of two',
+  world: '1 · The world',
+  civ: '2 · Your leader',
 };
+
+/**
+ * Whether entering `to` from `from` deals a new seed: only the way into the
+ * world step from the title (the user, 2026-12-02: "every time you enter the
+ * screen, have a new seed"). Coming back from the leader step keeps the seed,
+ * so a seed the player pasted is not thrown away by a look at the leaders.
+ */
+export function dealsNewSeed(from: LandingStep | null, to: LandingStep): boolean {
+  return to === 'world' && from !== 'civ';
+}
 
 /** The step Back leads to, or `null` at the front of the walk. */
 export function stepBefore(step: LandingStep): LandingStep | null {
@@ -49,32 +61,32 @@ export function stepBefore(step: LandingStep): LandingStep | null {
 }
 
 /**
- * **The summary strip** under the map card: what the controls above it currently
- * say, in one mono line.
+ * **The world chosen on step one**, as the leader step prints it beside Begin:
+ * "Standard · 6 seats · Normal · seed 48213".
  *
- * It is a *reading of the controls*, never a second place a default lives — the
- * size word is the size picker's own value, the count is the stepper's, the seed
- * is the field's — so a strip that disagrees with the card above it is a bug in
- * one line of wiring rather than a second opinion about the game.
- *
- * Hot-seat leads where it is on, because it is the one choice on the step that
- * changes who is at the table rather than what the table is dealt.
+ * It is a reading of the world step's controls, never a second place a default
+ * lives: the size word is the size control's, the count is the stepper's, the
+ * tier name is the difficulty control's and the seed is the stamp's text. Hot-seat
+ * leads where it is on, because it is the one choice on the step that changes
+ * who is at the table rather than what the table is dealt.
  */
-export function summaryStrip(reading: {
+export function worldLine(reading: {
+  /** The size's word: "Standard". */
   size: string;
   seats: number;
-  seed: number;
+  /** The seed as the stamp shows it. */
+  seed: string;
+  /** "Normal" or "Tier 3". */
+  tier: string;
   hotSeat: boolean;
-  /** The difficulty tier. Tier 0, or no tier, adds nothing to the line. */
-  tier?: number;
 }): string {
   const parts = [
     reading.size,
     reading.seats === 1 ? '1 seat' : `${reading.seats} seats`,
+    reading.tier,
     `seed ${reading.seed}`,
   ];
-  if (reading.tier !== undefined && reading.tier > 0) parts.push(`tier ${reading.tier}`);
-  if (reading.hotSeat) parts.unshift('hot-seat');
+  if (reading.hotSeat) parts.unshift('Hot-seat');
   return parts.join(' · ');
 }
 
@@ -127,6 +139,21 @@ export function keyIsThePage(key: string, target: EventTarget | null): boolean {
 
 // --- the screen -------------------------------------------------------------
 
+/**
+ * Writes the two steps' names into a crumb, with `step`'s own lit. Both steps
+ * print the same pair from `STEP_CRUMB`, so the names are typed once.
+ */
+export function fillCrumb(target: HTMLElement, step: 'world' | 'civ'): void {
+  target.replaceChildren();
+  const world = document.createElement(step === 'world' ? 'b' : 'span');
+  world.textContent = STEP_CRUMB.world;
+  const join = document.createElement('i');
+  join.setAttribute('aria-hidden', 'true');
+  const civ = document.createElement(step === 'civ' ? 'b' : 'span');
+  civ.textContent = STEP_CRUMB.civ;
+  target.append(world, join, civ);
+}
+
 export interface LandingFlow {
   /** Which of the three is on screen. */
   readonly step: LandingStep;
@@ -141,8 +168,8 @@ export interface LandingFlow {
 interface LandingFlowOptions {
   /** `#landing` itself: `data-step` on it is the whole of the screen state. */
   root: HTMLElement;
-  /** Raised after every change, including the first. */
-  onStep?: (step: LandingStep) => void;
+  /** Raised after every change, including the first, with the step it came from. */
+  onStep?: (step: LandingStep, from: LandingStep | null) => void;
   /**
    * Whether something is standing over the landing — the save shelf, the book.
    * The keys are refused while one is up: that surface owns the keyboard.
@@ -163,15 +190,16 @@ interface LandingFlowOptions {
  */
 export function createLandingFlow(options: LandingFlowOptions): LandingFlow {
   const { root } = options;
-  let step: LandingStep = FIRST_STEP;
+  let step: LandingStep | null = null;
 
   function go(next: LandingStep): void {
+    const from = step;
     step = next;
     root.dataset.step = next;
     // The leaf is walked from its own top: a step opened half-scrolled shows the
     // middle of a card the player has never seen.
     root.scrollTop = 0;
-    options.onStep?.(next);
+    options.onStep?.(next, from);
   }
 
   function onKeyDown(event: KeyboardEvent): void {
@@ -190,11 +218,11 @@ export function createLandingFlow(options: LandingFlowOptions): LandingFlow {
 
   return {
     get step(): LandingStep {
-      return step;
+      return step ?? FIRST_STEP;
     },
     go,
     back: () => {
-      const previous = stepBefore(step);
+      const previous = stepBefore(step ?? FIRST_STEP);
       if (previous !== null) go(previous);
     },
     dispose: () => document.removeEventListener('keydown', onKeyDown),
