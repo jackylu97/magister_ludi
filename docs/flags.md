@@ -4626,3 +4626,9 @@ Page: https://claude.ai/artifact/79mu8jh6saKj7c9ZV5mcKq (source `~/code/webciv-r
 - Ruled: the picture window on the world step is not the leader's arch. A rounded rectangle is acceptable.
 - Open: one painting for the world step (a stand-in until the user makes it).
 - Built 2026-12-02: `src/ui/worldStep.ts`, `leaderStep.ts`, `leaderCards.ts`, `leaderSheet.ts` (the plate), `difficultyTier.ts`. The world picture is an engraved stand-in; its prompt is `docs/plans/world-step-art.md`. One reading for the user to confirm: a new seed is made on each entry from the title, but Back from the leader step keeps the seed, so a pasted seed is not lost. Open: whether the step opens on Random or on the last leader picked; the Opponent row stays in the Seats row for a game of two seats.
+
+### Astra's balance sheet: a redesign pass is asked for (2026-12-03)
+
+Astra's documents, on branch `codex/bot-impact-evaluation` (commit `e1f6160e`): `docs/audit/bot-roster-balance-2026-12-03.md` (eight games, 48 starts) and `docs/audit/balance-proposal-2026-12-03.md` (91 candidates). The user, 2026-12-03: "ok, take a look at the bot balance sheet astra just drafted. Could you take a pass and propose some redesigns?"
+
+- Open: Claude's redesign proposals are in `docs/plans/balance-redesigns-2026-12-03.md`, for the user's comments. Nothing is built.
