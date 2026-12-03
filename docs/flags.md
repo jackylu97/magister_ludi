@@ -4613,3 +4613,15 @@ Page: https://claude.ai/artifact/PSW1AHbVDYyuPdfRe7Smcs (source `~/code/webciv-r
 | L2, a plate on the ribbon, over the board | "i like L2." | Ruled: the leader sheet is L2, a plate over the board, not a full screen. |
 | A, the world sheet | "i like this being a separate step before leader selection, could we have a different screen in this same leaders selection style as a screen before this? Have the seed be randomized by default, and allow players to paste seed values. the difficulty slider will get a lot longer, could you check how slay the spire displays its difficulty level?" | Ruled: the world is its own step before the leader, a screen in the style of the leader screen. The seed is random by default and a player can paste a seed. Open: how difficulty shows when there are many tiers; look at Slay the Spire. |
 | A, the portrait | "i don't like how the top bar is just the same leader icon that shows below, could we make the icons it's banner, or should we have different graphics representing the civilization? How do the civ games / humankind handles this?" | Direction A is the base for the leader step. Open: the row that changes the leader does not repeat the portraits. Options: the banners, or another mark for each civilization. Look at the Civilization games and Humankind. |
+
+### New game and the leader sheet: the second pass is approved (ruled 2026-12-02)
+
+Page: https://claude.ai/artifact/79mu8jh6saKj7c9ZV5mcKq (source `~/code/webciv-review/newgame-leader/newgame-leader-second-pass.html`; live mock-ups in `~/code/webciv-review/newgame-leader/build/mock2.html?m=W1|R3|D|L2` with `mock2.css` and `motifs.js`). The user, 2026-12-02: "cool, approved. 1. every time you enter the screen, have a new seed. 2. tiers is fine 3. no leader goes 4. hot seat is fine to keep for now. Let's have the 'draw a world' screen have a different shape than the leader portrait because it wont be a picture of a leader, a rounded rectangle is fine probably unless you have a better idea"
+
+- Ruled: build the recommended designs. Step one is the world (W1). Step two is the leader, with a named list at the left (R3). Difficulty is the control D (two arrows, a track with one mark for each tier, what this tier adds, the tiers below it). The leader sheet is the plate over the board (L2).
+- Ruled: a new random seed is made every time the player enters the world step. A player can copy the seed and paste one.
+- Ruled: tiers keep the name "Tier N". All tiers stay open (no unlock rule was asked for).
+- Ruled: "No leader" is removed from the player's choices. Random stays.
+- Ruled: the hot-seat mode switch stays for now.
+- Ruled: the picture window on the world step is not the leader's arch. A rounded rectangle is acceptable.
+- Open: one painting for the world step (a stand-in until the user makes it).
