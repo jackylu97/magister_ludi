@@ -4603,3 +4603,13 @@ The user, 2026-12-02: "what's left in terms of screens from the screen audit? we
 - Ruled: the next two screens of the audit (https://claude.ai/artifact/Tvp3vjaVS6hjpqc7P9osxu) are "New game: world and leader" and "Your Civ (the leader sheet)".
 - Open: mock-ups for both, in the audit's direction, for the user's comments before a build.
 - Left from the audit after these two: Load game, the Compendium, the city panel, the capture sheet, the war dispatch.
+
+### New game and the leader sheet: the user's comments on the first mock-ups (2026-12-02)
+
+Page: https://claude.ai/artifact/PSW1AHbVDYyuPdfRe7Smcs (source `~/code/webciv-review/newgame-leader/newgame-leader-mockups.html`). Three threads, in the user's words.
+
+| Where | The user's words | Reading |
+|---|---|---|
+| L2, a plate on the ribbon, over the board | "i like L2." | Ruled: the leader sheet is L2, a plate over the board, not a full screen. |
+| A, the world sheet | "i like this being a separate step before leader selection, could we have a different screen in this same leaders selection style as a screen before this? Have the seed be randomized by default, and allow players to paste seed values. the difficulty slider will get a lot longer, could you check how slay the spire displays its difficulty level?" | Ruled: the world is its own step before the leader, a screen in the style of the leader screen. The seed is random by default and a player can paste a seed. Open: how difficulty shows when there are many tiers; look at Slay the Spire. |
+| A, the portrait | "i don't like how the top bar is just the same leader icon that shows below, could we make the icons it's banner, or should we have different graphics representing the civilization? How do the civ games / humankind handles this?" | Direction A is the base for the leader step. Open: the row that changes the leader does not repeat the portraits. Options: the banners, or another mark for each civilization. Look at the Civilization games and Humankind. |
