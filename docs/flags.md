@@ -4662,3 +4662,8 @@ Page: https://claude.ai/artifact/FewhxaPu18ejprNB5WHi22 (source `docs/plans/bala
 | The Orrery (LB12) | "what is the orrery again?" | A question. Taken with the section's approval unless the user says otherwise. |
 | Hanging Gardens (LB13) | "sure" | Ruled as Astra wrote it. |
 | The buffs, the section | "these buffs feel fine, let's queue these with the first round of changes too." | Ruled: the buffs go in the first round: SB01 to SB04 and SB06 as Astra wrote them, and the rows above. The buffs that pay for each town or for land stay held (LB01, LB03, LB05, LB06). |
+
+- The user, 2026-12-03, on the two readings and the Orrery: "yup i meant for those two cards to be unchanged. orrery can be: +3 science, +2 renown, +10% science, doubled if the city contains a mountain."
+  - Ruled: The National Exhibition and The Symposium are unchanged.
+  - Ruled: the Orrery gives +3 science, +2 renown toward scholars and +10% science in its town. With a mountain, all three are doubled (+6, +4, +20%). This replaces Astra's LB12.
+  - Reading: "the city contains a mountain" uses the test the building has today, a mountain within two hexes of the town. To confirm.
