@@ -4595,3 +4595,11 @@ The user, 2026-11-29: "i'm sorry to do this, but i think i like the old in-play 
 - Ruled: one thing stays from the rebuild: the yield preview on each object (one headline figure on the pay plate at the foot, with thin stripes on the foot edge for the other yields).
 - The three groups (Standing, The council, Temporary), the full screen view with tabs and the sorting by a press on a total go with the rebuilt layout.
 - Built 2026-11-29. The old layout had no place for commissions and charters, so Charters is a stack under Wonders and Commissions a stack under Legacies. A charter's figure is in no sum. The yield preview's reading moved to `src/ui/yieldPreview.ts`. Open: whether the line "you cannot move anything here" stays (the user removed it from a mock-up on 2026-11-26).
+
+### Screen audit: the new game screen and the leader sheet are next (2026-12-02)
+
+The user, 2026-12-02: "what's left in terms of screens from the screen audit? we can tackle the new game screen and leader screen next"
+
+- Ruled: the next two screens of the audit (https://claude.ai/artifact/Tvp3vjaVS6hjpqc7P9osxu) are "New game: world and leader" and "Your Civ (the leader sheet)".
+- Open: mock-ups for both, in the audit's direction, for the user's comments before a build.
+- Left from the audit after these two: Load game, the Compendium, the city panel, the capture sheet, the war dispatch.
