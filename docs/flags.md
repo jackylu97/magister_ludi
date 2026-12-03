@@ -4667,3 +4667,4 @@ Page: https://claude.ai/artifact/FewhxaPu18ejprNB5WHi22 (source `docs/plans/bala
   - Ruled: The National Exhibition and The Symposium are unchanged.
   - Ruled: the Orrery gives +3 science, +2 renown toward scholars and +10% science in its town. With a mountain, all three are doubled (+6, +4, +20%). This replaces Astra's LB12.
   - Reading: "the city contains a mountain" uses the test the building has today, a mountain within two hexes of the town. To confirm.
+  - The user, 2026-12-03: "let's use owning a mountain hex". Ruled: the Orrery doubles when its town owns a mountain hex. This replaces the reading above.
