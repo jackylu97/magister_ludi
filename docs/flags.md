@@ -4632,3 +4632,33 @@ Page: https://claude.ai/artifact/79mu8jh6saKj7c9ZV5mcKq (source `~/code/webciv-r
 Astra's documents, on branch `codex/bot-impact-evaluation` (commit `e1f6160e`): `docs/audit/bot-roster-balance-2026-12-03.md` (eight games, 48 starts) and `docs/audit/balance-proposal-2026-12-03.md` (91 candidates). The user, 2026-12-03: "ok, take a look at the bot balance sheet astra just drafted. Could you take a pass and propose some redesigns?"
 
 - Open: Claude's redesign proposals are in `docs/plans/balance-redesigns-2026-12-03.md`, for the user's comments. Nothing is built.
+
+### Balance, first round: the user's comments on the redesign page (ruled 2026-12-03)
+
+Page: https://claude.ai/artifact/FewhxaPu18ejprNB5WHi22 (source `docs/plans/balance-redesigns-2026-12-03.md`). 23 threads, in the user's words. Astra's IDs (LN, SB, LB) are from `docs/audit/balance-proposal-2026-12-03.md` on branch `codex/bot-impact-evaluation` (commit `e1f6160e`).
+
+| Where | The user's words | Reading |
+|---|---|---|
+| R1, The Kermis | "instead of distributing happiness (this is clumsy to reason about). let's keep the per-town scaling and reduce the value. Let's make it every 3 points of spare happiness for these, instead of every 1." | Ruled: no dealing out. The Kermis: each town gains +1 food and +1 production for every 3 points of spare happiness. The Festival Calendar: towns keeping a rite gain +3% culture and +3% faith for every 3 points of spare happiness. |
+| R3, Money at Work | "+1 science for every 4 gold it makes." | Ruled: each town gains +1 science for every 4 gold that town makes. |
+| R4, The Twelve Tables | "Lets make it +1 production and +1 culture" | Ruled: +1 production and +1 culture for each seated card. |
+| R5, The Casa da Índia | "let's keep this as is, i think the luxury count cards don't have enough support." | Ruled: no change. |
+| R6, The Changing Council | "Sure" | Ruled: +2 production and +2 science in the capital for each different Order seated while it is active. The lock stays. |
+| R7, The Encyclopedia | "sure" | Ruled: starts at +4 science; each Order gained, wonder completed or commission met adds +4 science. No culture. |
+| R8, The Boule | "sure" | Ruled: every seated Order adds +3% science. No culture. |
+| R9, The Revised Edition | "sure" | Ruled: each reroll banks +3 gold. The faith clause stays. |
+| R10, doubling | "lets keep as is. i like these broken combos as they're hard to assemble." | Ruled: no change to The Arthashastra, The Privy Council or The Builders' Lodge, and no new rule. |
+| R11, The National Exhibition, The Lodge Books, The Unveiling | "keep as is, this is a cool interaction" | Read as: no change to any of the three, the Exhibition included. To confirm with the user. |
+| R12, The Symposium | "lets keep this i think its fun." | Read as: no change to the card of today. To confirm with the user. |
+| R13, Veteran Colonies | "ok lets make this ranked units." | Ruled: only a unit with a rank can retire for the reward. No limit for each town. |
+| Common Festivals | "+2 happiness" | Ruled: +2 happiness in each town. |
+| Local Clerks | "+3 authority and +2 culture" | Ruled: +3 authority and +2 culture in the capital. |
+| The Almanac | "+3 production" | Ruled. |
+| First Rites | "sounds good" | Ruled: +2 faith and +1 culture in Shrine towns. |
+| The Dikes (LB02) | "great" | Ruled as Astra wrote it. |
+| The Sum of Knowledge (LB07) | "sure" | Ruled as Astra wrote it. |
+| The Anointing (LB08) | "sure" | Ruled as Astra wrote it. |
+| The Host Restored (LB10) | "8 is not hard to achieve, keep as is" | Ruled: no change. |
+| The Orrery (LB12) | "what is the orrery again?" | A question. Taken with the section's approval unless the user says otherwise. |
+| Hanging Gardens (LB13) | "sure" | Ruled as Astra wrote it. |
+| The buffs, the section | "these buffs feel fine, let's queue these with the first round of changes too." | Ruled: the buffs go in the first round: SB01 to SB04 and SB06 as Astra wrote them, and the rows above. The buffs that pay for each town or for land stay held (LB01, LB03, LB05, LB06). |
