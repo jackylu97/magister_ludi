@@ -715,17 +715,20 @@ describe('the ratified roster', () => {
     ]) {
       expect(used.has(kind), kind).toBe(true);
     }
-    // And the three fields that are not kinds. Each is read in exactly one
+    // And the two fields that are not kinds. Each is read in exactly one
     // place, and each has a behavioural test below.
     expect(WONDER_IDS.some((id) => buildingDef(id).requiresSite !== undefined)).toBe(true);
     expect(WONDER_IDS.some((id) => buildingDef(id).onComplete !== undefined)).toBe(true);
+    // A scoped tile line was the third, carried by the Hanging Gardens until
+    // the ruling of 2026-12-03 took their scope off. No wonder carries one now;
+    // the leaders' rows do (The Dikes), and 'a scoped tile line' below reads it.
     expect(
       WONDER_IDS.some((id) =>
         (buildingDef(id).effects ?? []).some(
           (effect) => effect.kind === 'pays' && effect.where === 'hex' && effect.scope !== undefined,
         ),
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 });
 
@@ -1038,25 +1041,47 @@ describe('the new counts', () => {
 });
 
 describe('a scoped tile line', () => {
-  it('lands on the ground of the town that holds the wonder, and nowhere else', () => {
-    const g = game();
+  it('lands on the ground of the towns its scope admits, and nowhere else', () => {
+    // The Hanging Gardens were this test's example until the ruling of
+    // 2026-12-03 took their town scope off. Nezahualcoyotl's The Dikes is a
+    // scoped tile line: its science reaches the farms of a town with a Granary.
+    const g = createGame({
+      seed: 11,
+      sizeName: 'duel',
+      players: [
+        { name: 'Ada', color: '#d4502e', isHuman: true, leader: 'nezahualcoyotl' },
+        { name: 'Bors', color: '#3a7fe8' },
+      ],
+    });
     const city = found(g.state, 0);
     const other = found(g.state, 0);
-    raise(g.state, city, 'hangingGardens');
+    city.buildings.push('granary');
+    bumpRevision(g.state);
 
-    const here = scopedCardTileLines(g.state, city);
-    expect(here.some((line) => line.source.includes('Hanging Gardens'))).toBe(true);
-    expect(scopedCardTileLines(g.state, other)).toHaveLength(0);
+    const dikes = (lines: { source: string }[]) => lines.filter((line) => line.source.includes('The Dikes'));
+    expect(dikes(scopedCardTileLines(g.state, city))).toHaveLength(1);
+    expect(dikes(scopedCardTileLines(g.state, other))).toHaveLength(0);
     // And the empire-wide pass leaves it out entirely — a scope is a question
     // about a city, and that pass has none.
-    expect(cardTileLines(g.state, 0).some((line) => line.source.includes('Hanging Gardens'))).toBe(
-      false,
-    );
+    expect(dikes(cardTileLines(g.state, 0))).toHaveLength(0);
+  });
+
+  it('pays the Hanging Gardens on every town of the holder, on a farm beside fresh water', () => {
+    // The ruling of 2026-12-03 (Astra's LB13): the farm food reaches the whole
+    // empire. The line is unscoped now, so the empire-wide pass carries it.
+    const g = game();
+    const city = found(g.state, 0);
+    found(g.state, 0);
+    expect(cardTileLines(g.state, 0).some((line) => line.source.includes('Hanging Gardens'))).toBe(false);
+    raise(g.state, city, 'hangingGardens');
+    const lines = cardTileLines(g.state, 0).filter((line) => line.source.includes('Hanging Gardens'));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]!.food).toBe(1);
 
     // The condition is a farm *beside fresh water*, which is two questions
     // about one hex.
     const tile = getTileAt(g.state.map, city.col, city.row)!;
-    const line = here[0]!;
+    const line = lines[0]!;
     tile.improvement = 'farm';
     tile.freshwater = false;
     expect(tileConditionHolds(tile, line.on)).toBe(false);

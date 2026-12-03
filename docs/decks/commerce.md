@@ -59,7 +59,7 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
-| **The Market Halls** | common | implemented | Towns with a Market or a Lighthouse gain +1 food and +1 production for every three citizens. | Economic |
+| **The Market Halls** | common | implemented | Towns with a Market or a Lighthouse gain +1 food and +1 production, plus +1 food and +1 production for every three citizens. | Economic |
 | **The Staple Right** | common | implemented | Gain +4 gold and +3 culture for each luxury you hold two or more copies of. | Economic |
 | **Commercial Education** | common | implemented | Gold buildings provide +3 science. | Civic |
 | **Provisioning Contracts** | common | implemented | Domestic routes grant their destination +2 food and +2 production, doubled if the destination holds a garrison. | Economic |
@@ -173,7 +173,7 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | **The Great Loan** | rare | implemented | On draft: gain twenty turns of gold income. Your towns make 25% less gold for forty turns. | Economic |
 | **The World's Fair** | rare | implemented | Goal: trade with four empires. Reward: your trade routes to other empires pay twice as much. | Wildcard |
 | **The Casa da Índia** | rare | implemented | Your cards count every copy of a luxury you hold. Extra copies pay the luxury's yields but give no extra innate happiness. | Economic |
-| **Money at Work** | rare | implemented | Every town gains +1 science for every 20 gold you make each turn. | Civic |
+| **Money at Work** | rare | implemented | Each town gains +1 science for every 4 gold it makes each turn. | Civic |
 | **The Double Entry** | rare | implemented | Cards that pay when you buy something pay twice. | Wildcard |
 | **The Money Lenders** | rare | implemented | Earn interest equal to 4% of your treasury each turn, with no cap. | Economic |
 

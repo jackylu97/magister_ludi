@@ -7,7 +7,7 @@ import { levyAt, levyGrantFor } from '../../src/sim/levies';
 import { addBuilding, bumpRevision, claimWonder } from '../../src/sim/state';
 import { tallyOf } from '../../src/sim/statecraft';
 import type { OrderId } from '../../src/sim/statecraftData';
-import { TECH_IDS } from '../../src/sim/techData';
+import { TECH_IDS, techDef } from '../../src/sim/techData';
 import { at, bareState } from './improvementHelpers';
 
 describe('commission goals and collection groups', () => {
@@ -37,15 +37,20 @@ describe('commission goals and collection groups', () => {
     expect(commissionCollection(player.statecraft).fulfilled).toEqual([first, second]);
   });
 
-  it('requires every ordinary technology except Alchemy', () => {
+  it('requires every ordinary technology of the first three ages (the ruling of 2026-12-03)', () => {
     const state = bareState();
     const player = state.players[0]!;
     const card = 'theSumOfKnowledge';
     player.statecraft.orders = [card];
-    const techs = TECH_IDS.filter(id => id !== 'alchemy');
-    player.techsResearched = techs.slice(1);
-    expect(commissionFigure(state, player.id, 'researchBeforeAlchemyComplete')).toBe(0);
-    player.techsResearched = techs;
+    const early = TECH_IDS.filter(id => techDef(id).age <= 3 && techDef(id).charter !== true);
+    expect(early.length).toBeGreaterThan(0);
+    // One ordinary technology of the first three ages short: not met.
+    player.techsResearched = early.slice(1);
+    expect(commissionFigure(state, player.id, 'firstThreeAgesResearchComplete')).toBe(0);
+    // Every one of them, with no fourth-age technology and no charter: met.
+    player.techsResearched = early;
+    expect(TECH_IDS.some(id => techDef(id).age === 4 && player.techsResearched.includes(id))).toBe(false);
+    expect(commissionFigure(state, player.id, 'firstThreeAgesResearchComplete')).toBe(1);
     expect(commissionCollection(player.statecraft).open).toEqual([card]);
     expect(runCommissions(state).map(report => report.card)).toEqual([card]);
     expect(commissionCollection(player.statecraft)).toEqual({ seatable: [], charters: [], open: [], fulfilled: [card] });

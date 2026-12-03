@@ -52,7 +52,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
 | **Consecrated Labor** | common | implemented | Towns with a Shrine may buy settlers and workers with faith. | Economic |
-| **First Rites** | common | implemented | Shrines give +2 faith. | Civic |
+| **First Rites** | common | implemented | Shrines give +2 faith and +1 culture. | Civic |
 | **The Pilgrim Staff** | common | implemented | Spending faith grants culture equal to a fourth of it. | Civic |
 | **The Temple Storehouses** | common | implemented | Temples give +2 food and +2 happiness. | Economic |
 | **The Temple Workshops** | common | implemented | Faith buildings give +1 food and +1 production each. | Economic |
@@ -131,7 +131,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **The Chapter Houses** | common | implemented | Every town with a Cathedral gains +2 science and +2 culture for each Cathedral you hold, at most +12 of each. | Civic |
 | **The Poor Tables** | common | implemented | +1 happiness for every 20 faith you make each turn. | Civic |
 | **The Soldiers of God** | common | implemented | Military units you buy with faith gain +6 strength. | Military |
-| **Commission: The Anointing** | uncommon | implemented | Goal: hold 10 spare authority. Reward: every town you hold keeps a rite that your capital starts. | Wildcard |
+| **Commission: The Anointing** | uncommon | implemented | Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production. | Wildcard |
 | **The Call to Prayer** | uncommon | implemented | Opens Liturgy: your holy sites press your religion 6 hexes further. | Civic |
 | **The Consecration Feast** | uncommon | implemented | Finishing or buying a faith building grants its town food and culture equal to ten times its population. | Economic |
 | **The Holy Inquisition** | uncommon | implemented | Rival religions press your towns 80% less. | Civic |
@@ -202,7 +202,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **Sacred Commissions** | uncommon | Magisterial | II | implemented | Towns with a Holy Site build wonders 30% faster. | Economic |
 | **The Cloister** | rare | Scientific | II | implemented | Towns with a Temple gain science equal to 30% of their faith. | Civic |
 | **The Crusader Orders** | uncommon | Dominion | II | implemented | Military units gain +3 strength in land that does not follow your religion. | Military |
-| **The Festival Calendar** | uncommon | Magisterial | II | implemented | Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness. | Civic |
+| **The Festival Calendar** | uncommon | Magisterial | II | implemented | Cities keeping a rite gain +3% culture and +3% faith for every three points of spare happiness. | Civic |
 | **The Temple Baths** | common | Expansionist | II | implemented | Each public work gives its town +2 faith and +1 happiness. | Civic |
 | **The Tithe** | rare | Commerce | II | implemented | Towns with a Temple gain gold equal to 25% of their faith. | Economic |
 | **Sacred Patronage** | rare | Magisterial | III | implemented | You may buy a great-person draft with faith, at 5 faith for each point of renown the next great person costs. | Civic |

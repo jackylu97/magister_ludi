@@ -750,7 +750,12 @@ import {
 // joins the state on that row. A v277 save does not load here: its census
 // register may name `beads`, and its log replays to different census kinds and
 // renown. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 278;
+// Version 279: the first round of balance changes (the user's rulings of
+// 2026-12-03, `docs/flags.md`, "Balance, first round"). Twenty-three card,
+// leader and building rows change their figures or rules. `OrderTally.seen`
+// joins the state for The Changing Council. A v278 log replays to different
+// yields and bot choices. Nothing is migrated.
+export const SCHEMA_VERSION = 279;
 
 /**
  * One effect that expires on a city or a unit

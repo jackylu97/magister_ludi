@@ -178,13 +178,26 @@ describe('fault 4: one focus a build (bot batch BP10)', () => {
     return towns;
   }
 
-  /** A town of seat 0 put on the production focus, which the bot would undo. */
+  /**
+   * A town of seat 0 with a build at the head of its queue, put on the
+   * production focus, which the bot would undo.
+   *
+   * The first turn from ten on where the seat's first town is building
+   * something. These tests read the focus chosen against a build, and a town
+   * that has just finished one holds an empty queue until the bot picks the
+   * next. Which turn that is moves with the game's rules (it was turn ten until
+   * the balance round of 2026-12-03 finished the town's settler on it).
+   */
   function leaning(): { game: Game; city: City } {
-    const game = grownGame(10);
-    const city = firstCity(game.state, 0);
-    const put = dispatch(game, { type: 'setCitizenFocus', playerId: 0, cityId: city.id, focus: 'production' });
-    expect(put.ok).toBe(true);
-    return { game, city };
+    for (let turns = 10; turns <= 14; turns++) {
+      const game = grownGame(turns);
+      const city = firstCity(game.state, 0);
+      if (city.queue.length === 0) continue;
+      const put = dispatch(game, { type: 'setCitizenFocus', playerId: 0, cityId: city.id, focus: 'production' });
+      expect(put.ok).toBe(true);
+      return { game, city };
+    }
+    throw new Error('seat 0’s first town built nothing from turn ten to fourteen');
   }
 
   /** The town's build as the roll reads it. */

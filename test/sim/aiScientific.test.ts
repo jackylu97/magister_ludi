@@ -552,11 +552,12 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
   it('prices The Almanac as its Library line alone, with no cost rule left (DS6)', () => {
     // Batch R1 made the Library discount a cost rule (`buildingCost`). Batch
     // DS6 removed that half of the card, and the rule with it: the card is
-    // its +2 production in each town with a Library, a finite price.
+    // its production in each town with a Library (+3 since the ruling of
+    // 2026-12-03), a finite price.
     const { state, player } = board(2, 20);
     const effects = orderDef('scientificTheAlmanac' as OrderId).effects;
     expect(effects).toEqual([
-      { kind: 'pays', where: 'city', scope: { test: 'hasBuilding', building: 'library' }, production: 2 },
+      { kind: 'pays', where: 'city', scope: { test: 'hasBuilding', building: 'library' }, production: 3 },
     ]);
     expect(Number.isFinite(scoreEffects(effects, valueContext(state, player)))).toBe(true);
   });

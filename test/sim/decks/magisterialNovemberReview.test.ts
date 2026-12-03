@@ -108,8 +108,9 @@ describe('Magisterial Order changes in November', () => {
     expect(applyCommand(state, { type: 'rerollOffer', playerId: 0 }).ok).toBe(true);
     expect(initialFaith - player.faithPool).toBe(price);
     expect(tallyOf(sc, id)).toBe(2);
+    // +3 gold for each reroll and no culture (the ruling of 2026-12-03).
     const paid = () => foldCardYields(explainCardEmpireYields(state, 0).filter(line => line.card === id));
-    expect(paid()).toMatchObject({ gold: 4, culture: 4 });
+    expect(paid()).toMatchObject({ gold: 6, culture: 0 });
     sc.slots = sc.slots.filter(slot => slot?.card !== id);
     bumpRevision(state);
     expect(paid()).toMatchObject({ gold: 0, culture: 0 });
@@ -117,7 +118,7 @@ describe('Magisterial Order changes in November', () => {
     delete sc.pendingOrder;
     expect(applyCommand(state, { type: 'rerollOffer', playerId: 0 }).ok).toBe(false);
     expect(tallyOf(sc, id)).toBe(2);
-    expect(paid()).toMatchObject({ gold: 4, culture: 4 });
+    expect(paid()).toMatchObject({ gold: 6, culture: 0 });
   });
 
   it('keeps the first belief reroll free and discounts each later faith price', () => {
@@ -141,7 +142,7 @@ describe('Magisterial Order changes in November', () => {
     expect(tallyOf(player.statecraft, 'theRevisedEdition')).toBe(1);
   });
 
-  it('counts explicit seating, uses the shorter seal, and keeps the count through government reseating', () => {
+  it('counts each different Order seated once, uses the shorter seal, and keeps the count through government reseating', () => {
     const state = bareState(20, 10);
     const capital = foundCityAt(state, 0, at(state, 3, 4));
     const other = foundCityAt(state, 0, at(state, 12, 4));
@@ -161,14 +162,24 @@ describe('Magisterial Order changes in November', () => {
     expect(place('theAnteroom', civic).ok).toBe(true);
     expect(tallyOf(council, id)).toBe(2);
     expect(council.slots[civic]!.sealedUntil).toBe(state.turn + 2);
-    expect(income(capital, id)).toMatchObject({ culture: 4, production: 4 });
-    expect(income(other, id)).toMatchObject({ culture: 0, production: 0 });
+    // +2 production and +2 science in the capital for each different Order,
+    // and no culture (the ruling of 2026-12-03).
+    expect(income(capital, id)).toMatchObject({ production: 4, science: 4, culture: 0 });
+    expect(income(other, id)).toMatchObject({ production: 0, science: 0, culture: 0 });
     expect(income(capital, 'theAnteroom').culture).toBe(3);
     expect(applyCommand(state, { type: 'unslotOrder', playerId: 0, slotIndex: civic }).ok).toBe(false);
     state.turn = council.slots[civic]!.sealedUntil;
     expect(applyCommand(state, { type: 'unslotOrder', playerId: 0, slotIndex: civic }).ok).toBe(true);
+    // Seating the same Order a second time adds nothing.
     expect(place('theAnteroom', civic).ok).toBe(true);
+    expect(tallyOf(council, id)).toBe(2);
+    expect(income(capital, id)).toMatchObject({ production: 4, science: 4 });
+    // A different Order adds its helping.
+    const economic = chairs.findIndex((chair, at) => chair === 'economic' && council.slots[at] === null);
+    expect(economic).toBeGreaterThanOrEqual(0);
+    expect(place('thePrytaneion', economic).ok).toBe(true);
     expect(tallyOf(council, id)).toBe(3);
+    expect(income(capital, id)).toMatchObject({ production: 6, science: 6 });
     reseatCouncil(player, [...council.slots], state.turn);
     expect(tallyOf(council, id)).toBe(3);
   });

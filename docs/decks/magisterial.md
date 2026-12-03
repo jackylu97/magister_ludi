@@ -66,7 +66,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Second Reading** | uncommon | implemented | The first reroll of each hand is free. | Wildcard |
 | **The Heralds** | common | implemented | Founding a town grants 30 culture. | Civic |
 | **The Quarry Gangs** | common | implemented | Quarries give +1 production and +1 culture. | Economic |
-| **The Twelve Tables** | rare | implemented | Your capital gains +2 production and +2 culture for each card you have seated. | Civic |
+| **The Twelve Tables** | rare | implemented | Your capital gains +1 production and +1 culture for each card you have seated. | Civic |
 
 **The Second Reading** is also dealt in Tier I (batch DS9, your comment of 2026-11-10). Its row carries Tier 0 and a last tier (`lastBand`), and it is counted once, in Tier 0.
 
@@ -98,7 +98,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Ceremonial Guard** | common | implemented | Completing a wonder grants a melee unit and a ranged unit in its town. They cost no upkeep. | Military |
 | **The Unveiling** | uncommon | implemented | Completing a wonder deals you a free Order hand. | Civic |
 | **The Working Court** | rare | implemented | Towns with a Monument gain production equal to 20% of their culture. | Economic |
-| **The Encyclopedia** | uncommon | implemented | Starts at +3 science and +3 culture for your empire. Gains +3 of each every time you gain an Order, complete a wonder or fulfil a commission. | Civic |
+| **The Encyclopedia** | uncommon | implemented | Starts at +4 science for your empire. Gains +4 science every time you gain an Order, complete a wonder or fulfil a commission. | Civic |
 | **Civic Granaries** | common | implemented | Culture buildings give +1 food and +2 production each. | Economic |
 | **Commission: The Eighth Wonder** | uncommon | implemented | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. | Civic |
 | **The Friends of Khufu** | uncommon | implemented | A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns. | Economic |
@@ -118,7 +118,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Revised Edition** | uncommon | implemented | Each draft you reroll while this is seated adds +2 culture and +2 gold. Rerolls cost 50% less faith. | Wildcard |
+| **The Revised Edition** | uncommon | implemented | Each draft you reroll while this is seated adds +3 gold. Rerolls cost 50% less faith. | Wildcard |
 | **Commission: The Golden Bull** | uncommon | implemented | Goal: hold 12 Orders. Reward: a Doctrine offer. | Wildcard |
 | **The Pandects** | uncommon | implemented | +5% science and production for each Doctrine you hold. | Civic |
 | **The Grand Vizier** | rare | implemented | The card in your first Economic chair pays its yields twice. | Wildcard |
@@ -156,8 +156,8 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Changing Council** | rare | implemented | Each Order you seat while this is active adds +2 culture and +2 production in your capital. Orders are locked for two turns. | Wildcard |
-| **The Boule** | uncommon | implemented | +2% science and culture for each card you have seated. | Civic |
+| **The Changing Council** | rare | implemented | Each different Order you seat while this is active adds +2 production and +2 science in your capital. Seating the same Order again adds nothing. Orders are locked for two turns. | Wildcard |
+| **The Boule** | uncommon | implemented | +3% science for each card you have seated. | Civic |
 | **The Universal Genius** | rare | implemented | Your great people may act, and then still lay their work. Each leaves one legacy. | Civic |
 | **The Masters' Domain** | uncommon | implemented | Worked great-person works give +6 food and +6 production. | Economic |
 | **Commission: The Paradise Garden** | rare | implemented | Goal: have one town work three great-person works. Reward: each great-person work gives +2 of its own yield for each other work in its town. | Wildcard |
@@ -229,7 +229,7 @@ These rows live in `data/decks/common.json`. A seat holding Magisterial or the d
 | **Garden Provinces** | common | Expansionist | II | implemented | Connected cities with a Monument gain +3 food and +3 culture. | Civic |
 | **Looted Art** | uncommon | Dominion | II | implemented | Capturing a city grants 50 culture for each wonder and great-person work you hold. | Civic |
 | **The Brokers' Redraw** | rare | Commerce | II | implemented | You may reroll any hand with gold. | Wildcard |
-| **The Festival Calendar** | uncommon | Devotion | II | implemented | Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness. | Civic |
+| **The Festival Calendar** | uncommon | Devotion | II | implemented | Cities keeping a rite gain +3% culture and +3% faith for every three points of spare happiness. | Civic |
 | **Sacred Commissions** | uncommon | Devotion | II | implemented | Towns with a Holy Site build wonders 30% faster. | Economic |
 | **The Sculpted Landscape** | uncommon | Expansionist | III | implemented | Farms beside a great-person work gain +2 food and +2 culture. | Civic |
 | **Sacred Patronage** | rare | Devotion | III | implemented | You may buy a great-person draft with faith, at 5 faith for each point of renown the next great person costs. | Civic |

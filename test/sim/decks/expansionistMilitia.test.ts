@@ -26,6 +26,7 @@ import { applyCommand, type Command } from '../../../src/sim/commands';
 import { foundCityAt, refreshCityDerived } from '../../../src/sim/cities';
 
 import { returnLeviedCitizens } from '../../../src/sim/levies';
+import { rankThreshold } from '../../../src/sim/ranks';
 
 import {
   type City,
@@ -76,17 +77,21 @@ describe('the Expansionist batch E10: the citizens grant (Veteran Colonies)', ()
     const state = bareState();
     const city = town(state, 5, 5, 3);
     slot(state, 0, 'veteranColonies');
-    const paid = windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', townId: city.id, unitCost: 20 });
+    // The unit holds one rank: only a ranked unit retires for the reward (the
+    // ruling of 2026-12-03). Its rank also pays the lasting town yields.
+    const paid = windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', townId: city.id, unitCost: 20, ranks: 1 });
     expect(paid.citizens).toEqual([{ card: 'veteranColonies', source: expect.any(String), amount: 2, townId: city.id }]);
     expect(paid.lines.map((line) => line.note)).toContain('+2 citizens');
-    expect(paid.grants).toEqual([]);
     // A unit raised for free carries no cost, and still gives its citizen.
-    const free = windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', townId: city.id });
+    const free = windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', townId: city.id, ranks: 1 });
     expect(free.citizens).toEqual([{ card: 'veteranColonies', source: expect.any(String), amount: 2, townId: city.id }]);
+    // A unit with no rank pays nothing at all.
+    expect(windfallPayoutIsEmpty(windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', townId: city.id, unitCost: 20, ranks: 0 }))).toBe(true);
+    expect(windfallPayoutIsEmpty(windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', townId: city.id, unitCost: 20 }))).toBe(true);
     // A moment in no town pays nothing, and neither does a civilian.
-    expect(windfallPayoutIsEmpty(windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', unitCost: 20 }))).toBe(true);
+    expect(windfallPayoutIsEmpty(windfallPayout(state, 0, 'disband', 0, 0, { actor: 'warrior', unitCost: 20, ranks: 1 }))).toBe(true);
     expect(
-      windfallPayoutIsEmpty(windfallPayout(state, 0, 'disband', 0, 0, { actor: 'worker', townId: city.id, unitCost: 20 })),
+      windfallPayoutIsEmpty(windfallPayout(state, 0, 'disband', 0, 0, { actor: 'worker', townId: city.id, unitCost: 20, ranks: 1 })),
     ).toBe(true);
   });
 
@@ -98,6 +103,7 @@ describe('the Expansionist batch E10: the citizens grant (Veteran Colonies)', ()
     slot(state, 0, 'expansionistGranaryLevies');
     const hammers = city.hammerBasket;
     const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
+    soldier.experience = rankThreshold('veteran');
     disband(state, soldier.id);
     expect(city.population).toBe(5);
     expect(city.largestSize).toBe(5);
@@ -116,7 +122,10 @@ describe('the Expansionist batch E10: the citizens grant (Veteran Colonies)', ()
     expect(city.population).toBe(7);
     const soldier = state.units[state.units.length - 1]!;
     expect(soldier.levied).toBe('muster');
-    // The soldier walks home to the town's own hex and retires there.
+    // The soldier earns a rank, walks home to the town's own hex and retires
+    // there. An unranked soldier would give no citizen (the ruling of
+    // 2026-12-03).
+    soldier.experience = rankThreshold('veteran');
     soldier.col = city.col;
     soldier.row = city.row;
     bumpRevision(state);
@@ -132,7 +141,7 @@ describe('the Expansionist batch E10: the rows', () => {
 
   it('says what each does in plain words', () => {
     expect(said('veteranColonies')).toBe(
-      'for military units alone, disbanding a unit in one of your cities gives that city 2 more citizens for military units alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds',
+      'disbanding a military unit with a rank in one of your cities gives that city 2 more citizens disbanding a military unit with a rank in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds',
     );
   });
 

@@ -991,8 +991,16 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "At harvest, everyone takes a shift.",
-      "text": "Your capital gains +1 production for every two citizens.",
+      "text": "Your capital gains +1 production, and +1 production more for every two citizens.",
       "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "capital"
+          },
+          "production": 1
+        },
         {
           "kind": "pays",
           "where": "capital",
@@ -1065,11 +1073,11 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Each town sets a day for music and food.",
-      "text": "Every town gains +1 happiness.",
+      "text": "Every town gains +2 happiness.",
       "effects": [
         {
           "kind": "happiness",
-          "amount": 1,
+          "amount": 2,
           "per": "city"
         }
       ]
@@ -1501,11 +1509,19 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "The register is the realm, kept in a smaller hand.",
-      "text": "Gain +3 authority.",
+      "text": "Gain +3 authority. Your capital gains +2 culture.",
       "effects": [
         {
           "kind": "authority",
           "amount": 3
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "capital"
+          },
+          "culture": 2
         }
       ]
     },
@@ -2089,13 +2105,14 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Mark the days first. The year arranges itself around them.",
-      "text": "Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness.",
+      "text": "Cities keeping a rite gain +3% culture and +3% faith for every three points of spare happiness.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
           "basis": "count",
           "count": "happinessSurplus",
+          "per": 3,
           "to": "culture",
           "percent": 3,
           "stage": "city",
@@ -2108,6 +2125,7 @@
           "where": "city",
           "basis": "count",
           "count": "happinessSurplus",
+          "per": 3,
           "to": "faith",
           "percent": 3,
           "stage": "city",

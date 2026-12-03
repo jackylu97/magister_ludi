@@ -1071,7 +1071,7 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "A full vault builds as surely as a full quarry.",
-      "text": "Every town gains +1 science for every 20 gold you make each turn.",
+      "text": "Each town gains +1 science for every 4 gold it makes each turn.",
       "effects": [
         {
           "kind": "pays",
@@ -1079,12 +1079,13 @@
           "basis": "count",
           "count": "empireYield",
           "voice": "gold",
+          "within": "city",
           "to": "science",
           "amount": 1,
-          "per": 20
+          "per": 4
         }
       ],
-      "note": "Your gold income is read after upkeep. Gold that a card pays to your empire as a whole, and not to a town, does not count."
+      "note": "Each town counts only the gold it makes itself. Upkeep and gold that a card pays to your empire as a whole do not count."
     },
     "boughtAndPaidFor": {
       "name": "Bought and Paid For",
@@ -1282,8 +1283,27 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "A roof over the market, and the market never closes.",
-      "text": "Towns with a Market or a Lighthouse gain +1 food and +1 production for every three citizens.",
+      "text": "Towns with a Market or a Lighthouse gain +1 food and +1 production, plus +1 food and +1 production for every three citizens.",
       "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "food": 1,
+          "production": 1,
+          "scope": {
+            "test": "any",
+            "of": [
+              {
+                "test": "hasBuilding",
+                "building": "market"
+              },
+              {
+                "test": "hasBuilding",
+                "building": "lighthouse"
+              }
+            ]
+          }
+        },
         {
           "kind": "pays",
           "where": "city",

@@ -115,7 +115,9 @@ describe('The Summer Palace', () => {
     seat(state, 'theRoyalHousehold', 'theHomeFields', 'theThreshingFloor', 'theHallOfFame', 'theMotherCity', PALACE);
     const rises = (city: typeof capital) => explainCardCityYields(state, city).filter((line) => line.card === PALACE);
 
-    expect(rises(capital).map((line) => [line.culture, line.production])).toEqual([[1.5, 0], [0, 2]]);
+    // The first rise is half of The Threshing Floor's flat +1 production in the
+    // capital (Astra's SB02, ruled on 2026-12-03).
+    expect(rises(capital).map((line) => [line.culture, line.production])).toEqual([[0, 0.5], [1.5, 0], [0, 2]]);
     expect(rises(town)).toEqual([]);
     expect(rises(rival)).toEqual([]);
     expect(scopedCardTileLines(state, capital).find((line) => line.card === PALACE)).toMatchObject({
@@ -134,7 +136,8 @@ describe('The Summer Palace', () => {
     for (const city of [capital, town]) {
       const motherCity = rises(city).filter(line => line.source.endsWith('The Mother City'));
       expect(motherCity.map(line => [line.production, line.culture])).toEqual([[3, 0], [0, 3]]);
-      expect(rises(city)).toHaveLength(4);
+      // Five with The Threshing Floor's flat line, which lands in both capitals.
+      expect(rises(city)).toHaveLength(5);
     }
     expect(rises(village)).toEqual([]);
     expect(cardHappiness(state, 0).find((line) => line.card === PALACE)?.amount).toBe(2);

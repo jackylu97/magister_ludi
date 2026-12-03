@@ -3595,7 +3595,7 @@ function applySlotOrder(state: GameState, command: SlotOrderCommand): CommandRes
     effect => effect.kind === 'rule' && effect.rule === 'buildsEverywhere' && effect.empireBuilding,
   )) pruneExtraBuildingQueues(state, actor.id);
   if (orderOpensChairs(previous) || orderOpensChairs(command.cardId)) refitSlots(state, actor, 'reseat');
-  recordScalingOccasion(state, actor.id, 'orderSeated');
+  recordScalingOccasion(state, actor.id, 'orderSeated', 1, { order: command.cardId });
   bumpEconomy(state);
   payMomentGrants(state, actor, outcome.granted);
   return ok();

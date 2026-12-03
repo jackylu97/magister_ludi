@@ -37,6 +37,7 @@ import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
 import { snapshotState } from '../../src/sim/game';
 import { levyOptions } from '../../src/sim/levies';
 import { createMap, getTileAt } from '../../src/sim/map';
+import { rankThreshold } from '../../src/sim/ranks';
 import { cityRite } from '../../src/sim/religion';
 import type { RiteId } from '../../src/sim/religionData';
 import { RULES } from '../../src/sim/rulesData';
@@ -418,10 +419,17 @@ describe('the levy for a rite (Human Sacrifice, batch DT19)', () => {
 });
 
 describe('the retire arm', () => {
+  /**
+   * A town with this many soldiers on its hex. Each holds the first rank,
+   * because only a ranked unit retires for Veteran Colonies' reward (the
+   * user's ruling of 2026-12-03).
+   */
   function garrisoned(cards: readonly string[], soldiers: number) {
     const made = board(cards, 1, 4);
     const city = made.cities[0]!;
-    for (let index = 0; index < soldiers; index++) createUnit(made.state, 0, 'warrior', city.col, city.row);
+    for (let index = 0; index < soldiers; index++) {
+      createUnit(made.state, 0, 'warrior', city.col, city.row).experience = rankThreshold('veteran');
+    }
     bumpRevision(made.state);
     return { ...made, city };
   }

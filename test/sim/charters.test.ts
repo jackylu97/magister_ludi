@@ -56,6 +56,7 @@ import {
   foldTileLines,
 } from '../../src/sim/yields/hex';
 import { explainHappiness } from '../../src/sim/meters';
+import { explainCityRenown } from '../../src/sim/renown';
 import { type Tile, createMap, getTileAt } from '../../src/sim/map';
 import { explainPurchaseCost, purchaseError } from '../../src/sim/purchase';
 import { performRiteAt, riteError } from '../../src/sim/religion';
@@ -336,28 +337,56 @@ describe('what each charter building does', () => {
     expect(purchaseError(state, 0, city.id, warrior, 'faith')).toBeNull();
   });
 
-  it('Orrery — a beaker of its own, and a share more with a peak within two hexes', () => {
+  it('Orrery — +3 science, +2 scholar renown and +10% science, all doubled when its town owns a mountain hex', () => {
+    // The user's rulings of 2026-12-03: "+3 science, +2 renown, +10% science,
+    // doubled if the city contains a mountain", then "let's use owning a
+    // mountain hex".
     const state = bench();
     const city = capitalOf(state);
     raise(state, city, 'orrery');
-    // The flat is the row's own field, not a card line: the Order pays nothing.
-    expect(buildingDef('orrery').science).toBe(1);
-    expect(explainCardPercentYields(state, city)).toHaveLength(0);
-    // The radius is the row's own number, and the default is still the ring of
-    // six every clause written before it reads — so both are checked on one
-    // board. A peak two hexes out admits the Orrery's clause and not `beside`.
-    expect(cityScopeAdmits(state, city, { test: 'mountainAdjacent', radius: 2 })).toBe(false);
+    const science = (town: City): number =>
+      explainCardCityYields(state, town).filter((line) => line.card === 'orrery').reduce((sum, line) => sum + line.science, 0);
+    const percent = (town: City): number =>
+      explainCardPercentYields(state, town)
+        .filter((line) => line.card === 'orrery' && line.yield === 'science')
+        .reduce((sum, line) => sum + line.percent, 0);
+    const renown = (town: City): number =>
+      explainCityRenown(town, [], town, state)
+        .filter((line) => line.family === 'scholar' && line.source.startsWith('Orrery'))
+        .reduce((sum, line) => sum + line.amount, 0);
+    const ownsMountain = { test: 'terrainInBorders', terrain: 'mountain' } as const;
+
+    // No mountain: the row's own +3 science and +2 renown, and its +10%.
+    expect(buildingDef('orrery').science).toBe(3);
+    expect(science(city)).toBe(0);
+    expect(percent(city)).toBe(10);
+    expect(renown(city)).toBe(2);
+
+    // A mountain two hexes out is not inside the town's borders, so it doubles
+    // nothing (the old test, a mountain within two hexes, would have paid).
     at(state, 6, 5).terrain = 'mountain';
+    bumpRevision(state);
     expect(cityScopeAdmits(state, city, { test: 'mountainAdjacent', radius: 2 })).toBe(true);
-    expect(cityScopeAdmits(state, city, { test: 'mountainAdjacent' })).toBe(false);
-    const line = explainCardPercentYields(state, city).find((entry) => entry.source.includes('Orrery'));
-    expect(line?.yield).toBe('science');
-    expect(line?.percent).toBe(10);
-    // And it is the town's own stones talking, so a second town of the same
-    // seat with the same peak in reach is paid nothing.
+    expect(cityScopeAdmits(state, city, ownsMountain)).toBe(false);
+    expect(science(city)).toBe(0);
+    expect(percent(city)).toBe(10);
+    expect(renown(city)).toBe(2);
+
+    // A mountain hex the town owns doubles all three: +6 science, +20% and +4.
+    at(state, 5, 5).terrain = 'mountain';
+    bumpRevision(state);
+    expect(cityScopeAdmits(state, city, ownsMountain)).toBe(true);
+    expect(science(city)).toBe(3);
+    expect(percent(city)).toBe(20);
+    expect(renown(city)).toBe(4);
+
+    // And it is the town's own stones talking: a second town of the same seat
+    // that owns a mountain and holds no Orrery is paid nothing.
     const other = foundCityAt(state, 0, at(state, 7, 5));
-    expect(cityScopeAdmits(state, other, { test: 'mountainAdjacent', radius: 2 })).toBe(true);
-    expect(explainCardPercentYields(state, other)).toHaveLength(0);
+    expect(cityScopeAdmits(state, other, ownsMountain)).toBe(true);
+    expect(science(other)).toBe(0);
+    expect(percent(other)).toBe(0);
+    expect(renown(other)).toBe(0);
   });
 
   it('Assize Court — forgives a share of its own town’s citizen demand, as a gain line', () => {

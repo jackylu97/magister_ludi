@@ -98,7 +98,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Grain Dole** | common | implemented | Towns of 10 or more citizens gain +4 happiness. | Civic |
 | **The Waterworks** | common | implemented | Aqueducts give +3 happiness. | Civic |
 | **The Breadbasket** | uncommon | implemented | A town told to stop growing adds its food surplus to its production. | Economic |
-| **Veteran Colonies** | uncommon | implemented | A military unit in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds. | Economic |
+| **Veteran Colonies** | uncommon | implemented | A military unit with a rank in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds. | Economic |
 | **The Hedgerows** | common | implemented | Farms beside a forest or jungle gain +3 food. | Economic |
 | **The Great Households** | common | implemented | Each town gains +1 production for every 2 citizens. | Economic |
 | **The Harbour Cities** | common | implemented | Coastal towns gain +1 culture for every two citizens. | Civic |
@@ -113,7 +113,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Mansiones** | common | implemented | Towns joined to your capital by road gain +2 culture for each public work. | Civic |
 | **The Stepwells** | uncommon | implemented | Workers may dig one stepwell in each town, on flat land with no fresh water: +2 food and +1 renown toward great engineers, and the hexes beside it have fresh water. | Economic |
 | **The Fyrd** | common | implemented | Military units gain +1 combat strength in your territory for every 2 yields on the tile they occupy, up to +6 strength. | Military |
-| **The Kermis** | common | implemented | Each town gains +1 food and +1 production for each point of spare happiness. | Economic |
+| **The Kermis** | common | implemented | Each town gains +1 food and +1 production for every three points of spare happiness. | Economic |
 
 ## Tier III
 

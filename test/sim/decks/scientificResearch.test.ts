@@ -174,7 +174,7 @@ describe('the register', () => {
 
   it('prints each card in plain words through the describers', () => {
     expect(said('theRoyalWorkshops')).toEqual([
-      'completing a technology grants +5 production to every city',
+      'completing a technology grants +8 production to every city',
     ]);
     expect(said('theSkyWatchers')).toMatchInlineSnapshot(`
       [
@@ -204,7 +204,7 @@ describe('the register', () => {
     expect(said('theSumOfKnowledge')).toMatchInlineSnapshot(`
       [
         "Commission",
-        "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know",
+        "Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know",
       ]
     `);
     expect(said('theGreatCatalogue')).toEqual([
@@ -322,7 +322,7 @@ describe('the research record: the two counts', () => {
 // --- the cards on a board --------------------------------------------------------
 
 describe('the cards on a board', () => {
-  it('The Royal Workshops: 5 production in each town for each technology', () => {
+  it('The Royal Workshops: 8 production in each town for each technology', () => {
     const state = bench();
     const capital = town(state, 0, 4, 4);
     const other = town(state, 0, 12, 4);
@@ -330,8 +330,9 @@ describe('the cards on a board', () => {
     slot(state, 0, 'theRoyalWorkshops');
     const basket = capital.hammerBasket;
     complete(state, 0, FIRST_AGE[0]!);
-    expect(capital.hammerBasket - basket).toBe(5);
-    expect(other.hammerBasket - otherBasket).toBe(5);
+    // 8 since the ruling of 2026-12-03 (Astra's SB06).
+    expect(capital.hammerBasket - basket).toBe(8);
+    expect(other.hammerBasket - otherBasket).toBe(8);
   });
 
   it('The Royal Workshops: the production settles at once and finishes what it covers', () => {

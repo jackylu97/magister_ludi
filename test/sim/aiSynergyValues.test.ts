@@ -30,6 +30,10 @@ it('prices the food and production a spare happiness point gives each town', () 
   player.statecraft.slots = [{ card: 'theKermis', sealedUntil: state.turn }];
   bumpRevision(state);
   const ctx = valueContext(state, player, undefined, undefined, 'chains');
-  expect(surplusPointWorth(ctx, 'happiness', 1)).toBeGreaterThan(0);
+  // The Kermis pays for every three spare points (the ruling of 2026-12-03),
+  // so the point that takes two spare to three is worth a helping, and the
+  // point that takes one to two is worth nothing yet.
+  expect(surplusPointWorth(ctx, 'happiness', 2)).toBeGreaterThan(0);
+  expect(surplusPointWorth(ctx, 'happiness', 1)).toBe(0);
   expect(surplusPointWorth(ctx, 'happiness', -1)).toBe(0);
 });

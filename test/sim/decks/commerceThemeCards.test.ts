@@ -76,7 +76,7 @@ import {
 
 import { foldEmpireRates } from '../../../src/sim/yields/empire';
 import { explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
-import { productionModifiers } from '../../../src/sim/yields/town';
+import { foldCity, productionModifiers } from '../../../src/sim/yields/town';
 import { at, bareState } from '../improvementHelpers';
 import { evenMeter } from '../meterHelpers';
 
@@ -237,15 +237,21 @@ describe('Commerce batch T1: the cards that pay something new', () => {
     expect(townPercent(state, other, card, 'culture')).toBe(30);
   });
 
-  it('Money at Work pays every town +1 science for every 20 gold you make each turn (batch DS4)', () => {
+  it('Money at Work pays each town +1 science for every 4 gold that town makes (the ruling of 2026-12-03)', () => {
     const { state, one, two } = earning('moneyAtWork');
-    const made = goldMade(state);
-    expect(made, 'an income of two helpings or more').toBeGreaterThanOrEqual(40);
-    const helpings = Math.floor(made / 20);
+    // The town's own gold, through the fold the empire's books sum.
+    const goldOf = (city: City): number => Math.floor(foldCity(state, city, [], city.queue[0]).gold);
+    const made = goldOf(one);
+    // Market Day pays the capital a gold for every citizen, so it makes far
+    // more gold than the second town.
+    expect(made, 'an income of two helpings or more').toBeGreaterThanOrEqual(8);
+    expect(made).toBeGreaterThan(goldOf(two));
+    const helpings = Math.floor(made / 4);
     expect(townPays(state, one, 'moneyAtWork', 'science')).toBe(helpings);
-    expect(townPays(state, two, 'moneyAtWork', 'science')).toBe(helpings);
+    expect(townPays(state, two, 'moneyAtWork', 'science')).toBe(Math.floor(goldOf(two) / 4));
+    expect(townPays(state, two, 'moneyAtWork', 'science')).toBeLessThan(helpings);
     expect(townPays(state, one, 'moneyAtWork', 'production')).toBe(0);
-    // **The treasury plays no part now**: a full one and an empty one pay the same.
+    // **The treasury plays no part**: a full one and an empty one pay the same.
     const player = playerById(state, 0)!;
     player.gold = 99999;
     bumpRevision(state);
@@ -254,19 +260,22 @@ describe('Commerce batch T1: the cards that pay something new', () => {
     bumpRevision(state);
     expect(townPays(state, one, 'moneyAtWork', 'science')).toBe(helpings);
     // **The empire's own card lines do not count** (the row's note): The Art
-    // Dealers pays the empire as a whole, and the income the card reads stays.
+    // Dealers pays the empire as a whole, and no town's own gold moves.
     slot(state, 0, 'theArtDealers');
-    expect(goldMade(state)).toBe(made);
+    expect(goldOf(one)).toBe(made);
     expect(townPays(state, one, 'moneyAtWork', 'science')).toBe(helpings);
-    // A town that makes more gold raises every town's science. Its forty more
+    // A town that makes more gold raises its own science. Its forty more
     // citizens would stand the empire forty points under zero, where the slope
     // takes three quarters of the gold (the ruling of 2026-11-25), so the
     // happiness is evened again as `earning` evens it.
     one.population = 85;
     bumpRevision(state);
     evenMeter(state, 0, 'happiness');
-    expect(goldMade(state)).toBeGreaterThan(made);
-    expect(townPays(state, two, 'moneyAtWork', 'science')).toBe(Math.floor(goldMade(state) / 20));
+    expect(goldOf(one)).toBeGreaterThan(made);
+    expect(townPays(state, one, 'moneyAtWork', 'science')).toBe(Math.floor(goldOf(one) / 4));
+    // The other town is still paid on its own gold, not on the capital's.
+    expect(townPays(state, two, 'moneyAtWork', 'science')).toBe(Math.floor(goldOf(two) / 4));
+    expect(townPays(state, two, 'moneyAtWork', 'science')).toBeLessThan(Math.floor(goldOf(one) / 4));
   });
 
   it('The Nest Egg pays the capital +1 culture for every 4 gold you make each turn, and no other town (batch DS4)', () => {
@@ -452,20 +461,26 @@ describe('Commerce batch T2: the town and capital cards', () => {
     expect(grants(bare)).toEqual([]);
   });
 
-  it('The Market Halls pays +1 food and +1 production for every three citizens in a town with a Market', () => {
+  it('The Market Halls pays +1 food and +1 production, plus +1 of each for every three citizens, in a town with a Market', () => {
     const state = bareState(16, 10);
     const market = town(state, 3, 5, 8);
     const bare = town(state, 11, 5, 8);
     addBuilding(state, market, 'market');
     slot(state, 0, 'theMarketHalls');
-    // Eight citizens are two helpings: the division floors.
-    expect(townPays(state, market, 'theMarketHalls', 'food')).toBe(2);
-    expect(townPays(state, market, 'theMarketHalls', 'production')).toBe(2);
+    // The flat +1 of each (Astra's SB03, ruled 2026-12-03), and eight citizens
+    // are two helpings more: the division floors.
+    expect(townPays(state, market, 'theMarketHalls', 'food')).toBe(3);
+    expect(townPays(state, market, 'theMarketHalls', 'production')).toBe(3);
     expect(townPays(state, bare, 'theMarketHalls', 'food')).toBe(0);
     expect(townPays(state, bare, 'theMarketHalls', 'production')).toBe(0);
     market.population = 9;
     bumpRevision(state);
-    expect(townPays(state, market, 'theMarketHalls', 'food')).toBe(3);
+    expect(townPays(state, market, 'theMarketHalls', 'food')).toBe(4);
+    // A town of two citizens buys no helping and still gains the flat +1.
+    market.population = 2;
+    bumpRevision(state);
+    expect(townPays(state, market, 'theMarketHalls', 'food')).toBe(1);
+    expect(townPays(state, market, 'theMarketHalls', 'production')).toBe(1);
   });
 
   it('The Emporia pays +1 food and +1 production on an improved luxury hex, and on no other hex', () => {

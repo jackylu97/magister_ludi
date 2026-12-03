@@ -49,7 +49,7 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 | **First Fruits Feasts** | common | implemented | Improving a resource tile grants 5 culture. | Civic |  | G0-4 |
 | **The Marchmen** | common | implemented | Your units gain +3 strength against barbarians. | Military |  | G0-5 |
 | **Far Runners** | common | implemented | All your units gain +1 sight. | Military |  | G0-6 |
-| **The Threshing Floor** | common | implemented | Your capital gains +1 production for every two citizens. | Economic |  | G0-7 |
+| **The Threshing Floor** | common | implemented | Your capital gains +1 production, and +1 production more for every two citizens. | Economic |  | G0-7 |
 | **Light Kit** | rare | implemented | All your units gain +1 movement and +1 sight, and -2 combat strength. | Military |  | G0-8 |
 | **The Wagon Trains** | common | implemented | Settlers and workers gain +1 movement. | Military |  | G0-9 |
 
@@ -57,7 +57,7 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 
 | Card | Rarity | Status | Ability | Type | Keyword | Id |
 |---|---|---|---|---|---|---|
-| **Common Festivals** | common | implemented | Every town gains +1 happiness. | Civic |  | G1-1 |
+| **Common Festivals** | common | implemented | Every town gains +2 happiness. | Civic |  | G1-1 |
 | **The Capital's Example** | common | implemented | Your other towns build buildings your capital already has 25% faster. | Economic |  | G1-2 |
 | **The Hall of Fame** | common | implemented | +30% renown in your capital. | Civic |  | G1-3 |
 | **The Gilded Country** | common | implemented | Every tile that makes at least 1 gold gains 1 more. | Economic |  | G1-4 |
@@ -72,7 +72,7 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 
 | Card | Rarity | Status | Ability | Type | Keyword | Id |
 |---|---|---|---|---|---|---|
-| **Local Clerks** | common | implemented | Gain +3 authority. | Civic |  | G2-1 |
+| **Local Clerks** | common | implemented | Gain +3 authority. Your capital gains +2 culture. | Civic |  | G2-1 |
 | **The Public Peace** | common | implemented | While you are at peace, every town gains +2 food and +1 happiness. | Economic |  | G2-2 |
 | **The Town Watch** | common | implemented | Your units gain +5 strength when defending in your territory. | Military |  | G2-3 |
 | **The Learned Embassy** | common | implemented | On draft: gain science equal to eight turns of your science. | Civic | Boon | G2-4 |

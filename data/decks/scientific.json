@@ -347,7 +347,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "A year is a book; we learned to read ahead.",
-      "text": "Libraries give +2 production.",
+      "text": "Libraries give +3 production.",
       "effects": [
         {
           "kind": "pays",
@@ -356,7 +356,7 @@
             "test": "hasBuilding",
             "building": "library"
           },
-          "production": 2
+          "production": 3
         }
       ]
     },
@@ -370,7 +370,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Every hand that can write is a hand that can teach.",
-      "text": "Libraries give +2 science.",
+      "text": "Libraries give +3 science.",
       "effects": [
         {
           "kind": "pays",
@@ -379,7 +379,7 @@
             "test": "hasBuilding",
             "building": "library"
           },
-          "science": 2
+          "science": 3
         }
       ]
     },
@@ -782,14 +782,14 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Each new idea goes first to the workshops behind the palace.",
-      "text": "Completing a technology grants 5 production in each of your towns.",
+      "text": "Completing a technology grants 8 production in each of your towns.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "tech",
           "grant": {
             "yield": "production",
-            "amount": 5,
+            "amount": 8,
             "toEveryTown": true
           }
         }
@@ -980,13 +980,13 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Everything we know, in one place, in order.",
-      "text": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know.",
+      "text": "Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know.",
       "effects": [],
       "commission": {
         "goals": [
           {
             "kind": "reached",
-            "figure": "researchBeforeAlchemyComplete",
+            "figure": "firstThreeAgesResearchComplete",
             "count": 1
           }
         ],
@@ -1608,11 +1608,19 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Every town keeps a clerk who can count, and a clerk who can count can learn.",
-      "text": "+1 science in every town.",
+      "text": "+1 science in every town and +1 science in your capital.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
+          "science": 1
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "capital"
+          },
           "science": 1
         }
       ]

@@ -1561,9 +1561,11 @@ function scalerMomentWords(line: CardPaysEffect): string {
     return `each time ${moments.join(' or ')}`;
   }
   const per = line.per ?? 1;
+  // The Changing Council (the ruling of 2026-12-03) counts each Order once.
+  const once = line.eachOrderOnce === true ? ' it has not yet counted' : '';
   const moment = tally === 'sizeRecord' && line.minPopulation !== undefined
     ? `one of your towns grows past ${line.minPopulation - 1} citizens`
-    : SCALER_MOMENT_WORDS[tally];
+    : SCALER_MOMENT_WORDS[tally] === null ? null : `${SCALER_MOMENT_WORDS[tally]}${once}`;
   if (moment === null || per > 1) return `for every ${countWords(per, TALLY_WORDS[tally])}`;
   return `each time ${moment}`;
 }
@@ -3320,7 +3322,11 @@ function describeEffect(
       // three times. Glued to the occasion because every clause below opens
       // with the occasion — one seam, and a grant shape added later inherits
       // the narrowing without this arm being touched.
-      const only = effect.class === undefined ? '' : `for ${filterWords(effect.class)} alone, `;
+      // A rider that asks for a rank says the class inside the noun instead
+      // (Veteran Colonies, the ruling of 2026-12-03): "disbanding a military
+      // unit with a rank", which is shorter and reads as one rule.
+      const only =
+        effect.class === undefined || effect.ranked === true ? '' : `for ${filterWords(effect.class)} alone, `;
       // **The four narrowings D2c added, in a parenthesis after the occasion.**
       //
       // A parenthesis and not a trailing clause, which is the whole of what
@@ -3468,12 +3474,20 @@ function describeEffect(
       // Enemy), for the same reason "a building" narrows "anything".
       // "gaining a unit that no empire you have met can build" (Scientific
       // batch S3, Greek Fire), the same narrowing from the rivals' side.
+      // "disbanding a military unit with a rank" (Veteran Colonies, the ruling
+      // of 2026-12-03), the same narrowing of the noun, with the class.
+      const rankedNoun =
+        effect.class === undefined
+          ? 'a unit with a rank'
+          : `a ${filterWords(effect.class).replace(/\bunits\b/, 'unit')} with a rank`;
       const unbuilt =
         effect.fallenUnbuilt === true
           ? named.replace('a unit', 'a unit you cannot build yet')
           : effect.unbuildableByMet === true
             ? named.replace('a unit', 'a unit that no empire you have met can build')
-            : named;
+            : effect.ranked === true
+              ? named.replace('a unit', rankedNoun)
+              : named;
       // The town the moment happened in: "disbanding a unit in a city building
       // a wonder" (Dominion batch D7, the disband occasion), "a great
       // engineer's act in a city raising the Magnum Opus" (Expansionist batch
@@ -4445,6 +4459,14 @@ function describeEffect(
     case 'renown': {
       if (effect.onCountedBuilding && effect.building) {
         const family = effect.family ? ` toward great ${effect.family}s` : '';
+        // **A row that names its towns** (the Orrery's mountain, the ruling of
+        // 2026-12-03) says them as a yield line does, so the clause joins the
+        // lines beside it that name the same towns (`joinSharedCities`). The
+        // scope already names the building. The evaluator asks the same scope.
+        if (effect.scope !== undefined) {
+          out.push({ text: `${signed(effect.amount)} renown per turn${family} in ${scopeWordsFor(subject, effect.scope)}` });
+          return;
+        }
         out.push({ text: `${buildingDef(effect.building).name} gives ${signed(effect.amount)} renown per turn${family}` });
         return;
       }
@@ -5491,7 +5513,12 @@ function baseCountNoun(effect: CardPaysEffect, place: string): PluralWords {
   // The ledger's count, said as the column it reads — "per science your empire
   // makes a turn". `buildingsOfKind`'s bargain a seventh time.
   if (effect.count === 'empireYield' && effect.voice !== undefined) {
-    const words = `${effect.voice} your empire makes a turn`;
+    // Narrowed to the town the line is paid in (Money at Work, the ruling of
+    // 2026-12-03): the town's own figure, said as the town's.
+    const words =
+      effect.within === 'city'
+        ? `${effect.voice} that city makes a turn`
+        : `${effect.voice} your empire makes a turn`;
     return { one: words, many: words };
   }
   // **The decks among the seated cards alone** (Magisterial batch MG4, the
@@ -5683,6 +5710,9 @@ function countNamesItsTown(effect: CardPaysEffect): boolean {
   // The buildings that supply a voice (batch R2b), for the same reason:
   // `countNoun` puts the town inside the noun.
   if (effect.count === 'buildingsSupplying' && effect.voice !== undefined) return true;
+  // One town's own books (Money at Work, the ruling of 2026-12-03): `countNoun`
+  // says "that city makes".
+  if (effect.count === 'empireYield' && effect.within === 'city') return true;
   return effect.count !== undefined && TOWN_COUNT_WORDS[effect.count] !== undefined;
 }
 
@@ -9275,6 +9305,11 @@ const COMMISSION_FIGURE_WORDS: Record<
     goal: () => 'know every ordinary technology of the first age',
     counter: 'first-age research complete',
     noun: 'all first-age research',
+  },
+  firstThreeAgesResearchComplete: {
+    goal: () => 'research every technology of the first three ages except charter technologies',
+    counter: 'research of the first three ages complete',
+    noun: 'all research of the first three ages',
   },
   academyHexes: {
     goal: (count) =>

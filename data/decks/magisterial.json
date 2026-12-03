@@ -187,7 +187,7 @@
           "basis": "count",
           "to": "production",
           "count": "slottedOrders",
-          "amount": 2
+          "amount": 1
         },
         {
           "kind": "pays",
@@ -195,12 +195,12 @@
           "basis": "count",
           "to": "culture",
           "count": "slottedOrders",
-          "amount": 2
+          "amount": 1
         }
       ],
       "rarity": "rare",
       "type": "civic",
-      "text": "Your capital gains +2 production and +2 culture for each card you have seated.",
+      "text": "Your capital gains +1 production and +1 culture for each card you have seated.",
       "flavor": "A baker dusted the flour from her hands before tracing a line on the bronze."
     },
     "civicGranaries": {
@@ -784,13 +784,12 @@
       "type": "civic",
       "line": "none",
       "flavor": "Everything known, in order from A to Z, and still not finished.",
-      "text": "Starts at +3 science and +3 culture for your empire. Gains +3 of each every time you gain an Order, complete a wonder or fulfil a commission.",
+      "text": "Starts at +4 science for your empire. Gains +4 science every time you gain an Order, complete a wonder or fulfil a commission.",
       "effects": [
         {
           "kind": "pays",
           "where": "empire",
-          "science": 3,
-          "culture": 3
+          "science": 4
         },
         {
           "kind": "pays",
@@ -798,20 +797,7 @@
           "basis": "count",
           "to": "science",
           "count": "tally",
-          "amount": 3,
-          "tally": "orderGained",
-          "alsoTallies": [
-            "wonderCompleted",
-            "commissionMet"
-          ]
-        },
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "culture",
-          "count": "tally",
-          "amount": 3,
+          "amount": 4,
           "tally": "orderGained",
           "alsoTallies": [
             "wonderCompleted",
@@ -965,7 +951,7 @@
       "type": "civic",
       "line": "none",
       "flavor": "Five hundred citizens, chosen by lot, met on every day the city needed them.",
-      "text": "+2% science and culture for each card you have seated.",
+      "text": "+3% science for each card you have seated.",
       "effects": [
         {
           "kind": "pays",
@@ -973,16 +959,7 @@
           "basis": "count",
           "count": "slottedOrders",
           "to": "science",
-          "percent": 2,
-          "stage": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "slottedOrders",
-          "to": "culture",
-          "percent": 2,
+          "percent": 3,
           "stage": "city"
         }
       ],
@@ -1839,23 +1816,14 @@
       "rarity": "uncommon",
       "type": "wildcard",
       "line": "none",
-      "text": "Each draft you reroll while this is seated adds +2 culture and +2 gold. Rerolls cost 50% less faith.",
+      "text": "Each draft you reroll while this is seated adds +3 gold. Rerolls cost 50% less faith.",
       "effects": [
         {
           "kind": "pays",
           "where": "empire",
           "basis": "count",
-          "to": "culture",
-          "amount": 2,
-          "count": "tally",
-          "tally": "draftRerolled"
-        },
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
           "to": "gold",
-          "amount": 2,
+          "amount": 3,
           "count": "tally",
           "tally": "draftRerolled"
         },
@@ -1876,20 +1844,8 @@
       "rarity": "rare",
       "type": "wildcard",
       "line": "none",
-      "text": "Each Order you seat while this is active adds +2 culture and +2 production in your capital. Orders are locked for two turns.",
+      "text": "Each different Order you seat while this is active adds +2 production and +2 science in your capital. Seating the same Order again adds nothing. Orders are locked for two turns.",
       "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "to": "culture",
-          "amount": 2,
-          "count": "tally",
-          "tally": "orderSeated",
-          "scope": {
-            "test": "capital"
-          }
-        },
         {
           "kind": "pays",
           "where": "city",
@@ -1898,6 +1854,20 @@
           "amount": 2,
           "count": "tally",
           "tally": "orderSeated",
+          "eachOrderOnce": true,
+          "scope": {
+            "test": "capital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "science",
+          "amount": 2,
+          "count": "tally",
+          "tally": "orderSeated",
+          "eachOrderOnce": true,
           "scope": {
             "test": "capital"
           }

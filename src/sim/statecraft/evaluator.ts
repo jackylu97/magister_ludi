@@ -3943,6 +3943,21 @@ function rawCountOf(
       const voice = effect.voice;
       if (voice === undefined) return 0;
       if (rateDepth > 0) return 0;
+      // **One town's own books** (`within: 'city'`, the ruling of 2026-12-03 on
+      // Money at Work): what the town the line is paid in makes in this voice,
+      // read through the same fold the empire's books sum (`foldCity`, with the
+      // town's front row, as `foldEmpireRates` asks it). The same cut holds, so
+      // the town's fold inside this one reads this count as nought. A line with
+      // no town counts nothing.
+      if (effect.within === 'city') {
+        if (!city) return 0;
+        rateDepth += 1;
+        try {
+          return Math.max(0, Math.floor(foldCity(state, city, [], city.queue[0])[voice] ?? 0));
+        } finally {
+          rateDepth -= 1;
+        }
+      }
       rateDepth += 1;
       try {
         // At rest the fold is remembered on the economy clock, so one reading of
@@ -10911,6 +10926,9 @@ export function windfallPayout(
     if (effect.defending === true && facts.defending !== true) return false;
     // Rank filters read the rank earned or the rank of the unit that died.
     if (effect.rank !== undefined && facts.rank !== effect.rank) return false;
+    // Veteran Colonies (the ruling of 2026-12-03): only a unit that holds a
+    // rank retires for the reward. The disband moment carries the ranks.
+    if (effect.ranked === true && !((facts.ranks ?? 0) > 0)) return false;
     // The Coming of the Water pays for an Aqueduct and not for a granary
     // (Expansionist batch E3). Only a completion carries the row it finished.
     if (effect.buildingSupplies !== undefined) {

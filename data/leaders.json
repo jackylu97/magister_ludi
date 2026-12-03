@@ -778,8 +778,30 @@
         {
           "id": "theDikes",
           "name": "The Dikes",
-          "text": "In cities with an Aqueduct, farms give +1 science and +1 production.",
+          "text": "Farms give +1 science in cities with a Granary or an Aqueduct, and +1 production in cities with an Aqueduct.",
           "effects": [
+            {
+              "kind": "pays",
+              "where": "hex",
+              "science": 1,
+              "on": {
+                "test": "improvement",
+                "improvement": "farm"
+              },
+              "scope": {
+                "test": "any",
+                "of": [
+                  {
+                    "test": "hasBuilding",
+                    "building": "granary"
+                  },
+                  {
+                    "test": "hasBuilding",
+                    "building": "aqueduct"
+                  }
+                ]
+              }
+            },
             {
               "kind": "pays",
               "where": "hex",
@@ -791,8 +813,7 @@
               "scope": {
                 "test": "hasBuilding",
                 "building": "aqueduct"
-              },
-              "science": 1
+              }
             }
           ]
         },

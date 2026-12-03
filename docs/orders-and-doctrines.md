@@ -465,7 +465,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Grain Dole | 2 | ● | S | Towns of 10 or more citizens gain +4 happiness. |
 | The Waterworks | 2 | ● | S | Aqueducts give +3 happiness. |
 | The Breadbasket | 2 | ◆ | S | A town told to stop growing adds its food surplus to its production. |
-| Veteran Colonies | 2 | ◆ | S | A military unit in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds. |
+| Veteran Colonies | 2 | ◆ | S | A military unit with a rank in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds. |
 | The Hedgerows | 2 | ● | S | Farms beside a forest or jungle gain +3 food. |
 | The Great Households | 2 | ● | P | Each town gains +1 production for every 2 citizens. |
 | The Harbour Cities | 2 | ● | P | Coastal towns gain +1 culture for every two citizens. |
@@ -502,7 +502,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Domesday Survey | 4 | ◆ | S | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. |
 | The Imperial Highways | 4 | ◆ | S | +3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%). |
 | The Keeps | 4 | ○ | S | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. |
-| The Kermis | 2 | ● | P | Each town gains +1 food and +1 production for each point of spare happiness. |
+| The Kermis | 2 | ● | P | Each town gains +1 food and +1 production for every three points of spare happiness. |
 | The Centuriation | 1 | ◆ | S | Your gold buys 100% more hexes. |
 | Commission: The Green Lion | 5 | ● | S | Goal: hold 3 towns of 25 or more citizens. Reward: a bead, and +2 citizens in every town. |
 
@@ -547,14 +547,14 @@ across the seven files. Ids are internal; the names in these tables are the card
 | A Guild Commission | 3 | ◆ | S | Goal: buy five buildings with gold or faith. Reward: a free great-person draft. |
 | The Monopoly | 3 | ○ | P | For each luxury that only you hold, every town gains +5 gold and +3 culture. |
 | The Spice Exchange | 2 | ○ | P | Every city gains +2% science and +2% culture for each different luxury you hold. |
-| Money at Work | 4 | ○ | P | Every town gains +1 science for every 20 gold you make each turn. |
+| Money at Work | 4 | ○ | P | Each town gains +1 science for every 4 gold it makes each turn. |
 | Bought and Paid For | 4 | ○ | P | +2% production and culture for each building you have bought with gold or faith, at most +30%. |
 | The World's Fair | 4 | ○ | S | Goal: trade with four empires. Reward: your trade routes to other empires pay twice as much. |
 | The Great Loan | 4 | ○ | S | On draft: gain twenty turns of gold income. Your towns make 25% less gold for forty turns. |
 | Market Day | 0 | ● | P | Your capital gains +1 gold for every citizen. |
 | The Emporia | 0 | ● | S | Improved luxury hexes gain +1 food and +1 production. |
 | The Grain Banks | 1 | ◆ | S | When a town with a Granary grows, gain 15 gold. |
-| The Market Halls | 1 | ● | P | Towns with a Market or a Lighthouse gain +1 food and +1 production for every three citizens. |
+| The Market Halls | 1 | ● | P | Towns with a Market or a Lighthouse gain +1 food and +1 production, plus +1 food and +1 production for every three citizens. |
 | Names in Stone | 2 | ○ | P | +1% science and culture for every 400 gold you have spent buying this game. |
 | The Grain Barges | 3 | ◆ | P | Your domestic trade routes pay their destination +1 food and +1 production for every three citizens of their origin. |
 | The Return Leg | 3 | ○ | S | Your trade routes between your own towns also pay their origin everything they pay their destination. |
@@ -601,7 +601,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 
 | Order | Band | Rarity | Role | Effect |
 |---|---|---|---|---|
-| First Rites | 1 | ● | P | Shrines give +2 faith. |
+| First Rites | 1 | ● | P | Shrines give +2 faith and +1 culture. |
 | Lay Offerings | 0 | ● | S | Pastures, camps and plantations gain +1 faith and +1 food. |
 | The Founding Vows | 1 | ◆ | S | Goal: start three rites. Reward: 250 faith. |
 | The Calling | 0 | ● | P | Your capital gains +2 faith, and +1 faith more for each point of spare authority. |
@@ -655,7 +655,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Temple Storehouses | 1 | ● | P | Temples give +2 food and +2 happiness. |
 | The Household Gods | 0 | ● | S | +2 faith in every town. |
 | The First Offering | 0 | ● | S | On draft: gain 20 faith and three free rerolls. |
-| Commission: The Anointing | 3 | ◆ | S | Goal: hold 10 spare authority. Reward: every town you hold keeps a rite that your capital starts. |
+| Commission: The Anointing | 3 | ◆ | S | Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production. |
 | The Healer-Priests | 0 | ● | S | Your units gain +10 healing per turn in your own territory. |
 | The Defenders of the Faith | 3 | ● | S | Your units gain +1 strength for every three towns in the world that follow your religion. |
 | The Zealots | 1 | ● | S | Your units gain +1 strength for every 10 faith you make each turn, at most +5. |
@@ -686,10 +686,10 @@ across the seven files. Ids are internal; the names in these tables are the card
 |---|---|---|---|---|
 | The Reading Rooms | 1 | ● | P | Towns with a Library gain +1 happiness for every four citizens. |
 | The Garden of Epicurus | 3 | ○ | S | The bonus from spare happiness has no upper limit. |
-| The Almanac | 1 | ● | P | Libraries give +2 production. |
+| The Almanac | 1 | ● | P | Libraries give +3 production. |
 | The Bronze-Founders' Charter | 1 | ● | S | Opens Casting: your spear and chariot lines gain +2 strength for good. |
 | The Prospectors' Notes | 0 | ◆ | S | Building a mine or a quarry grants its town 25 production. |
-| The Royal Workshops | 0 | ● | S | Completing a technology grants 5 production in each of your towns. |
+| The Royal Workshops | 0 | ● | S | Completing a technology grants 8 production in each of your towns. |
 | The Royal Tutors | 1 | ● | S | +2 scholar renown each turn for each science building. |
 | The War Manuals | 0 | ● | S | Your ranged units gain +2 strength. |
 | The Curators of Works | 0 | ● | P | Public works give +1 science and +1 happiness. |
@@ -704,7 +704,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Royal Estates | 1 | ● | P | Each empire building gives its town +3 food and +3 production. +50% production towards empire buildings. |
 | The Free Cities | 1 | ◆ | S | Your towns of eight or more citizens build buildings and wonders 20% faster. |
 | The Dedications | 1 | ◆ | S | Gaining a science building or an empire building grants culture equal to its production cost. |
-| The Scribes' Hall | 1 | ● | P | Libraries give +2 science. |
+| The Scribes' Hall | 1 | ● | P | Libraries give +3 science. |
 | The Sky Watchers | 1 | ● | S | Completing a technology grants faith equal to a tenth of its cost. |
 | The Mechanists' Charter | 2 | ◆ | S | Opens Mechanics: catapults gain +1 range, and your archer line may move after it shoots. |
 | The Translation Movement | 2 | ◆ | S | Technologies of an age before your newest cost you a third less research. |
@@ -730,12 +730,12 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Queen of Cities | 4 | ○ | P | Towns of at least 15 citizens produce 50% more food and production. |
 | The Humanists | 3 | ● | P | Towns with a Library gain culture equal to a quarter of their science. |
 | The Wandering Scholars | 2 | ◆ | S | Towns of twelve or more citizens may send a citizen away for science equal to five times their citizens and scholar renown equal to two times their citizens. The citizen returns ten turns later. |
-| Commission: The Sum of Knowledge | 4 | ◆ | S | Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know. |
+| Commission: The Sum of Knowledge | 4 | ◆ | S | Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know. |
 | The Great Catalogue | 4 | ● | S | +10% to Great Work points sent by your towns per charter you hold. |
 | The Lynx-Eyed Academy | 3 | ◆ | S | Goal: hold three Academies. Reward: a great scholar, and Academies gain +5 science and +5 culture. |
 | The Closed Book | 3 | ○ | S | Opens Ciphers for you to research. With Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin Projection for 10 turns. |
 | The Sappers' Charter | 4 | ◆ | S | Opens Sapping for you to research. With Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner's unfinished stage. |
-| The Scribes | 0 | ● | S | +1 science in every town. |
+| The Scribes | 0 | ● | S | +1 science in every town and +1 science in your capital. |
 | The Apprentices | 0 | ● | S | Gaining a building grants science equal to a fifth of its production cost. Wonders do not count. |
 | Commission: The Old Learning | 1 | ◆ | S | Goal: know every technology of the first age. Reward: choose a great scholar. |
 | The Clay Map | 0 | ◆ | S | Scouts gain +1 sight and receive double bonuses from discoveries. |
@@ -758,8 +758,8 @@ across the seven files. Ids are internal; the names in these tables are the card
 
 | Order | Band | Rarity | Role | Effect |
 |---|---|---|---|---|
-| The Changing Council | 3 | ○ | P | Each Order you seat while this is active adds +2 culture and +2 production in your capital. Orders are locked for two turns. |
-| The Revised Edition | 2 | ◆ | P | Each draft you reroll while this is seated adds +2 culture and +2 gold. Rerolls cost 50% less faith. |
+| The Changing Council | 3 | ○ | P | Each different Order you seat while this is active adds +2 production and +2 science in your capital. Seating the same Order again adds nothing. Orders are locked for two turns. |
+| The Revised Edition | 2 | ◆ | P | Each draft you reroll while this is seated adds +3 gold. Rerolls cost 50% less faith. |
 | The Anteroom | 1 | ◆ | E | Your capital gains +3 culture for each Order you hold but have not seated. |
 | The Panegyric | 1 | ◆ | S | When one of your great people acts, you gain one free reroll. |
 | The Second Summons | 4 | ○ | P | Your great people may act twice. |
@@ -778,7 +778,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Keepers of Wonders | 1 | ● | P | Each wonder you hold gives +2 happiness and +1 authority. |
 | The Ceremonial Guard | 1 | ● | S | Completing a wonder grants a melee unit and a ranged unit in its town. They cost no upkeep. |
 | The Unveiling | 1 | ◆ | S | Completing a wonder deals you a free Order hand. |
-| The Encyclopedia | 1 | ◆ | P | Starts at +3 science and +3 culture for your empire. Gains +3 of each every time you gain an Order, complete a wonder or fulfil a commission. |
+| The Encyclopedia | 1 | ◆ | P | Starts at +4 science for your empire. Gains +4 science every time you gain an Order, complete a wonder or fulfil a commission. |
 | Commission: The Roll of the Senate | 1 | ◆ | S | Goal: hold eight Orders. Reward: one more Wildcard chair. |
 | The Wandering Muse | 1 | ◆ | S | On draft: gain a free great-person draft. |
 | The Landmark Bounds | 1 | ◆ | S | Laying a great-person work claims every unowned hex beside it. |
@@ -798,7 +798,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Grand Vizier | 2 | ○ | E | The card in your first Economic chair pays its yields twice. |
 | The Masters' Domain | 3 | ◆ | S | Worked great-person works give +6 food and +6 production. |
 | The Wonder Commonwealth | 3 | ○ | P | Towns holding a wonder gain +35% production and food. |
-| The Boule | 3 | ◆ | E | +2% science and culture for each card you have seated. |
+| The Boule | 3 | ◆ | E | +3% science for each card you have seated. |
 | Commission: The Wonder of the Age | 3 | ◆ | S | Goal: put 1,500 production into wonders. Reward: 250 culture and one more Wildcard chair. |
 | Officials by Merit | 3 | ○ | S | Order hands deal two extra cards. You cannot reroll Order hands. |
 | The Pandects | 2 | ◆ | P | +5% science and production for each Doctrine you hold. |
@@ -826,7 +826,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Lawgiver | 2 | ○ | S | On draft: gain a Doctrine offer. |
 | The Spirit Way | 2 | ◆ | S | Your wonders count as great-person works. |
 | The Friends of Khufu | 1 | ◆ | S | A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns. |
-| The Twelve Tables | 0 | ○ | E | Your capital gains +2 production and +2 culture for each card you have seated. |
+| The Twelve Tables | 0 | ○ | E | Your capital gains +1 production and +1 culture for each card you have seated. |
 | The Workers' Town | 2 | ◆ | S | Needs a levy. Each time a town spends a citizen, gain culture equal to five times its citizens. |
 | The Justices' Charter | 3 | ◆ | S | Unlocks the Assize Court. Its town asks 15% less happiness. |
 | The Vizierate | 2 | ◆ | S | Unlocks The Vizier's Hall. It gives +1 engineer renown a turn and +30% production while its town queues two or more items. |
@@ -885,7 +885,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Painted Chapels | Devotion · Magisterial | 1 | ◆ | S | Finishing or buying a faith building gives you one free reroll. |
 | The Casting of Lots | Devotion · Magisterial | 2 | ◆ | S | When you reroll a hand, gain 25 renown. |
 | Commission: The Apocrypha | Devotion · Magisterial | 2 | ◆ | S | Goal: reroll six times. Reward: a hand you reroll deals one extra card. |
-| The Festival Calendar | Devotion · Magisterial | 2 | ◆ | P | Cities keeping a rite gain +3% culture and +3% faith for each point of spare happiness. |
+| The Festival Calendar | Devotion · Magisterial | 2 | ◆ | P | Cities keeping a rite gain +3% culture and +3% faith for every three points of spare happiness. |
 | The Ambarvalia | Expansionist · Devotion | 0 | ● | P | Each town gains +1 faith for every two improved tiles. |
 | The Monastery Libraries | Devotion · Scientific | 1 | ● | P | Towns with a Shrine may buy science buildings with faith. Temples give +2 science. |
 | The Shrine Guards | Dominion · Devotion | 1 | ● | S | Towns with a Shrine may buy melee units with faith. |
@@ -924,10 +924,10 @@ across the seven files. Ids are internal; the names in these tables are the card
 | First Fruits Feasts | 0 | ● | S | Improving a resource tile grants 5 culture. |
 | The Marchmen | 0 | ● | S | Your units gain +3 strength against barbarians. |
 | Far Runners | 0 | ● | S | All your units gain +1 sight. |
-| The Threshing Floor | 0 | ● | P | Your capital gains +1 production for every two citizens. |
+| The Threshing Floor | 0 | ● | P | Your capital gains +1 production, and +1 production more for every two citizens. |
 | Light Kit | 0 | ○ | S | All your units gain +1 movement and +1 sight, and -2 combat strength. |
 | The Wagon Trains | 0 | ● | S | Settlers and workers gain +1 movement. |
-| Common Festivals | 1 | ● | S | Every town gains +1 happiness. |
+| Common Festivals | 1 | ● | S | Every town gains +2 happiness. |
 | The Capital's Example | 1 | ● | S | Your other towns build buildings your capital already has 25% faster. |
 | The Hall of Fame | 1 | ● | S | +30% renown in your capital. |
 | The Gilded Country | 1 | ● | E | Every tile that makes at least 1 gold gains 1 more. |
@@ -937,7 +937,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Liturgies | 1 | ● | S | On draft: every town gains production equal to ten times its citizens. |
 | The Builders' Lodge | 1 | ○ | E | Orders that add yields to buildings pay double. |
 | The Founders' Rights | 1 | ○ | S | +3 authority. Cities you found start with one extra citizen. |
-| Local Clerks | 2 | ● | S | Gain +3 authority. |
+| Local Clerks | 2 | ● | S | Gain +3 authority. Your capital gains +2 culture. |
 | The Public Peace | 2 | ● | S | While you are at peace, every town gains +2 food and +1 happiness. |
 | The Town Watch | 2 | ● | S | Your units gain +5 strength when defending in your territory. |
 | The Learned Embassy | 2 | ● | S | On draft: gain science equal to eight turns of your science. |

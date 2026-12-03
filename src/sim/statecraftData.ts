@@ -488,9 +488,11 @@ export type CityScope =
    * this town" clause in the game takes.
    *
    * `radius` is `frontier`'s field one scope over and it arrived for the same
-   * reason: the Stargazers' Charter's Orrery reads two hexes, and the row's
+   * reason: the Stargazers' Charter's Orrery read two hexes, and the row's
    * own number is the honest place for a distance a card names out loud. Absent
-   * is the reading every row written before it had, so nothing moves.
+   * is the reading every row written before it had, so nothing moves. Since
+   * the ruling of 2026-12-03 the Orrery asks `terrainInBorders` instead, and no
+   * row writes `radius`.
    */
   | { test: 'mountainAdjacent'; radius?: number }
   /** Some tile within `radius` (default 3) belongs to another civilization. */
@@ -2982,6 +2984,11 @@ export type CountKind =
    *
    * Which voice is `CardPaysEffect.voice`; a row naming none counts
    * nothing.
+   *
+   * With `within: 'city'` it reads **the town the line is paid in** instead:
+   * that town's own fold in the voice (Money at Work's "for every 4 gold it
+   * makes", the ruling of 2026-12-03). The same cut applies. Upkeep and the
+   * empire's own lines belong to no town, so they are not in that figure.
    */
   | 'empireYield'
   /**
@@ -6854,6 +6861,15 @@ export interface CardPaysEffect extends CardYieldBag {
   tally?: TallyOccasion;
   alsoTallies?: TallyOccasion[];
   excludeRerollPurchases?: true;
+  /**
+   * A `tally` row that **counts each Order once**: The Changing Council's "each
+   * different Order you seat" (the user's ruling of 2026-12-03). The moment must
+   * name its Order (`TallyFacts.order`), and an Order the card's tally has
+   * already counted adds nothing. The counted Orders are kept on the card's
+   * tally row (`OrderTally.seen`), so the rule holds across a bench as the
+   * count does. Read where a tally is written (`recordScalingOccasion`).
+   */
+  eachOrderOnce?: true;
   /** Count only moments whose town has at least this population. */
   minPopulation?: number;
   // There was a `minTreasury` field here: the least treasury a moment had to
@@ -8158,6 +8174,15 @@ export interface CardWindfallRiderEffect {
    * occasion carries, so a rider written onto any other occasion never pays.
    */
   rank?: RankId;
+  /**
+   * The rider fires only when the unit the moment is about **holds a rank**
+   * above the base one: Veteran Colonies' retirement (the user's ruling of
+   * 2026-12-03, "lets make this ranked units"). Read off
+   * `WindfallOccasionFacts.ranks`, which the `disband` occasion carries, so a
+   * moment that names no unit never pays it. Disbanding is never refused for
+   * it: an unranked unit can still be let go, and the rider pays nothing.
+   */
+  ranked?: true;
   /**
    * The rider fires only when the building finished is **this one**: The
    * Coming of the Water's Aqueduct (Expansionist batch E3). Read off
@@ -10557,6 +10582,15 @@ export type CommissionFigure =
    * (reading 33).
    */
   | 'firstAgeResearchComplete'
+  /**
+   * One when this empire knows every technology of the first three ages that
+   * is not a charter technology, and nought until then. Commission: The Sum of
+   * Knowledge asks it (the user's ruling of 2026-12-03, Astra's LB07). Before
+   * that ruling the commission asked `researchBeforeAlchemyComplete`, which
+   * also needed the fourth age and could arrive after the reward stopped
+   * helping. No row asks that older figure now.
+   */
+  | 'firstThreeAgesResearchComplete'
   | 'academyHexes'
   /**
    * **This empire's towns that the goal's town scope admits** (Commerce batch
@@ -10660,6 +10694,7 @@ export const COMMISSION_FIGURES: readonly CommissionFigure[] = [
   'followingCityShare',
   'rivalCapitalsFollowing',
   'firstAgeResearchComplete',
+  'firstThreeAgesResearchComplete',
   'academyHexes',
   'opusCost',
   'citiesAdmitted',
@@ -10806,6 +10841,11 @@ export interface TallyFacts {
   improvement?: ImprovementId;
   /** The technology just completed (Scientific batch S6). Read by a goal's `tech` floor. */
   tech?: TechId;
+  /**
+   * The Order the moment is about: the Order seated, on `orderSeated`. Read by
+   * a tally row that counts each Order once (`CardPaysEffect.eachOrderOnce`).
+   */
+  order?: OrderId;
 }
 
 /**

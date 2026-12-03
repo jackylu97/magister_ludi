@@ -439,7 +439,10 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   - Veteran Colonies is a rider on D7's `disband` moment (`inTown: true`, a
     military unit). Since batch E10 it grants the town one citizen (the
     `citizens` grant, with no growth riders). It does not read `unitCost`, so
-    a unit raised for free gives a citizen too (the user, 2026-10-23).
+    a unit raised for free gives a citizen too (the user, 2026-10-23). Since
+    2026-12-03 only a unit that holds a rank pays (`ranked: true`, read off the
+    moment's `ranks`). Disbanding an unranked unit is still allowed and pays
+    nothing.
 
 ## Units, movement, combat, siege
 
@@ -797,7 +800,8 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     Exchange as a city percentage. The count is the gold the towns and the
     empire's standing lines make after upkeep, without the cards' empire
     lines, and it answers nothing while the books are being folded
-    (`rateDepth`);
+    (`rateDepth`). Since 2026-12-03 Money at Work reads each town's own gold
+    instead (`within: 'city'`: that town's `foldCity`, under the same cut);
   - `monopolyLuxuries` counts a luxury the empire holds that no other empire
     holds, with no number of copies (The Monopoly);
   - a route row no longer pays its host: the route reading of

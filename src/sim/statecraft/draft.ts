@@ -415,6 +415,12 @@ export interface OrderTally {
   people?: number;
   wonders?: number;
   town?: number;
+  /**
+   * The Orders this tally has counted, in the order it counted them, on a card
+   * that counts each Order once (`CardPaysEffect.eachOrderOnce`, The Changing
+   * Council). Absent on every other tally.
+   */
+  seen?: OrderId[];
 }
 
 /**
@@ -774,6 +780,12 @@ export function recordScalingOccasion(
     // A commission counts only a moment that meets its goal's floor.
     const goal = countedGoalFor(card, occasion);
     if (goal !== null && !goalFloorMet(goal, facts)) continue;
+    // **Each Order once** (The Changing Council, the ruling of 2026-12-03): a
+    // moment that names no Order, or names one this tally has counted, adds
+    // nothing.
+    const once = countsEachOrderOnce(card, occasion);
+    if (once && facts?.order === undefined) continue;
+    if (once && sc.tallies.find((row) => row.card === card)?.seen?.includes(facts!.order!)) continue;
     const gained = orderKeyword(card) === 'scaler'
       ? amount * (scalerMultiplier ??= scalerCountsFor(state, playerId))
       : amount;
@@ -784,8 +796,24 @@ export function recordScalingOccasion(
       held = { card, count: gained };
       sc.tallies.push(held);
     }
+    if (once) (held.seen ??= []).push(facts!.order!);
     if (goal !== null && facts !== undefined && before < goal.count) keepGoalFacts(held, facts);
   }
+}
+
+/**
+ * Does this card count each Order once on this moment? True when a tally row
+ * that watches the moment carries `eachOrderOnce` (The Changing Council).
+ */
+function countsEachOrderOnce(id: OrderId, occasion: TallyOccasion): boolean {
+  return orderDef(id).effects.some(
+    (effect) =>
+      effect.kind === 'pays' &&
+      effect.basis === 'count' &&
+      effect.count === 'tally' &&
+      effect.eachOrderOnce === true &&
+      (effect.tally === occasion || effect.alsoTallies?.includes(occasion) === true),
+  );
 }
 
 /** The commission goal part that counts this occasion on this card, or `null`. */

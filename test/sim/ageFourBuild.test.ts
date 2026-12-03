@@ -351,9 +351,9 @@ describe('The Age of Improvement, widened to every card', () => {
   /**
    * A town with a dry farm, a farm beside a river, a camp and a mine. Each
    * carries a line from another card class: a Doctrine (Bound to the Soil, on
-   * farms), an unscoped wonder (the Temple of Artemis, on camps), a scoped
-   * wonder (the Hanging Gardens, on its own town's farms with fresh water) and
-   * a great person's legacy (Ea-nasir, on mines).
+   * farms), two wonders (the Temple of Artemis, on camps, and the Hanging
+   * Gardens, on farms with fresh water in every town since the ruling of
+   * 2026-12-03) and a great person's legacy (Ea-nasir, on mines).
    */
   function board(): { state: GameState; city: City; farm: Tile; wet: Tile; camp: Tile; mine: Tile } {
     const state = bareState(16, 10);
@@ -392,8 +392,8 @@ describe('The Age of Improvement, widened to every card', () => {
     slot(state, 'theAgeOfImprovement');
     // The Doctrine: +1 food and +1 production on a farm, once more.
     expect(bag(state, city, farm)).toEqual({ ...before.farm, food: before.farm.food + 1, production: before.farm.production + 1 });
-    // The Doctrine and the scoped Hanging Gardens (+1 food) on the farm with
-    // fresh water.
+    // The Doctrine and the Hanging Gardens (+1 food) on the farm with fresh
+    // water.
     expect(bag(state, city, wet)).toEqual({ ...before.wet, food: before.wet.food + 2, production: before.wet.production + 1 });
     // The unscoped Temple of Artemis: +1 food on a camp, once more.
     expect(bag(state, city, camp)).toEqual({ ...before.camp, food: before.camp.food + 1 });

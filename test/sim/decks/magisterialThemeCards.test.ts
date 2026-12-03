@@ -654,20 +654,22 @@ describe('Magisterial batch MG2: the draft and the patrons', () => {
     expect(other.hammerBasket).toBe(atOther);
   });
 
-  it('The Encyclopedia adds three science and culture for each qualifying event while seated', () => {
+  it('The Encyclopedia starts at four science and adds four for each qualifying event while seated, and no culture', () => {
+    // The ruling of 2026-12-03: science only, +4 a step.
     const state = bareState();
     town(state, 3, 5, 3);
     recordScalingOccasion(state, 0, 'orderGained');
     slot(state, 0, 'theEncyclopedia');
     const amount = (voice: 'science' | 'culture') => explainCardEmpireYields(state, 0)
       .filter((line) => line.card === 'theEncyclopedia').reduce((sum, line) => sum + line[voice], 0);
-    expect(amount('science')).toBe(3);
+    expect(amount('science')).toBe(4);
+    expect(amount('culture')).toBe(0);
     for (const event of ['orderGained', 'wonderCompleted', 'commissionMet'] as const) {
       recordScalingOccasion(state, 0, event);
     }
     bumpRevision(state);
-    expect(amount('science')).toBe(12);
-    expect(amount('culture')).toBe(12);
+    expect(amount('science')).toBe(16);
+    expect(amount('culture')).toBe(0);
   });
 
   it('counts an empire building as a wonder completion for cards', () => {
@@ -707,23 +709,24 @@ describe('Magisterial batch MG3: the council cards', () => {
     expect(townPercent(state, capital, 'thePrefects', 'gold')).toBe(0);
   });
 
-  it('The Boule gives every town +2% science and culture for each card seated, itself included', () => {
+  it('The Boule gives every town +3% science for each card seated, itself included, and no culture', () => {
+    // The ruling of 2026-12-03: one voice, a larger figure.
     const state = bareState(20, 10);
     const capital = town(state, 3, 5, 3);
     const other = town(state, 12, 5, 3);
     slot(state, 0, 'theBoule');
-    expect(townPercent(state, capital, 'theBoule', 'science')).toBe(2);
-    expect(townPercent(state, capital, 'theBoule', 'culture')).toBe(2);
+    expect(townPercent(state, capital, 'theBoule', 'science')).toBe(3);
+    expect(townPercent(state, capital, 'theBoule', 'culture')).toBe(0);
     slot(state, 0, 'theCornerstone');
     slot(state, 0, 'thePolemarch');
     for (const city of [capital, other]) {
-      expect(townPercent(state, city, 'theBoule', 'science')).toBe(6);
-      expect(townPercent(state, city, 'theBoule', 'culture')).toBe(6);
+      expect(townPercent(state, city, 'theBoule', 'science')).toBe(9);
+      expect(townPercent(state, city, 'theBoule', 'culture')).toBe(0);
     }
     // A card held and not seated does not count.
     playerById(state, 0)!.statecraft.orders.push('theEncyclopedia' as OrderId);
     bumpRevision(state);
-    expect(townPercent(state, capital, 'theBoule', 'science')).toBe(6);
+    expect(townPercent(state, capital, 'theBoule', 'science')).toBe(9);
   });
 
   it('The Privy Council doubles food and production from each Wildcard chair', () => {

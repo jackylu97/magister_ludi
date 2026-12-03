@@ -18,6 +18,24 @@ export function useFixtures(): void {
         "max": 30
       }
     ]
+  },
+  // Money at Work's row before the ruling of 2026-12-03, which made it read the
+  // town's own gold. This file tests the count over the whole empire, so it
+  // keeps the old shape as a fixture.
+  "moneyAtWork": {
+    "name": "Rule input 2",
+    "effects": [
+      {
+        "kind": "pays",
+        "where": "city",
+        "basis": "count",
+        "count": "empireYield",
+        "voice": "gold",
+        "to": "science",
+        "amount": 1,
+        "per": 20
+      }
+    ]
   }
 });
 }

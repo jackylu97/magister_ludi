@@ -15,7 +15,8 @@ useFixtures();
  *     changed it: the town gains one citizen instead (its readings 25, 26).
  *     The user changed reading 25 on 2026-10-23: a unit raised for free gives
  *     a citizen too, so the player does not have to track which units were
- *     free.
+ *     free. The user's ruling of 2026-12-03 narrowed it to a unit that holds
+ *     a rank.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -32,9 +33,11 @@ import {
 import { applyCommand } from '../../../src/sim/commands';
 import { type Tile, createMap, getTileAt } from '../../../src/sim/map';
 import { makeRng } from '../../../src/sim/rng';
+import { rankThreshold } from '../../../src/sim/ranks';
 import {
   type City,
   type GameState,
+  type Unit,
   bumpRevision,
   createUnit,
   playerById,
@@ -202,13 +205,37 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     expect(result.ok, result.ok ? '' : result.error).toBe(true);
   }
 
-  it('gives the town two citizens when a soldier is disbanded on its hex, and no food', () => {
+  /**
+   * A soldier that holds the first rank. Only a ranked unit retires for the
+   * reward (the user's ruling of 2026-12-03, "lets make this ranked units").
+   */
+  function veteran(state: GameState, col: number, row: number): Unit {
+    const soldier = createUnit(state, 0, 'warrior', col, row);
+    soldier.experience = rankThreshold('veteran');
+    return soldier;
+  }
+
+  it('gives the town two citizens when a ranked soldier is disbanded on its hex, and no food', () => {
     const state = board();
     const city = town(state);
     slot(state, 'veteranColonies');
-    const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
+    const soldier = veteran(state, city.col, city.row);
     disband(state, soldier.id);
     expect(city.population).toBe(5);
+    expect(city.foodBasket).toBe(0);
+  });
+
+  it('gives nothing for a soldier with no rank, and still lets it go (the ruling of 2026-12-03)', () => {
+    const state = board();
+    const city = town(state);
+    slot(state, 'veteranColonies');
+    const recruit = createUnit(state, 0, 'warrior', city.col, city.row);
+    expect(recruit.experience ?? 0).toBeLessThan(rankThreshold('veteran'));
+    // Disbanding is never refused for want of a rank: the unit goes, and the
+    // town gains no citizen.
+    disband(state, recruit.id);
+    expect(state.units.some((unit) => unit.id === recruit.id)).toBe(false);
+    expect(city.population).toBe(3);
     expect(city.foodBasket).toBe(0);
   });
 
@@ -217,17 +244,17 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     const city = town(state);
     slot(state, 'veteranColonies');
     city.foodBasket = growthThreshold(city.population) - 1;
-    const soldier = createUnit(state, 0, 'warrior', city.col, city.row);
+    const soldier = veteran(state, city.col, city.row);
     disband(state, soldier.id);
     expect(city.population).toBe(5);
     expect(city.foodBasket).toBe(growthThreshold(3) - 1);
   });
 
-  it('gives two citizens for a unit raised for free that retires in the town', () => {
+  it('gives two citizens for a ranked unit raised for free that retires in the town', () => {
     const state = board();
     const city = town(state);
     slot(state, 'veteranColonies');
-    const free = createUnit(state, 0, 'warrior', city.col, city.row);
+    const free = veteran(state, city.col, city.row);
     free.freeUpkeep = true;
     disband(state, free.id);
     expect(city.population).toBe(5);
@@ -238,7 +265,7 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     const state = board();
     const city = town(state);
     slot(state, 'veteranColonies');
-    const afield = createUnit(state, 0, 'warrior', city.col + 1, city.row);
+    const afield = veteran(state, city.col + 1, city.row);
     disband(state, afield.id);
     const worker = createUnit(state, 0, 'worker', city.col, city.row);
     disband(state, worker.id);
@@ -246,11 +273,11 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
     expect(city.foodBasket).toBe(0);
   });
 
-  it('counts a unit a levy raised, which is not a free unit', () => {
+  it('counts a ranked unit a levy raised, which is not a free unit', () => {
     const state = board();
     const city = town(state);
     slot(state, 'veteranColonies');
-    const levied = createUnit(state, 0, 'warrior', city.col, city.row);
+    const levied = veteran(state, city.col, city.row);
     levied.levied = 'conscript';
     expect(unitProductionCost(state, 0, 'warrior')).toBeGreaterThan(0);
     disband(state, levied.id);
@@ -259,26 +286,26 @@ describe('the Expansionist batch E6: Veteran Colonies', () => {
 
   it('says what it does in plain words', () => {
     expect(said('veteranColonies')).toBe(
-      'for military units alone, disbanding a unit in one of your cities gives that city 2 more citizens for military units alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds',
+      'disbanding a military unit with a rank in one of your cities gives that city 2 more citizens disbanding a military unit with a rank in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds',
     );
   });
 
 
-  it('gives two citizens for a free unit while The Legions’ Labour still pays nothing for it', () => {
+  it('gives two citizens for a free ranked unit while The Legions’ Labour still pays nothing for it', () => {
     const state = board();
     const city = town(state);
     city.queue = [{ kind: 'building', id: WONDER_IDS[0]! } as City['queue'][number]];
     city.hammerBasket = 0;
     slot(state, 'veteranColonies');
     slot(state, 'commerceOpenMarket');
-    const free = createUnit(state, 0, 'warrior', city.col, city.row);
+    const free = veteran(state, city.col, city.row);
     free.freeUpkeep = true;
     disband(state, free.id);
     // Rule input 1 pays a share of the unit's cost, and a free unit has none.
     expect(city.hammerBasket).toBe(0);
     expect(city.population).toBe(5);
     // A unit that was paid for feeds both cards.
-    const paid = createUnit(state, 0, 'warrior', city.col, city.row);
+    const paid = veteran(state, city.col, city.row);
     disband(state, paid.id);
     expect(city.hammerBasket).toBe(unitProductionCost(state, 0, 'warrior') / 2);
     expect(city.population).toBe(7);

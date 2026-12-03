@@ -269,6 +269,11 @@ export function commissionFigure(
     }
     case 'firstAgeResearchComplete':
       return TECH_IDS.every(id => techDef(id).age !== 1 || player.techsResearched.includes(id)) ? 1 : 0;
+    case 'firstThreeAgesResearchComplete':
+      // The Sum of Knowledge (the ruling of 2026-12-03): the ordinary
+      // technologies of ages one to three. A charter technology is opened by a
+      // card, so a seat that never drafted its charter could not meet the goal.
+      return TECH_IDS.every(id => techDef(id).age > 3 || techDef(id).charter || player.techsResearched.includes(id)) ? 1 : 0;
     case 'academyHexes':
       // The Lynx-Eyed Academy (Scientific batch S8, the triage's reading 53):
       // the count The Republic of Letters pays by, asked through the same walk

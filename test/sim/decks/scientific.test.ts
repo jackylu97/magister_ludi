@@ -66,6 +66,7 @@ import { getTileAt, raiseImprovement, razeImprovement } from '../../../src/sim/m
 import {
   buildingProductionCost,
   explainBuildingCost,
+  foundCityAt,
   realiseItem,
   refreshCityDerived,
 } from '../../../src/sim/cities';
@@ -74,6 +75,7 @@ import { explainPurchaseCost } from '../../../src/sim/purchase';
 import { explainTileYield, yieldContextFor } from '../../../src/sim/yields/hex';
 import { explainCity, foldCity } from '../../../src/sim/yields/town';
 import {
+  type City,
   type GameState,
   bumpRevision,
   playerById,
@@ -117,6 +119,7 @@ import { found, game } from '../statecraftHelpers';
 import { createGame } from '../newGameHelpers';
 import { expectSheetDoctrinesMatchData, sheetDoctrines } from './sortedSheets';
 import { evenMeter } from '../meterHelpers';
+import { at, bareState } from '../improvementHelpers';
 
 /** The ids of `data/decks/scientific.json`, in file order. */
 const DECK: readonly OrderId[] = DECK_FILE_ORDERS.scientific;
@@ -876,7 +879,7 @@ describe('what the live rows do on a board', () => {
     expect(explainPurchaseCost(g.state, 0, city.id, toward, 'gold')!.total).toBe(gold);
   });
 
-  it('The Almanac: a Library town gains +2 production', () => {
+  it('The Almanac: a Library town gains +3 production', () => {
     const g = game();
     const city = found(g.state, 0);
     city.buildings.push('library');
@@ -889,14 +892,15 @@ describe('what the live rows do on a board', () => {
     slot(g.state, 0, 'scientificTheAlmanac');
     const line = named();
     expect(line).toHaveLength(1);
-    expect(line[0]!.production).toBe(2);
+    // +3 since the ruling of 2026-12-03.
+    expect(line[0]!.production).toBe(3);
     // And a town with no Library is untouched: the scope is the whole rule.
     city.buildings.splice(city.buildings.indexOf('library'), 1);
     refreshCityDerived(g.state, city);
     expect(named()).toEqual([]);
   });
 
-  it('The Scribes’ Hall: a Library gives its town two more science', () => {
+  it('The Scribes’ Hall: a Library gives its town three more science', () => {
     const g = game();
     const city = found(g.state, 0);
     city.buildings.push('library');
@@ -904,12 +908,17 @@ describe('what the live rows do on a board', () => {
     refreshCityDerived(g.state, city);
     // Twelve citizens stand six points under the palace's happiness, and each
     // point below zero now takes a share of science (the ruling of 2026-11-25).
-    // The card's two beakers are the subject, so the meter is even.
+    // The card's three beakers are the subject, so the meter is even.
     evenMeter(g.state, 0, 'happiness');
+    const named = () =>
+      explainCity(g.state, city).lines.filter((line) => line.source.startsWith("Order · The Scribes' Hall"));
     const before = foldCity(g.state, city);
     slot(g.state, 0, 'scientificTheScribesHall');
     const after = foldCity(g.state, city);
-    expect(after.science).toBe(before.science + 2);
+    // +3 since the ruling of 2026-12-03 (Astra's SB04). The town's percentages
+    // multiply the flat line, so the fold rises by at least that much.
+    expect(named().reduce((sum, line) => sum + line.science, 0)).toBe(3);
+    expect(after.science).toBeGreaterThanOrEqual(before.science + 3);
     // Batch DS6 cut the +1 culture for every three citizens.
     expect(after.culture).toBe(before.culture);
   });
@@ -950,24 +959,31 @@ describe('what the live rows do on a board', () => {
  * new Tier 0 cards, and the shared rows whose effect changed.
  */
 describe('batch DS6: the new and changed cards', () => {
-  it('The Scribes pays +1 science in every town, with no condition', () => {
+  it('The Scribes pays +1 science in every town and +1 more in the capital', () => {
+    // The capital's point is Astra's SB01, ruled on 2026-12-03.
     const def = orderDef('theScribes' as OrderId);
     expect([def.band, def.rarity, def.type]).toEqual([0, 'common', 'civic']);
-    expect(def.effects).toEqual([{ kind: 'pays', where: 'city', science: 1 }]);
+    expect(def.effects).toEqual([
+      { kind: 'pays', where: 'city', science: 1 },
+      { kind: 'pays', where: 'city', scope: { test: 'capital' }, science: 1 },
+    ]);
     expect(orderIsDealt('theScribes' as OrderId)).toBe(true);
-    const g = game();
-    const city = found(g.state, 0);
-    const paid = () =>
-      explainCity(g.state, city)
+    const state = bareState(20, 10);
+    const capital = foundCityAt(state, 0, at(state, 4, 4));
+    const other = foundCityAt(state, 0, at(state, 14, 4));
+    bumpRevision(state);
+    const paid = (town: City) =>
+      explainCity(state, town)
         .lines.filter((line) => line.source.startsWith('Order · The Scribes'))
         .reduce((sum, line) => sum + line.science, 0);
-    expect(paid()).toBe(0);
-    const before = foldCity(g.state, city).science;
-    slot(g.state, 0, 'theScribes' as OrderId);
-    expect(paid()).toBe(1);
-    // The town's percentages multiply the new flat point too, so the fold
-    // rises by at least the point.
-    expect(foldCity(g.state, city).science).toBeGreaterThanOrEqual(before + 1);
+    expect(paid(capital)).toBe(0);
+    const before = foldCity(state, capital).science;
+    slot(state, 0, 'theScribes' as OrderId);
+    expect(paid(capital)).toBe(2);
+    expect(paid(other)).toBe(1);
+    // The town's percentages multiply the new flat points too, so the fold
+    // rises by at least the two points.
+    expect(foldCity(state, capital).science).toBeGreaterThanOrEqual(before + 2);
   });
 
   it('The Apprentices pays a fifth of a building’s production cost on completion or purchase', () => {

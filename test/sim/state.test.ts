@@ -702,9 +702,9 @@ describe("the research queue field", () => {
   });
 
   it('uses the current save schema version', () => {
-    // 278: the census kinds changed (no beads census, followers from age III,
-    // three new kinds) and the leader's renown is five times the world's age.
-    expect(SCHEMA_VERSION).toBe(278);
+    // 279: the first round of balance changes (the rulings of 2026-12-03),
+    // with `OrderTally.seen` for The Changing Council.
+    expect(SCHEMA_VERSION).toBe(279);
   });
 });
 

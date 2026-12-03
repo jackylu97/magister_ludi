@@ -8,24 +8,36 @@
       "flavor": "The oil was kept for the day they chose a ruler.",
       "effects": [],
       "name": "Commission: The Anointing",
-      "text": "Goal: hold 10 spare authority. Reward: every town you hold keeps a rite that your capital starts.",
+      "text": "Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production.",
       "rarity": "uncommon",
       "type": "wildcard",
       "band": 3,
       "commission": {
         "goals": [
           {
-            "kind": "reached",
-            "figure": "authoritySurplus",
-            "count": 10
+            "kind": "counted",
+            "occasion": "riteStarted",
+            "count": 8
           }
         ],
         "reward": [
           {
             "lasting": [
               {
-                "kind": "rule",
-                "rule": "capitalRiteOverRealm"
+                "kind": "percentYields",
+                "yield": "science",
+                "percent": 15,
+                "scope": {
+                  "test": "keepingRite"
+                }
+              },
+              {
+                "kind": "percentYields",
+                "yield": "production",
+                "percent": 15,
+                "scope": {
+                  "test": "keepingRite"
+                }
               }
             ]
           }
@@ -457,7 +469,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Before the temple a stone, and before the stone a promise.",
-      "text": "Shrines give +2 faith.",
+      "text": "Shrines give +2 faith and +1 culture.",
       "effects": [
         {
           "kind": "pays",
@@ -466,7 +478,8 @@
             "test": "hasBuilding",
             "building": "shrine"
           },
-          "faith": 2
+          "faith": 2,
+          "culture": 1
         }
       ]
     },

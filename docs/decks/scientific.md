@@ -31,8 +31,8 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 |---|---|---|---|---|
 | **The Apprentices** | common | implemented | Gaining a building grants science equal to a fifth of its production cost. Wonders do not count. | Economic |
 | **The Curators of Works** | common | implemented | Public works give +1 science and +1 happiness. | Civic |
-| **The Royal Workshops** | common | implemented | Completing a technology grants 5 production in each of your towns. | Economic |
-| **The Scribes** | common | implemented | +1 science in every town. | Civic |
+| **The Royal Workshops** | common | implemented | Completing a technology grants 8 production in each of your towns. | Economic |
+| **The Scribes** | common | implemented | +1 science in every town and +1 science in your capital. | Civic |
 | **The War Manuals** | common | implemented | Your ranged units gain +2 strength. | Military |
 | **The Clay Map** | uncommon | implemented | Scouts gain +1 sight and receive double bonuses from discoveries. | Military |
 | **The Prospectors' Notes** | uncommon | implemented | Building a mine or a quarry grants its town 25 production. | Economic |
@@ -53,14 +53,14 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Almanac** | common | implemented | Libraries give +2 production. | Economic |
+| **The Almanac** | common | implemented | Libraries give +3 production. | Economic |
 | **The Bronze-Founders' Charter** | common | implemented | Opens Casting: your spear and chariot lines gain +2 strength for good. | Military |
 | **The Edge of the Sword** | common | implemented | Your units gain +3 strength against the units of an empire that knows fewer technologies than you. | Military |
 | **The Royal Estates** | common | implemented | Each empire building gives its town +3 food and +3 production. +50% production towards empire buildings. | Economic |
 | **The Reading Rooms** | common | implemented | Towns with a Library gain +1 happiness for every four citizens. | Civic |
 | **The Royal Tutors** | common | implemented | +2 scholar renown each turn for each science building. | Civic |
 | **The Scholars' Fame** | common | implemented | Completing a technology grants scholar renown equal to a twentieth of its cost. | Civic |
-| **The Scribes' Hall** | common | implemented | Libraries give +2 science. | Civic |
+| **The Scribes' Hall** | common | implemented | Libraries give +3 science. | Civic |
 | **The Sky Watchers** | common | implemented | Completing a technology grants faith equal to a tenth of its cost. | Civic |
 | **The Surveyors' Charter** | common | implemented | Opens Surveying: you may build the Aqueduct early, and workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +1 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. | Economic |
 | **Commission: The Old Learning** | uncommon | implemented | Goal: know every technology of the first age. Reward: choose a great scholar. | Wildcard |
@@ -158,7 +158,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 |---|---|---|---|---|
 | **The Great Catalogue** | common | implemented | +10% to Great Work points sent by your towns per charter you hold. | Economic |
 | **The Sappers' Charter** | uncommon | implemented | Opens Sapping for you to research. With Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner's unfinished stage. | Military |
-| **Commission: The Sum of Knowledge** | uncommon | implemented | Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know. | Economic |
+| **Commission: The Sum of Knowledge** | uncommon | implemented | Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know. | Economic |
 | **The Invisible College** | rare | implemented | On draft: choose two great scholars. | Civic |
 | **The Queen of Cities** | rare | implemented | Towns of at least 15 citizens produce 50% more food and production. | Economic |
 

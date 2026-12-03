@@ -725,10 +725,6 @@
                 "test": "freshwater"
               }
             ]
-          },
-          "scope": {
-            "test": "hasBuilding",
-            "building": "hangingGardens"
           }
         }
       ],
@@ -2579,7 +2575,7 @@
       "food": 0,
       "production": 0,
       "gold": 0,
-      "science": 1,
+      "science": 3,
       "culture": 0,
       "sciencePerPop": 0,
       "renown": {
@@ -2592,6 +2588,15 @@
           "yield": "science",
           "percent": 10,
           "scope": {
+            "test": "hasBuilding",
+            "building": "orrery"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "science": 3,
+          "scope": {
             "test": "all",
             "of": [
               {
@@ -2599,8 +2604,48 @@
                 "building": "orrery"
               },
               {
-                "test": "mountainAdjacent",
-                "radius": 2
+                "test": "terrainInBorders",
+                "terrain": "mountain"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "percentYields",
+          "yield": "science",
+          "percent": 10,
+          "scope": {
+            "test": "all",
+            "of": [
+              {
+                "test": "hasBuilding",
+                "building": "orrery"
+              },
+              {
+                "test": "terrainInBorders",
+                "terrain": "mountain"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "renown",
+          "amount": 2,
+          "family": "scholar",
+          "count": "buildingsOfKind",
+          "building": "orrery",
+          "within": "city",
+          "onCountedBuilding": true,
+          "scope": {
+            "test": "all",
+            "of": [
+              {
+                "test": "hasBuilding",
+                "building": "orrery"
+              },
+              {
+                "test": "terrainInBorders",
+                "terrain": "mountain"
               }
             ]
           }

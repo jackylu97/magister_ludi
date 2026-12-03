@@ -2013,12 +2013,12 @@
   ],
   "veteranColonies": [
    {
-    "raw": "for [[unit:setMilitaryUnits|military units]] alone, disbanding a unit in one of your cities gives that city 2 more citizens",
-    "text": "for military units alone, disbanding a unit in one of your cities gives that city 2 more citizens"
+    "raw": "disbanding a [[unit:setMilitaryUnits|military unit]] with a rank in one of your cities gives that city 2 more citizens",
+    "text": "disbanding a military unit with a rank in one of your cities gives that city 2 more citizens"
    },
    {
-    "raw": "for [[unit:setMilitaryUnits|military units]] alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds",
-    "text": "for military units alone, disbanding a unit in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds"
+    "raw": "disbanding a [[unit:setMilitaryUnits|military unit]] with a rank in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds",
+    "text": "disbanding a military unit with a rank in one of your cities permanently gives that town +4 food, +4 production per turn for each rank the unit holds"
    }
   ],
   "theEngineersYards": [
@@ -2247,8 +2247,8 @@
   ],
   "theKermis": [
    {
-    "raw": "+1 food and +1 production in every city per point of spare happiness",
-    "text": "+1 food and +1 production in every city per point of spare happiness"
+    "raw": "+1 food and +1 production in every city per 3 points of spare happiness",
+    "text": "+1 food and +1 production in every city per 3 points of spare happiness"
    }
   ],
   "theCenturiation": [
@@ -2575,8 +2575,8 @@
   ],
   "moneyAtWork": [
    {
-    "raw": "+1 science in every city per 20 gold your empire makes a turn",
-    "text": "+1 science in every city per 20 gold your empire makes a turn"
+    "raw": "+1 science in every city per 4 gold that city makes a turn",
+    "text": "+1 science in every city per 4 gold that city makes a turn"
    }
   ],
   "boughtAndPaidFor": [
@@ -2632,6 +2632,10 @@
    }
   ],
   "theMarketHalls": [
+   {
+    "raw": "+1 food, +1 production in every city with a [[building:market|Market]] or with a [[building:lighthouse|Lighthouse]]",
+    "text": "+1 food, +1 production in every city with a Market or with a Lighthouse"
+   },
    {
     "raw": "+1 food and +1 production in every city with a [[building:market|Market]] or with a [[building:lighthouse|Lighthouse]] per 3 citizens there",
     "text": "+1 food and +1 production in every city with a Market or with a Lighthouse per 3 citizens there"
@@ -2937,8 +2941,8 @@
     "text": "Commission"
    },
    {
-    "raw": "Goal: hold 10 spare authority. Reward: a rite your capital starts is kept by every town you hold",
-    "text": "Goal: hold 10 spare authority. Reward: a rite your capital starts is kept by every town you hold"
+    "raw": "Goal: start 8 rites in your cities. Reward: +15% science and +15% production in every city while it is keeping a rite",
+    "text": "Goal: start 8 rites in your cities. Reward: +15% science and +15% production in every city while it is keeping a rite"
    }
   ],
   "theHealerPriests": [
@@ -3079,8 +3083,8 @@
   ],
   "devotionFirstRites": [
    {
-    "raw": "+2 faith in every city with a [[building:shrine|Shrine]]",
-    "text": "+2 faith in every city with a Shrine"
+    "raw": "+1 culture, +2 faith in every city with a [[building:shrine|Shrine]]",
+    "text": "+1 culture, +2 faith in every city with a Shrine"
    }
   ],
   "layOfferings": [
@@ -3661,14 +3665,14 @@
   ],
   "scientificTheAlmanac": [
    {
-    "raw": "+2 production in every city with a [[building:library|Library]]",
-    "text": "+2 production in every city with a Library"
+    "raw": "+3 production in every city with a [[building:library|Library]]",
+    "text": "+3 production in every city with a Library"
    }
   ],
   "scientificTheScribesHall": [
    {
-    "raw": "+2 science in every city with a [[building:library|Library]]",
-    "text": "+2 science in every city with a Library"
+    "raw": "+3 science in every city with a [[building:library|Library]]",
+    "text": "+3 science in every city with a Library"
    }
   ],
   "theGlassmakersCharter": [
@@ -3869,8 +3873,8 @@
   ],
   "theRoyalWorkshops": [
    {
-    "raw": "completing a technology grants +5 production to every city",
-    "text": "completing a technology grants +5 production to every city"
+    "raw": "completing a technology grants +8 production to every city",
+    "text": "completing a technology grants +8 production to every city"
    }
   ],
   "theSkyWatchers": [
@@ -3923,8 +3927,8 @@
     "text": "Commission"
    },
    {
-    "raw": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know",
-    "text": "Goal: research every technology except Alchemy and charter technologies. Reward: +2 production in your capital per technology you know"
+    "raw": "Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know",
+    "text": "Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know"
    }
   ],
   "theGreatCatalogue": [
@@ -4089,6 +4093,10 @@
    {
     "raw": "+1 science in every city",
     "text": "+1 science in every city"
+   },
+   {
+    "raw": "+1 science in your capital",
+    "text": "+1 science in your capital"
    }
   ],
   "theApprentices": [
@@ -4113,8 +4121,8 @@
     "text": "opens Instrument-Making for you to research"
    },
    {
-    "raw": "[[tech:instrumentMaking|Instrument-Making]] lets you build the [[building:orrery|Orrery]]: +1 science; +10% science in every city with an [[building:orrery|Orrery]] with a mountain within 2 hexes; +2 renown per turn, favouring scholars",
-    "text": "Instrument-Making lets you build the Orrery: +1 science; +10% science in every city with an Orrery with a mountain within 2 hexes; +2 renown per turn, favouring scholars"
+    "raw": "[[tech:instrumentMaking|Instrument-Making]] lets you build the [[building:orrery|Orrery]]: +3 science; +10% science in every city with an [[building:orrery|Orrery]]; +3 science, +10% science and +2 renown per turn toward great scholars in every city with an [[building:orrery|Orrery]] with a mountain hex inside its borders; +2 renown per turn, favouring scholars",
+    "text": "Instrument-Making lets you build the Orrery: +3 science; +10% science in every city with an Orrery; +3 science, +10% science and +2 renown per turn toward great scholars in every city with an Orrery with a mountain hex inside its borders; +2 renown per turn, favouring scholars"
    }
   ],
   "theWanderingScholars": [
@@ -4203,8 +4211,8 @@
   ],
   "magisterialTheTwelveTables": [
    {
-    "raw": "+2 production and +2 culture in your capital per Order you have seated",
-    "text": "+2 production and +2 culture in your capital per Order you have seated"
+    "raw": "+1 production and +1 culture in your capital per Order you have seated",
+    "text": "+1 production and +1 culture in your capital per Order you have seated"
    }
   ],
   "civicGranaries": [
@@ -4375,8 +4383,8 @@
     "text": "Scaler"
    },
    {
-    "raw": "Gains +3 science and +3 culture each time you gain an Order or you complete a wonder or you complete a commission",
-    "text": "Gains +3 science and +3 culture each time you gain an Order or you complete a wonder or you complete a commission"
+    "raw": "Gains +4 science each time you gain an Order or you complete a wonder or you complete a commission",
+    "text": "Gains +4 science each time you gain an Order or you complete a wonder or you complete a commission"
    }
   ],
   "thePrefects": [
@@ -4411,8 +4419,8 @@
   ],
   "theBoule": [
    {
-    "raw": "+2% science and +2% culture in every city per Order you have seated",
-    "text": "+2% science and +2% culture in every city per Order you have seated"
+    "raw": "+3% science in every city per Order you have seated",
+    "text": "+3% science in every city per Order you have seated"
    }
   ],
   "thePrivyCouncil": [
@@ -4653,8 +4661,8 @@
     "text": "Scaler"
    },
    {
-    "raw": "Gains +2 culture and +2 gold each time you reroll a draft",
-    "text": "Gains +2 culture and +2 gold each time you reroll a draft"
+    "raw": "Gains +3 gold each time you reroll a draft",
+    "text": "Gains +3 gold each time you reroll a draft"
    },
    {
     "raw": "rerolling a draft costs 50% less faith",
@@ -4667,8 +4675,8 @@
     "text": "Scaler"
    },
    {
-    "raw": "Gains +2 culture and +2 production in your capital each time you seat an Order",
-    "text": "Gains +2 culture and +2 production in your capital each time you seat an Order"
+    "raw": "Gains +2 production and +2 science in your capital each time you seat an Order it has not yet counted",
+    "text": "Gains +2 production and +2 science in your capital each time you seat an Order it has not yet counted"
    },
    {
     "raw": "a newly placed Order is locked for 2 turns instead of 5",
@@ -4973,6 +4981,10 @@
   ],
   "theThreshingFloor": [
    {
+    "raw": "+1 production in your capital",
+    "text": "+1 production in your capital"
+   },
+   {
     "raw": "+1 production in your capital per 2 citizens there",
     "text": "+1 production in your capital per 2 citizens there"
    }
@@ -4999,8 +5011,8 @@
   ],
   "commonFestivals": [
    {
-    "raw": "+1 happiness in every city",
-    "text": "+1 happiness in every city"
+    "raw": "+2 happiness in every city",
+    "text": "+2 happiness in every city"
    }
   ],
   "theHallOfFame": [
@@ -5155,6 +5167,10 @@
    {
     "raw": "+3 authority capacity",
     "text": "+3 authority capacity"
+   },
+   {
+    "raw": "+2 culture in your capital",
+    "text": "+2 culture in your capital"
    }
   ],
   "cityWatches": [
@@ -5313,8 +5329,8 @@
   ],
   "theFestivalCalendar": [
    {
-    "raw": "+3% culture and +3% faith in every city while it is keeping a rite per point of spare happiness",
-    "text": "+3% culture and +3% faith in every city while it is keeping a rite per point of spare happiness"
+    "raw": "+3% culture and +3% faith in every city while it is keeping a rite per 3 points of spare happiness",
+    "text": "+3% culture and +3% faith in every city while it is keeping a rite per 3 points of spare happiness"
    }
   ],
   "theSpiritsOfPlace": [
@@ -6130,8 +6146,8 @@
     "text": "+25% food surplus stored toward growth"
    },
    {
-    "raw": "+1 food on every hex with a [[improvement:farm|Farm]] beside fresh water, in every city with [[wonder:hangingGardens|The Hanging Gardens]]",
-    "text": "+1 food on every hex with a Farm beside fresh water, in every city with The Hanging Gardens"
+    "raw": "+1 food on every hex with a [[improvement:farm|Farm]] beside fresh water",
+    "text": "+1 food on every hex with a Farm beside fresh water"
    }
   ],
   "wallsOfUruk": [
@@ -6546,8 +6562,12 @@
   "almshouse": [],
   "orrery": [
    {
-    "raw": "+10% science in every city with an [[building:orrery|Orrery]] with a mountain within 2 hexes",
-    "text": "+10% science in every city with an Orrery with a mountain within 2 hexes"
+    "raw": "+10% science in every city with an [[building:orrery|Orrery]]",
+    "text": "+10% science in every city with an Orrery"
+   },
+   {
+    "raw": "+3 science, +10% science and +2 renown per turn toward great scholars in every city with an [[building:orrery|Orrery]] with a mountain hex inside its borders",
+    "text": "+3 science, +10% science and +2 renown per turn toward great scholars in every city with an Orrery with a mountain hex inside its borders"
    }
   ],
   "assizeCourt": [],
@@ -8187,8 +8207,12 @@
   ],
   "nezahualcoyotl": [
    {
-    "raw": "+1 production, +1 science on every hex with a [[improvement:farm|Farm]], in every city with an [[building:aqueduct|Aqueduct]]",
-    "text": "+1 production, +1 science on every hex with a Farm, in every city with an Aqueduct"
+    "raw": "+1 science on every hex with a [[improvement:farm|Farm]], in every city with a [[building:granary|Granary]] or with an [[building:aqueduct|Aqueduct]]",
+    "text": "+1 science on every hex with a Farm, in every city with a Granary or with an Aqueduct"
+   },
+   {
+    "raw": "+1 production on every hex with a [[improvement:farm|Farm]], in every city with an [[building:aqueduct|Aqueduct]]",
+    "text": "+1 production on every hex with a Farm, in every city with an Aqueduct"
    },
    {
     "raw": "+1 culture in your capital per 2 citizens there",
@@ -8427,8 +8451,12 @@
   ],
   "theDikes": [
    {
-    "raw": "+1 production, +1 science on every hex with a [[improvement:farm|Farm]], in every city with an [[building:aqueduct|Aqueduct]]",
-    "text": "+1 production, +1 science on every hex with a Farm, in every city with an Aqueduct"
+    "raw": "+1 science on every hex with a [[improvement:farm|Farm]], in every city with a [[building:granary|Granary]] or with an [[building:aqueduct|Aqueduct]]",
+    "text": "+1 science on every hex with a Farm, in every city with a Granary or with an Aqueduct"
+   },
+   {
+    "raw": "+1 production on every hex with a [[improvement:farm|Farm]], in every city with an [[building:aqueduct|Aqueduct]]",
+    "text": "+1 production on every hex with a Farm, in every city with an Aqueduct"
    }
   ],
   "flowerAndSong": [

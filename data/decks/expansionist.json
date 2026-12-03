@@ -1276,7 +1276,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Twenty years of marching, then a plot of land.",
-      "text": "A military unit in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds.",
+      "text": "A military unit with a rank in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds.",
       "effects": [
         {
           "kind": "windfallRider",
@@ -1285,6 +1285,7 @@
             "category": "military"
           },
           "inTown": true,
+          "ranked": true,
           "grant": {
             "citizens": 2,
             "lastingTownYieldsPerRank": {
@@ -2166,7 +2167,8 @@
           "basis": "count",
           "to": "food",
           "amount": 1,
-          "count": "happinessSurplus"
+          "count": "happinessSurplus",
+          "per": 3
         },
         {
           "kind": "pays",
@@ -2174,10 +2176,11 @@
           "basis": "count",
           "to": "production",
           "amount": 1,
-          "count": "happinessSurplus"
+          "count": "happinessSurplus",
+          "per": 3
         }
       ],
-      "text": "Each town gains +1 food and +1 production for each point of spare happiness."
+      "text": "Each town gains +1 food and +1 production for every three points of spare happiness."
     },
     "theCenturiation": {
       "name": "The Centuriation",

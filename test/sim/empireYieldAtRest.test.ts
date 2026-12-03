@@ -3,8 +3,9 @@ useFixtures();
 /**
  * **The `empireYield` count read at rest** (bot batch BP9, fault 1).
  *
- * Money at Work and Rule input 1 pay in every town by the gold the empire
- * makes each turn (`count: 'empireYield'`). Each town's count folds the whole
+ * Rule inputs 1 and 2 pay in every town by the gold the empire makes each turn
+ * (`count: 'empireYield'`). Rule input 2 is Money at Work's row before the
+ * ruling of 2026-12-03, kept as a fixture (`empireYieldAtRestFixtures.ts`). Each town's count folds the whole
  * empire, so one reading of an empire of N towns used to fold it N times. In the
  * end check of bot pass 3 that was 70% of seed 7's turns 141 to 146.
  *
