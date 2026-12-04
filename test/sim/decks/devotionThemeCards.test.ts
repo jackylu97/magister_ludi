@@ -623,10 +623,11 @@ describe('Devotion batch DV2: the shared cards', () => {
     const said = words('theSchoolmensCharter');
     expect(said[0]).toBe('Charter');
     expect(said[1]).toBe('opens Scholasticism for you to research');
+    // The two equal lines are one clause since the describers' "doubled"
+    // phrase (the ruling of 2026-12-03 on the Orrery).
     expect(said[2]).toBe(
       'Scholasticism lets you build the Cathedral School: ' +
-        '+2 science per building in this city that supplies faith; ' +
-        '+2 science per building in this city that supplies faith, while it is keeping a rite',
+        '+2 science per building in this city that supplies faith, doubled while it is keeping a rite',
     );
     expect(said).toHaveLength(3);
   });

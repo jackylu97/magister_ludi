@@ -11,12 +11,12 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
 /**
  * Leave a complete late-game window before the recorded Projection finishes.
  * The standard game moved from 117 back to 113 with the census kinds
- * (2026-11-27), and from 113 to 131 with the first balance round
- * (2026-12-03). In that game no seat starts a Projection before turn 129.
- * Seat 0 starts one in its town 45 on turn 129, it ends on turn 136 with seat
- * 0's win, and turns 131 to 135 hold it.
+ * (2026-11-27), from 113 to 131 with the first balance round, and from 131
+ * to 127 with the Orrery's later ruling (both 2026-12-03). Seat 0 now starts
+ * a Projection in its town 480 on turn 125, it ends on turn 132 with seat 0's
+ * win, and turns 127 to 131 hold it.
  */
-export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 131 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 127 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

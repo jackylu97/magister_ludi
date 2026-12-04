@@ -731,12 +731,8 @@
   ],
   "thePythagoreanBrotherhood": [
    {
-    "raw": "+2 science in every city",
-    "text": "+2 science in every city"
-   },
-   {
-    "raw": "+2 science in every city with a [[building:shrine|Shrine]]",
-    "text": "+2 science in every city with a Shrine"
+    "raw": "+2 science in every city, doubled in one with a [[building:shrine|Shrine]]",
+    "text": "+2 science in every city, doubled in one with a Shrine"
    }
   ],
   "theRemovalToXianyang": [
@@ -4091,12 +4087,8 @@
   ],
   "theScribes": [
    {
-    "raw": "+1 science in every city",
-    "text": "+1 science in every city"
-   },
-   {
-    "raw": "+1 science in your capital",
-    "text": "+1 science in your capital"
+    "raw": "+1 science in every city, doubled in your capital",
+    "text": "+1 science in every city, doubled in your capital"
    }
   ],
   "theApprentices": [
@@ -4121,8 +4113,8 @@
     "text": "opens Instrument-Making for you to research"
    },
    {
-    "raw": "[[tech:instrumentMaking|Instrument-Making]] lets you build the [[building:orrery|Orrery]]: +3 science; +10% science in every city with an [[building:orrery|Orrery]]; +3 science, +10% science and +2 renown per turn toward great scholars in every city with an [[building:orrery|Orrery]] with a mountain hex inside its borders; +2 renown per turn, favouring scholars",
-    "text": "Instrument-Making lets you build the Orrery: +3 science; +10% science in every city with an Orrery; +3 science, +10% science and +2 renown per turn toward great scholars in every city with an Orrery with a mountain hex inside its borders; +2 renown per turn, favouring scholars"
+    "raw": "[[tech:instrumentMaking|Instrument-Making]] lets you build the [[building:orrery|Orrery]]: +3 science; +10% science in every city with an [[building:orrery|Orrery]], doubled in one with a mountain hex inside its borders; +2 renown per turn, favouring scholars",
+    "text": "Instrument-Making lets you build the Orrery: +3 science; +10% science in every city with an Orrery, doubled in one with a mountain hex inside its borders; +2 renown per turn, favouring scholars"
    }
   ],
   "theWanderingScholars": [
@@ -5361,8 +5353,8 @@
     "text": "opens Scholasticism for you to research"
    },
    {
-    "raw": "[[tech:scholasticism|Scholasticism]] lets you build the [[building:cathedralSchool|Cathedral School]]: +2 science per building in this city that [[concept:supplies|supplies]] faith; +2 science per building in this city that [[concept:supplies|supplies]] faith, while it is keeping a rite",
-    "text": "Scholasticism lets you build the Cathedral School: +2 science per building in this city that supplies faith; +2 science per building in this city that supplies faith, while it is keeping a rite"
+    "raw": "[[tech:scholasticism|Scholasticism]] lets you build the [[building:cathedralSchool|Cathedral School]]: +2 science per building in this city that [[concept:supplies|supplies]] faith, doubled while it is keeping a rite",
+    "text": "Scholasticism lets you build the Cathedral School: +2 science per building in this city that supplies faith, doubled while it is keeping a rite"
    }
   ],
   "theCapitalsExample": [
@@ -6562,12 +6554,8 @@
   "almshouse": [],
   "orrery": [
    {
-    "raw": "+10% science in every city with an [[building:orrery|Orrery]]",
-    "text": "+10% science in every city with an Orrery"
-   },
-   {
-    "raw": "+3 science, +10% science and +2 renown per turn toward great scholars in every city with an [[building:orrery|Orrery]] with a mountain hex inside its borders",
-    "text": "+3 science, +10% science and +2 renown per turn toward great scholars in every city with an Orrery with a mountain hex inside its borders"
+    "raw": "+10% science in every city with an [[building:orrery|Orrery]], doubled in one with a mountain hex inside its borders",
+    "text": "+10% science in every city with an Orrery, doubled in one with a mountain hex inside its borders"
    }
   ],
   "assizeCourt": [],
@@ -6688,12 +6676,8 @@
   ],
   "cathedralSchool": [
    {
-    "raw": "+2 science per building in this city that [[concept:supplies|supplies]] faith",
-    "text": "+2 science per building in this city that supplies faith"
-   },
-   {
-    "raw": "+2 science per building in this city that [[concept:supplies|supplies]] faith, while it is keeping a rite",
-    "text": "+2 science per building in this city that supplies faith, while it is keeping a rite"
+    "raw": "+2 science per building in this city that [[concept:supplies|supplies]] faith, doubled while it is keeping a rite",
+    "text": "+2 science per building in this city that supplies faith, doubled while it is keeping a rite"
    }
   ],
   "greatSphinx": [

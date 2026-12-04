@@ -251,10 +251,9 @@ describe('the Cathedral School', () => {
     expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(6);
   });
 
-  it('prints both lines, the rite as a condition on the second', () => {
+  it('prints the two lines as one, doubled while the town keeps a rite', () => {
     expect(words('cathedralSchool')).toEqual([
-      '+2 science per building in this city that supplies faith',
-      '+2 science per building in this city that supplies faith, while it is keeping a rite',
+      '+2 science per building in this city that supplies faith, doubled while it is keeping a rite',
     ]);
   });
 
@@ -264,8 +263,7 @@ describe('the Cathedral School', () => {
     expect(page).toBeDefined();
     const said = page!.clauses.map((clause) => stripRefs(clause.text));
     expect(said).toEqual([
-      '+2 science per building in this city that supplies faith',
-      '+2 science per building in this city that supplies faith, while it is keeping a rite',
+      '+2 science per building in this city that supplies faith, doubled while it is keeping a rite',
       "Unlocked by researching Scholasticism, a charter technology that only an empire holding The Schoolmen's Charter may research.",
     ]);
     // The page stopped printing the row's note in the Compendium pass of

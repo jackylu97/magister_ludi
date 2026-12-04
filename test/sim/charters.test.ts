@@ -337,10 +337,9 @@ describe('what each charter building does', () => {
     expect(purchaseError(state, 0, city.id, warrior, 'faith')).toBeNull();
   });
 
-  it('Orrery — +3 science, +2 scholar renown and +10% science, all doubled when its town owns a mountain hex', () => {
-    // The user's rulings of 2026-12-03: "+3 science, +2 renown, +10% science,
-    // doubled if the city contains a mountain", then "let's use owning a
-    // mountain hex".
+  it('Orrery — +3 science, +2 scholar renown and +10% science; only the percentage doubles when its town owns a mountain hex', () => {
+    // The user's rulings of 2026-12-03: "let's use owning a mountain hex", then
+    // "only the 10% science should be doubled if the town owns a mountain hex".
     const state = bench();
     const city = capitalOf(state);
     raise(state, city, 'orrery');
@@ -363,28 +362,26 @@ describe('what each charter building does', () => {
     expect(renown(city)).toBe(2);
 
     // A mountain two hexes out is not inside the town's borders, so it doubles
-    // nothing (the old test, a mountain within two hexes, would have paid).
+    // nothing (the first reading, a mountain within two hexes, would have paid).
     at(state, 6, 5).terrain = 'mountain';
     bumpRevision(state);
     expect(cityScopeAdmits(state, city, { test: 'mountainAdjacent', radius: 2 })).toBe(true);
     expect(cityScopeAdmits(state, city, ownsMountain)).toBe(false);
-    expect(science(city)).toBe(0);
     expect(percent(city)).toBe(10);
-    expect(renown(city)).toBe(2);
 
-    // A mountain hex the town owns doubles all three: +6 science, +20% and +4.
+    // A mountain hex the town owns doubles the percentage alone: +20%. The
+    // science and the renown stay as they were.
     at(state, 5, 5).terrain = 'mountain';
     bumpRevision(state);
     expect(cityScopeAdmits(state, city, ownsMountain)).toBe(true);
-    expect(science(city)).toBe(3);
     expect(percent(city)).toBe(20);
-    expect(renown(city)).toBe(4);
+    expect(science(city)).toBe(0);
+    expect(renown(city)).toBe(2);
 
     // And it is the town's own stones talking: a second town of the same seat
     // that owns a mountain and holds no Orrery is paid nothing.
     const other = foundCityAt(state, 0, at(state, 7, 5));
     expect(cityScopeAdmits(state, other, ownsMountain)).toBe(true);
-    expect(science(other)).toBe(0);
     expect(percent(other)).toBe(0);
     expect(renown(other)).toBe(0);
   });

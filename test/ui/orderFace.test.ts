@@ -76,8 +76,8 @@ const LIVE_CARDS: readonly OrderFaceCardId[] = [
 
 /**
  * **The live cards whose effect is longer than the card**, even at 11 px
- * beside the short picture, by the estimate. One card is on it (see below);
- * every other live card fits the face, on the page and by the estimate.
+ * beside the short picture, by the estimate. The list is empty: every live
+ * card fits the face, on the page and by the estimate.
  *
  * The estimate's measures were set on 2026-11-17 against the page's own fit
  * of all 577 live cards (`FIT_MEASURES` in `src/ui/orderFace.ts`): it is
@@ -89,19 +89,8 @@ const LIVE_CARDS: readonly OrderFaceCardId[] = [
  * charter technology's gifts and for clauses that share a count or their
  * cities (the ruling at the end of `docs/plans/ui-critique-2026-10-16.md`),
  * and two more until the estimate was measured again.
- *
- * **The Instrument-Makers' Charter** (`stargazersCharter`) is here since the
- * ruling of 2026-12-03 on the Orrery. The charter prints the Orrery whole, and
- * the Orrery now says six facts: +3 science, +10% science and +2 scholar
- * renown, and the same three again in a town that owns a mountain hex. The
- * three mountain lines are already joined into one sentence, which took the
- * clause from 408 letters to 277. The face holds about 214. Shorter words for
- * the mountain test would change three other cards and still leave it over.
- * The fix is a decision: a "doubled when" phrase in the describers, or a
- * charter face that names the building and leaves its rules to the
- * Compendium.
  */
-const TOO_LONG: readonly string[] = ['stargazersCharter'];
+const TOO_LONG: readonly string[] = [];
 
 describe('the first figure, the red ink and the initial', () => {
   it('lifts the first figure the describers print, with the yield word after it', () => {

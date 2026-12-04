@@ -755,7 +755,12 @@ import {
 // leader and building rows change their figures or rules. `OrderTally.seen`
 // joins the state for The Changing Council. A v278 log replays to different
 // yields and bot choices. Nothing is migrated.
-export const SCHEMA_VERSION = 279;
+// Version 280: the Orrery (the user's ruling of 2026-12-03, the last line of
+// `docs/flags.md`'s first balance round). It gives +3 science, +2 renown
+// toward great scholars and +10% science; only the +10% doubles when its town
+// owns a mountain hex. The mountain-gated science and renown lines are gone. A
+// v279 log replays to different yields and renown. Nothing is migrated.
+export const SCHEMA_VERSION = 280;
 
 /**
  * One effect that expires on a city or a unit

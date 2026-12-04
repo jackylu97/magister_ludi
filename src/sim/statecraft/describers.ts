@@ -546,6 +546,13 @@ export function describeEffects(
 ): CardClause[] {
   const clauses: CardClause[] = [];
   for (let at = 0; at < effects.length; ) {
+    // **A line and its double are one clause** (the ruling of 2026-12-03 on the
+    // Orrery): see `describeDoubled`.
+    const doubled = describeDoubled(effects, at, clauses, subject);
+    if (doubled > 0) {
+      at += doubled;
+      continue;
+    }
     // **Same-shape siblings fold before anything is worded** (batch L1, §1c).
     // The Founding Oath was six clauses of one figure on six voices, The
     // Laureate six tile lines that differ only in the work they name, and The
@@ -568,6 +575,84 @@ export function describeEffects(
     at += 1;
   }
   return joinSharedCities(collapseClauses(clauses));
+}
+
+/**
+ * The one scope test `wider` adds to `base`, or `null` when `wider` is not
+ * `base` with exactly one more test. `base` may be absent (no scope), one test,
+ * or an `all` list; `wider` must then be the one added test, or an `all` list
+ * holding every test of `base` and one more.
+ */
+function addedScopeTest(base: CityScope | undefined, wider: CityScope | undefined): CityScope | null {
+  if (wider === undefined) return null;
+  const same = (a: CityScope, b: CityScope): boolean => JSON.stringify(a) === JSON.stringify(b);
+  if (base === undefined) {
+    if (wider.test !== 'all') return wider;
+    return wider.of.length === 1 ? wider.of[0]! : null;
+  }
+  if (wider.test !== 'all') return null;
+  const kept = base.test === 'all' ? base.of : [base];
+  if (wider.of.length !== kept.length + 1) return null;
+  if (!kept.every((test) => wider.of.some((part) => same(part, test)))) return null;
+  const extra = wider.of.filter((part) => !kept.some((test) => same(part, test)));
+  return extra.length === 1 ? extra[0]! : null;
+}
+
+/**
+ * **A line and its exact double are one clause** (the user's ruling of
+ * 2026-12-03 on the Orrery: "Let's add that phrase in regardless").
+ *
+ * Two effects next to each other that are the same in every field but the
+ * scope, where the second scope is the first with one more test, pay twice
+ * where that test holds. So the first line is said once, with "doubled in
+ * one with …" after it: "+10% science in every city with an Orrery, doubled
+ * in one with a mountain hex inside its borders". The phrase is attached to
+ * that one clause, so a reader does not take it to double the clauses before
+ * or after it.
+ *
+ * It is a rule and not a special case: it asks nothing about which card or
+ * which shape, and it leaves the two effects apart when the first is worded as
+ * more than one clause or as a part not built yet.
+ *
+ * Returns how many effects it consumed: two, or nought.
+ */
+function describeDoubled(
+  effects: readonly CardEffect[],
+  at: number,
+  into: CardClause[],
+  subject: ClauseSubject,
+): number {
+  const first = effects[at];
+  const second = effects[at + 1];
+  if (first === undefined || second === undefined || first.kind !== second.kind) return 0;
+  const a = first as unknown as Record<string, unknown>;
+  const b = second as unknown as Record<string, unknown>;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  keys.delete('scope');
+  for (const key of keys) {
+    if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) return 0;
+  }
+  const added = addedScopeTest(a.scope as CityScope | undefined, b.scope as CityScope | undefined);
+  if (added === null) return 0;
+  const said: CardClause[] = [];
+  describeEffect(first, said, subject);
+  if (said.length !== 1 || said[0]!.deferred === true || said[0]!.keyword !== undefined) return 0;
+  // "in one with a mountain hex inside its borders", "in a coastal one", "in
+  // your capital", and a condition of time as itself: "while it is keeping a
+  // rite".
+  const each = eachWords(added);
+  const where = each.startsWith('your ')
+    ? `in ${each}`
+    : each.startsWith('city while ')
+      ? each.slice('city '.length)
+      : each.startsWith('city ')
+        ? `in one ${each.slice('city '.length)}`
+        : (() => {
+            const named = each.replace(/\bcity\b/, 'one');
+            return `in ${indefinite(named)} ${named}`;
+          })();
+  into.push({ ...said[0]!, text: `${said[0]!.text}, doubled ${where}` });
+  return 2;
 }
 
 /** The verbs a rider's sentence turns on: the words before one are the moment, and the words from it on are the grant. */

@@ -702,9 +702,9 @@ describe("the research queue field", () => {
   });
 
   it('uses the current save schema version', () => {
-    // 279: the first round of balance changes (the rulings of 2026-12-03),
-    // with `OrderTally.seen` for The Changing Council.
-    expect(SCHEMA_VERSION).toBe(279);
+    // 280: the Orrery's mountain doubles only its percentage (the ruling of
+    // 2026-12-03, after 279 shipped).
+    expect(SCHEMA_VERSION).toBe(280);
   });
 });
 

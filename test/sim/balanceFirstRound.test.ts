@@ -12,7 +12,12 @@
  *   - `within: 'city'` on the `empireYield` count (Money at Work);
  *   - the commission figure `firstThreeAgesResearchComplete` (The Sum of
  *     Knowledge);
- *   - a scope on a building's own renown line (the Orrery).
+ *   - a scope on a building's own renown line. The Orrery wrote it until the
+ *     later ruling of 2026-12-03 doubled its percentage alone, and no row
+ *     writes it now; the describer keeps the words for it.
+ *
+ * It also checks the Orrery, and the describers' "doubled" phrase that the
+ * same later ruling asked for (`describeDoubled`).
  */
 
 import { describe, expect, it } from 'vitest';
@@ -28,6 +33,7 @@ import { type City, type GameState, bumpRevision, playerById } from '../../src/s
 import {
   cardHappiness,
   describeCard,
+  describeEffects,
   explainCardCityYields,
   explainCardPercentYields,
   recordScalingOccasion,
@@ -271,6 +277,65 @@ describe('the buffs', () => {
   });
 });
 
+describe('the Orrery and the "doubled" phrase (the later ruling of 2026-12-03)', () => {
+  it('gives +3 science, +2 scholar renown and +10% science, and doubles only the percentage in a town that owns a mountain hex', () => {
+    const state = bareState(20, 10);
+    const city = town(state, 4, 4);
+    city.buildings.push('orrery');
+    bumpRevision(state);
+    const ring = ownedTiles(state, city).find((tile) => tile.col !== city.col || tile.row !== city.row)!;
+    const lines = () => explainCardCityYields(state, city).filter((line) => line.card === 'orrery');
+    expect(buildingDef('orrery').science).toBe(3);
+    expect(buildingDef('orrery').renown).toEqual({ family: 'scholar', perTurn: 2 });
+    expect(percent(state, city, 'orrery', 'science')).toBe(10);
+    ring.terrain = 'mountain';
+    bumpRevision(state);
+    expect(percent(state, city, 'orrery', 'science')).toBe(20);
+    // No card line pays the town science or renown for the mountain.
+    expect(lines()).toEqual([]);
+    expect(buildingDef('orrery').effects?.filter((effect) => effect.kind !== 'percentYields')).toEqual([]);
+  });
+
+  it('says a line and its double as one clause, with the doubling attached to that clause', () => {
+    const said = (id: string): string[] => describeCard(id as CardId).map((clause) => stripRefs(clause.text));
+    expect(said('orrery')).toEqual([
+      '+10% science in every city with an Orrery, doubled in one with a mountain hex inside its borders',
+    ]);
+    // The other rows the rule reaches today, each shorter than its two lines were.
+    expect(said('theScribes')).toEqual(['+1 science in every city, doubled in your capital']);
+    expect(said('thePythagoreanBrotherhood')).toContain('+2 science in every city, doubled in one with a Shrine');
+    expect(said('cathedralSchool')).toContain(
+      '+2 science per building in this city that supplies faith, doubled while it is keeping a rite',
+    );
+  });
+
+  it('leaves two lines apart when they are not an exact double', () => {
+    const library = { test: 'hasBuilding', building: 'library' } as const;
+    const coastal = { test: 'coastal' } as const;
+    const words = (effects: CardEffect[]): string[] => describeEffects(effects).map((clause) => stripRefs(clause.text));
+    // The same line with one more scope test: one clause.
+    expect(words([
+      { kind: 'pays', where: 'city', science: 1, scope: library },
+      { kind: 'pays', where: 'city', science: 1, scope: { test: 'all', of: [library, coastal] } },
+    ])).toEqual(['+1 science in every city with a Library, doubled in a coastal one']);
+    // A different figure is not a double.
+    expect(words([
+      { kind: 'pays', where: 'city', science: 1, scope: library },
+      { kind: 'pays', where: 'city', science: 2, scope: { test: 'all', of: [library, coastal] } },
+    ])).toHaveLength(2);
+    // Two more tests are not one added test.
+    expect(words([
+      { kind: 'pays', where: 'city', science: 1 },
+      { kind: 'pays', where: 'city', science: 1, scope: { test: 'all', of: [library, coastal] } },
+    ]).some((text) => text.includes('doubled'))).toBe(false);
+    // A scope that replaces the first one rather than adding to it is not a double.
+    expect(words([
+      { kind: 'pays', where: 'city', science: 1, scope: library },
+      { kind: 'pays', where: 'city', science: 1, scope: coastal },
+    ]).some((text) => text.includes('doubled'))).toBe(false);
+  });
+});
+
 describe('the member register of the first balance round', () => {
   /** Every effect of every live card row, nested `then` lists and commission rewards included. */
   function everyEffect(): { id: string; effect: CardEffect }[] {
@@ -304,7 +369,7 @@ describe('the member register of the first balance round', () => {
     ).toEqual(['moneyAtWork']);
     expect(
       writers((effect) => effect.kind === 'renown' && effect.onCountedBuilding === true && effect.scope !== undefined),
-    ).toEqual(['orrery']);
+    ).toEqual([]);
   });
 
   it('asks the new commission figure from one row, and the old one from none', () => {

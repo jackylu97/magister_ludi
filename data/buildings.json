@@ -2593,49 +2593,9 @@
           }
         },
         {
-          "kind": "pays",
-          "where": "city",
-          "science": 3,
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "hasBuilding",
-                "building": "orrery"
-              },
-              {
-                "test": "terrainInBorders",
-                "terrain": "mountain"
-              }
-            ]
-          }
-        },
-        {
           "kind": "percentYields",
           "yield": "science",
           "percent": 10,
-          "scope": {
-            "test": "all",
-            "of": [
-              {
-                "test": "hasBuilding",
-                "building": "orrery"
-              },
-              {
-                "test": "terrainInBorders",
-                "terrain": "mountain"
-              }
-            ]
-          }
-        },
-        {
-          "kind": "renown",
-          "amount": 2,
-          "family": "scholar",
-          "count": "buildingsOfKind",
-          "building": "orrery",
-          "within": "city",
-          "onCountedBuilding": true,
           "scope": {
             "test": "all",
             "of": [
