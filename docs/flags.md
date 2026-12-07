@@ -4686,3 +4686,29 @@ The user, 2026-12-03: "i'm toying with another mechanic: having some way for the
 The user, 2026-12-07: "could you do the same pass across all decks? I'm worried the game is mostly just stacking bonuses, but the cards don't significantly change the player's play pattern. My goal is that many of the mechanics in their deck all have a satisfying 'build' like great people currently do in the magisterial deck. What do you think?"
 
 - Open: maps for Dominion, Expansionist, Devotion and Magisterial in the form of `docs/plans/deck-map-2026-12-03.md`, and for all six decks a reading by builds. A build is a mechanic with the parts that great people have: a supply the player grows, an act the player takes, a place or object on the map or the council, a reward, and cards that widen and multiply it. Files: `docs/plans/deck-map-dominion-expansionist-2026-12-07.md`, `docs/plans/deck-map-devotion-magisterial-2026-12-07.md`, and a section "Builds" added to the map of 2026-12-03. Nothing is built.
+
+### Deck map, Commerce and Scientific: the user's comments (2026-12-07)
+
+Page: https://claude.ai/artifact/6PvANAF4fLPbgVqiezxdjw (source `docs/plans/deck-map-2026-12-03.md`). 25 threads. The user in chat: "ok commented on the commerce/scientific deck. I think the scope of the commerce changes isn't enough, i think i'd like to see more significant changes before we playtest commerce."
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Commerce 1, The Common Road (a lump when a trading post is established) | "I think this is a cool idea, but right now there's no notification to players when a trading post is created, and it's not easily tracked in the UI which cities have a trading post. Maybe this is something we add into the caravan screen? Maybe trade posts need to have some function in the base game as well?" | Liked. Open: trading posts need a notice when one is made, a place in the interface that shows which towns hold one (the Caravans screen is named), and perhaps a function in the base game. |
+| Commerce 2, The Estate Lands (improving a luxury claims the hexes beside it) | "great" | Approved. |
+| Commerce 3, The Cloth Halls | "giving the commerce player production is probably too strong. How about 'purchased buildings give +1 science and +1 culture'." | Changed: purchased buildings give +1 science and +1 culture. |
+| Commerce 4, The Salt Pans | "let's make it a bit more situational: +2 food, gains +2 gold for each water hex beside it." | Changed: the salt pan gives +2 food, and +2 gold for each water hex beside it. |
+| Commerce 5, The Treaty Ports | "sure" | Approved. |
+| Commerce 6, The Nest Egg | "ok sure" | Approved. |
+| Commerce 7, The Periplus | "sure" | Approved. |
+| Commerce 8, The Tiraz as a commission | "great" | Approved. |
+| The Caravan Masters (new: one more route for every three towns with your post) | "great" | Approved. |
+| The Capitulations moved to band 2 | "these should count as 'loaned' luxuries, so you can't trade them." | Approved with a rule: the luxuries it lends count as loaned and cannot be traded. |
+| Scientific 1, The Royal Tutors | "sure" | Approved. |
+| Scientific 2, The Assay | "the current effect is more fun i think." and "see above, veto" | Rejected. The Assay stays as it is. |
+| Scientific 3, The Curators of Works | "i like this" | Approved. |
+| Scientific 4, Illuminated Treatises | "great" | Approved. |
+| The Book of Ingenious Devices (new: unique improvements yield 50% more) | "great" and "this should be shared with expansionist i think." | Approved, shared by Scientific and Expansionist. |
+| The Scholars' Fame, "doubled if" | "sure" | Approved. |
+
+- Ruled: the Commerce changes above are not enough in scope. The user wants more significant changes to Commerce before a playtest. Open: a second, larger pass on Commerce, in `docs/plans/commerce-second-pass-2026-12-07.md`.
+- Nothing is built. The approved rows wait for one build with the Commerce pass, unless the user asks for them sooner.
