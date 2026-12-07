@@ -4712,3 +4712,29 @@ Page: https://claude.ai/artifact/6PvANAF4fLPbgVqiezxdjw (source `docs/plans/deck
 
 - Ruled: the Commerce changes above are not enough in scope. The user wants more significant changes to Commerce before a playtest. Open: a second, larger pass on Commerce, in `docs/plans/commerce-second-pass-2026-12-07.md`.
 - Nothing is built. The approved rows wait for one build with the Commerce pass, unless the user asks for them sooner.
+
+### Commerce, second pass: the user's comments (2026-12-07)
+
+Page: https://claude.ai/artifact/9793yuCwL73Z3hcqjLMioa (source `docs/plans/commerce-second-pass-2026-12-07.md`). 21 threads. The user in chat: "ok commented on the commerce pass. keep my determinations for now, let's try to flesh out the rest of the builds that are partial. Luxuries, the sea, the treasury, the gold buildings, could all use some attention. You can just propose a bunch of ideas and i can filter through them"
+
+| Where | The user's words | Reading |
+|---|---|---|
+| Trading posts, the 20 turns to establish | "lets turn this down to maximum of (10 turns, how long a caravan takes to pave the road there)" | Ruled: a post is established after 10 turns, or after the time the caravan takes to pave the road there, whichever is longer. |
+| Trading posts, the base reward (+2 gold a turn) | "+2 gold gets quickly outscaled. Let's have it yield +1 gold, plus 50% of what the city connection gold would be between the two cities." | Ruled: an established post pays +1 gold a turn plus half of what a city connection between the two towns would pay. Sight of the town is not ruled. |
+| Trading posts, the interface | "let's have trading posts appear as an element over the cities on the map, and hovering a city would show whether a city has a trading post, or the number of turns until it gets one, along with what the trading post supplies in gold." | Ruled: a post shows as an element over its town on the map. The hover on a town says if it has a post or how many turns remain, and the gold the post supplies. |
+| Direction 2, bought buildings marked as bought | "yeah this is needed for that new card change, i think this is a good change." | Approved. |
+| The Common Road | "lets make this 4 turns, for now." | Ruled: establishing a post grants science and culture equal to four turns of gold income. |
+| Houses of Account (40 merchant renown at a post established) | "sure" | Approved. |
+| The Caravan Masters | "great" | Approved. |
+| The Tea Horse Road | "i like the old card too, let's make the proposed a new card: \"each trading post gives +1 gold and +1 culture for every 10 hexes between it and your capital\"" | Ruled: The Tea Horse Road stays. A new card pays +1 gold and +1 culture for every 10 hexes between each post and the capital. It needs a name. |
+| The Exchange | "great" | Approved. |
+| The Treaty Ports | "great" | Approved. |
+| The Free Ports | "lets change this: your trading posts give 50% more yields, doubled in coastal towns." | Ruled as written. |
+| The Capitulations | "this only applies if the foreign town has an improved luxury you lack, right? or does it apply regardless" then "if the latter, this is way too strong" | A question. Fact (the row's note and `resourceEffects.ts`): a town lends only a luxury it has improved, that the empire does not hold and that no other post already brings. So the move to band 2 stands. |
+| The Staple Right | "too strong. Let's rework: gain +4 gold and +3 gold for every duplicate luxury you hold. (nothing to do with trading posts, but this card could use a buff)." | Ruled: no post clause. It pays for every duplicate copy, not for each kind held twice. Read as +4 gold and +3 culture; the second "gold" is taken as a slip, to confirm. |
+| Commercial Education | "this adds tedium, i like the old effect better." | Rejected. The card stays (gold buildings provide +3 science). |
+| Private Patronage | "how about: purchasing a building grants +3 gold and +3 science in that city for 10 turns. stacks from further purchases." | Ruled as written. |
+| The Cloth Halls, The Nest Egg, The Estate Lands, The Tiraz, The Salt Pans, The Periplus | "great", "good" | Confirmed as ruled before. |
+
+- Ruled: these stand "for now". Nothing is built yet.
+- Open: ideas for the partial builds of Commerce (luxuries, the sea, the treasury, gold buildings), many of them, for the user to filter. In `docs/plans/commerce-ideas-2026-12-07.md`.
