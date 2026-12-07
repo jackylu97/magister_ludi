@@ -4680,3 +4680,9 @@ The user, 2026-12-03: "i'm toying with another mechanic: having some way for the
 
 - Open: a map of each deck (what each card raises, what it reads, which cards are standing yields with no link), Commerce and Scientific first, with proposals to turn some standing yields into acts, goals or moments. In `docs/plans/deck-map-2026-12-03.md`. Nothing is built.
 - Not ruled: how a seat moves to the next tier. Ideas on the table: a pass counts double; a number of passes is needed to open a tier (the user's example: three passes for tier 4). The user is still deciding.
+
+### Deck maps for every deck, read by "builds" (2026-12-07)
+
+The user, 2026-12-07: "could you do the same pass across all decks? I'm worried the game is mostly just stacking bonuses, but the cards don't significantly change the player's play pattern. My goal is that many of the mechanics in their deck all have a satisfying 'build' like great people currently do in the magisterial deck. What do you think?"
+
+- Open: maps for Dominion, Expansionist, Devotion and Magisterial in the form of `docs/plans/deck-map-2026-12-03.md`, and for all six decks a reading by builds. A build is a mechanic with the parts that great people have: a supply the player grows, an act the player takes, a place or object on the map or the council, a reward, and cards that widen and multiply it. Files: `docs/plans/deck-map-dominion-expansionist-2026-12-07.md`, `docs/plans/deck-map-devotion-magisterial-2026-12-07.md`, and a section "Builds" added to the map of 2026-12-03. Nothing is built.
