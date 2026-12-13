@@ -47,9 +47,9 @@ def legionary():
     with pose(shift(0,-.009,0) @ M.Diagonal(V((1,1.18,1,1)))):
         court.wrap('device','wool recess',1.344,1.474,.223,slope=.024)
     helmet(skin,-7,'pewter','gilt edge',style='legion',crest='device')
-    grip=rot('X',161) @ rot('Y',-14)
-    p=hand(-1,(-.312,.071,1.106),(-.414,-.214,1.043),skin,bracer='cordovan',grip=grip @ rot('X',180))
-    blade(p,grip,.477,broad=.085,guard=.105,lower=.15,yaw=-47)
+    grip=rot('X',6) @ rot('Y',-4)
+    p=hand(-1,(-.32,.05,1.105),(-.427,-.223,1.196),skin,bracer='cordovan',grip=grip)
+    blade(p,grip,.477,broad=.085,guard=.105,lower=.15,yaw=57)
     q=hand(1,(.28,.02,1.11),(.359,-.236,.988),skin)
     rectangle(q)
 
