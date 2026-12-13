@@ -17,8 +17,8 @@ const firstAge = [
 ];
 
 const infantry = [
-  ['warrior',6,4,-8], ['swordsman',7,4,-10], ['legionary',8,4,-17], ['longswordsman',9,4,9],
-  ['conscript',6,5,13], ['hypaspist',7,5,-14], ['eagleWarrior',8,5,-14], ['condottiere',9,5,-9],
+  ['warrior',6,4,-13], ['swordsman',7,4,-23], ['legionary',8,4,-17], ['longswordsman',9,4,-10],
+  ['conscript',6,5,25], ['hypaspist',7,5,-16], ['eagleWarrior',8,5,-21], ['condottiere',9,5,-9],
   ['fireLance',6,6,-11], ['arquebusier',7,6,7], ['janissary',8,6,-14], ['companyGuard',9,6,-14],
 ];
 

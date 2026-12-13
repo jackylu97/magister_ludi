@@ -38,15 +38,18 @@ def outfit(key,skin,*,hem=.605,body='field',boots=False,legs='felt',guard=None,
     woven.neck(skin)
     woven.smock(hem,width,body,'device' if body=='field' else 'field',slope,.01)
 
-def hand(side,elbow,target,cloth,glove=None,*,band=None,bracer=None,pitch=0):
+def hand(side,elbow,target,cloth,glove=None,*,band=None,bracer=None,pitch=0,grip=None):
     p=travel.arm(side,elbow,target,cloth,band)
     if bracer:
         start=V(elbow)
         axis=(start-V((side*.163,.002,1.421))).cross(p-start)
+        cuff=1-.106/(p-start).length if grip is not None else .82
         sweep('Vambrace',[(start.lerp(p,t),r) for t,r in
-              [(.17,.064),(.227,.071),(.275,.07),(.728,.055),(.82,.053)]],bracer,9,
+              [(.17,.064),(.227,.071),(.275,.07),(cuff-.092,.055),(cuff,.053)]],bracer,9,
               ['shoe','old brass',bracer,'old brass'],ref=axis)
-    court.palm(p,side*11,side,glove or cloth,pitch)
+    if grip is None:court.palm(p,side*11,side,glove or cloth,pitch)
+    else:
+        with pose(about(p,grip)):court.palm(p,0,side,glove or cloth)
     return p
 
 def cape(colour,hem,drift=.04,width=.351,trim=None):
@@ -148,8 +151,9 @@ def helmet(skin,turn=0,metal='burnished',edge='bright brass',*,style='open',cres
                       (.153,1.72,.013)]],edge,6,ref=(1,0,0))
 
 
-def blade(p,angle,reach,*,broad=.069,guard=.148,curve=0,lower=.218,metal='tin',edging='silver',yaw=0):
-    with pose(M.Translation(p) @ rot('Y',angle) @ rot('Z',yaw)):
+def blade(p,grip,reach,*,broad=.069,guard=.148,curve=0,lower=.218,metal='tin',edging='silver',yaw=0):
+    if isinstance(grip,(int,float)):grip=rot('Y',grip)
+    with pose(M.Translation(p) @ grip @ rot('Z',yaw)):
         lathe('Leather handhold',[(-lower,.034,.034),(.139,.033,.033)],'shoe',8)
         lathe('Counterweight',[(-lower-.047,.024,.025),(-lower-.011,.053,.047),
               (-lower+.026,.04,.039)],'old brass',8,['gilt edge','old brass'])

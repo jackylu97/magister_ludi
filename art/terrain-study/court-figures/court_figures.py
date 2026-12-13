@@ -5,19 +5,22 @@ from carving import (V,M,begin,plinth,pose,shift,rot,about,lathe,panel,pin,
 import woven_figures as woven
 import tailored_figures as court
 import procession as team
-from travellers_figures import worker,settler,shawl,hood,alternate_inks
+from travellers_figures import worker as traveller_worker,settler,shawl,hood,alternate_inks
 from court_kit import outfit,hand,cape,blade
 from draped_figures import scale
 
 height=2.7
 unit=1.83
 aim=1.198
-views=dict(worker=-14,settler=-8,trader=-48,rihlaCaravan=-55,
+views=dict(worker=31,settler=-8,trader=-48,rihlaCaravan=-55,
            prophet=-12,apostle=12,inquisitor=-12,greatPerson=11,
            greatPersonArtist=-17,greatPersonEngineer=-5,greatPersonMerchant=19,greatPersonGeneral=-8,
            catapult=-58,trebuchet=-64,hwacha=-44,basilisk=-54)
 ranks={k:list(views)[4*i:4*i+4] for i,k in enumerate(['civilians','faith','laurels','siege'])}
 layout=list(ranks.values())
+
+def worker():
+    traveller_worker(ready=True)
 
 def block(name,x,y,z,w,d,h,mat,edge=None):
     panel(name,[(x+a*w,y+b*d,z-h) for a,b in [(-1,-1),(-1,1),(1,1),(1,-1)]],

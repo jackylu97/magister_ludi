@@ -3,12 +3,25 @@ from math import pi, sin, cos
 from carving import V,M,pose,shift,rot,about,pin,lathe,panel,fabric,sections,sweep
 import woven_figures as woven
 import tailored_figures as court
-from travellers_figures import warrior, shawl, alternate_inks
+from travellers_figures import warrior_dress, shawl, alternate_inks
+import bronze_figures as bronze
+from draped_figures import scale
 from court_kit import (outfit,hand,helmet,cape,pauldrons,cuirass,blade,roundel,
                        rectangle,tabs)
 
-views={'warrior':-8,'swordsman':-10,'legionary':-17,'longswordsman':9}
+views={'warrior':-13,'swordsman':-23,'legionary':-17,'longswordsman':-10}
 ranks={'line':list(views)}
+
+def warrior():
+    skin='ochre'
+    bronze.base('warrior',skin,(-.155,-.055,-17),(.148,.056,15))
+    warrior_dress(skin)
+    p=hand(-1,(-.317,.006,1.091),(-.433,-.224,1.237),skin,band='device',
+           grip=rot('X',7) @ rot('Y',-16))
+    with pose(about(p,rot('X',15) @ rot('Y',3) @ scale(.944,.944,.967))):
+        court.club(p)
+    hand(1,(.293,.01,1.101),(.305,-.114,.845),skin,band='device')
+    bronze.finish('warrior')
 
 def swordsman():
     skin='honey'
@@ -18,8 +31,9 @@ def swordsman():
                  (.158,-.145,1.055),(.184,-.116,.968)],.023,'russet',1)
     shawl('field',pinch=-.84,cloak=.64)
     helmet(skin,-5,'oiled bronze','gilt edge')
-    p=hand(-1,(-.306,-.035,1.095),(-.406,-.243,1.169),skin,bracer='calfskin')
-    blade(p,-23,.599,broad=.082,metal='burnished',edging='bright brass',yaw=13)
+    grip=rot('X',12) @ rot('Y',-13)
+    p=hand(-1,(-.313,.038,1.083),(-.389,-.22,1.167),skin,bracer='calfskin',grip=grip)
+    blade(p,grip,.599,broad=.082,metal='burnished',edging='bright brass',yaw=67)
     q=hand(1,(.287,.019,1.132),(.38,-.215,1.011),skin)
     roundel(q,.323,36,design='rays')
 
@@ -33,8 +47,9 @@ def legionary():
     with pose(shift(0,-.009,0) @ M.Diagonal(V((1,1.18,1,1)))):
         court.wrap('device','wool recess',1.344,1.474,.223,slope=.024)
     helmet(skin,-7,'pewter','gilt edge',style='legion',crest='device')
-    p=hand(-1,(-.33,-.029,1.124),(-.364,-.194,.929),skin,bracer='cordovan')
-    blade(p,-153,.477,broad=.085,guard=.105,lower=.15,yaw=-17)
+    grip=rot('X',161) @ rot('Y',-14)
+    p=hand(-1,(-.312,.071,1.106),(-.414,-.214,1.043),skin,bracer='cordovan',grip=grip @ rot('X',180))
+    blade(p,grip,.477,broad=.085,guard=.105,lower=.15,yaw=-47)
     q=hand(1,(.28,.02,1.11),(.359,-.236,.988),skin)
     rectangle(q)
 
@@ -50,14 +65,15 @@ def longswordsman():
     lathe('Hip plate',[(.846,.268,.216),(.874,.27,.219),(.966,.23,.202),
                         (.99,.246,.2),(1.019,.207,.162)],'cold steel',14,
           ['tin','cold steel','tin','cold steel'])
-    p=hand(-1,(-.365,-.036,1.132),(-.158,-.344,1.207),'gunmetal','cold steel',
-           bracer='pewter',pitch=6)
-    q=p+rot('Y',-33).to_3x3() @ V((0,0,-.189))
-    hand(1,(.309,-.096,1.081),q,'gunmetal','cold steel',bracer='pewter',pitch=13)
-    blade(p,-33,.927,guard=.208,lower=.311,broad=.076,yaw=-6)
+    grip=rot('X',13) @ rot('Y',-27)
+    p=hand(-1,(-.363,-.022,1.097),(-.187,-.366,1.162),'gunmetal','cold steel',
+           bracer='pewter',grip=grip)
+    q=p+grip.to_3x3() @ V((0,0,-.189))
+    hand(1,(.259,-.153,1.085),q,'gunmetal','cold steel',bracer='pewter',grip=grip)
+    blade(p,grip,.927,guard=.208,lower=.311,broad=.076,yaw=52)
 
 
-views.update(conscript=13,hypaspist=-14,eagleWarrior=-14,condottiere=-9)
+views.update(conscript=25,hypaspist=-16,eagleWarrior=-21,condottiere=-9)
 ranks['variants']=['conscript','hypaspist','eagleWarrior','condottiere']
 
 def conscript():
@@ -78,8 +94,9 @@ def conscript():
             panel('Loose fringe',[(-.127,-.071,1.736),(.002,-.17,1.786),(.09,-.102,1.743),
                   (-.023,-.161,1.696),(-.088,-.134,1.666)],(0,.053,0),'locks')
     hand(-1,(-.306,-.035,1.122),(-.356,-.123,.874),skin,band='russet')
-    p=hand(1,(.304,.02,1.087),(.223,-.25,.918),skin,band='device')
-    blade(p,65,.455,broad=.058,guard=.105,lower=.151,yaw=14)
+    grip=rot('X',19) @ rot('Y',23)
+    p=hand(1,(.313,.04,1.072),(.354,-.211,1.039),skin,band='device',grip=grip)
+    blade(p,grip,.455,broad=.058,guard=.105,lower=.151,yaw=-63)
 
 def hypaspist():
     skin='honey'
@@ -89,8 +106,9 @@ def hypaspist():
     tabs('buckskin','linen shade',.747)
     court.wrap('field','fold',1.439,1.477,.208,slope=.027)
     helmet(skin,-22,'oiled bronze','bright brass',crest='field')
-    p=hand(-1,(-.294,.002,1.132),(-.368,-.232,.927),skin,bracer='burnished')
-    blade(p,-144,.482,curve=-.14,guard=.094,lower=.147,yaw=27)
+    grip=rot('X',157) @ rot('Y',-10)
+    p=hand(-1,(-.302,.07,1.103),(-.408,-.238,1.057),skin,bracer='burnished',grip=grip @ rot('X',180))
+    blade(p,grip,.482,curve=-.14,guard=.094,lower=.147,yaw=-53)
     q=hand(1,(.323,.023,1.131),(.286,-.281,1.086),skin)
     roundel(q,.416,32,colour='device',trim='field',design='suns')
 
@@ -120,8 +138,9 @@ def eagleWarrior():
             with pose(shift(0,.091,1.73) @ rot('Y',i*18) @ rot('X',-33)):
                 lathe('Crown feather',[(0,.03,.026),(.235,.064,.029),(.303,.054,.024),
                       (.396-.012*abs(i),.012,.007)],'device',6,['device','field','device'])
-    p=hand(-1,(-.341,-.046,1.088),(-.393,-.264,1.175),skin,band='field')
-    with pose(M.Translation(p) @ rot('Y',-16) @ rot('Z',28)):
+    grip=rot('X',11) @ rot('Y',-14)
+    p=hand(-1,(-.316,.031,1.098),(-.414,-.24,1.202),skin,band='field',grip=grip)
+    with pose(M.Translation(p) @ grip @ rot('Z',60)):
         lathe('Carved paddle',[(-.19,.038,.04),(.135,.037,.04),(.235,.091,.044),
               (.646,.104,.043),(.673,.085,.037)],'cedar',8,
               ['russet','wheat gold','cedar','old brass'])
@@ -283,8 +302,9 @@ def companyGuard():
               (-.055,-.201,1.282),(.075,-.196,1.155),(.15,-.148,1.056)]]
         fabric('Cross belt',row,(0,.025,0),'field')
     court.wrap('field','fold',1.436,1.507,.169,slope=.018)
-    p=hand(-1,(-.34,-.022,1.089),(-.42,-.242,1.1),'device',skin,band='old brass')
-    blade(p,-17,.678,broad=.059,curve=.221,lower=.151,yaw=18)
+    grip=rot('X',17) @ rot('Y',-16)
+    p=hand(-1,(-.312,.049,1.076),(-.387,-.234,1.084),'device',skin,band='old brass',grip=grip)
+    blade(p,grip,.678,broad=.059,curve=.221,lower=.151,yaw=55)
     hand(1,(.34,.001,1.076),(.322,-.127,.844),'device',skin,band='old brass')
     court.wallet(.172,-.116,.971,28,1.121)
 

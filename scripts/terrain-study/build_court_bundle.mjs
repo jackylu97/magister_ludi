@@ -22,8 +22,8 @@ const loader = new GLTFLoader();
 // The studio views, in degrees. The GLB local forward direction differs from the old pieces.
 const views = {
   infantry: {
-    warrior: -8, swordsman: -10, legionary: -17, longswordsman: 9, fireLance: -11, arquebusier: 7,
-    conscript: 13, hypaspist: -14, eagleWarrior: -14, condottiere: -9, janissary: -14, companyGuard: -14,
+    warrior: -13, swordsman: -23, legionary: -17, longswordsman: -10, fireLance: -11, arquebusier: 7,
+    conscript: 25, hypaspist: -16, eagleWarrior: -21, condottiere: -9, janissary: -14, companyGuard: -14,
   },
   foot: {
     spearman: -13, phalanx: -17, spearWall: -8, pikeman: 10, sparabara: -14, scout: 14,
@@ -35,7 +35,7 @@ const views = {
     gendarme: -52, mandekalu: -56, leonardosKnight: -53, warElephant: -52, ballistaElephant: -57,
   },
   court: {
-    worker: -14, settler: -8, trader: -48, rihlaCaravan: -55, prophet: -12, apostle: 12, inquisitor: -12,
+    worker: 31, settler: -8, trader: -48, rihlaCaravan: -55, prophet: -12, apostle: 12, inquisitor: -12,
     greatPerson: 11, greatPersonArtist: -17, greatPersonEngineer: -5, greatPersonMerchant: 19, greatPersonGeneral: -8,
     catapult: -58, trebuchet: -64, hwacha: -44, basilisk: -54,
   },

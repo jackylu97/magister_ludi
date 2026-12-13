@@ -41,9 +41,10 @@ def short_brim(skin):
                      ['rush shadow','rush shadow','rush lip','woven rush',
                       'device','woven rush','woven rush','rush lip'])
 
-def upright_pick(p):
-    # Keep daylight between the hat and the inner tip from the map camera.
-    with pose(M.Translation(p) @ rot('Z',9) @ rot('Y',13) @ rot('X',-3)):
+def upright_pick(p,*,frame=None):
+    # The wrist and the pick can share one frame, with the brim clear of the tip.
+    if frame is None:frame=rot('Z',9) @ rot('Y',13) @ rot('X',-3)
+    with pose(M.Translation(p) @ frame):
         lathe('Ash haft',[(-.592,.041,.041),(-.56,.036,.036),(-.159,.032,.032),
               (.48,.036,.036),(.584,.043,.043),(.683,.04,.04)],
               'buff',9,['bark','cedar','buff','cedar','buff'])
@@ -67,18 +68,26 @@ def upright_pick(p):
 
 arm=partial(bronze.limb,bent=True)
 
-def worker():
+def worker(*,ready=False):
     skin='ochre'
     bronze.base('worker',skin,(-.148,-.041,-21),(.158,.034,16))
     woven.work_clothes(skin,raised=True)
     short_brim(skin)
     court.wallet(-.168,-.119,.943,-21,.884)
     p=arm(-1,(-.298,.004,1.126),(-.327,-.082,.906),skin)
-    q=arm(1,(.340,-.054,1.143),(.487,-.212,1.316),skin,'device')
-    court.palm(p,-12,-1,skin)
-    court.palm(q,13,1,skin,-3)
-    court.pail(p)
-    upright_pick(q)
+    if ready:
+        q=arm(1,(.306,.043,1.111),(.397,-.193,1.266),skin,'device')
+        wrist=rot('Y',7) @ rot('X',4)
+        court.palm(p,-12,-1,skin)
+        with pose(about(q,wrist)):court.palm(q,0,1,skin)
+        court.pail(p)
+        upright_pick(q,frame=wrist @ rot('Z',101))
+    else:
+        q=arm(1,(.340,-.054,1.143),(.487,-.212,1.316),skin,'device')
+        court.palm(p,-12,-1,skin)
+        court.palm(q,13,1,skin,-3)
+        court.pail(p)
+        upright_pick(q)
     bronze.finish('worker')
 
 def travelling_pack():

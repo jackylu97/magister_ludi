@@ -4,7 +4,9 @@
 
 [Browse all 55 figures](roster.html) · [Infantry board review](infantry.html)
 
-The four collections cover all 51 non-naval entries in [the unit data](../../../data/units.json). The Scholar uses `greatPerson.glb`. The Artist, Engineer, Merchant and General have separate sculpts under that same game ID. The seven figures from the seventh pass retain their original meshes and colours. The other 48 figures are new.
+The four collections cover all 51 non-naval entries in [the unit data](../../../data/units.json). The Scholar uses `greatPerson.glb`. The Artist, Engineer, Merchant and General have separate sculpts under that same game ID. Five of the seven figures from the seventh pass retain their original meshes and colours. The Worker and Warrior have revised poses. The other 48 figures are new.
+
+Compare the previous poses (top) with the revised poses (bottom) from the [board angle](stance/board-angle.png) or [front](stance/front.png). The [four related infantry variants](stance/variants.png) use the same updated wrist and elbow poses.
 
 | Collection | Models | Studio | Back | Overhead | Alternate colours | Editable scene |
 | --- | ---: | --- | --- | --- | --- | --- |
@@ -27,7 +29,7 @@ To rebuild a collection, run `blender -b -t 2 --factory-startup --python-exit-co
 
 The front lineup and the editable scene place the two upgrade paths on the top row. Read Warrior, Swordsman, Legionary and Longswordsman first, then Fire Lance and Arquebusier. The bottom row shows Conscript, Hypaspist, Eagle Warrior, Condottiere, Janissary and Company Guard. The [unit catalogue](../../../src/terrainStudy/unitCatalog.js) puts the Spearman family under anti-cavalry.
 
-The Warrior is the seventh study’s model. The 11 new pieces share its pivot, base, scale and paint channels. Each export is a single mesh. The [painted board](infantry/board.png) uses three rows of four to match the named groups in the review. [Pachacuti’s colours](infantry/alternate.png) provide a second check on team visibility. The [small view](infantry/scale.png) keeps the pixels per hex of the [full starting view](infantry/start.png).
+The 12 figures share the seventh study’s pivot, base, scale and paint channels. Each export is a single mesh. The [painted board](infantry/board.png) uses three rows of four to match the named groups in the review. [Pachacuti’s colours](infantry/alternate.png) provide a second check on team visibility. The [small view](infantry/scale.png) keeps the pixels per hex of the [full starting view](infantry/start.png).
 
 Run `blender -b -t 2 --factory-startup --python-exit-code 1 -P build.py -- infantry deliver` from here. Replace `deliver` with `sheet` to preview all twelve, or `swordsman legionary test angles` to check two figures. The included review opens offline. To regenerate its board photographs use `/art/terrain-study/court-figures/infantry.html?render` on a Vite development server.
 
