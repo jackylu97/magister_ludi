@@ -13,7 +13,9 @@ The four collections cover all 51 non-naval entries in [the unit data](../../../
 | Mounted and chariots | 15 | [Front](mounted/lineup.png) | [Back](mounted/reverse.png) | [50°](mounted/above.png) | [Pachacuti](mounted/pachacuti.png) | [Blender](mounted/court.blend) |
 | Civilians, religion, Great People and siege | 16 | [Front](court/lineup.png) | [Back](court/reverse.png) | [50°](court/above.png) | [Pachacuti](court/pachacuti.png) | [Blender](court/court.blend) |
 
-Open `roster.html` offline to switch views and download individual GLBs. The exports are static, with a centred ground pivot, vertex colours and a `_TINT` attribute for player colours. Only the infantry review includes the entire group on staged terrain. The playable build and ships are unchanged.
+Open `roster.html` offline to switch views and download individual GLBs. The exports are static, with a centred ground pivot, vertex colours and a `_TINT` attribute for player colours. Only the infantry review includes the entire group on staged terrain. The painted board uses the new land roster. Ships and embarked units keep their existing hulls.
+
+After exporting models, run `node scripts/terrain-study/build_court_bundle.mjs` from the repository root. The command bakes player colours, contact points, the pose and badge clearance at the game camera angle. It also writes the compressed file that the game loads. Run it with `--check` to verify the file. Rebuild after changing camera elevation or badge dimensions. If the file cannot load, the game uses the previous pieces.
 
 To rebuild a collection, run `blender -b -t 2 --factory-startup --python-exit-code 1 -P build.py -- foot deliver` in this directory with Blender 4.5. The four sets of arguments after `--` are `infantry deliver`, `foot deliver`, `mounted album` and `court album`. Use `export` instead of `deliver` or `album` to save just the models and scene.
 
@@ -27,7 +29,7 @@ The front lineup and the editable scene place the two upgrade paths on the top r
 
 The Warrior is the seventh study’s model. The 11 new pieces share its pivot, base, scale and paint channels. Each export is a single mesh. The [painted board](infantry/board.png) uses three rows of four to match the named groups in the review. [Pachacuti’s colours](infantry/alternate.png) provide a second check on team visibility. The [small view](infantry/scale.png) keeps the pixels per hex of the [full starting view](infantry/start.png).
 
-Run `blender -b -t 2 --factory-startup --python-exit-code 1 -P build.py -- infantry deliver` from here. Replace `deliver` with `sheet` to preview all twelve, or `swordsman legionary test angles` to check two figures. The included review opens offline. To regenerate its board photographs use `/art/terrain-study/court-figures/infantry.html?render` on a Vite development server. The game continues to load the existing roster.
+Run `blender -b -t 2 --factory-startup --python-exit-code 1 -P build.py -- infantry deliver` from here. Replace `deliver` with `sheet` to preview all twelve, or `swordsman legionary test angles` to check two figures. The included review opens offline. To regenerate its board photographs use `/art/terrain-study/court-figures/infantry.html?render` on a Vite development server.
 
 ## Seventh pass · Cloth and silhouettes
 

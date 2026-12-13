@@ -26,7 +26,7 @@ export interface PaintedUnitModel {
   readonly contacts: [number, number, number][];
   readonly yaw: number;
   readonly waterborne?: boolean;
-  /** True for a north-star model: some of its vertices take the seat's second colour. */
+  /** Some of the vertices take the seat's second colour. */
   readonly trimmed?: boolean;
 }
 
@@ -83,7 +83,10 @@ export class PaintedUnitKit {
   private readonly materials = new Map<number, MeshStandardMaterial>();
   private disposed = false;
 
-  constructor(private readonly registerMaterial: RegisterMaterial) {}
+  constructor(private readonly registerMaterial: RegisterMaterial, figures?: ReadonlyMap<string, PaintedUnitModel>) {
+    // The game supplies the land figures. Review pages can still request the original pieces.
+    if (figures) for (const [key, model] of figures) this.models.set(key, model);
+  }
 
   resolve(unit: UnitArtState, terrain?: TerrainId): PaintedUnitModel | null {
     if (this.disposed || !implementedTypes.has(unit.type)) return null;

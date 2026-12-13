@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+// @ts-expect-error Node is supplied by the test runner, outside the browser target.
+import { readFileSync } from 'node:fs';
+import { COURT_BUNDLE_URL, loadCourtFigures } from '../../src/render3d/courtFigures';
 import { Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, OrthographicCamera, Quaternion, Scene } from 'three';
 import { BoardGeometry, unitSculpt } from '../../src/render3d/board3d';
 import { MoveAnimations3D } from '../../src/render3d/animation3d';
@@ -12,7 +15,7 @@ import { UNIT_REVIEW_PEOPLE } from '../../src/flairGallery/unitsFixture';
 import { FAMILIES } from '../../src/sim/greatPeopleData';
 import { createMap } from '../../src/sim/map';
 import { createUnit } from '../../src/sim/state';
-import { UNIT_TYPE_IDS } from '../../src/sim/unitData';
+import { isNaval, unitDef, UNIT_TYPE_IDS } from '../../src/sim/unitData';
 import { VISIBLE, resetVisibility } from '../../src/sim/visibility';
 import type { FallenUnit } from '../../src/ui/mapView';
 import { newGame } from '../sim/newGameHelpers';
@@ -37,7 +40,7 @@ interface MotionHarness {
 }
 
 /** Exercise the real mesh builders without creating a WebGL context. */
-function fixture(painted: boolean) {
+function fixture(painted: boolean, figures?: Awaited<ReturnType<typeof loadCourtFigures>>) {
   const state = newGame({ seed: 11, sizeName: 'duel', players: [
     { name: 'Viewer', color: '#294979', isHuman: true },
     { name: 'Owner', color: '#8b2635', secondary: '#e0b21a', isHuman: true },
@@ -49,7 +52,7 @@ function fixture(painted: boolean) {
   const unit = createUnit(state, 1, 'warrior', 4, 3);
   const geometry = new BoardGeometry();
   const materials = new MaterialLibrary(VIEW3D.look.rampSteps, VIEW3D.palette.ink!);
-  const kit = painted ? new PaintedUnitKit(() => undefined) : null;
+  const kit = painted ? new PaintedUnitKit(() => undefined, figures) : null;
   const layer = new UnitLayer(), outlines = new Map<number, MeshBasicMaterial>();
   const walkers = new Map<number, Group>(), fallers = new Map<number, Group>();
   const camera = new OrthographicCamera(), scene = new Scene();
@@ -71,6 +74,60 @@ function fixture(painted: boolean) {
 }
 
 describe('unit motion uses the resting art and pigments', () => {
+  it('uses the shipped court figures on land, including each profession, and the original hulls at sea', async () => {
+    const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(readFileSync('public' + COURT_BUNDLE_URL)));
+    const figures = await loadCourtFigures();
+    expect(figures).toBeDefined();
+    const f = fixture(true, figures);
+    const boat = f.kit!.resolve(f.unit, 'coast');
+    for (const type of UNIT_TYPE_IDS) {
+      const unit = { type };
+      const model = f.kit!.resolve(unit)!;
+      if (isNaval(unitDef(type))) {
+        expect(model.waterborne).toBe(true);
+        expect(model).not.toBe(boat);
+        continue;
+      }
+      expect(f.kit!.resolve(unit, 'ocean')).toBe(boat);
+      expect(model).toBe(figures!.get(type === 'greatPerson' ? 'greatPerson:scholar' : type));
+    }
+    for (const family of FAMILIES) {
+      const model = f.kit!.resolve({ type: 'greatPerson', person: UNIT_REVIEW_PEOPLE[family] });
+      expect(model).toBe(figures!.get('greatPerson:' + family));
+    }
+    for (const [key, model] of figures!) {
+      const { geometry } = model;
+      expect(geometry.userData.paintedUnitAsset).toBe(key);
+      expect(geometry.boundingBox!.min.y).toBe(0);
+      expect(model.height).toBeGreaterThanOrEqual(geometry.boundingBox!.max.y);
+      expect(model.radius).toBeLessThan(.7);
+      expect(model.contacts.length).toBeGreaterThan(4);
+      expect(model.trimmed).toBe(true);
+      for (const attr of ['normal', 'color', 'uv', 'paintedOwner']) {
+        expect(geometry.getAttribute(attr).count).toBe(geometry.getAttribute('position').count);
+      }
+    }
+    f.build();
+    const warrior = figures!.get('warrior')!.geometry;
+    expect(f.layer.group.children.some(o => o instanceof InstancedMesh && o.geometry === warrior)).toBe(true);
+    f.runtime.spawnWalker(f.unit.id);
+    expect((f.walkers.get(f.unit.id)!.children[0]!.children[0] as Mesh).geometry).toBe(warrior);
+    f.runtime.clearWalkers();
+    f.runtime.spawnFaller({ ...f.unit });
+    expect((f.fallers.get(f.unit.id)!.children[0]!.children[0] as Mesh).geometry).toBe(warrior);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('can still use the procedural pieces if a court download fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const figures = await loadCourtFigures();
+    expect(figures).toBeUndefined();
+    const f = fixture(true, figures);
+    expect(f.kit!.resolve(f.unit)!.geometry.userData.paintedUnitAsset).toBe('warrior');
+  });
+
   it('hides inspection badges in resting and moving passes, removes their hit targets, and restores them', () => {
     const f = fixture(true), material = new MeshBasicMaterial();
     for (const grid of f.state.visibility) grid.fill(VISIBLE);

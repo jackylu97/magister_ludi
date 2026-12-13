@@ -24,6 +24,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
+import { encode } from './encode_geometry_bundle.mjs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   SETTLEMENT_ASSET_NAMES, SETTLEMENT_BUNDLE_VERSION, bakeSettlementScene,
@@ -47,16 +48,6 @@ async function prepareFromGlb() {
     kit[name] = bakeSettlementScene(gltf.scene, name);
   }
   return kit;
-}
-
-function encode({ header, chunks, bytes }) {
-  const json = Buffer.from(JSON.stringify(header), 'utf8');
-  const headStart = Buffer.alloc(8);
-  headStart.write('MLAB', 0, 'ascii'); headStart.writeUInt32LE(json.length, 4);
-  const pad = Buffer.alloc((4 - ((8 + json.length) % 4)) % 4);
-  const data = Buffer.concat(chunks.map(chunk => Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength)));
-  assert.equal(data.length, bytes, 'bundle data length disagrees with the header');
-  return Buffer.concat([headStart, json, pad, data]);
 }
 
 /** A bundle that does not reproduce the live loader is worse than no bundle. */
