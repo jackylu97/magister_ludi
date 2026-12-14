@@ -8,7 +8,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { foundCityAt, ownedTiles, refreshCityDerived } from '../../src/sim/cities';
-import { type Tile, raiseImprovement } from '../../src/sim/map';
+import { applyCommand } from '../../src/sim/commands';
+import { claimDiscoveryAt } from '../../src/sim/discoveries';
+import { type Tile, getTileAt, raiseImprovement } from '../../src/sim/map';
 import { type City, type GameState, addBuilding, bumpRevision, citiesOf, playerById } from '../../src/sim/state';
 import { describeCard, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
 import { DECK_IDS, ORDER_IDS, type OrderId, SMALL_SET_ORDER_IDS, isOrderId, orderDef } from '../../src/sim/statecraftData';
@@ -16,6 +18,7 @@ import { foldEmpireRates } from '../../src/sim/yields/empire';
 import { explainTileYield, yieldContextFor } from '../../src/sim/yields/hex';
 import { foldCity } from '../../src/sim/yields/town';
 import { at, bareState } from './improvementHelpers';
+import { game as startedGame } from './statecraftHelpers';
 import { recordedGame } from './recordedGameHelpers';
 
 function slot(state: GameState, playerId: number, id: OrderId): void {
@@ -230,5 +233,23 @@ describe('the rule cards of the small set', () => {
     expect(townPays(state, city, 'commissionTheHanseTowns', 'culture')).toBe(2);
     slot(state, 0, 'theTwiceToldCharter');
     expect(townPays(state, city, 'commissionTheHanseTowns', 'culture')).toBe(4);
+  });
+});
+
+describe('the Devotion cards of the small set', () => {
+  it('The Roadside Altars pays faith and gold when a discovery is claimed', () => {
+    const g = startedGame(37);
+    const player = g.state.players[0]!;
+    slot(g.state, 0, 'theRoadsideAltars');
+    const unit = g.state.units.find((u) => u.ownerId === 0)!;
+    const tile = getTileAt(g.state.map, unit.col, unit.row)!;
+    tile.discovery = 'ruins';
+    const offer = claimDiscoveryAt(g.state, unit, tile)!;
+    expect(offer.options.length).toBeGreaterThan(0);
+    const before = { faith: player.faithPool, gold: player.gold };
+    const result = applyCommand(g.state, { type: 'chooseDiscovery', playerId: 0, optionIndex: 0 });
+    expect(result.ok).toBe(true);
+    expect(player.faithPool - before.faith).toBeGreaterThanOrEqual(15);
+    expect(player.gold - before.gold).toBeGreaterThanOrEqual(15);
   });
 });

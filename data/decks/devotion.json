@@ -796,6 +796,7 @@
     },
     "theCreed": {
       "name": "The Creed",
+      "small": true,
       "decks": [
         "devotion"
       ],

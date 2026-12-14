@@ -3827,6 +3827,342 @@
       ],
       "small": true,
       "replaces": "theRitesCommonwealth"
+    },
+    "theVotiveStones": {
+      "name": "The Votive Stones",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "A stone was set up wherever the land gave something.",
+      "text": "Luxury and bonus resource hexes gain +1 faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "faith": 1,
+          "on": {
+            "test": "any",
+            "of": [
+              {
+                "test": "resourceKind",
+                "kind": "luxury"
+              },
+              {
+                "test": "resourceKind",
+                "kind": "bonus"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "theRoadsideAltars": {
+      "name": "The Roadside Altars",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Travellers left a coin at each one.",
+      "text": "Claiming a discovery grants 15 faith and 15 gold.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "discovery",
+          "grant": {
+            "yield": "faith",
+            "amount": 15
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "discovery",
+          "grant": {
+            "yield": "gold",
+            "amount": 15
+          }
+        }
+      ]
+    },
+    "theThankOfferings": {
+      "name": "The Thank-Offerings",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "A child was carried to the altar on its naming day.",
+      "text": "When a town grows, gain 8 faith.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "growth",
+          "grant": {
+            "yield": "faith",
+            "amount": 8
+          }
+        }
+      ]
+    },
+    "theSacredFields": {
+      "name": "The Sacred Fields",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "The first furrow was cut by the priest.",
+      "text": "Farms gain +1 faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "faith": 1,
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "farm",
+              "terraces"
+            ]
+          }
+        }
+      ]
+    },
+    "thePurification": {
+      "name": "The Purification",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "military",
+      "flavor": "The ground was washed before anyone would build on it.",
+      "text": "Clearing a barbarian camp grants 40 faith.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "camp",
+          "grant": {
+            "yield": "faith",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    "theDeepShrines": {
+      "name": "The Deep Shrines",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "A lamp burned at the mouth of every shaft.",
+      "text": "Mines and quarries gain +1 faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "faith": 1,
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "mine",
+              "quarry"
+            ]
+          }
+        }
+      ]
+    },
+    "theDailyOffice": {
+      "name": "The Daily Office",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Every decree was read out after the morning prayer.",
+      "text": "Your empire gains +2 faith for each Order you hold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "ordersHeld",
+          "to": "faith",
+          "amount": 2
+        }
+      ]
+    },
+    "theOfferingsOfGrain": {
+      "name": "The Offerings of Grain",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "What was laid on the altar fed the poor by evening.",
+      "text": "Towns gain food equal to half their faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "share",
+          "to": "food",
+          "from": "faith",
+          "percent": 50
+        }
+      ]
+    },
+    "theTempleScribes": {
+      "name": "The Temple Scribes",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The priests kept the only school.",
+      "text": "Your capital gains science equal to its faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "share",
+          "to": "science",
+          "from": "faith",
+          "percent": 100,
+          "scope": {
+            "test": "capital"
+          }
+        }
+      ]
+    },
+    "theTempleTreasury": {
+      "name": "The Temple Treasury",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The god's house was the safest place to leave silver.",
+      "text": "Towns gain gold equal to half their faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "share",
+          "to": "gold",
+          "from": "faith",
+          "percent": 50
+        }
+      ]
+    },
+    "theBlessingOfTheHouse": {
+      "name": "The Blessing of the House",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "No one slept under a new roof before the priest had walked through it.",
+      "text": "Finishing a building grants 10 faith.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "buildingCompletion",
+          "grant": {
+            "yield": "faith",
+            "amount": 10
+          }
+        }
+      ]
+    },
+    "theBlessingOfTheFields": {
+      "name": "The Blessing of the Fields",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The boundary was walked with water and song.",
+      "text": "Building an improvement grants 6 faith.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "improvementBuilt",
+          "grant": {
+            "yield": "faith",
+            "amount": 6
+          }
+        }
+      ]
+    },
+    "theForeignGods": {
+      "name": "The Foreign Gods",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Each embassy was given an altar of its own.",
+      "text": "Your capital gains +2 faith and +1 culture for each empire you have met.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "empiresMet",
+          "to": "faith",
+          "amount": 2
+        },
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "empiresMet",
+          "to": "culture",
+          "amount": 1
+        }
+      ]
     }
   }
 }
