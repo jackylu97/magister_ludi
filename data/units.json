@@ -78,7 +78,7 @@
       "glyph": "C"
     },
     "archer": {
-      "name": "Archer",
+      "name": "Slinger",
       "category": "military",
       "movement": 2,
       "sight": 2,
@@ -92,10 +92,10 @@
       "minCityPop": 0,
       "upgradesTo": "bowman",
       "modelClass": "ranged",
-      "glyph": "A"
+      "glyph": "S"
     },
     "bowman": {
-      "name": "Bowman",
+      "name": "Archer",
       "category": "military",
       "movement": 2,
       "sight": 2,
@@ -109,7 +109,7 @@
       "minCityPop": 0,
       "upgradesTo": "compositeBowman",
       "modelClass": "ranged",
-      "glyph": "M"
+      "glyph": "A"
     },
     "spearman": {
       "name": "Spearman",
@@ -735,7 +735,7 @@
       "glyph": "G"
     },
     "phalanx": {
-      "name": "Phalanx",
+      "name": "Spear Guard",
       "requiresResource": [
         "obsidian",
         "copper"
@@ -964,7 +964,7 @@
       "glyph": "G"
     },
     "slinger": {
-      "name": "Slinger",
+      "name": "Highland Slinger",
       "category": "military",
       "movement": 2,
       "sight": 2,

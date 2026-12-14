@@ -1,13 +1,11 @@
-import { UNIT_BADGE_MARKS, UNIT_BADGE_IDS } from '../../src/art/unitBadgeMarks';
+import { badgePaths, unitBadgeUri } from '../../src/art/unitBadges';
+import { UNIT_BADGE_MARKS, EXTRA_BADGE_IDS } from '../../src/art/unitBadgeMarks';
 import { describe, expect, it } from 'vitest';
 import { InstancedMesh, Matrix4, MeshBasicMaterial, type Object3D, Quaternion, Vector3 } from 'three';
 
 import {
   BADGE_CELLS,
-  BADGE_ICON_FILES,
   BADGE_MARK_PAIRS,
-  FILE_BADGE_CELLS,
-  type FileBadgeClass,
   MEDALLION_TURNS,
   NAVAL_CLASS_CANTON,
   navalBadgeId,
@@ -187,106 +185,28 @@ describe('the badge atlas layout', () => {
     expect(seen.size).toBe(BADGE_CELLS.length);
   });
 
-  /**
-   * That every icon named actually exists, and that no icon exists unnamed.
-   *
-   * The one assertion in this file that touches the disk, and it earns the
-   * exception: the badge atlas is the last thing in the renderer that *fetches*
-   * anything, so its whole failure mode is a file that was renamed or never
-   * added. `loadIcon` says so on the console and then draws a blank roundel,
-   * which is a bug you find by noticing — exactly the shape of thing a gate
-   * should catch instead. Both directions, because an orphan file is the other
-   * half of the same mistake: a drawing somebody made for a class that was never
-   * wired up looks identical, from the repository, to one that was.
-   *
-   * Read through Vite's raw glob rather than `node:fs`, the pattern the rest of
-   * this suite uses and for the same reason: this project has no node typings
-   * and a file read is not worth a dependency. Non-recursive, so the marginalia
-   * in their own folder are not swept up.
-   */
-  it('has a file on disk for every badge cell, and no icon file with no cell', () => {
-    const files = import.meta.glob('../../public/sprites/icons/*.svg', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }) as Record<string, string>;
-    const onDisk = new Set(Object.keys(files).map((path) => path.split('/').pop()!));
-    // The **file half** of the set, which is the half this assertion is about.
-    // Since the naval line (2026-08-29) a cell is either a file or a drawing in
-    // `src/art/navalMarks.ts`, and the partition is asserted below — so a naval
-    // cell with no file is not a missing drawing, it is the other table.
-    const named = new Set(
-      FILE_BADGE_CELLS.map((cls) => BADGE_ICON_FILES[cls].split('/').pop()!),
-    );
-    expect([...named].sort()).toEqual([...onDisk].sort());
-    // And each is a drawing rather than an empty file somebody touched.
-    for (const [path, text] of Object.entries(files)) {
-      expect(text, `${path} has no path data`).toContain('<path');
+  it('uses filled artwork for every live piece in the atlas and the reference pages', () => {
+    const printed = new Set<string>();
+    for (const id of UNIT_TYPE_IDS) {
+      const badge = badgeClassFor(id);
+      expect(BADGE_CELLS, id).toContain(badge);
+      const uri = unitBadgeUri(badge);
+      expect(uri).toMatch(/^data:image\/svg\+xml,/);
+      const svg = decodeURIComponent(uri.split(',')[1]!);
+      expect(svg).toContain('viewBox="0 0 24 24"');
+      const paths = badgePaths(badge);
+      expect(paths.length).toBeGreaterThan(0);
+      for (const path of paths) {
+        expect(path.fill, id).toBe(true);
+        expect(path.fillRule, id).toBe('evenodd');
+        expect(path.width, id).toBe(0);
+        expect(svg, id).toContain('d="' + path.d + '"');
+        expect(svg).toContain('fill-rule="evenodd"');
+      }
+      expect(printed.has(uri), id).toBe(false);
+      printed.add(uri);
     }
-  });
-
-  /**
-   * One hand, one grid, no fills — asserted of the *files*, because that is
-   * where this family lives.
-   *
-   * The resource marks get this assertion off their own module
-   * (`test/render/resources3d.test.ts`, "one grid, one weight, no fills") and
-   * the badges never had it, being the one set in the game that is twenty-one
-   * vendored SVGs rather than path data. What it holds still is the whole of the
-   * bargain `public/sprites/CREDITS.md` describes: a mark drawn here has to be
-   * indistinguishable from a mark vendored from Tabler, so a `d` string is
-   * copy-pasteable in either direction and re-vendoring is a diff. A file that
-   * arrived on a different box, at a different weight, or with a fill anywhere
-   * would print as a heavier or lighter drawing beside twenty that agree, and
-   * nothing else in the suite would notice.
-   *
-   * The one licensed exception is `mountedRanged.svg`, which scales Tabler's
-   * horse to 0.75 and divides its stroke back out so it still *prints* at 2.75 —
-   * so the assertion is that the family weight appears, not that it is alone.
-   */
-  it('draws every badge on the same 24-unit box at the same weight, with no fill', () => {
-    const files = import.meta.glob('../../public/sprites/icons/*.svg', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }) as Record<string, string>;
-    expect(Object.keys(files)).toHaveLength(FILE_BADGE_CELLS.length);
-    for (const [path, text] of Object.entries(files)) {
-      expect(text, `${path} is not on the 24-unit box`).toContain('viewBox="0 0 24 24"');
-      expect(text, `${path} is not at the badge weight`).toContain('stroke-width="2.75"');
-      expect(text, `${path} fills something`).not.toMatch(/fill="(?!none")/);
-      expect(text, `${path} has no provenance line`).toMatch(/^<!--/);
-    }
-  });
-
-  /**
-   * The caravan mark, and the reason it is drawn here rather than vendored.
-   *
-   * A source read, and the *negative* half is the load-bearing one. Tabler has
-   * an icon called `caravan` at the pinned version — it is a modern travel
-   * trailer, with a tow hitch and a road wheel — and the obvious tidy-up, some
-   * pass from now, is to notice the name exists and "fix" the file by vendoring
-   * it. That would put a camper van on a bronze-age board. So the file's own
-   * comment says why, and this holds the mark to being drawn here (user,
-   * 2026-08-28: "could we have a different icon for the trader — something more
-   * resembling a caravan"); it replaced Tabler's `package`, a crate, which said
-   * freight without saying travelling.
-   */
-  it('draws the trader\'s caravan here rather than vendoring Tabler\'s trailer', () => {
-    const files = import.meta.glob('../../public/sprites/icons/trader.svg', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }) as Record<string, string>;
-    const mark = Object.values(files)[0]!;
-    expect(mark).toContain('Not a Tabler icon');
-    expect(mark).not.toContain('icons/icon/package');
-    expect(mark).not.toContain('icons/icon/caravan');
-    // Four marks: the canopy, the bed under it, and a wheel at each end.
-    expect([...mark.matchAll(/<path /g)]).toHaveLength(4);
-    // The cell it prints in has not moved, which is the append rule and is
-    // pinned by name in the test below; this is the file half of it.
-    expect(BADGE_ICON_FILES.trader).toBe('sprites/icons/trader.svg');
+    expect(printed.size).toBe(UNIT_TYPE_IDS.length);
   });
 
   /**
@@ -355,7 +275,7 @@ describe('the badge atlas layout', () => {
       'cataphract',
       'warElephant',
     ]);
-    expect(BADGE_CELLS.slice(45)).toEqual(UNIT_BADGE_IDS);
+    expect(BADGE_CELLS.slice(45)).toEqual(EXTRA_BADGE_IDS);
     const layout = badgeAtlasSize();
     expect(layout.columns).toBe(7);
     expect(layout.rows).toBe(10);
@@ -364,7 +284,7 @@ describe('the badge atlas layout', () => {
     // And the twelve before them did not move: the rectangle of cell 0 is still
     // the top-left one, which is what `badgeCellRect` is asked for everywhere.
     expect(badgeCellRect(BADGE_CELLS[0]!).u0).toBe(0);
-    expect(BADGE_ICON_FILES.trader).toBe('sprites/icons/trader.svg');
+    expect(badgeClassFor('trader')).toBe('trader');
   });
 
   it('gives all 64 units distinct cells, including leader and Order units', () => {
@@ -409,23 +329,14 @@ describe('the badge atlas layout', () => {
     expect(worn.size).toBe(12);
   });
 
-  /**
-   * Every cell is a file **or** a drawing, and never both or neither.
-   *
-   * The partition `FileBadgeClass` declares, asserted rather than assumed. It is
-   * the assertion that makes the two on-disk sweeps above honest: they walk only
-   * the file half, and this is what says the other half is accounted for.
-   */
-  it('gives every badge cell exactly one source — a file, or drawn path data', () => {
-    for (const cls of BADGE_CELLS) {
-      const file = BADGE_ICON_FILES[cls as FileBadgeClass] !== undefined;
-      const drawn =
-        cls in UNIT_BADGE_MARKS ||
-        BADGE_MARK_PAIRS.has(cls as never) ||
-        NAVAL_CLASS_CANTON[cls as keyof typeof NAVAL_CLASS_CANTON] !== undefined;
-      expect(file !== drawn, `${cls} has ${file && drawn ? 'two sources' : 'none'}`).toBe(true);
+  it('gives each cell one source and uses every dedicated drawing', () => {
+    const drawings = Object.keys(UNIT_BADGE_MARKS);
+    const inUse = new Set(UNIT_TYPE_IDS.map(badgeClassFor));
+    expect(drawings.filter(key => !inUse.has(key as keyof typeof UNIT_BADGE_MARKS))).toEqual([]);
+    for (const key of BADGE_CELLS) {
+      const sources = [key in UNIT_BADGE_MARKS, key in NAVAL_CLASS_CANTON, BADGE_MARK_PAIRS.has(key as never)];
+      expect(sources.filter(Boolean), key).toHaveLength(1);
     }
-    expect(FILE_BADGE_CELLS).toHaveLength(27);
     expect(BADGE_MARK_PAIRS.size).toBe(15);
   });
 

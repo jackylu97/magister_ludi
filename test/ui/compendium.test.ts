@@ -1,3 +1,4 @@
+import { badgeClassFor } from '../../src/art/unitBadges';
 /**
  * The Compendium: every table in the game, read back off the data.
  *
@@ -369,8 +370,10 @@ describe('an entry', () => {
     // row wears (batch C1): its type's ink, its deck's suit, its rarity's mark.
     const archive = everyEntry().find((entry) => entry.id === 'building:greatArchive');
     expect(archive?.mark).toMatchObject({ kind: 'charter' });
-    const swordsman = everyEntry().find((entry) => entry.id === 'unit:swordsman');
-    expect(swordsman?.mark).toEqual({ kind: 'badge', badge: unitDef('swordsman').modelClass });
+    for (const type of UNIT_TYPE_IDS) {
+      const row = everyEntry().find(entry => entry.id === compendiumId('unit', type));
+      expect(row?.mark, type).toEqual({ kind: 'badge', badge: badgeClassFor(type) });
+    }
     const wheat = everyEntry().find((entry) => entry.id === 'resource:wheat');
     expect(wheat?.mark).toEqual({ kind: 'resource', resource: 'wheat' });
     const spears = everyEntry().find((entry) => entry.id === 'order:dominionBloodedSpears');

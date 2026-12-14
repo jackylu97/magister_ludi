@@ -992,7 +992,7 @@ describe('the garrison row', () => {
     expect(row.pieces.map((piece) => piece.rank)).toEqual([null, 'veteran', 'elite']);
     expect(row.pieces[0]!.label).toBe('Warrior');
     expect(row.pieces[1]!.label).toBe('Veteran Swordsman');
-    expect(row.pieces[2]!.label).toBe('Elite Archer');
+    expect(row.pieces[2]!.label).toBe('Elite Slinger');
     // Promoted where it stands: the row is written again.
     const before = garrisonSignature(row);
     units[0]!.experience = RULES.combat.ranks.ladder.veteran.experience;
@@ -1045,11 +1045,6 @@ describe('the row’s fingerprint', () => {
     expect(body).toContain('city-banner-piece-more');
   });
 
-  /**
-   * The drawing is the atlas's own cell, printed once per class and cached —
-   * never a second set of marks, and never a raw `<img>` of the icon file (half
-   * the set has no file, and the half that does is recoloured on the way in).
-   */
   it('prints the roundel through the atlas’s own cell painters', () => {
     const roundels = Object.values(
       import.meta.glob('../../src/ui/unitRoundels.ts', {
@@ -1059,15 +1054,13 @@ describe('the row’s fingerprint', () => {
       }) as Record<string, string>,
     )[0]!;
     for (const called of ['drawUnitBadgeCell', 'wildBadgeStyle',
-      'nationBadgeStyle', 'badgeAtlasLayout', 'loadIcon']) {
+      'nationBadgeStyle', 'badgeAtlasLayout']) {
       expect(roundels, called).toMatch(new RegExp(`\\b${called}\\b`));
     }
-    expect(roundels).toMatch(/drawUnitBadgeCell\(context, badge, icon,/);
-    // Cached by class and ink pair, so a row of six warriors fetches one file.
+    expect(roundels).toMatch(/drawUnitBadgeCell\(context, badge, 0,/);
+    expect(roundels).not.toContain('loadIcon(');
     expect(roundels).toMatch(/printed\.set\(key, uri\)/);
-    expect(roundels).toMatch(/printing\.get\(key\)/);
-    // And a late arrival lands only on the element still waiting for it.
-    expect(roundels).toMatch(/element\.dataset\.roundel !== key/);
+    expect(roundels).toMatch(/printed\.get\(key\)/);
   });
 });
 

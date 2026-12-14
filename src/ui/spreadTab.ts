@@ -48,6 +48,7 @@
  * tests.
  */
 
+import { badgeClassFor, unitBadgeUri } from '../art/unitBadges';
 import './spreadTab.css';
 
 import {
@@ -151,17 +152,9 @@ export function railTypes(): UnitTypeId[] {
   });
 }
 
-/**
- * The picture a unit's portrait shows: the badge its piece wears on the board
- * (`badgeClassFor` in `render3d/board3d.ts`), from its roster markers. The
- * board's own function is behind the 3D renderer, so its rules clauses are
- * read here from the same markers, as the Compendium does. No painted
- * portrait exists yet for any religious unit.
- */
+/** The same artwork as the board, without the colored rim. */
 export function unitBadge(type: UnitTypeId): string {
-  const def = unitDef(type);
-  const badge = def.prophesies === true ? 'prophet' : def.proclaims === true || def.purges === true ? 'religious' : def.modelClass;
-  return `/sprites/icons/${badge}.svg`;
+  return unitBadgeUri(badgeClassFor(type));
 }
 
 /** What each unit does, in a short line, keyed by its roster markers. */

@@ -37,6 +37,14 @@ const packSource = (type: string, family?: Family): PackedSource =>
   packUnitAsset(createPrimitiveUnitScene(type, { family, tier: unitDecorationTier(type) }), { trim: true }) as PackedSource;
 const sourceParts = (source: PackedSource): BufferGeometry[] => [source.fixed, source.owner, ...(source.trim ? [source.trim] : [])];
 
+it('keeps the Ancient sling and Bronze Age bow distinct when the court models are unavailable', () => {
+  const ancient = createPrimitiveUnitScene('archer', { tier: 0 });
+  const bronze = createPrimitiveUnitScene('bowman', { tier: 1 });
+  expect(ancient.getObjectByName('Slinger ivory sling cradle')).toBeDefined();
+  expect(ancient.getObjectByName('Small enamel quiver')).toBeUndefined();
+  expect(bronze.getObjectByName('bowman enamel quiver')).toBeDefined();
+});
+
 it('packs the siege elephant as a distinct cached model with the same supported base', () => {
   const kit = make(), original = kit.resolve({ type: 'warElephant' })!, siege = kit.resolve({ type: 'siegeElephant' })!;
   expect(siege).toBe(kit.resolve({ type: 'siegeElephant' }));

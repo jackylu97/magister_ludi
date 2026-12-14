@@ -225,7 +225,7 @@ adds 4 culture. Each building pays its full yield at any town size.
 | Sailing | 11 | Agriculture | Trireme | Lighthouse, **The Great Lighthouse** | workers may build Fishing Boat · Embark |
 | Bronzeworking | 24 | Mining | Spearman | Barracks, The School of Mieza, **The Walls of Uruk** | workers may build Lumbermill · Clear Jungle · Blessing of Arms |
 | Divination | 24 | Husbandry | — | **The Oracle**, **The Temple of Thoth** | Rite of the Harvest · Omen Reading |
-| Fletching | 24 | Calendar | Archer | — | — |
+| Fletching | 24 | Calendar | Slinger | — | — |
 | Stonecraft | 24 | Pottery | — | Palisade, **Stonehenge**, **The Pyramids** | workers may build Quarry · Consecration of the Bounds |
 | The Wheel | 50 | Bronzeworking, Stonecraft | War Chariot *(needs improved Horses or Camels)*, Chariot Archer *(needs improved Horses or Camels)* | Stable | — |
 | Writing | 50 | Divination, Fletching | — | Library, **The Great Ziggurat**, *Scholarship* (project) | Open Borders |
@@ -240,13 +240,13 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
-| Bronze Panoply | 100 | The Wheel | Phalanx *(needs improved Obsidian or Copper)*, Swordsman *(needs improved Obsidian or Copper)* | Smithy, War Hall, **The Statue of Zeus** | reveals **Iron** |
+| Bronze Panoply | 100 | The Wheel | Spear Guard *(needs improved Obsidian or Copper)*, Swordsman *(needs improved Obsidian or Copper)* | Smithy, War Hall, **The Statue of Zeus** | reveals **Iron** |
 | Chronology | 100 | Writing | — | The Alembic ‡, **The Pyramid of the Sun** | The Long Count |
 | Currency | 100 | The Wheel | Trader *(never built — comes with a route bought in gold)* | Market, **The Mausoleum** | Rite of Plenty · renewals: Plantation +1💰 |
 | Epic Poetry | 100 | Writing | — | Amphitheater, **The Theatre of Dionysus**, Heroic Epic ‡ | Ancestor Rites |
 | Code of Laws | 190 | Chronology | — | Imperial Throne ‡, **The Library of Ashurbanipal**, **The Weiyang Palace**, *Pageants* (project) | — |
 | Irrigation | 190 | Chronology, Bronze Panoply | — | Garden, **Petra** | renewals: Farm +1🌾 on fresh water |
-| Siegecraft | 190 | Bronze Panoply | Bowman | Stone Walls, **The Iron Pillar** | Siege · renewals: Quarry +1⚙ |
+| Siegecraft | 190 | Bronze Panoply | Archer | Stone Walls, **The Iron Pillar** | Siege · renewals: Quarry +1⚙ |
 | The High Temple | 190 | Epic Poetry | Prophet | Temple, The Basilica, High Temple ‡, **Solomon's Temple** | — |
 | Wayfinding | 190 | Sailing, Currency | Bireme, War Galley | Harbour, **The Colossus** | Sea Legs |
 
@@ -384,7 +384,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Casting** — Maryannu: War Chariot to Knight +2 combat strength
 - **Printing** — Trade routes +1
 - **Mechanics** — Onager: Catapult to Basilisk +1 range
-- **Mechanics** — Repeating Crossbow: Archer to Crossbowman move after attacking
+- **Mechanics** — Repeating Crossbow: Slinger to Crossbowman move after attacking
 - **Chemistry** — Grenadier: Warrior to Longswordsman +1 combat strength per charter you hold
 - **Sapping** — Siege units remove 5% of the owner's unfinished Great Work stage per hit on a city funding it
 

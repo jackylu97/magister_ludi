@@ -299,8 +299,8 @@ stays whole. See `docs/trade.md`.
 | `settler` | Settler | settler | 1 | 36 |
 | `worker` | Worker | line | 1 | 14 |
 | `trader` | Trader | engine | 4 | 51 |
-| `archer` | Archer | light | 2 | 23 |
-| `bowman` | Bowman | line | 5 | 73 |
+| `archer` | Slinger | light | 2 | 23 |
+| `bowman` | Archer | line | 5 | 73 |
 | `spearman` | Spearman | line | 2 | 32 |
 | `horseman` | Horseman | heavy | 7 | 181 |
 | `chariot` | War Chariot | heavy | 3 | 61 |
@@ -330,7 +330,7 @@ stays whole. See `docs/trade.md`.
 | `apostle` | Apostle | free | 8 | 0 |
 | `inquisitor` | Inquisitor | free | 11 | 0 |
 | `greatPerson` | Great Person | free | 1 | 0 |
-| `phalanx` | Phalanx | line | 4 | 55 |
+| `phalanx` | Spear Guard | line | 4 | 55 |
 | `legionary` | Legionary | line | 6 | 97 |
 | `horseArcher` | Horse Archer | heavy | 7 | 181 |
 | `spearWall` | Spear Wall | line | 6 | 97 |
@@ -339,7 +339,7 @@ stays whole. See `docs/trade.md`.
 | `knightsTemplar` | Knights Templar | heavy | 11 | 534 |
 | `numidianCavalry` | Numidian Cavalry | heavy | 7 | 181 |
 | `companyGuard` | Company Guard | heavy | 11 | 534 |
-| `slinger` | Slinger | line | 5 | 73 |
+| `slinger` | Highland Slinger | line | 5 | 73 |
 | `xiongnuHorseArcher` | Keshig | heavy | 7 | 181 |
 | `camelArcher` | Camel Archer | heavy | 7 | 181 |
 | `gendarme` | The Gendarme | heavy | 11 | 534 |

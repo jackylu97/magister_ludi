@@ -1,5 +1,0 @@
-<!-- Drawn for this game, 2026-11-16, in the set's line (24 grid, stroke 2.75, round caps). It replaces Tabler `tent`, which read as a letter A. One large swallowtail flag on a pole: the flag the settler piece carries. A first drawing had a house beside the flag, and the user found it "too busy". -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="256" height="256"><g fill="none" stroke="#2f2b32" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M6.5 21v-17.5"/>
-<path d="M6.5 4.5h12.5l-3.5 4.75l3.5 4.75h-12.5"/>
-</g></svg>

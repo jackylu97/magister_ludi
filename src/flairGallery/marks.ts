@@ -71,16 +71,14 @@ import {
   NAVAL_RIGS,
 } from '../art/navalMarks';
 import { RANK_MARK_IDS, rankMark, rankMarkDataUri } from '../art/rankMarks';
-import { UNIT_BADGE_BOX, UNIT_BADGE_MARKS, type UnitBadgeMark } from '../art/unitBadgeMarks';
+import { unitBadgeUri } from '../art/unitBadges';
 import { siteMark } from '../art/siteMarks';
 import { SETTLE_MARK_IDS, settleMark, settleMarkDataUri } from '../art/settleMarks';
 import { adviceShapes, cornerTicks, ruinLightMaterials } from '../render3d/adviceMarks';
 import { pinHeadMaterial, plaqueBackMaterial, plaqueMaterial } from '../render3d/citizenMarks';
 import { YIELD_MARKS, yieldMarkDataUri } from '../art/yieldMarks';
 import {
-  BADGE_ICON_FILES,
   BADGE_LINES,
-  type FileBadgeClass,
   drawNavalBadgeCell,
   nationBadgeStyle,
   navalBadgeId,
@@ -811,10 +809,7 @@ function badgeFamily(into: HTMLElement): void {
     root.append(element('p', 'sheet-note', line.line + '. ' + line.note));
     const grid = markGrid(root);
     for (const cls of line.members) {
-      const mark = UNIT_BADGE_MARKS[cls as UnitBadgeMark];
-      const file = BADGE_ICON_FILES[cls as FileBadgeClass];
-      if (mark) markCell(grid, cls, uriOf(markSvg(mark.paths, UNIT_BADGE_BOX, 0)));
-      else if (file) markCell(grid, cls, '/' + file);
+      if (!cls.startsWith('naval')) markCell(grid, cls, unitBadgeUri(cls));
     }
   }
   drawBadgeRoundels(root);
@@ -889,7 +884,7 @@ function drawBadgeRoundels(into: HTMLElement): void {
     disc.style.placeItems = 'center';
     const mark = element('span', 'mark-swatch');
     mark.setAttribute('aria-hidden', 'true');
-    mark.style.setProperty('--mark', `url("/${BADGE_ICON_FILES.melee}")`);
+    mark.style.setProperty('--mark', `url("${unitBadgeUri('melee')}")`);
     mark.style.setProperty('--mark-size', `${Math.round(size * BADGE.iconScale)}px`);
     mark.style.color = hex(spec.ink);
     disc.append(mark);

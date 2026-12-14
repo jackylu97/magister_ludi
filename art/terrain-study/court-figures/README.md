@@ -1,5 +1,9 @@
 # Court figures
 
+## Ranged pieces
+
+The Ancient Slinger now uses `foot/archer.glb`, the Bronze Age Archer uses `foot/bowman.glb` and Pachacuti’s Highland Slinger uses `foot/slinger.glb`. These file names follow the existing unit IDs. The studio sheets and saved scenes below show the earlier study. Rebuild from `foot_figures.py` for the current pieces.
+
 ## Land roster
 
 [Browse all 55 figures](roster.html) · [Infantry board review](infantry.html)

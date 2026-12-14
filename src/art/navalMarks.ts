@@ -4,10 +4,10 @@
 
 import { type MarkPath, ink, dot } from './resourceMarks';
 
-/** The grid both sets are drawn on. Tabler's, like the badge files. */
+/** Shared grid for the filled ship silhouettes and fallback class marks. */
 export const NAVAL_MARK_BOX = 24;
 
-/** The weight both sets are stroked at, in grid units. The vendored house 2.75. */
+/** Default stroke for the fallback marks. The filled ships use zero width. */
 export const NAVAL_MARK_STROKE = 2.2;
 
 /** The lighter weight the canton's filled shapes are outlined at. */
@@ -42,17 +42,17 @@ function shape(note: string, d: string): NavalMark {
 }
 
 export const NAVAL_RIG_MARKS: Record<NavalRig, NavalMark> = {
-  1: shape('A low pennant', 'M5 13V4H9L19 8L9 10V13Z'),
-  2: shape('One square sail', 'M10 1H14V4H19L17 13H7L5 4H10Z'),
-  3: shape('One sail beside a tower', 'M2 13V5H9V13ZM11 13V1L21 13Z'),
-  4: shape('Two swept sails', 'M2 13L12 1V13ZM15 4L22 13H15Z'),
-  5: shape('Three high sails', 'M2 13L3 6H7V13ZM10 13V1H15V13ZM18 13V6H21L22 13Z'),
+  1: shape('A long pennant', 'M4 13V1L13 2.7Q16 4 22 2L18.5 6L21 9Q13 11 8 8V13Z'),
+  2: shape('A billowing square sail', 'M10 .4H13.8V2.8H20.8Q17.5 8 20 13H3Q6.2 8 4 2.8H10ZM6.7 10.6H10.2Q8.2 7.8 9.2 4.8Z'),
+  3: shape('A high sail beside a tower', 'M1.5 13V5H4V7H6V5H8.5V13ZM10.5 13V.4Q20.6 4 22.5 13ZM13 4.8V11H16Z'),
+  4: shape('Twin curved sails', 'M.6 13Q3 5 13 .1Q10.8 8 13 13ZM6 10.7H8.6L9 5.9ZM14.7 13Q16.6 9 14.5 2.6Q21.7 6.4 23.4 13Z'),
+  5: shape('Three tall sails', 'M1 13Q3.2 8 1.5 5H7V13ZM8.8 13Q11 6 8.5 .8H15.8Q14 6.2 16 13ZM17.8 13V4H22.8Q20.8 8.1 23 13Z'),
 };
 
 export const NAVAL_HULLS: Record<NavalCanton, NavalMark> = {
-  chevrons: shape('Fast ships have a slim curved hull', 'M0 14Q12 18 24 14Q12 27 0 14Z'),
-  rook: shape('Heavy ships have a deep square hull', 'M1 15H23L19 22H5ZM9 17H15V20H9Z'),
-  crosshair: shape('Ranged ships have three round ports', 'M0 15H24L21 18H3Z'+dot(6,21,1.8)+dot(12,21,1.8)+dot(18,21,1.8)),
+  chevrons: shape('A shallow hull with a high prow', 'M.2 14.5Q9 17.6 23.8 14.1Q17.6 22 6 21.3Z'),
+  rook: shape('A deep hull with a bright stripe', 'M.4 15H23.6L19 22.5H5ZM5 17.2L7 19.6L19.2 17.2Z'),
+  crosshair: shape('Three round ports', 'M.2 15H23.8L21 18.1H3Z' + dot(5.8,21,1.95) + dot(12,21,1.95) + dot(18.2,21,1.95)),
 };
 
 // For any future ship without a rig.

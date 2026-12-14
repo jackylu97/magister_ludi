@@ -62,7 +62,6 @@ import {
   type BadgeClass,
   AXIS_CELLS,
   BADGE_CELLS,
-  navalBadgeId,
   CHARGE_CELLS,
   CITY_MARK_CELLS,
   BARE_DIGIT_CELLS,
@@ -238,47 +237,7 @@ export function modelClassFor(type: UnitTypeId): ModelClass {
   return unitDef(type).modelClass;
 }
 
-/**
- * A dedicated drawing takes priority over a shared role. An unillustrated row
- * still gets a meaningful mark, even if it shares another unit's model.
- */
-export function badgeClassFor(type: UnitTypeId): BadgeClass {
-  const def = unitDef(type);
-  if (def.greatWork) return 'greatPerson';
-  if (def.prophesies) return 'prophet';
-  const badge = BADGE_OVERRIDES.get(type);
-  if (badge) return badge;
-  if (def.proclaims || def.purges) return 'religious';
-  if (def.masts !== undefined && def.canton !== undefined) {
-    return navalBadgeId(def.masts, def.canton);
-  }
-  return def.trades ? 'trader' : def.modelClass;
-}
-
-/**
- * `badges.byUnitType`, resolved once and checked against the atlas.
- *
- * Checked rather than trusted: the table is plain JSON keyed by two open string
- * spaces — a unit id and a badge class — and both halves of a typo fail
- * invisibly. A misspelt unit id would simply never match, and a misspelt class
- * would index a cell that does not exist and draw whatever happens to be at the
- * origin of the atlas. Both are the shape of bug that ships, so both throw at
- * load, where a bad data edit belongs (the same discipline `parseColor` and the
- * `named` palette lookup keep one file over).
- */
-const BADGE_OVERRIDES: ReadonlyMap<UnitTypeId, BadgeClass> = (() => {
-  const out = new Map<UnitTypeId, BadgeClass>();
-  for (const [type, cls] of Object.entries(VIEW3D.badges.byUnitType)) {
-    if (!UNIT_TYPE_IDS.includes(type as UnitTypeId)) {
-      throw new Error(`view3d.json: badges.byUnitType names an unknown unit type: ${type}`);
-    }
-    if (!BADGE_CELLS.includes(cls as BadgeClass)) {
-      throw new Error(`view3d.json: badges.byUnitType.${type} is not a badge class: ${cls}`);
-    }
-    out.set(type as UnitTypeId, cls as BadgeClass);
-  }
-  return out;
-})();
+export { badgeClassFor } from '../art/unitBadges';
 
 /**
  * Every sculpt on the board, and the size class it is cut to.

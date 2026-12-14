@@ -81,19 +81,16 @@ class RankStall {
     canvas.style.height = `${this.height}px`;
     this.context = canvas.getContext('2d');
     this.context?.scale(ratio, ratio);
-    // The badge cells are printed by the garrison row's own printer, which may
-    // have to fetch a class icon first; each arrives when it arrives.
     for (const piece of PIECES) {
       const badge = badgeClassFor(piece.type);
-      void printRoundel(badge, false).then((uri) => {
-        if (uri === null) return;
-        const image = new Image();
-        image.addEventListener('load', () => {
-          this.prints.set(badge, image);
-          this.draw();
-        });
-        image.src = uri;
+      const uri = printRoundel(badge, false);
+      if (uri === null) continue;
+      const image = new Image();
+      image.addEventListener('load', () => {
+        this.prints.set(badge, image);
+        this.draw();
       });
+      image.src = uri;
     }
   }
 

@@ -1,4 +1,4 @@
-import { UNIT_BADGE_IDS } from '../../src/art/unitBadgeMarks';
+import { EXTRA_BADGE_IDS } from '../../src/art/unitBadgeMarks';
 import { describe, expect, it } from 'vitest';
 import {
   Box3,
@@ -17,8 +17,6 @@ import {
 
 import {
   BADGE_CELLS,
-  BADGE_ICON_FILES,
-  FILE_BADGE_CELLS,
   type TileIcons,
   type UnitBadges,
   badgeCenterY,
@@ -216,7 +214,7 @@ describe('the model-class roster', () => {
     // is unchanged: every model class has a cell, every cell that is not a model
     // class is named, and nothing has crept into the atlas undecided.
     const NOT_A_MODEL_CLASS = [
-      ...UNIT_BADGE_IDS,
+      ...EXTRA_BADGE_IDS,
       'greatPerson',
       'religious',
       'spear',
@@ -245,11 +243,6 @@ describe('the model-class roster', () => {
     // survives, and is the claim that mattered, is that every sculpt and every
     // named extra still has a cell.
     expect(BADGE_CELLS).toHaveLength(MODEL_CLASS_IDS.length + NOT_A_MODEL_CLASS.length + 15);
-    // Every cell that is a *file* names one; the drawn half is `navalMarks.ts`
-    // and its own partition assertion lives in `badges3d.test.ts`.
-    for (const id of FILE_BADGE_CELLS) {
-      expect(BADGE_ICON_FILES[id], `no icon file for ${id}`).toMatch(/^sprites\/icons\/.+\.svg$/);
-    }
   });
 
   it('badges a great person as itself and never as the settler it is sculpted as', () => {

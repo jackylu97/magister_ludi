@@ -20,7 +20,7 @@
  *
  *   the disc   one quad carrying one cell of a texture atlas — a parchment
  *              roundel with the class icon inked on it. The atlas is built at
- *              load by drawing SVG files and inline silhouettes into a
+ *              load by drawing filled silhouettes into a
  *              canvas larger than the visible badge, so it stays crisp on
  *              a retina panel and mipmaps cleanly when the board is zoomed out.
  *              Alpha-tested: a badge writes depth like the piece it names, and
@@ -93,17 +93,12 @@ import { CITY_MARK_IDS, type CityMarkId, cityMark } from '../art/cityMarks';
 import { ALL_HERALDRY_IDS, type HeraldryId, heraldryMark } from '../art/heraldryMarks';
 import { DRACONES_LINES, marginaliaMark } from '../art/marginaliaMarks';
 import { pantheonMark } from '../art/pantheonMarks';
-import {
-  NAVAL_CANTONS,
-  NAVAL_CANTON_MARKS,
-  NAVAL_HULLS,
-  NAVAL_RIG_MARKS,
-  NAVAL_MARK_BOX,
-  NAVAL_MARK_STROKE,
-  NAVAL_RIGS,
-  type NavalCanton,
-  type NavalRig,
-} from '../art/navalMarks';
+import { NAVAL_MARK_STROKE, type NavalCanton, type NavalRig } from '../art/navalMarks';
+import { UNIT_BADGE_BOX } from '../art/unitBadgeMarks';
+import { BADGE_CELLS, BADGE_MARK_PAIRS, badgePaths, navalBadgeId, type BadgeClass } from '../art/unitBadges';
+export {
+  BADGE_CELLS, BADGE_MARK_PAIRS, NAVAL_CLASS_CANTON, navalBadgeId, type BadgeClass, type NavalBadgeId,
+} from '../art/unitBadges';
 import {
   MARK_BOX,
   MARK_STROKE,
@@ -114,7 +109,6 @@ import {
   resourceMark,
 } from '../art/resourceMarks';
 import { RANK_MARK_IDS, rankMark } from '../art/rankMarks';
-import { UNIT_BADGE_BOX, UNIT_BADGE_IDS, UNIT_BADGE_MARKS, type UnitBadgeMark } from '../art/unitBadgeMarks';
 import { siteMark } from '../art/siteMarks';
 import { SETTLE_MARK_IDS, type SettleMarkId, settleMark } from '../art/settleMarks';
 import {
@@ -127,7 +121,6 @@ import { DISCOVERY_KINDS, type DiscoveryKind } from '../sim/discoveryData';
 import { BELIEF_AXES, type BeliefAxis } from '../sim/religionData';
 import { RESOURCE_IDS, type ResourceId, resourceDef } from '../sim/resourceData';
 import type { RankId } from '../sim/rulesData';
-import type { ModelClass } from '../sim/unitData';
 
 import { type MarkerPaperStyle, VIEW3D, mixColor } from './lookData';
 
@@ -138,293 +131,6 @@ const HP = VIEW3D.hpBar;
 const ICONS = VIEW3D.icons;
 const LENS = VIEW3D.lens;
 
-/**
- * What a badge can say, which is *nearly* the model class and no longer exactly
- * it.
- *
- * The sculpt is chosen by `ModelClass` and always will be — that is a fact about
- * what a piece is shaped like. The badge answers a different question, "what am
- * I looking at", and the great people broke the two apart: a great person stands
- * on the settler's sculpt (`modelClass` in `data/units.json`) and must not wear
- * the settler's *name*, because a player who marches Archimedes at a hex looking
- * for a city site has been lied to by the board.
- *
- * One extra member and not five. Families differ by what they *do*, and the game
- * says which family a piece is by its name in the unit panel; a scholar and a
- * general drawn with two badges would be two more silhouettes to learn for
- * information the interface already gives in words. What the board owes is the
- * one distinction it cannot say any other way: *this piece is not a settler.*
- *
- * `religious` is the second such member and arrived the same way, one sentence
- * later. An augur is sculpted as a **worker** — it is a civilian on foot with a
- * bundle, and carving it a body of its own would be a fifteenth miniature nobody
- * could pick out at forty pixels — so without a badge of its own the board says
- * "worker" over a piece that cannot build a road and is the only thing in the
- * game that spends faith. One badge for the whole family again, and for the
- * reason above: the prophet the High Temple brings is the same kind of piece
- * doing the same kind of thing, and it will wear this one rather than a
- * drawing of its own. Named for what the family *is* rather than for the augur, because
- * `consecrates` is the marker (see `badgeClassFor`) and nothing here has ever
- * compared a unit type against a name.
- *
- * `spear` is the third, and it arrived from the other direction. The two above
- * are rows that are *not what they are shaped like*; a spearman is exactly what
- * it is shaped like — a foot soldier, `modelClass: 'melee'`, sharing the
- * swordsman's sculpt and rightly so — and the badge still owes it a mark,
- * because the sword says "this is the line you send at a city" and the spear
- * line is the one you send at a horse (user, 2026-08-27: "spearman line needs
- * its own icon distinct from warrior line"). So the badge is one grade finer
- * than the sculpt here rather than one grade coarser, and which rows take it is
- * `badges.byUnitType` in `data/view3d.json` — art keyed by row, never a name
- * compared in this file.
- *
- * `trader` is the fourth, and it is the `religious` case exactly: a caravan is
- * sculpted as a **worker** (`modelClass: 'worker'` on its roster row) because it
- * is a civilian on foot with something on its back, and "worker" floating over
- * the one piece in the game that lays road and carries a route is the same wrong
- * sentence an augur was getting. It comes in through `badges.byUnitType` rather
- * than off a marker on the unit row, unlike the candle: `trades` is a fact the
- * rules carry, but the *sculpt* already splits here (see `SculptId` in
- * `board3d.ts`), and one art table saying which drawing a row wears is cheaper
- * than a second clause in `badgeClassFor` — which stays two clauses and a table
- * however many rows the roster grows.
- *
- * One mark per row (user, 2026-08-28)
- * -----------------------------------
- * The eight above were the badge doing the sculpt's job one grade finer, a row
- * at a time, and the argument that stopped it there was the sculpt's argument:
- * *nobody can use a difference they cannot see*. The user's ruling is that at
- * badge size they can — "for the sake of making unit icons clearer, could we get
- * unique badges for each unit type (warriors and swordsmen should have different
- * icons)" — and the ruling is right, because a badge is a drawing on paper and
- * not forty pixels of bronze: what fails on a miniature at game zoom is *carved
- * detail*, and what survives is a **silhouette**, which is the thing an icon is
- * made of.
- *
- * So the eight remaining members are the eight extra drawings that ruling needs,
- * and the taxonomy stops being a class list and becomes a *line* list. Two rules
- * decided every one of them, and they are the whole design:
- *
- *   the family says the line   a sword line stays swords, a bow line stays bows,
- *                              a mounted line stays mounted. A player who has
- *                              learnt one mark has learnt the other two.
- *   the axis or the count      says the rank, because those are the two things
- *                              that survive twenty-four pixels. A club on the
- *                              other diagonal from a sword; a second sword
- *                              crossed over the first; one spear against two;
- *                              an upright bow against a diagonal one; a wheel
- *                              among horses; a hanging counterweight among
- *                              thrown arms. Never a longer blade or a finer
- *                              fletching — a *detail* is exactly what the sculpts
- *                              lost their seat over.
- *
- * The four class members that a line's first rank already wears keep their class
- * names — `melee` is the swordsman's sword, `ranged` the archer's bow, `mounted`
- * the horseman's horse, `siege` the catapult — and that is deliberate rather than
- * lazy: they are still what `badgeClassFor` falls back to for a roster row nobody
- * has named in the art table, and the archetype of a line is exactly the right
- * thing for an unnamed row to wear. Which row wears which is `badges.byUnitType`
- * in `data/view3d.json`, and it now names *every* row it decides — art keyed by
- * row, never a name compared in this file.
- */
-/**
- * One composed naval badge: the rig gives the age and the hull gives the class.
- *
- * A **template literal type** rather than fifteen written-out members, because
- * the set is a product of two roster fields (`UnitDef.masts`, `UnitDef.canton`)
- * and writing it out would be a third list of the same things — the drift this
- * file's whole cell-order discipline exists to prevent. `navalBadgeId` is the
- * one place the name is built, so the type, the cell list and `badgeClassFor`
- * cannot disagree about what a cell is called.
- */
-export type NavalBadgeId = `naval${NavalRig}${Capitalize<NavalCanton>}`;
-
-/** The composed cell's name for one rig and one class. THE naming. */
-export function navalBadgeId(rig: NavalRig, canton: NavalCanton): NavalBadgeId {
-  const suffix = (canton.charAt(0).toUpperCase() + canton.slice(1)) as Capitalize<NavalCanton>;
-  return `naval${rig}${suffix}`;
-}
-
-/**
- * The canton a naval **model class** falls back to when a row names none.
- *
- * `badgeClassFor`'s fallback, one grade finer: a roster row with a `canton` gets
- * a composed badge, and a naval row somebody added without one still gets a mark
- * that says which line it is in. Art keyed to art — the three classes are a
- * decision about drawings and so is which mark stands for each.
- */
-export const NAVAL_CLASS_CANTON: Record<'navalLight' | 'navalHeavy' | 'navalRanged', NavalCanton> = {
-  navalLight: 'chevrons',
-  navalHeavy: 'rook',
-  navalRanged: 'crosshair',
-};
-
-export type BadgeClass =
-  | UnitBadgeMark
-  | ModelClass
-  | NavalBadgeId
-  | 'greatPerson'
-  | 'religious'
-  | 'prophet'
-  | 'spear'
-  | 'trader'
-  | 'warrior'
-  | 'longswordsman'
-  | 'pikeman'
-  | 'compositeBowman'
-  | 'crossbowman'
-  | 'chariot'
-  | 'knight'
-  | 'trebuchet'
-  /**
-   * **The six later-age rows that were wearing an Æra I forebear's mark** (user,
-   * ruling (v), `docs/flags.md`: *"the phalanx needs its own unit icon"*).
-   *
-   * The one-mark-per-row pass above drew every row the roster had at the time and
-   * then the roster grew: a phalanx was handed the spearman's `spear`, a legionary
-   * the swordsman's `melee`, a spear wall the pikeman's, a horse archer the
-   * chariot archer's `mountedRanged`, and a cataphract and a war elephant the
-   * horseman's `mounted`. That is not the fallback doing its job — the fallback is
-   * for a row nobody has drawn yet, and a *named* row pointing at somebody else's
-   * cell is the board telling the player they have built the piece they upgraded
-   * from.
-   *
-   * Drawn by the two rules the pass was drawn by and no new one. The family says
-   * the line: the phalanx and the spear wall are shields and hafts, the legionary
-   * is a blade, the horse archer and the cataphract are the same Tabler horse the
-   * rest of the mounted line rides. The axis or the count says the rank: a shield
-   * *rank* against one spear, three raked hafts against two braced ones, a short
-   * blade stood upright beside a tall shield against a long one on the diagonal,
-   * an arrow loosed out ahead of the horse against one away over its tail, a lance
-   * the length of the box against an arrow in the corner.
-   *
-   * Four of the six were drawn two or three times, and what was thrown away is on
-   * each file in an XML comment, because the failures are the same failure every
-   * time and it is worth writing down once per mark: **a closed shape smaller than
-   * about four units fills in at this weight.** A bow beside a horse closed into a
-   * letter D; a spike on the end of a lance made a mallet; a boss ruled inside a
-   * rectangular scutum made a battery; an elephant's hanging trunk merged with its
-   * own front leg and made a bus.
-   *
-   * `warElephant` is the one member that is not a rank of anything, and it is the
-   * exception the rules name rather than one they miss: it upgrades from nothing
-   * and into nothing, and a beast that is not a horse cannot be said with an axis
-   * or a count. So it is drawn as its own silhouette — a trunk and a howdah — and
-   * it stays in the mounted line because that is the line the roster puts it in
-   * (`BADGE_LINES` says so in words).
-   */
-  | 'phalanx'
-  | 'legionary'
-  | 'spearWall'
-  | 'horseArcher'
-  | 'cataphract'
-  | 'warElephant';
-
-/**
- * The atlas layout, in cell order, and the authority on which cell a class
- * lands in.
- *
- * A list rather than a derivation from the sculpt registry, because it decides
- * texture coordinates: reordering the registry must never silently re-point
- * every badge on the board at somebody else's icon. `test/pieces3d.test.ts`
- * checks it covers every model class and names the two members that are not one.
- *
- * Grown by **appending**, which is the same rule `TILE_ICON_CELLS` carries and
- * for the same reason: every consumer re-derives its rectangle through
- * `badgeCellRect` at build time and nothing writes an index down, so a new cell
- * on the end costs a row of atlas and re-points nothing. Twelve cells in a
- * four-wide atlas is three full rows, and the layout arithmetic has always been
- * a function of the count — `spear` was appended and nothing else moved, then
- * `trader` was appended and nothing else moved again, which is the rule doing
- * its job rather than being quoted.
- *
- * The one-mark-per-row pass appended **eight at once** and the rule held at that
- * scale too: the twelve above are byte-identical and in the same order, so every
- * badge already on a board kept its cell, and twenty in a four-wide atlas is five
- * full rows of a canvas that was three. That is the whole cost of the change on
- * the GPU side — one texture, five rows instead of three, and no second material.
- */
-export const BADGE_CELLS: readonly BadgeClass[] = [
-  'settler',
-  'worker',
-  'melee',
-  'ranged',
-  'mounted',
-  'mountedRanged',
-  'siege',
-  'scout',
-  'greatPerson',
-  'religious',
-  'spear',
-  'trader',
-  'warrior',
-  'longswordsman',
-  'pikeman',
-  'compositeBowman',
-  'crossbowman',
-  'chariot',
-  'knight',
-  'trebuchet',
-  'prophet',
-  // The three naval **classes**, which are the fallback a naval row with no
-  // `canton` gets — a mark that still says which line it is in. Appended before
-  // the composed set for no reason but the order they were written; the rule is
-  // only that nothing already in the list moved, and nothing did.
-  'navalLight',
-  'navalHeavy',
-  'navalRanged',
-  // And the fifteen **composed** cells, rig-major: every rig's chevrons, then
-  // its rook, then its crosshair. Generated from the two art tables rather than
-  // written out, for `NavalBadgeId`'s reason — a fourth canton is a row in
-  // `navalMarks.ts` and five more cells on the end of this list, and the append
-  // rule holds at that scale exactly as it held when eight arrived at once.
-  ...NAVAL_RIGS.flatMap((rig) => NAVAL_CANTONS.map((canton) => navalBadgeId(rig, canton))),
-  // And the six later-age rows of ruling (v), appended after the naval block for
-  // the fifth time the rule has been asked and the fifth time nothing moved: the
-  // thirty-nine above are byte-identical and in the same order, and a four-wide
-  // atlas that was ten rows is eleven and a half — twelve, rounded up by
-  // `badgeAtlasLayout`, which has always been a function of the count.
-  'phalanx',
-  'legionary',
-  'spearWall',
-  'horseArcher',
-  'cataphract',
-  'warElephant',
-  ...UNIT_BADGE_IDS,
-];
-
-/**
- * The composed cells, in the same order `BADGE_CELLS` lists them, with the pair
- * each is composed of.
- *
- * The remaining badges use UNIT_BADGE_MARKS or BADGE_ICON_FILES.
- */
-export const BADGE_MARK_PAIRS: ReadonlyMap<NavalBadgeId, { rig: NavalRig; canton: NavalCanton }> =
-  new Map(
-    NAVAL_RIGS.flatMap((rig) =>
-      NAVAL_CANTONS.map(
-        (canton) => [navalBadgeId(rig, canton), { rig, canton }] as const,
-      ),
-    ),
-  );
-
-/**
- * The badges grouped into the **lines** they were drawn as, which is the only
- * arrangement in which the set can be judged.
- *
- * Twenty marks laid out in atlas order are twenty marks: the question a reader
- * actually has — *can I tell a warrior from a swordsman from a longswordsman* —
- * is a question about three cells beside each other, and the pass that drew them
- * (see `BadgeClass`) answered it a line at a time. So the line is recorded here
- * rather than left as a fact about the order somebody happened to append in.
- *
- * Data and not markup, for the reason everything on the flair page is data: the
- * gallery (`src/flairGallery/marks.ts`) *reads* this to lay out its rows, so the
- * page cannot drift from the set, and `test/render/badges3d.test.ts` asserts the
- * partition is exactly `BADGE_CELLS` — every cell in one line, no cell in two.
- * A twenty-first badge that joined no line would fail there, which is the point:
- * "which line is this" is the first question its drawing has to answer.
- */
 interface BadgeLine {
   /** What the line is called, in the words the interface would use. */
   line: string;
@@ -437,7 +143,7 @@ interface BadgeLine {
 export const BADGE_LINES: readonly BadgeLine[] = [
   {
     line: 'Foot soldiers',
-    note: 'The standard line goes from a club to crossed blades. A bust identifies conscripts and a shield identifies the Company Guard.',
+    note: 'The standard line goes from a club to crossed blades. A plain collar identifies conscripts. The Company Guard carries a double chevron.',
     members: ['warrior', 'melee', 'legionary', 'longswordsman', 'conscript', 'companyGuard', 'hypaspist', 'eagleWarrior', 'condottiere'],
   },
   {
@@ -447,7 +153,7 @@ export const BADGE_LINES: readonly BadgeLine[] = [
   },
   {
     line: 'Ranged infantry',
-    note: 'The Bowman has two upright arrows. Fire, smoke and the distinctive Janissary cap identify the later units.',
+    note: 'The Slinger carries a stone. The Archer has a tilted bow and the Composite Bowman an upright bow.',
     members: ['ranged', 'bowman', 'compositeBowman', 'crossbowman', 'slinger', 'qinCrossbowman', 'fireLance', 'arquebusier', 'janissary'],
   },
   {
@@ -477,57 +183,10 @@ export const BADGE_LINES: readonly BadgeLine[] = [
       'navalLight',
       'navalHeavy',
       'navalRanged',
-      ...NAVAL_RIGS.flatMap((rig) => NAVAL_CANTONS.map((canton) => navalBadgeId(rig, canton))),
+      ...BADGE_MARK_PAIRS.keys(),
     ],
   },
 ];
-
-/**
- * The original icons are SVG files. Extra silhouettes and composed hulls
- * use inline paths so adding a unit does not require another network request.
- */
-export type FileBadgeClass = Exclude<
-  BadgeClass,
-  NavalBadgeId | UnitBadgeMark | 'navalLight' | 'navalHeavy' | 'navalRanged'
->;
-
-export const BADGE_ICON_FILES: Record<FileBadgeClass, string> = {
-  settler: 'sprites/icons/settler.svg',
-  worker: 'sprites/icons/worker.svg',
-  melee: 'sprites/icons/melee.svg',
-  ranged: 'sprites/icons/ranged.svg',
-  mounted: 'sprites/icons/mounted.svg',
-  mountedRanged: 'sprites/icons/mountedRanged.svg',
-  siege: 'sprites/icons/siege.svg',
-  scout: 'sprites/icons/scout.svg',
-  greatPerson: 'sprites/icons/greatPerson.svg',
-  religious: 'sprites/icons/religious.svg',
-  spear: 'sprites/icons/spear.svg',
-  trader: 'sprites/icons/trader.svg',
-  warrior: 'sprites/icons/warrior.svg',
-  longswordsman: 'sprites/icons/longswordsman.svg',
-  pikeman: 'sprites/icons/pikeman.svg',
-  compositeBowman: 'sprites/icons/compositeBowman.svg',
-  crossbowman: 'sprites/icons/crossbowman.svg',
-  chariot: 'sprites/icons/chariot.svg',
-  knight: 'sprites/icons/knight.svg',
-  trebuchet: 'sprites/icons/trebuchet.svg',
-  prophet: 'sprites/icons/prophet.svg',
-  phalanx: 'sprites/icons/phalanx.svg',
-  legionary: 'sprites/icons/legionary.svg',
-  spearWall: 'sprites/icons/spearWall.svg',
-  horseArcher: 'sprites/icons/horseArcher.svg',
-  cataphract: 'sprites/icons/cataphract.svg',
-  warElephant: 'sprites/icons/warElephant.svg',
-};
-
-/**
- * The file-backed cells in atlas order. The asset test checks these against
- * the SVGs on disk, skipping the inline silhouettes and composed ships.
- */
-export const FILE_BADGE_CELLS: readonly FileBadgeClass[] = BADGE_CELLS.filter(
-  (cls): cls is FileBadgeClass => BADGE_ICON_FILES[cls as FileBadgeClass] !== undefined,
-);
 
 // --- layout arithmetic -----------------------------------------------------
 
@@ -761,92 +420,29 @@ export function wildBadgeStyle(): BadgeInkStyle {
   return { paper: BADGE.wildPaperColor, ink: BADGE.wildInkColor };
 }
 
-/**
- * Paints one cell: the parchment roundel, then the icon inked on top of it.
- *
- * The icon arrives as whatever colour its SVG was authored in and leaves in the
- * style's ink, recoloured through a scratch canvas with `source-in` — which
- * keeps the ink a *data* decision rather than something baked into twenty files
- * that would all have to be re-exported to change it. That indirection is also
- * what makes the wild's atlas free: the same twenty drawings, printed a second
- * time in a second pair of colours, with no second set of files.
- *
- * A null icon is not an error. The roundel is still drawn, so a class whose
- * artwork failed to load shows a blank parchment token rather than nothing at
- * all, and the unit under it is still visibly a unit with a badge.
- */
-export function drawBadgeCell(
-  context: CanvasRenderingContext2D,
-  icon: CanvasImageSource | null,
-  index: number,
-  layout: AtlasLayout,
-  style: BadgeInkStyle = nationBadgeStyle(),
-): void {
-  const origin = badgeCellOrigin(index, layout);
-  const cell = layout.cell;
-  const center = { x: origin.x + cell / 2, y: origin.y + cell / 2 };
-
-  context.save();
-  context.fillStyle = cssHex(style.paper);
-  context.beginPath();
-  context.arc(center.x, center.y, paperRadiusFraction() * cell, 0, Math.PI * 2);
-  context.fill();
-  context.restore();
-
-  if (!icon) return;
-
-  const size = Math.max(1, Math.round(BADGE.iconScale * cell));
-  const scratch = document.createElement('canvas');
-  scratch.width = size;
-  scratch.height = size;
-  const ink = scratch.getContext('2d');
-  if (!ink) return;
-  ink.drawImage(icon, 0, 0, size, size);
-  // `source-in` keeps the icon's alpha and replaces its colour wholesale. Done
-  // on its own canvas so it cannot reach the parchment already painted here.
-  ink.globalCompositeOperation = 'source-in';
-  ink.fillStyle = cssHex(style.ink);
-  ink.fillRect(0, 0, size, size);
-  context.drawImage(scratch, Math.round(center.x - size / 2), Math.round(center.y - size / 2));
-}
-
-// The board atlas and the city banner must show the same picture.
+/** Board and garrison badges use the same silhouettes and cutouts. */
 export function drawUnitBadgeCell(
-  context: CanvasRenderingContext2D, badge: BadgeClass, icon: CanvasImageSource | null,
-  index: number, layout: AtlasLayout, style: BadgeInkStyle,
+  context: CanvasRenderingContext2D, badge: BadgeClass, index: number,
+  layout: AtlasLayout, style: BadgeInkStyle,
 ): void {
-  const pair = BADGE_MARK_PAIRS.get(badge as NavalBadgeId);
-  const canton = pair?.canton ?? NAVAL_CLASS_CANTON[badge as keyof typeof NAVAL_CLASS_CANTON];
-  if (canton) return drawNavalBadgeCell(context, index, layout, canton, pair?.rig ?? null, style);
-  drawBadgeCell(context, icon, index, layout, style);
-  const mark = UNIT_BADGE_MARKS[badge as UnitBadgeMark];
-  if (!mark) return;
-  const { x, y } = badgeCellOrigin(index, layout);
-  const half = layout.cell / 2;
-  paintMarkPaths(context, mark, { x: x + half, y: y + half },
-    BADGE.iconScale * layout.cell, style.ink, UNIT_BADGE_BOX, 0);
-}
-
-// Use the full width of the badge to separate ship classes at play zoom.
-export function drawNavalBadgeCell(
-  context: CanvasRenderingContext2D,
-  index: number,
-  layout: AtlasLayout,
-  canton: NavalCanton,
-  rig: NavalRig | null,
-  style: BadgeInkStyle = nationBadgeStyle(),
-): void {
-  drawBadgeCell(context, null, index, layout, style);
   const { x, y } = badgeCellOrigin(index, layout);
   const half = layout.cell / 2;
   const center = { x: x + half, y: y + half };
-  const size = BADGE.iconScale * layout.cell;
-  if (rig === null) {
-    paintMarkPaths(context, NAVAL_CANTON_MARKS[canton], center, size, style.ink, NAVAL_MARK_BOX, NAVAL_MARK_STROKE);
-    return;
-  }
-  paintMarkPaths(context, NAVAL_RIG_MARKS[rig], center, size, style.ink, NAVAL_MARK_BOX);
-  paintMarkPaths(context, NAVAL_HULLS[canton], center, size, style.ink, NAVAL_MARK_BOX);
+  context.save();
+  context.fillStyle = cssHex(style.paper);
+  context.beginPath();
+  context.arc(center.x, center.y, paperRadiusFraction() * layout.cell, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+  paintMarkPaths(context, { paths: badgePaths(badge) }, center,
+    BADGE.iconScale * layout.cell, style.ink, UNIT_BADGE_BOX, NAVAL_MARK_STROKE);
+}
+
+export function drawNavalBadgeCell(
+  context: CanvasRenderingContext2D, index: number, layout: AtlasLayout,
+  canton: NavalCanton, rig: NavalRig, style: BadgeInkStyle = nationBadgeStyle(),
+): void {
+  drawUnitBadgeCell(context, navalBadgeId(rig, canton), index, layout, style);
 }
 
 // --- the tile icons --------------------------------------------------------
@@ -1148,38 +744,7 @@ export const TILE_ICON_CELLS: readonly TileIconCell[] = [
 ];
 
 /**
- * Where each mark's artwork lives, relative to the site root.
- *
- * SVG for the same reason the badge icons are: a vector rasterised into the
- * atlas at load is sharp at whatever cell size the data asks for. The numerals
- * have no files — they are drawn with the canvas's own text, which is the one
- * place in this renderer that is honest about being cheaper: a digit is a digit
- * in any face, and twelve hand-drawn numerals would be twelve files nobody
- * could tell apart from `fillText`.
- *
- * The resources have no files either, and for a different reason: their marks
- * are **path data** in `src/art/resourceMarks.ts`, traced straight into the cell
- * (see `drawResourceCell`). They moved out of `public/` when the set went from
- * seventeen drawings and twenty-four emoji to forty-one drawings, because the
- * DOM panels print the same marks and a file can only be one colour — see
- * `src/ui/resourceMark.ts`. One drawing, two printers, no rasterised middleman.
- *
- * The **yields** followed them out of `public/` when the six voices were re-cut
- * from Lucide and Tabler (`src/art/yieldMarks.ts`), for that reason and one
- * more: a yield glyph is the most-printed mark in the interface and it is now on
- * a dozen DOM surfaces as a mask, so it had to be data. The side effect is worth
- * naming, because it was a live worry — a yield cell can no longer rasterise
- * blank because a file was renamed or a fetch was blocked, since there is
- * nothing left to fetch.
- *
- * The **marginalia** were the last set with a file and are not any more
- * (`src/art/marginaliaMarks.ts`), which finishes the argument: *nothing* in this
- * atlas is fetched. The tile atlas cannot rasterise a blank cell at all now —
- * the whole `loadIcon` path is gone from `TileIcons.load`, and the only cells
- * left that are not traced from path data are the numerals and the inscription,
- * both of which are set in text. `loadIcon` survives for the **badge** atlas,
- * whose twenty class icons are still files, and it is the only place a null icon
- * is still reachable.
+ * Both atlases draw from local paths. Numerals and inscriptions use canvas text.
  *
  * The **charges** were born as path data and never had a file, for the reason
  * the resources moved: the interface prints the same twelve marks as DOM masks
@@ -2461,8 +2026,7 @@ export class TileIcons {
   /**
    * Rasterises every resource mark, yield glyph and digit into one atlas.
    *
-   * Never rejects, exactly like `UnitBadges.load`: a missing file leaves a blank
-   * disc — which still reads as "something is here" — and a browser with no 2D
+   * Like `UnitBadges.load`, a browser with no 2D
    * context at all resolves to null, in which case the resource lens and the
    * yield switch simply draw nothing.
    */
@@ -2600,38 +2164,6 @@ export class TileIcons {
 }
 
 /**
- * Loads one SVG, or resolves to null if it is missing or blocked.
- *
- * Null still does not reject — the atlas is a garnish and a board with a blank
- * cell in it is better than a renderer that refuses to start — but it is no
- * longer *quiet*. A missing artwork file used to be indistinguishable from a
- * mark nobody had drawn: the cell rasterised blank, the board drew a token with
- * nothing on it, and the only way to find out was to notice. It says so on the
- * console now, once per file, because "a mark stopped appearing" is the shape of
- * bug this atlas produces and the console is where somebody is already looking.
- *
- * Exported since U8, and for the reason the cell painters below it are: the city
- * banner's garrison row prints the *same* cells into a small canvas of its own
- * (`ui/unitRoundels.ts`), and a second loader there would be a second answer to
- * "where does a badge's artwork come from" — with its own idea of what a missing
- * file means.
- */
-export function loadIcon(url: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const image = new Image();
-    // Same-origin out of `public/`, but a canvas that ever reads a cross-origin
-    // image without this is tainted and unreadable — see `sprites3d.ts`.
-    image.crossOrigin = 'anonymous';
-    image.addEventListener('load', () => resolve(image));
-    image.addEventListener('error', () => {
-      console.error(`icons: ${url} did not load — its atlas cell will print blank`);
-      resolve(null);
-    });
-    image.src = url;
-  });
-}
-
-/**
  * The flags that put a badge disc in the *late* pass without giving up any of
  * the properties that make it a thing in the diorama.
  *
@@ -2758,29 +2290,9 @@ export class UnitBadges {
     this.wildTexture.dispose();
   }
 
-  /**
-   * Rasterises every icon into the two atlases and returns the set.
-   *
-   * The icons are loaded **once** and drawn twice, which is the whole reason the
-   * ink is a `source-in` recolour rather than a colour baked into the files:
-   * a second print costs a canvas, not a second fetch.
-   *
-   * Never rejects. A missing icon file leaves a blank roundel (see
-   * `drawBadgeCell`) and a browser with no 2D context at all resolves to null,
-   * in which case the units simply stand without tags — the same
-   * silent-but-visible fallback the sprite loader makes.
-   */
+  /** Print both styles once. All paths are available when the module loads. */
   static async load(): Promise<UnitBadges | null> {
     const layout = badgeAtlasSize();
-    // Only the file half is fetched. The other cells are drawn from path data
-    // and resolve to `null` here, which is what the branch in `print` reads.
-    const icons = await Promise.all(
-      BADGE_CELLS.map((cls) => {
-        const file = BADGE_ICON_FILES[cls as FileBadgeClass];
-        return file === undefined ? Promise.resolve(null) : loadIcon(file);
-      }),
-    );
-
     const print = (style: BadgeInkStyle): CanvasTexture | null => {
       const canvas = document.createElement('canvas');
       canvas.width = layout.width;
@@ -2788,7 +2300,7 @@ export class UnitBadges {
       const context = canvas.getContext('2d');
       if (!context) return null;
       BADGE_CELLS.forEach((cls, index) => {
-        drawUnitBadgeCell(context, cls, icons[index] ?? null, index, layout, style);
+        drawUnitBadgeCell(context, cls, index, layout, style);
       });
       const texture = new CanvasTexture(canvas);
       texture.colorSpace = SRGBColorSpace;
