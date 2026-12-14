@@ -95,12 +95,12 @@ describe('prepared vegetation bundle', () => {
     });
     const trees = [...kit.broadleaves, ...kit.cypresses];
     expect(trees.map(t => t.geometry.userData['paintedAsset'])).toEqual([
-      'oak', 'pear', 'rain-tree', 'fir', 'palm', 'snow-fir', 'winter-fir',
+      'oak', 'pear', 'rain-tree', 'birch', 'banana', 'kapok', 'fir', 'palm', 'snow-fir', 'winter-fir',
     ]);
     for (const { geometry, normalGeometry } of trees) {
       for (const model of [geometry, normalGeometry!]) {
         const count = model.getAttribute('position').count;
-        for (const key of ['normal', 'uv', 'canopyWeight', 'color']) {
+        for (const key of ['normal', 'uv', 'canopyWeight', 'crownShape', 'color']) {
           expect(model.getAttribute(key).count).toBe(count);
           expect(model.getAttribute(key).array.every(Number.isFinite)).toBe(true);
         }

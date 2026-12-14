@@ -2,7 +2,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {indexGeometry} from './indexGeometry.js';
-import {groveModel,groveNames,winterNames} from './groveModels.js';
+import {groveModel,groveNames,winterNames,extraBroadleaves} from './groveModels.js';
 import {NORTH_STAR_TREES,NORTH_STAR_ROCK,NORTH_STAR_MOUNTAIN_ROCK as MOUNTAIN_ROCK,NORTH_STAR_CRAGS as CRAGS,NORTH_STAR_RANGE_COUNT as RANGE_COUNT,NORTH_STAR_FALLEN_ROCKS as FALLEN} from './northStarTrees.js';
 
 // The authored kit, in the order the renderer indexes it: three broadleaves,
@@ -389,16 +389,18 @@ export async function loadVegetation(time,flocking,mineral,{indexed=true,distant
   // Name each sculpt on the geometry itself. A batch submitted at the overview
   // has no other identity to report — the bundle carries none, and a benchmark
   // that had to be handed a map of assets would go stale the day one is added.
-  // Append the sharp winter silhouettes after splitting the
-  // authored slots, so rock indices and old vegetation bundles stay stable.
-  if(regionalTrees)for(const name of winterNames){
-   const fir={material:foliageMaterial,winter:name};
-   cypresses.push(fir);
-   assets.push(fir);
+  // Append regional sculpts after splitting the authored slots, so rock
+  // indices and old vegetation bundles stay stable.
+  if(regionalTrees)for(const [group,names]of [[broadleaves,extraBroadleaves],[cypresses,winterNames]]){
+   for(const name of names){
+    const extra={material:foliageMaterial,sculpt:name};
+    group.push(extra);
+    assets.push(extra);
+   }
   }
   for(const [i,asset]of assets.entries()){
    const species=VEGETATION_SPECIES[i];
-   const tree=regionalTrees&&(asset.winter||groveNames[i]);
+   const tree=regionalTrees&&(asset.sculpt||groveNames[i]);
    const family=species?.family??'groves';
    if(tree){
     outputs.delete(asset.geometry);

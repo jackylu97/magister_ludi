@@ -51,6 +51,8 @@ function drawGrove(t, width, c, adj, assets, hash, style, place, palm, { tuft, r
     dx = span / nx,
     dz = style.treeSpacing * 0.91;
   const variant = Math.floor(t.col / 6) + Math.floor(t.row / 6) * 2;
+  const [oak, pear, rainTree, birch = pear, banana = rainTree, kapok = rainTree] = assets.broadleaves;
+  const cold = t.terrain === 'snow' || t.terrain === 'tundra';
 
   for (let j = Math.floor((c.z - 1.2) / dz); j <= Math.ceil((c.z + 1.2) / dz); j++)
     for (let i = Math.floor((c.x - 1.3) / dx); i <= Math.ceil((c.x + 1.3) / dx); i++) {
@@ -82,28 +84,25 @@ function drawGrove(t, width, c, adj, assets, hash, style, place, palm, { tuft, r
       if (r(6) > 0.69 + 0.48 * knot + 0.34 * seam - 0.29 * soft) continue;
       const fir = r(9) < 0.31 + 0.31 * grove,
         hero = r(11) < 0.115;
-      const tree =
-        t.feature === 'jungle'
-          ? assets.broadleaves[2]
-          : fir
-            ? assets.cypresses[0]
-            : assets.broadleaves[(variant + (r(10) < 0.3 ? 1 : 0)) % 2];
       const s =
         style.treeScale * (hero ? 0.68 : 0.33 + 0.24 * r(4)) * (1 - 0.3 * soft) * Math.min(1, distance * 1.94);
       const foot = surfaceHeight(t, x, z);
       if (t.feature === 'jungle') {
-        if (r(13) < 0.2) {
-          palm(X, foot, Z, s * 1.76, r(8) * ta);
-          continue;
-        }
-        if (r(13) < 0.38) {
+        const species = r(13);
+        if (species < 0.235) palm(X, foot, Z, s * 1.77, r(8) * ta);
+        else if (species < 0.37)
           rosette(X, foot - 0.014, Z, s * 0.87, r(5) * ta, 8, ['#487f3b', '#438949', '#71a439', '#2e7856'], 0.18);
-          continue;
+        else {
+          const tree = species < 0.57 ? banana : species < 0.81 + 0.104 * grove ? rainTree : kapok;
+          const tint = new T.Color([0xfff7be, 0xb8f8ed, 0xfaed98, 0xc5ffe4][Math.floor(r(14) * 4)]);
+          tint.multiplyScalar(style.forestShade * (0.87 + r(9) * 0.26));
+          place(tree, X, foot - 0.012, Z, s, s * (0.86 + r(16) * 0.25), s, r(12) * ta, tint);
         }
+        continue;
       }
-      if (t.terrain === 'snow' || t.terrain === 'tundra') {
+      if (cold) {
         if (r(5) < 0.77) {
-          const pine = assets.cypresses[r(14) < .365 ? 2 : 3] ?? assets.cypresses[0];
+          const pine = assets.cypresses[r(14) < 0.365 ? 2 : 3] ?? assets.cypresses[0];
           place(
             pine,
             X,
@@ -121,14 +120,10 @@ function drawGrove(t, width, c, adj, assets, hash, style, place, palm, { tuft, r
           continue;
         }
       }
-      const warm =
-        !fir && t.feature !== 'jungle' && t.terrain !== 'snow' && r(7) < 0.017 + Math.max(0, -grove - 0.24) * 0.22;
-      const tint =
-        t.feature === 'jungle'
-          ? new T.Color([0xfff8cd, 0xb3fce9, 0xa1d5ce][Math.floor(r(4) * 3)])
-          : warm
-            ? new T.Color(2.55, 0.48, 0.5)
-            : new T.Color([0xffffff, 0xc3dec9, 0xd6ddbd, 0xc7ddbb, 0xe2eebf][Math.floor(r(8) * 5)]);
+      const warm = !fir && t.terrain !== 'snow' && r(7) < 0.017 + Math.max(0, -grove - 0.24) * 0.22;
+      const tint = warm
+        ? new T.Color(2.55, 0.48, 0.5)
+        : new T.Color([0xffffff, 0xc3dec9, 0xd6ddbd, 0xc7ddbb, 0xe2eebf][Math.floor(r(8) * 5)]);
       if (!warm) tint.multiplyScalar(style.forestShade * (0.94 + r(3) * 0.22));
       if (!hero && !warm && r(16) < (s > 0.28 ? 0.18 : 0.43)) {
         const y = foot;
@@ -138,15 +133,17 @@ function drawGrove(t, width, c, adj, assets, hash, style, place, palm, { tuft, r
         if (!fir) tuft(X + 0.39 * s, y - 0.012, Z - 0.27 * s, s * 0.48, h * 0.82, s * 0.52, '#7b9a45', 1.3, 5);
         continue;
       }
-      const narrow = fir && t.feature !== 'jungle';
+      const evergreen = cold ? (assets.cypresses[3] ?? assets.cypresses[0]) : assets.cypresses[0];
+      const main = (variant + (r(10) < 0.35 ? 1 : 0)) % 2 === 0 ? oak : pear;
+      const tree = fir ? evergreen : !cold && r(15) < 0.21 + 0.15 * knot ? birch : main;
       place(
         tree,
         X,
         foot - 0.012,
         Z,
-        s * (narrow ? 1.31 : hero ? 1.13 : 1),
-        s * (narrow ? 1.04 : 0.96),
-        s * (narrow ? 1.31 : 1),
+        s * (fir ? 1.23 : hero ? 1.13 : 1),
+        s * (fir ? 1.04 : 0.96),
+        s * (fir ? 1.23 : 1),
         r(12) * ta,
         tint,
       );
