@@ -91,7 +91,7 @@
     }
   },
   "trade": {
-    "postEstablishTurns": 20,
+    "postEstablishTurns": 10,
     "rangeTurns": 10,
     "postRangeTurns": 3,
     "goldPerCombinedPop": 10,

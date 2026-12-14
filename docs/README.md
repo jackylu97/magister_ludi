@@ -1444,7 +1444,7 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   (`TradeRoute.reached`, written by `marchOneTrader`; `routeReached` reads it).
   A cancelled route leaves its cart idle. Adopting The Sea Ban or The Inward
   Roads ends the seat's routes abroad at once (`endRoutesBannedAbroad`).
-  Commercial posts keep their twenty turns under `rules.trade.postEstablishTurns`.
+  A trading post is established after ten turns (`rules.trade.postEstablishTurns`; twenty until 2026-12-14).
 - A route is **entirely land or entirely sea**, never mixed; the mode narrows the
   survey. A sea route pays a premium and lays no road.
 - What a route pays is read off the **origin's** buildings and paid to the
