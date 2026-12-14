@@ -84,7 +84,7 @@ export function northStarFarmPlan(tile,works){
  const ca=Math.cos(angle),sa=Math.sin(angle);
  // Strip coordinates: u runs along a strip, v across the strips.
  const toStrip=([x,z])=>[x*ca+z*sa,-x*sa+z*ca],toHex=([u,v])=>[u*ca-v*sa,u*sa+v*ca];
- const outline=farmBoundary(tile,works.fieldInset).map(toStrip);
+ const boundary=farmBoundary(tile,works.fieldInset),outline=boundary.map(toStrip);
  const gap=works.fieldGap*.5,at=works.stripAt,plots=[];
  const strips=[clip(outline,0,1,-at-gap),clip(clip(outline,0,1,at-gap),0,-1,at-gap),clip(outline,0,-1,-at-gap)];
  const cutAt=[(h(2)-.5)*.5,null,(h(3)-.5)*.5];
@@ -96,7 +96,7 @@ export function northStarFarmPlan(tile,works){
  const usable=plots.filter(p=>p.length>=3);
  // The yard is the smallest plot that still holds the barn.
  const yard=usable.filter(p=>area(p)>works.barnSize*works.barnSize*2.4).sort((a,b)=>area(a)-area(b))[0]??usable[0];
- return {angle,yard:yard?.map(toHex),fields:usable.filter(p=>p!==yard).map(p=>p.map(toHex))};
+ return {angle,boundary,yard:yard?.map(toHex),fields:usable.filter(p=>p!==yard).map(p=>p.map(toHex))};
 }
 
 /**
@@ -112,7 +112,7 @@ export function northStarWorkAge(works,improvement,step){
  return row?.[Math.max(1,Math.min(NORTH_STAR_WORK_STEPS,step??NORTH_STAR_WORK_STEPS))-1];
 }
 
-export function northStarWork(works,{tile,entry,top,assets,patch,building,put,height,onBuilding}){
+export function northStarWork(works,{tile,entry,top,assets,patch,building,put,height,onBuilding,border}){
  const improvement=entry.improvement,c=centre(tile);
  // A model the table names but the kit did not load is not drawn: the work keeps the model it had before.
  const aged=northStarWorkAge(works,improvement,entry.step);
@@ -154,6 +154,7 @@ export function northStarWork(works,{tile,entry,top,assets,patch,building,put,he
  const colours=works.fieldSets?.length?works.fieldSets[Math.floor(h(6)*works.fieldSets.length)]:works.fields;
  const first=Math.floor(h(5)*colours.length);
  for(const [i,field]of plan.fields.entries())patch(field,colours[(first+i)%colours.length],.007);
+ if(plan.yard)border?.(plan.boundary,middle(plan.yard));
  if(!plan.yard)return true;
  patch(plan.yard,works.yard,.007);
  const [mx,mz]=middle(plan.yard),ca=Math.cos(plan.angle),sa=Math.sin(plan.angle);
