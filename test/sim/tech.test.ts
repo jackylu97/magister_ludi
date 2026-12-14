@@ -2105,13 +2105,11 @@ describe('the shape of the tree', () => {
   });
 
   it('re-chains the spear line, the melee line and the bow line', () => {
-    // spearman → phalanx → halberd → pikeman, warrior → swordsman → legionary →
-    // longswordsman, and archer → bowman → composite bowman → crossbowman. Read
-    // off the rows, because `upgradeTargetFor` walks them and a chain with a
-    // hole in it is a unit that stops improving.
+    // Preserve the original save keys when changing the names of the two middle ranks.
+    expect(unitDef('phalanx').name).toBe('Spear Guard');
     expect(unitDef('spearman').upgradesTo).toBe('phalanx');
     expect(unitDef('phalanx').upgradesTo).toBe('spearWall');
-    expect(unitDef('spearWall').name).toBe('Spear Wall');
+    expect(unitDef('spearWall').name).toBe('Phalanx');
     expect(unitDef('spearWall').upgradesTo).toBe('pikeman');
     expect(unitDef('pikeman').upgradesTo).toBeUndefined();
     expect(unitDef('warrior').upgradesTo).toBe('swordsman');

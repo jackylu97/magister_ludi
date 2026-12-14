@@ -252,7 +252,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
-- **Bronze Panoply** — *Your spearmen become phalanxes and your warriors become swordsmen, if you have improved copper or obsidian.*
+- **Bronze Panoply** — *With improved copper or obsidian, your spearmen become spear guards and your warriors become swordsmen.*
 - **Chronology** — *You may spend faith to draw a new hand of Orders in place of the one you were offered.*
 - **Currency** — Trade routes +1
 - **Currency** — *Your empire can run another trade route, even before it builds a Market.*
@@ -264,7 +264,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
-| Iron Working | 360 | Irrigation, Siegecraft | Legionary *(needs improved Iron)*, Spear Wall | **The Terracotta Army** | renewals: Mine +1⚙ |
+| Iron Working | 360 | Irrigation, Siegecraft | Legionary *(needs improved Iron)*, Phalanx | **The Terracotta Army** | renewals: Mine +1⚙ |
 | Rhetoric | 360 | The High Temple | — | Forum ‡, **The Great Library** | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
 | State Workforce | 360 | Currency | — | Public Bath, **Angkor Wat** | — |
 | The Silk Road | 360 | Wayfinding | — | Caravanserai ‡, **The Great Stelae of Aksum** | — |
@@ -281,7 +281,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
-- **Iron Working** — *Your phalanxes become spear walls. Your swordsmen become legionaries if you have improved iron.*
+- **Iron Working** — *Your spear guards form phalanxes. Your swordsmen become legionaries if you have improved iron.*
 - **State Workforce** — Workers +1 charge
 - **State Workforce** — *Each worker you make after this has an extra charge. Workers you have already do not change.*
 - **Daughter Cities** — New cities start with a Town Charter

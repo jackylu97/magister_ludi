@@ -821,7 +821,7 @@
       "unlockedByLeader": true
     },
     "spearWall": {
-      "name": "Spear Wall",
+      "name": "Phalanx",
       "category": "military",
       "movement": 2,
       "sight": 2,

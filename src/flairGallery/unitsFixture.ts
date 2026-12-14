@@ -35,7 +35,7 @@ export const INFANTRY_VIEWS = {
 export const POLEARM_VIEWS = {
   spearman: { col: 3, row: 3, label: 'Spearman', note: 'The accepted spearman anchors the anti-cavalry line.' },
   phalanx: { col: 6, row: 3, label: 'Spear Guard', note: 'A broad round shield and longer spear.' },
-  spearWall: { col: 9, row: 3, label: 'Spear wall', note: 'A tall shield with an ivory spine.' },
+  spearWall: { col: 9, row: 3, label: 'Phalanx', note: 'A tall shield with an ivory spine.' },
   pikeman: { col: 3, row: 5, label: 'Pikeman', note: 'The longest pike, a small heater shield and a nasal guard.' },
 } as const;
 export const RANGED_VIEWS = {

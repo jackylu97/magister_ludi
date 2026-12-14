@@ -578,7 +578,7 @@
         ]
       },
       "flavor": "A shield is only a wall if it stands beside another.",
-      "note": "Your spearmen become phalanxes and your warriors become swordsmen, if you have improved copper or obsidian."
+      "note": "With improved copper or obsidian, your spearmen become spear guards and your warriors become swordsmen."
     },
     "shipwrights": {
       "name": "Shipwrights",
@@ -773,7 +773,7 @@
         ]
       },
       "flavor": "Every age is named for what it kills with.",
-      "note": "Your phalanxes become spear walls. Your swordsmen become legionaries if you have improved iron."
+      "note": "Your spear guards form phalanxes. Your swordsmen become legionaries if you have improved iron."
     },
     "education": {
       "name": "Scholarship",

@@ -333,7 +333,7 @@ stays whole. See `docs/trade.md`.
 | `phalanx` | Spear Guard | line | 4 | 55 |
 | `legionary` | Legionary | line | 6 | 97 |
 | `horseArcher` | Horse Archer | heavy | 7 | 181 |
-| `spearWall` | Spear Wall | line | 6 | 97 |
+| `spearWall` | Phalanx | line | 6 | 97 |
 | `warElephant` | War Elephant | heavy | 7 | 181 |
 | `fireLance` | The Fire Lance | heavy | 12 | 700 |
 | `knightsTemplar` | Knights Templar | heavy | 11 | 534 |

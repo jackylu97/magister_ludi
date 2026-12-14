@@ -193,11 +193,11 @@ column, which is carried through every regeneration.
 | Knight | mounted | 60 | — | — | 4 | 120 | 2 | heavy | 534 | — | Militant Orders | — | needs improved Horses or Camels |  |
 | Longswordsman | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | Steel | — | needs improved Iron |  |
 | Trebuchet | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | Natural Philosophy | Basilisk | — |  |
-| Spear Guard | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | Bronze Panoply | Spear Wall | needs improved Obsidian or Copper |  |
+| Spear Guard | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | Bronze Panoply | Phalanx | needs improved Obsidian or Copper |  |
 | Legionary | melee | 45 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Longswordsman | needs improved Iron |  |
 | Horse Archer | mountedRanged | 32 | 42 | 2 | 4 | 100 | 2 | heavy | 181 | — | The Saddle | — | needs improved Horses or Camels |  |
 | Cataphract | mounted | 42 | — | — | 4 | 120 | 2 | heavy | 181 | — | — | Knight | — |  |
-| Spear Wall | melee | 42 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Pikeman | — |  |
+| Phalanx | melee | 42 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Pikeman | — |  |
 | War Elephant | mounted | 50 | — | — | 3 | 130 | 2 | heavy | 181 | — | The Saddle | — | needs improved Ivory |  |
 | The Fire Lance | melee | 80 | — | — | 2 | 120 | 2 | heavy | 700 | — | Alchemy | Arquebusier | needs improved Niter |  |
 | Knights Templar | mounted | 60 | — | — | 4 | 120 | 2 | heavy | 534 | — | — | — | opened by a card · bought with faith only · mirrors the best mounted |  |
@@ -213,7 +213,7 @@ column, which is carried through every regeneration.
 | Janissary | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | — | — | — |  |
 | Qin Crossbowman | ranged | 20 | 31 | 2 | 2 | 100 | 2 | light | 39 | — | — | Composite Bowman | — |  |
 | Ballista Elephant | mounted | 50 | 50 | 2 | 3 | 130 | 2 | heavy | 181 | — | — | — | — |  |
-| Sparabara | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | — | Spear Wall | — |  |
+| Sparabara | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | — | Phalanx | — |  |
 | Condottiere | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | — | — | — |  |
 | Hwacha | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | — | Basilisk | — |  |
 | Basilisk | siege | 45 | 60 | 3 | 1 | 120 | 2 | engine | 1056 | — | Aqua Regia | — | bombards |  |
@@ -279,7 +279,7 @@ trench). This is the whole of the naval triangle in the simulation.
 | Frigate | Bombardment | +20 | attacking · vs cities |
 | Spear Guard | Against mounted | +10 | always · vs mounted |
 | Cataphract | Against ranged | +5 | always · ranged only |
-| Spear Wall | Against mounted | +10 | always · vs mounted |
+| Phalanx | Against mounted | +10 | always · vs mounted |
 | War Elephant | Against cities | +8 | attacking · vs cities |
 | The Gendarme | Against cities | +10 | attacking · vs cities |
 | The Alexandrian Galley | Against ranged ships | +10 | always · vs navalRanged |
