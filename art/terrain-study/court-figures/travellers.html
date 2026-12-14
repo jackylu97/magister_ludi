@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Age I · Cloth and silhouettes</title>
+<style>
+  :root { color-scheme: dark; background:#172333; color:#efe3cb; font:15px/1.4 system-ui, sans-serif }
+  body { max-width:1520px; padding:2.4vw; margin:auto }
+  header,nav,footer,button { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+  header,footer { justify-content:space-between; margin:1em 0 1.45em }
+  h1 { font:normal clamp(24px,3vw,42px) Georgia,serif; margin:0 }
+  button { color:inherit; border:1px solid #455261; border-radius:4px; padding:10px 14px;
+    background:#202f42; cursor:pointer; font:inherit; gap:9px }
+  button[aria-pressed=true] { background:#384455; border-color:#e1c089 }
+  button::before { content:""; width:20px; height:20px; border-radius:50%;
+    background:linear-gradient(120deg,var(--ink,#e8dcae) 50%,var(--trim,#1c3f7a) 50%) }
+  #inca { --ink:#8b2635; --trim:#e0b21a }
+  #previous::before { display:none }
+  img { display:block; width:100%; border-radius:4px; margin:.7em auto }
+  a { color:inherit; text-underline-offset:.22em }
+  a:hover,button:hover { color:white; border-color:white }
+  footer { gap:.75em 1.5em; font-size:14px }
+  #note { color:#c4c6c8 }
+  .pair { display:grid; grid-template-columns:repeat(2,minmax(0,650px)); justify-content:center;
+    gap:1.5rem; border-block:1px solid #455261; margin:1.75em 0; padding:1.4em 0 1.75em }
+  figure { margin:0 }
+  figcaption { margin-bottom:.6em }
+  .frame { display:grid; place-items:center; aspect-ratio:650/300; overflow:hidden; border-radius:4px;
+    grid-template: 100% / 100% }
+  /* Centre the same 650 x 300 region of both 1760 x 990 starting frames. */
+  .frame img { width:calc(100% * 1760 / 650); margin:0 }
+  @media (width < 980px) { .pair { grid-template-columns:minmax(0,650px) } }
+</style>
+<header>
+  <h1>Age I · Cloth and silhouettes</h1>
+  <nav aria-label="Compare outfits and colours">
+    <button id="new" aria-pressed="true">Cleopatra</button>
+    <button id="inca" aria-pressed="false">Pachacuti</button>
+    <button id="previous" aria-pressed="false">Previous pass</button>
+  </nav>
+</header>
+<a id="studio" href="travellers/lineup.png"><img src="travellers/lineup.png" width="2880" height="755" style="height:auto" alt="Warrior, Archer, Spearman, Worker, Settler and both chariots"></a>
+<footer>
+  <span id="note" aria-live="polite">New silhouettes · Papyrus and deep lapis</span>
+  <nav aria-label="More renders in the Cleopatra palette">
+    <a href="travellers/focus.png">Detail</a><a href="travellers/scale.png">At game scale</a>
+    <a href="travellers/infantry.png">On foot</a><a href="travellers/chariots.png">Chariots</a>
+    <a href="travellers/reverse.png">Reverse</a><a href="travellers/start.png">Starting zoom</a>
+  </nav>
+</footer>
+<section class="pair" aria-label="Starting zoom comparison in Cleopatra’s colours">
+  <figure>
+    <figcaption>Previous pass · Starting zoom</figcaption>
+    <a href="woven/start.png" class="frame"><img src="woven/start.png" alt="Worker in a wide hat and Settler with a standard, either side of the Spearman"></a>
+  </figure>
+  <figure>
+    <figcaption>New pass · Starting zoom</figcaption>
+    <a href="travellers/start.png" class="frame"><img src="travellers/start.png" alt="Worker with a raised pick and Settler with a bedroll, either side of the Spearman"></a>
+  </figure>
+</section>
+<a id="map" href="travellers/board.png"><img src="travellers/board.png" alt="The same pieces on the staged game board in daylight"></a>
+<footer><span>Painted terrain · 50° · Enlarged detail</span><a href="travellers/court.blend">Blender scene</a></footer>
+<script>
+  const views = {
+    new: ['travellers/lineup.png', 'travellers/board.png', 'New silhouettes · Papyrus and deep lapis'],
+    inca: ['travellers/pachacuti.png', 'travellers/alternate.png', 'New silhouettes · Maroon and sun gold'],
+    previous: ['woven/lineup.png', 'woven/board.png', 'Earlier cut · Papyrus and deep lapis']
+  };
+  const buttons = document.querySelectorAll('header button');
+  function show(key) {
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(key === button.id)));
+    for (const [index,id] of ['studio','map'].entries()) {
+      const link = document.getElementById(id);
+      link.href = link.firstElementChild.src = views[key][index];
+    }
+    document.getElementById('note').textContent = views[key][2];
+  }
+  buttons.forEach(button => button.addEventListener('click', () => show(button.id)));
+</script>
+<script type="module">
+  if (location.protocol.startsWith('http') && new URLSearchParams(location.search).has('render')) {
+    const {photograph} = await import('./bronze_board.js');
+    await photograph((name,canvas) => {
+      const link = document.createElement('a');
+      link.download = name + '.png';
+      link.href = canvas.toDataURL();
+      link.textContent = 'Save ' + name;
+      document.querySelector('footer:last-of-type').append(link);
+    }, 'travellers', 'pachacuti');
+  }
+</script>
+</html>

@@ -20,6 +20,8 @@
 import { Color, DataTexture, Matrix4, Texture, Vector2, Vector3, Vector4, type IUniform, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 
 import { VIEW3D } from './lookData';
+import { ROCK_FOAM } from './seaField';
+import { seaWashGLSL } from './seaGouache';
 import { type VisualTestState, visualTest } from './visualTest';
 
 const VT = VIEW3D.visualTest;
@@ -34,6 +36,8 @@ const shelfBands = VT.coast.shelf, mouthBands = VT.coast.mouth, open = VT.coast.
 export const VTEST_UNIFORMS = {
   /** Seconds, written on every drawn frame. The one clock every moving thing reads. */
   vtestTime: { value: 0 } as IUniform<number>,
+  /** 0 keeps the original water, 1 paints sea glass and 2 paints lapis. */
+  vtestSeaWash: { value: 0 } as IUniform<number>,
   vtestSea: { value: 1 } as IUniform<number>,
   vtestIdle: { value: 1 } as IUniform<number>,
   /** Switch 11. 1 while each hex is drawn with a tile's edge. */
@@ -157,7 +161,7 @@ float vtestNoise(vec2 p) {
 // --- 1. the sea --------------------------------------------------------------
 
 export const SEA_UNIFORMS: readonly UniformName[] = [
-  'vtestSea', 'vtestSeaField', 'vtestSeaFieldOn', 'vtestSeaFieldShape', 'vtestSeaMouth', 'vtestSeaPattern', 'vtestMirrorMap', 'vtestMirrorMatrix', 'vtestMirrorOn', 'vtestSeaSunGlare', 'vtestSeaSky', 'vtestSeaCalm', 'vtestSeaSunStroke', 'vtestViewport', 'vtestSeaShallow', 'vtestSeaCoast', 'vtestSeaOcean', 'vtestSeaDeep', 'vtestSeaLake',
+  'vtestSea', 'vtestSeaWash', 'vtestSeaField', 'vtestSeaFieldOn', 'vtestSeaFieldShape', 'vtestSeaMouth', 'vtestSeaPattern', 'vtestMirrorMap', 'vtestMirrorMatrix', 'vtestMirrorOn', 'vtestSeaSunGlare', 'vtestSeaSky', 'vtestSeaCalm', 'vtestSeaSunStroke', 'vtestViewport', 'vtestSeaShallow', 'vtestSeaCoast', 'vtestSeaOcean', 'vtestSeaDeep', 'vtestSeaLake',
   'vtestSeaShelfLine', 'vtestSeaFoam', 'vtestSeaGlint', 'vtestSeaShape', 'vtestSeaShelf', 'vtestSeaFoamShape',
   'vtestSeaGlintShape', 'vtestSeaEdge', 'vtestSeaEdgeTone', 'vtestSeaSand', 'vtestSeaBeach', 'vtestSeaWave', 'vtestSeaSpec', 'vtestSeaSun',
 ];
@@ -310,7 +314,7 @@ const float outerBandReach = abs(${bands.shallows.toFixed(3)}) + abs(${bands.lin
 const float furthestSand = abs(${bands.sand.toFixed(3)}) * (1.0 + .5 * abs(${bands.sandVary.toFixed(3)})) + abs(${bands.lap.toFixed(4)});
 const float furthestFoam = abs(${bands.foam.toFixed(4)}) * max(4.3, 1.0 + .5 * abs(${bands.foamVary.toFixed(3)}));
 const float shorePaintReach = shoreWander + max(outerBandReach, furthestSand + max(.03, furthestFoam)) + 1e-4;
-vec3 vtestSeaBands(vec3 water, vec2 p, float time) {
+vec3 vtestSeaBandsBase(vec3 water, vec2 p, float time, out float wet) {
   float shore = max(water.x, 0.0), deep = water.z;
   vec3 paint;
   float mouth = 9.0, free = 0.0, cn = 0.0;
@@ -396,7 +400,8 @@ vec3 vtestSeaBands(vec3 water, vec2 p, float time) {
     }
   }
   float soft = fwidth(shore) * 1.2 + 1e-4;
-  float shallows = 0.0, wet = 1.0;
+  float shallows = 0.0;
+  wet = 1.0;
   if (shore <= shorePaintReach + 2.0 * soft) {
     float slow = vtestNoise(p * 1.7) - .5, fine = vtestNoise(p * 4.3 + 3.7) - .5;
     float reach = shore + slow * ${bands.wander.toFixed(3)} + fine * ${(bands.wander * .3).toFixed(3)};
@@ -449,7 +454,18 @@ vec3 vtestSeaBands(vec3 water, vec2 p, float time) {
     paint *= 1.0 + clamp((tone - 1.0) * ${open.strokes.toFixed(2)}, -.3, .3) * (1.0 - shallows);
   }
   paint = mix(paint, vtestSeaGlint, ripple * vtestSeaGlintShape.x * mix(1.0, vtestSeaPattern > 4.5 ? 0.0 : ${open.ripples.toFixed(3)}, free));
-  if (free > .5 && vtestSeaPattern > 4.5) {
+  return paint;
+}
+${seaWashGLSL(BODY_TONE)}
+// Each treatment supplies the pigment and the waterline. Both share the same
+// sunlight and ship reflections, including when the camera moves.
+bool calmSea() { return vtestSeaFieldOn > .5 && vtestSeaPattern > 4.5; }
+vec3 vtestSeaBands(vec3 water, vec2 p, float time) {
+  float wet;
+  vec3 paint;
+  if (vtestSeaWash > .5 && calmSea()) paint = washSea(water, p, time, wet);
+  else paint = vtestSeaBandsBase(water, p, time, wet);
+  if (calmSea()) {
     // 5, the sun. A mirror's picture belongs to the eye and not to the ground,
     // so the sun's road is placed on the screen and stays there while the
     // board moves under it. Calm water is deeper near the eye and paler far off.
@@ -472,7 +488,7 @@ vec3 vtestSeaBands(vec3 water, vec2 p, float time) {
 }
 `,
   /** After `#include <color_fragment>`, with `p` the world xz and `studyTime` the clock. */
-  fragment: `vtestSeaBase = diffuseColor.rgb;\nif (vtestSea > .5 && vPaintedWater.x > -5.0) diffuseColor.rgb = ${sea.style === 'bands' ? 'vtestSeaBands' : 'vtestSeaPaint'}(vPaintedWater, p, studyTime);\n// A river keeps its own paint, and takes the strokes of the sun's road where it runs under it: a wider road, since a river is thin, and no glow, which greys its blue.\nelse if (vtestSea > .5 && vtestSeaFieldOn > .5 && vtestSeaPattern > 4.5) diffuseColor.rgb = vtestSunRoad(diffuseColor.rgb, p, studyTime, sqrt(vtestSunGlare()), ${sun.river.toFixed(3)}, 0.0);\n`,
+  fragment: `vtestSeaBase = diffuseColor.rgb;\nif (vtestSea > .5 && (vPaintedWater.x > -5.0 || (vPaintedWater.x == ${ROCK_FOAM.toFixed(1)} && vtestSeaWash > .5 && calmSea()))) diffuseColor.rgb = ${sea.style === 'bands' ? 'vtestSeaBands' : 'vtestSeaPaint'}(vPaintedWater, p, studyTime);\n// A river keeps its own paint, and takes the strokes of the sun's road where it runs under it: a wider road, since a river is thin, and no glow, which greys its blue.\nelse if (vtestSea > .5 && vtestSeaFieldOn > .5 && vtestSeaPattern > 4.5) diffuseColor.rgb = vtestSunRoad(diffuseColor.rgb, p, studyTime, sqrt(vtestSunGlare()), ${sun.river.toFixed(3)}, 0.0);\n`,
 };
 
 // --- 8. idle motion ------------------------------------------------------------

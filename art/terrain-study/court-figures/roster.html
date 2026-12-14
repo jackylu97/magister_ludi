@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Court figures · Land roster</title>
+<style>
+  * {box-sizing:border-box}
+  body {background:#16212e;color:#f4ebd9;font:15px/1.5 system-ui;margin:auto;padding:clamp(16px,3vw,56px);max-width:1860px}
+  h1,h2 {font:normal clamp(2rem,3.2vw,3.5rem)/1.12 Georgia,serif;margin:0}
+  h2 {font-size:1.75rem}
+  h3,small {font:600 11px/1.4 system-ui;letter-spacing:.13em;color:#d9bb80;text-transform:uppercase}
+  h3 {margin:1.4rem 0 .5rem}
+  a {color:inherit;text-underline-offset:4px}
+  header,nav,#controls {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  header,#controls {justify-content:space-between;gap:14px}
+  header {border-bottom:1px solid #49525b;padding-bottom:1.4rem}
+  #controls {padding:1.15rem 0}
+  button,.file {font:inherit;padding:7px 13px;border:1px solid #56606d;border-radius:5px;background:none;color:inherit;cursor:pointer}
+  button[aria-pressed=true] {background:#e9d5aa;color:#192837;border-color:#e9d5aa}
+  a:hover {color:#ffe3a9}
+  button:hover,.file:hover {border-color:#ffe3a9}
+  main {display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,23vw,370px);gap:clamp(16px,2.5vw,42px)}
+  .file {display:inline-block;margin-top:4px;text-decoration:none}
+  p,figcaption {color:#c2cbd2}
+  figure {margin:0}
+  img {display:block;width:100%;max-height:78vh;object-fit:contain;object-position:center top;border-radius:5px}
+  figcaption {font-size:.9rem;padding:.8rem 0}
+  .models {display:flex;gap:4px 0;flex-wrap:wrap}
+  .models a {margin:0 14px 4px 0;text-decoration-color:#7e8990}
+  @media(max-width:950px) {main {grid-template-columns:1fr} button,.file {font-size:14px;padding:5px 9px}}
+</style>
+<header>
+  <h1>Court figures <small> / 55 pieces</small></h1>
+  <nav aria-label="Choose a collection">
+    <button data-group="infantry" aria-pressed="true">Infantry</button>
+    <button data-group="foot" aria-pressed="false">Spears, bows & scout</button>
+    <button data-group="mounted" aria-pressed="false">Mounted</button>
+    <button data-group="court" aria-pressed="false">Court, trade & siege</button>
+  </nav>
+</header>
+<div id="controls">
+  <nav aria-label="Choose a studio view">
+    <button data-view="lineup" aria-pressed="true">Cleopatra</button>
+    <button data-view="above" aria-pressed="false">Above · 50°</button>
+    <button data-view="reverse" aria-pressed="false">Reverse</button>
+    <button data-view="pachacuti" aria-pressed="false">Pachacuti</button>
+  </nav>
+  <a href="infantry.html">Review infantry on the board →</a>
+</div>
+<main>
+  <figure>
+    <a id="plate" href="infantry/lineup.png"><img src="infantry/lineup.png" alt="Infantry in Cleopatra’s colours"></a>
+    <figcaption>Open the image at full size. Select a name to download its GLB. Each row reads left to right.</figcaption>
+  </figure>
+  <aside aria-live="polite">
+  <section id="infantry">
+    <h2>Infantry <small> / 12</small></h2>
+    <p>Warrior → Swordsman → Legionary → Longswordsman. The Fire Lance leads to the Arquebusier on a separate path.</p>
+    <a class="file" href="infantry/court.blend" download>Editable Blender scene ↓</a>
+    <h3>Row 1</h3>
+    <div class="models">
+      <a href="infantry/warrior.glb" download>Warrior</a>
+      <a href="infantry/swordsman.glb" download>Swordsman</a>
+      <a href="infantry/legionary.glb" download>Legionary</a>
+      <a href="infantry/longswordsman.glb" download>Longswordsman</a>
+      <a href="infantry/fireLance.glb" download>Fire Lance</a>
+      <a href="infantry/arquebusier.glb" download>Arquebusier</a>
+    </div>
+    <h3>Row 2</h3>
+    <div class="models">
+      <a href="infantry/conscript.glb" download>Conscript</a>
+      <a href="infantry/hypaspist.glb" download>Hypaspist</a>
+      <a href="infantry/eagleWarrior.glb" download>Eagle Warrior</a>
+      <a href="infantry/condottiere.glb" download>Condottiere</a>
+      <a href="infantry/janissary.glb" download>Janissary</a>
+      <a href="infantry/companyGuard.glb" download>Company Guard</a>
+    </div>
+  </section>
+  <section id="foot" hidden>
+    <h2>Spears, bows & scout <small> / 12</small></h2>
+    <p>The Spearman and Archer lead their respective rows. The last two figures in each row are specialists.</p>
+    <a class="file" href="foot/court.blend" download>Editable Blender scene ↓</a>
+    <h3>Row 1</h3>
+    <div class="models">
+      <a href="foot/spearman.glb" download>Spearman</a>
+      <a href="foot/phalanx.glb" download>Phalanx</a>
+      <a href="foot/spearWall.glb" download>Spear Wall</a>
+      <a href="foot/pikeman.glb" download>Pikeman</a>
+      <a href="foot/sparabara.glb" download>Sparabara</a>
+      <a href="foot/scout.glb" download>Scout</a>
+    </div>
+    <h3>Row 2</h3>
+    <div class="models">
+      <a href="foot/archer.glb" download>Archer</a>
+      <a href="foot/bowman.glb" download>Bowman</a>
+      <a href="foot/compositeBowman.glb" download>Composite Bowman</a>
+      <a href="foot/crossbowman.glb" download>Crossbowman</a>
+      <a href="foot/slinger.glb" download>Slinger</a>
+      <a href="foot/qinCrossbowman.glb" download>Qin Crossbowman</a>
+    </div>
+  </section>
+  <section id="mounted" hidden>
+    <h2>Mounted <small> / 15</small></h2>
+    <p>The two chariots lead the first two rows. The third row brings together heavy riders and both elephants.</p>
+    <a class="file" href="mounted/court.blend" download>Editable Blender scene ↓</a>
+    <h3>Row 1</h3>
+    <div class="models">
+      <a href="mounted/chariot.glb" download>War Chariot</a>
+      <a href="mounted/horseman.glb" download>Horseman</a>
+      <a href="mounted/cataphract.glb" download>Cataphract</a>
+      <a href="mounted/knight.glb" download>Knight</a>
+      <a href="mounted/knightsTemplar.glb" download>Knights Templar</a>
+    </div>
+    <h3>Row 2</h3>
+    <div class="models">
+      <a href="mounted/chariotArcher.glb" download>Chariot Archer</a>
+      <a href="mounted/horseArcher.glb" download>Horse Archer</a>
+      <a href="mounted/xiongnuHorseArcher.glb" download>Keshig</a>
+      <a href="mounted/camelArcher.glb" download>Camel Archer</a>
+      <a href="mounted/numidianCavalry.glb" download>Numidian Cavalry</a>
+    </div>
+    <h3>Row 3</h3>
+    <div class="models">
+      <a href="mounted/gendarme.glb" download>Gendarme</a>
+      <a href="mounted/mandekalu.glb" download>Mandekalu</a>
+      <a href="mounted/leonardosKnight.glb" download>Leonardo's Knight</a>
+      <a href="mounted/warElephant.glb" download>War Elephant</a>
+      <a href="mounted/ballistaElephant.glb" download>Ballista Elephant</a>
+    </div>
+  </section>
+  <section id="court" hidden>
+    <h2>Court, trade & siege <small> / 16</small></h2>
+    <p>The five Great People wear laurels. The Scholar is beside the Inquisitor, followed by the four other professions below.</p>
+    <a class="file" href="court/court.blend" download>Editable Blender scene ↓</a>
+    <h3>Row 1</h3>
+    <div class="models">
+      <a href="court/worker.glb" download>Worker</a>
+      <a href="court/settler.glb" download>Settler</a>
+      <a href="court/trader.glb" download>Trader</a>
+      <a href="court/rihlaCaravan.glb" download>Rihla Caravan</a>
+    </div>
+    <h3>Row 2</h3>
+    <div class="models">
+      <a href="court/prophet.glb" download>Prophet</a>
+      <a href="court/apostle.glb" download>Apostle</a>
+      <a href="court/inquisitor.glb" download>Inquisitor</a>
+      <a href="court/greatPerson.glb" download>Great Scholar</a>
+    </div>
+    <h3>Row 3</h3>
+    <div class="models">
+      <a href="court/greatPersonArtist.glb" download>Great Artist</a>
+      <a href="court/greatPersonEngineer.glb" download>Great Engineer</a>
+      <a href="court/greatPersonMerchant.glb" download>Great Merchant</a>
+      <a href="court/greatPersonGeneral.glb" download>Great General</a>
+    </div>
+    <h3>Row 4</h3>
+    <div class="models">
+      <a href="court/catapult.glb" download>Catapult</a>
+      <a href="court/trebuchet.glb" download>Trebuchet</a>
+      <a href="court/hwacha.glb" download>Hwacha</a>
+      <a href="court/basilisk.glb" download>Basilisk</a>
+    </div>
+  </section>
+  </aside>
+</main>
+<script>
+  const plate = document.getElementById('plate');
+  const state = {group:'infantry', view:'lineup'};
+  for (const key of ['group','view']) {
+    const buttons = document.querySelectorAll('[data-' + key + ']');
+    for (const button of buttons) button.addEventListener('click', () => {
+      state[key] = button.dataset[key];
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b===button));
+      for (const s of document.querySelectorAll('section')) s.hidden = s.id !== state.group;
+      plate.href = plate.firstElementChild.src = state.group + '/' + state.view + '.png';
+      plate.firstElementChild.alt = [...document.querySelectorAll('button[aria-pressed=true]')]
+        .map(b => b.textContent).join(' · ');
+    });
+  }
+</script>
+</html>

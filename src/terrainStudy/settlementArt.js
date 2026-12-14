@@ -1,12 +1,13 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {centre,isWater,onTileTop,surfaceHeight,WATER_LEVEL} from './surface.js';
+import {centre,isWater,onTileTop,riverCarveAt,surfaceHeight,WATER_LEVEL} from './surface.js';
 import {surfacePatch} from './surfacePatch.js';
 import {resourceFamilies,animalAsset,resourceColors} from './resourceCatalog.js';
 import {NORTH_STAR_HERDS,NORTH_STAR_HERD_SCALE,PILLAGED_WORK_MODELS} from './northStarAssets.js';
 import {crag} from './shapes.js';
 import {indexGeometry} from './indexGeometry.js';
 import {farmPaint,farmLayout} from './farmPaint.js';
+import {installCropPaint,setCropCoordinates} from './cropPaint.js';
 import {createLumbermillGeometry} from './lumbermillGeometry.js';
 import {createSpecialWorkGeometry} from './specialWorkGeometry.js';
 import {createObsidianGeometry} from './obsidianGeometry.js';
@@ -47,7 +48,10 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
  const special=createSpecialWorkGeometry();
  const fields=new T.MeshStandardMaterial({color:'white',vertexColors:true,roughness:.96,flatShading:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  paintedStyle.register(fields,{terrain:true});
+ if(ns)installCropPaint(fields);
  const peg=box(.026,.16,.026,'#988363'),rail=box(1,.026,.019,'#aa9674');
+ const hedge=colored(new T.IcosahedronGeometry(1,1),'#ffffff');
+ hedge.scale(1.16,.74,.68);hedge.translate(0,.36,0);
  const pointedTop=colored(new T.ConeGeometry(.022,.045,4),'#b09a72');pointedTop.rotateY(Math.PI/4);pointedTop.translate(0,.177,0);
  const shaft=box(.034,.16,.034,'#938062'),palisade=mergeGeometries([shaft,pointedTop]);shaft.dispose();pointedTop.dispose();
  const gateRail=rail.clone(),wallGeometries=new Set([palisade,gateRail]);
@@ -132,7 +136,9 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
     },
    });
   }
-  if(!entry?.resource&&!entry?.improvement&&!entry?.city&&!entry?.damage)return;
+  // A loaded mine supplies its own building, but still needs the clearing
+  // even when there is no visible ore.
+  if(!entry?.resource&&!entry?.improvement&&!entry?.city&&!entry?.damage&&entry?.sculpt!=='mine')return;
   const c=centre(tile),seed=tile.col*73+tile.row*19;
   const rand=n=>{const x=Math.sin(seed*17+n*131.7)*43758.5453;return x-Math.floor(x)};
   const local=(x,z,angle=0)=>[x*Math.cos(angle)-z*Math.sin(angle),x*Math.sin(angle)+z*Math.cos(angle)];
@@ -143,9 +149,14 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    prop(g,material,c.x+x,yOverride??(isWater(tile)?WATER_LEVEL:height(x,z)),c.z+z,scale,scale,scale,angle,tint);
   }
   function stretch(g,x,y,z,sx,sy,sz,angle=0){prop(g,material,c.x+x,y,c.z+z,sx,sy,sz,angle)}
-  function patch(polygon,color,lift=.007){
+  function fieldPatch(g,crop){
+   if(!g.attributes.position.count){g.dispose();return}
+   if(ns)setCropCoordinates(g,c,crop);
+   push(fields,g);
+  }
+  function patch(polygon,color,lift=.007,crop){
    const g=surfacePatch(top,polygon.map(([x,z])=>[x+c.x,z+c.z]),new T.Color(color),lift);
-   if(g.attributes.position.count)push(fields,g);else g.dispose();
+   fieldPatch(g,crop);
   }
   function building(name,x,z,s=1,angle=0){
    const geometry=assets[name]??mill[name]??special[name];if(!geometry)return;
@@ -170,7 +181,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
      for(let i=0;i<p.count;i++){min=Math.min(min,p.getY(i));max=Math.max(max,p.getY(i))}clipped.dispose();
     }
     const floor=max+.006,[dx,dz]=local((bounds.min.x+bounds.max.x)*s*.5,(bounds.min.z+bounds.max.z)*s*.5,-angle);
-    if(supports)for(const polygon of supports)push(fields,supportPrism(polygon,min-.02,floor));
+    if(supports)for(const polygon of supports)fieldPatch(supportPrism(polygon,min-.02,floor));
     else stretch(foundation,x+dx,min-.02,z+dz,(bounds.max.x-bounds.min.x)*s,floor-min+.02,(bounds.max.z-bounds.min.z)*s,angle);
     put(geometry,x,z,s,angle,0xffffff,floor);
     onBuilding?.({asset:name,x:c.x+x,y:floor,z:c.z+z,scale:s,yaw:angle,footprint:world,foundationMin:min-.02,foundationMax:floor});return;
@@ -204,6 +215,45 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    }
   }
 
+  // Keep the hedge in the improvement's recipe. A newly built or removed
+  // farm updates its own border without rebuilding the neighbouring land.
+  function border(boundary,[yardX,yardZ]){
+   if(tile.hills)return;
+   let planted=0;
+   const start=Math.floor(rand(431)*boundary.length);
+   for(let i=0;i<boundary.length&&planted<2;i++){
+    const j=(i+start)%boundary.length;
+    const [x,z]=boundary[j],[xx,zz]=boundary[(j+1)%boundary.length];
+    const dx=xx-x,dz=zz-z,len=Math.hypot(dx,dz);
+    // Leave the corners, farmyard and short sections of bank open.
+    if(len<.58||Math.hypot(x+dx*.5-yardX,z+dz*.5-yardZ)<.35)continue;
+    if(planted&&rand(444+j)<.47)continue;
+    const yaw=-Math.atan2(dz,dx),fenced=planted===1&&rand(621)<.65;
+    const count=fenced?4:5;
+    let previous;
+    for(let k=0;k<count;k++){
+     const u=.13+k*.71/(count-1),inset=fenced?1:.973+rand(461+k+j*7)*.022-.04*Math.pow(2*u-1,2);
+     const a=(x+dx*u)*inset,b=(z+dz*u)*inset;
+     if(!onTileTop(tile,a,b,.036)||(tile.riverCarve&&riverCarveAt(tile,a,b).edge<tile.riverCarve.bank+.08)){
+      previous=null;continue;
+     }
+     const y=height(a,b);
+     if(fenced){
+      put(peg,a,b,.94,0,0xffffff,y-.009);
+      if(previous)for(const h of [.046,.098]){
+       stretch(rail,(previous.a+a)*.5,Math.max(y,previous.y)+h,(previous.b+b)*.5,len*.71/(count-1),.83,1,yaw);
+      }
+      previous={a,b,y};
+      if(k>0)continue;
+     }
+     const size=.083+.042*rand(733+j*31+k);
+     put(hedge,a,b,size,yaw+.26*rand(415+j*5+k),[0x669038,0x89a938,0x779639,0x548a40][Math.floor(4*rand(814+j*17+k))],y);
+     if(rand(625+j*12+k)<.58)put(hedge,a+dx*.045,b+dz*.045,size*.56,yaw+.18,0xa4b842,y+size*.53);
+    }
+    planted++;
+   }
+  }
+
   if(entry.city){
    patch([[-.54,-.49],[.38,-.58],[.68,-.18],[.55,.52],[-.51,.57],[-.69,.11]],'#b8b693');
    building('civic-sanctum',-.06,-.07,.84);
@@ -230,12 +280,12 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
   const lumber=improvement==='lumbermill';
   const monumental=Object.prototype.hasOwnProperty.call(special,improvement);
   // The north-star mine, quarry and farm. A drawn one replaces the study's.
-  const drawn=ns&&preciseFit?northStarWork(ns,{tile,entry,top,assets,patch,building,put,height,onBuilding}):false;
+  const drawn=ns&&preciseFit?northStarWork(ns,{tile,entry,top,assets,patch,building,put,height,onBuilding,border}):false;
   // The model a work draws at its owner's age (`NORTH_STAR_WORK_AGES`), if the kit has it.
   const aged=northStarWorkAge(ns,improvement,entry.step);
   const agedModel=fallback=>typeof aged==='string'&&assets[aged]?aged:fallback;
   const agedPair=Array.isArray(aged)&&assets[aged[0]]?aged:null;
-  const sunk=drawn&&improvement!=='farm';
+  const sunk=(drawn&&improvement!=='farm')||!!entry.sculpt;
   const frontResource=lumber||monumental||sunk;
   if(monumental&&!drawn){
    // Broken paving follows the terrain. No disc or solid hex competes with
@@ -253,7 +303,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    // suppressed resource silhouettes. They follow the actual terrain faces.
    for(const z of [-.28,.05,.36])patch([[-.43,z-.09],[.44,z-.09],[.42,z+.09],[-.44,z+.09]],'#9a956a');
   }
-  if(improvement==='mine'&&!drawn){
+  if(entry.sculpt==='mine'||(improvement==='mine'&&!drawn)){
    // Exposed bedrock is the map-scale mine silhouette. Paint the actual hill
    // faces so this clearing shares their relief, lighting and cast shadows.
    const angle=(rand(81)-.5)*.4;
@@ -273,7 +323,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
   }
   if(improvement==='farm'&&!drawn){
    const layout=farmLayout(tile);
-   for(const g of farmPaint(tile,top,layout))push(fields,g);
+   for(const g of farmPaint(tile,top,layout))fieldPatch(g);
    building('house',layout.house.x,layout.house.z,.30,layout.house.angle);
   }
   if(family==='animal'){
@@ -282,7 +332,8 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    const herd=(NORTH_STAR_HERDS[resource]||[]).filter(model=>assets[model]),first=Math.floor(rand(40)*herd.length);
    for(let i=0;i<count;i++){
     const s=(resource==='ivory'?.47:resource==='furs'?.45:.41+rand(i+1)*.045)*.48*(herd.length?NORTH_STAR_HERD_SCALE:1);
-    const x=(frontResource?[-.32,0,.32]:[-.23,.23,-.03])[i],z=(monumental?[.55,.65,.55]:lumber?[.38,.48,.38]:[-.20,.16,.38])[i];
+    const x=entry.sculpt==='camp'?[-.412,.514,.34][i]:(frontResource?[-.32,0,.32]:[-.23,.23,-.03])[i],
+      z=entry.sculpt==='camp'?[.48,.262,-.478][i]:(monumental?[.55,.65,.55]:lumber?[.38,.48,.38]:[-.20,.16,.38])[i];
     const a=-.45+rand(i+10)*1.1+(i===1?Math.PI:0);
     if(!onTileTop(tile,x,z,s*.53))continue;
     const g=herd.length?assets[herd[(first+i)%herd.length]]:assets[name];
@@ -327,7 +378,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    else building(improvement,0,-.50,.64);
   }
  }
- const generated=new Set([...damagedProps.values(),peg,rail,palisade,gateRail,foundation,grain,cropStem,...Object.values(oreModels),whale,...Object.values(marine),...Object.values(mill),...Object.values(special)]);
+ const generated=new Set([...damagedProps.values(),peg,rail,hedge,palisade,gateRail,foundation,grain,cropStem,...Object.values(oreModels),whale,...Object.values(marine),...Object.values(mill),...Object.values(special)]);
  let disposed=false;
  // GLB meshes and their material belong to the caller. Each emitted field
  // patch belongs to push(); only this reusable procedural kit is owned here.

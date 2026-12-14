@@ -1,8 +1,8 @@
-import { Color } from 'three';
+import { Color, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createRenderWorldCopies, createPreparedTerrainCopies } from '../support/renderFixtures';
 import { VIEW3D } from '../../src/render3d/lookData';
-import { type GroundPlan, type OrganicRoadStyle, planPaintedRoads } from '../../src/render3d/paintedGround';
+import { type GroundPlan, type OrganicRoadStyle, PaintedGroundLayer, planPaintedRoads } from '../../src/render3d/paintedGround';
 import { foundCityAt } from '../../src/sim/cities';
 import { getTileAt, tileIndex, tileNeighbors } from '../../src/sim/map';
 import type { GameState } from '../../src/sim/state';
@@ -122,6 +122,87 @@ describe.each([
 
 describe('the hand-drawn road line', () => {
   const style = VIEW3D.visualTest.organicRoads;
+
+  it('joins both edges of the raised road at the same height, including hills and world wrap', () => {
+    const state = world(), { map } = state;
+    for (const tile of map.tiles) delete tile.road;
+    const pairs = [[8, 9, 9], [12, 13, 10], [map.width - 1, 0, 7]] as const;
+    for (const [a, b, row] of pairs) for (const col of [a, b]) map.tiles[tileIndex(map, col, row)]!.road = 0;
+    const plan = fullPlan(state, style);
+    for (const [a, b, row] of pairs) {
+      // Both dead ends begin at the crossing and run away from each other.
+      const left = plan.get(tileIndex(map, a, row))![0]!, right = plan.get(tileIndex(map, b, row))![0]!;
+      const wrap = b === 0 ? Math.sqrt(3) * map.width : 0;
+      for (const [i, j] of [[0, 3], [3, 0]] as const) {
+        expect(left.heights![i]).toBeCloseTo(right.heights![j]!, 7);
+        expect(left.polygon[i]![0]).toBeCloseTo(right.polygon[j]![0] + wrap, 7);
+        expect(left.polygon[i]![1]).toBeCloseTo(right.polygon[j]![1], 7);
+      }
+    }
+  });
+
+  it('seats each approach on the deck when the channel runs off the hex edge', () => {
+    const state = world(), { map } = state;
+    for (const tile of map.tiles) delete tile.road;
+    const west = tileIndex(map, 11, 7), east = tileIndex(map, 12, 7);
+    for (const cell of [west, east]) map.tiles[cell]!.road = 0;
+    const prepared = terrain(map);
+    const offset = .115, halfWidth = .092, bank = .07;
+    for (const cell of [west, east]) {
+      const x = (cell === west ? 1 : -1) * Math.sqrt(3) / 2 + offset;
+      Object.assign(prepared.tiles[cell]!, { riverCarve: { bank, depth: .055,
+        segments: Float32Array.from([x, -.5, halfWidth, 1, x, .5, halfWidth, 1]) } });
+    }
+    const plan = planPaintedRoads(state, prepared, style);
+    const plank = new Color(style.bridge);
+    const seam = 12 * Math.sqrt(3);
+    const decks = [west, east].map(cell => {
+      const marks = plan.get(cell)!;
+      const deck = marks.find(m => m.color.equals(plank) && m.heights?.every(h => h === m.heights![0]))!;
+      const road = marks[0]!;
+      // Both ends land in the middle of the entrance, flush with the planks.
+      for (const axis of [0, 1] as const) {
+        const mid = (deck.polygon[0]![axis] + deck.polygon[3]![axis]) / 2;
+        expect((road.polygon[0]![axis] + road.polygon[3]![axis]) / 2).toBeCloseTo(mid, 7);
+      }
+      expect(road.heights![0]).toBeCloseTo(deck.heights![0]!, 7);
+      expect(deck.polygon[1]![0]).toBeCloseTo(seam, 7);
+      return deck;
+    });
+    expect(decks[0]!.polygon[0]![0]).toBeLessThan(seam + offset - halfWidth - bank);
+    expect(decks[1]!.polygon[0]![0]).toBeGreaterThan(seam + offset + halfWidth + bank);
+    expect(decks[0]!.heights![0]).toBeCloseTo(decks[1]!.heights![0]!, 7);
+  });
+
+  it('keeps paint on the path and off the timber in the merged road batch', () => {
+    const state = world(), { map } = state;
+    for (const tile of map.tiles) delete tile.road;
+    for (const col of [11, 12]) map.tiles[tileIndex(map, col, 7)]!.road = 0;
+    const prepared = terrain(map), plan = planPaintedRoads(state, prepared, style);
+    const layer = new PaintedGroundLayer('painted-roads', () => undefined);
+    try {
+      layer.build(state, prepared, plan);
+      const geometry = (layer.group.children[0] as Mesh).geometry;
+      const uv = geometry.getAttribute('trail'), color = geometry.getAttribute('color');
+      expect(uv.count).toBe(geometry.getAttribute('position').count);
+      const timber = new Color(style.bridge);
+      let brushed = 0, deck = 0;
+      for (let i = 0; i < uv.count; i++) {
+        if (uv.getY(i) >= 0) {
+          expect(Number.isFinite(uv.getX(i))).toBe(true);
+          brushed++;
+        }
+        if (Math.abs(color.getX(i) - timber.r) < 1e-6 && Math.abs(color.getY(i) - timber.g) < 1e-6) {
+          expect(uv.getY(i)).toBeLessThan(0);
+          deck++;
+        }
+      }
+      expect(brushed).toBeGreaterThan(0);
+      expect(deck).toBeGreaterThan(0);
+    } finally {
+      layer.dispose();
+    }
+  });
 
   it('is the same line for the same roads, on two boards that share nothing', () => {
     const first = fullPlan(world(), style), second = fullPlan(world(), style);

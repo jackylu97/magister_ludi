@@ -28,6 +28,6 @@ export function featureDetails(tile,push,materials,hash,reserved=()=>false){
  for(let k=0;k<p.count;k++)p.setY(k,surfaceHeight(tile,p.getX(k)-x,p.getZ(k)-z)+.003);
  g.computeVertexNormals();push(materials.fertile,g);
  }
- if(!['oasis','floodplain'].includes(tile.feature))return;
- const v=[];for(let i=0;i<18;i++){const a=tile.feature==='oasis'?(.5+(i%2)*2.8+hash(tile.col,tile.row,i+260)*.6):hash(tile.col,tile.row,i+260)*6.28,r=tile.feature==='oasis'?(.55+hash(tile.col,tile.row,i+280)*.1):.3+hash(tile.col,tile.row,i+280)*.45,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*.8,h=.045+hash(tile.col,tile.row,i+300)*.065,y=surfaceHeight(tile,px-x,pz-z)+.005;if(reserved(px-x,pz-z))continue;v.push(px-.016,y,pz,px+.016,y,pz,px+.012,y+h,pz)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();push(materials.reeds,g);
+ if(tile.feature!=='oasis')return;
+ const v=[];for(let i=0;i<18;i++){const a=.5+(i%2)*2.8+hash(tile.col,tile.row,i+260)*.6,r=.55+hash(tile.col,tile.row,i+280)*.1,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*.8,h=.045+hash(tile.col,tile.row,i+300)*.065,y=surfaceHeight(tile,px-x,pz-z)+.005;if(reserved(px-x,pz-z))continue;v.push(px-.016,y,pz,px+.016,y,pz,px+.012,y+h,pz)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();push(materials.reeds,g);
 }

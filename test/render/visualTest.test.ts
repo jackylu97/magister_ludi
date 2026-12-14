@@ -21,7 +21,11 @@ import { createMap } from '../../src/sim/map';
 import type { GameState } from '../../src/sim/state';
 import type { BufferGeometry } from 'three';
 // @ts-expect-error The terrain modules remain JavaScript.
-import { prepareTerrainMap, setRiverStyle } from '../../src/terrainStudy/surface.js';
+import { prepareTerrainMap, riverCarveAt, setRiverStyle } from '../../src/terrainStudy/surface.js';
+// @ts-expect-error The shared farm planner is JavaScript.
+import { northStarFarmPlan } from '../../src/terrainStudy/northStarWorks.js';
+// @ts-expect-error The farm paint module is JavaScript.
+import { fieldOutline } from '../../src/terrainStudy/cropPaint.js';
 // @ts-expect-error The terrain modules remain JavaScript.
 import { terrainMesh } from '../../src/terrainStudy/terrainMesh.js';
 
@@ -240,6 +244,37 @@ describe('the organic roads (switch 5)', () => {
 });
 
 describe('the organic rivers (switch 4)', () => {
+  it('keeps the full farm, including yard and parcel edges, off the curved banks of a junction', () => {
+    const map = createMap({ width: 8, height: 6, terrain: 'grassland' });
+    // East, southeast and southwest edges meeting at a fork.
+    map.tiles[19]!.riverEdges = 3;
+    map.tiles[20]!.riverEdges = (1 << 3) | (1 << 2);
+    map.tiles[27]!.riverEdges = (1 << 4) | (1 << 5);
+    const prepared = prepareTerrainMap(map, { wrap: true }) as GameMap;
+    const rivers = createOrganicRivers(prepared, VIEW3D.visualTest.organicRivers);
+    for (const cell of [19, 20, 27]) {
+      const tile = prepared.tiles[cell]!;
+      const bank = { ...tile, riverCarve: rivers.carve(tile) };
+      const { fields, yard, boundary } = northStarFarmPlan(bank, VIEW3D.visualTest.works);
+      expect(yard).toBeDefined();
+      expect(fields.length).toBeGreaterThanOrEqual(3);
+      let clearance = Infinity;
+      const parcels = [...fields, yard];
+      const painted = [...parcels.map((plot) => fieldOutline(plot, .124)), fieldOutline(boundary, .204)];
+      for (const polygon of [...parcels, ...painted]) {
+        expect(polygon.length).toBeGreaterThanOrEqual(3);
+        for (let i = 0; i < polygon.length; i++) {
+          const [x, z] = polygon[i], [u, v] = polygon[(i + 1) % polygon.length];
+          for (let n = 0; n <= 16; n++) {
+            const point = riverCarveAt(bank, x + (u - x) * n / 16, z + (v - z) * n / 16);
+            clearance = Math.min(clearance, point.edge);
+          }
+        }
+      }
+      expect(clearance).toBeGreaterThan(bank.riverCarve.bank);
+    }
+  });
+
   it('paints a ribbon on both banks of a river edge, and nothing on a far hex', () => {
     // The ground is joined across an organic river; the board sets this style.
     setRiverStyle({ crest: 0, toe: 0, corner: .0008, organic: true, clearance: .2 });

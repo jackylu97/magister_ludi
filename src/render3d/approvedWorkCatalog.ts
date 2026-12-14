@@ -1,6 +1,11 @@
 import type { GameMap } from '../sim/map';
 
 export const APPROVED_WORKS = {
+  townKeep: { file: 'town-keep', scale: 1, yaw: -.15, radius: .72, fallback: 'townKeep' },
+  outpost: { file: 'outpost', scale: 1, yaw: .10, radius: .68, fallback: 'outpost' },
+  physicGarden: { file: 'physic-garden', scale: 1, yaw: -.20, radius: .76, fallback: 'physicGarden' },
+  qanat: { file: 'qanat', scale: 1, yaw: -.20, radius: .76, fallback: 'qanat' },
+  polder: { file: 'polder', scale: 1, yaw: .05, radius: .80, fallback: 'polder' },
   smelter: { file: 'smelter', scale: .93, yaw: -.12, radius: .64, fallback: 'manufactory' },
   stoneCircle: { file: 'stone-circle', scale: 1, yaw: .05, radius: .68, fallback: 'landmark' },
   cliffMonastery: { file: 'cliff-monastery', scale: .98, yaw: -.20, radius: .68, fallback: 'holySite' },
@@ -18,6 +23,27 @@ export type ApprovedWorkId = keyof typeof APPROVED_WORKS;
 export const APPROVED_WORK_IDS = Object.keys(APPROVED_WORKS) as ApprovedWorkId[];
 export function isApprovedWork(id?: string): id is ApprovedWorkId {
   return id !== undefined && Object.prototype.hasOwnProperty.call(APPROVED_WORKS, id);
+}
+
+// Common works keep their rules row. Only a resource visible to this seat
+// can select a crop-specific sculpt.
+export const WORK_MODELS = {
+  ...APPROVED_WORKS,
+  vineyard: { file: 'vineyard', scale: 1, yaw: -.12 },
+  cottonField: { file: 'cotton', scale: 1, yaw: -.19 },
+  camp: { file: 'camp', scale: .84, yaw: -.23 },
+  mine: { file: 'mine', scale: .768, yaw: -.18 },
+  quarry: { file: 'quarry', scale: 1.02, yaw: -.22 },
+} as const;
+export type WorkModelId = keyof typeof WORK_MODELS;
+
+export function workModel(improvement: string | undefined, resource: string | null): WorkModelId | undefined {
+  if (isApprovedWork(improvement) || improvement === 'mine' || improvement === 'quarry' || improvement === 'camp') return improvement;
+  if (improvement === 'plantation') {
+    if (resource === 'wine') return 'vineyard';
+    if (resource === 'cotton') return 'cottonField';
+  }
+  return undefined;
 }
 
 /** A gallery can display a sculpt before its gameplay row exists. Saved maps contain only real improvements. */

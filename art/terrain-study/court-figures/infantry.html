@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infantry · Court figures</title>
+<style>
+  :root {color-scheme:dark; background:#172333;color:#f4ebd9;font:15px/1.5 system-ui,sans-serif}
+  body {max-width:1460px;margin:auto;padding:2vw 3vw 5vw}
+  header,nav,footer,button {display:flex;gap:.7em;align-items:center;flex-wrap:wrap}
+  header,footer {justify-content:space-between;margin:1em 0 1.45em}
+  h1,h2 {font:normal clamp(24px,3vw,44px) Georgia,serif;margin:0}
+  h2 {font-size:25px}
+  button {color:inherit;border:1px solid #536172;border-radius:5px;padding:.58em .96em;background:#202f42;
+    cursor:pointer;font:inherit;gap:9px}
+  button[aria-pressed=true] {background:#384455;border-color:#e1c089}
+  #ink button::before {content:"";width:19px;height:19px;border-radius:50%;
+    background:linear-gradient(118deg,#e8dcae 50%,#1c3f7a 50%)}
+  #ink button+button::before {background:linear-gradient(118deg,#8b2635 50%,#e0b21a 50%)}
+  img {display:block;width:100%;border-radius:5px;margin:0 auto}
+  a {color:inherit;text-underline-offset:.2em}
+  a:hover,button:hover {color:white;border-color:white}
+  section {margin:2.1em 0;border-top:1px solid #485266;padding-top:1.7em}
+  p,footer {color:#c9c9cc;margin:.7em 0 1.25em}
+  footer nav {gap:1.25em}
+  .labels {display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:.85em 2.8% 0}
+  #scale {max-width:620px}
+  @media(width < 720px) {.labels {font-size:11px} header {gap:1rem} button {font-size:13px}}
+</style>
+<header>
+  <h1>Infantry · Court figures</h1>
+  <nav id="ink" aria-label="Player colours">
+    <button aria-pressed="true" data-ink="cleopatra">Cleopatra</button><button aria-pressed="false" data-ink="pachacuti">Pachacuti</button>
+  </nav>
+</header>
+<a id="overview" href="infantry/lineup.png"><img src="infantry/lineup.png" alt="Four main upgrades and two late units above six parallel designs"></a>
+<footer>
+  <span>12 infantry pieces · Studio light</span>
+  <nav aria-label="Studio angles">
+    <a href="infantry/above.png">From above</a>
+    <a href="infantry/reverse.png">From behind</a>
+    <a href="infantry/court.blend">Blender scene</a>
+  </nav>
+</footer>
+<section>
+  <h2>On the board</h2>
+  <p>Each row matches a group below. The terrain uses the game’s 50° camera. Click the image for a larger view.</p>
+  <a id="board" href="infantry/board.png"><img src="infantry/board.png" alt="Infantry staged on the painted board"></a>
+</section>
+<section>
+  <h2>Starting zoom</h2>
+  <p>Cleopatra’s colours at the starting scale of a <a href="infantry/start.png">1760 × 990 game view</a>. The unit badges and interface are hidden.</p>
+  <a href="infantry/scale.png"><img id="scale" src="infantry/scale.png" alt="All twelve figures at starting scale"></a>
+</section>
+<section>
+  <h2>Warrior to Longswordsman</h2>
+  <p>Each name below opens the individual model in Cleopatra’s colours.</p>
+  <a href="infantry/line.png"><img src="infantry/line.png" alt="Warrior upgrade path in order"></a>
+  <div class="labels">
+    <a href="infantry/warrior.glb">Warrior</a>
+    <a href="infantry/swordsman.glb">Swordsman</a>
+    <a href="infantry/legionary.glb">Legionary</a>
+    <a href="infantry/longswordsman.glb">Longswordsman</a>
+  </div>
+</section>
+<section>
+  <h2>Recruits and specialists</h2>
+  <p>The Hypaspist upgrades to Legionary. The Eagle Warrior upgrades to Longswordsman.</p>
+  <a href="infantry/variants.png"><img src="infantry/variants.png" alt="Four separate infantry designs"></a>
+  <div class="labels">
+    <a href="infantry/conscript.glb">Conscript</a>
+    <a href="infantry/hypaspist.glb">Hypaspist</a>
+    <a href="infantry/eagleWarrior.glb">Eagle Warrior</a>
+    <a href="infantry/condottiere.glb">Condottiere</a>
+  </div>
+</section>
+<section>
+  <h2>Late infantry</h2>
+  <p>The Fire Lance upgrades to Arquebusier. The Janissary and Company Guard are independent pieces.</p>
+  <a href="infantry/late.png"><img src="infantry/late.png" alt="Late infantry in Cleopatra’s colours"></a>
+  <div class="labels">
+    <a href="infantry/fireLance.glb">Fire Lance</a>
+    <a href="infantry/arquebusier.glb">Arquebusier</a>
+    <a href="infantry/janissary.glb">Janissary</a>
+    <a href="infantry/companyGuard.glb">Company Guard</a>
+  </div>
+</section>
+<footer><a href="roster.html">All 55 court figures</a></footer>
+<script>
+  const variants = {cleopatra:['lineup','board'],pachacuti:['pachacuti','alternate']};
+  const buttons = document.querySelectorAll('[data-ink]');
+  for (const button of buttons) button.addEventListener('click', () => {
+    for (const b of buttons) b.setAttribute('aria-pressed',String(b===button));
+    for (const [i,id] of ['overview','board'].entries()) {
+      const link = document.getElementById(id);
+      link.href = link.firstElementChild.src = 'infantry/' + variants[button.dataset.ink][i] + '.png';
+    }
+  });
+</script>
+<script type="module">
+  if (location.protocol.startsWith('http') && new URLSearchParams(location.search).has('render')) {
+    const {photograph} = await import('./bronze_board.js');
+    await photograph((name,canvas) => {
+      const link = document.createElement('a');
+      link.download = name + '.png';
+      link.href = canvas.toDataURL();
+      link.textContent = 'Save ' + name;
+      document.querySelector('footer:last-of-type').append(link);
+    }, 'infantry', 'pachacuti');
+  }
+</script>
+</html>

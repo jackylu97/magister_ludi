@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Age I · Seven court figures</title>
+<style>
+  :root { color-scheme: dark; background:#172333; color:#efe3cb; font:15px/1.4 system-ui, sans-serif }
+  body { max-width:1520px; padding:2.4vw; margin:auto }
+  header,nav,footer,button { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+  header,footer { justify-content:space-between; margin:1em 0 1.45em }
+  h1 { font:normal clamp(24px,3vw,42px) Georgia,serif; margin:0 }
+  button { color:inherit; border:1px solid #455261; border-radius:4px; padding:10px 14px;
+    background:#202f42; cursor:pointer; font:inherit; gap:9px }
+  button[aria-pressed=true] { background:#384455; border-color:#e1c089 }
+  button::before { content:""; width:20px; height:20px; border-radius:50%;
+    background:linear-gradient(120deg,var(--ink,#e8dcae) 50%,var(--trim,#1c3f7a) 50%) }
+  #inca { --ink:#8b2635; --trim:#e0b21a }
+  #previous::before { display:none }
+  img { display:block; width:100%; border-radius:4px; margin:.7em auto }
+  a { color:inherit; text-underline-offset:.22em }
+  a:hover,button:hover { color:white; border-color:white }
+  footer { gap:.75em 1.5em; font-size:14px }
+  #note { color:#c4c6c8 }
+</style>
+<header>
+  <h1>Age I · Seven court figures</h1>
+  <nav aria-label="Compare outfits and colours">
+    <button id="new" aria-pressed="true">Cleopatra</button>
+    <button id="inca" aria-pressed="false">Pachacuti</button>
+    <button id="previous" aria-pressed="false">Previous Egyptian cut</button>
+  </nav>
+</header>
+<a id="studio" href="woven/lineup.png"><img src="woven/lineup.png" width="2880" height="755" style="height:auto" alt="Warrior, Archer, Spearman, Worker, Settler and both chariots"></a>
+<footer>
+  <span id="note" aria-live="polite">Shared clothing · Papyrus and deep lapis</span>
+  <nav aria-label="More renders in the Cleopatra palette">
+    <a href="woven/infantry.png">On foot</a><a href="woven/chariots.png">Chariots</a>
+    <a href="woven/reverse.png">Reverse</a><a href="woven/start.png">Starting zoom</a>
+  </nav>
+</footer>
+<a id="map" href="woven/board.png"><img src="woven/board.png" alt="The same pieces on the staged game board in daylight"></a>
+<footer><span>Painted terrain · 50° · Enlarged detail</span><a href="woven/court.blend">Blender scene</a></footer>
+<script>
+  const views = {
+    new: ['woven/lineup.png', 'woven/board.png', 'Shared clothing · Papyrus and deep lapis'],
+    inca: ['woven/pachacuti.png', 'woven/alternate.png', 'Shared clothing · Maroon and sun gold'],
+    previous: ['bronze/lineup.png', 'bronze/board.png', 'Old Kingdom clothing · Papyrus and deep lapis']
+  };
+  const buttons = document.querySelectorAll('header button');
+  function show(key) {
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(key === button.id)));
+    for (const [index,id] of ['studio','map'].entries()) {
+      const link = document.getElementById(id);
+      link.href = link.firstElementChild.src = views[key][index];
+    }
+    document.getElementById('note').textContent = views[key][2];
+  }
+  buttons.forEach(button => button.addEventListener('click', () => show(button.id)));
+</script>
+<script type="module">
+  if (location.protocol.startsWith('http') && new URLSearchParams(location.search).has('render')) {
+    const {photograph} = await import('./bronze_board.js');
+    await photograph((name,canvas) => {
+      const link = document.createElement('a');
+      link.download = name + '.png';
+      link.href = canvas.toDataURL();
+      link.textContent = 'Save ' + name;
+      document.querySelector('footer:last-of-type').append(link);
+    }, 'woven', 'pachacuti');
+  }
+</script>
+</html>

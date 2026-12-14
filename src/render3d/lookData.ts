@@ -2642,10 +2642,9 @@ export interface VisualTestSpec {
    * the free end of a plume or a cape swings, and `flutterSpeed` how fast.
    */
   unitIdle: { breath: number; breathSpeed: number; sway: number; swaySpeed: number; flutter: number; flutterSpeed: number };
-  /** Fuller tiles: more and larger trees and stones on open land. Read when the board is built. */
-  props: { dense: boolean; slots: number; grassChance: number; plainsChance: number; scaleMin: number; scaleSpan: number; stoneChance: number; stoneScale: number;
-    groves: boolean; groveGrass: number; grovePlains: number; groveSize: number; groveSpread: number; forestTrees: number; forestShade: number };
-  /** Which land palette the north-star look uses: `soft` or `deep` (darker, more saturated ground). */
+  /** World grid spacing, model scale and canopy brightness. */
+  props: { treeSpacing: number; treeScale: number; forestShade: number };
+  /** Land palette. `gouache` also paints washes and grass. `study`, `soft` and `deep` retain the original surface. */
   land: string;
   /** Hills as flat terraces with a darker side face. `cap` is how wide the flat top is against the foot, `upper` the size of the second terrace, `side` the tone of the side face. */
   /** How strongly the paper's tooth shows on the ground, against 1 for everything that stands on it (`painterly.js`). */
@@ -2655,7 +2654,7 @@ export interface VisualTestSpec {
   /** The ground's paint: the share of the patches along a terrain edge that take the half tone between the two grounds (`blend`), how far a brush stroke from another terrain is mixed toward the hex's own ground (`strokeBlend`), how many times more fine strokes each brush group has (`strokes`), how many broad half-tone dabs it adds (`dabs`), how much larger the half-tone shape under each broad stroke is (`halo`, 0 for none), how many lengths each edge between two terrains is cut into, one patch a length (`tongues`), and how deep a patch reaches (`reach`), how much larger than the study's every brush group is (`spread`), how many more lattices of the study's own brush groups are laid along the edges between terrains (`layers`), how much of the study's dark crease along a hex edge stays (`crease`), and how strong the long brush streaks are on every fill (`brush`). */
   paint: { blend: number; strokeBlend?: number; strokes: number; dabs: number; halo: number; tongues: number; reach?: number; spread?: number; desert?: { dry: string; rich: string }; grassland?: { dry: string; rich: string }; layers?: number; crease?: number; brush: number };
   /** With `smooth`, a hill is a low rounded mound (`soft`): its height against the old hill's and how much that differs from hill to hill (`heightVary`), the passes that round its outline, how uneven the outline is (`uneven` in slow waves, `jitter` point by point), how far each point of a ring strays from its ring (`rough`), how much each ring rises and falls round the hill (`bump`), how much broader the hill is than the old one (`size`), how far the top leans to one side, the rings of its profile (each a share of the outline's size and of the height, or a number of rings on one smooth curve), the number of even steps its slope shading comes in (`bands`, 0 for none), how much of each point's own height stays in the bumps (`grit`), how dark its steepest facets are, the bare rock of its steep facets (`cliffs`: the slope from which a facet is rock, the rock's colour, how much of the ground's colour it takes, how much one facet differs from the next, the most boulders at a cliff's foot on one hex and their size, and the most shrubs on a hill's top and their size), how far the cliff's facing strays from south (`cliffSpread`, in radians), how much one facet's tone differs from the next (`facetVary`), how much a level facet is lifted (`crown`), and the slope (`steepAt`, one less the facet's upward lean) at which a facet is fully that dark. */
-  hills: { terraced: boolean; cap: number; height: number; upper: number; upperFrom: number; side: number; flanks: boolean; fill: number; smooth: boolean; soft: { height: number; heightVary: number; round: number; steepAt: number; facetVary: number; crown: number; uneven: number; jitter: number; rough: number; bump: number; size: number; lean: number; profile: number[][] | number; bands: number; grit: number; side: number; cliffSpread: number; cliffs?: { at: number; rock: string; tint: number; vary: number; boulders: number; boulderSize: number; shrubs: number; shrubSize: number } } };
+  hills: { terraced: boolean; cap: number; height: number; upper: number; upperFrom: number; side: number; flanks: boolean; fill: number; smooth: boolean; soft: { height: number; heightVary: number; round: number; steepAt: number; facetVary: number; crown: number; uneven: number; jitter: number; rough: number; bump: number; size: number; lean: number; profile: number[][] | number; bands: number; grit: number; side: number; cliffSpread: number; cliffs?: { at: number; rock: string; tint: number; vary: number; boulders: number; boulderSize: number } } };
 
   /** Switch 11: each hex reads as a tile: only its own terrain's strokes, and a fine groove with a light lip at its edge. */
   tiles: { clean: boolean; width: number; soft: number; dark: number; lipWidth: number; light: number };
@@ -2843,6 +2842,7 @@ export interface VisualTestSpec {
   };
   /** Switch 5: the curved roads (`planPaintedRoads` in `paintedGround.ts`). */
   organicRoads: {
+    limestone: boolean;
     step: number; pull: number; wander: number; edgeShift: number; forkAt: number; forkPull: number;
     bedWidth: number; coreWidth: number; bed: string; core: string; capSides: number;
     shoulderWidth: number; shoulder: string; rutOffset: number; rutWidth: number; rut: string; crownWidth: number; crown: string; edgeWander: number;

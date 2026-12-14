@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cleopatra’s court · Age I</title>
+<style>
+  body { margin:0 auto; padding:3vw; max-width:1540px; background:#172437; color:#e8dcae; font:16px/1.5 system-ui,sans-serif }
+  header, nav { display:flex; flex-wrap:wrap; align-items:center; gap:.6em 1.2em }
+  header { justify-content:space-between; margin-bottom:1.3em }
+  h1 { margin:0; font:normal clamp(25px,4vw,46px) Georgia,serif }
+  a { color:inherit; text-underline-offset:.3em }
+  a:hover { color:white }
+  img { display:block; width:100%; border-radius:3px }
+  figure { margin:0 0 2.3em }
+  figcaption { display:flex; gap:1em; justify-content:space-between; margin:.55em 0; font-size:14px }
+</style>
+<header>
+  <h1>Cleopatra’s court</h1>
+  <nav><a href="#start">Starting zoom</a><a href="#lineup">Studio</a><a href="bronze/infantry.png">On foot</a>
+    <a href="bronze/chariots.png">Chariots</a><a href="bronze/reverse.png">Reverse</a></nav>
+</header>
+<figure id="board">
+  <a href="bronze/board.png"><img src="bronze/board.png" alt="Seven pieces on the painted terrain, seen from above"></a>
+  <figcaption><span>Age I · Ptolemies</span><span>50° · Enlarged detail</span></figcaption>
+</figure>
+<figure id="start">
+  <a href="bronze/start.png"><img src="bronze/start.png" alt="Figures on a staged coastline at the starting zoom"></a>
+  <figcaption><span>Starting zoom · Daylight</span><span>50° · 16∶9</span></figcaption>
+</figure>
+<figure id="lineup">
+  <a href="bronze/lineup.png"><img src="bronze/lineup.png" alt="Warrior, Archer, Spearman, Worker, Settler, War Chariot and Chariot Archer"></a>
+  <figcaption><span>Old Kingdom study</span><span>Papyrus · Deep lapis</span></figcaption>
+</figure>
+<script type="module">
+  // The saved views work offline. With Vite, ?render replaces them from the GLBs.
+  if (location.protocol.startsWith('http') && new URLSearchParams(location.search).has('render')) {
+    const {photograph} = await import('./bronze_board.js');
+    await photograph((name, canvas) => {
+      const link = document.querySelector('#' + name + ' a');
+      link.href = link.querySelector('img').src = canvas.toDataURL();
+      link.download = name + '.png';
+    });
+  }
+</script>
+</html>

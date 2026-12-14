@@ -22,12 +22,12 @@ export const daylightPresets={
    faces:[.30,.63],ground:[.08,.72],castFill:.25}),
  },
  day:{
-  label:'Daylight',note:'Pale gold light · cool slate shade',sunOffset:[1.7,3,-1.2],
+  label:'Daylight',note:'Pale gold light · soft reflected shade',sunOffset:[1.8,2.9,-1.4],
   sun:'#fff0d1',strength:3.3,sky:'#b0c7ee',earth:'#aaa184',fill:.65,environment:.72,
-  shadowIntensity:.80,shadowRadius:2.5,background:'#d7cebc',
-  paint:paint({sun:[1.67,1.43,1.19],water:[1.04,1.10,1.19],fill:[.49,.68,.91],fillLift:[.005,.010,.018],
-   shadow:[.30,.39,.58],shadowLift:[.006,.011,.024],desaturate:[0,.12,.55],
-   faces:[.40,.64],ground:[.10,.85],castFill:.28}),
+  shadowIntensity:.64,shadowRadius:4.5,background:'#d7cebc',
+  paint:paint({sun:[1.57,1.371,1.105],water:[1.04,1.10,1.19],fill:[.69,.76,.79],fillLift:[.005,.010,.018],
+   shadow:[.36,.435,.53],shadowLift:[.018,.014,.027],desaturate:[.02,.085,.21],
+   faces:[.18,.82],ground:[-.08,.92],castFill:.38}),
  },
  // The north-star light (the visual test, 2026-11-12): a warm sun a little lower
  // than day, with cast shadows that are lighter, softer and gently violet, so

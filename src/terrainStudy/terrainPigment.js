@@ -2,13 +2,14 @@ import {VIEW3D} from '../render3d/lookData';
 import {Color,Float32BufferAttribute} from 'three';
 import {centre,isWater,neighbour,baseSurfaceHeight,terrainMapWraps} from './surface.js';
 
-// Two palettes for the land. `study` is the approved study's. `soft` is the
+// Land palettes. `study` is the approved study's. `soft` is the
 // visual test's (2026-11-12): lighter, dustier and closer together, toward the
 // north star (Islanders and Dorfromantik, docs/art-pass.md). The tunable
 // `visualTest.northStar` in data/view3d.json picks one when the module loads;
 // `false` gives the study's land back exactly. The water kinds are the same.
 const NORTH_STAR=VIEW3D.visualTest.northStar;
-const LAND={
+export const gouacheLand=NORTH_STAR&&VIEW3D.visualTest.land==='gouache';
+const palettes={
  study:{
   base:{oasis:'#789747',floodplain:'#94a856',grassland:'#799741',plains:'#ac9b59',desert:'#d8bc86',tundra:'#929b86',snow:'#dce0db',mountain:'#969bb0'},
   dry:{grassland:'#8f9f49',plains:'#bca663',desert:'#e7c385',tundra:'#a4a78b',snow:'#e8e4d7',mountain:'#aba99e',oasis:'#92a35b',floodplain:'#aab360'},
@@ -27,14 +28,22 @@ const LAND={
   dry:{grassland:'#93ad52',plains:'#cdb564',desert:'#ecd297',tundra:'#a0a890',snow:'#edefeb',mountain:'#8f9199',oasis:'#86aa58',floodplain:'#a2b862'},
   rich:{grassland:'#6c9343',plains:'#b09f52',desert:'#d6bb80',tundra:'#86957f',snow:'#e4eaec',mountain:'#6f7f88',oasis:'#6b9a4c',floodplain:'#84a552'},
  },
-}[NORTH_STAR?(VIEW3D.visualTest.land==='deep'?'deep':VIEW3D.visualTest.land==='study'?'study':'soft'):'study'];
-export const terrainColors={...LAND.base,ocean:'#536eac',coast:'#8198d0',lake:'#758bc8'};
+};
+// Leave some of the contrast for the overlapping washes. The cooler greens
+// keep the sunlit grass distinct from the dry fields even in golden light.
+const gouache={
+ base:{grassland:'#69995c',plains:'#bc9e5a',desert:'#d9b27b'},
+ dry:{grassland:'#7b9e5b',plains:'#cba962',desert:'#e7c287'},
+ rich:{grassland:'#5c8e56',plains:'#b19757',desert:'#c89c65'},
+};
+const LAND=NORTH_STAR&&!gouacheLand?(palettes[VIEW3D.visualTest.land]??palettes.soft):palettes.study;
+export const terrainColors={...LAND.base,...(gouacheLand&&gouache.base),ocean:'#536eac',coast:'#8198d0',lake:'#758bc8'};
 // The desert's two stroke tones stand further from its ground (the user, 2026-11-13: "more distinction in the desert tile colors"): the light one paler and yellower, the deep one a redder ochre. Set in `visualTest.paint.desert`; absent, the palette's own.
 const DESERT=NORTH_STAR?VIEW3D.visualTest.paint.desert:null;
 // The grassland's two stroke tones can be set the same way, to stand nearer its ground (`visualTest.paint.grassland`).
 const GRASS=NORTH_STAR?VIEW3D.visualTest.paint.grassland:null;
-const dryColors={...LAND.dry,...(DESERT?{desert:DESERT.dry}:{}),...(GRASS?{grassland:GRASS.dry}:{})};
-const richColors={...LAND.rich,...(DESERT?{desert:DESERT.rich}:{}),...(GRASS?{grassland:GRASS.rich}:{})};
+const dryColors={...LAND.dry,...(DESERT?{desert:DESERT.dry}:{}),...(GRASS?{grassland:GRASS.dry}:{}),...(gouacheLand&&gouache.dry)};
+const richColors={...LAND.rich,...(DESERT?{desert:DESERT.rich}:{}),...(GRASS?{grassland:GRASS.rich}:{}),...(gouacheLand&&gouache.rich)};
 const PAINT=NORTH_STAR?VIEW3D.visualTest.paint:null;
 const CLEAN_TILES=NORTH_STAR&&VIEW3D.visualTest.tiles.clean;
 const SOFT_HILL=NORTH_STAR&&VIEW3D.visualTest.hills.terraced&&VIEW3D.visualTest.hills.smooth?VIEW3D.visualTest.hills.soft:null;

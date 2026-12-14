@@ -178,6 +178,7 @@ import { bakeSeaDistances, seaDistanceTexture } from './seaDistances.js';
 import { setRiverStyle, setCoastStyle, riverStyle as surfaceRiverStyle, coastStyle as surfaceCoastStyle } from '../terrainStudy/surface.js';
 import { installPaintedSurface, uninstallPaintedSurface, warmPaintedSurface } from './paintedSurface';
 import { PaintedUnitKit, type PaintedUnitModel } from './paintedUnits';
+import { loadCourtFigures } from './courtFigures';
 import { paintedUnitSupport } from './paintedUnitPlacement';
 
 const DEG = Math.PI / 180;
@@ -795,6 +796,7 @@ export class Renderer3D implements MapView {
     // else is a uniform, written now and on every change.
     setRiverStyle(riverStyleOf());
     setCoastStyle(coastStyleOf());
+    this.setWaterWash(new URLSearchParams(location.search).get('water') ?? 'lapis');
     syncVisualUniforms();
     this.unwatchVisualTest = onVisualTestChange((next, previous) => this.applyVisualTest(next, previous));
     this.loop = this.loop.bind(this);
@@ -821,8 +823,15 @@ export class Renderer3D implements MapView {
   private async installPaintedLook(daylight: string): Promise<boolean> {
     this.daylight = daylight;
     const oldLights = this.scene.children.filter(object => 'isLight' in object);
-    const look = await createPaintedLook(this.renderer, this.scene, this.view.camera, daylight);
-    if (!this.running) { look.dispose(); return false; }
+    const [look, figures] = await Promise.all([
+      createPaintedLook(this.renderer, this.scene, this.view.camera, daylight),
+      loadCourtFigures(),
+    ]);
+    if (!this.running) {
+      look.dispose();
+      for (const model of figures?.values() ?? []) model.geometry.dispose();
+      return false;
+    }
     this.paintedLook = look;
     this.paintedCities = new PaintedCityLayer(this.paintedLook.cityAssets, this.paintedLook.registerMaterial);
     this.scene.add(this.paintedCities.group);
@@ -848,7 +857,7 @@ export class Renderer3D implements MapView {
     if (VIEW3D.visualTest.northStar) { this.paintedRichness = new PaintedRichnessLayer(this.paintedLook.workAssets as unknown as ConstructorParameters<typeof PaintedRichnessLayer>[0]); this.paintedRichness.showcase = this.richnessShowcase as PaintedRichnessLayer['showcase']; this.scene.add(this.paintedRichness.group); }
     if (VIEW3D.visualTest.northStar) { this.paintedFlow = new PaintedFlowLayer(); this.scene.add(this.paintedFlow.group); }
     if (VIEW3D.visualTest.northStar) { this.paintedYieldLight = new PaintedYieldLightLayer(); this.paintedYieldLight.showcase = this.yieldLightShowcase(); this.paintedYieldLight.forcedStep = this.forcedYieldStep; this.scene.add(this.paintedYieldLight.group); }
-    this.paintedUnits = new PaintedUnitKit(this.paintedLook.registerMaterial);
+    this.paintedUnits = new PaintedUnitKit(this.paintedLook.registerMaterial, figures);
     // The pieces' outline shell rides the same swell as a ship's body (switch 8).
     installBob(this.materials.unitOutline);
     // The outline of a north-star piece breathes with its body (`northStarUnits.ts`).
@@ -1179,6 +1188,12 @@ export class Renderer3D implements MapView {
   }
 
   setDaylight(key: string): void { this.daylight = key; this.paintedLook?.setDaylight(key); this.redraw(); }
+
+  /** Change the sea and lakes without rebuilding the board or changing the river layer. */
+  setWaterWash(style: string | null): void {
+    VTEST_UNIFORMS.vtestSeaWash.value = style === 'glass' ? 1 : style === 'lapis' ? 2 : 0;
+    this.redraw();
+  }
 
   // --- the visual test version (batch V1) ------------------------------------
 

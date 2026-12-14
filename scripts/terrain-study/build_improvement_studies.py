@@ -470,6 +470,8 @@ def finish_model(name):
     bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
     obj.data.calc_loop_triangles()
     print(f'MODEL {name}: {len(obj.data.loop_triangles)} triangles',flush=True)
+    if '--pictures-only' in sys.argv:
+        return
     bpy.ops.export_scene.gltf(filepath=str(STUDY/(name+'.glb')),export_format='GLB',
                              use_selection=True,export_yup=True,export_animations=False)
 
@@ -532,6 +534,9 @@ def review_picture(name,kind):
     scene.cycles.max_bounces=4
     scene.render.film_transparent=True
     scene.render.resolution_x=548;scene.render.resolution_y=408;scene.render.resolution_percentage=100
+    if '--proof' in sys.argv:
+        scene.cycles.samples=6
+        scene.render.resolution_percentage=78
     scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGBA'
     scene.view_settings.view_transform='AgX';scene.view_settings.look='AgX - Medium High Contrast'
     scene.world.use_nodes=True
@@ -548,9 +553,12 @@ def review_picture(name,kind):
     bpy.ops.object.camera_add()
     camera=bpy.context.object;scene.camera=camera;camera.data.type='ORTHO';camera.data.ortho_scale=2.50
     target=(0,0,.23 if kind in ['forest','tundra'] else .075)
+    if name == 'mountain':
+        target=(0,0,.33)
+        camera.data.ortho_scale=2.77
     camera.location=Vector(target)+Vector((1.52,-3.8,3.18))
     aim(camera,target)
-    output=Path(gettempdir())/'magister-improvement-review'
+    output=Path(gettempdir())/('magister-'+STUDY.name.removesuffix('-studies')+'-review')
     output.mkdir(parents=True,exist_ok=True)
     scene.render.filepath=str(output/(name+'.png'))
     bpy.ops.render.render(write_still=True)
@@ -575,7 +583,9 @@ def source_scene():
                 previous.objects.unlink(part)
             collection.objects.link(part)
             part.parent=root
-        root.location=((index%3-1)*1.9,(1-index//3)*1.85,0)
+        cols = 4 if '--charter-studies' in sys.argv else 3
+        rows = 2 if '--countryside-studies' in sys.argv else cols
+        root.location=((index%cols-(cols-1)/2)*1.9,((rows-1)/2-index//cols)*1.85,0)
         root.empty_display_type='PLAIN_AXES'
         root.empty_display_size=.1
     bpy.ops.object.select_all(action='DESELECT')
@@ -593,15 +603,23 @@ def source_scene():
     bpy.ops.wm.save_as_mainfile(filepath=str(STUDY/'improvements.blend'),compress=True)
 
 
+if '--charter-studies' in sys.argv:
+    studies = runpy.run_path(str(Path(__file__).with_name('build_charter_studies.py')), init_globals=globals())
+    MODELS, STUDY = studies['MODELS'], studies['STUDY']
+elif '--countryside-studies' in sys.argv:
+    studies = runpy.run_path(str(Path(__file__).with_name('build_countryside.py')), init_globals=globals())
+    MODELS, STUDY = studies['MODELS'], studies['STUDY']
+
 if '--source-scene' in sys.argv:
     source_scene()
 else:
-    only=next((arg.split('=',1)[1] for arg in sys.argv if arg.startswith('--only=')),None)
-    if only and not any(only==name for name,_,_ in MODELS):
-        raise ValueError(f'Unknown improvement {only}')
+    only=next((arg.split('=',1)[1].split(',') for arg in sys.argv if arg.startswith('--only=')),None)
+    unknown=set(only or [])-{name for name,_,_ in MODELS}
+    if unknown:
+        raise ValueError(f'Unknown improvements {sorted(unknown)}')
     for name,make,kind in MODELS:
-        if only and only!=name:continue
+        if only and name not in only:continue
         reset()
         make()
         finish_model(name)
-        if '--pictures' in sys.argv:review_picture(name,kind)
+        if '--pictures' in sys.argv or '--pictures-only' in sys.argv:review_picture(name,kind)

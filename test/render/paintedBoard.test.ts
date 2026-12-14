@@ -42,6 +42,34 @@ function meshesOf(board: PaintedBoard): Mesh[] {
 }
 
 describe('production painted board', () => {
+  it.each(['grassland', 'plains'] as const)('keeps the roots fixed and bends flower tips in the %s detail batch', terrain => {
+    const { map, build } = fixture(6, 5);
+    for (const tile of map.tiles) { tile.feature = 'none'; tile.terrain = terrain; }
+    const weights = meshesOf(build()).map(mesh => mesh.geometry.getAttribute('grassWind')).filter(Boolean);
+    expect(weights.length).toBeGreaterThan(0);
+    const values = weights.flatMap(w => Array.from(w.array));
+    expect(values).toContain(0);
+    expect(values.some(w => w > 60 && w < 128)).toBe(true);
+    expect(values.every(w => w < 128)).toBe(true);
+  });
+
+  it('draws only tropical species in a jungle, including at the edges of a clearing', () => {
+    const { assets, map, build } = fixture();
+    const sculpt = (name: string) => {
+      const geometry = assets.broadleaf.geometry.clone();
+      geometry.userData = { paintedAsset: name };
+      disposables.push(geometry);
+      return { geometry, material: assets.broadleaf.material };
+    };
+    assets.broadleaves = ['oak', 'pear', 'rain-tree', 'birch', 'banana', 'kapok'].map(sculpt);
+    assets.cypresses = ['fir', 'palm', 'snow-fir', 'winter-fir'].map(sculpt);
+    map.tiles.forEach(tile => { tile.feature = 'jungle'; });
+    map.tiles[5]!.feature = 'none';
+    const trees = build().exportBatches().filter(batch => batch.source === assets.broadleaf.material);
+    expect(new Set(trees.map(batch => batch.base?.userData.paintedAsset)))
+      .toEqual(new Set(['rain-tree', 'palm', 'banana', 'kapok']));
+  });
+
   it('draws the visible trees in source order and restores them on all three map copies', () => {
     const { assets, map, build } = fixture();
     assets.broadleaf.material.userData.canopySway = { x: .045, z: .028 };

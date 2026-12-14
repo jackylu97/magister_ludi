@@ -9,7 +9,7 @@ import { DataUtils, type BufferGeometry } from 'three';
 import type { GameMap } from '../../src/sim/map';
 import { createMap } from '../../src/sim/map';
 import { VIEW3D } from '../../src/render3d/lookData';
-import { RIVER, createSeaField } from '../../src/render3d/seaField';
+import { RIVER, ROCK_FOAM, createSeaField } from '../../src/render3d/seaField';
 // @ts-expect-error The coast module is JavaScript, like the terrain modules it feeds.
 import { createFreeCoast } from '../../src/render3d/freeCoast.js';
 // @ts-expect-error The sea's distance bake is JavaScript, like the coast module it reads.
@@ -170,6 +170,10 @@ describe('a free coastline', () => {
     const [ribbon] = terrainMesh(tile(2, 5)) as [BufferGeometry];
     field.attribute(ribbon, tile(2, 5) as never);
     expect(ribbon.getAttribute('paintedWater').getX(0)).toBe(RIVER);
+    const ring = coast.foamRing(sx, sz, .35, .4);
+    field.attribute(ring, sea as never);
+    expect(ring.getAttribute('paintedWater').getX(0)).toBe(ROCK_FOAM);
+    ring.dispose();
   });
 
   it('lays sand on the slope of a land hex and of the water hex beside it', () => {

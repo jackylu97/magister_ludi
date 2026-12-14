@@ -40,8 +40,8 @@ export async function drawPaintedWorks(into: HTMLElement): Promise<() => void> {
   const frame = (): void => {
     if (!ready) return;
     if (focus === 'approved') {
-      renderer.focusOpening({ col: 6, row: 6 });
-      renderer.frameCells([{ col: 2, row: 2 }, { col: 10, row: 13 }], false);
+      renderer.focusOpening({ col: 9, row: 8 });
+      renderer.frameCells([{ col: 2, row: 2 }, { col: 16, row: 13 }], false);
       note.textContent = 'Choose a work to inspect it at game zoom or in detail.';
     } else if (focus === 'special') {
       renderer.focusOpening({ col: 7, row: 15 });
@@ -76,7 +76,7 @@ export async function drawPaintedWorks(into: HTMLElement): Promise<() => void> {
       else visitors = (approved ? Object.keys(views) : ['terraces', 'academy', 'landmark', 'manufactory', 'customsHouse', 'citadel', 'holySite', 'academyHills', 'holySiteHills'])
         .map(id => {
           const view = views[id];
-          return createUnit(state, 0, id === 'fishTraps' ? 'trireme' : 'warrior', view.col, view.row);
+          return createUnit(state, 0, id === 'fishTraps' || id === 'polder' ? 'trireme' : 'warrior', view.col, view.row);
         });
     } else if (visitors) {
       const ids = new Set(visitors.map(unit => unit.id)); state.units = state.units.filter(unit => !ids.has(unit.id));
