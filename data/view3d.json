@@ -1920,20 +1920,8 @@
       "light": 0
     },
     "props": {
-      "dense": true,
-      "slots": 2,
-      "grassChance": 0.42,
-      "plainsChance": 0.25,
-      "scaleMin": 0.25,
-      "scaleSpan": 0.13,
-      "stoneChance": 0.5,
-      "stoneScale": 1.35,
-      "groves": true,
-      "groveGrass": 0.3,
-      "grovePlains": 0.16,
-      "groveSize": 5,
-      "groveSpread": 0.3,
-      "forestTrees": 9,
+      "treeSpacing": 0.323,
+      "treeScale": 0.62,
       "forestShade": 0.8
     },
     "mountains": {
@@ -1994,9 +1982,7 @@
           "tint": 0.1,
           "vary": 0.1,
           "boulders": 3,
-          "boulderSize": 0.11,
-          "shrubs": 2,
-          "shrubSize": 0.13
+          "boulderSize": 0.11
         },
         "grit": 0,
         "facetVary": 0,

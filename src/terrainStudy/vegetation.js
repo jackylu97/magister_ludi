@@ -2,6 +2,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {indexGeometry} from './indexGeometry.js';
+import {groveModel,groveNames} from './groveModels.js';
 import {NORTH_STAR_TREES,NORTH_STAR_ROCK,NORTH_STAR_MOUNTAIN_ROCK as MOUNTAIN_ROCK,NORTH_STAR_CRAGS as CRAGS,NORTH_STAR_RANGE_COUNT as RANGE_COUNT,NORTH_STAR_FALLEN_ROCKS as FALLEN} from './northStarTrees.js';
 
 // The authored kit, in the order the renderer indexes it: three broadleaves,
@@ -315,7 +316,7 @@ async function loadPreparedAssets(indexed){
  }
 }
 
-export async function loadVegetation(time,flocking,mineral,{indexed=true,distantCells=null,normalTreeCells=null}={}) {
+export async function loadVegetation(time,flocking,mineral,{indexed=true,distantCells=null,normalTreeCells=null,regionalTrees=false}={}) {
   // The bundle needs no texture, so its download overlaps the grain textures.
   const prepared=loadPreparedAssets(indexed);
   const [flockingGrain,mineralGrain]=await Promise.all([flocking,mineral]);
@@ -387,13 +388,29 @@ export async function loadVegetation(time,flocking,mineral,{indexed=true,distant
   // Name each sculpt on the geometry itself. A batch submitted at the overview
   // has no other identity to report — the bundle carries none, and a benchmark
   // that had to be handed a map of assets would go stale the day one is added.
+  // The snow cap is a variant of the fir. Append it after splitting the
+  // authored slots, so rock indices and old vegetation bundles stay stable.
+  if(regionalTrees){
+   const fir={material:foliageMaterial};
+   cypresses.push(fir);
+   assets.push(fir);
+  }
   for(const [i,asset]of assets.entries()){
-   if(asset.geometry)asset.geometry.userData.paintedAsset=VEGETATION_SPECIES[i].name;
+   const species=VEGETATION_SPECIES[i];
+   const tree=regionalTrees&&(species?groveNames[i]:'snow-fir');
+   const family=species?.family??'groves';
+   if(tree){
+    outputs.delete(asset.geometry);
+    asset.geometry?.dispose();
+    asset.geometry=groveModel(tree);
+    outputs.add(asset.geometry);
+   }
+   if(asset.geometry)asset.geometry.userData.paintedAsset=tree||species.name;
    if(asset.shoulderGeometry)asset.shoulderGeometry.userData.paintedAsset=`${VEGETATION_SPECIES[i].name}-shoulder`;
-   if(normalTreeCells && VEGETATION_SPECIES[i].family==='groves'){
-    const normal=farSculpt(asset.geometry,normalTreeCells);
+   if(normalTreeCells && family==='groves'){
+    const normal=tree?groveModel(tree,true):farSculpt(asset.geometry,normalTreeCells);
     if(normal){
-     normal.userData.paintedAsset=`${VEGETATION_SPECIES[i].name} normal`;
+     normal.userData.paintedAsset=`${asset.geometry.userData.paintedAsset} normal`;
      asset.normalGeometry=normal;
      outputs.add(normal);
     }
@@ -401,7 +418,7 @@ export async function loadVegetation(time,flocking,mineral,{indexed=true,distant
    // One family gets a map-scale stand-in, and the sheet says which: a family
    // the sheet does not name keeps its own sculpt at every distance, which is
    // what the board drew before there was a stand-in at all.
-   const cells=distantCells?.[VEGETATION_SPECIES[i].family];
+   const cells=distantCells?.[family];
    if(!cells)continue;
    for(const near of ['geometry','shoulderGeometry']){
     if(!asset[near])continue;

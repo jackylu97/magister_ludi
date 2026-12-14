@@ -5,8 +5,7 @@ import { terrainColors, createTerrainPainter } from '../terrainStudy/terrainPigm
 import { createWaterPainter } from '../terrainStudy/waterPigment.js';
 import { waterDetails, shoreStones } from '../terrainStudy/water.js';
 import { featureDetails } from '../terrainStudy/features.js';
-import { sculptedTurf } from '../terrainStudy/turf.js';
-import { openLandTree, stoneCluster } from '../terrainStudy/groundDressing.js';
+import { drawLandscape } from '../terrainStudy/landscape.js';
 import { createMountainRanges } from '../terrainStudy/mountainRanges.js';
 import { indexGeometry } from '../terrainStudy/indexGeometry.js';
 import { centre, isWater, neighbour, onTileTop, surfaceHeight, prepareTerrainMap, riverStyle, coastStyle, packTerrainMap, restoreTerrainMap } from '../terrainStudy/surface.js';
@@ -641,7 +640,7 @@ export function buildPaintedBoard(map, assets, materials, shadows = true, prepar
             if (atBridge) continue;
             const variant = Math.floor(t.col / 6) + Math.floor(t.row / 6) * 2 + Math.floor(tree.seed * 3);
             // From a bush to a full tree: most are middling, a few are large.
-            const kind = tree.seed > .86 ? assets.cypresses[variant % 2] : assets.broadleaves[variant % 3], s = .12 + Math.pow((tree.seed * 7.31) % 1, 1.7) * .26;
+            const kind = tree.seed > .86 ? assets.cypresses[0] : assets.broadleaves[variant % 2], s = .12 + Math.pow((tree.seed * 7.31) % 1, 1.7) * .20;
             prop(kind.geometry, kind.material, at.x + tree.x, tree.y - .008, at.z + tree.z, s, s * .92, s, tree.seed * 6.28, new T.Color('#cfe6b4'), DECOR);
           }
           for (const rock of organicRivers.rocks(t)) {
@@ -654,7 +653,6 @@ export function buildPaintedBoard(map, assets, materials, shadows = true, prepar
           }
         }
         featureDetails(t, (m, g) => push(m, g, undefined, m === features.shrub ? DECOR : [features.stone, features.reeds].includes(m) ? CLUTTER : NEVER), features, hash);
-        sculptedTurf(t, (m, g) => push(m, g, undefined, CLUTTER), ground[t.terrain], hash);
         const c = centre(t);
         // A mountain is broader and a little lower than the study's shard, so it reads as a mass of rock (`visualTest.mountains`).
         const massif = VIEW3D.visualTest.northStar ? VIEW3D.visualTest.mountains : {wide: 1, tall: 1};
@@ -664,61 +662,30 @@ export function buildPaintedBoard(map, assets, materials, shadows = true, prepar
             piece.x, piece.y, piece.z, piece.sx * massif.wide, piece.sy * massif.tall, piece.sz * massif.wide, piece.angle, new T.Color(terrainColors[piece.biome]), piece.kind === 'summit' ? NEVER : DECOR,
             piece.asset === 'talus' ? standingHex(t, piece) : null);
         }
-        const dense = VIEW3D.visualTest.northStar && VIEW3D.visualTest.props.dense ? VIEW3D.visualTest.props : null;
-        // A rocky hill (2026-11-13): boulders lie at the foot of a cliff, and low shrubs stand on the green top.
-        // Both are found by sampling the hill's own surface, so they follow whatever shape the hill has.
+        // A rocky hill (2026-11-13): boulders lie at the foot of a cliff, leaving the crowns to the landscape layer.
+        // They are found by sampling the hill's own surface, so they follow whatever shape the hill has.
         const rocky = VIEW3D.visualTest.northStar && VIEW3D.visualTest.hills.smooth ? VIEW3D.visualTest.hills.soft.cliffs : null;
         if (rocky && t.hills && !isWater(t) && t.terrain !== 'mountain') {
-          let boulders = 0, shrubs = 0;
-          for (let i = 0; i < 40 && (boulders < rocky.boulders || shrubs < rocky.shrubs); i++) {
+          let boulders = 0;
+          for (let i = 0; i < 40 && boulders < rocky.boulders; i++) {
             const a = hash(t.col, t.row, 1700 + i) * 6.28, d = Math.sqrt(hash(t.col, t.row, 1750 + i)) * .78, x = Math.cos(a) * d, z = Math.sin(a) * d;
             if (!onTileTop(t, x, z, .08)) continue;
-            const here = surfaceHeight(t, x, z), flat = surfaceHeight(t, 0, 0) * 0 + .12;
-            let above = 0, below = 0;
-            for (let k = 0; k < 6; k++) { const other = surfaceHeight(t, x + Math.cos(k * 1.047) * .09, z + Math.sin(k * 1.047) * .09) - here; above = Math.max(above, other); below = Math.min(below, other); }
+            const here = surfaceHeight(t, x, z), flat = .12;
+            let above = 0;
+            for (let k = 0; k < 6; k++) { const other = surfaceHeight(t, x + Math.cos(k * 1.047) * .09, z + Math.sin(k * 1.047) * .09) - here; above = Math.max(above, other); }
             const seed = hash(t.col, t.row, 1800 + i);
-            if (boulders < rocky.boulders && above > .05 && here < flat + .03) {
+            if (above > .05 && here < flat + .03) {
               const s = rocky.boulderSize * (.6 + seed * .9); boulders++;
               prop(assets.limestone.geometry, assets.limestone.material, c.x + x, here - .006, c.z + z, s, s * (.55 + seed * .4), s * .85, seed * 6.28, new T.Color(rocky.rock).multiplyScalar(.92 + seed * .12));
-            } else if (shrubs < rocky.shrubs && here > flat + .07 && above < .02 && below > -.03) {
-              const s = rocky.shrubSize * (.7 + seed * .7), tree = assets.broadleaves[Math.floor(seed * 3) % 3]; shrubs++;
-              prop(tree.geometry, tree.material, c.x + x, here - s * .32, c.z + z, s * 1.25, s * .7, s * 1.25, seed * 6.28, new T.Color('#c9dfae'), DECOR);
             }
           }
         }
-        for (const r of stoneCluster(t, hash, dense)) prop(assets.limestone.geometry, assets.limestone.material, c.x + r.x, r.y - .008, c.z + r.z, r.s, r.s * .45, r.s * .80, r.angle, new T.Color('#dbe0c7'));
         for (const r of shoreStones(t, renderMap, hash)) prop(assets.limestone.geometry, assets.limestone.material, c.x + r.x, r.y, c.z + r.z, r.s, r.s * .70, r.s * .85, r.angle, new T.Color('#dbe0cf'));
-        for (let slot = 0; slot < (dense ? (dense.groves ? dense.groveSize + 1 : dense.slots) : 1); slot++) {
-          const sapling = openLandTree(t, hash, slot, dense);
-          if (!sapling) continue;
-          const variant = Math.floor(t.col / 6) + Math.floor(t.row / 6) * 2;
-          const tree = sapling.cypress ? assets.cypresses[variant % 2] : assets.broadleaves[variant % 3], s = sapling.scale;
-          prop(tree.geometry, tree.material, c.x + sapling.x, sapling.y - .008, c.z + sapling.z, s * (sapling.cypress ? 1.15 : 1), s * .92, s * (sapling.cypress ? 1.15 : 1), sapling.angle, new T.Color('#d7e5c5'), DECOR);
-        }
-        if (t.terrain === 'grassland' && hash(t.col, t.row, 700) > .65) {
-          const angle = hash(t.col, t.row, 710) * 6.28;
-          for (let i = 0; i < 3; i++) {
-            const x = Math.cos(angle) * .5 + Math.sin(i * 3) * .13, z = Math.sin(angle) * .5 + Math.cos(i * 3) * .13;
-            if (!onTileTop(t, x, z, .09)) continue;
-            const s = .10 + hash(t.col, t.row, 720 + i) * .06;
-            prop(assets.broadleaf.geometry, assets.broadleaf.material, c.x + x, surfaceHeight(t, x, z) - s * .45, c.z + z, s * 1.2, s * .75, s * 1.2, angle + i, 0xffffff, CLUTTER);
-          }
-        }
-        if (!isWater(t) && t.terrain !== 'mountain' && ['forest', 'jungle'].includes(t.feature)) {
-          for (let i = 0; i < (dense?.groves ? dense.forestTrees : 5); i++) {
-            const a = hash(t.col, t.row, i + 90) * 6.28, d = Math.sqrt(hash(t.col, t.row, i + 110)) * .72;
-            const x = Math.cos(a) * d, z = Math.sin(a) * d;
-            if (!onTileTop(t, x, z, .1)) continue;
-            const hero = i === 1 && hash(t.col, t.row, 75) > .55, s = hero ? .68 : .32 + hash(t.col, t.row, i + 140) * .24;
-            const variant = Math.floor(t.col / 6) + Math.floor(t.row / 6) * 2;
-            const tree = i % 3 === 0 ? assets.cypresses[variant % 2] : assets.broadleaves[variant % 3];
-            const warm = i % 3 !== 0 && t.feature !== 'jungle' && t.terrain !== 'snow' && hash(t.col, t.row, 170 + i) > .91;
-            const tint = warm ? new T.Color(2.55, .48, .5) : new T.Color([0xffffff, 0xc3dec9, 0xd6ddbd][i % 3]);
-            if (dense?.groves && !warm) tint.multiplyScalar(dense.forestShade);
-            prop(tree.geometry, tree.material, c.x + x, surfaceHeight(t, x, z) - .012, c.z + z,
-              s * (i % 3 === 0 ? 1.5 : hero ? 1.13 : 1), s * (i % 3 === 0 ? 1.05 : .93), s * (i % 3 === 0 ? 1.5 : 1), a, tint, DECOR);
-          }
-        }
+        const scenery = drawLandscape(t, renderMap, assets, hash, VIEW3D.visualTest.props, (tree, ...pose) =>
+          prop(tree.geometry, tree.material, ...pose, DECOR));
+        // Keep the scenery out of the height sampler and picking meshes.
+        // Its pigment is baked and shares the fog-aware details batch.
+        if (scenery) push(features.reeds, scenery, undefined, CLUTTER);
       }
       for (const [material, list] of surfaces) {
         batchMesh(material, list, material === materials.mergedLand || material === materials.mergedWater,

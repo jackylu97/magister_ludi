@@ -87,6 +87,34 @@ async function prepared(normalTreeCells?: { x: number; y: number; z: number }): 
 }
 
 describe('prepared vegetation bundle', () => {
+  it('keeps the regional silhouettes at normal zoom and the authored rock slots intact', async () => {
+    const { live, described } = await prepared();
+    serve(encodeBundle(described));
+    const kit: Kit = await loadVegetation({ value: 0 }, null, null, {
+      indexed: true, regionalTrees: true, normalTreeCells: VIEW3D.painted.lod.normalTrees.cells,
+    });
+    const trees = [...kit.broadleaves, ...kit.cypresses];
+    expect(trees.map(t => t.geometry.userData['paintedAsset'])).toEqual([
+      'oak', 'pear', 'rain-tree', 'fir', 'palm', 'snow-fir',
+    ]);
+    for (const { geometry, normalGeometry } of trees) {
+      for (const model of [geometry, normalGeometry!]) {
+        const count = model.getAttribute('position').count;
+        for (const key of ['normal', 'uv', 'canopyWeight', 'color']) {
+          expect(model.getAttribute(key).count).toBe(count);
+          expect(model.getAttribute(key).array.every(Number.isFinite)).toBe(true);
+        }
+        model.computeBoundingBox();
+        expect(model.boundingBox!.min.y).toBeLessThanOrEqual(0);
+        expect(model.boundingBox!.max.y).toBeGreaterThan(1);
+      }
+      const corners = (g: BufferGeometry) => g.index?.count ?? g.getAttribute('position').count;
+      expect(corners(normalGeometry!)).toBeLessThan(corners(geometry));
+    }
+    expect(describeGeometry(kit.limestone.geometry)).toEqual(describeGeometry(live.limestone.geometry));
+    release(live); release(kit);
+  });
+
   it('reproduces the live GLB path attribute for attribute, for every species', async () => {
     const normalTreeCells = VIEW3D.painted.lod.normalTrees.cells;
     const { live, described } = await prepared(normalTreeCells);
