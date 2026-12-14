@@ -6,7 +6,7 @@ Date: 2026-12-13. The request is in `docs/flags.md`, "Common objects, and an exp
 
 | # | Decision | My recommendation |
 |---|---|---|
-| 1 | The size: 37 cards, against 110 in the full deck. | Accept it. A seat sees about nine of its own cards in a long tier, so it sees almost every card of an eight-card tier and can choose a build. |
+| 1 | The size: 45 cards, against 110 in the full deck. Tiers 3 and 4 hold 13 and 8, after the user's note of 2026-12-13 ("i think we need more tier 3 and 4 cards"). | Accept it. A seat sees about nine of its own cards in a long tier, so it still sees most of each tier. |
 | 2 | Three cards use their live text here, not the change you approved: Salt Tithes, Market Day and The Spice Exchange. | Accept it. The live texts are plainer, and they need no new rule. The approved changes come back as additions. |
 | 3 | Shared cards (a card that two decks can draw) are left out of the experiment at the start. Generic cards stay. | Accept it. The decks join through common objects first. We add shared cards back as the first addition if hands feel thin. |
 | 4 | The switch: one option at new game, "Small decks". The full decks stay playable. | Accept it. |
@@ -16,7 +16,7 @@ Date: 2026-12-13. The request is in `docs/flags.md`, "Common objects, and an exp
 - One effect on a card, in plain words.
 - A card reads a common object (improved hexes, great person works, buildings by category, towns, purchases, trade routes, drafting, charters and commissions). Commerce keeps two private objects: trading posts and the treasury.
 - Four builds, not seven. The sea, the bought army, deals and exploring are left out.
-- Two doublers and one "pays twice" rare in the whole deck. Each has plain cards under it.
+- The loud cards sit in tiers 3 and 4, where a build should pay off: two doublers, one "pays twice" rare and two "counts twice" rares. Each has plain cards under it.
 - The deck keeps the pairs of cards that make a choice. Section "The choices" lists them.
 - Most cards are live cards, so the build is small.
 
@@ -71,7 +71,7 @@ Status: **live** is a card in the game today with its text unchanged. **reworded
 | **Commission: The Hanse Towns** (commission) | uncommon | Goal: hold a Market in six towns. Reward: a great merchant, and each Market gives +2 culture. | market towns | commissions, buildings | new |
 | **Private Patronage** | uncommon | Purchasing a building grants +3 gold and +3 science in that city for 10 turns. Stacks. | purse | purchases | reworded |
 
-### Tier 3 (9 cards)
+### Tier 3 (13 cards)
 
 | Card | Rarity | Text | Build | Reads | Status |
 |---|---|---|---|---|---|
@@ -84,8 +84,12 @@ Status: **live** is a card in the game today with its text unchanged. **reworded
 | **The Bank of Saint George** | uncommon | Your empire gains +1 science for every 40 gold in your treasury. | purse | the treasury | new |
 | **A Guild Commission** (commission) | uncommon | Goal: buy five buildings with gold or faith. Reward: a free great-person draft. | purse | commissions, purchases | live |
 | **Merchant Princes** | rare | You may buy great-person drafts with gold. | purse | purchases, great people | live |
+| **The Monopoly** | rare | For each luxury that only you hold, every town gains +5 gold and +3 culture. | estates | luxuries held | live |
+| **The Silk Caravans** | uncommon | Your trade routes pay +1 gold and +1 culture for each different luxury you hold. | posts, estates | trade routes | new |
+| **The Cloth Halls** | common | Purchased buildings give +1 science and +1 culture. | purse, market towns | purchases, buildings | reworded |
+| **The Gilded Scaffold** | rare | You may buy world wonders with gold. | purse | purchases, wonders | live |
 
-### Tier 4 (4 cards) and tier 5 (1 card)
+### Tier 4 (8 cards) and tier 5 (1 card)
 
 | Card | Rarity | Text | Build | Reads | Status |
 |---|---|---|---|---|---|
@@ -93,6 +97,10 @@ Status: **live** is a card in the game today with its text unchanged. **reworded
 | **Money at Work** | rare | Each town gains +1 science for every 4 gold it makes each turn. | market towns | towns | live |
 | **The Double Entry** | rare | Cards that pay when you buy something pay twice. | purse | purchases | live |
 | **The World's Fair** (commission) | rare | Goal: trade with four empires. Reward: your trade routes to other empires pay twice as much. | posts | commissions, trade routes | live |
+| **The Most Favoured Nation** | uncommon | Your trading posts in the towns of an empire you have a deal with pay twice. | posts | trading posts | new |
+| **The Arte di Calimala** | rare | Your gold buildings count twice for your cards. | market towns | buildings | new |
+| **The Gold Florin** | rare | Your treasury counts as twice its size for your cards. | purse | the treasury | new |
+| **The Deposit Banks** | uncommon | Gold buildings provide +1 gold for every 200 gold in your treasury. | market towns, purse | buildings, the treasury | new |
 | **Commission: The Emperor's Alchemists** (commission, tier 5) | common | Goal: spend 5000 gold buying. Reward: a bead. | purse | commissions | live |
 
 ### Counts
@@ -102,17 +110,17 @@ Status: **live** is a card in the game today with its text unchanged. **reworded
 | 0 | 13 | 6 |
 | 1 | 20 | 8 |
 | 2 | 33 | 9 |
-| 3 | 33 | 9 |
-| 4 | 10 | 4 |
+| 3 | 33 | 13 |
+| 4 | 10 | 8 |
 | 5 | 1 | 1 |
-| All | 110 | 37 |
+| All | 110 | 45 |
 
 | Status | Cards |
 |---|---|
-| Live, text unchanged | 18 |
-| Reworded, on a shape that exists | 6 |
-| New, on a shape that exists | 10 |
-| Needs a small new shape | 3: Private Patronage, The Endowment, The Money Lenders |
+| Live, text unchanged | 20 |
+| Reworded, on a shape that exists | 7 |
+| New, on a shape that exists | 11 |
+| Needs a new shape | 7: Private Patronage, The Endowment, The Money Lenders, The Most Favoured Nation, The Deposit Banks, and one shape for both The Arte di Calimala and The Gold Florin |
 
 ## The choices
 
@@ -162,7 +170,7 @@ These live cards from other decks read the same objects, so they stack with this
 I would add in this order, one group after each playtest:
 
 1. **Shared cards,** if hands feel thin or the two decks of a seat do not meet.
-2. **The loud rares:** The Arte di Calimala (your gold buildings count twice for your cards), The Gold Florin (your treasury counts as twice its size for your cards) and The Reciprocal Tariff (a luxury you receive in a deal counts as two for your cards). One at a time, to see what each does.
+2. **Deals,** with The Reciprocal Tariff (a luxury you receive in a deal counts as two for your cards).
 3. **The approved moments:** Salt Tithes as a timed bonus, Market Day and The Champagne Fairs as rites paid in gold, The Pepper Sacks.
 4. **The sea,** as a fifth build.
 5. **Great merchants,** with The Weigh House and the customs house commission.
