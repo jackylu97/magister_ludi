@@ -125,6 +125,11 @@ it('loads the approved exports on sight, fits them to the painted hex and remove
       }
       expect(parts.some(m => !Array.isArray(m.material) && m.material.transparent), id).toBe(true);
     }
+    const bareMine = tileIndex(map, 3, 14);
+    delete state.map.tiles[bareMine]!.resource;
+    build();
+    expect(layer.group.children.some(m => m instanceof Mesh && !(m instanceof InstancedMesh)
+      && m.userData.paintedWorksCells.includes(bareMine) && m.geometry.hasAttribute('color'))).toBe(true);
     const matrix = new Matrix4();
     for (const id of APPROVED_WORK_IDS) {
       const parts = meshes(id), mesh = parts[0]!;

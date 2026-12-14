@@ -136,7 +136,9 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
     },
    });
   }
-  if(!entry?.resource&&!entry?.improvement&&!entry?.city&&!entry?.damage)return;
+  // A loaded mine supplies its own building, but still needs the clearing
+  // even when there is no visible ore.
+  if(!entry?.resource&&!entry?.improvement&&!entry?.city&&!entry?.damage&&entry?.sculpt!=='mine')return;
   const c=centre(tile),seed=tile.col*73+tile.row*19;
   const rand=n=>{const x=Math.sin(seed*17+n*131.7)*43758.5453;return x-Math.floor(x)};
   const local=(x,z,angle=0)=>[x*Math.cos(angle)-z*Math.sin(angle),x*Math.sin(angle)+z*Math.cos(angle)];
