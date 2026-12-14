@@ -141,6 +141,39 @@ describe('the hand-drawn road line', () => {
     }
   });
 
+  it('seats each approach on the deck when the channel runs off the hex edge', () => {
+    const state = world(), { map } = state;
+    for (const tile of map.tiles) delete tile.road;
+    const west = tileIndex(map, 11, 7), east = tileIndex(map, 12, 7);
+    for (const cell of [west, east]) map.tiles[cell]!.road = 0;
+    const prepared = terrain(map);
+    const offset = .115, halfWidth = .092, bank = .07;
+    for (const cell of [west, east]) {
+      const x = (cell === west ? 1 : -1) * Math.sqrt(3) / 2 + offset;
+      Object.assign(prepared.tiles[cell]!, { riverCarve: { bank, depth: .055,
+        segments: Float32Array.from([x, -.5, halfWidth, 1, x, .5, halfWidth, 1]) } });
+    }
+    const plan = planPaintedRoads(state, prepared, style);
+    const plank = new Color(style.bridge);
+    const seam = 12 * Math.sqrt(3);
+    const decks = [west, east].map(cell => {
+      const marks = plan.get(cell)!;
+      const deck = marks.find(m => m.color.equals(plank) && m.heights?.every(h => h === m.heights![0]))!;
+      const road = marks[0]!;
+      // Both ends land in the middle of the entrance, flush with the planks.
+      for (const axis of [0, 1] as const) {
+        const mid = (deck.polygon[0]![axis] + deck.polygon[3]![axis]) / 2;
+        expect((road.polygon[0]![axis] + road.polygon[3]![axis]) / 2).toBeCloseTo(mid, 7);
+      }
+      expect(road.heights![0]).toBeCloseTo(deck.heights![0]!, 7);
+      expect(deck.polygon[1]![0]).toBeCloseTo(seam, 7);
+      return deck;
+    });
+    expect(decks[0]!.polygon[0]![0]).toBeLessThan(seam + offset - halfWidth - bank);
+    expect(decks[1]!.polygon[0]![0]).toBeGreaterThan(seam + offset + halfWidth + bank);
+    expect(decks[0]!.heights![0]).toBeCloseTo(decks[1]!.heights![0]!, 7);
+  });
+
   it('is the same line for the same roads, on two boards that share nothing', () => {
     const first = fullPlan(world(), style), second = fullPlan(world(), style);
     expect(first.size).toBeGreaterThan(0);

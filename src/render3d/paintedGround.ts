@@ -9,6 +9,7 @@ import { terraceFarmSurface } from './terraceFarmSurface';
 import { VIEW3D } from './lookData';
 import { hashSigned, hashUnit } from './hash';
 import { signRoadCells } from './roads3d';
+import { fitCrossing, meetDeck } from './roadCrossing';
 // @ts-expect-error Approved terrain modules remain JavaScript.
 import { centre, neighbour, surfaceHeight } from '../terrainStudy/surface.js';
 // @ts-expect-error The pigment module is plain JavaScript with no declaration file.
@@ -489,7 +490,7 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
     const original = state.map.tiles[cell]!, tile = prepared.tiles[cell]!;
     if (original.road === undefined || water(original)) continue;
     const c = centre(tile) as { x: number; z: number };
-    const links: { d: number; at: Point; inward: Point; heading: Point; other: Tile }[] = [];
+    const links: { d: number; at: Point; inward: Point; heading: Point; other: Tile; bridge?: { join: Point; ground: number } }[] = [];
     const mine = spokesOf(cell);
     for (const spoke of mine) {
       const d = spoke.d, angle = d * Math.PI / 3, dx = Math.cos(angle), dz = Math.sin(angle);
@@ -508,14 +509,28 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         const turn = Math.max(-style.flowLimit, Math.min(style.flowLimit, Math.atan2(dx * mixed[1] - dz * mixed[0], dx * mixed[0] + dz * mixed[1])));
         out = [dx * Math.cos(turn) - dz * Math.sin(turn), dx * Math.sin(turn) + dz * Math.cos(turn)];
       }
-      links.push({ d, other: spoke.other, inward: [-dx, -dz], heading: [-out[0], -out[1]], at: [c.x + spoke.rel[0], c.z + spoke.rel[1]] });
+      const join: Point = [c.x + spoke.rel[0], c.z + spoke.rel[1]];
+      const link: (typeof links)[number] = { d, other: spoke.other, inward: [-dx, -dz], heading: [-out[0], -out[1]], at: join };
+      if (river && their) {
+        // Read the same bank first from either side, even when just one
+        // hex is being rebuilt. Keep the deck split at the fog boundary.
+        const first = cell < spoke.otherCell;
+        const axis = (first ? d : back) * Math.PI / 3;
+        const fit = fitCrossing(first ? tile : spoke.other, first ? spoke.other : tile,
+          first ? spoke.rel : their.rel, first ? their.rel : spoke.rel, Math.cos(axis), Math.sin(axis), style);
+        const reach = first ? fit.near : fit.far;
+        link.at = [join[0] - dx * reach, join[1] - dz * reach];
+        link.bridge = { join, ground: fit.ground };
+      }
+      links.push(link);
     }
     // Keep the actual links with their curves. Sampling and drifting both
     // allocate fresh points, so point identity cannot identify a crossing.
     type Link = (typeof links)[number];
     const curves: { points: Point[]; start: Link; end?: Link }[] = [];
     let caps: Point[] = [];
-    const lean = hashSigned(tile.col, tile.row, 921) * style.wander;
+    // A bridge shortens the curve. Keep the bend gentle on the remaining land.
+    const lean = hashSigned(tile.col, tile.row, 921) * style.wander * (links.some(link => link.bridge) ? .28 : 1);
     const pull = style.pull * apothem;
     const along = (a: { at: Point; heading: Point }, b: { at: Point; heading: Point }): Point[] =>
       bezier(a.at, [a.at[0] + a.heading[0] * pull, a.at[1] + a.heading[1] * pull],
@@ -547,7 +562,11 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
     // The drift moves every point by what the wave says at its own place, so a
     // branch still ends on the through road and two hexes still meet at an edge.
     const drifted = (p: Point): Point => { const by = hand.drift(p); return [p[0] + by[0] * style.wobble, p[1] + by[1] * style.wobble]; };
-    for (const curve of curves) curve.points = curve.points.map(drifted);
+    for (const curve of curves) {
+      curve.points = curve.points.map(drifted);
+      if (curve.start.bridge) meetDeck(curve.points, curve.start.at, curve.start.inward, false);
+      if (curve.end?.bridge) meetDeck(curve.points, curve.end.at, curve.end.inward, true);
+    }
     caps = caps.map(drifted);
     const deadEnd = links.length === 1;
     const marks: Mark[] = [];
@@ -581,6 +600,10 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
       // spans the dip: at the crossing it stands at the lower of the two sides'
       // high ground near the edge. Both hexes compute the same figure.
       for (const link of links) {
+        if (link.bridge) {
+          edgeHeight.set(link, link.bridge.ground + style.bridgeHeight - top);
+          continue;
+        }
         const oc = centre(link.other) as { x: number; z: number }, shift = Math.round((link.at[0] - oc.x) / (root3 * width)) * root3 * width;
         const otherAt = (p: Point): number => surfaceHeight(link.other, p[0] - oc.x - shift, p[1] - oc.z) as number;
         let here = -Infinity, there = -Infinity;
@@ -621,6 +644,7 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
           const link = k === 0 ? start : k === last ? exit : undefined;
           if (link) {
             const [x, z] = link.heading, step = (k === 0 ? 1 : -1) * style.step / 2;
+            if (link.bridge) return (k === 0 ? [-z, x] : [z, -x]) as Point;
             const before = drifted([link.at[0] - x * step, link.at[1] - z * step]);
             const after = drifted([link.at[0] + x * step, link.at[1] + z * step]);
             return unit([before[1] - after[1], after[0] - before[0]]);
@@ -636,7 +660,11 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
           const t = Math.max(0, Math.min(1, (k / last - (1 - style.taperLength)) / Math.max(1e-6, style.taperLength)));
           return 1 - (1 - style.taperTip) * t * t * (3 - 2 * t);
         };
-        const halves = [1, -1].map((side) => curve.map((_, k) => half * taper(k) * (1 + style.widthVary * hand.swell(at(k, side * half)))));
+        const halves = [1, -1].map((side) => curve.map((_, k) => {
+          // Return to the same width on both sides where the path meets a deck.
+          const wander = Math.min(1, start.bridge ? k / 4 : 1, exit?.bridge ? (last - k) / 4 : 1);
+          return half * taper(k) * (1 + wander * style.widthVary * hand.swell(at(k, side * half)));
+        }));
         const halfOf = (k: number, side: number): number => halves[side > 0 ? 0 : 1]![k]!;
         // Each side falls from the road's edge at one fixed slope until it
         // meets the ground. With one slope everywhere, the four corners of a
@@ -695,14 +723,13 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
     }
     // A plank bridge over each river edge a link crosses: this hex's half.
     for (const link of links) {
-      if (!((tile.riverEdges ?? 0) & (1 << link.d))) continue;
-      const dx = -link.inward[0], dz = -link.inward[1], start = apothem - .20;
-      const deck = Math.max(surfaceHeight(tile, dx * start, dz * start) as number, surfaceHeight(link.other, -dx * start, -dz * start) as number);
-      const from: Point = [link.at[0] - dx * style.bridgeLength / 2, link.at[1] - dz * style.bridgeLength / 2];
+      if (!link.bridge) continue;
+      const dx = -link.inward[0], dz = -link.inward[1], from = link.at;
+      const { join, ground: deck } = link.bridge;
       const strip = (offset: number, half: number, color: Color, lift: number): void => {
         const nx = -dz, nz = dx;
-        const polygon: Point[] = [[from[0] + nx * (offset - half), from[1] + nz * (offset - half)], [link.at[0] + nx * (offset - half), link.at[1] + nz * (offset - half)],
-          [link.at[0] + nx * (offset + half), link.at[1] + nz * (offset + half)], [from[0] + nx * (offset + half), from[1] + nz * (offset + half)]];
+        const polygon: Point[] = [[from[0] + nx * (offset - half), from[1] + nz * (offset - half)], [join[0] + nx * (offset - half), join[1] + nz * (offset - half)],
+          [join[0] + nx * (offset + half), join[1] + nz * (offset + half)], [from[0] + nx * (offset + half), from[1] + nz * (offset + half)]];
         marks.push({ ...marking(polygon, '#ffffff', lift), color, deck } as Mark);
       };
       if (style.raised) {
@@ -711,7 +738,7 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         const nx = -dz, nz = dx;
         const box = (offset: number, half: number, low: number, high: number, color: Color): void => {
           const corner = (end: Point, across: number): Point => [end[0] + nx * across, end[1] + nz * across];
-          const a0 = corner(from, offset - half), a1 = corner(link.at, offset - half), b1 = corner(link.at, offset + half), b0 = corner(from, offset + half);
+          const a0 = corner(from, offset - half), a1 = corner(join, offset - half), b1 = corner(join, offset + half), b0 = corner(from, offset + half);
           const quad = (polygon: Point[], heights: number[]): void => { marks.push({ ...marking(polygon, '#ffffff', 0), color, deck: 0, heights } as Mark); };
           quad([a0, a1, b1, b0], [high, high, high, high]);
           // Each side face twice, once each way round, so it shows from both sides.
