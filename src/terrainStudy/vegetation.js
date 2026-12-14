@@ -2,7 +2,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {indexGeometry} from './indexGeometry.js';
-import {groveModel,groveNames} from './groveModels.js';
+import {groveModel,groveNames,winterNames} from './groveModels.js';
 import {NORTH_STAR_TREES,NORTH_STAR_ROCK,NORTH_STAR_MOUNTAIN_ROCK as MOUNTAIN_ROCK,NORTH_STAR_CRAGS as CRAGS,NORTH_STAR_RANGE_COUNT as RANGE_COUNT,NORTH_STAR_FALLEN_ROCKS as FALLEN} from './northStarTrees.js';
 
 // The authored kit, in the order the renderer indexes it: three broadleaves,
@@ -321,7 +321,8 @@ export async function loadVegetation(time,flocking,mineral,{indexed=true,distant
   const prepared=loadPreparedAssets(indexed);
   const [flockingGrain,mineralGrain]=await Promise.all([flocking,mineral]);
   const loader=new GLTFLoader();
-  const foliageMaterial=new T.MeshStandardMaterial({color:'white',vertexColors:true,roughness:.93,flatShading:true,bumpMap:flockingGrain,bumpScale:.007});
+  const foliageMaterial=new T.MeshStandardMaterial({color:'white',vertexColors:true,roughness:.93,flatShading:!regionalTrees,bumpMap:flockingGrain,bumpScale:.007});
+  foliageMaterial.userData.paintedLeaves=regionalTrees;
   // The board bounds each tree with the full sideways movement of its canopy.
   const canopySway=foliageMaterial.userData.canopySway=NORTH_STAR_TREES?{x:.045,z:.028}:{x:.012,z:.006};
   const rockMaterial=new T.MeshStandardMaterial({color:'white',vertexColors:true,roughness:.9,flatShading:true,bumpMap:mineralGrain,bumpScale:.006});
@@ -388,16 +389,16 @@ export async function loadVegetation(time,flocking,mineral,{indexed=true,distant
   // Name each sculpt on the geometry itself. A batch submitted at the overview
   // has no other identity to report — the bundle carries none, and a benchmark
   // that had to be handed a map of assets would go stale the day one is added.
-  // The snow cap is a variant of the fir. Append it after splitting the
+  // Append the sharp winter silhouettes after splitting the
   // authored slots, so rock indices and old vegetation bundles stay stable.
-  if(regionalTrees){
-   const fir={material:foliageMaterial};
+  if(regionalTrees)for(const name of winterNames){
+   const fir={material:foliageMaterial,winter:name};
    cypresses.push(fir);
    assets.push(fir);
   }
   for(const [i,asset]of assets.entries()){
    const species=VEGETATION_SPECIES[i];
-   const tree=regionalTrees&&(species?groveNames[i]:'snow-fir');
+   const tree=regionalTrees&&(asset.winter||groveNames[i]);
    const family=species?.family??'groves';
    if(tree){
     outputs.delete(asset.geometry);

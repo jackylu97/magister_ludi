@@ -103,7 +103,7 @@ function drawGrove(t, width, c, adj, assets, hash, style, place, palm, { tuft, r
       }
       if (t.terrain === 'snow' || t.terrain === 'tundra') {
         if (r(5) < 0.77) {
-          const pine = r(14) < 0.365 && assets.cypresses[2] ? assets.cypresses[2] : assets.cypresses[0];
+          const pine = assets.cypresses[r(14) < .365 ? 2 : 3] ?? assets.cypresses[0];
           place(
             pine,
             X,

@@ -104,6 +104,7 @@ for(const [m,source]of [[mergedLand,ground.grassland],[mergedWater,ground.ocean]
 mergedWater.emissive.set('#263c61');mergedWater.emissiveIntensity=.4;
 mergedLand.flatShading=true;mergedLand.bumpMap=mineralTexture;mergedLand.bumpScale=.009;
 mergedDetails.vertexColors=true;mergedDetails.side=T.DoubleSide;
+mergedDetails.flatShading=false;mergedDetails.userData.paintedDetails=true;
 const featureMaterials={shrub:mat('#678447'),stone:mat('#c09e73'),fertile:mat('#8eaa63'),bank:mat('#c5b381'),pool:mat('#4968a8'),shallow:mat('#6aafa5'),reeds:mat('#6b8752')};
 
 

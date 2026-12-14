@@ -95,7 +95,7 @@ describe('prepared vegetation bundle', () => {
     });
     const trees = [...kit.broadleaves, ...kit.cypresses];
     expect(trees.map(t => t.geometry.userData['paintedAsset'])).toEqual([
-      'oak', 'pear', 'rain-tree', 'fir', 'palm', 'snow-fir',
+      'oak', 'pear', 'rain-tree', 'fir', 'palm', 'snow-fir', 'winter-fir',
     ]);
     for (const { geometry, normalGeometry } of trees) {
       for (const model of [geometry, normalGeometry!]) {

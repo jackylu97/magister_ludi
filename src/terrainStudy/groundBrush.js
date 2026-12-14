@@ -3,7 +3,8 @@ import * as T from 'three';
 // per-flower objects or draw calls. Points are in world coordinates.
 export function groundBrush() {
   const pos = [],
-    pig = [];
+    pig = [],
+    shrubs = [];
   function tri(A, B, C, color) {
     if ((B[2] - A[2]) * (C[0] - A[0]) < (B[0] - A[0]) * (C[2] - A[2])) [B, C] = [C, B];
     pos.push(...A, ...B, ...C);
@@ -11,6 +12,7 @@ export function groundBrush() {
     for (let k = 0; k < 3; k++) pig.push(value.r, value.g, value.b);
   }
   function tuft(X, Y, Z, rx, h, rz, color, angle, steps = 6) {
+    const first = pos.length;
     let point = (k) => [
       X + rx * Math.cos(angle + (k * Math.PI * 2) / steps),
       Y + h * (0.36 + 0.087 * Math.sin(k * 6 + angle)),
@@ -35,6 +37,7 @@ export function groundBrush() {
       tri(U, V, top, tone.clone().multiplyScalar(1.04));
       tri(B, A, foot, tone.clone().multiplyScalar(0.72));
     }
+    shrubs.push({ first, end: pos.length, X, Y, Z, rx, h, rz });
   }
   function emit() {
     if (!pos.length) return;
@@ -42,6 +45,13 @@ export function groundBrush() {
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(pig, 3));
     g.computeVertexNormals();
+    const normal = new T.Vector3();
+    for (const { first, end, X, Y, Z, rx, h, rz } of shrubs) {
+      for (let i = first; i < end; i += 3) {
+        normal.set((pos[i] - X) / rx, (pos[i + 1] - Y) / h - 0.16, (pos[i + 2] - Z) / rz).normalize();
+        g.attributes.normal.setXYZ(i / 3, normal.x, normal.y, normal.z);
+      }
+    }
     g.userData.pigmentBaked = true;
     return g;
   }

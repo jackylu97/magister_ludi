@@ -28,6 +28,7 @@ export function createPainterlyStyle(renderer,lighting,grain) {
  function register(material,{water=false,terrain=false}={}){
   if(materials.has(material))return material;
   materials.add(material);
+  const leaves=!!material.userData.paintedLeaves,details=!!material.userData.paintedDetails;
   const original=material.onBeforeCompile,cacheKey=material.customProgramCacheKey.bind(material);
   const baseKey=cacheKey();
   material.onBeforeCompile=shader=>{
@@ -61,7 +62,7 @@ export function createPainterlyStyle(renderer,lighting,grain) {
      float middle=smoothstep(paintMiddle.x,paintMiddle.y,facing);
      // Broad transitions on shallow landforms reveal each sloping facet;
      // the narrower prop bands would reduce an entire hill to a dark patch.
-     float light=${terrain?'smoothstep(paintGround.x,paintGround.y,facing)':'smoothstep(paintFaces.x,paintFaces.y,facing)'};
+     float light=${leaves?'smoothstep(-.22,.96,facing)':terrain?'smoothstep(paintGround.x,paintGround.y,facing)':'smoothstep(paintFaces.x,paintFaces.y,facing)'};
      // Cast shadows belong to the cool pigment family, even on upward
      // faces. Do not leak the yellow sunlight back into the shadow fill.
      float visible=smoothstep(.10,.95,getShadowMask());
@@ -78,17 +79,28 @@ export function createPainterlyStyle(renderer,lighting,grain) {
      vec3 sunPaint=mix(pigment,vec3(value),paintDesaturate.x)*${water?'paintWater':'paintSun'};
      vec3 facePaint=mix(shadowPaint,middlePaint,middle);
      facePaint=mix(facePaint,sunPaint,light);
+     ${leaves?`// Light reflected off adjacent leaves reaches the underside.
+     vec3 bounce=pigment*vec3(.82,.82,.68)+vec3(.016,.009,.003);
+     facePaint=mix(facePaint,bounce,.26);
+     castPaint=mix(castPaint,bounce,.54);
+     visible=mix(.21,1.,visible);`:''}
      // Project onto the dominant surface plane, in world units. Grain is
      // attached to the land/props and naturally filters away as we zoom out.
      vec3 paintNormal=abs(cross(dFdx(paintPosition),dFdy(paintPosition)));
+     ${leaves||details?`// One continuous grain across the lobes and their seams.
+     vec2 paperUv=(paintPosition.xz+paintPosition.y*vec2(.28,-.68))*.147;`:`
      vec2 paperUv=paintNormal.y>=max(paintNormal.x,paintNormal.z)?paintPosition.xz:
        (paintNormal.x>paintNormal.z?paintPosition.zy:paintPosition.xy);
-     paperUv*=.85;
+     paperUv*=.85;`}
      float paper=texture2D(paintGrain,paperUv).r;
      float adjacent=texture2D(paintGrain,paperUv+vec2(.0012,.0007)).r;
      float tooth=clamp((paper-adjacent)*3.8+(paper-.5)*.24,-.18,.18);
-     vec3 outgoingLight=mix(castPaint,facePaint,visible)*(1.0+tooth*paintPaperAmount*${water?'.35':terrain?TERRAIN_PAPER.toFixed(2):'1.0'});
-     ${terrain||water?'':LIGHT_GLSL.rim}
+     vec3 outgoingLight=mix(castPaint,facePaint,visible)*(1.0+tooth*paintPaperAmount*${water?'.35':leaves?'3.4':details?'2.1':terrain?TERRAIN_PAPER.toFixed(2):'1.0'});
+     ${leaves||details?`float daub=texture2D(paintGrain,paperUv*vec2(.275,.46)).r-.543;
+     float flecks=smoothstep(.012,.056,daub+(paper-.543)*.49);
+     outgoingLight*=1.+clamp(daub*${leaves?'3.7':'1.75'},-.095,.095);
+     outgoingLight+=vec3(.069,.056,.012)*flecks*(.4+.6*light)*${leaves?'1.0':'.43'};`:''}
+     ${terrain||water||leaves?'':LIGHT_GLSL.rim}
      ${water?SEA_LIGHT_GLSL:''}
      // A gentle highlight shoulder preserves amber hues on pale sand/stone
      // instead of clipping the red channel into a flat yellow patch.
@@ -99,7 +111,7 @@ export function createPainterlyStyle(renderer,lighting,grain) {
      }
    `);
   };
-  material.customProgramCacheKey=()=>`${baseKey}:painted-v11:${water}:${terrain}:${painted}`;
+  material.customProgramCacheKey=()=>`${baseKey}:painted-v12:${water}:${terrain}:${painted}:${leaves}:${details}`;
   return material;
  }
  function setPainted(value){
