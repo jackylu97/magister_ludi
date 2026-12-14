@@ -579,6 +579,16 @@ function isLiveBeliefId(value: string): boolean {
   );
 }
 
+/**
+ * Live rows a small-decks game does not deal. Herd Gods is the first: the
+ * small set's Lady of the Hunt pays camps and pastures, so it covers both
+ * (the user's ruling, `docs/flags.md`, 2026-12-14).
+ */
+const SMALL_SET_REMOVED = new Set<BeliefId>(smallSetBeliefsJson.removed as BeliefId[]);
+for (const id of SMALL_SET_REMOVED) {
+  if (!isLiveBeliefId(id)) throw new Error(`data/smallSetBeliefs.json removes "${id}", which is not a live belief.`);
+}
+
 /** Live belief id to the small-set row that replaces it. */
 const SMALL_SET_REPLACEMENT = new Map<BeliefId, BeliefId>();
 for (const [rows, liveRows] of [
@@ -605,7 +615,9 @@ for (const [rows, liveRows] of [
  */
 export function dealtBeliefs(ids: readonly BeliefId[], small: boolean): BeliefId[] {
   if (!small) return [...ids];
-  return ids.map((id) => SMALL_SET_REPLACEMENT.get(id) ?? id);
+  return ids
+    .filter((id) => !SMALL_SET_REMOVED.has(id))
+    .map((id) => SMALL_SET_REPLACEMENT.get(id) ?? id);
 }
 
 // --- lookups ----------------------------------------------------------------

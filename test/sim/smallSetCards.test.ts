@@ -269,9 +269,12 @@ describe('the beliefs of the small set', () => {
     const dealt = beliefPool(state, player);
     expect(dealt).toContain('smallSacredFire');
     expect(dealt).not.toContain('sacredFire');
-    // A god with no small-set row is still dealt, and the bag keeps its size.
+    // A god with no small-set row is still dealt. Herd Gods is the one god the
+    // small set removes, because Lady of the Hunt pays pastures there.
     expect(dealt).toContain('keeperOfTheHearth');
-    expect(dealt).toHaveLength(BELIEF_IDS.filter((id) => beliefDef(id).retired !== true).length);
+    expect(dealt).toContain('desertFathers');
+    expect(dealt).not.toContain('herdGods');
+    expect(dealt).toHaveLength(BELIEF_IDS.filter((id) => beliefDef(id).retired !== true).length - 1);
   });
 
   it('a small-decks game deals each small-set follower belief in place of the live one', () => {
@@ -282,13 +285,12 @@ describe('the beliefs of the small set', () => {
     expect(dealt).toHaveLength(FOLLOWER_BELIEF_IDS.filter((id) => beliefDef(id).retired !== true).length);
   });
 
-  it('every small-set belief keeps the name and the axis of the row it replaces', () => {
-    for (const id of SMALL_SET_BELIEF_IDS) {
-      const def = beliefDef(id);
-      const live = beliefDef(def.replaces!);
-      expect(def.name, id).toBe(live.name);
-      expect(def.axis, id).toBe(live.axis);
-    }
+  it('no two beliefs dealt in a small-decks game share a name', () => {
+    const state = bareState();
+    state.smallDecks = true;
+    const dealt = [...beliefPool(state, playerById(state, 0)!), ...religionBeliefPool(religion(), 'follower', true)];
+    const names = dealt.map((id) => beliefDef(id).name);
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it('The Lectisternium, once met, lets its holder keep one more god', () => {

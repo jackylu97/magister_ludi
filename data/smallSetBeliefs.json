@@ -1,5 +1,8 @@
 {
-  "_note": "Beliefs of the small playtest set. Each row stands in for the live row it names in `replaces`, and only in a game with `GameConfig.smallDecks`. The user's ruling is in docs/flags.md, 2026-12-14.",
+  "_note": "Beliefs of the small playtest set. Each row stands in for the live row it names in `replaces`, and only in a game with `GameConfig.smallDecks`. The user's ruling is in docs/flags.md, 2026-12-14. `removed` lists live rows that a small-decks game does not deal.",
+  "removed": [
+    "herdGods"
+  ],
   "beliefs": {
     "smallStarReaders": {
       "name": "Star Readers",
@@ -66,25 +69,28 @@
       "replaces": "ladyOfTheHunt",
       "axis": "wild",
       "flavor": "She takes the first kill and leaves the rest, which is why there is a rest.",
-      "text": "Luxury resource hexes gain +1 faith and +1 gold.",
+      "text": "Camps and pastures gain +1 production and +1 faith.",
       "effects": [
         {
           "kind": "pays",
           "where": "hex",
+          "production": 1,
           "faith": 1,
-          "gold": 1,
           "on": {
-            "test": "resourceKind",
-            "kind": "luxury"
+            "test": "anyImprovement",
+            "improvements": [
+              "camp",
+              "pasture"
+            ]
           }
         }
       ]
     },
     "smallSpiritsOfTheWood": {
-      "name": "Spirits of the Wood",
+      "name": "The Nine Muses",
       "replaces": "spiritsOfTheWood",
-      "axis": "wild",
-      "flavor": "Ask before the axe; the asking is the whole of the rite.",
+      "axis": "none",
+      "flavor": "Each of the nine was owed a different kind of work.",
       "text": "Your capital gains +2 faith and +2 culture for each wonder and great-person work you hold.",
       "effects": [
         {
@@ -116,7 +122,7 @@
       "replaces": "riverMother",
       "axis": "water",
       "flavor": "She is not kind. She is regular, which is better.",
-      "text": "Each public work gives its town +1 faith and +1 food.",
+      "text": "Each public work gives its town +2 faith and +1 food.",
       "effects": [
         {
           "kind": "pays",
@@ -124,7 +130,7 @@
           "basis": "count",
           "count": "publicWorks",
           "to": "faith",
-          "amount": 1,
+          "amount": 2,
           "within": "city"
         },
         {
@@ -143,13 +149,17 @@
       "replaces": "lordOfTheSea",
       "axis": "water",
       "flavor": "He keeps the count of every net, and forgives none of it.",
-      "text": "Your trade routes gain +2 faith and +2 gold.",
+      "text": "+2 production and +1 gold on every hex with a Fishing Boat.",
       "effects": [
         {
           "kind": "pays",
-          "where": "route",
-          "gold": 2,
-          "faith": 2
+          "where": "hex",
+          "production": 2,
+          "gold": 1,
+          "on": {
+            "test": "improvement",
+            "improvement": "fishingBoats"
+          }
         }
       ]
     },
@@ -185,31 +195,13 @@
       "replaces": "sacredFire",
       "axis": "none",
       "flavor": "No story, no festival, no priest. It simply must not go out.",
-      "text": "+1 production and +1 faith in every town.",
+      "text": "+2 production and +1 faith in every town.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
-          "production": 1,
+          "production": 2,
           "faith": 1
-        }
-      ]
-    },
-    "smallDesertFathers": {
-      "name": "The Hermits",
-      "replaces": "desertFathers",
-      "axis": "sun",
-      "flavor": "They went out to find nothing, and were the first to succeed.",
-      "text": "Each town with a garrison gains +2 faith and +1 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "faith": 2,
-          "culture": 1,
-          "scope": {
-            "test": "garrisoned"
-          }
         }
       ]
     },
@@ -240,23 +232,12 @@
       "replaces": "cultOfHeroes",
       "axis": "none",
       "flavor": "They were people once. The songs have had a long time to work on that.",
-      "text": "Gaining a great person grants 60 faith and 60 culture.",
+      "text": "+20% renown.",
       "effects": [
         {
-          "kind": "windfallRider",
-          "occasion": "greatPersonGained",
-          "grant": {
-            "yield": "faith",
-            "amount": 60
-          }
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "greatPersonGained",
-          "grant": {
-            "yield": "culture",
-            "amount": 60
-          }
+          "kind": "cityRenownPercent",
+          "percent": 20,
+          "where": "empire"
         }
       ]
     }
@@ -267,13 +248,13 @@
       "replaces": "warriorMonks",
       "axis": "war",
       "flavor": "They keep the fast, and they keep the gate.",
-      "text": "A town that follows gains +2 faith and +2 production while it has a garrison.",
+      "text": "A town that follows gains +3 faith and +3 production while it has a garrison.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
-          "faith": 2,
-          "production": 2,
+          "faith": 3,
+          "production": 3,
           "scope": {
             "test": "all",
             "of": [

@@ -857,19 +857,22 @@ The user approved small-set texts for the beliefs that read nothing a card reads
 |---|---|---|---|
 | God | Star Readers | +4 science in every town with a mountain in its borders. | Science buildings each supply +1 faith and +1 science. |
 | God | Ancestor Worship | +3 authority. The bonus for spare authority also raises faith. | Your capital gains +1 faith and +1 culture for each town you hold. |
-| God | Lady of the Hunt | Camps gain +1 food and +1 gold. | Luxury resource hexes gain +1 faith and +1 gold. |
-| God | Spirits of the Wood | Unimproved forest and jungle hexes gain +1 faith and +1 culture. | Your capital gains +2 faith and +2 culture for each wonder and great-person work you hold. |
-| God | River Mother | Towns on fresh water gain +2 food. | Each public work gives its town +1 faith and +1 food. |
-| God | Lord of the Sea | +1 production and +1 gold on every hex with a Fishing Boat. | Your trade routes gain +2 faith and +2 gold. |
+| God | Lady of the Hunt | Camps gain +1 food and +1 gold. | Camps and pastures gain +1 production and +1 faith. |
+| God | The Nine Muses (was Spirits of the Wood) | Unimproved forest and jungle hexes gain +1 faith and +1 culture. | Your capital gains +2 faith and +2 culture for each wonder and great-person work you hold. |
+| God | River Mother | Towns on fresh water gain +2 food. | Each public work gives its town +2 faith and +1 food. |
+| God | Lord of the Sea | +1 production and +1 gold on every hex with a Fishing Boat. | +2 production and +1 gold on every hex with a Fishing Boat. |
 | God | Rites of Blood | When one of your units dies in battle, gain faith equal to twice its strength. | Gain faith equal to the strength of each unit you kill and of each unit you lose in battle. |
-| God | Sacred Fire | +2 production in every town. | +1 production and +1 faith in every town. |
-| God | The Hermits | Desert and tundra hexes gain +1 food and +1 faith. | Each town with a garrison gains +2 faith and +1 culture. |
+| God | Sacred Fire | +2 production in every town. | +2 production and +1 faith in every town. |
 | God | The Stone Hoard | Mines and quarries on a resource gain +1 culture and +1 faith. | Mines and quarries gain +1 faith and +1 culture. |
-| God | Cult of Heroes | +15% renown. | Gaining a great person grants 60 faith and 60 culture. |
-| Follower | Warrior Monks | +10 combat strength for units defending a town that follows. | A town that follows gains +2 faith and +2 production while it has a garrison. |
+| God | Cult of Heroes | +15% renown. | +20% renown. |
+| Follower | Warrior Monks | +10 combat strength for units defending a town that follows. | A town that follows gains +3 faith and +3 production while it has a garrison. |
 | Follower | Harvest Blessing | +1 food on every farm worked by a town that follows. | +1 food and +1 faith on every farm worked by a town that follows. |
 | Follower | Common Table | A town that follows keeps a quarter of its stored food when it grows. | A town that follows gains +2 faith, and keeps a quarter of its stored food when it grows. |
 | Follower | The Eternal Flame | Unlocks the Dar-e Mehr: +25% faith in its town. | Unlocks the Dar-e Mehr: +25% faith in its town. Luxury and bonus resource hexes in a town with one gain +1 faith. |
+
+Herd Gods (+1 production and +1 faith on every hex with a Pasture) is not dealt in a
+small-decks game, because Lady of the Hunt pays pastures there. The Hermits keeps its
+full-game text (the user, 2026-12-14).
 
 Two Devotion commissions give the deck more religion than the other decks
 (the user: "#3 can be a charter/commission").
