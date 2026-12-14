@@ -4738,3 +4738,75 @@ Page: https://claude.ai/artifact/9793yuCwL73Z3hcqjLMioa (source `docs/plans/comm
 
 - Ruled: these stand "for now". Nothing is built yet.
 - Open: ideas for the partial builds of Commerce (luxuries, the sea, the treasury, gold buildings), many of them, for the user to filter. In `docs/plans/commerce-ideas-2026-12-07.md`.
+
+### Commerce ideas: the user's comments (2026-12-13)
+
+Page: https://claude.ai/artifact/HDGBjR9iDAzubJm6pckNvW (source `docs/plans/commerce-ideas-2026-12-07.md`, where each number has its full text). 60 threads. The user in chat: "ok i commented on it. Could you do another pass with my determinations, i want a satisfying payoff and synergies between the themes, \"a luxury you receive in a deal counts as two for your cards\" is a great example of synergy. Please take a look"
+
+| Idea | The user's words | Reading |
+|---|---|---|
+| L1 The Dye Works | "no" | Rejected. The card stays. |
+| L2 Salt Tithes | "sure" | Approved. |
+| L3 The Emporia | "ok" | Approved. |
+| L4 The Palace Stores | "keep as is" | The card stays. |
+| L5 The Spice Exchange | "sounds good" | Approved. |
+| L6 Commission: The Alum of Tolfa | "cool" | Approved. |
+| L7 The Pepper Sacks | "great", then "lets make this tier 1" | Approved, in band 1. |
+| L8 The Fondaco dei Tedeschi | "no" | Rejected. |
+| L9 The Sumptuary Laws | "no" | Rejected. |
+| L10 the goods list | "i like this" | Approved. |
+| L11 a route delivers a luxury | "veto" | Rejected. |
+| L12 The Champagne Fairs | "i like this" | Approved. So Commerce may have a rite paid in gold. |
+| Luxuries, whole section | "overall, i think the deck is missing cards that improve the tile yields on luxuries. I like how great people works actively improve the land, could we add more synergies that are stackable on the land? I think the luxury deck also lacks payoff, the other builds seems quite a bit stronger. Maybe on card could read \"double the yields on tiles holding an improved luxury resource\"" | Open: cards that raise the yields of luxury hexes and stack on the land, and a stronger payoff. |
+| S1 The Fishing Fleets | "keep as is" | The card stays. |
+| S2 The Herring Fleets | "keep as is", then "lets add this new ability as a new card" | The card stays. A new card: sea routes pay twice their gold and culture. It needs a name. |
+| S3 The Consulate of the Sea | "cool" | Approved. |
+| S4 The Cinque Ports | "sure", then "let's have this just be a charter" | Approved as a charter. |
+| S5 Commission: The Spice Fleet | "cool" | Approved. |
+| S6 The Prize Courts | "cool" | Approved. |
+| S7 The Thalassocracy | "let's come up with a different rule for this. Maybe something like: towns connected by road to a coastal town count as coastal cities. your coastal cities gain +2 gold and +2 culture." | The connection-by-sea rule is rejected. The user's rule replaces it. |
+| S8 The Garum Works | "great" | Approved. |
+| S9 The Stockfish Trade | "axe" | Rejected. |
+| S10 The Monsoon Pilots | "not very useful i think" | Rejected. |
+| S11 The Flanders Galleys | "great" | Approved. |
+| S12 sea lanes | "too much i think, but its a neat idea." | Rejected. |
+| T1 the reserve line | "sure" | Approved. |
+| T2 The Aerarium | "cool" | Approved. |
+| T3 The Bank of Saint George | "cool" | Approved. |
+| T4 The Exchequer | "no" | Rejected. |
+| T5 The Forced Loan | "cool" | Approved. |
+| T6 The Gold Florin | "cool" | Approved. |
+| T7 Commission: The Temple Treasury | "no" | Rejected. |
+| T8 The Tally Sticks | "no" | Rejected. |
+| T9 The Money Lenders | "keep as is" | The card stays. |
+| T10 The Lombard Bankers | "cool yes" | Approved. |
+| T11 The Juros | "no" | Rejected. No debt. |
+| G1 The Merchant Adventurers | no comment | Not ruled. |
+| G2 The Rialto | "yes. lets make it +25% gold and +25% science" | Approved with science in place of culture. |
+| G3 The Wool Towns | "cool" | Approved. |
+| G4 The Bastides | "cool" | Approved. |
+| G5 The Lombards | "no" | Rejected. |
+| G6 The Arte di Calimala | "yes" | Approved. |
+| G7 The Fondaco | "yes" | Approved. |
+| G8 Commission: The Hanse Towns | "yes" | Approved. |
+| G9 The Money Changers' Bridge | "yes" | Approved. |
+| G10 The Market Writ | "this seems too strong, lets keep it as is" | The card stays. |
+| G11 The Second Market | "no, but interesting" | Rejected. |
+| G12 Market Day | "cool" | Approved. |
+| Gold buildings, whole section | "i think we need payoff cards that give yields to gold buildings, or scale based on the number of gold buildings, to better support the card that counts gold buildings twice" | Open: payoff cards that pay on gold buildings or grow with their count. |
+| A1 The Free Companies | "this is already true, no?" | Fact: yes. `createUnit` (`src/sim/state.ts`) gives a new unit its full movement, so a bought unit may act at once. The idea is dropped. |
+| A2 The Muster Rolls | "sure" | Approved. |
+| A3 The Paymasters | "cool" | Approved. |
+| A4 hire at a post | "no, too much i think" | Rejected. |
+| D1 The Chrysobull | "no" | Rejected. |
+| D2 The Reciprocal Tariff | "sure" | Approved. The user names it in chat as "a great example of synergy". |
+| D3 The Resident Envoys | "this is too weak, lets axe it" | Rejected. |
+| D4 Commission: The Great Embassy | "great" | Approved. |
+| D5 the deal lines on the Caravans chart | "that's a bit confusing, lets just show active deals in a separate tab." | Ruled: active deals show in a tab of their own, with no lines on the chart. |
+| E1 The Amber Road | "cool" | Approved. |
+| E2 The Proxenoi | "cool" | Approved. |
+| E3 The Road Books | "no" | Rejected. |
+| E4 The Peutinger Table | "no" | Rejected. |
+
+- Open: a third pass on Commerce that keeps these rulings and adds payoff and synergy between the themes. In `docs/plans/commerce-third-pass-2026-12-13.md`.
+- Nothing is built.
