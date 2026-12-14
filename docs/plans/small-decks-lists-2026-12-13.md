@@ -614,3 +614,78 @@ Builds: schools, Academies, charters and empire buildings, the foundry.
 | **The Great Raising** | 4 | rare | On draft: every town finishes what it is building. Not wonders. |
 | **The Long Memory** | 4 | rare | Your scalers gain twice as much each time. |
 | **Commission: The Royal Art** | 5 | common | Goal: choose the same element at 2 Great Work stages. Reward: a bead. |
+
+## More shared and generic cards (second pass)
+
+The user, 2026-12-13: "shared cards are great, i wouldn't even mind if a large portion of the total cards list were shared. Could you fill in more general cards that could also weave together synergies across the deck?"
+
+Each card below joins a build of one deck to a build of another. The first table is new cards, the second is new generic cards, and the third is live cards that return.
+
+With these, the small set holds 88 shared cards and 24 generic cards.
+
+### New shared cards
+
+| Decks | Card | Tier | Rarity | Text | Joins | History |
+|---|---|---|---|---|---|---|
+| Commerce and Expansionist | **The Caravanserais** | 2 | uncommon | Your trade routes pay their origin +2 gold for each public work there. | trading posts with public works | The roadside inns that rulers built along the caravan roads. |
+| Commerce and Expansionist | **The Cloth Towns** | 3 | uncommon | Towns of ten or more citizens gain +3 gold and +3 production for each gold building they hold. | market towns with great cities | Bruges, Ghent and Ypres, which grew large on the cloth trade. |
+| Commerce and Devotion | **The Fair Days** | 2 | uncommon | Trade routes from a town keeping a rite pay 50% more. | trading posts with rites | Medieval fairs, which were held on the feast day of a saint. |
+| Commerce and Devotion | **The Temple Banks** | 3 | rare | Your faith buildings count as gold buildings for your cards, and your gold buildings count as faith buildings. | market towns with temple towns | The temples of Babylon and Delos, which kept deposits and made loans. |
+| Commerce and Scientific | **The Medici Stipends** | 2 | uncommon | Buying a science building grants science equal to the gold paid. | the purse with schools | The Medici bank, whose owners paid for scholars such as Galileo. |
+| Commerce and Scientific | **The Fuggers' Mines** | 3 | uncommon | Your gold buildings gain +2 gold and +1 production for each mine or quarry their town works. | market towns with the foundry | The Fugger bank of Augsburg, which grew rich on silver and copper mines. |
+| Commerce and Magisterial | **The Travellers' Road** | 2 | uncommon | Your trade routes to or from a town that holds a wonder pay +4 gold and +4 culture. | trading posts with wonders | The travellers of the ancient world, who made lists of the sights to see. |
+| Commerce and Magisterial | **The Collectors' Cabinets** | 3 | uncommon | Great-person works gain +2 culture for each different luxury you hold. | luxury estates with works districts | The cabinets of Renaissance collectors, filled with rare goods from abroad. |
+| Commerce and Dominion | **The Caravan Guards** | 1 | common | Trade routes that start in a garrisoned town pay +3 gold and cannot be plundered. | trading posts with the garrison state | The armed escorts that merchants hired for a caravan. |
+| Commerce and Dominion | **The Prize Courts** | 2 | uncommon | Killing a unit grants gold equal to three times its strength. | the purse with raiding | The courts that sold captured ships and goods and shared out the money. |
+| Expansionist and Devotion | **The Harvest Festivals** | 1 | common | A town keeping a rite gains +1 food on each farm. | the worked land with rites | The harvest feasts of every farming people. |
+| Expansionist and Devotion | **The Pilgrim Roads** | 2 | uncommon | Your towns that follow your religion count as joined to your capital by road. | roads with temple towns | The Way of Saint James and the other roads that pilgrims kept open. |
+| Expansionist and Scientific | **The College Towns** | 2 | uncommon | Each science building gives +1 science for every three citizens in its town. | great cities with schools | Bologna, Paris and Oxford, where a large town and its schools grew together. |
+| Expansionist and Scientific | **The Engineers' Corps** | 3 | rare | Your public works count as science buildings for your cards. | public works with schools | The engineers of Rome and Persia, who built aqueducts and qanats by survey. |
+| Expansionist and Magisterial | **The Oikists** | 1 | uncommon | Founding a town grants 50 renown. | new towns with great people's acts | The founders of Greek colonies, whom their towns honoured as heroes. |
+| Expansionist and Magisterial | **The Golden Milestone** | 2 | uncommon | Each wonder gains +1 culture and +1 production for each town joined to your capital by road. | roads with wonders | The gilded stone in the Roman Forum, from which every road was measured. |
+| Expansionist and Dominion | **The Military Roads** | 2 | common | Garrisoned towns joined to your capital by road gain +3 food and +3 production. | roads with the garrison state | The Roman roads, which the legions built and guarded. |
+| Expansionist and Dominion | **The Resettlement** | 3 | rare | Towns you captured count as towns you founded for your cards. | new towns with conquest | The Assyrian and Inca practice of settling their own people in conquered land. |
+| Devotion and Magisterial | **The Feast of Dedication** | 2 | uncommon | Completing a wonder starts a free rite in its town. | rites with wonders | The feasts held when a temple or a monument was dedicated. |
+| Devotion and Magisterial | **The Pilgrim Shrines** | 3 | uncommon | Great-person works gain +1 faith and +1 culture for each foreign town that follows your religion. | spreading the faith with works districts | The shrines of saints and sages, which drew pilgrims from other lands. |
+| Devotion and Dominion | **The Temple Guard** | 1 | common | Each garrisoned unit gives its town +2 faith and +1 culture. | temple towns with the garrison state | The guards of the great temples of Jerusalem and Egypt. |
+| Devotion and Dominion | **The Knightly Vows** | 2 | uncommon | Each time one of your units earns a rank, gain faith equal to five times its strength. | faith as money with ranks and generals | The vigil and the vows that made a squire a knight. |
+| Scientific and Magisterial | **The Stone Yards** | 2 | uncommon | Towns build wonders 5% faster for each mine or quarry they work. | the foundry with wonders | The quarries of Aswan and Carrara, which supplied the great monuments. |
+| Dominion and Magisterial | **The Praetorians** | 2 | uncommon | A unit in the garrison of a town that holds a wonder gains 2 experience each turn. | ranks and generals with wonders | The guard of the Roman emperors, stationed in the capital. |
+| Dominion and Scientific | **The Military Treatises** | 3 | rare | Your military buildings count as science buildings for your cards. | the garrison state with schools | The Byzantine and Chinese manuals of war, studied in the schools of officers. |
+
+### New generic cards
+
+| Card | Tier | Rarity | Text | Joins | History |
+|---|---|---|---|---|---|
+| **The Public Benefactors** | 1 | common | Buying a building, with any currency, grants its town culture equal to a tenth of the price. | every purchase build | The rich citizens of Greek towns, who paid for public buildings and were honoured for it. |
+| **The Guild Halls** | 2 | uncommon | Each town gains +2 production and +2 culture for each different category of building it holds. | every buildings build | The halls of the craft guilds, one for each trade of a town. |
+| **The Royal Demesne** | 2 | uncommon | Improved hexes beside a great-person work gain +2 production and +2 gold. | every land build with works | The lands that a ruler kept and farmed around the royal seat. |
+| **The Seat of Empire** | 3 | uncommon | Your capital gains +4 science and +4 culture for each wonder, great-person work and empire building it holds. | wonders, works and empire buildings | Constantinople and Chang'an, capitals that gathered every great work of their age. |
+
+### Live cards that return
+
+| Decks | Card | Tier | Rarity | Text |
+|---|---|---|---|---|
+| Commerce and Devotion | **The Incense Road** | 1 | common | +2 faith for each different luxury you hold. |
+| Expansionist and Commerce | **The Founders' Stores** | 1 | uncommon | Towns you found start with a Granary. |
+| Dominion and Commerce | **The Army Contractors** | 2 | uncommon | Buying a military unit grants its town production equal to a quarter of the gold paid. |
+| Commerce and Magisterial | **The League of Cities** | 2 | rare | Cards that pay your capital also pay your second-largest town. |
+| Devotion and Scientific | **The Cloister** | 2 | rare | Towns with a Temple gain science equal to 30% of their faith. |
+| Devotion and Scientific | **The Observers' Charter** | 1 | uncommon | Opens Astronomy: your towns may keep the Night Watch, a rite: for ten turns the city gains +1 science for each citizen. |
+| Dominion and Expansionist | **The Farming Garrisons** | 1 | common | Hexes with a fortified unit gain +1 food and +1 production. |
+| Dominion and Expansionist | **The Muster of the Fields** | 1 | uncommon | Towns of 5 or more citizens may spend a citizen to raise a melee unit. |
+| Dominion and Devotion | **Rites of Passage** | 0 | common | Gaining a military unit grants 12 faith. |
+| Devotion and Magisterial | **The Festival Calendar** | 2 | uncommon | Cities keeping a rite gain +3% culture and +3% faith for every three points of spare happiness. |
+| Devotion and Magisterial | **The Casting of Lots** | 2 | uncommon | When you reroll a hand, gain 25 renown. |
+| Generic | **The Summer Palace** | 2 | rare | Cards that pay your capital pay 50% more. |
+| Generic | **The Good Years** | 4 | rare | Your bonus from spare happiness is doubled. |
+| Generic | **The Office of Works** | 3 | uncommon | On draft: gain a great engineer draft. |
+| Generic | **The Old Patterns** | 3 | uncommon | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. |
+| Generic | **The Hall of Fame** | 1 | common | +30% renown in your capital. |
+
+### Shapes
+
+- Five cards use "counts as": The Temple Banks, The Engineers' Corps, The Military Treatises, The Resettlement and The Pilgrim Roads. The live cards The Spirit Way and The Monastic University have this form. I have not checked that their shape covers building categories, captured towns and road connections.
+- The Feast of Dedication (a free rite) and The Caravan Guards (a route that cannot be plundered) each need a small new rule.
+- The Guild Halls needs a count of building categories in a town.
+- The other cards should fit shapes the game has. I have not checked each one against the effect list.
