@@ -4871,3 +4871,4 @@ Page: https://claude.ai/artifact/X2WXkSfVCC8649dpRSDg8m (source `docs/plans/comm
 - Not commented: the belief The Alms Box no longer sells a Harbour for faith once the Harbour is a gold building. The recommendation (accept it) stands.
 - A cut card is a `retired: true` row, so saves still load.
 - Nothing is built.
+- Ruled in chat, 2026-12-13: "i think spare copies of a luxury isn't all that important, it feels a bit unfun to track". Both The Staple Right and Corner the Market stay cut, and no new card reads a duplicate luxury.
