@@ -8,6 +8,7 @@
       "flavor": "The oil was kept for the day they chose a ruler.",
       "effects": [],
       "name": "Commission: The Anointing",
+      "small": true,
       "text": "Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production.",
       "rarity": "uncommon",
       "type": "wildcard",
@@ -131,6 +132,7 @@
         }
       ],
       "name": "The Prince-Bishops",
+      "small": true,
       "text": "Your faith buildings yield twice as much.",
       "rarity": "uncommon",
       "type": "economic",
@@ -144,6 +146,7 @@
       "flavor": "The clerk struck the debts from the book.",
       "effects": [],
       "name": "The Year of Release",
+      "small": true,
       "text": "On draft: gain faith equal to ten turns of your faith.",
       "rarity": "uncommon",
       "type": "civic",
@@ -255,6 +258,7 @@
         }
       ],
       "name": "The Temple Herds",
+      "small": true,
       "text": "Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town, at most +3 of each.",
       "rarity": "common",
       "type": "economic",
@@ -310,6 +314,7 @@
         }
       ],
       "name": "The Fetials",
+      "small": true,
       "text": "Military units you gain in a town keeping a rite start as Veterans.",
       "rarity": "uncommon",
       "type": "military",
@@ -323,6 +328,7 @@
       "flavor": "From the hill the reader could hear an answering voice.",
       "effects": [],
       "name": "The Call to Prayer",
+      "small": true,
       "text": "Opens Liturgy: your holy sites press your religion 6 hexes further.",
       "rarity": "uncommon",
       "type": "civic",
@@ -354,6 +360,7 @@
         }
       ],
       "name": "The Naming Feasts",
+      "small": true,
       "text": "Towns keeping a rite gain +1 food for each citizen.",
       "rarity": "uncommon",
       "type": "economic",
@@ -417,6 +424,7 @@
         }
       ],
       "name": "The Hallowed Ground",
+      "small": true,
       "text": "Towns keeping a rite gain +1 faith on each improved hex.",
       "rarity": "uncommon",
       "type": "economic",
@@ -448,6 +456,7 @@
       "flavor": "Those who raised the stones left room in the middle.",
       "effects": [],
       "name": "The Megaliths",
+      "small": true,
       "text": "Workers may raise one stone circle in each town, on flat land: +2 faith and +1 culture, and +1 faith more for each pasture, camp or plantation beside it.",
       "rarity": "uncommon",
       "type": "economic",
@@ -461,6 +470,7 @@
     },
     "devotionFirstRites": {
       "name": "First Rites",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -485,6 +495,7 @@
     },
     "layOfferings": {
       "name": "Lay Offerings",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -513,6 +524,7 @@
     },
     "theFoundingVows": {
       "name": "The Founding Vows",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -571,6 +583,7 @@
     },
     "theWaysideShrines": {
       "name": "The Temple Workshops",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -607,6 +620,7 @@
     },
     "consecratedLabor": {
       "name": "Consecrated Labor",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -643,6 +657,7 @@
     },
     "devotionTheQuietHours": {
       "name": "The Octave",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -682,6 +697,7 @@
     },
     "theLivingHymnal": {
       "name": "The Living Hymnal",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -718,6 +734,7 @@
     },
     "theMission": {
       "name": "The Mission",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -816,6 +833,7 @@
     },
     "theRitesCommonwealth": {
       "name": "The Rites Commonwealth",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -834,6 +852,7 @@
     },
     "theCathedralWorks": {
       "name": "The Cathedral Works",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -866,6 +885,7 @@
     },
     "theOldHolyPlaces": {
       "name": "The Old Holy Places",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -891,6 +911,7 @@
     },
     "templeEstates": {
       "name": "Temple Estates",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -918,6 +939,7 @@
     },
     "theVotiveGifts": {
       "name": "The Votive Gifts",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -943,6 +965,7 @@
     },
     "thePilgrimStaff": {
       "name": "The Pilgrim Staff",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -992,6 +1015,7 @@
     },
     "missionHouses": {
       "name": "Mission Houses",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1016,6 +1040,7 @@
     },
     "theSettledFaith": {
       "name": "The Settled Faith",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1067,6 +1092,7 @@
     },
     "fabricFund": {
       "name": "The Fabric Fund",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1092,6 +1118,7 @@
     "theOfferedStones": {
       "showCountValue": true,
       "name": "The Offered Stones",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1114,6 +1141,7 @@
     },
     "theDoctorsOfTheChurch": {
       "name": "The Doctors of the Church",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1134,6 +1162,7 @@
     },
     "theLastOffering": {
       "name": "The Last Offering",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1153,6 +1182,7 @@
     },
     "theGreatCommission": {
       "name": "The Great Commission",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1197,6 +1227,7 @@
     },
     "theChapterHouses": {
       "name": "The Chapter Houses",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1258,6 +1289,7 @@
     },
     "theConversionOfKings": {
       "name": "The Conversion of Kings",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1289,6 +1321,7 @@
     },
     "thePiousMasons": {
       "name": "The Pious Masons",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1311,6 +1344,7 @@
     },
     "theHostRestored": {
       "name": "Commission: The Host Restored",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1414,6 +1448,7 @@
     },
     "theConsecrationFeast": {
       "name": "The Consecration Feast",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1448,6 +1483,7 @@
     },
     "thePilgrimTowns": {
       "name": "The Pilgrim Towns",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1475,6 +1511,7 @@
     },
     "theGiftsOfTheFaithful": {
       "name": "The Gifts of the Faithful",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1508,6 +1545,7 @@
     },
     "theBookOfLife": {
       "name": "The Book of Life",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1543,6 +1581,7 @@
     },
     "theOfferingChests": {
       "name": "The Offering Chests",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1565,6 +1604,7 @@
     },
     "theRogations": {
       "name": "The Rogations",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1624,6 +1664,7 @@
     },
     "thePsalter": {
       "name": "The Psalter",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1746,6 +1787,7 @@
     },
     "pentecost": {
       "name": "Pentecost",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1771,6 +1813,7 @@
     },
     "theMassBaptisms": {
       "name": "Commission: The Mass Baptisms",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1868,6 +1911,7 @@
     },
     "theDoubleFeast": {
       "name": "The Double Feast",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1887,6 +1931,7 @@
     },
     "theTitheBarns": {
       "name": "The Tithe Barns",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1911,6 +1956,7 @@
     },
     "theRoyalCult": {
       "name": "The Royal Cult",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1965,6 +2011,7 @@
     },
     "theHouseholdGods": {
       "name": "The Household Gods",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1984,6 +2031,7 @@
     },
     "theFirstOffering": {
       "name": "The First Offering",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -2085,6 +2133,7 @@
     },
     "theEmeraldTablet": {
       "name": "Commission: The Emerald Tablet",
+      "small": true,
       "decks": [
         "devotion"
       ],

@@ -346,6 +346,8 @@ const seatsMoreButton = requireElement<HTMLButtonElement>('seats-more');
 const personaSelect = requireElement<HTMLSelectElement>('bot-persona');
 const personaRow = requireElement<HTMLElement>('persona-row');
 const hotSeatToggle = requireElement<HTMLInputElement>('hot-seat');
+// The small playtest set of cards (`GameConfig.smallDecks`). On by default while the set is being playtested.
+const smallDecksToggle = requireElement<HTMLInputElement>('small-decks-toggle');
 const endTurnButton = requireElement<HTMLButtonElement>('end-turn');
 const endTurnLabelEl = requireElement<HTMLElement>('end-turn-label');
 
@@ -2073,6 +2075,7 @@ function currentConfig(): GameConfig {
     // world it always had (see that field); a real game played by a person is
     // the caller that wants camps in the fog, and this is where it says so.
     barbarians: true,
+    ...(smallDecksToggle.checked ? { smallDecks: true } : {}),
   };
 }
 

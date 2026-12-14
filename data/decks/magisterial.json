@@ -2,6 +2,7 @@
   "orders": {
     "magisterialTheHeralds": {
       "name": "The Heralds",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -24,6 +25,7 @@
     },
     "magisterialTheQuarryGangs": {
       "name": "The Quarry Gangs",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -48,6 +50,7 @@
     },
     "magisterialTheNineJewels": {
       "name": "The Nine Jewels",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -69,6 +72,7 @@
     },
     "magisterialTheDivan": {
       "name": "The Divan",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -137,6 +141,7 @@
     },
     "magisterialTheSpiritWay": {
       "name": "The Spirit Way",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -156,6 +161,7 @@
     },
     "magisterialTheFriendsofKhufu": {
       "name": "The Friends of Khufu",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -175,6 +181,7 @@
     },
     "magisterialTheTwelveTables": {
       "name": "The Twelve Tables",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -239,6 +246,7 @@
     },
     "theTempleOfTheMuses": {
       "name": "The Temple of the Muses",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -263,6 +271,7 @@
     },
     "magisterialTheLaureate": {
       "name": "The Laureate",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -338,6 +347,7 @@
     },
     "theSenateCharter": {
       "name": "The Senate Charter",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -356,6 +366,7 @@
     },
     "theGoldenAge": {
       "name": "The Golden Age",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -394,6 +405,7 @@
     },
     "theMastersDomain": {
       "name": "The Masters' Domain",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -417,6 +429,7 @@
     },
     "theHonouredDead": {
       "name": "The Honoured Dead",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -482,6 +495,7 @@
     },
     "theWonderCommonwealth": {
       "name": "The Wonder Commonwealth",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -512,6 +526,7 @@
     },
     "thePrytaneion": {
       "name": "The Prytaneion",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -563,6 +578,7 @@
     },
     "theCornerstone": {
       "name": "The Cornerstone",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -602,6 +618,7 @@
     },
     "theSecondReading": {
       "name": "The Second Reading",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -648,6 +665,7 @@
     },
     "theWorkshopAtOlympia": {
       "name": "The Workshop at Olympia",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -753,6 +771,7 @@
     },
     "theUnveiling": {
       "name": "The Unveiling",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -776,6 +795,7 @@
     },
     "theEncyclopedia": {
       "name": "The Encyclopedia",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -834,6 +854,7 @@
     },
     "theSymposium": {
       "name": "The Symposium",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -856,6 +877,7 @@
     },
     "lettersPatent": {
       "name": "Letters Patent",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -876,6 +898,7 @@
     },
     "magisterialTheQuarterOfMasters": {
       "name": "The Quarter of Masters",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -910,6 +933,7 @@
     },
     "theSevenSights": {
       "name": "The Seven Sights",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -943,6 +967,7 @@
     },
     "theBoule": {
       "name": "The Boule",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -967,6 +992,7 @@
     },
     "thePrivyCouncil": {
       "name": "The Privy Council",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -987,6 +1013,7 @@
     },
     "magisterialTheEighthWonder": {
       "name": "Commission: The Eighth Wonder",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1027,6 +1054,7 @@
     },
     "magisterialTheRollOfTheSenate": {
       "name": "Commission: The Roll of the Senate",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1055,6 +1083,7 @@
     },
     "magisterialTheWonderOfTheAge": {
       "name": "Commission: The Wonder of the Age",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1108,6 +1137,7 @@
     },
     "thePolymathsStudy": {
       "name": "The Polymath's Study",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1143,6 +1173,7 @@
     },
     "theAccessionsRegister": {
       "name": "The Accessions Register",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1169,6 +1200,7 @@
     },
     "theWanderingMuse": {
       "name": "The Wandering Muse",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1188,6 +1220,7 @@
     },
     "officialsByMerit": {
       "name": "Officials by Merit",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1292,6 +1325,7 @@
     },
     "theImmortals": {
       "name": "The Immortals",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1312,6 +1346,7 @@
     },
     "magisterialThePatronsGallery": {
       "name": "Commission: The Patron's Gallery",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1344,6 +1379,7 @@
     },
     "theLandmarkBounds": {
       "name": "The Landmark Bounds",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1402,6 +1438,7 @@
     },
     "magisterialTheIdealCity": {
       "name": "Commission: The Ideal City",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1462,6 +1499,7 @@
     },
     "theGrandVizier": {
       "name": "The Grand Vizier",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1483,6 +1521,7 @@
     },
     "theDivineProportion": {
       "name": "The Divine Proportion",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1506,6 +1545,7 @@
     },
     "magnificence": {
       "name": "Magnificence",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1544,6 +1584,7 @@
     },
     "theUniversalGenius": {
       "name": "The Universal Genius",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1563,6 +1604,7 @@
     },
     "theCabinetOfCuriosities": {
       "name": "The Cabinet of Curiosities",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1648,6 +1690,7 @@
     },
     "magisterialTheParadiseGarden": {
       "name": "Commission: The Paradise Garden",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1698,6 +1741,7 @@
     },
     "theProcessionalWay": {
       "name": "The Processional Way",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1744,6 +1788,7 @@
     },
     "theSecondSummons": {
       "name": "The Second Summons",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1784,6 +1829,7 @@
     },
     "theAnteroom": {
       "name": "The Anteroom",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1837,6 +1883,7 @@
     },
     "theChangingCouncil": {
       "name": "The Changing Council",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1942,6 +1989,7 @@
     },
     "theTheatreOfTheWorld": {
       "name": "Commission: The Theatre of the World",
+      "small": true,
       "decks": [
         "magisterial"
       ],

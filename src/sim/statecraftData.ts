@@ -11023,6 +11023,8 @@ export interface CommissionSpec {
 }
 
 interface OrderDef extends CardDefBase {
+  /** In the small playtest set: the only rows a game with `GameConfig.smallDecks` deals. */
+  small?: true;
   /** Show the current values of this Order’s empire counts on the card. */
   showCountValue?: true;
   slot?: SlotType;

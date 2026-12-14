@@ -2,6 +2,7 @@
   "orders": {
     "theHuscarls": {
       "name": "The Huscarls",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -21,6 +22,7 @@
     },
     "theSacredBand": {
       "name": "The Sacred Band",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -70,6 +72,7 @@
     },
     "bloodBrothers": {
       "name": "Blood Brothers",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -88,6 +91,7 @@
     },
     "dominionClearTheFrontier": {
       "name": "Commission: Clear the Frontier",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -142,6 +146,7 @@
     },
     "dominionSwordAndPlough": {
       "name": "Sword and Plough",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -185,6 +190,7 @@
     },
     "theBardsPraise": {
       "name": "The Bards' Praise",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -208,6 +214,7 @@
     },
     "theOutriders": {
       "name": "The Outriders",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -231,6 +238,7 @@
     },
     "theCapturedArms": {
       "name": "The Captured Arms",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -253,6 +261,7 @@
     },
     "theGatheringHost": {
       "name": "The Gathering Host",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -291,6 +300,7 @@
     },
     "drillManuals": {
       "name": "The Training Cadre",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -337,6 +347,7 @@
     },
     "theWarHallSchools": {
       "name": "Honours of the Legion",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -369,6 +380,7 @@
     },
     "thePacifiedMarches": {
       "name": "The Pacified Marches",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -510,6 +522,7 @@
     },
     "dominionTheGeneralStaff": {
       "name": "The General Staff",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -543,6 +556,7 @@
     },
     "martialLaw": {
       "name": "Martial Law",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -601,6 +615,7 @@
     },
     "theCaptiveCraftsmen": {
       "name": "The Captive Craftsmen",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -669,6 +684,7 @@
     },
     "conqueredArchives": {
       "name": "Conquered Archives",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -718,6 +734,7 @@
     },
     "stockpiles": {
       "name": "Stockpiles",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -748,6 +765,7 @@
     },
     "spoilsOfWar": {
       "name": "Spoils of War",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -836,6 +854,7 @@
     },
     "dominionTheCitadelWorks": {
       "name": "Commission: The Citadel Works",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -884,6 +903,7 @@
     },
     "dominionTakeTheCity": {
       "name": "Commission: Take the City",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -959,6 +979,7 @@
     },
     "theVeteransRoll": {
       "name": "The Veterans' Roll",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1012,6 +1033,7 @@
     },
     "spearWonLand": {
       "name": "Spear-won Land",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1069,6 +1091,7 @@
     },
     "standingGarrisons": {
       "name": "Standing Garrisons",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1178,6 +1201,7 @@
     },
     "theVictoryMint": {
       "name": "Commission: The Victory Mint",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1218,6 +1242,7 @@
     },
     "theDrillMasters": {
       "name": "The Drill Masters",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1237,6 +1262,7 @@
     },
     "upThroughTheRanks": {
       "name": "Up Through the Ranks",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1260,6 +1286,7 @@
     },
     "theRegimentalSchools": {
       "name": "The Regimental Schools",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1290,6 +1317,7 @@
     },
     "theTagmata": {
       "name": "The Tagmata",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1313,6 +1341,7 @@
     },
     "theBakufu": {
       "name": "The Bakufu",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1354,6 +1383,7 @@
     },
     "paxRomana": {
       "name": "Pax Romana",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1505,6 +1535,7 @@
     },
     "dominionTheGrandArmy": {
       "name": "The Grand Army",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1541,6 +1572,7 @@
     },
     "dominionTheAnnexedProvinces": {
       "name": "The Annexed Provinces",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1575,6 +1607,7 @@
     },
     "dominionTheMarshalate": {
       "name": "The Marshalate",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1669,6 +1702,7 @@
     },
     "dominionTheGrandCampaign": {
       "name": "Commission: The Grand Campaign",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1706,6 +1740,7 @@
     },
     "theVarangianGuard": {
       "name": "The Varangian Guard",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1746,6 +1781,7 @@
     },
     "theHorde": {
       "name": "The Horde",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1767,6 +1803,7 @@
     },
     "vaeVictis": {
       "name": "Vae Victis",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1786,6 +1823,7 @@
     },
     "theSpearMakers": {
       "name": "The Spear Makers",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1816,6 +1854,7 @@
     },
     "warFeedsItself": {
       "name": "War Feeds Itself",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1860,6 +1899,7 @@
     },
     "theCastleDemesne": {
       "name": "The Castle Demesne",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1884,6 +1924,7 @@
     },
     "dominionTheFirstProvince": {
       "name": "Commission: The First Province",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1987,6 +2028,7 @@
     },
     "theTributaryKings": {
       "name": "The Tributary Kings",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2082,6 +2124,7 @@
     },
     "dominionTheChosenMen": {
       "name": "Commission: The Chosen Men",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2122,6 +2165,7 @@
     },
     "theLimitanei": {
       "name": "The Limitanei",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2166,6 +2210,7 @@
     },
     "dominionTheVerSacrum": {
       "name": "The Ver Sacrum",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2212,6 +2257,7 @@
     },
     "dominionTheFieldOfMars": {
       "name": "The Field of Mars",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2233,6 +2279,7 @@
     },
     "dominionTheGrassCrown": {
       "name": "The Grass Crown",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2417,6 +2464,7 @@
     },
     "dominionTheCompanionCavalry": {
       "name": "The Companion Cavalry",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2435,6 +2483,7 @@
     },
     "dominionTheCastellans": {
       "name": "The Castellans",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2533,6 +2582,7 @@
     },
     "theVictorsWorks": {
       "name": "The Victor's Works",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2557,6 +2607,7 @@
     },
     "solveEtCoagula": {
       "name": "Commission: Solve et Coagula",
+      "small": true,
       "decks": [
         "dominion"
       ],

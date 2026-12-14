@@ -1034,9 +1034,12 @@ function dealGateFor(state: GameState, player: Player, drafts: number): (id: Ord
   const tends = holdsTendedUnlock(state, player.id);
   const levies = holdsLevyGrant(state, player.id);
   const ownsScaler = sc.orders.some((id) => orderKeyword(id) === 'scaler');
+  const smallOnly = state.smallDecks === true;
   return (id) => {
     if (held.has(id)) return false;
     const def = orderDef(id);
+    // A small-decks game deals only the rows marked for the small set.
+    if (smallOnly && def.small !== true) return false;
     // Dealt from its band through its last band (`OrderDef.lastBand`). Double
     // Time was dealt in Tiers II and III (the user, 2026-10-16) until batch DS1
     // retired it, so no dealt row has a last band now. Most rows have one band.

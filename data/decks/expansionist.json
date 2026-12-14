@@ -2,6 +2,7 @@
   "orders": {
     "theThousandVillages": {
       "name": "The Thousand Villages",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -25,6 +26,7 @@
     },
     "theWaterBoards": {
       "name": "The Water Boards",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -44,6 +46,7 @@
     },
     "theMountainSluices": {
       "name": "The Mountain Sluices",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -86,6 +89,7 @@
     },
     "theCadastre": {
       "name": "The Cadastre",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -119,6 +123,7 @@
     },
     "theBarays": {
       "name": "The Barays",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -185,6 +190,7 @@
     },
     "theMansiones": {
       "name": "The Mansiones",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -211,6 +217,7 @@
     },
     "commissionBreadAndWater": {
       "name": "Commission: Bread and Water",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -257,6 +264,7 @@
     },
     "commissionTheReclaimedLands": {
       "name": "Commission: The Reclaimed Lands",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -334,6 +342,7 @@
     },
     "theThermae": {
       "name": "The Thermae",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -405,6 +414,7 @@
     },
     "theMakersOfLand": {
       "name": "The Makers of Land",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -460,6 +470,7 @@
     },
     "smallholdings": {
       "name": "Smallholdings",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -488,6 +499,7 @@
     },
     "expansionistGranaryLevies": {
       "name": "Granary Levies",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -510,6 +522,7 @@
     },
     "thePatientHarvest": {
       "name": "The Patient Harvest",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -573,6 +586,7 @@
     },
     "theSeedGrain": {
       "name": "The Seed Grain",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -591,6 +605,7 @@
     },
     "theRopeStretchers": {
       "name": "The Rope Stretchers",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -618,6 +633,7 @@
     },
     "theRoadHome": {
       "name": "The Road Home",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -662,6 +678,7 @@
     },
     "theFoundingFurrow": {
       "name": "The Founding Furrow",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -721,6 +738,7 @@
     },
     "levyOfTheLand": {
       "name": "Levy of the Land",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -774,6 +792,7 @@
     },
     "darkEarth": {
       "name": "Dark Earth",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -806,6 +825,7 @@
     },
     "theThreeSisters": {
       "name": "The Three Sisters",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -879,6 +899,7 @@
     },
     "outposts": {
       "name": "Outposts",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -897,6 +918,7 @@
     },
     "theRoadTowns": {
       "name": "The Road Towns",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -927,6 +949,7 @@
     },
     "theGrainCensus": {
       "name": "The Grain Census",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1012,6 +1035,7 @@
     },
     "theLandHunger": {
       "name": "The Land Hunger",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1042,6 +1066,7 @@
     },
     "theAediles": {
       "name": "The Aediles",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1090,6 +1115,7 @@
     },
     "theWatercourses": {
       "name": "The Watercourses",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1248,6 +1274,7 @@
     },
     "expansionistTheBreadbasket": {
       "name": "The Breadbasket",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1268,6 +1295,7 @@
     },
     "veteranColonies": {
       "name": "Veteran Colonies",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1298,6 +1326,7 @@
     },
     "theEngineersYards": {
       "name": "Commission: The Engineers' Yards",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1385,6 +1414,7 @@
     },
     "theGreatHouseholds": {
       "name": "The Great Households",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1461,6 +1491,7 @@
     },
     "theColonists": {
       "name": "The Colonists",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1480,6 +1511,7 @@
     },
     "theBookOfSettlements": {
       "name": "The Book of Settlements",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1512,6 +1544,7 @@
     },
     "seasonalLevies": {
       "name": "Seasonal Levies",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1583,6 +1616,7 @@
     },
     "oldWorkings": {
       "name": "Old Workings",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1610,6 +1644,7 @@
     },
     "theMegalopolis": {
       "name": "The Megalopolis",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1644,6 +1679,7 @@
     },
     "plenty": {
       "name": "Plenty",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1667,6 +1703,7 @@
     },
     "theMillWheels": {
       "name": "The Mill Wheels",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1724,6 +1761,7 @@
     },
     "theMita": {
       "name": "The Mit'a",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1743,6 +1781,7 @@
     },
     "theFreedomOfTheCity": {
       "name": "Commission: The Freedom of the City",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1778,6 +1817,7 @@
     },
     "theGreatColonies": {
       "name": "The Great Colonies",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1796,6 +1836,7 @@
     },
     "theAgeOfImprovement": {
       "name": "The Age of Improvement",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1847,6 +1888,7 @@
     },
     "theStakedClaims": {
       "name": "The Staked Claims",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1974,6 +2016,7 @@
     },
     "theMeasureOfTheLand": {
       "name": "Commission: The Measure of the Land",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2015,6 +2058,7 @@
     },
     "theMotherCity": {
       "name": "The Mother City",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2070,6 +2114,7 @@
     },
     "theDomesdaySurvey": {
       "name": "The Domesday Survey",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2111,6 +2156,7 @@
     },
     "theImperialHighways": {
       "name": "The Imperial Highways",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2134,6 +2180,7 @@
     },
     "theKeeps": {
       "name": "The Keeps",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2203,6 +2250,7 @@
     },
     "theGreenLion": {
       "name": "Commission: The Green Lion",
+      "small": true,
       "decks": [
         "expansionist"
       ],

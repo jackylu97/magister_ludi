@@ -2,6 +2,7 @@
   "orders": {
     "commerceOpenMarket": {
       "name": "The Open Market",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -23,6 +24,7 @@
     },
     "commerceSaltTithes": {
       "name": "Salt Tithes",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -154,6 +156,7 @@
     },
     "privatePatronage": {
       "name": "Private Patronage",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -173,6 +176,7 @@
     },
     "civicReceipts": {
       "name": "Civic Receipts",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -238,6 +242,7 @@
     },
     "theCommonRoad": {
       "name": "The Common Road",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -309,6 +314,7 @@
     },
     "thePlantersCharter": {
       "name": "The Planters' Charter",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -386,6 +392,7 @@
     },
     "commercialEducation": {
       "name": "Commercial Education",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -468,6 +475,7 @@
     },
     "theMoneyLenders": {
       "name": "The Money Lenders",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -556,6 +564,7 @@
     },
     "theScholarsRoads": {
       "name": "The Scholars' Roads",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -623,6 +632,7 @@
     },
     "theEndowment": {
       "name": "The Endowment",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -657,6 +667,7 @@
     },
     "merchantPrinces": {
       "name": "Merchant Princes",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -739,6 +750,7 @@
     },
     "theGildedScaffold": {
       "name": "The Gilded Scaffold",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -851,6 +863,7 @@
     },
     "theNestEgg": {
       "name": "The Nest Egg",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -876,6 +889,7 @@
     },
     "theFirstCaravan": {
       "name": "The First Caravan",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -973,6 +987,7 @@
     },
     "aGuildCommission": {
       "name": "A Guild Commission",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1000,6 +1015,7 @@
     },
     "theMonopoly": {
       "name": "The Monopoly",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1031,6 +1047,7 @@
     },
     "theSpiceExchange": {
       "name": "The Spice Exchange",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1063,6 +1080,7 @@
     },
     "moneyAtWork": {
       "name": "Money at Work",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1124,6 +1142,7 @@
     },
     "theWorldsFair": {
       "name": "The World's Fair",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1195,6 +1214,7 @@
     },
     "marketDay": {
       "name": "Market Day",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1217,6 +1237,7 @@
     },
     "theEmporia": {
       "name": "The Emporia",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1414,6 +1435,7 @@
     },
     "theCapitulations": {
       "name": "The Capitulations",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1640,6 +1662,7 @@
     },
     "theEstateLands": {
       "name": "The Estate Lands",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1702,6 +1725,7 @@
     },
     "theDyeWorks": {
       "name": "The Dye Works",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1793,6 +1817,7 @@
     },
     "theTeaHorseRoad": {
       "name": "The Tea Horse Road",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1893,6 +1918,7 @@
     },
     "theClothHalls": {
       "name": "The Cloth Halls",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1917,6 +1943,7 @@
     },
     "theLatifundia": {
       "name": "The Latifundia",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -2271,6 +2298,7 @@
     },
     "theFeitorias": {
       "name": "The Feitorias",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -2324,6 +2352,7 @@
     },
     "theDoubleEntry": {
       "name": "The Double Entry",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -2414,6 +2443,7 @@
     },
     "theEmperorsAlchemists": {
       "name": "Commission: The Emperor's Alchemists",
+      "small": true,
       "decks": [
         "commerce"
       ],

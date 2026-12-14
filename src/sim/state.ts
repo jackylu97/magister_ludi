@@ -3653,12 +3653,20 @@ export interface GameConfig {
    * screen; everything else gets the world it always had.
    */
   barbarians?: boolean;
+  /**
+   * Deal only the cards of the small playtest set (`OrderDef.small`). Absent
+   * means the full decks. It is in the config so that a save replays to the
+   * same hands. The lists are `docs/plans/small-decks-lists-2026-12-13.md`.
+   */
+  smallDecks?: boolean;
 }
 
 export interface GameState {
   /** Public endgame history, used to report command and turn events. */
   greatWorkEvents?: GreatWorkEvent[];
   wagerBook?: WagerBook;
+  /** Copied from `GameConfig.smallDecks` at new game, and written only when on. Read by the deal gate in `statecraft/draft.ts`. */
+  smallDecks?: true;
   /** Fixed when the game is created. The selected rules apply to the configured seats. */
   tier?: number;
   schemaVersion: number;
@@ -4062,6 +4070,7 @@ export function normalizeConfig(config: GameConfig): GameConfig {
   // the wild existed. `false` and absent are the same world and must serialise
   // the same way.
   if (config.barbarians === true) normalized.barbarians = true;
+  if (config.smallDecks === true) normalized.smallDecks = true;
   if (config.tier !== undefined) {
     if (!isDifficultyTier(config.tier)) throw new Error(`Unknown difficulty tier ${String(config.tier)}`);
     if (config.tier > 0) normalized.tier = config.tier;
@@ -4191,6 +4200,7 @@ export function newGame(config: GameConfig): GameState {
     schemaVersion: SCHEMA_VERSION,
     ...(normalized.wagerSetup && { wagerBook: { setup: normalized.wagerSetup, ages: [] } }),
     ...(normalized.tier === undefined ? {} : { tier: normalized.tier }),
+    ...(normalized.smallDecks === true ? { smallDecks: true as const } : {}),
     turn: RULES.game.startingTurn,
     // Nought, and the first accepted command makes it one. See `GameState.revision`.
     revision: 0,

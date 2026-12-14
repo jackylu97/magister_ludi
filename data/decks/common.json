@@ -45,6 +45,7 @@
         }
       ],
       "name": "The Field Mass",
+      "small": true,
       "text": "Capturing a town turns it to your religion.",
       "rarity": "uncommon",
       "type": "military",
@@ -79,6 +80,7 @@
         }
       ],
       "name": "The Temple Baths",
+      "small": true,
       "text": "Each public work gives its town +2 faith and +1 happiness.",
       "rarity": "common",
       "type": "civic",
@@ -98,6 +100,7 @@
         }
       ],
       "name": "The Hearth Fire",
+      "small": true,
       "text": "Towns you found start with a Shrine.",
       "rarity": "uncommon",
       "type": "economic",
@@ -105,6 +108,7 @@
     },
     "theLodgeBooks": {
       "name": "The Lodge Books",
+      "small": true,
       "decks": [
         "magisterial",
         "scientific"
@@ -128,6 +132,7 @@
     },
     "theObserversCharter": {
       "name": "The Observers' Charter",
+      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -147,6 +152,7 @@
     },
     "theFoundersSchools": {
       "name": "The Founders' Schools",
+      "small": true,
       "decks": [
         "expansionist",
         "scientific"
@@ -166,6 +172,7 @@
     },
     "theHerbalistsCharter": {
       "name": "The Herbalists' Charter",
+      "small": true,
       "decks": [
         "expansionist",
         "scientific"
@@ -185,6 +192,7 @@
     },
     "theHillforts": {
       "name": "The Hillforts",
+      "small": true,
       "decks": [
         "expansionist",
         "dominion"
@@ -224,6 +232,7 @@
     },
     "commonRitesOfPassage": {
       "name": "Rites of Passage",
+      "small": true,
       "decks": [
         "dominion",
         "devotion"
@@ -250,6 +259,7 @@
     },
     "theSacredHost": {
       "name": "The Sacred Host",
+      "small": true,
       "decks": [
         "dominion",
         "devotion"
@@ -274,6 +284,7 @@
     },
     "fieldAcademies": {
       "name": "Field Academies",
+      "small": true,
       "decks": [
         "dominion",
         "scientific"
@@ -301,6 +312,7 @@
     },
     "examinationsOfState": {
       "name": "Examinations of State",
+      "small": true,
       "decks": [
         "dominion",
         "magisterial"
@@ -342,6 +354,7 @@
     },
     "marketGardens": {
       "name": "Market Gardens",
+      "small": true,
       "decks": [
         "expansionist",
         "commerce"
@@ -365,6 +378,7 @@
     },
     "theCountryFair": {
       "name": "The Country Fair",
+      "small": true,
       "decks": [
         "expansionist",
         "commerce"
@@ -390,6 +404,7 @@
     },
     "theProvincialFair": {
       "name": "The Provincial Fair",
+      "small": true,
       "decks": [
         "expansionist",
         "commerce"
@@ -447,6 +462,7 @@
     },
     "gardenCities": {
       "name": "Garden Cities",
+      "small": true,
       "decks": [
         "expansionist",
         "magisterial"
@@ -478,6 +494,7 @@
     },
     "theSculptedLandscape": {
       "name": "The Sculpted Landscape",
+      "small": true,
       "decks": [
         "expansionist",
         "magisterial"
@@ -514,6 +531,7 @@
     },
     "pilgrimMarkets": {
       "name": "Pilgrim Markets",
+      "small": true,
       "decks": [
         "commerce",
         "devotion"
@@ -539,6 +557,7 @@
     },
     "commonTheTithe": {
       "name": "The Tithe",
+      "small": true,
       "decks": [
         "commerce",
         "devotion"
@@ -566,6 +585,7 @@
     },
     "theExchangeOfDiscoveries": {
       "name": "The Exchange of Discoveries",
+      "small": true,
       "decks": [
         "commerce",
         "scientific"
@@ -601,6 +621,7 @@
     },
     "theCloister": {
       "name": "The Cloister",
+      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -628,6 +649,7 @@
     },
     "sacredCommissions": {
       "name": "Sacred Commissions",
+      "small": true,
       "decks": [
         "devotion",
         "magisterial"
@@ -652,6 +674,7 @@
     },
     "sacredPatronage": {
       "name": "Sacred Patronage",
+      "small": true,
       "decks": [
         "devotion",
         "magisterial"
@@ -695,6 +718,7 @@
     },
     "commonTheHouseOfWisdom": {
       "name": "The House of Wisdom",
+      "small": true,
       "decks": [
         "scientific",
         "magisterial"
@@ -747,6 +771,7 @@
     },
     "theMonasteryLibraries": {
       "name": "The Monastery Libraries",
+      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -820,6 +845,7 @@
     },
     "gardenProvinces": {
       "name": "Garden Provinces",
+      "small": true,
       "decks": [
         "expansionist",
         "magisterial"
@@ -853,6 +879,7 @@
     },
     "thePalaceSchool": {
       "name": "The Palace School",
+      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -874,6 +901,7 @@
     },
     "theRoyalHousehold": {
       "name": "The Royal Household",
+      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -925,6 +953,7 @@
     },
     "firstFruitsFeasts": {
       "name": "First Fruits Feasts",
+      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -985,6 +1014,7 @@
     },
     "theThreshingFloor": {
       "name": "The Threshing Floor",
+      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -1067,6 +1097,7 @@
     },
     "commonFestivals": {
       "name": "Common Festivals",
+      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -1084,6 +1115,7 @@
     },
     "theHallOfFame": {
       "name": "The Hall of Fame",
+      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -1120,6 +1152,7 @@
     },
     "theBrickKilns": {
       "name": "The Brick Kilns",
+      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -1152,6 +1185,7 @@
     },
     "theLandRegister": {
       "name": "Commission: The Land Register",
+      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -1293,6 +1327,7 @@
     },
     "theRoyalAnnals": {
       "name": "The Royal Annals",
+      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",
@@ -1325,6 +1360,7 @@
     },
     "theBuildingProgramme": {
       "name": "Commission: The Building Programme",
+      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",
@@ -1405,6 +1441,7 @@
     },
     "theOfficeOfWorks": {
       "name": "The Office of Works",
+      "small": true,
       "decks": [],
       "band": 3,
       "line": "none",
@@ -1484,6 +1521,7 @@
     },
     "theFrontierMilitia": {
       "name": "The Frontier Militia",
+      "small": true,
       "decks": [
         "dominion",
         "expansionist"
@@ -1544,6 +1582,7 @@
     },
     "theBarbarianFrontier": {
       "name": "The Barbarian Frontier",
+      "small": true,
       "decks": [
         "dominion",
         "expansionist"
@@ -1592,6 +1631,7 @@
     },
     "professionalSoldiers": {
       "name": "Professional Soldiers",
+      "small": true,
       "decks": [
         "dominion",
         "commerce"
@@ -1686,6 +1726,7 @@
     },
     "theMusterOfTheFields": {
       "name": "The Muster of the Fields",
+      "small": true,
       "decks": [
         "dominion",
         "expansionist"
@@ -1706,6 +1747,7 @@
     },
     "carriedOffScholars": {
       "name": "Carried-Off Scholars",
+      "small": true,
       "decks": [
         "dominion",
         "scientific"
@@ -1751,6 +1793,7 @@
     },
     "theNewCode": {
       "name": "The New Code",
+      "small": true,
       "decks": [
         "dominion",
         "magisterial"
@@ -1774,6 +1817,7 @@
     },
     "lootedArt": {
       "name": "Looted Art",
+      "small": true,
       "decks": [
         "dominion",
         "magisterial"
@@ -1800,6 +1844,7 @@
     },
     "theFarmingGarrisons": {
       "name": "The Farming Garrisons",
+      "small": true,
       "decks": [
         "dominion",
         "expansionist"
@@ -1824,6 +1869,7 @@
     },
     "scientificTheAssay": {
       "name": "The Assay",
+      "small": true,
       "decks": [
         "expansionist",
         "scientific"
@@ -1872,6 +1918,7 @@
     },
     "scientificTheSoldierScholars": {
       "name": "The Soldier-Scholars",
+      "small": true,
       "decks": [
         "dominion",
         "scientific"
@@ -1895,6 +1942,7 @@
     },
     "theMerchantShrines": {
       "name": "The Merchant Shrines",
+      "small": true,
       "decks": [
         "commerce",
         "devotion"
@@ -1919,6 +1967,7 @@
     },
     "theBrokersRedraw": {
       "name": "The Brokers' Redraw",
+      "small": true,
       "decks": [
         "commerce",
         "magisterial"
@@ -1959,6 +2008,7 @@
     },
     "theArtDealers": {
       "name": "The Art Dealers",
+      "small": true,
       "decks": [
         "commerce",
         "magisterial"
@@ -2017,6 +2067,7 @@
     },
     "thePriestAstronomers": {
       "name": "The Priest-Astronomers",
+      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -2054,6 +2105,7 @@
     },
     "theMonasticUniversity": {
       "name": "The Monastic University",
+      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -2073,6 +2125,7 @@
     },
     "thePaintedChapels": {
       "name": "The Painted Chapels",
+      "small": true,
       "decks": [
         "devotion",
         "magisterial"
@@ -2096,6 +2149,7 @@
     },
     "theFestivalCalendar": {
       "name": "The Festival Calendar",
+      "small": true,
       "decks": [
         "devotion",
         "magisterial"
@@ -2137,6 +2191,7 @@
     },
     "theSpiritsOfPlace": {
       "name": "The Ambarvalia",
+      "small": true,
       "decks": [
         "expansionist",
         "devotion"
@@ -2165,6 +2220,7 @@
     },
     "theShrineGuards": {
       "name": "The Shrine Guards",
+      "small": true,
       "decks": [
         "dominion",
         "devotion"
@@ -2191,6 +2247,7 @@
     },
     "theBlessedForges": {
       "name": "The Blessed Forges",
+      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -2224,6 +2281,7 @@
     },
     "theSchoolmensCharter": {
       "name": "The Schoolmen's Charter",
+      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -2243,6 +2301,7 @@
     },
     "theCapitalsExample": {
       "name": "The Capital's Example",
+      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -2262,6 +2321,7 @@
     },
     "theOldPatterns": {
       "name": "The Old Patterns",
+      "small": true,
       "decks": [],
       "band": 3,
       "line": "none",
@@ -2304,6 +2364,7 @@
     },
     "theGoodYears": {
       "name": "The Good Years",
+      "small": true,
       "decks": [],
       "band": 4,
       "line": "none",
@@ -2320,6 +2381,7 @@
     },
     "theBuildersLodge": {
       "name": "The Builders' Lodge",
+      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -2338,6 +2400,7 @@
     },
     "theSummerPalace": {
       "name": "The Summer Palace",
+      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",
@@ -2356,6 +2419,7 @@
     },
     "thePersonalUnion": {
       "name": "The Personal Union",
+      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",
@@ -2374,6 +2438,7 @@
     },
     "theLongMemory": {
       "name": "The Long Memory",
+      "small": true,
       "decks": [],
       "band": 4,
       "line": "none",
@@ -2414,6 +2479,7 @@
     },
     "theGreatRaising": {
       "name": "The Great Raising",
+      "small": true,
       "decks": [],
       "band": 4,
       "line": "none",
@@ -2431,6 +2497,7 @@
     },
     "theSutlers": {
       "name": "The Sutlers",
+      "small": true,
       "decks": [
         "dominion",
         "commerce"
@@ -2458,6 +2525,7 @@
     },
     "theArmyContractors": {
       "name": "The Army Contractors",
+      "small": true,
       "decks": [
         "dominion",
         "commerce"
@@ -2485,6 +2553,7 @@
     },
     "theFoundersStores": {
       "name": "The Founders' Stores",
+      "small": true,
       "decks": [
         "expansionist",
         "commerce"
@@ -2504,6 +2573,7 @@
     },
     "theGrainMerchants": {
       "name": "The Grain Merchants",
+      "small": true,
       "decks": [
         "expansionist",
         "commerce"
@@ -2527,6 +2597,7 @@
     },
     "theIncenseRoad": {
       "name": "The Incense Road",
+      "small": true,
       "decks": [
         "commerce",
         "devotion"
@@ -2550,6 +2621,7 @@
     },
     "theLeagueOfCities": {
       "name": "The League of Cities",
+      "small": true,
       "decks": [
         "commerce",
         "magisterial"
@@ -2569,6 +2641,7 @@
     },
     "thePatronsLedger": {
       "name": "The Patrons' Ledger",
+      "small": true,
       "decks": [
         "commerce",
         "magisterial"
@@ -2592,6 +2665,7 @@
     },
     "theRoyalPatents": {
       "name": "The Royal Patents",
+      "small": true,
       "decks": [
         "commerce",
         "scientific"
@@ -2618,6 +2692,7 @@
     },
     "thePatronsQuarter": {
       "name": "The Patrons' Quarter",
+      "small": true,
       "decks": [
         "commerce",
         "magisterial"
@@ -2681,6 +2756,7 @@
     },
     "theCastingOfLots": {
       "name": "The Casting of Lots",
+      "small": true,
       "decks": [
         "devotion",
         "magisterial"
@@ -2703,6 +2779,7 @@
     },
     "theVotiveAccounts": {
       "name": "The Votive Accounts",
+      "small": true,
       "decks": [
         "commerce",
         "devotion"
@@ -2754,6 +2831,7 @@
     },
     "magisterialTheHanlinAcademy": {
       "name": "The Hanlin Academy",
+      "small": true,
       "decks": [
         "scientific",
         "magisterial"
@@ -2783,6 +2861,7 @@
     },
     "theProvincialCaravans": {
       "name": "The Provincial Caravans",
+      "small": true,
       "decks": [
         "dominion",
         "commerce"
@@ -2802,6 +2881,7 @@
     },
     "thePatentTrade": {
       "name": "The Patent Trade",
+      "small": true,
       "decks": [
         "commerce",
         "scientific"
@@ -2825,6 +2905,7 @@
     },
     "theUniversityRoads": {
       "name": "The University Roads",
+      "small": true,
       "decks": [
         "commerce",
         "scientific"
@@ -2850,6 +2931,7 @@
     },
     "theNationalExhibition": {
       "name": "The National Exhibition",
+      "small": true,
       "decks": [
         "scientific",
         "magisterial"
@@ -2869,6 +2951,7 @@
     },
     "theRoyalArt": {
       "name": "Commission: The Royal Art",
+      "small": true,
       "decks": [],
       "band": 5,
       "line": "none",
