@@ -10,6 +10,8 @@ import { VIEW3D } from './lookData';
 import { hashSigned, hashUnit } from './hash';
 import { signRoadCells } from './roads3d';
 import { fitCrossing, meetDeck } from './roadCrossing';
+import { paintLimestone } from './roadPaint';
+import { limestoneDetails, timberBridge } from './roadDetails';
 // @ts-expect-error Approved terrain modules remain JavaScript.
 import { centre, neighbour, surfaceHeight } from '../terrainStudy/surface.js';
 // @ts-expect-error The pigment module is plain JavaScript with no declaration file.
@@ -28,7 +30,21 @@ type Point = [number, number];
  * inward `normal`, and falls to nothing at distance `to`.
  */
 type Fade = { a: Point; normal: Point; from: number; to: number; alpha: number };
-type Mark = { polygon: Point[]; color: Color; lift: number; /** One lift a corner, for a sloped band (`surfacePatch`). */ lifts?: number[]; /** One colour a corner of a free quad (a mark with `deck`), so a face can grade from one colour to another. */ tints?: Color[]; deck?: number; heights?: number[]; fade?: Fade; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } };
+type Mark = {
+  polygon: Point[];
+  /** Longitudinal texture range on a limestone road quad, in polygon order. */
+  trail?: [number, number];
+  color: Color;
+  lift: number;
+  /** Per-corner lifts for a sloped band in surfacePatch. */
+  lifts?: number[];
+  /** Per-corner colours for a free quad. */
+  tints?: Color[];
+  deck?: number;
+  heights?: number[];
+  fade?: Fade;
+  bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
+};
 export type GroundPlan = Map<number, Mark[]>;
 const root3 = Math.sqrt(3), apothem = root3 / 2;
 const corners: Point[] = [[1, -1], [1, 1], [0, 2], [-1, 1], [-1, -1], [0, -2]];
@@ -356,6 +372,7 @@ function planStraightRoads(state: GameState, prepared: GameMap, cells: readonly 
 
 /** The organic roads' knobs: `visualTest.organicRoads` in `data/view3d.json`. */
 export interface OrganicRoadStyle {
+  limestone?: boolean;
   /** How far a raised road's side runs out for each unit it falls. Absent, the side spans `raisedShoulder` over `raisedHeight`. */
   sideRun?: number;
   step: number; pull: number; wander: number; edgeShift: number; forkAt: number; forkPull: number;
@@ -570,6 +587,9 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
     caps = caps.map(drifted);
     const deadEnd = links.length === 1;
     const marks: Mark[] = [];
+    const quad = (polygon: Point[], heights: number[], color: Color, tints?: Color[], trail?: [number, number]): void => {
+      marks.push({ ...marking(polygon, '#ffffff', 0), color, deck: 0, heights, ...(tints && { tints }), ...(trail && { trail }) } as Mark);
+    };
     // A worn track, built from five stacked bands: a dusty shoulder where the
     // traffic has thinned the grass, the dark bed, the pale trodden core, two
     // wheel ruts and a thin crown between them. Each band's edge wanders by its
@@ -612,10 +632,11 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
           there = Math.max(there, otherAt([link.at[0] - link.inward[0] * d, link.at[1] - link.inward[1] * d]));
         }
         const join = drifted(link.at);
-        edgeHeight.set(link, Math.max(groundAt(join), otherAt(join), Math.min(here, there)));
+        const base = Math.max(groundAt(join), otherAt(join));
+        // Keep the shallow dirt track close to the surface over a saddle.
+        edgeHeight.set(link, Math.max(base, Math.min(here, there, style.limestone ? base + .04 : Infinity)));
       }
       const coreDeep = core.clone().multiplyScalar(style.slabShade), kerb = new Color(style.kerb), kerbSide = kerb.clone().multiplyScalar(.8);
-      const quad = (polygon: Point[], heights: number[], color: Color, tints?: Color[]): void => { marks.push({ ...marking(polygon, '#ffffff', 0), color, deck: 0, heights, ...(tints ? { tints } : {}) } as Mark); };
       // A side grades from the bed's earth at the road's edge to the hex's own ground at its foot, so a ramp reads as a grassy bank.
       const turf = new Color((terrainColors as Record<string, string>)[tile.terrain] ?? style.bed).multiplyScalar(.9);
       let through: { points: Point[]; heights: number[] } | null = null;
@@ -630,7 +651,8 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
           end = through.heights[near]!;
         }
         line[last] = end;
-        for (let pass = 0; pass < 240; pass++) {
+        const passes = style.limestone ? 10 : 240;
+        for (let pass = 0; pass < passes; pass++) {
           for (let k = 1; k < last; k++) line[k] = Math.max(ground[k]!, (line[k - 1]! + line[k + 1]!) / 2);
           for (let k = last - 1; k > 0; k--) line[k] = Math.max(ground[k]!, (line[k - 1]! + line[k + 1]!) / 2);
         }
@@ -666,6 +688,21 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
           return half * taper(k) * (1 + wander * style.widthVary * hand.swell(at(k, side * half)));
         }));
         const halfOf = (k: number, side: number): number => halves[side > 0 ? 0 : 1]![k]!;
+        if (style.limestone) {
+          // The painted margin fades into grass on the road itself. Skip the
+          // solid side walls and kerbs of the raised causeway entirely.
+          let u = hashUnit(tile.col, tile.row, index + 712);
+          for (let k = 0; k < last; k++) {
+            const a = curve[k]!, b = curve[k + 1]!, next = u + Math.hypot(b[0] - a[0], b[1] - a[1]) / 5.5;
+            const ha = line[k]! + top, hb = line[k + 1]! + top;
+            quad([at(k, halfOf(k, 1)), at(k + 1, halfOf(k + 1, 1)), at(k + 1, -halfOf(k + 1, -1)), at(k, -halfOf(k, -1))],
+              [ha, hb, hb, ha], core, undefined, [u, next]);
+            u = next;
+          }
+          limestoneDetails({ cell, index, deadEnd, firstBridge: !!start.bridge, lastBridge: !!exit?.bridge,
+            curve, normal, line, half, top, at, groundAt }, quad);
+          return;
+        }
         // Each side falls from the road's edge at one fixed slope until it
         // meets the ground. With one slope everywhere, the four corners of a
         // side's face lie in one plane, so its two triangles take the same
@@ -726,6 +763,10 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
       if (!link.bridge) continue;
       const dx = -link.inward[0], dz = -link.inward[1], from = link.at;
       const { join, ground: deck } = link.bridge;
+      if (style.raised && style.limestone) {
+        timberBridge({ from, join, heading: [dx, dz], ground: deck }, style, quad);
+        continue;
+      }
       const strip = (offset: number, half: number, color: Color, lift: number): void => {
         const nx = -dz, nz = dx;
         const polygon: Point[] = [[from[0] + nx * (offset - half), from[1] + nz * (offset - half)], [join[0] + nx * (offset - half), join[1] + nz * (offset - half)],
@@ -1094,6 +1135,7 @@ function foldMarks(marks: readonly Mark[]): number {
     if (mark.fade) for (const value of [...mark.fade.a, ...mark.fade.normal, mark.fade.from, mark.fade.to, mark.fade.alpha]) mix(value * 1e6);
     if (mark.heights) for (const value of mark.heights) mix(value * 1e6);
     if (mark.lifts) for (const value of mark.lifts) mix(value * 1e6);
+    if (mark.trail) for (const u of mark.trail) mix(u * 1e6);
     if (mark.tints) for (const tint of mark.tints) { mix(tint.r * 1e6); mix(tint.g * 1e6); mix(tint.b * 1e6); }
     mix(0x5bf03635);
   }
@@ -1232,9 +1274,11 @@ export class PaintedGroundLayer {
    * region batching, so the band costs a few draw calls and never one a hex.
    */
   private readonly tint: boolean;
+  private readonly roads: boolean;
   constructor(name: string, register: (material: MeshStandardMaterial, options?: { terrain?: boolean }) => unknown, options: { tint?: boolean } = {}) {
     this.group.name = name;
     this.tint = options.tint === true;
+    this.roads = name === 'painted-roads';
     this.material = new MeshStandardMaterial({ color: 'white', vertexColors: true, roughness: .96, flatShading: true,
       polygonOffset: true, polygonOffsetFactor: GROUND_INK_OFFSET, polygonOffsetUnits: GROUND_INK_OFFSET,
       ...(this.tint ? { transparent: true, depthWrite: false } : {}) });
@@ -1250,6 +1294,7 @@ export class PaintedGroundLayer {
           `outgoingLight = mix(outgoingLight, mix(outgoingLight, groundWash, ${VIEW3D.fog.exploredDim.toFixed(5)}) * ${VIEW3D.fog.exploredShade.toFixed(5)}, vGroundExplored);\n#include <opaque_fragment>`);
     };
     this.material.customProgramCacheKey = () => `${key}:painted-ground-wash`;
+    if (this.roads && VIEW3D.visualTest.organicRoads.limestone) paintLimestone(this.material);
   }
   build(state: GameState, prepared: GameMap, plan: GroundPlan, levels: FogLevels = null, shadows = true): void {
     this.cells.clear(); this.group.visible = true;
@@ -1271,6 +1316,7 @@ export class PaintedGroundLayer {
         recipe?.geometry?.dispose(); this.recipes.delete(cell);
         const terrain = terraced ? terraceFarmSurface(tile) as BufferGeometry[] : [groundTop(tile)];
         let pieces: BufferGeometry[] = [];
+        const trail = this.roads ? [] as number[] : null;
         try {
           // The tint fades each piece by the mark it came from; one clip of the hex for all its marks gives the same
           // pieces in the same order as one clip for each mark.
@@ -1282,11 +1328,15 @@ export class PaintedGroundLayer {
             // Face up, independently of the path's direction. A ruled border
             // (the visual test version's switch 3) gives each corner its own
             // height; a bridge deck is level.
-            const corners = mark.polygon.map((p, i) => ({ p, y: (mark.heights?.[i] ?? mark.deck!) + mark.lift, ink: mark.tints?.[i] ?? mark.color }));
+            const corners = mark.polygon.map((p, i) => ({ p, i, y: (mark.heights?.[i] ?? mark.deck!) + mark.lift, ink: mark.tints?.[i] ?? mark.color }));
             const area = corners.reduce((sum, { p }, i) => { const q = corners[(i + 1) % corners.length]!.p; return sum + p[0] * q[1] - q[0] * p[1]; }, 0);
             if (area > 0) corners.reverse();
-            for (let i = 1; i < corners.length - 1; i++) for (const { p, y, ink } of [corners[0]!, corners[i]!, corners[i + 1]!]) {
+            for (let i = 1; i < corners.length - 1; i++) for (const { p, i: vertex, y, ink } of [corners[0]!, corners[i]!, corners[i + 1]!]) {
               positions.push(p[0], y, p[1]); colors.push(ink.r, ink.g, ink.b);
+              if (trail) {
+                if (mark.trail) trail.push(mark.trail[vertex === 1 || vertex === 2 ? 1 : 0], vertex < 2 ? 1 : 0);
+                else trail.push(0, -1);
+              }
             }
             const geometry = new BufferGeometry(); geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
             geometry.setAttribute('color', new Float32BufferAttribute(colors, 3)); geometry.computeVertexNormals();
@@ -1297,6 +1347,15 @@ export class PaintedGroundLayer {
         finally { if (terraced) terrain.forEach(g => g.dispose()); }
         if (!pieces.length) { this.recipes.set(cell, { key, terraced, geometry: null, marks }); continue; }
         const geometry = mergeGeometries(pieces)!; pieces.forEach(g => g.dispose());
+        if (trail) {
+          // Projected caps precede the free geometry. Negative V keeps their
+          // own paint, as it does for bridge timbers and the roadside accents.
+          const coords = new Float32Array(geometry.getAttribute('position').count * 2);
+          const start = coords.length - trail.length;
+          coords.fill(-1, 0, start);
+          coords.set(trail, start);
+          geometry.setAttribute('trail', new Float32BufferAttribute(coords, 2));
+        }
         geometry.setAttribute('groundExplored', new Float32BufferAttribute(new Float32Array(geometry.getAttribute('position').count), 1));
         recipe = { key, terraced, geometry, marks }; this.recipes.set(cell, recipe);
       } else recipe.marks = marks;
@@ -1340,6 +1399,7 @@ export class PaintedGroundLayer {
       const meshes: Mesh[] = [];
       for (const offset of [-period, 0, period]) {
         const mesh = new Mesh(geometry, this.material); mesh.position.x = offset; mesh.receiveShadow = shadows;
+        if (this.roads) mesh.renderOrder = 1; // Blend the road margin over solid ground.
         mesh.userData.paintedGroundCells = region.cells; this.group.add(mesh); meshes.push(mesh);
       }
       this.batches.set(id, { parts: [...region.parts], cells: region.cells, starts, counts,

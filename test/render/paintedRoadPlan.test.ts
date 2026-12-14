@@ -1,8 +1,8 @@
-import { Color } from 'three';
+import { Color, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createRenderWorldCopies, createPreparedTerrainCopies } from '../support/renderFixtures';
 import { VIEW3D } from '../../src/render3d/lookData';
-import { type GroundPlan, type OrganicRoadStyle, planPaintedRoads } from '../../src/render3d/paintedGround';
+import { type GroundPlan, type OrganicRoadStyle, PaintedGroundLayer, planPaintedRoads } from '../../src/render3d/paintedGround';
 import { foundCityAt } from '../../src/sim/cities';
 import { getTileAt, tileIndex, tileNeighbors } from '../../src/sim/map';
 import type { GameState } from '../../src/sim/state';
@@ -172,6 +172,36 @@ describe('the hand-drawn road line', () => {
     expect(decks[0]!.polygon[0]![0]).toBeLessThan(seam + offset - halfWidth - bank);
     expect(decks[1]!.polygon[0]![0]).toBeGreaterThan(seam + offset + halfWidth + bank);
     expect(decks[0]!.heights![0]).toBeCloseTo(decks[1]!.heights![0]!, 7);
+  });
+
+  it('keeps paint on the path and off the timber in the merged road batch', () => {
+    const state = world(), { map } = state;
+    for (const tile of map.tiles) delete tile.road;
+    for (const col of [11, 12]) map.tiles[tileIndex(map, col, 7)]!.road = 0;
+    const prepared = terrain(map), plan = planPaintedRoads(state, prepared, style);
+    const layer = new PaintedGroundLayer('painted-roads', () => undefined);
+    try {
+      layer.build(state, prepared, plan);
+      const geometry = (layer.group.children[0] as Mesh).geometry;
+      const uv = geometry.getAttribute('trail'), color = geometry.getAttribute('color');
+      expect(uv.count).toBe(geometry.getAttribute('position').count);
+      const timber = new Color(style.bridge);
+      let brushed = 0, deck = 0;
+      for (let i = 0; i < uv.count; i++) {
+        if (uv.getY(i) >= 0) {
+          expect(Number.isFinite(uv.getX(i))).toBe(true);
+          brushed++;
+        }
+        if (Math.abs(color.getX(i) - timber.r) < 1e-6 && Math.abs(color.getY(i) - timber.g) < 1e-6) {
+          expect(uv.getY(i)).toBeLessThan(0);
+          deck++;
+        }
+      }
+      expect(brushed).toBeGreaterThan(0);
+      expect(deck).toBeGreaterThan(0);
+    } finally {
+      layer.dispose();
+    }
   });
 
   it('is the same line for the same roads, on two boards that share nothing', () => {

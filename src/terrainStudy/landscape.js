@@ -356,7 +356,11 @@ function drawRegion(t, width, c, nearJungle, hash, palm, blossom, { tuft, tri, r
     mx = 0.49 * cs(angle),
     mz = 0.49 * sn(angle);
   const coast = t.coast;
-  const open = (x, z) => onTileTop(t, x, z, 0.036);
+  // Static decoration survives road edits. Leave a landing at each river
+  // edge so a bridge can appear without redrawing the landscape.
+  const entrance = (x, z) => t.riverEdges && directions.some(([dx, dz], d) =>
+    (t.riverEdges & (1 << d)) && x * dx + z * dz > 0.19 && Math.abs(x * dz - z * dx) < 0.23);
+  const open = (x, z) => onTileTop(t, x, z, 0.036) && !entrance(x, z);
   // Paint streaks and seed heads with a common prevailing wind.
   if ((green || dry) && !nearJungle) {
     const fold =
@@ -484,7 +488,7 @@ function drawRegion(t, width, c, nearJungle, hash, palm, blossom, { tuft, tri, r
         sea = coastAt(t, x, z);
       const riverBank = river && river.edge > 0.027 && river.edge < 0.154;
       const highTide = sea && sea.edge > sea.beach * 0.63 && sea.edge < sea.beach + 0.07;
-      if (!riverBank && !highTide) continue;
+      if ((!riverBank && !highTide) || entrance(x, z)) continue;
       const y = surfaceHeight(t, x, z);
       if (riverBank && tries === 0 && rf(80) < 0.39) blossom(X + x, y, Z + z, 0.51 + rf(88) * 0.13, k * 0.17, 0);
       else if (highTide && tries === 0 && nearJungle) palm(X + x, y, Z + z, 0.5, k * 0.31);

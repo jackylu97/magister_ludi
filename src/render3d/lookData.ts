@@ -2842,6 +2842,7 @@ export interface VisualTestSpec {
   };
   /** Switch 5: the curved roads (`planPaintedRoads` in `paintedGround.ts`). */
   organicRoads: {
+    limestone: boolean;
     step: number; pull: number; wander: number; edgeShift: number; forkAt: number; forkPull: number;
     bedWidth: number; coreWidth: number; bed: string; core: string; capSides: number;
     shoulderWidth: number; shoulder: string; rutOffset: number; rutWidth: number; rut: string; crownWidth: number; crown: string; edgeWander: number;
