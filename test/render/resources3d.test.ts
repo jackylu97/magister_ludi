@@ -87,6 +87,7 @@ import {
   yieldMark,
 } from '../../src/art/yieldMarks';
 import { newGame } from '../sim/newGameHelpers';
+import { pathPoints } from './markPaths';
 
 /**
  * The board's half of the resources milestone: the diorama props, the flat
@@ -1373,18 +1374,6 @@ describe('the yield glyphs', () => {
 
 // --- the drawn marks --------------------------------------------------------
 
-/**
- * The forty-one ink pictograms, and the promise that no player-facing surface
- * prints an emoji for a resource any more.
- *
- * The drawings themselves need eyes, not a suite. What is held still here is
- * everything about them that would fail *silently*: a row of the table nobody
- * drew a mark for (which would quietly show its emoji on the board and in every
- * panel), a helper that produced `NaN` for one angle and a mark that vanished, a
- * coordinate that escaped the 64-grid and printed over the cell next door, two
- * resources accidentally sharing one drawing, and a sprite export that handed
- * the DOM an empty picture.
- */
 describe('the drawn resource marks', () => {
   it('draws every resource the table ships — nothing falls through to its emoji', () => {
     const undrawn = RESOURCE_IDS.filter((id) => resourceMark(id) === null);
@@ -1413,28 +1402,22 @@ describe('the drawn resource marks', () => {
     }
   });
 
-  /**
-   * The grid is the contract the atlas cell is packed against: cells sit edge to
-   * edge with no gutter (`badgeAtlasLayout`), so a mark that reached past its
-   * 24-square would print on its neighbour's roundel.
-   *
-   * Only the absolute paths are measured, because a *relative* command's numbers
-   * are deltas and a `-8` in one is not a coordinate off the top of the grid —
-   * `dot` is built out of exactly that. A little slop either side of the box, for
-   * the half of a stroke that falls outside its own path.
-   */
-  it('keeps every absolute coordinate on the authoring grid', () => {
+  it('keeps every node and handle inside the icon, including relative paths', () => {
     for (const id of RESOURCE_IDS) {
-      for (const path of resourceMark(id)!.paths) {
-        if (/[a-z]/.test(path.d)) continue;
-        for (const token of path.d.match(/-?\d+(\.\d+)?/g) ?? []) {
-          const value = Number(token);
-          expect(Number.isFinite(value), `${id}: ${path.d}`).toBe(true);
-          expect(value, `${id}: ${path.d}`).toBeGreaterThanOrEqual(-3);
-          expect(value, `${id}: ${path.d}`).toBeLessThanOrEqual(RESOURCE_MARK_BOX + 3);
-        }
+      for (const { d } of resourceMark(id)!.paths) {
+        const nodes = pathPoints(d);
+        const values = nodes.flatMap(({ x, y }) => [x, y]);
+        expect(nodes.length, id).toBeGreaterThan(0);
+        expect(Math.min(...values), id).toBeGreaterThanOrEqual(0);
+        expect(Math.max(...values), id).toBeLessThanOrEqual(RESOURCE_MARK_BOX);
       }
     }
+  });
+
+  it('detects the old Iron tip outside the UI mask', () => {
+    // The relative curve ended at x = -2.5. The previous check skipped it.
+    const points = pathPoints('M4.8 10.4c-2.6 0 -5.2 -.8 -7.3 -2.3z');
+    expect(points[points.length - 1]!.x).toBeCloseTo(-2.5);
   });
 
   it('draws each resource something of its own', () => {
@@ -1446,32 +1429,22 @@ describe('the drawn resource marks', () => {
     }
   });
 
-  /**
-   * The claim the 2026-08-27 one-hand pass makes, held as a property of the data
-   * rather than as a convention forty-one rows have to keep.
-   *
-   * The set used to be two hands under one weight — thirty-two drawings of ours
-   * on the house 64 grid and nine Tabler ports on upstream's 24 — and the user
-   * read that off the board exactly as it was written ("the luxury resources
-   * don't look different"). A shared *weight* is not a shared hand. So: no row
-   * declares a box, no path declares a width, and no path is filled. Everything
-   * is stroked by the one weight on the group, and the only way to break that is
-   * to write a `width:` or a `fill:` into this table, which is what fails here.
-   */
-  it('is one hand: one grid, one weight, and no fills anywhere', () => {
+  it('prints solid silhouettes with the same cutouts on the board and in text', () => {
+    expect(RESOURCE_MARK_BOX).toBe(YIELD_MARK_BOX);
+    expect(RESOURCE_MARK_STROKE).toBe(0);
+    expect(MARK_STROKE / MARK_BOX).toBeCloseTo(0.102, 3);
     for (const id of RESOURCE_IDS) {
       const mark = resourceMark(id)!;
+      const svg = resourceMarkSvg(mark, '#123456');
+      expect(svg, id).toContain('stroke-width="0"');
       for (const path of mark.paths) {
-        expect(path.width, `${id} declared its own stroke weight`).toBeUndefined();
-        expect(path.fill, `${id} grew a fill this set has not got`).toBeUndefined();
+        expect(path.fill, id).toBe(true);
+        expect(path.fillRule, id).toBe('evenodd');
+        expect(path.width ?? RESOURCE_MARK_STROKE, id).toBe(0);
       }
+      expect(svg.match(/fill-rule="evenodd"/g)?.length, id).toBe(mark.paths.length);
+      expect(svg.match(/fill="#123456"/g)?.length, id).toBe(mark.paths.length);
     }
-    // And the grid the whole table is on is the one the badges and the six yield
-    // voices are on, at the same weight — which is the *reason* it moved.
-    expect(RESOURCE_MARK_BOX).toBe(YIELD_MARK_BOX);
-    expect(RESOURCE_MARK_STROKE).toBe(YIELD_MARK_STROKE);
-    // The house grid is still declared, because five other sets draw on it.
-    expect(MARK_STROKE / MARK_BOX).toBeCloseTo(0.102, 3);
   });
 
   it('exports a non-empty sprite for every resource, carrying its own paths', () => {
@@ -1480,10 +1453,6 @@ describe('the drawn resource marks', () => {
       expect(uri, id).not.toBeNull();
       expect(uri!.startsWith('data:image/svg+xml,'), id).toBe(true);
       const svg = decodeURIComponent(uri!.slice('data:image/svg+xml,'.length));
-      // Upstream's 24-unit grid, for every row — the twenty ports because
-      // rewriting a vendored viewBox is how a copy stops matching its source,
-      // and the twenty-one drawn here because they are drawn *on* that grid so
-      // the whole table is one set of coordinates.
       expect(svg, id).toContain(`viewBox="0 0 ${RESOURCE_MARK_BOX} ${RESOURCE_MARK_BOX}"`);
       // Every path of the mark is in the exported document: the DOM prints the
       // whole drawing the atlas traces, not a subset of it.
@@ -1509,63 +1478,22 @@ describe('the drawn resource marks', () => {
     expect(resourceMarkDataUri('unobtanium')).toBeNull();
   });
 
-  it('inks the exported sprite in whatever colour it is asked for', () => {
-    // The DOM masks it, so the colour is irrelevant there — but the atlas and a
-    // future surface may want it, and a mark that ignored the argument would be
-    // a mark that could only ever be one colour.
-    const svg = resourceMarkSvg(resourceMark('cattle')!, '#123456');
-    expect(svg).toContain('stroke="#123456"');
-    expect(svg).toContain(`stroke-width="${RESOURCE_MARK_STROKE}"`);
-    // And not a fill in the document, because there is not a fill in the set.
-    expect(svg).not.toContain('fill="#123456"');
+  it('keeps both the resource and its colour in the mask cache key', () => {
+    const ink = resourceMarkDataUri('furs', '#123456')!;
+    expect(ink).toBe(resourceMarkDataUri('furs', '#123456'));
+    expect(ink).not.toBe(resourceMarkDataUri('furs', '#654321'));
+    expect(ink).not.toBe(resourceMarkDataUri('deer', '#123456'));
+    expect(decodeURIComponent(ink)).toContain('fill="#123456"');
   });
 
-  /**
-   * The provenance bookkeeping, which is the half of this set that can go
-   * quietly wrong.
-   *
-   * Nothing on screen changes when a vendored `d` string is "tidied up", and
-   * once it has been, the row no longer matches the source anybody would check
-   * it against — so what is pinned is the *shape of a credit* rather than the
-   * pixels. Every row carries one now (it used to be present on nine and absent
-   * on thirty-two, which made "who drew this" unanswerable for most of the
-   * table), and it is one of exactly two sentences: somebody's icon under its
-   * licence, or ours under Tabler's geometry.
-   */
-  describe('where each drawing came from', () => {
-    const CREDITS = /^(Tabler Icons `[a-z-]+` \(MIT\)|drawn for this project \(CC0\), in Tabler’s geometry)$/;
+  it('credits each original or licensed drawing', () => {
+    for (const id of RESOURCE_IDS) {
+      expect(resourceMark(id)!.credit, id).toMatch(/^(Original artwork for Magister Ludi|.+ \((MIT|ISC|CC0)\))$/);
+    }
+  });
 
-    it('gives every mark a credit, in one of the two sentences', () => {
-      for (const id of RESOURCE_IDS) {
-        expect(resourceMark(id)!.credit, id).toMatch(CREDITS);
-      }
-    });
-
-    it('is mostly somebody else’s hand, and says which rows are not', () => {
-      const ported = RESOURCE_IDS.filter((id) => resourceMark(id)!.credit.startsWith('Tabler'));
-      const drawn = RESOURCE_IDS.filter((id) => !resourceMark(id)!.credit.startsWith('Tabler'));
-      // Both halves are non-empty on purpose: a table that had gone all-Tabler
-      // would have bent a metaphor past breaking somewhere (there is no bison
-      // and no oxhide ingot in any icon set), and one that had gone all-ours
-      // would be the hand this pass took the set *away* from.
-      expect(ported.length).toBeGreaterThan(RESOURCE_IDS.length / 3);
-      expect(drawn.length).toBeGreaterThan(0);
-      expect(ported.length + drawn.length).toBe(RESOURCE_IDS.length);
-    });
-
-    /**
-     * The print inset, and why it is one number for the whole table now.
-     *
-     * A 24-unit drawing reaches about 83% of its box where a house 64-unit one
-     * reaches about 78%, so a mark printed at the nominal size the house set was
-     * printed at lands on the roundel's rim. This used to apply to nine rows and
-     * is now the set's own; `YIELD_MARK_SCALE` is the same number for the same
-     * reason one set over, which is what keeps a resource roundel and a yield
-     * disc the same optical size on one hex.
-     */
-    it('insets the whole set the way the yield voices are inset', () => {
-      expect(RESOURCE_MARK_SCALE).toBeLessThan(1);
-      expect(Math.abs(RESOURCE_MARK_SCALE - YIELD_MARK_SCALE)).toBeLessThan(0.05);
-    });
+  it('leaves room inside the frame on the same scale as the yield icons', () => {
+    expect(RESOURCE_MARK_SCALE).toBeLessThan(1);
+    expect(Math.abs(RESOURCE_MARK_SCALE - YIELD_MARK_SCALE)).toBeLessThan(0.05);
   });
 });

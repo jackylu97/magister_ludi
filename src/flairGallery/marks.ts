@@ -52,7 +52,7 @@ import {
   MARK_BOX,
   MARK_STROKE,
   RESOURCE_MARKS,
-  RESOURCE_MARK_STROKE,
+  RESOURCE_MARK_BOX,
   markSvg,
   resourceMarkDataUri,
 } from '../art/resourceMarks';
@@ -311,26 +311,14 @@ function lineFamily(into: HTMLElement): void {
   }
 }
 
-/**
- * The resource marks, which as of the one-hand pass are **one family on one
- * grid** — and the page says where every single drawing came from.
- *
- * They used to be two hands under one weight (thirty-two of ours on the house
- * 64, nine Tabler ports on upstream's 24), which is what the user read off the
- * board: a shared weight is not a shared hand. All forty-one are on the badge
- * roster's 24-unit grid at its 2.75 now, some vendored and some drawn here in
- * that geometry, and `ResourceMark.credit` says which for every row — so the
- * split is read off the marks rather than listed here, and moving a row from one
- * column to the other is an edit to `resourceMarks.ts` alone.
- */
+/** Use the same masks and descriptions as the game. */
 function resourceFamily(into: HTMLElement): void {
   const ids = Object.keys(RESOURCE_MARKS);
-  const ported = ids.filter((id) => RESOURCE_MARKS[id]!.credit.startsWith('Tabler')).length;
   const grid = markGrid(
     block(
       into,
       `Resources — src/art/resourceMarks.ts (${ids.length})`,
-      `One hand, one grid: all ${ids.length} on Tabler's 24-unit box at weight ${RESOURCE_MARK_STROKE} — ${ported} vendored from Tabler (MIT), ${ids.length - ported} drawn here in that geometry where no icon set has the thing. The badges and the six yield voices are the same box at the same weight; the house 64 at ${MARK_STROKE} is the *other* families below. Printed on the tile roundels, in the readout, the ledgers and the resource lens.`,
+      `The board pins and text share these ${RESOURCE_MARK_BOX}-unit silhouettes. Open areas show the paper or the panel behind each mark.`,
     ),
   );
   for (const id of ids) {

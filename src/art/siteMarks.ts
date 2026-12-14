@@ -4,15 +4,9 @@
  *
  * Why a second file rather than two more rows over there
  * -----------------------------------------------------
- * The house drawing language is shared and deliberately so — `MARK_BOX`,
- * `MARK_STROKE`, `ink` and `solid`, and every silhouette helper come from
- * `resourceMarks.ts`, which is where that language lives. The *resource* table
- * itself no longer speaks it: since the one-hand pass (2026-08-27) all forty-one
- * resource marks are on Tabler's 24-unit box at 2.75, because a resource mark is
- * read at twelve pixels on a hex. A site marker is read on its own hex tablet
- * with nothing competing, so it stays where the heraldry and the card lines are —
- * 64 units is the right grid for a drawing that is allowed detail, and
- * `public/sprites/CREDITS.md` records the split.
+ * Site and resource marks share the drawing helpers in `resourceMarks.ts`.
+ * Site marks use the 64-unit heraldry grid. Resources use filled silhouettes
+ * on a 24-unit grid to stay readable inside their smaller frames.
  *
  * What is *not* shared, and never was, is the thing being drawn. A resource mark names a commodity: something the ground
  * carries, that a citizen works, that shows up in a yield. A site mark names an

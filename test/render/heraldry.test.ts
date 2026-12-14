@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { pathPoints } from './markPaths';
 
 import {
   HERALDRY_IDS,
@@ -53,78 +54,6 @@ describe('the charges are one hand with the rest of the marks', () => {
       for (const path of mark.paths) expect(path.d.length, id).toBeGreaterThan(0);
     }
   });
-
-  /**
-   * Every point a stroke passes through, inside the 64 × 64 grid.
-   *
-   * The failure this catches is invisible in code review and obvious on the
-   * board: a path that runs past the box is clipped by its atlas cell, so a stag
-   * loses an antler at one zoom and keeps it at another. Checked by walking the
-   * path data rather than by rasterising, because a canvas is not available here
-   * and the numbers are the thing being got right.
-   *
-   * `pathPoints` is deliberately a *walker* and not a regex over every number in
-   * the string, which is the obvious version and is wrong: an arc's `rx`, its
-   * flags and a relative segment's deltas are not coordinates, and a `-4.8`
-   * meaning "eight tenths of the way back round this circle" would fail a bounds
-   * check it has nothing to do with.
-   *
-   * It is an approximation in one stated direction — it records the points a
-   * path is *pinned* to (its nodes and its Bézier handles) rather than solving
-   * for the extremes of the curves between them, so a circle's top and a
-   * crescent's belly are bounded only by the handles either side of them. That
-   * is enough for what this is for: a mark that overruns the grid does so by a
-   * node, because the nodes are what a person types.
-   */
-  function pathPoints(d: string): { x: number; y: number }[] {
-    const points: { x: number; y: number }[] = [];
-    let x = 0;
-    let y = 0;
-    // One command letter and the run of numbers after it.
-    for (const [, letter, args] of d.matchAll(/([MLCQAHVZmlcqahvz])([^MLCQAHVZmlcqahvz]*)/g)) {
-      const n = (args ?? '').match(/-?\d*\.?\d+/g)?.map(Number) ?? [];
-      switch (letter) {
-        case 'M':
-        case 'L':
-        case 'C':
-        case 'Q':
-          // Every pair is an absolute point — the Bézier handles included, which
-          // is conservative and is what makes the approximation above safe.
-          for (let i = 0; i + 1 < n.length; i += 2) {
-            x = n[i]!;
-            y = n[i + 1]!;
-            points.push({ x, y });
-          }
-          break;
-        case 'H':
-          for (const value of n) x = value;
-          points.push({ x, y });
-          break;
-        case 'V':
-          for (const value of n) y = value;
-          points.push({ x, y });
-          break;
-        case 'A':
-          // rx ry rotation large-arc sweep x y — only the last pair is a point.
-          for (let i = 0; i + 6 < n.length; i += 7) {
-            x = n[i + 5]!;
-            y = n[i + 6]!;
-            points.push({ x, y });
-          }
-          break;
-        case 'a':
-          for (let i = 0; i + 6 < n.length; i += 7) {
-            x += n[i + 5]!;
-            y += n[i + 6]!;
-            points.push({ x, y });
-          }
-          break;
-        default:
-          break;
-      }
-    }
-    return points;
-  }
 
   it('keeps every stroke inside the grid', () => {
     const margin = MARK_STROKE / 2;

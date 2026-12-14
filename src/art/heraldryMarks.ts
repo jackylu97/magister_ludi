@@ -1,6 +1,5 @@
 /**
- * The heraldic charges: twelve drawn marks, one per seat, in the same hand and
- * on the same grid as `resourceMarks.ts`.
+ * The heraldic charges use the shared 64-unit grid.
  *
  * Why a seat needs one
  * -------------------
@@ -306,8 +305,7 @@ export function heraldryFor(playerIndex: number, charge?: string, leader?: strin
 /**
  * One charge as a standalone SVG document, inked in `color`.
  *
- * `resourceMarkSvg`'s sibling, through the same emitter (`markSvg`) on the same
- * grid at the same weight — which is the whole of why the two sets are one hand.
+ * Uses the same SVG writer as the 24-unit resource silhouettes.
  */
 export function heraldryMarkSvg(id: HeraldryId, color = '#000'): string {
   return markSvg(heraldryMark(id).paths, MARK_BOX, MARK_STROKE, color);

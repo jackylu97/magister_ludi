@@ -1,7 +1,5 @@
 /**
- * The drawn Statecraft marks: one ink pictogram per archetype **line**, and one
- * per **slot type**, in the same hand and on the same grid as
- * `resourceMarks.ts`.
+ * Statecraft marks use the shared 64-unit grid for lines and slot types.
  *
  * Why drawn rather than the emoji the design pass suggested
  * ---------------------------------------------------------
@@ -250,7 +248,7 @@ export const CARD_LINE_MARKS: Readonly<Record<AnyCardLine, LineMark>> = {
  * `docs/six-decks-first-cut.md`'s six identities and no second source. Four of
  * the six were drawn twice, because the obvious mark was already somebody's —
  * this set has to be unique against the seven threads, the three slot ghosts,
- * the four dock buttons, the meters and the forty-one resources:
+ * the four dock buttons, the meters and the resources:
  *
  *   · **Dominion** — recruiting, positioning and using military units. Crossed
  *     spears rather than the sword the slot ghost owns: a sword is one duel and

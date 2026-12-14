@@ -1522,7 +1522,7 @@
       "badgeTrim": 0.07,
       "shield": true,
       "markScale": 0.92,
-      "shieldMarkScale": 0.84,
+      "shieldMarkScale": 0.97,
       "shieldMarkLift": 0.03
     },
     "idle": {

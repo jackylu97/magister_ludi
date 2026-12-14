@@ -1655,14 +1655,8 @@ function drawResourceCell(
     );
     return;
   }
-  // One grid, one weight, one print size for all forty-one — the whole table is
-  // on upstream's 24-unit box now (see the module docblock in `resourceMarks.ts`),
-  // so there is no per-mark lookup left to get wrong. The inset is
-  // `RESOURCE_MARK_SCALE`, which reconciles a 24-unit drawing's reach with the
-  // roundel's rim exactly as `YIELD_MARK_SCALE` does one set over.
-  // The visual test's pins (2026-11-13): every mark stands a little back from
-  // its rim, and a mark on the shield is smaller again and set a little above
-  // the middle, because the shield narrows to its point.
+  // The shield tapers near its point. Lift the drawing slightly to keep
+  // the lower corners of the silhouette inside the frame.
   const pinMarks = VIEW3D.visualTest.northStar ? VIEW3D.visualTest.pins : null;
   const onShield = !!pinMarks?.shield && ICONS.resourceKinds[resourceDef(id).kind].shape === 'shield';
   const markScale = pinMarks ? pinMarks.markScale * (onShield ? pinMarks.shieldMarkScale : 1) : 1;
