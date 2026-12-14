@@ -2,13 +2,14 @@ import * as T from 'three';
 import {daylightPresets} from './daylightPresets.js';
 import {LIGHT_GLSL,LIGHT_UNIFORMS,SEA_LIGHT_GLSL,shareUniforms} from '../render3d/visualTestLook';
 import {VIEW3D} from '../render3d/lookData';
+import {installLeafPaint,leafLight} from './leafPaint.js';
 
 // Preserve the same geometry, texture inputs and actual cast-shadow map in
 // both treatments. Painted shading uses three colour families, independent
 // of exposure and physical specular response.
 // The paper's tooth on the ground (the user, 2026-11-13: make the paper-like texture "slightly more pronounced for the terrain"). Things that stand on the ground keep the plain amount.
 const TERRAIN_PAPER=VIEW3D.visualTest.northStar?VIEW3D.visualTest.paper.terrain:1;
-export function createPainterlyStyle(renderer,lighting,grain) {
+export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
  const materials=new Set(),paperAmount={value:.28};let painted=true;
  const uniforms={};
  const parameters={Sun:['sun',3],Water:['water',3],Fill:['fill',3],FillLift:['fillLift',3],
@@ -29,11 +30,13 @@ export function createPainterlyStyle(renderer,lighting,grain) {
   if(materials.has(material))return material;
   materials.add(material);
   const leaves=!!material.userData.paintedLeaves,details=!!material.userData.paintedDetails;
+  const canopy=leaves&&!!leafTexture;
   const original=material.onBeforeCompile,cacheKey=material.customProgramCacheKey.bind(material);
   const baseKey=cacheKey();
   material.onBeforeCompile=shader=>{
    original.call(material,shader,renderer);
    if(!painted)return;
+   if(canopy)installLeafPaint(shader,leafTexture);
    shader.uniforms.paintGrain={value:grain};
    shader.uniforms.paintPaperAmount=paperAmount;
    Object.assign(shader.uniforms,uniforms);shareUniforms(shader,LIGHT_UNIFORMS);
@@ -84,6 +87,7 @@ export function createPainterlyStyle(renderer,lighting,grain) {
      facePaint=mix(facePaint,bounce,.26);
      castPaint=mix(castPaint,bounce,.54);
      visible=mix(.21,1.,visible);`:''}
+     ${canopy?leafLight:''}
      // Project onto the dominant surface plane, in world units. Grain is
      // attached to the land/props and naturally filters away as we zoom out.
      vec3 paintNormal=abs(cross(dFdx(paintPosition),dFdy(paintPosition)));
@@ -98,8 +102,9 @@ export function createPainterlyStyle(renderer,lighting,grain) {
      vec3 outgoingLight=mix(castPaint,facePaint,visible)*(1.0+tooth*paintPaperAmount*${water?'.35':leaves?'3.4':details?'2.1':terrain?TERRAIN_PAPER.toFixed(2):'1.0'});
      ${leaves||details?`float daub=texture2D(paintGrain,paperUv*vec2(.275,.46)).r-.543;
      float flecks=smoothstep(.012,.056,daub+(paper-.543)*.49);
-     outgoingLight*=1.+clamp(daub*${leaves?'3.7':'1.75'},-.095,.095);
-     outgoingLight+=vec3(.069,.056,.012)*flecks*(.4+.6*light)*${leaves?'1.0':'.43'};`:''}
+     float paperWeight=${canopy?'1.-.88*crown.w':'1.'};
+     outgoingLight*=1.+clamp(daub*${leaves?'3.7':'1.75'},-.095,.095)*paperWeight;
+     outgoingLight+=vec3(.069,.056,.012)*flecks*(.4+.6*light)*${leaves?'1.0':'.43'}*paperWeight;`:''}
      ${terrain||water||leaves?'':LIGHT_GLSL.rim}
      ${water?SEA_LIGHT_GLSL:''}
      // A gentle highlight shoulder preserves amber hues on pale sand/stone
@@ -111,7 +116,7 @@ export function createPainterlyStyle(renderer,lighting,grain) {
      }
    `);
   };
-  material.customProgramCacheKey=()=>`${baseKey}:painted-v12:${water}:${terrain}:${painted}:${leaves}:${details}`;
+  material.customProgramCacheKey=()=>`${baseKey}:painted-v13:${water}:${terrain}:${painted}:${leaves}:${details}:${canopy}`;
   return material;
  }
  function setPainted(value){

@@ -4,6 +4,7 @@ import {terrainColors} from '../terrainStudy/terrainPigment.js';
 import {loadVegetation} from '../terrainStudy/vegetation.js';
 import {createLighting} from '../terrainStudy/lighting.js';
 import {createPainterlyStyle} from '../terrainStudy/painterly.js';
+import {leafPrint} from '../terrainStudy/leafPaint.js';
 import {daylightPresets} from '../terrainStudy/daylightPresets.js';
 import {separatePaintedShadows,createCounterShadows,staticShadowSize,installShadowTarget} from './paintedShadows.js';
 import {createShadowWrap} from './paintedShadowWrap.js';
@@ -110,7 +111,7 @@ const featureMaterials={shrub:mat('#678447'),stone:mat('#c09e73'),fertile:mat('#
 
  // All asset loading finished above, before the live renderer's lighting changes.
  lighting=createLighting(renderer,scene,camera,{unitStencil:true});
- const style=createPainterlyStyle(renderer,lighting,paintTexture);
+ const style=createPainterlyStyle(renderer,lighting,paintTexture,own(leafPrint()));
  const register=(material,options={})=>style.register(material,options);
  const shadowKnobs=VIEW3D.painted.shadows;
  // The canonical-period lookup is NOT installed here. Registration would be
