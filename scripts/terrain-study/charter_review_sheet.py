@@ -1,5 +1,6 @@
 """Lay out the unmodified Blender tile proofs from --charter-studies --pictures."""
 from pathlib import Path
+import sys
 from tempfile import gettempdir
 
 from PIL import Image, ImageDraw, ImageFont
@@ -59,7 +60,16 @@ def sheet(filename, title, byline, rows, cols, width):
     page.save(STUDY / filename, quality=94, subsampling=0)
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and '--countryside' in sys.argv:
+    STUDY = STUDY.with_name('countryside-studies')
+    PROOFS = PROOFS.with_name('magister-countryside-review')
+    sheet('review.jpg', 'The countryside', 'MAGISTER LUDI    /    MODEL STUDIES', [
+        [('vineyard', 'Wine plantation', 'Vines on trellises'), ('cotton', 'Cotton plantation', 'Cotton bolls'),
+         ('camp', 'Hunting camp', 'Canvas shelter and drying rack')],
+        [('mine', 'Mine', 'Timber supports and ore'), ('quarry', 'Quarry', 'Limestone terraces'),
+         ('mountain', 'Mountain', 'Snow line and foothills')],
+    ], 3, 434)
+elif __name__ == '__main__':
     sheet('new-models.jpg', 'Five new works', 'MAGISTER LUDI    /    CHARTER STUDIES',
           [WORKS[:3], [WORKS[3], WORKS[8]]], 3, 516)
     sheet('review.jpg', 'Charter improvements', 'MAGISTER LUDI    /    16 MODEL STUDIES',
