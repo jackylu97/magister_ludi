@@ -1593,7 +1593,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "The receipt was worth as much as the coin, and weighed less.",
-      "text": "Towns with a gold building gain +1 gold for every 100 gold in your treasury.",
+      "text": "Towns with a gold building gain +1 science for every 100 gold in your treasury.",
       "effects": [
         {
           "kind": "pays",
@@ -1601,7 +1601,7 @@
           "basis": "count",
           "count": "bankedGold",
           "per": 100,
-          "to": "gold",
+          "to": "science",
           "amount": 1,
           "scope": {
             "test": "buildingsOfCategory",
@@ -3650,7 +3650,6 @@
     },
     "smallDominionTheGeneralStaff": {
       "name": "The General Staff",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -3681,11 +3680,11 @@
           "family": "general"
         }
       ],
+      "small": true,
       "replaces": "dominionTheGeneralStaff"
     },
     "smallDrillManuals": {
       "name": "The Training Cadre",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -3705,11 +3704,11 @@
           "rank": "veteran"
         }
       ],
+      "small": true,
       "replaces": "drillManuals"
     },
     "smallConsecratedLabor": {
       "name": "Consecrated Labor",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -3743,11 +3742,11 @@
           }
         }
       ],
+      "small": true,
       "replaces": "consecratedLabor"
     },
     "smallTheGiftsOfTheFaithful": {
       "name": "The Gifts of the Faithful",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -3778,11 +3777,11 @@
         }
       ],
       "note": "A town must already have a Shrine before it can buy either kind of building.",
+      "small": true,
       "replaces": "theGiftsOfTheFaithful"
     },
     "smallTheShrineGuards": {
       "name": "The Shrine Guards",
-      "small": true,
       "decks": [
         "dominion",
         "devotion"
@@ -3806,11 +3805,11 @@
           }
         }
       ],
+      "small": true,
       "replaces": "theShrineGuards"
     },
     "smallTheRitesCommonwealth": {
       "name": "The Rites Commonwealth",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -3826,6 +3825,7 @@
           "rule": "capitalRiteOverRealm"
         }
       ],
+      "small": true,
       "replaces": "theRitesCommonwealth"
     }
   }
