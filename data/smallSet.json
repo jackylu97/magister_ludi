@@ -1850,6 +1850,182 @@
       "text": "Your empire gains +1 science and +1 culture for each building you have bought.",
       "small": true,
       "replaces": "theClothHalls"
+    },
+    "theJubileeYear": {
+      "name": "The Jubilee Year",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 4,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "The roads to the city were full for a year.",
+      "text": "Your rites pay twice.",
+      "effects": [
+        {
+          "kind": "metaRule",
+          "rule": "ritesCountTwice",
+          "value": 2
+        }
+      ]
+    },
+    "theTempleBanks": {
+      "name": "The Temple Banks",
+      "small": true,
+      "decks": [
+        "commerce",
+        "devotion"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "economic",
+      "flavor": "The god kept the deposits, and the priests kept the books.",
+      "text": "Your faith buildings count as gold buildings for your cards, and your gold buildings count as faith buildings.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "faithAndGoldBuildingsPair"
+        }
+      ]
+    },
+    "thePilgrimRoads": {
+      "name": "The Pilgrim Roads",
+      "small": true,
+      "decks": [
+        "expansionist",
+        "devotion"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The pilgrims wore the path before anyone paved it.",
+      "text": "Your towns that follow your religion count as joined to your capital by road for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "faithfulTownsCountAsConnected"
+        }
+      ]
+    },
+    "theEngineersCorps": {
+      "name": "The Engineers' Corps",
+      "small": true,
+      "decks": [
+        "expansionist",
+        "scientific"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "The water ran downhill for forty miles, by one part in three thousand.",
+      "text": "Your public works count as science buildings for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "publicWorksCountAsScience"
+        }
+      ]
+    },
+    "theResettlement": {
+      "name": "The Resettlement",
+      "small": true,
+      "decks": [
+        "dominion",
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "Families from the old provinces were given the empty houses.",
+      "text": "Towns you captured count as towns you founded for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "capturedCountAsFounded"
+        }
+      ]
+    },
+    "theMilitaryTreatises": {
+      "name": "The Military Treatises",
+      "small": true,
+      "decks": [
+        "dominion",
+        "scientific"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "military",
+      "flavor": "The officers were examined on the book before they were given a command.",
+      "text": "Your military buildings count as science buildings for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "militaryBuildingsCountAsScience"
+        }
+      ]
+    },
+    "theTwiceToldCharter": {
+      "name": "The Twice-Told Charter",
+      "small": true,
+      "decks": [],
+      "band": 4,
+      "line": "none",
+      "rarity": "rare",
+      "type": "wildcard",
+      "flavor": "The new king granted again what the old king had granted.",
+      "text": "The lasting rewards of your commissions apply twice.",
+      "effects": [
+        {
+          "kind": "metaRule",
+          "rule": "commissionsCountTwice",
+          "value": 2
+        }
+      ]
+    },
+    "theArteDiCalimala": {
+      "name": "The Arte di Calimala",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 4,
+      "line": "none",
+      "rarity": "rare",
+      "type": "economic",
+      "flavor": "The guild finished foreign cloth and sold it back at twice the price.",
+      "text": "Your gold buildings count twice for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "goldBuildingsCountTwice"
+        }
+      ]
+    },
+    "theGoldFlorin": {
+      "name": "The Gold Florin",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 4,
+      "line": "none",
+      "rarity": "rare",
+      "type": "economic",
+      "flavor": "The coin was taken at its face in every port.",
+      "text": "Your treasury counts as twice its size for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "treasuryCountsTwice"
+        }
+      ]
     }
   }
 }

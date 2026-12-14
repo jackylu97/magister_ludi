@@ -425,6 +425,7 @@ const MOVED_READERS: Record<string, string> = {
   'routeYields.ts › routeLinesBetween': 'the buildings a caravan counts',
   'statecraft/evaluator.ts › cityBuildingEffects': 'the building\'s own effects (a `liveEffects` source)',
   'statecraft/evaluator.ts › buildingsOfCategoryIn': 'the `buildingsOfCategory` scope and count',
+  'statecraft/evaluator.ts › countsAsBuildings': 'the buildings a small-set rule counts as another category',
   'statecraft/evaluator.ts › cityScopeAdmits': '`hasBuilding` and `hasBuildingYielding`',
   'statecraft/evaluator.ts › rawCountOf':
     '`buildingsOfKind`, `buildingsInCity`, `buildingsOfCategories`, `defensiveBuildings`, `distinctBuildingCategories`, `publicWorks`, `buildingsSupplying`',

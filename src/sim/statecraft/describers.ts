@@ -4391,6 +4391,19 @@ function describeEffect(
         });
         return;
       }
+      if (effect.rule === 'commissionsCountTwice') {
+        out.push({
+          text:
+            effect.value === 2
+              ? 'the lasting rewards of your commissions apply twice'
+              : `the lasting rewards of your commissions apply ${effect.value} times`,
+        });
+        return;
+      }
+      if (effect.rule === 'ritesCountTwice') {
+        out.push({ text: effect.value === 2 ? 'your rites pay twice' : `your rites pay ${effect.value} times` });
+        return;
+      }
       // The Union of Lublin (batch DT9). The value says nothing.
       if (effect.rule === 'governmentsOfTier') {
         out.push({ text: 'you also gain the abilities of the other two governments of your tier' });
@@ -8686,6 +8699,13 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   convertCapturedTown: 'each town you capture converts to your religion',
   holySitesCountAsAcademies: `your cards count ${ref('improvement', 'holySite', 'Holy Sites')} as ${ref('improvement', 'academy', 'Academies')} and ${ref('improvement', 'academy', 'Academies')} as ${ref('improvement', 'holySite', 'Holy Sites')}`,
   empireBuildingCountsAsWonderCompletion: 'your cards count completing an empire building as completing a wonder',
+  faithAndGoldBuildingsPair: 'your cards count faith buildings as gold buildings and gold buildings as faith buildings',
+  publicWorksCountAsScience: 'your cards count public works as science buildings',
+  militaryBuildingsCountAsScience: 'your cards count military buildings as science buildings',
+  goldBuildingsCountTwice: 'your cards count each gold building twice',
+  treasuryCountsTwice: 'your cards count your treasury as twice its size',
+  faithfulTownsCountAsConnected: 'your cards count your towns that follow your religion as joined to your capital by road',
+  capturedCountAsFounded: 'your cards count towns you captured as towns you founded',
   doubleCapturedDestinationRoutes: 'your trade routes to a town you captured pay twice their normal yields',
   homeRoutesPayOrigin:
     'your trade routes between your own cities also pay the city they leave everything they pay the city they reach',

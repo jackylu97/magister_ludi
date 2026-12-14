@@ -1075,10 +1075,19 @@ function buildLiveEffects(state: GameState, playerId: number): LiveCardEffect[] 
       if (grant.grant === 'effects' && grant.turns === undefined) push(id, CLASS_WORD.order, grant.effects);
     }
   }
+  // The Twice-Told Charter (small set): each lasting reward is read as many
+  // times as the law says, by the mechanism The Immortals uses for legacies.
+  const commissionsAgain = metaReadings(list, 'commissionsCountTwice');
   for (const met of sc.commissionsFulfilled ?? []) {
     if (!isOrderId(met.card)) continue;
     for (const reward of orderDef(met.card).commission?.reward ?? []) {
-      if (reward.lasting !== undefined) push(met.card, CLASS_WORD.order, reward.lasting);
+      if (reward.lasting === undefined) continue;
+      push(met.card, CLASS_WORD.order, reward.lasting);
+      if (commissionsAgain === null) continue;
+      const label = `${CLASS_WORD.order} · ${orderDef(met.card).name} · ${anyCardDef(commissionsAgain.card).name}`;
+      for (let reading = 1; reading < commissionsAgain.times; reading++) {
+        readAgain(state, playerId, list, met.card, label, reward.lasting);
+      }
     }
   }
   // **The eighth source**: what the empire itself is carrying that runs out —
@@ -1758,9 +1767,22 @@ function cityLocalReading(state: GameState, city: City): LiveReading | undefined
 }
 
 function buildCityLocalEffects(state: GameState, city: City): LiveCardEffect[] {
+  // The Jubilee Year (small set): each effect of a rite the town keeps is read
+  // as many times as the law says. Other timed effects on the town are not.
+  const timed = timedLive(state, city.ownerId, city);
+  const ritesAgain = timed.some((entry) => isRiteId(entry.card))
+    ? metaReadings(liveEffects(state, city.ownerId), 'ritesCountTwice')
+    : null;
+  const again: LiveCardEffect[] = [];
+  if (ritesAgain !== null) {
+    for (let reading = 1; reading < ritesAgain.times; reading++) {
+      for (const entry of timed) if (isRiteId(entry.card)) again.push(entry);
+    }
+  }
   return [
     ...cityBuildingEffects(state, city),
-    ...timedLive(state, city.ownerId, city),
+    ...timed,
+    ...again,
     ...followerBeliefEffects(state, city),
     ...consecrationEffects(state, city),
     ...(city.buildingRelics ?? []).map((relic): LiveCardEffect => ({
@@ -2607,7 +2629,37 @@ function buildingsOfCategoryIn(state: GameState, city: City, category: BuildingC
   for (const id of townBuildings(state, city)) {
     if ((!excludeWonders || !isWonder(id)) && buildingDef(id).category === category) here += 1;
   }
-  return here;
+  return here + countsAsBuildings(state, city, category, here);
+}
+
+/**
+ * How many more buildings of a category a town counts for its owner's cards,
+ * under the "counts as" and "counts twice" rules of the small playtest set.
+ * Asked by the category count above and by the `buildingsSupplying` count, so
+ * the two agree. `plain` is the count before these rules.
+ *
+ * - `faithAndGoldBuildingsPair`: a faith building counts as a gold building,
+ *   and a gold building as a faith building.
+ * - `publicWorksCountAsScience` and `militaryBuildingsCountAsScience`: each
+ *   such building that is not a science building counts as one.
+ * - `goldBuildingsCountTwice`: the gold count is doubled, after the pairing.
+ */
+function countsAsBuildings(state: GameState, city: City, category: BuildingCategory | CityYieldKey, plain: number): number {
+  if (category !== 'gold' && category !== 'faith' && category !== 'science') return 0;
+  const owner = city.ownerId;
+  const ofCategory = (wanted: BuildingCategory): number =>
+    townBuildings(state, city).filter((id) => buildingDef(id).category === wanted).length;
+  let extra = 0;
+  if (category === 'science') {
+    if (cardBehaviorRule(state, owner, 'publicWorksCountAsScience')) {
+      extra += townBuildings(state, city).filter((id) => isPublicWork(id) && buildingDef(id).category !== 'science').length;
+    }
+    if (cardBehaviorRule(state, owner, 'militaryBuildingsCountAsScience')) extra += ofCategory('military');
+    return extra;
+  }
+  if (cardBehaviorRule(state, owner, 'faithAndGoldBuildingsPair')) extra += ofCategory(category === 'gold' ? 'faith' : 'gold');
+  if (category === 'gold' && cardBehaviorRule(state, owner, 'goldBuildingsCountTwice')) extra += plain + extra;
+  return extra;
 }
 
 /**
@@ -2965,7 +3017,12 @@ export function cityScopeAdmits(
       // The gold ledger's own fill, asked of the same board (`roads.ts`, the
       // leaf both readers can see). The capital is what the others are joined
       // *to*, so it is never in the list and never admits — see the scope.
-      return connectedCityIds(state, city.ownerId).includes(city.id);
+      if (connectedCityIds(state, city.ownerId).includes(city.id)) return true;
+      // The Pilgrim Roads (small set): a town that follows its owner's religion
+      // counts as joined, for cards only. The capital still never admits.
+      if (!cardBehaviorRule(state, city.ownerId, 'faithfulTownsCountAsConnected')) return false;
+      if (capitalCityOf(state, city.ownerId)?.id === city.id) return false;
+      return cityScopeAdmits(state, city, { test: 'ownersFaith', keeps: true });
     }
     case 'notConnected':
       // All Roads Lead to Rome (batch DT6). The capital is what the others are
@@ -3683,7 +3740,9 @@ function rawCountOf(
     case 'bankedFaith':
       return Math.max(0, Math.floor(playerById(state, playerId)?.faithPool ?? 0));
     case 'bankedGold':
-      return Math.max(0, Math.floor(playerById(state, playerId)?.gold ?? 0));
+      // The Gold Florin (small set): the treasury counts as twice its size.
+      return Math.max(0, Math.floor(playerById(state, playerId)?.gold ?? 0)) *
+        (cardBehaviorRule(state, playerId, 'treasuryCountsTwice') ? 2 : 1);
     case 'visibleCamps': {
       let total = 0;
       for (const camp of state.camps) {
@@ -3726,7 +3785,7 @@ function rawCountOf(
         for (const id of townBuildings(state, town)) {
           if (buildingSuppliesFrom(state, town, id, voice, readPayments)) found += 1;
         }
-        return found;
+        return found + countsAsBuildings(state, town, voice, found);
       };
       if (effect.within === 'city') return city ? here(city) : 0;
       let total = 0;
@@ -4480,8 +4539,12 @@ function rawCountOf(
     // Expansionist batch E2, The Book of Settlements: the towns this empire has
     // founded, its first included. A record, for `citiesCaptured`' reason: a
     // town lost or razed leaves nothing on the board to say who founded it.
-    case 'citiesFounded':
-      return Math.max(0, Math.floor(playerById(state, playerId)?.citiesFounded ?? 0));
+    case 'citiesFounded': {
+      const founded = Math.max(0, Math.floor(playerById(state, playerId)?.citiesFounded ?? 0));
+      // The Resettlement (small set): a captured town the seat holds counts as founded.
+      if (!cardBehaviorRule(state, playerId, 'capturedCountAsFounded')) return founded;
+      return founded + state.cities.filter((town) => town.ownerId === playerId && town.captured).length;
+    }
     case 'citiesAdmitted': {
       // Expansionist batch E2: the towns a scope admits (The Land's Great Work,
       // The Great Aqueducts, The Imperial Highways). Founding order, through

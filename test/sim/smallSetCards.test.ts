@@ -169,3 +169,64 @@ describe('small set cards pay what they say', () => {
     expect(hexPays(state, farm!, 'theHarvestFestivals').food).toBe(0);
   });
 });
+
+describe('the rule cards of the small set', () => {
+  it('The Arte di Calimala counts each gold building twice for a card', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    addBuilding(state, city, 'market');
+    refreshCityDerived(state, city);
+    slot(state, 0, 'theLiveryHalls');
+    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(2);
+    slot(state, 0, 'theArteDiCalimala');
+    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(4);
+  });
+
+  it('The Temple Banks counts a Shrine as a gold building, and doubles with The Arte di Calimala', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    addBuilding(state, city, 'market');
+    addBuilding(state, city, 'shrine');
+    refreshCityDerived(state, city);
+    slot(state, 0, 'theLiveryHalls');
+    slot(state, 0, 'theTempleBanks');
+    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(4);
+    slot(state, 0, 'theArteDiCalimala');
+    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(8);
+  });
+
+  it('The Military Treatises counts a Barracks as a science building', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    addBuilding(state, city, 'barracks');
+    refreshCityDerived(state, city);
+    slot(state, 0, 'theGuildHalls');
+    const before = townPays(state, city, 'theGuildHalls', 'production');
+    slot(state, 0, 'theMilitaryTreatises');
+    expect(townPays(state, city, 'theGuildHalls', 'production') - before).toBe(2);
+  });
+
+  it('The Gold Florin doubles what a treasury card reads', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    playerById(state, 0)!.gold = 80;
+    slot(state, 0, 'smallTheNestEgg');
+    expect(townPays(state, city, 'smallTheNestEgg', 'culture')).toBe(2);
+    slot(state, 0, 'theGoldFlorin');
+    expect(townPays(state, city, 'smallTheNestEgg', 'culture')).toBe(4);
+  });
+
+  it('The Twice-Told Charter reads the lasting reward of a fulfilled commission twice', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    addBuilding(state, city, 'market');
+    refreshCityDerived(state, city);
+    const sc = playerById(state, 0)!.statecraft;
+    sc.orders.push('commissionTheHanseTowns');
+    sc.commissionsFulfilled = [...(sc.commissionsFulfilled ?? []), { card: 'commissionTheHanseTowns', turn: state.turn }];
+    bumpRevision(state);
+    expect(townPays(state, city, 'commissionTheHanseTowns', 'culture')).toBe(2);
+    slot(state, 0, 'theTwiceToldCharter');
+    expect(townPays(state, city, 'commissionTheHanseTowns', 'culture')).toBe(4);
+  });
+});

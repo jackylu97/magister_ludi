@@ -3031,6 +3031,14 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'workMountains':
     case 'widerWaterReach':
       return townsAdmitting(ctx, effect.scope) * stand;
+    // The counts-as rules of the small playtest set, not priced yet.
+    case 'faithAndGoldBuildingsPair':
+    case 'publicWorksCountAsScience':
+    case 'militaryBuildingsCountAsScience':
+    case 'goldBuildingsCountTwice':
+    case 'treasuryCountsTwice':
+    case 'faithfulTownsCountAsConnected':
+    case 'capturedCountAsFounded':
     case 'widerReach':
       return stand;
     default:
@@ -5994,6 +6002,8 @@ function metaRuleBeyond(effect: Extract<CardEffect, { kind: 'metaRule' }>, ctx: 
     case 'scalersCountTwice':
     case 'sealTurns':
     case 'turnEffectRepeats':
+    case 'commissionsCountTwice':
+    case 'ritesCountTwice':
       return walkOne(effect, ctx);
     default:
       return unreadMetaRule(rule);
@@ -6174,6 +6184,13 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     // Other cards can pay these wonders immediately. The stamp already includes that income.
     case 'wondersAreWorks':
     case 'holySitesCountAsAcademies':
+    case 'faithAndGoldBuildingsPair':
+    case 'publicWorksCountAsScience':
+    case 'militaryBuildingsCountAsScience':
+    case 'goldBuildingsCountTwice':
+    case 'treasuryCountsTwice':
+    case 'faithfulTownsCountAsConnected':
+    case 'capturedCountAsFounded':
     case 'doubleCapturedDestinationRoutes':
     case 'doubleGarrisonBonus':
     case 'fieldsTended':

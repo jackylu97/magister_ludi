@@ -4665,6 +4665,16 @@ export type ActionRuleId =
  */
 export type BehaviorRuleId =
   | 'holySitesCountAsAcademies'
+  // The "counts as" and "counts twice" rules of the small playtest set
+  // (`data/smallSet.json`). Each changes what a card's count or scope reads,
+  // and none changes what a building or a town itself pays.
+  | 'faithAndGoldBuildingsPair'
+  | 'publicWorksCountAsScience'
+  | 'militaryBuildingsCountAsScience'
+  | 'goldBuildingsCountTwice'
+  | 'treasuryCountsTwice'
+  | 'faithfulTownsCountAsConnected'
+  | 'capturedCountAsFounded'
   | 'convertCapturedTown'
   | 'empireBuildingCountsAsWonderCompletion'
   | 'doubleCapturedDestinationRoutes'
@@ -5157,6 +5167,10 @@ export type BehaviorRuleId =
 
 /** A rule of **Statecraft itself** that a card rewrites. Entry XV.b's metaRule. */
 export type MetaRuleId =
+  // The small playtest set: the lasting rewards of fulfilled commissions, and
+  // the effects of a town's rites, are each read this many times.
+  | 'commissionsCountTwice'
+  | 'ritesCountTwice'
   | 'sealTurns'
   /**
    * **How many times this empire's Orders' turn effects happen** (Dominion
