@@ -7,6 +7,7 @@ import {NORTH_STAR_HERDS,NORTH_STAR_HERD_SCALE,PILLAGED_WORK_MODELS} from './nor
 import {crag} from './shapes.js';
 import {indexGeometry} from './indexGeometry.js';
 import {farmPaint,farmLayout} from './farmPaint.js';
+import {installCropPaint,setCropCoordinates} from './cropPaint.js';
 import {createLumbermillGeometry} from './lumbermillGeometry.js';
 import {createSpecialWorkGeometry} from './specialWorkGeometry.js';
 import {createObsidianGeometry} from './obsidianGeometry.js';
@@ -47,8 +48,9 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
  const special=createSpecialWorkGeometry();
  const fields=new T.MeshStandardMaterial({color:'white',vertexColors:true,roughness:.96,flatShading:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  paintedStyle.register(fields,{terrain:true});
+ if(ns)installCropPaint(fields);
  const peg=box(.026,.16,.026,'#988363'),rail=box(1,.026,.019,'#aa9674');
- const hedge=colored(new T.IcosahedronGeometry(1),'#ffffff');
+ const hedge=colored(new T.IcosahedronGeometry(1,1),'#ffffff');
  hedge.scale(1.16,.74,.68);hedge.translate(0,.36,0);
  const pointedTop=colored(new T.ConeGeometry(.022,.045,4),'#b09a72');pointedTop.rotateY(Math.PI/4);pointedTop.translate(0,.177,0);
  const shaft=box(.034,.16,.034,'#938062'),palisade=mergeGeometries([shaft,pointedTop]);shaft.dispose();pointedTop.dispose();
@@ -145,9 +147,14 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    prop(g,material,c.x+x,yOverride??(isWater(tile)?WATER_LEVEL:height(x,z)),c.z+z,scale,scale,scale,angle,tint);
   }
   function stretch(g,x,y,z,sx,sy,sz,angle=0){prop(g,material,c.x+x,y,c.z+z,sx,sy,sz,angle)}
-  function patch(polygon,color,lift=.007){
+  function fieldPatch(g,crop){
+   if(!g.attributes.position.count){g.dispose();return}
+   if(ns)setCropCoordinates(g,c,crop);
+   push(fields,g);
+  }
+  function patch(polygon,color,lift=.007,crop){
    const g=surfacePatch(top,polygon.map(([x,z])=>[x+c.x,z+c.z]),new T.Color(color),lift);
-   if(g.attributes.position.count)push(fields,g);else g.dispose();
+   fieldPatch(g,crop);
   }
   function building(name,x,z,s=1,angle=0){
    const geometry=assets[name]??mill[name]??special[name];if(!geometry)return;
@@ -172,7 +179,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
      for(let i=0;i<p.count;i++){min=Math.min(min,p.getY(i));max=Math.max(max,p.getY(i))}clipped.dispose();
     }
     const floor=max+.006,[dx,dz]=local((bounds.min.x+bounds.max.x)*s*.5,(bounds.min.z+bounds.max.z)*s*.5,-angle);
-    if(supports)for(const polygon of supports)push(fields,supportPrism(polygon,min-.02,floor));
+    if(supports)for(const polygon of supports)fieldPatch(supportPrism(polygon,min-.02,floor));
     else stretch(foundation,x+dx,min-.02,z+dz,(bounds.max.x-bounds.min.x)*s,floor-min+.02,(bounds.max.z-bounds.min.z)*s,angle);
     put(geometry,x,z,s,angle,0xffffff,floor);
     onBuilding?.({asset:name,x:c.x+x,y:floor,z:c.z+z,scale:s,yaw:angle,footprint:world,foundationMin:min-.02,foundationMax:floor});return;
@@ -223,7 +230,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
     const count=fenced?4:5;
     let previous;
     for(let k=0;k<count;k++){
-     const u=.13+k*.71/(count-1),inset=fenced?1:.97+rand(461+k+j*7)*.026;
+     const u=.13+k*.71/(count-1),inset=fenced?1:.973+rand(461+k+j*7)*.022-.04*Math.pow(2*u-1,2);
      const a=(x+dx*u)*inset,b=(z+dz*u)*inset;
      if(!onTileTop(tile,a,b,.036)||(tile.riverCarve&&riverCarveAt(tile,a,b).edge<tile.riverCarve.bank+.08)){
       previous=null;continue;
@@ -238,7 +245,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
       if(k>0)continue;
      }
      const size=.083+.042*rand(733+j*31+k);
-     put(hedge,a,b,size,yaw,[0x669038,0x89a938,0x779639,0x548a40][Math.floor(4*rand(814+j*17+k))],y);
+     put(hedge,a,b,size,yaw+.26*rand(415+j*5+k),[0x669038,0x89a938,0x779639,0x548a40][Math.floor(4*rand(814+j*17+k))],y);
      if(rand(625+j*12+k)<.58)put(hedge,a+dx*.045,b+dz*.045,size*.56,yaw+.18,0xa4b842,y+size*.53);
     }
     planted++;
@@ -314,7 +321,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
   }
   if(improvement==='farm'&&!drawn){
    const layout=farmLayout(tile);
-   for(const g of farmPaint(tile,top,layout))push(fields,g);
+   for(const g of farmPaint(tile,top,layout))fieldPatch(g);
    building('house',layout.house.x,layout.house.z,.30,layout.house.angle);
   }
   if(family==='animal'){

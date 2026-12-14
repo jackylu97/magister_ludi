@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {centre,tileShape,onTileTop} from './surface.js';
 import {surfacePatch} from './surfacePatch.js';
+import {fieldOutline} from './cropPaint.js';
 import {NORTH_STAR_GREAT_WORKS,NORTH_STAR_WORK_AGES,NORTH_STAR_WORK_STEPS} from './northStarAssets.js';
 
 // The mine, the quarry and the farm of the north-star look (the visual test of
@@ -86,12 +87,20 @@ export function northStarFarmPlan(tile,works){
  const toStrip=([x,z])=>[x*ca+z*sa,-x*sa+z*ca],toHex=([u,v])=>[u*ca-v*sa,u*sa+v*ca];
  const boundary=farmBoundary(tile,works.fieldInset),outline=boundary.map(toStrip);
  const gap=works.fieldGap*.5,at=works.stripAt,plots=[];
- const strips=[clip(outline,0,1,-at-gap),clip(clip(outline,0,1,at-gap),0,-1,at-gap),clip(outline,0,-1,-at-gap)];
+ // Paired cuts share a slope so the strip of grass between them stays open.
+ const lower=(h(14)-.5)*.18,upper=(h(15)-.5)*.18;
+ const strips=[clip(outline,lower,1,-at-gap),clip(clip(outline,upper,1,at-gap),-lower,-1,at-gap),clip(outline,-upper,-1,-at-gap)];
  const cutAt=[(h(2)-.5)*.5,null,(h(3)-.5)*.5];
  if(h(4)>.5)[cutAt[0],cutAt[1]]=[cutAt[1],cutAt[0]];
  for(const [i,strip]of strips.entries()){
-  if(cutAt[i]===null){plots.push(strip);continue}
-  plots.push(clip(strip,1,0,cutAt[i]-gap),clip(strip,-1,0,-cutAt[i]-gap));
+  if(cutAt[i]===null||!strip.length){plots.push(strip);continue}
+  const lean=(h(17+i)-.5)*.26;
+  // A bend can remove most of one end of a strip. Keep the cut away
+  // from either tip, instead of leaving a triangular scrap of crop.
+  const along=strip.map(([u,v])=>u+v*lean);
+  const lo=Math.min(...along),hi=Math.max(...along),pad=(hi-lo)*.33;
+  const cut=Math.max(lo+pad,Math.min(hi-pad,cutAt[i]));
+  plots.push(clip(strip,1,lean,cut-gap),clip(strip,-1,-lean,-cut-gap));
  }
  const usable=plots.filter(p=>p.length>=3);
  // The yard is the smallest plot that still holds the barn.
@@ -149,14 +158,22 @@ export function northStarWork(works,{tile,entry,top,assets,patch,building,put,he
  if(improvement==='quarry')return sunk(assets[aged]?aged:'ns-quarry',works.quarryAt,works.quarrySize);
  if(improvement!=='farm')return false;
  const plan=northStarFarmPlan(tile,works),h=n=>hash(tile.col,tile.row,n);
- // Flat colour only: no rows, no strokes. Neighbouring plots never share a colour.
  // A farm takes one colour set, so one farm is mostly green and the next gold or red.
  const colours=works.fieldSets?.length?works.fieldSets[Math.floor(h(6)*works.fieldSets.length)]:works.fields;
  const first=Math.floor(h(5)*colours.length);
- for(const [i,field]of plan.fields.entries())patch(field,colours[(first+i)%colours.length],.007);
+ // The grass paths between fields pick up a little of the crop colour.
+ if(plan.boundary.length>=3){
+  const verge=new T.Color(tile.terrain==='plains'?'#ae9146':'#839845').lerp(new T.Color(colours[first]),.22);
+  patch(fieldOutline(plan.boundary,.204),verge,.004);
+ }
+ for(const [i,field]of plan.fields.entries()){
+  const angle=plan.angle+(h(31+i)<.33?Math.PI/2:0)+(h(39+i)-.5)*.20;
+  const pigment=new T.Color(colours[(first+i)%colours.length]).lerp(new T.Color('#a98e42'),.24);
+  patch(fieldOutline(field,.068+h(24+i)*.056),pigment,.008,{angle,seed:h(63+i),field});
+ }
  if(plan.yard)border?.(plan.boundary,middle(plan.yard));
  if(!plan.yard)return true;
- patch(plan.yard,works.yard,.007);
+ patch(fieldOutline(plan.yard,.092),works.yard,.008);
  const [mx,mz]=middle(plan.yard),ca=Math.cos(plan.angle),sa=Math.sin(plan.angle);
  // The yard follows the age of the farm's owner. Before the table (`works.byAge` off) every farm is the last entry.
  const yard=aged&&assets[aged.store]&&assets[aged.beside]?aged:{store:'ns-barn',size:1,beside:'ns-haystack',besideSize:1,count:works.haystacks,mill:true};
@@ -179,24 +196,28 @@ export function northStarWork(works,{tile,entry,top,assets,patch,building,put,he
   const turn=(q[0]-p[0])*(mz-p[1])-(q[1]-p[1])*(mx-p[0]);
   return cross*turn>=0&&Math.abs(cross)/Math.hypot(q[0]-p[0],q[1]-p[1])>margin;
  });
- // The drying rack takes one side of the store, so the sheaves take the other.
+ function stackSpot(side,step,index){
+  const along=side*(barnSize*.5+stackSize*(step-.3)*1.15),across=(h(10+index)-.5)*.08;
+  const x=mx+along*ca-across*sa,z=mz+along*sa+across*ca;
+  if(inside(x,z)&&onTileTop(tile,x,z,stackSize*.6))return {x,z};
+ }
+ // Only add a drying rack if the opposite side has room for sheaves.
  const rack=yard.rack?assets['ns-rack']:null,sides=[1,-1];
  if(rack){
   rack.computeBoundingBox();
   const rs=stackSize*1.9/rack.boundingBox.getSize(new T.Vector3()).x;
   for(const side of [1,-1]){
    const along=side*(barnSize*.5+stackSize*1.25),x=mx+along*ca,z=mz+along*sa;
-   if(!inside(x,z,stackSize*.5)||!onTileTop(tile,x,z,stackSize))continue;
+   if(!inside(x,z,stackSize*.5)||!onTileTop(tile,x,z,stackSize)||!stackSpot(-side,1,0))continue;
    put(rack,x,z,rs,-plan.angle+Math.PI/2);sides.splice(sides.indexOf(side),1);break;
   }
  }
  let placed=0;
  for(const side of sides)for(const step of [1,2,3]){
   if(placed>=yard.count)break;
-  const along=side*(barnSize*.5+stackSize*(step-.3)*1.15),across=(h(10+placed)-.5)*.08;
-  const x=mx+along*ca-across*sa,z=mz+along*sa+across*ca;
-  if(!inside(x,z)||!onTileTop(tile,x,z,stackSize*.6))continue;
-  put(stack,x,z,s*(.9+h(20+placed)*.25),h(30+placed)*6.28);placed++;
+  const spot=stackSpot(side,step,placed);
+  if(!spot)continue;
+  put(stack,spot.x,spot.z,s*(.9+h(20+placed)*.25),h(30+placed)*6.28);placed++;
  }
  return true;
 }

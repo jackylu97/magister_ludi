@@ -24,6 +24,8 @@ import type { BufferGeometry } from 'three';
 import { prepareTerrainMap, riverCarveAt, setRiverStyle } from '../../src/terrainStudy/surface.js';
 // @ts-expect-error The shared farm planner is JavaScript.
 import { northStarFarmPlan } from '../../src/terrainStudy/northStarWorks.js';
+// @ts-expect-error The farm paint module is JavaScript.
+import { fieldOutline } from '../../src/terrainStudy/cropPaint.js';
 // @ts-expect-error The terrain modules remain JavaScript.
 import { terrainMesh } from '../../src/terrainStudy/terrainMesh.js';
 
@@ -253,11 +255,14 @@ describe('the organic rivers (switch 4)', () => {
     for (const cell of [19, 20, 27]) {
       const tile = prepared.tiles[cell]!;
       const bank = { ...tile, riverCarve: rivers.carve(tile) };
-      const { fields, yard } = northStarFarmPlan(bank, VIEW3D.visualTest.works);
+      const { fields, yard, boundary } = northStarFarmPlan(bank, VIEW3D.visualTest.works);
       expect(yard).toBeDefined();
       expect(fields.length).toBeGreaterThanOrEqual(3);
       let clearance = Infinity;
-      for (const polygon of [...fields, yard]) {
+      const parcels = [...fields, yard];
+      const painted = [...parcels.map((plot) => fieldOutline(plot, .124)), fieldOutline(boundary, .204)];
+      for (const polygon of [...parcels, ...painted]) {
+        expect(polygon.length).toBeGreaterThanOrEqual(3);
         for (let i = 0; i < polygon.length; i++) {
           const [x, z] = polygon[i], [u, v] = polygon[(i + 1) % polygon.length];
           for (let n = 0; n <= 16; n++) {
