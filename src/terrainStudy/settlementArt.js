@@ -283,7 +283,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
   const aged=northStarWorkAge(ns,improvement,entry.step);
   const agedModel=fallback=>typeof aged==='string'&&assets[aged]?aged:fallback;
   const agedPair=Array.isArray(aged)&&assets[aged[0]]?aged:null;
-  const sunk=drawn&&improvement!=='farm';
+  const sunk=(drawn&&improvement!=='farm')||!!entry.sculpt;
   const frontResource=lumber||monumental||sunk;
   if(monumental&&!drawn){
    // Broken paving follows the terrain. No disc or solid hex competes with
@@ -330,7 +330,8 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    const herd=(NORTH_STAR_HERDS[resource]||[]).filter(model=>assets[model]),first=Math.floor(rand(40)*herd.length);
    for(let i=0;i<count;i++){
     const s=(resource==='ivory'?.47:resource==='furs'?.45:.41+rand(i+1)*.045)*.48*(herd.length?NORTH_STAR_HERD_SCALE:1);
-    const x=(frontResource?[-.32,0,.32]:[-.23,.23,-.03])[i],z=(monumental?[.55,.65,.55]:lumber?[.38,.48,.38]:[-.20,.16,.38])[i];
+    const x=entry.sculpt==='camp'?[-.412,.514,.34][i]:(frontResource?[-.32,0,.32]:[-.23,.23,-.03])[i],
+      z=entry.sculpt==='camp'?[.48,.262,-.478][i]:(monumental?[.55,.65,.55]:lumber?[.38,.48,.38]:[-.20,.16,.38])[i];
     const a=-.45+rand(i+10)*1.1+(i===1?Math.PI:0);
     if(!onTileTop(tile,x,z,s*.53))continue;
     const g=herd.length?assets[herd[(first+i)%herd.length]]:assets[name];

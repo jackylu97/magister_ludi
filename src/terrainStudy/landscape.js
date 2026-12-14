@@ -190,11 +190,11 @@ function drawWildflowers(t, c, adj, hash, { tuft, tri }) {
           [u - 0.009, P[1] - 0.025, v],
           [u + 0.009, P[1] - 0.025, v - 0.003],
           [u - 0.004, h, v + 0.02],
-          '#819850',
+          '#819850', 0, 0, 88,
         );
         if (r(280 + k * 3 + i) > 0.32) {
-          tri([u - w, h, v], [u, h - 0.008, v + w], [u + w, h, v], bloom);
-          tri([u - w, h, v], [u, h + 0.02, v - w], [u + w, h, v], i === 0 ? '#f3d895' : bloom);
+          tri([u - w, h, v], [u, h - 0.008, v + w], [u + w, h, v], bloom, 88, 88, 88);
+          tri([u - w, h, v], [u, h + 0.02, v - w], [u + w, h, v], i === 0 ? '#f3d895' : bloom, 88, 88, 88);
         }
       }
     }
@@ -237,7 +237,8 @@ function drawRegion(t, width, c, nearJungle, hash, palm, blossom, { tuft, tri, r
       const A = [u - w, y - 0.009, v],
         B = [u + w, y - 0.004, v - 0.014],
         D = [u + L, y + H, v - H * 0.77 - 0.015 + (s - 0.5) * 0.067];
-      tri(A, B, D, hues[j % hues.length]);
+      const flex = !sandy && (dry || green) ? Math.round(55 + 47 * k) : 0;
+      tri(A, B, D, hues[j % hues.length], 0, 0, flex);
       if (j % 3 === 0 && !sandy) {
         const cc = reed
           ? '#a3663f'
@@ -257,9 +258,9 @@ function drawRegion(t, width, c, nearJungle, hash, palm, blossom, { tuft, tri, r
             reed ? 0.012 : 0.02,
             reed ? -1.12 : -0.465,
             cc,
-            reed ? 0.034 : 0.014,
+            reed ? 0.034 : 0.014, flex,
           );
-        } else plane(...D, 0.027, 0.024, p * 3, cc, 0.006);
+        } else plane(...D, 0.027, 0.024, p * 3, cc, 0.006, flex);
       }
     }
   }
@@ -512,4 +513,112 @@ function drawRegion(t, width, c, nearJungle, hash, palm, blossom, { tuft, tri, r
       tries++;
     }
   }
+}
+
+
+// A few curving drifts around natural edges. Keep the middle and the six
+// approaches open for the pieces and lanes, even before either is present.
+export function drawWindBorder(t, map, hash) {
+  const dry = t.terrain === 'plains', wood = t.feature === 'forest';
+  if ((!dry && t.terrain !== 'grassland') || t.resource ||
+      (t.feature && t.feature !== 'none' && !wood)) return;
+  const r = salt => hash(t.col + 13, t.row + 41, 34021 + salt);
+  const sides = directions.map((_,d)=>woodland(neighbour(t,map,d)));
+  const fringe = sides.indexOf(!wood);
+  if (r(1) > (wood ? .91 : dry ? .49 : fringe === -1 ? .50 : .87)) return;
+  const { x:X,z:Z } = centre(t), { tri: mark, emit } = groundBrush();
+  const accent = r(2), red = accent < .26;
+  const phase = X * 2.6 - Z * 1.4;
+  const sector = fringe === -1 ? Math.floor(r(5) * 6) : fringe;
+  const edge = (sector + (r(6) < .5 ? -.43 : .43)) * ta / 6;
+  const x0 = cs(edge) * .63, z0 = sn(edge) * .63;
+  const angle = -.31 + .17 * sn(phase);
+  function leaf(x,y,z,a,len,w,h,color,flex) {
+    const dx=cs(a), dz=sn(a), mid=[x+len*.57*dx,y+h*.74,z+len*.57*dz];
+    const a0=[x,y,z], a1=[mid[0]+w*dz,mid[1],mid[2]-w*dx],
+       a2=[mid[0]-w*dz,mid[1],mid[2]+w*dx], tip=[x+len*dx, y+h, z+len*dz];
+    const m=1+Math.floor(flex*.42);
+    mark(a0,a1,a2,color,1,m,m); mark(a1,a2,tip,color,m,m,flex);
+  }
+  function slip(x,y,z,seed,col,size) {
+    const phase=128+Math.floor(seed*125), a=seed*6.283, u=size*cs(a), v=size*sn(a);
+    const A=[x-u,y,z-v], B=[x+v*.51,y+.012,z-u*.51], C=[x+u,y+.009,z+v], D=[x-v*.51,y,z+u*.51];
+    mark(A,B,C,col,phase,phase,phase);mark(C,D,A,col,phase,phase,phase);
+  }
+  const n=wood||dry?6:7;
+  for(let k=0;k<n;k++) {
+    const j=12*k+32, s=(k/(n-1)-.5), d=s*(wood?.72:1.05);
+    const x=x0+d*cs(angle)+(r(j)-.5)*.16, z=z0+d*sn(angle)+s*s*.40+(r(j+1)-.5)*.21;
+    if (!onTileTop(t,x,z,.09) || Math.hypot(x,z)<.42 || directions.some(([u,v])=>Math.abs(x*v-z*u)<.145))continue;
+    const a=X+x,b=Z+z,y=surfaceHeight(t,x,z),size=(.76+.52*r(j+2))*(1.08-.73*Math.abs(s));
+    if(wood){
+      // Ferns and copper leaf litter around the base of the canopy.
+      const ferns=['#3a844e','#71a54b','#91af3f','#44835c','#afba51'];
+      for(let i=0;i<5;i++) {
+        const dir=i*1.254+r(j+3)*3;
+        leaf(a,y-.008,b,dir,size*(.08+.043*sn(i*8+1)),.024*size,size*(.073+.037*cs(i*7+2)),ferns[(k+i)%5],34);
+      }
+      for(let i=0;i<3;i++) {
+        const u=x+.157*cs(i*2.4+k),v=z+.114*sn(i*2.4+k);
+        if(!onTileTop(t,u,v,.04)) continue;
+        leaf(X+u,surfaceHeight(t,u,v)+.009,Z+v,i*2+k,.061,.018,.01,['#c68d3c','#d8b85e','#b66231'][i],1);
+      }
+    } else if (dry) {
+      // Low drifts of honey coloured ground cover, with round flower tips.
+      const az=.4*r(j+3)-.31, dx=cs(az), dz=sn(az);
+      function dab(u,v,h,length,width,paint,bend) {
+        const mid=[u,y+h+.007,v];
+        const rim=i=>{
+          const q=i*ta/6, l=length*cs(q), w=width*sn(q);
+          return [u+l*dx-w*dz,y+h-.002+.007*cs(q),v+l*dz+w*dx];
+        };
+        for(let i=0;i<6;i++)mark(rim(i),rim(i+1),mid,paint,bend,bend,bend);
+      }
+      if(r(j+4)<.14)continue;
+      const L=.105*size,W=.065*size;
+      for (let i=0;i<3;i++){
+        const u=a+(r(j+5+i)-.49)*L*1.56,v=b+(r(j+8+i)-.49)*W*2.2;
+        const radius=(i===0?1:.68);
+        const paint=['#cc934d','#deb15b','#eab969'][i];
+        dab(u,v,.010+.012*i,L*radius,W*radius,paint,1+i*19);
+        if(i===0||r(j+7)<.40)continue;
+        for(let q=0;q<(i===1?2:1);q++){
+          const x1=u+L*(.04+q*.51),z1=v+W*(q-.5);
+          dab(x1,z1,.053+.010*q,.029*size,.024*size,red?(q?'#ffd39b':'#e98553'):(q?'#f4c577':'#ffe1a2'),91);
+        }
+      }
+    }else{
+      // Loose flower sprays and drooping grasses, with no straight rows.
+      const blade=['#629545','#86aa3e','#92ac46'];
+      for(let i=0;i<4;i++) {
+        const u=a+(i-1.6)*.032,v=b+.045*cs(i*5+k),h=(.073+r(j+i+3)*.074)*size;
+        const lean=.038+.031*sn(i+k*5);
+        const tip=[u+lean,y+h,v-.041];
+        mark([u-.017,y-.007,v],[u+.017,y-.007,v+.004],tip,blade[(i+k)%3],1,1,84);
+        if(i===1 || (k+i)%3===1){
+          const petal=(red?'#fc8762':accent<.67?'#b296df':i===1?'#ffdf78':'#fff5d7');
+          const L=.024,W=.027;
+          const A=[tip[0]-L,tip[1]-.006,tip[2]+.011],B=[tip[0]+L,tip[1]+.016,tip[2]-.011];
+          mark(A,[tip[0],tip[1]+.017,tip[2]+W],B,petal,84,84,84);
+          mark(A,[tip[0],tip[1]+.007,tip[2]-W],B,petal,84,84,84);
+        }
+      }
+    }
+  }
+  if (wood && !t.riverEdges && !t.coast && r(13)<.43) {
+    for(let i=0;i<2;i++) {
+      const x=-.35+.18*r(9+i),z=.24+(r(16+i)-.5)*.43;
+      if (onTileTop(t,x,z,.08)) slip(X+x,surfaceHeight(t,x,z)+.54+r(32+i)*.22,Z+z,
+        (r(87)+.061*i)%1,i===1?'#e59545':'#ede090',.047-.006*i);
+    }
+  }
+  const geometry=emit();
+  if(geometry){
+    const N=geometry.getAttribute('normal');
+    for(let i=0;i<N.count;i++) {
+      const s=dry?.26:.55,nx=N.getX(i)*s, nz=N.getZ(i)*s;
+      N.setXYZ(i,nx,Math.sqrt(Math.max(0,1-nx*nx-nz*nz)),nz);
+    }
+  }
+  return geometry;
 }

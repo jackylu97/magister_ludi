@@ -4,9 +4,15 @@ import * as T from 'three';
 export function groundBrush() {
   const pos = [],
     pig = [],
+    wind = [],
     shrubs = [];
-  function tri(A, B, C, color) {
-    if ((B[2] - A[2]) * (C[0] - A[0]) < (B[0] - A[0]) * (C[2] - A[2])) [B, C] = [C, B];
+  // Preserve tip weights when a brush stroke needs its winding reversed.
+  function tri(A, B, C, color, a = 0, b = 0, c = 0) {
+    if ((B[2] - A[2]) * (C[0] - A[0]) < (B[0] - A[0]) * (C[2] - A[2])) {
+      [B, C] = [C, B];
+      [b, c] = [c, b];
+    }
+    wind.push(a, b, c);
     pos.push(...A, ...B, ...C);
     const value = typeof color === 'string' ? new T.Color(color) : color;
     for (let k = 0; k < 3; k++) pig.push(value.r, value.g, value.b);
@@ -44,6 +50,7 @@ export function groundBrush() {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(pig, 3));
+    if (wind.some(Boolean)) g.setAttribute('grassWind', new T.Uint8BufferAttribute(wind, 1));
     g.computeVertexNormals();
     const normal = new T.Vector3();
     for (const { first, end, X, Y, Z, rx, h, rz } of shrubs) {
@@ -61,15 +68,15 @@ export function groundBrush() {
     cs = Math.cos,
     sn = Math.sin;
   const tone = (s, v) => new T.Color(s).multiplyScalar(v);
-  function plane(x, y, z, rx, rz, angle, col, rise = 0) {
+  function plane(x, y, z, rx, rz, angle, col, rise = 0, flex = 0) {
     const ax = rx * cs(angle),
       az = rx * sn(angle),
       bx = -rz * sn(angle),
       bz = rz * cs(angle);
     const a = [x - ax, y - rise, z - az],
       b = [x + ax, y + rise, z + az];
-    tri(a, b, [x + bx, y, z + bz], col);
-    tri(a, b, [x - bx, y, z - bz], col);
+    tri(a, b, [x + bx, y, z + bz], col, flex, flex, flex);
+    tri(a, b, [x - bx, y, z - bz], col, flex, flex, flex);
   }
   function rock(x, y, z, rx, h, rz, a, color, step = 6, flat = 0.73) {
     const point = (i, k) => [

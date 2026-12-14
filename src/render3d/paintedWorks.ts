@@ -2,7 +2,8 @@ import {
   BufferGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   Quaternion, Vector3,
 } from 'three';
-import { APPROVED_WORK_IDS, type ApprovedWorkId, isApprovedWork, workGalleryPreviews } from './approvedWorkCatalog';
+import { APPROVED_WORK_IDS, WORK_MODELS, type WorkModelId, workModel, isApprovedWork, workGalleryPreviews } from './approvedWorkCatalog';
+import type { WorkLight } from './workLight';
 import { loadApprovedWork, placeApprovedWork } from './approvedWorkArt';
 import { mergePaintedPatches } from './paintedPatchPicking';
 import { type GameMap, type Tile, tileIndex } from '../sim/map';
@@ -50,7 +51,7 @@ type CoreImprovement = typeof DRAWN_WORK_IMPROVEMENTS[number];
  * `improvementAt`, which is where a stand-in becomes the row it stands in for.
  */
 export const PAINTED_WORK_IMPROVEMENTS: readonly ImprovementId[] = IMPROVEMENT_IDS.filter(
-  (id) => id !== 'polder' && (isApprovedWork(id) || (DRAWN_WORK_IMPROVEMENTS as readonly string[]).includes(improvementBaseRow(id))),
+  (id) => isApprovedWork(id) || (DRAWN_WORK_IMPROVEMENTS as readonly string[]).includes(improvementBaseRow(id)),
 );
 export type PaintedWorksAssets = { material: MeshStandardMaterial } & Record<typeof PAINTED_WORK_ASSET_NAMES[number], BufferGeometry>;
 interface PaintedWorksOptions { suppressed?: ReadonlyMap<number, SuppressScope> }
@@ -75,7 +76,8 @@ interface PaintedWorksPlacement {
 }
 type RegisterMaterial = (material: MeshStandardMaterial, options?: { terrain?: boolean }) => unknown;
 type Prop = { geometry: BufferGeometry; material: MeshStandardMaterial; matrix: Matrix4; color: Color };
-type Patch = { geometry: BufferGeometry; material: MeshStandardMaterial };
+type PatchMaterial = MeshStandardMaterial | WorkLight['material'];
+type Patch = { geometry: BufferGeometry; material: PatchMaterial };
 type Recipe = {
   tile: Tile; original: Tile; resource: ResourceId | null; improvement: CoreImprovement | undefined;
   damage?: ImprovementId;
@@ -84,12 +86,12 @@ type Recipe = {
   props: Prop[]; patches: Patch[]; placements: PaintedWorksPlacement[];
 };
 type PropBatch = { region: number; geometry: BufferGeometry; material: MeshStandardMaterial; props: Prop[]; cells: number[] };
-type PatchBatch = { region: number; material: MeshStandardMaterial; geometries: BufferGeometry[]; cells: number[] };
+type PatchBatch = { region: number; material: PatchMaterial; geometries: BufferGeometry[]; cells: number[] };
 const up = new Vector3(0, 1, 0);
 const core = new Set<string>(DRAWN_WORK_IMPROVEMENTS);
 /** Visual variants are independent of the simulation's counts-as rules. */
 const improvementAt = (tile: Tile): CoreImprovement | undefined => {
-  if (!tile.improvement || tile.improvement === 'polder') return undefined;
+  if (!tile.improvement) return undefined;
   if (isApprovedWork(tile.improvement)) return tile.improvement;
   const drawn = tile.improvement === 'terraces' ? 'terraces' : improvementBaseRow(tile.improvement);
   return core.has(drawn) ? drawn as CoreImprovement : undefined;
@@ -192,13 +194,14 @@ export class PaintedWorksLayer {
   private readonly merged = new Set<BufferGeometry>();
   private drawn = new Map<number, { recipe: Recipe; level: number }>();
   private readonly batches = new Map<string, { region: number; inputs: readonly unknown[]; meshes: Mesh[]; geometry?: BufferGeometry }>();
-  private readonly explored = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+  private readonly explored = new Map<PatchMaterial, PatchMaterial>();
+  private light?: WorkLight;
   private preparedMap: GameMap | undefined;
   private disposed = false;
   private shadowsEnabled: boolean | undefined;
 
-  private readonly approved = new Map<ApprovedWorkId, BufferGeometry>();
-  private readonly loading = new Set<ApprovedWorkId>();
+  private readonly approved = new Map<WorkModelId, BufferGeometry>();
+  private readonly loading = new Set<WorkModelId>();
   private pigment?: MeshStandardMaterial;
   private readonly terrace = terraceFarmGeometry();
   private readonly terraceMaterial = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .95, flatShading: true });
@@ -218,24 +221,31 @@ export class PaintedWorksLayer {
   }
 
   /** Request only works on charted ground. Each sculpt stays shared across cells and wrap copies. */
-  private async prepareApproved(ids: ReadonlySet<ApprovedWorkId>): Promise<void> {
+  private async prepareApproved(ids: ReadonlySet<WorkModelId>): Promise<void> {
     if (this.disposed) return;
     const pending = [...ids].filter(id => !this.approved.has(id) && !this.loading.has(id));
     if (!pending.length) return;
-    const loaded = new Set<ApprovedWorkId>();
+    const loaded = new Set<WorkModelId>();
+    const lighting = import('./workLight');
     await Promise.all(pending.map(async id => {
       this.loading.add(id);
       try {
+        const { WorkLight } = await lighting;
+        if (this.disposed) return;
         const geometry = await this.loadWork(id);
-        if (this.disposed) geometry.dispose();
-        else { this.approved.set(id, geometry); loaded.add(id); }
+        if (this.disposed) { geometry.dispose(); return; }
+        this.light ??= new WorkLight();
+        this.light.shade(WORK_MODELS[id].file, geometry);
+        this.approved.set(id, geometry);
+        loaded.add(id);
       } catch (error) {
         console.error('Could not load painted improvement', id, error);
       } finally { this.loading.delete(id); }
     }));
     if (this.disposed || !loaded.size) return;
     for (const [cell, recipe] of this.recipes) {
-      if (isApprovedWork(recipe.improvement) && loaded.has(recipe.improvement)) this.deleteRecipe(cell);
+      const model = workModel(recipe.improvement, recipe.resource);
+      if (model && loaded.has(model)) this.deleteRecipe(cell);
     }
     this.onAssetsReady?.();
   }
@@ -247,7 +257,7 @@ export class PaintedWorksLayer {
     this.entries.length = 0; this.placements.length = 0;
     const cityCells = new Set(state.cities.map(city => tileIndex(state.map, city.col, city.row)));
     const props = new Map<string, PropBatch>(), patches = new Map<string, PatchBatch>();
-    const missing = new Set<ApprovedWorkId>();
+    const missing = new Set<WorkModelId>();
     const previews = workGalleryPreviews.get(state.map);
     const sites = this.source?.entries(state, seat);
     const stepAt = workAgeSteps(state);
@@ -263,7 +273,9 @@ export class PaintedWorksLayer {
       const resource = this.source || (options.suppressed?.get(cell) ?? 0) >= SUPPRESS.decor ? null : resourceAt(state, seat, original);
       const improvement = this.source ? undefined : previews?.get(cell) ?? improvementAt(original), site = sites?.get(cell);
       const damage = this.source ? undefined : original.damagedImprovement?.id;
-      if (!damage && isApprovedWork(improvement) && !this.approved.has(improvement)) missing.add(improvement);
+      // A synchronous layer without a repaint callback uses the procedural kit.
+      const model = !damage && this.onAssetsReady ? workModel(improvement, resource) : undefined;
+      if (model && !this.approved.has(model)) missing.add(model);
       if (!resource && !improvement && !site && !damage) { this.deleteRecipe(cell); continue; }
       const step = stepAt(cell, damage ? improvementBaseRow(damage) : improvement);
       const entry = { cell, resource, improvement, damage, site, level, step }; this.entries.push(entry);
@@ -362,6 +374,7 @@ export class PaintedWorksLayer {
       const cells = [...new Set(batch.cells)];
       for (const offset of [-period, 0, period]) {
         const mesh = new Mesh(geometry, batch.material);
+        if ('isMeshBasicMaterial' in batch.material) mesh.raycast = () => {};
         this.addWrapCopy(mesh, offset, cells, shadows);
         meshes.push(mesh);
       }
@@ -455,11 +468,17 @@ export class PaintedWorksLayer {
     const localSurface = top ? createTileSurfaceSampler(top[0], Math.sqrt(3) * (tile.col + tile.row % 2 * .5), tile.row * 1.5) : null;
     const height = (x: number, z: number): number => (localSurface ? localSurface(x, z) : samplePaintedSurface(original, x, z)) ?? surfaceHeight(tile, x, z) as number;
     try {
-      let drawn = entry;
+      const model = entry.damage ? undefined : workModel(entry.improvement, entry.resource);
+      const shape = model && this.approved.get(model);
+      let drawn: PaintedWorksEntry & { sculpt?: WorkModelId } = entry;
       if (entry.damage) {
         // These exports show intact works. The pillage layer draws their damaged ground.
         const wreck = isApprovedWork(entry.damage) ? undefined : improvementBaseRow(entry.damage);
         drawn = { ...entry, damage: wreck };
+      } else if (shape) {
+        // Keep the herd or ore in front. Crop-specific sculpts contain their own plants.
+        const resource = entry.improvement === 'plantation' ? null : entry.resource;
+        drawn = { ...entry, improvement: undefined, resource, sculpt: model };
       } else if (terraced) drawn = { ...entry, improvement: undefined };
       const placement = {
         sampleSurface: height, preciseFit: true,
@@ -468,22 +487,19 @@ export class PaintedWorksLayer {
           const matrix = new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromAxisAngle(up, yaw), new Vector3(sx, sy, sz));
           recipe.props.push({ geometry, material, matrix, color: new Color(tint) });
         },
-        push: (material: MeshStandardMaterial, geometry: BufferGeometry): void => {
+        push: (material: PatchMaterial, geometry: BufferGeometry): void => {
           if (geometry.getAttribute('position').count) recipe.patches.push({ material, geometry }); else geometry.dispose();
         },
         onBuilding: (placement: Omit<PaintedWorksPlacement, 'cell'>): void => { recipe.placements.push({ cell: entry.cell, ...placement }); },
       };
       this.art.tile(tile, drawn, top?.[0], placement);
-      if (!entry.damage && isApprovedWork(entry.improvement) && top) {
-        const shape = this.approved.get(entry.improvement);
-        if (shape) {
-          if (!this.pigment) {
-            this.pigment = new MeshStandardMaterial({ vertexColors: true, roughness: .97,
-              polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-            this.registerMaterial(this.pigment, { terrain: true });
-          }
-          recipe.fitted = placeApprovedWork(entry.improvement, shape, original, top[0], this.assets.material, this.pigment, placement);
+      if (shape && model && top) {
+        if (!this.pigment) {
+          this.pigment = new MeshStandardMaterial({ vertexColors: true, roughness: .97,
+            polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+          this.registerMaterial(this.pigment, { terrain: true });
         }
+        recipe.fitted = placeApprovedWork(model, shape, original, top[0], this.assets.material, this.pigment, placement, this.light, entry.step);
       }
     } catch (error) {
       for (const patch of recipe.patches) patch.geometry.dispose(); throw error;
@@ -503,7 +519,9 @@ export class PaintedWorksLayer {
     return recipe;
   }
 
-  private materialAt(source: MeshStandardMaterial, level: number): MeshStandardMaterial {
+  private materialAt(source: MeshStandardMaterial, level: number): MeshStandardMaterial;
+  private materialAt(source: PatchMaterial, level: number): PatchMaterial;
+  private materialAt(source: PatchMaterial, level: number): PatchMaterial {
     if (level !== EXPLORED) return source;
     let material = this.explored.get(source);
     if (!material) {
@@ -541,7 +559,7 @@ export class PaintedWorksLayer {
     if (this.disposed) return; this.disposed = true;
     this.clearMeshes(); this.clearRecipes(); this.art.dispose();
     for (const geometry of this.approved.values()) geometry.dispose();
-    this.approved.clear(); this.pigment?.dispose();
+    this.approved.clear(); this.pigment?.dispose(); this.light?.dispose();
     this.terrace.dispose(); this.terraceMaterial.dispose();
     for (const material of this.explored.values()) material.dispose(); this.explored.clear();
     this.entries.length = 0; this.placements.length = 0;

@@ -7,7 +7,12 @@ import assert from 'node:assert/strict';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { bakeSettlementScene } from '../../src/terrainStudy/settlementAssets.js';
 
-const [out, ...roots] = process.argv.slice(2);
+// With no arguments, regenerate the board's bundled contact data.
+const board = process.argv.length === 2;
+const [out, ...roots] = board
+  ? ['art/terrain-study', 'art/terrain-study/charter-studies', 'art/terrain-study/countryside-studies']
+  : process.argv.slice(2);
+const footprints = {};
 assert(out && roots.length, 'Specify the output folder and one or more GLB folders.');
 mkdirSync(out, { recursive: true });
 const loader = new GLTFLoader();
@@ -104,8 +109,13 @@ function bake(g) {
           if (v + a >= 0 && v + a < side && u + b >= 0 && u + b < side)
             sum += footprint[(v + a) * side + u + b] * (3 - Math.abs(a)) * (3 - Math.abs(b));
         }
-      const fade = sat(Math.min(v, side - 1 - v, u, side - 1 - u) / 8);
-      bytes[p.count + v * side + u] = Math.round(255 * fade * sat(1.4 * Math.pow(sum / (81 * energy), .78)));
+      // Leave clean grass around each work, even after rotation and filtering.
+      // At the largest placement scale the fade ends inside the hex apothem.
+      const radius = Math.hypot(u + .5 - side / 2, v + .5 - side / 2) * extent / side;
+      const t = sat((.78 - radius) / .20);
+      const fade = t * t * (3 - 2 * t);
+      const coverage = Math.max(0, sum / (81 * energy) - .025);
+      bytes[p.count + v * side + u] = Math.round(255 * fade * sat(1.52 * Math.pow(coverage, .78)));
     }
   return bytes;
 }
@@ -113,12 +123,16 @@ function bake(g) {
 for (const root of roots)
   for (const filename of readdirSync(root).filter(f => f.endsWith('.glb'))) {
     const id = filename.slice(0, -4);
+    if (board && (id === 'mountain' || id === 'nazca-lines')) continue;
     const data = readFileSync(join(root, filename));
     const model = await loader.parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), '');
     const shape = bakeSettlementScene(model.scene, id);
     const result = bake(shape);
     assert(result.some(v => v > 0), 'Empty shade for ' + id);
-    writeFileSync(join(out, id + '.ao'), result);
+    if (board) footprints[id] = result.toString('base64');
+    else writeFileSync(join(out, id + '.ao'), result);
     console.log(id, shape.attributes.position.count, shape.index.count / 3, result.length);
     shape.dispose();
   }
+
+if (board) writeFileSync(join(out, 'work-light.json'), JSON.stringify({ side, extent, footprints }, null, 2) + '\n');

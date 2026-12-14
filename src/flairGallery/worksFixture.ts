@@ -9,7 +9,7 @@ export const WORKS_VIEWS = {
   camels: { col: 4, row: 4, label: 'Camp · camels', note: 'Small sand-coloured camels with long legs, curved necks and broad humps.' },
   obsidian: { col: 7, row: 2, label: 'Mine · obsidian', note: 'Dark fractured glass with broad faces and cool blue-grey edges.' },
   terraces: { col: 7, row: 6, label: 'Pachacuti · Terraces', note: 'The approved cultivated hillside in the game renderer. Five planting shelves, stone retaining walls and a tiny summit farmhouse.' },
-  plantation: { col: 4, row: 6, label: 'Plantation · wine', note: 'Cultivated shrubs, painted beds and a small farmhouse.' },
+  plantation: { col: 4, row: 6, label: 'Plantation · wine', note: 'Trellises of purple grapes curve around the farmhouse.' },
   plantationHills: { col: 5, row: 8, label: 'Plantation · tea hills', note: 'Rows follow the hill faces; the farmhouse has a fitted foundation.' },
   reeds: { col: 4, row: 10, label: 'Plantation · reeds', note: 'Cultivated reed beds retain the resource’s own silhouette.' },
   lumbermill: { col: 9, row: 6, label: 'Lumbermill · forest', note: 'A timber shed and log yard in a small clearing; the forest remains.' },

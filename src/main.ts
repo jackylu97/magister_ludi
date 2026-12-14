@@ -2661,6 +2661,19 @@ function build3DPanel(renderer: Renderer3D): () => void {
       const url = new URL(location.href); url.searchParams.set('light', select.value); history.replaceState(null, '', url);
     };
     lightLabel.append(select); menuExtrasEl.append(lightLabel);
+    const waterLabel = document.createElement('label');
+    waterLabel.textContent = 'Water ';
+    const water = document.createElement('select');
+    water.setAttribute('aria-label', 'Water');
+    for (const [id, name] of [['lapis', 'Lapis'], ['glass', 'Sea glass'], ['current', 'Original']]) {
+      water.add(new Option(name, id));
+    }
+    water.value = new URLSearchParams(location.search).get('water') ?? 'lapis';
+    water.onchange = () => {
+      renderer.setWaterWash(water.value);
+      const url = new URL(location.href); url.searchParams.set('water', water.value); history.replaceState(null, '', url);
+    };
+    waterLabel.append(water); menuExtrasEl.append(waterLabel);
     const resolutionRow = document.createElement('div');
     resolutionRow.className = 'row check';
     const reduced = document.createElement('input');

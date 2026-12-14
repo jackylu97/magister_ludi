@@ -42,6 +42,17 @@ function meshesOf(board: PaintedBoard): Mesh[] {
 }
 
 describe('production painted board', () => {
+  it.each(['grassland', 'plains'] as const)('keeps the roots fixed and bends flower tips in the %s detail batch', terrain => {
+    const { map, build } = fixture(6, 5);
+    for (const tile of map.tiles) { tile.feature = 'none'; tile.terrain = terrain; }
+    const weights = meshesOf(build()).map(mesh => mesh.geometry.getAttribute('grassWind')).filter(Boolean);
+    expect(weights.length).toBeGreaterThan(0);
+    const values = weights.flatMap(w => Array.from(w.array));
+    expect(values).toContain(0);
+    expect(values.some(w => w > 60 && w < 128)).toBe(true);
+    expect(values.every(w => w < 128)).toBe(true);
+  });
+
   it('draws only tropical species in a jungle, including at the edges of a clearing', () => {
     const { assets, map, build } = fixture();
     const sculpt = (name: string) => {

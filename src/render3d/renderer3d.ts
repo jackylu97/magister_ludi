@@ -796,7 +796,7 @@ export class Renderer3D implements MapView {
     // else is a uniform, written now and on every change.
     setRiverStyle(riverStyleOf());
     setCoastStyle(coastStyleOf());
-    this.setWaterWash(new URLSearchParams(location.search).get('water'));
+    this.setWaterWash(new URLSearchParams(location.search).get('water') ?? 'lapis');
     syncVisualUniforms();
     this.unwatchVisualTest = onVisualTestChange((next, previous) => this.applyVisualTest(next, previous));
     this.loop = this.loop.bind(this);

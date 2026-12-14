@@ -6,7 +6,7 @@ import { createMeadowPaint } from '../terrainStudy/meadowPaint.js';
 import { createWaterPainter } from '../terrainStudy/waterPigment.js';
 import { waterDetails, shoreStones } from '../terrainStudy/water.js';
 import { featureDetails } from '../terrainStudy/features.js';
-import { drawLandscape } from '../terrainStudy/landscape.js';
+import { drawLandscape, drawWindBorder } from '../terrainStudy/landscape.js';
 import { createMountainRanges } from '../terrainStudy/mountainRanges.js';
 import { indexGeometry } from '../terrainStudy/indexGeometry.js';
 import { centre, isWater, neighbour, onTileTop, surfaceHeight, prepareTerrainMap, riverStyle, coastStyle, packTerrainMap, restoreTerrainMap } from '../terrainStudy/surface.js';
@@ -425,6 +425,9 @@ export function buildPaintedBoard(map, assets, materials, shadows = true, prepar
       color.setXYZ(i, color.getX(i) * material.color.r, color.getY(i) * material.color.g, color.getZ(i) * material.color.b);
     // A uniform attribute layout keeps features, folds and painted top faces
     // in the same chunk instead of creating a draw call for each hex.
+    if (detailMaterials.has(material) && !geometry.hasAttribute('grassWind')) {
+      geometry.setAttribute('grassWind', new T.BufferAttribute(new Uint8Array(count), 1));
+    }
     geometry.setAttribute('paintedCell', new T.BufferAttribute(new CellArray(count).fill(cell), 1));
     geometry.setAttribute('paintedOther', geometry.getAttribute('paintedCell'));
     geometry.setAttribute('paintedSuppress', new T.BufferAttribute(new Uint8Array(count).fill(grade), 1));
@@ -694,6 +697,8 @@ export function buildPaintedBoard(map, assets, materials, shadows = true, prepar
         // Keep the scenery out of the height sampler and picking meshes.
         // Its pigment is baked and shares the fog-aware details batch.
         if (scenery) push(features.reeds, scenery, undefined, CLUTTER);
+        const wind = drawWindBorder(t, renderMap, hash);
+        if (wind) push(features.reeds, wind, undefined, CLUTTER);
       }
       for (const [material, list] of surfaces) {
         batchMesh(material, list, material === materials.mergedLand || material === materials.mergedWater,

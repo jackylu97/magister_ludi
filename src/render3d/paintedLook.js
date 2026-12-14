@@ -106,6 +106,32 @@ mergedWater.emissive.set('#263c61');mergedWater.emissiveIntensity=.4;
 mergedLand.flatShading=true;mergedLand.bumpMap=mineralTexture;mergedLand.bumpScale=.009;
 mergedDetails.vertexColors=true;mergedDetails.side=T.DoubleSide;
 mergedDetails.flatShading=false;mergedDetails.userData.paintedDetails=true;
+// A single byte in the existing detail batch. 0 keeps the roots fixed,
+// 1–127 bend a stem and its petals together, 128+ phase the falling leaves.
+// Only the positions move. No animated brightness across the terrain.
+mergedDetails.onBeforeCompile=shader=>{
+ shader.uniforms.breezeClock=clockUniform;
+ shader.uniforms.breezeIdle=VTEST_UNIFORMS.vtestIdle;
+ shader.vertexShader='uniform float breezeClock, breezeIdle; attribute float grassWind;\n'+
+  shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  if (grassWind > 127.5) {
+    float seed=(grassWind-128.)/125.;
+    float progress=fract(breezeClock*.055+seed);
+    float swirl=progress*19.+seed*19.;
+    transformed.x+=.57*progress+.064*sin(swirl);
+    transformed.z+=.064*sin(swirl*1.12);
+    transformed.y+=-1.26*progress+.029*sin(swirl*1.48);
+    if (progress>.46 || breezeIdle<.5) transformed=vec3(0.);
+  } else if (grassWind > 1. && breezeIdle>.5) {
+    float phase=position.x*.64+position.z*.42-breezeClock*.63;
+    float wave=sin(phase+.34*sin(position.z*1.7))*.028+.005*sin(breezeClock*.91-position.x*1.06);
+    float pause=.78+.22*sin(position.z*.62-breezeClock*.38);
+    float sway=wave*(grassWind-1.)/90.*pause;
+    transformed.x+=sway;
+    transformed.y-=sway*.21;
+  }`);
+};
+mergedDetails.customProgramCacheKey=()=>'painted-details-breeze-v1';
 const featureMaterials={shrub:mat('#678447'),stone:mat('#c09e73'),fertile:mat('#8eaa63'),bank:mat('#c5b381'),pool:mat('#4968a8'),shallow:mat('#6aafa5'),reeds:mat('#6b8752')};
 
 

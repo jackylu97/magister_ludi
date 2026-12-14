@@ -4,7 +4,7 @@
 
 These alternate meshes use the game's painted settlement pipeline. They are separate from the approved `improvement-studies` files. Each GLB contains only the work itself. The hex bases, ambient light and shadows in the Blender proofs are part of the review stage.
 
-The board screenshot shows the game renderer in daylight with Lapis water. The review map groups the works by terrain. The Hillfort follows the hillside, and the Polder and Fish Traps sit at water level. The gameplay catalog still points to the existing art.
+The board screenshot shows the game renderer in daylight with Lapis water. The review map groups the works by terrain. The Hillfort follows the hillside, and the Polder and Fish Traps sit at water level. The painted board uses these 16 models and retains the existing Paradise Garden. After exporting changes, run `node scripts/terrain-study/bake_study_light.mjs` from the project root to refresh the shared contact data.
 
 The first two rows of the sheet cover the eight improvements found in the small deck lists. The bottom two rows cover the remaining eight across the full deck files. The audit follows both direct grants and charter technologies in the December 14 decks checkout. It excludes leader grants and retired content.
 
