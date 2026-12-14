@@ -123,6 +123,24 @@ describe.each([
 describe('the hand-drawn road line', () => {
   const style = VIEW3D.visualTest.organicRoads;
 
+  it('joins both edges of the raised road at the same height, including hills and world wrap', () => {
+    const state = world(), { map } = state;
+    for (const tile of map.tiles) delete tile.road;
+    const pairs = [[8, 9, 9], [12, 13, 10], [map.width - 1, 0, 7]] as const;
+    for (const [a, b, row] of pairs) for (const col of [a, b]) map.tiles[tileIndex(map, col, row)]!.road = 0;
+    const plan = fullPlan(state, style);
+    for (const [a, b, row] of pairs) {
+      // Both dead ends begin at the crossing and run away from each other.
+      const left = plan.get(tileIndex(map, a, row))![0]!, right = plan.get(tileIndex(map, b, row))![0]!;
+      const wrap = b === 0 ? Math.sqrt(3) * map.width : 0;
+      for (const [i, j] of [[0, 3], [3, 0]] as const) {
+        expect(left.heights![i]).toBeCloseTo(right.heights![j]!, 7);
+        expect(left.polygon[i]![0]).toBeCloseTo(right.polygon[j]![0] + wrap, 7);
+        expect(left.polygon[i]![1]).toBeCloseTo(right.polygon[j]![1], 7);
+      }
+    }
+  });
+
   it('is the same line for the same roads, on two boards that share nothing', () => {
     const first = fullPlan(world(), style), second = fullPlan(world(), style);
     expect(first.size).toBeGreaterThan(0);

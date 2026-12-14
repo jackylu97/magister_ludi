@@ -510,7 +510,11 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
       }
       links.push({ d, other: spoke.other, inward: [-dx, -dz], heading: [-out[0], -out[1]], at: [c.x + spoke.rel[0], c.z + spoke.rel[1]] });
     }
-    let curves: Point[][] = [], caps: Point[] = [];
+    // Keep the actual links with their curves. Sampling and drifting both
+    // allocate fresh points, so point identity cannot identify a crossing.
+    type Link = (typeof links)[number];
+    const curves: { points: Point[]; start: Link; end?: Link }[] = [];
+    let caps: Point[] = [];
     const lean = hashSigned(tile.col, tile.row, 921) * style.wander;
     const pull = style.pull * apothem;
     const along = (a: { at: Point; heading: Point }, b: { at: Point; heading: Point }): Point[] =>
@@ -520,13 +524,13 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
     else if (links.length === 1) {
       // A road that ends here: into the hex, a little past its middle.
       const link = links[0]!, end: Point = [c.x - link.inward[0] * .08, c.z - link.inward[1] * .08];
-      curves.push(bezier(link.at, [link.at[0] + link.heading[0] * pull, link.at[1] + link.heading[1] * pull], end, end, style.step, lean));
+      curves.push({ start: link, points: bezier(link.at, [link.at[0] + link.heading[0] * pull, link.at[1] + link.heading[1] * pull], end, end, style.step, lean) });
       caps.push(end);
     } else {
       // The straightest pair is the through road.
       const best = throughPair(links);
       const a = links[best[0]]!, b = links[best[1]]!, main = along(a, b);
-      curves.push(main);
+      curves.push({ points: main, start: a, end: b });
       for (let i = 0; i < links.length; i++) {
         if (i === best[0] || i === best[1]) continue;
         const branch = links[i]!;
@@ -536,14 +540,15 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         const s = toB ? style.forkAt : 1 - style.forkAt, at = pointOn(main, s), ahead = pointOn(main, toB ? Math.min(1, s + .05) : Math.max(0, s - .05));
         const tx = ahead[0] - at[0], tz = ahead[1] - at[1], tl = Math.hypot(tx, tz) || 1;
         const reach = style.forkPull;
-        curves.push(bezier(branch.at, [branch.at[0] + branch.heading[0] * pull, branch.at[1] + branch.heading[1] * pull],
-          [at[0] - tx / tl * reach, at[1] - tz / tl * reach], at, style.step, 0));
+        curves.push({ start: branch, points: bezier(branch.at, [branch.at[0] + branch.heading[0] * pull, branch.at[1] + branch.heading[1] * pull],
+          [at[0] - tx / tl * reach, at[1] - tz / tl * reach], at, style.step, 0) });
       }
     }
     // The drift moves every point by what the wave says at its own place, so a
     // branch still ends on the through road and two hexes still meet at an edge.
     const drifted = (p: Point): Point => { const by = hand.drift(p); return [p[0] + by[0] * style.wobble, p[1] + by[1] * style.wobble]; };
-    curves = curves.map((curve) => curve.map(drifted)); caps = caps.map(drifted);
+    for (const curve of curves) curve.points = curve.points.map(drifted);
+    caps = caps.map(drifted);
     const deadEnd = links.length === 1;
     const marks: Mark[] = [];
     // A worn track, built from five stacked bands: a dusty shoulder where the
@@ -571,7 +576,7 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
       const top = style.raisedHeight, foot = .006, half = style.coreWidth / 2, wide = style.raisedShoulder;
       const groundAt = (p: Point): number => surfaceHeight(tile, p[0] - c.x, p[1] - c.z) as number;
       // A crossing point belongs to two hexes, so both must read one height there.
-      const edgeHeight = new Map<Point, number>();
+      const edgeHeight = new Map<Link, number>();
       // Between two hill hexes the ground dips at the shared edge. The road
       // spans the dip: at the crossing it stands at the lower of the two sides'
       // high ground near the edge. Both hexes compute the same figure.
@@ -583,19 +588,20 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
           here = Math.max(here, groundAt([link.at[0] + link.inward[0] * d, link.at[1] + link.inward[1] * d]));
           there = Math.max(there, otherAt([link.at[0] - link.inward[0] * d, link.at[1] - link.inward[1] * d]));
         }
-        edgeHeight.set(link.at, Math.max(groundAt(link.at), otherAt(link.at), Math.min(here, there)));
+        const join = drifted(link.at);
+        edgeHeight.set(link, Math.max(groundAt(join), otherAt(join), Math.min(here, there)));
       }
       const coreDeep = core.clone().multiplyScalar(style.slabShade), kerb = new Color(style.kerb), kerbSide = kerb.clone().multiplyScalar(.8);
       const quad = (polygon: Point[], heights: number[], color: Color, tints?: Color[]): void => { marks.push({ ...marking(polygon, '#ffffff', 0), color, deck: 0, heights, ...(tints ? { tints } : {}) } as Mark); };
       // A side grades from the bed's earth at the road's edge to the hex's own ground at its foot, so a ramp reads as a grassy bank.
       const turf = new Color((terrainColors as Record<string, string>)[tile.terrain] ?? style.bed).multiplyScalar(.9);
       let through: { points: Point[]; heights: number[] } | null = null;
-      curves.forEach((curve, index) => {
+      curves.forEach(({ points: curve, start, end: exit }, index) => {
         const last = curve.length - 1, ground = curve.map(groundAt), line = [...ground];
-        line[0] = edgeHeight.get(curve[0]!) ?? ground[0]!;
+        line[0] = edgeHeight.get(start)!;
         // A branch ends on the through road, at the through road's own height.
-        let end = edgeHeight.get(curve[last]!) ?? ground[last]!;
-        if (index > 0 && through && !edgeHeight.has(curve[last]!)) {
+        let end = exit ? edgeHeight.get(exit)! : ground[last]!;
+        if (index > 0 && through && !exit) {
           let near = 0, best = Infinity;
           through.points.forEach((p, k) => { const d = Math.hypot(p[0] - curve[last]![0], p[1] - curve[last]![1]); if (d < best) { best = d; near = k; } });
           end = through.heights[near]!;
@@ -610,6 +616,15 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         for (let pass = 0; pass < 10; pass++) for (let k = 1; k < last; k++) line[k] = Math.max(ground[k]!, .25 * line[k - 1]! + .5 * line[k]! + .25 * line[k + 1]!);
         if (index === 0) through = { points: curve, heights: line };
         const normal = curve.map((_, k) => {
+          // Take a centred tangent along the shared heading. One-sided
+          // estimates from adjacent curves leave a wedge between the edges.
+          const link = k === 0 ? start : k === last ? exit : undefined;
+          if (link) {
+            const [x, z] = link.heading, step = (k === 0 ? 1 : -1) * style.step / 2;
+            const before = drifted([link.at[0] - x * step, link.at[1] - z * step]);
+            const after = drifted([link.at[0] + x * step, link.at[1] + z * step]);
+            return unit([before[1] - after[1], after[0] - before[0]]);
+          }
           const a = curve[Math.max(0, k - 1)]!, b = curve[Math.min(last, k + 1)]!, dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
           return [-dz / l, dx / l] as Point;
         });
@@ -675,7 +690,7 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
     } else
     for (const [offset, half, color, lift, wander, capped] of bands) {
       if (half <= 0) continue; // A band with no width is left out: the clean path has no shoulder, ruts or crown.
-      for (const curve of curves) for (const polygon of ribbonQuads(curve, half, offset, wander)) marks.push({ ...marking(polygon, '#ffffff', lift), color } as Mark);
+      for (const { points } of curves) for (const polygon of ribbonQuads(points, half, offset, wander)) marks.push({ ...marking(polygon, '#ffffff', lift), color } as Mark);
       if (capped) for (const [x, z] of caps) marks.push({ ...marking(Array.from({ length: style.capSides }, (_, i) => [x + Math.cos(i * 2 * Math.PI / style.capSides) * half, z + Math.sin(i * 2 * Math.PI / style.capSides) * half] as Point), '#ffffff', lift), color } as Mark);
     }
     // A plank bridge over each river edge a link crosses: this hex's half.
