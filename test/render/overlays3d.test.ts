@@ -190,7 +190,13 @@ function expectDrawnOverTheBoard(
     // badges now sit one and two steps above the interface's own decals (see
     // `RENDER_ORDER`), and the numbers only stay consistent while every test
     // reads them off the one list.
-    expect(mesh.renderOrder).toBe(order);
+    if (order === RENDER_ORDER.onTop && material.stencilWrite) {
+      expect([RENDER_ORDER.plinth, RENDER_ORDER.hoverCorners]).toContain(mesh.renderOrder);
+      expect(mesh.renderOrder).toBeLessThan(RENDER_ORDER.tileIcon);
+      expect(material.stencilWriteMask).toBe(0);
+    } else {
+      expect(mesh.renderOrder).toBe(order);
+    }
   }
 }
 
@@ -289,7 +295,28 @@ describe('board overlays draw over the board', () => {
     layer.dispose();
   });
 
-  it('rings the selected hex in the seat’s own primary, and the hovered one in the accent', () => {
+  it('turns the diamonds without moving or rebuilding the base and hides it with the unit', () => {
+    const layer = new OverlayLayer();
+    const { marks } = layer;
+    const ring = marks.ring;
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' } as Parameters<typeof ring.onBeforeCompile>[0];
+    ring.onBeforeCompile(shader, {} as Parameters<typeof ring.onBeforeCompile>[1]);
+    const { turn, plinth } = shader.uniforms;
+    const base = new Vector3(4, .3, 5);
+    marks.place(base, .4, 0);
+    const at = plinth.value.clone();
+    expect(turn.value.x).toBeCloseTo(1);
+    marks.place(base, .4, VIEW3D.units.plinthTurnSeconds / 4);
+    expect(turn.value.y).toBeCloseTo(1);
+    expect(plinth.value).toEqual(at);
+    expect(marks.ring).toBe(ring);
+    expect(ring.visible).toBe(true);
+    marks.place(undefined, .4, 2);
+    expect(ring.visible).toBe(false);
+    layer.dispose();
+  });
+
+  it('keeps the plinth in the seat colour and the ground corners in the accent', () => {
     // H7 gave a seat a colour worth naming, and the user found the selection
     // ring still wearing the data file's terracotta (2026-09-11, (qqqq)). The
     // ring says *whose piece is chosen*, so it takes the seat's primary where
@@ -349,7 +376,7 @@ describe('board overlays draw over the board', () => {
     function draw(col: number, row: number, cells = [{ col, row }], ground = map) {
       layer.build(ground, { reachable: cells, selection: { col, row }, hover: null,
         path: [], committed: [], worked: [], locked: [] }, geometry, materials);
-      return shapesOf(layer.group).filter(shape => shape !== geometry.ring);
+      return shapesOf(layer.group).filter(shape => shape !== layer.marks.plane);
     }
     function track(strips: BufferGeometry[]) {
       expect(strips).toHaveLength(2);

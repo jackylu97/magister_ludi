@@ -52,7 +52,7 @@ import {
   hpBarFillWidth,
   placePiece,
   unitColor,
-  unitStackIndices,
+  unitStackSlots,
 } from '../../src/render3d/pieces';
 import { MaterialLibrary } from '../../src/render3d/toon';
 import { barInstances } from './unitBarHelpers';
@@ -1502,13 +1502,13 @@ describe('the piece standing in a town wears no roundel', () => {
     for (const type of ['warrior', 'worker', 'trader'] as const) {
       createUnit(game, 0, type, town.col, town.row);
     }
-    const stack = unitStackIndices(game);
+    const stack = unitStackSlots(game);
     const drawn = game.units.filter((unit) => stack.has(unit.id));
     // The cart is under the boots and out of the tally; the other two stand.
     expect(drawn.map((unit) => unit.type)).toEqual(['warrior', 'worker']);
     const places = new Set(
       drawn.map((unit) => {
-        const at = placePiece(game.map, unit, stack.get(unit.id) ?? 0);
+        const at = placePiece(game.map, unit, stack.get(unit.id));
         return `${at.position.x.toFixed(4)},${at.position.z.toFixed(4)}`;
       }),
     );
@@ -1523,11 +1523,11 @@ describe('the piece standing in a town wears no roundel', () => {
   it('fans a hex of caravans, none of them covering another', () => {
     const game = board();
     for (let i = 0; i < 3; i += 1) createUnit(game, 0, 'trader', 4, 4);
-    const stack = unitStackIndices(game);
+    const stack = unitStackSlots(game);
     expect(game.units.every((unit) => stack.has(unit.id))).toBe(true);
     const places = new Set(
       game.units.map((unit) => {
-        const at = placePiece(game.map, unit, stack.get(unit.id) ?? 0);
+        const at = placePiece(game.map, unit, stack.get(unit.id));
         return `${at.position.x.toFixed(4)},${at.position.z.toFixed(4)}`;
       }),
     );

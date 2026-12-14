@@ -246,6 +246,7 @@
     }
   },
   "pieces": {
+    "pairSpread": 0.38,
     "stackSpread": 0.34,
     "paintedStackSpread": 0.62,
     "paintedContactLift": 0.002,
@@ -1217,10 +1218,11 @@
   "units": {
     "style": "pieces",
     "outlineWidth": 0.012,
-    "hoverOutlineWidth": 0.055,
+    "hoverOutlineWidth": 0.023,
+    "hoverOutlineColor": "#fff7da",
+    "plinthTurnSeconds": 24,
     "silhouetteAlpha": 0.35,
     "hostileGlow": "warRed",
-    "hostileGlowMix": 0.85,
     "traitGlow": {
       "color": "#c8901f",
       "durationMs": 1400,

@@ -3,35 +3,10 @@
  * reachable tiles, the hovered route, the turn medallions along it, the hover
  * highlight and the selection ring.
  *
- * These are the 3D counterpart of the 2D renderer's overlay canvas, and they
- * follow the same rule it does: an overlay is anchored to a tile's *face*, not
- * to the ground, so a highlight on a hill sits on the hill. Each decal is placed
- * at the tile's own jittered top plus a small lift, which is why a ring never
- * z-fights the tile it rings even though both are horizontal surfaces a
- * hundredth of a unit apart.
- *
- * They are unlit. A reachable tint that took the toon ramp would be three
- * different tints depending on which way the tile faced the sun, and a selection
- * ring that fell into shadow would be a selection ring you could not see.
- *
- * Nothing on the board may hide them
- * ----------------------------------
- * Every decal in this layer is added with `onTop`, which drops the depth test
- * and draws it after all board geometry (see `MaterialLibrary.overlay` and the
- * render orders in `instances.ts`). These are the game talking to the player,
- * not scenery: a route dot behind a pine tree, a worked-tile ring inside a
- * jungle or a selection ring cut in half by a mountain cone are all the same
- * bug, and it is the one the depth test was quietly causing. The cost is that a
- * decal can be drawn over a piece standing on a *neighbouring* tile, since a
- * piece leans up-screen into the tile behind it; that is a fair trade for marks
- * the player can always read, and it is why the territory tint — which is
- * scenery — deliberately does not do this.
- *
- * One thing does draw over them, and it is not scenery either: the unit badges
- * claim a later draw order (`RENDER_ORDER.badge`). A ring is a mark on the
- * ground *under* a piece, so a ring that painted over the tag naming that piece
- * would be this rule taken one step too far — "nothing on the board may hide a
- * ring" was never meant to include the interface's own labels.
+ * The tile marks and the selection ring ignore lighting and depth, so
+ * scenery cannot hide them. The ring follows the piece, even during a walk.
+ * The ring and hover corners skip pixels that the visible units marked in
+ * the stencil. Badges and health bars draw last.
  *
  * Rebuild policy
  * --------------
@@ -61,6 +36,7 @@ import type { BoardGeometry } from './board3d';
 import { InstanceCollector, RENDER_ORDER, disposeInstancedGroup } from './instances';
 import { cellCenter, tileTopY, wrapWidth } from './layout';
 import { VIEW3D } from './lookData';
+import { SelectionMarks } from './selectionMarks';
 import type { MaterialLibrary } from './toon';
 import { movementEdges, movementFrontier, frontierRibbon } from './movementBoundary';
 
@@ -199,22 +175,9 @@ interface OverlayState {
    * a cursor belongs to nobody.
    */
   selectionColor?: number;
-  /**
-   * Move mode is armed (see `MapView.setMoveModeHighlight`): the selection ring
-   * is drawn at full strength with a wider halo outside it, so the piece that is
-   * about to take an order looks live.
-   *
-   * A brightening rather than an animated pulse, on purpose: this layer is
-   * rebuilt on change and never per frame, and a pulse would mean waking the
-   * render loop for as long as the player sat in move mode.
-   */
+  /** Widen the band and brighten its diamonds when a move is armed. */
   moveMode?: boolean;
 }
-
-/** How much wider than the selection ring the move-mode halo is drawn. */
-const MOVE_MODE_HALO_SCALE = 1.28;
-/** The halo's opacity. Under the ring's own, so it reads as a glow around it. */
-const MOVE_MODE_HALO_OPACITY = 0.5;
 
 /**
  * The medallion quad for one turn number: the atlas cell `medallionIdFor`
@@ -232,6 +195,7 @@ function medallionGeometry(geometry: BoardGeometry, turn: number) {
 
 export class OverlayLayer {
   readonly group = new Group();
+  readonly marks = new SelectionMarks();
   private drawCallCount = 0;
   private boundaryMap: GameMap | null = null;
   private readonly boundaries: { key: string; strips: BufferGeometry[] }[] = [];
@@ -447,29 +411,20 @@ export class OverlayLayer {
       }
     }
 
-    // Selection under hover: when a unit is selected and the cursor is over its
-    // own tile, the hover ring is the one that should be visible, because it is
-    // the one that tracks the mouse.
-    for (const [cell, color] of [
-      [state.selection, state.selectionColor ?? OVERLAY.selectionColor] as const,
-      [state.hover, OVERLAY.hoverColor] as const,
-    ]) {
-      if (!cell) continue;
-      const at = anchor(cell);
-      if (!at) continue;
-      const lit = state.moveMode === true && cell === state.selection;
-      collector.add(geometry.ring, [color], new Matrix4().compose(at, identity, unit), {
-        onTop: true,
-        opacity: lit ? 1 : OVERLAY.ringOpacity,
+    if (state.selection) {
+      const color = state.selectionColor ?? OVERLAY.selectionColor;
+      this.marks.select(color, state.moveMode === true);
+      // Wrap translations come from the collector. The selected figure supplies
+      // the local offset, even while it is walking between cells.
+      collector.add(this.marks.plane, [color], new Matrix4(), {
+        material: this.marks.ring, order: RENDER_ORDER.plinth,
       });
-      if (!lit) continue;
-      const halo = MOVE_MODE_HALO_SCALE;
-      collector.add(
-        geometry.ring,
-        [color],
-        new Matrix4().compose(at, identity, new Vector3(halo, 1, halo)),
-        { onTop: true, opacity: MOVE_MODE_HALO_OPACITY },
-      );
+    }
+    const ground = state.hover && anchor(state.hover);
+    if (ground) {
+      collector.add(geometry.ring, [OVERLAY.hoverColor], new Matrix4().compose(ground, identity, unit), {
+        material: this.marks.corners, order: RENDER_ORDER.hoverCorners,
+      });
     }
 
     this.drawCallCount = collector.flush(this.group, materials, false);
@@ -482,6 +437,7 @@ export class OverlayLayer {
   dispose(): void {
     disposeInstancedGroup(this.group);
     this.clearBoundaries();
+    this.marks.dispose();
     this.boundaryMap = null;
   }
 }

@@ -63,7 +63,7 @@ import {
   badgeIsSpent,
   signUnits,
   unitColor,
-  unitStackIndices,
+  unitStackSlots,
   unitVisualHeight,
   washedInk,
 } from '../../src/render3d/pieces';
@@ -1254,7 +1254,7 @@ describe("the units layer's wrap copies", () => {
     const { board, layer } = build(game);
     const period = wrapWidth(game.map);
     const unit = game.units[2]!;
-    const placement = placePiece(game.map, unit, unitStackIndices(game).get(unit.id) ?? 0);
+    const placement = placePiece(game.map, unit, unitStackSlots(game).get(unit.id));
     const candidates = layer.modelCandidates().filter((candidate) => candidate.unitId === unit.id);
     expect(candidates).toHaveLength(3);
     for (const dx of [-period, 0, period]) {
@@ -1441,7 +1441,7 @@ describe('the routed wash', () => {
     board.dispose();
   });
 
-  it("washes the resting instance's outline shell, and leaves an idle one at full strength", () => {
+  it("keeps both idle and routed caravans outlined in black", () => {
     const board = geometry();
     const layer = new UnitLayer();
     const game = state([{ type: 'trader' }, { type: 'trader', trade: true }]);
@@ -1457,14 +1457,9 @@ describe('the routed wash', () => {
     )!;
     expect(idleShell.instanceColor).not.toBeNull();
     expect(routedShell.instanceColor).not.toBeNull();
-    // Every outlined piece on the board shares this one material regardless of
-    // its own ink (see the `unitColor` docblock), so the shell's fade can only
-    // ever be per-instance — `InstanceCollector.setShellWash`, applied once
-    // `build`'s buffers exist.
-    expect([...(idleShell.instanceColor!.array as Float32Array).slice(0, 3)]).toEqual([1, 1, 1]);
-    expect(
-      [...(routedShell.instanceColor!.array as Float32Array).slice(0, 3)].every((c) => c !== 1),
-    ).toBe(true);
+    for (const shell of [idleShell, routedShell]) {
+      expect([...shell.instanceColor!.array.slice(0, 3)]).toEqual([0, 0, 0]);
+    }
 
     layer.dispose();
     board.dispose();
@@ -2660,7 +2655,7 @@ describe('what a health bar says', () => {
    */
   function anchorOf(game: GameState, id: number): { x: number; y: number } {
     const unit = game.units.find((u) => u.id === id)!;
-    const placement = placePiece(game.map, unit, unitStackIndices(game).get(id) ?? 0);
+    const placement = placePiece(game.map, unit, unitStackSlots(game).get(id));
     return {
       x: placement.position.x - VIEW3D.hpBar.width / 2,
       y: placement.position.y + hpBarY(pieceHeightFor(unit.type)),
@@ -3050,13 +3045,10 @@ describe("the wild's red", () => {
       .map((mesh) => (mesh.material as MeshBasicMaterial).color.getHex());
   }
 
-  /** The outline shells, and whether each carries a per-instance wash. */
-  function shellWashes(meshes: InstancedMesh[], materials: MaterialLibrary): boolean[] {
-    return meshes
-      .filter((mesh) => mesh.material === materials.unitOutline)
-      .map((mesh) =>
-        [...(mesh.instanceColor!.array as Float32Array).slice(0, 3)].some((c) => c !== 1),
-      );
+  function expectBlackOutlines(meshes: InstancedMesh[], materials: MaterialLibrary): void {
+    const shells = meshes.filter(mesh => mesh.material === materials.unitOutline);
+    expect(shells.length).toBeGreaterThan(0);
+    for (const shell of shells) expect([...shell.instanceColor!.array].every(c => c === 0)).toBe(true);
   }
 
   it('paints the wild in the palette’s own red, which is nobody’s tincture', () => {
@@ -3092,20 +3084,14 @@ describe("the wild's red", () => {
     const inks = ghostInks(meshes);
     expect(inks).toContain(VIEW3D.palette.wildRed);
     expect(inks).not.toContain(VIEW3D.units.hostileGlow);
-    // 3. the outline shell: untouched, which is the "instead of its outline"
-    // half of the ruling. The shell is one shared material for the whole board,
-    // so "not red" is the *absence* of a per-instance wash.
-    expect(shellWashes(meshes, materials).some((washed) => washed)).toBe(false);
+    expectBlackOutlines(meshes, materials);
 
     layer.dispose();
     board.dispose();
     materials.dispose();
   });
 
-  it('still reddens the rim of an empire you have declared on', () => {
-    // The glow was not deleted with the wild's rim — it was returned to the
-    // thing it was built for (ruling, 2026-09-03). A nation at war is still
-    // outlined and ghosted in `units.hostileGlow`.
+  it('keeps the hostile ghost red behind scenery and the visible outline black', () => {
     const game = wildState();
     put(game, 0, 3);
     put(game, 1, 7);
@@ -3114,7 +3100,7 @@ describe("the wild's red", () => {
 
     const { layer, meshes, board, materials } = draw(game, 0);
     expect(ghostInks(meshes)).toContain(VIEW3D.units.hostileGlow);
-    expect(shellWashes(meshes, materials).filter((washed) => washed)).toHaveLength(1);
+    expectBlackOutlines(meshes, materials);
 
     layer.dispose();
     board.dispose();
@@ -3495,7 +3481,7 @@ describe('the caravan under somebody’s boots', () => {
     // …and the soldier that covers it is still there, standing on the centre of
     // the tile rather than fanned away from a piece nobody can see.
     expect(bucketsOf(covered, modelClassFor('warrior'))).toBeGreaterThan(0);
-    expect(unitStackIndices(covered).get(2)).toBe(0);
+    expect(unitStackSlots(covered).get(2)).toEqual({ index: 0, size: 1 });
   });
 
   it('covers a cart with a rival’s piece too, and never with another cart', () => {

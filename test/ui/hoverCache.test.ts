@@ -258,7 +258,7 @@ describe('what makes the hover work run again over the same hex', () => {
 describe('the key is checked before the expensive half', () => {
   it('returns before the path preview and the listener, and after the per-move pixel pick', () => {
     const body = braceBody(uiSource('controls.ts'), 'function refreshHover(');
-    const unitHover = body.indexOf('refreshUnitHover(hover)');
+    const unitHover = body.indexOf('refreshUnitHover()');
     const check = body.indexOf('key === hoverWorkKeyText');
     const path = body.indexOf('refreshPathPreview()');
     const listener = body.indexOf('onHover?.()');

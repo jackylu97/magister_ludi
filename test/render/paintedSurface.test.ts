@@ -382,10 +382,11 @@ describe('painted gameplay surface', () => {
   it('places stacked pieces and their badge targets at the surface under the actual offset', () => {
     const map = createMap({ width: 6, height: 4, terrain: 'grassland' });
     const cell = { col: 2, row: 2 }, fixture = buildFixture(map);
-    addCrossingMound(map, fixture, cell, -1);
+    // The second piece stands to the right of the tile center. Raise that side.
+    addCrossingMound(map, fixture, cell, 1);
     const first: Unit = { id: 1, ownerId: 0, type: 'warrior', ...cell, hp: 10, movesLeft: 2, hasAttacked: false };
     const second: Unit = { ...first, id: 2 };
-    const position = placePiece(map, second, 1).position;
+    const position = placePiece(map, second, { index: 1, size: 2 }).position;
     const actual = new Raycaster(new Vector3(position.x, 10, position.z), new Vector3(0, -1, 0))
       .intersectObjects(fixture.meshes, false)[0]!.point.y;
     expect(position.y).toBeCloseTo(actual, 8);

@@ -82,6 +82,7 @@
 
 import {
   BufferGeometry,
+  Color,
   DynamicDrawUsage,
   type Material,
   Group,
@@ -149,9 +150,12 @@ export const HIDDEN_MATRIX = new Matrix4().makeScale(0, 0, 0);
 export const RENDER_ORDER = {
   /** Opaque units write the self-occlusion stencil after opaque scenery. */
   unitBody: 5,
+  unitShell: 6,
   overlay: 10,
   silhouette: 15,
   onTop: 20,
+  hoverCorners: 20.1,
+  plinth: 20.25,
   tileIcon: 21,
   badge: 22,
   hpBar: 23,
@@ -763,7 +767,7 @@ export class InstanceCollector {
         const shellGeometry = bucket.unitOutline ? outlineView(bucket.geometry, count) : bucket.geometry;
         const shell = new InstancedMesh(shellGeometry, bucket.unitOutline ? materials.unitOutline : materials.outline, count);
         shell.userData.ownsGeometry = bucket.unitOutline;
-        if (bucket.unitOutline) shell.renderOrder = RENDER_ORDER.unitBody;
+        if (bucket.unitOutline) shell.renderOrder = RENDER_ORDER.unitShell;
         // The shell must never cast: it is a fraction of a millimetre larger
         // than the mesh it wraps and would z-fight its own subject's shadow.
         shell.castShadow = false;
@@ -771,15 +775,12 @@ export class InstanceCollector {
         shell.frustumCulled = false;
         for (let i = 0; i < count; i++) shell.setMatrixAt(i, bucket.matrices[i]!);
         shell.instanceMatrix.needsUpdate = true;
-        if (bucket.tinted) {
-          // The rim gets a colour attribute too, all ones — so it changes
-          // nothing until something asks. Without it a washed-out tile would
-          // keep a full-strength black outline, and remembered ground would read
-          // as high-contrast line art rather than as a faded chart. See
-          // `setWash`, which is the only thing that ever writes here.
-          const ones = new Float32Array(count * 3).fill(1);
-          shell.instanceColor = new InstancedBufferAttribute(ones, 3);
-          shell.instanceColor.needsUpdate = true;
+        if (bucket.unitOutline || bucket.tinted) {
+          // Unit rims start black. Terrain starts with a neutral multiplier
+          // so fog can fade its outlines together with the surface.
+          const rgb = new Float32Array(count * 3);
+          if (!bucket.unitOutline) rgb.fill(1);
+          shell.instanceColor = new InstancedBufferAttribute(rgb, 3);
         }
         bucket.shell = shell;
         // The shell is pushed out along its hull normals in the vertex shader,
@@ -985,34 +986,6 @@ export class InstanceCollector {
     writeWash(bucket.shell, null, handle, wash.shell);
   }
 
-  /**
-   * `setWash`'s shell-only half: writes the outline's wash factor and leaves
-   * the mesh untouched.
-   *
-   * The mesh has a second, *earlier* way to change colour that the shell does
-   * not: a caller may build a bucket whose own ink is already the washed
-   * colour (`pieces.ts`'s routed-caravan tint, mixed into the piece's body ink
-   * before it ever reaches `add`, so the mesh material itself is the faded
-   * one and no per-instance write is needed for it at all). `setWash` derives
-   * its mesh factor from `bucketInk`, so calling it on such a bucket would mix
-   * an already-mixed colour a second time. The shell has no pre-mixed
-   * alternative — every outlined bucket shares the one `MaterialLibrary`
-   * outline material regardless of its own ink — so it is always this
-   * function's to write, and it is always the *only* one of the two that
-   * needs writing when the mesh took the other path.
-   *
-   * Deliberately uncached, unlike `setWash`: it is asked for at most a
-   * handful of instances a rebuild (today, only a routed caravan's own
-   * handle), so the map `setWash` keeps to spare a hex board recomputing its
-   * wash every frame buys nothing here and would need its own cache key
-   * (`outlineInk` never changes, but reusing `setWash`'s `mix|shade` key would
-   * store a `mesh` factor nothing asked for).
-   */
-  static setShellWash(handle: InstanceHandle, target: number, mix: number, shade = 0): void {
-    const bucket = (handle as HandleImpl).bucket;
-    writeWash(bucket.shell, null, handle, washFactor(outlineInk(bucket), target, mix, shade));
-  }
-
   /** Replaces a mutable body tint without touching its matrices or other passes. */
   static setTint(handle: InstanceHandle, tint: Tint): void {
     const bucket = (handle as HandleImpl).bucket;
@@ -1020,12 +993,16 @@ export class InstanceCollector {
   }
 
   /** Patches only this piece's wrap copies; hovering never rebuilds a bucket. */
-  static setUnitOutline(handle: InstanceHandle, hovered: boolean): void {
+  static setUnitOutline(handle: InstanceHandle, wide: boolean, color: Color): void {
     const shell = (handle as HandleImpl).bucket.shell;
     const widths = shell?.geometry.getAttribute('unitOutlineWidth');
-    if (!widths) return;
-    const width = hovered ? VIEW3D.units.hoverOutlineWidth : VIEW3D.units.outlineWidth;
-    for (let i = 0; i < handle.count; i++) widths.setX(handle.start + i, width);
+    if (!widths || !shell?.instanceColor) return;
+    const width = wide ? VIEW3D.units.hoverOutlineWidth : VIEW3D.units.outlineWidth;
+    for (let i = 0; i < handle.count; i++) {
+      widths.setX(handle.start + i, width);
+      shell.setColorAt(handle.start + i, color);
+    }
+    shell.instanceColor.needsUpdate = true;
     widths.needsUpdate = true;
   }
 

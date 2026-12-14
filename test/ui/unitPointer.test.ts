@@ -86,14 +86,14 @@ function controlsFixture(signal?: AbortSignal) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('shared unit pointer resolution', () => {
-  it('cycles badges and tile stacks, but picks an exact model before the ground behind it', () => {
+  it('selects a named badge or model and cycles only on bare ground', () => {
     const { state, first, second, elsewhere } = fixture(), before = snapshotState(state);
     const model = vi.fn(() => elsewhere.id);
     expect(resolveUnitPointerTarget(state, 0, first.id, {
       badgeId: second.id, modelId: model, tile: elsewhere,
     })).toEqual({ unit: second, source: 'badge' });
     expect(model).not.toHaveBeenCalled();
-    expect(resolveUnitPointerTarget(state, 0, second.id, { badgeId: second.id })?.unit).toBe(first);
+    expect(resolveUnitPointerTarget(state, 0, second.id, { badgeId: second.id })?.unit).toBe(second);
     expect(resolveUnitPointerTarget(state, 0, second.id, { modelId: second.id, tile: elsewhere }))
       .toEqual({ unit: second, source: 'model' });
     expect(resolveUnitPointerTarget(state, 0, first.id, { tile: first }))
@@ -102,10 +102,10 @@ describe('shared unit pointer resolution', () => {
   });
 
   it('rechecks ownership, route status and stale picks without losing eligible tile fallback', () => {
-    const { state, first, second, enemy, elsewhere } = fixture();
+    const { state, second, enemy, elsewhere } = fixture();
     // Presence of a route, regardless of its route fields, makes it unselectable.
     second.trade = {} as NonNullable<typeof second.trade>;
-    expect(resolveUnitPointerTarget(state, 0, null, { badgeId: second.id })?.unit).toBe(first);
+    expect(resolveUnitPointerTarget(state, 0, null, { badgeId: second.id })).toBeNull();
     for (const modelId of [second.id, enemy.id, -999]) {
       expect(resolveUnitPointerTarget(state, 0, null, { modelId, tile: elsewhere }))
         .toEqual({ unit: elsewhere, source: 'tile' });
@@ -285,19 +285,20 @@ describe('actual controls pointer gestures', () => {
     expect(f.game.log).toEqual([]);
   });
 
-  it('hovers the next badge selection and exact model selection with no panel work on pointer motion', () => {
+  it('keeps a badge on its own unit across clicks and cycles only on the ground', () => {
     const f = controlsFixture();
     f.point(6, 3, f.second.id, f.elsewhere.id);
-    expect(f.renderer.setHoveredUnitId).toHaveBeenLastCalledWith(f.first.id);
+    expect(f.renderer.setHoveredUnitId).toHaveBeenLastCalledWith(f.second.id);
     expect(f.onUpdate).not.toHaveBeenCalled();
     expect(f.onHover).toHaveBeenCalledTimes(1);
-    f.click(); expect(f.controls.selectedUnit()?.id).toBe(f.first.id);
+    f.click(); expect(f.controls.selectedUnit()?.id).toBe(f.second.id);
     expect(f.renderer.setHoveredUnitId).toHaveBeenLastCalledWith(f.second.id);
     f.click(); expect(f.controls.selectedUnit()?.id).toBe(f.second.id);
     f.point(6, 3, null, f.first.id);
     expect(f.renderer.setHoveredUnitId).toHaveBeenLastCalledWith(f.first.id);
     f.click(); expect(f.controls.selectedUnit()?.id).toBe(f.first.id);
-    f.point(3, 3); f.click(); expect(f.controls.selectedUnit()?.id).toBe(f.second.id);
+    f.point(3, 3); expect(f.renderer.setHoveredUnitId).toHaveBeenLastCalledWith(null);
+    f.click(); expect(f.controls.selectedUnit()?.id).toBe(f.second.id);
     expect(f.game.log).toEqual([]);
   });
 
@@ -370,7 +371,7 @@ describe('actual controls pointer gestures', () => {
     // It is already owned: buying refuses, rather than falling through to pin.
     expect(f.game.log).toEqual([]);
     f.point(3, 3, f.second.id); f.click();
-    expect(f.controls.selectedUnit()?.id).toBe(f.first.id);
+    expect(f.controls.selectedUnit()?.id).toBe(f.second.id);
     expect(f.controls.openCity()).toBeNull();
     expect(f.viewport.classList.toggle).toHaveBeenCalledWith('is-buy-mode', false);
   });

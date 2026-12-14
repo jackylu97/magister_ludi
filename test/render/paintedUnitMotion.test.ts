@@ -229,7 +229,7 @@ describe('unit motion uses the resting art and pigments', () => {
     }
   });
 
-  it.each([false, true])('matches actual resting shell RGB for owner, routed and hostile states (painted=%s)', painted => {
+  it.each([false, true])('keeps black silhouettes while walking for owner, routed and hostile states (painted=%s)', painted => {
     const f = fixture(painted);
     const originalBase = f.materials.outline.color.clone();
     for (const secondary of ['#e0b21a', '#1c3f7a', '#f3ecd8']) {
@@ -241,12 +241,8 @@ describe('unit motion uses the resting art and pigments', () => {
         const standing = f.layer.group.children.find((object): object is InstancedMesh =>
           object instanceof InstancedMesh && object.material === f.materials.unitOutline)!;
         expect(standing).toBeDefined();
-        // This is the shader's actual resting output: linear material RGB
-        // multiplied by the uploaded Float32 instance colour, not setHex(trim).
-        const expected = originalBase.clone();
-        expected.r *= standing.instanceColor!.getX(0);
-        expected.g *= standing.instanceColor!.getY(0);
-        expected.b *= standing.instanceColor!.getZ(0);
+        const expected = new Color(0);
+        expect([...standing.instanceColor!.array]).toEqual([0, 0, 0]);
         f.runtime.spawnWalker(f.unit.id);
         const group = f.walkers.get(f.unit.id)!;
         expect(group.children).toHaveLength(3);
@@ -263,11 +259,6 @@ describe('unit motion uses the resting art and pigments', () => {
           pigment.onBeforeCompile(shader, {} as any);
           expect(shader.uniforms.uUnitOutlineWidth.value).toBe(VIEW3D.units.outlineWidth);
           expect(pigment).not.toBe(f.materials.outline);
-        }
-        if (!routed && !hostile) {
-          // Pin why simply setting the target hex on the clone is insufficient.
-          const literal = new Color(secondary);
-          expect(Math.hypot(expected.r - literal.r, expected.g - literal.g, expected.b - literal.b)).toBeGreaterThan(.01);
         }
         const first = (group.children[0]!.children[0]!.children[0] as Mesh).material;
         const cached = f.outlines.size;

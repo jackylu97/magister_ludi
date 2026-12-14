@@ -132,11 +132,11 @@ import {
   unitVisualHeight,
   pieceMaterials,
   placePiece,
+  plinthRadius,
   signUnits,
   terrainUnder,
   unitColor,
   unitTrimColor,
-  unitShellWash,
   unitGhostColor,
 } from './pieces';
 import { type BadgeAnchor, type WorldPoint, pickBadge, pickTile } from './picking';
@@ -381,6 +381,7 @@ export class Renderer3D implements MapView {
   private readonly roads = new RoadLayer();
   private readonly sites = new SiteLayer();
   private readonly overlays = new OverlayLayer();
+  private readonly reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   /**
    * The city screen's wash. One mesh and one number; see `vignette3d.ts` for why
    * it is screen space and why it cannot touch anything else in this file.
@@ -3356,10 +3357,9 @@ export class Renderer3D implements MapView {
     if (unitId === (this.hoveredUnitId ?? null)) return;
     this.hoveredUnitId = unitId;
     this.units.setHoveredUnitId(unitId);
+    this.overlays.marks.corners.visible = unitId === null;
     for (const [id, group] of this.walkers) group.traverse(object => {
-      if (!(object instanceof Mesh) || !object.userData.unitShell || !this.state) return;
-      const unit = this.state.units.find(piece => piece.id === id);
-      if (unit) object.material = this.unitOutline(unitShellWash(this.state, unit, this.fogSeat), id === unitId);
+      if (object instanceof Mesh && object.userData.unitShell) object.material = this.unitOutline(id === unitId);
     });
     this.redraw();
   }
@@ -3988,7 +3988,7 @@ export class Renderer3D implements MapView {
     // The piece's own turn goes on each mesh, never on the group: the group
     // carries the wrap offsets, and a rotation above them would swing the two
     // outer copies out of the seam and onto the wrong part of the board.
-    const facing = placePiece(this.map, unit, 0, painted).quaternion;
+    const facing = placePiece(this.map, unit, undefined, painted).quaternion;
     for (const dx of [-period, 0, period]) {
       // One wrapper per copy, so the badge can be a *sibling* of the piece: as a
       // child it would inherit the piece's hashed yaw and stop facing the
@@ -4002,9 +4002,9 @@ export class Renderer3D implements MapView {
       mesh.receiveShadow = this.shadows;
       mesh.quaternion.copy(facing);
       mesh.frustumCulled = false;
-      const shell = new Mesh(shape, this.unitOutline(unitShellWash(this.state, unit, this.fogSeat), unitId === this.hoveredUnitId));
+      const shell = new Mesh(shape, this.unitOutline(unitId === this.hoveredUnitId));
       shell.userData.unitShell = true;
-      shell.renderOrder = RENDER_ORDER.unitBody;
+      shell.renderOrder = RENDER_ORDER.unitShell;
       shell.castShadow = false;
       shell.receiveShadow = false;
       shell.frustumCulled = false;
@@ -4209,25 +4209,12 @@ export class Renderer3D implements MapView {
     for (const unitId of [...this.fallers.keys()]) this.removeFaller(unitId);
   }
 
-  private unitOutline(wash: { target: number; mix: number }, hovered = false): MeshBasicMaterial {
-    // Targets are integer RGB values and mixes are in [0, 1], so the fractional
-    // half of the key keeps distinct washes of the same ink separate.
-    const key = wash.target + wash.mix / 2 + (hovered ? 0x1000000 : 0);
+  private unitOutline(hovered: boolean): MeshBasicMaterial {
+    const key = hovered ? VIEW3D.units.hoverOutlineColor : 0;
     let material = this.unitOutlines.get(key);
     if (!material) {
       material = this.materials.unitOutline.clone();
-      // InstanceCollector.setShellWash uploads sRGB channel ratios as linear
-      // multipliers. A fresh Color(target) applies a different transfer curve:
-      // match the resting shell's actual output rather than changing its ink.
-      const base = this.materials.outline.color.getHex();
-      for (const [channel, shift] of [['r', 16], ['g', 8], ['b', 0]] as const) {
-        const from = ((base >> shift) & 255) / 255;
-        const to = ((wash.target >> shift) & 255) / 255;
-        const factor = wash.mix <= 0 ? 1 : Math.max(0, Math.min(8,
-          (from * (1 - wash.mix) + to * wash.mix) / Math.max(from, .02)));
-        // Match the precision of the instancer's Float32 colour attribute.
-        material.color[channel] *= Math.fround(factor);
-      }
+      material.color.setHex(key);
       const source = this.materials.unitOutline;
       material.onBeforeCompile = (shader, renderer) => {
         source.onBeforeCompile(shader, renderer);
@@ -4685,7 +4672,9 @@ export class Renderer3D implements MapView {
     // option is off by default, and 0 seconds never rests.
     const rest = this.motionRest ? VIEW3D.visualTest.motionRestSeconds : 0;
     const awake = !(rest > 0) || now - this.lastActivity < rest * 1000;
-    const due = this.paintedLook !== null && this.fixedClock === null && (visualOn('sea') || visualOn('idle')) && awake
+    const rotating = this.selectedUnitId != null && !this.reduceMotion?.matches && VIEW3D.units.plinthTurnSeconds > 0;
+    const ambient = this.paintedLook !== null && (visualOn('sea') || visualOn('idle'));
+    const due = this.fixedClock === null && (ambient || rotating) && awake
       && now - this.lastMotionFrame >= 1000 / Math.max(1, VIEW3D.visualTest.motionFps);
     // A screen is over the board: the motion frame is not drawn, and stays
     // due, so the first display frame after the screen goes draws it. The
@@ -4743,6 +4732,14 @@ export class Renderer3D implements MapView {
     // On a move, fog and overlay updates can take most of a frame. Sample the
     // walk after those updates so the first draw shows the time already spent.
     if (hadWalkers) this.stepAnimations(performance.now());
+    const clock = this.fixedClock ?? (now - this.restedMs) / 1000;
+    if (this.selectedUnitId != null) {
+      const id = this.selectedUnitId;
+      const plinth = this.units.plinth(id);
+      const walker = this.walkers.get(id);
+      const radius = walker ? plinthRadius(this.walkerModels.get(id)) : plinth?.radius ?? 0;
+      this.overlays.marks.place(walker?.position ?? plinth?.position, radius, this.reduceMotion?.matches ? 0 : clock);
+    }
     const renderStarted = performance.now();
     if (this.paintedLook) {
       const pixels = Math.sqrt(3) * this.canvas.clientWidth * this.renderer.getPixelRatio()
@@ -4762,7 +4759,6 @@ export class Renderer3D implements MapView {
       }
       this.paintedLook.setContactDetail(pixels);
       // The page's clock less the time the motion has rested (0 while the option is off).
-      const clock = this.fixedClock ?? (now - this.restedMs) / 1000;
       this.paintedLook.updateTime(clock);
       // The visual test version's clock and the pins' size for this zoom
       // (switches 1, 6 and 8). Two number writes; nothing is rebuilt.

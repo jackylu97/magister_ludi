@@ -2,11 +2,8 @@
  * The trait glow (Scientific batch S10): a one-time gilt glow on the pieces
  * that gained a line trait in the turn that just resolved.
  *
- * Pure checks, in the node environment: the glow's clock, the one wash it
- * writes over a resting wash, the renderer skipping a piece its unit layer is
- * not drawing, and a source pin that the glow adds nothing to the piece
- * fingerprint (`signUnits`), because a trait changes no unit field and the
- * glow must not either.
+ * Check the clock, visibility and unit fingerprint. The painted unit layer
+ * tests cover the glow colour and what happens when the pointer moves away.
  */
 
 import { describe, expect, it, vi } from 'vitest';
@@ -19,7 +16,6 @@ import {
   TRAIT_GLOW_COLOR,
   TRAIT_GLOW_WIDEN_AT,
   TraitGlows,
-  glowShellWash,
   setTraitGlowTuning,
   traitGlowStrength,
   traitGlowTuning,
@@ -37,17 +33,6 @@ const GLOW = import.meta.glob('../../src/render3d/traitGlow.ts', {
 }) as Record<string, string>;
 
 const TUNING = { durationMs: 1000, peak: 0.8, rise: 0.25 };
-
-/** `0xRRGGBB` mixed `mix` of the way toward `target`, unrounded, per channel. */
-function mixChannels(color: number, target: number, mix: number): [number, number, number] {
-  const c = [(color >> 16) & 255, (color >> 8) & 255, color & 255];
-  const t = [(target >> 16) & 255, (target >> 8) & 255, target & 255];
-  return [0, 1, 2].map((k) => c[k]! + (t[k]! - c[k]!) * mix) as [number, number, number];
-}
-
-function channelsOf(color: number): [number, number, number] {
-  return [(color >> 16) & 255, (color >> 8) & 255, color & 255];
-}
 
 describe('the glow’s clock', () => {
   it('starts at nothing, rises to its peak, and settles back to nothing', () => {
@@ -110,52 +95,6 @@ describe('the glows in flight', () => {
     } finally {
       setTraitGlowTuning(before);
     }
-  });
-});
-
-describe('the wash the glow writes', () => {
-  it('is exactly the resting wash at strength nought', () => {
-    const trim = { target: 0x2a7f6f, mix: 1 };
-    expect(glowShellWash(trim, 0)).toEqual(trim);
-    const hostile = { target: 0x9b1b3a, mix: 0.6 };
-    expect(glowShellWash(hostile, 0)).toEqual(hostile);
-    // A shell with no resting wash rests at no mix at all.
-    expect(glowShellWash(null, 0).mix).toBe(0);
-  });
-
-  it('mixes straight toward gilt over a shell with no resting wash', () => {
-    expect(glowShellWash(null, 0.5)).toEqual({ target: TRAIT_GLOW_COLOR, mix: 0.5 });
-  });
-
-  it('is the resting look mixed toward gilt, for any ink the outline is drawn in', () => {
-    // Two mixes in a row are one mix, so the glow needs no knowledge of the
-    // outline's own ink. Checked against three inks and three resting washes.
-    const rests = [
-      { target: 0x2a7f6f, mix: 1 },
-      { target: 0x9b1b3a, mix: 0.6 },
-      { target: 0xe9e2cf, mix: 0.45 },
-    ];
-    for (const ink of [0x1d1a20, 0x404040, 0xffffff]) {
-      for (const rest of rests) {
-        for (const strength of [0.2, 0.5, 0.85]) {
-          const rested = mixChannels(ink, rest.target, rest.mix);
-          const restedColor = (Math.round(rested[0]) << 16) | (Math.round(rested[1]) << 8) | Math.round(rested[2]);
-          const want = mixChannels(restedColor, TRAIT_GLOW_COLOR, strength);
-          const wash = glowShellWash(rest, strength);
-          const got = mixChannels(ink, wash.target, wash.mix);
-          for (let k = 0; k < 3; k++) expect(Math.abs(got[k]! - want[k]!)).toBeLessThan(1.5);
-        }
-      }
-    }
-  });
-
-  it('never leaves the colour range', () => {
-    const wash = glowShellWash({ target: 0xffffff, mix: 0.3 }, 0.9);
-    for (const channel of channelsOf(wash.target)) {
-      expect(channel).toBeGreaterThanOrEqual(0);
-      expect(channel).toBeLessThanOrEqual(255);
-    }
-    expect(wash.mix).toBeLessThanOrEqual(1);
   });
 });
 

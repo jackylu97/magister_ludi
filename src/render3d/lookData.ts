@@ -274,6 +274,8 @@ interface DecorSpec {
 interface PiecesSpec {
   /** How far stacked pieces on one tile fan out from the centre. */
   stackSpread: number;
+  /** Horizontal offset for each of two pieces on the same tile. */
+  pairSpread: number;
   /** Wider plinths in the approved painted chess kit need their own fan. */
   paintedStackSpread: number;
   paintedContactLift: number;
@@ -934,6 +936,8 @@ interface UnitStyleSpec {
   /** World-space hull widths; unit hover leaves the board's ink untouched. */
   outlineWidth: number;
   hoverOutlineWidth: number;
+  hoverOutlineColor: number;
+  plinthTurnSeconds: number;
   /**
    * How strongly a unit's x-ray ghost shows through whatever is standing in
    * front of it — see `MaterialLibrary.silhouette`.
@@ -945,41 +949,8 @@ interface UnitStyleSpec {
    * clear of the canopy anyway.
    */
   silhouetteAlpha: number;
-  /**
-   * The ink an **enemy's** piece is outlined and ghosted in — a red of the
-   * board's own that is deliberately no seat's colour (`warRed`).
-   *
-   * The user's ruling of 2026-09-03: *"units that belong to players you're at
-   * war with should glow red. Please use a red that's different from the
-   * current crimson player type."* So it is a palette entry rather than a reuse
-   * of `crimson` or `oxblood` — the first is a seat may wear, the second is the
-   * deck's word for blood — and it is a *hostility* mark rather than a seat
-   * mark: an empire you have declared on reads as something you may hit.
-   *
-   * It reaches exactly two of the three meshes a piece is drawn from: the
-   * outline shell and the x-ray ghost. The sculpt's body keeps the owner's own
-   * colour, because the question a player asks first is still *whose is it* —
-   * the glow answers *may I hit it*, which is the second question and belongs
-   * on the rim.
-   *
-   * **The wild is not glowed** (user, 2026-09-08; `hostileOwners` in
-   * `pieces.ts` holds the clause). A barbarian piece is `wildRed` to the ankles
-   * now, so a red rim and a red ghost over a red body would be three reds on
-   * one piece and would put the wild back in the crimson seat's family — which
-   * is the whole thing the base colour was moved to fix.
-   */
+  /** The x-ray silhouette of a rival at war keeps its warning colour behind scenery. */
   hostileGlow: number;
-  /**
-   * How far the outline shell's ink is mixed toward `hostileGlow`.
-   *
-   * `pieces.routedWash`' twin one layer over and spent through the same
-   * machinery (`InstanceCollector.setShellWash`). High by design: a rim that is
-   * *slightly* redder than the ordinary outline is a rim nobody notices, and
-   * the whole point of the mark is that a board full of pieces reads at a
-   * glance. 0 turns the glow off without deleting it; 1 replaces the outline's
-   * ink outright.
-   */
-  hostileGlowMix: number;
   /** The one-time glow on a piece that gained a line trait. See `TraitGlowSpec`. */
   traitGlow: TraitGlowSpec;
   sprite: SpriteSpec;
@@ -3162,6 +3133,7 @@ export const VIEW3D: View3DData = {
   },
   pieces: {
     stackSpread: viewJson.pieces.stackSpread,
+    pairSpread: viewJson.pieces.pairSpread,
     paintedStackSpread: viewJson.pieces.paintedStackSpread,
     paintedContactLift: viewJson.pieces.paintedContactLift,
     paintedMovingContacts: viewJson.pieces.paintedMovingContacts,
@@ -3548,6 +3520,8 @@ export const VIEW3D: View3DData = {
   units: {
     outlineWidth: Math.max(0, viewJson.units.outlineWidth),
     hoverOutlineWidth: Math.max(0, viewJson.units.hoverOutlineWidth),
+    hoverOutlineColor: parseColor(viewJson.units.hoverOutlineColor, 'units.hoverOutlineColor'),
+    plinthTurnSeconds: Math.max(0, viewJson.units.plinthTurnSeconds),
     style: parseUnitStyle(viewJson.units.style),
     // Clamped: an alpha outside [0, 1] is a typo, and both failure modes — no
     // ghost at all, or a solid player-coloured shape printed over the mountain
@@ -3555,11 +3529,6 @@ export const VIEW3D: View3DData = {
     // number.
     silhouetteAlpha: Math.max(0, Math.min(1, viewJson.units.silhouetteAlpha)),
     hostileGlow: named(viewJson.units.hostileGlow, 'units.hostileGlow'),
-    // Clamped for `pieces.routedWash`' reason exactly: outside [0, 1] is a typo
-    // and both failure modes read as the renderer being broken.
-    hostileGlowMix: Math.max(0, Math.min(1, viewJson.units.hostileGlowMix)),
-    // Clamped like the washes beside it: a peak or a rise outside its range is
-    // a typo, and the glow would then overshoot gilt or never rise at all.
     traitGlow: {
       color: parseColor(viewJson.units.traitGlow.color, 'units.traitGlow.color'),
       durationMs: Math.max(0, viewJson.units.traitGlow.durationMs),

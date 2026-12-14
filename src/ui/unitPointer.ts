@@ -27,9 +27,8 @@ export function nextUnitInStack(units: readonly Unit[], selectedId: number | nul
 }
 
 /**
- * The selection a pointer advertises, shared by hover and click. Badges retain
- * their tile's stack cycle; the model surface names one exact piece. A routed
- * trader cannot be commanded, and a remembered tile contains no visible units.
+ * A badge and a model both name one unit. Only the ground cycles a stack.
+ * A routed trader cannot be commanded, and a remembered tile contains no visible units.
  * Action modes and city ground targeting decide whether to call this at all,
  * or omit `tile`, before reaching this purely read-only resolver.
  */
@@ -46,11 +45,8 @@ export function resolveUnitPointerTarget(
       unit.col === cell.col && unit.row === cell.row && eligible(unit)), selectedId);
   };
   const badge = hits.badgeId == null ? undefined : state.units.find((unit) => unit.id === hits.badgeId);
-  // A routed caravan's tag can still lead to another commandable piece on its
-  // tile, matching the existing badge contract rather than hiding that stack.
-  if (badge?.ownerId === playerId) {
-    const unit = stackAt(badge);
-    if (unit) return { unit, source: 'badge' };
+  if (badge && eligible(badge) && isVisibleTo(state, playerId, badge.col, badge.row)) {
+    return { unit: badge, source: 'badge' };
   }
   const modelId = typeof hits.modelId === 'function' ? hits.modelId() : hits.modelId;
   const model = modelId == null ? undefined : state.units.find((unit) => unit.id === modelId);

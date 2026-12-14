@@ -112,16 +112,7 @@
  * own ink toward the target once, before anything is built, so the sculpt
  * body, the x-ray ghost and the badge's rim all come out washed for free —
  * on both the resting instance and the walking copy, because both paths
- * build from that one function. The one part that mixing the ink cannot
- * reach is the outline shell, which is a single `MaterialLibrary` material
- * shared by every outlined piece on the board regardless of its own colour;
- * the resting instance's shell is washed on its own, per instance, by
- * `InstanceCollector.setShellWash` once `build`'s buffers exist, and the
- * walking copy uses a cached material with the equivalent colour multiplier.
- * The badge's own printed disc —
- * a texture atlas cell, not ink — cannot be washed at all without greying
- * out the print, so it is left alone; the ring of ink around it washes with
- * everything else.
+ * build from that one function. Every unit keeps its black silhouette.
  *
  * Bases, not blobs
  * ----------------
@@ -137,7 +128,7 @@
  *
  * Everything around the unit is shared by both paths and none of it knows which
  * is up: the selection ring is an overlay drawn by `overlays.ts` around the
- * *tile*, the HP bar is built here from the unit's own height, and movement
+ * base, the HP bar is built here from the unit's own height, and movement
  * animation moves whatever visual the unit has (see `Renderer3D.spawnWalker`,
  * which builds a walking sprite through the same `buildSpriteUnit` this layer
  * uses). That is the whole point of keeping both paths alive — the experiment is
@@ -200,17 +191,20 @@ import { cellCenter, tileTopY, wrapWidth } from './layout';
 import { samplePaintedSurface } from './paintedSurface';
 import type { PaintedUnitKit, PaintedUnitModel } from './paintedUnits';
 import { paintedUnitSupport } from './paintedUnitPlacement';
-import { type ShellWash, TRAIT_GLOW_WIDEN_AT, glowShellWash } from './traitGlow';
+import { TRAIT_GLOW_COLOR, TRAIT_GLOW_WIDEN_AT } from './traitGlow';
 import { VIEW3D, playerPieceColor, shade } from './lookData';
 import { atWar } from '../sim/wars';
 import { isVisibleTo } from '../sim/visibility';
-import { DERIVED_SECONDARY, seatInks } from '../art/seatInks';
+import { seatInks } from '../art/seatInks';
 import type { BadgeAnchor } from './picking';
 import type { UnitModelCandidate } from './unitModelPicking';
 import type { UnitSprites } from './sprites3d';
 import { type MaterialLibrary, computeHullNormals } from './toon';
 
 const PIECES = VIEW3D.pieces;
+const HOVER_INK = new Color(VIEW3D.units.hoverOutlineColor);
+const TRAIT_INK = new Color(TRAIT_GLOW_COLOR);
+const glowColor = new Color();
 const HP = VIEW3D.hpBar;
 const BADGE = VIEW3D.badges;
 const SPRITE = VIEW3D.units.sprite;
@@ -616,21 +610,36 @@ export function terrainUnder(map: GameMap, unit: Unit): TerrainId | undefined {
   return map.tiles[unit.row * map.width + unit.col]?.terrain;
 }
 
-/**
- * The resting placement of a unit on its tile.
- *
- * `stackIndex` fans several units on one tile out around its centre, so a
- * warrior standing with a settler reads as two pieces rather than one clipping
- * through the other. Pieces face the camera-ish rather than a random direction:
- * a toy soldier pointing away from the viewer looks like a mistake, not a
- * variation.
- */
-export function placePiece(map: GameMap, unit: Unit, stackIndex: number, painted?: PaintedUnitModel | null): PiecePlacement {
+interface StackSlot { index: number; size: number }
+
+const baseRadii = new WeakMap<PaintedUnitModel, number>();
+
+/** Fit the ring to the footprint, so a long spear cannot enlarge the ring. */
+export function plinthRadius(model: PaintedUnitModel | undefined | null, paired = false): number {
+  let base = model && baseRadii.get(model);
+  if (model && base === undefined) {
+    base = 0;
+    for (const [x, , z] of model.contacts) base = Math.max(base, Math.hypot(x, z));
+    baseRadii.set(model, base);
+  }
+  return Math.min(paired ? .397 : .65, Math.max(paired ? .355 : .412, (base ?? 0) + .087));
+}
+
+/** The badge, click target and selection ring all use this placement. */
+export function placePiece(map: GameMap, unit: Unit, slot?: StackSlot, painted?: PaintedUnitModel | null): PiecePlacement {
   const tile = map.tiles[unit.row * map.width + unit.col];
   const center = cellCenter(unit.col, unit.row);
-  const angle = stackIndex * 2.1;
-  const spread = stackIndex === 0 ? 0 : painted ? PIECES.paintedStackSpread : PIECES.stackSpread;
-  const dx = Math.cos(angle) * spread, dz = Math.sin(angle) * spread;
+  const { index = 0, size = 1 } = slot ?? {};
+  // Put pairs on the same depth line so neither base hides the other's ring.
+  let dx = 0, dz = 0;
+  if (size === 2) {
+    dx = index === 0 ? -PIECES.pairSpread : PIECES.pairSpread;
+  } else if (size > 2) {
+    const angle = index * 2 * Math.PI / size;
+    const spread = painted ? PIECES.paintedStackSpread : PIECES.stackSpread;
+    dx = Math.cos(angle) * spread;
+    dz = Math.sin(angle) * spread;
+  }
   const placement = {
     position: new Vector3(
       center.x + dx,
@@ -660,7 +669,7 @@ export function placePiece(map: GameMap, unit: Unit, stackIndex: number, painted
  *
  * **One reading, three readers**, which is why it is a function of the state and
  * not a clause inside the layer: the fan tally counts with it
- * (`unitStackIndices`), the layer draws with it (`UnitLayer.build`), and the
+ * (`unitStackSlots`), the layer draws with it (`UnitLayer.build`), and the
  * badge hit test aims with it (`badgeAnchors`). A hidden piece that still held a
  * slot in the fan would push the soldier that covers it off the tile centre, and
  * a badge anchor over a piece nobody can see is a click target on empty air.
@@ -691,39 +700,27 @@ export function coveredTraders(state: GameState): ReadonlySet<number> {
 }
 
 /**
- * Which slot in its tile's stack each unit stands in, by unit id.
- *
- * The counting is trivial; sharing it is the point. `placePiece` fans a stack
- * out around the tile centre by this index, so anything that wants to know where
- * a piece — or the badge floating over it — actually *is* has to count the stack
- * exactly as the layer that drew it did. Two copies of "iterate `state.units`,
- * tally by cell" would agree right up until one of them was reordered, and the
- * symptom would be a badge whose click target sits beside it.
- *
- * `state.units` order is the state's own, so the answer is deterministic and a
- * rebuild puts every piece back where it was.
- *
- * **A covered caravan takes no slot in the fan** (`coveredTraders`), and it is
- * counted out here rather than skipped in the layer for the reason the sharing
- * exists at all: a hidden piece holding a place in the ring would stand the
- * soldier that covers it off the tile centre with nothing beside it, which is
- * the picture of a bug. It is the one difference from the fog rule next door,
- * where a piece the seat cannot see still holds its slot — that one is a fact
- * about the *viewer* and the piece is really standing there in everybody else's
- * fan, while this one is a fact about the *hex* and is the same for every seat.
+ * Count only pieces that take space on the board. A covered trader must
+ * leave the other piece centered. Keep the order stable across selections.
  */
-export function unitStackIndices(state: GameState): Map<number, number> {
-  const counts = new Map<string, number>();
-  const indices = new Map<number, number>();
+export function unitStackSlots(state: GameState): Map<number, StackSlot> {
+  const stacks = new Map<number, StackSlot[]>();
+  const slots = new Map<number, StackSlot>();
   const hidden = coveredTraders(state);
   for (const unit of state.units) {
     if (hidden.has(unit.id)) continue;
-    const key = `${unit.col},${unit.row}`;
-    const index = counts.get(key) ?? 0;
-    counts.set(key, index + 1);
-    indices.set(unit.id, index);
+    const key = tileIndex(state.map, unit.col, unit.row);
+    const stack = stacks.get(key);
+    const slot = { index: stack?.length ?? 0, size: 1 };
+    if (stack) stack.push(slot);
+    else stacks.set(key, [slot]);
+    slots.set(unit.id, slot);
   }
-  return indices;
+  // Only shared tiles need the final count. Avoid a second scan of the roster.
+  for (const stack of stacks.values()) {
+    if (stack.length > 1) for (const slot of stack) slot.size = stack.length;
+  }
+  return slots;
 }
 
 /**
@@ -753,7 +750,7 @@ export function badgeAnchors(
   paintedKit?: PaintedUnitKit | null,
 ): BadgeAnchor[] {
   const period = wrapWidth(state.map);
-  const stackIndex = unitStackIndices(state);
+  const slotsByUnit = unitStackSlots(state);
   const anchors: BadgeAnchor[] = [];
   // A piece whose badge the banner is carrying has no badge here to aim at, and
   // a target nobody can see is not a target — `pickUnitBadge`'s own rule while
@@ -764,9 +761,9 @@ export function badgeAnchors(
   for (const unit of state.units) {
     if (unit.ownerId !== playerId) continue;
     // A covered trader has no stack position or badge.
-    const index = stackIndex.get(unit.id);
-    if (index === undefined || bannered.has(tileIndex(state.map, unit.col, unit.row))) continue;
-    const placement = placePiece(state.map, unit, index, paintedKit?.resolve(unit, terrainUnder(state.map, unit)));
+    const slot = slotsByUnit.get(unit.id);
+    if (slot === undefined || bannered.has(tileIndex(state.map, unit.col, unit.row))) continue;
+    const placement = placePiece(state.map, unit, slot, paintedKit?.resolve(unit, terrainUnder(state.map, unit)));
     const y = placement.position.y + badgeCenterY(visualHeight(unit.type, unit));
     for (const dx of [-period, 0, period]) {
       anchors.push({
@@ -789,7 +786,7 @@ export function badgeAnchors(
 const ROUTED_WASH_TARGET = VIEW3D.fog.exploredWash;
 
 /**
- * The ink an enemy's piece is rimmed and ghosted in — `units.hostileGlow`, a
+ * The ink of an enemy's x-ray silhouette — `units.hostileGlow`, a
  * red of the board's own that is deliberately no seat's colour.
  */
 const HOSTILE_GLOW = VIEW3D.units.hostileGlow;
@@ -829,20 +826,7 @@ function hostileOwners(state: GameState, seat: number | null): ReadonlySet<numbe
 
 const EMPTY_SEATS: ReadonlySet<number> = new Set<number>();
 
-/**
- * The war register's own fingerprint, folded into `signUnits`.
- *
- * A war changes how a piece is *drawn* without changing anything about the
- * piece, so without this the layer would keep the old rims until the next time
- * somebody moved — CLAUDE.md's fingerprint rule, met deliberately: a new
- * visual-affecting fact joins the hash on purpose, and this one is a fact about
- * the world rather than about a unit, so it is mixed in once beside the roster
- * length rather than per piece.
- *
- * The truces are **not** in it and must not be: a truce changes no rim (the war
- * is already over the moment the row leaves `state.wars`), and hashing an
- * expiry would rebuild every unit on the board once a turn for nothing.
- */
+/** A declaration or peace changes the colour of occluded units. Truces do not. */
 function signWars(state: GameState): number {
   let h = 2166136261 ^ state.wars.length;
   for (const war of state.wars) {
@@ -920,16 +904,7 @@ function routedInk(unit: Unit, ink: number): number {
  * walk. So a caravan reads as busy whether it is standing still or mid-march,
  * with no second copy of the wash math sitting in the renderer.
  *
- * What this cannot wash is anything that is not keyed on ink: the outline
- * shell (every outlined piece on the board shares one `MaterialLibrary`
- * material regardless of its own colour — the resting instance's shell is
- * washed separately, per instance, by `InstanceCollector.setShellWash`; the
- * walker's shell uses a cached material with the same multiplier) and the badge's own printed
- * disc (a texture atlas cell — `InstanceCollector` refuses to tint any bucket
- * that carries a material of its own, on both `add`'s `tint` and `setWash`,
- * precisely so a wash can never grey out a roundel's print; see the module's
- * `Faint` trap in `CLAUDE.md`). The badge's *rim* is plain ink and washes
- * with everything else here.
+ * This leaves the silhouette and the printed badge symbol clear.
  */
 export function unitColor(state: GameState, unit: Unit): number {
   const player = state.players[unit.ownerId];
@@ -938,35 +913,11 @@ export function unitColor(state: GameState, unit: Unit): number {
 }
 
 /**
- * **The trim a piece is outlined in** — `unitColor`'s twin (batch H7).
- *
- * The seat's second ink through the same two doors and in the same order:
- * `seatInks` decides which string, `playerPieceColor` which number. No routed
- * wash: the outline shell is one shared material and the wash on it is decided
- * at the seam after `flush` (see `UnitLayer.build`), where a caravan's route and
- * a declared war both outrank a seat's colours.
+ * The player's secondary colour paints clothing and equipment on models with trim.
  */
 export function unitTrimColor(state: GameState, unit: Unit): number {
   const player = state.players[unit.ownerId];
   return playerPieceColor(seatInks(player).secondary, unit.ownerId);
-}
-
-/**
- * The trim a seat that names none wears, as a number: the board's own ink.
- *
- * `seatInks`' fallback put through the diorama's door, resolved once — the
- * outline shell is already drawn in this, so a seat whose trim *is* this is
- * asking for the line it already has. See `UnitLayer.build`, which writes no
- * wash at all for one. Index-free by construction: `DERIVED_SECONDARY` is a
- * literal hex, so `playerPieceColor` reads it rather than the fallback order.
- */
-const DEFAULT_TRIM = playerPieceColor(DERIVED_SECONDARY, 0);
-
-/** Keep the unrounded wash for matching a standalone shell to instance RGB. */
-export function unitShellWash(state: GameState, unit: Unit, seat: number | null): { target: number; mix: number } {
-  if (unitIsRouted(unit)) return { target: ROUTED_WASH_TARGET, mix: PIECES.routedWash };
-  if (hostileOwners(state, seat).has(unit.ownerId)) return { target: HOSTILE_GLOW, mix: VIEW3D.units.hostileGlowMix };
-  return { target: unitTrimColor(state, unit), mix: 1 };
 }
 
 export function unitGhostColor(state: GameState, unit: Unit, seat: number | null): number {
@@ -1043,13 +994,14 @@ export class UnitLayer {
   private pickCandidates: UnitModelCandidate[] | null = null;
   private badgeRims = new Map<number, { handle: InstanceHandle; ink: number }>();
   private hoveredUnitId: number | null = null;
-  /**
-   * The wash each body's outline shell rests in, by unit id: the routed fade,
-   * the hostile glow or the seat's trim. A body with no entry rests in the
-   * board's own ink. Kept so the trait glow (`setGlow`) can be mixed over it
-   * and `endGlow` can write it back exactly, rather than clobbering it.
-   */
-  private restingShell = new Map<number, ShellWash>();
+  private readonly plinths = new Map<number, { position: Vector3; radius: number }>();
+  private readonly glows = new Map<number, number>();
+
+  /** Hidden and covered pieces leave no selection mark on the ground. */
+  plinth(unitId: number) {
+    return this.hidden.has(unitId) ? undefined : this.plinths.get(unitId);
+  }
+
   /** Billboard units, which are meshes rather than instances. See the docblock. */
   private spriteUnits = new Map<number, Group>();
   private hidden = new Set<number>();
@@ -1091,22 +1043,7 @@ export class UnitLayer {
    * The fingerprint and the build use the same visibility check. A move between
    * two unseen cells leaves the unit batches in place.
    *
-   * The enemy glow
-   * --------------
-   * `seat` is the seat whose board this is — the same `localPlayerId` the fog
-   * grid above belongs to, or null for the omniscient board the galleries draw.
-   * Every piece belonging to an *empire* that seat is at war with is outlined
-   * and ghosted in `units.hostileGlow` instead of its owner's ink, which is the
-   * user's ruling of 2026-09-03 (see the field's docblock in `lookData.ts`).
-   * The wild is the one seat it skips, and `hostileOwners` says why: its pieces
-   * are already red in the body.
-   *
-   * It is a **fact about the viewer**, not about the piece, and that is why it
-   * is a parameter rather than something `unitColor` could answer: the same
-   * warrior is hostile on one seat's screen and an ally's on another's. The
-   * hostility is resolved once per build into a set of owner ids, `zocField`'s
-   * bargain — the answer is a walk of the war register and asking it per piece
-   * would be that walk per unit.
+   * Resolve wars once per build. Only the x-ray silhouette changes at war.
    */
   build(
     state: GameState,
@@ -1134,51 +1071,16 @@ export class UnitLayer {
       // `CollectorOptions.copyMeshes`).
       copyMeshes: true,
       keepMatrices: true,
-      // A routed caravan's outline shell needs its own per-instance wash
-      // (`InstanceCollector.setShellWash`, applied below once the buffers
-      // exist) — the shell is one shared material for every piece on the
-      // board, so giving one unit's rim of ink a fade nobody else's shares
-      // needs the per-instance colour channel this turns on. Cheap: units
-      // number in the tens to low hundreds, nothing like the board.
+      // The health bar on a routed caravan fades with the caravan.
       forceTint: true,
     });
 
     // The same tally the badge hit test counts with, so a click target can
-    // never drift off the piece it belongs to. See `unitStackIndices`.
-    const stackIndex = unitStackIndices(state);
+    // never drift off the piece it belongs to. See `unitStackSlots`.
+    const slotsByUnit = unitStackSlots(state);
     const scale = new Vector3(1, 1, 1);
-    // Handles this build wants washed once the instances exist — the sculpt's
-    // outline shell and a damaged routed caravan's HP bar, both of which the
-    // ink baked into `unitColor` cannot reach on its own. See the wash pass
-    // after `flush` below and the `unitColor` docblock for what *is* reached
-    // by the ink alone.
-    const routedShellHandles: InstanceHandle[] = [];
     const routedBarHandles: InstanceHandle[] = [];
-    // The enemy glow's own list, and the seat's enemies resolved once for the
-    // whole build. See the docblock; `hostileSeats` is empty for the
-    // omniscient board and for a seat that has declared on nobody, which is the
-    // common case and costs one `Set.has` per piece.
     const hostileSeats = hostileOwners(state, seat);
-    const hostileShellHandles: InstanceHandle[] = [];
-    // **The outline in the seat's second ink** (batch H7, `docs/flags.md`
-    // (oooo)): the sculpt is the primary and the line round it is the trim, so a
-    // figure's pair is legible on the piece itself and not only on its banner.
-    // Carried as pairs rather than one list because the colour is the *seat's*
-    // and the shell is one material shared by every outlined piece on the board
-    // — the same reason the enemy glow waits for `flush`.
-    //
-    // **Last in precedence, and deliberately**: a caravan carrying a route reads
-    // as busy and a piece belonging to somebody you have declared on reads as
-    // dangerous, and both of those are things that changed *this turn*. A seat's
-    // colours never change, so they yield.
-    //
-    // And **nothing is written for a seat wearing `DEFAULT_TRIM`** — the board's
-    // own ink, which is what `seatInks` hands a seat that names no second colour
-    // and is the very ink the outline shell is already drawn in. So a roster
-    // with no figures in it paints the board it painted before the pair existed,
-    // down to the instance colours, and a figure's gold is the only thing that
-    // ever touches an outline.
-    const trimShellHandles: { handle: InstanceHandle; ink: number }[] = [];
     // The towns whose label is already carrying a roundel and a bar for whatever
     // is standing in them. Hoisted once for the build, exactly as the hostile
     // seats are — see `banneredTownCells` and the docblock's "The one piece that
@@ -1198,10 +1100,11 @@ export class UnitLayer {
       // every unit's `col`, `row` and `type`, all three of which `signUnits`
       // already hashes, so the rebuild that draws the cart again is the same
       // one that moved the boots off it.
-      const index = stackIndex.get(unit.id);
-      if (index === undefined) continue;
+      const slot = slotsByUnit.get(unit.id);
+      if (slot === undefined) continue;
       const painted = paintedKit?.resolve(unit, terrainUnder(map, unit));
-      const placement = placePiece(map, unit, index, painted);
+      const placement = placePiece(map, unit, slot, painted);
+      this.plinths.set(unit.id, { position: placement.position, radius: plinthRadius(painted, slot.size > 1) });
       const slots: InstanceHandle[] = [];
       this.handles.set(unit.id, slots);
       const spriteMaterial = painted ? null : sprites?.materialFor(unit.type) ?? null;
@@ -1246,29 +1149,6 @@ export class UnitLayer {
         );
         slots.push(pieceHandle);
         this.bodies.set(unit.id, pieceHandle);
-        if (unitIsRouted(unit)) {
-          routedShellHandles.push(pieceHandle);
-          this.restingShell.set(unit.id, { target: ROUTED_WASH_TARGET, mix: PIECES.routedWash });
-        }
-        // The other half of the mark: the outline shell, which is one shared
-        // material for every piece on the board and can therefore only be
-        // reddened per instance, once the buffers exist. Exclusive with the
-        // routed wash by construction — a caravan is a civilian and reads as
-        // busy; a hostile *soldier* reads as dangerous — so the two lists never
-        // hold the same handle and neither overwrites the other.
-        if (hostile && !unitIsRouted(unit)) {
-          hostileShellHandles.push(pieceHandle);
-          this.restingShell.set(unit.id, { target: HOSTILE_GLOW, mix: VIEW3D.units.hostileGlowMix });
-        }
-        // …and the seat's own trim, where neither of those two has claimed the
-        // shell and the seat asks for something other than the board's ink.
-        else if (!unitIsRouted(unit)) {
-          const trim = unitTrimColor(state, unit);
-          if (trim !== DEFAULT_TRIM) {
-            trimShellHandles.push({ handle: pieceHandle, ink: trim });
-            this.restingShell.set(unit.id, { target: trim, mix: 1 });
-          }
-        }
       }
 
       const visualHeight = painted?.height ?? unitVisualHeight(unit.type, sprites);
@@ -1337,32 +1217,11 @@ export class UnitLayer {
     }
 
     this.drawCallCount = collector.flush(this.group, materials, shadows);
-    // The routed wash's shell-and-bar half — see `unitColor` for the half
-    // that was already baked into the ink before any of this ran, and the
-    // handle comments above for why these two specifically had to wait for
-    // the buffers to exist.
-    for (const handle of routedShellHandles) {
-      InstanceCollector.setShellWash(handle, ROUTED_WASH_TARGET, PIECES.routedWash);
-    }
     for (const handle of routedBarHandles) {
       InstanceCollector.setWash(handle, ROUTED_WASH_TARGET, PIECES.routedWash);
     }
-    // And the enemy glow's shell half, on the same seam and for the same
-    // reason: the outline is one material shared by every outlined piece, so a
-    // rim of a different colour is a per-instance write that has to wait for
-    // `flush` to have built the buffers.
-    for (const handle of hostileShellHandles) {
-      InstanceCollector.setShellWash(handle, HOSTILE_GLOW, VIEW3D.units.hostileGlowMix);
-    }
-    // And the seat's trim, on the same seam and for the same reason. Full mix:
-    // the outline *is* the second colour, where the two washes above are a
-    // situation laid over one.
-    for (const { handle, ink } of trimShellHandles) {
-      InstanceCollector.setShellWash(handle, ink, 1);
-    }
     for (const unitId of this.hidden) this.applyHide(unitId);
-    const hovered = this.bodies.get(this.hoveredUnitId!);
-    if (hovered) InstanceCollector.setUnitOutline(hovered, true);
+    if (this.hoveredUnitId !== null) this.updateOutline(this.hoveredUnitId);
   }
 
   /**
@@ -1688,11 +1547,20 @@ export class UnitLayer {
 
   setHoveredUnitId(unitId: number | null): void {
     if (unitId === this.hoveredUnitId) return;
-    const old = this.bodies.get(this.hoveredUnitId!);
-    if (old) InstanceCollector.setUnitOutline(old, false);
+    const old = this.hoveredUnitId;
     this.hoveredUnitId = unitId;
-    const next = this.bodies.get(unitId!);
-    if (next) InstanceCollector.setUnitOutline(next, true);
+    if (old !== null) this.updateOutline(old);
+    if (unitId !== null) this.updateOutline(unitId);
+  }
+
+  /** Hover takes priority. Leaving a glowing piece reveals the current glow. */
+  private updateOutline(id: number): void {
+    const handle = this.bodies.get(id);
+    if (!handle) return;
+    const hover = id === this.hoveredUnitId;
+    const strength = this.glows.get(id) ?? 0;
+    const color = hover ? HOVER_INK : glowColor.copy(TRAIT_INK).multiplyScalar(strength);
+    InstanceCollector.setUnitOutline(handle, hover || strength >= TRAIT_GLOW_WIDEN_AT, color);
   }
 
   /**
@@ -1704,35 +1572,16 @@ export class UnitLayer {
     return this.bodies.has(unitId);
   }
 
-  /**
-   * Draws the trait glow on one piece at `strength` (0 to 1): its outline
-   * washed that far toward gilt over its resting wash, and drawn at the hover
-   * width while the glow is strong. False when the piece is not drawn.
-   *
-   * One instance write, like the hover outline: nothing is rebuilt, so the
-   * piece fingerprint is untouched. A rebuild mid-glow lays every shell back
-   * at rest, and the next frame's write puts the glow back on top.
-   */
   setGlow(unitId: number, strength: number): boolean {
-    const handle = this.bodies.get(unitId);
-    if (!handle) return false;
-    const wash = glowShellWash(this.restingShell.get(unitId) ?? null, strength);
-    InstanceCollector.setShellWash(handle, wash.target, wash.mix);
-    InstanceCollector.setUnitOutline(handle, strength >= TRAIT_GLOW_WIDEN_AT || unitId === this.hoveredUnitId);
+    if (!this.bodies.has(unitId)) return false;
+    this.glows.set(unitId, Math.min(1, Math.max(0, strength)));
+    this.updateOutline(unitId);
     return true;
   }
 
-  /**
-   * Ends the trait glow on one piece: its resting wash written back, and its
-   * outline back at the width the hover says. Does nothing for a piece that is
-   * not drawn.
-   */
   endGlow(unitId: number): void {
-    const handle = this.bodies.get(unitId);
-    if (!handle) return;
-    const wash = glowShellWash(this.restingShell.get(unitId) ?? null, 0);
-    InstanceCollector.setShellWash(handle, wash.target, wash.mix);
-    InstanceCollector.setUnitOutline(handle, unitId === this.hoveredUnitId);
+    this.glows.delete(unitId);
+    this.updateOutline(unitId);
   }
 
   /** Pointer events share the same body slots until a walk or rebuild changes them. */
@@ -1797,7 +1646,8 @@ export class UnitLayer {
     this.bodies.clear();
     this.pickCandidates = null;
     this.badgeRims.clear();
-    this.restingShell.clear();
+    this.glows.clear();
+    this.plinths.clear();
     this.spriteUnits.clear();
   }
 

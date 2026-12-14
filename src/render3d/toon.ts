@@ -197,7 +197,13 @@ export class MaterialLibrary {
           '#include <begin_vertex>\ntransformed += aHullNormal * uOutlineWidth;',
         );
     };
-    this.unitOutline = new MeshBasicMaterial({ color: outlineColor, side: BackSide });
+    // Opaque pieces mark their visible pixels first. Clip the expanded shell
+    // against that mask so separate parts cannot draw seams across the figure.
+    this.unitOutline = new MeshBasicMaterial({
+      side: DoubleSide, depthWrite: false,
+      stencilWrite: true, stencilRef: 1, stencilFunc: NotEqualStencilFunc,
+      stencilFuncMask: 1, stencilWriteMask: 0,
+    });
     this.unitOutline.onBeforeCompile = shader => {
       shader.uniforms.uUnitOutlineWidth = { value: VIEW3D.units.outlineWidth };
       shader.vertexShader = shader.vertexShader
@@ -207,12 +213,18 @@ uniform float uUnitOutlineWidth;
 #ifdef USE_INSTANCING
 attribute float unitOutlineWidth;
 #endif`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
+        // Expand in the camera plane after the idle and sailing transforms.
+        // Projected normals keep the same edge width on curved and flat faces.
+        .replace('#include <project_vertex>', `#include <project_vertex>
 #ifdef USE_INSTANCING
-transformed += aHullNormal * unitOutlineWidth;
+vec2 rimDirection = (mat3(modelViewMatrix) * (mat3(instanceMatrix) * aHullNormal)).xy;
+float rimWidth = unitOutlineWidth;
 #else
-transformed += aHullNormal * uUnitOutlineWidth;
-#endif`);
+vec2 rimDirection = (mat3(modelViewMatrix) * aHullNormal).xy;
+float rimWidth = uUnitOutlineWidth;
+#endif
+vec2 rimScale = vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
+gl_Position.xy += rimDirection / max(length(rimDirection), 0.2) * rimScale * rimWidth;`);
     };
   }
 

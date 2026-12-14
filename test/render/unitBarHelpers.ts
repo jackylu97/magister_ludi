@@ -31,7 +31,7 @@ import {
   hpBarFillWidth,
   placePiece,
   signUnits,
-  unitStackIndices,
+  unitStackSlots,
 } from '../../src/render3d/pieces';
 import type { MaterialLibrary } from '../../src/render3d/toon';
 import { createMap } from '../../src/sim/map';
@@ -278,13 +278,13 @@ export function barComplaints(
   const bars = barInstances(layer, board);
   const problems: string[] = [];
   const claimed = new Set<BarInstance>();
-  const stack = unitStackIndices(state);
+  const stack = unitStackSlots(state);
   /** The same x, allowing for a whole number of wrap periods between them. */
   const sameColumn = (a: number, b: number): boolean =>
     Math.abs(a - b - Math.round((a - b) / period) * period) < NEAR;
 
   for (const unit of state.units) {
-    const placement = placePiece(state.map, unit, stack.get(unit.id) ?? 0);
+    const placement = placePiece(state.map, unit, stack.get(unit.id));
     const x = placement.position.x - HP.width / 2;
     const y = placement.position.y + hpBarY(pieceHeightFor(unit.type));
     const mine = bars.filter(

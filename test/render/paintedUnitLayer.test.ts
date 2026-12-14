@@ -113,7 +113,11 @@ describe('painted units through the production unit layer', () => {
     expect(meshes(layer)).toEqual(before);
     expect(layer.modelCandidates()).toBe(candidates);
     expect([...body.instanceMatrix.array]).toEqual(positions);
-    expect([...shell.instanceColor!.array]).toEqual(inks);
+    const hover = new Color(VIEW3D.units.hoverOutlineColor);
+    expect([...shell.instanceColor!.array]).toEqual([0, 0, 0, ...hover.toArray().map(Math.fround)]);
+    expect(shell.renderOrder).toBeGreaterThan(body.renderOrder);
+    expect(library.unitOutline).toMatchObject({ side: DoubleSide, stencilFunc: NotEqualStencilFunc,
+      stencilWriteMask: 0, stencilRef: 1, stencilFuncMask: 1, depthWrite: false });
     expect(kit.resolve(state.units[0]!)!.geometry.getAttribute('unitOutlineWidth')).toBeUndefined();
     layer.hide(state.units[1]!.id);
     expect(layer.modelCandidates()).toHaveLength(3);
@@ -121,7 +125,27 @@ describe('painted units through the production unit layer', () => {
     layer.restore(state.units[1]!.id);
     expect(layer.modelCandidates()).toEqual(candidates);
     layer.setHoveredUnitId(null);
+    expect([...shell.instanceColor!.array]).toEqual(inks);
     expect([...widths.array]).toEqual(new Array(2).fill(Math.fround(VIEW3D.units.outlineWidth)));
+  });
+
+  it('restores a temporary trait glow after hover and returns to black at the end', () => {
+    const { state, layer, library, build } = fixture(['warrior']); build();
+    const id = state.units[0]!.id;
+    const shell = meshes(layer).find(mesh => mesh.material === library.unitOutline)!;
+    const rgb = () => [...shell.instanceColor!.array];
+    layer.setGlow(id, .6);
+    const gold = rgb();
+    expect(gold[0]).toBeGreaterThan(0);
+    layer.setHoveredUnitId(id);
+    const ivory = rgb();
+    expect(ivory).not.toEqual(gold);
+    layer.setGlow(id, .3);
+    expect(rgb()).toEqual(ivory);
+    layer.setHoveredUnitId(null);
+    expect(rgb()[0]).toBeCloseTo(gold[0]! / 2);
+    layer.endGlow(id);
+    expect(rgb()).toEqual([0, 0, 0]);
   });
 
   it('keeps opaque painted faces out of the self-intersecting x-ray pass', () => {
@@ -163,7 +187,7 @@ describe('painted units through the production unit layer', () => {
       expect(body.castShadow).toBe(true); expect(body.receiveShadow).toBe(true);
       expect(shell.castShadow || shell.receiveShadow || ghost.castShadow || ghost.receiveShadow).toBe(false);
       expect(model.geometry.groups).toHaveLength(0); expect(model.geometry.getAttribute('aHullNormal')).toBeDefined();
-      const placement = placePiece(state.map, unit, 0, model), bodyMatrices = matrices(body);
+      const placement = placePiece(state.map, unit, undefined, model), bodyMatrices = matrices(body);
       expect(bodyMatrices).toHaveLength(3);
       for (const [i, copy] of [-1, 0, 1].entries()) {
         const p = new Vector3(), q = new Quaternion(), scale = new Vector3(); bodyMatrices[i]!.decompose(p, q, scale);
@@ -179,18 +203,14 @@ describe('painted units through the production unit layer', () => {
     build(null, false); expect(meshes(layer).every(mesh => !mesh.castShadow && !mesh.receiveShadow)).toBe(true);
   });
 
-  it('preserves ivory/gilt while the primary ink colors enamel and the secondary ink colors only the shell', () => {
+  it('keeps painted cloth and gilt in their original colours inside the black outline', () => {
     const { state, layer, kit, library, build } = fixture(['settler']); build();
     const model = kit.resolve(state.units[0]!)!, all = meshes(layer);
     const body = all.find(mesh => mesh.material instanceof MeshStandardMaterial)!;
     const shell = all.find(mesh => mesh.material === library.unitOutline)!;
     expect([...body.instanceColor!.array]).toEqual(new Array(3).fill(1));
     expect(body.instanceColor).not.toBe(shell.instanceColor);
-    for (let i = 0; i < shell.count; i++) {
-      expect(shell.instanceColor!.getX(i)).toBeCloseTo(2, 6);
-      expect(shell.instanceColor!.getY(i)).toBeCloseTo(5 / 3, 6);
-      expect(shell.instanceColor!.getZ(i)).toBeCloseTo(4 / 3, 6);
-    }
+    expect([...shell.instanceColor!.array]).toEqual([0, 0, 0]);
     const material = body.material as MeshStandardMaterial;
     const shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader } as Parameters<MeshStandardMaterial['onBeforeCompile']>[0];
     material.onBeforeCompile(shader, {} as WebGLRenderer);
@@ -246,6 +266,13 @@ describe('painted units through the production unit layer', () => {
     const callback = vi.fn((_type: UnitTypeId, unit: Unit) => kit.resolve(unit, terrainUnder(state.map, unit))?.height ?? pieceHeightFor(unit.type));
     const anchors = badgeAnchors(state, 0, callback, kit);
     expect(anchors).toHaveLength(6); expect(callback).toHaveBeenCalledTimes(2);
+    const [a, b] = state.units.map(unit => layer.plinth(unit.id)!);
+    expect(a.position.z).toBeCloseTo(b.position.z);
+    expect(b.position.x - a.position.x).toBeCloseTo(2 * VIEW3D.pieces.pairSpread);
+    expect(a.radius + b.radius).toBeLessThan(b.position.x - a.position.x);
+    layer.hide(state.units[1]!.id);
+    expect(layer.plinth(state.units[1]!.id)).toBeUndefined();
+    layer.restore(state.units[1]!.id);
     for (const unit of state.units) {
       const model = kit.resolve(unit)!, body = meshes(layer).find(mesh => mesh.geometry === model.geometry && mesh.material instanceof MeshStandardMaterial)!;
       const disc = meshes(layer).find(mesh => mesh.geometry === board.badgeIcons[badgeClassFor(unit.type)])!;
@@ -280,7 +307,7 @@ describe('painted units through the production unit layer', () => {
       const { state, layer, kit, build } = fixture([type]);
       const unit = state.units[0]!, mesh = slope(state, unit), model = kit.resolve(unit)!;
       const before = JSON.stringify(state.map); build();
-      const placement = placePiece(state.map, unit, 0, model);
+      const placement = placePiece(state.map, unit, undefined, model);
       const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0));
       let highestSupport = -Infinity;
       for (const contact of model.contacts) {

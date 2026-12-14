@@ -286,7 +286,7 @@ describe('painted cities in the live game', () => {
     const garrison = createUnit(f.state, 0, 'warrior', f.city.col, f.city.row);
     const second = createUnit(f.state, 0, 'worker', f.city.col, f.city.row);
     for (const [unit, slot] of [[garrison, 0], [second, 1]] as const) {
-      const placed = placePiece(f.state.map, unit, slot).position;
+      const placed = placePiece(f.state.map, unit, { index: slot, size: 2 }).position;
       expect(placed.y).toBeCloseTo(samplePaintedWorld(f.state.map, placed.x, placed.z)!, 6);
     }
   });

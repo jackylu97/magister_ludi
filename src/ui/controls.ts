@@ -18,7 +18,7 @@
  * meant a mis-aimed selection was a move order — expensive, and impossible to
  * take back.
  *
- *   · Left click  — your unit selects it (again cycles the stack), your city
+ *   · Left click  — your unit selects it (bare ground cycles the stack), your city
  *                   opens its panel, and *anything else deselects*. Clicking
  *                   away is how you put a unit down — and, with a city screen
  *                   open, clicking outside that city's work radius is how you
@@ -125,12 +125,8 @@
  * onto a friendly tile is one keystroke away (click an empty tile first). A
  * repeated click on a tile holding several of your units cycles between them.
  *
- * There are two ways to say "that unit" and they answer the same: the ground it
- * stands on, and the badge floating over it. The badge exists because it is the
- * part of a piece that is legible at game zoom, and it is a target *globally*
- * rather than only where the tile is busy — one gesture that always means
- * select, learned once. Both paths run through `selectOnTile`, so a stack cycles
- * the same way whichever of the two the player aimed at.
+ * A badge or model selects that exact unit. A click on open ground cycles
+ * the friendly units on the tile, even if their badges overlap.
  *
  * Move animation
  * --------------
@@ -345,7 +341,7 @@ import {
   wakesSince,
 } from '../sim/units';
 import { isExploredBy, isVisibleTo } from '../sim/visibility';
-import { CLICK_SLOP_PX, nextUnitInStack, resolveUnitPointerTarget } from './unitPointer';
+import { CLICK_SLOP_PX, resolveUnitPointerTarget } from './unitPointer';
 import { walkedPrefix } from '../render/animation';
 import { cityDisplayName } from './cityDisplay';
 import { steppedTownId } from './cityPanel';
@@ -6999,21 +6995,9 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     );
   }
 
-  /**
-   * Selects on a tile the way a click on it always has: your topmost unit
-   * there, or the next one along if it is already selected.
-   *
-   * This shares `nextUnitInStack` with the badge resolver so the two ways to
-   * cycle a tile cannot drift apart. A badge hit deliberately does
-   * *not* select the unit whose tag was struck: a stack fans its badges out
-   * around one tile centre, and "the badge I hit" would make a stack cycle in an
-   * order that depends on where the pointer landed rather than on the click
-   * before it. Cycling belongs to the tile.
-   */
+  /** Bare ground cycles through the friendly units on this tile. */
   function selectOnTile(col: number, row: number): boolean {
-    if (!isVisibleTo(getGame().state, localPlayerId, col, row)) return false;
-    const mine = ownUnitsAt(col, row);
-    const next = nextUnitInStack(mine, selectedId);
+    const next = resolveUnitPointerTarget(getGame().state, localPlayerId, selectedId, { tile: { col, row } })?.unit;
     if (!next) return false;
     select(next.id, 'onRelease');
     return true;
@@ -7039,16 +7023,11 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     return true;
   }
 
-  /**
-   * The next selectable unit under a badge, then an exact model, then optional
-   * ground. Hover and click ask this same resolver, including its ownership,
-   * current visibility and routed-caravan checks.
-   */
-  function unitPointerTarget(screen: { x: number; y: number }, tile: Tile | null = null): Unit | null {
+  /** A badge can float above a different tile. Resolve it before the model or ground. */
+  function unitPointerTarget(screen: { x: number; y: number }): Unit | null {
     return resolveUnitPointerTarget(getGame().state, localPlayerId, selectedId, {
       badgeId: renderer.pickUnitBadge?.(screen.x, screen.y, localPlayerId) ?? null,
       modelId: () => renderer.pickUnitModel?.(screen.x, screen.y, localPlayerId) ?? null,
-      tile,
     })?.unit ?? null;
   }
 
@@ -7062,8 +7041,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    *                           The left button is standing in for the right one
    *                           and does nothing else — including when the click
    *                           lands on a badge.
-   *   2. one of your badges   selects on that badge's tile (`selectOnTile`:
-   *                           topmost, cycling on repeat). Global, and ahead of
+   *   2. one of your badges   selects that exact piece, ahead of
    *                           the citizen board: the tag over a piece is the one
    *                           gesture that always means "that unit", and it is
    *                           how a garrison is reached while the ground it
@@ -8233,7 +8211,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   }
 
   /** A narrow outline update: no panel paint, reachable-set work or unit rebuild. */
-  function refreshUnitHover(hover: HoverInfo | null = renderer.getHover()): void {
+  function refreshUnitHover(): void {
     if (!renderer.setHoveredUnitId) return;
     if (dragButton !== null || inputBlocked?.()) {
       renderer.setHoveredUnitId(null);
@@ -8252,15 +8230,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       renderer.setHoveredUnitId(null);
       return;
     }
-    let tile = hover?.tile ?? null;
-    const city = openCity();
-    // The open city's ground is a purchase/pin target before it is a stack
-    // target. Badges and model silhouettes still select above that ground.
-    if (tile && city && withinWorkRadius(getGame().state, city, tile.col, tile.row) &&
-        (buyMode || (citizenMode && pinnableTile(getGame().state, city, tile.col, tile.row) !== undefined))) {
-      tile = null;
-    }
-    renderer.setHoveredUnitId(unitPointerTarget(pointer, tile)?.id ?? null);
+    // Bare ground lights the hex. Only the model and its badge light a figure.
+    renderer.setHoveredUnitId(unitPointerTarget(pointer)?.id ?? null);
   }
 
   /**
@@ -8280,7 +8251,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // The unit under the pointer is picked by pixel, not by hex (a model's
     // silhouette can cover part of a neighbouring hex), so it is asked on every
     // move.
-    refreshUnitHover(hover);
+    refreshUnitHover();
     // The spotlight follows the pointer, so it is refreshed here rather than in
     // `refreshOverlays` — which recomputes the reachable set and has no business
     // running on every mouse move. Both renderer setters ignore an unchanged
@@ -8461,7 +8432,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // the top row floats past the north pole. See `handleLeftClick`.
     if (button === 0) handleLeftClick(hover, screen);
     else if (hover) handleRightClick(hover);
-    refreshUnitHover(hover);
+    refreshUnitHover();
   }
 
   viewport.addEventListener('pointerup', (event) => {

@@ -38,17 +38,18 @@ function fixture(state: unknown = null) {
   const remove = vi.fn();
   const rebuildUnits = vi.fn();
   const buildOverlays = vi.fn();
+  const marks = { corners: { visible: true }, place: vi.fn() };
   const view = { pan: vi.fn(), zoomByFactor: vi.fn(() => true), stepPan: () => false, camera: { right: 1, left: -1 } };
   const data: Record<string, unknown> = {
     running: true, stateDirty: false, frameDirty: false,
     state, map: null, fogSeat: null, hover: null, hoveredUnitId: null,
-    overlays: {build: buildOverlays}, reachable: [], attackable: [],
+    overlays: { build: buildOverlays, marks }, reachable: [], attackable: [],
     animations, deaths, glows, walkers, fallers, walkerModels,
     vignette: { step: () => false, place: vi.fn(), focus: () => null, setFocus: vi.fn() },
     view, paintedBoard: null, paintedLook: null,
     canvas: { clientWidth: 800, clientHeight: 600 },
     renderer: { render: vi.fn(), info: { render: { calls: 0, triangles: 0 } } },
-    units: { modelCandidates: () => [], setHoveredUnitId: vi.fn(), setBadgeSelection, clearHidden, isDrawing },
+    units: { plinth: vi.fn(), modelCandidates: () => [], setHoveredUnitId: vi.fn(), setBadgeSelection, clearHidden, isDrawing },
     selectedUnitId: null, rebuildUnits,
     scene: { remove, children: [] }, frameListener: null,
     syncStateLayers: sync, applyLight: vi.fn(), cityFocusAnchor: () => null,
@@ -57,7 +58,7 @@ function fixture(state: unknown = null) {
   const frame = (): void => (runtime as unknown as Loop).loop();
   const drawn = (): number => (data.renderer as { render: ReturnType<typeof vi.fn> }).render.mock.calls.length;
   return {
-    runtime, sync, frame, drawn, view, buildOverlays, setBadgeSelection, clearHidden, isDrawing, rebuildUnits,
+    runtime, sync, frame, drawn, view, marks, buildOverlays, setBadgeSelection, clearHidden, isDrawing, rebuildUnits,
     animations, deaths, glows, walkers, fallers, walkerModels, remove,
   };
 }
@@ -81,6 +82,7 @@ describe('a camera frame draws without re-reading the state', () => {
   it('keeps the hover outline and waits for another reason to draw at a zoom limit', () => {
     const f = fixture();
     f.runtime.setHoveredUnitId(4);
+    expect(f.marks.corners.visible).toBe(false);
     f.frame();
     const hover = vi.spyOn(f.runtime, 'setHoveredUnitId');
     f.view.zoomByFactor.mockReturnValue(false);
@@ -105,6 +107,8 @@ describe('a camera frame draws without re-reading the state', () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(100);
     onTestFinished(() => now.mockRestore());
     const from = { col: 2, row: 3 }, to = { col: 3, row: 3 };
+    f.runtime.setSelectedUnitId(7);
+    f.runtime.setClock(3);
     f.animations.start(7, from, [to], 100);
     const walker = new Group();
     f.walkers.set(7, walker);
@@ -112,6 +116,7 @@ describe('a camera frame draws without re-reading the state', () => {
     f.runtime.invalidate();
     f.frame();
     const sample = f.animations.sample(7, 125, map)!;
+    expect(f.marks.place).toHaveBeenCalledWith(walker.position, expect.any(Number), 3);
     expect(walker.position.x).toBeCloseTo(sample.x, 8);
     expect(walker.position.z).toBeCloseTo(sample.z, 8);
     expect(f.drawn()).toBe(1);

@@ -9,12 +9,7 @@
  * then settles back to exactly how it looked before. A lasting badge on the
  * piece is a later art decision, so nothing stays.
  *
- * What glows is the piece's own outline shell. It is washed toward gilt and
- * drawn at the hover width while the glow is strong, then returned to its
- * resting wash. The shell can already carry a resting wash (the seat's trim,
- * the hostile glow, a routed caravan's fade), so the glow is mixed over that
- * wash rather than written instead of it, and the end of the glow writes the
- * resting wash back (`glowShellWash`).
+ * A trait briefly tints the black outline gold. Hover takes priority.
  *
  * This module is the arithmetic and the clock. It reads nothing from the game
  * state, so it cannot change the piece fingerprint (`signUnits`), and a
@@ -94,47 +89,6 @@ export function traitGlowStrength(
  * colour carries the smooth part; the width marks the strong middle of it.
  */
 export const TRAIT_GLOW_WIDEN_AT = VIEW3D.units.traitGlow.widenAt;
-
-/** A shell wash: mix the outline's own ink `mix` of the way toward `target`. */
-export interface ShellWash {
-  target: number;
-  mix: number;
-}
-
-/** `0xRRGGBB` mixed `mix` of the way toward `target`, channel by channel. */
-function mixColor(color: number, target: number, mix: number): number {
-  const r = Math.round(((color >> 16) & 255) + ((((target >> 16) & 255) - ((color >> 16) & 255)) * mix));
-  const g = Math.round(((color >> 8) & 255) + ((((target >> 8) & 255) - ((color >> 8) & 255)) * mix));
-  const b = Math.round((color & 255) + (((target & 255) - (color & 255)) * mix));
-  return (r << 16) | (g << 8) | b;
-}
-
-/**
- * The one shell wash that draws the glow at `strength` over a resting wash.
- *
- * The shell's colour is its outline ink mixed toward a target
- * (`InstanceCollector.setShellWash`). The resting look is
- * `mix(ink, rest.target, rest.mix)`, and the glow mixes that `strength` of the
- * way toward gilt. Two mixes in a row are one mix: toward a target that is
- * itself a mix of the resting target and gilt, by
- * `1 − (1 − rest.mix)(1 − strength)`. So the glow needs no knowledge of the
- * outline's own ink, and at `strength` 0 it is exactly the resting wash.
- *
- * `rest` is `null` for a shell with no resting wash (a seat that wears the
- * board's own ink as its trim).
- */
-export function glowShellWash(
-  rest: ShellWash | null,
-  strength: number,
-  glow: number = TRAIT_GLOW_COLOR,
-): ShellWash {
-  const s = Math.max(0, Math.min(1, strength));
-  const restMix = rest === null ? 0 : Math.max(0, Math.min(1, rest.mix));
-  if (s <= 0) return rest === null ? { target: glow, mix: 0 } : { target: rest.target, mix: restMix };
-  const mix = 1 - (1 - restMix) * (1 - s);
-  if (rest === null || restMix <= 0) return { target: glow, mix };
-  return { target: mixColor(rest.target, glow, s / mix), mix };
-}
 
 /**
  * The glows in flight, by unit id: when each one started.
