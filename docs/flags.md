@@ -4898,3 +4898,20 @@ The question in chat: should cards read a short list of things that every seat h
 - Open: a draft of a much simpler and smaller Commerce deck for an experimental build, to which cards are added slowly. In `docs/plans/commerce-small-deck-2026-12-13.md`. Nothing is built.
 - The user in chat, 2026-12-13: "i kind of want to do an entirely simplified set of decks to playtest. Could you take the commerce build yourself, lets keep it single threaded for now so there's maximum context in your design decisions". Reading: all six decks get a small version. I draft and build Commerce myself, with no subagents for now. The draft is `docs/plans/commerce-small-deck-2026-12-13.md`.
 - The user on the small Commerce deck, 2026-12-13: "i think we need more tier 3 and 4 cards. Could you do a similar pass through all the other decks? Lets first start by establishing the basic form of the other decks, and then once thats settled you can draft the deck list." Then: "let's first agree on the major builds of the other decks, before you start on the actual cards". Reading: the small Commerce deck grows to 45 cards (13 in tier 3, 8 in tier 4). For the other five decks, the builds are agreed first and the card lists come after.
+
+### The small set: builds of the six decks (2026-12-13)
+
+Proposed in chat, four builds a deck. The user: "these feel good to me. Lets focus on doing a deck list that has the _maximum_ amount of synergy with each other. Ideally in this version, every build has support from other decks, and payoff cards that feel impactful in the way that great people improvements did previously. For the scientific build: Discovery feels weak to me, maybe scientific needs an additional theme. what are some ideas here?"
+
+| Deck | Builds | Private objects |
+|---|---|---|
+| Commerce | trading posts; luxury estates; market towns (gold buildings); the purse (purchases and the treasury) | trading posts, the treasury |
+| Magisterial | works districts; wonders; the council; great people's acts | the council's chairs, great people's acts |
+| Expansionist | new towns; great cities; the worked land; roads and public works | the road network, the levy |
+| Dominion | the garrison state; ranks and generals; conquest; raiding | captured towns, kills |
+| Devotion | rites; faith as money; spreading the faith; temple towns | rites, towns abroad that follow |
+| Scientific | schools (science buildings); Academies; charters and empire buildings; a fourth build to replace Discovery, open | empire buildings, charter technologies |
+
+- Approved: the builds above, apart from Scientific's Discovery. Approved with them: leave out of the small set the military cards outside Dominion, the authority cards, the cards for one terrain, and Dominion's unit-type cards.
+- Ruled: the deck lists aim for the most synergy between decks. Every build has support from other decks, and a payoff card with the impact of a great person work.
+- Open: Scientific's fourth build.
