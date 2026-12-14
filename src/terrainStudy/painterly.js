@@ -99,10 +99,10 @@ export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
      float paper=texture2D(paintGrain,paperUv).r;
      float adjacent=texture2D(paintGrain,paperUv+vec2(.0012,.0007)).r;
      float tooth=clamp((paper-adjacent)*3.8+(paper-.5)*.24,-.18,.18);
-     vec3 outgoingLight=mix(castPaint,facePaint,visible)*(1.0+tooth*paintPaperAmount*${water?'.35':leaves?'3.4':details?'2.1':terrain?TERRAIN_PAPER.toFixed(2):'1.0'});
+     vec3 outgoingLight=mix(castPaint,facePaint,visible)*(1.0+tooth*paintPaperAmount*${water?'.35':canopy?'mix(3.4,1.72,crown.w)':leaves?'3.4':details?'2.1':terrain?TERRAIN_PAPER.toFixed(2):'1.0'});
      ${leaves||details?`float daub=texture2D(paintGrain,paperUv*vec2(.275,.46)).r-.543;
      float flecks=smoothstep(.012,.056,daub+(paper-.543)*.49);
-     float paperWeight=${canopy?'1.-.88*crown.w':'1.'};
+     float paperWeight=${canopy?'1.-crown.w':'1.'};
      outgoingLight*=1.+clamp(daub*${leaves?'3.7':'1.75'},-.095,.095)*paperWeight;
      outgoingLight+=vec3(.069,.056,.012)*flecks*(.4+.6*light)*${leaves?'1.0':'.43'}*paperWeight;`:''}
      ${terrain||water||leaves?'':LIGHT_GLSL.rim}

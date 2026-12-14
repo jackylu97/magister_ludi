@@ -94,7 +94,7 @@ function drawGrove(t, width, c, adj, assets, hash, style, place, palm, { tuft, r
           rosette(X, foot - 0.014, Z, s * 0.87, r(5) * ta, 8, ['#487f3b', '#438949', '#71a439', '#2e7856'], 0.18);
         else {
           const tree = species < 0.57 ? banana : species < 0.81 + 0.104 * grove ? rainTree : kapok;
-          const tint = new T.Color([0xfff7be, 0xb8f8ed, 0xfaed98, 0xc5ffe4][Math.floor(r(14) * 4)]);
+          const tint = new T.Color([0xfff7be, 0xa1e1f9, 0xe7e4ae, 0xc2dbc9][Math.floor(r(14) * 4)]);
           tint.multiplyScalar(style.forestShade * (0.87 + r(9) * 0.26));
           place(tree, X, foot - 0.012, Z, s, s * (0.86 + r(16) * 0.25), s, r(12) * ta, tint);
         }
@@ -122,8 +122,8 @@ function drawGrove(t, width, c, adj, assets, hash, style, place, palm, { tuft, r
       }
       const warm = !fir && t.terrain !== 'snow' && r(7) < 0.017 + Math.max(0, -grove - 0.24) * 0.22;
       const tint = warm
-        ? new T.Color(2.55, 0.48, 0.5)
-        : new T.Color([0xffffff, 0xc3dec9, 0xd6ddbd, 0xc7ddbb, 0xe2eebf][Math.floor(r(8) * 5)]);
+        ? new T.Color(2.13, 0.534, 0.36)
+        : new T.Color([0xffffff, 0xd2e6da, 0xe7e6c5, 0xbadfce, 0xfde9ad][Math.floor(r(8) * 5)]);
       if (!warm) tint.multiplyScalar(style.forestShade * (0.94 + r(3) * 0.22));
       if (!hero && !warm && r(16) < (s > 0.28 ? 0.18 : 0.43)) {
         const y = foot;
