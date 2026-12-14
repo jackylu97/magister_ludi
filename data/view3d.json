@@ -1795,7 +1795,7 @@
       "taperLength": 0.5
     },
     "grounding": {
-      "intensity": 0.72,
+      "intensity": 0.9936,
       "radius": 0.4,
       "tint": "#3b3f7e"
     },
