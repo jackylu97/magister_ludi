@@ -294,6 +294,8 @@ interface UnitCombatLine {
 
 export interface UnitDef {
   name: string;
+  /** Irregular plural for grouped research and upgrade messages. */
+  plural?: string;
   category: UnitCategory;
   /** Movement points refilled at the start of every turn. */
   movement: number;

@@ -26,8 +26,8 @@ export type UnitReviewGroup = 'representatives' | 'infantry' | 'polearm' | 'rang
 export const INFANTRY_VIEWS = {
   warrior: { col: 3, row: 3, label: 'Warrior', note: 'The accepted warrior anchors the infantry comparison.' },
   swordsman: { col: 5, row: 3, label: 'Swordsman', note: 'A sword and small guard distinguish this infantry counter.' },
-  legionary: { col: 7, row: 3, label: 'Legionary', note: 'A broad shield and restrained helmet crest distinguish the legionary.' },
-  longswordsman: { col: 9, row: 3, label: 'Longswordsman', note: 'A longer blade and enclosed helmet extend the accepted infantry family.' },
+  legionary: { col: 7, row: 3, label: 'Heavy Swordsman', note: 'A broad shield and restrained helmet crest distinguish the heavy swordsman.' },
+  longswordsman: { col: 9, row: 3, label: 'Man-at-Arms', note: 'A longer blade and enclosed helmet extend the accepted infantry family.' },
   fireLance: { col: 4, row: 5, label: 'Fire lance', note: 'An upright lance with a tube tip reads beside the other infantry weapons.' },
   eagleWarrior: { col: 8, row: 5, label: 'Eagle warrior', note: 'A compact eagle headpiece distinguishes this infantry variant.' },
 } as const satisfies Record<InfantryReviewType, { col: number; row: number; label: string; note: string }>;

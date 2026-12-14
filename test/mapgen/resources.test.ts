@@ -533,7 +533,7 @@ describe('strategic resources gate production', () => {
       queue: [{ kind: 'unit', id: 'legionary' }],
     });
     expect(result.ok).toBe(false);
-    expect(result.ok ? '' : result.error).toBe('Legionary needs improved Iron');
+    expect(result.ok ? '' : result.error).toBe('Heavy Swordsman needs improved Iron');
     // Validate-fully: a refused command leaves the queue exactly as it was.
     expect(city.queue).toEqual([]);
   });
@@ -587,7 +587,7 @@ describe('strategic resources gate production', () => {
     at(state, 6, 4).improvement = 'mine';
     bumpEconomy(state);
     expect(buildError(state, 0, 'unit', 'warrior')).toBe(
-      'Warrior has been replaced by the Longswordsman',
+      'Warrior has been replaced by the Man-at-Arms',
     );
     expect(buildError(state, 0, 'building', 'library')).toBeNull();
     expect(buildingDef('library').name).toBe('Library');
@@ -599,7 +599,7 @@ describe('strategic resources gate production', () => {
     state.players[0]!.techsResearched = [];
     // A player with neither Iron Working nor iron should be told about the
     // technology: the ore is not their problem yet.
-    expect(buildError(state, 0, 'unit', 'legionary')).toBe('Legionary needs Iron Working');
+    expect(buildError(state, 0, 'unit', 'legionary')).toBe('Heavy Swordsman needs Iron Working');
   });
 
   it('holds production rather than dropping it when the resource is lost', () => {

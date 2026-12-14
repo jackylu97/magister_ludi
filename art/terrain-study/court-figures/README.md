@@ -31,7 +31,7 @@ To rebuild a collection, run `blender -b -t 2 --factory-startup --python-exit-co
 
 ![The twelve infantry models in Cleopatra’s colours](infantry/lineup.png)
 
-The front lineup and the editable scene place the two upgrade paths on the top row. Read Warrior, Swordsman, Legionary and Longswordsman first, then Fire Lance and Arquebusier. The bottom row shows Conscript, Hypaspist, Eagle Warrior, Condottiere, Janissary and Company Guard. The [unit catalogue](../../../src/terrainStudy/unitCatalog.js) puts the Spearman family under anti-cavalry.
+The front lineup and the editable scene place the two upgrade paths on the top row. Read Warrior, Swordsman, Heavy Swordsman and Man-at-Arms first, then Fire Lance and Arquebusier. The bottom row shows Conscript, Hypaspist, Eagle Warrior, Condottiere, Janissary and Company Guard. The [unit catalogue](../../../src/terrainStudy/unitCatalog.js) puts the Spearman family under anti-cavalry.
 
 The 12 figures share the seventh study’s pivot, base, scale and paint channels. Each export is a single mesh. The [painted board](infantry/board.png) uses three rows of four to match the named groups in the review. [Pachacuti’s colours](infantry/alternate.png) provide a second check on team visibility. The [small view](infantry/scale.png) keeps the pixels per hex of the [full starting view](infantry/start.png).
 

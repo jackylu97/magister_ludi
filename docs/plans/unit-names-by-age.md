@@ -2,11 +2,11 @@
 
 **14 December 2026 · Second pass**
 
-The visual branch now uses Slinger → Archer → Composite Bowman → Crossbowman. Pachacuti's unique unit is the Highland Slinger. Spear Guard in II now upgrades to Phalanx in III. Swordsman stays in II and Legionary stays in III pending a decision. All 64 units keep their existing unlocks, upgrades and costs.
+The visual branch now uses Slinger → Archer → Composite Bowman → Crossbowman. Pachacuti's unique unit is the Highland Slinger. Spear Guard in II now upgrades to Phalanx in III. Swordsman in II upgrades to Heavy Swordsman in III and Man-at-Arms in IV. All 64 units keep their existing unlocks, upgrades and costs.
 
 ## Classical infantry names
 
-Legionary remains the shared unit for now. The Phalanx gives us a reason to consider naming the sword line after a formation too. **Legion** pairs cleanly with **Phalanx**, though it keeps a Roman association.
+Heavy Swordsman keeps the link to the Bronze Age unit across all civilizations. The game still prices it as a line unit. Man-at-Arms uses the heavy cost category. The historical alternatives below remain useful for unique units.
 
 | Historical example | How it fits this roster |
 | --- | --- |
@@ -23,7 +23,7 @@ Read each row from left to right. **Bold** means a proposal still under review. 
 
 | Line | I · Ancient | II · Bronze Age | III · Classical | IV · Medieval | V · Renaissance |
 | --- | --- | --- | --- | --- | --- |
-| Infantry | Warrior | Swordsman | Legionary | **Man-at-Arms** | |
+| Infantry | Warrior | Swordsman | Heavy Swordsman | Man-at-Arms | |
 | Spear infantry | Spearman | Spear Guard | Phalanx | Pikeman | |
 | Ranged infantry | Slinger | Archer | Composite Bowman | Crossbowman | |
 | Cavalry | War Chariot | | Horseman | Knight | |
@@ -41,7 +41,7 @@ Read each row from left to right. **Bold** means a proposal still under review. 
 1. **Ranged infantry.** A round stone, a diagonal bow and an upright bow distinguish the first three ranks. The Highland Slinger has the same stone above a mountain. The name reflects its ability to ignore hill movement costs. Fletching still opens Slinger, Siegecraft opens Archer and Mathematics opens Composite Bowman. Consider renaming Fletching to **Skirmishing** in a later vocabulary pass.
 2. **Spear infantry.** Spear Guard carries a spear beside a shield in II. The three close-set spears on the Phalanx banner in III suggest a formation.
 3. **Ships.** The current light line goes Trireme → Bireme → Galley. Save the most recognizable classical name for III. The [Hellenic Maritime Museum](https://www.hmmuseum.gr/en-us/Collections/Permanent-Exhibition/Prehistoric-Era-and-Classical-Antiquity) dates its Athenian trireme to the fifth century BCE. At V, replace Corvette, Ship of the Line and Frigate with Pinnace, Galleon and Galleass. [Historic England](https://historicengland.org.uk/images-books/publications/iha-ships-boats/heag132-ships-and-boats-prehistory-1840-iha.pdf#page=14) describes both pinnaces and galleasses in its account of sixteenth-century fleets. The [Mariners’ Museum](https://exploration.marinersmuseum.org/watercraft/galleon/) traces the galleon to early sixteenth-century designs that followed the caravel and carrack.
-4. **Later infantry.** Keep Swordsman. Man-at-Arms could replace Longswordsman in IV to emphasize the change of era. The Fire Lance becomes Fire Lancer to name the person. This line starts separately at Alchemy. There is no upgrade from Longswordsman to Arquebusier.
+4. **Later infantry.** The Heavy Swordsman unlocks with Iron Working and the Man-at-Arms with Steel. The Fire Lance becomes Fire Lancer to name the person. This line starts separately at Alchemy. There is no upgrade from Man-at-Arms to Arquebusier.
 5. **Court inventions.** Keep Leonardo's Knight as a distinct purchase at Automata. Its winding key separates it from the ordinary Knight. Adding Cannon to Basilisk keeps a little mystery while making its role clear in a list of purchases.
 
 ## Leader units
@@ -85,4 +85,4 @@ Keep the following twelve labels. Players use these names to find a task or a pa
 
 The [technology tree](../../data/techs.json) supplies standard unlock ages. For rows outside that tree the [roster](../../data/units.json) and [age calculation](../../src/sim/leaderData.ts) give a design band from the unit's cost column. Actual access still depends on the leader, card or recruitment rules. The five period names here guide the vocabulary. The game's age titles stay as they are.
 
-The internal IDs `archer`, `bowman`, `slinger`, `phalanx` and `spearWall` now display Slinger, Archer, Highland Slinger, Spear Guard and Phalanx. The new Slinger is in `foot/archer.glb`. The other four keep their existing meshes. Update any further labels by ID, especially if Trireme moves to another row. Leave saves, model keys and banner mappings alone.
+The internal IDs `archer`, `bowman`, `slinger`, `phalanx` and `spearWall` now display Slinger, Archer, Highland Slinger, Spear Guard and Phalanx. The new Slinger is in `foot/archer.glb`. The two sword ranks keep the IDs `legionary` and `longswordsman`. Only the Slinger needed a new mesh. Update any further labels by ID, especially if Trireme moves to another row. Leave saves, model keys and banner mappings alone.

@@ -264,7 +264,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
-| Iron Working | 360 | Irrigation, Siegecraft | Legionary *(needs improved Iron)*, Phalanx | **The Terracotta Army** | renewals: Mine +1⚙ |
+| Iron Working | 360 | Irrigation, Siegecraft | Heavy Swordsman *(needs improved Iron)*, Phalanx | **The Terracotta Army** | renewals: Mine +1⚙ |
 | Rhetoric | 360 | The High Temple | — | Forum ‡, **The Great Library** | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
 | State Workforce | 360 | Currency | — | Public Bath, **Angkor Wat** | — |
 | The Silk Road | 360 | Wayfinding | — | Caravanserai ‡, **The Great Stelae of Aksum** | — |
@@ -281,7 +281,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
-- **Iron Working** — *Your spear guards form phalanxes. Your swordsmen become legionaries if you have improved iron.*
+- **Iron Working** — *Your spear guards form phalanxes. Your swordsmen become heavy swordsmen if you have improved iron.*
 - **State Workforce** — Workers +1 charge
 - **State Workforce** — *Each worker you make after this has an extra charge. Workers you have already do not change.*
 - **Daughter Cities** — New cities start with a Town Charter
@@ -298,7 +298,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | Paper Money | 1960 | Shipwrights, Guildhalls | — | Bazaar, Bourse ‡ | — |
 | Scholarship | 1960 | Theology | — | University, **The House of Wisdom**, Uraniborg ‡ | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
 | Natural Philosophy | 3250 | Scholarship | Trebuchet | Observatory | reveals **Niter** |
-| Steel | 3250 | Machinery | Longswordsman *(needs improved Iron)* | Forge | — |
+| Steel | 3250 | Machinery | Man-at-Arms *(needs improved Iron)* | Forge | — |
 | The Golden Roads | 3250 | Paper Money | — | — | — |
 | Militant Orders | 5150 | Steel | Knight *(needs improved Horses or Camels)* | **The Alhambra** | — |
 | Movable Type | 5150 | Steel, The Golden Roads | — | Printing House | — |
@@ -385,7 +385,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Printing** — Trade routes +1
 - **Mechanics** — Onager: Catapult to Basilisk +1 range
 - **Mechanics** — Repeating Crossbow: Slinger to Crossbowman move after attacking
-- **Chemistry** — Grenadier: Warrior to Longswordsman +1 combat strength per charter you hold
+- **Chemistry** — Grenadier: Warrior to Man-at-Arms +1 combat strength per charter you hold
 - **Sapping** — Siege units remove 5% of the owner's unfinished Great Work stage per hit on a city funding it
 
 ### The verbs the tree hands over

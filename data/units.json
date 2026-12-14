@@ -325,7 +325,8 @@
       "glyph": "N"
     },
     "longswordsman": {
-      "name": "Longswordsman",
+      "name": "Man-at-Arms",
+      "plural": "Men-at-Arms",
       "category": "military",
       "movement": 2,
       "sight": 2,
@@ -761,7 +762,7 @@
       "glyph": "L"
     },
     "legionary": {
-      "name": "Legionary",
+      "name": "Heavy Swordsman",
       "category": "military",
       "movement": 2,
       "sight": 2,
@@ -822,6 +823,7 @@
     },
     "spearWall": {
       "name": "Phalanx",
+      "plural": "Phalanxes",
       "category": "military",
       "movement": 2,
       "sight": 2,

@@ -184,17 +184,17 @@ column, which is carried through every regeneration.
 | Horseman | mounted | 48 | — | — | 4 | 100 | 2 | heavy | 181 | — | The Saddle | Knight | needs improved Horses or Camels |  |
 | War Chariot | mounted | 33 | — | — | 4 | 100 | 2 | heavy | 61 | — | The Wheel | Horseman | needs improved Horses or Camels |  |
 | Chariot Archer | mountedRanged | 20 | 26 | 2 | 3 | 100 | 2 | heavy | 61 | — | The Wheel | Horse Archer | needs improved Horses or Camels |  |
-| Swordsman | melee | 35 | — | — | 2 | 100 | 2 | line | 55 | — | Bronze Panoply | Legionary | needs improved Obsidian or Copper |  |
+| Swordsman | melee | 35 | — | — | 2 | 100 | 2 | line | 55 | — | Bronze Panoply | Heavy Swordsman | needs improved Obsidian or Copper |  |
 | Conscript | melee | 30 | — | — | 2 | 70 | 2 | light | 39 | — | — | — | opened by a card |  |
 | Catapult | siege | 35 | 42 | 2 | 1 | 100 | 2 | engine | 208 | — | Mathematics | Trebuchet | — |  |
 | Composite Bowman | ranged | 30 | 39 | 2 | 2 | 100 | 2 | line | 126 | — | Mathematics | Crossbowman | — |  |
 | Pikeman | melee | 52 | — | — | 2 | 120 | 2 | line | 217 | — | Castellany | — | — |  |
 | Crossbowman | ranged | 45 | 50 | 2 | 2 | 110 | 2 | line | 217 | — | Machinery | — | — |  |
 | Knight | mounted | 60 | — | — | 4 | 120 | 2 | heavy | 534 | — | Militant Orders | — | needs improved Horses or Camels |  |
-| Longswordsman | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | Steel | — | needs improved Iron |  |
+| Man-at-Arms | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | Steel | — | needs improved Iron |  |
 | Trebuchet | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | Natural Philosophy | Basilisk | — |  |
 | Spear Guard | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | Bronze Panoply | Phalanx | needs improved Obsidian or Copper |  |
-| Legionary | melee | 45 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Longswordsman | needs improved Iron |  |
+| Heavy Swordsman | melee | 45 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Man-at-Arms | needs improved Iron |  |
 | Horse Archer | mountedRanged | 32 | 42 | 2 | 4 | 100 | 2 | heavy | 181 | — | The Saddle | — | needs improved Horses or Camels |  |
 | Cataphract | mounted | 42 | — | — | 4 | 120 | 2 | heavy | 181 | — | — | Knight | — |  |
 | Phalanx | melee | 42 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Pikeman | — |  |
@@ -208,8 +208,8 @@ column, which is carried through every regeneration.
 | Camel Archer | mountedRanged | 32 | 46 | 2 | 4 | 100 | 2 | heavy | 181 | — | — | — | — |  |
 | The Gendarme | mounted | 66 | — | — | 4 | 130 | 2 | heavy | 534 | — | — | — | — |  |
 | The Mandekalu | mounted | 50 | — | — | 4 | 110 | 2 | heavy | 181 | — | — | Knight | — |  |
-| The Eagle Warrior | melee | 36 | — | — | 2 | 110 | 2 | line | 73 | — | — | Longswordsman | — |  |
-| Hypaspist | melee | 35 | — | — | 3 | 100 | 2 | line | 55 | — | — | Legionary | — |  |
+| The Eagle Warrior | melee | 36 | — | — | 2 | 110 | 2 | line | 73 | — | — | Man-at-Arms | — |  |
+| Hypaspist | melee | 35 | — | — | 3 | 100 | 2 | line | 55 | — | — | Heavy Swordsman | — |  |
 | Janissary | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | — | — | — |  |
 | Qin Crossbowman | ranged | 20 | 31 | 2 | 2 | 100 | 2 | light | 39 | — | — | Composite Bowman | — |  |
 | Ballista Elephant | mounted | 50 | 50 | 2 | 3 | 130 | 2 | heavy | 181 | — | — | — | — |  |

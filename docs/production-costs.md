@@ -312,7 +312,7 @@ stays whole. See `docs/trade.md`.
 | `pikeman` | Pikeman | line | 9 | 217 |
 | `crossbowman` | Crossbowman | line | 9 | 217 |
 | `knight` | Knight | heavy | 11 | 534 |
-| `longswordsman` | Longswordsman | heavy | 10 | 408 |
+| `longswordsman` | Man-at-Arms | heavy | 10 | 408 |
 | `trebuchet` | Trebuchet | engine | 10 | 469 |
 | `trireme` | Trireme | line | 1 | 25 |
 | `bireme` | Bireme | line | 5 | 73 |
@@ -331,7 +331,7 @@ stays whole. See `docs/trade.md`.
 | `inquisitor` | Inquisitor | free | 11 | 0 |
 | `greatPerson` | Great Person | free | 1 | 0 |
 | `phalanx` | Spear Guard | line | 4 | 55 |
-| `legionary` | Legionary | line | 6 | 97 |
+| `legionary` | Heavy Swordsman | line | 6 | 97 |
 | `horseArcher` | Horse Archer | heavy | 7 | 181 |
 | `spearWall` | Phalanx | line | 6 | 97 |
 | `warElephant` | War Elephant | heavy | 7 | 181 |
