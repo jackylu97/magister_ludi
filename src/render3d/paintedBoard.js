@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { terrainMesh, coastApron } from '../terrainStudy/terrainMesh.js';
-import { terrainColors, createTerrainPainter } from '../terrainStudy/terrainPigment.js';
+import { terrainColors, createTerrainPainter, gouacheLand } from '../terrainStudy/terrainPigment.js';
+import { createMeadowPaint } from '../terrainStudy/meadowPaint.js';
 import { createWaterPainter } from '../terrainStudy/waterPigment.js';
 import { waterDetails, shoreStones } from '../terrainStudy/water.js';
 import { featureDetails } from '../terrainStudy/features.js';
@@ -305,6 +306,7 @@ export function buildPaintedBoard(map, assets, materials, shadows = true, prepar
   // `paintedWater` belongs to the visual test version (batch V1): a water
   // vertex without it keeps its old paint.
   const SURFACE_DEFAULTS = {paintedReservationDistance: [0], uv: [0, 0], paintedWater: [RIVER, 0, 0]};
+  let meadow;
   /**
    * The merged land's pigment `uv`, computed instead of stored (#10).
    *
@@ -322,8 +324,14 @@ export function buildPaintedBoard(map, assets, materials, shadows = true, prepar
     material.onBeforeCompile = (shader, renderer) => {
       previous.call(material, shader, renderer);
       shader.vertexShader = `#undef BUMPMAP_UV\n#define BUMPMAP_UV (position.xz * .6)\n${shader.vertexShader}`;
+      // Cut and baked land share one print. Building it here keeps it out
+      // of terrain workers and the shadow and ground-texture bake passes.
+      if (gouacheLand && shader.uniforms.studyFlock) {
+        meadow ??= createMeadowPaint(map, terrainColors, period);
+        meadow.install(shader);
+      }
     };
-    material.customProgramCacheKey = () => `${key()}:painted-derived-uv`;
+    material.customProgramCacheKey = () => `${key()}:painted-derived-uv:${gouacheLand}`;
     return material;
   }
   function materialFor(source) {
@@ -991,6 +999,7 @@ export function buildPaintedBoard(map, assets, materials, shadows = true, prepar
       for (const material of ownedMaterials.values()) material.dispose();
       for (const material of depthMaterials.values()) material.dispose();
       groundPaint?.dispose();
+      meadow?.dispose();
       fog.dispose(); group.clear();
     },
   };

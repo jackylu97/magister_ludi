@@ -1383,7 +1383,7 @@
   },
   "visualTest": {
     "northStar": true,
-    "land": "study",
+    "land": "gouache",
     "motionFps": 24,
     "motionRestSeconds": 3,
     "sea": {

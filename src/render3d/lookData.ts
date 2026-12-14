@@ -2644,7 +2644,7 @@ export interface VisualTestSpec {
   unitIdle: { breath: number; breathSpeed: number; sway: number; swaySpeed: number; flutter: number; flutterSpeed: number };
   /** World grid spacing, model scale and canopy brightness. */
   props: { treeSpacing: number; treeScale: number; forestShade: number };
-  /** Which land palette the north-star look uses: `soft` or `deep` (darker, more saturated ground). */
+  /** Land palette. `gouache` also paints washes and grass. `study`, `soft` and `deep` retain the original surface. */
   land: string;
   /** Hills as flat terraces with a darker side face. `cap` is how wide the flat top is against the foot, `upper` the size of the second terrace, `side` the tone of the side face. */
   /** How strongly the paper's tooth shows on the ground, against 1 for everything that stands on it (`painterly.js`). */
