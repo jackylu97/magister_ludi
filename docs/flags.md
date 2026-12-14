@@ -4781,7 +4781,7 @@ Page: https://claude.ai/artifact/HDGBjR9iDAzubJm6pckNvW (source `docs/plans/comm
 | T9 The Money Lenders | "keep as is" | The card stays. |
 | T10 The Lombard Bankers | "cool yes" | Approved. |
 | T11 The Juros | "no" | Rejected. No debt. |
-| G1 The Merchant Adventurers | no comment | Not ruled. |
+| G1 The Merchant Adventurers | no comment on the page; in chat, 2026-12-13: "lets axe G1." | Rejected. |
 | G2 The Rialto | "yes. lets make it +25% gold and +25% science" | Approved with science in place of culture. |
 | G3 The Wool Towns | "cool" | Approved. |
 | G4 The Bastides | "cool" | Approved. |
