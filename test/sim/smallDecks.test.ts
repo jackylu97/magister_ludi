@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { type Game } from '../../src/sim/game';
 import { type GameConfig, normalizeConfig } from '../../src/sim/state';
 import { eligibleFor } from '../../src/sim/statecraft/draft';
-import { type DeckId, ORDER_IDS, orderDef } from '../../src/sim/statecraftData';
+import { type DeckId, ORDER_IDS, SMALL_SET_ORDER_IDS, orderDef } from '../../src/sim/statecraftData';
 import { createGame } from './newGameHelpers';
 
 const DECKS: DeckId[] = ['commerce', 'magisterial', 'expansionist', 'dominion', 'devotion', 'scientific'];
@@ -49,7 +49,7 @@ describe('the small decks option', () => {
   it('gives every deck some small cards in every tier from 0 to 4', () => {
     for (const deck of DECKS) {
       for (let band = 0; band <= 4; band++) {
-        const rows = ORDER_IDS.filter((id) => {
+        const rows = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].filter((id) => {
           const def = orderDef(id);
           return def.small === true && def.retired !== true && def.band === band && def.decks?.length === 1 && def.decks[0] === deck;
         });

@@ -50,6 +50,8 @@ import {
   type TallyOccasion,
   GOVERNMENT_TIERS,
   ORDER_IDS,
+  SMALL_SET_ORDER_IDS,
+  smallSetOrdersForDecks,
   STARTING_GOVERNMENT,
   STATECRAFT,
   bandTierAt,
@@ -930,8 +932,9 @@ export function commissionFulfilledTurn(sc: PlayerStatecraft, id: OrderId): numb
  * about. The bag a hand is actually dealt from is `eligibleFor`.
  */
 export function deckPoolOf(state: GameState, player: Player): OrderId[] {
-  void state;
-  return ordersForDecks(player.decks);
+  const pool = ordersForDecks(player.decks);
+  // A small-decks game also deals the cards written for the small set.
+  return state.smallDecks === true ? [...pool, ...smallSetOrdersForDecks(player.decks)] : pool;
 }
 
 /**
@@ -1076,7 +1079,7 @@ export function foreignCardBag(
   drafts: number = player.statecraft.drafts,
 ): OrderId[] {
   const dealt = dealGateFor(state, player, drafts);
-  const live = ORDER_IDS.filter((id) => orderIsDealt(id));
+  const live = (state.smallDecks === true ? [...ORDER_IDS, ...SMALL_SET_ORDER_IDS] : ORDER_IDS).filter((id) => orderIsDealt(id));
   return positionBag(live, { kind: 'foreign' }, player.decks).filter(dealt);
 }
 

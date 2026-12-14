@@ -1,0 +1,171 @@
+/**
+ * The cards written for the small playtest set (`data/smallSet.json`).
+ * The full game does not deal them, so the deck sheets and their tests do not
+ * cover them. This file checks that each row is well formed, that the
+ * describers and the evaluator read each one without an error on a played
+ * board, and that a few of them pay what their text says.
+ */
+import { describe, expect, it } from 'vitest';
+
+import { foundCityAt, ownedTiles, refreshCityDerived } from '../../src/sim/cities';
+import { type Tile, raiseImprovement } from '../../src/sim/map';
+import { type City, type GameState, addBuilding, bumpRevision, citiesOf, playerById } from '../../src/sim/state';
+import { describeCard, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
+import { DECK_IDS, ORDER_IDS, type OrderId, SMALL_SET_ORDER_IDS, isOrderId, orderDef } from '../../src/sim/statecraftData';
+import { foldEmpireRates } from '../../src/sim/yields/empire';
+import { explainTileYield, yieldContextFor } from '../../src/sim/yields/hex';
+import { foldCity } from '../../src/sim/yields/town';
+import { at, bareState } from './improvementHelpers';
+import { recordedGame } from './recordedGameHelpers';
+
+function slot(state: GameState, playerId: number, id: OrderId): void {
+  const sc = playerById(state, playerId)!.statecraft;
+  if (!sc.orders.includes(id)) sc.orders.push(id);
+  if (!orderDef(id).commission) sc.slots.push({ card: id, sealedUntil: state.turn });
+  bumpRevision(state);
+}
+
+function town(state: GameState, col: number, row: number, population: number): City {
+  const city = foundCityAt(state, 0, at(state, col, row));
+  city.population = population;
+  city.largestSize = population;
+  city.queue = [];
+  refreshCityDerived(state, city);
+  bumpRevision(state);
+  return city;
+}
+
+function ring(state: GameState, city: City): Tile[] {
+  return ownedTiles(state, city).filter((tile) => !(tile.col === city.col && tile.row === city.row));
+}
+
+function townPays(state: GameState, city: City, card: string, voice: 'food' | 'production' | 'gold' | 'science' | 'culture'): number {
+  return explainCardCityYields(state, city)
+    .filter((line) => line.card === card)
+    .reduce((sum, line) => sum + line[voice], 0);
+}
+
+function townPercent(state: GameState, city: City, card: string, voice: string): number {
+  return explainCardPercentYields(state, city)
+    .filter((line) => line.card === card && line.yield === voice)
+    .reduce((sum, line) => sum + line.percent, 0);
+}
+
+function hexPays(state: GameState, tile: Tile, card: OrderId): { food: number; production: number; gold: number; science: number } {
+  const name = orderDef(card).name;
+  const total = { food: 0, production: 0, gold: 0, science: 0 };
+  for (const line of explainTileYield(tile, yieldContextFor(state, 0))) {
+    if (!line.source.includes(name)) continue;
+    total.food += line.food;
+    total.production += line.production;
+    total.gold += line.gold;
+    total.science += line.science ?? 0;
+  }
+  return total;
+}
+
+describe('the small set file', () => {
+  it('holds well-formed rows, apart from the live table', () => {
+    expect(SMALL_SET_ORDER_IDS.length).toBeGreaterThan(40);
+    const live = new Set<string>(ORDER_IDS);
+    for (const id of SMALL_SET_ORDER_IDS) {
+      const def = orderDef(id);
+      expect(live.has(id), id).toBe(false);
+      expect(isOrderId(id), id).toBe(true);
+      expect(def.small, id).toBe(true);
+      expect(def.retired, id).not.toBe(true);
+      expect(def.name.length, id).toBeGreaterThan(0);
+      expect(def.text?.length ?? 0, id).toBeGreaterThan(0);
+      expect(def.text, id).not.toContain('—');
+      expect([0, 1, 2, 3, 4, 5], id).toContain(def.band);
+      expect(['common', 'uncommon', 'rare'], id).toContain(def.rarity);
+      for (const deck of def.decks) expect(DECK_IDS, id).toContain(deck);
+      if (def.replaces !== undefined) {
+        expect(live.has(def.replaces), id).toBe(true);
+        expect(orderDef(def.replaces as OrderId).small, `${id} replaces a row still marked small`).not.toBe(true);
+      }
+      if (def.commission === undefined) expect(def.effects.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives every card words from the describers', () => {
+    for (const id of SMALL_SET_ORDER_IDS) {
+      const words = describeCard(id).map((line) => stripRefs(line.text)).join(' ');
+      expect(words.length, id).toBeGreaterThan(0);
+      expect(words, id).not.toContain('undefined');
+      expect(words, id).not.toContain('NaN');
+    }
+  });
+
+  it('folds a played board with each card seated, without an error', () => {
+    for (const id of SMALL_SET_ORDER_IDS) {
+      const { state } = recordedGame('cache-duel', 28);
+      slot(state, 0, id);
+      for (const city of citiesOf(state, 0)) {
+        refreshCityDerived(state, city);
+        const yields = foldCity(state, city);
+        for (const value of Object.values(yields)) expect(Number.isFinite(value), id).toBe(true);
+        for (const tile of ownedTiles(state, city)) explainTileYield(tile, yieldContextFor(state, 0));
+      }
+      foldEmpireRates(state, 0);
+    }
+  });
+});
+
+describe('small set cards pay what they say', () => {
+  it('The Census pays a town +1 gold and +1 culture for every four citizens', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 9);
+    slot(state, 0, 'theCensus');
+    expect(townPays(state, city, 'theCensus', 'gold')).toBe(2);
+    expect(townPays(state, city, 'theCensus', 'culture')).toBe(2);
+  });
+
+  it('The Great Foundry doubles a mine, and leaves a farm alone', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    const [mine, farm] = ring(state, city);
+    raiseImprovement(mine!, 'mine', state.turn);
+    raiseImprovement(farm!, 'farm', state.turn);
+    bumpRevision(state);
+    const before = explainTileYield(mine!, yieldContextFor(state, 0)).reduce((sum, line) => sum + line.production, 0);
+    slot(state, 0, 'theGreatFoundry');
+    const after = explainTileYield(mine!, yieldContextFor(state, 0)).reduce((sum, line) => sum + line.production, 0);
+    expect(before).toBeGreaterThan(0);
+    expect(after).toBe(before * 2);
+    expect(hexPays(state, farm!, 'theGreatFoundry')).toEqual({ food: 0, production: 0, gold: 0, science: 0 });
+  });
+
+  it('The Guild Halls pays for each category of building a town holds', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    slot(state, 0, 'theGuildHalls');
+    const none = townPays(state, city, 'theGuildHalls', 'production');
+    addBuilding(state, city, 'market');
+    addBuilding(state, city, 'library');
+    refreshCityDerived(state, city);
+    bumpRevision(state);
+    expect(townPays(state, city, 'theGuildHalls', 'production') - none).toBe(4);
+    expect(townPays(state, city, 'theGuildHalls', 'culture') - none).toBe(4);
+  });
+
+  it('The Rialto pays +25% gold only in a town with three gold buildings', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    slot(state, 0, 'theRialto');
+    addBuilding(state, city, 'market');
+    refreshCityDerived(state, city);
+    bumpRevision(state);
+    expect(townPercent(state, city, 'theRialto', 'gold')).toBe(0);
+  });
+
+  it('The Harvest Festivals pays nothing on a farm while the town keeps no rite', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    const [farm] = ring(state, city);
+    raiseImprovement(farm!, 'farm', state.turn);
+    bumpRevision(state);
+    slot(state, 0, 'theHarvestFestivals');
+    expect(hexPays(state, farm!, 'theHarvestFestivals').food).toBe(0);
+  });
+});

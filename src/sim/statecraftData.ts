@@ -53,6 +53,7 @@ import dominionDeck from '../../data/decks/dominion.json';
 import expansionistDeck from '../../data/decks/expansionist.json';
 import magisterialDeck from '../../data/decks/magisterial.json';
 import scientificDeck from '../../data/decks/scientific.json';
+import smallSetDeck from '../../data/smallSet.json';
 
 // Type-only in both directions with `beadData.ts`, exactly as `religionData.ts`
 // is: a bead ID can label a card effect. A runtime import would create a cycle.
@@ -108,7 +109,8 @@ export type OrderId = keyof (typeof dominionDeck.orders &
   typeof devotionDeck.orders &
   typeof scientificDeck.orders &
   typeof magisterialDeck.orders &
-  typeof commonDeck.orders) &
+  typeof commonDeck.orders &
+  typeof smallSetDeck.orders) &
   string;
 
 /**
@@ -11025,6 +11027,8 @@ export interface CommissionSpec {
 interface OrderDef extends CardDefBase {
   /** In the small playtest set: the only rows a game with `GameConfig.smallDecks` deals. */
   small?: true;
+  /** On a row of `data/smallSet.json` that stands in for a live row: the live row's id. */
+  replaces?: string;
   /** Show the current values of this Order’s empire counts on the card. */
   showCountValue?: true;
   slot?: SlotType;
@@ -11424,6 +11428,21 @@ export const GOVERNMENT_IDS = Object.keys(STATECRAFT.governments) as GovernmentI
 export const DOCTRINE_IDS = Object.keys(STATECRAFT.doctrines) as DoctrineId[];
 export const ORDER_IDS = Object.keys(STATECRAFT.orders) as OrderId[];
 
+/**
+ * The cards written for the small playtest set (`data/smallSet.json`).
+ * They are kept out of `STATECRAFT.orders` and `ORDER_IDS`, so the full game,
+ * its deck sheets and its tests do not see them. Only a game with
+ * `GameConfig.smallDecks` deals them (`deckPoolOf` in `statecraft/draft.ts`).
+ * `orderDef` and `isOrderId` answer for them, so a held one works as any card.
+ */
+const SMALL_SET_ORDERS = smallSetDeck.orders as unknown as Record<string, OrderDef>;
+for (const id of Object.keys(SMALL_SET_ORDERS)) {
+  if (Object.prototype.hasOwnProperty.call(STATECRAFT.orders, id)) {
+    throw new Error(`Order "${id}" is in data/smallSet.json and in a deck file. An id is one row.`);
+  }
+}
+export const SMALL_SET_ORDER_IDS = Object.keys(SMALL_SET_ORDERS) as OrderId[];
+
 /** The government every game opens under. The tier-0 row, by definition. */
 export const STARTING_GOVERNMENT: GovernmentId =
   GOVERNMENT_IDS.find((id) => STATECRAFT.governments[id]!.tier === 0) ?? GOVERNMENT_IDS[0]!;
@@ -11439,7 +11458,11 @@ export function isDoctrineId(value: unknown): value is DoctrineId {
 }
 
 export function isOrderId(value: unknown): value is OrderId {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(STATECRAFT.orders, value);
+  return (
+    typeof value === 'string' &&
+    (Object.prototype.hasOwnProperty.call(STATECRAFT.orders, value) ||
+      Object.prototype.hasOwnProperty.call(SMALL_SET_ORDERS, value))
+  );
 }
 
 export function governmentDef(id: GovernmentId): GovernmentDef {
@@ -11455,7 +11478,7 @@ export function doctrineDef(id: DoctrineId): DoctrineDef {
 }
 
 export function orderDef(id: OrderId): OrderDef {
-  const def = STATECRAFT.orders[id];
+  const def = STATECRAFT.orders[id] ?? SMALL_SET_ORDERS[id];
   if (!def) throw new Error(`Unknown order "${String(id)}"`);
   return def;
 }
@@ -11873,6 +11896,13 @@ export function orderIsDealt(id: OrderId): boolean {
  * `statecraft/draft.ts` asks this of `Player.decks`; the tests and the
  * Compendium ask it of a deck list of their own.
  */
+export function smallSetOrdersForDecks(decks: readonly DeckId[]): OrderId[] {
+  return SMALL_SET_ORDER_IDS.filter((id) => {
+    const home = orderDef(id).decks;
+    return home.length === 0 || home.some((deck) => decks.includes(deck));
+  });
+}
+
 export function ordersForDecks(decks: readonly DeckId[]): OrderId[] {
   return ORDER_IDS.filter((id) => {
     if (!orderIsDealt(id)) return false;

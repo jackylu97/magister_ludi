@@ -156,7 +156,6 @@
     },
     "privatePatronage": {
       "name": "Private Patronage",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -242,7 +241,6 @@
     },
     "theCommonRoad": {
       "name": "The Common Road",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -564,7 +562,6 @@
     },
     "theScholarsRoads": {
       "name": "The Scholars' Roads",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -863,7 +860,6 @@
     },
     "theNestEgg": {
       "name": "The Nest Egg",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1237,7 +1233,6 @@
     },
     "theEmporia": {
       "name": "The Emporia",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1435,7 +1430,6 @@
     },
     "theCapitulations": {
       "name": "The Capitulations",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1662,7 +1656,6 @@
     },
     "theEstateLands": {
       "name": "The Estate Lands",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1918,7 +1911,6 @@
     },
     "theClothHalls": {
       "name": "The Cloth Halls",
-      "small": true,
       "decks": [
         "commerce"
       ],
