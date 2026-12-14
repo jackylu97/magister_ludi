@@ -4841,3 +4841,33 @@ Page: https://claude.ai/artifact/GzDNinnyyaPLPyH2UF2WNF (source `docs/plans/comm
 
 - Open: one document with every Commerce determination, and candidates to cut. In `docs/plans/commerce-deck-assembled-2026-12-13.md`.
 - Not ruled: the names The Treasure Fleet and The Far Factories, whether a card that names Markets counts for The Arte di Calimala, and the second yield of The Staple Right. Nothing is built.
+
+### Commerce, the assembled deck and the cuts: the user's comments (2026-12-13)
+
+Page: https://claude.ai/artifact/X2WXkSfVCC8649dpRSDg8m (source `docs/plans/commerce-deck-assembled-2026-12-13.md`, where each number has its full text). 19 threads. The user in chat: "ok commented"
+
+| Where | The user's words | Reading |
+|---|---|---|
+| The name The Treasure Fleet | "yeah" | Approved. |
+| The name The Far Factories | "yeah" | Approved. |
+| A card that names Markets counts for The Arte di Calimala | "yes" | Ruled as recommended. |
+| The second yield of The Staple Right | "lets cut the staple right" | Ruled: The Staple Right is cut. |
+| Rarities with a star, and the chair types of new cards | "yup" | Approved: use the table. |
+| "Connected by road" for The Port Roads | "yes" | Ruled: the capital's road network. |
+| The Harbour: The Rialto's line of three | "this is fine" | The line stays at three. |
+| The Harbour: the coast holds more gold buildings | "yes" | Accepted. |
+| The recommended set (C1 to C14), whole section | "approved unless commented on" | Cut: C1 The Provision Trade, C2 The Potters' Quarter, C3 The Mineral Trade, C5 The Grain Banks, C6 The Factors' Houses, C7 The Home Market, C8 The Bonded Warehouses, C10 Corner the Market, C11 Commission: The Stipendium, C13 The Chartered Metropolis, C14 The World's Exchange. |
+| C4 Provisioning Contracts | "keep" | The card stays. |
+| C9 Numidian Cavalry | "keep" | The card stays. |
+| C12 The Grain Barges | "keep" | The card stays. |
+| The moves M1 to M4 | "approved" | The Bastides to band 1. The Deposit Banks, The Campaign Chest and The Most Favoured Nation to band 4. |
+| The deeper set (C15 to C26), whole section | "keep unless commented" | The other seven stay. |
+| C15 Travellers' Letters | "cut" | Cut. |
+| C17 Financed Industry | "cut" | Cut. |
+| C18 The Strongbox | "cut" | Cut. |
+| C19 The Paymasters | "cut" | Cut. It was approved on 2026-12-13 and is now not built. |
+| C24 The Prize Courts | "cut" | Cut. It was approved on 2026-12-13 and is now not built. |
+
+- Not commented: the belief The Alms Box no longer sells a Harbour for faith once the Harbour is a gold building. The recommendation (accept it) stands.
+- A cut card is a `retired: true` row, so saves still load.
+- Nothing is built.
