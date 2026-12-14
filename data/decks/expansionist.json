@@ -564,6 +564,7 @@
     },
     "sweetWater": {
       "name": "Sweet Water",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -605,7 +606,6 @@
     },
     "theRopeStretchers": {
       "name": "The Rope Stretchers",
-      "small": true,
       "decks": [
         "expansionist"
       ],

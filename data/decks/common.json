@@ -557,7 +557,6 @@
     },
     "commonTheTithe": {
       "name": "The Tithe",
-      "small": true,
       "decks": [
         "commerce",
         "devotion"
@@ -621,7 +620,6 @@
     },
     "theCloister": {
       "name": "The Cloister",
-      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -694,6 +692,7 @@
     },
     "illuminatedTreatises": {
       "name": "Illuminated Treatises",
+      "small": true,
       "decks": [
         "scientific",
         "magisterial"
@@ -771,7 +770,6 @@
     },
     "theMonasteryLibraries": {
       "name": "The Monastery Libraries",
-      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -930,6 +928,7 @@
     },
     "theHomeFields": {
       "name": "The Home Fields",
+      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -977,6 +976,7 @@
     },
     "theMarchmen": {
       "name": "The Marchmen",
+      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -997,6 +997,7 @@
     },
     "commonFarRunners": {
       "name": "Far Runners",
+      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -1074,6 +1075,7 @@
     },
     "theWagonTrains": {
       "name": "The Wagon Trains",
+      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -1115,7 +1117,6 @@
     },
     "theHallOfFame": {
       "name": "The Hall of Fame",
-      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -1218,6 +1219,7 @@
     },
     "theLiturgies": {
       "name": "The Liturgies",
+      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -1942,7 +1944,6 @@
     },
     "theMerchantShrines": {
       "name": "The Merchant Shrines",
-      "small": true,
       "decks": [
         "commerce",
         "devotion"
@@ -2191,7 +2192,6 @@
     },
     "theSpiritsOfPlace": {
       "name": "The Ambarvalia",
-      "small": true,
       "decks": [
         "expansionist",
         "devotion"
@@ -2381,7 +2381,6 @@
     },
     "theBuildersLodge": {
       "name": "The Builders' Lodge",
-      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -2457,6 +2456,7 @@
     },
     "theGildedCountry": {
       "name": "The Gilded Country",
+      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -2881,7 +2881,6 @@
     },
     "thePatentTrade": {
       "name": "The Patent Trade",
-      "small": true,
       "decks": [
         "commerce",
         "scientific"

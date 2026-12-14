@@ -60,6 +60,7 @@
         }
       ],
       "name": "The Healer-Priests",
+      "small": true,
       "text": "Your units gain +10 healing per turn in your own territory.",
       "rarity": "common",
       "type": "military",
@@ -495,7 +496,6 @@
     },
     "layOfferings": {
       "name": "Lay Offerings",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -553,6 +553,7 @@
     },
     "theCalling": {
       "name": "The Calling",
+      "small": true,
       "decks": [
         "devotion"
       ],
@@ -885,7 +886,6 @@
     },
     "theOldHolyPlaces": {
       "name": "The Old Holy Places",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -911,7 +911,6 @@
     },
     "templeEstates": {
       "name": "Temple Estates",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1931,7 +1930,6 @@
     },
     "theTitheBarns": {
       "name": "The Tithe Barns",
-      "small": true,
       "decks": [
         "devotion"
       ],

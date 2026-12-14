@@ -1088,7 +1088,7 @@
       "name": "The Laurels",
       "small": true,
       "decks": [],
-      "band": 1,
+      "band": 2,
       "line": "none",
       "rarity": "common",
       "type": "wildcard",
@@ -1299,7 +1299,7 @@
       "decks": [
         "commerce"
       ],
-      "band": 1,
+      "band": 2,
       "line": "none",
       "rarity": "common",
       "type": "civic",
@@ -1616,7 +1616,7 @@
       "decks": [
         "commerce"
       ],
-      "band": 0,
+      "band": 1,
       "line": "none",
       "rarity": "common",
       "type": "economic",
@@ -1649,7 +1649,7 @@
       "decks": [
         "commerce"
       ],
-      "band": 0,
+      "band": 1,
       "line": "none",
       "rarity": "common",
       "type": "civic",
@@ -2026,6 +2026,984 @@
           "rule": "treasuryCountsTwice"
         }
       ]
+    },
+    "smallTheTitheBarns": {
+      "name": "The Tithe Barns",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "A tenth of every sheaf goes to the great barn beside the church.",
+      "text": "Cities with a Granary gain +1 faith and +1 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "faith": 1,
+          "production": 1,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "granary"
+          }
+        }
+      ],
+      "replaces": "theTitheBarns"
+    },
+    "smallTheTempleOfTheMuses": {
+      "name": "The Temple of the Muses",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 1,
+      "rarity": "common",
+      "type": "civic",
+      "line": "none",
+      "flavor": "Nine sisters, and not one of them keeps accounts.",
+      "text": "Culture buildings give +2 faith each.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "faith",
+          "amount": 2,
+          "count": "buildingsOfCategory",
+          "category": "culture",
+          "within": "city"
+        }
+      ],
+      "replaces": "theTempleOfTheMuses"
+    },
+    "smallTheCuratorsOfWorks": {
+      "name": "The Curators of Works",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Someone has to know how the granary was built, so that it can be built again.",
+      "text": "Public works give +1 science and +1 happiness.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorks",
+          "within": "city",
+          "to": "science",
+          "amount": 1
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorks",
+          "within": "city",
+          "to": "happiness",
+          "amount": 1
+        }
+      ],
+      "replaces": "theCuratorsOfWorks"
+    },
+    "smallTheCornerstone": {
+      "name": "The Cornerstone",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 1,
+      "rarity": "common",
+      "type": "economic",
+      "line": "none",
+      "flavor": "The first stone is laid with a speech, and the rest are laid in silence.",
+      "text": "Towns build wonders, culture buildings and public works 25% faster. Your gold buys 25% more culture buildings.",
+      "effects": [
+        {
+          "kind": "productionBonus",
+          "category": "wonder",
+          "percent": 25
+        },
+        {
+          "kind": "productionBonus",
+          "category": "building",
+          "buildingCategory": "culture",
+          "percent": 25
+        },
+        {
+          "kind": "productionBonus",
+          "category": "building",
+          "percent": 25,
+          "publicWork": true
+        },
+        {
+          "kind": "purchaseRider",
+          "class": {},
+          "on": "building",
+          "buildingCategory": "culture",
+          "currency": "gold",
+          "percent": -20
+        }
+      ],
+      "replaces": "theCornerstone"
+    },
+    "smallCommerceSaltTithes": {
+      "name": "Salt Tithes",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Salt is weighed twice: once for the pot, once for the ledger.",
+      "text": "+3 gold for each different luxury you have improved.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "to": "gold",
+          "amount": 3,
+          "count": "uniqueLuxuries"
+        }
+      ],
+      "replaces": "commerceSaltTithes"
+    },
+    "smallTheMerchantShrines": {
+      "name": "The Merchant Shrines",
+      "small": true,
+      "decks": [
+        "commerce",
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Every scale has a god leaning on it.",
+      "text": "Towns working an improved luxury gain +2 faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "holdingCategory",
+            "category": "luxury"
+          },
+          "faith": 2
+        }
+      ],
+      "replaces": "theMerchantShrines"
+    },
+    "smallLayOfferings": {
+      "name": "Lay Offerings",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "The first of the incense and the first of the hunt go to the shrine.",
+      "text": "Pastures, camps and plantations gain +1 faith and +1 food.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "faith": 1,
+          "food": 1,
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "pasture",
+              "camp",
+              "plantation"
+            ]
+          }
+        }
+      ],
+      "replaces": "layOfferings"
+    },
+    "smallMagisterialTheQuarryGangs": {
+      "name": "The Quarry Gangs",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 1,
+      "line": "none",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "improvement",
+            "improvement": "quarry"
+          },
+          "production": 1,
+          "culture": 1
+        }
+      ],
+      "rarity": "common",
+      "type": "economic",
+      "text": "Quarries give +1 production and +1 culture.",
+      "flavor": "Each crew cut its mark into the last block of the day.",
+      "replaces": "magisterialTheQuarryGangs"
+    },
+    "smallTheApprentices": {
+      "name": "The Apprentices",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "The boy who carries the stones learns how the arch stands.",
+      "text": "Gaining a building grants science equal to a fifth of its production cost. Wonders do not count.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "buildingCompletion",
+          "exceptWonders": true,
+          "grant": {
+            "yield": "science",
+            "amount": 0.2,
+            "fromOccasion": "buildingCost"
+          }
+        }
+      ],
+      "note": "World wonders do not count.",
+      "replaces": "theApprentices"
+    },
+    "smallCommerceOpenMarket": {
+      "name": "The Open Market",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "rare",
+      "type": "economic",
+      "flavor": "Every stall posts its price.",
+      "text": "Your gold buys 25% more.",
+      "effects": [
+        {
+          "kind": "purchaseRider",
+          "on": "everyPurchase",
+          "class": {},
+          "currency": "gold",
+          "percent": -20
+        }
+      ],
+      "replaces": "commerceOpenMarket"
+    },
+    "smallTheFirstCaravan": {
+      "name": "The First Caravan",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Every great road began as one cart and a reason to leave.",
+      "text": "On draft: gain a caravan, and room for one more trade route.",
+      "effects": [],
+      "onDraft": [
+        {
+          "grant": "unit",
+          "unit": "trader"
+        },
+        {
+          "grant": "effects",
+          "effects": [
+            {
+              "kind": "routeRider",
+              "extra": 1
+            }
+          ]
+        }
+      ],
+      "replaces": "theFirstCaravan"
+    },
+    "smallTheSpiritsOfPlace": {
+      "name": "The Ambarvalia",
+      "small": true,
+      "decks": [
+        "expansionist",
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The procession walks three times around the fields before the sowing.",
+      "text": "Each town gains +1 faith for every two improved tiles.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "tilesInBorders",
+          "within": "city",
+          "tile": {
+            "test": "improved"
+          },
+          "to": "faith",
+          "amount": 1,
+          "per": 2
+        }
+      ],
+      "replaces": "theSpiritsOfPlace"
+    },
+    "smallTheRopeStretchers": {
+      "name": "The Rope Stretchers",
+      "small": true,
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Two pegs and a knotted rope, and the field is laid out.",
+      "text": "Each town gains +1 science for every three improved tiles in its borders.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "tilesInBorders",
+          "within": "city",
+          "tile": {
+            "test": "improved"
+          },
+          "to": "science",
+          "amount": 1,
+          "per": 3
+        }
+      ],
+      "replaces": "theRopeStretchers"
+    },
+    "smallMagisterialTheLaureate": {
+      "name": "The Laureate",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "rarity": "uncommon",
+      "type": "civic",
+      "line": "none",
+      "flavor": "A wreath is cheap, and nobody has found anything better.",
+      "text": "Towns working a great-person work gain +5 culture and +3 science.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "workingGreatWork"
+          },
+          "culture": 5,
+          "science": 3
+        }
+      ],
+      "replaces": "magisterialTheLaureate"
+    },
+    "smallTheLandmarkBounds": {
+      "name": "The Landmark Bounds",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "rarity": "uncommon",
+      "type": "economic",
+      "line": "none",
+      "flavor": "The masons set boundary stones around the new monument, and the town grew out to meet them.",
+      "text": "Laying a great-person work claims every unowned hex beside it.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "improvementBuilt",
+          "on": {
+            "test": "greatWork"
+          },
+          "grant": {
+            "claimBeside": true
+          }
+        }
+      ],
+      "note": "The hexes join your nearest city. A hex that a city already owns, yours or a rival's, is left alone. A Holy Site that a prophet raises is not laid by a great person, so it claims nothing. A Citadel still takes the hexes around it, as it always does.",
+      "replaces": "theLandmarkBounds"
+    },
+    "smallTheCastleDemesne": {
+      "name": "The Castle Demesne",
+      "small": true,
+      "decks": [
+        "dominion"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The fields under the castle walls feed the men who guard them.",
+      "text": "Citadels give +5 food and +5 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "food": 5,
+          "production": 5,
+          "on": {
+            "test": "improvement",
+            "improvement": "citadel"
+          }
+        }
+      ],
+      "replaces": "theCastleDemesne"
+    },
+    "smallCommercialEducation": {
+      "name": "Commercial Education",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "A boy who can keep a ledger can keep anything.",
+      "text": "Gold buildings provide +3 science.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "science",
+          "amount": 3,
+          "count": "buildingsOfCategory",
+          "category": "gold",
+          "within": "city"
+        }
+      ],
+      "replaces": "commercialEducation"
+    },
+    "smallScientificTheScribesHall": {
+      "name": "The Scribes' Hall",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Every hand that can write is a hand that can teach.",
+      "text": "Libraries give +3 science.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "library"
+          },
+          "science": 3
+        }
+      ],
+      "replaces": "scientificTheScribesHall"
+    },
+    "smallTheReadingRooms": {
+      "name": "The Reading Rooms",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The library leaves a table free for anyone who wants to read.",
+      "text": "Towns with a Library gain +1 happiness for every four citizens.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "population",
+          "within": "city",
+          "to": "happiness",
+          "amount": 1,
+          "per": 4,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "library"
+          }
+        }
+      ],
+      "replaces": "theReadingRooms"
+    },
+    "smallTheMonasteryLibraries": {
+      "name": "The Monastery Libraries",
+      "small": true,
+      "decks": [
+        "devotion",
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Copy it twice: once for God, once for the shelf.",
+      "text": "Towns with a Shrine may buy science buildings with faith. Temples give +2 science.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "faithBuysScienceBuildings",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "shrine"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "temple"
+          },
+          "science": 2
+        }
+      ],
+      "replaces": "theMonasteryLibraries"
+    },
+    "smallTheRoyalTutors": {
+      "name": "The Royal Tutors",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The prince's tutors keep a list of the brightest pupils in the realm.",
+      "text": "+2 scholar renown each turn for each science building.",
+      "effects": [
+        {
+          "kind": "renown",
+          "amount": 2,
+          "count": "buildingsSupplying",
+          "voice": "science",
+          "within": "city",
+          "family": "scholar"
+        }
+      ],
+      "replaces": "theRoyalTutors"
+    },
+    "smallTheDedications": {
+      "name": "The Dedications",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The whole town comes out to hear the opening speech.",
+      "text": "Gaining a science building or an empire building grants culture equal to its production cost.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "buildingCompletion",
+          "anyOf": [
+            {
+              "buildingCategory": "science"
+            },
+            {
+              "empireBuilding": true
+            }
+          ],
+          "grant": {
+            "yield": "culture",
+            "amount": 1,
+            "fromOccasion": "buildingCost"
+          }
+        }
+      ],
+      "replaces": "theDedications"
+    },
+    "smallThePatentTrade": {
+      "name": "The Patent Trade",
+      "small": true,
+      "decks": [
+        "commerce",
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The merchants charged for the plans as well as the machine.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "basis": "count",
+          "crossing": "international",
+          "count": "techLead",
+          "gold": 2
+        }
+      ],
+      "text": "Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows.",
+      "replaces": "thePatentTrade"
+    },
+    "smallTheWorkshopAtOlympia": {
+      "name": "The Workshop at Olympia",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "rarity": "common",
+      "type": "civic",
+      "line": "none",
+      "flavor": "The sculptor's shed still stands beside the temple, long after the statue went.",
+      "text": "+3 renown a turn for each wonder you hold.",
+      "effects": [
+        {
+          "kind": "renown",
+          "amount": 3,
+          "per": "wonder"
+        }
+      ],
+      "note": "A wonder you captured counts.",
+      "replaces": "theWorkshopAtOlympia"
+    },
+    "smallTheUnveiling": {
+      "name": "The Unveiling",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "rarity": "uncommon",
+      "type": "civic",
+      "line": "none",
+      "flavor": "The cloth comes down, the crowd draws breath, and the council sits again.",
+      "text": "Completing a wonder deals you a free Order hand.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "completion",
+          "wonder": true,
+          "grant": {
+            "freeDraft": true
+          }
+        }
+      ],
+      "note": "No hand is dealt while an Order hand or a Doctrine offer is waiting for your answer. The free hand does not raise the price of your next hand.",
+      "replaces": "theUnveiling"
+    },
+    "smallTheHallOfFame": {
+      "name": "The Hall of Fame",
+      "small": true,
+      "decks": [],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The names are cut where anyone can read them.",
+      "text": "+30% renown in your capital.",
+      "effects": [
+        {
+          "kind": "cityRenownPercent",
+          "percent": 30,
+          "scope": {
+            "test": "capital"
+          }
+        }
+      ],
+      "replaces": "theHallOfFame"
+    },
+    "smallTheBuildersLodge": {
+      "name": "The Builders' Lodge",
+      "small": true,
+      "decks": [],
+      "band": 2,
+      "line": "none",
+      "rarity": "rare",
+      "type": "wildcard",
+      "flavor": "The builders kept a common book of plans.",
+      "text": "Orders that add yields to buildings pay double.",
+      "effects": [
+        {
+          "kind": "cardYieldAmplifier",
+          "reads": "buildingOrders",
+          "yield": "all",
+          "percent": 100
+        }
+      ],
+      "replaces": "theBuildersLodge"
+    },
+    "smallTheOldAcademy": {
+      "name": "The Old Academy",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Ivy is the proof of teaching.",
+      "text": "Academies gain +3 food and +3 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "food": 3,
+          "production": 3,
+          "on": {
+            "test": "improvement",
+            "improvement": "academy"
+          }
+        }
+      ],
+      "replaces": "theOldAcademy"
+    },
+    "smallTheFoundingGift": {
+      "name": "The Lecture Halls",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The scholar brings the books, and the town brings the stone.",
+      "text": "An Academy gains +2 science for each science building in its town.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "basis": "count",
+          "count": "buildingsOfCategory",
+          "category": "science",
+          "within": "city",
+          "on": {
+            "test": "improvement",
+            "improvement": "academy"
+          },
+          "science": 2
+        }
+      ],
+      "replaces": "theFoundingGift"
+    },
+    "smallTheLatinQuarter": {
+      "name": "The Latin Quarter",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The students speak one tongue, and the streets learn it.",
+      "text": "Hexes on or beside an Academy gain +2 science and +1 culture.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "any",
+            "of": [
+              {
+                "test": "improvement",
+                "improvement": "academy"
+              },
+              {
+                "test": "beside",
+                "of": {
+                  "test": "improvement",
+                  "improvement": "academy"
+                }
+              }
+            ]
+          },
+          "science": 2,
+          "culture": 1
+        }
+      ],
+      "replaces": "theLatinQuarter"
+    },
+    "smallMagisterialTheQuarterOfMasters": {
+      "name": "The Quarter of Masters",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "rarity": "common",
+      "type": "civic",
+      "line": "none",
+      "flavor": "Put two masters on one street and watch.",
+      "text": "A great-person work beside another great-person work gives +4 culture and +4 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "all",
+            "of": [
+              {
+                "test": "greatWork"
+              },
+              {
+                "test": "beside",
+                "of": {
+                  "test": "greatWork"
+                }
+              }
+            ]
+          },
+          "culture": 4,
+          "production": 4
+        }
+      ],
+      "replaces": "magisterialTheQuarterOfMasters"
+    },
+    "smallTempleEstates": {
+      "name": "Temple Estates",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "The god owned the fields, and the priests kept the books.",
+      "text": "A holy site gains +2 food and +2 production for each improved hex beside it.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "improvement",
+            "improvement": "holySite"
+          },
+          "perNeighbour": {
+            "test": "improved"
+          },
+          "food": 2,
+          "production": 2
+        }
+      ],
+      "replaces": "templeEstates"
+    },
+    "smallTheOldHolyPlaces": {
+      "name": "The Old Holy Places",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Nobody remembers who first prayed here, which is the point.",
+      "text": "Holy sites gain +1 faith and +1 culture for every ten turns they have stood.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "improvement",
+            "improvement": "holySite"
+          },
+          "perStandingTurns": 10,
+          "faith": 1,
+          "culture": 1
+        }
+      ],
+      "replaces": "theOldHolyPlaces"
+    },
+    "smallCommonTheTithe": {
+      "name": "The Tithe",
+      "small": true,
+      "decks": [
+        "commerce",
+        "devotion"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "economic",
+      "flavor": "A tenth of everything, counted twice.",
+      "text": "Towns with a Temple gain gold equal to 25% of their faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "share",
+          "from": "faith",
+          "to": "gold",
+          "percent": 25,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "temple"
+          }
+        }
+      ],
+      "replaces": "commonTheTithe"
+    },
+    "smallTheCloister": {
+      "name": "The Cloister",
+      "small": true,
+      "decks": [
+        "devotion",
+        "scientific"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "The walls keep the world out and the argument in.",
+      "text": "Towns with a Temple gain science equal to 30% of their faith.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "share",
+          "from": "faith",
+          "to": "science",
+          "percent": 30,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "temple"
+          }
+        }
+      ],
+      "replaces": "theCloister"
     }
   }
 }

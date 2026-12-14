@@ -47,6 +47,7 @@
     },
     "dominionBloodedSpears": {
       "name": "Blooded Spears",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -170,6 +171,7 @@
     },
     "theGrainTribute": {
       "name": "The Grain Tribute",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1899,7 +1901,6 @@
     },
     "theCastleDemesne": {
       "name": "The Castle Demesne",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2356,6 +2357,7 @@
     },
     "dominionTheFoederati": {
       "name": "The Foederati",
+      "small": true,
       "decks": [
         "dominion"
       ],

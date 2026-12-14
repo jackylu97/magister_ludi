@@ -753,3 +753,27 @@ Not built:
 - The trading post rules of the small Commerce page: the time to establish a post, the post's own income, and the notice that offers to send the caravan on.
 - Prices for the new rules in the bot's card values.
 - Compendium entries for the 71 new cards.
+
+## Tier changes after the first playtest (2026-12-13)
+
+The user's report: the cards did not seem useful for the stage of the game, and building cards came before their buildings. The report is in `docs/flags.md`.
+
+What four bot games showed (two with the small set, two with the full set, 75 turns each):
+
+- Tier 0 opens on turn 5 with one town, one citizen and no building. Tier 1 opens near turn 22 with one or two towns. Tier 2 opens near turn 64.
+- A seat first has a Granary near turn 28, a Monument near turn 50, a Shrine near turn 60, a Library near turn 75, a Barracks near turn 90, a Market near turn 95 and a Temple near turn 105. The first trade route, wonder and great person come between turns 50 and 90. The first Academy came on turn 122.
+- In the small set, 14 of the 25 tier 0 cards that pay each turn paid nothing when first dealt. In tier 1 it was 23 of 44.
+- The full set has the same fault (22 of 41 in tier 0). The small set felt worse because it left out the cards that work from turn 5: sight, movement, barbarians, the capital's land.
+
+The rule now: the small set deals a card no earlier than the tier in which a seat usually has what the card reads.
+
+- 15 cards moved from tier 0 to tier 1 (Granary, culture building, public work, luxury, pasture, quarry and treasury cards, and The First Caravan).
+- 16 cards moved from tier 1 to tier 2 (great-person work, Library, gold building, wonder count and renown cards, and The Builders' Lodge).
+- 8 cards moved from tier 2 to tier 3 (Academy, holy site and Temple cards).
+- 19 live cards returned: 14 in tier 0 (The Home Fields, Far Runners, The Wagon Trains, The Marchmen, Travellers' Letters, The Pathfinders' Company, Land Speculation, The Calling, The Healer-Priests, The Grain Tribute, Blooded Spears, Sweet Water, Illuminated Treatises, The Clay Map) and 5 in tier 1 (The Gilded Country, The Liturgies, Civic Granaries, The Grain Banks, The Foederati).
+
+A moved live card is a row in `data/smallSet.json` with `replaces` and the new tier. The full game keeps its own tiers. The lists of names are in the scratch file `cards3.py` and in the commit.
+
+Result in two new bot games: in tier 0, 4 of 19 cards that pay each turn pay nothing when first dealt (before: 14 of 25). Tier 1 did not improve at its first turn (25 of 49), because it opens near turn 22 and its objects arrive between turns 30 and 60. The cards that pay nothing in the whole of tier 1 fell from 13 to 8.
+
+Open: tier 1 opens after four drafts. A longer tier 0 would fix the first turns of tier 1, but the draft ladder also sets the number of chairs, so this is the user's decision.

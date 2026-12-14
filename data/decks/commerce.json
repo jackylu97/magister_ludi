@@ -2,7 +2,6 @@
   "orders": {
     "commerceOpenMarket": {
       "name": "The Open Market",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -24,7 +23,6 @@
     },
     "commerceSaltTithes": {
       "name": "Salt Tithes",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -47,6 +45,7 @@
     },
     "travellersLetters": {
       "name": "Travellers' Letters",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -78,6 +77,7 @@
     },
     "thePathfindersCompany": {
       "name": "The Pathfinders' Company",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -134,6 +134,7 @@
     },
     "landSpeculation": {
       "name": "Land Speculation",
+      "small": true,
       "decks": [
         "commerce"
       ],
@@ -390,7 +391,6 @@
     },
     "commercialEducation": {
       "name": "Commercial Education",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -885,7 +885,6 @@
     },
     "theFirstCaravan": {
       "name": "The First Caravan",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1265,6 +1264,7 @@
     },
     "theGrainBanks": {
       "name": "The Grain Banks",
+      "small": true,
       "decks": [
         "commerce"
       ],

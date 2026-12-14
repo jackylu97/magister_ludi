@@ -2,7 +2,6 @@
   "orders": {
     "theReadingRooms": {
       "name": "The Reading Rooms",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -77,6 +76,7 @@
     },
     "theClayMap": {
       "name": "The Clay Map",
+      "small": true,
       "decks": [
         "scientific"
       ],
@@ -370,7 +370,6 @@
     },
     "scientificTheScribesHall": {
       "name": "The Scribes' Hall",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -412,7 +411,6 @@
     },
     "theOldAcademy": {
       "name": "The Old Academy",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -706,7 +704,6 @@
     },
     "theFoundingGift": {
       "name": "The Lecture Halls",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -734,7 +731,6 @@
     },
     "theLatinQuarter": {
       "name": "The Latin Quarter",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1058,7 +1054,6 @@
     },
     "theRoyalTutors": {
       "name": "The Royal Tutors",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1306,7 +1301,6 @@
     },
     "theDedications": {
       "name": "The Dedications",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1604,7 +1598,6 @@
     },
     "theCuratorsOfWorks": {
       "name": "The Curators of Works",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1665,7 +1658,6 @@
     },
     "theApprentices": {
       "name": "The Apprentices",
-      "small": true,
       "decks": [
         "scientific"
       ],

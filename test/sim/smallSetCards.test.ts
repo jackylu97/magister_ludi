@@ -84,7 +84,9 @@ describe('the small set file', () => {
         expect(live.has(def.replaces), id).toBe(true);
         expect(orderDef(def.replaces as OrderId).small, `${id} replaces a row still marked small`).not.toBe(true);
       }
-      if (def.commission === undefined) expect(def.effects.length, id).toBeGreaterThan(0);
+      // A commission, a charter or an on-draft card may carry no standing effect.
+      const actsOnce = def.commission !== undefined || def.charter !== undefined || def.onDraft !== undefined;
+      if (!actsOnce) expect(def.effects.length, id).toBeGreaterThan(0);
     }
   });
 

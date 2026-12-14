@@ -25,7 +25,6 @@
     },
     "magisterialTheQuarryGangs": {
       "name": "The Quarry Gangs",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -212,6 +211,7 @@
     },
     "civicGranaries": {
       "name": "Civic Granaries",
+      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -246,7 +246,6 @@
     },
     "theTempleOfTheMuses": {
       "name": "The Temple of the Muses",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -271,7 +270,6 @@
     },
     "magisterialTheLaureate": {
       "name": "The Laureate",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -578,7 +576,6 @@
     },
     "theCornerstone": {
       "name": "The Cornerstone",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -665,7 +662,6 @@
     },
     "theWorkshopAtOlympia": {
       "name": "The Workshop at Olympia",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -771,7 +767,6 @@
     },
     "theUnveiling": {
       "name": "The Unveiling",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -898,7 +893,6 @@
     },
     "magisterialTheQuarterOfMasters": {
       "name": "The Quarter of Masters",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1379,7 +1373,6 @@
     },
     "theLandmarkBounds": {
       "name": "The Landmark Bounds",
-      "small": true,
       "decks": [
         "magisterial"
       ],
