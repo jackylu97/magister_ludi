@@ -633,7 +633,8 @@ describe('the Compendium, from the menu and the ? card', () => {
  */
 describe('the game menu', () => {
   const main = source('main.ts');
-  const panel = main.slice(main.indexOf('function build3DPanel('), main.indexOf('function build3DPanel(') + 6000);
+  // Read through the closing brace so new settings cannot push the profile checks out of view.
+  const panel = main.match(/^function build3DPanel\([\s\S]*?^}/m)?.[0] ?? '';
 
   it('has no visual test section', () => {
     expect(main).not.toContain('buildVisualTestPanel');
@@ -642,10 +643,16 @@ describe('the game menu', () => {
     expect(main).not.toContain('visual-test-measure');
   });
 
-  it('keeps the three display settings under a plain heading', () => {
+  it('keeps the player settings under the Display heading', () => {
     const heading = panel.indexOf("heading.textContent = 'Display';");
     expect(heading).toBeGreaterThan(-1);
-    for (const setting of ["label.textContent = 'Shadows';", "lightLabel.textContent = 'Time of day ';", "restLabel.textContent = 'Stop the motion when idle';"]) {
+    for (const setting of [
+      "label.textContent = 'Shadows';",
+      "lightLabel.textContent = 'Time of day ';",
+      "waterLabel.textContent = 'Water ';",
+      "resolutionLabel.textContent = 'Reduce board resolution';",
+      "restLabel.textContent = 'Stop the motion when idle';",
+    ]) {
       expect(panel.indexOf(setting), setting).toBeGreaterThan(heading);
     }
   });
