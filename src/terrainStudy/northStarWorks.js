@@ -29,6 +29,29 @@ function clip(polygon,nx,nz,limit){
 const middle=polygon=>polygon.reduce((p,q)=>[p[0]+q[0]/polygon.length,p[1]+q[1]/polygon.length],[0,0]);
 const area=polygon=>Math.abs(polygon.reduce((sum,p,i)=>{const q=polygon[(i+1)%polygon.length];return sum+p[0]*q[1]-q[0]*p[1]},0))/2;
 
+// An organic river can wind well inside a hex, including at a junction on
+// a neighbouring tile. Reserve the carved bank before dividing the land.
+// For each short reach keep the half-plane facing the farm centre. Its
+// normal points to the nearest point of that reach, so the whole polygon
+// stays clear, including long parcel edges whose endpoints are both dry.
+function farmBoundary(tile,inset){
+ let outline=tileShape(tile).top.map(([x,z])=>[x*inset,z*inset]);
+ const carve=tile.riverCarve;
+ if(!carve)return outline;
+ const s=carve.segments;
+ for(let i=0;i<s.length&&outline.length;i+=8){
+  const x=s[i],z=s[i+1],dx=s[i+4]-x,dz=s[i+5]-z;
+  const u=Math.max(0,Math.min(1,-(x*dx+z*dz)/(dx*dx+dz*dz||1)));
+  const nx=x+dx*u,nz=z+dz*u,d=Math.hypot(nx,nz);
+  const limit=d-Math.max(s[i+2],s[i+6])-carve.bank-.018;
+  if(limit<=0)return [];
+  if(limit<inset&&outline.some(([a,b])=>a*nx+b*nz>limit*d)){
+   outline=clip(outline,nx,nz,limit*d);
+  }
+ }
+ return outline;
+}
+
 // The paving of a great person's work: flat stones on the ground, in the hex's
 // own coordinates (x east, z south). A pad lies under the piece that stands on
 // the hex, and a broken path runs from it to the hex's south edge. `front` is
@@ -61,7 +84,7 @@ export function northStarFarmPlan(tile,works){
  const ca=Math.cos(angle),sa=Math.sin(angle);
  // Strip coordinates: u runs along a strip, v across the strips.
  const toStrip=([x,z])=>[x*ca+z*sa,-x*sa+z*ca],toHex=([u,v])=>[u*ca-v*sa,u*sa+v*ca];
- const outline=tileShape(tile).top.map(([x,z])=>toStrip([x*works.fieldInset,z*works.fieldInset]));
+ const outline=farmBoundary(tile,works.fieldInset).map(toStrip);
  const gap=works.fieldGap*.5,at=works.stripAt,plots=[];
  const strips=[clip(outline,0,1,-at-gap),clip(clip(outline,0,1,at-gap),0,-1,at-gap),clip(outline,0,-1,-at-gap)];
  const cutAt=[(h(2)-.5)*.5,null,(h(3)-.5)*.5];
