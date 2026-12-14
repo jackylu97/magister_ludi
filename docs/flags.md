@@ -4872,3 +4872,19 @@ Page: https://claude.ai/artifact/X2WXkSfVCC8649dpRSDg8m (source `docs/plans/comm
 - A cut card is a `retired: true` row, so saves still load.
 - Nothing is built.
 - Ruled in chat, 2026-12-13: "i think spare copies of a luxury isn't all that important, it feels a bit unfun to track". Both The Staple Right and Corner the Market stay cut, and no new card reads a duplicate luxury.
+
+### Commerce, tension proposals: the user's rulings (2026-12-13)
+
+Page: https://claude.ai/artifact/Jr96QwTjUZ4Ff9GeYxL6ka (source `docs/plans/commerce-grid-and-tension-2026-12-13.md`, where each number has its full text). The user in chat: "T6 is fine. T7 is also fine. Veto T4 and T5, the others are fine. T1 and T3 look fun."
+
+| Proposal | Reading |
+|---|---|
+| T1 The Endowment: "Buying a building grants science equal to a tenth of the gold left in your treasury." | Approved. |
+| T2 The Scholars' Roads: "A trade route to a town that holds your trading post pays twice its science and culture." | Approved. |
+| T3 The Money Lenders: "Earn interest equal to 4% of your treasury each turn that you buy nothing, with no cap." | Approved. It replaces the ruling "keep as is" of the same day. |
+| T4 cut Commission: The Great Embassy | Vetoed. The commission stays in the build spec. |
+| T5 reword Export Guilds | Vetoed. The card stays as it is. |
+| T6 percentages on one route add and apply once | Approved. |
+| T7 the notice for a new post offers to send the caravan on or keep the route | Approved. |
+
+- The example cards X1 to X6 are not ruled. Nothing is built.
