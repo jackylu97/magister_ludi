@@ -4888,3 +4888,11 @@ Page: https://claude.ai/artifact/Jr96QwTjUZ4Ff9GeYxL6ka (source `docs/plans/comm
 | T7 the notice for a new post offers to send the caravan on or keep the route | Approved. |
 
 - The example cards X1 to X6 are not ruled. Nothing is built.
+
+### Common objects, and an experimental small deck (2026-12-13)
+
+The question in chat: should cards read a short list of things that every seat has, so that every deck can support every build? The user: "do you think we're overcomplicating things? Should we narrow the range of card types so that it's easier to have support across all decks (i.e. simplify the things the cards read so all decks read similar things?)" Then, on the list I proposed: "to the common objects list, let's add: drafting, charters + commissions, religion, wonders. What if we tried an experimental build, where we massively simplified the cards in the deck, and slowly added things to it? Could you draft a simplified, smaller deck as an example that i could playtest?"
+
+- Ruled: the common objects are improved hexes (luxury hexes are a kind of these), great person works, buildings by category, towns and citizens, units and their ranks, purchases, trade routes, technologies learned, drafting, charters and commissions, religion, and wonders.
+- Proposed with the list, not yet ruled in words: a deck differs in what it does with a common object; each deck keeps one or two private objects for its top payoffs; a card reads a common object unless it is one of those payoffs.
+- Open: a draft of a much simpler and smaller Commerce deck for an experimental build, to which cards are added slowly. In `docs/plans/commerce-small-deck-2026-12-13.md`. Nothing is built.
