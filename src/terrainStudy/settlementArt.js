@@ -301,7 +301,7 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    // suppressed resource silhouettes. They follow the actual terrain faces.
    for(const z of [-.28,.05,.36])patch([[-.43,z-.09],[.44,z-.09],[.42,z+.09],[-.44,z+.09]],'#9a956a');
   }
-  if(improvement==='mine'&&!drawn){
+  if(entry.sculpt==='mine'||(improvement==='mine'&&!drawn)){
    // Exposed bedrock is the map-scale mine silhouette. Paint the actual hill
    // faces so this clearing shares their relief, lighting and cast shadows.
    const angle=(rand(81)-.5)*.4;

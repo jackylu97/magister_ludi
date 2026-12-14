@@ -60,7 +60,8 @@ export class WorkLight {
       const a = i * Math.PI / 8;
       return [center.x + radius * Math.cos(a), center.z + radius * Math.sin(a)];
     });
-    const patch: BufferGeometry = surfacePatch(top, boundary, white, .004);
+    // The grey strokes in the mine clearing sit up to .010 above the surface.
+    const patch: BufferGeometry = surfacePatch(top, boundary, white, file === 'mine' ? .012 : .004);
     patch.deleteAttribute('color');
     patch.deleteAttribute('normal');
     const pos = patch.getAttribute('position'), uv = new Float32Array(pos.count * 2);

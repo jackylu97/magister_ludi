@@ -1,6 +1,6 @@
 // @ts-expect-error Node supplies the test runner's filesystem outside the browser TS target.
 import { readFile } from 'node:fs/promises';
-import { BoxGeometry, BufferGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { BoxGeometry, BufferGeometry, Color, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { afterEach, expect, it, vi } from 'vitest';
 import { APPROVED_WORK_VIEWS, createApprovedWorksFixture } from '../../src/flairGallery/approvedWorksFixture';
@@ -69,6 +69,7 @@ it('loads the approved exports on sight, fits them to the painted hex and remove
   ] as const;
   for (const [col, improvement, resource] of extra) {
     const tile = state.map.tiles[tileIndex(state.map, col, 14)]!;
+    if (improvement === 'mine') tile.hills = true;
     tile.improvement = improvement;
     tile.resource = resource;
   }
@@ -104,7 +105,24 @@ it('loads the approved exports on sight, fits them to the painted hex and remove
       const cell = tileIndex(map, col, 14);
       const parts = layer.group.children.filter(m => m instanceof Mesh && m.userData.paintedWorksWrap === 0
         && m.userData.paintedWorksCells.includes(cell)) as Mesh[];
-      expect(parts.some(m => m.geometry.name === id), id).toBe(true);
+      const sculpt = parts.find(m => m instanceof InstancedMesh && m.geometry.name === id) as InstancedMesh;
+      expect(sculpt, id).toBeDefined();
+      if (id === 'mine' || id === 'camp') {
+        const pose = new Matrix4();
+        sculpt.getMatrixAt(0, pose);
+        const age = layer.entries.find(entry => entry.cell === cell)!.step;
+        const ratio = age === 1 ? .86 : 1;
+        const original = id === 'camp' ? 1.05 : .96;
+        expect(new Vector3().setFromMatrixScale(pose).x).toBeCloseTo(original * .8 * ratio);
+      }
+      if (id === 'mine') {
+        const rock = parts.find(m => !(m instanceof InstancedMesh) && m.geometry.hasAttribute('color'));
+        const colors = rock!.geometry.getAttribute('color');
+        const grey = new Color('#aaaeba').toArray();
+        const matches = Array.from({ length: colors.count }, (_, i) =>
+          grey.every((v, k) => Math.abs(colors.array[3 * i + k] - v) < 1e-5));
+        expect(matches).toContain(true);
+      }
       expect(parts.some(m => !Array.isArray(m.material) && m.material.transparent), id).toBe(true);
     }
     const matrix = new Matrix4();

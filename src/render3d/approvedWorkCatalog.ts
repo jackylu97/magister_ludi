@@ -31,8 +31,8 @@ export const WORK_MODELS = {
   ...APPROVED_WORKS,
   vineyard: { file: 'vineyard', scale: 1, yaw: -.12 },
   cottonField: { file: 'cotton', scale: 1, yaw: -.19 },
-  camp: { file: 'camp', scale: 1.05, yaw: -.23 },
-  mine: { file: 'mine', scale: .96, yaw: -.18 },
+  camp: { file: 'camp', scale: .84, yaw: -.23 },
+  mine: { file: 'mine', scale: .768, yaw: -.18 },
   quarry: { file: 'quarry', scale: 1.02, yaw: -.22 },
 } as const;
 export type WorkModelId = keyof typeof WORK_MODELS;

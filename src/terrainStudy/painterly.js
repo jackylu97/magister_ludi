@@ -88,14 +88,6 @@ export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
      castPaint=mix(castPaint,bounce,.54);
      visible=mix(.21,1.,visible);`:''}
      ${canopy?leafLight:''}
-     // Add the same broad fill after each surface's own paint treatment.
-     // A fixed direction in world space keeps it stable as the camera moves.
-     float skyFill=clamp(dot(nonPerturbedNormal,viewMatrix[1].xyz)*.5+.5,0.,1.);
-     vec3 fillDir=mat3(viewMatrix)*normalize(vec3(-.50,.83,.44));
-     float softKey=smoothstep(-.38,1.,dot(nonPerturbedNormal,fillDir));
-     vec3 reflectedPaint=middlePaint*(.83+.18*skyFill+.41*softKey);
-     facePaint=mix(facePaint,reflectedPaint,.36)*(.73+.22*skyFill+.29*softKey);
-     castPaint=mix(castPaint,middlePaint*(.8+.19*softKey),.32);
      // Project onto the dominant surface plane, in world units. Grain is
      // attached to the land/props and naturally filters away as we zoom out.
      vec3 paintNormal=abs(cross(dFdx(paintPosition),dFdy(paintPosition)));
@@ -124,7 +116,7 @@ export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
      }
    `);
   };
-  material.customProgramCacheKey=()=>`${baseKey}:painted-v14:${water}:${terrain}:${painted}:${leaves}:${details}:${canopy}`;
+  material.customProgramCacheKey=()=>`${baseKey}:painted-v13:${water}:${terrain}:${painted}:${leaves}:${details}:${canopy}`;
   return material;
  }
  function setPainted(value){

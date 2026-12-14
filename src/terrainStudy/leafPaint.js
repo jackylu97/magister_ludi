@@ -86,8 +86,5 @@ export const leafLight = `
  if(crown.w>.95 && closeUp>.0 && contour<.28*closeUp)discard;
  float rim=1.-smoothstep(.27,.53,contour);
  wash+=rim*mix(vec3(.0036,.0216,.0282),vec3(.126,.103,.024),lit);
- // Use the same pigments for the sky fill. This keeps the cool side
- // of the crown turquoise where the broad light wraps around it.
- middlePaint=mix(middlePaint,mix(dark,warm,.33),crown.w);
  facePaint=mix(facePaint,wash,crown.w);
  castPaint=mix(castPaint,dark*(.93+.71*lit),crown.w);`;
