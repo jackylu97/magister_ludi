@@ -4810,3 +4810,34 @@ Page: https://claude.ai/artifact/HDGBjR9iDAzubJm6pckNvW (source `docs/plans/comm
 
 - Open: a third pass on Commerce that keeps these rulings and adds payoff and synergy between the themes. In `docs/plans/commerce-third-pass-2026-12-13.md`.
 - Nothing is built.
+
+### Commerce, third pass: the user's comments (2026-12-13)
+
+Page: https://claude.ai/artifact/GzDNinnyyaPLPyH2UF2WNF (source `docs/plans/commerce-third-pass-2026-12-13.md`, where each number has its full text). 21 threads. The user in chat: "ok i like the commerce deck now. please assemble all the determinations, and see if there are any cards that we could cut to make the gameplay feel tighter"
+
+| Proposal | The user's words | Reading |
+|---|---|---|
+| N1 The Emporia as "+2 food" on the hex, and The Mercers' Company with the L3 text | "sure" | Approved. |
+| N2 The Tenant Farms | "great" | Approved. |
+| N3 The Old Vines | "yes" | Approved. |
+| N4 The Putting-Out Houses | "great" | Approved. |
+| N5 The Entrepôt | "great" | Approved. |
+| N6 The Company Estates | "no" | Rejected. |
+| N7 The Livery Halls | "great" | Approved. |
+| N8 The Arte del Cambio | "great" | Approved. |
+| N9 The Steelyard | "harbours should count as gold buildings, what are they now?" | Ruled: the Harbour is a gold building. Fact: its row in `data/buildings.json` has the category `food` today, and the Lighthouse and the Market have `gold`. The card is not needed. |
+| N10 The Deposit Banks | "cool" | Approved. |
+| N11 The Arsenal Contracts | "no" | Rejected. |
+| N12 The Export Quays | "no" | Rejected. |
+| N13 The Silk Caravans | "cool" | Approved. |
+| N14 The Bills of Exchange | "no" | Rejected. |
+| N15 The Most Favoured Nation | "cool" | Approved. |
+| N16 The Jewel House | "no" | Rejected. |
+| N17 The Sea Loans | "no" | Rejected. |
+| N18 The Customs Quay | "no" | Rejected. |
+| N19 The Campaign Chest | "ok" | Approved. |
+| The Port Roads, the simplest reading ("counts as coastal" applies to cards only) | "yup, this is what i mean" | Ruled as recommended. |
+| The Cinque Ports as a charter | "this text is good. i just meant to have this be a charter so it doesn't need to be slotted. requiring a harbour is fine." | Ruled: the text with the Wharf stands. |
+
+- Open: one document with every Commerce determination, and candidates to cut. In `docs/plans/commerce-deck-assembled-2026-12-13.md`.
+- Not ruled: the names The Treasure Fleet and The Far Factories, whether a card that names Markets counts for The Arte di Calimala, and the second yield of The Staple Right. Nothing is built.
