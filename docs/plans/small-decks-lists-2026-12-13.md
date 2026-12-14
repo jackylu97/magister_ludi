@@ -777,3 +777,41 @@ A moved live card is a row in `data/smallSet.json` with `replaces` and the new t
 Result in two new bot games: in tier 0, 4 of 19 cards that pay each turn pay nothing when first dealt (before: 14 of 25). Tier 1 did not improve at its first turn (25 of 49), because it opens near turn 22 and its objects arrive between turns 30 and 60. The cards that pay nothing in the whole of tier 1 fell from 13 to 8.
 
 Open: tier 1 opens after four drafts. A longer tier 0 would fix the first turns of tier 1, but the draft ladder also sets the number of chairs, so this is the user's decision.
+
+## More tier 1 cards (2026-12-14)
+
+The user asked for more tier 1 cards, so that the cards that come too early could move. Each new card pays on what a seat has between turns 22 and 64: towns, citizens, a Granary, a Monument, farms, mines, garrisons, camps, technologies, Orders and a small treasury. All use existing shapes.
+
+| Card | Deck | Text |
+|---|---|---|
+| The Elders' Council | generic | Your empire gains +1 science and +1 culture for each Order you hold. |
+| The Hearth Tax | generic | Every town gains +2 gold. |
+| The Tally Sticks | Commerce | Founding a town grants 40 gold. |
+| The Royal Treasury | Commerce | Your capital gains +1 science for every 25 gold in your treasury. |
+| The Peddlers | Commerce | Each town gains +1 gold for every two citizens. |
+| The Amber Road | Commerce | Every town gains +1 gold for each different luxury you hold. |
+| The Cowrie Money | Commerce + Scientific | Completing a technology grants gold equal to a fifth of its cost. |
+| The Ransoms | Dominion + Commerce | Killing a unit grants gold equal to twice its strength. |
+| The Hearth Cults | Devotion | Each town gains +1 faith for every three citizens. |
+| The Processions | Devotion | Towns keeping a rite gain +3 culture. |
+| The Founding Sacrifice | Devotion + Expansionist | Founding a town grants 40 faith. |
+| The Sacred Precinct | Devotion | Your capital gains +1 faith and +1 culture for each town you hold. |
+| The Watch Fires | Dominion | Each town with a garrison gains +2 science. |
+| The Division of Spoils | Dominion | Clearing a barbarian camp grants 40 gold and 20 culture. |
+| The Tropaion | Dominion | Your capital gains +1 culture and +1 production for each unit you have killed, at most +15. |
+| The Metropolis | Expansionist | Your capital gains +2 food and +2 production for each town you hold. |
+| The Ploughmen | Expansionist | Farms gain +1 production. |
+| The Pit Villages | Expansionist | Mines and quarries gain +1 food. |
+| The Common Granary | Expansionist | Towns with a Granary gain +2 food and +1 culture. |
+| The Stelae | Magisterial | Towns with a Monument gain +2 culture and +1 science. |
+| The Court Scribes | Magisterial | Your capital gains +2 science for each card you have seated. |
+| The Foundation Deposits | Magisterial | Finishing a building grants 15 culture. |
+| The Copper Pits | Scientific | Mines gain +1 science. |
+| The Granary Accounts | Expansionist + Scientific | Towns with a Granary gain +1 science for every three citizens. |
+| The Elders' Lore | Scientific | Your capital gains +1 science for every two technologies you know. |
+
+Six live tier 1 cards returned: Songs of the Fallen, The Quartermasters, The Sword of State, Commission: Break the Sod, The Working Court, The Sky Watchers.
+
+Six cards moved from tier 1 to tier 2, because each needs a building and a second thing: The General Staff, The Training Cadre, Consecrated Labor, The Gifts of the Faithful, The Shrine Guards, The Rites Commonwealth.
+
+Result in two bot games: 38 of the 69 tier 1 cards that pay each turn pay when first dealt (before: 24 of 49). Six pay nothing in the whole tier (before: 8).

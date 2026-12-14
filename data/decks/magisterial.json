@@ -293,6 +293,7 @@
     },
     "theWorkingCourt": {
       "name": "The Working Court",
+      "small": true,
       "decks": [
         "magisterial"
       ],

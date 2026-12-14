@@ -621,7 +621,6 @@
     },
     "consecratedLabor": {
       "name": "Consecrated Labor",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -834,7 +833,6 @@
     },
     "theRitesCommonwealth": {
       "name": "The Rites Commonwealth",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1510,7 +1508,6 @@
     },
     "theGiftsOfTheFaithful": {
       "name": "The Gifts of the Faithful",
-      "small": true,
       "decks": [
         "devotion"
       ],

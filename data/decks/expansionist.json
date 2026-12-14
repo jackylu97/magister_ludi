@@ -998,6 +998,7 @@
     },
     "commissionBreakTheSod": {
       "name": "Commission: Break the Sod",
+      "small": true,
       "decks": [
         "expansionist"
       ],

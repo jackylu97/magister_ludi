@@ -302,7 +302,6 @@
     },
     "drillManuals": {
       "name": "The Training Cadre",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -325,6 +324,7 @@
     },
     "dominionTheQuartermasters": {
       "name": "The Quartermasters",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -441,6 +441,7 @@
     },
     "songsOfTheFallen": {
       "name": "Songs of the Fallen",
+      "small": true,
       "decks": [
         "dominion"
       ],
@@ -524,7 +525,6 @@
     },
     "dominionTheGeneralStaff": {
       "name": "The General Staff",
-      "small": true,
       "decks": [
         "dominion"
       ],

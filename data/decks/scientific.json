@@ -815,6 +815,7 @@
     },
     "theSkyWatchers": {
       "name": "The Sky Watchers",
+      "small": true,
       "decks": [
         "scientific"
       ],
