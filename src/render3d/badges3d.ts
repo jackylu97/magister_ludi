@@ -20,8 +20,8 @@
  *
  *   the disc   one quad carrying one cell of a texture atlas — a parchment
  *              roundel with the class icon inked on it. The atlas is built at
- *              load by rasterising the SVGs in `public/sprites/icons/` into a
- *              canvas at twice the size a badge is ever drawn, so it is crisp on
+ *              load by drawing SVG files and inline silhouettes into a
+ *              canvas larger than the visible badge, so it stays crisp on
  *              a retina panel and mipmaps cleanly when the board is zoomed out.
  *              Alpha-tested: a badge writes depth like the piece it names, and
  *              every pixel that survives the cutout is fully opaque.
@@ -35,7 +35,7 @@
  * against whatever is behind it.
  *
  * Draw cost is flat in the number of units: one instanced draw per badge class
- * standing on the board (at most twenty, sharing one material and one texture)
+ * standing on the board (sharing one material and one texture per style)
  * plus one bucket for the rims. Each bucket has one mesh per wrap copy.
  *
  * In the world, but not under the interface
@@ -97,6 +97,7 @@ import {
   NAVAL_CANTONS,
   NAVAL_CANTON_MARKS,
   NAVAL_HULLS,
+  NAVAL_RIG_MARKS,
   NAVAL_MARK_BOX,
   NAVAL_MARK_STROKE,
   NAVAL_RIGS,
@@ -113,6 +114,7 @@ import {
   resourceMark,
 } from '../art/resourceMarks';
 import { RANK_MARK_IDS, rankMark } from '../art/rankMarks';
+import { UNIT_BADGE_BOX, UNIT_BADGE_IDS, UNIT_BADGE_MARKS, type UnitBadgeMark } from '../art/unitBadgeMarks';
 import { siteMark } from '../art/siteMarks';
 import { SETTLE_MARK_IDS, type SettleMarkId, settleMark } from '../art/settleMarks';
 import {
@@ -226,7 +228,7 @@ const LENS = VIEW3D.lens;
  * row, never a name compared in this file.
  */
 /**
- * One composed naval badge: the age's hull, with the class's mark in the corner.
+ * One composed naval badge: the rig gives the age and the hull gives the class.
  *
  * A **template literal type** rather than fifteen written-out members, because
  * the set is a product of two roster fields (`UnitDef.masts`, `UnitDef.canton`)
@@ -258,6 +260,7 @@ export const NAVAL_CLASS_CANTON: Record<'navalLight' | 'navalHeavy' | 'navalRang
 };
 
 export type BadgeClass =
+  | UnitBadgeMark
   | ModelClass
   | NavalBadgeId
   | 'greatPerson'
@@ -387,17 +390,14 @@ export const BADGE_CELLS: readonly BadgeClass[] = [
   'horseArcher',
   'cataphract',
   'warElephant',
+  ...UNIT_BADGE_IDS,
 ];
 
 /**
  * The composed cells, in the same order `BADGE_CELLS` lists them, with the pair
  * each is composed of.
  *
- * `BADGE_ICON_FILES`' counterpart for the half of the set that is **drawn**
- * rather than fetched, and the reason the file table stopped being total (see
- * its docblock). A cell is in exactly one of the two, which
- * `test/render/badges3d.test.ts` asserts as a partition — the same claim
- * `BADGE_LINES` makes about the lines.
+ * The remaining badges use UNIT_BADGE_MARKS or BADGE_ICON_FILES.
  */
 export const BADGE_MARK_PAIRS: ReadonlyMap<NavalBadgeId, { rig: NavalRig; canton: NavalCanton }> =
   new Map(
@@ -436,47 +436,44 @@ interface BadgeLine {
 
 export const BADGE_LINES: readonly BadgeLine[] = [
   {
-    line: 'The sword line',
-    note: 'Club, sword, a shield with a short blade, crossed swords. The club runs on the opposite diagonal so the first two ranks cross rather than echo; the legionary is the one rank that answers with mass — the tallest shape in the line, beside a blade deliberately shorter than the one before it and stood upright rather than raked — and the last is more sword rather than a longer one, because a blade’s length is not a silhouette.',
-    members: ['warrior', 'melee', 'legionary', 'longswordsman'],
+    line: 'Foot soldiers',
+    note: 'The standard line goes from a club to crossed blades. A bust identifies conscripts and a shield identifies the Company Guard.',
+    members: ['warrior', 'melee', 'legionary', 'longswordsman', 'conscript', 'companyGuard', 'hypaspist', 'eagleWarrior', 'condottiere'],
   },
   {
-    line: 'The spear line',
-    note: 'One haft, then a shield rank, then three raked hafts, then two braced ones. The rank is a count and an angle and never a length: the phalanx is the only mark in the set carrying two shields, and the pike ranks drop the spear’s leaf blade for a narrow spike so the head says the rank too.',
-    members: ['spear', 'phalanx', 'spearWall', 'pikeman'],
+    line: 'Spears',
+    note: 'The number and angle of the shafts separate the ranks. The Sparabara carry paired shields.',
+    members: ['spear', 'phalanx', 'spearWall', 'pikeman', 'sparabara'],
   },
   {
-    line: 'The bow line',
-    note: 'A bow loosed on the diagonal, a composite bow stood upright at full draw, a crossbow spanned and aimed at the reader. Three axes, one family — and the crossbow is drawn with its string already drawn back, because a bow and a chord at this weight close into a solid lens.',
-    members: ['ranged', 'compositeBowman', 'crossbowman'],
+    line: 'Ranged infantry',
+    note: 'The Bowman has two upright arrows. Fire, smoke and the distinctive Janissary cap identify the later units.',
+    members: ['ranged', 'bowman', 'compositeBowman', 'crossbowman', 'slinger', 'qinCrossbowman', 'fireLance', 'arquebusier', 'janissary'],
   },
   {
-    line: 'The mounted line',
-    note: 'Horse, spoked wheel, couched lance, chess knight — then the two that shoot, on opposite diagonals, one arrow away over the tail and one out ahead of the animal — and the elephant, which is the one mark here that is not a horse and does not pretend to be. The chariot is the one circle in the line, the knight the one upright, the lance the longest stroke in the set, and the beast is a raised trunk and a howdah because a silhouette is all an elephant needs.',
+    line: 'Mounted units',
+    note: 'A wheel, a horse and a chess knight separate the main ranks. A parasol identifies the Mandekalu, and a winding key identifies Leonardo’s Knight.',
     members: [
-      'mounted',
-      'chariot',
-      'cataphract',
-      'knight',
-      'mountedRanged',
-      'horseArcher',
-      'warElephant',
+      'chariot', 'mounted', 'cataphract', 'knight', 'mountedRanged', 'horseArcher', 'warElephant',
+      'leonardosKnight', 'knightsTemplar', 'numidianCavalry', 'xiongnuHorseArcher', 'gendarme',
+      'ballistaElephant', 'mandekalu', 'camelArcher',
     ],
   },
   {
-    line: 'The siege line',
-    note: 'A low frame with the arm thrown and the shot in the air, against a tall frame with the beam pivoted high and the counterweight hung. The box is the only square in the line.',
-    members: ['siege', 'trebuchet'],
+    line: 'Siege',
+    note: 'A low frame, a tall frame, a single wheel and a fan distinguish the four engines.',
+    members: ['siege', 'trebuchet', 'basilisk', 'hwacha'],
   },
   {
-    line: 'Civilians, and the called',
-    note: 'The five that are not a weapon at all, plus the laurel a great person wears over the settler’s body, the candle an augur wears over the worker’s, and the same candle ringed for the prophet — the three the rules decide, ahead of the art table.',
-    members: ['settler', 'worker', 'scout', 'trader', 'religious', 'prophet', 'greatPerson'],
+    line: 'Civilian and religious units',
+    note: 'A compass sets the Rihla Caravan apart from the Trader. The Inquisitor has an eye and the Apostle keeps the candle.',
+    members: ['settler', 'worker', 'scout', 'trader', 'rihlaCaravan', 'religious', 'prophet', 'inquisitor', 'greatPerson'],
   },
   {
     line: 'The naval line',
-    note: 'Five hulls and three corner marks. The rank is the rig — oars and a pennant, one square sail, sail and a fighting tower, two masts, three — and the class is the canton: chevrons for the light line, the rook for the heavy, the crosshair for the ranged. The three bare cantons are the fallback a naval row with no rig would wear.',
+    note: 'Five rigs show the age. A curved hull, a deep hull or a row of ports shows the ship’s class.',
     members: [
+      'alexandrianGalley',
       'navalLight',
       'navalHeavy',
       'navalRanged',
@@ -486,65 +483,12 @@ export const BADGE_LINES: readonly BadgeLine[] = [
 ];
 
 /**
- * Where each class's icon lives, relative to the site root.
- *
- * SVG, not PNG. The badge has to be legible at one zoom and not crawl at
- * another, and a vector rasterised into the atlas at load is sharp at whatever
- * size the data asks for — including the day somebody doubles `atlasCell`
- * because the panel got bigger. Vendored under `public/` because Vite serves
- * `public/` and only `public/`; see `public/sprites/CREDITS.md` for provenance.
- *
- * A **file** and not path data, which is worth one sentence because everything
- * else printed on this board went the other way (see the trap in `CLAUDE.md`:
- * the tile atlas has no `loadIcon` left). The reason those moved is that the
- * *interface* prints the same marks in four inks, and a file can only be one
- * colour. A class badge is printed here and nowhere else, so it has never paid
- * that cost, and a set this size in which one member arrived by a different route
- * would be a set with an exception rather than a set. If a DOM surface ever needs these,
- * the whole set moves together — `paintMarkPaths` in this file is already the
- * printer that would take them.
- *
- * As of the icon pass the drawings behind these are **Tabler Icons** (MIT)
- * rather than this project's own hand — the same decision `yieldMarks.ts` made
- * for the six yield voices, for the same reason and at the same weight (2.75 of
- * a 24-unit box, where upstream ships 2). Ten are Tabler drawings copied
- * verbatim; three are *compositions* of two paths apiece — the chariot archer,
- * the horse archer and the cataphract each stand Tabler's `horse` under a mark of
- * their own — and the other fourteen are drawn here in Tabler's geometry, because
- * neither Tabler nor Lucide has a catapult, a trebuchet, a spear, a pike, a
- * chariot, a crossbow, a club, a shield wall or an elephant — the whole medieval
- * half of a 4X roster is a hole in every icon set there is — and
- * a filled silhouette from a third family would make this set two sets.
- * `public/sprites/CREDITS.md` names each one; the files carry it too.
- *
- * Named by **unit id** from `warrior` down, where the twelve above are named by
- * class, and the two namings are not a muddle: a member is called after its
- * class exactly when it is still the fallback a class-less row would get (see
- * `BadgeClass`), and after a row when it exists for that row alone. `melee.svg`
- * is the swordsman's sword *and* the drawing any unnamed foot soldier wears;
- * `longswordsman.svg` is one unit's and nothing else's.
- */
-/**
- * A badge class whose artwork is a **file**. Every cell that is not naval.
- *
- * The split arrived with the naval line (2026-08-29) and it is worth the type it
- * costs. The twenty-seven below are still files for the reason the docblock above
- * gives — each is printed here and nowhere else, so it never paid what a file
- * charges. The eighteen naval cells could not take that bargain even in
- * principle: fifteen of them are *composed*, a hull of one age with a class's
- * mark in the corner, and two files cannot be composed without a third file that
- * is the pair — which is fifteen drawings where there are eight. So they are
- * path data (`src/art/navalMarks.ts`) and go through `paintMarkPaths` like every
- * mark in the tile atlas.
- *
- * Exhaustive over *this* half rather than over `BadgeClass`, which is the point:
- * a twenty-eighth file class still fails to compile without a file, and the
- * naval cells are not silently missing one. The partition is asserted in
- * `test/render/badges3d.test.ts` — every cell in exactly one table.
+ * The original icons are SVG files. Extra silhouettes and composed hulls
+ * use inline paths so adding a unit does not require another network request.
  */
 export type FileBadgeClass = Exclude<
   BadgeClass,
-  NavalBadgeId | 'navalLight' | 'navalHeavy' | 'navalRanged'
+  NavalBadgeId | UnitBadgeMark | 'navalLight' | 'navalHeavy' | 'navalRanged'
 >;
 
 export const BADGE_ICON_FILES: Record<FileBadgeClass, string> = {
@@ -578,14 +522,8 @@ export const BADGE_ICON_FILES: Record<FileBadgeClass, string> = {
 };
 
 /**
- * The cells whose artwork is a file, in `BADGE_CELLS` order — the other half
- * being the eighteen naval cells, which are drawn.
- *
- * Derived from `BADGE_CELLS` by asking the file table, never written out: two
- * lists of the same twenty-seven would be the drift this file spends its whole
- * cell-order discipline avoiding. It is what the on-disk sweep in
- * `test/render/badges3d.test.ts` walks, so "every named file exists and every
- * file is named" stays a total claim about the half it is a claim about.
+ * The file-backed cells in atlas order. The asset test checks these against
+ * the SVGs on disk, skipping the inline silhouettes and composed ships.
  */
 export const FILE_BADGE_CELLS: readonly FileBadgeClass[] = BADGE_CELLS.filter(
   (cls): cls is FileBadgeClass => BADGE_ICON_FILES[cls as FileBadgeClass] !== undefined,
@@ -872,35 +810,24 @@ export function drawBadgeCell(
   context.drawImage(scratch, Math.round(center.x - size / 2), Math.round(center.y - size / 2));
 }
 
-/**
- * How much of the cell a hull mark is printed at, and where the canton sits.
- *
- * Code rather than `view3d.json` for `SITE_MARK_SCALE`'s reason: these are not
- * taste numbers but the geometry of putting two drawings on one roundel. The
- * hull is printed a shade smaller than a class icon so the corner is clear of
- * it, and the canton is a third the size, seated on the lower-right of the
- * parchment at the radius a seat's heraldic charge is printed at — the same
- * corner, deliberately, because a player already reads that corner as "which
- * one of these is it".
- */
-const NAVAL_HULL_SCALE = 0.86;
-const NAVAL_CANTON_SCALE = 0.36;
-const NAVAL_CANTON_OFFSET = 0.3;
+// The board atlas and the city banner must show the same picture.
+export function drawUnitBadgeCell(
+  context: CanvasRenderingContext2D, badge: BadgeClass, icon: CanvasImageSource | null,
+  index: number, layout: AtlasLayout, style: BadgeInkStyle,
+): void {
+  const pair = BADGE_MARK_PAIRS.get(badge as NavalBadgeId);
+  const canton = pair?.canton ?? NAVAL_CLASS_CANTON[badge as keyof typeof NAVAL_CLASS_CANTON];
+  if (canton) return drawNavalBadgeCell(context, index, layout, canton, pair?.rig ?? null, style);
+  drawBadgeCell(context, icon, index, layout, style);
+  const mark = UNIT_BADGE_MARKS[badge as UnitBadgeMark];
+  if (!mark) return;
+  const { x, y } = badgeCellOrigin(index, layout);
+  const half = layout.cell / 2;
+  paintMarkPaths(context, mark, { x: x + half, y: y + half },
+    BADGE.iconScale * layout.cell, style.ink, UNIT_BADGE_BOX, 0);
+}
 
-/**
- * Paints one composed naval cell: the parchment roundel, the age's hull across
- * it, then the class's mark on the corner.
- *
- * `drawBadgeCell`'s sibling for the drawn half of the set, and it takes the same
- * `BadgeInkStyle` — so the wild's second print is free here exactly as it is
- * there, and a barbarian trireme is the same two drawings in bone on the wild's
- * red with no second table.
- *
- * `rig` may be absent, which is the bare-canton fallback: a naval row with a
- * class but no `masts` gets its line's mark alone, centred, at the hull's size.
- * That is a real cell rather than a blank, for `loadIcon`'s reason — a mark
- * nobody drew must still say *something* about the piece under it.
- */
+// Use the full width of the badge to separate ship classes at play zoom.
 export function drawNavalBadgeCell(
   context: CanvasRenderingContext2D,
   index: number,
@@ -909,53 +836,17 @@ export function drawNavalBadgeCell(
   rig: NavalRig | null,
   style: BadgeInkStyle = nationBadgeStyle(),
 ): void {
-  const origin = badgeCellOrigin(index, layout);
-  const cell = layout.cell;
-  const center = { x: origin.x + cell / 2, y: origin.y + cell / 2 };
-
-  context.save();
-  context.fillStyle = cssHex(style.paper);
-  context.beginPath();
-  context.arc(center.x, center.y, paperRadiusFraction() * cell, 0, Math.PI * 2);
-  context.fill();
-  context.restore();
-
-  const mark = NAVAL_CANTON_MARKS[canton];
+  drawBadgeCell(context, null, index, layout, style);
+  const { x, y } = badgeCellOrigin(index, layout);
+  const half = layout.cell / 2;
+  const center = { x: x + half, y: y + half };
+  const size = BADGE.iconScale * layout.cell;
   if (rig === null) {
-    paintMarkPaths(
-      context,
-      mark,
-      center,
-      Math.max(1, NAVAL_HULL_SCALE * BADGE.iconScale * cell),
-      style.ink,
-      NAVAL_MARK_BOX,
-      NAVAL_MARK_STROKE,
-    );
+    paintMarkPaths(context, NAVAL_CANTON_MARKS[canton], center, size, style.ink, NAVAL_MARK_BOX, NAVAL_MARK_STROKE);
     return;
   }
-
-  paintMarkPaths(
-    context,
-    NAVAL_HULLS[rig],
-    center,
-    Math.max(1, NAVAL_HULL_SCALE * BADGE.iconScale * cell),
-    style.ink,
-    NAVAL_MARK_BOX,
-    NAVAL_MARK_STROKE,
-  );
-  const nudge = NAVAL_CANTON_OFFSET * paperRadiusFraction() * cell * 2;
-  paintMarkPaths(
-    context,
-    mark,
-    { x: center.x + nudge, y: center.y + nudge },
-    Math.max(1, NAVAL_CANTON_SCALE * BADGE.iconScale * cell),
-    style.ink,
-    NAVAL_MARK_BOX,
-    // Stroked heavier than the hull in grid units, because it is printed at a
-    // third the size: a mark that kept the set's weight through a 3× reduction
-    // would come out as a hairline and break up at the alpha test.
-    NAVAL_MARK_STROKE * 1.8,
-  );
+  paintMarkPaths(context, NAVAL_RIG_MARKS[rig], center, size, style.ink, NAVAL_MARK_BOX);
+  paintMarkPaths(context, NAVAL_HULLS[canton], center, size, style.ink, NAVAL_MARK_BOX);
 }
 
 // --- the tile icons --------------------------------------------------------
@@ -2881,7 +2772,7 @@ export class UnitBadges {
    */
   static async load(): Promise<UnitBadges | null> {
     const layout = badgeAtlasSize();
-    // Only the file half is fetched. The naval cells are drawn from path data
+    // Only the file half is fetched. The other cells are drawn from path data
     // and resolve to `null` here, which is what the branch in `print` reads.
     const icons = await Promise.all(
       BADGE_CELLS.map((cls) => {
@@ -2897,19 +2788,7 @@ export class UnitBadges {
       const context = canvas.getContext('2d');
       if (!context) return null;
       BADGE_CELLS.forEach((cls, index) => {
-        // The drawn half first, so a composed cell is never mistaken for a file
-        // class whose artwork failed to load and printed as a blank roundel.
-        const pair = BADGE_MARK_PAIRS.get(cls as NavalBadgeId);
-        if (pair) {
-          drawNavalBadgeCell(context, index, layout, pair.canton, pair.rig, style);
-          return;
-        }
-        const fallback = NAVAL_CLASS_CANTON[cls as keyof typeof NAVAL_CLASS_CANTON];
-        if (fallback !== undefined) {
-          drawNavalBadgeCell(context, index, layout, fallback, null, style);
-          return;
-        }
-        drawBadgeCell(context, icons[index] ?? null, index, layout, style);
+        drawUnitBadgeCell(context, cls, icons[index] ?? null, index, layout, style);
       });
       const texture = new CanvasTexture(canvas);
       texture.colorSpace = SRGBColorSpace;

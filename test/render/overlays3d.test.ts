@@ -26,7 +26,8 @@ import {
 import { RENDER_ORDER } from '../../src/render3d/instances';
 import { cellCenter, directionDelta, tileScale, tileTopY } from '../../src/render3d/layout';
 import { LensLayer } from '../../src/render3d/lens3d';
-import { VIEW3D } from '../../src/render3d/lookData';
+import { contrastRatio, VIEW3D } from '../../src/render3d/lookData';
+import leaderData from '../../data/leaders.json';
 import { OverlayLayer } from '../../src/render3d/overlays';
 import { MaterialLibrary } from '../../src/render3d/toon';
 import { foundCityAt } from '../../src/sim/cities';
@@ -313,6 +314,25 @@ describe('board overlays draw over the board', () => {
     expect(ring.visible).toBe(true);
     marks.place(undefined, .4, 2);
     expect(ring.visible).toBe(false);
+    layer.dispose();
+  });
+
+  it('keeps every leader’s field and makes the diamonds legible in both modes', () => {
+    const layer = new OverlayLayer();
+    const { marks } = layer;
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' } as Parameters<typeof marks.ring.onBeforeCompile>[0];
+    marks.ring.onBeforeCompile(shader, {} as Parameters<typeof marks.ring.onBeforeCompile>[1]);
+    for (const { name, colors } of Object.values(leaderData.leaders)) {
+      const field = parseInt(colors.primary.slice(1), 16);
+      const trim = parseInt(colors.secondary.slice(1), 16);
+      for (const armed of [false, true]) {
+        marks.select(field, armed, trim);
+        const accent = shader.uniforms.accent.value.getHex();
+        expect(marks.ring.color.getHex(), name).toBe(field);
+        expect(contrastRatio(field, accent), name).toBeGreaterThanOrEqual(3);
+        if (contrastRatio(field, trim) >= 3) expect(accent, name).toBe(trim);
+      }
+    }
     layer.dispose();
   });
 

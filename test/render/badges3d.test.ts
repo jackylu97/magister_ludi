@@ -1,3 +1,4 @@
+import { UNIT_BADGE_MARKS, UNIT_BADGE_IDS } from '../../src/art/unitBadgeMarks';
 import { describe, expect, it } from 'vitest';
 import { InstancedMesh, Matrix4, MeshBasicMaterial, type Object3D, Quaternion, Vector3 } from 'three';
 
@@ -114,7 +115,7 @@ describe('every named badge cell exists (the trireme bug of 2026-08-30)', () => 
 
   it.each([
     ['apostle', 'religious'],
-    ['trader', 'trader'], ['rihlaCaravan', 'trader'],
+    ['trader', 'trader'], ['rihlaCaravan', 'rihlaCaravan'],
     ['worker', 'worker'], ['prophet', 'prophet'], ['greatPerson', 'greatPerson'],
   ] as const)('identifies %s as %s without confusing its shared sculpt class', (type, badge) => {
     expect(badgeClassFor(type)).toBe(badge);
@@ -127,7 +128,7 @@ describe('every named badge cell exists (the trireme bug of 2026-08-30)', () => 
   // `badges.byUnitType` mapped the hulls to cell ids that were never in
   // `BADGE_CELLS` ("navalLight2"…), so the trireme wore a bare canton disc
   // with no hull. The rules clause composes a hull's cell from its row
-  // (`masts` + `canton`), so the map must never name a hull — and no entry,
+  // (`masts` + `canton`), so a ship override must also point to real art — and no entry,
   // for any row, may name a cell the atlas does not draw.
   it('maps byUnitType only onto cells the atlas draws', () => {
     const cells = new Set<string>(BADGE_CELLS);
@@ -135,11 +136,15 @@ describe('every named badge cell exists (the trireme bug of 2026-08-30)', () => 
       expect(cells.has(cell), `${row} -> ${cell}`).toBe(true);
     }
   });
-  it('composes an existing cell for every naval row from its own rig and canton', () => {
+  it('composes standard hulls and gives the Alexandrian Galley its own sail', () => {
     const cells = new Set<string>(BADGE_CELLS);
     for (const id of UNIT_TYPE_IDS) {
       const def = unitDef(id);
       if (def.category !== 'naval') continue;
+      if (id === 'alexandrianGalley') {
+        expect(badgeClassFor(id)).toBe('alexandrianGalley');
+        continue;
+      }
       expect((VIEW3D.badges.byUnitType as Record<string, string>)[id], `${id} must not be named`).toBeUndefined();
       expect(cells.has(badgeClassFor(id)), `${id} -> ${badgeClassFor(id)}`).toBe(true);
     }
@@ -342,7 +347,7 @@ describe('the badge atlas layout', () => {
     // wearing an Æra I forebear's mark — and the rule held for the fifth time:
     // the thirty-nine above are byte-identical and in the same order, so every
     // badge already on a board kept its cell, and the atlas grew two rows.
-    expect(BADGE_CELLS.slice(39)).toEqual([
+    expect(BADGE_CELLS.slice(39, 45)).toEqual([
       'phalanx',
       'legionary',
       'spearWall',
@@ -350,106 +355,31 @@ describe('the badge atlas layout', () => {
       'cataphract',
       'warElephant',
     ]);
-    expect(BADGE_CELLS).toHaveLength(45);
+    expect(BADGE_CELLS.slice(45)).toEqual(UNIT_BADGE_IDS);
     const layout = badgeAtlasSize();
-    expect(layout.columns).toBe(4);
-    expect(layout.rows).toBe(12);
-    expect(layout.height).toBe(12 * BADGE.atlasCell);
+    expect(layout.columns).toBe(7);
+    expect(layout.rows).toBe(10);
+    // Keep both the ordinary and barbarian textures within the previous budget.
+    expect(layout.width * layout.height).toBeLessThanOrEqual(4 * 12 * 256 ** 2);
     // And the twelve before them did not move: the rectangle of cell 0 is still
     // the top-left one, which is what `badgeCellRect` is asked for everywhere.
     expect(badgeCellRect(BADGE_CELLS[0]!).u0).toBe(0);
     expect(BADGE_ICON_FILES.trader).toBe('sprites/icons/trader.svg');
   });
 
-  /**
-   * The ruling itself: twenty unit types, twenty different drawings.
-   *
-   * The list is written out here rather than derived from `UNIT_TYPE_IDS`, and
-   * that is deliberate in both directions. It is the *user's* list (2026-08-28,
-   * "could we get unique badges for each unit type"), so it is the thing being
-   * promised and belongs in the test as words; and deriving it would make this
-   * assertion fail the day the simulation adds a roster row, which is precisely
-   * the case `badgeClassFor`'s fallback exists to keep cheap — a new unit is a
-   * data edit that gets a legible badge and, until somebody draws it one, not a
-   * distinct one.
-   *
-   * `badgeClassFor` is asked rather than `badges.byUnitType`, because the table
-   * is only the third of four clauses: the augur and the great person are
-   * answered by the *rules* ahead of it, and a test that read the table would
-   * miss the two rows most likely to break.
-   */
-  it('gives each of the listed unit types a badge no other type wears', () => {
-    const roster: UnitTypeId[] = [
-      'warrior',
-      'scout',
-      'settler',
-      'worker',
-      'archer',
-      'spearman',
-      'horseman',
-      'chariot',
-      'chariotArcher',
-      'swordsman',
-      'catapult',
-      'compositeBowman',
-      'pikeman',
-      'crossbowman',
-      'knight',
-      'longswordsman',
-      'trebuchet',
-      'trader',
-
-      // Religion v2's second called piece. It wore the augur's own candle until
-      // the prophet's verbs arrived; the ruling that it must not is on
-      // `badgeClassFor`, and it is the *rules* clause rather than the art
-      // table's — which is why this sweep asks `badgeClassFor` at all.
-      'prophet',
-      'greatPerson',
-      // Ruling (v)'s six (2026-09-06). They were on this list already, in the
-      // sense that they were *rows* — and each was answering with the mark of
-      // the piece it upgrades from, which is the one failure a sweep for
-      // distinctness cannot catch while the rows are missing from it. The
-      // user's words are "the phalanx needs its own unit icon"; the other five
-      // were found beside it in `badges.byUnitType`.
-      'phalanx',
-      'legionary',
-      'spearWall',
-      'horseArcher',
-      'cataphract',
-      'warElephant',
-    ];
-    const badges = new Map<string, UnitTypeId>();
-    for (const type of roster) {
+  it('gives all 64 units distinct cells, including leader and Order units', () => {
+    const worn = new Map<string, UnitTypeId>();
+    for (const type of UNIT_TYPE_IDS) {
       const badge = badgeClassFor(type);
-      expect(BADGE_CELLS, `${type} wears a class with no atlas cell`).toContain(badge);
-      const taken = badges.get(badge);
-      expect(taken, `${type} and ${String(taken)} share the ${badge} badge`).toBeUndefined();
-      badges.set(badge, type);
+      expect(worn.get(badge), `${type} shares ${badge} with ${worn.get(badge)}`).toBeUndefined();
+      worn.set(badge, type);
     }
-    expect(badges.size).toBe(26);
-    // Twenty-one types, twenty-one cells — and since the naval line the atlas is
-    // eighteen longer, which is the one place this claim had to give. Twelve of
-    // those cells are worn by the twelve hulls (the sweep below), and the three
-    // class fallbacks are deliberately unworn by any *current* row: they are
-    // what a naval row added with no `canton` would get, which is the same
-    // insurance `badgeClassFor`'s fourth clause exists to provide.
-    expect(BADGE_CELLS.length).toBe(badges.size + 19);
+    expect(worn.size).toBe(64);
+    const drawings = Object.values(UNIT_BADGE_MARKS).map(mark => mark.paths[0].d);
+    expect(new Set(drawings).size).toBe(drawings.length);
   });
 
-  /**
-   * The naval line: twelve hulls, twelve composed cells, and the pair each is
-   * composed of read straight off the roster row.
-   *
-   * The *rules* clause again, and this is why it is one. Nothing in
-   * `badges.byUnitType` names a hull — the cell is a pure function of
-   * `UnitDef.masts` and `UnitDef.canton`, so twelve entries in the art table
-   * would have been a third list of the same facts, and the drift they would
-   * eventually acquire is exactly what this file's cell-order discipline exists
-   * to prevent. What the test holds is the identity: the badge a row wears is
-   * `navalBadgeId(row.masts, row.canton)`, and that cell composes those two
-   * drawings and no others.
-   */
-  it('composes each hull\'s badge from the rig and canton on its own roster row', () => {
+  it('composes each standard hull from its rig and canton', () => {
     // Fourteen since batch L6a, and the two that joined are two figures' own
     // hulls: a unique is a roster row and wears its rig and canton like any
     // other, which is the whole of what this holds.
@@ -461,6 +391,10 @@ describe('the badge atlas layout', () => {
       expect(def.masts, `${type} has no rig`).toBeDefined();
       expect(def.canton, `${type} has no canton`).toBeDefined();
       const badge = badgeClassFor(type);
+      if (type === 'alexandrianGalley') {
+        expect(badge).toBe(type);
+        continue;
+      }
       expect(badge).toBe(navalBadgeId(def.masts!, def.canton!));
       expect(BADGE_CELLS, `${type} wears a cell the atlas has not got`).toContain(badge);
       // And the cell really is the composition, not a name that happens to look
@@ -469,13 +403,6 @@ describe('the badge atlas layout', () => {
         rig: def.masts,
         canton: def.canton,
       });
-      // **A badge is a class and an age, not a name.** The twelve rows the tree
-      // opens each wear a cell of their own, which is what makes the mark
-      // readable at a glance; a figure's own hull (batch L6a) deliberately wears
-      // the cell of the line and rig it belongs to — the Treasure Ship is a
-      // four-masted heavy and reads as one — so it is excluded from the
-      // uniqueness and not from anything above it.
-      if (unitDef(type).unlockedByLeader === true) continue;
       expect(worn.has(badge), `${type} shares a badge`).toBe(false);
       worn.add(badge);
     }
@@ -493,6 +420,7 @@ describe('the badge atlas layout', () => {
     for (const cls of BADGE_CELLS) {
       const file = BADGE_ICON_FILES[cls as FileBadgeClass] !== undefined;
       const drawn =
+        cls in UNIT_BADGE_MARKS ||
         BADGE_MARK_PAIRS.has(cls as never) ||
         NAVAL_CLASS_CANTON[cls as keyof typeof NAVAL_CLASS_CANTON] !== undefined;
       expect(file !== drawn, `${cls} has ${file && drawn ? 'two sources' : 'none'}`).toBe(true);
@@ -535,6 +463,7 @@ describe('the badge atlas layout', () => {
       ['swordsman', 'longswordsman'],
       ['warrior', 'longswordsman'],
       ['spearman', 'pikeman'],
+      ['archer', 'bowman'], ['bowman', 'compositeBowman'],
       ['archer', 'compositeBowman'],
       ['compositeBowman', 'crossbowman'],
       ['archer', 'crossbowman'],

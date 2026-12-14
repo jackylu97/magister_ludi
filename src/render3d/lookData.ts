@@ -938,6 +938,7 @@ interface UnitStyleSpec {
   hoverOutlineWidth: number;
   hoverOutlineColor: number;
   plinthTurnSeconds: number;
+  plinthMinContrast: number;
   /**
    * How strongly a unit's x-ray ghost shows through whatever is standing in
    * front of it — see `MaterialLibrary.silhouette`.
@@ -3522,6 +3523,7 @@ export const VIEW3D: View3DData = {
     hoverOutlineWidth: Math.max(0, viewJson.units.hoverOutlineWidth),
     hoverOutlineColor: parseColor(viewJson.units.hoverOutlineColor, 'units.hoverOutlineColor'),
     plinthTurnSeconds: Math.max(0, viewJson.units.plinthTurnSeconds),
+    plinthMinContrast: viewJson.units.plinthMinContrast,
     style: parseUnitStyle(viewJson.units.style),
     // Clamped: an alpha outside [0, 1] is a typo, and both failure modes — no
     // ghost at all, or a solid player-coloured shape printed over the mountain

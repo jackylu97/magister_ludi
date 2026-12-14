@@ -152,8 +152,8 @@ Two rules decided all twenty, and they are the whole design:
 | `siege.svg` | `siege` | siege · 1 | *drawn here* | a catapult: base, A-frame, arm thrown, shot in the air |
 | `trebuchet.svg` | `trebuchet` | siege · 2 | *drawn here* | a tall frame, the beam pivoted high, the counterweight hung |
 | `settler.svg` | `settler` | civilian | drawn for this game (2026-11-16) | one large swallowtail flag on a pole, the flag the piece carries; it replaced Tabler `tent`, which read as a letter A |
-| `worker.svg` | `worker` | civilian | Tabler `hammer` | a claw hammer, head up |
-| `scout.svg` | `scout` | civilian | Tabler `binoculars` | field glasses |
+| `worker.svg` | `worker` | civilian | Original | the worker’s pick |
+| `scout.svg` | `scout` | civilian | Original | two sandal prints |
 | `trader.svg` | `trader` | civilian | *drawn here* | a covered wagon: canopy hooped over an overhung bed, on two wheels |
 | `religious.svg` | `religious` | called | Tabler `candle` | a lit candle |
 | `greatPerson.svg` | `greatPerson` | called | Tabler `laurel-wreath` | a laurel wreath, eight leaves and a tie |
@@ -465,44 +465,25 @@ Edits to upstream: the stroke weighted 2 → 2.75, and `smile`'s `<circle>` face
 data (every member of a mark in this project is a `d` string). Nothing re-fitted, nothing
 re-centred.
 
-## The naval marks (`src/art/navalMarks.ts`) — **no files**
+## Inline unit marks
 
-The naval line's badges are **path data in a module**, not files, and the section is here rather
-than in a "no files" appendix because three of the eight drawings are somebody else's and the
-licence has to be recorded wherever a reader looks for it.
+The 25 drawings in `src/art/unitBadgeMarks.ts` are original work for this game.
+The board and garrison banners share these silhouettes. Each fits a 24-unit square.
 
-Why no files, when the twenty-one class badges beside them are files: a naval badge is
-*composed* — the age's hull with the class's mark on the parchment corner — and two files
-cannot be composed without a third file that is the pair, which is fifteen drawings where
-there are eight. So the hulls and the cantons are traced into the atlas by `paintMarkPaths`,
-exactly as every mark in the tile atlas is, and `drawNavalBadgeCell` puts them together.
+## Naval marks
 
-The five hulls are **original work for this project**, CC0 1.0, drawn on Tabler's 24-unit grid at
-the badges' own weight so they stand beside the file set without looking heavier. The rank is the
-rig, and each step changes the silhouette rather than the detail:
+In `src/art/navalMarks.ts`, five original rigs show the age. Three original hulls
+show the role. Light ships have a curved hull, heavy ships have a deep hull,
+and ranged ships have three ports. The Alexandrian Galley has its own badge.
 
-| Rig | What it is | Worn by |
-| --- | --- | --- |
-| 1 | a bare hull over a line of oars, one pennant streaming aft | Trireme |
-| 2 | one mast under a single square sail | Bireme, War Galley |
-| 3 | a square sail with a fighting castle aft | Galley, Tower Ship, Fire Ship |
-| 4 | two masts, the forward one shorter, under narrowed sails | Caravel, Carrack, Gun Galley |
-| 5 | three masts under a full rig | Corvette, Ship of the Line, Frigate |
-
-The three cantons are **Tabler Icons** (MIT — see the licence text under the badge section
-above), inlined as `d` strings at the same weight, printed at about a third the hull's size on
-the corner a seat's heraldic charge takes:
+The fallback marks for ships without a rig are **Tabler Icons** (MIT, license above).
+The stroke width changes from 2 to 2.2. The paths retain the original geometry.
 
 | Canton | Upstream | What it says |
 | --- | --- | --- |
 | `chevrons` | Tabler `chevrons-right` | the light line — forward, fast, and gone |
 | `rook` | Tabler `chess-rook` | the heavy line — the tower ship's castle, and the line of battle |
 | `crosshair` | Tabler `crosshair` | the ranged line — it strikes at a distance |
-
-Edits to upstream: the stroke weighted 2 → 2.2 for this set's grid, and nothing else — nothing
-re-fitted, nothing re-centred. The composed cell strokes the canton heavier again in *grid* units
-(1.8×) because it is printed at a third the size, so that it lands at the set's weight on the
-canvas rather than as a hairline that breaks up at the atlas's alpha test.
 
 ## Marginalia (`icons/marginalia/`)
 

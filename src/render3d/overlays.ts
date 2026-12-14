@@ -175,7 +175,9 @@ interface OverlayState {
    * a cursor belongs to nobody.
    */
   selectionColor?: number;
-  /** Widen the band and brighten its diamonds when a move is armed. */
+  /** The unit owner's secondary colour, shared with the miniature. */
+  selectionTrim?: number;
+  /** Widen the band and enlarge its diamonds when a move is armed. */
   moveMode?: boolean;
 }
 
@@ -413,7 +415,7 @@ export class OverlayLayer {
 
     if (state.selection) {
       const color = state.selectionColor ?? OVERLAY.selectionColor;
-      this.marks.select(color, state.moveMode === true);
+      this.marks.select(color, state.moveMode === true, state.selectionTrim);
       // Wrap translations come from the collector. The selected figure supplies
       // the local offset, even while it is walking between cells.
       collector.add(this.marks.plane, [color], new Matrix4(), {

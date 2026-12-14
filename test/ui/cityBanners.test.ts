@@ -1058,10 +1058,11 @@ describe('the row’s fingerprint', () => {
         eager: true,
       }) as Record<string, string>,
     )[0]!;
-    for (const called of ['drawBadgeCell', 'drawNavalBadgeCell', 'wildBadgeStyle',
+    for (const called of ['drawUnitBadgeCell', 'wildBadgeStyle',
       'nationBadgeStyle', 'badgeAtlasLayout', 'loadIcon']) {
       expect(roundels, called).toMatch(new RegExp(`\\b${called}\\b`));
     }
+    expect(roundels).toMatch(/drawUnitBadgeCell\(context, badge, icon,/);
     // Cached by class and ink pair, so a row of six warriors fetches one file.
     expect(roundels).toMatch(/printed\.set\(key, uri\)/);
     expect(roundels).toMatch(/printing\.get\(key\)/);

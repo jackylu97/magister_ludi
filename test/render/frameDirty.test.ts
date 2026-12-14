@@ -67,6 +67,19 @@ describe('a camera frame draws without re-reading the state', () => {
   beforeEach(() => { vi.stubGlobal('requestAnimationFrame', () => 0); });
   afterEach(() => { vi.unstubAllGlobals(); });
 
+  it('uses the selected owner’s plinth colours even when another seat is watching', () => {
+    const f = fixture({
+      players: [{ color: '#1c1a1a' }, { color: '#e6c419', secondary: '#27306e' }],
+      units: [{ id: 10, ownerId: 1, col: 3, row: 2 }],
+    });
+    Object.assign(f.runtime, { map: {}, fogSeat: 0 });
+    f.runtime.setSelectedUnitId(10);
+    f.frame();
+    expect(f.buildOverlays.mock.calls[0]![1]).toMatchObject({
+      selectionColor: 0xe6c419, selectionTrim: 0x27306e,
+    });
+  });
+
   it('pans and zooms draw a frame and run no state sweep', () => {
     const f = fixture();
     for (let i = 0; i < 10; i++) {
