@@ -815,3 +815,28 @@ Six live tier 1 cards returned: Songs of the Fallen, The Quartermasters, The Swo
 Six cards moved from tier 1 to tier 2, because each needs a building and a second thing: The General Staff, The Training Cadre, Consecrated Labor, The Gifts of the Faithful, The Shrine Guards, The Rites Commonwealth.
 
 Result in two bot games: 38 of the 69 tier 1 cards that pay each turn pay when first dealt (before: 24 of 49). Six pay nothing in the whole tier (before: 8).
+
+## Devotion, tiers 0 and 1 (2026-12-14)
+
+The user ruled that Devotion should play flexibly and hold the most synergies
+(`docs/flags.md`, 2026-12-14). Bot games showed that a Devotion seat made no
+more faith than any other seat before turn 60. These 13 cards give faith from
+things that every deck's cards read, and three of them turn faith into another
+yield. The Creed (your capital gains +3 faith and +3 culture for every god and
+belief you hold) returns to the set at tier 1.
+
+| Tier | Card | Text |
+|---|---|---|
+| 0 | The Votive Stones | Luxury and bonus resource hexes gain +1 faith. |
+| 0 | The Roadside Altars | Claiming a discovery grants 15 faith and 15 gold. |
+| 0 | The Thank-Offerings | When a town grows, gain 8 faith. |
+| 0 | The Sacred Fields | Farms gain +1 faith. |
+| 0 | The Purification | Clearing a barbarian camp grants 40 faith. |
+| 1 | The Deep Shrines | Mines and quarries gain +1 faith. |
+| 1 | The Daily Office | Your empire gains +2 faith for each Order you hold. |
+| 1 | The Offerings of Grain | Towns gain food equal to half their faith. |
+| 1 | The Temple Scribes | Your capital gains science equal to its faith. |
+| 1 | The Temple Treasury | Towns gain gold equal to half their faith. |
+| 1 | The Blessing of the House | Finishing a building grants 10 faith. |
+| 1 | The Blessing of the Fields | Building an improvement grants 6 faith. |
+| 1 | The Foreign Gods | Your capital gains +2 faith and +1 culture for each empire you have met. |
