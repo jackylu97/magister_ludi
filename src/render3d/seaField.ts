@@ -37,6 +37,8 @@ export interface SeaMap {
 
 /** The `shore` value on the water under a land hex that a river is nearer than any shore. */
 export const RIVER = -9;
+/** The foam around a coastal rock can share the sea wash without repainting rivers. */
+export const ROCK_FOAM = -8;
 /** The `deep` value on a lake. */
 export const LAKE = -1;
 
@@ -222,9 +224,9 @@ export function createSeaField(map: SeaMap, options: { shoreReach: number; edgeR
       const values = new Float32Array(position.count * 3);
       // With a free coast, the only sea on a land hex is its own water sheet
       // (`coastWater` marks it). Any other water there is a river's, and keeps the river's paint.
-      // So does a piece that carries its own colour, such as the foam ring round a rock (`keepPaint`).
-      const river = !!geometry.userData.keepPaint || (!!coast && !isWater(tile) && !geometry.userData.seaSheet);
-      for (let i = 0; i < position.count; i++) values.set(river ? [RIVER, -edgeReach, 0] : sample(tile, position.getX(i), position.getZ(i)), i * 3);
+      const river = !!coast && !isWater(tile) && !geometry.userData.seaSheet;
+      const fixed = geometry.userData.foamRing ? [ROCK_FOAM, -edgeReach, 0] : river ? [RIVER, -edgeReach, 0] : null;
+      for (let i = 0; i < position.count; i++) values.set(fixed ?? sample(tile, position.getX(i), position.getZ(i)), i * 3);
       // The water painter's brushed coast-to-ocean edge, where it marked the
       // fragments: a fragment's kind decides which side of the edge it is on,
       // so the colours swap at the stroke's outline and not on the hex line.

@@ -303,7 +303,7 @@ export function createFreeCoast(map, knobs, mouths = [], inside = tile => !isWat
    for (let i = 0; i < p.count; i += 3) { const [bx, by, bz] = [p.getX(i + 1), p.getY(i + 1), p.getZ(i + 1)]; p.setXYZ(i + 1, p.getX(i + 2), p.getY(i + 2), p.getZ(i + 2)); p.setXYZ(i + 2, bx, by, bz); }
    geometry.computeVertexNormals();
   }
-  geometry.userData.pigmentBaked = true; geometry.userData.keepPaint = true;
+  geometry.userData.pigmentBaked = true; geometry.userData.foamRing = true;
   return geometry;
  }
 
