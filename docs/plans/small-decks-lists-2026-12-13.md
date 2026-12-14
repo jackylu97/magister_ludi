@@ -881,3 +881,33 @@ Two Devotion commissions give the deck more religion than the other decks
 |---|---|---|
 | 1 | Commission: The Lectisternium | Goal: hold a Shrine in three towns. Reward: you may hold one more god. |
 | 2 | Commission: The Synod | Goal: hold four devout towns. Reward: your religion may hold one more follower belief. |
+
+## Percentage cards wait for age 3 (2026-12-14)
+
+The user after a playtest: "in age 2, there are probably too many percentage based abilities, these should show up in age 3 or later."
+
+- Tier 2 opens at ten drafts. In four bot games a seat reached ten drafts in age 1 or age 2, and reached age 3 at 11 to 15 drafts. So the tier alone does not hold a card back until age 3.
+- A small-decks game now deals the cards below only when the seat knows a technology of age 3. The list is `data/smallSetGates.json`. The full game does not read it.
+- The reading (mine): a "percentage ability" adds a percentage to a town's or the empire's yields, or makes other cards pay more. Cards that build or buy one kind of thing faster, cards that turn one yield into another, and renown percentages are not on the list.
+
+| Card | Text |
+|---|---|
+| The Veterans' Roll | +1% science and culture for every rank your units have earned this game, at most +30%. |
+| Spear-won Land | +3% production and science for each town you have captured. |
+| The Book of Settlements | +2% production and gold for every town you have founded this game. |
+| The Spice Exchange | Every city gains +2% science and +2% culture for each different luxury you hold. |
+| The Settled Faith | Devout towns gain +15% science and culture. |
+| The Book of Life | +1% science and culture for every 300 faith you have spent this game. |
+| The Roll of Scholars | +4% production and culture for each great scholar you have gained this game, at most +28%. |
+| The Golden Age | Completing a wonder gives your cities +25% production and culture for ten turns. A later one restarts the ten turns. |
+| The Seven Sights | +3% culture and science for each wonder you hold. |
+| The Royal Annals | +4% production and gold for each commission you have fulfilled this game, at most +28%. |
+| Commission: The Building Programme | Goal: finish 12 buildings. Reward: every town gains +10% production. |
+| The Festival Calendar | Cities keeping a rite gain +3% culture and +3% faith for every three points of spare happiness. |
+| The Bloomery Towns | Towns that work three or more mines or quarries gain +15% production and +15% science. |
+| The Fair Days | Trade routes from a town keeping a rite pay 50% more. |
+| The Summer Palace | Cards that pay your capital pay 50% more. |
+| The Personal Union | Cards that belong to two decks pay 50% more. |
+| The Grand Vizier | The card in your first Economic chair pays its yields twice. |
+| The Builders' Lodge | Orders that add yields to buildings pay double. |
+| Letters Patent | Your great people's acts pay double. |

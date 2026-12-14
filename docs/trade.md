@@ -135,7 +135,7 @@ they've completed one trip to the destination city"*. `docs/flags.md`
 - **What reads the age.** `TradeRoute.startedTurn` stays, and `routeAge` reads
   it. Established Routes (retired) pays a route kept twenty turns; with no term
   every route that keeps running reaches that age.
-- **Commercial posts keep their twenty turns**, now under their own knob,
+- **Commercial posts keep their own term** (twenty turns then, ten since 2026-12-14), under their own knob,
   `rules.trade.postEstablishTurns` (`postTermTurns`, `routes.ts`).
 
 ## A bought cart is kept, not spent (ruled 2026-09-09, R4)
@@ -491,6 +491,20 @@ gold/economy'"*); the tab rule is ink alone, with no gilt hairline under it.
   city — one labelled line per city in `explainEmpireGold`'s connections
   total; spices' `connectionPercent` and card amplifiers fold there, floored
   once.
+
+## Trading posts
+
+- A route opens a post of its owner's at both of its towns (`City.posts`). The
+  post is established after `rules.trade.postEstablishTurns` turns (10 since
+  2026-12-14) and then stays for good. A post that is not yet established is
+  dropped when the empire's last route to that town ends.
+- An established post pays its empire `postGold` (1) gold a turn plus
+  `postConnectionPercent` (50) percent of the city connection gold of its
+  town (`postGold`, `routes.ts`). One income line of `explainEmpireGold`,
+  "Trading posts", after the connections. A war with the host or a blockade
+  stops the pay.
+- The Caravans screen, a toast and the city panel show posts. `docs/README.md`
+  lists the six displays.
 
 ## Extension rules
 

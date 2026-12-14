@@ -54,6 +54,7 @@ import expansionistDeck from '../../data/decks/expansionist.json';
 import magisterialDeck from '../../data/decks/magisterial.json';
 import scientificDeck from '../../data/decks/scientific.json';
 import smallSetDeck from '../../data/smallSet.json';
+import smallSetGates from '../../data/smallSetGates.json';
 
 // Type-only in both directions with `beadData.ts`, exactly as `religionData.ts`
 // is: a bead ID can label a card effect. A runtime import would create a cycle.
@@ -11456,6 +11457,29 @@ for (const id of Object.keys(SMALL_SET_ORDERS)) {
   }
 }
 export const SMALL_SET_ORDER_IDS = Object.keys(SMALL_SET_ORDERS) as OrderId[];
+
+/**
+ * The research age from which a small-decks game deals a card, for the cards
+ * `data/smallSetGates.json` lists, or `undefined` for a card with no such gate.
+ *
+ * A table apart from the rows, because most of the listed cards are live deck
+ * rows and the full game must not change. The user's playtest ruling of
+ * 2026-12-14: "in age 2, there are probably too many percentage based
+ * abilities, these should show up in age 3 or later". Tier 2 of the small set
+ * opens at ten drafts, which a seat reaches in age 1 or 2, so the tier alone
+ * does not hold these cards back. Read in one place (`dealGateFor`,
+ * `statecraft/draft.ts`).
+ */
+const SMALL_SET_FROM_AGE = smallSetGates.fromAge as Record<string, number>;
+for (const id of Object.keys(SMALL_SET_FROM_AGE)) {
+  const def = (STATECRAFT.orders as Record<string, OrderDef>)[id] ?? SMALL_SET_ORDERS[id];
+  if (def === undefined || def.small !== true) {
+    throw new Error(`data/smallSetGates.json names "${id}", which is not a card of the small set.`);
+  }
+}
+export function smallSetFromAge(id: OrderId): number | undefined {
+  return SMALL_SET_FROM_AGE[id];
+}
 
 /** The government every game opens under. The tier-0 row, by definition. */
 export const STARTING_GOVERNMENT: GovernmentId =

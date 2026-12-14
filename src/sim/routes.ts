@@ -377,6 +377,37 @@ export function cityPostPays(state: GameState, city: City, playerId: number): bo
 }
 
 /**
+ * **What this empire's post in this town pays it each turn**, in gold: nought
+ * unless the post pays today (`cityPostPays`), and otherwise
+ * `rules.trade.postGold` plus `postConnectionPercent` of what a city connection
+ * to a town of this size pays.
+ *
+ * The user's ruling of 2026-12-07: "+2 gold gets quickly outscaled. Let's have
+ * it yield +1 gold, plus 50% of what the city connection gold would be between
+ * the two cities." Every post pays it, in a town of your own or abroad (the
+ * user, 2026-12-14). The figure is exact and is not floored a second time: gold
+ * is exact in the treasury's ledger, which is where this lands
+ * (`explainEmpireGold`).
+ */
+export function postGold(state: GameState, city: City, playerId: number): number {
+  if (!cityPostPays(state, city, playerId)) return 0;
+  const per = Math.max(1, Math.floor(RULES.trade.connectionPerPop));
+  const connection = Math.floor(city.population / per);
+  return RULES.trade.postGold + (connection * RULES.trade.postConnectionPercent) / 100;
+}
+
+/**
+ * How many turns remain until this empire's post in this town is established:
+ * nought when it is, `undefined` when the empire has no record there. A
+ * comparison of two absolute turns, as every other reader here is.
+ */
+export function postTurnsLeft(state: GameState, city: City, playerId: number): number | undefined {
+  const since = postSince(city, playerId);
+  if (since === undefined) return undefined;
+  return Math.max(0, postTermTurns() - (state.turn - since));
+}
+
+/**
  * **Does this post become established on the turn that is resolving?**
  * (Commerce batch T3, The Fondaci.)
  *

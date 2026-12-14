@@ -850,6 +850,11 @@ export interface ChartTownState {
    * so that aren't selected"); any town is named while pointed at or focused.
    */
   named?: boolean;
+  /**
+   * The seat's trading post in this town: established, still to come with the
+   * turns left, or paused. Drawn as a small lozenge beside the seal.
+   */
+  post?: { status: 'established' | 'growing' | 'paused'; turnsLeft: number };
   /** May be pressed from the keyboard (in the tab order). */
   focusable: boolean;
   /** The accessible name and the hover title. */
@@ -868,6 +873,8 @@ export interface ChartScene {
    * on "Running" they are the subject.
    */
   subject: 'send' | 'running';
+  /** True on the Posts tab: the post marks are the subject, and every town with one is drawn full. */
+  posts?: boolean;
 }
 
 /** What the chart is built from once per opening. */
@@ -1125,7 +1132,10 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
     `<span>${sealSample('mine')}your town</span><span>${sealSample('other')}foreign town</span>` +
     `<span>${sample('road')}road</span>` +
     `<span>${sample('laid')}route</span><span>${sample('paving')}route, still paving</span>` +
-    `<span>${sample('sea')}sea route</span><span>${sample('pick-case', 'pick')}chosen route</span>`;
+    `<span>${sample('sea')}sea route</span><span>${sample('pick-case', 'pick')}chosen route</span>` +
+    '<span><span class="cc-post is-established is-key"><i class="cc-lozenge"></i></span>your trading post</span>' +
+    '<span><span class="cc-post is-growing is-key"><i class="cc-lozenge"></i><b>6</b></span>your post, in that many turns</span>' +
+    '<span><span class="cc-post is-paused is-key"><i class="cc-lozenge"></i></span>your post, paused by a war or a blockade</span>';
 
   const probeSmall = div('cc-name cc-probe', 'M');
   const probeLarge = div('cc-name is-big cc-probe', 'M');
@@ -1608,7 +1618,27 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       } else {
         rank?.remove();
       }
+      // The trading post: a lozenge at the seal's lower right, with the turns
+      // left while the post is not yet established.
+      let post = mark.querySelector<HTMLElement>('.cc-post');
+      if (said?.post !== undefined) {
+        if (!post) {
+          post = document.createElement('span');
+          post.setAttribute('aria-hidden', 'true');
+          mark.append(post);
+        }
+        post.className = `cc-post is-${said.post.status}`;
+        post.innerHTML = '<i class="cc-lozenge"></i>';
+        if (said.post.status === 'growing') {
+          const turns = document.createElement('b');
+          turns.textContent = String(said.post.turnsLeft);
+          post.append(turns);
+        }
+      } else {
+        post?.remove();
+      }
     }
+    root.classList.toggle('is-posts', next.posts === true);
     scheduleLabels();
   }
 

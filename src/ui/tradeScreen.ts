@@ -84,7 +84,8 @@ import {
 } from '../sim/cities';
 import { explainEmpireIncomeShares } from '../sim/yields/empire';
 import { foldCity } from '../sim/yields/town';
-import { cardSurplusCarrier, spendableGold } from '../sim/statecraft';
+import { anyCardDef, cardSurplusCarrier, describeCard, liveEffects, spendableGold } from '../sim/statecraft';
+import type { CardId } from '../sim/statecraftData';
 import { hasMetSeat } from '../sim/diplomacy';
 import { getTileAt, offsetToAxial, tileIndex, wrappedDistance } from '../sim/map';
 import { connectedCities } from '../sim/roads';
@@ -94,7 +95,17 @@ import { type City, type GameState, capitalCityOf, playerById } from '../sim/sta
 import { seatPeople } from '../sim/leaderData';
 import { cityDisplayName } from './cityDisplay';
 import { YIELD_GLYPH, figure, signedFigure } from './figures';
-import { NO_ROUTE_CAPACITY, hasFreeRouteSlot, routeFigures, tradeFigureRuns } from './tradeLines';
+import {
+  type PostReading,
+  type PostStatus,
+  NO_ROUTE_CAPACITY,
+  hasFreeRouteSlot,
+  postReading,
+  routeFigures,
+  tradeFigureRuns,
+} from './tradeLines';
+
+export { type PostReading, type PostStatus, postReading };
 import { setYieldText } from './yieldMark';
 import { createModalShell } from './modalShell';
 import { element } from './dom';
@@ -257,6 +268,150 @@ export function tradeLedger(
   const slots = explainRouteSlots(state, playerId).reduce((sum, line) => sum + line.slots, 0);
   const used = usedRouteSlots(state, playerId);
   return { lines, total, used, slots, chip: `${figure(used)} / ${figure(slots)}` };
+}
+
+// --- the trading posts ----------------------------------------------------------
+
+/** What an established, paying post in a town of this size pays each turn (`postGold`'s own sum). */
+export function postGoldAtSize(city: City): number {
+  return RULES.trade.postGold + (connectionGold(city) * RULES.trade.postConnectionPercent) / 100;
+}
+
+/** "in 6 turns". */
+function inTurns(turns: number): string {
+  return `in ${figure(turns)} ${turns === 1 ? 'turn' : 'turns'}`;
+}
+
+/**
+ * The sentence a running route prints about the posts at its two ends.
+ *
+ * It says which posts are established, which are still to come and in how
+ * many turns, and what a cancel would lose. A post that is not yet established
+ * is lost only when the seat's last route to that town ends (`closePost`,
+ * `trade.ts`), so `lastRouteTo` says whether this route is the last one.
+ */
+export function runningPostWords(
+  state: GameState,
+  seat: number,
+  from: City,
+  to: City,
+  lastRouteTo: (cityId: number) => boolean,
+): string {
+  const ends = [from, to].map((city) => ({ city, post: postReading(state, city, seat) }));
+  const done = ends.filter((end) => end.post !== null && end.post.status !== 'growing');
+  const coming = ends.filter((end) => end.post !== null && end.post.status === 'growing');
+  const parts: string[] = [];
+  if (done.length === 2) {
+    parts.push(`Posts established in ${from.name} and ${to.name}. You can move this caravan and keep both.`);
+  } else if (done.length === 1) {
+    const only = coming.length === 0 ? ' You can move this caravan and keep the post.' : '';
+    parts.push(`Post established in ${done[0]!.city.name}.${only}`);
+  }
+  if (coming.length > 0) {
+    const same = coming.length === 2 && coming[0]!.post!.turnsLeft === coming[1]!.post!.turnsLeft;
+    if (same) {
+      parts.push(`Posts in ${from.name} and ${to.name} ${inTurns(coming[0]!.post!.turnsLeft)}.`);
+    } else {
+      for (const end of coming) parts.push(`Post in ${end.city.name} ${inTurns(end.post!.turnsLeft)}.`);
+    }
+    const lost = coming.filter((end) => lastRouteTo(end.city.id));
+    if (lost.length === 2) parts.push('If you cancel now, you lose both.');
+    else if (lost.length === 1) {
+      parts.push(
+        coming.length === 1
+          ? 'If you cancel now, you lose it.'
+          : `If you cancel now, you lose the post in ${lost[0]!.city.name}.`,
+      );
+    }
+  }
+  return parts.join(' ');
+}
+
+/**
+ * The sentence a route on offer prints about the posts it would open, or
+ * `null` when the seat already holds an established post at both ends.
+ */
+export function candidatePostWords(state: GameState, seat: number, from: City, to: City): string | null {
+  const term = `${figure(RULES.trade.postEstablishTurns)} turns`;
+  const fresh = [from, to].filter((city) => postReading(state, city, seat) === null);
+  const coming = [from, to]
+    .map((city) => ({ city, post: postReading(state, city, seat) }))
+    .filter((end) => end.post !== null && end.post.status === 'growing');
+  const parts: string[] = [];
+  if (fresh.length === 2) parts.push(`Opens posts in ${from.name} and ${to.name}, established in ${term}.`);
+  else if (fresh.length === 1) parts.push(`Opens a post in ${fresh[0]!.name}, established in ${term}.`);
+  for (const end of coming) parts.push(`Your post in ${end.city.name} is established ${inTurns(end.post!.turnsLeft)}.`);
+  return parts.length === 0 ? null : parts.join(' ');
+}
+
+/** One seated card that reads trading posts, for the Posts tab. */
+export interface PostCard {
+  card: CardId;
+  name: string;
+  /** What the card does, in the describers' own words. */
+  text: string;
+}
+
+/** The marks in a card's effect rows that mean the card reads trading posts. */
+const POST_EFFECT = /holdsPost|[pP]ostCit|postsLend|postEstablished/;
+
+/**
+ * The cards in force for this seat that read trading posts, once each, in the
+ * order the law lists them. A card pays for a post in its own way (a route, an
+ * Academy, a payout once), so the Posts tab names the card and its text rather
+ * than a figure for each town.
+ */
+export function postCards(state: GameState, seat: number): PostCard[] {
+  const out: PostCard[] = [];
+  for (const entry of liveEffects(state, seat)) {
+    if (!POST_EFFECT.test(JSON.stringify(entry.effect))) continue;
+    if (out.some((one) => one.card === entry.card)) continue;
+    out.push({
+      card: entry.card,
+      name: anyCardDef(entry.card).name,
+      text: describeCard(entry.card).map((line) => stripRefs(line.text)).join(' '),
+    });
+  }
+  return out;
+}
+
+/** One line of the Posts tab. */
+export interface PostRow {
+  city: City;
+  post: PostReading;
+  /** True when the town is this seat's own. */
+  mine: boolean;
+  /** How the post's gold is made up, for the hover. `null` unless it pays. */
+  goldTitle: string | null;
+}
+
+/**
+ * Every town where this seat has a trading post, for the Posts tab:
+ * established first, then paused, then the posts still to come with the
+ * soonest first. Ties keep the towns' founding order.
+ */
+export function postRows(state: GameState, seat: number): PostRow[] {
+  const order: Record<PostStatus, number> = { established: 0, paused: 1, growing: 2 };
+  const rows: PostRow[] = [];
+  for (const city of state.cities) {
+    const post = postReading(state, city, seat);
+    if (post === null) continue;
+    let goldTitle: string | null = null;
+    if (post.status === 'established') {
+      const share = post.gold - RULES.trade.postGold;
+      goldTitle =
+        `Trading post ${signedFigure(RULES.trade.postGold)} gold\n` +
+        `${figure(RULES.trade.postConnectionPercent)}% of a city connection to ${figure(city.population)} citizens ${signedFigure(share)} gold`;
+    }
+    rows.push({ city, post, mine: city.ownerId === seat, goldTitle });
+  }
+  rows.sort(
+    (a, b) =>
+      order[a.post.status] - order[b.post.status] ||
+      a.post.turnsLeft - b.post.turnsLeft ||
+      a.city.id - b.city.id,
+  );
+  return rows;
 }
 
 // --- the screen's one reading, and what hangs off it --------------------------
@@ -478,7 +633,7 @@ function unpavedHexes(ctx: TradeContext, path: readonly { col: number; row: numb
 
 // --- the five kinds -------------------------------------------------------------
 
-export type RouteKindId = 'richest' | 'feeds' | 'paves' | 'learning' | 'partners';
+export type RouteKindId = 'richest' | 'feeds' | 'paves' | 'learning' | 'partners' | 'posts';
 
 /** The kinds of route the book ranks, in the order of the chips. */
 export const ROUTE_KINDS: readonly { id: RouteKindId; label: string }[] = [
@@ -487,6 +642,7 @@ export const ROUTE_KINDS: readonly { id: RouteKindId; label: string }[] = [
   { id: 'paves', label: 'Paves a road' },
   { id: 'learning', label: 'Science and culture' },
   { id: 'partners', label: 'Foreign partners' },
+  { id: 'posts', label: 'New posts' },
 ];
 
 /** One candidate in a kind: a pair, the way it would go, its score and its one fact. */
@@ -526,6 +682,8 @@ function partnersInTrade(ctx: TradeContext): Set<number> {
  *     pay either.
  *   · **Foreign partners**: the first route to an empire, ranked by the towns
  *     the trading post it leaves would bring into range (`postReach`).
+ *   · **New posts**: the routes to a town where the seat has no trading post
+ *     yet, ranked by the gold the post would pay once it is established.
  *
  * Ties break on the pair's own ids, so the order is a fact about the state.
  */
@@ -615,6 +773,17 @@ export function routeCandidates(
         mode,
         score: learning * 100000 + pays.total.gold * 100 - turnsOf(row, mode),
         fact: turnsAway(turnsOf(row, mode)),
+      });
+    }
+  } else if (kind === 'posts') {
+    for (const { row, mode } of offered) {
+      if (postReading(ctx.state, row.to, ctx.seat) !== null) continue;
+      const gold = postGoldAtSize(row.to);
+      out.push({
+        row,
+        mode,
+        score: gold * 100000 + routeModeTotal(row, mode) * 100 - turnsOf(row, mode),
+        fact: `a post here pays ${signedFigure(gold)} gold a turn`,
       });
     }
   } else {
@@ -929,7 +1098,7 @@ export function chartScene(
   choice: BookChoice,
   towns: readonly ChartTown[],
   list: readonly RouteCandidate[],
-  subject: 'send' | 'running' = 'send',
+  subject: 'send' | 'running' | 'posts' = 'send',
 ): ChartScene {
   const { state } = ctx;
   const lines: ChartLine[] = [];
@@ -1011,15 +1180,27 @@ export function chartScene(
   for (const town of towns) {
     const owner = town.mine ? 'your town' : `the ${seatPeople(state, town.ownerId)}`;
     const war = town.atWar ? ', at war' : '';
-    const base = `${town.name}, ${owner}${war}`;
+    const city = state.cities.find((one) => one.id === town.id);
+    const post = city === undefined ? null : postReading(state, city, ctx.seat);
+    const postSay =
+      post === null
+        ? ''
+        : post.status === 'established'
+          ? ', your trading post'
+          : post.status === 'paused'
+            ? `, your trading post is paused (${post.pausedBy})`
+            : `, your trading post ${inTurns(post.turnsLeft)}`;
+    const base = `${town.name}, ${owner}${war}${postSay}`;
+    const postMark = post === null ? undefined : { status: post.status, turnsLeft: post.turnsLeft };
     const isOrigin = town.id === origin || (origin === null && town.id === chosenFrom);
     const isDest = town.id === chosenTo;
     if (origin === null) {
       const onLit = litLeg !== undefined && (town.id === litLeg.from.id || town.id === litLeg.to.id);
       shown.set(town.id, {
+        post: postMark,
         origin: isOrigin,
         dest: isDest,
-        named: isOrigin || isDest || onLit || (quiet && town.id === capital),
+        named: isOrigin || isDest || onLit || (quiet && town.id === capital) || (subject === 'posts' && post !== null),
         focusable: town.mine,
         say: town.mine ? `${base}. Press to see the routes from here.` : `${base}.`,
       });
@@ -1027,6 +1208,7 @@ export function chartScene(
     }
     if (town.id === origin) {
       shown.set(town.id, {
+        post: postMark,
         origin: true,
         named: true,
         focusable: true,
@@ -1039,6 +1221,7 @@ export function chartScene(
       inReach += 1;
       const ranked = rank.get(town.id);
       shown.set(town.id, {
+        post: postMark,
         lit: true,
         dest: isDest,
         rank: ranked,
@@ -1051,6 +1234,7 @@ export function chartScene(
     outOfReach += 1;
     const why = row?.refusal ?? (town.mine ? null : 'out of reach');
     shown.set(town.id, {
+      post: postMark,
       dim: true,
       dest: isDest,
       focusable: town.mine,
@@ -1068,7 +1252,8 @@ export function chartScene(
     towns: shown,
     note,
     focused: origin !== null || choice.chosen !== null || choice.lit !== null,
-    subject,
+    subject: subject === 'send' ? 'send' : 'running',
+    posts: subject === 'posts',
   };
 }
 
@@ -1188,7 +1373,7 @@ interface TradeScreenOptions {
   onOpen?: () => void;
 }
 
-type BookTab = 'send' | 'running';
+type BookTab = 'send' | 'running' | 'posts';
 
 function button(className: string, label?: string): HTMLButtonElement {
   const node = element('button', className, label) as HTMLButtonElement;
@@ -1427,6 +1612,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     const entries: { id: BookTab; label: string; count?: number }[] = [
       { id: 'send', label: 'Send a caravan' },
       { id: 'running', label: 'Running', count: ctx.network.legs.length },
+      { id: 'posts', label: 'Posts', count: postRows(ctx.state, ctx.seat).length },
     ];
     for (const entry of entries) {
       const node = button('cv-tab', entry.label);
@@ -1592,9 +1778,11 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       const fact = element('span', 'cv-fact');
       fact.append(wayChip(mode), document.createTextNode(entry.fact));
       line.append(fact);
+      const postWords = candidatePostWords(ctx.state, ctx.seat, row.from, row.to);
+      if (postWords !== null) line.append(postLineNode(postWords));
       line.setAttribute(
         'aria-label',
-        `${index + 1}. ${row.from.name} to ${row.to.name}, by ${mode}. ${entry.fact}.`,
+        `${index + 1}. ${row.from.name} to ${row.to.name}, by ${mode}. ${entry.fact}.${postWords === null ? '' : ` ${postWords}`}`,
       );
       line.addEventListener('click', () => choose(row, mode));
       box.append(line);
@@ -1624,6 +1812,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     }
     if (kind === 'feeds') return `No route${here} would make a town grow faster.`;
     if (kind === 'partners') return 'You already trade with every empire in reach.';
+    if (kind === 'posts') return `You have a trading post in every town in reach${here}.`;
     if (kind === 'learning') return `No route${here} pays science or culture.`;
     return `No caravan can set out${here}.`;
   }
@@ -1737,9 +1926,19 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
         fact.append(paving);
       } else fact.append(document.createTextNode('road laid'));
       show.append(fact);
+      let postWords = '';
+      if (from !== undefined && to !== undefined) {
+        // A post still to come is lost only when the seat's last route to its town ends.
+        const lastRouteTo = (cityId: number): boolean =>
+          !ctx.network.legs.some(
+            (other) => other.unitId !== route.unitId && (other.from.id === cityId || other.to.id === cityId),
+          );
+        postWords = runningPostWords(ctx.state, ctx.seat, from, to, lastRouteTo);
+        if (postWords !== '') show.append(postLineNode(postWords));
+      }
       show.setAttribute(
         'aria-label',
-        `${route.fromName} to ${route.toName}. ${choice.lit === route.unitId ? 'Shown on the chart.' : 'Show on the chart.'}`,
+        `${route.fromName} to ${route.toName}. ${postWords === '' ? '' : `${postWords} `}${choice.lit === route.unitId ? 'Shown on the chart.' : 'Show on the chart.'}`,
       );
       show.addEventListener('click', () => {
         choice.lit = choice.lit === route.unitId ? null : route.unitId;
@@ -1766,6 +1965,109 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
         'p',
         'cv-none is-note',
         free > 0 ? `${figure(free)} ${free === 1 ? 'route is' : 'routes are'} free.` : NO_ROUTE_CAPACITY,
+      ),
+    );
+    return box;
+  }
+
+  /** The line about trading posts under a route: the lozenge and the sentence. */
+  function postLineNode(words: string): HTMLElement {
+    const node = element('span', 'cv-postline');
+    node.append(element('i', 'cv-lozenge'), document.createTextNode(words));
+    return node;
+  }
+
+  /** The Posts tab: every town with a post of this seat's, its state and what it yields. */
+  function drawPosts(ctx: TradeContext): HTMLElement {
+    const box = element('div', 'cv-list is-posts');
+    const rows = postRows(ctx.state, ctx.seat);
+    if (rows.length === 0) {
+      box.append(
+        element(
+          'p',
+          'cv-none',
+          `You have no trading post. A trade route opens one at each of its two towns, and it is established after ${figure(RULES.trade.postEstablishTurns)} turns.`,
+        ),
+      );
+      return box;
+    }
+    const cards = postCards(ctx.state, ctx.seat);
+    const table = element('table', 'cv-posts');
+    const head = element('tr', '');
+    for (const label of ['Town', 'Post', 'Yields']) {
+      const th = element('th', '', label);
+      th.setAttribute('scope', 'col');
+      head.append(th);
+    }
+    const thead = element('thead', '');
+    thead.append(head);
+    const tbody = element('tbody', '');
+    for (const row of rows) {
+      const tr = element('tr', `is-${row.post.status}`);
+      const town = element('td', 'cv-posts-town');
+      const name = button('cv-posts-name', row.city.name);
+      name.dataset.key = `post:${row.city.id}`;
+      name.title = `Show ${row.city.name} on the chart`;
+      name.addEventListener('click', () => {
+        chart?.frame([{ col: row.city.col, row: row.city.row }], true);
+        framedKey = `post:${row.city.id}`;
+      });
+      town.append(name);
+      if (!row.mine) town.append(swatch(ctx.state, row.city.ownerId));
+      town.append(
+        sentenceNode('cv-posts-sub', [
+          row.mine ? 'your town · ' : `${seatPeople(ctx.state, row.city.ownerId)} · `,
+          { n: row.city.population },
+          row.city.population === 1 ? ' citizen' : ' citizens',
+        ]),
+      );
+      const state = element('td', 'cv-posts-state');
+      if (row.post.status === 'established') {
+        state.append(element('b', '', 'Established'));
+      } else if (row.post.status === 'paused') {
+        state.append(element('b', 'is-paused', 'Paused'), element('span', 'cv-posts-sub', row.post.pausedBy ?? ''));
+      } else {
+        state.append(
+          sentenceNode('cv-posts-turns', [
+            'In ',
+            { n: row.post.turnsLeft },
+            row.post.turnsLeft === 1 ? ' turn' : ' turns',
+          ]),
+        );
+        state.append(element('span', 'cv-posts-sub', 'needs its route'));
+      }
+      const pays = element('td', 'cv-posts-yields');
+      if (row.post.status === 'established') {
+        const gold = figuresNode('cv-figs', `${signedFigure(row.post.gold)}${YIELD_GLYPH.gold}`);
+        if (row.goldTitle !== null) gold.title = row.goldTitle;
+        pays.append(gold);
+      } else if (row.post.status === 'paused') {
+        pays.append(element('span', 'cv-posts-sub', 'Nothing while paused.'));
+      } else {
+        const later = element('span', 'cv-posts-sub');
+        later.append(
+          figuresNode('cv-figs', `${signedFigure(postGoldAtSize(row.city))}${YIELD_GLYPH.gold}`),
+          document.createTextNode(' when established'),
+        );
+        pays.append(later);
+      }
+      for (const card of cards) {
+        const chip = element('span', 'cv-posts-card', card.name);
+        chip.title = card.text;
+        pays.append(chip);
+      }
+      tr.append(town, state, pays);
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    box.append(table);
+    box.append(
+      element(
+        'p',
+        'cv-none is-note',
+        cards.length === 0
+          ? 'A post pays gold each turn. No card of yours reads trading posts yet.'
+          : 'A post pays gold each turn. Point at a card to read what it adds.',
       ),
     );
     return box;
@@ -1881,7 +2183,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       if (tab === 'send') {
         book?.append(drawFrom(ctx), drawKinds(ctx), drawList(ctx, list), drawDetail(ctx));
       } else {
-        book?.append(drawRunning(ctx));
+        book?.append(tab === 'posts' ? drawPosts(ctx) : drawRunning(ctx));
         if (said !== null) {
           const note = element('div', said.wanting ? 'cv-detail is-said' : 'cv-detail is-empty');
           note.setAttribute('role', 'status');

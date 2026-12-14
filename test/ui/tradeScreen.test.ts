@@ -143,6 +143,8 @@ describe('the five kinds of route', () => {
       'Paves a road',
       'Science and culture',
       'Foreign partners',
+      // The sixth, added on 2026-12-14 with the trading post displays.
+      'New posts',
     ]);
   });
 

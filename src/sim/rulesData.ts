@@ -520,6 +520,18 @@ interface TradeRules {
    */
   postEstablishTurns: number;
   /**
+   * The flat gold an established post pays its empire each turn
+   * (`postGold`, `routes.ts`). The user's ruling of 2026-12-07, built on
+   * 2026-12-14.
+   */
+  postGold: number;
+  /**
+   * The share of a city connection's gold that the same post pays on top of
+   * `postGold`, as a percentage. The connection figure is the host town's
+   * (`connectionPerPop`), whether or not a road joins it to anything.
+   */
+  postConnectionPercent: number;
+  /**
    * How far a partner may be, in **turns of the trader's own march**
    * (`pathTurns`) rather than in hexes.
    *

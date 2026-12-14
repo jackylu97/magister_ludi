@@ -140,6 +140,7 @@ export function emptyLedgerBag(): LedgerBag {
  */
 export const EMPIRE_GOLD_CLASS: Record<string, LedgerClass> = {
   'City connections': 'trade',
+  'Trading posts': 'trade',
   'Road maintenance': 'trade',
   'Unit maintenance': 'other',
   'Building maintenance': 'buildings',

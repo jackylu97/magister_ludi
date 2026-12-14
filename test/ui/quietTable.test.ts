@@ -124,13 +124,14 @@ describe('the words', () => {
 
   it('draws the caravans’ kinds of route as chips (layout C, the user, 2026-11-26)', () => {
     // The four cut tabs became the route book's two tabs and five kinds of
-    // route; the kinds keep frame a3's chip.
+    // route (three tabs and six kinds since 2026-12-14); the kinds keep frame a3's chip.
     expect(ROUTE_KINDS.map((kind) => kind.label)).toEqual([
       'Richest',
       'Feeds a town',
       'Paves a road',
       'Science and culture',
       'Foreign partners',
+      'New posts',
     ]);
     expect(rule(uiSource('tradeScreen.css'), '.cv-kind')).toContain('border-radius: 1em;');
     expect(uiSource('tradeScreen.ts')).toContain("{ id: 'running', label: 'Running', count: ctx.network.legs.length }");

@@ -174,7 +174,7 @@ import { cityGuildInflow, dismissSpecialistError, guildIdleLine } from '../sim/g
 import type { SpecialistFamily } from '../sim/greatPeopleData';
 // The town's one reading — see `renderCity`, and `readings.ts` for the model.
 import { foldOnRevision, readCity, readCurrentTown } from '../sim/readings';
-import { cityRouteCount, cityRouteRows, routeSlotsLine as routeSlotsLineOf } from './tradeLines';
+import { cityRouteCount, cityRouteRows, postReading, routeSlotsLine as routeSlotsLineOf } from './tradeLines';
 import { requirementNodes } from './resourceCopies';
 import { setYieldText, yieldMarkNode } from './yieldMark';
 import { roundYield } from '../sim/yieldFormat';
@@ -5752,13 +5752,32 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     const rows = cityRouteRows(state, city);
     const box = element('div', 'city-routes');
     const head = element('div', 'city-routes-head');
-    if (city.tradingPost === true) {
-      const post = itemChip('Trading post', 'is-post');
+    // The chip says how your trading post here stands. A town that was an end
+    // of a route and holds no post record keeps the older chip, which is only
+    // about range.
+    const yourPost = postReading(state, city, localPlayerId());
+    const range = 'A town that has been an end of a trade route extends how far later caravans may be sent from or to it.';
+    if (yourPost !== null) {
+      const label =
+        yourPost.status === 'established'
+          ? 'Your trading post'
+          : yourPost.status === 'paused'
+            ? 'Your post, paused'
+            : `Your post in ${yourPost.turnsLeft} ${yourPost.turnsLeft === 1 ? 'turn' : 'turns'}`;
+      const post = itemChip(label, `is-post is-${yourPost.status}`);
       noteOn(
         post,
-        'This town has been an end of a trade route. A post extends how far ' +
-          'later caravans may be sent from or to it.',
+        (yourPost.status === 'established'
+          ? `Your trading post here is established and pays +${yourPost.gold} gold a turn. It stays when its caravan leaves. `
+          : yourPost.status === 'paused'
+            ? `Your trading post here pays nothing now: ${yourPost.pausedBy}. `
+            : 'A trade route is opening your trading post here. If the route ends before then, the post is lost. ') +
+          range,
       );
+      head.append(post);
+    } else if (city.tradingPost === true) {
+      const post = itemChip('Trading post', 'is-post');
+      noteOn(post, range);
       head.append(post);
     }
     head.append(element('span', 'city-routes-count', routeSlotsLineOf(state, localPlayerId())));

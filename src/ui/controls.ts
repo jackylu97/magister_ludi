@@ -379,6 +379,8 @@ import {
   type NotificationEntry,
   charterOpenedText,
   createCharterWatcher,
+  createPostWatcher,
+  postEstablishedText,
   createReligionWatcher,
   createSightingWatcher,
 } from './notifications';
@@ -558,6 +560,8 @@ interface AnnounceOptions {
    * practice as the two above.
    */
   openTech?: TechId;
+  /** This news is the Caravans screen's door: the line a trading post announces when it is established. */
+  openTrade?: boolean;
   /** The drawn mark that leads the line (`NotificationEntry.mark`). */
   mark?: NewsMarkKind;
   /** The mark's ink, as a custom property name (`NotificationEntry.ink`). */
@@ -2799,6 +2803,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * the seat rather than off the command.
    */
   const charterNews = createCharterWatcher();
+  /** The trading posts this seat was told are established. See `createPostWatcher`. */
+  const postNews = createPostWatcher();
 
   // --- the context card's message line -------------------------------------
 
@@ -2891,6 +2897,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       entry.action = { kind: 'openGreatPerson' };
     } else if (opts.openTech !== undefined) {
       entry.action = { kind: 'openTech', tech: opts.openTech };
+    } else if (opts.openTrade) {
+      entry.action = { kind: 'openTrade' };
     }
     // Set only when given, so an entry with none keeps the shape it always had.
     if (opts.mark !== undefined) entry.mark = opts.mark;
@@ -2935,6 +2943,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // And the charters: a seat sitting down has not just drafted every charter
     // it holds.
     charterNews.baseline(getGame().state, localPlayerId);
+    // And the trading posts it already holds.
+    postNews.baseline(getGame().state, localPlayerId);
   }
 
   /**
@@ -2949,6 +2959,18 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    *
    * Research does not change: the pick opens a path, and the player decides
    * whether to take it. The line only says the door is there.
+   */
+  function reportPosts(): void {
+    for (const news of postNews.poll(getGame().state, localPlayerId)) {
+      announce(postEstablishedText(news.town, news.gold), { openTrade: true, mark: 'held', news: news.town });
+    }
+  }
+
+  /**
+   * A drafted charter's own report follows. The one above is the trading
+   * posts': a post established this turn, read off the state after every
+   * accepted command (`commit`), because a post is established in a turn's
+   * resolution and by no command of the seat's.
    */
   function reportCharters(): void {
     for (const tech of charterNews.poll(getGame().state, localPlayerId)) {
@@ -3079,6 +3101,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       renderer.noteStateChanged?.(command.type);
       pollSightings();
       reportReligion();
+      reportPosts();
       reportConsecrations(result);
       reportExplorers(result);
       reportSieges(result);
@@ -8860,6 +8883,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       sightings.reset();
       religionNews.reset();
       charterNews.reset();
+      postNews.reset();
       baselineSightings();
       // The board is masked by whoever is sitting at it, and this seat may not
       // be the one the last game left behind — the same first move

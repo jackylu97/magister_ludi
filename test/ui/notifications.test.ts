@@ -184,6 +184,8 @@ describe('a notification action', () => {
         return 'open the great person offer';
       case 'openTech':
         return `open the star chart at ${action.tech}`;
+      case 'openTrade':
+        return 'open the Caravans screen';
       default: {
         const unhandled: never = kind;
         return unhandled;

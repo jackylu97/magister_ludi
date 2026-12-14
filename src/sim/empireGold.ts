@@ -33,6 +33,7 @@ import type { GameState } from './state';
 // `statecraft.ts`. Re-exported below, so a screen that reads the ledger and the
 // connections together still has one import site.
 import { type ConnectedCity, connectedCities } from './roads';
+import { postGold } from './routes';
 // The treaty side of the ledger (schema 57): a tribute is a recurring line, so
 // it joins this fold rather than opening a second one (CLAUDE.md's rule for
 // exactly this). `deals.ts` is a leaf, like `roads.ts` beside it.
@@ -177,8 +178,10 @@ export interface TradeGoldLine {
  * What this empire's treasury gains and loses every turn **beyond what its
  * cities bank**, as the ordered list the figure is the fold of (rule 5).
  *
- * **Four** lines since the maintenance ruling (the user, 2026-08-28), and the
- * shape of each is a ruling of its own:
+ * **Four** lines since the maintenance ruling (the user, 2026-08-28), and a
+ * fifth, **Trading posts**, since 2026-12-14: one income line after the
+ * connections for the gold every established post pays (`postGold`,
+ * `routes.ts`). The shape of each of the four is a ruling of its own:
  *
  *   · **City connections**, as *one* line for the total rather than one per city
  *     ("City connections · 4 cities +11💰"). The per-city figures are still
@@ -286,6 +289,25 @@ export function explainEmpireGold(state: GameState, playerId: number): TradeGold
         lines.push({ source: shares[i]!.source, resource: shares[i]!.resource, gold: share, kind: 'income' });
       }
     }
+  }
+
+  // **Trading posts.** One line for the total, in the connections line's
+  // shape: each established post that pays today gives `postGold` (`routes.ts`).
+  // Income, so the empire stage reaches it as it reaches the connections.
+  let posts = 0;
+  let postsGold = 0;
+  for (const city of state.cities) {
+    const gold = postGold(state, city, playerId);
+    if (gold === 0) continue;
+    posts += 1;
+    postsGold += gold;
+  }
+  if (postsGold !== 0) {
+    lines.push({
+      source: `Trading posts · ${posts} ${posts === 1 ? 'post' : 'posts'}`,
+      gold: postsGold,
+      kind: 'income',
+    });
   }
 
   const roads = roadsBuiltBy(state, playerId);

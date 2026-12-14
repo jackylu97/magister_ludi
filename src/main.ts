@@ -4958,6 +4958,10 @@ async function boot(initial: Game | null): Promise<void> {
       case 'openTech':
         techTree?.openAt(action.tech);
         return;
+      // The trading post toast's door: the Caravans screen.
+      case 'openTrade':
+        trade?.open();
+        return;
       default: {
         const unhandled: never = kind;
         throw new Error(`Unknown notification action "${String(unhandled)}"`);

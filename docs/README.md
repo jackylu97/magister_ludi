@@ -1445,6 +1445,22 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   A cancelled route leaves its cart idle. Adopting The Sea Ban or The Inward
   Roads ends the seat's routes abroad at once (`endRoutesBannedAbroad`).
   A trading post is established after ten turns (`rules.trade.postEstablishTurns`; twenty until 2026-12-14).
+- **A trading post pays gold** (the user's ruling of 2026-12-07, built on
+  2026-12-14). An established post pays its empire `rules.trade.postGold` (1)
+  gold a turn, plus `postConnectionPercent` (50) percent of what a city
+  connection to a town of that size pays (`postGold`, `routes.ts`). Every post
+  pays, in a town of the empire's own or abroad. A war with the host or a
+  blockade of the town stops the pay and not the post (`cityPostPays`). The
+  gold is one income line of `explainEmpireGold`, "Trading posts", after the
+  city connections.
+- **Where a player sees posts.** The Caravans screen: a lozenge beside the town
+  on the chart (gold when established, hollow with the turns left, struck
+  when paused), a sentence under each running route and each route on offer, a
+  sixth list "New posts", and a third tab "Posts" (town, state, yields, and
+  the seated cards that read posts). A toast says when a post is established
+  (`createPostWatcher`, `notifications.ts`), and a press on it opens the
+  screen. The city panel's chip says "Your trading post", "Your post in N
+  turns" or "Your post, paused".
 - A route is **entirely land or entirely sea**, never mixed; the mode narrows the
   survey. A sea route pays a premium and lays no road.
 - What a route pays is read off the **origin's** buildings and paid to the

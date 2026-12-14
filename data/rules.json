@@ -92,6 +92,8 @@
   },
   "trade": {
     "postEstablishTurns": 10,
+    "postGold": 1,
+    "postConnectionPercent": 50,
     "rangeTurns": 10,
     "postRangeTurns": 3,
     "goldPerCombinedPop": 10,

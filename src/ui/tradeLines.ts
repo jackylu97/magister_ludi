@@ -26,7 +26,9 @@
  * (`tradeScreen.ts`, `tradeOrigins`). One implementation, no copy in between.
  */
 
-import { routeAge, routeMode } from '../sim/routes';
+import { cityHoldsPost, cityPostPays, postGold, postSince, postTurnsLeft, routeAge, routeMode } from '../sim/routes';
+import { atWar } from '../sim/wars';
+import { seatPeople } from '../sim/leaderData';
 import { signedYield } from '../sim/yieldFormat';
 import type { City, GameState, Unit } from '../sim/state';
 import {
@@ -425,4 +427,41 @@ export function plunderLossSentence(state: GameState, plunder: TraderPlunder): s
   return city === undefined
     ? '✶ Your caravan was plundered'
     : `✶ Your caravan to ${cityDisplayName(state, city)} was plundered`;
+}
+
+// --- the trading posts ----------------------------------------------------------
+
+/** Where a post stands: paying, not yet established, or stopped for now. */
+export type PostStatus = 'established' | 'growing' | 'paused';
+
+/** This seat's trading post in one town. See `postReading`. */
+export interface PostReading {
+  status: PostStatus;
+  /** The turns until it is established. Nought once it is. */
+  turnsLeft: number;
+  /** Why an established post pays nothing now, or `null`. */
+  pausedBy: string | null;
+  /** The gold the post pays each turn now (`postGold`). Nought unless established and paying. */
+  gold: number;
+}
+
+/**
+ * This seat's trading post in this town, or `null` if it has none.
+ *
+ * A route opens a post at both of its ends. The post is established after
+ * `rules.trade.postEstablishTurns` turns and then stays for good. A war with
+ * the town's owner or a blockade of the town stops its pay and nothing else
+ * (`cityPostPays`, `routes.ts`).
+ */
+export function postReading(state: GameState, city: City, seat: number): PostReading | null {
+  if (postSince(city, seat) === undefined) return null;
+  const turnsLeft = postTurnsLeft(state, city, seat) ?? 0;
+  if (!cityHoldsPost(state, city, seat)) return { status: 'growing', turnsLeft, pausedBy: null, gold: 0 };
+  if (cityPostPays(state, city, seat)) {
+    return { status: 'established', turnsLeft: 0, pausedBy: null, gold: postGold(state, city, seat) };
+  }
+  const pausedBy = atWar(state, seat, city.ownerId)
+    ? `at war with the ${seatPeople(state, city.ownerId)}`
+    : 'the town is blockaded';
+  return { status: 'paused', turnsLeft: 0, pausedBy, gold: 0 };
 }

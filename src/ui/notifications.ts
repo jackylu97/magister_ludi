@@ -37,6 +37,7 @@ import { hasTech } from '../sim/tech';
 import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/visibility';
 import { beliefDef, isBeliefId } from '../sim/religionData';
 import { CHARTER_TECH_IDS, type TechId, techDef } from '../sim/techData';
+import { cityHoldsPost, postGold } from '../sim/routes';
 import type { CellRef } from './mapView';
 import { seatName } from '../sim/leaderData';
 
@@ -76,7 +77,10 @@ export type NotificationAction =
   | { kind: 'pan'; cell: CellRef }
   | { kind: 'openStatecraft' }
   | { kind: 'openGreatPerson' }
-  | { kind: 'openTech'; tech: TechId };
+  | { kind: 'openTech'; tech: TechId }
+  // The Caravans screen. Its one sender is the line that says a trading post
+  // is established (`postEstablishedText`).
+  | { kind: 'openTrade' };
 
 /**
  * One thing that happened, as the player is told it.
@@ -595,6 +599,74 @@ export function createReligionWatcher(): ReligionWatcher {
     reset(): void {
       toldBySeat.clear();
       faithBySeat.clear();
+    },
+  };
+}
+
+// --- trading posts -------------------------------------------------------------
+
+/**
+ * The line a newly established trading post announces. The post stays when its
+ * caravan leaves, which is the reason to tell the player: the route may now be
+ * sent somewhere else. A press opens the Caravans screen (`openTrade`).
+ */
+export function postEstablishedText(town: string, gold: number): string {
+  const pays = gold > 0 ? ` It pays +${gold} gold a turn.` : '';
+  return `Your trading post in ${town} is established.${pays} You can move its caravan and keep the post.`;
+}
+
+/** One newly established post: the town and what the post pays now. */
+export interface PostNews {
+  cityId: number;
+  town: string;
+  gold: number;
+}
+
+/**
+ * The watcher behind the trading post toast: the towns where this seat's post
+ * became established since it was last asked.
+ *
+ * The charter watcher's shape and its reasons. A post is established by a
+ * comparison of two turns (`cityHoldsPost`, `routes.ts`), in a turn's
+ * resolution and with no command of the seat's own, so the news is read off the
+ * state. An established post is permanent, so a town in the list that the seat
+ * was not told about is the news. A seat sitting down is baselined silently.
+ * Towns in `state.cities` order, so two posts on one turn are announced in the
+ * same order every time.
+ */
+interface PostWatcher {
+  poll(state: GameState, seatId: number): PostNews[];
+  baseline(state: GameState, seatId: number): void;
+  reset(): void;
+}
+
+export function createPostWatcher(): PostWatcher {
+  const toldBySeat = new Map<number, number[]>();
+
+  function held(state: GameState, seatId: number): number[] {
+    return state.cities.filter((city) => cityHoldsPost(state, city, seatId)).map((city) => city.id);
+  }
+
+  return {
+    poll(state, seatId): PostNews[] {
+      const now = held(state, seatId);
+      const told = toldBySeat.get(seatId);
+      toldBySeat.set(seatId, now);
+      if (told === undefined) return [];
+      const news: PostNews[] = [];
+      for (const id of now) {
+        if (told.includes(id)) continue;
+        const city = state.cities.find((one) => one.id === id);
+        if (city === undefined) continue;
+        news.push({ cityId: id, town: city.name, gold: postGold(state, city, seatId) });
+      }
+      return news;
+    },
+    baseline(state, seatId): void {
+      toldBySeat.set(seatId, held(state, seatId));
+    },
+    reset(): void {
+      toldBySeat.clear();
     },
   };
 }
