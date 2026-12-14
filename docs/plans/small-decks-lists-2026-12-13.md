@@ -710,3 +710,46 @@ The user, 2026-12-13: "lets add some more generic cards, let's have it be the si
 - The Palace Quarter and The Charter of Liberties are doublers. The Palace Quarter stacks with the doubler of each deck's buildings build.
 - The user's comments on the page, 2026-12-13: cut The Field Wardens, The Court Chronicles and The Two Crowns; "add: your completed commissions apply twice." The name The Twice-Told Charter is mine.
 - The Twice-Told Charter needs a new shape. The Charter of Liberties needs a mark on what a charter unlocks. The others should fit shapes the game has; I have not checked each one.
+
+## Build status (2026-12-13)
+
+Built on `decks`, commits `c92910ff`, `69afe539` and `c094ed3d`.
+
+- **The switch.** `GameConfig.smallDecks`. The new game screen has a "Small decks" box, on by default. A small-decks game deals only rows marked `small`.
+- **Live cards.** 342 live rows carry the mark in the deck files.
+- **New cards.** 71 rows are in `data/smallSet.json`. This file is apart from the deck files, so the full game, the deck sheets and their tests do not see these cards. The Compendium does not list them yet.
+- **Tests.** `test/sim/smallDecks.test.ts` and `test/sim/smallSetCards.test.ts`.
+
+Texts that changed in the build, because the first text needed a new shape:
+
+| Card | Built text |
+|---|---|
+| The Blast Furnaces | A smelter gains +2 production and +2 science for each mine or quarry beside it. |
+| The Maragha Observatory | Your Academies pay twice their yields. |
+| The Republic of Letters | Your trade routes to other empires pay +6 science and +3 culture. |
+| The Fuggers' Mines | Towns with a Market gain +1 gold and +1 production on mines and quarries. |
+| The Caravan Guards | Trade routes that start in a garrisoned town pay +3 gold. Moved to tier 2. |
+| The College Towns | Towns with a Library gain +1 science for every three citizens. |
+| The Golden Milestone | Towns joined to your capital by road gain +1 production and +1 culture for each wonder you hold. |
+| The Feast of Dedication | Completing a wonder grants faith equal to ten turns of your faith. |
+| The Pilgrim Shrines | Great-person works gain +1 faith and +1 culture for every two towns in the world that follow your religion. |
+| The Stone Yards | Towns that work a quarry build wonders 25% faster. |
+| The Praetorians | Military units you gain in a town that holds a wonder start as Veterans. |
+| The Seat of Empire | Your capital gains +4 science and +4 culture for each wonder and great-person work you hold. |
+| The Caravan Cities | Moved to tier 2, because trade routes open in the second age. |
+| The Sound Coinage | Your gold and your faith each buy 15% more. |
+| The Charter of Liberties | Your unique improvements pay twice their yields. |
+| The Twice-Told Charter | The lasting rewards of your commissions apply twice. |
+| The Aerarium | +1 happiness for every 150 gold in your treasury. |
+| The Deposit Banks | Towns with a gold building gain +1 gold for every 100 gold in your treasury. |
+| The Common Road | Establishing a trading post grants four turns of your science and four turns of your culture. |
+| Private Patronage | Buying a building grants every town +2 gold and +2 science for ten turns. |
+| The Cloth Halls | Your empire gains +1 science and +1 culture for each building you have bought. |
+
+Not built:
+
+- The Most Favoured Nation (your trading posts in the towns of an empire you have a deal with pay twice).
+- The new texts of The Endowment and The Money Lenders. The small set deals their live texts.
+- The trading post rules of the small Commerce page: the time to establish a post, the post's own income, and the notice that offers to send the caravan on.
+- Prices for the new rules in the bot's card values.
+- Compendium entries for the 71 new cards.
