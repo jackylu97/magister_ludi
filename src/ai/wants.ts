@@ -1729,7 +1729,7 @@ function foundingRungs(ctx: ValueContext): Appraisal {
   const scored: number[] = [];
   // A belief of the founding is a first pick, so it is priced in every town the
   // seat holds (bot batch BP5, `explainBeliefChoice`).
-  for (const id of poolBeliefs('follower')) {
+  for (const id of poolBeliefs('follower', ctx.state.smallDecks === true)) {
     scored.push(explainBeliefChoice(id, ctx).total);
   }
   scored.sort((a, b) => b - a);
@@ -1784,7 +1784,7 @@ function explainNextRung(
   // full and no Theology bought prophets for an enhancer it could not take, and
   // they slept.
   if (deepenRefusal(state, player) !== null) return null;
-  const bag = religionBeliefPool(religion, pool);
+  const bag = religionBeliefPool(religion, pool, state.smallDecks === true);
   let best: Appraisal | null = null;
   // Each belief priced as a choice, in the towns the faith can expect to hold
   // (bot batch BP5, `explainBeliefChoice`).

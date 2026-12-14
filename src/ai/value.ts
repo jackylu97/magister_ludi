@@ -4850,7 +4850,7 @@ function beliefSlotWorth(amount: number, pool: ReligionBeliefPool, ctx: ValueCon
   let best = 0;
   // Each belief priced as a choice, in the towns the faith can expect to hold
   // (bot batch BP5, `explainBeliefChoice`).
-  for (const id of religionBeliefPool(religion, pool)) {
+  for (const id of religionBeliefPool(religion, pool, ctx.state.smallDecks === true)) {
     best = Math.max(best, explainBeliefChoice(id, ctx).total);
   }
   return amount * best * Math.max(0, ctx.ai.score.devotion.beliefSlotShare);

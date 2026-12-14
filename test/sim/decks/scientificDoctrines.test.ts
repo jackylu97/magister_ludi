@@ -1961,6 +1961,8 @@ describe('The Two Capitals (batch DT17)', () => {
             'resources.json/resources/olives/effects',
             'resources.json/resources/tyrian/effects',
             'resources.json/resources/whales/effects',
+            'smallSetBeliefs.json/beliefs/smallAncestorWorship/effects',
+            'smallSetBeliefs.json/beliefs/smallSpiritsOfTheWood/effects',
           ].sort(),
         );
       });

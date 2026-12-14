@@ -4163,6 +4163,81 @@
           "amount": 1
         }
       ]
+    },
+    "commissionTheLectisternium": {
+      "name": "Commission: The Lectisternium",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "wildcard",
+      "flavor": "The images of the gods were laid on couches, and a table was set before them.",
+      "text": "Goal: hold a Shrine in three towns. Reward: you may hold one more god.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "citiesAdmitted",
+            "count": 3,
+            "admits": {
+              "test": "hasBuilding",
+              "building": "shrine"
+            }
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pantheonSlots",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "commissionTheSynod": {
+      "name": "Commission: The Synod",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "wildcard",
+      "flavor": "The bishops met for a month and agreed on one sentence.",
+      "text": "Goal: hold four devout towns. Reward: your religion may hold one more follower belief.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "citiesAdmitted",
+            "count": 4,
+            "admits": {
+              "test": "ownersFaith",
+              "keeps": true
+            }
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pantheonSlots",
+                "amount": 1,
+                "pool": "follower"
+              }
+            ]
+          }
+        ]
+      }
     }
   }
 }

@@ -334,7 +334,7 @@ function nextBelief(state: GameState, seat: number, mine: Religion | null): { ne
   if (pool === 'enhancer' && tech !== null && !hasTech(state, seat, tech)) {
     return { next: { title, text: `Needs ${poolTechName(pool)}.`, act: null, refusal: null }, pool };
   }
-  if (religionBeliefPool(mine, pool).length === 0) {
+  if (religionBeliefPool(mine, pool, state.smallDecks === true).length === 0) {
     return { next: { title, text: BONUS_WORDS.bagEmpty, act: null, refusal: null }, pool };
   }
   const ready = prophetReadyToDraw(state, seat);

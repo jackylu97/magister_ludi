@@ -37,6 +37,7 @@
  */
 
 import religionJson from '../../data/religion.json';
+import smallSetBeliefsJson from '../../data/smallSetBeliefs.json';
 
 import { RULES } from './rulesData';
 import { isFaithHouse } from './buildingData';
@@ -60,7 +61,9 @@ import type { AbilityId, TechId } from './techData';
 export type BeliefId =
   | (keyof typeof religionJson.beliefs & string)
   | (keyof typeof religionJson.followerBeliefs & string)
-  | (keyof typeof religionJson.enhancerBeliefs & string);
+  | (keyof typeof religionJson.enhancerBeliefs & string)
+  | (keyof typeof smallSetBeliefsJson.beliefs & string)
+  | (keyof typeof smallSetBeliefsJson.followerBeliefs & string);
 export type RiteId = keyof typeof religionJson.rites & string;
 
 /**
@@ -135,6 +138,8 @@ export const BELIEF_AXES: readonly BeliefAxis[] = [
  */
 interface BeliefDef extends CardDefBase {
   axis: BeliefAxis;
+  /** On a row of `data/smallSetBeliefs.json`: the live row it stands in for in a small-decks game. */
+  replaces?: BeliefId;
   /** Hide this row from new offers and build lists. Version 270 removes
    * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
@@ -543,9 +548,64 @@ export const LIVE_CONSECRATION_IDS: readonly ConsecrationId[] = CONSECRATION_IDS
  * withdrawn row and `anyCardDef` has to find it, and this is the one reading
  * that answers "which beliefs may be dealt".
  */
-export function poolBeliefs(pool: ReligionBeliefPool): BeliefId[] {
+export function poolBeliefs(pool: ReligionBeliefPool, small = false): BeliefId[] {
   const ids = pool === 'follower' ? FOLLOWER_BELIEF_IDS : ENHANCER_BELIEF_IDS;
-  return ids.filter((id) => beliefDef(id).retired !== true);
+  return dealtBeliefs(ids, small).filter((id) => beliefDef(id).retired !== true);
+}
+
+// --- the small playtest set ---------------------------------------------------
+
+/**
+ * The beliefs written for the small playtest set (`data/smallSetBeliefs.json`).
+ *
+ * Each row stands in for one live row, named in `replaces`, and only in a game
+ * with `GameConfig.smallDecks` (the user's ruling, `docs/flags.md`, 2026-12-14).
+ * They stay out of `BELIEF_IDS` and `FOLLOWER_BELIEF_IDS` on purpose: those
+ * lists feed the full game's draws, the Compendium and the doc sync test, and
+ * the small set must not change any of them.
+ */
+const SMALL_SET_GODS = smallSetBeliefsJson.beliefs as unknown as Record<string, BeliefDef>;
+const SMALL_SET_FOLLOWERS = smallSetBeliefsJson.followerBeliefs as unknown as Record<string, BeliefDef>;
+export const SMALL_SET_BELIEF_IDS = [
+  ...Object.keys(SMALL_SET_GODS),
+  ...Object.keys(SMALL_SET_FOLLOWERS),
+] as BeliefId[];
+
+function isLiveBeliefId(value: string): boolean {
+  return (
+    Object.prototype.hasOwnProperty.call(RELIGION.beliefs, value) ||
+    Object.prototype.hasOwnProperty.call(RELIGION.followerBeliefs, value) ||
+    Object.prototype.hasOwnProperty.call(RELIGION.enhancerBeliefs, value)
+  );
+}
+
+/** Live belief id to the small-set row that replaces it. */
+const SMALL_SET_REPLACEMENT = new Map<BeliefId, BeliefId>();
+for (const [rows, liveRows] of [
+  [SMALL_SET_GODS, RELIGION.beliefs],
+  [SMALL_SET_FOLLOWERS, RELIGION.followerBeliefs],
+] as const) {
+  for (const [id, def] of Object.entries(rows)) {
+    if (isLiveBeliefId(id)) {
+      throw new Error(`Belief "${id}" is in data/smallSetBeliefs.json and in data/religion.json. An id is one row.`);
+    }
+    if (def.replaces === undefined || !Object.prototype.hasOwnProperty.call(liveRows, def.replaces)) {
+      throw new Error(`Small-set belief "${id}" must name a live row of its own pool in "replaces".`);
+    }
+    if (SMALL_SET_REPLACEMENT.has(def.replaces)) {
+      throw new Error(`Two small-set beliefs replace "${def.replaces}".`);
+    }
+    SMALL_SET_REPLACEMENT.set(def.replaces, id as BeliefId);
+  }
+}
+
+/**
+ * The ids a draw may offer from a list. In a small-decks game a live row that
+ * has a small-set row gives its place to it, so the order of the list holds.
+ */
+export function dealtBeliefs(ids: readonly BeliefId[], small: boolean): BeliefId[] {
+  if (!small) return [...ids];
+  return ids.map((id) => SMALL_SET_REPLACEMENT.get(id) ?? id);
 }
 
 // --- lookups ----------------------------------------------------------------
@@ -554,20 +614,25 @@ export function poolBeliefs(pool: ReligionBeliefPool): BeliefId[] {
 export function isBeliefId(value: unknown): value is BeliefId {
   if (typeof value !== 'string') return false;
   return (
-    Object.prototype.hasOwnProperty.call(RELIGION.beliefs, value) ||
-    Object.prototype.hasOwnProperty.call(RELIGION.followerBeliefs, value) ||
-    Object.prototype.hasOwnProperty.call(RELIGION.enhancerBeliefs, value)
+    isLiveBeliefId(value) ||
+    Object.prototype.hasOwnProperty.call(SMALL_SET_GODS, value) ||
+    Object.prototype.hasOwnProperty.call(SMALL_SET_FOLLOWERS, value)
   );
 }
 
 /** Is this a **pantheon** god — the only pool a Consecrate draws from? */
 export function isPantheonBeliefId(value: unknown): value is BeliefId {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(RELIGION.beliefs, value);
+  return (
+    typeof value === 'string' &&
+    (Object.prototype.hasOwnProperty.call(RELIGION.beliefs, value) ||
+      Object.prototype.hasOwnProperty.call(SMALL_SET_GODS, value))
+  );
 }
 
 /** Which pool a belief was written for, or `null` for a pantheon god. */
 export function beliefPoolOf(id: BeliefId): ReligionBeliefPool | null {
   if (Object.prototype.hasOwnProperty.call(RELIGION.followerBeliefs, id)) return 'follower';
+  if (Object.prototype.hasOwnProperty.call(SMALL_SET_FOLLOWERS, id)) return 'follower';
   if (Object.prototype.hasOwnProperty.call(RELIGION.enhancerBeliefs, id)) return 'enhancer';
   return null;
 }
@@ -592,7 +657,11 @@ export function consecrationDef(id: ConsecrationId): ConsecrationDef {
 /** One belief by id, whichever of the three pools it was written for. */
 export function beliefDef(id: BeliefId): BeliefDef {
   const def =
-    RELIGION.beliefs[id] ?? RELIGION.followerBeliefs[id] ?? RELIGION.enhancerBeliefs[id];
+    RELIGION.beliefs[id as keyof typeof RELIGION.beliefs] ??
+    RELIGION.followerBeliefs[id as keyof typeof RELIGION.followerBeliefs] ??
+    RELIGION.enhancerBeliefs[id as keyof typeof RELIGION.enhancerBeliefs] ??
+    SMALL_SET_GODS[id] ??
+    SMALL_SET_FOLLOWERS[id];
   if (!def) throw new Error(`Unknown belief "${String(id)}"`);
   return def;
 }
@@ -755,7 +824,7 @@ export function religionDataProblems(knownTechs: readonly string[]): string[] {
     problems.push('the great rite has no price for each town, or a negative one');
   }
   if (!Number.isInteger(RELIGION.rite.keptInterval) || RELIGION.rite.keptInterval <= 0) problems.push('Invalid interval for kept rites');
-  for (const id of ALL_BELIEF_IDS) {
+  for (const id of [...ALL_BELIEF_IDS, ...SMALL_SET_BELIEF_IDS]) {
     const def = beliefDef(id);
     // **A row with nothing to say is a bug; a row that says why is a decision.**
     // `deferred` is the vocabulary's own convention (Entry XV.b): a belief whose

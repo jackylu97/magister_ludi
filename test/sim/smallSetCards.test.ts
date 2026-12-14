@@ -11,7 +11,9 @@ import { foundCityAt, ownedTiles, refreshCityDerived } from '../../src/sim/citie
 import { applyCommand } from '../../src/sim/commands';
 import { claimDiscoveryAt } from '../../src/sim/discoveries';
 import { type Tile, getTileAt, raiseImprovement } from '../../src/sim/map';
-import { type City, type GameState, addBuilding, bumpRevision, citiesOf, playerById } from '../../src/sim/state';
+import { beliefPool, pantheonSlots, poolSlotsFor, religionBeliefPool } from '../../src/sim/religion';
+import { BELIEF_IDS, FOLLOWER_BELIEF_IDS, SMALL_SET_BELIEF_IDS, beliefDef } from '../../src/sim/religionData';
+import { type City, type GameState, type Religion, addBuilding, bumpRevision, citiesOf, playerById } from '../../src/sim/state';
 import { describeCard, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
 import { DECK_IDS, ORDER_IDS, type OrderId, SMALL_SET_ORDER_IDS, isOrderId, orderDef } from '../../src/sim/statecraftData';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
@@ -251,5 +253,65 @@ describe('the Devotion cards of the small set', () => {
     expect(result.ok).toBe(true);
     expect(player.faithPool - before.faith).toBeGreaterThanOrEqual(15);
     expect(player.gold - before.gold).toBeGreaterThanOrEqual(15);
+  });
+});
+
+describe('the beliefs of the small set', () => {
+  const religion = (): Religion => ({ id: 'r0' as never, founderId: 0, name: 'Test', pantheon: [], follower: [], enhancer: [], foundedTurn: 1 });
+
+  it('a small-decks game deals each small-set god in place of the live god it replaces', () => {
+    const state = bareState();
+    const player = playerById(state, 0)!;
+    expect(beliefPool(state, player)).toContain('sacredFire');
+    expect(beliefPool(state, player).some((id) => SMALL_SET_BELIEF_IDS.includes(id))).toBe(false);
+
+    state.smallDecks = true;
+    const dealt = beliefPool(state, player);
+    expect(dealt).toContain('smallSacredFire');
+    expect(dealt).not.toContain('sacredFire');
+    // A god with no small-set row is still dealt, and the bag keeps its size.
+    expect(dealt).toContain('keeperOfTheHearth');
+    expect(dealt).toHaveLength(BELIEF_IDS.filter((id) => beliefDef(id).retired !== true).length);
+  });
+
+  it('a small-decks game deals each small-set follower belief in place of the live one', () => {
+    expect(religionBeliefPool(religion(), 'follower')).toContain('warriorMonks');
+    const dealt = religionBeliefPool(religion(), 'follower', true);
+    expect(dealt).toContain('smallWarriorMonks');
+    expect(dealt).not.toContain('warriorMonks');
+    expect(dealt).toHaveLength(FOLLOWER_BELIEF_IDS.filter((id) => beliefDef(id).retired !== true).length);
+  });
+
+  it('every small-set belief keeps the name and the axis of the row it replaces', () => {
+    for (const id of SMALL_SET_BELIEF_IDS) {
+      const def = beliefDef(id);
+      const live = beliefDef(def.replaces!);
+      expect(def.name, id).toBe(live.name);
+      expect(def.axis, id).toBe(live.axis);
+    }
+  });
+
+  it('The Lectisternium, once met, lets its holder keep one more god', () => {
+    const state = bareState();
+    const before = pantheonSlots(state, 0);
+    const sc = playerById(state, 0)!.statecraft;
+    sc.orders.push('commissionTheLectisternium');
+    bumpRevision(state);
+    expect(pantheonSlots(state, 0)).toBe(before);
+    sc.commissionsFulfilled = [...(sc.commissionsFulfilled ?? []), { card: 'commissionTheLectisternium', turn: state.turn }];
+    bumpRevision(state);
+    expect(pantheonSlots(state, 0)).toBe(before + 1);
+  });
+
+  it('The Synod, once met, lets its founder hold one more follower belief', () => {
+    const state = bareState();
+    const faith = religion();
+    const before = poolSlotsFor(state, faith, 'follower');
+    const sc = playerById(state, 0)!.statecraft;
+    sc.orders.push('commissionTheSynod');
+    sc.commissionsFulfilled = [...(sc.commissionsFulfilled ?? []), { card: 'commissionTheSynod', turn: state.turn }];
+    bumpRevision(state);
+    expect(poolSlotsFor(state, faith, 'follower')).toBe(before + 1);
+    expect(poolSlotsFor(state, faith, 'enhancer')).toBe(poolSlotsFor(bareState(), faith, 'enhancer'));
   });
 });

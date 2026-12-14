@@ -877,7 +877,7 @@ function redealBag(state: GameState, player: Player): readonly BeliefId[] {
   const pool = player.pantheon.pending?.pool;
   if (pool === undefined) return beliefPool(state, player);
   const mine = heldReligions(state, player.id)[0];
-  return mine === undefined ? [] : religionBeliefPool(mine, pool);
+  return mine === undefined ? [] : religionBeliefPool(mine, pool, state.smallDecks === true);
 }
 
 /**

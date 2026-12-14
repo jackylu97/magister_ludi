@@ -107,7 +107,7 @@ import {
 import { authorityOf, happinessOf } from '../meters';
 import type { ModifierStage } from '../yields/stages';
 import {
-  FOLLOWER_BELIEF_IDS,
+  beliefPoolOf,
   RELIGION,
   type ReligionBeliefPool,
   beliefDef,
@@ -5348,7 +5348,7 @@ function deckModifierLines(
     if (readsBeliefs && !city) continue;
     for (const paid of base) {
       if (paid.card === card) continue;
-      if (readsBeliefs ? !FOLLOWER_BELIEF_IDS.includes(paid.card as never) : !isOrderId(paid.card)) {
+      if (readsBeliefs ? beliefPoolOf(paid.card as never) !== 'follower' : !isOrderId(paid.card)) {
         continue;
       }
       if (effect.reads === 'purchaseOrders' &&

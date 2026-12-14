@@ -840,3 +840,41 @@ belief you hold) returns to the set at tier 1.
 | 1 | The Blessing of the House | Finishing a building grants 10 faith. |
 | 1 | The Blessing of the Fields | Building an improvement grants 6 faith. |
 | 1 | The Foreign Gods | Your capital gains +2 faith and +1 culture for each empire you have met. |
+
+## Beliefs of the small set (2026-12-14)
+
+The user approved small-set texts for the beliefs that read nothing a card reads
+(`docs/flags.md`, 2026-12-14; the audit is https://claude.ai/artifact/BxMiZMhHSNZw3Phrvf6wXJ).
+
+- The rows are in `data/smallSetBeliefs.json`. Each names the live row it replaces.
+- A game with `GameConfig.smallDecks` deals the small-set row in place of the live
+  row (`dealtBeliefs` in `src/sim/religionData.ts`). The full game is unchanged.
+- The Compendium does not list these rows yet.
+- Ancestor Worship and Spirits of the Wood pay the true capital only, because
+  only an Order or a Doctrine may pay a second capital.
+
+| Pool | Belief | Full game | Small set |
+|---|---|---|---|
+| God | Star Readers | +4 science in every town with a mountain in its borders. | Science buildings each supply +1 faith and +1 science. |
+| God | Ancestor Worship | +3 authority. The bonus for spare authority also raises faith. | Your capital gains +1 faith and +1 culture for each town you hold. |
+| God | Lady of the Hunt | Camps gain +1 food and +1 gold. | Luxury resource hexes gain +1 faith and +1 gold. |
+| God | Spirits of the Wood | Unimproved forest and jungle hexes gain +1 faith and +1 culture. | Your capital gains +2 faith and +2 culture for each wonder and great-person work you hold. |
+| God | River Mother | Towns on fresh water gain +2 food. | Each public work gives its town +1 faith and +1 food. |
+| God | Lord of the Sea | +1 production and +1 gold on every hex with a Fishing Boat. | Your trade routes gain +2 faith and +2 gold. |
+| God | Rites of Blood | When one of your units dies in battle, gain faith equal to twice its strength. | Gain faith equal to the strength of each unit you kill and of each unit you lose in battle. |
+| God | Sacred Fire | +2 production in every town. | +1 production and +1 faith in every town. |
+| God | The Hermits | Desert and tundra hexes gain +1 food and +1 faith. | Each town with a garrison gains +2 faith and +1 culture. |
+| God | The Stone Hoard | Mines and quarries on a resource gain +1 culture and +1 faith. | Mines and quarries gain +1 faith and +1 culture. |
+| God | Cult of Heroes | +15% renown. | Gaining a great person grants 60 faith and 60 culture. |
+| Follower | Warrior Monks | +10 combat strength for units defending a town that follows. | A town that follows gains +2 faith and +2 production while it has a garrison. |
+| Follower | Harvest Blessing | +1 food on every farm worked by a town that follows. | +1 food and +1 faith on every farm worked by a town that follows. |
+| Follower | Common Table | A town that follows keeps a quarter of its stored food when it grows. | A town that follows gains +2 faith, and keeps a quarter of its stored food when it grows. |
+| Follower | The Eternal Flame | Unlocks the Dar-e Mehr: +25% faith in its town. | Unlocks the Dar-e Mehr: +25% faith in its town. Luxury and bonus resource hexes in a town with one gain +1 faith. |
+
+Two Devotion commissions give the deck more religion than the other decks
+(the user: "#3 can be a charter/commission").
+
+| Tier | Card | Text |
+|---|---|---|
+| 1 | Commission: The Lectisternium | Goal: hold a Shrine in three towns. Reward: you may hold one more god. |
+| 2 | Commission: The Synod | Goal: hold four devout towns. Reward: your religion may hold one more follower belief. |

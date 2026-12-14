@@ -121,6 +121,7 @@ import {
   type RiteDef,
   type RiteId,
   BELIEF_IDS,
+  dealtBeliefs,
   LIVE_RITE_IDS,
   RELIGION,
   beliefDef,
@@ -297,7 +298,7 @@ export function pantheonPlaces(state: GameState, playerId: number): PantheonPlac
  * It still takes the state, so its callers and the bots' readers keep one
  * signature.
  */
-export function beliefPool(_state: GameState, player: Player): BeliefId[] {
+export function beliefPool(state: GameState, player: Player): BeliefId[] {
   const held = new Set<BeliefId>(player.pantheon.beliefs);
   // **The pantheon's bag alone.** `isBeliefId` spans all three pools now, so a
   // filter that asked it would have offered a Consecrate the enhancer pool;
@@ -309,7 +310,8 @@ export function beliefPool(_state: GameState, player: Player): BeliefId[] {
   // stays so a save that named it loads and still pays, and it simply stops
   // being dealt. A filter here rather than in `BELIEF_IDS` for that reason —
   // the list is what a *save* may name, this is what a *draw* may offer.
-  return BELIEF_IDS.filter(
+  // A small-decks game deals the small set's row in place of the live row it replaces.
+  return dealtBeliefs(BELIEF_IDS, state.smallDecks === true).filter(
     (id) => !held.has(id) && isPantheonBeliefId(id) && beliefDef(id).retired !== true,
   );
 }
@@ -2570,9 +2572,9 @@ export function renameReligionAt(state: GameState, playerId: number, name: strin
 // --- the prophet's pools ----------------------------------------------------
 
 /** The beliefs of one pool this religion does not already hold, in file order. */
-export function religionBeliefPool(religion: Religion, pool: ReligionBeliefPool): BeliefId[] {
+export function religionBeliefPool(religion: Religion, pool: ReligionBeliefPool, small = false): BeliefId[] {
   const held = new Set<BeliefId>([...religion.follower, ...religion.enhancer]);
-  return poolBeliefs(pool).filter((id) => !held.has(id));
+  return poolBeliefs(pool, small).filter((id) => !held.has(id));
 }
 
 /** How many beliefs of this pool a religion may hold at once. Data (`pools`). */
@@ -2656,7 +2658,7 @@ function drawableBeliefPool(
   const pool = nextBeliefPool(state, religion);
   if (pool === null) return null;
   if (pool === 'enhancer' && !hasTech(state, playerId, ENHANCER_TECH)) return null;
-  if (religionBeliefPool(religion, pool).length === 0) return null;
+  if (religionBeliefPool(religion, pool, state.smallDecks === true).length === 0) return null;
   return pool;
 }
 
@@ -2678,7 +2680,7 @@ function drawPoolBeliefOffer(
   return {
     options: drawWithoutReplacement(
       state,
-      religionBeliefPool(religion, pool),
+      religionBeliefPool(religion, pool, state.smallDecks === true),
       offerSize(state, player.id, 'belief', reroll),
     ),
     pool,
@@ -3203,7 +3205,7 @@ export function gainBeliefError(
   if (pool === 'enhancer' && !hasTech(state, playerId, ENHANCER_TECH)) {
     return `Deepening a religion needs ${techDef(ENHANCER_TECH).name}`;
   }
-  if (religionBeliefPool(religion, pool).length === 0) {
+  if (religionBeliefPool(religion, pool, state.smallDecks === true).length === 0) {
     return pool === 'follower'
       ? 'There are no beliefs left to choose'
       : 'There are no enhancements left to choose';

@@ -1,0 +1,382 @@
+{
+  "_note": "Beliefs of the small playtest set. Each row stands in for the live row it names in `replaces`, and only in a game with `GameConfig.smallDecks`. The user's ruling is in docs/flags.md, 2026-12-14.",
+  "beliefs": {
+    "smallStarReaders": {
+      "name": "Star Readers",
+      "replaces": "starReaders",
+      "axis": "sky",
+      "flavor": "From the high rock the year is a wheel you can see the spokes of.",
+      "text": "Science buildings each supply +1 faith and +1 science.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "buildingsOfCategory",
+          "to": "faith",
+          "amount": 1,
+          "category": "science",
+          "within": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "buildingsOfCategory",
+          "to": "science",
+          "amount": 1,
+          "category": "science",
+          "within": "city"
+        }
+      ]
+    },
+    "smallAncestorWorship": {
+      "name": "Ancestor Worship",
+      "replaces": "ancestorWorship",
+      "axis": "stone",
+      "flavor": "The dead outnumber us, and they vote.",
+      "text": "Your capital gains +1 faith and +1 culture for each town you hold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "cities",
+          "to": "faith",
+          "amount": 1,
+          "scope": {
+            "test": "trueCapital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "cities",
+          "to": "culture",
+          "amount": 1,
+          "scope": {
+            "test": "trueCapital"
+          }
+        }
+      ]
+    },
+    "smallLadyOfTheHunt": {
+      "name": "Lady of the Hunt",
+      "replaces": "ladyOfTheHunt",
+      "axis": "wild",
+      "flavor": "She takes the first kill and leaves the rest, which is why there is a rest.",
+      "text": "Luxury resource hexes gain +1 faith and +1 gold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "faith": 1,
+          "gold": 1,
+          "on": {
+            "test": "resourceKind",
+            "kind": "luxury"
+          }
+        }
+      ]
+    },
+    "smallSpiritsOfTheWood": {
+      "name": "Spirits of the Wood",
+      "replaces": "spiritsOfTheWood",
+      "axis": "wild",
+      "flavor": "Ask before the axe; the asking is the whole of the rite.",
+      "text": "Your capital gains +2 faith and +2 culture for each wonder and great-person work you hold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "worksAndWondersHeld",
+          "to": "faith",
+          "amount": 2,
+          "scope": {
+            "test": "trueCapital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "worksAndWondersHeld",
+          "to": "culture",
+          "amount": 2,
+          "scope": {
+            "test": "trueCapital"
+          }
+        }
+      ]
+    },
+    "smallRiverMother": {
+      "name": "River Mother",
+      "replaces": "riverMother",
+      "axis": "water",
+      "flavor": "She is not kind. She is regular, which is better.",
+      "text": "Each public work gives its town +1 faith and +1 food.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorks",
+          "to": "faith",
+          "amount": 1,
+          "within": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorks",
+          "to": "food",
+          "amount": 1,
+          "within": "city"
+        }
+      ]
+    },
+    "smallLordOfTheSea": {
+      "name": "Lord of the Sea",
+      "replaces": "lordOfTheSea",
+      "axis": "water",
+      "flavor": "He keeps the count of every net, and forgives none of it.",
+      "text": "Your trade routes gain +2 faith and +2 gold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "gold": 2,
+          "faith": 2
+        }
+      ]
+    },
+    "smallRitesOfBlood": {
+      "name": "Rites of Blood",
+      "replaces": "ritesOfBlood",
+      "axis": "war",
+      "flavor": "The altar is old. The queue in front of it is older.",
+      "text": "Gain faith equal to the strength of each unit you kill and of each unit you lose in battle.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "kill",
+          "grant": {
+            "yield": "faith",
+            "amount": 1,
+            "fromOccasion": "strength"
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "death",
+          "grant": {
+            "yield": "faith",
+            "amount": 1,
+            "fromOccasion": "strength"
+          }
+        }
+      ]
+    },
+    "smallSacredFire": {
+      "name": "Sacred Fire",
+      "replaces": "sacredFire",
+      "axis": "none",
+      "flavor": "No story, no festival, no priest. It simply must not go out.",
+      "text": "+1 production and +1 faith in every town.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "production": 1,
+          "faith": 1
+        }
+      ]
+    },
+    "smallDesertFathers": {
+      "name": "The Hermits",
+      "replaces": "desertFathers",
+      "axis": "sun",
+      "flavor": "They went out to find nothing, and were the first to succeed.",
+      "text": "Each town with a garrison gains +2 faith and +1 culture.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "faith": 2,
+          "culture": 1,
+          "scope": {
+            "test": "garrisoned"
+          }
+        }
+      ]
+    },
+    "smallLordOfTheHoard": {
+      "name": "The Stone Hoard",
+      "replaces": "lordOfTheHoard",
+      "axis": "stone",
+      "flavor": "Everything the rock gave up is counted, and none of it has ever been spent.",
+      "text": "Mines and quarries gain +1 faith and +1 culture.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "faith": 1,
+          "culture": 1,
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "mine",
+              "quarry"
+            ]
+          }
+        }
+      ]
+    },
+    "smallCultOfHeroes": {
+      "name": "Cult of Heroes",
+      "replaces": "cultOfHeroes",
+      "axis": "none",
+      "flavor": "They were people once. The songs have had a long time to work on that.",
+      "text": "Gaining a great person grants 60 faith and 60 culture.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "greatPersonGained",
+          "grant": {
+            "yield": "faith",
+            "amount": 60
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "greatPersonGained",
+          "grant": {
+            "yield": "culture",
+            "amount": 60
+          }
+        }
+      ]
+    }
+  },
+  "followerBeliefs": {
+    "smallWarriorMonks": {
+      "name": "Warrior Monks",
+      "replaces": "warriorMonks",
+      "axis": "war",
+      "flavor": "They keep the fast, and they keep the gate.",
+      "text": "A town that follows gains +2 faith and +2 production while it has a garrison.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "faith": 2,
+          "production": 2,
+          "scope": {
+            "test": "all",
+            "of": [
+              {
+                "test": "follows"
+              },
+              {
+                "test": "garrisoned"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "smallHarvestBlessing": {
+      "name": "Harvest Blessing",
+      "replaces": "harvestBlessing",
+      "axis": "hearth",
+      "flavor": "The field was going to do that anyway. Say the words.",
+      "text": "+1 food and +1 faith on every farm worked by a town that follows.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "food": 1,
+          "faith": 1,
+          "on": {
+            "test": "improvement",
+            "improvement": "farm"
+          },
+          "scope": {
+            "test": "follows"
+          }
+        }
+      ]
+    },
+    "smallCommonTable": {
+      "name": "Common Table",
+      "replaces": "commonTable",
+      "axis": "hearth",
+      "flavor": "Everyone eats, and what is left is put by for everyone.",
+      "text": "A town that follows gains +2 faith, and keeps a quarter of its stored food when it grows.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "faith": 2,
+          "scope": {
+            "test": "follows"
+          }
+        },
+        {
+          "kind": "rulePercent",
+          "rule": "growthCarryover",
+          "percent": 25,
+          "scope": {
+            "test": "follows"
+          }
+        }
+      ]
+    },
+    "smallTheEternalFlame": {
+      "name": "The Eternal Flame",
+      "replaces": "theEternalFlame",
+      "axis": "sun",
+      "flavor": "Somebody has been awake with it every night for four hundred years.",
+      "text": "Unlocks the Dar-e Mehr: +25% faith in its town. Luxury and bonus resource hexes in a town with one gain +1 faith.",
+      "effects": [
+        {
+          "kind": "unlocksBuilding",
+          "building": "darEMehr"
+        },
+        {
+          "kind": "pays",
+          "where": "hex",
+          "faith": 1,
+          "on": {
+            "test": "any",
+            "of": [
+              {
+                "test": "resourceKind",
+                "kind": "luxury"
+              },
+              {
+                "test": "resourceKind",
+                "kind": "bonus"
+              }
+            ]
+          },
+          "scope": {
+            "test": "all",
+            "of": [
+              {
+                "test": "follows"
+              },
+              {
+                "test": "hasBuilding",
+                "building": "darEMehr"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
