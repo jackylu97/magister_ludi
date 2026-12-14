@@ -692,22 +692,21 @@ With these, the small set holds 88 shared cards and 24 generic cards.
 
 ## More generic cards (third pass)
 
-The user, 2026-12-13: "lets add some more generic cards, let's have it be the size of ~1/3 of a deck". My reading: about 16 new generic cards. The second pass had 4, and this pass adds 12. With the 20 live generic cards, the small set holds 36 generic cards.
+The user, 2026-12-13: "lets add some more generic cards, let's have it be the size of ~1/3 of a deck". My reading: about 16 new generic cards. The second pass had 4, and this pass adds 10 after the user's comments. With the 20 live generic cards, the small set holds 34 generic cards.
 
 | Card | Tier | Rarity | Text | Joins | History |
 |---|---|---|---|---|---|
-| **The Field Wardens** | 0 | common | Each town gains +1 production for every three improved hexes it works. | every land build | The village officers who guarded the crops and the common fields. |
 | **The Census** | 1 | common | Each town gains +1 gold and +1 culture for every four citizens. | great cities with every deck | The Roman count of citizens, taken every five years. |
 | **The Caravan Cities** | 1 | common | A town at either end of one of your trade routes gains +2 production and +2 culture. | trade routes with every deck | Palmyra and Petra, which grew rich where the trade roads met. |
 | **The Laurels** | 1 | common | Gaining a great person grants culture equal to five turns of your culture. | great people with drafting | The laurel crown given to poets and to victors. |
-| **The Court Chronicles** | 2 | uncommon | Gains +1 science and +1 culture in your capital each time you complete a technology. | technologies learned | The chronicles that court scribes kept year by year. |
-| **The Two Crowns** | 2 | uncommon | Your capital gains +2 production and +2 culture for each card you hold that belongs to two decks. | shared cards | Poland and Lithuania, two realms under one ruler. |
 | **The Royal Seal** | 2 | uncommon | Fulfilling a commission deals you a free Order hand. | commissions with drafting | The seal that made a royal grant into law. |
 | **The Monument Villages** | 2 | uncommon | Improved hexes in a town that holds a wonder gain +1 production. | wonders with every land build | The workers' village at Deir el-Medina, beside the royal tombs. |
 | **The Master's Workshop** | 2 | uncommon | A town that works a great-person work builds buildings 25% faster. | works with every buildings build | The workshop of Verrocchio, where masters trained the next masters. |
 | **The Sound Coinage** | 3 | uncommon | Your gold, faith and culture each buy 15% more. | every purchase build | The Byzantine solidus, a coin that kept its weight for seven centuries. |
 | **The Charter of Liberties** | 4 | rare | The buildings and improvements that your charters unlock yield twice as much. | charters in every deck | The charter of Henry I of England in 1100, which bound the king to his grants. |
 | **The Palace Quarter** | 4 | rare | The buildings in your capital yield twice as much. | every buildings build | The palace districts of Constantinople and Baghdad. |
+| **The Twice-Told Charter** | 4 | rare | Your completed commissions apply twice. | commissions in every deck | The confirmation charters by which a new king granted again what an old king had granted. |
 
 - The Palace Quarter and The Charter of Liberties are doublers. The Palace Quarter stacks with the doubler of each deck's buildings build.
-- The Two Crowns needs a count of shared cards held. The Charter of Liberties needs a mark on what a charter unlocks. The others should fit shapes the game has; I have not checked each one.
+- The user's comments on the page, 2026-12-13: cut The Field Wardens, The Court Chronicles and The Two Crowns; "add: your completed commissions apply twice." The name The Twice-Told Charter is mine.
+- The Twice-Told Charter needs a new shape. The Charter of Liberties needs a mark on what a charter unlocks. The others should fit shapes the game has; I have not checked each one.
