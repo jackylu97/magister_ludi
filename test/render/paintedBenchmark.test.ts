@@ -133,10 +133,8 @@ describe('the workload suite leaves the player\'s game exactly as it found it', 
   it('reports the founding frame by frame rather than as a median', () => {
     const source = benchmarkSource();
     const block = source.slice(source.indexOf("// --- founding a town"));
-    // The two hitches the ruling is about sit a third of a second apart, so the
-    // shadow ledger is differenced across each frame and the camera's own share
-    // is priced on its own line.
-    for (const line of ['look.shadowStats', 'cameraRefaceMs', 'this.setCityFocus({col: site.col, row: site.row}, true)']) {
+    // The probe should frame the same work radius as the city screen.
+    for (const line of ['look.shadowStats', 'frameCityMs', 'this.frameCells(cells, true)', 'this.setCityFocus({col: site.col, row: site.row}, true)']) {
       expect(block).toContain(line);
     }
   });

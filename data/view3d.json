@@ -464,10 +464,9 @@
   },
   "camera": {
     "elevation": 50,
-    "cityElevation": 60,
     "azimuth": 90,
     "frustum": 14,
-    "minFrustum": 5,
+    "minFrustum": 3,
     "maxFrustum": 30.67,
     "eyeDistance": 240,
     "fitPadding": 1.06,
@@ -475,7 +474,7 @@
     "panSnapDistance": 0.4,
     "cityFrameBiasPx": 37,
     "cityFrameInsetPx": 702,
-    "startZoom": 0.8
+    "openingFrustum": 6.8
   },
   "lights": {
     "keyColor": "#ffe9c8",

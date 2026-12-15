@@ -559,7 +559,7 @@ export interface MapView {
   /**
    * Optional: the boot camera move for a brand-new game (2026-08-30) — jumps
    * to a cell (the founder's, by `openingFocus`) and zooms in close, per
-   * `camera.startZoom`. Called once, after the ordinary `panToCells` a fresh
+   * `camera.openingFrustum`. Called once, after the ordinary `panToCells` a fresh
    * `refresh()` already did, so it *replaces* that framing rather than
    * competing with it.
    *

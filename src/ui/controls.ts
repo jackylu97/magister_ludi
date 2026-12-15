@@ -5226,9 +5226,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       // camera that snapped back on every close would be busier than Civ's.
       const city = openCity();
       if (city) {
-        // Fit the work radius using the city angle, not the world angle from
-        // the previous screen. The later overlay refresh is idempotent.
-        refreshCityFocus();
         renderer.frameCells?.(workRadiusCells(city), !prefersReducedMotion());
       }
     }
