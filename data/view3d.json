@@ -533,13 +533,13 @@
     "fadeMs": 260
   },
   "hpBar": {
-    "width": 0.66,
-    "height": 0.1,
-    "minFill": 0.045,
-    "lift": 0.1,
-    "backColor": "#2f2b32",
-    "fillColor": "#b35843",
-    "goodColor": "#93a877"
+    "width": 0.5,
+    "height": 0.124,
+    "minFill": 0.034,
+    "lift": 0.025,
+    "backColor": "#38232b",
+    "fillColor": "#ff6641",
+    "goodColor": "#6ce2a4"
   },
   "badges": {
     "diameter": 0.4,

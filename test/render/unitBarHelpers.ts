@@ -22,7 +22,7 @@
 import { InstancedMesh, Quaternion, Vector3 } from 'three';
 
 import { MoveAnimations3D } from '../../src/render3d/animation3d';
-import { hpBarY } from '../../src/render3d/badges3d';
+import { badgeCenterY, hpBarRise } from '../../src/render3d/badges3d';
 import { type BoardGeometry, pieceHeightFor } from '../../src/render3d/board3d';
 import { wrapWidth } from '../../src/render3d/layout';
 import { VIEW3D } from '../../src/render3d/lookData';
@@ -230,7 +230,9 @@ export interface BarInstance {
  * same complaint — a bar with nothing in it.
  */
 export function barMeshes(layer: UnitLayer, board: BoardGeometry): InstancedMesh[] {
-  return layerMeshes(layer.group).filter((child) => child.geometry === board.bar);
+  return layerMeshes(layer.group).filter(
+    ({ geometry }) => geometry === board.healthBar.frame || geometry === board.healthBar.fill,
+  );
 }
 
 /** Every bar instance still drawn — zero-scaled (hidden) ones excluded. */
@@ -261,7 +263,7 @@ export { WRAP_COPIES };
  * instance on the board must belong to somebody.
  *
  * A unit's bars are found at the anchor `addHpBar` *must* have placed them at —
- * `placePiece` (with the stack fan) plus `hpBarY` over the unit's own visual
+ * `placePiece` (with the stack fan) plus the pennon and bar above the visual
  * height — matched **modulo the wrap period**, because a piece near the eastern
  * edge has its middle copy east of the seam and a fixed window would hand its
  * bars to nobody. All three copies are audited rather than one: they are the
@@ -286,7 +288,7 @@ export function barComplaints(
   for (const unit of state.units) {
     const placement = placePiece(state.map, unit, stack.get(unit.id));
     const x = placement.position.x - HP.width / 2;
-    const y = placement.position.y + hpBarY(pieceHeightFor(unit.type));
+    const y = placement.position.y + badgeCenterY(pieceHeightFor(unit.type)) + hpBarRise();
     const mine = bars.filter(
       (bar) =>
         sameColumn(bar.x, x) &&

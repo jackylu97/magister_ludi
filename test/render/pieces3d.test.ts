@@ -20,7 +20,7 @@ import {
   type TileIcons,
   type UnitBadges,
   badgeCenterY,
-  hpBarY,
+  hpBarRise,
 } from '../../src/render3d/badges3d';
 import {
   type SculptId,
@@ -46,12 +46,14 @@ import {
   trebuchetMini,
   warriorMini,
 } from '../../src/render3d/geometry';
+import { DioramaCamera } from '../../src/render3d/camera3d';
 import { RENDER_ORDER } from '../../src/render3d/instances';
 import { cellCenter, wrapWidth } from '../../src/render3d/layout';
 import { VIEW3D, contrastRatio, playerPieceColor } from '../../src/render3d/lookData';
 import {
   UnitLayer,
   badgeAnchors,
+  buildHpBar,
   buildSpriteUnit,
   coveredTraders,
   hpBarFillWidth,
@@ -85,6 +87,7 @@ import {
 import { resetVisibility } from '../../src/sim/visibility';
 import { closeWar, openWar } from '../../src/sim/wars';
 import { culledWhileInView, frustumOver, layerMeshes, worldMatrices, wrapCopiesOf } from './unitLayerHelpers';
+import { barMeshes } from './unitBarHelpers';
 import { newGame } from '../sim/newGameHelpers';
 
 /**
@@ -1074,7 +1077,7 @@ describe('the units layer in pieces style', () => {
     const layer = new UnitLayer();
     layer.build(game, board, new MaterialLibrary(VIEW3D.look.rampSteps, 0x000000), new Quaternion(), false, null);
 
-    const bars = layerMeshes(layer.group).filter((c) => c.geometry === board.bar);
+    const bars = barMeshes(layer, board);
     expect(bars.length).toBeGreaterThan(0);
     const tops = bars.flatMap((mesh) => {
       const out: number[] = [];
@@ -1454,7 +1457,7 @@ describe('the routed wash', () => {
     const materialsLib = new MaterialLibrary(VIEW3D.look.rampSteps, 0x000000);
     layer.build(game, board, materialsLib, new Quaternion(), false, null);
 
-    const bars = layerMeshes(layer.group).filter((c) => c.geometry === board.bar);
+    const bars = barMeshes(layer, board);
     expect(bars.length).toBeGreaterThan(0);
     for (const mesh of bars) {
       // One instance per unit; the wrap copies draw the same colour buffer.
@@ -1672,6 +1675,38 @@ describe('the worker charge badge', () => {
     expect(layerMeshes(plain.group).some((mesh) => rankQuads.includes(mesh.geometry))).toBe(false);
     plain.dispose();
     plainBoard.dispose();
+  });
+
+  it.each(['warrior', 'worker'] as const)('keeps the health bar above the %s pennon and its corner mark at board pitch', (type) => {
+    const camera = new DioramaCamera();
+    camera.resize(1360, 864);
+    const board = geometry();
+    const layer = new UnitLayer();
+    const materials = new MaterialLibrary(VIEW3D.look.rampSteps, 0x000000);
+    const game = state([{ type, chargesLeft: 3 }]);
+    const unit = game.units[0]!;
+    unit.hp = 1;
+    if (type === 'warrior') unit.experience = RULES.combat.ranks.ladder.elite.experience;
+    layer.build(game, board, materials, camera.facing, false, null, fakeBadges, null, null, fakeIcons);
+    const meshes = layerMeshes(layer.group);
+    const edgeY = (shape: BufferGeometry, edge: number) => {
+      const mesh = meshes.find(m => m.geometry === shape)!;
+      const at = new Matrix4();
+      mesh.getMatrixAt(0, at);
+      return camera.projectPoint(new Vector3(0, edge, 0).applyMatrix4(at)).y;
+    };
+    const mark = type === 'warrior' ? board.rankMarkers.elite : board.numeralMarkers[3]!;
+    const top = Math.min(edgeY(board.badgeField, 0.5), edgeY(mark, 0.5));
+    const bottom = edgeY(board.healthBar.frame, -0.5);
+    // Screen y increases downward. Both edges must stay clear at the actual camera pitch.
+    expect(bottom).toBeLessThan(top);
+    const feet = placePiece(game.map, unit).position;
+    const walker = buildHpBar(board, materials, camera.facing, pieceHeightFor(type), 0.5);
+    const edge = walker.children[0]!.localToWorld(new Vector3(0, -0.5, 0)).add(feet);
+    expect(camera.projectPoint(edge).y).toBeCloseTo(bottom, 3);
+    layer.dispose();
+    board.dispose();
+    materials.dispose();
   });
 
   it('stands the rank boss at the corner opposite the charge digit', () => {
@@ -2459,8 +2494,7 @@ describe('the HP bar belongs to its own unit', () => {
     const out: { x: number; y: number; width: number }[] = [];
     const scale = new Vector3();
     const position = new Vector3();
-    for (const child of layerMeshes(layer.group)) {
-      if (child.geometry !== board.bar) continue;
+    for (const child of barMeshes(layer, board)) {
       for (const matrix of worldMatrices(layer.group, child)) {
         position.setFromMatrixPosition(matrix);
         scale.setFromMatrixScale(matrix);
@@ -2569,8 +2603,7 @@ describe('the HP bar belongs to its own unit', () => {
  * largest, which cannot tell a right answer from a neighbour's.
  *
  * So the audit here is per unit rather than per board: each unit's bar is found
- * by the anchor it *must* be at — `placePiece` + `hpBarY`, the same two
- * functions `addHpBar` places it with — and the fill under that anchor is
+ * by the position of the piece, pennon and bar. The fill under that anchor is
  * measured against that unit's own roster row. Three unit rows have a `maxHp`
  * that is not 100 (pikeman and crossbowman 110, knight and longswordsman 120),
  * which is exactly the case a bar computed against a hard-coded hundred would
@@ -2613,8 +2646,7 @@ describe('what a health bar says', () => {
     const out: BarInstance[] = [];
     const scale = new Vector3();
     const position = new Vector3();
-    for (const child of layerMeshes(layer.group)) {
-      if (child.geometry !== board.bar) continue;
+    for (const child of barMeshes(layer, board)) {
       for (const matrix of worldMatrices(layer.group, child)) {
         position.setFromMatrixPosition(matrix);
         scale.setFromMatrixScale(matrix);
@@ -2635,7 +2667,7 @@ describe('what a health bar says', () => {
     const placement = placePiece(game.map, unit, unitStackSlots(game).get(id));
     return {
       x: placement.position.x - VIEW3D.hpBar.width / 2,
-      y: placement.position.y + hpBarY(pieceHeightFor(unit.type)),
+      y: placement.position.y + badgeCenterY(pieceHeightFor(unit.type)) + hpBarRise(),
     };
   }
 
@@ -2843,7 +2875,7 @@ describe('what a health bar says', () => {
     game.units[1]!.hp = 20;
     layer.build(game, board, materials(), new Quaternion(), false, null);
 
-    const meshes = layerMeshes(layer.group).filter((child) => child.geometry === board.bar);
+    const meshes = barMeshes(layer, board);
     expect(meshes).toHaveLength(3); // one backing, two fills
     const scale = new Vector3();
     const matrix = new Matrix4();

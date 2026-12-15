@@ -247,7 +247,8 @@ describe('painted units through the production unit layer', () => {
     expect(before.filter(part => isSculptPass(part.geometry, kit.resolve(unit)!.geometry))).toHaveLength(3);
     expect(before.some(part => part.geometry === board.badgeIcons[badgeClassFor(unit.type)])).toBe(true);
     expect(before.some(part => part.geometry === board.numeralMarkers[2])).toBe(true);
-    expect(before.filter(part => part.geometry === board.bar)).toHaveLength(2);
+    expect(before.filter(part => part.geometry === board.healthBar.frame)).toHaveLength(1);
+    expect(before.filter(part => part.geometry === board.healthBar.fill)).toHaveLength(1);
     layer.hide(unit.id);
     for (const mesh of meshes(layer)) for (const matrix of matrices(mesh)) expect(matrix.determinant()).toBe(0);
     build(null, true, true);

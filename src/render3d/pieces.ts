@@ -28,10 +28,8 @@
  * Each pennon has a colored field and a symbol. Units with the same seat
  * and state share the field. All units share the symbol atlas.
  *
- * The HP bar moved up to make room. It rides above the badge rather than under
- * it — see `hpBarY` for the argument — which means the one number that decides
- * where a bar lands is still the unit's own visual height, and a bar is still
- * never in front of the thing it is reporting on.
+ * Resting and moving units share a bar anchor above the pennon and its
+ * corner marks. The camera angle affects the height of the sculpt only.
  *
  * A worker's badge carries one thing more: a small numeral boss at its corner
  * naming `chargesLeft` (`addChargeBadge`). It is built from the tile atlas's
@@ -164,7 +162,7 @@ import {
   type UnitBadges,
   badgeCenterY,
   badgeDiameter,
-  hpBarY,
+  hpBarRise,
   type PennonStyle,
 } from './badges3d';
 import {
@@ -495,6 +493,14 @@ export function hpBarFillWidth(fraction: number): number {
   return Math.min(HP.width, Math.max(HP.minFill, HP.width * fraction));
 }
 
+// Start at the pennon's centre and move along its own axes. A world-y
+// offset shrinks on screen when the camera looks down at the board.
+function hpBarAnchor(visualHeight: number, faceCamera: Quaternion): Vector3 {
+  const anchor = new Vector3(-HP.width / 2, hpBarRise(), 0).applyQuaternion(faceCamera);
+  anchor.y += badgeCenterY(visualHeight);
+  return anchor;
+}
+
 /**
  * The bar over a hurt piece as standalone meshes: the dark backing and the
  * coloured fill in front of it, already lifted to float over a unit of
@@ -531,12 +537,12 @@ export function buildHpBar(
   fraction: number,
 ): Group {
   const group = new Group();
-  const right = new Vector3(1, 0, 0).applyQuaternion(faceCamera);
   const forward = new Vector3(0, 0, 1).applyQuaternion(faceCamera);
-  const anchor = new Vector3(0, hpBarY(visualHeight), 0).addScaledVector(right, -HP.width / 2);
+  const anchor = hpBarAnchor(visualHeight, faceCamera);
 
   const quad = (color: number, width: number, nudge: number, order: number): Mesh => {
-    const mesh = new Mesh(geometry.bar, materials.overlay(color, 1, true));
+    const shape = order === RENDER_ORDER.hpBar ? geometry.healthBar.frame : geometry.healthBar.fill;
+    const mesh = new Mesh(shape, materials.overlay(color, 1, true, true));
     mesh.position.copy(anchor).addScaledVector(forward, nudge);
     mesh.quaternion.copy(faceCamera);
     mesh.scale.set(width, HP.height, 1);
@@ -551,7 +557,7 @@ export function buildHpBar(
     return mesh;
   };
 
-  group.add(quad(HP.backColor, HP.width, 0, RENDER_ORDER.hpBar));
+  group.add(quad(0xffffff, HP.width, 0, RENDER_ORDER.hpBar));
   group.add(
     quad(
       fraction > 0.5 ? HP.goodColor : HP.fillColor,
@@ -1357,26 +1363,16 @@ export class UnitLayer {
     const fraction = hpBarFill(unit, empireHp);
     if (fraction === null) return;
 
-    // The quad's origin is its left edge, so the anchor is shifted half a bar
-    // width along the camera's right vector to centre it over the piece. The
-    // height it clears is the *visual's* plus the badge stacked on top of it
-    // (see `hpBarY`), so the bar rides above a billboard exactly as it rides
-    // above a game piece, and above the tag in both cases.
-    const right = new Vector3(1, 0, 0).applyQuaternion(faceCamera);
-    const anchor = placement.position
-      .clone()
-      .setY(placement.position.y + hpBarY(visualHeight))
-      .addScaledVector(right, -HP.width / 2);
-
+    const anchor = hpBarAnchor(visualHeight, faceCamera).add(placement.position);
     const routed = unitIsRouted(unit);
     const backHandle = collector.add(
-      geometry.bar,
-      [HP.backColor],
+      geometry.healthBar.frame,
+      [0xffffff],
       new Matrix4().compose(anchor, faceCamera, new Vector3(HP.width, HP.height, 1)),
       // On top: a health bar behind a pine tree is a health bar nobody can read.
       // And above the badge it is stacked on, which is where it sits in the
       // world too — the bar may not be clipped by the disc under it.
-      { onTop: true, opacity: 1, order: RENDER_ORDER.hpBar },
+      { onTop: true, vertexColors: true, order: RENDER_ORDER.hpBar },
     );
     slots.push(backHandle);
     if (routed) routedBarHandles.push(backHandle);
@@ -1404,14 +1400,14 @@ export class UnitLayer {
       0.01,
     );
     const fillHandle = collector.add(
-      geometry.bar,
+      geometry.healthBar.fill,
       [fraction > 0.5 ? HP.goodColor : HP.fillColor],
       new Matrix4().compose(
         front,
         faceCamera,
         new Vector3(hpBarFillWidth(fraction), HP.height, 1),
       ),
-      { onTop: true, opacity: 1, order: RENDER_ORDER.hpBarFill },
+      { onTop: true, vertexColors: true, order: RENDER_ORDER.hpBarFill },
     );
     slots.push(fillHandle);
     if (routed) routedBarHandles.push(fillHandle);

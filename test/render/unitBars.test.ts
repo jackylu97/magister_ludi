@@ -36,7 +36,7 @@ import { describe, expect, it } from 'vitest';
 import { Mesh, Quaternion } from 'three';
 
 import { walkedPrefix } from '../../src/render/animation';
-import { hpBarY } from '../../src/render3d/badges3d';
+import { badgeCenterY, hpBarRise } from '../../src/render3d/badges3d';
 import { BoardGeometry, pieceHeightFor } from '../../src/render3d/board3d';
 import { RENDER_ORDER } from '../../src/render3d/instances';
 import { cellCenter, wrapWidth } from '../../src/render3d/layout';
@@ -269,7 +269,7 @@ describe('a piece keeps its bar while it walks', () => {
     expect(unitDef('knight').maxHp).not.toBe(100);
   });
 
-  it('hangs the two quads where the resting bar hangs them', () => {
+  it('uses the same frame, fill and placement as the resting bar', () => {
     const board = new BoardGeometry();
     const height = pieceHeightFor('warrior');
     const bar = buildHpBar(board, materials(), new Quaternion(), height, 0.25);
@@ -277,12 +277,18 @@ describe('a piece keeps its bar while it walks', () => {
     expect(quads).toHaveLength(2);
 
     // The identity camera makes world +x the bar's own left-to-right, so the
-    // backing starts half a bar west of the piece and rides at `hpBarY`.
+    // backing starts half a bar west of the piece and rides above the pennon.
     const [backing, fill] = quads as [Mesh, Mesh];
+    expect(backing.geometry).toBe(board.healthBar.frame);
+    expect(fill.geometry).toBe(board.healthBar.fill);
+    for (const mesh of quads) {
+      expect(mesh.material).toMatchObject({ vertexColors: true, forceSinglePass: true });
+      expect(mesh.geometry.getAttribute('color').count).toBe(mesh.geometry.getAttribute('position').count);
+    }
     expect(backing.position.x).toBeCloseTo(-HP.width / 2, 9);
-    expect(backing.position.y).toBeCloseTo(hpBarY(height), 9);
+    expect(backing.position.y).toBeCloseTo(badgeCenterY(height) + hpBarRise(), 9);
     expect(backing.scale.x).toBeCloseTo(HP.width, 9);
-    expect(fill.position.y).toBeCloseTo(hpBarY(height), 9);
+    expect(fill.position.y).toBeCloseTo(badgeCenterY(height) + hpBarRise(), 9);
     expect(fill.scale.x).toBeCloseTo(HP.width * 0.25, 9);
     // The fill claims its own draw order, one above the backing's, so the walking
     // copy is layered by the same *statement* as the instanced pair rather than

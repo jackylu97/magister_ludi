@@ -26,7 +26,7 @@ import {
   badgeTopY,
   cssHex,
   fitInscription,
-  hpBarY,
+  hpBarRise,
   medallionGeometry,
   medallionIdFor,
   medallionLabel,
@@ -58,7 +58,7 @@ import {
   unitStackSlots,
 } from '../../src/render3d/pieces';
 import { MaterialLibrary } from '../../src/render3d/toon';
-import { barInstances } from './unitBarHelpers';
+import { barInstances, barMeshes } from './unitBarHelpers';
 import { foundCityAt } from '../../src/sim/cities';
 import { createMap, getTileAt, tileIndex } from '../../src/sim/map';
 import {
@@ -548,8 +548,8 @@ describe('where a badge floats', () => {
     // lift and its bar up with it (batch H7).
     expect(badgeCenterY(h) - badgeDiameter() / 2).toBeCloseTo(h + BADGE.lift, 10);
     expect(badgeTopY(h)).toBeCloseTo(badgeCenterY(h) + badgeDiameter() / 2, 10);
-    expect(hpBarY(h)).toBeGreaterThan(badgeTopY(h));
-    expect(hpBarY(h)).toBeCloseTo(badgeTopY(h) + VIEW3D.hpBar.lift, 10);
+    const barBottom = badgeCenterY(h) + hpBarRise() - VIEW3D.hpBar.height / 2;
+    expect(barBottom - badgeTopY(h)).toBeGreaterThanOrEqual(VIEW3D.hpBar.lift);
   });
 
   it('keeps the whole stack short enough to stay a tag rather than a mast', () => {
@@ -557,7 +557,7 @@ describe('where a badge floats', () => {
     // belonging to it. Half the unit's own height is the ceiling.
     for (const type of ['warrior', 'catapult', 'knight'] as UnitTypeId[]) {
       const h = pieceHeightFor(type);
-      expect(hpBarY(h) - h, type).toBeLessThan(h);
+      expect(badgeCenterY(h) + hpBarRise() - h, type).toBeLessThan(h);
       expect(badgeCenterY(h) - h, type).toBeLessThan(h * 0.6);
     }
   });
@@ -734,7 +734,7 @@ describe('badges in the units layer', () => {
     const { board, layer, meshes } = build(['warrior'], null, true);
     const disc = meshes.find((m) => m.geometry === board.badgeIcons.warrior)!;
     const rim = meshes.find((m) => m.geometry === board.badgeField)!;
-    const bars = meshes.filter((m) => m.geometry === board.bar);
+    const bars = barMeshes(layer, board);
 
     expect(disc.renderOrder).toBe(RENDER_ORDER.badge);
     // Both halves of one badge travel together, or a ring could land between

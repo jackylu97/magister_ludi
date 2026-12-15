@@ -65,6 +65,7 @@ import type { GameState, Unit } from '../sim/state';
 import { HIDDEN, isVisibleTo } from '../sim/visibility';
 // A piece's rank (batch WC3), for the boss the walking copy's badge carries.
 import { rankOf } from '../sim/ranks';
+import { unitHealthBonus } from '../sim/resourceEffects';
 import { isBuilder } from '../sim/improvements';
 import { layerVisibility, type LayerVisibility } from './layerVisibility';
 import { canvasAttributes, drawingBufferRatio, watchPixelRatio } from './canvasSetup';
@@ -3880,28 +3881,12 @@ export class Renderer3D implements MapView {
           )
         : null;
 
-    /**
-     * The walker's own health bar, or null for a piece at full strength.
-     *
-     * The badge's argument, for the readout the badge's fix left behind: the
-     * resting instance is hidden for the length of the walk and takes its bar
-     * with it (`UnitLayer.addHpBar` puts both quads in the unit's slot list), so
-     * without this a wounded piece is the one thing on the board whose health
-     * stops being drawn the moment it moves — and a turn resolution marches half
-     * an army at once. Built fresh per wrap copy for `badgeFor`'s reason.
-     */
-    const barFor = (): Group | null => {
-      const fraction = hpBarFill(unit);
-      return fraction === null
-        ? null
-        : buildHpBar(
-            this.geometry,
-            this.materials,
-            faceCamera,
-            visualHeight,
-            fraction,
-          );
-    };
+    // Keep the same maximum as the standing unit, including empire bonuses.
+    // The three wrap copies share the fraction, but each needs its own meshes.
+    const health = hpBarFill(unit, unitHealthBonus(this.state, unit.ownerId));
+    const barFor = (): Group | null => health === null
+      ? null
+      : buildHpBar(this.geometry, this.materials, faceCamera, visualHeight, health);
 
     const spriteMaterial = painted ? null : this.sprites?.materialFor(unit.type) ?? null;
     if (spriteMaterial) {

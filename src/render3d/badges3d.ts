@@ -301,19 +301,17 @@ export function badgeTopY(visualHeight: number): number {
 }
 
 /**
- * Where the HP bar's centre rides: above the badge, not above the sculpt.
- *
- * Above rather than below, which was the other candidate and is what Civ does.
- * Two reasons it lost. The badge is permanent and the bar is not, so hanging the
- * bar under the badge would mean the *badge* moves the day somebody decides it
- * should sit tighter to the head, while stacking the transient thing on the
- * outside leaves the permanent one glued to the piece it names. And the bar is
- * drawn `onTop` — no depth test at all — while the badge is an ordinary object
- * in the world; overlapping the two would let a bar shine through a disc that is
- * in front of it, which reads as a rendering bug rather than as a stack.
+ * Distance up the camera plane from the pennon centre to the health bar.
+ * Reserve both corners so earning a rank never moves the bar.
  */
-export function hpBarY(visualHeight: number): number {
-  return badgeTopY(visualHeight) + HP.lift;
+export function hpBarRise(): number {
+  const size = badgeDiameter();
+  const top = Math.max(
+    size / 2,
+    size * BADGE.rankOffsetY + BADGE.rankDiameter / 2,
+    size * BADGE.chargeOffsetY + BADGE.chargeDiameter / 2,
+  );
+  return top + HP.lift + HP.height / 2;
 }
 
 // --- the atlas -------------------------------------------------------------
