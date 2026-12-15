@@ -163,10 +163,11 @@ describe('a caravan, from the treasury to the ledger', () => {
         .reduce((sum, line) => sum + line.gold, 0),
     });
     const empire = explainEmpireGold(state, 0);
-    expect(empire.length).toBeLessThanOrEqual(4);
+    // Five heads since 2026-12-14: an established trading post pays gold.
+    expect(empire.length).toBeLessThanOrEqual(5);
     for (const line of empire) {
       expect(line.source).toMatch(
-        /^(City connections|Road maintenance|Unit maintenance|Building maintenance) · /,
+        /^(City connections|Trading posts|Road maintenance|Unit maintenance|Building maintenance) · /,
       );
     }
     const before = ledger();
