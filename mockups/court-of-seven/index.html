@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Court of Seven · Magister Ludi</title>
+    <link rel="stylesheet" href="./study.css" />
+  </head>
+  <body>
+    <canvas id="chamber" aria-label="The magisters at the abacus"></canvas>
+    <div id="finish"></div>
+    <main>
+      <header>
+        <div class="age"><span class="spark">✦</span>Age III <i></i> Turn 75</div>
+        <button id="switch"></button>
+      </header>
+      <div class="frontispiece" hidden>
+        <h1>The Wager</h1>
+        <p>Seven beads unlock the Great Work in Age V.</p>
+      </div>
+      <nav aria-label="Magisters" id="seats"></nav>
+      <nav aria-label="Wager targets" id="marks" hidden></nav>
+      <div id="narrow" hidden>
+        <button id="prev" aria-label="Previous card">‹</button>
+        <button id="next" aria-label="Next card">›</button>
+      </div>
+      <section id="detail">
+        <div class="summary" aria-live="polite">
+          <span id="note"></span>
+          <div id="metric"></div>
+          <div id="desc"></div>
+        </div>
+        <button id="commit"><span></span></button>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

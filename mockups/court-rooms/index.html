@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rooms of the Court · Magister Ludi</title>
+    <link rel="stylesheet" href="./rooms.css" />
+  </head>
+  <body>
+    <canvas id="chamber" aria-label="A table in the court overlooking the sea"></canvas>
+    <div id="finish"></div>
+    <main>
+      <header>
+        <div class="where">
+          <h1>The Reliquary</h1>
+          <span id="subtitle"></span>
+        </div>
+        <nav aria-label="Court rooms">
+          <a class="btn" href="#reliquary">Reliquary</a><a class="btn" href="#trade">Trade</a>
+        </nav>
+      </header>
+      <div id="targets"></div>
+      <section id="reliquary" hidden>
+        <div id="families" role="group" aria-label="Families"></div>
+        <div class="people">
+          <button class="btn" id="prev" aria-label="Previous person">‹</button>
+          <select id="person" aria-label="Great Person"></select
+          ><button class="btn" id="next" aria-label="Next person">›</button>
+        </div>
+        <div id="inscription" aria-live="polite"></div>
+      </section>
+      <section id="trade" hidden>
+        <div id="trade-overlay" hidden>
+          <div class="statecraft-sheet">
+            <div class="statecraft-head">
+              <select id="world" aria-label="Recorded game">
+                <option value="six">Six courts · Turn 81</option>
+                <option value="coast">Coastal towns · Turn 51</option>
+              </select>
+              <button id="restore" class="btn" title="Restore the start of this turn">Reset turn</button>
+              <button id="trade-close" aria-label="Close trade">×</button>
+            </div>
+            <div id="trade-body" class="statecraft-body"></div>
+          </div>
+        </div>
+        <div role="status" id="trade-status">Unrolling the chart…</div>
+      </section>
+      <div id="loading" role="status">Opening the court…</div>
+    </main>
+    <dialog id="reading" aria-labelledby="reading-title">
+      <h2 id="reading-title"></h2>
+      <div id="reading-body"></div>
+      <form method="dialog"><button class="btn" autofocus>Close</button></form>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

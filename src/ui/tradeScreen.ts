@@ -1354,6 +1354,9 @@ export interface TradeScreen {
 }
 
 interface TradeScreenOptions {
+  /** Let a different presentation share the same route book and town controls. */
+  createChart?: typeof createCaravanChart;
+  onClose?: () => void;
   overlay: HTMLElement;
   body: HTMLElement;
   closeButton: HTMLElement;
@@ -1437,6 +1440,9 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
   let tab: BookTab = 'send';
   let kind: RouteKindId = 'richest';
   let choice: BookChoice = { origin: null, chosen: null, lit: null };
+  // A proposal belongs to Send. Keep it when inspecting another page, but
+  // never draw it as a running route or let it intercept a post's town press.
+  let draft: BookChoice | null = null;
   /** A line about the last press: sent, cancelled, or why a town cannot be reached. */
   let said: { text: string; wanting: boolean } | null = null;
   /** True until the first paint of an opening, which picks the default route. */
@@ -1467,7 +1473,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
 
   function build(): void {
     if (room !== null) return;
-    chart = createCaravanChart({ onTown: pressTown });
+    chart = (options.createChart ?? createCaravanChart)({ onTown: pressTown });
     room = element('div', 'cv-room');
     book = element('aside', 'cv-book');
     book.setAttribute('aria-label', 'Route book');
@@ -1621,6 +1627,10 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       node.dataset.key = `tab:${entry.id}`;
       if (entry.count !== undefined) node.append(element('b', 'cv-num', figure(entry.count)));
       node.addEventListener('click', () => {
+        if (tab !== entry.id) {
+          if (tab === 'send') draft = choice;
+          choice = entry.id === 'send' && draft !== null ? draft : { origin: null, chosen: null, lit: null };
+        }
         tab = entry.id;
         said = null;
         draw();
@@ -2292,6 +2302,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       tab = 'send';
       kind = 'richest';
       choice = { origin: null, chosen: null, lit: null };
+      draft = null;
       said = null;
     },
     draw,
@@ -2299,6 +2310,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     onClose: () => {
       painted = null;
       said = null;
+      options.onClose?.();
     },
     onDispose: () => {
       chart?.dispose();

@@ -1,0 +1,254 @@
+/* Use the live HUD's button kit, palette and responsive type scale. */
+@import '../../src/style.css';
+
+body {
+  background: var(--lampblack);
+  color: var(--parchment);
+}
+#chamber,
+#finish,
+main,
+#seats,
+#marks {
+  position: absolute;
+  inset: 0;
+}
+#chamber {
+  width: 100%;
+  height: 100%;
+}
+#finish,
+main {
+  pointer-events: none;
+}
+#finish {
+  background:
+    linear-gradient(to top, #0e1a4299, transparent 21%),
+    radial-gradient(ellipse at 50% 44%, transparent 52%, #0c0d2826 79%, #10133788 109%);
+}
+#finish::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--grain);
+  opacity: 0.105;
+  mix-blend-mode: overlay;
+}
+main {
+  user-select: none;
+  -webkit-user-select: none;
+}
+main::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: radial-gradient(ellipse 44% 81% at 50% 74%, #0b102ada, #11153587 68%, transparent 100%);
+}
+main [hidden] {
+  display: none !important;
+}
+button {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+main .btn {
+  flex: none;
+  min-height: 36px;
+  padding: 7px 14px;
+  font-size: var(--size-ui);
+}
+main button:focus-visible {
+  outline: 2px solid var(--parchment);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+header {
+  position: absolute;
+  z-index: 1;
+  inset: clamp(12px, 2.4vh, 24px) clamp(12px, 1.75vw, 28px) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.age,
+#switch {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--size-ui);
+}
+.age {
+  min-height: 36px;
+  padding: 7px 14px;
+  background: var(--ink);
+  color: var(--parchment);
+  border-radius: var(--paper-radius);
+}
+.age span,
+#switch .count {
+  padding-left: 12px;
+  border-left: 1px solid var(--on-ink-line);
+}
+#switch .count {
+  border-color: var(--edge);
+}
+.count,
+.age span {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+#detail {
+  position: absolute;
+  inset: auto 3% 3.5%;
+  display: flex;
+  gap: clamp(16px, 2.6vw, 40px);
+  align-items: center;
+  justify-content: center;
+}
+.summary {
+  text-shadow: 0 1px 4px #080d25;
+}
+#metric {
+  font: 500 clamp(18px, 2.4vh, 25px)/1.2 var(--face-name);
+}
+#metric .count {
+  font-size: 0.89em;
+  font-weight: 600;
+}
+#detail.simple #metric {
+  font: italic clamp(20px, 2.65vh, 29px)/1.2 var(--face-display);
+}
+#note {
+  display: block;
+  margin-bottom: 3px;
+  color: #f5cf88;
+  font-size: var(--size-ui);
+  font-weight: 600;
+}
+#desc {
+  font: 500 clamp(13px, 1.55vh, 16px)/1.35 var(--face-ui);
+  margin-top: 4px;
+}
+#note:empty,
+#desc:empty,
+#switch .count:empty {
+  display: none;
+}
+#commit {
+  padding: 10px 24px;
+  min-height: 44px;
+  font-size: var(--size-body);
+}
+#seats button,
+#marks button:not(.btn) {
+  position: absolute;
+  background: none;
+  border: 0;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+  border-radius: var(--paper-radius);
+  padding: 0;
+}
+#seats button:focus-visible,
+#marks button:not(.btn):focus-visible {
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.compact #marks {
+  inset: auto 4% 21%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.compact #marks .btn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px;
+}
+.compact #marks [aria-pressed='false'] {
+  background: #233052;
+  border-color: #8c92a4;
+  color: var(--parchment);
+}
+#compact {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(21% + 50px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ink);
+  border-radius: var(--paper-radius);
+  font: 600 var(--size-body) var(--face-ui);
+}
+#compact button {
+  background: none;
+  border: 0;
+  color: var(--parchment);
+  min-width: 44px;
+  min-height: 42px;
+  font: 22px/1 var(--face-ui);
+}
+@media (max-aspect-ratio: 108/100) {
+  #finish {
+    background: linear-gradient(#111b4188, transparent 28%, transparent 55%, #0c1436 85%);
+  }
+  main::before {
+    height: 30%;
+    background: linear-gradient(transparent, #101530bd);
+  }
+  #detail {
+    bottom: 4%;
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+  #detail.dealing {
+    bottom: 3%;
+    gap: 10px;
+  }
+  .age,
+  #switch {
+    gap: 8px;
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .age span,
+  #switch .count {
+    padding-left: 8px;
+  }
+}
+@media (max-height: 690px) and (max-aspect-ratio: 108/100) {
+  #detail.dealing {
+    bottom: 1.8%;
+    gap: 6px;
+  }
+  .compact #marks {
+    bottom: 23%;
+  }
+  #compact {
+    bottom: calc(23% + 48px);
+  }
+}
+@media (max-height: 620px) {
+  #detail {
+    bottom: 2%;
+    gap: 12px;
+  }
+  #note,
+  #desc {
+    font-size: 12px;
+    margin: 0;
+  }
+  #detail #metric {
+    font-size: 16px;
+  }
+  #commit {
+    min-height: 36px;
+    padding: 6px 14px;
+  }
+}
