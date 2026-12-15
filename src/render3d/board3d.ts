@@ -75,7 +75,6 @@ import {
   YIELD_KEYS,
   type YieldKey,
   badgeCellRect,
-  badgeRimInnerFraction,
   tileIconRect,
 } from './badges3d';
 import { hashDisc, hashSigned, hashUnit } from './hash';
@@ -120,7 +119,6 @@ import {
   crystalCluster,
   customsVane,
   customsWarehouse,
-  discRing,
   dyeVats,
   fenceRing,
   fishFin,
@@ -813,10 +811,7 @@ function buildSiteProps(): Record<SiteKind, BufferGeometry> {
  * single `InstancedMesh` and all thirteen kinds share one texture and one
  * material. See `atlasDecal` for why these lie in xz where a badge stands in xy.
  *
- * The resource cells are *not* here. They used to be — a flat roundel printed on
- * the face beside the yield stacks — and they stood up (`buildResourceMarkers`),
- * which left the decal form with no reader at all. A plane is baked into a
- * geometry's vertices, so a mark that changed plane changed builder.
+ * Resource tokens have their own cells in the same ground plane.
  */
 function buildIconDecals(): {
   yields: Record<YieldKey, BufferGeometry>;
@@ -846,30 +841,7 @@ function buildIconDecals(): {
   };
 }
 
-/**
- * The same twelve resource cells again, *standing up*.
- *
- * A resource marker is a class badge one plane down: an upright quad turned to
- * the fixed camera and floated over the hex on a pin, rather than a decal lying
- * on the face. So it is built with `atlasQuad` — the badge's own builder —
- * against the *tile* atlas's rectangles, which is the whole of the sharing: one
- * texture, one atlas layout, two planes.
- *
- * The flat builder keeps the yield glyphs and the numerals, which still lie on
- * the ground; only the roundels stood up, and they took their twelve geometries
- * with them rather than growing twelve more. Reusing the decals was never
- * available: a plane's orientation is baked into its vertices.
- */
-/**
- * The twelve charges, standing up: `buildResourceMarkers` with a different set
- * of atlas rectangles, and nothing else different at all.
- *
- * Written as its own function rather than folded into that one because the two
- * are keyed by different id spaces and a `Record<ResourceId | HeraldryId, …>`
- * would be a table with no total reader. `CHARGE_CELLS` is asked rather than
- * `HERALDRY_IDS` for `buildSiteMarkers`' reason: the atlas's own cell list is
- * the authority on what has a rectangle.
- */
+/** Each heraldic charge uses its own camera-facing atlas cell. */
 function buildChargeMarkers(): Record<HeraldryId, BufferGeometry> {
   const out: Partial<Record<HeraldryId, BufferGeometry>> = {};
   for (const id of CHARGE_CELLS) {
@@ -915,17 +887,12 @@ function buildResourceMarkers(): Record<ResourceId, BufferGeometry> {
   const out: Partial<Record<ResourceId, BufferGeometry>> = {};
   for (const id of RESOURCE_IDS) {
     const rect = tileIconRect({ set: 'resource', id });
-    out[id] = atlasQuad(rect.u0, rect.v0, rect.u1, rect.v1);
+    out[id] = atlasDecal(rect.u0, rect.v0, rect.u1, rect.v1);
   }
   return out as Record<ResourceId, BufferGeometry>;
 }
 
-/**
- * The two site cells, standing up: the same builder, the same atlas, one more
- * set of rectangles. See `buildResourceMarkers` — nothing here is different
- * except which cells are asked for, which is the whole benefit of the sets
- * sharing one texture.
- */
+/** Discovery sites still use upright pins. */
 function buildSiteMarkers(): Record<DiscoveryKind, BufferGeometry> {
   const out: Partial<Record<DiscoveryKind, BufferGeometry>> = {};
   for (const id of SITE_MARK_CELLS) {
@@ -949,14 +916,7 @@ function buildSettleMarkers(): Record<SettleMarkId, BufferGeometry> {
   return out as Record<SettleMarkId, BufferGeometry>;
 }
 
-/**
- * The ten numeral cells again, *standing up* — the same trick
- * `buildResourceMarkers` plays, one set over. This is what the worker's charge
- * badge (`pieces.ts`) is built from: a small camera-facing digit at a badge's
- * corner is a token standing in the diorama, not a mark lying on the ground, so
- * the flat decals `buildIconDecals` keeps for the lens cannot be reused any more
- * than the resource decals could — see that function's own docblock.
- */
+/** Worker counts face the camera with the pennon. */
 function buildNumeralMarkers(): BufferGeometry[] {
   return NUMERAL_CELLS.map((digit) => {
     const rect = tileIconRect({ set: 'numeral', id: digit });
@@ -1030,9 +990,7 @@ export class BoardGeometry {
    * ring of player colour that goes round every one of them. See `badges3d.ts`.
    */
   readonly badgeIcons: Record<BadgeClass, BufferGeometry>;
-  readonly badgeRim: BufferGeometry;
-  /** The second ring of a unit's badge, in the seat's trim: thinner than the rim and drawn just inside it (`visualTest.pins.badgeTrim` is its width as a share of its own radius). */
-  readonly badgeTrim: BufferGeometry;
+  readonly badgeField: BufferGeometry;
   /** City shapes: the houses of the town and the pole its banner flies from. */
   readonly houseBody: BufferGeometry;
   readonly houseRoof: BufferGeometry;
@@ -1160,21 +1118,10 @@ export class BoardGeometry {
    * `medallionGeometry` in `overlays.ts`).
    */
   readonly medallions: BufferGeometry[];
-  /**
-   * The standing form of the same twelve roundels — an upright quad turned to
-   * the camera — and the one pin every marker is planted on. See
-   * `buildResourceMarkers` and `addResourceMarkers` in `lens3d.ts`.
-   */
+  /** Resource tokens lie flat at the foot of their hex. */
   readonly resourceMarkers: Record<ResourceId, BufferGeometry>;
   readonly resourceStem: BufferGeometry;
-  /**
-   * The same standing quad again, for the two **discovery site** marks — a ruin
-   * and a village — so a site says what it is at a glance the way a resource
-   * does. Planted on `resourceStem`, the one pin on the board, and drawn by
-   * `sites3d.ts` rather than by the lens: a site marker is not a switch the
-   * player turns on, it is part of the site, and prop and pin have to leave the
-   * board together the turn somebody claims it.
-   */
+  /** Discovery sites keep their upright signs until the site is claimed. */
   readonly siteMarkers: Record<DiscoveryKind, BufferGeometry>;
   /**
    * And once more for the **settle marks** — the staked pennant the settler lens
@@ -1286,8 +1233,7 @@ export class BoardGeometry {
     this.floodWash = hexDecal(BOARD.hexRadius * DECOR.floodplain.scale);
     this.pieces = buildUnitPieces();
     this.badgeIcons = buildBadgeQuads();
-    this.badgeRim = discRing(badgeRimInnerFraction(), VIEW3D.badges.rimSegments);
-    this.badgeTrim = discRing(1 - Math.max(.01, VIEW3D.visualTest.pins.badgeTrim), VIEW3D.badges.rimSegments * 2);
+    this.badgeField = new PlaneGeometry(1, 1);
     this.houseBody = cityHouseBody(CITY.house);
     this.houseRoof = cityHouseRoof(CITY.house);
     this.houseGableRoof = cityGableRoof({ ...CITY.house, ...CITY.gable });
@@ -1386,8 +1332,7 @@ export class BoardGeometry {
     this.floodWash.dispose();
     for (const piece of Object.values(this.pieces)) piece.geometry.dispose();
     for (const quad of Object.values(this.badgeIcons)) quad.dispose();
-    this.badgeRim.dispose();
-    this.badgeTrim.dispose();
+    this.badgeField.dispose();
     this.houseBody.dispose();
     this.houseRoof.dispose();
     this.houseGableRoof.dispose();

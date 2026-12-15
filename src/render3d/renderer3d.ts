@@ -65,6 +65,7 @@ import type { GameState, Unit } from '../sim/state';
 import { HIDDEN, isVisibleTo } from '../sim/visibility';
 // A piece's rank (batch WC3), for the boss the walking copy's badge carries.
 import { rankOf } from '../sim/ranks';
+import { isBuilder } from '../sim/improvements';
 import { layerVisibility, type LayerVisibility } from './layerVisibility';
 import { canvasAttributes, drawingBufferRatio, watchPixelRatio } from './canvasSetup';
 import type {
@@ -127,6 +128,8 @@ import { SiteLayer, seatSeesKind, signSites } from './sites3d';
 import {
   UnitLayer,
   badgeAnchors,
+  chargeDigit,
+  pennonStyle,
   buildBadge,
   buildHpBar,
   buildSpriteUnit,
@@ -946,7 +949,7 @@ export class Renderer3D implements MapView {
   async warmTextures(): Promise<void> {
     const frame = (): Promise<void> => new Promise(resolve => { requestAnimationFrame(() => resolve()); });
     for (const texture of [
-      this.badges?.material.map, this.badges?.wildMaterial.map,
+      this.badges?.material.map,
       this.icons?.material.map, this.paintedLook?.materials.mergedLand.bumpMap,
     ]) {
       if (!this.running) return;
@@ -2219,7 +2222,6 @@ export class Renderer3D implements MapView {
       // earliest moment it can be made: it costs the same wherever it happens,
       // and here it happens while the painted assets are still downloading.
       this.warmTexture(badges.material.map);
-      this.warmTexture(badges.wildMaterial.map);
       this.rebuildUnits();
       this.invalidate();
     });
@@ -3860,30 +3862,21 @@ export class Renderer3D implements MapView {
     group.userData.unitVisual = true;
     const visualHeight = painted?.height ?? unitVisualHeight(unit.type, this.sprites);
 
-    /**
-     * The walker's own badge, or null while the atlas is still rasterising.
-     *
-     * Built fresh per wrap copy rather than cloned, because a badge is two
-     * meshes and three of them is six draws for the fraction of a second a unit
-     * is in flight — against the alternative of teaching the instanced badge
-     * buckets to move, which is the thing hiding-and-respawning exists to avoid.
-     */
-    // The rank boss travels with the badge (batch WC3), so a Veteran keeps its
-    // chevron for the length of a march. Nothing while the tile atlas is still
-    // rasterising, exactly as the resting boss waits for it.
+    const style = pennonStyle(this.state, unit, this.fogSeat);
+    const charge = this.icons && isBuilder(unit) ? { digit: chargeDigit(unit), icons: this.icons } : null;
     const rank = rankOf(unit);
     const rankBoss = rank !== null && this.icons !== null ? { id: rank, icons: this.icons } : null;
     const badgeFor = (): Group | null =>
       this.badges && this.unitBadgesVisible !== false
         ? buildBadge(
             this.geometry,
-            this.materials,
             this.badges,
             badgeClassFor(unit.type),
-            color,
+            style,
             faceCamera,
             visualHeight,
             rankBoss,
+            charge,
           )
         : null;
 

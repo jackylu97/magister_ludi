@@ -134,7 +134,7 @@ describe('unit motion uses the resting art and pigments', () => {
     cleanup.push(() => material.dispose());
     Object.assign(f.runtime, {
       units: f.layer, icons: null, selectedUnitId: null, unitBadgesVisible: true,
-      badges: { material, wildMaterial: material, materialFor: () => material },
+      badges: { material, wildMaterial: material, fieldFor: () => material, materialFor: () => material },
       animations: { activeUnits: () => [] },
       skipAnimations: () => f.runtime.clearWalkers(), invalidate: () => undefined,
     });
@@ -162,7 +162,7 @@ describe('unit motion uses the resting art and pigments', () => {
     const material = new MeshBasicMaterial();
     cleanup.push(() => material.dispose());
     Object.assign(f.runtime, {
-      animations, units: f.layer, badges: {material, wildMaterial: material, materialFor: () => material},
+      animations, units: f.layer, badges: {material, wildMaterial: material, fieldFor: () => material, materialFor: () => material},
       lensView: {yields: false},
       projectPoint: (p: {x: number; z: number}) => ({x: p.x * 100, y: p.z * 100}),
       badgeRimOffset: () => ({x: .2, y: 0, z: 0}),

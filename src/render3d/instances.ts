@@ -535,7 +535,7 @@ export class InstanceCollector {
     const order = options.order ?? null;
     const opacity = options.opacity ?? 1;
     const vertexColors = options.vertexColors ?? false;
-    const dynamicTint = !custom && options.dynamicTint === true;
+    const dynamicTint = options.dynamicTint === true;
 
     let id = this.geometryIds.get(geometry);
     if (id === undefined) {
@@ -586,9 +586,8 @@ export class InstanceCollector {
       this.buckets.set(key, bucket);
     }
 
-    // A printed bucket is never tinted — see `Bucket.material`, and `tinted`
-    // above. A caller that asks anyway gets the print, not a multiplied print.
-    const tint = (custom ? null : options.tint) ?? NO_TINT;
+    // Only a material that opts in (the pennon cloth) takes a selection tint.
+    const tint = (custom && !dynamicTint ? null : options.tint) ?? NO_TINT;
     if (tint !== NO_TINT) bucket.tinted = true;
 
     const start = bucket.matrices.length;

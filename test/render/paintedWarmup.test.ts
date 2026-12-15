@@ -58,11 +58,11 @@ function fixture(parts: Record<string, unknown> = {}) {
 }
 
 function atlases() {
-  const badge = loaded(), wild = loaded(), icons = loaded(), grain = loaded();
+  const badge = loaded(), icons = loaded(), grain = loaded();
   return {
-    textures: { badge, wild, icons, grain },
+    textures: { badge, icons, grain },
     parts: {
-      badges: { material: { map: badge }, wildMaterial: { map: wild } },
+      badges: { material: { map: badge } },
       icons: { material: { map: icons } },
       paintedLook: { materials: { mergedLand: { bumpMap: grain } } },
     },
@@ -75,11 +75,11 @@ describe('the GPU warm-up before the first frame', () => {
     const { renderer, initTexture } = fixture(parts);
     await renderer.warmTextures();
     expect(initTexture.mock.calls.map(([texture]) => texture)).toEqual([
-      textures.badge, textures.wild, textures.icons, textures.grain,
+      textures.badge, textures.icons, textures.grain,
     ]);
     // A second pass is the whole point of the register: nothing crosses twice.
     await renderer.warmTextures();
-    expect(initTexture).toHaveBeenCalledTimes(4);
+    expect(initTexture).toHaveBeenCalledTimes(3);
   });
 
   it('skips a texture that has not arrived, so it uploads on the frame that draws it', async () => {
@@ -149,7 +149,6 @@ describe('where the warm-up sits in the boot', () => {
 
   it('warms an atlas the moment it rasterises, however late that is', () => {
     expect(source).toContain('this.warmTexture(badges.material.map);');
-    expect(source).toContain('this.warmTexture(badges.wildMaterial.map);');
     expect(source).toContain('this.warmTexture(icons.material.map);');
   });
 });

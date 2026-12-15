@@ -1,88 +1,16 @@
 /**
- * The floating unit badges: the parchment roundel that says which unit this is.
+ * A unit pennon combines a field in the leader's two colors with a symbol
+ * from a shared white atlas. Selection changes only the field's instance tint.
+ * Both layers draw after selection rings and respect terrain depth.
  *
- * Why they exist
- * --------------
- * The board used to carve one miniature per unit type — fifteen of them, each
- * genuinely different in the hand. At game zoom a piece is about forty pixels
- * tall and a swordsman, a longswordsman and a pikeman are three tokens with
- * three slightly different slivers of metal. The differences were real and
- * nobody could use them. So the sculpts collapsed onto eight *model classes*
- * (`ModelClass` in `src/sim/unitData.ts`) chosen to be told apart from across
- * the table — foot, bow, horse, machine — and the exact type moved up into a tag
- * floating over the piece. That is the Civ convention, and it works for the
- * reason it always worked: the silhouette carries "what kind of thing", the tag
- * carries "which one", and only the tag has to survive being small.
- *
- * What a badge is made of
- * -----------------------
- * Two objects, not one, and the split is the whole implementation:
- *
- *   the disc   one quad carrying one cell of a texture atlas — a parchment
- *              roundel with the class icon inked on it. The atlas is built at
- *              load by drawing filled silhouettes into a
- *              canvas larger than the visible badge, so it stays crisp on
- *              a retina panel and mipmaps cleanly when the board is zoomed out.
- *              Alpha-tested: a badge writes depth like the piece it names, and
- *              every pixel that survives the cutout is fully opaque.
- *   the rim    a flat annulus (`discRing` in `geometry.ts`) in the *player's*
- *              colour. Geometry rather than more texture, because it is the one
- *              part that changes per player. The rims share a draw and use
- *              instance colours, so selecting a unit only changes its rim.
- *
- * The parchment reaches a little way under the rim (`paperOverlap`), so the
- * disc's antialiased edge is covered by an opaque band rather than fringing
- * against whatever is behind it.
- *
- * Draw cost is flat in the number of units: one instanced draw per badge class
- * standing on the board (sharing one material and one texture per style)
- * plus one bucket for the rims. Each bucket has one mesh per wrap copy.
- *
- * In the world, but not under the interface
- * -----------------------------------------
- * Badges are depth-tested like everything else on the board, and deliberately
- * *not* given the `onTop` treatment the HP bars and route dots get. A tag is a
- * thing standing in the diorama: a unit hidden behind a mountain must have its
- * badge hidden behind the same mountain, or the board grows a field of markers
- * hovering over a ridge with nothing under them. Clearing the sculpt's own head
- * is done by lifting the badge (`badges.lift`), not by cheating the depth test.
- *
- * What they *are* given is a late draw order (`RENDER_ORDER.badge`), and the two
- * are not the same thing. The hover and selection rings ignore depth entirely
- * and are drawn after the board, which meant they painted straight over the tags
- * of the units they were drawn around — the ring is a mark on the ground *under*
- * a piece, so having it wipe out the piece's name was the wrong reading of
- * "nothing may hide a ring". A badge now draws after the rings and still tests
- * depth against the terrain, which is both properties at once; the flag that
- * buys it is `transparent`, because a draw order only means anything in the pass
- * three sorts by it (see `badgeDiscFlags`).
- *
- * The second atlas: what is printed on a tile
- * -------------------------------------------
- * The same machinery, one plane down. `TileIcons` (below) rasterises every
- * resource mark, the six yield glyphs and ten numerals into a second atlas,
- * and the lens layer prints them flat on the ground. They share this file with
- * the badges rather than living in one of their own because they are the same
- * *system* — a roundel, an ink mark, one grid, one stroke language, one cell
- * layout — and splitting them would have meant two copies of the layout
- * arithmetic that decides texture coordinates.
- *
- * What differs is only what a mark is *for*, and the tile atlas now serves both
- * answers. A yield glyph names what the ground *makes*: it lies on the face like
- * every other decal, with the depth test off, because a readout may not be
- * swallowed by the hill it is printed behind. A resource roundel names what is
- * *on* the ground, which is a thing rather than a number — so it stands up on a
- * pin over its hex and is drawn exactly like a unit badge, depth test and all
- * (see `TileIcons.standingMaterial` and `addResourceMarkers` in `lens3d.ts`).
- * One texture, one cell layout, two materials.
- *
- * Everything except `UnitBadges`, `TileIcons` and the cell painters is pure
- * arithmetic on the data, which is what `test/badges3d.test.ts` checks; the
- * exceptions need a canvas and are exercised by the browser.
+ * TileIcons holds a second atlas for the ground tokens, yields, and other
+ * board marks. Discovery signs and worker counts face the camera. Resource
+ * tokens lie on the ground, with room for the yields above them.
  */
 
 import {
   CanvasTexture,
+  Color,
   DoubleSide,
   LinearFilter,
   MeshBasicMaterial,
@@ -104,7 +32,6 @@ import {
   MARK_STROKE,
   type MarkPath,
   RESOURCE_MARK_BOX,
-  RESOURCE_MARK_SCALE,
   RESOURCE_MARK_STROKE,
   resourceMark,
 } from '../art/resourceMarks';
@@ -1068,63 +995,64 @@ function paintMarkPaths(
   context.restore();
 }
 
-/**
- * Paints one resource's roundel: paper and rim shaped by its `ResourceKind`
- * (`ICONS.resourceKinds`), then the drawn mark on top of both.
- *
- * The kind differentiation is a *fill and a stroke of one traced path*, both
- * baked into the atlas at load — see the trap in `CLAUDE.md` this follows:
- * nothing about a printed atlas cell can be tinted or re-shaped per instance
- * once it is drawn, so bonus, strategic and luxury have to look different in
- * the canvas or they cannot look different on the board at all.
- *
- * A resource with no drawn mark falls through to `fallbackGlyph` — the row's
- * `emoji`, printed on the roundel exactly as it always was. Nothing in
- * `data/resources.json` takes that path today; it is there so that a row
- * installed at runtime still *names* its find, provisionally and obviously,
- * until somebody draws it a mark.
- */
-function drawResourceCell(
-  context: CanvasRenderingContext2D,
-  index: number,
-  layout: AtlasLayout,
-  id: ResourceId,
-  fallbackGlyph?: string,
-): void {
-  const center = paintMarkerPaper(
-    context,
-    index,
-    layout,
-    ICONS.resourceKinds[resourceDef(id).kind],
-  );
+export const resourceTokens = {
+  bonus: { ink: '#244537', paper: '#fff2c9', shade: '#637251', outline: 'M50 5A45 45 0 1 1 49.999 5Z' },
+  strategic: {
+    ink: '#732f1f',
+    paper: '#ffdfae',
+    shade: '#a65b35',
+    outline: 'M29 6H71L94 29V71L71 94H29L6 71V29Z',
+  },
+  luxury: {
+    ink: '#432452',
+    paper: '#fff0d8',
+    shade: '#88627c',
+    outline:
+      'M35 14Q50 -4 65 14Q90 10 86 35Q104 50 86 65Q90 90 65 86Q50 104 35 86Q10 90 14 65Q-4 50 14 35Q10 10 35 14Z',
+  },
+};
 
+// The token lies on the ground. A vertical lip projects toward the near
+// edge by height * cos(pitch), while ground depth projects by sin(pitch).
+const pitch = (VIEW3D.camera.elevation * Math.PI) / 180;
+const halfLip = 3.5 / Math.tan(pitch);
+/** Bake the edge and the face into one atlas cell so each resource takes one pass. */
+export function drawResourceToken(context: CanvasRenderingContext2D, id: ResourceId): void {
+  const { outline, shade, ink } = resourceTokens[resourceDef(id).kind];
+  const paper = new Path2D(outline);
+  context.save();
+  context.lineJoin = 'round';
+  context.translate(1, 1);
+  context.scale(0.98, 0.98);
+  context.translate(0, halfLip);
+  context.fillStyle = shade;
+  context.strokeStyle = '#241a20';
+  context.lineWidth = 3;
+  context.fill(paper);
+  context.stroke(paper);
+  context.translate(0, -2 * halfLip);
+  context.fillStyle = '#fff2d4';
+  context.strokeStyle = ink;
+  context.lineWidth = 3.5;
+  context.fill(paper);
+  context.stroke(paper);
+  // Keep the paper in perspective and compensate the symbol for foreshortening.
+  context.translate(50, 50);
+  context.scale(Math.sin(pitch), 1);
   const mark = resourceMark(id);
-  if (mark === null) {
-    paintCellMark(
-      context,
-      null,
-      center,
-      layout.cell,
-      ICONS.inkColor,
-      ICONS.iconScale,
-      fallbackGlyph,
-    );
-    return;
-  }
-  // The shield tapers near its point. Lift the drawing slightly to keep
-  // the lower corners of the silhouette inside the frame.
-  const pinMarks = VIEW3D.visualTest.northStar ? VIEW3D.visualTest.pins : null;
-  const onShield = !!pinMarks?.shield && ICONS.resourceKinds[resourceDef(id).kind].shape === 'shield';
-  const markScale = pinMarks ? pinMarks.markScale * (onShield ? pinMarks.shieldMarkScale : 1) : 1;
-  paintMarkPaths(
-    context,
-    mark,
-    onShield ? { ...center, y: center.y - pinMarks!.shieldMarkLift * layout.cell } : center,
-    Math.max(1, RESOURCE_MARK_SCALE * ICONS.iconScale * layout.cell * markScale),
-    ICONS.inkColor,
-    RESOURCE_MARK_BOX,
-    RESOURCE_MARK_STROKE,
-  );
+  const color = parseInt(ink.slice(1), 16);
+  if (mark) paintMarkPaths(context, mark, { x: 0, y: 0 }, 78, color, RESOURCE_MARK_BOX, RESOURCE_MARK_STROKE);
+  else paintCellMark(context, null, { x: 0, y: 0 }, 100, color, ICONS.iconScale, resourceDef(id).emoji);
+  context.restore();
+}
+
+function drawResourceCell(context: CanvasRenderingContext2D, index: number, layout: AtlasLayout, id: ResourceId): void {
+  const { x, y } = badgeCellOrigin(index, layout);
+  context.save();
+  context.translate(x, y);
+  context.scale(layout.cell / 100, layout.cell / 100);
+  drawResourceToken(context, id);
+  context.restore();
 }
 
 /**
@@ -1887,7 +1815,7 @@ function drawMedallionCell(
  * The flags that put a *flat* tile icon — a yield glyph, its numeral — above
  * everything printed on the hex it stands on.
  *
- * Exported for the reason `badgeDiscFlags` is: the material needs a canvas, and
+ * Exported for the reason `pennonFlags` is: the material needs a canvas, and
  * these four are the whole of the behaviour.
  *
  *   `transparent`  the fix, and the one that reads as a formality until it is
@@ -1949,6 +1877,8 @@ export class TileIcons {
    * that use each one were never in the same bucket anyway.
    */
   readonly standingMaterial: MeshBasicMaterial;
+  /** Use the antialiased edge of the stamp on the ground. */
+  readonly tokenMaterial: MeshBasicMaterial;
   /**
    * The flat material again at reduced strength, one entry per opacity anybody
    * has asked for. See `flatMaterialAt`.
@@ -1967,6 +1897,8 @@ export class TileIcons {
       forceSinglePass: true,
       toneMapped: false,
     });
+    this.tokenMaterial = this.material.clone();
+    this.tokenMaterial.alphaTest = 0.04;
     this.standingMaterial = new MeshBasicMaterial({
       map: texture,
       transparent: false,
@@ -2018,6 +1950,7 @@ export class TileIcons {
   dispose(): void {
     this.material.dispose();
     this.standingMaterial.dispose();
+    this.tokenMaterial.dispose();
     for (const material of this.faded.values()) material.dispose();
     this.faded.clear();
     this.texture.dispose();
@@ -2111,7 +2044,7 @@ export class TileIcons {
         return;
       }
       if (cell.set === 'resource') {
-        drawResourceCell(context, index, layout, cell.id, resourceDef(cell.id).emoji);
+        drawResourceCell(context, index, layout, cell.id);
         return;
       }
       if (cell.set === 'site') {
@@ -2166,62 +2099,93 @@ export class TileIcons {
 /**
  * Draw badges after selection marks. Keep depth testing and writing so
  * mountains can hide badges and the nearer badge wins when two overlap.
- * Barbarian badges have no inner trim to cover a stepped edge. Blend the
- * atlas edge over the rim and discard empty pixels before they write depth.
+ * Discard only empty texels so the pennon edges and symbols stay smooth.
  */
-export function badgeDiscFlags(wild = false): {
-  transparent: boolean;
-  alphaTest: number;
-  alphaToCoverage: boolean;
-  depthTest: boolean;
-  depthWrite: boolean;
-} {
+export function pennonFlags() {
   return {
     transparent: true,
-    alphaTest: wild ? 0.01 : BADGE.alphaTest,
-    alphaToCoverage: !wild && !!VIEW3D.visualTest.northStar && VIEW3D.visualTest.pins.smooth,
+    alphaTest: 0.01,
+    alphaToCoverage: false,
     depthTest: true,
     depthWrite: true,
   };
 }
 
+export interface PennonStyle {
+  primary: number;
+  secondary: number;
+  own: boolean;
+  wild: boolean;
+  spent: boolean;
+}
+
+export const WILD_PENNON = { field: 0x0b090d, ink: 0xff403e };
+
+/** Compare the two available inks in linear light. */
+export function pennonInk(primary: number): number {
+  const { r, g, b } = new Color(primary);
+  const luminance = r * 0.2126 + g * 0.7152 + b * 0.0722 + 0.05;
+  return 1.05 / luminance > luminance / 0.054 ? 0xffffff : 0x090713;
+}
+
+/** A 100-unit square shared by the board, the gallery and the preview. */
+export function paintPennon(ctx: CanvasRenderingContext2D, style: PennonStyle): void {
+  const { own, wild, primary, secondary, spent } = style;
+  const path = new Path2D(wild ? 'M16 9L84 6V92L68 76L50 94L32 76L16 92Z'
+    : own ? 'M17 6H83V94L50 82L17 94Z' : 'M17 6H83V81L50 94L17 81Z');
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = cssHex(wild ? WILD_PENNON.field : primary);
+  ctx.fill(path);
+  ctx.strokeStyle = wild ? cssHex(WILD_PENNON.field) : '#241a20';
+  ctx.lineWidth = wild || own ? 10 : 6;
+  ctx.stroke(path);
+  if (wild || own) {
+    ctx.strokeStyle = wild ? cssHex(WILD_PENNON.ink) : '#fff4cf';
+    ctx.lineWidth = wild ? 6 : 5;
+    ctx.stroke(path);
+  }
+  if (!wild) {
+    ctx.fillStyle = cssHex(secondary);
+    ctx.fill(new Path2D(own ? 'M20 76L50 66L80 76V90L50 79L20 90Z' : 'M20 63L50 74L80 63V79L50 91L20 79Z'));
+    if (spent) {
+      ctx.fillStyle = '#211b2960';
+      ctx.fill(path);
+    }
+  }
+  ctx.restore();
+}
+
 /**
- * Both atlases share the same layout. Textured instances cannot be tinted,
- * so barbarian badges need their own print with light ink on red.
+ * Each seat needs only a single square of cloth per state. All 70 symbols
+ * share one white atlas. Their materials supply the contrasting ink.
  */
 export class UnitBadges {
-  private readonly texture: CanvasTexture;
-  private readonly wildTexture: CanvasTexture;
+  private readonly fields = new Map<string, MeshBasicMaterial>();
   readonly material: MeshBasicMaterial;
   readonly wildMaterial: MeshBasicMaterial;
-  /**
-   * The nation's print again, drawn faint: the badge of a unit that has nothing
-   * left to do this turn (`badges.spentOpacity`). A second material over the
-   * same texture, because a printed bucket takes no tint for each instance.
-   * The cutout threshold is scaled by the same figure: three compares it with
-   * the alpha after the opacity is applied, so an unscaled threshold would cut
-   * the whole disc away.
-   */
-  readonly spentMaterial: MeshBasicMaterial;
+  private readonly dark: MeshBasicMaterial;
+  private readonly spent: MeshBasicMaterial;
+  private readonly spentDark: MeshBasicMaterial;
 
-  private constructor(texture: CanvasTexture, wildTexture: CanvasTexture) {
-    this.texture = texture;
-    this.wildTexture = wildTexture;
-    this.material = UnitBadges.discMaterial(texture);
-    this.wildMaterial = UnitBadges.discMaterial(wildTexture, true);
-    this.spentMaterial = UnitBadges.discMaterial(texture);
-    this.spentMaterial.opacity = BADGE.spentOpacity;
-    this.spentMaterial.alphaTest *= BADGE.spentOpacity;
-    // Alpha to coverage would turn the faint disc into a dither pattern.
-    this.spentMaterial.alphaToCoverage = false;
-    // The faint disc must not hide the rim behind it by depth alone.
-    this.spentMaterial.depthWrite = false;
+  private constructor(private readonly texture: CanvasTexture) {
+    const ink = (color: number, spent = false) => {
+      const material = UnitBadges.pennonMaterial(texture);
+      material.color.setHex(color);
+      if (spent) material.opacity = 0.54;
+      return material;
+    };
+    this.material = ink(0xffffff);
+    this.wildMaterial = ink(WILD_PENNON.ink);
+    this.dark = ink(0x090713);
+    this.spent = ink(0xffffff, true);
+    this.spentDark = ink(0x090713, true);
   }
 
-  private static discMaterial(map: CanvasTexture, wild = false): MeshBasicMaterial {
+  private static pennonMaterial(map: CanvasTexture): MeshBasicMaterial {
     return new MeshBasicMaterial({
       map,
-      ...badgeDiscFlags(wild),
+      ...pennonFlags(),
       // The camera is fixed in front of every badge, but a quad that vanished
       // because it ended up back-facing is a costly bug for two pixels of save.
       side: DoubleSide,
@@ -2233,52 +2197,57 @@ export class UnitBadges {
     });
   }
 
-  /**
-   * The material a piece of this seat's badges print with.
-   *
-   * The one question this class answers about *who*, and it takes the answer
-   * rather than the seat: the caller has already asked `isBarbarian`, which is
-   * the sim's register for the wild, and this file has no business re-deriving
-   * it from a colour or a name.
-   */
-  materialFor(wild: boolean, spent = false): MeshBasicMaterial {
-    if (wild) return this.wildMaterial;
-    return spent ? this.spentMaterial : this.material;
+  materialFor(style: PennonStyle): MeshBasicMaterial {
+    if (style.wild) return this.wildMaterial;
+    const dark = pennonInk(style.primary) !== 0xffffff;
+    if (style.spent) return dark ? this.spentDark : this.spent;
+    return dark ? this.dark : this.material;
+  }
+
+  fieldFor(style: PennonStyle): MeshBasicMaterial {
+    const key = style.wild ? 'wild' : [style.primary, style.secondary, style.own, style.spent].join('/');
+    const cached = this.fields.get(key);
+    if (cached) return cached;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = BADGE.atlasCell;
+    const ctx = canvas.getContext('2d')!;
+    ctx.scale(canvas.width / 100, canvas.height / 100);
+    paintPennon(ctx, style);
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    texture.anisotropy = 4;
+    const field = UnitBadges.pennonMaterial(texture);
+    this.fields.set(key, field);
+    return field;
   }
 
   dispose(): void {
-    this.material.dispose();
-    this.wildMaterial.dispose();
-    this.spentMaterial.dispose();
+    for (const material of this.fields.values()) {
+      material.map?.dispose();
+      material.dispose();
+    }
+    this.fields.clear();
+    for (const material of [this.material, this.wildMaterial, this.dark, this.spent, this.spentDark]) material.dispose();
     this.texture.dispose();
-    this.wildTexture.dispose();
   }
 
-  /** Print both styles once. All paths are available when the module loads. */
   static async load(): Promise<UnitBadges | null> {
     const layout = badgeAtlasSize();
-    const print = (style: BadgeInkStyle): CanvasTexture | null => {
-      const canvas = document.createElement('canvas');
-      canvas.width = layout.width;
-      canvas.height = layout.height;
-      const context = canvas.getContext('2d');
-      if (!context) return null;
-      BADGE_CELLS.forEach((cls, index) => {
-        drawUnitBadgeCell(context, cls, index, layout, style);
-      });
-      const texture = new CanvasTexture(canvas);
-      texture.colorSpace = SRGBColorSpace;
-      // Mipmaps so a badge does not crawl when the board is zoomed out; linear
-      // magnification so the ink stays soft rather than blocky when it is not.
-      texture.generateMipmaps = true;
-      texture.magFilter = LinearFilter;
-      texture.anisotropy = 4;
-      return texture;
-    };
-
-    const nation = print(nationBadgeStyle());
-    const wild = nation === null ? null : print(wildBadgeStyle());
-    if (nation === null || wild === null) return null;
-    return new UnitBadges(nation, wild);
+    const canvas = document.createElement('canvas');
+    canvas.width = layout.width;
+    canvas.height = layout.height;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    BADGE_CELLS.forEach((badge, index) => {
+      const { x, y } = badgeCellOrigin(index, layout);
+      paintMarkPaths(context, { paths: badgePaths(badge) },
+        { x: x + layout.cell / 2, y: y + layout.cell * 0.39 },
+        layout.cell * 0.52, 0xffffff, UNIT_BADGE_BOX, NAVAL_MARK_STROKE);
+    });
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    texture.magFilter = LinearFilter;
+    texture.anisotropy = 4;
+    return new UnitBadges(texture);
   }
 }

@@ -401,10 +401,9 @@ export class PiecesStage {
       if (this.badges && entry.badge) {
         const badge = buildBadge(
           this.geometry,
-          this.materials,
           this.badges,
           entry.badge,
-          this.color,
+          { primary: this.color, secondary: 0x2f2b32, wild: false, spent: false, own: true },
           faceCamera,
           height,
         );

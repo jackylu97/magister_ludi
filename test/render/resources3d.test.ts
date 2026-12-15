@@ -55,7 +55,7 @@ import { BELIEF_AXES } from '../../src/sim/religionData';
 import { cairnStack } from '../../src/render3d/geometry';
 import { cellCenter, tileTopY } from '../../src/render3d/layout';
 import { RENDER_ORDER } from '../../src/render3d/instances';
-import { LensLayer, yieldDiscWidth, yieldRowLayout } from '../../src/render3d/lens3d';
+import { LensLayer, resourceFoot, resourceYieldLayout, yieldDiscWidth, yieldRowLayout } from '../../src/render3d/lens3d';
 import { VIEW3D, resourcePropSpec } from '../../src/render3d/lookData';
 import { MaterialLibrary } from '../../src/render3d/toon';
 import { foundCityAt } from '../../src/sim/cities';
@@ -108,9 +108,7 @@ function materials(): MaterialLibrary {
 /** A stand-in for the icon atlas; see the note in `overlays3d.test.ts`. */
 const fakeIcons = {
   material: new MeshBasicMaterial({ depthTest: false, depthWrite: false }),
-  // The second material of the same atlas: the one the standing resource markers
-  // are drawn with. Left at three's defaults, because the two properties under
-  // test — a marker *does* test and write depth — are exactly those defaults.
+  tokenMaterial: new MeshBasicMaterial({ depthTest: false, depthWrite: false }),
   standingMaterial: new MeshBasicMaterial(),
 } as unknown as TileIcons;
 
@@ -909,9 +907,8 @@ describe('the resource markers', () => {
     const meshes = meshesFor(state, { resources: true });
     const roundel = meshes.find((mesh) => mesh.geometry === geometry.resourceMarkers.wheat)!;
     const centre = cellCenter(6, 4);
-    expect(instance(roundel).position.x).toBeCloseTo(centre.x - LENS.resourceMarkerOffsetX, 5);
-    // One marker, so one pin — the city's pin went with its roundel.
-    expect(meshes.filter((mesh) => mesh.geometry === geometry.resourceStem)).toHaveLength(1);
+    expect(instance(roundel).position.x).toBeCloseTo(centre.x, 5);
+    expect(meshes.some(mesh => mesh.geometry === geometry.resourceStem)).toBe(false);
     expect(roundel.count).toBe(3);
   });
 
@@ -978,160 +975,57 @@ describe('the resource markers', () => {
 
   // --- the shape of a marker ------------------------------------------------
 
-  describe('stands over its tile rather than lying on it', () => {
-    function markerOver(col: number, row: number, id: ResourceId = 'wine') {
+  describe('ground tokens', () => {
+    it.each(['wine', 'wheat', 'iron'] as const)('places %s at the foot of all three copies of a hill', id => {
       const state = flatState();
-      at(state, col, row).resource = id;
-      const meshes = meshesFor(state, { resources: true });
-      const roundel = meshes.find((mesh) => mesh.geometry === geometry.resourceMarkers[id]);
-      const stem = meshes.find((mesh) => mesh.geometry === geometry.resourceStem);
-      if (!roundel || !stem) throw new Error('the marker did not draw both of its halves');
-      return { state, roundel, stem, tile: at(state, col, row) };
-    }
-
-    it('floats the roundel a tunable lift above the tile face', () => {
-      const { roundel, tile } = markerOver(4, 4);
-      // Enough to clear the props growing under it, and asked of the data rather
-      // than of a number written here twice.
-      expect(LENS.resourceMarkerLift).toBeGreaterThan(0.4);
-      expect(instance(roundel).position.y).toBeCloseTo(
-        tileTopY(tile) + LENS.resourceMarkerLift,
-        5,
-      );
-    });
-
-    it('plants one pin per marker, from the face up to the roundel', () => {
-      const { roundel, stem, tile } = markerOver(4, 4);
-      // Three wrap copies of one marker, so three of each half — and the pin is
-      // *one* instanced draw whatever is on the board.
-      expect(roundel.count).toBe(3);
-      expect(stem.count).toBe(3);
-
-      const pin = instance(stem);
-      // Standing on the tile face…
-      expect(pin.position.y).toBeCloseTo(tileTopY(tile) + LENS.glyphLift, 5);
-      // …and exactly long enough to reach the roundel's centre, where the paper
-      // hides its top. Thin: a pin, not a post.
-      expect(pin.scale.y).toBeCloseTo(LENS.resourceMarkerLift, 5);
-      expect(pin.scale.x).toBeCloseTo(LENS.resourceStemRadius, 5);
-      expect(pin.scale.x).toBeLessThan(LENS.resourceIconSize / 4);
-      // Ink, and standing upright rather than turned to the camera with the
-      // roundel: a pin that leaned with the quad would not touch the ground.
-      expect(pin.quaternion.angleTo(new Quaternion())).toBeCloseTo(0, 5);
-    });
-
-    it('shares the pin between every marker on the board', () => {
-      const state = flatState();
-      at(state, 3, 3).resource = 'wine';
-      at(state, 5, 3).resource = 'salt';
-      at(state, 7, 3).resource = 'iron';
-      const stems = meshesFor(state, { resources: true }).filter(
-        (mesh) => mesh.geometry === geometry.resourceStem,
-      );
-      // One bucket, one draw, nine instances: three markers by three wrap copies.
-      expect(stems).toHaveLength(1);
-      expect(stems[0]!.count).toBe(9);
-    });
-
-    it('turns every roundel by the camera rotation, and only by that', () => {
-      const state = flatState();
-      at(state, 3, 3).resource = 'wine';
-      at(state, 5, 3).resource = 'salt';
-      const meshes = meshesFor(state, { resources: true });
-      const roundels = meshes.filter((mesh) => mesh.geometry !== geometry.resourceStem);
-      expect(roundels.length).toBeGreaterThan(0);
-      for (const mesh of roundels) {
-        for (let i = 0; i < mesh.count; i++) {
-          // The same constant for every instance and every wrap copy — the badge
-          // bargain: the camera never moves, so this is resolved once.
-          expect(instance(mesh, i).quaternion.angleTo(faceCamera)).toBeCloseTo(0, 5);
-        }
-      }
-      // And it is a real rotation, not an identity that would pass by accident.
-      expect(faceCamera.angleTo(new Quaternion())).toBeGreaterThan(0.1);
-    });
-
-    it('anchors off the tile centre, clear of the flat yield stacks', () => {
-      const { roundel, stem } = markerOver(4, 4);
-      const centre = cellCenter(4, 4);
-      const at3d = instance(roundel).position;
-
-      expect(LENS.resourceMarkerOffset).toBeGreaterThan(0);
-      expect(LENS.resourceMarkerOffsetX).toBeGreaterThan(0);
-      // Toward the hex's upper-left corner: −z is up-screen and −x is left
-      // under this camera.
-      expect(at3d.x).toBeCloseTo(centre.x - LENS.resourceMarkerOffsetX, 5);
-      expect(at3d.z).toBeCloseTo(centre.z - LENS.resourceMarkerOffset, 5);
-      // The pin comes up under the roundel, not somewhere else on the hex.
-      const foot = instance(stem).position;
-      expect(foot.x).toBeCloseTo(at3d.x, 5);
-      expect(foot.z).toBeCloseTo(at3d.z, 5);
-    });
-
-    /**
-     * The collision the lateral half of the anchor exists for.
-     *
-     * A unit standing on the tile floats its class badge centre-top over its own
-     * head, so a marker lifted straight up the middle of the hex ends up behind
-     * it — and the badge is now drawn over the interface rings, which makes it
-     * the thing that wins. The two are separated *across* the hex rather than up
-     * it because the camera's tilt squashes z on screen and leaves x alone.
-     *
-     * Asked of the data, in the data's own units: the marker's near edge has to
-     * clear the badge's far edge with both of them at their tunable sizes, which
-     * is the invariant that would break the day somebody grows either one.
-     */
-    it('clears the badge a unit on the same tile floats over its head', () => {
-      const { roundel } = markerOver(4, 4);
-      const centre = cellCenter(4, 4);
-      const gap = Math.abs(instance(roundel).position.x - centre.x);
-      const halves = VIEW3D.badges.diameter / 2 + LENS.resourceIconSize / 2;
-      expect(gap).toBeGreaterThan(halves);
-    });
-
-    it('keeps the yield stacks flat, on the face, in the middle of the hex', () => {
-      // The other half of the collision: the glyphs did not move, and the marker
-      // is nowhere near them in either plane.
-      const state = flatState();
-      at(state, 4, 4).resource = 'wine';
-      const meshes = meshesFor(state, {
-        resources: true,
-        yields: true,
-        yieldCells: [{ col: 4, row: 4 }],
-      });
-      const glyph = meshes.find((mesh) => mesh.geometry === geometry.yieldGlyphs.food);
-      const roundel = meshes.find((mesh) => mesh.geometry === geometry.resourceMarkers.wine);
-      if (!glyph || !roundel) throw new Error('expected both readouts on this tile');
-
       const tile = at(state, 4, 4);
-      const flat = instance(glyph);
-      expect(flat.position.y).toBeCloseTo(tileTopY(tile) + VIEW3D.overlay.lift + LENS.glyphLift, 5);
-      expect(flat.quaternion.angleTo(new Quaternion())).toBeCloseTo(0, 5);
-      // A whole marker-lift apart vertically, and a whole anchor offset apart in
-      // z: the two readouts no longer share a pixel.
-      expect(instance(roundel).position.y - flat.position.y).toBeGreaterThan(0.4);
-      expect(Math.abs(instance(roundel).position.z - cellCenter(4, 4).z)).toBeCloseTo(
-        LENS.resourceMarkerOffset,
-        5,
-      );
+      tile.resource = id;
+      tile.hills = true;
+      const meshes = meshesFor(state, { resources: true });
+      const token = meshes.find(mesh => mesh.geometry === geometry.resourceMarkers[id])!;
+      expect(token.count).toBe(3);
+      expect(token.renderOrder).toBe(RENDER_ORDER.tileIcon);
+      expect(token.material).toBe(fakeIcons.tokenMaterial);
+      expect(meshes.some(mesh => mesh.geometry === geometry.resourceStem)).toBe(false);
+      const centre = cellCenter(4, 4);
+      const { position, quaternion, scale } = instance(token);
+      expect(position.x).toBeCloseTo(centre.x, 5);
+      expect(position.z).toBeCloseTo(centre.z + resourceFoot.z, 5);
+      expect(position.y).toBeCloseTo(tileTopY(tile) + VIEW3D.overlay.lift + LENS.glyphLift, 5);
+      expect(quaternion.angleTo(new Quaternion())).toBeCloseTo(0, 5);
+      expect(scale.x).toBeCloseTo(resourceFoot.size, 5);
+      expect(scale.z).toBeCloseTo(resourceFoot.size, 5);
+      const normal = token.geometry.getAttribute('normal');
+      expect(normal.getY(0)).toBeCloseTo(1);
+      expect(resourceFoot.z + resourceFoot.size / 2).toBeLessThan(VIEW3D.board.hexRadius);
     });
 
-    it('draws the roundel over the scene, and leaves the stem an ordinary object', () => {
-      // The user's ruling of 2026-11-13: "make sure to make the resource icons
-      // render in front of any foliage/map elements". So the roundel skips the
-      // depth test and takes the readouts' place in the draw order
-      // (`visualTest.pins.onTop`). Before that it was an ordinary object that a
-      // mountain or a tree could hide. The stem still is one.
-      const { roundel, stem } = markerOver(4, 4);
-      expect(stem.renderOrder).toBe(0);
-      const paper = roundel.material as MeshBasicMaterial;
-      const onTop = VIEW3D.visualTest.northStar && VIEW3D.visualTest.pins.onTop;
-      expect(roundel.renderOrder).toBe(onTop ? RENDER_ORDER.tileIcon : 0);
-      expect(paper.depthTest).toBe(!onTop);
-      expect(paper.depthWrite).toBe(!onTop);
+    it('keeps one to six yield rows above the resource, including number chips', () => {
+      for (let n = 1; n <= 6; n++) {
+        const layout = resourceYieldLayout([4, 8, 2, 12, 1, 3].slice(0, n));
+        const below = Math.min(0, layout.maxAnchor!) + layout.depth / 2;
+        expect(below).toBeLessThan(resourceFoot.z - resourceFoot.size / 2);
+        expect(layout.cells).toHaveLength(n);
+        expect(new Set(layout.cells.map(cell => cell.z)).size).toBe(n > 3 ? Math.ceil(n / 2) : n);
+        expect(layout.width + resourceFoot.size).toBeLessThan(Math.sqrt(3) * VIEW3D.board.hexRadius);
+      }
     });
 
-    it('costs one draw for the pins on top of the cells already drawn', () => {
+    it('keeps the same yields when a hidden resource or a filter excludes a token', () => {
+      const state = flatState();
+      const cell = { col: 4, row: 4 };
+      const tile = at(state, 4, 4);
+      tile.resource = 'iron';
+      state.players[0]!.techsResearched = [];
+      bumpRevision(state);
+      const positions = (resources: boolean) => meshesFor(state, {
+        yields: true, yieldCells: [cell], resources, resourceCells: [cell],
+      }).map(mesh => instance(mesh).position);
+      expect(positions(true).length).toBeGreaterThan(0);
+      expect(positions(true)).toEqual(positions(false));
+    });
+
+    it('costs one draw per resource type with no stem draw', () => {
       const state = flatState();
       at(state, 3, 3).resource = 'wine';
       at(state, 5, 3).resource = 'salt';
@@ -1145,9 +1039,7 @@ describe('the resource markers', () => {
         fakeIcons,
         faceCamera,
       );
-      // Three atlas cells — what the flat roundels cost too — plus the one
-      // shared pin bucket. Flat in the number of tiles, as everything here is.
-      expect(layer.drawCalls).toBe(4);
+      expect(layer.drawCalls).toBe(3);
       layer.dispose();
     });
   });
