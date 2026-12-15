@@ -541,7 +541,8 @@ export function buildHpBar(
   const anchor = hpBarAnchor(visualHeight, faceCamera);
 
   const quad = (color: number, width: number, nudge: number, order: number): Mesh => {
-    const mesh = new Mesh(geometry.bar, materials.overlay(color, 1, true));
+    const shape = order === RENDER_ORDER.hpBar ? geometry.healthBar.frame : geometry.healthBar.fill;
+    const mesh = new Mesh(shape, materials.overlay(color, 1, true, true));
     mesh.position.copy(anchor).addScaledVector(forward, nudge);
     mesh.quaternion.copy(faceCamera);
     mesh.scale.set(width, HP.height, 1);
@@ -556,7 +557,7 @@ export function buildHpBar(
     return mesh;
   };
 
-  group.add(quad(HP.backColor, HP.width, 0, RENDER_ORDER.hpBar));
+  group.add(quad(0xffffff, HP.width, 0, RENDER_ORDER.hpBar));
   group.add(
     quad(
       fraction > 0.5 ? HP.goodColor : HP.fillColor,
@@ -1365,13 +1366,13 @@ export class UnitLayer {
     const anchor = hpBarAnchor(visualHeight, faceCamera).add(placement.position);
     const routed = unitIsRouted(unit);
     const backHandle = collector.add(
-      geometry.bar,
-      [HP.backColor],
+      geometry.healthBar.frame,
+      [0xffffff],
       new Matrix4().compose(anchor, faceCamera, new Vector3(HP.width, HP.height, 1)),
       // On top: a health bar behind a pine tree is a health bar nobody can read.
       // And above the badge it is stacked on, which is where it sits in the
       // world too — the bar may not be clipped by the disc under it.
-      { onTop: true, opacity: 1, order: RENDER_ORDER.hpBar },
+      { onTop: true, vertexColors: true, order: RENDER_ORDER.hpBar },
     );
     slots.push(backHandle);
     if (routed) routedBarHandles.push(backHandle);
@@ -1399,14 +1400,14 @@ export class UnitLayer {
       0.01,
     );
     const fillHandle = collector.add(
-      geometry.bar,
+      geometry.healthBar.fill,
       [fraction > 0.5 ? HP.goodColor : HP.fillColor],
       new Matrix4().compose(
         front,
         faceCamera,
         new Vector3(hpBarFillWidth(fraction), HP.height, 1),
       ),
-      { onTop: true, opacity: 1, order: RENDER_ORDER.hpBarFill },
+      { onTop: true, vertexColors: true, order: RENDER_ORDER.hpBarFill },
     );
     slots.push(fillHandle);
     if (routed) routedBarHandles.push(fillHandle);

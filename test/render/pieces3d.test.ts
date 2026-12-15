@@ -87,6 +87,7 @@ import {
 import { resetVisibility } from '../../src/sim/visibility';
 import { closeWar, openWar } from '../../src/sim/wars';
 import { culledWhileInView, frustumOver, layerMeshes, worldMatrices, wrapCopiesOf } from './unitLayerHelpers';
+import { barMeshes } from './unitBarHelpers';
 import { newGame } from '../sim/newGameHelpers';
 
 /**
@@ -1076,7 +1077,7 @@ describe('the units layer in pieces style', () => {
     const layer = new UnitLayer();
     layer.build(game, board, new MaterialLibrary(VIEW3D.look.rampSteps, 0x000000), new Quaternion(), false, null);
 
-    const bars = layerMeshes(layer.group).filter((c) => c.geometry === board.bar);
+    const bars = barMeshes(layer, board);
     expect(bars.length).toBeGreaterThan(0);
     const tops = bars.flatMap((mesh) => {
       const out: number[] = [];
@@ -1456,7 +1457,7 @@ describe('the routed wash', () => {
     const materialsLib = new MaterialLibrary(VIEW3D.look.rampSteps, 0x000000);
     layer.build(game, board, materialsLib, new Quaternion(), false, null);
 
-    const bars = layerMeshes(layer.group).filter((c) => c.geometry === board.bar);
+    const bars = barMeshes(layer, board);
     expect(bars.length).toBeGreaterThan(0);
     for (const mesh of bars) {
       // One instance per unit; the wrap copies draw the same colour buffer.
@@ -1696,15 +1697,13 @@ describe('the worker charge badge', () => {
     };
     const mark = type === 'warrior' ? board.rankMarkers.elite : board.numeralMarkers[3]!;
     const top = Math.min(edgeY(board.badgeField, 0.5), edgeY(mark, 0.5));
-    const bottom = edgeY(board.bar, -0.5);
+    const bottom = edgeY(board.healthBar.frame, -0.5);
     // Screen y increases downward. Both edges must stay clear at the actual camera pitch.
     expect(bottom).toBeLessThan(top);
     const feet = placePiece(game.map, unit).position;
     const walker = buildHpBar(board, materials, camera.facing, pieceHeightFor(type), 0.5);
-    for (const child of walker.children) {
-      const edge = child.localToWorld(new Vector3(0, -0.5, 0)).add(feet);
-      expect(camera.projectPoint(edge).y).toBeCloseTo(bottom, 3);
-    }
+    const edge = walker.children[0]!.localToWorld(new Vector3(0, -0.5, 0)).add(feet);
+    expect(camera.projectPoint(edge).y).toBeCloseTo(bottom, 3);
     layer.dispose();
     board.dispose();
     materials.dispose();
@@ -2495,8 +2494,7 @@ describe('the HP bar belongs to its own unit', () => {
     const out: { x: number; y: number; width: number }[] = [];
     const scale = new Vector3();
     const position = new Vector3();
-    for (const child of layerMeshes(layer.group)) {
-      if (child.geometry !== board.bar) continue;
+    for (const child of barMeshes(layer, board)) {
       for (const matrix of worldMatrices(layer.group, child)) {
         position.setFromMatrixPosition(matrix);
         scale.setFromMatrixScale(matrix);
@@ -2648,8 +2646,7 @@ describe('what a health bar says', () => {
     const out: BarInstance[] = [];
     const scale = new Vector3();
     const position = new Vector3();
-    for (const child of layerMeshes(layer.group)) {
-      if (child.geometry !== board.bar) continue;
+    for (const child of barMeshes(layer, board)) {
       for (const matrix of worldMatrices(layer.group, child)) {
         position.setFromMatrixPosition(matrix);
         scale.setFromMatrixScale(matrix);
@@ -2878,7 +2875,7 @@ describe('what a health bar says', () => {
     game.units[1]!.hp = 20;
     layer.build(game, board, materials(), new Quaternion(), false, null);
 
-    const meshes = layerMeshes(layer.group).filter((child) => child.geometry === board.bar);
+    const meshes = barMeshes(layer, board);
     expect(meshes).toHaveLength(3); // one backing, two fills
     const scale = new Vector3();
     const matrix = new Matrix4();

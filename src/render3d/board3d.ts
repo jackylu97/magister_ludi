@@ -89,6 +89,7 @@ import {
   atlasQuad,
   bannerPole,
   barQuad,
+  healthBarGeometry,
   boatMini,
   warshipMini,
   borderCorner,
@@ -1018,6 +1019,7 @@ export class BoardGeometry {
   readonly ring: BufferGeometry;
   readonly dot: BufferGeometry;
   readonly bar: BufferGeometry;
+  readonly healthBar = healthBarGeometry(VIEW3D.hpBar.backColor);
   /**
    * The road: half a link, and the hub a paved hex with nowhere to go draws.
    *
@@ -1367,6 +1369,8 @@ export class BoardGeometry {
     this.borderBand.dispose();
     this.borderCorner.dispose();
     this.bar.dispose();
+    this.healthBar.frame.dispose();
+    this.healthBar.fill.dispose();
     this.territory.dispose();
     this.billboard.dispose();
     this.blob.dispose();

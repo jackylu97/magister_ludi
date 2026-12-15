@@ -269,7 +269,7 @@ describe('a piece keeps its bar while it walks', () => {
     expect(unitDef('knight').maxHp).not.toBe(100);
   });
 
-  it('hangs the two quads where the resting bar hangs them', () => {
+  it('uses the same frame, fill and placement as the resting bar', () => {
     const board = new BoardGeometry();
     const height = pieceHeightFor('warrior');
     const bar = buildHpBar(board, materials(), new Quaternion(), height, 0.25);
@@ -279,6 +279,12 @@ describe('a piece keeps its bar while it walks', () => {
     // The identity camera makes world +x the bar's own left-to-right, so the
     // backing starts half a bar west of the piece and rides above the pennon.
     const [backing, fill] = quads as [Mesh, Mesh];
+    expect(backing.geometry).toBe(board.healthBar.frame);
+    expect(fill.geometry).toBe(board.healthBar.fill);
+    for (const mesh of quads) {
+      expect(mesh.material).toMatchObject({ vertexColors: true, forceSinglePass: true });
+      expect(mesh.geometry.getAttribute('color').count).toBe(mesh.geometry.getAttribute('position').count);
+    }
     expect(backing.position.x).toBeCloseTo(-HP.width / 2, 9);
     expect(backing.position.y).toBeCloseTo(badgeCenterY(height) + hpBarRise(), 9);
     expect(backing.scale.x).toBeCloseTo(HP.width, 9);

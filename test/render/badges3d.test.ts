@@ -58,7 +58,7 @@ import {
   unitStackSlots,
 } from '../../src/render3d/pieces';
 import { MaterialLibrary } from '../../src/render3d/toon';
-import { barInstances } from './unitBarHelpers';
+import { barInstances, barMeshes } from './unitBarHelpers';
 import { foundCityAt } from '../../src/sim/cities';
 import { createMap, getTileAt, tileIndex } from '../../src/sim/map';
 import {
@@ -734,7 +734,7 @@ describe('badges in the units layer', () => {
     const { board, layer, meshes } = build(['warrior'], null, true);
     const disc = meshes.find((m) => m.geometry === board.badgeIcons.warrior)!;
     const rim = meshes.find((m) => m.geometry === board.badgeField)!;
-    const bars = meshes.filter((m) => m.geometry === board.bar);
+    const bars = barMeshes(layer, board);
 
     expect(disc.renderOrder).toBe(RENDER_ORDER.badge);
     // Both halves of one badge travel together, or a ring could land between

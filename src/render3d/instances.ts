@@ -557,7 +557,7 @@ export class InstanceCollector {
         litMaterial,
         ghostMaterial: options.ghost ?? null,
         ghostOrder: options.ghostOrder ?? null,
-        vertexColors: vertexColors && !overlay,
+        vertexColors,
         overlay,
         onTop,
         order,
@@ -694,7 +694,7 @@ export class InstanceCollector {
       const material = bucket.material
         ? bucket.material
         : bucket.overlay
-          ? materials.overlay(bucket.colors[0]!, bucket.opacity, bucket.onTop)
+          ? materials.overlay(bucket.colors[0]!, bucket.opacity, bucket.onTop, bucket.vertexColors)
           : bucket.colors.length === 1
             ? surface(bucket.colors[0]!)
             : bucket.colors.map(surface);

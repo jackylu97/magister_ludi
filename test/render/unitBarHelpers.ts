@@ -230,7 +230,9 @@ export interface BarInstance {
  * same complaint — a bar with nothing in it.
  */
 export function barMeshes(layer: UnitLayer, board: BoardGeometry): InstancedMesh[] {
-  return layerMeshes(layer.group).filter((child) => child.geometry === board.bar);
+  return layerMeshes(layer.group).filter(
+    ({ geometry }) => geometry === board.healthBar.frame || geometry === board.healthBar.fill,
+  );
 }
 
 /** Every bar instance still drawn — zero-scaled (hidden) ones excluded. */

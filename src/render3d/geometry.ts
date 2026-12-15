@@ -40,6 +40,7 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   IcosahedronGeometry,
@@ -4319,10 +4320,49 @@ export function markerPin(taper: number, sides = 6): BufferGeometry {
 }
 
 /**
- * A unit quad in the xy plane with its origin at the *left* edge, so scaling x
- * grows it rightward. That is what lets one HP bar geometry serve as both the
- * full-width background and the partial-width fill.
+ * The fill runs from x=0 to x=1. The fittings sit outside that span so
+ * neither end hides the last point of health. Both shapes are shared by
+ * every unit, including moving units.
  */
+export function healthBarGeometry(backColor: number) {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const color = new Color();
+  function panel(points: [number, number][], top: number, bottom = top) {
+    for (let i = 2; i < points.length; i++) {
+      for (const [x, y] of [points[0]!, points[i - 1]!, points[i]!]) {
+        positions.push(x, y, 0);
+        color.setHex(y > 0 ? top : bottom);
+        colors.push(color.r, color.g, color.b);
+      }
+    }
+  }
+  function finish() {
+    const mesh = new BufferGeometry();
+    mesh.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    mesh.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
+    positions.length = colors.length = 0;
+    return mesh;
+  }
+
+  // A dark outline, a narrow brass lip and a recessed channel.
+  const ink = 0x241a23;
+  panel([[-0.11, 0], [-0.046, -0.5], [1.046, -0.5], [1.11, 0], [1.046, 0.5], [-0.046, 0.5]], ink);
+  panel([[-0.041, -0.38], [1.041, -0.38], [1.041, 0.38], [-0.041, 0.38]], 0xffe4ac, 0xb68548);
+  panel([[-0.019, -0.29], [1.019, -0.29], [1.019, 0.29], [-0.019, 0.29]], backColor);
+  for (const x of [-0.048, 1.048]) {
+    panel([[x - 0.062, 0], [x, -0.5], [x + 0.062, 0], [x, 0.5]], ink);
+    panel([[x - 0.035, 0], [x, -0.29], [x + 0.035, 0], [x, 0.29]], 0xffefbc, 0xd9a45b);
+  }
+  const frame = finish();
+
+  // The material supplies the health color. Shade the lower edge.
+  panel([[0, -0.265], [1, -0.265], [1, 0.265], [0, 0.265]], 0xffffff, 0xc7bdbc);
+  const fill = finish();
+  return { frame, fill };
+}
+
+/** Plain left-anchored quad used by city flags. */
 export function barQuad(): BufferGeometry {
   return flatFanXY([
     { x: 0, y: -0.5 },

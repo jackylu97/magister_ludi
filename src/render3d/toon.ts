@@ -285,12 +285,13 @@ gl_Position.xy += rimDirection / max(length(rimDirection), 0.2) * rimScale * rim
    * is what keeps two of them on the same tile — an HP bar's backing and its
    * fill, a pinned dot and its ring — layered the way they were built.
    */
-  overlay(color: number, opacity: number, onTop = false): MeshBasicMaterial {
-    const key = `${color}|${opacity}|${onTop ? 1 : 0}`;
+  overlay(color: number, opacity: number, onTop = false, vertexColors = false): MeshBasicMaterial {
+    const key = `${color}|${opacity}|${onTop ? 1 : 0}|${vertexColors ? 1 : 0}`;
     const existing = this.overlayCache.get(key);
     if (existing) return existing;
     const material = new MeshBasicMaterial({
       color,
+      vertexColors,
       transparent: true,
       opacity,
       depthWrite: false,
