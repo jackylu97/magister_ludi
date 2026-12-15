@@ -326,6 +326,8 @@ export async function loadVegetation(time,flocking,mineral,{indexed=true,distant
   // The board bounds each tree with the full sideways movement of its canopy.
   const canopySway=foliageMaterial.userData.canopySway=NORTH_STAR_TREES?{x:.045,z:.028}:{x:.012,z:.006};
   const rockMaterial=new T.MeshStandardMaterial({color:'white',vertexColors:true,roughness:.9,flatShading:true,bumpMap:mineralGrain,bumpScale:.006});
+  // The ridge, its loose stone and the smaller boulders share the scenery wash.
+  rockMaterial.userData.modelPaper=1;
   const rangeMaterial=rockMaterial.clone();
   rangeMaterial.onBeforeCompile=shader=>{
     shader.vertexShader='attribute float rangeFoot;\n'+(CRAGS?'attribute float rangeKeep;\n':'')+shader.vertexShader;

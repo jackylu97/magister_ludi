@@ -12,6 +12,7 @@ const TERRAIN_PAPER=VIEW3D.visualTest.northStar?VIEW3D.visualTest.paper.terrain:
 export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
  const materials=new Set(),paperAmount={value:.28};let painted=true;
  const uniforms={};
+ const modelPaper={value:.5};
  const parameters={Sun:['sun',3],Water:['water',3],Fill:['fill',3],FillLift:['fillLift',3],
   Shadow:['shadow',3],ShadowLift:['shadowLift',3],Desaturate:['desaturate',3],GreenShadow:['greenShadow',2],
   Middle:['middle',2],Faces:['faces',2],Ground:['ground',2],CastFill:['castFill',0],Shoulder:['shoulder',0]};
@@ -31,12 +32,26 @@ export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
   materials.add(material);
   const leaves=!!material.userData.paintedLeaves,details=!!material.userData.paintedDetails;
   const canopy=leaves&&!!leafTexture;
+  const model=material.userData.modelPaper || 0, crop=!!material.userData.paintedCrop;
   const original=material.onBeforeCompile,cacheKey=material.customProgramCacheKey.bind(material);
   const baseKey=cacheKey();
   material.onBeforeCompile=shader=>{
    original.call(material,shader,renderer);
    if(!painted)return;
    if(canopy)installLeafPaint(shader,leafTexture);
+   if(model){
+    // Sample from the unposed sculpt so the grain follows the mill sails
+    // and animals, including on the other side of the seam.
+    shader.uniforms.modelPaper=modelPaper;
+    shader.vertexShader='varying vec2 modelUv;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      mat3 paperBasis=mat3(modelMatrix);
+      #ifdef USE_INSTANCING
+       paperBasis=paperBasis*mat3(instanceMatrix);
+      #endif
+      vec3 dry=position*vec3(length(paperBasis[0]),length(paperBasis[1]),length(paperBasis[2]));
+      modelUv=vec2(dry.x+.41*dry.z+.23*dry.y,dry.y-.74*dry.z+.15*dry.x)*.157;`);
+    shader.fragmentShader='varying vec2 modelUv; uniform float modelPaper;\n'+shader.fragmentShader;
+   }
    shader.uniforms.paintGrain={value:grain};
    shader.uniforms.paintPaperAmount=paperAmount;
    Object.assign(shader.uniforms,uniforms);shareUniforms(shader,LIGHT_UNIFORMS);
@@ -88,6 +103,12 @@ export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
      castPaint=mix(castPaint,bounce,.54);
      visible=mix(.21,1.,visible);`:''}
      ${canopy?leafLight:''}
+     ${crop?`// Light passes through thin leaves and grain. Keep their local
+     // pigment visible in the shade, especially against ochre plains.
+     float grainLight=smoothstep(-.76,.86,facing);
+     vec3 husk=pigment*vec3(.83,.82,.6)+vec3(.019,.019,.012);
+     facePaint=mix(husk*.72,mix(husk, sunPaint,.8),grainLight);
+     castPaint=mix(castPaint,husk,.57);`:''}
      // Project onto the dominant surface plane, in world units. Grain is
      // attached to the land/props and naturally filters away as we zoom out.
      vec3 paintNormal=abs(cross(dFdx(paintPosition),dFdy(paintPosition)));
@@ -96,15 +117,23 @@ export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
      vec2 paperUv=paintNormal.y>=max(paintNormal.x,paintNormal.z)?paintPosition.xz:
        (paintNormal.x>paintNormal.z?paintPosition.zy:paintPosition.xy);
      paperUv*=.85;`}
+     ${model?`float pressure=modelPaper*${model.toFixed(3)};
+     if(pressure>0.)paperUv=modelUv;`:''}
      float paper=texture2D(paintGrain,paperUv).r;
      float adjacent=texture2D(paintGrain,paperUv+vec2(.0012,.0007)).r;
      float tooth=clamp((paper-adjacent)*3.8+(paper-.5)*.24,-.18,.18);
-     vec3 outgoingLight=mix(castPaint,facePaint,visible)*(1.0+tooth*paintPaperAmount*${water?'.35':canopy?'mix(3.4,1.72,crown.w)':leaves?'3.4':details?'2.1':terrain?TERRAIN_PAPER.toFixed(2):'1.0'});
+     vec3 outgoingLight=mix(castPaint,facePaint,visible)*(1.0+tooth*paintPaperAmount*${water?'.35':canopy?'mix(3.4,1.72,crown.w)':leaves?'3.4':details?'2.1':terrain?TERRAIN_PAPER.toFixed(2):model?'(1.+pressure*1.95)':'1.0'});
      ${leaves||details?`float daub=texture2D(paintGrain,paperUv*vec2(.275,.46)).r-.543;
      float flecks=smoothstep(.012,.056,daub+(paper-.543)*.49);
      float paperWeight=${canopy?'1.-crown.w':'1.'};
      outgoingLight*=1.+clamp(daub*${leaves?'3.7':'1.75'},-.095,.095)*paperWeight;
      outgoingLight+=vec3(.069,.056,.012)*flecks*(.4+.6*light)*${leaves?'1.0':'.43'}*paperWeight;`:''}
+     ${model?`// Broken colour on flat faces, fading to a clean silhouette at play zoom.
+     float wash=texture2D(paintGrain,modelUv*vec2(.38,.55)).r-.543;
+     float dryEdge=smoothstep(.018,.079,wash+(paper-.543)*.52);
+     float strength=pressure*(1.-smoothstep(.008,.028,max(fwidth(modelUv.x),fwidth(modelUv.y))));
+     outgoingLight*=1.+strength*clamp(wash*1.9,-.096,.096);
+     outgoingLight+=strength*dryEdge*mix(vec3(.007,.014,.018),vec3(.062,.046,.019),visible*light);`:''}
      ${terrain||water||leaves?'':LIGHT_GLSL.rim}
      ${water?SEA_LIGHT_GLSL:''}
      // A gentle highlight shoulder preserves amber hues on pale sand/stone
@@ -116,7 +145,7 @@ export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
      }
    `);
   };
-  material.customProgramCacheKey=()=>`${baseKey}:painted-v13:${water}:${terrain}:${painted}:${leaves}:${details}:${canopy}`;
+  material.customProgramCacheKey=()=>`${baseKey}:painted-v14:${model}:${crop}:${water}:${terrain}:${painted}:${leaves}:${details}:${canopy}`;
   return material;
  }
  function setPainted(value){
@@ -124,5 +153,5 @@ export function createPainterlyStyle(renderer,lighting,grain,leafTexture) {
   lighting.setPainted(painted);for(const m of materials)m.needsUpdate=true;
  }
  setPainted(true);
- return {register,setPainted,setDaylight,setPaper(value){paperAmount.value=value}};
+ return {register,setPainted,setDaylight,setModelPaper(value){modelPaper.value=value},setPaper(value){paperAmount.value=value}};
 }

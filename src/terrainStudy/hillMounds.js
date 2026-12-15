@@ -89,24 +89,33 @@ export function makeHillMounds(tile,shape,baseHeight,options={}){
    // A low rounded mound: rings of the outline, each smaller and higher than
    // the last, so the side rises in a few gentle facets to a small top.
    // The top is not over the middle: each ring is set a little further to one side, so one flank is long and gentle and the other short and steeper, as on a real hill.
-   // The lean always has its full length, so every hill has a cliff, and it points toward the south of the board, give or take, so the cliff faces the camera and is not hidden behind its own hill. The hill's own turn is taken out first.
+   // Keep the crest on the inside of every rim edge. On narrow hills a
+   // fixed lean can push it through the slope and fold the cliff back on itself.
    const facing=Math.PI/2+(r(salt+18)-.5)*2*SOFT.cliffSpread-angle-turn;
-   const leanX=Math.cos(facing)*rx*SOFT.lean,leanZ=Math.sin(facing)*rz*SOFT.lean;
+   let leanX=Math.cos(facing)*rx*SOFT.lean,leanZ=Math.sin(facing)*rz*SOFT.lean;
+   let limit=1;
+   for(let j=0;j<sides;j++){
+    const [x,z]=rim[j],[xx,zz]=rim[(j+1)%sides];
+    const projection=leanX*(zz-z)-leanZ*(xx-x);
+    if(projection>0)limit=Math.min(limit,.77*(x*zz-z*xx)/projection);
+   }
+   leanX*=limit;leanZ*=limit;
    SOFT_PROFILE.forEach(([scale,share],ring)=>rim.forEach(([x,z],j)=>{
-    // Each point of each ring sits a little higher or lower and nearer or further than its ring, so the facets differ like worn ground.
-    // Bumps (the user, 2026-11-13: "a bit more bumpy"): each ring rises and falls round the hill in the same slow waves, so the hill has a few broad spurs and hollows that run from top to foot. (With each ring in its own place, the waves twisted into a whorl.) Only the height moves, so no facet folds over.
+    // Ease the ridges into a round crown. Move each point along the line
+    // from crest to foot so neighbouring strips cannot cross.
     const round=j/rim.length*Math.PI*2,wave=Math.sin(round*2+r(salt+90)*6.28)*.6+Math.sin(round*3+r(salt+110)*6.28)*.4;
-    // The rings of the cliff's own band stray sideways, so the rock face is broken and not one smooth wall.
-    const rough=1+(share>.08&&share<.97?SOFT.rough:0)*(r(salt+60+ring*29+j)-.5)*2,lift=1+SOFT.bump*(wave*.7+(r(salt+200+ring*31+j)-.5)*.6*SOFT.grit)*Math.min(1,share*4);
-    const [px,pz]=locate(x*scale*rough+leanX*(1-scale),z*scale*rough+leanZ*(1-scale));
+    const radius=scale*(1+(share>.08&&share<.97?SOFT.rough:0)*(r(salt+60+ring*29+j)-.5)*2);
+    const lift=1+SOFT.bump*(wave*.7+(r(salt+200+ring*31+j)-.5)*.6*SOFT.grit)*Math.min(1,share*4,(1-share)*7);
+    const [px,pz]=locate(leanX+(x-leanX)*radius,leanZ+(z-leanZ)*radius);
     vertices.push([px*fit,topBase+height*share*lift,pz*fit]);
    }));
    for(let ring=0;ring<SOFT_PROFILE.length;ring++)for(let j=0;j<sides;j++){
     const k=(j+1)%sides,low=ring*sides,high=low+sides;
     indices.push(low+j,low+k,high+j,low+k,high+k,high+j);
    }
-   const top=SOFT_PROFILE.length*sides;
-   for(let j=1;j<sides-1;j++)indices.push(top,top+j,top+j+1);
+   const top=SOFT_PROFILE.length*sides,[px,pz]=locate(leanX,leanZ);
+   const peak=vertices.push([px*fit,topBase+height,pz*fit])-1;
+   for(let j=0;j<sides;j++)indices.push(peak,top+j,top+(j+1)%sides);
   }else{
   for(const [x,z]of rim){
    const u=TERRACE?x*capX:x*capX+rx*.08,v=TERRACE?z*capZ:z*capZ-rz*.07,[px,pz]=locate(u,v);

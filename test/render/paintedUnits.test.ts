@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Color, ShaderLib, Texture, type BufferGeometry, type MeshStandardMaterial, type WebGLRenderer } from 'three';
+import { Color, ShaderLib, Texture, type BufferGeometry, MeshStandardMaterial, type WebGLRenderer } from 'three';
 import { PaintedUnitKit, setUnitArtVariant, unitDecorationTier, type PaintedUnitModel } from '../../src/render3d/paintedUnits';
 // @ts-expect-error The alternate designs remain JavaScript.
 import { UNIT_VARIANTS, UNIT_VARIANT_IDS } from '../../src/terrainStudy/civilianVariants.js';
@@ -280,6 +280,11 @@ describe('production painted unit kit', () => {
       expect(enamel.color.getHex()).toBe(0xffffff); expect(enamel.vertexColors).toBe(true);
       const shader = compile(enamel), washed = compile(routed), repeated = compile(enamel);
       expect(shader.uniforms.paintGrain.value).toBe(grain);
+      // Units keep their original enamel even as the scenery finish changes.
+      for (const unit of [shader, washed]) {
+        expect(unit.vertexShader).not.toContain('modelUv');
+        expect(unit.uniforms).not.toHaveProperty('modelPaper');
+      }
       expect(shader.uniforms.paintedUnitBodyColor.value).toEqual(new Color(0x294979));
       expect(washed.uniforms.paintedUnitBodyColor.value).toEqual(new Color(0x9baabd));
       expect(shader.uniforms.paintedUnitBodyColor).toBe(repeated.uniforms.paintedUnitBodyColor);
@@ -295,6 +300,26 @@ describe('production painted unit kit', () => {
       style.setPainted(false); expect(enamel.customProgramCacheKey()).not.toBe(key);
       expect(compile(enamel).fragmentShader).not.toContain('vec3 pigment=diffuseColor.rgb;');
     } finally { grain.dispose(); }
+  });
+
+  it('starts scenery at half strength and keeps the unit shader unchanged when switching finishes', () => {
+    const grain = new Texture(), scenery = new MeshStandardMaterial();
+    const style = createPainterlyStyle({}, { setPainted() {} }, grain);
+    const kit = make(style.register);
+    const unit = kit.material(kit.resolve({ type: 'worker' })!, 0x294979);
+    try {
+      scenery.userData.modelPaper = 1;
+      style.register(scenery);
+      const before = compile(unit), surface = compile(scenery);
+      expect(surface.uniforms.modelPaper.value).toBe(.5);
+      const key = scenery.customProgramCacheKey();
+      style.setModelPaper(1.65);
+      expect(surface.uniforms.modelPaper.value).toBe(1.65);
+      expect(scenery.customProgramCacheKey()).toBe(key);
+      const after = compile(unit);
+      expect(after.uniforms).not.toHaveProperty('modelPaper');
+      expect(after.fragmentShader).toBe(before.fragmentShader);
+    } finally { scenery.dispose(); grain.dispose(); }
   });
 
   it('disposes cached geometry and materials once and never recreates them after disposal', () => {

@@ -2,15 +2,14 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {centre,isWater,onTileTop,riverCarveAt,surfaceHeight,WATER_LEVEL} from './surface.js';
 import {surfacePatch} from './surfacePatch.js';
-import {resourceFamilies,animalAsset,resourceColors} from './resourceCatalog.js';
+import {resourceFamilies,animalAsset} from './resourceCatalog.js';
 import {NORTH_STAR_HERDS,NORTH_STAR_HERD_SCALE,PILLAGED_WORK_MODELS} from './northStarAssets.js';
-import {crag} from './shapes.js';
-import {indexGeometry} from './indexGeometry.js';
+import {createResourceModels} from './resourceModels.js';
+import {cropModels,placeCrop} from './cropModels.js';
 import {farmPaint,farmLayout} from './farmPaint.js';
 import {installCropPaint,setCropCoordinates} from './cropPaint.js';
 import {createLumbermillGeometry} from './lumbermillGeometry.js';
 import {createSpecialWorkGeometry} from './specialWorkGeometry.js';
-import {createObsidianGeometry} from './obsidianGeometry.js';
 import {northStarWork,northStarWorkAge} from './northStarWorks.js';
 
 function colored(g,color){
@@ -55,37 +54,13 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
  const pointedTop=colored(new T.ConeGeometry(.022,.045,4),'#b09a72');pointedTop.rotateY(Math.PI/4);pointedTop.translate(0,.177,0);
  const shaft=box(.034,.16,.034,'#938062'),palisade=mergeGeometries([shaft,pointedTop]);shaft.dispose();pointedTop.dispose();
  const gateRail=rail.clone(),wallGeometries=new Set([palisade,gateRail]);
- const foundation=box(1,1,1,'#b7b49d'),grain=colored(new T.ConeGeometry(.018,.12,5),'#cab166');grain.translate(0,.06,0);
- const cropStem=colored(new T.CylinderGeometry(.004,.006,.10,4),'#a4a36b');cropStem.translate(0,.05,0);
- const oreModels=Object.fromEntries(Object.entries(resourceColors).filter(([id])=>resourceFamilies[id]==='ore').map(([id,color],k)=>{
-  if(id==='obsidian')return [id,createObsidianGeometry()];
-  const g=colored(crag(k),color),p=g.attributes.position,c=g.attributes.color;
-  const dark=new T.Color(color).multiplyScalar(.58),vein=new T.Color(color).lerp(new T.Color('#e5dbb0'),.32);
-  for(let i=0;i<p.count;i+=3){const band=(i/3+k)%9,v=band===0?vein:band===2?dark:new T.Color(color);for(let j=0;j<3;j++)c.setXYZ(i+j,v.r,v.g,v.b)}
-  indexGeometry(g);return [id,g];
- }));
- const fish=(()=>{
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.12,0,0,0,.018,-.035,.10,0,0,-.12,0,0,.10,0,0,0,.018,.035,.10,0,0,.16,0,-.04,.16,0,.04],3));g.computeVertexNormals();return colored(g,'#a9c6bd');
- })();
- const whale=colored(new T.SphereGeometry(.22,10,6),'#738ca0');whale.scale(1.8,.25,.7);
- const marine={fish};
- // Small resource silhouettes sit at the water datum: schools, shell beds,
- // coral branches and crabs have different outlines even before a boat arrives.
- for(const id of ['pearls','tyrian']){
-  const g=new T.SphereGeometry(.07,7,3,0,Math.PI*2,0,Math.PI*.5);g.scale(1,.18,1.25);
-  marine[id]=colored(g,id==='pearls'?'#babaaa':'#9c90a1');
- }
- const crabParts=[colored(new T.SphereGeometry(.043,6,4),'#be8868')];
- for(const side of [-1,1])for(let i=0;i<3;i++){
-  const g=box(.072,.008,.010,'#be8868');g.rotateY(side*(.45-i*.4));g.translate(side*.043,0,(i-1)*.024);crabParts.push(g);
- }
- marine.crabs=mergeGeometries(crabParts);crabParts.forEach(g=>g.dispose());
- const coralParts=[];
- for(let i=0;i<4;i++){
-  const g=colored(new T.ConeGeometry(.016,.12,5),'#b78987');g.rotateZ((i-1.5)*.4);g.translate((i-1.5)*.022,.025,0);coralParts.push(g);
- }
- marine.coral=mergeGeometries(coralParts);coralParts.forEach(g=>g.dispose());
-
+ const foundation=box(1,1,1,'#b7b49d');
+ const crops=cropModels();
+ const straw=new T.MeshStandardMaterial({vertexColors:true,roughness:.94});
+ straw.userData.paintedCrop=true;
+ straw.userData.modelPaper=.84;
+ paintedStyle.register(straw);
+ const resources=createResourceModels();
  const fallowSoil=new T.Color('#927956');
  // Keeps animals, buildings and trees from occupying the same footprint.
  function reserved(entry,x,z){
@@ -145,6 +120,9 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
   // Production supplies the registered triangle surface; the finite study
   // keeps its existing analytic placements unless this hook is supplied.
   const height=sampleSurface??((x,z)=>surfaceHeight(tile,x,z));
+  function dryGround(x,z,margin){
+   return onTileTop(tile,x,z,margin)&&(!tile.riverCarve||riverCarveAt(tile,x,z).edge>=tile.riverCarve.bank+margin);
+  }
   function put(g,x,z,scale=1,angle=0,tint=0xffffff,yOverride){
    prop(g,material,c.x+x,yOverride??(isWater(tile)?WATER_LEVEL:height(x,z)),c.z+z,scale,scale,scale,angle,tint);
   }
@@ -332,38 +310,83 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    const herd=(NORTH_STAR_HERDS[resource]||[]).filter(model=>assets[model]),first=Math.floor(rand(40)*herd.length);
    for(let i=0;i<count;i++){
     const s=(resource==='ivory'?.47:resource==='furs'?.45:.41+rand(i+1)*.045)*.48*(herd.length?NORTH_STAR_HERD_SCALE:1);
-    const x=entry.sculpt==='camp'?[-.412,.514,.34][i]:(frontResource?[-.32,0,.32]:[-.23,.23,-.03])[i],
+    let x=entry.sculpt==='camp'?[-.412,.514,.34][i]:(frontResource?[-.32,0,.32]:[-.23,.23,-.03])[i],
       z=entry.sculpt==='camp'?[.48,.262,-.478][i]:(monumental?[.55,.65,.55]:lumber?[.38,.48,.38]:[-.20,.16,.38])[i];
     const a=-.45+rand(i+10)*1.1+(i===1?Math.PI:0);
-    if(!onTileTop(tile,x,z,s*.53))continue;
+    if(!dryGround(x,z,s*.53))continue;
     const g=herd.length?assets[herd[(first+i)%herd.length]]:assets[name];
-    const samples=[[-.28,-.11],[-.28,.11],[.23,-.11],[.23,.11]].map(([px,pz])=>{const [dx,dz]=local(px*s,pz*s,preciseFit?-a:a);return height(x+dx,z+dz)});
+    const feet=[[-.28,-.11],[-.28,.11],[.23,-.11],[.23,.11]].map(([px,pz])=>local(px*s,pz*s,preciseFit?-a:a));
+    const ground=(u,v)=>feet.map(([dx,dz])=>height(u+dx,v+dz));
+    let samples=ground(x,z);
+    // Only search when a cliff would leave a hoof in the air. Keep each
+    // animal near its own spot and away from the structure on a worked tile.
+    if(tile.hills&&!improvement&&!entry.sculpt){
+     let gap=Math.max(...samples)-Math.min(...samples);
+     const cx=x,cz=z;
+     for(let j=0;j<8&&gap>.025;j++){
+      const u=cx+.128*Math.cos(j*Math.PI/4),v=cz+.128*Math.sin(j*Math.PI/4);
+      if(!dryGround(u,v,s*.53))continue;
+      const next=ground(u,v),delta=Math.max(...next)-Math.min(...next);
+      if(delta<gap){x=u;z=v;samples=next;gap=delta}
+     }
+    }
     put(g,x,z,s,a,0xffffff,Math.max(...samples)-.004);
    }
   }else if(family==='ore'){
-   for(let i=0;i<6;i++){
-    const a=i*2.399+rand(10)*6.28,d=i?(frontResource?.09+rand(i)*.06:.20+rand(i)*.18):0,x=Math.cos(a)*d,z=Math.sin(a)*d+(monumental?.64:lumber?.48:sunk?.66:0);
-    if(!onTileTop(tile,x,z,.16))continue;
-    const s=(i===0?.22:.08+rand(i+8)*.08)*(frontResource?.72:1);
-    stretch(oreModels[resource],x,height(x,z)-.025,z,s,s*(i===0?1.5:1.05),s*.85,a);
+   // A broken seam, with two smaller outcrops and a few chips. An improved
+   // tile only needs a small sample along the front of the building.
+   const yaw=frontResource?0:(rand(10)-.5)*1.4;
+   const rock=resources[resource];
+   const pieces=frontResource?[[0,0,.14],[-.17,.03,.086],[.14,-.025,.072]]:
+    [[-.05,-.36,.236],[.20,-.28,.162],[-.27,-.19,.137],[.32,-.14,.072],[-.38,-.32,.085]];
+   const offset=frontResource?(lumber?.46:.6):0;
+   let placed=0;
+   for(const [i,[u,v,s]]of pieces.entries()){
+    const [x,dz]=local(u,v,yaw),z=dz+offset;
+    if(!dryGround(x,z,s))continue;
+    stretch(rock,x,height(x,z)-.009,z,s,s*(i===0?1.14:.94),s*.89,-yaw+rand(31+i)*2);
+    placed++;
    }
+   if(!placed&&!frontResource&&dryGround(0,0,.16))put(rock,0,0,.16,yaw);
   }else if(family==='shrub'){
-   const points=improvement==='plantation'?[[-.28,-.28],[.03,-.28],[.32,-.28],[-.28,.05],[.03,.05],[.32,.05],[-.25,.36],[.10,.36]]:monumental?[[-.32,.56],[0,.65],[.32,.56]]:lumber?[[-.30,.40],[0,.49],[.30,.40]]:[[-.26,-.1],[.13,-.25],[.25,.15],[-.12,.28]];
-   for(const [i,[x,z]]of points.entries())if(onTileTop(tile,x,z,.17))put(assets['resource-shrub'],x,z,(.64+rand(i+5)*.16)*(monumental?.65:1),rand(i)*6.28,new T.Color(resourceColors[resource]||'#b8caa0'));
-  }else if(family==='crop'&&improvement!=='farm'){
-   for(let i=0;i<3;i++){
-    const x=(i-1)*.23,z=monumental?.61:lumber?.43:Math.sin(i*3)*.19;
-    for(let j=0;j<9;j++){
-     const a=j*2.399,d=Math.sqrt(j/9)*.12,xx=improvement==='plantation'?-.34+j*.085:x+Math.cos(a)*d,zz=improvement==='plantation'?[-.28,.05,.36][i]:z+Math.sin(a)*d;
-     if(onTileTop(tile,xx,zz,.04)){put(grain,xx,zz,.7+rand(j)*.3,a);put(cropStem,xx,zz,1)}
-    }
+   const points=improvement==='plantation'?[[-.28,-.28],[.03,-.28],[.32,-.28],[-.28,.05],[.03,.05],[.32,.05],[-.25,.36],[.10,.36]]:
+     frontResource?[[-.32,.53],[0,.62],[.32,.53]]:[[-.4,-.168],[-.14,-.38],[.16,-.34],[.38,-.1]];
+   const wild=!frontResource&&improvement!=='plantation';
+   const yaw=wild?(rand(70)-.5)*2:0;
+   let placed=0;
+   for(const [i,[u,v]]of points.entries()){
+    const [x,z]=local(u,v+(wild?(rand(55+i)-.5)*.14:0),yaw);
+    const scale=(.63+rand(i+5)*.25)*(frontResource?.73:1);
+    if(!dryGround(x,z,scale*(resource==='bananas'?.31:.24)))continue;
+    prop(resources[resource],straw,c.x+x,height(x,z),c.z+z,scale,scale,scale,rand(i)*6.28);
+    placed++;
    }
+   if(!placed&&wild&&dryGround(0,0,.2))prop(resources[resource],straw,c.x,height(0,0),c.z,.63,.63,.63,yaw);
+  }else if(family==='crop'&&improvement!=='farm'){
+   placeCrop({plantation:improvement==='plantation',front:frontResource,lumber,rand,
+    plant(x,z,scale,angle){
+     const margin=(resource==='rice' ? .21 : .19)*scale;
+     if(!dryGround(x,z,margin))return false;
+     prop(crops[resource],straw,c.x+x,height(x,z),c.z+z,scale,scale,scale,angle);
+     return true;
+    }});
   }else if(family==='marine'){
    const boat=improvement==='fishingBoats';
-   if(resource==='whales')put(whale,boat?-.15:0,boat?-.43:0,1,.3,0xffffff,WATER_LEVEL-.015);
-   else for(let i=0;i<5;i++){
-    const [x,z]=boat?[[-.40,-.35],[-.18,-.48],[.08,-.49],[.34,-.36],[-.43,-.11]][i]:[Math.sin(i*4)*.27,Math.cos(i*3)*.25];
-    put(marine[resource]||fish,x,z,.65+rand(i)*.3,-.5,0xffffff,WATER_LEVEL+.004);
+   const model=resources[resource];
+   if(resource==='whales')put(model,boat?-.13:0,boat?-.41:0,boat?.82:1,-.38,0xffffff,WATER_LEVEL-.015);
+   else {
+    const school=resource==='fish';
+    const points=boat?[[-.40,-.31],[-.18,-.48],[.08,-.49],[.34,-.36],[-.43,-.11]]:
+      school?[[-.32,-.25],[.01,-.32],[.31,-.02],[-.19,.06],[.08,.19]]:
+      [[-.25,-.12],[.02,-.23],[.18,.06],[-.1,.17]];
+    const yaw=(rand(72)-.5)*1.5;
+    const count=school?5:resource==='coral'?4:3;
+    for(let i=0;i<count;i++){
+     const [u,v]=points[i],[x,z]=local(u,v,boat?0:yaw);
+     const turn=school?-.4-yaw*.55+.2*rand(i+1):(rand(i+2)-.5)*1.8;
+     const scale=(i===1?1.07:.63+rand(i)*.31)*(boat?.86:1);
+     put(model,x,z,scale,turn,0xffffff,WATER_LEVEL+.004);
+    }
    }
   }
   if(improvement==='pasture'){fence();if(agedPair)building(agedPair[0],.25,-.33,agedPair[1],0)}
@@ -378,10 +401,10 @@ export function createSettlementArt(assets,paintedStyle,northStar=null){
    else building(improvement,0,-.50,.64);
   }
  }
- const generated=new Set([...damagedProps.values(),peg,rail,hedge,palisade,gateRail,foundation,grain,cropStem,...Object.values(oreModels),whale,...Object.values(marine),...Object.values(mill),...Object.values(special)]);
+ const generated=new Set([...damagedProps.values(),peg,rail,hedge,palisade,gateRail,foundation,...Object.values(crops),...Object.values(resources),...Object.values(mill),...Object.values(special)]);
  let disposed=false;
  // GLB meshes and their material belong to the caller. Each emitted field
  // patch belongs to push(); only this reusable procedural kit is owned here.
- function dispose(){if(disposed)return;disposed=true;for(const g of generated)g.dispose();fields.dispose()}
+ function dispose(){if(disposed)return;disposed=true;for(const g of generated)g.dispose();fields.dispose();straw.dispose()}
  return {tile:drawTile,reserved,fields,wallGeometries,dispose};
 }

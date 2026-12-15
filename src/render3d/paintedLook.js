@@ -147,6 +147,7 @@ const featureMaterials={shrub:mat('#678447'),stone:mat('#c09e73'),fertile:mat('#
  // under a clone the sweep would wrap a second time. The sweep is the one
  // installer; see `paintedShadowWrap.js`.
  const shadowWrap=createShadowWrap();
+ cityAssets.material.userData.modelPaper=1;
  register(cityAssets.material);
  for(const m of [...assets.materials,mergedDetails,earth,featureMaterials.stone,featureMaterials.shrub])register(m);
  register(mergedLand,{terrain:true});register(mergedWater,{water:true});
@@ -230,6 +231,7 @@ const featureMaterials={shrub:mat('#678447'),stone:mat('#c09e73'),fertile:mat('#
  }
  setDaylight(key);
  return {
+  setModelPaper:style.setModelPaper,
   assets,cityAssets,workAssets:cityAssets,registerMaterial:(material,options)=>register(material,options),
   materials:{ground,earth,mergedLand,mergedWater,mergedDetails,water:waterMaterials,features:featureMaterials},
   sun,sky,setDaylight,fitShadows,invalidateShadows,updateDynamicShadows,invalidateDynamicShadows,

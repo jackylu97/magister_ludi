@@ -19,6 +19,7 @@ export interface PaintedLook {
  resize(width:number,height:number):void;
  setContactDetail(pixels:number):void;
  setDaylight(key:string):void;
+ setModelPaper(value:number):void;
  fitShadows(bounds:Bounds,period:number):void;
  invalidateShadows():void;
  /** Re-fits the counter map when the view moved past what its box has spare (`DioramaCamera.groundReach`, capped by `painted.shadows.counterCoverage`), and re-renders it iff something asked. True when this frame re-rendered it. */

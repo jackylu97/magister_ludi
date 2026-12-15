@@ -76,6 +76,9 @@ describe('painted asset lifecycle', () => {
     const owned = resources();
     vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async () => asset());
     const loaded = await loadVegetation({ value: 0 }, null, null);
+    expect(loaded.rangeMaterial.userData.modelPaper).toBe(1);
+    expect(loaded.limestone.material.userData.modelPaper).toBe(1);
+    expect(loaded.broadleaf.material.userData.modelPaper).toBeUndefined();
     const outputs = [...loaded.broadleaves, ...loaded.cypresses, ...loaded.escarpments, loaded.limestone];
     const geometries = new Set<BufferGeometry>();
     for (const output of outputs) {

@@ -37,6 +37,7 @@ export class PaintedSailsLayer {
   constructor(private readonly sails: BufferGeometry | undefined, register: Register) {
     this.group.name = 'painted-sails';
     this.material = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .94, metalness: 0, flatShading: true });
+    this.material.userData.modelPaper = 1;
     register(this.material);
     const previous = this.material.onBeforeCompile, key = this.material.customProgramCacheKey.bind(this.material);
     const speed = VIEW3D.visualTest.works.sailSpeed.toFixed(4);

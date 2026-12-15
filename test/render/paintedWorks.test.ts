@@ -143,6 +143,29 @@ describe('painted resources and core improvements', () => {
     }
   });
 
+  it('shares the new resource meshes across wrap copies and releases them with the layer', () => {
+    const state = world(12, 8);
+    const ids = ['gold','lapis','cotton','bananas','fish','whales'] as const;
+    for (const [index,id] of ids.entries()) {
+      const tile = getTileAt(state.map, 2+index%3*3, 2+Math.floor(index/3)*3)!;
+      tile.resource = id;
+      if (id === 'fish' || id === 'whales') tile.terrain = 'coast';
+    }
+    const f = fixtures(state);
+    f.build(null);
+    const meshes = f.propMeshes(), models = new Set(meshes.map(m => m.geometry));
+    expect(models.size).toBe(ids.length);
+    const releases = [...models].map(model => {
+      expect(meshes.filter(m => m.geometry === model)).toHaveLength(3);
+      expect(model.index).toBeTruthy();
+      expect(model.index!.count / 3).toBeLessThan(240);
+      for (const attribute of Object.values(model.attributes)) expect(attribute.array.every(Number.isFinite)).toBe(true);
+      return vi.spyOn(model, 'dispose');
+    });
+    f.layer.dispose();
+    for (const release of releases) expect(release).toHaveBeenCalledOnce();
+  });
+
   it('reveals horses, iron and niter only for the seat with their actual technologies', () => {
     const state = world();
     for (const [col, resource] of [[1, 'horses'], [3, 'iron'], [5, 'niter']] as const) getTileAt(state.map, col, 2)!.resource = resource;
@@ -166,6 +189,41 @@ describe('painted resources and core improvements', () => {
     f.suppressed.set(cell, SUPPRESS.clutter); f.build(); expect(f.assetCount('cattle')).toBe(herd);
     f.suppressed.set(cell, SUPPRESS.decor); f.build(); expect(f.assetCount('cattle')).toBe(0);
     expect(f.layer.entries.some(entry => entry.improvement === 'pasture')).toBe(true);
+  });
+
+  it('gives each grain a distinct shared sculpt and keeps the centre clear for a unit', () => {
+    const state = world(12, 8);
+    const crops = ['wheat', 'rice', 'maize', 'reeds'] as const;
+    for (const [i, id] of crops.entries()) {
+      const tile = getTileAt(state.map, 2 + i * 2, 3)!;
+      tile.resource = id;
+      tile.terrain = resourceDef(id).validTerrain[0]!;
+    }
+    const f = fixtures(state);
+    f.build();
+    const local = f.propMeshes().filter(mesh => mesh.position.x === 0);
+    expect(local).toHaveLength(4);
+    expect(new Set(local.map(mesh => mesh.geometry)).size).toBe(crops.length);
+    expect(new Set(local.map(mesh => mesh.material)).size).toBe(1);
+    for (const [i, id] of crops.entries()) {
+      const mesh = local.find(m => m.geometry.name === 'crop-' + id)!;
+      expect(mesh.count).toBeGreaterThan(0);
+      expect(mesh.count).toBeLessThanOrEqual(5);
+      expect(mesh.geometry.getIndex()!.count / 3 * mesh.count).toBeLessThanOrEqual(720);
+      const centre = cellCenter(2 + i * 2, 3);
+      const matrix = new Matrix4();
+      for (let j = 0; j < mesh.count; j++) {
+        mesh.getMatrixAt(j, matrix);
+        const at = new Vector3().setFromMatrixPosition(matrix);
+        expect(Math.hypot(at.x - centre.x, at.z - centre.z)).toBeGreaterThan(.41);
+        expect(at.y).toBeCloseTo(samplePaintedWorld(state.map, at.x, at.z)!, 4);
+      }
+    }
+    const release = vi.spyOn(local[0]!.material as MeshStandardMaterial, 'dispose');
+    f.build();
+    expect(f.propMeshes().filter(mesh => mesh.position.x === 0)).toEqual(local);
+    f.layer.dispose();
+    expect(release).toHaveBeenCalledOnce();
   });
 
   it('follows the actual hill faces with farm pigments and omits duplicate crop props', () => {
