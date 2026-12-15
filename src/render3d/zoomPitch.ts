@@ -22,11 +22,12 @@ function segment(r0: number, r1: number, a0: number, a1: number, slope0: number,
   };
 }
 
-// Match the slope at the original Close preset, then settle the angle
-// so the last part of the zoom magnifies the town without flattening it.
-const detail = segment(levelRadius, closeRadius, levelAngle, closeAngle, 0, .8);
-const close = segment(closeRadius, openingFrustum, closeAngle, elevation, .8, .46);
-const wide = segment(openingFrustum, farRadius, elevation, farAngle, .46, 0);
+// Ease through the final degree of tilt before the detail view holds steady.
+const closeSlope = .24;
+const playSlope = .46;
+const detail = segment(levelRadius, closeRadius, levelAngle, closeAngle, 0, closeSlope);
+const close = segment(closeRadius, openingFrustum, closeAngle, elevation, closeSlope, playSlope);
+const wide = segment(openingFrustum, farRadius, elevation, farAngle, playSlope, 0);
 
 export function deepTilt(radius: number): number {
   if (radius <= levelRadius) return levelAngle;

@@ -393,15 +393,18 @@ describe('board zoom pitch', () => {
     const move = (radius: number) => view.zoomByFactor(view.radius / radius, ...cursor);
     move(CAMERA.minFrustum);
     let previous = Infinity;
+    let previousPitch = view.elevationDegrees;
     for (let step = 0; step <= 240; step++) {
       const radius = CAMERA.minFrustum * (CAMERA.maxFrustum / CAMERA.minFrustum) ** (step / 240);
       move(radius);
       const spacing = Math.sin(view.elevationDegrees * Math.PI / 180) / view.radius;
       expect(spacing).toBeLessThan(previous);
+      expect(view.elevationDegrees).toBeGreaterThanOrEqual(previousPitch);
       expect(view.groundAt(...cursor).distanceTo(anchor)).toBeLessThan(1e-8);
       previous = spacing;
+      previousPitch = view.elevationDegrees;
     }
-    for (const [radius, angle] of [[1.5, 23], [3, 25], [6.8, 50], [19, 78]] as const) {
+    for (const [radius, angle] of [[1.5, 35], [2.5, 35], [3, 36], [6.8, 50], [19, 78]] as const) {
       move(radius);
       expect(view.elevationDegrees).toBeCloseTo(angle);
     }

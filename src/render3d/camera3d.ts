@@ -116,7 +116,7 @@ export class DioramaCamera {
   /** Camera right, which is horizontal; the horizontal drag axis. */
   private readonly right: Vector3;
   // Keep pennons, rank marks and bars in the same plane through moves and
-  // layer rebuilds. The opening pitch splits the two extreme angles evenly.
+  // layer rebuilds by facing them toward the opening camera angle.
   readonly facing: Quaternion;
   private sinElevation: number;
   private elevation = CAMERA.elevation;
