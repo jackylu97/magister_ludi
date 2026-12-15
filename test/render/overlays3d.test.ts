@@ -383,7 +383,11 @@ describe('board overlays draw over the board', () => {
     const frontier = drawn.map(({mesh}) => mesh.geometry);
     layer.build(state.map, {...overlay, hover:{col:3,row:2}}, geometry, materials);
     expect(shapesOf(layer.group)).toEqual(expect.arrayContaining(frontier));
-    expect(shapesOf(layer.group)).toContain(geometry.ring);
+    const corners = decals(layer.group).filter(({material}) => material === layer.marks.corners);
+    expect(corners).toHaveLength(1);
+    expect(corners[0]!.mesh.geometry).toBe(layer.marks.plane);
+    expect(corners[0]!.mesh.count).toBe(WRAP_COPIES);
+    expectDrawnOverTheBoard(layer.group);
     layer.build(state.map, {...overlay, reachable:[]}, geometry, materials);
     expect(decals(layer.group)).toHaveLength(0);
     layer.dispose();

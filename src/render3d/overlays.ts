@@ -424,7 +424,10 @@ export class OverlayLayer {
     }
     const ground = state.hover && anchor(state.hover);
     if (ground) {
-      collector.add(geometry.ring, [OVERLAY.hoverColor], new Matrix4().compose(ground, identity, unit), {
+      // The light fades into the tile beyond the inner edge of the action ring.
+      const radius = VIEW3D.board.hexRadius;
+      const place = new Matrix4().makeScale(radius, 1, radius).setPosition(ground);
+      collector.add(this.marks.plane, [OVERLAY.hoverColor], place, {
         material: this.marks.corners, order: RENDER_ORDER.hoverCorners,
       });
     }

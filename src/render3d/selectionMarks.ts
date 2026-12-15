@@ -71,21 +71,31 @@ export class SelectionMarks {
           diffuseColor = vec4(paint, alpha);`);
     };
     this.corners.onBeforeCompile = shader => {
-      const { ringOuter, ringWidth } = VIEW3D.overlay;
-      shader.uniforms.groundStroke = { value: new Vector2(ringOuter - ringWidth / 2, ringWidth) };
       shader.vertexShader = 'varying vec2 corner;\n' + shader.vertexShader
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ncorner = position.xz;');
-      shader.fragmentShader = 'uniform vec2 groundStroke; varying vec2 corner;\n' + shader.fragmentShader
+      shader.fragmentShader = 'varying vec2 corner;\n' + shader.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
+          // Fold the hex onto its nearest vertex. Across each side, the light
+          // tapers to a faint hairline so movement borders stay readable.
           vec2 q = abs(corner);
-          float d = min(q.x, abs(q.x*.5 - q.y*.8660254));
-          float radius = max(q.x / .8660254, q.y + .57735*q.x);
-          float band = abs(radius - groundStroke.x) / groundStroke.y;
-          float edge = max(d / .15, band * 2.);
-          float aa = clamp(.45 * fwidth(edge), .025, .25);
-          float fill = 1. - smoothstep(.68-aa,.68+aa,edge);
-          diffuseColor.rgb = mix(vec3(.037,.02,.034), diffuseColor.rgb, fill);
-          diffuseColor.a *= (.55 + .45*fill) * (1. - smoothstep(.92-aa,.92+aa,edge));`);
+          float radius = max(q.x, .5*q.x + .8660254*q.y) / .8660254;
+          float aa = .63 * max(.001, length(vec2(dFdx(radius), dFdy(radius))));
+          if (q.x > .57735027*q.y) q = abs(mat2(.5, .8660254, -.8660254, .5) * q);
+          float taper = 1. - smoothstep(.012, .39, q.x);
+          float inset = .922 - (q.y + .57735 * length(vec2(q.x, .04)));
+          float edge = abs(inset) - (.002 + .016*taper);
+          float stroke = (1. - smoothstep(-aa, aa, edge)) * (.1 + .9*taper);
+          float shadow = .51 * (1. - smoothstep(.001, .018+aa, edge)) * taper;
+          float wash = .67 * taper * smoothstep(-.014, .03, inset) * (1. - smoothstep(.012, .155, inset))
+                     + .047 * (1. - smoothstep(.74, .935, radius));
+
+          // Composite the warm wash, shadow and ivory in one pass. The
+          // material expects straight alpha for blending with the board.
+          vec4 paint = vec4(vec3(1., .78, .35) * wash, wash);
+          paint = mix(paint, vec4(.058, .022, .027, 1.), shadow);
+          paint = mix(paint, vec4(diffuseColor.rgb, 1.), stroke);
+          if (paint.a < .003) discard;
+          diffuseColor = vec4(paint.rgb / paint.a, paint.a);`);
     };
   }
 

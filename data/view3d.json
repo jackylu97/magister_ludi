@@ -500,7 +500,7 @@
     "pathDotRadius": 0.15,
     "pathDotHeight": 0.05,
     "destinationScale": 1.7,
-    "hoverColor": "#f2ead8",
+    "hoverColor": "#fff3cd",
     "selectionColor": "#b35843",
     "ringOuter": 0.94,
     "ringWidth": 0.09,
