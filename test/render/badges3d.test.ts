@@ -1,12 +1,11 @@
+import { badgePaths, unitBadgeUri } from '../../src/art/unitBadges';
+import { UNIT_BADGE_MARKS, EXTRA_BADGE_IDS } from '../../src/art/unitBadgeMarks';
 import { describe, expect, it } from 'vitest';
 import { InstancedMesh, Matrix4, MeshBasicMaterial, type Object3D, Quaternion, Vector3 } from 'three';
 
 import {
   BADGE_CELLS,
-  BADGE_ICON_FILES,
   BADGE_MARK_PAIRS,
-  FILE_BADGE_CELLS,
-  type FileBadgeClass,
   MEDALLION_TURNS,
   NAVAL_CLASS_CANTON,
   navalBadgeId,
@@ -114,7 +113,7 @@ describe('every named badge cell exists (the trireme bug of 2026-08-30)', () => 
 
   it.each([
     ['apostle', 'religious'],
-    ['trader', 'trader'], ['rihlaCaravan', 'trader'],
+    ['trader', 'trader'], ['rihlaCaravan', 'rihlaCaravan'],
     ['worker', 'worker'], ['prophet', 'prophet'], ['greatPerson', 'greatPerson'],
   ] as const)('identifies %s as %s without confusing its shared sculpt class', (type, badge) => {
     expect(badgeClassFor(type)).toBe(badge);
@@ -127,7 +126,7 @@ describe('every named badge cell exists (the trireme bug of 2026-08-30)', () => 
   // `badges.byUnitType` mapped the hulls to cell ids that were never in
   // `BADGE_CELLS` ("navalLight2"…), so the trireme wore a bare canton disc
   // with no hull. The rules clause composes a hull's cell from its row
-  // (`masts` + `canton`), so the map must never name a hull — and no entry,
+  // (`masts` + `canton`), so a ship override must also point to real art — and no entry,
   // for any row, may name a cell the atlas does not draw.
   it('maps byUnitType only onto cells the atlas draws', () => {
     const cells = new Set<string>(BADGE_CELLS);
@@ -135,11 +134,15 @@ describe('every named badge cell exists (the trireme bug of 2026-08-30)', () => 
       expect(cells.has(cell), `${row} -> ${cell}`).toBe(true);
     }
   });
-  it('composes an existing cell for every naval row from its own rig and canton', () => {
+  it('composes standard hulls and gives the Alexandrian Galley its own sail', () => {
     const cells = new Set<string>(BADGE_CELLS);
     for (const id of UNIT_TYPE_IDS) {
       const def = unitDef(id);
       if (def.category !== 'naval') continue;
+      if (id === 'alexandrianGalley') {
+        expect(badgeClassFor(id)).toBe('alexandrianGalley');
+        continue;
+      }
       expect((VIEW3D.badges.byUnitType as Record<string, string>)[id], `${id} must not be named`).toBeUndefined();
       expect(cells.has(badgeClassFor(id)), `${id} -> ${badgeClassFor(id)}`).toBe(true);
     }
@@ -182,106 +185,28 @@ describe('the badge atlas layout', () => {
     expect(seen.size).toBe(BADGE_CELLS.length);
   });
 
-  /**
-   * That every icon named actually exists, and that no icon exists unnamed.
-   *
-   * The one assertion in this file that touches the disk, and it earns the
-   * exception: the badge atlas is the last thing in the renderer that *fetches*
-   * anything, so its whole failure mode is a file that was renamed or never
-   * added. `loadIcon` says so on the console and then draws a blank roundel,
-   * which is a bug you find by noticing — exactly the shape of thing a gate
-   * should catch instead. Both directions, because an orphan file is the other
-   * half of the same mistake: a drawing somebody made for a class that was never
-   * wired up looks identical, from the repository, to one that was.
-   *
-   * Read through Vite's raw glob rather than `node:fs`, the pattern the rest of
-   * this suite uses and for the same reason: this project has no node typings
-   * and a file read is not worth a dependency. Non-recursive, so the marginalia
-   * in their own folder are not swept up.
-   */
-  it('has a file on disk for every badge cell, and no icon file with no cell', () => {
-    const files = import.meta.glob('../../public/sprites/icons/*.svg', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }) as Record<string, string>;
-    const onDisk = new Set(Object.keys(files).map((path) => path.split('/').pop()!));
-    // The **file half** of the set, which is the half this assertion is about.
-    // Since the naval line (2026-08-29) a cell is either a file or a drawing in
-    // `src/art/navalMarks.ts`, and the partition is asserted below — so a naval
-    // cell with no file is not a missing drawing, it is the other table.
-    const named = new Set(
-      FILE_BADGE_CELLS.map((cls) => BADGE_ICON_FILES[cls].split('/').pop()!),
-    );
-    expect([...named].sort()).toEqual([...onDisk].sort());
-    // And each is a drawing rather than an empty file somebody touched.
-    for (const [path, text] of Object.entries(files)) {
-      expect(text, `${path} has no path data`).toContain('<path');
+  it('uses filled artwork for every live piece in the atlas and the reference pages', () => {
+    const printed = new Set<string>();
+    for (const id of UNIT_TYPE_IDS) {
+      const badge = badgeClassFor(id);
+      expect(BADGE_CELLS, id).toContain(badge);
+      const uri = unitBadgeUri(badge);
+      expect(uri).toMatch(/^data:image\/svg\+xml,/);
+      const svg = decodeURIComponent(uri.split(',')[1]!);
+      expect(svg).toContain('viewBox="0 0 24 24"');
+      const paths = badgePaths(badge);
+      expect(paths.length).toBeGreaterThan(0);
+      for (const path of paths) {
+        expect(path.fill, id).toBe(true);
+        expect(path.fillRule, id).toBe('evenodd');
+        expect(path.width, id).toBe(0);
+        expect(svg, id).toContain('d="' + path.d + '"');
+        expect(svg).toContain('fill-rule="evenodd"');
+      }
+      expect(printed.has(uri), id).toBe(false);
+      printed.add(uri);
     }
-  });
-
-  /**
-   * One hand, one grid, no fills — asserted of the *files*, because that is
-   * where this family lives.
-   *
-   * The resource marks get this assertion off their own module
-   * (`test/render/resources3d.test.ts`, "one grid, one weight, no fills") and
-   * the badges never had it, being the one set in the game that is twenty-one
-   * vendored SVGs rather than path data. What it holds still is the whole of the
-   * bargain `public/sprites/CREDITS.md` describes: a mark drawn here has to be
-   * indistinguishable from a mark vendored from Tabler, so a `d` string is
-   * copy-pasteable in either direction and re-vendoring is a diff. A file that
-   * arrived on a different box, at a different weight, or with a fill anywhere
-   * would print as a heavier or lighter drawing beside twenty that agree, and
-   * nothing else in the suite would notice.
-   *
-   * The one licensed exception is `mountedRanged.svg`, which scales Tabler's
-   * horse to 0.75 and divides its stroke back out so it still *prints* at 2.75 —
-   * so the assertion is that the family weight appears, not that it is alone.
-   */
-  it('draws every badge on the same 24-unit box at the same weight, with no fill', () => {
-    const files = import.meta.glob('../../public/sprites/icons/*.svg', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }) as Record<string, string>;
-    expect(Object.keys(files)).toHaveLength(FILE_BADGE_CELLS.length);
-    for (const [path, text] of Object.entries(files)) {
-      expect(text, `${path} is not on the 24-unit box`).toContain('viewBox="0 0 24 24"');
-      expect(text, `${path} is not at the badge weight`).toContain('stroke-width="2.75"');
-      expect(text, `${path} fills something`).not.toMatch(/fill="(?!none")/);
-      expect(text, `${path} has no provenance line`).toMatch(/^<!--/);
-    }
-  });
-
-  /**
-   * The caravan mark, and the reason it is drawn here rather than vendored.
-   *
-   * A source read, and the *negative* half is the load-bearing one. Tabler has
-   * an icon called `caravan` at the pinned version — it is a modern travel
-   * trailer, with a tow hitch and a road wheel — and the obvious tidy-up, some
-   * pass from now, is to notice the name exists and "fix" the file by vendoring
-   * it. That would put a camper van on a bronze-age board. So the file's own
-   * comment says why, and this holds the mark to being drawn here (user,
-   * 2026-08-28: "could we have a different icon for the trader — something more
-   * resembling a caravan"); it replaced Tabler's `package`, a crate, which said
-   * freight without saying travelling.
-   */
-  it('draws the trader\'s caravan here rather than vendoring Tabler\'s trailer', () => {
-    const files = import.meta.glob('../../public/sprites/icons/trader.svg', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }) as Record<string, string>;
-    const mark = Object.values(files)[0]!;
-    expect(mark).toContain('Not a Tabler icon');
-    expect(mark).not.toContain('icons/icon/package');
-    expect(mark).not.toContain('icons/icon/caravan');
-    // Four marks: the canopy, the bed under it, and a wheel at each end.
-    expect([...mark.matchAll(/<path /g)]).toHaveLength(4);
-    // The cell it prints in has not moved, which is the append rule and is
-    // pinned by name in the test below; this is the file half of it.
-    expect(BADGE_ICON_FILES.trader).toBe('sprites/icons/trader.svg');
+    expect(printed.size).toBe(UNIT_TYPE_IDS.length);
   });
 
   /**
@@ -342,7 +267,7 @@ describe('the badge atlas layout', () => {
     // wearing an Æra I forebear's mark — and the rule held for the fifth time:
     // the thirty-nine above are byte-identical and in the same order, so every
     // badge already on a board kept its cell, and the atlas grew two rows.
-    expect(BADGE_CELLS.slice(39)).toEqual([
+    expect(BADGE_CELLS.slice(39, 45)).toEqual([
       'phalanx',
       'legionary',
       'spearWall',
@@ -350,106 +275,31 @@ describe('the badge atlas layout', () => {
       'cataphract',
       'warElephant',
     ]);
-    expect(BADGE_CELLS).toHaveLength(45);
+    expect(BADGE_CELLS.slice(45)).toEqual(EXTRA_BADGE_IDS);
     const layout = badgeAtlasSize();
-    expect(layout.columns).toBe(4);
-    expect(layout.rows).toBe(12);
-    expect(layout.height).toBe(12 * BADGE.atlasCell);
+    expect(layout.columns).toBe(7);
+    expect(layout.rows).toBe(10);
+    // Keep both the ordinary and barbarian textures within the previous budget.
+    expect(layout.width * layout.height).toBeLessThanOrEqual(4 * 12 * 256 ** 2);
     // And the twelve before them did not move: the rectangle of cell 0 is still
     // the top-left one, which is what `badgeCellRect` is asked for everywhere.
     expect(badgeCellRect(BADGE_CELLS[0]!).u0).toBe(0);
-    expect(BADGE_ICON_FILES.trader).toBe('sprites/icons/trader.svg');
+    expect(badgeClassFor('trader')).toBe('trader');
   });
 
-  /**
-   * The ruling itself: twenty unit types, twenty different drawings.
-   *
-   * The list is written out here rather than derived from `UNIT_TYPE_IDS`, and
-   * that is deliberate in both directions. It is the *user's* list (2026-08-28,
-   * "could we get unique badges for each unit type"), so it is the thing being
-   * promised and belongs in the test as words; and deriving it would make this
-   * assertion fail the day the simulation adds a roster row, which is precisely
-   * the case `badgeClassFor`'s fallback exists to keep cheap — a new unit is a
-   * data edit that gets a legible badge and, until somebody draws it one, not a
-   * distinct one.
-   *
-   * `badgeClassFor` is asked rather than `badges.byUnitType`, because the table
-   * is only the third of four clauses: the augur and the great person are
-   * answered by the *rules* ahead of it, and a test that read the table would
-   * miss the two rows most likely to break.
-   */
-  it('gives each of the listed unit types a badge no other type wears', () => {
-    const roster: UnitTypeId[] = [
-      'warrior',
-      'scout',
-      'settler',
-      'worker',
-      'archer',
-      'spearman',
-      'horseman',
-      'chariot',
-      'chariotArcher',
-      'swordsman',
-      'catapult',
-      'compositeBowman',
-      'pikeman',
-      'crossbowman',
-      'knight',
-      'longswordsman',
-      'trebuchet',
-      'trader',
-
-      // Religion v2's second called piece. It wore the augur's own candle until
-      // the prophet's verbs arrived; the ruling that it must not is on
-      // `badgeClassFor`, and it is the *rules* clause rather than the art
-      // table's — which is why this sweep asks `badgeClassFor` at all.
-      'prophet',
-      'greatPerson',
-      // Ruling (v)'s six (2026-09-06). They were on this list already, in the
-      // sense that they were *rows* — and each was answering with the mark of
-      // the piece it upgrades from, which is the one failure a sweep for
-      // distinctness cannot catch while the rows are missing from it. The
-      // user's words are "the phalanx needs its own unit icon"; the other five
-      // were found beside it in `badges.byUnitType`.
-      'phalanx',
-      'legionary',
-      'spearWall',
-      'horseArcher',
-      'cataphract',
-      'warElephant',
-    ];
-    const badges = new Map<string, UnitTypeId>();
-    for (const type of roster) {
+  it('gives all 64 units distinct cells, including leader and Order units', () => {
+    const worn = new Map<string, UnitTypeId>();
+    for (const type of UNIT_TYPE_IDS) {
       const badge = badgeClassFor(type);
-      expect(BADGE_CELLS, `${type} wears a class with no atlas cell`).toContain(badge);
-      const taken = badges.get(badge);
-      expect(taken, `${type} and ${String(taken)} share the ${badge} badge`).toBeUndefined();
-      badges.set(badge, type);
+      expect(worn.get(badge), `${type} shares ${badge} with ${worn.get(badge)}`).toBeUndefined();
+      worn.set(badge, type);
     }
-    expect(badges.size).toBe(26);
-    // Twenty-one types, twenty-one cells — and since the naval line the atlas is
-    // eighteen longer, which is the one place this claim had to give. Twelve of
-    // those cells are worn by the twelve hulls (the sweep below), and the three
-    // class fallbacks are deliberately unworn by any *current* row: they are
-    // what a naval row added with no `canton` would get, which is the same
-    // insurance `badgeClassFor`'s fourth clause exists to provide.
-    expect(BADGE_CELLS.length).toBe(badges.size + 19);
+    expect(worn.size).toBe(64);
+    const drawings = Object.values(UNIT_BADGE_MARKS).map(mark => mark.paths[0].d);
+    expect(new Set(drawings).size).toBe(drawings.length);
   });
 
-  /**
-   * The naval line: twelve hulls, twelve composed cells, and the pair each is
-   * composed of read straight off the roster row.
-   *
-   * The *rules* clause again, and this is why it is one. Nothing in
-   * `badges.byUnitType` names a hull — the cell is a pure function of
-   * `UnitDef.masts` and `UnitDef.canton`, so twelve entries in the art table
-   * would have been a third list of the same facts, and the drift they would
-   * eventually acquire is exactly what this file's cell-order discipline exists
-   * to prevent. What the test holds is the identity: the badge a row wears is
-   * `navalBadgeId(row.masts, row.canton)`, and that cell composes those two
-   * drawings and no others.
-   */
-  it('composes each hull\'s badge from the rig and canton on its own roster row', () => {
+  it('composes each standard hull from its rig and canton', () => {
     // Fourteen since batch L6a, and the two that joined are two figures' own
     // hulls: a unique is a roster row and wears its rig and canton like any
     // other, which is the whole of what this holds.
@@ -461,6 +311,10 @@ describe('the badge atlas layout', () => {
       expect(def.masts, `${type} has no rig`).toBeDefined();
       expect(def.canton, `${type} has no canton`).toBeDefined();
       const badge = badgeClassFor(type);
+      if (type === 'alexandrianGalley') {
+        expect(badge).toBe(type);
+        continue;
+      }
       expect(badge).toBe(navalBadgeId(def.masts!, def.canton!));
       expect(BADGE_CELLS, `${type} wears a cell the atlas has not got`).toContain(badge);
       // And the cell really is the composition, not a name that happens to look
@@ -469,35 +323,20 @@ describe('the badge atlas layout', () => {
         rig: def.masts,
         canton: def.canton,
       });
-      // **A badge is a class and an age, not a name.** The twelve rows the tree
-      // opens each wear a cell of their own, which is what makes the mark
-      // readable at a glance; a figure's own hull (batch L6a) deliberately wears
-      // the cell of the line and rig it belongs to — the Treasure Ship is a
-      // four-masted heavy and reads as one — so it is excluded from the
-      // uniqueness and not from anything above it.
-      if (unitDef(type).unlockedByLeader === true) continue;
       expect(worn.has(badge), `${type} shares a badge`).toBe(false);
       worn.add(badge);
     }
     expect(worn.size).toBe(12);
   });
 
-  /**
-   * Every cell is a file **or** a drawing, and never both or neither.
-   *
-   * The partition `FileBadgeClass` declares, asserted rather than assumed. It is
-   * the assertion that makes the two on-disk sweeps above honest: they walk only
-   * the file half, and this is what says the other half is accounted for.
-   */
-  it('gives every badge cell exactly one source — a file, or drawn path data', () => {
-    for (const cls of BADGE_CELLS) {
-      const file = BADGE_ICON_FILES[cls as FileBadgeClass] !== undefined;
-      const drawn =
-        BADGE_MARK_PAIRS.has(cls as never) ||
-        NAVAL_CLASS_CANTON[cls as keyof typeof NAVAL_CLASS_CANTON] !== undefined;
-      expect(file !== drawn, `${cls} has ${file && drawn ? 'two sources' : 'none'}`).toBe(true);
+  it('gives each cell one source and uses every dedicated drawing', () => {
+    const drawings = Object.keys(UNIT_BADGE_MARKS);
+    const inUse = new Set(UNIT_TYPE_IDS.map(badgeClassFor));
+    expect(drawings.filter(key => !inUse.has(key as keyof typeof UNIT_BADGE_MARKS))).toEqual([]);
+    for (const key of BADGE_CELLS) {
+      const sources = [key in UNIT_BADGE_MARKS, key in NAVAL_CLASS_CANTON, BADGE_MARK_PAIRS.has(key as never)];
+      expect(sources.filter(Boolean), key).toHaveLength(1);
     }
-    expect(FILE_BADGE_CELLS).toHaveLength(27);
     expect(BADGE_MARK_PAIRS.size).toBe(15);
   });
 
@@ -535,6 +374,7 @@ describe('the badge atlas layout', () => {
       ['swordsman', 'longswordsman'],
       ['warrior', 'longswordsman'],
       ['spearman', 'pikeman'],
+      ['archer', 'bowman'], ['bowman', 'compositeBowman'],
       ['archer', 'compositeBowman'],
       ['compositeBowman', 'crossbowman'],
       ['archer', 'crossbowman'],

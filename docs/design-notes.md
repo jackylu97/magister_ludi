@@ -154,7 +154,7 @@ survives only on silver/gold Æra III (`docs/luxuries.md`). The Survey action
 and veins were removed on 2026-11-27; discovery kinds gate
 on tech (antiquity → Geomancy; wrecks in deep ocean). Strategic reveals:
 horses@Husbandry, iron@Bronze Panoply (moved 2026-09-04 so the
-swordsman has a real window before its legionary), niter@Alchemy.
+Swordsman has a window before the Heavy Swordsman), niter@Alchemy.
 
 ## Military
 
@@ -162,12 +162,14 @@ Combat is flat points on one ledger — labelled strength lines, never
 multipliers (attacker-side percentages excepted). Cities fall in three beats
 (walls → garrison → capture); siege is ability-gated (`siege` via
 Siegecraft); ZoC is a toll; shore crossing is a pair-of-hexes price (ships
-exempt); the wild never captures. Melee on a trading unit plunders. Unit
-lines: Warrior → Swordsman → Legionary → Longswordsman (every rung above the
-warrior needs improved iron since 2026-09-04); Spearman → Phalanx →
-Spear Wall → Pikeman; Bowman → Composite → Crossbowman; Horseman (The
-Saddle) → Knight (Militant Orders); the Fire Lance closes at Alchemy;
-cataphract and bastion park behind `awaitsTech`.
+exempt); the wild never captures. Melee on a trading unit plunders.
+
+Warrior → Swordsman → Heavy Swordsman → Man-at-Arms. The Swordsman needs
+improved copper or obsidian. The two later ranks need improved iron.
+The spear line runs Spearman → Spear Guard → Phalanx → Pikeman, and the
+ranged line runs Slinger → Archer → Composite Bowman → Crossbowman.
+Horseman (The Saddle) upgrades to Knight (Militant Orders). The Fire Lance
+closes at Alchemy. Cataphract and bastion park behind `awaitsTech`.
 
 ## Trade
 

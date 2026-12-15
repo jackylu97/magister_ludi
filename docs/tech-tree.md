@@ -225,7 +225,7 @@ adds 4 culture. Each building pays its full yield at any town size.
 | Sailing | 11 | Agriculture | Trireme | Lighthouse, **The Great Lighthouse** | workers may build Fishing Boat · Embark |
 | Bronzeworking | 24 | Mining | Spearman | Barracks, The School of Mieza, **The Walls of Uruk** | workers may build Lumbermill · Clear Jungle · Blessing of Arms |
 | Divination | 24 | Husbandry | — | **The Oracle**, **The Temple of Thoth** | Rite of the Harvest · Omen Reading |
-| Fletching | 24 | Calendar | Archer | — | — |
+| Fletching | 24 | Calendar | Slinger | — | — |
 | Stonecraft | 24 | Pottery | — | Palisade, **Stonehenge**, **The Pyramids** | workers may build Quarry · Consecration of the Bounds |
 | The Wheel | 50 | Bronzeworking, Stonecraft | War Chariot *(needs improved Horses or Camels)*, Chariot Archer *(needs improved Horses or Camels)* | Stable | — |
 | Writing | 50 | Divination, Fletching | — | Library, **The Great Ziggurat**, *Scholarship* (project) | Open Borders |
@@ -240,19 +240,19 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
-| Bronze Panoply | 100 | The Wheel | Phalanx *(needs improved Obsidian or Copper)*, Swordsman *(needs improved Obsidian or Copper)* | Smithy, War Hall, **The Statue of Zeus** | reveals **Iron** |
+| Bronze Panoply | 100 | The Wheel | Spear Guard *(needs improved Obsidian or Copper)*, Swordsman *(needs improved Obsidian or Copper)* | Smithy, War Hall, **The Statue of Zeus** | reveals **Iron** |
 | Chronology | 100 | Writing | — | The Alembic ‡, **The Pyramid of the Sun** | The Long Count |
 | Currency | 100 | The Wheel | Trader *(never built — comes with a route bought in gold)* | Market, **The Mausoleum** | Rite of Plenty · renewals: Plantation +1💰 |
 | Epic Poetry | 100 | Writing | — | Amphitheater, **The Theatre of Dionysus**, Heroic Epic ‡ | Ancestor Rites |
 | Code of Laws | 190 | Chronology | — | Imperial Throne ‡, **The Library of Ashurbanipal**, **The Weiyang Palace**, *Pageants* (project) | — |
 | Irrigation | 190 | Chronology, Bronze Panoply | — | Garden, **Petra** | renewals: Farm +1🌾 on fresh water |
-| Siegecraft | 190 | Bronze Panoply | Bowman | Stone Walls, **The Iron Pillar** | Siege · renewals: Quarry +1⚙ |
+| Siegecraft | 190 | Bronze Panoply | Archer | Stone Walls, **The Iron Pillar** | Siege · renewals: Quarry +1⚙ |
 | The High Temple | 190 | Epic Poetry | Prophet | Temple, The Basilica, High Temple ‡, **Solomon's Temple** | — |
 | Wayfinding | 190 | Sailing, Currency | Bireme, War Galley | Harbour, **The Colossus** | Sea Legs |
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
-- **Bronze Panoply** — *Your spearmen become phalanxes and your warriors become swordsmen, if you have improved copper or obsidian.*
+- **Bronze Panoply** — *With improved copper or obsidian, your spearmen become spear guards and your warriors become swordsmen.*
 - **Chronology** — *You may spend faith to draw a new hand of Orders in place of the one you were offered.*
 - **Currency** — Trade routes +1
 - **Currency** — *Your empire can run another trade route, even before it builds a Market.*
@@ -264,7 +264,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
-| Iron Working | 360 | Irrigation, Siegecraft | Legionary *(needs improved Iron)*, Spear Wall | **The Terracotta Army** | renewals: Mine +1⚙ |
+| Iron Working | 360 | Irrigation, Siegecraft | Heavy Swordsman *(needs improved Iron)*, Phalanx | **The Terracotta Army** | renewals: Mine +1⚙ |
 | Rhetoric | 360 | The High Temple | — | Forum ‡, **The Great Library** | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
 | State Workforce | 360 | Currency | — | Public Bath, **Angkor Wat** | — |
 | The Silk Road | 360 | Wayfinding | — | Caravanserai ‡, **The Great Stelae of Aksum** | — |
@@ -281,7 +281,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
-- **Iron Working** — *Your phalanxes become spear walls. Your swordsmen become legionaries if you have improved iron.*
+- **Iron Working** — *Your spear guards form phalanxes. Your swordsmen become heavy swordsmen if you have improved iron.*
 - **State Workforce** — Workers +1 charge
 - **State Workforce** — *Each worker you make after this has an extra charge. Workers you have already do not change.*
 - **Daughter Cities** — New cities start with a Town Charter
@@ -298,7 +298,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | Paper Money | 1960 | Shipwrights, Guildhalls | — | Bazaar, Bourse ‡ | — |
 | Scholarship | 1960 | Theology | — | University, **The House of Wisdom**, Uraniborg ‡ | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
 | Natural Philosophy | 3250 | Scholarship | Trebuchet | Observatory | reveals **Niter** |
-| Steel | 3250 | Machinery | Longswordsman *(needs improved Iron)* | Forge | — |
+| Steel | 3250 | Machinery | Man-at-Arms *(needs improved Iron)* | Forge | — |
 | The Golden Roads | 3250 | Paper Money | — | — | — |
 | Militant Orders | 5150 | Steel | Knight *(needs improved Horses or Camels)* | **The Alhambra** | — |
 | Movable Type | 5150 | Steel, The Golden Roads | — | Printing House | — |
@@ -384,8 +384,8 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Casting** — Maryannu: War Chariot to Knight +2 combat strength
 - **Printing** — Trade routes +1
 - **Mechanics** — Onager: Catapult to Basilisk +1 range
-- **Mechanics** — Repeating Crossbow: Archer to Crossbowman move after attacking
-- **Chemistry** — Grenadier: Warrior to Longswordsman +1 combat strength per charter you hold
+- **Mechanics** — Repeating Crossbow: Slinger to Crossbowman move after attacking
+- **Chemistry** — Grenadier: Warrior to Man-at-Arms +1 combat strength per charter you hold
 - **Sapping** — Siege units remove 5% of the owner's unfinished Great Work stage per hit on a city funding it
 
 ### The verbs the tree hands over

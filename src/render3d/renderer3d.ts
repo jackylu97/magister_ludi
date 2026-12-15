@@ -94,6 +94,8 @@ import { DioramaCamera } from './camera3d';
 import {
   CityLayer,
   TerritoryLayer,
+  playerColor,
+  playerSecondaryColor,
   signCities,
   signCityCells,
   signTerritory,
@@ -3024,8 +3026,8 @@ export class Renderer3D implements MapView {
       this.selectedUnitId === null
         ? null
         : (this.state?.units.find((unit) => unit.id === this.selectedUnitId) ?? null);
-    const seatColor = this.fogSeat === null ? undefined
-      : playerPieceColor(this.state?.players[this.fogSeat]?.color ?? '', this.fogSeat);
+    // Spectators can inspect a unit belonging to a different seat.
+    const owner = selected?.ownerId;
     this.overlays.build(
       this.map,
       {
@@ -3042,7 +3044,8 @@ export class Renderer3D implements MapView {
         locked: this.lockedTiles,
         siteRadius: this.siteRadius,
         actionPreview: this.actionPreview,
-        selectionColor: seatColor,
+        selectionColor: owner != null && this.state ? playerColor(this.state, owner) : undefined,
+        selectionTrim: owner != null && this.state ? playerSecondaryColor(this.state, owner) : undefined,
         moveMode: this.moveMode,
       },
       this.geometry,
@@ -3116,7 +3119,7 @@ export class Renderer3D implements MapView {
   }
 
   /**
-   * Brightens the selection ring while the UI has move mode armed.
+   * Widens the selection ring while the UI has move mode armed.
    *
    * The renderer is told a boolean and nothing else: what move mode *is* belongs
    * to `src/ui/controls.ts`, and all the board has to know is that this ring

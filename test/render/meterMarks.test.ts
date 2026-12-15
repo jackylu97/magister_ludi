@@ -23,17 +23,10 @@ import { YIELD_MARK_BOX, YIELD_MARK_STROKE } from '../../src/art/yieldMarks';
 
 const METER_KEYS = ['happiness', 'authority'] as const;
 
-/**
- * The great-person badge file, read as text.
- *
- * Vite's own `?raw` glob, the way the interface suites read their sources — this
- * project has no node typings and a test that reached for `node:fs` would not
- * typecheck. See the renown block at the foot of the file for why the badge is
- * the authority the wreath is checked against.
- */
-const BADGE_SVG =
+// Reference copy of the original Tabler drawing.
+const WREATH_SVG =
   Object.values(
-    import.meta.glob('../../public/sprites/icons/greatPerson.svg', {
+    import.meta.glob('../fixtures/renown.svg', {
       query: '?raw',
       import: 'default',
       eager: true,
@@ -144,21 +137,9 @@ describe('the SVG export', () => {
 });
 
 
-/**
- * The renown wreath, which is the family's third member and the one that used to
- * be ours.
- *
- * It was computed from an arc and a lean angle until the 2026-08-27 playtest
- * ("needs a better icon for renown, it's not very readable") and is now Tabler
- * `laurel-wreath` — the same drawing `public/sprites/icons/greatPerson.svg`
- * already carried. That last fact is the load-bearing one and is asserted
- * against the file rather than restated as a second literal: the whole point of
- * the change is that the chip and the badge are *one* picture, and two copies of
- * the same eight strings are exactly how they would quietly stop being one.
- */
 describe('the renown wreath', () => {
-  it('is the same drawing the great-person badge wears, path for path', () => {
-    const badge = [...BADGE_SVG.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]);
+  it('preserves the original laurel paths for the meter', () => {
+    const badge = [...WREATH_SVG.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]);
     expect(badge).toHaveLength(8);
     expect(RENOWN_MARK.paths.map((path) => path.d)).toEqual(badge);
   });

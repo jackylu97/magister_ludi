@@ -62,7 +62,6 @@ import {
   type BadgeClass,
   AXIS_CELLS,
   BADGE_CELLS,
-  navalBadgeId,
   CHARGE_CELLS,
   CITY_MARK_CELLS,
   BARE_DIGIT_CELLS,
@@ -238,130 +237,7 @@ export function modelClassFor(type: UnitTypeId): ModelClass {
   return unitDef(type).modelClass;
 }
 
-/**
- * The badge a unit type wears, which is its model class except for the two
- * kinds of roster row that are not what they are shaped like.
- *
- * A great person stands on the settler's sculpt — a civilian with a handcart —
- * because it is a civilian with a handcart, and sculpting five more silhouettes
- * for five families would be five more things to learn about pieces that are
- * spent within a few turns of arriving. What it must not do is wear the
- * settler's *name*: the badge is the board's only sentence about what a piece
- * is, and "settler" over Archimedes is a wrong sentence rather than a missing
- * one.
- *
- * An augur is the same problem one row down. It is sculpted as a `worker` and
- * should be — a figure on foot with a bundle — but "worker" over the only piece
- * in the game that spends faith is the same wrong sentence, and the mistake it
- * invites is worse than the great person's, because a worker badge is an
- * invitation to send it at a hill and build a mine.
- *
- * The **prophet** is the third of these and it is the reason there are three.
- * `religious` was written to cover the whole called family — "the prophet the
- * High Temple brings will wear this one" — and religion v2 made that the wrong
- * bet: a prophet founds a faith, plants a holy site, drafts its beliefs and
- * proclaims, out of a purse an order of magnitude past an augur's, and the two
- * pieces stand next to each other. So it reads `UnitDef.prophesies`, which is
- * the row that says what it is, and it sits **ahead of `consecrates`** for the
- * ordering reason `greatWork` sits ahead of both: a prophet that also
- * consecrated would still be a prophet. Its mark is the candle *ringed* — the
- * same drawing plus the one thing that separates it — because the augur's
- * silhouette is the right one and only the rank is different.
- *
- * Asked of `UnitDef.greatWork`, `UnitDef.prophesies` and `UnitDef.consecrates`,
- * never of the type id,
- * for `modelClassFor`'s reason exactly and the sim's: nothing compares a unit
- * against the string `"settler"`, nothing compares one against `"augur"`, and
- * nothing here compares one against `"greatPerson"`. The row that says a piece
- * plants a great work, or performs a rite, is the row that earns the badge — so
- * the prophet the High Temple brings is a data row and this function does not
- * move. `greatWork` is asked **first** and the order is not arbitrary: a great
- * person that also consecrated would still be a great person, because the laurel
- * is about who the piece is and the candle is about what it does.
- *
- * The **third** clause is the art table (`badges.byUnitType` in
- * `data/view3d.json`, resolved once by `BADGE_OVERRIDES`), and it sits here and
- * not first for the same reason: the two above are facts the *rules* carry about
- * a row, and a look-and-feel file must not be able to hang a candle on
- * Archimedes. What it may do is split a model class the sculpt cannot — the
- * spear line off the sword line — which is a decision about drawings and
- * therefore a decision the renderer's own data file gets to make.
- *
- * Since the one-mark-per-row ruling (user, 2026-08-28: "for the sake of making
- * unit icons clearer, could we get unique badges for each unit type") that third
- * clause is what answers for nearly the whole roster — the table names every row
- * whose badge art decides, which is every row but the two the rules take first —
- * and the **fourth** line, `def.modelClass`, has become what it always read like
- * and never quite was: the answer for a row nobody has drawn yet. It is kept for
- * exactly that, and it is a good answer rather than a placeholder, because the
- * class members of `BadgeClass` are each a line's first rank (`melee` is the
- * sword, `ranged` the bow) and the archetype of a line is the right thing for an
- * unnamed row to wear. A roster row added in `data/units.json` and nowhere else
- * still gets a legible badge; it just does not get a *distinct* one, which is the
- * cue to draw it one.
- */
-export function badgeClassFor(type: UnitTypeId): BadgeClass {
-  const def = unitDef(type);
-  if (def.greatWork) return 'greatPerson';
-  if (def.prophesies) return 'prophet';
-  // Apostles and canonesses share the worker's model class, but preaching
-  // earns the religious mark just as performing a rite does.
-  if (def.proclaims) return 'religious';
-  // **The inquisitor wears the candle** (Entry LVIII). A third religious agent,
-  // sculpted as a `worker` like the other two, and "worker" floating over the
-  // piece that empties a province of rival faith is the wrong sentence for the
-  // same reason it was wrong over an augur. It takes the family's mark rather
-  // than a drawing of its own, which is the honest thing to say until the art
-  // table has one: the candle means *this is a religious agent*, and it is what
-  // `badgeClassFor` falls back to for a line's unnamed rows everywhere else.
-  if (def.purges) return 'religious';
-  /**
-   * **A ship's badge is composed**, and that is the fourth rules clause.
-   *
-   * It sits with the other three rather than in the art table for their reason
-   * exactly: `masts` and `canton` are fields the *roster* carries, and the badge
-   * is the board's one sentence about what a piece is. Twelve rows would
-   * otherwise need twelve entries in `badges.byUnitType` naming cells that are
-   * already a pure function of two fields on the row — a third list of the same
-   * things, which is the drift every table in this file is arranged to prevent.
-   *
-   * A naval row that names only one of the two falls through to its class's own
-   * cell, which is a real mark (the line's canton alone) and not a blank — see
-   * `NAVAL_CLASS_CANTON`.
-   */
-  if (def.masts !== undefined && def.canton !== undefined) {
-    return navalBadgeId(def.masts, def.canton);
-  }
-  // The route-bearing role also belongs to the Rihla caravan. Its shared
-  // worker model class must not turn the trade badge into a worker badge.
-  if (def.trades) return 'trader';
-  return BADGE_OVERRIDES.get(type) ?? def.modelClass;
-}
-
-/**
- * `badges.byUnitType`, resolved once and checked against the atlas.
- *
- * Checked rather than trusted: the table is plain JSON keyed by two open string
- * spaces — a unit id and a badge class — and both halves of a typo fail
- * invisibly. A misspelt unit id would simply never match, and a misspelt class
- * would index a cell that does not exist and draw whatever happens to be at the
- * origin of the atlas. Both are the shape of bug that ships, so both throw at
- * load, where a bad data edit belongs (the same discipline `parseColor` and the
- * `named` palette lookup keep one file over).
- */
-const BADGE_OVERRIDES: ReadonlyMap<UnitTypeId, BadgeClass> = (() => {
-  const out = new Map<UnitTypeId, BadgeClass>();
-  for (const [type, cls] of Object.entries(VIEW3D.badges.byUnitType)) {
-    if (!UNIT_TYPE_IDS.includes(type as UnitTypeId)) {
-      throw new Error(`view3d.json: badges.byUnitType names an unknown unit type: ${type}`);
-    }
-    if (!BADGE_CELLS.includes(cls as BadgeClass)) {
-      throw new Error(`view3d.json: badges.byUnitType.${type} is not a badge class: ${cls}`);
-    }
-    out.set(type as UnitTypeId, cls as BadgeClass);
-  }
-  return out;
-})();
+export { badgeClassFor } from '../art/unitBadges';
 
 /**
  * Every sculpt on the board, and the size class it is cut to.

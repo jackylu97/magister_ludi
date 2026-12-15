@@ -1023,7 +1023,7 @@ describe('obsolete units', () => {
     const state = flatState();
     grantPrereqs(state, 0, 'ironWorking');
     grant(state, 0, 'ironWorking');
-    expect(buildError(state, 0, 'unit', 'legionary')).toBe('Legionary needs improved Iron');
+    expect(buildError(state, 0, 'unit', 'legionary')).toBe('Heavy Swordsman needs improved Iron');
     expect(buildError(state, 0, 'unit', 'swordsman')).toBe(
       'Swordsman needs improved Obsidian or Copper',
     );
@@ -1033,10 +1033,10 @@ describe('obsolete units', () => {
     connectIron(state, 0, 8, 5);
     expect(buildError(state, 0, 'unit', 'legionary')).toBeNull();
     expect(buildError(state, 0, 'unit', 'swordsman')).toBe(
-      'Swordsman has been replaced by the Legionary',
+      'Swordsman has been replaced by the Heavy Swordsman',
     );
     expect(buildError(state, 0, 'unit', 'warrior')).toBe(
-      'Warrior has been replaced by the Legionary',
+      'Warrior has been replaced by the Heavy Swordsman',
     );
     expect(upgradeTargetForType(state, 0, 'warrior')).toBe('legionary');
   });
@@ -1121,7 +1121,7 @@ describe('obsolete units', () => {
     } as Command);
     expect(refusal.ok).toBe(false);
     expect(refusal.ok === false && refusal.error).toBe(
-      'Warrior has been replaced by the Legionary',
+      'Warrior has been replaced by the Heavy Swordsman',
     );
     expect(other.queue).toEqual([]);
   });
@@ -1316,7 +1316,16 @@ describe('auto-upgrade', () => {
     const report = researchSince(state, 0, before);
     expect(report.techs).toEqual(['ironWorking']);
     expect(report.upgrades).toEqual([{ from: 'warrior', to: 'legionary', count: 3 }]);
-    expect(describeUpgrade(report.upgrades[0]!)).toBe('3 warriors became legionaries');
+    expect(describeUpgrade(report.upgrades[0]!)).toBe('3 warriors became heavy swordsmen');
+    expect(describeUpgrade({ from: 'legionary', to: 'longswordsman', count: 1 })).toBe(
+      '1 heavy swordsman became man-at-arms',
+    );
+    expect(describeUpgrade({ from: 'legionary', to: 'longswordsman', count: 2 })).toBe(
+      '2 heavy swordsmen became men-at-arms',
+    );
+    expect(describeUpgrade({ from: 'phalanx', to: 'spearWall', count: 2 })).toBe(
+      '2 spear guards became phalanxes',
+    );
     expect(describeUpgrade({ from: 'warrior', to: 'swordsman', count: 1 })).toBe(
       '1 warrior became swordsman',
     );
@@ -2105,13 +2114,11 @@ describe('the shape of the tree', () => {
   });
 
   it('re-chains the spear line, the melee line and the bow line', () => {
-    // spearman → phalanx → halberd → pikeman, warrior → swordsman → legionary →
-    // longswordsman, and archer → bowman → composite bowman → crossbowman. Read
-    // off the rows, because `upgradeTargetFor` walks them and a chain with a
-    // hole in it is a unit that stops improving.
+    // Preserve the original save keys when changing the names of the two middle ranks.
+    expect(unitDef('phalanx').name).toBe('Spear Guard');
     expect(unitDef('spearman').upgradesTo).toBe('phalanx');
     expect(unitDef('phalanx').upgradesTo).toBe('spearWall');
-    expect(unitDef('spearWall').name).toBe('Spear Wall');
+    expect(unitDef('spearWall').name).toBe('Phalanx');
     expect(unitDef('spearWall').upgradesTo).toBe('pikeman');
     expect(unitDef('pikeman').upgradesTo).toBeUndefined();
     expect(unitDef('warrior').upgradesTo).toBe('swordsman');

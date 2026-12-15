@@ -26,24 +26,24 @@ export type UnitReviewGroup = 'representatives' | 'infantry' | 'polearm' | 'rang
 export const INFANTRY_VIEWS = {
   warrior: { col: 3, row: 3, label: 'Warrior', note: 'The accepted warrior anchors the infantry comparison.' },
   swordsman: { col: 5, row: 3, label: 'Swordsman', note: 'A sword and small guard distinguish this infantry counter.' },
-  legionary: { col: 7, row: 3, label: 'Legionary', note: 'A broad shield and restrained helmet crest distinguish the legionary.' },
-  longswordsman: { col: 9, row: 3, label: 'Longswordsman', note: 'A longer blade and enclosed helmet extend the accepted infantry family.' },
+  legionary: { col: 7, row: 3, label: 'Heavy Swordsman', note: 'A broad shield and restrained helmet crest distinguish the heavy swordsman.' },
+  longswordsman: { col: 9, row: 3, label: 'Man-at-Arms', note: 'A longer blade and enclosed helmet extend the accepted infantry family.' },
   fireLance: { col: 4, row: 5, label: 'Fire lance', note: 'An upright lance with a tube tip reads beside the other infantry weapons.' },
   eagleWarrior: { col: 8, row: 5, label: 'Eagle warrior', note: 'A compact eagle headpiece distinguishes this infantry variant.' },
 } as const satisfies Record<InfantryReviewType, { col: number; row: number; label: string; note: string }>;
 
 export const POLEARM_VIEWS = {
   spearman: { col: 3, row: 3, label: 'Spearman', note: 'The accepted spearman anchors the anti-cavalry line.' },
-  phalanx: { col: 6, row: 3, label: 'Phalanx', note: 'A broad round shield and longer spear.' },
-  spearWall: { col: 9, row: 3, label: 'Spear wall', note: 'A tall shield with an ivory spine.' },
+  phalanx: { col: 6, row: 3, label: 'Spear Guard', note: 'A broad round shield and longer spear.' },
+  spearWall: { col: 9, row: 3, label: 'Phalanx', note: 'A tall shield with an ivory spine.' },
   pikeman: { col: 3, row: 5, label: 'Pikeman', note: 'The longest pike, a small heater shield and a nasal guard.' },
 } as const;
 export const RANGED_VIEWS = {
-  archer: { col: 3, row: 3, label: 'Archer', note: 'The accepted archer anchors the ranged line.' },
-  bowman: { col: 6, row: 3, label: 'Bowman', note: 'A long bow and a compact arrow quiver.' },
+  archer: { col: 3, row: 3, label: 'Slinger', note: 'The first ranged unit carries a sling and pouch.' },
+  bowman: { col: 6, row: 3, label: 'Archer', note: 'A long bow and a compact arrow quiver.' },
   compositeBowman: { col: 9, row: 3, label: 'Composite bowman', note: 'A recurved bow with ivory horn tips.' },
   crossbowman: { col: 4, row: 5, label: 'Crossbowman', note: 'Transverse bow limbs, ivory stock and a seated bolt.' },
-  slinger: { col: 8, row: 5, label: 'Slinger', note: 'A hanging sling and stone pouch replace the bow and quiver.' },
+  slinger: { col: 8, row: 5, label: 'Highland Slinger', note: 'Pachacuti’s unit has a woven cap and narrow sling.' },
 } as const;
 export const CAVALRY_VIEWS = {
   horseman: { col: 3, row: 2, label: 'Horseman', note: 'The approved ivory chess knight and upright sword.' },
@@ -144,7 +144,7 @@ export function unitReviewGroup(focus: string, requestedGroup?: string | null): 
 export const UNIT_VIEWS = {
   warrior: { col: 5, row: 3, label: 'Warrior', note: 'Ivory face, a stout wooden club and no shield.' },
   spearman: { col: 7, row: 3, label: 'Spearman', note: 'The simple ivory cap and an upright gilt spear.' },
-  archer: { col: 9, row: 3, label: 'Archer', note: 'Bow, string and quiver on the shared turned body.' },
+  archer: { col: 9, row: 3, label: 'Slinger', note: 'A sling and stone pouch on the shared turned body.' },
   horseman: { col: 5, row: 5, label: 'Horseman', note: 'An ivory chess-knight bust, enamel seat and straight sword.' },
   horseArcher: { col: 7, row: 5, label: 'Horse archer', note: 'The accepted horse bust with a side bow and quiver.' },
   warElephant: { col: 9, row: 5, label: 'War elephant', note: 'An ivory bust with curled trunk, paired tusks and enamel brow cloth.' },

@@ -88,7 +88,7 @@ export const unitNotes={
  slinger:'Ranged · hanging sling and stone pouch',
  spearman:'Spear counter · ivory cap, upright spear and a gilt collar',
  horseman:'Cavalry counter · ivory chess knight and upright sword',
- archer:'Ranged counter · ivory cap, bow and quiver · draft',
+ archer:'Ranged counter · sling and stone pouch',
  horseArcher:'Mounted ranged counter · ivory knight, side bow and quiver · draft',
  worker:'Worker counter · ivory pawn and pickaxe · draft',
  prophet:'Religious counter · mitre, solar staff and book · draft',

@@ -161,11 +161,7 @@ export function meterMarkDataUri(key: MeterId, color = '#000'): string {
  * a side on a bare arc is a horseshoe at chip size, and a set with one member
  * drawn by us is a set with one member that looks drawn by us.
  *
- * So the geometry is gone rather than tuned, and what replaces it is **the mark
- * the badge already wears**: `public/sprites/icons/greatPerson.svg` is this same
- * Tabler drawing at this same weight, so the HUD chip, the renown hover and the
- * badge over a great person's piece are now one picture in three places rather
- * than two pictures that have to be kept looking alike by hand.
+ * The renown chip keeps its original wreath. The unit adds a star between the laurels.
  *
  * Pinned literally, exactly as the two meters above are: eight paths, upstream's
  * own 24-unit grid, stroke lifted 2 → 2.75 to join the family, and nothing else

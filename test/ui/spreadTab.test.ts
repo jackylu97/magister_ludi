@@ -1,3 +1,4 @@
+import { badgeClassFor, unitBadgeUri } from '../../src/art/unitBadges';
 /**
  * The Faith sheet's Spread tab (`src/ui/spreadTab.ts`), asked on a real board:
  * the chart's towns under the fog rule, the lines of pressure and their parts,
@@ -44,11 +45,6 @@ import {
 } from '../../src/ui/spreadTab';
 import { type FakeNode, all, byClass, byKey, faithTabsWorld, fire, installFakeDocument, textOf } from './faithTabHelpers';
 import { sourceOf } from './faithHelpers';
-
-/** The badge pictures the game ships, by path under `public/`. */
-const BADGES = Object.keys(import.meta.glob('../../public/sprites/icons/*.svg')).map((path) =>
-  path.replace('../../public', ''),
-);
 
 /** The tab's stylesheet, as text. */
 const SPREAD_CSS = Object.values(
@@ -273,8 +269,9 @@ describe('the rail and the call', () => {
     });
     expect(railTypes()).toEqual(want);
     expect(railTypes()).toContain('prophet');
+    expect(new Set(railTypes().map(unitBadge)).size).toBe(railTypes().length);
     for (const type of railTypes()) {
-      expect(BADGES, type).toContain(unitBadge(type));
+      expect(unitBadge(type), type).toBe(unitBadgeUri(badgeClassFor(type)));
     }
   });
 

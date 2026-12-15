@@ -178,42 +178,42 @@ column, which is carried through every regeneration.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Warrior | melee | 20 | — | — | 2 | 100 | 2 | light | 18 | — | Agriculture | Swordsman | — |  |
 | Scout | scout | 10 | — | — | 2 | 100 | 3 | light | 18 | — | Agriculture | — | ignores terrain |  |
-| Archer | ranged | 15 | 20 | 2 | 2 | 100 | 2 | light | 23 | — | Fletching | Bowman | — |  |
-| Bowman | ranged | 20 | 28 | 2 | 2 | 100 | 2 | line | 73 | — | Siegecraft | Composite Bowman | — |  |
-| Spearman | melee | 25 | — | — | 2 | 100 | 2 | line | 32 | — | Bronzeworking | Phalanx | — |  |
+| Slinger | ranged | 15 | 20 | 2 | 2 | 100 | 2 | light | 23 | — | Fletching | Archer | — |  |
+| Archer | ranged | 20 | 28 | 2 | 2 | 100 | 2 | line | 73 | — | Siegecraft | Composite Bowman | — |  |
+| Spearman | melee | 25 | — | — | 2 | 100 | 2 | line | 32 | — | Bronzeworking | Spear Guard | — |  |
 | Horseman | mounted | 48 | — | — | 4 | 100 | 2 | heavy | 181 | — | The Saddle | Knight | needs improved Horses or Camels |  |
 | War Chariot | mounted | 33 | — | — | 4 | 100 | 2 | heavy | 61 | — | The Wheel | Horseman | needs improved Horses or Camels |  |
 | Chariot Archer | mountedRanged | 20 | 26 | 2 | 3 | 100 | 2 | heavy | 61 | — | The Wheel | Horse Archer | needs improved Horses or Camels |  |
-| Swordsman | melee | 35 | — | — | 2 | 100 | 2 | line | 55 | — | Bronze Panoply | Legionary | needs improved Obsidian or Copper |  |
+| Swordsman | melee | 35 | — | — | 2 | 100 | 2 | line | 55 | — | Bronze Panoply | Heavy Swordsman | needs improved Obsidian or Copper |  |
 | Conscript | melee | 30 | — | — | 2 | 70 | 2 | light | 39 | — | — | — | opened by a card |  |
 | Catapult | siege | 35 | 42 | 2 | 1 | 100 | 2 | engine | 208 | — | Mathematics | Trebuchet | — |  |
 | Composite Bowman | ranged | 30 | 39 | 2 | 2 | 100 | 2 | line | 126 | — | Mathematics | Crossbowman | — |  |
 | Pikeman | melee | 52 | — | — | 2 | 120 | 2 | line | 217 | — | Castellany | — | — |  |
 | Crossbowman | ranged | 45 | 50 | 2 | 2 | 110 | 2 | line | 217 | — | Machinery | — | — |  |
 | Knight | mounted | 60 | — | — | 4 | 120 | 2 | heavy | 534 | — | Militant Orders | — | needs improved Horses or Camels |  |
-| Longswordsman | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | Steel | — | needs improved Iron |  |
+| Man-at-Arms | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | Steel | — | needs improved Iron |  |
 | Trebuchet | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | Natural Philosophy | Basilisk | — |  |
-| Phalanx | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | Bronze Panoply | Spear Wall | needs improved Obsidian or Copper |  |
-| Legionary | melee | 45 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Longswordsman | needs improved Iron |  |
+| Spear Guard | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | Bronze Panoply | Phalanx | needs improved Obsidian or Copper |  |
+| Heavy Swordsman | melee | 45 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Man-at-Arms | needs improved Iron |  |
 | Horse Archer | mountedRanged | 32 | 42 | 2 | 4 | 100 | 2 | heavy | 181 | — | The Saddle | — | needs improved Horses or Camels |  |
 | Cataphract | mounted | 42 | — | — | 4 | 120 | 2 | heavy | 181 | — | — | Knight | — |  |
-| Spear Wall | melee | 42 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Pikeman | — |  |
+| Phalanx | melee | 42 | — | — | 2 | 110 | 2 | line | 97 | — | Iron Working | Pikeman | — |  |
 | War Elephant | mounted | 50 | — | — | 3 | 130 | 2 | heavy | 181 | — | The Saddle | — | needs improved Ivory |  |
 | The Fire Lance | melee | 80 | — | — | 2 | 120 | 2 | heavy | 700 | — | Alchemy | Arquebusier | needs improved Niter |  |
 | Knights Templar | mounted | 60 | — | — | 4 | 120 | 2 | heavy | 534 | — | — | — | opened by a card · bought with faith only · mirrors the best mounted |  |
 | Numidian Cavalry | mounted | 48 | — | — | 4 | 100 | 2 | heavy | 181 | — | — | Knight | opened by a card |  |
 | Company Guard | melee | 66 | — | — | 2 | 120 | 2 | heavy | 534 | — | — | — | opened by a card · bought with gold only |  |
-| Slinger | ranged | 20 | 30 | 2 | 2 | 100 | 2 | line | 73 | — | — | Composite Bowman | unslowed by hills |  |
+| Highland Slinger | ranged | 20 | 30 | 2 | 2 | 100 | 2 | line | 73 | — | — | Composite Bowman | unslowed by hills |  |
 | Keshig | mountedRanged | 32 | 42 | 2 | 5 | 100 | 2 | heavy | 181 | — | — | — | — |  |
 | Camel Archer | mountedRanged | 32 | 46 | 2 | 4 | 100 | 2 | heavy | 181 | — | — | — | — |  |
 | The Gendarme | mounted | 66 | — | — | 4 | 130 | 2 | heavy | 534 | — | — | — | — |  |
 | The Mandekalu | mounted | 50 | — | — | 4 | 110 | 2 | heavy | 181 | — | — | Knight | — |  |
-| The Eagle Warrior | melee | 36 | — | — | 2 | 110 | 2 | line | 73 | — | — | Longswordsman | — |  |
-| Hypaspist | melee | 35 | — | — | 3 | 100 | 2 | line | 55 | — | — | Legionary | — |  |
+| The Eagle Warrior | melee | 36 | — | — | 2 | 110 | 2 | line | 73 | — | — | Man-at-Arms | — |  |
+| Hypaspist | melee | 35 | — | — | 3 | 100 | 2 | line | 55 | — | — | Heavy Swordsman | — |  |
 | Janissary | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | — | — | — |  |
 | Qin Crossbowman | ranged | 20 | 31 | 2 | 2 | 100 | 2 | light | 39 | — | — | Composite Bowman | — |  |
 | Ballista Elephant | mounted | 50 | 50 | 2 | 3 | 130 | 2 | heavy | 181 | — | — | — | — |  |
-| Sparabara | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | — | Spear Wall | — |  |
+| Sparabara | melee | 30 | — | — | 2 | 110 | 2 | line | 55 | — | — | Phalanx | — |  |
 | Condottiere | melee | 55 | — | — | 2 | 120 | 2 | heavy | 408 | — | — | — | — |  |
 | Hwacha | siege | 40 | 48 | 2 | 1 | 110 | 2 | engine | 469 | — | — | Basilisk | — |  |
 | Basilisk | siege | 45 | 60 | 3 | 1 | 120 | 2 | engine | 1056 | — | Aqua Regia | — | bombards |  |
@@ -277,9 +277,9 @@ trench). This is the whole of the naval triangle in the simulation.
 | Gun Galley | Fragile hull | −10 | defending · melee only |
 | Frigate | Fragile hull | −10 | defending · melee only |
 | Frigate | Bombardment | +20 | attacking · vs cities |
-| Phalanx | Against mounted | +10 | always · vs mounted |
+| Spear Guard | Against mounted | +10 | always · vs mounted |
 | Cataphract | Against ranged | +5 | always · ranged only |
-| Spear Wall | Against mounted | +10 | always · vs mounted |
+| Phalanx | Against mounted | +10 | always · vs mounted |
 | War Elephant | Against cities | +8 | attacking · vs cities |
 | The Gendarme | Against cities | +10 | attacking · vs cities |
 | The Alexandrian Galley | Against ranged ships | +10 | always · vs navalRanged |

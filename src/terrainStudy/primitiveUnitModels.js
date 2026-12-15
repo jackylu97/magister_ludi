@@ -154,8 +154,8 @@ function baseUnitScene(type,{family='scholar',tier=0,variant=UNIT_VARIANTS[type]
    const plume=box('Trim helmet plume',[.036,tall,.150],trim,0,foot+tall/2,-.030);plume.rotation.x=-.18;
   }
  };
- const bowAndQuiver=(mounted=false)=>{
-  const x=mounted?.34:.223,y=mounted?.835:.974,z=mounted?.08:.155;
+ const mountedBow=()=>{
+  const x=.34,y=.835,z=.08;
   // The bent stave and one uninterrupted string make a legible bow symbol.
   const stave=[[-.014,-.279],[.073,-.208],[.126,-.110],[.143,0],[.126,.110],[.073,.208],[-.014,.279],
    [.009,.250],[.055,.191],[.100,.098],[.117,0],[.100,-.098],[.055,-.191],[.009,-.250]];
@@ -164,7 +164,7 @@ function baseUnitScene(type,{family='scholar',tier=0,variant=UNIT_VARIANTS[type]
   mesh('Curved gilt bow',geometry,gold,x,y,z);
   rod('Taut ivory bowstring',[x-.014,y-.279,z],[x-.014,y+.279,z],.004,ivory,4);
   box('Enamel bow grip',[.035,.088,.032],ownerShade,x+.130,y,z);
-  const qx=mounted?-.184:-.215,qy=mounted?.625:.797,qz=mounted?-.074:-.027;
+  const qx=-.184,qy=.625,qz=-.074;
   cylinder('Small enamel quiver',.047,.257,ownerShade,qx,qy,qz,.044,8);
   ring('Gilt quiver mouth',.048,qy+.130,gold,qx,qz,.005);
   for(let i=0;i<3;i++){
@@ -404,7 +404,7 @@ function baseUnitScene(type,{family='scholar',tier=0,variant=UNIT_VARIANTS[type]
   const headParts=group.children.slice(firstHeadPart),bust=new T.Group();bust.name='Integrated chess knight';bust.position.y=.415;bust.rotation.y=-.8;group.add(bust);
   for(const part of headParts)bust.add(part);
   if(type==='camelArcher')addCamelBust(kit,bust);
-  if(type==='horseArcher'||mountedRangedVariants.includes(type))bowAndQuiver(true);
+  if(type==='horseArcher'||mountedRangedVariants.includes(type))mountedBow();
   if(mounted)addMountedEquipment(kit,type,bust);
   else if(type!=='horseArcher'){
    const blade=new T.Shape([[-.025,0],[.025,0],[.025,.475],[0,.560],[-.025,.475]].map(p=>new T.Vector2(...p)));
@@ -456,7 +456,8 @@ function baseUnitScene(type,{family='scholar',tier=0,variant=UNIT_VARIANTS[type]
    const point=mesh('Ivory spear point',new T.ConeGeometry(.049,.195,4),ivory,.319,1.528);point.scale.z=.43;
    cylinder('Spear socket',.027,.052,dark,.319,1.442,0,.027,8);
   }else if(type==='archer'){
-   bowAndQuiver();
+   // The first ranged rank keeps its original save key.
+   addPolearmRangedVariant(kit,'slinger');
   }else if(type==='worker'){
    // The worker is a plain pawn; the single pickaxe supplies its role.
    const wood=material('Warm tool wood','#98754b');

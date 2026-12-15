@@ -1,3 +1,4 @@
+import { EXTRA_BADGE_IDS } from '../../src/art/unitBadgeMarks';
 import { describe, expect, it } from 'vitest';
 import {
   Box3,
@@ -16,8 +17,6 @@ import {
 
 import {
   BADGE_CELLS,
-  BADGE_ICON_FILES,
-  FILE_BADGE_CELLS,
   type TileIcons,
   type UnitBadges,
   badgeCenterY,
@@ -215,6 +214,7 @@ describe('the model-class roster', () => {
     // is unchanged: every model class has a cell, every cell that is not a model
     // class is named, and nothing has crept into the atlas undecided.
     const NOT_A_MODEL_CLASS = [
+      ...EXTRA_BADGE_IDS,
       'greatPerson',
       'religious',
       'spear',
@@ -243,11 +243,6 @@ describe('the model-class roster', () => {
     // survives, and is the claim that mattered, is that every sculpt and every
     // named extra still has a cell.
     expect(BADGE_CELLS).toHaveLength(MODEL_CLASS_IDS.length + NOT_A_MODEL_CLASS.length + 15);
-    // Every cell that is a *file* names one; the drawn half is `navalMarks.ts`
-    // and its own partition assertion lives in `badges3d.test.ts`.
-    for (const id of FILE_BADGE_CELLS) {
-      expect(BADGE_ICON_FILES[id], `no icon file for ${id}`).toMatch(/^sprites\/icons\/.+\.svg$/);
-    }
   });
 
   it('badges a great person as itself and never as the settler it is sculpted as', () => {
@@ -309,35 +304,14 @@ describe('the model-class roster', () => {
     expect(modelClassFor('pikeman')).toBe(modelClassFor('longswordsman'));
   });
 
-  it('badges a rite-worker as religious and never as the worker it is sculpted as', () => {
-    // The great person's clause one row down, and the reason it was worth a
-    // tenth cell: an augur is sculpted as a worker because it *is* a figure on
-    // foot with a bundle, and a worker badge over the only piece in the game
-    // that spends faith invites the player to send it at a hill and build a
-    // mine. Read off `consecrates` rather than the id, so the prophet the High
-    // Temple brings is a data row and `badgeClassFor` does not move.
-    //
-    // **The candle is the family's mark, not the augur's** (Entry LVIII): the
-    // Holy Office's inquisitor is the third religious agent, sculpted as a
-    // worker like the other two, and it takes the same cell off its own marker
-    // (`purges`) until the art table has a drawing of its own for it. So the
-    // set this pins is *markers*, plural — and the closed half below still
-    // holds, which is the half that would rot silently.
-    const clergy = UNIT_TYPE_IDS.filter(
-      (type) => unitDef(type).proclaims === true || unitDef(type).purges === true,
-    );
-    expect(clergy.length).toBeGreaterThan(1);
-    for (const type of clergy) {
-      expect(modelClassFor(type)).toBe('worker');
-      expect(badgeClassFor(type)).toBe('religious');
-    }
-    // Nothing else takes it: a `religious` badge on a row that performs no rite,
-    // proclamation or purge is a lie the board tells once per piece and nobody can trace
-    // back to a table. The prophet is excluded by its own earlier clause, which
-    // is why it is not in the set above.
+  it('distinguishes the two religious roles that share the worker model', () => {
+    expect(modelClassFor('inquisitor')).toBe('worker');
+    expect(modelClassFor('apostle')).toBe('worker');
+    expect(badgeClassFor('inquisitor')).toBe('inquisitor');
+    expect(badgeClassFor('apostle')).toBe('religious');
     for (const type of UNIT_TYPE_IDS) {
-      if (unitDef(type).proclaims === true || unitDef(type).purges === true) continue;
-      expect(badgeClassFor(type)).not.toBe('religious');
+      if (type !== 'apostle') expect(badgeClassFor(type)).not.toBe('religious');
+      if (type !== 'inquisitor') expect(badgeClassFor(type)).not.toBe('inquisitor');
     }
   });
 
@@ -461,7 +435,7 @@ describe('the model-class roster', () => {
     expect(sculptFor(type)).toBe(sculpt);
     expect(sculptFor(type)).toBe(sculptFor(reference));
     expect(unitSculpt({ type } as never, 'coast')).toBe(sculpt);
-    expect(badgeClassFor(type)).toBe(badgeClassFor(reference));
+    expect(badgeClassFor(type)).not.toBe(badgeClassFor(reference));
     expect(pieceHeightFor(type)).toBe(pieceHeightFor(reference));
   });
 

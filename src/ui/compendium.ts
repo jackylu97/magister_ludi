@@ -70,6 +70,7 @@
  * file growing a second address space.
  */
 
+import { type BadgeClass, badgeClassFor, unitBadgeUri } from '../art/unitBadges';
 import { charterIconPath, charterWorkIcons } from '../art/charterWorkIcons';
 import {
   BUILDING_IDS,
@@ -292,7 +293,7 @@ export type CompendiumSectionId =
  * and `offerSpread`'s.
  */
 type CompendiumMark =
-  | { kind: 'badge'; badge: string }
+  | { kind: 'badge'; badge: BadgeClass }
   | { kind: 'charter'; id: string }
   | { kind: 'resource'; resource: ResourceId }
   // An Order's A3 marks (batch C1, `suitFace.ts`): its type's ink as a stripe,
@@ -522,24 +523,6 @@ const HILLS_WAIVER_WORDS: Record<HillsWaiver, string> = {
   freshwater: 'is beside fresh water',
   ownResource: 'carries a resource this improvement gives access to',
 };
-
-/**
- * The badge class a unit's piece wears.
- *
- * **The two clauses of `badgeClassFor` (`render3d/board3d.ts`) that are facts
- * about the unit row**, and deliberately not its third. That function is the
- * board's own answer and would be the right one to call, but it lives behind the
- * 3D renderer — importing it would pull Three.js into a reference page that
- * draws nothing — and its third clause reads `data/view3d.json`, which is a
- * look-and-feel file splitting one sculpt's badge into two. `badgeClassFor`
- * itself argues that clause belongs last precisely because it is about drawings;
- * a page with no board is the one caller entitled to stop before it.
- */
-function badgeClassOf(def: UnitDef): string {
-  if (def.greatWork === true) return 'greatPerson';
-  if (def.purges === true) return 'religious';
-  return def.modelClass;
-}
 
 // --- what opens a thing -----------------------------------------------------
 
@@ -1322,7 +1305,7 @@ function unitEntry(type: UnitTypeId): CompendiumEntry {
     name: def.name,
     group: unitGroup(type),
     eyebrow: `${def.category} unit`,
-    mark: { kind: 'badge', badge: badgeClassOf(def) },
+    mark: { kind: 'badge', badge: badgeClassFor(type) },
     rows,
     clauses,
     flavor: null,
@@ -3589,7 +3572,7 @@ function markNode(mark: CompendiumMark): HTMLElement {
   if (mark.kind === 'badge' || mark.kind === 'charter') {
     const box = element('span', 'cmp-mark cmp-mark-badge');
     const img = document.createElement('img');
-    img.src = mark.kind === 'charter' ? charterIconPath(mark.id) : `/sprites/icons/${mark.badge}.svg`;
+    img.src = mark.kind === 'charter' ? charterIconPath(mark.id) : unitBadgeUri(mark.badge);
     img.alt = '';
     box.append(img);
     return box;

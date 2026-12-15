@@ -126,7 +126,7 @@ function ring(state: GameState, tile: Tile): Tile[] {
 
 // --- Pachacuti's Slinger -----------------------------------------------------
 
-describe('Pachacuti’s Slinger — the hills do not slow it', () => {
+describe('Pachacuti’s Highland Slinger — the hills do not slow it', () => {
   it('pays a hill what the flat land under it costs, where an archer pays the climb', () => {
     const state = board('pachacuti');
     const from = at(state, 5, 5);

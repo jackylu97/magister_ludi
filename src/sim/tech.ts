@@ -3052,34 +3052,25 @@ export function researchSince(
   return { techs, upgrades, traits };
 }
 
-/**
- * English plurals for unit names, which in this roster means one rule and a
- * fallback: "-man" goes to "-men" (swordsman, pikeman, composite bowman) and
- * everything else takes an "s". A `plural` field in `units.json` would be the
- * honest fix the day a name breaks both rules; until then a data field nobody
- * could get wrong is a data field nobody should have to fill in.
- */
-function pluralUnitName(name: string, count: number): string {
+/** Read irregular plurals from the roster before applying the common suffixes. */
+function pluralUnitName(type: UnitTypeId, count: number): string {
+  const { name, plural } = unitDef(type);
   if (count === 1) return name;
+  if (plural) return plural;
   if (name.endsWith('man')) return `${name.slice(0, -3)}men`;
-  // "legionaries", not "legionarys" — the consonant-plus-y rule, which the
-  // roster needed the moment the tree re-cut of 2026-09-02 put the legionary on
-  // the melee ladder every warrior climbs. "Y" after a vowel keeps the s.
-  if (name.endsWith('y') && !'aeiou'.includes(name.slice(-2, -1).toLowerCase())) {
-    return `${name.slice(0, -1)}ies`;
-  }
+  if (/[^aeiou]y$/i.test(name)) return `${name.slice(0, -1)}ies`;
   return `${name}s`;
 }
 
 /** "3 warriors became swordsmen" — one plain sentence per upgrade group. */
 export function describeUpgrade(tally: UnitUpgradeTally): string {
-  const from = pluralUnitName(unitDef(tally.from).name, tally.count).toLowerCase();
-  const to = pluralUnitName(unitDef(tally.to).name, tally.count).toLowerCase();
+  const from = pluralUnitName(tally.from, tally.count).toLowerCase();
+  const to = pluralUnitName(tally.to, tally.count).toLowerCase();
   return `${tally.count} ${from} became ${to}`;
 }
 
 /** "3 catapults gained Onager": one plain sentence per trait group (Scientific batch S1). */
 export function describeTraitGain(tally: UnitTraitTally): string {
-  const who = pluralUnitName(unitDef(tally.type).name, tally.count).toLowerCase();
+  const who = pluralUnitName(tally.type, tally.count).toLowerCase();
   return `${tally.count} ${who} gained ${tally.trait}`;
 }

@@ -2469,7 +2469,7 @@ describe('improvements and the city', () => {
     };
     expect(applyCommand(state, queue)).toEqual({
       ok: false,
-      error: 'Legionary needs improved Iron',
+      error: 'Heavy Swordsman needs improved Iron',
     });
 
     expect(applyCommand(state, build(0, worker.id, 'mine')).ok).toBe(true);

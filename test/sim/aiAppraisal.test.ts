@@ -944,7 +944,7 @@ describe('the levy craves the trade it lacks', () => {
 
   it('pays a bow a craving in an army of spearmen, and charges the next spearman', () => {
     const melee = army('warrior');
-    const bow = findTerm(row(melee, 'Archer').terms, CRAVING);
+    const bow = findTerm(row(melee, 'Slinger').terms, CRAVING);
     const spear = findTerm(row(melee, 'Warrior').terms, CRAVING);
     expect(bow).not.toBeNull();
     expect(spear).not.toBeNull();
@@ -958,7 +958,7 @@ describe('the levy craves the trade it lacks', () => {
 
   it('reads the same sentence backwards in an army of bowmen', () => {
     const ranged = army('archer');
-    expect(findTerm(row(ranged, 'Archer').terms, CRAVING)!.value).toBeLessThan(0);
+    expect(findTerm(row(ranged, 'Slinger').terms, CRAVING)!.value).toBeLessThan(0);
     expect(findTerm(row(ranged, 'Warrior').terms, CRAVING)!.value).toBeGreaterThan(0);
   });
 
@@ -967,8 +967,8 @@ describe('the levy craves the trade it lacks', () => {
     // but for what the three standing pieces are, and the candidate the empire
     // lacks is worth more. Everything else — the age, the treasury, the town,
     // the build effort — is the same on both.
-    const wanted = row(army('warrior'), 'Archer');
-    const glutted = row(army('archer'), 'Archer');
+    const wanted = row(army('warrior'), 'Slinger');
+    const glutted = row(army('archer'), 'Slinger');
     expect(wanted.score).toBeGreaterThan(glutted.score);
     // And the term is a term, not a gate: the over-served bow is still on the
     // table, still scored, still readable.

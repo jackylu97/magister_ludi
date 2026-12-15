@@ -344,7 +344,7 @@ describe('a queued row reserves its copy', () => {
     const third = setQueue(state, cityId, ['longswordsman', 'longswordsman', 'longswordsman']);
     expect(third.ok).toBe(false);
     expect(third.ok === false && third.error).toBe(
-      'Longswordsman needs improved Iron (your empire has 2 and every one is already spoken for)',
+      'Man-at-Arms needs improved Iron (your empire has 2 and every one is already spoken for)',
     );
     // And the rejected command left the queue exactly as it was (hard rule 1).
     expect(state.cities[0]!.queue).toHaveLength(2);
@@ -405,7 +405,7 @@ describe('the refusal names the real problem', () => {
   it('says the empire has none when it controls none', () => {
     const state = bench();
     foundCityAt(state, 0, at(state, 5, 5));
-    expect(buildError(state, 0, 'unit', 'longswordsman')).toBe('Longswordsman needs improved Iron');
+    expect(buildError(state, 0, 'unit', 'longswordsman')).toBe('Man-at-Arms needs improved Iron');
   });
 
   it('says the copies are spoken for when the empire holds some', () => {
@@ -415,7 +415,7 @@ describe('the refusal names the real problem', () => {
     // lie that sends them prospecting. The count is the one they are looking at
     // on their own map.
     expect(buildError(state, 0, 'unit', 'longswordsman')).toBe(
-      'Longswordsman needs improved Iron (your empire has one and it is already spoken for)',
+      'Man-at-Arms needs improved Iron (your empire has one and it is already spoken for)',
     );
   });
 });
@@ -511,7 +511,7 @@ describe('a row that accepts either of two resources', () => {
       createUnit(state, 0, 'longswordsman', 5, 7);
       // Both spent. The refusal names both resources, in the row's order.
       expect(buildError(state, 0, 'unit', 'longswordsman')).toBe(
-        'Longswordsman needs improved Iron or Horses ' +
+        'Man-at-Arms needs improved Iron or Horses ' +
           '(your empire has 2 and every one is already spoken for)',
       );
     });
@@ -522,7 +522,7 @@ describe('a row that accepts either of two resources', () => {
     foundCityAt(state, 0, at(state, 5, 5));
     withRequirement('longswordsman', ['iron', 'horses'], () => {
       expect(buildError(state, 0, 'unit', 'longswordsman')).toBe(
-        'Longswordsman needs improved Iron or Horses',
+        'Man-at-Arms needs improved Iron or Horses',
       );
     });
   });

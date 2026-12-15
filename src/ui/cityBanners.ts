@@ -1236,9 +1236,6 @@ export function paintGarrisonRow(
 
     const disc = document.createElement('span');
     disc.className = 'city-banner-piece-disc';
-    // The atlas's own cell, printed for this class and this pair of inks. It may
-    // arrive a moment later (a file has to be fetched), and the roundel is a
-    // roundel in the meantime — see `dressRoundel`.
     dressRoundel(disc, piece.badge, piece.wild);
     seat.append(disc);
 

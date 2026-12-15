@@ -277,16 +277,4 @@ describe('the atlas can no longer lose a yield mark', () => {
     expect(draw.slice(0, 1600)).toContain('paintMarkPaths');
     expect(draw.slice(0, 1600)).toContain('yieldMark(key)');
   });
-
-  it('says so on the console when a badge icon does not load', () => {
-    // The eight unit-class icons are the only files either atlas still asks for.
-    // A missing artwork used to be indistinguishable from a mark nobody had
-    // drawn: the cell rasterised blank and the only way to find out was to
-    // notice. It still does not reject — a badge is a garnish and a renderer
-    // that refused to start over one would be worse — but it is no longer
-    // quiet.
-    const loader = source.slice(source.indexOf('function loadIcon'));
-    expect(loader.slice(0, 800)).toContain('console.error');
-    expect(loader.slice(0, 800)).toContain('did not load');
-  });
 });

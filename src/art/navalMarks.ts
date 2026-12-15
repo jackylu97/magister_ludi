@@ -1,66 +1,13 @@
-/**
- * The naval badges: five drawn **hulls**, one per age, and three **cantons**,
- * one per class — fifteen marks from eight drawings.
- *
- * Path data, never a fetched file, which is the whole of CLAUDE.md's badge trap
- * read forwards rather than repaired afterwards. The twenty-one class badges in
- * `public/sprites/icons/` are SVG files and were allowed to stay so because each
- * is printed in exactly one place and has therefore never paid the cost a file
- * charges (one colour, one fetch, one blank cell when a name is wrong). A naval
- * badge could not have taken that bargain even if it wanted to: it is
- * *composed* — a hull of one age with a class's mark in the corner — and two
- * fetched files cannot be composed without a third that is the pair, which is
- * fifteen files where there are eight drawings.
- *
- * So the set is data, it goes through `paintMarkPaths` like every mark in the
- * tile atlas, and the composition happens in the canvas at atlas build
- * (`drawNavalBadgeCell` in `src/render3d/badges3d.ts`).
- *
- * The two grids
- * -------------
- * Both sets are on **Tabler's 24-unit box** at the house's vendored weight of
- * 2.75, because that is the grid the twenty-one badge files are drawn on and a
- * naval badge stands beside them in the same atlas at the same size. A 64-unit
- * house drawing would have been a heavier mark in a lighter set.
- *
- * The five hulls, and what each rank actually changes
- * ---------------------------------------------------
- * The rank is read at twelve pixels over a piece, so each step has to change the
- * *silhouette* and not the detail — the same argument the sculpt roster made
- * when fifteen models became eight:
- *
- *     I    oars and a pennant   — a bare hull, a line of oars beneath it, one
- *                                 streamer aft. No mast at all: the absence is
- *                                 the rank, and it is the only mark in the set
- *                                 with nothing standing above the sheer.
- *     II   one square sail      — a mast and one sail. The first vertical.
- *     III  sail and a tower     — the same rig with a fighting castle aft, which
- *                                 is the one *box* in the set.
- *     IV   two masts            — two verticals, the forward one shorter, sails
- *                                 narrowed so two fit where one was.
- *     V    three masts          — three verticals under a full rig. Read against
- *                                 IV it is a count, which is the cheapest rank a
- *                                 reader can resolve at size.
- *
- * The three cantons are **Tabler outline drawings** (MIT), inlined here rather
- * than vendored as files for the reason above — see `public/sprites/CREDITS.md`,
- * which names each one. They are printed small, on the badge's parchment corner,
- * exactly as a seat's heraldic charge is: chevrons for the light line (forward,
- * fast), the rook for the heavy (the tower ship's castle, and the line), the
- * crosshair for the ranged.
- *
- * Which row wears which is the **roster's** own two fields, `UnitDef.masts` and
- * `UnitDef.canton`, so a thirteenth hull is a JSON row and this file does not
- * move — and the sculpt reads the same `masts`, which is what makes a piece and
- * its badge agree about what age it is from.
- */
+/** Ship badges combine an age-specific rig with a hull shaped for the role.
+ * The same rig and canton keys drive the model and the badge. The three small
+ * class symbols remain available for ships without a rig. */
 
-import { type MarkPath, ink, solid } from './resourceMarks';
+import { type MarkPath, ink, dot } from './resourceMarks';
 
-/** The grid both sets are drawn on. Tabler's, like the badge files. */
+/** Shared grid for the filled ship silhouettes and fallback class marks. */
 export const NAVAL_MARK_BOX = 24;
 
-/** The weight both sets are stroked at, in grid units. The vendored house 2.75. */
+/** Default stroke for the fallback marks. The filled ships use zero width. */
 export const NAVAL_MARK_STROKE = 2.2;
 
 /** The lighter weight the canton's filled shapes are outlined at. */
@@ -87,100 +34,28 @@ interface NavalMark {
   credit: string;
 }
 
-/**
- * The hull every rank is drawn on: a shallow curve from bow to stern, closed
- * across the sheer.
- *
- * Shared rather than repeated so that five marks are unmistakably one set — a
- * rank that redrew the boat would read as a different kind of thing rather than
- * as the same thing later.
- */
-const HULL = 'M3 18h18l-2.2 3.2H5.2Z';
+// Keep the rig above y=13, with two clear units before the hull. A thin
+// corner glyph disappears first when the board shrinks to play size.
+function shape(note: string, d: string): NavalMark {
+  return { note, credit: 'Original artwork for Magister Ludi',
+    paths: [{ d, fill: true, width: 0, fillRule: 'evenodd' }] };
+}
 
-/** A mast at `x`, standing from the sheer up to `top`. */
-const mast = (x: number, top: number): string => `M${x} 18V${top}`;
-
-export const NAVAL_HULLS: Record<NavalRig, NavalMark> = {
-  1: {
-    note: 'a bare hull over a line of oars, one pennant streaming aft',
-    credit: 'drawn here, in Tabler’s geometry',
-    paths: [
-      ink(HULL),
-      // The oars: four short strokes under the sheer, angled aft. They are the
-      // only thing below the hull line in the set, which is what makes the
-      // absence of a mast read as *oars* rather than as an unfinished drawing.
-      ink('M6 21.5l-1.6 1.6M10 21.5l-1.6 1.6M14 21.5l-1.6 1.6M18 21.5l-1.6 1.6'),
-      // The staff and its streamer, aft, held low so the mark has no vertical to
-      // be confused with rank II's mast.
-      ink('M4.5 18V13'),
-      ink('M4.5 13.4c2.2-1.2 4-.2 6 .9'),
-    ],
-  },
-  2: {
-    note: 'one mast under a single square sail',
-    credit: 'drawn here, in Tabler’s geometry',
-    paths: [
-      ink(HULL),
-      ink(mast(12, 3)),
-      // The yard, then the sail as a bellied rectangle. Bellied rather than
-      // square because a rectangle at this weight is a flag, and a curve on the
-      // leech is the cheapest mark that says canvas.
-      ink('M7 6h10'),
-      ink('M7 6v8c3.4 1.4 6.6 1.4 10 0V6'),
-    ],
-  },
-  3: {
-    note: 'a square sail with a fighting castle aft',
-    credit: 'drawn here, in Tabler’s geometry',
-    paths: [
-      ink(HULL),
-      ink(mast(11, 3)),
-      ink('M6.5 6h9'),
-      ink('M6.5 6v7.5c3 1.3 6 1.3 9 0V6'),
-      // The castle: the one box in the set, and the whole of rank III. Solid so
-      // it reads as mass at size — a tower drawn open is a window frame.
-      solid('M17 18v-5h4.5v5Z'),
-    ],
-  },
-  4: {
-    note: 'two masts, the forward one shorter, under narrowed sails',
-    credit: 'drawn here, in Tabler’s geometry',
-    paths: [
-      ink(HULL),
-      ink(mast(8.5, 5)),
-      ink(mast(15.5, 3)),
-      ink('M5.5 7.5h6'),
-      ink('M5.5 7.5v6c2 .9 4 .9 6 0V7.5'),
-      ink('M12.5 5.5h6'),
-      ink('M12.5 5.5v8c2 .9 4 .9 6 0V5.5'),
-    ],
-  },
-  5: {
-    note: 'three masts under a full rig',
-    credit: 'drawn here, in Tabler’s geometry',
-    paths: [
-      ink(HULL),
-      ink(mast(6.5, 7)),
-      ink(mast(12, 3)),
-      ink(mast(17.5, 7)),
-      // Three sails, the middle one taller. The outer pair are held short so the
-      // silhouette has a peak rather than a wall — a rig of three equal sails is
-      // a comb.
-      ink('M4.5 9h4M4.5 9v5c1.4.7 2.6.7 4 0V9'),
-      ink('M9.5 5.5h5M9.5 5.5v8.5c1.7.8 3.3.8 5 0V5.5'),
-      ink('M15.5 9h4M15.5 9v5c1.4.7 2.6.7 4 0V9'),
-    ],
-  },
+export const NAVAL_RIG_MARKS: Record<NavalRig, NavalMark> = {
+  1: shape('A long pennant', 'M4 13V1L13 2.7Q16 4 22 2L18.5 6L21 9Q13 11 8 8V13Z'),
+  2: shape('A billowing square sail', 'M10 .4H13.8V2.8H20.8Q17.5 8 20 13H3Q6.2 8 4 2.8H10ZM6.7 10.6H10.2Q8.2 7.8 9.2 4.8Z'),
+  3: shape('A high sail beside a tower', 'M1.5 13V5H4V7H6V5H8.5V13ZM10.5 13V.4Q20.6 4 22.5 13ZM13 4.8V11H16Z'),
+  4: shape('Twin curved sails', 'M.6 13Q3 5 13 .1Q10.8 8 13 13ZM6 10.7H8.6L9 5.9ZM14.7 13Q16.6 9 14.5 2.6Q21.7 6.4 23.4 13Z'),
+  5: shape('Three tall sails', 'M1 13Q3.2 8 1.5 5H7V13ZM8.8 13Q11 6 8.5 .8H15.8Q14 6.2 16 13ZM17.8 13V4H22.8Q20.8 8.1 23 13Z'),
 };
 
-/**
- * The three class marks, printed on the badge's parchment corner.
- *
- * Tabler outline drawings, inlined. Each is scaled and placed by the atlas
- * painter, so the coordinates here are the full 24-unit box exactly as upstream
- * authored them — a mark pre-shrunk into a corner would be a mark nobody could
- * check against its source.
- */
+export const NAVAL_HULLS: Record<NavalCanton, NavalMark> = {
+  chevrons: shape('A shallow hull with a high prow', 'M.2 14.5Q9 17.6 23.8 14.1Q17.6 22 6 21.3Z'),
+  rook: shape('A deep hull with a bright stripe', 'M.4 15H23.6L19 22.5H5ZM5 17.2L7 19.6L19.2 17.2Z'),
+  crosshair: shape('Three round ports', 'M.2 15H23.8L21 18.1H3Z' + dot(5.8,21,1.95) + dot(12,21,1.95) + dot(18.2,21,1.95)),
+};
+
+// For any future ship without a rig.
 export const NAVAL_CANTON_MARKS: Record<NavalCanton, NavalMark> = {
   chevrons: {
     note: 'two chevrons pointing forward — the light line: nimble, and gone',

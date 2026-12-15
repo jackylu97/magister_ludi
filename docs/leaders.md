@@ -57,7 +57,7 @@ Each leader has two abilities and two unique pieces. Fifteen leaders each use a 
 | **Joan of Arc** | French | dominion + devotion | *The Voices* Killing a unit pays faith, and presses your faith on the towns around the field. | *The Maid* +4 combat strength on any ground that follows your faith. | The Gendarme | The Sainte-Chapelle |
 | **Mehmed the Conqueror** | Ottomans | dominion + scientific | *The Enderun* Each Barracks gives +1 science, and +1 more for every great scholar and great general you have gained this game. | *The Great Bombard* Your units gain +5 combat strength against cities. Capturing a city grants science equal to thirty times its population. | Janissary | The Külliye |
 | **Qin Shi Huang** | Qin | dominion + magisterial | *The Great Works of Qin* Garrisoned cities build wonders and buildings 25% faster. | *The Registered Households* Every city gains +1 production for every three citizens. | Qin Crossbowman | The Commandery |
-| **Pachacuti** | Inca | expansionist + commerce | *The Qhapaq Ñan* Every city joined to your capital by road pays +1 happiness and +1 production. | *The Gold of the Peaks* Farms pay +1 gold for every mountain standing beside them. | Slinger | Terraces (unique improvement) |
+| **Pachacuti** | Inca | expansionist + commerce | *The Qhapaq Ñan* Every city joined to your capital by road pays +1 happiness and +1 production. | *The Gold of the Peaks* Farms pay +1 gold for every mountain standing beside them. | Highland Slinger | Terraces (unique improvement) |
 | **Jayavarman VII** | Khmer | expansionist + devotion | *The Hospitals of the King* Freshwater farms gain +1 food and +1 faith for each public work in their city. | *The Great City* Gain +1 culture and +1 faith for every four citizens in your empire. | Ballista Elephant | The House of Fire |
 | **Nezahualcoyotl** | Texcocans | expansionist + scientific | *The Dikes* Farms give +1 science in cities with a Granary or an Aqueduct, and +1 production in cities with an Aqueduct. | *Flower and Song* +1 culture for every two citizens in your capital. | The Eagle Warrior | The Tetzcotzinco |
 | **Cyrus the Great** | Persians | expansionist + magisterial | *The Cyrus Cylinder* Cities joined to your capital by road gain +1 happiness and +1 culture per Order in a Civic or Wildcard chair. | *The King's Gardeners* Cities you found start with a Worker. | Sparabara | The Paradise Garden (unique improvement) |
@@ -80,7 +80,7 @@ grow fat and slow. No food bonus anywhere: Inca towns are productive with few
 citizens, which no other figure is, and the happiness line is what keeps a
 twelve-town Inca content. Every piece is built (the per-mountain farm line from
 L3c pays two peaks twice; the road-joined scope; the Terraces; the
-Slinger's hills) — a data change. The Qollqa and the Tambo go to the bench.
+Highland Slinger's hills) — a data change. The Qollqa and the Tambo go to the bench.
 
 **Terraces.** Pachacuti can build terraces only on a hill beside a mountain.
 They cost one worker charge and give two food. They count as farms for resource

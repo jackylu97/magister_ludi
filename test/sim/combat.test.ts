@@ -276,7 +276,7 @@ describe('previewCombat and applyCombat are one evaluator', () => {
     const view = forecast(state, a.id, 4, 3);
     expect(view.defenderUnitId).toBe(d.id);
     expect(view.defenderCityId).toBeNull();
-    expect(view.defenderName).toBe('Archer');
+    expect(view.defenderName).toBe('Slinger');
     expect(view.kind).toBe('melee');
   });
 
@@ -1887,7 +1887,7 @@ describe('fighting across the waterline', () => {
     const shooting = previewCombat(state, bowman.id, { col: 4, row: 4 });
     expect(shooting.ok).toBe(false);
     if (shooting.ok) return;
-    expect(shooting.error).toBe('Archer is afloat and cannot fight a ship');
+    expect(shooting.error).toBe('Slinger is afloat and cannot fight a ship');
 
     const before = snapshotState(state);
     expect(applyCommand(state, attack(spearman.id, 4, 4)).ok).toBe(false);

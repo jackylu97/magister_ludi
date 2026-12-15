@@ -294,6 +294,8 @@ interface UnitCombatLine {
 
 export interface UnitDef {
   name: string;
+  /** Irregular plural for grouped research and upgrade messages. */
+  plural?: string;
   category: UnitCategory;
   /** Movement points refilled at the start of every turn. */
   movement: number;
@@ -954,11 +956,9 @@ export function isFieldSoldier(def: UnitDef): boolean {
  * triage.md` reading 22).
  *
  * A line is a named unit and every unit its `upgradesTo` chain reaches, in
- * chain order. So the Spearman line is the Spearman, the Phalanx, the Spear
- * Wall and the Pikeman, and the Gun Galley line is the Gun Galley and the
- * Frigate but not the Fire Ship before it. A leader's unique that upgrades into
- * a chain (the Fubing into the Spear Wall) is not a member: it joins the line
- * when it upgrades, because then its type is a member.
+ * chain order. Spearman → Spear Guard → Phalanx → Pikeman is one line.
+ * The Gun Galley line starts at Gun Galley and includes Frigate. A unique
+ * such as Sparabara joins the Spearman line when it upgrades to Phalanx.
  *
  * A charter technology's trait names a line (`TechDef.traits`), and
  * `UnitFilter.line` asks this table, so a trait stays with a piece through

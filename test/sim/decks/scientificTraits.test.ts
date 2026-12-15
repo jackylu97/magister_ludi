@@ -474,7 +474,7 @@ describe('the charters', () => {
       'Charter',
       'opens Mechanics for you to research',
       'Mechanics gives the Onager trait: Catapult to Basilisk +1 range',
-      'Mechanics gives the Repeating Crossbow trait: Archer to Crossbowman move after attacking',
+      'Mechanics gives the Repeating Crossbow trait: Slinger to Crossbowman move after attacking',
     ]);
     expect(said('theBronzeFoundersCharter')).toContain(
       'Casting gives the Hoplite trait: Spearman to Pikeman +2 combat strength',

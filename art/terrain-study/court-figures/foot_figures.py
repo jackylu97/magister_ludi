@@ -2,8 +2,9 @@
 from math import pi,sin,cos
 from carving import V,M,pose,shift,rot,about,pin,lathe,panel,fabric,sections,sweep,pigments,pieces
 import woven_figures as woven
+import bronze_figures as bronze
 import tailored_figures as court
-from travellers_figures import spearman, archer, hood, shawl, alternate_inks
+from travellers_figures import spearman, hood, shawl, alternate_inks
 from court_kit import outfit,hand,helmet,cape,pauldrons,cuirass,roundel,shield_frame,handle,boss
 from draped_figures import scale
 
@@ -163,7 +164,30 @@ def compositeBowman():marksman('compositeBowman',1)
 def crossbowman():marksman('crossbowman',2)
 def qinCrossbowman():marksman('qinCrossbowman',3)
 
+def archer():
+    """Ancient Slinger. The export key follows the saved unit ID."""
+    skin='clay flesh'
+    outfit('archer',skin,hem=.63,width=.293,slope=.042,
+           left=(-.168,-.05,-18),right=(.178,.059,18))
+    woven.shoulders('field',raised=True)
+    bronze.head(skin,'bound',-12)
+    court.wrap('device','shade',1.368,1.477,.203,slope=-.082)
+    court.wallet(-.196,-.146,.953,-23,1.14)
+    court.strap([(.135,-.129,1.402),(.086,-.18,1.314),(.01,-.202,1.216),
+                 (-.114,-.189,1.096),(-.181,-.16,1.013)],.034,direction=-1)
+    hand(-1,(-.323,.013,1.1),(-.238,-.202,1.022),skin)
+    p=hand(1,(.34,-.041,1.117),(.534,-.211,1.39),skin,band='device')
+    # A loose teardrop silhouette leaves daylight between the loop and tunic.
+    for side in (-1,1):
+        sweep('Loop',[(p,.022),((.562+side*.076,-.225,1.206),.021),
+              ((.568+side*.105,-.226,1.013),.023),
+              ((.562+side*.081,-.228,.936),.025)],'cordovan',6)
+    lathe('Leather pocket',[(.855,.053,.032,.562,-.228),
+          (.901,.099,.047,.562,-.228),(.958,.113,.049,.562,-.228),
+          (.979,.091,.043,.562,-.228)],'calfskin',9,['cordovan','calfskin','buckskin'])
+
 def slinger():
+    """Pachacuti's Highland Slinger."""
     skin='ochre'
     outfit('slinger',skin,hem=.613)
     woven.shoulders('field')

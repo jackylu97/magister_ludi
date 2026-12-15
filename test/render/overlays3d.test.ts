@@ -26,7 +26,8 @@ import {
 import { RENDER_ORDER } from '../../src/render3d/instances';
 import { cellCenter, directionDelta, tileScale, tileTopY } from '../../src/render3d/layout';
 import { LensLayer } from '../../src/render3d/lens3d';
-import { VIEW3D } from '../../src/render3d/lookData';
+import { contrastRatio, VIEW3D } from '../../src/render3d/lookData';
+import leaderData from '../../data/leaders.json';
 import { OverlayLayer } from '../../src/render3d/overlays';
 import { MaterialLibrary } from '../../src/render3d/toon';
 import { foundCityAt } from '../../src/sim/cities';
@@ -316,6 +317,25 @@ describe('board overlays draw over the board', () => {
     layer.dispose();
   });
 
+  it('keeps every leader’s field and makes the diamonds legible in both modes', () => {
+    const layer = new OverlayLayer();
+    const { marks } = layer;
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' } as Parameters<typeof marks.ring.onBeforeCompile>[0];
+    marks.ring.onBeforeCompile(shader, {} as Parameters<typeof marks.ring.onBeforeCompile>[1]);
+    for (const { name, colors } of Object.values(leaderData.leaders)) {
+      const field = parseInt(colors.primary.slice(1), 16);
+      const trim = parseInt(colors.secondary.slice(1), 16);
+      for (const armed of [false, true]) {
+        marks.select(field, armed, trim);
+        const accent = shader.uniforms.accent.value.getHex();
+        expect(marks.ring.color.getHex(), name).toBe(field);
+        expect(contrastRatio(field, accent), name).toBeGreaterThanOrEqual(3);
+        if (contrastRatio(field, trim) >= 3) expect(accent, name).toBe(trim);
+      }
+    }
+    layer.dispose();
+  });
+
   it('keeps the plinth in the seat colour and the ground corners in the accent', () => {
     // H7 gave a seat a colour worth naming, and the user found the selection
     // ring still wearing the data file's terracotta (2026-09-11, (qqqq)). The
@@ -363,7 +383,11 @@ describe('board overlays draw over the board', () => {
     const frontier = drawn.map(({mesh}) => mesh.geometry);
     layer.build(state.map, {...overlay, hover:{col:3,row:2}}, geometry, materials);
     expect(shapesOf(layer.group)).toEqual(expect.arrayContaining(frontier));
-    expect(shapesOf(layer.group)).toContain(geometry.ring);
+    const corners = decals(layer.group).filter(({material}) => material === layer.marks.corners);
+    expect(corners).toHaveLength(1);
+    expect(corners[0]!.mesh.geometry).toBe(layer.marks.plane);
+    expect(corners[0]!.mesh.count).toBe(WRAP_COPIES);
+    expectDrawnOverTheBoard(layer.group);
     layer.build(state.map, {...overlay, reachable:[]}, geometry, materials);
     expect(decals(layer.group)).toHaveLength(0);
     layer.dispose();

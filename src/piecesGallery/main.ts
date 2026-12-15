@@ -166,11 +166,7 @@ window.addEventListener('resize', () => {
  * `public/` simply gets a Standees button that says so rather than a broken
  * page — which is the same fallback the game itself makes.
  */
-/**
- * The badge atlas, fetched once and in the background, exactly as the game does
- * it. A checkout with no icons under `public/sprites/icons/` gets blank
- * roundels rather than a broken page — see `UnitBadges.load`.
- */
+// Print the same atlas as the game.
 void UnitBadges.load().then((badges) => {
   stage.setBadges(badges);
   layoutLabels();
