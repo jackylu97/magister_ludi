@@ -15,6 +15,7 @@ import { UNIT_REVIEW_PEOPLE } from '../../src/flairGallery/unitsFixture';
 import { FAMILIES } from '../../src/sim/greatPeopleData';
 import { createMap } from '../../src/sim/map';
 import { createUnit } from '../../src/sim/state';
+import * as resources from '../../src/sim/resourceEffects';
 import { isNaval, unitDef, UNIT_TYPE_IDS } from '../../src/sim/unitData';
 import { VISIBLE, resetVisibility } from '../../src/sim/visibility';
 import type { FallenUnit } from '../../src/ui/mapView';
@@ -74,6 +75,20 @@ function fixture(painted: boolean, figures?: Awaited<ReturnType<typeof loadCourt
 }
 
 describe('unit motion uses the resting art and pigments', () => {
+  it('keeps the empire health bonus on every walking copy', () => {
+    const f = fixture(true);
+    const base = unitDef(f.unit.type).maxHp;
+    f.unit.hp = base;
+    vi.spyOn(resources, 'unitHealthBonus').mockReturnValue(10);
+    f.runtime.spawnWalker(f.unit.id);
+    const fills: number[] = [];
+    f.walkers.get(f.unit.id)!.traverse(child => {
+      if (child instanceof Mesh && child.geometry === f.geometry.healthBar.fill) fills.push(child.scale.x);
+    });
+    expect(fills).toHaveLength(3);
+    for (const width of fills) expect(width).toBeCloseTo(VIEW3D.hpBar.width * base / (base + 10));
+  });
+
   it('uses the shipped court figures on land, including each profession, and the original hulls at sea', async () => {
     const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
       new Response(readFileSync('public' + COURT_BUNDLE_URL)));
