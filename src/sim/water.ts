@@ -196,6 +196,11 @@ export function isCoastal(map: GameMap, tile: Tile): boolean {
   return tileNeighbors(map, tile).some((neighbor) => neighbor.terrain === 'coast');
 }
 
+/** Each first-ring coast hex counts once toward the shoreline budget. */
+export function isShoreTile(map: GameMap, tile: Tile): boolean {
+  return tile.terrain === 'coast' && tileNeighbors(map, tile).some(t => !isWaterTerrain(t.terrain));
+}
+
 /**
  * Recomputes `Tile.freshwater` for the whole map. Idempotent.
  *

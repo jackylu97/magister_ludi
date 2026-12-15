@@ -66,7 +66,7 @@ import {
   withSeatRemoved,
   withSeatSet,
 } from './lobby';
-import { MAPGEN_CONFIG, type MapgenOverrides } from '../sim/mapgenData';
+import { NEW_WORLD, resolveMapgenConfig, type MapgenOverrides } from '../sim/mapgenData';
 import { unitDef } from '../sim/unitData';
 import { tileIndex } from '../sim/map';
 import { isWaterTerrain } from '../sim/terrainData';
@@ -224,7 +224,7 @@ let report: MapReport | null = null;
  * to be pasteable into `mapgen.json` unaltered, and a designer reading the panel
  * should be reading the same word they will later search the file for.
  *
- * Nothing here hardcodes a value. Every default is read out of `MAPGEN_CONFIG`
+ * Nothing here hardcodes a value. Every default comes from the new game settings
  * when the panel is built, so a retuned number in the JSON shows up here without
  * anybody remembering to update a page.
  */
@@ -320,7 +320,9 @@ const TUNING: TuneGroup[] = [
     title: 'Resources',
     under: 'resources',
     fields: [
-      { path: ['resources', 'bonusPer1000LandTiles'], places: 0, hint: 'bonus density budget' },
+      { path: ['resources', 'bonusPer1000LandTiles'], places: 0, hint: 'land bonuses per 1,000 land tiles' },
+      { path: ['resources', 'seaBonusPer1000ShoreTiles'], places: 0, hint: 'sea bonuses per 1,000 coast tiles touching land' },
+      { path: ['resources', 'seaLuxuryPer1000ShoreTiles'], places: 0, hint: 'sea luxuries per 1,000 coast tiles touching land' },
       { path: ['resources', 'strategicPer1000LandTiles'], places: 0, hint: 'strategic density budget' },
       { path: ['resources', 'luxuryPer1000LandTiles'], places: 0, hint: 'luxury density the deal settles to' },
       { path: ['resources', 'luxuryKindsPerContinent'], places: 0, hint: 'kinds in a continent hand' },
@@ -347,7 +349,7 @@ const TUNING: TuneGroup[] = [
 
 /** The JSON's value at a path. Throws loudly rather than defaulting to zero. */
 function defaultAt(path: readonly string[]): number | boolean {
-  let node: unknown = MAPGEN_CONFIG;
+  let node: unknown = resolveMapgenConfig(NEW_WORLD);
   for (const key of path) {
     if (typeof node !== 'object' || node === null) break;
     node = (node as Record<string, unknown>)[key];
@@ -467,6 +469,14 @@ function tuningOverrides(): MapgenOverrides | undefined {
   return any ? (sheet as MapgenOverrides) : undefined;
 }
 
+function worldOverrides(edits?: MapgenOverrides): MapgenOverrides {
+  return {
+    ...NEW_WORLD,
+    ...edits,
+    resources: { ...NEW_WORLD.resources, ...edits?.resources },
+  };
+}
+
 /** Dirty rows highlighted, bad rows flagged, the copy button live or not. */
 function refreshTuningState(): void {
   let dirty = 0;
@@ -511,14 +521,13 @@ function resetTuning(): void {
  * The overridden subset, on the clipboard, shaped for `data/mapgen.json`.
  *
  * The point of the panel is to *find* a tuning; the point of this button is to
- * keep it. What lands on the clipboard is the sheet exactly as the config
- * carried it, so pasting the leaves into the JSON makes the experiment the
- * default and the panel goes clean again on the next reload.
+ * keep it. Include the active new game settings so the copied config
+ * reproduces this world when passed directly to the generator.
  */
 function copyTuning(): void {
   const sheet = tuningOverrides();
   if (!sheet) return;
-  const json = JSON.stringify(sheet, null, 2);
+  const json = JSON.stringify(worldOverrides(sheet), null, 2);
   void navigator.clipboard
     ?.writeText(json)
     .then(() => setTuningStatus('copied to clipboard'))
@@ -606,7 +615,7 @@ function generate(): void {
     seed: currentSeed(),
     sizeName: SIZE_NAME,
     players: roster,
-    ...(overrides ? { mapgenOverrides: overrides } : {}),
+    mapgenOverrides: worldOverrides(overrides),
   });
   const genMs = performance.now() - startedGen;
 
@@ -641,8 +650,8 @@ function generate(): void {
 
   const land = reading.census.landTiles;
   const water = reading.width * reading.height - land;
-  const tuned = session.config.mapgenOverrides
-    ? ` · ${countLeaves(session.config.mapgenOverrides)} tuned`
+  const tuned = overrides
+    ? ` · ${countLeaves(overrides)} tuned`
     : '';
   timingEl.textContent =
     `${reading.width}×${reading.height} · ${land} land · ${water} sea · ` +
@@ -969,10 +978,11 @@ function swatchNode(color: number, round: boolean): HTMLElement {
  * list that only prints what turned up.
  */
 function censusSection(reading: MapReport): HTMLElement {
+  const { landTiles, shoreTiles, seaBonuses, seaLuxuries } = reading.census;
   const el = section(
     'Resource census',
-    `Tiles carrying each resource, and the group density in tiles per 1000 land ` +
-      `— the unit data/mapgen.json budgets in. ${reading.census.landTiles} land tiles.`,
+    `${shoreTiles} shoreline tiles support ${seaBonuses} sea bonuses and ${seaLuxuries} sea luxuries. ` +
+      `The table compares all resources per 1,000 land tiles across ${landTiles} land tiles.`,
   );
   const { el: tableEl, body } = table([
     { label: 'Resource' },

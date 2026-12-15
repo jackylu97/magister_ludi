@@ -365,8 +365,8 @@ three sizes at seed-fixed generation: standard 15.8% → 29.4%, duel 37.3% →
 63.1%, large 12.1% → 23.2% — a duel map is nearly all shelf now, which is the
 point on the smallest board). Total water is unmoved — this pass only
 relabels `ocean` as `coast`, it plants nothing and removes nothing — so land
-share, the sea-resource budget (`bonusPer1000LandTiles` etc., which is counted
-per **land** tile) and `isCoastal`'s adjacency reading for the start scorer's
+share, the sea-resource budget (counted per first-ring coast tile)
+and `isCoastal`'s adjacency reading for the start scorer's
 `coastBonus` (still "does a land tile touch a `coast` tile", still true or false
 exactly as before — ring 1 is unchanged) are all untouched by the width. What
 does widen is the *pool* every sea resource (`validTerrain: ['coast']` only,
@@ -930,18 +930,42 @@ at 1.5.
 
 ## The density budgets and the settle pass
 
-Three separate purses, all in tiles per 1000 **land** tiles so a duel map and a
-giant map have the same density rather than the same count:
+New games use `data/newWorld.json` as their saved `mapgenOverrides` over
+`data/mapgen.json`. The game, spectator, arena and map inspector share these
+settings. For the same map in a script, pass `NEW_WORLD` from `sim/mapgenData`
+as the third argument of `generateMap`. For a replay, pass the original
+config unchanged. Games with no overrides keep the older mixed draw.
 
-| Budget | Applies to | How |
-|--------|-----------|-----|
-| `bonusPer1000LandTiles` | bonus resources | scatter |
-| `strategicPer1000LandTiles` | strategic resources | scatter |
-| `luxuryPer1000LandTiles` | luxuries | **settled after the deal** |
+| Budget | New game | How it works |
+|--------|---------:|--------------|
+| `bonusPer1000LandTiles` | 72 | Land bonuses |
+| `strategicPer1000LandTiles` | 60 | Strategic resources |
+| `luxuryPer1000LandTiles` | 60 | Three land kinds per continent, subject to start guarantees and minimum copies |
+| `seaBonusPer1000ShoreTiles` | 170 | Fish and crabs |
+| `seaLuxuryPer1000ShoreTiles` | 70 | One regional specialty drawn from pearls, coral, whales and Tyrian murex |
 
-Three purses rather than one split by frequency weight, because they answer
-different questions — how often a city site has something worth working, versus
-how scarce iron is — and one purse meant retuning either retuned both.
+### Coastal resources
+
+With `separateCoast` enabled, each coast hex touching land counts once.
+A bay that touches three land hexes still counts once. Deep ocean, lakes and
+the outer shelf contribute nothing to the count. Each region receives a share
+based on its shoreline length. Rounding cumulative totals keeps many short
+coasts from losing their share. A region with 100 shore tiles gets a target of
+17 bonus tiles and 7 luxury tiles.
+
+After the land and start guarantees settle, sea luxuries go first. Their
+regional draw is separate from the land hand. Fishing grounds use a second
+seeded stream. Both prefer the inner coast and expand onto the outer shelf as
+needed. Starting bays have an early chance at a specialty and get first choice
+of a fishing ground if still empty. Placement obeys spacing, host terrain and
+regional budgets. A crowded coast can fall short. Changing sea rates leaves
+land placements and the discovery stream intact.
+
+On 40 seeds per size (`11 + 1009 * i`, i from 1 through 40, default geography,
+no leader biases), 68% of potential shoreline sites had at least two sea
+resources within three hexes on both Standard and Duel, up from 42% and 34%.
+Sites were passable land tiles touching coast. This measures potential
+coverage before ownership, settlement spacing and competition for tiles.
 
 ### The scatter (bonus, then strategic)
 
@@ -1602,7 +1626,10 @@ See [The grain of the woods](#the-grain-of-the-woods-and-the-clearings).
 | `luxuryDensityTolerance` | 0.1 | how far the settled total may sit from that budget |
 | `luxuryScarcityBias` | 1.5 | exponent on `continents/hosts` in the draw weight; 0 = frequency alone |
 | `bonusPer1000LandTiles` | 110 | bonus resource tiles per 1000 land (85 until 2026-08-27 — the playtest wanted a wider, more coastal game) |
-| `seaFrequencyMultiplier` | 1.35 | weight on every bonus row whose legal terrain is all water (fish, crabs), drawn out of the same purse by `drawWeighted` — a seventh sea row inherits it |
+| `seaFrequencyMultiplier` | 1.35 | Water bonus weight in the original mixed draw |
+| `separateCoast` | false | New games set this to true and save both sea rates in their config |
+| `seaBonusPer1000ShoreTiles` | 0 | New games use 170 per 1,000 shore tiles |
+| `seaLuxuryPer1000ShoreTiles` | 0 | New games use 70 per 1,000 shore tiles |
 | `strategicPer1000LandTiles` | 60 | strategic resource tiles per 1000 land (22 until batch R3, when the roster grew from three rows to seven and a fixed purse split seven ways would have made everything rarer) |
 | `minSpacing` | 2 | minimum hex distance between two different finds |
 | `attemptsPerResource` | 12 | draws allowed per budgeted tile before a scatter gives up |

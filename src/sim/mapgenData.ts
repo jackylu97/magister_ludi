@@ -1,5 +1,5 @@
 /**
- * Typed access to `data/mapgen.json`.
+ * Typed access to the map generator and the new game settings.
  *
  * The sibling of `rulesData.ts` and `resourceData.ts`, and it exists for the
  * same reason all of them do: the JSON is the single source of truth for every
@@ -12,9 +12,7 @@
  * fairness passes; `mapgen.ts` needs `resources.ts` — so a config that lived in
  * `mapgen.ts` would close a **load-time** cycle, and whichever module happened
  * to evaluate second would read an uninitialised binding. Splitting the table
- * out breaks it at the only point where breaking it costs nothing: this module
- * imports one JSON file and two type-only names, and can therefore always be
- * evaluated first.
+ * out keeps this module dependent only on JSON and type imports.
  *
  * `mapgen.ts` re-exports everything here, so nothing that already imported
  * `MAPGEN_CONFIG` or `getMapSize` from it had to change.
@@ -26,6 +24,7 @@
  */
 
 import mapgenJson from '../../data/mapgen.json';
+import newWorld from '../../data/newWorld.json';
 
 import type { FbmOptions, RidgedOptions } from './noise';
 import type { ResourceConfig } from './resources';
@@ -520,6 +519,10 @@ export function getMapSize(sizeName: string): MapSizeConfig {
  * meaning (it is how many rings are scored) cannot be half-said.
  */
 export type MapgenOverrides = DeepPartial<MapgenConfig>;
+
+// Store the current map settings in each new game's config. Older command logs
+// have no such override and still replay with their original mixed resource draw.
+export const NEW_WORLD = newWorld satisfies MapgenOverrides;
 
 type DeepPartial<T> = T extends readonly unknown[]
   ? T

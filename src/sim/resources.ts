@@ -47,12 +47,9 @@
  *
  *   1. The budget is `bonusPer1000LandTiles` (or `strategicPer1000LandTiles`)
  *      scaled by the map's *land* count, so a duel map and a giant map have the
- *      same density rather than the same number. Water resources (fish) are
- *      paid for out of the same purse, which is deliberate: the purse measures
- *      "how much stuff is on this map", and a coastline is part of the map. Two
- *      purses rather than one split by frequency weight, because the two answer
- *      different questions — how often a city site has something worth working,
- *      and how scarce iron is — and one purse meant tuning either retuned both.
+ *      same density rather than the same number. New games deal sea bonuses
+ *      and luxuries separately by shoreline length after the land is settled.
+ *      Saves predating that setting include fish in the bonus draw.
  *   2. Each attempt draws a resource by `frequency` weight, then a candidate
  *      tile uniformly from that resource's own candidate list — the tiles whose
  *      terrain, feature and hills all satisfy it (see `resourceData.ts`). Both
@@ -137,11 +134,11 @@ import {
   strategicGroups,
   tileSuitsResource,
 } from './resourceData';
-import { type Rng, nextFloat, nextInt } from './rng';
+import { type Rng, hashSeed, makeRng, nextFloat, nextInt, shuffle } from './rng';
 import { RULES } from './rulesData';
 import { type StartSeat, chooseStartPositions, chooseStartPositionsFor } from './startPositions';
 import { isWaterTerrain } from './terrainData';
-import { landRegions } from './water';
+import { isShoreTile, landRegions } from './water';
 
 /**
  * Which **landmass** every tile belongs to, indexed by tile index; `-1` for
@@ -658,8 +655,8 @@ export function dealContinentLuxuries(
   config: ResourceConfig,
   ground: LuxuryGround = OPEN_GROUND,
   handBias: LuxuryHandBias = NO_HAND_BIAS,
+  luxuries = landPool('luxury', config),
 ): ResourceId[][] {
-  const luxuries = resourcesOfKind('luxury');
   const hands: ResourceId[][] = [];
   const size = Math.max(0, Math.min(Math.round(config.luxuryKindsPerContinent), luxuries.length));
   if (size === 0 || luxuries.length === 0) {
@@ -843,28 +840,13 @@ export interface ResourceConfig {
   bonusPer1000LandTiles: number;
   /** Strategic resource tiles per 1000 land tiles. Deliberately much rarer. */
   strategicPer1000LandTiles: number;
-  /**
-   * What a **water** resource's `frequency` is multiplied by inside the scatter.
-   *
-   * The sea's own dial, and the reason it is a multiplier here rather than a
-   * fourth purse: fish and crabs are dealt out of the *bonus* purse by weight
-   * (see the module docblock — "the purse measures how much stuff is on this
-   * map, and a coastline is part of the map"), so the honest way to ask for more
-   * fishing is to ask for more of the purse to go to the water. A separate sea
-   * budget would have to be told how much coastline a map has, and would then
-   * disagree with the land purse about what "density" means.
-   *
-   * 1 is the old behaviour exactly. 1.35 since 2026-08-27 — user: "mapgen needs
-   * more bonus and fishing resource to enable wide coastal play" — alongside the
-   * purse itself going from 85 to 110 per 1000 land tiles, so a coastal start is
-   * about eighty percent better fed than it was.
-   *
-   * A water resource is one whose every legal terrain is water, asked of
-   * `resources.json` rather than of a list of names here, so a seventh sea row
-   * inherits it. Only the *scatter* reads it: the luxury deal is per continent
-   * and has its own arithmetic, so pearls and whales are unaffected.
-   */
+  /** Weight in the mixed bonus draw used by older saves. */
   seaFrequencyMultiplier: number;
+  /** New worlds deal coastal bonuses and luxuries after settling the land. */
+  separateCoast: boolean;
+  /** Count each coast tile touching land once, even if it touches several shores. */
+  seaBonusPer1000ShoreTiles: number;
+  seaLuxuryPer1000ShoreTiles: number;
   /** Minimum hex distance between two resource tiles of different finds. */
   minSpacing: number;
   /** How far from a start a bonus food must be for the fairness pass to rest. */
@@ -1017,6 +999,7 @@ function growCluster(
   def: ResourceDef,
   size: number,
   spacing: number,
+  within?: (tile: Tile) => boolean,
 ): number {
   const claimed = new Set<number>([tileIndex(map, seed.col, seed.row)]);
   seed.resource = id;
@@ -1031,6 +1014,7 @@ function growCluster(
     for (const next of neighbours) {
       if (placed >= size) break;
       if (next.resource !== undefined) continue;
+      if (within && !within(next)) continue;
       if (!tileSuitsResource(next, def)) continue;
       // Radius `spacing - 1`: "no two resources within `spacing`" is exactly
       // "nothing in the ball of radius spacing - 1 around me".
@@ -1074,6 +1058,93 @@ function drawWeighted(
     if (roll < 0) return table[i]!;
   }
   return table[table.length - 1]!;
+}
+
+function landPool(kind: 'bonus' | 'luxury' | 'strategic', config: ResourceConfig): ResourceId[] {
+  return resourcesOfKind(kind).filter(id =>
+    !config.separateCoast || kind === 'strategic' || !isWaterResource(id),
+  );
+}
+
+/** Count the shoreline, then spread its allocation across both rings of the
+ * shelf. A wider shelf gives more places to fish without minting more finds.
+ * The independent streams leave land resources, starts and discoveries alone. */
+function placeSeaResources(
+  map: GameMap, config: ResourceConfig, continents: ContinentMap,
+  ground: LuxuryGround, bias: LuxuryHandBias, spacing: number, starts: readonly Tile[],
+): void {
+  const regions = Array.from({ length: continents.count }, () => ({
+    shore: [] as Tile[], outer: [] as Tile[], preferred: [] as Tile[],
+  }));
+  const regionOf = (tile: Tile) => continents.of[tileIndex(map, tile.col, tile.row)]!;
+  for (const tile of map.tiles) {
+    if (tile.terrain !== 'coast') continue;
+    const region = regions[regionOf(tile)];
+    if (!region) continue;
+    (isShoreTile(map, tile) ? region.shore : region.outer).push(tile);
+  }
+  const luxuries = resourcesOfKind('luxury').filter(isWaterResource);
+  const bonuses = resourcesOfKind('bonus').filter(isWaterResource);
+  const luxuryRng = makeRng(hashSeed('webciv:sea:luxury:' + map.seed));
+  // A coast has its own local specialty, independent of the inland trade goods.
+  const hands = dealContinentLuxuries(
+    luxuryRng, regions.length, { ...config, luxuryKindsPerContinent: 1 }, ground, bias, luxuries,
+  );
+  const bonusRng = makeRng(hashSeed('webciv:sea:bonus:' + map.seed));
+  const empty = new Set<number>();
+
+  // Land guarantees tend to crowd resources away from starting bays. Give
+  // each nearby coast tile a chance at the regional specialty, then prefer
+  // unserved bays for fishing. Neither step adds to the region's allocation.
+  function preferUnservedStarts(kind: 'bonus' | 'luxury', rng: Rng) {
+    for (const region of regions) region.preferred.length = 0;
+    const seen = new Set<Tile>();
+    for (const start of starts) {
+      if (seen.has(start)) continue;
+      seen.add(start);
+      const coast = mapRange(map, tileHex(start), RULES.cities.coastalReach)
+        .filter(tile => tile.terrain === 'coast');
+      if (!coast.length || coast.some(tile => tile.resource)) continue;
+      if (kind === 'luxury' && !coast.some(() => nextFloat(rng) < config.seaLuxuryPer1000ShoreTiles / 1000)) continue;
+      const site = shuffle(rng, coast).find(tile => !hasResourceNear(map, tile, spacing - 1, empty));
+      if (site) regions[regionOf(site)]?.preferred.push(site);
+    }
+  }
+
+  function scatter(rng: Rng, index: number, pool: ResourceId[], wanted: number) {
+    if (wanted <= 0 || !pool.length) return;
+    const weights = pool.map(id => resourceDef(id).frequency);
+    const total = weights.reduce((sum, w) => sum + w, 0);
+    if (total <= 0) return;
+    // Start near land where a new town can claim the find. Clusters can
+    // extend out to sea, and the outer shelf takes any remaining allocation.
+    const { shore, outer, preferred } = regions[index]!;
+    const within = (tile: Tile) => tile.terrain === 'coast' && regionOf(tile) === index;
+    for (const tile of [...preferred, ...shuffle(rng, shore.slice()), ...shuffle(rng, outer.slice())]) {
+      if (tile.resource || hasResourceNear(map, tile, spacing - 1, empty)) continue;
+      const id = drawWeighted(rng, pool, weights, total);
+      const def = resourceDef(id);
+      if (!tileSuitsResource(tile, def)) continue;
+      const [min, max] = def.clusterSize ?? [1, 1];
+      const size = Math.min(wanted, nextInt(rng, min, max + 1));
+      wanted -= growCluster(map, tile, id, def, size, spacing, within);
+      if (wanted <= 0) break;
+    }
+  }
+  // Carry fractional tiles across regions so many small islands get the same
+  // total budget as one long shore. Place all luxuries before any bonuses.
+  for (const kind of ['luxury', 'bonus'] as const) {
+    preferUnservedStarts(kind, kind === 'luxury' ? luxuryRng : bonusRng);
+    const rate = kind === 'luxury' ? config.seaLuxuryPer1000ShoreTiles : config.seaBonusPer1000ShoreTiles;
+    let shore = 0;
+    for (const [index, region] of regions.entries()) {
+      const before = Math.round(shore * rate / 1000);
+      shore += region.shore.length;
+      const wanted = Math.round(shore * rate / 1000) - before;
+      if (kind === 'luxury') scatter(luxuryRng, index, hands[index]!, wanted);
+      else scatter(bonusRng, index, bonuses, wanted);
+    }
+  }
 }
 
 /**
@@ -1167,12 +1238,13 @@ export function placeResources(
   // ground a guarantee is about to stand on, and the two fairness passes at the
   // end work from the same list.
   const starts = chooseStartPositions(map, RULES.game.maxPlayers);
+  const bias = luxuryHandBias(map, seats, seated, continents);
   const hands = dealContinentLuxuries(
     rng,
     continents.count,
     config,
     ground,
-    luxuryHandBias(map, seats, seated, continents),
+    bias,
   );
 
   // --- pass 1: the luxuries, dealt continent by continent -------------------
@@ -1221,7 +1293,7 @@ export function placeResources(
     // A **buried** row is not on this table at all (`ResourceDef.buried`), and
     // nothing places one. It is filtered here rather than given a zero weight, so
     // the draw's own arithmetic, and every seed's surface resources, stay the same.
-    const table = resourcesOfKind(kind).filter(
+    const table = landPool(kind, config).filter(
       (id) => candidates.has(id) && resourceDef(id).buried !== true,
     );
     // The sea's thumb on the scale (`seaFrequencyMultiplier`). Weights are built
@@ -1282,6 +1354,7 @@ export function placeResources(
   // Last of all, once every tile that is going to carry a strategic carries
   // one. See `rollStrategicQuantities`.
   rollStrategicQuantities(map, rng);
+  if (config.separateCoast) placeSeaResources(map, config, continents, ground, bias, spacing, guaranteed);
 
   // The one figure this pass has to *tell* somebody, because it cannot be read
   // off the finished map: how many strategics the guarantee had to force. A
@@ -1728,7 +1801,7 @@ function ensureStartFood(
 ): void {
   const radius = Math.max(0, Math.round(config.startFoodRadius));
   const spacing = Math.max(1, Math.round(config.minSpacing));
-  const foods = RESOURCE_IDS.filter(isBonusFood);
+  const foods = landPool('bonus', config).filter(isBonusFood);
   if (foods.length === 0) return;
 
   for (const start of starts) {
@@ -1897,7 +1970,7 @@ function ensureStartLuxuries(
   const spacing = Math.max(1, Math.round(config.minSpacing));
   const wanted = Math.max(0, Math.round(config.startLuxuryKinds));
   const wantedCopies = Math.max(1, Math.round(config.startLuxuryCopies));
-  const luxuries = RESOURCE_IDS.filter((id) => resourceDef(id).kind === 'luxury');
+  const luxuries = landPool('luxury', config);
   if (wanted === 0 || luxuries.length === 0) return;
 
   for (const start of starts) {

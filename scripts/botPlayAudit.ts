@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { aiConfigFor, clearSeatTuning, setAiTuning, type PersonaOverride } from '../src/ai/aiConfig';
 import { driveBots } from '../src/ai/driver';
 import { createGame } from '../src/sim/game';
+import { NEW_WORLD } from '../src/sim/mapgenData';
 import { leaderDef, type LeaderId } from '../src/sim/leaderData';
 import { readEmpireRates } from '../src/sim/readings';
 import { explainScore, foldScore } from '../src/sim/score';
@@ -44,7 +45,7 @@ const players = lineup.map((_, index) => {
 if (seat !== 'all' && (!Number.isInteger(Number(seat)) || Number(seat) < 0 || Number(seat) >= players.length)) {
   throw Error('The seat index must name a player in the test game.');
 }
-const game = createGame({ seed, sizeName: mapSize, players, barbarians: true });
+const game = createGame({ seed, sizeName: mapSize, players, barbarians: true, mapgenOverrides: NEW_WORLD });
 const state = game.state;
 const settings: PersonaOverride | undefined = policy === 'custom'
   ? JSON.parse(readFileSync(settingsPath!, 'utf8'))

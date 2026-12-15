@@ -66,7 +66,7 @@ import {
 } from '../sim/startPositions';
 import type { GameState } from '../sim/state';
 import { isWaterTerrain } from '../sim/terrainData';
-import { hasFreshWater, isCoastal } from '../sim/water';
+import { hasFreshWater, isCoastal, isShoreTile } from '../sim/water';
 
 /**
  * The resource tunables **for the map being read**, rather than for the
@@ -130,6 +130,9 @@ interface ResourceCensusGroup {
 
 interface ResourceCensus {
   landTiles: number;
+  shoreTiles: number;
+  seaBonuses: number;
+  seaLuxuries: number;
   /** Every resource tile on the map, across all three kinds. */
   tiles: number;
   groups: ResourceCensusGroup[];
@@ -152,9 +155,16 @@ function density(tiles: number, landTiles: number): number {
 export function resourceCensus(state: GameState): ResourceCensus {
   const { map } = state;
   const counts = new Map<ResourceId, number>();
+  let shoreTiles = 0, seaBonuses = 0, seaLuxuries = 0;
   for (const tile of map.tiles) {
+    if (isShoreTile(map, tile)) shoreTiles++;
     const id = tile.resource;
     if (id === undefined) continue;
+    if (tile.terrain === 'coast') {
+      const kind = resourceDef(id).kind;
+      if (kind === 'bonus') seaBonuses++;
+      if (kind === 'luxury') seaLuxuries++;
+    }
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
 
@@ -174,7 +184,7 @@ export function resourceCensus(state: GameState): ResourceCensus {
     return { kind, rows, tiles, perThousandLand: density(tiles, landTiles) };
   });
 
-  return { landTiles, tiles: total, groups };
+  return { landTiles, shoreTiles, seaBonuses, seaLuxuries, tiles: total, groups };
 }
 
 // --- continents -------------------------------------------------------------

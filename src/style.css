@@ -5333,18 +5333,16 @@ body.has-diplomatic-offers .end-turn-list {
 
 /* Arc uses the flag for ownership and the round end for city growth. */
 #banners[data-style="arc"] .city-banner {
-  --wood: #402d2c;
-  --light: #fff6e0;
   height: 32px;
   padding: 0 3px 0 0;
-  border: 1.5px solid #4d362b;
+  border: 1.5px solid var(--ink);
   border-radius: 9px 20px 20px 9px;
-  background: linear-gradient(170deg, #fff8e3, #ffedc9);
-  color: var(--wood);
-  box-shadow: inset 0 -2px 0 #d5ad723f, 0 1.5px 0 #442b23, 0 4px 6px #321e2045;
+  background: var(--parchment);
+  color: var(--ink);
+  box-shadow: 0 1.5px 0 var(--ink);
 }
 #banners[data-style="arc"] .city-banner.is-mine:hover {
-  box-shadow: 0 0 0 2px var(--light), 1px 4px 5px #41221880;
+  outline: 2px solid var(--parchment);
   z-index: 3;
 }
 #banners[data-style="arc"] .city-banner-canton {
@@ -5352,7 +5350,7 @@ body.has-diplomatic-offers .end-turn-list {
   width: 30px;
   height: 42px;
   margin: -3px 0 0 -1px;
-  background: var(--wood);
+  background: var(--ink);
   border-radius: 6px 4px 0 0;
   clip-path: polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);
 }
@@ -5361,9 +5359,8 @@ body.has-diplomatic-offers .end-turn-list {
   position: absolute;
   inset: 1.5px 1.5px 3px;
   border-radius: 4px 3px 0 0;
-  background: linear-gradient(#fff4ce38,transparent 36%,#421f211c), var(--canton-field);
+  background: var(--canton-field);
   clip-path: polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);
-  box-shadow: inset 0 2px 0 #fff4cd60;
 }
 #banners[data-style="arc"] .city-banner-canton::after {
   inset: 6px 5px 16px;
@@ -5376,9 +5373,9 @@ body.has-diplomatic-offers .end-turn-list {
 }
 #banners[data-style="arc"] .city-banner-production {
   order: 1;
-  border-left: 1px solid #977d53a1;
+  border-left: 1px solid var(--ink-line);
   padding: 0 1px 0 7px;
-  color: #604a36;
+  color: var(--ink-soft);
   font: 550 12px/1.15 var(--face-ui);
   font-variant-numeric: tabular-nums;
 }
@@ -5387,12 +5384,12 @@ body.has-diplomatic-offers .end-turn-list {
   width: 24px;
   height: 24px;
   flex: none;
-  background: var(--wood);
+  background: var(--ink);
   border-radius: 50%;
 }
 #banners[data-style="arc"] .city-banner-pop {
   background: transparent;
-  color: var(--light);
+  color: var(--parchment);
   font: 600 13px/1 var(--face-num);
   border: none;
   padding: 0;
@@ -5410,7 +5407,7 @@ body.has-diplomatic-offers .end-turn-list {
 }
 #banners[data-style="arc"] .city-banner-health-fill { background: #f36c43 }
 #banners[data-style="arc"] .city-banner-garrison { bottom: calc(100% - 3px) }
-#banners[data-style="arc"] .city-banner-piece-disc { box-shadow: 0 1px 1px #37242655 }
+#banners[data-style="arc"] .city-banner-piece-disc { box-shadow: none }
 #banners[data-style="arc"] .city-banner-piece-bar { background: #554342; outline: 1px solid #30282a }
 #banners[data-style="arc"] .city-banner-piece-fill { background: #f36c43 }
 

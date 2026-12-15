@@ -40,6 +40,7 @@
 
 import './style.css';
 import { getMapSize } from './sim/mapgen';
+import { NEW_WORLD } from './sim/mapgenData';
 import { type Game, dispatch } from './sim/game';
 import { humanOrderRarity } from './sim/difficulty';
 import type { Command, CommandResult } from './sim/commands';
@@ -2054,6 +2055,7 @@ function currentConfig(): GameConfig {
     ...tierConfig(tierChooser?.tier ?? 0),
     seed,
     sizeName: sizeSheets.value,
+    mapgenOverrides: NEW_WORLD,
     // Whose chairs are filled and which of them a person is sitting in. See
     // `rosterFor`: seat 0 is always Crimson and always the human, the rest are
     // driven unless the hot-seat box says every chair is a person.

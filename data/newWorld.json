@@ -1,0 +1,10 @@
+{
+  "resources": {
+    "separateCoast": true,
+    "bonusPer1000LandTiles": 72,
+    "luxuryKindsPerContinent": 3,
+    "luxuryPer1000LandTiles": 60,
+    "seaBonusPer1000ShoreTiles": 170,
+    "seaLuxuryPer1000ShoreTiles": 70
+  }
+}

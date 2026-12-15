@@ -81,6 +81,7 @@ import { AI, type PersonaOverride, clearSeatTuning, setAiTuning } from '../src/a
 import { VOICES, type Voice } from '../src/ai/prices';
 import { driveBots } from '../src/ai/driver';
 import { type Game, createGame } from '../src/sim/game';
+import { NEW_WORLD } from '../src/sim/mapgenData';
 // **The judge is its own module** — see its docblock. It is imported here and by
 // `test/sim/gridObjective.test.ts`, and importing *this* file would start a run.
 import { type Standing, foldStanding, standingOf } from './gridObjective';
@@ -235,6 +236,7 @@ function playGame(task: Task): { candidate: Standing; base: Standing } {
   if (task.side !== -1) setAiTuning(task.sheet, { playerId: candidateSeat });
   try {
     const game: Game = createGame({
+      mapgenOverrides: NEW_WORLD,
       seed: task.seed,
       sizeName: task.sizeName,
       players: [

@@ -22,6 +22,7 @@
 import { type PersonaOverride, withAiTuning } from '../ai/aiConfig';
 import { driveBots } from '../ai/driver';
 import { type Game, createGame } from '../sim/game';
+import { NEW_WORLD } from '../sim/mapgenData';
 import { type PlayerSpec, realPlayers } from '../sim/state';
 import { readEmpireRates, readMeter } from '../sim/readings';
 import { isCombatant, isExplorer, unitDef } from '../sim/unitData';
@@ -159,6 +160,7 @@ export function runArenaGame(spec: ArenaSpec, onTurn?: (turn: number) => void): 
     const game: Game = createGame({
       seed: spec.seed,
       sizeName: spec.sizeName,
+      mapgenOverrides: NEW_WORLD,
       players,
       barbarians: spec.barbarians,
       tier: spec.tier,

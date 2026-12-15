@@ -4,6 +4,7 @@ import { driveBots } from '../src/ai/driver';
 import { appraiseMilestoneWagers } from '../src/ai/wager';
 import { BEAD_RULES } from '../src/sim/beadData';
 import { createGame, type Game } from '../src/sim/game';
+import { NEW_WORLD } from '../src/sim/mapgenData';
 import { leaderDef, type LeaderId } from '../src/sim/leaderData';
 import { foldScore, explainScore } from '../src/sim/score';
 import { realPlayers } from '../src/sim/state';
@@ -48,7 +49,7 @@ export function play(manifest: Manifest, seed: number, board: Manifest['boards']
     const leader = leaderDef(id);
     return { leader: id, name: leader.name, persona: leader.persona, color: leader.colors.primary, isHuman: false };
   });
-  const game = createGame({ seed, sizeName: board.sizeName, players, barbarians: true, wagerSetup: setup });
+  const game = createGame({ seed, sizeName: board.sizeName, players, barbarians: true, wagerSetup: setup, mapgenOverrides: NEW_WORLD });
   const state = game.state;
   const immediate = new Set<string>();
   const warnings: string[] = [];

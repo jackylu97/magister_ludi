@@ -8,6 +8,7 @@ import { unitTacticalTally } from '../src/ai/tactics/metrics';
 import { tacticalTally } from '../src/ai/tactics/planner';
 import type { BotDecision } from '../src/ai/decision';
 import { createGame, saveGame } from '../src/sim/game';
+import { NEW_WORLD } from '../src/sim/mapgenData';
 import { leaderDef, type LeaderId } from '../src/sim/leaderData';
 import { isWonder } from '../src/sim/buildingData';
 import { readCurrentTown } from '../src/sim/readings';
@@ -42,6 +43,7 @@ const leaders: readonly LeaderId[] = scenario.leaders ?? [
   'mehmedTheConqueror', 'lorenzoDeMedici', 'jayavarmanVII',
 ];
 const game = createGame({
+  mapgenOverrides: NEW_WORLD,
   seed, sizeName: scenario.sizeName ?? 'standard', barbarians: true,
   players: leaders.map(id => {
     const leader = leaderDef(id);

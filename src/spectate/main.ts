@@ -32,7 +32,7 @@ import { roundYield, signedYield } from '../sim/yieldFormat';
 import { DEFAULT_PERSONA, PERSONA_IDS, type BotStep, createBotStepper, personaLabel } from '../ai/stepper';
 import { type BotCandidate, type ValueTerm, rankedCandidates } from '../ai/decision';
 import { type Game, createGame } from '../sim/game';
-import { MAP_SIZE_NAMES } from '../sim/mapgenData';
+import { MAP_SIZE_NAMES, NEW_WORLD } from '../sim/mapgenData';
 import { RULES } from '../sim/rulesData';
 import { LEADER_PERSONA } from '../ui/gameSetup';
 import { LEADER_IDS, leaderDef, seatName } from '../sim/leaderData';
@@ -189,6 +189,7 @@ function start(): void {
   const config = {
     seed: Number.isFinite(seed) ? seed : 1,
     sizeName: sizeSelect.value,
+    mapgenOverrides: NEW_WORLD,
     players: seated,
     barbarians: true,
   };
