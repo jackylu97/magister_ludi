@@ -164,7 +164,7 @@ describe('painted static and moving shadows', () => {
 
 const GOLDEN: [number, number, number] = [.55, .85, -.35];
 const DUSK: [number, number, number] = [-.6, .5, .4];
-/** The 57° elevation's foreshortening — `DioramaCamera.groundReach`'s other axis. */
+/** The board elevation's foreshortening — `DioramaCamera.groundReach`'s other axis. */
 const DEPTH = 1 / Math.sin(VIEW3D.camera.elevation * Math.PI / 180);
 const WIDE = 16 / 9, REFERENCE = 16 / 10, SQUARE = 1;
 const reachOf = (radius: number, aspect: number): number => radius * Math.max(aspect, DEPTH);
@@ -196,7 +196,7 @@ describe('the ground the frustum reaches', () => {
   it('is the wider of the two axes, and the gate is fed it', () => {
     const view = new DioramaCamera();
     // A wide window reaches furthest across; a tall one furthest along the
-    // ground, because the 57° elevation foreshortens that axis and nothing
+    // ground, because the camera elevation foreshortens that axis and nothing
     // foreshortens the other.
     view.resize(1280, 800);
     expect(view.groundReach).toBeCloseTo(view.radius * REFERENCE);
@@ -212,7 +212,9 @@ describe('the moving counters’ depth map', () => {
   it('reuses shadow coverage through a city zoom while covering every intermediate view', () => {
     const view = new DioramaCamera(); view.resize(1280, 800);
     const cached = counters(), previous = counters();
-    view.frameCells({ minX: -1, maxX: 1, minZ: -1, maxZ: 1 }, true, 0);
+    // Frame a work radius wide enough to keep the uncached comparison
+    // above the shadow rig's minimum extent for the entire zoom.
+    view.frameCells({ minX: -3.5, maxX: 3.5, minZ: -3, maxZ: 3 }, true, 0);
     let cachedDraws = 0, previousDraws = 0;
     for (let frame = 0; frame <= 20; frame++) {
       view.stepPan(VIEW3D.camera.panMs * frame / 20);

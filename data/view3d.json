@@ -252,7 +252,7 @@
     "paintedContactLift": 0.002,
     "paintedMovingContacts": 24,
     "routedWash": 0.45,
-    "badgeScale": 1,
+    "badgeScale": 1.165,
     "badgeRing": 1.15,
     "base": {
       "radius": 0.27,
@@ -464,10 +464,9 @@
   },
   "camera": {
     "elevation": 50,
-    "cityElevation": 60,
     "azimuth": 90,
     "frustum": 14,
-    "minFrustum": 5,
+    "minFrustum": 3,
     "maxFrustum": 30.67,
     "eyeDistance": 240,
     "fitPadding": 1.06,
@@ -475,7 +474,7 @@
     "panSnapDistance": 0.4,
     "cityFrameBiasPx": 37,
     "cityFrameInsetPx": 702,
-    "startZoom": 0.8
+    "openingFrustum": 6.8
   },
   "lights": {
     "keyColor": "#ffe9c8",
@@ -544,7 +543,7 @@
   },
   "badges": {
     "diameter": 0.4,
-    "lift": 0.07,
+    "lift": 0.057,
     "rimWidth": 0.042,
     "rimSegments": 24,
     "paperOverlap": 0.6,
@@ -612,12 +611,12 @@
     "alphaTest": 0.5,
     "hitboxScale": 1.3,
     "chargeDiameter": 0.17,
-    "chargeOffsetX": 0.6,
-    "chargeOffsetY": 0.6,
+    "chargeOffsetX": 0.32,
+    "chargeOffsetY": 0.386,
     "chargeNudge": 0.012,
     "rankDiameter": 0.19,
-    "rankOffsetX": -0.6,
-    "rankOffsetY": 0.6,
+    "rankOffsetX": -0.32,
+    "rankOffsetY": 0.386,
     "rankNudge": 0.012
   },
   "animation": {

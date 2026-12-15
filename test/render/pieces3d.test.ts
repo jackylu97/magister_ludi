@@ -48,7 +48,7 @@ import {
 } from '../../src/render3d/geometry';
 import { RENDER_ORDER } from '../../src/render3d/instances';
 import { cellCenter, wrapWidth } from '../../src/render3d/layout';
-import { VIEW3D, contrastRatio, playerPieceColor, shade } from '../../src/render3d/lookData';
+import { VIEW3D, contrastRatio, playerPieceColor } from '../../src/render3d/lookData';
 import {
   UnitLayer,
   badgeAnchors,
@@ -62,6 +62,7 @@ import {
   badgeIsSpent,
   signUnits,
   unitColor,
+  pennonStyle,
   unitStackSlots,
   unitVisualHeight,
   washedInk,
@@ -83,7 +84,7 @@ import {
 } from '../../src/sim/unitData';
 import { resetVisibility } from '../../src/sim/visibility';
 import { closeWar, openWar } from '../../src/sim/wars';
-import { culledWhileInView, frustumOver, instanceInk, layerMeshes, worldMatrices, wrapCopiesOf } from './unitLayerHelpers';
+import { culledWhileInView, frustumOver, layerMeshes, worldMatrices, wrapCopiesOf } from './unitLayerHelpers';
 import { newGame } from '../sim/newGameHelpers';
 
 /**
@@ -1154,7 +1155,7 @@ describe("the units layer's wrap copies", () => {
 
   const badgeMaterial = new MeshBasicMaterial();
   const badges = {
-    material: badgeMaterial, wildMaterial: badgeMaterial, materialFor: () => badgeMaterial,
+    material: badgeMaterial, wildMaterial: badgeMaterial, fieldFor: () => badgeMaterial, materialFor: () => badgeMaterial,
   } as unknown as UnitBadges;
 
   function build(game: GameState) {
@@ -1313,7 +1314,7 @@ describe('the routed wash', () => {
   const routedBadges = {
     material: routedBadgeMaterial,
     wildMaterial: routedBadgeMaterial,
-    materialFor: () => routedBadgeMaterial,
+    fieldFor: () => routedBadgeMaterial, materialFor: () => routedBadgeMaterial,
   } as unknown as UnitBadges;
 
   /** A second implementation of `unitColor`'s own mix, so the test can fail if
@@ -1394,15 +1395,16 @@ describe('the routed wash', () => {
     const routedInk = unitColor(game, routed!);
     const meshes = layerMeshes(layer.group);
 
-    const rims = meshes.filter((m) => m.geometry === board.badgeRim);
+    const rims = meshes.filter((m) => m.geometry === board.badgeField);
     expect(rims).toHaveLength(1);
     const rim = rims[0]!;
-    expect(instanceInk(rim, 0)).toBe(idleInk);
-    expect(instanceInk(rim, 1)).toBe(routedInk);
+    expect(pennonStyle(game, idle!, 0).primary).toBe(idleInk);
+    expect(pennonStyle(game, routed!, 0).primary).toBe(routedInk);
+    expect(routedInk).not.toBe(idleInk);
     layer.setBadgeSelection(null, routed!.id);
-    expect(instanceInk(rim, 1)).toBe(shade(routedInk, VIEW3D.badges.selectedRimShade));
+    expect(rim.instanceColor!.getX(1)).toBeCloseTo(1 + VIEW3D.badges.selectedRimShade);
     layer.setBadgeSelection(routed!.id, null);
-    expect(instanceInk(rim, 1)).toBe(routedInk);
+    expect(rim.instanceColor!.getX(1)).toBe(1);
 
     // The disc: a texture atlas cell, not ink, so it cannot be washed without
     // greying out its print — both units share the exact one material
@@ -1544,7 +1546,8 @@ describe('the worker charge badge', () => {
   const fakeBadges = {
     material: badgeMaterial,
     wildMaterial: wildBadgeMaterial,
-    materialFor: (wild: boolean) => (wild ? wildBadgeMaterial : badgeMaterial),
+    fieldFor: () => badgeMaterial,
+  materialFor: ({ wild }: { wild: boolean }) => (wild ? wildBadgeMaterial : badgeMaterial),
   } as unknown as UnitBadges;
 
   function state(units: { type: UnitTypeId; chargesLeft?: number }[]): GameState {

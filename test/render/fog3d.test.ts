@@ -131,6 +131,7 @@ function isHiddenMatrix(matrix: Matrix4): boolean {
 
 /** A stand-in for the icon atlas; see the note in `test/resources3d.test.ts`. */
 const fakeIcons = {
+  tokenMaterial: new MeshBasicMaterial({ depthTest: false, depthWrite: false }),
   material: new MeshBasicMaterial({ depthTest: false, depthWrite: false }),
   standingMaterial: new MeshBasicMaterial(),
 } as unknown as TileIcons;
@@ -141,7 +142,8 @@ const wildBadgeMaterial = new MeshBasicMaterial();
 const fakeBadges = {
   material: badgeMaterial,
   wildMaterial: wildBadgeMaterial,
-  materialFor: (wild: boolean) => (wild ? wildBadgeMaterial : badgeMaterial),
+  fieldFor: () => wildBadgeMaterial,
+  materialFor: ({ wild }: { wild: boolean }) => (wild ? wildBadgeMaterial : badgeMaterial),
 } as unknown as UnitBadges;
 
 // --- the mapping ------------------------------------------------------------
@@ -1146,20 +1148,17 @@ describe('the printed buckets the fog must leave alone', () => {
       levels,
     );
 
-    // A pin that is drawn over the scene wears its own copy of the standing material, with the same atlas (`quietPins` in `lens3d.ts`).
-    const standing = (material: unknown): boolean => material === fakeIcons.standingMaterial
-      || !!(material as { customProgramCacheKey?: () => string }).customProgramCacheKey?.().startsWith('vtest-pin');
     const printed = [...units.group.children, ...lens.group.children].filter(
       (child): child is InstancedMesh =>
         child instanceof InstancedMesh &&
         (child.material === fakeBadges.material ||
-          standing(child.material) ||
+          child.material === fakeIcons.tokenMaterial ||
           child.material === fakeIcons.material),
     );
     // The fixture has to actually contain the things under test.
     expect(printed.length).toBeGreaterThan(0);
     expect(printed.some((mesh) => mesh.material === fakeBadges.material)).toBe(true);
-    expect(printed.some((mesh) => standing(mesh.material))).toBe(true);
+    expect(printed.some((mesh) => mesh.material === fakeIcons.tokenMaterial)).toBe(true);
 
     for (const mesh of printed) {
       // Render-ready: the atlas material is intact, no tint stands between the

@@ -8,7 +8,7 @@
  * The obvious build is an annulus decal at the city's cell — a hole the size of
  * the work radius, a dark band around it, drawn `onTop` like every other decal
  * in `overlays.ts`. It is wrong for this job, and the reason is the camera. The
- * diorama is seen down a fixed 57° elevation, so a disc of *ground* is an
+ * diorama is seen at a fixed oblique angle, so a disc of *ground* is an
  * ellipse on screen, and — worse — everything that stands *above* the ground
  * stands outside its own tile's footprint. A mountain cone, a pine, a piece, the
  * badge floating over it: each leans up-screen into the hexes behind it. A wash

@@ -65,6 +65,7 @@ import type { GameState, Unit } from '../sim/state';
 import { HIDDEN, isVisibleTo } from '../sim/visibility';
 // A piece's rank (batch WC3), for the boss the walking copy's badge carries.
 import { rankOf } from '../sim/ranks';
+import { isBuilder } from '../sim/improvements';
 import { layerVisibility, type LayerVisibility } from './layerVisibility';
 import { canvasAttributes, drawingBufferRatio, watchPixelRatio } from './canvasSetup';
 import type {
@@ -127,6 +128,8 @@ import { SiteLayer, seatSeesKind, signSites } from './sites3d';
 import {
   UnitLayer,
   badgeAnchors,
+  chargeDigit,
+  pennonStyle,
   buildBadge,
   buildHpBar,
   buildSpriteUnit,
@@ -638,17 +641,6 @@ export class Renderer3D implements MapView {
    * town's look.
    */
   private religionSignature = 0;
-  /**
-   * The camera has turned since the billboarded layers were last built.
-   *
-   * A flag rather than a signature because the answer is boolean and the camera
-   * is the only thing that can set it — `setCityFocus`, the one gesture that
-   * changes the pitch. `syncStateLayers` reads it as one more reason the pieces,
-   * the towns, the sites and the marks are stale, so a turn and a state change
-   * arriving together (which is exactly what founding a town is) cost one sweep
-   * between them rather than one each.
-   */
-  private facingTurned = false;
   /** The works whose cleared ground has already been applied. See `clearGround`. */
   private clearedImprovementsSignature = 0;
   /** The towns whose cleared ground has already been applied. See `clearGround`. */
@@ -957,7 +949,7 @@ export class Renderer3D implements MapView {
   async warmTextures(): Promise<void> {
     const frame = (): Promise<void> => new Promise(resolve => { requestAnimationFrame(() => resolve()); });
     for (const texture of [
-      this.badges?.material.map, this.badges?.wildMaterial.map,
+      this.badges?.material.map,
       this.icons?.material.map, this.paintedLook?.materials.mergedLand.bumpMap,
     ]) {
       if (!this.running) return;
@@ -2026,15 +2018,8 @@ export class Renderer3D implements MapView {
       }
 
       // --- founding a town --------------------------------------------------
-      // The gesture `docs/flags.md` (xxxxx) is about, and the one workload whose
-      // question is *which* frame is dear rather than what the median frame
-      // costs: a founding spends a settler, clears the ground the town stands
-      // on, widens the seat's sight, and then the city screen's pitch eases in
-      // behind it over `camera.panMs`. Those are two hitches a third of a second
-      // apart, so each frame is reported on its own line, with the shadow ledger
-      // differenced across it — the only way to say whether a bake or a counter
-      // map landed on the frame that stuttered.
-      //
+      // Record the founding sweep and the subsequent work-radius framing
+      // frame by frame, including any shadow refresh on the way in.
       // The settler is minted on the copy rather than looked for, because a
       // developed fixture has none standing; the founding itself still goes
       // through the reducer, so the layers see a real delta.
@@ -2044,7 +2029,7 @@ export class Renderer3D implements MapView {
         const founding = structuredClone(original) as GameState;
         founding.map = original.map;
         const {createUnit} = await import('../sim/state');
-        const {foundingErrorAt} = await import('../sim/cities');
+        const {cityAt, foundingErrorAt, workRadiusTiles} = await import('../sim/cities');
         const {UNIT_TYPE_IDS, unitDef} = await import('../sim/unitData');
         const settlerType = UNIT_TYPE_IDS.find(id => unitDef(id).foundsCity);
         const seatLevels = seat === null ? null : founding.visibility[seat] ?? null;
@@ -2088,16 +2073,14 @@ export class Renderer3D implements MapView {
               lines.push(row);
               return row;
             };
-            phase('found a town', 'the reducer founds; the layers refresh and the city pitch eases in');
+            phase('found a town', 'found a town and frame its work radius');
             const startTarget = this.view.target.clone();
-            // The interface's own half of the gesture, and it comes **first**,
-            // because that is the order the game makes it in: `controls.ts`
-            // accepts the command, opens the new town's screen — which is what
-            // asks the camera for the city pitch — and only then does a frame
-            // run the layer sweep. Handing the state over first would put the
-            // camera's reason on the following frame and measure a seam the
-            // player never crosses.
+            const city = cityAt(founding, site.col, site.row)!;
+            const cells = workRadiusTiles(founding, city);
+            const frameStarted = performance.now();
+            this.frameCells(cells, true);
             this.setCityFocus({col: site.col, row: site.row}, true);
+            const frameCityMs = Math.round((performance.now() - frameStarted) * 100) / 100;
             const started = performance.now();
             this.setGameState(founding);
             const stateMs = Math.round((performance.now() - started) * 100) / 100;
@@ -2108,27 +2091,13 @@ export class Renderer3D implements MapView {
               const row = line(this.view.isPanning ? `eased frame ${++eased}` : `settled frame ${++settled}`);
               if (!row.drew) settled = 0;
             }
-            // The camera's own share, priced on its own — and in two halves,
-            // because the sweep is only the first of them. Turning the pitch
-            // rebuilds the billboarded layers, and the frame that follows has to
-            // hand every buffer it just replaced to the driver; on a developed
-            // board that upload is the larger half by an order of magnitude.
-            // Taken with the animation off, where it is a straight line rather
-            // than a cost buried in a frame that was drawing anyway.
-            this.setCityFocus(null, false);
-            await settle(3);
-            const refaceStarted = performance.now();
-            this.setCityFocus({col: site.col, row: site.row}, false);
-            const refaceMs = Math.round((performance.now() - refaceStarted) * 100) / 100;
-            ledger = look.shadowStats;
-            for (let i = 0; i < 3; i++) { await probe.sample(); line(`camera re-face frame ${i + 1}`); }
             report.foundTown = {
               measured: true,
               site: {col: site.col, row: site.row},
               citiesBefore: original.cities.length,
               citiesAfter: founding.cities.length,
               setGameStateMs: stateMs,
-              cameraRefaceMs: refaceMs,
+              frameCityMs,
               easedFrames: eased,
               cameraMovedTarget: startTarget.distanceTo(this.view.target) > 1e-6,
               elevationAfter: Math.round(this.view.elevationDegrees * 100) / 100,
@@ -2253,7 +2222,6 @@ export class Renderer3D implements MapView {
       // earliest moment it can be made: it costs the same wherever it happens,
       // and here it happens while the painted assets are still downloading.
       this.warmTexture(badges.material.map);
-      this.warmTexture(badges.wildMaterial.map);
       this.rebuildUnits();
       this.invalidate();
     });
@@ -2727,9 +2695,7 @@ export class Renderer3D implements MapView {
       this.state,
       this.geometry,
       this.materials,
-      // "Face the camera" is baked into the HP bar instance matrices, so it is
-      // resolved once here — against the pitch the camera is *settling on*, not
-      // the one it is passing through. See `DioramaCamera.facing`.
+      // HP bar instance matrices share the fixed board orientation.
       this.view.facing.clone(),
       this.shadows,
       this.sprites,
@@ -3078,8 +3044,6 @@ export class Renderer3D implements MapView {
       this.geometry,
       this.materials,
       this.icons,
-      // Resource markers share the badges' orientation — the world's or the
-      // city's, whichever the camera is settling on (`DioramaCamera.facing`).
       this.view.facing.clone(),
       this.fogLevels(),
       this.paintedBoard !== null,
@@ -3220,19 +3184,7 @@ export class Renderer3D implements MapView {
    */
   setCityFocus(cell: CellRef | null, animate: boolean): void {
     const before = this.vignette.focus();
-    if (this.view.setCityView(cell !== null, animate, performance.now())) {
-      this.setHoveredUnitId(null);
-      // The pitch turned, so every billboard on the board is now built against
-      // the wrong one. Marked rather than rebuilt: the camera is a reason the
-      // layers are stale exactly as a moved unit is, and `syncStateLayers` is
-      // where a stale layer is rebuilt — once, on the next frame, together with
-      // whatever else changed in the same gesture. A founding is that gesture
-      // (`docs/flags.md` (xxxxx)): it turns the pitch and moves the fog in one
-      // breath, and used to pay for the units, the towns, the sites and the
-      // marks twice, a third of a second apart.
-      this.facingTurned = true;
-      this.invalidate();
-    }
+    if ((cell === null) !== (before === null)) this.setHoveredUnitId(null);
     this.vignette.setFocus(cell, animate, performance.now());
     if (this.vignette.focus() !== before) this.redraw();
   }
@@ -3910,30 +3862,21 @@ export class Renderer3D implements MapView {
     group.userData.unitVisual = true;
     const visualHeight = painted?.height ?? unitVisualHeight(unit.type, this.sprites);
 
-    /**
-     * The walker's own badge, or null while the atlas is still rasterising.
-     *
-     * Built fresh per wrap copy rather than cloned, because a badge is two
-     * meshes and three of them is six draws for the fraction of a second a unit
-     * is in flight — against the alternative of teaching the instanced badge
-     * buckets to move, which is the thing hiding-and-respawning exists to avoid.
-     */
-    // The rank boss travels with the badge (batch WC3), so a Veteran keeps its
-    // chevron for the length of a march. Nothing while the tile atlas is still
-    // rasterising, exactly as the resting boss waits for it.
+    const style = pennonStyle(this.state, unit, this.fogSeat);
+    const charge = this.icons && isBuilder(unit) ? { digit: chargeDigit(unit), icons: this.icons } : null;
     const rank = rankOf(unit);
     const rankBoss = rank !== null && this.icons !== null ? { id: rank, icons: this.icons } : null;
     const badgeFor = (): Group | null =>
       this.badges && this.unitBadgesVisible !== false
         ? buildBadge(
             this.geometry,
-            this.materials,
             this.badges,
             badgeClassFor(unit.type),
-            color,
+            style,
             faceCamera,
             visualHeight,
             rankBoss,
+            charge,
           )
         : null;
 
@@ -4417,13 +4360,6 @@ export class Renderer3D implements MapView {
     // or a mark, so the layers that filter by the seat's eyes are rebuilt with
     // the same one call the ordinary fingerprints would have made.
     const fogMoved = (fogged?.tiles ?? 0) > 0;
-    // The camera's own reason, spent here and nowhere else: every layer that
-    // bakes "face the camera" into an instance matrix is stale until it is
-    // rebuilt against the new pitch. Read once and cleared once, so a turn that
-    // arrives on the same frame as a founding is answered by the founding's own
-    // sweep. See `facingTurned` and `DioramaCamera.facing`.
-    const facingTurned = this.facingTurned;
-    this.facingTurned = false;
     const visibility = this.state ? layerVisibility(this.state, this.fogLevels()) : null;
     const fogChanged = (layer: keyof LayerVisibility): boolean => force ||
       visibility?.[layer] !== this.visibilitySignatures?.[layer];
@@ -4432,7 +4368,7 @@ export class Renderer3D implements MapView {
     this.rebuildPaintedWorks();
     const worksChanged = previousWorks !== this.paintedWorksSignature;
     const terrainChanged = terrainRevision !== this.paintedTerrainRevision;
-    if (this.state && (force || facingTurned || terrainChanged || signUnits(this.state, this.fogSeat) !== this.unitsSignature)) {
+    if (this.state && (force || terrainChanged || signUnits(this.state, this.fogSeat) !== this.unitsSignature)) {
       this.setHoveredUnitId(null);
       this.rebuildUnits();
       this.rebuildOverlays();
@@ -4473,12 +4409,9 @@ export class Renderer3D implements MapView {
       // founding.
       if (this.lensView.yields) this.markLensDirty();
     }
-    // A turned pitch reaches the flags and the town marks, which are billboards,
-    // and stops there: the painted stones are geometry and do not face anybody,
-    // so the boolean stays false and their batches are left where they stand.
     // Whether the static shadows re-bake is decided inside, from what the layer
     // drew; a load or a new seat (`force`) always re-bakes.
-    if (this.state && (facingTurned || fogChanged('cities') || signCities(this.state) !== this.citiesSignature)) {
+    if (this.state && (fogChanged('cities') || signCities(this.state) !== this.citiesSignature)) {
       this.rebuildCities(force);
     }
     // Improvements are terrain-ish, so they follow the fog on explored ground
@@ -4515,7 +4448,7 @@ export class Renderer3D implements MapView {
     // Sites are seat-filtered twice over — a ruin fades on remembered ground and
     // a camp is not drawn at all off it — so a fog move reaches this layer for
     // both of its tenants. See `sites3d.ts`.
-    if (this.state && (facingTurned || fogChanged('sites') || signSites(this.state, this.fogSeat) !== this.sitesSignature)) {
+    if (this.state && (fogChanged('sites') || signSites(this.state, this.fogSeat) !== this.sitesSignature)) {
       const previous = this.sitesSignature;
       this.rebuildSites(force);
       // The explorer lens is a picture of exactly what that fingerprint counts —
@@ -4548,14 +4481,11 @@ export class Renderer3D implements MapView {
         else if (this.lensView.resources && visualOn('pins')) this.markLensDirty();
       }
     }
-    // The lens draws nothing on Terra Incognita, so the ground it covers moved —
-    // and its roundels and settle pennants are billboards, so a turned pitch is
-    // the same question asked about the camera instead of the fog.
     // Faith rings can hide when a city drops out of sight. The settler lens and
     // an open city also have state-dependent marks. The other marks use charted ground.
     const lensFogChanged = fogged?.chartChanged || (fogMoved &&
       (this.lensView.mode === 'faith' || this.lensView.mode === 'settler' || !!this.lensView.citizens));
-    if ((lensFogChanged || facingTurned) &&
+    if (lensFogChanged &&
         (this.lensView.mode !== 'none' || this.lensView.yields || this.lensView.resources || this.lensView.citizens)) {
       this.markLensDirty();
     }
@@ -4645,11 +4575,7 @@ export class Renderer3D implements MapView {
     // step, as `hadWalkers` is.
     const hadGlows = this.glows.pending;
     if (hadGlows) this.stepGlows(now);
-    // An animating camera forces frames the same way a walking piece does: it
-    // moved the target, so the frame it moved it on has to be drawn. Nothing is
-    // rebuilt when it arrives: the billboards were built for the destination the
-    // moment the ease began (`DioramaCamera.facing`), so the last frame of a
-    // pitch change draws exactly what the ones before it drew.
+    // Include the final frame of the pan even after the tween has settled.
     const panned = this.view.stepPan(now);
     // The city screen's wash fades on its own clock and forces frames the same
     // way a walker or a moving camera does — one number, sampled here, so the

@@ -12,9 +12,7 @@
  *                   be up under any lens (see `LensView.yields`, and the
  *                   reasoning in `mapView.ts`). They replaced coloured pips,
  *                   which could say how many and never which — see `LensSpec`.
- *   · the **resource markers** — what is *on* this ground? A parchment roundel
- *                   with the resource's mark, **standing up** on a short pin over
- *                   every tile carrying one the viewing player may be told about.
+ *   · the **resource markers** sit at the foot of each visible resource hex.
  *                   The diorama already grows wheat and stands cattle on the
  *                   board; the roundel is what makes it nameable, which props
  *                   alone never are. A switch for the same reason the glyphs are
@@ -89,35 +87,16 @@
  * or when the state under it changes in a way it is showing (borders, cities),
  * and never per frame.
  *
- * Two planes, so the two readouts stop colliding
- * ----------------------------------------------
- * The roundels used to lie flat on the face at the same height and the same
- * centre as the yield stacks, which meant a wheat hill printed a sheaf, two
- * hammers and a roundel on top of each other and the player could read none of
- * them. They are Civ 5 markers now: upright, camera-facing, floated
- * `resourceMarkerLift` over the tile on an ink-coloured pin, and anchored
- * `resourceMarkerOffset` toward the hex's upper edge so the pin is not planted in
- * the middle of a stack of coins. The yield glyphs did not move and did not
- * change; the collision was resolved by taking one of the two off the ground
- * rather than by shuffling both around on it.
- *
- * A marker is also depth-tested where a flat readout is not, and that follows
- * from the same decision: something standing in the diorama has to be hidden by
- * the mountain in front of it, exactly as a unit badge is (see `badges3d.ts`),
- * or the board grows a field of floating dots with nothing under them.
- *
- * Instancing keeps the cost flat: every glyph of one atlas cell is one draw call
- * whether there are ten of them or ten thousand, every pin on the whole board is
- * one more, and the site wash has exactly four grades — refused, coastal, fresh,
- * both — so it stays four buckets however large the map is.
+ * A resource and its yields share the same plane. Reserve space only for
+ * tokens this viewer can see. Otherwise a hidden resource could move the
+ * yields and reveal its location.
  */
 
-import { type BufferGeometry, Color, Group, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { type BufferGeometry, Group, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
 
 import {
   cityAt,
   foundingErrorAt,
-  tileOwnerCityId,
 } from '../sim/cities';
 import { type GameMap, type Tile, getTileAt, tileIndex } from '../sim/map';
 import { holySites, pressureTotals } from '../sim/religion';
@@ -141,53 +120,11 @@ import { seatSeesKind } from './sites3d';
 import { cellCenter, tileTopY, wrapWidth } from './layout';
 import { VIEW3D } from './lookData';
 import type { MaterialLibrary } from './toon';
-import { visualOn } from './visualTest';
-import { shareUniforms } from './visualTestLook';
-
 const LENS = VIEW3D.lens;
 const ADVICE = LENS.advice;
 const OVERLAY = VIEW3D.overlay;
-const PINS = VIEW3D.visualTest.pins;
-
-/**
- * The quieter pins of the visual test version (switch 6, batch V1): the
- * roundel's own material again, made smaller as the board zooms out by one
- * shared uniform (`vtestPinScale`, written by the renderer from the zoom), and
- * a second copy that mixes the print toward a faint paper colour for a pin on
- * a hex its viewer has already improved. Faint is a colour here, never an
- * opacity, as everywhere else in the alpha-tested atlas. Two materials for the
- * whole board, so the switch costs at most two buckets of draws.
- */
-const pinMaterials = new WeakMap<TileIcons, { normal: MeshBasicMaterial; faded: MeshBasicMaterial }>();
-function quietPins(icons: TileIcons): { normal: MeshBasicMaterial; faded: MeshBasicMaterial } {
-  const known = pinMaterials.get(icons);
-  if (known) return known;
-  const make = (fade: number): MeshBasicMaterial => {
-    const material = icons.standingMaterial.clone();
-    // A pin is a readout, so nothing in the scene hides it (the user,
-    // 2026-11-13: pins "sometimes are hidden by trees"). It skips the depth
-    // test and is drawn after the board's solid things.
-    // A transparent double-sided material is drawn in two passes by three, back faces and then front faces; every
-    // pin faces the camera, so the back pass drew nothing and cost a draw call and two program lookups for each mesh
-    // on every frame. One pass draws the same pixels (`MaterialLibrary.overlay`).
-    if (PINS.onTop) { material.depthTest = false; material.depthWrite = false; material.transparent = true; material.forceSinglePass = true; }
-    const fadeTo = new Color(PINS.fadeTo);
-    material.onBeforeCompile = shader => {
-      shareUniforms(shader, ['vtestPinScale']);
-      shader.uniforms.vtestPinFade = { value: fade };
-      shader.uniforms.vtestPinFadeTo = { value: fadeTo };
-      shader.vertexShader = `uniform float vtestPinScale;\n${shader.vertexShader}`
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed *= vtestPinScale;');
-      shader.fragmentShader = `uniform float vtestPinFade;\nuniform vec3 vtestPinFadeTo;\n${shader.fragmentShader}`
-        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vtestPinFadeTo, vtestPinFade);');
-    };
-    material.customProgramCacheKey = () => `vtest-pin:${fade}`;
-    return material;
-  };
-  const made = { normal: make(0), faded: make(PINS.improvedFade) };
-  pinMaterials.set(icons, made);
-  return made;
-}
+const radius = VIEW3D.board.hexRadius;
+export const resourceFoot = { x: 0, z: 0.63 * radius, size: 0.44 * radius };
 
 /** Which of the settler lens's three tints a legal hex takes. Fresh water is the better fact, so it wins over coast. */
 export function siteTintOf(map: GameMap, tile: Tile): 'fresh' | 'coast' | 'dry' {
@@ -369,8 +306,6 @@ export class LensLayer {
     // are printed on by a number rather than by a collection order, which is
     // what makes them survive an oasis pool or a floodplain wash as well (see
     // `tileIconFlags` in `badges3d.ts` — the bug was a *pass*, not an order).
-    // The resource markers are not in that argument at all; they stand up and
-    // are sorted by the depth buffer like everything else in the diorama.
     if (lens.mode === 'settler') {
       // The painted board tints its own ground (`settlerGround`). The frozen toon board has no such path and takes decals.
       if (!groundShaded) {
@@ -401,18 +336,16 @@ export class LensLayer {
       );
     }
     if (lens.advice && lens.advice.length > 0) this.addAdviceTicks(state, lens.advice, collector, levels);
-    if (lens.resources && icons) {
-      this.addResourceMarkers(
+    const tokens = lens.resources && icons
+      ? this.addResourceMarkers(
         state,
         lens.playerId,
         resolveTiles(map, lens.resourceCells, levels),
         collector,
         geometry,
         icons,
-        faceCamera,
         lens.revealResources ?? false,
-      );
-    }
+      ) : null;
     if (lens.yields && icons) {
       this.addYieldGlyphs(
         // A city's own hexes replace the general set, but not under the pointer
@@ -430,6 +363,7 @@ export class LensLayer {
         // cached per owning city inside, because building one is a fold.
         state,
         lens.playerId,
+        tokens,
         citizens && city ? {
           kinds: citizens.kinds, seat: playerColor(state, city.ownerId), faintFree: hover === undefined,
           over: hover === 'over', strong: hover === 'over' || lens.citizens!.lensOn === true,
@@ -482,6 +416,7 @@ export class LensLayer {
     icons: TileIcons,
     state: GameState,
     playerId: number,
+    tokens: ReadonlySet<Tile> | null,
     /**
      * While a city is looked at (its screen is open, or the pointer rests on
      * it): which of its hexes are worked and pinned, so that their figures get
@@ -536,8 +471,13 @@ export class LensLayer {
       const centre = cellCenter(tile.col, tile.row);
       const y = tileTopY(tile) + OVERLAY.lift + LENS.glyphLift;
       // A city's hexes use the plaque variant's layout and place, worked or free, so that all of them line up.
-      const laid = plaqueLayout(style && !marks!.over ? style.layout : 'stack', rows.map((key) => value[key]));
-      const anchor = style && !marks!.over ? plaqueAnchor(style, laid.depth) : 0;
+      const layout = style && !marks!.over ? style.layout : 'stack';
+      const amounts = rows.map((key) => value[key]);
+      const laid = tokens?.has(tile) ? resourceYieldLayout(amounts, layout) : plaqueLayout(layout, amounts);
+      const scale = laid.scale ?? 1;
+      glyph.set(LENS.glyphSize * scale, 1, LENS.glyphSize * scale);
+      const desired = style && !marks!.over ? plaqueAnchor(style, laid.depth) : 0;
+      const anchor = Math.min(desired, laid.maxAnchor ?? Infinity);
       // The backing shows in one case: the pointer on a city while the yields are on for the whole board. In an
       // open city, and under the pointer with the yields off, the outline says which hexes the city works, and a
       // pinned hex has only its pin head.
@@ -553,11 +493,11 @@ export class LensLayer {
         // laid over the one to its left along with the shadow that separates
         // them.
         for (const offset of cell.row.glyphs) {
-          collector.add(shape, [], new Matrix4().compose(new Vector3(x + offset, y, z), identity, glyph), { material, order: RENDER_ORDER.tileIcon });
+          collector.add(shape, [], new Matrix4().compose(new Vector3(x + offset * scale, y, z), identity, glyph), { material, order: RENDER_ORDER.tileIcon });
         }
         // The count: one mark, or for three digits a wide chip and two bare digits over it.
         for (const mark of cell.row.figure) {
-          collector.add(figureShape(geometry, mark), [], new Matrix4().compose(new Vector3(x + mark.x, y, z), identity, figureScale.set(mark.width, 1, LENS.numeralSize)),
+          collector.add(figureShape(geometry, mark), [], new Matrix4().compose(new Vector3(x + mark.x * scale, y, z), identity, figureScale.set(mark.width * scale, 1, LENS.numeralSize * scale)),
             { material, order: mark.set === 'bareDigit' ? BARE_DIGIT_ORDER : RENDER_ORDER.tileIcon });
         }
       });
@@ -624,55 +564,7 @@ export class LensLayer {
       { material: pin, order: RENDER_ORDER.tileIcon + 0.5 });
   }
 
-  /**
-   * The resource switch: a standing marker over every tile carrying a resource
-   * this player may be told about.
-   *
-   * Two instances per marker and they are deliberately different kinds of thing:
-   *
-   *   the roundel  the same atlas cell the flat version printed, on an upright
-   *                quad turned to the fixed camera — the class-badge pattern
-   *                exactly (`badges3d.ts`), down to the constant orientation and
-   *                the depth test. It floats `resourceMarkerLift` over the tile
-   *                face, measured to its centre, which is enough to clear the
-   *                diorama props growing under it.
-   *   the pin      one tapered spike in board ink, from the face up to the
-   *                roundel's centre, where the roundel's own opaque paper hides
-   *                its top. It is what makes the roundel read as *planted in
-   *                this hex* rather than as an interface dot that happens to be
-   *                floating nearby, and it is one instanced draw for the whole
-   *                board however many resources are on it.
-   *
-   * The anchor is nudged toward the hex's upper-*left* corner rather than sitting
-   * on its centre — `resourceMarkerOffset` up-screen and `resourceMarkerOffsetX`
-   * across. That is not decoration, and it is now answering two collisions with
-   * one move. The yield stacks are printed flat across the middle of the face, so
-   * a pin planted there would come up through them; and a unit standing on the
-   * tile floats its class badge centre-top over its own head (`badgeCenterY`),
-   * which is exactly where a marker lifted straight up the middle would be. The
-   * lateral half is what separates those two, because the camera's tilt squashes
-   * z on screen and leaves x untouched: a nudge across the hex buys far more
-   * clearance per world unit than a nudge up it.
-   *
-   * A tile with a city on it draws no marker at all. The roundel says "this
-   * ground carries wheat", and a town standing on that ground is already the
-   * louder thing to look at — a pin through a city's own roofs reads as litter,
-   * and the wheat is not lost: the panel that grew out of that tile is made of
-   * it. The suppression is a *drawing* decision and lives here for exactly that
-   * reason; hovering the city still names the wheat, because that question is
-   * asked of the simulation (below) and not of this layer.
-   *
-   * Visibility is asked of `visibleResourceAt` — the *simulation's* own answer,
-   * the one the hover readout reads — so the lens and the card can never
-   * disagree about whether a player has heard of iron yet. The diorama prop
-   * under the marker asks the same question from the board's side
-   * (`reveal3d.ts`), so marker, prop and yield arrive on one turn.
-   *
-   * `reveal` is the one way past that gate and it is a *view* switch, not a rule
-   * change: it makes the layer read `tile.resource` directly instead of asking
-   * the simulation, for a viewer who is nobody's seat (`mapgen.html`). Nothing a
-   * player looks through ever sets it — see `LensView.revealResources`.
-   */
+  /** Only visible, drawn tokens reserve space in the yield layout. */
   private addResourceMarkers(
     state: GameState,
     playerId: number,
@@ -680,60 +572,23 @@ export class LensLayer {
     collector: InstanceCollector,
     geometry: BoardGeometry,
     icons: TileIcons,
-    faceCamera: Quaternion,
     reveal: boolean,
-  ): void {
-    const upright = new Quaternion();
-    const disc = new Vector3(LENS.resourceIconSize, LENS.resourceIconSize, 1);
-    const fadedDisc = disc.clone().multiplyScalar(PINS.improvedScale);
-    const lift = LENS.resourceMarkerLift;
-    // The pins' own material is used whenever they are drawn over the scene, with the quieting on or off.
-    const quieter = visualOn('pins');
-    const quiet = quieter || (VIEW3D.visualTest.northStar && PINS.onTop) ? quietPins(icons) : null;
-
+  ): Set<Tile> {
+    const drawn = new Set<Tile>();
+    const { size, z } = resourceFoot;
     for (const tile of tiles) {
-      // `reveal` does not answer the question differently — it declines to ask
-      // it. See `LensView.revealResources`: the tech gate is still the game's
-      // rule, and the only viewer allowed past it is one that is not a seat.
-      const id = reveal ? (tile.resource ?? null) : visibleResourceAt(state, playerId, tile);
-      if (id === null) continue;
-      // A town on the tile wears no pin. See the docblock: the *readout* still
-      // answers, because that question is asked of the simulation and not of
-      // this layer.
-      if (cityAt(state, tile.col, tile.row)) continue;
+      const id = reveal ? tile.resource : visibleResourceAt(state, playerId, tile);
+      if (!id || cityAt(state, tile.col, tile.row)) continue;
       const centre = cellCenter(tile.col, tile.row);
-      // The quieter pins (switch 6): smaller and faint on a hex this viewer has
-      // already improved, since the work standing there already says it.
-      const improved = quieter && tile.improvement !== undefined
-        && state.cities.find(city => city.id === tileOwnerCityId(state, tile.col, tile.row))?.ownerId === playerId;
-      // −z is up-screen and −x is left under this camera (see `atlasDecal`), so
-      // subtracting both is "toward the tile's upper-left corner".
-      const x = centre.x - LENS.resourceMarkerOffsetX;
-      const z = centre.z - LENS.resourceMarkerOffset;
-      const ground = tileTopY(tile);
-
-      // The pin first, so a marker's own paper is drawn over the top of it in
-      // the one bucket where draw order still decides anything.
+      const y = tileTopY(tile) + OVERLAY.lift + LENS.glyphLift;
       collector.add(
-        geometry.resourceStem,
-        [LENS.resourceStemColor],
-        new Matrix4().compose(
-          new Vector3(x, ground + LENS.glyphLift, z),
-          upright,
-          new Vector3(LENS.resourceStemRadius, lift, LENS.resourceStemRadius),
-        ),
-        { outlined: false },
+        geometry.resourceMarkers[id], [],
+        new Matrix4().makeScale(size, 1, size).setPosition(centre.x, y, centre.z + z),
+        { material: icons.tokenMaterial, order: RENDER_ORDER.tileIcon },
       );
-      collector.add(
-        geometry.resourceMarkers[id],
-        // No ink of its own: the disc *is* the texture. The colour list still has
-        // to be something — see the same note on the unit badges.
-        [],
-        new Matrix4().compose(new Vector3(x, ground + lift, z), faceCamera, improved ? fadedDisc : disc),
-        // A pin drawn over the scene also claims the readouts' place in the draw order, after every tree and building.
-        { material: quiet ? (improved ? quiet.faded : quiet.normal) : icons.standingMaterial, ...(quiet && PINS.onTop ? { order: RENDER_ORDER.tileIcon } : {}) },
-      );
+      drawn.add(tile);
     }
+    return drawn;
   }
 
   /**
@@ -1130,8 +985,41 @@ export function plaqueStyle(): PlaqueStyle {
   return styles[spec.style] ?? styles.a!;
 }
 
+/** Keep yield rows clear of the token and the next row of staggered hexes. */
+export function resourceYieldLayout(amounts: readonly number[], layout: PlaqueStyle['layout'] = 'stack'): PlaqueLayout {
+  const stack = plaqueLayout(layout, amounts);
+  const gap = VIEW3D.territory.citizens.plaque.cellGap;
+  const limit = resourceFoot.z - resourceFoot.size / 2 - 0.08 * radius;
+  const room = (Math.sqrt(3) * radius - resourceFoot.size) / 2 - 0.02 * radius;
+  const margin = (LENS.glyphSize - yieldDiscWidth()) / 2;
+  if (layout !== 'stack' && stack.depth / 2 <= limit && stack.width / 2 + margin <= room) {
+    return { ...stack, maxAnchor: limit - stack.depth / 2 };
+  }
+  const columns = stack.depth / 2 > limit + LENS.rowSpacing / 2 || layout !== 'stack' ? 2 : 1;
+  const lines = Math.ceil(amounts.length / columns);
+  const depth = (lines - 1) * LENS.rowSpacing + yieldDiscWidth();
+  const widest = Math.max(0, ...stack.cells.map(cell => yieldRowWidth(cell.row)));
+  const pitch = widest + gap;
+  const width = (columns - 1) * pitch + widest;
+  const scale = Math.min(1, room / (width / 2 + margin));
+  return {
+    width: width * scale, depth, scale, maxAnchor: limit - depth / 2,
+    cells: stack.cells.map(({ row }, i) => {
+      const line = Math.floor(i / columns);
+      const count = Math.min(columns, amounts.length - line * columns);
+      return {
+        row,
+        x: ((i % columns) - (count - 1) / 2) * pitch * scale,
+        z: (line - (lines - 1) / 2) * LENS.rowSpacing,
+      };
+    }),
+  };
+}
+
 /** Where each yield's figures go, about the content's centre, and the size of the content. */
 export interface PlaqueLayout {
+  scale?: number;
+  maxAnchor?: number;
   cells: { x: number; z: number; row: YieldRowLayout }[];
   width: number;
   depth: number;

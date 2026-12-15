@@ -39,7 +39,7 @@ function fixture(types: UnitTypeId[]) {
   const board = new BoardGeometry(), library = new MaterialLibrary(VIEW3D.look.rampSteps, 0x303030);
   const layer = new UnitLayer(), kit = new PaintedUnitKit(() => {}), badgeMaterial = new MeshBasicMaterial();
   const iconMaterial = new MeshBasicMaterial();
-  const badges = { material: badgeMaterial, wildMaterial: badgeMaterial, materialFor: () => badgeMaterial } as unknown as UnitBadges;
+  const badges = { material: badgeMaterial, wildMaterial: badgeMaterial, fieldFor: () => badgeMaterial, materialFor: () => badgeMaterial } as unknown as UnitBadges;
   const icons = { material: iconMaterial, standingMaterial: iconMaterial } as unknown as TileIcons;
   cleanup.push(() => { layer.dispose(); kit.dispose(); board.dispose(); library.dispose(); badgeMaterial.dispose(); iconMaterial.dispose(); });
   const build = (levels: number[] | null = null, shadows = true, markers = false): void =>

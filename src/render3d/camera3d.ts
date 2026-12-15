@@ -6,12 +6,8 @@
  * edge of the board shrinks and the scene stops looking like an object you could
  * pick up and starts looking like a landscape you are standing in.
  *
- * The world uses a lower viewing angle to show the sculpted terrain and
- * architecture. City screens retain their steeper overview. Switching modes
- * preserves the pan target and zoom; projection and drag maths use the same
- * live angle, while the billboarded layers are built against `facing` — the
- * angle the camera is *settling on* — so a turn costs one rebuild rather than
- * one on the way out and another on arrival.
+ * The world and city screens share one pitch. Framing a city's work radius
+ * changes only the pan and zoom, so billboards retain their orientation.
  *
  * Pan maths
  * ---------
@@ -55,7 +51,7 @@
  * in-flight pan. The player's hand always wins.
  */
 
-import { Matrix4, OrthographicCamera, Quaternion, Vector3, type Vector3Like } from 'three';
+import { OrthographicCamera, type Quaternion, Vector3, type Vector3Like } from 'three';
 
 import { VIEW3D } from './lookData';
 
@@ -119,12 +115,7 @@ export class DioramaCamera {
   private readonly groundForward: Vector3;
   /** Camera right, which is horizontal; the horizontal drag axis. */
   private readonly right: Vector3;
-  private sinElevation: number;
-  private cityView = false;
-  private elevation = CAMERA.elevation;
-  private elevationTween: { from: number; to: number; startedAt: number } | null = null;
-  /** See `facing`. Kept as a field so a reader never composes a matrix. */
-  private readonly facingQuaternion = new Quaternion();
+  private readonly sinElevation: number;
 
   private bounds: Bounds | null = null;
   /** Horizontal wrap period in world units; 0 means "do not wrap". */
@@ -151,87 +142,12 @@ export class DioramaCamera {
     this.apply();
   }
 
-  /** Pitch shares the pan clock, including reduced-motion and reversal. */
-  setCityView(active: boolean, animate = false, now = 0): boolean {
-    if (this.cityView === active) return false;
-    this.stepElevation(now);
-    this.cityView = active;
-    const to = active ? CAMERA.cityElevation : CAMERA.elevation;
-    if (animate && CAMERA.panMs > 0) {
-      this.elevationTween = { from: this.elevation, to, startedAt: now };
-      // Before any frame of the ease is drawn, so a layer rebuilt on the very
-      // gesture that started it is already built for where the camera lands.
-      this.updateFacing();
-    } else { this.elevationTween = null; this.applyElevation(to); }
-    return true;
-  }
-
-  get isChangingAngle(): boolean { return this.elevationTween !== null; }
-
-  /** The live pitch in degrees — read by tests and by the founding probe. */
-  get elevationDegrees(): number { return this.elevation; }
+  get elevationDegrees(): number { return CAMERA.elevation; }
 
   get atClosestZoom(): boolean { return this.frustum <= this.minFrustum; }
 
-  /**
-   * The orientation the camera-*facing* layers are built against: the pitch the
-   * camera is **going** to while it is easing, and the live one otherwise.
-   *
-   * The same trick `neededFrustumFor` plays with the frustum, for a harder
-   * reason. A billboard is baked into an instance matrix, so "face the camera"
-   * costs a rebuild of the whole layer it sits in — every piece, every town mark,
-   * every site marker, every roundel — and the frame after that rebuild has to
-   * hand all of those buffers back to the driver. Building them for the live
-   * pitch would mean doing that on every frame of the ease; building them for the
-   * pitch the camera *left* means doing it twice, once at the gesture and again
-   * when the ease lands. Building them once, for where the camera is going, is
-   * the only arrangement that costs one sweep — and the town a player just
-   * founded is exactly the gesture that was paying for two (`docs/flags.md`
-   * (xxxxx)).
-   *
-   * What it trades is that the marks hold the destination tilt through the
-   * 320 ms the eye takes to get there. Over a ten-degree turn that is a fraction
-   * of a degree of billboard lean, against a second full rebuild of the board's
-   * furniture; the snap moved from the end of the ease to its start.
-   */
-  get facing(): Quaternion { return this.facingQuaternion; }
-
-  /**
-   * Recomputes `facing` from whichever pitch the layers should answer to.
-   *
-   * Standing still it is a **copy** of the camera's own rotation rather than an
-   * arithmetic twin of it: the two would agree to a dozen digits and disagree in
-   * the last, and a billboard leaning by a float's worth is a pixel that moved
-   * for no reason anybody asked for. Only while the pitch is easing is a second
-   * orientation composed, and it is composed exactly as `apply` composes the
-   * live one — the eye set one `eyeDistance` off the target along the
-   * destination pitch, and the same `lookAt` — so that the frame the ease lands
-   * on inherits the rotation the layers were already built with.
-   */
-  private updateFacing(): void {
-    if (!this.elevationTween) { this.facingQuaternion.copy(this.camera.quaternion); return; }
-    const el = this.elevationTween.to * DEG, az = CAMERA.azimuth * DEG;
-    const direction = new Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)).normalize();
-    const eye = this.target.clone().addScaledVector(direction, CAMERA.eyeDistance);
-    this.facingQuaternion.setFromRotationMatrix(new Matrix4().lookAt(eye, this.target, this.camera.up));
-  }
-
-  private applyElevation(degrees: number): void {
-    this.elevation = degrees;
-    const el = degrees * DEG, az = CAMERA.azimuth * DEG;
-    this.sinElevation = Math.sin(el);
-    this.eyeDirection.set(Math.cos(el) * Math.cos(az), this.sinElevation, Math.cos(el) * Math.sin(az)).normalize();
-    this.apply();
-  }
-
-  private stepElevation(now: number): boolean {
-    const tween = this.elevationTween;
-    if (!tween) return false;
-    const t = Math.max(0, Math.min(1, (now - tween.startedAt) / CAMERA.panMs));
-    this.applyElevation(tween.from + (tween.to - tween.from) * easeOutCubic(t));
-    if (t >= 1) this.elevationTween = null;
-    return true;
-  }
+  /** Shared by the camera-facing layers. Copy before modifying. */
+  get facing(): Quaternion { return this.camera.quaternion; }
 
   /** Frustum half-height, exposed so the shadow camera can match the zoom. */
   get radius(): number {
@@ -287,20 +203,11 @@ export class DioramaCamera {
     this.apply();
   }
 
-  /**
-   * The boot camera for a brand-new game: jumps straight to a point (there is
-   * no previous view to animate from) at `camera.startZoom`'s close-in
-   * fraction of the way from the ordinary `frustum` down to `minFrustum`.
-   *
-   * Never asks the zoom-out ceiling to move — only `frameBoard` does that,
-   * for a map too big to fit at the ordinary zoom — so this only ever
-   * tightens the view.
-   */
+  /** Start a fresh game at its opening scale, without animating from the map overview. */
   openAt(x: number, z: number): void {
     this.cancelPan();
     this.target.set(x, 0, z);
-    const near = CAMERA.frustum - CAMERA.startZoom * (CAMERA.frustum - CAMERA.minFrustum);
-    this.frustum = Math.min(this.maxFrustum, Math.max(this.minFrustum, near));
+    this.frustum = Math.min(this.maxFrustum, Math.max(this.minFrustum, CAMERA.openingFrustum));
     this.normalize();
     this.apply();
   }
@@ -350,21 +257,12 @@ export class DioramaCamera {
    * and `apply()` called — before this is asked; both callers do that first.
    */
   private neededFrustumFor(bounds: Bounds, insetPx = 0): number {
-    // Fit against the destination pitch while the live eye is still easing.
-    // Otherwise the last frames can crop the work radius behind the city rails.
-    let fitCamera = this.camera;
-    if (this.elevationTween) {
-      fitCamera = this.camera.clone();
-      const el = this.elevationTween.to * DEG, az = CAMERA.azimuth * DEG;
-      fitCamera.position.copy(this.target).addScaledVector(new Vector3(Math.cos(el)*Math.cos(az), Math.sin(el), Math.cos(el)*Math.sin(az)), CAMERA.eyeDistance);
-      fitCamera.lookAt(this.target); fitCamera.updateMatrixWorld(true);
-    }
     const corner = new Vector3();
     let halfWidth = 0;
     let halfHeight = 0;
     for (const x of [bounds.minX, bounds.maxX]) {
       for (const z of [bounds.minZ, bounds.maxZ]) {
-        corner.set(x, 0, z).applyMatrix4(fitCamera.matrixWorldInverse);
+        corner.set(x, 0, z).applyMatrix4(this.camera.matrixWorldInverse);
         halfWidth = Math.max(halfWidth, Math.abs(corner.x));
         halfHeight = Math.max(halfHeight, Math.abs(corner.y));
       }
@@ -508,7 +406,7 @@ export class DioramaCamera {
 
   /** True while a pan is animating, so the renderer can keep its loop awake. */
   get isPanning(): boolean {
-    return this.panTween !== null || this.isChangingAngle;
+    return this.panTween !== null;
   }
 
   /**
@@ -517,9 +415,8 @@ export class DioramaCamera {
    * destination rather than wherever the last sample fell.
    */
   stepPan(now: number): boolean {
-    const angled = this.stepElevation(now);
     const tween = this.panTween;
-    if (!tween) return angled;
+    if (!tween) return false;
 
     const elapsed = now - tween.startedAt;
     const t = tween.durationMs <= 0 ? 1 : elapsed / tween.durationMs;
@@ -633,16 +530,13 @@ export class DioramaCamera {
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld(true);
     this.projectionRevision++;
-    // The billboards' orientation is settled from here, so that standing still
-    // it is the camera's own to the bit. See `updateFacing`.
-    this.updateFacing();
   }
 }
 
 /**
  * Where a ray crosses the horizontal plane `y = planeY`.
  *
- * The camera never looks along the horizon (both viewing angles stay well above the ground), so
+ * The camera never looks along the horizon, so
  * the denominator is never near zero and this needs no degenerate case.
  */
 export function rayPlaneHit(ray: Ray, planeY: number): Vector3 {

@@ -39,7 +39,7 @@ function fixture() {
   const data: Record<string, unknown> = {
     state, map: state.map, fogSeat: 0, visibilitySignatures: null, paintedBoard: null,
     paintedWorks: null, paintedCities: null, paintedLook: {invalidateDynamicShadows: dynamicShadows}, paintedSites: null, paintedRoads: null, paintedTerritory: null,
-    units, geometry, materials, badges: {materialFor: () => badgeMaterial},
+    units, geometry, materials, badges: {fieldFor: () => badgeMaterial, materialFor: () => badgeMaterial},
     view: {facing: new Quaternion()}, animations: {activeUnits: () => []},
     lensView: {mode: 'none', yields: false, resources: false}, religionSignature: 0,
     clearedCitiesSignature: signCityCells(state), clearedImprovementsSignature: signImprovedCells(state), clearedFeaturesSignature: signFeatureCells(state.map),

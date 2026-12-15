@@ -117,7 +117,7 @@ export async function photograph(save, study='bronze', compare=null) {
   const a = T.MathUtils.degToRad(config.elevation);
   camera.position.copy(target).add(new T.Vector3(0,Math.sin(a),Math.cos(a)).multiplyScalar(config.eyeDistance));
   camera.lookAt(target);
-  const start = config.frustum - config.startZoom*(config.frustum-config.minFrustum);
+  const start = config.openingFrustum;
   const views = [study === 'infantry' ? ['board',1920,1200,2.53] : ['board',1920,956,1.92],
     ['start',1760,990,start]];
   // Keep the starting view's pixels per hex for a compact silhouette check.

@@ -11,15 +11,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { Color, DoubleSide } from 'three';
+import { Color, DoubleSide, Texture } from 'three';
+import { TileIcons, UnitBadges } from '../../src/render3d/badges3d';
 import { createPaintedMotes } from '../../src/render3d/paintedYieldLight';
 
 import { VIEW3D } from '../../src/render3d/lookData';
 import { MaterialLibrary } from '../../src/render3d/toon';
-
-const FS_SPECIFIER = 'node:fs';
-const read = async (path: string): Promise<string> =>
-  ((await import(/* @vite-ignore */ FS_SPECIFIER)) as { readFileSync(path: string, encoding: string): string }).readFileSync(path, 'utf8');
 
 describe('transparent double-sided quads', () => {
   it('draw the board\'s overlays, bars and rings in one pass, on top or not', () => {
@@ -33,11 +30,27 @@ describe('transparent double-sided quads', () => {
     materials.dispose();
   });
 
-  it('draw the tile icons, the badges, pins and painted lights in one pass', async () => {
-    const badges = await read('src/render3d/badges3d.ts');
-    // The flat icons, their quieter copies, and the badge discs.
-    expect(badges.match(/forceSinglePass: true/g)?.length).toBe(3);
-    expect(await read('src/render3d/lens3d.ts')).toContain('material.forceSinglePass = true');
+  it('draw tile icons, ground tokens and pennons in one pass', () => {
+    // Supply blank atlases to exercise the real materials without a DOM or canvas.
+    const icons: TileIcons = Reflect.construct(TileIcons, [new Texture()]);
+    const badges: UnitBadges = Reflect.construct(UnitBadges, [new Texture()]);
+    try {
+      expect(icons.tokenMaterial.map).toBe(icons.material.map);
+      for (const material of [
+        icons.material, icons.flatMaterialAt(0.5), icons.tokenMaterial,
+        badges.material, badges.wildMaterial,
+      ]) {
+        expect(material.transparent).toBe(true);
+        expect(material.side).toBe(DoubleSide);
+        expect(material.forceSinglePass).toBe(true);
+      }
+    } finally {
+      icons.dispose();
+      badges.dispose();
+    }
+  });
+
+  it('draw painted lights in one pass', () => {
     const mote = createPaintedMotes([{ x: 0, y: 0, z: 0, color: new Color('white'), mode: 'spark', size: .2, phase: 0, rnd: 0, strength: 1 }]);
     expect(mote.material.side).toBe(DoubleSide);
     expect(mote.material.forceSinglePass).toBe(true);

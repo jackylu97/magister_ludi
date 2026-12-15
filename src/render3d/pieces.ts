@@ -25,10 +25,8 @@
  *
  * Badges, and what they moved
  * ---------------------------
- * Every unit also carries a floating roundel naming its type (`badges3d.ts`),
- * because the sculpts are per *class* now and a swordsman and a pikeman stand on
- * the same model. Two instanced quads per unit, batched by class and by player,
- * so the whole board's tags are a fixed handful of draws whatever the unit count.
+ * Each pennon has a colored field and a symbol. Units with the same seat
+ * and state share the field. All units share the symbol atlas.
  *
  * The HP bar moved up to make room. It rides above the badge rather than under
  * it — see `hpBarY` for the argument — which means the one number that decides
@@ -167,7 +165,7 @@ import {
   badgeCenterY,
   badgeDiameter,
   hpBarY,
-  badgeRimInnerFraction,
+  type PennonStyle,
 } from './badges3d';
 import {
   type BoardGeometry,
@@ -192,7 +190,7 @@ import { samplePaintedSurface } from './paintedSurface';
 import type { PaintedUnitKit, PaintedUnitModel } from './paintedUnits';
 import { paintedUnitSupport } from './paintedUnitPlacement';
 import { TRAIT_GLOW_COLOR, TRAIT_GLOW_WIDEN_AT } from './traitGlow';
-import { VIEW3D, playerPieceColor, shade } from './lookData';
+import { VIEW3D, playerPieceColor } from './lookData';
 import { atWar } from '../sim/wars';
 import { isVisibleTo } from '../sim/visibility';
 import { seatInks } from '../art/seatInks';
@@ -369,68 +367,43 @@ export function buildSpriteUnit(
   return group;
 }
 
-/**
- * How far toward the eye the rim sits in front of the parchment it circles.
- *
- * The two are coplanar by construction and the parchment reaches a little way
- * under the rim on purpose (`badges.paperOverlap`), so without this the overlap
- * band is a z-fight. A hundredth of a hex is far below anything the ortho camera
- * can resolve as depth and far above the depth buffer's precision at this range.
- */
-const RIM_NUDGE = 0.006;
+/** The field sits just behind the ink to prevent depth fighting. */
+const FIELD_NUDGE = 0.006;
 
-/**
- * One unit badge as standalone meshes: the parchment disc and the ring of player
- * colour around it, both already lifted to float over a unit of `visualHeight`.
- *
- * Returned as a group whose origin is the unit's *feet*, exactly like
- * `buildSpriteUnit`, so the caller places it by saying where the unit stands.
- * Only walking copies and the Armory go through this — everything at rest is
- * instanced by `UnitLayer` — but they have to match the resting badge exactly,
- * or a unit's tag would jump the moment it started moving.
- */
+/** The walking copy and the Armory use the same two layers as a resting unit. */
 export function buildBadge(
   geometry: BoardGeometry,
-  materials: MaterialLibrary,
   badges: UnitBadges,
   badgeClass: BadgeClass,
-  rimColor: number,
+  style: PennonStyle,
   faceCamera: Quaternion,
   visualHeight: number,
-  /**
-   * The piece's rank and the tile atlas to print its boss from, or nothing for
-   * an unranked piece (batch WC3). Passed by the walking copy so a Veteran keeps
-   * its chevron for the length of a march; see `UnitLayer.addRankBadge` for the
-   * resting one.
-   */
   rank: { id: RankId; icons: TileIcons } | null = null,
+  charge: { digit: number; icons: TileIcons } | null = null,
 ): Group {
   const group = new Group();
-  const forward = new Vector3(0, 0, 1).applyQuaternion(faceCamera);
   const height = badgeCenterY(visualHeight);
-
-  const disc = new Mesh(geometry.badgeIcons[badgeClass], badges.material);
-  disc.position.y = height;
-  disc.quaternion.copy(faceCamera);
-  disc.scale.set(badgeDiameter(), badgeDiameter(), 1);
-  disc.frustumCulled = false;
-  disc.castShadow = false;
-  disc.receiveShadow = false;
-  // The same draw order the instanced badges claim (`RENDER_ORDER.badge`), for
-  // the same reason and so that a unit's tag does not fall behind the selection
-  // ring for exactly the length of a walk.
-  disc.renderOrder = RENDER_ORDER.badge;
-  group.add(disc);
-
-  const rim = new Mesh(geometry.badgeRim, materials.overlay(rimColor, 1));
-  rim.position.set(0, height, 0).addScaledVector(forward, RIM_NUDGE);
-  rim.quaternion.copy(faceCamera);
-  rim.scale.set(badgeDiameter(), badgeDiameter(), 1);
-  rim.frustumCulled = false;
-  rim.castShadow = false;
-  rim.receiveShadow = false;
-  rim.renderOrder = RENDER_ORDER.badge;
-  group.add(rim);
+  const field = new Mesh(geometry.badgeField, badges.fieldFor(style));
+  const symbol = new Mesh(geometry.badgeIcons[badgeClass], badges.materialFor(style));
+  for (const mesh of [field, symbol]) {
+    mesh.position.y = height;
+    mesh.quaternion.copy(faceCamera);
+    mesh.scale.set(badgeDiameter(), badgeDiameter(), 1);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = RENDER_ORDER.badge;
+    group.add(mesh);
+  }
+  field.translateZ(-FIELD_NUDGE);
+  field.renderOrder -= 0.4;
+  if (charge) {
+    const chip = new Mesh(geometry.numeralMarkers[charge.digit]!, charge.icons.standingMaterial);
+    chip.position.copy(chargePosition(new Vector3(), visualHeight, faceCamera));
+    chip.quaternion.copy(faceCamera);
+    chip.scale.set(BADGE.chargeDiameter, BADGE.chargeDiameter, 1);
+    chip.frustumCulled = false;
+    chip.renderOrder = RENDER_ORDER.badge + 0.2;
+    group.add(chip);
+  }
 
   if (rank !== null) {
     const boss = new Mesh(geometry.rankMarkers[rank.id], rank.icons.standingMaterial);
@@ -440,7 +413,7 @@ export function buildBadge(
     boss.frustumCulled = false;
     boss.castShadow = false;
     boss.receiveShadow = false;
-    boss.renderOrder = RENDER_ORDER.badge;
+    boss.renderOrder = RENDER_ORDER.badge + 0.2;
     group.add(boss);
   }
 
@@ -974,11 +947,31 @@ export function badgeIsSpent(unit: Unit, seat: number | null): boolean {
   return seat !== null && unit.ownerId === seat && !unitAwaitsOrders(unit);
 }
 
-/** Rim ink is stored as a linear colour so it matches a material made from the same hex. */
-function badgeRimTint(ink: number, selected: boolean): Tint {
-  const { r, g, b } = new Color(selected ? shade(ink, BADGE.selectedRimShade) : ink);
-  return [r, g, b];
+export function pennonStyle(state: GameState, unit: Unit, seat: number | null): PennonStyle {
+  return {
+    primary: unitColor(state, unit),
+    secondary: unitTrimColor(state, unit),
+    own: unit.ownerId === seat,
+    spent: badgeIsSpent(unit, seat),
+    wild: isBarbarian(state, unit.ownerId),
+  };
 }
+
+function chargePosition(feet: Vector3, visualHeight: number, facing: Quaternion): Vector3 {
+  const p = new Vector3(badgeDiameter() * BADGE.chargeOffsetX, badgeDiameter() * BADGE.chargeOffsetY, BADGE.chargeNudge);
+  p.applyQuaternion(facing).add(feet);
+  p.y += badgeCenterY(visualHeight);
+  return p;
+}
+
+export function chargeDigit(unit: Unit): number {
+  return Math.max(0, Math.min(9, Math.round(chargesLeft(unit))));
+}
+
+// Selection brightens only the cloth. The symbol keeps its original contrast.
+const normalField: Tint = [1, 1, 1];
+const lift = 1 + BADGE.selectedRimShade;
+const selectedField: Tint = [lift, lift, lift];
 
 export class UnitLayer {
   readonly group = new Group();
@@ -992,7 +985,7 @@ export class UnitLayer {
   private handles = new Map<number, InstanceHandle[]>();
   private bodies = new Map<number, InstanceHandle>();
   private pickCandidates: UnitModelCandidate[] | null = null;
-  private badgeRims = new Map<number, { handle: InstanceHandle; ink: number }>();
+  private badgeFields = new Map<number, InstanceHandle>();
   private hoveredUnitId: number | null = null;
   private readonly plinths = new Map<number, { position: Vector3; radius: number }>();
   private readonly glows = new Map<number, number>();
@@ -1169,7 +1162,7 @@ export class UnitLayer {
           faceCamera,
           badges,
           unit.id === selectedUnitId,
-          badgeIsSpent(unit, seat),
+          seat,
           slots,
         );
         if (icons && isBuilder(unit)) {
@@ -1224,32 +1217,7 @@ export class UnitLayer {
     if (this.hoveredUnitId !== null) this.updateOutline(this.hoveredUnitId);
   }
 
-  /**
-   * The tag over a piece: an atlas-carrying parchment disc and the ring of
-   * player colour around it, both turned to face the fixed camera.
-   *
-   * The disc batches by badge class and atlas. All rims share an unlit
-   * material and take their ink from the instance colour.
-   *
-   * **The wild is the one seat whose badge is not a seat colour.** A barbarian
-   * warrior standing next to your own was reading as another empire's piece
-   * (user, 2026-08-27), because it *is* a `Player` and so it was drawn like one.
-   * It now takes the wild atlas — a **red disc with a white mark on it**, the
-   * base carrying the colour and the print inverted to keep it legible over one
-   * (user, 2026-09-08) — and a darkened-parchment rim, all three from
-   * `badges.wild*` in `data/view3d.json`. Asked of
-   * `isBarbarian`, the sim's register for that seat (CLAUDE.md's `realPlayers`
-   * rule, read from the other end), never of the seat's colour or its name.
-   *
-   * The wild's discs use their own atlas. Their rims share the same batch
-   * as everyone else's.
-   *
-   * Not `onTop`. A badge is a thing standing in the diorama and has to be hidden
-   * by whatever hides its unit; the lift is what clears the sculpt's own head.
-   * It does claim a draw order above the interface rings, which is a different
-   * question from the depth test and is answered in `RENDER_ORDER`: a selection
-   * ring drawn around a unit must not paint over the tag naming it.
-   */
+  /** Share the cloth by seat and the symbol by unit class. */
   private addBadge(
     state: GameState,
     unit: Unit,
@@ -1260,98 +1228,26 @@ export class UnitLayer {
     faceCamera: Quaternion,
     badges: UnitBadges,
     selected: boolean,
-    spent: boolean,
+    seat: number | null,
     slots: InstanceHandle[],
   ): void {
-    const anchor = placement.position
-      .clone()
-      .setY(placement.position.y + badgeCenterY(visualHeight));
+    const style = pennonStyle(state, unit, seat);
+    const anchor = placement.position.clone();
+    anchor.y += badgeCenterY(visualHeight);
     const size = new Vector3(badgeDiameter(), badgeDiameter(), 1);
-    const wild = isBarbarian(state, unit.ownerId);
-    // One figure for the disc, the rim and the trim ring, so the badge fades whole.
-    const solid = spent ? BADGE.spentOpacity : 1;
-
-    slots.push(
-      collector.add(
-        geometry.badgeIcons[badgeClassFor(unit.type)],
-        // No ink of its own: the disc *is* the texture, and the material is the
-        // shared atlas one. The colour list still has to be something, and an
-        // empty one would collide in the bucket key with any other textured
-        // shape that ever arrives. It names the paper the atlas was *printed*
-        // on, so a nation's roundel and the wild's can never share a bucket even
-        // if the two materials were ever made interchangeable.
-        [wild ? BADGE.wildPaperColor : BADGE.paperColor],
-        new Matrix4().compose(anchor, faceCamera, size),
-        { material: badges.materialFor(wild, spent), order: RENDER_ORDER.badge },
-      ),
+    const behind = new Vector3(0, 0, -FIELD_NUDGE).applyQuaternion(faceCamera).add(anchor);
+    const field = collector.add(
+      geometry.badgeField, [], new Matrix4().compose(behind, faceCamera, size),
+      { material: badges.fieldFor(style), order: RENDER_ORDER.badge - 0.4,
+        tint: selected ? selectedField : normalField, dynamicTint: true },
     );
-
-    // Barbarians use the parchment rim. Other units use their current piece ink,
-    // including the faded colour of a trader on a route.
-    const ink = wild ? BADGE.wildRimColor : unitColor(state, unit);
-    const front = anchor
-      .clone()
-      .addScaledVector(new Vector3(0, 0, 1).applyQuaternion(faceCamera), RIM_NUDGE);
-    const rim = collector.add(
-      geometry.badgeRim,
-      [0xffffff],
-      new Matrix4().compose(front, faceCamera, size),
-      // Draw the rim before its disc so the paper covers the inner edge evenly.
-      {
-        overlay: true, opacity: solid, order: RENDER_ORDER.badge - (VIEW3D.visualTest.northStar ? .4 : 0),
-        tint: badgeRimTint(ink, selected), dynamicTint: true,
-      },
-    );
-    slots.push(rim);
-    this.badgeRims.set(unit.id, { handle: rim, ink });
-    // Both of a seat's colours (the user, 2026-11-13: unit icons "should have
-    // both leader colors"): a second, thinner ring in the seat's trim, just
-    // inside the rim. It is the rim's own ring, made smaller, a second nudge
-    // toward the camera. The wild has one colour and gets no second ring.
-    const second = VIEW3D.visualTest.northStar ? VIEW3D.visualTest.pins.badgeTrim : 0;
-    if (second > 0 && !wild) {
-      // Its outer edge meets the part of the rim that shows: the disc's paper covers `paperOverlap` of the rim's width from the inside.
-      const inner = 1 - (1 - badgeRimInnerFraction()) * (1 - BADGE.paperOverlap);
-      const trimSize = new Vector3(badgeDiameter() * inner, badgeDiameter() * inner, 1);
-      const nearer = anchor
-        .clone()
-        .addScaledVector(new Vector3(0, 0, 1).applyQuaternion(faceCamera), RIM_NUDGE * 2);
-      slots.push(
-        collector.add(
-          geometry.badgeTrim,
-          [unitTrimColor(state, unit)],
-          new Matrix4().compose(nearer, faceCamera, trimSize),
-          // After the disc, so the paper never covers it.
-          { overlay: true, opacity: solid, order: RENDER_ORDER.badge + .4 },
-        ),
-      );
-    }
+    this.badgeFields.set(unit.id, field);
+    slots.push(field, collector.add(
+      geometry.badgeIcons[badgeClassFor(unit.type)], [], new Matrix4().compose(anchor, faceCamera, size),
+      { material: badges.materialFor(style), order: RENDER_ORDER.badge },
+    ));
   }
 
-  /**
-   * The worker's charge count: a small numeral boss at the badge's upper-right
-   * corner, standing in front of the disc and its rim.
-   *
-   * Only ever called for a builder (`isBuilder`, checked by the caller), and it
-   * draws `chargesLeft` clamped to a single digit — nothing in `data/units.json`
-   * grants a worker ten charges, and a boss is not the place to grow a two-figure
-   * count if one ever did; see `yieldRowLayout` for where that arithmetic
-   * actually lives for the surface that needs it.
-   *
-   * Built from the *tile* atlas's numeral cells (`geometry.numeralMarkers`), not
-   * a badge cell of its own: the digit is already drawn there for the lens, baked
-   * onto its own parchment disc, so the badge grows a corner mark for free rather
-   * than a tenth atlas set. `icons.standingMaterial` is the depth-tested half of
-   * that atlas — the same one the resource markers stand on — because a charge
-   * count is a token in the diorama and has to be hidden by a hill exactly as its
-   * badge is.
-   *
-   * Positioned off the same `right`/`up` camera vectors the HP bar centres
-   * itself with, offset both ways from the badge's own centre so the boss sits
-   * outside the disc rather than over the icon it would otherwise cover, and
-   * nudged forward past `RIM_NUDGE` so it never z-fights the rim it rides in
-   * front of.
-   */
   private addChargeBadge(
     unit: Unit,
     placement: PiecePlacement,
@@ -1362,28 +1258,16 @@ export class UnitLayer {
     icons: TileIcons,
     slots: InstanceHandle[],
   ): void {
-    const anchor = placement.position
-      .clone()
-      .setY(placement.position.y + badgeCenterY(visualHeight));
-    const right = new Vector3(1, 0, 0).applyQuaternion(faceCamera);
-    const up = new Vector3(0, 1, 0).applyQuaternion(faceCamera);
-    const forward = new Vector3(0, 0, 1).applyQuaternion(faceCamera);
-    const corner = badgeDiameter() * BADGE.chargeOffsetX;
-    const rise = badgeDiameter() * BADGE.chargeOffsetY;
-    const position = anchor
-      .clone()
-      .addScaledVector(right, corner)
-      .addScaledVector(up, rise)
-      .addScaledVector(forward, BADGE.chargeNudge);
+    const position = chargePosition(placement.position, visualHeight, faceCamera);
     const size = new Vector3(BADGE.chargeDiameter, BADGE.chargeDiameter, 1);
-    const digit = Math.max(0, Math.min(9, Math.round(chargesLeft(unit))));
+    const digit = chargeDigit(unit);
 
     slots.push(
       collector.add(
         geometry.numeralMarkers[digit]!,
         [],
         new Matrix4().compose(position, faceCamera, size),
-        { material: icons.standingMaterial, order: RENDER_ORDER.badge },
+        { material: icons.standingMaterial, order: RENDER_ORDER.badge + 0.2 },
       ),
     );
   }
@@ -1424,7 +1308,7 @@ export class UnitLayer {
           faceCamera,
           new Vector3(BADGE.rankDiameter, BADGE.rankDiameter, 1),
         ),
-        { material: icons.standingMaterial, order: RENDER_ORDER.badge },
+        { material: icons.standingMaterial, order: RENDER_ORDER.badge + 0.2 },
       ),
     );
   }
@@ -1537,12 +1421,12 @@ export class UnitLayer {
     return this.drawCallCount;
   }
 
-  /** Restores the old rim and lifts the new one. Each colour is shared by all wrap copies. */
+  /** Update only the two changed fields, including their wrap copies. */
   setBadgeSelection(previous: number | null, selected: number | null): void {
-    const oldRim = previous === null ? undefined : this.badgeRims.get(previous);
-    if (oldRim) InstanceCollector.setTint(oldRim.handle, badgeRimTint(oldRim.ink, false));
-    const newRim = selected === null ? undefined : this.badgeRims.get(selected);
-    if (newRim) InstanceCollector.setTint(newRim.handle, badgeRimTint(newRim.ink, true));
+    const oldField = previous === null ? undefined : this.badgeFields.get(previous);
+    if (oldField) InstanceCollector.setTint(oldField, normalField);
+    const nextField = selected === null ? undefined : this.badgeFields.get(selected);
+    if (nextField) InstanceCollector.setTint(nextField, selectedField);
   }
 
   setHoveredUnitId(unitId: number | null): void {
@@ -1645,7 +1529,7 @@ export class UnitLayer {
     this.handles.clear();
     this.bodies.clear();
     this.pickCandidates = null;
-    this.badgeRims.clear();
+    this.badgeFields.clear();
     this.glows.clear();
     this.plinths.clear();
     this.spriteUnits.clear();

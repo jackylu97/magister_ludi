@@ -19,7 +19,9 @@ import {
   badgeDiameter,
   badgeRimInnerFraction,
   badgeRimWidth,
-  badgeDiscFlags,
+  pennonFlags,
+  pennonInk,
+  WILD_PENNON,
   badgeHitRadius,
   badgeTopY,
   cssHex,
@@ -43,14 +45,16 @@ import type { FogLevels } from '../../src/render3d/fog3d';
 import { atlasQuad, discRing } from '../../src/render3d/geometry';
 import { INSTANCE_WRITES, RENDER_ORDER, resetInstanceWrites } from '../../src/render3d/instances';
 import { wrapWidth } from '../../src/render3d/layout';
-import { VIEW3D, shade } from '../../src/render3d/lookData';
+import { VIEW3D } from '../../src/render3d/lookData';
 import {
   UnitLayer,
   badgeAnchors,
   banneredTownCells,
   hpBarFillWidth,
   placePiece,
+  pennonStyle,
   unitColor,
+  unitTrimColor,
   unitStackSlots,
 } from '../../src/render3d/pieces';
 import { MaterialLibrary } from '../../src/render3d/toon';
@@ -65,7 +69,7 @@ import {
 } from '../../src/sim/state';
 import { UNIT_TYPE_IDS, type UnitTypeId, unitDef, unitMaxHp } from '../../src/sim/unitData';
 import { EXPLORED, VISIBLE, resetVisibility } from '../../src/sim/visibility';
-import { instanceInk, layerMeshes, worldMatrices, wrapCopiesOf, WRAP_COPIES } from './unitLayerHelpers';
+import { layerMeshes, worldMatrices, wrapCopiesOf, WRAP_COPIES } from './unitLayerHelpers';
 import { newGame } from '../sim/newGameHelpers';
 
 /**
@@ -86,10 +90,12 @@ const BADGE = VIEW3D.badges;
 function fakeBadges(): UnitBadges {
   const material = new MeshBasicMaterial();
   const wildMaterial = new MeshBasicMaterial();
+  const field = new MeshBasicMaterial({ transparent: true });
   return {
     material,
     wildMaterial,
-    materialFor: (wild: boolean) => (wild ? wildMaterial : material),
+    fieldFor: () => field,
+    materialFor: ({ wild }: { wild: boolean }) => (wild ? wildMaterial : material),
   } as unknown as UnitBadges;
 }
 
@@ -519,23 +525,16 @@ describe('the badge atlas layout', () => {
     expect(cssHex(0xffffff)).toBe('#ffffff');
   });
 
-  it('keeps the normal cutoff and multisampling settings on nation badges', () => {
-    expect(badgeDiscFlags()).toEqual({
-      transparent: true,
-      alphaTest: BADGE.alphaTest,
-      alphaToCoverage: !!VIEW3D.visualTest.northStar && VIEW3D.visualTest.pins.smooth,
-      depthTest: true,
-      depthWrite: true,
+  it('keeps the smooth edges of both layers and tests terrain depth', () => {
+    expect(pennonFlags()).toEqual({
+      transparent: true, alphaTest: 0.01, alphaToCoverage: false, depthTest: true, depthWrite: true,
     });
-    expect(BADGE.alphaTest).toBeGreaterThan(0);
   });
 
-  it('blends the exposed barbarian disc edge while keeping depth and draw order', () => {
-    expect(badgeDiscFlags(true)).toEqual({
-      ...badgeDiscFlags(),
-      alphaTest: 0.01,
-      alphaToCoverage: false,
-    });
+  it('contrasts ink against the leader color and reserves red on black for barbarians', () => {
+    expect(pennonInk(0xffdf00)).toBe(0x090713);
+    expect(pennonInk(0x231556)).toBe(0xffffff);
+    expect(WILD_PENNON).toEqual({ field: 0x0b090d, ink: 0xff403e });
   });
 });
 
@@ -693,7 +692,7 @@ describe('badges in the units layer', () => {
     const discs = meshes.filter((m) =>
       BADGE_CELLS.some((id) => board.badgeIcons[id] === m.geometry),
     );
-    const rims = meshes.filter((m) => m.geometry === board.badgeRim);
+    const rims = meshes.filter((m) => m.geometry === board.badgeField);
     expect(discs).toHaveLength(3);
     expect(rims).toHaveLength(1);
     // One instance per unit in the buffer, drawn by three wrap-copy objects.
@@ -734,7 +733,7 @@ describe('badges in the units layer', () => {
   it('draws the badge over the interface rings and under the HP bar', () => {
     const { board, layer, meshes } = build(['warrior'], null, true);
     const disc = meshes.find((m) => m.geometry === board.badgeIcons.warrior)!;
-    const rim = meshes.find((m) => m.geometry === board.badgeRim)!;
+    const rim = meshes.find((m) => m.geometry === board.badgeField)!;
     const bars = meshes.filter((m) => m.geometry === board.bar);
 
     expect(disc.renderOrder).toBe(RENDER_ORDER.badge);
@@ -762,7 +761,7 @@ describe('badges in the units layer', () => {
 
   it('keeps the rim depth-tested, so a mountain still hides a whole badge', () => {
     const { board, layer, meshes } = build(['warrior']);
-    const rim = meshes.find((m) => m.geometry === board.badgeRim)!;
+    const rim = meshes.find((m) => m.geometry === board.badgeField)!;
     const material = rim.material as MeshBasicMaterial;
     // The overlay material's depth-tested flavour, not the `onTop` one: a late
     // draw order is not the same thing as ignoring the board.
@@ -788,18 +787,23 @@ describe('badges in the units layer', () => {
 
   it('updates only the old and new rim colours across all wrap copies', () => {
     const { board, game, layer, meshes } = build(['warrior', 'archer', 'catapult'], 1);
-    const rims = meshes.filter((mesh) => mesh.geometry === board.badgeRim);
+    const rims = meshes.filter((mesh) => mesh.geometry === board.badgeField);
     expect(rims).toHaveLength(1);
     const rim = rims[0]!;
     const attribute = rim.instanceColor!;
     const discs = meshes.filter((mesh) => BADGE_CELLS.some((id) => board.badgeIcons[id] === mesh.geometry));
     const children = [...layer.group.children];
     const matrixVersion = rim.instanceMatrix.version;
-    const ink = unitColor(game, game.units[0]!);
-    const selectedInk = shade(ink, BADGE.selectedRimShade);
-    expect(instanceInk(rim, 0)).toBe(selectedInk);
-    expect(instanceInk(rim, 1)).toBe(ink);
-    expect(instanceInk(rim, 2)).toBe(ink);
+    const first = game.units[0]!;
+    expect(pennonStyle(game, first, 0)).toMatchObject({
+      own: true, primary: unitColor(game, first), secondary: unitTrimColor(game, first),
+    });
+    expect(pennonStyle(game, game.units[0]!, 1).own).toBe(false);
+    const ink = 1;
+    const selectedInk = Math.fround(1 + BADGE.selectedRimShade);
+    expect(rim.instanceColor!.getX(0)).toBe(selectedInk);
+    expect(rim.instanceColor!.getX(1)).toBe(ink);
+    expect(rim.instanceColor!.getX(2)).toBe(ink);
 
     layer.setHoveredUnitId(1);
     const hoverWidths = meshes
@@ -820,35 +824,18 @@ describe('badges in the units layer', () => {
     expect(copies).toHaveLength(WRAP_COPIES);
     for (const copy of copies) {
       expect(copy.instanceColor).toBe(attribute);
-      expect(instanceInk(copy, 0)).toBe(ink);
-      expect(instanceInk(copy, 1)).toBe(ink);
-      expect(instanceInk(copy, 2)).toBe(selectedInk);
+      expect(copy.instanceColor!.getX(0)).toBe(ink);
+      expect(copy.instanceColor!.getX(1)).toBe(ink);
+      expect(copy.instanceColor!.getX(2)).toBe(selectedInk);
     }
 
     layer.setBadgeSelection(3, null);
-    expect(instanceInk(rim, 2)).toBe(ink);
+    expect(rim.instanceColor!.getX(2)).toBe(ink);
     layer.dispose();
     board.dispose();
   });
 
-  /**
-   * The wild's badge, which is the one badge on the board that is not a seat.
-   *
-   * The barbarian seat is a `Player` so that combat, stacking, movement and fog
-   * need no second implementation (Entry XX) — and the price of that was a
-   * barbarian warrior drawn exactly like a neighbour's (user, 2026-08-27:
-   * "barbarian icons should have red tint … should look different than a player
-   * unit"). What is held still here is the whole of the fix and each half of it
-   * separately, because either half alone is wrong: a red rim on bone parchment
-   * reads as "a player whose colour is red", and a paper of its own with a seat
-   * rim reads as a rendering fault.
-   *
-   * The three colours moved on 2026-09-08 — the red is the *disc* now and the
-   * rim carries none of it (`test/render/pieces3d.test.ts`, "the wild's red")
-   * — but what this holds is the shape of the treatment, not the tones: two
-   * atlases and two inks.
-   */
-  it('prints the wild’s badge on its own atlas, and rims it in a colour no seat can take', () => {
+  it('gives barbarians distinct fields and red symbols independent of the leader inks', () => {
     const game = newGame({
       seed: 7,
       sizeName: 'duel',
@@ -886,39 +873,30 @@ describe('badges in the units layer', () => {
     );
     const meshes = layerMeshes(layer.group);
 
-    // Two warriors, one class, and *two* disc buckets — because the two seats
-    // print off two different atlases. One bucket would mean the wild was
-    // wearing a nation's paper.
+    // The shared glyph atlas uses separate ink materials.
     const discs = meshes.filter((m) => m.geometry === board.badgeIcons.warrior);
     expect(discs).toHaveLength(2);
     const discMaterials = discs.map((m) => m.material);
     expect(discMaterials).toContain(badges.material);
     expect(discMaterials).toContain(badges.wildMaterial);
 
-    const rims = meshes.filter((m) => m.geometry === board.badgeRim);
+    const rims = meshes.filter((m) => m.geometry === board.badgeField);
     expect(rims).toHaveLength(1);
     const rim = rims[0]!;
-    expect(instanceInk(rim, 0)).toBe(unitColor(game, game.units[0]!));
-    expect(instanceInk(rim, 1)).toBe(BADGE.wildRimColor);
+    expect(pennonStyle(game, game.units[0]!, 0).wild).toBe(false);
+    expect(pennonStyle(game, game.units[1]!, 0).wild).toBe(true);
     layer.setBadgeSelection(null, game.units[1]!.id);
-    expect(instanceInk(rim, 1)).toBe(shade(BADGE.wildRimColor, BADGE.selectedRimShade));
+    expect(rim.instanceColor!.getX(1)).toBeCloseTo(1 + BADGE.selectedRimShade);
     layer.setBadgeSelection(game.units[1]!.id, null);
-    expect(instanceInk(rim, 1)).toBe(BADGE.wildRimColor);
-    expect(VIEW3D.players.fallbackOrder).not.toContain(BADGE.wildRimColor);
-    // The paper is the half that says "not a seat" — it is most of a roundel's
-    // area — and the ink is the half that keeps the mark on it readable; the
-    // rim alone would only ever say "a red one".
-    expect(BADGE.wildPaperColor).not.toBe(BADGE.paperColor);
-    expect(BADGE.wildInkColor).not.toBe(BADGE.inkColor);
-
+    expect(rim.instanceColor!.getX(1)).toBe(1);
     layer.dispose();
     board.dispose();
   });
 
   it('takes a unit’s badge off the board when the unit is hidden for a walk', () => {
-    const { board, game, layer, meshes } = build(['warrior']);
+    const { board, layer, meshes } = build(['warrior']);
     const disc = meshes.find((m) => m.geometry === board.badgeIcons.warrior)!;
-    const rim = meshes.find((m) => m.geometry === board.badgeRim)!;
+    const rim = meshes.find((m) => m.geometry === board.badgeField)!;
     const matrix = new Matrix4();
     // Read straight off element 0 — the matrix's own x scale — rather than
     // through `decompose`, which reports a *degenerate* matrix as unit scale
@@ -938,7 +916,7 @@ describe('badges in the units layer', () => {
     layer.setBadgeSelection(null, 1);
     expect(xScale(rim, 0)).toBe(0);
     layer.restore(1);
-    expect(instanceInk(rim, 0)).toBe(shade(unitColor(game, game.units[0]!), BADGE.selectedRimShade));
+    expect(rim.instanceColor!.getX(0)).toBe(Math.fround(1 + BADGE.selectedRimShade));
     // Back at full size, and at the diameter the data asks for: the badge is
     // built from a unit-sized quad and scaled by the instance matrix.
     expect(Math.abs(xScale(disc, 0))).toBeCloseTo(badgeDiameter(), 6);
@@ -954,7 +932,7 @@ describe('badges in the units layer', () => {
     const [visible, fogged] = game.units;
     levels[tileIndex(game.map, visible!.col, visible!.row)] = VISIBLE;
     layer.build(game, board, materials, new Quaternion(), false, null, badges, null, levels);
-    const rim = layerMeshes(layer.group).find((mesh) => mesh.geometry === board.badgeRim)!;
+    const rim = layerMeshes(layer.group).find((mesh) => mesh.geometry === board.badgeField)!;
     expect(rim.count).toBe(1);
 
     resetInstanceWrites();
@@ -964,9 +942,9 @@ describe('badges in the units layer', () => {
 
     levels[tileIndex(game.map, fogged!.col, fogged!.row)] = VISIBLE;
     layer.build(game, board, materials, new Quaternion(), false, null, badges, fogged!.id, levels);
-    const rebuilt = layerMeshes(layer.group).find((mesh) => mesh.geometry === board.badgeRim)!;
+    const rebuilt = layerMeshes(layer.group).find((mesh) => mesh.geometry === board.badgeField)!;
     expect(rebuilt.count).toBe(2);
-    expect(instanceInk(rebuilt, 1)).toBe(shade(unitColor(game, fogged!), BADGE.selectedRimShade));
+    expect(rebuilt.instanceColor!.getX(1)).toBe(Math.fround(1 + BADGE.selectedRimShade));
 
     layer.dispose();
     materials.dispose();
@@ -1007,7 +985,7 @@ describe('badges in the units layer', () => {
       false,
     );
     const meshes = layerMeshes(layer.group);
-    expect(meshes.some((m) => m.geometry === board.badgeRim)).toBe(false);
+    expect(meshes.some((m) => m.geometry === board.badgeField)).toBe(false);
     // The sculpt, its outline shell and its x-ray ghost — and no badge.
     expect(meshes).toHaveLength(3);
     layer.dispose();
@@ -1223,7 +1201,7 @@ describe('the piece standing in a town wears no roundel', () => {
       geometry,
       layer,
       discs: meshes.filter((m) => BADGE_CELLS.some((id) => geometry.badgeIcons[id] === m.geometry)),
-      rims: meshes.filter((m) => m.geometry === geometry.badgeRim),
+      rims: meshes.filter((m) => m.geometry === geometry.badgeField),
       sculpts: meshes.filter(
         (m) => m.geometry === geometry.pieces[unitSculpt(game.units[0]!)].geometry,
       ),
