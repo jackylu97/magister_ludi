@@ -365,7 +365,6 @@
     },
     "theGoldenAge": {
       "name": "The Golden Age",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -873,7 +872,6 @@
     },
     "lettersPatent": {
       "name": "Letters Patent",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -928,7 +926,6 @@
     },
     "theSevenSights": {
       "name": "The Seven Sights",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1493,7 +1490,6 @@
     },
     "theGrandVizier": {
       "name": "The Grand Vizier",
-      "small": true,
       "decks": [
         "magisterial"
       ],

@@ -14,7 +14,7 @@ import { type Tile, getTileAt, raiseImprovement } from '../../src/sim/map';
 import { beliefPool, pantheonSlots, poolSlotsFor, religionBeliefPool } from '../../src/sim/religion';
 import { BELIEF_IDS, FOLLOWER_BELIEF_IDS, SMALL_SET_BELIEF_IDS, beliefDef } from '../../src/sim/religionData';
 import { type City, type GameState, type Religion, addBuilding, bumpRevision, citiesOf, playerById } from '../../src/sim/state';
-import { describeCard, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
+import { cardRouteYieldLines, describeCard, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
 import { DECK_IDS, ORDER_IDS, type OrderId, SMALL_SET_ORDER_IDS, isOrderId, orderDef } from '../../src/sim/statecraftData';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
 import { explainTileYield, yieldContextFor } from '../../src/sim/yields/hex';
@@ -315,5 +315,81 @@ describe('the beliefs of the small set', () => {
     bumpRevision(state);
     expect(poolSlotsFor(state, faith, 'follower')).toBe(before + 1);
     expect(poolSlotsFor(state, faith, 'enhancer')).toBe(poolSlotsFor(bareState(), faith, 'enhancer'));
+  });
+});
+
+describe('the trade route cards and flat cards of 2026-12-14', () => {
+  /** What a card adds to the lines of one list of route yields. */
+  function routeAdds(lines: readonly { card?: string; food: number; production: number; gold: number; science: number; culture: number }[], card: OrderId) {
+    const total = { food: 0, production: 0, gold: 0, science: 0, culture: 0 };
+    for (const line of lines) {
+      if (line.card !== card) continue;
+      total.food += line.food;
+      total.production += line.production;
+      total.gold += line.gold;
+      total.science += line.science;
+      total.culture += line.culture;
+    }
+    return total;
+  }
+
+  function routeWorld(): { state: GameState; from: City; to: City } {
+    const state = bareState(24, 9);
+    const from = town(state, 3, 4, 6);
+    const to = town(state, 10, 4, 6);
+    return { state, from, to };
+  }
+
+  it('The Monsoon Fleets pays a sea route and not a land route', () => {
+    const { state, from, to } = routeWorld();
+    slot(state, 0, 'theMonsoonFleets');
+    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'sea'), 'theMonsoonFleets')).toMatchObject({ gold: 3, science: 3 });
+    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land'), 'theMonsoonFleets')).toMatchObject({ gold: 0, science: 0 });
+  });
+
+  it('The Salt Road pays the origin, and only in the origin reading', () => {
+    const { state, from, to } = routeWorld();
+    slot(state, 0, 'theSaltRoad');
+    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land', 'origin'), 'theSaltRoad')).toMatchObject({ food: 3, production: 2 });
+    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land'), 'theSaltRoad')).toMatchObject({ food: 0, production: 0 });
+  });
+
+  it('The Merchants\' Inns pays only a route to a town that holds your trading post', () => {
+    const { state, from, to } = routeWorld();
+    slot(state, 0, 'theMerchantsInns');
+    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land'), 'theMerchantsInns').gold).toBe(0);
+    to.posts = [{ by: 0, since: state.turn - 100 }];
+    bumpRevision(state);
+    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land'), 'theMerchantsInns').gold).toBe(3);
+    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land', 'origin'), 'theMerchantsInns').production).toBe(3);
+  });
+
+  it('the flat town cards pay the towns their texts name', () => {
+    const state = bareState(24, 9);
+    const city = town(state, 3, 4, 9);
+    slot(state, 0, 'theTaxRolls');
+    slot(state, 0, 'theCopyists');
+    expect(townPays(state, city, 'theTaxRolls', 'gold')).toBe(3);
+    expect(townPays(state, city, 'theCopyists', 'culture')).toBe(0);
+    addBuilding(state, city, 'library');
+    bumpRevision(state);
+    expect(townPays(state, city, 'theCopyists', 'culture')).toBe(3);
+  });
+
+  it('the percentage cards moved to tier 3, the cut cards left the set, and two took a flat number', () => {
+    for (const id of ['smallTheVeteransRoll', 'smallTheSettledFaith', 'smallTheSummerPalace', 'theFairDays', 'smallTheBuildersLodge'] as OrderId[]) {
+      expect(orderDef(id).band, id).toBe(3);
+      expect(orderDef(id).small, id).toBe(true);
+    }
+    for (const id of ['spearWonLand', 'theBookOfLife', 'theRollOfScholars', 'theRoyalAnnals', 'theFestivalCalendar', 'theSettledFaith'] as OrderId[]) {
+      expect(orderDef(id).small, id).not.toBe(true);
+    }
+    expect(orderDef('theBloomeryTowns').band).toBe(2);
+    expect(JSON.stringify(orderDef('theBloomeryTowns').effects)).not.toContain('percent');
+    expect(JSON.stringify(orderDef('smallTheBuildingProgramme' as OrderId).commission)).not.toContain('percent');
+    // No card of tiers 0 to 2 in the small set adds a percentage to yields.
+    const early = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].filter((id) => orderDef(id).small === true && orderDef(id).band <= 2);
+    const percent = early.filter((id) => JSON.stringify([orderDef(id).effects, orderDef(id).commission ?? null]).includes('"percentYields"'));
+    expect(percent).toEqual([]);
   });
 });

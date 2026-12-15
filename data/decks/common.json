@@ -1329,7 +1329,6 @@
     },
     "theRoyalAnnals": {
       "name": "The Royal Annals",
-      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",
@@ -1362,7 +1361,6 @@
     },
     "theBuildingProgramme": {
       "name": "Commission: The Building Programme",
-      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",
@@ -2151,7 +2149,6 @@
     },
     "theFestivalCalendar": {
       "name": "The Festival Calendar",
-      "small": true,
       "decks": [
         "devotion",
         "magisterial"
@@ -2399,7 +2396,6 @@
     },
     "theSummerPalace": {
       "name": "The Summer Palace",
-      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",
@@ -2418,7 +2414,6 @@
     },
     "thePersonalUnion": {
       "name": "The Personal Union",
-      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",

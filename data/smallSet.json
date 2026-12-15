@@ -11,25 +11,13 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "The furnace stood where the ore came out of the hill.",
-      "text": "Towns that work three or more mines or quarries gain +15% production and +15% science.",
+      "text": "Towns that work three or more mines or quarries gain +4 production and +4 science.",
       "effects": [
         {
-          "kind": "percentYields",
-          "yield": "production",
-          "percent": 15,
-          "scope": {
-            "test": "workingImprovement",
-            "improvements": [
-              "mine",
-              "quarry"
-            ],
-            "atLeast": 3
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 15,
+          "kind": "pays",
+          "where": "city",
+          "production": 4,
+          "science": 4,
           "scope": {
             "test": "workingImprovement",
             "improvements": [
@@ -321,7 +309,7 @@
         "commerce",
         "devotion"
       ],
-      "band": 2,
+      "band": 3,
       "line": "none",
       "rarity": "uncommon",
       "type": "civic",
@@ -2745,7 +2733,7 @@
     "smallTheBuildersLodge": {
       "name": "The Builders' Lodge",
       "decks": [],
-      "band": 2,
+      "band": 3,
       "line": "none",
       "rarity": "rare",
       "type": "wildcard",
@@ -4238,6 +4226,646 @@
           }
         ]
       }
+    },
+    "theSaltRoad": {
+      "name": "The Salt Road",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Salt went up the road and grain came down it.",
+      "text": "Your trade routes pay their origin +3 food and +2 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "food": 3,
+          "production": 2,
+          "payTo": "origin"
+        }
+      ]
+    },
+    "theConvoySeason": {
+      "name": "The Convoy Season",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The galleys sailed together, and the whole city came to the quay.",
+      "text": "Your trade routes pay +1 gold and +1 culture for each trade route you run.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "basis": "count",
+          "count": "tradeRoutes",
+          "gold": 1,
+          "culture": 1
+        }
+      ]
+    },
+    "theMonsoonFleets": {
+      "name": "The Monsoon Fleets",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The pilots knew the month the wind would turn.",
+      "text": "Your sea trade routes pay +3 gold and +3 science.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "mode": "sea",
+          "gold": 3,
+          "science": 3
+        }
+      ]
+    },
+    "theMerchantsInns": {
+      "name": "The Merchants' Inns",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "A locked room, a stable and a countryman at the gate.",
+      "text": "Your trade routes to a town that holds your trading post pay +3 gold, and pay their origin +3 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "destination": {
+            "test": "holdsPost"
+          },
+          "gold": 3
+        },
+        {
+          "kind": "pays",
+          "where": "route",
+          "destination": {
+            "test": "holdsPost"
+          },
+          "production": 3,
+          "payTo": "origin"
+        }
+      ]
+    },
+    "thePhalerae": {
+      "name": "The Phalerae",
+      "small": true,
+      "decks": [
+        "dominion"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The discs were worn on the breastplate, and every recruit could count them.",
+      "text": "Each time one of your units earns a rank, gain science and culture equal to four times its strength.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "rankEarned",
+          "grant": {
+            "yield": "science",
+            "amount": 4,
+            "fromOccasion": "strength"
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "rankEarned",
+          "grant": {
+            "yield": "culture",
+            "amount": 4,
+            "fromOccasion": "strength"
+          }
+        }
+      ]
+    },
+    "theWaystations": {
+      "name": "The Waystations",
+      "small": true,
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "A day's ride apart, with fresh horses at each.",
+      "text": "Towns joined to your capital by road gain +2 production and +2 gold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "production": 2,
+          "gold": 2,
+          "scope": {
+            "test": "connected"
+          }
+        }
+      ]
+    },
+    "theHarvestHomes": {
+      "name": "The Harvest Homes",
+      "small": true,
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The last sheaf was carried in with singing.",
+      "text": "When a town grows, it gains culture equal to three times its new population.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "growth",
+          "grant": {
+            "yield": "culture",
+            "amount": 3,
+            "fromOccasion": "population"
+          }
+        }
+      ]
+    },
+    "theParishSchools": {
+      "name": "The Parish Schools",
+      "small": true,
+      "decks": [
+        "devotion"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The priest taught letters to any child who came.",
+      "text": "Devout towns gain +3 science and +3 culture.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "science": 3,
+          "culture": 3,
+          "scope": {
+            "test": "ownersFaith",
+            "keeps": true
+          }
+        }
+      ]
+    },
+    "theHolyDays": {
+      "name": "The Holy Days",
+      "small": true,
+      "decks": [
+        "devotion",
+        "magisterial"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "No one worked, and no court sat.",
+      "text": "Towns keeping a rite gain +3 culture and +1 happiness.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "culture": 3,
+          "scope": {
+            "test": "keepingRite"
+          }
+        },
+        {
+          "kind": "happiness",
+          "amount": 1,
+          "per": "city",
+          "scope": {
+            "test": "keepingRite"
+          }
+        }
+      ]
+    },
+    "theCopyists": {
+      "name": "The Copyists",
+      "small": true,
+      "decks": [
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "A book was lent only to be copied.",
+      "text": "Towns with a Library gain +3 culture.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "culture": 3,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "library"
+          }
+        }
+      ]
+    },
+    "theDedicationGames": {
+      "name": "The Dedication Games",
+      "small": true,
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The first race was run before the paint was dry.",
+      "text": "Completing a wonder grants culture equal to five turns of your culture.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "completion",
+          "wonder": true,
+          "grant": {
+            "yield": "culture",
+            "amount": 5,
+            "fromRate": "culturePerTurn"
+          }
+        }
+      ]
+    },
+    "theTaxRolls": {
+      "name": "The Tax Rolls",
+      "small": true,
+      "decks": [],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Every household was written down once, and counted every year.",
+      "text": "Each town gains +1 gold for every three citizens.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "population",
+          "to": "gold",
+          "amount": 1,
+          "per": 3,
+          "within": "city"
+        }
+      ]
+    },
+    "smallTheVeteransRoll": {
+      "name": "The Veterans' Roll",
+      "decks": [
+        "dominion"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Every name on the roll has served, and the roll grows longer every year.",
+      "text": "+1% science and culture for every rank your units have earned this game, at most +30%.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "to": "science",
+          "percent": 1,
+          "stage": "empire",
+          "count": "ranksEarned",
+          "max": 30
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "to": "culture",
+          "percent": 1,
+          "stage": "empire",
+          "count": "ranksEarned",
+          "max": 30
+        }
+      ],
+      "small": true,
+      "replaces": "theVeteransRoll"
+    },
+    "smallTheBookOfSettlements": {
+      "name": "The Book of Settlements",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Every name in the book is a town that somebody walked out to found.",
+      "text": "+2% production and gold for every town you have founded this game.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "to": "production",
+          "percent": 2,
+          "stage": "empire",
+          "count": "citiesFounded"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "to": "gold",
+          "percent": 2,
+          "stage": "empire",
+          "count": "citiesFounded"
+        }
+      ],
+      "small": true,
+      "replaces": "theBookOfSettlements"
+    },
+    "smallTheSpiceExchange": {
+      "name": "The Spice Exchange",
+      "decks": [
+        "commerce"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "Pepper bought the ships. The ships bought everything else.",
+      "text": "Every city gains +2% science and +2% culture for each different luxury you hold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "science",
+          "percent": 2,
+          "stage": "city",
+          "count": "uniqueLuxuries"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "culture",
+          "percent": 2,
+          "stage": "city",
+          "count": "uniqueLuxuries"
+        }
+      ],
+      "small": true,
+      "replaces": "theSpiceExchange"
+    },
+    "smallTheSettledFaith": {
+      "name": "The Settled Faith",
+      "decks": [
+        "devotion"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "A faith that has stopped travelling has time to read.",
+      "text": "Devout towns gain +15% science and culture.",
+      "effects": [
+        {
+          "kind": "percentYields",
+          "yield": "science",
+          "percent": 15,
+          "scope": {
+            "test": "ownersFaith",
+            "keeps": true
+          }
+        },
+        {
+          "kind": "percentYields",
+          "yield": "culture",
+          "percent": 15,
+          "scope": {
+            "test": "ownersFaith",
+            "keeps": true
+          }
+        }
+      ],
+      "small": true,
+      "replaces": "theSettledFaith"
+    },
+    "smallTheGoldenAge": {
+      "name": "The Golden Age",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "rarity": "rare",
+      "type": "civic",
+      "line": "none",
+      "flavor": "Afterwards everyone agreed it had been one.",
+      "text": "Completing a wonder gives your cities +25% production and culture for ten turns. A later one restarts the ten turns.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "completion",
+          "wonder": true,
+          "grant": {
+            "timed": {
+              "turns": 10,
+              "effects": [
+                {
+                  "kind": "percentYields",
+                  "yield": "production",
+                  "percent": 25
+                },
+                {
+                  "kind": "percentYields",
+                  "yield": "culture",
+                  "percent": 25
+                }
+              ],
+              "renews": true
+            }
+          }
+        }
+      ],
+      "note": "Completing another wonder restarts the bonus.",
+      "small": true,
+      "replaces": "theGoldenAge"
+    },
+    "smallTheSevenSights": {
+      "name": "The Seven Sights",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "rarity": "uncommon",
+      "type": "civic",
+      "line": "none",
+      "flavor": "Travellers came a long way to see seven things, and paid for their supper at every one.",
+      "text": "+3% culture and science for each wonder you hold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "wonders",
+          "to": "culture",
+          "percent": 3,
+          "stage": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "wonders",
+          "to": "science",
+          "percent": 3,
+          "stage": "city"
+        }
+      ],
+      "note": "A wonder you captured counts.",
+      "small": true,
+      "replaces": "theSevenSights"
+    },
+    "smallTheGrandVizier": {
+      "name": "The Grand Vizier",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "rarity": "rare",
+      "type": "wildcard",
+      "line": "none",
+      "flavor": "The vizier kept the sultan's seal, and every order of state passed through the vizier's hands first.",
+      "text": "The card in your first Economic chair pays its yields twice.",
+      "effects": [
+        {
+          "kind": "slotPosition",
+          "slot": "economic",
+          "position": 1,
+          "factor": 2
+        }
+      ],
+      "note": "While this card is seated, the council screen names each chair by its place, so you can see which Economic chair is first. Only the yields that card pays your cities and your empire count twice. Its bonuses on hexes, its percentages, the yields it pays as a share of another yield, and its rules do not. A loss of gold on that card counts twice too. If the chair is empty, or your government has no Economic chair, this card does nothing.",
+      "small": true,
+      "replaces": "theGrandVizier"
+    },
+    "smallLettersPatent": {
+      "name": "Letters Patent",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "rarity": "uncommon",
+      "type": "civic",
+      "line": "none",
+      "flavor": "An open letter under the great seal, which anyone may read and nobody may refuse.",
+      "text": "Your great people's acts pay double.",
+      "effects": [
+        {
+          "kind": "effectAmplifier",
+          "target": "greatPersonAct",
+          "percent": 100
+        }
+      ],
+      "note": "It raises the gold, production, science and culture an act pays. A general's act pays none of these, so it gains nothing.",
+      "small": true,
+      "replaces": "lettersPatent"
+    },
+    "smallTheSummerPalace": {
+      "name": "The Summer Palace",
+      "decks": [],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "wildcard",
+      "flavor": "Petitions followed the court into the garden.",
+      "text": "Cards that pay your capital pay 50% more.",
+      "effects": [
+        {
+          "kind": "cardYieldAmplifier",
+          "reads": "capitalCards",
+          "yield": "all",
+          "percent": 50
+        }
+      ],
+      "small": true,
+      "replaces": "theSummerPalace"
+    },
+    "smallThePersonalUnion": {
+      "name": "The Personal Union",
+      "decks": [],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "wildcard",
+      "flavor": "Two crowns rested on one desk.",
+      "text": "Cards that belong to two decks pay 50% more.",
+      "note": "This uses the same bonuses as a government that raises a chair type. It includes yields, production bonuses and strength added during a fight. A bonus attached to a unit when you buy it keeps its printed value and duration.",
+      "effects": [
+        {
+          "kind": "cardTypeAmplifier",
+          "shared": true,
+          "percent": 50
+        }
+      ],
+      "small": true,
+      "replaces": "thePersonalUnion"
+    },
+    "smallTheBuildingProgramme": {
+      "name": "Commission: The Building Programme",
+      "decks": [],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "wildcard",
+      "flavor": "The last crew finished the roof before winter.",
+      "text": "Goal: finish 12 buildings. Reward: every town gains +3 production.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "buildingCompleted",
+            "count": 12
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "city",
+                "production": 3
+              }
+            ]
+          }
+        ]
+      },
+      "small": true,
+      "replaces": "theBuildingProgramme"
     }
   }
 }

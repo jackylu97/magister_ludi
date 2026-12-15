@@ -1512,7 +1512,6 @@
     },
     "theBookOfSettlements": {
       "name": "The Book of Settlements",
-      "small": true,
       "decks": [
         "expansionist"
       ],

@@ -981,7 +981,6 @@
     },
     "theVeteransRoll": {
       "name": "The Veterans' Roll",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1035,7 +1034,6 @@
     },
     "spearWonLand": {
       "name": "Spear-won Land",
-      "small": true,
       "decks": [
         "dominion"
       ],

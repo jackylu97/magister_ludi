@@ -51,7 +51,6 @@ import {
   GOVERNMENT_TIERS,
   ORDER_IDS,
   SMALL_SET_ORDER_IDS,
-  smallSetFromAge,
   smallSetOrdersForDecks,
   STARTING_GOVERNMENT,
   STATECRAFT,
@@ -1044,8 +1043,6 @@ function dealGateFor(state: GameState, player: Player, drafts: number): (id: Ord
     const def = orderDef(id);
     // A small-decks game deals only the rows marked for the small set.
     if (smallOnly && def.small !== true) return false;
-    // And holds some of them back until a research age (`smallSetFromAge`).
-    if (smallOnly && age < (smallSetFromAge(id) ?? 0)) return false;
     // Dealt from its band through its last band (`OrderDef.lastBand`). Double
     // Time was dealt in Tiers II and III (the user, 2026-10-16) until batch DS1
     // retired it, so no dealt row has a last band now. Most rows have one band.

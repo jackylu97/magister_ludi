@@ -13,9 +13,6 @@ import { explainEmpireGold } from '../../src/sim/empireGold';
 import { postGold, postTermTurns, postTurnsLeft } from '../../src/sim/routes';
 import { RULES } from '../../src/sim/rulesData';
 import { bumpRevision } from '../../src/sim/state';
-import { eligibleFor } from '../../src/sim/statecraft';
-import { smallSetFromAge } from '../../src/sim/statecraftData';
-import { techDef } from '../../src/sim/techData';
 import { at, bareState } from './improvementHelpers';
 
 function world() {
@@ -69,26 +66,5 @@ describe('the gold a trading post pays', () => {
     bumpRevision(state);
     expect(postGold(state, abroad, 0)).toBe(0);
     expect(postTurnsLeft(state, abroad, 0)).toBe(0);
-  });
-});
-
-describe('the small set holds its percentage cards back until age 3', () => {
-  it('deals a listed tier 2 card only once the seat has a technology of that age', () => {
-    const state = bareState();
-    state.smallDecks = true;
-    const player = state.players[0]!;
-    player.decks = ['devotion', 'magisterial'];
-    // Tier 2 opens at ten drafts.
-    player.statecraft.drafts = 10;
-    // The bare state knows most of the tree. Keep only the first age.
-    const known = player.techsResearched;
-    player.techsResearched = known.filter((id) => techDef(id).age === 1);
-    expect(smallSetFromAge('theSettledFaith')).toBe(3);
-    expect(eligibleFor(state, player)).not.toContain('theSettledFaith');
-    // A tier 2 card with no gate is dealt at once.
-    expect(eligibleFor(state, player)).toContain('missionHouses');
-
-    player.techsResearched = known.filter((id) => techDef(id).age <= 3);
-    expect(eligibleFor(state, player)).toContain('theSettledFaith');
   });
 });

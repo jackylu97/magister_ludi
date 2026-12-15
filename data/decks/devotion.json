@@ -1038,7 +1038,6 @@
     },
     "theSettledFaith": {
       "name": "The Settled Faith",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1542,7 +1541,6 @@
     },
     "theBookOfLife": {
       "name": "The Book of Life",
-      "small": true,
       "decks": [
         "devotion"
       ],
