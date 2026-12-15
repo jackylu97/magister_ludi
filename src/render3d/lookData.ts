@@ -1440,13 +1440,7 @@ interface HpBarSpec {
    * across the board.
    */
   minFill: number;
-  /**
-   * How far the bar's centre floats above whatever is under it.
-   *
-   * That used to be the top of the piece and is now the top of the *badge* (see
-   * `BadgeSpec` and `hpBarY` in `badges3d.ts`), which is why the number shrank
-   * when the badges landed: the bar climbed a badge's worth on its own.
-   */
+  /** Clear gap between the highest pennon mark and the bottom of the health bar, in camera space. */
   lift: number;
   backColor: number;
   /** Fill colour when the unit is hurt, and when it is nearly whole. */

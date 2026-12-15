@@ -130,9 +130,7 @@ export const HIDDEN_MATRIX = new Matrix4().makeScale(0, 0, 0);
  *              ground *under* a piece and must not paint over the tag naming it
  *              — but still depth tested, so a mountain in front of a unit hides
  *              its badge along with it (see `badges3d.ts`).
- *   `hpBar`    above the badge it is stacked on, matching where the two actually
- *              sit in the world (`hpBarY`), so the bar cannot be cut in half by
- *              the disc below it. This is the bar's dark *backing*.
+ *   `hpBar`    the dark backing above the pennon and its corner marks.
  *   `hpBarFill` the coloured half of the same bar, one step above its own
  *              backing. Two numbers rather than one because the two quads are
  *              the one place on the board where two `onTop` decals share a
