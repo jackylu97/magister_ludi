@@ -4260,15 +4260,15 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "The galleys sailed together, and the whole city came to the quay.",
-      "text": "Your trade routes pay +1 gold and +1 culture for each trade route you run.",
+      "text": "Your trade routes pay +1 gold for every two trade routes you run.",
       "effects": [
         {
           "kind": "pays",
           "where": "route",
           "basis": "count",
           "count": "tradeRoutes",
-          "gold": 1,
-          "culture": 1
+          "per": 2,
+          "gold": 1
         }
       ]
     },

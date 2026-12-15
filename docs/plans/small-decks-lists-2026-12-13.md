@@ -902,7 +902,7 @@ The user after a playtest: "in age 2, there are probably too many percentage bas
 | Card | Deck | Rarity | Text |
 |---|---|---|---|
 | The Salt Road | Commerce | common | Your trade routes pay their origin +3 food and +2 production. |
-| The Convoy Season | Commerce | uncommon | Your trade routes pay +1 gold and +1 culture for each trade route you run. |
+| The Convoy Season | Commerce | uncommon | Your trade routes pay +1 gold for every two trade routes you run. (First built as "+1 gold and +1 culture for each trade route you run"; the user slowed it on 2026-12-15 after 30 bot games, where it paid 3,000 to 24,000 yield a turn in 7 of the 8 seats that held it.) |
 | The Monsoon Fleets | Commerce | common | Your sea trade routes pay +3 gold and +3 science. |
 | The Merchants' Inns | Commerce | uncommon | Your trade routes to a town that holds your trading post pay +3 gold, and pay their origin +3 production. |
 | The Phalerae | Dominion | uncommon | Each time one of your units earns a rank, gain science and culture equal to four times its strength. |
