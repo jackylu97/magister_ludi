@@ -4900,6 +4900,7 @@ body.has-diplomatic-offers .end-turn-list {
   position: absolute;
   top: 0;
   left: 0;
+  transform-origin: 50% 100%;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -5329,6 +5330,108 @@ body.has-diplomatic-offers .end-turn-list {
   border-color: var(--banner-color);
   box-shadow: 4px 4px 0 rgba(29, 26, 32, 0.5);
 }
+
+/* Arc uses the flag for ownership and the round end for city growth. */
+#banners[data-style="arc"] .city-banner {
+  --wood: #402d2c;
+  --light: #fff6e0;
+  height: 32px;
+  padding: 0 3px 0 0;
+  border: 1.5px solid #4d362b;
+  border-radius: 9px 20px 20px 9px;
+  background: linear-gradient(170deg, #fff8e3, #ffedc9);
+  color: var(--wood);
+  box-shadow: inset 0 -2px 0 #d5ad723f, 0 1.5px 0 #442b23, 0 4px 6px #321e2045;
+}
+#banners[data-style="arc"] .city-banner.is-mine:hover {
+  box-shadow: 0 0 0 2px var(--light), 1px 4px 5px #41221880;
+  z-index: 3;
+}
+#banners[data-style="arc"] .city-banner-canton {
+  align-self: flex-start;
+  width: 30px;
+  height: 42px;
+  margin: -3px 0 0 -1px;
+  background: var(--wood);
+  border-radius: 6px 4px 0 0;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);
+}
+#banners[data-style="arc"] .city-banner-canton::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px 1.5px 3px;
+  border-radius: 4px 3px 0 0;
+  background: linear-gradient(#fff4ce38,transparent 36%,#421f211c), var(--canton-field);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);
+  box-shadow: inset 0 2px 0 #fff4cd60;
+}
+#banners[data-style="arc"] .city-banner-canton::after {
+  inset: 6px 5px 16px;
+  background: var(--canton-device);
+}
+#banners[data-style="arc"] .city-banner-name {
+  font: 600 17px/1.12 var(--face-name);
+  letter-spacing: -.025em;
+  padding: 0 0 1px;
+}
+#banners[data-style="arc"] .city-banner-production {
+  order: 1;
+  border-left: 1px solid #977d53a1;
+  padding: 0 1px 0 7px;
+  color: #604a36;
+  font: 550 12px/1.15 var(--face-ui);
+  font-variant-numeric: tabular-nums;
+}
+#banners[data-style="arc"] .city-banner-size {
+  order: 2;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: var(--wood);
+  border-radius: 50%;
+}
+#banners[data-style="arc"] .city-banner-pop {
+  background: transparent;
+  color: var(--light);
+  font: 600 13px/1 var(--face-num);
+  border: none;
+  padding: 0;
+}
+#banners[data-style="arc"] .city-banner-ring-fill { stroke: #acce68 }
+#banners[data-style="arc"] .city-banner-ring-ahead { stroke: #f1e7a8 }
+#banners[data-style="arc"] .is-bad .city-banner-ring-fill { stroke: #f77b51 }
+#banners[data-style="arc"] .city-banner-health {
+  height: 5px;
+  bottom: -3px;
+  left: 31px;
+  right: 22px;
+  background: #584748;
+  outline: 1.5px solid #352729;
+}
+#banners[data-style="arc"] .city-banner-health-fill { background: #f36c43 }
+#banners[data-style="arc"] .city-banner-garrison { bottom: calc(100% - 3px) }
+#banners[data-style="arc"] .city-banner-piece-disc { box-shadow: 0 1px 1px #37242655 }
+#banners[data-style="arc"] .city-banner-piece-bar { background: #554342; outline: 1px solid #30282a }
+#banners[data-style="arc"] .city-banner-piece-fill { background: #f36c43 }
+
+/* Shorten the labels as the towns move closer together. Hover restores the text. */
+#banners[data-detail="time"] .city-banner:not(:hover) .city-banner-production {
+  font-size: 0;
+}
+#banners[data-detail="time"] .city-banner:not(:hover) .city-banner-production::after {
+  content: attr(data-time);
+  font: 600 14px/1 var(--face-num);
+}
+#banners:is([data-detail="name"],[data-detail="seal"]) .city-banner:not(:hover) .city-banner-production {
+  display: none;
+}
+#banners:is([data-detail="name"],[data-detail="seal"]) .city-banner:not(:hover) { margin-top: 0 }
+#banners:is([data-detail="name"],[data-detail="seal"]) .city-banner-name { font-size: 18px }
+#banners[data-detail="seal"] .city-banner { pointer-events: auto }
+#banners[data-detail="seal"] .city-banner:hover { z-index: 4 }
+#banners[data-detail="seal"] .city-banner:not(:hover) .city-banner-name { display: none }
+#banners[data-detail="seal"] .city-banner:not(:hover) { padding-right: 3px; gap: 3px }
+#banners[data-detail="seal"] .city-banner:not(:hover) .city-banner-health { left: 3px; right: 3px }
 
 /* --- the right-hand slot --------------------------------------------------
    The unit sheet's dock, and **the city screen's no longer**: the city became a

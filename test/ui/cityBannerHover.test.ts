@@ -124,9 +124,11 @@ describe('banner placement on a drawn frame', () => {
     const events: string[] = [];
     const container = new ElementSurface();
     let revision = 1, offset = 0, rightEdge = 8;
+    let view: MapView['cityBannerView'];
     let openCity: typeof state.cities[number] | null = null;
     const banners = createCityBanners({ container: container as unknown as HTMLElement,
       renderer: {
+        get cityBannerView() { return view; },
         get cityBannerProjectionRevision() { return revision; },
         projectCell: (col: number) => { events.push(`read ${col}`); return { x: col * 10 + offset, y: 50, onScreen: col < rightEdge }; },
       } as unknown as MapView,
@@ -154,6 +156,23 @@ describe('banner placement on a drawn frame', () => {
     expect(events).toEqual(['read 2', 'read 6', 'read 10', 'write transform', 'write transform', 'write display', 'write transform']);
     expect(roots.map(root => (root.style as unknown as {transform: string}).transform)).toEqual(
       [21, 61, 101].map(x => `translate(-50%, -100%) translate(${x}px, 50px)`));
+
+    // A label over the camera target changes size without moving a pixel.
+    view = { radius: 23, screenHeight: 800 };
+    revision++;
+    banners.reposition();
+    expect(roots.map(root => (root.style as unknown as {transform: string}).transform)).toEqual(
+      [21, 61, 101].map(x => `translate(-50%, -100%) translate(${x}px, 50px) scale(0.68)`));
+    expect(container.dataset.detail).toBe('seal');
+    for (const [radius, screenHeight, detail] of [[14, 800, 'name'], [8, 500, 'time'], [8, 800, 'full']] as const) {
+      view = { radius, screenHeight };
+      revision++;
+      banners.reposition();
+      expect(container.dataset.detail).toBe(detail);
+    }
+    events.length = 0;
+    banners.reposition();
+    expect(events).toEqual([]);
 
     openCity = state.cities[0]!; banners.refresh();
     expect(container.children).toHaveLength(2);

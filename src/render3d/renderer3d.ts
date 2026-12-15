@@ -93,6 +93,7 @@ import {
   unitSculpt,
 } from './board3d';
 import { DioramaCamera } from './camera3d';
+import { deepTilt } from './zoomPitch';
 import {
   CityLayer,
   TerritoryLayer,
@@ -717,13 +718,14 @@ export class Renderer3D implements MapView {
    * and the painted look needs none of the multisampling, depth or stencil the
    * toon look draws with. See `canvasAttributes`.
    */
-  constructor(canvas: HTMLCanvasElement, options: { minFrustum?: number; painted?: boolean; closeGround?: boolean; reducedBoardResolution?: boolean } = {}) {
+  constructor(canvas: HTMLCanvasElement, options: { minFrustum?: number; tiltOnZoom?: boolean; painted?: boolean; closeGround?: boolean; reducedBoardResolution?: boolean } = {}) {
     this.canvas = canvas;
     this.closeGroundEnabled = options.closeGround ?? (typeof location !== 'undefined' &&
       new URLSearchParams(location.search).get('closeGround') === '1');
     this.paintedCanvas = options.painted === true;
     this.reducedBoardResolution = options.reducedBoardResolution === true;
     this.view = new DioramaCamera(options.minFrustum);
+    if (options.tiltOnZoom) this.view.setZoomPitch(deepTilt);
     this.renderer = new WebGLRenderer({ canvas, ...canvasAttributes(this.paintedCanvas) });
     // After three's own listeners, which are added in its constructor: by the
     // time `onContextRestored` runs, three has rebuilt its internal state.
@@ -3368,6 +3370,8 @@ export class Renderer3D implements MapView {
     return this.projectWrappedPoint({x: centre.x, y: tileTopY(tile) + rise, z: centre.z});
   }
 
+  get cityBannerView(): DioramaCamera { return this.view; }
+
   get cityBannerProjectionRevision(): number {
     // Both counters only increase. A change to either moves the combined revision.
     return this.view.projectionRevision + this.cityBannerAnchorRevision;
@@ -4685,7 +4689,7 @@ export class Renderer3D implements MapView {
       // `updateDynamicShadows` re-fits on its own when the view finally walks
       // off the box it fitted last.
       if (hadWalkers) this.paintedLook.invalidateDynamicShadows();
-      this.paintedLook.updateDynamicShadows(this.view.target, this.view.shadowRadius, this.view.groundReach);
+      this.paintedLook.updateDynamicShadows(this.view.target, this.view.shadowRadius, this.view.shadowReach);
       this.renderer.info.autoReset = false;
       this.renderer.info.reset();
       // The scene's matrices, once a frame. The mirror pass and the main pass draw the same scene and nothing moves

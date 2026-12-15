@@ -466,7 +466,12 @@
     "elevation": 50,
     "azimuth": 90,
     "frustum": 14,
-    "minFrustum": 3,
+    "minFrustum": 1.5,
+    "tilt": {
+      "detail": {"radius": 2.5, "angle": 23},
+      "close": {"radius": 3, "angle": 25},
+      "wide": {"radius": 19, "angle": 78}
+    },
     "maxFrustum": 30.67,
     "eyeDistance": 240,
     "fitPadding": 1.06,

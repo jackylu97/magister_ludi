@@ -520,6 +520,8 @@ export interface MapView {
   projectCityBanner?(col: number, row: number, rise?: number): ScreenPoint | null;
   /** Changes when the camera, viewport or city flag anchors can move a banner. */
   readonly cityBannerProjectionRevision?: number;
+  /** CSS viewport height and zoom from the same projection as the labels. */
+  readonly cityBannerView?: { readonly radius: number; readonly screenHeight: number };
 
   /**
    * Optional: a callback run after every frame the renderer actually draws.

@@ -301,6 +301,11 @@ import { badgeIsSpent, hpBarFill, hpBarFillWidth, signUnits, unitColor } from '.
 import { dressRoundel, roundelZoom } from './unitRoundels';
 import type { MapView, ScreenPoint } from './mapView';
 
+/** Keep names legible on the map and leave room for the models up close. */
+export function cityBannerScale(radius: number): number {
+  return Math.max(.68, Math.min(1.12, .94 * (VIEW3D.camera.openingFrustum / radius) ** .38));
+}
+
 interface CityBannersOptions {
   /** An element covering the viewport, above the canvas. */
   container: HTMLElement;
@@ -413,6 +418,7 @@ interface Banner {
   row: number;
   screenX?: number;
   screenY?: number;
+  screenScale?: number;
 }
 
 /**
@@ -1631,6 +1637,8 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
           (unitId) => hoverPiece(facts.cityId, unitId));
         banner.name.textContent = facts.name;
         banner.production.textContent = facts.production;
+        banner.production.title = facts.production;
+        banner.production.dataset.time = facts.production.split(' · ').pop() ?? '';
         banner.production.hidden = facts.production === '';
       }
 
@@ -1665,6 +1673,16 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
     const revision = renderer.cityBannerProjectionRevision;
     if (revision !== undefined && revision === lastProjectionRevision) return;
     lastProjectionRevision = revision;
+    const view = renderer.cityBannerView;
+    let scale = 1;
+    if (view && container.dataset.style !== 'current') {
+      scale = cityBannerScale(view.radius);
+      // A shorter screen leaves less room for the production text.
+      const distance = view.radius * Math.max(1, 650 / Math.max(view.screenHeight, 1));
+      const detail = distance > 21 ? 'seal' : distance > 13 ? 'name' : distance > 9 ? 'time' : 'full';
+      if (container.dataset.detail !== detail) container.dataset.detail = detail;
+    }
+    const scaling = scale === 1 ? '' : ` scale(${scale})`;
     placed.length = 0;
     for (const [cityId, banner] of banners) placed.push([cityId, banner, project.call(renderer, banner.col, banner.row, BANNER_RISE)]);
     for (const [cityId, banner, point] of placed) {
@@ -1675,10 +1693,11 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
       }
       if (banner.root.style.display === 'none') banner.root.style.display = '';
       const x = Math.round(point.x), y = Math.round(point.y);
-      if (x !== banner.screenX || y !== banner.screenY) {
-        banner.root.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+      if (x !== banner.screenX || y !== banner.screenY || scale !== banner.screenScale) {
+        banner.root.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)${scaling}`;
         banner.screenX = x;
         banner.screenY = y;
+        banner.screenScale = scale;
       }
     }
     placed.length = 0;

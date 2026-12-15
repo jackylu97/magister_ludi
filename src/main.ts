@@ -2841,6 +2841,7 @@ async function createRenderer(
     const { Renderer3D } = await import('./render3d/renderer3d');
     const renderer = new Renderer3D(requireElement<HTMLCanvasElement>('layer-3d'), {
       painted: mode === 'painted',
+      tiltOnZoom: true,
       reducedBoardResolution: new URLSearchParams(location.search).get('boardResolution') === 'reduced',
     });
     try {

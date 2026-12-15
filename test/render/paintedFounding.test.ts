@@ -5,6 +5,7 @@ import { DirectionalLight, Object3D, OrthographicCamera, Scene, type WebGLRender
 // @ts-expect-error The browser helper is JavaScript, with no standalone declaration.
 import { createCounterShadows, separatePaintedShadows } from '../../src/render3d/paintedShadows.js';
 import { DioramaCamera } from '../../src/render3d/camera3d';
+import { deepTilt } from '../../src/render3d/zoomPitch';
 import { CityFocusVignette } from '../../src/render3d/vignette3d';
 import { VIEW3D } from '../../src/render3d/lookData';
 import { Renderer3D } from '../../src/render3d/renderer3d';
@@ -31,15 +32,19 @@ function counterGate() {
 }
 
 describe('shadows during city framing', () => {
-  it.each([[1280, 800], [800, 1280]])('refits once for the zoom at %ix%i', (width, height) => {
+  it.each([
+    [1280, 800, 1, false],
+    [800, 1280, 1, false],
+    [1280, 800, .25, true],
+  ] as const)('refits once at %ix%i for a work radius of %f', (width, height, span, closest) => {
     const view = new DioramaCamera();
     view.resize(width, height);
     const { gate } = counterGate();
-    const update = () => gate.update(view.target, view.shadowRadius, GOLDEN, view.groundReach);
+    const update = () => gate.update(view.target, view.shadowRadius, GOLDEN, view.shadowReach);
     expect(update()).toBe(true);
-    // A small work area hits the closest zoom on a wide viewport and
-    // zooms out to fit between the rails on a narrow one.
-    view.frameCells({ minX: -1, maxX: 1, minZ: -1, maxZ: 1 }, true, 0);
+    // A one-unit radius now fits above the new limit. The quarter-unit
+    // case still checks the clamp at the closest zoom.
+    view.frameCells({ minX: -span, maxX: span, minZ: -span, maxZ: span }, true, 0);
     // The shadow box covers both zoom endpoints for the entire move.
     // A wider fit grows it once at departure, a narrower one shrinks it on arrival.
     let renders = 0;
@@ -48,8 +53,25 @@ describe('shadows during city framing', () => {
       renders += Number(update());
     }
     expect(renders).toBe(1);
-    expect(view.atClosestZoom).toBe(width > height);
+    expect(view.atClosestZoom).toBe(closest);
     expect(update()).toBe(false);
+  });
+  it('keeps the shadow box steady while framing a city from Detail zoom', () => {
+    const view = new DioramaCamera();
+    view.resize(1280, 800);
+    view.setZoomPitch(deepTilt);
+    view.zoomByFactor(100, 640, 400);
+    const { gate } = counterGate();
+    const update = () => gate.update(view.target, view.shadowRadius, GOLDEN, view.shadowReach);
+    expect(update()).toBe(true);
+    view.frameCells({ minX: -4, maxX: 4, minZ: -4, maxZ: 4 }, true, 0);
+    let renders = 0;
+    for (let frame = 0; frame <= 20; frame++) {
+      view.stepPan(CAMERA.panMs * frame / 20);
+      renders += Number(update());
+      expect(gate.boxExtent).toBeGreaterThanOrEqual(view.groundReach);
+    }
+    expect(renders).toBe(1);
   });
 });
 

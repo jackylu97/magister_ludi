@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 
 import { type Bounds, DioramaCamera } from '../../src/render3d/camera3d';
+import { deepTilt } from '../../src/render3d/zoomPitch';
 import { boardBounds, wrapWidth } from '../../src/render3d/layout';
 import { VIEW3D } from '../../src/render3d/lookData';
 import { generateMap } from '../../src/sim/mapgen';
@@ -26,7 +27,7 @@ it('allows a gallery camera to inspect closer without changing the game camera o
   game.zoomByFactor(20, 450, 300); gallery.zoomByFactor(20, 450, 300);
   expect(game.radius).toBe(CAMERA.minFrustum); expect(gallery.radius).toBe(1.2);
   gallery.pan(20, -10);
-  expect(gallery.radius).toBe(1.2); expect(CAMERA.minFrustum).toBe(3);
+  expect(gallery.radius).toBe(1.2); expect(CAMERA.minFrustum).toBe(1.5);
 });
 
 /**
@@ -317,6 +318,28 @@ describe('DioramaCamera.openAt', () => {
 });
 
 describe('close zoom and city framing', () => {
+  it('keeps the ground under the pointer when zoom also changes pitch', () => {
+    const view = seated();
+    view.openAt(12, 12);
+    const cursor = [493, 205] as const;
+    const anchor = view.groundAt(...cursor);
+    view.setZoomPitch(radius => radius < 5 ? 34 : radius > 10 ? 68 : CAMERA.elevation);
+    for (const [radius, angle] of [[3, 34], [15, 68], [6.8, CAMERA.elevation], [3, 34]] as const) {
+      view.zoomByFactor(view.radius / radius, ...cursor);
+      expect(view.elevationDegrees).toBe(angle);
+      expect(view.groundAt(...cursor).distanceTo(anchor)).toBeLessThan(1e-9);
+      view.pan(21, -32);
+      const projected = view.projectPoint(anchor);
+      expect(projected.x).toBeCloseTo(cursor[0] + 21, 7);
+      expect(projected.y).toBeCloseTo(cursor[1] - 32, 7);
+      view.pan(-21, 32);
+    }
+    view.frameCells({ minX: 8, maxX: 16, minZ: 8, maxZ: 16 }, false, 0);
+    expect(view.elevationDegrees).toBe(34);
+    view.setZoomPitch(null);
+    expect(view.elevationDegrees).toBe(CAMERA.elevation);
+  });
+
   it('keeps ground picking and dragging aligned at opening, close and city zoom', () => {
     const view = new DioramaCamera();
     view.resize(1200, 800);
@@ -357,5 +380,48 @@ describe('close zoom and city framing', () => {
     expect(animated.radius).toBeCloseTo(instant.radius, 9);
     expect(animated.target.distanceTo(instant.target)).toBeLessThan(1e-9);
     expect(animated.eyeDirection.distanceTo(instant.eyeDirection)).toBeLessThan(1e-9);
+  });
+});
+
+describe('board zoom pitch', () => {
+  it('keeps the pointer anchored and rows moving in one direction through every stop', () => {
+    const view = seated();
+    view.setZoomPitch(deepTilt);
+    view.openAt(12, 12);
+    const cursor = [550, 360] as const;
+    const anchor = view.groundAt(...cursor);
+    const move = (radius: number) => view.zoomByFactor(view.radius / radius, ...cursor);
+    move(CAMERA.minFrustum);
+    let previous = Infinity;
+    for (let step = 0; step <= 240; step++) {
+      const radius = CAMERA.minFrustum * (CAMERA.maxFrustum / CAMERA.minFrustum) ** (step / 240);
+      move(radius);
+      const spacing = Math.sin(view.elevationDegrees * Math.PI / 180) / view.radius;
+      expect(spacing).toBeLessThan(previous);
+      expect(view.groundAt(...cursor).distanceTo(anchor)).toBeLessThan(1e-8);
+      previous = spacing;
+    }
+    for (const [radius, angle] of [[1.5, 23], [3, 25], [6.8, 50], [19, 78]] as const) {
+      move(radius);
+      expect(view.elevationDegrees).toBeCloseTo(angle);
+    }
+  });
+
+  it('holds the angle to frame a city and resumes manual zoom without jumping', () => {
+    const view = seated();
+    view.setZoomPitch(deepTilt);
+    for (const radius of [1.5, 23]) {
+      view.zoomByFactor(view.radius / radius, 600, 400);
+      const pitch = view.elevationDegrees;
+      view.frameCells({ minX: 8, maxX: 16, minZ: 8, maxZ: 16 }, true, 0);
+      view.stepPan(CAMERA.panMs);
+      expect(view.elevationDegrees).toBe(pitch);
+      view.zoomByFactor(radius === 1.5 ? .9999 : 1.0001, 600, 400);
+      expect(Math.abs(view.elevationDegrees - pitch)).toBeLessThan(.05);
+    }
+    view.resetZoom();
+    expect(view.elevationDegrees).toBeCloseTo(deepTilt(view.radius));
+    view.openAt(10, 8);
+    expect(view.elevationDegrees).toBe(CAMERA.elevation);
   });
 });

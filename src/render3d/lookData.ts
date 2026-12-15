@@ -1209,6 +1209,8 @@ interface CameraSpec {
   azimuth: number;
   frustum: number;
   minFrustum: number;
+  /** Each stop gives the frustum half-height and elevation in degrees. */
+  tilt: Record<'detail' | 'close' | 'wide', { radius: number; angle: number }>;
   maxFrustum: number;
   eyeDistance: number;
   /** Slack left around the board when framing it. */

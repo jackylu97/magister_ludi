@@ -1,13 +1,13 @@
 /**
- * A fixed-angle orthographic camera that pans, zooms, and wraps.
+ * An orthographic camera that pans, zooms, and wraps.
  *
  * Orthographic, not perspective, on purpose: the tabletop read depends on every
  * tile being the same size wherever it sits on screen. Under perspective the far
  * edge of the board shrinks and the scene stops looking like an object you could
  * pick up and starts looking like a landscape you are standing in.
  *
- * The world and city screens share one pitch. Framing a city's work radius
- * changes only the pan and zoom, so billboards retain their orientation.
+ * Manual zoom tilts the board around the point under the cursor.
+ * Opening a city always preserves the current pitch.
  *
  * Pan maths
  * ---------
@@ -115,7 +115,13 @@ export class DioramaCamera {
   private readonly groundForward: Vector3;
   /** Camera right, which is horizontal; the horizontal drag axis. */
   private readonly right: Vector3;
-  private readonly sinElevation: number;
+  // Keep pennons, rank marks and bars in the same plane through moves and
+  // layer rebuilds. The opening pitch splits the two extreme angles evenly.
+  readonly facing: Quaternion;
+  private sinElevation: number;
+  private elevation = CAMERA.elevation;
+  private pitchHeld = false;
+  private zoomPitch: ((radius: number) => number) | null = null;
 
   private bounds: Bounds | null = null;
   /** Horizontal wrap period in world units; 0 means "do not wrap". */
@@ -140,14 +146,42 @@ export class DioramaCamera {
 
     this.camera = new OrthographicCamera(-1, 1, 1, -1, 1, CAMERA.eyeDistance * 2.5);
     this.apply();
+    this.facing = this.camera.quaternion.clone();
   }
 
-  get elevationDegrees(): number { return CAMERA.elevation; }
+  get screenHeight(): number { return this.viewportHeight; }
+  get elevationDegrees(): number { return this.elevation; }
+
+  /** Keep the azimuth fixed so a wheel gesture never turns the map sideways. */
+  setZoomPitch(pitch: ((radius: number) => number) | null): void {
+    this.zoomPitch = pitch;
+    this.updatePitch();
+    this.apply();
+  }
+
+  private updatePitch(previousRadius?: number): void {
+    let requested = this.zoomPitch?.(this.frustum) ?? CAMERA.elevation;
+    // Framing a city changes the radius while keeping the old angle. On
+    // the next gesture, limit the change in row spacing until the normal
+    // curve catches up. A small wheel tick must never snap to a new pitch.
+    if (previousRadius !== undefined && this.zoomPitch && this.pitchHeld) {
+      const limit = this.sinElevation * Math.pow(this.frustum / previousRadius, .9);
+      const target = Math.sin(requested * DEG);
+      const next = Math.max(Math.min(limit, this.sinElevation), Math.min(Math.max(limit, this.sinElevation), target));
+      this.pitchHeld = next !== target;
+      if (this.pitchHeld) requested = Math.asin(next) / DEG;
+    } else this.pitchHeld = false;
+    // At zero the picking ray never meets the board. At 90 the camera
+    // looks straight down its up axis and loses the map's north direction.
+    const angle = requested > 0 && requested < 90 ? requested : CAMERA.elevation;
+    if (angle === this.elevation) return;
+    this.elevation = angle;
+    this.sinElevation = Math.sin(angle * DEG);
+    this.eyeDirection.copy(this.groundForward).multiplyScalar(-Math.cos(angle * DEG));
+    this.eyeDirection.y = this.sinElevation;
+  }
 
   get atClosestZoom(): boolean { return this.frustum <= this.minFrustum; }
-
-  /** Shared by the camera-facing layers. Copy before modifying. */
-  get facing(): Quaternion { return this.camera.quaternion; }
 
   /** Frustum half-height, exposed so the shadow camera can match the zoom. */
   get radius(): number {
@@ -174,6 +208,12 @@ export class DioramaCamera {
    */
   get groundReach(): number {
     return this.frustum * Math.max(this.aspect, 1 / this.sinElevation);
+  }
+
+  // A low pitch can make depth the longer axis. Reserve the full depth of
+  // the city transition up front so the shadow map can stay cached.
+  get shadowReach(): number {
+    return this.shadowRadius * Math.max(this.aspect, 1 / this.sinElevation);
   }
 
   resize(width: number, height: number): void {
@@ -208,6 +248,7 @@ export class DioramaCamera {
     this.cancelPan();
     this.target.set(x, 0, z);
     this.frustum = Math.min(this.maxFrustum, Math.max(this.minFrustum, CAMERA.openingFrustum));
+    this.updatePitch();
     this.normalize();
     this.apply();
   }
@@ -236,7 +277,11 @@ export class DioramaCamera {
     const next = Math.min(this.maxFrustum, Math.max(this.minFrustum, this.frustum / factor));
     if (next === this.frustum) return false;
     const before = this.groundAt(screenX, screenY);
+    const previousRadius = this.frustum;
     this.frustum = next;
+    // Resolve the new pitch before finding the second ground point. The
+    // correction below then keeps the cursor anchored through both changes.
+    this.updatePitch(previousRadius);
     this.apply();
     const after = this.groundAt(screenX, screenY);
     this.target.x += before.x - after.x;
@@ -287,11 +332,15 @@ export class DioramaCamera {
   frameBoard(bounds: Bounds): void {
     this.cancelPan();
     this.target.set((bounds.minX + bounds.maxX) / 2, 0, (bounds.minZ + bounds.maxZ) / 2);
+    // Fit at the steepest pitch so both ends still fit after a close view.
+    this.frustum = this.maxFrustum;
+    this.updatePitch();
     this.apply();
 
     const needed = this.neededFrustumFor(bounds);
     this.maxFrustum = Math.max(CAMERA.maxFrustum, needed);
     this.frustum = Math.min(this.maxFrustum, Math.max(this.minFrustum, needed));
+    this.updatePitch();
     this.normalize();
     this.apply();
   }
@@ -319,6 +368,7 @@ export class DioramaCamera {
    * optional frustum fields); false jumps straight there.
    */
   frameCells(bounds: Bounds, animate: boolean, now: number): void {
+    this.pitchHeld = true;
     const fromX = this.target.x;
     const fromZ = this.target.z;
     const fromFrustum = this.frustum;
@@ -367,7 +417,9 @@ export class DioramaCamera {
 
   /** Back to the default zoom, keeping the target where it is. */
   resetZoom(): void {
+    this.cancelPan();
     this.frustum = Math.min(this.maxFrustum, CAMERA.frustum);
+    this.updatePitch();
     this.apply();
   }
 
