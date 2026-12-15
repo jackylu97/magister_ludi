@@ -1417,7 +1417,7 @@ interface OverlaySpec {
 }
 
 interface HpBarSpec {
-  /** The usable width of the health bar, excluding the two brass ends. */
+  /** Width of a full health stroke, excluding its outline. */
   width: number;
   height: number;
   /** Minimum visible fill for a living unit, in world units. */

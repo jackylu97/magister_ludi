@@ -38,6 +38,7 @@ import { Mesh, Quaternion } from 'three';
 import { walkedPrefix } from '../../src/render/animation';
 import { badgeCenterY, hpBarRise } from '../../src/render3d/badges3d';
 import { BoardGeometry, pieceHeightFor } from '../../src/render3d/board3d';
+import { healthBarGeometry } from '../../src/render3d/geometry';
 import { RENDER_ORDER } from '../../src/render3d/instances';
 import { cellCenter, wrapWidth } from '../../src/render3d/layout';
 import { VIEW3D } from '../../src/render3d/lookData';
@@ -64,6 +65,21 @@ const HP = VIEW3D.hpBar;
 const ANIM = VIEW3D.animation;
 
 const materials = (): MaterialLibrary => new MaterialLibrary(VIEW3D.look.rampSteps, 0x000000);
+
+it('keeps the painted bar inside its height allowance and uses the full measured fill width', () => {
+  const { frame, fill } = healthBarGeometry(HP.backColor);
+  for (const geometry of [frame, fill]) {
+    geometry.computeBoundingBox();
+    expect(geometry.boundingBox!.min.y).toBeGreaterThanOrEqual(-0.5);
+    expect(geometry.boundingBox!.max.y).toBeLessThanOrEqual(0.5);
+  }
+  // Scaling this mesh to minFill must preserve the last visible point of health.
+  expect(fill.boundingBox!.min.x).toBe(0);
+  expect(fill.boundingBox!.max.x).toBe(1);
+  expect(frame.boundingBox!.containsBox(fill.boundingBox!)).toBe(true);
+  frame.dispose();
+  fill.dispose();
+});
 
 describe('the bar after a command the player actually issued', () => {
   it('says every unit\'s new health the frame after a fight between three neighbours', () => {

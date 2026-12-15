@@ -4320,44 +4320,52 @@ export function markerPin(taper: number, sides = 6): BufferGeometry {
 }
 
 /**
- * The fill runs from x=0 to x=1. The fittings sit outside that span so
- * neither end hides the last point of health. Both shapes are shared by
- * every unit, including moving units.
+ * Match the board's broad strokes with two shared, matte strips. Only the
+ * fill scales with health. Its ends stay inside [0, 1] so even one HP shows.
  */
 export function healthBarGeometry(backColor: number) {
+  type Section = [x: number, low: number, high: number];
   const positions: number[] = [];
   const colors: number[] = [];
+  const triangles: number[] = [];
   const color = new Color();
-  function panel(points: [number, number][], top: number, bottom = top) {
-    for (let i = 2; i < points.length; i++) {
-      for (const [x, y] of [points[0]!, points[i - 1]!, points[i]!]) {
-        positions.push(x, y, 0);
-        color.setHex(y > 0 ? top : bottom);
+  function stroke(profile: Section[], lower: number, upper = lower) {
+    for (const [i, [x, low, high]] of profile.entries()) {
+      const v = positions.length / 3;
+      positions.push(x, low, 0, x, high, 0);
+      for (const tint of [lower, upper]) {
+        color.setHex(tint);
         colors.push(color.r, color.g, color.b);
       }
+      if (i) triangles.push(v - 2, v, v - 1, v - 1, v, v + 1);
     }
   }
   function finish() {
     const mesh = new BufferGeometry();
     mesh.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
     mesh.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
-    positions.length = colors.length = 0;
+    mesh.setIndex(triangles);
+    positions.length = colors.length = triangles.length = 0;
     return mesh;
   }
 
-  // A dark outline, a narrow brass lip and a recessed channel.
-  const ink = 0x241a23;
-  panel([[-0.11, 0], [-0.046, -0.5], [1.046, -0.5], [1.11, 0], [1.046, 0.5], [-0.046, 0.5]], ink);
-  panel([[-0.041, -0.38], [1.041, -0.38], [1.041, 0.38], [-0.041, 0.38]], 0xffe4ac, 0xb68548);
-  panel([[-0.019, -0.29], [1.019, -0.29], [1.019, 0.29], [-0.019, 0.29]], backColor);
-  for (const x of [-0.048, 1.048]) {
-    panel([[x - 0.062, 0], [x, -0.5], [x + 0.062, 0], [x, 0.5]], ink);
-    panel([[x - 0.035, 0], [x, -0.29], [x + 0.035, 0], [x, 0.29]], 0xffefbc, 0xd9a45b);
-  }
+  stroke([
+    [-.056, -.18, .14], [-.042, -.38, .34], [0, -.46, .45], [.16, -.49, .47],
+    [.41, -.47, .45], [.63, -.5, .48], [.93, -.46, .48], [1.01, -.45, .43],
+    [1.045, -.33, .36], [1.061, -.07, .12],
+  ], 0x272028, 0x30282a);
+  stroke([
+    [0, -.17, .2], [.02, -.235, .25], [.28, -.24, .275],
+    [.65, -.235, .28], [.98, -.22, .26], [1, -.17, .18],
+  ], backColor);
   const frame = finish();
 
-  // The material supplies the health color. Shade the lower edge.
-  panel([[0, -0.265], [1, -0.265], [1, 0.265], [0, 0.265]], 0xffffff, 0xc7bdbc);
+  // A little sun along the upper edge and a cooler wash at the bottom.
+  stroke([
+    [0, -.19, .21], [.02, -.27, .3], [.23, -.29, .31], [.58, -.26, .33],
+    [.81, -.28, .32], [.98, -.25, .3], [1, -.19, .21],
+  ], 0xc6ced6, 0xfffae9);
+  stroke([[.04, .18, .2], [.16, .14, .32], [.47, .25, .29], [.63, .28, .29]], 0xffffff);
   const fill = finish();
   return { frame, fill };
 }
