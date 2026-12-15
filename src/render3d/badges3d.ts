@@ -2164,62 +2164,30 @@ export class TileIcons {
 }
 
 /**
- * The flags that put a badge disc in the *late* pass without giving up any of
- * the properties that make it a thing in the diorama.
- *
- * Exported because it is the one part of the material a test can hold still —
- * the material itself needs a canvas — and because every one of these four is
- * load-bearing, in a way that is invisible the moment they drift apart:
- *
- *   `transparent`  puts the disc in the pass three sorts by `renderOrder`. That
- *                  is the only place a `renderOrder` means anything, and it is
- *                  what lets a badge be drawn *after* the hover and selection
- *                  rings (see `RENDER_ORDER`), which are depth-ignoring decals
- *                  and used to paint straight over the tags.
- *   `alphaTest`    kept, and kept at the same cutoff: the cutout is what makes
- *                  the roundel's edge crisp instead of a fringe, and it is why a
- *                  blended disc still sorts sanely against its neighbours —
- *                  every pixel that survives is fully opaque.
- *   `depthTest`    on, unchanged. A unit hidden behind a mountain must have its
- *                  badge hidden behind the same mountain, or the board grows a
- *                  field of markers floating over a ridge with nothing under
- *                  them. This is the property the `onTop` treatment would have
- *                  cost, and the reason badges do not take it.
- *   `depthWrite`   on, so two badges overlapping resolve by depth rather than by
- *                  the order their buckets happened to be collected in.
+ * Draw badges after selection marks. Keep depth testing and writing so
+ * mountains can hide badges and the nearer badge wins when two overlap.
+ * Barbarian badges have no inner trim to cover a stepped edge. Blend the
+ * atlas edge over the rim and discard empty pixels before they write depth.
  */
-export function badgeDiscFlags(): {
+export function badgeDiscFlags(wild = false): {
   transparent: boolean;
   alphaTest: number;
+  alphaToCoverage: boolean;
   depthTest: boolean;
   depthWrite: boolean;
 } {
-  return { transparent: true, alphaTest: BADGE.alphaTest, depthTest: true, depthWrite: true };
+  return {
+    transparent: true,
+    alphaTest: wild ? 0.01 : BADGE.alphaTest,
+    alphaToCoverage: !wild && !!VIEW3D.visualTest.northStar && VIEW3D.visualTest.pins.smooth,
+    depthTest: true,
+    depthWrite: true,
+  };
 }
 
 /**
- * The built atlas: the drawings, printed twice.
- *
- * One texture and one material for every badge a *nation* flies, whatever class
- * or seat, and a second pair for the wild — same twenty cells, same layout, same
- * quads, printed on the wild's red in bone (`wildBadgeStyle`). Two
- * textures rather than one because a printed bucket cannot be tinted: an atlas
- * material carries the ink in its own pixels, and `InstanceCollector` refuses a
- * per-instance colour on a textured bucket precisely so that nothing can grey
- * out a roundel by accident (see `Bucket.material` in `instances.ts`). So the
- * only place a second ink can come from is a second print.
- *
- * It costs one more 512 × 384 canvas and one more draw call on a board that has
- * barbarians on screen, and nothing at all on one that has not — the wild's
- * bucket exists only when a visible barbarian needs a badge.
- *
- * Unlit and alpha-tested rather than blended, for the same reason the unit
- * billboards are (see `sprites3d.ts`): a cutout writes depth and sorts with
- * everything else, where a genuinely translucent quad would bring a sorting
- * problem for every pair of units standing near each other. It is flagged
- * `transparent` all the same — not for blending, which the alpha test has
- * already decided, but to reach the pass where a draw order exists at all. See
- * `badgeDiscFlags`.
+ * Both atlases share the same layout. Textured instances cannot be tinted,
+ * so barbarian badges need their own print with light ink on red.
  */
 export class UnitBadges {
   private readonly texture: CanvasTexture;
@@ -2240,7 +2208,7 @@ export class UnitBadges {
     this.texture = texture;
     this.wildTexture = wildTexture;
     this.material = UnitBadges.discMaterial(texture);
-    this.wildMaterial = UnitBadges.discMaterial(wildTexture);
+    this.wildMaterial = UnitBadges.discMaterial(wildTexture, true);
     this.spentMaterial = UnitBadges.discMaterial(texture);
     this.spentMaterial.opacity = BADGE.spentOpacity;
     this.spentMaterial.alphaTest *= BADGE.spentOpacity;
@@ -2250,14 +2218,10 @@ export class UnitBadges {
     this.spentMaterial.depthWrite = false;
   }
 
-  private static discMaterial(map: CanvasTexture): MeshBasicMaterial {
+  private static discMaterial(map: CanvasTexture, wild = false): MeshBasicMaterial {
     return new MeshBasicMaterial({
       map,
-      ...badgeDiscFlags(),
-      // The cutout's edge is smoothed by the frame's multisampling (the user,
-      // 2026-11-13: "i can see individual pixels"). An alpha test alone gives a
-      // hard, stepped edge; alpha to coverage lets each sample decide.
-      alphaToCoverage: !!VIEW3D.visualTest.northStar && VIEW3D.visualTest.pins.smooth,
+      ...badgeDiscFlags(wild),
       // The camera is fixed in front of every badge, but a quad that vanished
       // because it ended up back-facing is a costly bug for two pixels of save.
       side: DoubleSide,

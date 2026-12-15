@@ -519,27 +519,23 @@ describe('the badge atlas layout', () => {
     expect(cssHex(0xffffff)).toBe('#ffffff');
   });
 
-  /**
-   * The four flags on the disc material, which the atlas itself cannot be asked
-   * for off a browser.
-   *
-   * `transparent` is the one that looks wrong and is not: nothing about a badge
-   * blends, but a `renderOrder` only means anything in the pass three sorts by
-   * it, and a badge that cannot claim an order is a badge the selection ring
-   * paints over. The alpha test is what keeps that honest — every pixel that
-   * survives it is fully opaque — and the two depth flags are the whole of
-   * "a thing standing in the diorama", so a mountain still hides a badge.
-   */
-  it('puts the disc in the sorted pass without giving up the cutout or the depth', () => {
+  it('keeps the normal cutoff and multisampling settings on nation badges', () => {
     expect(badgeDiscFlags()).toEqual({
       transparent: true,
       alphaTest: BADGE.alphaTest,
+      alphaToCoverage: !!VIEW3D.visualTest.northStar && VIEW3D.visualTest.pins.smooth,
       depthTest: true,
       depthWrite: true,
     });
-    // A cutout, not a fade: a cutoff of zero would keep every antialiased pixel
-    // of the roundel's edge and put the sorting problem back.
     expect(BADGE.alphaTest).toBeGreaterThan(0);
+  });
+
+  it('blends the exposed barbarian disc edge while keeping depth and draw order', () => {
+    expect(badgeDiscFlags(true)).toEqual({
+      ...badgeDiscFlags(),
+      alphaTest: 0.01,
+      alphaToCoverage: false,
+    });
   });
 });
 
