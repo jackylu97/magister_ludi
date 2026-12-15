@@ -38,9 +38,9 @@ const standard = {
     'M1.7 1.3L8.5 6L8 10L13.3 21.6L10.4 23L4.9 11.2L1.9 9.3ZM22.3 1.3L22.1 9.3L19.1 11.2L15 20L13.1 15.5L16 10L15.5 6Z',
   ),
   // The first two ranks retain the internal keys of the old Archer and Bowman.
-  ranged: cut('A round stone and a broad sling',
-    dot(12, 6, 4.6),
-    'M.5 5.5L4.2 6.6L8.7 13H15.3L19.8 6.6L23.5 5.5L18.4 17.3L13.7 19.2V23H10.3V19.2L5.6 17.3ZM7.8 15L10 17L16.4 15Z',
+  ranged: cut('A polished stone in a diagonal sling',
+    dot(16.2, 6.7, 6) + 'M12.3 7.1Q12.9 3.5 17.3 3.9Z',
+    'M7.9 4.4Q6.3 12.5 17 14.3Q20.1 14.3 22.3 12.7Q20.2 18.6 13 18.7L6 23L3.7 21L9.3 16.3L7.1 14L2.7 19.3L.6 17L4.2 10.8Q4.8 6.1 7.9 4.4Z',
   ),
   compositeBowman: cut('A recurved bow with two curled tips',
     'M5 .7Q12 3 11 6.6L8.6 12L11 17.4Q12 21 5 23.3Q7.8 19.7 6 17.6L2.8 12L6 6.4Q7.8 4.3 5 .7Z',
