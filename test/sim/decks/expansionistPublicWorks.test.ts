@@ -183,14 +183,16 @@ describe('the Expansionist batch E11: the rows', () => {
 
 
 describe('the Expansionist batch E11: the public works', () => {
-  it('marks exactly the seven public works, and no wonder, empire building, Lighthouse or Workshop', () => {
-    // The House of Fire is the Khmer unique public work.
+  it('marks exactly the eight public works, and no wonder, empire building, Lighthouse or Workshop', () => {
+    // The House of Fire is the Khmer unique public work. The Garden joined
+    // the list on 2026-12-15 by the user's ruling.
     expect(BUILDING_IDS.filter(isPublicWork)).toEqual([
       'houseOfFire',
       'granary',
       'aqueduct',
       'watermill',
       'harbour',
+      'garden',
       'publicBath',
       'cistern',
     ]);

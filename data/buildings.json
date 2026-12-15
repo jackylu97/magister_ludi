@@ -1886,6 +1886,7 @@
       "name": "Garden",
       "category": "culture",
       "size": "medium",
+      "publicWork": true,
       "food": 0,
       "production": 0,
       "gold": 0,

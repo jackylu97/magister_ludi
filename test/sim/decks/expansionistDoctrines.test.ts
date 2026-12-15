@@ -1059,7 +1059,7 @@ describe('The Curator of Waters (batch DT6)', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
     hold(state, 'theCuratorOfWaters');
-    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'publicBath', 'cistern']) {
+    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'garden', 'publicBath', 'cistern']) {
       expect(curatorPercent(state, city, { kind: 'building', id }), id).toBe(50);
     }
     expect(curatorPercent(state, city, { kind: 'building', id: 'monument' })).toBe(0);
@@ -1085,7 +1085,7 @@ describe('The Curator of Waters (batch DT6)', () => {
     const open = scoreEffects([bonus], valueContext(state, seat(state)));
     expect(open).toBeGreaterThan(0);
     expect(open).toBeLessThan(scoreEffects([every], valueContext(state, seat(state))));
-    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'publicBath', 'cistern']) {
+    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'garden', 'publicBath', 'cistern']) {
       addBuilding(state, city, id as never);
     }
     bumpRevision(state);
@@ -1579,20 +1579,20 @@ describe('The Hydraulic Empire (batch DT13)', () => {
   });
 
 
-  it('reaches six at most, because there are six public works', () => {
+  it('reaches seven at most, because a town can hold seven public works', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
     wet(state, city, 5, 4);
     const before = hexPays(state, city, 5, 4);
-    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'publicBath', 'cistern']) {
+    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'garden', 'publicBath', 'cistern']) {
       addBuilding(state, city, id as never);
     }
     bumpRevision(state);
     hold(state, 'theHydraulicEmpire');
     expect(hexPays(state, city, 5, 4)).toEqual({
       ...before,
-      food: before.food + 6,
-      production: before.production + 6,
+      food: before.food + 7,
+      production: before.production + 7,
     });
   });
 });
