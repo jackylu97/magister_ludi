@@ -53,36 +53,15 @@
  * ----------------------------------
  * Hard rule 7. Plain words a first-time player already owns; no identifier ever
  * reaches the screen; a number appears only where the number *is* the rule.
- * There is one such number: how many beads open the Magnum Opus. It is read from
- * `data/beads.json` (`BEAD_THRESHOLD` below) and written in words by
- * `numberWords` (`numberWords.ts`), never typed into the copy. Every string a
+ * The copy names no bead count: since 2026-12-15 beads have no cap and
+ * Projection asks for none. Every string a
  * player reads is in the two tables at the top of this file, so the copy can be
  * edited without reading a line of the machinery. `test/ui/guideCopy.test.ts`
- * checks that no line names a retired system and that the bead count comes from
- * data.
+ * checks that no line names a retired system and that no bead count is typed
+ * into the copy.
  */
 
-import beadsJson from '../../data/beads.json';
-import { numberWords } from './numberWords';
 import './tutorial.css';
-
-// --- the figures -------------------------------------------------------------
-
-/**
- * How many beads an empire must hold before it may begin the Magnum Opus.
- *
- * This is the same `rules.threshold` row that `BEAD_RULES.threshold` reads in
- * `src/sim/beadData.ts`, and the simulation's build check enforces it. It is read
- * from the data file directly because this module imports nothing from
- * `src/sim/` (pinned in `test/ui/tutorial.test.ts`). Reading one number from a
- * data file cannot change the game, which is what that pin protects. The
- * pamphlet reads the figure through here too, and `test/ui/guideCopy.test.ts`
- * checks it against `BEAD_RULES.threshold`.
- */
-export const BEAD_THRESHOLD: number = beadsJson.rules.threshold;
-
-/** "seven beads": the threshold as the copy says it. */
-const THRESHOLD_BEADS = `${numberWords(BEAD_THRESHOLD)} beads`;
 
 // --- the tables --------------------------------------------------------------
 
@@ -374,8 +353,7 @@ export const TIPS: readonly TutorialTip[] = [
     ],
   },
   // The bead rule as it stands since batch Q1 (`docs/beads.md`, `docs/wager.md`):
-  // a bead comes from a wager kept or from a grant, and from nothing else. The
-  // threshold is read from data (`THRESHOLD_BEADS`), never typed here.
+  // a bead comes from a wager's marks or from a grant, and from nothing else.
   {
     id: 'beads',
     triggers: ['event:bead', 'event:ageOpened'],
@@ -383,12 +361,12 @@ export const TIPS: readonly TutorialTip[] = [
       {
         title: 'The Bead Race',
         body:
-          `Beads open the way to victory. Hold ${THRESHOLD_BEADS} and you may begin the Magnum Opus, the game's final great work, and whoever finishes it wins. Every empire's beads are public, on the Abacus.`,
+          'Beads help you win. Each bead you hold adds to the points you make for the Great Work, the last work of the game. Complete it and hold its Projection, and you win. Every empire\'s beads are public, on the Abacus.',
       },
       {
         title: 'The wager',
         body:
-          'Most beads come from milestones. Each age offers goals for your empire. Choose a goal and a target. Reach the target during that age to earn its beads.',
+          'Most beads come from wagers. Each age offers goals for your empire. Choose a goal. Each mark you pass on it during that age earns a bead.',
       },
       {
         title: 'Other beads',

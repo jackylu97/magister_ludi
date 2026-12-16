@@ -334,11 +334,11 @@ export function draftGlance(state: GameState, player: Player): DraftGlance {
   };
 }
 
-/** The age wager: how many of this age's bars the seat has met. */
+/** The age wager: how many of the three marks the seat has reached, on the score in Age I and on its chosen wager later. */
 export function wagerGlance(state: GameState, playerId: number): WagerGlance {
   const offer = milestoneOffer(state, playerId);
   if (!offer) return { dealt: 0, met: 0 };
-  return { dealt: offer.age === 1 ? 3 : 1, met: offer.reached.length };
+  return { dealt: 3, met: offer.reached.length };
 }
 
 /**

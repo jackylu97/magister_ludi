@@ -62,6 +62,8 @@ export interface TacticalRoleWeights {
 export interface AiConfig {
   greatWork: {
     upkeepReserveTurns: number;
+    /** The bot keeps research and science for beads while it holds fewer than this. Projection itself needs none. */
+    beadsWanted: number;
     missingBeadsScienceCost: number;
     productionOpportunityCost: number;
     switchMargin: number;

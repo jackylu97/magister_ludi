@@ -196,13 +196,13 @@ export const SHELF_INTROS: Partial<Record<CompendiumSectionId, CompendiumEntry>>
     'Each entry below gives how often a Triumph may be earned, how much renown it pays, and which family of great people that renown counts toward.',
   ]),
   bead: lead('bead', 'About beads', '◉', [
-    'Earn beads by reaching wager milestones or completing a technology or building that grants one.',
-    'Enough beads unlock the Magnum Opus. The empire that completes it wins and receives the golden bead.',
-    'A bead belongs to a family that sets its colour. All families count equally toward the Magnum Opus.',
+    'Earn beads by passing the marks of a wager, or by completing a technology or building that grants one.',
+    'Each bead you hold adds to the points you make for the Great Work. You can hold any number of beads.',
+    'A bead belongs to a family that sets its colour. All families count equally.',
   ]),
   wager: lead('wager', 'About wagers', '◈', [
-    'In the first age, reach score milestones to earn beads. In later ages, choose an offered goal and its low, middle or high milestone.',
-    'A higher milestone awards more beads. The reward arrives when you reach the chosen milestone. Missing it carries no penalty.',
+    'In the first age, pass the marks on your score to earn beads. In later ages, choose one of the offered goals.',
+    'Each mark you pass on your goal during the age earns a bead, at the moment you pass it. Missing a mark carries no penalty.',
     'Targets use the calibration selected when the game starts. Some goals measure current strength; others count progress during the age.',
   ]),
   leader: lead('leader', 'About leaders', '♛', [

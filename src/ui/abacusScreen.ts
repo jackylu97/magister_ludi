@@ -52,7 +52,7 @@
  */
 
 import { type AbacusPlayer, AbacusStage, type FamilyId, cssHex } from '../render3d/abacus3d';
-import { BEAD_RULES, type BeadFamily } from '../sim/beadData';
+import type { BeadFamily } from '../sim/beadData';
 import { greatWorkProgress } from '../sim/greatWork';
 import { GREAT_WORK } from '../sim/greatWorkData';
 import type { EarnedBead, GameState } from '../sim/state';
@@ -128,7 +128,6 @@ export interface WorkBand {
 export interface AbacusPageReading {
   line: string;
   beads: number;
-  threshold: number;
   /** The claimed or first-age panel first, then the small ones. */
   panels: WagerPanelModel[];
   /** The seat still owes this age a claim, so the page shows the door to the offer. */
@@ -163,13 +162,13 @@ export function pastAges(state: GameState, seat: number): PastAge[] {
     }
     const pick = entry?.pick;
     if (!pick) continue;
-    const kept = entry.reached.some((row) => row.mark === pick.mark);
+    const passed = entry.reached.length;
     out.push({
       age,
       name: wagerMetricText(pick.metric).name,
-      beads: kept ? pick.mark + 1 : 0,
+      beads: passed,
       beadInk: abacusBeadInk(MILESTONE_RULES.families[pick.metric] as BeadFamily),
-      result: kept ? '' : 'missed',
+      result: passed === 0 ? 'missed' : `${PASSED_WORDS[Math.min(3, passed)]} of three`,
     });
   }
   return out;
@@ -184,7 +183,6 @@ export function abacusPageReading(state: GameState, seat: number): AbacusPageRea
   return {
     line: wagerHeadLine(state),
     beads: beadsTowardThreshold(playerById(state, seat)?.beads ?? []),
-    threshold: BEAD_RULES.threshold,
     panels,
     pickNeeded: milestonePickNeeded(state, seat),
     past: pastAges(state, seat),
@@ -299,7 +297,6 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
       const tally = element('div', `abacus-label is-tally${you ? ' is-you' : ''}`);
       tally.append(
         element('span', 'abacus-count', String(beadsTowardThreshold(row.beads))),
-        element('span', 'abacus-total', ` / ${BEAD_RULES.threshold}`),
       );
       layer.append(name, tally);
       return { name, tally };
@@ -434,7 +431,7 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
     const seat = game.seat();
     const reading = abacusPageReading(state, seat);
     if (options.line) options.line.textContent = reading.line;
-    if (options.beads) drawBeads(options.beads, reading.beads, reading.threshold);
+    if (options.beads) drawBeads(options.beads, reading.beads);
 
     body.replaceChildren();
     const large = reading.panels.filter((panel) => panel.size === 'large');

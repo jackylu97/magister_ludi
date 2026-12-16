@@ -483,6 +483,7 @@
     }
   },
   "greatWork": {
+    "beadsWanted": 7,
     "missingBeadsScienceCost": 2,
     "productionOpportunityCost": 0.25,
     "switchMargin": 1.1,

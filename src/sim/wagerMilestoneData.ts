@@ -46,7 +46,8 @@ export interface WagerAgeSeat {
   opening?: Record<WagerMetric, number>;
   closing?: { readings: Record<WagerMetric, number>; army: number; defeats: number; scoreLines: { label: string; count: number; value: number }[] };
   reached: { mark: WagerMark; turn: number }[];
-  pick?: { metric: WagerMetric; mark: WagerMark };
+  /** The track this seat chose for the age. Every mark it reaches on the track pays a bead. */
+  pick?: { metric: WagerMetric };
 }
 export interface WagerAgeRecord {
   age: WagerAge;

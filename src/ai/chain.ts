@@ -2321,7 +2321,10 @@ export interface BeadChain {
 export function beadChain(state: GameState, player: Player, ctx: ValueContext): BeadChain {
   const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
   const progress = greatWorkProgress(state, player.id);
-  const threshold = GREAT_WORK.projectionBeads;
+  // Projection needs no beads since 2026-12-15, so missing beads delay nothing.
+  // The bot still wants `greatWork.beadsWanted` of them, since each bead adds
+  // to the points it makes, and it values the ones it lacks below.
+  const threshold = Math.max(0, ctx.ai.greatWork.beadsWanted);
   const held = progress.beads;
   const needed = Math.max(0, threshold - held);
   const rate = beadRate(held, state.turn, horizon);
@@ -2348,23 +2351,23 @@ export function beadChain(state: GameState, player: Player, ctx: ValueContext): 
     + Math.max(0, rates.faithPerTurn ?? 0) * GREAT_WORK.pointsPerFaith;
   const fundingDelay = Math.ceil(points / Math.max(1, fundingRate));
   const delay = progress.projection ? Math.max(0, progress.projection.endsTurn - state.turn)
-    : Math.max(beadDelay, research.delay + fundingDelay) + GREAT_WORK.projectionTurns;
-  const rival = leadingRival(state, player, threshold, horizon, fundingRate);
+    : research.delay + fundingDelay + GREAT_WORK.projectionTurns;
+  const rival = leadingRival(state, player, 0, horizon, fundingRate);
   const raceHorizon = open ? rival?.close ?? Number.POSITIVE_INFINITY : horizon;
   const lost = rival !== null && rival.close < delay;
   const terms: ValueTerm[] = [
     { label: 'complete the Great Work and hold Projection', value: ctx.ai.weights.victory },
     open ? { label: 'the fifth age is open', value: 1, op: 'mul' }
-      : delayTerm(delay, ctx, 'research, funding, beads and Projection'),
+      : delayTerm(delay, ctx, 'research, funding and Projection'),
   ];
   if (needed > 0) {
     const fills = delayTerm(beadDelay, ctx, 'time to earn the missing beads');
-    terms.push({ label: `${needed} beads still needed`, value: ctx.ai.weights.bead * needed * fills.value,
+    terms.push({ label: `${needed} beads still wanted`, value: ctx.ai.weights.bead * needed * fills.value,
       parts: [{ label: 'value per bead', value: ctx.ai.weights.bead },
         { label: 'missing beads', value: needed, op: 'mul' }, fills] });
   }
   terms.push({ label: `${Math.round(points)} points at ${round(fundingRate)} per turn; `
-    + `${round(beadDelay)} turns for beads; ${GREAT_WORK.projectionTurns} turns for Projection`, value: 0 });
+    + `${GREAT_WORK.projectionTurns} turns for Projection`, value: 0 });
   if (lost) terms.push({ label: `${rival!.name} could finish in ${round(rival!.close)} turns. Its Projection may need to be stopped.`, value: 0 });
   const worth = foldTerms(terms);
   return { project: 'greatWork', threshold, held, needed, rate, beadDelay,

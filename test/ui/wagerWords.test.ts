@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { WAGER_METRICS, type WagerMark, wagerMetricIsCounted } from '../../src/sim/wagerMilestoneData';
+import { WAGER_METRICS, wagerMetricIsCounted } from '../../src/sim/wagerMilestoneData';
 import {
   HERMES_WORDS,
   WAGER_COUNTS_WORDS,
@@ -15,7 +15,6 @@ import {
   WAGER_REPLY_WORDS,
   WAGER_WHEN_WORDS,
   ageOnePassedLine,
-  hermesAnswerMoment,
   hermesLine,
   wagerReply,
 } from '../../src/ui/wagerWords';
@@ -38,14 +37,13 @@ describe('the replies', () => {
     expect(WAGER_METRICS).toHaveLength(13);
   });
 
-  it('has a line for one, two and three beads on every row, each its own', () => {
+  it('has three lines on every row, each its own, and replies with the middle one', () => {
+    // A wager is a choice of track since 2026-12-15, so the reply names no mark.
     for (const metric of WAGER_METRICS) {
       const row = WAGER_REPLY_WORDS[metric];
       expect(row, metric).toHaveLength(3);
-      for (const mark of [0, 1, 2] as WagerMark[]) {
-        expect(wagerReply(metric, mark).trim().length, `${metric} ${mark}`).toBeGreaterThan(0);
-      }
       expect(new Set(row).size, metric).toBe(3);
+      expect(wagerReply(metric), metric).toBe(row[1]);
     }
   });
 });
@@ -57,10 +55,9 @@ describe('Hermes', () => {
     }
   });
 
-  it('answers a claim by its strength', () => {
-    expect(hermesAnswerMoment(0)).toBe('afterOne');
-    expect(hermesAnswerMoment(1)).toBe('afterTwo');
-    expect(hermesAnswerMoment(2)).toBe('afterThree');
+  it('has one set of answers to a claim, whichever wager it names', () => {
+    expect(HERMES_WORDS.afterClaim.length).toBeGreaterThan(0);
+    expect(Object.keys(HERMES_WORDS)).not.toContain('afterThree');
   });
 
   it('chooses a line from the age and the seat alone, so a reload says the same', () => {

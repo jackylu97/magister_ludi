@@ -102,32 +102,35 @@ describe('the panels on the offer page', () => {
       expect(panel.markers).toEqual([]);
       expect(panel.pressable).toBe(true);
       expect(panel.milestones.map((m) => m.text)).toEqual(['100', '200', '300']);
-      expect(panel.milestones.map((m) => m.beads)).toEqual([1, 2, 3]);
+      // Each mark pays one bead (the user, 2026-12-15).
+      expect(panel.milestones.map((m) => m.beads)).toEqual([1, 1, 1]);
     }
     expect(JSON.stringify(state)).toBe(before);
   });
 
   it('shows a rival’s claim on that wager’s track alone, once it is made', () => {
     const state = board();
-    expect(applyCommand(state, { type: 'chooseWager', playerId: 1, index: 1, mark: 2, age: 2 }).ok).toBe(true);
+    expect(applyCommand(state, { type: 'chooseWager', playerId: 1, index: 1, age: 2 }).ok).toBe(true);
     const panels = wagerPanels(state, 0, { page: 'offer' });
-    expect(panels[1]!.markers.map((m) => m.label)).toEqual([`${seatName(state, 1)} · 300`]);
+    // The marker names the next mark the rival has not passed.
+    expect(panels[1]!.markers.map((m) => m.label)).toEqual([`${seatName(state, 1)} · 100`]);
     expect(panels[0]!.markers).toEqual([]);
     expect(panels[2]!.markers).toEqual([]);
   });
 
   it('dresses the pressed wager as chosen and puts the seat on its track before Confirm', () => {
     const state = board();
-    const panels = wagerPanels(state, 0, { page: 'offer', selected: { index: 0, mark: 1 } });
+    const panels = wagerPanels(state, 0, { page: 'offer', selected: { index: 0 } });
     expect(panels[0]!.dress).toBe('chosen');
-    expect(panels[0]!.milestones[1]!.mine).toBe(true);
-    expect(panels[0]!.markers.map((m) => [m.you, m.figure])).toEqual([[true, '200']]);
+    // The whole track is the seat's: every mark on it, and the marker at the next one.
+    expect(panels[0]!.milestones.every((m) => m.mine)).toBe(true);
+    expect(panels[0]!.markers.map((m) => [m.you, m.figure])).toEqual([[true, '100']]);
     expect(panels[1]!.dress).toBe('plain');
   });
 
   it('closes the other wagers once the seat has claimed, and nothing can be pressed', () => {
     const state = board();
-    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 2, mark: 1, age: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 2, age: 2 });
     const panels = wagerPanels(state, 0, { page: 'offer' });
     expect(panels.map((p) => p.dress)).toEqual(['closed', 'closed', 'chosen']);
     expect(panels.every((p) => !p.pressable)).toBe(true);
@@ -137,8 +140,8 @@ describe('the panels on the offer page', () => {
 describe('the panels on the Abacus page', () => {
   it('shows the claimed wager large with the seat’s fill, and the others small with no fill', () => {
     const state = board();
-    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 1, mark: 1, age: 2 });
-    applyCommand(state, { type: 'chooseWager', playerId: 1, index: 0, mark: 0, age: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 1, age: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 1, index: 0, age: 2 });
     const panels = wagerPanels(state, 0, { page: 'abacus' });
     expect(panels.map((p) => p.size)).toEqual(['small', 'large', 'small']);
     expect(panels[1]!.fill).not.toBeNull();
@@ -158,7 +161,7 @@ describe('the panels on the Abacus page', () => {
 
   it('shows a claim kept once its milestone is reached, with its tray emptied onto the rod', () => {
     const state = game([1, 2, 3]);
-    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 2, mark: 0, age: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 2, age: 2 });
     const claimed = wagerPanels(state, 0, { page: 'abacus' }).find((p) => p.size === 'large')!;
     expect(claimed.outcome).toBe('kept');
     expect(claimed.note).toContain(`Reached on turn ${state.turn}.`);
@@ -167,7 +170,7 @@ describe('the panels on the Abacus page', () => {
 
   it('shows a claim lost when the age closes short of it, and the claim cleared', () => {
     const state = game([1e6, 2e6, 3e6]);
-    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 2, mark: 2, age: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 2, age: 2 });
     closeMilestoneAge(state);
     const claimed = wagerPanels(state, 0, { page: 'abacus' }).find((p) => p.size === 'large')!;
     expect(claimed.outcome).toBe('lost');

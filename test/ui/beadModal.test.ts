@@ -112,15 +112,11 @@ describe('beadAwardFace', () => {
   });
 
   it('counts the rod as it now stands', () => {
-    expect(beadAwardFace(news(), 1).tally).toBe(`3 of ${BEAD_RULES.threshold} beads`);
-    expect(beadAwardFace(news({ rod: rod(1) }), 1).tally).toBe(
-      `1 of ${BEAD_RULES.threshold} beads`,
-    );
+    expect(beadAwardFace(news(), 1).tally).toBe('3 beads');
+    expect(beadAwardFace(news({ rod: rod(1) }), 1).tally).toBe('1 bead');
     // Against the threshold, not against the rod's length: the golden slot is
     // not one of the beads the threshold asks for.
-    expect(beadAwardFace(news({ rod: rod(BEAD_RULES.threshold) }), 1).tally).toBe(
-      `${BEAD_RULES.threshold} of ${BEAD_RULES.threshold} beads`,
-    );
+    expect(beadAwardFace(news({ rod: rod(BEAD_RULES.threshold) }), 1).tally).toBe(`${BEAD_RULES.threshold} beads`);
   });
 
   it('lands the arriving bead on the slot the bead just took', () => {
@@ -156,7 +152,7 @@ describe('beadAwardFace', () => {
     const face = beadAwardFace(news(), 1, { still: true });
     expect(face.arriving).toBeNull();
     expect(face.slots.filter((slot) => slot.kind === 'bead')).toHaveLength(3);
-    expect(face.tally).toBe(`3 of ${BEAD_RULES.threshold} beads`);
+    expect(face.tally).toBe('3 beads');
   });
 
   it('counts a winner’s rod without the golden bead, and draws the golden slot filled', () => {
@@ -178,7 +174,7 @@ describe('beadAwardFace', () => {
       }),
       1,
     );
-    expect(face.tally).toBe(`${BEAD_RULES.threshold} of ${BEAD_RULES.threshold} beads`);
+    expect(face.tally).toBe(`${BEAD_RULES.threshold} beads`);
     expect(face.slots).toHaveLength(BEAD_RULES.threshold + 1);
     expect(face.slots[BEAD_RULES.threshold]).toEqual({
       kind: 'golden',

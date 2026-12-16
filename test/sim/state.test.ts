@@ -704,7 +704,7 @@ describe("the research queue field", () => {
   it('uses the current save schema version', () => {
     // 280: the Orrery's mountain doubles only its percentage (the ruling of
     // 2026-12-03, after 279 shipped).
-    expect(SCHEMA_VERSION).toBe(280);
+    expect(SCHEMA_VERSION).toBe(281);
   });
 });
 

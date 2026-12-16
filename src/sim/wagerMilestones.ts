@@ -82,20 +82,26 @@ export function routeYieldSum(state: GameState, playerId: number): ReturnType<ty
 }
 
 /**
- * One seat's claim in the current age: the wager and the milestone it chose,
- * its own figure for that milestone, and where it stands now.
+ * One seat's claim in the current age: the track it chose, the next mark it
+ * has not reached on that track, and where it stands now. Since 2026-12-15 a
+ * seat chooses a track only, and each mark it reaches pays one bead.
  */
 export interface WagerClaim {
   playerId: number;
   metric: WagerMetric;
   /** The claimed wager's place in the age's offer (the score is last). */
   index: number;
+  /** The next mark the seat has not reached, or the highest mark when it has reached all three. */
   mark: WagerMark;
-  /** The claimed milestone, from the seat's own marks (a human's can be higher). */
+  /** That mark's figure, from the seat's own marks (a human's can be higher). */
   figure: number;
+  /** The seat's three marks on the track. */
+  marks: WagerMarks;
+  /** How many of the three marks the seat has reached. Each one paid a bead. */
+  reached: number;
   /** The seat's reading of the wager now, or at the close once the age has closed. */
   now: number;
-  /** The turn the seat reached its milestone, or null while it has not. */
+  /** The turn the seat reached its third mark, or null while it has not. */
   reachedTurn: number | null;
 }
 
@@ -127,10 +133,12 @@ export function wagerClaims(state: GameState): WagerClaim[] {
       playerId: player.id,
       metric: pick.metric,
       index,
-      mark: pick.mark,
-      figure: option.marks[pick.mark],
+      mark: Math.min(2, seat.reached.length) as WagerMark,
+      figure: option.marks[Math.min(2, seat.reached.length) as WagerMark],
+      marks: option.marks,
+      reached: seat.reached.length,
       now: option.now,
-      reachedTurn: seat.reached.find((entry) => entry.mark === pick.mark)?.turn ?? null,
+      reachedTurn: seat.reached.find((entry) => entry.mark === 2)?.turn ?? null,
     });
   }
   return claims;
@@ -158,16 +166,15 @@ export function milestonePickNeeded(state: GameState, playerId: number): boolean
   const seat = currentWagerSeat(state, playerId);
   return state.wagerBook?.setup.mode === 'calibrated' && !!age && age.closed === undefined && age.age > 1 && !!seat && !seat.pick;
 }
-export function pickMilestoneError(state: GameState, playerId: number, index: number, mark?: number, offeredAge?: number): string | null {
+export function pickMilestoneError(state: GameState, playerId: number, index: number, offeredAge?: number): string | null {
   if (!milestonePickNeeded(state, playerId)) return 'This seat has no wager to choose.';
   if (offeredAge !== currentWagerAge(state)?.age) return 'This wager offer has expired.';
   if (!Number.isInteger(index) || index < 0 || index > 2) return 'Choose one of the offered wagers.';
-  if (mark !== 0 && mark !== 1 && mark !== 2) return 'Choose a low, middle or high mark.';
   return null;
 }
-export function pickMilestone(state: GameState, playerId: number, index: number, mark: WagerMark): void {
+export function pickMilestone(state: GameState, playerId: number, index: number): void {
   const age = currentWagerAge(state)!;
-  currentWagerSeat(state, playerId)!.pick = { metric: age.dealt[index] ?? 'score', mark };
+  currentWagerSeat(state, playerId)!.pick = { metric: age.dealt[index] ?? 'score' };
 }
 export function payMilestones(state: GameState, pay: (playerId: number, metric: WagerMetric, mark: WagerMark, beads: number) => void): void {
   const age = currentWagerAge(state);
@@ -176,14 +183,13 @@ export function payMilestones(state: GameState, pay: (playerId: number, metric: 
     if (player.eliminated) continue;
     const seat = currentWagerSeat(state, player.id)!;
     const metric = age.age === 1 ? 'score' : seat.pick?.metric;
-    if (!metric || seat.reached.length === (age.age === 1 ? 3 : 1)) continue;
+    if (!metric || seat.reached.length === 3) continue;
     const value = wagerMetricNow(state, player.id, metric);
     const marks = marksFor(state, player.id, metric);
     for (const mark of [0, 1, 2] as const) {
-      if (age.age > 1 && seat.pick?.mark !== mark) continue;
       if (value < marks[mark] || seat.reached.some((entry) => entry.mark === mark)) continue;
       seat.reached.push({ mark, turn: state.turn });
-      pay(player.id, metric, mark, age.age === 1 ? 1 : mark + 1);
+      pay(player.id, metric, mark, 1);
     }
   }
 }

@@ -1,5 +1,4 @@
 import { greatWorkOpen } from './greatWorkGate';
-import { GREAT_WORK } from './greatWorkData';
 /** Award current bead grants and advance the world-age clock. */
 
 import {
@@ -46,8 +45,9 @@ export function beadGrantedForTown(state: GameState, id: BeadCardId, playerId: n
 /**
  * Pay one bead, or refuse and return `null`.
  *
- * It refuses a seat at the cap (`GREAT_WORK.maximumBeads`, seven), a row the
- * seat already holds that does not repeat, and, when `cityId` is given, a row
+ * A seat may hold any number of beads (the user's ruling of 2026-12-15). It
+ * refuses a row the seat already holds that does not repeat, and, when
+ * `cityId` is given, a row
  * this seat was already paid for that town. The town is written on the claim,
  * which is the whole record of "once for each town".
  */
@@ -59,7 +59,7 @@ export function awardBead(
   cityId?: number,
 ): BeadAward | null {
   const player = playerById(state, playerId);
-  if (!player || player.barbarian || player.beads.length >= GREAT_WORK.maximumBeads) return null;
+  if (!player || player.barbarian) return null;
   const { kind, def } = anyBeadDef(id);
   const repeats = def.repeatable === true;
   const held = beadGrantedTo(state, id, playerId);

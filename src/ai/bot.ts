@@ -459,7 +459,6 @@ import { fullMovement, sleepError, unitOfferedForOrders } from '../sim/units';
 import { isExploredBy, isVisibleTo } from '../sim/visibility';
 import { greatWorkChoice, greatWorkFunding, greatWorkResearch, greatWorkSpending, projectionWar, projectionDefence } from './greatWork';
 import { greatWorkOpen, greatWorkYield } from '../sim/greatWork';
-import { GREAT_WORK } from '../sim/greatWorkData';
 import { atWar } from '../sim/wars';
 import { lossTurnsCounted } from '../sim/warLosses';
 import { type TurnBlocker, firstBlocker } from '../ui/turnBlockers';
@@ -2115,8 +2114,8 @@ function askPhase(
 ): BotDecision | null {
   switch (phase) {
     case 'research': {
-      if (greatWorkOpen(state) && player.beads.length < GREAT_WORK.projectionBeads) {
-        return ask('greatWorkResearch', () => greatWorkResearch(state, player));
+      if (greatWorkOpen(state) && player.beads.length < aiFor(player).greatWork.beadsWanted) {
+        return ask('greatWorkResearch', () => greatWorkResearch(state, player, aiFor(player)));
       }
       if (player.researching === null) {
         const chosen = ask('blocker:research', () => researchCommand(state, player.id, sitting));
@@ -2408,17 +2407,17 @@ function answerBlocker(
   }
 }
 
-/** Choose the current milestone with the best forecast at the selected reward mark. */
+/** Choose the wager track whose forecast reaches the most marks. */
 function wagerDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision | null {
   if (milestonePickNeeded(state, player.id)) {
     const offer = milestoneOffer(state, player.id)!;
     const choices = appraiseMilestoneWagers(state, player.id, seatContext(state, player, sitting).ai.wager, offer);
     const best = choices[0]!;
-    return { kind: 'draft', command: { type: 'chooseWager', playerId: player.id, index: best.index, mark: best.mark, age: offer.age },
-      subject: seatName(state, player.id), summary: `Choose ${wagerMetricText(best.metric).name} at ${round1(best.goal)}. The forecast is ${round1(best.projected)}.`,
+    return { kind: 'draft', command: { type: 'chooseWager', playerId: player.id, index: best.index, age: offer.age },
+      subject: seatName(state, player.id), summary: `Choose ${wagerMetricText(best.metric).name}. The forecast is ${round1(best.projected)}, which reaches ${best.beads} of its 3 marks.`,
       candidates: choices.map((choice) => ({
-        label: `${wagerMetricText(choice.metric).name} at ${round1(choice.goal)}`, score: choice.score, chosen: choice === best,
-        terms: [{ label: `Forecast ${round1(choice.projected)} from ${round1(choice.now)} now. Mark pays ${choice.mark + 1}.`, value: choice.score }],
+        label: wagerMetricText(choice.metric).name, score: choice.score, chosen: choice === best,
+        terms: [{ label: `Forecast ${round1(choice.projected)} from ${round1(choice.now)} now. It reaches ${choice.beads} marks, and the next is ${round1(choice.goal)}.`, value: choice.score }],
       })),
     };
   }
@@ -4710,9 +4709,9 @@ function researchCommand(
 ): BotDecision | null {
   const player = playerById(state, playerId);
   if (!player) return null;
-  const workResearch = greatWorkResearch(state, player);
+  const workResearch = greatWorkResearch(state, player, aiFor(player));
   if (workResearch !== null) return workResearch;
-  if (greatWorkOpen(state) && player.beads.length < GREAT_WORK.projectionBeads) return null;
+  if (greatWorkOpen(state) && player.beads.length < aiFor(player).greatWork.beadsWanted) return null;
   const table = techGoalTable(state, player, sitting);
   const goal = table.goal;
   if (goal === null) return null;

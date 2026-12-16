@@ -28,7 +28,7 @@ export function greatWorkProgress(state: GameState, playerId: number) {
     totalPoints: GREAT_WORK.stagePoints * GREAT_WORK.stages.length,
     pendingBoons: stages - boons.length,
     boons: boons.map(boon => ({ ...boon })),
-    beads: Math.min(player?.beads.length ?? 0, GREAT_WORK.maximumBeads),
+    beads: player?.beads.length ?? 0,
     projection: player?.work?.projection ? { ...player.work.projection } : null,
   };
 }
@@ -40,6 +40,18 @@ function workOf(player: Player): GreatWorkProgress {
 export function greatWorkYield(item: QueueItem | null | undefined): WorkYield | undefined {
   return item?.kind === 'project' && projectDef(item.id).greatWork === true
     ? item.workYield ?? 'production' : undefined;
+}
+
+/**
+ * What a seat's beads add to the Great Work points it makes: a percentage for
+ * each bead it holds (`pointsPercentPerBead`, the user's ruling of 2026-12-15).
+ * It joins the same lists as a card's bonus, for a town's contribution and for
+ * a purchase, so the two cannot disagree. No beads gives no line.
+ */
+export function beadWorkBonus(state: GameState, playerId: number): { source: string; percent: number }[] {
+  const beads = playerById(state, playerId)?.beads.length ?? 0;
+  const percent = beads * GREAT_WORK.pointsPercentPerBead;
+  return percent > 0 ? [{ source: `Beads · ${beads}`, percent }] : [];
 }
 
 export interface WorkContributionLine {
@@ -65,7 +77,7 @@ export function explainGreatWorkContribution(
     } else {
       let percent = 0;
       let running = base;
-      for (const bonus of cardGreatWorkBonuses(state, city)) {
+      for (const bonus of [...beadWorkBonus(state, city.ownerId), ...cardGreatWorkBonuses(state, city)]) {
         percent += bonus.percent;
         const total = Math.max(0, Math.floor(base * (100 + percent) / 100));
         lines.push({ source: bonus.source, yield: selected, amount: 0, points: total - running });
@@ -96,7 +108,7 @@ function workPurchaseModifiers(currency: WorkCurrency, state?: GameState, player
   if (!state || !capital) return [];
   return [
     ...cardPurchaseRiders(state, capital.ownerId, 'greatWork', undefined, capital, undefined, currency),
-    ...cardGreatWorkBonuses(state, capital, currency).map(line => ({ source: line.source, extraBuyingPower: line.percent / 100 })),
+    ...[...beadWorkBonus(state, capital.ownerId), ...cardGreatWorkBonuses(state, capital, currency)].map(line => ({ source: line.source, extraBuyingPower: line.percent / 100 })),
     ...(currency === 'gold' ? buildingPurchaseDiscount(townShelf(state, capital)).map(line => ({ source: line.source, percent: line.amount })) : []),
   ];
 }
@@ -193,7 +205,6 @@ export function projectionError(state: GameState, playerId: number, cityId: numb
   const progress = greatWorkProgress(state, playerId);
   if (progress.stages < GREAT_WORK.stages.length) return 'Complete all Great Work stages before beginning Projection.';
   if (progress.pendingBoons > 0) return 'Choose each completed stage\'s boon before beginning Projection.';
-  if (progress.beads < GREAT_WORK.projectionBeads) return `Projection requires ${GREAT_WORK.projectionBeads} beads.`;
   if (player.work?.projection) return 'You already have a Projection in progress.';
   const book = state.closedBook;
   if (book && book.playerId !== playerId && state.turn < book.until && !player.techsResearched.includes(GREAT_WORK.openingTech)) {
@@ -262,7 +273,7 @@ export function canSeeCityQueue(state: GameState, playerId: number, city: City):
  *     taken again pays once, and a captor taking back its own first town is
  *     not paid for a rival's.
  *
- * The cap of seven is the beads system's (`awardBead`). The walk is the
+ * The walk is the
  * captor's `techsResearched`, which is an array, so a replay pays the same
  * beads in the same order.
  */

@@ -1,4 +1,4 @@
-/** Forecast milestone choices from the previous age's measured progress. */
+/** Forecast each wager track from the previous age's measured progress. One choice for each track. */
 import type { GameState } from '../sim/state';
 import { milestoneOffer } from '../sim/wagerMilestones';
 import { worldAgeCountdown } from '../sim/worldClock';
@@ -20,17 +20,16 @@ export function appraiseMilestoneWagers(
     const lastAge = previousSeat?.closing?.readings[m] ?? 0;
     const growth = flow ? lastAge : Math.max(0, lastAge - (previousSeat?.opening?.[m] ?? lastAge));
     const projected = option.now + growth * horizon / elapsed * ai.driftWeight;
-    return ([0, 1, 2] as const).map((mark) => {
-      const goal = option.marks[mark];
-      const share = Math.max(0, projected) / goal;
-      const score = share >= 1 ? mark + 1 : share;
-      return { index, mark, score, share, now: option.now, goal, metric: m, projected };
-    });
+    // A track pays one bead for each mark reached. The score is the marks the
+    // forecast reaches, plus the share of the way to the next one, so a track
+    // that almost reaches a mark beats one that is far from it.
+    const beads = option.marks.filter((mark) => projected >= mark).length;
+    const goal = option.marks[Math.min(2, beads)]!;
+    const floor = beads === 0 ? 0 : option.marks[beads - 1]!;
+    const share = beads === 3 ? 0 : Math.max(0, Math.min(1, (projected - floor) / (goal - floor)));
+    return [{ index, beads, score: beads + share, share, now: option.now, goal, metric: m, projected }];
   });
-  choices.sort((a, b) =>
-    b.score - a.score ||
-    Number(b.now >= b.goal) - Number(a.now >= a.goal) ||
-    b.share - a.share || a.index - b.index || a.mark - b.mark);
+  choices.sort((a, b) => b.score - a.score || b.share - a.share || a.index - b.index);
 
   return choices;
 }

@@ -37,12 +37,10 @@
  * The voice is `compendiumText.ts`'s
  * ----------------------------------
  * Hard rule 7, same as the tutorial: plain words a first-time player already
- * owns, no identifier on screen, and no digit in the prose. The one figure the
- * pamphlet names is how many beads open the Magnum Opus, because there the
- * number *is* the rule. It comes from `data/beads.json` through the tutorial's
- * `BEAD_THRESHOLD` and is written in words by `numberWords` (`numberWords.ts`),
- * so retuning the data rewrites the page. `test/ui/guideCopy.test.ts` checks that no page names
- * a retired system and that the bead count is not typed into the copy.
+ * owns, no identifier on screen, and no digit in the prose. The pamphlet names
+ * no bead count: since 2026-12-15 beads have no cap and Projection asks for
+ * none. `test/ui/guideCopy.test.ts` checks that no page names a retired system
+ * and that no bead count is typed into the copy.
  * A named thing the book has a page about is a keyword ref
  * (`[[kind:id|name]]`), printed through `setDescriptorText` so it comes out
  * bold and linked, never as brackets.
@@ -60,8 +58,7 @@
 
 import type { CompendiumEntry } from './compendium';
 import { setDescriptorText } from './keywords';
-import { numberWords } from './numberWords';
-import { BEAD_THRESHOLD, type TutorialStorage } from './tutorial';
+import type { TutorialStorage } from './tutorial';
 
 // --- the table ---------------------------------------------------------------
 
@@ -250,8 +247,8 @@ export const PAMPHLET_PAGES: readonly PamphletPage[] = [
     // The bead rule since batch Q1 (`docs/beads.md`): beads come from a wager
     // kept or from a grant, and the threshold is read from data, never typed.
     lines: [
-      `Hold ${numberWords(BEAD_THRESHOLD)} [[bead:about|beads]] to begin the Magnum Opus: meeting the goals each new age sets in its [[wager:about|wager]] earns them, and so do a few buildings and the last technology.`,
-      'Finishing that great work wins the game outright, whatever anybody else holds.',
+      'Each [[bead:about|bead]] adds to the points you make for the Great Work, and each mark you pass on the [[wager:about|wager]] of an age earns a bead.',
+      'Completing the Great Work and holding its Projection wins the game outright, whatever anybody else holds.',
     ],
   },
   {

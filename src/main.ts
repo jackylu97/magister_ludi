@@ -5385,9 +5385,9 @@ async function boot(initial: Game | null): Promise<void> {
     beads: requireElement('wager-beads'),
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
-    claim: (index, mark, age) => {
+    claim: (index, age) => {
       const seat = controls.localPlayerId();
-      const result = send({ type: 'chooseWager', playerId: seat, index, mark, age });
+      const result = send({ type: 'chooseWager', playerId: seat, index, age });
       if (!result.ok) controls.guide(`☞ ${result.error}`);
       abacus?.refresh();
       return result.ok ? { ok: true } : { ok: false, error: result.error };

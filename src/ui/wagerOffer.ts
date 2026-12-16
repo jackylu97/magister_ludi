@@ -44,10 +44,8 @@
  * the select and confirm steps) is above the DOM, for `test/ui/wagerOffer.test.ts`.
  */
 
-import { BEAD_RULES } from '../sim/beadData';
 import { seatName } from '../sim/leaderData';
 import { playerById, type GameState } from '../sim/state';
-import type { WagerMark } from '../sim/wagerMilestoneData';
 import { milestoneOffer } from '../sim/wagerMilestones';
 import { abacusBeadInk } from './abacusFamilies';
 import { beadsTowardThreshold } from './beadMarks';
@@ -63,22 +61,22 @@ import {
   wagerPanels,
 } from './wagerPanel';
 import { hermesPaintingUrl } from './wagerPaintings';
-import { WAGER_PAGE_WORDS, hermesAnswerMoment, hermesLine, wagerReply } from './wagerWords';
+import { WAGER_PAGE_WORDS, hermesLine, wagerReply } from './wagerWords';
 
 // --- the pure half ------------------------------------------------------------
 
-/** What the player has done on the page: the milestone pressed, and a refusal. */
+/** What the player has done on the page: the wager pressed, and a refusal. */
 export interface OfferFlow {
-  selected: { index: number; mark: WagerMark } | null;
+  selected: { index: number } | null;
   /** The game's sentence for a refused claim, or null. */
   refusal: string | null;
 }
 
 export const OFFER_START: OfferFlow = { selected: null, refusal: null };
 
-/** A milestone pressed: it becomes the selection, and any refusal is cleared. */
-export function offerSelect(_flow: OfferFlow, index: number, mark: WagerMark): OfferFlow {
-  return { selected: { index, mark }, refusal: null };
+/** A wager pressed: it becomes the selection, and any refusal is cleared. */
+export function offerSelect(_flow: OfferFlow, index: number): OfferFlow {
+  return { selected: { index }, refusal: null };
 }
 
 /** What a claim answers: accepted, or refused with the game's own sentence. */
@@ -92,10 +90,10 @@ export type ClaimResult = { ok: true } | { ok: false; error: string };
 export function offerConfirm(
   flow: OfferFlow,
   age: number,
-  claim: (index: number, mark: WagerMark, age: number) => ClaimResult,
+  claim: (index: number, age: number) => ClaimResult,
 ): OfferFlow {
   if (flow.selected === null) return flow;
-  const result = claim(flow.selected.index, flow.selected.mark, age);
+  const result = claim(flow.selected.index, age);
   return result.ok ? { selected: flow.selected, refusal: null } : { selected: flow.selected, refusal: result.error };
 }
 
@@ -109,7 +107,6 @@ export interface WagerOfferReading {
   closed: boolean;
   line: string;
   beads: number;
-  threshold: number;
   hermes: string;
   /** The player's reply, or null before a milestone is pressed. */
   reply: string | null;
@@ -131,15 +128,15 @@ export function wagerOfferReading(state: GameState, seat: number, flow: OfferFlo
   const selected = pick === null && !closed ? flow.selected : null;
   const panels = wagerPanels(state, seat, { page: 'offer', selected });
   let reply: string | null = null;
-  if (pick !== null) reply = wagerReply(pick.metric, pick.mark);
+  if (pick !== null) reply = wagerReply(pick.metric);
   else if (selected !== null) {
     const option = offer.options[selected.index];
-    if (option) reply = wagerReply(option.metric, selected.mark);
+    if (option) reply = wagerReply(option.metric);
   }
   const hermes = ageOne
     ? hermesLine('ageOne', offer.age, seat)
     : pick !== null
-      ? hermesLine(hermesAnswerMoment(pick.mark), offer.age, seat)
+      ? hermesLine('afterClaim', offer.age, seat)
       : hermesLine('offer', offer.age, seat);
   return {
     age: offer.age,
@@ -148,7 +145,6 @@ export function wagerOfferReading(state: GameState, seat: number, flow: OfferFlo
     closed,
     line: wagerHeadLine(state),
     beads: beadsTowardThreshold(playerById(state, seat)?.beads ?? []),
-    threshold: BEAD_RULES.threshold,
     hermes,
     reply,
     name: seatName(state, seat),
@@ -158,21 +154,20 @@ export function wagerOfferReading(state: GameState, seat: number, flow: OfferFlo
   };
 }
 
-/** A key on the page, as a step: a milestone, the next or the last wager, or Confirm. */
-export type OfferKey = { kind: 'select'; index: number; mark: WagerMark } | { kind: 'confirm' } | null;
+/** A key on the page, as a step: a wager, the next or the last wager, or Confirm. */
+export type OfferKey = { kind: 'select'; index: number } | { kind: 'confirm' } | null;
 
 /**
- * What a key press does. 1, 2 and 3 choose that milestone on the wager in hand
- * (the selected one, or the first); Up and Down move to the last or next wager
- * and keep the milestone; Enter confirms.
+ * What a key press does. 1, 2 and 3 choose the first, second or third wager;
+ * Up and Down move to the last or next wager; Enter confirms.
  */
 export function offerKey(key: string, flow: OfferFlow, wagers: number): OfferKey {
-  const index = flow.selected?.index ?? 0;
-  const mark = flow.selected?.mark ?? 0;
-  if (key === '1' || key === '2' || key === '3') return { kind: 'select', index, mark: (Number(key) - 1) as WagerMark };
+  if ((key === '1' || key === '2' || key === '3') && Number(key) <= wagers) return { kind: 'select', index: Number(key) - 1 };
   if ((key === 'ArrowDown' || key === 'ArrowUp') && wagers > 0) {
+    // With nothing selected, Down goes to the first wager and Up to the last.
+    const from = flow.selected?.index ?? (key === 'ArrowDown' ? wagers - 1 : 0);
     const step = key === 'ArrowDown' ? 1 : wagers - 1;
-    return { kind: 'select', index: (index + step) % wagers, mark };
+    return { kind: 'select', index: (from + step) % wagers };
   }
   if (key === 'Enter') return { kind: 'confirm' };
   return null;
@@ -200,7 +195,7 @@ interface WagerOfferOptions {
   getState: () => GameState;
   getPlayerId: () => number;
   /** Sends the claim (`chooseWager`) and answers with the game's result. */
-  claim: (index: number, mark: WagerMark, age: number) => ClaimResult;
+  claim: (index: number, age: number) => ClaimResult;
   /** "To the Abacus", once the seat has claimed or in the first age. */
   onOpenAbacus?: () => void;
   onOpen?: () => void;
@@ -215,8 +210,8 @@ export function createWagerOffer(options: WagerOfferOptions): WagerOffer {
   let focusAfterDraw: string | null = null;
   setOrnamentMarks(overlay);
 
-  function select(index: number, mark: WagerMark): void {
-    flow = offerSelect(flow, index, mark);
+  function select(index: number): void {
+    flow = offerSelect(flow, index);
     focusAfterDraw = 'confirm';
     shell.refresh();
   }
@@ -279,7 +274,7 @@ export function createWagerOffer(options: WagerOfferOptions): WagerOffer {
       return;
     }
     options.line.textContent = reading.line;
-    drawBeads(options.beads, reading.beads, reading.threshold);
+    drawBeads(options.beads, reading.beads);
 
     const splash = element('div', 'wo-splash');
     splash.style.backgroundImage = `url("${hermesPaintingUrl()}")`;
@@ -326,7 +321,7 @@ export function createWagerOffer(options: WagerOfferOptions): WagerOffer {
       const step = offerKey(event.key, flow, reading.panels.length);
       if (step === null) return false;
       event.preventDefault();
-      if (step.kind === 'select') select(step.index, step.mark);
+      if (step.kind === 'select') select(step.index);
       else confirmClaim();
       return true;
     },
@@ -344,11 +339,11 @@ export function createWagerOffer(options: WagerOfferOptions): WagerOffer {
   };
 }
 
-/** "4 of 7": the seat's beads in the head, beside one bead in the abacus's amber. */
-export function drawBeads(host: HTMLElement, beads: number, threshold: number): void {
+/** "4": the seat's beads in the head, beside one bead in the abacus's amber. Beads have no cap. */
+export function drawBeads(host: HTMLElement, beads: number): void {
   const bead = element('i', 'wp-bead');
   bead.style.setProperty('--bc', abacusBeadInk('economic'));
   bead.setAttribute('aria-hidden', 'true');
-  host.replaceChildren(bead, element('b', undefined, String(beads)), element('small', undefined, `of ${threshold}`));
-  host.setAttribute('aria-label', `${beads} of ${threshold} beads`);
+  host.replaceChildren(bead, element('b', undefined, String(beads)));
+  host.setAttribute('aria-label', `${beads} ${beads === 1 ? 'bead' : 'beads'}`);
 }

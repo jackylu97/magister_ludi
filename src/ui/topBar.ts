@@ -119,7 +119,7 @@ import { renownPerTurn, renownThreshold } from '../sim/renown';
 import { foldRenownLedger, renownLedgerRows, renownOddsNode, renownOddsReading } from './renownTab';
 import { TRIUMPH_IDS, type TriumphScope, triumphDef } from '../sim/triumphData';
 import { triumphPaysNow } from '../sim/triumphs';
-import { BEAD_RULES, anyBeadDef } from '../sim/beadData';
+import { anyBeadDef } from '../sim/beadData';
 import { RULES } from '../sim/rulesData';
 import { BEAD_FAMILY_MARK } from './beadMarks';
 import { ABILITY_TECH, eraNumeral, highestAge, techDef } from '../sim/techData';
@@ -496,8 +496,8 @@ export function bankFigures(state: GameState, playerId: number): BankFigures {
     renownTitle: `${RENOWN_GLYPH} Renown ${poolFigure(pool, rate, rung)}, toward the next great person. Click for the Reliquary`,
     renownSpoken: `Renown: ${netFigure(pool)} of ${figure(rung)}, ${signedFigure(rate)} a turn. Opens the Reliquary`,
     renownWaiting: player !== undefined && greatPersonBlocker(player) !== null,
-    beads: `${figure(beadCount)}/${figure(BEAD_RULES.threshold)}`,
-    beadsSpoken: `Beads: ${figure(beadCount)} of ${figure(BEAD_RULES.threshold)}. Opens the Abacus`,
+    beads: figure(beadCount),
+    beadsSpoken: `Beads: ${figure(beadCount)}. Opens the Abacus`,
   };
 }
 
@@ -850,7 +850,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
       element(
         'span',
         'info-card-kind',
-        `${figure(player?.beads.length ?? 0)} of ${figure(BEAD_RULES.threshold)}`,
+        figure(player?.beads.length ?? 0),
       ),
     );
     box.append(head);

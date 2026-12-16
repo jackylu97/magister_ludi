@@ -27,7 +27,8 @@ export function fixture(open = true) {
   return { state, capital, second, rival, player: state.players[0]! };
 }
 
-export function ready(state: GameState, playerId = 0, beads = GREAT_WORK.projectionBeads) {
+/** Completes the three stages and their boons. `beads` is how many beads the seat holds at least; Projection needs none. */
+export function ready(state: GameState, playerId = 0, beads = 7) {
   const player = state.players[playerId]!;
   player.work = { points: GREAT_WORK.stagePoints * GREAT_WORK.stages.length,
     boons: ['earth', 'air', 'wood'].map(element => ({ element: element as WorkElement, turn: state.turn })) };

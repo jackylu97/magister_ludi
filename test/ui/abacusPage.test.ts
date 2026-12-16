@@ -46,11 +46,12 @@ describe('the frame', () => {
     expect(braceBody(screen, 'function layoutLabels(')).toContain('abacus.openingRect()');
   });
 
-  it('hangs the leader’s banner and name at the left of each rod and the beads out of seven at the right', () => {
+  it('hangs the leader’s banner and name at the left of each rod and the bead count at the right', () => {
     const labels = braceBody(screen, 'function buildLabels(');
     expect(labels).toContain('seatBannerNode(state, row.playerId)');
     expect(labels).toContain('beadsTowardThreshold(row.beads)');
-    expect(labels).toContain('` / ${BEAD_RULES.threshold}`');
+    // Beads have no cap since 2026-12-15, so the count stands alone.
+    expect(labels).not.toContain('BEAD_RULES.threshold');
     // No "won" beside a count (the user: "'won' is not needed").
     expect(labels).not.toContain('won');
   });
@@ -82,7 +83,7 @@ describe('the frame', () => {
 describe('the page under the frame', () => {
   it('shows the claimed wager first and large, then the others small', () => {
     const state = board();
-    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 1, mark: 0, age: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 1, age: 2 });
     const reading = abacusPageReading(state, 0);
     expect(reading.panels.map((p) => p.size)).toEqual(['large', 'small', 'small']);
     expect(reading.panels[0]!.index).toBe(1);
@@ -98,7 +99,7 @@ describe('the page under the frame', () => {
 
   it('lists the earlier ages with what the seat took, and leaves out the age on the page', () => {
     const state = board();
-    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 2, mark: 0, age: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 2, age: 2 });
     openMilestoneAge(state, 3);
     const past = pastAges(state, 0);
     expect(past.map((p) => p.age)).toEqual(['Age I', 'Age II']);
@@ -107,15 +108,15 @@ describe('the page under the frame', () => {
     for (const entry of past) expect(entry.result).not.toContain('won');
   });
 
-  it('says a claim missed when the age closed short of it', () => {
+  it('says a claim missed when the age closed short of its first mark', () => {
     const state = board();
     // The second age's score marks are 100, 200 and 300 in the helper.
-    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 0, mark: 2, age: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 0, index: 0, age: 2 });
     closeMilestoneAge(state);
     openMilestoneAge(state, 3);
     const second = pastAges(state, 0)[1]!;
     if (second.beads === 0) expect(second.result).toBe('missed');
-    else expect(second.result).toBe('');
+    else expect(second.result).toMatch(/of three$/);
   });
 
   it('keeps the Great Work band quiet before the fifth age', () => {

@@ -30,7 +30,6 @@ import {
 import { readEmpire } from '../../src/sim/readings';
 import { seatName } from '../../src/sim/leaderData';
 import { renownThreshold } from '../../src/sim/renown';
-import { BEAD_RULES } from '../../src/sim/beadData';
 import { ageTurnOverWords, tabFigures, turnLineOf } from '../../src/ui/topBar';
 import { turnOverRule } from '../../src/sim/worldClock';
 import { game, found } from '../sim/statecraftHelpers';
@@ -379,7 +378,7 @@ describe("the tabs' figures", () => {
     expect(figures.routes).toMatch(/^\d+\/\d+$/);
     // The pool alone, as the drawing has it (`✦57`); the rung is in the card.
     expect(figures.renown).toBe('57');
-    expect(figures.beads).toBe(`0/${BEAD_RULES.threshold}`);
+    expect(figures.beads).toBe('0');
   });
 
   it('says the same numbers in full where a screen reader and a tooltip read them', () => {
@@ -390,7 +389,7 @@ describe("the tabs' figures", () => {
     const rung = renownThreshold(state, player);
     expect(figures.renownSpoken).toContain(`57 of ${rung}`);
     expect(figures.renownTitle).toContain(`57/${rung}`);
-    expect(figures.beadsSpoken).toContain(`0 of ${BEAD_RULES.threshold}`);
+    expect(figures.beadsSpoken).toContain('Beads: 0.');
     expect(figures.routesSpoken).toMatch(/^Trade: \d+ of \d+ routes running$/);
   });
 

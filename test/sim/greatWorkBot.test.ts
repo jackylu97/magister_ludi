@@ -17,7 +17,7 @@ describe('Great Work bot planning', () => {
     expect(greatWorkChoice(state, player, AI)).toBeNull();
     expect(greatWorkFunding(state, player, AI)).toBeNull();
     expect(greatWorkSpending(state, player, AI)).toBeNull();
-    expect(greatWorkResearch(state, player)).toBeNull();
+    expect(greatWorkResearch(state, player, AI)).toBeNull();
   });
 
   it('buys the remaining points, chooses three boons and starts a legal Projection', () => {
@@ -68,10 +68,10 @@ describe('Great Work bot planning', () => {
     const { state, player } = fixture();
     player.techsResearched.push('multiplication');
     player.researchRepeats = { multiplication: 1 };
-    const decision = greatWorkResearch(state, player)!;
+    const decision = greatWorkResearch(state, player, AI)!;
     expect(decision.command).toMatchObject({ type: 'chooseResearch', techId: 'multiplication' });
     accepted(state, decision.command);
-    expect(greatWorkResearch(state, player)).toBeNull();
+    expect(greatWorkResearch(state, player, AI)).toBeNull();
     const funding = greatWorkFunding(state, player, AI)!;
     expect(funding.command).not.toMatchObject({ queue: [{ workYield: 'science' }] });
   });

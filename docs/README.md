@@ -1657,9 +1657,10 @@ earned).
   Its chosen yield funds the empire's bar. Normal production pauses. The capital
   can also buy points with gold or faith through `explainGreatWorkPurchase`.
 - Three stages each use `rules.stagePoints` in `data/greatWork.json`. Each stage
-  allows one element boon. Repeated elements are allowed. Beads stop at seven.
-- Three completed stages, their chosen boons and seven beads permit Projection
-  in an owned city. `projectionError` checks the command. It lasts seven turns.
+  allows one element boon. Repeated elements are allowed. Beads have no cap, and
+  each bead adds `pointsPercentPerBead` percent to the points a seat makes.
+- Three completed stages and their chosen boons permit Projection in an owned
+  city. It needs no beads. `projectionError` checks the command. It lasts seven turns.
 - Holding that city at Projection's absolute end turn wins through
   `closeTheGreatWork`. A capture breaks it, pays the captor a bead and leaves
   the former owner's stages and beads intact. A new Projection takes seven turns.

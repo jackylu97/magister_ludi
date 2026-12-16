@@ -12,7 +12,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { applyCommand } from '../../src/sim/commands';
-import type { WagerMark } from '../../src/sim/wagerMilestoneData';
 import { milestoneOffer } from '../../src/sim/wagerMilestones';
 import {
   OFFER_START,
@@ -28,8 +27,8 @@ import { braceBody, uiSource } from './sourceHelpers';
 
 /** A claim that sends the real command into the state, as `main.ts` does. */
 function claimInto(state: ReturnType<typeof board>, seat: number, sent: unknown[]) {
-  return (index: number, mark: WagerMark, age: number): ClaimResult => {
-    const command = { type: 'chooseWager', playerId: seat, index, mark, age } as const;
+  return (index: number, age: number): ClaimResult => {
+    const command = { type: 'chooseWager', playerId: seat, index, age } as const;
     sent.push(command);
     const result = applyCommand(state, command);
     return result.ok ? { ok: true } : { ok: false, error: result.error };
@@ -47,28 +46,28 @@ describe('the offer’s flow', () => {
     expect(reading.panels).toHaveLength(3);
   });
 
-  it('writes the player’s reply when a milestone is pressed', () => {
+  it('writes the player’s reply when a wager is pressed', () => {
     const state = board();
-    const flow = offerSelect(OFFER_START, 1, 2);
+    const flow = offerSelect(OFFER_START, 1);
     const reading = wagerOfferReading(state, 0, flow)!;
     const metric = milestoneOffer(state, 0)!.options[1]!.metric;
-    expect(reading.reply).toBe(wagerReply(metric, 2));
+    expect(reading.reply).toBe(wagerReply(metric));
     expect(reading.canConfirm).toBe(true);
-    // Pressing another milestone writes another reply.
-    expect(wagerOfferReading(state, 0, offerSelect(flow, 2, 0))!.reply).toBe(wagerReply('score', 0));
+    // Pressing another wager writes another reply.
+    expect(wagerOfferReading(state, 0, offerSelect(flow, 2))!.reply).toBe(wagerReply('score'));
   });
 
   it('issues the existing command on Confirm, and then the other wagers close and Hermes answers', () => {
     const state = board();
     const sent: unknown[] = [];
-    const flow = offerConfirm(offerSelect(OFFER_START, 2, 1), 2, claimInto(state, 0, sent));
-    expect(sent).toEqual([{ type: 'chooseWager', playerId: 0, index: 2, mark: 1, age: 2 }]);
+    const flow = offerConfirm(offerSelect(OFFER_START, 2), 2, claimInto(state, 0, sent));
+    expect(sent).toEqual([{ type: 'chooseWager', playerId: 0, index: 2, age: 2 }]);
     expect(flow.refusal).toBeNull();
-    expect(state.wagerBook!.ages[1]!.seats[0]!.pick).toEqual({ metric: 'score', mark: 1 });
+    expect(state.wagerBook!.ages[1]!.seats[0]!.pick).toEqual({ metric: 'score' });
     const reading = wagerOfferReading(state, 0, flow)!;
     expect(reading.claimed).toBe(true);
-    expect(reading.reply).toBe(wagerReply('score', 1));
-    expect(reading.hermes).toBe(hermesLine('afterTwo', 2, 0));
+    expect(reading.reply).toBe(wagerReply('score'));
+    expect(reading.hermes).toBe(hermesLine('afterClaim', 2, 0));
     expect(reading.panels.map((panel) => panel.dress)).toEqual(['closed', 'closed', 'chosen']);
     expect(reading.canConfirm).toBe(false);
   });
@@ -77,7 +76,7 @@ describe('the offer’s flow', () => {
     const state = board();
     const sent: unknown[] = [];
     // The offer is for the second age; a press that names the first is refused.
-    const flow = offerConfirm(offerSelect(OFFER_START, 0, 1), 1, claimInto(state, 0, sent));
+    const flow = offerConfirm(offerSelect(OFFER_START, 0), 1, claimInto(state, 0, sent));
     expect(sent).toHaveLength(1);
     expect(flow.refusal).toBe('This wager offer has expired.');
     expect(wagerOfferReading(state, 0, flow)!.refusal).toBe('This wager offer has expired.');
@@ -90,11 +89,14 @@ describe('the offer’s flow', () => {
     expect(sent).toEqual([]);
   });
 
-  it('answers the keys: 1, 2 and 3 choose a milestone, Up and Down a wager, Enter confirms', () => {
-    expect(offerKey('2', OFFER_START, 3)).toEqual({ kind: 'select', index: 0, mark: 1 });
-    const flow = offerSelect(OFFER_START, 2, 1);
-    expect(offerKey('ArrowDown', flow, 3)).toEqual({ kind: 'select', index: 0, mark: 1 });
-    expect(offerKey('ArrowUp', flow, 3)).toEqual({ kind: 'select', index: 1, mark: 1 });
+  it('answers the keys: 1, 2 and 3 choose a wager, Up and Down move between them, Enter confirms', () => {
+    expect(offerKey('2', OFFER_START, 3)).toEqual({ kind: 'select', index: 1 });
+    expect(offerKey('3', OFFER_START, 2)).toBeNull();
+    expect(offerKey('ArrowDown', OFFER_START, 3)).toEqual({ kind: 'select', index: 0 });
+    expect(offerKey('ArrowUp', OFFER_START, 3)).toEqual({ kind: 'select', index: 2 });
+    const flow = offerSelect(OFFER_START, 2);
+    expect(offerKey('ArrowDown', flow, 3)).toEqual({ kind: 'select', index: 0 });
+    expect(offerKey('ArrowUp', flow, 3)).toEqual({ kind: 'select', index: 1 });
     expect(offerKey('Enter', flow, 3)).toEqual({ kind: 'confirm' });
     expect(offerKey('x', flow, 3)).toBeNull();
   });
@@ -128,7 +130,7 @@ describe('the page, wired', () => {
   it('sends the claim as the chooseWager command and says a refusal aloud', () => {
     const created = main.slice(main.indexOf('wagerSheet = createWagerOffer({'));
     const body = created.slice(0, created.indexOf("onOpen: () => screens.opening('wager')"));
-    expect(body).toContain("send({ type: 'chooseWager', playerId: seat, index, mark, age })");
+    expect(body).toContain("send({ type: 'chooseWager', playerId: seat, index, age })");
     expect(body).toContain('controls.guide(`☞ ${result.error}`)');
     expect(body).toContain("onOpenAbacus: () => abacus?.open(),");
   });

@@ -43,8 +43,8 @@ export function greatWorkChoice(state: GameState, player: Player, ai: AiConfig):
     }] : []));
   const progress = greatWorkProgress(state, player.id);
   if (progress.pendingBoons > 0) {
-    if (player.researching === null && progress.beads < GREAT_WORK.projectionBeads) {
-      const research = greatWorkResearch(state, player);
+    if (player.researching === null && progress.beads < ai.greatWork.beadsWanted) {
+      const research = greatWorkResearch(state, player, ai);
       if (research) return research;
     }
     const towns = citiesOf(state, player.id);
@@ -60,14 +60,14 @@ export function greatWorkChoice(state: GameState, player: Player, ai: AiConfig):
       if (element === 'metal') { const type = bestMeleeFor(state, player.id); amount = type === null ? 0 : unitDef(type).combatStrength; }
       if (element === 'fire') amount = realPlayers(state).filter(other => atWar(state, player.id, other.id)).length;
       const terms: ValueTerm[] = [{ label: `${element} reward`, value: amount * ai.greatWork.boons[element] }];
-      if (repeatedElementGoal && progress.beads < GREAT_WORK.projectionBeads && progress.boons.filter(boon => boon.element === element).length === 1) {
+      if (repeatedElementGoal && progress.beads < ai.greatWork.beadsWanted && progress.boons.filter(boon => boon.element === element).length === 1) {
         terms.push({ label: 'repeat an element for the Royal Art goal', value: ai.greatWork.repeatedElementBonus });
       }
       choices.push({ label: element, command: { type: 'chooseGreatWorkBoon', playerId: player.id, element }, terms });
     }
     return choose(state, player, 'draft', 'Choose the boon with the most useful immediate reward.', choices);
   }
-  if (progress.stages === GREAT_WORK.stages.length && progress.beads >= GREAT_WORK.projectionBeads && !progress.projection) {
+  if (progress.stages === GREAT_WORK.stages.length && !progress.projection) {
     return choose(state, player, 'build', 'Begin Projection in the best defended city.', citiesOf(state, player.id).flatMap(city => {
       if (projectionError(state, player.id, city.id) !== null) return [];
       const centre = getTileAt(state.map, city.col, city.row)!;
@@ -88,14 +88,18 @@ export function greatWorkChoice(state: GameState, player: Player, ai: AiConfig):
   return null;
 }
 
-/** Keep research available for beads instead of sending all science into the bar. */
-export function greatWorkResearch(state: GameState, player: Player): BotDecision | null {
-  if (!greatWorkOpen(state) || player.beads.length >= GREAT_WORK.projectionBeads) return null;
+/**
+ * Keep research available for beads instead of sending all science into the
+ * bar. Projection needs no beads, but each bead adds to the points a seat
+ * makes, so the bot still wants `greatWork.beadsWanted` of them.
+ */
+export function greatWorkResearch(state: GameState, player: Player, ai: AiConfig): BotDecision | null {
+  if (!greatWorkOpen(state) || player.beads.length >= ai.greatWork.beadsWanted) return null;
   const goal: TechId = player.techsResearched.includes(GREAT_WORK.openingTech) ? 'multiplication' : GREAT_WORK.openingTech;
   if (player.researching === goal || player.researchQueue?.includes(goal) || researchError(state, player.id, goal) !== null) return null;
-  return choose(state, player, 'research', 'Research a bead needed for Projection.', [{ label: techDef(goal).name,
+  return choose(state, player, 'research', 'Research a bead for the Great Work.', [{ label: techDef(goal).name,
     command: { type: 'chooseResearch', playerId: player.id, techId: goal, queue: 'replace' },
-    terms: [{ label: 'beads still needed', value: GREAT_WORK.projectionBeads - player.beads.length }],
+    terms: [{ label: 'beads still wanted', value: ai.greatWork.beadsWanted - player.beads.length }],
   }]);
 }
 
@@ -134,7 +138,7 @@ export function greatWorkFunding(state: GameState, player: Player, ai: AiConfig)
       const item: QueueItem = { kind: 'project', id: 'greatWork', workYield };
       const terms: ValueTerm[] = [{ label: 'points each turn', value: foldGreatWorkContribution(explainGreatWorkContribution(state, city, gross, item)) }];
       if (workYield !== 'production') terms.push({ label: 'production paused', value: -gross.production * ai.greatWork.productionOpportunityCost });
-      if (workYield === 'science' && progress.beads < GREAT_WORK.projectionBeads) terms.push({ label: 'science reserved for beads', value: -gross.science * ai.greatWork.missingBeadsScienceCost });
+      if (workYield === 'science' && progress.beads < ai.greatWork.beadsWanted) terms.push({ label: 'science reserved for beads', value: -gross.science * ai.greatWork.missingBeadsScienceCost });
       return { label: workYield, command: { type: 'setCityProduction', playerId: player.id, cityId: city.id, queue: [item, ...ordinary] }, terms };
     });
     const decision = choose(state, player, 'build', `${city.name} sends its most useful yield to the Great Work.`, choices)!;

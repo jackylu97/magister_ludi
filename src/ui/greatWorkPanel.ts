@@ -47,7 +47,7 @@ export function renderGreatWorkPanel(state: GameState, playerId: number, send: (
     return root;
   }
   root.append(element('p', undefined,
-    `${figure(progress.points)} / ${figure(progress.totalPoints)} points · ${progress.stages} / ${GREAT_WORK.stages.length} stages · ${progress.beads} / ${GREAT_WORK.projectionBeads} beads`));
+    `${figure(progress.points)} / ${figure(progress.totalPoints)} points · ${progress.stages} / ${GREAT_WORK.stages.length} stages · ${progress.beads} beads, +${progress.beads * GREAT_WORK.pointsPercentPerBead}% points`));
   const bar = element('progress');
   bar.max = progress.totalPoints;
   bar.value = progress.points;
@@ -136,7 +136,7 @@ export function renderGreatWorkPanel(state: GameState, playerId: number, send: (
   }
   if (progress.stages === GREAT_WORK.stages.length && !progress.projection) {
     root.append(element('h4', undefined, 'Begin Projection'));
-    root.append(element('p', undefined, `Choose a city to defend for ${GREAT_WORK.projectionTurns} turns. Projection requires ${GREAT_WORK.projectionBeads} beads and all stage boons.`));
+    root.append(element('p', undefined, `Choose a city to defend for ${GREAT_WORK.projectionTurns} turns. Projection requires all stage boons.`));
     const choices = element('div', 'great-work-actions');
     for (const city of citiesOf(state, playerId)) {
       choices.append(button(city.name, { type: 'beginProjection', playerId, cityId: city.id }, projectionError(state, playerId, city.id)));

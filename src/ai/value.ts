@@ -7737,8 +7737,8 @@ function rewardTerms(
   ctx: ValueContext,
 ): ValueTerm[] {
   const terms: ValueTerm[] = [];
-  if (reward.bead !== undefined && (ctx.state.players[ctx.playerId]?.beads.length ?? 0) < GREAT_WORK_RULES.maximumBeads) {
-    terms.push(nest('a bead toward Projection', lumpOfPoints(ctx.ai.weights.bead, ctx)));
+  if (reward.bead !== undefined) {
+    terms.push(nest('a bead for the Great Work', lumpOfPoints(ctx.ai.weights.bead, ctx)));
   }
   if (reward.eachTown === true) {
     if (reward.yield === undefined || reward.amount === undefined) return terms;

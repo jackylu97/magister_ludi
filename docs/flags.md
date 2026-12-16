@@ -4961,3 +4961,10 @@ Open questions, put to the user on 2026-12-15:
 - Does Projection still need 7 beads, or does the bead count only change the price of the Great Work?
 - Does an age with 1 or 2 beads give anything?
 - The build order. Claude's recommendation: tracks, no cap and the Great Work bonus first, then one full playtest, then golden and dark ages, then score.
+
+**Ruled on 2026-12-15, later the same day.** The user: "ok yes i like your suggestions. lets implement #1, and there's no minimum number of beads for the great work."
+
+- Build step 1 now: a wager is a choice of track, each mark reached on it pays one bead, beads have no cap, and each bead adds to the Great Work points a player makes.
+- Projection needs the three complete stages and no beads.
+- An age with 1 or 2 beads gives nothing for now. Golden and dark ages, and score, come after a full playtest.
+- The size of the bonus for each bead is Claude's first figure, kept in `data/greatWork.json`.

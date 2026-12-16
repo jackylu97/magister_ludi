@@ -384,11 +384,11 @@ describe('the age wager row', () => {
   it('counts the bars of this age’s deal the seat has met', () => {
     const state = milestoneUiState();
     const record = state.wagerBook!.ages.find(row => row.age === 2)!;
-    record.seats[0]!.pick = { metric: 'score', mark: 1 };
-    record.seats[0]!.reached = [{ mark: 1, turn: state.turn }];
+    record.seats[0]!.pick = { metric: 'score' };
+    record.seats[0]!.reached = [{ mark: 0, turn: state.turn }];
     const glance = wagerGlance(state, 0);
-    expect(glance).toEqual({ dealt: 1, met: 1 });
-    expect(wagerWords(glance)).toBe('1 of 1 bars met');
+    expect(glance).toEqual({ dealt: 3, met: 1 });
+    expect(wagerWords(glance)).toBe('1 of 3 bars met');
   });
 });
 

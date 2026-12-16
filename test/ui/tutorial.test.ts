@@ -37,7 +37,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  BEAD_THRESHOLD,
   FIRST_PROGRESS,
   FRESH_MEMORY,
   SKIP_LABEL,
@@ -69,7 +68,6 @@ import {
   shouldShowPamphlet,
   writePamphletSeen,
 } from '../../src/ui/pamphlet';
-import { numberWords } from '../../src/ui/numberWords';
 import { stripRefs } from '../../src/sim/statecraft';
 import { uiSource as hintSource } from './sourceHelpers';
 
@@ -575,10 +573,10 @@ describe('the copy', () => {
   });
 
   it('says what wins the game', () => {
-    // How many beads open the Magnum Opus, as the data says it today. The
-    // figure itself is checked against the simulation in `guideCopy.test.ts`.
-    expect(prose().join(' ')).toContain(`${numberWords(BEAD_THRESHOLD)} beads`);
-    expect(prose().join(' ')).toContain('Magnum Opus');
+    // Beads have no cap and Projection asks for none (2026-12-15), so the copy
+    // names the Great Work and no bead count.
+    expect(prose().join(' ')).toContain('Great Work');
+    expect(prose().join(' ')).toContain('Projection');
   });
 
   /**
@@ -882,9 +880,7 @@ describe('the pamphlet', () => {
     // Faith (2026-10-15). The page still names religion itself.
     expect(all).toContain('Faith screen');
     expect(all).toContain('religion');
-    // The bead count comes from data (`guideCopy.test.ts` holds that).
-    expect(all).toContain(`${numberWords(BEAD_THRESHOLD)} beads`);
-    expect(all).toContain('Magnum Opus');
+    expect(all).toContain('Great Work');
     expect(all).toContain('Happiness');
     expect(all).toContain('found a second city');
     expect(all).toContain('End Turn');

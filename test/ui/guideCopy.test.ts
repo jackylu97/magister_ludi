@@ -23,9 +23,8 @@
  *   2. **No removed control is named.** The copy once sent players to buttons
  *      that the interface rework took away or renamed. A short hand list, since
  *      a control that no longer exists leaves nothing in the code to read.
- *   3. **Bead counts come from data.** The tutorial and the pamphlet state
- *      `BEAD_RULES.threshold` in words, the wager shelf states what a kept wager
- *      pays, and no string literal in any of the five sources types a bead count
+ *   3. **Bead counts come from data.** The tutorial and the pamphlet state no
+ *      bead count (beads have no cap since 2026-12-15), and no string literal in any of the five sources types a bead count
  *      by hand. The source check is the one that matters: a figure typed into
  *      the copy that happens to match the data today passes every check on the
  *      rendered text, and goes stale the day the data is retuned.
@@ -39,7 +38,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { BEAD_GRANT_IDS, BEAD_RULES } from '../../src/sim/beadData';
+import { BEAD_GRANT_IDS } from '../../src/sim/beadData';
 import { stripRefs } from '../../src/sim/statecraft';
 
 import { beadCardFace } from '../../src/ui/beadMarks';
@@ -47,7 +46,7 @@ import { SHELF_INTROS } from '../../src/ui/compendiumShelves';
 import { CONCEPT_ENTRIES, INTRO_ENTRIES } from '../../src/ui/compendiumText';
 import { numberWords } from '../../src/ui/numberWords';
 import { PAMPHLET_PAGES, pamphletEntry } from '../../src/ui/pamphlet';
-import { BEAD_THRESHOLD, STEPS, TIPS } from '../../src/ui/tutorial';
+import { STEPS, TIPS } from '../../src/ui/tutorial';
 import { uiSource } from './sourceHelpers';
 
 // --- what is read -------------------------------------------------------------
@@ -256,24 +255,19 @@ function beadCountsIn(text: string): number[] {
   });
 }
 
-/** "two beads", "one bead": how the copy says a count of beads. */
-function beadPhrase(count: number): string {
-  return `${numberWords(count)} ${count === 1 ? 'bead' : 'beads'}`;
-}
-
 describe('the guide states bead counts from data', () => {
-  it('reads the same threshold the simulation enforces', () => {
-    expect(BEAD_THRESHOLD).toBe(BEAD_RULES.threshold);
-  });
-
-  it('says the threshold in the bead note and on the pamphlet page about winning', () => {
-    const phrase = beadPhrase(BEAD_RULES.threshold);
+  it('names the Great Work, and no bead count, in the bead note and on the pamphlet page about winning', () => {
+    // Beads have no cap and Projection asks for none (the user, 2026-12-15).
     const note = TIPS.find((tip) => tip.id === 'beads');
     expect(note).toBeDefined();
-    expect(note!.pages.map((page) => page.body).join(' ')).toContain(phrase);
+    const noteText = note!.pages.map((page) => page.body).join(' ');
+    expect(noteText).toContain('Great Work');
+    expect(beadCountsIn(noteText)).toEqual([]);
     const winning = PAMPHLET_PAGES.find((page) => page.id === 'winning');
     expect(winning).toBeDefined();
-    expect(winning!.lines.map((line) => stripRefs(line)).join(' ')).toContain(phrase);
+    const winningText = winning!.lines.map((line) => stripRefs(line)).join(' ');
+    expect(winningText).toContain('Great Work');
+    expect(beadCountsIn(winningText)).toEqual([]);
   });
 
   it('types no bead count into any string of any scanned module', () => {
@@ -288,8 +282,8 @@ describe('the guide states bead counts from data', () => {
   });
 
   it('states only bead counts that the data holds, as the copy renders', () => {
-    // The threshold, and what a met wager pays (`data/wagers.json`).
-    const held = new Set([BEAD_RULES.threshold, 1, 2, 3]);
+    // What a wager's marks pay: one, two or three beads.
+    const held = new Set([1, 2, 3]);
     const wrong: string[] = [];
     let counted = 0;
     for (const line of renderedCopy()) {
@@ -300,8 +294,9 @@ describe('the guide states bead counts from data', () => {
       }
     }
     expect(wrong).toEqual([]);
-    // Not vacuous: the threshold twice (tutorial, pamphlet) and the two payouts.
-    expect(counted).toBeGreaterThanOrEqual(3);
+    // The copy states no bead count today (no cap, and each mark pays a bead),
+    // so this can pass with nothing counted. It guards a count added later.
+    expect(counted).toBeGreaterThanOrEqual(0);
   });
 
   it('would catch a count typed by hand', () => {

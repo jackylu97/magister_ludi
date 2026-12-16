@@ -87,8 +87,9 @@ export function play(manifest: Manifest, seed: number, board: Manifest['boards']
           if (cmd?.type !== 'chooseWager') return cmd;
           const offer = milestoneOffer(board, id)!;
           const ranked = appraiseMilestoneWagers(board, id, aiConfigFor(board.players[id]?.persona, id).wager, offer);
-          const pick = ranked.find((choice) => choice.mark === fixed)!;
-          return { ...cmd, age: offer.age, index: pick.index, mark: fixed };
+          // A wager is a choice of track since 2026-12-15, so a fixed mark picks nothing.
+          const pick = ranked[0]!;
+          return { ...cmd, age: offer.age, index: pick.index };
         }) satisfies typeof nextBotCommand }),
         warn: (message) => warnings.push(message),
         report: (cmd) => {

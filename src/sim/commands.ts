@@ -5,7 +5,6 @@ import { type GreatWorkEvent, type WorkElement, type WorkCurrency, isWorkYield }
 import { projectDef } from './projectData';
 import { ranksHeld } from './ranks';
 import { closeMilestoneAge, milestonePickNeeded, pickMilestone, pickMilestoneError } from './wagerMilestones';
-import type { WagerMark } from './wagerMilestoneData';
 import { collectMilestoneAwards } from './wagers';
 /**
  * The one entry point that changes the game: `applyCommand(state, command)`.
@@ -911,11 +910,11 @@ interface ChooseOrderCommand extends PlayerCommand {
   optionIndex: number;
 }
 
-/** Choose a milestone and its reward mark for the current age. The age
- * identifies the offer so a delayed command cannot answer a newer one. */
+/** Choose a wager track for the current age. Each mark reached on it pays a
+ * bead. The age identifies the offer so a delayed command cannot answer a
+ * newer one. */
 interface ChooseWagerCommand extends PlayerCommand {
   type: 'chooseWager';
-  mark: WagerMark;
   age: number;
   /** Position in the current milestone offer. */
   index: number;
@@ -3487,9 +3486,9 @@ function applyChooseWager(state: GameState, command: ChooseWagerCommand): Comman
     return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot stake a wager`);
   }
 
-  const error = pickMilestoneError(state, actor.id, command.index, command.mark, command.age);
+  const error = pickMilestoneError(state, actor.id, command.index, command.age);
   if (error) return fail(error);
-  pickMilestone(state, actor.id, command.index, command.mark);
+  pickMilestone(state, actor.id, command.index);
   return ok();
 }
 

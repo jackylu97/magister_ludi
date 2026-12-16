@@ -760,7 +760,12 @@ import {
 // toward great scholars and +10% science; only the +10% doubles when its town
 // owns a mountain hex. The mountain-gated science and renown lines are gone. A
 // v279 log replays to different yields and renown. Nothing is migrated.
-export const SCHEMA_VERSION = 280;
+// Version 281: wagers are tracks and beads have no cap (the user's rulings of
+// 2026-12-15, `docs/flags.md`). A wager pick names a metric and no mark, each
+// mark reached pays one bead, `awardBead` no longer stops at seven, Projection
+// asks for no beads, and each bead adds to Great Work points. A v280 log
+// replays to different beads and bot choices. Nothing is migrated.
+export const SCHEMA_VERSION = 281;
 
 /**
  * One effect that expires on a city or a unit

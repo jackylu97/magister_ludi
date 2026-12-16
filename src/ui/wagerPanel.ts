@@ -338,8 +338,8 @@ const TIGHT_GAP = 21;
 /** What the reading of the panels needs that is not in the state. */
 export interface PanelOptions {
   page: PanelPage;
-  /** On the offer page, the milestone the seat has pressed but not confirmed. */
-  selected?: { index: number; mark: WagerMark } | null;
+  /** On the offer page, the wager the seat has pressed but not confirmed. */
+  selected?: { index: number } | null;
 }
 
 /** The seat's banner colour, or a neutral ink for a seat with none. */
@@ -373,7 +373,6 @@ export function wagerPanels(state: GameState, seat: number, options: PanelOption
     const claimed = pick !== null && pick.metric === metric ? pick : null;
     const claimedHere = claimed !== null;
     const selectedHere = !pick && options.page === 'offer' && options.selected?.index === index;
-    const myMark: WagerMark | null = claimed !== null ? claimed.mark : selectedHere ? options.selected!.mark : null;
     const showFill = ageOne || options.page === 'offer' || claimedHere;
 
     // Who shows on the track: every leader who claimed this wager. On the offer
@@ -388,15 +387,19 @@ export function wagerPanels(state: GameState, seat: number, options: PanelOption
         now: claim.now,
         figure: claim.figure,
       }));
-    if (selectedHere && myMark !== null) {
-      claimants.push({ playerId: seat, name: seatName(state, seat), ink: seatInk(state, seat), you: true, now: option.now, figure: option.marks[myMark] });
+    if (selectedHere) {
+      // The pressed wager shows the seat against the next mark it has not passed.
+      const next = option.marks.find((value) => option.now < value) ?? option.marks[2];
+      claimants.push({ playerId: seat, name: seatName(state, seat), ink: seatInk(state, seat), you: true, now: option.now, figure: next });
     }
 
     const scale = trackScale(option.marks, [...(showFill ? [option.now] : []), ...claimants.map((claimant) => claimant.now)]);
     const size: 'large' | 'small' = ageOne || options.page === 'offer' || claimedHere ? 'large' : 'small';
     const reachedMarks = new Set(offer.reached.map((entry) => entry.mark));
-    const kept = claimed !== null && reachedMarks.has(claimed.mark);
-    const outcome: PanelOutcome = ageOne ? 'open' : kept ? 'kept' : claimedHere && !open ? 'lost' : 'open';
+    // A claimed wager pays a bead at each mark, as the first age's score does.
+    // It is kept when all three are passed, and lost when the age closes on none.
+    const passed = ageOne || claimedHere ? reachedMarks.size : 0;
+    const outcome: PanelOutcome = ageOne ? 'open' : claimedHere && passed === 3 ? 'kept' : claimedHere && !open && passed === 0 ? 'lost' : 'open';
     const dress: PanelDress = claimedHere || selectedHere
       ? 'chosen'
       : pick !== null && options.page === 'offer'
@@ -408,22 +411,23 @@ export function wagerPanels(state: GameState, seat: number, options: PanelOption
         mark,
         figure: value,
         text: wagerFigure(value),
-        beads: ageOne ? 1 : mark + 1,
+        beads: 1,
         at: scale.at(value),
-        mine: myMark === mark,
+        mine: !ageOne && (claimedHere || selectedHere),
         // A tray empties when its beads are gone: taken in the first age, on
         // the rod once a claim is kept, back with Hermes once it is lost, and
         // on every milestone but the claimed one once a claim is made.
-        off: ageOne ? reachedMarks.has(mark) : claimed !== null && (claimed.mark !== mark || outcome !== 'open'),
+        off: (ageOne || claimedHere) && (reachedMarks.has(mark) || (claimedHere && !open)),
       };
     });
     const gaps = milestones.slice(1).map((entry, at) => entry.at - milestones[at]!.at);
     let note = '';
     if (ageOne) note = ageOnePassedLine(reachedMarks.size);
     else if (outcome === 'kept') {
-      const turn = offer.reached.find((entry) => entry.mark === claimed?.mark)?.turn ?? state.turn;
+      const turn = offer.reached.find((entry) => entry.mark === 2)?.turn ?? state.turn;
       note = `${WAGER_PAGE_WORDS.reached.replace('{turn}', String(turn))} ${hermesLine('kept', offer.age, seat)}`;
     } else if (outcome === 'lost') note = `${WAGER_PAGE_WORDS.ageClosed} ${hermesLine('lost', offer.age, seat)}`;
+    else if (claimedHere) note = ageOnePassedLine(passed);
 
     return {
       metric,
@@ -524,7 +528,7 @@ function cardNode(card: WagerCard, id: string): HTMLElement {
 
 /** What a panel's milestones do when pressed. */
 export interface PanelHandlers {
-  onPick?: (index: number, mark: WagerMark) => void;
+  onPick?: (index: number) => void;
 }
 
 /** A panel's four star-set corners and, on the chosen panel, its sun and moon. */
@@ -620,7 +624,7 @@ export function drawWagerPanel(model: WagerPanelModel, handlers: PanelHandlers =
     if (model.pressable) {
       button.title = WAGER_PAGE_WORDS.risk;
       button.setAttribute('aria-pressed', String(milestone.mine));
-      button.addEventListener('click', () => handlers.onPick?.(model.index, milestone.mark));
+      button.addEventListener('click', () => handlers.onPick?.(model.index));
     }
     const fig = element('span', 'wp-fig');
     fig.append(element('span', 'wp-fig-text', milestone.text), trayNode(milestone.beads, model.beadInk));

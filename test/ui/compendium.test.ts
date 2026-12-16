@@ -1,3 +1,4 @@
+import { GREAT_WORK } from '../../src/sim/greatWorkData';
 import { badgeClassFor } from '../../src/art/unitBadges';
 /**
  * The Compendium: every table in the game, read back off the data.
@@ -61,7 +62,6 @@ import { TRIUMPH_IDS, triumphDef } from '../../src/sim/triumphData';
 import { LEADER_IDS, leaderDef } from '../../src/sim/leaderData';
 
 import {
-  BEAD_RULES,
   BEAD_GRANT_IDS,
   beadGrantDef,
 } from '../../src/sim/beadData';
@@ -717,14 +717,14 @@ describe('the Bead Race shelf', () => {
     }
   });
 
-  it('prints the threshold from the rules row, and nothing about a deal', () => {
+  it('prints what a bead adds to the Great Work from the rules row, and nothing about a deal', () => {
     const rules = shelf.entries.find((entry) => entry.id === 'bead:rules')!;
     const labels = rules.rows.map((row) => row.label);
-    // The threshold's job changed on 2026-09-04 (schema 64) and the label
-    // followed it: a full rod opens the Magnum Opus, and the Opus wins the game.
-    expect(labels).toContain('Beads that open the Magnum Opus');
-    const winning = rules.rows.find((row) => row.label === 'Beads that open the Magnum Opus')!;
-    expect(winning.figures).toBe(String(BEAD_RULES.threshold));
+    // Beads have no cap and Projection asks for none (the user, 2026-12-15).
+    // The one figure is what each bead adds to Great Work points, read from data.
+    const perBead = rules.rows.find((row) => row.label === 'Great Work points for each bead you hold')!;
+    expect(perBead.figures).toBe(`+${GREAT_WORK.pointsPercentPerBead}%`);
+    expect(labels).not.toContain('Beads that open the Magnum Opus');
     // **The hand sizes went with the hand** (batch Q1): there is no deal, so a
     // page that printed how many cards were on the table would be printing a
     // rule the game does not have.

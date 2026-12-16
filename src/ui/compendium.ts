@@ -226,6 +226,7 @@ import {
   BEAD_RULES,
   anyBeadDef,
 } from '../sim/beadData';
+import { GREAT_WORK } from '../sim/greatWorkData';
 import { BEAD_FAMILY_MARK } from './beadMarks';
 
 import { BEAD_GLYPH, beadMarkNode } from './newsMark';
@@ -2939,17 +2940,17 @@ function beadRulesEntry(): CompendiumEntry {
     eyebrow: 'the reckoning',
     mark: { kind: 'glyph', glyph: '◉' },
     rows: [
-      { label: 'Beads that open the Magnum Opus', figures: figure(BEAD_RULES.threshold) },
+      { label: 'Great Work points for each bead you hold', figures: `+${figure(GREAT_WORK.pointsPercentPerBead)}%` },
     ],
     clauses: [
       {
-        text: 'A full rod is what opens the Magnum Opus: until you hold that many beads, you cannot begin the great work that ends the game.',
+        text: 'Each bead you hold adds to the points you make for the Great Work. You can hold any number of beads, and Projection asks for none.',
       },
       {
-        text: 'The last bead of all is golden, and only the Magnum Opus mints it. Its slot sits empty on every rod for the whole game.',
+        text: 'The last bead of all is golden, and only a completed Projection gives it. Its slot sits empty on every rod for the whole game.',
       },
       {
-        text: 'Beads are minted two ways: by keeping a wager the age set you, and by the handful of things that hand one over outright.',
+        text: 'Beads come two ways: from each mark you pass on the wager you chose for the age, and from the few things that give one outright.',
       },
     ],
     flavor: null,

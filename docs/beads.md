@@ -11,24 +11,27 @@ Bead grants are defined in `data/beads.json`. Milestone wager rules are in
 - The four wager-family grants are repeatable. A completed milestone awards
   its configured reward through the same award function.
 - Buildings and technology can award grants through their completion rules.
-- Awards stop at the seven-bead cap.
+- Beads have no cap (the user's ruling of 2026-12-15, `docs/flags.md`).
 - `Player.beads` holds the earned beads. UI reports compare this list before
   and after a command.
 
 ## Victory
 
-- `data/greatWork.json` sets the point prices, stage size, bead cap and Projection duration.
+- `data/greatWork.json` sets the point prices, stage size, the points a bead adds and Projection duration.
 - `greatWorkOpen` is true when a real player knows Alchemy or owns a Tier V Order.
 - Alchemy opens the age but grants no bead. The wager calibration targets
   seven wager beads before Alchemy.
 - Three funded stages and their chosen boons complete the bar. Each stage needs
   6,400 points. Cities send production, science or culture. The capital buys points
   with gold or faith. `greatWorkProgress` returns the shared reading.
-- `projectionError` requires the complete bar and seven beads. A Projection ends
+- Each bead a seat holds adds `pointsPercentPerBead` percent to the points it
+  makes, from a town's project and from the capital's purchases. `beadWorkBonus`
+  is the one reader, and the line joins both breakdown lists.
+- `projectionError` requires the complete bar and no beads. A Projection ends
   at its start turn plus seven. Holding that city on the end turn wins through
   `closeTheGreatWork` and awards the Golden Bead.
 - Capturing the city breaks the Projection. The former owner keeps all points
-  and beads. The captor gains one bead, or two with The Shew-Stone, up to the cap.
+  and beads. The captor gains one bead, or two with The Shew-Stone.
   Beginning another Projection takes the full duration.
 - `closeTheGreatWork` brings the current age's close forward to the current
   turn. The ordinary world-clock phase announces the close.

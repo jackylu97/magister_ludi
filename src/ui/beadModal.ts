@@ -215,7 +215,7 @@ export function beadAwardFace(
     deed: card.deed,
     slots,
     arriving: options.still === true || landed < 0 ? null : landed,
-    tally: `${figure(beadsTowardThreshold(news.rod))} of ${figure(BEAD_RULES.threshold)} beads`,
+    tally: `${figure(beadsTowardThreshold(news.rod))} ${beadsTowardThreshold(news.rod) === 1 ? 'bead' : 'beads'}`,
     counter: queued > 1 ? `1 of ${queued}` : null,
     praise: beadPraise(news.id, news.kind),
   };

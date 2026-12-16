@@ -991,7 +991,7 @@ describe('the bead race', () => {
     expect(race.terms.map((term) => term.label)).toContain(
       'complete the Great Work and hold Projection',
     );
-    expect(JSON.stringify(race.terms)).toContain('4 beads still needed');
+    expect(JSON.stringify(race.terms)).toContain('4 beads still wanted');
 
     // And a row that pays a bead outbids what the same town would otherwise
     // raise. The comparison is the build arm's own, off the same context.

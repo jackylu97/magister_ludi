@@ -79,6 +79,27 @@ describe('Great Work contributions', () => {
     expect(affordableGreatWorkPoints(state, 0, 'faith', 1000)).toBeGreaterThanOrEqual(rounded);
   });
 
+  it('adds a line for the seat\'s beads to a town\'s points and to what gold and faith buy', () => {
+    // The user's ruling of 2026-12-15 (`docs/flags.md`): the more beads a seat
+    // holds, the more points it makes. Beads have no cap, so the line keeps growing.
+    const { state, capital } = fixture();
+    const gross = { food: 0, production: 200, science: 0, culture: 0, gold: 0, faith: 0 };
+    const project = { kind: 'project', id: 'greatWork', workYield: 'production' } as const;
+    const points = () => foldGreatWorkContribution(explainGreatWorkContribution(state, capital, gross, project));
+    const none = points();
+    const bought = affordableGreatWorkPoints(state, 0, 'gold', 1000);
+    expect(explainGreatWorkContribution(state, capital, gross, project).some(line => line.source.startsWith('Beads'))).toBe(false);
+    for (let i = 0; i < 10; i++) awardBeadGrant(state, 0, 'theWagerOfTheLamp');
+    const percent = 10 * GREAT_WORK.pointsPercentPerBead;
+    const lines = explainGreatWorkContribution(state, capital, gross, project);
+    expect(lines.filter(line => line.source === 'Beads · 10')).toHaveLength(1);
+    expect(points()).toBeCloseTo(none * (1 + percent / 100));
+    expect(affordableGreatWorkPoints(state, 0, 'gold', 1000)).toBeCloseTo(bought * (1 + percent / 100), 0);
+    // A rival's beads change nothing for this seat.
+    for (let i = 0; i < 5; i++) awardBeadGrant(state, 1, 'theWagerOfTheLamp');
+    expect(points()).toBeCloseTo(none * (1 + percent / 100));
+  });
+
   it('prices capital purchases in whole currency and records actual spending', () => {
     const { state, capital, player } = fixture();
     const gold = player.gold, faith = player.faithPool;
@@ -162,11 +183,10 @@ describe('Great Work boons', () => {
 });
 
 describe('Projection', () => {
-  it('requires all stages, their choices, seven beads and an owned city', () => {
+  it('requires all stages, their choices and an owned city, and no beads', () => {
     const { state, capital, rival, player } = fixture();
-    ready(state, 0, 6);
-    expect(applyCommand(state, { type: 'beginProjection', playerId: 0, cityId: capital.id }).ok).toBe(false);
-    awardBeadGrant(state, 0, 'theWagerOfTheLamp');
+    ready(state, 0, 0);
+    expect(player.beads).toHaveLength(0);
     expect(applyCommand(state, { type: 'beginProjection', playerId: 0, cityId: rival.id }).ok).toBe(false);
     player.work!.points -= GREAT_WORK.stagePoints;
     bumpRevision(state);
@@ -214,15 +234,16 @@ describe('Projection', () => {
     });
   }
 
-  it('caps capture awards at seven and does not reward a diplomatic transfer', () => {
+  it('pays a capture award past seven beads and does not reward a diplomatic transfer', () => {
     const { state, capital, second } = fixture();
     ready(state); ready(state, 1);
     accepted(state, { type: 'beginProjection', playerId: 0, cityId: capital.id });
     handOverCity(state, capital, 1, true);
-    expect(state.players[1]!.beads).toHaveLength(7);
+    // Beads have no cap (the user, 2026-12-15): the captor's eighth bead lands.
+    expect(state.players[1]!.beads).toHaveLength(8);
     accepted(state, { type: 'beginProjection', playerId: 0, cityId: second.id });
     handOverCity(state, second, 1);
-    expect(state.players[1]!.beads).toHaveLength(7);
+    expect(state.players[1]!.beads).toHaveLength(8);
     expect(state.players[0]!.work?.projection).toBeUndefined();
   });
 

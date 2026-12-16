@@ -58,28 +58,28 @@ describe('age milestones', () => {
     }
   });
 
-  it('compares all nine choices and takes an immediately achievable high reward', () => {
+  it('scores one choice for each track and prefers a track whose three marks are reached now', () => {
     const state = board();
     openMilestoneAge(state, 2);
     const offer = milestoneOffer(state, 1)!;
     const options = appraiseMilestoneWagers(state, 1, { ageTurns: 30, driftWeight: 1 }, offer);
-    expect(options).toHaveLength(9);
+    expect(options).toHaveLength(3);
     const best = options[0]!;
-    expect(best.mark).toBe(2);
+    expect(best.beads).toBe(3);
     expect(best.now).toBeGreaterThanOrEqual(best.goal);
   });
 
-  it('rejects invalid picks and end turn without changing state, pays an achieved pick once', () => {
+  it('rejects invalid picks and end turn without changing state, pays a bead for each mark of the picked track once', () => {
     const state = board();
     openMilestoneAge(state, 2);
     const before = JSON.stringify(state);
     expect(applyCommand(state, { type: 'endTurn', playerId: 0 }).ok).toBe(false);
-    for (const bad of [{ index: 2, age: 1, mark: 2 }, { index: 7, age: 2, mark: 1 }, { index: 1, age: 2, mark: 3 }]) {
+    for (const bad of [{ index: 2, age: 1 }, { index: 7, age: 2 }, { index: 1, age: 3 }]) {
       expect(applyCommand(state, { type: 'chooseWager', playerId: 0, ...bad } as Parameters<typeof applyCommand>[1]).ok).toBe(false);
     }
     expect(JSON.stringify(state)).toBe(before);
     const beads = state.players[0]!.beads.length;
-    const cmd = { type: 'chooseWager', playerId: 0, index: 2, age: 2, mark: 2 } as const;
+    const cmd = { type: 'chooseWager', playerId: 0, index: 2, age: 2 } as const;
     expect(applyCommand(state, cmd).ok).toBe(true);
     expect(state.players[0]!.beads.length).toBe(beads + 3);
     expect(applyCommand(state, cmd).ok).toBe(false);
@@ -154,7 +154,7 @@ describe('age milestones', () => {
     age.dealt = ['armyStrength', 'peopleYields'];
     setup.calibration.marks[2].armyStrength = [now + 1, now + 100, now + 200];
     bumpRevision(state);
-    expect(applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 0, mark: 0 }).ok).toBe(true);
+    expect(applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 0 }).ok).toBe(true);
     const before = state.players[0]!.beads.length;
     const at = state.map.tiles.find((tile) => isPassable(tile) && !state.units.some((u) => u.col === tile.col && u.row === tile.row))!;
     const spawn = applyCommand(state, { type: 'spawnUnit', playerId: 0, ownerId: 0, unitType: 'warrior', at });
@@ -166,6 +166,26 @@ describe('age milestones', () => {
     expect(age.seats[0]!.reached).toEqual([{ mark: 0, turn: state.turn }]);
   });
 
+  it('pays one bead for each mark the picked track reaches, and none twice', () => {
+    const state = board();
+    openMilestoneAge(state, 2);
+    const age = state.wagerBook!.ages[1]!;
+    const now = wagerMetricNow(state, 0, 'armyStrength');
+    const setup = state.wagerBook!.setup;
+    if (setup.mode !== 'calibrated') throw Error('Missing test marks');
+    age.dealt = ['armyStrength', 'peopleYields'];
+    // The seat stands past the first two marks and short of the third.
+    setup.calibration.marks[2].armyStrength = [Math.max(1, now - 1), now, now + 10000];
+    bumpRevision(state);
+    const before = state.players[0]!.beads.length;
+    expect(applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 0 }).ok).toBe(true);
+    expect(state.players[0]!.beads.length).toBe(before + 2);
+    expect(age.seats[0]!.reached.map((entry) => entry.mark)).toEqual([0, 1]);
+    collectMilestoneAwards(state, []);
+    expect(state.players[0]!.beads.length).toBe(before + 2);
+    expect(wagerClaims(state).find((claim) => claim.playerId === 0)).toMatchObject({ reached: 2, mark: 2, reachedTurn: null });
+  });
+
   it('skips the people yield fold on a piece-only command', () => {
     const state = board();
     openMilestoneAge(state, 2);
@@ -173,7 +193,7 @@ describe('age milestones', () => {
     bumpRevision(state);
     const spy = vi.spyOn(ledger, 'ledgerBagOfEmpire');
     try {
-      expect(applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 0, mark: 2 }).ok).toBe(true);
+      expect(applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 0 }).ok).toBe(true);
       expect(spy).toHaveBeenCalled();
       milestoneOffer(state, 0);
       spy.mockClear();
@@ -213,7 +233,7 @@ describe('age milestones', () => {
     setup.marks[2].score = [10000, 20000, 30000];
     const state = newGame({ ...config, wagerSetup: { mode: 'calibrated', calibration: setup } });
     openMilestoneAge(state, 2);
-    applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 2, mark: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 2 });
     const before = state.players[0]!.beads.length;
     state.ageClose = { age: 2, turn: state.turn };
     bumpRevision(state);
@@ -244,26 +264,30 @@ describe('open claims', () => {
     const dealt = state.wagerBook!.ages[1]!.dealt;
     const index = dealt.indexOf('sixYields') >= 0 ? dealt.indexOf('sixYields') : 2;
     const metric = milestoneOffer(state, 1)!.options[index]!.metric;
-    expect(applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index, mark: 1 }).ok).toBe(true);
+    expect(applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index }).ok).toBe(true);
     const claims = wagerClaims(state);
     expect(claims).toHaveLength(1);
     const claim = claims[0]!;
-    expect(claim).toMatchObject({ playerId: 1, metric, index, mark: 1 });
-    // The figure is the claimant's own mark: a bot's is the calibrated one.
-    expect(claim.figure).toBe(milestoneOffer(state, 1)!.options[index]!.marks[1]);
+    expect(claim).toMatchObject({ playerId: 1, metric, index });
+    // The claim carries the seat's three marks: a bot's are the calibrated ones.
+    // Its `mark` is the next mark the seat has not reached.
+    expect(claim.marks).toEqual(milestoneOffer(state, 1)!.options[index]!.marks);
+    expect(claim.mark).toBe(Math.min(2, claim.reached));
+    expect(claim.figure).toBe(claim.marks[claim.mark]);
     expect(claim.now).toBe(milestoneOffer(state, 1)!.options[index]!.now);
     // The human seat sees it too, through the same reading.
-    expect(applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 2, mark: 0 }).ok).toBe(true);
+    expect(applyCommand(state, { type: 'chooseWager', playerId: 0, age: 2, index: 2 }).ok).toBe(true);
     expect(wagerClaims(state).map((entry) => entry.playerId)).toEqual([0, 1]);
     // The human's own figure carries its higher marks.
     const mine = wagerClaims(state)[0]!;
-    expect(mine.figure).toBe(milestoneOffer(state, 0)!.options[2]!.marks[0]);
+    expect(mine.marks).toEqual(milestoneOffer(state, 0)!.options[2]!.marks);
+    expect(mine.figure).toBe(mine.marks[mine.mark]);
   });
 
   it('changes nothing it reads', () => {
     const state = board();
     openMilestoneAge(state, 2);
-    applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index: 0, mark: 2 });
+    applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index: 0 });
     const before = JSON.stringify(state);
     wagerClaims(state);
     expect(JSON.stringify(state)).toBe(before);
@@ -273,8 +297,8 @@ describe('open claims', () => {
     const play = () => {
       const game = createGame({ ...config, wagerSetup: { mode: 'calibrated', calibration: calibration() } });
       openMilestoneAge(game.state, 2);
-      applyCommand(game.state, { type: 'chooseWager', playerId: 1, age: 2, index: 1, mark: 2 });
-      applyCommand(game.state, { type: 'chooseWager', playerId: 0, age: 2, index: 0, mark: 1 });
+      applyCommand(game.state, { type: 'chooseWager', playerId: 1, age: 2, index: 1 });
+      applyCommand(game.state, { type: 'chooseWager', playerId: 0, age: 2, index: 0 });
       return game.state;
     };
     const first = play();
@@ -286,7 +310,7 @@ describe('open claims', () => {
   it('keeps the claim and its reached turn readable once the age closes', () => {
     const state = board();
     openMilestoneAge(state, 2);
-    applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index: 2, mark: 0 });
+    applyCommand(state, { type: 'chooseWager', playerId: 1, age: 2, index: 2 });
     closeMilestoneAge(state);
     const claim = wagerClaims(state).find((entry) => entry.playerId === 1)!;
     expect(claim.metric).toBe('score');

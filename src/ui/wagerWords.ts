@@ -30,7 +30,7 @@
  * words. Nothing here draws from the game's dice.
  */
 
-import type { WagerMark, WagerMetric } from '../sim/wagerMilestoneData';
+import type { WagerMetric } from '../sim/wagerMilestoneData';
 
 /** The player's reply, for one bead, two beads and three beads. */
 type ReplyLines = readonly [string, string, string];
@@ -108,17 +108,8 @@ export const WAGER_REPLY_WORDS: Readonly<Record<WagerMetric, ReplyLines>> = {
 export const HERMES_WORDS = {
   /** The offer, before the seat has claimed. */
   offer: ['Three wagers lie between us. Which will you claim?', 'A new age. Choose your wager.'],
-  /** His answer to a claim for one bead. */
-  afterOne: ['A careful claim. I accept it.', 'Modest, and wise. So be it.', 'A short road. Walk it.'],
-  /** His answer to a claim for two beads. */
-  afterTwo: ['A fair claim. I accept it.', 'Well judged. Let us see.', 'Neither timid nor rash. So be it.'],
-  /** His answer to a claim for three beads. */
-  afterThree: [
-    'Bold. Few reach that mark.',
-    'You ask much of yourself. I accept.',
-    'The far mark. I will watch with interest.',
-    'Then do not falter.',
-  ],
+  /** His answer to a claim. A wager is a choice of track since 2026-12-15, and each mark on it pays a bead. */
+  afterClaim: ['I accept it. Each mark you pass pays a bead.', 'Agreed. A bead waits on each mark.', 'So be it. Take a bead at each mark you pass.'],
   /** The seat reached its milestone. */
   kept: ['You made the mark. Take what is yours.', 'It is done as you said. The beads are yours.'],
   /** The age closed and the milestone was not reached. */
@@ -128,14 +119,6 @@ export const HERMES_WORDS = {
 } as const;
 
 export type HermesMoment = keyof typeof HERMES_WORDS;
-
-/** His answer to a claim, by the milestone's strength. */
-const ANSWER_OF_MARK: Readonly<Record<WagerMark, HermesMoment>> = { 0: 'afterOne', 1: 'afterTwo', 2: 'afterThree' };
-
-/** The moment of his answer to a claim of this milestone. */
-export function hermesAnswerMoment(mark: WagerMark): HermesMoment {
-  return ANSWER_OF_MARK[mark];
-}
 
 /**
  * One of Hermes's lines for a moment, chosen by the age and the seat, so every
@@ -147,9 +130,9 @@ export function hermesLine(moment: HermesMoment, age: number, seat: number): str
   return row[at]!;
 }
 
-/** The player's reply to a claim of this wager and milestone. */
-export function wagerReply(metric: WagerMetric, mark: WagerMark): string {
-  return WAGER_REPLY_WORDS[metric][mark];
+/** The player's reply to a claim of this wager: the middle of its three lines, which names the wager and no mark. */
+export function wagerReply(metric: WagerMetric): string {
+  return WAGER_REPLY_WORDS[metric][1];
 }
 
 /**
@@ -190,8 +173,8 @@ export const WAGER_PAGE_WORDS = {
   offerTitle: 'The Wager',
   abacusTitle: 'The Abacus',
   speaker: 'Hermes Trismegistus',
-  /** The reply's place before a milestone is chosen. */
-  replyEmpty: 'Press a milestone to answer him.',
+  /** The reply's place before a wager is chosen. */
+  replyEmpty: 'Press a wager to answer him.',
   confirm: 'Confirm',
   toAbacus: 'To the Abacus',
   /** The Abacus page's door back to the offer, while the seat has not claimed. */
@@ -208,7 +191,7 @@ export const WAGER_PAGE_WORDS = {
   /** The track's start when it does not start at zero. */
   floor: 'from',
   /** The hover text of a milestone. */
-  risk: 'You lose nothing that you hold. If you claim this milestone and reach only a nearer one, you win no beads this age. The claim is final when you press Confirm.',
+  risk: 'You lose nothing that you hold. Each mark you pass on this wager during the age pays a bead. The claim is final when you press Confirm.',
   /** The Great Work band, before the fifth age. */
   workWaiting: 'The Great Work opens in the fifth age.',
   workOpen: 'The Great Work',

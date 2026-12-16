@@ -281,17 +281,19 @@ describe("the threshold", () => {
     }
   };
 
-  it('requires the bead threshold before Projection can begin', () => {
+  it('asks for no beads before Projection can begin', () => {
+    // The user's ruling of 2026-12-15 (`docs/flags.md`): "there's no minimum
+    // number of beads for the great work".
     const state = flatState();
     const city = plant(state, 0, 4, 4);
     const player = state.players[0]!;
     player.techsResearched.push(GREAT_WORK.openingTech);
     player.work = { points: GREAT_WORK.stagePoints * GREAT_WORK.stages.length,
       boons: ['earth', 'water', 'wood'].map(element => ({ element: element as 'earth' | 'water' | 'wood', turn: state.turn })) };
-    clack(state, 0, GREAT_WORK.projectionBeads - 1);
     bumpRevision(state);
-    expect(projectionError(state, 0, city.id)).toContain(`${GREAT_WORK.projectionBeads} beads`);
-    clack(state, 0, 1);
+    expect(player.beads).toHaveLength(0);
+    expect(projectionError(state, 0, city.id)).toBeNull();
+    clack(state, 0, 9);
     expect(projectionError(state, 0, city.id)).toBeNull();
   });
 

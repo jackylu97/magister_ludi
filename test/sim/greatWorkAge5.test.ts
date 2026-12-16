@@ -31,7 +31,7 @@ describe('fifth-age research', () => {
     expect(techDef('alchemy').paysBead).toBeUndefined();
   });
 
-  it('repeats Multiplication at a doubled price with additive yields and a capped bead count', () => {
+  it('repeats Multiplication at a doubled price with additive yields and a bead each time', () => {
     const { state, player } = fixture();
     ready(state, 0);
     for (let n = 0; n < 3; n++) {
@@ -42,7 +42,8 @@ describe('fifth-age research', () => {
       expect(player.techsResearched.filter(id => id === 'multiplication')).toHaveLength(1);
       const science = liveEffects(state, 0).filter(row => row.card === 'multiplication' && row.effect.kind === 'percentYields' && row.effect.yield === 'science');
       expect(science).toHaveLength(n + 1);
-      expect(player.beads).toHaveLength(7);
+      // Beads have no cap (the user, 2026-12-15): each repeat pays its bead.
+      expect(player.beads).toHaveLength(7 + n + 1);
       expect(availableTechs(state, 0)).toContain('multiplication');
     }
   });

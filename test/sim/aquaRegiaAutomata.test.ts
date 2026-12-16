@@ -26,7 +26,6 @@ import { buildingProductionCost, foundCityAt, realiseItem } from '../../src/sim/
 import { attackRange, handOverCity, previewCombat } from '../../src/sim/combat';
 import { applyCommand, type Command } from '../../src/sim/commands';
 import { snapshotState } from '../../src/sim/game';
-import { GREAT_WORK } from '../../src/sim/greatWorkData';
 import { createMap, getTileAt, tileHex, wrappedDistance, type Tile } from '../../src/sim/map';
 import { explainPurchaseCost, purchaseError } from '../../src/sim/purchase';
 import { RULES } from '../../src/sim/rulesData';
@@ -492,14 +491,14 @@ describe('Aqua Regia’s beads for taking towns', () => {
     expect(playerById(state, 0)!.beads).toEqual([]);
   });
 
-  it('stops at seven beads, as every bead does', () => {
+  it('still pays past seven beads, since beads have no cap', () => {
+    // The user's ruling of 2026-12-15 (`docs/flags.md`): no cap on the total beads.
     const { state, player, rivalCapital } = bench();
     learn(state, 0, 'aquaRegia');
-    for (let i = 0; i < GREAT_WORK.maximumBeads; i++) awardBeadGrant(state, 0, 'theWagerOfArms');
+    for (let i = 0; i < 7; i++) awardBeadGrant(state, 0, 'theWagerOfArms');
     expect(player.beads).toHaveLength(7);
-    expect(storm(state, 0, rivalCapital)).toEqual([]);
-    expect(player.beads).toHaveLength(7);
-    expect(state.beads.claimed.some((claim) => claim.id === 'beadAquaRegia' || claim.id === 'beadRivalCapital')).toBe(false);
+    expect(storm(state, 0, rivalCapital).map((award) => award.id)).toEqual(['beadAquaRegia', 'beadRivalCapital']);
+    expect(player.beads).toHaveLength(9);
   });
 
   it('replays the same beads from the same log', () => {
