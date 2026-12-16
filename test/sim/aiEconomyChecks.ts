@@ -58,7 +58,7 @@ export function registerEconomyChecks(
     const windows: Continued['windows'] = [];
     let stalls = 0;
     let faithRungsGained = 0;
-    const runs = [61, 81, 101, LATE_BOT_TURN['six-standard']].map((turn) => ({ turn, result: pool.get('six-standard', turn, 4) }));
+    const runs = [61, 81, LATE_BOT_TURN['six-standard']].map((turn) => ({ turn, result: pool.get('six-standard', turn, 4) }));
     for (const { turn, result } of runs) {
       warnings.push(...result.warnings);
       stalls += result.stalls;

@@ -1687,7 +1687,7 @@ describe('a charter’s face (tidy batch Z3)', () => {
     expect(said('thePlantersCharter')).toEqual([
       'Charter',
       'you may buy the Plantation House with gold: +1 gold; ' +
-        '+2 food, +2 gold on every hex with a Plantation',
+        '+1 trade route for your empire; +2 gold on every hex carrying a luxury resource',
     ]);
     expect(said('numidianCavalryCharter')).toEqual([
       'Charter',

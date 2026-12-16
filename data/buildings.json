@@ -268,7 +268,7 @@
       "food": 0,
       "production": 0,
       "gold": 0,
-      "science": 0,
+      "science": 2,
       "culture": 0,
       "faith": 2,
       "sciencePerPop": 0
@@ -2643,15 +2643,15 @@
       "tileYields": [
         {
           "on": {
-            "test": "improvement",
-            "improvement": "plantation"
+            "test": "resourceKind",
+            "kind": "luxury"
           },
           "add": {
-            "food": 2,
             "gold": 2
           }
         }
-      ]
+      ],
+      "routeSlots": 1
     },
     "relic": {
       "name": "Relic",

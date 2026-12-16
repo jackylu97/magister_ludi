@@ -2357,8 +2357,8 @@
     "text": "Charter"
    },
    {
-    "raw": "you may buy the [[building:plantationHouse|Plantation House]] with gold: +1 gold; +2 food, +2 gold on every hex with a [[improvement:plantation|Plantation]]",
-    "text": "you may buy the Plantation House with gold: +1 gold; +2 food, +2 gold on every hex with a Plantation"
+    "raw": "you may buy the [[building:plantationHouse|Plantation House]] with gold: +1 gold; +1 trade route for your empire; +2 gold on every hex carrying a luxury resource",
+    "text": "you may buy the Plantation House with gold: +1 gold; +1 trade route for your empire; +2 gold on every hex carrying a luxury resource"
    }
   ],
   "theTreatyPorts": [

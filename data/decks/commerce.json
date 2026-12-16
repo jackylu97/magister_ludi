@@ -134,7 +134,6 @@
     },
     "landSpeculation": {
       "name": "Land Speculation",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -176,7 +175,6 @@
     },
     "civicReceipts": {
       "name": "Civic Receipts",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -322,7 +320,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Break the ground first. The argument can follow.",
-      "text": "Unlocks the Plantation House, a building you buy with gold. The building gives +2 food and +2 gold on each plantation its town works.",
+      "text": "Unlocks the Plantation House, a building you buy with gold. The building gives +2 gold on each luxury resource its town owns, and lets you run one more trade route.",
       "charter": {
         "unlocks": {
           "building": "plantationHouse"
@@ -629,7 +627,6 @@
     },
     "theEndowment": {
       "name": "The Endowment",
-      "small": true,
       "decks": [
         "commerce"
       ],

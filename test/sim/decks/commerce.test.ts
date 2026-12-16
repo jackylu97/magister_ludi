@@ -657,7 +657,9 @@ describe('the age-2 gate', () => {
     expect(orderDef('provisioningContracts' as OrderId).band).toBe(1);
     expect(orderDef('theFirstCaravan' as OrderId).band).toBe(0);
     expect(orderDef('thePatentTrade').band).toBe(1);
-    const excepted: readonly string[] = ['provisioningContracts', 'theFirstCaravan', 'thePatentTrade'];
+    // The Planters' Charter joined them on 2026-12-16: the user's note gives its
+    // building one more trade route (`docs/flags.md`).
+    const excepted: readonly string[] = ['provisioningContracts', 'theFirstCaravan', 'thePatentTrade', 'thePlantersCharter'];
     const early = gated().filter((id) => orderDef(id).band < 2);
     expect(early.length).toBeGreaterThan(0);
     for (const id of early) {

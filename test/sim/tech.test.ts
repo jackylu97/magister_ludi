@@ -561,6 +561,8 @@ describe('tech data integrity', () => {
     const state = flatState();
     expect(BUILDING_UNLOCK_TECH.get('shrine')).toBe('husbandry');
     expect(buildingDef('shrine').faith).toBe(2);
+    // The user, 2026-12-16: the Shrine is the early source of science.
+    expect(buildingDef('shrine').science).toBe(2);
     expect(BUILDING_UNLOCK_TECH.get('monument')).toBe('earthenware');
     expect(improvementDef('lumbermill').requiresTech).toBe('bronzeWorking');
     expect(isUnlocked(state, 0, 'building', 'shrine')).toBe(false);

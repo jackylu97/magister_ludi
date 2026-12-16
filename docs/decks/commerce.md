@@ -67,7 +67,7 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 | **The Salt Pans** | common | implemented | Water hexes gain +1 food and +1 production in towns with a Lighthouse. | Economic |
 | **The Dye Works** | common | implemented | Improved luxury hexes gain +2 culture. | Civic |
 | **The Slipways** | common | implemented | +50% production toward ships, Lighthouses and Harbours. | Military |
-| **The Planters' Charter** | uncommon | implemented | Unlocks the Plantation House, a building you buy with gold. The building gives +2 food and +2 gold on each plantation its town works. | Economic |
+| **The Planters' Charter** | uncommon | implemented | Unlocks the Plantation House, a building you buy with gold. The building gives +2 gold on each luxury resource its town owns, and lets you run one more trade route. | Economic |
 | **Civic Receipts** | uncommon | implemented | Buying a building grants culture equal to 25% of the gold or faith paid. | Civic |
 | **The Grain Banks** | uncommon | implemented | When a town with a Granary grows, gain 15 gold. | Economic |
 | **Export Guilds** | uncommon | implemented | Each luxury you lend to another empire in a deal gives your capital +4 culture and +2 production. | Civic |

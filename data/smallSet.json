@@ -270,7 +270,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "The belfry was paid for by the weavers.",
-      "text": "Towns of ten or more citizens gain +3 gold and +3 production for each gold building they hold.",
+      "text": "Gold buildings in towns of ten or more citizens gain +3 gold and +3 production.",
       "effects": [
         {
           "kind": "pays",
@@ -447,7 +447,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "A shell, a horn and a jade cup shared one shelf.",
-      "text": "Great-person works gain +2 culture for each different luxury you hold.",
+      "text": "Great-person works gain +1 culture for each different luxury you hold.",
       "effects": [
         {
           "kind": "pays",
@@ -457,7 +457,7 @@
           },
           "basis": "count",
           "count": "uniqueLuxuries",
-          "culture": 2
+          "culture": 1
         }
       ]
     },
@@ -1227,25 +1227,6 @@
         }
       ]
     },
-    "theBastides": {
-      "name": "The Bastides",
-      "small": true,
-      "decks": [
-        "commerce"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "type": "economic",
-      "flavor": "The market square was laid out before the first house.",
-      "text": "Towns you found start with a Market.",
-      "effects": [
-        {
-          "kind": "foundingRider",
-          "building": "market"
-        }
-      ]
-    },
     "theTenantFarms": {
       "name": "The Tenant Farms",
       "small": true,
@@ -1381,31 +1362,6 @@
         }
       ]
     },
-    "theLiveryHalls": {
-      "name": "The Livery Halls",
-      "small": true,
-      "decks": [
-        "commerce"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "type": "civic",
-      "flavor": "Each company dined in its own colours.",
-      "text": "Gold buildings provide +2 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "buildingsOfCategory",
-          "to": "culture",
-          "amount": 2,
-          "category": "gold",
-          "within": "city"
-        }
-      ]
-    },
     "commissionTheHanseTowns": {
       "name": "Commission: The Hanse Towns",
       "small": true,
@@ -1483,43 +1439,6 @@
             "category": "gold",
             "atLeast": 3
           }
-        }
-      ]
-    },
-    "theArteDelCambio": {
-      "name": "The Arte del Cambio",
-      "small": true,
-      "decks": [
-        "commerce"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "type": "economic",
-      "flavor": "The money changers sat at green tables in the new market.",
-      "text": "Every town gains +1% gold and +1% science for each gold building you hold.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "buildingsOfCategory",
-          "category": "gold",
-          "within": "empire",
-          "to": "gold",
-          "percent": 1,
-          "stage": "city"
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "buildingsOfCategory",
-          "category": "gold",
-          "within": "empire",
-          "to": "science",
-          "percent": 1,
-          "stage": "city"
         }
       ]
     },
@@ -1609,24 +1528,16 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Where the fine goods are dug, the merchants build their halls.",
-      "text": "Improved luxury hexes gain +2 food.",
+      "text": "Hexes with a resource gain +1 food and +1 gold.",
       "effects": [
         {
           "kind": "pays",
           "where": "hex",
           "on": {
-            "test": "all",
-            "of": [
-              {
-                "test": "improved"
-              },
-              {
-                "test": "resourceKind",
-                "kind": "luxury"
-              }
-            ]
+            "test": "hasResource"
           },
-          "food": 2
+          "food": 1,
+          "gold": 1
         }
       ],
       "small": true,
@@ -1684,61 +1595,6 @@
       "text": "Improving a luxury hex claims the unowned hexes beside it.",
       "small": true,
       "replaces": "theEstateLands"
-    },
-    "smallTheCommonRoad": {
-      "name": "The Common Road",
-      "decks": [
-        "commerce"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "type": "civic",
-      "flavor": "A road belongs to whoever is standing on it.",
-      "text": "Establishing a trading post grants four turns of your science and four turns of your culture.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "postEstablished",
-          "grant": {
-            "yield": "science",
-            "amount": 4,
-            "fromRate": "sciencePerTurn"
-          }
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "postEstablished",
-          "grant": {
-            "yield": "culture",
-            "amount": 4,
-            "fromRate": "culturePerTurn"
-          }
-        }
-      ],
-      "small": true,
-      "replaces": "theCommonRoad"
-    },
-    "smallTheCapitulations": {
-      "name": "The Capitulations",
-      "decks": [
-        "commerce"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "type": "economic",
-      "flavor": "Their port, our house, and our law inside the door.",
-      "text": "Each foreign town with your trading post lends you a luxury you lack.",
-      "effects": [
-        {
-          "kind": "rule",
-          "rule": "postsLendLuxuries"
-        }
-      ],
-      "note": "Only a trading post that is established and paying lends, so a post lends nothing during a war with the town's owner or while the town is blockaded. Each town lends the first luxury it has improved that you do not hold and that no other post already brings you. The towns are taken in the order they were founded. A borrowed luxury gives the same happiness and yields as one copy you hold.",
-      "small": true,
-      "replaces": "theCapitulations"
     },
     "smallPrivatePatronage": {
       "name": "Private Patronage",
@@ -1824,7 +1680,7 @@
           "basis": "count",
           "count": "buildingsBought",
           "to": "science",
-          "amount": 1
+          "amount": 2
         },
         {
           "kind": "pays",
@@ -1832,10 +1688,10 @@
           "basis": "count",
           "count": "buildingsBought",
           "to": "culture",
-          "amount": 1
+          "amount": 2
         }
       ],
-      "text": "Your empire gains +1 science and +1 culture for each building you have bought.",
+      "text": "Your empire gains +2 science and +2 culture for each building you have bought this game.",
       "small": true,
       "replaces": "theClothHalls"
     },
@@ -2152,45 +2008,27 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Salt is weighed twice: once for the pot, once for the ledger.",
-      "text": "+3 gold for each different luxury you have improved.",
+      "text": "+2 gold and +2 science for each different luxury you have improved.",
       "effects": [
         {
           "kind": "pays",
           "where": "empire",
           "basis": "count",
           "to": "gold",
-          "amount": 3,
+          "amount": 2,
+          "count": "uniqueLuxuries"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "to": "science",
+          "amount": 2,
           "count": "uniqueLuxuries"
         }
       ],
       "small": true,
       "replaces": "commerceSaltTithes"
-    },
-    "smallTheMerchantShrines": {
-      "name": "The Merchant Shrines",
-      "decks": [
-        "commerce",
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "civic",
-      "flavor": "Every scale has a god leaning on it.",
-      "text": "Towns working an improved luxury gain +2 faith.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "scope": {
-            "test": "holdingCategory",
-            "category": "luxury"
-          },
-          "faith": 2
-        }
-      ],
-      "small": true,
-      "replaces": "theMerchantShrines"
     },
     "smallLayOfferings": {
       "name": "Lay Offerings",
@@ -2251,27 +2089,31 @@
     "smallTheApprentices": {
       "name": "The Apprentices",
       "decks": [
-        "scientific"
+        "commerce",
+        "devotion"
       ],
       "band": 1,
       "line": "none",
-      "rarity": "common",
+      "rarity": "rare",
       "type": "economic",
       "flavor": "The boy who carries the stones learns how the arch stands.",
-      "text": "Gaining a building grants science equal to a fifth of its production cost. Wonders do not count.",
+      "text": "Your gold and faith buy 50% more when buying buildings.",
       "effects": [
         {
-          "kind": "windfallRider",
-          "occasion": "buildingCompletion",
-          "exceptWonders": true,
-          "grant": {
-            "yield": "science",
-            "amount": 0.2,
-            "fromOccasion": "buildingCost"
-          }
+          "kind": "purchaseRider",
+          "class": {},
+          "on": "building",
+          "currency": "gold",
+          "percent": -33.333333333333336
+        },
+        {
+          "kind": "purchaseRider",
+          "class": {},
+          "on": "building",
+          "currency": "faith",
+          "percent": -33.333333333333336
         }
       ],
-      "note": "World wonders do not count.",
       "small": true,
       "replaces": "theApprentices"
     },
@@ -3135,31 +2977,6 @@
         }
       ]
     },
-    "theCowrieMoney": {
-      "name": "The Cowrie Money",
-      "small": true,
-      "decks": [
-        "commerce",
-        "scientific"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "economic",
-      "flavor": "The shells were counted by the string.",
-      "text": "Completing a technology grants gold equal to a fifth of its cost.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "tech",
-          "grant": {
-            "yield": "gold",
-            "amount": 0.2,
-            "fromOccasion": "techCost"
-          }
-        }
-      ]
-    },
     "theRansoms": {
       "name": "The Ransoms",
       "small": true,
@@ -3428,33 +3245,6 @@
             "improvements": [
               "farm",
               "terraces"
-            ]
-          }
-        }
-      ]
-    },
-    "thePitVillages": {
-      "name": "The Pit Villages",
-      "small": true,
-      "decks": [
-        "expansionist"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "economic",
-      "flavor": "The miners kept gardens at the pit head.",
-      "text": "Mines and quarries gain +1 food.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "food": 1,
-          "on": {
-            "test": "anyImprovement",
-            "improvements": [
-              "mine",
-              "quarry"
             ]
           }
         }
@@ -4866,6 +4656,176 @@
       },
       "small": true,
       "replaces": "theBuildingProgramme"
+    },
+    "smallCivicReceipts": {
+      "name": "Civic Receipts",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The town remembers who paid for the roof.",
+      "text": "Buying a building grants science and culture equal to 15% of the gold or faith paid.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "purchase",
+          "grant": {
+            "yield": "science",
+            "amount": 0.15,
+            "fromOccasion": "gold"
+          },
+          "anyBuilding": true
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "purchase",
+          "grant": {
+            "yield": "science",
+            "amount": 0.15,
+            "fromOccasion": "faith"
+          },
+          "anyBuilding": true
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "purchase",
+          "grant": {
+            "yield": "culture",
+            "amount": 0.15,
+            "fromOccasion": "gold"
+          },
+          "anyBuilding": true
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "purchase",
+          "grant": {
+            "yield": "culture",
+            "amount": 0.15,
+            "fromOccasion": "faith"
+          },
+          "anyBuilding": true
+        }
+      ],
+      "replaces": "civicReceipts"
+    },
+    "smallTheCountryFair": {
+      "name": "The Country Fair",
+      "small": true,
+      "decks": [
+        "expansionist",
+        "commerce"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Once a season the hill folk bring down their dyes and their furs, and the town turns out to haggle.",
+      "text": "Luxury resources gain +1 food and +1 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "food": 1,
+          "production": 1,
+          "on": {
+            "test": "resourceKind",
+            "kind": "luxury"
+          }
+        }
+      ],
+      "note": "A hex with a luxury resource pays while one of your towns works it, whether it is improved or not.",
+      "replaces": "theCountryFair"
+    },
+    "smallTheArtDealers": {
+      "name": "The Art Dealers",
+      "small": true,
+      "decks": [
+        "commerce",
+        "magisterial"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Every new piece in the collection raises the price of the rest.",
+      "text": "+6 gold for each Economic card seated in your government.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "to": "gold",
+          "amount": 6,
+          "count": "slottedOrdersOfSlot",
+          "slot": "economic"
+        }
+      ],
+      "note": "Only the Economic cards sitting in a chair count, this one included. A charter takes no chair, so it does not count, and neither does a Doctrine.",
+      "replaces": "theArtDealers"
+    },
+    "smallTheIncenseRoad": {
+      "name": "The Incense Road",
+      "small": true,
+      "decks": [
+        "commerce",
+        "devotion"
+      ],
+      "line": "none",
+      "flavor": "The camels carried resin packed in straw.",
+      "band": 1,
+      "rarity": "common",
+      "type": "civic",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "route",
+          "destination": {
+            "test": "follows"
+          },
+          "faith": 3
+        }
+      ],
+      "text": "Your trade routes to a town that follows your religion pay +3 faith.",
+      "replaces": "theIncenseRoad"
+    },
+    "smallTheTempleHerds": {
+      "decks": [
+        "devotion"
+      ],
+      "line": "none",
+      "flavor": "They counted the herds again after the spring births.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "basis": "count",
+          "within": "city",
+          "count": "buildingsSupplying",
+          "voice": "faith",
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "pasture",
+              "camp",
+              "plantation"
+            ]
+          },
+          "food": 1,
+          "production": 1
+        }
+      ],
+      "name": "The Temple Herds",
+      "small": true,
+      "text": "Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town.",
+      "rarity": "common",
+      "type": "economic",
+      "band": 2,
+      "replaces": "theTempleHerds"
     }
   }
 }

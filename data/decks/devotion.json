@@ -259,7 +259,6 @@
         }
       ],
       "name": "The Temple Herds",
-      "small": true,
       "text": "Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town, at most +3 of each.",
       "rarity": "common",
       "type": "economic",

@@ -4968,3 +4968,53 @@ Open questions, put to the user on 2026-12-15:
 - Projection needs the three complete stages and no beads.
 - An age with 1 or 2 beads gives nothing for now. Golden and dark ages, and score, come after a full playtest.
 - The size of the bonus for each bead is Claude's first figure, kept in `data/greatWork.json`.
+
+## Shrine science, and the Commerce notes from the Deck Workbench (2026-12-16)
+
+**Shrine.** The user, 2026-12-16: "Currently, there's no way to get early science. Could we update the shrine to supply +2 science and +2 faith." Built: the Shrine row in `data/buildings.json` gives +2 science beside its +2 faith.
+
+**Commerce notes.** The user wrote these on the Deck Workbench page (its `notes` and `proposals` collections) on 2026-12-15 and 2026-12-16, then asked: "Could you fold in my comments and update the workbench?" Each line is the card, the verdict the user set, and the user's words. All cards are small-set cards.
+
+Cut, with no words or as quoted:
+
+- Land Speculation, Market Gardens, The Capitulations, The Common Road, The Merchant Shrines, The Bastides, The Cowrie Money, The Livery Halls, The Pit Villages.
+- The Arte del Cambio: "too easy i think".
+- The Endowment: "this is just a copy of the tier 1 except for science".
+
+Change:
+
+- Civic Receipts: "this shouldn't be a tier 1. Lets merge it with the other card: Tier 3, buying a building grants science and culture equal to 15% of the gold or faith paid."
+- Salt Tithes: "+2 gold +2 science for each different luxury you have improved".
+- The Emporia: "+1 food and +1 gold on all resource tiles."
+- The Country Fair: "luxury resources gain +1 food +1 prod".
+- The Art Dealers: "+6 gold for each economic card seated in your government".
+- The Incense Road: "+3 faith on trade routes to a city following your religion."
+- The Collectors' Cabinets: "lets make this +1, this feels quite strong."
+- The Temple Herds: "no cap".
+- The Cloth Halls: "make sure this reads 'throughout the entire game' and not while this card is slotted. Let's buff this to +2 science and +2 culture."
+- The Cloth Towns: "word this so that this gets doubled by 'the builders' lodge'. should read \"gold buildings in Towns of ten or more citizens gain +3 gold and +3 production\"".
+- The Apprentices: "your gold and faith are 50% more effective when purchasing buildings. rare. shared with devotion."
+- The Planters' Charter: "change the building: +2 gold on luxury resources in the city. Gives +1 trade route."
+- The Caravan Guards: "trade routes pay +3 gold for each garrisoned town it passes (stacks from each city it walks through with a garrison, including the origin)."
+- The Patrons' Ledger: "let's make this a commission. Make it fairly challenging to complete. I'm worried about fitting all these effects. This one is cool but i can see it being easily displaced."
+- The Gifts of the Faithful: "this should just be a devotion card".
+- Magnificence: "this shouldn't be a commerce card i think".
+- The Votive Accounts: "make sure this applies +1 for every city when you do an empire-wide rite."
+- Merchant Princes (a question): "where does this sit in the UI?"
+- The Doctrines The Apoikia, The Delian League and The Laurion Leases carry the verdict "change" and no words.
+
+New cards the user proposed (names are the user's placeholders):
+
+- "wagon stops (needs better name)", Tier 1 uncommon: "charter that unlocks a unique improvement that can only be built on a road. Gives +1 science +1 culture and +2 gold. All trade routes passing through that hex gains its yields on the route. Once per city." Note: "should combine with expansionist's buff for unique improvements. Can stack along long trade routes."
+- Tier 2 uncommon: "Commission: reach 50 yields across all trade routes. Gain +3 trade routes."
+- Tier 1 uncommon: "Commission: Spend 800 gold purchasing buildings. All purchased buildings give +1 food and +1 production."
+- Tier 1 uncommon: "Purchased units gain +2 combat strength and 4 experience points. Shared with dominion (we might have something like this already that was previously cut, if we do add it back in with this effect)".
+- Tier 3 uncommon: "After purchasing anything with gold, refund 20% of the amount after 5 turns." Note: "should stack with the double purchase effect order."
+
+Claude's readings, where the words leave a choice:
+
+- A cut card loses its place in the small set. A live row keeps its row and loses the `small` mark. A row that exists only in `data/smallSet.json` is deleted.
+- Civic Receipts takes the merged text at Tier 3, and The Endowment is the cut half.
+- The Emporia pays every hex with a resource the empire can see, improved or not.
+- The Apprentices becomes a Commerce and Devotion card and leaves Scientific. "50% more effective" is "gold and faith buy 50% more".
+- The Gifts of the Faithful and Magnificence were already one-deck cards. The page listed them under Commerce builds as support. They leave those lists.

@@ -71,8 +71,8 @@ The number is the count of other decks that support the build. "Shared" marks a 
 |---|---|---|---|
 | Commerce | trading posts | 3 | The House of Translation (Scientific); The Paper Road (Scientific); The Republic of Letters (Scientific); The University Roads (shared); Pilgrim Markets (shared); The Provincial Caravans (shared); The Printers' Charter (Scientific) |
 | Commerce | luxury estates | 2 | The Temple Herds (Devotion); Lay Offerings (Devotion); The Merchant Shrines (shared); The Three Sisters (Expansionist); The Country Fair (shared); The Age of Improvement (Expansionist) |
-| Commerce | market towns | 3 | The Patrons' Quarter (shared); The Provincial Fair (shared); The Apprentices (Scientific); The Builders' Lodge (any) |
-| Commerce | the purse | 3 | The Votive Accounts (shared); The Gifts of the Faithful (Devotion); The Patrons' Ledger (shared); Magnificence (Magisterial); The Victor's Works (Dominion) |
+| Commerce | market towns | 3 | The Patrons' Quarter (shared); The Provincial Fair (shared); The Apprentices (shared with Devotion); The Builders' Lodge (any) |
+| Commerce | the purse | 3 | The Votive Accounts (shared); The Patrons' Ledger (shared); The Victor's Works (Dominion) |
 | Magisterial | works districts | 5 | The Sculpted Landscape (shared); The Hanlin Academy (shared); The Latin Quarter (Scientific); Temple Estates (Devotion); The Bakufu (Dominion); The Patrons' Quarter (shared); The Monastic University (shared) |
 | Magisterial | wonders | 4 | Sacred Commissions (shared); The Pious Masons (Devotion); The House of Wisdom (shared); The National Exhibition (shared); The Grass Crown (Dominion); Looted Art (shared); The Gilded Scaffold (Commerce) |
 | Magisterial | the council | 4 | The Art Dealers (shared); The Brokers' Redraw (shared); The New Code (shared); The Painted Chapels (shared); The Charter Rolls (Scientific) |
@@ -175,7 +175,7 @@ Builds: works districts, wonders, the council, great people's acts.
 | **Commission: The Paradise Garden** (commission) | rare | Goal: have one town work three great-person works. Reward: each great-person work gives +2 of its own yield for each other work in its town. | works districts | live |
 | **The Universal Genius** | rare | Your great people may act, and then still lay their work. Each leaves one legacy. | great people's acts | live |
 | **The Wonder Commonwealth** | rare | Towns holding a wonder gain +35% production and food. | wonders | live |
-| **Magnificence** | rare | You may buy a wonder you are building with culture, one culture for each hammer it still needs. | wonders, support: Commerce | live |
+| **Magnificence** | rare | You may buy a wonder you are building with culture, one culture for each hammer it still needs. | wonders | live |
 | **Commission: The Wonder of the Age** (commission) | uncommon | Goal: put 1,500 production into wonders. Reward: 250 culture and one more Wildcard chair. | wonders | live |
 | **The Divan** | uncommon | You have one more Economic chair and one more Military chair. | the council | live |
 | **The Boule** | uncommon | +3% science for each card you have seated. | the council | live |

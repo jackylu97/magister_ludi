@@ -354,7 +354,6 @@
     },
     "marketGardens": {
       "name": "Market Gardens",
-      "small": true,
       "decks": [
         "expansionist",
         "commerce"
@@ -378,7 +377,6 @@
     },
     "theCountryFair": {
       "name": "The Country Fair",
-      "small": true,
       "decks": [
         "expansionist",
         "commerce"
@@ -2008,7 +2006,6 @@
     },
     "theArtDealers": {
       "name": "The Art Dealers",
-      "small": true,
       "decks": [
         "commerce",
         "magisterial"
@@ -2592,7 +2589,6 @@
     },
     "theIncenseRoad": {
       "name": "The Incense Road",
-      "small": true,
       "decks": [
         "commerce",
         "devotion"

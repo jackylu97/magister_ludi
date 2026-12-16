@@ -180,26 +180,26 @@ describe('small set cards pay what they say', () => {
 describe('the rule cards of the small set', () => {
   it('The Arte di Calimala counts each gold building twice for a card', () => {
     const state = bareState();
-    const city = town(state, 5, 5, 4);
+    const city = town(state, 5, 5, 10);
     addBuilding(state, city, 'market');
     refreshCityDerived(state, city);
-    slot(state, 0, 'theLiveryHalls');
-    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(2);
+    slot(state, 0, 'theClothTowns');
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(3);
     slot(state, 0, 'theArteDiCalimala');
-    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(4);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(6);
   });
 
   it('The Temple Banks counts a Shrine as a gold building, and doubles with The Arte di Calimala', () => {
     const state = bareState();
-    const city = town(state, 5, 5, 4);
+    const city = town(state, 5, 5, 10);
     addBuilding(state, city, 'market');
     addBuilding(state, city, 'shrine');
     refreshCityDerived(state, city);
-    slot(state, 0, 'theLiveryHalls');
+    slot(state, 0, 'theClothTowns');
     slot(state, 0, 'theTempleBanks');
-    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(4);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(6);
     slot(state, 0, 'theArteDiCalimala');
-    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(8);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(12);
   });
 
   it('The Military Treatises counts a Barracks as a science building', () => {
@@ -391,5 +391,64 @@ describe('the trade route cards and flat cards of 2026-12-14', () => {
     const early = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].filter((id) => orderDef(id).small === true && orderDef(id).band <= 2);
     const percent = early.filter((id) => JSON.stringify([orderDef(id).effects, orderDef(id).commission ?? null]).includes('"percentYields"'));
     expect(percent).toEqual([]);
+  });
+});
+
+/**
+ * The user's notes on the Commerce cards (the Deck Workbench, 2026-12-15 and
+ * 2026-12-16, `docs/flags.md`).
+ */
+describe('the Commerce notes of 2026-12-16', () => {
+  it('the cut cards left the set', () => {
+    for (const id of ['landSpeculation', 'marketGardens', 'theEndowment', 'civicReceipts', 'theCountryFair', 'theArtDealers', 'theIncenseRoad', 'theTempleHerds'] as OrderId[]) {
+      expect(orderDef(id).small, id).not.toBe(true);
+    }
+    for (const id of ['smallTheCapitulations', 'smallTheCommonRoad', 'smallTheMerchantShrines', 'theArteDelCambio', 'theBastides', 'theCowrieMoney', 'theLiveryHalls', 'thePitVillages']) {
+      expect(isOrderId(id), id).toBe(false);
+    }
+  });
+
+  it('The Builders\' Lodge doubles The Cloth Towns', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 10);
+    addBuilding(state, city, 'market');
+    refreshCityDerived(state, city);
+    slot(state, 0, 'theClothTowns' as OrderId);
+    const alone = foldCity(state, city);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(3);
+    expect(townPays(state, city, 'theClothTowns', 'production')).toBe(3);
+    slot(state, 0, 'smallTheBuildersLodge' as OrderId);
+    refreshCityDerived(state, city);
+    const doubled = foldCity(state, city);
+    // The Lodge adds the card's +3 again, before the town's own percentages.
+    expect(doubled.gold - alone.gold).toBeGreaterThan(2);
+    expect(doubled.gold - alone.gold).toBeLessThan(4);
+    expect(doubled.production - alone.production).toBeGreaterThan(2);
+    expect(doubled.production - alone.production).toBeLessThan(4);
+  });
+
+  it('Civic Receipts is a tier 3 card that pays science and culture on a bought building', () => {
+    const def = orderDef('smallCivicReceipts' as OrderId);
+    expect(def.band).toBe(3);
+    expect(def.effects).toHaveLength(4);
+    expect(JSON.stringify(def.effects)).toContain('0.15');
+  });
+
+  it('The Art Dealers counts Economic cards only', () => {
+    const state = bareState();
+    town(state, 5, 5, 4);
+    slot(state, 0, 'smallTheArtDealers' as OrderId);
+    const one = foldEmpireRates(state, 0).goldPerTurn ?? 0;
+    const civic = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].find((id) => orderDef(id).type === 'civic' && orderDef(id).effects.length === 1 && orderDef(id).effects[0]!.kind === 'rule')!;
+    slot(state, 0, civic);
+    expect(foldEmpireRates(state, 0).goldPerTurn ?? 0).toBe(one);
+  });
+
+  it('The Country Fair, The Emporia and The Temple Herds pay the hexes their texts name', () => {
+    const fair = orderDef('smallTheCountryFair' as OrderId).effects[0]!;
+    expect(fair).toMatchObject({ kind: 'pays', where: 'hex', food: 1, production: 1 });
+    const emporia = orderDef('smallTheEmporia' as OrderId).effects[0]!;
+    expect(emporia).toMatchObject({ kind: 'pays', where: 'hex', food: 1, gold: 1, on: { test: 'hasResource' } });
+    expect(JSON.stringify(orderDef('smallTheTempleHerds' as OrderId).effects)).not.toContain('max');
   });
 });

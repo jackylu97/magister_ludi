@@ -522,7 +522,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Common Road | 2 | ● | S | Your foreign routes give +3 gold, +3 science and +3 culture. |
 | The Kontor | 2 | ◆ | S | Your capital may spend a citizen. For ten turns, your gold buys 100% more there. |
 | The Factors' Houses | 2 | ● | P | Each town holding your trading post, at home or abroad, gives you +2 gold and +4 culture. |
-| The Planters' Charter | 1 | ◆ | S | Unlocks the Plantation House, a building you buy with gold. The building gives +2 food and +2 gold on each plantation its town works. |
+| The Planters' Charter | 1 | ◆ | S | Unlocks the Plantation House, a building you buy with gold. The building gives +2 gold on each luxury resource its town owns, and lets you run one more trade route. |
 | The Market Writ | 1 | ◆ | P | +2 happiness and +1 authority for every two Markets in your empire. |
 | Commercial Education | 1 | ● | P | Gold buildings provide +3 science. |
 | Financed Industry | 1 | ○ | P | Towns gain production equal to 20% of their gold. |
