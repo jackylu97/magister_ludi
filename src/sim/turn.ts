@@ -138,6 +138,7 @@ import { type RerouteReport, advanceAlongPath, rerouteReport } from "./movement"
 import {
   runPeriodicBoons,
   runStatecraft,
+  payDuePayments,
 } from "./statecraft";
 // Straight from the evaluator: the drill phase (Dominion batch D1), and the
 // harvest that runs in it (Dominion batch D7).
@@ -167,6 +168,7 @@ import {
   routeBannedAbroad,
   routeCities,
   routeLegPath,
+  writeRouteLeg,
   routeMode,
   routeTarget,
   runPostEstablishments,
@@ -625,6 +627,13 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     // to place anywhere. It goes first so the turn's arithmetic is done over a
     // list with nothing dead in it, and so a panel never has to filter one.
     run: pruneTimedEffects,
+  },
+  {
+    name: "duePayments",
+    // Grants a card promised for a later turn (`Player.duePayments`). Before
+    // `collectYields`, so gold that falls due this turn is in the treasury when
+    // the turn's costs are taken.
+    run: payDuePayments,
   },
   {
     name: "spreadReligion",
@@ -1300,6 +1309,7 @@ function marchOneTrader(
       return;
     }
     unit.path = path.map((cell) => ({ col: cell.col, row: cell.row }));
+    writeRouteLeg(state, unit, path);
   }
 }
 

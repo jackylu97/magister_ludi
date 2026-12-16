@@ -1668,6 +1668,7 @@ const SCALER_MOMENT_WORDS: Readonly<Record<TallyOccasion, string | null>> = {
   greatPersonSpent: 'you spend a great person',
   unitLost: 'one of your units dies in battle',
   goldSpent: null,
+  goldSpentOnBuildings: null,
   unitKilled: 'you kill an enemy unit',
   unitTrained: 'you train a unit',
   campCleared: 'you clear a barbarian camp',
@@ -3696,7 +3697,8 @@ function describeEffect(
           const lead = grant.capturedTechnology
             ? `${occasion} grants the cheapest technology the former owner knows and you do not. If there is none, you gain`
             : `${occasion} grants`;
-          out.push({ text: `${lead} ${figure}${age}${where}${cap}${per}` });
+          const later = grant.afterTurns === undefined ? '' : `, paid ${grant.afterTurns} turns later`;
+          out.push({ text: `${lead} ${figure}${age}${where}${cap}${per}${later}` });
         } else if (grant.fromTownPopulation === true) {
           // The Journeymen (Scientific batch S6): each town paid by its own
           // citizens, so the town is named before the figure that reads it.
@@ -7880,6 +7882,10 @@ const COUNT_WORDS: Record<CountKind, PluralWords> = {
     one: 'hex between the two cities',
     many: 'hexes between the two cities',
   },
+  routeGarrisons: {
+    one: 'town with a unit stationed there that the route passes',
+    many: 'towns with a unit stationed there that the route passes',
+  },
   revealedTiles: { one: 'hex you have revealed', many: 'hexes you have revealed' },
   roadHexes: { one: 'road hex you have laid', many: 'road hexes you have laid' },
   sightedCities: { one: 'foreign city you have sighted', many: 'foreign cities you have sighted' },
@@ -8207,6 +8213,7 @@ const TALLY_WORDS: Record<TallyOccasion, PluralWords> = {
   },
   unitLost: { one: 'unit you have lost in battle', many: 'units you have lost in battle' },
   goldSpent: { one: 'gold you have spent buying', many: 'gold you have spent buying' },
+  goldSpentOnBuildings: { one: 'gold you have spent buying buildings', many: 'gold you have spent buying buildings' },
   // "Enemy", because the card's own face says so and because the word is what
   // tells this apart from the barbarian entry above it on a screen where both
   // may be read at once — one moment, two questions.
@@ -9215,6 +9222,7 @@ const COMMISSION_COUNTED_WORDS: Record<
   greatPersonSpent: { verb: 'spend', one: 'great person', many: 'great people', counter: 'great people spent' },
   unitLost: { verb: 'lose', one: 'unit in battle', many: 'units in battle', counter: 'units lost' },
   goldSpent: { verb: 'spend', one: 'gold buying', many: 'gold buying', counter: 'gold spent buying' },
+  goldSpentOnBuildings: { verb: 'spend', one: 'gold buying buildings', many: 'gold buying buildings', counter: 'gold spent buying buildings' },
   unitKilled: { verb: 'kill', one: 'enemy unit', many: 'enemy units', counter: 'enemy units killed' },
   unitTrained: { verb: 'train', one: 'unit', many: 'units', counter: 'units trained' },
   campCleared: { verb: 'clear', one: 'barbarian camp', many: 'barbarian camps', counter: 'camps cleared' },
@@ -9328,6 +9336,11 @@ const COMMISSION_FIGURE_WORDS: Record<
     goal: (count) => `have ${count} trade routes running at the same time`,
     counter: 'trade routes running',
     noun: 'your trade routes',
+  },
+  routeYieldTotal: {
+    goal: (count) => `have your trade routes pay you ${count} yields a turn in total`,
+    counter: 'yields a turn from trade routes',
+    noun: 'the yields your trade routes pay you',
   },
   hexesOwned: {
     goal: (count) => `own ${count} hexes`,

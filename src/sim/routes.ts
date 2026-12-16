@@ -19,7 +19,7 @@
  */
 
 import { cityBlockaded } from './blockade';
-import { offsetToAxial, wrappedDistance } from './map';
+import { offsetToAxial, tileIndex, wrappedDistance } from './map';
 import { RULES } from './rulesData';
 import {
   type City,
@@ -138,6 +138,46 @@ export function routeCities(
   if (from.ownerId !== unit.ownerId) return null;
   if (to.ownerId !== unit.ownerId && atWar(state, from.ownerId, to.ownerId)) return null;
   return { from, to };
+}
+
+/**
+ * **The hexes a route between these two towns passes**, as tile indices: the
+ * one reading of `TradeRoute.hexes` (the user's ruling of 2026-12-16).
+ *
+ * - `via` is a path the caller surveyed, for a route that does not run yet (the
+ *   send preview). It wins when given.
+ * - Otherwise the answer is the recorded leg of the sender's caravan on this
+ *   pair, if one runs.
+ * - Otherwise it is the two towns alone: the origin, and the destination when
+ *   the sender owns it. A caravan stops at the doorstep of a foreign town and
+ *   never enters it.
+ *
+ * The origin's hex is always in the answer, and so is an own destination's,
+ * because a leg home starts at the far end and a card that counts "the towns it
+ * passes, the origin included" must not lose an end at the turn-round.
+ */
+export function routeWalk(
+  state: GameState,
+  from: City,
+  to: City | undefined,
+  via?: readonly number[],
+): readonly number[] {
+  const ends = [tileIndex(state.map, from.col, from.row)];
+  if (to !== undefined && to.ownerId === from.ownerId) ends.push(tileIndex(state.map, to.col, to.row));
+  let walked = via;
+  if (walked === undefined && to !== undefined) {
+    for (const unit of state.units) {
+      const route = unit.trade;
+      if (route === undefined || unit.ownerId !== from.ownerId) continue;
+      if (route.from !== from.id || route.to !== to.id || route.hexes === undefined) continue;
+      walked = route.hexes;
+      break;
+    }
+  }
+  if (walked === undefined) return ends;
+  const all = [...walked];
+  for (const end of ends) if (!all.includes(end)) all.push(end);
+  return all;
 }
 
 /**

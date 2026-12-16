@@ -305,6 +305,7 @@ import {
   slotTypesOf,
   statecraftOf,
   tileConditionHolds,
+  routeGarrisons,
 } from '../sim/statecraft';
 // Straight from their own layers rather than through the `statecraft.ts`
 // index: through the index, the build warns of a circular import between
@@ -6628,6 +6629,17 @@ function realizedCount(
   // pays by — so the feed prints the miles rather than a nought the count is
   // obliged to give it.
   if (effect.count === 'routeLength') return liveRouteHexes(ctx);
+  // The same reason one count over: the garrisoned towns a route passes are
+  // answered by the fold. Summed over the caravans this seat is running.
+  if (effect.count === 'routeGarrisons') {
+    let towns = 0;
+    for (const unit of ctx.state.units) {
+      if (unit.ownerId !== ctx.playerId || !routeIsLive(ctx.state, unit)) continue;
+      const pair = routeCities(ctx.state, unit);
+      if (pair !== null) towns += routeGarrisons(ctx.state, pair.from, pair.to);
+    }
+    return towns;
+  }
   // Ignored by every arm but `tally`, which is guarded above — `countOf`'s own
   // docblock says so, and a probe that satisfies the type is the pattern
   // `statecraft.ts` already uses for a count asked without a card.
@@ -7600,6 +7612,10 @@ function occasionRecord(occasion: TallyOccasion, ctx: ValueContext): number | nu
     case 'unitLost':
       return player.unitsLost;
     case 'goldSpent':
+      return player.goldSpent;
+    case 'goldSpentOnBuildings':
+      // No record splits the gold by what it bought. All gold spent buying is a
+      // little high for a seat that also buys units.
       return player.goldSpent;
     case 'unitTrained':
       // Every unit gained (batch BP2). The tally leaves out a bought piece and

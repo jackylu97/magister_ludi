@@ -327,6 +327,7 @@ const ANNOUNCING = new Set([
   'draft.ts#adoptGovernmentAt',
   'council.ts#slotOrderAt',
   'evaluator.ts#payWindfallGrants',
+  'evaluator.ts#payDuePayments',
   'greatPeople.ts#greatPersonWorkAt',
   'greatPeople.ts#revokeLegacies',
   'greatPeople.ts#spendGreatPerson',

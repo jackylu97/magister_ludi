@@ -168,7 +168,7 @@ import type { TileCondition } from './statecraftData';
 import { type TechId, isTechId, isCharterTech } from './techData';
 
 export type ImprovementId =
-  | 'nazcaLines' | 'inuksuk' | 'totemPole' | 'stepwell' | 'baray' | 'hillfort'
+  | 'nazcaLines' | 'inuksuk' | 'totemPole' | 'stepwell' | 'baray' | 'hillfort' | 'waystation'
   | 'stoneCircle' | 'cliffMonastery'
   | 'paradiseGarden'
   | 'farm'
@@ -419,6 +419,14 @@ export interface ImprovementDef {
   requiresAdjacentHighGround?: boolean;
   requiresRiver?: boolean;
   requiresDryGround?: boolean;
+  /** A worker may build this improvement only on a hex with a road (the Waystation). */
+  requiresRoad?: boolean;
+  /**
+   * **Each trade route of the owner that passes this hex gains the yields of
+   * the hex** (the Waystation; the user's ruling of 2026-12-16). Read in one
+   * place, `routeStopLines` (`statecraft/evaluator.ts`).
+   */
+  paysRoutes?: boolean;
   /** Each qualifying neighbour contributes this amount to the work's yield. */
   perNeighbour?: { on: TileCondition; yields: Partial<TileYield> };
   /** This work adds a yield to nearby tiles that match the condition. */

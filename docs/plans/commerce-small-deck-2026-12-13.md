@@ -50,7 +50,7 @@ Status: **live** is a card in the game today with its text unchanged. **reworded
 |---|---|---|---|---|---|
 | **The Bastides** | uncommon | Towns you found start with a Market. | market towns, posts | buildings | new |
 | **Commercial Education** | common | Gold buildings provide +3 science. | market towns | buildings | live |
-| **The Planters' Charter** (charter) | uncommon | Unlocks the Plantation House, a building you buy with gold. The building gives +2 food and +2 gold on each plantation its town works. | market towns, estates | charters, purchases | live |
+| **The Planters' Charter** (charter) | uncommon | Unlocks the Plantation House, a building you buy with gold. The building gives +2 gold on each luxury resource its town owns, and lets you run one more trade route. (Changed on 2026-12-16.) | market towns, estates | charters, purchases | live |
 | **The Dye Works** | common | Improved luxury hexes gain +2 culture. | estates | improved hexes | live |
 | **The Estate Lands** | common | Improving a luxury hex claims the unowned hexes beside it. | estates | improved hexes | reworded |
 | **The Tenant Farms** | uncommon | An improved luxury hex gains +1 gold for each improved hex beside it. | estates | improved hexes | new |
@@ -102,6 +102,20 @@ Status: **live** is a card in the game today with its text unchanged. **reworded
 | **The Gold Florin** | rare | Your treasury counts as twice its size for your cards. | purse | the treasury | new |
 | **The Deposit Banks** | uncommon | Gold buildings provide +1 gold for every 200 gold in your treasury. | market towns, purse | buildings, the treasury | new |
 | **Commission: The Emperor's Alchemists** (commission, tier 5) | common | Goal: spend 5000 gold buying. Reward: a bead. | purse | commissions | live |
+
+### Added or changed on 2026-12-16 (the user's notes in the Deck Workbench)
+
+The rulings are in `docs/flags.md`. The counts below do not include these rows.
+
+| Card | Rarity | Text | Build | Reads | Status |
+|---|---|---|---|---|---|
+| **The Waystations** (charter) | uncommon | Workers may build one waystation in each town, on a road: +2 gold, +1 science and +1 culture. Each of your trade routes that passes it gains the yields of its hex. | trading posts | routes | new |
+| **Commission: The Civic Benefactors** | uncommon | Goal: spend 800 gold buying buildings. Reward: each building you have bought gives +1 food and +1 production. | market towns, purse | buildings | new |
+| **The Ten Thousand** | uncommon | Military units you buy gain +2 strength and start as Veterans. | purse | purchases | changed |
+| **Commission: The Champagne Fairs** | uncommon | Goal: have your trade routes pay you 50 yields a turn in total. Reward: you may run 3 more trade routes. | trading posts | routes | new |
+| **The Caravan Guards** | common | Your trade routes pay +3 gold for each garrisoned town of yours they pass. The two ends count. | trading posts | routes | changed |
+| **Commission: The Patrons' Ledger** | uncommon | Goal: spend 1500 gold buying. Reward: buying anything with gold grants renown equal to 10% of the gold paid. | purse | purchases | changed |
+| **The Bills of Exchange** | uncommon | Buying anything with gold returns 20% of the gold paid, 5 turns later. | purse | purchases | new |
 
 ### Counts
 

@@ -53,7 +53,7 @@ import {
 } from './routes';
 import { slateMemo } from './slate';
 import type { City, GameState, Unit } from './state';
-import { cardAmplifier, cardRouteShareLines, cardRouteYieldLines } from './statecraft/evaluator';
+import { cardAmplifier, cardRouteShareLines, cardRouteYieldLines, routeStopLines } from './statecraft/evaluator';
 // Expansionist batch E12: what a town holds, a card's grants included.
 // Commerce batch T3: the card that makes a home route pay its origin a copy.
 import { cardReturnLeg, townBuildings } from './statecraft/evaluator';
@@ -262,11 +262,12 @@ export function explainRouteYieldBetween(
   to: City,
   mode: RouteMode = 'land',
   age?: number,
+  via?: readonly number[],
 ): RouteYieldLine[] {
   // Printed on the *destination's* sheet ("Caravan from Uruk · 3 buildings"),
   // naming the origin — the town this figure was read off, not the town
   // reading it.
-  return routeLinesBetween(state, from, to, mode, age, (note) => `Caravan from ${from.name} · ${note}`);
+  return routeLinesBetween(state, from, to, mode, age, (note) => `Caravan from ${from.name} · ${note}`, via);
 }
 
 /**
@@ -283,6 +284,7 @@ function routeLinesBetween(
   mode: RouteMode,
   age: number | undefined,
   label: (note: string) => string,
+  via?: readonly number[],
 ): RouteYieldLine[] {
   const lines: RouteYieldLine[] = [];
 
@@ -354,7 +356,8 @@ function routeLinesBetween(
   // grammar the user's marks revealed: put yields on a thing, then multiply the
   // thing. A line added after the share would be a line "double your trade route
   // yields" could not see.
-  cardLines(state, from, to, lines, label, age, mode);
+  cardLines(state, from, to, lines, label, age, mode, undefined, via);
+  stopLines(state, from, to, lines, label, via);
   return finishRouteLines(state, from, to, lines, label, mode, age);
 }
 
@@ -453,6 +456,8 @@ function cardLines(
    */
   mode?: RouteMode,
   payTo?: 'origin',
+  /** A surveyed path for a route that does not run yet (`routeWalk`'s `via`). */
+  via?: readonly number[],
 ): void {
   // **The one count this fold takes, and the one thing only this module can
   // answer**: the road's own length, hoisted before the walk and only when a row
@@ -460,7 +465,7 @@ function cardLines(
   // (see it for why it is the distance and not the walked path), and a game
   // whose cards say nothing about the miles measures none.
   let hexes = -1;
-  for (const paid of cardRouteYieldLines(state, from, to, age, mode, payTo)) {
+  for (const paid of cardRouteYieldLines(state, from, to, age, mode, payTo, via)) {
     let helpings = 1;
     let note = paid.source;
     if (paid.perHexes !== undefined) {
@@ -485,6 +490,22 @@ function cardLines(
       card: paid.card,
     });
   }
+}
+
+/**
+ * **The roadside works the route passes** (the Waystation, `paysRoutes`): one
+ * line for each, carrying the yields of its hex (`routeStopLines`). Placed with
+ * the cards' flat lines, so a share and the amplifier read it like any other.
+ */
+function stopLines(
+  state: GameState,
+  from: City,
+  to: City,
+  lines: RouteYieldLine[],
+  label: (note: string) => string,
+  via?: readonly number[],
+): void {
+  for (const stop of routeStopLines(state, from, to, via)) lines.push(line(label(stop.source), stop.bag));
 }
 
 /**
@@ -702,6 +723,7 @@ export function explainRouteSenderYieldBetween(
   to: City,
   mode: RouteMode = 'land',
   age?: number,
+  via?: readonly number[],
 ): RouteYieldLine[] {
   if (!routeIsInternational(from, to)) return [];
   const lines: RouteYieldLine[] = [];
@@ -726,29 +748,30 @@ export function explainRouteSenderYieldBetween(
   // The sender's own cards on its own caravan — see `cardLines`. It rides the
   // foreign fold exactly as the amplifier does, because the line belongs to the
   // seat that sent the goods and this is that seat's book.
-  cardLines(state, from, to, lines, label, age, mode);
+  cardLines(state, from, to, lines, label, age, mode, undefined, via);
+  stopLines(state, from, to, lines, label, via);
   return finishRouteLines(state, from, to, lines, label, mode, age);
 }
 
 /** Pay an origin-specific card line once, including on international routes. */
 export function explainRouteOriginYieldBetween(
-  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number,
+  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number, via?: readonly number[],
 ): RouteYieldLine[] {
   const lines: RouteYieldLine[] = [];
   const label = (note: string): string => `Caravan to ${to.name} · ${note}`;
-  cardLines(state, from, to, lines, label, age, mode, 'origin');
+  cardLines(state, from, to, lines, label, age, mode, 'origin', via);
   return finishRouteLines(state, from, to, lines, label, mode, age);
 }
 
 /** Show all payments the sender receives when comparing routes. */
 export function explainRouteOwnerYieldBetween(
-  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number,
+  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number, via?: readonly number[],
 ): RouteYieldLine[] {
   const abroad = routeIsInternational(from, to);
   const lines = abroad
-    ? explainRouteSenderYieldBetween(state, from, to, mode, age)
-    : explainRouteYieldBetween(state, from, to, mode, age);
-  lines.push(...explainRouteHomeShareBetween(state, from, to, mode, age));
+    ? explainRouteSenderYieldBetween(state, from, to, mode, age, via)
+    : explainRouteYieldBetween(state, from, to, mode, age, via);
+  lines.push(...explainRouteHomeShareBetween(state, from, to, mode, age, via));
   return lines;
 }
 
@@ -763,11 +786,11 @@ export function explainRouteOwnerYieldBetween(
  * origin nothing, and then the screen prints no line for it.
  */
 export function explainRouteHomeShareBetween(
-  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number,
+  state: GameState, from: City, to: City, mode: RouteMode = 'land', age?: number, via?: readonly number[],
 ): RouteYieldLine[] {
   const lines: RouteYieldLine[] = [];
-  if (!routeIsInternational(from, to)) lines.push(...returnLegBetween(state, from, to, mode, age));
-  lines.push(...explainRouteOriginYieldBetween(state, from, to, mode, age));
+  if (!routeIsInternational(from, to)) lines.push(...returnLegBetween(state, from, to, mode, age, undefined, via));
+  lines.push(...explainRouteOriginYieldBetween(state, from, to, mode, age, via));
   return lines;
 }
 
@@ -876,9 +899,10 @@ export function cityReturnLegYields(state: GameState, city: City): ReturnLegLine
 function returnLegBetween(
   state: GameState, from: City, to: City, mode: RouteMode, age?: number,
   law = cardReturnLeg(state, from.ownerId),
+  via?: readonly number[],
 ): ReturnLegLine[] {
   if (!law) return [];
-  const copy = routeLinesBetween(state, from, to, mode, age, note => `Caravan to ${to.name} · ${note}`);
+  const copy = routeLinesBetween(state, from, to, mode, age, note => `Caravan to ${to.name} · ${note}`, via);
   return copy.map(entry => ({ ...entry, source: `${law.source} · ${entry.source}`, card: law.card }));
 }
 

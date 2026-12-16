@@ -7,17 +7,24 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { foundCityAt, ownedTiles, refreshCityDerived } from '../../src/sim/cities';
+import { foundCityAt, ownedTiles, refreshCityDerived, tileContextAt } from '../../src/sim/cities';
+import { improvementGroundError } from '../../src/sim/improvements';
+import { routeWalk } from '../../src/sim/routes';
+import { explainRouteOwnerYieldBetween, explainRouteYieldBetween, foldRouteYield } from '../../src/sim/routeYields';
+import { commissionFigure, commissionProgress } from '../../src/sim/commissions';
+import { explainPurchaseCost, purchaseItemAt } from '../../src/sim/purchase';
+import { startRouteAt } from '../../src/sim/trade';
+import { caravanTypeId } from '../../src/sim/unitData';
 import { applyCommand } from '../../src/sim/commands';
 import { claimDiscoveryAt } from '../../src/sim/discoveries';
-import { type Tile, getTileAt, raiseImprovement } from '../../src/sim/map';
+import { type Tile, getTileAt, raiseImprovement, tileIndex } from '../../src/sim/map';
 import { beliefPool, pantheonSlots, poolSlotsFor, religionBeliefPool } from '../../src/sim/religion';
 import { BELIEF_IDS, FOLLOWER_BELIEF_IDS, SMALL_SET_BELIEF_IDS, beliefDef } from '../../src/sim/religionData';
-import { type City, type GameState, type Religion, addBuilding, bumpRevision, citiesOf, playerById } from '../../src/sim/state';
-import { cardRouteYieldLines, describeCard, liveEffects, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
+import { type City, type GameState, type Religion, addBuilding, bumpRevision, citiesOf, createUnit, playerById } from '../../src/sim/state';
+import { cardRouteYieldLines, describeCard, liveEffects, payDuePayments, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
 import { DECK_IDS, ORDER_IDS, type OrderId, SMALL_SET_ORDER_IDS, isOrderId, orderDef } from '../../src/sim/statecraftData';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
-import { explainTileYield, yieldContextFor } from '../../src/sim/yields/hex';
+import { explainTileYield, foldTile, yieldContextFor } from '../../src/sim/yields/hex';
 import { foldCity } from '../../src/sim/yields/town';
 import { at, bareState } from './improvementHelpers';
 import { game as startedGame } from './statecraftHelpers';
@@ -364,6 +371,60 @@ describe('the trade route cards and flat cards of 2026-12-14', () => {
     expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land', 'origin'), 'theMerchantsInns').production).toBe(3);
   });
 
+  it('a route records the hexes its caravan walks, both towns included', () => {
+    const { state, from, to } = routeWorld();
+    const cart = createUnit(state, 0, caravanTypeId()!, from.col, from.row);
+    startRouteAt(state, cart, from, to, 'land');
+    const hexes = cart.trade!.hexes!;
+    expect(hexes[0]).toBe(tileIndex(state.map, from.col, from.row));
+    expect(hexes).toContain(tileIndex(state.map, to.col, to.row));
+    expect(hexes.length).toBeGreaterThanOrEqual(8);
+    expect(routeWalk(state, from, to)).toEqual(hexes);
+    // A pair with no caravan is read as its two towns.
+    expect(routeWalk(state, to, from)).toEqual([tileIndex(state.map, to.col, to.row), tileIndex(state.map, from.col, from.row)]);
+  });
+
+  it('The Caravan Guards pays +3 gold for each garrisoned town the route passes, the ends included', () => {
+    const { state, from, to } = routeWorld();
+    const middle = town(state, 6, 4, 4);
+    const lone = town(state, 18, 4, 4);
+    slot(state, 0, 'theCaravanGuards' as OrderId);
+    const via = [3, 4, 5, 6, 7, 8, 9, 10].map((col) => tileIndex(state.map, col, 4));
+    const gold = (path?: number[]) => routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land', undefined, path), 'theCaravanGuards').gold;
+    expect(gold(via)).toBe(0);
+    createUnit(state, 0, 'warrior', from.col, from.row);
+    createUnit(state, 0, 'warrior', middle.col, middle.row);
+    // A garrison in a town off the road pays nothing.
+    createUnit(state, 0, 'warrior', lone.col, lone.row);
+    bumpRevision(state);
+    expect(gold(via)).toBe(6);
+    createUnit(state, 0, 'warrior', to.col, to.row);
+    bumpRevision(state);
+    expect(gold(via)).toBe(9);
+    // With no path in hand the two ends still count.
+    expect(gold()).toBe(6);
+  });
+
+  it('a Waystation needs a road, and a route that passes it gains the yields of its hex', () => {
+    const { state, from, to } = routeWorld();
+    slot(state, 0, 'theWaystations' as OrderId);
+    const tile = at(state, 4, 4);
+    expect(improvementGroundError(state, 0, tile, 'waystation')).toMatch(/needs a road/);
+    tile.road = 0;
+    expect(improvementGroundError(state, 0, tile, 'waystation')).toBeNull();
+    raiseImprovement(tile, 'waystation', state.turn);
+    refreshCityDerived(state, from);
+    bumpRevision(state);
+    const hex = foldTile(tile, tileContextAt(state, 0, tile));
+    expect(hex).toMatchObject({ gold: 2, science: 1, culture: 1 });
+    const via = [3, 4, 5, 6, 7, 8, 9, 10].map((col) => tileIndex(state.map, col, 4));
+    const stops = (path?: number[]) => explainRouteYieldBetween(state, from, to, 'land', undefined, path).filter((line) => line.source.endsWith('Waystation'));
+    expect(stops(via)).toHaveLength(1);
+    expect(stops(via)[0]).toMatchObject({ food: hex.food, production: hex.production, gold: hex.gold, science: hex.science, culture: hex.culture });
+    // A route that does not pass the hex gains nothing from it.
+    expect(stops([tileIndex(state.map, 3, 4), tileIndex(state.map, 10, 4)])).toHaveLength(0);
+  });
+
   it('the flat town cards pay the towns their texts name', () => {
     const state = bareState(24, 9);
     const city = town(state, 3, 4, 9);
@@ -472,5 +533,73 @@ describe('the Commerce notes of 2026-12-16', () => {
     const def = orderDef('smallTheTenThousand' as OrderId);
     expect(def.decks).toEqual(['dominion', 'commerce']);
     expect(def.effects).toEqual(['gold', 'faith'].map((bought) => ({ kind: 'unitStamp', rank: 'veteran', strength: 2, bought, class: { category: 'military' } })));
+  });
+
+  it('The Champagne Fairs counts every yield the running trade routes pay', () => {
+    const state = bareState(24, 9);
+    const from = town(state, 3, 4, 6);
+    const to = town(state, 10, 4, 6);
+    addBuilding(state, from, 'market');
+    addBuilding(state, from, 'library');
+    expect(commissionFigure(state, 0, 'routeYieldTotal')).toBe(0);
+    const cart = createUnit(state, 0, caravanTypeId()!, from.col, from.row);
+    startRouteAt(state, cart, from, to, 'land');
+    bumpRevision(state);
+    const bag = foldRouteYield(explainRouteOwnerYieldBetween(state, from, to, 'land', 0));
+    const total = bag.food + bag.production + bag.gold + bag.science + bag.culture + bag.faith;
+    expect(total).toBeGreaterThan(0);
+    expect(commissionFigure(state, 0, 'routeYieldTotal')).toBe(total);
+    const def = orderDef('commissionTheChampagneFairs' as OrderId);
+    expect(def.commission?.goals).toEqual([{ kind: 'reached', figure: 'routeYieldTotal', count: 50 }]);
+    expect(def.commission?.reward).toEqual([{ lasting: [{ kind: 'routeRider', extra: 3 }] }]);
+  });
+
+  it('The Civic Benefactors counts gold spent on buildings, and then pays for each bought building', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    const player = playerById(state, 0)!;
+    const card = 'commissionTheCivicBenefactors' as OrderId;
+    player.statecraft.orders.push(card);
+    bumpRevision(state);
+    player.gold = 10000;
+    const item = { kind: 'building', id: 'granary' } as const;
+    const price = explainPurchaseCost(state, 0, city.id, item, 'gold')!.total;
+    purchaseItemAt(state, player, city, item, 'gold');
+    expect(commissionProgress(state, 0, card)[0]!.have).toBe(price);
+    // A building that was built, not bought, does not count.
+    addBuilding(state, city, 'monument');
+    refreshCityDerived(state, city);
+    expect(townPays(state, city, card, 'food')).toBe(0);
+    player.statecraft.commissionsFulfilled = [...(player.statecraft.commissionsFulfilled ?? []), { card, turn: state.turn }];
+    bumpRevision(state);
+    expect(townPays(state, city, card, 'food')).toBe(1);
+    expect(townPays(state, city, card, 'production')).toBe(1);
+  });
+
+  it('The Bills of Exchange returns a fifth of the gold paid five turns later, and The Double Entry doubles it', () => {
+    for (const doubled of [false, true]) {
+      const state = bareState();
+      const city = town(state, 5, 5, 4);
+      const player = playerById(state, 0)!;
+      slot(state, 0, 'theBillsOfExchange' as OrderId);
+      if (doubled) slot(state, 0, 'theDoubleEntry');
+      player.gold = 10000;
+      const item = { kind: 'building', id: 'granary' } as const;
+      const price = explainPurchaseCost(state, 0, city.id, item, 'gold')!.total;
+      purchaseItemAt(state, player, city, item, 'gold');
+      expect(player.gold).toBe(10000 - price);
+      const due = player.duePayments!;
+      expect(due).toHaveLength(1);
+      expect(due[0]).toMatchObject({ turn: state.turn + 5, yield: 'gold' });
+      expect(due[0]!.amount).toBeCloseTo(price * 0.2 * (doubled ? 2 : 1), 5);
+      state.turn += 4;
+      payDuePayments(state);
+      expect(player.duePayments).toHaveLength(1);
+      state.turn += 1;
+      const before = player.gold;
+      payDuePayments(state);
+      expect(player.duePayments).toBeUndefined();
+      expect(player.gold - before).toBeCloseTo(due[0]!.amount, 5);
+    }
   });
 });

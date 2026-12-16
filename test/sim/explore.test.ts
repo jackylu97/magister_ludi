@@ -1464,9 +1464,11 @@ describe('determinism', () => {
   // census now measures cities where it measured drafts, with the same leader.
   // Nothing else in the state differs. Its earlier hash was 'd79949b9:191033'.
   // The seed-2026 game draws the same kind under both lists.
+  // Version 282 adds the `duePayments` phase and the recorded route leg. The
+  // earlier hashes were '7a43cad2:191033' and '51c6b85f:190555'.
   const RANGED_BOARDS: Record<number, string> = {
-    11: '7a43cad2:191033',
-    2026: '51c6b85f:190555',
+    11: 'ec7dd120:191033',
+    2026: '86e94d89:190555',
   };
 
   for (const seed of [11, 2026]) {

@@ -878,6 +878,12 @@
         "size": 0.42,
         "jitter": 0.08
       },
+      "waystation": {
+        "color": "timber",
+        "shade": -0.06,
+        "size": 0.42,
+        "jitter": 0.08
+      },
       "mission": {
         "color": "bone",
         "shade": -0.04,

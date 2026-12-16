@@ -473,14 +473,13 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "The escort was paid before the caravan left.",
-      "text": "Trade routes that start in a garrisoned town pay +3 gold.",
+      "text": "Your trade routes pay +3 gold for each garrisoned town of yours they pass. The two ends count.",
       "effects": [
         {
           "kind": "pays",
           "where": "route",
-          "origin": {
-            "test": "garrisoned"
-          },
+          "basis": "count",
+          "count": "routeGarrisons",
           "gold": 3
         }
       ]
@@ -4153,25 +4152,20 @@
       "name": "The Waystations",
       "small": true,
       "decks": [
-        "expansionist"
+        "commerce"
       ],
-      "band": 2,
+      "band": 1,
       "line": "none",
-      "rarity": "common",
+      "rarity": "uncommon",
       "type": "economic",
-      "flavor": "A day's ride apart, with fresh horses at each.",
-      "text": "Towns joined to your capital by road gain +2 production and +2 gold.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "production": 2,
-          "gold": 2,
-          "scope": {
-            "test": "connected"
-          }
+      "flavor": "Fresh horses stood ready at each stage of the road.",
+      "charter": {
+        "unlocks": {
+          "improvement": "waystation"
         }
-      ]
+      },
+      "effects": [],
+      "text": "Workers may build one waystation in each town, on a road: +2 gold, +1 science and +1 culture. Each of your trade routes that passes it gains the yields of its hex."
     },
     "theHarvestHomes": {
       "name": "The Harvest Homes",
@@ -4900,6 +4894,111 @@
           }
         ]
       }
+    },
+    "commissionTheChampagneFairs": {
+      "name": "Commission: The Champagne Fairs",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "line": "none",
+      "flavor": "The merchants followed the fairs from town to town through the year.",
+      "band": 2,
+      "rarity": "uncommon",
+      "type": "wildcard",
+      "effects": [],
+      "text": "Goal: have your trade routes pay you 50 yields a turn in total. Reward: you may run 3 more trade routes.",
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "routeYieldTotal",
+            "count": 50
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "routeRider",
+                "extra": 3
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "commissionTheCivicBenefactors": {
+      "name": "Commission: The Civic Benefactors",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "line": "none",
+      "flavor": "The donor’s name was cut above the door.",
+      "band": 1,
+      "rarity": "uncommon",
+      "type": "wildcard",
+      "effects": [],
+      "text": "Goal: spend 800 gold buying buildings. Reward: each building you have bought gives +1 food and +1 production.",
+      "commission": {
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "goldSpentOnBuildings",
+            "count": 800
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "city",
+                "basis": "count",
+                "to": "food",
+                "amount": 1,
+                "count": "purchasedBuildings",
+                "within": "city"
+              },
+              {
+                "kind": "pays",
+                "where": "city",
+                "basis": "count",
+                "to": "production",
+                "amount": 1,
+                "count": "purchasedBuildings",
+                "within": "city"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "theBillsOfExchange": {
+      "name": "The Bills of Exchange",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "line": "none",
+      "flavor": "The bill was payable at the next fair.",
+      "band": 3,
+      "rarity": "uncommon",
+      "type": "economic",
+      "text": "Buying anything with gold returns 20% of the gold paid, 5 turns later.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "purchase",
+          "grant": {
+            "yield": "gold",
+            "amount": 0.2,
+            "fromOccasion": "gold",
+            "afterTurns": 5
+          }
+        }
+      ]
     }
   }
 }

@@ -328,6 +328,8 @@ describe('startRoute', () => {
       // its whole term without any phase counting anything down.
       startedTurn: state.turn,
       outbound: true,
+      // The leg the caravan walks (the ruling of 2026-12-16).
+      hexes: expect.any(Array),
     });
     // Permanent history at both ends — the range every later caravan is sent on.
     expect(home.tradingPost).toBe(true);
@@ -719,6 +721,8 @@ describe('buyRoute', () => {
       // start date included (batch D2d).
       startedTurn: state.turn,
       outbound: true,
+      // The leg the caravan walks (the ruling of 2026-12-16).
+      hexes: expect.any(Array),
     });
     expect(caravan.path?.[caravan.path.length - 1]).toEqual({ col: partner.col, row: partner.row });
     // Both ends carry a post for ever, exactly as `startRoute` leaves them.

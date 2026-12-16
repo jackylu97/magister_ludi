@@ -3085,6 +3085,15 @@ export type CountKind =
    */
   | 'routeLength'
   /**
+   * **Towns of the sender, with a garrison, that this route passes**, both ends
+   * included (The Caravan Guards; the user's ruling of 2026-12-16).
+   *
+   * A town is passed when its own hex is among the hexes the caravan walks
+   * (`routeWalk`, `routes.ts`). Like `routeLength`, it is answered only where a
+   * road is in hand (`cardRouteYieldLines`), and `countOf` answers 0.
+   */
+  | 'routeGarrisons'
+  /**
    * **Towns this empire took rather than founded** — Imperium's, whose whole
    * subject is the realm built by conquest.
    *
@@ -3520,6 +3529,12 @@ export type TallyOccasion =
    */
   | 'goldSpent'
   /**
+   * Gold spent buying **buildings** (the user's proposal of 2026-12-16). The
+   * amount is the coin, as for `goldSpent`, and it is written beside it in
+   * `purchaseItemAt` when the thing bought is a building.
+   */
+  | 'goldSpentOnBuildings'
+  /**
    * A unit of **somebody else's** killed in battle — The War Chronicle.
    *
    * `barbarianKill`'s unnarrowed twin and a member of its own rather than an
@@ -3747,6 +3762,7 @@ export const TALLY_OCCASIONS: readonly TallyOccasion[] = [
   'greatPersonSpent',
   'unitLost',
   'goldSpent',
+  'goldSpentOnBuildings',
   'unitKilled',
   'unitTrained',
   'campCleared',
@@ -6182,6 +6198,14 @@ export interface WindfallGrantSpec {
    */
   toOpus?: true;
   toGreatWork?: true;
+  /**
+   * **The grant is paid this many turns later** (the user's proposal of
+   * 2026-12-16: "After purchasing anything with gold, refund 20% of the amount
+   * after 5 turns"). The figure is composed when the moment happens, with every
+   * multiplier of that moment, and kept on `Player.duePayments` with the
+   * absolute turn it falls due. Read for gold, science, culture and faith.
+   */
+  afterTurns?: number;
   /**
    * A **piece**, gifted outright — Camp Followers' "and gift a random military
    * unit".
@@ -10528,6 +10552,11 @@ export type CommissionFigure =
   | 'luxuryCopies'
   /** This empire's trade routes running at once. */
   | 'tradeRoutes'
+  /**
+   * Every yield this empire's running trade routes pay it each turn, added up
+   * over all six yields (the user's proposal of 2026-12-16).
+   */
+  | 'routeYieldTotal'
   /** Hexes inside this empire's borders. */
   | 'hexesOwned'
   /** The total population of the towns this empire holds. */
@@ -10696,6 +10725,7 @@ export const COMMISSION_FIGURES: readonly CommissionFigure[] = [
   'treasury',
   'luxuryCopies',
   'tradeRoutes',
+  'routeYieldTotal',
   'hexesOwned',
   'empirePopulation',
   'townsAtPopulation',

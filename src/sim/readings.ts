@@ -192,6 +192,7 @@ import {
   routeRange,
   routeSlots,
   usedRouteSlots,
+  routePreviewHexes,
 } from './trade';
 import { isExploredBy } from './visibility';
 import {
@@ -430,6 +431,8 @@ interface RouteModeReading {
   lines: readonly RouteYieldLine[];
   /** The fold of it — `foldRouteYield`, and never a sum taken beside it. */
   total: ReturnType<typeof foldRouteYield>;
+  /** The hexes the gate's survey walks in this mode (`routePreviewHexes`), for a screen that prices the pair again. */
+  via?: readonly number[];
 }
 
 /** One ordered pair of towns, read whole. See `readRoutes`. */
@@ -762,8 +765,11 @@ function routesReading(state: GameState, playerId: number): RoutesReading {
       const pays: RouteModeReading[] = [];
       const abroad = routeIsInternational(from, to);
       for (const mode of modes) {
-        const lines = explainRouteOwnerYieldBetween(state, from, to, mode);
-        pays.push({ mode, abroad, lines, total: foldRouteYield(lines) });
+        // The path the gate surveyed, so a line that reads what the route
+        // passes (`routeWalk`) is in the preview. A kept survey: no new search.
+        const via = routePreviewHexes(state, playerId, from, to, mode);
+        const lines = explainRouteOwnerYieldBetween(state, from, to, mode, undefined, via);
+        pays.push({ mode, abroad, lines, total: foldRouteYield(lines), ...(via === undefined ? {} : { via }) });
       }
       // **The leg the gate walked, and only for a pair the gate took.** The
       // land leg is what a cart paves and what the range was measured on, and

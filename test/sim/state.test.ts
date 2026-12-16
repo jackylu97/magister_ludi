@@ -462,6 +462,8 @@ describe("end-of-turn pipeline", () => {
       // inert (every reader compares turns), so this only stops dead paper
       // accumulating. See `pruneTimedEffects` (ledger Entry XXVIII).
       "pruneTimedEffects",
+      // Grants a card promised for a later turn fall due (`payDuePayments`).
+      "duePayments",
       // The tide, before anything is banked: a town whose citizens turn this
       // turn flies its new banner before `collectYields` pays anybody for it.
       // See `spreadReligion` (`docs/religion-v2.md`).
@@ -704,7 +706,7 @@ describe("the research queue field", () => {
   it('uses the current save schema version', () => {
     // 280: the Orrery's mountain doubles only its percentage (the ruling of
     // 2026-12-03, after 279 shipped).
-    expect(SCHEMA_VERSION).toBe(281);
+    expect(SCHEMA_VERSION).toBe(282);
   });
 });
 

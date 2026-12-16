@@ -525,6 +525,7 @@ export function improvementGroundError(
     }
   }
   if (!anywhere && def.requiresRiver && tile.riverEdges === 0) return `${ARow(def)} needs a river`;
+  if (!anywhere && def.requiresRoad && tile.road === undefined) return `${ARow(def)} needs a road`;
   if (!anywhere && def.requiresDryGround && drinks(state, ownerId, tile, improvementId)) return `${ARow(def)} needs land without fresh water`;
   if (!anywhere && def.validFeatures !== undefined && !def.validFeatures.includes(tile.feature)) {
     // A bare hex fails this clause as the feature "none", which is a word for

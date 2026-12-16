@@ -87,7 +87,8 @@ import {
 // Commerce batch T4: The World's Fair writes posts through the third writer.
 import { openCommissions } from './statecraft/draft';
 export { openCommissions };
-import { writeEstablishedPost } from './trade';
+import { explainRouteOwnerYieldBetween, foldRouteYield, writeEstablishedPost } from './trade';
+import { routeAge, routeCities, routeIsLive, routeMode } from './routes';
 import { type UnitTypeId, unitDef } from './unitData';
 import { signedPlain } from './yieldFormat';
 
@@ -140,6 +141,19 @@ export function commissionFigure(
         most = Math.max(most, countedLuxuryCopies(state, playerId, id));
       }
       return most;
+    }
+    case 'routeYieldTotal': {
+      // What the Trade screen prints as "You get" for each running route, added
+      // up over every route and all six yields. `state.units` order.
+      let total = 0;
+      for (const unit of state.units) {
+        if (unit.ownerId !== playerId || !routeIsLive(state, unit)) continue;
+        const pair = routeCities(state, unit);
+        if (pair === null) continue;
+        const bag = foldRouteYield(explainRouteOwnerYieldBetween(state, pair.from, pair.to, routeMode(unit.trade!), routeAge(state, unit.trade!)));
+        total += bag.food + bag.production + bag.gold + bag.science + bag.culture + bag.faith;
+      }
+      return total;
     }
     case 'tradeRoutes': {
       let routes = 0;

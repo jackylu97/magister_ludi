@@ -1444,6 +1444,17 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   (`TradeRoute.reached`, written by `marchOneTrader`; `routeReached` reads it).
   A cancelled route leaves its cart idle. Adopting The Sea Ban or The Inward
   Roads ends the seat's routes abroad at once (`endRoutesBannedAbroad`).
+- **A route records the hexes its caravan walks** (`TradeRoute.hexes`, the
+  ruling of 2026-12-16): the leg it walks now, written by `writeRouteLeg` at
+  the start and at each turn-round. `routeWalk` (`routes.ts`) is the one
+  reading, and a preview hands it the path the gate surveyed
+  (`routePreviewHexes`). Two things read it: the `routeGarrisons` count (The
+  Caravan Guards) and an improvement marked `paysRoutes` (the Waystation),
+  which gives each route that passes it the yields of its hex
+  (`routeStopLines`).
+- **A grant can be paid later** (`WindfallGrantSpec.afterTurns`, The Bills of
+  Exchange): the figure is kept on `Player.duePayments` with the absolute turn
+  it falls due, and the `duePayments` phase pays it.
   A trading post is established after ten turns (`rules.trade.postEstablishTurns`; twenty until 2026-12-14).
 - **A trading post pays gold** (the user's ruling of 2026-12-07, built on
   2026-12-14). An established post pays its empire `rules.trade.postGold` (1)

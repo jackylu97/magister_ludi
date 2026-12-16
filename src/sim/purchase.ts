@@ -1499,6 +1499,7 @@ export function purchaseItemAt(
     // The lifetime record counts gold purchases only.
     if (item.kind === 'building') {
       player.buildingsBoughtWithGold = (player.buildingsBoughtWithGold ?? 0) + 1;
+      recordScalingOccasion(state, player.id, 'goldSpentOnBuildings', price.total);
     }
   }
   if (item.kind === 'building' && (price.currency === 'gold' || price.currency === 'faith')) {

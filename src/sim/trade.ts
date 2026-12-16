@@ -145,7 +145,7 @@ import {
 // claim `test/mapgen/moduleCycles.test.ts` asserts by loading every module in
 // `src/sim` first in turn.
 import { hasMetSeat } from './diplomacy';
-import { type Tile, getTileAt, tileHex, tileNeighbors, wrappedDistance } from './map';
+import { type Tile, getTileAt, tileHex, tileIndex, tileNeighbors, wrappedDistance } from './map';
 import {
   type Cell,
   type MoveProfile,
@@ -1680,6 +1680,7 @@ export function startRouteAt(
   const path = routeLegPath(state, unit, from, to, mode);
   if (path && path.length > 0) {
     unit.path = path.map((cell) => ({ col: cell.col, row: cell.row }));
+    writeRouteLeg(state, unit, path);
   } else {
     // The teleport already cleared whatever order the piece was under; an
     // origin that *is* the destination is refused by the gate, so this is only
@@ -1688,6 +1689,54 @@ export function startRouteAt(
   }
   refreshCityDerived(state, to);
   refreshRouteOrigin(state, unit.ownerId, from, to);
+}
+
+/**
+ * **Records the leg a caravan is about to walk** on its route
+ * (`TradeRoute.hexes`): the hex it stands on, then each hex of the path.
+ *
+ * The one writer. `startRouteAt` calls it for the first leg and
+ * `marchOneTrader` (`turn.ts`) for each leg after a turn-round, with the path
+ * each has just handed the piece, so the record and the march are one path.
+ * It bumps the economy clock only when the list changed, because route lines
+ * read it (`routeWalk`).
+ */
+export function writeRouteLeg(state: GameState, unit: Unit, path: readonly Cell[]): void {
+  const route = unit.trade;
+  if (route === undefined) return;
+  const hexes = [tileIndex(state.map, unit.col, unit.row)];
+  for (const cell of path) {
+    const index = tileIndex(state.map, cell.col, cell.row);
+    if (!hexes.includes(index)) hexes.push(index);
+  }
+  const before = route.hexes;
+  if (before !== undefined && before.length === hexes.length && before.every((hex, at) => hex === hexes[at])) return;
+  route.hexes = hexes;
+  bumpEconomy(state);
+}
+
+/**
+ * **The hexes a route between these towns would walk**, for the send preview:
+ * the survey's path in the mode named, as `routeWalk` wants it. `undefined`
+ * when the seat can build no caravan or the pair has no path in that mode.
+ */
+export function routePreviewHexes(
+  state: GameState,
+  playerId: number,
+  from: City,
+  to: City,
+  mode: RouteMode,
+): number[] | undefined {
+  const probe = caravanProbeFor(state, playerId, from);
+  if (probe === null) return undefined;
+  const path = routeLegSurvey(state, probe, from, to, mode).path;
+  if (path === null) return undefined;
+  const hexes = [tileIndex(state.map, from.col, from.row)];
+  for (const cell of path) {
+    const index = tileIndex(state.map, cell.col, cell.row);
+    if (!hexes.includes(index)) hexes.push(index);
+  }
+  return hexes;
 }
 
 // --- plunder ----------------------------------------------------------------

@@ -5031,3 +5031,20 @@ Claude's choices in what was built:
 - The bought units card is The Ten Thousand, a card that was outside the small set ("Military units you buy with gold start as Veterans"). It is now a Dominion and Commerce card: military units you buy gain +2 strength and start as Veterans. A Veteran is the rank at 4 experience.
 - Merchant Princes: the gold purchase is on the rail at the foot of the Reliquary screen.
 - The Votive Accounts already gains +1 for each town when a rite is said over the whole empire (`sayRiteOverRealm`).
+
+### The route path and the three new cards (2026-12-16, later the same day)
+
+Claude asked two questions. (1) Should a route record the road hexes it walks, so that The Caravan Guards and the "wagon stops" card can read them? (2) Should the three new cards that each need a new rule be built?
+
+The user: *"1. yes build it, lets try it out. 2. go for it."*
+
+Built, with Claude's choices marked:
+
+- **The route path.** A trade route records the hexes of the leg its caravan walks now (`TradeRoute.hexes`), written at the start and at each turn-round. `routeWalk` (`src/sim/routes.ts`) is the one reading. The Trade screen's preview uses the path the route gate surveyed, so a preview and a running route agree.
+- **The Caravan Guards.** "Your trade routes pay +3 gold for each garrisoned town of yours they pass. The two ends count." Claude's choice: a town is passed when the caravan walks its own hex, and only the sender's towns count. A caravan stops at the doorstep of a foreign town.
+- **The Waystations** (the "wagon stops" proposal; the name is Claude's). A charter: "Workers may build one waystation in each town, on a road: +2 gold, +1 science and +1 culture. Each of your trade routes that passes it gains the yields of its hex." Claude's choices: the route gains the whole yield of the hex, the ground included, because that is the figure the map shows; and only the sender's own hexes count. It is a unique improvement, so the cards that raise unique improvements raise it and the route.
+- **Commission: The Champagne Fairs** (name Claude's). "Goal: have your trade routes pay you 50 yields a turn in total. Reward: you may run 3 more trade routes." The total is the "You get" figure of each running route, over all six yields.
+- **Commission: The Civic Benefactors** (name Claude's). "Goal: spend 800 gold buying buildings. Reward: each building you have bought gives +1 food and +1 production." Claude's choice: the reward counts buildings bought with gold or with faith; the goal counts gold only. The game already recorded which buildings were bought (`City.buildingBanks`).
+- **The Bills of Exchange** (name Claude's). "Buying anything with gold returns 20% of the gold paid, 5 turns later." The Double Entry doubles it. The promise is kept on `Player.duePayments` and paid by the new `duePayments` turn phase. "Anything" is a unit or a building; buying a hex is not a purchase in this sense, as for every other purchase card.
+
+Still open: The Apoikia, The Delian League and The Laurion Leases carry "change" with no words.

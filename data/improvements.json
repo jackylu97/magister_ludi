@@ -1119,6 +1119,30 @@
           "production": 2
         }
       }
+    },
+    "waystation": {
+      "name": "Waystation",
+      "emoji": "🛖",
+      "chargeCost": 1,
+      "unlockedByCard": true,
+      "yields": {
+        "food": 0,
+        "production": 0,
+        "gold": 2,
+        "science": 1,
+        "culture": 1
+      },
+      "clearsClutter": true,
+      "validTerrain": [
+        "grassland",
+        "plains",
+        "desert",
+        "tundra",
+        "snow"
+      ],
+      "onePerTown": true,
+      "requiresRoad": true,
+      "paysRoutes": true
     }
   }
 }

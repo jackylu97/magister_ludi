@@ -157,6 +157,7 @@ import {
   routeCities,
   routeIsInternational,
   routeIsLive,
+  routeWalk,
 } from '../routes';
 import {
   type City,
@@ -4171,6 +4172,7 @@ function rawCountOf(
       // coin that has gone leaves nothing on the board to sweep. See
       // `Player.goldSpent` for the seams that raise it.
       return Math.max(0, playerById(state, playerId)?.goldSpent ?? 0);
+    case 'routeGarrisons':
     case 'routeLength':
       // **Answered only where a road is in hand.** The caravan's own fold asks
       // this count with the two towns resolved (`routeYields.ts`); every other
@@ -10278,6 +10280,8 @@ export interface WindfallPayout {
     source: string;
     yield: CityYieldKey;
     amount: number;
+    /** Paid this many turns later (`WindfallGrantSpec.afterTurns`). */
+    afterTurns?: number;
     permanentTownYield?: true;
     toOpus?: true; toGreatWork?: true;
     toCapital?: true;
@@ -11542,8 +11546,9 @@ export function windfallPayout(
           boostFor(card) *
           yieldBoost();
         if (amount !== 0) {
-          payout.grants.push({ card, source, yield: grant.yield, amount, ...deliveryOf(grant) });
-          payout.lines.push({ card, source, note: `${signed(amount)} ${grant.yield}` });
+          const later = grant.afterTurns !== undefined && grant.afterTurns > 0 ? grant.afterTurns : undefined;
+          payout.grants.push({ card, source, yield: grant.yield, amount, ...deliveryOf(grant), ...(later === undefined ? {} : { afterTurns: later }) });
+          payout.lines.push({ card, source, note: later === undefined ? `${signed(amount)} ${grant.yield}` : `${signed(amount)} ${grant.yield} in ${later} turns` });
           pushGrantRise(card, grant, grant.yield, amount);
         }
         continue;
@@ -12670,6 +12675,33 @@ export function nearbyHealingTargets(
  * function that banked half a payout would be a second implementation of what an
  * occasion hands over.
  */
+/**
+ * **Pays each grant that has fallen due** (`Player.duePayments`, the
+ * `duePayments` phase): the amount goes to its bank and the entry leaves the
+ * list. An entry is due when the turn it names has come. Empires in
+ * `realPlayers` order and entries in the order they were promised.
+ */
+export function payDuePayments(state: GameState): void {
+  for (const player of realPlayers(state)) {
+    const due = player.duePayments;
+    if (due === undefined) continue;
+    const kept: NonNullable<Player['duePayments']> = [];
+    for (const entry of due) {
+      if (entry.turn > state.turn) {
+        kept.push(entry);
+        continue;
+      }
+      if (entry.yield === 'gold') player.gold += wagerIncome(state, player.id, 'faithGold', entry.amount);
+      else if (entry.yield === 'science') player.sciencePool += wagerIncome(state, player.id, 'scienceCulture', entry.amount);
+      else if (entry.yield === 'culture') player.culturePool += wagerIncome(state, player.id, 'scienceCulture', entry.amount);
+      else player.faithPool += wagerIncome(state, player.id, 'faithGold', entry.amount);
+      bumpEconomy(state);
+    }
+    if (kept.length === 0) delete player.duePayments;
+    else player.duePayments = kept;
+  }
+}
+
 export function payWindfallGrants(
   state: GameState,
   player: Player,
@@ -12757,6 +12789,11 @@ export function payWindfallGrants(
   if (payout.freeRerolls) player.statecraft.freeRerolls = (player.statecraft.freeRerolls ?? 0) + payout.freeRerolls;
   const capturedTown = at && payout.grants.some(grant => grant.permanentTownYield) ? cityAt(state, at.col, at.row) : undefined;
   for (const grant of payout.grants) {
+    // A grant promised for a later turn is kept, not banked (`afterTurns`).
+    if (grant.afterTurns !== undefined && (grant.yield === 'gold' || grant.yield === 'science' || grant.yield === 'culture' || grant.yield === 'faith')) {
+      (player.duePayments ??= []).push({ turn: state.turn + grant.afterTurns, yield: grant.yield, amount: grant.amount, card: grant.card });
+      continue;
+    }
     if (grant.toGreatWork === true) {
       if (greatWorkOpen(state)) addGreatWorkPoints(state, player.id, grant.amount);
       continue;
@@ -14738,6 +14775,54 @@ export interface CardRouteShareLine {
   minHexes?: number;
 }
 
+/**
+ * **How many garrisoned towns of the sender this route passes**, both ends
+ * included (`CountKind`'s `routeGarrisons`, The Caravan Guards).
+ *
+ * A town is passed when its own hex is among the hexes the caravan walks
+ * (`routeWalk`). `garrisonOf` is the one reading of a garrison, so this count
+ * and the `garrisoned` scope cannot disagree.
+ */
+export function routeGarrisons(state: GameState, from: City, to: City | undefined, via?: readonly number[]): number {
+  const walked = routeWalk(state, from, to, via);
+  let towns = 0;
+  for (const city of citiesOf(state, from.ownerId)) {
+    if (!walked.includes(tileIndex(state.map, city.col, city.row))) continue;
+    if (garrisonOf(state, city).length > 0) towns += 1;
+  }
+  return towns;
+}
+
+/**
+ * **What the roadside works on a route pay it**: one line for each hex the
+ * route passes that the sender owns and that holds an improvement marked
+ * `paysRoutes` (the Waystation; the user's ruling of 2026-12-16).
+ *
+ * The line is the whole yield of the hex as its town reads it
+ * (`tileContextAt`), so a card that raises the improvement raises the route by
+ * the same figure. Hexes in the order the caravan walks them.
+ */
+export function routeStopLines(
+  state: GameState,
+  from: City,
+  to: City | undefined,
+  via?: readonly number[],
+): { source: string; bag: Record<(typeof VOICES)[number], number> }[] {
+  const lines: { source: string; bag: Record<(typeof VOICES)[number], number> }[] = [];
+  for (const index of routeWalk(state, from, to, via)) {
+    const tile = state.map.tiles[index];
+    if (tile === undefined || tile.improvement === undefined) continue;
+    const def = improvementDef(tile.improvement);
+    if (def.paysRoutes !== true) continue;
+    if (tileOwnerPlayerId(state, tile.col, tile.row) !== from.ownerId) continue;
+    const folded = foldTile(tile, tileContextAt(state, from.ownerId, tile));
+    const bag = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
+    for (const voice of VOICES) bag[voice] = folded[voice] ?? 0;
+    lines.push({ source: def.name, bag });
+  }
+  return lines;
+}
+
 export function cardRouteYieldLines(
   state: GameState,
   from: City,
@@ -14751,6 +14836,11 @@ export function cardRouteYieldLines(
    */
   mode?: RouteMode,
   payTo?: 'origin',
+  /**
+   * A surveyed path for a route that does not run yet, as tile indices
+   * (`routeWalk`'s `via`). Only a row counted by `routeGarrisons` reads it.
+   */
+  via?: readonly number[],
 ): CardRouteLine[] {
   const list: CardRouteLine[] = [];
   for (const { source, card, effect } of routeRows(state, from, to)) {
@@ -14778,6 +14868,8 @@ export function cardRouteYieldLines(
     const counted =
       effect.basis === 'count' && effect.count === 'techGap'
         ? helpings(to === undefined ? 0 : techGap(state, from.ownerId, to.ownerId).length, effect.per, effect.max)
+        : effect.basis === 'count' && effect.count === 'routeGarrisons'
+        ? helpings(routeGarrisons(state, from, to, via), effect.per, effect.max)
         : effect.basis === 'count' && effect.count !== undefined && effect.count !== 'routeLength'
           ? helpings(countOf(state, from.ownerId, card, effect, from), effect.per, effect.max)
           : 1;

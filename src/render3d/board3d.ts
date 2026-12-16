@@ -696,6 +696,9 @@ const DRAWN_IMPROVEMENT_PROPS: Partial<
   // `flair.html` (`src/flairGallery/cityStage.ts`). Niter Beds stood here
   // until batch DS6 removed the row.
   qanat: mineHead,
+  // **The Waystation** (the Commerce notes of 2026-12-16). Placeholder art:
+  // the outpost's hut and flag in timber, until the art pass draws one.
+  waystation: outpostFlag,
 };
 
 /**

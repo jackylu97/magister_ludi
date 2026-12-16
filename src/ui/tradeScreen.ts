@@ -876,20 +876,22 @@ export function routeEnds(
   to: City,
   mode: RouteMode,
   age?: number,
+  /** The surveyed path of a route that does not run yet (`RouteModeReading.via`). */
+  via?: readonly number[],
 ): RouteEnd[] {
   const ends: { who: string; lines: RouteYieldLine[] }[] = [];
   if (routeIsInternational(from, to)) {
-    ends.push({ who: 'You get', lines: explainRouteOwnerYieldBetween(state, from, to, mode, age) });
+    ends.push({ who: 'You get', lines: explainRouteOwnerYieldBetween(state, from, to, mode, age, via) });
     ends.push({
       who: `The ${seatPeople(state, to.ownerId)} get`,
-      lines: explainRouteYieldBetween(state, from, to, mode, age),
+      lines: explainRouteYieldBetween(state, from, to, mode, age, via),
     });
   } else {
     ends.push({
       who: `${from.name} gets`,
-      lines: explainRouteHomeShareBetween(state, from, to, mode, age),
+      lines: explainRouteHomeShareBetween(state, from, to, mode, age, via),
     });
-    ends.push({ who: `${to.name} gets`, lines: explainRouteYieldBetween(state, from, to, mode, age) });
+    ends.push({ who: `${to.name} gets`, lines: explainRouteYieldBetween(state, from, to, mode, age, via) });
   }
   const out: RouteEnd[] = [];
   for (const end of ends) {
@@ -1703,7 +1705,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
 
   /** The ends of a route as figures, each labelled when the pair alone does not say whose. */
   function drawEnds(ctx: TradeContext, row: RouteReadingRow, mode: RouteMode, compact: boolean): HTMLElement {
-    return endsNode(ctx, row.from, row.to, mode, compact);
+    return endsNode(ctx, row.from, row.to, mode, compact, undefined, row.pays.find((paid) => paid.mode === mode)?.via);
   }
 
   function endsNode(
@@ -1713,10 +1715,11 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     mode: RouteMode,
     compact: boolean,
     age?: number,
+    via?: readonly number[],
   ): HTMLElement {
     const box = element('span', compact ? 'cv-ends' : 'cv-ends is-full');
     const row = { from, to };
-    const ends = routeEnds(ctx.state, from, to, mode, age);
+    const ends = routeEnds(ctx.state, from, to, mode, age, via);
     const abroad = routeIsInternational(from, to);
     for (const end of ends) {
       const one = element('span', 'cv-gets');

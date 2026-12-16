@@ -765,7 +765,11 @@ import {
 // mark reached pays one bead, `awardBead` no longer stops at seven, Projection
 // asks for no beads, and each bead adds to Great Work points. A v280 log
 // replays to different beads and bot choices. Nothing is migrated.
-export const SCHEMA_VERSION = 281;
+// Version 282: a trade route records the hexes its caravan walks
+// (`TradeRoute.hexes`, the user's ruling of 2026-12-16, `docs/flags.md`), and
+// the Commerce notes of that date change the small set and the Shrine. A v281
+// log replays to different yields and bot choices. Nothing is migrated.
+export const SCHEMA_VERSION = 282;
 
 /**
  * One effect that expires on a city or a unit
@@ -1423,6 +1427,14 @@ export interface Player {
    * anything.
    */
   timed?: TimedEffect[];
+  /**
+   * **Grants a card has promised for a later turn** (`WindfallGrantSpec`'s
+   * `afterTurns`): the figure, the bank it goes to, and the absolute turn it
+   * falls due. Written by `payWindfallGrants` and paid and removed by
+   * `payDuePayments` (the `duePayments` phase). Nothing counts down. The key is
+   * absent when nothing is due.
+   */
+  duePayments?: { turn: number; yield: 'gold' | 'science' | 'culture' | 'faith'; amount: number; card: string }[];
   /**
    * The Triumphs this empire has earned, in the order it earned them.
    *
@@ -2493,6 +2505,21 @@ export interface TradeRoute {
    * is untouched — a cargo is a cargo whichever way it travelled.
    */
   sea?: true;
+  /**
+   * **The hexes of the leg the caravan walks now**, as tile indices
+   * (`tileIndex`): the hex it set out from, then each hex of its path (the
+   * user's ruling of 2026-12-16: a route records its path so that a card can
+   * pay for what the route passes).
+   *
+   * Written in one place, `writeRouteLeg` (`trade.ts`), each time a leg is
+   * pathed: at the start of the route and at each turn-round. The outbound leg
+   * and the leg home can differ, so the list is the latest leg and not the
+   * union. `routeWalk` (`routes.ts`) is the one reading.
+   *
+   * Optional for `startedTurn`'s reason: a route assembled by hand in a test is
+   * still a legal route. Absent is read as the two towns alone.
+   */
+  hexes?: number[];
 }
 
 /**

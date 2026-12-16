@@ -222,7 +222,7 @@ describe('the improvement table', () => {
       // until batch DS6 removed the row.
       'qanat',
       'paradiseGarden',
-      'nazcaLines', 'inuksuk', 'totemPole', 'stepwell', 'hillfort', 'baray',
+      'nazcaLines', 'inuksuk', 'totemPole', 'stepwell', 'hillfort', 'baray', 'waystation',
     ]);
     expect(isImprovementId('farm')).toBe(true);
     expect(isImprovementId('orchard')).toBe(false);
@@ -833,6 +833,8 @@ describe('buildImprovement', () => {
         tile.hills = def.requiresHills ?? false;
         tile.freshwater = !def.requiresDryGround;
         tile.riverEdges = def.requiresRiver ? 1 : 0;
+        if (def.requiresRoad) tile.road = 0;
+        else delete tile.road;
         tile.mountainsBeside = def.requiresAdjacentMountain || def.requiresAdjacentHighGround ? 1 : 0;
       }
 

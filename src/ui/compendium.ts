@@ -1909,6 +1909,8 @@ function improvementMarkers(id: ImprovementId): CompendiumClause[] {
   if (isUniqueImprovement(id)) out.push({ text: UNIQUE_IMPROVEMENT_CLAUSE });
   if (def.requiresDryGround) out.push({ text: 'Needs land without fresh water.' });
   if (def.requiresRiver) out.push({ text: 'Needs a river along this hex.' });
+  if (def.requiresRoad) out.push({ text: 'Needs a road on this hex.' });
+  if (def.paysRoutes) out.push({ text: 'Each of your trade routes that passes this hex gains the yields of the hex.' });
   if (def.renown) out.push({ text: `Adds ${figure(def.renown.amount)} renown per turn toward great ${def.renown.family}s.` });
   if (def.perNeighbour) {
     const { on, yields } = def.perNeighbour;
