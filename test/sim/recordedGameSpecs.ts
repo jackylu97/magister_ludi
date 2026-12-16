@@ -14,9 +14,11 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * (2026-11-27), from 113 to 131 with the first balance round, and from 131
  * to 127 with the Orrery's later ruling (both 2026-12-03). Trading posts began
  * to pay gold on 2026-12-14, and seat 0 now wins on turn 119, so the turn moved
- * from 127 to 113 and the window is turns 113 to 117.
+ * from 127 to 113. After The Convoy Season was slowed and the Garden became a
+ * public work (2026-12-15), seat 0 wins on turn 113, so the turn moved from 113
+ * to 105 and the window is turns 105 to 109.
  */
-export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 113 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 105 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

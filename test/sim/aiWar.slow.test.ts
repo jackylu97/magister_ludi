@@ -146,7 +146,11 @@ function theSiege(): SiegeStory {
   // anything else (`disbandCommand`), and this bench is about the campaign
   // rather than about the treasury.
   game.state.players[0]!.gold = 3000;
-  game.state.players[1]!.gold = 300;
+  // The defender has no gold, so it cannot buy peace before the force arrives.
+  // With a purse of 300 it paid for peace on turn 6, and the siege this test
+  // measures happened only because a peace payment once took its treasury below
+  // zero and the debt disbanded its army (fixed in `payLump`, 2026-12-15).
+  game.state.players[1]!.gold = 0;
   openWar(game.state, 0, 1);
   bumpRevision(game.state);
 

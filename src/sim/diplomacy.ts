@@ -631,18 +631,28 @@ function settleDealAt(
   return execution;
 }
 
-/** One lump across the table, through the treasuries and nothing else. */
+/**
+ * One lump across the table, through the treasuries and nothing else.
+ *
+ * The payer pays what its treasury holds, up to the promised sum. A bargain is
+ * checked when it is accepted, so the two are the same there. A peace offer is
+ * different: it stands for many turns, and the payer can spend the promised
+ * gold before the other side signs. Without this limit one signature took 1,424
+ * gold from a treasury of 743 (the six-seat recorded game, 2026-12-15).
+ */
 function payLump(
   state: GameState,
   fromId: number,
   toId: number,
-  gold: number,
+  promised: number,
   execution: DealExecution,
 ): void {
-  if (gold <= 0) return;
+  if (promised <= 0) return;
   const from = playerById(state, fromId);
   const to = playerById(state, toId);
   if (!from || !to) return;
+  const gold = Math.min(promised, Math.max(0, from.gold));
+  if (gold <= 0) return;
   from.gold -= gold;
   to.gold += gold;
   // The banks are a line of the meters too — see `collectYields` (batch M3).

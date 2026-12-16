@@ -4933,3 +4933,15 @@ Proposed in chat, four builds a deck. The user: "these feel good to me. Lets foc
 - The user on the page "Tier 3 Moves" (https://claude.ai/artifact/HpsEX3tiVqcMMxQSpcibG6), 2026-12-14. In chat: "ok i added comments. the new cards generally look good." Comments: on the Commerce route cards, "trade routes come in age 2, so they should appear in tier 2. Remove all tier 0 and 1 cards from this proposal."; on The Convoy Season, "that's cool"; on The Monsoon Fleets, "great"; on The Merchants' Inns, "Let's have this be +3 gold and +3 production."; on The Salt Road, "add this to tier 2, with a small buff: your trade routes pay +3 food and +2 production." Read as: The Donkey Caravans, The Karum and The Merchant Letters are dropped. The four decisions on the page had no answer, so my choices stand: 12 cards move to tier 3, 5 are cut, 2 take a flat number, and the age 3 gate is removed.
 - The user on The Convoy Season, 2026-12-15, after the bot games showed it paying 3,000 to 24,000 yield a turn: "how about 'your trade routes pay +1 gold for every two trade routes you run'." Built as written: gold only, one for every two routes.
 - The user, 2026-12-15: "garden should count as a public work". The Garden row carries the public work marker, so every card that counts or pays public works now includes it.
+
+## Peace gold: a payer pays at most what it holds (2026-12-15)
+
+Open ruling. Nothing here is the user's words; Claude chose the rule to fix a bug.
+
+- **The bug.** A peace offer can stand for many turns. If the payer spent the promised gold before the other side signed, the signature still took the full sum. In the recorded six-seat standard game one signature took 1,424 gold from a treasury of 743. The debt then made the payer disband soldiers.
+- **The rule now.** `payLump` in `src/sim/diplomacy.ts` pays at most what the payer's treasury holds. An ordinary deal is checked when it is accepted, so this changes only a peace offer that was signed later.
+- **What the rule allows.** A player can offer gold for peace, spend it, and pay less when the other side signs.
+- **The other rule tried.** Refuse the signature when the payer cannot pay. A bot offers its whole treasury, and its treasury often shrinks each turn, so its offer became unpayable one turn later and it withdrew and rewrote the offer every turn.
+- **A third rule, not built.** Take the gold out of the treasury when the offer is made, and return it if the offer is withdrawn or refused.
+- **For the user.** Keep the rule now, or build the third rule.
+- **A test that changed.** The siege game in `test/sim/aiWar.slow.test.ts` passed only because of the bug. Its defender now starts with no gold, so it cannot buy peace before the attacking force arrives.

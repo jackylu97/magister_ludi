@@ -820,6 +820,35 @@ describe('peace with terms', () => {
     expect(signed.ok && signed.peaces?.[0]!.execution?.dealId).toBe(state.deals[0]!.id);
   });
 
+  it('pays only what the treasury holds when the giver has spent the promised gold', () => {
+    const state = bench();
+    playerById(state, 1)!.gold = 200;
+    bumpRevision(state);
+    openWar(state, 0, 1);
+
+    // Seat 1 offers 80 gold for peace while it holds 200.
+    const offered = applyCommand(state, {
+      type: 'proposePeace',
+      playerId: 1,
+      targetId: 0,
+      give: { gold: 80 },
+      take: {},
+    } as unknown as Command);
+    expect(offered.ok).toBe(true);
+
+    // Seat 1 then spends most of it before seat 0 signs.
+    playerById(state, 1)!.gold = 50;
+    bumpRevision(state);
+    const before = playerById(state, 0)!.gold;
+    const signed = applyCommand(state, { type: 'proposePeace', playerId: 0, targetId: 1 });
+
+    expect(signed.ok).toBe(true);
+    expect(playerById(state, 1)!.gold).toBe(0);
+    expect(playerById(state, 0)!.gold).toBe(before + 50);
+    expect(signed.ok && signed.peaces?.[0]!.execution?.payments).toEqual([{ fromId: 1, toId: 0, gold: 50 }]);
+    expect(warBetween(state, 0, 1)).toBeUndefined();
+  });
+
   it('leaves a white peace exactly as it was', () => {
     const state = bench();
     openWar(state, 0, 1);
