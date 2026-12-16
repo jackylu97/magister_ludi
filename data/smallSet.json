@@ -4826,6 +4826,80 @@
       "type": "economic",
       "band": 2,
       "replaces": "theTempleHerds"
+    },
+    "smallTheTenThousand": {
+      "name": "The Ten Thousand",
+      "decks": [
+        "dominion",
+        "commerce"
+      ],
+      "line": "none",
+      "flavor": "Each company brought its own roll of veterans.",
+      "band": 1,
+      "rarity": "uncommon",
+      "type": "military",
+      "effects": [
+        {
+          "kind": "unitStamp",
+          "rank": "veteran",
+          "strength": 2,
+          "bought": "gold",
+          "class": {
+            "category": "military"
+          }
+        },
+        {
+          "kind": "unitStamp",
+          "rank": "veteran",
+          "strength": 2,
+          "bought": "faith",
+          "class": {
+            "category": "military"
+          }
+        }
+      ],
+      "text": "Military units you buy gain +2 strength and start as Veterans.",
+      "small": true,
+      "replaces": "theTenThousand"
+    },
+    "smallThePatronsLedger": {
+      "name": "Commission: The Patrons' Ledger",
+      "small": true,
+      "decks": [
+        "commerce",
+        "magisterial"
+      ],
+      "line": "none",
+      "flavor": "The builder recorded the patron’s name above the price.",
+      "band": 2,
+      "rarity": "uncommon",
+      "type": "wildcard",
+      "effects": [],
+      "text": "Goal: spend 1500 gold buying. Reward: buying anything with gold grants renown equal to 10% of the gold paid.",
+      "replaces": "thePatronsLedger",
+      "commission": {
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "goldSpent",
+            "count": 1500
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "windfallRider",
+                "occasion": "purchase",
+                "grant": {
+                  "renown": 0.1,
+                  "fromOccasion": "gold"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   }
 }

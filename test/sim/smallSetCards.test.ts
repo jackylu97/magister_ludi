@@ -14,7 +14,7 @@ import { type Tile, getTileAt, raiseImprovement } from '../../src/sim/map';
 import { beliefPool, pantheonSlots, poolSlotsFor, religionBeliefPool } from '../../src/sim/religion';
 import { BELIEF_IDS, FOLLOWER_BELIEF_IDS, SMALL_SET_BELIEF_IDS, beliefDef } from '../../src/sim/religionData';
 import { type City, type GameState, type Religion, addBuilding, bumpRevision, citiesOf, playerById } from '../../src/sim/state';
-import { cardRouteYieldLines, describeCard, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
+import { cardRouteYieldLines, describeCard, liveEffects, explainCardCityYields, explainCardPercentYields, stripRefs } from '../../src/sim/statecraft';
 import { DECK_IDS, ORDER_IDS, type OrderId, SMALL_SET_ORDER_IDS, isOrderId, orderDef } from '../../src/sim/statecraftData';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
 import { explainTileYield, yieldContextFor } from '../../src/sim/yields/hex';
@@ -450,5 +450,27 @@ describe('the Commerce notes of 2026-12-16', () => {
     const emporia = orderDef('smallTheEmporia' as OrderId).effects[0]!;
     expect(emporia).toMatchObject({ kind: 'pays', where: 'hex', food: 1, gold: 1, on: { test: 'hasResource' } });
     expect(JSON.stringify(orderDef('smallTheTempleHerds' as OrderId).effects)).not.toContain('max');
+  });
+
+  it('The Patrons\' Ledger is a commission, and its renown rule is live once it is met', () => {
+    const def = orderDef('smallThePatronsLedger' as OrderId);
+    expect(def.commission?.goals).toEqual([{ kind: 'counted', occasion: 'goldSpent', count: 1500 }]);
+    expect(orderDef('thePatronsLedger' as OrderId).small).not.toBe(true);
+    const state = bareState();
+    town(state, 5, 5, 4);
+    const sc = playerById(state, 0)!.statecraft;
+    sc.orders.push('smallThePatronsLedger' as OrderId);
+    bumpRevision(state);
+    const rider = () => liveEffects(state, 0).filter((row) => row.card === 'smallThePatronsLedger' && row.effect.kind === 'windfallRider');
+    expect(rider()).toHaveLength(0);
+    sc.commissionsFulfilled = [...(sc.commissionsFulfilled ?? []), { card: 'smallThePatronsLedger' as OrderId, turn: state.turn }];
+    bumpRevision(state);
+    expect(rider()).toHaveLength(1);
+  });
+
+  it('The Ten Thousand stamps bought military units with +2 strength and the Veteran rank', () => {
+    const def = orderDef('smallTheTenThousand' as OrderId);
+    expect(def.decks).toEqual(['dominion', 'commerce']);
+    expect(def.effects).toEqual(['gold', 'faith'].map((bought) => ({ kind: 'unitStamp', rank: 'veteran', strength: 2, bought, class: { category: 'military' } })));
   });
 });

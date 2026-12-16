@@ -5018,3 +5018,16 @@ Claude's readings, where the words leave a choice:
 - The Emporia pays every hex with a resource the empire can see, improved or not.
 - The Apprentices becomes a Commerce and Devotion card and leaves Scientific. "50% more effective" is "gold and faith buy 50% more".
 - The Gifts of the Faithful and Magnificence were already one-deck cards. The page listed them under Commerce builds as support. They leave those lists.
+
+**Built on 2026-12-16** (commits `290cdda2` and the one after it): the Shrine, every cut, and every change above except these.
+
+- The Caravan Guards and the "wagon stops" card. Both read the hexes or towns a trade route passes. A route stores its two ends and no path, so both need a new rule. Not built.
+- The commission "reach 50 yields across all trade routes", the commission "spend 800 gold purchasing buildings", and the delayed refund card. Each needs a new rule. Not built.
+- The three Doctrines, which have no words yet.
+
+Claude's choices in what was built:
+
+- The Patrons' Ledger is a commission: spend 1,500 gold buying, then buying anything with gold grants renown equal to 10% of the gold paid. The 1,500 is a first figure.
+- The bought units card is The Ten Thousand, a card that was outside the small set ("Military units you buy with gold start as Veterans"). It is now a Dominion and Commerce card: military units you buy gain +2 strength and start as Veterans. A Veteran is the rank at 4 experience.
+- Merchant Princes: the gold purchase is on the rail at the foot of the Reliquary screen.
+- The Votive Accounts already gains +1 for each town when a rite is said over the whole empire (`sayRiteOverRealm`).

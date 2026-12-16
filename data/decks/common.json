@@ -2632,7 +2632,6 @@
     },
     "thePatronsLedger": {
       "name": "The Patrons' Ledger",
-      "small": true,
       "decks": [
         "commerce",
         "magisterial"

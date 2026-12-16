@@ -462,7 +462,7 @@ Builds: schools, Academies, charters and empire buildings, the foundry.
 | Card | Rarity | Text | Build | Status |
 |---|---|---|---|---|
 | **The Scribes** | common | +1 science in every town and +1 science in your capital. | schools | live |
-| **The Apprentices** | common | Gaining a building grants science equal to a fifth of its production cost. Wonders do not count. | schools | live |
+| **The Apprentices** | rare | Your gold and faith buy 50% more when buying buildings. (Changed on 2026-12-16; now a Commerce and Devotion card.) | market towns | changed |
 | **The House of Life** | rare | Your capital gains science equal to half its production. | schools | live |
 | **The Royal Workshops** | common | Completing a technology grants 8 production in each of your towns. | charters and empire buildings | live |
 | **The Prospectors' Notes** | uncommon | Building a mine or a quarry grants its town 25 production. | the foundry | live |
