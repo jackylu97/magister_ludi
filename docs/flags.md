@@ -4945,3 +4945,19 @@ Open ruling. Nothing here is the user's words; Claude chose the rule to fix a bu
 - **A third rule, not built.** Take the gold out of the treasury when the offer is made, and return it if the offer is withdrawn or refused.
 - **For the user.** Keep the rule now, or build the third rule.
 - **A test that changed.** The siege game in `test/sim/aiWar.slow.test.ts` passed only because of the bug. Its defender now starts with no gold, so it cannot buy peace before the attacking force arrives.
+
+## Wagers and beads: tracks, no cap, golden and dark ages (2026-12-15)
+
+Not built. One ruling and four proposals from the user, in the user's words.
+
+- **Ruled, no bead cap.** "we definitely should have no cap on the total beads." This replaces the ruling of 2026-11-26, "let's just stop counting beads above 7 (the abacus only has 7 beads)."
+- **Proposed, tracks.** "should we make it you select a track, and you get whatever beads you achieve on the track, insteaad of choosing a specific bead amount?"
+- **Proposed, golden and dark ages.** "we can take from civ's golden age system. If you achieve 3 beads you draft a special golden age bonus, and if you get 0 beads, you draft a strong dark age bonus that also gives a malice."
+- **Proposed, beads and the Great Work.** "The more beads you have in the endgame, the cheaper the Great Work."
+- **Proposed, score.** "And beads count for 'high score' points that you'll be ranked on in the end. Maybe there can be a global leaderboard"
+
+Open questions, put to the user on 2026-12-15:
+
+- Does Projection still need 7 beads, or does the bead count only change the price of the Great Work?
+- Does an age with 1 or 2 beads give anything?
+- The build order. Claude's recommendation: tracks, no cap and the Great Work bonus first, then one full playtest, then golden and dark ages, then score.
