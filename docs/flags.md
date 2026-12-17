@@ -5342,3 +5342,9 @@ The Royal Post takes the place of the user's Commission: The Three Tribes (goal:
 
 The user, a moment later: *"actually, lets do the same track for all cities within 6 tiles, again."* So The Same Track returns as a proposed card (tier 3, rare): each public work also pays its yields to every other town of yours within six hexes.
 
+The user, next: *"oh, keep the three tribes, thats not what i was thinking of. having both of these is fine. lets make the condition: connected towns within six hexes (they need to be connected to the capital). Lets try and find the most concise way of saying this."*
+
+- Commission: The Three Tribes stays, beside The Royal Post.
+- The four six-hex cards pay only towns joined to the capital by road. Claude's wording uses "connected town" for "a town joined to your capital by road" (Garden Provinces already says "connected cities"): "Each Granary gives +1 food to every other connected town within six hexes."
+- Claude suggests the same two words on every card that says "joined to your capital by road". Not ruled.
+
