@@ -5302,3 +5302,17 @@ The user: *"Please fold in my changes thus far"*. The notes, read from the Deck 
 
 Each changed live card is a new row in `data/smallSet.json` that replaces the deck row.
 
+### Public works, roads and improvements: second round (2026-12-17)
+
+The user, on Claude's first ideas: *"does the roman plan count duplicates (i.e. the town and the capital both have a granary, is this two granaries or one). I think the other roads/public works building cards feel lackluster to me - aqueducts come much later so thats a bad tier 1 card, and this doesn't feel like it has a big effect. finishing a public work is actually not much production, and upkeep/road tiles arent that impactful. I think we need some strong support cards here. The village commons is too on the nose. Let's rework fish traps and orchards to be strong, once a city, unique improvements (in general, i think unique improvements should be once a city for balance reasons, we made that decision on pachacuti's terrace farms right, i can't remember). woodwards and transhumance are fine. Land registry should be buffed given that unique improvements are more rare, 2 food and 2 production. First fruits is too similar to an existing card. Master builders is great."*
+
+Then: *"lets make polders stronger and 1 per town, they should count as a unique improvement. Outposts should also be 1 per town, in theory they can gain the bonuses of unique improvements. Spamming outposts should also be discouraged because its tedious. Fish weir: as is, but requires an adjacent sea resource. Orchard is great. master of works good. Is a harbour a public work, because it shouldn't be, it should be a gold building right? same as lighthouse. Engineer of waters lets cut, i dont want to encourage people building sea buildings in land anyways. PUblic works is good. King's highway is good, but don't we already have a card like that? Update the workbench, no need to update the game until my say so"*
+
+Nothing here is built. The game changes wait for the user's word.
+
+- Proposed in the workbench: The Transhumance, The Woodwards, The Master Builders, The Land Registry (+2 food and +2 production), The Roman Plan (a town that holds the public work counts it once), The Fish Weirs (beside a sea resource), The Orchards, The Master of Works, The Public Works, and changes to The Polders and Outposts (one in each town, unique improvements).
+- Dropped: The Aqua Appia, The Corvée, The Fountain Houses, The Public Purse, The Market Roads, The Village Commons, The First Fruits, The Engineers of the Waters.
+- The King's Highway is not added: The Capital's Example (tier 1: your other towns build buildings your capital already has 25% faster) is the card the user remembered.
+- Rule to build on the user's word: a unique improvement is one in each town. Terraces are the open case (no limit today; they need a hill beside a mountain).
+- The Harbour is a public work in the food category today. The user wants it to be a gold building and not a public work, as the Lighthouse is. Waits for the user's word.
+
