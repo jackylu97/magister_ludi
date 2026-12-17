@@ -5378,3 +5378,15 @@ The user: *"ok, let's aim for ~90-100 cards per deck. What would you cut in the 
 - The live cards among these are hidden in the workbench (`PENDING_CUTS` in `gen.py`) and stay in the game until the build.
 - Not ruled: Claude's two edits (The Itinerary pays gold; The Daughter Towns counts six hexes).
 
+### Great engineers belong to Expansionist (2026-12-17)
+
+The user: *"lets have all public works give great engineer renown. I like your suggestions, lets do all 3. Make marble for brick a rare, as it's incredibly strong."*
+
+To build on the user's word:
+
+- Rule: every public work gives renown toward great engineers. Today only the Watermill (2 a turn) and the Public Bath (1 a turn) do. Claude's figure for the Granary, Aqueduct, Garden and Cistern is 1 a turn.
+- New card, The Curators of Works (tier 1, uncommon): each public work gives +1 renown toward great engineers each turn.
+- Commission: Marble for Brick is rare. Goal: hold 10 public works. Reward: a great engineer, and each public work gives its town +2 culture.
+- Commission: The Engineers' Yards stays.
+- Claude read "I like your suggestions" as covering the two edits asked in the same message: The Itinerary pays gold (for every two connected towns, each connected town gains +1 gold), and The Daughter Towns counts six hexes.
+
