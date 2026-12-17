@@ -5143,3 +5143,43 @@ Tier I as it stands after the user's words:
 
 Open: The Livery Halls (gold buildings provide +2 culture) at tier 1 to feed The Laurion Leases; the strong versions as Tier IV Doctrines; Tiers II to IV.
 
+### The Livery Halls joins the small set (2026-12-16, night)
+
+The user: *"great, lets add in the livery halls. Let's get new proposals for tiers 2-4"*.
+
+- **The Livery Halls** (Commerce, tier 1, common): Gold buildings provide +2 culture. The row is in `data/smallSet.json`. It has Commercial Education's shape with culture.
+- It is there to feed the proposed Doctrine The Laurion Leases, which is not built.- This reverses the cut of The Livery Halls in the workbench notes earlier on 2026-12-16. The other cards cut with it stay cut.
+
+### Commerce Doctrines, Tiers II to IV: the user's first answers (2026-12-16, night)
+
+Nothing here is built. The proposals were made in chat. The user's words, whole:
+
+*"how about this: forbidden silks - you retain the happiness and bonus of luxuries you trade away. treasury of persepolis is a bit too strong, lets make it 150 gold. Flying money: lets make it 40%. Is the sogdian colonies comparable in terms of yields to the other doctrines? Grand canal seems weak, does it deplete the surplus food from the origin city? Let's make it: the grand canal - your domestic trade routes supply +1 food for every 2 hexes they travel. maybe? The year and a day seems fairly weak, need something different. Colleganza seems fun, great. This means the city gains the bonus yields on each trade route from gold building cards right? I think the Muda was fine as is. Casa de contratacion seems like crazy snowball, what do you think? Haciendas is crazy strong, i'm not sure i would ever not take that, probably needs a nerf. Estado da india and new exchange seem good. The new exchange probably needs to be in tier 3 though, because it seems too late to be building new gold buildings? Longitude prize is great."*
+
+| Doctrine | Tier | Text after these answers | State |
+|---|---|---|---|
+| The Forbidden Silks | II | You keep the happiness and the bonus of luxuries you trade away. | the user's text |
+| The Treasury of Persepolis (new) | II | Every town gains +1 production for every 150 gold in your treasury. | the user's figure |
+| The Flying Money | II | In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold. | the user's figure |
+| The Grand Canal | II | Your domestic trade routes supply +1 food for every 2 hexes they travel. | the user's text, marked "maybe?" |
+| The Sogdian Colonies | II | Each town holding your trading post gives +3 culture and +3 renown, favouring merchants. | kept; the user asked if it is comparable |
+| The Colleganza | III | Each of your trade routes counts as a gold building of its origin town for your cards. | accepted |
+| The Muda | III | Your trade routes to other empires pay +6 science and +6 culture, and cannot be plundered. | stays as it is today |
+| The New Exchange (new) | III, moved from IV | Each of your towns may hold a second copy of each gold building. | accepted |
+| The Estado da Índia (new) | IV | A trade route establishes your trading post in each town it passes. For every two trading posts you hold, you may run one more trade route. | accepted |
+| The Longitude Prize (new) | IV | You may pay gold to finish the technology you are researching, at 4 gold for each science still needed. | accepted |
+| The Year and a Day | III | open: the user wants something different | open |
+| The Casa de Contratación (new) | III | open: the user thinks it grows without limit | open |
+| The Haciendas (new) | IV | open: needs to be weaker | open |
+
+The user, next: *"turnpike trusts ok to drop, peace of lodi good to drop."* So The Turnpike Trusts (your gold buys 100% more when hiring caravans, hexes with a road gain +1 gold) and The Peace of Lodi (routes pay 50% more at peace and 25% less at war) leave the Commerce Doctrines. Not built yet.
+
+The user, next: *"i like that version of casa. Haciendas is good. forbidden silks: basically you can trade away your luxuries and still gain the same benefit. It doesn't give you extra copies of the luxury once they're traded. How about the year and a day - gain science and culture equal to 15% of your gold income. Just a generic strong payoff for everything the commerce player is trying to do?"*
+
+| Doctrine | Tier | Text | State |
+|---|---|---|---|
+| The Casa de Contratación (new) | III | Your capital also gains the yields of your best improved hex of each different luxury. | accepted |
+| The Haciendas (new) | IV | An improved luxury hex also gains the yields of the best hex beside it. | accepted |
+| The Forbidden Silks | II | You keep the happiness and the bonus of luxuries you trade away. A traded copy is still traded: you do not get a second copy to trade. | the user's reading |
+| The Year and a Day | III | Gain science and culture equal to 15% of your gold income. | the user's text; the name may change |
+

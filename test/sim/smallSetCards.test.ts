@@ -464,7 +464,7 @@ describe('the Commerce notes of 2026-12-16', () => {
     for (const id of ['landSpeculation', 'marketGardens', 'theEndowment', 'civicReceipts', 'theCountryFair', 'theArtDealers', 'theIncenseRoad', 'theTempleHerds'] as OrderId[]) {
       expect(orderDef(id).small, id).not.toBe(true);
     }
-    for (const id of ['smallTheCapitulations', 'smallTheCommonRoad', 'smallTheMerchantShrines', 'theArteDelCambio', 'theBastides', 'theCowrieMoney', 'theLiveryHalls', 'thePitVillages']) {
+    for (const id of ['smallTheCapitulations', 'smallTheCommonRoad', 'smallTheMerchantShrines', 'theArteDelCambio', 'theBastides', 'theCowrieMoney', 'thePitVillages']) {
       expect(isOrderId(id), id).toBe(false);
     }
   });
@@ -574,6 +574,16 @@ describe('the Commerce notes of 2026-12-16', () => {
     bumpRevision(state);
     expect(townPays(state, city, card, 'food')).toBe(1);
     expect(townPays(state, city, card, 'production')).toBe(1);
+  });
+
+  it('The Livery Halls pays +2 culture for each gold building in a town', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 4);
+    slot(state, 0, 'theLiveryHalls' as OrderId);
+    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(0);
+    addBuilding(state, city, 'market');
+    refreshCityDerived(state, city);
+    expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(2);
   });
 
   it('The Bills of Exchange returns 30% of the gold paid five turns later, and The Double Entry doubles it', () => {

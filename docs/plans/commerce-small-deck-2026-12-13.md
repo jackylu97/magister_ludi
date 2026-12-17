@@ -116,6 +116,7 @@ The rulings are in `docs/flags.md`. The counts below do not include these rows.
 | **The Caravan Guards** | common | Your trade routes pay +3 gold for each garrisoned town of yours they pass. The two ends count. | trading posts | routes | changed |
 | **Commission: The Patrons' Ledger** | uncommon | Goal: spend 1500 gold buying. Reward: buying anything with gold grants renown equal to 10% of the gold paid. | purse | purchases | changed |
 | **The Bills of Exchange** | uncommon | Buying anything with gold returns 30% of the gold paid, 5 turns later. | purse | purchases | new |
+| **The Livery Halls** (tier 1) | common | Gold buildings provide +2 culture. (Added on 2026-12-16 to feed the proposed Doctrine The Laurion Leases.) | market towns | buildings | new |
 
 ### Counts
 

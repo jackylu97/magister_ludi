@@ -19,9 +19,12 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * to 105 and the window is turns 105 to 109. After the Shrine gained +2 science
  * and the Commerce notes of 2026-12-16 changed the small set, seat 0 wins on
  * turn 101, so the turn moved from 105 to 93, the window is turns 93 to 97, and
- * the game no longer records turn 101.
+ * the game no longer records turn 101. After The Livery Halls joined the small
+ * set and a unique improvement began to improve the resource under it (both
+ * 2026-12-16), seat 0 begins its Projection on turn 109 and wins on turn 115,
+ * so the turn moved from 93 to 107 and the window is turns 107 to 111.
  */
-export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 93 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 107 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

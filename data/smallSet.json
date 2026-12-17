@@ -4974,6 +4974,31 @@
           }
         }
       ]
+    },
+    "theLiveryHalls": {
+      "name": "The Livery Halls",
+      "decks": [
+        "commerce"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "Each company kept its own hall, its own plate and its own feast days.",
+      "text": "Gold buildings provide +2 culture.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "culture",
+          "amount": 2,
+          "count": "buildingsOfCategory",
+          "category": "gold",
+          "within": "city"
+        }
+      ],
+      "small": true
     }
   }
 }
