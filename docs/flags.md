@@ -5210,3 +5210,23 @@ New cards the user wrote (collection `proposals`, both named "asdf", so they nee
 
 Claude's pass on the deck was given in chat on the same night. Its cards are proposals until the user rules on them.
 
+The user on the pass: *"wow these are great, i like all of the towns cards. How does the itinerary work, the wording feels wierd. The chora seems not useful, extra worked hexes tend to be lower in value, this deck also doesn't need help getting the population to work tiles. collegia and royal granaries fine to include, three field system is cool, water tribunal is cool. don't make cuts for now, lets just add all new cards to the workbench, and i can make cuts looking at all the cards together. republic of letters as shared card is fine yeah"*
+
+- The Chora is dropped. Claude's four cuts are not made.
+- The Republic of Letters becomes a shared card of Scientific and Commerce.
+- The nine accepted cards and the user's two are in the Deck Workbench with the tag "Proposed" (`scripts/deck-workbench/atlas/proposed.json`). They are not in the game.
+
+| Card | Tier, rarity | Text |
+|---|---|---|
+| The Daughter Towns | 1, common | Each town gains +1 food and +1 production for each other town of yours within five hexes. |
+| The Cleruchies | 1, common | Each town gains +1 culture for every three hexes between it and your capital. |
+| The Centuriation | 1, common | Improved hexes beside a town centre gain +1 food and +1 production. |
+| The Annona | 2, uncommon | Each public work gives its town +1 food for every three towns you hold. |
+| The Itinerary | 2, uncommon | For every two towns joined to your capital by road, each of those towns gains +1 production. (Reworded after the user's question.) |
+| The Collegia | 2, uncommon | Each public work gives its town +1 culture for every four citizens there. |
+| The Royal Granaries | 2, common | Towns joined to your capital by road gain +1 food for every four citizens in your capital. |
+| The Three-Field System | 1, common | A town gains +2 production for each different kind of improvement it works. |
+| The Water Tribunal | 2, uncommon | Improved hexes gain +1 food in towns with three or more public works. |
+| Commission: The Three Tribes (the user's card) | 0, common | Goal: hold three towns. Reward: +3 authority. |
+| The Royal Foundations (the user's card, with Scientific) | 1, common | +2 authority and +3 culture for each empire building you have built. |
+
