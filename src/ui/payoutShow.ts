@@ -194,7 +194,12 @@ function leave(node: HTMLElement): void {
 export function createPayoutShow(): PayoutShow {
   const layer = element('div', 'payout-layer');
   layer.setAttribute('aria-hidden', 'true');
-  document.body.append(layer);
+  // The Scaler plates have a layer and timers of their own, so a payout that
+  // starts while a plate is up does not remove it.
+  const tickLayer = element('div', 'payout-layer');
+  tickLayer.setAttribute('aria-hidden', 'true');
+  document.body.append(layer, tickLayer);
+  let tickTimers: number[] = [];
   let timers: number[] = [];
   let frames: number[] = [];
   let lit: HTMLElement[] = [];
@@ -392,8 +397,17 @@ export function createPayoutShow(): PayoutShow {
     });
   }
 
+  function clearTicks(): void {
+    for (const timer of tickTimers) window.clearTimeout(timer);
+    tickTimers = [];
+    tickLayer.replaceChildren();
+  }
+
   function tickPlate(tick: ScalerTick, at: PayoutPoint, delay: number): void {
     const still = reducedMotion();
+    const later = (ms: number, run: () => void): void => {
+      tickTimers.push(window.setTimeout(run, ms));
+    };
     later(delay, () => {
       const plate = element('div', 'scaler-tick');
       if (tick.voice !== undefined) plate.dataset.voice = tick.voice;
@@ -417,7 +431,7 @@ export function createPayoutShow(): PayoutShow {
         }
         plate.append(pips);
       }
-      layer.append(plate);
+      tickLayer.append(plate);
       plate.animate(
         still
           ? [{ opacity: 0 }, { opacity: 1 }]
@@ -449,6 +463,7 @@ export function createPayoutShow(): PayoutShow {
   }
 
   function tick(ticks: readonly ScalerTick[], origin: PayoutPoint): void {
+    clearTicks();
     const x = Math.min(window.innerWidth - 110, Math.max(110, origin.x));
     // The lowest plate stands a little above the place of the event, and the
     // others stand above it. The whole stack stays under the top bar.
@@ -496,10 +511,15 @@ export function createPayoutShow(): PayoutShow {
   return {
     tick,
     play,
-    clear,
+    clear: () => {
+      clear();
+      clearTicks();
+    },
     dispose: () => {
       clear();
+      clearTicks();
       layer.remove();
+      tickLayer.remove();
     },
   };
 }

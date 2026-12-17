@@ -16,6 +16,14 @@
  * first. With several such towns it goes to the first, and the others' yields
  * fly toward them, off the screen if needed.
  *
+ * **Scalers.** A card with the Scaler keyword gains each time its moment
+ * happens while it is seated. This module also remembers each such card's
+ * figure, and when the figure has changed it shows a small plate with the old
+ * figure and the new one (`PayoutShow.tick`). A Scaler that gains in steps
+ * ("for every 3 improvements") shows the plate only when a step is reached,
+ * because its figure changes only then. Cards that read a count of the empire
+ * are not Scalers and show nothing (the user's ruling of 2026-12-17).
+ *
  * A card the game cannot draw as an Order face (a belief, a wonder) is counted
  * in the "more" line and gets no card of its own.
  */
@@ -25,7 +33,8 @@ import type { CityYieldKey } from '../sim/resourceData';
 import { CITY_YIELD_KEYS } from '../sim/resourceData';
 import { type City, type GameState, cityById, playerById } from '../sim/state';
 import { type CardId, type OrderId, cardDef, isDoctrineId, isGovernmentId, isOrderId } from '../sim/statecraftData';
-import { type PayoutEvent, type PayoutPlace, type PayoutPoint, type PayoutShow, createPayoutShow } from './payoutShow';
+import { type PayoutEvent, type PayoutPlace, type PayoutPoint, type PayoutShow, type ScalerTick, createPayoutShow } from './payoutShow';
+import { scalerGainedFace } from './scalerValue';
 
 export interface PayoutNewsOptions {
   state(): GameState;
@@ -53,6 +62,9 @@ export interface PayoutNews {
 const CARDS_AT_ONCE = 3;
 /** How long the camera is given before the cards appear. */
 const PAN_WAIT = 420;
+
+/** How many Scaler plates are shown at once. */
+const TICKS_AT_ONCE = 4;
 
 /** Payouts of one card in one yield into one place, added up. */
 interface PayoutGroup {
@@ -90,6 +102,39 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
   const show: PayoutShow = createPayoutShow();
   const shown = new Map<number, number>();
   let waiting = 0;
+  let ticking = 0;
+  /** Each seat's Scalers and the figure each one showed when last looked at. */
+  const figures = new Map<number, Map<OrderId, string>>();
+
+  /**
+   * The Scalers of this seat whose figure has changed since the last look, and
+   * the figures are then counted as seen. A seat seen for the first time, and a
+   * card seen for the first time, have nothing to show.
+   */
+  function takeTicks(): ScalerTick[] {
+    const seat = options.seat();
+    const state = options.state();
+    const before = figures.get(seat);
+    const now = new Map<OrderId, string>();
+    const ticks: ScalerTick[] = [];
+    for (const id of playerById(state, seat)?.statecraft.orders ?? []) {
+      const figure = scalerGainedFace(state, seat, id);
+      if (figure === null) continue;
+      now.set(id, figure);
+      const was = before?.get(id);
+      if (was !== undefined && was !== figure) ticks.push({ name: cardDef(id).name, from: was, to: figure });
+    }
+    figures.set(seat, now);
+    return ticks.slice(0, TICKS_AT_ONCE);
+  }
+
+  function playTicks(delay: number): void {
+    const ticks = takeTicks();
+    if (ticks.length === 0) return;
+    window.clearTimeout(ticking);
+    if (delay > 0) ticking = window.setTimeout(() => show.tick(ticks, middle()), delay);
+    else show.tick(ticks, middle());
+  }
 
   const bank = (key: CityYieldKey): HTMLElement | null => document.querySelector<HTMLElement>(`#civ-yields .civ-yield.is-${key}`);
   const middle = (): PayoutPoint => ({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.6 });
@@ -195,14 +240,24 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
   return {
     reset: () => {
       window.clearTimeout(waiting);
+      window.clearTimeout(ticking);
       show.clear();
       shown.clear();
+      figures.clear();
       take();
+      takeTicks();
     },
-    afterOrder: () => play(take(), undefined, 0),
-    afterHandOver: (delay) => play(take(), 'Since your last turn', delay),
+    afterOrder: () => {
+      play(take(), undefined, 0);
+      playTicks(0);
+    },
+    afterHandOver: (delay) => {
+      play(take(), 'Since your last turn', delay);
+      playTicks(delay);
+    },
     dispose: () => {
       window.clearTimeout(waiting);
+      window.clearTimeout(ticking);
       show.dispose();
     },
   };

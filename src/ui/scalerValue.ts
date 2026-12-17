@@ -61,6 +61,18 @@ export function scalerFace(state: GameState, playerId: number, id: OrderId): Sca
   return faceAt(id, sc === undefined ? 0 : tallyOf(sc, id));
 }
 
+/**
+ * **What a Scaler has gained so far**, for the short animation that shows it
+ * gaining (`payoutNews.ts`). Only a card with the Scaler keyword answers: a
+ * card that reads a count of the empire pays its whole value from the moment
+ * it is seated, and the user ruled on 2026-12-17 that it gets no animation.
+ */
+export function scalerGainedFace(state: GameState, playerId: number, id: OrderId): string | null {
+  const sc = playerById(state, playerId)?.statecraft;
+  if (sc === undefined) return null;
+  return faceAt(id, tallyOf(sc, id))?.figure ?? null;
+}
+
 /** **A Scaler's starting value**, for a page with no seat: the Compendium, the flair gallery. */
 export function scalerStartFace(id: OrderId): ScalerFigure | null {
   return faceAt(id, 0);

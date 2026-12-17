@@ -5276,3 +5276,9 @@ Proposed cards in the workbench, not in the game:
 
 Claude read "let's include both" as The Lustrum and The Million City. The Grain Fleets (citizens above ten eat no food) is not added. Open reading for The Lustrum: Claude suggests that the doubled count applies to what cards pay and to their size conditions, and not to what citizens cost (food, happiness) or to levies.
 
+### A short animation for Scalers (2026-12-17)
+
+The user: *"could we add a scaler animation too - when something triggers a scaling card, have a very short animation appear, do a demo first so i can approve"*. On the demo: *"the animation speed feels good to me."* On which cards: *"i meant the scaler cards (this card gains X for Y) whereas there are cards with passive scaling, like (gains X for every Y) ... the first only scales while the cards is slotted and say 'scaler' while the latter does not, they affect their full value as soon as they're slotted. Originally i was thinking just the former gets shown. Only when a step is reached is definitely right."*
+
+Built: only a card with the Scaler keyword shows the plate, and only when its figure changes, so a step card shows it when a step is reached. `src/ui/payoutNews.ts` compares each Scaler's figure after the player's own order and at the start of the player's turn. The plate is small (name, old figure, new figure) and stands in the middle of the screen, because the game does not record where a Scaler's moment happened. Open: the user asked whether the full card should show, as a payout does; Claude advised the small plate and the user has not ruled.
+
