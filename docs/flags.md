@@ -5369,3 +5369,12 @@ The user: *"added a bunch of recategorizations, please fold them in so i can do 
 
 The three cuts wait for the build, as the user ruled that the game changes on their word. They are the `PENDING_CUTS` list in `scripts/deck-workbench/atlas/gen.py`. Claude also listed The Common Granary under roads and public works, because it was the only Expansionist card with no build.
 
+### Expansionist cuts toward 90 to 100 cards (2026-12-17)
+
+The user: *"ok, let's aim for ~90-100 cards per deck. What would you cut in the expansionist deck. Try to opt for enough to create meaningful builds, you're free to edit some effects to make sure the deck has enough utility (i.e. options for multiple playstyles, like a way to get science, ways to get culture etc)"*. On Claude's 14 cuts: *"keep mountain sluices, make it shared with scientific. all the other cuts look good to me. The college towns can go. one thing that does bother me: no deck makes great engineers, originally that was going to be the expansionists' responsibility. What do you think?"*
+
+- Cut, approved: The Founders' Stores, The Cleruchies, The Annona, The Imperial Capital, Commission: The Measure of the Land, The Royal Granaries, The Collegia, Seasonal Levies, The Watercourses, The Sculpted Landscape, The Common Granary, The Mill Wheels, The College Towns. Commission: The Engineers' Yards was in the approved list; Claude now advises keeping it if the deck makes great engineers, so it is not hidden yet.
+- The Mountain Sluices stays and becomes shared with Scientific.
+- The live cards among these are hidden in the workbench (`PENDING_CUTS` in `gen.py`) and stay in the game until the build.
+- Not ruled: Claude's two edits (The Itinerary pays gold; The Daughter Towns counts six hexes).
+
