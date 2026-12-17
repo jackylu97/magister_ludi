@@ -522,7 +522,8 @@ describe('the Dominion deck — its Doctrines', () => {
     for (const deck of SORTED_DECKS) expectSheetDoctrinesMatchData(deck);
   });
 
-  it('lists exactly the live rows on all six sheets, 98 in all', () => {
+  // 103 since the Commerce build list of 2026-12-16 took Commerce from 14 to 19.
+  it('lists exactly the live rows on all six sheets, 103 in all', () => {
     let all = 0;
     for (const deck of SORTED_DECKS) {
       const live = DECK_FILE_DOCTRINES[deck].filter((id) => doctrineDef(id).retired !== true);
@@ -530,7 +531,7 @@ describe('the Dominion deck — its Doctrines', () => {
       expect(names, deck).toEqual(live.map((id) => doctrineDef(id).name).sort());
       all += names.length;
     }
-    expect(all).toBe(98);
+    expect(all).toBe(103);
   });
 
   it('builds the whole table: every sheet row has a data row, and the counts match', () => {

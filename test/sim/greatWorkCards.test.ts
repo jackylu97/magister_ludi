@@ -29,13 +29,13 @@ describe('Great Work card conversions', () => {
     expect(player.work!.points).toBe(675);
   });
 
-  it('Opera del Duomo doubles gold buying power and reduces city points only', () => {
+  it('Opera del Duomo doubles gold buying power and leaves city points alone', () => {
     const { state, player, capital } = fixture();
     player.statecraft.doctrines.push('theOperaDelDuomo');
     bumpRevision(state);
+    // The build list of 2026-12-16 took the penalty off the row.
     expect(doctrineDef('theOperaDelDuomo').effects).toEqual([
       { kind: 'greatWorkBonus', currency: 'gold', percent: 100 },
-      { kind: 'greatWorkBonus', percent: -25 },
     ]);
     const gold = foldGreatWorkPurchase(explainGreatWorkPurchase(300, 'gold', state, 0));
     expect(gold).toBe(100);
@@ -45,7 +45,7 @@ describe('Great Work card conversions', () => {
     expect(player.work!.points).toBe(300);
     const gross = { food: 100, production: 100, gold: 100, science: 100, culture: 100, faith: 100 };
     const lines = explainGreatWorkContribution(state, capital, gross, { kind: 'project', id: 'greatWork', workYield: 'culture' });
-    expect(foldGreatWorkContribution(lines)).toBe(75);
+    expect(foldGreatWorkContribution(lines)).toBe(100);
     expect(lines.filter(line => line.yield === 'culture').reduce((sum, line) => sum + line.amount, 0)).toBe(100);
     expect(foldGreatWorkPurchase(explainGreatWorkPurchase(250, 'faith', state, 0))).toBe(100);
   });

@@ -20,7 +20,7 @@
  * every refresh" buys over "told to close".
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { CITY_MARK_IDS, cityMark } from '../../src/art/cityMarks';
 import { channelSurplus, foundCityAt, growthThreshold } from '../../src/sim/cities';
@@ -54,6 +54,7 @@ import {
 import { cityDisplayName } from '../../src/ui/cityDisplay';
 import { uiSource } from './sourceHelpers';
 import { newGame } from '../sim/newGameHelpers';
+import { lendDoctrineEffects } from '../sim/statecraftHelpers';
 
 /** A blank grassland board, two seats, nothing on it yet. */
 function boardState(): GameState {
@@ -631,6 +632,9 @@ describe('cityGrowthRing', () => {
     const alone = cityGrowthRing(state, market).ahead;
     expect(cityGrowthRing(state, farm).ahead).toBeGreaterThan(0);
 
+    // The build list of 2026-12-16 rewrote The Grand Canal. Its old rule, which
+    // moves a town's surplus food, is lent back to the row for this test.
+    onTestFinished(lendDoctrineEffects('theGrandCanal' as never, [{ kind: 'rule', rule: 'routesCarrySurplus', percent: 50 }]));
     state.players[0]!.statecraft.doctrines.push('theGrandCanal' as never);
     bumpRevision(state);
     // Two routes at half each leave the town nothing, so its ring stops.

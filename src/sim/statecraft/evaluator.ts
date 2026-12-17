@@ -134,6 +134,7 @@ import {
   type CityYieldKey,
   type ResourceId,
   type ResourceKind,
+  RESOURCE_IDS,
   resourceDef,
   resourceIsVisibleTo,
   resourceYield,
@@ -204,6 +205,7 @@ import {
   type CardLevyEffect,
   type LevyUse,
   type CardPaysEffect,
+  type CardYieldBag,
   type GrantCount,
   type CardRenownEffect,
   type PayBasis,
@@ -2644,6 +2646,10 @@ function buildingsOfCategoryIn(state: GameState, city: City, category: BuildingC
  *   and a gold building as a faith building.
  * - `publicWorksCountAsScience` and `militaryBuildingsCountAsScience`: each
  *   such building that is not a science building counts as one.
+ * - `routesCountAsGoldBuildings` (The Colleganza): each running route that
+ *   leaves the town counts as a gold building. It is added before the
+ *   doubling, so under The Arte di Calimala a route counts twice as well. The
+ *   purchase rules do not see it (`atTheCounter`).
  * - `goldBuildingsCountTwice`: the gold count is doubled, after the pairing.
  */
 function countsAsBuildings(state: GameState, city: City, category: BuildingCategory | CityYieldKey, plain: number): number {
@@ -2660,8 +2666,31 @@ function countsAsBuildings(state: GameState, city: City, category: BuildingCateg
     return extra;
   }
   if (cardBehaviorRule(state, owner, 'faithAndGoldBuildingsPair')) extra += ofCategory(category === 'gold' ? 'faith' : 'gold');
+  if (category === 'gold' && counterDepth === 0 && cardBehaviorRule(state, owner, 'routesCountAsGoldBuildings')) {
+    extra += countRoutesAt(state, city, 'departing');
+  }
   if (category === 'gold' && cardBehaviorRule(state, owner, 'goldBuildingsCountTwice')) extra += plain + extra;
   return extra;
+}
+
+/**
+ * **How deep the purchase rules are in a scope question.** Above zero while
+ * `atTheCounter` runs, and `countsAsBuildings` then leaves out the routes The
+ * Colleganza counts as gold buildings. The card gives no purchase rights (the
+ * build list of 2026-12-16), so The Flying Money's discount and its shut
+ * treasuries read the town's real buildings. A counter rather than a flag,
+ * as `conditionDepth` is, so a nested question cannot clear it early.
+ */
+let counterDepth = 0;
+
+/** `cityScopeAdmits`, asked for a purchase rule. See `counterDepth`. */
+function atTheCounter(state: GameState, city: City, scope: CityScope): boolean {
+  counterDepth += 1;
+  try {
+    return cityScopeAdmits(state, city, scope);
+  } finally {
+    counterDepth -= 1;
+  }
 }
 
 /**
@@ -5086,6 +5115,10 @@ export function explainCardCityYields(state: GameState, city: City): CardYieldLi
     if (paysSomething(line)) list.push(targeted.record(effect, line));
   }
 
+  // The Casa de Contratación: the capital also gains the yields of the best
+  // improved hex of each luxury. Flat lines like the three passes above.
+  for (const line of capitalLuxuryHexLines(state, city)) list.push(line);
+
   // **The rises a tier-26 government gives the seated cards** (batch G1), taken
   // here, before a foreign empire's grant joins the list: a foreign card is not
   // seated in this town's owner's council, even when the owner holds a card of
@@ -5108,6 +5141,62 @@ export function explainCardCityYields(state: GameState, city: City): CardYieldLi
   if (ghostWorksInTown(state, city)) list.push(...wonderWorkYieldLines(state, city));
 
   return list;
+}
+
+/**
+ * **What The Casa de Contratación pays a capital** (the
+ * `capitalTakesBestLuxuryHexes` rule, the Commerce Doctrines of 2026-12-16):
+ * one line for each luxury the empire holds on an improved hex in its
+ * borders, with the yields of its best such hex. Empty in any other town.
+ *
+ * - **The best hex** is the one whose yields add up to the most, read as the
+ *   town that owns it reads it (`tileContextAt`), so every card and work on the
+ *   hex is in the figure. On a tie the first hex in map order wins.
+ * - **The hex still pays its own town** when a citizen works it. The capital
+ *   gains a copy.
+ * - **The capital** is each town `cardCapitalIds` names, as for every other
+ *   row a Doctrine pays a capital.
+ * - The luxuries are in the resource table's order, so the list reads the same
+ *   each time.
+ */
+function capitalLuxuryHexLines(state: GameState, city: City): CardYieldLine[] {
+  const owner = city.ownerId;
+  let holder: { source: string; card: CardId } | undefined;
+  for (const { source, card, effect } of effectsOfKind(state, owner, 'rule')) {
+    if (effect.rule !== 'capitalTakesBestLuxuryHexes') continue;
+    holder = { source, card };
+    break;
+  }
+  if (holder === undefined || !cardCapitalIds(state, owner).includes(city.id)) return [];
+  const ground = groundFactsFor(state, owner);
+  const owners = tileOwnerField(state);
+  const best = new Map<ResourceId, { sum: number; yields: Record<CityYieldKey, number> }>();
+  const tiles = state.map.tiles;
+  for (let index = 0; index < tiles.length; index++) {
+    if (owners.at(index) !== owner) continue;
+    const tile = tiles[index]!;
+    const resource = tile.resource;
+    if (resource === undefined || tile.improvement === undefined) continue;
+    if (!tileConditionHolds(tile, IMPROVED_LUXURY, undefined, undefined, state.turn, ground)) continue;
+    const folded = foldTile(tile, tileContextAt(state, owner, tile));
+    const yields = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
+    let sum = 0;
+    for (const voice of VOICES) {
+      yields[voice] = folded[voice] ?? 0;
+      sum += yields[voice];
+    }
+    const held = best.get(resource);
+    if (held === undefined || sum > held.sum) best.set(resource, { sum, yields });
+  }
+  const lines: CardYieldLine[] = [];
+  for (const id of RESOURCE_IDS) {
+    const found = best.get(id);
+    if (found === undefined) continue;
+    const line = emptyLine(holder.card, `${holder.source} · ${resourceDef(id).name}`);
+    for (const voice of VOICES) line[voice] = found.yields[voice];
+    if (paysSomething(line)) lines.push(line);
+  }
+  return lines;
 }
 
 /**
@@ -6729,12 +6818,21 @@ function resourceSeen(id: ResourceId, ground: GroundFacts | undefined): boolean 
  *     `tended` (Expansionist batch E9, The Two Harvests);
  *   · `workLine`, the longest straight line of great-person works a hex's
  *     work stands on inside the empire's borders, for `workLine`
- *     (Magisterial batch MG15, The Processional Way).
+ *     (Magisterial batch MG15, The Processional Way);
+ *   · `haciendas`, the card and the hexes an improved luxury hex may copy, for
+ *     the `luxuryHexesCopyBestNeighbour` rule (The Haciendas, the Commerce
+ *     Doctrines of 2026-12-16). Absent for an empire without the rule.
  *
  * The yield context carries one (`TileYieldContext.ground`), so the hex fold,
  * the hover card and the lens all ask the same facts.
  */
 export interface GroundFacts {
+  /**
+   * The Haciendas: the card that pays the copy, and the hexes an improved
+   * luxury hex may copy (`haciendaHexes`). The hex fold copies the best of
+   * them with this fact taken out, so a copy never copies a copy.
+   */
+  haciendas?: { source: string; card: CardId; candidates: (tile: Tile) => readonly Tile[] };
   player?: number;
   watered?: (tile: Tile) => boolean;
   wonderCentre?: (tile: Tile) => boolean;
@@ -6973,7 +7071,31 @@ export function groundFactsFor(state: GameState, playerId: number): GroundFacts 
   // closure, so the map is walked only when a card asks, and then once for
   // the board (`workLinesOf`).
   facts.workLine = (tile) => workLineAt(state, playerId, tile);
+  // The Haciendas (the Commerce Doctrines of 2026-12-16).
+  for (const { source, card, effect } of effectsOfKind(state, playerId, 'rule')) {
+    if (effect.rule !== 'luxuryHexesCopyBestNeighbour') continue;
+    facts.haciendas = { source, card, candidates: (tile) => haciendaHexes(state, playerId, tile, facts) };
+    break;
+  }
   return facts;
+}
+
+/**
+ * **The hexes an improved luxury hex may copy under The Haciendas**: the
+ * hexes beside it inside this empire's borders, less a town's centre and a
+ * work that copies its own neighbours (The Keeps' Keep), so no two copies
+ * read each other. Empty unless the hex is an improved luxury hex this empire
+ * can name (`IMPROVED_LUXURY`, the test The Laurion Leases uses). The hex
+ * fold picks the best of them.
+ */
+function haciendaHexes(state: GameState, playerId: number, tile: Tile, ground: GroundFacts): readonly Tile[] {
+  if (!tileConditionHolds(tile, IMPROVED_LUXURY, undefined, undefined, state.turn, ground)) return [];
+  return neighborTiles(state.map, tileHex(tile)).filter(
+    (next) =>
+      tileOwnerPlayerId(state, next.col, next.row) === playerId &&
+      cityAt(state, next.col, next.row) === undefined &&
+      (next.improvement === undefined || improvementDef(next.improvement).copiesNeighbours !== true),
+  );
 }
 
 /**
@@ -7441,6 +7563,7 @@ export function scopedCardTileLines(
       // Labelled with where it landed, exactly as a scoped town `pays` line is.
       .map((entry) => ({ ...entry, source: label(entry.source, scopeNote(entry.effect.scope)) })),
     ...countedHexRows(state, city.ownerId, city, rows, hypothetical),
+    ...buildingBonusHexRows(state, city, rows),
   ];
   // The rises of a tier-26 government (batch G1). A counted row reaches them as
   // the flat row this town pays, so the rise is taken of what the town counts.
@@ -7452,6 +7575,96 @@ export function scopedCardTileLines(
     ...cardTypeRaiseTileLines(state, city.ownerId, found),
     ...targeted.rises,
   ];
+}
+
+/** The hexes The Laurion Leases dresses: improved, and carrying a luxury. */
+const IMPROVED_LUXURY: TileCondition = {
+  test: 'all',
+  of: [{ test: 'improved' }, { test: 'resourceKind', kind: 'luxury' }],
+};
+
+/**
+ * **The bonuses an improved luxury hex takes from the town's cards**, under
+ * the `luxuryHexesTakeBuildingBonuses` rule (The Laurion Leases, the Commerce
+ * Doctrines of 2026-12-16). Each is a hex row of the bonus's own bag, on the
+ * improved luxury hexes of this town, so it lands at step 2 as one more card
+ * line and the breakdown names it.
+ *
+ * A bonus is one of two kinds of `pays` row on a town:
+ *
+ *   · a flat helping for each gold building or each Market the town holds
+ *     (`count` `buildingsOfCategory` with `category: 'gold'`, or
+ *     `buildingsOfKind` naming the Market, `within: 'city'`, one building to a
+ *     helping, no percentage): Commercial Education, The Livery Halls, The
+ *     Cloth Towns. The row's own scope still asks about the town, so The
+ *     Cloth Towns pays only in a town of ten or more citizens;
+ *   · a flat bag on a town whose only scope is "holds a Market": the reward of
+ *     The Hanse Towns. That scope is what makes it a bonus to the Market, so
+ *     the hex does not ask it.
+ *
+ * A card that counts gold buildings for some other purpose (a percentage, a
+ * helping for every two, a renown line, an empire line) gives no bonus to
+ * one building and is left out. The line is the Doctrine's, labelled with
+ * the card whose bonus it copies.
+ */
+function buildingBonusHexRows(
+  state: GameState,
+  city: City,
+  rows: readonly { source: string; card: CardId; effect: CardPaysEffect }[],
+): { source: string; card: CardId; effect: CardPaysEffect & { on: TileCondition } }[] {
+  let holder: { source: string; card: CardId } | undefined;
+  for (const { source, card, effect } of effectsOfKind(state, city.ownerId, 'rule')) {
+    if (effect.rule !== 'luxuryHexesTakeBuildingBonuses') continue;
+    holder = { source, card };
+    break;
+  }
+  if (holder === undefined) return [];
+  const out: { source: string; card: CardId; effect: CardPaysEffect & { on: TileCondition } }[] = [];
+  for (const { card, effect } of rows) {
+    const bag = buildingBonusBag(state, city, effect);
+    if (bag === null) continue;
+    out.push({
+      source: `${holder.source} · ${anyCardDef(card).name}`,
+      card: holder.card,
+      effect: { kind: 'pays', where: 'hex', on: IMPROVED_LUXURY, ...bag },
+    });
+  }
+  return out;
+}
+
+/**
+ * The bag one card row gives each gold building or Market of this town, or
+ * `null` when the row is not such a bonus or its conditions shut the town.
+ * See `buildingBonusHexRows`.
+ */
+function buildingBonusBag(state: GameState, city: City, effect: CardPaysEffect): CardYieldBag | null {
+  if (effect.where !== 'city' || effect.payTo !== undefined) return null;
+  const basis = basisOf(effect);
+  if (basis === 'count') {
+    const perBuilding =
+      (effect.count === 'buildingsOfCategory' && effect.category === 'gold') ||
+      (effect.count === 'buildingsOfKind' && effect.building === 'market');
+    if (!perBuilding || effect.within !== 'city' || effect.stage !== undefined) return null;
+    if (effect.per !== undefined && effect.per > 1) return null;
+    const to = effect.to;
+    const amount = effect.amount ?? 0;
+    if (to === undefined || amount === 0 || !VOICES.includes(to as CityYieldKey)) return null;
+    if (effect.scope !== undefined && !cityScopeAdmits(state, city, effect.scope)) return null;
+    return { [to]: amount };
+  }
+  if (basis !== 'flat') return null;
+  const scope = effect.scope;
+  if (scope === undefined || scope.test !== 'hasBuilding' || scope.building !== 'market') return null;
+  if (scope.standingTurns !== undefined) return null;
+  const bag: CardYieldBag = {};
+  let any = false;
+  for (const voice of VOICES) {
+    const figure = effect[voice];
+    if (figure === undefined || figure === 0) continue;
+    bag[voice] = figure;
+    any = true;
+  }
+  return any ? bag : null;
 }
 
 function scaleTileYieldLine(line: CardTileLine, amplifier: YieldAmplifier): CardTileLine | undefined {
@@ -13205,13 +13418,38 @@ export function cardHeldBuildings(state: GameState, city: City): HeldBuilding[] 
  * completion moment and a building's age. `test/sim/decks/expansionistCura.test.ts`
  * pins both lists.
  *
- * The town's own array when no card grants anything, which is every town in a
- * game where nobody holds such a card.
+ * The second copies a town holds under The New Exchange (`City.buildingCopies`)
+ * come after what it built and before what the cards grant, so a copy does
+ * everything the first does.
+ *
+ * The town's own array when no card grants anything and the town holds no
+ * second copy, which is every town in a game where nobody holds such a card.
  */
 export function townBuildings(state: GameState, city: City): readonly BuildingId[] {
   const held = cardHeldBuildings(state, city);
-  if (held.length === 0) return city.buildings;
-  return [...city.buildings, ...held.map((entry) => entry.building)];
+  const copies = city.buildingCopies;
+  if (held.length === 0 && (copies === undefined || copies.length === 0)) return city.buildings;
+  return [...city.buildings, ...(copies ?? []), ...held.map((entry) => entry.building)];
+}
+
+/**
+ * **May this town raise a second copy of this building now?** (The New
+ * Exchange, the `secondGoldBuildings` rule.) True when the town holds the
+ * first copy and not yet the second, the building is a gold building that is
+ * not a wonder and not held once per empire, and the town's owner holds the
+ * rule.
+ *
+ * The one answer every gate that refuses "already built" asks before it
+ * refuses: `validateQueue` (`commands.ts`), `purchaseError` (`purchase.ts`),
+ * `settleProduction`'s drop and `realiseItem` (`cities.ts`), and the city
+ * panel's build list. So the list offers what the reducer takes.
+ */
+export function secondBuildingCopyOpen(state: GameState, city: City, id: BuildingId): boolean {
+  if (!city.buildings.includes(id)) return false;
+  if (city.buildingCopies?.includes(id) === true) return false;
+  const def = buildingDef(id);
+  if (def.category !== 'gold' || isWonder(id) || def.oncePerEmpire === true) return false;
+  return cardActionRule(state, city.ownerId, 'secondGoldBuildings');
 }
 
 /** **Does this town hold this building, for what it does?** See `townBuildings`. */
@@ -13542,7 +13780,7 @@ export function cardPurchaseScopeRefuses(
 ): { name: string; scope: CityScope } | null {
   for (const { card, effect } of effectsOfKind(state, city.ownerId, 'rule')) {
     if (effect.rule !== 'buysOnlyInScope' || effect.scope === undefined) continue;
-    if (!cityScopeAdmits(state, city, effect.scope)) {
+    if (!atTheCounter(state, city, effect.scope)) {
       return { name: anyCardDef(card).name, scope: effect.scope };
     }
   }
@@ -13705,6 +13943,22 @@ function ruleFigures(
 }
 
 /**
+ * **The gold this empire pays for each science it buys toward its research**,
+ * under the `goldBuysResearch` rule (The Longitude Prize, the Commerce
+ * Doctrines of 2026-12-16), or `null` when no live row gives it. With two
+ * rows the lowest price applies. `explainResearchPurchase` (`tech.ts`) is the
+ * one reader that prices a purchase.
+ */
+export function cardResearchGoldPerScience(state: GameState, playerId: number): number | null {
+  let price: number | null = null;
+  for (const figure of ruleFigures(state, playerId, 'goldBuysResearch', 'value')) {
+    if (figure <= 0) continue;
+    price = price === null ? figure : Math.min(price, figure);
+  }
+  return price;
+}
+
+/**
  * **How much the rare rung of this empire's Order hands rises, as a percentage**:
  * The Jinshi (batch DT10). The sum of the live `rareWeight` rows, nought with
  * none. `drawOrderOffer` deals by it, and the bots and the pass button read it so
@@ -13789,10 +14043,32 @@ export function cardClosedBookTurns(state: GameState, playerId: number): number 
  * until the treasury falls below the same floor.
  */
 export function cardSpendFloor(state: GameState, playerId: number): number {
-  const credits = ruleFigures(state, playerId, 'buysOnCredit', 'credit');
   let credit = 0;
-  for (const figure of credits) credit = Math.max(credit, figure);
+  for (const { effect } of effectsOfKind(state, playerId, 'rule')) {
+    if (effect.rule !== 'buysOnCredit') continue;
+    credit = Math.max(credit, creditOfRow(state, playerId, effect));
+  }
   return credit > 0 ? -credit : 0;
+}
+
+/**
+ * **The credit one `buysOnCredit` row gives this empire now**, in gold. A
+ * plain row gives its `credit`. A row with a `buildingCategory` (The
+ * Trapezitai) gives its `credit` once for each building of that category,
+ * counted as the cards count them (`buildingsOfCategoryIn`), so a gold
+ * building that counts twice raises it too. The bots price the row by the
+ * same figure.
+ */
+export function creditOfRow(
+  state: GameState,
+  playerId: number,
+  effect: Extract<CardEffect, { kind: 'rule' }>,
+): number {
+  const each = Math.max(0, effect.credit ?? 0);
+  if (effect.buildingCategory === undefined) return each;
+  let held = 0;
+  for (const town of citiesOf(state, playerId)) held += buildingsOfCategoryIn(state, town, effect.buildingCategory);
+  return each * held;
 }
 
 /**
@@ -13949,7 +14225,7 @@ export function cardPurchaseRiders(
     // that class and nowhere else, which is the difference between a reason to
     // build the barracks and a discount with no decision in it.
     if (effect.scope !== undefined) {
-      if (!city || !cityScopeAdmits(state, city, effect.scope)) continue;
+      if (!city || !atTheCounter(state, city, effect.scope)) continue;
     }
     const percent = effect.percent;
     if (percent === 0) continue;

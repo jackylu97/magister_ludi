@@ -9,7 +9,7 @@
  * the source.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { channelSurplus, foundCityAt, growthSurplus, refreshCityDerived } from '../../src/sim/cities';
 import { startRouteAt } from '../../src/sim/trade';
@@ -173,6 +173,10 @@ describe('what a town is short of', () => {
       expect(deficit).toBeLessThan(0);
       expect(deficit + carried).toBeGreaterThanOrEqual(0);
       expect(chips(state, hungry).map((chip) => chip.id)).toContain('starving');
+      // The build list of 2026-12-16 rewrote The Grand Canal. Its old rule, which
+      // moves a town's surplus food, is lent back to the row for this test.
+      const canal = lendDoctrineEffects('theGrandCanal' as never, [{ kind: 'rule', rule: 'routesCarrySurplus', percent: 50 }]);
+      onTestFinished(canal);
       playerById(state, 0)!.statecraft.doctrines.push('theGrandCanal' as never);
       bumpRevision(state);
       expect(chips(state, hungry).map((chip) => chip.id)).not.toContain('starving');

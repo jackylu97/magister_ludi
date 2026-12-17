@@ -171,7 +171,7 @@ moves into culture.
 |---|---|---|---|---|
 | 1 | **The centre** — `foldCentre` (`explainCentreYield`) | the base city yield, plus the town hex's own reading as an *excess* over it | additive | — |
 | 2 | **Each worked hex** — `foldTile` (`explainTileYield`) | `city.workedTiles`, each priced through the owner's `cityContext` | additive (with three shares inside it — see below) | — |
-| 3 | **The cards' city lines** — `explainCardCityYields` | city pay, including a separate line for each card and wonder when The Spirit Way gives a town a great-person work | additive | — |
+| 3 | **The cards' city lines** — `explainCardCityYields` | city pay, including a separate line for each card and wonder when The Spirit Way gives a town a great-person work. Under The Casa de Contratación (`capitalTakesBestLuxuryHexes`), the capital's list also carries the yields of the best improved hex of each luxury (`capitalLuxuryHexLines`) | additive | — |
 | 4 | **The luxuries' city lines** — `cityResourceYields` | the empire's improved seams | additive | — |
 | 5 | **The specialists** — `citySpecialistYields` | the town's guilds (a substitution for a hex left, never a bonus) | additive | — |
 | 6 | **The routes arriving** — `cityRouteYields` | Routes pay their normal destination lines and any `payTo: 'origin'` lines in the named town. Route shares, sea bonuses and amplifiers apply before `doubleCapturedDestinationRoutes` doubles the payment to each recipient. A blockade cancels the full payment. The Return Leg (`homeRoutesPayOrigin`) copies the destination payment to the origin through `cityReturnLegYields` | additive | — |
@@ -215,7 +215,14 @@ what makes the order structural rather than incidental. Its own order is
    the lines that pay on what the hex already pays. Both passes walk `ctx.lines`
    in the context's own order; lines sharing a `source` merge at the first
    appearance; a negative voice is clamped against what the **works** still have
-   (Ea-nāṣir's rule — the hill and the seam are never taken back);
+   (Ea-nāṣir's rule — the hill and the seam are never taken back). Under The
+   Laurion Leases (`luxuryHexesTakeBuildingBonuses`) the lines include, on an
+   improved luxury hex, each flat bonus a card gives each gold building or each
+   Market of the town (`buildingBonusHexRows`);
+   - then, under The Haciendas (`luxuryHexesCopyBestNeighbour`), an improved
+     luxury hex adds the yields of the best hex beside it as one more line
+     (`GroundFacts.haciendas`). Each neighbour is read with that fact taken
+     out, so a copy never copies a copy;
 6. the **works percent** — a share of the entries in (4) alone;
 7. the **ground percent** (`basePercent`) — a share of the entries before (4);
 8. the **whole percent** (`wholePercent`, Dominion batch D8, The Strategoi's
@@ -515,7 +522,10 @@ meter, a stamp, an unlock or an offer. The `siegeProductionBlock` rule
 (Circumvallation) stops production at step 13. The `workInterdict` rule
 (The Interdict) blocks points in `explainGreatWorkContribution`, after the
 city yields have been calculated.
-Three rules pay a voice. At step 6, `doubleCapturedDestinationRoutes` doubles the entire route payment when the sender owns the captured destination. `homeRoutesPayOrigin` (The Return Leg, Commerce batch
+Six rules pay a voice. `luxuryHexesTakeBuildingBonuses` (The Laurion Leases)
+and `luxuryHexesCopyBestNeighbour` (The Haciendas) pay at step 2, inside the
+hex. `capitalTakesBestLuxuryHexes` (The Casa de Contratación) pays at step 3.
+At step 6, `doubleCapturedDestinationRoutes` doubles the entire route payment when the sender owns the captured destination. `homeRoutesPayOrigin` (The Return Leg, Commerce batch
 T3) pays a voice, and it pays at step 6: it copies a home route's pay to the
 town it left (`cityReturnLegYields`). `followerBeliefsPayAbroad` (The Apostolic
 Camera, batch DT15) pays at step 18: it reads the town lines of a seat's follower
@@ -525,6 +535,9 @@ its id, and these ids are pinned by the sync test. `collectionPays` (Scutage)
 pays nothing itself: it adds copies of `pays`
 rows to the law, and each copy lands through the register above, as "Conventions a
 reader would not guess" says. The sync test pins that id too.
+`routesCountAsGoldBuildings` (The Colleganza) pays nothing itself either: it
+raises the count of gold buildings a town's cards read, and the rows that read
+the count land where they always do.
 
 ---
 

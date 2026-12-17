@@ -204,6 +204,8 @@ import {
 // percentages on a unit's cost (The Servian Reforms).
 import { cardBehaviorRule, cardLevyAftermaths, cardUnitCostLines, cityScopeAdmits } from './statecraft/evaluator';
 import { lawIsCut } from './statecraft/evaluator';
+// The New Exchange: may this town raise a second copy of a building.
+import { secondBuildingCopyOpen } from './statecraft/evaluator';
 // Scientific batch S5, The School of Mines: the law's extra copies for the
 // works standing on this empire's deposits, from the evaluator for the same
 // reason.
@@ -225,6 +227,7 @@ import {
   type TileOwnerField,
   type Unit,
   addBuilding,
+  addBuildingCopy,
   bankedTowardItem,
   capitalCityOf,
   cityById,
@@ -5419,7 +5422,8 @@ function planQueueItem(
   const id: BuildingId = item.id;
   // Only reachable from a hand-edited save or a queue built before the
   // building finished some other way; drop it rather than blocking the queue.
-  if (city.buildings.includes(id)) return { kind: 'drop', item, index };
+  // A second copy under The New Exchange is built, not dropped.
+  if (city.buildings.includes(id) && !secondBuildingCopyOpen(state, city, id)) return { kind: 'drop', item, index };
   // A wonder somebody else already finished. Unreachable in an ordinary game —
   // `claimWonder`'s own sweep (`refundBeatenWonders`) takes the row out of every
   // other queue in the world the instant it is claimed, and `buildError` refuses
@@ -5997,7 +6001,11 @@ export function realiseItem(
     // and the town writes it down beside the date. Absent on every other way
     // stones arrive, which is what a completion, a grant and a relic all are.
     const buildingCost = buildingProductionCost(item.id, state, city.ownerId);
-    const added = addBuilding(state, city, item.id, options.bought);
+    // **A second copy** (The New Exchange) goes on its own list, and everything
+    // below follows as for the first: the wager, the occasion, the riders.
+    const added = secondBuildingCopyOpen(state, city, item.id)
+      ? addBuildingCopy(city, item.id)
+      : addBuilding(state, city, item.id, options.bought);
     if (added && (options.fromProduction || options.bought !== undefined)) addWagerCount(state, city.ownerId, 'buildings', 1);
     // A purchase finishes the building as well. Free grants enter through this
     // routine too, so use the source to distinguish them from work in the queue.

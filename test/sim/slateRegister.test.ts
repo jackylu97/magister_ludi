@@ -154,6 +154,9 @@ const WRITES: { field: string; pattern: RegExp }[] = [
   { field: 'puppet', pattern: /\.puppet\s*=[^=]|delete\s+\w+(\.\w+)*\.puppet/ },
   { field: 'captured', pattern: /\.captured\s*=[^=]|delete\s+\w+(\.\w+)*\.captured/ },
   { field: 'buildings', pattern: /\.buildings\.(push|splice)\(|\.buildings\s*=[^=]/ },
+  // The New Exchange (the Commerce Doctrines of 2026-12-16): a second copy of a
+  // gold building, which `townBuildings` returns beside the first.
+  { field: 'buildingCopies', pattern: /\.buildingCopies\s*(=[^=]|\?\?=)/ },
   { field: 'techs', pattern: /\.techsResearched\.(push|splice)\(|\.techsResearched\s*=[^=]/ },
   { field: 'slots', pattern: /\.slots\[[^\]]*\]\s*=[^=]|\.slots\s*=[^=]|\.slots\.(push|splice)\(/ },
   { field: 'government', pattern: /\.government\s*=[^=]/ },
@@ -287,6 +290,9 @@ const ANNOUNCING = new Set([
   'cities.ts#refundBeatenWonders',
   // All grants that finish current research cover its remaining cost here.
   'tech.ts#completeCurrentResearch',
+  // The Longitude Prize: gold buys the rest of the current research, and the
+  // pool is raised to the node's cost before the research settles.
+  'tech.ts#buyResearchAt',
   'cities.ts#payProject',
   'camps.ts#removeCampAt',
   'visibility.ts#recomputeVisibility',
@@ -503,6 +509,10 @@ const EXCUSED = new Map<string, string>([
   [
     'map.ts#razeImprovement',
     '`raiseImprovement` the other way round, and the same excuse: `removeImprovementAt` and `pillageAt` announce where they always did',
+  ],
+  [
+    'state.ts#addBuildingCopy',
+    'writes `City.buildingCopies` (The New Exchange); its one caller, `realiseItem`, announces on the line it always did, as for `addBuilding`',
   ],
   [
     'state.ts#addBuilding',

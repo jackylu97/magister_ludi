@@ -167,6 +167,7 @@ import {
 import { atWar } from './wars';
 import {
   cardActionRule,
+  cardBehaviorRule,
   cardRulePercent,
   payWindfallGrants,
   windfallPayout,
@@ -195,6 +196,7 @@ import {
   caravanTypeFor,
   cityPostPays,
   postEstablishedThisTurn,
+  postSince,
   postTermTurns,
   routeIsInternational,
 } from './routes';
@@ -360,6 +362,9 @@ export function endRoute(state: GameState, unit: Unit): void {
   // with it, and one that ends after it changes nothing. See `closePost`.
   closePost(state, cityById(state, route.from), unit.ownerId);
   closePost(state, cityById(state, route.to), unit.ownerId);
+  // Under The Estado da Índia a route also opened posts in the towns it
+  // passed. See `closePassedPosts`.
+  closePassedPosts(state, unit.ownerId);
   const to = cityById(state, route.to);
   if (to && to.ownerId === unit.ownerId) refreshCityDerived(state, to);
   refreshRouteOrigin(state, unit.ownerId, cityById(state, route.from), to);
@@ -431,16 +436,68 @@ function closePost(state: GameState, city: City | undefined, playerId: number): 
   const at = posts.findIndex((post) => post.by === playerId);
   if (at < 0) return;
   if (state.turn - posts[at]!.since >= postTermTurns()) return;
+  // Under The Estado da Índia a route that passes the town keeps the record
+  // too (`openPassedPosts`).
+  const passing = cardBehaviorRule(state, playerId, 'routesPostInPassedTowns');
+  const hex = tileIndex(state.map, city.col, city.row);
   for (const unit of state.units) {
     if (unit.ownerId !== playerId) continue;
     const route = unit.trade;
     if (route === undefined) continue;
     if (route.from === city.id || route.to === city.id) return;
+    if (passing && route.hexes !== undefined && route.hexes.includes(hex)) return;
   }
   posts.splice(at, 1);
   // Presence is the state, `Unit.trade`'s rule: a town no empire keeps a house
   // in serialises exactly as a town that never had one.
   if (posts.length === 0) delete city.posts;
+}
+
+/**
+ * **Opens this empire's post in each town a caravan's leg passes**, under the
+ * `routesPostInPassedTowns` rule (The Estado da Índia, the Commerce Doctrines
+ * of 2026-12-16). A town is passed when its own hex is on the leg
+ * (`TradeRoute.hexes`), as for The Caravan Guards. The two ends have their
+ * records already (`startRouteAt`). Each record is an ordinary `openPost`
+ * record, so it ripens after `postTermTurns` and pays the moment a post is
+ * established through the sweep.
+ *
+ * Called by `writeRouteLeg` each time a leg is written, so a town the return
+ * leg passes is opened too. A record a leg opened stays while the route runs,
+ * even when a later leg takes another path, and `closePassedPosts` drops it
+ * when the route ends before it ripened. A part of `openPost`'s writer, so
+ * the register of the three writers there still holds.
+ */
+function openPassedPosts(state: GameState, unit: Unit): void {
+  const route = unit.trade;
+  if (route === undefined || route.hexes === undefined) return;
+  if (!cardBehaviorRule(state, unit.ownerId, 'routesPostInPassedTowns')) return;
+  let opened = false;
+  for (const city of state.cities) {
+    if (city.id === route.from || city.id === route.to) continue;
+    if (!route.hexes.includes(tileIndex(state.map, city.col, city.row))) continue;
+    if (postSince(city, unit.ownerId) !== undefined) continue;
+    openPost(state, city, unit.ownerId);
+    opened = true;
+  }
+  if (opened) bumpEconomy(state);
+}
+
+/**
+ * **Drops each unripe record of this empire that no route of its touches any
+ * more**, under the `routesPostInPassedTowns` rule. `endRoute` calls it after
+ * the two ends' own `closePost`, because a route may have opened records in
+ * the towns it passed (`openPassedPosts`), and those towns are not its ends.
+ * Each town goes through `closePost`, which keeps a ripe record and a record
+ * that another route still touches. A seat without the rule has no such
+ * records, so the walk is skipped.
+ */
+function closePassedPosts(state: GameState, playerId: number): void {
+  if (!cardBehaviorRule(state, playerId, 'routesPostInPassedTowns')) return;
+  for (const city of state.cities) {
+    if (postSince(city, playerId) === undefined) continue;
+    closePost(state, city, playerId);
+  }
 }
 
 /**
@@ -1710,9 +1767,14 @@ export function writeRouteLeg(state: GameState, unit: Unit, path: readonly Cell[
     if (!hexes.includes(index)) hexes.push(index);
   }
   const before = route.hexes;
-  if (before !== undefined && before.length === hexes.length && before.every((hex, at) => hex === hexes[at])) return;
-  route.hexes = hexes;
-  bumpEconomy(state);
+  if (before === undefined || before.length !== hexes.length || !before.every((hex, at) => hex === hexes[at])) {
+    route.hexes = hexes;
+    bumpEconomy(state);
+  }
+  // The Estado da Índia: a leg opens a post in each town it passes. Asked on
+  // every leg, not only a changed one, so a route that was running when the
+  // card was taken opens its posts at its next turn-round.
+  openPassedPosts(state, unit);
 }
 
 /**

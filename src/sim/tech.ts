@@ -406,6 +406,7 @@ import {
   controlsAnyOf,
   emptyCityYields,
   isCoastalCity,
+  payOccasionRiders,
   refreshCityDerived,
   resourceCopies,
   settleGrowthWindfall,
@@ -467,7 +468,10 @@ import type { CityScope, FirstKind } from './statecraftData';
 import { isOrderId } from './statecraftData';
 import { riteAbility } from './religionData';
 import {
+  cardHoldingRule,
+  secondBuildingCopyOpen,
   cardLimitLifts,
+  cardResearchGoldPerScience,
   cardRulePercent,
   cardUnlockScopes,
   cardUnlocksBuilding,
@@ -475,6 +479,7 @@ import {
   charterOpensUnit,
   cityScopeAdmits,
   payWindfallGrants,
+  spendableGold,
   windfallPayout,
 } from './statecraft/evaluator';
 import {
@@ -513,6 +518,7 @@ import {
   aimResearchAt,
   bankTowardTech,
   bankedTowardTech,
+  buyWithGold,
   cityById,
   frontKey,
   reaimProduction,
@@ -1186,6 +1192,20 @@ function extraCopiesWith(
 export function pruneExtraBuildingQueues(state: GameState, playerId: number): void {
   const reserved = new Map<BuildingId, number>();
   const towns = state.cities.filter(town => town.ownerId === playerId);
+  // **A second copy whose card has gone** (The New Exchange): a queued row for
+  // a building the town already holds leaves the queue, and its hammers stay
+  // with it, as a manual queue edit keeps them. Otherwise every later edit of
+  // the queue would be refused for the row.
+  for (const town of towns) {
+    if (!town.queue.some(item => item.kind === 'building' && isBuildingId(item.id) && town.buildings.includes(item.id))) continue;
+    const before = frontKey(town);
+    town.queue = town.queue.filter(item =>
+      item.kind !== 'building' ||
+      !isBuildingId(item.id) ||
+      !town.buildings.includes(item.id) ||
+      secondBuildingCopyOpen(state, town, item.id));
+    reaimProduction(town, before, true);
+  }
   if (!towns.some(town => town.queue.some(item => item.kind === 'building' && isBuildingId(item.id) && buildingDef(item.id).oncePerEmpire))) return;
   for (const town of towns) {
     for (const id of town.buildings) {
@@ -2484,6 +2504,89 @@ export function completeCurrentResearch(state: GameState, player: Player): Resea
   const cost = foldTechCost(explainTechCost(state, player, id));
   if (player.sciencePool < cost) {
     addWagerCount(state, player.id, 'scienceCulture', cost - player.sciencePool);
+    player.sciencePool = cost;
+    bumpEconomy(state);
+  }
+  return settleResearchWindfall(state, player);
+}
+
+/**
+ * **What it costs this empire to finish its current research with gold**,
+ * under the `goldBuysResearch` rule (The Longitude Prize, the Commerce
+ * Doctrines of 2026-12-16), or `null` when it has no such rule or is
+ * researching nothing.
+ *
+ * `science` is what the node still needs: its cost (`explainTechCost`) less
+ * what the pool holds. `gold` is that times the card's gold per science
+ * (`cardResearchGoldPerScience`), rounded up once, so a fraction of a coin is
+ * never given away. The purchase riders that change a town's purchase price
+ * are not read here: the card names its own price.
+ *
+ * The one reading of the price. `researchPurchaseError` gates on it,
+ * `buyResearchAt` charges it, and the star chart's button prints it.
+ */
+export function explainResearchPurchase(
+  state: GameState,
+  player: Player,
+): { techId: TechId; science: number; gold: number; card: string } | null {
+  const rate = cardResearchGoldPerScience(state, player.id);
+  if (rate === null) return null;
+  const card = cardHoldingRule(state, player.id, 'goldBuysResearch');
+  if (card === null) return null;
+  const id = player.researching;
+  if (!id || !isTechId(id)) return null;
+  const cost = foldTechCost(explainTechCost(state, player, id));
+  const science = Math.max(0, cost - player.sciencePool);
+  return { techId: id, science, gold: Math.ceil(science * rate), card };
+}
+
+/**
+ * **Why this empire may not buy its current research now**, or `null` when it
+ * may. Asked by the `buyResearch` command before anything moves, and by the
+ * star chart before it offers the button, so the two cannot disagree.
+ *
+ * The treasury test is `spendableGold`, the one every purchase asks, so The
+ * Trapezitai's credit lets the treasury go below zero here as it does at a
+ * town's counter.
+ */
+export function researchPurchaseError(state: GameState, playerId: number): string | null {
+  const player = playerById(state, playerId);
+  if (!player) return `No player with id ${String(playerId)}`;
+  if (cardHoldingRule(state, playerId, 'goldBuysResearch') === null) {
+    return `${player.name} holds no card that lets gold buy research`;
+  }
+  const price = explainResearchPurchase(state, player);
+  if (price === null) return `${player.name} is not researching anything`;
+  const name = techDef(price.techId).name;
+  if (price.science <= 0) return `${name} needs no more science`;
+  const purse = spendableGold(state, playerId);
+  if (purse < price.gold) {
+    return `Finishing ${name} costs ${price.gold} gold, and ${player.name} can spend ${Math.max(0, purse)}`;
+  }
+  return null;
+}
+
+/**
+ * **Buys the rest of this empire's current research with gold** and settles
+ * it. The caller has asked `researchPurchaseError`.
+ *
+ * The gold goes through `buyWithGold`, as a town's purchase does, so the
+ * wager on purchases counts it and the cards that pay on a purchase pay
+ * (`payOccasionRiders`). The pool is then raised to the node's cost and the
+ * research settles through `settleResearchWindfall`, the mid-turn entry point
+ * that re-seats every town. The science is bought, not earned, so the wager
+ * on science and culture does not count it. Returns the technologies that
+ * landed.
+ */
+export function buyResearchAt(state: GameState, player: Player): ResearchCompletion[] {
+  const price = explainResearchPurchase(state, player);
+  if (price === null || price.science <= 0) return [];
+  buyWithGold(state, player, price.gold);
+  payOccasionRiders(state, player, 'purchase', undefined, { gold: price.gold });
+  // The riders may have paid science and settled the node already.
+  if (player.researching !== price.techId) return [];
+  const cost = foldTechCost(explainTechCost(state, player, price.techId));
+  if (player.sciencePool < cost) {
     player.sciencePool = cost;
     bumpEconomy(state);
   }

@@ -222,7 +222,12 @@ function expectInBand(id: OrderId, band: number): void {
   expect(row.lastBand ?? row.band, id).toBeGreaterThanOrEqual(band);
 }
 
-const RETIRED_DECK_DOCTRINES: readonly DoctrineId[] = [];
+// The Commerce build list of 2026-12-16 retired three of the deck's rows.
+const RETIRED_DECK_DOCTRINES: readonly DoctrineId[] = [
+  'theDelianLeague' as DoctrineId,
+  'theTurnpikeTrusts' as DoctrineId,
+  'thePeaceOfLodi' as DoctrineId,
+];
 
 describe('the schema, as landed', () => {
   it('gives every Order and Doctrine row a deck list and a band', () => {

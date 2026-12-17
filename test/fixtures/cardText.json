@@ -461,20 +461,32 @@
     "text": "your caravans may not travel to other empires, and any route you run to one ends"
    }
   ],
+  "theKarumOfKanesh": [
+   {
+    "raw": "+1 trade route per 3 cities holding your trading post",
+    "text": "+1 trade route per 3 cities holding your trading post"
+   }
+  ],
   "theApoikia": [
    {
-    "raw": "Your gold buys 100% more when buying settlers",
-    "text": "Your gold buys 100% more when buying settlers"
-   },
+    "raw": "Your other towns gain +100% production toward [[building:setGoldBuildings|gold buildings]] your capital holds",
+    "text": "Your other towns gain +100% production toward gold buildings your capital holds"
+   }
+  ],
+  "theTrapezitai": [
    {
-    "raw": "Your gold buys 100% more when buying workers",
-    "text": "Your gold buys 100% more when buying workers"
+    "raw": "your purchases with gold may take your treasury below zero, by up to 100 gold per [[building:setGoldBuildings|gold building]] you hold, with no penalty; your income pays the debt first",
+    "text": "your purchases with gold may take your treasury below zero, by up to 100 gold per gold building you hold, with no penalty; your income pays the debt first"
    }
   ],
   "theLaurionLeases": [
    {
-    "raw": "Your gold buys 300% more when buying a hex carrying a resource",
-    "text": "Your gold buys 300% more when buying a hex carrying a resource"
+    "raw": "+1 gold on every improved hex carrying a luxury resource",
+    "text": "+1 gold on every improved hex carrying a luxury resource"
+   },
+   {
+    "raw": "improved hexes carrying a luxury resource also gain every bonus your cards give to each [[building:setGoldBuildings|gold building]] or each Market",
+    "text": "improved hexes carrying a luxury resource also gain every bonus your cards give to each gold building or each Market"
    }
   ],
   "theDelianLeague": [
@@ -483,10 +495,26 @@
     "text": "+3 production, +3 gold in every coastal city"
    }
   ],
-  "theGrandCanal": [
+  "theForbiddenSilks": [
    {
-    "raw": "each of your domestic routes carries half of its origin's surplus food to its destination",
-    "text": "each of your domestic routes carries half of its origin's surplus food to its destination"
+    "raw": "each luxury you lend in a deal still counts as 100% of a copy for you",
+    "text": "each luxury you lend in a deal still counts as 100% of a copy for you"
+   }
+  ],
+  "theTreasuryOfPersepolis": [
+   {
+    "raw": "+1 production in every city per 150 gold in the treasury",
+    "text": "+1 production in every city per 150 gold in the treasury"
+   }
+  ],
+  "theFlyingMoney": [
+   {
+    "raw": "Your gold buys 40% more when buying all units and buildings, in every city with a [[building:setGoldBuildings|gold building]]",
+    "text": "Your gold buys 40% more when buying all units and buildings, in every city with a gold building"
+   },
+   {
+    "raw": "units and buildings may be bought with gold only in a city with a [[building:setGoldBuildings|gold building]]",
+    "text": "units and buildings may be bought with gold only in a city with a gold building"
    }
   ],
   "theSogdianColonies": [
@@ -499,34 +527,16 @@
     "text": "+3 renown per turn per city holding your trading post, favouring merchants"
    }
   ],
-  "theForbiddenSilks": [
+  "theGrandCanal": [
    {
-    "raw": "happiness from unique luxuries +100%",
-    "text": "happiness from unique luxuries +100%"
-   },
-   {
-    "raw": "you cannot lend luxuries in deals",
-    "text": "you cannot lend luxuries in deals"
+    "raw": "+1 food per 2 hexes between the two cities, on trade routes between two of your own cities",
+    "text": "+1 food per 2 hexes between the two cities, on trade routes between two of your own cities"
    }
   ],
-  "theFlyingMoney": [
+  "theColleganza": [
    {
-    "raw": "Your gold buys 25% more when buying all units and buildings, in every city with a [[building:setGoldBuildings|gold building]]",
-    "text": "Your gold buys 25% more when buying all units and buildings, in every city with a gold building"
-   },
-   {
-    "raw": "units and buildings may be bought with gold only in a city with a [[building:setGoldBuildings|gold building]]",
-    "text": "units and buildings may be bought with gold only in a city with a gold building"
-   }
-  ],
-  "theYearAndADay": [
-   {
-    "raw": "+25% food surplus stored toward growth, in every city one of your own trade routes ends at",
-    "text": "+25% food surplus stored toward growth, in every city one of your own trade routes ends at"
-   },
-   {
-    "raw": "-25% food surplus stored toward growth, in every city no trade route of your own ends at",
-    "text": "-25% food surplus stored toward growth, in every city no trade route of your own ends at"
+    "raw": "your cards count each of your trade routes as a [[building:setGoldBuildings|gold building]] of the town it leaves",
+    "text": "your cards count each of your trade routes as a gold building of the town it leaves"
    }
   ],
   "theMuda": [
@@ -539,6 +549,28 @@
     "text": "your trade units on routes to other empires cannot be attacked or plundered"
    }
   ],
+  "theNewExchange": [
+   {
+    "raw": "each of your towns may hold a second copy of each [[building:setGoldBuildings|gold building]]",
+    "text": "each of your towns may hold a second copy of each gold building"
+   }
+  ],
+  "theCasaDeContratacion": [
+   {
+    "raw": "your capital also gains the yields of your best improved hex of each different luxury",
+    "text": "your capital also gains the yields of your best improved hex of each different luxury"
+   }
+  ],
+  "theYearAndADay": [
+   {
+    "raw": "gain science equal to 15% of your gold gained per turn",
+    "text": "gain science equal to 15% of your gold gained per turn"
+   },
+   {
+    "raw": "gain culture equal to 15% of your gold gained per turn",
+    "text": "gain culture equal to 15% of your gold gained per turn"
+   }
+  ],
   "theTurnpikeTrusts": [
    {
     "raw": "Your gold buys 100% more when buying caravans",
@@ -547,6 +579,28 @@
    {
     "raw": "+1 gold on every hex with a road",
     "text": "+1 gold on every hex with a road"
+   }
+  ],
+  "theEstadoDaIndia": [
+   {
+    "raw": "a trade route opens your trading post in each town it passes",
+    "text": "a trade route opens your trading post in each town it passes"
+   },
+   {
+    "raw": "+1 trade route per 2 cities holding your trading post",
+    "text": "+1 trade route per 2 cities holding your trading post"
+   }
+  ],
+  "theLongitudePrize": [
+   {
+    "raw": "you may pay gold to finish the technology you are researching, at 4 gold per science still needed",
+    "text": "you may pay gold to finish the technology you are researching, at 4 gold per science still needed"
+   }
+  ],
+  "theHaciendas": [
+   {
+    "raw": "an improved hex carrying a luxury resource also gains the yields of the best hex beside it",
+    "text": "an improved hex carrying a luxury resource also gains the yields of the best hex beside it"
    }
   ],
   "theSeaBan": [
@@ -573,24 +627,6 @@
    {
     "raw": "Your gold buys 100% more Great Work points",
     "text": "Your gold buys 100% more Great Work points"
-   },
-   {
-    "raw": "-25% to Great Work points sent by your towns",
-    "text": "-25% to Great Work points sent by your towns"
-   }
-  ],
-  "theColleganza": [
-   {
-    "raw": "each luxury you lend in a deal still counts as 100% of a copy for you",
-    "text": "each luxury you lend in a deal still counts as 100% of a copy for you"
-   },
-   {
-    "raw": "-4 combat strength",
-    "text": "-4 combat strength"
-   },
-   {
-    "raw": "you can lend each kind of luxury to only one empire at a time",
-    "text": "you can lend each kind of luxury to only one empire at a time"
    }
   ],
   "theTemenos": [

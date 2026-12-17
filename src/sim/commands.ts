@@ -230,6 +230,8 @@ import {
 import type { WindfallOccasionFacts } from './statecraft/evaluator';
 // Expansionist batch E12: what a town holds, a card's grants included.
 import { townShelf } from './statecraft/evaluator';
+// The New Exchange: a second copy is not "already built".
+import { secondBuildingCopyOpen } from './statecraft/evaluator';
 import {
   type LevyUse,
   type OrderId,
@@ -242,11 +244,13 @@ import {
   type ResearchQueueMode,
   buildError,
   pruneExtraBuildingQueues,
+  buyResearchAt,
   chooseResearchFor,
   dequeueResearchError,
   dequeueResearchFor,
   opusOpen,
   researchError,
+  researchPurchaseError,
 } from './tech';
 import type { TechAge, TechId } from './techData';
 import {
@@ -591,6 +595,22 @@ interface ChooseResearchCommand extends PlayerCommand {
 interface DequeueResearchCommand extends PlayerCommand {
   type: 'dequeueResearch';
   techId: TechId;
+}
+
+/**
+ * Pays gold to finish the technology this player is researching, under The
+ * Longitude Prize (the `goldBuysResearch` rule, the Commerce Doctrines of
+ * 2026-12-16).
+ *
+ * It names nothing but the player: the node is the one being researched, and
+ * the price is `explainResearchPurchase`'s, read again when the command is
+ * applied, so a log replays to the same charge. Refused, with the state
+ * unchanged, when no card gives the rule, nothing is being researched, or the
+ * treasury cannot pay (`researchPurchaseError`). Turn-gated like
+ * `chooseResearch`.
+ */
+interface BuyResearchCommand extends PlayerCommand {
+  type: 'buyResearch';
 }
 
 /**
@@ -1751,6 +1771,7 @@ export type Command =
   | DismissSpecialistCommand
   | LevyCitizenCommand
   | ChooseResearchCommand
+  | BuyResearchCommand
   | DequeueResearchCommand
   | AttackCommand
   | FortifyCommand
@@ -2637,7 +2658,8 @@ function validateQueue(state: GameState, city: City, raw: unknown): QueueItem[] 
     if (item.kind === 'building') buildings.push(item.id);
 
     if (item.kind === 'building') {
-      if (city.buildings.includes(item.id)) {
+      // A second copy under The New Exchange is not "already built".
+      if (city.buildings.includes(item.id) && !secondBuildingCopyOpen(state, city, item.id)) {
         return `${city.name} has already built ${item.id}`;
       }
       if (seenBuildings.has(item.id)) return `${item.id} appears twice in the queue`;
@@ -3008,6 +3030,26 @@ function applyDequeueResearch(
   if (problem) return fail(problem);
 
   dequeueResearchFor(state, actor.id, command.techId);
+  return ok();
+}
+
+/**
+ * Finishes this player's current research with gold. See
+ * `BuyResearchCommand`. The gate is `researchPurchaseError`, which only reads,
+ * so a refusal leaves the state byte-identical; the star chart greys its
+ * button with the same sentence.
+ */
+function applyBuyResearch(state: GameState, command: BuyResearchCommand): CommandResult {
+  const actor = resolveActor(state, command.playerId);
+  if (typeof actor === 'string') return fail(actor);
+  if (hasEndedTurn(state, actor.id)) {
+    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot buy research`);
+  }
+
+  const problem = researchPurchaseError(state, actor.id);
+  if (problem) return fail(problem);
+
+  buyResearchAt(state, actor);
   return ok();
 }
 
@@ -4842,6 +4884,8 @@ function orderedUnitId(command: Command): number | undefined {
     // aiming the beakers nor dropping a node off the plan is an order to
     // anything standing on the board.
     case 'dequeueResearch':
+    // Buying the rest of a technology (The Longitude Prize) is the same.
+    case 'buyResearch':
     case 'purchaseTile':
     case 'chooseDiscovery':
     // The Statecraft verbs name no piece at all: they are about the
@@ -4962,6 +5006,7 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   levyCitizen: 'economy',
   chooseResearch: 'economy',
   dequeueResearch: 'economy',
+  buyResearch: 'economy',
   attack: 'economy',
   fortify: 'movement',
   sleepUnit: 'movement',
@@ -5202,6 +5247,8 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyChooseResearch(state, command);
     case 'dequeueResearch':
       return applyDequeueResearch(state, command);
+    case 'buyResearch':
+      return applyBuyResearch(state, command);
     case 'attack':
       return applyAttack(state, command);
     case 'fortify':

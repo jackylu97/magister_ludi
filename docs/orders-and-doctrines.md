@@ -245,19 +245,25 @@ governments, so Tier IV opened at 29.
 | The High Towns | Expansionist | IV | tier 26 | Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it. |
 | The Mandarinate | Expansionist | IV | tier 26 | Each point of spare authority gives +1% science and culture, at most +30%. Each of your towns costs 1 more authority. |
 | The Inward Roads | Expansionist | IV | tier 26 | Towns joined to your capital by road gain +20% science and culture. Your caravans may not travel to other empires. |
-| The Apoikia | Commerce | I | tier 4 | Your gold buys 100% more when buying settlers and workers. |
-| The Laurion Leases | Commerce | I | tier 4 | Your gold buys 300% more when buying a hex with a resource. |
-| The Delian League | Commerce | I | tier 4 | Your coastal towns gain +3 production and +3 gold. |
-| The Grand Canal | Commerce | II | tier 10 | Each of your domestic routes carries half of its origin's surplus food to its destination. |
+| The Karum of Kanesh | Commerce | I | tier 4 | For every three trading posts you hold, you may run one more trade route. |
+| The Apoikia | Commerce | I | tier 4 | Your other towns gain +100% production toward gold buildings your capital holds. |
+| The Trapezitai | Commerce | I | tier 4 | You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first. |
+| The Laurion Leases | Commerce | I | tier 4 | Improved luxury hexes gain +1 gold, and every bonus your cards give to Markets or gold buildings. |
+| The Forbidden Silks | Commerce | II | tier 10 | You keep the happiness and the bonus of luxuries you trade away. |
+| The Treasury of Persepolis | Commerce | II | tier 10 | Every town gains +1 production for every 150 gold in your treasury. |
+| The Flying Money | Commerce | II | tier 10 | In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold. |
 | The Sogdian Colonies | Commerce | II | tier 10 | Each town holding your trading post, at home or abroad, gives you +3 culture and +3 renown, favouring merchants. |
-| The Forbidden Silks | Commerce | II | tier 10 | Your luxuries give twice their happiness. You cannot lend luxuries in deals. |
-| The Flying Money | Commerce | II | tier 10 | In towns with a gold building, your gold buys 25% more when buying units and buildings. Your other towns cannot buy them with gold. |
-| The Year and a Day | Commerce | III | tier 18 | Your towns that a domestic route reaches grow 25% faster. Your other towns grow 25% more slowly. |
+| The Grand Canal | Commerce | II | tier 10 | Your domestic trade routes supply +1 food for every 2 hexes they travel. |
+| The Colleganza | Commerce | III | tier 18 | Each of your trade routes counts as a gold building of its origin town for your cards. |
 | The Muda | Commerce | III | tier 18 | Your trade routes to other empires pay +6 science and +6 culture, and cannot be plundered. |
-| The Turnpike Trusts | Commerce | III | tier 18 | Your gold buys 100% more when hiring caravans. Hexes with a road gain +1 gold. |
+| The New Exchange | Commerce | III | tier 18 | Each of your towns may hold a second copy of each gold building. |
+| The Casa de Contratación | Commerce | III | tier 18 | Your capital also gains the yields of your best improved hex of each different luxury. |
+| The Bardi and Peruzzi | Commerce | III | tier 18 | Gain science and culture equal to 15% of your gold income. |
+| The Estado da Índia | Commerce | IV | tier 26 | A trade route establishes your trading post in each town it passes. For every two trading posts you hold, you may run one more trade route. |
+| The Longitude Prize | Commerce | IV | tier 26 | You may pay gold to finish the technology you are researching, at 4 gold for each science still needed. |
+| The Haciendas | Commerce | IV | tier 26 | An improved luxury hex also gains the yields of the best hex beside it. |
 | The Sea Ban | Commerce | IV | tier 26 | Your domestic routes pay twice as much. You cannot send trade routes to other empires. |
-| The Peace of Lodi | Commerce | IV | tier 26 | While you are at peace, your trade routes pay 50% more. While you are at war, they pay 25% less. |
-| The Opera del Duomo | Commerce | IV | tier 26 | Your gold buys 100% more Great Work points. -25% to Great Work points sent by your towns. |
+| The Opera del Duomo | Commerce | IV | tier 26 | Your gold buys 100% more Great Work points. |
 | The Pythagorean Brotherhood | Scientific | I | tier 4 | +2 science in every city, doubled in cities with a Shrine. |
 | The Removal to Xianyang | Scientific | I | tier 4 | Your towns grow 30% faster. Settlers cost twice as much. |
 | The Workshops of Syracuse | Scientific | I | tier 4 | Your military units gain +5 combat strength. They cost 50% more to build and to buy. |
@@ -303,7 +309,6 @@ governments, so Tier IV opened at 29.
 | The House of Worship | Devotion | III | tier 18 | Your devout towns may hold all four faith houses: the Mosque, the Wat, the Gurdwara and the Dar-e Mehr. Each is bought with faith. Buildings that supply faith give +1 science and +1 culture. |
 | The Apostolic Camera | Devotion | IV | tier 26 | Your follower beliefs also pay you in every foreign town that follows your religion. |
 | The Two Sanctuaries | Devotion | IV | tier 26 | Hexes with a holy site have double yields, applied after every other change to the hex. |
-| The Colleganza | Commerce | III | tier 18 | Luxuries you lend in a deal still count for you. Your units lose 4 strength. A luxury you have traded away cannot be traded to a second empire. |
 | The Temenos | Devotion | I | tier 4 | The hexes beside your towns with a Shrine gain +1 food and +1 faith. |
 | The Trace Italienne | Scientific | IV | tier 26 | Your towns gain +10 defence. Your units gain +4 strength inside your borders and lose 4 strength outside them. |
 | The Mustansiriya | Scientific | III | tier 18 | You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads. |

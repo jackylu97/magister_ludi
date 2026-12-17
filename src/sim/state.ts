@@ -773,7 +773,13 @@ import {
 // added to a lifetime tally, and both tallies are written down at each new age
 // (`cardPayouts.ts`, the user's ruling of 2026-12-16, `docs/flags.md`). The
 // new fields are on `PlayerStatecraft`. Nothing is migrated.
-export const SCHEMA_VERSION = 283;
+// Version 284: the Commerce Doctrines are rebuilt to the build list of
+// 2026-12-16 (`docs/plans/commerce-doctrines-build-2026-12-16.md`). Eight
+// Doctrines are new, eight change, and three are retired. `City.buildingCopies`
+// joins the state for The New Exchange, and the `buyResearch` command joins
+// the log for The Longitude Prize. A v283 log replays to different yields and
+// bot choices. Nothing is migrated.
+export const SCHEMA_VERSION = 284;
 
 /**
  * One effect that expires on a city or a unit
@@ -2656,6 +2662,22 @@ export interface City {
   tilesClaimed: number;
   /** Completed buildings, in the order they finished. At most one of each. */
   buildings: BuildingId[];
+  /**
+   * **The second copies this town holds**, in the order they finished, or
+   * absent when it holds none (The New Exchange, the Commerce Doctrines of
+   * 2026-12-16: "each of your towns may hold a second copy of each gold
+   * building"). Each id is also in `buildings`, and appears here at most once.
+   *
+   * A list of its own rather than a second entry in `buildings`, because that
+   * list is "at most one of each" and many readers rely on it: the build list,
+   * the stamps in `buildingTurns`, the score and the triumphs. The readers of
+   * what a building *does* ask `townBuildings` (`statecraft/evaluator.ts`),
+   * which returns these beside the first copies, so a copy pays its yields,
+   * counts as a building of its category and costs its upkeep
+   * (`explainBuildingUpkeep`). `addBuildingCopy` is the one writer. A copy is
+   * never removed, as a building is never removed.
+   */
+  buildingCopies?: BuildingId[];
   /**
    * **The turn each of those buildings joined this town**, or the key is
    * **absent** on a town that has raised nothing (batch D2d, the age stamp).
@@ -4859,10 +4881,11 @@ export function spendGold(
  * `goldPurchase` moment is written once, for whichever seated Order watches
  * it (The Strongbox). This is the one place the moment is announced.
  *
- * Four callers, one for each thing gold can buy outright: a unit or a
+ * Five callers, one for each thing gold can buy outright: a unit or a
  * building at a town's purchase counter (`purchaseItemAt`), a hex
- * (`purchaseTileAt`), a trade route hire (`applyBuyRoute`) and a great-person
- * draft (`chargeBank`). Gold given toward a build (`contributeAt`) buys
+ * (`purchaseTileAt`), a trade route hire (`applyBuyRoute`), a great-person
+ * draft (`chargeBank`) and the rest of a technology under The Longitude
+ * Prize (`buyResearchAt`, `tech.ts`). Gold given toward a build (`contributeAt`) buys
  * nothing outright, so it calls `spendGold` alone.
  *
  * A purchase whose price is nought spends nothing and is still a purchase, so
@@ -5079,6 +5102,22 @@ export function addBuilding(
   // The same convention for the bank, one step stricter: a town that has bought
   // nothing carries no object either, so the common case adds nothing to a save.
   if (bought !== undefined) (city.buildingBanks ??= {})[building] = bought;
+  return true;
+}
+
+/**
+ * **Puts a second copy of a building in this town** (The New Exchange,
+ * `City.buildingCopies`). The one writer of that list. The caller,
+ * `realiseItem`, has asked `secondBuildingCopyOpen`. Writes nothing and
+ * answers `false` when the town does not hold the first copy or already holds
+ * the second, so it is idempotent as `addBuilding` is. The first copy's stamp
+ * and bank stay as they are: a card that asks how long a building has stood
+ * reads the first copy.
+ */
+export function addBuildingCopy(city: City, building: BuildingId): boolean {
+  if (!city.buildings.includes(building)) return false;
+  if (city.buildingCopies?.includes(building) === true) return false;
+  (city.buildingCopies ??= []).push(building);
   return true;
 }
 

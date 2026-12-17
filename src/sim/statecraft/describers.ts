@@ -2955,7 +2955,14 @@ function describeEffect(
     }
     case 'productionBonus': {
       if (effect.buildingFilter === 'capitalHas') {
-        out.push({ text: `Your other towns build buildings your capital already has ${effect.percent}% faster` });
+        // The Apoikia (the Commerce Doctrines of 2026-12-16) names a shelf, and
+        // says the percentage as production, as its card does.
+        out.push({
+          text:
+            effect.buildingCategory === undefined
+              ? `Your other towns build buildings your capital already has ${effect.percent}% faster`
+              : `Your other towns gain ${signed(effect.percent)}% production toward ${effect.buildingCategory} buildings your capital holds`,
+        });
         return;
       }
       if (effect.buildingFilter === 'newestAge') {
@@ -8710,6 +8717,8 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   publicWorksCountAsScience: 'your cards count public works as science buildings',
   militaryBuildingsCountAsScience: 'your cards count military buildings as science buildings',
   goldBuildingsCountTwice: 'your cards count each gold building twice',
+  // The Colleganza (the Commerce Doctrines of 2026-12-16).
+  routesCountAsGoldBuildings: 'your cards count each of your trade routes as a gold building of the town it leaves',
   treasuryCountsTwice: 'your cards count your treasury as twice its size',
   faithfulTownsCountAsConnected: 'your cards count your towns that follow your religion as joined to your capital by road',
   capturedCountAsFounded: 'your cards count towns you captured as towns you founded',
@@ -8719,6 +8728,10 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // Letters of Credit (Commerce batch T6). The row's credit is said by
   // `figureRuleWords`; this is the sentence for a row that names none.
   buysOnCredit: 'you may buy with gold on credit',
+  // The Longitude Prize. The row's price is said by `figureRuleWords`; this is
+  // the sentence for a row that names none.
+  goldBuysResearch: 'you may pay gold to finish the technology you are researching',
+  secondGoldBuildings: 'each of your towns may hold a second copy of each gold building',
   // Facts a card declares true of every town. `CityRuleId`.
   freshwater: 'every city of yours counts as being on fresh water',
   // The Bakufu and The Consular Roads (Dominion batch D4). The row's scope
@@ -8757,6 +8770,14 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // may not do, because that is the whole of the rule.
   oneBorrowerPerLuxury: 'you can lend each kind of luxury to only one empire at a time',
   noLuxuryLending: 'you cannot lend luxuries in deals',
+  // Four rules of the Commerce Doctrines of 2026-12-16. Each says the whole
+  // rule, because no figure rides on the row.
+  luxuryHexesTakeBuildingBonuses:
+    'improved hexes carrying a luxury resource also gain every bonus your cards give to each gold building or each Market',
+  capitalTakesBestLuxuryHexes:
+    'your capital also gains the yields of your best improved hex of each different luxury',
+  luxuryHexesCopyBestNeighbour: 'an improved hex carrying a luxury resource also gains the yields of the best hex beside it',
+  routesPostInPassedTowns: 'a trade route opens your trading post in each town it passes',
   // Canossa (batch DT7): both directions are in the sentence, as on the card.
   faithfulPeace: 'you and an empire whose capital follows your religion cannot declare war on each other',
   // The Apostolic Camera (batch DT15).
@@ -8925,7 +8946,20 @@ function figureRuleWords(effect: Extract<CardEffect, { kind: 'rule' }>): string 
       // for the loss of science and culture. One floor, so one clause. A minus
       // sign, as the card's face prints it.
       if (effect.credit === undefined || effect.credit <= 0) return null;
+      // The Trapezitai: the credit is counted by a kind of building, so the
+      // floor moves with the buildings and is said as a rate.
+      if (effect.buildingCategory !== undefined) {
+        return (
+          `your purchases with gold may take your treasury below zero, by up to ${effect.credit} gold ` +
+          `per ${effect.buildingCategory} building you hold, with no penalty; your income pays the debt first`
+        );
+      }
       return `your treasury may fall to −${effect.credit} with no penalty`;
+    }
+    case 'goldBuysResearch': {
+      // The Longitude Prize: the price is a rate on the science still needed.
+      if (effect.value === undefined || effect.value <= 0) return null;
+      return `you may pay gold to finish the technology you are researching, at ${effect.value} gold per science still needed`;
     }
     case 'chargePrice': {
       // The Anchorites (Devotion batch DV7): the act and its price. A price on

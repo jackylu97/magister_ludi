@@ -150,6 +150,7 @@ import {
   cardGoldContributionLines,
   cardPurchaseScopeRefuses,
   isRaisingWonderOrOpus,
+  secondBuildingCopyOpen,
   townBuildings,
   townShelf,
 } from './statecraft/evaluator';
@@ -1273,7 +1274,12 @@ function clausesBeforeTheBank(
       });
       if (blocked !== null) return blocked;
     }
-    if (bought.kind === 'building' && city.buildings.includes(bought.id)) {
+    // A second copy under The New Exchange is not "already built".
+    if (
+      bought.kind === 'building' &&
+      city.buildings.includes(bought.id) &&
+      !secondBuildingCopyOpen(state, city, bought.id)
+    ) {
       return `${city.name} has already built ${name}`;
     }
     // **Only in a city that keeps the faith which opened it** (batch B3, the

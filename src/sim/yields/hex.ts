@@ -856,6 +856,34 @@ export function explainTileYield(
   paid = undefined;
   for (const line of plan.asking) pushLine(line);
 
+  // **The best hex beside it** (The Haciendas, the Commerce Doctrines of
+  // 2026-12-16): an improved luxury hex adds the yields of the neighbour whose
+  // yields add up to the most, read with this hex's own context. The
+  // neighbour is read with the fact taken out, so a copy never copies a copy,
+  // and `haciendaHexes` leaves out a Keep, which copies its own neighbours. On
+  // a tie the first hex of the ring wins. After the card lines, so the copy is
+  // the neighbour's whole fold, and before the shares, so a share of the
+  // whole hex reaches it.
+  const hacienda = ctx?.ground?.haciendas;
+  if (hacienda !== undefined) {
+    const plain: TileYieldContext = { ...ctx!, ground: { ...ctx!.ground!, haciendas: undefined } };
+    let best: TileYield | undefined;
+    let bestSum = 0;
+    for (const next of hacienda.candidates(tile)) {
+      const theirs = foldTile(next, plain);
+      let sum = 0;
+      for (const voice of TILE_YIELD_KEYS) sum += theirs[voice];
+      if (best === undefined || sum > bestSum) {
+        best = theirs;
+        bestSum = sum;
+      }
+    }
+    if (best !== undefined && TILE_YIELD_KEYS.some((voice) => best![voice] !== 0)) {
+      list.push({ ...entryOf(hacienda.source, 'add', best), card: hacienda.card });
+      paid = undefined;
+    }
+  }
+
   if (stopBefore === 'yieldThresholds') return list;
   // Each threshold sees the same total, so these lines cannot qualify themselves
   // or one another. Percentages are applied after the threshold lines.

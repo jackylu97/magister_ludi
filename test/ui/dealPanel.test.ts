@@ -24,7 +24,7 @@
  * its rules, the wirings that span files.
  */
 
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { between, braceBody, uiSource } from './sourceHelpers';
 
 import { type Command, applyCommand } from '../../src/sim/commands';
@@ -62,6 +62,7 @@ import {
   writeStrategicCopies,
 } from '../../src/ui/diplomacyScreen';
 import { newGame } from '../sim/newGameHelpers';
+import { lendDoctrineEffects } from '../sim/statecraftHelpers';
 
 function bench(): GameState {
   const state = newGame({
@@ -425,6 +426,9 @@ describe('the wiring that spans files', () => {
 });
 
 describe('a seat under The Forbidden Silks (batch DT7)', () => {
+  // The build list of 2026-12-16 rewrote The Forbidden Silks. Its old ban on
+  // lending is lent back to the row here, and put back after each test.
+  beforeEach(() => lendDoctrineEffects('theForbiddenSilks' as never, [{ kind: 'effectAmplifier', target: 'luxuryHappiness', percent: 100 }, { kind: 'rule', rule: 'noLuxuryLending' }]));
   it('greys its own luxuries with the reducer’s sentence, and leaves the other side alone', () => {
     const state = bench();
     const mine = town(state, 0, 3, 4);

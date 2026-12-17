@@ -48,7 +48,9 @@ describe('Commerce purchases', () => {
     visit(data);
     const section = commerceSheet.split('## Buying power')[1]!.split('##')[0]!;
     const listed = new Map(Array.from(section.matchAll(/^\| ([^|]+?) \| ([\d.]+%) \|/gm), match => [match[1]!, match[2]!]));
-    expect(discounts.size).toBe(23);
+    // 20 since the Commerce build list of 2026-12-16 rewrote The Apoikia and The
+    // Laurion Leases and retired The Turnpike Trusts, which were three of the 23.
+    expect(discounts.size).toBe(20);
     expect(listed).toEqual(discounts);
   });
 

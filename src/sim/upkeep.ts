@@ -247,7 +247,9 @@ export function explainBuildingUpkeep(state: GameState, playerId: number): Build
   if (!seatPays(state, playerId)) return lines;
   for (const city of state.cities) {
     if (city.ownerId !== playerId) continue;
-    for (const id of city.buildings) {
+    // A second copy (The New Exchange, `City.buildingCopies`) costs its upkeep
+    // as the first does, on a line of its own.
+    for (const id of [...city.buildings, ...(city.buildingCopies ?? [])]) {
       const gold = buildingUpkeep(id);
       if (gold <= 0) continue;
       lines.push({

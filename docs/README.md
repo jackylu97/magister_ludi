@@ -933,8 +933,8 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   so the retired The Patent Office's `charterPremium` rule reads nothing); and
   The Second Reading is dealt in Tiers 0 and I (`lastBand`).
 - **Doctrines** (`docs/orders-and-doctrines.md` "Doctrines"): cards held for the
-  whole game. A Doctrine takes no chair and is `liveEffects`' second source. 98 are
-  live and all are dealt: Dominion 13, Expansionist 24, Commerce 14, Scientific 15,
+  whole game. A Doctrine takes no chair and is `liveEffects`' second source. 103 are
+  live and all are dealt: Dominion 13, Expansionist 24, Commerce 19, Scientific 15,
   Magisterial 16 and Devotion 16. The rows live in the deck files' `doctrines` maps
   with `decks` and `band` (the sheet tier). Each deck's sheet lists its rows, and
   `expectSheetDoctrinesMatchData` (`test/sim/decks/sortedSheets.ts`) fails on a live
@@ -1444,8 +1444,8 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   before a new one is hired. A cart is never asked for orders.
 - **The hire price** is `rules.trade.routePriceBase` (75 gold) plus
   `rules.trade.routePricePerRunningRoute` (15 gold) for each route the seat has
-  running, then a card's rider (The Turnpike Trusts) as its own line
-  (`explainRoutePrice`, batch TR2). An idle cart is not a running route. The
+  running, then a card's rider as its own line (`explainRoutePrice`, batch
+  TR2). An idle cart is not a running route. The
   price no longer follows the Trader row's production cost.
 - **A route has no term** (batch TR2). It runs until its owner cancels it, or
   a war, a plunder, a lost town or a ban ends it. There is no renewal and no
@@ -1461,7 +1461,10 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   (`routePreviewHexes`). Two things read it: the `routeGarrisons` count (The
   Caravan Guards) and an improvement marked `paysRoutes` (the Waystation),
   which gives each route that passes it the yields of its hex
-  (`routeStopLines`).
+  (`routeStopLines`). Under The Estado da Índia (the `routesPostInPassedTowns`
+  rule) each leg also opens the seat's post in every town whose hex it passes
+  (`openPassedPosts`, `trade.ts`); `closePassedPosts` drops an unripe one when
+  the route ends, through `closePost`.
 - **A grant can be paid later** (`WindfallGrantSpec.afterTurns`, The Bills of
   Exchange): the figure is kept on `Player.duePayments` with the absolute turn
   it falls due, and the `duePayments` phase pays it.
@@ -1492,7 +1495,34 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   Caravanserai gives 3, and no building's slots grow with its town. The three
   route wonders (the Colossus, Machu Picchu, the Great Stelae of Aksum) give 2
   each, and Currency gives 1 through its route rider (the rulings of
-  2026-11-27, `docs/flags.md` part G).
+  2026-11-27, `docs/flags.md` part G). The Karum of Kanesh and The Estado da
+  Índia give one slot for each three or two paying posts (a `routeRider`
+  counted by `allPostCities`).
+- **The Commerce Doctrines of 2026-12-16**
+  (`docs/plans/commerce-doctrines-build-2026-12-16.md`). The rules they added:
+  - `routesCountAsGoldBuildings` (The Colleganza): each running route a town
+    sends counts as one of its gold buildings for the cards
+    (`countsAsBuildings`). The purchase rules do not see it (`atTheCounter`).
+  - `luxuryHexesTakeBuildingBonuses` (The Laurion Leases): an improved luxury
+    hex takes each flat bonus a card gives each gold building or each Market
+    of its town (`buildingBonusHexRows`).
+  - `capitalTakesBestLuxuryHexes` (The Casa de Contratación): the capital
+    gains the yields of the best improved hex of each luxury
+    (`capitalLuxuryHexLines`, a step-3 card line).
+  - `luxuryHexesCopyBestNeighbour` (The Haciendas): an improved luxury hex adds
+    the yields of the best hex beside it (`GroundFacts.haciendas`, read in the
+    hex fold after the card lines).
+  - `buysOnCredit` with a `buildingCategory` (The Trapezitai): the credit is
+    counted for each building of that category (`creditOfRow`).
+  - `goldBuysResearch` (The Longitude Prize): the `buyResearch` command pays
+    gold to finish the current research (`explainResearchPurchase`,
+    `researchPurchaseError`, `buyResearchAt` in `tech.ts`). The star chart's
+    head carries the button.
+  - `secondGoldBuildings` (The New Exchange): a town may raise a second copy
+    of a gold building. The copy goes in `City.buildingCopies`
+    (`addBuildingCopy`), and `townBuildings` returns it beside the first.
+    `secondBuildingCopyOpen` is the one gate the queue, the purchase counter,
+    the build list and `settleProduction` ask.
 - **Roads**: `Tile.road = builderId`, written only by `layRoad`. Maintenance is
   charged only on roads this empire's traders laid, excluding city centers. City connections are a road
   path from centre to capital.

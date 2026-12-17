@@ -425,10 +425,14 @@ describe('a hex line that asks a work’s age', () => {
 
 describe('a bonus on named buildings reaches the hammers those rows cost', () => {
 
-  it('reads The Opera del Duomo’s slower Opus at nothing while no town may raise it', () => {
+  // The Opera del Duomo's old penalty (the build list of 2026-12-16 took it off
+  // the row). The shape stays, so its price is still checked.
+  const SLOWER: CardEffect = { kind: 'greatWorkBonus', percent: -25 };
+
+  it('reads The Opera del Duomo’s old slower Opus at nothing while no town may raise it', () => {
     const { state, player } = board([6, 6, 6]);
     const ctx = valueContext(state, player);
-    const slower = doctrineDef('theOperaDelDuomo' as DoctrineId).effects[1]!;
+    const slower = SLOWER;
     // A seat that cannot begin the Opus loses nothing. The plan read -50 here.
     expect(ownPrice(slower, ctx)).toBeCloseTo(0, 10);
   });
@@ -439,7 +443,7 @@ describe('a bonus on named buildings reaches the hammers those rows cost', () =>
     player.techsResearched.push('alchemy');
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const slower = doctrineDef('theOperaDelDuomo' as DoctrineId).effects[1]!;
+    const slower = SLOWER;
     // -25% of the nominal town, in the one town raising it. The old reading took all three.
     expect(ownPrice(slower, ctx)).toBeCloseTo(-0.25 * towns.length * NOMINAL * voiceWeight(ctx, 'production'), 10);
   });
@@ -485,7 +489,7 @@ describe('a bonus on named buildings reaches the hammers those rows cost', () =>
   });
 });
 
-describe('The Laurion Leases', () => {
+describe('The Laurion Leases, its old row', () => {
   it('reads a little for a seat that has yet to buy a hex', () => {
     const { state, player, towns } = board([6]);
     const seam = getTileAt(state.map, towns[0]!.col + 2, towns[0]!.row)!;
@@ -495,7 +499,8 @@ describe('The Laurion Leases', () => {
     // With no hex in the book, the seat's own ground stands in for the hexes it would buy.
     const base = valueContext(state, player);
     const ctx: ValueContext = { ...base, wants: { ...base.wants, gold: [] } };
-    const row = doctrineDef('theLaurionLeases' as DoctrineId).effects[0]!;
+    // The row's old effect: the build list of 2026-12-16 rewrote it, and the shape stays.
+    const row: CardEffect = { kind: 'rulePercent', rule: 'tilePurchase', percent: -75, tile: { test: 'hasResource' } };
     // No hex bought, so the rate is the table's cautious default over the prior's turns.
     // The old rate was nought, so the card read nothing for a seat that had bought none.
     const rate =

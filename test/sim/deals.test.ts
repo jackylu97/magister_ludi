@@ -23,7 +23,7 @@
  * that never says yes passes half of these on its own.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { type Command, applyCommand } from '../../src/sim/commands';
 import {
@@ -61,6 +61,7 @@ import { runEndOfTurn } from '../../src/sim/turn';
 import { openWar, setPeaceOffer, truceTurnsLeft, warBetween } from '../../src/sim/wars';
 import { EXPLORED, HIDDEN, VISIBLE, resetVisibility } from '../../src/sim/visibility';
 import { createGame, newGame } from './newGameHelpers';
+import { lendDoctrineEffects } from './statecraftHelpers';
 
 const WAR = RULES.war;
 
@@ -150,6 +151,14 @@ function onlyProposal(state: GameState): number {
 
 describe('the deal registers', () => {
   it('lets the Colleganza send a second copy of a luxury to the same borrower', () => {
+    // The build list of 2026-12-16 rewrote The Colleganza. Its old luxury rules
+    // are lent back to the row for this test.
+    onTestFinished(
+      lendDoctrineEffects('theColleganza' as never, [
+        { kind: 'effectAmplifier', percent: 100, target: 'lentLuxuryCopies' },
+        { kind: 'rule', rule: 'oneBorrowerPerLuxury' },
+      ]),
+    );
     const state = bench(3);
     const town = foundCityAt(state, 0, at(state.map, 5, 5));
     for (const col of [4, 5, 6]) giveLuxury(state, town, col, 4, 'wine');

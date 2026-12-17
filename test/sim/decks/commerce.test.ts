@@ -901,10 +901,11 @@ function checkAgainstRow(card: SheetCard, id: OrderId): void {
 
 describe('the Commerce deck: the sheet of record', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
-    expect(sheetDoctrines('commerce').length).toBe(14);
+    // The Doctrine build list of 2026-12-16: nineteen rows, four, five, five and five.
+    expect(sheetDoctrines('commerce').length).toBe(19);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('commerce').filter((row) => row.band === band).length),
-    ).toEqual([3, 4, 4, 3]);
+    ).toEqual([4, 5, 5, 5]);
     expectSheetDoctrinesMatchData('commerce');
   });
 

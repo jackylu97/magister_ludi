@@ -201,7 +201,12 @@ describe('the Doctrine data model', () => {
     ];
     expect(DECK_FILE_DOCTRINES.dominion).toEqual(dominion);
     expect(fromDecks).toEqual(expect.arrayContaining(dominion));
-    const retired: readonly DoctrineId[] = [];
+    // The Commerce build list of 2026-12-16 retired three of the deck's rows.
+    const retired: readonly DoctrineId[] = [
+      'theDelianLeague' as DoctrineId,
+      'theTurnpikeTrusts' as DoctrineId,
+      'thePeaceOfLodi' as DoctrineId,
+    ];
     for (const id of fromDecks) {
       expect(STATECRAFT.doctrines[id], id).toBeDefined();
       expect(DOCTRINE_IDS, id).toContain(id);

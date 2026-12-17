@@ -297,7 +297,10 @@ function codeLines(): { where: string; code: string }[] {
  */
 const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   'religion.ts › riteDurationLines': { reads: 1, why: 'shelf: the duration includes buildings the town holds' },
-  'tech.ts › pruneExtraBuildingQueues': { reads: 1, why: 'built: a finished empire building uses a copy' },
+  'tech.ts › pruneExtraBuildingQueues': {
+    reads: 3,
+    why: 'built: a finished empire building uses a copy, and a queued second copy of a built gold building leaves the queue when The New Exchange goes',
+  },
   'buildingData.ts › (top)': { reads: 1, why: 'build the building catalog from data' },
   'buildingEffects.ts › buildingHappiness': { reads: 1, why: 'shelf: the meter hands `townBuildings` per town' },
   'buildingEffects.ts › buildingCityStat': { reads: 1, why: 'shelf' },
@@ -343,6 +346,9 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   'renown.ts › cityRenownRows': { reads: 2, why: 'shelf: the building and legacy renown both use the shelf that the caller supplies' },
   'score.ts › explainScore': { reads: 1, why: 'built: the score' },
   'state.ts › addBuilding': { reads: 2, why: 'built: the one writer' },
+  // The New Exchange (the Commerce Doctrines of 2026-12-16): a second copy is
+  // a second copy of a building the town built, never of one a card grants.
+  'state.ts › addBuildingCopy': { reads: 1, why: 'built: a second copy needs the first one built' },
   'state.ts › buildingBank': { reads: 1, why: 'built: how a building was paid for' },
   'state.ts › buildingAge': { reads: 1, why: 'built: a building\'s age (a held one has none)' },
   'state.ts › wondersHeldBy': { reads: 1, why: 'one of a kind: the wonders an empire holds' },
@@ -368,6 +374,10 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   'statecraft/evaluator.ts › groundFactsFor': { reads: 1, why: 'one of a kind: a wonder\'s centre' },
   'statecraft/evaluator.ts › cardHeldBuildings': { reads: 1, why: 'reading: a building the town built is no grant' },
   'statecraft/evaluator.ts › townBuildings': { reads: 2, why: 'reading' },
+  'statecraft/evaluator.ts › secondBuildingCopyOpen': {
+    reads: 1,
+    why: 'built: The New Exchange offers a second copy only of a building the town built',
+  },
   'statecraft/evaluator.ts › townShelf': { reads: 1, why: 'reading' },
   'tech.ts › buildError': { reads: 1, why: 'built: the build list (a parent building)' },
   'tech.ts › oneToARealmError': {

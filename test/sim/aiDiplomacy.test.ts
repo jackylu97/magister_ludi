@@ -26,7 +26,7 @@
  *      the loop was measured doing wrong (`docs/audit/bot-pass-2.md`, finding 2).
  */
 
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { AI } from '../../src/ai/aiConfig';
 import { type BotSitting, botSitting, nextBotDecision, valueContext } from '../../src/ai/bot';
@@ -58,6 +58,7 @@ import {
 import { atWar, openWar } from '../../src/sim/wars';
 import { resetVisibility } from '../../src/sim/visibility';
 import { createGame, newGame } from './newGameHelpers';
+import { lendDoctrineEffects } from './statecraftHelpers';
 
 const SOURCES = import.meta.glob('../../src/ai/*.ts', {
   query: '?raw',
@@ -677,6 +678,9 @@ describe('a player who refused a deal is not asked again for a while', () => {
 });
 
 describe('a seat under The Forbidden Silks (batch DT7)', () => {
+  // The build list of 2026-12-16 rewrote The Forbidden Silks. Its old ban on
+  // lending is lent back to the row here, and put back after each test.
+  beforeEach(() => lendDoctrineEffects('theForbiddenSilks' as never, [{ kind: 'effectAmplifier', target: 'luxuryHappiness', percent: 100 }, { kind: 'rule', rule: 'noLuxuryLending' }]));
   it('writes no swap, because a swap lends a luxury', () => {
     const game = swapBench({ silk: 2 });
     expect(swapPaper(game)?.command.type).toBe('proposeDeal');

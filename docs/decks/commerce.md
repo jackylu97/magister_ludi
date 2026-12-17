@@ -2,7 +2,7 @@
 
 The November 20 design pass defines the Orders and Doctrines below. Earlier changes are recorded in the previous revisions of this sheet.
 
-The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
+The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
@@ -51,9 +51,10 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
-| **The Apoikia** | engine | Your gold buys 100% more when buying settlers and workers. |
-| **The Laurion Leases** | goods | Your gold buys 300% more when buying a hex with a resource. |
-| **The Delian League** | far trade | Your coastal towns gain +3 production and +3 gold. |
+| **The Karum of Kanesh** | far trade | For every three trading posts you hold, you may run one more trade route. |
+| **The Apoikia** | bankers | Your other towns gain +100% production toward gold buildings your capital holds. |
+| **The Trapezitai** | bankers | You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first. |
+| **The Laurion Leases** | goods | Improved luxury hexes gain +1 gold, and every bonus your cards give to Markets or gold buildings. |
 
 **Orders:**
 
@@ -85,10 +86,11 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
-| **The Grand Canal** | home market | Each of your domestic routes carries half of its origin's surplus food to its destination. |
+| **The Forbidden Silks** | goods | You keep the happiness and the bonus of luxuries you trade away. |
+| **The Treasury of Persepolis** | bankers | Every town gains +1 production for every 150 gold in your treasury. |
+| **The Flying Money** | bankers | In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold. |
 | **The Sogdian Colonies** | far trade | Each town holding your trading post, at home or abroad, gives you +3 culture and +3 renown, favouring merchants. |
-| **The Forbidden Silks** | goods | Your luxuries give twice their happiness. You cannot lend luxuries in deals. |
-| **The Flying Money** | bankers | In towns with a gold building, your gold buys 25% more when buying units and buildings. Your other towns cannot buy them with gold. |
+| **The Grand Canal** | home market | Your domestic trade routes supply +1 food for every 2 hexes they travel. |
 
 **Orders:**
 
@@ -121,10 +123,11 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
-| **The Year and a Day** | home market | Your towns that a domestic route reaches grow 25% faster. Your other towns grow 25% more slowly. |
+| **The Colleganza** | bankers | Each of your trade routes counts as a gold building of its origin town for your cards. |
 | **The Muda** | far trade | Your trade routes to other empires pay +6 science and +6 culture, and cannot be plundered. |
-| **The Turnpike Trusts** | far trade | Your gold buys 100% more when hiring caravans. Hexes with a road gain +1 gold. |
-| **The Colleganza** | trade deals | Luxuries you lend in a deal still count for you. Your units lose 4 strength. A luxury you have traded away cannot be traded to a second empire. |
+| **The New Exchange** | bankers | Each of your towns may hold a second copy of each gold building. |
+| **The Casa de Contratación** | goods | Your capital also gains the yields of your best improved hex of each different luxury. |
+| **The Bardi and Peruzzi** | engine | Gain science and culture equal to 15% of your gold income. |
 
 **Orders:**
 
@@ -160,9 +163,11 @@ The deck has 86 private Orders, 28 shared Orders and 15 Doctrines. Inland empire
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
+| **The Estado da Índia** | far trade | A trade route establishes your trading post in each town it passes. For every two trading posts you hold, you may run one more trade route. |
+| **The Longitude Prize** | engine | You may pay gold to finish the technology you are researching, at 4 gold for each science still needed. |
+| **The Haciendas** | goods | An improved luxury hex also gains the yields of the best hex beside it. |
 | **The Sea Ban** | home market | Your domestic routes pay twice as much. You cannot send trade routes to other empires. |
-| **The Peace of Lodi** | far trade | While you are at peace, your trade routes pay 50% more. While you are at war, they pay 25% less. |
-| **The Opera del Duomo** | engine | Your gold buys 100% more Great Work points. -25% to Great Work points sent by your towns. |
+| **The Opera del Duomo** | engine | Your gold buys 100% more Great Work points. |
 
 **Orders:**
 
@@ -223,13 +228,10 @@ Gold and faith purchases use the same calculation. Add the applicable buying pow
 | Source | Buying power | Applies to |
 | --- | ---: | --- |
 | The Open Market | 25% | All gold purchases, including Great People |
-| The Apoikia | 100% | Settlers and workers bought with gold |
-| The Laurion Leases | 300% | Gold purchases of hexes with a visible resource |
 | The Centuriation | 100% | Gold purchases of hexes |
 | The Victor's Works | 100% | Gold purchases of units and buildings in captured towns |
 | The City Benefactors | 50% | Gold purchases of buildings in towns with ten or more citizens |
-| The Flying Money | 25% | Gold purchases of buildings and units in towns with a gold building |
-| The Turnpike Trusts | 100% | Caravan hire |
+| The Flying Money | 40% | Gold purchases of buildings and units in towns with a gold building |
 | The Offering Chests | 25% | All faith purchases, including Great People |
 | The Canons of the Holy Sepulchre | 40% | Faith purchases in towns with a Holy Site |
 | Apostles | 40% | Apostles bought with faith |
@@ -249,6 +251,12 @@ Gold and faith purchases use the same calculation. Add the applicable buying pow
 ## Retired rows
 
 The November 24 review retired Foreign Procurement, The Wayside Inns, The Epibatai and The Monte di Pietà.
+
+The Doctrine build list of 2026-12-16 (`docs/plans/commerce-doctrines-build-2026-12-16.md`) retired three Doctrines. Each data row keeps its text and effects:
+
+- The Delian League (Tier I): your coastal towns gain +3 production and +3 gold. The Karum of Kanesh takes its place.
+- The Turnpike Trusts (Tier III): your gold buys 100% more when hiring caravans, and hexes with a road gain +1 gold.
+- The Peace of Lodi (Tier IV): while you are at peace, your trade routes pay 50% more; while you are at war, they pay 25% less.
 
 The private and shared rows retired in the November pass stay in the data for replay. Section 4 of the design pass lists each cut.
 

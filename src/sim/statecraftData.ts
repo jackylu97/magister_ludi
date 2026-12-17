@@ -4410,8 +4410,35 @@ export type ActionRuleId =
    * gold reroll (`rerollError`) are not purchases, so they keep their own
    * checks. The debt penalty to science and culture still starts below zero
    * (`treasuryInDebt`). With two rows, the largest credit applies.
+   *
+   * A row with a `buildingCategory` gives its `credit` once for each building
+   * of that category the empire's cards count (The Trapezitai: 100 gold for
+   * each gold building). The count is the cards' count, so a building that
+   * counts twice or a route that counts as a gold building raises it too.
    */
   | 'buysOnCredit'
+  /**
+   * **Gold may finish the technology being researched**: The Longitude Prize
+   * (the Commerce Doctrines of 2026-12-16). The row's `value` is the gold for
+   * each science still needed. Read by `explainResearchPurchase` (`tech.ts`),
+   * which the `buyResearch` command and the star chart's button both ask. With
+   * two rows the lowest price applies.
+   */
+  | 'goldBuysResearch'
+  /**
+   * **Each town may hold a second copy of each gold building** — The New
+   * Exchange (the Commerce Doctrines of 2026-12-16). Wonders and buildings
+   * held once per empire are left out.
+   *
+   * Read through `secondBuildingCopyOpen` (`statecraft/evaluator.ts`), which
+   * the gates that refuse a building a town already holds ask: the queue
+   * (`validateQueue`), the purchase counter (`purchaseError`), the build list
+   * and `settleProduction`'s drop. A finished copy goes into
+   * `City.buildingCopies` (`addBuildingCopy`), and `townBuildings` returns it
+   * beside the first, so the copy pays and counts as the first does. A copy
+   * stays when the card goes, as any building stays.
+   */
+  | 'secondGoldBuildings'
   /**
    * **The named building may be raised in every town** — Caravanserai Cities
    * (batch C7).
@@ -4688,6 +4715,16 @@ export type BehaviorRuleId =
   | 'publicWorksCountAsScience'
   | 'militaryBuildingsCountAsScience'
   | 'goldBuildingsCountTwice'
+  /**
+   * **Each trade route counts as a gold building of the town it left**, for
+   * this empire's cards: The Colleganza (the Commerce Doctrines of
+   * 2026-12-16). Read in `countsAsBuildings` (`statecraft/evaluator.ts`), so
+   * a card that counts gold buildings, or asks whether a town holds them,
+   * counts the town's running routes too. It gives no building yields. It
+   * gives no purchase rights either: the purchase rules ask the town's real
+   * buildings (`atTheCounter`).
+   */
+  | 'routesCountAsGoldBuildings'
   | 'treasuryCountsTwice'
   | 'faithfulTownsCountAsConnected'
   | 'capturedCountAsFounded'
@@ -4855,6 +4892,39 @@ export type BehaviorRuleId =
    */
   | 'noLuxuryLending'
   | 'oneBorrowerPerLuxury'
+  /**
+   * **An improved luxury hex takes every flat bonus this empire's cards give to
+   * a gold building or a Market**: The Laurion Leases (the Commerce Doctrines
+   * of 2026-12-16). `buildingBonusHexLines` (`statecraft/evaluator.ts`) finds
+   * the bonuses and puts them on the hex as card lines of step 2. A bonus is a
+   * `pays` row on a town that counts the town's gold buildings or Markets one
+   * by one, or a flat town row whose only scope is a Market. The row's other
+   * conditions still apply to the town that owns the hex.
+   */
+  | 'luxuryHexesTakeBuildingBonuses'
+  /**
+   * **The capital also gains the yields of the best improved hex of each
+   * luxury this empire holds**: The Casa de Contratación (the Commerce
+   * Doctrines of 2026-12-16). `capitalLuxuryHexLines`
+   * (`statecraft/evaluator.ts`) finds the hexes, and `explainCardCityYields`
+   * pays them as card lines of step 3, one line for each luxury.
+   */
+  | 'capitalTakesBestLuxuryHexes'
+  /**
+   * **An improved luxury hex also gains the yields of the best hex beside it**:
+   * The Haciendas (the Commerce Doctrines of 2026-12-16). The hex fold reads
+   * the neighbour through `GroundFacts.bestNeighbour`, beside the works.
+   */
+  | 'luxuryHexesCopyBestNeighbour'
+  /**
+   * **A trade route opens this empire's trading post in each town it
+   * passes**: The Estado da Índia (the Commerce Doctrines of 2026-12-16). A
+   * town is passed when its own hex is on the route's walk, as for The
+   * Caravan Guards. `trade.ts` opens and closes the records
+   * (`openPassedPosts`, `closePassedPosts`), and a post still takes
+   * `rules.trade.postEstablishTurns`.
+   */
+  | 'routesPostInPassedTowns'
   /**
    * **This empire and any empire whose capital follows its religion may not
    * declare war on each other**: Canossa (batch DT7, reading 35).
@@ -8878,8 +8948,11 @@ interface CardRuleEffect {
    * category (`BuildingDef.category`), and a caller that names no building
    * gets no answer from it. Absent, the rule opens every ordinary building,
    * which is what every row written before it meant. Wonders keep their own
-   * rules, because `faithBankOpen` asks about a wonder first. Meaningless on
-   * every other member.
+   * rules, because `faithBankOpen` asks about a wonder first.
+   *
+   * On `buysOnCredit` (The Trapezitai) it is the category the credit is
+   * counted by: the `credit` is given once for each such building. Meaningless
+   * on every other member.
    */
   buildingCategory?: BuildingCategory;
   /**
@@ -8896,7 +8969,9 @@ interface CardRuleEffect {
    * row with no value changes nothing.
    *
    * Batch DT14 adds a second reader: on `upgradeStrength` (The Nassau Reforms) it
-   * is the strength each upgrade adds. Meaningless on every other member.
+   * is the strength each upgrade adds. On `goldBuysResearch` (The Longitude
+   * Prize) it is the gold for each science still needed. Meaningless on every
+   * other member.
    */
   value?: number;
 }

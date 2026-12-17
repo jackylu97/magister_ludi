@@ -13,9 +13,14 @@ useFixtures();
  * Silks, The Flying Money and The Sea Ban, whose refusals are checked at the gates
  * and through the reducer. Batch DT8 adds The Opera del Duomo. Batch DT18 adds The
  * Grand Canal, the deck's last Doctrine.
+ *
+ * The build list of 2026-12-16 (`docs/plans/commerce-doctrines-build-2026-12-16.md`)
+ * rewrote seven of these rows. Their old shapes stay in the engine, so their tests
+ * stay here and run on a row lent the old effects (`OLD`, below). The new rows are
+ * checked in `commerceDoctrineSet.test.ts`.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
@@ -98,23 +103,77 @@ import { at, bareState } from '../improvementHelpers';
 import { createGame } from '../newGameHelpers';
 import { lendDoctrineEffects } from '../statecraftHelpers';
 
-/** The rows of batches DT3, DT6, DT7, DT8 and DT18, each with the band its table gives it. */
+/**
+ * The live Commerce Doctrines, each with the band its table gives it: the build
+ * list of 2026-12-16.
+ */
 const ROWS: readonly (readonly [string, number])[] = [
+  ['theKarumOfKanesh', 1],
   ['theApoikia', 1],
+  ['theTrapezitai', 1],
   ['theLaurionLeases', 1],
-  ['theDelianLeague', 1],
-  ['theGrandCanal', 2],
-  ['theSogdianColonies', 2],
   ['theForbiddenSilks', 2],
+  ['theTreasuryOfPersepolis', 2],
   ['theFlyingMoney', 2],
-  ['theYearAndADay', 3],
-  ['theMuda', 3],
+  ['theSogdianColonies', 2],
+  ['theGrandCanal', 2],
   ['theColleganza', 3],
-  ['theTurnpikeTrusts', 3],
+  ['theMuda', 3],
+  ['theNewExchange', 3],
+  ['theCasaDeContratacion', 3],
+  ['theYearAndADay', 3],
+  ['theEstadoDaIndia', 4],
+  ['theLongitudePrize', 4],
+  ['theHaciendas', 4],
   ['theSeaBan', 4],
-  ['thePeaceOfLodi', 4],
   ['theOperaDelDuomo', 4],
 ];
+
+/** The rows the build list of 2026-12-16 retired. They keep their effects for old saves. */
+const RETIRED = ['theDelianLeague', 'theTurnpikeTrusts', 'thePeaceOfLodi'] as const;
+
+/**
+ * The effects of the rows the build list of 2026-12-16 rewrote, as they were. A
+ * test of an old shape lends them back to its row (`lendOld`), so the shape keeps
+ * its coverage after the row has moved on.
+ */
+const OLD: Partial<Record<DoctrineId, readonly CardEffect[]>> = {
+  theApoikia: [
+    { kind: 'purchaseRider', class: { type: 'settler' }, on: 'unit', currency: 'gold', percent: -50 },
+    { kind: 'purchaseRider', class: { type: 'worker' }, on: 'unit', currency: 'gold', percent: -50 },
+  ] as CardEffect[],
+  theLaurionLeases: [
+    { kind: 'rulePercent', rule: 'tilePurchase', percent: -75, tile: { test: 'hasResource' } },
+  ] as CardEffect[],
+  theForbiddenSilks: [
+    { kind: 'effectAmplifier', target: 'luxuryHappiness', percent: 100 },
+    { kind: 'rule', rule: 'noLuxuryLending' },
+  ] as CardEffect[],
+  theGrandCanal: [{ kind: 'rule', rule: 'routesCarrySurplus', percent: 50 }] as CardEffect[],
+  theYearAndADay: [
+    {
+      kind: 'rulePercent',
+      rule: 'growthSurplus',
+      percent: 25,
+      scope: { test: 'routeEndsHere', crossing: 'domestic', direction: 'arriving' },
+    },
+    {
+      kind: 'rulePercent',
+      rule: 'growthSurplus',
+      percent: -25,
+      scope: { test: 'routeEndsHere', crossing: 'domestic', direction: 'arriving', atMost: 0 },
+    },
+  ] as CardEffect[],
+  theOperaDelDuomo: [
+    { kind: 'greatWorkBonus', currency: 'gold', percent: 100 },
+    { kind: 'greatWorkBonus', percent: -25 },
+  ] as CardEffect[],
+};
+
+/** Lends a rewritten row its old effects until the test ends. */
+function lendOld(id: DoctrineId): void {
+  lent.push(lendDoctrineEffects(id, OLD[id]!));
+}
 
 const TERM = Math.floor(RULES.trade.postEstablishTurns);
 
@@ -214,6 +273,15 @@ describe('batch DT3: Commerce’s rows', () => {
     expect(DECK_FILE_DOCTRINES.commerce.filter(id => !doctrineDef(id).retired).sort()).toEqual(ROWS.map(([id]) => id).sort());
   });
 
+  it('keeps the three retired rows, out of every pool', () => {
+    for (const id of RETIRED) {
+      const def = doctrineDef(id as DoctrineId);
+      expect(def.retired, id).toBe(true);
+      expect(def.effects.length, id).toBeGreaterThan(0);
+      expect(poolDoctrines(def.tier), id).not.toContain(id);
+    }
+  });
+
   it('offers a Commerce seat its rows when it adopts a tier-4 government', () => {
     const g = createGame({
       seed: 3,
@@ -224,7 +292,7 @@ describe('batch DT3: Commerce’s rows', () => {
       ],
     });
     expect(doctrineBagFor(g.state, seat(g.state), 4)).toEqual(
-      expect.arrayContaining(['theApoikia', 'theDelianLeague']),
+      expect.arrayContaining(['theApoikia', 'theKarumOfKanesh']),
     );
     expect(doctrineBagFor(g.state, seat(g.state, 1), 4)).not.toContain('theApoikia');
   });
@@ -240,7 +308,9 @@ describe('batch DT3: Commerce’s rows', () => {
   });
 });
 
-describe('The Apoikia', () => {
+describe('The Apoikia, its old row lent', () => {
+  beforeEach(() => lendOld('theApoikia'));
+
   it('halves the gold price of settlers and workers, and of nothing else', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
@@ -463,7 +533,9 @@ describe('The Sogdian Colonies', () => {
   });
 });
 
-describe('The Year and a Day', () => {
+describe('The Year and a Day, its old row lent', () => {
+  beforeEach(() => lendOld('theYearAndADay'));
+
   it('grows a town a domestic route reaches 25% faster, and every other town 25% more slowly', () => {
     const { state, home, other } = homePair();
     const third = town(state, 18, 4, 3);
@@ -661,7 +733,9 @@ describe('The Peace of Lodi', () => {
   });
 });
 
-describe('The Laurion Leases (batch DT6)', () => {
+describe('The Laurion Leases (batch DT6), its old row lent', () => {
+  beforeEach(() => lendOld('theLaurionLeases'));
+
   /** A town of seat 0, with three hexes in its second ring: a seam, a hidden seam and plain ground. */
   function ground(): {
     state: GameState;
@@ -866,7 +940,9 @@ describe('The Muda (batch DT6)', () => {
   });
 });
 
-describe('The Forbidden Silks (batch DT7)', () => {
+describe('The Forbidden Silks (batch DT7), its old row lent', () => {
+  beforeEach(() => lendOld('theForbiddenSilks'));
+
   /** Seat 0 holds two silks, seat 1 holds two wines, and the two are at peace. */
   function table(): { state: GameState; mine: City; theirs: City } {
     const state = bareState(24, 9);
@@ -1021,15 +1097,20 @@ describe('The Flying Money (batch DT7)', () => {
   const buy = (cityId: number, item: unknown, currency = 'gold'): Command =>
     ({ type: 'purchaseItem', playerId: 0, cityId, item, currency }) as Command;
 
-  it('takes 20% off a gold price in a town with a gold building, as a labelled line', () => {
+  it('makes gold buy 40% more in a town with a gold building, as a labelled line', () => {
     const { state, rich } = board();
     const unit = goldPrice(state, rich, 'warrior').total;
     const house = explainPurchaseCost(state, 0, rich.id, LIBRARY, 'gold')!.total;
     hold(state, 'theFlyingMoney');
     const price = goldPrice(state, rich, 'warrior');
-    expect(price.total).toBe(Math.ceil((unit * 80) / 100));
+    // Gold that buys 40% more pays five sevenths of the price, rounded up once.
+    const near = (figure: number, before: number): void => {
+      expect(figure).toBeGreaterThanOrEqual(Math.floor((before * 5) / 7));
+      expect(figure).toBeLessThanOrEqual(Math.ceil((before * 5) / 7));
+    };
+    near(price.total, unit);
     expect(price.lines.some((line) => line.source.includes('The Flying Money'))).toBe(true);
-    expect(explainPurchaseCost(state, 0, rich.id, LIBRARY, 'gold')!.total).toBe(Math.ceil((house * 80) / 100));
+    near(explainPurchaseCost(state, 0, rich.id, LIBRARY, 'gold')!.total, house);
   });
 
   it('sells in a town with a gold building', () => {
@@ -1065,7 +1146,7 @@ describe('The Flying Money (batch DT7)', () => {
 
   it('prints that the rule is about gold, as the user chose on 2026-11-06', () => {
     expect(doctrineDef('theFlyingMoney').text).toBe(
-      'In towns with a gold building, your gold buys 25% more when buying units and buildings. Your other towns cannot buy them with gold.',
+      'In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold.',
     );
     // The clause agrees. 'leaves a shut town its faith' holds a faith purchase open.
     // Read with the marks taken out: "gold building" is a link to the page of that kind since 2026-11-22.
@@ -1375,7 +1456,8 @@ describe('The Opera del Duomo', () => {
     expect(JSON.stringify(state)).toBe(before);
   });
 
-  it('reduces city points without changing ordinary production modifiers', () => {
+  it('reduces city points without changing ordinary production modifiers, on its old row lent', () => {
+    lendOld('theOperaDelDuomo');
     const { state, capital } = workFixture();
     const gross = { food: 100, production: 100, gold: 100, science: 100, culture: 100, faith: 100 };
     const project = { kind: 'project', id: 'greatWork', workYield: 'culture' } as const;
@@ -1397,7 +1479,9 @@ describe('The Opera del Duomo', () => {
   });
 });
 
-describe('The Grand Canal (batch DT18)', () => {
+describe('The Grand Canal (batch DT18), its old row lent', () => {
+  beforeEach(() => lendOld('theGrandCanal'));
+
   /**
    * Three towns of seat 0 at peace, each with a market so a route has a slot. The farm
    * is small and grows food. The other two are larger. Their own surpluses are read
@@ -1687,6 +1771,7 @@ describe('The Grand Canal (batch DT18)', () => {
     // The Year and a Day grows the town a route reaches faster and every other town
     // more slowly, so the two ends read different percentages.
     const percent = foldGrowthPercent(explainGrowthPercent(state, farm));
+    lendOld('theYearAndADay');
     hold(state, 'theYearAndADay');
     const slowed = (grown * (100 + percent - 25)) / (100 + percent);
     expect(slowed).toBeGreaterThan(0);
@@ -1740,7 +1825,7 @@ describe('The Grand Canal (batch DT18)', () => {
     expect(explainFoodCarried(state, market, (city) => foldCity(state, city))).toEqual([]);
   });
 
-  it('says what the card says', () => {
+  it('says what the old rule says', () => {
     expect(doctrineDef('theGrandCanal' as DoctrineId).effects).toEqual([
       { kind: 'rule', rule: 'routesCarrySurplus', percent: 50 },
     ]);

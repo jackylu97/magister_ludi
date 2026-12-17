@@ -8854,6 +8854,33 @@ p.city-trade-link {
   color: var(--gilt);
 }
 
+/* The Longitude Prize's button in the head: pays gold to finish the current
+   research (`renderBuyButton`, techTree.ts). Shown only under the card. The
+   price is a figure, so it is set in the mono face. */
+.tech-buy {
+  flex: none;
+  align-self: center;
+  padding: 3px 10px;
+  border: var(--border-thin) solid rgba(200, 144, 31, 0.6);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--parchment);
+  font-family: var(--face-num);
+  font-size: var(--size-label);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.tech-buy:hover:not(:disabled) {
+  border-color: var(--gilt);
+  color: var(--gilt);
+}
+
+.tech-buy:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* The stage: the window the chart is dragged past. The chart is wider than any
    screen by design — a dependency chart runs as deep as its longest chain — so
    this scrolls sideways, and `grab` says so before anything is read. */

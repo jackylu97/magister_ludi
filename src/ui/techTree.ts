@@ -171,9 +171,11 @@ import { abilityConcept, abilityNote, renewalNote, techRuleClauses } from './tec
 import {
   availableTechs,
   dequeueResearchError,
+  explainResearchPurchase,
   prereqsMet,
   queueTurns,
   researchError,
+  researchPurchaseError,
   researchPlan,
   researchPlanWithout,
   turnsToTech,
@@ -1788,7 +1790,51 @@ export function createTechTree(options: TechTreeOptions): TechTree {
    * the `hidden` attribute on a flex sibling of the stage, so the height goes
    * back to the chart — which is why this is called *before* `layoutField` runs.
    */
+  /**
+   * **The button that pays gold to finish the current research**, under The
+   * Longitude Prize (the `goldBuysResearch` rule, the Commerce Doctrines of
+   * 2026-12-16). Built once and put in the head, before the close button.
+   * Shown only while the seat holds the rule and is researching something.
+   * Its label prints the price (`explainResearchPurchase`), and it is
+   * disabled with the reducer's own sentence (`researchPurchaseError`) when
+   * the treasury cannot pay.
+   */
+  const buyButton = document.createElement('button');
+  buyButton.type = 'button';
+  buyButton.className = 'tech-buy';
+  buyButton.hidden = true;
+  closeButton.before(buyButton);
+  buyButton.addEventListener(
+    'click',
+    () => {
+      const { playerId } = passNow();
+      const result = send({ type: 'buyResearch', playerId });
+      if (!result.ok) {
+        refuse(result.error);
+        return;
+      }
+      render();
+      onChanged();
+    },
+    { signal: options.signal },
+  );
+
+  function renderBuyButton(): void {
+    const { state, playerId, player, ended } = passNow();
+    const price = player === undefined ? null : explainResearchPurchase(state, player);
+    buyButton.hidden = price === null || price.science <= 0;
+    if (price === null || buyButton.hidden) return;
+    buyButton.textContent = `Finish ${techDef(price.techId).name} · ${price.gold} gold`;
+    const blocked = ended
+      ? `You have ended turn ${state.turn}`
+      : researchPurchaseError(state, playerId);
+    buyButton.disabled = blocked !== null;
+    buyButton.title =
+      blocked ?? `${price.card}: pay ${price.gold} gold for the ${price.science} science ${techDef(price.techId).name} still needs`;
+  }
+
   function renderPlanStrip(): void {
+    renderBuyButton();
     const { state, playerId, rate, plan, ended } = passNow();
     const steps = queueTurns(state, playerId, rate);
 

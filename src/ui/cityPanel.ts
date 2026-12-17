@@ -112,6 +112,8 @@ import {
   ref,
   tileConditionWords,
 } from '../sim/statecraft';
+// The New Exchange: whether a town may raise a second copy of a building.
+import { secondBuildingCopyOpen } from '../sim/statecraft/evaluator';
 import type { CityScope, LevyUse, TileCondition } from '../sim/statecraftData';
 import { consecrationDef } from '../sim/religionData';
 import { type CitizenFocus, CITIZEN_FOCUSES, RULES } from '../sim/rulesData';
@@ -1120,7 +1122,10 @@ export function buildListModel(
       if (buildingDef(id).retired === true) continue;
       if (buildingDef(id).grantedOnly === true) continue;
       if (isWonder(id) && wonderClaim(state, id) !== undefined) continue;
-      if (city.buildings.includes(id)) continue;
+      // A building the town holds is hidden, unless The New Exchange lets it
+      // raise a second copy.
+      const secondCopy = secondBuildingCopyOpen(state, city, id);
+      if (city.buildings.includes(id) && !secondCopy) continue;
       if (!isUnlocked(state, city.ownerId, 'building', id)) continue;
       // And, since batch UX7, a building this town can never raise.
       if (buildingNeverHere(state, city, id)) continue;
@@ -1135,7 +1140,7 @@ export function buildListModel(
         row: {
           kind: 'building',
           id,
-          name: buildingDef(id).name,
+          name: secondCopy ? `${buildingDef(id).name} · second copy` : buildingDef(id).name,
           wonder: isWonder(id),
           blocked,
           queued: at < 0 ? null : at + 1,
@@ -2443,7 +2448,9 @@ export function townBuildingGroups(city: City): {
   wonders: BuildingId[];
 } {
   const groups = { buildings: [] as BuildingId[], empire: [] as BuildingId[], wonders: [] as BuildingId[] };
-  for (const id of city.buildings) {
+  // A second copy (The New Exchange) is listed after the buildings, as a
+  // building of its own.
+  for (const id of [...city.buildings, ...(city.buildingCopies ?? [])]) {
     if (isWonder(id)) groups.wonders.push(id);
     else if (isEmpireBuilding(id)) groups.empire.push(id);
     else groups.buildings.push(id);

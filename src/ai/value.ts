@@ -382,6 +382,8 @@ import {
   noMetEmpireAhead,
   offTheChairRows,
   techPriceRowReaches,
+  // The Trapezitai: the credit a row gives, counted as the simulation counts it.
+  creditOfRow,
 } from '../sim/statecraft/evaluator';
 // The citizen levy's own figures, read where the levy verb reads them, so the
 // bot and the city panel price one levy alike (the bot levy batch).
@@ -2887,8 +2889,8 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     // instead (`foldReadEngine`).
     case 'postsLendLuxuries':
       return postLoansWorth(ctx);
-    case 'buysOnCredit': // Letters of Credit
-      return creditWorth(effect.credit, ctx);
+    case 'buysOnCredit': // Letters of Credit, The Trapezitai
+      return creditWorth(creditOfRow(ctx.state, ctx.playerId, effect), ctx);
     case 'routesCarrySurplus': // batch DT18, The Grand Canal
       return surplusCarriedWorth(effect.percent ?? 0, ctx);
 
@@ -3032,6 +3034,16 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'workMountains':
     case 'widerWaterReach':
       return townsAdmitting(ctx, effect.scope) * stand;
+    // The rules of the Commerce Doctrines of 2026-12-16, not priced yet. The
+    // stand-in keeps each one's price finite; the bots do not press the
+    // Longitude Prize's button.
+    case 'routesCountAsGoldBuildings':
+    case 'luxuryHexesTakeBuildingBonuses':
+    case 'capitalTakesBestLuxuryHexes':
+    case 'luxuryHexesCopyBestNeighbour':
+    case 'routesPostInPassedTowns':
+    case 'goldBuysResearch':
+    case 'secondGoldBuildings':
     // The counts-as rules of the small playtest set, not priced yet.
     case 'faithAndGoldBuildingsPair':
     case 'publicWorksCountAsScience':
@@ -6189,6 +6201,10 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'publicWorksCountAsScience':
     case 'militaryBuildingsCountAsScience':
     case 'goldBuildingsCountTwice':
+    case 'routesCountAsGoldBuildings':
+    case 'luxuryHexesTakeBuildingBonuses':
+    case 'capitalTakesBestLuxuryHexes':
+    case 'luxuryHexesCopyBestNeighbour':
     case 'treasuryCountsTwice':
     case 'faithfulTownsCountAsConnected':
     case 'capturedCountAsFounded':
@@ -6230,6 +6246,9 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'everyWorkIsAcademy':
     case 'postsWaiveRouteRange':
     case 'buysOnCredit':
+    case 'goldBuysResearch':
+    case 'secondGoldBuildings':
+    case 'routesPostInPassedTowns':
     case 'routesCarrySurplus':
     case 'faithBuysBuildings':
     case 'followersShareSight':

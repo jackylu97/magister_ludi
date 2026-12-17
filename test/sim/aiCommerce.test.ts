@@ -32,7 +32,7 @@ useFixtures();
  * `aiExpansionist.test.ts`.
  */
 
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { botSitting, nextBotDecision, valueContext } from '../../src/ai/bot';
 import { type ValueTerm, appraise, foldTerms } from '../../src/ai/decision';
@@ -86,6 +86,7 @@ import { arrearsFloor } from '../../src/sim/upkeep';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
+import { lendDoctrineEffects } from './statecraftHelpers';
 
 const HORIZON = aiJson.priorities.horizonTurns;
 const COMMERCE = aiJson.score.commerce;
@@ -940,6 +941,9 @@ describe('the Doctrines that refuse (batch DT7)', () => {
 
 describe('The Grand Canal (batch DT18)', () => {
   const CANAL: CardEffect[] = [{ kind: 'rule', rule: 'routesCarrySurplus', percent: 50 }];
+  // The build list of 2026-12-16 rewrote The Grand Canal. Its old rule is lent
+  // back to the row here, and put back after each test.
+  beforeEach(() => lendDoctrineEffects('theGrandCanal' as never, CANAL));
 
   /** Gives a seat a Doctrine, as a chosen offer does. */
   function holdCanal(state: GameState): void {

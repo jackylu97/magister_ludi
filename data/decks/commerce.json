@@ -2459,6 +2459,23 @@
     }
   },
   "doctrines": {
+    "theKarumOfKanesh": {
+      "name": "The Karum of Kanesh",
+      "decks": [
+        "commerce"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "The Assyrian houses at Kanesh kept their own court, their own seals and their own donkeys.",
+      "text": "For every three trading posts you hold, you may run one more trade route.",
+      "effects": [
+        {
+          "kind": "routeRider",
+          "count": "allPostCities",
+          "per": 3
+        }
+      ]
+    },
     "theApoikia": {
       "name": "The Apoikia",
       "decks": [
@@ -2467,25 +2484,32 @@
       "band": 1,
       "line": "none",
       "flavor": "The mother city pays for the ship and forgets the rest.",
-      "text": "Your gold buys 100% more when buying settlers and workers.",
+      "text": "Your other towns gain +100% production toward gold buildings your capital holds.",
       "effects": [
         {
-          "kind": "purchaseRider",
-          "class": {
-            "type": "settler"
-          },
-          "on": "unit",
-          "currency": "gold",
-          "percent": -50
-        },
+          "kind": "productionBonus",
+          "category": "building",
+          "buildingFilter": "capitalHas",
+          "buildingCategory": "gold",
+          "percent": 100
+        }
+      ]
+    },
+    "theTrapezitai": {
+      "name": "The Trapezitai",
+      "decks": [
+        "commerce"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "The banker sat at his table in the agora and lent against the next harvest.",
+      "text": "You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first.",
+      "effects": [
         {
-          "kind": "purchaseRider",
-          "class": {
-            "type": "worker"
-          },
-          "on": "unit",
-          "currency": "gold",
-          "percent": -50
+          "kind": "rule",
+          "rule": "buysOnCredit",
+          "credit": 100,
+          "buildingCategory": "gold"
         }
       ]
     },
@@ -2497,15 +2521,28 @@
       "band": 1,
       "line": "none",
       "flavor": "The city sold the right to dig, and never the hill.",
-      "text": "Your gold buys 300% more when buying a hex with a resource.",
+      "text": "Improved luxury hexes gain +1 gold, and every bonus your cards give to Markets or gold buildings.",
       "effects": [
         {
-          "kind": "rulePercent",
-          "rule": "tilePurchase",
-          "percent": -75,
-          "tile": {
-            "test": "hasResource"
-          }
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "all",
+            "of": [
+              {
+                "test": "improved"
+              },
+              {
+                "test": "resourceKind",
+                "kind": "luxury"
+              }
+            ]
+          },
+          "gold": 1
+        },
+        {
+          "kind": "rule",
+          "rule": "luxuryHexesTakeBuildingBonuses"
         }
       ]
     },
@@ -2528,25 +2565,79 @@
           "production": 3,
           "gold": 3
         }
-      ]
+      ],
+      "retired": true
     },
-    "theGrandCanal": {
-      "name": "The Grand Canal",
+    "theForbiddenSilks": {
+      "name": "The Forbidden Silks",
       "decks": [
         "commerce"
       ],
       "band": 2,
       "line": "none",
-      "flavor": "The south grows the rice, the north eats it, and the barges do the rest.",
-      "text": "Each of your domestic routes carries half of its origin's surplus food to its destination.",
+      "flavor": "The customs men searched the envoy's baggage and kept the purple.",
+      "text": "You keep the happiness and the bonus of luxuries you trade away.",
       "effects": [
         {
-          "kind": "rule",
-          "rule": "routesCarrySurplus",
-          "percent": 50
+          "kind": "effectAmplifier",
+          "target": "lentLuxuryCopies",
+          "percent": 100
         }
+      ]
+    },
+    "theTreasuryOfPersepolis": {
+      "name": "The Treasury of Persepolis",
+      "decks": [
+        "commerce"
       ],
-      "note": "The town that sends the food loses it. A town never sends more than its surplus, so when its routes would carry more than that, they share it evenly. A town with no surplus sends nothing, and neither does a town building a settler or one whose surplus a card moves into production. A blockade at either end stops the food, as it stops what the route pays. The food arrives after the destination's own changes to growth, and it arrives whatever the destination is building."
+      "band": 2,
+      "line": "none",
+      "flavor": "Alexander needed twenty thousand mules and five thousand camels to carry it away.",
+      "text": "Every town gains +1 production for every 150 gold in your treasury.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "bankedGold",
+          "per": 150,
+          "to": "production",
+          "amount": 1
+        }
+      ]
+    },
+    "theFlyingMoney": {
+      "name": "The Flying Money",
+      "decks": [
+        "commerce"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "Leave your coin at the capital and draw it at the frontier. Paper flies lighter.",
+      "text": "In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold.",
+      "effects": [
+        {
+          "kind": "purchaseRider",
+          "class": {},
+          "on": "all",
+          "currency": "gold",
+          "percent": -28.571428571428573,
+          "scope": {
+            "test": "buildingsOfCategory",
+            "category": "gold",
+            "atLeast": 1
+          }
+        },
+        {
+          "kind": "rule",
+          "rule": "buysOnlyInScope",
+          "scope": {
+            "test": "buildingsOfCategory",
+            "category": "gold",
+            "atLeast": 1
+          }
+        }
+      ]
     },
     "theSogdianColonies": {
       "name": "The Sogdian Colonies",
@@ -2574,92 +2665,42 @@
         }
       ]
     },
-    "theForbiddenSilks": {
-      "name": "The Forbidden Silks",
+    "theGrandCanal": {
+      "name": "The Grand Canal",
       "decks": [
         "commerce"
       ],
       "band": 2,
       "line": "none",
-      "flavor": "The customs men searched the envoy's baggage and kept the purple.",
-      "text": "Your luxuries give twice their happiness. You cannot lend luxuries in deals.",
+      "flavor": "The south grows the rice, the north eats it, and the barges do the rest.",
+      "text": "Your domestic trade routes supply +1 food for every 2 hexes they travel.",
       "effects": [
         {
-          "kind": "effectAmplifier",
-          "target": "luxuryHappiness",
-          "percent": 100
-        },
-        {
-          "kind": "rule",
-          "rule": "noLuxuryLending"
+          "kind": "pays",
+          "where": "route",
+          "crossing": "domestic",
+          "basis": "count",
+          "count": "routeLength",
+          "per": 2,
+          "food": 1
         }
       ]
     },
-    "theFlyingMoney": {
-      "name": "The Flying Money",
+    "theColleganza": {
+      "name": "The Colleganza",
       "decks": [
         "commerce"
       ],
-      "band": 2,
       "line": "none",
-      "flavor": "Leave your coin at the capital and draw it at the frontier. Paper flies lighter.",
-      "text": "In towns with a gold building, your gold buys 25% more when buying units and buildings. Your other towns cannot buy them with gold.",
-      "effects": [
-        {
-          "kind": "purchaseRider",
-          "class": {},
-          "on": "all",
-          "currency": "gold",
-          "percent": -20,
-          "scope": {
-            "test": "buildingsOfCategory",
-            "category": "gold",
-            "atLeast": 1
-          }
-        },
-        {
-          "kind": "rule",
-          "rule": "buysOnlyInScope",
-          "scope": {
-            "test": "buildingsOfCategory",
-            "category": "gold",
-            "atLeast": 1
-          }
-        }
-      ]
-    },
-    "theYearAndADay": {
-      "name": "The Year and a Day",
-      "decks": [
-        "commerce"
-      ],
+      "flavor": "One partner sailed, and the other supplied the cargo.",
       "band": 3,
-      "line": "none",
-      "flavor": "Stay a year and a day, and the lord's bailiff no longer knows your name.",
-      "text": "Your towns that a domestic route reaches grow 25% faster. Your other towns grow 25% more slowly.",
       "effects": [
         {
-          "kind": "rulePercent",
-          "rule": "growthSurplus",
-          "percent": 25,
-          "scope": {
-            "test": "routeEndsHere",
-            "crossing": "domestic",
-            "direction": "arriving"
-          }
-        },
-        {
-          "kind": "rulePercent",
-          "rule": "growthSurplus",
-          "percent": -25,
-          "scope": {
-            "test": "routeEndsHere",
-            "crossing": "domestic",
-            "direction": "arriving",
-            "atMost": 0
-          }
+          "kind": "rule",
+          "rule": "routesCountAsGoldBuildings"
         }
-      ]
+      ],
+      "text": "Each of your trade routes counts as a gold building of its origin town for your cards."
     },
     "theMuda": {
       "name": "The Muda",
@@ -2684,6 +2725,68 @@
         }
       ]
     },
+    "theNewExchange": {
+      "name": "The New Exchange",
+      "decks": [
+        "commerce"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "Antwerp built its new bourse for the merchants of every nation and every tongue.",
+      "text": "Each of your towns may hold a second copy of each gold building.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "secondGoldBuildings"
+        }
+      ],
+      "note": "Wonders, and buildings you may hold only once in your empire, have no second copy. A second copy stays when the Doctrine goes."
+    },
+    "theCasaDeContratacion": {
+      "name": "The Casa de Contratación",
+      "decks": [
+        "commerce"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "Every chest from the Indies was opened in Seville, and the Crown took its fifth first.",
+      "text": "Your capital also gains the yields of your best improved hex of each different luxury.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "capitalTakesBestLuxuryHexes"
+        }
+      ]
+    },
+    "theYearAndADay": {
+      "name": "The Bardi and Peruzzi",
+      "decks": [
+        "commerce"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "They lent to the King of England, and the King of England did not pay.",
+      "text": "Gain science and culture equal to 15% of your gold income.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "rate",
+          "fromRate": "goldPerTurn",
+          "percent": 15,
+          "to": "science"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "rate",
+          "fromRate": "goldPerTurn",
+          "percent": 15,
+          "to": "culture"
+        }
+      ],
+      "note": "Your gold income is read after upkeep, so a turn that loses gold gives nothing. Gold that a card pays to your empire as a whole, and not to a town, does not count."
+    },
     "theTurnpikeTrusts": {
       "name": "The Turnpike Trusts",
       "decks": [
@@ -2707,6 +2810,61 @@
           "on": {
             "test": "road"
           }
+        }
+      ],
+      "retired": true
+    },
+    "theEstadoDaIndia": {
+      "name": "The Estado da Índia",
+      "decks": [
+        "commerce"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "A fort at every harbour mouth, and a customs house behind every fort.",
+      "text": "A trade route establishes your trading post in each town it passes. For every two trading posts you hold, you may run one more trade route.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "routesPostInPassedTowns"
+        },
+        {
+          "kind": "routeRider",
+          "count": "allPostCities",
+          "per": 2
+        }
+      ]
+    },
+    "theLongitudePrize": {
+      "name": "The Longitude Prize",
+      "decks": [
+        "commerce"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "Twenty thousand pounds for a clock that would keep time at sea.",
+      "text": "You may pay gold to finish the technology you are researching, at 4 gold for each science still needed.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "goldBuysResearch",
+          "value": 4
+        }
+      ]
+    },
+    "theHaciendas": {
+      "name": "The Haciendas",
+      "decks": [
+        "commerce"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The big house took the river, and the village took what the big house left.",
+      "text": "An improved luxury hex also gains the yields of the best hex beside it.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "luxuryHexesCopyBestNeighbour"
         }
       ]
     },
@@ -2783,7 +2941,8 @@
             }
           ]
         }
-      ]
+      ],
+      "retired": true
     },
     "theOperaDelDuomo": {
       "name": "The Opera del Duomo",
@@ -2793,47 +2952,14 @@
       "band": 4,
       "line": "none",
       "flavor": "The wool guild pays for the dome, and the wool guild checks the bill.",
-      "text": "Your gold buys 100% more Great Work points. -25% to Great Work points sent by your towns.",
+      "text": "Your gold buys 100% more Great Work points.",
       "effects": [
         {
           "kind": "greatWorkBonus",
           "currency": "gold",
           "percent": 100
-        },
-        {
-          "kind": "greatWorkBonus",
-          "percent": -25
         }
       ]
-    },
-    "theColleganza": {
-      "name": "The Colleganza",
-      "decks": [
-        "commerce"
-      ],
-      "line": "none",
-      "flavor": "One partner sailed, and the other supplied the cargo.",
-      "band": 3,
-      "effects": [
-        {
-          "kind": "effectAmplifier",
-          "percent": 100,
-          "target": "lentLuxuryCopies"
-        },
-        {
-          "kind": "combatLine",
-          "amount": -4,
-          "side": "both",
-          "when": {
-            "test": "always"
-          }
-        },
-        {
-          "kind": "rule",
-          "rule": "oneBorrowerPerLuxury"
-        }
-      ],
-      "text": "Luxuries you lend in a deal still count for you. Your units lose 4 strength. A luxury you have traded away cannot be traded to a second empire."
     }
   }
 }
