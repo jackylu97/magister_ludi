@@ -5340,3 +5340,5 @@ Proposed in the workbench, not built:
 
 The Royal Post takes the place of the user's Commission: The Three Tribes (goal: hold three towns; reward: +3 authority), which Claude read as the card the user remembered. The Same Track is dropped. The Milestones was not ruled on and is not added.
 
+The user, a moment later: *"actually, lets do the same track for all cities within 6 tiles, again."* So The Same Track returns as a proposed card (tier 3, rare): each public work also pays its yields to every other town of yours within six hexes.
+
