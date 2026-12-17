@@ -5259,3 +5259,5 @@ In the Deck Workbench as proposed cards (`scripts/deck-workbench/atlas/proposed.
 
 The Parilia (founding a town gives each of your other towns a citizen) is dropped.
 
+The user, on the happiness card: *"how about: your towns of 7 or fewer citizens cost no happiness. Include the eight or more towns +1 happiness in all towns card too, lets have both."* So both are proposed cards in the workbench: The Roman Peace (tier 3, uncommon: while you hold eight or more towns, each of your towns gives +1 happiness) and The Vici (tier 2, uncommon; the name and tier are Claude's: your towns of 7 or fewer citizens cost no happiness).
+
