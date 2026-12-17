@@ -2478,31 +2478,6 @@
       "small": true,
       "replaces": "theDedications"
     },
-    "smallThePatentTrade": {
-      "name": "The Patent Trade",
-      "decks": [
-        "commerce",
-        "scientific"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "type": "civic",
-      "flavor": "The merchants charged for the plans as well as the machine.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "route",
-          "basis": "count",
-          "crossing": "international",
-          "count": "techLead",
-          "gold": 2
-        }
-      ],
-      "text": "Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows.",
-      "small": true,
-      "replaces": "thePatentTrade"
-    },
     "smallTheWorkshopAtOlympia": {
       "name": "The Workshop at Olympia",
       "decks": [
