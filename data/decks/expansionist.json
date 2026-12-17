@@ -264,7 +264,6 @@
     },
     "commissionTheReclaimedLands": {
       "name": "Commission: The Reclaimed Lands",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -414,7 +413,6 @@
     },
     "theMakersOfLand": {
       "name": "The Makers of Land",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -790,7 +788,6 @@
     },
     "darkEarth": {
       "name": "Dark Earth",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1065,7 +1062,6 @@
     },
     "theAediles": {
       "name": "The Aediles",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1614,7 +1610,6 @@
     },
     "oldWorkings": {
       "name": "Old Workings",
-      "small": true,
       "decks": [
         "expansionist"
       ],

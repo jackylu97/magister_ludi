@@ -5282,3 +5282,23 @@ The user: *"could we add a scaler animation too - when something triggers a scal
 
 Built: only a card with the Scaler keyword shows the plate, and only when its figure changes, so a step card shows it when a step is reached. `src/ui/payoutNews.ts` compares each Scaler's figure after the player's own order and at the start of the player's turn. The plate is small (name, old figure, new figure) and stands in the middle of the screen, because the game does not record where a Scaler's moment happened. Open: the user asked whether the full card should show, as a payout does; Claude advised the small plate and the user has not ruled.
 
+### Workbench notes of 2026-12-17 on the Expansionist deck
+
+The user: *"Please fold in my changes thus far"*. The notes, read from the Deck Workbench database, in the user's words:
+
+| Card | Verdict | Note | Built as |
+|---|---|---|---|
+| Commission: The Reclaimed Lands | | "reward: +2 food and +2 production" | Reward: unique improvements gain +2 food and +2 production. |
+| Dark Earth | cut | "lets cut all the 'stood X turns' cards" | Left the small set. The Old Holy Places (holy sites gain +1 faith and +1 culture for every ten turns they have stood) left with it, as the only other card that counts turns stood. |
+| Garden Cities | change | "every two improved tiles" | Towns with a Monument gain +1 culture for every two improved tiles they work. |
+| Old Workings | change | "move to tier 2, nerf to +2 production." | Tier 2: mines, quarries and lumber mills gain +2 production. |
+| The Cornerstone | change | "why is it payout on a moment, lets just remove the gold clause, its too wordy" | Towns build wonders, culture buildings and public works 25% faster. |
+| The Rope Stretchers | cut | | Left the small set. |
+| The Ambarvalia | cut | | Left the small set. |
+| The Aediles | change | "buff: +2 production and +2 culture in your capital" | Gains +2 production and +2 culture in your capital each time you finish a public work. It starts at +2 of each, as before. |
+| The Harvest Festivals | cut | | Left the small set. |
+| The Herbalists' Charter | change | "add to expansionist: worked land build and scientific: charter and empire buildings build" | The workbench lists it under both builds. The card is unchanged. |
+| The Makers of Land | change | "for every two improvements you build" | Gains +1 science and +1 culture for every 2 improvements you build. |
+
+Each changed live card is a new row in `data/smallSet.json` that replaces the deck row.
+

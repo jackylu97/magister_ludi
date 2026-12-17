@@ -458,7 +458,6 @@
     },
     "gardenCities": {
       "name": "Garden Cities",
-      "small": true,
       "decks": [
         "expansionist",
         "magisterial"

@@ -510,34 +510,6 @@
         }
       ]
     },
-    "theHarvestFestivals": {
-      "name": "The Harvest Festivals",
-      "small": true,
-      "decks": [
-        "expansionist",
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "economic",
-      "flavor": "The last sheaf was carried home with singing.",
-      "text": "A town keeping a rite gains +1 food on each farm.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "on": {
-            "test": "improvement",
-            "improvement": "farm"
-          },
-          "scope": {
-            "test": "keepingRite"
-          },
-          "food": 1
-        }
-      ]
-    },
     "theCollegeTowns": {
       "name": "The College Towns",
       "small": true,
@@ -1944,7 +1916,7 @@
       "type": "economic",
       "line": "none",
       "flavor": "The first stone is laid with a speech, and the rest are laid in silence.",
-      "text": "Towns build wonders, culture buildings and public works 25% faster. Your gold buys 25% more culture buildings.",
+      "text": "Towns build wonders, culture buildings and public works 25% faster.",
       "effects": [
         {
           "kind": "productionBonus",
@@ -1962,14 +1934,6 @@
           "category": "building",
           "percent": 25,
           "publicWork": true
-        },
-        {
-          "kind": "purchaseRider",
-          "class": {},
-          "on": "building",
-          "buildingCategory": "culture",
-          "currency": "gold",
-          "percent": -20
         }
       ],
       "small": true,
@@ -2146,65 +2110,6 @@
       ],
       "small": true,
       "replaces": "theFirstCaravan"
-    },
-    "smallTheSpiritsOfPlace": {
-      "name": "The Ambarvalia",
-      "decks": [
-        "expansionist",
-        "devotion"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "civic",
-      "flavor": "The procession walks three times around the fields before the sowing.",
-      "text": "Each town gains +1 faith for every two improved tiles.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "tilesInBorders",
-          "within": "city",
-          "tile": {
-            "test": "improved"
-          },
-          "to": "faith",
-          "amount": 1,
-          "per": 2
-        }
-      ],
-      "small": true,
-      "replaces": "theSpiritsOfPlace"
-    },
-    "smallTheRopeStretchers": {
-      "name": "The Rope Stretchers",
-      "decks": [
-        "expansionist"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "civic",
-      "flavor": "Two pegs and a knotted rope, and the field is laid out.",
-      "text": "Each town gains +1 science for every three improved tiles in its borders.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "tilesInBorders",
-          "within": "city",
-          "tile": {
-            "test": "improved"
-          },
-          "to": "science",
-          "amount": 1,
-          "per": 3
-        }
-      ],
-      "small": true,
-      "replaces": "theRopeStretchers"
     },
     "smallMagisterialTheLaureate": {
       "name": "The Laureate",
@@ -2701,33 +2606,6 @@
       ],
       "small": true,
       "replaces": "templeEstates"
-    },
-    "smallTheOldHolyPlaces": {
-      "name": "The Old Holy Places",
-      "decks": [
-        "devotion"
-      ],
-      "band": 3,
-      "line": "none",
-      "rarity": "uncommon",
-      "type": "economic",
-      "flavor": "Nobody remembers who first prayed here, which is the point.",
-      "text": "Holy sites gain +1 faith and +1 culture for every ten turns they have stood.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "on": {
-            "test": "improvement",
-            "improvement": "holySite"
-          },
-          "perStandingTurns": 10,
-          "faith": 1,
-          "culture": 1
-        }
-      ],
-      "small": true,
-      "replaces": "theOldHolyPlaces"
     },
     "smallCommonTheTithe": {
       "name": "The Tithe",
@@ -4997,6 +4875,199 @@
       ],
       "small": true,
       "replaces": "theSeedGrain"
+    },
+    "smallGardenCities": {
+      "name": "Garden Cities",
+      "small": true,
+      "decks": [
+        "expansionist",
+        "magisterial"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Plant the square, and the square will plant the town.",
+      "text": "Towns with a Monument gain +1 culture for every two improved tiles they work.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "workedTilesInCity",
+          "to": "culture",
+          "amount": 1,
+          "per": 2,
+          "scope": {
+            "test": "hasBuilding",
+            "building": "monument"
+          },
+          "tile": {
+            "test": "improved"
+          }
+        }
+      ],
+      "replaces": "gardenCities"
+    },
+    "smallTheMakersOfLand": {
+      "name": "The Makers of Land",
+      "small": true,
+      "decks": [
+        "expansionist"
+      ],
+      "line": "none",
+      "flavor": "Each new field gave the surveyor another line to draw.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "tally",
+          "to": "science",
+          "amount": 1,
+          "per": 2,
+          "tally": "improvementBuilt"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "tally",
+          "to": "culture",
+          "amount": 1,
+          "per": 2,
+          "tally": "improvementBuilt"
+        }
+      ],
+      "band": 1,
+      "text": "Gains +1 science and +1 culture for every 2 improvements you build.",
+      "rarity": "uncommon",
+      "type": "civic",
+      "replaces": "theMakersOfLand"
+    },
+    "smallOldWorkings": {
+      "name": "Old Workings",
+      "small": true,
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "The old shafts run deep, and the miners know every turn of them.",
+      "text": "Mines, quarries and lumber mills gain +2 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "production": 2,
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "mine",
+              "quarry",
+              "lumbermill"
+            ]
+          }
+        }
+      ],
+      "replaces": "oldWorkings"
+    },
+    "smallTheAediles": {
+      "name": "The Aediles",
+      "small": true,
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The aediles kept the streets, the baths and the grain, and every new roof was theirs to keep.",
+      "text": "Gains +2 production and +2 culture in your capital each time you finish a public work.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "capital"
+          },
+          "culture": 2
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "scope": {
+            "test": "capital"
+          },
+          "production": 2
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "culture",
+          "amount": 2,
+          "count": "tally",
+          "tally": "publicWorkCompleted",
+          "scope": {
+            "test": "capital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "production",
+          "amount": 2,
+          "count": "tally",
+          "tally": "publicWorkCompleted",
+          "scope": {
+            "test": "capital"
+          }
+        }
+      ],
+      "replaces": "theAediles"
+    },
+    "smallCommissionTheReclaimedLands": {
+      "name": "Commission: The Reclaimed Lands",
+      "small": true,
+      "decks": [
+        "expansionist"
+      ],
+      "line": "none",
+      "flavor": "The mapmaker came back to draw the fields.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "counted",
+            "occasion": "uniqueImprovementBuilt",
+            "count": 8
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "hex",
+                "on": {
+                  "test": "uniqueImprovement"
+                },
+                "food": 2,
+                "production": 2
+              }
+            ]
+          }
+        ]
+      },
+      "band": 2,
+      "text": "Goal: build 8 unique improvements. Reward: unique improvements gain +2 food and +2 production.",
+      "rarity": "uncommon",
+      "type": "wildcard",
+      "replaces": "commissionTheReclaimedLands"
     }
   }
 }

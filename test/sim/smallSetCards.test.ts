@@ -172,16 +172,6 @@ describe('small set cards pay what they say', () => {
     bumpRevision(state);
     expect(townPercent(state, city, 'theRialto', 'gold')).toBe(0);
   });
-
-  it('The Harvest Festivals pays nothing on a farm while the town keeps no rite', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    const [farm] = ring(state, city);
-    raiseImprovement(farm!, 'farm', state.turn);
-    bumpRevision(state);
-    slot(state, 0, 'theHarvestFestivals');
-    expect(hexPays(state, farm!, 'theHarvestFestivals').food).toBe(0);
-  });
 });
 
 describe('the rule cards of the small set', () => {
