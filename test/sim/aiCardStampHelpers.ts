@@ -25,7 +25,8 @@ import { authorityOf, happinessOf } from '../../src/sim/meters';
 import { ALL_BELIEF_IDS, beliefDef, beliefPoolOf, isBeliefId } from '../../src/sim/religionData';
 import { renownPerTurn } from '../../src/sim/renown';
 import { discardSlates } from '../../src/sim/slate';
-import { type GameState, type Player, addBuilding, bumpRevision, foundedReligion } from '../../src/sim/state';
+import { applyCommand } from '../../src/sim/commands';
+import { type GameState, type Player, addBuilding, bumpRevision, createUnit, foundedReligion } from '../../src/sim/state';
 import { expectedHandBags, forgetTheLaw } from '../../src/sim/statecraft';
 import { neverSeatedError } from '../../src/sim/statecraft/council';
 import {
@@ -281,3 +282,35 @@ export function pairedWorkAuditPosition(): GameState {
   bumpRevision(state);
   return state;
 }
+
+/**
+ * Two Commerce Doctrines of 2026-12-16 pay only beside other things: The
+ * Laurion Leases needs a worked luxury hex and a card that pays for each gold
+ * building, and The Colleganza needs a running trade route and the same card.
+ * No recorded game is sure to hold all of these, so this position does.
+ */
+export function commerceCountsAuditPosition(): GameState {
+  const state = bareState(30, 9);
+  state.wars = [];
+  const home = foundCityAt(state, 0, at(state, 3, 4));
+  const other = foundCityAt(state, 0, at(state, 13, 4));
+  home.population = 3;
+  addBuilding(state, home, 'market');
+  const tile = ownedTiles(state, home).find((row) => row.col !== home.col || row.row !== home.row)!;
+  tile.resource = 'silk';
+  raiseImprovement(tile, 'plantation', state.turn);
+  home.workedTiles = [{ col: tile.col, row: tile.row }];
+  const sc = state.players[0]!.statecraft;
+  sc.government = 'councilOfElders';
+  const layout = slotLayout(sc.government);
+  sc.slots = layout.map(() => null);
+  sc.orders = ['commercialEducation'];
+  sc.slots[layout.indexOf('civic')] = { card: 'commercialEducation', sealedUntil: 0 };
+  bumpRevision(state);
+  const trader = createUnit(state, 0, 'trader', home.col, home.row);
+  const started = applyCommand(state, { type: 'startRoute', playerId: 0, unitId: trader.id, fromCityId: home.id, toCityId: other.id });
+  if (!started.ok) throw new Error(started.error);
+  bumpRevision(state);
+  return state;
+}
+

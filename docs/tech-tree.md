@@ -382,7 +382,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Herbals** — Physic Garden +2 happiness
 - **Casting** — Hoplite: Spearman to Pikeman +2 combat strength
 - **Casting** — Maryannu: War Chariot to Knight +2 combat strength
-- **Printing** — Trade routes +1
+- **Printing** — Trade routes +2
 - **Mechanics** — Onager: Catapult to Basilisk +1 range
 - **Mechanics** — Repeating Crossbow: Slinger to Crossbowman move after attacking
 - **Chemistry** — Grenadier: Warrior to Man-at-Arms +1 combat strength per charter you hold

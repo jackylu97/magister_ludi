@@ -5230,3 +5230,14 @@ The user on the pass: *"wow these are great, i like all of the towns cards. How 
 | Commission: The Three Tribes (the user's card) | 0, common | Goal: hold three towns. Reward: +3 authority. |
 | The Royal Foundations (the user's card, with Scientific) | 1, common | +2 authority and +3 culture for each empire building you have built. |
 
+### Built on 2026-12-17: the Commerce Doctrines and the workbench notes
+
+- The Commerce Doctrines are built to `docs/plans/commerce-doctrines-build-2026-12-16.md` by a subagent. Schema 284.
+- Readings the subagent took, kept by Claude unless the user says otherwise:
+  - The Bardi and Peruzzi reads gold income after upkeep. Gold that a card pays to the empire as a whole, and not to a town, does not count.
+  - The Karum of Kanesh and The Estado da Índia count only posts that pay now. A post paused by war does not count.
+  - The Trapezitai counts gold buildings as cards count them, so The Colleganza's routes add credit.
+  - The Longitude Prize counts as a gold purchase for cards that pay on a purchase. Bots do not use it, and bots do not build second copies under The New Exchange.
+  - A second copy of a gold building stays if the Doctrine is lost or the town is captured.
+- The workbench notes are built: The Founders' Schools, The Founding Furrow, The Hearth Fire and The Oikists left the small set; The Seed Grain reads "Towns you found start with 3 extra hexes."; Printing gives +2 trade routes (the technology row, so the full decks too); The Republic of Letters is shared with Commerce.
+

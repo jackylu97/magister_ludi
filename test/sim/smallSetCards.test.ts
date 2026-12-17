@@ -576,6 +576,28 @@ describe('the Commerce notes of 2026-12-16', () => {
     expect(townPays(state, city, card, 'production')).toBe(1);
   });
 
+  it('applies the workbench notes of 2026-12-16, late night', () => {
+    // Four cards left the small set.
+    for (const id of ['theFoundersSchools', 'theFoundingFurrow', 'theHearthFire'] as OrderId[]) {
+      expect(orderDef(id).small, id).not.toBe(true);
+    }
+    expect(isOrderId('theOikists')).toBe(false);
+    // The Seed Grain gives hexes, and its old row is replaced.
+    const seed = orderDef('smallTheSeedGrain' as OrderId);
+    expect(seed.replaces).toBe('theSeedGrain');
+    expect(seed.effects).toEqual([{ kind: 'foundingRider', claims: 3 }]);
+    // The Republic of Letters is shared with Commerce.
+    expect(orderDef('theRepublicOfLetters' as OrderId).decks).toEqual(['scientific', 'commerce']);
+  });
+
+  it('The Seed Grain gives a new town three more hexes than it would have', () => {
+    const plain = bareState();
+    const base = ownedTiles(plain, town(plain, 5, 5, 1)).length;
+    const state = bareState();
+    slot(state, 0, 'smallTheSeedGrain' as OrderId);
+    expect(ownedTiles(state, town(state, 5, 5, 1)).length).toBe(base + 3);
+  });
+
   it('The Livery Halls pays +2 culture for each gold building in a town', () => {
     const state = bareState();
     const city = town(state, 5, 5, 4);

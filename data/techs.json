@@ -1302,7 +1302,7 @@
       "effects": [
         {
           "kind": "routeRider",
-          "extra": 1
+          "extra": 2
         }
       ],
       "flavor": "Set the page once, and print it a thousand times."

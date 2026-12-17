@@ -576,7 +576,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Small books, carried in a merchant's pocket.",
-      "text": "Opens Printing: +1 trade route, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know.",
+      "text": "Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know.",
       "charter": {
         "unlocks": {
           "tech": "printing"

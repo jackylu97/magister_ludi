@@ -87,7 +87,7 @@ const RULE_ROWS: readonly (readonly [TechId, string])[] = [
   ['theHolyOffice', 'Apostles +1 charge'],
   // The ruling of 2026-11-27 (`docs/flags.md` part G): Currency grants a route.
   ['currency', 'Trade routes +1'],
-  ['printing', 'Trade routes +1'],
+  ['printing', 'Trade routes +2'],
   ['colonialCharters', 'New cities start with a Town Charter'],
   ['herbals', 'Physic Garden +2 happiness'],
   ['liturgy', 'Holy site pressure range +6 hexes'],

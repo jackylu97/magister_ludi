@@ -215,7 +215,8 @@
       "name": "The Republic of Letters",
       "small": true,
       "decks": [
-        "scientific"
+        "scientific",
+        "commerce"
       ],
       "band": 4,
       "line": "none",
@@ -563,29 +564,6 @@
           "scope": {
             "test": "hasBuilding",
             "building": "library"
-          }
-        }
-      ]
-    },
-    "theOikists": {
-      "name": "The Oikists",
-      "small": true,
-      "decks": [
-        "expansionist",
-        "magisterial"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "uncommon",
-      "type": "civic",
-      "flavor": "The founder was buried in the market place.",
-      "text": "Founding a town grants 50 renown.",
-      "effects": [
-        {
-          "kind": "windfallRider",
-          "occasion": "found",
-          "grant": {
-            "renown": 50
           }
         }
       ]
@@ -4999,6 +4977,26 @@
         }
       ],
       "small": true
+    },
+    "smallTheSeedGrain": {
+      "name": "The Seed Grain",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Every new village is given a sack of the best seed.",
+      "text": "Towns you found start with 3 extra hexes.",
+      "effects": [
+        {
+          "kind": "foundingRider",
+          "claims": 3
+        }
+      ],
+      "small": true,
+      "replaces": "theSeedGrain"
     }
   }
 }

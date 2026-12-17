@@ -100,7 +100,6 @@
         }
       ],
       "name": "The Hearth Fire",
-      "small": true,
       "text": "Towns you found start with a Shrine.",
       "rarity": "uncommon",
       "type": "economic",
@@ -152,7 +151,6 @@
     },
     "theFoundersSchools": {
       "name": "The Founders' Schools",
-      "small": true,
       "decks": [
         "expansionist",
         "scientific"

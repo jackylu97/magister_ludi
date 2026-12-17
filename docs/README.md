@@ -834,7 +834,7 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     in `cities.ts`. Niter now comes only from a mined seam, and Chemistry opens
     no work;
   - the Bimaristan no longer heals units, and the Aldine Press no longer pays
-    its trade routes. Printing still gives +1 trade route;
+    its trade routes. Printing gives +2 trade routes (+1 until 2026-12-17);
   - dealt two new Tier 0 cards: The Scribes (+1 science in every town) and The
     Apprentices, a `buildingCompletion` rider of 5 science. That occasion fires
     in `realiseItem` for every building a town gains through it: built,

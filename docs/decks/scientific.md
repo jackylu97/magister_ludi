@@ -103,7 +103,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Lecture Halls** | uncommon | implemented | An Academy gains +2 science for each science building in its town. | Civic |
 | **The Mechanists' Charter** | uncommon | implemented | Opens Mechanics: catapults gain +1 range, and your archer line may move after it shoots. | Military |
 | **The Ordinance Companies** | uncommon | implemented | Entering a new age grants a melee unit, a ranged unit and a siege unit in your capital. They cost no upkeep. | Military |
-| **The Printers' Charter** | uncommon | implemented | Opens Printing: +1 trade route, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | Civic |
+| **The Printers' Charter** | uncommon | implemented | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | Civic |
 | **The Round City** | uncommon | implemented | +1% production and culture for every two citizens in your capital. | Civic |
 | **The Royal Charter Commission** | uncommon | implemented | Goal: complete a charter technology. Reward: a great scholar and 100 culture. | Wildcard |
 | **The Translation Movement** | uncommon | implemented | Technologies of an age before your newest cost you a third less research. | Civic |

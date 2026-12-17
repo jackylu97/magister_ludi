@@ -181,7 +181,7 @@ describe('the register', () => {
         amount: 2,
       },
     ]);
-    expect(techDef('printing').effects).toEqual([{ kind: 'routeRider', extra: 1 }]);
+    expect(techDef('printing').effects).toEqual([{ kind: 'routeRider', extra: 2 }]);
   });
 
   it('gives each new row a size and never a figure, and the Mouseion its premium', () => {
@@ -376,14 +376,14 @@ describe('what each building does', () => {
     expect(from(far, press)).toEqual([]);
   });
 
-  it('Printing: one more trade route, from the technology itself', () => {
+  it('Printing: two more trade routes, from the technology itself', () => {
     const state = bench();
     town(state, 0, 4, 5);
     const printed = () => explainRouteSlots(state, 0).filter((line) => line.source.includes('Printing'));
     expect(printed()).toEqual([]);
     learn(state, 0, 'printing');
     expect(printed()).toHaveLength(1);
-    expect(printed()[0]!.slots).toBe(1);
+    expect(printed()[0]!.slots).toBe(2);
   });
 
   it('Tophane: soldiers raised in its town start four stronger, and it raises them fifty percent faster', () => {
@@ -441,6 +441,6 @@ describe('the words', () => {
   });
 
   it('says Printing’s trade route beside the press', () => {
-    expect(said('thePrintersCharter')).toContain('with Printing, +1 trade route');
+    expect(said('thePrintersCharter')).toContain('with Printing, +2 trade routes');
   });
 });

@@ -193,7 +193,7 @@ describe('the purchase-with-gold moment', () => {
           [...text.matchAll(new RegExp(`\\b${needle}\\(state, `, 'g'))].map(() => path.split('/').pop()!),
         )
         .sort();
-    expect(callers('buyWithGold')).toEqual(['cities.ts', 'commands.ts', 'greatPeople.ts', 'greatWork.ts', 'purchase.ts', 'religion.ts']);
+    expect(callers('buyWithGold')).toEqual(['cities.ts', 'commands.ts', 'greatPeople.ts', 'greatWork.ts', 'purchase.ts', 'religion.ts', 'tech.ts']);
     expect(callers('spendGold')).toEqual(['purchase.ts', 'state.ts']);
     expect(body(sim, 'purchase.ts', 'contributeAt')).toContain('spendGold(state, player, offer.spend)');
     expect(body(sim, 'purchase.ts', 'contributeAt')).not.toContain('buyWithGold');

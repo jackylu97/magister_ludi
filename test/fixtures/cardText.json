@@ -3843,8 +3843,8 @@
     "text": "Printing lets you build the Aldine Press: +1 culture per technology you know"
    },
    {
-    "raw": "with [[tech:printing|Printing]], +1 trade route",
-    "text": "with Printing, +1 trade route"
+    "raw": "with [[tech:printing|Printing]], +2 trade routes",
+    "text": "with Printing, +2 trade routes"
    }
   ],
   "theGunfoundersCharter": [

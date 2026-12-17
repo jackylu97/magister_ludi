@@ -20,6 +20,7 @@ import {
   effectsOf,
   footprintsOf,
   meterAuditPosition,
+  commerceCountsAuditPosition,
   pairedWorkAuditPosition,
   shapeOf,
   stampOfTheSim,
@@ -47,6 +48,7 @@ export function auditPositions(snapshots: readonly string[]): GameState[] {
   positions.push(meterAuditPosition());
   positions.push(amplifierAuditPosition());
   positions.push(pairedWorkAuditPosition());
+  positions.push(commerceCountsAuditPosition());
   return positions;
 }
 

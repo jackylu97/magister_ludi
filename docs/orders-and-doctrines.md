@@ -714,7 +714,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Mechanists' Charter | 2 | ◆ | S | Opens Mechanics: catapults gain +1 range, and your archer line may move after it shoots. |
 | The Translation Movement | 2 | ◆ | S | Technologies of an age before your newest cost you a third less research. |
 | The Paper-Makers' Charter | 2 | ● | S | Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy. |
-| The Printers' Charter | 2 | ◆ | S | Opens Printing: +1 trade route, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. |
+| The Printers' Charter | 2 | ◆ | S | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. |
 | The Latin Quarter | 2 | ◆ | S | Hexes on or beside an Academy gain +2 science and +1 culture. |
 | The Charter Rolls | 1 | ◆ | S | Your drafts contain an additional charter if one is available. |
 | The Royal Charter Commission | 2 | ◆ | S | Goal: complete a charter technology. Reward: a great scholar and 100 culture. |
