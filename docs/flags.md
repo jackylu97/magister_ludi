@@ -5241,3 +5241,21 @@ The user on the pass: *"wow these are great, i like all of the towns cards. How 
   - A second copy of a gold building stays if the Doctrine is lost or the town is captured.
 - The workbench notes are built: The Founders' Schools, The Founding Furrow, The Hearth Fire and The Oikists left the small set; The Seed Grain reads "Towns you found start with 3 extra hexes."; Printing gives +2 trade routes (the technology row, so the full decks too); The Republic of Letters is shared with Commerce.
 
+### Late payoffs for the town build (2026-12-17)
+
+The user: *"the town build needs a payoff for the later tiers, could you generate some ideas?"* Then, on Claude's seven ideas: *"Provincial assemblies is great. municipal charters great. Free imperial cities is great, maybe that should be a doctrine. Parilia sounds good on ppaer, but i think large empires will be struggling with happiness, maybe something to ease the happiness burden of a large empire (that a small empire can't take advantage of) would be better. Dodecapolis great. Imperial capital great. Colonial Charters is great, let's add these into the workbench."*
+
+In the Deck Workbench as proposed cards (`scripts/deck-workbench/atlas/proposed.json`). None is in the game.
+
+| Card | Tier, rarity | Text | State |
+|---|---|---|---|
+| The Provincial Assemblies | 3, uncommon | Every town gains +1 science and +1 culture for every two towns you hold. | accepted |
+| The Municipal Charters | 4, rare | Each of your towns counts as two towns for your cards. | accepted |
+| Commission: The Dodecapolis | 3, uncommon | Goal: hold ten towns. Reward: every town gains +3 food, +3 production and +3 culture. | accepted |
+| The Imperial Capital | 4, uncommon | Your capital gains +4% to every yield for each town you hold. | accepted |
+| The Colonial Charters | 3, rare | Towns you found start with each public work your capital holds. | accepted |
+| The Free Imperial Cities | Doctrine, Tier III (Claude's choice of tier) | Your towns of ten or more citizens cost no authority. | accepted as a Doctrine |
+| The Roman Peace | 3, uncommon | While you hold eight or more towns, each of your towns gives +1 happiness. | Claude's answer to the note on The Parilia; not ruled |
+
+The Parilia (founding a town gives each of your other towns a citizen) is dropped.
+
