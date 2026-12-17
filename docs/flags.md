@@ -5316,3 +5316,10 @@ Nothing here is built. The game changes wait for the user's word.
 - Rule to build on the user's word: a unique improvement is one in each town. Terraces are the open case (no limit today; they need a hill beside a mountain).
 - The Harbour is a public work in the food category today. The user wants it to be a gold building and not a public work, as the Lighthouse is. Waits for the user's word.
 
+The user, next: *"let's keep it as no limit for now, maybe that will be broken but who knows. yeah bread and water change is great, you can change the name. Let's make the capital's example stronger, bump to 50% faster. What is the road/public works build missing?"*
+
+- Terraces keep no limit for each town.
+- Commission: Bread and Water becomes Commission: Marble for Brick (the name and the goal of 10 are Claude's): goal, hold 10 public works; reward, each public work gives its town +2 culture.
+- The Capital's Example rises from 25% to 50%.
+- All three wait in the workbench with the rest. Nothing is built.
+
