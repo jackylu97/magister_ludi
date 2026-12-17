@@ -820,6 +820,21 @@ export function isTendedWork(id: ImprovementId): boolean {
   return improvementDef(id).tended === true;
 }
 
+/**
+ * Does this improvement improve any resource it stands on?
+ *
+ * Two kinds do: a great person's work (the user, 2026-08-27) and a unique
+ * improvement (the user, 2026-12-16: "unique improvements built on a resource
+ * improves it. that way, a terrace built on top of unrevealed iron also
+ * improves it"). `openedResource` (`cities.ts`) reads this to give access, and
+ * `improvementError` (`improvements.ts`) reads it to allow the build on a
+ * resource hex. The reveal rule is not changed: an empire that cannot name the
+ * resource still gets nothing from it until it learns the technology.
+ */
+export function improvesAnyResource(id: ImprovementId): boolean {
+  return isGreatPersonWork(id) || isUniqueImprovement(id);
+}
+
 /** A restricted work counts for unique-improvement Orders whenever its tile is intact. */
 export function isUniqueImprovement(id: ImprovementId): boolean {
   const def = improvementDef(id);

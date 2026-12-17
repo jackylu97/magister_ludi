@@ -5109,3 +5109,37 @@ Built, with Claude's choices marked:
 - **The best cards of an age:** the three that paid the most in the age that ended, on the age plate. An age starts for an empire when that empire enters it.
 - **Limits:** a card that raises an occasion's own payout by a percentage has no record of its own, and a belief or a wonder that pays once has no card in the show.
 
+### A unique improvement improves the resource it stands on (2026-12-16, night)
+
+The user, while we discussed the Commerce Doctrines: *"lets add a rule: unique improvements built on a resource improves it. that way, a terrace built on top of unrevealed iron also improves it. Let's include that in the unique improvements entry in the compendium."*
+
+Built:
+
+- A unique improvement (one that a leader, a card or a charter technology opens) gives access to the resource under it, as a great person's work does. The test is `improvesAnyResource` (`src/sim/improvementData.ts`), read by `openedResource` and by `improvementError`.
+- A resource hex no longer refuses a unique improvement. A waystation can stand on a luxury hex.
+- The Compendium page "Unique improvements" states the rule.
+
+Claude's readings:
+
+- The reveal rule stays. A terrace on iron gives no iron until its owner learns the technology that names iron. On that day the iron is open, and no mine is needed.
+- The hex pays the unique improvement's own yields and the resource's yields. It does not gain the yields of the mine or the plantation that was not built.
+
+### Commerce Doctrines: the user's test, and what is agreed so far (2026-12-16, night)
+
+Nothing here is built. The user asked for suggestions to refresh the Commerce Doctrines for the new builds.
+
+The test, in the user's words: *"they should be powerful enough that you build your game around them... a perfect doctine is something that is somewhat strong and applies to many of the builds or its fairly strong but requires the player to invest/play into them, or its something that allows the player to break the rules and find interesting combos."*
+
+On the second set of Tier I suggestions: *"these tier 1 cards sound so fun but also sound so broken. this is the right direction but maybe too strong. these feel like the power level of a tier 4 doctrine"*. On the third set: *"the trapezitai was probably fine as it was. i like the others."*
+
+Tier I as it stands after the user's words:
+
+| Doctrine | Text | State |
+|---|---|---|
+| The Karum of Kanesh (takes the place of The Delian League) | For every three trading posts you hold, you may run one more trade route. | liked |
+| The Apoikia | Your other towns gain +100% production toward gold buildings your capital holds. | liked |
+| The Trapezitai (new) | You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first. | liked at this size |
+| The Laurion Leases | Improved luxury hexes gain +1 gold, and every bonus your cards give to Markets or gold buildings. | the user's own version, with Claude's +1 gold floor: *"i like that!"* |
+
+Open: The Livery Halls (gold buildings provide +2 culture) at tier 1 to feed The Laurion Leases; the strong versions as Tier IV Doctrines; Tiers II to IV.
+

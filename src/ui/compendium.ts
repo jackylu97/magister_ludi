@@ -1196,7 +1196,7 @@ const IMPROVEMENT_KINDS: readonly { page: string; name: string; has: (id: Improv
     page: IMPROVEMENT_KIND_PAGES.uniqueImprovement,
     name: 'Unique improvements',
     has: isUniqueImprovement,
-    rule: 'A unique improvement is one that a leader, a card or a charter technology opens. A card that says "unique improvement" means these.',
+    rule: 'A unique improvement is one that a leader, a card or a charter technology opens. A card that says "unique improvement" means these. A unique improvement built on a resource improves that resource, as the resource’s own improvement would.',
   },
 ];
 

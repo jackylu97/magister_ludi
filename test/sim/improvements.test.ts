@@ -8,6 +8,7 @@ import {
   assignCitizens,
   foundCityAt,
   hasResource,
+  openedResource,
 } from '../../src/sim/cities';
 import {
   explainTileYield,
@@ -39,6 +40,7 @@ import {
   improvementDef,
   improvementForResource,
   improvementYield,
+  improvesAnyResource,
   isCardOpenedWork,
   isApostleWork,
   isGreatPersonWork,
@@ -852,6 +854,9 @@ describe('buildImprovement', () => {
           // refused it one rung earlier, by the symmetric clause in
           // `improvementError` that keeps the two halves of the table apart.
           if (improvementDef(other).greatPerson !== undefined) continue;
+            // A unique improvement improves the resource it stands on
+            // (2026-12-16), so the resource does not refuse it.
+            if (improvesAnyResource(other)) continue;
             // Nor does a row **one figure alone may lay** (batch L8): this
             // bench's worker sits under no figure, so it is refused one rung
             // later by `improvementLeaderError` — a different (and correct)
@@ -1170,11 +1175,11 @@ describe('buildImprovement', () => {
       expect(improvementGroundError(state, 0, tile, 'mine')).toBe(
         'A mine cannot be built in forest',
       );
-      // The ruling, literally: one spade row survives the filter here.
+      // The ruling, literally: one spade row survives the filter here. A
+      // unique improvement is apart from it, because it improves the resource
+      // it stands on (2026-12-16) and the silk does not refuse it.
       const offered = IMPROVEMENT_IDS.filter(
-        (id) =>
-          improvementDef(id).greatPerson === undefined &&
-          improvementGroundError(state, 0, tile, id) === null,
+        (id) => !improvesAnyResource(id) && improvementGroundError(state, 0, tile, id) === null,
       );
       expect(offered).toEqual(['plantation']);
     });
@@ -2853,6 +2858,41 @@ describe('the works pay instantly', () => {
     raider.movesLeft = 2;
     expect(applyCommand(state, { type: 'pillage', playerId: 0, unitId: raider.id }).ok).toBe(true);
     expect(at(state, 8, 8).improvement).toBeUndefined();
+  });
+});
+
+describe('a unique improvement improves the resource it stands on', () => {
+  /** A hex of the capital's ground with iron in it, and the hex itself. */
+  function ironHex(state: GameState): Tile {
+    const tile = at(state, 5, 4);
+    tile.resource = 'iron';
+    tile.feature = 'forest';
+    return tile;
+  }
+
+  it('gives access to iron under a waystation once the empire can name iron', () => {
+    const { state } = workerState();
+    const tile = ironHex(state);
+    raiseImprovement(tile, 'waystation', state.turn);
+    const player = state.players[0]!;
+    player.techsResearched = player.techsResearched.filter((tech) => tech !== 'bronzePanoply');
+    bumpRevision(state);
+    // Not revealed: the empire gets nothing from it, as with any improvement.
+    expect(openedResource(state, tile, 0)).toBeNull();
+    revealIron(state);
+    expect(openedResource(state, tile, 0)).toEqual({ id: 'iron', via: 'improvement', improvement: 'waystation' });
+    expect(hasResource(state, 0, 'iron')).toBe(true);
+  });
+
+  it('does not refuse a unique improvement on a revealed resource hex, and still refuses a plain one', () => {
+    const { state } = workerState();
+    const tile = ironHex(state);
+    revealIron(state);
+    expect(improvesAnyResource('waystation')).toBe(true);
+    expect(improvesAnyResource('farm')).toBe(false);
+    const wants = /Iron wants a/;
+    expect(improvementGroundError(state, 0, tile, 'waystation') ?? '').not.toMatch(wants);
+    expect(improvementGroundError(state, 0, tile, 'lumbermill') ?? '').toMatch(wants);
   });
 });
 

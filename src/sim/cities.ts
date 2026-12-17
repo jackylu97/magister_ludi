@@ -114,6 +114,7 @@ import {
   improvementCountsAs,
   improvementDef,
   improvementForResource,
+  improvesAnyResource,
   isGreatPersonWork,
 } from './improvementData';
 import {
@@ -498,7 +499,11 @@ export function openedResource(
   // anyway. That falls out for free: `explainTileYield` reads the improvement
   // standing on the tile, and the one standing there is the work.
   const on = tile.improvement;
-  if (on !== undefined && isGreatPersonWork(on)) {
+  //
+  // **A unique improvement does the same** (the user, 2026-12-16), so the
+  // question is `improvesAnyResource`. A terrace laid on iron that nobody
+  // could see opens the iron on the day its owner learns the word for it.
+  if (on !== undefined && improvesAnyResource(on)) {
     return { id, via: 'improvement', improvement: on };
   }
 

@@ -93,7 +93,7 @@ import {
 import {
   IMPROVEMENT_IDS,
   isApostleWork,
-  isGreatPersonWork,
+  improvesAnyResource,
   type ImprovementId,
   type WorkFamily,
   chopDef,
@@ -584,7 +584,9 @@ export function improvementGroundError(
   // It is not a trap door: an improvement *replaces* whatever stands on the tile
   // (see `buildImprovementAt`), so a farm laid over an unrevealed seam is
   // recoverable the day the seam is named.
-  if (!isGreatPersonWork(improvementId) && !marking && tile.resource !== undefined) {
+  // A unique improvement is exempt for the same reason (2026-12-16): it
+  // improves the resource it stands on (`improvesAnyResource`).
+  if (!improvesAnyResource(improvementId) && !marking && tile.resource !== undefined) {
     const owningPlayer = playerById(state, ownerId);
     const wanted = improvementForResource(tile.resource);
     if (

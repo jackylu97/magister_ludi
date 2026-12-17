@@ -1559,7 +1559,9 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   and gold break this deliberately in Æra III. Most luxuries have two tiers, the
   second gated on `fromAge: 3`; a locked tier is still shown.
 - **Access is `openedResource`**, four clauses in precedence: the reveal tech
-  (which binds improvement, city AND yield), a great person's work, the
+  (which binds improvement, city AND yield), a great person's work or a
+  unique improvement (`improvesAnyResource`; either one improves whatever
+  resource it stands on, and a resource hex does not refuse it), the
   improvement, then a city on the seam. A resource pays only an empire that can
   name it.
 - **A road abroad lends no luxury** since batch TT1. The Silk Road's loan, its
