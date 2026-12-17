@@ -5083,3 +5083,10 @@ Claude's plan, not yet confirmed by the user:
 - A card that only changes combat or a rule shows no total.
 - The best cards of an age are the three with the most yields paid in that age, the six yields added as equals.
 
+## Workbench notes of 2026-12-16, evening
+
+The user: *"i added edits to the workbench, please fold them in. just 1 cut which affects the game, the others are just organizing within the workbench"*
+
+- **The Patent Trade** ("Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows."): cut from the small set. The full game keeps it.
+- The Salt Road, The Convoy Season, The Monsoon Fleets and The Merchants' Inns: *"this goes with the trading posts build"*. The plan's table now names that build for the four, and the Workbench shows it.
+

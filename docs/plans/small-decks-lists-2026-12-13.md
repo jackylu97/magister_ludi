@@ -551,7 +551,6 @@ Builds: schools, Academies, charters and empire buildings, the foundry.
 | Commerce and Devotion | **Pilgrim Markets** | 2 | uncommon | Trade routes to or from a town that follows your religion gain +3 gold and +3 faith. |
 | Commerce and Devotion | **The Tithe** | 2 | rare | Towns with a Temple gain gold equal to 25% of their faith. |
 | Commerce and Scientific | **The University Roads** | 2 | common | Your trade routes pay their origin +1 science for every four citizens of the origin. |
-| Commerce and Scientific | **The Patent Trade** | 1 | uncommon | Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows. |
 | Commerce and Scientific | **The Exchange of Discoveries** | 1 | uncommon | Mines and quarries on a resource gain +2 science. |
 | Commerce and Scientific | **The Royal Patents** | 3 | uncommon | Researching a technology grants 100 gold for each age you have reached. |
 | Commerce and Magisterial | **The Patrons' Quarter** | 2 | uncommon | Great-person works gain +2 production and +2 culture for each gold building in their town. |
@@ -899,19 +898,19 @@ The user after a playtest: "in age 2, there are probably too many percentage bas
 
 **New tier 2 cards (12):**
 
-| Card | Deck | Rarity | Text |
-|---|---|---|---|
-| The Salt Road | Commerce | common | Your trade routes pay their origin +3 food and +2 production. |
-| The Convoy Season | Commerce | uncommon | Your trade routes pay +1 gold for every two trade routes you run. (First built as "+1 gold and +1 culture for each trade route you run"; the user slowed it on 2026-12-15 after 30 bot games, where it paid 3,000 to 24,000 yield a turn in 7 of the 8 seats that held it.) |
-| The Monsoon Fleets | Commerce | common | Your sea trade routes pay +3 gold and +3 science. |
-| The Merchants' Inns | Commerce | uncommon | Your trade routes to a town that holds your trading post pay +3 gold, and pay their origin +3 production. |
-| The Phalerae | Dominion | uncommon | Each time one of your units earns a rank, gain science and culture equal to four times its strength. |
-| The Waystations | Expansionist | common | Towns joined to your capital by road gain +2 production and +2 gold. |
-| The Harvest Homes | Expansionist | uncommon | When a town grows, it gains culture equal to three times its new population. |
-| The Parish Schools | Devotion | common | Devout towns gain +3 science and +3 culture. |
-| The Holy Days | Devotion and Magisterial | common | Towns keeping a rite gain +3 culture and +1 happiness. |
-| The Copyists | Scientific | common | Towns with a Library gain +3 culture. |
-| The Dedication Games | Magisterial | common | Completing a wonder grants culture equal to five turns of your culture. |
-| The Tax Rolls | generic | common | Each town gains +1 gold for every three citizens. |
+| Card | Deck | Rarity | Text | Build |
+|---|---|---|---|---|
+| The Salt Road | Commerce | common | Your trade routes pay their origin +3 food and +2 production. | trading posts |
+| The Convoy Season | Commerce | uncommon | Your trade routes pay +1 gold for every two trade routes you run. (First built as "+1 gold and +1 culture for each trade route you run"; the user slowed it on 2026-12-15 after 30 bot games, where it paid 3,000 to 24,000 yield a turn in 7 of the 8 seats that held it.) | trading posts |
+| The Monsoon Fleets | Commerce | common | Your sea trade routes pay +3 gold and +3 science. | trading posts |
+| The Merchants' Inns | Commerce | uncommon | Your trade routes to a town that holds your trading post pay +3 gold, and pay their origin +3 production. | trading posts |
+| The Phalerae | Dominion | uncommon | Each time one of your units earns a rank, gain science and culture equal to four times its strength. | |
+| The Waystations | Expansionist | common | Towns joined to your capital by road gain +2 production and +2 gold. | |
+| The Harvest Homes | Expansionist | uncommon | When a town grows, it gains culture equal to three times its new population. | |
+| The Parish Schools | Devotion | common | Devout towns gain +3 science and +3 culture. | |
+| The Holy Days | Devotion and Magisterial | common | Towns keeping a rite gain +3 culture and +1 happiness. | |
+| The Copyists | Scientific | common | Towns with a Library gain +3 culture. | |
+| The Dedication Games | Magisterial | common | Completing a wonder grants culture equal to five turns of your culture. | |
+| The Tax Rolls | generic | common | Each town gains +1 gold for every three citizens. | |
 
 The user dropped three route cards proposed for tiers 0 and 1 ("trade routes come in age 2, so they should appear in tier 2"), and set the numbers of The Salt Road and The Merchants' Inns. Two of the user's texts pay production from a Commerce card, which the user chose over the earlier rule.
