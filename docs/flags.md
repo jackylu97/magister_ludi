@@ -5183,3 +5183,5 @@ The user, next: *"i like that version of casa. Haciendas is good. forbidden silk
 | The Forbidden Silks | II | You keep the happiness and the bonus of luxuries you trade away. A traded copy is still traded: you do not get a second copy to trade. | the user's reading |
 | The Year and a Day | III | Gain science and culture equal to 15% of your gold income. | the user's text; the name may change |
 
+The user, next: *"new name is fine. Delegate the build to a subagent."* So The Year and a Day takes the name **The Bardi and Peruzzi**, and the build of the Commerce Doctrines goes to a subagent. The build list is `docs/plans/commerce-doctrines-build-2026-12-16.md`. Two readings by Claude that the user did not object to: The Grand Canal gives its food to the destination town, and The Opera del Duomo loses its penalty.
+
