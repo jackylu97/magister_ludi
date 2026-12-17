@@ -1200,6 +1200,16 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     `EarnedTriumph.worldAge`, and `earnedTriumphPays` is the one formula that
     `explainRenown`, the Triumph diff and the census scroll read.
 
+### One-time payouts: the record, the tally and the show
+
+- **The record.** Each one-time payout of a card is written on its seat's list, `PlayerStatecraft.payouts` (`src/sim/cardPayouts.ts`): the card, the yield, the amount that was banked, the hex of the occasion, and the town for food and production. Each record has a number that only grows (`seq`). `payWindfallGrants` and `payDuePayments` are the two writers, through `logCardPayout`. The list keeps the current turn only: `pruneCardPayouts` runs once a turn at the head of the `collectYields` phase.
+- **What a payout finished.** A payout is `fresh` until its bucket is next settled. The four `settle…Windfall` functions call `settleCardPayouts`, which writes what the settlement finished on the last fresh payout into that bucket: the front of a town's queue, a technology, a draft or a citizen.
+- **The tally.** `PlayerStatecraft.grantTallies` holds what each card has paid on occasions, for the whole game. It is apart from `yieldTallies`, which the score reads. `explainCardPaid` adds the two. A seated card on the Council screen shows this total under the pointer ("Paid this game").
+- **The ages.** `markAgeTally` writes both tallies down when an empire enters an age (`PlayerStatecraft.ageTallies`). `explainAgePaid` is the difference between two of them. The age plate names the three cards that paid the most in the age that ended, the six yields added as equals.
+- **The show.** `src/ui/payoutShow.ts` draws: a copy of the card face at the place of the event counts the payout up, the yield's marks fly to the bank or the town, and a plate says what was finished and which card did it. `src/ui/payoutNews.ts` decides what to draw from the record: at once after the player's own order, and all together at the start of the player's turn (the three largest as cards, the rest as one line). The camera goes to the first town where something was finished. `?payouts` in the address adds a panel of made-up payouts for tuning.
+- **Limits.** A card that scales an occasion's own figure by a percentage has no record of its own. A belief or a wonder that pays once is counted in the "more" line and has no card in the show.
+
+
 ## Religion and the clergy
 
 Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**

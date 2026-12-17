@@ -769,7 +769,11 @@ import {
 // (`TradeRoute.hexes`, the user's ruling of 2026-12-16, `docs/flags.md`), and
 // the Commerce notes of that date change the small set and the Shrine. A v281
 // log replays to different yields and bot choices. Nothing is migrated.
-export const SCHEMA_VERSION = 282;
+// Version 283: each one-time payout of a card is recorded for the screen and
+// added to a lifetime tally, and both tallies are written down at each new age
+// (`cardPayouts.ts`, the user's ruling of 2026-12-16, `docs/flags.md`). The
+// new fields are on `PlayerStatecraft`. Nothing is migrated.
+export const SCHEMA_VERSION = 283;
 
 /**
  * One effect that expires on a city or a unit

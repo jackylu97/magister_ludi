@@ -1,3 +1,4 @@
+import { logCardPayout, markAgeTally } from '../../src/sim/cardPayouts';
 import { milestoneUiState } from './milestoneHelpers';
 import { openMilestoneAge } from '../../src/sim/wagerMilestones';
 /**
@@ -54,6 +55,25 @@ describe('the age plate, as data', () => {
     expect(agePlateLine(state, 3)).toBe(
       `The Age of ${AGE_NAMES[2]} closes. The Age of ${AGE_NAMES[3]} opens, and its wager is dealt.`,
     );
+  });
+
+  it('names the three cards that paid the most in the age that ended', () => {
+    const state = bench();
+    const player = state.players[0]!;
+    // Paid before age 1 ended and age 2 was entered.
+    logCardPayout(state, player, { card: 'theRansoms', yield: 'gold', amount: 40 });
+    logCardPayout(state, player, { card: 'theThankOfferings', yield: 'faith', amount: 90.4 });
+    logCardPayout(state, player, { card: 'illuminatedTreatises', yield: 'culture', amount: 12 });
+    logCardPayout(state, player, { card: 'theRoyalWorkshops', yield: 'production', amount: 5 });
+    markAgeTally(player, 2);
+    // Paid in age 2: not part of age 1.
+    logCardPayout(state, player, { card: 'theRoyalWorkshops', yield: 'production', amount: 500 });
+    const plate = agePlateReading(state, 0, 2);
+    expect(plate.best.map((card) => card.name)).toEqual(['The Thank-Offerings', 'The Ransoms', 'Illuminated Treatises']);
+    expect(plate.best[0]!.figures).toEqual([{ voice: 'faith', amount: 90 }]);
+    expect(plate.best[0]!.text).toBe('When a town grows, gain 8 faith.');
+    // The opening plate has no age behind it.
+    expect(agePlateReading(state, 0, 1).best).toEqual([]);
   });
 
   it('reads every deed off the reading seat, and puts no figure inside a sentence', () => {

@@ -162,7 +162,7 @@ import { element } from './dom';
 import { draftGlance } from './empireDrawer';
 import { createModalShell } from './modalShell';
 import { wantsMotion } from './motion';
-import { type CardLive, doctrineLive, governmentLive, seatedOrderLive, stagedLive } from './orderLive';
+import { type CardLive, doctrineLive, governmentLive, paidBandNode, seatedOrderLive, stagedLive } from './orderLive';
 import {
   type OrderFacePlate,
   type OrderFaceState,
@@ -1279,6 +1279,10 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
         if (compact !== null) face.dataset.compact = compact;
         if (screenLayout.form === 'large') face.dataset.large = 'true';
         button.append(face);
+        // What the card has paid this game, shown while the pointer or the
+        // keyboard is on the chair. A staged card has paid nothing yet.
+        const paidBand = filled.staged ? null : paidBandNode(state, seat, id);
+        if (paidBand !== null) button.append(paidBand);
         button.dataset.preview = 'chair';
         button.dataset.card = id;
         previewStates.set(id, faceState);

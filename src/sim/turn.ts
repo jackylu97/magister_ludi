@@ -119,6 +119,7 @@ import {
 } from "./cities";
 import { collectYields } from "./yields/empire";
 import { recordDeckTally } from "./ledgerFold";
+import { pruneCardPayouts } from "./cardPayouts";
 import {
   type CombatOutcome,
   type SiegeReport,
@@ -696,6 +697,8 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     // the readings to take it in the middle of the banks (`ledgerFold.ts`).
     run: (state, report) => {
       recordDeckTally(state);
+      // The one-time payouts of earlier turns leave the list here (`cardPayouts.ts`).
+      pruneCardPayouts(state);
       collectYields(state, report);
     },
   },

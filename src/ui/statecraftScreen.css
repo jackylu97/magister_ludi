@@ -1770,3 +1770,75 @@
     animation: none;
   }
 }
+
+/* --- what a seated card has paid this game ------------------------------------
+   A band over the head of the card, shown while the pointer or the keyboard is
+   on the chair (`paidBandNode`, `orderLive.ts`). Lapis with a gilt edge, so it
+   reads as a note about the card and not as part of its face. */
+.orders-paid {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 72%;
+  max-width: 108%;
+  box-sizing: border-box;
+  padding: 5px 12px 6px;
+  border: 1px solid var(--gilt);
+  border-radius: 4px;
+  background: var(--deep-lapis);
+  box-shadow: 0 6px 14px rgba(29, 26, 32, 0.4);
+  color: var(--parchment);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity 120ms ease-out, transform 160ms ease-out;
+}
+
+.orders-seat {
+  position: relative;
+}
+
+.orders-seat:hover .orders-paid,
+.orders-seat:focus-visible .orders-paid {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.orders-paid-label {
+  color: var(--y-gold-lit, #e9c877);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui-small, 12px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.orders-paid-figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 10px;
+  font-family: var(--face-num);
+  font-size: var(--scale-1, 15px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.orders-paid-fig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orders-paid {
+    transform: translate(-50%, 0);
+    transition: none;
+  }
+}

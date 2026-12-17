@@ -141,6 +141,7 @@ import {
 import { type Rng, nextFloat } from '../rng';
 import { economyStamp, slateMemo, slateShadow } from '../slate';
 import { connectedCityIds } from '../roads';
+import { logCardPayout } from '../cardPayouts';
 // Commerce batch T5, feature D: the deal register is a leaf
 // (`deals.ts`), so its two readings come straight from it with no cycle.
 import { activeDealCount, dealPartnerSeats, lentCopyCount } from '../deals';
@@ -12691,10 +12692,12 @@ export function payDuePayments(state: GameState): void {
         kept.push(entry);
         continue;
       }
-      if (entry.yield === 'gold') player.gold += wagerIncome(state, player.id, 'faithGold', entry.amount);
-      else if (entry.yield === 'science') player.sciencePool += wagerIncome(state, player.id, 'scienceCulture', entry.amount);
-      else if (entry.yield === 'culture') player.culturePool += wagerIncome(state, player.id, 'scienceCulture', entry.amount);
-      else player.faithPool += wagerIncome(state, player.id, 'faithGold', entry.amount);
+      const banked = wagerIncome(state, player.id, entry.yield === 'gold' || entry.yield === 'faith' ? 'faithGold' : 'scienceCulture', entry.amount);
+      if (entry.yield === 'gold') player.gold += banked;
+      else if (entry.yield === 'science') player.sciencePool += banked;
+      else if (entry.yield === 'culture') player.culturePool += banked;
+      else player.faithPool += banked;
+      logCardPayout(state, player, { card: entry.card, yield: entry.yield, amount: banked });
       bumpEconomy(state);
     }
     if (kept.length === 0) delete player.duePayments;
@@ -12807,12 +12810,15 @@ export function payWindfallGrants(
         totals.push(entry);
       }
       entry.yields[grant.yield] = (entry.yields[grant.yield] ?? 0) + grant.amount;
-    } else if (grant.yield === 'gold') player.gold += wagerIncome(state, player.id, 'faithGold', grant.amount);
-    else if (grant.yield === 'science') player.sciencePool += wagerIncome(state, player.id, 'scienceCulture', grant.amount);
-    else if (grant.yield === 'culture') player.culturePool += wagerIncome(state, player.id, 'scienceCulture', grant.amount);
-    // The banks are a line of the meters too — see `collectYields` (batch M3).
-    else if (grant.yield === 'faith') player.faithPool += wagerIncome(state, player.id, 'faithGold', grant.amount);
-    else {
+    } else if (grant.yield === 'gold' || grant.yield === 'science' || grant.yield === 'culture' || grant.yield === 'faith') {
+      // The banks are a line of the meters too — see `collectYields` (batch M3).
+      const banked = wagerIncome(state, player.id, grant.yield === 'gold' || grant.yield === 'faith' ? 'faithGold' : 'scienceCulture', grant.amount);
+      if (grant.yield === 'gold') player.gold += banked;
+      else if (grant.yield === 'science') player.sciencePool += banked;
+      else if (grant.yield === 'culture') player.culturePool += banked;
+      else player.faithPool += banked;
+      logCardPayout(state, player, { card: grant.card, yield: grant.yield, amount: banked, at });
+    } else {
       // Where the food and the hammers land (Dominion batch D3 added three
       // places): every town, the capital, the nearest town a scope admits,
       // Spolia's Opus town, or by default the town nearest the occasion.
@@ -12828,6 +12834,7 @@ export function payWindfallGrants(
           const amount = grant.fromTownPopulation === true ? grant.amount * city.population : grant.amount;
           if (grant.yield === 'food') city.foodBasket += amount;
           else city.hammerBasket += amount;
+          logCardPayout(state, player, { card: grant.card, yield: grant.yield, amount, at: at ?? { col: city.col, row: city.row }, townId: city.id });
           if (!touched.includes(city)) touched.push(city);
         }
       }

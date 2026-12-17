@@ -42,6 +42,8 @@
  */
 
 import { type CardImpactLine, type CardImpactSheet } from '../sim/cardImpact';
+import { cardPaid } from '../sim/cardPayouts';
+import type { CityYields } from '../sim/cities';
 import { CITY_YIELD_KEYS, type CityYieldKey } from '../sim/resourceData';
 import type { GameState } from '../sim/state';
 import { playerById } from '../sim/state';
@@ -60,6 +62,7 @@ import { commissionCounters, commissionStanding } from './commissionGoal';
 import { METER_GLYPH, RENOWN_FIGURE_GLYPH, YIELD_GLYPH, signedFigure } from './figures';
 import { stampOfVoices } from './ledgerScreen';
 import type { FirstFigure, OrderFaceLive, OrderFacePlate, PlateFigure } from './orderFace';
+import { plateFigureNode } from './orderFace';
 import { scalerFace } from './scalerValue';
 import { splitYieldText } from './yieldMark';
 
@@ -195,11 +198,45 @@ export function tabletOfText(text: string): FirstFigure | null {
   return null;
 }
 
+/** A tally row as whole numbers. A one-time payout can be a fraction, and a figure on a card is not. */
+export function roundedPaid(paid: Readonly<CityYields>): CityYields {
+  const whole = { ...paid };
+  for (const key of CITY_YIELD_KEYS) whole[key] = Math.round(paid[key]);
+  return whole;
+}
+
+/**
+ * **The band a seated card shows under the pointer** (the user's ruling of
+ * 2026-12-16): "Paid this game" and what the card has paid in each yield, the
+ * yields of each turn and the one-time payouts together. Null for a card that
+ * has paid no yield, such as a combat card or a rule.
+ */
+export function paidBandNode(state: GameState, seat: number, card: string): HTMLElement | null {
+  const player = playerById(state, seat);
+  const paid = player ? cardPaid(player, card) : null;
+  if (paid === null) return null;
+  const whole = roundedPaid(paid);
+  const figures = CITY_YIELD_KEYS.filter((key) => whole[key] !== 0);
+  if (figures.length === 0) return null;
+  const band = document.createElement('span');
+  band.className = 'orders-paid';
+  const label = document.createElement('span');
+  label.className = 'orders-paid-label';
+  label.textContent = 'Paid this game';
+  const row = document.createElement('span');
+  row.className = 'orders-paid-figures';
+  for (const key of figures) row.append(plateFigureNode({ voice: key, amount: whole[key] }, 'orders-paid-fig'));
+  band.append(label, row);
+  return band;
+}
+
 /** What a card has paid so far on its occasions, from the lifetime tally, or null for nothing. */
 function paidSoFar(state: GameState, seat: number, card: string): string | null {
-  const row = playerById(state, seat)?.statecraft.yieldTallies?.find((entry) => entry.card === card);
-  if (row === undefined) return null;
-  const figures = stampFigures(stampOfVoices(row.paid));
+  const player = playerById(state, seat);
+  // The yields of each turn and the one-time payouts together (`cardPayouts.ts`).
+  const paid = player ? cardPaid(player, card) : null;
+  if (paid === null) return null;
+  const figures = stampFigures(stampOfVoices(roundedPaid(paid)));
   return figures.length === 0 ? null : stampText(figures);
 }
 

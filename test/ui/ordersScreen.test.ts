@@ -106,9 +106,9 @@ describe('what a card says it pays', () => {
     expect(scaler).toBeGreaterThan(commission);
     expect(stamp).toBeGreaterThan(scaler);
     expect(braceBody(LIVE, 'function orderLines(')).toContain("councilImpact(state, seat, { kind: 'order', id }, sheet)");
-    // A card that pays on an occasion says what it has paid so far, from the
-    // lifetime tally.
-    expect(LIVE).toContain('statecraft.yieldTallies?.find((entry) => entry.card === card)');
+    // A card that pays on an occasion says what it has paid so far: the yields
+    // of each turn and the one-time payouts together (`cardPayouts.ts`).
+    expect(braceBody(LIVE, 'function paidSoFar(')).toContain('cardPaid(player, card)');
   });
 });
 

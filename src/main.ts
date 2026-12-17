@@ -182,6 +182,7 @@ import { type EmpireDrawer, type GatedDoor, createEmpireDrawer, doorGate } from 
 import { type CommissionRail, createCommissionRail } from './ui/commissionRail';
 import { commissionCounters } from './ui/commissionGoal';
 import { mountPayoutDemo } from './ui/payoutDemo';
+import { type PayoutNews, createPayoutNews } from './ui/payoutNews';
 import { type ToastStack, createToastStack } from './ui/toasts';
 import { type StatecraftScreen, createStatecraftScreen } from './ui/statecraftScreen';
 import { type InPlayScreen, createInPlayScreen, inPlayDoorCount } from './ui/inPlayScreen';
@@ -1219,6 +1220,10 @@ let commissionRail: CommissionRail | null = null;
 const notificationLog: NotificationLog = createNotificationLog();
 let notifications: NotificationsPanel | null = null;
 let toasts: ToastStack | null = null;
+/** The show of one-time card payouts (`payoutNews.ts`). Built in `boot`. */
+let payoutNews: PayoutNews | null = null;
+/** How long the payouts of a new turn wait, so the turn card (`turnSplash.ts`) has left. */
+const TURN_CARD_MS = 1900;
 /**
  * The Triumph sheet, built in `boot`. A holder for `meterCards`' reason, plus
  * one of its own: `isInputBlocked` and `showLanding` are both declared above
@@ -4681,6 +4686,9 @@ async function boot(initial: Game | null): Promise<void> {
       if (command.playerId === controls.localPlayerId() && !result.greatPersonOfferRefreshed) {
         tutorial.note({ kind: 'command', command: command.type });
       }
+      // What the player's own order paid plays at once. What the end of the
+      // turn paid waits for the hand-over (`onTurnHandedOver`).
+      if (command.playerId === controls.localPlayerId() && command.type !== 'endTurn') payoutNews?.afterOrder();
       if (game.state.players[command.playerId]?.isHuman) {
         botTwin.invalidate();
         scheduleBotPreparation();
@@ -4883,6 +4891,8 @@ async function boot(initial: Game | null): Promise<void> {
     },
     onTurnHandedOver: (_turn, research) => {
       scheduleBotPreparation('turn');
+      // After the turn card has left, so the cards do not stand over it.
+      payoutNews?.afterHandOver(TURN_CARD_MS);
       // A discovery outranks the turn card: "your turn" happens every turn,
       // and a technology lands twenty times in a game. The upgrade tally rides
       // underneath it, because a warrior that quietly became a swordsman is
@@ -4984,7 +4994,21 @@ async function boot(initial: Game | null): Promise<void> {
   });
 
   gameDisposers.push(() => toasts?.clear());
-  // The payout show's demo panel, for judging the animation in the real game.
+  // **A card that pays once is shown paying** (`payoutNews.ts`): after the
+  // player's own order, and all together when the player's turn begins.
+  payoutNews = createPayoutNews({
+    state: () => game.state,
+    seat: () => controls.localPlayerId(),
+    project: (col, row) => renderer.projectCell?.(col, row) ?? null,
+    projectTown: (col, row) => renderer.projectCityBanner?.(col, row) ?? renderer.projectCell?.(col, row) ?? null,
+    panTo: (col, row) => renderer.panToCells?.([{ col, row }], true),
+  });
+  payoutNews.reset();
+  gameDisposers.push(() => {
+    payoutNews?.dispose();
+    payoutNews = null;
+  });
+  // The show's demo panel, for tuning the animation with made-up payouts.
   if (new URLSearchParams(location.search).has('payouts')) {
     const payoutDemo = mountPayoutDemo({
       towns: () => game.state.cities.filter((city) => city.ownerId === controls.localPlayerId()),

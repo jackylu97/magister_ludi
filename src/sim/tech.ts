@@ -1,3 +1,4 @@
+import { markAgeTally, settleCardPayouts } from './cardPayouts';
 import { GREAT_WORK } from './greatWorkData';
 import { greatWorkProjectError } from './greatWork';
 import { greatWorkOpen } from './greatWorkGate';
@@ -2338,6 +2339,9 @@ export function settleResearch(state: GameState, player: Player): ResearchComple
     // verb asks about and never a payout.
     awardOccasion(state, player.id, 'ageEntered');
     payWindfallGrants(state, player, windfallPayout(state, player.id, 'ageEntered', 0, 0));
+    // What every card has paid so far, written down under the new age, so the
+    // best cards of the age that just ended can be read (`cardPayouts.ts`).
+    markAgeTally(player, highestAge(player.techsResearched));
   }
   // Completion grants use the same path for ordinary research and windfalls.
   // The grant row decides whether a repeated technology can pay another bead.
@@ -2515,6 +2519,8 @@ export function settleResearchWindfall(
   player: Player,
 ): ResearchCompletion[] {
   const done = settleResearchQueue(state, player);
+  // The science a card paid has been settled (`cardPayouts.ts`).
+  settleCardPayouts(player, 'science', undefined, done.length === 0 ? null : { kind: 'tech', name: techDef(done[0]!.techId).name });
   if (done.length === 0) return done;
   for (const city of state.cities) {
     if (city.ownerId !== player.id) continue;

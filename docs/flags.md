@@ -5090,3 +5090,22 @@ The user: *"i added edits to the workbench, please fold them in. just 1 cut whic
 - **The Patent Trade** ("Your trade routes to other empires pay +2 gold for each technology you know that no empire you have met knows."): cut from the small set. The full game keeps it.
 - The Salt Road, The Convoy Season, The Monsoon Fleets and The Merchants' Inns: *"this goes with the trading posts build"*. The plan's table now names that build for the four, and the Workbench shows it.
 
+### The payout show goes into the game (2026-12-16, night)
+
+The user saw the mock-up and then the first in-game version (branch `payout-animation`).
+
+On the in-game version: *"'a payout finishes a build' should move the camera to the city. If multiple payouts occur, it should pan to the first one, but the animations should send yields in the direction of the other cities. "since your last turn" is not disappearing. Could you do a pass to beautify the popups? The blue popup for something being completed needs a bit of window dressing. Let's also make the animations a bit snappier, like 20% faster. The card disappearing feels slow, that can be like 60% faster. otherwise it looks solid"*
+
+On timing: *"I was imagining at the beginning of a turn, all the triggered events appear together, and then subsequent triggers during the turn play when triggered. Yes i agree with your running totals point, they should show on hover in the council i think."*
+
+Then: *"wow that feels really good. Could we add that to the game? you can proceed with your plan, add the tally into the game and the hover total first, than add the animations. Afterwards, add the best cards on the age screen."*
+
+Built, with Claude's choices marked:
+
+- **The tally.** The game already kept what each card pays each turn (`yieldTallies`). One-time payouts now have their own tally (`grantTallies`), and the Council shows the two added up under the pointer. Claude's choice: the two lists stay apart, because the score reads the first and its weights were set for it.
+- **The show.** It plays at once after the player's own order, and all together when the player's turn begins, after the turn card has left. At most three cards show at once, the largest first, and the rest are one line.
+- **What a payout finished** is said for a build, a technology, a draft and a new citizen. Claude's choice: the plate names the town and does not say how many turns were saved, because the game does not compute that figure.
+- **The camera** goes to the first town where a payout finished something. Claude's choice: it does not move for a payout that finished nothing.
+- **The best cards of an age:** the three that paid the most in the age that ended, on the age plate. An age starts for an empire when that empire enters it.
+- **Limits:** a card that raises an occasion's own payout by a percentage has no record of its own, and a belief or a wonder that pays once has no card in the show.
+

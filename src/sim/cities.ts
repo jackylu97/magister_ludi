@@ -1,3 +1,4 @@
+import { settleCardPayouts } from './cardPayouts';
 import { grantTechnologyChoice } from './researchOffers';
 import { foldEmpireRates } from './yields/empire';
 import { anyCardDef } from './statecraft/evaluator';
@@ -4811,6 +4812,9 @@ export function settleGrowthWindfall(
   city: City,
 ): GrowthCompletion | null {
   const done = settleGrowth(state, city);
+  // The food a card paid into this town has been settled (`cardPayouts.ts`).
+  const owner = playerById(state, city.ownerId);
+  if (owner) settleCardPayouts(owner, 'food', city.id, done ? { kind: 'citizen' } : null);
   if (!done) return null;
   // A growth **rider** can pay hammers (Granary Levies' ten), and Entry XVIII
   // says a one-time grant settles its bucket the instant it lands — so the
@@ -7229,6 +7233,10 @@ export function settleProductionWindfall(
   plan?: ProductionPlan,
 ): ProductionCompletion[] {
   const done = settleProductionQueue(state, city, plan);
+  // The production a card paid into this town has been settled: it finished
+  // the front of the queue or it did not (`cardPayouts.ts`).
+  const owner = playerById(state, city.ownerId);
+  if (owner) settleCardPayouts(owner, 'production', city.id, done.length === 0 ? null : { kind: 'build', name: done[0]!.name });
   // A completed building can change what a citizen is worth on a tile, so the
   // dots are re-seated before the panel next reads them — through the one
   // helper every mid-turn mutation goes through. See `refreshCityDerived`.

@@ -403,3 +403,89 @@
     flex-basis: 100%;
   }
 }
+
+/* --- the best cards of the age that ended ---------------------------------------
+   Under the deeds on the lapis page, and over Continue on the ribbon
+   (`bestCardsNode`). A small gilt heading, then each card's name over what it
+   paid, in a row. The yields' marks are drawn in the plate's paper, because
+   the yields' own inks are too dark for lapis. */
+.age-plate-best {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 2.2vh;
+}
+
+.age-plate-best-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--plate-gilt-lit);
+  font-family: var(--face-ui);
+  font-size: var(--age-label, 12px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.age-plate-best-heading::before,
+.age-plate-best-heading::after {
+  width: 28px;
+  height: 1px;
+  background: var(--plate-gilt);
+  opacity: 0.7;
+  content: '';
+}
+
+.age-plate-best-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px clamp(20px, 3vw, 44px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.age-plate-best-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--plate-paper);
+}
+
+.age-plate-best-name {
+  font-family: var(--face-name);
+  font-size: var(--age-value, 16px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.age-plate-best-figures {
+  display: flex;
+  gap: 10px;
+  color: rgba(247, 242, 225, 0.86);
+  font-family: var(--face-num);
+  font-size: var(--age-label, 13px);
+  font-variant-numeric: tabular-nums;
+}
+
+.age-plate-best-fig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.06em;
+}
+
+/* On the ribbon the block sits with the tally, at the right. */
+.age-plate--painted .age-plate-best {
+  align-items: flex-end;
+  margin-top: 8px;
+}
+
+.age-plate--painted .age-plate-best-list {
+  justify-content: flex-end;
+  gap: 6px calc(var(--plate-w) * 0.026);
+}

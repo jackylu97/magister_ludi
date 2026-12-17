@@ -1,0 +1,209 @@
+/**
+ * **The payout show, fed by the game** (`payoutShow.ts` draws, this decides
+ * what to draw).
+ *
+ * The rules write each one-time payout of a card on the seat's own list
+ * (`PlayerStatecraft.payouts`, `cardPayouts.ts`), with a number that only
+ * grows. This module remembers the last number it has shown for each seat and
+ * plays what is new, at two moments (the user's ruling of 2026-12-16):
+ *
+ *   - **after the player's own order**, at once: the card appears where the
+ *     order happened;
+ *   - **at the start of the player's turn**, all together: what the turn's
+ *     resolution paid, the three largest as cards and the rest as one line.
+ *
+ * If a payout finished something in a town, the camera goes to that town
+ * first. With several such towns it goes to the first, and the others' yields
+ * fly toward them, off the screen if needed.
+ *
+ * A card the game cannot draw as an Order face (a belief, a wonder) is counted
+ * in the "more" line and gets no card of its own.
+ */
+
+import type { CardPayout } from '../sim/cardPayouts';
+import type { CityYieldKey } from '../sim/resourceData';
+import { CITY_YIELD_KEYS } from '../sim/resourceData';
+import { type City, type GameState, cityById, playerById } from '../sim/state';
+import { type CardId, type OrderId, cardDef, isDoctrineId, isGovernmentId, isOrderId } from '../sim/statecraftData';
+import { type PayoutEvent, type PayoutPlace, type PayoutPoint, type PayoutShow, createPayoutShow } from './payoutShow';
+
+export interface PayoutNewsOptions {
+  state(): GameState;
+  /** The seat this screen plays. */
+  seat(): number;
+  /** Where a hex is on the screen now. The point may be off the screen. */
+  project(col: number, row: number): PayoutPoint | null;
+  /** Where a town's banner hangs now. */
+  projectTown(col: number, row: number): PayoutPoint | null;
+  /** Moves the camera to a hex. */
+  panTo(col: number, row: number): void;
+}
+
+export interface PayoutNews {
+  /** Counts every payout so far as shown. Called when a game is opened. */
+  reset(): void;
+  /** The player gave an order: plays what it paid. */
+  afterOrder(): void;
+  /** The player's turn began: plays what the resolution paid. `delay` waits for the turn card. */
+  afterHandOver(delay: number): void;
+  dispose(): void;
+}
+
+/** How many payouts are shown as cards at once. The rest are one line. */
+const CARDS_AT_ONCE = 3;
+/** How long the camera is given before the cards appear. */
+const PAN_WAIT = 420;
+
+/** Payouts of one card in one yield into one place, added up. */
+interface PayoutGroup {
+  card: string;
+  voice: CityYieldKey;
+  amount: number;
+  /** The first payout of the group: its hex is where the card stands. */
+  first: CardPayout;
+  /** The payout that finished something, when one did. */
+  finisher: CardPayout | null;
+}
+
+function groupsOf(records: readonly CardPayout[]): PayoutGroup[] {
+  const groups: PayoutGroup[] = [];
+  for (const record of records) {
+    let group = groups.find((entry) => entry.card === record.card && entry.voice === record.yield && entry.first.townId === record.townId);
+    if (group === undefined) {
+      group = { card: record.card, voice: record.yield, amount: 0, first: record, finisher: null };
+      groups.push(group);
+    }
+    group.amount += record.amount;
+    if (record.finished !== undefined && group.finisher === null) group.finisher = record;
+  }
+  // A figure on a card is a whole number, and a group that rounds to nothing is not shown.
+  for (const group of groups) group.amount = Math.round(group.amount);
+  return groups.filter((group) => group.amount !== 0);
+}
+
+/** A card the Order face can draw. */
+function drawable(card: string): card is OrderId {
+  return isOrderId(card) || isDoctrineId(card) || isGovernmentId(card);
+}
+
+export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
+  const show: PayoutShow = createPayoutShow();
+  const shown = new Map<number, number>();
+  let waiting = 0;
+
+  const bank = (key: CityYieldKey): HTMLElement | null => document.querySelector<HTMLElement>(`#civ-yields .civ-yield.is-${key}`);
+  const middle = (): PayoutPoint => ({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.6 });
+
+  /** The build mark on a town's banner while the banner is drawn, and the town's point on the map when it is not. */
+  function townPlace(town: City): PayoutPlace {
+    return () => {
+      for (const banner of document.querySelectorAll<HTMLElement>('#banners .city-banner')) {
+        if (banner.querySelector('.city-banner-name')?.textContent?.trim() !== town.name) continue;
+        const box = (banner.querySelector<HTMLElement>('.city-banner-production') ?? banner).getBoundingClientRect();
+        if (box.width > 0) return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      }
+      return options.projectTown(town.col, town.row);
+    };
+  }
+
+  /** The payouts of this seat that have not been shown, and the list is then counted as shown. */
+  function take(): CardPayout[] {
+    const seat = options.seat();
+    const sc = playerById(options.state(), seat)?.statecraft;
+    const last = sc?.payoutSeq ?? 0;
+    // A seat seen for the first time has nothing to catch up on.
+    const from = shown.get(seat) ?? last;
+    shown.set(seat, last);
+    return (sc?.payouts ?? []).filter((record) => record.seq > from);
+  }
+
+  function eventOf(group: PayoutGroup, alone: boolean): { event: PayoutEvent; town: City | null } {
+    const state = options.state();
+    const name = cardDef(group.card as CardId).name;
+    const town = group.first.townId === undefined ? null : (cityById(state, group.first.townId) ?? null);
+    const at = group.first.col === undefined || group.first.row === undefined ? null : options.project(group.first.col, group.first.row);
+    const event: PayoutEvent = {
+      card: group.card as OrderId,
+      voice: group.voice,
+      amount: group.amount,
+      origin: (alone ? at : null) ?? middle(),
+      target: town !== null ? townPlace(town) : bank(group.voice),
+    };
+    const finished = group.finisher?.finished;
+    let resultTown: City | null = null;
+    if (finished?.kind === 'build' && town !== null) {
+      event.result = { anchor: townPlace(town), eyebrow: 'Finished', title: finished.name, by: name, detail: town.name };
+      resultTown = town;
+    } else if (finished?.kind === 'citizen' && town !== null) {
+      event.result = { anchor: townPlace(town), eyebrow: 'Grew', title: town.name, by: name, detail: 'a new citizen' };
+      resultTown = town;
+    } else if (finished?.kind === 'tech') {
+      const anchor = document.getElementById('hud-research');
+      if (anchor) event.result = { anchor, eyebrow: 'Learnt', title: finished.name, by: name };
+    } else if (finished?.kind === 'draft') {
+      const anchor = document.getElementById('drawer-culture');
+      if (anchor) event.result = { anchor, eyebrow: 'Opened', title: 'A new draft', by: name };
+    }
+    return { event, town: resultTown };
+  }
+
+  /** "and 2 more cards paid +31 gold and +12 culture", or nothing. */
+  function moreLine(rest: readonly PayoutGroup[]): string | undefined {
+    if (rest.length === 0) return undefined;
+    const sums = new Map<CityYieldKey, number>();
+    for (const group of rest) sums.set(group.voice, (sums.get(group.voice) ?? 0) + group.amount);
+    const parts = CITY_YIELD_KEYS.filter((key) => (sums.get(key) ?? 0) !== 0).map((key) => `+${String(sums.get(key))} ${key}`);
+    const cards = new Set(rest.map((group) => group.card)).size;
+    return `and ${String(cards)} more ${cards === 1 ? 'card' : 'cards'} paid ${parts.join(', ')}`;
+  }
+
+  function play(records: readonly CardPayout[], heading: string | undefined, delay: number): void {
+    const groups = groupsOf(records);
+    if (groups.length === 0) return;
+    // The largest first. The six yields count as equals, as in the tally.
+    const ranked = groups.map((group, index) => ({ group, index })).sort((a, b) => b.group.amount - a.group.amount || a.index - b.index).map((entry) => entry.group);
+    const cards = ranked.filter((group) => drawable(group.card)).slice(0, CARDS_AT_ONCE);
+    const rest = ranked.filter((group) => !cards.includes(group));
+    if (cards.length === 0) return;
+    const alone = cards.length === 1 && heading === undefined;
+    window.clearTimeout(waiting);
+    const run = (): void => {
+      const built = cards.map((group) => eventOf(group, alone));
+      const more = moreLine(rest);
+      show.play(
+        built.map((entry) => entry.event),
+        { ...(heading === undefined ? {} : { heading }), ...(more === undefined ? {} : { more }) },
+      );
+    };
+    // The camera goes to the first town where something was finished.
+    const state = options.state();
+    const firstTown = cards
+      .map((group) => (group.finisher?.finished?.kind === 'build' || group.finisher?.finished?.kind === 'citizen') && group.first.townId !== undefined ? cityById(state, group.first.townId) : undefined)
+      .find((town) => town !== undefined);
+    if (firstTown !== undefined) {
+      waiting = window.setTimeout(() => {
+        options.panTo(firstTown.col, firstTown.row);
+        waiting = window.setTimeout(run, PAN_WAIT);
+      }, delay);
+    } else if (delay > 0) {
+      waiting = window.setTimeout(run, delay);
+    } else {
+      run();
+    }
+  }
+
+  return {
+    reset: () => {
+      window.clearTimeout(waiting);
+      show.clear();
+      shown.clear();
+      take();
+    },
+    afterOrder: () => play(take(), undefined, 0),
+    afterHandOver: (delay) => play(take(), 'Since your last turn', delay),
+    dispose: () => {
+      window.clearTimeout(waiting);
+      show.dispose();
+    },
+  };
+}

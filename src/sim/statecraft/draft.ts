@@ -21,6 +21,8 @@
 import { greatWorkOpen } from '../greatWorkGate';
 import { humanOrderRarity } from '../difficulty';
 
+import type { AgeTally, CardPayout, PaidRow } from '../cardPayouts';
+import { settleCardPayouts } from '../cardPayouts';
 import type { CityYields } from '../cities';
 import { nextFloat } from '../rng';
 import { RULES } from '../rulesData';
@@ -616,6 +618,18 @@ export interface PlayerStatecraft {
    * takes `?? []` for it: that seat's deck has paid nothing it remembers.
    */
   yieldTallies: CardYieldTally[];
+  /**
+   * **What each card has paid on occasions**, for the whole game
+   * (`cardPayouts.ts`, schema 283). The twin of `yieldTallies`, and apart from
+   * it because the score reads that list alone. Written by `logCardPayout`.
+   */
+  grantTallies?: PaidRow[];
+  /** The one-time payouts of this turn and the turn before, for the screen (`cardPayouts.ts`). */
+  payouts?: CardPayout[];
+  /** The number of the last payout recorded. It only grows. */
+  payoutSeq?: number;
+  /** Both tallies as they stood when each age was entered (`markAgeTally`). */
+  ageTallies?: AgeTally[];
   /** Lifetime payments from the other sources on the score sheet. */
   inPlayYieldTallies?: { card: string; paid: CityYields }[];
   /**
@@ -1923,7 +1937,11 @@ export function settleCultureWindfall(state: GameState, player: Player): DraftCo
   let first: DraftCompletion | null = null;
   for (;;) {
     const done = settleDraft(state, player);
-    if (!done) return first;
+    if (!done) {
+      // The culture a card paid has been settled: it opened a draft or it did not.
+      settleCardPayouts(player, 'culture', undefined, first === null ? null : { kind: 'draft' });
+      return first;
+    }
     if (first === null) first = done;
   }
 }

@@ -11,7 +11,7 @@
 
 import { BELIEF_IDS, beliefDef } from '../sim/religionData';
 import { AGE_PAINTING_SETS, type AgePaintingSet, agePaintingUrl } from '../ui/agePaintings';
-import { type AgeDeed, type AgePlateReading, ageLineWords, agePlatePage } from '../ui/agePlate';
+import { type AgeBestCard, type AgeDeed, type AgePlateReading, ageLineWords, agePlatePage } from '../ui/agePlate';
 import { ageTitle, eraNumeralWord } from '../ui/figures';
 import { block, controls, element, select } from './sheet';
 
@@ -31,6 +31,13 @@ const DEEDS: AgeDeed[] = [
   { mark: 'generic', value: '10', label: 'orders' },
 ];
 
+/** Sample best cards: three real cards, with figures at a plausible size. */
+const BEST: AgeBestCard[] = [
+  { name: 'Granary Levies', text: 'When a city grows in population, gain 15 production', figures: [{ voice: 'production', amount: 345 }] },
+  { name: 'The Ransoms', text: 'Killing a unit grants gold equal to twice its strength.', figures: [{ voice: 'gold', amount: 212 }] },
+  { name: 'Civic Receipts', text: 'Buying a building grants science and culture equal to 15% of the gold or faith paid.', figures: [{ voice: 'science', amount: 96 }, { voice: 'culture', amount: 96 }] },
+];
+
 export function drawAgePlate(into: HTMLElement): void {
   const page = block(
     into,
@@ -48,6 +55,7 @@ export function drawAgePlate(into: HTMLElement): void {
       name: ageTitle(age),
       line: ageLineWords(age, age > 1),
       deeds: age > 1 ? DEEDS : [],
+      best: age > 1 ? BEST : [],
       painting: set === 'none' ? null : agePaintingUrl(set, age),
     };
     // The game's fallback: a painting that does not load gives the lapis page.

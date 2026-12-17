@@ -82,7 +82,12 @@
 
 import { type DeckFace, deckMarkDataUri } from '../art/lineMarks';
 import { beliefDef } from '../sim/religionData';
+import { CITY_YIELD_KEYS } from '../sim/resourceData';
 import { RULES } from '../sim/rulesData';
+import { explainAgePaid } from '../sim/cardPayouts';
+import { anyCardDef } from '../sim/statecraft';
+import type { CardId } from '../sim/statecraftData';
+import { type PlateFigure, plateFigureNode } from './orderFace';
 import { type GameState, citiesOf, playerById } from '../sim/state';
 import { isCharterTech, isTechId, techDef } from '../sim/techData';
 import { agePaintingSet, agePaintingUrl } from './agePaintings';
@@ -101,6 +106,20 @@ export interface AgeDeed {
   label: string;
 }
 
+/**
+ * One of the best cards of the age that ended: its name, its text for the
+ * hover, and what it paid in that age, the yields of each turn and the
+ * one-time payouts together (`explainAgePaid`, `cardPayouts.ts`).
+ */
+export interface AgeBestCard {
+  name: string;
+  text: string;
+  figures: PlateFigure[];
+}
+
+/** How many cards the plate names. */
+const BEST_CARDS = 3;
+
 /** The whole plate, as data. */
 export interface AgePlateReading {
   /** "III". */
@@ -110,6 +129,8 @@ export interface AgePlateReading {
   /** The one plain line under the name. */
   line: string;
   deeds: AgeDeed[];
+  /** The cards that paid the most in the age that ended, most first. At most three. */
+  best: AgeBestCard[];
   /** The address of the age's painting (`agePaintings.ts`), or `null` for the lapis page. */
   painting: string | null;
 }
@@ -187,16 +208,58 @@ export function agePlateReading(state: GameState, playerId: number, age: number,
     if (newest !== undefined) deeds.push({ mark: 'devotion', value: beliefDef(newest).name, label: 'god named' });
     deeds.push({ mark: 'generic', value: figure(player?.statecraft.orders.length ?? 0), label: 'orders' });
   }
+  // **The best cards of the age that ended** (the user's ruling of
+  // 2026-12-16): the three that paid the most yields in it, the six yields
+  // added as equals. A card that changes combat or a rule pays no yield and is
+  // never on the list.
+  const best: AgeBestCard[] = [];
+  if (age > 1 && player) {
+    for (const row of explainAgePaid(player, age - 1).slice(0, BEST_CARDS)) {
+      const def = anyCardDef(row.card as CardId);
+      const figures: PlateFigure[] = [];
+      for (const key of CITY_YIELD_KEYS) {
+        const amount = Math.round(row.paid[key]);
+        if (amount !== 0) figures.push({ voice: key, amount });
+      }
+      if (figures.length > 0) best.push({ name: def.name, text: def.text ?? '', figures });
+    }
+  }
   return {
     numeral: eraNumeralWord(age),
     name: ageTitle(age),
     line: agePlateLine(state, age),
     deeds,
+    best,
     painting: seed === null ? null : agePaintingUrl(agePaintingSet(seed), age),
   };
 }
 
 // --- the pages -----------------------------------------------------------------
+
+/** The plate's words for the list of best cards. */
+const BEST_WORDS = { heading: 'Best cards of the age' } as const;
+
+/**
+ * The best cards as a block: a small heading, then each card's name over what
+ * it paid. Null when no card paid anything in the age. The card's text is the
+ * hover.
+ */
+function bestCardsNode(best: readonly AgeBestCard[]): HTMLElement | null {
+  if (best.length === 0) return null;
+  const block = element('div', 'age-plate-best');
+  block.append(element('span', 'age-plate-best-heading', BEST_WORDS.heading));
+  const list = element('ol', 'age-plate-best-list');
+  for (const card of best) {
+    const item = element('li', 'age-plate-best-card');
+    if (card.text !== '') item.title = card.text;
+    const figures = element('span', 'age-plate-best-figures');
+    for (const figure of card.figures) figures.append(plateFigureNode(figure, 'age-plate-best-fig'));
+    item.append(element('span', 'age-plate-best-name', card.name), figures);
+    list.append(item);
+  }
+  block.append(list);
+  return block;
+}
 
 /** The Continue button both pages end on. */
 function continueButton(go: () => void): HTMLButtonElement {
@@ -238,6 +301,8 @@ function lapisPage(reading: AgePlateReading, go: () => void): HTMLElement {
   // On the parent, so Continue beside the list can wait for the last deed.
   inner.style.setProperty('--deed-count', String(reading.deeds.length));
   if (reading.deeds.length > 0) inner.append(deeds);
+  const best = bestCardsNode(reading.best);
+  if (best !== null) inner.append(best);
   inner.append(continueButton(go));
   plate.append(inner);
   return plate;
@@ -281,6 +346,8 @@ function ribbonPage(reading: AgePlateReading, painting: string, go: () => void, 
     }
     close.append(tally);
   }
+  const best = bestCardsNode(reading.best);
+  if (best !== null) close.append(best);
   close.append(continueButton(go));
 
   placeOnRibbon(plate, inner, picture, words, close);
