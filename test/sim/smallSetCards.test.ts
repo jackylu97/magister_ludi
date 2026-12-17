@@ -550,7 +550,7 @@ describe('the Commerce notes of 2026-12-16', () => {
     expect(total).toBeGreaterThan(0);
     expect(commissionFigure(state, 0, 'routeYieldTotal')).toBe(total);
     const def = orderDef('commissionTheChampagneFairs' as OrderId);
-    expect(def.commission?.goals).toEqual([{ kind: 'reached', figure: 'routeYieldTotal', count: 50 }]);
+    expect(def.commission?.goals).toEqual([{ kind: 'reached', figure: 'routeYieldTotal', count: 80 }]);
     expect(def.commission?.reward).toEqual([{ lasting: [{ kind: 'routeRider', extra: 3 }] }]);
   });
 
@@ -576,7 +576,7 @@ describe('the Commerce notes of 2026-12-16', () => {
     expect(townPays(state, city, card, 'production')).toBe(1);
   });
 
-  it('The Bills of Exchange returns a fifth of the gold paid five turns later, and The Double Entry doubles it', () => {
+  it('The Bills of Exchange returns 30% of the gold paid five turns later, and The Double Entry doubles it', () => {
     for (const doubled of [false, true]) {
       const state = bareState();
       const city = town(state, 5, 5, 4);
@@ -591,7 +591,7 @@ describe('the Commerce notes of 2026-12-16', () => {
       const due = player.duePayments!;
       expect(due).toHaveLength(1);
       expect(due[0]).toMatchObject({ turn: state.turn + 5, yield: 'gold' });
-      expect(due[0]!.amount).toBeCloseTo(price * 0.2 * (doubled ? 2 : 1), 5);
+      expect(due[0]!.amount).toBeCloseTo(price * 0.3 * (doubled ? 2 : 1), 5);
       state.turn += 4;
       payDuePayments(state);
       expect(player.duePayments).toHaveLength(1);

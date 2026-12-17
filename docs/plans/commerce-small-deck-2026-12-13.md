@@ -86,7 +86,7 @@ Status: **live** is a card in the game today with its text unchanged. **reworded
 | **Merchant Princes** | rare | You may buy great-person drafts with gold. | purse | purchases, great people | live |
 | **The Monopoly** | rare | For each luxury that only you hold, every town gains +5 gold and +3 culture. | estates | luxuries held | live |
 | **The Silk Caravans** | uncommon | Your trade routes pay +1 gold and +1 culture for each different luxury you hold. | posts, estates | trade routes | new |
-| **The Cloth Halls** | common | Purchased buildings give +1 science and +1 culture. | purse, market towns | purchases, buildings | reworded |
+| **The Cloth Halls** | rare | Your empire gains +2 science and +2 culture for each building you have bought this game. | purse, market towns | purchases, buildings | reworded |
 | **The Gilded Scaffold** | rare | You may buy world wonders with gold. | purse | purchases, wonders | live |
 
 ### Tier 4 (8 cards) and tier 5 (1 card)
@@ -112,10 +112,10 @@ The rulings are in `docs/flags.md`. The counts below do not include these rows.
 | **The Waystations** (charter) | uncommon | Workers may build one waystation in each town, on a road: +2 gold, +1 science and +1 culture. Each of your trade routes that passes it gains the yields of its hex. | trading posts | routes | new |
 | **Commission: The Civic Benefactors** | uncommon | Goal: spend 800 gold buying buildings. Reward: each building you have bought gives +1 food and +1 production. | market towns, purse | buildings | new |
 | **The Ten Thousand** | uncommon | Military units you buy gain +2 strength and start as Veterans. | purse | purchases | changed |
-| **Commission: The Champagne Fairs** | uncommon | Goal: have your trade routes pay you 50 yields a turn in total. Reward: you may run 3 more trade routes. | trading posts | routes | new |
+| **Commission: The Champagne Fairs** | uncommon | Goal: have your trade routes pay you 80 yields a turn in total. Reward: you may run 3 more trade routes. | trading posts | routes | new |
 | **The Caravan Guards** | common | Your trade routes pay +3 gold for each garrisoned town of yours they pass. The two ends count. | trading posts | routes | changed |
 | **Commission: The Patrons' Ledger** | uncommon | Goal: spend 1500 gold buying. Reward: buying anything with gold grants renown equal to 10% of the gold paid. | purse | purchases | changed |
-| **The Bills of Exchange** | uncommon | Buying anything with gold returns 20% of the gold paid, 5 turns later. | purse | purchases | new |
+| **The Bills of Exchange** | uncommon | Buying anything with gold returns 30% of the gold paid, 5 turns later. | purse | purchases | new |
 
 ### Counts
 

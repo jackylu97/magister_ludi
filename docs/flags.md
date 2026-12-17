@@ -5048,3 +5048,38 @@ Built, with Claude's choices marked:
 - **The Bills of Exchange** (name Claude's). "Buying anything with gold returns 20% of the gold paid, 5 turns later." The Double Entry doubles it. The promise is kept on `Player.duePayments` and paid by the new `duePayments` turn phase. "Anything" is a unit or a building; buying a hex is not a purchase in this sense, as for every other purchase card.
 
 Still open: The Apoikia, The Delian League and The Laurion Leases carry "change" with no words.
+
+### Four changes after Claude's review (2026-12-16)
+
+Claude gave its opinion of the Commerce changes. The user: *"sure cloth halls can be a rare. Sure let's raise bills of exchange to 30%. change champagne fair's to 80. The other points i'm ok with, you can give the apprentices' a new name."*
+
+Built:
+
+- **The Cloth Halls** is rare. Its text is unchanged: "Your empire gains +2 science and +2 culture for each building you have bought this game."
+- **The Bills of Exchange:** "Buying anything with gold returns 30% of the gold paid, 5 turns later."
+- **Commission: The Champagne Fairs:** "Goal: have your trade routes pay you 80 yields a turn in total. Reward: you may run 3 more trade routes."
+- **The Apprentices** of the small set is now **The Confraternities** (the name is Claude's): "Your gold and faith buy 50% more when buying buildings." A confraternity was a lay brotherhood, often of merchants, that paid for churches, hospitals and halls. The live Scientific card The Apprentices keeps its name.
+
+## One-time payouts must be visible (2026-12-16)
+
+The user: *"ok i think i know what's missing - the one time payouts need to become visible to the player, could we brainstorm some ways to accomplish this? The obvious thing is raising it as a special kind of toast (click, and an animation shows the payout). Anything more creative we could do?"*
+
+Claude proposed: (1) a number that rises from the place of the event, (2) the seated card pulses and keeps a running total, (3) the payout shown before the act, (4) a chip beside the bank, (5) a block on the turn card, (6) a list of due payments in the Ledger.
+
+The user: *"let's have the running total appear on hover, for sure. It'd be fun to do this on all cards, and then show the most valuable cards of each era to the player. the other parts of 1,2,3 seem to subtle to me, i think the one time payout cards need to feel rewarding/fun somehow. I notice I don't take them very often because they're invisible. #2 feels difficult, because the card in the council is invisible to the player unless they open the council, which never happens during a triggered event. I like the idea of #2 though, maybe some kind of animation that fires? One thing I want to make clear to the player is when a one time payment of production finishes something in the queue, or a payment of culture unlocks a draft, i think that would make these one time payments more satisfying, what do you think"*
+
+Ruled:
+
+- Every card shows a running total of what it has paid, on hover.
+- The player sees the most valuable cards of each age.
+- A one-time payout fires an animation. It does not depend on the council being open.
+- The game makes it clear when a one-time payout finishes the front item of a queue or opens a draft.
+
+Claude's plan, not yet confirmed by the user:
+
+- A small copy of the card appears on the map at the place of the event, counts the payout up, and sends it to its target. No click.
+- If the payout finishes something, the target says so: "finished by <card>" or "opened by <card>". The same for a new citizen (food) and a finished technology (science).
+- Payouts of one card in one turn merge. At the end of a turn the three largest play and the rest fold into one line.
+- A card that only changes combat or a rule shows no total.
+- The best cards of an age are the three with the most yields paid in that age, the six yields added as equals.
+

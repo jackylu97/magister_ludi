@@ -1670,7 +1670,7 @@
       "line": "none",
       "flavor": "The whole town could hear the fullers at work.",
       "band": 3,
-      "rarity": "common",
+      "rarity": "rare",
       "type": "economic",
       "effects": [
         {
@@ -2086,7 +2086,7 @@
       "replaces": "magisterialTheQuarryGangs"
     },
     "smallTheApprentices": {
-      "name": "The Apprentices",
+      "name": "The Confraternities",
       "decks": [
         "commerce",
         "devotion"
@@ -2095,7 +2095,7 @@
       "line": "none",
       "rarity": "rare",
       "type": "economic",
-      "flavor": "The boy who carries the stones learns how the arch stands.",
+      "flavor": "The brothers paid for the roof, and the town named the hall for them.",
       "text": "Your gold and faith buy 50% more when buying buildings.",
       "effects": [
         {
@@ -4907,13 +4907,13 @@
       "rarity": "uncommon",
       "type": "wildcard",
       "effects": [],
-      "text": "Goal: have your trade routes pay you 50 yields a turn in total. Reward: you may run 3 more trade routes.",
+      "text": "Goal: have your trade routes pay you 80 yields a turn in total. Reward: you may run 3 more trade routes.",
       "commission": {
         "goals": [
           {
             "kind": "reached",
             "figure": "routeYieldTotal",
-            "count": 50
+            "count": 80
           }
         ],
         "reward": [
@@ -4986,14 +4986,14 @@
       "band": 3,
       "rarity": "uncommon",
       "type": "economic",
-      "text": "Buying anything with gold returns 20% of the gold paid, 5 turns later.",
+      "text": "Buying anything with gold returns 30% of the gold paid, 5 turns later.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "purchase",
           "grant": {
             "yield": "gold",
-            "amount": 0.2,
+            "amount": 0.3,
             "fromOccasion": "gold",
             "afterTurns": 5
           }

@@ -71,7 +71,7 @@ The number is the count of other decks that support the build. "Shared" marks a 
 |---|---|---|---|
 | Commerce | trading posts | 3 | The House of Translation (Scientific); The Paper Road (Scientific); The Republic of Letters (Scientific); The University Roads (shared); Pilgrim Markets (shared); The Provincial Caravans (shared); The Printers' Charter (Scientific) |
 | Commerce | luxury estates | 2 | The Temple Herds (Devotion); Lay Offerings (Devotion); The Merchant Shrines (shared); The Three Sisters (Expansionist); The Country Fair (shared); The Age of Improvement (Expansionist) |
-| Commerce | market towns | 3 | The Patrons' Quarter (shared); The Provincial Fair (shared); The Apprentices (shared with Devotion); The Builders' Lodge (any) |
+| Commerce | market towns | 3 | The Patrons' Quarter (shared); The Provincial Fair (shared); The Confraternities (shared with Devotion); The Builders' Lodge (any) |
 | Commerce | the purse | 3 | The Votive Accounts (shared); The Patrons' Ledger (shared); The Victor's Works (Dominion) |
 | Magisterial | works districts | 5 | The Sculpted Landscape (shared); The Hanlin Academy (shared); The Latin Quarter (Scientific); Temple Estates (Devotion); The Bakufu (Dominion); The Patrons' Quarter (shared); The Monastic University (shared) |
 | Magisterial | wonders | 4 | Sacred Commissions (shared); The Pious Masons (Devotion); The House of Wisdom (shared); The National Exhibition (shared); The Grass Crown (Dominion); Looted Art (shared); The Gilded Scaffold (Commerce) |
@@ -462,7 +462,7 @@ Builds: schools, Academies, charters and empire buildings, the foundry.
 | Card | Rarity | Text | Build | Status |
 |---|---|---|---|---|
 | **The Scribes** | common | +1 science in every town and +1 science in your capital. | schools | live |
-| **The Apprentices** | rare | Your gold and faith buy 50% more when buying buildings. (Changed on 2026-12-16; now a Commerce and Devotion card.) | market towns | changed |
+| **The Confraternities** | rare | Your gold and faith buy 50% more when buying buildings. (Changed on 2026-12-16 from The Apprentices; now a Commerce and Devotion card.) | market towns | changed |
 | **The House of Life** | rare | Your capital gains science equal to half its production. | schools | live |
 | **The Royal Workshops** | common | Completing a technology grants 8 production in each of your towns. | charters and empire buildings | live |
 | **The Prospectors' Notes** | uncommon | Building a mine or a quarry grants its town 25 production. | the foundry | live |
@@ -744,7 +744,7 @@ Texts that changed in the build, because the first text needed a new shape:
 | The Deposit Banks | Towns with a gold building gain +1 gold for every 100 gold in your treasury. |
 | The Common Road | Establishing a trading post grants four turns of your science and four turns of your culture. |
 | Private Patronage | Buying a building grants every town +2 gold and +2 science for ten turns. |
-| The Cloth Halls | Your empire gains +1 science and +1 culture for each building you have bought. |
+| The Cloth Halls | Your empire gains +2 science and +2 culture for each building you have bought this game. |
 
 Not built:
 
