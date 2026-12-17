@@ -5185,3 +5185,28 @@ The user, next: *"i like that version of casa. Haciendas is good. forbidden silk
 
 The user, next: *"new name is fine. Delegate the build to a subagent."* So The Year and a Day takes the name **The Bardi and Peruzzi**, and the build of the Commerce Doctrines goes to a subagent. The build list is `docs/plans/commerce-doctrines-build-2026-12-16.md`. Two readings by Claude that the user did not object to: The Grand Canal gives its food to the destination town, and The Opera del Duomo loses its penalty.
 
+### Workbench notes of 2026-12-16, late night, and the Expansionist pass
+
+The user: *"lets' move on to the expansionist deck: the settling new cities build is very lackluster, too many cards of the same shape. the improved lands cards are also too one-note. The farm synergies are strong but it seems like farms are the only build that pay off. i think expansionist needs the most work - i'm imagining more synergies across all four builds. We need abilities that scale based on number of cities, abilities that scale off population, and these should reinforce or read improved lands or public works and roads. could you do a pass? I've already added a few comments and additional cards"*
+
+The notes in the Deck Workbench (collection `notes`), verbatim. None is built yet. They wait for the Commerce Doctrine build to land, so the test games are recorded once.
+
+| Card | Text today | Verdict | The user's words |
+|---|---|---|---|
+| The Founders' Schools | Towns you found start with a Library. | cut | "we have too many 'towns you found start with a X' cards, they seem repetitive" |
+| The Founding Furrow | Founding or capturing a town grants culture equal to five times the number of towns you hold. | cut | none |
+| The Hearth Fire | Towns you found start with a Shrine. | cut | none |
+| The Oikists | Founding a town grants 50 renown. | cut | none |
+| The Seed Grain | Towns you found start with one extra citizen. | change | "feels too weak, how about towns you found start with 3 extra tiles." |
+| The Printers' Charter | Opens Printing: +1 trade route, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | change | "+2 trade routes instead of +1" |
+| The Republic of Letters | Your trade routes to other empires pay +6 science and +3 culture. | change | "let's make this a shared card" |
+
+New cards the user wrote (collection `proposals`, both named "asdf", so they need names):
+
+| Deck | Tier | Rarity | Text, verbatim |
+|---|---|---|---|
+| Expansionist | 0 | common | "commission: have 3 total cities. reward: gain +3 authority" |
+| Expansionist | 1 | common | "+2 authority and +3 culture for each empire building you've built. shared with scientific" |
+
+Claude's pass on the deck was given in chat on the same night. Its cards are proposals until the user rules on them.
+
