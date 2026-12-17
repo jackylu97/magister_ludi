@@ -5348,3 +5348,5 @@ The user, next: *"oh, keep the three tribes, thats not what i was thinking of. h
 - The four six-hex cards pay only towns joined to the capital by road. Claude's wording uses "connected town" for "a town joined to your capital by road" (Garden Provinces already says "connected cities"): "Each Granary gives +1 food to every other connected town within six hexes."
 - Claude suggests the same two words on every card that says "joined to your capital by road". Not ruled.
 
+The user, on the wording and the cards: *"yes please do. Cut the mitma, i dont like that one. otherwise approved"*. So: every card that says "joined to your capital by road" will say "connected town" when the cards are built, with a hover note for the term. The Mitma is dropped. The Royal Post, The Ever-Normal Granaries, The Travelling Masons, The Staple Towns, The Same Track and Commission: The Three Tribes are approved as worded. The build still waits for the user's word (*"no need to update the game until my say so"*).
+
