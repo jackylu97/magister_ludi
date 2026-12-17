@@ -5323,3 +5323,20 @@ The user, next: *"let's keep it as no limit for now, maybe that will be broken b
 - The Capital's Example rises from 25% to 50%.
 - All three wait in the workbench with the rest. Nothing is built.
 
+### Connected towns (2026-12-17)
+
+The user: *"mill pond is great. Could we get more creative with connected cities. i'm imagining, what are the historic benefits of an actual well connected empire historically. The theme should infrastructure and public works, to join these two gameplay ideas"*. Then, on six ideas: *"didnt we add something like the royal post? let's replace it with the royal post, i like the road town condition. lets make it +1 authority for each road town. The tier 2's are too powerful, but i like the idea. what about: they each give the bonus to all cities within 6 tiles, this encourages the player to pack cities in tightly (and thus fit more cities). i like the staple towns, let's axe the same track."*
+
+Proposed in the workbench, not built:
+
+| Card | Tier, rarity | Text |
+|---|---|---|
+| The Mill Ponds | 1, uncommon | Workers may dig one mill pond in each town, beside a river: +2 food and +2 production. It counts as a public work. |
+| The Royal Post | 1, uncommon | +1 authority for each town joined to your capital by road. |
+| The Ever-Normal Granaries | 2, uncommon | Each Granary gives +1 food to every other town of yours within six hexes. |
+| The Travelling Masons | 2, uncommon | Each town gains +1 science and +1 production for each different public work in your towns within six hexes. |
+| The Mitma | 2, uncommon | Food that a town cannot use for growth goes to your smallest town within six hexes. |
+| The Staple Towns | 3, uncommon | Each town joined to your capital by road gains +15% to the yield it makes most of. |
+
+The Royal Post takes the place of the user's Commission: The Three Tribes (goal: hold three towns; reward: +3 authority), which Claude read as the card the user remembered. The Same Track is dropped. The Milestones was not ruled on and is not added.
+
