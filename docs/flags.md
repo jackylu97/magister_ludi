@@ -5350,3 +5350,22 @@ The user, next: *"oh, keep the three tribes, thats not what i was thinking of. h
 
 The user, on the wording and the cards: *"yes please do. Cut the mitma, i dont like that one. otherwise approved"*. So: every card that says "joined to your capital by road" will say "connected town" when the cards are built, with a hover note for the term. The Mitma is dropped. The Royal Post, The Ever-Normal Granaries, The Travelling Masons, The Staple Towns, The Same Track and Commission: The Three Tribes are approved as worded. The build still waits for the user's word (*"no need to update the game until my say so"*).
 
+### Workbench notes of 2026-12-17, evening: builds and three cuts
+
+The user: *"added a bunch of recategorizations, please fold them in so i can do a full audit to cut cards"*. The notes, in the user's words:
+
+| Card | Note | Done |
+|---|---|---|
+| Sweet Water | "add to improved land build" | Listed under the worked land. |
+| The Founders' Stores | "add to new towns build" | Listed under new towns. |
+| The Founding Sacrifice | "add to new towns build" | Listed under new towns. |
+| The Granary Accounts | "add to public works build" | Listed under roads and public works. |
+| The Harvest Homes | "add to great cities build" | Listed under great cities. |
+| The Metropolis | "add to new towns build" | Listed under new towns. |
+| The Muster of the Fields | "add to great cities build" | Listed under great cities. |
+| Commission: Break the Sod | "cut" | Hidden in the workbench. Still in the game. |
+| The Farming Garrisons | "cut" | Hidden in the workbench. Still in the game. |
+| The Ploughmen | cut | Hidden in the workbench. Still in the game. |
+
+The three cuts wait for the build, as the user ruled that the game changes on their word. They are the `PENDING_CUTS` list in `scripts/deck-workbench/atlas/gen.py`. Claude also listed The Common Granary under roads and public works, because it was the only Expansionist card with no build.
+
