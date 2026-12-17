@@ -30,14 +30,26 @@ export interface PayoutPoint {
   y: number;
 }
 
+/**
+ * A place on the screen: an element, or a function that says where a thing on
+ * the map is now. The function may answer a point that is off the screen. The
+ * yield then flies toward it and leaves the screen, and what would stand at
+ * the place stands at the nearest edge.
+ */
+export type PayoutPlace = HTMLElement | (() => PayoutPoint | null);
+
 /** What a payout finished, said at the thing it finished. */
 export interface PayoutResult {
-  /** The plate stands above this element. */
-  anchor: HTMLElement;
-  /** "Granary finished", "Draft ready". */
+  /** The plate stands above this place. */
+  anchor: PayoutPlace;
+  /** One word over the title: "Finished", "Opened". */
+  eyebrow: string;
+  /** The thing: "Granary", "A new draft". */
   title: string;
-  /** "by The Army Contractors · 3 turns early". */
+  /** The card that did it, by name. */
   by: string;
+  /** A short figure line under the card's name: "3 turns early · Tarsus". */
+  detail?: string;
   /** Called when the plate appears, for a caller that lights the anchor. */
   onShown?: () => void;
 }
@@ -50,7 +62,7 @@ export interface PayoutEvent {
   /** Where the event happened. The card stands above this point. */
   origin: PayoutPoint;
   /** What the payout went into. Null sends nothing: the card only counts. */
-  target: HTMLElement | null;
+  target: PayoutPlace | null;
   result?: PayoutResult;
 }
 
@@ -72,20 +84,26 @@ export interface PayoutShow {
   dispose(): void;
 }
 
-// The timeline of one card, in milliseconds from the moment it appears.
-const CARD_IN = 460;
-const COUNT_FROM = 360;
-const COUNT_FOR = 620;
-const SEND_AT = 1180;
-const TOKEN_FLIGHT = 640;
-const TOKEN_GAP = 55;
+// The timeline of one card, in milliseconds from the moment it appears. The
+// user asked for the first timings to run a fifth faster, and for the card to
+// leave much faster than that (2026-12-16).
+const CARD_IN = 370;
+const COUNT_FROM = 290;
+const COUNT_FOR = 500;
+const SEND_AT = 940;
+const TOKEN_FLIGHT = 510;
+const TOKEN_GAP = 44;
 const TOKENS = 7;
-const CARD_OUT_AT = 2000;
-const CARD_OUT = 420;
-const RESULT_AT = 2150;
-const RESULT_STAYS = 3600;
+const CARD_OUT_AT = 1600;
+const CARD_OUT = 170;
+const RESULT_AT = 1700;
+const RESULT_STAYS = 3400;
 /** The gap between two cards of one row. */
-const ROW_GAP = 560;
+const ROW_GAP = 450;
+/** How far inside the screen's edge a thing for an off-screen place stands. */
+const EDGE = 18;
+/** The top bar's height and a little air: nothing of the show stands above this. */
+const TOP = 76;
 
 const CARD_WIDTH = 200;
 /** An Order face is 21 by 25.8 em (`orderFace.css`). */
@@ -98,6 +116,41 @@ function reducedMotion(): boolean {
 function centreOf(node: HTMLElement): PayoutPoint {
   const box = node.getBoundingClientRect();
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
+/** A place as it is now: its box, and whether its middle is on the screen. */
+interface Placed {
+  centre: PayoutPoint;
+  top: number;
+  bottom: number;
+  onScreen: boolean;
+  node: HTMLElement | null;
+}
+
+function locate(place: PayoutPlace): Placed | null {
+  if (typeof place === 'function') {
+    const point = place();
+    if (point === null) return null;
+    const onScreen = point.x >= 0 && point.x <= window.innerWidth && point.y >= TOP && point.y <= window.innerHeight;
+    return { centre: point, top: point.y, bottom: point.y, onScreen, node: null };
+  }
+  if (!place.isConnected) return null;
+  const box = place.getBoundingClientRect();
+  return { centre: centreOf(place), top: box.top, bottom: box.bottom, onScreen: true, node: place };
+}
+
+/** The nearest point that is on the screen, a little inside its edge. */
+function insideScreen(point: PayoutPoint, margin: number): PayoutPoint {
+  return {
+    x: Math.min(window.innerWidth - margin, Math.max(margin, point.x)),
+    y: Math.min(window.innerHeight - margin, Math.max(TOP + margin, point.y)),
+  };
+}
+
+/** Fades a line out and removes it. */
+function leave(node: HTMLElement): void {
+  const fade = node.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+  fade.onfinish = () => node.remove();
 }
 
 export function createPayoutShow(): PayoutShow {
@@ -172,38 +225,71 @@ export function createPayoutShow(): PayoutShow {
     }
   }
 
-  /** The target takes the payout: it lifts once, and the amount shows under it. */
-  function hit(event: PayoutEvent, target: HTMLElement): void {
-    target.classList.remove('payout-hit');
-    // Reading a layout figure restarts the animation when the class returns.
-    void target.offsetWidth;
-    target.classList.add('payout-hit');
-    lit.push(target);
-    later(900, () => target.classList.remove('payout-hit'));
-    const box = target.getBoundingClientRect();
+  /**
+   * The target takes the payout: it lifts once, and the amount shows under it.
+   * A target that is off the screen shows the amount at the nearest edge.
+   */
+  function hit(event: PayoutEvent, placed: Placed): void {
+    const target = placed.node;
+    if (target !== null) {
+      target.classList.remove('payout-hit');
+      // Reading a layout figure restarts the animation when the class returns.
+      void target.offsetWidth;
+      target.classList.add('payout-hit');
+      lit.push(target);
+      later(800, () => target.classList.remove('payout-hit'));
+    }
     const chip = plateFigureNode({ voice: event.voice, amount: event.amount }, 'payout-delta');
-    chip.style.left = `${box.left + box.width / 2}px`;
-    chip.style.top = `${box.bottom + 6}px`;
+    const at = placed.onScreen ? { x: placed.centre.x, y: placed.bottom + 8 } : insideScreen(placed.centre, EDGE + 22);
+    chip.style.left = `${at.x}px`;
+    chip.style.top = `${at.y}px`;
     layer.append(chip);
-    later(2400, () => chip.remove());
+    later(2000, () => chip.remove());
   }
 
   function showResult(result: PayoutResult): void {
-    const box = result.anchor.getBoundingClientRect();
-    const plate = element('div', 'payout-result');
-    plate.append(element('b', 'payout-result-title', result.title), element('span', 'payout-result-by', result.by));
+    const placed = locate(result.anchor);
+    if (placed === null) return;
+    const plate = element('div', 'payout-result gilt-frame');
+    const by = element('span', 'payout-result-by');
+    by.append('by ', element('i', undefined, result.by));
+    plate.append(
+      element('span', 'payout-result-eyebrow', result.eyebrow),
+      element('b', 'payout-result-title', result.title),
+      element('span', 'payout-result-orn'),
+      by,
+    );
+    if (result.detail !== undefined) plate.append(element('span', 'payout-result-detail', result.detail));
+    const notch = element('span', 'payout-result-notch');
+    plate.append(notch);
     layer.append(plate);
-    // Above the anchor when there is room, and under it when there is not.
-    const above = box.top - plate.offsetHeight - 12;
-    const top = above > 72 ? above : box.bottom + 12;
     const half = plate.offsetWidth / 2;
-    const left = Math.min(window.innerWidth - half - 12, Math.max(half + 12, box.left + box.width / 2));
+    const height = plate.offsetHeight;
+    let left: number;
+    let top: number;
+    if (placed.onScreen) {
+      // Above the place when there is room, and under it when there is not.
+      const above = placed.top - height - 16;
+      const under = above <= TOP;
+      top = under ? placed.bottom + 16 : above;
+      if (under) plate.dataset.side = 'under';
+      left = placed.centre.x;
+    } else {
+      // The place is off the screen: the plate stands at the nearest edge, with no notch.
+      const near = insideScreen(placed.centre, EDGE);
+      top = Math.min(window.innerHeight - height - EDGE, Math.max(TOP, near.y - height / 2));
+      left = near.x;
+      plate.dataset.side = 'edge';
+    }
+    left = Math.min(window.innerWidth - half - EDGE, Math.max(half + EDGE, left));
     plate.style.left = `${left}px`;
     plate.style.top = `${top}px`;
+    // The notch keeps pointing at the place when the plate was pushed sideways.
+    notch.style.left = `${Math.min(half * 2 - 18, Math.max(18, placed.centre.x - (left - half)))}px`;
     plate.classList.add('is-shown');
     result.onShown?.();
     later(RESULT_STAYS, () => plate.classList.add('is-leaving'));
-    later(RESULT_STAYS + 500, () => plate.remove());
+    later(RESULT_STAYS + 420, () => plate.remove());
   }
 
   function playCard(event: PayoutEvent, at: PayoutPoint, delay: number): void {
@@ -241,14 +327,17 @@ export function createPayoutShow(): PayoutShow {
       const target = event.target;
       if (target !== null) {
         later(SEND_AT, () => {
-          if (!target.isConnected) return;
+          const placed = locate(target);
+          if (placed === null) return;
           const plate = face.querySelector<HTMLElement>('.of-pay') ?? face;
-          if (!still) sendTokens(centreOf(plate), centreOf(target), event.voice);
-          later(still ? 0 : TOKEN_FLIGHT, () => hit(event, target));
+          if (!still) sendTokens(centreOf(plate), placed.centre, event.voice);
+          // The amount lands where the place is when the marks arrive: the
+          // camera may still be moving.
+          later(still ? 0 : TOKEN_FLIGHT, () => hit(event, locate(target) ?? placed));
         });
       }
       later(CARD_OUT_AT, () => {
-        const to = target !== null && target.isConnected ? centreOf(target) : at;
+        const to = (target !== null ? locate(target)?.centre : undefined) ?? at;
         const dx = still ? 0 : (to.x - at.x) * 0.22;
         const dy = still ? 0 : (to.y - (at.y - CARD_HEIGHT / 2)) * 0.22;
         holder.animate(
@@ -256,19 +345,19 @@ export function createPayoutShow(): PayoutShow {
             { opacity: 1, transform: 'translate(-50%, -100%)' },
             { opacity: 0, transform: `translate(-50%, -100%) translate(${dx}px, ${dy}px) scale(${still ? 1 : 0.35})` },
           ],
-          { duration: CARD_OUT, easing: 'ease-in', fill: 'both' },
+          { duration: CARD_OUT, easing: 'cubic-bezier(0.5, 0, 1, 0.6)', fill: 'both' },
         );
         later(CARD_OUT + 20, () => holder.remove());
       });
       const result = event.result;
-      if (result !== undefined) later(RESULT_AT, () => result.anchor.isConnected && showResult(result));
+      if (result !== undefined) later(RESULT_AT, () => showResult(result));
     });
   }
 
   function play(events: readonly PayoutEvent[], options: PayoutShowOptions = {}): void {
     clear();
     if (events.length === 0) return;
-    const top = 76;
+    const top = TOP;
     if (events.length === 1 && options.heading === undefined) {
       const event = events[0]!;
       // The card's foot stands a little above the place of the event, and the
@@ -286,7 +375,7 @@ export function createPayoutShow(): PayoutShow {
       const heading = element('div', 'payout-heading', options.heading);
       heading.style.top = `${top}px`;
       layer.append(heading);
-      later(events.length * ROW_GAP + CARD_OUT_AT + CARD_OUT, () => heading.classList.add('is-leaving'));
+      later((events.length - 1) * ROW_GAP + CARD_OUT_AT + CARD_OUT, () => leave(heading));
     }
     events.forEach((event, index) => {
       playCard(event, { x: left + CARD_WIDTH / 2 + index * (CARD_WIDTH + gap), y: foot }, index * ROW_GAP);
@@ -297,8 +386,7 @@ export function createPayoutShow(): PayoutShow {
         const more = element('div', 'payout-more', words);
         more.style.top = `${top + 44 + CARD_HEIGHT / 2}px`;
         layer.append(more);
-        later(2600, () => more.classList.add('is-leaving'));
-        later(3100, () => more.remove());
+        later(2600, () => leave(more));
       });
     }
   }

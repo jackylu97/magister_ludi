@@ -83,17 +83,20 @@
 .payout-token[data-voice='culture'] { color: var(--y-cul); }
 .payout-token[data-voice='faith'] { color: var(--y-faith); }
 
-/* The amount under the thing that was paid. */
+/* The amount under the thing that was paid: a paper tag with a gilt edge. */
 .payout-delta {
   position: absolute;
   display: inline-flex;
   align-items: baseline;
   gap: 0.06em;
-  padding: 2px 8px 3px;
-  border: 1px solid var(--edge);
+  padding: 3px 10px 4px;
+  border: 1px solid var(--gilt);
   border-radius: 3px;
   background: var(--parchment);
-  box-shadow: 0 3px 8px rgba(29, 26, 32, 0.3);
+  box-shadow:
+    inset 0 0 0 2px var(--parchment),
+    inset 0 0 0 3px rgba(200, 144, 31, 0.45),
+    0 4px 10px rgba(29, 26, 32, 0.34);
   color: var(--ink);
   font-family: var(--face-num);
   font-size: var(--scale-1, 15px);
@@ -101,7 +104,7 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   transform: translateX(-50%);
-  animation: payout-delta 2400ms ease-out both;
+  animation: payout-delta 2000ms ease-out both;
 }
 
 .payout-delta[data-voice='food'] { color: var(--y-food); }
@@ -113,15 +116,15 @@
 
 @keyframes payout-delta {
   0% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.7); }
-  10% { opacity: 1; transform: translateX(-50%) scale(1.12); }
-  18% { transform: translateX(-50%) scale(1); }
+  9% { opacity: 1; transform: translateX(-50%) scale(1.14); }
+  16% { transform: translateX(-50%) scale(1); }
   80% { opacity: 1; transform: translateX(-50%); }
   100% { opacity: 0; transform: translateX(-50%) translateY(6px); }
 }
 
 /* The thing that was paid lifts once. Added and removed by `hit`. */
 .payout-hit {
-  animation: payout-hit 620ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  animation: payout-hit 500ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 
 @keyframes payout-hit {
@@ -130,21 +133,27 @@
   100% { transform: scale(1); filter: none; }
 }
 
-/* "Granary finished, by The Army Contractors": lapis, a gilt edge, paper type. */
+/* What a payout finished: an announcement, so it wears the gold double frame
+   (`.gilt-frame`, `style.css`) on lapis. An eyebrow between two gilt rules, the
+   thing in the display face, a lozenge, then the card that did it. A notch
+   points at the place. */
 .payout-result {
   position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  max-width: 300px;
-  padding: 9px 16px 10px;
-  border: 2px solid var(--gilt);
-  border-radius: 4px;
-  outline: 1px solid var(--deep-lapis);
-  outline-offset: 2px;
-  background: var(--deep-lapis);
-  box-shadow: 0 10px 24px rgba(29, 26, 32, 0.42);
+  min-width: 190px;
+  max-width: 320px;
+  box-sizing: border-box;
+  padding: 15px 26px 16px;
+  border: 1px solid var(--lampblack);
+  border-radius: 5px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.13), transparent 62%),
+    var(--deep-lapis);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 14px 30px rgba(29, 26, 32, 0.5);
   color: var(--parchment);
   text-align: center;
   opacity: 0;
@@ -154,55 +163,153 @@
 .payout-result.is-shown {
   opacity: 1;
   transform: translateX(-50%);
-  transition: opacity 160ms ease-out, transform 420ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  transition: opacity 130ms ease-out, transform 340ms cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 
 .payout-result.is-leaving {
   opacity: 0;
-  transition: opacity 460ms ease-in;
+  transition: opacity 380ms ease-in;
+}
+
+.payout-result-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  align-self: stretch;
+  color: var(--y-gold-lit, #e9c877);
+  font-family: var(--face-ui);
+  font-size: var(--scale--1, 12px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.payout-result-eyebrow::before,
+.payout-result-eyebrow::after {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gilt));
+  content: '';
+}
+
+.payout-result-eyebrow::after {
+  background: linear-gradient(90deg, var(--gilt), transparent);
 }
 
 .payout-result-title {
-  font-family: var(--face-name);
-  font-size: var(--scale-2, 18px);
+  margin-top: 5px;
+  font-family: var(--face-display);
+  font-size: var(--scale-4, 26px);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* A gilt lozenge on a rule that fades at both ends. */
+.payout-result-orn {
+  position: relative;
+  width: 104px;
+  height: 9px;
+  margin: 8px 0 7px;
+  background: linear-gradient(90deg, transparent, var(--gilt) 30%, var(--gilt) 70%, transparent) center / 100% 1px no-repeat;
+}
+
+.payout-result-orn::before {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: var(--gilt);
+  box-shadow: 0 0 0 3px var(--deep-lapis);
+  transform: rotate(45deg);
+  content: '';
 }
 
 .payout-result-by {
-  color: var(--y-gold-lit, #e9c877);
+  color: rgba(247, 242, 225, 0.82);
   font-family: var(--face-ui);
   font-size: var(--scale-0, 13px);
   line-height: 1.3;
 }
 
-/* The line above a row of cards, and the line for the payouts not shown. */
+.payout-result-by i {
+  color: var(--parchment);
+  font-family: var(--face-name);
+  font-size: var(--scale-1, 15px);
+  font-weight: 600;
+}
+
+.payout-result-detail {
+  margin-top: 3px;
+  color: var(--y-gold-lit, #e9c877);
+  font-family: var(--face-num);
+  font-size: var(--scale--1, 12px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.payout-result-notch {
+  position: absolute;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-right: 1px solid var(--gilt);
+  border-bottom: 1px solid var(--gilt);
+  background: var(--deep-lapis);
+  transform: rotate(45deg);
+}
+
+.payout-result[data-side='under'] .payout-result-notch {
+  top: -7px;
+  bottom: auto;
+  transform: rotate(225deg);
+}
+
+.payout-result[data-side='edge'] .payout-result-notch {
+  display: none;
+}
+
+/* The line above a row of cards, and the line for the payouts not shown: a
+   paper band ruled in gilt above and below, with small capitals. */
 .payout-heading,
 .payout-more {
   position: absolute;
   left: 50%;
-  padding: 5px 16px 6px;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
-  background: var(--parchment);
-  box-shadow: 0 4px 12px rgba(29, 26, 32, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 22px 7px;
+  border-block: 1px solid var(--gilt);
+  background: linear-gradient(90deg, transparent, var(--parchment) 14%, var(--parchment) 86%, transparent);
   color: var(--ink);
   font-family: var(--face-ui);
   font-size: var(--scale-0, 13px);
+  font-weight: 600;
   white-space: nowrap;
   transform: translateX(-50%);
-  animation: payout-line 320ms ease-out both;
+  animation: payout-line 260ms ease-out backwards;
 }
 
 .payout-heading {
-  letter-spacing: 0.1em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-.payout-heading.is-leaving,
-.payout-more.is-leaving {
-  opacity: 0;
-  transition: opacity 420ms ease-in;
+.payout-heading::before,
+.payout-heading::after {
+  width: 5px;
+  height: 5px;
+  background: var(--gilt);
+  transform: rotate(45deg);
+  content: '';
+}
+
+.payout-more {
+  font-weight: 500;
+  filter: drop-shadow(0 4px 10px rgba(29, 26, 32, 0.3));
 }
 
 @keyframes payout-line {

@@ -4986,7 +4986,11 @@ async function boot(initial: Game | null): Promise<void> {
   gameDisposers.push(() => toasts?.clear());
   // The payout show's demo panel, for judging the animation in the real game.
   if (new URLSearchParams(location.search).has('payouts')) {
-    const payoutDemo = mountPayoutDemo();
+    const payoutDemo = mountPayoutDemo({
+      towns: () => game.state.cities.filter((city) => city.ownerId === controls.localPlayerId()),
+      panTo: (town) => renderer.panToCells?.([{ col: town.col, row: town.row }], true),
+      project: (town) => renderer.projectCityBanner?.(town.col, town.row) ?? renderer.projectCell?.(town.col, town.row) ?? null,
+    });
     gameDisposers.push(() => payoutDemo.dispose());
   }
   notifications = createNotificationsPanel({
