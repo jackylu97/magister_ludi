@@ -5390,3 +5390,29 @@ To build on the user's word:
 - Commission: The Engineers' Yards stays.
 - Claude read "I like your suggestions" as covering the two edits asked in the same message: The Itinerary pays gold (for every two connected towns, each connected town gains +1 gold), and The Daughter Towns counts six hexes.
 
+### Expansionist Doctrines: the pass of 2026-12-17
+
+The user: *"lets do a pass on the doctrines like we did for commerce."* On Claude's table of 20: *"Commandaries should probably have some drawback, let's keep it as is. Gift of the river is good. Lets buff bound to the soil: unique improvements gain +2 food and +3 production. Curator of waters i dislike, lets replace with some new ideas. highland clans is good to cut. Synoecism good. Human sacrifice is not very useful, doesn't really amount to much faith. Lets make some other levy ability. Georgics good. Empire without end let's change to: Abilities with a tile range are 3 higher. Cities within 6 hexes of your capital gain X (fill in for me). Royal road is good. Crop rotation great. Free imperial cities good. Builder kings really cool. All roads rome good. planted towns not very good for tier 3, how about: towns you found from now on supply 4 happiness and gain +1 culture for every 3 hexes from your capital. Physiocrats good. Hydraulic good. High towns good. Cathedral lodges good. Mandarinate good. Inward roads good."*
+
+Settled (not built):
+
+| Tier | Doctrine | Text |
+|---|---|---|
+| I | The Commanderies | Unchanged: each of your towns costs 1 less authority, minimum one. Your borders grow 30% more slowly. |
+| I | The Gift of the River | Worked tiles beside a river gain +1 food and +1 production. |
+| I | Bound to the Soil | Workers gain +1 charge. Unique improvements gain +2 food and +3 production. |
+| II | Synoecism | Your towns of six or more citizens grow 30% faster. |
+| II | The Georgics | Every improved tile gains +1 food and +1 gold. |
+| II | The Royal Road | Connected towns gain +1 production for each public work in your capital. |
+| III | Crop Rotation | Unchanged. |
+| III | The Free Imperial Cities | Your towns of ten or more citizens cost no authority. |
+| III | The Builder Kings | When a great engineer rushes a build, every connected town within six hexes gains the same production. |
+| III | All Roads Lead to Rome | Your capital gains +3% production and gold for each connected town. |
+| III | The Planted Towns | Towns you found from now on supply 4 happiness and gain +1 culture for every 3 hexes from your capital. |
+| IV | The Physiocrats, The Hydraulic Empire, The High Towns | Unchanged. |
+| IV | The Cathedral Lodges | Manufactories and the hexes beside them pay twice their yields. |
+| IV | The Mandarinate | Each point of spare authority gives +1% science and culture. |
+| IV | The Inward Roads | Connected towns gain +20% science and culture. |
+
+Retire: The Highland Clans, The Censors, The Contented City. Open: a Tier I Doctrine in place of The Curator of Waters, a levy Doctrine in place of Human Sacrifice, and the figure for Empire Without End ("Abilities with a tile range are 3 higher. Cities within 6 hexes of your capital gain X").
+
