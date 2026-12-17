@@ -181,6 +181,7 @@ import { type Surface, type SurfaceKind, createScreenRegistry } from './ui/scree
 import { type EmpireDrawer, type GatedDoor, createEmpireDrawer, doorGate } from './ui/empireDrawer';
 import { type CommissionRail, createCommissionRail } from './ui/commissionRail';
 import { commissionCounters } from './ui/commissionGoal';
+import { mountPayoutDemo } from './ui/payoutDemo';
 import { type ToastStack, createToastStack } from './ui/toasts';
 import { type StatecraftScreen, createStatecraftScreen } from './ui/statecraftScreen';
 import { type InPlayScreen, createInPlayScreen, inPlayDoorCount } from './ui/inPlayScreen';
@@ -4983,6 +4984,11 @@ async function boot(initial: Game | null): Promise<void> {
   });
 
   gameDisposers.push(() => toasts?.clear());
+  // The payout show's demo panel, for judging the animation in the real game.
+  if (new URLSearchParams(location.search).has('payouts')) {
+    const payoutDemo = mountPayoutDemo();
+    gameDisposers.push(() => payoutDemo.dispose());
+  }
   notifications = createNotificationsPanel({
     signal,
     panel: logPopoverEl,
