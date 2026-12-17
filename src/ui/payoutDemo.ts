@@ -162,6 +162,39 @@ export function mountPayoutDemo(options: PayoutDemoOptions): PayoutDemo {
     });
   });
 
+  // Scaling cards. Each button plays a made-up event at a town.
+  button('Scaler: a town founded', () => {
+    const towns = options.towns();
+    atTown(towns[towns.length - 1], (origin) => {
+      show.tick([{ name: 'The Book of Settlements', from: '+8%', to: '+10%', voice: 'production' }], origin);
+    });
+  });
+
+  button('Scaler: one event, three cards', () => {
+    atTown(options.towns()[0], (origin) => {
+      show.tick(
+        [
+          { name: 'The Metropolis', from: '+8', to: '+10', voice: 'food' },
+          { name: 'The Book of Settlements', from: '+8%', to: '+10%', voice: 'gold' },
+          { name: 'The Provincial Assemblies', from: '+2', to: '+3', voice: 'science' },
+        ],
+        origin,
+      );
+    });
+  });
+
+  button('Scaler: a step card, not yet', () => {
+    atTown(options.towns()[0], (origin) => {
+      show.tick([{ name: 'The Karum of Kanesh', from: '+1 route', to: '+1 route', progress: { have: 2, need: 3 } }], origin);
+    });
+  });
+
+  button('Scaler: a step card, reached', () => {
+    atTown(options.towns()[0], (origin) => {
+      show.tick([{ name: 'The Karum of Kanesh', from: '+1 route', to: '+2 routes', progress: { have: 3, need: 3 } }], origin);
+    });
+  });
+
   document.body.append(panel);
   return {
     dispose: () => {

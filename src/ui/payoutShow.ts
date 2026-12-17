@@ -20,7 +20,7 @@
 import type { OrderId } from '../sim/statecraftData';
 import { element } from './dom';
 import type { YieldKey } from './figures';
-import { orderFaceNode, plateFigureNode } from './orderFace';
+import { type PlateVoice, orderFaceNode, plateFigureNode } from './orderFace';
 import { yieldMarkNode } from './yieldMark';
 import './payoutShow.css';
 
@@ -73,7 +73,35 @@ export interface PayoutShowOptions {
   more?: string;
 }
 
+/**
+ * A card that grows, shown growing. A scaling card reads a count (towns
+ * founded, units trained, trading posts). When the count moves, a small plate
+ * at the place of the event names the card and shows its figure change.
+ */
+export interface ScalerTick {
+  /** The card's name. */
+  name: string;
+  /** The card's figure before the event, as the card prints it: "+8%". */
+  from: string;
+  /** The figure after the event: "+10%". */
+  to: string;
+  /** The yield or meter the figure is in. It sets the ink and the mark. */
+  voice?: PlateVoice;
+  /**
+   * For a card that pays in steps ("for every three trading posts"): how far
+   * the count is toward the next step, after the event. The figure changes
+   * only when `have` reaches `need`.
+   */
+  progress?: { have: number; need: number };
+}
+
 export interface PayoutShow {
+  /**
+   * Shows scaling cards growing, at the place of the event. Much shorter than
+   * a payout: nothing flies and no card face appears. It does not remove a
+   * payout that is playing.
+   */
+  tick(ticks: readonly ScalerTick[], origin: PayoutPoint): void;
   /**
    * Plays the events. One event stands at its own origin. Several stand in a
    * row at the top of the map and fire one after another.
@@ -104,6 +132,16 @@ const ROW_GAP = 450;
 const EDGE = 18;
 /** The top bar's height and a little air: nothing of the show stands above this. */
 const TOP = 76;
+
+// The timeline of one scaler plate. The user asked for a very short animation
+// (2026-12-17), so the whole of it is about a second.
+const TICK_IN = 130;
+const TICK_ROLL_AT = 240;
+const TICK_OUT_AT = 1000;
+const TICK_OUT = 160;
+/** The gap between two plates of one event, in time and in height. */
+const TICK_GAP = 90;
+const TICK_STEP = 50;
 
 const CARD_WIDTH = 200;
 /** An Order face is 21 by 25.8 em (`orderFace.css`). */
@@ -354,6 +392,70 @@ export function createPayoutShow(): PayoutShow {
     });
   }
 
+  function tickPlate(tick: ScalerTick, at: PayoutPoint, delay: number): void {
+    const still = reducedMotion();
+    later(delay, () => {
+      const plate = element('div', 'scaler-tick');
+      if (tick.voice !== undefined) plate.dataset.voice = tick.voice;
+      plate.style.left = `${at.x}px`;
+      plate.style.top = `${at.y}px`;
+      const progress = tick.progress;
+      // A step card's figure changes only when the count reaches the step.
+      const grows = progress === undefined || progress.have >= progress.need;
+      const figure = element('b', 'scaler-tick-fig', still || !grows ? tick.to : tick.from);
+      const row = element('span', 'scaler-tick-row');
+      row.append(figure);
+      if (tick.voice !== undefined) row.append(plateFigureNode({ voice: tick.voice, amount: 0 }).lastElementChild!);
+      plate.append(element('span', 'scaler-tick-name', tick.name), row);
+      let newest: HTMLElement | null = null;
+      if (progress !== undefined) {
+        const pips = element('span', 'scaler-tick-pips');
+        for (let n = 1; n <= progress.need; n++) {
+          const pip = element('i', n < progress.have || (still && n === progress.have) ? 'is-full' : undefined);
+          if (n === progress.have) newest = pip;
+          pips.append(pip);
+        }
+        plate.append(pips);
+      }
+      layer.append(plate);
+      plate.animate(
+        still
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [
+              { opacity: 0, transform: 'translate(-50%, -100%) translateY(10px) scale(0.8)' },
+              { opacity: 1, transform: 'translate(-50%, -100%)' },
+            ],
+        { duration: TICK_IN, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)', fill: 'both' },
+      );
+      if (!still) {
+        later(TICK_ROLL_AT, () => {
+          newest?.classList.add('is-full', 'is-new');
+          if (!grows) return;
+          figure.textContent = tick.to;
+          plate.classList.add('is-grown');
+        });
+      }
+      later(TICK_OUT_AT, () => {
+        plate.animate(
+          [
+            { opacity: 1, transform: 'translate(-50%, -100%)' },
+            { opacity: 0, transform: `translate(-50%, -100%) translateY(${still ? 0 : -8}px)` },
+          ],
+          { duration: TICK_OUT, easing: 'ease-in', fill: 'both' },
+        );
+        later(TICK_OUT + 20, () => plate.remove());
+      });
+    });
+  }
+
+  function tick(ticks: readonly ScalerTick[], origin: PayoutPoint): void {
+    const x = Math.min(window.innerWidth - 110, Math.max(110, origin.x));
+    // The lowest plate stands a little above the place of the event, and the
+    // others stand above it. The whole stack stays under the top bar.
+    const foot = Math.min(window.innerHeight - 24, Math.max(TOP + ticks.length * TICK_STEP, origin.y - 30));
+    ticks.forEach((one, index) => tickPlate(one, { x, y: foot - index * TICK_STEP }, index * TICK_GAP));
+  }
+
   function play(events: readonly PayoutEvent[], options: PayoutShowOptions = {}): void {
     clear();
     if (events.length === 0) return;
@@ -392,6 +494,7 @@ export function createPayoutShow(): PayoutShow {
   }
 
   return {
+    tick,
     play,
     clear,
     dispose: () => {
