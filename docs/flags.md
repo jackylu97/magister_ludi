@@ -5261,3 +5261,18 @@ The Parilia (founding a town gives each of your other towns a citizen) is droppe
 
 The user, on the happiness card: *"how about: your towns of 7 or fewer citizens cost no happiness. Include the eight or more towns +1 happiness in all towns card too, lets have both."* So both are proposed cards in the workbench: The Roman Peace (tier 3, uncommon: while you hold eight or more towns, each of your towns gives +1 happiness) and The Vici (tier 2, uncommon; the name and tier are Claude's: your towns of 7 or fewer citizens cost no happiness).
 
+### Great cities: one payoff more and two happiness cards (2026-12-17)
+
+The user: *"i think we need 1-2 payoff card for the great cities, but the cards look strong as is, what do you think? Maybe it also needs 1-2 happiness cards to support large population"*. Then, on Claude's ideas: *"what do you think of: for your cards, your cities count as having twice the number of citizens. Million city sounds great, let's include both. On the happiness cards: tier 3 uncommon: citizens above ten cost half the amount of happiness. for tier 2 uncommon: Each public work supplies +1 happiness."*
+
+Proposed cards in the workbench, not in the game:
+
+| Card | Tier, rarity | Text | State |
+|---|---|---|---|
+| The Lustrum (name and tier are Claude's) | 4, rare | For your cards, your towns count as having twice their citizens. | the user's text |
+| The Million City | 4, uncommon | Towns of twenty or more citizens gain +20% to every yield. | accepted |
+| Bread and Circuses | 3, uncommon | Citizens above ten cost half their happiness. | the user's text |
+| The Public Gardens | 2, uncommon | Each public work gives +1 happiness. | the user's text |
+
+Claude read "let's include both" as The Lustrum and The Million City. The Grain Fleets (citizens above ten eat no food) is not added. Open reading for The Lustrum: Claude suggests that the doubled count applies to what cards pay and to their size conditions, and not to what citizens cost (food, happiness) or to levies.
+
