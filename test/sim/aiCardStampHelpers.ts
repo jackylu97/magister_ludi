@@ -314,3 +314,23 @@ export function commerceCountsAuditPosition(): GameState {
   return state;
 }
 
+/**
+ * Empire Without End (the Expansionist build of 2026-12-18) lengthens the
+ * range of cards that count towns within a range. Lent alone, the rule pays
+ * only when the seat holds such a card and has a town between the old range
+ * and the new one. No recorded game is sure to hold both, so this position
+ * does: The Daughter Towns is seated, and the second town is eight hexes away.
+ */
+export function rangeReachAuditPosition(): GameState {
+  const state = bareState(30, 9);
+  foundCityAt(state, 0, at(state, 3, 4));
+  foundCityAt(state, 0, at(state, 11, 4));
+  const sc = state.players[0]!.statecraft;
+  sc.government = 'councilOfElders';
+  const layout = slotLayout(sc.government);
+  sc.slots = layout.map(() => null);
+  sc.orders = ['theDaughterTowns'];
+  sc.slots[layout.indexOf('economic')] = { card: 'theDaughterTowns', sealedUntil: 0 };
+  bumpRevision(state);
+  return state;
+}
