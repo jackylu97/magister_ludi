@@ -50,7 +50,7 @@ All are Expansionist. The "With" column names a second deck where the card is sh
 | The Transhumance | 0 | common | economic |  | Pastures and camps gain +1 production and +1 culture. |
 | The Woodwards | 0 | common | economic |  | Lumber mills and camps gain +1 production and +1 science. |
 | The Centuriation | 1 | common | economic |  | Improved hexes beside a town centre gain +1 food and +1 production. |
-| The Curators of Works | 1 | uncommon | civic |  | Each public work gives +1 renown toward great engineers each turn. |
+| The Clerks of Works | 1 | uncommon | civic |  | Each public work gives +1 renown toward great engineers each turn. |
 | The Daughter Towns | 1 | common | economic |  | Each town gains +1 food and +1 production for each other town of yours within six hexes. |
 | The Land Registry | 1 | uncommon | civic |  | Gains +2 food and +2 production in your capital each time you build a unique improvement. |
 | The Master Builders | 1 | uncommon | civic |  | You may build a second of each unique improvement in each town. |
@@ -83,7 +83,7 @@ Notes on single cards:
 - **The Fish Weirs** and **The Orchards** take the place of The Fish Traps (`theFishTraps`, not in the small set), which opened both improvements with no limit. The fish weir is the `fishTraps` improvement and the orchard is `wildOrchard`. Both become one in each town. A fish weir needs a sea resource on a hex beside it.
 - **The Mill Ponds** needs a new improvement, one in each town, beside a river, that counts as a public work for every card and rule that counts public works.
 - **The Master Builders:** a town may hold two of each improvement that is one in each town.
-- **The Land Registry** and **The Curators of Works:** the first is a Scaler (the `tally` count), the second pays renown each turn.
+- **The Land Registry** and **The Clerks of Works:** the first is a Scaler (the `tally` count), the second pays renown each turn.
 - **The Roman Plan:** only for cards. A connected town counts as holding each public work the capital holds. A town that holds the public work itself counts it once.
 - **The Same Track:** each public work pays its own yields again to every other connected town within six hexes. It does not copy what cards add to public works.
 - **The Ever-Normal Granaries, The Travelling Masons, The Same Track:** the town that receives must be connected. The town that gives does not need to be.

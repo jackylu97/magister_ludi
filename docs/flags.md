@@ -5430,3 +5430,5 @@ The Curator of Waters and Human Sacrifice retire. The range rule does not apply 
 
 The user: *"wdym by a granary in a town with no roads feeds its connected neighbors? You can proceed with the build, 1 renown a turn for great engineers approved, royal post stays at tier 1 approved. subagent is fine"*. The build list is `docs/plans/expansionist-build-2026-12-18.md`. A subagent builds it.
 
+Claude, 2026-12-18: the new Expansionist card "The Curators of Works" is renamed **The Clerks of Works**, because Scientific already has a live card called The Curators of Works (public works give +1 science and +1 happiness). The text does not change.
+
