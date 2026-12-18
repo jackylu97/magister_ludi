@@ -24,6 +24,12 @@ gouache painting, illustrated tarot, the subject in the centre with wide plain s
 gouache painting, illustrated tarot, flat gouache on grained paper, simplified hard-edged planes of colour, no outlines, low warm late-afternoon sun from the left, cream and salmon-orange stone, blue-violet shadows, deep ultramarine sky, towering apricot-lit cumulus clouds, lapis blue, vermilion and gold accents, matte, very little fine detail --ar 16:9 --no text, lettering, writing, people, border, frame, black bars, letterbox, signature, watermark, numerals, glyphs, symbols, runes
 ```
 
+**Interior tail (a screen of the game, 16:9)**
+
+```text
+gouache painting, illustrated tarot, flat gouache on grained paper, simplified hard-edged planes of colour, no outlines, warm candlelight from the left, deep blue-violet shadows, midnight blue and deep ultramarine, cream, vermilion and gold, matte, very little fine detail --ar 16:9 --no text, lettering, writing, border, frame, black bars, letterbox, signature, watermark, numerals, glyphs, symbols, runes
+```
+
 ## Rules for the subject part
 
 - Name the materials and the two or three colours that lead.
@@ -151,3 +157,50 @@ A small domed chapel of cream stone with a gold reliquary casket on a plain ston
 ```text
 A tall holy reliquary in the form of a slender gold tower on a round foot, a clear rock crystal cylinder in the middle held by four thin gold columns, a small pointed roof of lapis blue enamel with a gold ball on top, bands of red stones round the foot and under the roof, a soft glow inside the crystal,
 ```
+
+## 7. The new screens
+
+The user, 2026-12-18, gave a visual concept for seven screens and asked for prompts to visualise them. Each prompt uses the interior tail: the light is candlelight, and the sky shows only through a window. The tail does not forbid people, because two screens show painted portraits, so each subject says "no people in the room".
+
+**7a. Council: the tarot table** (interior tail)
+
+```text
+A Renaissance card table seen from above and a little to one side, the top covered in midnight-blue felt with a thin gold border line, seven blank cream cards laid in an arc on the felt with one more card face down, a brass compass with its legs open, a brass candlestick with a lit candle at the upper left throwing a warm pool of light, three glass beads in lapis, vermilion and gold, the carved walnut edge of the table at the bottom, dark room beyond, no people in the room,
+```
+
+**7b. Reliquary: the reading stand** (interior tail)
+
+```text
+A tall carved walnut reading stand in the middle of a small enclosed library, three oversized portrait cards standing on its sloped shelf, each card a painted half-length figure in rich dress with a face of a few flat planes and a plain gold arch above the head, bookshelves filling the walls on both sides, a hanging brass lamp above the stand, a lapis blue rug on a red and cream tiled floor, a narrow arched window high at the back showing deep blue evening sky, no people in the room,
+```
+
+**7c. Caravans: the vellum on the desk** (interior tail)
+
+```text
+A wide walnut writing desk seen from above and a little to one side, a large sheet of cream vellum spread across it and held flat by four brass weights, the vellum painted in flat colour with a blue sea, tan hills, green plains, a winding pale road and six tiny red-roofed towns, three small carved wooden camels and a small carved ship standing on the vellum along the road, a coil of red cord, a brass oil lamp at the upper left, a small heap of gold coins at the right edge, no people in the room,
+```
+
+**7d. Rites: the golden bowl** (interior tail)
+
+```text
+A wide shallow ceremonial bowl of gold standing in the middle of a round table, a small steady flame burning in the bowl, the table covered with a deep blue cloth embroidered in gold thread with rings and rays spreading out from the bowl, eight miniature walled towns of painted wood set on the cloth in a ring around the bowl, each with cream walls and red roofs, two tall candles behind, thin smoke rising straight up, dark room beyond, no people in the room,
+```
+
+**7e. Faith bonuses: the shrine** (interior tail)
+
+```text
+A candlelit shrine in a deep stone niche, a wall of gilded panels in three rows, each panel a small painted portrait of a robed figure with a face of a few flat planes on a plain gold ground, small votive paintings of a ship, a tower, a wheat field and a mountain hung among them, a stone shelf below crowded with lit candles of different heights, a brass bowl of red flowers, a lapis blue cloth hanging from the shelf, no people in the room,
+```
+
+**7f. In Play: the cabinet of curiosities** (interior tail)
+
+```text
+A Renaissance cabinet of curiosities seen straight from the front with its two doors open wide, the inside divided into a grid of square compartments lined with deep red and midnight-blue velvet, one object in each compartment, a brass astrolabe, a white shell, a red coral branch, a gold cup, a crystal on a stand, a small bronze horse, a glass flask of blue liquid, an hourglass, a plain blank card, a closed book, a key, the doors inlaid with plain gold lines, a candle on each side of the cabinet, no people in the room,
+```
+
+**7g. Synergies: the velvet reading table** (interior tail)
+
+```text
+A long reading table covered in deep violet velvet in a collector's room, seven treasures set along it each on its own small brass stand and linked by a thin gold cord that runs from stand to stand, a gold crown, a brass armillary sphere, a jewelled goblet, a small ivory casket, a lapis blue glass sphere, a bronze lamp, a silver hand mirror, a brass candelabrum at the left end, tall bookshelves in shadow behind, no people in the room,
+```
+
