@@ -5426,3 +5426,7 @@ The user, on the three open Doctrines: *"abilities that count towns within a ran
 
 The Curator of Waters and Human Sacrifice retire. The range rule does not apply to Outposts or The Staked Claims.
 
+### The Expansionist build is approved (2026-12-18)
+
+The user: *"wdym by a granary in a town with no roads feeds its connected neighbors? You can proceed with the build, 1 renown a turn for great engineers approved, royal post stays at tier 1 approved. subagent is fine"*. The build list is `docs/plans/expansionist-build-2026-12-18.md`. A subagent builds it.
+
